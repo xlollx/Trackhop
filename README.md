@@ -231,6 +231,7 @@ Videos and articles that mention Trackhop (made one? open an issue and tell me):
 - ▶ [17 secret repositories that replace paid software, Vol. 23](https://www.youtube.com/watch?v=iupv33P8Nug&t=170s): Geek nos negócios, YouTube (Portuguese; title translated)
 - ▶ [Trackhop: sync your playlists across all your music services](https://www.youtube.com/shorts/ZMNyeOdYqno): Daniel Bueno, YouTube (Spanish; title translated)
 - ✎ [Trackhop: sync your playlists across all your music services](https://danielbuenotecnologia.wordpress.com/2026/11/25/trackhop-sincroniza-tus-playlists-entre-todos-tus-servicios-de-musica/): Daniel Bueno, tecnología para todos, blog (Spanish; title translated)
+- ▶ [5 new Android apps to try this weekend](https://www.instagram.com/p/DgRmcIADOHu/): Android 966 (@android_966), Instagram (English)
 - ▶ [Make your Android phone new again!](https://www.instagram.com/reel/DgFtxs4IqVU/): Alper Bekir (@alperbekirakkaya), Instagram (Turkish; title translated)
 - ✎ [Trackhop: an open-source project that keeps playlists in sync across music platforms](https://x.com/BlackMelooo/status/2121775365316358279): Melooo (@BlackMelooo), X (Chinese; title translated)
 - ✎ [Trackhop: sync your music playlists for free across platforms](https://fluctual.fr/tech-web/trackhop-synchronisez-vos-playlists-musicales-gratuitement-entre-plateformes.html): Fluctual (French; title translated)
