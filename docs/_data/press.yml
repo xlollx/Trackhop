@@ -1,11 +1,29 @@
 # "They talk about Trackhop": videos and articles that mention it, newest first. Checked weekly.
 # kind: video or article; lang: the language it is in.
+- title: "17 REPOSITÓRIOS SECRETOS Que Substituem Programas PAGOS (Ditado e Ata de Reunião GRÁTIS) | Vol. 23"
+  source: Geek nos negócios (YouTube)
+  url: https://www.youtube.com/watch?v=iupv33P8Nug&t=170s
+  kind: video
+  lang: pt
+  date: 2026-11-25
+- title: "Trackhop: sincroniza tus playlists entre todos tus servicios de música"
+  source: Daniel Bueno (YouTube)
+  url: https://www.youtube.com/shorts/ZMNyeOdYqno
+  kind: video
+  lang: es
+  date: 2026-11-25
 - title: "Trackhop：一个可以让不同音乐平台的歌单永久保持同步的开源项目"
   source: Melooo (@BlackMelooo) on X
   url: https://x.com/BlackMelooo/status/2121775365316358279
   kind: article
   lang: zh
   date: 2026-11-15
+- title: "Trackhop : synchronisez vos playlists musicales gratuitement entre plateformes"
+  source: Fluctual
+  url: https://fluctual.fr/tech-web/trackhop-synchronisez-vos-playlists-musicales-gratuitement-entre-plateformes.html
+  kind: article
+  lang: fr
+  date: 2026-11-14
 - title: "Android aanengil github il trackhop ennoru app und. Playlists tranfer cheyyam free aayit 👍"
   source: ∩∪⊃∈ (@basikally) on X
   url: https://x.com/basikally/status/2121126920092041569
