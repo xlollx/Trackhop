@@ -3,8 +3,8 @@
  "version": "2.2.6",
  "tag": "server-v2.2.6",
  "release": "https://github.com/xlollx/Trackhop/releases/tag/server-v2.2.6",
- "checked": "2026-11-28T16:23:01Z",
- "clean": false,
+ "checked": "2026-11-29T16:26:48Z",
+ "clean": true,
  "files": [
   {
    "name": "Trackhop-Desktop-v2.2.6-linux-arm64.deb",
@@ -63,12 +63,10 @@
   {
    "name": "Trackhop-Desktop-v2.2.6-macos-x64.dmg",
    "sha256": "4d9b9fcd82ef24d98b77b4fe05936cc5cea6537c390725842674158790f8c1ef",
-   "malicious": 1,
+   "malicious": 0,
    "suspicious": 0,
    "engines": 59,
-   "flagged_by": {
-    "Microsoft": "Trojan:Script/Wacatac.B!ml"
-   },
+   "flagged_by": {},
    "link": "https://www.virustotal.com/gui/file/4d9b9fcd82ef24d98b77b4fe05936cc5cea6537c390725842674158790f8c1ef"
   },
   {
