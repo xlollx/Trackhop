@@ -40,7 +40,7 @@ internal object WantedFolderServer {
     }
 
     /** Writes what the settings ask for. Never throws; the outcome is in [problem]. */
-    fun run(env: ServerEnv) = synchronized(env) {
+    fun run(env: ServerEnv): Unit = synchronized(env) {
         try {
             val s = env.store.data.settings
             val folder = s.wantedFolder.trim()
