@@ -142,7 +142,7 @@
     <string name="settings_notifications">동기화 후 알림</string>
     <string name="settings_notifications_desc">예약 동기화가 곡을 추가·삭제하거나 어떤 동기화든 실패하면 알림을 표시해요.</string>
     <string name="settings_isrc">Deezer로 정확한 음원 찾기</string>
-    <string name="settings_isrc_desc">곡에 ISRC가 없으면(웹 경로, 파일) Trackhop이 Deezer 공개 카탈로그에서 한 번 조회해요. 그러면 Spotify, Apple Music, TIDAL이 비슷한 곡이 아닌 정확한 음원을 돌려줍니다. 익명 요청이며 계정은 쓰이지 않아요.</string>
+    <string name="settings_isrc_desc">곡에 ISRC가 없으면(웹 경로, 파일) Trackhop이 Deezer 공개 카탈로그에서 한 번 조회해요. 그러면 Spotify, Apple Music, TIDAL이 비슷한 곡이 아닌 정확한 음원을 돌려줍니다. 익명 요청이며 계정은 쓰이지 않아요. 내 서버로 보낼 때는 앨범, 길이, MusicBrainz ID도 채워 태그된 파일, ‘내 서버에 없는 곡’, Lidarr에 활용해요.</string>
     <string name="settings_language">언어</string>
     <string name="settings_language_desc">Trackhop은 시스템 언어를 따릅니다: 영어, 이탈리아어, 프랑스어, 독일어, 스페인어, 포르투갈어, 폴란드어, 러시아어, 터키어, 중국어, 일본어, 한국어.</string>
     <string name="settings_language_open">변경</string>
@@ -2122,6 +2122,7 @@
     <string name="tools_wanted_no_album">앨범 없음</string>
     <string name="tools_wanted_export">목록 내보내기</string>
     <string name="tools_wanted_lidarr">Lidarr용 목록</string>
+    <string name="tools_wanted_lidarr_left_out">Lidarr용 목록에서 빠진 아티스트: %1$d명 (MusicBrainz ID 없음).</string>
     <string name="discover_releases_title">신곡</string>
     <string name="discover_releases_desc">플레이리스트 아티스트의 최신 발매작</string>
     <string name="releases_intro">플레이리스트를 고르면 Trackhop이 아티스트들의 새 앨범, EP, 싱글을 Deezer와 MusicBrainz에서 찾아요. 계정은 필요 없어요.</string>

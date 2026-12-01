@@ -87,8 +87,9 @@ fun WantedCard(snackbar: SnackbarHostState) {
             val wants = list.filter { !it.got }
             if (uri != null) scope.launch {
                 try {
-                    withContext(Dispatchers.IO) { com.xlollx.songport.data.DocumentWrite.text(ctx, uri, f.encode(wants)) }
-                    snackbar.showSnackbar(ctx.getString(R.string.tools_export_done, wants.size))
+                    val out = withContext(Dispatchers.IO) { f.export(ctx.env, wants).also { com.xlollx.songport.data.DocumentWrite.text(ctx, uri, it.text) } }
+                    snackbar.showSnackbar(ctx.getString(R.string.tools_export_done, wants.size) +
+                        if (out.leftOut > 0) " " + ctx.getString(R.string.tools_wanted_lidarr_left_out, out.leftOut) else "")
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
                     snackbar.showSnackbar(e.userMessage(ctx))
                 }

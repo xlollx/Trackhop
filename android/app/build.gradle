@@ -206,6 +206,8 @@ android {
         unitTests.returnDefaultValues = true
         // A failed test prints its message and cause in the CI log, not only its line number.
         unitTests.all { test ->
+            // No lookups in Deezer's and MusicBrainz's catalogues from the tests (see IsrcOracle.enabled).
+            test.systemProperty 'trackhop.catalogLookups', 'off'
             test.testLogging {
                 events "failed"
                 exceptionFormat "full"

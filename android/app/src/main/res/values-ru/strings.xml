@@ -142,7 +142,7 @@
     <string name="settings_notifications">Уведомлять после каждой синхронизации</string>
     <string name="settings_notifications_desc">Показывать уведомление, когда синхронизация по расписанию добавляет или удаляет треки, а также когда любая синхронизация завершается ошибкой.</string>
     <string name="settings_isrc">Точная запись через Deezer</string>
-    <string name="settings_isrc_desc">Если у трека нет ISRC (веб-пути, файлы), Trackhop один раз ищет его в открытом каталоге Deezer, чтобы Spotify, Apple Music и TIDAL вернули именно ту запись, а не похожую. Анонимный запрос, без аккаунта.</string>
+    <string name="settings_isrc_desc">Если у трека нет ISRC (веб-пути, файлы), Trackhop один раз ищет его в открытом каталоге Deezer, чтобы Spotify, Apple Music и TIDAL вернули именно ту запись, а не похожую. Анонимный запрос, без аккаунта. Для вашего сервера также добавляются альбом, длительность и ID MusicBrainz — для файлов с тегами, списка «Нет на моём сервере» и Lidarr.</string>
     <string name="settings_language">Язык</string>
     <string name="settings_language_desc">Trackhop использует язык системы: английский, итальянский, французский, немецкий, испанский, португальский, польский, русский, турецкий, китайский, японский, корейский.</string>
     <string name="settings_language_open">Изменить</string>
@@ -2252,6 +2252,7 @@
     <string name="tools_wanted_no_album">Без альбома</string>
     <string name="tools_wanted_export">Экспортировать список</string>
     <string name="tools_wanted_lidarr">Список для Lidarr</string>
+    <string name="tools_wanted_lidarr_left_out">Не вошли в список для Lidarr: %1$d исполнителей (у MusicBrainz нет их ID).</string>
     <string name="discover_releases_title">Новинки</string>
     <string name="discover_releases_desc">Что только что выпустили артисты твоего плейлиста</string>
     <string name="releases_intro">Выбери плейлист: Trackhop найдёт новые альбомы, EP и синглы его артистов в Deezer и MusicBrainz. Аккаунт не нужен.</string>

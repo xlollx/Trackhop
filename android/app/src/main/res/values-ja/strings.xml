@@ -142,7 +142,7 @@
     <string name="settings_notifications">同期のたびに通知</string>
     <string name="settings_notifications_desc">スケジュールされた同期で曲が追加・削除されたとき、およびいずれかの同期が失敗したときに通知を表示します。</string>
     <string name="settings_isrc">Deezer で正確な録音を特定</string>
-    <string name="settings_isrc_desc">ISRC のない曲（ウェブ経路やファイル）は、Deezer の公開カタログで一度だけ照会し、Spotify・Apple Music・TIDAL が似た曲ではなく正確な録音を返せるようにします。匿名のリクエストで、アカウントは関与しません。</string>
+    <string name="settings_isrc_desc">ISRC のない曲（ウェブ経路やファイル）は、Deezer の公開カタログで一度だけ照会し、Spotify・Apple Music・TIDAL が似た曲ではなく正確な録音を返せるようにします。匿名のリクエストで、アカウントは関与しません。自分のサーバー向けには、アルバム・長さ・MusicBrainz ID も補い、タグ付きファイル、「サーバーにない曲」、Lidarr に役立てます。</string>
     <string name="settings_language">言語</string>
     <string name="settings_language_desc">Trackhop はシステムの言語に従います：英語、イタリア語、フランス語、ドイツ語、スペイン語、ポルトガル語、ポーランド語、ロシア語、トルコ語、中国語、日本語、韓国語。</string>
     <string name="settings_language_open">変更</string>
@@ -2123,6 +2123,7 @@
     <string name="tools_wanted_no_album">アルバムなし</string>
     <string name="tools_wanted_export">リストを書き出す</string>
     <string name="tools_wanted_lidarr">Lidarr 用リスト</string>
+    <string name="tools_wanted_lidarr_left_out">Lidarr 用リストから外れたアーティスト: %1$d 組(MusicBrainz に ID がありません)。</string>
     <string name="discover_releases_title">新作</string>
     <string name="discover_releases_desc">プレイリストのアーティストの最新リリース</string>
     <string name="releases_intro">プレイリストを選ぶと、Trackhop がそのアーティストの新しいアルバム、EP、シングルを Deezer と MusicBrainz で探します。アカウントは不要です。</string>

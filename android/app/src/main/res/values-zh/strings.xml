@@ -142,7 +142,7 @@
     <string name="settings_notifications">每次同步后通知</string>
     <string name="settings_notifications_desc">当计划同步添加或移除歌曲，以及任何同步失败时显示通知。</string>
     <string name="settings_isrc">通过 Deezer 精确匹配录音</string>
-    <string name="settings_isrc_desc">当曲目没有 ISRC（网页路径、文件）时，Trackhop 会在 Deezer 的公开曲库中查询一次，让 Spotify、Apple Music 和 TIDAL 返回精确的录音而不是相似曲目。匿名请求，不涉及任何账号。</string>
+    <string name="settings_isrc_desc">当曲目没有 ISRC（网页路径、文件）时，Trackhop 会在 Deezer 的公开曲库中查询一次，让 Spotify、Apple Music 和 TIDAL 返回精确的录音而不是相似曲目。匿名请求，不涉及任何账号。同步到你自己的服务器时，还会补上专辑、时长和 MusicBrainz ID，用于带标签的文件、“我的服务器上缺少的歌曲”和 Lidarr。</string>
     <string name="settings_language">语言</string>
     <string name="settings_language_desc">Trackhop 跟随系统语言：英语、意大利语、法语、德语、西班牙语、葡萄牙语、波兰语、俄语、土耳其语、中文、日语、韩语。</string>
     <string name="settings_language_open">更改</string>
@@ -2123,6 +2123,7 @@
     <string name="tools_wanted_no_album">无专辑</string>
     <string name="tools_wanted_export">导出列表</string>
     <string name="tools_wanted_lidarr">Lidarr 列表</string>
+    <string name="tools_wanted_lidarr_left_out">%1$d 位艺人未列入 Lidarr 列表:MusicBrainz 中没有其 ID。</string>
     <string name="discover_releases_title">新发行</string>
     <string name="discover_releases_desc">你的歌单里的艺人刚发布的作品</string>
     <string name="releases_intro">选择一个歌单:Trackhop 会在 Deezer 和 MusicBrainz 上查找其中艺人的新专辑、EP 和单曲。无需账号。</string>

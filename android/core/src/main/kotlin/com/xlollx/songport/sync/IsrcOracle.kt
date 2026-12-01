@@ -2,6 +2,7 @@ package com.xlollx.songport.sync
 
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.net.Http
+import com.xlollx.songport.net.Pacer
 import com.xlollx.songport.net.arr
 import com.xlollx.songport.net.get
 import com.xlollx.songport.net.long
@@ -16,52 +17,144 @@ import com.xlollx.songport.platform.Env
  * Le strade web (Spotify web, YouTube Music, Amazon) e i file locali non portano l'ISRC, e senza
  * ISRC l'abbinamento va per titolo, artista e durata: bene quasi sempre, meno con remix, versioni
  * live e riedizioni. Con l'ISRC in mano, Spotify, Apple Music, TIDAL e Deezer rispondono con la
- * registrazione esatta al primo colpo. Si chiede una volta per brano e si ricorda l'esito, anche
- * negativo, per una settimana.
+ * registrazione esatta al primo colpo; verso un server personale l'ISRC porta agli id MusicBrainz
+ * (vedi [MusicBrainz]), che servono ai tag dei file, alla lista "Mancano sul mio server" e a Lidarr.
+ *
+ * Every sync asks it for the source tracks it is about to search ([enrichAll]), whatever the target:
+ * the ISRC, and the album and length where the source left them out, stay on the track for the
+ * whole run (matching, not found, the lists made from them). Such an ISRC is marked
+ * [Track.isrcDerived]: it never replaces the service's own, and it proves a match only where the
+ * lengths agree ([Matcher.idTrusted]). Asked once per track and remembered on the device (found for
+ * months, not found for a week); Deezer's 50 calls per 5 seconds are kept with [pace]. It is a help,
+ * never a step: unreachable, the sync runs as it always did.
  */
 object IsrcOracle {
     private const val PREFS = "isrc_oracle"
-    private const val TTL_MS = 7L * 24 * 3_600_000
-    private const val MAX = 5_000
+    private const val TTL_MS = 180L * 24 * 3_600_000
+    /** "Not in the catalogue" is asked again sooner, and so are entries saved before albums and lengths were kept. */
+    private const val NEGATIVE_TTL_MS = 7L * 24 * 3_600_000
+    private const val MAX = 20_000
+    /** After this many failures in a row Deezer is left alone for [REST_MS]: a server without internet must not wait on each track. */
+    private const val MAX_FAILURES = 3
+    private const val REST_MS = 15L * 60_000
 
-    private val memory = object : LinkedHashMap<String, String>(256, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) = size > 2_000
+    /** What the catalogue says of a track: its ISRC, album and length (0 when not given). */
+    data class Found(val isrc: String, val album: String, val durationMs: Long)
+
+    /**
+     * Whether a sync looks up the metadata of every run ([enrichAll], and the MusicBrainz ids of
+     * what it did not find). Off in the test builds (system property `trackhop.catalogLookups=off`):
+     * a test of the engine never asks the real catalogues; the tests of this lookup turn it on.
+     */
+    @Volatile var enabled = System.getProperty("trackhop.catalogLookups") != "off"
+
+    /** Tests point it at a local server. */
+    @Volatile internal var base = "https://api.deezer.com"
+    /** Deezer allows 50 calls per 5 seconds: two calls per track, spaced. */
+    @Volatile internal var pace = Pacer(120)
+    @Volatile internal var now: () -> Long = { System.currentTimeMillis() }
+
+    private val NONE = Found("", "", 0)
+    private val memory = object : LinkedHashMap<String, Found>(256, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Found>?) = size > 5_000
     }
+    @Volatile private var failures = 0
+    @Volatile private var restUntil = 0L
 
     private fun key(t: Track): String = (Matcher.searchArtist(t.artists.firstOrNull() ?: "") + "|" + Matcher.searchTitle(t.title)).lowercase()
 
     /** L'ISRC, o null quando il catalogo non ha nulla di abbastanza vicino. Mai un'eccezione: e' un aiuto, non un passaggio. */
-    suspend fun find(env: Env, t: Track): String? {
+    suspend fun find(env: Env, t: Track): String? = details(env, t)?.isrc
+
+    /** Deezer is resting after failures in a row: a run stops asking for the rest of its tracks. */
+    val resting: Boolean get() = now() < restUntil
+
+    /** The catalogue's ISRC, album and length for [t]; null when nothing fits or it could not be asked. Never throws. */
+    suspend fun details(env: Env, t: Track): Found? {
         if (t.title.isBlank() || t.kind.isNotEmpty()) return null
         val k = key(t)
-        synchronized(memory) { memory[k] }?.let { return it.ifEmpty { null } }
+        synchronized(memory) { memory[k] }?.let { return it.takeIf { it.isrc.isNotEmpty() } }
         val prefs = env.keyValues(PREFS)
         prefs[k]?.let { saved ->
-            val (isrc, at) = saved.substringBefore('|') to (saved.substringAfter('|', "0").toLongOrNull() ?: 0)
-            if (System.currentTimeMillis() - at < TTL_MS) { synchronized(memory) { memory[k] = isrc }; return isrc.ifEmpty { null } }
+            val parts = saved.split('|', limit = 4)
+            val at = parts.getOrNull(1)?.toLongOrNull() ?: 0
+            val found = Found(parts[0], parts.getOrNull(3).orEmpty(), parts.getOrNull(2)?.toLongOrNull() ?: 0)
+            val ttl = if (found.isrc.isEmpty() || parts.size < 4) NEGATIVE_TTL_MS else TTL_MS
+            if (now() - at < ttl) { synchronized(memory) { memory[k] = found }; return found.takeIf { it.isrc.isNotEmpty() } }
         }
-        val isrc = try {
-            lookup(t) ?: ""
+        if (resting) return null
+        val found = try {
+            lookup(t) ?: NONE
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e // The scope ended: it is not a failed lookup, it is the end of the run.
         } catch (e: Exception) {
             env.log("isrc", "lookup failed for ${t.title.take(40)}: ${e.message?.take(80)}")
+            if (++failures >= MAX_FAILURES) { failures = 0; restUntil = now() + REST_MS }
             return null // Not remembered: a network hiccup is not "no ISRC".
         }
-        synchronized(memory) { memory[k] = isrc }
+        failures = 0
+        synchronized(memory) { memory[k] = found }
         if (prefs.size >= MAX) prefs.clear()
-        prefs[k] = "$isrc|${System.currentTimeMillis()}"
-        return isrc.ifEmpty { null }
+        prefs[k] = "${found.isrc}|${now()}|${found.durationMs}|${found.album.replace('|', '/')}"
+        return found.takeIf { it.isrc.isNotEmpty() }
     }
 
-    private suspend fun lookup(t: Track): String? {
+    /**
+     * [t] with the catalogue's ISRC, marked [Track.isrcDerived], and its album and length where [t]
+     * has none; [t] as it is when it has an ISRC of its own, nothing fits, or the catalogue's length
+     * is another one than [t]'s (a remix, a live take, a radio edit: not the same recording).
+     */
+    suspend fun enrich(env: Env, t: Track): Track {
+        if (t.isrc != null || t.kind.isNotEmpty()) return t
+        val f = details(env, t) ?: return t
+        if (t.durationMs > 0 && f.durationMs > 0 && !Matcher.closeLength(t.durationMs, f.durationMs)) return t
+        return t.copy(
+            isrc = f.isrc, isrcDerived = true,
+            album = t.album.ifBlank { f.album },
+            durationMs = t.durationMs.takeIf { it > 0 } ?: f.durationMs,
+        )
+    }
+
+    /**
+     * [tracks] each through [enrich], in order, with one line in the log of what it gave. Stops
+     * asking (the rest as they are) when Deezer stops answering. Never throws but for cancellation.
+     */
+    suspend fun enrichAll(env: Env, tracks: List<Track>, onProgress: (done: Int, total: Int) -> Unit = { _, _ -> }): List<Track> {
+        val asked = tracks.count { it.isrc == null && it.kind.isEmpty() && it.title.isNotBlank() }
+        if (asked == 0) return tracks
+        var done = 0
+        var gained = 0
+        var stopped = false
+        val out = tracks.map { t ->
+            if (t.isrc != null || t.kind.isNotEmpty() || t.title.isBlank() || stopped) return@map t
+            if (resting) { stopped = true; return@map t }
+            onProgress(done++, asked)
+            val e = try { enrich(env, t) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { t }
+            if (e.isrcDerived) gained++
+            e
+        }
+        env.log("isrc", "$gained of $asked tracks without an ISRC got one from Deezer's catalogue" +
+            if (stopped) " (Deezer not answering: the others match by name, as before)" else "")
+        return out
+    }
+
+    /** A Deezer answer's body; null for "no such track" (800); throws when Deezer did not answer the question. */
+    private suspend fun send(url: String): String? {
+        val r = pace.paced { Http.send("GET", url, maxRateLimitRetries = 1, retryServerErrors = false) }
+        if (!r.ok) throw IllegalStateException("Deezer ${r.code}")
+        // Deezer says it is over its limit with a 200 and an error ("Quota limit exceeded"): not "no ISRC".
+        val j = parseJson(r.body)
+        j["error"]["message"].str?.let { if (j["error"]["code"].long == 800L) return null else throw IllegalStateException("Deezer: $it") }
+        return r.body
+    }
+
+    private suspend fun lookup(t: Track): Found? {
         val artist = t.artists.firstOrNull()?.let { Matcher.searchArtist(it) }.orEmpty()
         val title = Matcher.searchTitle(t.title)
         // Deezer's artist:"…" filter answers nothing (#46): the title filtered, the artist as plain words.
         val q = if (artist.isBlank()) title else "track:\"$title\" $artist"
-        val resp = Http.send("GET", "https://api.deezer.com/search?limit=8&q=" + Http.enc(q))
-        if (!resp.ok) return null
-        val candidates = parseJson(resp.body)["data"].arr.mapNotNull { d ->
+        val body = send("$base/search?limit=8&q=" + Http.enc(q)) ?: return null
+        val candidates = parseJson(body)["data"].arr.mapNotNull { d ->
             val id = d["id"].long ?: return@mapNotNull null
             Track(
                 id = id.toString(), title = d["title"].str ?: return@mapNotNull null,
@@ -71,8 +164,15 @@ object IsrcOracle {
         }
         // The same bar as an accepted match: a loose neighbour's ISRC would point the search at the wrong recording.
         val best = Matcher.bestScored(t, candidates, 0.0)?.takeIf { it.score >= 0.80 } ?: return null
-        val track = Http.send("GET", "https://api.deezer.com/track/${best.track.id}")
-        if (!track.ok) return null
-        return parseJson(track.body)["isrc"].str?.trim()?.takeIf { it.length == 12 }
+        val page = send("$base/track/${best.track.id}") ?: return null
+        val isrc = parseJson(page)["isrc"].str?.trim()?.uppercase()?.takeIf { it.length == 12 } ?: return null
+        return Found(isrc, best.track.album, best.track.durationMs)
+    }
+
+    /** Tests: forgets what is in memory and any rest after failures. */
+    internal fun reset() {
+        synchronized(memory) { memory.clear() }
+        failures = 0
+        restUntil = 0
     }
 }

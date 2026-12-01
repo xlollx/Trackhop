@@ -142,7 +142,7 @@
     <string name="settings_notifications">Notifier après chaque sync</string>
     <string name="settings_notifications_desc">Afficher une notification quand une sync planifiée ajoute ou retire des titres, et quand une sync échoue.</string>
     <string name="settings_isrc">Enregistrement exact via Deezer</string>
-    <string name="settings_isrc_desc">Quand un titre n\'a pas d\'ISRC (voies web, fichiers), Trackhop le cherche une fois dans le catalogue public de Deezer, pour que Spotify, Apple Music et TIDAL répondent avec l\'enregistrement exact plutôt qu\'un sosie. Requête anonyme, aucun compte impliqué.</string>
+    <string name="settings_isrc_desc">Quand un titre n\'a pas d\'ISRC (voies web, fichiers), Trackhop le cherche une fois dans le catalogue public de Deezer, pour que Spotify, Apple Music et TIDAL répondent avec l\'enregistrement exact plutôt qu\'un sosie. Requête anonyme, aucun compte impliqué. Vers ton propre serveur, il apporte aussi l\'album, la durée et les identifiants MusicBrainz, pour les fichiers tagués, Manque sur mon serveur et Lidarr.</string>
     <string name="settings_language">Langue</string>
     <string name="settings_language_desc">Trackhop suit la langue du système : anglais, italien, français, allemand, espagnol, portugais, polonais, russe, turc, chinois, japonais, coréen.</string>
     <string name="settings_language_open">Changer</string>
@@ -2174,6 +2174,7 @@
     <string name="tools_wanted_no_album">Sans album</string>
     <string name="tools_wanted_export">Exporter la liste</string>
     <string name="tools_wanted_lidarr">Liste pour Lidarr</string>
+    <string name="tools_wanted_lidarr_left_out">%1$d artistes laissés hors de la liste pour Lidarr : MusicBrainz n’a pas leur identifiant.</string>
     <string name="discover_releases_title">Nouveautés</string>
     <string name="discover_releases_desc">Les dernières sorties des artistes de ta playlist</string>
     <string name="releases_intro">Choisis une playlist : Trackhop cherche les nouveaux albums, EP et singles de ses artistes sur Deezer et MusicBrainz. Aucun compte nécessaire.</string>

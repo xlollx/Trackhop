@@ -142,7 +142,7 @@
     <string name="settings_notifications">Her senkronizasyondan sonra bildir</string>
     <string name="settings_notifications_desc">Zamanlanmış bir senkronizasyon parça eklediğinde veya kaldırdığında ve herhangi bir senkronizasyon başarısız olduğunda bildirim göster.</string>
     <string name="settings_isrc">Deezer ile tam kayıt</string>
-    <string name="settings_isrc_desc">Bir parçanın ISRC\'si yoksa (web yolları, dosyalar) Trackhop bunu Deezer\'ın herkese açık kataloğunda bir kez arar; böylece Spotify, Apple Music ve TIDAL benzer bir parça yerine tam kaydı döndürür. Anonim istek, hesap gerekmez.</string>
+    <string name="settings_isrc_desc">Bir parçanın ISRC\'si yoksa (web yolları, dosyalar) Trackhop bunu Deezer\'ın herkese açık kataloğunda bir kez arar; böylece Spotify, Apple Music ve TIDAL benzer bir parça yerine tam kaydı döndürür. Anonim istek, hesap gerekmez. Kendi sunucun için albümü, süreyi ve MusicBrainz kimliklerini de getirir: etiketli dosyalar, “Sunucumda eksik” listesi ve Lidarr için.</string>
     <string name="settings_language">Dil</string>
     <string name="settings_language_desc">Trackhop sistem dilini izler: İngilizce, İtalyanca, Fransızca, Almanca, İspanyolca, Portekizce, Lehçe, Rusça, Türkçe, Çince, Japonca, Korece.</string>
     <string name="settings_language_open">Değiştir</string>
@@ -2164,6 +2164,7 @@
     <string name="tools_wanted_no_album">Albüm yok</string>
     <string name="tools_wanted_export">Listeyi dışa aktar</string>
     <string name="tools_wanted_lidarr">Lidarr için liste</string>
+    <string name="tools_wanted_lidarr_left_out">Lidarr listesinin dışında kalan sanatçı: %1$d (MusicBrainz kimlikleri yok).</string>
     <string name="discover_releases_title">Yeni çıkanlar</string>
     <string name="discover_releases_desc">Çalma listendeki sanatçıların yeni çıkardıkları</string>
     <string name="releases_intro">Bir çalma listesi seç: Trackhop, sanatçılarının yeni albüm, EP ve single\'larını Deezer ve MusicBrainz\'de arar. Hesap gerekmez.</string>

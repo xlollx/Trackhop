@@ -142,7 +142,7 @@
     <string name="settings_notifications">Powiadamiaj po każdej synchronizacji</string>
     <string name="settings_notifications_desc">Pokazuj powiadomienie, gdy zaplanowana synchronizacja doda lub usunie utwory, oraz gdy dowolna synchronizacja się nie powiedzie.</string>
     <string name="settings_isrc">Dokładne nagranie przez Deezer</string>
-    <string name="settings_isrc_desc">Gdy utwór nie ma kodu ISRC (ścieżki internetowe, pliki), Trackhop sprawdza go raz w publicznym katalogu Deezer, dzięki czemu Spotify, Apple Music i TIDAL zwracają dokładnie to nagranie, a nie podobne. Zapytanie anonimowe, bez udziału konta.</string>
+    <string name="settings_isrc_desc">Gdy utwór nie ma kodu ISRC (ścieżki internetowe, pliki), Trackhop sprawdza go raz w publicznym katalogu Deezer, dzięki czemu Spotify, Apple Music i TIDAL zwracają dokładnie to nagranie, a nie podobne. Zapytanie anonimowe, bez udziału konta. Dla Twojego serwera dodaje też album, długość i identyfikatory MusicBrainz — dla otagowanych plików, listy „Brakuje na moim serwerze” i Lidarra.</string>
     <string name="settings_language">Język</string>
     <string name="settings_language_desc">Trackhop używa języka systemu: angielski, włoski, francuski, niemiecki, hiszpański, portugalski, polski, rosyjski, turecki, chiński, japoński, koreański.</string>
     <string name="settings_language_open">Zmień</string>
@@ -2254,6 +2254,7 @@
     <string name="tools_wanted_no_album">Bez albumu</string>
     <string name="tools_wanted_export">Eksportuj listę</string>
     <string name="tools_wanted_lidarr">Lista dla Lidarra</string>
+    <string name="tools_wanted_lidarr_left_out">Wykonawcy pominięci na liście dla Lidarra: %1$d (MusicBrainz nie ma ich ID).</string>
     <string name="discover_releases_title">Nowości</string>
     <string name="discover_releases_desc">Co właśnie wydali artyści z twojej playlisty</string>
     <string name="releases_intro">Wybierz playlistę: Trackhop szuka nowych albumów, EP i singli jej artystów w Deezer i MusicBrainz. Konto nie jest potrzebne.</string>

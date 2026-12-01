@@ -16,6 +16,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.time.Instant
 import java.time.LocalDate
@@ -59,9 +61,11 @@ object Wanted {
         val got: Boolean,
         /** Every key the entry answers to (its ISRCs, its artist and title): a mark saved under any of them is its own. */
         internal val keys: Set<String> = emptySet(),
+        /** [isrc] was looked up in Deezer's catalogue, not given by a service ([Track.isrcDerived]). */
+        val isrcDerived: Boolean = false,
     ) {
         val artistLine: String get() = artists.joinToString(", ")
-        fun track() = Track(id = id, title = title, artists = artists, album = album, durationMs = durationMs, isrc = isrc)
+        fun track() = Track(id = id, title = title, artists = artists, album = album, durationMs = durationMs, isrc = isrc, isrcDerived = isrcDerived && isrc != null)
         override fun toString() = if (artists.isEmpty()) title else "$artistLine – $title"
     }
 
@@ -161,8 +165,10 @@ object Wanted {
             val members = idx.map { items[it] }
             val tracks = members.map { it.track }
             // The fullest copy names the entry; what it lacks comes from the others.
-            val best = tracks.maxBy { (if (it.isrcNorm != null) 4 else 0) + (if (it.album.isNotBlank()) 2 else 0) + (if (it.durationMs > 0) 1 else 0) }
-            val isrc = best.isrcNorm ?: tracks.firstNotNullOfOrNull { it.isrcNorm }
+            // A service's own ISRC before one looked up in the catalogue.
+            val best = tracks.maxBy { (if (it.isrcNorm != null) (if (it.isrcDerived) 4 else 8) else 0) + (if (it.album.isNotBlank()) 2 else 0) + (if (it.durationMs > 0) 1 else 0) }
+            val isrcFrom = tracks.firstOrNull { it.isrcNorm != null && !it.isrcDerived } ?: best.takeIf { it.isrcNorm != null } ?: tracks.firstOrNull { it.isrcNorm != null }
+            val isrc = isrcFrom?.isrcNorm
             val allKeys = idx.flatMap { keys[it] }.toSet()
             val id = tracks.mapNotNull { it.isrcNorm }.minOrNull()?.let { "isrc:$it" } ?: allKeys.filter { it.startsWith("t:") }.min()
             // The memory is the servers' list's: the other services' not found have none.
@@ -182,6 +188,7 @@ object Wanted {
                 firstSeen = mark?.firstSeen ?: members.minOf { it.seen },
                 got = mark?.got == true,
                 keys = allKeys + id,
+                isrcDerived = isrcFrom?.isrcDerived == true,
             )
         }.sortedWith(compareBy({ sortKey(it.artistLine) }, { sortKey(it.title) }))
     }
@@ -306,6 +313,13 @@ object Wanted {
             LIDARR -> lidarr(wants).toString()
         }
 
+        /**
+         * [encode], with Lidarr's list completed by name where no ISRC led to an artist's id
+         * ([lidarr] with an [Env]): what the app, the server, the API and the CLI download.
+         */
+        suspend fun export(env: Env, wants: List<Want>): Export =
+            if (this == LIDARR) lidarr(env, wants).let { Export(it.json.toString(), it.leftOut) } else Export(encode(wants), 0)
+
         companion object {
             /** By name ("csv", "text" or "txt", "lidarr"…); JSON when not given, null when unknown. */
             fun of(s: String?): Format? {
@@ -323,6 +337,7 @@ object Wanted {
         put("album", w.album)
         put("durationMs", w.durationMs)
         put("isrc", w.isrc?.let { JsonPrimitive(it) } ?: JsonNull)
+        if (w.isrcDerived && w.isrc != null) put("isrcDerived", true)
         put("musicBrainzId", w.recordingMbid?.let { JsonPrimitive(it) } ?: JsonNull)
         put("artistMusicBrainzIds", buildJsonArray { w.artistMbids.forEach { add(it) } })
         put("syncs", buildJsonArray {
@@ -333,6 +348,51 @@ object Wanted {
     }
 
     fun json(wants: List<Want>): JsonArray = JsonArray(wants.map { json(it) })
+
+    /** A file to save: its text, and for Lidarr's list how many artists it leaves out for want of a MusicBrainz id. */
+    data class Export(val text: String, val leftOut: Int)
+
+    /** Lidarr's list and the number of artists left out of it (no MusicBrainz id, or a name shared by several artists). */
+    data class LidarrList(val json: JsonArray, val leftOut: Int)
+
+    /**
+     * Lidarr's list ([lidarr]), and for the entries whose recording led to no artist (no ISRC, or
+     * one MusicBrainz does not know) their first artist found on MusicBrainz by exact name
+     * ([MusicBrainz.artistByName]: a name several artists share is told apart by the entry's album,
+     * or left out). One line in the log says how many artists stay out. [lookUp] false asks nothing.
+     */
+    suspend fun lidarr(env: Env, wants: List<Want>, lookUp: Boolean = IsrcOracle.enabled, budgetMs: Long = 60_000): LidarrList {
+        // Lidarr fetches the list itself and waits so long: names not asked in time are asked on the next fetch (remembered meanwhile).
+        val until = System.currentTimeMillis() + budgetMs
+        val known = lidarr(wants)
+        val ids = known.mapTo(HashSet()) { it.jsonObject["MusicBrainzId"]?.jsonPrimitive?.content.orEmpty() }
+        val names = known.mapTo(HashSet()) { Matcher.normalizeArtist(it.jsonObject["ArtistName"]?.jsonPrimitive?.content.orEmpty()) }
+        // Each artist once, with the albums of their entries.
+        val missing = LinkedHashMap<String, Pair<String, MutableSet<String>>>()
+        for (w in wants) {
+            if (w.artistMbids.isNotEmpty()) continue
+            val first = w.artists.firstOrNull()?.trim().orEmpty()
+            val name = Matcher.primaryArtist(first) ?: first
+            val n = Matcher.normalizeArtist(name)
+            if (n.isBlank() || n in names) continue
+            missing.getOrPut(n) { name to LinkedHashSet() }.second.apply { if (w.album.isNotBlank()) add(w.album) }
+        }
+        val extra = ArrayList<JsonObject>()
+        var leftOut = 0
+        for ((name, albums) in missing.values) {
+            val id = if (!lookUp || System.currentTimeMillis() > until) null else try {
+                MusicBrainz.artistByName(env, name, albums)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+            if (id == null) { leftOut++; continue }
+            if (ids.add(id)) extra += buildJsonObject { put("MusicBrainzId", id); put("ArtistName", name) }
+        }
+        if (missing.isNotEmpty()) env.log("wanted", "Lidarr list: ${known.size} artists by ISRC, ${missing.size - leftOut} by name, $leftOut left out (no MusicBrainz id)")
+        return LidarrList(JsonArray(known + extra), leftOut)
+    }
 
     fun lidarr(wants: List<Want>): JsonArray {
         val seen = LinkedHashMap<String, String>()

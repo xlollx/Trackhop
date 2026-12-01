@@ -65,6 +65,14 @@ data class Track(
      * say (see sync/PathMatch). Kept in Trackhop's own CSV; never in JSON.
      */
     @kotlinx.serialization.Transient val path: String? = null,
+    /**
+     * True when [isrc] is not the service's own but was looked up in Deezer's public catalogue
+     * (see sync/IsrcOracle): a strong hint, never proof. It counts as the same recording only where
+     * the lengths agree too (a remix or a live take must not pass for the studio one). Saved only when true.
+     */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val isrcDerived: Boolean = false,
 ) {
     val artistLine: String get() = artists.joinToString(", ")
     val isrcNorm: String? get() = isrc?.trim()?.uppercase()?.takeIf { it.length >= 10 }

@@ -142,7 +142,7 @@
     <string name="settings_notifications">Nach jedem Sync benachrichtigen</string>
     <string name="settings_notifications_desc">Eine Benachrichtigung anzeigen, wenn ein geplanter Sync Titel hinzufügt oder entfernt und wenn irgendein Sync fehlschlägt.</string>
     <string name="settings_isrc">Exakte Aufnahme über Deezer</string>
-    <string name="settings_isrc_desc">Fehlt einem Titel der ISRC (Web-Wege, Dateien), sucht Trackhop ihn einmal im öffentlichen Deezer-Katalog, damit Spotify, Apple Music und TIDAL die exakte Aufnahme liefern statt einer ähnlichen. Anonyme Anfrage, kein Konto beteiligt.</string>
+    <string name="settings_isrc_desc">Fehlt einem Titel der ISRC (Web-Wege, Dateien), sucht Trackhop ihn einmal im öffentlichen Deezer-Katalog, damit Spotify, Apple Music und TIDAL die exakte Aufnahme liefern statt einer ähnlichen. Anonyme Anfrage, kein Konto beteiligt. Für deinen eigenen Server bringt es auch Album, Länge und MusicBrainz-IDs, für getaggte Dateien, „Fehlt auf meinem Server“ und Lidarr.</string>
     <string name="settings_language">Sprache</string>
     <string name="settings_language_desc">Trackhop folgt der Systemsprache: Englisch, Italienisch, Französisch, Deutsch, Spanisch, Portugiesisch, Polnisch, Russisch, Türkisch, Chinesisch, Japanisch, Koreanisch.</string>
     <string name="settings_language_open">Ändern</string>
@@ -2166,6 +2166,7 @@
     <string name="tools_wanted_no_album">Ohne Album</string>
     <string name="tools_wanted_export">Liste exportieren</string>
     <string name="tools_wanted_lidarr">Liste für Lidarr</string>
+    <string name="tools_wanted_lidarr_left_out">%1$d Künstler fehlen in der Liste für Lidarr: MusicBrainz kennt ihre ID nicht.</string>
     <string name="discover_releases_title">Neuerscheinungen</string>
     <string name="discover_releases_desc">Was die Künstler deiner Playlist gerade veröffentlicht haben</string>
     <string name="releases_intro">Wähle eine Playlist: Trackhop sucht die neuen Alben, EPs und Singles ihrer Künstler bei Deezer und MusicBrainz. Kein Konto nötig.</string>
