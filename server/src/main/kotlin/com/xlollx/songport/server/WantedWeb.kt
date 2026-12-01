@@ -8,6 +8,8 @@ import com.xlollx.songport.sync.Wanted
 import com.xlollx.songport.sync.WantedFolder
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -72,6 +74,22 @@ internal fun Web.apiWanted(ex: HttpExchange, method: String, rest: List<String>,
                 put("count", n)
             })
         }
+        // The phone's own missing list ("Send to my Trackhop server"): replaces what the app sent before, merged into the list like any entry.
+        rest == listOf("wanted", "import") && method == "POST" -> {
+            val b = apiJson(ex) ?: return true.also { error(400, "Send JSON (at most 2 MB): {\"tracks\": [{\"title\", \"artists\": [], \"album\"?, \"durationMs\"?, \"isrc\"?}]}.") }
+            val arr = b["tracks"] as? JsonArray ?: return true.also { error(400, "\"tracks\" is the list of missing tracks: [{\"title\", \"artists\": [..]}].") }
+            if (arr.size > Wanted.MAX_IMPORT) return true.also { error(413, "Too many tracks: at most ${Wanted.MAX_IMPORT} at a time.") }
+            val tracks = arr.mapNotNull { e ->
+                val o = e as? JsonObject ?: return@mapNotNull null
+                val title = o.text("title") ?: return@mapNotNull null
+                val artists = (o["artists"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { a -> a.isNotEmpty() } } ?: listOfNotNull(o.text("artist"))
+                com.xlollx.songport.model.Track(id = "import", title = title, artists = artists, album = o.text("album").orEmpty(), durationMs = (o["durationMs"] as? JsonPrimitive)?.longOrNull ?: 0, isrc = o.text("isrc"))
+            }
+            val origin = Wanted.originOf(b.text("device"))
+            val kept = Wanted.importFrom(env.store, origin, tracks)
+            WantedFolderServer.run(env)
+            json(200, buildJsonObject { put("origin", origin); put("received", arr.size); put("kept", kept) })
+        }
         rest == listOf("wanted", "got") && method == "POST" -> {
             val b = apiJson(ex) ?: return true.also { error(400, "Send JSON: {\"ids\": [...], \"got\": true}.") }
             val ids = (b["ids"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: return true.also { error(400, "\"ids\" is the list of entry ids (GET /api/v1/wanted).") }
@@ -112,7 +130,7 @@ internal fun Web.wantedPage(r: Web.Req) {
     val servers = env.store.data.jobs.filter { Wanted.isServer(it.target.provider) }
     val body = StringBuilder(notice(r))
     body.append("""<div class="card"><p class="muted">The tracks of your playlists that your own server (Navidrome, Jellyfin, Emby, Plex, Lyrion, Mopidy) does not have yet: what your syncs to it could not find, each once. Tick what you got: it leaves the list. Nothing is downloaded or bought here.</p>""")
-    if (servers.isEmpty()) {
+    if (servers.isEmpty() && env.store.data.wantedImports.isEmpty()) {
         body.append("""<p>None of your syncs goes to your own server yet.</p></div>""")
         body.append(wantedFolderCard())
         return send(r.ex, 200, page(title, body.toString()))

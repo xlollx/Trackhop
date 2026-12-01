@@ -4014,6 +4014,8 @@
     <string name="wanted_folder_pick">Выбрать папку</string>
     <string name="wanted_folder_per_sync">Ещё и по файлу на синхронизацию</string>
     <string name="wanted_folder_stop">Больше не сохранять в эту папку</string>
+    <string name="wanted_send_server">Отправлять на мой сервер Trackhop</string>
+    <string name="wanted_send_server_desc">После каждой синхронизации список также отправляется на ваш сервер Trackhop, который сохраняет его в своей папке.</string>
     <string name="wanted_folder_lost">Папка больше недоступна: она удалена или Trackhop потерял к ней доступ. Выберите её снова. Ваши синхронизации не затронуты.</string>
     <string name="wanted_folder_foreign">Не тронут, Trackhop его не создавал: %1$s. Переименуйте или удалите его, и он будет записан.</string>
     <string name="wanted_folder_failed">Не удалось сохранить список в папку: %1$s</string>

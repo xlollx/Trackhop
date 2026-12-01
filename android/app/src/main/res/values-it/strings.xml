@@ -3768,6 +3768,8 @@
     <string name="wanted_folder_pick">Scegli una cartella</string>
     <string name="wanted_folder_per_sync">Anche un file per ogni sync</string>
     <string name="wanted_folder_stop">Smetti di salvare in questa cartella</string>
+    <string name="wanted_send_server">Invia al mio server Trackhop</string>
+    <string name="wanted_send_server_desc">Dopo ogni sync, invia questo elenco anche al tuo server Trackhop, che lo salva nella sua cartella.</string>
     <string name="wanted_folder_lost">La cartella non è più raggiungibile: è stata eliminata o Trackhop ha perso l\'accesso. Sceglila di nuovo. Le tue sync non sono toccate.</string>
     <string name="wanted_folder_foreign">Lasciato com\'è, Trackhop non l\'ha creato: %1$s. Rinominalo o eliminalo e verrà scritto.</string>
     <string name="wanted_folder_failed">Non è stato possibile salvare l\'elenco nella cartella: %1$s</string>

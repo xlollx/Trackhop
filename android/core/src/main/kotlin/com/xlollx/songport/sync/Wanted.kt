@@ -2,6 +2,7 @@ package com.xlollx.songport.sync
 
 import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.data.StoreData
+import com.xlollx.songport.data.WantedImport
 import com.xlollx.songport.data.WantedMark
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.LocalFilesProvider
@@ -39,6 +40,39 @@ import java.time.ZoneOffset
 object Wanted {
     /** The services that are the user's own server. */
     val SERVERS = setOf("subsonic", "koel", "jellyfin", "emby", "plex", "lyrion", "mopidy")
+
+    /** The sync id of an entry sent by another device is this plus its origin ("app"): never a sync of this server. */
+    const val ORIGIN_PREFIX = "origin:"
+    private const val ORIGIN_NAME = "Trackhop app"
+    /** The most entries one device may send, and the longest text kept of a field. */
+    const val MAX_IMPORT = 5000
+    const val MAX_FIELD = 300
+
+    /**
+     * Replaces what [origin] sent before with [tracks] (cleaned: blank titles dropped, texts and
+     * the count cut; doubles are merged when the list is made, as for any entry). Returns how many
+     * entries are kept.
+     */
+    /** The origin of a send from a device: "app", or "app:<device>" (letters, digits, dashes; 40 at most), so two phones never replace each other. */
+    fun originOf(device: String?): String {
+        val d = device.orEmpty().lowercase().replace(Regex("[^a-z0-9-]+"), "").take(40)
+        return if (d.isEmpty()) "app" else "app:$d"
+    }
+
+    private const val MAX_ORIGINS = 10
+
+    fun importFrom(store: FileStore, origin: String, tracks: List<Track>, now: Long = System.currentTimeMillis()): Int {
+        val clean = tracks.filter { it.kind.isEmpty() && it.title.isNotBlank() }.take(MAX_IMPORT).map {
+            WantedImport(origin, it.title.take(MAX_FIELD), it.artists.take(20).map { a -> a.take(MAX_FIELD) }, it.album.take(MAX_FIELD), it.durationMs.coerceAtLeast(0), it.isrcNorm, now)
+        }
+        store.update { d ->
+            val others = d.wantedImports.filter { it.origin != origin }
+            // At most MAX_ORIGINS devices: the one that sent longest ago makes room.
+            val keep = others.groupBy { it.origin }.entries.sortedByDescending { e -> e.value.maxOf { it.at } }.take(MAX_ORIGINS - 1).flatMap { it.value }
+            d.copy(wantedImports = keep + clean)
+        }
+        return clean.size
+    }
 
     fun isServer(providerId: String) = providerId.substringBefore('@') in SERVERS
 
@@ -154,6 +188,12 @@ object Wanted {
             val from = From(job.id, job.name, job.source.provider, job.target.provider)
             for (t in run.unmatchedTracks) if (t.kind.isEmpty() && t.title.isNotBlank() && t.id !in ignored) items += Item(t, from, run.startedEpoch)
         }
+        // What other devices sent (the phone's own missing list): entries of the servers' list, tagged by their origin.
+        if (scope == Scope.SERVERS && target == null) for (i in data.wantedImports) {
+            if (i.title.isBlank()) continue
+            val t = Track(id = "import:${i.origin}:${i.title}", title = i.title, artists = i.artists, album = i.album, durationMs = i.durationMs, isrc = i.isrc)
+            items += Item(t, From(ORIGIN_PREFIX + i.origin, ORIGIN_NAME, i.origin, "server"), i.at)
+        }
         // Union by key: the same ISRC, or the same artist and title, is one entry.
         val parent = IntArray(items.size) { it }
         fun root(i: Int): Int { var x = i; while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x] }; return x }
@@ -245,7 +285,7 @@ object Wanted {
             val marks = HashMap<String, WantedMark>()
             for (w in collect(d, known)) {
                 val old = d.wanted[w.id] ?: w.keys.firstNotNullOfOrNull { d.wanted[it] }
-                marks[w.id] = old ?: WantedMark(if (first) w.firstSeen else now).also { if (!first) news += w.copy(firstSeen = now) }
+                marks[w.id] = old ?: WantedMark(if (first) w.firstSeen else now).also { if (!first && w.syncs.any { !it.syncId.startsWith(ORIGIN_PREFIX) }) news += w.copy(firstSeen = now) }
             }
             added = news
             if (!first && marks == d.wanted) d else d.copy(wanted = marks, wantedSince = if (first) now else d.wantedSince)

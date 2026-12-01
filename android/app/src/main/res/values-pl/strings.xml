@@ -4016,6 +4016,8 @@
     <string name="wanted_folder_pick">Wybierz folder</string>
     <string name="wanted_folder_per_sync">Także jeden plik na synchronizację</string>
     <string name="wanted_folder_stop">Przestań zapisywać w tym folderze</string>
+    <string name="wanted_send_server">Wyślij na mój serwer Trackhop</string>
+    <string name="wanted_send_server_desc">Po każdej synchronizacji wysyła tę listę także na twój serwer Trackhop, który zapisuje ją w swoim folderze.</string>
     <string name="wanted_folder_lost">Folder jest już niedostępny: został usunięty albo Trackhop utracił do niego dostęp. Wybierz go ponownie. Twoje synchronizacje nie są dotknięte.</string>
     <string name="wanted_folder_foreign">Pominięto, Trackhop go nie utworzył: %1$s. Zmień nazwę lub usuń go, a zostanie zapisany.</string>
     <string name="wanted_folder_failed">Nie udało się zapisać listy w folderze: %1$s</string>

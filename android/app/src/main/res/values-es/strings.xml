@@ -3776,6 +3776,8 @@
     <string name="wanted_folder_pick">Elegir una carpeta</string>
     <string name="wanted_folder_per_sync">Un archivo por sync también</string>
     <string name="wanted_folder_stop">Dejar de guardar en esta carpeta</string>
+    <string name="wanted_send_server">Enviar a mi servidor Trackhop</string>
+    <string name="wanted_send_server_desc">Tras cada sync, envía también esta lista a tu servidor Trackhop, que la guarda en su propia carpeta.</string>
     <string name="wanted_folder_lost">La carpeta ya no es accesible: se eliminó o Trackhop perdió el acceso. Elígela de nuevo. Tus syncs no se ven afectadas.</string>
     <string name="wanted_folder_foreign">Se ha dejado intacto, Trackhop no lo creó: %1$s. Cámbiale el nombre o elimínalo y se escribirá.</string>
     <string name="wanted_folder_failed">No se pudo guardar la lista en la carpeta: %1$s</string>
