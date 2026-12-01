@@ -263,7 +263,12 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
                                 Checkbox(checked = confirmShrink, onCheckedChange = null)
                                 Spacer(Modifier.width(12.dp))
                                 Text(
-                                    if (p.targetEmptied) stringResource(R.string.preview_rebuild_confirm) else stringResource(R.string.preview_shrunk_confirm, p.targetCount, p.targetShrunkFrom),
+                                    // Emptied in part by a library change: the rebuild also puts it back in the source's order.
+                                    when {
+                                        !p.targetEmptied -> stringResource(R.string.preview_shrunk_confirm, p.targetCount, p.targetShrunkFrom)
+                                        p.targetCount > 0 -> stringResource(R.string.preview_rebuild_part_confirm)
+                                        else -> stringResource(R.string.preview_rebuild_confirm)
+                                    },
                                     style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
                                 )
                             }

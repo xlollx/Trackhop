@@ -209,6 +209,8 @@
     <string name="note_target_shrunk">%1$s lists only %2$d tracks, but the last run left %3$d there: probably an incomplete answer. Running now would add the missing ones again.</string>
     <string name="error_target_library_changed">The %1$s library changed (files moved or re-imported) and the playlist lost its songs. Rebuild it?</string>
     <string name="preview_rebuild_confirm">Rebuild the playlist: add its songs again from the source</string>
+    <string name="error_target_library_changed_part">The %1$s library changed since the last sync (files moved, renamed or converted): %2$d tracks of the playlist are no longer there. Rebuild it?</string>
+    <string name="preview_rebuild_part_confirm">Rebuild the playlist: add the missing songs again and put it back in the source\'s order</string>
     <string name="preview_shrunk_confirm">The playlist really has %1$d tracks now, not %2$d: sync anyway</string>
     <string name="note_unchanged">Nothing changed on either side since the last run: skipped.</string>
     <string name="review_share">Share the list</string>

@@ -4,10 +4,12 @@ import com.xlollx.songport.contract.ContractEnv
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.Providers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -112,6 +114,71 @@ class TargetShrinkTest {
         val r = engine.run(j)
         assertNull(r.error)
         assertEquals(40, server.lists["t"]!!.size)
+    }
+
+    /** A personal server whose ids change, that says when it last scanned its library, and moves entries. */
+    private class LibraryServer : MemoryService("mserver") {
+        var scan: Long? = null
+        override val losesIds: Boolean get() = true
+        override suspend fun lastScan(ctx: Env): Long? = scan
+        override val canReorder: Boolean get() = true
+        override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {
+            lists[playlistId] = ordered.toMutableList()
+        }
+    }
+
+    private fun libraryJob(server: LibraryServer): SyncJob {
+        server.catalogue += (1..40).map { t("d$it", it) }
+        server.lists["t"] = (1..40).map { t("d$it", it) }.toMutableList()
+        Providers.testDoubles = listOf(src, server)
+        return SyncJob(id = "lib-" + System.nanoTime(), name = "test", source = PlaylistRef("msrc", "p", "p"), target = PlaylistRef("mserver", "t", "t"))
+            .also { env.store.upsertJob(it) }
+    }
+
+    /** Files converted on the server (FLAC to MP3), its library scanned after the last run: part of the playlist went. */
+    @Test fun aPlaylistEmptiedInPartAfterANewerScanIsALibraryChangeRebuiltInTheSourcesOrder() = runBlocking {
+        val server = LibraryServer()
+        val j = libraryJob(server)
+        assertNull(engine.run(j).error)
+        // Only the last five entries are left; the scan came after that run.
+        server.lists["t"] = server.lists["t"]!!.takeLast(5).toMutableList()
+        server.scan = System.currentTimeMillis() + 1_000
+        val stopped = engine.run(j)
+        assertEquals("error_target_library_changed_part(mserver,35)", stopped.error)
+        assertTrue(stopped.targetEmptied)
+        assertEquals(40, stopped.targetShrunkFrom)
+        assertEquals(5, server.lists["t"]!!.size)
+        val plan = engine.plan(j, createTarget = false, interactive = true)
+        assertTrue(plan.targetEmptied)
+        assertFalse(plan.rebuild)
+        assertTrue(plan.notes.toString(), plan.notes.contains("error_target_library_changed_part(mserver,35)"))
+        // Rebuild: the missing songs again, and the whole playlist in the source's order, not after the five left.
+        env.store.confirmTargetShrink(j.id)
+        val r = engine.run(j)
+        assertNull(r.error)
+        assertEquals(35, r.added)
+        assertEquals((1..40).map { "d$it" }, server.lists["t"]!!.map { it.id })
+    }
+
+    /** The same short listing without a scan newer than the last run: still a suspect answer, as ever. */
+    @Test fun aPlaylistShortWithoutANewerScanKeepsTheIncompleteAnswerGuard() = runBlocking {
+        val server = LibraryServer()
+        val j = libraryJob(server)
+        server.scan = System.currentTimeMillis() - 60_000
+        assertNull(engine.run(j).error)
+        server.lists["t"] = server.lists["t"]!!.takeLast(5).toMutableList()
+        val stopped = engine.run(j)
+        assertEquals("error_target_shrunk(mserver,5,40)", stopped.error)
+        assertFalse(stopped.targetEmptied)
+        // A server that cannot tell: the same.
+        server.scan = null
+        assertEquals("error_target_shrunk(mserver,5,40)", engine.run(j).error)
+        assertTrue(engine.plan(j, createTarget = false, interactive = true).notes.contains("note_target_shrunk(mserver,5,40)"))
+        // Run anyway: the missing ones are added after the others, the order left alone (no rebuild).
+        env.store.confirmTargetShrink(j.id)
+        val r = engine.run(j)
+        assertNull(r.error)
+        assertEquals(((36..40) + (1..35)).map { "d$it" }, server.lists["t"]!!.map { it.id })
     }
 
     @Test fun smallTargetsAreNotChecked() = runBlocking {

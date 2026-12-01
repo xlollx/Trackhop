@@ -3621,6 +3621,8 @@
     <string name="server_both_down">%1$s がホームでも外でも返答しない: オンですか? VPN (例: Tailscale) は接続していますか?</string>
     <string name="error_target_library_changed">%1$s ライブラリが変更されました (ファイルが移動または再インポートされました) そしてプレイリストの楽曲が失われました。再構築しますか?</string>
     <string name="preview_rebuild_confirm">プレイリストを再構築: ソースから楽曲を再度追加します</string>
+    <string name="error_target_library_changed_part">前回の同期以降に %1$s ライブラリが変更されました (ファイルの移動、名前の変更、または変換)。プレイリストの %2$d 曲がなくなっています。再構築しますか?</string>
+    <string name="preview_rebuild_part_confirm">プレイリストを再構築: 足りない曲を再度追加し、ソースの順序に戻します</string>
     <string name="web_spotify_web_unavailable">Spotify (ウェブ) は現在 Desktop と Docker で動作しません。Spotify の側の変更が原因です。Spotify を独自のキー (Spotify, 正式) でご利用ください。</string>
     <string name="progress_network_retry">%1$s に接続できません: %2$d 秒後に再試行します (%4$d 回中 %3$d 回目)</string>
     <string name="auth_google_weekly">%1$s: Google がサインアウトされました。7日ごとに発生します。Google プロジェクトがテストの場合は、再度サインインしてください。永久に停止させるにはプロジェクトを一度公開してください: in Google Auth Platform › Branding ホームページ https://trackhop.org、プライバシーポリシーのリンク https://trackhop.org/privacy-policy と認可されたドメイン trackhop.org、保存、その後 Audience › Publish app.</string>

@@ -70,8 +70,10 @@ private fun Web.previewHtml(job: SyncJob, plan: com.xlollx.songport.model.SyncPl
     val id = q(job.id)
     val held = if (plan.toRemove.isNotEmpty() && plan.removalsNeedConfirmation) """<p class="muted">A run holds these removals back until you confirm them (they are many, or the source changed a lot).</p>""" else ""
     val shrunk = plan.targetShrunkFrom.takeIf { it > 0 }?.let {
-        // The server's library changed: the rebuild is the run anyway, asked for here.
-        if (plan.targetEmptied) """<p class="err">${h(env.text("error_target_library_changed", label(job.target.provider)))}</p>""" +
+        // The server's library changed: the rebuild is the run anyway, asked for here. Emptied in part,
+        // it says how many went; the run puts the playlist back in the source's order.
+        if (plan.targetEmptied) """<p class="err">${h(if (plan.targetCount > 0) env.text("error_target_library_changed_part", label(job.target.provider), it - plan.targetCount)
+            else env.text("error_target_library_changed", label(job.target.provider)))}</p>""" +
             Html.postButton("/syncs/${q(job.id)}/run-anyway", "Rebuild", "secondary")
         else """<p class="err">The destination had $it songs at the last run and has ${plan.targetCount} now: a run stops to ask first.</p>"""
     }.orEmpty()

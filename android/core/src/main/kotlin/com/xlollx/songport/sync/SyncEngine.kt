@@ -531,12 +531,13 @@ class SyncEngine(
         onProgress(Progress(Progress.Step.FETCH_TARGET))
         // A playlist created a moment ago is empty: skip the fetch (saves quota, and YouTube's Data API
         // may not even know the playlist yet).
-        val dstTracks = if (targetCreated) emptyList() else listing(job, dst, interactive, onWait) { readTarget(job, dst, targetId, onProgress, unattended, interactive, notes, dstDeclared) }
+        val check = TargetCheck()
+        val dstTracks = if (targetCreated) emptyList() else listing(job, dst, interactive, onWait) { readTarget(job, dst, targetId, onProgress, unattended, interactive, notes, dstDeclared, check) }
         if (!targetCreated) keepEntries(dst, targetId, dstTracks)
         val targetReadAt = if (targetCreated) 0L else System.currentTimeMillis()
         // Not where the server counts the entries it no longer lists (#95): those are repaired, not a page left out.
         val shrunkFrom = if (interactive && !targetCreated && !(dst.losesIds && dstDeclared > dstTracks.size)) shrunkFrom(job, targetId, dstTracks.size) else 0
-        val targetEmptied = shrunkFrom > 0 && libraryChanged(dst, dstTracks.size)
+        val targetEmptied = shrunkFrom > 0 && check.libraryChanged
         val dstById = dstTracks.associateBy { it.id }
         val index = Matcher.TrackIndex(dstTracks)
         val matchPolicy = job.policy.on(dst)
@@ -980,6 +981,7 @@ class SyncEngine(
             searchInterrupted = interrupted != null,
             targetShrunkFrom = shrunkFrom,
             targetEmptied = targetEmptied,
+            rebuild = check.rebuild,
         )
     }
 
@@ -990,9 +992,21 @@ class SyncEngine(
      * be added again, thousands of writes the service may hold against the account.
      */
     private fun shrunkFrom(job: SyncJob, targetId: String, now: Int): Int {
-        val last = store.data.reports.firstOrNull { it.jobId == job.id && !it.partial && it.error == null && it.targetId == targetId } ?: return 0
+        val last = lastGoodRun(job, targetId) ?: return 0
         val expected = last.targetCount + last.added - last.removed
         return if (expected >= SHRINK_MIN && now * 2 < expected) expected else 0
+    }
+
+    /** The last run of [job] that wrote [targetId] and ended well, the scale of the size check. */
+    private fun lastGoodRun(job: SyncJob, targetId: String): SyncReport? =
+        store.data.reports.firstOrNull { it.jobId == job.id && !it.partial && it.error == null && it.targetId == targetId }
+
+    /** What [readTarget] made of a target far smaller than the last run left it. */
+    private class TargetCheck {
+        /** Its server's library changed: the playlist lost entries with their songs' old ids ([libraryChanged]). */
+        var libraryChanged = false
+        /** Such a playlist let through by the user's confirmation: the run rebuilds it in the source's order. */
+        var rebuild = false
     }
 
     /**
@@ -1003,6 +1017,7 @@ class SyncEngine(
     private suspend fun readTarget(
         job: SyncJob, dst: MusicProvider, targetId: String, onProgress: (Progress) -> Unit,
         unattended: Boolean, interactive: Boolean, notes: MutableList<String>, declared: Int = -1,
+        check: TargetCheck = TargetCheck(),
     ): List<Track> {
         val first = patient(onProgress, dst) { dst.tracks(env, targetId) }
         val expected = shrunkFrom(job, targetId, first.size)
@@ -1018,24 +1033,41 @@ class SyncEngine(
             env.log("engine", "${job.name}: ${dst.displayName} counts $declared entries and lists ${best.size}: the others lead to no song any more")
             return best
         }
-        // Not a page left out: the server's library changed (files moved, imported anew) and the
+        // Not a page left out: the server's library changed (files moved, renamed, converted) and the
         // playlist's entries went with the old ids. Said so; running anyway rebuilds it.
-        val emptied = libraryChanged(dst, best.size)
+        val changed = libraryChanged(job, dst, targetId, best.size)
+        check.libraryChanged = changed
+        // All gone, or in part (some left): the words differ, the rebuild is the same. At least
+        // SHRINK_MIN / 2 are gone here, so the count is never one.
+        val changedText = if (best.isEmpty()) str("error_target_library_changed", dst.displayName)
+            else str("error_target_library_changed_part", dst.displayName, expected - best.size)
         if (interactive) {
-            notes += if (emptied) str("error_target_library_changed", dst.displayName) else str("note_target_shrunk", dst.displayName, best.size, expected)
+            notes += if (changed) changedText else str("note_target_shrunk", dst.displayName, best.size, expected)
             return best
         }
         if (!unattended && store.takeTargetShrinkConfirmation(job.id)) {
-            env.log("engine", "${job.name}: ${best.size} tracks on ${dst.displayName} instead of $expected, run anyway as confirmed in the preview")
+            env.log("engine", "${job.name}: ${best.size} tracks on ${dst.displayName} instead of $expected, run anyway as confirmed in the preview" +
+                if (changed) ": rebuilt in the source's order" else "")
+            check.rebuild = changed
             return best
         }
         env.log("engine", "${job.name}: stopped, ${dst.displayName} lists ${best.size} tracks twice, the last run left $expected; nothing written")
-        if (emptied) throw TargetShrunkException(str("error_target_library_changed", dst.displayName), expected, emptied = true)
+        if (changed) throw TargetShrunkException(changedText, expected, emptied = true)
         throw TargetShrunkException(str("error_target_shrunk", dst.displayName, best.size, expected), expected)
     }
 
-    /** A personal server whose ids change lists nothing of a playlist that had songs: its library changed, the songs did not go. */
-    private fun libraryChanged(dst: MusicProvider, listed: Int): Boolean = dst.losesIds && listed == 0
+    /**
+     * A personal server whose ids change, listing far fewer of the playlist's entries than the last
+     * run left: its library changed and the entries went with the songs' old ids, when it lists none
+     * at all, or when it says it scanned its library ([MusicProvider.lastScan]) after that run started
+     * (files converted, renamed, moved). Without a newer scan a short listing stays a suspect answer.
+     */
+    private suspend fun libraryChanged(job: SyncJob, dst: MusicProvider, targetId: String, listed: Int): Boolean {
+        if (!dst.losesIds) return false
+        if (listed == 0) return true
+        val since = lastGoodRun(job, targetId)?.startedEpoch ?: return false
+        return lastScan(dst) > since
+    }
 
     /**
      * A whole listing on [p], noted in [ServiceReads] when its connector reads one playlist at a time:
@@ -1899,7 +1931,9 @@ class SyncEngine(
             val onTarget = addedList.mapTo(HashSet()) { it.id } + alreadyThere.map { it.id }
             ratingsSet = copyRatings(job, writer, dst, plan.rated.filter { (_, d) -> d.id !in adding || d.id in onTarget }, notes, onProgress)
         }
-        if (!offline && job.keepOrder && !job.archive && com.xlollx.songport.Features.reorderOn(dst) && !MusicProvider.isLibrary(targetId) && plan.sourceOrder.isNotEmpty()) {
+        // A playlist rebuilt after its server's library changed goes back in the source's order, the
+        // option or not: the songs found again would otherwise sit after the entries that were left.
+        if (!offline && (plan.rebuild || job.keepOrder && !job.archive) && com.xlollx.songport.Features.reorderOn(dst) && !MusicProvider.isLibrary(targetId) && plan.sourceOrder.isNotEmpty()) {
             alignOrder(src, dst, targetId, plan.sourceOrder, notes, onProgress)
         }
         val reviews = provisional?.reviewTracks ?: plan.uncertain
