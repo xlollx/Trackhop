@@ -49,10 +49,11 @@ object Connectivity {
             cm.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
                 /** The default network now: a switch (Wi-Fi to mobile data) brings the new one before the old one goes. */
                 @Volatile var current: Network? = cm.activeNetwork
-                override fun onAvailable(network: Network) { current = network }
+                override fun onAvailable(network: Network) { current = network; com.xlollx.songport.sync.NetworkChanged.signal() }
                 override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
                     current = network
                     system = usable(caps); publish()
+                    com.xlollx.songport.sync.NetworkChanged.signal()
                 }
                 override fun onLost(network: Network) {
                     if (current != null && network != current) return

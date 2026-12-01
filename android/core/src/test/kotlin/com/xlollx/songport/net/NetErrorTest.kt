@@ -122,4 +122,13 @@ class NetErrorTest {
         up(false)
         assertEquals(Kind.OFFLINE, NetError.messageKind("the Amazon Music player could not load (Network is unreachable: net::ERR_INTERNET_DISCONNECTED)"))
     }
+
+    /** DNS and "no network" failures while the device says it is online are UNREACHABLE (the engine waits them out, ~30 s). */
+    @Test fun dnsFailuresWhileOnlineAreUnreachable() {
+        up(true)
+        assertEquals(Kind.UNREACHABLE, NetError.kind(UnknownHostException("open.spotify.com")))
+        assertEquals(Kind.UNREACHABLE, NetError.messageKind("net::ERR_NAME_NOT_RESOLVED"))
+        assertEquals(Kind.UNREACHABLE, NetError.messageKind("net::ERR_INTERNET_DISCONNECTED"))
+        assertEquals(Kind.UNREACHABLE, NetError.messageKind("net::ERR_ADDRESS_UNREACHABLE"))
+    }
 }

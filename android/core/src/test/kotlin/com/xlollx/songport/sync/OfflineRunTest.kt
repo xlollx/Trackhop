@@ -58,6 +58,8 @@ class OfflineRunTest {
     @Before fun setUp() {
         // No waiting between the engine's network retries: the line stays down in these tests.
         NETWORK_RETRY_SECONDS = intArrayOf()
+        RETRY_TICK_MS = 0
+        DNS_RETRY_SECONDS = intArrayOf(1, 1, 1)
         env = ContractEnv()
         src = Flaky("osrc")
         dst = Flaky("odst")
@@ -70,6 +72,8 @@ class OfflineRunTest {
     @After fun tearDown() {
         Providers.testDoubles = emptyList()
         NETWORK_RETRY_SECONDS = retries
+        RETRY_TICK_MS = 1000L
+        DNS_RETRY_SECONDS = intArrayOf(5, 10, 15)
         NetError.networkUp = { null }
     }
 

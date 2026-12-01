@@ -998,8 +998,8 @@ class SpotifyWebClient(private val host: Host) {
          * "timed out"), not a reason to send the user to the sign-in page.
          */
         fun tokenFailure(error: String?): String =
-            if (error == null) "Spotify did not hand out a token in time (timed out): the web player was slow to load, trying again"
-            else "Spotify did not hand out a token: $error" + if (error.contains("sign in", true)) "" else " (trying again shortly)"
+            if (error == null) "Spotify did not hand out a token in time (timed out): the web player was slow to load"
+            else "Spotify did not hand out a token: $error"
         @Volatile private var lastClientTokenError: String? = null
         const val SPCLIENT = "https://spclient.wg.spotify.com"
         /** Where the player sends a playlist's picture before the playlist store registers it. */

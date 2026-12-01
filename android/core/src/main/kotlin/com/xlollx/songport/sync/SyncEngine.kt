@@ -72,8 +72,28 @@ private const val MBID_PROBE = 20
  */
 internal var NETWORK_RETRY_SECONDS = intArrayOf(5, 15, 30, 60, 120)
 
-/** Tries of a call whose host does not resolve before the run ends as offline (see [NETWORK_RETRY_SECONDS]). */
+/** Tries of a call to a personal server that answers at neither address before the run ends as offline. */
 internal const val DNS_ATTEMPTS = 2
+
+/**
+ * Waits before each new try of a call whose name does not resolve while the device says it is online
+ * (DNS back a few seconds after the network is reported up): ~30 s in all, then the run ends.
+ */
+internal var DNS_RETRY_SECONDS = intArrayOf(5, 10, 15)
+
+/** One tick of a visible network wait, in ms; tests set it to 0 so they do not sleep. */
+internal var RETRY_TICK_MS = 1000L
+
+/**
+ * "The network changed" (Android: ConnectivityManager's onAvailable / onCapabilitiesChanged): a
+ * running network wait ends at once and the call is tried again. A counter, so a wait only has to
+ * remember what it saw when it began.
+ */
+object NetworkChanged {
+    @Volatile var version = 0L
+        private set
+    fun signal() { version++ }
+}
 
 /** Errori di trasporto che passano da soli: risoluzione del nome, connessione rifiutata o caduta, timeout. */
 fun isTransientNetwork(msg: String?): Boolean {
@@ -1476,6 +1496,7 @@ class SyncEngine(
         // the queue (the app's, WorkManager's, the server's retry) starts it again with the connection.
         // So does a personal server that answers at neither of its addresses (off, or the VPN not on).
         var dnsFailures = 0
+        var dnsRetries = 0
         while (true) {
             try {
                 return block()
@@ -1493,15 +1514,24 @@ class SyncEngine(
                     // servizio, si riprova con attese crescenti.
                     // Not when the device knows it is offline: the run stops at once, and starts again
                     // when the connection is back (the app's queue, WorkManager's or the server's retry).
-                    (isTransientNetwork(e.message) || NetError.isNetwork(e)) && networkRetries < NETWORK_RETRY_SECONDS.size && !NetError.knownOffline() &&
-                        (!givesUpSoon(e) || ++dnsFailures < DNS_ATTEMPTS) -> {
-                        val seconds = NETWORK_RETRY_SECONDS[networkRetries++]
-                        val attempts = if (givesUpSoon(e)) maxOf(DNS_ATTEMPTS, networkRetries + 1) else NETWORK_RETRY_SECONDS.size + 1
-                        env.log("engine", "network hiccup: ${e.message?.take(120)}; retrying in ${seconds}s (attempt ${networkRetries + 1} of $attempts)")
+                    (isTransientNetwork(e.message) || NetError.isNetwork(e)) && !NetError.knownOffline() && when {
+                        NetError.bothDown(e) != null -> ++dnsFailures < DNS_ATTEMPTS
+                        isUnresolved(e) -> dnsRetries < DNS_RETRY_SECONDS.size
+                        else -> networkRetries < NETWORK_RETRY_SECONDS.size
+                    } -> {
+                        val both = NetError.bothDown(e) != null
+                        val dns = !both && isUnresolved(e)
+                        val seconds = if (dns) DNS_RETRY_SECONDS[dnsRetries++] else NETWORK_RETRY_SECONDS.getOrElse(networkRetries++) { 0 }
+                        val attempts = when { both -> DNS_ATTEMPTS; dns -> DNS_RETRY_SECONDS.size + 1; else -> NETWORK_RETRY_SECONDS.size + 1 }
+                        val attempt = when { both -> dnsFailures + 1; dns -> dnsRetries + 1; else -> networkRetries + 1 }
+                        env.log("engine", "network hiccup: ${e.message?.take(120)}; retrying in ${seconds}s (attempt $attempt of $attempts)")
                         val name = service?.displayName.orEmpty()
+                        // The network changing meanwhile (a new Wi-Fi, data back) cuts the wait short.
+                        val seen = NetworkChanged.version
                         for (s in 1..seconds) {
-                            onProgress(Progress(Progress.Step.NETWORK_RETRY, s, seconds, name, networkRetries + 1, attempts))
-                            kotlinx.coroutines.delay(1000)
+                            if (NetworkChanged.version != seen) { env.log("engine", "network changed: retrying now"); break }
+                            onProgress(Progress(Progress.Step.NETWORK_RETRY, s, seconds, name, attempt, attempts))
+                            kotlinx.coroutines.delay(RETRY_TICK_MS)
                         }
                     }
                     else -> throw e
@@ -1550,8 +1580,6 @@ class SyncEngine(
     private fun declaredWait(msg: String?): Int? =
         Regex("retry in (\\d+) s", RegexOption.IGNORE_CASE).find(msg ?: "")?.groupValues?.get(1)?.toIntOrNull()?.coerceIn(5, 1800)
 
-    /** A failure tried again only [DNS_ATTEMPTS] times: a name that does not resolve, a server that answers at neither address. */
-    private fun givesUpSoon(e: Throwable): Boolean = isUnresolved(e) || NetError.bothDown(e) != null
 
     /** The service's name did not resolve (no DNS: the connection is not there yet, or gone). */
     private fun isUnresolved(e: Throwable): Boolean {
@@ -1561,7 +1589,8 @@ class SyncEngine(
             if (t is java.net.UnknownHostException) return true
             val m = t.message.orEmpty()
             if (m.contains("Unable to resolve host", true) || m.contains("UnknownHostException", true) ||
-                m.contains("No address associated with hostname", true) || m.contains("Temporary failure in name resolution", true)) return true
+                m.contains("No address associated with hostname", true) || m.contains("Temporary failure in name resolution", true) ||
+                m.contains("ERR_NAME_NOT_RESOLVED", true) || m.contains("ERR_INTERNET_DISCONNECTED", true) || m.contains("ERR_ADDRESS_UNREACHABLE", true)) return true
             if (t.cause === t) break
             t = t.cause
         }

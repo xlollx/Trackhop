@@ -57,11 +57,15 @@ class CreateOnceTest {
         dst.catalogue += (1..3).map { t("d", it) }
         src.lists["p"] = (1..3).map { t("s", it) }.toMutableList()
         NETWORK_RETRY_SECONDS = intArrayOf(0, 0, 0)
+        RETRY_TICK_MS = 0
+        DNS_RETRY_SECONDS = intArrayOf(1, 1, 1)
     }
 
     @After fun tearDown() {
         Providers.testDoubles = emptyList()
         NETWORK_RETRY_SECONDS = retries
+        RETRY_TICK_MS = 1000L
+        DNS_RETRY_SECONDS = intArrayOf(5, 10, 15)
     }
 
     private fun job() = SyncJob(id = "n", name = "new", source = PlaylistRef("osrc", "p", "p"), target = PlaylistRef("odst", null, "Road trip")).also { env.store.upsertJob(it) }

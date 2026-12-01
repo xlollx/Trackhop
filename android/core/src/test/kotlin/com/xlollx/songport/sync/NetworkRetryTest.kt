@@ -44,6 +44,8 @@ class NetworkRetryTest {
 
     @Before fun setUp() {
         NETWORK_RETRY_SECONDS = intArrayOf(1, 1, 1, 1, 1)
+        RETRY_TICK_MS = 0
+        DNS_RETRY_SECONDS = intArrayOf(1, 1, 1)
         env = ContractEnv()
         src = Flaky("nsrc")
         dst = Flaky("ndst")
@@ -57,22 +59,25 @@ class NetworkRetryTest {
     @After fun tearDown() {
         Providers.testDoubles = emptyList()
         NETWORK_RETRY_SECONDS = retries
+        RETRY_TICK_MS = 1000L
+        DNS_RETRY_SECONDS = intArrayOf(5, 10, 15)
         NetError.networkUp = { null }
     }
 
     private fun job() = SyncJob(id = "n", name = "net", source = PlaylistRef("nsrc", "p", "p"), target = PlaylistRef("ndst", "t", "t"))
         .also { env.store.upsertJob(it) }
 
-    @Test fun aNameThatDoesNotResolveStopsAfterTwoTriesAsOffline() = runBlocking {
+    @Test fun aNameThatDoesNotResolveIsTriedThreeMoreTimesThenOffline() = runBlocking {
         src.failures = 100
         val seen = ArrayList<Progress>()
         val r = SyncEngine(env).run(job()) { seen += it }
-        assertEquals(2, src.reads)
+        assertEquals(4, src.reads)
         assertFalse(r.ok)
         assertTrue(r.offline)
         val retry = seen.filter { it.step == Progress.Step.NETWORK_RETRY }
         assertTrue(retry.isNotEmpty())
-        assertTrue(retry.all { it.label == "nsrc" && it.attempt == 2 && it.attempts == 2 })
+        assertTrue(retry.all { it.label == "nsrc" && it.attempts == 4 })
+        assertEquals(listOf(2, 3, 4), retry.map { it.attempt }.distinct())
         assertTrue(seen.none { it.step == Progress.Step.WAITING })
     }
 
@@ -99,4 +104,35 @@ class NetworkRetryTest {
         assertTrue(retry.all { it.label == "ndst" && it.attempts == NETWORK_RETRY_SECONDS.size + 1 && it.total == 1 })
         assertTrue(seen.none { it.step == Progress.Step.WAITING })
     }
+
+    /** The network comes back after N failed tries: the run goes through, one wait per failure. */
+    @Test fun aNetworkThatComesBackAfterTwoTriesLetsTheRunFinish() = runBlocking {
+        up(true)
+        src.failures = 2
+        val r = SyncEngine(env).run(job()) { }
+        assertTrue(r.error, r.ok)
+        assertEquals(3, src.reads)
+    }
+
+    /** The network changing during a wait ends it at once. */
+    @Test fun aNetworkChangeCutsTheWaitShort() = runBlocking {
+        up(true)
+        DNS_RETRY_SECONDS = intArrayOf(50, 50, 50)
+        src.failures = 1
+        val seen = ArrayList<Progress>()
+        val r = SyncEngine(env).run(job()) { p -> seen += p; if (p.step == Progress.Step.NETWORK_RETRY && p.done == 2) NetworkChanged.signal() }
+        assertTrue(r.error, r.ok)
+        assertEquals(2, seen.count { it.step == Progress.Step.NETWORK_RETRY })
+    }
+
+    @Test fun chromiumNameErrorsGetTheLongWaitToo() = runBlocking {
+        up(true)
+        src.failWith = { java.io.IOException("net::ERR_NAME_NOT_RESOLVED") }
+        src.failures = 3
+        val r = SyncEngine(env).run(job()) { }
+        assertTrue(r.error, r.ok)
+        assertEquals(4, src.reads)
+    }
+
+    private fun up(v: Boolean?) { NetError.networkUp = { v } }
 }

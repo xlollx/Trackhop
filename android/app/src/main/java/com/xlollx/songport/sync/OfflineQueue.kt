@@ -82,6 +82,18 @@ object OfflineQueue {
         Diagnostics.log(ctx, "sync", "no internet: ${if (id == SyncWorker.ALL) "all syncs" else id} will start once the connection is back")
     }
 
+    /**
+     * A scheduled run that found no network: it resumes once, when the connection is back (a one-time
+     * work with a network constraint). False when it already did once since a run last went through.
+     */
+    fun resumeOnce(ctx: Context, jobId: String): Boolean {
+        val p = prefs(ctx)
+        if (p.getBoolean("resumed-$jobId", false)) return false
+        p.edit().putBoolean("resumed-$jobId", true).apply()
+        add(ctx, jobId)
+        return true
+    }
+
     /** [id] no longer waits (Undo, or it was started by hand). */
     @Synchronized
     fun cancel(ctx: Context, id: String) {
@@ -122,7 +134,7 @@ object OfflineQueue {
     /** A run that ended with the connection there: the count of [requeueAfterLoss] starts again. */
     fun settled(ctx: Context, jobId: String) {
         val p = prefs(ctx)
-        if (p.contains("auto-$jobId")) p.edit().remove("auto-$jobId").apply()
+        if (p.contains("auto-$jobId") || p.contains("resumed-$jobId")) p.edit().remove("auto-$jobId").remove("resumed-$jobId").apply()
     }
 }
 
