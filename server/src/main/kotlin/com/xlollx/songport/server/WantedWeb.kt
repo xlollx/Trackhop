@@ -8,6 +8,8 @@ import com.xlollx.songport.sync.Wanted
 import com.xlollx.songport.sync.WantedFolder
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -66,6 +68,21 @@ internal fun Web.apiWanted(ex: HttpExchange, method: String, rest: List<String>,
                 put("playlist", buildJsonObject { put("service", com.xlollx.songport.providers.LocalFilesProvider.id); put("id", pl.id); put("name", pl.name) })
                 put("count", n)
             })
+        }
+        // The phone's own missing list ("Send to my Trackhop server"): replaces what the app sent before, merged into the list like any entry.
+        rest == listOf("wanted", "import") && method == "POST" -> {
+            val b = apiJson(ex) ?: return true.also { error(400, "Send JSON (at most 2 MB): {\"tracks\": [{\"title\", \"artists\": [], \"album\"?, \"durationMs\"?, \"isrc\"?}]}.") }
+            val arr = b["tracks"] as? JsonArray ?: return true.also { error(400, "\"tracks\" is the list of missing tracks: [{\"title\", \"artists\": [..]}].") }
+            if (arr.size > Wanted.MAX_IMPORT) return true.also { error(413, "Too many tracks: at most ${Wanted.MAX_IMPORT} at a time.") }
+            val tracks = arr.mapNotNull { e ->
+                val o = e as? JsonObject ?: return@mapNotNull null
+                val title = o.text("title") ?: return@mapNotNull null
+                val artists = (o["artists"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { a -> a.isNotEmpty() } } ?: listOfNotNull(o.text("artist"))
+                com.xlollx.songport.model.Track(id = "import", title = title, artists = artists, album = o.text("album").orEmpty(), durationMs = (o["durationMs"] as? JsonPrimitive)?.longOrNull ?: 0, isrc = o.text("isrc"))
+            }
+            val kept = Wanted.importFrom(env.store, "app", tracks)
+            WantedFolderServer.run(env)
+            json(200, buildJsonObject { put("origin", "app"); put("received", arr.size); put("kept", kept) })
         }
         rest == listOf("wanted", "got") && method == "POST" -> {
             val b = apiJson(ex) ?: return true.also { error(400, "Send JSON: {\"ids\": [...], \"got\": true}.") }

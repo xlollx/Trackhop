@@ -220,5 +220,19 @@ private fun WantedFolderSection() {
             }
             TextButton(onClick = { store.updateSettings { it.copy(wantedFolder = "") } }) { Text(stringResource(R.string.wanted_folder_stop)) }
         }
+        // Only with "Coordinate with my server" set up: the phone's list also goes to the Trackhop server, which has its own folder.
+        val coordinated = remember { runCatching { com.xlollx.songport.sync.ServerLocks.config(ctx.env) }.getOrNull() != null }
+        if (coordinated) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.wanted_send_server), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.wanted_send_server_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(checked = s.wantedSendToServer, onCheckedChange = { on ->
+                    store.updateSettings { it.copy(wantedSendToServer = on) }
+                    if (on) scope.launch(Dispatchers.IO) { com.xlollx.songport.sync.WantedToServer.afterSync(ctx.env, store.data) }
+                })
+            }
+        }
     }
 }

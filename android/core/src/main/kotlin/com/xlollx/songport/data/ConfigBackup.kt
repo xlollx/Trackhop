@@ -171,7 +171,7 @@ object ConfigBackup {
         clientSecrets = current.clientSecrets,
         appLock = current.appLock,
         backupFolder = current.backupFolder,
-        wantedFolder = current.wantedFolder, wantedFolderFormats = current.wantedFolderFormats, wantedFolderPerSync = current.wantedFolderPerSync,
+        wantedFolder = current.wantedFolder, wantedFolderFormats = current.wantedFolderFormats, wantedFolderPerSync = current.wantedFolderPerSync, wantedSendToServer = current.wantedSendToServer,
         backupSchedule = current.backupSchedule,
         connectors = (current.connectors + incoming.connectors).distinct(),
         connectorNames = current.connectorNames + incoming.connectorNames,

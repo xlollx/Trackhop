@@ -68,6 +68,8 @@ data class Settings(
     val wantedFolderFormats: String = "csv",
     /** Also one file per sync (each sync's own list), besides the whole list. */
     val wantedFolderPerSync: Boolean = false,
+    /** Phone: after each sync to a personal server, also send its own missing list to the Trackhop server ("Coordinate with my server" on). */
+    val wantedSendToServer: Boolean = false,
     /** Ogni quanto copiare i backup nella cartella; MANUAL = solo a richiesta. */
     val backupSchedule: com.xlollx.songport.model.Schedule = com.xlollx.songport.model.Schedule.MANUAL,
     /** How imported M3U, PLS and text files read "A - B - C" names: a PlaylistFiles.NameLayout name (#49). */
@@ -223,6 +225,8 @@ data class StoreData(
     val wanted: Map<String, WantedMark> = emptyMap(),
     /** When that list was first worked out (0 = never yet): what it held then is not news for the webhook. */
     val wantedSince: Long = 0,
+    /** Entries other devices sent to this list (the phone's own "missing", POST /api/v1/wanted/import); see [com.xlollx.songport.sync.Wanted.importFrom]. */
+    val wantedImports: List<WantedImport> = emptyList(),
     /**
      * The review's choices (ignored, matched by hand, kept), with when each was made, by the match
      * caches' key: what is shared with the user's own server (sync/ReviewDecisions), the newest one winning.
@@ -254,6 +258,18 @@ data class StoreData(
     /** The user's syncs: [jobs] without the one-off transfers ([SyncJob.oneOff]), which never show or run as syncs. */
     val syncs: List<SyncJob> get() = jobs.filterNot { it.oneOff }
 }
+
+/** One track another device (origin "app": the phone) says it misses on its server; the newest send of an origin replaces its older one. */
+@Serializable
+data class WantedImport(
+    val origin: String,
+    val title: String,
+    val artists: List<String> = emptyList(),
+    val album: String = "",
+    val durationMs: Long = 0,
+    val isrc: String? = null,
+    val at: Long = 0,
+)
 
 /**
  * One entry of the "Missing on my server" list as this device remembers it: when it first showed up,

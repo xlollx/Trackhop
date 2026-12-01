@@ -65,6 +65,14 @@ renamed), and only when their content changed.
   files are rewritten after every sync. If the app loses access to the folder, it tells you in a
   notification; syncs are never affected.
 
+- With **Coordinate with my server** on ([Docker](docker#api) address and API token in the app's Settings), the app's
+  folder section also offers **Send to my Trackhop server**. After each sync to a personal server, the app
+  sends its own missing list to the server (`POST /api/v1/wanted/import`, up to 5000 tracks and 2 MB). The
+  server merges it into its list (the same song is one entry, shown with the origin `app`) and rewrites the
+  folder chosen there, so one folder holds what both the server's syncs and the phone's miss. Each send
+  replaces the app's previous one, so a song you got leaves the list. If the server can't be reached, the sync
+  is not affected: the log has one line.
+
 ## Match more of what you have
 
 If your files carry **MusicBrainz tags** (written by MusicBrainz Picard or beets), Trackhop matches

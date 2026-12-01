@@ -3775,6 +3775,8 @@
     <string name="wanted_folder_pick">Choisir un dossier</string>
     <string name="wanted_folder_per_sync">Un fichier par synchro aussi</string>
     <string name="wanted_folder_stop">Ne plus enregistrer dans ce dossier</string>
+    <string name="wanted_send_server">Envoyer à mon serveur Trackhop</string>
+    <string name="wanted_send_server_desc">Après chaque synchro, envoie aussi cette liste à votre serveur Trackhop, qui l\'enregistre dans son propre dossier.</string>
     <string name="wanted_folder_lost">Le dossier est inaccessible : il a été supprimé ou Trackhop a perdu l\'accès. Choisissez-le à nouveau. Vos synchros ne sont pas affectées.</string>
     <string name="wanted_folder_foreign">Laissé tel quel, Trackhop ne l\'a pas créé : %1$s. Renommez-le ou supprimez-le et il sera écrit.</string>
     <string name="wanted_folder_failed">La liste n\'a pas pu être enregistrée dans le dossier : %1$s</string>

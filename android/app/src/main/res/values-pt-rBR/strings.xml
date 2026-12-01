@@ -3775,6 +3775,8 @@
     <string name="wanted_folder_pick">Escolher uma pasta</string>
     <string name="wanted_folder_per_sync">Um arquivo por sincronização também</string>
     <string name="wanted_folder_stop">Parar de salvar nesta pasta</string>
+    <string name="wanted_send_server">Enviar para o meu servidor Trackhop</string>
+    <string name="wanted_send_server_desc">Depois de cada sincronização, envia também esta lista ao seu servidor Trackhop, que a salva na própria pasta.</string>
     <string name="wanted_folder_lost">A pasta não está mais acessível: foi apagada ou o Trackhop perdeu o acesso. Escolha-a de novo. Suas sincronizações não são afetadas.</string>
     <string name="wanted_folder_foreign">Deixado como está, o Trackhop não o criou: %1$s. Renomeie ou remova e ele será escrito.</string>
     <string name="wanted_folder_failed">Não foi possível salvar a lista na pasta: %1$s</string>

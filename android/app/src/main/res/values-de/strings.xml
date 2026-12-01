@@ -3767,6 +3767,8 @@
     <string name="wanted_folder_pick">Ordner wählen</string>
     <string name="wanted_folder_per_sync">Auch eine Datei pro Sync</string>
     <string name="wanted_folder_stop">Nicht mehr in diesen Ordner speichern</string>
+    <string name="wanted_send_server">An meinen Trackhop-Server senden</string>
+    <string name="wanted_send_server_desc">Sendet diese Liste nach jedem Sync auch an deinen Trackhop-Server, der sie in seinem eigenen Ordner speichert.</string>
     <string name="wanted_folder_lost">Der Ordner ist nicht mehr erreichbar: Er wurde gelöscht oder Trackhop hat den Zugriff verloren. Wähle ihn erneut. Deine Syncs sind nicht betroffen.</string>
     <string name="wanted_folder_foreign">Nicht angerührt, Trackhop hat sie nicht erstellt: %1$s. Benenne sie um oder entferne sie, dann wird sie geschrieben.</string>
     <string name="wanted_folder_failed">Die Liste konnte nicht im Ordner gespeichert werden: %1$s</string>

@@ -3765,6 +3765,8 @@
     <string name="wanted_folder_pick">Klasör seç</string>
     <string name="wanted_folder_per_sync">Her senkronizasyon için ayrı dosya da</string>
     <string name="wanted_folder_stop">Bu klasöre kaydetmeyi durdur</string>
+    <string name="wanted_send_server">Trackhop sunucuma gönder</string>
+    <string name="wanted_send_server_desc">Her senkronizasyondan sonra bu listeyi Trackhop sunucuna da gönderir; sunucu kendi klasörüne kaydeder.</string>
     <string name="wanted_folder_lost">Klasöre artık ulaşılamıyor: silinmiş ya da Trackhop erişimini kaybetmiş. Yeniden seç. Senkronizasyonların etkilenmez.</string>
     <string name="wanted_folder_foreign">Dokunulmadı, Trackhop oluşturmadı: %1$s. Adını değiştir ya da sil, yazılsın.</string>
     <string name="wanted_folder_failed">Liste klasöre kaydedilemedi: %1$s</string>
