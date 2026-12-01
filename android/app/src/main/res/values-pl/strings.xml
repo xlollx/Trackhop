@@ -4039,4 +4039,6 @@
     <string name="preview_follows_hint">Następnym razem cel stanie się nową wersją źródła bez pytania. Możesz to zmienić w ustawieniach synchronizacji.</string>
     <string name="preview_follows_done">Gotowe: ta synchronizacja podąża teraz za nowymi wersjami źródła.</string>
     <string name="tools_wanted_none_ticked">Nic jeszcze nie zaznaczono. Zaznacz utwór, gdy już go masz, a pojawi się tutaj.</string>
+    <string name="greeting_holidays">Wesołych Świąt od Trackhop</string>
+    <string name="greeting_new_year">Szczęśliwego Nowego Roku od Trackhop</string>
 </resources>

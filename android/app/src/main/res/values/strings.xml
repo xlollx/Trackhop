@@ -3795,4 +3795,6 @@
     <string name="preview_follows_hint">Next time the target becomes the source\'s new version without asking. You can change this in the sync\'s settings.</string>
     <string name="preview_follows_done">Done: this sync now follows the source\'s new versions.</string>
     <string name="tools_wanted_none_ticked">Nothing is ticked yet. Tick a song once you got it and it shows up here.</string>
+    <string name="greeting_holidays">Happy holidays from Trackhop</string>
+    <string name="greeting_new_year">Happy New Year from Trackhop</string>
 </resources>

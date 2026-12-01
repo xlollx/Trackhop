@@ -3789,4 +3789,6 @@
     <string name="preview_follows_hint">Bir sonraki sefer hedef, sormadan kaynağın yeni sürümü olur. Bunu eşitlemenin ayarlarından değiştirebilirsiniz.</string>
     <string name="preview_follows_done">Tamam: bu eşitleme artık kaynağın yeni sürümlerini izliyor.</string>
     <string name="tools_wanted_none_ticked">Henüz hiçbir şarkı işaretlenmedi. Bir şarkıya sahip olunca işaretleyin, burada görünür.</string>
+    <string name="greeting_holidays">Trackhop\'tan iyi bayramlar</string>
+    <string name="greeting_new_year">Trackhop\'tan mutlu yıllar</string>
 </resources>

@@ -65,6 +65,7 @@ internal fun Web.notificationHistoryPage(r: Web.Req) {
         history.settle()
         return redirect(r.ex, "/notifications")
     }
+    com.xlollx.songport.notify.Greetings.post(history)
     history.settle()
     val list = history.entries.value
     val body = StringBuilder()
@@ -105,6 +106,7 @@ internal fun Web.apiNotifyHistory(method: String, rest: List<String>, body: () -
     val history = NotifyHistory.of(env)
     when {
         rest.size == 2 && method == "GET" -> {
+            com.xlollx.songport.notify.Greetings.post(history)
             history.settle()
             val l = history.entries.value
             json(200, buildJsonObject { put("unread", NotifyHistory.unread(l)); put("entries", JsonArray(l.map { NotifyPages.json(it) })) })

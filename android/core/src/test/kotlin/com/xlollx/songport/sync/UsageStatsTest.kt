@@ -175,6 +175,22 @@ class UsageStatsTest {
         assertFalse(UsageStats.compute(StoreData(jobs = jobs, reports = reports), at(2026, 10, 27), rome, historyLimit = 6).historyCapped)
     }
 
+    /** "Tracks moved" is a lifetime total: runs that fall off the capped history stay in it, so it never goes down. */
+    @Test fun tracksMovedNeverGoDownWhenTheHistoryDropsOldRuns() {
+        val store = com.xlollx.songport.data.FileStore(java.nio.file.Files.createTempDirectory("usage").toFile())
+        val jobs = listOf(job("a", "spotify", "ytm"))
+        store.update { it.copy(jobs = jobs) }
+        var last = 0
+        for (i in 0 until com.xlollx.songport.data.FileStore.MAX_REPORTS + 30) {
+            store.addReport(report("a", at(2026, 1, 1) + i * 60_000L, added = 2, sourceCount = 5))
+            val moved = UsageStats.compute(store.data, at(2026, 10, 27), rome).added
+            assertTrue("$moved < $last at run $i", moved >= last)
+            last = moved
+        }
+        assertEquals(2 * (com.xlollx.songport.data.FileStore.MAX_REPORTS + 30), last)
+        assertEquals(com.xlollx.songport.data.FileStore.MAX_REPORTS, store.data.reports.size)
+    }
+
     @Test fun runsOfDeletedSyncsCountButHaveNoRoute() {
         val reports = listOf(report("gone", at(2026, 10, 1), added = 9, sourceCount = 9))
         val s = UsageStats.compute(StoreData(reports = reports), at(2026, 10, 27), rome)

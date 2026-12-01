@@ -3668,4 +3668,6 @@
     <string name="preview_follows_hint">次回からは、確認なしでコピー先が元の最新版になります。同期の設定でいつでも変更できます。</string>
     <string name="preview_follows_done">完了：この同期は元の最新版に追従します。</string>
     <string name="tools_wanted_none_ticked">まだチェックした曲がありません。曲を入手したらチェックすると、ここに表示されます。</string>
+    <string name="greeting_holidays">Trackhopから、すてきなホリデーを</string>
+    <string name="greeting_new_year">Trackhopより、あけましておめでとうございます</string>
 </resources>
