@@ -1,5 +1,6 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.sync.WantedFolder
 import com.xlollx.songport.notify.Notify
 import com.sun.net.httpserver.HttpExchange
 import com.xlollx.songport.data.ConfigBackup
@@ -175,10 +176,28 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             }
             val folder = if (b.containsKey("backupFolder")) b.text("backupFolder").orEmpty() else null
             folder?.takeIf { it.isNotEmpty() }?.let { f -> backupFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
+            // "Also save to a folder" (Tools › Missing on my server): the folder, its formats, one file per sync.
+            val wFolder = if (b.containsKey("wantedFolder")) b.text("wantedFolder").orEmpty().trim() else null
+            val touchesWanted = wFolder != null || b.containsKey("wantedFolderFormats") || b.containsKey("wantedFolderPerSync")
+            if (touchesWanted && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
+            wFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
+            val wFormats = if (b.containsKey("wantedFolderFormats")) {
+                val given = (b["wantedFolderFormats"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: b.text("wantedFolderFormats").orEmpty().split(',')
+                val names = given.map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+                if (names.any { n -> WantedFolder.parseFormats(n).isEmpty() }) return true.also { error(400, "\"wantedFolderFormats\" is some of csv, m3u, text, json, lidarr.") }
+                WantedFolder.formatsString(WantedFolder.parseFormats(names.joinToString(",")))
+            } else null
+            val wPerSync = b.flag("wantedFolderPerSync")
             val updates = b.flag("updatesCheck")
             if (updates != null && !seesUpdates()) return true.also { error(403, "The update check is the admin's.") }
             b.text("theme")?.let { Theme.set(env, it) }
-            env.store.updateSettings { s -> s.copy(backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder) }
+            env.store.updateSettings { s ->
+                s.copy(
+                    backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder,
+                    wantedFolder = wFolder ?: s.wantedFolder, wantedFolderFormats = wFormats ?: s.wantedFolderFormats, wantedFolderPerSync = wPerSync ?: s.wantedFolderPerSync,
+                )
+            }
+            if (touchesWanted) WantedFolderServer.run(env)
             updates?.let { Updates.setEnabled(it) }
             json(200, settingsJson())
         }
@@ -441,7 +460,13 @@ private fun Web.settingsJson() = buildJsonObject {
     val s = env.store.data.settings
     put("theme", Theme.of(env))
     put("backupSchedule", s.backupSchedule.name.lowercase())
-    if (env.may(Permissions.FOLDERS)) put("backupFolder", s.backupFolder)
+    if (env.may(Permissions.FOLDERS)) {
+        put("backupFolder", s.backupFolder)
+        put("wantedFolder", s.wantedFolder)
+        put("wantedFolderFormats", buildJsonArray { WantedFolder.parseFormats(s.wantedFolderFormats).let { f -> WantedFolder.FORMATS.filter { it in f }.forEach { add(it.name.lowercase()) } } })
+        put("wantedFolderPerSync", s.wantedFolderPerSync)
+        put("wantedFolderProblem", WantedFolderServer.problem(env).orEmpty())
+    }
     put("fileNameLayout", PlaylistFiles.NameLayout.of(s.fileNameLayout).name)
     put("fileNamePatterns", buildJsonArray { s.fileNamePatterns.forEach { add(it) } })
     if (seesUpdates()) put("updatesCheck", Updates.enabled)

@@ -3759,4 +3759,13 @@
     </string-array>
     <string name="setup_long_way_show">Langer Weg (7 Schritte, wie bisher)</string>
     <string name="setup_long_way_hide">Langen Weg ausblenden</string>
+    <string name="wanted_folder_title">Auch in einem Ordner speichern</string>
+    <string name="wanted_folder_desc">Nach jedem Sync, der die Liste ändert, schreibt Trackhop diese Dateien neu in einen Ordner deiner Wahl (Telefon, Syncthing, Nextcloud, SMB-Freigabe …), damit du sie leichter importieren kannst. Eine Datei, die Trackhop nicht erstellt hat, wird nie überschrieben.</string>
+    <string name="wanted_folder_none">Kein Ordner gewählt</string>
+    <string name="wanted_folder_pick">Ordner wählen</string>
+    <string name="wanted_folder_per_sync">Auch eine Datei pro Sync</string>
+    <string name="wanted_folder_stop">Nicht mehr in diesen Ordner speichern</string>
+    <string name="wanted_folder_lost">Der Ordner ist nicht mehr erreichbar: Er wurde gelöscht oder Trackhop hat den Zugriff verloren. Wähle ihn erneut. Deine Syncs sind nicht betroffen.</string>
+    <string name="wanted_folder_foreign">Nicht angerührt, Trackhop hat sie nicht erstellt: %1$s. Benenne sie um oder entferne sie, dann wird sie geschrieben.</string>
+    <string name="wanted_folder_failed">Die Liste konnte nicht im Ordner gespeichert werden: %1$s</string>
 </resources>

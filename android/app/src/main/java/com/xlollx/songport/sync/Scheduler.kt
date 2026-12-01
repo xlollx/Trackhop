@@ -118,6 +118,8 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                     val requeued = !scheduled && report.offline && OfflineQueue.requeueAfterLoss(ctx, job.id)
                     if (!report.offline && report.netError == null) OfflineQueue.settled(ctx, job.id)
                     SupportPrompt.offer(store, report)
+                    // "Missing on my server" also saved to its folder, when one is chosen: never part of the sync's outcome.
+                    if (Wanted.isServer(job.target.provider)) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { WantedFolderExport.run(ctx) }
                     com.xlollx.songport.automation.Automation.announce(ctx, report)
                     val notable = report.added > 0 || report.removed > 0 || !report.ok
                     // A one-off transfer (a setlist to a playlist) always says how it went: its review opens from there.

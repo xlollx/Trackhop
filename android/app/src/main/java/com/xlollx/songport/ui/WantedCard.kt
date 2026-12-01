@@ -2,6 +2,7 @@ package com.xlollx.songport.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -39,7 +42,10 @@ import com.xlollx.songport.R
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.sync.MusicBrainz
+import com.xlollx.songport.sync.BackupExport
 import com.xlollx.songport.sync.Wanted
+import com.xlollx.songport.sync.WantedFolder
+import com.xlollx.songport.sync.WantedFolderExport
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -68,6 +74,12 @@ fun WantedCard(snackbar: SnackbarHostState) {
     val gotCount = remember(data) { Wanted.list(data, { null }, Wanted.Filter(withGot = true)).count { it.got } }
     val hasServer = data.syncs.any { Wanted.isServer(it.target.provider) }
 
+    // A tick changes the list: the folder, if one is chosen, follows.
+    fun mark(ids: List<String>, got: Boolean) {
+        Wanted.mark(store, ids, got)
+        scope.launch(Dispatchers.IO) { WantedFolderExport.run(ctx) }
+    }
+
     var pending by remember { mutableStateOf<Wanted.Format?>(null) }
     val formats = listOf(Wanted.Format.CSV, Wanted.Format.M3U, Wanted.Format.TEXT, Wanted.Format.JSON, Wanted.Format.LIDARR)
     val launchers = formats.associateWith { f ->
@@ -95,6 +107,8 @@ fun WantedCard(snackbar: SnackbarHostState) {
                 Text(stringResource(R.string.tools_wanted_no_server), style = MaterialTheme.typography.bodyMedium)
                 return@Column
             }
+            WantedFolderSection()
+            Spacer(Modifier.height(10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 FilterChip(selected = byAlbum, onClick = { byAlbum = !byAlbum }, label = { Text(stringResource(R.string.tools_wanted_by_album)) })
                 FilterChip(selected = showGot, enabled = gotCount > 0 || showGot, onClick = { showGot = !showGot }, label = { Text(stringResource(R.string.tools_wanted_show_ticked, gotCount)) })
@@ -131,8 +145,8 @@ fun WantedCard(snackbar: SnackbarHostState) {
                     a.artist + " — " + a.album.ifBlank { stringResource(R.string.tools_wanted_no_album) },
                     style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
                 )
-                a.wants.forEach { WantedRow(it, withAlbum = false) { got -> Wanted.mark(store, listOf(it.id), got) } }
-            } else shown.forEach { w -> WantedRow(w, withAlbum = true) { got -> Wanted.mark(store, listOf(w.id), got) } }
+                a.wants.forEach { WantedRow(it, withAlbum = false) { got -> mark(listOf(it.id), got) } }
+            } else shown.forEach { w -> WantedRow(w, withAlbum = true) { got -> mark(listOf(w.id), got) } }
             if (list.size > SHOWN) Text(stringResource(R.string.preview_more, list.size - SHOWN), style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -148,6 +162,63 @@ private fun WantedRow(w: Wanted.Want, withAlbum: Boolean, onTick: (Boolean) -> U
             Text(w.toString(), style = MaterialTheme.typography.bodyMedium)
             val details = listOfNotNull(w.album.takeIf { withAlbum && it.isNotBlank() }, stringResource(R.string.tools_wanted_from, w.syncs.joinToString(", ") { it.syncName }, since))
             Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/**
+ * "Also save to a folder": the folder (the system's picker, kept across restarts), the formats and
+ * "one file per sync". What is chosen is in the settings, so it is still there after the screen is made anew.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun WantedFolderSection() {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val store = remember { Store.get(ctx) }
+    val settings by store.state.collectAsState()
+    val s = settings.settings
+    val formats = remember(s.wantedFolderFormats) { WantedFolder.parseFormats(s.wantedFolderFormats) }
+    fun rewrite() { scope.launch(Dispatchers.IO) { WantedFolderExport.run(ctx) } }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            runCatching { ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
+            store.updateSettings { it.copy(wantedFolder = uri.toString()) }
+            rewrite()
+        }
+    }
+    val lost = remember(s.wantedFolder) { WantedFolderExport.problem(ctx, s.wantedFolder) }
+    Column(Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.wanted_folder_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.wanted_folder_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                if (s.wantedFolder.isBlank()) stringResource(R.string.wanted_folder_none) else BackupExport.folderLabel(s.wantedFolder),
+                style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = { pick.launch(null) }) { Text(stringResource(R.string.wanted_folder_pick)) }
+        }
+        if (s.wantedFolder.isNotBlank()) {
+            lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                WantedFolder.FORMATS.forEach { f ->
+                    val label = when (f) {
+                        Wanted.Format.TEXT -> stringResource(R.string.format_text)
+                        Wanted.Format.LIDARR -> stringResource(R.string.tools_wanted_lidarr)
+                        else -> f.name
+                    }
+                    FilterChip(selected = f in formats, onClick = {
+                        // At least one stays: a folder with no format would write nothing.
+                        val next = if (f in formats) formats - f else formats + f
+                        if (next.isNotEmpty()) { store.updateSettings { it.copy(wantedFolderFormats = WantedFolder.formatsString(next)) }; rewrite() }
+                    }, label = { Text(label) })
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.wanted_folder_per_sync), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Switch(checked = s.wantedFolderPerSync, onCheckedChange = { on -> store.updateSettings { it.copy(wantedFolderPerSync = on) }; rewrite() })
+            }
+            TextButton(onClick = { store.updateSettings { it.copy(wantedFolder = "") } }) { Text(stringResource(R.string.wanted_folder_stop)) }
         }
     }
 }

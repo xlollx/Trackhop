@@ -3759,4 +3759,13 @@
     </string-array>
     <string name="setup_long_way_show">Strada lunga (7 passi, come prima)</string>
     <string name="setup_long_way_hide">Nascondi la strada lunga</string>
+    <string name="wanted_folder_title">Salva anche in una cartella</string>
+    <string name="wanted_folder_desc">Dopo ogni sync che cambia l\'elenco, Trackhop riscrive questi file in una cartella a tua scelta (il telefono, Syncthing, Nextcloud, una condivisione SMB…) per importarli più facilmente. Un file che Trackhop non ha creato non viene mai sovrascritto.</string>
+    <string name="wanted_folder_none">Nessuna cartella scelta</string>
+    <string name="wanted_folder_pick">Scegli una cartella</string>
+    <string name="wanted_folder_per_sync">Anche un file per ogni sync</string>
+    <string name="wanted_folder_stop">Smetti di salvare in questa cartella</string>
+    <string name="wanted_folder_lost">La cartella non è più raggiungibile: è stata eliminata o Trackhop ha perso l\'accesso. Sceglila di nuovo. Le tue sync non sono toccate.</string>
+    <string name="wanted_folder_foreign">Lasciato com\'è, Trackhop non l\'ha creato: %1$s. Rinominalo o eliminalo e verrà scritto.</string>
+    <string name="wanted_folder_failed">Non è stato possibile salvare l\'elenco nella cartella: %1$s</string>
 </resources>

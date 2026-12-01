@@ -3767,4 +3767,13 @@
     </string-array>
     <string name="setup_long_way_show">Méthode longue (7 étapes, comme avant)</string>
     <string name="setup_long_way_hide">Masquer la méthode longue</string>
+    <string name="wanted_folder_title">Enregistrer aussi dans un dossier</string>
+    <string name="wanted_folder_desc">Après chaque synchro qui modifie la liste, Trackhop réécrit ces fichiers dans un dossier de votre choix (le téléphone, Syncthing, Nextcloud, un partage SMB…) pour les importer plus facilement. Un fichier que Trackhop n\'a pas créé n\'est jamais écrasé.</string>
+    <string name="wanted_folder_none">Aucun dossier choisi</string>
+    <string name="wanted_folder_pick">Choisir un dossier</string>
+    <string name="wanted_folder_per_sync">Un fichier par synchro aussi</string>
+    <string name="wanted_folder_stop">Ne plus enregistrer dans ce dossier</string>
+    <string name="wanted_folder_lost">Le dossier est inaccessible : il a été supprimé ou Trackhop a perdu l\'accès. Choisissez-le à nouveau. Vos synchros ne sont pas affectées.</string>
+    <string name="wanted_folder_foreign">Laissé tel quel, Trackhop ne l\'a pas créé : %1$s. Renommez-le ou supprimez-le et il sera écrit.</string>
+    <string name="wanted_folder_failed">La liste n\'a pas pu être enregistrée dans le dossier : %1$s</string>
 </resources>

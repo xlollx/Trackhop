@@ -3767,4 +3767,13 @@
     </string-array>
     <string name="setup_long_way_show">Caminho longo (7 passos, como antes)</string>
     <string name="setup_long_way_hide">Ocultar o caminho longo</string>
+    <string name="wanted_folder_title">Salvar também em uma pasta</string>
+    <string name="wanted_folder_desc">Depois de cada sincronização que muda a lista, o Trackhop reescreve estes arquivos em uma pasta que você escolher (o celular, Syncthing, Nextcloud, um compartilhamento SMB…) para importá-los com mais facilidade. Um arquivo que o Trackhop não criou nunca é sobrescrito.</string>
+    <string name="wanted_folder_none">Nenhuma pasta escolhida</string>
+    <string name="wanted_folder_pick">Escolher uma pasta</string>
+    <string name="wanted_folder_per_sync">Um arquivo por sincronização também</string>
+    <string name="wanted_folder_stop">Parar de salvar nesta pasta</string>
+    <string name="wanted_folder_lost">A pasta não está mais acessível: foi apagada ou o Trackhop perdeu o acesso. Escolha-a de novo. Suas sincronizações não são afetadas.</string>
+    <string name="wanted_folder_foreign">Deixado como está, o Trackhop não o criou: %1$s. Renomeie ou remova e ele será escrito.</string>
+    <string name="wanted_folder_failed">Não foi possível salvar a lista na pasta: %1$s</string>
 </resources>

@@ -3763,4 +3763,13 @@
     </string-array>
     <string name="setup_long_way_show">The long way (7 steps, as before)</string>
     <string name="setup_long_way_hide">Hide the long way</string>
+    <string name="wanted_folder_title">Also save to a folder</string>
+    <string name="wanted_folder_desc">After every sync that changes the list, Trackhop rewrites these files in a folder you choose (the phone, Syncthing, Nextcloud, an SMB share…), to import them more easily. A file Trackhop didn\'t make is never overwritten.</string>
+    <string name="wanted_folder_none">No folder chosen</string>
+    <string name="wanted_folder_pick">Choose a folder</string>
+    <string name="wanted_folder_per_sync">One file per sync too</string>
+    <string name="wanted_folder_stop">Stop saving to this folder</string>
+    <string name="wanted_folder_lost">The folder can no longer be reached: it was deleted or Trackhop lost access to it. Choose it again. Your syncs are not affected.</string>
+    <string name="wanted_folder_foreign">Left alone, Trackhop did not make it: %1$s. Rename or remove it and it will be written.</string>
+    <string name="wanted_folder_failed">The list could not be saved to the folder: %1$s</string>
 </resources>

@@ -59,6 +59,15 @@ data class Settings(
     val onboardingDone: Boolean = false,
     /** Cartella (URI ad albero del selettore di sistema) dove copiare i backup; vuoto = nessuna. */
     val backupFolder: String = "",
+    /**
+     * "Missing on my server" saved to a folder after every sync (sync/WantedFolder): the folder (the
+     * system picker's tree URI on the phone, a path on the server); blank = off.
+     */
+    val wantedFolder: String = "",
+    /** The formats written there: [com.xlollx.songport.sync.Wanted.Format] names, lower case, comma separated. */
+    val wantedFolderFormats: String = "csv",
+    /** Also one file per sync (each sync's own list), besides the whole list. */
+    val wantedFolderPerSync: Boolean = false,
     /** Ogni quanto copiare i backup nella cartella; MANUAL = solo a richiesta. */
     val backupSchedule: com.xlollx.songport.model.Schedule = com.xlollx.songport.model.Schedule.MANUAL,
     /** How imported M3U, PLS and text files read "A - B - C" names: a PlaylistFiles.NameLayout name (#49). */
