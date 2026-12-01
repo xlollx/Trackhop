@@ -204,11 +204,13 @@ class SelectionSchedulesFlowTest : FlowTest() {
             if (j.id == "job-2") j else j.copy(source = PlaylistRef(file, "f${j.id}", "File"), target = PlaylistRef(navidrome, "n${j.id}", "Server"))
         }
         launch(tabIntent(MainActivity.TAB_SYNCS))
-        waitText("Workout Mix")
-        compose.onAllNodes(hasText("Workout Mix")).onFirst().performTouchInput {
+        // The first card: the third one sits under the bottom bar on a phone, where a long press does not reach it.
+        waitText("Road Trip")
+        compose.onAllNodes(hasText("Road Trip")).onFirst().performTouchInput {
             down(Offset(12f, height / 2f)); advanceEventTime(viewConfiguration.longPressTimeoutMillis + 200); up()
         }
         compose.waitForIdle()
+        waitText(selectedCount(1))
         click(s(R.string.tracks_select_shown))
         waitText(selectedCount(3))
 
