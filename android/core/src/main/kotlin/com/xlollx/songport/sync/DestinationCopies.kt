@@ -133,10 +133,13 @@ object DestinationCopies {
      * to read) is a failure, thrown.
      */
     suspend fun take(env: Env, provider: MusicProvider, reason: String, now: Long = System.currentTimeMillis(), onProgress: (Progress) -> Unit = {}): Summary {
-        val lists = (provider.libraryEntries(env, asTarget = false).filter { it.id != MusicProvider.RECENT_ID } + provider.playlists(env))
-            .distinctBy { it.id }
-        val parts = ArrayList<Part>()
         val unread = ArrayList<String>()
+        // The library sections by their names in the person's language: a section that cannot be named is
+        // not a reason to leave the playlists without their copy.
+        val library = runCatching { provider.libraryEntries(env, asTarget = false).filter { it.id != MusicProvider.RECENT_ID } }
+            .getOrElse { unread += "library (${it.message ?: it.javaClass.simpleName})"; emptyList() }
+        val lists = (library + provider.playlists(env)).distinctBy { it.id }
+        val parts = ArrayList<Part>()
         var lastError: Exception? = null
         lists.forEachIndexed { i, pl ->
             onProgress(Progress(Progress.Step.BACKUP, i, lists.size))

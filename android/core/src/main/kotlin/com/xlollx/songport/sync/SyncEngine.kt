@@ -306,7 +306,8 @@ class SyncEngine(
     private suspend fun copyDestination(job: SyncJob, plan: SyncPlan, unattended: Boolean, onProgress: (Progress) -> Unit): String? {
         val dst = runCatching { providers(job).second }.getOrNull() ?: return null
         if (!DestinationCopies.needed(env, job, plan, dst)) return null
-        val withoutCopy = !unattended && DestinationCopies.takeConfirmation(env, job.id)
+        // A "go ahead without a copy" serves the next run started by hand, whatever its copy's fate.
+        val withoutCopy = !unattended && runCatching { DestinationCopies.takeConfirmation(env, job.id) }.getOrDefault(false)
         DestinationCopies.recent(env, dst.id)?.let { kept ->
             env.log("engine", "${job.name}: ${dst.displayName} was copied ${(System.currentTimeMillis() - kept.takenAt) / 60_000} min ago (before ${kept.reason}): that copy stands")
             return str("note_destination_copy", dst.displayName, formatTime(kept.takenAt))
