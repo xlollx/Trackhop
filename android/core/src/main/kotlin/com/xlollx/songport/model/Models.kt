@@ -338,9 +338,10 @@ data class SyncReport(
      */
     val targetShrunkFrom: Int = 0,
     /**
-     * With [targetShrunkFrom]: the target is on a personal server whose ids change and listed nothing
-     * at all. Its library changed (files moved, imported anew) and the playlist lost its songs; running
-     * anyway rebuilds it.
+     * With [targetShrunkFrom]: the target is on a personal server whose ids change, and listed nothing
+     * at all or lost entries after a scan of its library newer than the last run. Its library changed
+     * (files moved, renamed, converted) and the playlist lost songs; running anyway rebuilds it, in
+     * the source's order.
      */
     val targetEmptied: Boolean = false,
     /** The source was read and listed nothing at all (no loved tracks yet, an emptied playlist). */
@@ -432,8 +433,10 @@ data class SyncPlan(
      * set only in the preview, where running anyway is a deliberate choice.
      */
     val targetShrunkFrom: Int = 0,
-    /** With [targetShrunkFrom]: emptied by a change of its server's library ([SyncReport.targetEmptied]). */
+    /** With [targetShrunkFrom]: emptied, wholly or in part, by a change of its server's library ([SyncReport.targetEmptied]). */
     val targetEmptied: Boolean = false,
+    /** Such a target let through by the user's confirmation: this run rebuilds it in the source's order. */
+    val rebuild: Boolean = false,
     /** When the target was read (epoch ms, 0 = not read: created now) and its version just then, where the service has one. */
     val targetReadAt: Long = 0,
     val targetVersion: String? = null,

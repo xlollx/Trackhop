@@ -397,6 +397,8 @@ private fun Web.preview(job: SyncJob, json: (Int, JsonElement) -> Unit, error: (
         put("toCheck", buildJsonArray { plan.uncertain.forEach { add(review(it)) } })
         put("removalsNeedConfirmation", plan.removalsNeedConfirmation)
         put("targetShrunkFrom", plan.targetShrunkFrom)
+        // The target's server changed its library (all or part of the playlist gone): run with anyway=true to rebuild it in the source's order.
+        put("libraryChanged", plan.targetEmptied)
         put("notes", buildJsonArray { plan.notes.forEach { add(it) } })
     })
 }
