@@ -41,6 +41,26 @@ class GreetingsTest {
         assertNull(e.target)
     }
 
+    @Test fun clearingTheBellDoesNotBringItBack() {
+        val h = history()
+        Greetings.post(h, day(12, 25)); h.settle()
+        h.clear(); h.settle()
+        Greetings.post(h, day(12, 26)); h.settle()
+        assertEquals(0, h.entries.value.size)
+        // Nor after a restart.
+        val again = history(); again.settle()
+        Greetings.post(again, day(12, 26)); again.settle()
+        assertEquals(0, again.entries.value.size)
+    }
+
+    @Test fun theClockIsInjectable() {
+        val h = history()
+        Greetings.today = { day(1, 1, 2027) }
+        try { Greetings.post(h) } finally { Greetings.today = { LocalDate.now() } }
+        h.settle()
+        assertEquals("\uD83C\uDF86 Happy New Year from Trackhop", h.entries.value.single().title)
+    }
+
     @Test fun nothingPostedOnOtherDays() {
         val h = history()
         Greetings.post(h, day(12, 24)); Greetings.post(h, day(1, 3, 2027))

@@ -32,7 +32,11 @@ class NotifyHistoryWebTest {
     private lateinit var env: ServerEnv
     private lateinit var url: String
 
+    @After fun realClock() { com.xlollx.songport.notify.Greetings.today = { java.time.LocalDate.now() } }
+
     @Before fun start() {
+        // Never the real date: a greeting is only seen when a test asks for its day.
+        com.xlollx.songport.notify.Greetings.today = { java.time.LocalDate.of(2026, 7, 4) }
         mock = MockWebServer().apply { start() }
         url = mock.url("/").toString().trimEnd('/')
         env = ServerEnv(tmp.newFolder("data"), Strings(emptyMap()), "http://127.0.0.1")
