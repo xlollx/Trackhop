@@ -2307,6 +2307,9 @@ fun SyncEditorScreen(
     // "Which service?" from the Connect tile, for the source or the target (Role's name), the same chooser as Accounts › Add.
     // Liked songs to a service that can like: propose "liked songs" as the target instead of a new playlist.
     // Not on the same account: liked songs into the same liked songs would be one list synced onto itself.
+    // A source that renews itself (daylist, Blend, Discover Weekly…): a new sync that mirrors it starts with "The source renews itself" on.
+    val srcRenews = srcPlaylist?.let { com.xlollx.songport.sync.ChangingPlaylists.renewsItself(Providers.byId(srcProvider)?.serviceId, it.id, it.name) } == true
+    LaunchedEffect(srcPlaylist?.id) { if (isNew && mirror && !archive && !bidirectional && srcRenews) follows = true }
     LaunchedEffect(srcPlaylist?.id, dstProvider) {
         val dstObj = Providers.byId(dstProvider)
         val sid = srcPlaylist?.id
@@ -2793,7 +2796,7 @@ fun SyncEditorScreen(
                         modifier = Modifier.tourTarget(TourTarget.EDITOR_MIRROR),
                         // Towards Liked songs, mirroring means unliking: said where the switch is.
                         help = { if (MusicProvider.isLibrary(dstPlaylist?.id) && !createNew) HelpButton(Helps.mirror, Helps.liked, label = stringResource(R.string.editor_mirror)) else HelpButton(Helps.mirror) },
-                    ) { mirror = it }
+                    ) { mirror = it; if (it && isNew && srcRenews && !bidirectional) follows = true }
                     // Into Liked songs a removal is an unlike, of everything liked there that the source lacks:
                     // said in plain words under the switch, not only behind the "?".
                     if (mirror && !archive && !createNew && dstPlaylist?.id == MusicProvider.LIKED_ID) {

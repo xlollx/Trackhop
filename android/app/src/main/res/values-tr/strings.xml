@@ -1495,8 +1495,8 @@
     <string name="provider_note_koel">Koel sunucunuz, konuştuğu Subsonic API üzerinden. Kayıt yok, kota yok. Favoriler beğenilen şarkılar sayılır. Yeni: henüz az sayıda sunucuda denendi.</string>
     <string name="login_hint_koel">Koel sunucunuzun adresini girin (tarayıcıda açtığınız adres, örneğin https://koel.example.com). Kullanıcı adı olarak Koel e-postanızı, API anahtarı olarak Koel profilinizdeki (Profil › Subsonic) Subsonic API anahtarını kullanın; Koel şifrenizi değil. Anahtar hiçbir zaman olduğu gibi gönderilmez: her istek tuzlanmış bir özet kullanır.</string>
     <string name="koel_signin_refused">Koel oturum açmayı reddetti. Kullanıcı adı olarak Koel e-postanızı, anahtar olarak Koel profilinizdeki (Profil › Subsonic) Subsonic API anahtarını kullanın; Koel şifrenizi değil.</string>
-    <string name="editor_follows">Kendi kendine değişen liste</string>
-    <string name="editor_follows_desc">Daylist, Discover Weekly veya Release Radar için: hedef, şarkıların neredeyse hepsi değişse bile her seferinde kaynağın yeni sürümü olur, onay gerekmez.</string>
+    <string name="editor_follows">Kaynak kendini yeniliyor (daylist, Blend, Discover Weekly)</string>
+    <string name="editor_follows_desc">Kaynak kendiliğinden yeni bir sürümle değişiyorsa açın; örneğin daylist, Blend veya Discover Weekly: hedef her seferinde bu yeni sürüm olur, şarkıların neredeyse hepsi değişse bile, onay gerekmez.</string>
     <string name="timing_every_hours">%1$d saatte bir</string>
     <string name="timing_every_days">%1$d günde bir</string>
     <string name="timing_at">%1$s, saat %2$s</string>
@@ -3777,4 +3777,10 @@
     <string name="wanted_folder_lost">Klasöre artık ulaşılamıyor: silinmiş ya da Trackhop erişimini kaybetmiş. Yeniden seç. Senkronizasyonların etkilenmez.</string>
     <string name="wanted_folder_foreign">Dokunulmadı, Trackhop oluşturmadı: %1$s. Adını değiştir ya da sil, yazılsın.</string>
     <string name="wanted_folder_failed">Liste klasöre kaydedilemedi: %1$s</string>
+    <string name="format_simple_csv">Basit CSV (sanatçı, başlık, albüm, süre)</string>
+    <string name="not_found_format_simple">sanatçı, başlık, albüm, saniye</string>
+    <string name="preview_follows_offer">Bu liste kendi kendine değişiyor: aç</string>
+    <string name="preview_follows_hint">Bir sonraki sefer hedef, sormadan kaynağın yeni sürümü olur. Bunu eşitlemenin ayarlarından değiştirebilirsiniz.</string>
+    <string name="preview_follows_done">Tamam: bu eşitleme artık kaynağın yeni sürümlerini izliyor.</string>
+    <string name="tools_wanted_none_ticked">Henüz hiçbir şarkı işaretlenmedi. Bir şarkıya sahip olunca işaretleyin, burada görünür.</string>
 </resources>

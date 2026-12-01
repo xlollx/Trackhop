@@ -334,6 +334,8 @@ object Wanted {
     enum class Format(val ext: String, val mime: String) {
         JSON("json", "application/json"),
         CSV("csv", "text/csv"),
+        /** `artist,title,album,length`: the length in whole seconds, one row per track (generic list readers take it). */
+        SIMPLE_CSV("csv", "text/csv"),
         M3U("m3u", "audio/x-mpegurl"),
         TEXT("txt", "text/plain"),
         /**
@@ -348,6 +350,7 @@ object Wanted {
         fun encode(wants: List<Want>): String = when (this) {
             JSON -> json(wants).toString()
             CSV -> csv(wants)
+            SIMPLE_CSV -> simpleCsv(wants)
             M3U -> PlaylistFiles.toM3u(wants.map { it.track() })
             TEXT -> PlaylistFiles.toText(wants.map { it.track() })
             LIDARR -> lidarr(wants).toString()
@@ -361,10 +364,14 @@ object Wanted {
             if (this == LIDARR) lidarr(env, wants).let { Export(it.json.toString(), it.leftOut) } else Export(encode(wants), 0)
 
         companion object {
-            /** By name ("csv", "text" or "txt", "lidarr"…); JSON when not given, null when unknown. */
+            /** By name ("csv", "simple" or "simple_csv", "text" or "txt", "lidarr"…); JSON when not given, null when unknown. */
             fun of(s: String?): Format? {
                 val v = s?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return JSON
-                return entries.firstOrNull { it.name.lowercase() == v } ?: if (v == "txt") TEXT else null
+                return entries.firstOrNull { it.name.lowercase() == v } ?: when (v) {
+                    "txt" -> TEXT
+                    "simple", "simple-csv", "simplecsv" -> SIMPLE_CSV
+                    else -> null
+                }
             }
         }
     }
@@ -442,6 +449,15 @@ object Wanted {
         val seen = LinkedHashMap<String, String>()
         for (w in wants) w.artistMbids.forEachIndexed { i, id -> seen.putIfAbsent(id, if (w.artistMbids.size == 1) w.artistLine else w.artists.getOrNull(i) ?: w.artistLine) }
         return JsonArray(seen.map { (id, name) -> buildJsonObject { put("MusicBrainzId", id); put("ArtistName", name) } })
+    }
+
+    /** `artist,title,album,length` (seconds, rounded; empty when unknown), CRLF rows, CSV quoting. */
+    internal fun simpleCsv(wants: List<Want>): String = buildString {
+        append("artist,title,album,length\r\n")
+        for (w in wants) {
+            val secs = if (w.durationMs > 0) ((w.durationMs + 500) / 1000).toString() else ""
+            append(listOf(w.artistLine, w.title, w.album, secs).joinToString(",") { CsvCodec.quote(it) }).append("\r\n")
+        }
     }
 
     private fun csv(wants: List<Want>): String = buildString {

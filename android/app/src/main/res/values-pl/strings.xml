@@ -1559,8 +1559,8 @@
     <string name="provider_note_koel">Twój serwer Koel, przez interfejs Subsonic, który obsługuje. Bez rejestracji, bez limitów. Ulubione liczą się jako polubione utwory. Nowość: sprawdzone jeszcze na niewielu serwerach.</string>
     <string name="login_hint_koel">Podaj adres swojego serwera Koel (ten, który otwierasz w przeglądarce, na przykład https://koel.example.com). Jako nazwę użytkownika wpisz swój e-mail z Koel, a jako klucz API klucz API Subsonic z profilu Koel (Profil › Subsonic), nie hasło do Koel. Klucz nigdy nie jest wysyłany wprost: każde żądanie używa skrótu z solą.</string>
     <string name="koel_signin_refused">Koel odrzucił logowanie. Jako nazwę użytkownika wpisz swój e-mail z Koel, a jako klucz klucz API Subsonic z profilu Koel (Profil › Subsonic), nie hasło do Koel.</string>
-    <string name="editor_follows">Playlista, która zmienia się sama</string>
-    <string name="editor_follows_desc">Dla daylist, Discover Weekly czy Release Radar: cel za każdym razem staje się nową wersją źródła, nawet gdy zmienia się prawie każdy utwór, bez potwierdzania.</string>
+    <string name="editor_follows">Źródło odnawia się samo (daylist, Blend, Discover Weekly)</string>
+    <string name="editor_follows_desc">Włącz, gdy źródło samo zastępuje się nową wersją, jak daylist, Blend czy Discover Weekly: cel za każdym razem staje się tą nową wersją, nawet gdy zmienia się prawie każdy utwór, bez potwierdzania.</string>
     <string name="timing_every_hours">Co %1$d godz.</string>
     <string name="timing_every_days">Co %1$d dni</string>
     <string name="timing_at">%1$s o %2$s</string>
@@ -4027,4 +4027,10 @@
     <string name="wanted_folder_lost">Folder jest już niedostępny: został usunięty albo Trackhop utracił do niego dostęp. Wybierz go ponownie. Twoje synchronizacje nie są dotknięte.</string>
     <string name="wanted_folder_foreign">Pominięto, Trackhop go nie utworzył: %1$s. Zmień nazwę lub usuń go, a zostanie zapisany.</string>
     <string name="wanted_folder_failed">Nie udało się zapisać listy w folderze: %1$s</string>
+    <string name="format_simple_csv">Prosty CSV (wykonawca, tytuł, album, długość)</string>
+    <string name="not_found_format_simple">wykonawca, tytuł, album, sekundy</string>
+    <string name="preview_follows_offer">Ta playlista zmienia się sama: włącz</string>
+    <string name="preview_follows_hint">Następnym razem cel stanie się nową wersją źródła bez pytania. Możesz to zmienić w ustawieniach synchronizacji.</string>
+    <string name="preview_follows_done">Gotowe: ta synchronizacja podąża teraz za nowymi wersjami źródła.</string>
+    <string name="tools_wanted_none_ticked">Nic jeszcze nie zaznaczono. Zaznacz utwór, gdy już go masz, a pojawi się tutaj.</string>
 </resources>

@@ -711,6 +711,10 @@ class WebTest {
         val csv = get("/tools/wanted?format=csv")
         assertTrue(csv.headers().firstValue("Content-Disposition").get().contains("missing-on-my-server.csv"))
         assertTrue(csv.body().contains("Paranoid <live>,Black Sabbath,Paranoid"))
+        val simple = get("/tools/wanted?format=simple_csv")
+        assertTrue(simple.headers().firstValue("Content-Disposition").get().contains("missing-on-my-server-simple.csv"))
+        assertTrue(simple.body().startsWith("artist,title,album,length\r\n"))
+        assertTrue(get("/tools/wanted").body().contains("format=simple_csv"))
         val id = com.xlollx.songport.sync.Wanted.list(env.store.data).single().id
         assertEquals(303, post("/tools/wanted", "action=tick&id=${java.net.URLEncoder.encode(id, "UTF-8")}", *origin).statusCode())
         assertTrue(get("/tools/wanted").body().contains("Nothing missing"))
@@ -1039,6 +1043,19 @@ class WebTest {
         assertTrue(File(data, "csv/Two.csv").isFile)
     }
 
+    /** Held removals of a source that renews itself: the page offers "turn it on", one tap, and the removals need no tick any more. */
+    @Test fun heldRemovalsOfARenewingSourceOfferTheSwitch() {
+        assertEquals(303, post("/connectors/add", "service=csv", *origin).statusCode())
+        File(data, "csv").mkdirs()
+        File(data, "csv/daylist.csv").writeText("title,artist\nSong,Someone\n")
+        File(data, "csv/Two.csv").writeText("title,artist\nSong,Someone\n" + (1..12).joinToString("") { "Gone $it,Old $it\n" })
+        env.store.upsertJob(com.xlollx.songport.model.SyncJob("d", "Daylist", com.xlollx.songport.model.PlaylistRef("csv", "daylist", "daylist"), com.xlollx.songport.model.PlaylistRef("csv", "Two", "Two"), mirrorRemovals = true))
+        assertTrue(get("/syncs/d/removals").body().contains("This playlist changes by itself: turn it on"))
+        assertEquals(303, post("/syncs/d/removals", "follows=on", *origin).statusCode())
+        assertTrue(env.store.job("d")!!.followsChanges)
+        assertTrue(get("/syncs/d/removals").body().contains("nothing is held back now"))
+    }
+
     /** Removals a run held back: the sync says how many, its page lists them, and a tick lets one run make them. */
     @Test fun heldRemovalsAreSeenAndConfirmedOnThePage() {
         assertEquals(303, post("/connectors/add", "service=csv", *origin).statusCode())
@@ -1071,6 +1088,18 @@ class WebTest {
         assertEquals(0, env.store.report(env.store.job("m")!!.lastReportId!!)!!.heldBack)
         assertFalse(get("/syncs/m").body().contains("held back</a>"))
         assertTrue(get("/syncs/m/removals").body().contains("nothing is held back now"))
+    }
+
+    /** A new sync that mirrors a source which renews itself starts with "The source renews itself" on; a plain playlist does not. */
+    @Test fun aRenewingSourceFollowsItsNewVersionsFromTheStart() {
+        assertEquals(303, post("/connectors/add", "service=csv", *origin).statusCode())
+        File(data, "csv").mkdirs()
+        File(data, "csv/daylist.csv").writeText("title,artist\nSong,Someone\n")
+        File(data, "csv/Plain.csv").writeText("title,artist\nSong,Someone\n")
+        assertTrue(get("/syncs/new?src=csv&dst=csv").body().contains("The source renews itself (daylist, Blend, Discover Weekly)"))
+        for (n in listOf("daylist", "Plain")) post("/syncs", "src=csv&dst=csv&srcPlaylist=$n&dstPlaylist=&name=$n&schedule=WEEKLY&changes=mirror", *origin)
+        assertTrue(env.store.data.jobs.single { it.name == "daylist" }.followsChanges)
+        assertFalse(env.store.data.jobs.single { it.name == "Plain" }.followsChanges)
     }
 
     /** "Keep every track": chosen in the new sync's form and on its page, shown on its card, kept by a config backup. */

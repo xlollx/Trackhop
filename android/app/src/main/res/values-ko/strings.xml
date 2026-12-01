@@ -1466,8 +1466,8 @@
     <string name="provider_note_koel">내 Koel 서버. Koel이 지원하는 Subsonic API로 연결합니다. 가입도 할당량도 없습니다. 즐겨찾기는 좋아요 표시한 곡으로 취급됩니다. 새 기능이라 아직 많은 서버에서 써 보지 못했습니다.</string>
     <string name="login_hint_koel">Koel 서버 주소(브라우저에서 여는 주소, 예: https://koel.example.com)를 입력하세요. 사용자 이름에는 Koel 이메일을, API 키에는 Koel 프로필(프로필 › Subsonic)의 Subsonic API 키를 넣으세요. Koel 비밀번호가 아닙니다. 키는 그대로 전송되지 않고, 요청마다 솔트를 넣은 해시를 사용합니다.</string>
     <string name="koel_signin_refused">Koel이 로그인을 거부했습니다. 사용자 이름에는 Koel 이메일을, 키에는 Koel 프로필(프로필 › Subsonic)의 Subsonic API 키를 사용하세요. Koel 비밀번호가 아닙니다.</string>
-    <string name="editor_follows">스스로 바뀌는 플레이리스트</string>
-    <string name="editor_follows_desc">daylist, Discover Weekly, Release Radar 등: 대부분의 곡이 바뀌어도 확인 없이 매번 대상이 원본의 새 버전이 됩니다.</string>
+    <string name="editor_follows">원본이 스스로 갱신됨(daylist, Blend, Discover Weekly)</string>
+    <string name="editor_follows_desc">daylist, Blend, Discover Weekly처럼 원본이 스스로 새 버전으로 바뀔 때 켜세요. 대부분의 곡이 바뀌어도 확인 없이 매번 대상이 그 새 버전이 됩니다.</string>
     <string name="timing_every_hours">%1$d시간마다</string>
     <string name="timing_every_days">%1$d일마다</string>
     <string name="timing_at">%1$s %2$s</string>
@@ -3655,4 +3655,10 @@
     <string name="wanted_folder_lost">폴더에 더 이상 접근할 수 없습니다. 삭제되었거나 Trackhop이 접근 권한을 잃었습니다. 다시 선택해 주세요. 동기화에는 영향이 없습니다.</string>
     <string name="wanted_folder_foreign">그대로 두었습니다. Trackhop이 만든 파일이 아닙니다: %1$s. 이름을 바꾸거나 지우면 다시 쓰입니다.</string>
     <string name="wanted_folder_failed">목록을 폴더에 저장하지 못했습니다: %1$s</string>
+    <string name="format_simple_csv">간단한 CSV(아티스트, 제목, 앨범, 길이)</string>
+    <string name="not_found_format_simple">아티스트, 제목, 앨범, 초</string>
+    <string name="preview_follows_offer">이 플레이리스트는 스스로 바뀝니다: 켜기</string>
+    <string name="preview_follows_hint">다음부터는 묻지 않고 대상이 원본의 새 버전이 됩니다. 동기화 설정에서 바꿀 수 있습니다.</string>
+    <string name="preview_follows_done">완료: 이 동기화는 이제 원본의 새 버전을 따라갑니다.</string>
+    <string name="tools_wanted_none_ticked">아직 체크한 곡이 없습니다. 곡을 구했다면 체크하세요. 여기에 표시됩니다.</string>
 </resources>

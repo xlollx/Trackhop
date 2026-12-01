@@ -1497,8 +1497,8 @@
     <string name="provider_note_koel">Il tuo server Koel, attraverso l\'API Subsonic che parla. Nessuna registrazione, nessuna quota. I preferiti contano come brani che ti piacciono. Nuovo: ancora poco provato su server reali.</string>
     <string name="login_hint_koel">Inserisci l\'indirizzo del tuo server Koel (quello che apri nel browser, per esempio https://koel.example.com). Come nome utente usa la tua email di Koel; come chiave API usa la chiave API Subsonic del tuo profilo Koel (Profilo › Subsonic), non la password di Koel. La chiave non viene mai inviata così com\'è: ogni richiesta usa un hash con salt.</string>
     <string name="koel_signin_refused">Koel ha rifiutato l\'accesso. Usa la tua email di Koel come nome utente e, come chiave, la chiave API Subsonic del tuo profilo Koel (Profilo › Subsonic), non la password di Koel.</string>
-    <string name="editor_follows">Playlist che cambia da sola</string>
-    <string name="editor_follows_desc">Per una daylist, Discover Weekly o Release Radar: la destinazione diventa ogni volta la nuova versione della sorgente, anche se cambiano quasi tutti i brani, senza conferma.</string>
+    <string name="editor_follows">La sorgente si rinnova da sola (daylist, Blend, Discover Weekly)</string>
+    <string name="editor_follows_desc">Accendilo quando la sorgente viene sostituita da una nuova versione da sola, come una daylist, un Blend o Discover Weekly: la destinazione diventa ogni volta quella nuova versione, anche se cambiano quasi tutti i brani, senza conferma.</string>
     <string name="timing_every_hours">Ogni %1$d ore</string>
     <string name="timing_every_days">Ogni %1$d giorni</string>
     <string name="timing_at">%1$s alle %2$s</string>
@@ -3779,4 +3779,10 @@
     <string name="wanted_folder_lost">La cartella non è più raggiungibile: è stata eliminata o Trackhop ha perso l\'accesso. Sceglila di nuovo. Le tue sync non sono toccate.</string>
     <string name="wanted_folder_foreign">Lasciato com\'è, Trackhop non l\'ha creato: %1$s. Rinominalo o eliminalo e verrà scritto.</string>
     <string name="wanted_folder_failed">Non è stato possibile salvare l\'elenco nella cartella: %1$s</string>
+    <string name="format_simple_csv">CSV semplice (artista, titolo, album, durata)</string>
+    <string name="not_found_format_simple">artista, titolo, album, secondi</string>
+    <string name="preview_follows_offer">Questa playlist cambia da sola: attivalo</string>
+    <string name="preview_follows_hint">Dalla prossima volta la destinazione diventa la nuova versione della sorgente senza chiedere. Puoi cambiarlo nelle impostazioni della sync.</string>
+    <string name="preview_follows_done">Fatto: questa sync ora segue le nuove versioni della sorgente.</string>
+    <string name="tools_wanted_none_ticked">Non hai ancora spuntato nessun brano. Spunta un brano quando l\'hai preso e comparirà qui.</string>
 </resources>

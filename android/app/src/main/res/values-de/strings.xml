@@ -1497,8 +1497,8 @@
     <string name="provider_note_koel">Dein Koel-Server, über die Subsonic-API, die er spricht. Keine Registrierung, kein Kontingent. Favoriten zählen als Lieblingssongs. Neu: noch auf wenigen Servern ausprobiert.</string>
     <string name="login_hint_koel">Gib die Adresse deines Koel-Servers ein (die, die du im Browser öffnest, zum Beispiel https://koel.example.com). Als Benutzername dient deine Koel-E-Mail-Adresse, als API-Schlüssel der Subsonic-API-Schlüssel aus deinem Koel-Profil (Profil › Subsonic), nicht dein Koel-Passwort. Der Schlüssel wird nie im Klartext gesendet: Jede Anfrage nutzt einen Hash mit Salt.</string>
     <string name="koel_signin_refused">Koel hat die Anmeldung abgelehnt. Nutze deine Koel-E-Mail-Adresse als Benutzernamen und als Schlüssel den Subsonic-API-Schlüssel aus deinem Koel-Profil (Profil › Subsonic), nicht dein Koel-Passwort.</string>
-    <string name="editor_follows">Playlist, die sich selbst ändert</string>
-    <string name="editor_follows_desc">Für eine daylist, Discover Weekly oder Release Radar: Das Ziel wird jedes Mal zur neuen Version der Quelle, auch wenn sich fast alle Titel ändern, ohne Bestätigung.</string>
+    <string name="editor_follows">Die Quelle erneuert sich selbst (daylist, Blend, Discover Weekly)</string>
+    <string name="editor_follows_desc">Einschalten, wenn die Quelle von selbst durch eine neue Version ersetzt wird, etwa eine daylist, ein Blend oder Discover Weekly: Das Ziel wird jedes Mal zu dieser neuen Version, auch wenn sich fast alle Titel ändern, ohne Bestätigung.</string>
     <string name="timing_every_hours">Alle %1$d Stunden</string>
     <string name="timing_every_days">Alle %1$d Tage</string>
     <string name="timing_at">%1$s um %2$s</string>
@@ -3779,4 +3779,10 @@
     <string name="wanted_folder_lost">Der Ordner ist nicht mehr erreichbar: Er wurde gelöscht oder Trackhop hat den Zugriff verloren. Wähle ihn erneut. Deine Syncs sind nicht betroffen.</string>
     <string name="wanted_folder_foreign">Nicht angerührt, Trackhop hat sie nicht erstellt: %1$s. Benenne sie um oder entferne sie, dann wird sie geschrieben.</string>
     <string name="wanted_folder_failed">Die Liste konnte nicht im Ordner gespeichert werden: %1$s</string>
+    <string name="format_simple_csv">Einfaches CSV (Künstler, Titel, Album, Länge)</string>
+    <string name="not_found_format_simple">Künstler, Titel, Album, Sekunden</string>
+    <string name="preview_follows_offer">Diese Playlist ändert sich selbst: einschalten</string>
+    <string name="preview_follows_hint">Ab dem nächsten Mal wird das Ziel ohne Nachfrage zur neuen Version der Quelle. Du kannst das in den Einstellungen der Sync ändern.</string>
+    <string name="preview_follows_done">Erledigt: Diese Sync folgt jetzt den neuen Versionen der Quelle.</string>
+    <string name="tools_wanted_none_ticked">Noch nichts abgehakt. Hake einen Titel ab, sobald du ihn hast, dann erscheint er hier.</string>
 </resources>

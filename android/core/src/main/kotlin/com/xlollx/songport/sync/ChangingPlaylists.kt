@@ -37,6 +37,19 @@ object ChangingPlaylists {
         return n in NAMES || PREFIXES.any { n.startsWith(it) }
     }
 
+    /**
+     * The source renews itself (so "The source renews itself" is worth turning on): made by Spotify
+     * (a daylist, a Blend, Discover Weekly, Release Radar, a Daily Mix: [com.xlollx.songport.providers.SpotifyMade]
+     * by id or owner) or one of the [isSelfChanging] ones.
+     */
+    fun renewsItself(serviceId: String?, playlistId: String?, name: String?, owner: String? = null): Boolean =
+        com.xlollx.songport.providers.SpotifyMade.isSpotifyMade(playlistId, owner) || isSelfChanging(serviceId, name)
+
+    /** [job] copies the latest version of a source that renews itself, yet its big removals still wait for a tick: offer the switch. */
+    fun offerFollows(job: com.xlollx.songport.model.SyncJob, serviceId: String?): Boolean =
+        job.mirrorRemovals && !job.archive && !job.followsChanges && job.linkedJobId == null && job.radio == null &&
+            renewsItself(serviceId, job.source.playlistId, job.source.playlistName)
+
     /** Spotify's own, made for the listener: what its Web API no longer lets a developer key read (since February 2026). */
     private val SPOTIFY_MADE = setOf(
         "discover weekly", "release radar", "on repeat", "repeat rewind",

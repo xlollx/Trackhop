@@ -439,6 +439,9 @@ class ApiCallsTest {
 
         assertTrue(call("GET", "wanted?format=csv").text.startsWith("title,artist,album,duration_ms,isrc,musicbrainz_id,syncs,first_seen\r\nHey Jude,The Beatles,Hey Jude,431000,GBAYE0601690,b2181aae"))
         assertEquals("The Beatles - Hey Jude\nBlack Sabbath - Paranoid\n", call("GET", "wanted?format=text").text)
+        val simple = call("GET", "wanted?format=simple").text
+        assertTrue(simple, simple.startsWith("artist,title,album,length\r\nThe Beatles,Hey Jude,Hey Jude,431\r\n"))
+        assertEquals(simple, call("GET", "wanted?format=simple_csv").text)
         assertTrue(call("GET", "wanted?format=m3u").text.startsWith("#EXTM3U"))
         assertEquals("""[{"MusicBrainzId":"b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d","ArtistName":"The Beatles"}]""", call("GET", "wanted?format=lidarr").text)
 
