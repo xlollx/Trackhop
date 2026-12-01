@@ -1,0 +1,37 @@
+#!/bin/sh
+# postrm script for APPLICATION_PACKAGE: JDK 21 jpackage's own (template.postrm), plus: on `purge`,
+# Trackhop's data in each user's ~/.local/share/trackhop is deleted ONLY when the person asked, with
+#   sudo env TRACKHOP_PURGE_DATA=yes apt purge trackhop
+# A plain purge keeps it (a reinstall picks up where it left off) and says how to delete it.
+# Only that exact folder, only if it is a real folder (not a link) that holds Trackhop's own files.
+
+set -e
+
+case "$1" in
+    purge)
+        if [ "${TRACKHOP_PURGE_DATA:-}" = "yes" ]; then
+            # Every account's home (root's too); XDG_DATA_HOME is not known here, the default place is used.
+            getent passwd | cut -d: -f6 | sort -u | while IFS= read -r home; do
+                [ -n "$home" ] && [ "$home" != "/" ] || continue
+                d="$home/.local/share/trackhop"
+                [ -d "$d" ] && [ ! -L "$d" ] || continue
+                if [ -e "$d/store.json" ] || [ -e "$d/tokens.json" ] || [ -e "$d/cli.json" ] || [ -e "$d/songport.log" ]; then
+                    rm -rf --one-file-system -- "$d" || true
+                    echo "trackhop: deleted $d"
+                fi
+            done
+        else
+            echo "trackhop: your data in ~/.local/share/trackhop is kept. To delete it too: rm -r ~/.local/share/trackhop, or purge with: sudo env TRACKHOP_PURGE_DATA=yes apt purge trackhop" >&2
+        fi
+    ;;
+
+    remove|upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
+    ;;
+
+    *)
+        echo "postrm called with unknown argument \`$1'" >&2
+        exit 1
+    ;;
+esac
+
+exit 0

@@ -165,6 +165,8 @@ object Cli {
         Cmd("backup", "Files and backups", listOf("backup [--wait]"), "back up every playlist now"),
         Cmd("config", "Files and backups", listOf("config [<file>]", "config import <file> [--dry-run]"), "the whole set-up as one file (to stdout without <file>), or brought back in",
             "import replaces the syncs with the same id and adds the others; --dry-run only says what the file holds. Sign-ins are not in the file.", listOf("import")),
+        Cmd("reset", "Files and backups", listOf("reset [--backup <file>] --yes"), "delete everything Trackhop keeps on this computer and start from scratch",
+            "Deletes the syncs, their history, the settings, every sign-in, saved matches, files and the log in Trackhop's data folder, then Trackhop stops: start it again for an empty one. Nothing else is touched (the playlists on the services, your backup folder, the program). Without --yes it only says this. --backup <file> saves the set-up first (the sign-ins are not in it). From this computer only, on a Trackhop for one person.", emptyList()),
         Cmd("notify", "Notifications", listOf(
             "notify",
             "notify kinds",
@@ -192,8 +194,8 @@ object Cli {
     )
 
     /** The switches with no value, and the options that take one (--name NAME or --name=NAME). */
-    private val FLAGS = setOf("artist-names-differ", "no-artist-names-differ", "no-same-album", "no-studio-only", "json", "wait", "all", "albums", "anyway", "dry-run", "remove", "follows", "favorite", "unfavorite", "confirm-removals", "two-way", "one-way", "two-way-removals", "no-two-way-removals", "apply", "names", "upcoming", "encrypted", "replaces-device", "replace-sign-ins", "same-album", "any-album", "studio-only", "any-version", "keep-order", "no-keep-order", "everywhere", "copy-ratings", "no-copy-ratings", "copy-computed-ratings", "no-copy-computed-ratings", "retry-not-found") + CliParity.flags
-    private val VALUED = setOf("url", "token", "user", "name", "schedule", "every", "at", "days", "changes", "color", "format", "limit", "offset", "run", "secret", "events", "set", "lines", "pattern", "tag", "untag", "label", "sync", "service", "since", "out", "title", "description", "country", "currency", "playlists", "way", "strictness", "explicit", "kind", "category", "missing-on", "save-as") + CliV2.valued + CliConn.valued + CliRadio.valued + CliParity.valued
+    private val FLAGS = setOf("artist-names-differ", "no-artist-names-differ", "no-same-album", "no-studio-only", "json", "wait", "all", "albums", "anyway", "dry-run", "remove", "follows", "favorite", "unfavorite", "confirm-removals", "two-way", "one-way", "two-way-removals", "no-two-way-removals", "apply", "names", "upcoming", "encrypted", "replaces-device", "replace-sign-ins", "same-album", "any-album", "studio-only", "any-version", "keep-order", "no-keep-order", "everywhere", "copy-ratings", "no-copy-ratings", "copy-computed-ratings", "no-copy-computed-ratings", "retry-not-found", "yes") + CliParity.flags
+    private val VALUED = setOf("url", "token", "user", "name", "schedule", "every", "at", "days", "changes", "color", "format", "limit", "offset", "run", "secret", "events", "set", "lines", "pattern", "tag", "untag", "label", "sync", "service", "since", "out", "title", "description", "country", "currency", "playlists", "way", "strictness", "explicit", "kind", "category", "missing-on", "save-as", "backup") + CliV2.valued + CliConn.valued + CliRadio.valued + CliParity.valued
     val OPTIONS: List<String> get() = (FLAGS + VALUED).sorted().map { "--$it" }
 
     /** The options a command was given: switches and values (a value given twice is a list: --set). */
