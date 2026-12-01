@@ -140,7 +140,7 @@ object IsrcOracle {
 
     /** A Deezer answer's body; null for "no such track" (800); throws when Deezer did not answer the question. */
     private suspend fun send(url: String): String? {
-        val r = pace.paced { Http.send("GET", url, maxRateLimitRetries = 1) }
+        val r = pace.paced { Http.send("GET", url, maxRateLimitRetries = 1, retryServerErrors = false) }
         if (!r.ok) throw IllegalStateException("Deezer ${r.code}")
         // Deezer says it is over its limit with a 200 and an error ("Quota limit exceeded"): not "no ISRC".
         val j = parseJson(r.body)

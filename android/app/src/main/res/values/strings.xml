@@ -143,7 +143,7 @@
     <string name="settings_notifications">Notify after each sync</string>
     <string name="settings_notifications_desc">Show a notification when a scheduled sync adds or removes tracks, and when any sync fails.</string>
     <string name="settings_isrc">Exact recording via Deezer</string>
-    <string name="settings_isrc_desc">When a track carries no ISRC (web routes, files), Trackhop looks it up once in Deezer\'s public catalogue, so Spotify, Apple Music and TIDAL answer with the exact recording instead of a look-alike. Anonymous request, no account involved.</string>
+    <string name="settings_isrc_desc">When a track carries no ISRC (web routes, files), Trackhop looks it up once in Deezer\'s public catalogue, so Spotify, Apple Music and TIDAL answer with the exact recording instead of a look-alike. Anonymous request, no account involved. Towards your own server it also brings the album, the length and the MusicBrainz ids, for tagged files, Missing on my server and Lidarr.</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_desc">Trackhop follows the system language: English, Italian, French, German, Spanish, Portuguese, Polish, Russian, Turkish, Chinese, Japanese, Korean.</string>
     <string name="settings_language_open">Change</string>

@@ -72,6 +72,10 @@ internal fun Web.settingsPage(r: Web.Req) {
                 Updates.setEnabled(r.form["check"] == "on")
                 return redirect(r.ex, "/settings?ok=${q("Saved.")}#updates")
             }
+            "isrc" -> {
+                env.store.updateSettings { it.copy(isrcLookup = r.form["isrc"] == "on") }
+                return redirect(r.ex, "/settings?ok=${q("Saved.")}#isrc")
+            }
             "ticketmaster" -> {
                 saveTicketmasterKey(r.form)
                 return redirect(r.ex, "/settings?ok=${q("Saved.")}#ticketmaster")
@@ -116,6 +120,10 @@ internal fun Web.settingsPage(r: Web.Req) {
         body.append("""<label class="check"><input type="checkbox" name="card" value="$key"${if (key in cards) " checked" else ""}> ${h(label)}</label>""")
     }
     body.append("""<p><button>Save</button></p></form>""")
+    // The metadata of every sync (IsrcOracle): the app's own setting and texts.
+    body.append("""<form method="post" action="/settings" class="card" id="isrc"><input type="hidden" name="action" value="isrc"><h3>${h(env.text("settings_isrc"))}</h3>
+<label class="check"><input type="checkbox" name="isrc"${if (env.store.data.settings.isrcLookup) " checked" else ""}> ${h(env.text("settings_isrc_summary"))}</label>
+<p class="muted">${h(env.text("settings_isrc_desc"))}</p><p><button>Save</button></p></form>""")
     // Saved schedules (SchedulesWeb.kt): a timing kept once for many syncs.
     env.store.data.settings.savedSchedules.size.let { n ->
         body.append("""<div class="card"><h3><a href="/settings/schedules">Schedules</a></h3><p class="muted">A timing kept once, with a name, for many syncs: change it and they all follow. ${if (n == 0) "None saved." else "$n saved."}</p></div>""")

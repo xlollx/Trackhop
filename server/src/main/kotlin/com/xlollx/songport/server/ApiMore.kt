@@ -178,7 +178,8 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val updates = b.flag("updatesCheck")
             if (updates != null && !seesUpdates()) return true.also { error(403, "The update check is the admin's.") }
             b.text("theme")?.let { Theme.set(env, it) }
-            env.store.updateSettings { s -> s.copy(backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder) }
+            val isrc = b.flag("isrcLookup")
+            env.store.updateSettings { s -> s.copy(backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder, isrcLookup = isrc ?: s.isrcLookup) }
             updates?.let { Updates.setEnabled(it) }
             json(200, settingsJson())
         }
@@ -445,6 +446,7 @@ private fun Web.settingsJson() = buildJsonObject {
     put("fileNameLayout", PlaylistFiles.NameLayout.of(s.fileNameLayout).name)
     put("fileNamePatterns", buildJsonArray { s.fileNamePatterns.forEach { add(it) } })
     if (seesUpdates()) put("updatesCheck", Updates.enabled)
+    put("isrcLookup", s.isrcLookup)
 }
 
 /** Why [folder] cannot take the backups' copies, or null when it can (the page's own checks). */

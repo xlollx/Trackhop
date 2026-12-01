@@ -139,7 +139,7 @@ class MetadataEnrichmentTest {
     @Test fun aServicesOwnIsrcIsNeverReplaced() = runBlocking {
         val own = song.copy(isrc = "USAAA0000001")
         assertEquals(own, IsrcOracle.enrich(env, own))
-        val src = MemoryService("spotify_x")
+        val src = MemoryService("msrc")
         src.lists["p"] = mutableListOf(own)
         val r = sync(src, MemoryService("subsonic"))
         assertEquals("USAAA0000001", r.unmatchedTracks.single().isrc)
@@ -243,7 +243,7 @@ class MetadataEnrichmentTest {
         musicBrainz = { path, query ->
             when {
                 path == "/ws/2/artist" -> 200 to """{"artists":[{"id":"$ghost","name":"Ghost","score":100},{"id":"$otherGhost","name":"Ghost","score":100}]}"""
-                path == "/ws/2/release-group" -> 200 to """{"count":${if (query.contains(ghost) && query.contains("opus eponymous")) 1 else 0},"release-groups":[]}"""
+                path == "/ws/2/release-group" -> 200 to """{"count":${if (query.contains(ghost) && query.lowercase().contains("opus eponymous")) 1 else 0},"release-groups":[]}"""
                 else -> 404 to "{}"
             }
         }

@@ -142,7 +142,7 @@
     <string name="settings_notifications">Powiadamiaj po każdej synchronizacji</string>
     <string name="settings_notifications_desc">Pokazuj powiadomienie, gdy zaplanowana synchronizacja doda lub usunie utwory, oraz gdy dowolna synchronizacja się nie powiedzie.</string>
     <string name="settings_isrc">Dokładne nagranie przez Deezer</string>
-    <string name="settings_isrc_desc">Gdy utwór nie ma kodu ISRC (ścieżki internetowe, pliki), Trackhop sprawdza go raz w publicznym katalogu Deezer, dzięki czemu Spotify, Apple Music i TIDAL zwracają dokładnie to nagranie, a nie podobne. Zapytanie anonimowe, bez udziału konta.</string>
+    <string name="settings_isrc_desc">Gdy utwór nie ma kodu ISRC (ścieżki internetowe, pliki), Trackhop sprawdza go raz w publicznym katalogu Deezer, dzięki czemu Spotify, Apple Music i TIDAL zwracają dokładnie to nagranie, a nie podobne. Zapytanie anonimowe, bez udziału konta. Dla Twojego serwera dodaje też album, długość i identyfikatory MusicBrainz — dla otagowanych plików, listy „Brakuje na moim serwerze” i Lidarra.</string>
     <string name="settings_language">Język</string>
     <string name="settings_language_desc">Trackhop używa języka systemu: angielski, włoski, francuski, niemiecki, hiszpański, portugalski, polski, rosyjski, turecki, chiński, japoński, koreański.</string>
     <string name="settings_language_open">Zmień</string>

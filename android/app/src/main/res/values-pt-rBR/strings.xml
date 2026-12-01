@@ -142,7 +142,7 @@
     <string name="settings_notifications">Notificar após cada sincronização</string>
     <string name="settings_notifications_desc">Mostra uma notificação quando uma sincronização agendada adiciona ou remove faixas, e quando qualquer sincronização falha.</string>
     <string name="settings_isrc">Gravação exata via Deezer</string>
-    <string name="settings_isrc_desc">Quando uma faixa não tem ISRC (vias web, arquivos), o Trackhop o consulta uma vez no catálogo público do Deezer, para que Spotify, Apple Music e TIDAL respondam com a gravação exata em vez de uma parecida. Requisição anônima, sem conta envolvida.</string>
+    <string name="settings_isrc_desc">Quando uma faixa não tem ISRC (vias web, arquivos), o Trackhop o consulta uma vez no catálogo público do Deezer, para que Spotify, Apple Music e TIDAL respondam com a gravação exata em vez de uma parecida. Requisição anônima, sem conta envolvida. Para o seu próprio servidor traz também álbum, duração e ids do MusicBrainz, para arquivos com tags, Faltando no meu servidor e Lidarr.</string>
     <string name="settings_language">Idioma</string>
     <string name="settings_language_desc">O Trackhop segue o idioma do sistema: inglês, italiano, francês, alemão, espanhol, português, polonês, russo, turco, chinês, japonês, coreano.</string>
     <string name="settings_language_open">Alterar</string>
