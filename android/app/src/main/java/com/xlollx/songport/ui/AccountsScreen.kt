@@ -781,10 +781,10 @@ internal fun FilesCard(
     LaunchedEffect(version, libraryImports) { lists = withContext(Dispatchers.IO) { LocalFilesProvider.playlists(ctx) } }
 
     // "Send to a service" right after the import: the list is there, where should it go?
-    fun offerSend(id: String, name: String, tracks: Int, leftOut: Int = 0) {
+    fun offerSend(id: String, name: String, tracks: Int, leftOut: com.xlollx.songport.sync.ItunesLibrary.LeftOut = com.xlollx.songport.sync.ItunesLibrary.LeftOut()) {
         scope.launch {
             val res = snackbar.showSnackbar(
-                message = ctx.getString(R.string.csv_imported, tracks) + (if (leftOut > 0) "\n" + ctx.getString(R.string.library_left_out, leftOut) else ""),
+                message = ctx.getString(R.string.csv_imported, tracks) + (LibraryImport.leftOutText(ctx, leftOut)?.let { "\n" + it } ?: ""),
                 actionLabel = ctx.getString(R.string.files_send_to),
                 duration = SnackbarDuration.Long,
             )
@@ -819,7 +819,7 @@ internal fun FilesCard(
                 LibraryImport.startFile(ctx, uri, name)
                 return@launch
             }
-            var leftOut = 0
+            var leftOut = com.xlollx.songport.sync.ItunesLibrary.LeftOut()
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     // A small one: the same reading, a piece at a time, without the progress. Bytes, not

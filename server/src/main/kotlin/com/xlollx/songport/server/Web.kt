@@ -539,11 +539,24 @@ $removals"""
      */
     internal fun ratingsField(job: SyncJob?, src: MusicProvider?, dst: MusicProvider?): String =
         if (!RatingWriter.offered(src, dst)) "" else """
-<input type="hidden" name="ratings" value="1"><label class="check"><input type="checkbox" name="copyRatings"${if (job?.copyRatings == true) " checked" else ""}> Copy star ratings <span class="muted">(songs and albums rated in iTunes)</span></label>"""
+<input type="hidden" name="ratings" value="1"><label class="check"><input type="checkbox" name="copyRatings"${if (job?.copyRatings == true) " checked" else ""}> Copy star ratings <span class="muted">(songs and albums rated in iTunes)</span></label>
+<label class="check"><input type="checkbox" name="copyComputedRatings"${if (job?.copyComputedRatings == true) " checked" else ""}> Copy album-derived stars too <span class="muted">(with the one above: a song you never rated takes the stars iTunes shows hollow, from its album)</span></label>"""
 
     /** [job] with "Copy star ratings" as its form says, when the form offered it ([ratingsField]). */
     internal fun withRatings(job: SyncJob, r: Req): SyncJob =
-        if (r.form["ratings"] == "1") job.copy(copyRatings = r.form["copyRatings"] == "on") else job
+        if (r.form["ratings"] == "1") job.copy(copyRatings = r.form["copyRatings"] == "on", copyComputedRatings = r.form["copyRatings"] == "on" && r.form["copyComputedRatings"] == "on") else job
+
+    /**
+     * "Search again the N not found" (#103), as the app's "Retry the N": on the latest finished run
+     * of [job] with songs not found, when it is not running. A miss is otherwise remembered for a month.
+     */
+    internal fun retryNotFoundButton(job: SyncJob, rep: com.xlollx.songport.model.SyncReport, running: Boolean): String {
+        val n = rep.unmatchedTracks.size
+        if (n == 0 || running || job.radio != null) return ""
+        val latest = env.store.data.reports.filter { it.jobId == job.id && !it.partial }.maxByOrNull { it.startedEpoch }
+        if (latest?.id != rep.id) return ""
+        return " " + Html.postButton("/syncs/${q(job.id)}/retry-not-found", if (n == 1) "Search again the 1 not found" else "Search again the $n not found", "secondary")
+    }
 
     /** A run's ratings set, after its added and removed figures; nothing when none. */
     internal fun ratingsSet(n: Int): String = if (n > 0) """ <span class="muted">· ★ $n ${if (n == 1) "rating" else "ratings"} set</span>""" else ""
@@ -1054,6 +1067,8 @@ if (location.hash.length > 1) location.replace('/callback?' + location.hash.subs
                 if (r.method != "POST") return syncPage(r, job)
                 when (rest.getOrNull(1)) {
                     "run" -> { runner.start(job); redirect(r.ex, back) }
+                    // "Search again the N not found" (#103): the last run's misses are forgotten, then it runs.
+                    "retry-not-found" -> { if (!runner.isRunning(job.id)) { env.store.forgetLastMisses(job); runner.start(job) }; redirect(r.ex, back) }
                     "preview" -> startPreview(r, job)
                     // After a run stopped by the target's size check: the user says the smaller target is real.
                     "run-anyway" -> { env.store.confirmTargetShrink(job.id); runner.start(job); redirect(r.ex, back) }
@@ -1295,7 +1310,7 @@ ${changesFields(job)}${ratingsField(job, Providers.byId(job.source.provider), Pr
                     rep.reviewTracks.size.takeIf { it > 0 }?.let { "$it to check" },
                     rep.removedTracks.size.takeIf { it > 0 }?.let { "$it removed" },
                 ).joinToString(", ")
-                body.append("""<p><a class="button" href="/syncs/${q(job.id)}/review/${q(rep.id)}">Review ($what)</a></p>""")
+                body.append("""<div class="actions"><a class="button" href="/syncs/${q(job.id)}/review/${q(rep.id)}">Review ($what)</a>${retryNotFoundButton(job, rep, running)}</div>""")
             }
             if (rep.unmatched.isNotEmpty()) {
                 body.append("""<details><summary>${rep.unmatched.size} not found</summary><ul>""")

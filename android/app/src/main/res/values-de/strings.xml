@@ -3495,6 +3495,8 @@
     <string name="card_compat_names_note">Optional. Die Namen bleiben auf diesem Handy: Sie erscheinen nur auf dem Bild.</string>
     <string name="editor_copy_ratings">Sternbewertungen übernehmen</string>
     <string name="editor_copy_ratings_desc">In iTunes bewertete Songs und Alben erhalten auf %1$s dieselben Sterne. Nicht bewertete bleiben, wie sie sind.</string>
+    <string name="editor_copy_computed_ratings">Auch vom Album abgeleitete Sterne kopieren</string>
+    <string name="editor_copy_computed_ratings_desc">Ein Lied, das du nie bewertet hast, bekommt die Sterne, die iTunes oder Musik hohl anzeigt (vom Album abgeleitet).</string>
     <plurals name="ratings_set">
         <item quantity="one">★ %1$d Bewertung gesetzt</item>
         <item quantity="other">★ %1$d Bewertungen gesetzt</item>
@@ -3737,7 +3739,11 @@
     <string name="setup_import_google_file">Client-Datei importieren (JSON)</string>
     <string name="setup_import_google_ok">Client-ID und Secret aus der Datei übernommen.</string>
     <string name="setup_import_google_bad">Das ist keine Google-Client-Datei. Öffne in Google Cloud deinen Client und tippe auf JSON herunterladen.</string>
-    <string name="library_left_out">%1$d Einträge übersprungen: sie sind keine Lieder in deinen Dateien (Internetradio, Lieder nur in der Cloud, Podcasts oder Videos).</string>
+    <string name="library_left_out">%1$d Einträge übersprungen, da sie keine Lieder in deinen Dateien sind: %2$s.</string>
+    <string name="library_left_radio">Internetradio: %1$d</string>
+    <string name="library_left_cloud">nur in der Cloud: %1$d</string>
+    <string name="library_left_podcasts">Podcasts: %1$d</string>
+    <string name="library_left_videos">Videos: %1$d</string>
     <string name="tools_wanted_show_ticked">Auch ausgewählt anzeigen (%1$d)</string>
     <string name="auth_google_test_users">Google hat die Anmeldung blockiert, weil deine Gmail nicht auf der Test users Liste deines Google Projekts ist. Öffne Google Auth Platform › Audience, presse \'Add users\' unter \'Test users\', füge die Gmail ein, mit der du dich anmeldest, speichere und versuche es erneut.</string>
     <string name="auth_google_timeout_hint">Keine Antwort vom Browser. Wenn Google \'Access blocked: has not completed the Google verification process\' anzeigt, ist deine Gmail nicht auf der Test users Liste deines Google Projekts: öffne Audience, presse \'Add users\' unter \'Test users\', füge sie hinzu, speichere und versuche es erneut.</string>

@@ -190,7 +190,7 @@ class SyncEngine(
     internal fun runKey(job: SyncJob): Int = listOf(
         Matcher.REVISION, job.policy, job.source.provider, job.source.playlistId, job.target.provider, job.target.playlistId,
         job.mirrorRemovals, job.archive, job.followsChanges, job.copyRatings, job.keepOrder, job.ignoredSourceIds.toSet(), job.linkedJobId,
-    ).hashCode().let { if (it == 0) 1 else it }
+    ).let { if (job.copyComputedRatings) it + "computedRatings" else it }.hashCode().let { if (it == 0) 1 else it }
 
     /**
      * Only adds, one way: no removals, not a half of a two-way pair, not a radio, and its last run
@@ -1006,7 +1006,8 @@ class SyncEngine(
         )
         if (twoWay != null && twoWay.first && twoWay.complete) notes += str("note_two_way_started")
         // Copying ratings: each rated source song with the target track it matches, listed or about to be added.
-        val rated = if (!job.copyRatings || RatingWriter.of(dst) == null) emptyList() else srcTracks.mapNotNull { s ->
+        val rated = if (!job.copyRatings || RatingWriter.of(dst) == null) emptyList() else srcTracks.mapNotNull { t ->
+            val s = withComputedRating(job, t)
             if (s.kind.isNotEmpty() || (s.rating <= 0 && s.albumRating <= 0)) return@mapNotNull null
             val id = presentLinks[s.id] ?: addingLinks[s.id] ?: return@mapNotNull null
             (dstById[id] ?: toAdd[id])?.let { s to it }
@@ -2558,3 +2559,10 @@ class SyncEngine(
 
     private fun dropUnmatched(reportId: String, track: Track) = dropUnmatched(reportId, listOf(track))
 }
+
+/**
+ * [t] with the stars iTunes derived for it ([Track.computedRating]) as its own, when [job] copies
+ * those too ([SyncJob.copyComputedRatings], #80) and nobody rated it by hand.
+ */
+internal fun withComputedRating(job: SyncJob, t: Track): Track =
+    if (job.copyComputedRatings && t.rating <= 0 && t.computedRating > 0) t.copy(rating = t.computedRating) else t

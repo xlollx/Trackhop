@@ -129,8 +129,15 @@ internal fun Web.linked(job: SyncJob, b: JsonObject): SyncJob {
     return com.xlollx.songport.sync.Schedules.link(job, s)
 }
 
-/** [job] with "copyRatings" (true/false) from [b], when it says it. */
-private fun ratings(job: SyncJob, b: JsonObject): SyncJob = b.flag("copyRatings")?.let { job.copy(copyRatings = it) } ?: job
+/** [job] with "copyRatings" and "copyComputedRatings" (true/false) from [b], when it says them; the second needs the first. */
+private fun ratings(job: SyncJob, b: JsonObject): SyncJob {
+    var j = b.flag("copyRatings")?.let { job.copy(copyRatings = it, copyComputedRatings = job.copyComputedRatings && it) } ?: job
+    b.flag("copyComputedRatings")?.let { on ->
+        if (on && !j.copyRatings && b.flag("copyRatings") == null) throw IllegalArgumentException("copyComputedRatings goes with copyRatings: send \"copyRatings\": true too.")
+        j = j.copy(copyComputedRatings = on && j.copyRatings)
+    }
+    return j
+}
 
 /** [job] with the colour in [b]: a name of the palette, "#RRGGBB", or null/"" for none. */
 internal fun coloured(job: SyncJob, b: JsonObject): SyncJob {

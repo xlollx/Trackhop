@@ -3495,6 +3495,8 @@
     <string name="card_compat_names_note">Facoltativi. I nomi restano su questo telefono: finiscono solo sull\'immagine.</string>
     <string name="editor_copy_ratings">Copia i voti a stelle</string>
     <string name="editor_copy_ratings_desc">Brani e album votati in iTunes ricevono le stesse stelle su %1$s. Quelli senza voto restano come sono.</string>
+    <string name="editor_copy_computed_ratings">Copia anche le stelle ricavate dall’album</string>
+    <string name="editor_copy_computed_ratings_desc">Un brano che non hai mai valutato prende le stelle che iTunes o Musica mostra vuote, ricavate dal suo album.</string>
     <plurals name="ratings_set">
         <item quantity="one">★ %1$d voto impostato</item>
         <item quantity="other">★ %1$d voti impostati</item>
@@ -3737,7 +3739,11 @@
     <string name="setup_import_google_file">Importa il file del client (JSON)</string>
     <string name="setup_import_google_ok">Client ID e secret compilati dal file.</string>
     <string name="setup_import_google_bad">Questo non è un file di client Google. In Google Cloud apri il tuo client e premi Scarica JSON.</string>
-    <string name="library_left_out">%1$d voci escluse: non sono brani nei tuoi file (radio internet, brani solo nel cloud, podcast o video).</string>
+    <string name="library_left_out">%1$d voci escluse, perché non sono brani nei tuoi file: %2$s.</string>
+    <string name="library_left_radio">radio internet: %1$d</string>
+    <string name="library_left_cloud">solo nel cloud: %1$d</string>
+    <string name="library_left_podcasts">podcast: %1$d</string>
+    <string name="library_left_videos">video: %1$d</string>
     <string name="tools_wanted_show_ticked">Mostra anche quelli spuntati (%1$d)</string>
     <string name="auth_google_test_users">Google ha bloccato l\'accesso perché il tuo Gmail non è nell\'elenco Utenti di test del tuo progetto Google. Apri Google Auth Platform › Pubblico, premi “Aggiungi utenti” sotto “Utenti di test”, aggiungi il Gmail con cui accedi, salva e riprova.</string>
     <string name="auth_google_timeout_hint">Nessuna risposta dal browser. Se Google ha mostrato “Accesso bloccato: il processo di verifica di Google non è stato completato”, il tuo Gmail non è nell\'elenco Utenti di test del tuo progetto Google: apri Pubblico, premi “Aggiungi utenti” sotto “Utenti di test”, aggiungilo, salva e riprova.</string>

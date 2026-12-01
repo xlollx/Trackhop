@@ -3493,6 +3493,8 @@
     <string name="card_compat_names_note">İsteğe bağlı. Adlar bu telefonda kalır: yalnızca görselde yer alır.</string>
     <string name="editor_copy_ratings">Yıldız puanlarını kopyala</string>
     <string name="editor_copy_ratings_desc">iTunes\'ta puanlanan şarkılar ve albümler %1$s üzerinde de aynı yıldızları alır. Puanlanmamış olanlar olduğu gibi kalır.</string>
+    <string name="editor_copy_computed_ratings">Albümden türetilen yıldızları da kopyala</string>
+    <string name="editor_copy_computed_ratings_desc">Hiç puanlamadığın bir şarkı, iTunes veya Müzik\'in albümden türetip içi boş gösterdiği yıldızları alır.</string>
     <plurals name="ratings_set">
         <item quantity="one">★ %1$d puan ayarlandı</item>
         <item quantity="other">★ %1$d puan ayarlandı</item>
@@ -3735,7 +3737,11 @@
     <string name="setup_import_google_file">İstemci dosyasını içe aktar (JSON)</string>
     <string name="setup_import_google_ok">İstemci kimliği ve gizli anahtar dosyadan dolduruldu.</string>
     <string name="setup_import_google_bad">Bu bir Google istemci dosyası değil. Google Cloud\'da istemcinizi açın ve \"JSON\'u indir\" düğmesine basın.</string>
-    <string name="library_left_out">%1$d girdi dışarıda bırakıldı: dosyalarınızda şarkı değiller (internet radyosu, yalnızca buluttaki şarkılar, podcast\'ler veya videolar).</string>
+    <string name="library_left_out">%1$d girdi dışarıda bırakıldı, çünkü dosyalarınızdaki şarkılar değiller: %2$s.</string>
+    <string name="library_left_radio">internet radyosu: %1$d</string>
+    <string name="library_left_cloud">yalnızca bulutta: %1$d</string>
+    <string name="library_left_podcasts">podcast\'ler: %1$d</string>
+    <string name="library_left_videos">videolar: %1$d</string>
     <string name="tools_wanted_show_ticked">İşaretli olanları da göster (%1$d)</string>
     <string name="auth_google_test_users">Google, Gmail\'iniz Google projenizin Test kullanıcıları listesinde olmadığı için oturum açmayı engelledi. Google Auth Platform › Kitle bölümünü açın, “Test kullanıcıları” altındaki “Kullanıcı ekle” düğmesine basın, oturum açtığınız Gmail\'i ekleyin, kaydedin ve yeniden deneyin.</string>
     <string name="auth_google_timeout_hint">Tarayıcıdan yanıt yok. Google “Erişim engellendi: Google doğrulama sürecini tamamlamadı” mesajını gösterdiyse, Gmail\'iniz Google projenizin Test kullanıcıları listesinde değildir: Kitle bölümünü açın, “Test kullanıcıları” altındaki “Kullanıcı ekle” düğmesine basın, ekleyin, kaydedin ve yeniden deneyin.</string>

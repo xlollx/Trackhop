@@ -118,6 +118,22 @@ object BulkEdit {
         })
     }
 
+    /** A sync that offers "Copy star ratings" ([com.xlollx.songport.providers.RatingWriter.offered]): a playlist file towards a server that takes them. */
+    fun takesRatings(job: SyncJob): Boolean = job.radio == null && com.xlollx.songport.providers.RatingWriter.offered(
+        com.xlollx.songport.providers.Providers.byId(job.source.provider), com.xlollx.songport.providers.Providers.byId(job.target.provider),
+    )
+
+    /** What the syncs copy of the source's stars: none, those set by hand, or those and the ones iTunes derived from the album (#80). */
+    enum class Ratings { OFF, OWN, ALL }
+
+    /** [Ratings] for the syncs [ids] that take it ([takesRatings]); the others stay. */
+    fun ratings(d: StoreData, ids: Set<String>, ratings: Ratings): StoreData {
+        val mine = selected(d, ids).filter { takesRatings(it) }.mapTo(HashSet()) { it.id }
+        return with(d, d.jobs.map { j ->
+            if (j.id !in mine) j else j.copy(copyRatings = ratings != Ratings.OFF, copyComputedRatings = ratings == Ratings.ALL)
+        })
+    }
+
     /** The syncs [ids] turned on or off, both halves of a pair together. Turned on here, this device schedules them. */
     fun enabled(d: StoreData, ids: Set<String>, on: Boolean): StoreData {
         val mine = reach(d, ids)

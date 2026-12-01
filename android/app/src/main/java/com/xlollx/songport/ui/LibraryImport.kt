@@ -83,7 +83,7 @@ object LibraryImport {
         class Picking(val token: Long, val name: String, val library: ItunesLibrary) : State
         class Adding(val name: String) : State
         /** Done: what was added ([single] when it was one list, to send on to a service). */
-        class Done(val added: List<Pair<String, Int>>, val single: Playlist?, val error: String?, val leftOut: Int = 0) : State
+        class Done(val added: List<Pair<String, Int>>, val single: Playlist?, val error: String?, val leftOut: ItunesLibrary.LeftOut = ItunesLibrary.LeftOut()) : State
     }
 
     val state = MutableStateFlow<State>(State.Idle)
@@ -118,7 +118,7 @@ object LibraryImport {
         job?.cancel()
         state.value = State.Reading(name, 0, total, library = false)
         job = scope.launch {
-            var leftOut = 0
+            var leftOut = ItunesLibrary.LeftOut()
             val added = try {
                 val input = app.contentResolver.openInputStream(uri) ?: error(app.getString(R.string.library_cannot_open))
                 input.use { s ->
@@ -191,10 +191,27 @@ object LibraryImport {
         }.exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName }
         imported.value++
         val single = added.singleOrNull()?.takeIf { error == null && picked.isEmpty() }?.let { (id, n) -> Playlist(id, id, n) }
-        state.value = State.Done(added, single, error, lib.leftOut)
+        state.value = State.Done(added, single, error, lib.leftOutWhy)
     }
 
     fun clear() { state.value = State.Idle }
+
+    /** What an import of a library left out, and why (#103): "3 entries left out…: internet radio: 2, podcasts: 1"; null for none. */
+    fun leftOutText(ctx: Context, l: ItunesLibrary.LeftOut): String? {
+        if (l.total == 0) return null
+        val parts = l.parts.joinToString(", ") { (why, n) ->
+            ctx.getString(
+                when (why) {
+                    ItunesLibrary.Why.RADIO -> R.string.library_left_radio
+                    ItunesLibrary.Why.CLOUD -> R.string.library_left_cloud
+                    ItunesLibrary.Why.PODCASTS -> R.string.library_left_podcasts
+                    ItunesLibrary.Why.VIDEOS -> R.string.library_left_videos
+                },
+                n,
+            )
+        }
+        return ctx.getString(R.string.library_left_out, l.total, parts)
+    }
 }
 
 /**
@@ -224,7 +241,7 @@ fun LibraryImportHost(snackbar: SnackbarHostState, onSendTo: (id: String, name: 
                 s.error != null -> ctx.getString(R.string.library_partial, names, s.error)
                 s.single != null -> ctx.getString(R.string.csv_imported, s.single.trackCount)
                 else -> ctx.resources.getQuantityString(R.plurals.library_added, s.added.size, s.added.size, names)
-            }.let { if (s.leftOut > 0 && s.error == null) it + "\n" + ctx.getString(R.string.library_left_out, s.leftOut) else it }
+            }.let { t -> LibraryImport.leftOutText(ctx, s.leftOut)?.takeIf { s.error == null }?.let { t + "\n" + it } ?: t }
             scope.launch {
                 val single = s.single
                 val res = snackbar.showSnackbar(

@@ -123,7 +123,7 @@ private fun Web.addLibrary(file: MultipartToDisk.DiskFile): String {
         val n = added.sumOf { it.second }
         if (n == 0) return "/connectors/csv?err=${q("No tracks found in ${file.name}.")}"
         env.log("files", "imported ${file.name}: $n tracks")
-        return "/connectors/csv?ok=${q("Added ${file.name}: $n tracks.")}"
+        return "/connectors/csv?ok=${q("Added ${file.name}: $n tracks.${lib.leftOutWhy.text()?.let { " $it" } ?: ""}")}"
     }
     val token = LibraryUploads.keep(LibraryUploads.Pending(env.owner, file.name, lib))
     return "/files/library?t=$token"
@@ -137,6 +137,7 @@ internal fun Web.libraryPage(r: Web.Req) {
     val lib = p.library
     val sb = StringBuilder()
     sb.append(notice(r)).append("""<h1>${h(p.fileName)}</h1>
+${lib.leftOutWhy.text()?.let { """<p class="muted">${h(it)}</p>""" } ?: ""}
 <p class="muted">${"%,d".format(lib.trackCount)} tracks · ${lib.choices.size} playlists. Tick the ones to add: each becomes a file of its own.
 ${if (lib.choices.size > 1) """ <a href="/files/library?t=${q(token)}&amp;sel=all">Select all</a> · <a href="/files/library?t=${q(token)}&amp;sel=none">None</a>""" else ""}</p>
 <form method="post" action="/files/library" class="card"><input type="hidden" name="t" value="${h(token)}">""")

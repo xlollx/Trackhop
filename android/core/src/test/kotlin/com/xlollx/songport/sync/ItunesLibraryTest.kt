@@ -167,6 +167,25 @@ class ItunesLibraryTest {
         assertEquals(listOf(0, 4, 0, 0, 0, 0, 0), tracks.map { it.albumRating })
     }
 
+    // #80: the stars iTunes shows hollow (worked out from the album) are kept apart, for a sync that copies them too.
+    @Test fun computedStarsAreKeptApartFromTheOnesSetByHand() {
+        val lib = ItunesLibrary.read(ratedLibrary(
+            rated(1, "<key>Rating</key><integer>60</integer>"),
+            rated(2, "<key>Rating</key><integer>80</integer><key>Rating Computed</key><true/><key>Album Rating</key><integer>80</integer>"),
+            rated(3, "<key>Album Rating</key><integer>60</integer>"),
+            rated(4, "<key>Rating</key><integer>40</integer><key>Rating Computed</key><true/><key>Album Rating</key><integer>40</integer><key>Album Rating Computed</key><true/>"),
+            rated(5, ""),
+        ))
+        val tracks = lib.asOneList()
+        assertEquals(listOf(3, 0, 0, 0, 0), tracks.map { it.rating })
+        assertEquals(listOf(0, 4, 3, 2, 0), tracks.map { it.computedRating })
+        // Kept through Trackhop's own CSV, where the sync reads them from.
+        assertEquals(listOf(0, 4, 3, 2, 0), CsvCodec.parse(CsvCodec.encode(tracks)).map { it.computedRating })
+        assertEquals(listOf(3, 0, 0, 0, 0), CsvCodec.parse(CsvCodec.encode(tracks)).map { it.rating })
+        // Another program's file with such a column reads as it did.
+        assertEquals(0, CsvCodec.parse("name,artist,computed_rating\r\nA,B,4\r\n").single().computedRating)
+    }
+
     @Test fun ratingsAreNotPartOfTheStableId() {
         val lib = ItunesLibrary.read(ratedLibrary(rated(1, "<key>Rating</key><integer>80</integer>")))
         val unrated = ItunesLibrary.read(ratedLibrary(rated(1, "")))
@@ -197,9 +216,14 @@ class ItunesLibraryTest {
         assertEquals(listOf("Song", "Old song"), lib.asOneList().map { it.title })
         assertEquals(5, lib.leftOut)
         assertEquals(listOf("Song", "Old song"), lib.tracksOf(lib.choices[0]).map { it.title })
-        var told = -1
+        // Said by why: 2 radio (a URL stream, an old library's http address), 1 cloud-only, 1 podcast, 1 video.
+        assertEquals(ItunesLibrary.LeftOut(radio = 2, cloud = 1, podcasts = 1, videos = 1), lib.leftOutWhy)
+        assertEquals("5 entries were left out, as they are not songs in your files: internet radio: 2, only in the cloud: 1, podcasts: 1, videos: 1.", lib.leftOutWhy.text())
+        var told = ItunesLibrary.LeftOut()
         val tracks = PlaylistFiles.readStream("Library.xml", xml.reader(), onLeftOut = { told = it })
         assertEquals(2, tracks.size)
-        assertEquals(5, told)
+        assertEquals(5, told.total)
+        assertEquals(null, ItunesLibrary.LeftOut().text())
+        assertEquals("1 entry was left out, as it is not a song in your files: internet radio: 1.", ItunesLibrary.LeftOut(radio = 1).text())
     }
 }

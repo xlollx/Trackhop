@@ -39,7 +39,7 @@ internal class CliCommands(
         "status" -> status()
         "syncs", "list", "ls" -> syncs(o)
         "show" -> show(one(p, "show <sync>"))
-        "run" -> runSyncs(p, o.has("all"), o.has("wait"), o.has("anyway"), group(o), o.has("confirm-removals"))
+        "run" -> runSyncs(p, o.has("all"), o.has("wait"), o.has("anyway"), group(o), o.has("confirm-removals"), o.has("retry-not-found"))
         "enable", "disable" -> toggle(one(p, "$command <sync>"), command == "enable")
         "new" -> newSync(p, o)
         "edit" -> editSync(p, o)
@@ -201,10 +201,11 @@ internal class CliCommands(
         return 0
     }
 
-    private fun runSyncs(p: List<String>, all: Boolean, wait: Boolean, anyway: Boolean = false, group: String = "", confirmRemovals: Boolean = false): Int {
+    private fun runSyncs(p: List<String>, all: Boolean, wait: Boolean, anyway: Boolean = false, group: String = "", confirmRemovals: Boolean = false, retryNotFound: Boolean = false): Int {
         if (!all && p.isEmpty() && group.isEmpty()) throw Cli.Failure(2, "usage: trackhop run <sync>... | --all | --tag KEY=VALUE [--wait]")
         // Held removals are confirmed sync by sync, by its name: never for a whole group at once.
         if (confirmRemovals && (all || group.isNotEmpty())) throw Cli.Failure(2, "--confirm-removals is for syncs you name: trackhop run <sync> --confirm-removals")
+        if (retryNotFound && (all || group.isNotEmpty())) throw Cli.Failure(2, "--retry-not-found is for syncs you name: trackhop run <sync> --retry-not-found")
         if (group.isNotEmpty() && (all || p.isNotEmpty())) throw Cli.Failure(2, "name the syncs, or say --all, or give a group (--tag, --label, --favorite): one of the three")
         // A group: the syncs with that tag or label, those turned on (as Run all).
         val targets = when {
@@ -213,7 +214,10 @@ internal class CliCommands(
             else -> p.map { sync(it) }
         }
         if (group.isNotEmpty()) { if (targets.isNotEmpty()) api.post("syncs/run?$group") }
-        else if (all) api.post("syncs/run-all") else targets.forEach { api.post("syncs/${enc(it.s("id"))}/run" + (if (anyway) "?anyway=true" else ""), if (confirmRemovals) buildJsonObject { put("confirmRemovals", true) } else null) }
+        else if (all) api.post("syncs/run-all") else targets.forEach {
+            val body = if (confirmRemovals || retryNotFound) buildJsonObject { if (confirmRemovals) put("confirmRemovals", true); if (retryNotFound) put("retryNotFound", true) } else null
+            api.post("syncs/${enc(it.s("id"))}/run" + (if (anyway) "?anyway=true" else ""), body)
+        }
         if (!wait) {
             if (asJson) print(buildJsonObject { put("started", buildJsonArray { targets.forEach { add(it.s("id")) } }) })
             else out.println("Started: ${targets.joinToString(", ") { it.s("name") }.ifEmpty { if (group.isEmpty()) "nothing (no syncs turned on)" else "nothing (no sync turned on matches)" }}")
@@ -565,6 +569,12 @@ internal class CliCommands(
         o.value("use-schedule")?.let { put("savedSchedule", if (it == "none") kotlinx.serialization.json.JsonNull else JsonPrimitive(it)) }
         if (o.has("keep-order")) put("keepOrder", true)
         if (o.has("no-keep-order")) put("keepOrder", false)
+        // Star ratings (a playlist file towards a server that takes them); album-derived ones only with them (#80).
+        for (flag in listOf("copy-ratings", "copy-computed-ratings")) if (o.has(flag) && o.has("no-$flag")) throw Cli.Failure(2, "--$flag or --no-$flag, not both")
+        if (o.has("copy-ratings") || o.has("copy-computed-ratings")) put("copyRatings", true)
+        if (o.has("no-copy-ratings")) put("copyRatings", false)
+        if (o.has("copy-computed-ratings")) put("copyComputedRatings", true)
+        if (o.has("no-copy-computed-ratings")) put("copyComputedRatings", false)
     }
 
     /** [now] (a sync's tags as the API gives them) with --tag KEY=VALUE added or changed and --untag KEY taken off; null when neither is given. */
@@ -614,7 +624,7 @@ internal class CliCommands(
     private fun editSync(p: List<String>, o: Cli.Opts): Int {
         val target = sync(one(p, "edit <sync> [options]"))
         val body = buildJsonObject { syncFields(o); tagsField(o, target["tags"] as? JsonObject)?.let { put("tags", it) } }
-        if (body.isEmpty()) throw Cli.Failure(2, "say what to change: --name, --schedule or --every, --at, --days, --changes, --follows, --color, --label, --tag, --untag, --favorite, --two-way, --strictness, --explicit, --studio-only, --keep-order (trackhop help edit)")
+        if (body.isEmpty()) throw Cli.Failure(2, "say what to change: --name, --schedule or --every, --at, --days, --changes, --follows, --color, --label, --tag, --untag, --favorite, --two-way, --strictness, --explicit, --studio-only, --keep-order, --copy-ratings (trackhop help edit)")
         val r = api.send("PATCH", "syncs/${enc(target.s("id"))}", body).jsonObject
         if (asJson) return print(r).let { 0 }
         out.println("${r.s("name")}: ${route(r)}, ${r.s("timing")}${if (r.b("archive")) ", archive" else if (r.b("mirrorRemovals")) ", mirrors removals" else ""}${pair(r)}${groups(r).let { if (it.isEmpty()) "" else ", $it" }}")

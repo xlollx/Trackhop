@@ -58,6 +58,20 @@ class CliCommandsTest {
         return Ran(code, out.toString("UTF-8").replace("\r\n", "\n"), err.toString("UTF-8").replace("\r\n", "\n"))
     }
 
+    // #80 and #103: the stars options, and the last run's not found searched again.
+    @Test fun starRatingsAndSearchingTheNotFoundAgain() {
+        assertEquals(0, cli("edit", "Road trip", "--copy-computed-ratings").code)
+        assertTrue(env.store.job("j1")!!.copyRatings && env.store.job("j1")!!.copyComputedRatings)
+        assertEquals(0, cli("edit", "Road trip", "--no-copy-ratings").code)
+        assertFalse(env.store.job("j1")!!.copyRatings || env.store.job("j1")!!.copyComputedRatings)
+        assertEquals(2, cli("edit", "Road trip", "--copy-ratings", "--no-copy-ratings").code)
+        env.store.putMisses(listOf(com.xlollx.songport.data.FileStore.cacheKey(LocalFilesProvider.id, "x", LocalFilesProvider.id)))
+        env.store.addReport(com.xlollx.songport.model.SyncReport("r", "j1", "Road trip", 1, 0, unmatchedTracks = listOf(com.xlollx.songport.model.Track("x", "X"))))
+        assertEquals(0, cli("run", "Road trip", "--retry-not-found").code)
+        assertFalse(env.store.cachedMiss(LocalFilesProvider.id, "x", LocalFilesProvider.id))
+        assertEquals(2, cli("run", "--all", "--retry-not-found").code)
+    }
+
     @Test fun tagsLabelsAndFavouritesFromTheCommandLine() {
         val edited = cli("edit", "Road trip", "--tag", "genre=metal", "--tag=kids", "--favorite", "--label", "teal")
         assertEquals(edited.toString(), 0, edited.code)

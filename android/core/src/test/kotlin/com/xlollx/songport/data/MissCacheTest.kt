@@ -72,4 +72,25 @@ class MissCacheTest {
         store.putMatches(mapOf(auto to "A"))
         assertNull(store.autoRevision(auto))
     }
+
+    // #103: "Search again the N not found" forgets what the last finished run of the sync missed, nothing else.
+    @Test fun theLastRunsNotFoundAreSearchedAgainOnRequest() {
+        val store = FileStore(Files.createTempDirectory("retry").toFile())
+        val job = com.xlollx.songport.model.SyncJob(
+            id = "j", name = "j", source = com.xlollx.songport.model.PlaylistRef("csv", "In", "In"), target = com.xlollx.songport.model.PlaylistRef("navidrome", "p", "p"),
+        )
+        fun t(id: String) = com.xlollx.songport.model.Track(id = id, title = id)
+        store.putMisses(listOf("a", "b", "c").map { FileStore.cacheKey("csv", it, "navidrome") })
+        store.addReport(com.xlollx.songport.model.SyncReport(id = "old", jobId = "j", jobName = "j", startedEpoch = 1, durationMs = 0, unmatchedTracks = listOf(t("c"))))
+        store.addReport(com.xlollx.songport.model.SyncReport(id = "new", jobId = "j", jobName = "j", startedEpoch = 2, durationMs = 0, unmatchedTracks = listOf(t("a"), t("b"))))
+        // A run still going is not the last finished one.
+        store.addReport(com.xlollx.songport.model.SyncReport(id = "live", jobId = "j", jobName = "j", startedEpoch = 3, durationMs = 0, partial = true, unmatchedTracks = listOf(t("c"))))
+        assertEquals(listOf("a", "b"), store.lastNotFound(job))
+        assertEquals(2, store.forgetLastMisses(job))
+        assertFalse(store.cachedMiss("csv", "a", "navidrome"))
+        assertFalse(store.cachedMiss("csv", "b", "navidrome"))
+        assertTrue(store.cachedMiss("csv", "c", "navidrome"))
+        // A sync never run: nothing to search again.
+        assertEquals(0, store.forgetLastMisses(job.copy(id = "other")))
+    }
 }

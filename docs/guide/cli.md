@@ -50,7 +50,7 @@ Without it, the admin's.
 |---|---|
 | `trackhop syncs` (or `trackhop list`) | Every sync: its route, schedule, label and tags, last run and result, next run. `--tag genre=metal` lists only the syncs with that tag (`--tag genre`: that key, whatever its value; given twice, both are wanted), `--label Gym` those wearing a label, `--favorite` the starred ones. |
 | `trackhop show <sync>` | One sync, with its last runs. |
-| `trackhop run <sync>…` | Starts these syncs. `--wait` waits until they end and prints the result; `--anyway` runs one that stopped because its destination looked much smaller than before (you say the smaller one is right); `--confirm-removals` makes the removals a run held back, this once (see them first with `trackhop preview <sync>`; a scheduled run never makes them). |
+| `trackhop run <sync>…` | Starts these syncs. `--wait` waits until they end and prints the result; `--anyway` runs one that stopped because its destination looked much smaller than before (you say the smaller one is right); `--confirm-removals` makes the removals a run held back, this once (see them first with `trackhop preview <sync>`; a scheduled run never makes them); `--retry-not-found` searches again the tracks the last run did not find (a track not found is otherwise not searched again for a month: use it after your server rescanned its library). |
 | `trackhop run --all` | Starts every sync that is turned on (with `--wait` too). |
 | `trackhop run --tag genre=metal` | Starts a group: the syncs with that tag that are turned on (with `--wait` too). `--label Gym` and `--favorite` choose the group the same way. |
 | `trackhop new <service> <playlist> <service> [<playlist>]` | Makes a sync from a playlist (or a link to a public one) to a playlist; without the second playlist, a new one is made at the first run. Options below. |
@@ -78,7 +78,10 @@ the source changes by itself, a daylist); `--color teal` or `--color '#12A594'` 
 `--untag genre` takes one off); `--favorite` stars the sync (`edit … --unfavorite` takes the star off);
 `--two-way` also makes the reverse sync (marked ↔) between two existing playlists of yours, so what
 you add on either side reaches the other, and `--two-way-removals` lets removals travel too
-(`edit … --one-way` deletes the reverse sync, `--no-two-way-removals` keeps the pair adding only).
+(`edit … --one-way` deletes the reverse sync, `--no-two-way-removals` keeps the pair adding only);
+`--copy-ratings` copies the stars of an iTunes library's playlist file to a server that takes them
+(`--no-copy-ratings`), and `--copy-computed-ratings` also the stars iTunes derived from the album for
+songs you never rated (shown hollow there; `--no-copy-computed-ratings`).
 
 ```
 trackhop new spotify "Discover Weekly" ytm --name "Discover Weekly" --schedule weekly --days mon --at 08:00 --changes archive

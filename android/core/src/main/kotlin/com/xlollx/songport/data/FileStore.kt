@@ -711,6 +711,20 @@ open class FileStore(dir: File) {
         update { d -> d.copy(missCache = d.missCache - keys) }
     }
 
+    /**
+     * "Search again the N not found" (#103): the songs [job]'s last finished run did not find are
+     * searched afresh on its next run, instead of waiting a month. Returns how many.
+     */
+    fun forgetLastMisses(job: com.xlollx.songport.model.SyncJob): Int {
+        val ids = lastNotFound(job)
+        forgetMisses(job, ids)
+        return ids.size
+    }
+
+    /** The source ids of the songs [job]'s last finished run did not find. */
+    fun lastNotFound(job: com.xlollx.songport.model.SyncJob): List<String> =
+        data.reports.filter { it.jobId == job.id && !it.partial }.maxByOrNull { it.startedEpoch }?.unmatchedTracks?.map { it.id }.orEmpty()
+
     fun putMisses(keys: Collection<String>) {
         if (keys.isEmpty()) return
         val now = System.currentTimeMillis()

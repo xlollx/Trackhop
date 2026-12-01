@@ -3503,6 +3503,8 @@
     <string name="card_compat_names_note">Facultatif. Les prénoms restent sur ce téléphone : ils n\'apparaissent que sur l\'image.</string>
     <string name="editor_copy_ratings">Copier les notes par étoiles</string>
     <string name="editor_copy_ratings_desc">Les titres et albums notés dans iTunes reçoivent les mêmes étoiles sur %1$s. Ceux sans note restent tels quels.</string>
+    <string name="editor_copy_computed_ratings">Copier aussi les étoiles déduites de l’album</string>
+    <string name="editor_copy_computed_ratings_desc">Une chanson jamais notée prend les étoiles qu’iTunes ou Musique affiche en creux, d’après son album.</string>
     <plurals name="ratings_set">
         <item quantity="one">★ %1$d note appliquée</item>
         <item quantity="other">★ %1$d notes appliquées</item>
@@ -3745,7 +3747,11 @@
     <string name="setup_import_google_file">Importer le fichier du client (JSON)</string>
     <string name="setup_import_google_ok">ID client et secret remplis depuis le fichier.</string>
     <string name="setup_import_google_bad">Ce n\'est pas un fichier de client Google. Dans Google Cloud, ouvrez votre client et appuyez sur Télécharger le JSON.</string>
-    <string name="library_left_out">%1$d entrées laissées de côté : ce ne sont pas des chansons dans tes fichiers (radio internet, chansons uniquement en cloud, podcasts ou vidéos).</string>
+    <string name="library_left_out">%1$d entrées laissées de côté, car ce ne sont pas des chansons de tes fichiers : %2$s.</string>
+    <string name="library_left_radio">radio internet : %1$d</string>
+    <string name="library_left_cloud">uniquement dans le cloud : %1$d</string>
+    <string name="library_left_podcasts">podcasts : %1$d</string>
+    <string name="library_left_videos">vidéos : %1$d</string>
     <string name="tools_wanted_show_ticked">Affiche aussi les cochés (%1$d)</string>
     <string name="auth_google_test_users">Google a bloqué la connexion parce que ton Gmail n\'est pas dans la liste des utilisateurs test de ton projet Google. Ouvre Google Auth Platform › Audience, clique sur “Ajouter des utilisateurs” sous “Utilisateurs test”, ajoute le Gmail que tu utilises pour te connecter, sauvegarde, puis réessaye.</string>
     <string name="auth_google_timeout_hint">Pas de réponse du navigateur. Si Google a affiché “Accès bloqué : la vérification Google n\'est pas terminée”, ton Gmail n\'est pas dans la liste des utilisateurs test de ton projet Google : ouvre Audience, clique sur “Ajouter des utilisateurs” sous “Utilisateurs test”, ajoute-le, sauvegarde, puis réessaye.</string>

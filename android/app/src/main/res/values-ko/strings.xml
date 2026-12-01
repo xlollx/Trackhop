@@ -3390,6 +3390,8 @@
     <string name="card_compat_names_note">선택 사항입니다. 이름은 이 휴대폰에만 저장되고 이미지에만 표시됩니다.</string>
     <string name="editor_copy_ratings">별점 복사</string>
     <string name="editor_copy_ratings_desc">iTunes에서 평가한 곡과 앨범은 %1$s에서도 같은 별점을 받습니다. 평가하지 않은 항목은 그대로 둡니다.</string>
+    <string name="editor_copy_computed_ratings">앨범에서 계산된 별점도 복사</string>
+    <string name="editor_copy_computed_ratings_desc">별점을 매기지 않은 곡은 iTunes나 음악 앱이 앨범에서 계산해 속이 빈 별로 보여 주는 별점을 받습니다.</string>
     <plurals name="ratings_set">
         <item quantity="other">★ 별점 %1$d개 설정됨</item>
     </plurals>
@@ -3613,7 +3615,11 @@
     <string name="setup_import_google_file">클라이언트 파일(JSON) 가져오기</string>
     <string name="setup_import_google_ok">파일에서 클라이언트 ID와 시크릿을 채웠습니다.</string>
     <string name="setup_import_google_bad">Google 클라이언트 파일이 아닙니다. Google Cloud에서 클라이언트를 열고 JSON 다운로드를 누르세요.</string>
-    <string name="library_left_out">%1$d 항목 제외됨: 파일(오프라인)에는 없는 곡들 (인터넷 라디오, 클라우드 전용 곡, 팟캐스트 또는 비디오).</string>
+    <string name="library_left_out">%1$d개 항목 제외됨 (내 파일에 있는 곡이 아님): %2$s.</string>
+    <string name="library_left_radio">인터넷 라디오: %1$d</string>
+    <string name="library_left_cloud">클라우드 전용: %1$d</string>
+    <string name="library_left_podcasts">팟캐스트: %1$d</string>
+    <string name="library_left_videos">비디오: %1$d</string>
     <string name="tools_wanted_show_ticked">찍힌 것도 보여 주세요 (%1$d)</string>
     <string name="auth_google_test_users">Google에서 사인인 시도가 차단되었습니다. Gmail이 Google 프로젝트의 Test users 목록에 포함되어 있지 않아요. Google Auth Platform > Audience 로 이동해 “Add users” 아래 “Test users”에 Gmail을 추가하고 저장한 뒤 다시 시도하세요.</string>
     <string name="auth_google_timeout_hint">브라우저가 응답하지 않았습니다. Google에서 “Access blocked: has not completed the Google verification process”가 표시되었다면, Gmail이 Google 프로젝트의 Test users 목록에 포함되어 있지 않아요. Audience 로 이동해 “Test users” 아래 “Add users”를 눌러, 추가하고 저장한 뒤 다시 시도하세요.</string>

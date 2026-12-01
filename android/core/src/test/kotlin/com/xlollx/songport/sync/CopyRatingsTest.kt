@@ -47,8 +47,8 @@ class CopyRatingsTest {
     private lateinit var env: ContractEnv
     private lateinit var dst: RatedService
 
-    private fun song(id: String, title: String, rating: Int = 0, albumRating: Int = 0, albumId: String? = null) =
-        Track(id = id, title = title, artists = listOf("Band"), album = "Album", durationMs = 200_000, rating = rating, albumRating = albumRating, albumId = albumId)
+    private fun song(id: String, title: String, rating: Int = 0, albumRating: Int = 0, albumId: String? = null, computed: Int = 0) =
+        Track(id = id, title = title, artists = listOf("Band"), album = "Album", durationMs = 200_000, rating = rating, albumRating = albumRating, albumId = albumId, computedRating = computed)
 
     @Before fun setUp() {
         env = ContractEnv()
@@ -64,17 +64,28 @@ class CopyRatingsTest {
     @After fun tearDown() { Providers.testDoubles = emptyList() }
 
     /** The source as the iTunes import leaves it: a playlist file with the songs' stars. */
-    private fun job(copy: Boolean): SyncJob {
+    private fun job(copy: Boolean, computed: Boolean = false): SyncJob {
         val file = LocalFilesProvider.importTracks(env, "Library", listOf(
             song("", "Alpha", rating = 4, albumRating = 5),
             song("", "Beta", rating = 3, albumRating = 5),
-            song("", "Gamma"),
+            // Unrated by hand: iTunes shows 2 hollow stars, from its album (#80).
+            song("", "Gamma", computed = 2),
             song("", "Delta", rating = 2),
         ))
         return SyncJob(
-            id = "j-$copy", name = "Library", source = PlaylistRef(LocalFilesProvider.id, file, file),
-            target = PlaylistRef("mdst", "t", "t"), copyRatings = copy,
+            id = "j-$copy-$computed", name = "Library", source = PlaylistRef(LocalFilesProvider.id, file, file),
+            target = PlaylistRef("mdst", "t", "t"), copyRatings = copy, copyComputedRatings = computed,
         ).also { env.store.upsertJob(it) }
+    }
+
+    @Test fun albumDerivedStarsAreCopiedOnlyWithTheirSwitch() = runBlocking {
+        val r = SyncEngine(env).run(job(copy = true, computed = true))
+        assertNull(r.error)
+        // Gamma takes its 2 derived stars over the server's 5; Alpha its own 4.
+        assertEquals(listOf("da" to 4, "dc" to 2), dst.songSets)
+        assertEquals(3, r.ratingsSet)
+        // A song rated by hand keeps its own stars, whatever its album says.
+        assertEquals(3, withComputedRating(SyncJob(id = "x", name = "x", source = PlaylistRef("a", "a", "a"), target = PlaylistRef("b", "b", "b"), copyComputedRatings = true), song("", "B", rating = 3, computed = 5)).rating)
     }
 
     @Test fun ratingsAreSetWhereTheyDiffer() = runBlocking {

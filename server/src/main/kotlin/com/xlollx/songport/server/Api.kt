@@ -140,6 +140,8 @@ object Api {
         put("archive", j.archive)
         // Copies the source's star ratings (an iTunes library's, kept in a playlist file) to the target.
         put("copyRatings", j.copyRatings)
+        // With copyRatings: a song nobody rated takes the stars iTunes derived from its album (#80).
+        put("copyComputedRatings", j.copyComputedRatings)
         // How close a match must be, and the rest of the editor's matching choices (MatchPolicy); the source's order kept.
         put("policy", policyJson(j.policy))
         put("keepOrder", j.keepOrder)
@@ -501,8 +503,12 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
                     val confirm = ids == null && (b.flag("confirmRemovals") ?: (query["confirmRemovals"] == "true"))
                     if (already && (confirm || ids != null)) return error(409, "${job.name} is running: confirm the removals when it has ended.")
                     if (ids != null) env.store.confirmRemovals(job.id, ids)
+                    // The last run's not found searched again (#103): the server may have them since its last scan.
+                    val retry = b.flag("retryNotFound") ?: (query["retryNotFound"] == "true")
+                    if (already && retry) return error(409, "${job.name} is running: search its not found again when it has ended.")
+                    val retried = if (retry) env.store.forgetLastMisses(job) else 0
                     runner.start(job, confirmRemovals = confirm)
-                    json(202, buildJsonObject { put("started", !already); put("running", true); if (confirm || ids != null) put("removalsConfirmed", true) })
+                    json(202, buildJsonObject { put("started", !already); put("running", true); if (confirm || ids != null) put("removalsConfirmed", true); if (retry) put("retriedNotFound", retried) })
                 }
                 else -> error(404, "Unknown call.")
             }
@@ -569,13 +575,15 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
                     return json(201, buildJsonObject {
                         put("tracks", n)
                         put("files", JsonArray(added.map { (name, count) -> buildJsonObject { put("name", "$name.csv"); put("tracks", count) } }))
+                        leftOutJson(lib.leftOutWhy)?.let { put("leftOut", it) }
                     })
                 }
-                val n = runCatching { tmp.inputStream().use { com.xlollx.songport.providers.LocalFilesProvider.importStream(env, rest[1], com.xlollx.songport.sync.PlaylistFiles.reader(it)).trackCount } }
+                var leftOut = com.xlollx.songport.sync.ItunesLibrary.LeftOut()
+                val n = runCatching { tmp.inputStream().use { com.xlollx.songport.providers.LocalFilesProvider.importStream(env, rest[1], com.xlollx.songport.sync.PlaylistFiles.reader(it), onLeftOut = { l -> leftOut = l }).trackCount } }
                     .getOrElse { return error(400, it.message ?: "Could not read the file.") }
                 if (n == 0) return error(400, "No tracks found in the file.")
                 env.log("files", "imported ${rest[1]} through the API: $n tracks")
-                json(201, buildJsonObject { put("tracks", n) })
+                json(201, buildJsonObject { put("tracks", n); leftOutJson(leftOut)?.let { put("leftOut", it) } })
             } finally { tmp.delete() }
         }
         rest.size == 2 && rest[0] == "files" && method == "GET" -> {
@@ -607,6 +615,12 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
         }
         else -> error(404, "Unknown call. See https://trackhop.org/guide/docker#api")
     }
+}
+
+/** What an import left out of a library, by why (#103): {"total", "radio", "cloud", "podcasts", "videos", "text"}; null for none. */
+private fun leftOutJson(l: com.xlollx.songport.sync.ItunesLibrary.LeftOut): JsonObject? = if (l.total == 0) null else buildJsonObject {
+    put("total", l.total); put("radio", l.radio); put("cloud", l.cloud); put("podcasts", l.podcasts); put("videos", l.videos)
+    put("text", l.text())
 }
 
 private fun lockJson(l: TargetLocks.Lease) = buildJsonObject {

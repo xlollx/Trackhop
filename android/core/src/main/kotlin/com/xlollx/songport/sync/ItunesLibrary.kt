@@ -16,16 +16,42 @@ class ItunesLibrary private constructor(
     /** Every playlist of the file, in its order, folders and the library's own lists included. */
     val playlists: List<Playlist>,
     /**
-     * Entries of the file that are not songs of the person's own files and were left out: internet radio,
-     * songs only in the cloud, podcasts, videos (Track Type other than "File"). 0 for other formats.
+     * Entries of the file that are not songs of the person's own files and were left out, by why:
+     * internet radio, songs only in the cloud, podcasts, videos (Track Type other than "File"). None for other formats.
      */
-    val leftOut: Int = 0,
+    val leftOutWhy: LeftOut = LeftOut(),
 ) {
+    /** How many entries were left out ([leftOutWhy]). */
+    val leftOut: Int get() = leftOutWhy.total
+
+    /** What an import left out of a library, by why (#103): said when the import ends. */
+    data class LeftOut(val radio: Int = 0, val cloud: Int = 0, val podcasts: Int = 0, val videos: Int = 0) {
+        val total: Int get() = radio + cloud + podcasts + videos
+
+        /** Each reason with its count, the ones with none left out. */
+        val parts: List<Pair<Why, Int>> get() = listOf(Why.RADIO to radio, Why.CLOUD to cloud, Why.PODCASTS to podcasts, Why.VIDEOS to videos).filter { it.second > 0 }
+
+        /** In English, as Desktop and Docker say it; null when nothing was left out. */
+        fun text(): String? = if (total == 0) null else
+            (if (total == 1) "1 entry was left out, as it is not a song in your files: " else "$total entries were left out, as they are not songs in your files: ") +
+                parts.joinToString(", ") { (why, n) -> "${why.english}: $n" } + "."
+
+        internal fun plus(why: Why): LeftOut = when (why) {
+            Why.RADIO -> copy(radio = radio + 1)
+            Why.CLOUD -> copy(cloud = cloud + 1)
+            Why.PODCASTS -> copy(podcasts = podcasts + 1)
+            Why.VIDEOS -> copy(videos = videos + 1)
+        }
+    }
+
+    enum class Why(val english: String) { RADIO("internet radio"), CLOUD("only in the cloud"), PODCASTS("podcasts"), VIDEOS("videos") }
+
     /**
      * A song of the file; [rating] and [albumRating] in stars (0 = none, 1..5), set by hand in iTunes;
-     * [location] where its file is (a `file://` address), for matching by path (#103).
+     * [location] where its file is (a `file://` address), for matching by path (#103); [computedRating]
+     * the stars iTunes derived for a song nobody rated (#80, see [Track.computedRating]).
      */
-    class Info(val title: String, val artist: String, val album: String, val durationMs: Long, val rating: Int = 0, val albumRating: Int = 0, val location: String? = null)
+    class Info(val title: String, val artist: String, val album: String, val durationMs: Long, val rating: Int = 0, val albumRating: Int = 0, val location: String? = null, val computedRating: Int = 0)
 
     enum class Kind {
         /** A playlist made by the person. */
@@ -75,7 +101,7 @@ class ItunesLibrary private constructor(
         choices.singleOrNull()?.takeIf { !isLibrary && it.size > 0 }?.let(::tracksOf) ?: tracks.values.map(::track)
 
     private fun track(i: Info) = CsvCodec.withStableId(
-        Track(id = "", title = i.title, artists = CsvCodec.splitArtists(i.artist), album = i.album, durationMs = i.durationMs, rating = i.rating, albumRating = i.albumRating, path = i.location),
+        Track(id = "", title = i.title, artists = CsvCodec.splitArtists(i.artist), album = i.album, durationMs = i.durationMs, rating = i.rating, albumRating = i.albumRating, path = i.location, computedRating = i.computedRating),
     )
 
     companion object {
@@ -119,7 +145,7 @@ class ItunesLibrary private constructor(
 
     private class Builder : PlistEvents.Sink {
         private val tracks = LinkedHashMap<Int, Info>()
-        private var leftOut = 0
+        private var leftOut = LeftOut()
         private class Raw(var key: String, val name: String, val kind: Kind, val parent: String?, val ids: IntArray)
         private val raws = ArrayList<Raw>()
 
@@ -175,29 +201,42 @@ class ItunesLibrary private constructor(
             val id = f["Track ID"]?.trim()?.toIntOrNull() ?: return
             val name = f["Name"]?.trim().orEmpty()
             if (name.isEmpty()) return
-            if (!isSong(f)) { leftOut++; return }
+            skipped(f)?.let { leftOut = leftOut.plus(it); return }
+            val rating = stars(f["Rating"], f["Rating Computed"] == "true")
+            val albumRating = stars(f["Album Rating"], f["Album Rating Computed"] == "true")
             tracks[id] = Info(
                 title = name,
                 artist = (f["Artist"] ?: f["Album Artist"]).orEmpty().trim(),
                 album = f["Album"].orEmpty().trim(),
                 durationMs = f["Total Time"]?.trim()?.toLongOrNull() ?: 0,
-                rating = stars(f["Rating"], f["Rating Computed"] == "true"),
-                albumRating = stars(f["Album Rating"], f["Album Rating Computed"] == "true"),
+                rating = rating,
+                albumRating = albumRating,
                 location = f["Location"]?.trim()?.takeIf { it.startsWith("file:", ignoreCase = true) },
+                // Unrated by hand: the stars iTunes shows hollow (from the album), else the album's own (#80).
+                computedRating = if (rating > 0) 0 else stars(f["Rating"]).takeIf { it > 0 && f["Rating Computed"] == "true" } ?: albumRating,
             )
         }
 
         /**
-         * Only Track Type "File" is a song of the person's own files. Radio ("URL"), cloud-only ("Remote"),
-         * podcasts and videos are left out. Old libraries have no Track Type: they count as songs unless
-         * their Location is something else than a file:// address.
+         * Why an entry is left out, null for a song of the person's own files: only Track Type "File" is
+         * one. Radio ("URL"), cloud-only ("Remote"), podcasts and videos are left out. Old libraries have
+         * no Track Type: they count as songs unless their Location is something else than a file:// address.
          */
-        private fun isSong(f: Map<String, String>): Boolean {
-            if (f["Podcast"] == "true" || f["Movie"] == "true" || f["TV Show"] == "true" || f["Has Video"] == "true") return false
+        private fun skipped(f: Map<String, String>): Why? {
+            if (f["Podcast"] == "true") return Why.PODCASTS
+            if (f["Movie"] == "true" || f["TV Show"] == "true" || f["Music Video"] == "true" || f["Has Video"] == "true") return Why.VIDEOS
             val type = f["Track Type"]?.trim()
-            if (type != null) return type.equals("File", ignoreCase = true)
-            val loc = f["Location"]?.trim()
-            return loc == null || loc.startsWith("file:", ignoreCase = true)
+            if (type != null) return when {
+                type.equals("File", ignoreCase = true) -> null
+                type.equals("URL", ignoreCase = true) -> Why.RADIO
+                else -> Why.CLOUD
+            }
+            val loc = f["Location"]?.trim() ?: return null
+            return when {
+                loc.startsWith("file:", ignoreCase = true) -> null
+                loc.startsWith("http:", ignoreCase = true) || loc.startsWith("https:", ignoreCase = true) -> Why.RADIO
+                else -> Why.CLOUD
+            }
         }
 
         private fun addPlaylist(f: Map<String, String>) {

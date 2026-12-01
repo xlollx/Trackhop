@@ -235,11 +235,46 @@ class WebTest {
         assertTrue(env.store.job("r")!!.copyRatings)
         post("/syncs/r/schedule", "name=r&every=1440&changes=add&ratings=1", *origin)
         assertFalse(env.store.job("r")!!.copyRatings)
+        // #80: the album-derived stars, only with the ratings.
+        assertTrue(get("/syncs/r").body().contains("Copy album-derived stars too"))
+        post("/syncs/r/schedule", "name=r&every=1440&changes=add&ratings=1&copyComputedRatings=on", *origin)
+        assertFalse(env.store.job("r")!!.copyComputedRatings)
+        post("/syncs/r/schedule", "name=r&every=1440&changes=add&ratings=1&copyRatings=on&copyComputedRatings=on", *origin)
+        assertTrue(env.store.job("r")!!.copyRatings && env.store.job("r")!!.copyComputedRatings)
+        // Several syncs at once (Select › Edit): only those that offer the ratings take the choice.
+        assertTrue(post("/syncs/bulk", "action=edit&job=r&job=n", *origin).body().contains("Star ratings"))
+        post("/syncs/bulk", "action=edit-apply&job=r&job=n&ratings=own", *origin)
+        assertTrue(env.store.job("r")!!.copyRatings); assertFalse(env.store.job("r")!!.copyComputedRatings)
+        assertFalse(env.store.job("n")!!.copyRatings)
+        post("/syncs/bulk", "action=edit-apply&job=r&job=n&ratings=all", *origin)
+        assertTrue(env.store.job("r")!!.copyComputedRatings); assertFalse(env.store.job("n")!!.copyComputedRatings)
+        post("/syncs/bulk", "action=edit-apply&job=r&ratings=off", *origin)
+        assertFalse(env.store.job("r")!!.copyRatings || env.store.job("r")!!.copyComputedRatings)
+        post("/syncs/r/schedule", "name=r&every=1440&changes=add&ratings=1", *origin)
         // A run's ratings beside its added and removed tracks.
         val report = com.xlollx.songport.model.SyncReport("rep", "r", "r", System.currentTimeMillis(), 1000, added = 2, ratingsSet = 3)
         env.store.addReport(report)
         env.store.upsertJob(env.store.job("r")!!.copy(lastReportId = "rep"))
         assertTrue(get("/syncs/r").body().contains("★ 3 ratings set"))
+    }
+
+    // #103: "Search again the N not found" on the last run, as the app's "Retry the N".
+    @Test fun theLastRunsNotFoundCanBeSearchedAgain() {
+        val m = com.xlollx.songport.model.PlaylistRef("csv", "Lib", "Lib")
+        env.store.upsertJob(com.xlollx.songport.model.SyncJob("nf", "nf", m, com.xlollx.songport.model.PlaylistRef("subsonic", "p", "p")))
+        env.store.putMisses(listOf("a", "b").map { com.xlollx.songport.data.FileStore.cacheKey("csv", it, "subsonic") })
+        fun t(id: String) = com.xlollx.songport.model.Track(id, id, listOf("Band"))
+        env.store.addReport(com.xlollx.songport.model.SyncReport("old", "nf", "nf", 1, 0, unmatchedTracks = listOf(t("a"))))
+        env.store.addReport(com.xlollx.songport.model.SyncReport("new", "nf", "nf", 2, 0, unmatchedTracks = listOf(t("a"), t("b"))))
+        val page = get("/syncs/nf").body()
+        // Offered once, on the latest run.
+        assertEquals(1, Regex("Search again the 2 not found").findAll(page).count())
+        assertFalse(page.contains("Search again the 1 not found"))
+        assertTrue(get("/syncs/nf/review/new").body().contains("Search again the 2 not found"))
+        assertFalse(get("/syncs/nf/review/old").body().contains("Search again the"))
+        assertEquals(303, post("/syncs/nf/retry-not-found", "", *origin).statusCode())
+        assertFalse(env.store.cachedMiss("csv", "a", "subsonic"))
+        assertFalse(env.store.cachedMiss("csv", "b", "subsonic"))
     }
 
     @Test fun thePageNamesColoursTagsStarsAndFilters() {

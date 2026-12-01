@@ -164,7 +164,11 @@
     <string name="csv_playlists_hint">File playlists live inside the app. Import a file here, then use it as a sync source; or sync any playlist into a file and export it as CSV or M3U.</string>
     <string name="csv_empty">No file playlists yet.</string>
     <string name="csv_imported">Imported %1$d tracks</string>
-    <string name="library_left_out">%1$d entries left out: they are not songs in your files (internet radio, songs only in the cloud, podcasts or videos).</string>
+    <string name="library_left_out">%1$d entries left out, as they are not songs in your files: %2$s.</string>
+    <string name="library_left_radio">internet radio: %1$d</string>
+    <string name="library_left_cloud">only in the cloud: %1$d</string>
+    <string name="library_left_podcasts">podcasts: %1$d</string>
+    <string name="library_left_videos">videos: %1$d</string>
     <string name="csv_exported">File exported</string>
     <string name="log_save_file">Save as file…</string>
     <string name="note_file_target">Saved inside Trackhop: use “Save as file” here, or Tools › File playlists, to get a CSV or M3U.</string>
@@ -3510,6 +3514,8 @@
     <string name="card_compat_names_note">Optional. The names stay on this phone: they only go on the picture.</string>
     <string name="editor_copy_ratings">Copy star ratings</string>
     <string name="editor_copy_ratings_desc">Songs and albums rated in iTunes get the same stars on %1$s. Unrated ones are left as they are.</string>
+    <string name="editor_copy_computed_ratings">Copy album-derived stars too</string>
+    <string name="editor_copy_computed_ratings_desc">A song you never rated takes the stars iTunes or Music shows hollow for it, from its album.</string>
     <plurals name="ratings_set">
         <item quantity="one">★ %1$d rating set</item>
         <item quantity="other">★ %1$d ratings set</item>

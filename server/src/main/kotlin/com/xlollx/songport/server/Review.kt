@@ -112,6 +112,7 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
     }
     if (report.unmatchedTracks.isNotEmpty()) {
         body.append("""<h2>Not found (${report.unmatchedTracks.size})</h2><p class="muted">Pick the right one once: Trackhop remembers it for the next syncs. Or ignore the track.</p>""")
+        retryNotFoundButton(job, report, runner.isRunning(job.id)).takeIf { it.isNotEmpty() }?.let { body.append("""<div class="actions">$it<span class="muted">After your server scanned its library: a song not found is otherwise not searched again for a month.</span></div>""") }
         if (report.unmatchedTracks.size > 1) {
             body.append(bulkBar("bulk-u", "$base/ignore-many", listOf("""<button class="secondary">Ignore the ticked</button>""")))
         }

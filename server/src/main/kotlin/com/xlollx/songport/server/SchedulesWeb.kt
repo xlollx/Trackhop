@@ -128,12 +128,14 @@ internal fun Web.bulkEditPage(r: Web.Req, ticked: List<SyncJob>) {
     val colours = Html.JOB_COLORS.keys.joinToString("") { k -> """<option value="$k">${h(labels.firstOrNull { it.id == k }?.name?.takeIf { it.isNotEmpty() } ?: k)}</option>""" } +
         labels.filter { !Labels.isBase(it.id) }.joinToString("") { l -> """<option value="${h(l.id)}">${h(l.name)}</option>""" }
     val removable = jobs.count { BulkEdit.takesRemovals(it) }
+    val rateable = jobs.count { BulkEdit.takesRatings(it) }
     send(r.ex, 200, page("Edit $n", """<form method="post" action="/syncs/bulk" class="card">$hidden<input type="hidden" name="action" value="edit-apply">
 <p class="muted">${h(jobs.joinToString(", ") { it.name })}</p>
 <label for="when">Schedule</label><select id="when" name="when"><option value="">Leave as they are${common?.let { " (${h(it)})" } ?: " (they differ)"}</option>$schedules$steps</select>
 <label for="at">At (with a timing picked here: daily or longer)</label><input type="time" id="at" name="at" value="">
 <label for="pick">Colour or label</label><select id="pick" name="pick"><option value="keep">Leave as they are</option><option value="none">None</option>$colours</select>
 ${if (removable > 0) """<label for="changes">When the source changes</label><select id="changes" name="changes"><option value="">Leave as they are</option><option value="add">Only add new tracks</option><option value="mirror">Copy the latest version (removals too)</option></select><p class="muted">For $removable of them: two-way syncs and archives keep their own.</p>""" else ""}
+${if (rateable > 0) """<label for="ratings">Star ratings</label><select id="ratings" name="ratings"><option value="">Leave as they are</option><option value="off">Don't copy them</option><option value="own">Copy the stars set by hand</option><option value="all">Copy them, and the album-derived ones too</option></select><p class="muted">For $rateable of them: a playlist file towards a server that takes ratings. Album-derived: a song you never rated takes the stars iTunes shows hollow, from its album.</p>""" else ""}
 <div class="actions"><button>Apply to $n</button> <a class="button secondary" href="/?select=1">Cancel</a></div></form>"""))
 }
 
@@ -142,7 +144,8 @@ internal fun Web.bulkEditApply(r: Web.Req, ticked: List<SyncJob>) {
     val ids = ticked.map { it.id }.toSet()
     val change = runCatching { bulkChange(r.form["when"].orEmpty(), r.form["at"]?.takeIf { it.isNotBlank() }) }.getOrElse { return redirect(r.ex, "/?select=1&err=${q(it.message ?: "Error")}") }
     val pick = r.form["pick"].orEmpty().let { if (it == "keep" || it.isEmpty()) null else it }
-    val n = applyBulk(ids, change, pick, r.form["changes"].orEmpty().ifEmpty { null })
+    val n = runCatching { applyBulk(ids, change, pick, r.form["changes"].orEmpty().ifEmpty { null }, r.form["ratings"].orEmpty().ifEmpty { null }) }
+        .getOrElse { return redirect(r.ex, "/?select=1&err=${q(it.message ?: "Error")}") }
     redirect(r.ex, "/?ok=${q("$n ${if (n == 1) "sync" else "syncs"} changed")}")
 }
 
@@ -157,9 +160,10 @@ private fun Web.bulkChange(whenValue: String, at: String?): BulkEdit.ScheduleCha
     else -> null
 }
 
-/** Applies a schedule change, a colour or label ("none" takes it off) and a removals choice to [ids] in one change; how many syncs it reached. */
-private fun Web.applyBulk(ids: Set<String>, change: BulkEdit.ScheduleChange?, pick: String?, changes: String?): Int {
+/** Applies a schedule change, a colour or label ("none" takes it off), a removals and a ratings choice to [ids] in one change; how many syncs it reached. */
+private fun Web.applyBulk(ids: Set<String>, change: BulkEdit.ScheduleChange?, pick: String?, changes: String?, ratings: String? = null): Int {
     if (changes != null && changes !in setOf("add", "mirror")) throw IllegalArgumentException("\"changes\" is add or mirror.")
+    val stars = ratings?.let { r -> BulkEdit.Ratings.values().firstOrNull { it.name.equals(r, ignoreCase = true) } ?: throw IllegalArgumentException("\"ratings\" is off, own or all.") }
     if (pick != null && pick != "none" && Labels.find(env.store.data.settings.labels, pick) == null && pick !in Html.JOB_COLORS) throw IllegalArgumentException("No label or colour called \"$pick\": see GET /api/v1/labels.")
     var reached = 0
     env.store.update { d0 ->
@@ -168,6 +172,7 @@ private fun Web.applyBulk(ids: Set<String>, change: BulkEdit.ScheduleChange?, pi
         if (change != null) d = BulkEdit.schedule(d, ids, change, java.time.LocalDate.now().dayOfWeek.value)
         if (pick != null) d = BulkEdit.color(d, ids, if (pick == "none") null else pick)
         if (changes != null) d = BulkEdit.removals(d, ids, changes == "mirror")
+        if (stars != null) d = BulkEdit.ratings(d, ids, stars)
         d
     }
     return reached
@@ -188,7 +193,7 @@ internal fun Web.apiBulkEdit(b: JsonObject, json: (Int, JsonElement) -> Unit, er
         }.let { bulkChange(it, at) }
     }.getOrElse { return error(400, it.message ?: "Wrong request.") }
     val pick = if (b.containsKey("label")) b.text("label") ?: "none" else null
-    val n = runCatching { applyBulk(known, change, pick, b.text("changes")) }.getOrElse { return error(400, it.message ?: "Wrong request.") }
+    val n = runCatching { applyBulk(known, change, pick, b.text("changes"), b.text("ratings")) }.getOrElse { return error(400, it.message ?: "Wrong request.") }
     b.flag("enabled")?.let { on -> known.forEach { id -> env.store.job(id)?.let { enablePair(it, on) } } }
     json(200, buildJsonObject {
         put("changed", n)

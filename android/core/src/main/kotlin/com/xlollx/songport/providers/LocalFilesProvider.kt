@@ -166,7 +166,7 @@ object LocalFilesProvider : MusicProvider {
      * [PlaylistFiles.readStream]). The file is written whole once the reading has ended: a file cut
      * short, a read that fails or one stopped through [cancelled] throws and adds nothing.
      */
-    fun importStream(ctx: Env, fileName: String, reader: java.io.Reader, progress: (Long) -> Unit = {}, cancelled: () -> Boolean = { false }, onLeftOut: (Int) -> Unit = {}): Playlist {
+    fun importStream(ctx: Env, fileName: String, reader: java.io.Reader, progress: (Long) -> Unit = {}, cancelled: () -> Boolean = { false }, onLeftOut: (com.xlollx.songport.sync.ItunesLibrary.LeftOut) -> Unit = {}): Playlist {
         val settings = ctx.store.data.settings
         val tracks = PlaylistFiles.readStream(fileName, reader, PlaylistFiles.NameLayout.of(settings.fileNameLayout), NamePatterns.compileAll(settings.fileNamePatterns), progress, cancelled, onLeftOut)
         // Stopped while the last piece was read: still nothing is added.

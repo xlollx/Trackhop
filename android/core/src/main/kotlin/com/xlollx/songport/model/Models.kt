@@ -54,6 +54,12 @@ data class Track(
     /** The star rating of the song's album, as [rating]: 0 = none, 1..5 stars. */
     val albumRating: Int = 0,
     /**
+     * Stars iTunes/Music worked out for a song nobody rated (#80): the album's stars, shown hollow
+     * there (`Rating Computed`), or the album's own rating set by hand. 0 = none, or a [rating] set by
+     * hand. Copied only by a sync with [SyncJob.copyComputedRatings]. Kept in Trackhop's own CSV; never in JSON.
+     */
+    @kotlinx.serialization.Transient val computedRating: Int = 0,
+    /**
      * The service's id of the album the song is on, where its listing gives one (Subsonic's
      * `albumId`): the album whose rating a sync with [SyncJob.copyRatings] sets. Only lives during a run.
      */
@@ -134,6 +140,11 @@ data class SyncJob(
      * Unrated ones are left alone (never cleared); a rating is set only where it differs.
      */
     val copyRatings: Boolean = false,
+    /**
+     * With [copyRatings]: a song without stars of its own takes the ones iTunes/Music derived from
+     * its album ([Track.computedRating], shown hollow there) (#80). Off by default.
+     */
+    val copyComputedRatings: Boolean = false,
     /**
      * The source replaces most of its tracks by itself (a Spotify daylist, Discover Weekly, Release
      * Radar): with [mirrorRemovals], large removals are expected and go through on scheduled runs too,
