@@ -82,6 +82,11 @@ internal fun timed(job: SyncJob, b: JsonObject): SyncJob {
     return Timing.apply(job, minutes, at ?: job.at, chosen)
 }
 
+/** A new sync that mirrors a source which renews itself (daylist, Blend, Discover Weekly…) follows its new versions, unless the request said otherwise. */
+internal fun autoFollows(job: SyncJob): SyncJob =
+    if (job.mirrorRemovals && !job.archive && !job.followsChanges && job.linkedJobId == null && job.radio == null &&
+        com.xlollx.songport.sync.ChangingPlaylists.renewsItself(job.source.provider.substringBefore('@'), job.source.playlistId, job.source.playlistName)) job.copy(followsChanges = true) else job
+
 /** [job] with what [b] says of the changes: "changes" (add, mirror, archive) and "follows", or the GET's own booleans. */
 internal fun changed(job: SyncJob, b: JsonObject): SyncJob {
     val mode = b.text("changes")?.lowercase() ?: when {
@@ -366,7 +371,7 @@ private fun Web.createSyncFromApi(b: JsonObject, json: (Int, JsonElement) -> Uni
     }.getOrElse { return if (it is IllegalArgumentException) error(400, it.message ?: "Wrong request.") else error(502, it.message ?: it.javaClass.simpleName) }
     val job = runCatching {
         val base = SyncJob(id = givenId ?: UUID.randomUUID().toString(), name = b.text("name") ?: chosen.third, source = chosen.first, target = chosen.second)
-        grouped(coloured(matched(matching(ratings(changed(linked(timed(base, b), b), b), b), b), b), b), b, env.store.data.settings.labels).let { j -> b.flag("enabled")?.let { j.copy(enabled = it) } ?: j }
+        grouped(coloured(matched(matching(ratings(changed(linked(timed(base, b), b), b).let { j -> if ((b.flag("follows") ?: b.flag("followsChanges")) == null) autoFollows(j) else j }, b), b), b), b), b, env.store.data.settings.labels).let { j -> b.flag("enabled")?.let { j.copy(enabled = it) } ?: j }
             .let { j -> pairing(j, b.flag("twoWay"), b.flag("twoWayRemovals")) }
     }.getOrElse { return error(400, it.message ?: "Wrong request.") }
     val warning = conflictWarning(job)

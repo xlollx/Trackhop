@@ -510,7 +510,7 @@ class Web(
 ${choice("add", "Only add new tracks: what the destination already has stays")}
 ${choice("mirror", "Copy the latest version (replace): tracks removed from the source are removed from the destination")}
 ${choice("archive", "Keep every track (archive): nothing is ever removed, only new tracks are added, at the end. For Discover Weekly, Release Radar, a daylist or a chart")}
-<label class="check"><input type="checkbox" name="follows"${if (job?.followsChanges == true) " checked" else ""}> With the latest version: the source changes by itself (a daylist, Discover Weekly), big removals need no confirmation</label>"""
+<label class="check"><input type="checkbox" name="follows"${if (job?.followsChanges == true) " checked" else ""}> The source renews itself (daylist, Blend, Discover Weekly): the destination becomes its new version each time, big removals need no confirmation. Turned on by itself for a new sync of a Spotify-made playlist.</label>"""
     }
 
     /**
@@ -554,6 +554,13 @@ $removals"""
         val mirror = mode == "mirror"
         return job.copy(mirrorRemovals = mirror, followsChanges = mirror && r.form["follows"] == "on", archive = mode == "archive")
     }
+
+    /** A new sync that mirrors a source which renews itself (daylist, Blend, Discover Weekly…) starts with "The source renews itself" on. */
+    internal fun withAutoFollows(job: SyncJob): SyncJob =
+        if (job.mirrorRemovals && !job.archive && !job.followsChanges && job.linkedJobId == null && sourceRenews(job)) job.copy(followsChanges = true) else job
+
+    internal fun sourceRenews(job: SyncJob): Boolean =
+        com.xlollx.songport.sync.ChangingPlaylists.renewsItself(job.source.provider.substringBefore('@'), job.source.playlistId, job.source.playlistName)
 
     /** A sync with the timing read from its form. */
     internal fun withTiming(job: SyncJob, r: Req): SyncJob {
@@ -1235,7 +1242,7 @@ ${changesFields(null)}${ratingsField(null, src, dst)}${pairFields(null)}${matchi
             source = PlaylistRef(src.id, srcId, srcName),
             target = PlaylistRef(dst.id, dstId, dstName),
             schedule = runCatching { Schedule.valueOf(r.form["schedule"].orEmpty()) }.getOrDefault(Schedule.MANUAL),
-        ).let { withMatching(withRatings(withChanges(withTiming(it, r), r), r), r.form) }
+        ).let { withAutoFollows(withMatching(withRatings(withChanges(withTiming(it, r), r), r), r.form)) }
             .let { j -> runCatching { pairing(j, r.form["twoWay"] == "on", r.form["twoWay"] == "on" && r.form["twoWayRemovals"] == "on") }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") } }
         val warning = conflictWarning(job)
         env.store.upsertJob(job)

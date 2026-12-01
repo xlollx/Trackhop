@@ -16,6 +16,11 @@ import kotlinx.coroutines.runBlocking
 internal fun Web.heldRemovals(r: Web.Req, job: SyncJob) {
     val back = "/syncs/${q(job.id)}"
     val title = "Removals held back"
+    if (r.method == "POST" && r.form["follows"] == "on") {
+        // One tap: this playlist renews itself, so its big removals need no confirmation any more.
+        if (job.mirrorRemovals && !job.archive) env.store.upsertJob(job.copy(followsChanges = true))
+        return redirect(r.ex, "$back?ok=${q("Done: this sync now follows the source's new versions.")}")
+    }
     if (r.method == "POST") {
         val ids = r.rawForm.filter { it.first == "id" }.map { it.second }
         if (r.form["confirm"] != "on" || ids.isEmpty()) return redirect(r.ex, "$back/removals?err=${q("Tick the box to confirm the removals.")}")
@@ -36,6 +41,11 @@ internal fun Web.heldRemovals(r: Web.Req, job: SyncJob) {
         return send(r.ex, 200, page(title, body.toString()))
     }
     val n = plan.toRemove.size
+    // A source that renews itself (daylist, Blend, Discover Weekly): one tap, and these removals need no tick any more.
+    if (job.mirrorRemovals && !job.archive && !job.followsChanges && job.linkedJobId == null && sourceRenews(job)) {
+        body.append("""<div class="card"><p>This playlist changes by itself (a daylist, a Blend, Discover Weekly…)? Then its big removals are not mistakes: turn it on, and next time the destination becomes the source's new version without asking.</p>""" +
+            Html.postButton("$back/removals", "This playlist changes by itself: turn it on", "secondary", fields = mapOf("follows" to "on")) + "</div>")
+    }
     body.append(
         """<div class="card"><p>A run of <b>${h(job.name)}</b> would ${if (unlikes) "unlike" else "remove"} <b>$n</b> of the ${plan.targetCount} ${if (unlikes) "songs in Liked songs" else "tracks in the destination"}. Check that the source really lists that few (${plan.sourceCount} now): a playlist the service listed only in part looks exactly like this. Until you confirm, runs add tracks and keep these.</p>
 <form method="post" action="$back/removals">""",

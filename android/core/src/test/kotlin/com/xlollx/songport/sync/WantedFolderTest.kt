@@ -50,6 +50,15 @@ class WantedFolderTest {
         assertEquals(Wanted.Format.CSV.encode(Wanted.list(env.store.data)), m.files["trackhop-missing.csv"])
     }
 
+    @Test fun simpleCsvHasItsOwnNames() {
+        setUp(formats = "csv,simple_csv", perSync = true); val m = Mem()
+        assertTrue(WantedFolder.sync(env.store.data, env, m)!!.ok)
+        assertEquals(setOf("trackhop-missing.csv", "trackhop-missing-simple.csv", "trackhop-missing-sync-my-jelly.csv", "trackhop-missing-sync-my-jelly.simple.csv"), m.files.keys)
+        assertTrue(m.files.getValue("trackhop-missing-simple.csv").startsWith("artist,title,album,length\r\n"))
+        assertEquals(setOf(Wanted.Format.SIMPLE_CSV), WantedFolder.parseFormats("simple_csv"))
+        assertEquals("csv,simple_csv", WantedFolder.formatsString(WantedFolder.parseFormats("simple,csv")))
+    }
+
     @Test fun noFolderOrNoFormatDoesNothing() {
         setUp(folder = ""); assertNull(WantedFolder.sync(env.store.data, env, Mem()))
         setUp(formats = ""); assertNull(WantedFolder.sync(env.store.data, env, Mem()))

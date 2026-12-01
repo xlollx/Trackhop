@@ -136,7 +136,7 @@ object Cli {
                 "skips Discogs. The artist's own Shopify shop and Bandcamp are read for both (their public product lists, robots.txt honoured): their records\n" +
                 "(vinyl, CD, cassette) go with the records, the rest is the merch. Plain links, no affiliate tags."),
         Cmd("wanted", "Services and playlists", listOf(
-            "wanted [--format json|csv|m3u|text|lidarr] [--albums] [--all] [--sync S] [--service S] [--since 7d]",
+            "wanted [--format json|csv|simple|m3u|text|lidarr] [--albums] [--all] [--sync S] [--service S] [--since 7d]",
             "wanted --everywhere [--missing-on SERVICE] [--format F] [--save-as NAME]",
         ),
             "the tracks of your playlists missing on your own server (Navidrome, Jellyfin, Emby, Plex, Lyrion, Mopidy), each once",

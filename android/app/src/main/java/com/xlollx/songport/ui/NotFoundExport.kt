@@ -80,7 +80,7 @@ internal fun NotFoundExport(show: Boolean, onDismiss: () -> Unit, snackbar: Snac
         ?: com.xlollx.songport.providers.Providers.byId(id)?.displayName ?: com.xlollx.songport.ui.serviceName(id, ctx)
     val defaultName = if (on.isEmpty()) stringResource(R.string.not_found_default_name) else stringResource(R.string.not_found_default_name_on, serviceName(on))
 
-    val formats = listOf(Wanted.Format.CSV, Wanted.Format.M3U, Wanted.Format.TEXT, Wanted.Format.JSON, Wanted.Format.LIDARR)
+    val formats = listOf(Wanted.Format.CSV, Wanted.Format.SIMPLE_CSV, Wanted.Format.M3U, Wanted.Format.TEXT, Wanted.Format.JSON, Wanted.Format.LIDARR)
     val launchers = formats.associateWith { f ->
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(f.mime)) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult
@@ -141,6 +141,7 @@ internal fun NotFoundExport(show: Boolean, onDismiss: () -> Unit, snackbar: Snac
                 if (i > 0) HorizontalDivider()
                 val (label, hint) = when (f) {
                     Wanted.Format.CSV -> "CSV" to R.string.not_found_format_csv
+                    Wanted.Format.SIMPLE_CSV -> stringResource(R.string.format_simple_csv) to R.string.not_found_format_simple
                     Wanted.Format.M3U -> "M3U" to R.string.not_found_format_m3u
                     Wanted.Format.TEXT -> stringResource(R.string.format_text) to R.string.not_found_format_text
                     Wanted.Format.JSON -> "JSON" to R.string.not_found_format_json
@@ -149,7 +150,7 @@ internal fun NotFoundExport(show: Boolean, onDismiss: () -> Unit, snackbar: Snac
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(enabled = wants.isNotEmpty(), role = Role.Button) {
                         val base = if (on.isEmpty()) "songs-not-found" else "songs-not-found-on-$on"
-                        launchers.getValue(f).launch(if (f == Wanted.Format.LIDARR) "$base-lidarr.json" else "$base.${f.ext}")
+                        launchers.getValue(f).launch(if (f == Wanted.Format.LIDARR) "$base-lidarr.json" else if (f == Wanted.Format.SIMPLE_CSV) "$base-simple.csv" else "$base.${f.ext}")
                     },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

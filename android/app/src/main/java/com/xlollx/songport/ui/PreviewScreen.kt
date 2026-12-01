@@ -252,6 +252,19 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
                                 Text(stringResource(if (unlikes) R.string.preview_unlike_confirm else R.string.preview_remove_confirm, p.toRemove.size), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                                 HelpButton(Helps.removals)
                             }
+                            // A source that renews itself (daylist, Blend, Discover Weekly): one tap says so, and these removals need no tick any more.
+                            if (com.xlollx.songport.sync.ChangingPlaylists.offerFollows(current, Providers.byId(current.source.provider)?.serviceId)) {
+                                TextButton(
+                                    onClick = {
+                                        store.upsertJob(current.copy(followsChanges = true))
+                                        Previews.clear(job.id)
+                                        plan = p.copy(removalsNeedConfirmation = false)
+                                        scope.launch { snackbar.showSnackbar(ctx.getString(R.string.preview_follows_done)) }
+                                    },
+                                    modifier = Modifier.padding(start = 8.dp),
+                                ) { Text(stringResource(R.string.preview_follows_offer)) }
+                                Text(stringResource(R.string.preview_follows_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp))
+                            }
                         }
                         // The target lists far fewer tracks than the last run left (see the note above): a
                         // run stops unless this is ticked, as a listing read in part would add everything again.

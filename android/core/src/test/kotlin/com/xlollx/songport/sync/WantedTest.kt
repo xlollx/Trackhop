@@ -139,6 +139,27 @@ class WantedTest {
         assertEquals(listOf("The Beatles/Hey Jude" to 1, "Black Sabbath/Paranoid" to 2, "Black Sabbath/" to 1), albums.map { "${it.artist}/${it.album}" to it.wants.size })
     }
 
+    @Test fun simpleCsv() {
+        put(listOf(job("a", "spotify", "jellyfin")), listOf(run("a", t0, hey, track("s6", "Hello, \"World\"", "Band, The", album = "Ünï"), track("s7", "No length", "Solo"))))
+        val list = Wanted.list(store.data)
+        val out = Wanted.Format.SIMPLE_CSV.encode(list)
+        val rows = out.split("\r\n").filter { it.isNotEmpty() }
+        assertEquals("artist,title,album,length", rows[0])
+        assertEquals(1 + list.size, rows.size)
+        // 431000 ms: 431 s; an unknown length stays empty; commas and quotes are quoted.
+        assertTrue(rows.contains("The Beatles,Hey Jude,Hey Jude,431"))
+        assertTrue(rows.contains("\"Band, The\",\"Hello, \"\"World\"\"\",Ünï,"))
+        assertTrue(rows.contains("Solo,No length,,"))
+        assertEquals("csv", Wanted.Format.SIMPLE_CSV.ext)
+        assertEquals(Wanted.Format.SIMPLE_CSV, Wanted.Format.of("simple"))
+        assertEquals(Wanted.Format.SIMPLE_CSV, Wanted.Format.of("simple_csv"))
+        assertEquals(Wanted.Format.CSV, Wanted.Format.of("csv"))
+        // Seconds are rounded, not cut.
+        val w = list.first { it.title == "Hey Jude" }
+        assertEquals("a,t,,2", Wanted.simpleCsv(listOf(w.copy(artists = listOf("a"), title = "t", album = "", durationMs = 1500))).lines()[1].trimEnd('\r'))
+        assertEquals("a,t,,1", Wanted.simpleCsv(listOf(w.copy(artists = listOf("a"), title = "t", album = "", durationMs = 1499))).lines()[1].trimEnd('\r'))
+    }
+
     @Test fun formats() {
         put(listOf(job("a", "spotify", "jellyfin")), listOf(run("a", t0, hey, track("s6", "Hello, \"World\"", "Band, The"))))
         val rec = "b2181aae-5cba-496c-bb0c-b4cc0109ebf8"

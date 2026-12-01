@@ -246,7 +246,21 @@ object AiClient {
     }
 
     /** La playlist proposta, come brani senza id (li trovera' la ricerca del servizio di destinazione). */
-    suspend fun generate(c: Config, r: Prompt): List<Track> = fit(c, r).let { parseTracks(complete(c, system(it), user(it))) }
+    suspend fun generate(c: Config, r: Prompt): List<Track> = fit(c, r).let { p -> generateWith(p) { sys, usr -> complete(c, sys, usr) } }
+
+    /**
+     * Asks, takes the first JSON list of tracks out of the answer (words or a code fence around it do
+     * not matter), and when the answer holds none asks once more with a stricter instruction; only
+     * then falls back to reading the answer as lines of "Artist - Title".
+     */
+    internal suspend fun generateWith(r: Prompt, ask: suspend (String, String) -> String): List<Track> {
+        val first = ask(system(r), user(r))
+        jsonTracks(first)?.let { return it }
+        // An answer cut short (token limit) still holds the objects it finished: no second try for that.
+        salvaged(first).takeIf { it.isNotEmpty() }?.let { return it }
+        val second = ask(system(r) + "\nAnswer with JSON only: start with [ and end with ], no words before or after, no code fences, no reasoning.", user(r))
+        return jsonTracks(second) ?: salvaged(second).ifEmpty { parseTracks(second).ifEmpty { parseTracks(first) } }
+    }
 
     /** One answer holds about a hundred tracks at most: a larger request goes in rounds, each told what came before. */
     const val ROUND = 100
@@ -322,7 +336,7 @@ object AiClient {
      * Brackets inside strings do not count; a start that does not parse (prose such as "{like this}")
      * is skipped for the next one.
      */
-    internal fun firstJson(text: String, open: Char): JsonElement? {
+    internal fun firstJson(text: String, open: Char, accept: (JsonElement) -> Boolean = { true }): JsonElement? {
         val close = if (open == '{') '}' else ']'
         var from = text.indexOf(open)
         while (from >= 0) {
@@ -338,7 +352,7 @@ object AiClient {
             }
             if (end > from) {
                 val v = runCatching { parseJson(text.substring(from, end + 1)) }.getOrNull()
-                if (v is JsonObject || v is JsonArray) return v
+                if ((v is JsonObject || v is JsonArray) && accept(v)) return v
             }
             from = text.indexOf(open, from + 1)
         }
@@ -533,12 +547,27 @@ object AiClient {
         }
     }
 
-    /** Dal testo del modello alla lista: si isola l'array JSON (i modelli aggiungono a volte prosa o recinti). */
-    fun parseTracks(text: String): List<Track> {
-        val start = text.indexOf('[')
+    /** The tracks of the first JSON list (or object holding one) in [text] that has any, or null when there is none. */
+    internal fun jsonTracks(text: String): List<Track>? {
+        for (open in charArrayOf('[', '{')) {
+            val v = firstJson(text, open) { PlaylistFiles.parseJson(it.toString()).isNotEmpty() } ?: continue
+            return PlaylistFiles.parseJson(v.toString()).distinctBy { AiMatch.key(it) }
+        }
+        return null
+    }
+
+    /** The finished objects of a JSON list that was cut short or is slightly broken, from its first "[" on; empty when there is none. */
+    internal fun salvaged(text: String): List<Track> {
+        val start = text.indexOf('[').takeIf { it >= 0 } ?: return emptyList()
         val end = text.lastIndexOf(']')
-        val body = if (start >= 0 && end > start) text.substring(start, end + 1) else text
-        val tracks = PlaylistFiles.parseJson(body).ifEmpty { PlaylistFiles.parseText(text) }
-        return tracks.distinctBy { AiMatch.key(it) }
+        val body = if (end > start) text.substring(start, end + 1) else text.substring(start)
+        return runCatching { PlaylistFiles.parseJson(body) }.getOrDefault(emptyList()).distinctBy { AiMatch.key(it) }
+    }
+
+    /** Dal testo del modello alla lista: si isola il JSON (i modelli aggiungono a volte prosa o recinti), altrimenti righe "Artista - Titolo". */
+    fun parseTracks(text: String): List<Track> {
+        jsonTracks(text)?.let { return it }
+        salvaged(text).takeIf { it.isNotEmpty() }?.let { return it }
+        return PlaylistFiles.parseText(text).distinctBy { AiMatch.key(it) }
     }
 }

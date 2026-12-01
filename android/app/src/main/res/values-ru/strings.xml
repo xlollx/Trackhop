@@ -1557,8 +1557,8 @@
     <string name="provider_note_koel">Ваш сервер Koel, через Subsonic API, который он поддерживает. Без регистрации и без квот. Избранное считается любимыми треками. Новое: пока проверено на немногих серверах.</string>
     <string name="login_hint_koel">Введите адрес вашего сервера Koel (тот, что вы открываете в браузере, например https://koel.example.com). Имя пользователя: ваш e-mail в Koel; ключ API: ключ Subsonic API из профиля Koel (Профиль › Subsonic), а не пароль от Koel. Ключ никогда не отправляется как есть: в каждом запросе используется хеш с солью.</string>
     <string name="koel_signin_refused">Koel отклонил вход. Укажите ваш e-mail в Koel как имя пользователя, а как ключ: ключ Subsonic API из профиля Koel (Профиль › Subsonic), а не пароль от Koel.</string>
-    <string name="editor_follows">Плейлист, который меняется сам</string>
-    <string name="editor_follows_desc">Для daylist, Discover Weekly или Release Radar: плейлист назначения каждый раз становится новой версией источника, даже если меняются почти все треки, без подтверждения.</string>
+    <string name="editor_follows">Источник обновляется сам (daylist, Blend, Discover Weekly)</string>
+    <string name="editor_follows_desc">Включите, когда источник сам заменяется новой версией, как daylist, Blend или Discover Weekly: плейлист назначения каждый раз становится этой новой версией, даже если меняются почти все треки, без подтверждения.</string>
     <string name="timing_every_hours">Каждые %1$d ч</string>
     <string name="timing_every_days">Каждые %1$d дн.</string>
     <string name="timing_at">%1$s в %2$s</string>
@@ -4019,4 +4019,10 @@
     <string name="wanted_folder_lost">Папка больше недоступна: она удалена или Trackhop потерял к ней доступ. Выберите её снова. Ваши синхронизации не затронуты.</string>
     <string name="wanted_folder_foreign">Не тронут, Trackhop его не создавал: %1$s. Переименуйте или удалите его, и он будет записан.</string>
     <string name="wanted_folder_failed">Не удалось сохранить список в папку: %1$s</string>
+    <string name="format_simple_csv">Простой CSV (исполнитель, название, альбом, длина)</string>
+    <string name="not_found_format_simple">исполнитель, название, альбом, секунды</string>
+    <string name="preview_follows_offer">Этот плейлист меняется сам: включить</string>
+    <string name="preview_follows_hint">В следующий раз плейлист назначения станет новой версией источника без вопросов. Это можно изменить в настройках синхронизации.</string>
+    <string name="preview_follows_done">Готово: эта синхронизация теперь следует за новыми версиями источника.</string>
+    <string name="tools_wanted_none_ticked">Пока ничего не отмечено. Отметьте трек, когда он у вас появится, и он будет показан здесь.</string>
 </resources>

@@ -184,7 +184,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val wFormats = if (b.containsKey("wantedFolderFormats")) {
                 val given = (b["wantedFolderFormats"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: b.text("wantedFolderFormats").orEmpty().split(',')
                 val names = given.map { it.trim().lowercase() }.filter { it.isNotEmpty() }
-                if (names.any { n -> WantedFolder.parseFormats(n).isEmpty() }) return true.also { error(400, "\"wantedFolderFormats\" is some of csv, m3u, text, json, lidarr.") }
+                if (names.any { n -> WantedFolder.parseFormats(n).isEmpty() }) return true.also { error(400, "\"wantedFolderFormats\" is some of csv, simple_csv, m3u, text, json, lidarr.") }
                 WantedFolder.formatsString(WantedFolder.parseFormats(names.joinToString(",")))
             } else null
             val wPerSync = b.flag("wantedFolderPerSync")

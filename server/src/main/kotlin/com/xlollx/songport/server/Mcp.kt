@@ -242,7 +242,7 @@ object Mcp {
                 SYNC.copy(required = false, description = "Only what this sync misses (its name or id)."),
                 SERVICE.copy(required = false, description = "Only tracks of syncs from or to this service (its id, e.g. spotify or jellyfin)."),
                 Param("since", "string", "Only entries first seen since: 24h, 7d, 2w or a date like 2026-11-01.", required = false),
-                Param("format", "string", "json (default), csv, m3u, text or lidarr (Lidarr's Custom List: artists with a MusicBrainz id, by ISRC or by exact name).", required = false),
+                Param("format", "string", "json (default), csv, simple (artist,title,album,length in seconds), m3u, text or lidarr (Lidarr's Custom List: artists with a MusicBrainz id, by ISRC or by exact name).", required = false),
                 Param("albums", "boolean", "Grouped by album.", required = false),
                 Param("everywhere", "boolean", "The tracks not found by every sync, on any service, not only the user's own server.", required = false),
                 Param("on", "string", "Only the tracks missing on this target service (its id, e.g. spotify or tidal).", required = false),

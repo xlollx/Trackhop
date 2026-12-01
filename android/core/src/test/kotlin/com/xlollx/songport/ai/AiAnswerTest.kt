@@ -43,4 +43,26 @@ class AiAnswerTest {
         assertEquals(2, (AiClient.firstJson("Here: [ {\"a\":1}, {\"a\":2} ] done", '[') as kotlinx.serialization.json.JsonArray).size)
         assertNull(AiClient.firstJson("nothing {broken here", '{'))
     }
+
+    private val list = """[{"artist":"Daft Punk","title":"Digital Love"},{"artist":"Air","title":"Kelly Watch the Stars"}]"""
+    private fun gen(vararg answers: String): Pair<List<com.xlollx.songport.model.Track>, Int> {
+        var n = 0
+        val t = runBlocking { AiClient.generateWith(AiClient.Prompt("french touch", 2)) { _, _ -> answers[n++.coerceAtMost(answers.size - 1)] } }
+        return t to n
+    }
+
+    @Test fun generatorTakesTheListOutOfProse() {
+        val (t, calls) = gen("Let's think step by step [genre: french touch].\n```json\n$list\n```\nEnjoy!")
+        assertEquals(listOf("Digital Love", "Kelly Watch the Stars"), t.map { it.title }); assertEquals(1, calls)
+    }
+
+    @Test fun generatorAsksOnceMoreWithoutJson() {
+        val (t, calls) = gen("Let's think step by step... I would pick some Daft Punk.", list)
+        assertEquals(2, t.size); assertEquals(2, calls)
+    }
+
+    @Test fun generatorKeepsWhatACutAnswerFinished() {
+        val (t, calls) = gen("""[{"artist":"Daft Punk","title":"Digital Love"},{"artist":"Air","tit""")
+        assertEquals(listOf("Digital Love"), t.map { it.title }); assertEquals(1, calls)
+    }
 }

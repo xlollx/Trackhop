@@ -81,7 +81,7 @@ fun WantedCard(snackbar: SnackbarHostState) {
     }
 
     var pending by remember { mutableStateOf<Wanted.Format?>(null) }
-    val formats = listOf(Wanted.Format.CSV, Wanted.Format.M3U, Wanted.Format.TEXT, Wanted.Format.JSON, Wanted.Format.LIDARR)
+    val formats = listOf(Wanted.Format.CSV, Wanted.Format.SIMPLE_CSV, Wanted.Format.M3U, Wanted.Format.TEXT, Wanted.Format.JSON, Wanted.Format.LIDARR)
     val launchers = formats.associateWith { f ->
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(f.mime)) { uri ->
             val wants = list.filter { !it.got }
@@ -114,6 +114,10 @@ fun WantedCard(snackbar: SnackbarHostState) {
                 FilterChip(selected = byAlbum, onClick = { byAlbum = !byAlbum }, label = { Text(stringResource(R.string.tools_wanted_by_album)) })
                 FilterChip(selected = showGot, enabled = gotCount > 0 || showGot, onClick = { showGot = !showGot }, label = { Text(stringResource(R.string.tools_wanted_show_ticked, gotCount)) })
             }
+            // The chip only brings back what was ticked as got: with nothing ticked it is off, and this says why.
+            if (gotCount == 0 && !showGot && list.isNotEmpty()) {
+                Text(stringResource(R.string.tools_wanted_none_ticked), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+            }
             Spacer(Modifier.height(8.dp))
             val open = list.count { !it.got }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -128,12 +132,13 @@ fun WantedCard(snackbar: SnackbarHostState) {
                         formats.forEach { f ->
                             val label = when (f) {
                                 Wanted.Format.TEXT -> stringResource(R.string.format_text)
+                                Wanted.Format.SIMPLE_CSV -> stringResource(R.string.format_simple_csv)
                                 Wanted.Format.LIDARR -> stringResource(R.string.tools_wanted_lidarr)
                                 else -> f.name
                             }
                             DropdownMenuItem(text = { Text(label) }, onClick = {
                                 menu = false; pending = f
-                                launchers.getValue(f).launch(if (f == Wanted.Format.LIDARR) "missing-on-my-server-lidarr.json" else "missing-on-my-server.${f.ext}")
+                                launchers.getValue(f).launch(if (f == Wanted.Format.LIDARR) "missing-on-my-server-lidarr.json" else if (f == Wanted.Format.SIMPLE_CSV) "missing-on-my-server-simple.csv" else "missing-on-my-server.${f.ext}")
                             })
                         }
                     }
@@ -205,6 +210,7 @@ private fun WantedFolderSection() {
                 WantedFolder.FORMATS.forEach { f ->
                     val label = when (f) {
                         Wanted.Format.TEXT -> stringResource(R.string.format_text)
+                        Wanted.Format.SIMPLE_CSV -> stringResource(R.string.format_simple_csv)
                         Wanted.Format.LIDARR -> stringResource(R.string.tools_wanted_lidarr)
                         else -> f.name
                     }

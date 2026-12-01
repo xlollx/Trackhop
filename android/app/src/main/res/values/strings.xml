@@ -1508,8 +1508,8 @@
     <string name="provider_note_koel">Your Koel server, through the Subsonic API it speaks. No registration, no quota. Favourites count as liked songs. New: not yet tried on many servers.</string>
     <string name="login_hint_koel">Enter the address of your Koel server (the one you open in the browser, for example https://koel.example.com). As the username use your Koel email; as the API key use the Subsonic API key from your Koel profile (Profile › Subsonic), not your Koel password. The key is never sent as-is: each request uses a salted hash.</string>
     <string name="koel_signin_refused">Koel refused the sign-in. Use your Koel email as the username and the Subsonic API key from your Koel profile (Profile › Subsonic) as the key, not your Koel password.</string>
-    <string name="editor_follows">Playlist that changes by itself</string>
-    <string name="editor_follows_desc">For a daylist, Discover Weekly or Release Radar: the target becomes the source\'s new version each time, even when most tracks change, with no confirmation.</string>
+    <string name="editor_follows">The source renews itself (daylist, Blend, Discover Weekly)</string>
+    <string name="editor_follows_desc">Turn it on when the source is replaced by a new version on its own, such as a daylist, a Blend or Discover Weekly: the target becomes that new version each time, even when most tracks change, with no confirmation.</string>
     <string name="timing_every_hours">Every %1$d hours</string>
     <string name="timing_every_days">Every %1$d days</string>
     <string name="timing_at">%1$s at %2$s</string>
@@ -3777,4 +3777,10 @@
     <string name="wanted_folder_lost">The folder can no longer be reached: it was deleted or Trackhop lost access to it. Choose it again. Your syncs are not affected.</string>
     <string name="wanted_folder_foreign">Left alone, Trackhop did not make it: %1$s. Rename or remove it and it will be written.</string>
     <string name="wanted_folder_failed">The list could not be saved to the folder: %1$s</string>
+    <string name="format_simple_csv">Simple CSV (artist, title, album, length)</string>
+    <string name="not_found_format_simple">artist, title, album, seconds</string>
+    <string name="preview_follows_offer">This playlist changes by itself: turn it on</string>
+    <string name="preview_follows_hint">Next time the target becomes the source\'s new version without asking. You can change this in the sync\'s settings.</string>
+    <string name="preview_follows_done">Done: this sync now follows the source\'s new versions.</string>
+    <string name="tools_wanted_none_ticked">Nothing is ticked yet. Tick a song once you got it and it shows up here.</string>
 </resources>

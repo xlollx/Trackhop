@@ -1467,8 +1467,8 @@
     <string name="provider_note_koel">あなたの Koel サーバー。Koel が対応している Subsonic API でつながります。登録不要、利用制限なし。お気に入りは「いいね」した曲として扱われます。新機能のため、まだ多くのサーバーでは試されていません。</string>
     <string name="login_hint_koel">Koel サーバーのアドレス（ブラウザーで開くもの。例: https://koel.example.com）を入力してください。ユーザー名には Koel のメールアドレスを、API キーには Koel のプロフィール（プロフィール › Subsonic）にある Subsonic API キーを使います。Koel のパスワードではありません。キーがそのまま送信されることはなく、リクエストごとにソルト付きハッシュを使います。</string>
     <string name="koel_signin_refused">Koel がサインインを拒否しました。ユーザー名には Koel のメールアドレスを、キーには Koel のプロフィール（プロフィール › Subsonic）の Subsonic API キーを使ってください。Koel のパスワードではありません。</string>
-    <string name="editor_follows">自動で変わるプレイリスト</string>
-    <string name="editor_follows_desc">daylist、Discover Weekly、Release Radar など：ほとんどの曲が入れ替わっても、確認なしで毎回コピー先を元の最新版にします。</string>
+    <string name="editor_follows">元のプレイリストが自動で更新される（daylist、Blend、Discover Weekly）</string>
+    <string name="editor_follows_desc">daylist、Blend、Discover Weekly など、元のプレイリストが自動で新しい内容に置き換わる場合にオンにします。ほとんどの曲が入れ替わっても、確認なしで毎回コピー先を新しい内容にします。</string>
     <string name="timing_every_hours">%1$d時間ごと</string>
     <string name="timing_every_days">%1$d日ごと</string>
     <string name="timing_at">%1$s %2$s</string>
@@ -3650,4 +3650,10 @@
     <string name="wanted_folder_lost">フォルダにアクセスできません。削除されたか、Trackhop がアクセス権を失いました。もう一度選んでください。同期には影響しません。</string>
     <string name="wanted_folder_foreign">手を付けませんでした(Trackhop が作ったものではありません):%1$s。名前を変えるか削除すると書き込まれます。</string>
     <string name="wanted_folder_failed">リストをフォルダに保存できませんでした:%1$s</string>
+    <string name="format_simple_csv">シンプルCSV（アーティスト、タイトル、アルバム、長さ）</string>
+    <string name="not_found_format_simple">アーティスト、タイトル、アルバム、秒</string>
+    <string name="preview_follows_offer">このプレイリストは自動で変わります：オンにする</string>
+    <string name="preview_follows_hint">次回からは、確認なしでコピー先が元の最新版になります。同期の設定でいつでも変更できます。</string>
+    <string name="preview_follows_done">完了：この同期は元の最新版に追従します。</string>
+    <string name="tools_wanted_none_ticked">まだチェックした曲がありません。曲を入手したらチェックすると、ここに表示されます。</string>
 </resources>

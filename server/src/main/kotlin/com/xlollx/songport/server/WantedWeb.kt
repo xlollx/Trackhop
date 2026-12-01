@@ -20,7 +20,7 @@ import java.time.ZoneId
 /**
  * "Missing on my server" ([Wanted]) on the page (Tools) and in the API: the tracks of the user's
  * streaming playlists that their own server lacks, one per line, by album or not, ticked when got,
- * downloaded as JSON, CSV, M3U, text or Lidarr's Custom List.
+ * downloaded as JSON, CSV, simple CSV, M3U, text or Lidarr's Custom List.
  */
 internal fun Web.wantedList(query: Map<String, String>, withGot: Boolean): List<Wanted.Want> {
     val since = query["since"]?.takeIf { it.isNotBlank() }?.let { Wanted.parseSince(it) ?: throw IllegalArgumentException("\"since\" is a date (2026-11-01), a span back (24h, 7d, 2w) or epoch milliseconds.") } ?: 0
@@ -49,7 +49,7 @@ internal fun Web.wantedFolderProblem(folder: String): String? {
 internal fun Web.apiWanted(ex: HttpExchange, method: String, rest: List<String>, query: Map<String, String>, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
     when {
         rest == listOf("wanted") && method == "GET" -> {
-            val format = Wanted.Format.of(query["format"]) ?: return true.also { error(400, "\"format\" is json, csv, m3u, text or lidarr.") }
+            val format = Wanted.Format.of(query["format"]) ?: return true.also { error(400, "\"format\" is json, csv, simple, m3u, text or lidarr.") }
             val list = runCatching { wantedList(query, query["all"] == "true") }.getOrElse { return true.also { _ -> error(400, it.message ?: "Wrong request.") } }
             if (format != Wanted.Format.JSON) return true.also {
                 val out = kotlinx.coroutines.runBlocking { format.export(env, list) }
@@ -102,7 +102,7 @@ internal fun Web.apiWanted(ex: HttpExchange, method: String, rest: List<String>,
     return true
 }
 
-private val WANTED_FORMATS = listOf(Wanted.Format.CSV to "CSV", Wanted.Format.M3U to "M3U", Wanted.Format.TEXT to "Text", Wanted.Format.JSON to "JSON", Wanted.Format.LIDARR to "Lidarr list")
+private val WANTED_FORMATS = listOf(Wanted.Format.CSV to "CSV", Wanted.Format.SIMPLE_CSV to "Simple CSV", Wanted.Format.M3U to "M3U", Wanted.Format.TEXT to "Text", Wanted.Format.JSON to "JSON", Wanted.Format.LIDARR to "Lidarr list")
 
 /** Tools › Missing on my server. */
 internal fun Web.wantedPage(r: Web.Req) {
@@ -120,7 +120,7 @@ internal fun Web.wantedPage(r: Web.Req) {
     val list = runCatching { wantedList(r.query, all) }.getOrElse { return redirect(r.ex, "/tools/wanted?err=${q(it.message ?: "Wrong request.")}") }
     r.query["format"]?.let { f ->
         val format = Wanted.Format.of(f) ?: Wanted.Format.CSV
-        val name = if (format == Wanted.Format.LIDARR) "missing-on-my-server-lidarr.json" else "missing-on-my-server.${format.ext}"
+        val name = when (format) { Wanted.Format.LIDARR -> "missing-on-my-server-lidarr.json"; Wanted.Format.SIMPLE_CSV -> "missing-on-my-server-simple.csv"; else -> "missing-on-my-server.${format.ext}" }
         val out = kotlinx.coroutines.runBlocking { format.export(env, list) }
         if (format == Wanted.Format.LIDARR) r.ex.responseHeaders.add("X-Artists-Left-Out", out.leftOut.toString())
         return attachment(r, name, out.text, format.mime)
@@ -149,7 +149,7 @@ internal fun Web.wantedPage(r: Web.Req) {
     body.append(when {
         all -> """<a href="${h(link(showAll = false))}">Hide ticked ones ($ticked)</a>"""
         ticked > 0 -> """<a href="${h(link(showAll = true))}">Show ticked ones too ($ticked)</a>"""
-        else -> """<span class="muted" title="Nothing is ticked as got yet">Show ticked ones too (0)</span>"""
+        else -> """<span class="muted">Show ticked ones too (0): nothing is ticked yet. Tick a song once you got it and it shows up here.</span>"""
     })
     body.append("""</p><p class="muted">Download: ${WANTED_FORMATS.joinToString(" · ") { (f, label) -> """<a href="${h(link(format = f.name.lowercase()))}" download>$label</a>""" }}</p>""")
     Api.listKey(env)?.takeIf { env.may(Permissions.API) }?.let { key ->
@@ -230,7 +230,7 @@ internal fun Web.notFoundPage(r: Web.Req) {
         val base = if (on.isEmpty()) "songs-not-found" else "songs-not-found-on-$on"
         val out = kotlinx.coroutines.runBlocking { format.export(env, list) }
         if (format == Wanted.Format.LIDARR) r.ex.responseHeaders.add("X-Artists-Left-Out", out.leftOut.toString())
-        return attachment(r, if (format == Wanted.Format.LIDARR) "$base-lidarr.json" else "$base.${format.ext}", out.text, format.mime)
+        return attachment(r, when (format) { Wanted.Format.LIDARR -> "$base-lidarr.json"; Wanted.Format.SIMPLE_CSV -> "$base-simple.csv"; else -> "$base.${format.ext}" }, out.text, format.mime)
     }
     val body = StringBuilder(notice(r))
     body.append("""<div class="card"><p class="muted">The songs your syncs' last runs could not find, on every service, each once. Download them, or save them as a File playlist and sync it to any other service. For your own server's list, with ticks and Lidarr, see <a href="/tools/wanted">Missing on my server</a>.</p>""")
@@ -254,7 +254,7 @@ internal fun Web.notFoundPage(r: Web.Req) {
     send(r.ex, 200, page(title, body.toString()))
 }
 
-private val FOLDER_LABELS = mapOf(Wanted.Format.CSV to "CSV", Wanted.Format.M3U to "M3U", Wanted.Format.TEXT to "Text", Wanted.Format.JSON to "JSON", Wanted.Format.LIDARR to "Lidarr list")
+private val FOLDER_LABELS = mapOf(Wanted.Format.CSV to "CSV", Wanted.Format.SIMPLE_CSV to "Simple CSV", Wanted.Format.M3U to "M3U", Wanted.Format.TEXT to "Text", Wanted.Format.JSON to "JSON", Wanted.Format.LIDARR to "Lidarr list")
 
 /** "Also save to a folder": the folder, the formats and one file per sync. Only for who may use folders on the server. */
 private fun Web.wantedFolderCard(): String {
@@ -264,7 +264,7 @@ private fun Web.wantedFolderCard(): String {
     val problem = WantedFolderServer.problem(env)
     return buildString {
         append("""<form method="post" action="/tools/wanted" class="card" id="folder"><input type="hidden" name="action" value="folder"><h3>Also save to a folder</h3>""")
-        append("""<p class="muted">After every sync that changes the list (and when Trackhop starts), the list is written to this folder of the server, to import it more easily: <code>trackhop-missing.csv</code>, <code>.m3u</code>, <code>.txt</code>, <code>.json</code> and <code>trackhop-missing-lidarr.json</code>. A file Trackhop did not make is never overwritten. ${if (edition == Html.Edition.DESKTOP) "" else "With Docker, mount a volume for it (<code>- /srv/music-lists:/lists</code>) and write <code>/lists</code> here. "}Leave it empty to stop.</p>""")
+        append("""<p class="muted">After every sync that changes the list (and when Trackhop starts), the list is written to this folder of the server, to import it more easily: <code>trackhop-missing.csv</code>, <code>trackhop-missing-simple.csv</code>, <code>.m3u</code>, <code>.txt</code>, <code>.json</code> and <code>trackhop-missing-lidarr.json</code>. A file Trackhop did not make is never overwritten. ${if (edition == Html.Edition.DESKTOP) "" else "With Docker, mount a volume for it (<code>- /srv/music-lists:/lists</code>) and write <code>/lists</code> here. "}Leave it empty to stop.</p>""")
         if (problem != null) append("""<p class="err" role="alert">${h(problem)}</p>""")
         append("""<label>Folder</label><input type="text" name="folder" value="${h(s.wantedFolder)}" placeholder="/lists">""")
         append("<label>Formats</label>")

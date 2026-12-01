@@ -1467,8 +1467,8 @@
     <string name="provider_note_koel">你自己的 Koel 服务器，通过它支持的 Subsonic API 连接。无需注册，没有配额。收藏的歌曲视为喜欢的歌曲。新功能：尚未在很多服务器上试用。</string>
     <string name="login_hint_koel">输入你的 Koel 服务器地址（即在浏览器中打开的地址，例如 https://koel.example.com）。用户名填你的 Koel 邮箱；API 密钥填 Koel 个人资料（个人资料 › Subsonic）里的 Subsonic API 密钥，不是 Koel 密码。密钥不会原样发送：每次请求都使用加盐哈希。</string>
     <string name="koel_signin_refused">Koel 拒绝了登录。用户名请填你的 Koel 邮箱，密钥请填 Koel 个人资料（个人资料 › Subsonic）里的 Subsonic API 密钥，不是 Koel 密码。</string>
-    <string name="editor_follows">会自动变化的歌单</string>
-    <string name="editor_follows_desc">适用于 daylist、Discover Weekly 或 Release Radar：即使几乎所有歌曲都变了，目标每次都会变成源歌单的新版本，无需确认。</string>
+    <string name="editor_follows">源歌单会自动更新（daylist、Blend、Discover Weekly）</string>
+    <string name="editor_follows_desc">当源歌单会自己换成新版本时开启，例如 daylist、Blend 或 Discover Weekly：即使几乎所有歌曲都变了，目标每次都会变成这个新版本，无需确认。</string>
     <string name="timing_every_hours">每 %1$d 小时</string>
     <string name="timing_every_days">每 %1$d 天</string>
     <string name="timing_at">%1$s %2$s</string>
@@ -3650,4 +3650,10 @@
     <string name="wanted_folder_lost">无法再访问该文件夹:它已被删除,或 Trackhop 失去了访问权限。请重新选择。你的同步不受影响。</string>
     <string name="wanted_folder_foreign">已保留原样,这不是 Trackhop 创建的:%1$s。重命名或删除后即会写入。</string>
     <string name="wanted_folder_failed">无法把清单保存到文件夹:%1$s</string>
+    <string name="format_simple_csv">简单 CSV（艺术家、标题、专辑、时长）</string>
+    <string name="not_found_format_simple">艺术家、标题、专辑、秒数</string>
+    <string name="preview_follows_offer">这个歌单会自动变化：开启</string>
+    <string name="preview_follows_hint">下次起，目标会不经询问变成源歌单的新版本。你可以在同步设置中更改。</string>
+    <string name="preview_follows_done">完成：此同步现在会跟随源歌单的新版本。</string>
+    <string name="tools_wanted_none_ticked">还没有勾选任何歌曲。拿到歌曲后勾选，它就会显示在这里。</string>
 </resources>

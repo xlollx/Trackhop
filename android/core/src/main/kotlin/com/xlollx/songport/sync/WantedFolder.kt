@@ -19,7 +19,7 @@ import java.security.MessageDigest
  * (Lidarr, a downloader, an importer) finds it there. The same logic on the phone (a folder of the
  * system picker) and on the server (a folder of its disk): only the [Sink] differs.
  *
- * Fixed names: `trackhop-missing.{csv,m3u,txt,json}` and `trackhop-missing-lidarr.json`; with one
+ * Fixed names: `trackhop-missing.{csv,m3u,txt,json}`, `trackhop-missing-simple.csv` and `trackhop-missing-lidarr.json`; with one
  * file per sync, `trackhop-missing-sync-<name>.<ext>` and `trackhop-missing-sync-<name>.lidarr.json`.
  * The formats are [Wanted.Format.encode]'s, as the downloads give them. A file is rewritten only when
  * its text changed, and a file Trackhop did not make is never touched: what was written is remembered
@@ -29,7 +29,7 @@ object WantedFolder {
     const val BASE = "trackhop-missing"
 
     /** The formats the settings offer, in order. */
-    val FORMATS = listOf(Wanted.Format.CSV, Wanted.Format.M3U, Wanted.Format.TEXT, Wanted.Format.JSON, Wanted.Format.LIDARR)
+    val FORMATS = listOf(Wanted.Format.CSV, Wanted.Format.SIMPLE_CSV, Wanted.Format.M3U, Wanted.Format.TEXT, Wanted.Format.JSON, Wanted.Format.LIDARR)
 
     /** Where the files go: the names it holds, and writing or removing one whole (never a file cut short under its name). */
     interface Sink {
@@ -53,8 +53,13 @@ object WantedFolder {
 
     /** The file name of [format]: the whole list's, or the one of the sync whose name is [slug]. */
     fun fileName(format: Wanted.Format, slug: String? = null): String = when {
-        slug == null -> if (format == Wanted.Format.LIDARR) "$BASE-lidarr.json" else "$BASE.${format.ext}"
+        slug == null -> when (format) {
+            Wanted.Format.LIDARR -> "$BASE-lidarr.json"
+            Wanted.Format.SIMPLE_CSV -> "$BASE-simple.csv"
+            else -> "$BASE.${format.ext}"
+        }
         format == Wanted.Format.LIDARR -> "$BASE-sync-$slug.lidarr.json"
+        format == Wanted.Format.SIMPLE_CSV -> "$BASE-sync-$slug.simple.csv"
         else -> "$BASE-sync-$slug.${format.ext}"
     }
 
