@@ -208,14 +208,15 @@ class ServerGroupTransport(private val env: Env, private val groupId: String, ad
         private fun owner(env: Env, address: String): Pair<HttpUrl, String> {
             val c = ServerLocks.config(env) ?: throw ProviderException(env.text("server_err_unreachable"))
             val url = ServerLocks.normalize(address).toHttpUrlOrNull() ?: throw ProviderException(env.text("server_err_unreachable"))
-            if (url != ServerLocks.normalize(c.address).toHttpUrlOrNull()) throw ProviderException(env.text("server_err_off", env.text("server_locks_title")))
+            if (url != ServerLocks.normalize(c.address).toHttpUrlOrNull() && url != c.away?.let { ServerLocks.normalize(it) }?.toHttpUrlOrNull()) throw ProviderException(env.text("server_err_off", env.text("server_locks_title")))
             return url to c.token
         }
 
         private fun ownerCall(env: Env, req: Request.Builder, token: String): JsonObject {
             val res = try {
-                client.newCall(req.header("Authorization", "Bearer $token").header("Accept", "application/json").build()).execute()
+                com.xlollx.songport.net.ServerAddresses.execute(client, req.header("Authorization", "Bearer $token").header("Accept", "application/json").build())
             } catch (e: IOException) {
+                (e as? com.xlollx.songport.net.BothAddressesDown)?.let { throw ProviderException(env.text("server_both_down", it.server)) }
                 throw ProviderException(env.text("server_err_unreachable"))
             }
             res.use {

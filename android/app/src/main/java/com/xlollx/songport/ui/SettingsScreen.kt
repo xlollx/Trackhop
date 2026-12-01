@@ -480,7 +480,12 @@ fun SettingsScreen(
             // 1.18's (Features); one already set up stays here, to change or turn off.
             if (v2 || serverLocks != null) PrefRow(
                 Icons.Filled.Dns, stringResource(R.string.server_locks_title),
-                serverLocks?.address?.removePrefix("http://")?.removePrefix("https://") ?: stringResource(R.string.server_locks_desc),
+                serverLocks?.let { c ->
+                    val home = c.address.removePrefix("http://").removePrefix("https://")
+                    // The address that answered last, when there are two (nothing until one has).
+                    val via = com.xlollx.songport.sync.ServerLocks.via(com.xlollx.songport.platform.AndroidEnv.of(ctx))
+                    if (via == null) home else home + " · " + stringResource(if (via.second) R.string.account_via_away else R.string.account_via_home, via.first.removePrefix("http://").removePrefix("https://"))
+                } ?: stringResource(R.string.server_locks_desc),
                 trailing = { HelpButton(Helps.serverLocks) },
             ) { serverLocksOpen = true }
 

@@ -3,6 +3,8 @@ package com.xlollx.songport.sync
 import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.net.Http
+import com.xlollx.songport.net.NetError
+import com.xlollx.songport.net.ServerAddresses
 import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.NwayEdit
@@ -40,7 +42,7 @@ class ServerSyncs(address: String, private val token: String) {
     val base: String = ServerLocks.normalize(address)
 
     /** Why a call did not give what was asked, for words on screen. */
-    class Failure(val kind: Kind, val detail: String = "") : Exception(detail.ifEmpty { kind.name }) {
+    class Failure(val kind: Kind, val detail: String = "", val bothDown: com.xlollx.songport.net.BothAddressesDown? = null) : Exception(detail.ifEmpty { kind.name }) {
         enum class Kind {
             /** No answer: offline, wrong address, server down. */
             UNREACHABLE,
@@ -66,7 +68,7 @@ class ServerSyncs(address: String, private val token: String) {
                     .header("Authorization", "Bearer $token").header("Accept", "application/json")
                     .method(method, body?.toString()?.toRequestBody(JSON) ?: if (method == "POST") "".toRequestBody(JSON) else null)
                     .build()
-                client.newCall(req).execute().use { res ->
+                ServerAddresses.execute(client, req).use { res ->
                     // A sync list of a few hundred syncs is far below this; anything larger is not the API.
                     val text = res.body?.source()?.let { s -> s.request(MAX_BODY); s.buffer.readUtf8(minOf(s.buffer.size, MAX_BODY)) }.orEmpty()
                     Reply(res.code, runCatching { parseJson(text) }.getOrDefault(JsonNull))
@@ -77,7 +79,7 @@ class ServerSyncs(address: String, private val token: String) {
         } catch (e: IllegalArgumentException) {
             throw Failure(Failure.Kind.UNREACHABLE, e.message.orEmpty())
         } catch (e: java.io.IOException) {
-            throw Failure(Failure.Kind.UNREACHABLE, e.message ?: e.javaClass.simpleName)
+            throw Failure(Failure.Kind.UNREACHABLE, NetError.bothDown(e)?.detail ?: e.message ?: e.javaClass.simpleName, NetError.bothDown(e))
         }
         if (r.code in 200..299) return r.body
         val said = ((r.body as? JsonObject)?.get("error") as? JsonPrimitive)?.contentOrNull?.take(300).orEmpty()

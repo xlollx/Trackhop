@@ -72,4 +72,25 @@ class StateKeptFlowTest : FlowTest() {
             shell("cmd overlay disable $gestural")
         }
     }
+
+    /** "Coordinate with my server" with two addresses: the away address being typed survives the activity made anew. */
+    @Test
+    fun theServerDialogKeepsItsAwayAddressWhenTheActivityIsMadeAnew() {
+        val env = com.xlollx.songport.platform.AndroidEnv.of(app)
+        // Set up already, so the row is on screen whatever the version of the screens.
+        com.xlollx.songport.sync.ServerLocks.save(env, com.xlollx.songport.sync.ServerLocks.Config("http://192.168.1.10:8080", "th_" + "t".repeat(16)))
+        try {
+            launch(tabIntent(MainActivity.TAB_SETTINGS))
+            waitText(s(R.string.settings_theme))
+            scrollTo(compose.onNode(hasText(s(R.string.server_locks_title))))
+            click(s(R.string.server_locks_title))
+            waitText(s(R.string.login_url_away))
+            compose.onNode(hasSetTextAction() and hasText(s(R.string.login_url_away))).performTextReplacement("https://music.example.org")
+            compose.waitForIdle()
+            remade()
+            waitNode("the away address kept", hasSetTextAction() and hasText("https://music.example.org"))
+        } finally {
+            com.xlollx.songport.sync.ServerLocks.clear(env)
+        }
+    }
 }

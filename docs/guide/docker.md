@@ -1112,6 +1112,12 @@ once. In the app, **Settings › Advanced › Coordinate with my server** takes 
 and renews the reservation every few minutes while it runs; the reservation is given back at the end,
 and ends by itself if the phone dies on the way.
 
+If the server has two addresses, one on your home network and one from outside (a domain or a
+tunnel), fill in **Address away from home** too: the phone uses the home one on Wi-Fi and the
+away one on mobile data, and tries the other if one does not answer. It works the same for the
+reservations, the syncs you hand over to this server, **Tools › My server** and the review. With
+only one address everything works as before. The row in Settings shows which one answered last.
+
 - The playlist is reserved by the other side (this server is writing there, or the phone is): the run
   is skipped, with the note "Running on Pixel 8: skipped" (or "Running on Trackhop server: skipped" on
   the phone). No error and no notification; the next scheduled run tries again.

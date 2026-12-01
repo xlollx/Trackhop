@@ -43,7 +43,7 @@ class ServerLocksTest {
         server.start()
     }
 
-    @After fun tearDown() = server.shutdown()
+    @After fun tearDown() { server.shutdown(); com.xlollx.songport.net.ServerAddresses.reset() }
 
     private fun locks(renewEvery: Long = 60_000) =
         ServerLocks(server.url("/").toString(), "th_token", "Pixel 8", { logs += it }, ttlMs = 600_000, renewEveryMs = renewEvery)
@@ -145,5 +145,51 @@ class ServerLocksTest {
         assertEquals("http://nas:8080", ServerLocks.normalize(" nas:8080/ "))
         assertEquals("https://music.example.org", ServerLocks.normalize("https://music.example.org/api/v1/"))
         assertEquals("http://192.168.1.10:8080", ServerLocks.normalize("http://192.168.1.10:8080"))
+    }
+
+    private val deadHome = "http://127.0.0.1:1"
+
+    @Test fun theAwayAddressAnswersWhenHomeDoesNotAndIsRemembered() = runBlocking {
+        val away = server.url("/").toString().trimEnd('/')
+        com.xlollx.songport.net.ServerAddresses.register(deadHome, away, "My server")
+        var ran = false
+        ServerLocks(deadHome, "th_token", "Pixel 8", { logs += it }).holding(listOf("spotify|a")) { ran = true }
+        assertTrue(ran)
+        assertTrue(logs.toString(), logs.isEmpty())
+        assertEquals(listOf("POST /api/v1/locks", "DELETE /api/v1/locks/L1"), calls.toList())
+        assertEquals(away, com.xlollx.songport.net.ServerAddresses.answeredLast(deadHome))
+    }
+
+    @Test fun neitherAddressAnsweringIsOneClearFailure() = runBlocking {
+        com.xlollx.songport.net.ServerAddresses.register(deadHome, "http://127.0.0.1:2", "My server")
+        val c = ServerLocks(deadHome, "t", "p", {}).check() as ServerLocks.Check.Unreachable
+        assertEquals("My server", c.bothDown?.server)
+        // The syncs' calls say it the same way.
+        try { ServerSyncs(deadHome, "x").syncs(); fail() } catch (e: ServerSyncs.Failure) {
+            assertEquals(ServerSyncs.Failure.Kind.UNREACHABLE, e.kind); assertEquals("My server", e.bothDown?.server)
+        }
+    }
+
+    @Test fun theConfigKeepsBothAddressesAndRegistersThePair() {
+        val env = com.xlollx.songport.contract.ContractEnv()
+        ServerLocks.save(env, ServerLocks.Config("nas:8080/", "th_x", "https://music.example.org/"))
+        val c = ServerLocks.config(env)!!
+        assertEquals("http://nas:8080", c.address)
+        assertEquals("https://music.example.org", c.away)
+        assertEquals("https://music.example.org", com.xlollx.songport.net.ServerAddresses.awayOf("http://nas:8080"))
+        // The away address taken away: back to one, as before.
+        ServerLocks.save(env, ServerLocks.Config("nas:8080", "th_x", "  "))
+        assertEquals(null, ServerLocks.config(env)!!.away)
+        assertEquals(null, com.xlollx.songport.net.ServerAddresses.awayOf("http://nas:8080"))
+        ServerLocks.clear(env)
+        assertEquals(null, ServerLocks.config(env))
+    }
+
+    @Test fun withOneAddressNothingIsRegisteredAndCallsGoAsBefore() = runBlocking {
+        val env = com.xlollx.songport.contract.ContractEnv()
+        ServerLocks.save(env, ServerLocks.Config(server.url("/").toString(), "th_x"))
+        assertEquals(null, ServerLocks.config(env)!!.away)
+        assertFalse(com.xlollx.songport.net.ServerAddresses.paired(server.url("/").toString().trimEnd('/')))
+        assertEquals(ServerLocks.Check.Ok, ServerLocks.of(env, "Pixel 8")!!.check())
     }
 }

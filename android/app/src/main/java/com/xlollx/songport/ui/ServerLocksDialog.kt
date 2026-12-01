@@ -43,13 +43,14 @@ fun ServerLocksDialog(initial: ServerLocks.Config?, onDismiss: () -> Unit, onSav
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var address by rememberSaveable { mutableStateOf(initial?.address.orEmpty()) }
+    var away by rememberSaveable { mutableStateOf(initial?.away.orEmpty()) }
     // The token stays in this process only, never in saved state.
     var token by remember { mutableStateOf(initial?.token.orEmpty()) }
     var testing by remember { mutableStateOf(false) }
     /** The test's answer, as said to the user; null = not tried since the last change. */
     var result by remember { mutableStateOf<String?>(null) }
     val complete = address.isNotBlank() && token.isNotBlank()
-    val close = rememberDiscardGuard(address != initial?.address.orEmpty() || token != initial?.token.orEmpty(), onClose = onDismiss)
+    val close = rememberDiscardGuard(address != initial?.address.orEmpty() || away != initial?.away.orEmpty() || token != initial?.token.orEmpty(), onClose = onDismiss)
     FitDialog(
         onDismissRequest = close,
         title = { Text(stringResource(R.string.server_locks_title)) },
@@ -62,6 +63,12 @@ fun ServerLocksDialog(initial: ServerLocks.Config?, onDismiss: () -> Unit, onSav
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
+                    value = away, onValueChange = { away = it; result = null }, singleLine = true,
+                    label = { Text(stringResource(R.string.login_url_away)) }, placeholder = { Text("https://…") },
+                    supportingText = { Text(stringResource(R.string.login_url_away_hint)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
                     value = token, onValueChange = { token = it; result = null }, singleLine = true,
                     label = { Text(stringResource(R.string.server_locks_token)) }, visualTransformation = PasswordVisualTransformation(),
                     supportingText = { Text(stringResource(R.string.server_locks_token_hint)) }, modifier = Modifier.fillMaxWidth(),
@@ -70,12 +77,15 @@ fun ServerLocksDialog(initial: ServerLocks.Config?, onDismiss: () -> Unit, onSav
                     OutlinedButton(enabled = complete && !testing, onClick = {
                         testing = true; result = null
                         scope.launch {
+                            // The pair is known before the first call, so a test made away from home reaches the server by the away address.
+                            val pair = ServerLocks.awayOf(ServerLocks.Config(address, token, away))
+                            ServerLocks.normalize(address).let { h -> if (pair != null) com.xlollx.songport.net.ServerAddresses.register(h, pair, ctx.getString(R.string.server_title)) else com.xlollx.songport.net.ServerAddresses.unregister(h) }
                             val answer = ServerLocks(address, token.trim(), android.os.Build.MODEL.orEmpty(), { ctx.env.log("server", it) }).check()
                             result = when (answer) {
                                 ServerLocks.Check.Ok -> ctx.getString(R.string.server_locks_ok)
                                 ServerLocks.Check.Old -> ctx.getString(R.string.server_locks_old)
                                 ServerLocks.Check.Token -> ctx.getString(R.string.server_locks_token_wrong)
-                                is ServerLocks.Check.Unreachable -> ctx.getString(R.string.server_locks_unreachable)
+                                is ServerLocks.Check.Unreachable -> answer.bothDown?.let { ctx.getString(R.string.server_both_down, it.server) } ?: ctx.getString(R.string.server_locks_unreachable)
                                 is ServerLocks.Check.Refused -> ctx.getString(R.string.server_locks_refused, answer.why)
                             }
                             testing = false
@@ -88,9 +98,9 @@ fun ServerLocksDialog(initial: ServerLocks.Config?, onDismiss: () -> Unit, onSav
         },
         confirmButton = {
             TextButton(enabled = complete, onClick = {
-                val c = ServerLocks.Config(address, token.trim())
+                val c = ServerLocks.Config(address, token.trim(), away.trim().ifEmpty { null })
                 ServerLocks.save(ctx.env, c)
-                ctx.env.log("server", "coordinating with ${ServerLocks.normalize(address)}")
+                ctx.env.log("server", "coordinating with ${ServerLocks.normalize(address)}" + if (away.isNotBlank()) " (two addresses)" else "")
                 onSaved(ServerLocks.config(ctx.env))
             }) { Text(stringResource(R.string.save)) }
         },

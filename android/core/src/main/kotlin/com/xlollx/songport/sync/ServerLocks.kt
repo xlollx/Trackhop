@@ -1,7 +1,10 @@
 package com.xlollx.songport.sync
 
 import com.xlollx.songport.data.Tokens
+import com.xlollx.songport.net.BothAddressesDown
 import com.xlollx.songport.net.Http
+import com.xlollx.songport.net.NetError
+import com.xlollx.songport.net.ServerAddresses
 import com.xlollx.songport.net.get
 import com.xlollx.songport.net.long
 import com.xlollx.songport.net.parseJson
@@ -51,7 +54,7 @@ class ServerLocks(
         class Lock(val id: String) : Got()
         class Busy(val holder: String, val until: Long) : Got()
         /** No answer, or one that is no reservation: [code] 0 when the server was not reached; [error] the server's own words. */
-        class Failed(val code: Int, val why: String, val error: String? = null) : Got()
+        class Failed(val code: Int, val why: String, val error: String? = null, val both: BothAddressesDown? = null) : Got()
     }
 
     private class Reply(val code: Int, val body: JsonElement)
@@ -61,7 +64,7 @@ class ServerLocks(
             .header("Authorization", "Bearer $token").header("Accept", "application/json")
             .method(method, body?.toString()?.toRequestBody(JSON))
             .build()
-        client.newCall(req).execute().use { r ->
+        ServerAddresses.execute(client, req).use { r ->
             Reply(r.code, runCatching { parseJson(r.body?.string().orEmpty()) }.getOrDefault(JsonNull))
         }
     }
@@ -78,7 +81,8 @@ class ServerLocks(
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
     } catch (e: Exception) {
-        Got.Failed(0, "not reachable (${e.message ?: e.javaClass.simpleName})")
+        val both = NetError.bothDown(e)
+        Got.Failed(0, if (both != null) "not reachable (${both.detail})" else "not reachable (${e.message ?: e.javaClass.simpleName})", both = both)
     }
 
     private suspend fun release(ids: Collection<String>) = ids.forEach { id ->
@@ -141,7 +145,7 @@ class ServerLocks(
         object Old : Check()
         /** The token is not the server's (made again since, or mistyped). */
         object Token : Check()
-        class Unreachable(val why: String) : Check()
+        class Unreachable(val why: String, val bothDown: BothAddressesDown? = null) : Check()
         /** Refused, in the server's words (the API turned off, …). */
         class Refused(val why: String) : Check()
     }
@@ -151,15 +155,15 @@ class ServerLocks(
         is Got.Lock -> { withContext(NonCancellable) { release(listOf(g.id)) }; Check.Ok }
         is Got.Busy -> Check.Ok
         is Got.Failed -> when (g.code) {
-            0 -> Check.Unreachable(g.why)
+            0 -> Check.Unreachable(g.why, g.both)
             401 -> Check.Token
             404 -> Check.Old
             else -> Check.Refused(g.error ?: g.why)
         }
     }
 
-    /** The server's address and the API token made there. */
-    data class Config(val address: String, val token: String)
+    /** The server's address (at home), the API token made there and, optionally, its address away from home. */
+    data class Config(val address: String, val token: String, val away: String? = null)
 
     companion object {
         private const val STORE_ID = "__server_locks__"
@@ -171,12 +175,40 @@ class ServerLocks(
 
         /** The server's address and token, kept with the other secrets of this device (never in a configuration file). */
         fun config(env: Env): Config? = env.tokens.get(STORE_ID)?.let { t ->
-            t.extra["address"]?.takeIf { it.isNotBlank() && t.accessToken.isNotBlank() }?.let { Config(it, t.accessToken) }
+            t.extra["address"]?.takeIf { it.isNotBlank() && t.accessToken.isNotBlank() }?.let { home ->
+                val away = t.extra["away"]?.takeIf { it.isNotBlank() && it != home }
+                // Home and away are one server for every call to it (see ServerAddresses).
+                if (away != null) register(env, home, away)
+                Config(home, t.accessToken, away)
+            }
         }
 
-        fun save(env: Env, c: Config) = env.tokens.set(STORE_ID, Tokens(accessToken = c.token.trim(), extra = mapOf("address" to normalize(c.address))))
+        private fun register(env: Env, home: String, away: String) =
+            ServerAddresses.register(home, away, runCatching { env.text("server_title") }.getOrNull())
 
-        fun clear(env: Env) = env.tokens.clear(STORE_ID)
+        /** [c]'s second address, normalized; null when blank or the same as the first. */
+        fun awayOf(c: Config): String? = c.away?.let { normalize(it) }?.takeIf { it.isNotEmpty() && it != normalize(c.address) }
+
+        fun save(env: Env, c: Config) {
+            val old = env.tokens.get(STORE_ID)?.extra?.get("address")
+            val home = normalize(c.address)
+            val away = awayOf(c)
+            if (old != null && old != home) ServerAddresses.unregister(old)
+            if (away != null) register(env, home, away) else ServerAddresses.unregister(home)
+            env.tokens.set(STORE_ID, Tokens(accessToken = c.token.trim(), extra = mapOf("address" to home) + (away?.let { mapOf("away" to it) } ?: emptyMap())))
+        }
+
+        fun clear(env: Env) {
+            env.tokens.get(STORE_ID)?.extra?.get("address")?.let { ServerAddresses.unregister(it) }
+            env.tokens.clear(STORE_ID)
+        }
+
+        /** The address that answered last, and whether it is the away one; null without a second address or before one answered. */
+        fun via(env: Env): Pair<String, Boolean>? {
+            val c = config(env) ?: return null
+            val away = c.away ?: return null
+            return ServerAddresses.answeredLast(c.address)?.let { it to (it == away) }
+        }
 
         /** The coordinator of [env]'s runs, as [holder]; null while the option is off. */
         fun of(env: Env, holder: String): ServerLocks? =
