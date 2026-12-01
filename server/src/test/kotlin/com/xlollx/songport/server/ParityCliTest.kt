@@ -6,6 +6,7 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.providers.LocalFilesProvider
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -105,5 +106,19 @@ class ParityCliTest {
         assertTrue(cli("schedules", "rm", "Mornings").out.contains("Deleted"))
         assertTrue(cli("schedules").out.contains("No saved schedule"))
         assertEquals(2, cli("edit-many", "Road trip").code)
+        // #80: stars for several syncs at once; only a playlist file towards a server that takes them is changed.
+        val navi = com.xlollx.songport.providers.SubsonicProvider()
+        com.xlollx.songport.providers.Providers.testDoubles = listOf(LocalFilesProvider, navi)
+        try {
+            env.store.upsertJob(SyncJob("j3", "Stars", PlaylistRef(LocalFilesProvider.id, "Road trip", "Road trip"), PlaylistRef(navi.id, "p", "Stars")))
+            assertEquals(0, cli("edit-many", "Road trip", "Stars", "--ratings", "all").code)
+            assertTrue(env.store.job("j3")!!.let { it.copyRatings && it.copyComputedRatings })
+            assertFalse(env.store.job("j1")!!.copyRatings)
+            assertEquals(0, cli("edit-many", "Stars", "--ratings", "own").code)
+            assertTrue(env.store.job("j3")!!.let { it.copyRatings && !it.copyComputedRatings })
+            assertEquals(0, cli("edit-many", "Stars", "--ratings", "off").code)
+            assertFalse(env.store.job("j3")!!.copyRatings)
+            assertTrue(cli("edit-many", "Stars", "--ratings", "some").code != 0)
+        } finally { com.xlollx.songport.providers.Providers.testDoubles = emptyList() }
     }
 }

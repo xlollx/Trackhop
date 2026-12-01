@@ -196,6 +196,39 @@ class SelectionSchedulesFlowTest : FlowTest() {
     }
 
     @Test
+    fun starRatingsForTheSyncsThatOfferThemSurviveTheActivityBeingMadeAnew() {
+        // Two playlist files towards a server that takes stars, and one Spotify to Deezer sync that does not.
+        val navidrome = com.xlollx.songport.providers.SubsonicProvider().id
+        val file = com.xlollx.songport.providers.LocalFilesProvider.id
+        seed(3) { j ->
+            if (j.id == "job-2") j else j.copy(source = PlaylistRef(file, "f${j.id}", "File"), target = PlaylistRef(navidrome, "n${j.id}", "Server"))
+        }
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText("Workout Mix")
+        compose.onAllNodes(hasText("Workout Mix")).onFirst().performTouchInput {
+            down(Offset(12f, height / 2f)); advanceEventTime(viewConfiguration.longPressTimeoutMillis + 200); up()
+        }
+        compose.waitForIdle()
+        click(s(R.string.tracks_select_shown))
+        waitText(selectedCount(3))
+
+        // More › Copy star ratings: the two that take them are off, so "Off" is the starting option; pick the album-derived ones too.
+        click(s(R.string.more_actions))
+        click(s(R.string.editor_copy_ratings))
+        waitText(s(R.string.bulk_ratings_skipped))
+        compose.onNode(hasTestTag("bulk_choice_off")).assertIsSelected()
+        snapshot("selection-5-ratings")
+        tap(compose.onNode(hasTestTag("bulk_choice_all")), "Album-derived too")
+        remade()
+        compose.onNode(hasTestTag("bulk_choice_all")).assertIsSelected()
+        tap(compose.onNode(hasTestTag("bulk_apply")), "Apply")
+        waitFor("the two syncs copy stars") { job(0).copyComputedRatings && job(1).copyComputedRatings }
+        assertTrue(job(0).copyRatings && job(1).copyRatings)
+        // The sync that cannot copy stars is as it was.
+        assertTrue(!job(2).copyRatings && !job(2).copyComputedRatings)
+    }
+
+    @Test
     fun aLinkedSyncShowsItsScheduleAndDetachGivesItItsOwnCopy() {
         seed(2) { Schedules.link(it, morning) }
         launch(tabIntent(MainActivity.TAB_SYNCS))

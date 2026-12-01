@@ -143,6 +143,34 @@ class BulkEditTest {
         assertEquals(listOf(false, false, true), listOf(pair, archive, follows).map { BulkEdit.takesRemovals(it) })
     }
 
+    @Test fun starRatingsForTheSyncsThatOfferThemAndNoOther() {
+        val subsonic = com.xlollx.songport.providers.SubsonicProvider()
+        val before = com.xlollx.songport.providers.Providers.testDoubles
+        com.xlollx.songport.providers.Providers.testDoubles = listOf(com.xlollx.songport.providers.LocalFilesProvider, subsonic)
+        try {
+            val file = com.xlollx.songport.providers.LocalFilesProvider.id
+            fun stars(id: String, from: String, to: String) = SyncJob(id = id, name = id, source = PlaylistRef(from, "s$id"), target = PlaylistRef(to, "t$id"))
+            val itunes = stars("itunes", file, subsonic.id)
+            val other = stars("other", file, subsonic.id).copy(copyRatings = true)
+            val spotify = stars("spotify", "spotify", subsonic.id)
+            val toYtm = stars("toYtm", file, "ytm")
+            val all = d.copy(jobs = listOf(itunes, other, spotify, toYtm))
+            val ids = setOf("itunes", "other", "spotify", "toYtm")
+            assertEquals(listOf(true, true, false, false), listOf(itunes, other, spotify, toYtm).map { BulkEdit.takesRatings(it) })
+            val own = BulkEdit.ratings(all, ids, BulkEdit.Ratings.OWN)
+            assertEquals(listOf(true, true), listOf("itunes", "other").map { own.j(it).copyRatings })
+            assertFalse(own.j("itunes").copyComputedRatings)
+            val every = BulkEdit.ratings(own, ids, BulkEdit.Ratings.ALL)
+            assertEquals(listOf(true, true), listOf("itunes", "other").map { every.j(it).copyComputedRatings })
+            val off = BulkEdit.ratings(every, ids, BulkEdit.Ratings.OFF)
+            assertEquals(listOf(false, false, false, false), listOf("itunes", "other").flatMap { listOf(off.j(it).copyRatings, off.j(it).copyComputedRatings) })
+            // The syncs that cannot copy stars stay as they were.
+            assertSame(all.j("spotify"), every.j("spotify")); assertSame(all.j("toYtm"), off.j("toYtm"))
+            // Nothing changes for them: the same data comes back.
+            assertSame(all, BulkEdit.ratings(all, setOf("spotify", "toYtm"), BulkEdit.Ratings.ALL))
+        } finally { com.xlollx.songport.providers.Providers.testDoubles = before }
+    }
+
     @Test fun onOrOffForAll() {
         val on = BulkEdit.enabled(d.copy(jobs = d.jobs.map { if (it.id == "kitchen") it.copy(scheduledOn = "Pixel") else it }), three, true)
         assertEquals(listOf(true, true, true), three.map { on.j(it).enabled })

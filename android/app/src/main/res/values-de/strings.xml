@@ -3280,6 +3280,11 @@
     <string name="bulk_add_only_desc">Im Ziel wird nie etwas gelöscht.</string>
     <string name="bulk_removals_note">Große Entfernungen warten weiterhin auf deine Bestätigung, wie bisher.</string>
     <string name="bulk_removals_skipped">Zwei-Wege-, Archiv- und Radio-Syncs behalten ihre eigene Einstellung.</string>
+    <string name="bulk_ratings_leave">Jeden Sync so lassen, wie er ist (mit Sternen: %1$d, ohne: %2$d).</string>
+    <string name="bulk_ratings_off_desc">Es werden keine Sternebewertungen kopiert.</string>
+    <string name="bulk_ratings_own">Nur von Hand vergebene Sterne</string>
+    <string name="bulk_ratings_own_desc">Sterne, die du in iTunes Songs und Alben gegeben hast. Nie bewertete Songs bleiben unbewertet.</string>
+    <string name="bulk_ratings_skipped">Geändert werden nur Playlist-Dateien, die an einen Server gehen, der Bewertungen annimmt. Die anderen Syncs behalten ihre Einstellung.</string>
     <string name="bulk_removals_multi">Multi-Syncs behalten ihre eigene Art: Sie wird für jedes Ziel in ihrem Editor festgelegt.</string>
     <string name="bulk_onoff_leave">Jeden Sync so lassen (Ein: %1$d, Aus: %2$d).</string>
     <string name="bulk_on">Ein</string>

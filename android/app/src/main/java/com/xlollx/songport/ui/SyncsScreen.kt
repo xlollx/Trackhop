@@ -805,6 +805,7 @@ fun SyncsScreen(
                 endSelection()
             },
             onColor = { bulkSheet = "color" }, onDelete = { bulkSheet = "delete" },
+            onRatings = { bulkSheet = "ratings" }.takeIf { com.xlollx.songport.sync.BulkEdit.selected(stored, selected).any { com.xlollx.songport.sync.BulkEdit.takesRatings(it) } },
             modifier = Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = LocalBottomBarInset.current + 12.dp).widthIn(max = 560.dp),
         )
     }
@@ -826,6 +827,7 @@ fun SyncsScreen(
                 change { com.xlollx.songport.sync.BulkEdit.schedule(it, ids, c, weekday) }
             }
             "removals" -> BulkRemovalsSheet(picked, closeSheet) { mirror -> change { com.xlollx.songport.sync.BulkEdit.removals(it, ids, mirror) } }
+            "ratings" -> BulkRatingsSheet(picked, closeSheet) { r -> change { com.xlollx.songport.sync.BulkEdit.ratings(it, ids, r) } }
             "onoff" -> BulkEnabledSheet(picked, closeSheet) { on -> change { com.xlollx.songport.sync.BulkEdit.enabled(it, ids, on) } }
             "color" -> BulkColorSheet(data, picked, closeSheet) { pick -> change { com.xlollx.songport.sync.BulkEdit.color(it, ids, pick) } }
             "delete" -> BulkDeleteDialog(SyncSelection.deleteNames(stored, ids), closeSheet) {

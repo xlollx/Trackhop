@@ -3278,6 +3278,11 @@
     <string name="bulk_add_only_desc">Hedefte hiçbir şey silinmez.</string>
     <string name="bulk_removals_note">Büyük kaldırmalar bugünkü gibi yine onayını bekler.</string>
     <string name="bulk_removals_skipped">İki yönlü, arşiv ve radyo eşitlemeleri kendi ayarını korur.</string>
+    <string name="bulk_ratings_leave">Her eşitlemeyi olduğu gibi bırak (yıldızlı: %1$d, yıldızsız: %2$d).</string>
+    <string name="bulk_ratings_off_desc">Hiçbir yıldız puanı kopyalanmaz.</string>
+    <string name="bulk_ratings_own">Yalnızca elle verilen yıldızlar</string>
+    <string name="bulk_ratings_own_desc">iTunes\'da şarkılara ve albümlere verdiğin yıldızlar. Hiç puanlamadığın şarkılar puansız kalır.</string>
+    <string name="bulk_ratings_skipped">Burada yalnızca puan kabul eden bir sunucuya giden çalma listesi dosyaları değişir. Diğer eşitlemeler kendi ayarını korur.</string>
     <string name="bulk_removals_multi">Çoklu senkronizasyonlar kendi yöntemini korur: her hedef için kendi düzenleyicisinde ayarlanır.</string>
     <string name="bulk_onoff_leave">Her eşitlemeyi olduğu gibi bırak (Açık: %1$d, Kapalı: %2$d).</string>
     <string name="bulk_on">Açık</string>
