@@ -46,6 +46,19 @@ apps:
       - opengl
       - home
 
+  # The command line: `trackhop.cli …` (docs/guide/cli.md). It reaches the running Trackhop on 127.0.0.1
+  # through the key in the same data folder as the app's, so it has the same SONGPORT_DATA. The store
+  # can approve an alias on request (snapcraft.io/trackhop/aliases): `trackhop` itself is the app's name,
+  # so the alias asked for is `trackhop-cli`, as in the other packages.
+  cli:
+    command: bin/trackhop-cli
+    aliases: [trackhop-cli]
+    environment:
+      SONGPORT_DATA: $SNAP_USER_COMMON
+    plugs:
+      - network
+      - home
+
 parts:
   trackhop:
     plugin: dump

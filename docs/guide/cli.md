@@ -24,9 +24,11 @@ trackhop add spotify "Focus" "Bonobo - Kerala" https://music.youtube.com/watch?v
 |---|---|
 | Docker | `docker exec trackhop trackhop …` (the container's name, then the command) |
 | Windows, installed with Scoop | `trackhop …` |
+| Windows, Chocolatey | `trackhop …` |
 | Windows, installer (.msi) | `"%LOCALAPPDATA%\Trackhop\trackhop-cli.exe" …` |
 | Windows, portable (.zip) | `trackhop-cli.exe` in the `Trackhop` folder |
 | macOS | `/Applications/Trackhop.app/Contents/MacOS/trackhop-cli …` |
+| Linux, snap | `trackhop.cli …` (the snap's own command; `snap alias trackhop.cli trackhop-cli` makes it `trackhop-cli`) |
 | Linux, .deb | `/opt/trackhop/bin/trackhop-cli …` |
 | Linux, .tar.gz | `Trackhop/bin/trackhop-cli` where you unpacked it |
 
@@ -167,6 +169,7 @@ shows); a `<playlist>` its name or id.
 | `trackhop patterns try <line>` | Reads a line or a path from a file with your patterns (or with `--pattern P`, repeated): what is the artist, the album, the title. Saves nothing. |
 | `trackhop backup` | Backs up every playlist now (`--wait` to wait for the end). |
 | `trackhop config [<file>]` | Your whole set-up as one file, as Backup & restore makes it; to the screen without `<file>`. |
+| `trackhop reset --yes` | Start from scratch: deletes everything Trackhop keeps on this computer (syncs, history, settings, sign-ins, files, log) and stops it. Without `--yes` it only explains; `--backup <file>` saves the set-up first. From this computer only. [Details](desktop#start-from-scratch) |
 | `trackhop config import <file>` | Brings a set-up back in: syncs with the same id are replaced, the others added. `--dry-run` only says what the file holds. |
 
 **Notifications**

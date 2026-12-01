@@ -146,9 +146,38 @@ the page under *Log*.
 `SONGPORT_PORT` if another program already uses port 8642 (then register the new address with the
 services), or `SONGPORT_DATA` for another data folder. A password does not apply here.
 
+## Start from scratch
+
+*Settings → Start from scratch* deletes everything Trackhop keeps on this computer and starts it empty,
+as on the first day: syncs and their history, settings, every sign-in and key, saved matches, the
+playlist files you added, the log. It asks first: the page lists what goes, offers to download a
+`.trackhop` backup (syncs and settings; sign-ins are not in it), and wants the word `RESET` typed and a
+box ticked. Then Trackhop closes; open it again.
+
+It touches only Trackhop's data folder (see *Where things are*). Not deleted: your playlists on the
+services, the backup or wanted-songs folders you chose, the program itself. A data folder that is not
+named for Trackhop is refused (a mistaken `SONGPORT_DATA` cannot make it empty your Documents).
+From a terminal: `trackhop-cli reset --yes` (`--backup file.trackhop` saves the set-up first), from
+this computer only.
+
 ## Remove it
 
-Windows: *Settings → Apps → Trackhop → Uninstall*. Linux: `sudo apt remove trackhop`. The data
-folder stays: delete it too to remove everything.
+The program and its data are separate: removing the program keeps your syncs and sign-ins, so a
+later install picks up where you left off. To remove everything, remove the program, then the data
+(or use *Start from scratch* first, which deletes the data and leaves nothing to find later).
+
+| | Remove the program | Remove the data too |
+|---|---|---|
+| Windows (installer) | *Settings → Apps → Trackhop → Uninstall* | delete `%APPDATA%\Trackhop`, or run [`remove-trackhop-data.ps1`](https://github.com/xlollx/Trackhop/blob/main/packaging/uninstall/remove-trackhop-data.ps1) |
+| Windows (Chocolatey) | `choco uninstall trackhop` | the same |
+| Linux (.deb) | `sudo apt remove trackhop` | `sudo env TRACKHOP_PURGE_DATA=yes apt purge trackhop` removes `~/.local/share/trackhop` of each user; a plain `apt purge` keeps it and says so |
+| Linux (snap) | `sudo snap remove trackhop` (keeps a snapshot for a month; `--purge` for none) | included: the snap's data goes with it |
+| Linux (.tar.gz) | delete the `Trackhop` folder | `rm -r ~/.local/share/trackhop`, or [`remove-trackhop-data.sh`](https://github.com/xlollx/Trackhop/blob/main/packaging/uninstall/remove-trackhop-data.sh) |
+| macOS | drag *Trackhop* from *Applications* to the Bin | `~/Library/Application Support/Trackhop`, or [`remove-trackhop-data.sh`](https://github.com/xlollx/Trackhop/blob/main/packaging/uninstall/remove-trackhop-data.sh) |
+
+The scripts print what they will delete, ask you to type `DELETE`, and touch that one folder only
+(plus, on Windows and Linux, the "start with the computer" entry). Quit Trackhop first.
+With Docker: `docker rm -f trackhop`, then remove the volume (`docker volume rm trackhop-data`, or
+the folder you mounted): [Docker](docker#remove-it).
 
 [Back to the guide](./)

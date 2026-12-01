@@ -78,6 +78,7 @@ internal class CliCommands(
             o.has("encrypted") -> if (Features.v2) configEncrypted(p.firstOrNull()) else throw Cli.Failure(2, "unknown option --encrypted")
             else -> config(p.firstOrNull())
         }
+        "reset" -> reset(o)
         "notify" -> notify(p, o)
         "webhook" -> webhook(p, o)
         "settings" -> settings(p)
@@ -516,6 +517,19 @@ internal class CliCommands(
             }
             else -> throw Cli.Failure(2, "usage: trackhop notify [kinds | add <kind> | edit <channel> | on|off|rm|test <channel>]")
         }
+    }
+
+    private fun reset(o: Cli.Opts): Int {
+        if (!o.has("yes")) {
+            out.println("This deletes everything Trackhop keeps on this computer: syncs, history, settings, sign-ins, saved matches, files and the log. It cannot be undone.")
+            out.println("Not touched: the playlists on the services, your backup folder, the program.")
+            out.println("Save the set-up first with: trackhop reset --backup <file> --yes. To go on: trackhop reset --yes")
+            return 2
+        }
+        o.value("backup")?.let { config(it) }
+        val r = api.post("reset", buildJsonObject { put("confirm", "RESET") }).jsonObject
+        if (asJson) print(r) else out.println("Deleted ${r.n("deleted")} items. Trackhop stopped: start it again for an empty one.")
+        return 0
     }
 
     private fun config(file: String?): Int {
