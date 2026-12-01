@@ -166,6 +166,34 @@ object ServerAddresses {
         else -> false
     }
 
+    /**
+     * [req] of [client] sent as [Http.send] sends a personal server's: to the address chosen now, and
+     * to the other when that one cannot be reached at all (nothing was sent, so a POST is safe too).
+     * Neither answering: one [BothAddressesDown]. A request to an address with no pair goes as it is.
+     */
+    fun execute(client: okhttp3.OkHttpClient, req: okhttp3.Request): okhttp3.Response {
+        val url = req.url.toString()
+        var target = route(url)
+        val paired = paired(target)
+        fun at(u: String) = if (u == url) req else req.newBuilder().url(u).build()
+        fun clientFor(u: String) = if (!paired) client
+            else connectTimeoutMs(u)?.let { client.newBuilder().connectTimeout(it, java.util.concurrent.TimeUnit.MILLISECONDS).build() } ?: client
+        val resp = try {
+            clientFor(target).newCall(at(target)).execute()
+        } catch (e: IOException) {
+            val other = failover(target, e) ?: throw e
+            val tried = target
+            target = other
+            try {
+                clientFor(target).newCall(at(target)).execute()
+            } catch (e2: IOException) {
+                throw if (unreachable(e2)) bothDown(tried, e, target, e2) else e2
+            }
+        }
+        answered(target)
+        return resp
+    }
+
     /** Tests: forget every pair. */
     fun reset() { other.clear(); home.clear(); worked.clear(); lastAnswered.clear(); names.clear(); onWifi = { null }; log = {} }
 }

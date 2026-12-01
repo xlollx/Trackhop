@@ -132,6 +132,11 @@ object Diagnostics {
             sb.appendLine("  plugin: ${stats ?: "no stats"}")
         }
         sb.appendLine()
+        runCatching { com.xlollx.songport.sync.ServerLocks.config(com.xlollx.songport.platform.AndroidEnv.of(ctx)) }.getOrNull()?.let { c ->
+            // Which address answered last, never the addresses themselves.
+            val via = runCatching { com.xlollx.songport.sync.ServerLocks.via(com.xlollx.songport.platform.AndroidEnv.of(ctx)) }.getOrNull()
+            sb.appendLine("My server: " + if (c.away == null) "one address" else "two addresses, " + (via?.let { if (it.second) "last answered: away" else "last answered: home" } ?: "none answered yet"))
+        }
         sb.appendLine("Syncs: ${data.jobs.size} · match cache: ${data.matchCache.size} · miss cache: ${data.missCache.size}")
         data.jobs.forEach { j ->
             sb.appendLine("  ${j.name}: ${j.source.provider} -> ${j.target.provider}, ${j.schedule}, mirror=${j.mirrorRemovals}, on=${j.enabled}")
@@ -171,7 +176,7 @@ object Diagnostics {
             // The notification channels' servers and webhooks (a webhook's address is its key).
             .plus(runCatching { com.xlollx.songport.notify.Notify.channels(env).flatMap { it.addresses() } }.getOrDefault(emptyList()))
             // Coordinate with my server: its address, and its API token should an answer ever echo it.
-            .plus(runCatching { com.xlollx.songport.sync.ServerLocks.config(env)?.let { listOf(it.address, it.token) } }.getOrNull().orEmpty())
+            .plus(runCatching { com.xlollx.songport.sync.ServerLocks.config(env)?.let { listOfNotNull(it.address, it.token, it.away) } }.getOrNull().orEmpty())
         return com.xlollx.songport.data.Redact.text(sb.toString(), servers)
     }
 

@@ -44,7 +44,7 @@ object ServerLink {
 
     /** [e] in plain words: nothing of the phone has changed when a call fails. */
     fun say(ctx: Context, e: Throwable): String = when ((e as? ServerSyncs.Failure)?.kind) {
-        ServerSyncs.Failure.Kind.UNREACHABLE -> ctx.getString(R.string.server_err_unreachable)
+        ServerSyncs.Failure.Kind.UNREACHABLE -> (e as ServerSyncs.Failure).bothDown?.let { ctx.getString(R.string.server_both_down, it.server) } ?: ctx.getString(R.string.server_err_unreachable)
         ServerSyncs.Failure.Kind.TOKEN -> ctx.getString(R.string.server_err_token, ctx.getString(R.string.server_locks_title))
         ServerSyncs.Failure.Kind.OLD -> ctx.getString(R.string.server_locks_old)
         ServerSyncs.Failure.Kind.GONE -> ctx.getString(R.string.server_err_gone)
