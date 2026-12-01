@@ -75,6 +75,25 @@ class FileTitlesTest {
         assertTrue(Matcher.score(song("Little Red Corvette", "Prince", "", 200_000), song("1999", "Prince", "", 200_000), server) < Matcher.DEFAULT_THRESHOLD)
     }
 
+    /** A title that starts with a number, numbered as a file too: the track number goes, the title's own number stays. */
+    @Test fun aNumberedTitleKeepsItsOwnNumber() {
+        assertEquals(listOf("7 Rings"), Matcher.fileTitles("07 - 7 Rings", "7 Rings"))
+        assertEquals(listOf("99 Problems"), Matcher.fileTitles("12 99 Problems", "99 Problems"))
+        val rings = song("7 Rings", "Ariana Grande", "thank u, next", 178_000)
+        assertEquals(1.0, Matcher.score(rings, song("07 - 7 Rings", "Ariana Grande", "thank u, next", 178_000), server), 0.001)
+        // The number is only dropped for the source's own title: "7 Rings" is not "Rings" by someone else.
+        assertTrue(Matcher.score(song("Rings", "Aminé", "Limbo", 178_000), song("07 - 7 Rings", "Ariana Grande", "thank u, next", 178_000), server) < Matcher.DEFAULT_THRESHOLD)
+        assertTrue(Matcher.score(song("Rings", "Aminé", "Limbo", 178_000), rings, server) < Matcher.DEFAULT_THRESHOLD)
+    }
+
+    /** The songs already in the server's playlist are recognised by their file names too: nothing added twice. */
+    @Test fun aNumberedSongAlreadyInThePlaylistIsKnown() {
+        val index = Matcher.TrackIndex(listOf(song("06 In the End").copy(id = "j1"), song("7 Rings", "Ariana Grande", "thank u, next", 178_000).copy(id = "j2")))
+        assertEquals("j1", index.best(song("In the End"), policy = server)?.id)
+        assertEquals("j2", index.best(song("7 Rings", "Ariana Grande", "thank u, next", 178_000), policy = server)?.id)
+        assertEquals(null, index.best(song("Rings", "Aminé", "Limbo", 178_000), policy = server))
+    }
+
     /** A sync to a server whose untagged files are named "NN - Title": found, and nothing searched for long. */
     @Test fun aSyncToAServerFindsTheNumberedFiles() = runBlocking {
         val env = ContractEnv()

@@ -26,6 +26,21 @@ class BandNamesTest {
         assertEquals("Of Mice & Men", Matcher.primaryArtist("Of Mice & Men, Bring Me the Horizon"))
     }
 
+    /** A band told by its "& The …", "+ the …", "and the …": one name, wherever a field is split; a comma still parts names. */
+    @Test fun aBandWithTheAfterItsAmpersandIsOneArtist() {
+        val sep = Regex("""\s*(,|&|feat\.|ft\.|featuring)\s*""", RegexOption.IGNORE_CASE) // Apple Music's
+        for (b in listOf("Nick Cave & The Bad Seeds", "Bob Marley & The Wailers", "Tom Petty and the Heartbreakers", "Florence + the Machine")) {
+            assertEquals(b, listOf(b), Matcher.splitArtists(b, sep))
+            assertEquals(b, listOf(b), TitleParser.splitArtists(b))
+            assertEquals(b, listOf(b), CsvCodec.splitArtists(b))
+            assertNull(b, Matcher.primaryArtist(b))
+        }
+        assertEquals(listOf("Nick Cave & The Bad Seeds", "Kylie Minogue"), Matcher.splitArtists("Nick Cave & The Bad Seeds, Kylie Minogue", sep))
+        assertEquals(listOf("Kylie Minogue", "Nick Cave & The Bad Seeds"), CsvCodec.splitArtists("Kylie Minogue, Nick Cave & The Bad Seeds"))
+        val want = Wanted.Want("x", "Red Right Hand", Matcher.splitArtists("Nick Cave & The Bad Seeds", sep), "Let Love In", 0, null, null, emptyList(), emptyList(), 0, false)
+        assertTrue(Wanted.Format.CSV.encode(listOf(want)).contains("Red Right Hand,Nick Cave & The Bad Seeds,Let Love In"))
+    }
+
     @Test fun severalArtistsAreStillSeveral() {
         assertEquals(listOf("Daft Punk", "Pharrell Williams"), CsvCodec.splitArtists("Daft Punk & Pharrell Williams"))
         assertEquals(listOf("Mahmood", "Blanco"), TitleParser.splitArtists("Mahmood & Blanco"))
