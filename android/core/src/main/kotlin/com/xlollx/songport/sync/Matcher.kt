@@ -607,6 +607,20 @@ object Matcher {
         """\b(tribute|karaoke|cover band|covers band|in the style of|made famous by|originally performed|sing king|ameritz|party tyme|the hit crew|vitamin string quartet|rockabye baby|twinkle twinkle little rock star|8-bit arcade|kidz bop|piano dreamers|lullaby renditions)\b""",
     )
 
+    /**
+     * Whether a shared ISRC (or the MusicBrainz ids that came from it) proves [a] and [b] are one
+     * recording: always for the services' own ISRCs; for one looked up in Deezer's catalogue
+     * ([Track.isrcDerived]) only where both lengths are known and within 3 s (2% for long pieces).
+     * Otherwise the two are scored by name and length, as without an ISRC.
+     */
+    fun idTrusted(a: Track, b: Track): Boolean {
+        if (!a.isrcDerived && !b.isrcDerived) return true
+        return closeLength(a.durationMs, b.durationMs)
+    }
+
+    /** Two known lengths of one recording: within 3 s, or 2% for long pieces. */
+    fun closeLength(a: Long, b: Long): Boolean = a > 0 && b > 0 && abs(a - b) <= max(3_000L, max(a, b) / 50)
+
     fun score(src: Track, cand: Track, policy: MatchPolicy = MatchPolicy()): Double = scoreN(norm(src), norm(cand), policy)
 
     fun scoreN(s: Norm, c: Norm, policy: MatchPolicy = MatchPolicy()): Double {
@@ -617,9 +631,9 @@ object Matcher {
         if (s.track.path != null && c.track.path != null && PathMatch.same(s.pathTail, c.pathTail)) return 1.0
         // "x" for an artist or an album nobody filled in (iTunes): an empty field, unless both sides say it.
         withoutPlaceholders(s, c)?.let { (s2, c2) -> return scoreN(s2, c2, policy) }
-        if (s.isrc != null && c.isrc != null && s.isrc == c.isrc) return 1.0 * policyFactor(s.track, c.track, policy)
+        if (s.isrc != null && c.isrc != null && s.isrc == c.isrc && idTrusted(s.track, c.track)) return 1.0 * policyFactor(s.track, c.track, policy)
         // The same MusicBrainz recording (a tagged file on a personal server): exact, whatever the title says.
-        if (s.track.mbids.isNotEmpty() && c.track.mbids.any { it in s.track.mbids }) return 1.0 * policyFactor(s.track, c.track, policy)
+        if (s.track.mbids.isNotEmpty() && c.track.mbids.any { it in s.track.mbids } && idTrusted(s.track, c.track)) return 1.0 * policyFactor(s.track, c.track, policy)
         // "Magnetic Fields III" against "Magnetic Fields, Pt. 2": the bare number is the part (#57).
         val st = asPart(s.title, c.title); val ct = asPart(c.title, s.title)
         // Two numbered parts: "part 4" on both says nothing of the piece. "Chants Magnetiques, Pt. 4" is
@@ -896,7 +910,7 @@ object Matcher {
         fun best(src: Track, threshold: Double = EXISTING_THRESHOLD, policy: MatchPolicy = MatchPolicy()): Track? {
             val s = norm(src)
             // An identical ISRC already in the target is the same recording, whatever the policy says.
-            s.isrc?.let { isrc -> byIsrc[isrc]?.let { return items[it].track } }
+            s.isrc?.let { isrc -> byIsrc[isrc]?.let { if (idTrusted(src, items[it].track)) return items[it].track } }
             showKeys(src).firstNotNullOfOrNull { byShow[it] }?.let { return items[it].track }
             if (src.path != null && byFile.isNotEmpty()) s.pathTail.lastOrNull()?.let { f ->
                 byFile[f]?.firstOrNull { PathMatch.same(s.pathTail, items[it].pathTail) }?.let { return items[it].track }

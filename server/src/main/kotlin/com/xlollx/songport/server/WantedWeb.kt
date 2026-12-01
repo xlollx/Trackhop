@@ -42,7 +42,12 @@ internal fun Web.apiWanted(ex: HttpExchange, method: String, rest: List<String>,
         rest == listOf("wanted") && method == "GET" -> {
             val format = Wanted.Format.of(query["format"]) ?: return true.also { error(400, "\"format\" is json, csv, m3u, text or lidarr.") }
             val list = runCatching { wantedList(query, query["all"] == "true") }.getOrElse { return true.also { _ -> error(400, it.message ?: "Wrong request.") } }
-            if (format != Wanted.Format.JSON) return true.also { send(ex, 200, format.encode(list), format.mime) }
+            if (format != Wanted.Format.JSON) return true.also {
+                val out = kotlinx.coroutines.runBlocking { format.export(env, list) }
+                // Lidarr reads the body alone: how many artists stay out (no MusicBrainz id) is said beside it.
+                if (format == Wanted.Format.LIDARR) ex.responseHeaders.add("X-Artists-Left-Out", out.leftOut.toString())
+                send(ex, 200, out.text, format.mime)
+            }
             json(200, buildJsonObject {
                 put("count", list.size)
                 if (query["group"] == "album") put("albums", JsonArray(Wanted.albums(list).map { a ->
@@ -87,7 +92,9 @@ internal fun Web.wantedPage(r: Web.Req) {
     r.query["format"]?.let { f ->
         val format = Wanted.Format.of(f) ?: Wanted.Format.CSV
         val name = if (format == Wanted.Format.LIDARR) "missing-on-my-server-lidarr.json" else "missing-on-my-server.${format.ext}"
-        return attachment(r, name, format.encode(list), format.mime)
+        val out = kotlinx.coroutines.runBlocking { format.export(env, list) }
+        if (format == Wanted.Format.LIDARR) r.ex.responseHeaders.add("X-Artists-Left-Out", out.leftOut.toString())
+        return attachment(r, name, out.text, format.mime)
     }
     val byAlbum = r.query["view"] == "albums"
     val sync = r.query["sync"].orEmpty()
@@ -116,7 +123,7 @@ internal fun Web.wantedPage(r: Web.Req) {
     })
     body.append("""</p><p class="muted">Download: ${WANTED_FORMATS.joinToString(" · ") { (f, label) -> """<a href="${h(link(format = f.name.lowercase()))}" download>$label</a>""" }}</p>""")
     Api.listKey(env)?.takeIf { env.may(Permissions.API) }?.let { key ->
-        body.append("""<p class="muted">Lidarr: Settings › Import Lists › Custom List, List URL <code>${h(env.baseUrl.trimEnd('/'))}/api/v1/wanted?format=lidarr&amp;key=$key</code> (this key opens this list only; a new API token changes it). Lidarr adds the artists whose MusicBrainz id is known.</p>""")
+        body.append("""<p class="muted">Lidarr: Settings › Import Lists › Custom List, List URL <code>${h(env.baseUrl.trimEnd('/'))}/api/v1/wanted?format=lidarr&amp;key=$key</code> (this key opens this list only; a new API token changes it). Lidarr adds the artists whose MusicBrainz id is known (by the tracks' ISRCs, or found by their exact name).</p>""")
     }
     body.append("</div>")
     body.append("""<p class="muted">The songs not found on every service, not only your server: <a href="/tools/notfound">Songs not found</a>.</p>""")
@@ -190,7 +197,9 @@ internal fun Web.notFoundPage(r: Web.Req) {
     r.query["format"]?.let { f ->
         val format = Wanted.Format.of(f) ?: Wanted.Format.CSV
         val base = if (on.isEmpty()) "songs-not-found" else "songs-not-found-on-$on"
-        return attachment(r, if (format == Wanted.Format.LIDARR) "$base-lidarr.json" else "$base.${format.ext}", format.encode(list), format.mime)
+        val out = kotlinx.coroutines.runBlocking { format.export(env, list) }
+        if (format == Wanted.Format.LIDARR) r.ex.responseHeaders.add("X-Artists-Left-Out", out.leftOut.toString())
+        return attachment(r, if (format == Wanted.Format.LIDARR) "$base-lidarr.json" else "$base.${format.ext}", out.text, format.mime)
     }
     val body = StringBuilder(notice(r))
     body.append("""<div class="card"><p class="muted">The songs your syncs' last runs could not find, on every service, each once. Download them, or save them as a File playlist and sync it to any other service. For your own server's list, with ticks and Lidarr, see <a href="/tools/wanted">Missing on my server</a>.</p>""")

@@ -391,6 +391,9 @@ object Cli {
     /** The API at [base], with [token]. */
     class Client(private val base: String, private val token: String) {
         private val http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
+        /** The headers of the last answer (Lidarr's list says beside it how many artists it leaves out). */
+        @Volatile var lastHeaders: java.net.http.HttpHeaders? = null
+            private set
 
         fun get(path: String): JsonElement = call("GET", path, null)
         fun post(path: String, body: JsonElement? = null): JsonElement = call("POST", path, body?.toString())
@@ -425,6 +428,7 @@ object Cli {
             } catch (e: java.io.IOException) {
                 throw Failure(3, "Trackhop at $base: ${e.message ?: e.javaClass.simpleName}")
             }
+            lastHeaders = res.headers()
             if (res.statusCode() in 200..299) return res.body()
             val message = runCatching { Json.parseToJsonElement(String(res.body(), Charsets.UTF_8)).jsonObject["error"]?.jsonPrimitive?.contentOrNull }.getOrNull()
             throw Failure(if (res.statusCode() == 401 || res.statusCode() == 403) 3 else 1, message ?: "HTTP ${res.statusCode()}")

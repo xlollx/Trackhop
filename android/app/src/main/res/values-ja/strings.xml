@@ -2123,6 +2123,7 @@
     <string name="tools_wanted_no_album">アルバムなし</string>
     <string name="tools_wanted_export">リストを書き出す</string>
     <string name="tools_wanted_lidarr">Lidarr 用リスト</string>
+    <string name="tools_wanted_lidarr_left_out">Lidarr 用リストから外れたアーティスト: %1$d 組(MusicBrainz に ID がありません)。</string>
     <string name="discover_releases_title">新作</string>
     <string name="discover_releases_desc">プレイリストのアーティストの最新リリース</string>
     <string name="releases_intro">プレイリストを選ぶと、Trackhop がそのアーティストの新しいアルバム、EP、シングルを Deezer と MusicBrainz で探します。アカウントは不要です。</string>

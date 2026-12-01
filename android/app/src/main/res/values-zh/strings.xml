@@ -2123,6 +2123,7 @@
     <string name="tools_wanted_no_album">无专辑</string>
     <string name="tools_wanted_export">导出列表</string>
     <string name="tools_wanted_lidarr">Lidarr 列表</string>
+    <string name="tools_wanted_lidarr_left_out">%1$d 位艺人未列入 Lidarr 列表:MusicBrainz 中没有其 ID。</string>
     <string name="discover_releases_title">新发行</string>
     <string name="discover_releases_desc">你的歌单里的艺人刚发布的作品</string>
     <string name="releases_intro">选择一个歌单:Trackhop 会在 Deezer 和 MusicBrainz 上查找其中艺人的新专辑、EP 和单曲。无需账号。</string>

@@ -5,6 +5,7 @@ import com.xlollx.songport.net.Http
 import com.xlollx.songport.net.Pacer
 import com.xlollx.songport.net.arr
 import com.xlollx.songport.net.get
+import com.xlollx.songport.net.long
 import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.platform.Env
@@ -178,6 +179,56 @@ object MusicBrainz {
         val recordings = parseJson(r.body)["recordings"].arr
         return recordings.mapNotNull { mbid(it["id"].str) }.distinct() to
             recordings.flatMap { rec -> rec["artist-credit"].arr.mapNotNull { mbid(it["artist"]["id"].str) } }.distinct()
+    }
+
+    private const val NAMES = "musicbrainz_artist_names"
+    private const val RELEASES = "musicbrainz_artist_releases"
+
+    /**
+     * The MusicBrainz id of the artist called exactly [name] (letters, accents and case aside), for
+     * Lidarr's list when no ISRC led to it. Several artists of that very name: the one with a
+     * release group called like one of [albums], if exactly one has; none otherwise (a wrong artist in
+     * Lidarr is worse than a missing one). Null too when MusicBrainz knows none or did not answer.
+     * Remembered like the recordings. Never throws but for cancellation.
+     */
+    suspend fun artistByName(env: Env, name: String, albums: Collection<String> = emptyList()): String? {
+        val n = Matcher.normalizeArtist(name)
+        if (n.isBlank()) return null
+        val prefs = env.keyValues(NAMES)
+        val ids: List<String> = prefs[n]?.let { saved ->
+            val ids = saved.substringBefore('|').split(',').filter { it.isNotEmpty() }
+            val at = saved.substringAfter('|', "0").toLongOrNull() ?: 0
+            ids.takeIf { now() - at < (if (ids.isEmpty()) NEGATIVE_TTL_MS else TTL_MS) }
+        } ?: run {
+            if (now() < restUntil) return null
+            val body = get("artist?" + Http.query(mapOf("query" to "artist:\"${ArtistMixSource.escape(name)}\"", "fmt" to "json", "limit" to "10"))) ?: return null
+            val found = runCatching { parseJson(body)["artists"].arr }.getOrDefault(emptyList())
+                .filter { Matcher.normalizeArtist(it["name"].str.orEmpty()) == n }.mapNotNull { mbid(it["id"].str) }.distinct()
+            if (prefs.size >= MAX) prefs.clear()
+            prefs[n] = "${found.joinToString(",")}|${now()}"
+            found
+        }
+        if (ids.size <= 1) return ids.singleOrNull()
+        // Homonyms: told apart by an album of theirs, or not at all.
+        val titles = albums.map { Matcher.normalizeAlbum(it) }.filter { it.isNotBlank() }.distinct().take(3)
+        if (titles.isEmpty()) return null
+        val withAlbum = ids.take(5).filter { id -> titles.any { hasReleaseGroup(env, id, it) == true } }
+        return withAlbum.singleOrNull()
+    }
+
+    /** Whether the artist [id] has a release group called [album]; null when MusicBrainz did not answer. */
+    private suspend fun hasReleaseGroup(env: Env, id: String, album: String): Boolean? {
+        val k = "$id|$album"
+        val prefs = env.keyValues(RELEASES)
+        prefs[k]?.let { saved ->
+            val at = saved.substringAfter('|', "0").toLongOrNull() ?: 0
+            if (now() - at < NEGATIVE_TTL_MS) return saved.startsWith("1")
+        }
+        val body = get("release-group?" + Http.query(mapOf("query" to "releasegroup:\"${ArtistMixSource.escape(album)}\" AND arid:$id", "fmt" to "json", "limit" to "1"))) ?: return null
+        val count = runCatching { parseJson(body)["count"].long }.getOrNull() ?: return null
+        if (prefs.size >= MAX) prefs.clear()
+        prefs[k] = "${if (count > 0) 1 else 0}|${now()}"
+        return count > 0
     }
 
     /** Tests: forgets what is in memory and any rest after failures. */

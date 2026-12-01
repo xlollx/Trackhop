@@ -931,7 +931,13 @@ internal class CliCommands(
         )
         val path = "wanted" + if (query.isEmpty()) "" else "?" + query.joinToString("&")
         // A file's format: printed as the API gives it, to save with "> file".
-        if (o.value("format").let { it != null && it.lowercase() != "json" }) return out.print(api.raw("GET", path, null)).let { 0 }
+        if (o.value("format").let { it != null && it.lowercase() != "json" }) {
+            out.print(api.raw("GET", path, null))
+            // Beside the file, not in it: the list goes to Lidarr as it is.
+            api.lastHeaders?.firstValue("X-Artists-Left-Out")?.orElse(null)?.toIntOrNull()?.takeIf { it > 0 }
+                ?.let { System.err.println("$it artists left out: MusicBrainz has no id for them (or several artists share the name).") }
+            return 0
+        }
         val r = api.get(path).jsonObject
         if (asJson) return print(r).let { 0 }
         fun line(t: JsonObject, album: Boolean) = "  ${t.s("artist")} - ${t.s("title")}" + (t.s("album").takeIf { album && it.isNotEmpty() }?.let { "  [$it]" } ?: "") +

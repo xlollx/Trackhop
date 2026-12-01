@@ -2252,6 +2252,7 @@
     <string name="tools_wanted_no_album">Без альбома</string>
     <string name="tools_wanted_export">Экспортировать список</string>
     <string name="tools_wanted_lidarr">Список для Lidarr</string>
+    <string name="tools_wanted_lidarr_left_out">Не вошли в список для Lidarr: %1$d исполнителей (у MusicBrainz нет их ID).</string>
     <string name="discover_releases_title">Новинки</string>
     <string name="discover_releases_desc">Что только что выпустили артисты твоего плейлиста</string>
     <string name="releases_intro">Выбери плейлист: Trackhop найдёт новые альбомы, EP и синглы его артистов в Deezer и MusicBrainz. Аккаунт не нужен.</string>

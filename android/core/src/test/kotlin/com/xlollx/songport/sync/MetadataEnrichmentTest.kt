@@ -1,0 +1,256 @@
+package com.xlollx.songport.sync
+
+import com.sun.net.httpserver.HttpServer
+import com.xlollx.songport.contract.ContractEnv
+import com.xlollx.songport.model.PlaylistRef
+import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.SyncReport
+import com.xlollx.songport.model.Track
+import com.xlollx.songport.net.Pacer
+import com.xlollx.songport.platform.Env
+import com.xlollx.songport.providers.Providers
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import java.net.InetSocketAddress
+import java.net.URLDecoder
+import java.util.Collections
+
+/**
+ * The metadata of every sync (29/11, the empty Lidarr list of a YouTube Music sync to a personal
+ * server): source tracks without an ISRC get the catalogue's, kept for the whole run, against a
+ * stand-in for Deezer's and MusicBrainz's public APIs. Nothing here reaches the real services.
+ */
+class MetadataEnrichmentTest {
+    private val hits: MutableList<String> = Collections.synchronizedList(ArrayList())
+    /** Deezer's answers: status and body by path ("/search", "/track/1"). */
+    private var deezer: (String, String) -> Pair<Int, String> = { path, _ ->
+        when (path) {
+            "/search" -> 200 to """{"data":[{"id":1,"title":"Midnight City","duration":244,"artist":{"name":"M83"},"album":{"title":"Hurry Up, We're Dreaming"}}]}"""
+            "/track/1" -> 200 to """{"id":1,"isrc":"FRZ121100001"}"""
+            else -> 404 to """{"error":{"code":800,"message":"no data"}}"""
+        }
+    }
+    /** MusicBrainz's answers by path and query. */
+    private var musicBrainz: (String, String) -> Pair<Int, String> = { path, _ ->
+        if (path == "/ws/2/isrc/FRZ121100001") 200 to """{"recordings":[{"id":"$rec","title":"Midnight City","artist-credit":[{"artist":{"id":"$m83"}}]}]}"""
+        else 404 to """{"error":"x"}"""
+    }
+    private val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+        createContext("/") { ex ->
+            val path = ex.requestURI.path
+            val query = URLDecoder.decode(ex.requestURI.rawQuery.orEmpty(), "UTF-8")
+            hits += path
+            val (code, body) = if (path.startsWith("/deezer")) deezer(path.removePrefix("/deezer"), query) else musicBrainz(path, query)
+            val bytes = body.toByteArray()
+            ex.sendResponseHeaders(code, bytes.size.toLong())
+            ex.responseBody.use { it.write(bytes) }
+        }
+        start()
+    }
+    private val env = ContractEnv()
+    private val rec = "5fb524f1-8cc8-4c04-a921-e34c0a911ea7"
+    private val m83 = "11111111-2222-3333-4444-555555555555"
+
+    @Before fun setUp() {
+        val base = "http://127.0.0.1:${server.address.port}"
+        IsrcOracle.base = "$base/deezer"
+        IsrcOracle.pace = Pacer(0)
+        IsrcOracle.enabled = true
+        IsrcOracle.reset()
+        MusicBrainz.base = "$base/ws/2"
+        MusicBrainz.pace = Pacer(0)
+        MusicBrainz.reset()
+    }
+
+    @After fun tearDown() {
+        server.stop(0)
+        IsrcOracle.base = "https://api.deezer.com"
+        IsrcOracle.pace = Pacer(120)
+        IsrcOracle.enabled = false
+        IsrcOracle.reset()
+        MusicBrainz.base = "https://musicbrainz.org/ws/2"
+        MusicBrainz.pace = Pacer(1100)
+        MusicBrainz.reset()
+        Providers.testDoubles = emptyList()
+    }
+
+    private val song = Track(id = "s1", title = "Midnight City", artists = listOf("M83"), durationMs = 244_000)
+
+    private fun sync(src: MemoryService, dst: MemoryService): SyncReport = runBlocking {
+        Providers.testDoubles = listOf(src, dst)
+        dst.lists.getOrPut("t") { ArrayList() }
+        val job = SyncJob(id = "j", name = "j", source = PlaylistRef(src.id, "p", "p"), target = PlaylistRef(dst.id, "t", "t")).also { env.store.upsertJob(it) }
+        SyncEngine(env).run(job)
+    }
+
+    /** A personal server in memory whose files carry MusicBrainz tags: a search answers with the tagged file. */
+    private class TaggedServer : MemoryService("subsonic") {
+        override val matchesByMbid = true
+        override suspend fun search(ctx: Env, track: Track): List<Track> =
+            catalogue.filter { c -> c.mbids.any { it in track.mbids } }.ifEmpty { super.search(ctx, track) }
+    }
+
+    // ------------------------------------------------------------------ towards a personal server
+
+    @Test fun aSyncToAPersonalServerKeepsTheCatalogueMetadataAndLidarrGetsTheArtist() {
+        val src = MemoryService("ytm")
+        src.lists["p"] = mutableListOf(song.copy(durationMs = 0))
+        val r = sync(src, MemoryService("subsonic"))
+        val missed = r.unmatchedTracks.single()
+        assertEquals("FRZ121100001", missed.isrc)
+        assertTrue(missed.isrcDerived)
+        assertEquals("Hurry Up, We're Dreaming", missed.album)
+        assertEquals(244_000L, missed.durationMs)
+        // The list of what is missing, and Lidarr's, read what the run looked up.
+        val wants = Wanted.list(env.store.data, { MusicBrainz.known(env, it) })
+        assertEquals(listOf(m83), wants.single().artistMbids)
+        assertTrue(wants.single().isrcDerived)
+        val lidarr = runBlocking { Wanted.Format.LIDARR.export(env, wants) }
+        assertEquals(0, lidarr.leftOut)
+        assertTrue(lidarr.text, lidarr.text.contains(m83))
+        // Saved on the device: the next run asks neither catalogue again.
+        val asked = hits.size
+        IsrcOracle.reset(); MusicBrainz.reset()
+        sync(src, MemoryService("subsonic"))
+        assertEquals(asked, hits.size)
+    }
+
+    @Test fun aDerivedIsrcFindsTheFileTaggedWithItsRecording() {
+        val src = MemoryService("ytm")
+        src.lists["p"] = mutableListOf(song)
+        val dst = TaggedServer()
+        // The library names it otherwise; the tag says it is the same recording.
+        dst.catalogue += Track(id = "f1", title = "Midnight City (Album)", artists = listOf("Anthony Gonzalez"), durationMs = 244_500, mbids = listOf(rec))
+        val r = sync(src, dst)
+        assertTrue(r.unmatched.isEmpty())
+        assertEquals(listOf("f1"), dst.lists["t"]!!.map { it.id })
+    }
+
+    // ------------------------------------------------------------------ caution
+
+    @Test fun aServicesOwnIsrcIsNeverReplaced() = runBlocking {
+        val own = song.copy(isrc = "USAAA0000001")
+        assertEquals(own, IsrcOracle.enrich(env, own))
+        val src = MemoryService("spotify_x")
+        src.lists["p"] = mutableListOf(own)
+        val r = sync(src, MemoryService("subsonic"))
+        assertEquals("USAAA0000001", r.unmatchedTracks.single().isrc)
+        assertFalse(r.unmatchedTracks.single().isrcDerived)
+        assertTrue(hits.none { it.startsWith("/deezer") })
+    }
+
+    @Test fun theListNamesASongByTheServicesOwnIsrc() {
+        // Two syncs miss the same song: one source gave its ISRC, the other's was looked up (and the same).
+        val derived = song.copy(id = "s2", isrc = "USAAA0000001", isrcDerived = true, album = "Hurry Up")
+        val own = song.copy(isrc = "USAAA0000001")
+        listOf("a" to derived, "b" to own).forEach { (id, t) ->
+            env.store.upsertJob(SyncJob(id = id, name = id, source = PlaylistRef("ytm", "p$id", "p"), target = PlaylistRef("subsonic", "t", "t")))
+            env.store.addReport(SyncReport(id = "r$id", jobId = id, jobName = id, startedEpoch = 1, durationMs = 1, sourceCount = 1, unmatchedTracks = listOf(t)))
+        }
+        val w = Wanted.list(env.store.data).single()
+        assertEquals("USAAA0000001", w.isrc)
+        assertFalse(w.isrcDerived)
+        assertEquals(2, w.syncs.size)
+    }
+
+    @Test fun aCatalogueLengthThatDisagreesIsNotTaken() = runBlocking {
+        // An extended mix of 6 minutes is not the 4-minute single the catalogue found.
+        val long = song.copy(title = "Midnight City", durationMs = 360_000)
+        val e = IsrcOracle.enrich(env, long)
+        assertNull(e.isrc)
+        assertFalse(e.isrcDerived)
+    }
+
+    @Test fun aDerivedIsrcProvesAMatchOnlyWithTheSameLength() {
+        val src = song.copy(isrc = "FRZ121100001", isrcDerived = true)
+        val sameLength = Track(id = "d1", title = "Something Else", artists = listOf("Other"), durationMs = 245_000, isrc = "FRZ121100001")
+        assertEquals(1.0, Matcher.score(src, sameLength), 0.0001)
+        // A remix with the same (looked up) ISRC and another length: scored by name, a stranger.
+        val remix = sameLength.copy(id = "d2", durationMs = 410_000)
+        assertTrue(Matcher.score(src, remix) < 0.5)
+        assertNull(Matcher.TrackIndex(listOf(remix)).best(src))
+        // The service's own ISRC stays proof, as before.
+        assertEquals(1.0, Matcher.score(src.copy(isrcDerived = false), remix), 0.0001)
+        // No length on one side: not proof either.
+        assertTrue(Matcher.score(src.copy(durationMs = 0), remix.copy(durationMs = 0)) < 0.5)
+    }
+
+    // ------------------------------------------------------------------ when the catalogue fails
+
+    @Test fun aCatalogueThatDoesNotAnswerLeavesTheSyncAsItWas() {
+        deezer = { _, _ -> 503 to "busy" }
+        val src = MemoryService("ytm")
+        src.lists["p"] = mutableListOf(song, Track(id = "s2", title = "Wait", artists = listOf("M83"), durationMs = 342_000))
+        val dst = MemoryService("subsonic")
+        dst.catalogue += song.copy(id = "d1")
+        val r = sync(src, dst)
+        assertEquals(listOf("d1"), dst.lists["t"]!!.map { it.id })
+        assertNull(r.error)
+        assertNull(r.unmatchedTracks.single().isrc)
+        assertTrue(env.logs.toString(), env.logs.any { it.contains("[isrc]") && it.contains("0 of 2") })
+    }
+
+    @Test fun aQuotaAnswerIsNotRememberedAsNoIsrc() = runBlocking {
+        deezer = { _, _ -> 200 to """{"error":{"type":"Exception","message":"Quota limit exceeded","code":4}}""" }
+        assertNull(IsrcOracle.enrich(env, song).isrc)
+        deezer = { path, _ -> if (path == "/search") 200 to """{"data":[{"id":1,"title":"Midnight City","duration":244,"artist":{"name":"M83"},"album":{"title":"Hurry Up"}}]}""" else 200 to """{"isrc":"FRZ121100001"}""" }
+        assertEquals("FRZ121100001", IsrcOracle.enrich(env, song).isrc)
+    }
+
+    @Test fun theSettingTurnsItOff() {
+        env.store.updateSettings { it.copy(isrcLookup = false) }
+        val src = MemoryService("ytm")
+        src.lists["p"] = mutableListOf(song)
+        val r = sync(src, MemoryService("subsonic"))
+        assertNull(r.unmatchedTracks.single().isrc)
+        assertTrue(hits.isEmpty())
+    }
+
+    // ------------------------------------------------------------------ Lidarr by name
+
+    private fun want(artist: String, album: String = "") = Wanted.Want(
+        id = "t:$artist", title = "x", artists = listOf(artist), album = album, durationMs = 0, isrc = null,
+        recordingMbid = null, artistMbids = emptyList(), syncs = emptyList(), firstSeen = 0, got = false,
+    )
+
+    private val ghost = "aaaaaaaa-0000-0000-0000-000000000001"
+    private val otherGhost = "aaaaaaaa-0000-0000-0000-000000000002"
+
+    @Test fun lidarrFindsAnArtistWithoutIsrcByExactNameOnly() = runBlocking {
+        musicBrainz = { path, query ->
+            when {
+                path == "/ws/2/artist" && query.contains("Solar Fields") ->
+                    200 to """{"artists":[{"id":"$ghost","name":"Solar Fields","score":100},{"id":"$otherGhost","name":"Solar Fields Tribute","score":90}]}"""
+                path == "/ws/2/artist" -> 200 to """{"artists":[{"id":"$otherGhost","name":"Somebody Else","score":95}]}"""
+                else -> 404 to "{}"
+            }
+        }
+        val out = Wanted.lidarr(env, listOf(want("Solar Fields"), want("Nobody Knows Me")))
+        assertEquals(listOf(ghost), out.json.map { it.jsonObject["MusicBrainzId"]!!.jsonPrimitive.content })
+        assertEquals(1, out.leftOut)
+        assertTrue(env.logs.toString(), env.logs.any { it.contains("1 left out") })
+    }
+
+    @Test fun lidarrTellsHomonymsApartByAlbumOrLeavesThemOut() = runBlocking {
+        musicBrainz = { path, query ->
+            when {
+                path == "/ws/2/artist" -> 200 to """{"artists":[{"id":"$ghost","name":"Ghost","score":100},{"id":"$otherGhost","name":"Ghost","score":100}]}"""
+                path == "/ws/2/release-group" -> 200 to """{"count":${if (query.contains(ghost) && query.contains("opus eponymous")) 1 else 0},"release-groups":[]}"""
+                else -> 404 to "{}"
+            }
+        }
+        val byAlbum = Wanted.lidarr(env, listOf(want("Ghost", "Opus Eponymous")))
+        assertEquals(listOf(ghost), byAlbum.json.map { it.jsonObject["MusicBrainzId"]!!.jsonPrimitive.content })
+        val noAlbum = Wanted.lidarr(env, listOf(want("Ghost")))
+        assertTrue(noAlbum.json.isEmpty())
+        assertEquals(1, noAlbum.leftOut)
+    }
+}

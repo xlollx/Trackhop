@@ -2166,6 +2166,7 @@
     <string name="tools_wanted_no_album">Ohne Album</string>
     <string name="tools_wanted_export">Liste exportieren</string>
     <string name="tools_wanted_lidarr">Liste für Lidarr</string>
+    <string name="tools_wanted_lidarr_left_out">%1$d Künstler fehlen in der Liste für Lidarr: MusicBrainz kennt ihre ID nicht.</string>
     <string name="discover_releases_title">Neuerscheinungen</string>
     <string name="discover_releases_desc">Was die Künstler deiner Playlist gerade veröffentlicht haben</string>
     <string name="releases_intro">Wähle eine Playlist: Trackhop sucht die neuen Alben, EPs und Singles ihrer Künstler bei Deezer und MusicBrainz. Kein Konto nötig.</string>

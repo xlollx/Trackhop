@@ -65,6 +65,8 @@ private const val RESET_AFTER_CHUNKS = 15
 private const val MISS_SCORE = -1.0
 /** Searches with a MusicBrainz id in hand and no tagged file among the candidates, after which a server's library counts as untagged. */
 private const val MBID_PROBE = 20
+/** New MusicBrainz lookups for the tracks a run did not find: at one a second, two minutes at most after a run. */
+private const val MB_PER_RUN = 120
 /**
  * Attese crescenti quando la rete non risponde. Una sync programmata parte spesso mentre il telefono
  * si sta svegliando: WorkManager la lancia appena il sistema dichiara la rete "connessa", ma il DNS
@@ -276,7 +278,7 @@ class SyncEngine(
                     ),
                 )
             }
-            apply(job, plan, started, reportId, onProgress)
+            apply(job, plan, started, reportId, onProgress).also { if (it.error == null) lookUpUnmatched(job, it.unmatchedTracks) }
         } catch (e: kotlinx.coroutines.CancellationException) {
             // Il sistema ha fermato il worker (cambio di rete, limiti): non e' un esito della sync e
             // WorkManager la fara' ripartire; gli abbinamenti fatti finora sono gia' in cache.
@@ -293,6 +295,28 @@ class SyncEngine(
                 targetEmptied = (e as? TargetShrunkException)?.emptied == true,
                 netError = net.takeIf { it != NetError.Kind.NONE }?.name)
         }
+
+    /**
+     * The MusicBrainz recordings, and their artists, of the tracks a run did not find that have an
+     * ISRC (their own or the catalogue's): "Missing on my server", its exports and Lidarr's list read
+     * them from the cache ([MusicBrainz.known]). At most [MB_PER_RUN] new lookups a run, one a
+     * second; the rest on the next runs. Never a reason to fail the run.
+     */
+    private suspend fun lookUpUnmatched(job: SyncJob, unmatched: List<Track>) {
+        if (!IsrcOracle.enabled || !store.data.settings.isrcLookup) return
+        try {
+            val todo = unmatched.mapNotNull { it.isrcNorm }.distinct().filter { MusicBrainz.known(env, it) == null }
+            if (todo.isEmpty()) return
+            var known = 0
+            for (isrc in todo.take(MB_PER_RUN)) if (MusicBrainz.recordings(env, isrc).isNotEmpty()) known++
+            env.log("musicbrainz", "${job.name}: $known of ${minOf(todo.size, MB_PER_RUN)} tracks not found known to MusicBrainz" +
+                if (todo.size > MB_PER_RUN) ", ${todo.size - MB_PER_RUN} on the next runs" else "")
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            env.log("musicbrainz", "${job.name}: not found tracks not looked up (${e.message?.take(120)})")
+        }
+    }
 
     /** What a run stopped by [kind] says; null when it is not the connection. */
     private fun netText(kind: NetError.Kind): String? = when (kind) {
@@ -640,7 +664,7 @@ class SyncEngine(
         // nobody holds, or goes to the review. The same song twice in the source shares it, as ever.
         val holders = HashMap<String, Track>()
         val contested = ArrayList<Pair<Track, Track>>()
-        fun sameSong(a: Track, b: Track) = a.id == b.id || (a.isrcNorm != null && a.isrcNorm == b.isrcNorm) || Wanted.titleKey(a) == Wanted.titleKey(b)
+        fun sameSong(a: Track, b: Track) = a.id == b.id || (a.isrcNorm != null && a.isrcNorm == b.isrcNorm && Matcher.idTrusted(a, b)) || Wanted.titleKey(a) == Wanted.titleKey(b)
         fun chosen(t: Track) = store.hasDecision(src.id, t.id, dstKey)
         /** What [t] was given so far, taken back: another source track holds its song now. */
         fun release(t: Track) {
@@ -764,6 +788,20 @@ class SyncEngine(
                 // Salvataggio progressivo: un errore a meta' strada non butta via le ricerche fatte.
                 if (newCache.size % 100 == 0) store.putMatches(newCache - unsure, auto = true)
             } else unmatched += s
+        }
+        // The metadata of every run, whatever the target: the tracks about to be searched that carry
+        // no ISRC get the catalogue's (with album and length where missing), kept on them for the
+        // matching, the not found and every list made from those. Failing, the run goes on as before.
+        if (!direct && IsrcOracle.enabled && store.data.settings.isrcLookup) {
+            val need = toSearch.indices.filter { i -> toSearch[i].isrc == null && toSearch[i].kind.isEmpty() && store.cachedMatch(src.id, toSearch[i].id, dstKey) == null }
+            if (need.isNotEmpty()) try {
+                IsrcOracle.enrichAll(env, need.map { toSearch[it] }) { d, t -> onProgress(Progress(Progress.Step.MATCHING, d, t)) }
+                    .forEachIndexed { j, t -> toSearch[need[j]] = t }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                env.log("isrc", "${job.name}: no metadata from Deezer's catalogue (${e.message?.take(120)}): matching by name")
+            }
         }
         val interrupted = searchMissing(src, dst, targetId, toSearch, job.policy, onProgress, direct) { s, found, score ->
             searched++
@@ -1402,8 +1440,9 @@ class SyncEngine(
         try {
             // No ISRC on the source (web routes, files) but a target that searches by it: ask the
             // catalogue oracle once, and the first search asks for the exact recording.
+            // Most tracks come here with it already (see plan); marked as looked up, never the service's own.
             val withIsrc = if (s.isrc == null && s.kind.isEmpty() && dst.searchesByIsrc && dst.serviceId != "deezer" && store.data.settings.isrcLookup)
-                IsrcOracle.find(env, s)?.let { s.copy(isrc = it) } ?: s else s
+                IsrcOracle.enrich(env, s) else s
             // An artist written in another script than Latin, or met so in what comes back: their other
             // names from MusicBrainz, so 周杰倫 and Jay Chou are one artist (#81). Once per artist.
             suspend fun learned(found: List<Track>): List<Track> { if (Features.v2) ArtistAliases.learnFor(env, s, found); return found }

@@ -2254,6 +2254,7 @@
     <string name="tools_wanted_no_album">Bez albumu</string>
     <string name="tools_wanted_export">Eksportuj listę</string>
     <string name="tools_wanted_lidarr">Lista dla Lidarra</string>
+    <string name="tools_wanted_lidarr_left_out">Wykonawcy pominięci na liście dla Lidarra: %1$d (MusicBrainz nie ma ich ID).</string>
     <string name="discover_releases_title">Nowości</string>
     <string name="discover_releases_desc">Co właśnie wydali artyści z twojej playlisty</string>
     <string name="releases_intro">Wybierz playlistę: Trackhop szuka nowych albumów, EP i singli jej artystów w Deezer i MusicBrainz. Konto nie jest potrzebne.</string>

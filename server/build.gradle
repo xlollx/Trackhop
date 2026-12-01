@@ -122,6 +122,8 @@ test {
     // The release switch (Features) is on from 2.0; the tests start with it off, as they were written,
     // and each test of the 2.0 features turns it on itself.
     systemProperty 'trackhop.preview2', 'false'
+    // No lookups in Deezer's and MusicBrainz's catalogues from the tests (see IsrcOracle.enabled).
+    systemProperty 'trackhop.catalogLookups', 'off'
     testLogging {
         events "failed"
         exceptionFormat "full"

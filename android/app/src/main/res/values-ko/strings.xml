@@ -2122,6 +2122,7 @@
     <string name="tools_wanted_no_album">앨범 없음</string>
     <string name="tools_wanted_export">목록 내보내기</string>
     <string name="tools_wanted_lidarr">Lidarr용 목록</string>
+    <string name="tools_wanted_lidarr_left_out">Lidarr용 목록에서 빠진 아티스트: %1$d명 (MusicBrainz ID 없음).</string>
     <string name="discover_releases_title">신곡</string>
     <string name="discover_releases_desc">플레이리스트 아티스트의 최신 발매작</string>
     <string name="releases_intro">플레이리스트를 고르면 Trackhop이 아티스트들의 새 앨범, EP, 싱글을 Deezer와 MusicBrainz에서 찾아요. 계정은 필요 없어요.</string>
