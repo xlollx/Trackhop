@@ -3791,4 +3791,26 @@
     <string name="preview_follows_hint">Dalla prossima volta la destinazione diventa la nuova versione della sorgente senza chiedere. Puoi cambiarlo nelle impostazioni della sync.</string>
     <string name="preview_follows_done">Fatto: questa sync ora segue le nuove versioni della sorgente.</string>
     <string name="tools_wanted_none_ticked">Non hai ancora spuntato nessun brano. Spunta un brano quando l\'hai preso e comparirà qui.</string>
+    <string name="note_destination_copy">Una copia di %1$s com’era prima di questa sincronizzazione (%2$s) è in Strumenti › Backup, da rimettere se serve.</string>
+    <string name="error_destination_copy">Non è cambiato nulla: questa sincronizzazione cambia molto di %1$s e non è stato possibile salvarne prima una copia (%2$s). Riprova più tardi, o vai avanti senza copia dall’anteprima della sincronizzazione.</string>
+    <string name="preview_copy_failed_confirm">Vai avanti senza una copia di %1$s</string>
+    <string name="dest_copies_section">Copie prima delle sincronizzazioni grandi</string>
+    <string name="dest_copies_desc">Prima di una sincronizzazione che aggiunge o toglie %1$d brani o più, di una nuova sincronizzazione multipla o di un trasferimento di molte playlist, Trackhop salva qui playlist e libreria della destinazione com’erano. Il ripristino aggiunge soltanto: i brani mancanti tornano, le playlist vengono ricreate come copie private. Non si cancella nulla.</string>
+    <string name="dest_copies_keep">Copie tenute per ogni servizio</string>
+    <string name="dest_copies_off">No (nessuna copia)</string>
+    <string name="dest_copies_none">Ancora nessuna copia.</string>
+    <string name="dest_copy_row_desc">Prima di “%1$s” · %2$d liste, %3$d brani</string>
+    <string name="dest_restore_title">Ripristina %1$s</string>
+    <string name="dest_restore_reading">Confronto con %1$s com’è adesso…</string>
+    <string name="dest_restore_intro">Copia di %1$s. Il ripristino aggiunge soltanto: sul servizio non si toglie né si cambia nulla.</string>
+    <string name="dest_restore_add">%1$s: %2$d brani mancanti aggiunti di nuovo</string>
+    <string name="dest_restore_recreate">%1$s: non c’è più, ricreata (privata) con i suoi %2$d brani</string>
+    <string name="dest_restore_copy">%1$s: cambiata da allora, una copia privata “%2$s” con i suoi %3$d brani</string>
+    <string name="dest_restore_same">Invariate dalla copia: %1$d liste</string>
+    <string name="dest_restore_nothing">Niente da rimettere: tutto ciò che è nella copia c’è ancora.</string>
+    <string name="dest_restore_action">Ripristina</string>
+    <string name="dest_restore_delete">Elimina la copia</string>
+    <string name="dest_restore_done">Ripristinato: %1$d liste, %2$d brani aggiunti</string>
+    <string name="dest_restore_some_failed">Non ripristinate: %1$s</string>
+    <string name="dest_restore_failed">Impossibile confrontare con %1$s: %2$s</string>
 </resources>

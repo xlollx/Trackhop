@@ -494,7 +494,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
                 rest.size == 3 && rest[2] == "run" && method == "POST" -> {
                     val already = job.id in running
                     // After a run stopped by the target's size check: the caller says the smaller target is real.
-                    if (query["anyway"] == "true") env.store.confirmTargetShrink(job.id)
+                    // Or after a big change whose copy of the destination could not be made: it goes ahead without one.
+                    if (query["anyway"] == "true") { env.store.confirmTargetShrink(job.id); com.xlollx.songport.sync.DestinationCopies.confirmWithoutCopy(env, job.id) }
                     // Removals a run holds back (a quarter or more of the target): confirmed for this run, as
                     // the app's preview does. true confirms what the preview shows now; a list of track
                     // ids (the preview's toRemove) only those, so nothing unseen goes.

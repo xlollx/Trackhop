@@ -54,6 +54,18 @@ internal class CliParity(private val c: CliCommands) {
                 "send makes a new playlist on <service> from the File playlist <file>, once: not a sync. Its songs not found are\n" +
                     "reviewed on the web page, Tools › Recent transfers; each transfer leaves the list after a week (the playlist stays).",
                 listOf("send", "rm")),
+            Cli.Cmd("copies", "Services and playlists", listOf(
+                "copies",
+                "copies keep 0|3|5|10",
+                "copies show <copy>",
+                "copies restore <copy> [<list id>...] [--wait]",
+                "copies rm <copy>",
+            ), "copies of a service saved before big syncs, and their restore",
+                "Before a sync that adds or removes many songs (100 or more), the first run of a new multi sync or several syncs made at once,\n" +
+                    "the destination's playlists and library are saved as they were. show compares a copy with the service now; restore only\n" +
+                    "adds: missing liked songs, albums and artists back, playlists gone or changed made again as private copies. Nothing is removed.\n" +
+                    "keep: copies kept for each service (0: none).",
+                listOf("keep", "show", "restore", "rm")),
             Cli.Cmd("extend", "Tools", listOf("extend <service> <playlist> [--count N] [--describe TEXT] [--into-new NAME] [--wait]"),
                 "more songs in a playlist's spirit from your own AI, added at its end (or into a new playlist)",
                 "Your AI is the one set up on the page (Tools, Playlist generator). The names of the songs already there go to it with --describe;\n" +
@@ -120,6 +132,7 @@ internal class CliParity(private val c: CliCommands) {
         "schedules" -> schedules(p, o)
         "edit-many" -> editMany(p, o)
         "transfers" -> transfers(p)
+        "copies" -> copies(p, o)
         "extend" -> extend(p, o)
         "newfrom" -> newFrom(p, o)
         "scan" -> scan(p)
@@ -265,6 +278,54 @@ internal class CliParity(private val c: CliCommands) {
         if (c.asJson) return print(r).let { 0 }
         out.println("${r.n("changed")} syncs changed.")
         r.list("syncs").forEach { out.println("  ${it.s("name")}: ${it.s("timing")}") }
+        return 0
+    }
+
+    // ------------------------------------------------------------------ copies before big syncs
+
+    private fun copies(p: List<String>, o: Cli.Opts): Int {
+        val r: JsonElement = when (p.firstOrNull()) {
+            null -> api.get("copies")
+            "keep" -> {
+                val n = p.getOrNull(1)?.toIntOrNull() ?: throw Cli.Failure(2, "usage: trackhop copies keep 0|3|5|10")
+                api.send("PATCH", "copies", buildJsonObject { put("keep", n) })
+            }
+            "show" -> { if (p.size < 2) throw Cli.Failure(2, "usage: trackhop copies show <copy>"); api.get("copies/${enc(p[1])}") }
+            "restore" -> {
+                if (p.size < 2) throw Cli.Failure(2, "usage: trackhop copies restore <copy> [<list id>...]")
+                val lists = p.drop(2)
+                val t = api.post("copies/${enc(p[1])}/restore", buildJsonObject { if (lists.isNotEmpty()) put("lists", kotlinx.serialization.json.JsonArray(lists.map { JsonPrimitive(it) })) })
+                if (o.has("wait")) return waitTask(t.jsonObject.s("task"), "Restoring the copy")
+                t
+            }
+            "rm", "delete" -> { if (p.size < 2) throw Cli.Failure(2, "usage: trackhop copies rm <copy>"); api.send("DELETE", "copies/${enc(p[1])}") }
+            else -> throw Cli.Failure(2, "usage: trackhop copies [keep|show|restore|rm]")
+        }
+        if (c.asJson) return print(r).let { 0 }
+        when (p.firstOrNull()) {
+            null, "keep" -> {
+                val o2 = r.jsonObject
+                out.println("Copies kept for each service: ${o2.n("keep").takeIf { it > 0 } ?: "none (off)"}")
+                val all = o2.list("copies")
+                if (all.isEmpty()) out.println("No copies yet.")
+                all.forEach { out.println("${it.s("id")}  ${it.s("serviceName")}  ${date(it.l("takenAt"))}  before ${it.s("reason")}: ${it.n("lists")} lists, ${it.n("tracks")} tracks") }
+            }
+            "show" -> {
+                val o2 = r.jsonObject
+                val todo = o2.list("lists").filter { it.s("action") != "same" }
+                if (todo.isEmpty()) out.println("Nothing to put back: everything in the copy is still there.")
+                todo.forEach { l ->
+                    val what = when (l.s("action")) {
+                        "add_missing" -> "${l.n("tracks")} missing songs added back"
+                        "recreate" -> "gone, made again (private) with its ${l.n("tracks")} songs"
+                        else -> "changed, a private copy \"${l.s("newName")}\" with its ${l.n("tracks")} songs"
+                    }
+                    out.println("${l.s("id")}  ${l.s("name")}: $what")
+                }
+            }
+            "restore" -> out.println("Restoring: trackhop task ${r.jsonObject.s("task")} shows how it went.")
+            else -> out.println("Deleted.")
+        }
         return 0
     }
 

@@ -3668,4 +3668,26 @@
     <string name="preview_follows_hint">次回からは、確認なしでコピー先が元の最新版になります。同期の設定でいつでも変更できます。</string>
     <string name="preview_follows_done">完了：この同期は元の最新版に追従します。</string>
     <string name="tools_wanted_none_ticked">まだチェックした曲がありません。曲を入手したらチェックすると、ここに表示されます。</string>
+    <string name="note_destination_copy">この実行前の%1$sのコピー（%2$s）は「ツール › バックアップ」にあります。必要なら元に戻せます。</string>
+    <string name="error_destination_copy">何も変更していません：この実行は%1$sを大きく変えるため先にコピーを保存しようとしましたが、できませんでした（%2$s）。後でもう一度試すか、同期のプレビューからコピーなしで続行してください。</string>
+    <string name="preview_copy_failed_confirm">%1$sのコピーなしで続行</string>
+    <string name="dest_copies_section">大きな同期の前のコピー</string>
+    <string name="dest_copies_desc">%1$d曲以上を追加・削除する同期、新しいマルチ同期、多数のプレイリストの転送の前に、Trackhopは転送先のプレイリストとライブラリをその時の状態でここに保存します。復元は追加のみです：足りない曲を戻し、プレイリストは非公開のコピーとして作り直します。何も削除しません。</string>
+    <string name="dest_copies_keep">サービスごとに保持するコピー数</string>
+    <string name="dest_copies_off">オフ（コピーなし）</string>
+    <string name="dest_copies_none">まだコピーはありません。</string>
+    <string name="dest_copy_row_desc">「%1$s」の前 · %2$d リスト、%3$d 曲</string>
+    <string name="dest_restore_title">%1$sを復元</string>
+    <string name="dest_restore_reading">現在の%1$sと比較中…</string>
+    <string name="dest_restore_intro">%1$sのコピー。復元は追加のみです：サービス上の何も削除・変更しません。</string>
+    <string name="dest_restore_add">%1$s：足りない%2$d曲を再追加</string>
+    <string name="dest_restore_recreate">%1$s：その後削除されたため、%2$d曲で作り直し（非公開）</string>
+    <string name="dest_restore_copy">%1$s：その後変更されたため、%3$d曲の非公開コピー「%2$s」を作成</string>
+    <string name="dest_restore_same">コピーから変更なし：%1$d リスト</string>
+    <string name="dest_restore_nothing">戻すものはありません：コピーの内容はすべて残っています。</string>
+    <string name="dest_restore_action">復元</string>
+    <string name="dest_restore_delete">コピーを削除</string>
+    <string name="dest_restore_done">復元しました：%1$d リスト、%2$d 曲を追加</string>
+    <string name="dest_restore_some_failed">復元できませんでした：%1$s</string>
+    <string name="dest_restore_failed">%1$sと比較できませんでした：%2$s</string>
 </resources>

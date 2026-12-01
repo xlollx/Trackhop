@@ -261,7 +261,7 @@ class SyncEngine(
             if (job.target.provider in SPOTIFY_IDS && com.xlollx.songport.providers.SpotifyMade.isSpotifyMade(job.target.playlistId)) {
                 throw ProviderException(str("error_read_only", job.target.playlistName.ifBlank { job.target.playlistId.orEmpty() }))
             }
-            val plan = plan(job, onProgress, unattended = unattended)
+            val plan = plan(job, onProgress, unattended = unattended).let { p -> copyDestination(job, p, unattended, onProgress)?.let { p.copy(notes = p.notes + it) } ?: p }
             env.log("engine", "${job.name}: plan ready in ${(System.currentTimeMillis() - started) / 1000}s: source ${plan.sourceCount}, " +
                 "not found ${plan.unmatched.size}, to review ${plan.uncertain.size}, removals held back ${plan.heldBackRemovals}" +
                 if (plan.searchInterrupted) ", search interrupted" else "")
@@ -293,8 +293,45 @@ class SyncEngine(
             SyncReport(reportId, job.id, job.name, started, System.currentTimeMillis() - started,
                 error = bothDown ?: netText(net) ?: e.message ?: e.javaClass.simpleName, targetShrunkFrom = (e as? TargetShrunkException)?.expected ?: 0,
                 targetEmptied = (e as? TargetShrunkException)?.emptied == true,
+                copyFailed = e is DestinationCopies.Failed,
                 netError = net.takeIf { it != NetError.Kind.NONE }?.name)
         }
+
+    /**
+     * Before a big change of the destination ([DestinationCopies.needed]): its playlists and library
+     * saved as they are, or a copy of the last hours kept for it (a batch's first). Answers the note
+     * for the report. A copy that cannot be made stops the run before any write ([DestinationCopies.Failed]),
+     * unless the person said to go ahead without one: then one log line, and the run as ever.
+     */
+    private suspend fun copyDestination(job: SyncJob, plan: SyncPlan, unattended: Boolean, onProgress: (Progress) -> Unit): String? {
+        val dst = runCatching { providers(job).second }.getOrNull() ?: return null
+        if (!DestinationCopies.needed(env, job, plan, dst)) return null
+        val withoutCopy = !unattended && DestinationCopies.takeConfirmation(env, job.id)
+        DestinationCopies.recent(env, dst.id)?.let { kept ->
+            env.log("engine", "${job.name}: ${dst.displayName} was copied ${(System.currentTimeMillis() - kept.takenAt) / 60_000} min ago (before ${kept.reason}): that copy stands")
+            return str("note_destination_copy", dst.displayName, formatTime(kept.takenAt))
+        }
+        val changes = plan.toAdd.size + plan.toRemove.size + plan.duplicates.size
+        return try {
+            val copy = DestinationCopies.take(env, dst, job.name, onProgress = onProgress)
+            env.log("engine", "${job.name}: $changes changes ahead, ${dst.displayName} copied first: ${copy.lists} lists, ${copy.tracks} tracks" +
+                if (copy.unread.isNotEmpty()) ", not read: ${copy.unread.joinToString(", ").take(200)}" else "")
+            str("note_destination_copy", dst.displayName, formatTime(copy.takenAt))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val why = e.message ?: e.javaClass.simpleName
+            if (withoutCopy) {
+                env.log("engine", "${job.name}: the copy of ${dst.displayName} failed ($why): going ahead without it, as confirmed")
+                return null
+            }
+            env.log("engine", "${job.name}: the copy of ${dst.displayName} failed ($why): stopped before writing")
+            throw DestinationCopies.Failed(str("error_destination_copy", dst.displayName, why))
+        }
+    }
+
+    private fun formatTime(epoch: Long): String =
+        java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(epoch))
 
     /**
      * The MusicBrainz recordings, and their artists, of the tracks a run did not find that have an

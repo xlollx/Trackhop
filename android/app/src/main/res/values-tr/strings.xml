@@ -3789,4 +3789,26 @@
     <string name="preview_follows_hint">Bir sonraki sefer hedef, sormadan kaynağın yeni sürümü olur. Bunu eşitlemenin ayarlarından değiştirebilirsiniz.</string>
     <string name="preview_follows_done">Tamam: bu eşitleme artık kaynağın yeni sürümlerini izliyor.</string>
     <string name="tools_wanted_none_ticked">Henüz hiçbir şarkı işaretlenmedi. Bir şarkıya sahip olunca işaretleyin, burada görünür.</string>
+    <string name="note_destination_copy">%1$s hizmetinin bu çalıştırmadan önceki kopyası (%2$s) Araçlar › Yedekleme’de; gerekirse geri yükleyebilirsin.</string>
+    <string name="error_destination_copy">Hiçbir şey değişmedi: bu çalıştırma %1$s üzerinde çok şey değiştiriyor ve önce bir kopya kaydedilemedi (%2$s). Daha sonra tekrar dene ya da eşitlemenin önizlemesinden kopyasız devam et.</string>
+    <string name="preview_copy_failed_confirm">%1$s kopyası olmadan devam et</string>
+    <string name="dest_copies_section">Büyük eşitlemelerden önceki kopyalar</string>
+    <string name="dest_copies_desc">%1$d veya daha fazla şarkı ekleyen ya da kaldıran bir eşitlemeden, yeni bir çoklu eşitlemeden veya çok sayıda çalma listesinin aktarımından önce Trackhop, hedefin çalma listelerini ve kitaplığını o anki hâliyle buraya kaydeder. Geri yükleme yalnızca ekler: eksik şarkılar geri gelir, çalma listeleri gizli kopyalar olarak yeniden oluşturulur. Hiçbir şey silinmez.</string>
+    <string name="dest_copies_keep">Her hizmet için saklanan kopya sayısı</string>
+    <string name="dest_copies_off">Kapalı (kopya yok)</string>
+    <string name="dest_copies_none">Henüz kopya yok.</string>
+    <string name="dest_copy_row_desc">“%1$s” öncesi · %2$d liste, %3$d şarkı</string>
+    <string name="dest_restore_title">%1$s geri yükle</string>
+    <string name="dest_restore_reading">%1$s hizmetinin şimdiki hâliyle karşılaştırılıyor…</string>
+    <string name="dest_restore_intro">%1$s kopyası. Geri yükleme yalnızca ekler: hizmette hiçbir şey kaldırılmaz veya değiştirilmez.</string>
+    <string name="dest_restore_add">%1$s: eksik %2$d şarkı yeniden eklendi</string>
+    <string name="dest_restore_recreate">%1$s: o zamandan beri silinmiş, %2$d şarkısıyla yeniden oluşturuldu (gizli)</string>
+    <string name="dest_restore_copy">%1$s: o zamandan beri değişmiş, %3$d şarkısıyla gizli bir kopya “%2$s”</string>
+    <string name="dest_restore_same">Kopyadan beri değişmeyen: %1$d liste</string>
+    <string name="dest_restore_nothing">Geri yüklenecek bir şey yok: kopyadaki her şey hâlâ orada.</string>
+    <string name="dest_restore_action">Geri yükle</string>
+    <string name="dest_restore_delete">Kopyayı sil</string>
+    <string name="dest_restore_done">Geri yüklendi: %1$d liste, %2$d şarkı eklendi</string>
+    <string name="dest_restore_some_failed">Geri yüklenmedi: %1$s</string>
+    <string name="dest_restore_failed">%1$s ile karşılaştırılamadı: %2$s</string>
 </resources>

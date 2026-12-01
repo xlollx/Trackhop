@@ -21,6 +21,7 @@ internal fun Web.apiParity(ex: HttpExchange, method: String, rest: List<String>,
     if (apiToFix(method, rest, query, ::body, json, error)) return true
     if (apiSchedules(method, rest, ::body, json, error)) return true
     if (apiTransfers(method, rest, ::body, json, error)) return true
+    if (apiCopies(method, rest, ::body, json, error)) return true
     if (apiAiExtend(method, rest, ::body, json, error)) return true
     if (apiMake(method, rest, ::body, json, error)) return true
     if (apiScan(method, rest, json, error)) return true
@@ -110,6 +111,11 @@ internal val PARITY_CALLS: List<ApiDocs.Call> = listOf(
     ApiDocs.Call("POST", "/transfers", "Playlists", "Send a File playlist once to a service, as a new playlist there: not a sync, it shows in GET /transfers.", body = "{\"file\": \"<File playlist>\", \"to\": \"<service>\", \"name\"?}"),
     ApiDocs.Call("GET", "/transfers/{transfer}", "Playlists", "One recent transfer."),
     ApiDocs.Call("DELETE", "/transfers/{transfer}", "Playlists", "Take a transfer off the list; the playlist it made stays."),
+    ApiDocs.Call("GET", "/copies", "Playlists", "Copies before big syncs: before a sync that adds or removes bigChanges songs or more, the first run of a new multi sync or several syncs made at once, the destination's playlists and library are saved as they were. keep (copies kept for each service; 0: none) and copies, newest first: id, service, serviceName, takenAt, reason (the sync), lists, tracks, unread."),
+    ApiDocs.Call("PATCH", "/copies", "Playlists", "How many copies of each service are kept: 0 (no copies), 3, 5 or 10.", body = "{\"keep\": 5}"),
+    ApiDocs.Call("GET", "/copies/{copy}", "Playlists", "A copy compared with the service as it is now: what a restore would do, list by list (id, name, action add_missing, recreate, copy or same, tracks, newName for a copy). Reads every list of the copy."),
+    ApiDocs.Call("DELETE", "/copies/{copy}", "Playlists", "Delete a copy."),
+    ApiDocs.Call("POST", "/copies/{copy}/restore", "Playlists", "Restore a copy (a background task: GET /tasks/{task}): only additions. Songs missing from liked songs, albums and artists are added back; a playlist gone or changed since is made again, private, with the copy's songs in its order. Nothing is removed. lists: the ids to restore (all by default).", body = "{\"lists\"?: [\"<id>\"]}"),
     ApiDocs.Call("GET", "/schedules", "Syncs", "The saved schedules: id, name, timing (in words), every (minutes), at, days, the syncs that follow each, nextRun. A sync follows one with \"savedSchedule\" (PATCH /syncs/{sync})."),
     ApiDocs.Call("POST", "/schedules", "Syncs", "Save a schedule: a timing that runs by itself (every 60 to 10080 minutes; at HH:MM; days 1 = Monday), with a name.", body = "{\"name\"?, \"every\", \"at\"?, \"days\"?}"),
     ApiDocs.Call("GET", "/schedules/{schedule}", "Syncs", "One saved schedule, by its id or name."),

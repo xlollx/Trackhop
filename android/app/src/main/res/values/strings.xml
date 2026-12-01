@@ -3795,4 +3795,26 @@
     <string name="preview_follows_hint">Next time the target becomes the source\'s new version without asking. You can change this in the sync\'s settings.</string>
     <string name="preview_follows_done">Done: this sync now follows the source\'s new versions.</string>
     <string name="tools_wanted_none_ticked">Nothing is ticked yet. Tick a song once you got it and it shows up here.</string>
+    <string name="note_destination_copy">A copy of %1$s as it was before this run (%2$s) is in Tools › Backup, to put back should you need it.</string>
+    <string name="error_destination_copy">Nothing was changed: this run changes a lot of %1$s, and a copy of it could not be saved first (%2$s). Try again later, or go ahead without a copy from the sync’s preview.</string>
+    <string name="preview_copy_failed_confirm">Go ahead without a copy of %1$s</string>
+    <string name="dest_copies_section">Copies before big syncs</string>
+    <string name="dest_copies_desc">Before a sync that adds or removes %1$d songs or more, a new multi sync or a transfer of many playlists, Trackhop saves the destination’s playlists and library here as they were. Restoring only adds: missing songs go back, playlists are made again as private copies. Nothing is deleted.</string>
+    <string name="dest_copies_keep">Copies kept for each service</string>
+    <string name="dest_copies_off">Off (no copies)</string>
+    <string name="dest_copies_none">No copies yet.</string>
+    <string name="dest_copy_row_desc">Before “%1$s” · %2$d lists, %3$d songs</string>
+    <string name="dest_restore_title">Restore %1$s</string>
+    <string name="dest_restore_reading">Comparing with %1$s as it is now…</string>
+    <string name="dest_restore_intro">Copy of %1$s. Restoring only adds: nothing on the service is removed or changed.</string>
+    <string name="dest_restore_add">%1$s: %2$d missing songs added back</string>
+    <string name="dest_restore_recreate">%1$s: gone since, made again (private) with its %2$d songs</string>
+    <string name="dest_restore_copy">%1$s: changed since, a private copy “%2$s” with its %3$d songs</string>
+    <string name="dest_restore_same">Unchanged since the copy: %1$d lists</string>
+    <string name="dest_restore_nothing">Nothing to put back: everything in the copy is still there.</string>
+    <string name="dest_restore_action">Restore</string>
+    <string name="dest_restore_delete">Delete the copy</string>
+    <string name="dest_restore_done">Restored: %1$d lists, %2$d songs added</string>
+    <string name="dest_restore_some_failed">Not restored: %1$s</string>
+    <string name="dest_restore_failed">Could not compare with %1$s: %2$s</string>
 </resources>

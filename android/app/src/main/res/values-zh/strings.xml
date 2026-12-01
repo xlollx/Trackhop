@@ -3668,4 +3668,26 @@
     <string name="preview_follows_hint">下次起，目标会不经询问变成源歌单的新版本。你可以在同步设置中更改。</string>
     <string name="preview_follows_done">完成：此同步现在会跟随源歌单的新版本。</string>
     <string name="tools_wanted_none_ticked">还没有勾选任何歌曲。拿到歌曲后勾选，它就会显示在这里。</string>
+    <string name="note_destination_copy">本次运行前 %1$s 的副本（%2$s）保存在 工具 › 备份 中，需要时可以恢复。</string>
+    <string name="error_destination_copy">未做任何更改：本次运行会大幅改动 %1$s，但未能先保存副本（%2$s）。请稍后再试，或在同步的预览中选择不保存副本继续。</string>
+    <string name="preview_copy_failed_confirm">不保存 %1$s 的副本，继续</string>
+    <string name="dest_copies_section">大规模同步前的副本</string>
+    <string name="dest_copies_desc">在添加或删除 %1$d 首及以上歌曲的同步、新的多端同步或批量转移播放列表之前，Trackhop 会将目标的播放列表和音乐库按当时的样子保存在这里。恢复只会添加：缺少的歌曲放回，播放列表重新创建为私密副本。不会删除任何内容。</string>
+    <string name="dest_copies_keep">每个服务保留的副本数</string>
+    <string name="dest_copies_off">关闭（不保存副本）</string>
+    <string name="dest_copies_none">还没有副本。</string>
+    <string name="dest_copy_row_desc">“%1$s”之前 · %2$d 个列表，%3$d 首歌曲</string>
+    <string name="dest_restore_title">恢复 %1$s</string>
+    <string name="dest_restore_reading">正在与 %1$s 的当前状态比较…</string>
+    <string name="dest_restore_intro">%1$s 的副本。恢复只会添加：服务上不会删除或更改任何内容。</string>
+    <string name="dest_restore_add">%1$s：重新添加了缺少的 %2$d 首歌曲</string>
+    <string name="dest_restore_recreate">%1$s：之后已被删除，用其 %2$d 首歌曲重新创建（私密）</string>
+    <string name="dest_restore_copy">%1$s：之后有改动，创建私密副本“%2$s”，含 %3$d 首歌曲</string>
+    <string name="dest_restore_same">自副本以来未变：%1$d 个列表</string>
+    <string name="dest_restore_nothing">没有需要恢复的内容：副本中的一切都还在。</string>
+    <string name="dest_restore_action">恢复</string>
+    <string name="dest_restore_delete">删除副本</string>
+    <string name="dest_restore_done">已恢复：%1$d 个列表，添加了 %2$d 首歌曲</string>
+    <string name="dest_restore_some_failed">未恢复：%1$s</string>
+    <string name="dest_restore_failed">无法与 %1$s 比较：%2$s</string>
 </resources>

@@ -70,6 +70,11 @@ data class Settings(
     val wantedFolderPerSync: Boolean = false,
     /** Phone: after each sync to a personal server, also send its own missing list to the Trackhop server ("Coordinate with my server" on). */
     val wantedSendToServer: Boolean = false,
+    /**
+     * How many copies of each service are kept from before a big sync (sync/DestinationCopies): the
+     * service's playlists and library saved before a run that changes much of it. 0: no copies.
+     */
+    val destinationCopies: Int = com.xlollx.songport.sync.DestinationCopies.DEFAULT_KEEP,
     /** Ogni quanto copiare i backup nella cartella; MANUAL = solo a richiesta. */
     val backupSchedule: com.xlollx.songport.model.Schedule = com.xlollx.songport.model.Schedule.MANUAL,
     /** How imported M3U, PLS and text files read "A - B - C" names: a PlaylistFiles.NameLayout name (#49). */

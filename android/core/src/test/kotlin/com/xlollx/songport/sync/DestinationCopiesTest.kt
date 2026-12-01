@@ -1,0 +1,183 @@
+package com.xlollx.songport.sync
+
+import com.xlollx.songport.contract.ContractEnv
+import com.xlollx.songport.model.Playlist
+import com.xlollx.songport.model.PlaylistRef
+import com.xlollx.songport.model.ProviderException
+import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.Track
+import com.xlollx.songport.platform.Env
+import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.Providers
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+/**
+ * The copy of the destination before a big change (roadmap 2.3): a run with many songs to add takes
+ * it first and says so; a small one does not; a copy that cannot be made stops the run before any
+ * write until the person says to go ahead; a restore puts every list back as it was, in its order,
+ * and never removes anything.
+ */
+class DestinationCopiesTest {
+    private lateinit var env: ContractEnv
+    private lateinit var src: MemoryService
+    private lateinit var dst: Destination
+    private lateinit var engine: SyncEngine
+
+    /** A destination with liked songs, whose playlist list can be made to fail. */
+    class Destination : MemoryService("mdst") {
+        var listFailure: Exception? = null
+        override val supportsLikedSongs = true
+        override val supportsLikedTarget = true
+        override suspend fun playlists(ctx: Env): List<Playlist> {
+            listFailure?.let { throw it }
+            return super.playlists(ctx).filter { !MusicProvider.isLibrary(it.id) }
+        }
+    }
+
+    private val words = listOf("Amber", "Bridge", "Cobalt", "Desert", "Ember", "Falcon", "Glacier", "Harbor", "Indigo", "Jungle",
+        "Kettle", "Lantern", "Meadow", "Nebula", "Orchid", "Pepper", "Quartz", "Raven")
+    /** Song [n] (0-based), with a title nothing else shares. */
+    private fun t(prefix: String, n: Int) = Track(id = "$prefix$n", title = "${words[n / words.size]} ${words[n % words.size]}",
+        artists = listOf("Artist ${words[n % words.size]}"), album = "Album", durationMs = 120_000L + n * 1_000L)
+
+    @Before fun setUp() {
+        env = ContractEnv()
+        src = MemoryService("msrc")
+        dst = Destination()
+        Providers.testDoubles = listOf(src, dst)
+        engine = SyncEngine(env)
+        dst.lists["t"] = ArrayList()
+        dst.lists["other"] = mutableListOf(t("o", 1), t("o", 2), t("o", 3))
+        dst.lists[MusicProvider.LIKED_ID] = mutableListOf(t("l", 4), t("l", 5))
+    }
+
+    @After fun tearDown() { Providers.testDoubles = emptyList() }
+
+    private fun job(songs: Int, target: String = "t", source: String = "p"): SyncJob {
+        src.lists[source] = (0 until songs).map { t("s", it) }.toMutableList()
+        (0 until songs).map { t("d", it) }.forEach { if (dst.catalogue.none { c -> c.id == it.id }) dst.catalogue += it }
+        dst.lists.getOrPut(target) { ArrayList() }
+        return SyncJob(id = "job-" + System.nanoTime(), name = "Big one", source = PlaylistRef("msrc", source, source), target = PlaylistRef("mdst", target, target))
+            .also { env.store.upsertJob(it) }
+    }
+
+    @Test fun aBigSyncCopiesTheDestinationFirstAndSaysSo() = runBlocking {
+        val r = engine.run(job(DestinationCopies.BIG_CHANGES + 20))
+        assertNull(r.error)
+        assertEquals(120, r.added)
+        assertTrue(r.notes.toString(), r.notes.any { it.startsWith("note_destination_copy(mdst,") })
+        val copies = DestinationCopies.list(env)
+        assertEquals(1, copies.size)
+        assertEquals("mdst", copies[0].provider)
+        assertEquals("Big one", copies[0].reason)
+        val copy = DestinationCopies.load(env, copies[0].id)!!
+        // As the destination was before the run: the target still empty, the other lists whole and in order.
+        assertEquals(emptyList<String>(), copy.parts.first { it.id == "t" }.tracks.map { it.id })
+        assertEquals(listOf("o1", "o2", "o3"), copy.parts.first { it.id == "other" }.tracks.map { it.id })
+        assertEquals(listOf("l4", "l5"), copy.parts.first { it.id == MusicProvider.LIKED_ID }.tracks.map { it.id })
+    }
+
+    @Test fun aSmallSyncMakesNoCopy() = runBlocking {
+        val r = engine.run(job(3))
+        assertNull(r.error)
+        assertEquals(3, r.added)
+        assertTrue(DestinationCopies.list(env).isEmpty())
+        assertFalse(r.notes.toString(), r.notes.any { it.startsWith("note_destination_copy") })
+    }
+
+    @Test fun copiesTurnedOffMakeNone() = runBlocking {
+        env.store.updateSettings { it.copy(destinationCopies = 0) }
+        assertNull(engine.run(job(120)).error)
+        assertTrue(DestinationCopies.list(env).isEmpty())
+    }
+
+    @Test fun severalNewSyncsToOneServiceAreCopiedOnceEvenWhenSmall() = runBlocking {
+        // A transfer of three playlists: three syncs made together, none run yet.
+        val a = job(3, target = "t", source = "p")
+        val b = job(4, target = "t2", source = "p2")
+        job(2, target = "t3", source = "p3")
+        assertNull(engine.run(a).error)
+        assertEquals(1, DestinationCopies.list(env).size)
+        // The batch's next sync: the copy made before the batch stands for it.
+        val rb = engine.run(b)
+        assertNull(rb.error)
+        assertEquals(1, DestinationCopies.list(env).size)
+        assertTrue(rb.notes.toString(), rb.notes.any { it.startsWith("note_destination_copy(mdst,") })
+    }
+
+    @Test fun aFailedCopyStopsTheRunBeforeAnyWriteUntilThePersonSaysGoAhead() = runBlocking {
+        val j = job(120)
+        dst.listFailure = ProviderException("mdst: 503")
+        val r = engine.run(j)
+        assertTrue(r.copyFailed)
+        assertTrue(r.error, r.error!!.startsWith("error_destination_copy(mdst,mdst: 503)"))
+        assertEquals(0, r.added)
+        assertTrue(dst.lists["t"]!!.isEmpty())
+        // "Go ahead without a copy": a scheduled run does not take it, the next run by hand does.
+        DestinationCopies.confirmWithoutCopy(env, j.id)
+        assertTrue(engine.run(j, unattended = true).copyFailed)
+        val go = engine.run(j)
+        assertNull(go.error)
+        assertFalse(go.copyFailed)
+        assertEquals(120, go.added)
+        assertTrue(env.logs.toString(), env.logs.any { "going ahead without it" in it })
+        // Used once.
+        assertFalse(DestinationCopies.takeConfirmation(env, j.id))
+    }
+
+    @Test fun aRestorePutsBackTheExactListsInTheirOrderAndRemovesNothing() = runBlocking {
+        dst.lists["keep"] = mutableListOf(t("k", 1), t("k", 2), t("k", 3), t("k", 4))
+        dst.lists["gone"] = mutableListOf(t("g", 5), t("g", 6))
+        val summary = DestinationCopies.take(env, dst, "Big one")
+        // Since then: a song out of "keep" and one in, "gone" deleted, a like taken away, "other" as it was.
+        dst.lists["keep"] = mutableListOf(t("k", 1), t("k", 3), t("k", 4), t("x", 9))
+        dst.lists.remove("gone")
+        dst.lists[MusicProvider.LIKED_ID]!!.removeAll { it.id == "l4" }
+        val copy = DestinationCopies.load(env, summary.id)!!
+        val preview = DestinationCopies.preview(env, dst, copy).associateBy { it.id }
+        assertEquals(DestinationCopies.Action.COPY, preview["keep"]!!.action)
+        assertEquals(DestinationCopies.Action.RECREATE, preview["gone"]!!.action)
+        assertEquals(DestinationCopies.Action.SAME, preview["other"]!!.action)
+        assertEquals(DestinationCopies.Action.ADD_MISSING, preview[MusicProvider.LIKED_ID]!!.action)
+        assertEquals(1, preview[MusicProvider.LIKED_ID]!!.count)
+        assertNull("an empty list has nothing to give back", preview["t"])
+
+        val done = DestinationCopies.restore(env, dst, copy, preview.values.toList(), preview.keys)
+        assertEquals(emptyList<String>(), done.failed)
+        assertEquals(3, done.lists)
+        val copyName = DestinationCopies.copyName("keep", summary.takenAt)
+        assertEquals(listOf("k1", "k2", "k3", "k4"), dst.lists[copyName]!!.map { it.id })
+        assertEquals(listOf("g5", "g6"), dst.lists["gone"]!!.map { it.id })
+        assertEquals(listOf("k1", "k3", "k4", "x9"), dst.lists["keep"]!!.map { it.id })
+        assertEquals(setOf("l4", "l5"), dst.lists[MusicProvider.LIKED_ID]!!.map { it.id }.toSet())
+        assertEquals(listOf("o1", "o2", "o3"), dst.lists["other"]!!.map { it.id })
+    }
+
+    @Test fun onlyTheChosenListsAreRestored() = runBlocking {
+        dst.lists["gone"] = mutableListOf(t("g", 5))
+        dst.lists["gone2"] = mutableListOf(t("g", 6))
+        val summary = DestinationCopies.take(env, dst, "Big one")
+        dst.lists.remove("gone"); dst.lists.remove("gone2")
+        val copy = DestinationCopies.load(env, summary.id)!!
+        val preview = DestinationCopies.preview(env, dst, copy)
+        DestinationCopies.restore(env, dst, copy, preview, setOf("gone2"))
+        assertNull(dst.lists["gone"])
+        assertEquals(listOf("g6"), dst.lists["gone2"]!!.map { it.id })
+    }
+
+    @Test fun theNewestCopiesOfEachServiceAreKept() = runBlocking {
+        env.store.updateSettings { it.copy(destinationCopies = 3) }
+        repeat(5) { DestinationCopies.take(env, dst, "run $it", now = 1_000_000L + it * 60_000L) }
+        val left = DestinationCopies.list(env)
+        assertEquals(listOf("run 4", "run 3", "run 2"), left.map { it.reason })
+        assertTrue(DestinationCopies.delete(env, left[0].id))
+        assertEquals(2, DestinationCopies.list(env).size)
+    }
+}

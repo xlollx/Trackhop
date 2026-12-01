@@ -4037,4 +4037,26 @@
     <string name="preview_follows_hint">В следующий раз плейлист назначения станет новой версией источника без вопросов. Это можно изменить в настройках синхронизации.</string>
     <string name="preview_follows_done">Готово: эта синхронизация теперь следует за новыми версиями источника.</string>
     <string name="tools_wanted_none_ticked">Пока ничего не отмечено. Отметьте трек, когда он у вас появится, и он будет показан здесь.</string>
+    <string name="note_destination_copy">Копия %1$s в том виде, как было до этой синхронизации (%2$s), лежит в Инструменты › Резервная копия — её можно вернуть, если понадобится.</string>
+    <string name="error_destination_copy">Ничего не изменено: эта синхронизация сильно меняет %1$s, а сохранить копию заранее не удалось (%2$s). Попробуйте позже или продолжите без копии из предпросмотра синхронизации.</string>
+    <string name="preview_copy_failed_confirm">Продолжить без копии %1$s</string>
+    <string name="dest_copies_section">Копии перед большими синхронизациями</string>
+    <string name="dest_copies_desc">Перед синхронизацией, которая добавляет или удаляет %1$d треков или больше, новой мультисинхронизацией или переносом многих плейлистов Trackhop сохраняет здесь плейлисты и медиатеку назначения в прежнем виде. Восстановление только добавляет: недостающие треки возвращаются, плейлисты создаются заново как приватные копии. Ничего не удаляется.</string>
+    <string name="dest_copies_keep">Сколько копий хранить для каждого сервиса</string>
+    <string name="dest_copies_off">Выкл. (без копий)</string>
+    <string name="dest_copies_none">Копий пока нет.</string>
+    <string name="dest_copy_row_desc">Перед «%1$s» · списков: %2$d, треков: %3$d</string>
+    <string name="dest_restore_title">Восстановить %1$s</string>
+    <string name="dest_restore_reading">Сравнение с текущим состоянием %1$s…</string>
+    <string name="dest_restore_intro">Копия %1$s. Восстановление только добавляет: в сервисе ничего не удаляется и не меняется.</string>
+    <string name="dest_restore_add">%1$s: снова добавлено недостающих треков: %2$d</string>
+    <string name="dest_restore_recreate">%1$s: с тех пор удалён, создан заново (приватный), треков: %2$d</string>
+    <string name="dest_restore_copy">%1$s: с тех пор изменён, приватная копия «%2$s», треков: %3$d</string>
+    <string name="dest_restore_same">Без изменений с момента копии: списков %1$d</string>
+    <string name="dest_restore_nothing">Возвращать нечего: всё из копии на месте.</string>
+    <string name="dest_restore_action">Восстановить</string>
+    <string name="dest_restore_delete">Удалить копию</string>
+    <string name="dest_restore_done">Восстановлено: списков %1$d, добавлено треков: %2$d</string>
+    <string name="dest_restore_some_failed">Не восстановлено: %1$s</string>
+    <string name="dest_restore_failed">Не удалось сравнить с %1$s: %2$s</string>
 </resources>

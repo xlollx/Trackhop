@@ -363,6 +363,11 @@ data class SyncReport(
      * the source's order.
      */
     val targetEmptied: Boolean = false,
+    /**
+     * Stopped before writing: a big change, and the copy of the destination it needs first
+     * (sync/DestinationCopies) could not be made. The preview, or "Sync anyway", goes ahead without it.
+     */
+    val copyFailed: Boolean = false,
     /** The source was read and listed nothing at all (no loved tracks yet, an emptied playlist). */
     val sourceEmpty: Boolean = false,
     val added: Int = 0,

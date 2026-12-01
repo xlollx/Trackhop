@@ -105,6 +105,8 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     var confirmRemovals by remember { mutableStateOf(false) }
     var confirmShrink by remember { mutableStateOf(false) }
+    // The last run stopped because the copy of the destination it needed first could not be made (sync/DestinationCopies).
+    var confirmNoCopy by remember { mutableStateOf(false) }
     // Another sync reading the same connector, which lists one playlist at a time: said, not a silent spinner.
     var waitingFor by remember { mutableStateOf<ServiceReads.Reader?>(null) }
     ScreenBackHandler(onClose)
@@ -138,6 +140,7 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
     val dstName = dst?.displayName ?: job.target.provider
     val p = plan
     val hasWork = p != null && (p.toAdd.isNotEmpty() || p.toRemove.isNotEmpty() || job.target.playlistId == null)
+    val copyFailed = current.lastReportId?.let { id -> data.reports.firstOrNull { it.id == id } }?.copyFailed == true
     // Into Liked songs a removal is an unlike: the counts and the confirmation say so.
     val unlikes = job.target.playlistId == MusicProvider.LIKED_ID
 
@@ -157,6 +160,7 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
                     onClick = {
                         if (p.removalsNeedConfirmation && confirmRemovals) store.confirmRemovals(job.id, p.toRemove.map { it.id })
                         if (p.targetShrunkFrom > 0 && confirmShrink) store.confirmTargetShrink(job.id)
+                        if (copyFailed && confirmNoCopy) com.xlollx.songport.sync.DestinationCopies.confirmWithoutCopy(com.xlollx.songport.platform.AndroidEnv.of(ctx), job.id)
                         Previews.clear(job.id)
                         onRun(job)
                     },
@@ -238,7 +242,7 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
                             }
                         }
                     }
-                    if (hasWork && (p.removalsNeedConfirmation || p.targetShrunkFrom > 0)) PageCard(edge = MaterialTheme.colorScheme.error.copy(alpha = 0.5f)) {
+                    if (hasWork && (p.removalsNeedConfirmation || p.targetShrunkFrom > 0 || copyFailed)) PageCard(edge = MaterialTheme.colorScheme.error.copy(alpha = 0.5f)) {
                         Column(Modifier.padding(vertical = 4.dp)) {
                         // The one place large removals are confirmed: a deliberate tick, then Run now.
                         // Unticked, the run adds as usual and holds the removals back again.
@@ -284,6 +288,18 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
                                     },
                                     style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
                                 )
+                            }
+                        }
+                        // The copy of the destination a big change needs first could not be made: the run
+                        // stops again unless this is ticked, and then goes ahead without it, this once.
+                        if (copyFailed) {
+                            Row(
+                                Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(value = confirmNoCopy, role = Role.Checkbox, onValueChange = { confirmNoCopy = it }).padding(horizontal = 16.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Checkbox(checked = confirmNoCopy, onCheckedChange = null)
+                                Spacer(Modifier.width(12.dp))
+                                Text(stringResource(R.string.preview_copy_failed_confirm, dstName), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                             }
                         }
                     }

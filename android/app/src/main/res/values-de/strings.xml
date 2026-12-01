@@ -3791,4 +3791,26 @@
     <string name="preview_follows_hint">Ab dem nächsten Mal wird das Ziel ohne Nachfrage zur neuen Version der Quelle. Du kannst das in den Einstellungen der Sync ändern.</string>
     <string name="preview_follows_done">Erledigt: Diese Sync folgt jetzt den neuen Versionen der Quelle.</string>
     <string name="tools_wanted_none_ticked">Noch nichts abgehakt. Hake einen Titel ab, sobald du ihn hast, dann erscheint er hier.</string>
+    <string name="note_destination_copy">Eine Kopie von %1$s, wie es vor diesem Lauf war (%2$s), liegt unter Werkzeuge › Sicherung, falls du sie zurückholen willst.</string>
+    <string name="error_destination_copy">Nichts wurde geändert: Dieser Lauf ändert viel an %1$s, und vorher konnte keine Kopie gespeichert werden (%2$s). Versuch es später noch einmal oder mach in der Vorschau der Synchronisation ohne Kopie weiter.</string>
+    <string name="preview_copy_failed_confirm">Ohne Kopie von %1$s weitermachen</string>
+    <string name="dest_copies_section">Kopien vor großen Synchronisationen</string>
+    <string name="dest_copies_desc">Vor einer Synchronisation, die %1$d Songs oder mehr hinzufügt oder entfernt, einer neuen Mehrfach-Synchronisation oder einer Übertragung vieler Playlists speichert Trackhop hier Playlists und Bibliothek des Ziels, wie sie waren. Wiederherstellen fügt nur hinzu: Fehlende Songs kommen zurück, Playlists werden als private Kopien neu angelegt. Nichts wird gelöscht.</string>
+    <string name="dest_copies_keep">Aufbewahrte Kopien je Dienst</string>
+    <string name="dest_copies_off">Aus (keine Kopien)</string>
+    <string name="dest_copies_none">Noch keine Kopien.</string>
+    <string name="dest_copy_row_desc">Vor „%1$s“ · %2$d Listen, %3$d Songs</string>
+    <string name="dest_restore_title">%1$s wiederherstellen</string>
+    <string name="dest_restore_reading">Vergleich mit %1$s, wie es jetzt ist…</string>
+    <string name="dest_restore_intro">Kopie von %1$s. Wiederherstellen fügt nur hinzu: Beim Dienst wird nichts entfernt oder geändert.</string>
+    <string name="dest_restore_add">%1$s: %2$d fehlende Songs wieder hinzugefügt</string>
+    <string name="dest_restore_recreate">%1$s: inzwischen weg, neu angelegt (privat) mit ihren %2$d Songs</string>
+    <string name="dest_restore_copy">%1$s: inzwischen geändert, eine private Kopie „%2$s“ mit ihren %3$d Songs</string>
+    <string name="dest_restore_same">Seit der Kopie unverändert: %1$d Listen</string>
+    <string name="dest_restore_nothing">Nichts zurückzuholen: Alles aus der Kopie ist noch da.</string>
+    <string name="dest_restore_action">Wiederherstellen</string>
+    <string name="dest_restore_delete">Kopie löschen</string>
+    <string name="dest_restore_done">Wiederhergestellt: %1$d Listen, %2$d Songs hinzugefügt</string>
+    <string name="dest_restore_some_failed">Nicht wiederhergestellt: %1$s</string>
+    <string name="dest_restore_failed">Vergleich mit %1$s nicht möglich: %2$s</string>
 </resources>

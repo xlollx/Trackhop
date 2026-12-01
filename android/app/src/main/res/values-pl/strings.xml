@@ -4039,4 +4039,26 @@
     <string name="preview_follows_hint">Następnym razem cel stanie się nową wersją źródła bez pytania. Możesz to zmienić w ustawieniach synchronizacji.</string>
     <string name="preview_follows_done">Gotowe: ta synchronizacja podąża teraz za nowymi wersjami źródła.</string>
     <string name="tools_wanted_none_ticked">Nic jeszcze nie zaznaczono. Zaznacz utwór, gdy już go masz, a pojawi się tutaj.</string>
+    <string name="note_destination_copy">Kopia %1$s sprzed tej synchronizacji (%2$s) jest w Narzędzia › Kopia zapasowa, gdyby trzeba było ją przywrócić.</string>
+    <string name="error_destination_copy">Nic nie zostało zmienione: ta synchronizacja zmienia dużo w %1$s, a wcześniej nie udało się zapisać kopii (%2$s). Spróbuj później albo kontynuuj bez kopii z podglądu synchronizacji.</string>
+    <string name="preview_copy_failed_confirm">Kontynuuj bez kopii %1$s</string>
+    <string name="dest_copies_section">Kopie przed dużymi synchronizacjami</string>
+    <string name="dest_copies_desc">Przed synchronizacją, która dodaje lub usuwa %1$d utworów lub więcej, nową synchronizacją wielokrotną albo przeniesieniem wielu playlist Trackhop zapisuje tu playlisty i bibliotekę miejsca docelowego w takim stanie, w jakim były. Przywracanie tylko dodaje: brakujące utwory wracają, playlisty są tworzone na nowo jako prywatne kopie. Nic nie jest usuwane.</string>
+    <string name="dest_copies_keep">Kopie przechowywane dla każdego serwisu</string>
+    <string name="dest_copies_off">Wyłączone (bez kopii)</string>
+    <string name="dest_copies_none">Na razie brak kopii.</string>
+    <string name="dest_copy_row_desc">Przed „%1$s” · list: %2$d, utworów: %3$d</string>
+    <string name="dest_restore_title">Przywróć %1$s</string>
+    <string name="dest_restore_reading">Porównywanie z %1$s w obecnym stanie…</string>
+    <string name="dest_restore_intro">Kopia %1$s. Przywracanie tylko dodaje: w serwisie nic nie jest usuwane ani zmieniane.</string>
+    <string name="dest_restore_add">%1$s: dodano ponownie brakujące utwory: %2$d</string>
+    <string name="dest_restore_recreate">%1$s: od tamtej pory usunięta, utworzona na nowo (prywatna) z utworami: %2$d</string>
+    <string name="dest_restore_copy">%1$s: od tamtej pory zmieniona, prywatna kopia „%2$s” z utworami: %3$d</string>
+    <string name="dest_restore_same">Bez zmian od kopii: list %1$d</string>
+    <string name="dest_restore_nothing">Nie ma czego przywracać: wszystko z kopii nadal tam jest.</string>
+    <string name="dest_restore_action">Przywróć</string>
+    <string name="dest_restore_delete">Usuń kopię</string>
+    <string name="dest_restore_done">Przywrócono: list %1$d, dodano utworów: %2$d</string>
+    <string name="dest_restore_some_failed">Nie przywrócono: %1$s</string>
+    <string name="dest_restore_failed">Nie udało się porównać z %1$s: %2$s</string>
 </resources>

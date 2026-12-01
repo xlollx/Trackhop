@@ -237,6 +237,8 @@ fun BackupScreen(onClose: () -> Unit) {
                     trailing = if (running) { { CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) } } else null,
                 ) { BackupExport.start(ctx) }
             }
+            // The copies made before big syncs (sync/DestinationCopies), each to restore.
+            DestinationCopiesSection(snackbar)
             val folder = settings.backupFolder
             PrefSection(stringResource(R.string.backup_auto_section), accent = JobColor.TEAL, description = stringResource(R.string.backup_auto_desc), help = { HelpButton(Helps.backups) }) {
                 PrefRow(Icons.Filled.Schedule, stringResource(R.string.editor_schedule), scheduleLabel(settings.backupSchedule)) { scheduleOpen = true }

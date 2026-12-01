@@ -3799,4 +3799,26 @@
     <string name="preview_follows_hint">La prochaine fois, la destination deviendra la nouvelle version de la source sans demander. Tu peux le changer dans les réglages de la synchro.</string>
     <string name="preview_follows_done">C\'est fait : cette synchro suit maintenant les nouvelles versions de la source.</string>
     <string name="tools_wanted_none_ticked">Aucun titre n\'est encore coché. Coche un titre quand tu l\'as et il apparaîtra ici.</string>
+    <string name="note_destination_copy">Une copie de %1$s telle qu’elle était avant cette synchro (%2$s) se trouve dans Outils › Sauvegarde, à remettre si besoin.</string>
+    <string name="error_destination_copy">Rien n’a été modifié : cette synchro change beaucoup de %1$s et aucune copie n’a pu être enregistrée avant (%2$s). Réessaie plus tard, ou continue sans copie depuis l’aperçu de la synchro.</string>
+    <string name="preview_copy_failed_confirm">Continuer sans copie de %1$s</string>
+    <string name="dest_copies_section">Copies avant les grosses synchros</string>
+    <string name="dest_copies_desc">Avant une synchro qui ajoute ou retire %1$d chansons ou plus, une nouvelle synchro multiple ou un transfert de nombreuses playlists, Trackhop enregistre ici les playlists et la bibliothèque de la destination telles qu’elles étaient. La restauration ne fait qu’ajouter : les chansons manquantes reviennent, les playlists sont recréées en copies privées. Rien n’est supprimé.</string>
+    <string name="dest_copies_keep">Copies conservées par service</string>
+    <string name="dest_copies_off">Non (aucune copie)</string>
+    <string name="dest_copies_none">Aucune copie pour l’instant.</string>
+    <string name="dest_copy_row_desc">Avant « %1$s » · %2$d listes, %3$d chansons</string>
+    <string name="dest_restore_title">Restaurer %1$s</string>
+    <string name="dest_restore_reading">Comparaison avec %1$s tel qu’il est maintenant…</string>
+    <string name="dest_restore_intro">Copie de %1$s. La restauration ne fait qu’ajouter : rien n’est retiré ni modifié sur le service.</string>
+    <string name="dest_restore_add">%1$s : %2$d chansons manquantes rajoutées</string>
+    <string name="dest_restore_recreate">%1$s : disparue depuis, recréée (privée) avec ses %2$d chansons</string>
+    <string name="dest_restore_copy">%1$s : modifiée depuis, une copie privée « %2$s » avec ses %3$d chansons</string>
+    <string name="dest_restore_same">Inchangées depuis la copie : %1$d listes</string>
+    <string name="dest_restore_nothing">Rien à remettre : tout ce qui est dans la copie est encore là.</string>
+    <string name="dest_restore_action">Restaurer</string>
+    <string name="dest_restore_delete">Supprimer la copie</string>
+    <string name="dest_restore_done">Restauré : %1$d listes, %2$d chansons ajoutées</string>
+    <string name="dest_restore_some_failed">Non restauré : %1$s</string>
+    <string name="dest_restore_failed">Impossible de comparer avec %1$s : %2$s</string>
 </resources>
