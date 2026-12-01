@@ -51,11 +51,24 @@ object Wanted {
      * the count cut; doubles are merged when the list is made, as for any entry). Returns how many
      * entries are kept.
      */
+    /** The origin of a send from a device: "app", or "app:<device>" (letters, digits, dashes; 40 at most), so two phones never replace each other. */
+    fun originOf(device: String?): String {
+        val d = device.orEmpty().lowercase().replace(Regex("[^a-z0-9-]+"), "").take(40)
+        return if (d.isEmpty()) "app" else "app:$d"
+    }
+
+    private const val MAX_ORIGINS = 10
+
     fun importFrom(store: FileStore, origin: String, tracks: List<Track>, now: Long = System.currentTimeMillis()): Int {
         val clean = tracks.filter { it.kind.isEmpty() && it.title.isNotBlank() }.take(MAX_IMPORT).map {
             WantedImport(origin, it.title.take(MAX_FIELD), it.artists.take(20).map { a -> a.take(MAX_FIELD) }, it.album.take(MAX_FIELD), it.durationMs.coerceAtLeast(0), it.isrcNorm, now)
         }
-        store.update { d -> d.copy(wantedImports = d.wantedImports.filter { it.origin != origin } + clean) }
+        store.update { d ->
+            val others = d.wantedImports.filter { it.origin != origin }
+            // At most MAX_ORIGINS devices: the one that sent longest ago makes room.
+            val keep = others.groupBy { it.origin }.entries.sortedByDescending { e -> e.value.maxOf { it.at } }.take(MAX_ORIGINS - 1).flatMap { it.value }
+            d.copy(wantedImports = keep + clean)
+        }
         return clean.size
     }
 

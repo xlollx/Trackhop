@@ -82,6 +82,16 @@ class WantedImportTest {
         assertEquals(listOf("Hey Jude"), Wanted.list(env.store.data).map { it.title })
     }
 
+    @Test fun twoDevicesDoNotReplaceEachOtherAndShowWithoutAServerSync() {
+        call("/api/v1/wanted/import", "POST", """{"device":"Pix-el8","tracks":[${track("A Song", "Band")}]}""")
+        call("/api/v1/wanted/import", "POST", """{"device":"tablet","tracks":[${track("B Song", "Band")}]}""")
+        assertEquals(listOf("A Song", "B Song"), Wanted.list(env.store.data).map { it.title })
+        call("/api/v1/wanted/import", "POST", """{"device":"tablet","tracks":[]}""")
+        assertEquals(listOf("A Song"), Wanted.list(env.store.data).map { it.title })
+        val page = client.send(HttpRequest.newBuilder(URI("$base/tools/wanted")).header("Authorization", auth).GET().build(), HttpResponse.BodyHandlers.ofString()).body()
+        assertTrue(page.contains("A Song") && !page.contains("None of your syncs goes to your own server yet"))
+    }
+
     @Test fun theSameTrackSentTwiceIsOneEntry() {
         call("/api/v1/wanted/import", "POST", """{"tracks":[${track("Song", "Band")},${track("Song", "Band")}]}""")
         assertEquals(1, Wanted.list(env.store.data).size)

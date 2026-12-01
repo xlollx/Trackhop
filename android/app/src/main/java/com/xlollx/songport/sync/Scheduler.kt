@@ -121,7 +121,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                     // "Missing on my server" also saved to its folder, when one is chosen: never part of the sync's outcome.
                     if (Wanted.isServer(job.target.provider)) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { WantedFolderExport.run(ctx) }
                     // The same list to the Trackhop server, when "Send to my Trackhop server" is on: a failure is one log line.
-                    if (Wanted.isServer(job.target.provider)) runCatching { WantedToServer.afterSync(ctx.env, store.data) }
+                    if (Wanted.isServer(job.target.provider)) try { WantedToServer.afterSync(ctx.env, store.data) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { Diagnostics.log(ctx, "server", "missing list not sent: ${e.message}") }
                     com.xlollx.songport.automation.Automation.announce(ctx, report)
                     val notable = report.added > 0 || report.removed > 0 || !report.ok
                     // A one-off transfer (a setlist to a playlist) always says how it went: its review opens from there.

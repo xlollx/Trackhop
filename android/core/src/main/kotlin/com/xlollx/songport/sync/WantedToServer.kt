@@ -41,7 +41,8 @@ object WantedToServer {
     }
 
     /** What goes: the entries not ticked as got, at most what the server takes. */
-    fun body(wants: List<Wanted.Want>): JsonObject = buildJsonObject {
+    fun body(wants: List<Wanted.Want>, device: String = ""): JsonObject = buildJsonObject {
+        if (device.isNotEmpty()) put("device", device)
         put("tracks", JsonArray(wants.filter { !it.got }.take(Wanted.MAX_IMPORT).map { w ->
             buildJsonObject {
                 put("title", w.title)
@@ -54,11 +55,11 @@ object WantedToServer {
     }
 
     /** One send to the server at [base] with [token]; never throws (cancellation aside). */
-    suspend fun send(base: String, token: String, wants: List<Wanted.Want>, http: OkHttpClient = client): Result = try {
+    suspend fun send(base: String, token: String, wants: List<Wanted.Want>, http: OkHttpClient = client, device: String = ""): Result = try {
         withContext(Dispatchers.IO) {
             val req = Request.Builder().url("${ServerLocks.normalize(base)}/api/v1/wanted/import")
                 .header("Authorization", "Bearer $token").header("Accept", "application/json")
-                .post(body(wants).toString().toRequestBody(JSON)).build()
+                .post(body(wants, device).toString().toRequestBody(JSON)).build()
             ServerAddresses.execute(http, req).use { r ->
                 val json: JsonElement = runCatching { parseJson(r.body?.string().orEmpty()) }.getOrDefault(JsonNull)
                 when {
@@ -83,7 +84,7 @@ object WantedToServer {
     suspend fun afterSync(env: Env, data: StoreData, http: OkHttpClient = client): Result? {
         if (!data.settings.wantedSendToServer) return null
         val c = ServerLocks.config(env) ?: return null
-        val r = send(c.address, c.token, Wanted.list(data, { null }), http)
+        val r = send(c.address, c.token, Wanted.list(data, { null }), http, com.xlollx.songport.data.ConfigBackup.deviceId(env).take(8))
         if (r is Result.Failed) env.log("server", "missing list not sent: ${r.why}")
         return r
     }

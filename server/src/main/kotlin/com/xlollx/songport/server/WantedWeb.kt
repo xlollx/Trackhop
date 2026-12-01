@@ -80,9 +80,10 @@ internal fun Web.apiWanted(ex: HttpExchange, method: String, rest: List<String>,
                 val artists = (o["artists"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { a -> a.isNotEmpty() } } ?: listOfNotNull(o.text("artist"))
                 com.xlollx.songport.model.Track(id = "import", title = title, artists = artists, album = o.text("album").orEmpty(), durationMs = (o["durationMs"] as? JsonPrimitive)?.longOrNull ?: 0, isrc = o.text("isrc"))
             }
-            val kept = Wanted.importFrom(env.store, "app", tracks)
+            val origin = Wanted.originOf(b.text("device"))
+            val kept = Wanted.importFrom(env.store, origin, tracks)
             WantedFolderServer.run(env)
-            json(200, buildJsonObject { put("origin", "app"); put("received", arr.size); put("kept", kept) })
+            json(200, buildJsonObject { put("origin", origin); put("received", arr.size); put("kept", kept) })
         }
         rest == listOf("wanted", "got") && method == "POST" -> {
             val b = apiJson(ex) ?: return true.also { error(400, "Send JSON: {\"ids\": [...], \"got\": true}.") }
@@ -122,7 +123,7 @@ internal fun Web.wantedPage(r: Web.Req) {
     val servers = env.store.data.jobs.filter { Wanted.isServer(it.target.provider) }
     val body = StringBuilder(notice(r))
     body.append("""<div class="card"><p class="muted">The tracks of your playlists that your own server (Navidrome, Jellyfin, Emby, Plex, Lyrion, Mopidy) does not have yet: what your syncs to it could not find, each once. Tick what you got: it leaves the list. Nothing is downloaded or bought here.</p>""")
-    if (servers.isEmpty()) {
+    if (servers.isEmpty() && env.store.data.wantedImports.isEmpty()) {
         body.append("""<p>None of your syncs goes to your own server yet.</p></div>""")
         body.append(wantedFolderCard())
         return send(r.ex, 200, page(title, body.toString()))
