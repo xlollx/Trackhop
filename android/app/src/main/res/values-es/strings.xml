@@ -3752,6 +3752,7 @@
     <string name="library_left_cloud">solo en la nube: %1$d</string>
     <string name="library_left_podcasts">pódcasts: %1$d</string>
     <string name="library_left_videos">videos: %1$d</string>
+    <string name="library_left_memos">notas de voz: %1$d</string>
     <string name="tools_wanted_show_ticked">Mostrar también las marcadas (%1$d)</string>
     <string name="auth_google_test_users">Google bloqueó el inicio de sesión porque tu Gmail no está en la lista de Usuarios de prueba de tu proyecto de Google. Abre Google Auth Platform › Audiencia, presiona “Agregar usuarios” en “Usuarios de prueba”, agrega el Gmail con el que inicias sesión, guarda y vuelve a intentarlo.</string>
     <string name="auth_google_timeout_hint">El navegador no respondió. Si Google mostró “Acceso bloqueado: no se ha completado el proceso de verificación de Google”, tu Gmail no está en la lista de Usuarios de prueba de tu proyecto de Google: abre Audiencia, presiona “Agregar usuarios” en “Usuarios de prueba”, agrégalo, guarda y vuelve a intentarlo.</string>

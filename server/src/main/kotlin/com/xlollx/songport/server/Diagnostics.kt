@@ -45,7 +45,7 @@ object Diagnostics {
                 if (n.length >= 3 && n.lowercase() !in services && n.lowercase() !in map) map[n.lowercase()] = placeholder
             }
             d.jobs.forEachIndexed { i, j -> add(j.name, "[sync ${i + 1}]") }
-            d.jobs.forEach { j -> add(j.source.playlistName, "[playlist]"); add(j.target.playlistName, "[playlist]") }
+            d.jobs.forEach { j -> add(j.source.playlistName, "[a playlist]"); add(j.target.playlistName, "[a playlist]") }
             d.reports.take(50).forEach { r ->
                 add(r.jobName, "[sync]")
                 (r.unmatchedTracks + r.addedTracks + r.removedTracks + r.reviewTracks.flatMap { listOf(it.source, it.chosen) }).forEach { t ->

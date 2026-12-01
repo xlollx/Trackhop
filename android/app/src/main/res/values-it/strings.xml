@@ -3744,6 +3744,7 @@
     <string name="library_left_cloud">solo nel cloud: %1$d</string>
     <string name="library_left_podcasts">podcast: %1$d</string>
     <string name="library_left_videos">video: %1$d</string>
+    <string name="library_left_memos">memo vocali: %1$d</string>
     <string name="tools_wanted_show_ticked">Mostra anche quelli spuntati (%1$d)</string>
     <string name="auth_google_test_users">Google ha bloccato l\'accesso perché il tuo Gmail non è nell\'elenco Utenti di test del tuo progetto Google. Apri Google Auth Platform › Pubblico, premi “Aggiungi utenti” sotto “Utenti di test”, aggiungi il Gmail con cui accedi, salva e riprova.</string>
     <string name="auth_google_timeout_hint">Nessuna risposta dal browser. Se Google ha mostrato “Accesso bloccato: il processo di verifica di Google non è stato completato”, il tuo Gmail non è nell\'elenco Utenti di test del tuo progetto Google: apri Pubblico, premi “Aggiungi utenti” sotto “Utenti di test”, aggiungilo, salva e riprova.</string>

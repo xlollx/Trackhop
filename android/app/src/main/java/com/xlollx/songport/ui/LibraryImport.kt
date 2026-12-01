@@ -206,6 +206,7 @@ object LibraryImport {
                     ItunesLibrary.Why.CLOUD -> R.string.library_left_cloud
                     ItunesLibrary.Why.PODCASTS -> R.string.library_left_podcasts
                     ItunesLibrary.Why.VIDEOS -> R.string.library_left_videos
+                    ItunesLibrary.Why.MEMOS -> R.string.library_left_memos
                 },
                 n,
             )

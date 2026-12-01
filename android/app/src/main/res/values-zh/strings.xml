@@ -3621,6 +3621,7 @@
     <string name="library_left_cloud">仅在云端：%1$d</string>
     <string name="library_left_podcasts">播客：%1$d</string>
     <string name="library_left_videos">视频：%1$d</string>
+    <string name="library_left_memos">语音备忘录: %1$d</string>
     <string name="tools_wanted_show_ticked">也显示已勾选的 (%1$d)</string>
     <string name="auth_google_test_users">Google 拦截了登录，因为您的 Gmail 不在 Google 项目的测试用户名单中。打开 Google Auth Platform › 受众群体，在“测试用户”下点击“添加用户”，添加您登录用的 Gmail，保存，然后重试。</string>
     <string name="auth_google_timeout_hint">浏览器无响应。如果 Google 显示“访问被拦截：未完成 Google 验证流程”，说明您的 Gmail 不在 Google 项目的测试用户名单中：打开受众群体，在“测试用户”下点击“添加用户”，添加后保存，然后重试。</string>

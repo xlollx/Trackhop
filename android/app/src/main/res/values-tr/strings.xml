@@ -3742,6 +3742,7 @@
     <string name="library_left_cloud">yalnızca bulutta: %1$d</string>
     <string name="library_left_podcasts">podcast\'ler: %1$d</string>
     <string name="library_left_videos">videolar: %1$d</string>
+    <string name="library_left_memos">sesli notlar: %1$d</string>
     <string name="tools_wanted_show_ticked">İşaretli olanları da göster (%1$d)</string>
     <string name="auth_google_test_users">Google, Gmail\'iniz Google projenizin Test kullanıcıları listesinde olmadığı için oturum açmayı engelledi. Google Auth Platform › Kitle bölümünü açın, “Test kullanıcıları” altındaki “Kullanıcı ekle” düğmesine basın, oturum açtığınız Gmail\'i ekleyin, kaydedin ve yeniden deneyin.</string>
     <string name="auth_google_timeout_hint">Tarayıcıdan yanıt yok. Google “Erişim engellendi: Google doğrulama sürecini tamamlamadı” mesajını gösterdiyse, Gmail\'iniz Google projenizin Test kullanıcıları listesinde değildir: Kitle bölümünü açın, “Test kullanıcıları” altındaki “Kullanıcı ekle” düğmesine basın, ekleyin, kaydedin ve yeniden deneyin.</string>

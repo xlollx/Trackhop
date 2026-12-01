@@ -3621,6 +3621,7 @@
     <string name="library_left_cloud">クラウドのみ: %1$d</string>
     <string name="library_left_podcasts">ポッドキャスト: %1$d</string>
     <string name="library_left_videos">動画: %1$d</string>
+    <string name="library_left_memos">ボイスメモ: %1$d</string>
     <string name="tools_wanted_show_ticked">チェック済みも表示 (%1$d)</string>
     <string name="auth_google_test_users">Google がサインインをブロックしたのは、あなたの Gmail があなたの Google プロジェクトの Test users リストに含まれていないためです。Google Auth Platform › Audience へ移動し、Test users の下にある Add users を押して、サインインに使用している Gmail を追加し、保存して、再度試してください。</string>
     <string name="auth_google_timeout_hint">ブラウザから返答がありません。Google が “Access blocked: has not completed the Google verification process” と表示した場合、あなたの Gmail はあなたの Google プロジェクトの Test users リストに含まれていません: Audience へ移動し、Test users の下にある Add users を押して、追加し、保存して、再度試してください。</string>

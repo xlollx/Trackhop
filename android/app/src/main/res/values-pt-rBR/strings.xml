@@ -3752,6 +3752,7 @@
     <string name="library_left_cloud">apenas na nuvem: %1$d</string>
     <string name="library_left_podcasts">podcasts: %1$d</string>
     <string name="library_left_videos">vídeos: %1$d</string>
+    <string name="library_left_memos">gravações de voz: %1$d</string>
     <string name="tools_wanted_show_ticked">Mostre também os marcados (%1$d)</string>
     <string name="auth_google_test_users">O Google bloqueou o login porque seu Gmail não está na lista de usuários de teste do seu projeto Google. Abra o Google Auth Platform › Audiência, pressione “Adicionar usuários” sob “Usuários de teste”, adicione o Gmail que você faz login com, salve e tente novamente.</string>
     <string name="auth_google_timeout_hint">Não há resposta no navegador. Se o Google mostrou “Acesso bloqueado: não completou o processo de verificação do Google”, seu Gmail não está na lista de usuários de teste do seu projeto Google: abra Audiência, pressione “Adicionar usuários” sob “Usuários de teste”, adicione, salve e tente novamente.</string>

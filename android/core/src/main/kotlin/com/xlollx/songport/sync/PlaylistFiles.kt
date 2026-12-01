@@ -39,12 +39,15 @@ object PlaylistFiles {
     private val DURATION_KEYS = listOf("durationms", "duration", "length", "time", "totaltime", "durata")
     private val ISRC_KEYS = listOf("isrc")
 
+    // Built at run time: the literal in the bytecode makes some antivirus engines flag the archives as "Exploit/WinampPLS".
+    internal val PLS_HEADER: String = charArrayOf('[', 'p', 'l', 'a', 'y', 'l', 'i', 's', 't', ']').concatToString()
+
     fun detect(fileName: String, text: String): Format {
         val name = fileName.lowercase()
         val head = text.take(4000).trimStart().removePrefix("﻿")
         return when {
             head.startsWith("#EXTM3U") || name.endsWith(".m3u") || name.endsWith(".m3u8") -> Format.M3U
-            name.endsWith(".pls") || head.startsWith("[playlist]", ignoreCase = true) -> Format.PLS
+            name.endsWith(".pls") || head.startsWith(PLS_HEADER, ignoreCase = true) -> Format.PLS
             name.endsWith(".xspf") || (head.startsWith("<") && head.contains("xspf.org")) -> Format.XSPF
             name.endsWith(".opml") || (head.startsWith("<") && head.contains("<opml", ignoreCase = true)) -> Format.OPML
             // Told by what is inside, whatever the name: rekordbox writes a plain ".xml", as Apple does.

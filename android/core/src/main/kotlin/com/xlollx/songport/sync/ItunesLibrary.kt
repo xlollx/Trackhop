@@ -17,7 +17,7 @@ class ItunesLibrary private constructor(
     val playlists: List<Playlist>,
     /**
      * Entries of the file that are not songs of the person's own files and were left out, by why:
-     * internet radio, songs only in the cloud, podcasts, videos (Track Type other than "File"). None for other formats.
+     * internet radio, songs only in the cloud, podcasts, videos, voice memos (Track Type other than "File", or a voice memo). None for other formats.
      */
     val leftOutWhy: LeftOut = LeftOut(),
 ) {
@@ -25,11 +25,11 @@ class ItunesLibrary private constructor(
     val leftOut: Int get() = leftOutWhy.total
 
     /** What an import left out of a library, by why (#103): said when the import ends. */
-    data class LeftOut(val radio: Int = 0, val cloud: Int = 0, val podcasts: Int = 0, val videos: Int = 0) {
-        val total: Int get() = radio + cloud + podcasts + videos
+    data class LeftOut(val radio: Int = 0, val cloud: Int = 0, val podcasts: Int = 0, val videos: Int = 0, val memos: Int = 0) {
+        val total: Int get() = radio + cloud + podcasts + videos + memos
 
         /** Each reason with its count, the ones with none left out. */
-        val parts: List<Pair<Why, Int>> get() = listOf(Why.RADIO to radio, Why.CLOUD to cloud, Why.PODCASTS to podcasts, Why.VIDEOS to videos).filter { it.second > 0 }
+        val parts: List<Pair<Why, Int>> get() = listOf(Why.RADIO to radio, Why.CLOUD to cloud, Why.PODCASTS to podcasts, Why.VIDEOS to videos, Why.MEMOS to memos).filter { it.second > 0 }
 
         /** In English, as Desktop and Docker say it; null when nothing was left out. */
         fun text(): String? = if (total == 0) null else
@@ -41,10 +41,11 @@ class ItunesLibrary private constructor(
             Why.CLOUD -> copy(cloud = cloud + 1)
             Why.PODCASTS -> copy(podcasts = podcasts + 1)
             Why.VIDEOS -> copy(videos = videos + 1)
+            Why.MEMOS -> copy(memos = memos + 1)
         }
     }
 
-    enum class Why(val english: String) { RADIO("internet radio"), CLOUD("only in the cloud"), PODCASTS("podcasts"), VIDEOS("videos") }
+    enum class Why(val english: String) { RADIO("internet radio"), CLOUD("only in the cloud"), PODCASTS("podcasts"), VIDEOS("videos"), MEMOS("voice memos") }
 
     /**
      * A song of the file; [rating] and [albumRating] in stars (0 = none, 1..5), set by hand in iTunes;
@@ -225,6 +226,8 @@ class ItunesLibrary private constructor(
         private fun skipped(f: Map<String, String>): Why? {
             if (f["Podcast"] == "true") return Why.PODCASTS
             if (f["Movie"] == "true" || f["TV Show"] == "true" || f["Music Video"] == "true" || f["Has Video"] == "true") return Why.VIDEOS
+            // iPhone voice memos synced into the library: Kind or Genre "Voice Memo", nothing looser (a real song is never dropped).
+            if (f["Kind"]?.trim().equals("Voice Memo", ignoreCase = true) || f["Genre"]?.trim().equals("Voice Memo", ignoreCase = true)) return Why.MEMOS
             val type = f["Track Type"]?.trim()
             if (type != null) return when {
                 type.equals("File", ignoreCase = true) -> null

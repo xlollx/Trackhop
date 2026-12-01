@@ -202,6 +202,20 @@ class ItunesLibraryTest {
       <key>$id</key>
       <dict><key>Track ID</key><integer>$id</integer><key>Name</key><string>$name</string><key>Artist</key><string>X</string>$extra</dict>"""
 
+    @Test fun voiceMemosAreLeftOutButSongsAreNot() {
+        val file = "<key>Track Type</key><string>File</string><key>Location</key><string>file:///m/a.mp3</string>"
+        val xml = """<plist version="1.0"><dict><key>Tracks</key><dict>
+            ${typed(1, "Song", file)}
+            ${typed(2, "iPhone – 3 Mar 2020", "$file<key>Genre</key><string>Voice Memo</string>")}
+            ${typed(3, "iPhone – 4 Mar 2020", "$file<key>Kind</key><string>Voice Memo</string>")}
+            ${typed(4, "Voice Memo Blues", "$file<key>Genre</key><string>Blues</string><key>Kind</key><string>MPEG audio file</string>")}
+            </dict><key>Playlists</key><array>${playlist("Mine", listOf(1, 2, 3, 4))}</array></dict></plist>"""
+        val lib = ItunesLibrary.read(xml)
+        assertEquals(listOf("Song", "Voice Memo Blues"), lib.asOneList().map { it.title })
+        assertEquals(ItunesLibrary.LeftOut(memos = 2), lib.leftOutWhy)
+        assertEquals("2 entries were left out, as they are not songs in your files: voice memos: 2.", lib.leftOutWhy.text())
+    }
+
     @Test fun onlySongsInFilesAreKeptAndTheRestIsCounted() {
         val xml = """<plist version="1.0"><dict><key>Tracks</key><dict>
             ${typed(1, "Song", "<key>Track Type</key><string>File</string><key>Location</key><string>file:///m/a.mp3</string>")}

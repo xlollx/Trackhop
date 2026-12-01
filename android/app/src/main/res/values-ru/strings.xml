@@ -3990,6 +3990,7 @@
     <string name="library_left_cloud">только в облаке: %1$d</string>
     <string name="library_left_podcasts">подкасты: %1$d</string>
     <string name="library_left_videos">видео: %1$d</string>
+    <string name="library_left_memos">голосовые заметки: %1$d</string>
     <string name="tools_wanted_show_ticked">Показывать отмеченные тоже (%1$d)</string>
     <string name="auth_google_test_users">Google заблокировал вход, так как ваш Gmail не в списке тестовых пользователей вашего проекта Google. Откройте Google Auth Platform › Audience, нажмите «Add users» под «Test users», добавьте свой Gmail, сохраните и попробуйте снова.</string>
     <string name="auth_google_timeout_hint">Нет ответа от браузера. Если Google показал «Access blocked: has not completed the Google verification process», ваш Gmail не в списке тестовых пользователей вашего проекта Google: откройте Audience, нажмите «Add users» под «Test users», добавьте его, сохраните и попробуйте снова.</string>

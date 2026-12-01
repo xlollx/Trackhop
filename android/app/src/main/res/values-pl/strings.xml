@@ -3992,6 +3992,7 @@
     <string name="library_left_cloud">tylko w chmurze: %1$d</string>
     <string name="library_left_podcasts">podcasty: %1$d</string>
     <string name="library_left_videos">wideo: %1$d</string>
+    <string name="library_left_memos">notatki głosowe: %1$d</string>
     <string name="tools_wanted_show_ticked">Pokaż też zaznaczone (%1$d)</string>
     <string name="auth_google_test_users">Google zablokowało logowanie, bo Twój Gmail nie jest na liście Użytkowników testowych w Twoim projekcie Google. Otwórz Platformę uwierzytelniania Google › Odbiorcy, naciśnij „Dodaj użytkowników” pod „Użytkownikami testowymi”, dodaj Gmail, którym się logujesz, zapisz i spróbuj ponownie.</string>
     <string name="auth_google_timeout_hint">Brak odpowiedzi z przeglądarki. Jeśli Google wyświetliło „Dostęp zablokowany: nie ukończono procesu weryfikacji Google”, Twój Gmail nie jest na liście Użytkowników testowych w Twoim projekcie Google: otwórz Odbiorców, naciśnij „Dodaj użytkowników” pod „Użytkownikami testowymi”, dodaj go, zapisz i spróbuj ponownie.</string>

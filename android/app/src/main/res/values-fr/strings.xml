@@ -3752,6 +3752,7 @@
     <string name="library_left_cloud">uniquement dans le cloud : %1$d</string>
     <string name="library_left_podcasts">podcasts : %1$d</string>
     <string name="library_left_videos">vidéos : %1$d</string>
+    <string name="library_left_memos">mémos vocaux: %1$d</string>
     <string name="tools_wanted_show_ticked">Affiche aussi les cochés (%1$d)</string>
     <string name="auth_google_test_users">Google a bloqué la connexion parce que ton Gmail n\'est pas dans la liste des utilisateurs test de ton projet Google. Ouvre Google Auth Platform › Audience, clique sur “Ajouter des utilisateurs” sous “Utilisateurs test”, ajoute le Gmail que tu utilises pour te connecter, sauvegarde, puis réessaye.</string>
     <string name="auth_google_timeout_hint">Pas de réponse du navigateur. Si Google a affiché “Accès bloqué : la vérification Google n\'est pas terminée”, ton Gmail n\'est pas dans la liste des utilisateurs test de ton projet Google : ouvre Audience, clique sur “Ajouter des utilisateurs” sous “Utilisateurs test”, ajoute-le, sauvegarde, puis réessaye.</string>

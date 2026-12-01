@@ -8,6 +8,8 @@ import org.junit.Test
 class PlaylistFilesTest {
 
     @Test fun detectsFormats() {
+        assertEquals("[playlist]", PlaylistFiles.PLS_HEADER)
+        assertEquals(PlaylistFiles.Format.PLS, PlaylistFiles.detect("x", "[Playlist]\nFile1=a.mp3\n"))
         assertEquals(PlaylistFiles.Format.M3U, PlaylistFiles.detect("a.m3u8", "#EXTM3U\n"))
         assertEquals(PlaylistFiles.Format.M3U, PlaylistFiles.detect("boh", "#EXTM3U\n#EXTINF:1,a\n"))
         assertEquals(PlaylistFiles.Format.ITUNES_XML, PlaylistFiles.detect("Libreria.xml", "<?xml version=\"1.0\"?>\n<!DOCTYPE plist>\n<plist version=\"1.0\">"))

@@ -3620,6 +3620,7 @@
     <string name="library_left_cloud">클라우드 전용: %1$d</string>
     <string name="library_left_podcasts">팟캐스트: %1$d</string>
     <string name="library_left_videos">비디오: %1$d</string>
+    <string name="library_left_memos">음성 메모: %1$d</string>
     <string name="tools_wanted_show_ticked">찍힌 것도 보여 주세요 (%1$d)</string>
     <string name="auth_google_test_users">Google에서 사인인 시도가 차단되었습니다. Gmail이 Google 프로젝트의 Test users 목록에 포함되어 있지 않아요. Google Auth Platform > Audience 로 이동해 “Add users” 아래 “Test users”에 Gmail을 추가하고 저장한 뒤 다시 시도하세요.</string>
     <string name="auth_google_timeout_hint">브라우저가 응답하지 않았습니다. Google에서 “Access blocked: has not completed the Google verification process”가 표시되었다면, Gmail이 Google 프로젝트의 Test users 목록에 포함되어 있지 않아요. Audience 로 이동해 “Test users” 아래 “Add users”를 눌러, 추가하고 저장한 뒤 다시 시도하세요.</string>
