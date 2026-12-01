@@ -354,23 +354,31 @@ object Matcher {
     /** One act whose name reads as several ("Of Mice & Men", "Simon & Garfunkel", "Mumford & Sons"): never split. */
     fun oneAct(name: String): Boolean = normalizeArtist(name) in BANDS
 
+    /** An "&", "+" or "and" before a name that starts with "the": a band ("Bob Marley & The Wailers", "Florence + the Machine"). */
+    private val BAND_JOIN = Regex("""\s*(?:&|\+|and)\s*""", RegexOption.IGNORE_CASE)
+
     /**
-     * [field] split where [separators] says, except where the pieces together are [oneAct]: "Of Mice
-     * & Men, Bring Me the Horizon" is two names, not three. Blank pieces are left out.
+     * [field] split where [separators] says, except where the pieces together are [oneAct] or the
+     * next one is a band's "& The …" ("Nick Cave & The Bad Seeds"): "Of Mice & Men, Bring Me the
+     * Horizon" is two names, not three. Blank pieces are left out.
      */
     fun splitArtists(field: String, separators: Regex): List<String> {
         val pieces = ArrayList<IntRange>()
+        val seps = ArrayList<String>()
         var from = 0
         for (m in separators.findAll(field)) {
             if (m.range.isEmpty()) continue
             pieces += from until m.range.first
+            seps += m.value
             from = m.range.last + 1
         }
         pieces += from until field.length
+        fun piece(k: Int) = field.substring(pieces[k].first, pieces[k].last + 1)
         val out = ArrayList<String>()
         var i = 0
         while (i < pieces.size) {
-            val j = (pieces.size - 1 downTo i + 1).firstOrNull { j -> oneAct(field.substring(pieces[i].first, pieces[j].last + 1)) } ?: i
+            var j = (pieces.size - 1 downTo i + 1).firstOrNull { j -> oneAct(field.substring(pieces[i].first, pieces[j].last + 1)) } ?: i
+            while (j + 1 < pieces.size && BAND_JOIN.matches(seps[j]) && piece(j + 1).trimStart().startsWith("the ", ignoreCase = true)) j++
             out += field.substring(pieces[i].first, pieces[j].last + 1).trim()
             i = j + 1
         }
@@ -690,7 +698,8 @@ object Matcher {
         if (byConsonants) score = minOf(score, REVIEW_THRESHOLD - 0.01)
         if (policy.fileNames && score < 1.0) fileTitles(c.track.title, s.track.title).takeIf { it.isNotEmpty() && fileNameSafe(s, c) }?.let { titles ->
             val plain = policy.copy(fileNames = false)
-            for (t in titles) score = max(score, scoreN(s, norm(c.track.copy(title = t)), plain))
+            // Only a title that is then the source's own: "7 Rings" never becomes "Rings" for a song called so.
+            for (t in titles) norm(c.track.copy(title = t)).takeIf { asPart(it.title, s.title) == asPart(s.title, it.title) }?.let { score = max(score, scoreN(s, it, plain)) }
         }
         return score
     }
@@ -729,7 +738,8 @@ object Matcher {
      * file's name (files without tags): without its track number ("06 In the End" → "In the End"),
      * and without iTunes' " 1" of a second copy, unless the source's [srcTitle] ends in it too.
      * Empty when it has neither. Only tried where the artist, the album and the length agree
-     * ([fileNameSafe]): "7 Rings", "22", "1999" and "99 Problems" stay what they are.
+     * ([fileNameSafe]) and the title left is the source's own: "7 Rings", "22", "1999" and "99
+     * Problems" stay what they are.
      */
     internal fun fileTitles(title: String, srcTitle: String): List<String> {
         val t = title.trim()

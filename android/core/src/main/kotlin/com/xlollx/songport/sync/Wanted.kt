@@ -407,26 +407,30 @@ object Wanted {
         val known = lidarr(wants)
         val ids = known.mapTo(HashSet()) { it.jsonObject["MusicBrainzId"]?.jsonPrimitive?.content.orEmpty() }
         val names = known.mapTo(HashSet()) { Matcher.normalizeArtist(it.jsonObject["ArtistName"]?.jsonPrimitive?.content.orEmpty()) }
-        // Each artist once, with the albums of their entries.
+        // Each artist once, with the albums of their entries. The name as the source wrote it is asked
+        // first ("Nick Cave & The Bad Seeds", never "Nick Cave"), its first name only when it is not one.
         val missing = LinkedHashMap<String, Pair<String, MutableSet<String>>>()
         for (w in wants) {
             if (w.artistMbids.isNotEmpty()) continue
-            val first = w.artists.firstOrNull()?.trim().orEmpty()
-            val name = Matcher.primaryArtist(first) ?: first
+            val name = w.artists.firstOrNull()?.trim().orEmpty()
             val n = Matcher.normalizeArtist(name)
-            if (n.isBlank() || n in names) continue
+            if (n.isBlank() || n in names || Matcher.primaryArtist(name)?.let { Matcher.normalizeArtist(it) in names } == true) continue
             missing.getOrPut(n) { name to LinkedHashSet() }.second.apply { if (w.album.isNotBlank()) add(w.album) }
         }
         val extra = ArrayList<JsonObject>()
         var leftOut = 0
-        for ((name, albums) in missing.values) {
-            val id = if (!lookUp || System.currentTimeMillis() > until) null else try {
-                MusicBrainz.artistByName(env, name, albums)
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                null
-            }
+        suspend fun ask(name: String, albums: Set<String>): String? = if (!lookUp || System.currentTimeMillis() > until) null else try {
+            MusicBrainz.artistByName(env, name, albums)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+        for ((whole, albums) in missing.values) {
+            var name = whole
+            var id = ask(whole, albums)
+            val first = if (id == null) Matcher.primaryArtist(whole) else null
+            if (first != null) { name = first; id = ask(first, albums) }
             if (id == null) { leftOut++; continue }
             if (ids.add(id)) extra += buildJsonObject { put("MusicBrainzId", id); put("ArtistName", name) }
         }

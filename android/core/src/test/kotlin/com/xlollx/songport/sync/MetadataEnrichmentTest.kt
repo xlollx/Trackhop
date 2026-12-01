@@ -253,4 +253,29 @@ class MetadataEnrichmentTest {
         assertTrue(noAlbum.json.isEmpty())
         assertEquals(1, noAlbum.leftOut)
     }
+
+    /** 9e: the band as the source wrote it is asked first ("Nick Cave & The Bad Seeds", not "Nick Cave"); several names fall back to the first. */
+    @Test fun lidarrAsksTheWholeNameBeforeItsFirstName() = runBlocking {
+        val cave = "aaaaaaaa-0000-0000-0000-000000000003"
+        val seeds = "aaaaaaaa-0000-0000-0000-000000000004"
+        val daft = "aaaaaaaa-0000-0000-0000-000000000005"
+        val asked = Collections.synchronizedList(ArrayList<String>())
+        musicBrainz = { path, query ->
+            if (path == "/ws/2/artist") asked += query.substringAfter("artist:").substringBefore("&fmt")
+            when {
+                path != "/ws/2/artist" -> 404 to "{}"
+                query.contains("Bad Seeds") -> 200 to """{"artists":[{"id":"$seeds","name":"Nick Cave & The Bad Seeds","score":100},{"id":"$cave","name":"Nick Cave","score":90}]}"""
+                query.contains("Pharrell") -> 200 to """{"artists":[{"id":"$daft","name":"Daft Punk","score":80}]}"""
+                query.contains("Daft Punk") -> 200 to """{"artists":[{"id":"$daft","name":"Daft Punk","score":100}]}"""
+                else -> 200 to """{"artists":[]}"""
+            }
+        }
+        val out = Wanted.lidarr(env, listOf(want("Nick Cave & The Bad Seeds"), want("Daft Punk & Pharrell Williams"), want("Of Mice & Men")))
+        val names = out.json.associate { it.jsonObject["MusicBrainzId"]!!.jsonPrimitive.content to it.jsonObject["ArtistName"]!!.jsonPrimitive.content }
+        assertEquals(mapOf(seeds to "Nick Cave & The Bad Seeds", daft to "Daft Punk"), names)
+        assertEquals(1, out.leftOut)
+        // The band was never asked by half its name.
+        assertTrue(asked.toString(), asked.none { it.contains("Of Mice") && !it.contains("Men") })
+        assertFalse(asked.toString(), asked.any { it.trim('"') == "Nick Cave" })
+    }
 }
