@@ -4009,4 +4009,13 @@
     </string-array>
     <string name="setup_long_way_show">Dłuższa droga (7 kroków, jak wcześniej)</string>
     <string name="setup_long_way_hide">Ukryj dłuższą drogę</string>
+    <string name="wanted_folder_title">Zapisuj też w folderze</string>
+    <string name="wanted_folder_desc">Po każdej synchronizacji, która zmienia listę, Trackhop zapisuje te pliki na nowo w wybranym folderze (telefon, Syncthing, Nextcloud, udział SMB…), aby łatwiej je zaimportować. Plik, którego Trackhop nie utworzył, nigdy nie jest nadpisywany.</string>
+    <string name="wanted_folder_none">Nie wybrano folderu</string>
+    <string name="wanted_folder_pick">Wybierz folder</string>
+    <string name="wanted_folder_per_sync">Także jeden plik na synchronizację</string>
+    <string name="wanted_folder_stop">Przestań zapisywać w tym folderze</string>
+    <string name="wanted_folder_lost">Folder jest już niedostępny: został usunięty albo Trackhop utracił do niego dostęp. Wybierz go ponownie. Twoje synchronizacje nie są dotknięte.</string>
+    <string name="wanted_folder_foreign">Pominięto, Trackhop go nie utworzył: %1$s. Zmień nazwę lub usuń go, a zostanie zapisany.</string>
+    <string name="wanted_folder_failed">Nie udało się zapisać listy w folderze: %1$s</string>
 </resources>

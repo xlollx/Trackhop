@@ -4007,4 +4007,13 @@
     </string-array>
     <string name="setup_long_way_show">Длинный путь (7 шагов, как раньше)</string>
     <string name="setup_long_way_hide">Скрыть длинный путь</string>
+    <string name="wanted_folder_title">Сохранять также в папку</string>
+    <string name="wanted_folder_desc">После каждой синхронизации, меняющей список, Trackhop заново записывает эти файлы в выбранную вами папку (телефон, Syncthing, Nextcloud, сетевая папка SMB…), чтобы их было проще импортировать. Файл, созданный не Trackhop, никогда не перезаписывается.</string>
+    <string name="wanted_folder_none">Папка не выбрана</string>
+    <string name="wanted_folder_pick">Выбрать папку</string>
+    <string name="wanted_folder_per_sync">Ещё и по файлу на синхронизацию</string>
+    <string name="wanted_folder_stop">Больше не сохранять в эту папку</string>
+    <string name="wanted_folder_lost">Папка больше недоступна: она удалена или Trackhop потерял к ней доступ. Выберите её снова. Ваши синхронизации не затронуты.</string>
+    <string name="wanted_folder_foreign">Не тронут, Trackhop его не создавал: %1$s. Переименуйте или удалите его, и он будет записан.</string>
+    <string name="wanted_folder_failed">Не удалось сохранить список в папку: %1$s</string>
 </resources>

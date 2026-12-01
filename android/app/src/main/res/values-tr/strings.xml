@@ -3759,4 +3759,13 @@
     </string-array>
     <string name="setup_long_way_show">Uzun yol (7 adım, eskisi gibi)</string>
     <string name="setup_long_way_hide">Uzun yolu gizle</string>
+    <string name="wanted_folder_title">Ayrıca bir klasöre kaydet</string>
+    <string name="wanted_folder_desc">Listeyi değiştiren her senkronizasyondan sonra Trackhop bu dosyaları seçtiğin klasöre (telefon, Syncthing, Nextcloud, SMB paylaşımı…) yeniden yazar; böylece içe aktarmak kolaylaşır. Trackhop\'un oluşturmadığı bir dosyanın üzerine asla yazılmaz.</string>
+    <string name="wanted_folder_none">Klasör seçilmedi</string>
+    <string name="wanted_folder_pick">Klasör seç</string>
+    <string name="wanted_folder_per_sync">Her senkronizasyon için ayrı dosya da</string>
+    <string name="wanted_folder_stop">Bu klasöre kaydetmeyi durdur</string>
+    <string name="wanted_folder_lost">Klasöre artık ulaşılamıyor: silinmiş ya da Trackhop erişimini kaybetmiş. Yeniden seç. Senkronizasyonların etkilenmez.</string>
+    <string name="wanted_folder_foreign">Dokunulmadı, Trackhop oluşturmadı: %1$s. Adını değiştir ya da sil, yazılsın.</string>
+    <string name="wanted_folder_failed">Liste klasöre kaydedilemedi: %1$s</string>
 </resources>

@@ -31,6 +31,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     private val slots = Semaphore(MAX_PARALLEL)
     /** A scheduled sync that found no network is tried again sooner than its next interval. */
     private val retryAt = ConcurrentHashMap<String, Long>()
+    private val wantedFolderAtStart = java.util.concurrent.atomic.AtomicBoolean(false)
 
     /**
      * Since when the server has had no internet, as its last runs found ([com.xlollx.songport.model.SyncReport.offline]);
@@ -96,6 +97,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             )
             Api.notify(env, job, report)
             Api.notifyWanted(env, job, engine.wantedAdded)
+            // The list saved to its folder, when one is set: after the sync's own end, never part of its outcome.
+            WantedFolderServer.run(env)
             // The channels the person set up (core's Notify): in the background, never failing the run.
             if (env.may(Permissions.API)) Notify.afterRun(env, job, report)
             // No internet, or a service out of reach: tried again sooner than the next interval (a sync
@@ -246,6 +249,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         }
         // Each multi sync due: as one batch, its syncs one after the other (the app's group run).
         guarded("multi syncs") { dueGroups(now).forEach { g -> guarded(g.name) { beginGroup(g) } } }
+        // "Also save to a folder": once at startup (the folder may have been changed or emptied while stopped).
+        if (wantedFolderAtStart.compareAndSet(false, true)) guarded("wanted folder") { WantedFolderServer.run(env) }
         // The backup schedule (Tools › Full backup), as the app's BackupWorker.
         guarded("backup") {
             if (Backups.isDue(env, now)) Tasks.start(Backups.TITLE, "/tools/backup", { env.log("backup", it) }, env.owner) { t -> Backups.run(env) { t.progress = it } }

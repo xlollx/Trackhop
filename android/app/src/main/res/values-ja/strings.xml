@@ -3638,4 +3638,13 @@
     </string-array>
     <string name="setup_long_way_show">長い手順（7 ステップ、従来の方法）</string>
     <string name="setup_long_way_hide">長い手順を閉じる</string>
+    <string name="wanted_folder_title">フォルダにも保存</string>
+    <string name="wanted_folder_desc">リストが変わる同期のたびに、Trackhop はこれらのファイルを選んだフォルダ(端末、Syncthing、Nextcloud、SMB 共有など)に書き直します。取り込みが楽になります。Trackhop が作っていないファイルは上書きしません。</string>
+    <string name="wanted_folder_none">フォルダ未選択</string>
+    <string name="wanted_folder_pick">フォルダを選ぶ</string>
+    <string name="wanted_folder_per_sync">同期ごとのファイルも作る</string>
+    <string name="wanted_folder_stop">このフォルダへの保存をやめる</string>
+    <string name="wanted_folder_lost">フォルダにアクセスできません。削除されたか、Trackhop がアクセス権を失いました。もう一度選んでください。同期には影響しません。</string>
+    <string name="wanted_folder_foreign">手を付けませんでした(Trackhop が作ったものではありません):%1$s。名前を変えるか削除すると書き込まれます。</string>
+    <string name="wanted_folder_failed">リストをフォルダに保存できませんでした:%1$s</string>
 </resources>

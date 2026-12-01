@@ -34,6 +34,37 @@ since when. Nothing is looked up for the list itself: it is made from what the s
 
 Trackhop downloads and buys nothing: what you do with the list is up to you.
 
+## Save the list to a folder, by itself
+
+On [Desktop](desktop) and [Docker](docker), **Tools › Missing on my server › Also save to a folder**
+keeps the list up to date in a folder of the server, so Lidarr, a downloader or an importer finds it
+there without you downloading it by hand. Choose the folder, the formats (CSV, M3U, text, JSON, Lidarr
+list) and, if you like, **one file per sync** too. The files are rewritten after every sync that
+changes the list, when you tick a song, and when Trackhop starts, always whole (written beside, then
+renamed), and only when their content changed.
+
+- Fixed names: `trackhop-missing.csv`, `.m3u`, `.txt`, `.json` and `trackhop-missing-lidarr.json`; with
+  one file per sync, `trackhop-missing-sync-NAME.csv` and so on.
+- Trackhop **never overwrites a file it did not make**: if the folder already has one with such a name, it
+  is left alone and the page says so. A file Trackhop made for a format you switch off is removed.
+- The folder must exist and be writable by Trackhop. On a server shared by several people, it is for
+  those allowed to use *Folders on the server* (Users page).
+- With Docker, mount a volume for it, for example in `docker-compose.yml`:
+
+  ```yaml
+  volumes:
+    - ./trackhop-data:/data
+    - /srv/music-lists:/lists   # the folder Lidarr or your importer reads
+  ```
+
+  and write `/lists` in the folder field. The same setting is `wantedFolder`, `wantedFolderFormats` and
+  `wantedFolderPerSync` in the [API](docker#api) (`PATCH /api/v1/settings`), `trackhop settings set` and the
+  MCP tool `change_setting`.
+- In the app, **Tools › Missing on my server › Save to a folder** does the same without a Trackhop server:
+  pick a folder with Android's picker (a folder on the phone, Syncthing, Nextcloud, an SMB share) and the
+  files are rewritten after every sync. If the app loses access to the folder, it tells you in a
+  notification; syncs are never affected.
+
 ## Match more of what you have
 
 If your files carry **MusicBrainz tags** (written by MusicBrainz Picard or beets), Trackhop matches

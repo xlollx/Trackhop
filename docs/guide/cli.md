@@ -186,7 +186,7 @@ shows); a `<playlist>` its name or id.
 |---|---|
 | `trackhop status` | Version, syncs, what is running. |
 | `trackhop stats` | Your numbers: tracks moved, time saved, busiest route, top artists. |
-| `trackhop settings`, `settings set <key> <value>` | The settings: `theme` (`system`, `light`, `dark`), `backupSchedule` (`manual`, `daily`, `weekly`), `backupFolder`, `updatesCheck`. |
+| `trackhop settings`, `settings set <key> <value>` | The settings: `theme` (`system`, `light`, `dark`), `backupSchedule` (`manual`, `daily`, `weekly`), `backupFolder`, `wantedFolder`, `wantedFolderFormats` (`csv,m3u,text,json,lidarr`), `wantedFolderPerSync`, `updatesCheck`. |
 | `trackhop tasks`, `trackhop task <id>` | The background tasks (backups, duplicates) and one of them. |
 | `trackhop log` | The server's last log lines (`--lines N`); the admin's only on a shared server. |
 | `trackhop diagnostics` | A report for asking for help: version, system, services, syncs, the last runs and the log, without secrets. `--since 24h` (or `90m`, `7d`, `2w`), `--names` keeps the names of syncs, playlists and tracks, `--out <file>` saves it. The admin's. |
