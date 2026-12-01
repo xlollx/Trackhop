@@ -107,23 +107,33 @@ class SpotifyWebClient(private val host: Host) {
         val clientId = p.clientId
         val version = p.clientVersion ?: host.get("appVersion") ?: DEFAULT_APP_VERSION
         val deviceId = WebHost.cookieValue(cookies(), "sp_t") ?: host.get("deviceId") ?: java.util.UUID.randomUUID().toString().replace("-", "").also { host.put("deviceId", it) }
-        val body = jsonObj(
-            "client_data" to jsonObj(
-                "client_version" to version,
-                "client_id" to clientId,
-                "js_sdk_data" to jsonObj(
-                    "device_brand" to "unknown", "device_model" to "unknown", "os" to "windows", "os_version" to "NT 10.0",
-                    "device_id" to deviceId, "device_type" to "computer",
+        fun ask(id: String): Triple<Int, String, JsonElement> {
+            val body = jsonObj(
+                "client_data" to jsonObj(
+                    "client_version" to version,
+                    "client_id" to id,
+                    "js_sdk_data" to jsonObj(
+                        "device_brand" to "unknown", "device_model" to "unknown", "os" to "windows", "os_version" to "NT 10.0",
+                        "device_id" to deviceId, "device_type" to "computer",
+                    ),
                 ),
-            ),
-        )
-        val req = Request.Builder().url("https://clienttoken.spotify.com/v1/clienttoken")
-            .post(body.toString().toRequestBody(JSON))
-            .header("Accept", "application/json").header("Content-Type", "application/json")
-            .header("User-Agent", host.userAgent).header("Origin", "https://open.spotify.com").header("Referer", "https://open.spotify.com/").build()
-        var status = 0
-        var raw = ""
-        val j = http.newCall(req).execute().use { r -> status = r.code; raw = r.body?.string() ?: ""; runCatching { parseJson(raw) }.getOrDefault(JsonNull) }
+            )
+            val req = Request.Builder().url("https://clienttoken.spotify.com/v1/clienttoken")
+                .post(body.toString().toRequestBody(JSON))
+                .header("Accept", "application/json").header("Content-Type", "application/json")
+                .header("User-Agent", host.userAgent).header("Origin", "https://open.spotify.com").header("Referer", "https://open.spotify.com/").build()
+            return http.newCall(req).execute().use { r ->
+                val raw = r.body?.string() ?: ""
+                Triple(r.code, raw, runCatching { parseJson(raw) }.getOrDefault(JsonNull))
+            }
+        }
+        var (status, raw, j) = ask(clientId)
+        // 400 with an empty body is how Spotify answers an unknown client id (11/2026 logs, reproduced): the id read
+        // from the page can be missing or not the player's; the player's own, known one is tried before giving up.
+        if (j["granted_token"]["token"].str == null && status == 400 && clientId != WEB_PLAYER_CLIENT_ID) {
+            BridgeNet.log("spotify", "client token: the page's client id was refused (HTTP 400), trying the player's known one")
+            ask(WEB_PLAYER_CLIENT_ID).let { status = it.first; raw = it.second; j = it.third }
+        }
         val token = j["granted_token"]["token"].str
         if (token == null) {
             // What came back instead, for the diagnostics log: the status, the answer's type and the
