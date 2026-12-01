@@ -21,4 +21,22 @@ class NotificationsSummaryTest {
             Notifications.summaryParts(report(added = 321, notAdded = 1776, notFound = 17)),
         )
     }
+
+    private fun job(playlist: String, name: String, mirror: Boolean = true, follows: Boolean = false) = com.xlollx.songport.model.SyncJob(
+        id = "j", name = name, source = com.xlollx.songport.model.PlaylistRef("spotify", playlist, name), target = com.xlollx.songport.model.PlaylistRef("tidal", "t", "t"),
+        mirrorRemovals = mirror, followsChanges = follows,
+    )
+
+    /** #94: "Removals waiting" on a Blend or a daylist carries the one-tap "source renews itself"; nowhere else. */
+    @Test fun heldRemovalsOfASourceThatRenewsItselfOfferTheSwitch() {
+        val held = SyncReport("r", "j", "Blend", 0, 0, heldBack = 12)
+        assertEquals(true, Notifications.offersFollows(job("37i9dQZF1E39abc", "Blend"), held))
+        assertEquals(true, Notifications.offersFollows(job("x", "daylist • calm tuesday"), held))
+        // Nothing waits, already on, not mirroring, an ordinary playlist, no sync: no button.
+        assertEquals(false, Notifications.offersFollows(job("37i9dQZF1E39abc", "Blend"), held.copy(heldBack = 0)))
+        assertEquals(false, Notifications.offersFollows(job("37i9dQZF1E39abc", "Blend", follows = true), held))
+        assertEquals(false, Notifications.offersFollows(job("37i9dQZF1E39abc", "Blend", mirror = false), held))
+        assertEquals(false, Notifications.offersFollows(job("abc", "Road trip"), held))
+        assertEquals(false, Notifications.offersFollows(null, held))
+    }
 }

@@ -4039,4 +4039,10 @@
     <string name="tools_wanted_none_ticked">Пока ничего не отмечено. Отметьте трек, когда он у вас появится, и он будет показан здесь.</string>
     <string name="greeting_holidays">С праздниками от Trackhop</string>
     <string name="greeting_new_year">С Новым годом от Trackhop</string>
+    <string name="to_fix_returned_nothing">%1$s ничего не вернул</string>
+    <string name="saved_matches_export">Экспорт в CSV (%1$s)</string>
+    <string name="saved_matches_exporting">Экспорт… %1$s из %2$s</string>
+    <string name="saved_matches_export_done">Сохранённые совпадения экспортированы: %1$s строк</string>
+    <string name="saved_matches_export_cancelled">Экспорт отменён</string>
+    <string name="notif_follows_action">Включить: источник обновляется сам</string>
 </resources>

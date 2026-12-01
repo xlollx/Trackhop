@@ -119,11 +119,11 @@ object SavedMatches {
     }
 
     /** [trackId] of the target is the song: every sync between the two services uses it from now on. */
-    fun choose(store: FileStore, e: Entry, trackId: String, now: Long = System.currentTimeMillis()) = store.update { d ->
+    fun choose(store: FileStore, e: Entry, trackId: String, now: Long = System.currentTimeMillis(), chosen: Track? = null, source: Track? = null) = store.update { d ->
         val key = FileStore.cacheKey(e.source, e.sourceId, e.target)
         d.copy(
             matchCache = d.matchCache - e.keys + (key to trackId), missCache = d.missCache - e.keys, ignoredTracks = d.ignoredTracks - e.keys,
-            reviewDecisions = ReviewDecisions.bounded(d.reviewDecisions - e.keys + (key to ReviewDecision(DecisionKind.MATCH, trackId, now))),
+            reviewDecisions = ReviewDecisions.bounded(d.reviewDecisions - e.keys + (key to ReviewDecision(DecisionKind.MATCH, trackId, now, Named.of(source), Named.of(chosen)))),
             jobs = unignored(d, e),
         )
     }
@@ -148,6 +148,16 @@ object SavedMatches {
             r.reviewTracks.forEach { out.putIfAbsent(nameKey(src, it.source.id), it.source); out.putIfAbsent(nameKey(dst, it.chosen.id), it.chosen) }
             r.unmatchedTracks.forEach { out.putIfAbsent(nameKey(src, it.id), it) }
             (r.addedTracks + r.removedTracks + r.suggestions.values).forEach { out.putIfAbsent(nameKey(dst, it.id), it) }
+        }
+        // The names kept with the choices come last: a track a report names keeps the report's.
+        for ((raw, dec) in d.reviewDecisions) {
+            val colon = raw.indexOf(':')
+            val arrow = raw.lastIndexOf('>')
+            if (colon <= 0 || arrow <= colon + 1) continue
+            val srcId = raw.substring(colon + 1, arrow)
+            dec.source?.let { out.putIfAbsent(nameKey(FileStore.family(raw.substring(0, colon)), srcId), it.track(srcId)) }
+            val to = dec.track
+            if (to != null) dec.chosen?.let { out.putIfAbsent(nameKey(FileStore.family(raw.substring(arrow + 1)), to), it.track(to)) }
         }
         return out
     }

@@ -3797,4 +3797,10 @@
     <string name="tools_wanted_none_ticked">Nothing is ticked yet. Tick a song once you got it and it shows up here.</string>
     <string name="greeting_holidays">Happy holidays from Trackhop</string>
     <string name="greeting_new_year">Happy New Year from Trackhop</string>
+    <string name="to_fix_returned_nothing">%1$s returned nothing</string>
+    <string name="saved_matches_export">Export as CSV (%1$s)</string>
+    <string name="saved_matches_exporting">Exporting… %1$s of %2$s</string>
+    <string name="saved_matches_export_done">Saved matches exported: %1$s rows</string>
+    <string name="saved_matches_export_cancelled">Export cancelled</string>
+    <string name="notif_follows_action">Turn on: source renews itself</string>
 </resources>

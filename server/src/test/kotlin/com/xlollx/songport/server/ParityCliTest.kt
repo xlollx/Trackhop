@@ -86,6 +86,20 @@ class ParityCliTest {
         assertEquals(1, cli("tofix", "use", "7").code)
     }
 
+    @Test fun savedMatchesExportAsCsv() {
+        env.store.update { it.copy(matchCache = mapOf("spotify:s2>deezer" to "d2"), ignoredTracks = setOf("spotify:s1>deezer")) }
+        val shown = cli("export-matches")
+        assertEquals(shown.toString(), 0, shown.code)
+        assertTrue(shown.out, shown.out.startsWith("kind,source_service,source_id,") && shown.out.contains("s2") && shown.out.contains("ignored"))
+        val only = cli("export-matches", "--kind", "ignored", "--to", "deezer")
+        assertTrue(only.out, only.out.contains("s1") && !only.out.contains("s2"))
+        val file = java.io.File(tmp.root, "matches.csv")
+        assertTrue(cli("export-matches", file.path, "--search", "none-such").out.contains("Saved"))
+        assertEquals(1, file.readLines().size)
+        assertEquals(1, cli("export-matches", "--kind", "frob").code)
+        assertTrue("export_saved_matches" in Mcp.toolNames)
+    }
+
     @Test fun savedSchedulesAndSeveralSyncsAtOnce() {
         val made = cli("schedules", "add", "Mornings", "--every", "1440", "--at", "7:30")
         assertEquals(made.toString(), 0, made.code)

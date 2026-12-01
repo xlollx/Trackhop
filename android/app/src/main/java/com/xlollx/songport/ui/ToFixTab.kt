@@ -513,8 +513,10 @@ private fun ToFixRow(
                             StatusPill(stringResource(R.string.review_score, (item.score * 100).toInt()), Tone.Warning)
                         }
                     } else {
-                        Row(Modifier.padding(top = 6.dp, bottom = 6.dp)) { StatusPill(stringResource(R.string.to_fix_not_found_on, targetName), Tone.Neutral, Icons.Filled.SearchOff) }
-                        if (item.absent) Text(stringResource(R.string.review_absent), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
+                        // "Not found on X": X was asked and its results were not it; "X returned nothing": not one result at all.
+                        Row(Modifier.padding(top = 6.dp, bottom = 6.dp)) {
+                            StatusPill(stringResource(if (item.absent) R.string.to_fix_returned_nothing else R.string.to_fix_not_found_on, targetName), if (item.absent) Tone.Warning else Tone.Neutral, Icons.Filled.SearchOff)
+                        }
                     }
                     if (selected == null) FlowRow(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)) {
                         if (suggestion != null) {

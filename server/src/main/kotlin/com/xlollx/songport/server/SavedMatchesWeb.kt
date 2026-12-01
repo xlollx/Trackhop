@@ -5,12 +5,45 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.SavedMatches
+import com.xlollx.songport.sync.SavedMatchesCsv
 
 /**
  * Tools › Saved matches (1.18), under /tools/matches: the app's list of what Trackhop remembers across
  * all syncs ([SavedMatches]), read-only here but for Forget (one, or the ticked ones). The names are those the runs' reports
  * hold; a song they do not name shows its id. Changing a match is done in the app or in a run's review.
  */
+/** The songs' names Saved matches shows: the runs' reports, the choices' own, and a multi-sync's songs (read from this device's copy, no network). */
+internal fun Web.savedNames(data: com.xlollx.songport.data.StoreData): Map<String, Track> {
+    val shared = FileStore.family(com.xlollx.songport.shared.SharedProvider.ID)
+    val groups = data.groups.flatMap { g -> runCatching { com.xlollx.songport.shared.SharedGroups.localTracks(env, g) }.getOrDefault(emptyList()) }
+        .associateBy { SavedMatches.nameKey(shared, it.id) }
+    return groups + SavedMatches.names(data)
+}
+
+/** A service's name for a row: a multi-sync's group, else the connector's own name. */
+internal fun Web.savedServiceNamer(): (String, String?) -> String {
+    val shared = com.xlollx.songport.shared.SharedNames.resolver(env, "Several multi-syncs")
+    val memo = HashMap<String, String>()
+    return { family, key -> shared(family, key) ?: memo.getOrPut(family.substringBefore('#')) { family.substringBefore('#').let { fam -> Providers.all().firstOrNull { FileStore.family(it.id) == fam }?.displayName ?: fam } } }
+}
+
+/**
+ * The list as a CSV download, written row by row to the response (no list of thousands in one string):
+ * the rows the page shows for [kind] (all, chosen, automatic, not_found, ignored), [to] (a target service) and [q].
+ */
+internal fun Web.streamSavedMatchesCsv(ex: com.sun.net.httpserver.HttpExchange, kind: SavedMatches.Kind?, to: String?, q: String) {
+    val data = env.store.data
+    val names = savedNames(data)
+    val rows = SavedMatchesCsv.select(SavedMatches.entries(data), names, kind, to?.let { FileStore.family(it).substringBefore('#') }, q)
+    val file = listOfNotNull("saved-matches", kind?.let { SavedMatchesCsv.kindName(it).replace('_', '-') }, to?.let { "to-" + it.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-') }).joinToString("-") + ".csv"
+    ex.responseHeaders.set("Content-Type", "text/csv; charset=utf-8")
+    ex.responseHeaders.set("Content-Disposition", "attachment; filename=\"$file\"")
+    ex.responseHeaders.set("Cache-Control", "no-store")
+    ex.responseHeaders.set("X-Frame-Options", "DENY")
+    ex.sendResponseHeaders(200, 0)
+    ex.responseBody.writer(Charsets.UTF_8).buffered().use { SavedMatchesCsv.write(it, rows, names, savedServiceNamer()) }
+}
+
 internal fun Web.savedMatchesPage(r: Web.Req) {
     val title = "Saved matches"
     val data = env.store.data
@@ -35,12 +68,14 @@ internal fun Web.savedMatchesPage(r: Web.Req) {
         SavedMatches.forget(env.store, e)
         return redirect(r.ex, "/tools/matches?ok=${q("Forgotten: the next sync searches it again.")}")
     }
-    val names = SavedMatches.names(data)
+    val names = savedNames(data)
     val query = r.query["q"].orEmpty()
     val kind = r.query["kind"]?.let { k -> SavedMatches.Kind.entries.firstOrNull { it.name.equals(k, ignoreCase = true) } }
     val to = r.query["to"]?.takeIf { it.isNotBlank() }
     val list = entries.filter { (to == null || it.targetService == to) && (kind == null || it.kind == kind) && SavedMatches.matches(it, names, query) }
-    fun service(family: String) = family.substringBefore('#').let { fam -> Providers.all().firstOrNull { FileStore.family(it.id) == fam }?.displayName ?: fam }
+    val namer = savedServiceNamer()
+    fun service(family: String, key: String? = null) = namer(family, key)
+    if (r.query["export"] == "csv") return streamSavedMatchesCsv(r.ex, kind, to, query)
     fun song(t: Track?, id: String) = t?.let { "${h(it.title)}${if (it.artists.isNotEmpty()) " · " + h(it.artistLine) else ""}" } ?: """<span class="muted">${h(id)}</span>"""
     val body = StringBuilder(notice(r))
     body.append("""<div class="card"><p class="muted">Everything Trackhop remembers across your syncs: a song and the one chosen for it on the other service, a song not found, a song ignored. Forget one and the next sync searches it again; to choose another song, use <a href="/tofix">To fix</a> or a run's review.</p>""")
@@ -51,6 +86,10 @@ internal fun Web.savedMatchesPage(r: Web.Req) {
     body.append("""</select> <select name="to"><option value="">To: all services</option>""")
     targets.forEach { t -> body.append("""<option value="${h(t)}"${if (t == to) " selected" else ""}>To: ${h(service(t))}</option>""") }
     body.append("""</select> <button>Show</button></form>""")
+    if (list.isNotEmpty()) {
+        val asked = listOfNotNull("export=csv", query.takeIf { it.isNotEmpty() }?.let { "q=${q(it)}" }, kind?.let { "kind=${it.name}" }, to?.let { "to=${q(it)}" }).joinToString("&")
+        body.append("""<p><a class="button secondary" href="${h("/tools/matches?$asked")}">Export these ${list.size} as CSV</a></p>""")
+    }
     // One service chosen: all its matches can go at once, however many (the list shows SHOWN).
     if (to != null) {
         val n = SavedMatches.countTo(data, to)
@@ -78,7 +117,7 @@ internal fun Web.savedMatchesPage(r: Web.Req) {
             }
             val tag = when (e.kind) { SavedMatches.Kind.CHOSEN -> "Chosen by you"; SavedMatches.Kind.AUTO -> "Automatic"; SavedMatches.Kind.NOT_FOUND -> "Not found"; SavedMatches.Kind.IGNORED -> "Ignored" }
             body.append("""<li><input type="checkbox" name="key" value="${h(e.key)}" form="forget-matches" aria-label="Tick"${if (all) " checked" else ""} style="margin-right:8px">""")
-            body.append("${h(service(e.source))}: ${song(names[SavedMatches.nameKey(e.source, e.sourceId)], e.sourceId)} → ${h(service(e.target))}: $target <span class=\"badge\">$tag</span> ")
+            body.append("${h(service(e.source, e.sourceId))}: ${song(names[SavedMatches.nameKey(e.source, e.sourceId)], e.sourceId)} → ${h(service(e.target))}: $target <span class=\"badge\">$tag</span> ")
             body.append(Html.postButton("/tools/matches", "Forget", "secondary", fields = mapOf("key" to e.key)))
             body.append("</li>")
         }

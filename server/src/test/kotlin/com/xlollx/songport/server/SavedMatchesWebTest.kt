@@ -134,4 +134,48 @@ class SavedMatchesWebTest {
         assertTrue(api.body(), api.body().contains("\"forgotten\":400"))
         assertEquals(mapOf("spotify:s2>deezer" to "d2"), env.store.data.matchCache)
     }
+
+    /** 2.3: every list as a CSV, from the page and the API, streamed, with the filters; a multi-sync is its group, never "shared". */
+    @Test fun everyListExportsAsCsvAndAMultiSyncIsItsGroup() {
+        Features.v2 = true
+        env.store.update { d ->
+            d.copy(
+                groups = listOf(com.xlollx.songport.shared.SharedGroup(id = "1", name = "Metal & More", creator = "c", me = "m", folder = "f", jobId = "gj", twinId = "gt")),
+                matchCache = d.matchCache + ("shared:isrc:AA1>deezer" to "d7"),
+            )
+        }
+        java.io.File(env.dataDir, "shared").mkdirs()
+        java.io.File(java.io.File(env.dataDir, "shared"), "1.json").writeText(kotlinx.serialization.json.Json.encodeToString(
+            com.xlollx.songport.shared.GroupState.serializer(),
+            com.xlollx.songport.shared.GroupState(events = listOf(com.xlollx.songport.shared.SharedEvent(by = "c", seq = 1, at = 10, op = com.xlollx.songport.shared.SharedEvent.ADD, key = "isrc:AA1", title = "Paper Comet", artists = listOf("Iron Finch")))),
+        ))
+        // The page: the link, the group's name and its song.
+        val page = get("/tools/matches").body()
+        assertTrue(page, page.contains("export=csv") && page.contains("Metal &amp; More: Paper Comet"))
+        assertFalse(page, page.contains("shared: ") || page.contains(">shared<") || page.contains("To: shared"))
+        val csv = get("/tools/matches?export=csv")
+        assertEquals(200, csv.statusCode())
+        assertTrue(csv.headers().firstValue("Content-Type").orElse("").startsWith("text/csv"))
+        assertTrue(csv.headers().firstValue("Content-Disposition").orElse("").contains("saved-matches.csv"))
+        val rows = com.xlollx.songport.sync.CsvCodec.parseRows(csv.body())
+        assertEquals(com.xlollx.songport.sync.SavedMatchesCsv.HEADER, rows[0])
+        assertEquals(4, rows.size)
+        val group = rows.first { it[2] == "isrc:AA1" }
+        assertEquals(listOf("automatic", "Metal & More", "isrc:AA1", "Paper Comet", "Iron Finch"), group.take(5))
+        assertEquals("Paper Lanterns", rows.first { it[2] == "s1" }[3])
+        // The filters narrow it.
+        assertEquals(2, com.xlollx.songport.sync.CsvCodec.parseRows(get("/tools/matches?export=csv&kind=IGNORED").body()).size)
+        assertEquals(2, com.xlollx.songport.sync.CsvCodec.parseRows(get("/tools/matches?export=csv&q=lanterns").body()).size)
+
+        // The API, with a token.
+        val made = post("/tools/api", "action=token").body()
+        val token = Regex("""<pre>(th_[A-Za-z0-9_-]+)</pre>""").find(made)?.groupValues?.get(1) ?: error(made)
+        fun api(q: String) = client.send(HttpRequest.newBuilder(URI("$base/api/v1/matches/export$q")).header("Authorization", "Bearer $token").GET().build(), HttpResponse.BodyHandlers.ofString())
+        val all = api("")
+        assertEquals(all.body(), 200, all.statusCode())
+        assertEquals(4, com.xlollx.songport.sync.CsvCodec.parseRows(all.body()).size)
+        assertEquals(1, com.xlollx.songport.sync.CsvCodec.parseRows(api("?kind=not_found&to=deezer").body()).size)
+        assertEquals(3, com.xlollx.songport.sync.CsvCodec.parseRows(api("?kind=automatic&to=deezer").body()).size)
+        assertEquals(400, api("?kind=frob").statusCode())
+    }
 }
