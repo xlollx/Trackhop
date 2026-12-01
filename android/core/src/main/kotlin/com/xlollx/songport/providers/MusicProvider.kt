@@ -190,6 +190,12 @@ interface MusicProvider {
      * (Jellyfin, Emby, Plex): asking again with other artists would only repeat the same requests.
      */
     val searchesTitleOnly: Boolean get() = false
+    /**
+     * True for a personal server whose search answers carry each song's file path ([Track.path]:
+     * Subsonic, Jellyfin, Emby, Plex): a source song with a path of its own (an iTunes library) is
+     * then also looked for by its file's name, and the same file is the song (#103, sync/PathMatch).
+     */
+    val matchesByPath: Boolean get() = false
 
     /**
      * Every song of the server's library, each with the MusicBrainz recording ids its file is tagged

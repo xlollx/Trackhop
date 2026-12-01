@@ -33,8 +33,9 @@ object Matcher {
      * Like [REVISION], for the misses remembered on a personal server only (the other services keep
      * theirs): raised when matching against a server's songs changes.
      * 1 with 2.2.7: titles taken from file names ("06 In the End"), see [fileTitles].
+     * 2 with the match by file path (#103, see [PathMatch]) and "x" as an empty field ([placeholder]).
      */
-    const val SERVER_REVISION = 1
+    const val SERVER_REVISION = 2
 
     /** How a personal server's own search ranks its songs: their titles may be file names ([MatchPolicy.fileNames]). */
     val SERVER_POLICY = MatchPolicy(fileNames = true)
@@ -483,6 +484,8 @@ object Matcher {
         internal val remixers: Set<String> by lazy { remixers(track.title) }
         internal val people: List<String> by lazy { people(track) }
         internal val imitator: Boolean by lazy { track.artists.any { IMITATOR.containsMatchIn(stripDiacritics(it).lowercase()) } }
+        /** The end of its file's path, folded ([PathMatch.tail]); empty where the service gives none. */
+        internal val pathTail: List<String> by lazy { PathMatch.tail(track.path) }
     }
 
     /** A track's names folded for comparing: the normalised forms, traditional Chinese as simplified (#81). */
@@ -610,6 +613,10 @@ object Matcher {
         // A show with a known feed or Apple id (an OPML file, Apple's directory) is told by them, then by
         // title and publisher (see Podcasts). Shows with neither are scored as they always were.
         if ((s.track.kind == Track.KIND_PODCAST || c.track.kind == Track.KIND_PODCAST) && Podcasts.knowsMore(s.track, c.track)) return Podcasts.score(s.track, c.track)
+        // The very file on both sides (a library's file on the server that holds it, #103): the song, whatever its tags say.
+        if (s.track.path != null && c.track.path != null && PathMatch.same(s.pathTail, c.pathTail)) return 1.0
+        // "x" for an artist or an album nobody filled in (iTunes): an empty field, unless both sides say it.
+        withoutPlaceholders(s, c)?.let { (s2, c2) -> return scoreN(s2, c2, policy) }
         if (s.isrc != null && c.isrc != null && s.isrc == c.isrc) return 1.0 * policyFactor(s.track, c.track, policy)
         // The same MusicBrainz recording (a tagged file on a personal server): exact, whatever the title says.
         if (s.track.mbids.isNotEmpty() && c.track.mbids.any { it in s.track.mbids }) return 1.0 * policyFactor(s.track, c.track, policy)
@@ -672,6 +679,30 @@ object Matcher {
             for (t in titles) score = max(score, scoreN(s, norm(c.track.copy(title = t)), plain))
         }
         return score
+    }
+
+    /** "x" or "X" alone: what a library puts in an artist or album field nobody filled in. */
+    internal fun placeholder(field: String): Boolean = field.trim().let { it == "x" || it == "X" }
+
+    /**
+     * [s] and [c] with an artist or album that is only a [placeholder] taken as empty, so it does not
+     * pull the score down; where both sides say it (the band X), it stays. Null when nothing changes.
+     */
+    private fun withoutPlaceholders(s: Norm, c: Norm): Pair<Norm, Norm>? {
+        fun xs(t: Track) = t.artists.any(::placeholder)
+        fun xa(t: Track) = placeholder(t.album)
+        val artists = xs(s.track) != xs(c.track)
+        val albums = xa(s.track) != xa(c.track)
+        if (!artists && !albums) return null
+        fun blank(n: Norm): Norm {
+            val t = n.track
+            val drop = (artists && xs(t)) || (albums && xa(t))
+            return if (!drop) n else norm(t.copy(
+                artists = if (artists) t.artists.filterNot(::placeholder) else t.artists,
+                album = if (albums && xa(t)) "" else t.album,
+            ))
+        }
+        return blank(s) to blank(c)
     }
 
     /** A track number before a title taken from a file's name: "06 In the End", "13 - In the End", "1-06. In the End". */
@@ -839,12 +870,15 @@ object Matcher {
         private val byIsrc = HashMap<String, Int>()
         /** Shows by feed and by Apple id: a renamed show shares no word of its title with itself. */
         private val byShow = HashMap<String, Int>()
+        /** Songs by their file's name, where the service gives a path (#103): the same file is the song. */
+        private val byFile = HashMap<String, MutableList<Int>>()
 
         init {
             items.forEachIndexed { i, n ->
                 tokens(n).forEach { byToken.getOrPut(it) { ArrayList() }.add(i) }
                 n.isrc?.let { byIsrc.putIfAbsent(it, i) }
                 showKeys(n.track).forEach { byShow.putIfAbsent(it, i) }
+                if (n.track.path != null) n.pathTail.lastOrNull()?.let { byFile.getOrPut(it) { ArrayList() }.add(i) }
             }
         }
 
@@ -864,6 +898,9 @@ object Matcher {
             // An identical ISRC already in the target is the same recording, whatever the policy says.
             s.isrc?.let { isrc -> byIsrc[isrc]?.let { return items[it].track } }
             showKeys(src).firstNotNullOfOrNull { byShow[it] }?.let { return items[it].track }
+            if (src.path != null && byFile.isNotEmpty()) s.pathTail.lastOrNull()?.let { f ->
+                byFile[f]?.firstOrNull { PathMatch.same(s.pathTail, items[it].pathTail) }?.let { return items[it].track }
+            }
             val candIdx = LinkedHashSet<Int>()
             tokens(s).forEach { tok -> byToken[tok]?.let { candIdx.addAll(it) } }
             var bestScore = 0.0

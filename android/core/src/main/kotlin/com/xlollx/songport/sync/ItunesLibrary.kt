@@ -21,8 +21,11 @@ class ItunesLibrary private constructor(
      */
     val leftOut: Int = 0,
 ) {
-    /** A song of the file; [rating] and [albumRating] in stars (0 = none, 1..5), set by hand in iTunes. */
-    class Info(val title: String, val artist: String, val album: String, val durationMs: Long, val rating: Int = 0, val albumRating: Int = 0)
+    /**
+     * A song of the file; [rating] and [albumRating] in stars (0 = none, 1..5), set by hand in iTunes;
+     * [location] where its file is (a `file://` address), for matching by path (#103).
+     */
+    class Info(val title: String, val artist: String, val album: String, val durationMs: Long, val rating: Int = 0, val albumRating: Int = 0, val location: String? = null)
 
     enum class Kind {
         /** A playlist made by the person. */
@@ -72,7 +75,7 @@ class ItunesLibrary private constructor(
         choices.singleOrNull()?.takeIf { !isLibrary && it.size > 0 }?.let(::tracksOf) ?: tracks.values.map(::track)
 
     private fun track(i: Info) = CsvCodec.withStableId(
-        Track(id = "", title = i.title, artists = CsvCodec.splitArtists(i.artist), album = i.album, durationMs = i.durationMs, rating = i.rating, albumRating = i.albumRating),
+        Track(id = "", title = i.title, artists = CsvCodec.splitArtists(i.artist), album = i.album, durationMs = i.durationMs, rating = i.rating, albumRating = i.albumRating, path = i.location),
     )
 
     companion object {
@@ -180,6 +183,7 @@ class ItunesLibrary private constructor(
                 durationMs = f["Total Time"]?.trim()?.toLongOrNull() ?: 0,
                 rating = stars(f["Rating"], f["Rating Computed"] == "true"),
                 albumRating = stars(f["Album Rating"], f["Album Rating Computed"] == "true"),
+                location = f["Location"]?.trim()?.takeIf { it.startsWith("file:", ignoreCase = true) },
             )
         }
 
