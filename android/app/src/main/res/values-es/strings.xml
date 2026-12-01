@@ -3288,6 +3288,11 @@
     <string name="bulk_add_only_desc">En el destino nunca se borra nada.</string>
     <string name="bulk_removals_note">Las eliminaciones grandes siguen esperando tu confirmación, como hoy.</string>
     <string name="bulk_removals_skipped">Las sincronizaciones bidireccionales, de archivo y de radio conservan su ajuste.</string>
+    <string name="bulk_ratings_leave">Dejar cada sincronización como está (con estrellas: %1$d, sin ellas: %2$d).</string>
+    <string name="bulk_ratings_off_desc">No se copia ninguna valoración con estrellas.</string>
+    <string name="bulk_ratings_own">Solo estrellas puestas a mano</string>
+    <string name="bulk_ratings_own_desc">Las estrellas que diste a canciones y álbumes en iTunes. Las canciones sin valorar siguen sin valorar.</string>
+    <string name="bulk_ratings_skipped">Aquí solo cambian los archivos de lista que van a un servidor que admite valoraciones. Las demás sincronizaciones conservan su ajuste.</string>
     <string name="bulk_removals_multi">Las sincronizaciones múltiples conservan su propio modo: se elige para cada destino en su editor.</string>
     <string name="bulk_onoff_leave">Dejar cada sincronización como está (Activadas: %1$d, Desactivadas: %2$d).</string>
     <string name="bulk_on">Activada</string>

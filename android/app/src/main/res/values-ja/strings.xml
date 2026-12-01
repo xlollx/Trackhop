@@ -3190,6 +3190,11 @@
     <string name="bulk_add_only_desc">同期先では何も削除されません。</string>
     <string name="bulk_removals_note">大量の削除は、これまでどおり確認するまで保留されます。</string>
     <string name="bulk_removals_skipped">双方向・アーカイブ・ラジオの同期は、それぞれの設定のままです。</string>
+    <string name="bulk_ratings_leave">各同期は今のまま（星をコピー: %1$d、コピーしない: %2$d）。</string>
+    <string name="bulk_ratings_off_desc">星評価はコピーされません。</string>
+    <string name="bulk_ratings_own">手動で付けた星のみ</string>
+    <string name="bulk_ratings_own_desc">iTunesで曲やアルバムに付けた星。評価したことのない曲は未評価のままです。</string>
+    <string name="bulk_ratings_skipped">ここで変更されるのは、評価を受け付けるサーバーへ送るプレイリストファイルだけです。ほかの同期は設定がそのまま残ります。</string>
     <string name="bulk_removals_multi">マルチ同期は独自の方法のままです。ターゲットごとにエディタで設定します。</string>
     <string name="bulk_onoff_leave">各同期をそのままにする（オン: %1$d、オフ: %2$d）。</string>
     <string name="bulk_on">オン</string>

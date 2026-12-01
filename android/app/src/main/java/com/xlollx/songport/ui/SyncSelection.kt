@@ -37,6 +37,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PlaylistRemove
 import androidx.compose.material.icons.outlined.PowerSettingsNew
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -231,7 +232,7 @@ fun SelectionHeader(count: Int, allShown: Boolean, onClose: () -> Unit, onToggle
 @Composable
 fun SelectionBar(
     onSchedule: () -> Unit, onRemovals: () -> Unit, onOnOff: () -> Unit, onRun: () -> Unit, onColor: () -> Unit, onDelete: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier, onRatings: (() -> Unit)? = null,
 ) {
     var more by remember { mutableStateOf(false) }
     Surface(
@@ -249,6 +250,11 @@ fun SelectionBar(
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.bulk_color)) }, leadingIcon = { Icon(Icons.Outlined.Palette, null) },
                         onClick = { more = false; onColor() },
+                    )
+                    // Only when a selected sync copies stars (a playlist file towards a server that takes them).
+                    if (onRatings != null) DropdownMenuItem(
+                        text = { Text(stringResource(R.string.editor_copy_ratings)) }, leadingIcon = { Icon(Icons.Outlined.StarOutline, null) },
+                        onClick = { more = false; onRatings() }, modifier = Modifier.testTag("bulk_more_ratings"),
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
@@ -472,6 +478,38 @@ fun BulkRemovalsSheet(jobs: List<SyncJob>, onDismiss: () -> Unit, onApply: (Bool
         ),
         onDismiss = onDismiss, onApply = onApply,
     )
+}
+
+/** What a sync copies of the source's stars, as [BulkEdit.Ratings] (the choice's name in the sheet; "" = left as is). */
+private fun starsOf(job: SyncJob): BulkEdit.Ratings = when {
+    !job.copyRatings -> BulkEdit.Ratings.OFF
+    job.copyComputedRatings -> BulkEdit.Ratings.ALL
+    else -> BulkEdit.Ratings.OWN
+}
+
+/**
+ * Copy star ratings for the selected syncs that offer it ([BulkEdit.takesRatings]): off, the stars set
+ * by hand, or those and the album-derived ones. When they differ, "Different values" is the starting
+ * option and leaves each as it is; the other syncs keep their own setting.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BulkRatingsSheet(jobs: List<SyncJob>, onDismiss: () -> Unit, onApply: (BulkEdit.Ratings) -> Unit) {
+    val mine = jobs.filter { BulkEdit.takesRatings(it) }
+    val common = BulkEdit.common(mine) { starsOf(it) }
+    val copying = mine.count { it.copyRatings }
+    var choice by rememberSaveable { mutableStateOf(common?.name.orEmpty()) }
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SheetHead(stringResource(R.string.editor_copy_ratings), jobs.size)
+            if (common == null) ChoiceRow(stringResource(R.string.bulk_different), stringResource(R.string.bulk_ratings_leave, copying, mine.size - copying), choice.isEmpty(), "bulk_choice_leave") { choice = "" }
+            ChoiceRow(stringResource(R.string.bulk_off), stringResource(R.string.bulk_ratings_off_desc), choice == BulkEdit.Ratings.OFF.name, "bulk_choice_off") { choice = BulkEdit.Ratings.OFF.name }
+            ChoiceRow(stringResource(R.string.bulk_ratings_own), stringResource(R.string.bulk_ratings_own_desc), choice == BulkEdit.Ratings.OWN.name, "bulk_choice_own") { choice = BulkEdit.Ratings.OWN.name }
+            ChoiceRow(stringResource(R.string.editor_copy_computed_ratings), stringResource(R.string.editor_copy_computed_ratings_desc), choice == BulkEdit.Ratings.ALL.name, "bulk_choice_all") { choice = BulkEdit.Ratings.ALL.name }
+            if (mine.size < jobs.size) Note(stringResource(R.string.bulk_ratings_skipped))
+            SheetButtons(jobs.size, enabled = choice.isNotEmpty() && choice != common?.name, onCancel = onDismiss) { onApply(BulkEdit.Ratings.valueOf(choice)) }
+        }
+    }
 }
 
 /** On or off for the selected syncs. */

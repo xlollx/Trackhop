@@ -3300,6 +3300,11 @@
     <string name="bulk_add_only_desc">Nothing is ever deleted on the target.</string>
     <string name="bulk_removals_note">Large removals are still held back for you to confirm, as they are today.</string>
     <string name="bulk_removals_skipped">Two-way, archive and radio syncs keep their own setting.</string>
+    <string name="bulk_ratings_leave">Leave each sync as it is (Copying stars: %1$d, Not: %2$d).</string>
+    <string name="bulk_ratings_off_desc">No star ratings are copied.</string>
+    <string name="bulk_ratings_own">Only stars set by hand</string>
+    <string name="bulk_ratings_own_desc">Stars you gave songs and albums in iTunes. Songs you never rated stay unrated.</string>
+    <string name="bulk_ratings_skipped">Only playlist files going to a server that takes ratings are changed here. The other syncs keep their own setting.</string>
     <string name="bulk_removals_multi">Multi syncs keep their own way: it is set for each target in their editor.</string>
     <string name="bulk_onoff_leave">Leave each sync as it is (On: %1$d, Off: %2$d).</string>
     <string name="bulk_on">On</string>

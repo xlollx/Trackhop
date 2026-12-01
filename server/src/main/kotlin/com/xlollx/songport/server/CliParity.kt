@@ -88,12 +88,14 @@ internal class CliParity(private val c: CliCommands) {
             Cli.Cmd("shared", "Shared playlists", listOf("shared", "shared join <link> <service> [--name NAME]", "shared leave <group>"), "shared playlists this Trackhop is in as a member",
                 "join takes the invite link a member sent (an encrypted ntfy channel's or a Trackhop server's mailbox; a shared folder's\n" +
                     "needs the phone) and keeps the group in a new playlist on <service>.", listOf("join", "leave")),
-            Cli.Cmd("edit-many", "Syncs", listOf("edit-many <sync>... [--use-schedule NAME | --every MINUTES] [--at HH:MM] [--label NAME|none] [--changes add|mirror] [--on|--off]"),
+            Cli.Cmd("edit-many", "Syncs", listOf("edit-many <sync>... [--use-schedule NAME | --every MINUTES] [--at HH:MM] [--label NAME|none] [--changes add|mirror] [--ratings off|own|all] [--on|--off]"),
                 "change several syncs at once: their schedule, label, what they do with removals",
-                "Both halves of a two-way pair, and all of a multi sync, follow. --changes leaves two-way syncs and archives as they are."),
+                "Both halves of a two-way pair, and all of a multi sync, follow. --changes leaves two-way syncs and archives as they are.\n" +
+                    "--ratings sets the star ratings a playlist file (an iTunes library's) copies to a server that takes them: off, own (those set by hand)\n" +
+                    "or all (and the ones iTunes derived from the album). The other syncs are left as they are."),
         )
 
-        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user")
+        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings")
         val flags: Set<String> = setOf("on", "off", "no-add", "explicit-words", "started", "refresh", "nights")
 
         private val pretty = Json { prettyPrint = true }
@@ -254,10 +256,11 @@ internal class CliParity(private val c: CliCommands) {
             o.value("at")?.let { put("at", it) }
             o.value("label")?.let { put("label", if (it == "none") JsonNull else JsonPrimitive(it)) }
             o.value("changes")?.let { put("changes", it) }
+            o.value("ratings")?.let { put("ratings", it) }
             if (o.has("on")) put("enabled", true)
             if (o.has("off")) put("enabled", false)
         }
-        if (body.size == 1) throw Cli.Failure(2, "say what to change: --use-schedule, --every, --at, --label, --changes, --on or --off")
+        if (body.size == 1) throw Cli.Failure(2, "say what to change: --use-schedule, --every, --at, --label, --changes, --ratings, --on or --off")
         val r = api.post("syncs/bulk", body).jsonObject
         if (c.asJson) return print(r).let { 0 }
         out.println("${r.n("changed")} syncs changed.")

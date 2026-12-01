@@ -3288,6 +3288,11 @@
     <string name="bulk_add_only_desc">Rien n’est jamais supprimé dans la destination.</string>
     <string name="bulk_removals_note">Les suppressions importantes attendent toujours ta confirmation, comme aujourd’hui.</string>
     <string name="bulk_removals_skipped">Les synchros bidirectionnelles, d’archive et de radio gardent leur propre réglage.</string>
+    <string name="bulk_ratings_leave">Laisser chaque synchro comme elle est (avec étoiles : %1$d, sans : %2$d).</string>
+    <string name="bulk_ratings_off_desc">Aucune note en étoiles n’est copiée.</string>
+    <string name="bulk_ratings_own">Seulement les étoiles mises à la main</string>
+    <string name="bulk_ratings_own_desc">Les étoiles que tu as données aux titres et aux albums dans iTunes. Les titres jamais notés restent sans note.</string>
+    <string name="bulk_ratings_skipped">Seuls les fichiers de playlist envoyés vers un serveur qui accepte les notes sont modifiés ici. Les autres synchros gardent leur réglage.</string>
     <string name="bulk_removals_multi">Les syncs multiples gardent leur propre mode : il se règle pour chaque cible dans leur éditeur.</string>
     <string name="bulk_onoff_leave">Laisser chaque synchro telle quelle (Activées : %1$d, Désactivées : %2$d).</string>
     <string name="bulk_on">Activée</string>
