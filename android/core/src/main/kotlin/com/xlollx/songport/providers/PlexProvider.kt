@@ -35,6 +35,7 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
     override val beta = false
     override val matchesByMbid = true
     override val searchesTitleOnly: Boolean get() = true
+    override val matchesByPath = true
     override val loginForm = LoginForm(needsUrl = true, needsUser = false, needsSecret = true, secretLabelName = "login_token", hintName = "login_hint_plex")
 
     /**
@@ -70,6 +71,8 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
             itemId = m["playlistItemID"].str ?: m["playlistItemID"].long?.toString(),
             // The ids Plex matched the track to, when asked for (includeGuids): "mbid://<id>" is MusicBrainz's.
             mbids = m["Guid"].arr.mapNotNull { g -> g["id"].str?.takeIf { it.startsWith("mbid://") }?.let { MusicBrainz.mbid(it.removePrefix("mbid://")) } },
+            // The file (Media.Part.file), which Plex lists with a track: the same file as a library's song is that song (#103).
+            path = fileOf(m),
         )
     }
 

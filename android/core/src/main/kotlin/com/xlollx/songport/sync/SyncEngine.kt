@@ -1413,6 +1413,13 @@ class SyncEngine(
             // artist would only repeat those requests.
             fun key(t: Track) = if (dst.searchesTitleOnly) t.kind + "|" + Matcher.searchTitle(t.title) else query(t)
             val tried = hashSetOf(key(s))
+            // A library's file on the server that holds it (#103): its tags may be empty there, the
+            // song then named after the file ("[BYT2mp3.info] - Never Grow Up (256kbps)"). The file's
+            // name is asked once, before the other forms of the title; the same path is the song.
+            if (dst.matchesByPath && s.kind.isEmpty()) PathMatch.stem(s.path)?.let { stem ->
+                val byFile = s.copy(title = stem, artists = emptyList(), album = "", isrc = null, mbids = emptyList())
+                if (tried.add(key(byFile))) consider(dst.searchFor(env, byFile, targetId))?.let { return it }
+            }
             val title = Matcher.searchTitle(s.title)
             val first = s.artists.firstOrNull()?.let { Matcher.searchArtist(it) }?.takeIf { it.isNotBlank() }
             // "Calvin Harris, Dua Lipa" in one artist field: the first name alone, before the title alone.

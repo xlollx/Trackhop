@@ -36,6 +36,7 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
     override val supportsAlbums = true
     override val supportsArtists = true
     override val matchesByMbid = true
+    override val matchesByPath = true
     // A Jellyfin user may have no password (the server allows it, as its public demo does): may stay empty.
     override val loginForm = LoginForm(needsUrl = true, needsUser = true, needsSecret = true, hintName = "login_hint_jellyfin", secretOptional = true)
 
@@ -201,6 +202,8 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
             // the track of one release there, and the recording on Emby and older servers. Either one
             // says the file is tagged; only a recording id can equal the one a search asks for.
             mbids = listOfNotNull(MusicBrainz.mbid(i["ProviderIds"]["MusicBrainzRecording"].str), MusicBrainz.mbid(i["ProviderIds"]["MusicBrainzTrack"].str)).distinct(),
+            // The file, where asked for ([SONG_FIELDS]): the same file as a library's song is that song (#103).
+            path = i["Path"].str?.takeIf { it.isNotBlank() },
         )
     }
 
@@ -284,10 +287,10 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
         val answer = when (playlistId) {
-            MusicProvider.LIKED_ID -> userItems(ctx, "Filters=IsFavorite&IncludeItemTypes=Audio&Recursive=true&Limit=5000&Fields=ProviderIds")
+            MusicProvider.LIKED_ID -> userItems(ctx, "Filters=IsFavorite&IncludeItemTypes=Audio&Recursive=true&Limit=5000&Fields=$SONG_FIELDS")
             MusicProvider.ALBUMS_ID -> userItems(ctx, "Filters=IsFavorite&IncludeItemTypes=MusicAlbum&Recursive=true&Limit=5000")
             MusicProvider.ARTISTS_ID -> userItems(ctx, "Filters=IsFavorite&IncludeItemTypes=MusicArtist&Recursive=true&Limit=5000")
-            else -> api(ctx, "GET", "/Playlists/$playlistId/Items?UserId=${uid(ctx)}&Fields=ProviderIds")
+            else -> api(ctx, "GET", "/Playlists/$playlistId/Items?UserId=${uid(ctx)}&Fields=$SONG_FIELDS")
         }
         val items = answer["Items"].arr
         return when (playlistId) {
@@ -323,13 +326,13 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
                 .mapNotNull { toArtist(it) }
         }
         // The search term matches names only ("Metallica Battery" finds nothing): the title, then the artist's songs first.
-        suspend fun find(term: String) = api(ctx, "GET", "/Items?UserId=${uid(ctx)}&searchTerm=${Http.enc(term)}&IncludeItemTypes=Audio&Recursive=true&Limit=25&Fields=ProviderIds")["Items"].arr
+        suspend fun find(term: String) = api(ctx, "GET", "/Items?UserId=${uid(ctx)}&searchTerm=${Http.enc(term)}&IncludeItemTypes=Audio&Recursive=true&Limit=25&Fields=$SONG_FIELDS")["Items"].arr
             .mapNotNull { toTrack(it) }
         // Emby finds an item by the id it is tagged with: the exact recording, whatever its title. The
         // answer is checked (a server that ignores the filter lists anything), and a refusal is no error.
         if (track.mbids.isNotEmpty()) mbidFilter(track.mbids)?.let { filter ->
             val tagged = try {
-                api(ctx, "GET", "/Items?UserId=${uid(ctx)}&$filter&IncludeItemTypes=Audio&Recursive=true&Limit=25&Fields=ProviderIds")["Items"].arr.mapNotNull { toTrack(it) }
+                api(ctx, "GET", "/Items?UserId=${uid(ctx)}&$filter&IncludeItemTypes=Audio&Recursive=true&Limit=25&Fields=$SONG_FIELDS")["Items"].arr.mapNotNull { toTrack(it) }
             } catch (e: ProviderException) { emptyList() }
             tagged.filter { c -> c.mbids.any { it in track.mbids } }.takeIf { it.isNotEmpty() }?.let { return it }
         }
@@ -352,7 +355,7 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         val want = Matcher.normalizeArtist(name)
         val ids = artistIds(ctx, name, want)
         if (ids.isEmpty()) emptyList()
-        else api(ctx, "GET", "/Items?UserId=${uid(ctx)}&ArtistIds=${ids.joinToString(",")}&IncludeItemTypes=Audio&Recursive=true&Limit=$ARTIST_SONGS&Fields=ProviderIds")["Items"].arr
+        else api(ctx, "GET", "/Items?UserId=${uid(ctx)}&ArtistIds=${ids.joinToString(",")}&IncludeItemTypes=Audio&Recursive=true&Limit=$ARTIST_SONGS&Fields=$SONG_FIELDS")["Items"].arr
             .mapNotNull { toTrack(it) }
     } catch (e: ProviderException) { emptyList() }
 
@@ -505,6 +508,8 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         const val SERVICE = "jellyfin"
         /** The most songs of one artist read when a title search found nothing close. */
         private const val ARTIST_SONGS = 2000
+        /** What a song is read with: its MusicBrainz ids and its file's path (#103). */
+        private const val SONG_FIELDS = "ProviderIds,Path"
         private const val LIBRARY_PAGE = 500
 
         /**

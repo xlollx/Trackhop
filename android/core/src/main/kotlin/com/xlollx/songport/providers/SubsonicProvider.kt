@@ -42,6 +42,7 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
     override val supportsAlbums = true
     override val supportsArtists = true
     override val matchesByMbid = true
+    override val matchesByPath = true
     override val loginForm = LoginForm(needsUrl = true, needsUser = true, needsSecret = true, hintName = "login_hint_subsonic", offersApiKey = true)
 
     override suspend fun login(ctx: Env, url: String, user: String, secret: String) {
@@ -160,6 +161,9 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
             // The user's own stars (1..5), where the server lists them; absent = not rated.
             rating = (s["userRating"].int ?: 0).coerceIn(0, 5),
             albumId = s["albumId"].str,
+            // The file's path: the real one, or on Navidrome without "Report real path" one made of the
+            // tags ("[Unknown Artist]/[Unknown Album]/file name.mp3" for an untagged file).
+            path = s["path"].str?.takeIf { it.isNotBlank() },
         )
     }
 

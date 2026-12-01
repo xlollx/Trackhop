@@ -181,7 +181,7 @@ object PlaylistFiles {
             val t = (pendingLabel?.let { NamePatterns.read(it, patterns) } ?: NamePatterns.read(line, patterns))?.track()
                 ?: pendingLabel?.let { label -> splitArtistTitle(label).let { (artist, title) -> Track(id = "", title = title, artists = artist) } }
                 ?: fromPath(line)
-            if (t.title.isNotBlank()) out += CsvCodec.withStableId(t.copy(durationMs = pendingSeconds * 1000))
+            if (t.title.isNotBlank()) out += CsvCodec.withStableId(t.copy(durationMs = pendingSeconds * 1000, path = PathMatch.local(line)))
             pendingSeconds = 0
             pendingLabel = null
         }
@@ -222,7 +222,7 @@ object PlaylistFiles {
             ?: e["title"]?.takeIf { it.isNotBlank() }?.let { label -> splitArtistTitle(label).let { (artist, title) -> Track(id = "", title = title, artists = artist) } }
             ?: e["file"]?.let { fromPath(it) } ?: return null
         val secs = e["length"]?.toLongOrNull()?.takeIf { it > 0 } ?: 0
-        return t.takeIf { it.title.isNotBlank() }?.let { CsvCodec.withStableId(it.copy(durationMs = secs * 1000)) }
+        return t.takeIf { it.title.isNotBlank() }?.let { CsvCodec.withStableId(it.copy(durationMs = secs * 1000, path = e["file"]?.let(PathMatch::local))) }
     }
 
     /** Folder names that are a music root, not an artist or an album. */
@@ -558,12 +558,13 @@ object PlaylistFiles {
     private fun wplTrack(a: Map<String, String>): Track? {
         val title = a["tracktitle"]?.trim().orEmpty()
         val src = a["src"]?.trim().orEmpty()
-        if (title.isEmpty()) return src.takeIf { it.isNotEmpty() }?.let { fromPath(it) }?.takeIf { it.title.isNotBlank() }?.let(CsvCodec::withStableId)
+        if (title.isEmpty()) return src.takeIf { it.isNotEmpty() }?.let { fromPath(it).copy(path = PathMatch.local(it)) }?.takeIf { it.title.isNotBlank() }?.let(CsvCodec::withStableId)
         val artist = a["trackartist"]?.trim().orEmpty().ifEmpty { a["albumartist"]?.trim().orEmpty() }
         return CsvCodec.withStableId(
             Track(
                 id = "", title = title, artists = CsvCodec.splitArtists(artist), album = a["albumtitle"]?.trim().orEmpty(),
                 durationMs = a["duration"]?.trim()?.toLongOrNull()?.takeIf { it > 0 } ?: 0,
+                path = PathMatch.local(src),
             )
         )
     }

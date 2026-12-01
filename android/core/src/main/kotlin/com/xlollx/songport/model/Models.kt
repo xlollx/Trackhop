@@ -58,6 +58,13 @@ data class Track(
      * `albumId`): the album whose rating a sync with [SyncJob.copyRatings] sets. Only lives during a run.
      */
     @kotlinx.serialization.Transient val albumId: String? = null,
+    /**
+     * Where the song's file is, where the service says (#103): a library file's `Location` (iTunes,
+     * rekordbox), an M3U/PLS/WPL entry, a personal server's own path (Subsonic `path`, Jellyfin/Emby
+     * `Path`, Plex `Media.Part.file`). The same file on both sides is the same song, whatever its tags
+     * say (see sync/PathMatch). Kept in Trackhop's own CSV; never in JSON.
+     */
+    @kotlinx.serialization.Transient val path: String? = null,
 ) {
     val artistLine: String get() = artists.joinToString(", ")
     val isrcNorm: String? get() = isrc?.trim()?.uppercase()?.takeIf { it.length >= 10 }

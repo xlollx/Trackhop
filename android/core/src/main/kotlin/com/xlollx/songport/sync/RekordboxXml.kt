@@ -57,6 +57,7 @@ object RekordboxXml {
                             album = a["Album"]?.trim().orEmpty(),
                             // Seconds, written as a whole number or with decimals.
                             durationMs = a["TotalTime"]?.trim()?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it > 0 && it < 1e7 }?.let { (it * 1000).toLong() } ?: 0,
+                            location = a["Location"]?.trim()?.takeIf { it.isNotEmpty() },
                         )
                     }
                     inPlaylists && name == "NODE" -> {
