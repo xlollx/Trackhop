@@ -25,17 +25,18 @@ class SpotifyClientTokenTest {
 
     private lateinit var app: Application
     private lateinit var web: SpotifyWebClient
-    private var grant: () -> MockResponse = { MockResponse().setResponseCode(400) }
+    private var grant: (String) -> MockResponse = { MockResponse().setResponseCode(400) }
+    private var pageClientId = "d8a5ed958d274c2e8ee717e6a4b0971d"
 
     @Before fun setUp() {
         BridgeMock.start()
         BridgeMock.fixed = { r ->
             when (r.getHeader(BridgeMock.ORIGINAL_HOST)) {
                 "open.spotify.com" -> MockResponse().setBody("""<html><script id="session" data-testid="session" type="application/json">
-                    {"accessToken":"BQ-web-token","accessTokenExpirationTimestampMs":${System.currentTimeMillis() + 3_600_000},"isAnonymous":false,"clientId":"d8a5ed958d274c2e8ee717e6a4b0971d"}</script>
+                    {"accessToken":"BQ-web-token","accessTokenExpirationTimestampMs":${System.currentTimeMillis() + 3_600_000},"isAnonymous":false,"clientId":"$pageClientId"}</script>
                     <script>var v="1.3.10.1628.g8ce1b310ea0e";</script></html>""")
                 "raw.githubusercontent.com" -> MockResponse().setResponseCode(404)
-                "clienttoken.spotify.com" -> grant()
+                "clienttoken.spotify.com" -> grant(r.body.readUtf8())
                 else -> null
             }
         }
@@ -85,5 +86,18 @@ class SpotifyClientTokenTest {
     @Test fun anExpiredSessionStillAsksToSignInAgain() {
         val expired = SpotifyWebClient.tokenFailure("the Spotify web session has expired: sign in again")
         assertTrue(expired, expired.contains("sign in again"))
+    }
+
+    @Test fun aWrongClientIdOnThePageFallsBackToTheKnownOne() {
+        // Spotify answers 400 with an empty body to an unknown client id (reproduced 12/2026).
+        pageClientId = "ffffffffffffffffffffffffffffffff"
+        grant = { body ->
+            if (body.contains(SpotifyWebClient.WEB_PLAYER_CLIENT_ID))
+                MockResponse().setBody("""{"response_type":"RESPONSE_GRANTED_TOKEN_RESPONSE","granted_token":{"token":"CT-granted","expires_after_seconds":1209600,"refresh_after_seconds":1209600}}""")
+            else MockResponse().setResponseCode(400)
+        }
+        added(); web.addToLibrary(listOf("spotify:track:1"))
+        assertEquals(2, grants())
+        assertEquals("CT-granted", BridgeMock.calls.last { it.path!!.contains("pathfinder") }.getHeader("client-token"))
     }
 }
