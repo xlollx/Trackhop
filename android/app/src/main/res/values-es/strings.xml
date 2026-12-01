@@ -3799,4 +3799,10 @@
     <string name="preview_follows_hint">La próxima vez el destino pasará a ser la nueva versión del origen sin preguntar. Puedes cambiarlo en los ajustes de la sync.</string>
     <string name="preview_follows_done">Hecho: esta sync ahora sigue las nuevas versiones del origen.</string>
     <string name="tools_wanted_none_ticked">Todavía no has marcado ninguna canción. Marca una cuando la tengas y aparecerá aquí.</string>
+    <string name="to_fix_returned_nothing">%1$s no devolvió nada</string>
+    <string name="saved_matches_export">Exportar a CSV (%1$s)</string>
+    <string name="saved_matches_exporting">Exportando… %1$s de %2$s</string>
+    <string name="saved_matches_export_done">Coincidencias guardadas exportadas: %1$s filas</string>
+    <string name="saved_matches_export_cancelled">Exportación cancelada</string>
+    <string name="notif_follows_action">Activar: el origen se renueva solo</string>
 </resources>

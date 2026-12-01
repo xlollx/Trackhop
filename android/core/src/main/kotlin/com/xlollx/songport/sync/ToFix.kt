@@ -137,7 +137,7 @@ object ToFix {
      * (those set aside with "Later" too). Done twice it changes nothing more. Returns the syncs it
      * left, with the uncertain match each had: what [SyncEngine.fixEverywhere] then writes to.
      */
-    fun settle(store: FileStore, item: Item, chosenId: String?, now: Long = System.currentTimeMillis()): List<Place> {
+    fun settle(store: FileStore, item: Item, chosenId: String?, now: Long = System.currentTimeMillis(), chosen: Track? = null): List<Place> {
         var places = emptyList<Place>()
         store.update { d ->
             val id = item.track.id
@@ -152,8 +152,8 @@ object ToFix {
             val kept = chosenId != null && places.isNotEmpty() && places.all { it.chosen?.id == chosenId }
             val decision = when {
                 chosenId == null -> ReviewDecision(DecisionKind.IGNORE, null, now)
-                kept -> ReviewDecision(DecisionKind.KEEP, chosenId, now)
-                else -> ReviewDecision(DecisionKind.MATCH, chosenId, now)
+                kept -> ReviewDecision(DecisionKind.KEEP, chosenId, now, Named.of(item.track), Named.of(chosen))
+                else -> ReviewDecision(DecisionKind.MATCH, chosenId, now, Named.of(item.track), Named.of(chosen))
             }
             d.copy(
                 matchCache = if (chosenId == null) d.matchCache - keys else d.matchCache - keys + (item.key to chosenId),

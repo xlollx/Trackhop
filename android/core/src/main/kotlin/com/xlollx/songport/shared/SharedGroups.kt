@@ -464,6 +464,15 @@ object SharedGroups {
         return tracks + s.own.filter { it.key !in keys }.map { it.track() }
     }
 
+    /**
+     * The songs the group lists, read from the state kept on this device only: no network, no
+     * refresh. What Saved matches names its rows with at once (the key of each is its id).
+     */
+    fun localTracks(env: Env, group: SharedGroup): List<Track> {
+        val s = load(env, group.id)
+        return GroupLog(group.id, group.creator).live(s.events).map { it.track() }
+    }
+
     /** The group's key a track of the group listing carries as its id; any other track gets one from its name. */
     private fun keyFor(t: Track): String = if (t.id.startsWith("isrc:") || t.id.startsWith("t:")) t.id else SharedEvent.keyOf(t)
 

@@ -3668,4 +3668,10 @@
     <string name="preview_follows_hint">次回からは、確認なしでコピー先が元の最新版になります。同期の設定でいつでも変更できます。</string>
     <string name="preview_follows_done">完了：この同期は元の最新版に追従します。</string>
     <string name="tools_wanted_none_ticked">まだチェックした曲がありません。曲を入手したらチェックすると、ここに表示されます。</string>
+    <string name="to_fix_returned_nothing">%1$s から結果が返りませんでした</string>
+    <string name="saved_matches_export">CSV に書き出す（%1$s）</string>
+    <string name="saved_matches_exporting">書き出し中… %1$s / %2$s</string>
+    <string name="saved_matches_export_done">保存済みの照合を書き出しました：%1$s 行</string>
+    <string name="saved_matches_export_cancelled">書き出しをキャンセルしました</string>
+    <string name="notif_follows_action">オンにする：元が自動で更新される</string>
 </resources>

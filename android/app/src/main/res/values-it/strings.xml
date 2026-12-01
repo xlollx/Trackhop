@@ -3791,4 +3791,10 @@
     <string name="preview_follows_hint">Dalla prossima volta la destinazione diventa la nuova versione della sorgente senza chiedere. Puoi cambiarlo nelle impostazioni della sync.</string>
     <string name="preview_follows_done">Fatto: questa sync ora segue le nuove versioni della sorgente.</string>
     <string name="tools_wanted_none_ticked">Non hai ancora spuntato nessun brano. Spunta un brano quando l\'hai preso e comparirà qui.</string>
+    <string name="to_fix_returned_nothing">%1$s non ha restituito nulla</string>
+    <string name="saved_matches_export">Esporta in CSV (%1$s)</string>
+    <string name="saved_matches_exporting">Esportazione… %1$s di %2$s</string>
+    <string name="saved_matches_export_done">Abbinamenti salvati esportati: %1$s righe</string>
+    <string name="saved_matches_export_cancelled">Esportazione annullata</string>
+    <string name="notif_follows_action">Attiva: la sorgente si rinnova da sola</string>
 </resources>

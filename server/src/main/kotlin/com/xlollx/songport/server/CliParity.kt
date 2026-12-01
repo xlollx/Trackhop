@@ -37,6 +37,11 @@ internal class CliParity(private val c: CliCommands) {
                     "pick: use <track> instead (a link from any service, \"Artist - Title\", or its id there); back: a song set aside returns.\n" +
                     "<n> is a row's number from the list (back: from the Later list).",
                 listOf("use", "ignore", "later", "pick", "back")),
+            Cli.Cmd("export-matches", "Tools", listOf("export-matches [<file>] [--kind all|chosen|automatic|not_found|ignored] [--to SERVICE] [--search WORDS]"),
+                "the saved matches as a CSV file (or on the screen without a file)",
+                "Tools, Saved matches, Export as CSV: one row per song and target service, with its ids, the songs' names where Trackhop has them,\n" +
+                    "and whether the match was chosen by you, automatic, not found or ignored. --to narrows it to one target service (its id, e.g. tidal),\n" +
+                    "--search to the rows with those words in a song or artist."),
             Cli.Cmd("schedules", "Syncs", listOf(
                 "schedules",
                 "schedules add <name> [--every MINUTES] [--at HH:MM] [--days mon,fri]",
@@ -95,7 +100,7 @@ internal class CliParity(private val c: CliCommands) {
                     "or all (and the ones iTunes derived from the album). The other syncs are left as they are."),
         )
 
-        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings")
+        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search")
         val flags: Set<String> = setOf("on", "off", "no-add", "explicit-words", "started", "refresh", "nights")
 
         private val pretty = Json { prettyPrint = true }
@@ -113,10 +118,20 @@ internal class CliParity(private val c: CliCommands) {
     private fun JsonObject.list(k: String) = (this[k] as? JsonArray).orEmpty().map { it.jsonObject }
     private fun date(ms: Long) = if (ms <= 0) "never" else java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneId.systemDefault()).toLocalDateTime().withNano(0).toString().replace('T', ' ')
 
+    private fun exportMatches(p: List<String>, o: Cli.Opts): Int {
+        val query = listOfNotNull(o.value("kind")?.let { "kind=${enc(it)}" }, o.value("to")?.let { "to=${enc(it)}" }, o.value("search")?.let { "q=${enc(it)}" }).joinToString("&")
+        val text = api.raw("GET", "matches/export" + if (query.isEmpty()) "" else "?$query", null)
+        val file = p.firstOrNull() ?: return out.print(text).let { 0 }
+        CliFiles.save(file, text)
+        out.println("Saved the saved matches to $file")
+        return 0
+    }
+
     /** The exit code, or null for a command that is not one of these. */
     fun run(command: String, p: List<String>, o: Cli.Opts): Int? = when (command) {
         "unplayable" -> unplayable(p, o)
         "tofix" -> toFix(p, o)
+        "export-matches" -> exportMatches(p, o)
         "schedules" -> schedules(p, o)
         "edit-many" -> editMany(p, o)
         "transfers" -> transfers(p)

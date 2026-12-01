@@ -4039,4 +4039,10 @@
     <string name="preview_follows_hint">Następnym razem cel stanie się nową wersją źródła bez pytania. Możesz to zmienić w ustawieniach synchronizacji.</string>
     <string name="preview_follows_done">Gotowe: ta synchronizacja podąża teraz za nowymi wersjami źródła.</string>
     <string name="tools_wanted_none_ticked">Nic jeszcze nie zaznaczono. Zaznacz utwór, gdy już go masz, a pojawi się tutaj.</string>
+    <string name="to_fix_returned_nothing">%1$s nic nie zwrócił</string>
+    <string name="saved_matches_export">Eksportuj do CSV (%1$s)</string>
+    <string name="saved_matches_exporting">Eksportowanie… %1$s z %2$s</string>
+    <string name="saved_matches_export_done">Zapisane dopasowania wyeksportowane: %1$s wierszy</string>
+    <string name="saved_matches_export_cancelled">Eksport anulowany</string>
+    <string name="notif_follows_action">Włącz: źródło odnawia się samo</string>
 </resources>

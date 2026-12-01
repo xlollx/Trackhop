@@ -3668,4 +3668,10 @@
     <string name="preview_follows_hint">下次起，目标会不经询问变成源歌单的新版本。你可以在同步设置中更改。</string>
     <string name="preview_follows_done">完成：此同步现在会跟随源歌单的新版本。</string>
     <string name="tools_wanted_none_ticked">还没有勾选任何歌曲。拿到歌曲后勾选，它就会显示在这里。</string>
+    <string name="to_fix_returned_nothing">%1$s 没有返回任何结果</string>
+    <string name="saved_matches_export">导出为 CSV（%1$s）</string>
+    <string name="saved_matches_exporting">正在导出… %1$s / %2$s</string>
+    <string name="saved_matches_export_done">已导出保存的匹配：%1$s 行</string>
+    <string name="saved_matches_export_cancelled">已取消导出</string>
+    <string name="notif_follows_action">开启：源歌单自动更新</string>
 </resources>
