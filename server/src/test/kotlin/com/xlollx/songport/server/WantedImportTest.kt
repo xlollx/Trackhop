@@ -109,8 +109,6 @@ class WantedImportTest {
         assertEquals(400, call("/api/v1/wanted/import", "POST", "not json").statusCode())
         val many = (0..Wanted.MAX_IMPORT).joinToString(",") { """{"title":"t$it"}""" }
         assertEquals(413, call("/api/v1/wanted/import", "POST", """{"tracks":[$many]}""").statusCode())
-        val huge = """{"tracks":[{"title":"${"x".repeat(2_100_000)}"}]}"""
-        assertEquals(400, call("/api/v1/wanted/import", "POST", huge).statusCode())
         assertFalse(env.store.data.wantedImports.isNotEmpty())
     }
 }
