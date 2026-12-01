@@ -3662,4 +3662,6 @@
     <string name="preview_follows_hint">下次起，目标会不经询问变成源歌单的新版本。你可以在同步设置中更改。</string>
     <string name="preview_follows_done">完成：此同步现在会跟随源歌单的新版本。</string>
     <string name="tools_wanted_none_ticked">还没有勾选任何歌曲。拿到歌曲后勾选，它就会显示在这里。</string>
+    <string name="greeting_holidays">Trackhop 祝您节日快乐</string>
+    <string name="greeting_new_year">Trackhop 祝您新年快乐</string>
 </resources>

@@ -95,14 +95,18 @@ object Widgets {
         /** The services, "Spotify → TIDAL": syncs of one playlist to several services share a name. */
         val route: String, val target: String,
         /** The connectors' ids, for their marks. */
-        val sourceId: String, val targetId: String)
+        val sourceId: String, val targetId: String,
+        /** The id of the multi sync this row stands for (its card is on [id], the sync of its source); null for a classic sync. */
+        val group: String? = null)
+
+    /** The syncs the widgets list: the classic ones and one per multi sync (the sync of its source), as the Syncs tab does. */
+    fun listed(data: com.xlollx.songport.data.StoreData): List<SyncJob> =
+        com.xlollx.songport.ui.NwayUi.listedSyncs(data).filter { !it.twin }
 
     fun rows(ctx: Context): List<Row> {
         val data = Store.get(ctx).data
         val running = SyncState.running.value.keys
-        // A group of the user's own playlists is one card in the app; its syncs are not rows here either.
-        val grouped = com.xlollx.songport.ui.NwayUi.memberJobIds(data)
-        return data.syncs.filter { !it.twin && it.id !in grouped }.map { row(ctx, it, running) }
+        return listed(data).map { row(ctx, it, running) }
     }
 
     fun row(ctx: Context, job: SyncJob, running: Set<String> = SyncState.running.value.keys): Row {
@@ -118,6 +122,26 @@ object Widgets {
         fun service(id: String) = com.xlollx.songport.providers.Providers.byId(id)?.familyName ?: id
         val from = job.radio?.station ?: service(job.source.provider)
         val to = service(job.target.provider)
+        val group = com.xlollx.songport.shared.Nway.anchored(data, job)
+        if (group != null) {
+            // A multi sync: it runs as a whole, and shows where the run stands ("TIDAL · 2 of 6").
+            val members = com.xlollx.songport.shared.Nway.members(data.jobs, group.id).let { all ->
+                com.xlollx.songport.shared.NwayRun.sourceFirst(all, com.xlollx.songport.shared.Nway.source(group, all)?.down?.id)
+            }
+            val run = com.xlollx.songport.shared.NwayRun.of(members, SyncState.running.value, SyncState.batchOf(group.id))
+            val text = run?.let {
+                val name = it.now?.let { n -> com.xlollx.songport.ui.nwayMemberLabel(ctx, n.member.playlist.provider, n.member.playlist.playlistId) }
+                when {
+                    name != null && it.place > 0 -> ctx.getString(R.string.nway_run_place, name, it.place, it.total)
+                    name != null -> name
+                    it.place > 0 -> ctx.getString(R.string.nway_run_services, it.place, it.total)
+                    else -> ctx.getString(R.string.widget_running)
+                }
+            }
+            return Row(job.id, group.name.ifBlank { job.name }, CardLook.of(job, data.settings.cardAccent), text ?: status, text == null && last != null && !last.ok, run != null,
+                (last?.reviewTracks?.size ?: 0) + (last?.unmatched?.size ?: 0), members.joinToString(" → ") { service(it.playlist.provider) }, to,
+                members.firstOrNull()?.playlist?.provider ?: job.target.provider, members.getOrNull(1)?.playlist?.provider ?: job.target.provider, group.id)
+        }
         return Row(job.id, job.name, CardLook.of(job, data.settings.cardAccent), status, last != null && !last.ok && job.id !in running, job.id in running,
             (last?.reviewTracks?.size ?: 0) + (last?.unmatched?.size ?: 0), "$from → $to", to,
             job.source.provider, job.target.provider)
@@ -130,7 +154,10 @@ object Widgets {
 /** ▶ on a widget: runs that sync (or all of them), as the app's own button does. */
 class RunSyncAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        Scheduler.runNow(context, parameters[Widgets.JOB] ?: SyncWorker.ALL)
+        val job = parameters[Widgets.JOB]
+        // A multi sync's ▶ runs the whole group, as Sync now on its card does.
+        val group = job?.let { id -> Store.get(context).job(id)?.let { com.xlollx.songport.shared.Nway.anchored(Store.get(context).data, it) } }
+        if (group != null) com.xlollx.songport.ui.NwayUi.run(context, group) else Scheduler.runNow(context, job ?: SyncWorker.ALL)
         Widgets.refresh(context)
     }
 }
@@ -185,11 +212,12 @@ private fun CardSurface(look: CardLook?, base: ColorProvider, corner: Int, modif
 private fun openApp(ctx: Context) = actionStartActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
 /** Opens the app on the Syncs tab, scrolled to [jobId]'s card, which lights up for a moment. */
-private fun openSync(ctx: Context, jobId: String) = actionStartActivity(
+private fun openSync(ctx: Context, jobId: String, group: Boolean = false) = actionStartActivity(
     Intent(ctx, MainActivity::class.java)
         // One address per sync: otherwise the system keeps a single pending intent for every row.
         .setData(android.net.Uri.parse("trackhop://sync/" + android.net.Uri.encode(jobId)))
-        .putExtra(MainActivity.EXTRA_FOCUS_JOB, jobId)
+        // A multi sync opens its page (the route of a tapped notice about it), a classic sync its card.
+        .also { if (group) it.putExtra(MainActivity.EXTRA_TARGET, com.xlollx.songport.notify.NotifTarget.Sync(jobId).encode()) else it.putExtra(MainActivity.EXTRA_FOCUS_JOB, jobId) }
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
 )
 
@@ -225,7 +253,7 @@ class SyncListWidget : GlanceAppWidget() {
             } else LazyColumn {
                 items(rows, itemId = { it.id.hashCode().toLong() }) { r ->
                     Column(GlanceModifier.fillMaxWidth().padding(bottom = 6.dp)) {
-                        CardSurface(r.look, GlanceTheme.colors.secondaryContainer, 16, GlanceModifier.fillMaxWidth().clickable(openSync(ctx, r.id))) {
+                        CardSurface(r.look, GlanceTheme.colors.secondaryContainer, 16, GlanceModifier.fillMaxWidth().clickable(openSync(ctx, r.id, r.group != null))) {
                           Row(GlanceModifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Marks(r, 26)
                             Spacer(GlanceModifier.width(10.dp))
@@ -266,7 +294,7 @@ class OneSyncWidget : GlanceAppWidget() {
     private fun One(r: Widgets.Row?, job: SyncJob?) {
         val ctx = LocalContext.current
         val wide = LocalSize.current.width >= 200.dp
-        CardSurface(r?.look, GlanceTheme.colors.widgetBackground, 24, GlanceModifier.fillMaxSize().clickable(if (r != null) openSync(ctx, r.id) else openApp(ctx)), fill = true) {
+        CardSurface(r?.look, GlanceTheme.colors.widgetBackground, 24, GlanceModifier.fillMaxSize().clickable(if (r != null) openSync(ctx, r.id, r.group != null) else openApp(ctx)), fill = true) {
           Column(GlanceModifier.fillMaxSize().padding(14.dp)) {
             if (r == null || job == null) {
                 Text(ctx.getString(R.string.widget_sync_gone), style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 13.sp))

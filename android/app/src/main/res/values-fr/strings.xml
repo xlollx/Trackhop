@@ -3793,4 +3793,6 @@
     <string name="preview_follows_hint">La prochaine fois, la destination deviendra la nouvelle version de la source sans demander. Tu peux le changer dans les réglages de la synchro.</string>
     <string name="preview_follows_done">C\'est fait : cette synchro suit maintenant les nouvelles versions de la source.</string>
     <string name="tools_wanted_none_ticked">Aucun titre n\'est encore coché. Coche un titre quand tu l\'as et il apparaîtra ici.</string>
+    <string name="greeting_holidays">Joyeuses fêtes de la part de Trackhop</string>
+    <string name="greeting_new_year">Bonne année de la part de Trackhop</string>
 </resources>

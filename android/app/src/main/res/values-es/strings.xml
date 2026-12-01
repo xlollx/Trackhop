@@ -3793,4 +3793,6 @@
     <string name="preview_follows_hint">La próxima vez el destino pasará a ser la nueva versión del origen sin preguntar. Puedes cambiarlo en los ajustes de la sync.</string>
     <string name="preview_follows_done">Hecho: esta sync ahora sigue las nuevas versiones del origen.</string>
     <string name="tools_wanted_none_ticked">Todavía no has marcado ninguna canción. Marca una cuando la tengas y aparecerá aquí.</string>
+    <string name="greeting_holidays">Felices fiestas de parte de Trackhop</string>
+    <string name="greeting_new_year">Feliz año nuevo de parte de Trackhop</string>
 </resources>

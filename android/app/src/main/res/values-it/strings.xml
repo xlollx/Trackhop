@@ -3785,4 +3785,6 @@
     <string name="preview_follows_hint">Dalla prossima volta la destinazione diventa la nuova versione della sorgente senza chiedere. Puoi cambiarlo nelle impostazioni della sync.</string>
     <string name="preview_follows_done">Fatto: questa sync ora segue le nuove versioni della sorgente.</string>
     <string name="tools_wanted_none_ticked">Non hai ancora spuntato nessun brano. Spunta un brano quando l\'hai preso e comparirà qui.</string>
+    <string name="greeting_holidays">Buone feste da Trackhop</string>
+    <string name="greeting_new_year">Buon anno da Trackhop</string>
 </resources>

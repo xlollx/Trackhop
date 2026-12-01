@@ -4031,4 +4031,6 @@
     <string name="preview_follows_hint">В следующий раз плейлист назначения станет новой версией источника без вопросов. Это можно изменить в настройках синхронизации.</string>
     <string name="preview_follows_done">Готово: эта синхронизация теперь следует за новыми версиями источника.</string>
     <string name="tools_wanted_none_ticked">Пока ничего не отмечено. Отметьте трек, когда он у вас появится, и он будет показан здесь.</string>
+    <string name="greeting_holidays">С праздниками от Trackhop</string>
+    <string name="greeting_new_year">С Новым годом от Trackhop</string>
 </resources>

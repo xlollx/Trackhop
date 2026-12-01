@@ -3661,4 +3661,6 @@
     <string name="preview_follows_hint">다음부터는 묻지 않고 대상이 원본의 새 버전이 됩니다. 동기화 설정에서 바꿀 수 있습니다.</string>
     <string name="preview_follows_done">완료: 이 동기화는 이제 원본의 새 버전을 따라갑니다.</string>
     <string name="tools_wanted_none_ticked">아직 체크한 곡이 없습니다. 곡을 구했다면 체크하세요. 여기에 표시됩니다.</string>
+    <string name="greeting_holidays">Trackhop이 전하는 즐거운 연휴 인사</string>
+    <string name="greeting_new_year">Trackhop이 전하는 새해 인사, 복 많이 받으세요</string>
 </resources>

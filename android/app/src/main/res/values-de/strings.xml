@@ -3785,4 +3785,6 @@
     <string name="preview_follows_hint">Ab dem nächsten Mal wird das Ziel ohne Nachfrage zur neuen Version der Quelle. Du kannst das in den Einstellungen der Sync ändern.</string>
     <string name="preview_follows_done">Erledigt: Diese Sync folgt jetzt den neuen Versionen der Quelle.</string>
     <string name="tools_wanted_none_ticked">Noch nichts abgehakt. Hake einen Titel ab, sobald du ihn hast, dann erscheint er hier.</string>
+    <string name="greeting_holidays">Frohe Feiertage von Trackhop</string>
+    <string name="greeting_new_year">Frohes neues Jahr von Trackhop</string>
 </resources>

@@ -140,9 +140,11 @@ object ConfigBackup {
                     else -> j.copy(enabled = false, scheduledOn = from).also { paused++ }
                 }
             }
+            val merged = (d.reports + s.reports.filter { it.id !in reportIds }).sortedByDescending { it.startedEpoch }
             d.copy(
                 jobs = d.jobs.filter { it.id !in ids } + incoming,
-                reports = (d.reports + s.reports.filter { it.id !in reportIds }).sortedByDescending { it.startedEpoch }.take(FileStore.MAX_REPORTS),
+                reports = merged.take(FileStore.MAX_REPORTS),
+                droppedAdded = d.droppedAdded + merged.drop(FileStore.MAX_REPORTS).filter { !it.partial }.sumOf { it.added },
                 matchCache = d.matchCache + s.matchCache,
                 ignoredTracks = d.ignoredTracks + s.ignoredTracks,
                 settings = merged(d.settings, s.settings),
