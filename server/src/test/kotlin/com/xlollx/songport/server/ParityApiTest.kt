@@ -9,6 +9,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -158,6 +159,25 @@ class ParityApiTest {
         assertEquals(360, env.store.job(id)!!.everyMinutes)
         assertEquals(404, call("POST", "syncs/bulk", """{"syncs":["nope"]}""").code)
         assertEquals("1", call("DELETE", "schedules/Mornings").let { call("GET", "schedules").arr.size + 1 }.toString())
+    }
+
+    @Test fun everyPerSyncOptionThroughTheBulkApi() {
+        val m = com.xlollx.songport.model.PlaylistRef("csv", "Lib", "Lib")
+        env.store.upsertJob(com.xlollx.songport.model.SyncJob("r", "r", m, com.xlollx.songport.model.PlaylistRef("subsonic", "p", "p"), mirrorRemovals = true))
+        env.store.upsertJob(com.xlollx.songport.model.SyncJob("n", "n", m, com.xlollx.songport.model.PlaylistRef("csv", "Out", "Out")))
+        val r = call("POST", "syncs/bulk", """{"syncs":["r","n"],"keepOrder":true,"renews":true,"strictness":"strict","explicit":"clean","sameAlbum":true,"studioOnly":true,"artistsDiffer":true}""")
+        assertEquals(r.text, 200, r.code)
+        // Where the option applies: the order needs a target that moves tracks, "renews" a sync that mirrors.
+        assertTrue(env.store.job("r")!!.keepOrder && env.store.job("r")!!.followsChanges)
+        assertFalse(env.store.job("n")!!.keepOrder || env.store.job("n")!!.followsChanges)
+        val rules = com.xlollx.songport.model.MatchPolicy(strictness = 1, explicit = -1, sameAlbum = true, studioOnly = true, artistsMayDiffer = true)
+        assertEquals(rules, env.store.job("r")!!.policy); assertEquals(rules, env.store.job("n")!!.policy)
+        // A field left out stays; false and the other names turn things back.
+        call("POST", "syncs/bulk", """{"syncs":["r","n"],"keepOrder":false,"renews":false,"strictness":"loose","explicit":"either","studioOnly":false}""").also { assertEquals(it.text, 200, it.code) }
+        assertFalse(env.store.job("r")!!.keepOrder || env.store.job("r")!!.followsChanges)
+        assertEquals(rules.copy(strictness = -1, explicit = 0, studioOnly = false), env.store.job("n")!!.policy)
+        assertEquals(400, call("POST", "syncs/bulk", """{"syncs":["r"],"strictness":"fierce"}""").code)
+        assertEquals(400, call("POST", "syncs/bulk", """{"syncs":["r"],"explicit":"maybe"}""").code)
     }
 
     @Test fun aSyncSaysWhetherItsSourceIsStillAsAtItsLastRun() {

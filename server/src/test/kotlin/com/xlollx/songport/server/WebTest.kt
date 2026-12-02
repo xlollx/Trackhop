@@ -250,6 +250,18 @@ class WebTest {
         assertTrue(env.store.job("r")!!.copyComputedRatings); assertFalse(env.store.job("n")!!.copyComputedRatings)
         post("/syncs/bulk", "action=edit-apply&job=r&ratings=off", *origin)
         assertFalse(env.store.job("r")!!.copyRatings || env.store.job("r")!!.copyComputedRatings)
+        // Every other per-sync option at once: the order only where the target can move tracks, the matching rules for both.
+        val page = post("/syncs/bulk", "action=edit&job=r&job=n", *origin).body()
+        assertTrue(page.contains("Keep the source's order") && page.contains("Matching: how strict"))
+        post("/syncs/bulk", "action=edit-apply&job=r&job=n&keeporder=on&strictness=strict&explicit=clean&samealbum=on&studioonly=on&artistsdiffer=on", *origin)
+        assertTrue(env.store.job("r")!!.keepOrder); assertFalse(env.store.job("n")!!.keepOrder)
+        val rules = com.xlollx.songport.model.MatchPolicy(strictness = 1, explicit = -1, sameAlbum = true, studioOnly = true, artistsMayDiffer = true)
+        assertEquals(rules, env.store.job("r")!!.policy); assertEquals(rules, env.store.job("n")!!.policy)
+        // Left as they are: an empty choice touches nothing; one field changes one rule.
+        post("/syncs/bulk", "action=edit-apply&job=r&job=n&keeporder=&strictness=loose", *origin)
+        assertTrue(env.store.job("r")!!.keepOrder); assertEquals(rules.copy(strictness = -1), env.store.job("n")!!.policy)
+        post("/syncs/bulk", "action=edit-apply&job=r&keeporder=off", *origin)
+        assertFalse(env.store.job("r")!!.keepOrder)
         post("/syncs/r/schedule", "name=r&every=1440&changes=add&ratings=1", *origin)
         // A run's ratings beside its added and removed tracks.
         val report = com.xlollx.songport.model.SyncReport("rep", "r", "r", System.currentTimeMillis(), 1000, added = 2, ratingsSet = 3)

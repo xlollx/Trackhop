@@ -105,14 +105,18 @@ internal class CliParity(private val c: CliCommands) {
             Cli.Cmd("shared", "Shared playlists", listOf("shared", "shared join <link> <service> [--name NAME]", "shared leave <group>"), "shared playlists this Trackhop is in as a member",
                 "join takes the invite link a member sent (an encrypted ntfy channel's or a Trackhop server's mailbox; a shared folder's\n" +
                     "needs the phone) and keeps the group in a new playlist on <service>.", listOf("join", "leave")),
-            Cli.Cmd("edit-many", "Syncs", listOf("edit-many <sync>... [--use-schedule NAME | --every MINUTES] [--at HH:MM] [--label NAME|none] [--changes add|mirror] [--ratings off|own|all] [--on|--off]"),
-                "change several syncs at once: their schedule, label, what they do with removals",
+            Cli.Cmd("edit-many", "Syncs", listOf("edit-many <sync>... [--use-schedule NAME | --every MINUTES] [--at HH:MM] [--label NAME|none] [--changes add|mirror] [--ratings off|own|all]\n                [--keep-order|--no-keep-order] [--follows|--no-follows] [--strictness loose|normal|strict] [--explicit either|explicit|clean]\n                [--same-album|--no-same-album] [--studio-only|--no-studio-only] [--artist-names-differ|--no-artist-names-differ] [--on|--off]"),
+                "change several syncs at once: their schedule, label, removals, star ratings, order and matching rules",
                 "Both halves of a two-way pair, and all of a multi sync, follow. --changes leaves two-way syncs and archives as they are.\n" +
                     "--ratings sets the star ratings a playlist file (an iTunes library's) copies to a server that takes them: off, own (those set by hand)\n" +
-                    "or all (and the ones iTunes derived from the album). The other syncs are left as they are."),
+                    "or all (and the ones iTunes derived from the album). The other syncs are left as they are.\n" +
+                    "--keep-order (the source's order, for targets that can move tracks), --follows (the source renews itself, for syncs that\n" +
+                    "mirror removals; --no-follows) and the matching rules --strictness, --explicit, --same-album, --studio-only and\n" +
+                    "--artist-names-differ (each with its --no- form): a sync that\n" +
+                    "does not offer an option is left as it is."),
         )
 
-        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search")
+        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit")
         val flags: Set<String> = setOf("on", "off", "no-add", "explicit-words", "started", "refresh", "nights")
 
         private val pretty = Json { prettyPrint = true }
@@ -285,10 +289,18 @@ internal class CliParity(private val c: CliCommands) {
             o.value("label")?.let { put("label", if (it == "none") JsonNull else JsonPrimitive(it)) }
             o.value("changes")?.let { put("changes", it) }
             o.value("ratings")?.let { put("ratings", it) }
+            fun sw(on: String, off: String, key: String) {
+                if (o.has(on) && o.has(off)) throw Cli.Failure(2, "--$on and --$off together: pick one")
+                if (o.has(on)) put(key, true) else if (o.has(off)) put(key, false)
+            }
+            sw("keep-order", "no-keep-order", "keepOrder"); sw("follows", "no-follows", "renews"); sw("same-album", "no-same-album", "sameAlbum")
+            sw("studio-only", "no-studio-only", "studioOnly"); sw("artist-names-differ", "no-artist-names-differ", "artistsDiffer")
+            o.value("strictness")?.let { put("strictness", it) }
+            o.value("explicit")?.let { put("explicit", it) }
             if (o.has("on")) put("enabled", true)
             if (o.has("off")) put("enabled", false)
         }
-        if (body.size == 1) throw Cli.Failure(2, "say what to change: --use-schedule, --every, --at, --label, --changes, --ratings, --on or --off")
+        if (body.size == 1) throw Cli.Failure(2, "say what to change: --use-schedule, --every, --at, --label, --changes, --ratings, --keep-order, --follows, --strictness, --explicit, --same-album, --studio-only, --artist-names-differ, --on or --off")
         val r = api.post("syncs/bulk", body).jsonObject
         if (c.asJson) return print(r).let { 0 }
         out.println("${r.n("changed")} syncs changed.")

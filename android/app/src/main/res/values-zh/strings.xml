@@ -3193,6 +3193,8 @@
     <string name="bulk_was">原为：%1$s</string>
     <string name="bulk_undo">撤销</string>
     <string name="bulk_leave">保持不变</string>
+    <string name="bulk_options">顺序与匹配</string>
+    <string name="bulk_options_offered">所选 %2$d 个同步中有 %1$d 个支持此项。其他同步保持各自的设置。</string>
     <string name="bulk_on_all">全部开启</string>
     <string name="bulk_off_all">全部关闭</string>
     <string name="bulk_removals_leave">每个同步保持不变（镜像移除：%1$d，仅添加：%2$d）。</string>

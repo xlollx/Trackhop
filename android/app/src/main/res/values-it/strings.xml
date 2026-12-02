@@ -3283,6 +3283,8 @@
     <string name="bulk_was">Prima: %1$s</string>
     <string name="bulk_undo">Annulla</string>
     <string name="bulk_leave">Lascia com’è</string>
+    <string name="bulk_options">Ordine e abbinamento</string>
+    <string name="bulk_options_offered">%1$d sync selezionate su %2$d offrono questa opzione. Le altre mantengono la loro impostazione.</string>
     <string name="bulk_on_all">Attivo per tutte</string>
     <string name="bulk_off_all">Disattivo per tutte</string>
     <string name="bulk_removals_leave">Lascia ogni sync com’è (Rispecchia le rimozioni: %1$d, Solo aggiunte: %2$d).</string>

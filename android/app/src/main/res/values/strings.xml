@@ -3303,6 +3303,8 @@
     <string name="bulk_was">Was: %1$s</string>
     <string name="bulk_undo">Undo</string>
     <string name="bulk_leave">Leave as is</string>
+    <string name="bulk_options">Order and matching</string>
+    <string name="bulk_options_offered">%1$d of %2$d selected syncs offer this. The others keep their own setting.</string>
     <string name="bulk_on_all">On for all</string>
     <string name="bulk_off_all">Off for all</string>
     <string name="bulk_removals_leave">Leave each sync as it is (Mirror removals: %1$d, Add only: %2$d).</string>

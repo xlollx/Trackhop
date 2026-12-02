@@ -442,7 +442,7 @@ fun SyncsScreen(
     val select: (SyncJob) -> Unit = { j ->
         if (com.xlollx.songport.sync.BulkEdit.selectable(stored, j)) { selectMode = true; lastTicked = j.id; if (j.id !in selected) selected = selected + j.id } else onMessage(notHere)
     }
-    // The sheet of the selection's action in hand ("schedule", "removals", "onoff", "color", "delete").
+    // The sheet of the selection's action in hand ("schedule", "removals", "ratings", "options", "onoff", "color", "delete").
     var bulkSheet by rememberSaveable { mutableStateOf<String?>(null) }
     // Pull to refresh = sync all. The indicator stays only while the gesture and the start are under
     // way: the cards show the progress. While syncs run, the pull is off (the pill says how many).
@@ -806,6 +806,7 @@ fun SyncsScreen(
             },
             onColor = { bulkSheet = "color" }, onDelete = { bulkSheet = "delete" },
             onRatings = { bulkSheet = "ratings" }.takeIf { com.xlollx.songport.sync.BulkEdit.selected(stored, selected).any { com.xlollx.songport.sync.BulkEdit.takesRatings(it) } },
+            onOptions = { bulkSheet = "options" }.takeIf { com.xlollx.songport.sync.BulkEdit.selected(stored, selected).any { com.xlollx.songport.sync.BulkEdit.takesMatching(it) } },
             modifier = Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = LocalBottomBarInset.current + 12.dp).widthIn(max = 560.dp),
         )
     }
@@ -828,6 +829,7 @@ fun SyncsScreen(
             }
             "removals" -> BulkRemovalsSheet(picked, closeSheet) { mirror -> change { com.xlollx.songport.sync.BulkEdit.removals(it, ids, mirror) } }
             "ratings" -> BulkRatingsSheet(picked, closeSheet) { r -> change { com.xlollx.songport.sync.BulkEdit.ratings(it, ids, r) } }
+            "options" -> BulkOptionsSheet(picked, closeSheet) { c -> change { com.xlollx.songport.sync.BulkEdit.options(it, ids, c) } }
             "onoff" -> BulkEnabledSheet(picked, closeSheet) { on -> change { com.xlollx.songport.sync.BulkEdit.enabled(it, ids, on) } }
             "color" -> BulkColorSheet(data, picked, closeSheet) { pick -> change { com.xlollx.songport.sync.BulkEdit.color(it, ids, pick) } }
             "delete" -> BulkDeleteDialog(SyncSelection.deleteNames(stored, ids), closeSheet) {

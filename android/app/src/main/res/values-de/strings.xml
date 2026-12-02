@@ -3283,6 +3283,8 @@
     <string name="bulk_was">Vorher: %1$s</string>
     <string name="bulk_undo">Rückgängig</string>
     <string name="bulk_leave">So lassen</string>
+    <string name="bulk_options">Reihenfolge &amp; Abgleich</string>
+    <string name="bulk_options_offered">%1$d von %2$d ausgewählten Syncs bieten das an. Die anderen behalten ihre Einstellung.</string>
     <string name="bulk_on_all">Für alle ein</string>
     <string name="bulk_off_all">Für alle aus</string>
     <string name="bulk_removals_leave">Jeden Sync so lassen (Entfernungen spiegeln: %1$d, Nur hinzufügen: %2$d).</string>
