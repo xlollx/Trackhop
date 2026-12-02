@@ -3923,4 +3923,18 @@
     <string name="server_why_refused">conexão recusada</string>
     <string name="server_why_unknown">endereço não encontrado</string>
     <string name="server_why_other">não foi possível conectar</string>
+    <string name="provider_note_funkwhale">Seu pod Funkwhale, pela API Subsonic que ele fala. Sem cadastro, sem cota. As faixas favoritas contam como músicas curtidas. Novo: ainda testado em poucos pods.</string>
+    <string name="login_hint_funkwhale">Digite o endereço do seu pod Funkwhale (o que você abre no navegador, por exemplo https://music.example.com) e seu usuário do Funkwhale. Como senha, use a senha do Subsonic, que você pede no Funkwhale em Configurações › Subsonic, não a senha da sua conta. Se essa opção não aparecer, o administrador do pod desativou a API Subsonic. A senha nunca é enviada como está: cada pedido usa um hash com sal.</string>
+    <string name="login_subsonic_password">Senha do Subsonic</string>
+    <string name="funkwhale_signin_refused">O Funkwhale recusou o acesso. Use seu usuário do Funkwhale e a senha do Subsonic que você pede em Configurações › Subsonic, não a senha da sua conta.</string>
+    <string name="funkwhale_subsonic_off">Este pod está com a API Subsonic desativada. Peça ao administrador que a ative.</string>
+    <string name="funkwhale_positions_unsure">O Funkwhale lista só as músicas que têm arquivo, então as posições desta playlist são incertas e remover músicas poderia tirar as erradas. Nada foi removido.</string>
+    <string name="provider_note_ibroadcast">Sua biblioteca musical do iBroadcast, pela API oficial. Lê e escreve playlists. Você entra com a sua própria conta, com um app que cria em cerca de dois minutos. Novo: ainda testado em poucas contas.</string>
+    <string name="setup_why_ibroadcast">O iBroadcast exige um app registrado em seu nome. É gratuito.</string>
+    <string-array name="setup_steps_ibroadcast">
+        <item>Entre em media.ibroadcast.com, abra o menu lateral e escolha "Apps".</item>
+        <item>No fim dessa página toque em "developer" e crie um novo app. Nome e descrição ficam a seu critério.</item>
+        <item>No endereço de redirecionamento do app cole exatamente o endereço mostrado abaixo e salve.</item>
+        <item>Copie aqui o client_id gerado. O client secret não é necessário.</item>
+    </string-array>
 </resources>

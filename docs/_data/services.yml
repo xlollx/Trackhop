@@ -303,6 +303,25 @@ rows:
     ko: '공식: 무료 개발자 키 직접 발급'
     zh: 官方：你自己的免费开发者密钥
   where: all
+- name: iBroadcast
+  group: streaming
+  read: 'yes'
+  write: 'yes'
+  remove: 'yes'
+  how:
+    en: 'Official (beta): your own free app, made on media.ibroadcast.com'
+    it: 'Ufficiale (beta): la tua app gratuita, creata su media.ibroadcast.com'
+    es: 'Oficial (beta): tu propia app gratuita, creada en media.ibroadcast.com'
+    pt: 'Oficial (beta): seu próprio app gratuito, criado em media.ibroadcast.com'
+    fr: 'Officiel (bêta) : votre propre application gratuite, créée sur media.ibroadcast.com'
+    de: 'Offiziell (Beta): deine eigene kostenlose App, erstellt auf media.ibroadcast.com'
+    pl: 'Oficjalnie (beta): własna darmowa aplikacja utworzona na media.ibroadcast.com'
+    ru: 'Официально (бета): ваше бесплатное приложение, созданное на media.ibroadcast.com'
+    tr: 'Resmi (beta): media.ibroadcast.com üzerinde oluşturduğunuz ücretsiz uygulamanız'
+    ja: '公式（ベータ）: media.ibroadcast.com で作る自分の無料アプリ'
+    ko: '공식(베타): media.ibroadcast.com에서 직접 만든 무료 앱'
+    zh: 官方（测试版）：你在 media.ibroadcast.com 创建的免费应用
+  where: all
 - name: Deezer
   group: streaming
   read: 'yes'
@@ -379,7 +398,39 @@ rows:
     ko: 서버 주소와 로그인 정보
     zh: 你的服务器地址和登录信息
   where: all
-  extra: Airsonic, Gonic, Ampache, LMS, Funkwhale
+  extra: Airsonic, Gonic, Ampache, LMS
+- name: Funkwhale
+  group: servers
+  read: 'yes'
+  write: 'yes'
+  remove: 'yes'
+  how:
+    en: Your pod's address, your username and the Subsonic password from your Funkwhale settings
+    it: L'indirizzo del pod, il tuo nome utente e la password Subsonic dalle impostazioni di Funkwhale
+    es: La dirección del pod, tu usuario y la contraseña de Subsonic de los ajustes de Funkwhale
+    pt: O endereço do pod, seu usuário e a senha do Subsonic das configurações do Funkwhale
+    fr: L’adresse du pod, votre nom d’utilisateur et le mot de passe Subsonic des paramètres Funkwhale
+    de: Adresse des Pods, dein Benutzername und das Subsonic-Passwort aus deinen Funkwhale-Einstellungen
+    pl: Adres poda, nazwa użytkownika i hasło Subsonic z ustawień Funkwhale
+    ru: Адрес пода, ваше имя пользователя и пароль Subsonic из настроек Funkwhale
+    tr: Pod adresi, kullanıcı adınız ve Funkwhale ayarlarınızdaki Subsonic şifresi
+    ja: ポッドのアドレス、ユーザー名、Funkwhale の設定にある Subsonic パスワード
+    ko: 팟 주소, 사용자 이름, Funkwhale 설정의 Subsonic 비밀번호
+    zh: 节点地址、你的用户名和 Funkwhale 设置里的 Subsonic 密码
+  where: all
+  extra:
+    en: beta
+    it: beta
+    es: beta
+    pt: beta
+    fr: bêta
+    de: Beta
+    pl: beta
+    ru: бета
+    tr: beta
+    ja: ベータ
+    ko: 베타
+    zh: 测试版
 - name: Jellyfin
   group: servers
   read: 'yes'

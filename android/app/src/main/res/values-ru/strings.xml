@@ -4169,4 +4169,18 @@
     <string name="server_why_refused">соединение отклонено</string>
     <string name="server_why_unknown">адрес не найден</string>
     <string name="server_why_other">не удалось подключиться</string>
+    <string name="provider_note_funkwhale">Ваш под Funkwhale, через Subsonic API, который он поддерживает. Без регистрации и без квот. Избранные треки считаются любимыми. Новое: пока проверено на немногих подах.</string>
+    <string name="login_hint_funkwhale">Введите адрес вашего пода Funkwhale (тот, что вы открываете в браузере, например https://music.example.com) и ваше имя пользователя Funkwhale. Пароль: ваш пароль Subsonic, который запрашивается в Funkwhale в Настройки › Subsonic, а не пароль от аккаунта. Если такого пункта нет, администратор пода отключил Subsonic API. Пароль никогда не отправляется как есть: каждый запрос использует хеш с солью.</string>
+    <string name="login_subsonic_password">Пароль Subsonic</string>
+    <string name="funkwhale_signin_refused">Funkwhale отклонил вход. Используйте имя пользователя Funkwhale и пароль Subsonic, который запрашивается в Настройки › Subsonic, а не пароль от аккаунта.</string>
+    <string name="funkwhale_subsonic_off">На этом поде отключён Subsonic API. Попросите его администратора включить.</string>
+    <string name="funkwhale_positions_unsure">Funkwhale показывает только треки с файлом, поэтому позиции в этом плейлисте ненадёжны, и удаление могло бы убрать не те треки. Ничего не удалено.</string>
+    <string name="provider_note_ibroadcast">Ваша музыкальная библиотека iBroadcast, через официальный API. Чтение и запись плейлистов. Вы входите своим аккаунтом, через приложение, которое создаёте за пару минут. Новое: пока проверено на немногих аккаунтах.</string>
+    <string name="setup_why_ibroadcast">iBroadcast требует приложение, зарегистрированное на ваше имя. Это бесплатно.</string>
+    <string-array name="setup_steps_ibroadcast">
+        <item>Войдите на media.ibroadcast.com, откройте боковое меню и выберите «Apps».</item>
+        <item>Внизу этой страницы нажмите «developer» и создайте новое приложение. Название и описание на ваше усмотрение.</item>
+        <item>В адрес перенаправления приложения вставьте в точности адрес, показанный ниже, и сохраните.</item>
+        <item>Скопируйте сюда созданный client_id. Client secret не нужен.</item>
+    </string-array>
 </resources>

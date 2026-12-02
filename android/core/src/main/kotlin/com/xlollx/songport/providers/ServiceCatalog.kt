@@ -54,7 +54,7 @@ object ServiceCatalog {
     private val MENA = setOf("AE", "SA", "EG", "LB", "JO", "KW", "QA", "BH", "OM", "IQ", "MA", "DZ", "TN", "LY", "PS", "SY", "YE", "SD")
     private val SUBSONIC_NAMES = listOf(
         "Navidrome", "Gonic", "Airsonic", "Airsonic-Advanced", "Ampache", "Nextcloud Music", "Supysonic",
-        "Astiga", "LMS", "Lightweight Music Server", "Funkwhale", "OpenSubsonic",
+        "Astiga", "LMS", "Lightweight Music Server", "OpenSubsonic",
     )
     private val CHINA = setOf("CN", "HK", "TW", "MO")
     private val INDIA_LANGS = setOf("hi", "bn", "ta", "te", "mr", "gu", "kn", "ml", "pa", "ur")
@@ -69,6 +69,7 @@ object ServiceCatalog {
         "youtube" to Info(Category.STREAMING, listOf("YTM", "YouTube")),
         "amazon" to Info(Category.STREAMING, listOf("Prime Music")),
         "tidal" to Info(Category.STREAMING),
+        "ibroadcast" to Info(Category.STREAMING, listOf("Cloud music locker")),
         "deezer" to Info(Category.STREAMING),
         "deezer_bridge" to Info(Category.STREAMING),
         "liveone_web" to Info(Category.STREAMING, listOf("LiveXLive", "Slacker")),
@@ -77,6 +78,7 @@ object ServiceCatalog {
 
         "subsonic" to Info(Category.SERVER, SUBSONIC_NAMES),
         "koel" to Info(Category.SERVER),
+        "funkwhale" to Info(Category.SERVER, listOf("Fediverse")),
         "jellyfin" to Info(Category.SERVER, listOf("Finamp")),
         "emby" to Info(Category.SERVER),
         "plex" to Info(Category.SERVER, listOf("Plexamp")),

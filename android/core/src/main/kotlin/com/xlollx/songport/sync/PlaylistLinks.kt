@@ -86,7 +86,7 @@ object PlaylistLinks {
             "amazon" -> "https://music.amazon.${region?.lowercase()?.takeIf { it.isNotBlank() } ?: "com"}/user-playlists/$playlistId"
             "jellyfin" -> b?.let { "$it/web/#/details?id=$playlistId" }
             "emby" -> b?.let { it.trimEnd('/').removeSuffix("/emby") + "/web/index.html#!/item?id=$playlistId" }
-            "subsonic", "koel", "plex", "lyrion" -> b
+            "subsonic", "koel", "funkwhale", "plex", "lyrion" -> b
             else -> null
         }
     }

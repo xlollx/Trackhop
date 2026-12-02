@@ -6,7 +6,7 @@ description: Keep your Navidrome, Jellyfin or Plex playlists in sync with Spotif
 
 # Self-hosted playlist sync
 
-You run your own music server, **Navidrome** (or another Subsonic server), **Koel** (beta), **Jellyfin**, **Emby** (beta), **Plex**,
+You run your own music server, **Navidrome** (or another Subsonic server), **Koel** (beta), **Funkwhale** (beta), **Jellyfin**, **Emby** (beta), **Plex**,
 [**Lyrion Music Server**](lyrion) (beta) or [**Mopidy**](mopidy) (beta),
 and you still have playlists on a streaming service. Trackhop keeps the two in step: the same
 playlists on both sides, updated on a schedule, on hardware you own. No account, no cloud service
@@ -63,6 +63,31 @@ choose **Koel** and enter:
 
 Playlists can be created, filled, emptied, renamed and deleted; favourites count as liked songs.
 Koel has no public/private switch for playlists on this API, and it reports no play counts.
+
+## Funkwhale
+
+[Funkwhale](https://funkwhale.audio) pods speak a part of the Subsonic API under `/rest`, so Trackhop
+reads and writes their playlists on the Subsonic connector (beta: built from Funkwhale's documentation
+and source, not yet tried on a live pod). In **Services** choose **Funkwhale** and enter:
+
+- the **address** of your pod, the one you open in the browser;
+- your Funkwhale **username**;
+- your **Subsonic password**, which you request in Funkwhale under *Settings › Subsonic*
+  ([Funkwhale's guide](https://docs.funkwhale.audio/user/subsonic/index.html)), **not** your account
+  password. If the option is missing, the pod's admin has turned the Subsonic API off. The password
+  itself is never sent: each request carries a salted hash of it.
+
+Playlists can be created, filled, trimmed, renamed and deleted; favourite tracks count as liked songs.
+What the pod's API does not offer is not offered here: no albums or artists to save, no star ratings, no
+play counts, no public/private switch, no reordering of a playlist, and no matching by file path or
+MusicBrainz id. Two quirks are handled for you: the pod reads one song per `star` and per removal, so
+those are sent one by one, and it lists only the songs that have a file, so a removal by position is
+refused (nothing is touched) if a playlist has songs it does not list.
+
+**Trying it yourself.** Funkwhale needs PostgreSQL, Redis, Celery and an imported library, so it is not part
+of the `scripts/live_servers.sh` set. To check a pod by hand: request the Subsonic password, then
+`curl "https://POD/rest/ping?u=USER&t=$(printf %s"PASSWORDSALT" | md5sum | cut -d' ' -f1)&s=SALT&v=1.16.1&c=test&f=json"`
+must answer `"status":"ok"` with `"type":"funkwhale"`; then add the pod in Trackhop and run a sync to a new playlist.
 
 ## Why self-host it
 

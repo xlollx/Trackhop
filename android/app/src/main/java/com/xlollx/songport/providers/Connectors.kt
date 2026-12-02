@@ -19,6 +19,7 @@ fun installConnectors() = Providers.install(
         Factory(YouTubeProvider.SERVICE) { YouTubeProvider(it) },
         Factory(AmazonBridgeProvider.SERVICE) { AmazonBridgeProvider(it) },
         Factory(TidalProvider.SERVICE) { TidalProvider(it) },
+        Factory(IBroadcastProvider.SERVICE) { IBroadcastProvider(it) },
         Factory(DeezerProvider.SERVICE) { DeezerProvider(it) },
         Factory(DeezerBridgeProvider.SERVICE) { DeezerBridgeProvider(it) },
         // LiveOne, Anghami, Qobuz and Gaana have no official route: built in, or (Google Play) through a plugin that has them.
@@ -29,6 +30,7 @@ fun installConnectors() = Providers.install(
         Factory(com.xlollx.songport.sync.SoundCloudPublic.SERVICE) { SoundCloudBridgeProvider(it) },
         Factory(SubsonicProvider.SERVICE) { SubsonicProvider(it) },
         Factory(KoelProvider.SERVICE) { KoelProvider(it) },
+        Factory(FunkwhaleProvider.SERVICE) { FunkwhaleProvider(it) },
         Factory(JellyfinProvider.SERVICE) { JellyfinProvider(it) },
         Factory(EmbyProvider.SERVICE) { EmbyProvider(it) },
         Factory(PlexProvider.SERVICE) { PlexProvider(it) },

@@ -3788,4 +3788,18 @@
     <string name="server_why_refused">连接被拒绝</string>
     <string name="server_why_unknown">找不到地址</string>
     <string name="server_why_other">无法连接</string>
+    <string name="provider_note_funkwhale">你自己的 Funkwhale 节点，通过它支持的 Subsonic API 连接。无需注册，没有配额。收藏的曲目视为喜欢的歌曲。新功能：尚未在很多节点上试用。</string>
+    <string name="login_hint_funkwhale">输入你的 Funkwhale 节点地址（即在浏览器中打开的地址，例如 https://music.example.com）和你的 Funkwhale 用户名。密码填你在 Funkwhale 的“设置 › Subsonic”中申请的 Subsonic 密码，不是账号密码。如果没有这个选项，说明节点管理员关闭了 Subsonic API。密码不会原样发送：每次请求都使用加盐哈希。</string>
+    <string name="login_subsonic_password">Subsonic 密码</string>
+    <string name="funkwhale_signin_refused">Funkwhale 拒绝了登录。请使用你的 Funkwhale 用户名和在“设置 › Subsonic”中申请的 Subsonic 密码，不是账号密码。</string>
+    <string name="funkwhale_subsonic_off">这个节点关闭了 Subsonic API。请让管理员开启。</string>
+    <string name="funkwhale_positions_unsure">Funkwhale 只列出有文件的歌曲，所以这个歌单里的位置并不可靠，删除歌曲可能误删别的歌曲。没有删除任何内容。</string>
+    <string name="provider_note_ibroadcast">你的 iBroadcast 音乐库，通过官方 API 连接。可读取和写入歌单。用你自己的账号登录，所用应用约两分钟即可创建。新功能：尚未在很多账号上试用。</string>
+    <string name="setup_why_ibroadcast">iBroadcast 要求以你的名义注册一个应用。注册免费。</string>
+    <string-array name="setup_steps_ibroadcast">
+        <item>登录 media.ibroadcast.com，打开侧边菜单并选择“Apps”。</item>
+        <item>在该页面底部点按“developer”，创建一个新应用。名称和描述可随意填写。</item>
+        <item>在应用的重定向地址中准确粘贴下方显示的地址并保存。</item>
+        <item>把生成的 client_id 复制到这里。不需要 client secret。</item>
+    </string-array>
 </resources>

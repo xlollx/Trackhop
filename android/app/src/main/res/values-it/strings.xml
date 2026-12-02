@@ -3915,4 +3915,18 @@
     <string name="server_why_refused">connessione rifiutata</string>
     <string name="server_why_unknown">indirizzo non trovato</string>
     <string name="server_why_other">connessione non riuscita</string>
+    <string name="provider_note_funkwhale">Il tuo pod Funkwhale, attraverso l\'API Subsonic che parla. Nessuna registrazione, nessuna quota. I brani preferiti contano come brani che ti piacciono. Nuovo: ancora poco provato su pod reali.</string>
+    <string name="login_hint_funkwhale">Inserisci l\'indirizzo del tuo pod Funkwhale (quello che apri nel browser, per esempio https://music.example.com) e il tuo nome utente Funkwhale. Come password usa la password Subsonic, che chiedi in Funkwhale in Impostazioni › Subsonic, non la password dell\'account. Se quell\'opzione manca, l\'amministratore del pod ha disattivato l\'API Subsonic. La password non viene mai inviata così com\'è: ogni richiesta usa un hash con salt.</string>
+    <string name="login_subsonic_password">Password Subsonic</string>
+    <string name="funkwhale_signin_refused">Funkwhale ha rifiutato l\'accesso. Usa il tuo nome utente Funkwhale e la password Subsonic che chiedi in Impostazioni › Subsonic, non la password dell\'account.</string>
+    <string name="funkwhale_subsonic_off">Questo pod ha l\'API Subsonic disattivata. Chiedi al suo amministratore di attivarla.</string>
+    <string name="funkwhale_positions_unsure">Funkwhale elenca solo i brani che hanno un file, quindi le posizioni in questa playlist sono incerte e togliere brani potrebbe rimuovere quelli sbagliati. Non è stato rimosso nulla.</string>
+    <string name="provider_note_ibroadcast">La tua libreria musicale iBroadcast, attraverso la sua API ufficiale. Leggi e scrivi playlist. Accedi con il tuo account, con un\'app che crei in circa due minuti. Nuovo: ancora poco provato su account reali.</string>
+    <string name="setup_why_ibroadcast">iBroadcast richiede un\'app registrata a tuo nome. È gratis.</string>
+    <string-array name="setup_steps_ibroadcast">
+        <item>Accedi a media.ibroadcast.com, apri il menu laterale e scegli "Apps".</item>
+        <item>In fondo alla pagina premi "developer" e crea una nuova app. Nome e descrizione sono liberi.</item>
+        <item>Nell\'indirizzo di reindirizzamento dell\'app incolla esattamente l\'indirizzo mostrato qui sotto e salva.</item>
+        <item>Copia qui il client_id generato. Il client secret non serve.</item>
+    </string-array>
 </resources>

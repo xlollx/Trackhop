@@ -23,6 +23,7 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.QobuzBridgeProvider
 import com.xlollx.songport.providers.SpotifyBridgeProvider
 import com.xlollx.songport.providers.SpotifyProvider
+import com.xlollx.songport.providers.IBroadcastProvider
 import com.xlollx.songport.providers.TidalProvider
 import com.xlollx.songport.providers.YouTubeBridgeProvider
 import com.xlollx.songport.providers.YouTubeProvider
@@ -70,7 +71,7 @@ object SessionKeepAlive {
      * The official sign-ins whose access is renewed ([MusicProvider.keepAlive]): OAuth with refresh
      * tokens (Spotify, TIDAL, YouTube), and Deezer's and Apple Music's lasting tokens.
      */
-    val OFFICIAL = setOf(SpotifyProvider.SERVICE, TidalProvider.SERVICE, YouTubeProvider.SERVICE, DeezerProvider.SERVICE, AppleMusicProvider.SERVICE)
+    val OFFICIAL = setOf(SpotifyProvider.SERVICE, TidalProvider.SERVICE, IBroadcastProvider.SERVICE, YouTubeProvider.SERVICE, DeezerProvider.SERVICE, AppleMusicProvider.SERVICE)
 
     /** The official accounts among [connectorIds] the keep-alive renews, once each, extra accounts too. */
     fun officialPlan(connectorIds: List<String>): List<String> = connectorIds.distinct().filter { it.substringBefore('@') in OFFICIAL }

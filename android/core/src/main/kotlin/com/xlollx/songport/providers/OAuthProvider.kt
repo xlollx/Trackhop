@@ -155,6 +155,9 @@ abstract class OAuthProvider : MusicProvider {
     /** One cheap signed-in call, for a connector whose access has no refresh token; [keepAlive] reads a sign-out from the tokens being gone. */
     protected open suspend fun probe(ctx: Env) { tokens(ctx) }
 
+    /** Parameters a service wants on a refresh besides the standard ones (iBroadcast repeats the redirect_uri). */
+    protected open fun refreshParams(ctx: Env): Map<String, String> = emptyMap()
+
     protected open suspend fun refresh(ctx: Env, t: Tokens): Tokens {
         val resp = Http.send(
             "POST", tokenEndpoint, mapOf("Accept" to "application/json"),
@@ -164,6 +167,7 @@ abstract class OAuthProvider : MusicProvider {
                     put("refresh_token", t.refreshToken ?: "")
                     put("client_id", clientId(ctx))
                     ownClientSecret(ctx)?.let { put("client_secret", it) }
+                    putAll(refreshParams(ctx))
                 }
             ),
         )
