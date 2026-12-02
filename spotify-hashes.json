@@ -1,6 +1,6 @@
 {
- "bundle": "web-player.fa008b08.js",
- "last_updated": "2026-11-20T18:46:51Z",
+ "bundle": "web-player.43d8a89b.js",
+ "last_updated": "2026-12-02T00:17:15Z",
  "operations": {
   "ArtistConcerts": {
    "hash": "ef53c43b865496b9890b7167eab1dc614a8949ef9451b3c41184ea888de8bd2b"
@@ -42,7 +42,7 @@
    "hash": "b907ad6b088d5bf7680fa81198996d58398c2d55dfcdf59fcc959e0be98a418a"
   },
   "searchDesktop": {
-   "hash": "eef7cc54888d91bdd6802623477873caa3948ae173a0c34fd86827b267e94c03"
+   "hash": "dd4baf2c2759133c5422531bda654eadd8363589991778e0496abb8b9d9a40bc"
   },
   "searchTracks": {
    "hash": "b02683192a98dde7966b5e6655a79eeb62713eab703eda9902c932818dd52751"
