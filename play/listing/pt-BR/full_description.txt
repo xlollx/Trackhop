@@ -1,4 +1,4 @@
-Mantenha suas playlists iguais em todos os serviços de música, sem refazer tudo à mão.
+Sincronize e transfira playlists entre serviços de música. Leve suas playlists do Spotify para o YouTube Music, ou do Apple Music para o Spotify e vice-versa, e mantenha tudo igual depois, sem refazer à mão.
 
 - Escolha uma playlist de origem e uma de destino, ou deixe o app criá-la com o mesmo nome
 - Sincronize quando quiser ou programe: a cada hora, a cada 6 horas, todo dia ou toda semana no dia que você escolher

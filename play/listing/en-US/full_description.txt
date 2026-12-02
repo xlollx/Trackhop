@@ -1,4 +1,4 @@
-Keep your playlists identical across music services, without rebuilding them by hand.
+Playlist sync and transfer between music services. Move playlists from Spotify to YouTube Music, from Apple Music to Spotify and back, and keep them in sync afterwards, without rebuilding them by hand.
 
 - Pick a source playlist and a target one, or let the app create it with the same name
 - Run the sync whenever you want, or schedule it: hourly, every 6 hours, daily, or weekly on the day you choose

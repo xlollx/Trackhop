@@ -1,4 +1,4 @@
-Halte deine Playlists auf allen Musikdiensten gleich, ohne sie von Hand neu anzulegen.
+Playlists synchronisieren und übertragen, zwischen allen Musikdiensten. Playlists von Spotify zu YouTube Music oder von Apple Music zu Spotify übertragen und danach gleich halten, ohne sie von Hand neu anzulegen.
 
 - Wähle eine Quell- und eine Ziel-Playlist, oder lass die App sie mit demselben Namen anlegen
 - Synchronisiere, wann du willst, oder nach Plan: stündlich, alle 6 Stunden, täglich oder wöchentlich an deinem Wunschtag

@@ -1,1 +1,1 @@
-Spotify、Apple Music、YouTube Music、TIDAL のプレイリストを同期。
+プレイリストの同期・移行: Spotify、Apple Music、YouTube Music、TIDAL

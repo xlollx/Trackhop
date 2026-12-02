@@ -1,4 +1,4 @@
-Utrzymuj te same playlisty we wszystkich serwisach muzycznych, bez odtwarzania ich ręcznie.
+Synchronizuj i przenoś playlisty między serwisami muzycznymi. Przenieś playlisty ze Spotify do YouTube Music albo z Apple Music do Spotify (i odwrotnie), a potem utrzymuj je w zgodzie, bez ręcznego odtwarzania.
 
 - Wybierz playlistę źródłową i docelową albo pozwól aplikacji utworzyć ją pod tą samą nazwą
 - Synchronizuj, kiedy chcesz, albo według harmonogramu: co godzinę, co 6 godzin, codziennie lub co tydzień w wybrany dzień

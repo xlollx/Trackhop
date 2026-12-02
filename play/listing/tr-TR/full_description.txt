@@ -1,4 +1,4 @@
-Çalma listelerini tüm müzik servislerinde aynı tut, elle yeniden oluşturmadan.
+Müzik servisleri arasında çalma listesi eşitleme ve aktarma. Çalma listelerini Spotify'dan YouTube Music'e ya da Apple Music'ten Spotify'a (ve tersine) taşı, sonra aynı kalsınlar; elle yeniden oluşturmana gerek yok.
 
 - Bir kaynak ve bir hedef çalma listesi seç ya da uygulama aynı adla oluştursun
 - İstediğin zaman eşitle ya da planla: saatte bir, 6 saatte bir, her gün veya seçtiğin günde her hafta

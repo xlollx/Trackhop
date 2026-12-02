@@ -1,1 +1,1 @@
-Sincronize playlists entre Spotify, Apple Music, YouTube Music e TIDAL.
+Sincronize e transfira playlists: Spotify, Apple Music, YouTube Music, TIDAL
