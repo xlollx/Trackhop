@@ -17,11 +17,11 @@ import java.util.concurrent.TimeUnit
  * ([BridgeException]) instead of guessing.
  *
  * What it reads, always with the person's cookies and at most one request every [gapMs] ms:
- * - GET /api-request/me: `authenticated`, `userName`, and the titles followed (a list of objects
- *   with a `slug`, under the first of [TITLE_LISTS] the answer has);
+ * - GET /api-request/me: `authenticated`, `userName` (probe only: it carries no titles);
+ * - GET /user/me?_data=routes/user.me: `tabs.user-follows.media[]` (the followed titles: slug such
+ *   as "show/<name>", title) and `tabs.songs-user-favorites[]` (the favourite songs);
  * - GET /api-request/media-details?slug=&page=&itemsPerPage=: a title's `apiData` (`songs[]` with
- *   name, artists, durationMs, storeLinks; `children[]`, its seasons or episodes);
- * - GET /api-request/media-details/personalized?slug=: `titleFollow`, `songFavorites[]`, `songVotes[]`.
+ *   name, artists, durationMs, storeLinks; `children[]`, its seasons or episodes).
  * The site's robots.txt closes `/api-request/` to crawlers: this is the app acting for the person
  * signed in, never a crawl, and it reads only the titles that person follows.
  *
@@ -55,21 +55,20 @@ class TunefindWebClient(private val host: WebHost) {
         return me["userName"].str?.takeIf { it.isNotBlank() } ?: host.account() ?: "Tunefind"
     }
 
-    private fun followed(): List<Title> {
-        val me = get("/api-request/me")
-        if (me["authenticated"].bool != true) throw BridgeException(EXPIRED)
-        return titlesIn(me)
+    /** The signed-in user's page data: the followed titles and favourite songs live under `tabs`. */
+    private fun userMe(): JsonElement {
+        val me = get("/user/me", listOf("_data" to "routes/user.me"))
+        if (me["tabs"] !is JsonObject && me["user"] !is JsonObject) throw BridgeException(EXPIRED)
+        return me
     }
 
-    /** "Songs I favourited": the favourites the site keeps for each title followed, each song once. */
+    private fun followed(): List<Title> = titlesIn(userMe())
+
+    /** "Songs I favourited": the account's own favourites list, in one call. */
     fun favourites(): List<TrackDto> {
-        val titles = followed().take(MAX_TITLES)
-        if (titles.isEmpty()) throw BridgeException(NO_TITLES)
         val out = LinkedHashMap<String, TrackDto>()
-        for (t in titles) {
-            val p = get("/api-request/media-details/personalized", listOf("slug" to t.slug))
-            p["songFavorites"].arr.mapNotNull { songIn(it["song"] ?: it) }.forEach { out.putIfAbsent(it.id, it) }
-        }
+        userMe()["tabs"]["songs-user-favorites"].arr.mapNotNull { songIn(it["song"] ?: it) }.forEach { out.putIfAbsent(it.id, it) }
+        if (out.isEmpty()) throw BridgeException(NO_FAVOURITES)
         return out.values.toList()
     }
 
@@ -98,10 +97,9 @@ class TunefindWebClient(private val host: WebHost) {
         const val EXPIRED = "Tunefind: sign in again"
         const val NO_TITLES = "Tunefind: no followed titles were found in your account (follow a show, film or game on tunefind.com first)"
         /** A person's followed titles read and the episodes asked for each: modest on purpose. */
+        const val NO_FAVOURITES = "Tunefind: no favourite songs were found in your account (favourite a song on tunefind.com first)"
         const val MAX_TITLES = 30
         const val LATEST = 2
-        /** The keys the answer of /api-request/me may list followed titles under (the capture shows none: tolerant). */
-        val TITLE_LISTS = listOf("followedTitles", "titleFollows", "follows", "following", "titles")
 
         @Volatile internal var gapMs = 1_500L
         private val paceLock = Any()
@@ -115,14 +113,12 @@ class TunefindWebClient(private val host: WebHost) {
         /** The Cookie header's jar says a signed-in session may exist: anything but empty (the site's cookie names are not known). */
         fun hasCookies(jar: String?): Boolean = !jar.isNullOrBlank()
 
-        fun titlesIn(me: JsonElement?): List<Title> {
-            val list = TITLE_LISTS.firstNotNullOfOrNull { k -> me[k].takeIf { it is JsonArray } ?: me["user"][k].takeIf { it is JsonArray } }.arr
-            return list.mapNotNull { e ->
-                val t = e["title"] ?: e
-                val slug = (t["slug"].str ?: e["slug"].str ?: e["titleSlug"].str)?.trim('/')?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
-                Title(slug, t["name"].str ?: t["title"].str ?: slug)
+        /** The followed titles of a /user/me answer: `tabs.user-follows.media[]` {slug "show/<name>", title}. */
+        fun titlesIn(me: JsonElement?): List<Title> =
+            me["tabs"]["user-follows"]["media"].arr.mapNotNull { e ->
+                val slug = e["slug"].str?.trim()?.trimStart('/')?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                Title(slug, e["title"].str ?: e["name"].str ?: slug)
             }.distinctBy { it.slug }
-        }
 
         private fun clean(s: String?): String = s.orEmpty().replace("&amp;", "&").replace("&quot;", "\"").replace("&#39;", "'").trim()
 

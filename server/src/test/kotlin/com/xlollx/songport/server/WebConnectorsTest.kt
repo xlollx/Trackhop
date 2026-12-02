@@ -368,9 +368,9 @@ class WebConnectorsTest {
     private fun tunefind(): (Seen) -> Answer? = { r ->
         when {
             r.host != "www.tunefind.com" -> null
-            r.path == "/api-request/me" -> Answer("""{"authenticated":true,"userName":"tester","followedTitles":[{"slug":"ember-harbor"}]}""")
-            r.path == "/api-request/media-details/personalized" ->
-                Answer("""{"songFavorites":[{"id":7,"name":"Amber Lantern","artists":[{"name":"Cobalt Raven"}],"durationMs":201000,"storeLinks":[{"store":"spotify","url":"https://open.spotify.com/track/abc"}]}]}""")
+            r.path == "/api-request/me" -> Answer("""{"authenticated":true,"userName":"tester"}""")
+            r.path == "/user/me" ->
+                Answer("""{"user":{"username":"tester"},"tabs":{"songs-user-favorites":[{"id":7,"name":"Amber Lantern","artists":[{"name":"Cobalt Raven"}],"durationMs":201000,"storeLinks":[{"store":"spotify","url":"https://open.spotify.com/track/abc"}]}]}}""")
             else -> null
         }
     }
@@ -398,7 +398,7 @@ class WebConnectorsTest {
         val songs = runBlocking { p.tracks(env, "favourites") }
         assertEquals(listOf("Amber Lantern"), songs.map { it.title })
         assertEquals(listOf("https://open.spotify.com/track/abc"), songs.single().links)
-        assertEquals("ember-harbor", seen.last().query["slug"])
+        assertEquals("routes/user.me", seen.last().query["_data"])
         // Never a destination.
         assertTrue(failure { p.addTracks(env, "favourites", songs) } is ProviderException)
     }
