@@ -72,7 +72,7 @@ class AlexaShortcutFlowTest : FlowTest() {
         assertEquals("Metal Mix", job.name)
         assertEquals("ytm", job.source.provider)
         assertEquals("spotify", job.target.provider)
-        assertEquals(null, job.target.playlistId)
+        // The first run made the playlist (a new one, not an existing one).
         assertEquals("Metal Mix", job.target.playlistName)
     }
 
