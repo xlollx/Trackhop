@@ -19,7 +19,7 @@ one before.
 Since late 2026 Google has a **Personal mode** that makes the project and the key in one page. Nothing to
 verify, no test users, no publishing, and Google does **not** sign you out every 7 days. The only limit:
 **only the Gmail that makes the key can sign in with it** (for a second Google account, make a second key
-the same way).
+the same way). If you use the long way instead, **add your own Gmail as a test user** (Step 4), or Google answers "Access blocked: has not completed the Google verification process".
 
 1. Open [Google's Personal mode page](https://console.cloud.google.com/auth/overview/personal?clientType=desktop)
    signed in with **the Gmail whose YouTube playlists you'll sync**. If Google opens another of your

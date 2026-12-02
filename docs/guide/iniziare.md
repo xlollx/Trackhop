@@ -27,7 +27,7 @@ Android 8.0 o successivo. Sul computer: [Trackhop Desktop](desktop) (Windows, ma
   di funzionare se il sito cambia (l'app lo dice prima del primo accesso).
 - **Via ufficiale** (Spotify, YouTube Music, TIDAL, Apple Music): crei una chiave sviluppatore
   gratuita a tuo nome; l'app ti guida passo per passo, in pochi minuti (per YouTube ogni clic e ogni
-  errore di Google sono anche in [questa guida, in inglese](youtube-google-key)).
+  errore di Google sono anche in [questa guida, in inglese](youtube-google-key)). Con una chiave Google creata nel modo lungo, aggiungi la tua Gmail in *Google Auth Platform › Audience › Test users*, altrimenti Google risponde "Accesso bloccato: non ha completato la procedura di verifica di Google"; la modalità personale di Google non richiede utenti di test).
   Trackhop non ha un'app Deezer propria e Deezer non accetta più nuove app: la sua via ufficiale resta solo per chi ha
   già un App ID suo (la spiegazione è in app, in «Perché non c'è Deezer?»).
 

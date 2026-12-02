@@ -31,7 +31,7 @@ Android 8.0 or newer.
   later under *Deezer profile* in the same menu.
 - **Official route** (Spotify, YouTube Music, TIDAL, Apple Music): you create a free developer
   key in your own name; the app walks you through it in a few minutes, step by step (for YouTube,
-  every click and every Google error are also in [this guide](youtube-google-key)).
+  every click and every Google error are also in [this guide](youtube-google-key)). With a Google key made the long way, add your own Gmail under *Google Auth Platform › Audience › Test users*, or Google answers "Access blocked: has not completed the Google verification process"; Google's Personal mode needs no test user).
   Trackhop has no Deezer app of its own and Deezer no longer accepts new ones: its official route is offered only to those
   who already have an app id of their own (*Why is there no Deezer?* in the app explains).
 
