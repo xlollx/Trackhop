@@ -328,18 +328,18 @@ rows:
   write: 'yes'
   remove: 'yes'
   how:
-    en: 'Official (beta): only with an app id you already have, Deezer no longer creates new ones'
-    it: 'Ufficiale (beta): solo con un app id che hai già, Deezer non ne crea più di nuovi'
-    es: 'Oficial (beta): solo con un app id que ya tengas, Deezer ya no crea nuevos'
-    pt: 'Oficial (beta): só com um app id que você já tem, a Deezer não cria mais novos'
-    fr: 'Officiel (bêta) : seulement avec un app id que vous avez déjà, Deezer n’en crée plus'
+    en: 'Official (beta): only with an app id you already have; Trackhop has no Deezer app of its own and Deezer no longer creates new ones'
+    it: 'Ufficiale (beta): solo con un app id che hai già; Trackhop non ha un''app Deezer propria e Deezer non ne crea più di nuovi'
+    es: 'Oficial (beta): solo con un app id que ya tengas; Trackhop no tiene una app propia de Deezer y Deezer ya no crea nuevos'
+    pt: 'Oficial (beta): só com um app id que você já tem; o Trackhop não tem um app próprio da Deezer e a Deezer não cria mais novos'
+    fr: 'Officiel (bêta) : seulement avec un app id que vous avez déjà ; Trackhop n’a pas d’app Deezer à lui et Deezer n’en crée plus'
     de: 'Offiziell (Beta): nur mit einer App-ID, die du schon hast; Deezer vergibt keine neuen mehr'
-    pl: 'Oficjalnie (beta): tylko z app id, które już masz; Deezer nie tworzy już nowych'
-    ru: 'Официально (бета): только с уже имеющимся app id, новые Deezer больше не выдаёт'
-    tr: 'Resmi (beta): yalnızca zaten sahip olduğunuz bir app id ile, Deezer artık yenisini vermiyor'
-    ja: '公式（ベータ）: すでにお持ちの app id でのみ。Deezer は新規発行を終了しています'
-    ko: '공식(베타): 이미 가진 app id로만 가능, Deezer는 더 이상 새로 발급하지 않음'
-    zh: 官方（测试版）：仅限你已有的 app id，Deezer 已不再发放新的
+    pl: 'Oficjalnie (beta): tylko z app id, które już masz; Trackhop nie ma własnej aplikacji Deezer, a Deezer nie tworzy już nowych'
+    ru: 'Официально (бета): только с уже имеющимся app id; у Trackhop нет собственного приложения Deezer, а новые Deezer больше не выдаёт'
+    tr: 'Resmi (beta): yalnızca zaten sahip olduğunuz bir app id ile; Trackhop’un kendi Deezer uygulaması yok ve Deezer artık yenisini vermiyor'
+    ja: '公式（ベータ）: すでにお持ちの app id でのみ。Trackhop 独自の Deezer アプリはなく、Deezer は新規発行を終了しています'
+    ko: '공식(베타): 이미 가진 app id로만 가능. Trackhop에는 자체 Deezer 앱이 없고 Deezer는 더 이상 새로 발급하지 않음'
+    zh: '官方（测试版）：仅限你已有的 app id；Trackhop 没有自己的 Deezer 应用，Deezer 也已不再发放新的'
   where: all
 - name: LiveOne
   group: streaming

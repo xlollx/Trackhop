@@ -17,7 +17,7 @@ Free and open source, no Trackhop account, no limit on the number of tracks.
 
 ## Step by step
 
-1. **Connect Deezer** (*Accounts → Add connector → Deezer*) and sign in on Deezer's page.
+1. **Connect Deezer** (*Accounts → Add connector → Deezer*) and sign in on Deezer's page. Trackhop has no Deezer app of its own, so the official Deezer sign-in is not offered to new users (*Why is there no Deezer?* in the app explains); this one is in the GitHub, F-Droid, Desktop and Docker versions.
 2. **Connect Spotify**.
 3. *Syncs → New sync*: source *Deezer* and a playlist (or *Liked songs*, your favourite tracks), target *Spotify* and
    *create a new playlist*. For many playlists at once: *Tools → Transfer many playlists*.
@@ -27,7 +27,7 @@ Free and open source, no Trackhop account, no limit on the number of tracks.
 
 - On a Deezer Family plan, pick the profile whose playlists you want (the app asks after the
   sign-in; *Accounts → ⋮ → Deezer profile* later).
-- Through Deezer's official API (only for those who already have an app id: Deezer no longer
+- Through Deezer's official API (only for those who already have an app id: Trackhop has none of its own and Deezer no longer
   creates new ones), playlists carry no ISRC code, so tracks are matched by title,
   artist, album and duration; the quick sign-in reads the ISRC too. Doubtful matches go to the
   review, never added by guesswork.

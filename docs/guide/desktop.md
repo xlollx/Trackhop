@@ -97,8 +97,8 @@ Only this computer can reach the page: it listens on `127.0.0.1` and asks for no
 
 ## Services
 
-As on the [server](docker#services): Spotify, YouTube and TIDAL with your own key, Deezer with your
-own app (it wants an `https` redirect); Navidrome and other Subsonic servers, Jellyfin, Emby, Plex;
+As on the [server](docker#services): Spotify, YouTube and TIDAL with your own key, Deezer only with an app
+id you already have (it wants an `https` redirect); Navidrome and other Subsonic servers, Jellyfin, Emby, Plex;
 Last.fm (a source, and a target for loved tracks) and ListenBrainz as a source; SoundCloud, NetEase
 Cloud Music, QQ Music and Anghami public links; CSV files; YouTube Music, Spotify and Deezer with
 pasted cookies, and LiveOne, Anghami and Qobuz (unofficial, beta). Amazon Music and Apple Music

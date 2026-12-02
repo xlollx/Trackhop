@@ -32,8 +32,8 @@ Android 8.0 or newer.
 - **Official route** (Spotify, YouTube Music, TIDAL, Apple Music): you create a free developer
   key in your own name; the app walks you through it in a few minutes, step by step (for YouTube,
   every click and every Google error are also in [this guide](youtube-google-key)).
-  Deezer no longer accepts new apps that use its API: its official route is offered only to those
-  who already have an app id of their own.
+  Trackhop has no Deezer app of its own and Deezer no longer accepts new ones: its official route is offered only to those
+  who already have an app id of their own (*Why is there no Deezer?* in the app explains).
 
 Personal servers (Navidrome/Subsonic, Jellyfin, Emby, Plex) need only the server address and your login.
 On **Jellyfin** you can also sign in with **Quick Connect**: enter the server address, then approve the

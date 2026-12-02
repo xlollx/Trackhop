@@ -18,7 +18,7 @@ your playlist plays the album version and not a video with a long intro.
 
 ## Step by step
 
-1. **Connect Deezer** (*Accounts → Add connector → Deezer*) and sign in on Deezer's page.
+1. **Connect Deezer** (*Accounts → Add connector → Deezer*) and sign in on Deezer's page. Trackhop has no Deezer app of its own, so the official Deezer sign-in is not offered to new users (*Why is there no Deezer?* in the app explains); this one is in the GitHub, F-Droid, Desktop and Docker versions.
 2. **Connect YouTube Music**: the quick sign-in uses your Google account and has no daily limit;
    the official route uses your own Google API key ([how to make it](youtube-google-key)), whose
    daily quota Trackhop shows and spreads over several days for a big playlist.

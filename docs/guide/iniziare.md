@@ -28,8 +28,8 @@ Android 8.0 o successivo. Sul computer: [Trackhop Desktop](desktop) (Windows, ma
 - **Via ufficiale** (Spotify, YouTube Music, TIDAL, Apple Music): crei una chiave sviluppatore
   gratuita a tuo nome; l'app ti guida passo per passo, in pochi minuti (per YouTube ogni clic e ogni
   errore di Google sono anche in [questa guida, in inglese](youtube-google-key)).
-  Deezer non accetta più nuove app che usano la sua API: la sua via ufficiale resta solo per chi ha
-  già un App ID suo.
+  Trackhop non ha un'app Deezer propria e Deezer non accetta più nuove app: la sua via ufficiale resta solo per chi ha
+  già un App ID suo (la spiegazione è in app, in «Perché non c'è Deezer?»).
 
 I server personali (Navidrome/Subsonic, Jellyfin, Emby, Plex) chiedono solo l'indirizzo e il tuo accesso.
 Su **Jellyfin** puoi entrare anche con **Quick Connect**: scrivi l'indirizzo del server e approva il codice da un
