@@ -86,7 +86,7 @@ run() { local c=$1; shift; docker rm -f "$NAME-$c" >/dev/null 2>&1 || true; dock
 # ------------------------------------------------------------------ Navidrome
 up_navidrome() {
   mkdir -p "$DIR/nd"
-  run nd -p "127.0.0.1:$ND_PORT:4533" -e ND_SCANSCHEDULE=1m -v "$DIR/media:/music:ro" -v "$DIR/nd:/data" "${HUB}$(image NAVIDROME deluan/navidrome:latest)"
+  run nd -p "127.0.0.1:$ND_PORT:4533" -e ND_SCANSCHEDULE=1m ${SONGPORT_IT_EXTRA:+-e ND_SCANNER_PURGEMISSING=always} -v "$DIR/media:/music:ro" -v "$DIR/nd:/data" "${HUB}$(image NAVIDROME deluan/navidrome:latest)"
   wait_for "$ND/rest/ping?f=json"
   curl -s -o /dev/null -H 'Content-Type: application/json' -X POST "$ND/auth/createAdmin" -d "{\"username\":\"admin\",\"password\":\"$PASS\"}" || true
   local n; n=$(until_12 "sub $ND search3 admin $PASS '&query=&songCount=50' | json '[\"subsonic-response\"].get(\"searchResult3\",{}).get(\"song\",[]).__len__()'")

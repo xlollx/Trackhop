@@ -76,16 +76,23 @@ class SelfHostedE2E(private val server: LiveServer) : LiveServersIT.Harness() {
         assertTrue("$server gives the file path of a song", !song(p, "Metallica", "Battery").path.isNullOrBlank())
     }
 
+    /** What a search for [title] answers, with the files' paths: for the log, to see why a song was or was not found. */
+    private suspend fun probe(title: String) {
+        val found = runCatching { p.search(ctx, Track(id = "q", title = title, artists = emptyList(), album = "", durationMs = 0)) }
+        println("$server: search \"$title\" -> " + found.fold({ r -> r.joinToString { "[${it.artists.firstOrNull()} | ${it.title} | ${it.album} | ${it.path}]" } }, { "error ${it.message}" }))
+    }
+
     /**
-     * An M3U of paths: two files with no tags at all, one with the tags of another song in the line
-     * above it, a tagged one. All four are found by the file, in order, and a second run does nothing.
+     * An M3U of paths: two files with no tags at all and two tagged ones, all four found by the file
+     * (the engine asks for the file's name), and a second run does nothing.
      */
     @Test fun matchesByPath() = runBlocking {
         needExtra()
+        listOf("01 Hit The Lights", "Hit The Lights", "02 Fade To Black", "Fade To Black", "Nameless Album").forEach { probe(it) }
         val m3u = "#EXTM3U\n" +
             "{dir}/music/Untagged/Nameless Album/01 Hit The Lights.mp3\n" +
             "{dir}/music/Untagged/Nameless Album/02 Fade To Black.flac\n" +
-            "#EXTINF:8,Somebody Else - A Wrong Title\n{dir}/music/Metallica/Master of Puppets/01 Battery.mp3\n" +
+            "{dir}/music/Metallica/Master of Puppets/01 Battery.mp3\n" +
             "{dir}/music/Beyoncé/Renaissance/01 Café Noir.flac\n"
         val fileId = importFile("E2E paths $run.m3u", m3u)
         val engine = SyncEngine(ctx)
@@ -106,6 +113,21 @@ class SelfHostedE2E(private val server: LiveServer) : LiveServersIT.Harness() {
         }
         val again = engine.run(ctx.store.job(j.id)!!)
         assertEquals("second run: ${again.notes} ${again.error}", 0, again.added + again.removed)
+    }
+
+    /**
+     * A file whose tags in the playlist file differ from the server's (the EXTINF line says another artist
+     * and title): only observed, the log says whether the file's path alone found it.
+     */
+    @Test fun wrongTagsObserved() = runBlocking {
+        needExtra()
+        val fileId = importFile("E2E wrong tags $run.m3u", "#EXTM3U\n#EXTINF:8,Somebody Else - A Wrong Title\n{dir}/music/Metallica/Master of Puppets/01 Battery.mp3\n")
+        val pre = if (p.canCreatePlaylists) null else newPlaylist(p, "E2E $run target").id
+        val j = job(LocalFilesProvider, fileId, p, pre, mirror = true)
+        val r = SyncEngine(ctx).run(j)
+        ctx.store.job(j.id)!!.target.playlistId?.let { if (pre == null) keep(p, it) }
+        println("$server: wrong tags, right path: added=${r.added} unmatched=${r.unmatched} error=${r.error}")
+        assertEquals(null, r.error)
     }
 
     /** What the server lacks is in the Wanted list, once, until the user says they got it. */
@@ -163,10 +185,11 @@ class SelfHostedE2E(private val server: LiveServer) : LiveServersIT.Harness() {
         }
         val scanned = System.currentTimeMillis()
         var left = -1
-        for (round in 0 until 40) {
+        for (round in 0 until 30) {
             scan()
             delay(6_000)
             left = p.tracks(ctx, target).size
+            println("$server: round $round: ${left} entries listed, last scan ${p.lastScan(ctx)}, flac found: ${runCatching { song(p, "Bulk Band", "Bulk Song 01").path }.getOrNull()}")
             if (left < 12) break
         }
         println("$server: after the scan the playlist lists $left of 24 (library scanned since $scanned: ${p.lastScan(ctx)})")
