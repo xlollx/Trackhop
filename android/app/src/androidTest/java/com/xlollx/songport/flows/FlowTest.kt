@@ -541,6 +541,19 @@ abstract class FlowTest {
                         shell("screencap -p /sdcard/ui-test-failures/$name.png")
                     }
                     runCatching {
+                        // Is the app still being drawn, and do coroutines still switch threads? (a UI that never catches up with its state)
+                        val t0 = android.os.SystemClock.uptimeMillis()
+                        val frame = java.util.concurrent.CountDownLatch(1)
+                        var frameAt = -1L
+                        instr.runOnMainSync { android.view.Choreographer.getInstance().postFrameCallback { frameAt = android.os.SystemClock.uptimeMillis() - t0; frame.countDown() } }
+                        frame.await(5, java.util.concurrent.TimeUnit.SECONDS)
+                        val io = kotlinx.coroutines.runBlocking { val t = android.os.SystemClock.uptimeMillis(); kotlinx.coroutines.withTimeoutOrNull(5_000) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { } }; android.os.SystemClock.uptimeMillis() - t }
+                        // The lifecycle monitor answers on the main thread only.
+                        var stages = emptyList<Stage>()
+                        instr.runOnMainSync { stages = Stage.values().filter { st -> ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(st).isNotEmpty() } }
+                        Log.e("UiFlowProbe", "$name: next frame after ${frameAt} ms, IO round trip ${io} ms, activities in stages $stages, focus ${resumed()?.hasWindowFocus()}")
+                    }.onFailure { Log.e("UiFlowProbe", "probe failed", it) }
+                    runCatching {
                         // Where the app's own threads are: a request or a lock that never returns shows here.
                         Thread.getAllStackTraces().filter { (t, st) -> st.any { it.className.startsWith("com.xlollx.songport") && !it.className.contains(".flows.") } }
                             .forEach { (t, st) -> Log.e("UiFlowThreads", "$name ${t.name}\n" + st.take(40).joinToString("\n") { "  at $it" }) }
