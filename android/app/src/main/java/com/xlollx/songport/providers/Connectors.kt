@@ -21,11 +21,12 @@ fun installConnectors() = Providers.install(
         Factory(TidalProvider.SERVICE) { TidalProvider(it) },
         Factory(DeezerProvider.SERVICE) { DeezerProvider(it) },
         Factory(DeezerBridgeProvider.SERVICE) { DeezerBridgeProvider(it) },
-        // LiveOne, Anghami, Qobuz and Gaana have no official route: built in, or (Google Play) through a plugin that has them.
+        // LiveOne, Anghami, Qobuz, Gaana and Audiomack have no official route: built in, or (Google Play) through a plugin that has them.
         Factory(LiveOneBridgeProvider.SERVICE) { LiveOneBridgeProvider(it) },
         Factory(AnghamiBridgeProvider.SERVICE) { AnghamiBridgeProvider(it) },
         Factory(QobuzBridgeProvider.SERVICE) { QobuzBridgeProvider(it) },
         Factory(GaanaBridgeProvider.SERVICE) { GaanaBridgeProvider(it) },
+        Factory(AudiomackBridgeProvider.SERVICE) { AudiomackBridgeProvider(it) },
         Factory(com.xlollx.songport.sync.SoundCloudPublic.SERVICE) { SoundCloudBridgeProvider(it) },
         Factory(SubsonicProvider.SERVICE) { SubsonicProvider(it) },
         Factory(KoelProvider.SERVICE) { KoelProvider(it) },

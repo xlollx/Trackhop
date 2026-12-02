@@ -73,6 +73,7 @@ object ServiceCatalog {
         "deezer_bridge" to Info(Category.STREAMING),
         "liveone_web" to Info(Category.STREAMING, listOf("LiveXLive", "Slacker")),
         "qobuz_web" to Info(Category.STREAMING),
+        "audiomack_web" to Info(Category.STREAMING),
         "soundcloud" to Info(Category.STREAMING),
 
         "subsonic" to Info(Category.SERVER, SUBSONIC_NAMES),

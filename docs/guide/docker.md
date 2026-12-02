@@ -123,6 +123,7 @@ playlist files. Back that folder up and you have backed up Trackhop.
 | NetEase Cloud Music, QQ Music, Anghami | yes, as sources (unofficial) | Nothing: pick one as the source of a new sync and paste a public playlist link. [More](netease-qq-music) |
 | JioSaavn | yes, as a source (unofficial) | Nothing: pick it as the source of a new sync and paste a public playlist, album or song link |
 | Gaana | yes (unofficial, alpha) | Paste the session of a browser signed in to gaana.com, see [below](#gaana-unofficial); or nothing: pick **Gaana (public links, unofficial)** as the source and paste a public playlist link. [More](gaana) |
+| Audiomack | yes (unofficial, alpha) | The `otoken` and `osecret` cookies of a browser signed in to audiomack.com, see [below](#audiomack-unofficial) |
 | CSV files | yes | Put them in `csv/` inside the data volume |
 | YouTube Music | yes (unofficial, alpha) | The cookies of a browser where you are signed in: [see below](#youtube-music-unofficial) |
 | Spotify (web) | yes (unofficial, alpha) | The `sp_dc` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
@@ -325,6 +326,25 @@ browser, and it is as good as your password, so keep it to yourself.
 
 What works: your playlists and your favourite songs, as a source and as a target (add, remove,
 create, rename, delete); search, where a song with the same ISRC is the match. [More](gaana)
+
+## Audiomack (unofficial)
+
+Audiomack has no public API (its support says so): Trackhop goes through audiomack.com's own website,
+unofficial and alpha, against Audiomack's terms and liable to stop working when the site changes. No
+developer key: the values the site signs its requests with are read from the site's own scripts when
+needed, never stored in Trackhop.
+
+1. In a desktop browser, sign in to [audiomack.com](https://audiomack.com).
+2. Open the developer tools (F12), then **Application** (**Storage** in Firefox) › **Cookies** › `https://audiomack.com`.
+3. Copy the `otoken` and `osecret` cookies as `otoken=…; osecret=…`.
+4. In Trackhop, **Services › Add › Audiomack (web)**, paste them and press **Connect**.
+
+They are as good as your password: keep them to yourself. When the session ends Trackhop says to sign
+in again: paste fresh ones.
+
+What works: your playlists and your favourites (as liked songs), as a source and as a target (add,
+remove, create, delete); search, matched by title, artist and length (Audiomack's search gives no
+ISRC). No reordering and no renaming.
 
 ## Multi syncs
 

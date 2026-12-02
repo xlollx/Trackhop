@@ -2642,6 +2642,7 @@
     <string name="gaana_not_public">Esta playlist do Gaana é privada ou não existe: só links públicos funcionam</string>
     <string name="gaana_changed">O Gaana mudou o site; o Trackhop precisa de uma atualização</string>
     <string name="provider_note_gaana_web">O Gaana não tem uma interface para outros apps: entre na página do Gaana e o Trackhop usa a sessão do site. Não é um caminho oficial, vai contra os termos do Gaana e pode parar de funcionar. Alfa. Suas playlists e músicas favoritas (como músicas curtidas), leitura e escrita; correspondência por ISRC. Se o login não terminar, copie nas ferramentas de desenvolvedor de um computador uma requisição para api.gaana.com (como cURL: o endereço contém token=) e use Colar.</string>
+    <string name="provider_note_audiomack_web">O Audiomack não tem uma API pública: entre na página do Audiomack e o Trackhop usa a sessão do site. Não é um caminho oficial, vai contra os termos do Audiomack e pode parar de funcionar. Alfa. Suas playlists e favoritas (como músicas curtidas), leitura e escrita; sem reordenar nem renomear; correspondência por título, artista e duração. Quando a sessão terminar, entre de novo.</string>
     <string name="discard_changes_title">Descartar alterações?</string>
     <string name="discard_changes_body">O que você digitou aqui ainda não foi salvo.</string>
     <string name="discard_changes_discard">Descartar</string>
