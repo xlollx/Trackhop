@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
@@ -95,7 +96,7 @@ fun LibraryFilterCard(token: Long, lib: ItunesLibrary, queue: List<QueuedFilter>
     @Composable
     fun number(value: String, label: String, modifier: Modifier = Modifier, onChange: (String) -> Unit) = OutlinedTextField(
         value = value, onValueChange = { onChange(it.filter(Char::isDigit).take(5)) }, singleLine = true,
-        label = { Text(label, maxLines = 1) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = modifier,
+        label = { Text(label, maxLines = 1) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), modifier = modifier,
     )
 
     Card(Modifier.fillMaxWidth().padding(top = 18.dp).testTag("library-filters")) {
@@ -126,10 +127,8 @@ fun LibraryFilterCard(token: Long, lib: ItunesLibrary, queue: List<QueuedFilter>
                 for (n in 1..5) FilterChip(selected = stars == n, onClick = { stars = n }, label = { Text(stringResource(R.string.library_filter_stars, n)) })
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                number(mostPlayed, stringResource(R.string.library_filter_most_played), Modifier.weight(1f)) { mostPlayed = it }
-                number(minPlays, stringResource(R.string.library_filter_min_plays), Modifier.weight(1f)) { minPlays = it }
-            }
+            number(mostPlayed, stringResource(R.string.library_filter_most_played), Modifier.fillMaxWidth()) { mostPlayed = it }
+            number(minPlays, stringResource(R.string.library_filter_min_plays), Modifier.fillMaxWidth()) { minPlays = it }
             number(months, stringResource(R.string.library_filter_added), Modifier.fillMaxWidth()) { months = it }
             OutlinedTextField(
                 value = text, onValueChange = { text = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),

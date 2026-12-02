@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
@@ -69,6 +70,7 @@ class LibraryFiltersFlowTest : FlowTest() {
         field(s(R.string.library_filter_from), 0).performScrollTo()
         field(s(R.string.library_filter_from), 0).performTextInput("1990")
         field(s(R.string.library_filter_to), 0).performTextInput("1999")
+        field(s(R.string.library_filter_to), 0).performImeAction()
         click(s(R.string.library_filter_stars, 5))
         waitText(s(R.string.library_filter_matches, "1"))
         click(s(R.string.library_filter_stars, 4))
@@ -77,6 +79,7 @@ class LibraryFiltersFlowTest : FlowTest() {
         assertTrue("the name is proposed", exists("Dance · 1990s · 4★+"))
         scrollToCard()
         compose.onNode(hasText(s(R.string.library_filter_add)) and hasAnyAncestor(isDialog())).performScrollTo()
+        compose.waitForIdle()
         snapshot("itunes-filter-count")
 
         click(s(R.string.library_filter_add))
