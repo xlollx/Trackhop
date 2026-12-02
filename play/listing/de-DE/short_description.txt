@@ -1,1 +1,1 @@
-Playlists synchron zwischen Spotify, Apple Music, YouTube Music, TIDAL.
+Playlist-Sync und Übertragung: Spotify, Apple Music, YouTube Music, TIDAL

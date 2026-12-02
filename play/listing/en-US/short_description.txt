@@ -1,1 +1,1 @@
-Sync playlists across Spotify, Apple Music, YouTube Music and TIDAL.
+Playlist sync and transfer: Spotify, Apple Music, YouTube Music, TIDAL
