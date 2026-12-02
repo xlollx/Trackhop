@@ -548,7 +548,9 @@ abstract class FlowTest {
                         instr.runOnMainSync { android.view.Choreographer.getInstance().postFrameCallback { frameAt = android.os.SystemClock.uptimeMillis() - t0; frame.countDown() } }
                         frame.await(5, java.util.concurrent.TimeUnit.SECONDS)
                         val io = kotlinx.coroutines.runBlocking { val t = android.os.SystemClock.uptimeMillis(); kotlinx.coroutines.withTimeoutOrNull(5_000) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { } }; android.os.SystemClock.uptimeMillis() - t }
-                        val stages = Stage.values().filter { st -> ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(st).isNotEmpty() }
+                        // The lifecycle monitor answers on the main thread only.
+                        var stages = emptyList<Stage>()
+                        instr.runOnMainSync { stages = Stage.values().filter { st -> ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(st).isNotEmpty() } }
                         Log.e("UiFlowProbe", "$name: next frame after ${frameAt} ms, IO round trip ${io} ms, activities in stages $stages, focus ${resumed()?.hasWindowFocus()}")
                     }.onFailure { Log.e("UiFlowProbe", "probe failed", it) }
                     runCatching {

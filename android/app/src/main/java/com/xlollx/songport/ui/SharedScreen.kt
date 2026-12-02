@@ -546,6 +546,8 @@ private fun CreateGroupDialog(from: SharedUi.Request.Create?, onDismiss: () -> U
         val p = service ?: return@LaunchedEffect
         lists = withContext(Dispatchers.IO) { runCatching { p.playlists(ctx.env).filter { it.ownedByMe } }.getOrDefault(emptyList()) }
     }
+    // Read here, not only inside the dialog's window (a composition of its own): see NwayAddDialog.
+    val loaded = lists
     val missing = listOfNotNull(
         stringResource(R.string.shared_name).takeIf { name.isBlank() },
         stringResource(R.string.shared_your_name).takeIf { myName.isBlank() },
@@ -576,7 +578,7 @@ private fun CreateGroupDialog(from: SharedUi.Request.Create?, onDismiss: () -> U
                 OutlinedTextField(name, { name = it.take(Invite.MAX_NAME) }, label = { Text(stringResource(R.string.shared_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(myName, { myName = it.take(40) }, label = { Text(stringResource(R.string.shared_your_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 ServiceDropdown(services, service) { if (it != serviceId) { serviceId = it; playlist = null; makeNew = false } }
-                if (service != null) PlaylistDropdown(lists, playlist, makeNew, canCreate, onNew = { makeNew = true; playlist = null }) {
+                if (service != null) PlaylistDropdown(loaded, playlist, makeNew, canCreate, onNew = { makeNew = true; playlist = null }) {
                     makeNew = false; playlist = it; if (name.isBlank()) name = it.name
                 }
                 TransportChoice(transport, { transport = it }, server, { server = it }, myServer?.let { NtfyServer.hostOf(it) }, signIn) {

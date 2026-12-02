@@ -260,6 +260,11 @@ internal fun NwayAddDialog(
             }.getOrDefault(emptyList())
         }
     }
+    // Read here, not only inside the dialog: the dialog's window is a composition of its own, made a
+    // moment later. Were [lists] read there alone, a load finishing while that window composes for the
+    // first time (the UI tests resume this effect on the IO thread) would never reach it: Compose drops
+    // a change to a state no composition has read yet. Read here, the change recomposes this dialog.
+    val loaded = lists
     // Liked songs where the service does not list every like: shown, not offered as the source, and said why.
     val notHere = if (pick == NwayPick.SOURCE && service != null && !com.xlollx.songport.shared.NwayEdit.canBeSource(service.id, MusicProvider.LIKED_ID))
         mapOf(MusicProvider.LIKED_ID to stringResource(R.string.nway_liked_target_only, service.label(ctx.env))) else emptyMap()
@@ -278,7 +283,7 @@ internal fun NwayAddDialog(
                 if (services.isEmpty()) Text(stringResource(R.string.shared_no_services), color = MaterialTheme.colorScheme.error)
                 ServiceDropdown(services, service) { if (it != serviceId) { serviceId = it; playlistId = null; playlistName = ""; makeNew = false; fit(null) } }
                 if (service != null) PlaylistDropdown(
-                    lists, playlistId?.let { Playlist(it, playlistName, playlistCount) }, makeNew, allowNew && service.canCreatePlaylists,
+                    loaded, playlistId?.let { Playlist(it, playlistName, playlistCount) }, makeNew, allowNew && service.canCreatePlaylists,
                     // A new, empty playlist has nothing to give the others: it follows unless told otherwise.
                     onNew = { makeNew = true; playlistId = null; playlistName = ""; main = false; fit(null) },
                     provider = service.id,
