@@ -67,6 +67,8 @@ private const val MISS_SCORE = -1.0
 private const val MBID_PROBE = 20
 /** New MusicBrainz lookups for the tracks a run did not find: at one a second, two minutes at most after a run. */
 private const val MB_PER_RUN = 120
+/** New questions to Deezer's catalogue before a run's matching (two calls a track, about 2 minutes): the rest on the next runs, or asked one by one where the target searches by ISRC. */
+private const val ISRC_PER_RUN = 500
 /**
  * Attese crescenti quando la rete non risponde. Una sync programmata parte spesso mentre il telefono
  * si sta svegliando: WorkManager la lancia appena il sistema dichiara la rete "connessa", ma il DNS
@@ -900,10 +902,15 @@ class SyncEngine(
         // The metadata of every run, whatever the target: the tracks about to be searched that carry
         // no ISRC get the catalogue's (with album and length where missing), kept on them for the
         // matching, the not found and every list made from those. Failing, the run goes on as before.
-        if (!direct && IsrcOracle.enabled && store.data.settings.isrcLookup) {
-            val need = toSearch.indices.filter { i -> toSearch[i].isrc == null && toSearch[i].kind.isEmpty() && store.cachedMatch(src.id, toSearch[i].id, dstKey) == null }
+        // Not from one personal server to another (titles of one's own files stay off Deezer), nor for a
+        // library's file going to a server that finds it by its path (the file is the song).
+        if (!direct && IsrcOracle.enabled && store.data.settings.isrcLookup && !(Wanted.isServer(src.id) && Wanted.isServer(dst.id))) {
+            val need = toSearch.indices.filter { i ->
+                toSearch[i].isrc == null && toSearch[i].kind.isEmpty() && store.cachedMatch(src.id, toSearch[i].id, dstKey) == null &&
+                    !(dst.matchesByPath && toSearch[i].path != null)
+            }
             if (need.isNotEmpty()) try {
-                IsrcOracle.enrichAll(env, need.map { toSearch[it] }) { d, t -> onProgress(Progress(Progress.Step.MATCHING, d, t)) }
+                IsrcOracle.enrichAll(env, need.map { toSearch[it] }, ISRC_PER_RUN) { d, t -> onProgress(Progress(Progress.Step.MATCHING, d, t)) }
                     .forEachIndexed { j, t -> toSearch[need[j]] = t }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e

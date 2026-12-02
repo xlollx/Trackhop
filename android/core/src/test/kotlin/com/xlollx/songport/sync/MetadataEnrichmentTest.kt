@@ -183,6 +183,31 @@ class MetadataEnrichmentTest {
         assertTrue(Matcher.score(src.copy(durationMs = 0), remix.copy(durationMs = 0)) < 0.5)
     }
 
+    // ------------------------------------------------------------------ what is not asked
+
+    /** A library's files to the server that finds them by path, and one server to another: nothing goes to Deezer before matching. */
+    @Test fun localFilesToAPathServerAndServerToServerAskNothing() {
+        val pathServer = object : MemoryService("jellyfin") { override val matchesByPath: Boolean get() = true }
+        val files = MemoryService("itunes")
+        files.lists["p"] = mutableListOf(song.copy(path = "/Users/me/Music/M83/Hurry Up/Midnight City.mp3"))
+        sync(files, pathServer)
+        val server = MemoryService("subsonic")
+        server.lists["p"] = mutableListOf(song)
+        sync(server, MemoryService("jellyfin"))
+        assertTrue(hits.toString(), hits.none { it.startsWith("/deezer") })
+    }
+
+    /** A run asks at most so many new questions; what is remembered costs none, the rest wait for the next runs. */
+    @Test fun aRunsLookupsAreCapped() = runBlocking {
+        val many = (1..5).map { song.copy(id = "s$it", title = "Song $it") }
+        IsrcOracle.enrichAll(env, many, limit = 2)
+        assertEquals(2, hits.count { it == "/deezer/search" })
+        assertTrue(env.logs.toString(), env.logs.any { it.contains("[isrc]") && it.contains("3 left for the next runs") })
+        hits.clear()
+        IsrcOracle.enrichAll(env, many, limit = 2)
+        assertEquals(2, hits.count { it == "/deezer/search" })
+    }
+
     // ------------------------------------------------------------------ when the catalogue fails
 
     @Test fun aCatalogueThatDoesNotAnswerLeavesTheSyncAsItWas() {

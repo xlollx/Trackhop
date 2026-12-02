@@ -49,9 +49,20 @@ class PathMatchTest {
         assertFalse(PathMatch.same("01 Intro.mp3", "/music/Artist/Album/01 Intro.mp3"))
         assertFalse(PathMatch.same(null, "/music/Artist/Album/01 Intro.mp3"))
         // A shorter path is compared as far as it goes.
-        assertTrue(PathMatch.same("Album/01 Intro.mp3", "/music/Artist/Album/01 Intro.mp3"))
+        assertTrue(PathMatch.same("Album/Midnight City.mp3", "/music/Artist/Album/Midnight City.mp3"))
         // A file name with a literal "%20" on the server is not decoded.
         assertFalse(PathMatch.same("/x/Album/a b.mp3", "/y/Album/a%20b.mp3"))
+    }
+
+    /** A name every disc has, with one folder above it: any album's file of that name, not the song. */
+    @Test fun aGenericNameNeedsTheWholeTail() {
+        assertFalse(PathMatch.same("CD1/01.mp3", "/music/Someone/CD1/01.mp3"))
+        assertFalse(PathMatch.same("Greatest Hits/01 Intro.mp3", "/music/Other Artist/Greatest Hits/01 Intro.mp3"))
+        val src = Track(id = "s", title = "Intro", artists = listOf("A"), path = "Greatest Hits/01 Intro.mp3")
+        val other = Track(id = "d", title = "Something Else", artists = listOf("B"), path = "/music/B/Greatest Hits/01 Intro.mp3")
+        assertTrue(Matcher.score(src, other) < 1.0)
+        // With its two folders it is the very file.
+        assertTrue(PathMatch.same("/x/A/Greatest Hits/01 Intro.mp3", "/music/A/Greatest Hits/01 Intro.mp3"))
     }
 
     @Test fun playlistEntriesThatNameAFile() {

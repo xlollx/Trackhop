@@ -55,6 +55,17 @@ object Api {
 
     fun revoke(env: ServerEnv) { env.keyValues(KV)["token"] = "" }
 
+    /**
+     * "Sync anyway" (the page's button, the API's anyway=true): confirms only what the last run stopped
+     * for, as the app's preview does: the target's shrink, or going ahead without the destination's
+     * copy. A confirmation nobody asked for would wait for a later run and let it through unseen.
+     */
+    fun confirmAnyway(env: ServerEnv, job: SyncJob) {
+        val last = job.lastReportId?.let { env.store.report(it) } ?: return
+        if (last.targetShrunkFrom > 0) env.store.confirmTargetShrink(job.id)
+        if (last.copyFailed) com.xlollx.songport.sync.DestinationCopies.confirmWithoutCopy(env, job.id)
+    }
+
     fun authorized(env: ServerEnv, header: String?): Boolean {
         val stored = env.keyValues(KV)["token"].orEmpty().ifEmpty { return false }
         val given = header?.takeIf { it.startsWith("Bearer ") }?.substring(7)?.trim() ?: return false
@@ -514,7 +525,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
                     val already = job.id in running
                     // After a run stopped by the target's size check: the caller says the smaller target is real.
                     // Or after a big change whose copy of the destination could not be made: it goes ahead without one.
-                    if (query["anyway"] == "true") { env.store.confirmTargetShrink(job.id); com.xlollx.songport.sync.DestinationCopies.confirmWithoutCopy(env, job.id) }
+                    if (query["anyway"] == "true") Api.confirmAnyway(env, job)
                     // Removals a run holds back (a quarter or more of the target): confirmed for this run, as
                     // the app's preview does. true confirms what the preview shows now; a list of track
                     // ids (the preview's toRemove) only those, so nothing unseen goes.

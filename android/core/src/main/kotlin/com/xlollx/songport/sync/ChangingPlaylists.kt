@@ -45,6 +45,15 @@ object ChangingPlaylists {
     fun renewsItself(serviceId: String?, playlistId: String?, name: String?, owner: String? = null): Boolean =
         com.xlollx.songport.providers.SpotifyMade.isSpotifyMade(playlistId, owner) || isSelfChanging(serviceId, name)
 
+    /**
+     * A new sync that mirrors this source turns "The source renews itself" on by itself: only a
+     * playlist Spotify makes (by id or owner) or a chart / new releases source. A name alone ("Chill
+     * Mix", "My Mix") may be the user's own playlist anywhere: it only gets the offer ([offerFollows]).
+     */
+    fun autoFollows(serviceId: String?, playlistId: String?, owner: String? = null): Boolean =
+        com.xlollx.songport.providers.SpotifyMade.isSpotifyMade(playlistId, owner) ||
+            serviceId == ChartsProvider.SERVICE || serviceId == com.xlollx.songport.providers.NewReleasesProvider.SERVICE
+
     /** [job] copies the latest version of a source that renews itself, yet its big removals still wait for a tick: offer the switch. */
     fun offerFollows(job: com.xlollx.songport.model.SyncJob, serviceId: String?): Boolean =
         job.mirrorRemovals && !job.archive && !job.followsChanges && job.linkedJobId == null && job.radio == null &&
