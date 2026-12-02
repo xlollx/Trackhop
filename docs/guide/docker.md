@@ -727,7 +727,7 @@ notifications. Turn it on in **Tools › API**: make a token (shown once; only i
 it as `Authorization: Bearer <token>`. It is separate from the page's password; on Trackhop Desktop
 only the computer itself can reach it. From a terminal or a script, the [`trackhop` command](cli)
 does the same with less typing: `docker exec trackhop trackhop run --all`, no token needed inside
-the container. The same token lets an AI assistant use Trackhop at `/mcp` (Model Context Protocol): [how](cli#with-an-ai-assistant-mcp).
+the container. [Recipes](api-recipes) has ready-to-copy scripts for common jobs. The same token lets an AI assistant use Trackhop at `/mcp` (Model Context Protocol): [how](cli#with-an-ai-assistant-mcp).
 
 Every call is also described in `GET /api/v1/openapi.json` (OpenAPI 3, no token needed: it holds
 nothing of yours), for the tools that read one, such as Postman or a generated client. Ids in paths

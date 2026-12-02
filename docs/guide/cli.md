@@ -8,7 +8,7 @@ description: Make, run and review playlist syncs, edit playlists and files, and 
 
 Trackhop Desktop and the Docker server come with a command line, `trackhop`: start syncs, see how
 they went, list playlists, add and remove tracks, from a terminal, a script, a cron job or Windows'
-Task Scheduler. It talks to the Trackhop that is running: on the same computer, or inside the same
+Task Scheduler ([ready-made scripts](api-recipes)). It talks to the Trackhop that is running: on the same computer, or inside the same
 container, it needs nothing set up.
 
 ```

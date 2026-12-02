@@ -32,6 +32,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Trackhop on a server (Docker, beta)](docker): works for everyday use, still young. Scheduled syncs on a home server or a NAS, with a web page.
 - [Trackhop on iPhone and iPad](iphone): no App Store app; your own Trackhop server on the home screen, like an app ([Italiano](trackhop-su-iphone)).
 - [The trackhop command](cli): run syncs, read their results, add and remove tracks from a terminal or a script, with Desktop or Docker.
+- [Recipes: scripts for common jobs](api-recipes): ready-to-copy bash and PowerShell for the API and the command (run every sync, star ratings on many syncs, saved matches, the Wanted list for Lidarr, backups).
 
 **Tools on this site, nothing to install**
 - [Your Wrapped, any time](../wrapped): top artists, songs and hours, year by year, from the data export of Spotify, Apple Music or YouTube Music. The file is read in your browser and is not uploaded ([Italiano](../it/wrapped)).

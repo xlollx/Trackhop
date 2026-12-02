@@ -662,7 +662,7 @@ internal fun Web.apiPage(r: Web.Req) {
         }
     }
     val body = StringBuilder(notice(r))
-    body.append("""<div class="card"><p>Other tools (Home Assistant, n8n, Node-RED, a script) can do what this page does, from the syncs and their runs to playlists, files and notifications, through a JSON API at <code>${h(env.baseUrl)}/api/v1</code>. <a href="https://trackhop.org/guide/docker#api">The calls</a> · <a href="/api/v1/openapi.json">OpenAPI description</a></p>""")
+    body.append("""<div class="card"><p>Other tools (Home Assistant, n8n, Node-RED, a script) can do what this page does, from the syncs and their runs to playlists, files and notifications, through a JSON API at <code>${h(env.baseUrl)}/api/v1</code>. <a href="https://trackhop.org/guide/docker#api">The calls</a> · <a href="/api/v1/openapi.json">OpenAPI description</a> · <a href="/tools/api/recipes">Recipes: scripts to copy</a></p>""")
     if (shown != null) {
         body.append("""<div class="card ok"><b>Your token</b>: copy it now, it is not shown again.<pre>${h(shown)}</pre><span class="muted">Send it as <code>Authorization: Bearer …</code></span></div>""")
     }
