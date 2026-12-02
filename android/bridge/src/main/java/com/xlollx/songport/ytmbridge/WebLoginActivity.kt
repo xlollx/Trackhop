@@ -51,6 +51,8 @@ class WebLoginActivity : ComponentActivity() {
     /** The account this sign-in is for: "" for the one there has always been, "2", "3"… for an extra one (see [Slots]). */
     private var slot: String = Slots.PRIMARY
     private lateinit var notice: android.widget.TextView
+    /** "The WebView may be outdated": shown only after a failed sign-in on an old WebView; never blocks. */
+    private lateinit var oldNotice: android.widget.TextView
     private var seen: DataDome.Kind? = null
 
     // SoundCloud: what the page shows of its session. The first three are written from WebView threads.
@@ -124,6 +126,12 @@ class WebLoginActivity : ComponentActivity() {
             visibility = android.view.View.GONE
         }
         // The page sits in a frame so a sign-in popup (Facebook, Google, Apple ID) can open above it.
+        oldNotice = android.widget.TextView(this).apply {
+            textSize = 14f
+            setPadding(24, 16, 24, 16)
+            setBackgroundColor(0x33FFB300)
+            visibility = android.view.View.GONE
+        }
         frame = android.widget.FrameLayout(this).apply {
             layoutParams = android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         }
@@ -133,7 +141,7 @@ class WebLoginActivity : ComponentActivity() {
         // An extra account's page runs in that account's profile: set before anything loads.
         Slots.apply(web, service, slot)
         frame.addView(web)
-        root.addView(bar); root.addView(notice); root.addView(frame)
+        root.addView(bar); root.addView(notice); root.addView(oldNotice); root.addView(frame)
         setContentView(root)
         // Edge to edge: the bar would otherwise sit under the status bar, and the keyboard over the fields.
         BridgeInsets.fit(root)
@@ -223,6 +231,8 @@ class WebLoginActivity : ComponentActivity() {
                 if (service == APPLE) view.evaluateJavascript(
                     "(function(){try{return MusicKit.getInstance().developerToken||''}catch(e){return ''}})()"
                 ) { v -> AppleBridge.rememberDeveloperToken(applicationContext, v?.trim('"'), slot) }
+                // Spotify's "Oops! Something went wrong" and its like: with an old WebView, say it may be the cause.
+                if (WebViewAge.looksLikeSignInError(view.title)) webViewMayBeOld("error page \"${view.title.orEmpty().take(60)}\" on ${Uri.parse(url).host.orEmpty()}")
                 check()
             }
         }
@@ -429,6 +439,7 @@ class WebLoginActivity : ComponentActivity() {
 
     /** DONE without a session: said to the person (in words that name no app), and for SoundCloud, what was tried. */
     private fun noSession() {
+        webViewMayBeOld("Done without a session")
         if (service == SOUNDCLOUD) BridgeNet.log("soundcloud", noSessionReport())
         // Always a way out: a sign-in that cannot finish ("No Spotify account found" after Google, a
         // page whose Back only leads to redirects) must not keep the user on this screen.
@@ -437,6 +448,19 @@ class WebLoginActivity : ComponentActivity() {
             .setPositiveButton(R.string.bridge_login_stay, null)
             .setNegativeButton(R.string.bridge_login_leave) { _, _ -> setResult(RESULT_CANCELED); finish() }
             .show()
+    }
+
+    /** The sign-in went wrong ([what]): on a WebView below the threshold, the notice (tap: its Play page, when it has one) and a line in the log. */
+    private fun webViewMayBeOld(what: String) {
+        val wv = WebViewInfo.current() ?: return
+        if (!WebViewAge.showAfterFailure(wv.second, failed = true)) return
+        val shown = WebViewInfo.noticeFor(this) ?: return
+        BridgeNet.log(serviceName().lowercase(), "sign-in: $what, and the WebView is old (${wv.first} ${wv.second}, below ${WebViewAge.MIN_MAJOR})")
+        val open = shown.second
+        oldNotice.text = shown.first + if (open != null) "\n" + getString(R.string.webview_old_update) else ""
+        oldNotice.setOnClickListener(if (open != null) android.view.View.OnClickListener { open() } else null)
+        oldNotice.isClickable = open != null
+        oldNotice.visibility = android.view.View.VISIBLE
     }
 
     /** Which sources were tried, by name only: cookie names, hosts, header schemes and localStorage keys, never a value. */

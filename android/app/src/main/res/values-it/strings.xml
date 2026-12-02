@@ -4002,4 +4002,6 @@
         <item>Copia qui la chiave API dell\'app. Non c\'è nessun segreto da copiare.</item>
         <item>Premi \"Salva e collega\" e consenti \"write\" nella pagina di Audius: permette a Trackhop di leggere le tue playlist e i preferiti e di creare e modificare playlist per te. Non arriva mai ai messaggi né al portafoglio.</item>
     </string-array>
+    <string name="webview_old_notice">Android System WebView/Chrome potrebbe essere vecchio (versione %1$s). Alcuni accessi web potrebbero non funzionare finché non lo aggiorni.</string>
+    <string name="webview_old_update">Aggiorna su Play Store</string>
 </resources>

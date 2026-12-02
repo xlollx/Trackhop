@@ -3874,4 +3874,6 @@
         <item>앱의 API 키를 여기에 복사합니다. 복사할 시크릿은 없습니다.</item>
         <item>\"저장 후 연결\"을 누르고 Audius 페이지에서 \"write\"를 허용합니다. Trackhop이 플레이리스트와 즐겨찾기를 읽고 플레이리스트를 만들고 수정할 수 있게 됩니다. 메시지나 지갑에는 접근하지 않습니다.</item>
     </string-array>
+    <string name="webview_old_notice">Android System WebView/Chrome이 오래되었을 수 있습니다(버전 %1$s). 업데이트하기 전에는 일부 웹 로그인이 작동하지 않을 수 있습니다.</string>
+    <string name="webview_old_update">Play 스토어에서 업데이트</string>
 </resources>

@@ -24,6 +24,8 @@
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" />
         </intent>
+        <!-- Chrome's version, for the technical report. -->
+        <package android:name="com.android.chrome" />
         <!-- Connector plugins: apps implementing Trackhop's open connector interface advertise this action. -->
         <intent>
             <action android:name="com.xlollx.songport.action.CONNECTOR" />

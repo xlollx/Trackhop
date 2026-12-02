@@ -3875,4 +3875,6 @@
         <item>把应用的 API 密钥复制到这里。无需复制任何 secret。</item>
         <item>点按 \"保存并连接\"，并在 Audius 页面允许 \"write\"：这样 Trackhop 可以读取你的播放列表和收藏，并替你创建和修改播放列表。它不会触及你的消息或钱包。</item>
     </string-array>
+    <string name="webview_old_notice">您的 Android System WebView/Chrome 可能已过时（版本 %1$s）。在更新之前，某些网页登录可能无法使用。</string>
+    <string name="webview_old_update">在 Play 商店中更新</string>
 </resources>

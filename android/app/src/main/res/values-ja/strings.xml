@@ -3875,4 +3875,6 @@
         <item>アプリの API キーをここにコピーします。シークレットはありません。</item>
         <item>「保存して接続」を押し、Audius のページで「write」を許可します。これで Trackhop があなたのプレイリストとお気に入りを読み、プレイリストを作成・編集できます。メッセージやウォレットには一切届きません。</item>
     </string-array>
+    <string name="webview_old_notice">Android System WebView/Chrome が古い可能性があります（バージョン %1$s）。更新するまで、一部のウェブサインインが動作しないことがあります。</string>
+    <string name="webview_old_update">Play ストアで更新</string>
 </resources>
