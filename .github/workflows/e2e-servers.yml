@@ -1,0 +1,98 @@
+name: E2E servers
+
+# Trackhop's core against real self-hosted music servers (android/core/src/test/.../it: LiveServersIT
+# and SelfHostedE2E). One job per server: scripts/live_servers.sh starts it in Docker from a pinned
+# image, makes its admin user and library through its own API and waits for the scan; the library is
+# generated here with ffmpeg (12 tagged songs, 2 files without any tags, 24 more for the size
+# check). Then the tests: lists and searches, adds and removes, match by file path, the library
+# changed / rebuild flow, the Wanted list. No secrets. Not a required check: by hand and every week.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ 23-e2e-selfhosted ]
+  schedule:
+    - cron: '23 4 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-servers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: ${{ matrix.server }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { server: navidrome, image_var: NAVIDROME, image: 'deluan/navidrome:0.58.0' }
+          - { server: jellyfin, image_var: JELLYFIN, image: 'jellyfin/jellyfin:10.10.7' }
+          - { server: gonic, image_var: GONIC, image: 'sentriz/gonic:v0.16.4' }
+    env:
+      SONGPORT_IT_EXTRA: '1'
+      SONGPORT_IT_DIR: ${{ github.workspace }}/../songport-it
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Start ${{ matrix.server }}
+        run: |
+          ffmpeg -version | head -1 || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
+          export SONGPORT_IT_${{ matrix.image_var }}_IMAGE='${{ matrix.image }}'
+          scripts/live_servers.sh up ${{ matrix.server }} | tee "$RUNNER_TEMP/env.sh"
+          # The server's address and account for the next steps.
+          sed 's/^export //; s/ /\n/g' "$RUNNER_TEMP/env.sh" >> "$GITHUB_ENV"
+
+      - name: Tests
+        working-directory: android
+        run: |
+          set -o pipefail
+          gradle :core:cleanTest :core:test --tests '*LiveServersIT*' --tests '*SelfHostedE2E*' --no-daemon --stacktrace -i 2>&1 | tee "$RUNNER_TEMP/gradle.log" | grep -E "PASSED|FAILED|SKIPPED|E2E|Exception|Error|BUILD" || true
+          grep -q "BUILD SUCCESSFUL" "$RUNNER_TEMP/gradle.log"
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### ${{ matrix.server }} (${{ matrix.image }})"
+            python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          rows = []
+          for f in glob.glob('android/core/build/test-results/test/*.xml'):
+              for c in ET.parse(f).getroot().iter('testcase'):
+                  s = 'failed' if c.find('failure') is not None or c.find('error') is not None else 'skipped' if c.find('skipped') is not None else 'passed'
+                  rows.append((s, c.get('classname').split('.')[-1], c.get('name')))
+          for s, k, n in sorted(rows):
+              if s != 'skipped': print(f'- {s}: {k} {n}')
+          print(f'\n{sum(r[0]=="passed" for r in rows)} passed, {sum(r[0]=="failed" for r in rows)} failed, {sum(r[0]=="skipped" for r in rows)} skipped (other servers not configured)')
+          PY
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Server log
+        if: failure()
+        run: docker logs --tail 200 "songport-it-$(case ${{ matrix.server }} in navidrome) echo nd;; jellyfin) echo jf;; *) echo ${{ matrix.server }};; esac)" 2>&1 | tail -200
+
+      - name: Reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-${{ matrix.server }}
+          path: |
+            android/core/build/reports/tests/test
+            ${{ runner.temp }}/gradle.log
+          retention-days: 14
