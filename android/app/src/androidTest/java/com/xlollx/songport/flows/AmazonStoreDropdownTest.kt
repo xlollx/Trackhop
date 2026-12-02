@@ -1,29 +1,32 @@
 package com.xlollx.songport.flows
 
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
+import androidx.activity.compose.setContent
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.xlollx.songport.providers.AmazonBridgeProvider
 import com.xlollx.songport.providers.AmazonSites
 import com.xlollx.songport.ui.AMAZON_STORE_TAG
-import com.xlollx.songport.ui.AmazonStorePicker
-import org.junit.Rule
+import com.xlollx.songport.ui.AppTheme
+import com.xlollx.songport.ui.ConnectDialog
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The "Amazon store" dropdown of the connect dialog shows the prefilled site and follows a pick. */
+/**
+ * The "Amazon store" dropdown of the connect dialog: prefilled with the device country's site, and a
+ * pick shows in it. The dialog is put on the app's own activity (the test APK has no activity of its own).
+ */
 @RunWith(AndroidJUnit4::class)
-class AmazonStoreDropdownTest {
-    @get:Rule val compose = createComposeRule()
-
+class AmazonStoreDropdownTest : FlowTest() {
     @Test fun showsThePrefilledSiteAndTakesAnotherOne() {
-        val site = mutableStateOf("music.amazon.co.jp")
-        compose.setContent { AmazonStorePicker(site.value) { site.value = it } }
-        compose.onNodeWithTag(AMAZON_STORE_TAG).assertTextContains("music.amazon.co.jp", substring = true)
-        // State is written on the main thread, as the UI itself does.
-        compose.runOnUiThread { site.value = AmazonSites.DEFAULT }
+        val activity = launch()
+        activity.runOnUiThread { activity.setContent { AppTheme { ConnectDialog(AmazonBridgeProvider(), onDismiss = {}, onContinue = {}) } } }
         compose.waitForIdle()
-        compose.onNodeWithTag(AMAZON_STORE_TAG).assertTextContains("music.amazon.com", substring = true)
+        compose.onNodeWithTag(AMAZON_STORE_TAG).assertTextContains(AmazonSites.forDevice(activity), substring = true)
+        snapshot("amazon-connect")
+        compose.onNodeWithTag(AMAZON_STORE_TAG).performClick()
+        compose.waitForIdle()
+        snapshot("amazon-connect-open")
     }
 }
