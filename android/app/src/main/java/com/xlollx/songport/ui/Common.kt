@@ -637,8 +637,13 @@ const val BAR_SUPPORT_TAG = "bar-support"
 @Composable
 internal fun BarRoundButton(label: String, container: Color, modifier: Modifier = Modifier, onClick: () -> Unit, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
     Box(
-        modifier.size(48.dp).clip(CircleShape)
-            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
+        // Not clipped: a badge on the button's edge (the bell's count) would be cut off. The ripple stays round.
+        modifier.size(48.dp)
+            .clickable(
+                interactionSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                indication = androidx.compose.material3.ripple(bounded = false, radius = 24.dp),
+                role = Role.Button, onClickLabel = label, onClick = onClick,
+            )
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
