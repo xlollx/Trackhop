@@ -34,8 +34,17 @@ object Matcher {
      * theirs): raised when matching against a server's songs changes.
      * 1 with 2.2.7: titles taken from file names ("06 In the End"), see [fileTitles].
      * 2 with the match by file path (#103, see [PathMatch]) and "x" as an empty field ([placeholder]).
+     * 3 with the match by the file's name alone where the server's folders differ ([byFileName]).
      */
-    const val SERVER_REVISION = 2
+    const val SERVER_REVISION = 3
+
+    /**
+     * The same file found by its name alone ([byFileName]): sure, though a little under the very path
+     * (1.0), and over every review threshold (0.86, 0.96 at the strictest), so it is never a song to check.
+     */
+    const val FILE_NAME_SCORE = 0.97
+    /** How far the lengths of one file may be apart on two sides (rounded seconds, a decoder's count). */
+    private const val FILE_NAME_LENGTH_MS = 2_000L
 
     /** How a personal server's own search ranks its songs: their titles may be file names ([MatchPolicy.fileNames]). */
     val SERVER_POLICY = MatchPolicy(fileNames = true)
@@ -701,6 +710,8 @@ object Matcher {
             // Only a title that is then the source's own: "7 Rings" never becomes "Rings" for a song called so.
             for (t in titles) norm(c.track.copy(title = t)).takeIf { asPart(it.title, s.title) == asPart(s.title, it.title) }?.let { score = max(score, scoreN(s, it, plain)) }
         }
+        // "Only clean" / "Only explicit": nothing above lifts the other version back (policyFactor made it 0).
+        if (policy.versionOnly && otherVersion(c.track, policy)) return 0.0
         return score
     }
 
@@ -806,6 +817,23 @@ object Matcher {
         return (fa && b.isNotEmpty() && b.none { Translit.foreign(it) }) || (fb && a.isNotEmpty() && a.none { Translit.foreign(it) })
     }
 
+    private val CLEAN_WORDS = Regex("""[(\[][^)\]]*\b(clean|censored|edited)\b[^)\]]*[)\]]""", RegexOption.IGNORE_CASE)
+    private val EXPLICIT_WORDS = Regex("""[(\[][^)\]]*\b(explicit|uncensored|dirty)\b[^)\]]*[)\]]""", RegexOption.IGNORE_CASE)
+
+    /**
+     * Whether [t] is the explicit version: the service's own mark where it gives one, else what its
+     * title says in brackets ("(Clean)", "[Explicit]", "(Edited)"); null when nothing says.
+     */
+    fun explicitOf(t: Track): Boolean? = t.explicit ?: when {
+        EXPLICIT_WORDS.containsMatchIn(t.title) -> true
+        CLEAN_WORDS.containsMatchIn(t.title) -> false
+        else -> null
+    }
+
+    /** With "Only clean" / "Only explicit" ([MatchPolicy.versionOnly]): [t] is known to be the other version. */
+    fun otherVersion(t: Track, policy: MatchPolicy): Boolean =
+        policy.versionOnly && explicitOf(t)?.let { it != (policy.explicit > 0) } == true
+
     /**
      * Le preferenze della sync sopra le regole di base. Una preferenza (esplicito/pulito) e' un
      * fattore leggero: fa vincere il candidato giusto fra due, non scarta l'unico che c'e'. "Solo
@@ -813,7 +841,10 @@ object Matcher {
      */
     fun policyFactor(src: Track, cand: Track, policy: MatchPolicy): Double {
         var f = 1.0
-        if (policy.explicit != 0 && cand.explicit != null) {
+        if (policy.versionOnly) {
+            // "Only clean" / "Only explicit": the other version is never the match, however close.
+            if (otherVersion(cand, policy)) return 0.0
+        } else if (policy.explicit != 0 && cand.explicit != null) {
             val wantExplicit = policy.explicit > 0
             if (cand.explicit != wantExplicit) f *= 0.9
         }
@@ -880,8 +911,34 @@ object Matcher {
     fun bestScored(src: Track, candidates: List<Track>, threshold: Double = DEFAULT_THRESHOLD, policy: MatchPolicy = MatchPolicy()): Scored? {
         if (candidates.isEmpty()) return null
         val s = norm(src)
-        val best = candidates.map { Scored(it, scoreN(s, norm(it), policy)) }.maxByOrNull { it.score } ?: return null
+        val all = candidates.map { norm(it) }
+        var best = all.map { Scored(it.track, scoreN(s, it, policy)) }.maxByOrNull { it.score } ?: return null
+        if (best.score < FILE_NAME_SCORE) byFileName(s, all)?.let { best = Scored(it.track, FILE_NAME_SCORE) }
         return best.takeIf { it.score >= threshold }
+    }
+
+    /**
+     * [s]'s file among [candidates] by its name alone (#103), where the folders above it differ: a
+     * server that makes up its paths from the tags ("[Unknown Artist]/[Unknown Album]/01 Hit The
+     * Lights.mp3" on Navidrome for a file with no tags in "Untagged/Nameless Album"), or a library
+     * moved since. Only with more to go by than the name:
+     * - the same name, extension included (folded as [PathMatch.tail]): Navidrome keeps the file's own
+     *   extension in the path it makes up, and "song.flac" next to "song.mp3" is another file;
+     * - not a name every disc has ([PathMatch.generic]: "01 Track.mp3", "track01.mp3");
+     * - the only candidate of that name: two of them, and the name says nothing, scored as ever;
+     * - lengths within 2 s where both are known; where one is not, only on a made-up path
+     *   ([PathMatch.synthetic]): a real path in other folders with no length to compare is left to the tags.
+     * Null when none qualifies, or when the path tells already ([PathMatch.same], scored 1.0).
+     */
+    internal fun byFileName(s: Norm, candidates: List<Norm>): Norm? {
+        if (s.track.path == null || s.track.kind.isNotEmpty()) return null
+        val name = s.pathTail.lastOrNull() ?: return null
+        if (PathMatch.generic(name)) return null
+        val c = candidates.filter { it.track.path != null && it.pathTail.lastOrNull() == name }.distinctBy { it.track.id }.singleOrNull() ?: return null
+        if (PathMatch.same(s.pathTail, c.pathTail)) return null
+        val a = s.track.durationMs; val b = c.track.durationMs
+        val ok = if (a > 0 && b > 0) abs(a - b) <= FILE_NAME_LENGTH_MS else PathMatch.synthetic(c.track.path)
+        return c.takeIf { ok }
     }
 
     /**
@@ -923,7 +980,10 @@ object Matcher {
             s.isrc?.let { isrc -> byIsrc[isrc]?.let { if (idTrusted(src, items[it].track)) return items[it].track } }
             showKeys(src).firstNotNullOfOrNull { byShow[it] }?.let { return items[it].track }
             if (src.path != null && byFile.isNotEmpty()) s.pathTail.lastOrNull()?.let { f ->
-                byFile[f]?.firstOrNull { PathMatch.same(s.pathTail, items[it].pathTail) }?.let { return items[it].track }
+                val named = byFile[f]
+                named?.firstOrNull { PathMatch.same(s.pathTail, items[it].pathTail) }?.let { return items[it].track }
+                // Its name alone, as [byFileName] allows it: the only one of the list by that name.
+                named?.let { byFileName(s, it.map { i -> items[i] }) }?.let { return it.track }
             }
             val candIdx = LinkedHashSet<Int>()
             tokens(s).forEach { tok -> byToken[tok]?.let { candIdx.addAll(it) } }

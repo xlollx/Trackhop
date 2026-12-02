@@ -11,7 +11,7 @@ import org.junit.Test
 class ServiceCatalogTest {
     private val services: List<MusicProvider> = listOf(
         SpotifyProvider(), AppleMusicProvider(), YouTubeProvider(), TidalProvider(), DeezerProvider(),
-        SubsonicProvider(), KoelProvider(), FunkwhaleProvider(), JellyfinProvider(), EmbyProvider(), PlexProvider(), LyrionProvider(), MopidyProvider(),
+        SubsonicProvider(), KoelProvider(), FunkwhaleProvider(), SynologyProvider(), JellyfinProvider(), EmbyProvider(), PlexProvider(), LyrionProvider(), MopidyProvider(),
         LastFmProvider(), ListenBrainzProvider(), LocalFilesProvider, ChartsProvider, NeteaseProvider, QqMusicProvider, AnghamiProvider, GaanaProvider,
     )
     private val families = ServiceCatalog.families(services)

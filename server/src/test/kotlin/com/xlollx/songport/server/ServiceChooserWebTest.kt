@@ -61,7 +61,7 @@ class ServiceChooserWebTest {
         listOf("All", "Streaming", "Your server", "Listening", "Files").forEach { assertTrue(it, page.contains(">$it</a>")) }
         assertFalse("Games waits for its first member", page.contains(">Games</a>"))
         assertTrue(page.contains("""href="/connectors/add?cat=server""""))
-        assertTrue(page.contains("Show all 7"))
+        assertTrue(page.contains("Show all 8"))
         // Regional services stay out of All in Italy.
         assertFalse(page.contains(">Gaana</a>") || page.contains("<b>Gaana</b>"))
         assertTrue(page.contains("""href="/connectors/add?cat=regional""""))

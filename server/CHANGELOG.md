@@ -5,6 +5,10 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## Next
+
+- **Tunefind** (unofficial): the songs of a TV episode, season, film or game from its Tunefind link, with Tunefind's store links as exact matches where the destination is Spotify, Apple Music and the like; with your cookies (alpha), the songs you favourited and the new songs of titles you follow, read only.
+
 ## 2.2.6
 
 Released with the app's 2.2.7.
@@ -13,6 +17,7 @@ Released with the app's 2.2.7.
 - **Personal servers**: songs whose titles start with a track number are found; songs not found are searched again after the server rescans its library; band names with "&" stay whole; a playlist emptied because the files moved says so and offers to rebuild it; two addresses (home and away) answer faster, both attempts are logged, and a clear message says when neither answers.
 - **Messages**: a lost connection says so (and gives up after two tries when the address can't be found), instead of "the service limits requests"; a Google account without a YouTube channel gets a clear message; Spotify (web) says plainly that it doesn't work on Desktop and Docker for now (Spotify changed its page) and points to Spotify with your own key.
 - **Missing on my server from the app**: `POST /api/v1/wanted/import` takes the phone's own missing list ("Send to my Trackhop server", with Coordinate with my server on); entries join the list once each, tagged `app`, and the server's folder is rewritten.
+- **App logs on your server**: the app's Log › Send to my server (or after a failed sync, if turned on) sends its cleaned report to `POST /api/v1/device-logs`; Tools › Device logs shows them per phone (view, download, rename, delete) and keeps them 14 days by default (your choice).
 - **Fixes**: the Library.xml import leaves out radio streams, cloud-only songs, podcasts and videos and says how many; "Missing on my server" says "Show ticked ones too"; a source track's album reaches the list of missing songs; Saved matches show a multi-sync's name. Thanks to raykai (#102, #103) and Echo-Phyber (#94).
 
 ## 2.2.5

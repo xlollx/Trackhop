@@ -1197,7 +1197,7 @@
     <string name="help_enabled_body">끄면 예약이 멈추고 모두 동기화, 위젯, 빠른 설정 타일에서 빠져요. ▶ 지금 실행으로는 계속 실행할 수 있어요.</string>
     <string name="help_strictness_body">Trackhop이 곡을 직접 추가하기 전에 얼마나 확신해야 하는지예요. 엄격하게는 자동으로 추가하는 곡이 줄고 묻는 곡이 늘어요. 느슨하게는 더 많이 추가하지만 다른 버전을 고를 위험도 커져요.</string>
     <string name="help_strictness_example">리믹스 플레이리스트라면 엄격하게로 라디오 에디트를 고르는 일을 피할 수 있어요.</string>
-    <string name="help_explicit_body">서비스가 곡의 노골적 가사 여부를 알려 주면, Trackhop은 고른 버전을 우선해요. 필터가 아니라 선호라서, 다른 버전만 있으면 그 버전을 써요.</string>
+    <string name="help_explicit_body">서비스가 곡의 노골적 가사 여부를 알려 주면, Trackhop은 고른 버전을 우선해요. 필터가 아니라 선호라서, 다른 버전만 있으면 그 버전을 써요. 필터로 쓰려면 ‘이 버전만’을 켜세요. 다른 버전은 추가되지 않고, 대상에 그 버전만 있는 곡은 건너뛰고 보고서에 표시돼요.</string>
     <string name="help_same_album_body">원본과 같은 앨범을 강하게 우선해요. 싱글이나 컴필레이션 버전이면 안 될 때 켜세요.</string>
     <string name="help_same_album_example">라이브 앨범의 곡은 라이브 버전으로 남고, 스튜디오 싱글로 바뀌지 않아요.</string>
     <string name="help_preview_body">아무것도 바꾸지 않고 실행하면 어떻게 될지 보여 줘요. 이를 위해 빠진 곡을 모두 대상에서 검색하므로 시간이 걸릴 수 있고, YouTube에서는 할당량을 써요. 무시됨은 무시하기로 한 곡의 수예요.</string>
@@ -1480,6 +1480,17 @@
     <string name="provider_note_koel">내 Koel 서버. Koel이 지원하는 Subsonic API로 연결합니다. 가입도 할당량도 없습니다. 즐겨찾기는 좋아요 표시한 곡으로 취급됩니다. 새 기능이라 아직 많은 서버에서 써 보지 못했습니다.</string>
     <string name="login_hint_koel">Koel 서버 주소(브라우저에서 여는 주소, 예: https://koel.example.com)를 입력하세요. 사용자 이름에는 Koel 이메일을, API 키에는 Koel 프로필(프로필 › Subsonic)의 Subsonic API 키를 넣으세요. Koel 비밀번호가 아닙니다. 키는 그대로 전송되지 않고, 요청마다 솔트를 넣은 해시를 사용합니다.</string>
     <string name="koel_signin_refused">Koel이 로그인을 거부했습니다. 사용자 이름에는 Koel 이메일을, 키에는 Koel 프로필(프로필 › Subsonic)의 Subsonic API 키를 사용하세요. Koel 비밀번호가 아닙니다.</string>
+    <string name="experimental">실험적</string>
+    <string name="experimental_note">실험적 커넥터입니다. Synology가 문서화하지 않은 인터페이스를 사용하므로 NAS나 DSM 버전에 따라 동작하지 않을 수 있습니다(특히 재생목록 쓰기). 먼저 테스트용 재생목록으로 시험해 보고 결과를 알려 주세요.</string>
+    <string name="provider_note_synology">Audio Station을 통한 Synology NAS: 재생목록 읽기와 쓰기. 실험적: Audio Station의 웹 인터페이스는 Synology가 문서화하지 않았습니다. 가입도, 할당량도 없습니다.</string>
+    <string name="login_hint_synology">NAS 주소를 DSM 포트와 함께 입력하세요(예: https://nas.example.com:5001, 집에서는 http://192.168.1.20:5000). 그다음 DSM 사용자 이름과 비밀번호를 입력합니다. Audio Station이 설치되어 있고 계정이 사용 권한을 가져야 합니다. 2단계 인증을 쓰는 경우 이 계정에서는 끄거나 전용 계정을 사용하세요.</string>
+    <string name="synology_err_credentials">Synology가 로그인을 거부했습니다. DSM 사용자 이름 또는 비밀번호가 틀렸습니다.</string>
+    <string name="synology_err_account">Synology가 계정을 거부했습니다. 비활성화되었거나 권한이 없습니다. DSM(제어판 › 사용자 및 그룹)에서 확인하세요.</string>
+    <string name="synology_err_otp">이 계정은 2단계 인증을 사용하며 Trackhop은 이에 응답할 수 없습니다. 이 계정의 2단계 인증을 끄거나, 2단계 인증이 없는 전용 계정을 사용하세요.</string>
+    <string name="synology_err_blocked">Synology가 이 로그인을 차단했습니다(주소 또는 앱이 허용되지 않음). DSM 보안 설정과 자동 차단 목록을 확인하세요.</string>
+    <string name="synology_err_session">DSM이 세션을 종료했고 다시 로그인도 되지 않았습니다. 계정이 Audio Station을 사용할 수 있는지(제어판 › 응용 프로그램 권한) 확인한 뒤 다시 시도하세요.</string>
+    <string name="synology_err_api">Audio Station이 응답하지 않았습니다. NAS에 Audio Station이 설치되어 실행 중인지, 이 계정이 사용할 수 있는지 확인하세요(제어판 › 응용 프로그램 권한).</string>
+    <string name="synology_write_failed">Audio Station이 재생목록 변경을 받아들이지 않았습니다. 재생목록 쓰기는 실험적이며 사용 중인 DSM에서는 동작하지 않을 수 있습니다. 재생목록은 그대로입니다. Synology를 소스로는 계속 사용할 수 있습니다.</string>
     <string name="editor_follows">원본이 스스로 갱신됨(daylist, Blend, Discover Weekly)</string>
     <string name="editor_follows_desc">daylist, Blend, Discover Weekly처럼 원본이 스스로 새 버전으로 바뀔 때 켜세요. 대부분의 곡이 바뀌어도 확인 없이 매번 대상이 그 새 버전이 됩니다.</string>
     <string name="timing_every_hours">%1$d시간마다</string>
@@ -2575,6 +2586,15 @@
     <string name="provider_note_gaana">Gaana 공개 플레이리스트를 로그인 없이 읽기 전용으로: 플레이리스트 링크(gaana.com/playlist/…)를 동기화 원본으로 붙여 넣으세요. 공식 인터페이스가 아니므로 사이트가 바뀌면 작동하지 않을 수 있습니다.</string>
     <string name="gaana_not_public">이 Gaana 플레이리스트는 비공개이거나 없습니다: 공개 링크만 됩니다</string>
     <string name="gaana_changed">Gaana가 사이트를 바꿨습니다. Trackhop 업데이트가 필요합니다</string>
+    <string name="tunefind_label">Tunefind (드라마·영화·게임 수록곡, 비공식)</string>
+    <string name="provider_note_tunefind">드라마, 시즌, 에피소드, 영화 또는 게임에 나온 노래를 읽기 전용으로, 로그인 없이 가져옵니다. 페이지 링크(tunefind.com/show/…, /movie/…, /game/…)를 동기화의 소스로 붙여 넣으세요. Tunefind가 Spotify, Apple Music 등에 연결해 둔 곡은 그 정확한 링크로 찾습니다. 공식 인터페이스가 아니며 사이트가 바뀌면 작동하지 않을 수 있습니다. Trackhop은 붙여 넣은 페이지만 천천히 읽습니다.</string>
+    <string name="tunefind_not_public">이 Tunefind 페이지는 공개가 아니거나 존재하지 않습니다: 드라마, 시즌, 에피소드, 영화 또는 게임의 링크를 붙여 넣으세요</string>
+    <string name="tunefind_blocked">Tunefind가 요청을 거부했습니다(봇 확인 또는 요청 제한): 몇 분 뒤에 다시 시도하세요</string>
+    <string name="tunefind_changed">Tunefind가 사이트를 변경했습니다. Trackhop 업데이트가 필요합니다</string>
+    <string name="tunefind_web_label">Tunefind (계정, 비공식)</string>
+    <string name="provider_note_tunefind_web">Tunefind 자체 페이지에서 로그인하면 Trackhop이 사이트의 세션을 사용합니다. 공식 경로가 아니며 작동하지 않을 수 있습니다. 알파. 읽기 전용: 즐겨찾기한 곡과 팔로우한 작품의 새 곡을 예약된 동기화마다 업데이트합니다.</string>
+    <string name="tunefind_favourites">Tunefind에서 즐겨찾기한 곡</string>
+    <string name="tunefind_following">팔로우한 작품의 새 곡</string>
     <string name="provider_note_gaana_web">Gaana에는 다른 앱을 위한 인터페이스가 없습니다. Gaana 페이지에서 로그인하면 Trackhop이 사이트의 세션을 사용합니다. 공식 방법이 아니며 Gaana 약관에 어긋나고 작동이 멈출 수 있습니다. 알파. 내 플레이리스트와 즐겨찾는 곡(좋아요한 곡으로)을 읽고 쓰며, ISRC로 매칭합니다. 로그인이 끝나지 않으면 컴퓨터의 개발자 도구에서 api.gaana.com 요청을 (cURL로, 주소에 token= 포함) 복사해 붙여넣기를 사용하세요.</string>
     <string name="discard_changes_title">변경사항을 버릴까요?</string>
     <string name="discard_changes_body">여기에 입력한 내용은 아직 저장되지 않았습니다.</string>
@@ -3723,6 +3743,12 @@
     <string name="wanted_folder_stop">이 폴더에 저장 중지</string>
     <string name="wanted_send_server">내 Trackhop 서버로 보내기</string>
     <string name="wanted_send_server_desc">동기화할 때마다 이 목록을 Trackhop 서버로도 보내 서버의 폴더에 저장합니다.</string>
+    <string name="log_send_server">내 서버로 보내기</string>
+    <string name="log_send_server_sending">보내는 중…</string>
+    <string name="log_send_server_done">로그를 서버로 보냈습니다.</string>
+    <string name="log_send_server_failed">로그를 보내지 못했습니다: %1$s</string>
+    <string name="log_send_server_auto">동기화 실패 후 로그 보내기</string>
+    <string name="log_send_server_auto_desc">동기화가 실패하면 앱 로그(토큰과 주소 제거됨)를 내 Trackhop 서버로도 보냅니다. 서버는 며칠 동안 보관합니다.</string>
     <string name="wanted_folder_lost">폴더에 더 이상 접근할 수 없습니다. 삭제되었거나 Trackhop이 접근 권한을 잃었습니다. 다시 선택해 주세요. 동기화에는 영향이 없습니다.</string>
     <string name="wanted_folder_foreign">그대로 두었습니다. Trackhop이 만든 파일이 아닙니다: %1$s. 이름을 바꾸거나 지우면 다시 쓰입니다.</string>
     <string name="wanted_folder_failed">목록을 폴더에 저장하지 못했습니다: %1$s</string>
@@ -3801,4 +3827,82 @@
         <item>앱의 리디렉션 주소에 아래 표시된 주소를 정확히 붙여넣고 저장하세요.</item>
         <item>생성된 client_id를 여기에 복사하세요. client secret은 필요 없어요.</item>
     </string-array>
+    <string name="library_filter_title">라이브러리에서 재생목록 만들기</string>
+    <string name="library_filter_hint">곡이 가져야 할 조건을 고르세요. 필터마다 어디로든 동기화할 수 있는 재생목록이 됩니다.</string>
+    <string name="library_filter_genre">장르</string>
+    <string name="library_filter_year">연도</string>
+    <string name="library_filter_from">시작</string>
+    <string name="library_filter_to">끝</string>
+    <string name="library_filter_rating">최소 평점</string>
+    <string name="library_filter_any">전체</string>
+    <string name="library_filter_most_played">가장 많이 재생(개수)</string>
+    <string name="library_filter_min_plays">최소 재생 횟수(회)</string>
+    <string name="library_filter_added">최근 추가(개월)</string>
+    <string name="library_filter_artist">아티스트 또는 작곡가에 포함</string>
+    <string name="library_filter_bpm">BPM</string>
+    <string name="library_filter_matches">일치하는 곡: %1$s</string>
+    <string name="library_filter_empty">곡을 보려면 필터를 하나 이상 설정하세요</string>
+    <string name="library_filter_no_match">이 필터에 맞는 곡이 없습니다</string>
+    <string name="library_filter_examples">예: %1$s</string>
+    <string name="library_filter_name">재생목록 이름</string>
+    <string name="library_filter_add">이 재생목록 추가</string>
+    <string name="library_filter_queue">추가 예정 (%1$d)</string>
+    <string name="library_filter_remove">삭제</string>
+
+    <!-- New sync › Listen on Alexa, and the guide: YouTube Music on Echo devices -->
+    <string name="new_sync_alexa">Alexa로 듣기</string>
+    <string name="new_sync_alexa_desc">Echo가 재생하는 서비스로, 말하기 쉬운 이름으로 플레이리스트를 복사합니다</string>
+    <string name="alexa_title">Alexa로 듣기</string>
+    <string name="alexa_intro">Alexa는 YouTube Music과 일부 다른 서비스를 재생하지 못합니다. 플레이리스트를 Alexa가 재생할 수 있는 서비스로, 말하기 쉬운 이름으로 복사합니다.</string>
+    <string name="alexa_from">원본</string>
+    <string name="alexa_playlist">플레이리스트 또는 좋아요한 곡</string>
+    <string name="alexa_to">복사할 곳</string>
+    <string name="alexa_to_hint">Alexa가 재생하고 이미 연결한 서비스만 나옵니다. Echo에서 쓸 수 있는 서비스는 국가에 따라 다르며, Alexa 앱의 설정 › 음악 및 팟캐스트에 나옵니다.</string>
+    <string name="alexa_name">Echo에서의 이름</string>
+    <string name="alexa_name_hint">짧게, 기호나 이모지 없이: 이대로 말하게 됩니다.</string>
+    <string name="alexa_name_taken">그 서비스에 같은 이름의 플레이리스트가 이미 있습니다. 다른 이름을 고르세요.</string>
+    <string name="alexa_name_symbols">Alexa가 기호, 이모지, 마침표가 있는 약어를 잘못 알아들을 수 있습니다.</string>
+    <string name="alexa_and">and</string>
+    <string name="alexa_name_fallback">My music</string>
+    <string name="alexa_preview">미리보기</string>
+    <string name="alexa_create">만들고 시작</string>
+    <string name="alexa_close">닫기</string>
+    <string name="alexa_preview_intro">확인하기 전에는 아무것도 만들어지지 않습니다. 다음을 합니다.</string>
+    <string name="alexa_preview_from">%2$s에서 “%1$s” 읽기</string>
+    <string name="alexa_preview_to">%2$s에 새 플레이리스트 “%1$s” 만들기</string>
+    <string name="alexa_preview_keeps">매일 업데이트하며 새 곡을 추가합니다(삭제는 없음). 동기화에서 바꿀 수 있습니다.</string>
+    <string name="alexa_preview_say">그런 다음 Echo에게 말하세요.</string>
+    <string name="alexa_phrase">Alexa, play the playlist %1$s on %2$s</string>
+    <string name="alexa_web_note">%1$s은(는) 공식 인터페이스가 아니라 웹 페이지로 연결됩니다. 사이트가 바뀌면 작동이 멈출 수 있습니다.</string>
+    <string name="alexa_done_started">“%1$s”을(를) 만드는 중입니다. 동기화에 표시되며, 긴 플레이리스트는 몇 분 걸립니다.</string>
+    <string name="alexa_done_link">먼저 Alexa 앱(설정 › 음악 및 팟캐스트)에서 %1$s을(를) Alexa에 한 번 연결하고, 원하면 기본 서비스로 설정하세요.</string>
+    <string name="howto_alexa_title">Echo에서 YouTube Music</string>
+    <string name="howto_alexa_summary">Alexa가 재생하지 못하는 이유와 쉬운 우회 방법</string>
+    <string name="howto_alexa_body">Alexa에는 YouTube Music 스킬이 없고, YouTube Music도 Alexa에 길을 열어 주지 않습니다. 두 회사 사이의 일이라 Trackhop은 바꿀 수 없습니다. 되는 방법은 아래와 같습니다.\n# 가장 좋은 방법: Alexa가 재생하는 서비스에 같은 플레이리스트 두기\n• Alexa는 Spotify, Amazon Music, 일부 국가에서는 Apple Music과 Deezer를 재생합니다. Echo의 국가에 따라 다르며, Alexa 앱의 설정 › 음악 및 팟캐스트에 나옵니다.\n• Trackhop에서: 동기화 › 새 동기화 › Alexa로 듣기. 플레이리스트(또는 좋아요한 곡), 서비스, 말하기 쉬운 이름을 고릅니다. 먼저 미리보기가 나옵니다.\n• Alexa 앱에서 그 서비스를 한 번 연결하고, 원하면 기본 음악 서비스로 설정하세요.\n• 그다음 이렇게 말하세요: “Alexa, play the playlist &lt;이름&gt; on Spotify.” (영어로: Alexa는 한국어를 지원하지 않습니다.)\n# 다른 서비스 없이: 블루투스\n• “Alexa, pair Bluetooth”라고 말하고 휴대폰 블루투스 목록에서 Echo를 고르세요. 다음부터는 “Alexa, connect my phone”.\n• YouTube Music 앱에서 재생합니다. 휴대폰이 플레이어, Echo가 스피커가 됩니다. Alexa는 대체로 볼륨만 조절할 수 있고, 재생할 곡은 휴대폰에서 정합니다.\n• 원하면 Alexa 루틴으로 페어링을 시작하거나 볼륨을 설정할 수 있습니다.\n# 피하는 것이 좋은 방법\nYouTube에서 오디오를 내려받거나 추출하는 도구, Google 로그인을 요구하는 비공식 Alexa 스킬은 YouTube 규정에 어긋나고 계정을 위험하게 할 수 있습니다. Trackhop은 이를 사용하지 않습니다.</string>
+    <string name="provider_note_audius">Audius 플레이리스트와 즐겨찾기를 읽고 씁니다. 무료 개인 API 키와 공식 \"Log in with Audius\"를 사용합니다. 대부분의 곡에 ISRC가 없어 제목과 아티스트로 매칭합니다.</string>
+    <string name="setup_why_audius">Audius는 앱마다 자체 키를 요구합니다. 무료이며 2분이면 만들 수 있습니다.</string>
+    <string-array name="setup_steps_audius">
+        <item>audius.co에 로그인하고 설정에서 Developer Apps를 엽니다.</item>
+        <item>\"New App\"을 누릅니다. 이름은 마음대로 정해도 됩니다(예: Trackhop).</item>
+        <item>redirect URIs에 아래에 표시된 주소를 그대로 추가하고 저장합니다.</item>
+        <item>앱의 API 키를 여기에 복사합니다. 복사할 시크릿은 없습니다.</item>
+        <item>\"저장 후 연결\"을 누르고 Audius 페이지에서 \"write\"를 허용합니다. Trackhop이 플레이리스트와 즐겨찾기를 읽고 플레이리스트를 만들고 수정할 수 있게 됩니다. 메시지나 지갑에는 접근하지 않습니다.</item>
+    </string-array>
+    <string name="webview_old_notice">Android System WebView/Chrome이 오래되었을 수 있습니다(버전 %1$s). 업데이트하기 전에는 일부 웹 로그인이 작동하지 않을 수 있습니다.</string>
+    <string name="webview_old_update">Play 스토어에서 업데이트</string>
+    <string name="blocklist_title">차단 목록</string>
+    <string name="blocklist_summary_empty">플레이리스트에 절대 추가하지 않을 아티스트와 곡</string>
+    <string name="blocklist_summary">목록에 있음: %1$d</string>
+    <string name="blocklist_desc">Trackhop은 이것들을 플레이리스트에 추가하지 않습니다: 동기화, 발견 플레이리스트, 라디오, Trackhop이 만들어 주는 플레이리스트 모두. 이미 있는 곡은 그대로 남습니다.</string>
+    <string name="blocklist_hint">아티스트 또는 아티스트 - 제목</string>
+    <string name="blocklist_add">추가</string>
+    <string name="blocklist_empty">아직 차단한 항목이 없습니다.</string>
+    <string name="blocklist_all_songs">모든 곡</string>
+    <string name="blocklist_remove">%1$s 삭제</string>
+    <string name="note_blocked">%1$d곡 차단됨(차단 목록): 추가하지 않았습니다.</string>
+    <string name="note_no_clean_version">클린 버전만: %1$d곡은 %2$s에 클린 버전이 없어 추가하지 않았습니다: %3$s</string>
+    <string name="note_no_explicit_version">노골적 버전만: %1$d곡은 %2$s에 노골적 버전이 없어 추가하지 않았습니다: %3$s</string>
+    <string name="note_version_unmarked">%1$s은(는) 곡에 노골적/클린 표시를 하지 않습니다: 곡이 있는 그대로 추가됩니다.</string>
+    <string name="policy_explicit_only">이 버전만</string>
+    <string name="policy_explicit_only_desc">다른 버전은 사용하지 않습니다: 대상에 그 버전만 있는 곡은 건너뛰고 보고서에 표시합니다. 서비스가 표시하지 않는 곡은 추가됩니다.</string>
 </resources>

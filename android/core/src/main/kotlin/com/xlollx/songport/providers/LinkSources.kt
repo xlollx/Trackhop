@@ -11,6 +11,7 @@ import com.xlollx.songport.sync.GaanaPublic
 import com.xlollx.songport.sync.JioSaavnPublic
 import com.xlollx.songport.sync.NeteasePublic
 import com.xlollx.songport.sync.QqMusicPublic
+import com.xlollx.songport.sync.TunefindPublic
 
 /**
  * The read-only, link-only sources: a public playlist of a service Trackhop has no account route
@@ -152,4 +153,31 @@ object GaanaProvider : LinkSource() {
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = reading(ctx) { GaanaPublic.info(playlistId) }
     override suspend fun playlistVersion(ctx: Env, playlistId: String): String? = runCatching { GaanaPublic.version(playlistId) }.getOrNull()
     override fun webSearchUrl(ctx: Env, query: String): String = "${GaanaPublic.SITE}/search/${Http.enc(query)}"
+}
+
+/**
+ * Tunefind: the songs of a show, season, episode, film or game from its page's link, read-only, no
+ * account (sync/TunefindPublic). The songs carry the store links the page gives, a strong hint
+ * for a destination that is one of those services.
+ */
+object TunefindProvider : LinkSource() {
+    override val serviceId = TunefindPublic.SERVICE
+    override val displayName = "Tunefind"
+    override val brandColor = 0xFF1DB6A8
+    override val noteName = "provider_note_tunefind"
+
+    private suspend fun <T> reading(ctx: Env, block: suspend () -> T): T = try {
+        block()
+    } catch (e: TunefindPublic.NotPublic) {
+        throw ProviderException(ctx.text("tunefind_not_public"), e, 404)
+    } catch (e: TunefindPublic.Blocked) {
+        throw ProviderException(ctx.text("tunefind_blocked"), e)
+    } catch (e: TunefindPublic.Changed) {
+        throw ProviderException(ctx.text("tunefind_changed"), e)
+    }
+
+    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = reading(ctx) { TunefindPublic.tracks(playlistId) }
+    override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = reading(ctx) { TunefindPublic.info(playlistId) }
+    override suspend fun playlistVersion(ctx: Env, playlistId: String): String? = runCatching { TunefindPublic.version(playlistId) }.getOrNull()
+    override fun webSearchUrl(ctx: Env, query: String): String = "${TunefindPublic.SITE}/search?q=${Http.enc(query)}"
 }

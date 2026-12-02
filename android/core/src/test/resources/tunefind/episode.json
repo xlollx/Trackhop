@@ -1,0 +1,14 @@
+{"apiData": {
+  "name": "Pilot of Ember Harbor",
+  "info": {"theme": "Opening theme", "composers": [{"name": "Test Composer"}]},
+  "stats": {"topSongs": []},
+  "children": [],
+  "songs": [
+    {"id": 1001, "name": "Amber Lantern", "artists": [{"name": "Cobalt Raven"}], "durationMs": 201000, "ranking": 1, "likedByUser": false,
+     "storeLinks": [{"store": "spotify", "url": "https://open.spotify.com/track/7aBcD3eFgH1jK2lMn4oPqR"},
+                    {"store": "apple", "url": "https://music.apple.com/us/album/amber-lantern/555000111?i=555000222"},
+                    {"store": "other", "url": "https://example.test/buy/1001"}]},
+    {"id": 1002, "name": "Velvet &amp; Nebula", "artists": [{"name": "Quartz Willow"}, {"name": "Mint Fox"}], "durationMs": 0, "storeLinks": []},
+    {"name": "", "artists": []},
+    {"name": "No Id Song", "artists": [{"name": "Solo Act"}], "durationMs": 95000}
+  ]}}

@@ -104,7 +104,8 @@ class SelfHostedE2E(private val server: LiveServer) : LiveServersIT.Harness() {
         val first = engine.run(j)
         val why = "error=${first.error} notes=${first.notes} unmatched=${first.unmatched} review=${first.reviewTracks.size}"
         assertEquals(why, null, first.error)
-        val untaggedFound = server.key == "JELLYFIN"
+        // Jellyfin gives real paths; Navidrome a made-up "[Unknown Artist]/[Unknown Album]/file" one, matched by file name (23-path-fallback). Gonic does not return untagged files at all.
+        val untaggedFound = server.key != "GONIC"
         val expectedAdded = if (untaggedFound) 4 else 2
         assertEquals(why, expectedAdded, first.added)
         assertEquals(why, 4 - expectedAdded, first.unmatched.size)

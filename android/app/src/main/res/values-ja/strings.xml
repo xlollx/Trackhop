@@ -1198,7 +1198,7 @@
     <string name="help_enabled_body">オフにするとスケジュールが一時停止し、「すべて同期」、ウィジェット、タイルの対象から外れます。▶ 今すぐ実行 で手動実行はできます。</string>
     <string name="help_strictness_body">Trackhop が自動で曲を追加するまでに必要な確かさです。「厳しい」は自動で追加する曲が減り、確認を求める曲が増えます。「ゆるい」は追加が増える分、違うバージョンを選ぶリスクも高くなります。</string>
     <string name="help_strictness_example">リミックス集のプレイリストなら、「厳しい」にするとラジオ・エディットを選びにくくなります。</string>
-    <string name="help_explicit_body">曲に露骨な表現があるかをサービスが示している場合、Trackhop は選んだバージョンを優先します。これはフィルターではなく優先設定なので、もう一方のバージョンしかなければそちらを使います。</string>
+    <string name="help_explicit_body">曲に露骨な表現があるかをサービスが示している場合、Trackhop は選んだバージョンを優先します。これはフィルターではなく優先設定なので、もう一方のバージョンしかなければそちらを使います。「このバージョンのみ」をオンにするとフィルターになります。もう一方のバージョンは追加されず、追加先にそのバージョンしかない曲はスキップされ、レポートに表示されます。</string>
     <string name="help_same_album_body">同期元と同じアルバムを強く優先します。シングルやコンピレーションのバージョンでは困るときにオンにしてください。</string>
     <string name="help_same_album_example">ライブアルバムの曲はライブ版のままで、スタジオ録音のシングルに置き換わりません。</string>
     <string name="help_preview_body">何も変更せずに、実行したら何が起きるかを表示します。そのために足りない曲をすべて同期先で検索するので少し時間がかかり、YouTube では割り当てを消費します。「無視」は無視することにした曲の数です。</string>
@@ -1481,6 +1481,17 @@
     <string name="provider_note_koel">あなたの Koel サーバー。Koel が対応している Subsonic API でつながります。登録不要、利用制限なし。お気に入りは「いいね」した曲として扱われます。新機能のため、まだ多くのサーバーでは試されていません。</string>
     <string name="login_hint_koel">Koel サーバーのアドレス（ブラウザーで開くもの。例: https://koel.example.com）を入力してください。ユーザー名には Koel のメールアドレスを、API キーには Koel のプロフィール（プロフィール › Subsonic）にある Subsonic API キーを使います。Koel のパスワードではありません。キーがそのまま送信されることはなく、リクエストごとにソルト付きハッシュを使います。</string>
     <string name="koel_signin_refused">Koel がサインインを拒否しました。ユーザー名には Koel のメールアドレスを、キーには Koel のプロフィール（プロフィール › Subsonic）の Subsonic API キーを使ってください。Koel のパスワードではありません。</string>
+    <string name="experimental">試験的</string>
+    <string name="experimental_note">試験的なコネクタです。Synology が公開していないインターフェースを使うため、NAS や DSM のバージョンによっては動かない場合があります（特にプレイリストの書き込み）。まずテスト用のプレイリストで試し、結果を知らせてください。</string>
+    <string name="provider_note_synology">Audio Station 経由の Synology NAS：プレイリストの読み取りと書き込み。試験的：Audio Station の Web インターフェースは Synology により公開されていません。登録不要、制限なし。</string>
+    <string name="login_hint_synology">NAS のアドレスを DSM のポート付きで入力してください（例：https://nas.example.com:5001、自宅なら http://192.168.1.20:5000）。続けて DSM のユーザー名とパスワードを入力します。Audio Station がインストールされ、アカウントに利用権限が必要です。2 段階認証を使っている場合は、このアカウントで無効にするか、専用アカウントを使ってください。</string>
+    <string name="synology_err_credentials">Synology がサインインを拒否しました。DSM のユーザー名またはパスワードが違います。</string>
+    <string name="synology_err_account">Synology がアカウントを拒否しました。無効になっているか、権限がありません。DSM（コントロールパネル › ユーザーとグループ）で確認してください。</string>
+    <string name="synology_err_otp">このアカウントは 2 段階認証を使っており、Trackhop は応答できません。このアカウントで 2 段階認証をオフにするか、認証なしの専用アカウントを使ってください。</string>
+    <string name="synology_err_blocked">Synology がこのサインインをブロックしました（アドレスまたはアプリが許可されていません）。DSM のセキュリティ設定と自動ブロックリストを確認してください。</string>
+    <string name="synology_err_session">DSM がセッションを終了し、再サインインもできませんでした。アカウントが Audio Station を使えるか（コントロールパネル › アプリケーションの権限）確認して、もう一度お試しください。</string>
+    <string name="synology_err_api">Audio Station が応答しませんでした。NAS に Audio Station がインストールされて動作していること、このアカウントが使えることを確認してください（コントロールパネル › アプリケーションの権限）。</string>
+    <string name="synology_write_failed">Audio Station がプレイリストの変更を受け付けませんでした。プレイリストの書き込みは試験的で、お使いの DSM では動かない場合があります。プレイリストは元のままです。Synology を元（ソース）として使うことはできます。</string>
     <string name="editor_follows">元のプレイリストが自動で更新される（daylist、Blend、Discover Weekly）</string>
     <string name="editor_follows_desc">daylist、Blend、Discover Weekly など、元のプレイリストが自動で新しい内容に置き換わる場合にオンにします。ほとんどの曲が入れ替わっても、確認なしで毎回コピー先を新しい内容にします。</string>
     <string name="timing_every_hours">%1$d時間ごと</string>
@@ -2576,6 +2587,15 @@
     <string name="provider_note_gaana">Gaana の公開プレイリストを読み取り専用・ログインなしで：プレイリストのリンク（gaana.com/playlist/…）を同期の元として貼り付けます。公式のインターフェースではないため、サイトが変わると動かなくなることがあります。</string>
     <string name="gaana_not_public">この Gaana のプレイリストは非公開か存在しません：公開リンクのみ使えます</string>
     <string name="gaana_changed">Gaana のサイトが変わりました。Trackhop の更新が必要です</string>
+    <string name="tunefind_label">Tunefind（ドラマ・映画・ゲームの曲、非公式）</string>
+    <string name="provider_note_tunefind">ドラマ、シーズン、エピソード、映画、ゲームで流れた曲を、読み取り専用・ログイン不要で取り込みます。ページのリンク（tunefind.com/show/…、/movie/…、/game/…）を同期の元として貼り付けてください。TunefindがSpotifyやApple Musicなどにひも付けている曲は、そのリンクで正確に見つかります。公式のインターフェースではなく、サイトが変わると動かなくなることがあります。Trackhopは貼り付けたページだけを、ゆっくり読み取ります。</string>
+    <string name="tunefind_not_public">このTunefindのページは非公開か存在しません：ドラマ、シーズン、エピソード、映画、ゲームのリンクを貼り付けてください</string>
+    <string name="tunefind_blocked">Tunefindがリクエストを拒否しました（ボット対策またはリクエスト制限）：数分後にもう一度お試しください</string>
+    <string name="tunefind_changed">Tunefindがサイトを変更しました。Trackhopの更新が必要です</string>
+    <string name="tunefind_web_label">Tunefind（アカウント、非公式）</string>
+    <string name="provider_note_tunefind_web">Tunefind自身のページでサインインすると、Trackhopはサイトのセッションを使います。公式の方法ではなく、動かなくなることがあります。アルファ版。読み取り専用：お気に入りにした曲と、フォロー中の作品の新しい曲を、予定された同期のたびに更新します。</string>
+    <string name="tunefind_favourites">Tunefindでお気に入りにした曲</string>
+    <string name="tunefind_following">フォロー中の作品の新しい曲</string>
     <string name="provider_note_gaana_web">Gaana には他のアプリ向けのインターフェースがありません。Gaana のページでサインインすると、Trackhop はサイトのセッションを使います。公式の方法ではなく、Gaana の規約に反し、動かなくなることがあります。アルファ版。自分のプレイリストとお気に入りの曲（お気に入りの曲として）を読み書きし、ISRC で照合します。サインインが終わらない場合は、パソコンの開発者ツールで api.gaana.com へのリクエストを（cURL として、アドレスに token= を含む）コピーし、「貼り付け」を使ってください。</string>
     <string name="discard_changes_title">変更を破棄しますか？</string>
     <string name="discard_changes_body">ここに入力した内容はまだ保存されていません。</string>
@@ -3724,6 +3744,12 @@
     <string name="wanted_folder_stop">このフォルダへの保存をやめる</string>
     <string name="wanted_send_server">自分の Trackhop サーバーに送る</string>
     <string name="wanted_send_server_desc">同期のたびに、このリストを Trackhop サーバーにも送り、サーバー側のフォルダに保存します。</string>
+    <string name="log_send_server">自分のサーバーに送信</string>
+    <string name="log_send_server_sending">送信中…</string>
+    <string name="log_send_server_done">ログをサーバーに送信しました。</string>
+    <string name="log_send_server_failed">ログを送信できませんでした: %1$s</string>
+    <string name="log_send_server_auto">同期失敗後にログを送信</string>
+    <string name="log_send_server_auto_desc">同期が失敗したとき、アプリのログ（トークンやアドレスは除去済み）をあなたの Trackhop サーバーにも送信します。サーバーは数日間保管します。</string>
     <string name="wanted_folder_lost">フォルダにアクセスできません。削除されたか、Trackhop がアクセス権を失いました。もう一度選んでください。同期には影響しません。</string>
     <string name="wanted_folder_foreign">手を付けませんでした(Trackhop が作ったものではありません):%1$s。名前を変えるか削除すると書き込まれます。</string>
     <string name="wanted_folder_failed">リストをフォルダに保存できませんでした:%1$s</string>
@@ -3802,4 +3828,82 @@
         <item>アプリのリダイレクトアドレスに、下に表示されているアドレスをそのまま貼り付けて保存します。</item>
         <item>生成された client_id をここにコピーします。client secret は不要です。</item>
     </string-array>
+    <string name="library_filter_title">ライブラリからプレイリストを作成</string>
+    <string name="library_filter_hint">曲に必要な条件を選びます。フィルターごとに、どこへでも同期できるプレイリストになります。</string>
+    <string name="library_filter_genre">ジャンル</string>
+    <string name="library_filter_year">年</string>
+    <string name="library_filter_from">開始</string>
+    <string name="library_filter_to">終了</string>
+    <string name="library_filter_rating">最低評価</string>
+    <string name="library_filter_any">指定なし</string>
+    <string name="library_filter_most_played">再生回数の多い順(件数)</string>
+    <string name="library_filter_min_plays">再生回数が次以上(回)</string>
+    <string name="library_filter_added">追加日が直近(か月)</string>
+    <string name="library_filter_artist">アーティストまたは作曲者に含む</string>
+    <string name="library_filter_bpm">BPM</string>
+    <string name="library_filter_matches">一致する曲: %1$s</string>
+    <string name="library_filter_empty">曲を表示するには、条件を1つ以上設定してください</string>
+    <string name="library_filter_no_match">この条件に一致する曲はありません</string>
+    <string name="library_filter_examples">例: %1$s</string>
+    <string name="library_filter_name">プレイリスト名</string>
+    <string name="library_filter_add">このプレイリストを追加</string>
+    <string name="library_filter_queue">追加予定 (%1$d)</string>
+    <string name="library_filter_remove">削除</string>
+
+    <!-- New sync › Listen on Alexa, and the guide: YouTube Music on Echo devices -->
+    <string name="new_sync_alexa">Alexaで聴く</string>
+    <string name="new_sync_alexa_desc">Echoが再生できるサービスへ、言いやすい名前でプレイリストをコピーします</string>
+    <string name="alexa_title">Alexaで聴く</string>
+    <string name="alexa_intro">AlexaはYouTube Musicなど一部のサービスを再生できません。プレイリストをAlexaが再生できるサービスへ、言いやすい名前でコピーします。</string>
+    <string name="alexa_from">コピー元</string>
+    <string name="alexa_playlist">プレイリストまたは高評価した曲</string>
+    <string name="alexa_to">コピー先</string>
+    <string name="alexa_to_hint">Alexaが再生でき、すでに接続済みのサービスのみ表示します。Echoで使えるサービスは国によって異なります。Alexaアプリの［設定］›［ミュージックとポッドキャスト］で確認できます。</string>
+    <string name="alexa_name">Echoでの名前</string>
+    <string name="alexa_name_hint">短く、記号や絵文字なしで。これを声に出して言います。</string>
+    <string name="alexa_name_taken">このサービスには同じ名前のプレイリストがすでにあります。別の名前にしてください。</string>
+    <string name="alexa_name_symbols">記号、絵文字、ピリオド付きの略称はAlexaが聞き間違えることがあります。</string>
+    <string name="alexa_and">and</string>
+    <string name="alexa_name_fallback">My music</string>
+    <string name="alexa_preview">プレビュー</string>
+    <string name="alexa_create">作成して開始</string>
+    <string name="alexa_close">閉じる</string>
+    <string name="alexa_preview_intro">確認するまで何も作成されません。次のことを行います。</string>
+    <string name="alexa_preview_from">%2$sから「%1$s」を読み込む</string>
+    <string name="alexa_preview_to">%2$sに新しいプレイリスト「%1$s」を作成する</string>
+    <string name="alexa_preview_keeps">毎日更新して新しい曲を追加します（削除はしません）。変更は［同期］でできます。</string>
+    <string name="alexa_preview_say">あとはEchoにこう話しかけます。</string>
+    <string name="alexa_phrase">アレクサ、%2$sで%1$sのプレイリストを再生して</string>
+    <string name="alexa_web_note">%1$sは公式インターフェースではなくウェブページ経由で接続します。サイトが変わると動作しなくなることがあります。</string>
+    <string name="alexa_done_started">「%1$s」を作成中です。［同期］に表示されます。長いプレイリストは数分かかります。</string>
+    <string name="alexa_done_link">最初に一度、Alexaアプリ（［設定］›［ミュージックとポッドキャスト］）で%1$sをAlexaに連携し、必要ならデフォルトのサービスに設定してください。</string>
+    <string name="howto_alexa_title">EchoでYouTube Music</string>
+    <string name="howto_alexa_summary">AlexaがYouTube Musicを再生できない理由と、簡単な回避方法</string>
+    <string name="howto_alexa_body">AlexaにはYouTube Musicのスキルがなく、YouTube MusicもAlexaに道を開いていません。これは両社の間の問題で、Trackhopでは変えられません。使える方法は次のとおりです。\n# おすすめ：Alexaが再生できるサービスに同じプレイリストを置く\n• AlexaはSpotifyとAmazon Music、一部の国ではApple MusicとDeezerも再生します。Echoの国によって異なり、Alexaアプリの［設定］›［ミュージックとポッドキャスト］に一覧があります。\n• Trackhopで：［同期］›［新しい同期］›［Alexaで聴く］。プレイリスト（または高評価した曲）、サービス、言いやすい名前を選びます。最初にプレビューが出ます。\n• Alexaアプリでそのサービスを一度連携し、必要ならデフォルトの音楽サービスにします。\n• あとはこう話しかけます：「アレクサ、Spotifyで&lt;名前&gt;のプレイリストを再生して」\n# 別のサービスなしで：Bluetooth\n• 「アレクサ、Bluetoothをペアリングして」と言い、スマホのBluetooth一覧でEchoを選びます。次回から：「アレクサ、スマホを接続して」\n• YouTube Musicアプリで再生します。スマホがプレーヤー、Echoがスピーカーになります。Alexaにできるのはほぼ音量の調整だけで、再生する曲はスマホで選びます。\n• 必要なら、Alexaのルーティンでペアリングの開始や音量の設定もできます。\n# 避けたほうがよいもの\nYouTubeから音声をダウンロード・抽出するツールや、Googleのログインを求める非公式のAlexaスキルはYouTubeの規約に反し、アカウントを危険にさらすことがあります。Trackhopはこれらを使いません。</string>
+    <string name="provider_note_audius">Audius のプレイリストとお気に入りの読み取りと書き込み。無料の自分用 API キーと公式の「Log in with Audius」を使います。ほとんどの曲に ISRC がないため、曲名とアーティストで照合します。</string>
+    <string name="setup_why_audius">Audius はアプリごとに専用のキーを求めます。無料で、2分ほどで作れます。</string>
+    <string-array name="setup_steps_audius">
+        <item>audius.co にサインインし、設定から Developer Apps を開きます。</item>
+        <item>「New App」を押します。名前は自由です（例: Trackhop）。</item>
+        <item>redirect URIs に、下に表示されているアドレスをそのまま追加して保存します。</item>
+        <item>アプリの API キーをここにコピーします。シークレットはありません。</item>
+        <item>「保存して接続」を押し、Audius のページで「write」を許可します。これで Trackhop があなたのプレイリストとお気に入りを読み、プレイリストを作成・編集できます。メッセージやウォレットには一切届きません。</item>
+    </string-array>
+    <string name="webview_old_notice">Android System WebView/Chrome が古い可能性があります（バージョン %1$s）。更新するまで、一部のウェブサインインが動作しないことがあります。</string>
+    <string name="webview_old_update">Play ストアで更新</string>
+    <string name="blocklist_title">ブロックリスト</string>
+    <string name="blocklist_summary_empty">プレイリストに決して追加しないアーティストと曲</string>
+    <string name="blocklist_summary">リスト内：%1$d</string>
+    <string name="blocklist_desc">Trackhop はこれらをプレイリストに追加しません：同期、発見のプレイリスト、ラジオ、Trackhop が作るプレイリストのどれでも。すでにある曲はそのまま残ります。</string>
+    <string name="blocklist_hint">アーティスト、または アーティスト - 曲名</string>
+    <string name="blocklist_add">追加</string>
+    <string name="blocklist_empty">まだ何もブロックしていません。</string>
+    <string name="blocklist_all_songs">すべての曲</string>
+    <string name="blocklist_remove">%1$s を削除</string>
+    <string name="note_blocked">%1$d 曲をブロック（ブロックリスト）：追加しませんでした。</string>
+    <string name="note_no_clean_version">クリーン版のみ：%1$d 曲は %2$s にクリーン版がなく、追加しませんでした：%3$s</string>
+    <string name="note_no_explicit_version">Explicit 版のみ：%1$d 曲は %2$s に Explicit 版がなく、追加しませんでした：%3$s</string>
+    <string name="note_version_unmarked">%1$s は曲に Explicit やクリーンの印を付けていません：曲はそのまま追加されます。</string>
+    <string name="policy_explicit_only">このバージョンのみ</string>
+    <string name="policy_explicit_only_desc">別のバージョンは使いません：同期先にその版しかない曲はスキップされ、レポートに表示されます。サービスが印を付けていない曲は追加されます。</string>
 </resources>

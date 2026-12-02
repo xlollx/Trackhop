@@ -1242,7 +1242,7 @@
     <string name="help_enabled_body">Off pauses the schedule and leaves the sync out of Sync all, the widget and the tile. You can still run it with ▶ Run now.</string>
     <string name="help_strictness_body">How sure Trackhop must be before it adds a track by itself. Strict adds fewer tracks automatically and asks you about more; Loose adds more, with a higher risk of a wrong version.</string>
     <string name="help_strictness_example">For a playlist of remixes, Strict avoids picking the radio edit.</string>
-    <string name="help_explicit_body">Where a service says whether a track is explicit, Trackhop prefers the version you choose. It is a preference, not a filter: if only the other version exists, that one is used.</string>
+    <string name="help_explicit_body">Where a service says whether a track is explicit, Trackhop prefers the version you choose. It is a preference, not a filter: if only the other version exists, that one is used. To make it a filter, turn on “Only this version”: the other version is never added, and a song the destination has only that way is skipped and named in the report.</string>
     <string name="help_same_album_body">Strongly prefers the same album as the source. Turn it on when a single or a compilation version would be wrong.</string>
     <string name="help_same_album_example">A track from a live album stays live and isn\'t swapped for the studio single.</string>
     <string name="help_preview_body">Shows what a run would do, without changing anything. To work it out it searches the target for every missing track, so it can take a while, and on YouTube it uses quota. Ignored counts the tracks you chose to ignore.</string>
@@ -1527,6 +1527,17 @@
     <string name="provider_note_koel">Your Koel server, through the Subsonic API it speaks. No registration, no quota. Favourites count as liked songs. New: not yet tried on many servers.</string>
     <string name="login_hint_koel">Enter the address of your Koel server (the one you open in the browser, for example https://koel.example.com). As the username use your Koel email; as the API key use the Subsonic API key from your Koel profile (Profile › Subsonic), not your Koel password. The key is never sent as-is: each request uses a salted hash.</string>
     <string name="koel_signin_refused">Koel refused the sign-in. Use your Koel email as the username and the Subsonic API key from your Koel profile (Profile › Subsonic) as the key, not your Koel password.</string>
+    <string name="experimental">experimental</string>
+    <string name="experimental_note">Experimental connector: it uses an interface Synology does not document, so it may not work on every NAS or DSM version, writing playlists above all. Try it on a test playlist first and report what happens.</string>
+    <string name="provider_note_synology">Your Synology NAS through Audio Station: playlists read and written. Experimental: Audio Station’s web interface is not documented by Synology. No registration, no quota.</string>
+    <string name="login_hint_synology">Enter the address of your NAS with its DSM port (for example https://nas.example.com:5001, or http://192.168.1.20:5000 at home), then your DSM username and password. Audio Station must be installed and the account allowed to use it. With 2-step verification, turn it off for this account or use a dedicated account.</string>
+    <string name="synology_err_credentials">Synology refused the sign-in: wrong DSM username or password.</string>
+    <string name="synology_err_account">Synology refused the account: it is disabled or has no permission. Check it in DSM (Control Panel › User &amp; Group).</string>
+    <string name="synology_err_otp">This account uses 2-step verification, which Trackhop cannot answer. Turn 2-step verification off for this account, or use a dedicated account without it.</string>
+    <string name="synology_err_blocked">Synology blocked this sign-in (the address or the app is not allowed). Check DSM’s Security settings and the auto-block list.</string>
+    <string name="synology_err_session">DSM ended the session and signing in again did not work. Check that the account may use Audio Station (Control Panel › Application Privileges) and try again.</string>
+    <string name="synology_err_api">Audio Station did not answer. Check that Audio Station is installed and running on the NAS and that this account may use it (Control Panel › Application Privileges).</string>
+    <string name="synology_write_failed">Audio Station did not take the change to the playlist. Writing playlists is experimental and may not work on your DSM version; the playlist was left as it was. You can still use Synology as a source.</string>
     <string name="editor_follows">The source renews itself (daylist, Blend, Discover Weekly)</string>
     <string name="editor_follows_desc">Turn it on when the source is replaced by a new version on its own, such as a daylist, a Blend or Discover Weekly: the target becomes that new version each time, even when most tracks change, with no confirmation.</string>
     <string name="timing_every_hours">Every %1$d hours</string>
@@ -2651,6 +2662,15 @@
     <string name="provider_note_gaana">Public Gaana playlists, read-only and without signing in: paste the playlist\'s link (gaana.com/playlist/…) as the source of a sync. Not an official interface: it can stop working when the site changes.</string>
     <string name="gaana_not_public">This Gaana playlist is private or doesn\'t exist: only public links work</string>
     <string name="gaana_changed">Gaana changed its site; Trackhop needs an update</string>
+    <string name="tunefind_label">Tunefind (songs from shows, films and games, unofficial)</string>
+    <string name="provider_note_tunefind">Songs heard in a TV show, season, episode, film or game, read-only and without signing in: paste the page\'s link (tunefind.com/show/…, /movie/…, /game/…) as the source of a sync. Songs that Tunefind links to Spotify, Apple Music and the like are found by that exact link. Not an official interface: it can stop working when the site changes. Trackhop reads only the page you paste, slowly.</string>
+    <string name="tunefind_not_public">This Tunefind page is not public or doesn\'t exist: paste the link of a show, season, episode, film or game</string>
+    <string name="tunefind_blocked">Tunefind turned the request away (its bot check or a rate limit): try again in a few minutes</string>
+    <string name="tunefind_changed">Tunefind changed its site; Trackhop needs an update</string>
+    <string name="tunefind_web_label">Tunefind (account, unofficial)</string>
+    <string name="provider_note_tunefind_web">Sign in on Tunefind\'s own page and Trackhop uses the site\'s session. Not an official route, may stop working. Alpha. Read-only: the songs you favourited, and the new songs of the titles you follow, updated at each scheduled sync.</string>
+    <string name="tunefind_favourites">Songs I favourited on Tunefind</string>
+    <string name="tunefind_following">New songs from titles I follow</string>
     <string name="provider_note_gaana_web">Gaana has no interface for other apps: sign in on Gaana\'s own page and Trackhop uses the site\'s session. Not an official route, against Gaana\'s terms, may stop working. Alpha. Playlists of your own and favourite songs (as liked songs), read and written; matching by ISRC. If the sign-in does not finish, copy a request to api.gaana.com from a computer\'s developer tools (as cURL: its address holds token=) and use Paste.</string>
     <string name="discard_changes_title">Discard changes?</string>
     <string name="discard_changes_body">What you entered here isn\'t saved yet.</string>
@@ -3855,6 +3875,12 @@
     <string name="wanted_folder_stop">Stop saving to this folder</string>
     <string name="wanted_send_server">Send to my Trackhop server</string>
     <string name="wanted_send_server_desc">After each sync, also send this list to your Trackhop server, which saves it to its own folder.</string>
+    <string name="log_send_server">Send to my server</string>
+    <string name="log_send_server_sending">Sending…</string>
+    <string name="log_send_server_done">Log sent to your server.</string>
+    <string name="log_send_server_failed">Could not send the log: %1$s</string>
+    <string name="log_send_server_auto">Send the log after a failed sync</string>
+    <string name="log_send_server_auto_desc">After a sync fails, also send the app log (cleaned of tokens and addresses) to your Trackhop server, which keeps it for a few days.</string>
     <string name="wanted_folder_lost">The folder can no longer be reached: it was deleted or Trackhop lost access to it. Choose it again. Your syncs are not affected.</string>
     <string name="wanted_folder_foreign">Left alone, Trackhop did not make it: %1$s. Rename or remove it and it will be written.</string>
     <string name="wanted_folder_failed">The list could not be saved to the folder: %1$s</string>
@@ -3933,4 +3959,83 @@
         <item>In the app\'s redirect address paste exactly the address shown below and save.</item>
         <item>Copy the generated client_id here. The client secret is not needed.</item>
     </string-array>
+    <string name="library_filter_title">Make playlists from your library</string>
+    <string name="library_filter_hint">Choose what the songs must have. Each filter becomes a playlist you can sync anywhere.</string>
+    <string name="library_filter_genre">Genre</string>
+    <string name="library_filter_year">Year</string>
+    <string name="library_filter_from">From</string>
+    <string name="library_filter_to">To</string>
+    <string name="library_filter_rating">Rating at least</string>
+    <string name="library_filter_any">Any</string>
+    <string name="library_filter_most_played">The most played (how many)</string>
+    <string name="library_filter_min_plays">Played at least (times)</string>
+    <string name="library_filter_added">Added in the last (months)</string>
+    <string name="library_filter_artist">Artist or composer contains</string>
+    <string name="library_filter_bpm">BPM</string>
+    <string name="library_filter_matches">Matching songs: %1$s</string>
+    <string name="library_filter_empty">Set at least one filter to see the songs</string>
+    <string name="library_filter_no_match">No song matches these filters</string>
+    <string name="library_filter_examples">For example: %1$s</string>
+    <string name="library_filter_name">Playlist name</string>
+    <string name="library_filter_add">Add this playlist</string>
+    <string name="library_filter_queue">To add (%1$d)</string>
+    <string name="library_filter_remove">Remove</string>
+    <string name="library_filter_stars" translatable="false">%1$d★</string>
+
+    <!-- New sync › Listen on Alexa, and the guide: YouTube Music on Echo devices -->
+    <string name="new_sync_alexa">Listen on Alexa</string>
+    <string name="new_sync_alexa_desc">A playlist copied to a service your Echo plays, under a name that is easy to say</string>
+    <string name="alexa_title">Listen on Alexa</string>
+    <string name="alexa_intro">Alexa can\'t play YouTube Music and some other services. This copies a playlist to one it can play, under a name that is easy to say.</string>
+    <string name="alexa_from">From</string>
+    <string name="alexa_playlist">Playlist or liked songs</string>
+    <string name="alexa_to">Copy to</string>
+    <string name="alexa_to_hint">Only services Alexa plays that you have already connected. Which of them your Echo offers depends on your country: the Alexa app, Settings › Music &amp; Podcasts, lists them.</string>
+    <string name="alexa_name">Name on the Echo</string>
+    <string name="alexa_name_hint">Short, no symbols or emoji: this is what you will say.</string>
+    <string name="alexa_name_taken">That service already has a playlist with this name. Choose another.</string>
+    <string name="alexa_name_symbols">Alexa may mishear symbols, emoji or dotted initials.</string>
+    <string name="alexa_and">and</string>
+    <string name="alexa_name_fallback">My music</string>
+    <string name="alexa_preview">Preview</string>
+    <string name="alexa_create">Create and start</string>
+    <string name="alexa_close">Close</string>
+    <string name="alexa_preview_intro">Nothing is created until you confirm. This will:</string>
+    <string name="alexa_preview_from">Read “%1$s” from %2$s</string>
+    <string name="alexa_preview_to">Make a new playlist “%1$s” on %2$s</string>
+    <string name="alexa_preview_keeps">Update it every day, adding new songs (nothing is removed). You can change this in Syncs.</string>
+    <string name="alexa_preview_say">Then say to your Echo:</string>
+    <string name="alexa_phrase">Alexa, play the playlist %1$s on %2$s</string>
+    <string name="alexa_web_note">%1$s is reached through its web page, not an official interface: it can stop working when the site changes.</string>
+    <string name="alexa_done_started">“%1$s” is being created. It is in Syncs; a long playlist takes a few minutes.</string>
+    <string name="alexa_done_link">First link %1$s to Alexa, once, in the Alexa app (Settings › Music &amp; Podcasts), and set it as the default service if you like.</string>
+    <string name="howto_alexa_title">YouTube Music on Echo devices</string>
+    <string name="howto_alexa_summary">Why Alexa can\'t play it, and the easy ways around it</string>
+    <string name="howto_alexa_body">Alexa has no YouTube Music skill, and YouTube Music offers Alexa no way in: it is between those two companies, and Trackhop can\'t change it. What does work is below.\n# Best: the same playlist on a service Alexa plays\n• Alexa plays Spotify, Amazon Music and, in some countries, Apple Music and Deezer. Your Echo\'s country decides which: the Alexa app, Settings › Music &amp; Podcasts, lists them.\n• In Trackhop: Syncs › New sync › Listen on Alexa. Pick the playlist (or your liked songs), the service and a name that is easy to say. A preview comes first.\n• In the Alexa app, link that service once and, if you like, make it the default music service.\n• Then say: “Alexa, play the playlist &lt;name&gt; on Spotify.”\n# Without another service: Bluetooth\n• Say “Alexa, pair Bluetooth”, then pick the Echo in your phone\'s Bluetooth list. Next time: “Alexa, connect my phone”.\n• Play in the YouTube Music app: the phone is the player and the Echo the speaker. Alexa can mostly only change the volume; what plays is done on the phone.\n• If you like, an Alexa routine can start the pairing or set the volume.\n# Better avoided\nTools that download or extract audio from YouTube, and unofficial Alexa skills that ask for your Google sign-in, break YouTube\'s rules and can put your account at risk. Trackhop does not use them.</string>
+    <string name="provider_note_audius">Audius playlists and favourites, read and write, with your own free API key and the official \"Log in with Audius\". Audius has no ISRC for most tracks: songs are matched by title and artist.</string>
+    <string name="setup_why_audius">Audius asks every app to use its own key. It is free and takes two minutes.</string>
+    <string-array name="setup_steps_audius">
+        <item>Sign in at audius.co and open Settings, then Developer Apps.</item>
+        <item>Press \"New App\". The name is up to you (for example Trackhop).</item>
+        <item>Under redirect URIs add exactly the address shown below and save.</item>
+        <item>Copy the app\'s API key here. There is no secret to copy.</item>
+        <item>Press \"Save and connect\" and allow \"write\" on Audius\'s page: it lets Trackhop read your playlists and favourites and create and edit playlists for you. It never reaches your messages or wallet.</item>
+    </string-array>
+    <string name="webview_old_notice">Your Android System WebView/Chrome may be outdated (version %1$s). Some web sign-ins may not work until you update it.</string>
+    <string name="webview_old_update">Update in Play Store</string>
+    <string name="blocklist_title">Blocklist</string>
+    <string name="blocklist_summary_empty">Artists and songs never added to your playlists</string>
+    <string name="blocklist_summary">On the list: %1$d</string>
+    <string name="blocklist_desc">Trackhop never adds these to a playlist: not by a sync, a Discover playlist, a radio or a playlist it makes for you. Songs already there stay.</string>
+    <string name="blocklist_hint">Artist, or Artist - Title</string>
+    <string name="blocklist_add">Add</string>
+    <string name="blocklist_empty">Nothing blocked yet.</string>
+    <string name="blocklist_all_songs">All their songs</string>
+    <string name="blocklist_remove">Remove %1$s</string>
+    <string name="note_blocked">%1$d blocked (on your blocklist): not added.</string>
+    <string name="note_no_clean_version">Only clean: %1$d not on %2$s in a clean version, not added: %3$s</string>
+    <string name="note_no_explicit_version">Only explicit: %1$d not on %2$s in an explicit version, not added: %3$s</string>
+    <string name="note_version_unmarked">%1$s does not mark songs as explicit or clean: songs are added as they are.</string>
+    <string name="policy_explicit_only">Only this version</string>
+    <string name="policy_explicit_only_desc">Never the other version: a song the destination has only that way is skipped and named in the report. Songs the service does not mark are added.</string>
 </resources>

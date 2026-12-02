@@ -11,8 +11,11 @@ import com.xlollx.songport.sync.Matcher
  * della sync, uno per uno. Cio' che il servizio non ha resta fuori, e viene detto.
  */
 object AiMatch {
-    /** [alreadyThere]: proposals the playlist turned out to have already, once matched to real tracks. */
-    data class Result(val found: List<Track>, val missing: List<Track>, val alreadyThere: Int = 0)
+    /**
+     * [alreadyThere]: proposals the playlist turned out to have already, once matched to real tracks;
+     * [blocked]: proposals left out because they are on the blocklist (sync/Blocklist).
+     */
+    data class Result(val found: List<Track>, val missing: List<Track>, val alreadyThere: Int = 0, val blocked: Int = 0)
 
     /** The same recording through spelling, case, accents, "feat." tails and bracketed versions. */
     fun key(t: Track): String = Matcher.normalizeArtist(t.artists.firstOrNull().orEmpty()) + "|" + Matcher.normalizeTitle(t.title)
@@ -37,6 +40,7 @@ object AiMatch {
         val found = ArrayList<Track>()
         val missing = ArrayList<Track>()
         var alreadyThere = 0
+        var blocked = 0
         val size = AiClient.roundFor(c)
         for (round in 0 until 3 + want / size) {
             val need = want - found.size
@@ -53,10 +57,11 @@ object AiMatch {
             found += r.found.take(need)
             missing += r.missing
             alreadyThere += r.alreadyThere
+            blocked += r.blocked
             if (r.found.isEmpty()) break
         }
         onProgress(found.size, want)
-        return Result(found, missing, alreadyThere)
+        return Result(found, missing, alreadyThere, blocked)
     }
 
     suspend fun match(ctx: Env, provider: MusicProvider, proposals: List<Track>, existing: List<Track> = emptyList(), onProgress: (Int, Int) -> Unit = { _, _ -> }): Result {
@@ -66,16 +71,22 @@ object AiMatch {
         // What the playlist holds, by id and by name: a proposal that resolves to one of those is dropped.
         val seen = existing.mapTo(HashSet()) { it.id }
         val seenKeys = existing.mapTo(HashSet()) { key(it) }
+        // Settings › Blocklist: a blocked proposal is not searched, a match the service names so is not taken.
+        val block = com.xlollx.songport.sync.Blocklist.checker(ctx.store.data.settings)
+        var blocked = 0
         proposals.forEachIndexed { i, p ->
             onProgress(i, proposals.size)
+            if (block.blocks(p)) { blocked++; return@forEachIndexed }
             val best = runCatching { Matcher.best(p, provider.search(ctx, p)) }.getOrNull()
             when {
                 best == null -> missing += p
+                block.blocks(best) -> blocked++
                 seen.add(best.id) && seenKeys.add(key(best)) -> found += best
                 else -> alreadyThere++
             }
         }
         onProgress(proposals.size, proposals.size)
-        return Result(found, missing, alreadyThere)
+        if (blocked > 0) ctx.log("ai", "$blocked ${if (blocked == 1) "proposal" else "proposals"} on the blocklist left out")
+        return Result(found, missing, alreadyThere, blocked)
     }
 }
