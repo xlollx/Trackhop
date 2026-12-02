@@ -516,6 +516,24 @@ class WebTest {
         assertTrue(page.contains("""<a href="/tools/wanted?view=albums&amp;tick=all">Select all</a> · <a href="/tools/wanted?view=albums">None</a>"""))
     }
 
+    @Test fun theMissingListLinksToStoreSearchesAndPointsToTheFolderCard() {
+        fun t(id: String, title: String, album: String) = com.xlollx.songport.model.Track(id, title, listOf("Sigur Rós"), album = album)
+        env.store.update { d ->
+            d.copy(
+                jobs = d.jobs + com.xlollx.songport.model.SyncJob("w", "To Navidrome", com.xlollx.songport.model.PlaylistRef("spotify", "p", "P"), com.xlollx.songport.model.PlaylistRef("subsonic", "t", "T")),
+                reports = listOf(com.xlollx.songport.model.SyncReport("rw", "w", "To Navidrome", 1_780_000_000_000, 10, sourceCount = 1, unmatchedTracks = listOf(t("s1", "Hoppípolla", "Takk")))) + d.reports,
+            )
+        }
+        val page = get("/tools/wanted").body()
+        assertTrue(page, page.contains("https://bandcamp.com/search?q=Sigur+R%C3%B3s+Hopp%C3%ADpolla&amp;item_type=t"))
+        assertTrue(page, Regex("""https://www\.qobuz\.com/[a-z]{2}-[a-z]{2}/search\?q=Sigur\+R%C3%B3s\+Hopp%C3%ADpolla"""").containsMatchIn(page))
+        assertTrue(page.contains("""<a href="#folder"><b>Send this list to a folder on your server</b></a>"""))
+        assertTrue(page.contains("""id="folder""""))
+        assertFalse(page.contains("Lidarr connects") || page.contains("affiliate"))
+        // By album: the links search the album.
+        assertTrue(get("/tools/wanted?view=albums").body().contains("https://bandcamp.com/search?q=Sigur+R%C3%B3s+Takk&amp;item_type=a"))
+    }
+
     @Test fun aPlaylistsTracksCanAllBeTickedOrNone() {
         File(data, "csv").mkdirs()
         File(data, "csv/Mix.csv").writeText("title,artist\nSong,Band\nOther,Band\nThird,Band\n")

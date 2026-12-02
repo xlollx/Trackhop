@@ -5,6 +5,7 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.MusicBrainz
 import com.xlollx.songport.sync.Wanted
+import com.xlollx.songport.sync.WantedBuy
 import com.xlollx.songport.sync.WantedFolder
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -152,6 +153,7 @@ internal fun Web.wantedPage(r: Web.Req) {
         else -> """<span class="muted">Show ticked ones too (0): nothing is ticked yet. Tick a song once you got it and it shows up here.</span>"""
     })
     body.append("""</p><p class="muted">Download: ${WANTED_FORMATS.joinToString(" · ") { (f, label) -> """<a href="${h(link(format = f.name.lowercase()))}" download>$label</a>""" }}</p>""")
+    if (env.may(Permissions.FOLDERS)) body.append("""<p><a href="#folder"><b>Send this list to a folder on your server</b></a> <span class="muted">· the list can be saved automatically in the format you want (CSV, M3U, text, JSON, Lidarr) into a folder you choose, so tools like Lidarr can read it.</span></p>""")
     Api.listKey(env)?.takeIf { env.may(Permissions.API) }?.let { key ->
         body.append("""<p class="muted">Lidarr: Settings › Import Lists › Custom List, List URL <code>${h(env.baseUrl.trimEnd('/'))}/api/v1/wanted?format=lidarr&amp;key=$key</code> (this key opens this list only; a new API token changes it). Lidarr adds the artists whose MusicBrainz id is known (by the tracks' ISRCs, or found by their exact name).</p>""")
     }
@@ -168,7 +170,10 @@ internal fun Web.wantedPage(r: Web.Req) {
     val tick = r.query["tick"].orEmpty()
     val tickedAlbum = if (byAlbum && tick.isNotEmpty() && tick != "all") Wanted.albums(list).firstOrNull { a -> a.wants.any { it.id == tick } } else null
     fun ticked(w: Wanted.Want) = !w.got && (tick == "all" || tickedAlbum?.wants?.contains(w) == true)
-    fun row(w: Wanted.Want, withAlbum: Boolean): String {
+    val loc = java.util.Locale.getDefault().let { WantedBuy.qobuzLocale(it.language, it.country) }
+    // Plain search links to the stores, in the browser: no affiliate parameter, nothing sent from here.
+    fun buy(bandcamp: String, qobuz: String) = """<span class="muted">Buy on <a href="${h(bandcamp)}" target="_blank" rel="noopener noreferrer">Bandcamp</a> · <a href="${h(qobuz)}" target="_blank" rel="noopener noreferrer">Qobuz</a></span>"""
+    fun row(w: Wanted.Want, withAlbum: Boolean, withBuy: Boolean = true): String {
         val from = w.syncs.joinToString(", ") { h(it.syncName) }
         val services = w.syncs.map { it.source }.distinct().joinToString(", ") { Providers.byId(it)?.label(env) ?: it }
         val bits = listOfNotNull(
@@ -178,6 +183,7 @@ internal fun Web.wantedPage(r: Web.Req) {
             w.recordingMbid?.let { """<a href="https://musicbrainz.org/recording/$it">MusicBrainz</a>""" },
             "from ${h(services)} ($from)",
             "since ${Instant.ofEpochMilli(w.firstSeen).atZone(zone).toLocalDate()}",
+            buy(WantedBuy.bandcamp(w), WantedBuy.qobuz(w, loc)).takeIf { withBuy },
         )
         return """<label class="check"><input type="checkbox" form="wanted" name="id" value="${h(w.id)}"${if (w.got) " disabled" else if (ticked(w)) " checked" else ""}> <span><b>${h(w.artistLine)}</b> — ${h(w.title)}${if (w.got) " ✓" else ""}<br><span class="muted">${bits.joinToString(" · ")}</span></span></label>"""
     }
@@ -191,7 +197,8 @@ internal fun Web.wantedPage(r: Web.Req) {
         val open = a.wants.filter { !it.got }
         val pick = if (open.size > 1) """ <a href="${h(link(tick = open.first().id))}#album-$i" class="muted">All</a>""" else ""
         body.append("""<div class="card" id="album-$i"><h3>${h(a.artist)} — ${if (a.album.isBlank()) "<span class=\"muted\">no album</span>" else h(a.album)} <span class="muted">${a.wants.size}</span>$pick</h3>""")
-        a.wants.forEach { body.append(row(it, withAlbum = false)) }
+        if (a.album.isNotBlank()) body.append("<p>${buy(WantedBuy.bandcamp(a.artist, a.album, album = true), WantedBuy.qobuz(a.artist, a.album, loc))}</p>")
+        a.wants.forEach { body.append(row(it, withAlbum = false, withBuy = a.album.isBlank())) }
         body.append("</div>")
     } else {
         body.append("""<div class="card">""")
