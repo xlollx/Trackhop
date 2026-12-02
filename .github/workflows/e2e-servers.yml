@@ -8,8 +8,6 @@ name: E2E servers
 # changed / rebuild flow, the Wanted list. No secrets. Not a required check: by hand and every week.
 on:
   workflow_dispatch:
-  push:
-    branches: [ 23-e2e-selfhosted ]
   schedule:
     - cron: '23 4 * * 1'
 
