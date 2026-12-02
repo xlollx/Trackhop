@@ -462,14 +462,20 @@ abstract class FlowTest {
      * above them. The pages leave room below their last item for that.
      */
     protected fun clearOfBottomBar(n: SemanticsNodeInteraction) {
-        val node = runCatching { n.fetchSemanticsNode() }.getOrNull() ?: return
+        // Moved above the bar, the node can land under a floating button: looked at again until clear.
+        repeat(3) { if (!clearOfBottomBarOnce(n)) return }
+    }
+
+    /** One move of [clearOfBottomBar]; false when nothing lies over the node or the page did not move. */
+    private fun clearOfBottomBarOnce(n: SemanticsNodeInteraction): Boolean {
+        val node = runCatching { n.fetchSemanticsNode() }.getOrNull() ?: return false
         val root = topOf(node).id
         val tabs = compose.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).fetchSemanticsNodes().filter { topOf(it).id == root }
-        if (tabs.any { it.id == node.id }) return
+        if (tabs.any { it.id == node.id }) return false
         var p = node.parent
         while (p != null && !p.config.contains(SemanticsActions.ScrollBy)) p = p.parent
-        val scroller = p ?: return
-        val scroll = scroller.config.getOrNull(SemanticsActions.ScrollBy)?.action ?: return
+        val scroller = p ?: return false
+        val scroll = scroller.config.getOrNull(SemanticsActions.ScrollBy)?.action ?: return false
         val box = node.boundsInRoot
         // On its side (and on a tablet) the tabs are a rail at the left: nothing lies over the end of the page.
         val barTop = tabs.takeIf { t -> t.map { it.boundsInRoot.top }.distinct().size == 1 }?.minOfOrNull { it.boundsInRoot.top }?.takeIf { box.bottom > it }
@@ -482,10 +488,11 @@ abstract class FlowTest {
                 b.overlaps(box) && b.bottom >= box.bottom && b.center.y >= box.center.y &&
                 !(b.left <= page.left && b.top <= page.top && b.right >= page.right && b.bottom >= page.bottom)
         }.map { it.boundsInRoot.top }
-        val top = (listOfNotNull(barTop) + floating).minOrNull() ?: return
+        val top = (listOfNotNull(barTop) + floating).minOrNull() ?: return false
         val dy = box.bottom - top + 24 * app.resources.displayMetrics.density
         compose.runOnIdle { scroll(0f, dy) }
         compose.waitForIdle()
+        return runCatching { n.fetchSemanticsNode().boundsInRoot }.getOrNull()?.let { it != box } ?: false
     }
 
     /** Whether [n] is [outer] or lies within it. */
