@@ -899,6 +899,13 @@ class SyncEngine(
                 env.log("engine", "${job.name}: \"$s\" found only the song \"${holders[song.id] ?: "another track"}\" holds on ${dst.displayName}: to review")
             }
         }
+        // #94: two songs of the source that end as one song of the target leave it one shorter than the
+        // source ("42 of 50"): said, not left to be found out. (Different songs never share one, see above.)
+        val shared = presentLinks.size + addingLinks.size - (presentLinks.values + addingLinks.values).toSet().size
+        if (shared > 0) {
+            notes += str("note_shared_songs", shared, dst.displayName)
+            env.log("engine", "${job.name}: $shared ${tracksWord(shared)} of the source share a song with another one on ${dst.displayName}")
+        }
         // Il servizio ha smesso di rispondere (limiti, sessione): si applica quanto trovato finora e
         // la prossima esecuzione riparte dalla cache, senza rifare le ricerche.
         if (interrupted != null) notes += str("note_search_interrupted", searched, toSearch.size, interrupted)
