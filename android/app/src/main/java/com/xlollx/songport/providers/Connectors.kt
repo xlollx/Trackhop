@@ -40,6 +40,9 @@ fun installConnectors() = Providers.install(
         Factory(MopidyProvider.SERVICE) { MopidyProvider(it) },
         Factory(LastFmProvider.SERVICE) { LastFmProvider(it) },
         Factory(ListenBrainzProvider.SERVICE) { ListenBrainzProvider(it) },
+        // Games (2.3): osu!'s official API and the public ScoreSaber/BeatLeader APIs, so in every build.
+        Factory(OsuProvider.SERVICE) { OsuProvider(it) },
+        Factory(BeatSaberProvider.SERVICE) { BeatSaberProvider(it) },
         // A radio station, one connector per station (2.2): titles the station sends, so in every build.
         Factory(com.xlollx.songport.sync.RadioConnectors.SERVICE) { RadioProvider(it) },
     ),

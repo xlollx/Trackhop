@@ -100,7 +100,7 @@ internal fun Web.serviceChooser(r: Web.Req) {
         accounts.forEach { p -> body.append("""<a class="chip" href="/connectors/${q(p.id)}">${logo(p.id, 20)} ${h(p.label(env))}</a>""") }
         body.append("</p>")
     }
-    // The chips: All, then each category with something in it (Games waits for its first member).
+    // The chips: All, then each category with something in it (Games has osu! and Beat Saber).
     body.append("""<p class="chips">""")
     body.append(chipLink(env.text("chooser_all"), "/connectors/add", chip == null))
     ServiceCatalog.categories(families).forEach { c -> body.append(chipLink(env.text(c.stringName), "/connectors/add?cat=${q(c.key)}", chip == c)) }
