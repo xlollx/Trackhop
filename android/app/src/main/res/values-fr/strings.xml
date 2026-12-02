@@ -3923,4 +3923,13 @@
     <string name="server_why_refused">connexion refusée</string>
     <string name="server_why_unknown">adresse introuvable</string>
     <string name="server_why_other">connexion impossible</string>
+    <string name="provider_note_jamendo">Jamendo, avec ta propre appli Jamendo (client ID et secret) et la connexion officielle. Lit tes playlists et favoris et ajoute des favoris. Jamendo n\'a que de la musique Creative Commons : la plupart des titres connus n\'y sont pas.</string>
+    <string name="setup_why_jamendo">Jamendo demande à chaque utilisateur d\'enregistrer sa propre appli. C\'est gratuit ; écrire (ajouter des favoris) exige que Jamendo approuve un plan \"Read &amp; write\".</string>
+    <string-array name="setup_steps_jamendo">
+        <item>Connecte-toi sur devportal.jamendo.com avec ton compte Jamendo.</item>
+        <item>Crée une application. Le nom n\'a pas d\'importance (par exemple Trackhop).</item>
+        <item>Choisis le plan \"Read &amp; write\". Jamendo l\'approuve à la main : d\'ici là, l\'ajout de favoris est refusé.</item>
+        <item>Comme redirect URL de l\'application, mets exactement l\'adresse affichée ci-dessous et enregistre.</item>
+        <item>Copie ici le Client ID et le Client secret, appuie sur \"Enregistrer et connecter\" et autorise l\'accès sur la page de Jamendo.</item>
+    </string-array>
 </resources>

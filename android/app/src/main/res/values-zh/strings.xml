@@ -3788,4 +3788,13 @@
     <string name="server_why_refused">连接被拒绝</string>
     <string name="server_why_unknown">找不到地址</string>
     <string name="server_why_other">无法连接</string>
+    <string name="provider_note_jamendo">Jamendo：使用你自己的 Jamendo 应用（client ID 和 secret）和官方登录。读取你的播放列表和收藏，并添加收藏。Jamendo 只有 Creative Commons 音乐：大多数知名歌曲在那里找不到。</string>
+    <string name="setup_why_jamendo">Jamendo 要求每位用户注册自己的应用。免费；写入（添加收藏）需要 Jamendo 批准 \"Read &amp; write\" 方案。</string>
+    <string-array name="setup_steps_jamendo">
+        <item>用你的 Jamendo 账号登录 devportal.jamendo.com。</item>
+        <item>创建一个应用。名称随意（例如 Trackhop）。</item>
+        <item>选择 \"Read &amp; write\" 方案。Jamendo 会人工批准：在此之前，添加收藏会被拒绝。</item>
+        <item>在应用的 redirect URL 中原样填入下方显示的地址并保存。</item>
+        <item>把 Client ID 和 Client secret 复制到这里，点按 \"保存并连接\"，并在 Jamendo 页面允许访问。</item>
+    </string-array>
 </resources>

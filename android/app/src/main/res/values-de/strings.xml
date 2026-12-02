@@ -3915,4 +3915,13 @@
     <string name="server_why_refused">Verbindung abgelehnt</string>
     <string name="server_why_unknown">Adresse nicht gefunden</string>
     <string name="server_why_other">Verbindung fehlgeschlagen</string>
+    <string name="provider_note_jamendo">Jamendo, mit deiner eigenen Jamendo-App (Client-ID und Secret) und der offiziellen Anmeldung. Liest deine Playlists und Favoriten und fügt Favoriten hinzu. Jamendo hat nur Creative-Commons-Musik: die meisten bekannten Songs gibt es dort nicht.</string>
+    <string name="setup_why_jamendo">Jamendo verlangt von jedem Nutzer eine eigene App. Sie ist kostenlos; Schreiben (Favoriten hinzufügen) setzt Jamendos Freigabe eines \"Read &amp; write\"-Tarifs voraus.</string>
+    <string-array name="setup_steps_jamendo">
+        <item>Melde dich auf devportal.jamendo.com mit deinem Jamendo-Konto an.</item>
+        <item>Lege eine Anwendung an. Der Name ist egal (zum Beispiel Trackhop).</item>
+        <item>Wähle den Tarif \"Read &amp; write\". Jamendo gibt ihn von Hand frei: bis dahin wird das Hinzufügen von Favoriten abgelehnt.</item>
+        <item>Trage als Redirect-URL der Anwendung genau die unten gezeigte Adresse ein und speichere.</item>
+        <item>Kopiere Client-ID und Client-Secret hierher, tippe auf \"Speichern und verbinden\" und erlaube den Zugriff auf der Jamendo-Seite.</item>
+    </string-array>
 </resources>

@@ -3913,4 +3913,13 @@
     <string name="server_why_refused">bağlantı reddedildi</string>
     <string name="server_why_unknown">adres bulunamadı</string>
     <string name="server_why_other">bağlanılamadı</string>
+    <string name="provider_note_jamendo">Jamendo, kendi Jamendo uygulamanla (client ID ve sır) ve resmi girişle. Çalma listelerini ve favorilerini okur, favori ekler. Jamendo yalnızca Creative Commons müzik içerir: tanınmış şarkıların çoğu orada yoktur.</string>
+    <string name="setup_why_jamendo">Jamendo her kullanıcıdan kendi uygulamasını kaydetmesini ister. Ücretsizdir; yazma (favori ekleme) için Jamendo\'nun \"Read &amp; write\" planını onaylaması gerekir.</string>
+    <string-array name="setup_steps_jamendo">
+        <item>devportal.jamendo.com\'a Jamendo hesabınla giriş yap.</item>
+        <item>Bir uygulama oluştur. Ad sana kalmış (örneğin Trackhop).</item>
+        <item>\"Read &amp; write\" planını seç. Jamendo bunu elle onaylar: o zamana kadar favori ekleme reddedilir.</item>
+        <item>Uygulamanın redirect URL alanına aşağıda gösterilen adresi aynen yaz ve kaydet.</item>
+        <item>Client ID ve Client secret değerlerini buraya kopyala, \"Kaydet ve bağlan\"a bas ve Jamendo sayfasında erişime izin ver.</item>
+    </string-array>
 </resources>

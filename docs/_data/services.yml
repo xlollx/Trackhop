@@ -3,7 +3,8 @@
 # here, run `python3 scripts/site_data.py services` to rewrite the README's table (CI checks they
 # match; scripts/downloads.py counts the services for the README's badge from that table).
 # A row: name (bold; "" = one more way to connect the service above), group, read/write/remove
-# (yes, no, or a key of "marks"), how (by language), where (a key of "where"), extra (after the name).
+# (yes, no, or a key of "marks"), how (by language), where (a key of "where"), extra (after the name),
+# guide (optional: a page of docs/guide that the name links to).
 where:
   unofficial:
     en: GitHub, F-Droid, Desktop, Docker · plugin
@@ -302,6 +303,26 @@ rows:
     ja: '公式: 自分の無料デベロッパーキー'
     ko: '공식: 무료 개발자 키 직접 발급'
     zh: 官方：你自己的免费开发者密钥
+  where: all
+- name: Jamendo
+  group: streaming
+  guide: jamendo-key
+  read: 'yes'
+  write: 'yes'
+  remove: 'no'
+  how:
+    en: 'Official: your own free Jamendo app (client ID and secret); Creative Commons music only, adds favourites, no playlist writes'
+    it: 'Ufficiale: la tua app Jamendo gratuita (client ID e segreto); solo musica Creative Commons, aggiunge preferiti, senza scrivere playlist'
+    es: 'Oficial: tu propia app de Jamendo gratuita (client ID y secreto); solo música Creative Commons, añade favoritos, sin escribir listas'
+    pt: 'Oficial: seu próprio app do Jamendo gratuito (client ID e segredo); só música Creative Commons, adiciona favoritos, sem escrever playlists'
+    fr: 'Officiel : votre propre appli Jamendo gratuite (client ID et secret) ; musique Creative Commons uniquement, ajoute des favoris, n''écrit pas de playlists'
+    de: 'Offiziell: deine eigene kostenlose Jamendo-App (Client-ID und Secret); nur Creative-Commons-Musik, fügt Favoriten hinzu, schreibt keine Playlists'
+    pl: 'Oficjalnie: własna darmowa aplikacja Jamendo (client ID i sekret); tylko muzyka Creative Commons, dodaje ulubione, nie zapisuje playlist'
+    ru: 'Официально: ваше бесплатное приложение Jamendo (client ID и секрет); только музыка Creative Commons, добавляет в избранное, плейлисты не записывает'
+    tr: 'Resmi: kendi ücretsiz Jamendo uygulamanız (client ID ve sır); yalnızca Creative Commons müzik, favori ekler, çalma listesi yazmaz'
+    ja: '公式: 自分の無料 Jamendo アプリ（クライアント ID とシークレット）。Creative Commons の音楽のみ、お気に入りを追加、プレイリストの書き込みなし'
+    ko: '공식: 무료 Jamendo 앱 직접 등록(클라이언트 ID와 시크릿). Creative Commons 음악만, 즐겨찾기 추가, 플레이리스트 쓰기 없음'
+    zh: 官方：你自己的免费 Jamendo 应用（client ID 和 secret）；仅限 Creative Commons 音乐，可添加收藏，不写入播放列表
   where: all
 - name: Deezer
   group: streaming

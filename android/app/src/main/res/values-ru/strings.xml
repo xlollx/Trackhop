@@ -4169,4 +4169,13 @@
     <string name="server_why_refused">соединение отклонено</string>
     <string name="server_why_unknown">адрес не найден</string>
     <string name="server_why_other">не удалось подключиться</string>
+    <string name="provider_note_jamendo">Jamendo: с вашим собственным приложением Jamendo (client ID и секрет) и официальным входом. Читает ваши плейлисты и избранное и добавляет в избранное. В Jamendo только музыка Creative Commons: большинства известных песен там нет.</string>
+    <string name="setup_why_jamendo">Jamendo просит каждого пользователя зарегистрировать своё приложение. Это бесплатно; запись (добавление в избранное) требует одобрения Jamendo для плана \"Read &amp; write\".</string>
+    <string-array name="setup_steps_jamendo">
+        <item>Войдите на devportal.jamendo.com со своей учётной записью Jamendo.</item>
+        <item>Создайте приложение. Название любое (например, Trackhop).</item>
+        <item>Выберите план \"Read &amp; write\". Jamendo одобряет его вручную: до этого добавление в избранное отклоняется.</item>
+        <item>В качестве redirect URL приложения укажите в точности адрес, показанный ниже, и сохраните.</item>
+        <item>Скопируйте сюда Client ID и Client secret, нажмите \"Сохранить и подключить\" и разрешите доступ на странице Jamendo.</item>
+    </string-array>
 </resources>

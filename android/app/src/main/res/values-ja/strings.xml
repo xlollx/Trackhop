@@ -3788,4 +3788,13 @@
     <string name="server_why_refused">接続を拒否されました</string>
     <string name="server_why_unknown">アドレスが見つかりません</string>
     <string name="server_why_other">接続できませんでした</string>
+    <string name="provider_note_jamendo">Jamendo。自分の Jamendo アプリ（クライアント ID とシークレット）と公式サインインを使います。プレイリストとお気に入りを読み、お気に入りを追加します。Jamendo にあるのは Creative Commons の音楽だけで、有名な曲の多くは見つかりません。</string>
+    <string name="setup_why_jamendo">Jamendo では利用者ごとに自分のアプリを登録します。無料です。書き込み（お気に入りの追加）には、Jamendo による \"Read &amp; write\" プランの承認が必要です。</string>
+    <string-array name="setup_steps_jamendo">
+        <item>devportal.jamendo.com に Jamendo アカウントでサインインします。</item>
+        <item>アプリケーションを作成します。名前は自由です（例: Trackhop）。</item>
+        <item>プラン \"Read &amp; write\" を選びます。Jamendo が手作業で承認するため、承認されるまでお気に入りの追加は拒否されます。</item>
+        <item>アプリケーションのリダイレクト URL に、下に表示されているアドレスをそのまま入力して保存します。</item>
+        <item>クライアント ID とクライアントシークレットをここにコピーし、「保存して接続」を押して、Jamendo のページでアクセスを許可します。</item>
+    </string-array>
 </resources>
