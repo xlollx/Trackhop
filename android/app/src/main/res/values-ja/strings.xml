@@ -1531,6 +1531,7 @@
     <string name="settings_automation">オートメーション（Tasker、MacroDroid など）</string>
     <string name="settings_automation_summary">オートメーションアプリから同期を実行し、終了を受け取れるようにします。端末上のどのアプリでもこれらのコマンドを送れるため、オンにするまではオフです。</string>
     <string name="settings_automation_how">ブロードキャストインテントを送信：com.xlollx.songport.action.RUN_ALL · com.xlollx.songport.action.RUN (extra sync = 名前) · event com.xlollx.songport.event.SYNC_FINISHED (sync, added, removed, notFound, toReview, ok, error)。アプリアイコンを長押しすると最近の同期へのショートカットがあります。</string>
+    <string name="settings_automation_how_group">マルチ同期: com.xlollx.songport.action.RUN に extra group = 名前を付けると、すべての同期を順に実行します。終了時にイベント com.xlollx.songport.event.GROUP_FINISHED (sync, id, ran, failed, added, removed, notFound, ok) が送られます。</string>
     <string name="settings_automation_commands">Tasker / MacroDroid 用のコマンド</string>
     <string name="settings_automation_copy">コピー</string>
     <string name="automation_shortcut_run">%1$s を実行</string>

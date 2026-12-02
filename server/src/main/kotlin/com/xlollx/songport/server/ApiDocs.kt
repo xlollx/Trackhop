@@ -126,7 +126,7 @@ internal object ApiDocs {
         Call("GET", "/settings", "Settings", "The settings the page offers."),
         Call("PATCH", "/settings", "Settings", "Change settings: theme, backupSchedule, backupFolder, wantedFolder, wantedFolderFormats, wantedFolderPerSync, updatesCheck, isrcLookup (every sync looks up missing ISRCs, albums and lengths in Deezer's catalogue, and MusicBrainz ids; on by default).", body = "{\"theme\"?, \"backupSchedule\"?, \"backupFolder\"?, \"wantedFolder\"?, \"wantedFolderFormats\"?, \"wantedFolderPerSync\"?, \"updatesCheck\"?, \"isrcLookup\"?}"),
         Call("GET", "/webhook", "Notifications", "The webhook: address, whether a secret is set, its events."),
-        Call("PUT", "/webhook", "Notifications", "Set the webhook.", body = "{\"url\", \"secret\"?, \"events\"?: [sync.started, sync.finished, sync.failed, backup.finished, wanted.added]}"),
+        Call("PUT", "/webhook", "Notifications", "Set the webhook.", body = "{\"url\", \"secret\"?, \"events\"?: [sync.started, sync.finished, sync.failed, backup.finished, wanted.added, multi.finished]}"),
         Call("DELETE", "/webhook", "Notifications", "Turn the webhook off."),
         Call("GET", "/notifications", "Notifications", "The notification channels, their tokens masked."),
         Call("GET", "/notifications/kinds", "Notifications", "The kinds of channel, their settings and the events."),

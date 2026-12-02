@@ -177,7 +177,10 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                     stopped = false
                 }
             } finally {
-                SyncState.batchEnd(batchId)?.let { env.log("sync", SyncLog.batchEnd(it, group.name, stopped)) }
+                SyncState.batchEnd(batchId)?.let {
+                    env.log("sync", SyncLog.batchEnd(it, group.name, stopped))
+                    if (!stopped) runCatching { Api.notifyMulti(env, group, SyncLog.totals(it)) }
+                }
                 runCatching { Nway.log(env, group.id, "${order.size} syncs run (${if (scheduled) "scheduled" else "manual"})") }
             }
         }

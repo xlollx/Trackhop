@@ -35,4 +35,48 @@ class AutomationTest {
         // A tag without a key starts nothing, rather than everything.
         assertEquals(emptyList<String>(), Automation.group(data, "=metal", null).map { it.id })
     }
+
+    // ---- multi syncs
+    private fun hub(g: String) = PlaylistRef(com.xlollx.songport.shared.SharedProvider.ID, g, g)
+    private fun down(id: String, g: String, up: String? = null, enabled: Boolean = true) =
+        SyncJob(id, id, hub(g), PlaylistRef("tidal", "m$id", id), linkedJobId = up, enabled = enabled)
+    private fun up(id: String, g: String, down: String) = SyncJob(id, id, PlaylistRef("tidal", "m$down", down), hub(g), linkedJobId = down, twin = true)
+    private fun group(id: String, name: String, transport: String = com.xlollx.songport.shared.Invite.LOCAL) =
+        com.xlollx.songport.shared.SharedGroup(id, name, "k", "k", "", transport = transport)
+    private val multi = com.xlollx.songport.data.StoreData(
+        jobs = listOf(job("a", "Classic"), down("d1", "g", up = "u1"), up("u1", "g", "d1"), down("d2", "g"), down("d3", "g", enabled = false), down("f1", "friends")),
+        groups = listOf(group("g", "Road Trip"), group("friends", "Friends", com.xlollx.songport.shared.Invite.FOLDER), group("empty", "Empty")),
+    )
+
+    @Test fun aMultiSyncByNameOrIdButNotAFriendsGroup() {
+        assertEquals("g", Automation.findGroup(multi, " road trip ")?.id)
+        assertEquals("g", Automation.findGroup(multi, "g")?.id)
+        assertNull(Automation.findGroup(multi, "Friends"))
+        assertNull(Automation.findGroup(multi, "Nope"))
+        assertNull(Automation.findGroup(multi, "  "))
+    }
+
+    @Test fun aMultiSyncRunsItsSyncsThatAreOnInTheGroupsOrder() {
+        assertEquals(listOf("u1", "d1", "d2"), Automation.groupJobIds(multi, Automation.findGroup(multi, "Road Trip")!!))
+        // A group with no sync turned on starts nothing.
+        assertEquals(emptyList<String>(), Automation.groupJobIds(multi, Automation.findGroup(multi, "Empty")!!))
+    }
+
+    @Test fun theGroupEventSumsWhatRanAndLeavesOutWhatWasSkipped() {
+        val b = com.xlollx.songport.sync.SyncState.Batch(
+            "b", "g", listOf("u1", "d1", "d2", "d3"),
+            outcomes = mapOf(
+                "u1" to com.xlollx.songport.sync.SyncState.JobResult(added = 2, removed = 1, notFound = 3),
+                "d1" to com.xlollx.songport.sync.SyncState.JobResult(ok = false, error = "x", added = 4),
+                "d2" to com.xlollx.songport.sync.SyncState.JobResult(added = 5),
+                "d3" to com.xlollx.songport.sync.SyncState.JobResult(skipped = "off", added = 100),
+            ),
+        )
+        val r = Automation.groupResult("g", "Road Trip", b)
+        assertEquals(Automation.GroupResult("g", "Road Trip", ran = 3, failed = 1, added = 11, removed = 1, notFound = 3), r)
+        assertEquals(false, r.ok)
+        assertEquals(true, Automation.groupResult("g", "R", b.copy(outcomes = mapOf("u1" to com.xlollx.songport.sync.SyncState.JobResult()))).ok)
+        // Nothing ran: not a success.
+        assertEquals(false, Automation.groupResult("g", "R", b.copy(outcomes = emptyMap())).ok)
+    }
 }

@@ -99,7 +99,7 @@ object Api {
     fun hasSecret(env: ServerEnv) = !env.keyValues(KV)["secret"].isNullOrEmpty()
 
     /** What the webhook is told about: every event a receiver can ask for, and the two it gets unless it asks otherwise. */
-    val EVENTS = listOf("sync.started", "sync.finished", "sync.failed", "backup.finished", "wanted.added")
+    val EVENTS = listOf("sync.started", "sync.finished", "sync.failed", "backup.finished", "wanted.added", "multi.finished")
     private val DEFAULT_EVENTS = setOf("sync.finished", "backup.finished")
 
     fun events(env: ServerEnv): Set<String> {
@@ -315,6 +315,13 @@ object Api {
             put("tracks", com.xlollx.songport.sync.Wanted.json(added))
         })
     }
+
+    /** Tells the webhook a multi sync's run went to its end: the totals of its syncs, no track and no account. */
+    fun notifyMulti(env: ServerEnv, group: com.xlollx.songport.shared.SharedGroup, t: com.xlollx.songport.sync.SyncLog.Totals) = post(env, "multi.finished", buildJsonObject {
+        put("event", "multi.finished")
+        put("multi", buildJsonObject { put("id", group.id); put("name", group.name) })
+        put("ran", t.ran); put("failed", t.failed); put("added", t.added); put("removed", t.removed); put("notFound", t.notFound); put("ok", t.ok)
+    })
 
     /** Tells the webhook a run started (by hand, by its schedule or by a call). */
     fun notifyStarted(env: ServerEnv, job: SyncJob, scheduled: Boolean) = post(env, "sync.started", buildJsonObject {
@@ -633,7 +640,7 @@ private fun lockJson(l: TargetLocks.Lease) = buildJsonObject {
 
 private val WEBHOOK_EVENT_NAMES = mapOf(
     "sync.started" to "A sync starts", "sync.finished" to "A sync ends", "sync.failed" to "A sync fails", "backup.finished" to "A full backup ends",
-    "wanted.added" to "New tracks are missing on your server",
+    "wanted.added" to "New tracks are missing on your server", "multi.finished" to "A multi sync's run ends (its totals)",
 )
 
 /** Tools › API: the token (made, shown once, revoked) and the webhook. */

@@ -1077,7 +1077,7 @@ events there as JSON: `sync.finished` (the sync, and the run with its added and 
 and `backup.finished` (services, failures) unless you choose otherwise; `sync.started`,
 `sync.failed` (a failed run sends both `sync.finished` and `sync.failed`) and `wanted.added` (a run
 to your own server found tracks missing there for the first time: `sync`, `count`, `tracks` as
-`GET /api/v1/wanted` gives them) when you tick them. With a
+`GET /api/v1/wanted` gives them) and `multi.finished` (a multi sync's run ended: `multi` with its id and name, and the totals `ran`, `failed`, `added`, `removed`, `notFound`, `ok`) when you tick them. With a
 secret, `X-Trackhop-Signature: sha256=<hex>` is the HMAC-SHA256 of the body. In Home Assistant, a
 *Webhook* trigger with that address starts an automation (a notification when tracks were not
 found, say); a `rest_command` that POSTs to `/api/v1/syncs/run-all` starts every sync from one.

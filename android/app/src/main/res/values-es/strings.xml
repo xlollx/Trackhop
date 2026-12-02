@@ -1570,6 +1570,7 @@
     <string name="settings_automation">Automatización (Tasker, MacroDroid…)</string>
     <string name="settings_automation_summary">Permite que las apps de automatización ejecuten tus syncs y sepan cuándo termina una. Cualquier app del teléfono puede enviar estos comandos, así que está desactivado hasta que lo actives.</string>
     <string name="settings_automation_how">Envía un intent de difusión: com.xlollx.songport.action.RUN_ALL · com.xlollx.songport.action.RUN (extra sync = nombre) · event com.xlollx.songport.event.SYNC_FINISHED (sync, added, removed, notFound, toReview, ok, error). Mantén pulsado el icono de la app para accesos directos a tus últimas syncs.</string>
+    <string name="settings_automation_how_group">Sincronización múltiple: com.xlollx.songport.action.RUN con el extra group = su nombre ejecuta todas sus sincronizaciones en orden. Al terminar: evento com.xlollx.songport.event.GROUP_FINISHED (sync, id, ran, failed, added, removed, notFound, ok).</string>
     <string name="settings_automation_commands">Comandos para Tasker / MacroDroid</string>
     <string name="settings_automation_copy">Copiar</string>
     <string name="automation_shortcut_run">Ejecutar %1$s</string>
