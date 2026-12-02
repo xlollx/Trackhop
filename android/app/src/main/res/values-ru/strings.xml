@@ -1583,6 +1583,7 @@
     <string name="whats_new_18_anghami_title">Anghami</string>
     <string name="whats_new_18_anghami_body">Войдите в Anghami, чтобы синхронизировать плейлисты и любимые треки, или вставьте ссылку на публичный плейлист.</string>
     <string name="widget_running">Выполняется…</string>
+    <string name="widget_running_percent">Выполняется… %1$d%%</string>
     <string name="widget_no_syncs">Синхронизаций пока нет: создайте её в Trackhop.</string>
     <string name="widget_sync_gone">Этой синхронизации больше нет: удерживайте виджет, чтобы выбрать другую.</string>
     <string name="widget_run">Запустить</string>

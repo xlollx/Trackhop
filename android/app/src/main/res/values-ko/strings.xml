@@ -1492,6 +1492,7 @@
     <string name="whats_new_18_anghami_title">Anghami</string>
     <string name="whats_new_18_anghami_body">Anghami에 로그인해 플레이리스트와 좋아요한 곡을 동기화하거나, 공개 플레이리스트 링크를 붙여넣으세요.</string>
     <string name="widget_running">실행 중…</string>
+    <string name="widget_running_percent">실행 중… %1$d%%</string>
     <string name="widget_no_syncs">아직 동기화가 없습니다. Trackhop에서 만드세요.</string>
     <string name="widget_sync_gone">이 동기화가 더 이상 없습니다. 위젯을 길게 눌러 다른 것을 고르세요.</string>
     <string name="widget_run">실행</string>

@@ -29,4 +29,18 @@ class WidgetsListTest {
         assertEquals(listOf("a", "src"), Widgets.listed(d).map { it.id })
         assertEquals(listOf("a"), Widgets.listed(StoreData(jobs = listOf(classic))).map { it.id })
     }
+
+    @Test fun groupProgressCountsTheServiceRunningAsNotYetDone() {
+        assertEquals(null, Widgets.groupPercent(0, 6))
+        assertEquals(null, Widgets.groupPercent(1, 0))
+        assertEquals(0, Widgets.groupPercent(1, 6))
+        assertEquals(33, Widgets.groupPercent(3, 6))
+        assertEquals(83, Widgets.groupPercent(6, 6))
+    }
+
+    @Test fun shortWidgetsDropTheirSecondLine() {
+        assertEquals(true, Widgets.compact(60f))
+        assertEquals(true, Widgets.compact(109f))
+        assertEquals(false, Widgets.compact(110f))
+    }
 }

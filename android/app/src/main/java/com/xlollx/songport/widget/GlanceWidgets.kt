@@ -63,8 +63,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import java.text.DateFormat
-import java.util.Date
 
 /**
  * The home-screen widgets made with Glance, in the phone's own colours (Material You); a sync with
@@ -86,6 +84,7 @@ object Widgets {
             runCatching { OneSyncWidget().updateAll(app) }
             runCatching { SyncAllWidget().updateAll(app) }
         }
+        if (SyncState.running.value.isNotEmpty()) tick(app)
     }
 
     /** A sync as the widgets show it. */
@@ -97,7 +96,33 @@ object Widgets {
         /** The connectors' ids, for their marks. */
         val sourceId: String, val targetId: String,
         /** The id of the multi sync this row stands for (its card is on [id], the sync of its source); null for a classic sync. */
-        val group: String? = null)
+        val group: String? = null,
+        /** How far a running sync is, 0-100; null when it is not running or the step has no total yet (a bar with no end). */
+        val progress: Int? = null)
+
+    /** A widget this short (dp) drops its second line: a compact size must still read at a glance. */
+    fun compact(heightDp: Float): Boolean = heightDp < 110f
+
+    /** Where a multi sync stands: [place] of [total] services, the one running counting as not yet done; null before it starts. */
+    fun groupPercent(place: Int, total: Int): Int? =
+        if (place <= 0 || total <= 0) null else ((place - 1) * 100 / total).coerceIn(0, 99)
+
+    private var ticker: kotlinx.coroutines.Job? = null
+
+    /** While a sync runs, redraws the widgets every few seconds so their bars move; stops by itself when nothing runs. */
+    private fun tick(app: Context) {
+        if (ticker?.isActive == true) return
+        ticker = scope.launch {
+            while (SyncState.running.value.isNotEmpty()) {
+                kotlinx.coroutines.delay(4_000)
+                runCatching { SyncListWidget().updateAll(app) }
+                runCatching { OneSyncWidget().updateAll(app) }
+            }
+            runCatching { SyncListWidget().updateAll(app) }
+            runCatching { OneSyncWidget().updateAll(app) }
+            runCatching { SyncAllWidget().updateAll(app) }
+        }
+    }
 
     /** The syncs the widgets list: the classic ones and one per multi sync (the sync of its source), as the Syncs tab does. */
     fun listed(data: com.xlollx.songport.data.StoreData): List<SyncJob> =
@@ -112,12 +137,11 @@ object Widgets {
     fun row(ctx: Context, job: SyncJob, running: Set<String> = SyncState.running.value.keys): Row {
         val data = Store.get(ctx).data
         val last = data.reports.firstOrNull { it.jobId == job.id && !it.partial }
-        val time = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
         val status = when {
-            job.id in running -> ctx.getString(R.string.widget_running)
+            job.id in running -> SyncState.running.value[job.id]?.percent?.let { ctx.getString(R.string.widget_running_percent, it) } ?: ctx.getString(R.string.widget_running)
             last == null -> ctx.getString(R.string.last_run_never)
             !last.ok -> ctx.getString(R.string.result_error, last.error)
-            else -> ctx.getString(R.string.widget_last, time.format(Date(last.startedEpoch)), ctx.getString(R.string.result_added_removed, last.added, last.removed))
+            else -> ctx.getString(R.string.widget_last, android.text.format.DateUtils.getRelativeTimeSpanString(last.startedEpoch, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS, android.text.format.DateUtils.FORMAT_ABBREV_RELATIVE), ctx.getString(R.string.result_added_removed, last.added, last.removed))
         }
         fun service(id: String) = com.xlollx.songport.providers.Providers.byId(id)?.familyName ?: id
         val from = job.radio?.station ?: service(job.source.provider)
@@ -140,11 +164,13 @@ object Widgets {
             }
             return Row(job.id, group.name.ifBlank { job.name }, CardLook.of(job, data.settings.cardAccent), text ?: status, text == null && last != null && !last.ok, run != null,
                 (last?.reviewTracks?.size ?: 0) + (last?.unmatched?.size ?: 0), members.joinToString(" → ") { service(it.playlist.provider) }, to,
-                members.firstOrNull()?.playlist?.provider ?: job.target.provider, members.getOrNull(1)?.playlist?.provider ?: job.target.provider, group.id)
+                members.firstOrNull()?.playlist?.provider ?: job.target.provider, members.getOrNull(1)?.playlist?.provider ?: job.target.provider, group.id,
+                run?.let { groupPercent(it.place, it.total) })
         }
         return Row(job.id, job.name, CardLook.of(job, data.settings.cardAccent), status, last != null && !last.ok && job.id !in running, job.id in running,
             (last?.reviewTracks?.size ?: 0) + (last?.unmatched?.size ?: 0), "$from → $to", to,
-            job.source.provider, job.target.provider)
+            job.source.provider, job.target.provider, null,
+            if (job.id in running) SyncState.running.value[job.id]?.percent else null)
     }
 
     internal val JOB = ActionParameters.Key<String>("job")
@@ -209,6 +235,17 @@ private fun CardSurface(look: CardLook?, base: ColorProvider, corner: Int, modif
     }
 }
 
+/** The bar of a running sync: its fraction, or a bar with no end while the step has no total. */
+@Composable
+private fun RunBar(r: Widgets.Row, look: CardLook?) {
+    if (!r.running) return
+    val color = look?.let { dayNight(it.light, it.dark) } ?: GlanceTheme.colors.primary
+    val track = GlanceTheme.colors.onSurfaceVariant
+    Spacer(GlanceModifier.height(4.dp))
+    if (r.progress != null) androidx.glance.appwidget.LinearProgressIndicator(r.progress / 100f, GlanceModifier.fillMaxWidth(), color = color, backgroundColor = track)
+    else androidx.glance.appwidget.LinearProgressIndicator(GlanceModifier.fillMaxWidth(), color = color, backgroundColor = track)
+}
+
 private fun openApp(ctx: Context) = actionStartActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
 /** Opens the app on the Syncs tab, scrolled to [jobId]'s card, which lights up for a moment. */
@@ -241,6 +278,7 @@ class SyncListWidget : GlanceAppWidget() {
     @Composable
     private fun SyncList(rows: List<Widgets.Row>) {
         val ctx = LocalContext.current
+        val short = Widgets.compact(LocalSize.current.height.value)
         Column(GlanceModifier.fillMaxSize().cornerRadius(24.dp).background(GlanceTheme.colors.widgetBackground).padding(12.dp)) {
             Row(GlanceModifier.fillMaxWidth().clickable(openApp(ctx)), verticalAlignment = Alignment.CenterVertically) {
                 Text(ctx.getString(R.string.app_name), GlanceModifier.defaultWeight(),
@@ -259,7 +297,8 @@ class SyncListWidget : GlanceAppWidget() {
                             Spacer(GlanceModifier.width(10.dp))
                             Column(GlanceModifier.defaultWeight()) {
                                 Text(r.name, maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSecondaryContainer, fontSize = 14.sp, fontWeight = FontWeight.Medium))
-                                Text(r.status, maxLines = 1, style = TextStyle(color = if (r.failed) red else GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp))
+                                if (!short) Text(r.status, maxLines = 1, style = TextStyle(color = if (r.failed) red else GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp))
+                                RunBar(r, r.look)
                             }
                             Spacer(GlanceModifier.width(8.dp))
                             RunButton(r.id, 34, r.look)
@@ -294,6 +333,7 @@ class OneSyncWidget : GlanceAppWidget() {
     private fun One(r: Widgets.Row?, job: SyncJob?) {
         val ctx = LocalContext.current
         val wide = LocalSize.current.width >= 200.dp
+        val short = Widgets.compact(LocalSize.current.height.value)
         CardSurface(r?.look, GlanceTheme.colors.widgetBackground, 24, GlanceModifier.fillMaxSize().clickable(if (r != null) openSync(ctx, r.id, r.group != null) else openApp(ctx)), fill = true) {
           Column(GlanceModifier.fillMaxSize().padding(14.dp)) {
             if (r == null || job == null) {
@@ -308,10 +348,11 @@ class OneSyncWidget : GlanceAppWidget() {
                 RunButton(r.id, 40, r.look)
             }
             Spacer(GlanceModifier.height(6.dp))
-            if (wide) Text(r.route, maxLines = 1,
+            if (wide && !short) Text(r.route, maxLines = 1,
                 style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp))
             Text(r.status, maxLines = 2, style = TextStyle(color = if (r.failed) red else GlanceTheme.colors.onSurface, fontSize = 13.sp))
-            if (r.toCheck > 0) Text(ctx.resources.getQuantityString(R.plurals.widget_to_check, r.toCheck, r.toCheck), maxLines = 1,
+            RunBar(r, r.look)
+            if (r.toCheck > 0 && !short) Text(ctx.resources.getQuantityString(R.plurals.widget_to_check, r.toCheck, r.toCheck), maxLines = 1,
                 style = TextStyle(color = GlanceTheme.colors.tertiary, fontSize = 12.sp, fontWeight = FontWeight.Medium))
           }
         }

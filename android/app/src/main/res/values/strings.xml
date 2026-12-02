@@ -1539,6 +1539,7 @@
     <string name="whats_new_18_anghami_title">Anghami</string>
     <string name="whats_new_18_anghami_body">Sign in to Anghami to sync your playlists and liked songs, or paste a public Anghami playlist link.</string>
     <string name="widget_running">Running…</string>
+    <string name="widget_running_percent">Running… %1$d%%</string>
     <string name="widget_no_syncs">No syncs yet: make one in Trackhop.</string>
     <string name="widget_sync_gone">This sync no longer exists: hold the widget to pick another.</string>
     <string name="widget_run">Run</string>

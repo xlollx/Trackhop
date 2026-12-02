@@ -1493,6 +1493,7 @@
     <string name="whats_new_18_anghami_title">Anghami</string>
     <string name="whats_new_18_anghami_body">Anghami にサインインしてプレイリストとお気に入りの曲を同期、または公開プレイリストのリンクを貼り付け。</string>
     <string name="widget_running">実行中…</string>
+    <string name="widget_running_percent">実行中… %1$d%%</string>
     <string name="widget_no_syncs">まだ同期がありません。Trackhop で作成してください。</string>
     <string name="widget_sync_gone">この同期はもうありません。ウィジェットを長押しして別の同期を選んでください。</string>
     <string name="widget_run">実行</string>
