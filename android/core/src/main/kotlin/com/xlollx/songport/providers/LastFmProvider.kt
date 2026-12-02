@@ -91,9 +91,6 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
         return Listening.Report(tracks, artists, totalTracks, totalArtists, plays, before)
     }
 
-    private suspend fun <T> extra(block: suspend () -> T): T? =
-        try { block() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
-
     /**
      * Mark as listened (1.18): [listens] as scrobbles (track.scrobble), [com.xlollx.songport.sync.Scrobbles.LASTFM_BATCH]
      * at a time, with the session that loving uses. Answers how many Last.fm accepted.
