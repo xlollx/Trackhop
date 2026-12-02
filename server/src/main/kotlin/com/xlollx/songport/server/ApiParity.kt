@@ -36,6 +36,7 @@ internal fun Web.apiParity(ex: HttpExchange, method: String, rest: List<String>,
     if (apiListens(method, rest, ::body, json, error)) return true
     if (apiLifetime(ex, method, rest, json, error)) return true
     if (apiMyRecords(method, rest, query, json, error)) return true
+    if (apiMyRecordsWrite(method, rest, query, ::body, json, error)) return true
     if (apiVenues(method, rest, query, ::body, json, error)) return true
     if (apiCover(ex, method, rest, json, error)) return true
     if (apiShared(method, rest, ::body, json, error)) return true

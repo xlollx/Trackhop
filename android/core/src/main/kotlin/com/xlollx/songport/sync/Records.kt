@@ -461,7 +461,14 @@ object Records {
     }
 
     /** A GET to Discogs, paced; null when it did not answer. Throws [SlowDown] on 429 and [TokenRefused] on 401 with a token. */
-    internal suspend fun discogsGet(token: String?, path: String): HttpResponse? {
+    internal suspend fun discogsGet(token: String?, path: String): HttpResponse? = discogsSend("GET", token, path)?.takeIf { it.ok }
+
+    /**
+     * A request to Discogs, paced; null when it did not answer, else the answer whatever its code (a
+     * write's 201, 204 or 404 each say something). Never sent twice. Throws [SlowDown] on 429 and
+     * [TokenRefused] on 401 with a token.
+     */
+    internal suspend fun discogsSend(method: String, token: String?, path: String): HttpResponse? {
         val headers = buildMap {
             put("User-Agent", ArtistMixSource.userAgent)
             put("Accept", "application/vnd.discogs.v2.discogs+json")
@@ -469,12 +476,12 @@ object Records {
         }
         val r = try {
             (if (token != null) tokenPace else anonPace).paced {
-                Http.send("GET", "$discogsBase/$path", headers, maxRateLimitRetries = 0, retryServerErrors = false)
+                Http.send(method, "$discogsBase/$path", headers, maxRateLimitRetries = 0, retryServerErrors = false)
             }
         } catch (e: CancellationException) { throw e } catch (_: Exception) { return null }
         if (r.code == 429) throw SlowDown()
         if (r.code == 401 && token != null) throw TokenRefused()
-        return r.takeIf { it.ok }
+        return r
     }
 
     private val DISAMBIGUATION = Regex("""\s*\(\d+\)$""")

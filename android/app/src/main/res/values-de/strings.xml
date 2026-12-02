@@ -3115,6 +3115,40 @@
     <string name="myrecords_notif_new">%1$s: ein neues Exemplar im Angebot</string>
     <string name="myrecords_notif_new_text">Ab %1$s auf Discogs. Tippe, um es anzusehen.</string>
     <string name="myrecords_market_some">Preise werden für die ersten %1$d Platten und für die mit Benachrichtigung angezeigt.</string>
+    <string name="myrecords_search_label">Eine Platte auf Discogs suchen</string>
+    <string name="myrecords_search_note">Künstler und Titel oder der Barcode</string>
+    <string name="myrecords_search_go">Suchen</string>
+    <string name="myrecords_search_none">Discogs hat nichts gefunden.</string>
+    <string name="myrecords_add_want">Zur Wantlist hinzufügen</string>
+    <string name="myrecords_add_collection">Zur Sammlung hinzufügen</string>
+    <string name="myrecords_have_want">In deiner Wantlist</string>
+    <string name="myrecords_have_collection">In deiner Sammlung</string>
+    <string name="myrecords_bought">Gekauft: in meine Sammlung verschieben</string>
+    <string name="myrecords_select">Auswählen</string>
+    <string name="myrecords_select_done">Fertig</string>
+    <string name="myrecords_remove_collection_text">Aus deiner Discogs-Sammlung werden nur die gewählten Exemplare entfernt. Ein weiteres Exemplar derselben Platte bleibt. Hier lässt sich das nicht rückgängig machen.</string>
+    <string name="myrecords_remove_wantlist_text">Sie werden aus deiner Discogs-Wantlist entfernt. Die Platten bleiben auf Discogs.</string>
+    <string name="myrecords_remove_more">…und %1$d weitere</string>
+    <string name="myrecords_added_want">%1$s ist in deiner Wantlist</string>
+    <string name="myrecords_added_collection">%1$s ist in deiner Sammlung</string>
+    <string name="myrecords_bought_done">%1$s in deine Sammlung verschoben</string>
+    <string name="myrecords_write_failed">Discogs hat %1$s abgelehnt (Fehler %2$d). Aktualisiere die Liste und versuche es erneut.</string>
+    <plurals name="myrecords_remove_n">
+        <item quantity="one">%d Platte entfernen</item>
+        <item quantity="other">%d Platten entfernen</item>
+    </plurals>
+    <plurals name="myrecords_remove_collection_title">
+        <item quantity="one">%d Platte aus deiner Sammlung entfernen?</item>
+        <item quantity="other">%d Platten aus deiner Sammlung entfernen?</item>
+    </plurals>
+    <plurals name="myrecords_remove_wantlist_title">
+        <item quantity="one">%d Platte aus deiner Wantlist entfernen?</item>
+        <item quantity="other">%d Platten aus deiner Wantlist entfernen?</item>
+    </plurals>
+    <plurals name="myrecords_removed">
+        <item quantity="one">%d Platte entfernt</item>
+        <item quantity="other">%d Platten entfernt</item>
+    </plurals>
     <string name="discogs_account_desc">Dein persönliches Token: Sammlung, Wantlist und Preise.</string>
     <string name="venues_tab">Locations</string>
     <string name="venues_intro">Folge den Locations deiner Stadt und sieh, wer dort spielt, auch Künstler, denen du noch nicht folgst.</string>

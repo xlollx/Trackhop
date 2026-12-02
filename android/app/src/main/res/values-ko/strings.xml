@@ -3036,6 +3036,36 @@
     <string name="myrecords_notif_new">%1$s: 새 매물</string>
     <string name="myrecords_notif_new_text">Discogs에서 %1$s부터. 눌러서 확인하세요.</string>
     <string name="myrecords_market_some">가격은 처음 %1$d장과 알림을 설정한 음반에 표시됩니다.</string>
+    <string name="myrecords_search_label">Discogs에서 음반 찾기</string>
+    <string name="myrecords_search_note">아티스트와 제목, 또는 바코드</string>
+    <string name="myrecords_search_go">검색</string>
+    <string name="myrecords_search_none">Discogs에서 찾지 못했습니다.</string>
+    <string name="myrecords_add_want">원트리스트에 추가</string>
+    <string name="myrecords_add_collection">컬렉션에 추가</string>
+    <string name="myrecords_have_want">원트리스트에 있음</string>
+    <string name="myrecords_have_collection">컬렉션에 있음</string>
+    <string name="myrecords_bought">구매함: 컬렉션으로 이동</string>
+    <string name="myrecords_select">선택</string>
+    <string name="myrecords_select_done">완료</string>
+    <string name="myrecords_remove_collection_text">Discogs 컬렉션에서 선택한 사본만 삭제됩니다. 같은 음반의 다른 사본은 남습니다. 여기서는 되돌릴 수 없습니다.</string>
+    <string name="myrecords_remove_wantlist_text">Discogs 원트리스트에서 삭제됩니다. 음반은 Discogs에 남습니다.</string>
+    <string name="myrecords_remove_more">…외 %1$d장</string>
+    <string name="myrecords_added_want">%1$s을(를) 원트리스트에 추가했습니다</string>
+    <string name="myrecords_added_collection">%1$s을(를) 컬렉션에 추가했습니다</string>
+    <string name="myrecords_bought_done">%1$s을(를) 컬렉션으로 옮겼습니다</string>
+    <string name="myrecords_write_failed">Discogs가 %1$s을(를) 거부했습니다(오류 %2$d). 목록을 새로고침하고 다시 시도하세요.</string>
+    <plurals name="myrecords_remove_n">
+        <item quantity="other">%d장 삭제</item>
+    </plurals>
+    <plurals name="myrecords_remove_collection_title">
+        <item quantity="other">컬렉션에서 %d장을 삭제할까요?</item>
+    </plurals>
+    <plurals name="myrecords_remove_wantlist_title">
+        <item quantity="other">원트리스트에서 %d장을 삭제할까요?</item>
+    </plurals>
+    <plurals name="myrecords_removed">
+        <item quantity="other">%d장 삭제함</item>
+    </plurals>
     <string name="discogs_account_desc">개인 토큰: 컬렉션, 원트리스트, 가격.</string>
     <string name="venues_tab">공연장</string>
     <string name="venues_intro">내 도시의 공연장을 팔로우하고, 아직 팔로우하지 않은 아티스트까지 누가 공연하는지 확인하세요.</string>

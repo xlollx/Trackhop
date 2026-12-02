@@ -3113,6 +3113,40 @@
     <string name="myrecords_notif_new">%1$s: satışta yeni bir kopya</string>
     <string name="myrecords_notif_new_text">Discogs\'ta %1$s\'den başlayan fiyatla. Görmek için dokun.</string>
     <string name="myrecords_market_some">Fiyatlar ilk %1$d plak ve uyarısı olanlar için gösterilir.</string>
+    <string name="myrecords_search_label">Discogs\'ta plak ara</string>
+    <string name="myrecords_search_note">Sanatçı ve ad, ya da barkod</string>
+    <string name="myrecords_search_go">Ara</string>
+    <string name="myrecords_search_none">Discogs bir şey bulamadı.</string>
+    <string name="myrecords_add_want">İstek listesine ekle</string>
+    <string name="myrecords_add_collection">Koleksiyona ekle</string>
+    <string name="myrecords_have_want">İstek listende</string>
+    <string name="myrecords_have_collection">Koleksiyonunda</string>
+    <string name="myrecords_bought">Satın alındı: koleksiyonuma taşı</string>
+    <string name="myrecords_select">Seç</string>
+    <string name="myrecords_select_done">Bitti</string>
+    <string name="myrecords_remove_collection_text">Discogs koleksiyonundan yalnızca seçtiğin kopyalar çıkarılır. Aynı plağın başka bir kopyası kalır. Buradan geri alınamaz.</string>
+    <string name="myrecords_remove_wantlist_text">Discogs istek listenden çıkarılırlar. Plaklar Discogs\'ta kalır.</string>
+    <string name="myrecords_remove_more">…ve %1$d tane daha</string>
+    <string name="myrecords_added_want">%1$s istek listende</string>
+    <string name="myrecords_added_collection">%1$s koleksiyonunda</string>
+    <string name="myrecords_bought_done">%1$s koleksiyonuna taşındı</string>
+    <string name="myrecords_write_failed">Discogs %1$s için hata verdi (hata %2$d). Listeyi yenile ve tekrar dene.</string>
+    <plurals name="myrecords_remove_n">
+        <item quantity="one">%d plağı kaldır</item>
+        <item quantity="other">%d plağı kaldır</item>
+    </plurals>
+    <plurals name="myrecords_remove_collection_title">
+        <item quantity="one">%d plak koleksiyonundan kaldırılsın mı?</item>
+        <item quantity="other">%d plak koleksiyonundan kaldırılsın mı?</item>
+    </plurals>
+    <plurals name="myrecords_remove_wantlist_title">
+        <item quantity="one">%d plak istek listenden kaldırılsın mı?</item>
+        <item quantity="other">%d plak istek listenden kaldırılsın mı?</item>
+    </plurals>
+    <plurals name="myrecords_removed">
+        <item quantity="one">%d plak kaldırıldı</item>
+        <item quantity="other">%d plak kaldırıldı</item>
+    </plurals>
     <string name="discogs_account_desc">Kişisel jetonun: koleksiyon, istek listesi ve fiyatlar.</string>
     <string name="venues_tab">Mekânlar</string>
     <string name="venues_intro">Şehrindeki mekânları takip et ve orada kimin çaldığını gör; henüz takip etmediğin sanatçılar da dahil.</string>
