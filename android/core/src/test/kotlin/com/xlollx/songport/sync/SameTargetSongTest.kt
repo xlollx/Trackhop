@@ -115,4 +115,39 @@ class SameTargetSongTest {
         assertEquals(listOf("y1"), plan.toAdd.map { it.id })
         assertTrue(plan.uncertain.isEmpty())
     }
+
+    private fun blend(n: Int, again: Int): List<Track> {
+        val songs = (1 until n - again + 1).map { Track("b$it", "Song number $it", listOf("Artist $it"), album = "Album $it", durationMs = 200_000L + it * 1000L) }
+        // The same song again from another album: another id, the same title and artist.
+        val twice = songs.take(again).map { it.copy(id = it.id + "x", album = "Best Of") }
+        return songs + twice
+    }
+
+    /** #94: a Blend of 50 where 8 songs come twice (two albums) ends with 42, and the run says so. */
+    @Test fun aBlendOf50WithEightSongsTwiceEndsWith42AndSaysWhy() = runBlocking {
+        val tracks = blend(50, 8)
+        assertEquals(50, tracks.size)
+        ytm.catalogue += tracks.take(42).map { Track("y" + it.id, it.title, it.artists, durationMs = it.durationMs) }
+        src.lists["p"] = tracks.toMutableList()
+        val r = engine.run(job())
+        assertEquals(42, ytm.lists["t"]!!.size)
+        assertTrue(r.unmatchedTracks.isEmpty())
+        assertTrue(r.notes.any { it.startsWith("note_shared_songs") && it.contains("8") })
+        // Nothing is said when nothing was merged.
+        ytm.lists["t"] = mutableListOf()
+        src.lists["p"] = tracks.take(42).toMutableList()
+        assertTrue(engine.run(job()).notes.none { it.startsWith("note_shared_songs") })
+    }
+
+    /** Different songs (two versions of one) are never merged: all 50 arrive and nothing is said. */
+    @Test fun fiftyDifferentSongsAllArrive() = runBlocking {
+        val tracks = blend(50, 0)
+        assertEquals(50, tracks.size)
+        val more = tracks
+        ytm.catalogue += more.map { Track("y" + it.id, it.title, it.artists, durationMs = it.durationMs) }
+        src.lists["p"] = more.toMutableList()
+        val r = engine.run(job())
+        assertEquals(50, ytm.lists["t"]!!.size)
+        assertTrue(r.notes.none { it.startsWith("note_shared_songs") })
+    }
 }
