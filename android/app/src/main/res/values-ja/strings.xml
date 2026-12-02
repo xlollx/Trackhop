@@ -3788,4 +3788,13 @@
     <string name="server_why_refused">接続を拒否されました</string>
     <string name="server_why_unknown">アドレスが見つかりません</string>
     <string name="server_why_other">接続できませんでした</string>
+    <string name="provider_note_audius">Audius のプレイリストとお気に入りの読み取りと書き込み。無料の自分用 API キーと公式の「Log in with Audius」を使います。ほとんどの曲に ISRC がないため、曲名とアーティストで照合します。</string>
+    <string name="setup_why_audius">Audius はアプリごとに専用のキーを求めます。無料で、2分ほどで作れます。</string>
+    <string-array name="setup_steps_audius">
+        <item>audius.co にサインインし、設定から Developer Apps を開きます。</item>
+        <item>「New App」を押します。名前は自由です（例: Trackhop）。</item>
+        <item>redirect URIs に、下に表示されているアドレスをそのまま追加して保存します。</item>
+        <item>アプリの API キーをここにコピーします。シークレットはありません。</item>
+        <item>「保存して接続」を押し、Audius のページで「write」を許可します。これで Trackhop があなたのプレイリストとお気に入りを読み、プレイリストを作成・編集できます。メッセージやウォレットには一切届きません。</item>
+    </string-array>
 </resources>

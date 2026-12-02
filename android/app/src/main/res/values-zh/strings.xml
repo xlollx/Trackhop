@@ -3788,4 +3788,13 @@
     <string name="server_why_refused">连接被拒绝</string>
     <string name="server_why_unknown">找不到地址</string>
     <string name="server_why_other">无法连接</string>
+    <string name="provider_note_audius">读取和写入 Audius 的播放列表与收藏，使用你自己的免费 API 密钥和官方的 \"Log in with Audius\"。大多数曲目没有 ISRC，所以按标题和艺术家匹配歌曲。</string>
+    <string name="setup_why_audius">Audius 要求每个应用使用自己的密钥。免费，两分钟即可创建。</string>
+    <string-array name="setup_steps_audius">
+        <item>在 audius.co 登录，打开设置，再打开 Developer Apps。</item>
+        <item>点按 \"New App\"。名称随意（例如 Trackhop）。</item>
+        <item>在 redirect URIs 中原样添加下方显示的地址并保存。</item>
+        <item>把应用的 API 密钥复制到这里。无需复制任何 secret。</item>
+        <item>点按 \"保存并连接\"，并在 Audius 页面允许 \"write\"：这样 Trackhop 可以读取你的播放列表和收藏，并替你创建和修改播放列表。它不会触及你的消息或钱包。</item>
+    </string-array>
 </resources>

@@ -3919,4 +3919,13 @@
     <string name="server_why_refused">connection refused</string>
     <string name="server_why_unknown">address not found</string>
     <string name="server_why_other">could not connect</string>
+    <string name="provider_note_audius">Audius playlists and favourites, read and write, with your own free API key and the official \"Log in with Audius\". Audius has no ISRC for most tracks: songs are matched by title and artist.</string>
+    <string name="setup_why_audius">Audius asks every app to use its own key. It is free and takes two minutes.</string>
+    <string-array name="setup_steps_audius">
+        <item>Sign in at audius.co and open Settings, then Developer Apps.</item>
+        <item>Press \"New App\". The name is up to you (for example Trackhop).</item>
+        <item>Under redirect URIs add exactly the address shown below and save.</item>
+        <item>Copy the app\'s API key here. There is no secret to copy.</item>
+        <item>Press \"Save and connect\" and allow \"write\" on Audius\'s page: it lets Trackhop read your playlists and favourites and create and edit playlists for you. It never reaches your messages or wallet.</item>
+    </string-array>
 </resources>

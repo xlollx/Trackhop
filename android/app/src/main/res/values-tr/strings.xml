@@ -3913,4 +3913,13 @@
     <string name="server_why_refused">bağlantı reddedildi</string>
     <string name="server_why_unknown">adres bulunamadı</string>
     <string name="server_why_other">bağlanılamadı</string>
+    <string name="provider_note_audius">Audius çalma listeleri ve favoriler, okuma ve yazma; ücretsiz kendi API anahtarın ve resmi \"Log in with Audius\" ile. Çoğu parçanın ISRC\'si yok: şarkılar başlık ve sanatçıya göre eşleşir.</string>
+    <string name="setup_why_audius">Audius her uygulamadan kendi anahtarını ister. Ücretsizdir, iki dakikada alınır.</string>
+    <string-array name="setup_steps_audius">
+        <item>audius.co\'ya giriş yap ve Ayarlar, sonra Developer Apps\'i aç.</item>
+        <item>\"New App\"e bas. Ad sana kalmış (örneğin Trackhop).</item>
+        <item>redirect URIs alanına aşağıda gösterilen adresi aynen ekle ve kaydet.</item>
+        <item>Uygulamanın API anahtarını buraya kopyala. Kopyalanacak bir sır yok.</item>
+        <item>\"Kaydet ve bağlan\"a bas ve Audius sayfasında \"write\" iznini ver: Trackhop çalma listelerini ve favorilerini okuyabilir, senin için liste oluşturup düzenleyebilir. Mesajlarına ve cüzdanına asla ulaşmaz.</item>
+    </string-array>
 </resources>

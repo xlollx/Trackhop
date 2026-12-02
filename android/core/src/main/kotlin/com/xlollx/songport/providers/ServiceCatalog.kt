@@ -74,6 +74,7 @@ object ServiceCatalog {
         "liveone_web" to Info(Category.STREAMING, listOf("LiveXLive", "Slacker")),
         "qobuz_web" to Info(Category.STREAMING),
         "soundcloud" to Info(Category.STREAMING),
+        "audius" to Info(Category.STREAMING),
 
         "subsonic" to Info(Category.SERVER, SUBSONIC_NAMES),
         "koel" to Info(Category.SERVER),

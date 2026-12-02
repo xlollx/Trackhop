@@ -4171,4 +4171,13 @@
     <string name="server_why_refused">połączenie odrzucone</string>
     <string name="server_why_unknown">nie znaleziono adresu</string>
     <string name="server_why_other">nie udało się połączyć</string>
+    <string name="provider_note_audius">Playlisty i ulubione z Audius, odczyt i zapis, z własnym darmowym kluczem API i oficjalnym \"Log in with Audius\". Większość utworów nie ma ISRC: utwory są dopasowywane po tytule i wykonawcy.</string>
+    <string name="setup_why_audius">Audius wymaga od każdej aplikacji własnego klucza. Jest darmowy i powstaje w dwie minuty.</string>
+    <string-array name="setup_steps_audius">
+        <item>Zaloguj się na audius.co i otwórz Ustawienia, potem Developer Apps.</item>
+        <item>Naciśnij \"New App\". Nazwa jest dowolna (na przykład Trackhop).</item>
+        <item>W redirect URIs dodaj dokładnie adres pokazany poniżej i zapisz.</item>
+        <item>Skopiuj tutaj klucz API aplikacji. Nie ma żadnego sekretu do kopiowania.</item>
+        <item>Naciśnij \"Zapisz i połącz\" i zezwól na \"write\" na stronie Audius: Trackhop odczyta twoje playlisty i ulubione oraz utworzy i zmieni playlisty za ciebie. Nigdy nie sięga do wiadomości ani portfela.</item>
+    </string-array>
 </resources>

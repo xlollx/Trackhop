@@ -3923,4 +3923,13 @@
     <string name="server_why_refused">connexion refusée</string>
     <string name="server_why_unknown">adresse introuvable</string>
     <string name="server_why_other">connexion impossible</string>
+    <string name="provider_note_audius">Playlists et favoris Audius, lecture et écriture, avec ta propre clé d\'API gratuite et le \"Log in with Audius\" officiel. La plupart des titres n\'ont pas d\'ISRC : les morceaux sont associés par titre et artiste.</string>
+    <string name="setup_why_audius">Audius demande à chaque appli sa propre clé. Elle est gratuite et se crée en deux minutes.</string>
+    <string-array name="setup_steps_audius">
+        <item>Connecte-toi sur audius.co et ouvre Paramètres, puis Developer Apps.</item>
+        <item>Appuie sur \"New App\". Le nom n\'a pas d\'importance (par exemple Trackhop).</item>
+        <item>Dans redirect URIs, ajoute exactement l\'adresse affichée ci-dessous et enregistre.</item>
+        <item>Copie ici la clé d\'API de l\'appli. Il n\'y a pas de secret à copier.</item>
+        <item>Appuie sur \"Enregistrer et connecter\" et autorise \"write\" sur la page d\'Audius : Trackhop pourra lire tes playlists et favoris et créer et modifier des playlists pour toi. Il n\'accède jamais à tes messages ni à ton portefeuille.</item>
+    </string-array>
 </resources>

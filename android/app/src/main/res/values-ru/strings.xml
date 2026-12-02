@@ -4169,4 +4169,13 @@
     <string name="server_why_refused">соединение отклонено</string>
     <string name="server_why_unknown">адрес не найден</string>
     <string name="server_why_other">не удалось подключиться</string>
+    <string name="provider_note_audius">Плейлисты и избранное Audius: чтение и запись, с вашим бесплатным ключом API и официальным входом \"Log in with Audius\". У большинства треков нет ISRC: песни сопоставляются по названию и исполнителю.</string>
+    <string name="setup_why_audius">Audius просит у каждого приложения свой ключ. Он бесплатный и создаётся за две минуты.</string>
+    <string-array name="setup_steps_audius">
+        <item>Войдите на audius.co и откройте Настройки, затем Developer Apps.</item>
+        <item>Нажмите \"New App\". Название любое (например, Trackhop).</item>
+        <item>В redirect URIs добавьте в точности адрес, показанный ниже, и сохраните.</item>
+        <item>Скопируйте сюда ключ API приложения. Секрета копировать не нужно.</item>
+        <item>Нажмите \"Сохранить и подключить\" и разрешите \"write\" на странице Audius: Trackhop сможет читать ваши плейлисты и избранное и создавать и менять плейлисты за вас. До сообщений и кошелька он не добирается.</item>
+    </string-array>
 </resources>

@@ -3787,4 +3787,13 @@
     <string name="server_why_refused">연결 거부됨</string>
     <string name="server_why_unknown">주소를 찾을 수 없음</string>
     <string name="server_why_other">연결할 수 없음</string>
+    <string name="provider_note_audius">Audius 플레이리스트와 즐겨찾기를 읽고 씁니다. 무료 개인 API 키와 공식 \"Log in with Audius\"를 사용합니다. 대부분의 곡에 ISRC가 없어 제목과 아티스트로 매칭합니다.</string>
+    <string name="setup_why_audius">Audius는 앱마다 자체 키를 요구합니다. 무료이며 2분이면 만들 수 있습니다.</string>
+    <string-array name="setup_steps_audius">
+        <item>audius.co에 로그인하고 설정에서 Developer Apps를 엽니다.</item>
+        <item>\"New App\"을 누릅니다. 이름은 마음대로 정해도 됩니다(예: Trackhop).</item>
+        <item>redirect URIs에 아래에 표시된 주소를 그대로 추가하고 저장합니다.</item>
+        <item>앱의 API 키를 여기에 복사합니다. 복사할 시크릿은 없습니다.</item>
+        <item>\"저장 후 연결\"을 누르고 Audius 페이지에서 \"write\"를 허용합니다. Trackhop이 플레이리스트와 즐겨찾기를 읽고 플레이리스트를 만들고 수정할 수 있게 됩니다. 메시지나 지갑에는 접근하지 않습니다.</item>
+    </string-array>
 </resources>
