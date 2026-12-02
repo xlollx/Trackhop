@@ -1161,7 +1161,11 @@ class WebTest {
         assertTrue(get("/syncs/m/removals").body().contains("nothing is held back now"))
     }
 
-    /** A new sync that mirrors a source which renews itself starts with "The source renews itself" on; a plain playlist does not. */
+    /**
+     * A new sync that mirrors a Spotify-made source starts with "The source renews itself" on; a playlist
+     * of one's own that is only named so ("daylist", "Chill Mix") keeps its removal guard, and a form that
+     * says "follows" itself is never overridden.
+     */
     @Test fun aRenewingSourceFollowsItsNewVersionsFromTheStart() {
         assertEquals(303, post("/connectors/add", "service=csv", *origin).statusCode())
         File(data, "csv").mkdirs()
@@ -1169,8 +1173,28 @@ class WebTest {
         File(data, "csv/Plain.csv").writeText("title,artist\nSong,Someone\n")
         assertTrue(get("/syncs/new?src=csv&dst=csv").body().contains("The source renews itself (daylist, Blend, Discover Weekly)"))
         for (n in listOf("daylist", "Plain")) post("/syncs", "src=csv&dst=csv&srcPlaylist=$n&dstPlaylist=&name=$n&schedule=WEEKLY&changes=mirror", *origin)
-        assertTrue(env.store.data.jobs.single { it.name == "daylist" }.followsChanges)
+        assertFalse(env.store.data.jobs.single { it.name == "daylist" }.followsChanges)
         assertFalse(env.store.data.jobs.single { it.name == "Plain" }.followsChanges)
+        val web = Web(env, Runner(env), Auth(env), "sekret", "test")
+        val made = com.xlollx.songport.model.SyncJob("m", "m", com.xlollx.songport.model.PlaylistRef("spotify", "37i9dQZF1E39abc", "Blend"), com.xlollx.songport.model.PlaylistRef("csv", "t", "t"), mirrorRemovals = true)
+        assertTrue(web.withAutoFollows(made).followsChanges)
+        assertFalse(web.withAutoFollows(made, mapOf("follows" to "off")).followsChanges)
+        val mine = made.copy(source = com.xlollx.songport.model.PlaylistRef("subsonic", "pl-7", "Chill Mix"))
+        assertFalse(web.withAutoFollows(mine).followsChanges)
+    }
+
+    /** "Sync anyway" confirms only what the last run stopped for: a shrink confirmation nobody saw would wait for a later run. */
+    @Test fun syncAnywayConfirmsOnlyWhatTheLastRunAskedFor() {
+        val job = com.xlollx.songport.model.SyncJob("a", "a", com.xlollx.songport.model.PlaylistRef("csv", "s", "s"), com.xlollx.songport.model.PlaylistRef("csv", "t", "t"))
+        env.store.upsertJob(job)
+        env.store.addReport(com.xlollx.songport.model.SyncReport(id = "r1", jobId = "a", jobName = "a", startedEpoch = 1, durationMs = 1, copyFailed = true))
+        Api.confirmAnyway(env, env.store.job("a")!!)
+        assertFalse(env.store.takeTargetShrinkConfirmation("a"))
+        assertTrue(com.xlollx.songport.sync.DestinationCopies.takeConfirmation(env, "a"))
+        env.store.addReport(com.xlollx.songport.model.SyncReport(id = "r2", jobId = "a", jobName = "a", startedEpoch = 2, durationMs = 1, targetShrunkFrom = 40))
+        Api.confirmAnyway(env, env.store.job("a")!!)
+        assertFalse(com.xlollx.songport.sync.DestinationCopies.takeConfirmation(env, "a"))
+        assertTrue(env.store.takeTargetShrinkConfirmation("a"))
     }
 
     /** "Keep every track": chosen in the new sync's form and on its page, shown on its card, kept by a config backup. */

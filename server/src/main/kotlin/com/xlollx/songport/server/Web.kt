@@ -582,9 +582,13 @@ $removals"""
         return job.copy(mirrorRemovals = mirror, followsChanges = mirror && r.form["follows"] == "on", archive = mode == "archive")
     }
 
-    /** A new sync that mirrors a source which renews itself (daylist, Blend, Discover Weekly…) starts with "The source renews itself" on. */
-    internal fun withAutoFollows(job: SyncJob): SyncJob =
-        if (job.mirrorRemovals && !job.archive && !job.followsChanges && job.linkedJobId == null && sourceRenews(job)) job.copy(followsChanges = true) else job
+    /**
+     * A new sync that mirrors a Spotify-made playlist or a chart starts with "The source renews itself" on
+     * ([com.xlollx.songport.sync.ChangingPlaylists.autoFollows]), unless the form said "follows" itself.
+     */
+    internal fun withAutoFollows(job: SyncJob, form: Map<String, String> = emptyMap()): SyncJob =
+        if ("follows" !in form && job.mirrorRemovals && !job.archive && !job.followsChanges && job.linkedJobId == null &&
+            com.xlollx.songport.sync.ChangingPlaylists.autoFollows(job.source.provider.substringBefore('@'), job.source.playlistId)) job.copy(followsChanges = true) else job
 
     internal fun sourceRenews(job: SyncJob): Boolean =
         com.xlollx.songport.sync.ChangingPlaylists.renewsItself(job.source.provider.substringBefore('@'), job.source.playlistId, job.source.playlistName)
@@ -1150,7 +1154,7 @@ if (location.hash.length > 1) location.replace('/callback?' + location.hash.subs
                     "preview" -> startPreview(r, job)
                     // After a run stopped by the target's size check: the user says the smaller target is real.
                     // Or by a big change whose copy of the destination could not be made: the user goes ahead without it.
-                    "run-anyway" -> { env.store.confirmTargetShrink(job.id); com.xlollx.songport.sync.DestinationCopies.confirmWithoutCopy(env, job.id); runner.start(job); redirect(r.ex, back) }
+                    "run-anyway" -> { Api.confirmAnyway(env, job); runner.start(job); redirect(r.ex, back) }
                     "stop" -> { SyncState.stop(job.id); redirect(r.ex, back) }
                     "pause" -> { SyncState.pause(job.id); redirect(r.ex, back) }
                     "resume" -> { SyncState.resume(job.id); redirect(r.ex, back) }
@@ -1330,7 +1334,7 @@ ${changesFields(null)}${ratingsField(null, src, dst)}${pairFields(null)}${matchi
             source = PlaylistRef(src.id, srcId, srcName),
             target = PlaylistRef(dst.id, dstId, dstName),
             schedule = runCatching { Schedule.valueOf(r.form["schedule"].orEmpty()) }.getOrDefault(Schedule.MANUAL),
-        ).let { withAutoFollows(withMatching(withRatings(withChanges(withTiming(it, r), r), r), r.form)) }
+        ).let { withAutoFollows(withMatching(withRatings(withChanges(withTiming(it, r), r), r), r.form), r.form) }
             .let { j -> runCatching { pairing(j, r.form["twoWay"] == "on", r.form["twoWay"] == "on" && r.form["twoWayRemovals"] == "on") }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") } }
         val warning = conflictWarning(job)
         env.store.upsertJob(job)

@@ -76,11 +76,13 @@ object PathMatch {
 
     /**
      * True when [a] and [b] end the same way: as many parts as the shorter one has, up to [PARTS],
-     * and at least the file and its folder (a bare file name says too little: "01 Intro.mp3").
+     * and at least the file and its folder (a bare file name says too little: "01 Intro.mp3"). A
+     * [generic] name ("CD1/01.mp3", "Greatest Hits/01 Intro.mp3") needs all [PARTS]: every disc has one.
      */
     fun same(a: List<String>, b: List<String>): Boolean {
         val need = minOf(PARTS, a.size, b.size)
         if (need < 2) return false
+        if (need < PARTS && generic(a.last())) return false
         for (i in 1..need) if (a[a.size - i] != b[b.size - i]) return false
         return true
     }

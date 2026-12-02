@@ -82,10 +82,10 @@ internal fun timed(job: SyncJob, b: JsonObject): SyncJob {
     return Timing.apply(job, minutes, at ?: job.at, chosen)
 }
 
-/** A new sync that mirrors a source which renews itself (daylist, Blend, Discover Weekly…) follows its new versions, unless the request said otherwise. */
+/** A new sync that mirrors a Spotify-made playlist or a chart follows its new versions, unless the request said otherwise. */
 internal fun autoFollows(job: SyncJob): SyncJob =
     if (job.mirrorRemovals && !job.archive && !job.followsChanges && job.linkedJobId == null && job.radio == null &&
-        com.xlollx.songport.sync.ChangingPlaylists.renewsItself(job.source.provider.substringBefore('@'), job.source.playlistId, job.source.playlistName)) job.copy(followsChanges = true) else job
+        com.xlollx.songport.sync.ChangingPlaylists.autoFollows(job.source.provider.substringBefore('@'), job.source.playlistId)) job.copy(followsChanges = true) else job
 
 /** [job] with what [b] says of the changes: "changes" (add, mirror, archive) and "follows", or the GET's own booleans. */
 internal fun changed(job: SyncJob, b: JsonObject): SyncJob {
