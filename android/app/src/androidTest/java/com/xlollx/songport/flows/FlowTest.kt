@@ -473,13 +473,13 @@ abstract class FlowTest {
         val box = node.boundsInRoot
         // On its side (and on a tablet) the tabs are a rail at the left: nothing lies over the end of the page.
         val barTop = tabs.takeIf { t -> t.map { it.boundsInRoot.top }.distinct().size == 1 }?.minOfOrNull { it.boundsInRoot.top }?.takeIf { box.bottom > it }
-        // A floating button: something to tap outside the scroller, over the lower half of the node
-        // (not a sheet's scrim, which lies under the whole page).
+        // A floating button: something to tap outside the scroller, over the node down to its lower edge
+        // (not a sheet's scrim, which lies under the whole page; a button centred on the same line counts).
         val page = scroller.boundsInRoot
         val floating = compose.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { f ->
             val b = f.boundsInRoot
             topOf(f).id == root && f.id != node.id && !inside(f, scroller) && !inside(node, f) &&
-                b.overlaps(box) && b.center.y > box.center.y &&
+                b.overlaps(box) && b.bottom >= box.bottom && b.center.y >= box.center.y &&
                 !(b.left <= page.left && b.top <= page.top && b.right >= page.right && b.bottom >= page.bottom)
         }.map { it.boundsInRoot.top }
         val top = (listOfNotNull(barTop) + floating).minOrNull() ?: return
