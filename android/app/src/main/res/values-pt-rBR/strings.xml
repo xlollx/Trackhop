@@ -3868,6 +3868,12 @@
     <string name="wanted_folder_stop">Parar de salvar nesta pasta</string>
     <string name="wanted_send_server">Enviar para o meu servidor Trackhop</string>
     <string name="wanted_send_server_desc">Depois de cada sincronização, envia também esta lista ao seu servidor Trackhop, que a salva na própria pasta.</string>
+    <string name="log_send_server">Enviar para o meu servidor</string>
+    <string name="log_send_server_sending">Enviando…</string>
+    <string name="log_send_server_done">Registro enviado ao seu servidor.</string>
+    <string name="log_send_server_failed">Não foi possível enviar o registro: %1$s</string>
+    <string name="log_send_server_auto">Enviar o registro após uma sincronização com falha</string>
+    <string name="log_send_server_auto_desc">Quando uma sincronização falha, envia também o registro do app (sem tokens nem endereços) ao seu servidor Trackhop, que o guarda por alguns dias.</string>
     <string name="wanted_folder_lost">A pasta não está mais acessível: foi apagada ou o Trackhop perdeu o acesso. Escolha-a de novo. Suas sincronizações não são afetadas.</string>
     <string name="wanted_folder_foreign">Deixado como está, o Trackhop não o criou: %1$s. Renomeie ou remova e ele será escrito.</string>
     <string name="wanted_folder_failed">Não foi possível salvar a lista na pasta: %1$s</string>

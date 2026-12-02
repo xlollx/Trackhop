@@ -3733,6 +3733,12 @@
     <string name="wanted_folder_stop">このフォルダへの保存をやめる</string>
     <string name="wanted_send_server">自分の Trackhop サーバーに送る</string>
     <string name="wanted_send_server_desc">同期のたびに、このリストを Trackhop サーバーにも送り、サーバー側のフォルダに保存します。</string>
+    <string name="log_send_server">自分のサーバーに送信</string>
+    <string name="log_send_server_sending">送信中…</string>
+    <string name="log_send_server_done">ログをサーバーに送信しました。</string>
+    <string name="log_send_server_failed">ログを送信できませんでした: %1$s</string>
+    <string name="log_send_server_auto">同期失敗後にログを送信</string>
+    <string name="log_send_server_auto_desc">同期が失敗したとき、アプリのログ（トークンやアドレスは除去済み）をあなたの Trackhop サーバーにも送信します。サーバーは数日間保管します。</string>
     <string name="wanted_folder_lost">フォルダにアクセスできません。削除されたか、Trackhop がアクセス権を失いました。もう一度選んでください。同期には影響しません。</string>
     <string name="wanted_folder_foreign">手を付けませんでした(Trackhop が作ったものではありません):%1$s。名前を変えるか削除すると書き込まれます。</string>
     <string name="wanted_folder_failed">リストをフォルダに保存できませんでした:%1$s</string>
