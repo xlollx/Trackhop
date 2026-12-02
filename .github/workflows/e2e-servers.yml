@@ -52,7 +52,8 @@ jobs:
 
       - name: Start ${{ matrix.server }}
         run: |
-          ffmpeg -version | head -1 || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
+          set -o pipefail
+          command -v ffmpeg >/dev/null || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
           export SONGPORT_IT_${{ matrix.image_var }}_IMAGE='${{ matrix.image }}'
           scripts/live_servers.sh up ${{ matrix.server }} | tee "$RUNNER_TEMP/env.sh"
           # The server's address and account for the next steps.
