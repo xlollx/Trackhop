@@ -13,6 +13,7 @@ import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.platform.Env
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 
 /**
  * osu! through its official API v2 (https://osu.ppy.sh/docs), as a read-only source of the Games
@@ -102,7 +103,7 @@ class OsuProvider(override val slot: String = "") : CredentialsProvider() {
                 while (offset < MAX_ITEMS) {
                     val items = api(ctx, "/users/$uid/beatmapsets/$playlistId?limit=$PAGE&offset=$offset").arr
                     // Most played lists beatmaps with their set inside: the set is the song.
-                    items.mapNotNullTo(sets) { if (playlistId == MOST_PLAYED) it["beatmapset"] else it }
+                    items.mapNotNullTo(sets) { if (playlistId == MOST_PLAYED) it["beatmapset"]?.takeIf { s -> s is JsonObject } else it }
                     if (items.size < PAGE) break
                     offset += items.size
                 }
