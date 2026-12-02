@@ -135,16 +135,19 @@ object ChartsProvider : MusicProvider {
             .sortedWith(compareBy({ it.first != DEEZER_WORLDWIDE && !it.second.endsWith(" " + Locale("", mine.uppercase()).getDisplayCountry(Locale.ENGLISH)) }, { it.first != DEEZER_WORLDWIDE }, { it.second }))
             .map { (id, title) -> Playlist(DEEZER + id, ctx.text("charts_deezer_name", title), 100) }
         val lists = appleCharts(ctx).map { Playlist(APPLE_LIST + it.id, ctx.text("charts_apple_list_name", it.name), -1) }
+        // Spotify's own charts, where the build has the Spotify (web) session and the person turned them on.
+        val spotify = SpotifyCharts.playlists(ctx, mine)
         // The user's own country first on both, then Deezer's worldwide chart: what most will want.
         // Apple's daily and city charts after them, where there is a token to ask for them.
-        return apple.take(1) + deezer.take(2) + lists + apple.drop(1) + deezer.drop(2)
+        return apple.take(1) + deezer.take(2) + lists + spotify + apple.drop(1) + deezer.drop(2)
     }
 
     override fun canRead(ctx: Env, playlistId: String) =
-        playlistId.startsWith(APPLE) || playlistId.startsWith(DEEZER) || (playlistId.startsWith(APPLE_LIST) && hasAppleLists(ctx))
+        (SpotifyCharts.isChart(playlistId) && SpotifyCharts.reader != null) || playlistId.startsWith(APPLE) || playlistId.startsWith(DEEZER) || (playlistId.startsWith(APPLE_LIST) && hasAppleLists(ctx))
 
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = when {
         playlistId.startsWith(APPLE) -> Playlist(playlistId, ctx.text("charts_apple_name", countryName(playlistId.removePrefix(APPLE))), 100)
+        SpotifyCharts.isChart(playlistId) -> Playlist(playlistId, ctx.text("charts_spotify_name", SpotifyCharts.nameOf(playlistId)), -1)
         playlistId.startsWith(DEEZER) -> {
             val id = playlistId.removePrefix(DEEZER)
             val title = runCatching { deezerCharts().firstOrNull { it.first == id }?.second }.getOrNull() ?: "Top"
@@ -164,6 +167,8 @@ object ChartsProvider : MusicProvider {
         playlistId.removePrefix(APPLE_LIST).also { require(it.matches(Regex("""pl\.[A-Za-z0-9-]+"""))) { "playlist" } }
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = when {
+        // Spotify's own ids (trackUri): a sync into Spotify is exact, the others match by name as usual.
+        SpotifyCharts.isChart(playlistId) -> SpotifyCharts.tracks(ctx, playlistId).tracks
         playlistId.startsWith(APPLE) -> appleTop(ctx, playlistId.removePrefix(APPLE))
         playlistId.startsWith(DEEZER) -> deezerTop(ctx, playlistId.removePrefix(DEEZER))
         // A catalogue playlist, read by the Apple Music connector with the developer token: ISRC, album and length come with it.
