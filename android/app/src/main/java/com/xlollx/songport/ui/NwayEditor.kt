@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Speaker
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -395,7 +396,7 @@ const val NEW_SYNC_MULTI_TAG = "new-sync-multi"
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NewSyncChooser(onDismiss: () -> Unit, onClassic: () -> Unit, onMulti: () -> Unit) {
+fun NewSyncChooser(onDismiss: () -> Unit, onClassic: () -> Unit, onMulti: (() -> Unit)?, onAlexa: (() -> Unit)? = null) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             Text(
@@ -403,7 +404,8 @@ fun NewSyncChooser(onDismiss: () -> Unit, onClassic: () -> Unit, onMulti: () -> 
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).semantics { heading() },
             )
             PrefRow(Icons.AutoMirrored.Filled.QueueMusic, stringResource(R.string.new_sync_classic), stringResource(R.string.new_sync_classic_desc), Modifier.testTag(NEW_SYNC_CLASSIC_TAG), onClick = onClassic)
-            PrefRow(Icons.Filled.Hub, stringResource(R.string.new_sync_multi), stringResource(R.string.new_sync_multi_desc), Modifier.testTag(NEW_SYNC_MULTI_TAG), badge = { StatusPill(stringResource(R.string.beta), Tone.Neutral) }, onClick = onMulti)
+            if (onMulti != null) PrefRow(Icons.Filled.Hub, stringResource(R.string.new_sync_multi), stringResource(R.string.new_sync_multi_desc), Modifier.testTag(NEW_SYNC_MULTI_TAG), badge = { StatusPill(stringResource(R.string.beta), Tone.Neutral) }, onClick = onMulti)
+            if (onAlexa != null) PrefRow(Icons.Filled.Speaker, stringResource(R.string.new_sync_alexa), stringResource(R.string.new_sync_alexa_desc), Modifier.testTag(NEW_SYNC_ALEXA_TAG), onClick = onAlexa)
         }
     }
 }

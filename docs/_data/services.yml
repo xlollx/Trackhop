@@ -323,6 +323,24 @@ rows:
     ja: '公式: 自分の無料 Jamendo アプリ（クライアント ID とシークレット）。Creative Commons の音楽のみ、お気に入りを追加、プレイリストの書き込みなし'
     ko: '공식: 무료 Jamendo 앱 직접 등록(클라이언트 ID와 시크릿). Creative Commons 음악만, 즐겨찾기 추가, 플레이리스트 쓰기 없음'
     zh: 官方：你自己的免费 Jamendo 应用（client ID 和 secret）；仅限 Creative Commons 音乐，可添加收藏，不写入播放列表
+- name: Audius
+  group: streaming
+  read: 'yes'
+  write: 'yes'
+  remove: 'yes'
+  how:
+    en: 'Official: "Log in with Audius" with your own free API key, no secret'
+    it: 'Ufficiale: "Log in with Audius" con la tua chiave API gratuita, senza segreto'
+    es: 'Oficial: "Log in with Audius" con tu propia clave de API gratuita, sin secreto'
+    pt: 'Oficial: "Log in with Audius" com sua própria chave de API gratuita, sem segredo'
+    fr: 'Officiel : "Log in with Audius" avec votre propre clé d''API gratuite, sans secret'
+    de: 'Offiziell: "Log in with Audius" mit deinem eigenen kostenlosen API-Schlüssel, ohne Secret'
+    pl: 'Oficjalnie: "Log in with Audius" z własnym darmowym kluczem API, bez sekretu'
+    ru: 'Официально: "Log in with Audius" с вашим бесплатным ключом API, без секрета'
+    tr: 'Resmi: kendi ücretsiz API anahtarınızla "Log in with Audius", sır yok'
+    ja: '公式: 自分の無料 API キーで「Log in with Audius」、シークレット不要'
+    ko: '공식: 무료 API 키로 "Log in with Audius", 시크릿 없음'
+    zh: 官方：用你自己的免费 API 密钥“Log in with Audius”，无需 secret
   where: all
 - name: Deezer
   group: streaming
@@ -440,6 +458,38 @@ rows:
     ja: ベータ
     ko: 베타
     zh: 测试版
+- name: Synology Audio Station
+  group: servers
+  read: 'yes'
+  write: 'yes'
+  remove: 'yes'
+  how:
+    en: Your NAS address with the DSM port, your DSM user name and password (no 2-step verification on that account)
+    it: L'indirizzo del NAS con la porta di DSM, nome utente e password di DSM (senza verifica in due passaggi su quell'account)
+    es: La dirección del NAS con el puerto de DSM, tu usuario y contraseña de DSM (sin verificación en dos pasos en esa cuenta)
+    pt: O endereço do NAS com a porta do DSM, seu usuário e senha do DSM (sem verificação em duas etapas nessa conta)
+    fr: L’adresse du NAS avec le port de DSM, votre nom d’utilisateur et mot de passe DSM (sans validation en deux étapes sur ce compte)
+    de: NAS-Adresse mit DSM-Port, DSM-Benutzername und -Passwort (ohne Zwei-Faktor-Authentifizierung für dieses Konto)
+    pl: Adres NAS z portem DSM, nazwa użytkownika i hasło DSM (bez weryfikacji dwuetapowej na tym koncie)
+    ru: Адрес NAS с портом DSM, имя пользователя и пароль DSM (без двухэтапной проверки для этой записи)
+    tr: DSM bağlantı noktalı NAS adresi, DSM kullanıcı adı ve şifresi (o hesapta iki adımlı doğrulama olmadan)
+    ja: DSM ポート付きの NAS アドレス、DSM のユーザー名とパスワード（そのアカウントは 2 段階認証なし）
+    ko: DSM 포트가 포함된 NAS 주소, DSM 사용자 이름과 비밀번호(해당 계정은 2단계 인증 없이)
+    zh: 带 DSM 端口的 NAS 地址、DSM 用户名和密码（该账户不启用两步验证）
+  where: all
+  extra:
+    en: experimental
+    it: sperimentale
+    es: experimental
+    pt: experimental
+    fr: expérimental
+    de: experimentell
+    pl: eksperymentalne
+    ru: экспериментально
+    tr: deneysel
+    ja: 試験的
+    ko: 실험적
+    zh: 实验性
 - name: Emby
   group: servers
   read: 'yes'

@@ -35,4 +35,6 @@
     <string name="bridge_setlist_add">Adicionar a uma playlist</string>
     <string name="bridge_setlist_make">Criar uma playlist</string>
     <string name="bridge_setlist_cancel">Cancelar</string>
+    <string name="webview_old_notice">Seu Android System WebView/Chrome pode estar desatualizado (versão %1$s). Alguns logins pela web podem não funcionar até você atualizá-lo.</string>
+    <string name="webview_old_update">Atualizar na Play Store</string>
 </resources>

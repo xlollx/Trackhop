@@ -123,6 +123,7 @@ internal fun matching(job: SyncJob, b: JsonObject): SyncJob {
     p.flag("sameAlbum")?.let { policy = policy.copy(sameAlbum = it) }
     p.flag("studioOnly")?.let { policy = policy.copy(studioOnly = it) }
     p.flag("artistNamesCanDiffer")?.let { policy = policy.copy(artistsMayDiffer = it) }
+    p.flag("explicitOnly")?.let { policy = policy.copy(explicitOnly = it) }
     return j.copy(policy = policy)
 }
 
@@ -509,5 +510,6 @@ internal fun matched(job: SyncJob, b: JsonObject): SyncJob {
     m.flag("sameAlbum")?.let { p = p.copy(sameAlbum = it) }
     m.flag("studioOnly")?.let { p = p.copy(studioOnly = it) }
     m.flag("artistNamesCanDiffer")?.let { p = p.copy(artistsMayDiffer = it) }
+    m.flag("explicitOnly")?.let { p = p.copy(explicitOnly = it) }
     return job.copy(policy = p)
 }

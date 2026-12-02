@@ -4,6 +4,7 @@ import com.xlollx.songport.platform.BuildDefaults
 import com.xlollx.songport.providers.DeezerProvider
 import com.xlollx.songport.providers.EmbyProvider
 import com.xlollx.songport.providers.KoelProvider
+import com.xlollx.songport.providers.SynologyProvider
 import com.xlollx.songport.providers.JellyfinProvider
 import com.xlollx.songport.providers.LastFmProvider
 import com.xlollx.songport.providers.ListenBrainzProvider
@@ -58,12 +59,15 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         Factory(DeezerProvider.SERVICE) { DeezerProvider(it) },
         Factory(DeezerWebServerProvider.SERVICE) { DeezerWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(com.xlollx.songport.providers.JamendoProvider.SERVICE) { com.xlollx.songport.providers.JamendoProvider(it) },
+        Factory(com.xlollx.songport.providers.AudiusProvider.SERVICE) { com.xlollx.songport.providers.AudiusProvider(it) },
         Factory(LiveOneWebServerProvider.SERVICE) { LiveOneWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(AnghamiWebServerProvider.SERVICE) { AnghamiWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(QobuzWebServerProvider.SERVICE) { QobuzWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(GaanaWebServerProvider.SERVICE) { GaanaWebServerProvider(it) }.takeUnless { officialOnly },
+        Factory(TunefindWebServerProvider.SERVICE) { TunefindWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(SubsonicProvider.SERVICE) { SubsonicProvider(it) },
         Factory(KoelProvider.SERVICE) { KoelProvider(it) },
+        Factory(SynologyProvider.SERVICE) { SynologyProvider(it) },
         Factory(JellyfinProvider.SERVICE) { JellyfinProvider(it) },
         Factory(EmbyProvider.SERVICE) { EmbyProvider(it) },
         Factory(PlexProvider.SERVICE) { PlexProvider(it) },
@@ -88,6 +92,7 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         QqMusicProvider.takeUnless { officialOnly },
         JioSaavnProvider.takeUnless { officialOnly },
         GaanaProvider.takeUnless { officialOnly },
+        com.xlollx.songport.providers.TunefindProvider.takeUnless { officialOnly },
     ),
 )
 
