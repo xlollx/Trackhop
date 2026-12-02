@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.webkit.WebView
-import com.xlollx.songport.shared.WebViewAge
 
 /** The system WebView in use, for the "may be outdated" notice of the sign-in screen (same rule as the app's). */
 object WebViewInfo {
