@@ -93,12 +93,12 @@ class ServiceCatalogTest {
         val all = ServiceCatalog.sections(families, null, "IT", "it")
         val servers = all.first { it.category == Category.SERVER }
         assertEquals(ServiceCatalog.PREVIEW, servers.families.size)
-        assertEquals(8, servers.total)
+        assertEquals(9, servers.total)
         assertTrue(servers.more)
         val listening = all.first { it.category == Category.LISTENING }
         assertFalse(listening.more)
         // A chip: the whole category.
-        assertEquals(8, ServiceCatalog.sections(families, Category.SERVER, "IT", "it").single().families.size)
+        assertEquals(9, ServiceCatalog.sections(families, Category.SERVER, "IT", "it").single().families.size)
     }
 
     @Test fun aReadOnlyServiceCannotBeATarget() {
