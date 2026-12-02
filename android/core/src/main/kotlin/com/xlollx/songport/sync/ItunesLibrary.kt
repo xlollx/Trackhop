@@ -52,7 +52,10 @@ class ItunesLibrary private constructor(
      * [location] where its file is (a `file://` address), for matching by path (#103); [computedRating]
      * the stars iTunes derived for a song nobody rated (#80, see [Track.computedRating]).
      */
-    class Info(val title: String, val artist: String, val album: String, val durationMs: Long, val rating: Int = 0, val albumRating: Int = 0, val location: String? = null, val computedRating: Int = 0)
+    class Info(val title: String, val artist: String, val album: String, val durationMs: Long, val rating: Int = 0, val albumRating: Int = 0, val location: String? = null, val computedRating: Int = 0,
+        /** What the filters of [LibraryFilter] look at (#92); empty or 0 when the file does not say. [addedDay] is days since 1970-01-01. */
+        val genre: String = "", val year: Int = 0, val playCount: Int = 0, val addedDay: Int = 0, val composer: String = "", val bpm: Int = 0,
+    )
 
     enum class Kind {
         /** A playlist made by the person. */
@@ -100,6 +103,22 @@ class ItunesLibrary private constructor(
      */
     fun asOneList(): List<Track> =
         choices.singleOrNull()?.takeIf { !isLibrary && it.size > 0 }?.let(::tracksOf) ?: tracks.values.map(::track)
+
+    /** The songs that pass [f] (#92), in the file's order; [today] is the day "added in the last months" counts back from. */
+    fun filter(f: LibraryFilter, today: Int = LibraryFilter.today()): List<Track> = f.apply(tracks.values, today).map(::track)
+
+    /** What [filter] would give, without making the tracks: how many songs, and up to [examples] of them as "Artist – Title" (the live count of the filter card). */
+    fun preview(f: LibraryFilter, examples: Int = 3, today: Int = LibraryFilter.today()): Pair<Int, List<String>> =
+        f.apply(tracks.values, today).let { hit -> hit.size to hit.take(examples).map { if (it.artist.isEmpty()) it.title else "${it.artist} – ${it.title}" } }
+
+    /** The genres of the file with how many songs each has, the biggest first (the chips of the filter card). */
+    fun genres(): List<Pair<String, Int>> =
+        tracks.values.filter { it.genre.isNotEmpty() }.groupBy { it.genre.lowercase() }.values
+            .map { it.groupingBy { i -> i.genre }.eachCount().maxByOrNull { e -> e.value }!!.key to it.size }
+            .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first.lowercase() })
+
+    /** The earliest and latest year in the file, or null when no song has one (the hint of the year fields). */
+    fun years(): IntRange? = tracks.values.map { it.year }.filter { it > 0 }.let { if (it.isEmpty()) null else it.min()..it.max() }
 
     private fun track(i: Info) = CsvCodec.withStableId(
         Track(id = "", title = i.title, artists = CsvCodec.splitArtists(i.artist), album = i.album, durationMs = i.durationMs, rating = i.rating, albumRating = i.albumRating, path = i.location, computedRating = i.computedRating),
@@ -215,6 +234,12 @@ class ItunesLibrary private constructor(
                 location = f["Location"]?.trim()?.takeIf { it.startsWith("file:", ignoreCase = true) },
                 // Unrated by hand: the stars iTunes shows hollow (from the album), else the album's own (#80).
                 computedRating = if (rating > 0) 0 else stars(f["Rating"]).takeIf { it > 0 && f["Rating Computed"] == "true" } ?: albumRating,
+                genre = f["Genre"].orEmpty().trim().intern(),
+                year = f["Year"]?.trim()?.toIntOrNull()?.takeIf { it in 1..9999 } ?: 0,
+                playCount = f["Play Count"]?.trim()?.toIntOrNull()?.coerceAtLeast(0) ?: 0,
+                addedDay = LibraryFilter.dayOf(f["Date Added"]),
+                composer = f["Composer"].orEmpty().trim(),
+                bpm = f["BPM"]?.trim()?.toIntOrNull()?.coerceAtLeast(0) ?: 0,
             )
         }
 

@@ -52,6 +52,8 @@ data class TrackDto(
     val available: Boolean? = null,
     /** The recording's ISRC where the service gives it (Deezer): the matching uses it first. */
     val isrc: String? = null,
+    /** Addresses of the same song on other services (Tunefind's store links): a hint for the matching. */
+    val links: List<String> = emptyList(),
 )
 
 /** What a service ranks highest for the user: the songs and the artists' names, the first ones first. No counts. */

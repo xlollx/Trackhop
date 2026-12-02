@@ -11,7 +11,7 @@ import org.junit.Test
 class ServiceCatalogTest {
     private val services: List<MusicProvider> = listOf(
         SpotifyProvider(), AppleMusicProvider(), YouTubeProvider(), TidalProvider(), DeezerProvider(),
-        SubsonicProvider(), KoelProvider(), JellyfinProvider(), EmbyProvider(), PlexProvider(), LyrionProvider(), MopidyProvider(),
+        SubsonicProvider(), KoelProvider(), SynologyProvider(), JellyfinProvider(), EmbyProvider(), PlexProvider(), LyrionProvider(), MopidyProvider(),
         LastFmProvider(), ListenBrainzProvider(), LocalFilesProvider, ChartsProvider, NeteaseProvider, QqMusicProvider, AnghamiProvider, GaanaProvider,
     )
     private val families = ServiceCatalog.families(services)
@@ -88,12 +88,12 @@ class ServiceCatalogTest {
         val all = ServiceCatalog.sections(families, null, "IT", "it")
         val servers = all.first { it.category == Category.SERVER }
         assertEquals(ServiceCatalog.PREVIEW, servers.families.size)
-        assertEquals(7, servers.total)
+        assertEquals(8, servers.total)
         assertTrue(servers.more)
         val listening = all.first { it.category == Category.LISTENING }
         assertFalse(listening.more)
         // A chip: the whole category.
-        assertEquals(7, ServiceCatalog.sections(families, Category.SERVER, "IT", "it").single().families.size)
+        assertEquals(8, ServiceCatalog.sections(families, Category.SERVER, "IT", "it").single().families.size)
     }
 
     @Test fun aReadOnlyServiceCannotBeATarget() {

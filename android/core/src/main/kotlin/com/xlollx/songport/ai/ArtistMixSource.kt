@@ -168,7 +168,9 @@ object ArtistMixSource {
         val ranked = ArtistMix.rankSimilar(lists, seeds.map { it.mbid }.toSet())
         // The candidate list is longer than asked: some tracks will not be on the service.
         val want = (request.count * 3 + 1) / 2
-        val chosen = ArtistMix.pickArtists(ranked, ArtistMix.similarNeeded(want, seeds.size, leaning), leaning, random)
+        // Settings › Blocklist: a blocked artist is never one of the similar ones, and no blocked song is proposed.
+        val block = com.xlollx.songport.sync.Blocklist.checker(ctx.store.data.settings)
+        val chosen = ArtistMix.pickArtists(ranked.filterNot { block.blocks(Track("", "", listOf(it.name))) }, ArtistMix.similarNeeded(want, seeds.size, leaning), leaning, random)
 
         val token = listenBrainzToken(ctx)
         val everyone = seeds + chosen
@@ -183,7 +185,7 @@ object ArtistMixSource {
         if (skipped > 0) ctx.log("mix", "no popular recordings for $skipped of ${everyone.size} artists${if (token == null) " (anonymous)" else ""}")
         val seedPools = pools.take(seeds.size).filter { it.tracks.isNotEmpty() }
         val similarPools = pools.drop(seeds.size).filter { it.tracks.isNotEmpty() }
-        val tracks = ArtistMix.mix(seedPools, similarPools, want, leaning, random, request.exclude)
+        val tracks = ArtistMix.mix(seedPools, similarPools, want, leaning, random, request.exclude).filterNot { block.blocks(it) }
         if (tracks.isEmpty()) throw ProviderException(ctx.text("lb_nothing"))
         return Result(tracks, unknown, seeds)
     }
@@ -200,6 +202,7 @@ object ArtistMixSource {
         val found = ArrayList<Track>()
         val missing = ArrayList<Track>()
         var alreadyThere = 0
+        var blocked = 0
         var next = 0
         while (found.size < count && next < candidates.size) {
             val need = count - found.size
@@ -209,8 +212,9 @@ object ArtistMixSource {
             found += r.found.take(need)
             missing += r.missing
             alreadyThere += r.alreadyThere
+            blocked += r.blocked
         }
         onProgress(found.size, count)
-        return AiMatch.Result(found, missing, alreadyThere)
+        return AiMatch.Result(found, missing, alreadyThere, blocked)
     }
 }

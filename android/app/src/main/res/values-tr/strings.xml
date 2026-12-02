@@ -1224,7 +1224,7 @@
     <string name="help_enabled_body">Kapalıyken zamanlama duraklar ve senkronizasyon Tümünü senkronize et, widget ve kutucuk dışında kalır. Yine de ▶ Şimdi çalıştır ile başlatabilirsiniz.</string>
     <string name="help_strictness_body">Trackhop\'un bir parçayı kendi başına eklemeden önce ne kadar emin olması gerektiği. Katı, otomatik olarak daha az ekler ve size daha çok sorar; Esnek daha çok ekler, ama yanlış sürüm riski daha yüksektir.</string>
     <string name="help_strictness_example">Remikslerden oluşan bir çalma listesinde Katı, radyo sürümünü seçmekten kaçınır.</string>
-    <string name="help_explicit_body">Bir servis parçanın müstehcen olup olmadığını belirttiğinde Trackhop seçtiğiniz sürümü tercih eder. Bu bir tercihtir, filtre değil: yalnızca diğer sürüm varsa o kullanılır.</string>
+    <string name="help_explicit_body">Bir servis parçanın müstehcen olup olmadığını belirttiğinde Trackhop seçtiğiniz sürümü tercih eder. Bu bir tercihtir, filtre değil: yalnızca diğer sürüm varsa o kullanılır. Filtre olması için “Yalnızca bu sürüm”ü açın: diğer sürüm hiç eklenmez, hedefte yalnızca o sürümü olan bir parça atlanır ve raporda belirtilir.</string>
     <string name="help_same_album_body">Kaynaktaki albümün aynısını güçlü biçimde tercih eder. Single veya derleme sürümü yanlış olacaksa açın.</string>
     <string name="help_same_album_example">Canlı albümden bir parça canlı kalır, stüdyo single\'ıyla değiştirilmez.</string>
     <string name="help_preview_body">Bir çalıştırmanın ne yapacağını hiçbir şeyi değiştirmeden gösterir. Bunun için eksik her parçayı hedefte arar; bu biraz sürebilir ve YouTube\'da kota harcar. Yoksayıldı, yoksaymayı seçtiğiniz parçaları sayar.</string>
@@ -1509,6 +1509,17 @@
     <string name="provider_note_koel">Koel sunucunuz, konuştuğu Subsonic API üzerinden. Kayıt yok, kota yok. Favoriler beğenilen şarkılar sayılır. Yeni: henüz az sayıda sunucuda denendi.</string>
     <string name="login_hint_koel">Koel sunucunuzun adresini girin (tarayıcıda açtığınız adres, örneğin https://koel.example.com). Kullanıcı adı olarak Koel e-postanızı, API anahtarı olarak Koel profilinizdeki (Profil › Subsonic) Subsonic API anahtarını kullanın; Koel şifrenizi değil. Anahtar hiçbir zaman olduğu gibi gönderilmez: her istek tuzlanmış bir özet kullanır.</string>
     <string name="koel_signin_refused">Koel oturum açmayı reddetti. Kullanıcı adı olarak Koel e-postanızı, anahtar olarak Koel profilinizdeki (Profil › Subsonic) Subsonic API anahtarını kullanın; Koel şifrenizi değil.</string>
+    <string name="experimental">deneysel</string>
+    <string name="experimental_note">Deneysel bağlayıcı: Synology’nin belgelemediği bir arayüz kullanır; bu yüzden her NAS’ta veya DSM sürümünde çalışmayabilir, özellikle çalma listesi yazma. Önce bir deneme listesinde dene ve ne olduğunu bildir.</string>
+    <string name="provider_note_synology">Synology NAS’ınız Audio Station üzerinden: çalma listeleri okunur ve yazılır. Deneysel: Audio Station’ın web arayüzü Synology tarafından belgelenmemiştir. Kayıt yok, kota yok.</string>
+    <string name="login_hint_synology">NAS adresini DSM bağlantı noktasıyla gir (örneğin https://nas.example.com:5001 veya evde http://192.168.1.20:5000), sonra DSM kullanıcı adını ve şifreni. Audio Station kurulu olmalı ve hesabın kullanma izni olmalı. İki adımlı doğrulama varsa bu hesap için kapat ya da ayrı bir hesap kullan.</string>
+    <string name="synology_err_credentials">Synology oturum açmayı reddetti: DSM kullanıcı adı veya şifre yanlış.</string>
+    <string name="synology_err_account">Synology hesabı reddetti: devre dışı ya da izni yok. DSM’de kontrol et (Denetim Masası › Kullanıcı ve Grup).</string>
+    <string name="synology_err_otp">Bu hesap iki adımlı doğrulama kullanıyor ve Trackhop buna yanıt veremez. Bu hesap için iki adımlı doğrulamayı kapat ya da onsuz ayrı bir hesap kullan.</string>
+    <string name="synology_err_blocked">Synology bu oturum açmayı engelledi (adres ya da uygulama izinli değil). DSM güvenlik ayarlarını ve otomatik engelleme listesini kontrol et.</string>
+    <string name="synology_err_session">DSM oturumu kapattı ve yeniden oturum açma işe yaramadı. Hesabın Audio Station’ı kullanabildiğini kontrol et (Denetim Masası › Uygulama Ayrıcalıkları) ve tekrar dene.</string>
+    <string name="synology_err_api">Audio Station yanıt vermedi. Audio Station’ın NAS’ta kurulu ve çalışır olduğunu ve bu hesabın kullanabildiğini kontrol et (Denetim Masası › Uygulama Ayrıcalıkları).</string>
+    <string name="synology_write_failed">Audio Station çalma listesindeki değişikliği kabul etmedi. Çalma listesi yazma deneyseldir ve DSM sürümünde çalışmayabilir; liste olduğu gibi bırakıldı. Synology’yi yine de kaynak olarak kullanabilirsin.</string>
     <string name="editor_follows">Kaynak kendini yeniliyor (daylist, Blend, Discover Weekly)</string>
     <string name="editor_follows_desc">Kaynak kendiliğinden yeni bir sürümle değişiyorsa açın; örneğin daylist, Blend veya Discover Weekly: hedef her seferinde bu yeni sürüm olur, şarkıların neredeyse hepsi değişse bile, onay gerekmez.</string>
     <string name="timing_every_hours">%1$d saatte bir</string>
@@ -2631,6 +2642,15 @@
     <string name="provider_note_gaana">Herkese açık Gaana çalma listeleri, salt okunur ve giriş yapmadan: listenin bağlantısını (gaana.com/playlist/…) bir eşitlemenin kaynağı olarak yapıştırın. Resmî bir arayüz değildir: site değişirse çalışmayı bırakabilir.</string>
     <string name="gaana_not_public">Bu Gaana çalma listesi gizli ya da yok: yalnızca herkese açık bağlantılar çalışır</string>
     <string name="gaana_changed">Gaana sitesini değiştirdi; Trackhop güncellenmeli</string>
+    <string name="tunefind_label">Tunefind (dizi, film ve oyun şarkıları, resmî değil)</string>
+    <string name="provider_note_tunefind">Bir dizide, sezonda, bölümde, filmde veya oyunda çalan şarkılar, yalnızca okuma ve oturum açmadan: sayfanın bağlantısını (tunefind.com/show/…, /movie/…, /game/…) bir eşitlemenin kaynağı olarak yapıştırın. Tunefind\'in Spotify, Apple Music gibi hizmetlere bağladığı parçalar bu tam bağlantıyla bulunur. Resmî bir arayüz değildir: site değişirse çalışmayı bırakabilir. Trackhop yalnızca yapıştırdığınız sayfayı, yavaşça okur.</string>
+    <string name="tunefind_not_public">Bu Tunefind sayfası herkese açık değil veya yok: bir dizi, sezon, bölüm, film veya oyun bağlantısı yapıştırın</string>
+    <string name="tunefind_blocked">Tunefind isteği reddetti (bot denetimi veya istek sınırı): birkaç dakika sonra tekrar deneyin</string>
+    <string name="tunefind_changed">Tunefind sitesini değiştirdi; Trackhop\'un güncellenmesi gerekiyor</string>
+    <string name="tunefind_web_label">Tunefind (hesap, resmî değil)</string>
+    <string name="provider_note_tunefind_web">Tunefind\'in kendi sayfasında oturum açın, Trackhop sitenin oturumunu kullanır. Resmî bir yol değildir, çalışmayı bırakabilir. Alfa. Yalnızca okuma: favorilediğiniz şarkılar ve takip ettiğiniz yapımların yeni şarkıları, her zamanlanmış eşitlemede güncellenir.</string>
+    <string name="tunefind_favourites">Tunefind\'da favorilediğim şarkılar</string>
+    <string name="tunefind_following">Takip ettiğim yapımların yeni şarkıları</string>
     <string name="provider_note_gaana_web">Gaana\'nın başka uygulamalar için bir arayüzü yok: Gaana\'nın kendi sayfasında giriş yapın, Trackhop sitenin oturumunu kullanır. Resmi bir yol değildir, Gaana\'nın koşullarına aykırıdır, çalışmayı bırakabilir. Alfa. Kendi çalma listeleriniz ve favori şarkılarınız (beğenilen şarkılar olarak), okuma ve yazma; ISRC ile eşleştirme. Giriş tamamlanmazsa, bir bilgisayarın geliştirici araçlarından api.gaana.com\'a giden bir isteği kopyalayın (cURL olarak: adresinde token= bulunur) ve Yapıştır\'ı kullanın.</string>
     <string name="discard_changes_title">Değişikliklerden vazgeçilsin mi?</string>
     <string name="discard_changes_body">Buraya girilenler henüz kaydedilmedi.</string>
@@ -3849,6 +3869,12 @@
     <string name="wanted_folder_stop">Bu klasöre kaydetmeyi durdur</string>
     <string name="wanted_send_server">Trackhop sunucuma gönder</string>
     <string name="wanted_send_server_desc">Her senkronizasyondan sonra bu listeyi Trackhop sunucuna da gönderir; sunucu kendi klasörüne kaydeder.</string>
+    <string name="log_send_server">Sunucuma gönder</string>
+    <string name="log_send_server_sending">Gönderiliyor…</string>
+    <string name="log_send_server_done">Günlük sunucunuza gönderildi.</string>
+    <string name="log_send_server_failed">Günlük gönderilemedi: %1$s</string>
+    <string name="log_send_server_auto">Başarısız eşitlemeden sonra günlüğü gönder</string>
+    <string name="log_send_server_auto_desc">Bir eşitleme başarısız olunca, uygulama günlüğünü (belirteçler ve adresler çıkarılmış) Trackhop sunucunuza da gönderir; sunucu onu birkaç gün saklar.</string>
     <string name="wanted_folder_lost">Klasöre artık ulaşılamıyor: silinmiş ya da Trackhop erişimini kaybetmiş. Yeniden seç. Senkronizasyonların etkilenmez.</string>
     <string name="wanted_folder_foreign">Dokunulmadı, Trackhop oluşturmadı: %1$s. Adını değiştir ya da sil, yazılsın.</string>
     <string name="wanted_folder_failed">Liste klasöre kaydedilemedi: %1$s</string>
@@ -3929,4 +3955,82 @@
     <string name="beatsaber_scoresaber_recent">ScoreSaber: son oyunlar</string>
     <string name="beatsaber_beatleader_top">BeatLeader: en iyi oyunlar</string>
     <string name="beatsaber_beatleader_recent">BeatLeader: son oyunlar</string>
+    <string name="library_filter_title">Kitaplığından çalma listeleri oluştur</string>
+    <string name="library_filter_hint">Şarkıların neye sahip olması gerektiğini seç. Her filtre, istediğin yere eşitleyebileceğin bir çalma listesine dönüşür.</string>
+    <string name="library_filter_genre">Tür</string>
+    <string name="library_filter_year">Yıl</string>
+    <string name="library_filter_from">Başlangıç</string>
+    <string name="library_filter_to">Bitiş</string>
+    <string name="library_filter_rating">En düşük puan</string>
+    <string name="library_filter_any">Herhangi</string>
+    <string name="library_filter_most_played">En çok dinlenenler (kaç tane)</string>
+    <string name="library_filter_min_plays">En az şu kadar dinlenen (kez)</string>
+    <string name="library_filter_added">Son eklenenler (ay)</string>
+    <string name="library_filter_artist">Sanatçı veya besteci şunu içeriyor</string>
+    <string name="library_filter_bpm">BPM</string>
+    <string name="library_filter_matches">Eşleşen şarkılar: %1$s</string>
+    <string name="library_filter_empty">Şarkıları görmek için en az bir filtre belirle</string>
+    <string name="library_filter_no_match">Bu filtrelere uyan şarkı yok</string>
+    <string name="library_filter_examples">Örneğin: %1$s</string>
+    <string name="library_filter_name">Çalma listesi adı</string>
+    <string name="library_filter_add">Bu çalma listesini ekle</string>
+    <string name="library_filter_queue">Eklenecekler (%1$d)</string>
+    <string name="library_filter_remove">Kaldır</string>
+
+    <!-- New sync › Listen on Alexa, and the guide: YouTube Music on Echo devices -->
+    <string name="new_sync_alexa">Alexa\'da dinle</string>
+    <string name="new_sync_alexa_desc">Echo\'nuzun çaldığı bir hizmete, söylemesi kolay bir adla kopyalanan çalma listesi</string>
+    <string name="alexa_title">Alexa\'da dinle</string>
+    <string name="alexa_intro">Alexa, YouTube Music\'i ve bazı diğer hizmetleri çalamaz. Bu, bir çalma listesini Alexa\'nın çalabildiği bir hizmete, söylemesi kolay bir adla kopyalar.</string>
+    <string name="alexa_from">Kaynak</string>
+    <string name="alexa_playlist">Çalma listesi veya beğenilen şarkılar</string>
+    <string name="alexa_to">Şuraya kopyala</string>
+    <string name="alexa_to_hint">Yalnızca Alexa\'nın çaldığı ve zaten bağladığınız hizmetler. Echo\'nuzda hangilerinin olduğu ülkeye bağlıdır: Alexa uygulamasında Ayarlar › Müzik ve Podcast\'ler altında listelenir.</string>
+    <string name="alexa_name">Echo\'daki ad</string>
+    <string name="alexa_name_hint">Kısa, sembolsüz ve emojisiz: söyleyeceğiniz budur.</string>
+    <string name="alexa_name_taken">Bu hizmette aynı adlı bir çalma listesi zaten var. Başka bir ad seçin.</string>
+    <string name="alexa_name_symbols">Alexa semboller, emojiler veya noktalı kısaltmaları yanlış anlayabilir.</string>
+    <string name="alexa_and">and</string>
+    <string name="alexa_name_fallback">My music</string>
+    <string name="alexa_preview">Önizleme</string>
+    <string name="alexa_create">Oluştur ve başlat</string>
+    <string name="alexa_close">Kapat</string>
+    <string name="alexa_preview_intro">Onaylamadan hiçbir şey oluşturulmaz. Şunlar yapılacak:</string>
+    <string name="alexa_preview_from">“%1$s” listesini %2$s hizmetinden oku</string>
+    <string name="alexa_preview_to">%2$s üzerinde yeni “%1$s” çalma listesi oluştur</string>
+    <string name="alexa_preview_keeps">Her gün güncelle, yeni şarkıları ekle (hiçbir şey silinmez). Bunu Eşitlemeler\'den değiştirebilirsiniz.</string>
+    <string name="alexa_preview_say">Sonra Echo\'nuza şunu söyleyin:</string>
+    <string name="alexa_phrase">Alexa, play the playlist %1$s on %2$s</string>
+    <string name="alexa_web_note">%1$s resmî bir arayüzle değil, web sayfası üzerinden erişilir: site değişirse çalışmayı bırakabilir.</string>
+    <string name="alexa_done_started">“%1$s” oluşturuluyor. Eşitlemeler\'de görünür; uzun bir liste birkaç dakika sürer.</string>
+    <string name="alexa_done_link">Önce %1$s hizmetini Alexa uygulamasında (Ayarlar › Müzik ve Podcast\'ler) bir kez Alexa\'ya bağlayın ve isterseniz varsayılan hizmet yapın.</string>
+    <string name="howto_alexa_title">Echo cihazlarında YouTube Music</string>
+    <string name="howto_alexa_summary">Alexa neden çalmıyor ve kolay çözümler</string>
+    <string name="howto_alexa_body">Alexa\'nın YouTube Music becerisi yok ve YouTube Music de Alexa\'ya kapı açmıyor: bu iki şirketin arasında, Trackhop değiştiremez. Çalışan yollar aşağıda.\n# En iyisi: aynı çalma listesi, Alexa\'nın çaldığı bir hizmette\n• Alexa Spotify\'ı, Amazon Music\'i ve bazı ülkelerde Apple Music ile Deezer\'ı çalar. Echo\'nuzun ülkesi belirler: Alexa uygulamasında Ayarlar › Müzik ve Podcast\'ler altında listelenir.\n• Trackhop\'ta: Eşitlemeler › Yeni eşitleme › Alexa\'da dinle. Çalma listesini (veya beğenilen şarkıları), hizmeti ve söylemesi kolay bir adı seçin. Önce bir önizleme gelir.\n• Alexa uygulamasında bu hizmeti bir kez bağlayın ve isterseniz varsayılan müzik hizmeti yapın.\n• Sonra şunu söyleyin: “Alexa, play the playlist &lt;ad&gt; on Spotify.” (İngilizce, çünkü Alexa Türkçe çalışmıyor).\n# Başka hizmet olmadan: Bluetooth\n• “Alexa, pair Bluetooth” deyin ve telefonun Bluetooth listesinden Echo\'yu seçin. Sonraki sefer: “Alexa, connect my phone”.\n• YouTube Music uygulamasında çalın: telefon oynatıcı, Echo hoparlör olur. Alexa çoğunlukla yalnızca sesi ayarlayabilir; ne çalacağı telefondan seçilir.\n• İsterseniz bir Alexa rutini eşleştirmeyi başlatabilir veya sesi ayarlayabilir.\n# Kaçınmak daha iyi\nYouTube\'dan ses indiren veya çıkaran araçlar ve Google girişinizi isteyen resmî olmayan Alexa becerileri YouTube kurallarını ihlal eder ve hesabınızı riske atabilir. Trackhop bunları kullanmaz.</string>
+    <string name="provider_note_audius">Audius çalma listeleri ve favoriler, okuma ve yazma; ücretsiz kendi API anahtarın ve resmi \"Log in with Audius\" ile. Çoğu parçanın ISRC\'si yok: şarkılar başlık ve sanatçıya göre eşleşir.</string>
+    <string name="setup_why_audius">Audius her uygulamadan kendi anahtarını ister. Ücretsizdir, iki dakikada alınır.</string>
+    <string-array name="setup_steps_audius">
+        <item>audius.co\'ya giriş yap ve Ayarlar, sonra Developer Apps\'i aç.</item>
+        <item>\"New App\"e bas. Ad sana kalmış (örneğin Trackhop).</item>
+        <item>redirect URIs alanına aşağıda gösterilen adresi aynen ekle ve kaydet.</item>
+        <item>Uygulamanın API anahtarını buraya kopyala. Kopyalanacak bir sır yok.</item>
+        <item>\"Kaydet ve bağlan\"a bas ve Audius sayfasında \"write\" iznini ver: Trackhop çalma listelerini ve favorilerini okuyabilir, senin için liste oluşturup düzenleyebilir. Mesajlarına ve cüzdanına asla ulaşmaz.</item>
+    </string-array>
+    <string name="webview_old_notice">Android System WebView/Chrome eski olabilir (sürüm %1$s). Güncelleyene kadar bazı web girişleri çalışmayabilir.</string>
+    <string name="webview_old_update">Play Store\'da güncelle</string>
+    <string name="blocklist_title">Engel listesi</string>
+    <string name="blocklist_summary_empty">Çalma listelerine asla eklenmeyen sanatçılar ve şarkılar</string>
+    <string name="blocklist_summary">Listede: %1$d</string>
+    <string name="blocklist_desc">Trackhop bunları asla bir çalma listesine eklemez: ne bir senkronizasyonla ne de bir Keşfet listesine, radyoya veya senin için oluşturduğu bir listeye. Zaten orada olan şarkılar kalır.</string>
+    <string name="blocklist_hint">Sanatçı veya Sanatçı - Başlık</string>
+    <string name="blocklist_add">Ekle</string>
+    <string name="blocklist_empty">Henüz engellenen bir şey yok.</string>
+    <string name="blocklist_all_songs">Tüm şarkıları</string>
+    <string name="blocklist_remove">%1$s kaldır</string>
+    <string name="note_blocked">%1$d engellendi (engel listende): eklenmedi.</string>
+    <string name="note_no_clean_version">Yalnızca temiz: %1$d şarkı %2$s üzerinde temiz sürümde yok, eklenmedi: %3$s</string>
+    <string name="note_no_explicit_version">Yalnızca müstehcen: %1$d şarkı %2$s üzerinde müstehcen sürümde yok, eklenmedi: %3$s</string>
+    <string name="note_version_unmarked">%1$s şarkıları müstehcen veya temiz olarak işaretlemiyor: şarkılar olduğu gibi eklenir.</string>
+    <string name="policy_explicit_only">Yalnızca bu sürüm</string>
+    <string name="policy_explicit_only_desc">Asla diğer sürüm: hedefte yalnızca o şekilde olan bir şarkı atlanır ve raporda belirtilir. Hizmetin işaretlemediği şarkılar eklenir.</string>
 </resources>

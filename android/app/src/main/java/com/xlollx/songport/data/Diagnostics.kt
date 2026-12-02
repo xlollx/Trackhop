@@ -101,6 +101,15 @@ object Diagnostics {
 
     fun clear(ctx: Context) { runCatching { file(ctx).delete() } }
 
+    /** The system WebView in use (the provider) and Chrome: package, versionName, versionCode; "old" when below the notice's threshold. Never personal data. */
+    internal fun webViewLines(ctx: Context): String {
+        val wv = com.xlollx.songport.platform.WebViewInfo.current(ctx)
+        val chrome = com.xlollx.songport.platform.WebViewInfo.chrome(ctx)
+        fun one(p: com.xlollx.songport.platform.WebViewInfo.Pkg) =
+            "${p.packageName} ${p.versionName} (${p.versionCode})" + if (com.xlollx.songport.shared.WebViewAge.isOutdated(p.versionName)) " OLD (below ${com.xlollx.songport.shared.WebViewAge.MIN_MAJOR})" else ""
+        return "WebView (provider in use): ${wv?.let(::one) ?: "unknown"}\nChrome: ${chrome?.let(::one) ?: "not installed or not visible"}"
+    }
+
     /** Rapporto leggibile: versione, dispositivo, servizi collegati, ultime sync, ultime righe di log. */
     fun report(ctx: Context, logLines: Int = REPORT_LINES, sinceMs: Long? = null): String {
         val data = Store.get(ctx).data
@@ -109,7 +118,7 @@ object Diagnostics {
         sb.appendLine("Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL}")
         sb.appendLine("Build: ${BuildConfig.FLAVOR} · Locale: ${Locale.getDefault()} · ${java.util.TimeZone.getDefault().id}")
         sb.appendLine(com.xlollx.songport.data.Carrowmore.line())
-        runCatching { android.webkit.WebView.getCurrentWebViewPackage() }.getOrNull()?.let { sb.appendLine("WebView: ${it.packageName} ${it.versionName}") }
+        sb.appendLine(webViewLines(ctx))
         val plugin = if (BridgePlugin.builtIn) null else BridgePlugin.find(ctx)
         plugin?.let { p -> runCatching { ctx.packageManager.getPackageInfo(p.packageName, 0) }.getOrNull() }
             ?.let { sb.appendLine("Plugin: ${it.versionName} (${androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it)})") }
