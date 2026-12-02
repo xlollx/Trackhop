@@ -3298,6 +3298,8 @@
     <string name="bulk_was">Önce: %1$s</string>
     <string name="bulk_undo">Geri al</string>
     <string name="bulk_leave">Olduğu gibi bırak</string>
+    <string name="bulk_options">Sıra ve eşleştirme</string>
+    <string name="bulk_options_offered">Seçilen %2$d eşitlemenin %1$d tanesi bunu sunuyor. Diğerleri kendi ayarını korur.</string>
     <string name="bulk_on_all">Hepsinde açık</string>
     <string name="bulk_off_all">Hepsinde kapalı</string>
     <string name="bulk_removals_leave">Her eşitlemeyi olduğu gibi bırak (Kaldırmaları yansıt: %1$d, Yalnızca ekle: %2$d).</string>

@@ -3308,6 +3308,8 @@
     <string name="bulk_was">Avant : %1$s</string>
     <string name="bulk_undo">Annuler</string>
     <string name="bulk_leave">Laisser tel quel</string>
+    <string name="bulk_options">Ordre et correspondance</string>
+    <string name="bulk_options_offered">%1$d synchros sélectionnées sur %2$d proposent ce réglage. Les autres gardent le leur.</string>
     <string name="bulk_on_all">Activé pour toutes</string>
     <string name="bulk_off_all">Désactivé pour toutes</string>
     <string name="bulk_removals_leave">Laisser chaque synchro telle quelle (Répercuter les suppressions : %1$d, Ajout seul : %2$d).</string>

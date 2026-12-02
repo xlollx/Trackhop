@@ -38,6 +38,7 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PlaylistRemove
 import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -232,7 +233,7 @@ fun SelectionHeader(count: Int, allShown: Boolean, onClose: () -> Unit, onToggle
 @Composable
 fun SelectionBar(
     onSchedule: () -> Unit, onRemovals: () -> Unit, onOnOff: () -> Unit, onRun: () -> Unit, onColor: () -> Unit, onDelete: () -> Unit,
-    modifier: Modifier = Modifier, onRatings: (() -> Unit)? = null,
+    modifier: Modifier = Modifier, onRatings: (() -> Unit)? = null, onOptions: (() -> Unit)? = null,
 ) {
     var more by remember { mutableStateOf(false) }
     Surface(
@@ -255,6 +256,11 @@ fun SelectionBar(
                     if (onRatings != null) DropdownMenuItem(
                         text = { Text(stringResource(R.string.editor_copy_ratings)) }, leadingIcon = { Icon(Icons.Outlined.StarOutline, null) },
                         onClick = { more = false; onRatings() }, modifier = Modifier.testTag("bulk_more_ratings"),
+                    )
+                    // Keep the order, "renews itself" and the matching rules.
+                    if (onOptions != null) DropdownMenuItem(
+                        text = { Text(stringResource(R.string.bulk_options)) }, leadingIcon = { Icon(Icons.Outlined.Tune, null) },
+                        onClick = { more = false; onOptions() }, modifier = Modifier.testTag("bulk_more_options"),
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
@@ -283,7 +289,7 @@ private fun BarAction(icon: ImageVector, label: String, modifier: Modifier, onCl
 @Composable
 private fun FieldHead(label: String, state: String?, strong: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, style = MaterialTheme.typography.titleSmall)
+        Text(label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f, fill = false))
         if (state != null) Surface(
             shape = MaterialTheme.shapes.small,
             color = if (strong) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.tertiaryContainer,
@@ -402,15 +408,108 @@ fun BulkScheduleSheet(data: StoreData, jobs: List<SyncJob>, onDismiss: () -> Uni
             // Wi-Fi only: each sync's own, never part of a saved schedule.
             val wifi = BulkEdit.common(jobs) { it.wifiOnly }
             FieldHead(stringResource(R.string.editor_wifi_only), if (wifi == null && draft.wifi == null) stringResource(R.string.bulk_different) else null)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (wifi == null) FilterChip(selected = draft.wifi == null, onClick = { draft = draft.copy(wifi = null) }, label = { Text(stringResource(R.string.bulk_leave)) })
-                FilterChip(selected = (draft.wifi ?: wifi) == true, onClick = { draft = draft.copy(wifi = true.takeIf { wifi != true }) }, label = { Text(stringResource(R.string.bulk_on_all)) }, modifier = Modifier.testTag("bulk_wifi_on"))
-                FilterChip(selected = (draft.wifi ?: wifi) == false, onClick = { draft = draft.copy(wifi = false.takeIf { wifi != false }) }, label = { Text(stringResource(R.string.bulk_off_all)) }, modifier = Modifier.testTag("bulk_wifi_off"))
-            }
+            SwitchChoice(wifi, draft.wifi, "bulk_wifi") { draft = draft.copy(wifi = it) }
             SheetButtons(jobs.size, enabled = !draft.change.isEmpty, onCancel = onDismiss) { onApply(draft.change) }
         }
     }
     if (manage) SchedulesDialog { manage = false }
+}
+
+/**
+ * On for all / Off for all for one switch of the selected syncs: [common] is what they all have (null =
+ * "Different values", which "Leave as is" keeps), [draft] what was picked here (null = untouched). Tags are [tag]_on and [tag]_off.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SwitchChoice(common: Boolean?, draft: Boolean?, tag: String, onDraft: (Boolean?) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (common == null) FilterChip(selected = draft == null, onClick = { onDraft(null) }, label = { Text(stringResource(R.string.bulk_leave)) })
+        FilterChip(selected = (draft ?: common) == true, onClick = { onDraft(true.takeIf { common != true }) }, label = { Text(stringResource(R.string.bulk_on_all)) }, modifier = Modifier.testTag("${tag}_on"))
+        FilterChip(selected = (draft ?: common) == false, onClick = { onDraft(false.takeIf { common != false }) }, label = { Text(stringResource(R.string.bulk_off_all)) }, modifier = Modifier.testTag("${tag}_off"))
+    }
+}
+
+/** One of several values for the selected syncs ([values]: value to its name); same rules as [SwitchChoice]. Tags are [tag]_<value>. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ValueChoice(common: Int?, draft: Int?, values: List<Pair<Int, Int>>, tag: String, onDraft: (Int?) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (common == null) FilterChip(selected = draft == null, onClick = { onDraft(null) }, label = { Text(stringResource(R.string.bulk_leave)) })
+        values.forEach { (v, name) ->
+            FilterChip(selected = (draft ?: common) == v, onClick = { onDraft(v.takeIf { common != v }) }, label = { Text(stringResource(name)) }, modifier = Modifier.testTag("${tag}_$v"))
+        }
+    }
+}
+
+/** What the Order and matching sheet holds while it is open: only what was touched is set. */
+data class BulkOptionsDraft(
+    val keepOrder: Boolean? = null, val renews: Boolean? = null, val strictness: Int? = null, val explicit: Int? = null,
+    val sameAlbum: Boolean? = null, val studioOnly: Boolean? = null, val artistsDiffer: Boolean? = null,
+) {
+    val change: BulkEdit.OptionsChange get() = BulkEdit.OptionsChange(keepOrder, renews, BulkEdit.MatchingChange(strictness, explicit, sameAlbum, studioOnly, artistsDiffer))
+
+    companion object {
+        val Saver = listSaver<BulkOptionsDraft, String>(
+            save = { d -> listOf(d.keepOrder, d.renews, d.strictness, d.explicit, d.sameAlbum, d.studioOnly, d.artistsDiffer).map { it?.toString().orEmpty() } },
+            restore = { l ->
+                fun b(i: Int) = l[i].ifEmpty { null }?.toBoolean()
+                fun n(i: Int) = l[i].toIntOrNull()
+                BulkOptionsDraft(b(0), b(1), n(2), n(3), b(4), b(5), b(6))
+            },
+        )
+    }
+}
+
+/**
+ * Order and matching for the selected syncs [jobs]: keep the source's order, "the source renews itself"
+ * and the matching rules, each "Different values (leave as is)" when the syncs differ. A sync that does
+ * not offer an option keeps its own; the sheet says how many do.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BulkOptionsSheet(jobs: List<SyncJob>, onDismiss: () -> Unit, onApply: (BulkEdit.OptionsChange) -> Unit) {
+    var draft by rememberSaveable(stateSaver = BulkOptionsDraft.Saver) { mutableStateOf(BulkOptionsDraft()) }
+    val ordered = jobs.filter { BulkEdit.takesOrder(it) }
+    val renewing = jobs.filter { BulkEdit.takesRenews(it) }
+    val matched = jobs.filter { BulkEdit.takesMatching(it) }
+    @Composable fun State(touched: Boolean, differ: Boolean) = if (touched) stringResource(R.string.bulk_will_change) else if (differ) stringResource(R.string.bulk_different) else null
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SheetHead(stringResource(R.string.bulk_options), jobs.size)
+            if (ordered.isNotEmpty()) {
+                val c = BulkEdit.common(ordered) { it.keepOrder }
+                FieldHead(stringResource(R.string.editor_keep_order), State(draft.keepOrder != null, c == null), strong = draft.keepOrder != null)
+                SwitchChoice(c, draft.keepOrder, "bulk_order") { draft = draft.copy(keepOrder = it) }
+                Note(stringResource(R.string.bulk_options_offered, ordered.size, jobs.size))
+            }
+            if (renewing.isNotEmpty()) {
+                val c = BulkEdit.common(renewing) { it.followsChanges }
+                FieldHead(stringResource(R.string.editor_follows), State(draft.renews != null, c == null), strong = draft.renews != null)
+                SwitchChoice(c, draft.renews, "bulk_renews") { draft = draft.copy(renews = it) }
+                Note(stringResource(R.string.bulk_options_offered, renewing.size, jobs.size))
+            }
+            if (matched.isNotEmpty()) {
+                Text(stringResource(R.string.policy_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
+                val strict = BulkEdit.common(matched) { it.policy.strictness }
+                FieldHead(stringResource(R.string.policy_strictness), State(draft.strictness != null, strict == null), strong = draft.strictness != null)
+                ValueChoice(strict, draft.strictness, listOf(-1 to R.string.policy_loose, 0 to R.string.policy_normal, 1 to R.string.policy_strict), "bulk_strictness") { draft = draft.copy(strictness = it) }
+                val explicit = BulkEdit.common(matched) { it.policy.explicit }
+                FieldHead(stringResource(R.string.policy_explicit), State(draft.explicit != null, explicit == null), strong = draft.explicit != null)
+                ValueChoice(explicit, draft.explicit, listOf(0 to R.string.policy_explicit_any, 1 to R.string.policy_explicit_yes, -1 to R.string.policy_explicit_clean), "bulk_explicit") { draft = draft.copy(explicit = it) }
+                val album = BulkEdit.common(matched) { it.policy.sameAlbum }
+                FieldHead(stringResource(R.string.policy_same_album), State(draft.sameAlbum != null, album == null), strong = draft.sameAlbum != null)
+                SwitchChoice(album, draft.sameAlbum, "bulk_same_album") { draft = draft.copy(sameAlbum = it) }
+                val studio = BulkEdit.common(matched) { it.policy.studioOnly }
+                FieldHead(stringResource(R.string.policy_studio), State(draft.studioOnly != null, studio == null), strong = draft.studioOnly != null)
+                SwitchChoice(studio, draft.studioOnly, "bulk_studio") { draft = draft.copy(studioOnly = it) }
+                val differ = BulkEdit.common(matched) { it.policy.artistsMayDiffer }
+                FieldHead(stringResource(R.string.policy_artists_differ), State(draft.artistsDiffer != null, differ == null), strong = draft.artistsDiffer != null)
+                SwitchChoice(differ, draft.artistsDiffer, "bulk_artists_differ") { draft = draft.copy(artistsDiffer = it) }
+                Note(stringResource(R.string.bulk_options_offered, matched.size, jobs.size))
+            }
+            SheetButtons(jobs.size, enabled = !draft.change.isEmpty, onCancel = onDismiss) { onApply(draft.change) }
+        }
+    }
 }
 
 /**

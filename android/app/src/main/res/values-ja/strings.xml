@@ -3210,6 +3210,8 @@
     <string name="bulk_was">変更前: %1$s</string>
     <string name="bulk_undo">元に戻す</string>
     <string name="bulk_leave">そのままにする</string>
+    <string name="bulk_options">順序とマッチング</string>
+    <string name="bulk_options_offered">選択した%2$d件のうち%1$d件の同期でこの設定が使えます。ほかは各自の設定のままです。</string>
     <string name="bulk_on_all">すべてオン</string>
     <string name="bulk_off_all">すべてオフ</string>
     <string name="bulk_removals_leave">各同期をそのままにする（削除をミラー: %1$d、追加のみ: %2$d）。</string>

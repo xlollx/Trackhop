@@ -3209,6 +3209,8 @@
     <string name="bulk_was">이전: %1$s</string>
     <string name="bulk_undo">실행 취소</string>
     <string name="bulk_leave">그대로 두기</string>
+    <string name="bulk_options">순서 및 매칭</string>
+    <string name="bulk_options_offered">선택한 동기화 %2$d개 중 %1$d개에서 이 설정을 쓸 수 있습니다. 나머지는 기존 설정을 유지합니다.</string>
     <string name="bulk_on_all">모두 켜기</string>
     <string name="bulk_off_all">모두 끄기</string>
     <string name="bulk_removals_leave">각 동기화를 그대로 두기 (삭제 반영: %1$d, 추가만: %2$d).</string>

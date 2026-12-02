@@ -171,6 +171,80 @@ class BulkEditTest {
         } finally { com.xlollx.songport.providers.Providers.testDoubles = before }
     }
 
+    // ------------------------------------------------------------ order, "renews itself", matching rules
+
+    @Test fun keepTheSourceOrderOnlyWhereTheTargetCanMoveTracks() {
+        val subsonic = com.xlollx.songport.providers.SubsonicProvider()
+        val before = com.xlollx.songport.providers.Providers.testDoubles
+        com.xlollx.songport.providers.Providers.testDoubles = listOf(com.xlollx.songport.providers.LocalFilesProvider, subsonic)
+        try {
+            val file = com.xlollx.songport.providers.LocalFilesProvider.id
+            fun sync(id: String, to: String) = SyncJob(id = id, name = id, source = PlaylistRef(file, "s$id"), target = PlaylistRef(to, "t$id"))
+            val movable = sync("movable", subsonic.id)
+            val other = sync("other", subsonic.id).copy(keepOrder = true)
+            val file2 = sync("file2", file)
+            val archive = sync("arch", subsonic.id).copy(archive = true)
+            val all = d.copy(jobs = listOf(movable, other, file2, archive))
+            val ids = setOf("movable", "other", "file2", "arch")
+            assertEquals(listOf(true, true, false, false), listOf(movable, other, file2, archive).map { BulkEdit.takesOrder(it) })
+            val on = BulkEdit.keepOrder(all, ids, true)
+            assertEquals(listOf(true, true), listOf("movable", "other").map { on.j(it).keepOrder })
+            assertFalse(on.j("file2").keepOrder); assertFalse(on.j("arch").keepOrder)
+            assertSame(all.j("other"), on.j("other"))
+            val off = BulkEdit.keepOrder(on, ids, false)
+            assertEquals(listOf(false, false), listOf("movable", "other").map { off.j(it).keepOrder })
+            // Nothing offers it: the same data comes back.
+            assertSame(all, BulkEdit.keepOrder(all, setOf("file2", "arch"), true))
+        } finally { com.xlollx.songport.providers.Providers.testDoubles = before }
+    }
+
+    @Test fun theSourceRenewsItselfOnlyForSyncsThatMirrorRemovals() {
+        val mirror = job("mirror", mirror = true)
+        val add = job("add")
+        val pair = job("pair", mirror = true).copy(linkedJobId = "pair2")
+        val archive = job("arch").copy(archive = true)
+        val all = d.copy(jobs = listOf(mirror, add, pair, archive))
+        val ids = setOf("mirror", "add", "pair", "arch")
+        assertEquals(listOf(true, false, false, false), listOf(mirror, add, pair, archive).map { BulkEdit.takesRenews(it) })
+        val on = BulkEdit.renews(all, ids, true)
+        assertTrue(on.j("mirror").followsChanges)
+        assertEquals(listOf(false, false, false), listOf("add", "pair", "arch").map { on.j(it).followsChanges })
+        assertFalse(BulkEdit.renews(on, ids, false).j("mirror").followsChanges)
+        // Add only switches it off together with the mirroring.
+        assertFalse(BulkEdit.removals(on, ids, false).j("mirror").followsChanges)
+        assertSame(all, BulkEdit.renews(all, setOf("add", "pair", "arch"), true))
+    }
+
+    @Test fun matchingRulesChangeOneFieldAtATime() {
+        val strict = job("strict").copy(policy = com.xlollx.songport.model.MatchPolicy(strictness = 1, studioOnly = true))
+        val pair = job("pair").copy(linkedJobId = "pair2")
+        val half = job("pair2").copy(linkedJobId = "pair")
+        val all = d.copy(jobs = listOf(strict, job("plain"), pair, half))
+        val ids = setOf("strict", "plain", "pair")
+        // Strictness for all: the other rules stay as each sync has them.
+        val s = BulkEdit.matching(all, ids, BulkEdit.MatchingChange(strictness = -1))
+        assertEquals(listOf(-1, -1, -1, -1), listOf("strict", "plain", "pair", "pair2").map { s.j(it).policy.strictness })
+        assertTrue(s.j("strict").policy.studioOnly); assertFalse(s.j("plain").policy.studioOnly)
+        // Each rule on its own; a null field is left as is ("Different values").
+        val e = BulkEdit.matching(s, ids, BulkEdit.MatchingChange(explicit = 1, sameAlbum = true, artistsMayDiffer = true))
+        assertEquals(listOf(1, 1), listOf("plain", "pair2").map { e.j(it).policy.explicit })
+        assertTrue(e.j("plain").policy.sameAlbum && e.j("plain").policy.artistsMayDiffer)
+        assertEquals(-1, e.j("strict").policy.strictness); assertTrue(e.j("strict").policy.studioOnly)
+        val studio = BulkEdit.matching(e, ids, BulkEdit.MatchingChange(studioOnly = false))
+        assertEquals(listOf(false, false), listOf("strict", "plain").map { studio.j(it).policy.studioOnly })
+        // An empty change is the same data; a sync of a multi sync keeps its own.
+        assertSame(all, BulkEdit.matching(all, ids, BulkEdit.MatchingChange()))
+    }
+
+    @Test fun oneChangeCarriesAllTheOptionsAndNoneIsEmpty() {
+        val mirror = job("mirror", mirror = true)
+        val all = d.copy(jobs = listOf(mirror))
+        assertTrue(BulkEdit.OptionsChange().isEmpty)
+        assertSame(all, BulkEdit.options(all, setOf("mirror"), BulkEdit.OptionsChange()))
+        val next = BulkEdit.options(all, setOf("mirror"), BulkEdit.OptionsChange(renews = true, matching = BulkEdit.MatchingChange(strictness = 1)))
+        assertTrue(next.j("mirror").followsChanges); assertEquals(1, next.j("mirror").policy.strictness)
+    }
+
     @Test fun onOrOffForAll() {
         val on = BulkEdit.enabled(d.copy(jobs = d.jobs.map { if (it.id == "kitchen") it.copy(scheduledOn = "Pixel") else it }), three, true)
         assertEquals(listOf(true, true, true), three.map { on.j(it).enabled })

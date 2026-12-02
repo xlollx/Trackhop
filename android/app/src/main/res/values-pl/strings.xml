@@ -3482,6 +3482,8 @@
     <string name="bulk_was">Było: %1$s</string>
     <string name="bulk_undo">Cofnij</string>
     <string name="bulk_leave">Zostaw bez zmian</string>
+    <string name="bulk_options">Kolejność i dopasowanie</string>
+    <string name="bulk_options_offered">Tę opcję ma %1$d z %2$d wybranych synchronizacji. Pozostałe zachowują swoje ustawienie.</string>
     <string name="bulk_on_all">Włącz dla wszystkich</string>
     <string name="bulk_off_all">Wyłącz dla wszystkich</string>
     <string name="bulk_removals_leave">Zostaw każdą synchronizację bez zmian (Odzwierciedlaj usunięcia: %1$d, Tylko dodawaj: %2$d).</string>

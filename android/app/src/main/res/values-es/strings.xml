@@ -3308,6 +3308,8 @@
     <string name="bulk_was">Antes: %1$s</string>
     <string name="bulk_undo">Deshacer</string>
     <string name="bulk_leave">Dejar como está</string>
+    <string name="bulk_options">Orden y coincidencias</string>
+    <string name="bulk_options_offered">%1$d de %2$d sincronizaciones seleccionadas ofrecen esto. Las demás conservan su ajuste.</string>
     <string name="bulk_on_all">Activado en todas</string>
     <string name="bulk_off_all">Desactivado en todas</string>
     <string name="bulk_removals_leave">Dejar cada sincronización como está (Reflejar eliminaciones: %1$d, Solo añadir: %2$d).</string>

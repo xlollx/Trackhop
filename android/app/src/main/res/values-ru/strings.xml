@@ -3480,6 +3480,8 @@
     <string name="bulk_was">Было: %1$s</string>
     <string name="bulk_undo">Отменить</string>
     <string name="bulk_leave">Оставить как есть</string>
+    <string name="bulk_options">Порядок и сопоставление</string>
+    <string name="bulk_options_offered">Эта настройка есть у %1$d из %2$d выбранных синхронизаций. Остальные сохраняют свою.</string>
     <string name="bulk_on_all">Включить для всех</string>
     <string name="bulk_off_all">Выключить для всех</string>
     <string name="bulk_removals_leave">Оставить каждую синхронизацию как есть (Зеркалить удаления: %1$d, Только добавлять: %2$d).</string>

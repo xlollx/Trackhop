@@ -129,6 +129,18 @@ internal fun Web.bulkEditPage(r: Web.Req, ticked: List<SyncJob>) {
         labels.filter { !Labels.isBase(it.id) }.joinToString("") { l -> """<option value="${h(l.id)}">${h(l.name)}</option>""" }
     val removable = jobs.count { BulkEdit.takesRemovals(it) }
     val rateable = jobs.count { BulkEdit.takesRatings(it) }
+    val orderable = jobs.count { BulkEdit.takesOrder(it) }
+    val renewable = jobs.count { BulkEdit.takesRenews(it) }
+    val matchable = jobs.count { BulkEdit.takesMatching(it) }
+    fun onOff(name: String, label: String, n: Int, note: String) = if (n == 0) "" else
+        """<label for="$name">$label</label><select id="$name" name="$name"><option value="">Leave as they are</option><option value="on">On</option><option value="off">Off</option></select><p class="muted">For $n of them: $note</p>"""
+    val orderPart = onOff("keeporder", "Keep the source's order", orderable, "a target that can move tracks; archives are left out.")
+    val renewPart = onOff("renews", "The source renews itself", renewable, "those that copy the latest version (removals too).")
+    val matchPart = if (matchable == 0) "" else """<label for="strictness">Matching: how strict</label><select id="strictness" name="strictness"><option value="">Leave as they are</option><option value="loose">Loose</option><option value="normal">Normal</option><option value="strict">Strict</option></select>
+<label for="explicit">Matching: explicit or clean</label><select id="explicit" name="explicit"><option value="">Leave as they are</option><option value="either">Either</option><option value="explicit">Prefer explicit</option><option value="clean">Prefer clean</option></select>
+<label for="samealbum">Matching: same album</label><select id="samealbum" name="samealbum"><option value="">Leave as they are</option><option value="on">On</option><option value="off">Off</option></select>
+<label for="studioonly">Matching: studio versions only</label><select id="studioonly" name="studioonly"><option value="">Leave as they are</option><option value="on">On</option><option value="off">Off</option></select>
+<label for="artistsdiffer">Matching: artist names can differ</label><select id="artistsdiffer" name="artistsdiffer"><option value="">Leave as they are</option><option value="on">On</option><option value="off">Off</option></select><p class="muted">For $matchable of them: every sync that is not part of a multi sync.</p>"""
     send(r.ex, 200, page("Edit $n", """<form method="post" action="/syncs/bulk" class="card">$hidden<input type="hidden" name="action" value="edit-apply">
 <p class="muted">${h(jobs.joinToString(", ") { it.name })}</p>
 <label for="when">Schedule</label><select id="when" name="when"><option value="">Leave as they are${common?.let { " (${h(it)})" } ?: " (they differ)"}</option>$schedules$steps</select>
@@ -136,6 +148,9 @@ internal fun Web.bulkEditPage(r: Web.Req, ticked: List<SyncJob>) {
 <label for="pick">Colour or label</label><select id="pick" name="pick"><option value="keep">Leave as they are</option><option value="none">None</option>$colours</select>
 ${if (removable > 0) """<label for="changes">When the source changes</label><select id="changes" name="changes"><option value="">Leave as they are</option><option value="add">Only add new tracks</option><option value="mirror">Copy the latest version (removals too)</option></select><p class="muted">For $removable of them: two-way syncs and archives keep their own.</p>""" else ""}
 ${if (rateable > 0) """<label for="ratings">Star ratings</label><select id="ratings" name="ratings"><option value="">Leave as they are</option><option value="off">Don't copy them</option><option value="own">Copy the stars set by hand</option><option value="all">Copy them, and the album-derived ones too</option></select><p class="muted">For $rateable of them: a playlist file towards a server that takes ratings. Album-derived: a song you never rated takes the stars iTunes shows hollow, from its album.</p>""" else ""}
+$orderPart
+$renewPart
+$matchPart
 <div class="actions"><button>Apply to $n</button> <a class="button secondary" href="/?select=1">Cancel</a></div></form>"""))
 }
 
@@ -144,7 +159,10 @@ internal fun Web.bulkEditApply(r: Web.Req, ticked: List<SyncJob>) {
     val ids = ticked.map { it.id }.toSet()
     val change = runCatching { bulkChange(r.form["when"].orEmpty(), r.form["at"]?.takeIf { it.isNotBlank() }) }.getOrElse { return redirect(r.ex, "/?select=1&err=${q(it.message ?: "Error")}") }
     val pick = r.form["pick"].orEmpty().let { if (it == "keep" || it.isEmpty()) null else it }
-    val n = runCatching { applyBulk(ids, change, pick, r.form["changes"].orEmpty().ifEmpty { null }, r.form["ratings"].orEmpty().ifEmpty { null }) }
+    val f = r.form
+    fun on(k: String) = f[k].orEmpty().ifEmpty { null }
+    val options = BulkOptions(on("keeporder"), on("renews"), on("strictness"), on("explicit"), on("samealbum"), on("studioonly"), on("artistsdiffer"))
+    val n = runCatching { applyBulk(ids, change, pick, r.form["changes"].orEmpty().ifEmpty { null }, r.form["ratings"].orEmpty().ifEmpty { null }, options) }
         .getOrElse { return redirect(r.ex, "/?select=1&err=${q(it.message ?: "Error")}") }
     redirect(r.ex, "/?ok=${q("$n ${if (n == 1) "sync" else "syncs"} changed")}")
 }
@@ -161,7 +179,10 @@ private fun Web.bulkChange(whenValue: String, at: String?): BulkEdit.ScheduleCha
 }
 
 /** Applies a schedule change, a colour or label ("none" takes it off), a removals and a ratings choice to [ids] in one change; how many syncs it reached. */
-private fun Web.applyBulk(ids: Set<String>, change: BulkEdit.ScheduleChange?, pick: String?, changes: String?, ratings: String? = null): Int {
+private fun Web.applyBulk(ids: Set<String>, change: BulkEdit.ScheduleChange?, pick: String?, changes: String?, ratings: String? = null, options: BulkOptions = BulkOptions()): Int {
+    val matching = options.matching()
+    val order = options.flag(options.keepOrder, "keepOrder")
+    val renews = options.flag(options.renews, "renews")
     if (changes != null && changes !in setOf("add", "mirror")) throw IllegalArgumentException("\"changes\" is add or mirror.")
     val stars = ratings?.let { r -> BulkEdit.Ratings.values().firstOrNull { it.name.equals(r, ignoreCase = true) } ?: throw IllegalArgumentException("\"ratings\" is off, own or all.") }
     if (pick != null && pick != "none" && Labels.find(env.store.data.settings.labels, pick) == null && pick !in Html.JOB_COLORS) throw IllegalArgumentException("No label or colour called \"$pick\": see GET /api/v1/labels.")
@@ -173,9 +194,34 @@ private fun Web.applyBulk(ids: Set<String>, change: BulkEdit.ScheduleChange?, pi
         if (pick != null) d = BulkEdit.color(d, ids, if (pick == "none") null else pick)
         if (changes != null) d = BulkEdit.removals(d, ids, changes == "mirror")
         if (stars != null) d = BulkEdit.ratings(d, ids, stars)
+        if (order != null) d = BulkEdit.keepOrder(d, ids, order)
+        if (renews != null) d = BulkEdit.renews(d, ids, renews)
+        if (!matching.isEmpty) d = BulkEdit.matching(d, ids, matching)
         d
     }
     return reached
+}
+
+/**
+ * The per-sync options of the bulk edit, as the page, the API and the CLI name them: "on"/"off" for the
+ * switches, loose/normal/strict and either/explicit/clean (any) for the matching; null = leave as they are.
+ */
+internal data class BulkOptions(
+    val keepOrder: String? = null, val renews: String? = null, val strictness: String? = null, val explicit: String? = null,
+    val sameAlbum: String? = null, val studioOnly: String? = null, val artistsDiffer: String? = null,
+) {
+    fun flag(v: String?, name: String): Boolean? = when (v) {
+        null -> null
+        "on" -> true
+        "off" -> false
+        else -> throw IllegalArgumentException("\"$name\" is on or off.")
+    }
+
+    fun matching(): BulkEdit.MatchingChange = BulkEdit.MatchingChange(
+        strictness = strictness?.let { mapOf("loose" to -1, "normal" to 0, "strict" to 1)[it] ?: throw IllegalArgumentException("\"strictness\" is loose, normal or strict.") },
+        explicit = explicit?.let { mapOf("either" to 0, "any" to 0, "explicit" to 1, "clean" to -1)[it] ?: throw IllegalArgumentException("\"explicit\" is either, explicit or clean.") },
+        sameAlbum = flag(sameAlbum, "sameAlbum"), studioOnly = flag(studioOnly, "studioOnly"), artistsMayDiffer = flag(artistsDiffer, "artistsDiffer"),
+    )
 }
 
 /** POST /syncs/bulk: several syncs changed at once, as the page's Edit. */
@@ -193,7 +239,9 @@ internal fun Web.apiBulkEdit(b: JsonObject, json: (Int, JsonElement) -> Unit, er
         }.let { bulkChange(it, at) }
     }.getOrElse { return error(400, it.message ?: "Wrong request.") }
     val pick = if (b.containsKey("label")) b.text("label") ?: "none" else null
-    val n = runCatching { applyBulk(known, change, pick, b.text("changes"), b.text("ratings")) }.getOrElse { return error(400, it.message ?: "Wrong request.") }
+    fun on(k: String) = b.flag(k)?.let { if (it) "on" else "off" }
+    val options = BulkOptions(on("keepOrder"), on("renews"), b.text("strictness"), b.text("explicit"), on("sameAlbum"), on("studioOnly"), on("artistsDiffer"))
+    val n = runCatching { applyBulk(known, change, pick, b.text("changes"), b.text("ratings"), options) }.getOrElse { return error(400, it.message ?: "Wrong request.") }
     b.flag("enabled")?.let { on -> known.forEach { id -> env.store.job(id)?.let { enablePair(it, on) } } }
     json(200, buildJsonObject {
         put("changed", n)

@@ -133,6 +133,16 @@ class ParityCliTest {
             assertEquals(0, cli("edit-many", "Stars", "--ratings", "off").code)
             assertFalse(env.store.job("j3")!!.copyRatings)
             assertTrue(cli("edit-many", "Stars", "--ratings", "some").code != 0)
+            // Order, "renews itself" and the matching rules, each on its own; only the syncs that offer one change.
+            env.store.upsertJob(env.store.job("j3")!!.copy(mirrorRemovals = true))
+            cli("edit-many", "Road trip", "Stars", "--keep-order", "--follows", "--strictness", "strict", "--explicit", "clean", "--same-album", "--studio-only", "--artist-names-differ").let { assertEquals(it.toString(), 0, it.code) }
+            env.store.job("j3")!!.let { assertTrue(it.keepOrder && it.followsChanges); assertEquals(com.xlollx.songport.model.MatchPolicy(1, -1, true, true, true), it.policy) }
+            assertFalse(env.store.job("j1")!!.keepOrder)
+            assertEquals(com.xlollx.songport.model.MatchPolicy(1, -1, true, true, true), env.store.job("j1")!!.policy)
+            assertEquals(0, cli("edit-many", "Stars", "--no-keep-order", "--strictness", "loose").code)
+            env.store.job("j3")!!.let { assertFalse(it.keepOrder); assertTrue(it.followsChanges); assertEquals(-1, it.policy.strictness); assertTrue(it.policy.studioOnly) }
+            assertTrue(cli("edit-many", "Stars", "--keep-order", "--no-keep-order").code != 0)
+            assertTrue(cli("edit-many", "Stars", "--strictness", "fierce").code != 0)
         } finally { com.xlollx.songport.providers.Providers.testDoubles = emptyList() }
     }
 }
