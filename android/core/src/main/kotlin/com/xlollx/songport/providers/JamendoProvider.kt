@@ -41,6 +41,7 @@ class JamendoProvider(override val slot: String = "") : OAuthProvider() {
     override val displayName = "Jamendo"
     override val brandColor = 0xFFFF2D55
     override val noteName = "provider_note_jamendo"
+    override val beta = true
     override val route: MusicProvider.Route? get() = MusicProvider.Route.OFFICIAL
     override val routeNoteName: String? get() = "route_note_api"
     override val revokeUrl = "https://www.jamendo.com/settings"

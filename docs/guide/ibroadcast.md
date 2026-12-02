@@ -6,7 +6,7 @@ description: Read and write your iBroadcast playlists through iBroadcast's offic
 # iBroadcast
 
 [iBroadcast](https://www.ibroadcast.com) keeps your own music in the cloud. Trackhop reads and writes its
-playlists through iBroadcast's [official API](https://help.ibroadcast.com/developer) (beta: built from the
+playlists through iBroadcast's [official API](https://help.ibroadcast.com/developer) (preview: built from the
 documentation, not yet tried on many accounts), so a playlist from Spotify, YouTube Music or a file can become an
 iBroadcast playlist and the other way round. Songs are matched against **what you have uploaded**: a song
 that is not in your locker is listed as not found, never faked.

@@ -20,4 +20,13 @@ class ProviderFlagsTest {
         assertFalse("soundcloud is out of alpha", sc.alpha)
         assertTrue("soundcloud is beta", sc.beta)
     }
+
+    /** The 2.3 connectors shown as "Preview"; the web-session ones as "Experimental". */
+    @Test fun newConnectorsAreMarked() {
+        for (p in listOf(AudiusProvider(), JamendoProvider(), FunkwhaleProvider(), IBroadcastProvider(), LibreFmProvider(), MalojaProvider(), KkboxProvider(), OsuProvider(), BeatSaberProvider())) {
+            assertTrue(p.serviceId, p.beta)
+        }
+        assertTrue(TunefindBridgeProvider().alpha)
+        assertTrue(AudiomackBridgeProvider().alpha)
+    }
 }

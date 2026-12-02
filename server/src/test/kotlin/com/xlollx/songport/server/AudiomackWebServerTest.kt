@@ -160,7 +160,7 @@ class AudiomackWebServerTest {
             val client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()
             fun get(path: String) = client.send(HttpRequest.newBuilder(URI("$base$path")).header("Authorization", auth).GET().build(), HttpResponse.BodyHandlers.ofString())
             val add = get("/connectors/add?service=audiomack_web").body()
-            assertTrue(add.contains("""<span class="badge">unofficial</span> <span class="alpha">alpha</span>"""))
+            assertTrue(add.contains("""<span class="badge">unofficial</span> <span class="alpha">experimental</span>"""))
             val page = get("/connectors/audiomack_web").body()
             assertTrue(page.contains("otoken") && page.contains("osecret"))
             assertTrue(page.contains("against Audiomack&#39;s terms") || page.contains("against Audiomack's terms"))

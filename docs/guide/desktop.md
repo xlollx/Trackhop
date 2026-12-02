@@ -4,7 +4,7 @@ bridge: false
 # Trackhop Desktop (Windows, macOS, Linux)
 
 > Out of beta since 0.8.1. Keep a copy of the data folder (or save the set-up from *Tools › Backup &
-> restore*) and [report](reporting-a-problem) what goes wrong. The unofficial connectors stay an alpha.
+> restore*) and [report](reporting-a-problem) what goes wrong. The unofficial connectors stay experimental.
 
 The same sync engine as the Android app, as a program on your computer, with nothing else to
 install: no Docker, no Java. It runs in the background with an icon next to the clock, shows its
@@ -101,7 +101,7 @@ As on the [server](docker#services): Spotify, YouTube and TIDAL with your own ke
 id you already have (it wants an `https` redirect); Navidrome and other Subsonic servers, Jellyfin, Emby, Plex;
 Last.fm (a source, and a target for loved tracks) and ListenBrainz as a source; SoundCloud, NetEase
 Cloud Music, QQ Music and Anghami public links; CSV files; YouTube Music, Spotify and Deezer with
-pasted cookies, and LiveOne, Anghami and Qobuz (unofficial, beta). Amazon Music and Apple Music
+pasted cookies, and LiveOne, Anghami and Qobuz (unofficial, preview). Amazon Music and Apple Music
 are not there: they need the service's web player running inside the app, which only the phone
 app has.
 

@@ -133,7 +133,7 @@
     <string name="report_issue">GitHub で報告</string>
     <string name="provider_note_youtube">公式の YouTube Data API です。1日の割り当ては限られているため、大規模な同期には数日かかることがあります。</string>
     <string name="provider_note_tidal">TIDAL のプレイリスト。</string>
-    <string name="provider_note_deezer">Deezer のプレイリストとお気に入り（ベータ）。すでにお持ちの Deezer 開発者アプリが必要です。Deezer は新しいアプリを受け付けていません。</string>
+    <string name="provider_note_deezer">Deezer のプレイリストとお気に入り（プレビュー版）。すでにお持ちの Deezer 開発者アプリが必要です。Deezer は新しいアプリを受け付けていません。</string>
 
     <string name="log_empty">まだ同期は実行されていません。</string>
     <string name="log_unmatched_title">同期先で見つからなかった曲</string>
@@ -539,8 +539,8 @@
     <string name="share_invalid">共有されたテキストに認識できるプレイリストのリンクがありません。</string>
     <string name="setlist_imported">セットリストを読み込みました：%1$d 曲。プレイリストを作成する場所を選んでください。</string>
     <string name="read_only">読み取り専用</string>
-    <string name="beta">ベータ版</string>
-    <string name="beta_note">ベータ版のコネクタです。動作はしますが、他のコネクタほど使われていません。問題があればご報告ください。</string>
+    <string name="beta">プレビュー版</string>
+    <string name="beta_note">プレビュー版のコネクタです。動作はしますが、他のコネクタほど使われていません。問題があればご報告ください。</string>
     <string name="provider_note_subsonic">ご自身の音楽サーバー：Navidrome、Airsonic、Gonic、LMS、Funkwhale など、Subsonic API に対応したサーバー。登録も割り当ても不要です。スターを付けた曲はお気に入りの曲として扱われます。</string>
     <string name="provider_note_jellyfin">ご自身の Jellyfin サーバー。登録も割り当ても不要です。お気に入りはお気に入りの曲として扱われます。</string>
     <string name="provider_note_plex">ご自身の Plex Media Server に X-Plex-Token で接続します。音楽プレイリストをサーバー上で読み込み、作成、更新できます。</string>
@@ -1223,7 +1223,7 @@
     <string name="help_connectors_title">コネクタ</string>
     <string name="help_connectors_body">コネクタは1つのサービスの1つのアカウントです。2つの Spotify アカウント間で同期するなら、Spotify のコネクタを2つ追加します。付けた名前はカードを見分けるためのものです。</string>
     <string name="help_tags_title">タグ</string>
-    <string name="help_tags_body">読み取り専用：同期元にしか使えません。ベータ版：動作しますが、利用実績が少なめです。設定が必要：まずキーを作成してください。</string>
+    <string name="help_tags_body">読み取り専用：同期元にしか使えません。プレビュー版：動作しますが、利用実績が少なめです。設定が必要：まずキーを作成してください。</string>
     <string name="help_disconnect_body">この端末からログイン情報を削除します。このアカウントを使う同期は、再接続するまで失敗します。同期を一時停止したいだけなら、同期を無効にしてください。</string>
     <string name="help_remove_account_body">接続を解除してカードを削除します。同期がこのアカウントを使っている間はできません。先にその同期を削除するか編集してください。</string>
     <string name="help_test_body">ログイン、プレイリストの読み込み、テスト検索を1回ずつ確認します。失敗した場合は、問題を報告するときにこの結果を添えてください。</string>
@@ -1283,7 +1283,7 @@
     <string name="howto_accounts_title">アカウントと自分のキー</string>
     <string name="howto_accounts_summary">コネクタ、接続ルート、キー、セキュリティ。</string>
     <string name="howto_accounts_body"># コネクタ\nコネクタは1つのサービスの1つのアカウントです。サービスが対応していれば複数追加でき、たとえば2つの Spotify アカウントをそれぞれ別の名前で使えます。 同じサービスの2つのアカウント間（Spotify 2つ、YouTube Music 2つなど）では、曲を検索せずにそのままコピーします。\n# 接続ルート\n2通りの方法で接続できるサービスがあります。かんたんルート：サービス自身のページでログインするだけで作成するものはありませんが、サイトが変わると使えなくなることがあります。公式ルート：あなた名義の無料キーを使うサービスの API です。より安定していて、設定は数分です。\n# 最初からやり直す\nサイトが以前のログイン（Google など）を覚えていて、すぐそのアカウントに戻ってしまうことがあります。⋮ › 最初からやり直す でログアウトし、そのサイトについて Trackhop が保存していたデータを消去してから、もう一度接続してください。サービスのアカウント自体には影響しません。</string>
-    <string name="howto_accounts_full">このバージョンには、Spotify、YouTube Music、Amazon Music、Apple Music、Deezer のかんたんルートと、あなたのアカウントで使う SoundCloud が組み込まれています。Deezer (web) はアルファ版、SoundCloud はベータ版です。</string>
+    <string name="howto_accounts_full">このバージョンには、Spotify、YouTube Music、Amazon Music、Apple Music、Deezer のかんたんルートと、あなたのアカウントで使う SoundCloud が組み込まれています。Deezer (web) は試験的、SoundCloud はプレビュー版です。</string>
     <string name="howto_accounts_body2"># 自分のキー\nTrackhop 自体はキーを持っていません。設定ガイドがサービスの開発者ページを案内するので、そこにリダイレクト URI を正確にコピーし、ここに Client ID（求められた場合は secret も）を貼り付けます。\n• Spotify では、キーを作成できるのは Premium アカウントだけです。\n• Apple の開発者トークンは最長6か月で期限が切れます。新しいトークンは「設定 › 詳細設定 › サービスのキー」に貼り付けます。\n• YouTube の公式ルートでは、1日の割り当てはあなた専用で、ユニット単位で数えます。\n自分のサーバー（Jellyfin、Plex、Navidrome など）には、アドレス、ユーザー名、パスワードまたはトークンが必要です。\nLast.fm：ユーザー名だけで Love した曲を読み込めます。曲を Love するにはパスワードも入力してください（一度だけ使い、保存されません）。このバージョンに Last.fm のキーがない場合、ログイン時に API key と Shared secret を求められ、作成用のリンクも表示されます。\n# アカウントを安全に\nパスワードはサービス自身のページで入力し、Trackhop に入力することはありません。例外は自分のサーバーと Last.fm で、そのパスワードは Trackhop がログインにのみ使います。トークンは端末内で暗号化され、Trackhop のサーバーはありません。「接続をテスト」でコネクタを確認できます。「接続解除」はログイン情報を削除し、「このアカウントを削除」はカードも削除します。「設定 › 詳細設定 › 開発者向けツールを表示 › 接続を表示」で、アプリが接続したすべてのホストを確認できます。</string>
     <string name="howto_plugins_title">プラグイン</string>
     <string name="howto_plugins_summary">別のアプリがサービスを追加するしくみ。</string>
@@ -1323,11 +1323,11 @@
     <string name="tour_save">保存するとプレビューが開き、何かが起きる前に、変わる内容の表示と不確かな一致の確認が行われます。</string>
     <string name="tour_results">実行後、カードに数字が表示され、「見つからず」などのラベルから確認が必要な画面に移動できます。詳しくは「設定 › 使い方」へ。</string>
     <string name="plugins_where">プラグインはこのアプリではなく各作者が公開しています。GitHub ではトピック「trackhop-plugin」が付いています。</string>
-    <string name="provider_note_deezer_bridge">Deezer 自身のページでサインインします。開発者アプリは不要です（Deezer は新しいアプリの登録を停止しています）。ウェブプレーヤーのセッションを使います。公式のルートではなく、Deezer の規約に反し、動かなくなることがあります。アルファ版です。自分のアプリ ID を使う公式ルートは「Deezer」として引き続き利用できます。</string>
-    <string name="provider_note_liveone">LiveOne には公開 API がありません。LiveOne 自身のページでサインインすると、Trackhop はウェブプレーヤーのセッションを使います。公式の方法ではなく、LiveOne の規約に反し、動かなくなることがあります。ベータ版。無料アカウントではプリセットを「お気に入りの曲」として同期します（追加のみ、削除なし）。自分のプレイリストには有料プランが必要です。Google でのサインインが完了しない場合は、パソコンで www.liveone.com のローカルストレージの slackerUser をコピーし、「貼り付け」を使ってください。</string>
-    <string name="provider_note_soundcloud_account">SoundCloud 自身のページでサインインします。あなたのプレイリストと「いいね」した曲が、同期元・同期先になります。ウェブアプリのセッションを使います。公式のインターフェースではなく、SoundCloud の規約に反し、動かなくなることがあります。ベータ版です。SoundCloud の曲には ISRC がほとんどないため、照合はタイトル・アーティスト・長さで行います。</string>
-    <string name="alpha">アルファ版</string>
-    <string name="alpha_note">アルファ版：実際のアカウントではまだ検証していません。まずテスト用のプレイリストで試し、問題があれば報告してください。</string>
+    <string name="provider_note_deezer_bridge">Deezer 自身のページでサインインします。開発者アプリは不要です（Deezer は新しいアプリの登録を停止しています）。ウェブプレーヤーのセッションを使います。公式のルートではなく、Deezer の規約に反し、動かなくなることがあります。試験的です。自分のアプリ ID を使う公式ルートは「Deezer」として引き続き利用できます。</string>
+    <string name="provider_note_liveone">LiveOne には公開 API がありません。LiveOne 自身のページでサインインすると、Trackhop はウェブプレーヤーのセッションを使います。公式の方法ではなく、LiveOne の規約に反し、動かなくなることがあります。プレビュー版。無料アカウントではプリセットを「お気に入りの曲」として同期します（追加のみ、削除なし）。自分のプレイリストには有料プランが必要です。Google でのサインインが完了しない場合は、パソコンで www.liveone.com のローカルストレージの slackerUser をコピーし、「貼り付け」を使ってください。</string>
+    <string name="provider_note_soundcloud_account">SoundCloud 自身のページでサインインします。あなたのプレイリストと「いいね」した曲が、同期元・同期先になります。ウェブアプリのセッションを使います。公式のインターフェースではなく、SoundCloud の規約に反し、動かなくなることがあります。プレビュー版です。SoundCloud の曲には ISRC がほとんどないため、照合はタイトル・アーティスト・長さで行います。</string>
+    <string name="alpha">試験的</string>
+    <string name="alpha_note">試験的：実際のアカウントではまだ検証していません。まずテスト用のプレイリストで試し、問題があれば報告してください。</string>
     <string name="editor_mirror_liked_warning">お気に入りの曲へ反映すると、同期元にない曲のお気に入りがすべて解除されます。</string>
     <string name="preview_unlike">%1$d 曲のお気に入りを解除</string>
     <string name="preview_unlike_warning">お気に入りの曲 %2$d 曲のうち %1$d 曲のお気に入りが解除されます。同期元に本当にこれだけしかないか確認してください。サービスの一覧が不完全なときもまったく同じように見えます。下のボックスにチェックを入れない限り、曲は追加され、これらはお気に入りのまま残ります。</string>
@@ -1506,7 +1506,7 @@
     <string name="provider_note_anghami">Anghami の公開プレイリストを読み取り専用・ログインなしで：プレイリストのリンク（play.anghami.com/playlist/…）を同期の元として貼り付けます。公式のインターフェースではないため、サイトが変わると動かなくなることがあります。</string>
     <string name="anghami_not_public">この Anghami プレイリストは非公開か存在しません：公開リンクのみ使えます</string>
     <string name="anghami_changed">Anghami のサイトが変わりました。Trackhop の更新が必要です</string>
-    <string name="provider_note_anghami_web">Anghami には公開 API がありません。Anghami のページでサインインすると、Trackhop はウェブプレーヤーのセッションを使います。公式の方法ではなく、Anghami の規約に反し、動かなくなることがあります。ベータ版。自分のプレイリストとお気に入りの曲を読み書きします。サインインが終わらない場合は、パソコンで play.anghami.com の gateway.php リクエストのアドレス（sid=… を含む）をコピーし、「貼り付け」を使ってください。</string>
+    <string name="provider_note_anghami_web">Anghami には公開 API がありません。Anghami のページでサインインすると、Trackhop はウェブプレーヤーのセッションを使います。公式の方法ではなく、Anghami の規約に反し、動かなくなることがあります。プレビュー版。自分のプレイリストとお気に入りの曲を読み書きします。サインインが終わらない場合は、パソコンで play.anghami.com の gateway.php リクエストのアドレス（sid=… を含む）をコピーし、「貼り付け」を使ってください。</string>
     <string name="whats_new_18_schedule_title">思いどおりのスケジュール</string>
     <string name="whats_new_18_schedule_body">毎時、6時間ごと、毎日、毎週、または選んだ曜日に、好きな時刻で。</string>
     <string name="whats_new_18_daylist_title">自動で変わるプレイリスト</string>
@@ -1583,7 +1583,7 @@
     <string name="capture_site_open">開く</string>
     <string name="capture_unlocked">キャプチャツールを有効にしました：開発者向けオプション › ウェブサイトをキャプチャ。</string>
     <string name="capture_already_unlocked">キャプチャツールはすでに有効です。</string>
-    <string name="provider_note_qobuz_web">Qobuz は API をパートナーにしか公開していません。Qobuz のページでサインインすると、Trackhop はウェブプレーヤーのセッションを使います。公式の方法ではなく、Qobuz の規約に反し、動かなくなることがあります。ベータ版。自分のプレイリストとお気に入りのトラック（お気に入りの曲として）を読み書きし、ISRC で検索します。サインインが終わらない場合は、パソコンの開発者ツールで www.qobuz.com/api.json へのリクエストを（cURL として、X-User-Auth-Token を含む）コピーし、「貼り付け」を使ってください。</string>
+    <string name="provider_note_qobuz_web">Qobuz は API をパートナーにしか公開していません。Qobuz のページでサインインすると、Trackhop はウェブプレーヤーのセッションを使います。公式の方法ではなく、Qobuz の規約に反し、動かなくなることがあります。プレビュー版。自分のプレイリストとお気に入りのトラック（お気に入りの曲として）を読み書きし、ISRC で検索します。サインインが終わらない場合は、パソコンの開発者ツールで www.qobuz.com/api.json へのリクエストを（cURL として、X-User-Auth-Token を含む）コピーし、「貼り付け」を使ってください。</string>
     <string name="whats_new_111_qobuz_title">Qobuz</string>
     <string name="whats_new_111_qobuz_body">Qobuz にログイン（Google でも可）して、プレイリストやお気に入りの曲を他のサービスと同期できます。Qobuz のウェブプレーヤー経由で、開発者キーは不要です。</string>
     <string name="note_slow_ordered_adds">%1$s は順序を保つため、お気に入りの曲を1曲ずつ保存します。%2$d 曲の追加には約 %3$d 分かかります。これは正常で、時間がかかるのは大きな最初の同期だけです。Trackhop はバックグラウンドのままで大丈夫です。</string>
@@ -2607,11 +2607,11 @@
     <string name="tunefind_blocked">Tunefindがリクエストを拒否しました（ボット対策またはリクエスト制限）：数分後にもう一度お試しください</string>
     <string name="tunefind_changed">Tunefindがサイトを変更しました。Trackhopの更新が必要です</string>
     <string name="tunefind_web_label">Tunefind（アカウント、非公式）</string>
-    <string name="provider_note_tunefind_web">Tunefind自身のページでサインインすると、Trackhopはサイトのセッションを使います。公式の方法ではなく、動かなくなることがあります。アルファ版。読み取り専用：お気に入りにした曲と、フォロー中の作品の新しい曲を、予定された同期のたびに更新します。</string>
+    <string name="provider_note_tunefind_web">Tunefind自身のページでサインインすると、Trackhopはサイトのセッションを使います。公式の方法ではなく、動かなくなることがあります。試験的です。読み取り専用：お気に入りにした曲と、フォロー中の作品の新しい曲を、予定された同期のたびに更新します。</string>
     <string name="tunefind_favourites">Tunefindでお気に入りにした曲</string>
     <string name="tunefind_following">フォロー中の作品の新しい曲</string>
-    <string name="provider_note_gaana_web">Gaana には他のアプリ向けのインターフェースがありません。Gaana のページでサインインすると、Trackhop はサイトのセッションを使います。公式の方法ではなく、Gaana の規約に反し、動かなくなることがあります。アルファ版。自分のプレイリストとお気に入りの曲（お気に入りの曲として）を読み書きし、ISRC で照合します。サインインが終わらない場合は、パソコンの開発者ツールで api.gaana.com へのリクエストを（cURL として、アドレスに token= を含む）コピーし、「貼り付け」を使ってください。</string>
-    <string name="provider_note_audiomack_web">Audiomack には公開 API がありません。Audiomack のページでサインインすると、Trackhop はサイトのセッションを使います。公式の方法ではなく、Audiomack の規約に反し、動かなくなることがあります。アルファ版。自分のプレイリストとお気に入り（お気に入りの曲として）を読み書きできます。並べ替えと名前の変更はできません。照合はタイトル、アーティスト、長さで行います。セッションが切れたら、もう一度サインインしてください。</string>
+    <string name="provider_note_gaana_web">Gaana には他のアプリ向けのインターフェースがありません。Gaana のページでサインインすると、Trackhop はサイトのセッションを使います。公式の方法ではなく、Gaana の規約に反し、動かなくなることがあります。試験的です。自分のプレイリストとお気に入りの曲（お気に入りの曲として）を読み書きし、ISRC で照合します。サインインが終わらない場合は、パソコンの開発者ツールで api.gaana.com へのリクエストを（cURL として、アドレスに token= を含む）コピーし、「貼り付け」を使ってください。</string>
+    <string name="provider_note_audiomack_web">Audiomack には公開 API がありません。Audiomack のページでサインインすると、Trackhop はサイトのセッションを使います。公式の方法ではなく、Audiomack の規約に反し、動かなくなることがあります。試験的です。自分のプレイリストとお気に入り（お気に入りの曲として）を読み書きできます。並べ替えと名前の変更はできません。照合はタイトル、アーティスト、長さで行います。セッションが切れたら、もう一度サインインしてください。</string>
     <string name="discard_changes_title">変更を破棄しますか？</string>
     <string name="discard_changes_body">ここに入力した内容はまだ保存されていません。</string>
     <string name="discard_changes_discard">破棄</string>
@@ -3853,6 +3853,7 @@
         <item>プラン \"Read &amp; write\" を選びます。Jamendo が手作業で承認するため、承認されるまでお気に入りの追加は拒否されます。</item>
         <item>アプリケーションのリダイレクト URL に、下に表示されているアドレスをそのまま入力して保存します。</item>
         <item>クライアント ID とクライアントシークレットをここにコピーし、「保存して接続」を押して、Jamendo のページでアクセスを許可します。</item>
+    </string-array>
     <string name="provider_note_funkwhale">あなたの Funkwhale ポッド。対応している Subsonic API でつながります。登録不要、利用制限なし。お気に入りのトラックは「いいね」した曲として扱われます。新機能のため、まだ多くのポッドでは試されていません。</string>
     <string name="login_hint_funkwhale">Funkwhale ポッドのアドレス（ブラウザーで開くもの。例: https://music.example.com）と Funkwhale のユーザー名を入力してください。パスワードには、Funkwhale の設定 › Subsonic で発行する Subsonic パスワードを使います。アカウントのパスワードではありません。その項目がない場合は、ポッドの管理者が Subsonic API をオフにしています。パスワードがそのまま送られることはなく、リクエストごとにソルト付きハッシュを使います。</string>
     <string name="login_subsonic_password">Subsonic パスワード</string>
@@ -3866,6 +3867,7 @@
         <item>そのページの下にある「developer」を押して、新しいアプリを作ります。名前と説明は自由です。</item>
         <item>アプリのリダイレクトアドレスに、下に表示されているアドレスをそのまま貼り付けて保存します。</item>
         <item>生成された client_id をここにコピーします。client secret は不要です。</item>
+    </string-array>
     <!-- Libre.fm, Maloja, KKBOX -->
     <string name="provider_note_librefm">Libre.fm プロフィールのお気に入りと最近の曲をソースにします。パスワードでログインすると、お気に入りは送り先にもなり、Trackhop が代わりにハートを付けます。キーは不要です。</string>
     <string name="login_hint_librefm">Libre.fm のユーザー名を入力してください。お気に入りを読むだけならパスワードは空のままで構いません(プロフィールは公開が必要です)。パスワードを入れると曲にハートも付けられます。パスワードはセッションの取得にだけ使い、保存しません。</string>

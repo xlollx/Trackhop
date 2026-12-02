@@ -4,7 +4,7 @@ title: Game songs to a playlist (osu!, Beat Saber)
 description: Turn the songs of your osu! favourites and most played, or of your Beat Saber plays on ScoreSaber and BeatLeader, into a playlist on Spotify, YouTube Music, Apple Music, TIDAL, Deezer or your own server, with Trackhop. Official or public APIs, nothing downloaded.
 ---
 
-# Games: osu! and Beat Saber (alpha)
+# Games: osu! and Beat Saber (preview)
 
 The **Games** category of *Which service?* reads the songs of a game as a **source**: pick the
 game, pick a list, and sync it to a playlist on any service Trackhop writes to. Games are read
@@ -13,7 +13,7 @@ Just the artist and title, matched on your service like any other song (game dat
 matching goes by title and artist).
 
 In every build: the Android app (Google Play included), [Desktop](desktop) and [Docker](docker).
-Both are marked **alpha**: written on the documented APIs and tested against stand-ins, not yet on many real accounts.
+Both are marked **preview**: they use official APIs and work, but they have seen less use than the other connectors.
 
 ## osu!
 

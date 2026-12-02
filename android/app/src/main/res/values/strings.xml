@@ -134,7 +134,7 @@
     <string name="report_issue">Report on GitHub</string>
     <string name="provider_note_youtube">Official YouTube Data API. Daily quota is limited: large syncs may take several days.</string>
     <string name="provider_note_tidal">TIDAL playlists.</string>
-    <string name="provider_note_deezer">Deezer playlists and favourites (beta), with a Deezer developer app you already have: Deezer no longer accepts new ones.</string>
+    <string name="provider_note_deezer">Deezer playlists and favourites (preview), with a Deezer developer app you already have: Deezer no longer accepts new ones.</string>
 
     <string name="log_empty">No sync has run yet.</string>
     <string name="log_unmatched_title">Tracks not found on the target</string>
@@ -563,8 +563,8 @@
     <string name="share_invalid">The shared text has no recognisable playlist link.</string>
     <string name="setlist_imported">Setlist imported: %1$d songs. Choose where to create the playlist.</string>
     <string name="read_only">read-only</string>
-    <string name="beta">beta</string>
-    <string name="beta_note">Connector in beta: it works, but it has seen less use than the others. If something goes wrong, please report it.</string>
+    <string name="beta">preview</string>
+    <string name="beta_note">Connector in preview: it works, but it has seen less use than the others. If something goes wrong, please report it.</string>
     <string name="provider_note_subsonic">Your own music server: Navidrome, Airsonic, Gonic, LMS, Funkwhale and anything speaking the Subsonic API. No registration, no quota. Starred songs count as liked songs.</string>
     <string name="provider_note_jellyfin">Your Jellyfin server. No registration, no quota. Favourites count as liked songs.</string>
     <string name="provider_note_plex">Your Plex Media Server, with your X-Plex-Token. Music playlists are read, created and updated on the server.</string>
@@ -1267,7 +1267,7 @@
     <string name="help_connectors_title">Connectors</string>
     <string name="help_connectors_body">A connector is one account on one service. Add two Spotify connectors to sync between two Spotify accounts; the name you give is only a label for the card.</string>
     <string name="help_tags_title">Tags</string>
-    <string name="help_tags_body">Read-only: the service can only be a source. Beta: it works, but has seen less use. Setup needed: create your key first.</string>
+    <string name="help_tags_body">Read-only: the service can only be a source. Preview: it works, but has seen less use. Setup needed: create your key first.</string>
     <string name="help_disconnect_body">Deletes the sign-in from this phone. Syncs that use this account fail until you connect again; to pause a sync, disable it instead.</string>
     <string name="help_remove_account_body">Disconnects and removes the card. It is blocked while a sync uses the account: delete or edit those syncs first.</string>
     <string name="help_test_body">Checks the sign-in, reading the playlists and one sample search, one call each. If something fails, include this result when you report a problem.</string>
@@ -1327,7 +1327,7 @@
     <string name="howto_accounts_title">Accounts and your own keys</string>
     <string name="howto_accounts_summary">Connectors, routes, keys and security.</string>
     <string name="howto_accounts_body"># Connectors\nA connector is one account on one service. Where a service allows it you can add several, for example two Spotify accounts, each with its own name. Between two accounts of the same service, such as two Spotify or two YouTube Music accounts, tracks are copied as they are, without searching.\n# Routes\nSome services can be reached two ways. Quick route: you sign in on the service\'s own page, nothing to create, but it can stop working when the site changes. Official route: the service\'s own API with a free key in your name; more stable, a few minutes to set up.\n# Start over\nA site can remember an earlier sign-in, for example with Google, and take you straight back into it. ⋮ › Start over signs out and forgets what Trackhop kept of that site; then connect again. Your account on the service is not touched.</string>
-    <string name="howto_accounts_full">In this version the quick routes of Spotify, YouTube Music, Amazon Music, Apple Music and Deezer are built in, and so is SoundCloud with your account. Deezer (web) is in alpha, SoundCloud in beta.</string>
+    <string name="howto_accounts_full">In this version the quick routes of Spotify, YouTube Music, Amazon Music, Apple Music and Deezer are built in, and so is SoundCloud with your account. Deezer (web) is experimental, SoundCloud is in preview.</string>
     <string name="howto_accounts_body2"># Your own key\nTrackhop ships without keys of its own. The setup guide walks you through the service\'s developer page: copy the Redirect URI there exactly, then paste the Client ID (and the secret, where asked) here.\n• Spotify only lets Premium accounts create a key.\n• Apple\'s developer token expires after six months at most: paste a new one in Settings › Advanced › Service keys.\n• On the official YouTube route the daily quota is yours, counted in units.\nYour own server (Jellyfin, Plex, Navidrome…) needs its address, your user and a password or token.\nLast.fm: your user name reads loved tracks; add your password to love tracks too (it is used once and not kept). When this version has no Last.fm key of its own, the sign-in asks for your API key and shared secret, with a link to make them.\n# Keeping accounts safe\nPasswords are typed on the services\' own pages, never in Trackhop. The exceptions are your own servers and Last.fm, whose password Trackhop uses only to sign in. Tokens are encrypted on the phone, and there is no Trackhop server. Test the connection checks a connector; Disconnect deletes its sign-in, and Remove this account also removes the card. Settings › Advanced › Show developer tools › Show connections lists every host the app has contacted.</string>
     <string name="howto_plugins_title">Plugins</string>
     <string name="howto_plugins_summary">How separate apps can add services.</string>
@@ -1367,11 +1367,11 @@
     <string name="tour_save">Save opens the preview, which shows what would change and asks about uncertain matches before anything happens.</string>
     <string name="tour_results">After the run the card shows the numbers, and a pill such as Not found leads you to whatever needs a look. More in Settings › How to.</string>
     <string name="plugins_where">Plugins are published by their own authors, not through this app: on GitHub they carry the topic “trackhop-plugin”.</string>
-    <string name="provider_note_deezer_bridge">Sign in on Deezer\'s own page: no developer app needed (Deezer no longer registers new ones). Uses the web player\'s session: not an official route, against Deezer\'s terms, may stop working. Alpha. The official route with your own app ID stays available as \"Deezer\".</string>
-    <string name="provider_note_liveone">LiveOne has no public API: sign in on LiveOne\'s own page and Trackhop uses the web player\'s session. Not an official route, against LiveOne\'s terms, may stop working. Beta. A free account syncs its presets, shown as liked songs (songs are added, not removed); playlists of your own need LiveOne\'s paid plan. If the sign-in with Google does not finish, copy the slackerUser entry of www.liveone.com\'s local storage from a computer and use Paste.</string>
-    <string name="provider_note_soundcloud_account">Sign in on SoundCloud\'s own page: your sets and liked tracks become sources and destinations. Uses the web app\'s session: not an official interface, against SoundCloud\'s terms, may stop working. Beta. Few SoundCloud tracks carry an ISRC, so matching relies on title, artist and duration.</string>
-    <string name="alpha">alpha</string>
-    <string name="alpha_note">Alpha: not yet tested on real accounts. Try it on a test playlist first and report problems.</string>
+    <string name="provider_note_deezer_bridge">Sign in on Deezer\'s own page: no developer app needed (Deezer no longer registers new ones). Uses the web player\'s session: not an official route, against Deezer\'s terms, may stop working. Experimental. The official route with your own app ID stays available as \"Deezer\".</string>
+    <string name="provider_note_liveone">LiveOne has no public API: sign in on LiveOne\'s own page and Trackhop uses the web player\'s session. Not an official route, against LiveOne\'s terms, may stop working. Preview. A free account syncs its presets, shown as liked songs (songs are added, not removed); playlists of your own need LiveOne\'s paid plan. If the sign-in with Google does not finish, copy the slackerUser entry of www.liveone.com\'s local storage from a computer and use Paste.</string>
+    <string name="provider_note_soundcloud_account">Sign in on SoundCloud\'s own page: your sets and liked tracks become sources and destinations. Uses the web app\'s session: not an official interface, against SoundCloud\'s terms, may stop working. Preview. Few SoundCloud tracks carry an ISRC, so matching relies on title, artist and duration.</string>
+    <string name="alpha">experimental</string>
+    <string name="alpha_note">Experimental: not yet tested on real accounts. Try it on a test playlist first and report problems.</string>
     <string name="editor_mirror_liked_warning">Mirror into Liked songs unlikes everything there that isn\'t in the source.</string>
     <string name="preview_unlike">%1$d to unlike</string>
     <string name="preview_unlike_warning">This would unlike %1$d of the %2$d songs in Liked songs. Check that the source really lists that few: an incomplete listing by the service looks exactly like this. Unless you tick the box below, the run adds songs and keeps these liked.</string>
@@ -1552,7 +1552,7 @@
     <string name="provider_note_anghami">Public Anghami playlists, read-only and without signing in: paste the playlist link (play.anghami.com/playlist/…) as the source of a sync. Not an official interface: it can stop working when the site changes.</string>
     <string name="anghami_not_public">This Anghami playlist is private or doesn\'t exist: only public links work</string>
     <string name="anghami_changed">Anghami changed its site; Trackhop needs an update</string>
-    <string name="provider_note_anghami_web">Anghami has no public API: sign in on Anghami\'s own page and Trackhop uses the web player\'s session. Not an official route, against Anghami\'s terms, may stop working. Beta. Playlists of your own and liked songs, read and written. If the sign-in does not finish, copy the address of a gateway.php request of play.anghami.com from a computer (it holds sid=…) and use Paste.</string>
+    <string name="provider_note_anghami_web">Anghami has no public API: sign in on Anghami\'s own page and Trackhop uses the web player\'s session. Not an official route, against Anghami\'s terms, may stop working. Preview. Playlists of your own and liked songs, read and written. If the sign-in does not finish, copy the address of a gateway.php request of play.anghami.com from a computer (it holds sid=…) and use Paste.</string>
     <string name="whats_new_18_schedule_title">Schedules your way</string>
     <string name="whats_new_18_schedule_body">Every hour, every 6 hours, daily, weekly or on the days you choose, at the time you pick.</string>
     <string name="whats_new_18_daylist_title">Playlists that change by themselves</string>
@@ -1630,7 +1630,7 @@
     <string name="capture_site_open">Open</string>
     <string name="capture_unlocked">Capture tools unlocked: Developer options › Capture a website.</string>
     <string name="capture_already_unlocked">Capture tools are already unlocked.</string>
-    <string name="provider_note_qobuz_web">Qobuz gives its API to partners only: sign in on Qobuz\'s own page and Trackhop uses the web player\'s session. Not an official route, against Qobuz\'s terms, may stop working. Beta. Playlists of your own and favourite tracks (as liked songs), read and written; search by ISRC. If the sign-in does not finish, copy a request to www.qobuz.com/api.json from a computer\'s developer tools (as cURL: it holds X-User-Auth-Token) and use Paste.</string>
+    <string name="provider_note_qobuz_web">Qobuz gives its API to partners only: sign in on Qobuz\'s own page and Trackhop uses the web player\'s session. Not an official route, against Qobuz\'s terms, may stop working. Preview. Playlists of your own and favourite tracks (as liked songs), read and written; search by ISRC. If the sign-in does not finish, copy a request to www.qobuz.com/api.json from a computer\'s developer tools (as cURL: it holds X-User-Auth-Token) and use Paste.</string>
     <string name="whats_new_111_qobuz_title">Qobuz</string>
     <string name="whats_new_111_qobuz_body">Sign in to Qobuz (also with Google) and sync your playlists and favourite tracks with any other service. Through Qobuz\'s own web player, no developer key.</string>
     <string name="note_slow_ordered_adds">%1$s saves liked songs one at a time to keep their order: adding %2$d songs takes about %3$d minutes. That\'s normal, and only a big first sync is this slow: you can leave Trackhop in the background.</string>
@@ -2682,11 +2682,11 @@
     <string name="tunefind_blocked">Tunefind turned the request away (its bot check or a rate limit): try again in a few minutes</string>
     <string name="tunefind_changed">Tunefind changed its site; Trackhop needs an update</string>
     <string name="tunefind_web_label">Tunefind (account, unofficial)</string>
-    <string name="provider_note_tunefind_web">Sign in on Tunefind\'s own page and Trackhop uses the site\'s session. Not an official route, may stop working. Alpha. Read-only: the songs you favourited, and the new songs of the titles you follow, updated at each scheduled sync.</string>
+    <string name="provider_note_tunefind_web">Sign in on Tunefind\'s own page and Trackhop uses the site\'s session. Not an official route, may stop working. Experimental. Read-only: the songs you favourited, and the new songs of the titles you follow, updated at each scheduled sync.</string>
     <string name="tunefind_favourites">Songs I favourited on Tunefind</string>
     <string name="tunefind_following">New songs from titles I follow</string>
-    <string name="provider_note_gaana_web">Gaana has no interface for other apps: sign in on Gaana\'s own page and Trackhop uses the site\'s session. Not an official route, against Gaana\'s terms, may stop working. Alpha. Playlists of your own and favourite songs (as liked songs), read and written; matching by ISRC. If the sign-in does not finish, copy a request to api.gaana.com from a computer\'s developer tools (as cURL: its address holds token=) and use Paste.</string>
-    <string name="provider_note_audiomack_web">Audiomack has no public API: sign in on Audiomack\'s own page and Trackhop uses the site\'s session. Not an official route, against Audiomack\'s terms, may stop working. Alpha. Playlists of your own and favourites (as liked songs), read and written; no reordering or renaming; matching by title, artist and length. When the session ends, sign in again.</string>
+    <string name="provider_note_gaana_web">Gaana has no interface for other apps: sign in on Gaana\'s own page and Trackhop uses the site\'s session. Not an official route, against Gaana\'s terms, may stop working. Experimental. Playlists of your own and favourite songs (as liked songs), read and written; matching by ISRC. If the sign-in does not finish, copy a request to api.gaana.com from a computer\'s developer tools (as cURL: its address holds token=) and use Paste.</string>
+    <string name="provider_note_audiomack_web">Audiomack has no public API: sign in on Audiomack\'s own page and Trackhop uses the site\'s session. Not an official route, against Audiomack\'s terms, may stop working. Experimental. Playlists of your own and favourites (as liked songs), read and written; no reordering or renaming; matching by title, artist and length. When the session ends, sign in again.</string>
     <string name="discard_changes_title">Discard changes?</string>
     <string name="discard_changes_body">What you entered here isn\'t saved yet.</string>
     <string name="discard_changes_discard">Discard</string>
@@ -3984,6 +3984,7 @@
         <item>Choose the plan \"Read &amp; write\". Jamendo approves it by hand: until it does, adding favourites is refused.</item>
         <item>As the application\'s redirect URL put exactly the address shown below and save.</item>
         <item>Copy the Client ID and the Client secret here, press \"Save and connect\" and allow the access on Jamendo\'s page.</item>
+    </string-array>
     <string name="provider_note_funkwhale">Your Funkwhale pod, through the Subsonic API it speaks. No registration, no quota. Favourite tracks count as liked songs. New: not yet tried on many pods.</string>
     <string name="login_hint_funkwhale">Enter the address of your Funkwhale pod (the one you open in the browser, for example https://music.example.com) and your Funkwhale username. As the password use your Subsonic password, which you request in Funkwhale under Settings › Subsonic, not your account password. If that option is missing, the pod\'s admin has turned the Subsonic API off. The password is never sent as-is: each request uses a salted hash.</string>
     <string name="login_subsonic_password">Subsonic password</string>
@@ -3997,6 +3998,7 @@
         <item>At the bottom of that page press "developer" and set up a new app. Name and description are up to you.</item>
         <item>In the app\'s redirect address paste exactly the address shown below and save.</item>
         <item>Copy the generated client_id here. The client secret is not needed.</item>
+    </string-array>
     <!-- Libre.fm, Maloja, KKBOX -->
     <string name="provider_note_librefm">Loved and recent tracks of a Libre.fm profile as a source. Signed in with your password, Loved tracks is also a target: Trackhop loves the tracks for you. No key needed.</string>
     <string name="login_hint_librefm">Enter your Libre.fm username. To only read loved tracks, leave the password empty (the profile must be public). With the password Trackhop can also love tracks: it is only used to get a session and is not kept.</string>

@@ -87,7 +87,7 @@ one6_href: "/guide/shazam"
 one_more: "了解用法"
 shots_alt: 带数据的同步列表、新建同步、把分享的歌曲加入歌单、两个歌单的契合度、歌单海报、无法播放的歌曲及其替代
 works_title: 支持的服务
-works_intro: "标有测试版的服务可以正常使用，并遵循各服务公开的 API，但实际使用还不多：欢迎反馈。"
+works_intro: "标有预览版的服务可以正常使用，并遵循各服务公开的 API，但实际使用还不多：欢迎反馈。"
 group_streaming: 流媒体服务
 group_server: 你自己的服务器
 group_sources: 来源和文件
