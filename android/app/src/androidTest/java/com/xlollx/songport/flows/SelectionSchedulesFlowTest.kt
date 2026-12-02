@@ -198,7 +198,13 @@ class SelectionSchedulesFlowTest : FlowTest() {
     @Test
     fun starRatingsForTheSyncsThatOfferThemSurviveTheActivityBeingMadeAnew() {
         // Two playlist files towards a server that takes stars, and one Spotify to Deezer sync that does not.
-        val navidrome = com.xlollx.songport.providers.SubsonicProvider().id
+        // No Navidrome account is set up here: the server stands in as a test double, so the app knows it takes stars.
+        val server = com.xlollx.songport.providers.SubsonicProvider()
+        com.xlollx.songport.providers.Providers.testDoubles = listOf(server)
+        try { starRatingsFlow(server.id) } finally { com.xlollx.songport.providers.Providers.testDoubles = emptyList() }
+    }
+
+    private fun starRatingsFlow(navidrome: String) {
         val file = com.xlollx.songport.providers.LocalFilesProvider.id
         seed(3) { j ->
             if (j.id == "job-2") j else j.copy(source = PlaylistRef(file, "f${j.id}", "File"), target = PlaylistRef(navidrome, "n${j.id}", "Server"))
