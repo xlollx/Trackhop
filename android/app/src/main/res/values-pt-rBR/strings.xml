@@ -1950,6 +1950,17 @@
     <string name="login_qc_title">Quick Connect</string>
     <string name="login_qc_body">Em um dispositivo onde você já entrou no Jellyfin, abra seu perfil › Quick Connect e digite este código:</string>
     <string name="login_qc_waiting">Aguardando aprovação…</string>
+    <string name="plex_signin_button">Entrar com Plex</string>
+    <string name="plex_signin_hint">Entre com sua conta Plex: o navegador abre a página do Plex, lá você aprova o Trackhop e depois escolhe seu servidor. Sem digitar endereço nem token.</string>
+    <string name="plex_signin_body">A página do Plex abriu no navegador. Aprove o Trackhop lá e volte aqui. Se não abriu, use o botão abaixo.</string>
+    <string name="plex_signin_reopen">Abrir a página do Plex novamente</string>
+    <string name="plex_signin_waiting">Aguardando sua aprovação…</string>
+    <string name="plex_signin_expired">O login do Plex expirou. Tente novamente.</string>
+    <string name="plex_pick_title">Escolha seu servidor</string>
+    <string name="plex_pick_none">Nenhum Plex Media Server encontrado nesta conta.</string>
+    <string name="plex_pick_shared">%1$s (compartilhado com você)</string>
+    <string name="plex_token_instead">Usar um token em vez disso</string>
+    <string name="plex_signin_instead">Entrar com Plex em vez disso</string>
     <string name="jellyfin_qc_off">O Quick Connect está desativado neste servidor Jellyfin. Um administrador pode ativá-lo em Painel › Geral › Quick Connect.</string>
     <string name="jellyfin_qc_expired">O código do Quick Connect expirou. Tente de novo para receber um novo.</string>
     <!-- Another account of a web connector: why it cannot be added here (the picker, under the greyed route). -->

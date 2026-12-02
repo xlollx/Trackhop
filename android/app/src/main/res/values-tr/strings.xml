@@ -1940,6 +1940,17 @@
     <string name="login_qc_title">Quick Connect</string>
     <string name="login_qc_body">Jellyfin\'de oturum açtığın bir cihazda profilini › Quick Connect\'i aç ve bu kodu gir:</string>
     <string name="login_qc_waiting">Onay bekleniyor…</string>
+    <string name="plex_signin_button">Plex ile giriş yap</string>
+    <string name="plex_signin_hint">Plex hesabınla giriş yap: tarayıcı Plex\'in sayfasını açar, orada Trackhop\'u onaylar, sonra sunucunu seçersin. Adres ya da token yazmana gerek yok.</string>
+    <string name="plex_signin_body">Plex\'in sayfası tarayıcında açıldı. Trackhop\'u orada onayla ve buraya dön. Açılmadıysa aşağıdaki düğmeyi kullan.</string>
+    <string name="plex_signin_reopen">Plex sayfasını yeniden aç</string>
+    <string name="plex_signin_waiting">Onayın bekleniyor…</string>
+    <string name="plex_signin_expired">Plex girişinin süresi doldu. Tekrar dene.</string>
+    <string name="plex_pick_title">Sunucunu seç</string>
+    <string name="plex_pick_none">Bu hesapta Plex Media Server bulunamadı.</string>
+    <string name="plex_pick_shared">%1$s (seninle paylaşıldı)</string>
+    <string name="plex_token_instead">Bunun yerine token kullan</string>
+    <string name="plex_signin_instead">Bunun yerine Plex ile giriş yap</string>
     <string name="jellyfin_qc_off">Bu Jellyfin sunucusunda Quick Connect kapalı. Bir yönetici Pano › Genel › Quick Connect bölümünden açabilir.</string>
     <string name="jellyfin_qc_expired">Quick Connect kodunun süresi doldu. Yeni bir kod için tekrar dene.</string>
     <!-- Another account of a web connector: why it cannot be added here (the picker, under the greyed route). -->

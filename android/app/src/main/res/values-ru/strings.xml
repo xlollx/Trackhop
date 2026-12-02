@@ -2006,6 +2006,17 @@
     <string name="login_qc_title">Quick Connect</string>
     <string name="login_qc_body">На устройстве, где вы уже вошли в Jellyfin, откройте профиль › Quick Connect и введите этот код:</string>
     <string name="login_qc_waiting">Ожидание подтверждения…</string>
+    <string name="plex_signin_button">Войти через Plex</string>
+    <string name="plex_signin_hint">Войдите с аккаунтом Plex: браузер откроет страницу Plex, там вы подтвердите Trackhop, а затем выберете сервер. Адрес и токен вводить не нужно.</string>
+    <string name="plex_signin_body">Страница Plex открылась в браузере. Подтвердите там Trackhop и вернитесь сюда. Если она не открылась, нажмите кнопку ниже.</string>
+    <string name="plex_signin_reopen">Открыть страницу Plex снова</string>
+    <string name="plex_signin_waiting">Ждём вашего подтверждения…</string>
+    <string name="plex_signin_expired">Вход через Plex истёк. Попробуйте ещё раз.</string>
+    <string name="plex_pick_title">Выберите сервер</string>
+    <string name="plex_pick_none">В этом аккаунте не найден Plex Media Server.</string>
+    <string name="plex_pick_shared">%1$s (доступен вам)</string>
+    <string name="plex_token_instead">Использовать токен</string>
+    <string name="plex_signin_instead">Войти через Plex</string>
     <string name="jellyfin_qc_off">Quick Connect отключён на этом сервере Jellyfin. Администратор может включить его в Панель › Общие › Quick Connect.</string>
     <string name="jellyfin_qc_expired">Срок действия кода Quick Connect истёк. Попробуйте снова, чтобы получить новый.</string>
     <!-- Another account of a web connector: why it cannot be added here (the picker, under the greyed route). -->
