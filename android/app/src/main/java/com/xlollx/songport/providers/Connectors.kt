@@ -34,8 +34,11 @@ fun installConnectors() = Providers.install(
         Factory(PlexProvider.SERVICE) { PlexProvider(it) },
         Factory(LyrionProvider.SERVICE) { LyrionProvider(it) },
         Factory(MopidyProvider.SERVICE) { MopidyProvider(it) },
+        Factory(MalojaProvider.SERVICE) { MalojaProvider(it) },
         Factory(LastFmProvider.SERVICE) { LastFmProvider(it) },
+        Factory(LibreFmProvider.SERVICE) { LibreFmProvider(it) },
         Factory(ListenBrainzProvider.SERVICE) { ListenBrainzProvider(it) },
+        Factory(KkboxProvider.SERVICE) { KkboxProvider(it) },
         // A radio station, one connector per station (2.2): titles the station sends, so in every build.
         Factory(com.xlollx.songport.sync.RadioConnectors.SERVICE) { RadioProvider(it) },
     ),

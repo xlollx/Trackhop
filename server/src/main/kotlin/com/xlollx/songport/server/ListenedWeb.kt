@@ -102,7 +102,7 @@ internal fun Web.listenedPage(r: Web.Req) {
     albums.take(15).forEach { a -> body.append("""<p><a href="$back?album=${q(a.id)}&amp;albumTitle=${q(a.title)}&amp;albumArtist=${q(a.artist)}">${h(a.title)}</a> <span class="muted">· ${h(a.artist)}</span></p>""") }
     body.append("</form>")
     // A playlist.
-    val sources = (Providers.connectors() + LocalFilesProvider).distinctBy { it.id }.filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly && it.serviceId != "lastfm" && it.serviceId != "listenbrainz" }
+    val sources = (Providers.connectors() + LocalFilesProvider).distinctBy { it.id }.filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING }
     val svc = sources.firstOrNull { it.id == r.query["service"] }
     if (svc == null) body.append("""<form method="get" action="$back" class="card"><h3>A playlist</h3><select name="service" aria-label="Service">${sources.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }}</select><p><button class="secondary">Next</button></p></form>""")
     else {

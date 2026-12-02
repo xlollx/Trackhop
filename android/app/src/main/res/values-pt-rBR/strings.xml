@@ -3923,4 +3923,35 @@
     <string name="server_why_refused">conexão recusada</string>
     <string name="server_why_unknown">endereço não encontrado</string>
     <string name="server_why_other">não foi possível conectar</string>
+    <!-- Libre.fm, Maloja, KKBOX -->
+    <string name="provider_note_librefm">Músicas amadas e recentes de um perfil do Libre.fm como origem. Com a senha, Amadas também é um destino: o Trackhop ama as músicas por você. Não precisa de chave.</string>
+    <string name="login_hint_librefm">Digite seu nome de usuário do Libre.fm. Para só ler as amadas, deixe a senha vazia (o perfil precisa ser público). Com a senha o Trackhop também pode amar músicas: ela só serve para obter uma sessão e não é guardada.</string>
+    <string name="librefm_loved_desc">As músicas que você amou (♥) no Libre.fm</string>
+    <string name="librefm_recent_desc">Seus últimos scrobbles no Libre.fm</string>
+    <string name="librefm_loved_target_desc">O Trackhop ama (♥) estas músicas no Libre.fm por você</string>
+    <string name="librefm_needs_password">Para amar músicas, conecte o Libre.fm de novo com a senha.</string>
+    <string name="librefm_session_expired">O Libre.fm encerrou a sessão: conecte de novo com a senha para amar músicas.</string>
+    <string name="librefm_password_note">Ela é usada uma vez para obter uma sessão do Libre.fm e não é guardada.</string>
+    <string name="provider_note_maloja">Seu próprio servidor de scrobbles Maloja: seus scrobbles e as músicas mais ouvidas como origem. Um endereço e, se tiver, uma chave de API.</string>
+    <string name="login_hint_maloja">Digite o endereço do seu servidor Maloja (por exemplo http://192.168.1.10:42010). A chave de API é opcional: o Maloja é lido sem ela, e uma chave informada aqui é conferida. Você pode adicionar um segundo endereço para quando estiver fora de casa.</string>
+    <string name="login_apikey_maloja">Chave de API (opcional)</string>
+    <string name="error_maloja_not_found">Nenhum servidor Maloja respondeu neste endereço. Confira o endereço e a porta (normalmente 42010).</string>
+    <string name="maloja_bad_key">O Maloja não reconhece esta chave de API. Confira nas configurações do Maloja.</string>
+    <string name="maloja_recent_desc">Seus últimos 200 scrobbles no seu servidor Maloja</string>
+    <string name="maloja_top_all">Mais ouvidas de todos os tempos</string>
+    <string name="maloja_top_all_desc">Suas 100 músicas mais ouvidas no seu servidor Maloja</string>
+    <string name="maloja_top_month">Mais ouvidas deste mês</string>
+    <string name="maloja_top_month_desc">Suas 100 músicas mais ouvidas deste mês no seu servidor Maloja</string>
+    <string name="provider_note_kkbox">Só catálogo: playlists e paradas públicas do KKBOX como origem, a partir de um link colado ou da lista de paradas. Precisa da sua própria chave gratuita da API Open do KKBOX; nada da sua conta é lido ou escrito.</string>
+    <string name="route_note_kkbox">Sua própria chave gratuita da API Open do KKBOX (Client ID e secret). Só origem: playlists e paradas públicas.</string>
+    <string name="login_hint_kkbox">O Trackhop lê o catálogo público do KKBOX com a chave que você configurou: não precisa de conta do KKBOX e nada é escrito. Toque para conectar e depois cole o link de uma playlist do KKBOX como origem.</string>
+    <string name="setup_why_kkbox">A API Open do KKBOX exige uma chave própria, gratuita: o Trackhop não inclui nenhuma, então os limites são só seus.</string>
+    <string name="kkbox_needs_key">O KKBOX precisa da sua própria chave da API Open: configure em Contas.</string>
+    <string name="kkbox_bad_key">O KKBOX recusou esta chave. Confira o Client ID e o Client secret.</string>
+    <string name="kkbox_not_found">Esta playlist do KKBOX não foi encontrada: pode ser privada, removida ou não estar no catálogo de Taiwan.</string>
+    <string-array name="setup_steps_kkbox">
+        <item>Entre em developer.kkbox.com com a sua conta do KKBOX.</item>
+        <item>Crie um app novo no console de desenvolvedor (qualquer nome, por exemplo Trackhop).</item>
+        <item>Copie aqui o Client ID dele e, no segundo campo, o Client secret.</item>
+    </string-array>
 </resources>

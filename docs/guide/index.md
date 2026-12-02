@@ -19,6 +19,7 @@ description (architecture, matching, services and their limits) stays in the
 - [NetEase Cloud Music and QQ Music](netease-qq-music): a public 网易云音乐 or QQ音乐 playlist as the source of a sync, from its link, no Chinese account needed ([中文](netease-qq-music-zh)).
 - [JioSaavn](jiosaavn): a public JioSaavn playlist, album or song as the source of a sync, from its link, no account needed.
 - [Gaana](gaana): your Gaana playlists and favourite songs with a quick sign-in (alpha), or a public Gaana playlist as the source of a sync, from its link.
+- [KKBOX](kkbox): a public KKBOX playlist or chart as the source of a sync, from its link, with your own free Open API key (catalogue only).
 - [Favourites, labels and tags](organise-syncs): star, colour, tag and arrange your syncs; card sizes, tiles, tablets.
 - [Notifications on Telegram, ntfy, Discord and more](notification-channels): a message when a sync changes something or fails.
 - [Troubleshooting](troubleshooting): the errors people actually meet, and what to do about each.
@@ -43,6 +44,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Playlist sync for Windows](playlist-sync-windows), [for Mac](playlist-sync-mac), [for Linux](playlist-sync-linux): the desktop app, how to install it and what it does.
 - [Self-hosted playlist sync](self-hosted-playlist-sync): your Navidrome, Jellyfin or Plex in step with your streaming service.
 - [Lyrion Music Server](lyrion) (the former Logitech Media Server) and [Mopidy](mopidy): their playlists as a source and a destination (beta).
+- [Maloja](maloja) and [Libre.fm](libre-fm): your scrobbles and loved tracks as a source (beta); Libre.fm can also receive loved tracks.
 - [Missing on my server](missing-on-my-server): the songs your library still lacks, by album, as a list for Lidarr.
 - [On a NAS or home server](playlist-sync-nas): Docker on Synology, Unraid, TrueNAS or a Raspberry Pi; one click on Umbrel, Unraid, CapRover or Dokploy.
 

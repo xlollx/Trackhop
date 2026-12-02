@@ -3788,4 +3788,35 @@
     <string name="server_why_refused">连接被拒绝</string>
     <string name="server_why_unknown">找不到地址</string>
     <string name="server_why_other">无法连接</string>
+    <!-- Libre.fm, Maloja, KKBOX -->
+    <string name="provider_note_librefm">把 Libre.fm 个人资料中的喜爱曲目和最近播放作为来源。用密码登录后,“喜爱曲目”也可作为目标:Trackhop 会替你标记喜爱。无需密钥。</string>
+    <string name="login_hint_librefm">输入你的 Libre.fm 用户名。只读取喜爱曲目时,密码留空即可(个人资料需公开)。填写密码后,Trackhop 还能标记喜爱曲目:密码只用于获取会话,不会保存。</string>
+    <string name="librefm_loved_desc">你在 Libre.fm 上标记喜爱(♥)的曲目</string>
+    <string name="librefm_recent_desc">你在 Libre.fm 上最近的 scrobble</string>
+    <string name="librefm_loved_target_desc">Trackhop 会替你在 Libre.fm 上把这些曲目标记为喜爱(♥)</string>
+    <string name="librefm_needs_password">要标记喜爱曲目,请重新连接 Libre.fm 并填写密码。</string>
+    <string name="librefm_session_expired">Libre.fm 已结束会话:请用密码重新连接,以便标记喜爱曲目。</string>
+    <string name="librefm_password_note">它只用一次,用来从 Libre.fm 获取会话,不会保存。</string>
+    <string name="provider_note_maloja">你自己的 Maloja scrobble 服务器:把你的 scrobble 和播放最多的曲目作为来源。需要一个地址,有的话再加 API 密钥。</string>
+    <string name="login_hint_maloja">输入你的 Maloja 服务器地址(例如 http://192.168.1.10:42010)。API 密钥可不填:不用密钥也能读取 Maloja,填写的密钥会被验证。你还可以添加第二个地址,用于不在家的时候。</string>
+    <string name="login_apikey_maloja">API 密钥(可选)</string>
+    <string name="error_maloja_not_found">此地址上没有 Maloja 服务器响应。请检查地址和端口(通常是 42010)。</string>
+    <string name="maloja_bad_key">Maloja 不认识这个 API 密钥。请在 Maloja 设置中核对。</string>
+    <string name="maloja_recent_desc">你的 Maloja 服务器上最近的 200 条 scrobble</string>
+    <string name="maloja_top_all">历史播放最多</string>
+    <string name="maloja_top_all_desc">你的 Maloja 服务器上播放最多的 100 首曲目</string>
+    <string name="maloja_top_month">本月播放最多</string>
+    <string name="maloja_top_month_desc">你的 Maloja 服务器上本月播放最多的 100 首曲目</string>
+    <string name="provider_note_kkbox">仅限曲库:把 KKBOX 的公开歌单和排行榜作为来源,可粘贴链接,或从排行榜列表中选。需要你自己的免费 KKBOX Open API 密钥;不会读取或写入你的账号。</string>
+    <string name="route_note_kkbox">你自己的免费 KKBOX Open API 密钥(Client ID 和 secret)。仅作来源:公开歌单和排行榜。</string>
+    <string name="login_hint_kkbox">Trackhop 用你设置的密钥读取 KKBOX 公开曲库:无需 KKBOX 账号,也不会写入任何内容。点按连接,然后粘贴 KKBOX 歌单链接作为来源。</string>
+    <string name="setup_why_kkbox">KKBOX 的 Open API 需要你自己的免费密钥:Trackhop 不附带任何密钥,所以额度完全属于你。</string>
+    <string name="kkbox_needs_key">KKBOX 需要你自己的 Open API 密钥:请在“账号”中设置。</string>
+    <string name="kkbox_bad_key">KKBOX 拒绝了这个密钥。请检查 Client ID 和 Client secret。</string>
+    <string name="kkbox_not_found">找不到这个 KKBOX 歌单:它可能是私密的、已被删除,或不在台湾曲库中。</string>
+    <string-array name="setup_steps_kkbox">
+        <item>用你的 KKBOX 账号登录 developer.kkbox.com。</item>
+        <item>在开发者控制台创建一个新应用(名称随意,例如 Trackhop)。</item>
+        <item>把它的 Client ID 复制到这里,Client secret 复制到第二个栏位。</item>
+    </string-array>
 </resources>

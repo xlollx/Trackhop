@@ -4169,4 +4169,35 @@
     <string name="server_why_refused">соединение отклонено</string>
     <string name="server_why_unknown">адрес не найден</string>
     <string name="server_why_other">не удалось подключиться</string>
+    <!-- Libre.fm, Maloja, KKBOX -->
+    <string name="provider_note_librefm">Любимые и недавние треки профиля Libre.fm как источник. С паролем «Любимые» становятся ещё и назначением: Trackhop отмечает треки за вас. Ключ не нужен.</string>
+    <string name="login_hint_librefm">Введите имя пользователя Libre.fm. Чтобы только читать любимые треки, оставьте пароль пустым (профиль должен быть открытым). С паролем Trackhop может и отмечать треки: он нужен лишь для получения сессии и не сохраняется.</string>
+    <string name="librefm_loved_desc">Треки, которые вы отметили (♥) на Libre.fm</string>
+    <string name="librefm_recent_desc">Ваши последние скробблы на Libre.fm</string>
+    <string name="librefm_loved_target_desc">Trackhop отмечает (♥) эти треки на Libre.fm за вас</string>
+    <string name="librefm_needs_password">Чтобы отмечать треки, подключите Libre.fm заново, указав и пароль.</string>
+    <string name="librefm_session_expired">Libre.fm завершил сессию: подключите его заново с паролем, чтобы отмечать треки.</string>
+    <string name="librefm_password_note">Он используется один раз, чтобы получить сессию Libre.fm, и не сохраняется.</string>
+    <string name="provider_note_maloja">Ваш собственный сервер скробблов Maloja: ваши скробблы и самые прослушиваемые треки как источник. Нужен адрес и, если есть, ключ API.</string>
+    <string name="login_hint_maloja">Введите адрес вашего сервера Maloja (например, http://192.168.1.10:42010). Ключ API необязателен: Maloja читается и без него, а указанный здесь ключ проверяется. Можно добавить второй адрес для случаев, когда вы не дома.</string>
+    <string name="login_apikey_maloja">Ключ API (необязательно)</string>
+    <string name="error_maloja_not_found">По этому адресу сервер Maloja не ответил. Проверьте адрес и порт (обычно 42010).</string>
+    <string name="maloja_bad_key">Maloja не знает этот ключ API. Проверьте его в настройках Maloja.</string>
+    <string name="maloja_recent_desc">Ваши последние 200 скробблов на сервере Maloja</string>
+    <string name="maloja_top_all">Самое прослушиваемое за всё время</string>
+    <string name="maloja_top_all_desc">Ваши 100 самых прослушиваемых треков на сервере Maloja</string>
+    <string name="maloja_top_month">Самое прослушиваемое в этом месяце</string>
+    <string name="maloja_top_month_desc">Ваши 100 самых прослушиваемых треков этого месяца на сервере Maloja</string>
+    <string name="provider_note_kkbox">Только каталог: открытые плейлисты и чарты KKBOX как источник, по вставленной ссылке или из списка чартов. Нужен ваш собственный бесплатный ключ KKBOX Open API; из вашего аккаунта ничего не читается и не записывается.</string>
+    <string name="route_note_kkbox">Ваш собственный бесплатный ключ KKBOX Open API (Client ID и secret). Только источник: открытые плейлисты и чарты.</string>
+    <string name="login_hint_kkbox">Trackhop читает открытый каталог KKBOX с настроенным вами ключом: аккаунт KKBOX не нужен, ничего не записывается. Нажмите, чтобы подключить, затем вставьте ссылку на плейлист KKBOX как источник.</string>
+    <string name="setup_why_kkbox">Open API KKBOX требует собственный бесплатный ключ: Trackhop своего не включает, поэтому лимиты только ваши.</string>
+    <string name="kkbox_needs_key">KKBOX нужен ваш собственный ключ Open API: настройте его в разделе «Аккаунты».</string>
+    <string name="kkbox_bad_key">KKBOX отклонил этот ключ. Проверьте Client ID и Client secret.</string>
+    <string name="kkbox_not_found">Этот плейлист KKBOX не найден: возможно, он закрытый, удалён или отсутствует в каталоге Тайваня.</string>
+    <string-array name="setup_steps_kkbox">
+        <item>Войдите на developer.kkbox.com под своей учётной записью KKBOX.</item>
+        <item>Создайте новое приложение в консоли разработчика (любое имя, например Trackhop).</item>
+        <item>Скопируйте сюда его Client ID, а во второе поле — Client secret.</item>
+    </string-array>
 </resources>

@@ -859,9 +859,9 @@ $removals"""
         if (p is DeezerWebServerProvider && p.isConnected(env)) body.append(deezerProfileCard(p))
         if (p is YouTubeProvider && p.isConnected(env)) body.append(youtubeEmptyNote(p))
         // Last.fm read with the user name only: the password, once, makes Loved tracks a target (#51).
-        if (p is LastFmProvider && p.isConnected(env) && !p.canLove(env)) body.append(
+        if (p is com.xlollx.songport.providers.AudioscrobblerProvider && p.isConnected(env) && !p.canLove(env)) body.append(
             """<form method="post" action="/connectors/${q(p.id)}/connect" class="card"><h3>${h(env.text("lastfm_love_title"))}</h3>
-<p class="muted">${h(env.text("lastfm_needs_password"))} ${h(env.text("lastfm_password_note"))}</p>
+<p class="muted">${h(env.text(if (p is com.xlollx.songport.providers.LibreFmProvider) "librefm_needs_password" else "lastfm_needs_password"))} ${h(env.text(if (p is com.xlollx.songport.providers.LibreFmProvider) "librefm_password_note" else "lastfm_password_note"))}</p>
 <input type="hidden" name="user" value="${h(p.accountName(env).orEmpty())}">
 <label>${h(env.text("login_password"))}</label><input type="password" name="secret" autocomplete="current-password" required>
 <p><button class="secondary">${h(env.text("login_submit"))}</button></p></form>""",

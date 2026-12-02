@@ -3913,4 +3913,35 @@
     <string name="server_why_refused">bağlantı reddedildi</string>
     <string name="server_why_unknown">adres bulunamadı</string>
     <string name="server_why_other">bağlanılamadı</string>
+    <!-- Libre.fm, Maloja, KKBOX -->
+    <string name="provider_note_librefm">Bir Libre.fm profilinin beğenilen ve son çalınan parçaları kaynak olarak. Parolanla giriş yaptığında Beğenilenler aynı zamanda hedef olur: Trackhop parçaları senin için beğenir. Anahtar gerekmez.</string>
+    <string name="login_hint_librefm">Libre.fm kullanıcı adını gir. Yalnızca beğenilenleri okumak için parolayı boş bırak (profil herkese açık olmalı). Parolayla Trackhop parçaları beğenebilir de: parola yalnızca oturum almak için kullanılır ve saklanmaz.</string>
+    <string name="librefm_loved_desc">Libre.fm\'de beğendiğin (♥) parçalar</string>
+    <string name="librefm_recent_desc">Libre.fm\'deki son scrobble\'ların</string>
+    <string name="librefm_loved_target_desc">Trackhop bu parçaları Libre.fm\'de senin için beğenir (♥)</string>
+    <string name="librefm_needs_password">Parça beğenmek için Libre.fm\'i parolanla birlikte yeniden bağla.</string>
+    <string name="librefm_session_expired">Libre.fm oturumu sonlandırdı: parça beğenmek için parolanla yeniden bağla.</string>
+    <string name="librefm_password_note">Libre.fm\'den oturum almak için bir kez kullanılır ve saklanmaz.</string>
+    <string name="provider_note_maloja">Kendi Maloja scrobble sunucun: scrobble\'ların ve en çok dinlenen parçaların kaynak olarak. Bir adres ve varsa bir API anahtarı gerekir.</string>
+    <string name="login_hint_maloja">Maloja sunucunun adresini gir (örneğin http://192.168.1.10:42010). API anahtarı isteğe bağlı: Maloja onsuz da okunur, buraya girilen anahtar ise denetlenir. Evden uzaktayken kullanmak için ikinci bir adres de ekleyebilirsin.</string>
+    <string name="login_apikey_maloja">API anahtarı (isteğe bağlı)</string>
+    <string name="error_maloja_not_found">Bu adreste hiçbir Maloja sunucusu yanıt vermedi. Adresi ve bağlantı noktasını (genellikle 42010) kontrol et.</string>
+    <string name="maloja_bad_key">Maloja bu API anahtarını tanımıyor. Maloja ayarlarından kontrol et.</string>
+    <string name="maloja_recent_desc">Maloja sunucundaki son 200 scrobble\'ın</string>
+    <string name="maloja_top_all">Tüm zamanların en çok dinlenenleri</string>
+    <string name="maloja_top_all_desc">Maloja sunucundaki en çok dinlediğin 100 parça</string>
+    <string name="maloja_top_month">Bu ayın en çok dinlenenleri</string>
+    <string name="maloja_top_month_desc">Maloja sunucunda bu ay en çok dinlediğin 100 parça</string>
+    <string name="provider_note_kkbox">Yalnızca katalog: KKBOX\'un herkese açık çalma listeleri ve listeleri kaynak olarak, yapıştırılan bir bağlantıdan ya da liste dökümünden. Kendi ücretsiz KKBOX Open API anahtarın gerekir; hesabından hiçbir şey okunmaz ya da yazılmaz.</string>
+    <string name="route_note_kkbox">Kendi ücretsiz KKBOX Open API anahtarın (Client ID ve secret). Yalnızca kaynak: herkese açık çalma listeleri ve listeler.</string>
+    <string name="login_hint_kkbox">Trackhop, kurduğun anahtarla KKBOX\'un herkese açık kataloğunu okur: KKBOX hesabı gerekmez ve hiçbir şey yazılmaz. Bağlanmak için dokun, sonra bir KKBOX çalma listesi bağlantısını kaynak olarak yapıştır.</string>
+    <string name="setup_why_kkbox">KKBOX\'un Open API\'si kendine ait ücretsiz bir anahtar ister: Trackhop hiçbirini içermez, bu yüzden sınırlar yalnızca senindir.</string>
+    <string name="kkbox_needs_key">KKBOX kendi Open API anahtarını ister: Hesaplar bölümünden kur.</string>
+    <string name="kkbox_bad_key">KKBOX bu anahtarı reddetti. Client ID ve Client secret\'ı kontrol et.</string>
+    <string name="kkbox_not_found">Bu KKBOX çalma listesi bulunamadı: özel olabilir, kaldırılmış olabilir ya da Tayvan kataloğunda olmayabilir.</string>
+    <string-array name="setup_steps_kkbox">
+        <item>developer.kkbox.com\'a KKBOX hesabınla giriş yap.</item>
+        <item>Geliştirici konsolunda yeni bir uygulama oluştur (herhangi bir ad, örneğin Trackhop).</item>
+        <item>Client ID\'sini buraya, Client secret\'ını ikinci alana kopyala.</item>
+    </string-array>
 </resources>

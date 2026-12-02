@@ -43,6 +43,9 @@ object PlaylistLinks {
         Regex("""(?<![\w-])(?:(?:www|m)\.)?(?:jio)?saavn\.com/((?:featured|album|song|[sp]/playlist/[^/\s?#]+)/[^/\s?#]+/[A-Za-z0-9_,-]+)""") to "jiosaavn",
         // Gaana: https://gaana.com/playlist/<seokey>, the seokey is the id.
         Regex("""(?<![\w.-])(?:(?:www|m)\.)?gaana\.com/playlist/([A-Za-z0-9_-]+)""") to "gaana",
+        // KKBOX: https://www.kkbox.com/tw/tc/playlist/<id> (also play.kkbox.com/playlist/<id> and
+        // event.kkbox.com/content/playlist/<id>); the id is the Open API's, charts and shared playlists alike.
+        Regex("""(?<![\w.-])(?:(?:www|play|event)\.)?kkbox\.com/(?:[a-z]{2}/[a-z]{2}/|content/)?playlist/([A-Za-z0-9_-]+)""") to "kkbox",
         // A playlist file kept online (2.2): the whole address is the id, read again at each run.
         Regex("""(https?://[^\s<>"']+?\.(?:xspf|m3u8?|jspf|pls)(?:\?[^\s<>"'#]*)?)(?![\w.])""", RegexOption.IGNORE_CASE) to "playlisturl",
     )
@@ -82,6 +85,7 @@ object PlaylistLinks {
             "qqmusic" -> "https://y.qq.com/n/ryqq/playlist/$playlistId"
             "jiosaavn" -> "https://www.jiosaavn.com/$playlistId"
             "gaana" -> "https://gaana.com/playlist/$playlistId"
+            "kkbox" -> "https://www.kkbox.com/tw/en/playlist/${playlistId.substringAfter(':')}"
             "playlisturl" -> playlistId
             "amazon" -> "https://music.amazon.${region?.lowercase()?.takeIf { it.isNotBlank() } ?: "com"}/user-playlists/$playlistId"
             "jellyfin" -> b?.let { "$it/web/#/details?id=$playlistId" }
