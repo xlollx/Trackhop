@@ -61,8 +61,9 @@ class ConnectionsScreenFlowTest : FlowTest() {
         Espresso.pressBack()
         compose.waitForIdle()
         // Back on Settings, where the list was left (scrolled down to the row).
-        waitText(s(R.string.security_connections))
-        assertFalse("the screen is closed", exists(s(R.string.connections_sort_requests)))
+        // (The screen's own title has the row's words: its going away is what shows Back worked.)
+        waitGone(s(R.string.connections_sort_requests))
+        waitText(s(R.string.security_connections_desc))
     }
 
     @Test
