@@ -211,11 +211,11 @@ class JamendoContractTest : ContractTest() {
         assertEquals("1848357", r.single().id)
         val a = next()
         assertCall(a, "GET", host, "/v3.0/tracks/")
-        assertEquals("Strobe", a.query("namesearch"))
+        assertEquals("strobe", a.query("namesearch"))
         assertEquals("deadmau5", a.query("artist_name"))
         assertEquals("10", a.query("limit"))
         val b = next()
-        assertEquals("Strobe", b.query("namesearch"))
+        assertEquals("strobe", b.query("namesearch"))
         assertNull(b.query("artist_name"))
     }
 
