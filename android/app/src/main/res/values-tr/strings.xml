@@ -3913,4 +3913,25 @@
     <string name="server_why_refused">bağlantı reddedildi</string>
     <string name="server_why_unknown">adres bulunamadı</string>
     <string name="server_why_other">bağlanılamadı</string>
+    <string name="library_filter_title">Kitaplığından çalma listeleri oluştur</string>
+    <string name="library_filter_hint">Şarkıların neye sahip olması gerektiğini seç. Her filtre, istediğin yere eşitleyebileceğin bir çalma listesine dönüşür.</string>
+    <string name="library_filter_genre">Tür</string>
+    <string name="library_filter_year">Yıl</string>
+    <string name="library_filter_from">Başlangıç</string>
+    <string name="library_filter_to">Bitiş</string>
+    <string name="library_filter_rating">En düşük puan</string>
+    <string name="library_filter_any">Herhangi</string>
+    <string name="library_filter_most_played">En çok dinlenenler (kaç tane)</string>
+    <string name="library_filter_min_plays">En az şu kadar dinlenen (kez)</string>
+    <string name="library_filter_added">Son eklenenler (ay)</string>
+    <string name="library_filter_artist">Sanatçı veya besteci şunu içeriyor</string>
+    <string name="library_filter_bpm">BPM</string>
+    <string name="library_filter_matches">Eşleşen şarkılar: %1$s</string>
+    <string name="library_filter_empty">Şarkıları görmek için en az bir filtre belirle</string>
+    <string name="library_filter_no_match">Bu filtrelere uyan şarkı yok</string>
+    <string name="library_filter_examples">Örneğin: %1$s</string>
+    <string name="library_filter_name">Çalma listesi adı</string>
+    <string name="library_filter_add">Bu çalma listesini ekle</string>
+    <string name="library_filter_queue">Eklenecekler (%1$d)</string>
+    <string name="library_filter_remove">Kaldır</string>
 </resources>

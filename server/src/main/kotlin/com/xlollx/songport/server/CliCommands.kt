@@ -403,9 +403,16 @@ internal class CliCommands(
         val f = File(path)
         if (!f.isFile) throw Cli.Failure(2, "no file at $path")
         // Streamed from disk: a file can be any size, whatever its format (#67).
-        val query = listOfNotNull(o.value("playlists")?.let { "playlists=${enc(it)}" }, "whole=true".takeIf { o.has("whole") }).joinToString("&")
+        val filters = listOf("genre" to "genre", "year" to "year", "rating" to "rating", "most-played" to "mostPlayed", "played-at-least" to "playedAtLeast", "added-months" to "addedMonths", "artist" to "artist", "bpm" to "bpm", "name" to "name")
+            .mapNotNull { (flag, key) -> o.value(flag)?.let { "$key=${enc(it)}" } }
+        val query = (listOfNotNull(o.value("playlists")?.let { "playlists=${enc(it)}" }, "whole=true".takeIf { o.has("whole") }, "preview=true".takeIf { o.has("preview") }) + filters).joinToString("&")
         val r = Json.parseToJsonElement(api.rawFile("PUT", "files/${enc(f.name)}" + (if (query.isEmpty()) "" else "?$query"), f)).jsonObject
         if (asJson) return print(r).let { 0 }
+        if (r["matches"] != null) {
+            out.println("${r.n("matches")} songs match (${r.s("name")})")
+            r["examples"]?.jsonArray?.forEach { out.println("  ${it.str().orEmpty()}") }
+            return 0
+        }
         val files = r["files"]?.jsonArray
         if (files == null) out.println("Imported ${f.name}: ${r.n("tracks")} tracks")
         else files.forEach { e -> out.println("Imported ${e.jsonObject.s("name")}: ${e.jsonObject.n("tracks")} tracks") }

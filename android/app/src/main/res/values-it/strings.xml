@@ -3915,4 +3915,25 @@
     <string name="server_why_refused">connessione rifiutata</string>
     <string name="server_why_unknown">indirizzo non trovato</string>
     <string name="server_why_other">connessione non riuscita</string>
+    <string name="library_filter_title">Crea playlist dalla tua libreria</string>
+    <string name="library_filter_hint">Scegli cosa devono avere i brani. Ogni filtro diventa una playlist da sincronizzare ovunque.</string>
+    <string name="library_filter_genre">Genere</string>
+    <string name="library_filter_year">Anno</string>
+    <string name="library_filter_from">Da</string>
+    <string name="library_filter_to">A</string>
+    <string name="library_filter_rating">Valutazione minima</string>
+    <string name="library_filter_any">Qualsiasi</string>
+    <string name="library_filter_most_played">I più ascoltati (quanti)</string>
+    <string name="library_filter_min_plays">Ascoltati almeno (volte)</string>
+    <string name="library_filter_added">Aggiunti negli ultimi (mesi)</string>
+    <string name="library_filter_artist">Artista o compositore contiene</string>
+    <string name="library_filter_bpm">BPM</string>
+    <string name="library_filter_matches">Brani corrispondenti: %1$s</string>
+    <string name="library_filter_empty">Imposta almeno un filtro per vedere i brani</string>
+    <string name="library_filter_no_match">Nessun brano corrisponde a questi filtri</string>
+    <string name="library_filter_examples">Per esempio: %1$s</string>
+    <string name="library_filter_name">Nome della playlist</string>
+    <string name="library_filter_add">Aggiungi questa playlist</string>
+    <string name="library_filter_queue">Da aggiungere (%1$d)</string>
+    <string name="library_filter_remove">Rimuovi</string>
 </resources>

@@ -3787,4 +3787,25 @@
     <string name="server_why_refused">연결 거부됨</string>
     <string name="server_why_unknown">주소를 찾을 수 없음</string>
     <string name="server_why_other">연결할 수 없음</string>
+    <string name="library_filter_title">라이브러리에서 재생목록 만들기</string>
+    <string name="library_filter_hint">곡이 가져야 할 조건을 고르세요. 필터마다 어디로든 동기화할 수 있는 재생목록이 됩니다.</string>
+    <string name="library_filter_genre">장르</string>
+    <string name="library_filter_year">연도</string>
+    <string name="library_filter_from">시작</string>
+    <string name="library_filter_to">끝</string>
+    <string name="library_filter_rating">최소 평점</string>
+    <string name="library_filter_any">전체</string>
+    <string name="library_filter_most_played">가장 많이 재생(개수)</string>
+    <string name="library_filter_min_plays">최소 재생 횟수(회)</string>
+    <string name="library_filter_added">최근 추가(개월)</string>
+    <string name="library_filter_artist">아티스트 또는 작곡가에 포함</string>
+    <string name="library_filter_bpm">BPM</string>
+    <string name="library_filter_matches">일치하는 곡: %1$s</string>
+    <string name="library_filter_empty">곡을 보려면 필터를 하나 이상 설정하세요</string>
+    <string name="library_filter_no_match">이 필터에 맞는 곡이 없습니다</string>
+    <string name="library_filter_examples">예: %1$s</string>
+    <string name="library_filter_name">재생목록 이름</string>
+    <string name="library_filter_add">이 재생목록 추가</string>
+    <string name="library_filter_queue">추가 예정 (%1$d)</string>
+    <string name="library_filter_remove">삭제</string>
 </resources>

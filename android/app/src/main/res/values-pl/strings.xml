@@ -4171,4 +4171,25 @@
     <string name="server_why_refused">połączenie odrzucone</string>
     <string name="server_why_unknown">nie znaleziono adresu</string>
     <string name="server_why_other">nie udało się połączyć</string>
+    <string name="library_filter_title">Utwórz playlisty z biblioteki</string>
+    <string name="library_filter_hint">Wybierz, co mają mieć utwory. Każdy filtr staje się playlistą, którą możesz synchronizować gdziekolwiek.</string>
+    <string name="library_filter_genre">Gatunek</string>
+    <string name="library_filter_year">Rok</string>
+    <string name="library_filter_from">Od</string>
+    <string name="library_filter_to">Do</string>
+    <string name="library_filter_rating">Minimalna ocena</string>
+    <string name="library_filter_any">Dowolna</string>
+    <string name="library_filter_most_played">Najczęściej odtwarzane (ile)</string>
+    <string name="library_filter_min_plays">Odtworzone co najmniej (razy)</string>
+    <string name="library_filter_added">Dodane w ostatnich (miesiącach)</string>
+    <string name="library_filter_artist">Wykonawca lub kompozytor zawiera</string>
+    <string name="library_filter_bpm">BPM</string>
+    <string name="library_filter_matches">Pasujące utwory: %1$s</string>
+    <string name="library_filter_empty">Ustaw co najmniej jeden filtr, aby zobaczyć utwory</string>
+    <string name="library_filter_no_match">Żaden utwór nie pasuje do tych filtrów</string>
+    <string name="library_filter_examples">Na przykład: %1$s</string>
+    <string name="library_filter_name">Nazwa playlisty</string>
+    <string name="library_filter_add">Dodaj tę playlistę</string>
+    <string name="library_filter_queue">Do dodania (%1$d)</string>
+    <string name="library_filter_remove">Usuń</string>
 </resources>

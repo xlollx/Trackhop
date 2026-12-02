@@ -3923,4 +3923,25 @@
     <string name="server_why_refused">conexión rechazada</string>
     <string name="server_why_unknown">dirección no encontrada</string>
     <string name="server_why_other">no se pudo conectar</string>
+    <string name="library_filter_title">Crea listas a partir de tu biblioteca</string>
+    <string name="library_filter_hint">Elige lo que deben tener las canciones. Cada filtro se convierte en una lista que puedes sincronizar donde quieras.</string>
+    <string name="library_filter_genre">Género</string>
+    <string name="library_filter_year">Año</string>
+    <string name="library_filter_from">Desde</string>
+    <string name="library_filter_to">Hasta</string>
+    <string name="library_filter_rating">Valoración mínima</string>
+    <string name="library_filter_any">Cualquiera</string>
+    <string name="library_filter_most_played">Las más reproducidas (cuántas)</string>
+    <string name="library_filter_min_plays">Reproducidas al menos (veces)</string>
+    <string name="library_filter_added">Añadidas en los últimos (meses)</string>
+    <string name="library_filter_artist">El artista o compositor contiene</string>
+    <string name="library_filter_bpm">BPM</string>
+    <string name="library_filter_matches">Canciones que coinciden: %1$s</string>
+    <string name="library_filter_empty">Define al menos un filtro para ver las canciones</string>
+    <string name="library_filter_no_match">Ninguna canción coincide con estos filtros</string>
+    <string name="library_filter_examples">Por ejemplo: %1$s</string>
+    <string name="library_filter_name">Nombre de la lista</string>
+    <string name="library_filter_add">Añadir esta lista</string>
+    <string name="library_filter_queue">Por añadir (%1$d)</string>
+    <string name="library_filter_remove">Quitar</string>
 </resources>

@@ -4169,4 +4169,25 @@
     <string name="server_why_refused">соединение отклонено</string>
     <string name="server_why_unknown">адрес не найден</string>
     <string name="server_why_other">не удалось подключиться</string>
+    <string name="library_filter_title">Плейлисты из вашей медиатеки</string>
+    <string name="library_filter_hint">Выберите, какими должны быть треки. Каждый фильтр становится плейлистом, который можно синхронизировать куда угодно.</string>
+    <string name="library_filter_genre">Жанр</string>
+    <string name="library_filter_year">Год</string>
+    <string name="library_filter_from">От</string>
+    <string name="library_filter_to">До</string>
+    <string name="library_filter_rating">Рейтинг не ниже</string>
+    <string name="library_filter_any">Любой</string>
+    <string name="library_filter_most_played">Самые популярные (сколько)</string>
+    <string name="library_filter_min_plays">Прослушано не менее (раз)</string>
+    <string name="library_filter_added">Добавлено за последние (месяцев)</string>
+    <string name="library_filter_artist">Исполнитель или композитор содержит</string>
+    <string name="library_filter_bpm">BPM</string>
+    <string name="library_filter_matches">Подходящих треков: %1$s</string>
+    <string name="library_filter_empty">Задайте хотя бы один фильтр, чтобы увидеть треки</string>
+    <string name="library_filter_no_match">Ни один трек не подходит под эти фильтры</string>
+    <string name="library_filter_examples">Например: %1$s</string>
+    <string name="library_filter_name">Название плейлиста</string>
+    <string name="library_filter_add">Добавить этот плейлист</string>
+    <string name="library_filter_queue">К добавлению (%1$d)</string>
+    <string name="library_filter_remove">Убрать</string>
 </resources>

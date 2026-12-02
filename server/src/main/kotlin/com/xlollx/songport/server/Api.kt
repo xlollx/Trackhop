@@ -569,17 +569,31 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
                 if (LibraryUploads.isLibrary(tmp)) {
                     val lib = runCatching { LibraryUploads.readLibrary(tmp) }.getOrElse { return error(400, it.message ?: "Could not read the library.") }
                     // ?playlists=A,B picks by name; ?whole=true adds the library as one file; neither: all of the person's own playlists.
+                    // ?genre=…&year=1990-1999&rating=4&mostPlayed=100&playedAtLeast=10&addedMonths=12&artist=…&bpm=120-130 (#92) make one playlist
+                    // of the songs that pass (&name= names it, &preview=true only counts): given alone, they add that playlist and no other.
                     val names = query["playlists"]?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
-                    val whole = query["whole"] == "true" || !lib.worthPicking
+                    val filter = try {
+                        com.xlollx.songport.sync.LibraryFilter.parse(query["genre"], query["year"], query["rating"], query["mostPlayed"], query["playedAtLeast"], query["addedMonths"], query["artist"], query["bpm"])
+                    } catch (e: IllegalArgumentException) { return error(400, e.message ?: "Bad filter.") }
+                    if (query["preview"] == "true") {
+                        if (filter.isEmpty) return error(400, "Give at least one filter: genre, year, rating, mostPlayed, playedAtLeast, addedMonths, artist or bpm.")
+                        val (n, examples) = lib.preview(filter, 5)
+                        return json(200, buildJsonObject {
+                            put("matches", n); put("name", filter.suggestedName())
+                            put("examples", JsonArray(examples.map { JsonPrimitive(it) }))
+                        })
+                    }
+                    val filtered = if (filter.isEmpty) null else (query["name"]?.trim()?.takeIf { it.isNotEmpty() } ?: filter.suggestedName()) to filter
+                    val whole = query["whole"] == "true" || (filtered == null && !lib.worthPicking)
                     val picked = when {
                         !lib.worthPicking -> emptyList()
                         names.isNotEmpty() -> lib.choices.filter { it.name in names }.also { found ->
                             (names - found.map { it.name }.toSet()).firstOrNull()?.let { return error(404, "No playlist called \"$it\" in the library.") }
                         }
-                        query["whole"] == "true" -> emptyList()
+                        query["whole"] == "true" || filtered != null -> emptyList()
                         else -> lib.choices.filter { it.kind == com.xlollx.songport.sync.ItunesLibrary.Kind.USER }
                     }
-                    val added = LibraryUploads.add(env, lib, rest[1], picked, whole)
+                    val added = LibraryUploads.add(env, lib, rest[1], picked, whole, filters = listOfNotNull(filtered))
                     val n = added.sumOf { it.second }
                     if (n == 0) return error(400, "No tracks found in the file.")
                     env.log("files", "imported ${rest[1]} through the API: ${added.size} files, $n tracks")

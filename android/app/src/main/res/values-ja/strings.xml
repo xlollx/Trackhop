@@ -3788,4 +3788,25 @@
     <string name="server_why_refused">接続を拒否されました</string>
     <string name="server_why_unknown">アドレスが見つかりません</string>
     <string name="server_why_other">接続できませんでした</string>
+    <string name="library_filter_title">ライブラリからプレイリストを作成</string>
+    <string name="library_filter_hint">曲に必要な条件を選びます。フィルターごとに、どこへでも同期できるプレイリストになります。</string>
+    <string name="library_filter_genre">ジャンル</string>
+    <string name="library_filter_year">年</string>
+    <string name="library_filter_from">開始</string>
+    <string name="library_filter_to">終了</string>
+    <string name="library_filter_rating">最低評価</string>
+    <string name="library_filter_any">指定なし</string>
+    <string name="library_filter_most_played">再生回数の多い順(件数)</string>
+    <string name="library_filter_min_plays">再生回数が次以上(回)</string>
+    <string name="library_filter_added">追加日が直近(か月)</string>
+    <string name="library_filter_artist">アーティストまたは作曲者に含む</string>
+    <string name="library_filter_bpm">BPM</string>
+    <string name="library_filter_matches">一致する曲: %1$s</string>
+    <string name="library_filter_empty">曲を表示するには、条件を1つ以上設定してください</string>
+    <string name="library_filter_no_match">この条件に一致する曲はありません</string>
+    <string name="library_filter_examples">例: %1$s</string>
+    <string name="library_filter_name">プレイリスト名</string>
+    <string name="library_filter_add">このプレイリストを追加</string>
+    <string name="library_filter_queue">追加予定 (%1$d)</string>
+    <string name="library_filter_remove">削除</string>
 </resources>

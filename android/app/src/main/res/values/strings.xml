@@ -3919,4 +3919,26 @@
     <string name="server_why_refused">connection refused</string>
     <string name="server_why_unknown">address not found</string>
     <string name="server_why_other">could not connect</string>
+    <string name="library_filter_title">Make playlists from your library</string>
+    <string name="library_filter_hint">Choose what the songs must have. Each filter becomes a playlist you can sync anywhere.</string>
+    <string name="library_filter_genre">Genre</string>
+    <string name="library_filter_year">Year</string>
+    <string name="library_filter_from">From</string>
+    <string name="library_filter_to">To</string>
+    <string name="library_filter_rating">Rating at least</string>
+    <string name="library_filter_any">Any</string>
+    <string name="library_filter_most_played">The most played (how many)</string>
+    <string name="library_filter_min_plays">Played at least (times)</string>
+    <string name="library_filter_added">Added in the last (months)</string>
+    <string name="library_filter_artist">Artist or composer contains</string>
+    <string name="library_filter_bpm">BPM</string>
+    <string name="library_filter_matches">Matching songs: %1$s</string>
+    <string name="library_filter_empty">Set at least one filter to see the songs</string>
+    <string name="library_filter_no_match">No song matches these filters</string>
+    <string name="library_filter_examples">For example: %1$s</string>
+    <string name="library_filter_name">Playlist name</string>
+    <string name="library_filter_add">Add this playlist</string>
+    <string name="library_filter_queue">To add (%1$d)</string>
+    <string name="library_filter_remove">Remove</string>
+    <string name="library_filter_stars" translatable="false">%1$d★</string>
 </resources>
