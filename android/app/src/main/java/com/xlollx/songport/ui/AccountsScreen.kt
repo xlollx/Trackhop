@@ -1003,8 +1003,70 @@ private fun PlainSourceCard(p: MusicProvider, label: String, onRemove: () -> Uni
             }
             Spacer(Modifier.height(6.dp))
             Text(stringResource(p.noteRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (p === com.xlollx.songport.providers.ChartsProvider) SpotifyChartsOptions()
         }
     }
+}
+
+/**
+ * Spotify's own charts in the Charts source (charts.spotify.com, read with the Spotify (web) sign-in): only
+ * where this build has the session for it (never Google Play). Turning it on shows what it means, including
+ * the site's terms, which are accepted for the person only if they agree here; "Not now" leaves it off.
+ */
+@Composable
+private fun SpotifyChartsOptions() {
+    val ctx = LocalContext.current
+    val env = ctx.env
+    val reader = com.xlollx.songport.providers.SpotifyCharts.reader ?: return
+    val sc = com.xlollx.songport.providers.SpotifyCharts
+    var connected by remember { mutableStateOf(false) }
+    var on by remember { mutableStateOf(sc.enabled(env)) }
+    var asking by remember { mutableStateOf(false) }
+    var countries by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var country by remember { mutableStateOf("") }
+    var menu by remember { mutableStateOf(false) }
+    LaunchedEffect(on) {
+        withContext(Dispatchers.IO) {
+            connected = reader.available(env)
+            if (connected && on) {
+                countries = sc.countries(env)
+                country = sc.chosenCountry(env, com.xlollx.songport.providers.ChartsProvider.country())
+            }
+        }
+    }
+    Spacer(Modifier.height(10.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.charts_spotify_title), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(if (connected) R.string.charts_spotify_hint else R.string.charts_spotify_no_account),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        androidx.compose.material3.Switch(
+            checked = on, enabled = connected || on,
+            onCheckedChange = { want -> if (want) asking = true else { sc.setEnabled(env, false); on = false } },
+        )
+    }
+    if (on && countries.isNotEmpty()) {
+        Box {
+            TextButton(onClick = { menu = true }) {
+                Text(stringResource(R.string.charts_spotify_country) + ": " + (if (country == sc.GLOBAL) stringResource(R.string.charts_spotify_global) else countries.firstOrNull { it.first == country }?.second ?: country))
+            }
+            androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                (listOf(sc.GLOBAL to stringResource(R.string.charts_spotify_global)) + countries.filter { it.first != sc.GLOBAL }).forEach { (code, name) ->
+                    androidx.compose.material3.DropdownMenuItem(text = { Text(name) }, onClick = { sc.setCountry(env, code); country = code; menu = false })
+                }
+            }
+        }
+    }
+    if (asking) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { asking = false },
+        title = { Text(stringResource(R.string.charts_spotify_terms_title)) },
+        text = { Text(stringResource(R.string.charts_spotify_terms_body)) },
+        confirmButton = { TextButton(onClick = { sc.acceptTerms(env); on = true; asking = false }) { Text(stringResource(R.string.charts_spotify_terms_accept)) } },
+        dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.charts_spotify_terms_decline)) } },
+    )
 }
 
 internal fun displayName(ctx: android.content.Context, uri: Uri): String {

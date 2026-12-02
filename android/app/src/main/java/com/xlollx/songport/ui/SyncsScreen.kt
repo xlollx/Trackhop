@@ -2670,6 +2670,9 @@ fun SyncEditorScreen(
                         // The link is pasted in the sheet; the playlist it leads to is in the field above.
                     } else {
                         (srcLists as? Loaded.Failed)?.let { Text(it.message, color = MaterialTheme.colorScheme.error) }
+                        // A Spotify chart renews itself daily or weekly, as the chart's recurrence says: a new sync follows it.
+                        val chartSchedule = com.xlollx.songport.providers.SpotifyCharts.scheduleFor(srcPlaylist?.id)
+                        if (chartSchedule != null) LaunchedEffect(srcPlaylist?.id) { if (isNew) { schedule = chartSchedule; everyM = chartSchedule.minutes.toInt() } }
                         // A playlist that changes by itself (Discover Weekly, a daylist, a chart): replace or keep everything, said here.
                         val changing = srcPlaylist?.let { com.xlollx.songport.sync.ChangingPlaylists.isSelfChanging(Providers.byId(srcProvider)?.serviceId, it.name) } == true
                         if (changing) ChangesChoice(

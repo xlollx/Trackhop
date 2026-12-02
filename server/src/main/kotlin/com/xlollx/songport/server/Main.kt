@@ -46,6 +46,8 @@ fun installServerConnectors(officialOnly: Boolean = false) {
     // Apple Music removals by writing the whole list (an undocumented endpoint): not in the Microsoft Store's package.
     com.xlollx.songport.providers.AppleMusicProvider.fullListWrites = !officialOnly
     if (!officialOnly) com.xlollx.songport.sync.TikTokShare.recognizer = ServerAudio.recognizer
+    // Spotify's own charts in the Charts source (the Spotify (web) session; unofficial, so not in the Microsoft Store's package).
+    com.xlollx.songport.providers.SpotifyCharts.reader = com.xlollx.songport.providers.SpotifyCharts.readerFor(!officialOnly) { SpotifyChartsServer }
     installServerConnectorsOnly(officialOnly)
 }
 

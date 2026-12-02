@@ -693,6 +693,17 @@ $removals"""
             }
             "disconnect" -> { provider.disconnect(env); redirect(r.ex, "$back?ok=${q("Disconnected.")}") }
             // Every saved match to this service (#95: its library imported anew, the ids changed).
+            // Spotify's own charts in the Charts source: turned on after the site's terms are shown, off, and the country.
+            "spotify-charts" -> {
+                if (provider !== com.xlollx.songport.providers.ChartsProvider) return redirect(r.ex, back)
+                val sc = com.xlollx.songport.providers.SpotifyCharts
+                when (r.form["do"]) {
+                    "on" -> if (r.form["agree"] == "on") sc.acceptTerms(env) else return redirect(r.ex, "$back?err=${q(env.text("charts_spotify_needs_terms"))}")
+                    "off" -> sc.setEnabled(env, false)
+                    "country" -> r.form["country"]?.takeIf { it == sc.GLOBAL || it.matches(Regex("[A-Z]{2}")) }?.let { sc.setCountry(env, it) }
+                }
+                redirect(r.ex, back)
+            }
             "forget-matches" -> {
                 val n = com.xlollx.songport.sync.SavedMatches.forgetAllTo(store, com.xlollx.songport.data.FileStore.family(provider.id))
                 env.log("matches", "every saved match to ${provider.id} forgotten ($n)")
@@ -810,6 +821,36 @@ $removals"""
                 confirm = "Forget the $n saved matches to ${p.displayName}? The next syncs search those songs again. Songs ignored there stay ignored.") + "</p></div>"
     }
 
+    /**
+     * Spotify's own charts (charts.spotify.com) on the Charts page, where this server has the Spotify (web)
+     * session for them: what it is, the site's terms said before anything is accepted in the person's name, the
+     * country of the charts. Nothing where the server cannot (official routes only).
+     */
+    private fun spotifyChartsCard(p: MusicProvider): String {
+        val sc = com.xlollx.songport.providers.SpotifyCharts
+        val reader = sc.reader ?: return ""
+        val sb = StringBuilder("""<div class="card"><h3>${h(env.text("charts_spotify_title"))}</h3><p class="muted">${h(env.text("charts_spotify_hint"))}</p>""")
+        val action = "/connectors/${q(p.id)}/spotify-charts"
+        when {
+            !reader.available(env) -> sb.append("""<p class="muted">${h(env.text("charts_spotify_no_account"))}</p>""")
+            sc.enabled(env) -> {
+                val countries = runCatching { runBlocking { sc.countries(env) } }.getOrDefault(emptyList())
+                val current = runBlocking { sc.chosenCountry(env, com.xlollx.songport.providers.ChartsProvider.country()) }
+                if (countries.isNotEmpty()) {
+                    val opts = (listOf(sc.GLOBAL to env.text("charts_spotify_global")) + countries.filter { it.first != sc.GLOBAL })
+                        .joinToString("") { (code, name) -> """<option value="${h(code)}"${if (code == current) " selected" else ""}>${h(name)}</option>""" }
+                    sb.append("""<form method="post" action="$action"><input type="hidden" name="do" value="country"><label>${h(env.text("charts_spotify_country"))}</label><select name="country">$opts</select> <button class="secondary">${h(env.text("save"))}</button></form>""")
+                }
+                sb.append("<p>" + Html.postButton(action, env.text("charts_spotify_off"), "secondary", mapOf("do" to "off")) + "</p>")
+            }
+            else -> sb.append(
+                """<form method="post" action="$action"><input type="hidden" name="do" value="on"><p><b>${h(env.text("charts_spotify_terms_title"))}</b></p><p class="muted">${h(env.text("charts_spotify_terms_body"))}</p>""" +
+                    """<p><label><input type="checkbox" name="agree" value="on"> ${h(env.text("charts_spotify_terms_accept"))}</label></p><p><button>${h(env.text("charts_spotify_switch"))}</button></p></form>""",
+            )
+        }
+        return sb.append("</div>").toString()
+    }
+
     private fun connectorPage(r: Req, p: MusicProvider) {
         val body = StringBuilder(notice(r))
         if (p is CookieConnector) body.append(if (p is YtmServerProvider) ytmNote() else webPlayerNote(p))
@@ -823,6 +864,7 @@ $removals"""
         when {
             p is LocalFilesProvider -> body.append(fileList(r.query["sample"].orEmpty(), all = r.query["all"] == "1"))
             p is com.xlollx.songport.providers.RadioProvider -> body.append(radioConnectorCard(p))
+            p === com.xlollx.songport.providers.ChartsProvider -> body.append(spotifyChartsCard(p))
             p === com.xlollx.songport.providers.ShazamProvider -> body.append("""<div class="card"><p>$SHAZAM_ICON ${com.xlollx.songport.sync.RadioConnectors.syncsOf(env.store.data.jobs, p.id).size} sync(s) from Shazam.</p><p><a class="button" href="/syncs/shazam">$SHAZAM_ICON New sync from Shazam</a></p></div>""")
             !p.requiresAuth -> Unit
             p.isConnected(env) -> {
