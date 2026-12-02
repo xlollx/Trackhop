@@ -175,6 +175,8 @@ data class Settings(
     val concertCity: String = "",
     /** Settings › Notifications › Concerts: which ticket and date alerts are wanted (sync/ConcertAlerts). */
     val concertAlerts: com.xlollx.songport.sync.ConcertAlerts.Kinds = com.xlollx.songport.sync.ConcertAlerts.Kinds(),
+    /** Settings › Blocklist: artists and songs never added anywhere (sync/Blocklist); empty = off. */
+    val blocklist: List<com.xlollx.songport.sync.Blocklist.Entry> = emptyList(),
 )
 
 /** Unita' di quota consumate in un giorno (chiave = data nel fuso del servizio). */

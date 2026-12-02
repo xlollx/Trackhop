@@ -1198,7 +1198,7 @@
     <string name="help_enabled_body">オフにするとスケジュールが一時停止し、「すべて同期」、ウィジェット、タイルの対象から外れます。▶ 今すぐ実行 で手動実行はできます。</string>
     <string name="help_strictness_body">Trackhop が自動で曲を追加するまでに必要な確かさです。「厳しい」は自動で追加する曲が減り、確認を求める曲が増えます。「ゆるい」は追加が増える分、違うバージョンを選ぶリスクも高くなります。</string>
     <string name="help_strictness_example">リミックス集のプレイリストなら、「厳しい」にするとラジオ・エディットを選びにくくなります。</string>
-    <string name="help_explicit_body">曲に露骨な表現があるかをサービスが示している場合、Trackhop は選んだバージョンを優先します。これはフィルターではなく優先設定なので、もう一方のバージョンしかなければそちらを使います。</string>
+    <string name="help_explicit_body">曲に露骨な表現があるかをサービスが示している場合、Trackhop は選んだバージョンを優先します。これはフィルターではなく優先設定なので、もう一方のバージョンしかなければそちらを使います。「このバージョンのみ」をオンにするとフィルターになります。もう一方のバージョンは追加されず、追加先にそのバージョンしかない曲はスキップされ、レポートに表示されます。</string>
     <string name="help_same_album_body">同期元と同じアルバムを強く優先します。シングルやコンピレーションのバージョンでは困るときにオンにしてください。</string>
     <string name="help_same_album_example">ライブアルバムの曲はライブ版のままで、スタジオ録音のシングルに置き換わりません。</string>
     <string name="help_preview_body">何も変更せずに、実行したら何が起きるかを表示します。そのために足りない曲をすべて同期先で検索するので少し時間がかかり、YouTube では割り当てを消費します。「無視」は無視することにした曲の数です。</string>
@@ -3788,4 +3788,19 @@
     <string name="server_why_refused">接続を拒否されました</string>
     <string name="server_why_unknown">アドレスが見つかりません</string>
     <string name="server_why_other">接続できませんでした</string>
+    <string name="blocklist_title">ブロックリスト</string>
+    <string name="blocklist_summary_empty">プレイリストに決して追加しないアーティストと曲</string>
+    <string name="blocklist_summary">リスト内：%1$d</string>
+    <string name="blocklist_desc">Trackhop はこれらをプレイリストに追加しません：同期、発見のプレイリスト、ラジオ、Trackhop が作るプレイリストのどれでも。すでにある曲はそのまま残ります。</string>
+    <string name="blocklist_hint">アーティスト、または アーティスト - 曲名</string>
+    <string name="blocklist_add">追加</string>
+    <string name="blocklist_empty">まだ何もブロックしていません。</string>
+    <string name="blocklist_all_songs">すべての曲</string>
+    <string name="blocklist_remove">%1$s を削除</string>
+    <string name="note_blocked">%1$d 曲をブロック（ブロックリスト）：追加しませんでした。</string>
+    <string name="note_no_clean_version">クリーン版のみ：%1$d 曲は %2$s にクリーン版がなく、追加しませんでした：%3$s</string>
+    <string name="note_no_explicit_version">Explicit 版のみ：%1$d 曲は %2$s に Explicit 版がなく、追加しませんでした：%3$s</string>
+    <string name="note_version_unmarked">%1$s は曲に Explicit やクリーンの印を付けていません：曲はそのまま追加されます。</string>
+    <string name="policy_explicit_only">このバージョンのみ</string>
+    <string name="policy_explicit_only_desc">別のバージョンは使いません：同期先にその版しかない曲はスキップされ、レポートに表示されます。サービスが印を付けていない曲は追加されます。</string>
 </resources>

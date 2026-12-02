@@ -158,6 +158,7 @@ object Api {
             put("sameAlbum", j.policy.sameAlbum)
             put("studioOnly", j.policy.studioOnly)
             put("artistNamesCanDiffer", j.policy.artistsMayDiffer)
+            put("explicitOnly", j.policy.explicitOnly)
         })
         put("enabled", j.enabled)
         // Came turned off with a configuration from another device: where its schedule runs (null once turned on here).
@@ -191,6 +192,8 @@ object Api {
         put("explicit", when { p.explicit < 0 -> "clean"; p.explicit > 0 -> "explicit"; else -> "either" })
         put("sameAlbum", p.sameAlbum)
         put("studioOnly", p.studioOnly)
+        // With explicit clean or explicit: only that version, never the other (a song with none is skipped).
+        put("explicitOnly", p.explicitOnly)
     }
 
     /**
@@ -247,7 +250,11 @@ object Api {
         r.copyWarning?.let { put("copyWarning", it) }
         // Star ratings set on the target's songs and albums (copyRatings).
         put("ratingsSet", r.ratingsSet)
+        // Left out by the blocklist (GET /blocklist), and, with explicitOnly, songs the target has only in the other version.
+        put("blocked", r.blocked)
+        put("noVersion", r.noVersion.size)
         if (tracks) {
+            put("noVersionTracks", buildJsonArray { r.noVersion.forEach { add(trackRef(it)) } })
             put("notFoundTracks", buildJsonArray { r.unmatchedTracks.forEach { add(trackRef(it)) } })
             put("addedTracks", buildJsonArray { r.addedTracks.forEach { add(trackRef(it)) } })
             put("removedTracks", buildJsonArray { r.removedTracks.forEach { add(trackRef(it)) } })

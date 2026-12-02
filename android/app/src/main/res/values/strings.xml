@@ -1242,7 +1242,7 @@
     <string name="help_enabled_body">Off pauses the schedule and leaves the sync out of Sync all, the widget and the tile. You can still run it with ▶ Run now.</string>
     <string name="help_strictness_body">How sure Trackhop must be before it adds a track by itself. Strict adds fewer tracks automatically and asks you about more; Loose adds more, with a higher risk of a wrong version.</string>
     <string name="help_strictness_example">For a playlist of remixes, Strict avoids picking the radio edit.</string>
-    <string name="help_explicit_body">Where a service says whether a track is explicit, Trackhop prefers the version you choose. It is a preference, not a filter: if only the other version exists, that one is used.</string>
+    <string name="help_explicit_body">Where a service says whether a track is explicit, Trackhop prefers the version you choose. It is a preference, not a filter: if only the other version exists, that one is used. To make it a filter, turn on “Only this version”: the other version is never added, and a song the destination has only that way is skipped and named in the report.</string>
     <string name="help_same_album_body">Strongly prefers the same album as the source. Turn it on when a single or a compilation version would be wrong.</string>
     <string name="help_same_album_example">A track from a live album stays live and isn\'t swapped for the studio single.</string>
     <string name="help_preview_body">Shows what a run would do, without changing anything. To work it out it searches the target for every missing track, so it can take a while, and on YouTube it uses quota. Ignored counts the tracks you chose to ignore.</string>
@@ -3919,4 +3919,19 @@
     <string name="server_why_refused">connection refused</string>
     <string name="server_why_unknown">address not found</string>
     <string name="server_why_other">could not connect</string>
+    <string name="blocklist_title">Blocklist</string>
+    <string name="blocklist_summary_empty">Artists and songs never added to your playlists</string>
+    <string name="blocklist_summary">On the list: %1$d</string>
+    <string name="blocklist_desc">Trackhop never adds these to a playlist: not by a sync, a Discover playlist, a radio or a playlist it makes for you. Songs already there stay.</string>
+    <string name="blocklist_hint">Artist, or Artist - Title</string>
+    <string name="blocklist_add">Add</string>
+    <string name="blocklist_empty">Nothing blocked yet.</string>
+    <string name="blocklist_all_songs">All their songs</string>
+    <string name="blocklist_remove">Remove %1$s</string>
+    <string name="note_blocked">%1$d blocked (on your blocklist): not added.</string>
+    <string name="note_no_clean_version">Only clean: %1$d not on %2$s in a clean version, not added: %3$s</string>
+    <string name="note_no_explicit_version">Only explicit: %1$d not on %2$s in an explicit version, not added: %3$s</string>
+    <string name="note_version_unmarked">%1$s does not mark songs as explicit or clean: songs are added as they are.</string>
+    <string name="policy_explicit_only">Only this version</string>
+    <string name="policy_explicit_only_desc">Never the other version: a song the destination has only that way is skipped and named in the report. Songs the service does not mark are added.</string>
 </resources>

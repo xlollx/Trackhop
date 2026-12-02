@@ -561,6 +561,13 @@ playlists** (joining one as a member) and, on a playlist's page, a new playlist 
 merge, split, sort, shuffle), its universal link and its cover. The Services page has a search and
 the app's filters, and each connected service a **Test the connection** button.
 
+**Settings › Blocklist** keeps artists and songs out of every playlist Trackhop fills: a sync, a
+Discover playlist, a radio, a generated playlist (`trackhop blocklist add "Artist"` or
+`"Artist - Title"`; the same list as the app's). Songs already there stay, and each run says how
+many it left out. A sync's matching choices also have **Only that version** next to the explicit
+ones: with "Prefer the clean version" it adds only clean versions, and a song the destination has
+only as explicit is skipped and named in the run (`--explicit-only` in `trackhop edit`).
+
 ## Lyrics
 
 Trackhop can give a music library on the server its lyrics: for each audio file without them, it
@@ -761,7 +768,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `PATCH /api/v1/labels/{label}` | Rename a label or give it another colour: its syncs follow. |
 | `DELETE /api/v1/labels/{label}` | Delete a label: its syncs keep their colour, without the name. |
 | `GET /api/v1/syncs/{sync}` | One sync and its last runs. `fresh` says whether its source is as it was at the last run (`current`, `changed`, `unknown`; `null` until checked, in the background); `?fresh=check` looks it up now. |
-| `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals; `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "sameAlbum", "studioOnly"}`) and `keepOrder` (the destination keeps the source's order). |
+| `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals; `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "explicitOnly", "sameAlbum", "studioOnly"}`; `explicitOnly` makes the explicit choice a rule: only that version, a song the destination has only the other way is skipped and listed in the run's `noVersionTracks`) and `keepOrder` (the destination keeps the source's order). |
 | `DELETE /api/v1/syncs/{sync}` | Delete a sync (the playlists stay as they are); the other half of a two-way pair goes with it. |
 | `POST /api/v1/syncs/{sync}/run` | Start a sync now; anyway=true after a run held back by the target's size check; `{"confirmRemovals": true}` lets this run make the removals a run holds back. |
 | `POST /api/v1/syncs/{sync}/stop` | Stop a running sync. |
@@ -782,6 +789,9 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `GET /api/v1/schedules/{schedule}` | One saved schedule, by its id or name. |
 | `PATCH /api/v1/schedules/{schedule}` | Change it: every sync that follows it takes the new timing at once. |
 | `DELETE /api/v1/schedules/{schedule}` | Delete it: its syncs keep running at the same times, as their own timing. |
+| `GET /api/v1/blocklist` | The blocklist (**Settings › Blocklist**): artists and songs never added anywhere, by a sync, a Discover playlist, a radio or a generated playlist. `count` and `entries`: `n`, `kind` (`artist` or `song`), `artist`, `title`, `line`, `added`. Songs already on a playlist stay; a run's `blocked` says how many it left out. |
+| `POST /api/v1/blocklist` | Block an artist (all their songs, as a guest too) or one song: `{"artist", "title"?}` or `{"lines": ["Artist", "Artist - Title"]}`. Answers `added` and the list. |
+| `DELETE /api/v1/blocklist/{entry}` | Take an entry off: its number (`n`) or its line (`Artist` or `Artist - Title`). |
 
 **Multi syncs**
 

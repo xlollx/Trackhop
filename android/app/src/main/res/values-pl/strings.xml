@@ -1284,7 +1284,7 @@
     <string name="help_enabled_body">Wyłączenie wstrzymuje harmonogram i pomija synchronizację w Synchronizuj wszystko, w widżecie i w kafelku. Nadal możesz ją uruchomić przyciskiem ▶ Uruchom teraz.</string>
     <string name="help_strictness_body">Jak pewny musi być Trackhop, zanim sam doda utwór. Ścisły dodaje mniej utworów automatycznie i częściej pyta; Luźny dodaje więcej, z większym ryzykiem złej wersji.</string>
     <string name="help_strictness_example">W playliście z remiksami Ścisły nie wybierze wersji radiowej.</string>
-    <string name="help_explicit_body">Gdy serwis podaje, czy utwór jest explicit, Trackhop woli wybraną przez ciebie wersję. To preferencja, nie filtr: jeśli istnieje tylko druga wersja, zostanie użyta.</string>
+    <string name="help_explicit_body">Gdy serwis podaje, czy utwór jest explicit, Trackhop woli wybraną przez ciebie wersję. To preferencja, nie filtr: jeśli istnieje tylko druga wersja, zostanie użyta. Aby był to filtr, włącz „Tylko ta wersja”: druga wersja nigdy nie zostanie dodana, a utwór, który cel ma tylko w niej, zostanie pominięty i wymieniony w raporcie.</string>
     <string name="help_same_album_body">Mocno preferuje ten sam album co w źródle. Włącz, gdy wersja z singla lub składanki byłaby zła.</string>
     <string name="help_same_album_example">Utwór z albumu koncertowego zostaje koncertowy i nie jest zamieniany na studyjny singiel.</string>
     <string name="help_preview_body">Pokazuje, co zrobiłoby uruchomienie, niczego nie zmieniając. W tym celu szuka w celu każdego brakującego utworu, więc może to chwilę potrwać, a w YouTube zużywa limit. Zignorowano liczy utwory, które postanowiłeś ignorować.</string>
@@ -4171,4 +4171,19 @@
     <string name="server_why_refused">połączenie odrzucone</string>
     <string name="server_why_unknown">nie znaleziono adresu</string>
     <string name="server_why_other">nie udało się połączyć</string>
+    <string name="blocklist_title">Lista blokad</string>
+    <string name="blocklist_summary_empty">Wykonawcy i utwory nigdy niedodawane do Twoich playlist</string>
+    <string name="blocklist_summary">Na liście: %1$d</string>
+    <string name="blocklist_desc">Trackhop nigdy nie dodaje ich do playlisty: ani przez synchronizację, ani do playlisty z Odkrywaj, radia czy playlisty, którą dla Ciebie tworzy. Utwory, które już tam są, zostają.</string>
+    <string name="blocklist_hint">Wykonawca lub Wykonawca - Tytuł</string>
+    <string name="blocklist_add">Dodaj</string>
+    <string name="blocklist_empty">Nic jeszcze nie zablokowano.</string>
+    <string name="blocklist_all_songs">Wszystkie utwory</string>
+    <string name="blocklist_remove">Usuń %1$s</string>
+    <string name="note_blocked">Zablokowane: %1$d (na Twojej liście blokad), niedodane.</string>
+    <string name="note_no_clean_version">Tylko ocenzurowane: %1$d nie ma na %2$s w wersji ocenzurowanej, niedodane: %3$s</string>
+    <string name="note_no_explicit_version">Tylko explicit: %1$d nie ma na %2$s w wersji explicit, niedodane: %3$s</string>
+    <string name="note_version_unmarked">%1$s nie oznacza utworów jako explicit ani ocenzurowanych: są dodawane takie, jakie są.</string>
+    <string name="policy_explicit_only">Tylko ta wersja</string>
+    <string name="policy_explicit_only_desc">Nigdy inna wersja: utwór, który cel ma tylko w tej drugiej, jest pomijany i wymieniany w raporcie. Utwory, których serwis nie oznacza, są dodawane.</string>
 </resources>
