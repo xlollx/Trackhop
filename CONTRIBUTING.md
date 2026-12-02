@@ -36,6 +36,20 @@ Without API keys the OAuth services show as "Not configured"; files and personal
 - CI runs on your pull request after a maintainer approves it (every first contribution needs that).
   Pull requests are merged with squash, with you as the author.
 
+## Automation: Helper
+
+- **Helper** (`.github/workflows/helper.yml`) lets free AI models do mechanical work (translations of new
+  strings into the 11 other languages, notes, small code edits) on a working branch, never on `main`.
+  The result is a normal commit that is reviewed and tested like any change.
+- **Helper triage** (`.github/workflows/triage.yml`) takes a first look at each new issue from outside
+  contributors and prepares a short reply asking for what is missing (version, technical details report,
+  steps). By default it is only a draft in the run summary; it is posted, as an automatic message from
+  `github-actions[bot]`, only if the repository variable `HELPER_TRIAGE_POST` is `true`. It never closes,
+  labels or edits anything; labels are only suggested in the text. The issue text is treated as untrusted:
+  the model has no tools and no GitHub token, and the reply is built from fixed sentences.
+  Try it with a manual run (always a draft). `DRY_RUN=1 ISSUE_FILE=... python3 .github/scripts/triage.py`
+  tests the script without a model.
+
 ## License
 
 Trackhop is under AGPL-3.0-only with the additional terms in [NOTICE](NOTICE). By opening a pull request
