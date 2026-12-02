@@ -83,12 +83,12 @@ class NetworkRetryTest {
 
     @Test fun aServerAtNeitherAddressStopsAfterTwoTriesAndSaysWhatToCheck() = runBlocking {
         dst.failures = 100
-        dst.failWith = { com.xlollx.songport.net.BothAddressesDown("Jellyfin", "home 192.168… no answer, away 100.70… no answer", java.net.ConnectException("refused")) }
+        dst.failWith = { com.xlollx.songport.net.BothAddressesDown("Jellyfin", "home 192.168… no answer, away 100.70… no answer", java.net.ConnectException("refused"), "192.168.1.5:8096", com.xlollx.songport.net.ServerAddresses.Why.TIMEOUT, "100.70.1.2:8096", com.xlollx.songport.net.ServerAddresses.Why.REFUSED) }
         val seen = ArrayList<Progress>()
         val r = SyncEngine(env).run(job()) { seen += it }
         assertEquals(2, dst.reads)
         assertFalse(r.ok)
-        assertEquals("server_both_down(Jellyfin)", r.error)
+        assertEquals("server_both_down(Jellyfin)\nserver_try_home(192.168.1.5:8096,server_why_timeout)\nserver_try_away(100.70.1.2:8096,server_why_refused)", r.error)
         assertTrue(r.netError != null)
         assertTrue(seen.filter { it.step == Progress.Step.NETWORK_RETRY }.all { it.attempt == 2 && it.attempts == 2 })
     }

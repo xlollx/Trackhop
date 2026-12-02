@@ -4096,4 +4096,12 @@
     <string name="reset_final_text">Trackhop удалит свои данные на этом телефоне и начнёт с первого экрана. Это нельзя отменить.</string>
     <string name="reset_final_confirm">Удалить всё</string>
     <string name="reset_failed">Больше ничего не удалено: %1$s</string>
+    <string name="account_try_both">Проверить оба адреса</string>
+    <string name="server_try_home">Дома (%1$s): %2$s</string>
+    <string name="server_try_away">Вне дома (%1$s): %2$s</string>
+    <string name="server_try_ok">ответ за %1$d мс</string>
+    <string name="server_why_timeout">нет ответа вовремя</string>
+    <string name="server_why_refused">соединение отклонено</string>
+    <string name="server_why_unknown">адрес не найден</string>
+    <string name="server_why_other">не удалось подключиться</string>
 </resources>

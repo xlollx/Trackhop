@@ -3858,4 +3858,12 @@
     <string name="reset_final_text">Trackhop va supprimer ses données sur ce téléphone et repartir du premier écran. Cette action est irréversible.</string>
     <string name="reset_final_confirm">Tout supprimer</string>
     <string name="reset_failed">Rien d’autre n’a été supprimé : %1$s</string>
+    <string name="account_try_both">Essayer les deux adresses</string>
+    <string name="server_try_home">À la maison (%1$s) : %2$s</string>
+    <string name="server_try_away">À l\'extérieur (%1$s) : %2$s</string>
+    <string name="server_try_ok">réponse en %1$d ms</string>
+    <string name="server_why_timeout">pas de réponse à temps</string>
+    <string name="server_why_refused">connexion refusée</string>
+    <string name="server_why_unknown">adresse introuvable</string>
+    <string name="server_why_other">connexion impossible</string>
 </resources>

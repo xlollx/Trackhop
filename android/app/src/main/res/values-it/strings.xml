@@ -3850,4 +3850,12 @@
     <string name="reset_final_text">Trackhop eliminerà i suoi dati su questo telefono e ripartirà dalla prima schermata. Non si può annullare.</string>
     <string name="reset_final_confirm">Elimina tutto</string>
     <string name="reset_failed">Non è stato eliminato altro: %1$s</string>
+    <string name="account_try_both">Prova i due indirizzi</string>
+    <string name="server_try_home">In casa (%1$s): %2$s</string>
+    <string name="server_try_away">Fuori casa (%1$s): %2$s</string>
+    <string name="server_try_ok">risposto in %1$d ms</string>
+    <string name="server_why_timeout">nessuna risposta in tempo</string>
+    <string name="server_why_refused">connessione rifiutata</string>
+    <string name="server_why_unknown">indirizzo non trovato</string>
+    <string name="server_why_other">connessione non riuscita</string>
 </resources>

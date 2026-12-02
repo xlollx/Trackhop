@@ -708,6 +708,13 @@ $removals"""
                 c.setAwayAddress(env, r.form["url2"])
                 redirect(r.ex, "$back?ok=${q("Saved.")}")
             }
+            // A personal server's two addresses tried one after the other: what each did.
+            "tryaddresses" -> {
+                val c = provider as? CredentialsProvider
+                if (c == null || !c.offersSecondAddress || !c.isConnected(env)) return redirect(r.ex, "$back?err=${q("Only a connected personal server has a second address.")}")
+                val lines = c.tryAddresses(env).map { com.xlollx.songport.net.ServerAddresses.line(it) { n, a -> env.text(n, *a) } }
+                redirect(r.ex, "$back?${if (lines.isEmpty()) "err" else "ok"}=${q(if (lines.isEmpty()) "No second address." else lines.joinToString(" · "))}")
+            }
             // YouTube Music: the channel the account acts as (its own, or one of its brand accounts).
             "channel" -> {
                 val ytm = provider as? YtmServerProvider ?: return send(r.ex, 404, errorPage(404))

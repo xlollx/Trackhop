@@ -3854,4 +3854,12 @@
     <string name="reset_final_text">Trackhop will delete its data on this phone and start again from the first screen. This cannot be undone.</string>
     <string name="reset_final_confirm">Delete everything</string>
     <string name="reset_failed">Nothing more was deleted: %1$s</string>
+    <string name="account_try_both">Try both addresses</string>
+    <string name="server_try_home">At home (%1$s): %2$s</string>
+    <string name="server_try_away">Away (%1$s): %2$s</string>
+    <string name="server_try_ok">answered in %1$d ms</string>
+    <string name="server_why_timeout">no answer in time</string>
+    <string name="server_why_refused">connection refused</string>
+    <string name="server_why_unknown">address not found</string>
+    <string name="server_why_other">could not connect</string>
 </resources>

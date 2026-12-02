@@ -59,7 +59,7 @@ fun netTextId(kind: NetError.Kind): Int? = when (kind) {
  * in time…"), null otherwise. The platform's own line goes to the diagnostic log, where it helps.
  */
 fun netWords(ctx: Context, e: Throwable?): String? {
-    NetError.bothDown(e)?.let { return ctx.getString(R.string.server_both_down, it.server) }
+    NetError.bothDown(e)?.let { return com.xlollx.songport.ui.bothDownText(ctx, it) }
     val id = netTextId(NetError.kind(e)) ?: return null
     runCatching { Diagnostics.log(ctx, "net", "${e?.javaClass?.simpleName}: ${e?.message?.take(200)}") }
     return ctx.getString(id)
@@ -128,3 +128,12 @@ fun NetErrorState(message: String?, onRetry: (() -> Unit)?, modifier: Modifier =
 /** True when [message] is one of the plain network texts above (a failure already said in those words). */
 fun isNetText(ctx: Context, message: String?): Boolean =
     message != null && listOf(R.string.net_offline, R.string.net_timeout, R.string.net_unreachable, R.string.offline_empty).any { ctx.getString(it) == message }
+
+/** "Jellyfin doesn't answer at home or away: …" and, under it, each of the two addresses with what it did. */
+fun bothDownText(ctx: Context, d: com.xlollx.songport.net.BothAddressesDown): String =
+    ctx.getString(R.string.server_both_down, d.server) + "\n" + com.xlollx.songport.net.ServerAddresses.explain(d, stringsOf(ctx))
+
+/** The app's strings by name, for the core's wording helpers. */
+fun stringsOf(ctx: Context): (String, Array<Any>) -> String = { n, a ->
+    ctx.getString(ctx.resources.getIdentifier(n, "string", ctx.packageName), *a)
+}

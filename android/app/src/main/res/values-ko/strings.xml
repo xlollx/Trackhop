@@ -3726,4 +3726,12 @@
     <string name="reset_final_text">Trackhop이 이 휴대전화의 데이터를 삭제하고 첫 화면부터 다시 시작합니다. 되돌릴 수 없습니다.</string>
     <string name="reset_final_confirm">모두 삭제</string>
     <string name="reset_failed">그 밖에는 아무것도 삭제되지 않았습니다: %1$s</string>
+    <string name="account_try_both">두 주소 모두 시도</string>
+    <string name="server_try_home">집 (%1$s): %2$s</string>
+    <string name="server_try_away">외부 (%1$s): %2$s</string>
+    <string name="server_try_ok">%1$d ms 만에 응답</string>
+    <string name="server_why_timeout">시간 내 응답 없음</string>
+    <string name="server_why_refused">연결 거부됨</string>
+    <string name="server_why_unknown">주소를 찾을 수 없음</string>
+    <string name="server_why_other">연결할 수 없음</string>
 </resources>

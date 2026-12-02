@@ -294,7 +294,7 @@ class SyncEngine(
             // just above), and marked so the run is tried again once the connection is back.
             val net = NetError.kind(e)
             // A personal server at neither of its addresses: said with its name, and what to check.
-            val bothDown = NetError.bothDown(e)?.let { str("server_both_down", it.server) }
+            val bothDown = NetError.bothDown(e)?.let { str("server_both_down", it.server) + "\n" + com.xlollx.songport.net.ServerAddresses.explain(it) { n, a -> str(n, *a) } }
             SyncReport(reportId, job.id, job.name, started, System.currentTimeMillis() - started,
                 error = bothDown ?: netText(net) ?: e.message ?: e.javaClass.simpleName, targetShrunkFrom = (e as? TargetShrunkException)?.expected ?: 0,
                 targetEmptied = (e as? TargetShrunkException)?.emptied == true,

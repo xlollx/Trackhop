@@ -4098,4 +4098,12 @@
     <string name="reset_final_text">Trackhop usunie swoje dane na tym telefonie i zacznie od pierwszego ekranu. Nie można tego cofnąć.</string>
     <string name="reset_final_confirm">Usuń wszystko</string>
     <string name="reset_failed">Nic więcej nie usunięto: %1$s</string>
+    <string name="account_try_both">Wypróbuj oba adresy</string>
+    <string name="server_try_home">W domu (%1$s): %2$s</string>
+    <string name="server_try_away">Poza domem (%1$s): %2$s</string>
+    <string name="server_try_ok">odpowiedź po %1$d ms</string>
+    <string name="server_why_timeout">brak odpowiedzi w czasie</string>
+    <string name="server_why_refused">połączenie odrzucone</string>
+    <string name="server_why_unknown">nie znaleziono adresu</string>
+    <string name="server_why_other">nie udało się połączyć</string>
 </resources>

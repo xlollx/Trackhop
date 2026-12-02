@@ -3727,4 +3727,12 @@
     <string name="reset_final_text">Trackhop 将删除它在这部手机上的数据，并从第一个界面重新开始。此操作无法撤销。</string>
     <string name="reset_final_confirm">全部删除</string>
     <string name="reset_failed">没有再删除其他内容：%1$s</string>
+    <string name="account_try_both">试试两个地址</string>
+    <string name="server_try_home">本地 (%1$s)：%2$s</string>
+    <string name="server_try_away">远程 (%1$s)：%2$s</string>
+    <string name="server_try_ok">%1$d 毫秒内响应</string>
+    <string name="server_why_timeout">未及时响应</string>
+    <string name="server_why_refused">连接被拒绝</string>
+    <string name="server_why_unknown">找不到地址</string>
+    <string name="server_why_other">无法连接</string>
 </resources>

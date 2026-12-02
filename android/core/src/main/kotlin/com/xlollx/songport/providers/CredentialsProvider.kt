@@ -95,6 +95,15 @@ abstract class CredentialsProvider : MusicProvider {
         return ServerAddresses.answeredLast(home)
     }
 
+    /** Tries the account's two addresses one after the other and says what each did (empty without a second address). Blocking. */
+    fun tryAddresses(ctx: Env): List<ServerAddresses.Attempt> {
+        val t = ctx.tokens.get(id) ?: return emptyList()
+        val home = t.extra["url"]?.takeIf { it.isNotBlank() } ?: return emptyList()
+        val away = t.extra[AWAY_URL]?.takeIf { it.isNotBlank() } ?: return emptyList()
+        ServerAddresses.register(home, away, displayName)
+        return ServerAddresses.tryBoth(com.xlollx.songport.net.Http.client, home)
+    }
+
     /** Sets (or, blank, takes away) the account's second address. Nothing is checked: from home the away one may not answer. */
     fun setAwayAddress(ctx: Env, url: String?) {
         val t = ctx.tokens.get(id) ?: throw ProviderException(ctx.text("error_not_connected", displayName))

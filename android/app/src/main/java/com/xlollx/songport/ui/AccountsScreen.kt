@@ -628,6 +628,22 @@ private fun ProviderCard(
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            // "Try both addresses": what each did, instead of a guess.
+            if (via != null || ((p as? com.xlollx.songport.providers.CredentialsProvider)?.takeIf { connected }?.awayAddress(ctx.env) != null)) {
+                val cp = p as com.xlollx.songport.providers.CredentialsProvider
+                var trying by remember(p.id) { mutableStateOf(false) }
+                var tried by remember(p.id) { mutableStateOf<List<String>>(emptyList()) }
+                val tryScope = rememberCoroutineScope()
+                TextButton(enabled = !trying, onClick = {
+                    trying = true
+                    tryScope.launch {
+                        val r = withContext(Dispatchers.IO) { runCatching { cp.tryAddresses(ctx.env) }.getOrDefault(emptyList()) }
+                        tried = r.map { com.xlollx.songport.net.ServerAddresses.line(it, stringsOf(ctx)) }
+                        trying = false
+                    }
+                }) { Text(stringResource(R.string.account_try_both)) }
+                tried.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
             if (connected && quotaUsed != null) QuotaCard(used = quotaUsed, sharedCredentials = !p.usesOwnCredentials(ctx), searches = searchesUsed)
             // Detto una volta, dove si sceglie di usarlo: meglio qui che come sorpresa a sync finita.
             if (p.alpha || p.beta) {

@@ -216,7 +216,7 @@ class ServerGroupTransport(private val env: Env, private val groupId: String, ad
             val res = try {
                 com.xlollx.songport.net.ServerAddresses.execute(client, req.header("Authorization", "Bearer $token").header("Accept", "application/json").build())
             } catch (e: IOException) {
-                (e as? com.xlollx.songport.net.BothAddressesDown)?.let { throw ProviderException(env.text("server_both_down", it.server)) }
+                (e as? com.xlollx.songport.net.BothAddressesDown)?.let { throw ProviderException(env.text("server_both_down", it.server) + "\n" + com.xlollx.songport.net.ServerAddresses.explain(it) { n, a -> env.text(n, *a) }) }
                 throw ProviderException(env.text("server_err_unreachable"))
             }
             res.use {
