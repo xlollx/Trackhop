@@ -87,6 +87,7 @@ class DesktopWindow(private val url: String) {
         entry("Open Trackhop") { if (!show()) DesktopApp.openBrowser(url) }
         entry("Open in the browser") { DesktopApp.openBrowser(url) }
         if (Autostart.available) entry("Start with the computer", SWT.CHECK) { Autostart.set(it.selection) }.selection = Autostart.enabled()
+        if (CommandLinePath.available) entry("Use trackhop-cli in terminals", SWT.CHECK) { CommandLinePath.set(it.selection) }.selection = CommandLinePath.enabled()
         MenuItem(menu, SWT.SEPARATOR)
         entry("Quit Trackhop") { quit() }
         item.addListener(SWT.MenuDetect) { menu.isVisible = true }
