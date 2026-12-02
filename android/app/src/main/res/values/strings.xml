@@ -3997,6 +3997,36 @@
         <item>At the bottom of that page press "developer" and set up a new app. Name and description are up to you.</item>
         <item>In the app\'s redirect address paste exactly the address shown below and save.</item>
         <item>Copy the generated client_id here. The client secret is not needed.</item>
+    <!-- Libre.fm, Maloja, KKBOX -->
+    <string name="provider_note_librefm">Loved and recent tracks of a Libre.fm profile as a source. Signed in with your password, Loved tracks is also a target: Trackhop loves the tracks for you. No key needed.</string>
+    <string name="login_hint_librefm">Enter your Libre.fm username. To only read loved tracks, leave the password empty (the profile must be public). With the password Trackhop can also love tracks: it is only used to get a session and is not kept.</string>
+    <string name="librefm_loved_desc">The tracks you loved (♥) on Libre.fm</string>
+    <string name="librefm_recent_desc">Your latest scrobbles on Libre.fm</string>
+    <string name="librefm_loved_target_desc">Trackhop loves (♥) these tracks on Libre.fm for you</string>
+    <string name="librefm_needs_password">To love tracks, connect Libre.fm again with your password too.</string>
+    <string name="librefm_session_expired">Libre.fm ended the session: connect it again with your password to love tracks.</string>
+    <string name="librefm_password_note">It is used once to get a session from Libre.fm and is not kept.</string>
+    <string name="provider_note_maloja">Your own Maloja scrobble server: your scrobbles and most played tracks as a source. An address and, if you have one, an API key.</string>
+    <string name="login_hint_maloja">Enter the address of your Maloja server (for example http://192.168.1.10:42010). The API key is optional: Maloja is read without it, and a key given here is checked. You can add a second address for when you are away from home.</string>
+    <string name="login_apikey_maloja">API key (optional)</string>
+    <string name="error_maloja_not_found">No Maloja server answered at this address. Check the address and the port (usually 42010).</string>
+    <string name="maloja_bad_key">Maloja does not know this API key. Check it in your Maloja settings.</string>
+    <string name="maloja_recent_desc">Your latest 200 scrobbles on your Maloja server</string>
+    <string name="maloja_top_all">Most played of all time</string>
+    <string name="maloja_top_all_desc">Your 100 most played tracks on your Maloja server</string>
+    <string name="maloja_top_month">Most played this month</string>
+    <string name="maloja_top_month_desc">Your 100 most played tracks of this month on your Maloja server</string>
+    <string name="provider_note_kkbox">Catalogue only: public KKBOX playlists and charts as a source, from a pasted link or the chart list. Needs your own free KKBOX Open API key; nothing of your account is read or written.</string>
+    <string name="route_note_kkbox">Your own free KKBOX Open API key (Client ID and secret). A source only: public playlists and charts.</string>
+    <string name="login_hint_kkbox">Trackhop reads the public KKBOX catalogue with the key you set up: no KKBOX account is needed and nothing is written. Tap to connect, then paste a KKBOX playlist link as a source.</string>
+    <string name="setup_why_kkbox">KKBOX\'s Open API needs a key of its own, free: Trackhop ships none, so the limits are yours alone.</string>
+    <string name="kkbox_needs_key">KKBOX needs your own Open API key: set it up in Accounts.</string>
+    <string name="kkbox_bad_key">KKBOX refused this key. Check the Client ID and the Client secret.</string>
+    <string name="kkbox_not_found">This KKBOX playlist could not be found: it may be private, removed, or not in the Taiwan catalogue.</string>
+    <string-array name="setup_steps_kkbox">
+        <item>Sign in at developer.kkbox.com with your KKBOX account.</item>
+        <item>Create a new app in the developer console (any name, e.g. Trackhop).</item>
+        <item>Copy its Client ID here, and its Client secret in the second field.</item>
     </string-array>
     <string name="library_filter_title">Make playlists from your library</string>
     <string name="library_filter_hint">Choose what the songs must have. Each filter becomes a playlist you can sync anywhere.</string>

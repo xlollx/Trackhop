@@ -3866,6 +3866,36 @@
         <item>そのページの下にある「developer」を押して、新しいアプリを作ります。名前と説明は自由です。</item>
         <item>アプリのリダイレクトアドレスに、下に表示されているアドレスをそのまま貼り付けて保存します。</item>
         <item>生成された client_id をここにコピーします。client secret は不要です。</item>
+    <!-- Libre.fm, Maloja, KKBOX -->
+    <string name="provider_note_librefm">Libre.fm プロフィールのお気に入りと最近の曲をソースにします。パスワードでログインすると、お気に入りは送り先にもなり、Trackhop が代わりにハートを付けます。キーは不要です。</string>
+    <string name="login_hint_librefm">Libre.fm のユーザー名を入力してください。お気に入りを読むだけならパスワードは空のままで構いません(プロフィールは公開が必要です)。パスワードを入れると曲にハートも付けられます。パスワードはセッションの取得にだけ使い、保存しません。</string>
+    <string name="librefm_loved_desc">Libre.fm でお気に入り(♥)にした曲</string>
+    <string name="librefm_recent_desc">Libre.fm での最近のスクロブル</string>
+    <string name="librefm_loved_target_desc">Trackhop が Libre.fm でこれらの曲にハート(♥)を付けます</string>
+    <string name="librefm_needs_password">曲にハートを付けるには、パスワードも入れて Libre.fm をもう一度接続してください。</string>
+    <string name="librefm_session_expired">Libre.fm がセッションを終了しました。曲にハートを付けるには、パスワードでもう一度接続してください。</string>
+    <string name="librefm_password_note">Libre.fm からセッションを取得するときに一度だけ使い、保存しません。</string>
+    <string name="provider_note_maloja">自分の Maloja スクロブルサーバー。スクロブルとよく聴いた曲をソースにします。アドレスと、あれば API キーが必要です。</string>
+    <string name="login_hint_maloja">Maloja サーバーのアドレスを入力してください(例: http://192.168.1.10:42010)。API キーは任意です。キーなしでも Maloja は読めますし、入力したキーは確認されます。外出先用に 2 つ目のアドレスも追加できます。</string>
+    <string name="login_apikey_maloja">API キー(任意)</string>
+    <string name="error_maloja_not_found">このアドレスに Maloja サーバーの応答がありません。アドレスとポート(通常は 42010)を確認してください。</string>
+    <string name="maloja_bad_key">Maloja がこの API キーを認識しません。Maloja の設定で確認してください。</string>
+    <string name="maloja_recent_desc">Maloja サーバーでの最近の 200 スクロブル</string>
+    <string name="maloja_top_all">全期間でよく聴いた曲</string>
+    <string name="maloja_top_all_desc">Maloja サーバーでよく聴いた上位 100 曲</string>
+    <string name="maloja_top_month">今月よく聴いた曲</string>
+    <string name="maloja_top_month_desc">Maloja サーバーで今月よく聴いた上位 100 曲</string>
+    <string name="provider_note_kkbox">カタログのみ:KKBOX の公開プレイリストとチャートを、貼り付けたリンクまたはチャート一覧からソースにします。自分用の無料の KKBOX Open API キーが必要で、アカウントの読み書きはしません。</string>
+    <string name="route_note_kkbox">自分用の無料の KKBOX Open API キー(Client ID とシークレット)。ソース専用:公開プレイリストとチャート。</string>
+    <string name="login_hint_kkbox">Trackhop は設定したキーで KKBOX の公開カタログを読みます。KKBOX アカウントは不要で、何も書き込みません。タップして接続し、KKBOX のプレイリストのリンクをソースとして貼り付けてください。</string>
+    <string name="setup_why_kkbox">KKBOX の Open API には自分用の無料キーが必要です。Trackhop はキーを同梱しないので、制限はあなただけのものです。</string>
+    <string name="kkbox_needs_key">KKBOX には自分の Open API キーが必要です。アカウント画面で設定してください。</string>
+    <string name="kkbox_bad_key">KKBOX がこのキーを拒否しました。Client ID と Client secret を確認してください。</string>
+    <string name="kkbox_not_found">この KKBOX のプレイリストが見つかりません。非公開、削除済み、または台湾のカタログにない可能性があります。</string>
+    <string-array name="setup_steps_kkbox">
+        <item>KKBOX アカウントで developer.kkbox.com にログインします。</item>
+        <item>開発者コンソールで新しいアプリを作成します(名前は自由、例: Trackhop)。</item>
+        <item>その Client ID をここにコピーし、2 つ目の欄に Client secret をコピーします。</item>
     </string-array>
     <string name="library_filter_title">ライブラリからプレイリストを作成</string>
     <string name="library_filter_hint">曲に必要な条件を選びます。フィルターごとに、どこへでも同期できるプレイリストになります。</string>

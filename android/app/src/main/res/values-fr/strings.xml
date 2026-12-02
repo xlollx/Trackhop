@@ -4001,6 +4001,36 @@
         <item>En bas de cette page, appuie sur "developer" et crée une nouvelle application. Le nom et la description sont libres.</item>
         <item>Dans l\'adresse de redirection de l\'application, colle exactement l\'adresse indiquée ci-dessous et enregistre.</item>
         <item>Copie ici le client_id généré. Le client secret n\'est pas nécessaire.</item>
+    <!-- Libre.fm, Maloja, KKBOX -->
+    <string name="provider_note_librefm">Titres aimés et récents d\'un profil Libre.fm comme source. Connecté avec votre mot de passe, Titres aimés devient aussi une destination : Trackhop aime les titres pour vous. Aucune clé nécessaire.</string>
+    <string name="login_hint_librefm">Saisissez votre nom d\'utilisateur Libre.fm. Pour lire seulement les titres aimés, laissez le mot de passe vide (le profil doit être public). Avec le mot de passe, Trackhop peut aussi aimer des titres : il ne sert qu\'à obtenir une session et n\'est pas conservé.</string>
+    <string name="librefm_loved_desc">Les titres que vous avez aimés (♥) sur Libre.fm</string>
+    <string name="librefm_recent_desc">Vos derniers scrobbles sur Libre.fm</string>
+    <string name="librefm_loved_target_desc">Trackhop aime (♥) ces titres sur Libre.fm pour vous</string>
+    <string name="librefm_needs_password">Pour aimer des titres, reconnectez Libre.fm avec votre mot de passe.</string>
+    <string name="librefm_session_expired">Libre.fm a fermé la session : reconnectez-le avec votre mot de passe pour aimer des titres.</string>
+    <string name="librefm_password_note">Il sert une seule fois à obtenir une session de Libre.fm et n\'est pas conservé.</string>
+    <string name="provider_note_maloja">Votre propre serveur de scrobbles Maloja : vos scrobbles et vos titres les plus écoutés comme source. Une adresse et, si vous en avez une, une clé API.</string>
+    <string name="login_hint_maloja">Saisissez l\'adresse de votre serveur Maloja (par exemple http://192.168.1.10:42010). La clé API est facultative : Maloja se lit sans elle, et une clé saisie ici est vérifiée. Vous pouvez ajouter une seconde adresse pour quand vous êtes hors de chez vous.</string>
+    <string name="login_apikey_maloja">Clé API (facultative)</string>
+    <string name="error_maloja_not_found">Aucun serveur Maloja n\'a répondu à cette adresse. Vérifiez l\'adresse et le port (souvent 42010).</string>
+    <string name="maloja_bad_key">Maloja ne reconnaît pas cette clé API. Vérifiez-la dans les réglages de Maloja.</string>
+    <string name="maloja_recent_desc">Vos 200 derniers scrobbles sur votre serveur Maloja</string>
+    <string name="maloja_top_all">Les plus écoutés de tous les temps</string>
+    <string name="maloja_top_all_desc">Vos 100 titres les plus écoutés sur votre serveur Maloja</string>
+    <string name="maloja_top_month">Les plus écoutés ce mois-ci</string>
+    <string name="maloja_top_month_desc">Vos 100 titres les plus écoutés ce mois-ci sur votre serveur Maloja</string>
+    <string name="provider_note_kkbox">Catalogue seulement : playlists et classements publics de KKBOX comme source, depuis un lien collé ou la liste des classements. Il faut votre propre clé gratuite de l\'API Open de KKBOX ; rien de votre compte n\'est lu ni écrit.</string>
+    <string name="route_note_kkbox">Votre propre clé gratuite de l\'API Open de KKBOX (Client ID et secret). Source uniquement : playlists et classements publics.</string>
+    <string name="login_hint_kkbox">Trackhop lit le catalogue public de KKBOX avec la clé que vous avez configurée : aucun compte KKBOX n\'est nécessaire et rien n\'est écrit. Touchez pour connecter, puis collez le lien d\'une playlist KKBOX comme source.</string>
+    <string name="setup_why_kkbox">L\'API Open de KKBOX demande une clé personnelle, gratuite : Trackhop n\'en fournit aucune, donc les limites sont uniquement les vôtres.</string>
+    <string name="kkbox_needs_key">KKBOX demande votre propre clé d\'API Open : configurez-la dans Comptes.</string>
+    <string name="kkbox_bad_key">KKBOX a refusé cette clé. Vérifiez le Client ID et le Client secret.</string>
+    <string name="kkbox_not_found">Cette playlist KKBOX est introuvable : elle est peut-être privée, supprimée ou absente du catalogue de Taïwan.</string>
+    <string-array name="setup_steps_kkbox">
+        <item>Connectez-vous à developer.kkbox.com avec votre compte KKBOX.</item>
+        <item>Créez une nouvelle application dans la console développeur (n\'importe quel nom, par exemple Trackhop).</item>
+        <item>Copiez ici son Client ID, et son Client secret dans le second champ.</item>
     </string-array>
     <string name="library_filter_title">Créer des playlists à partir de votre bibliothèque</string>
     <string name="library_filter_hint">Choisissez ce que les titres doivent avoir. Chaque filtre devient une playlist à synchroniser où vous voulez.</string>

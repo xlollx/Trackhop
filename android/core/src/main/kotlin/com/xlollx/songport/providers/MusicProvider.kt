@@ -607,11 +607,14 @@ object Providers {
         Factory(PlexProvider.SERVICE) { PlexProvider(it) },
         Factory(LyrionProvider.SERVICE) { LyrionProvider(it) },
         Factory(MopidyProvider.SERVICE) { MopidyProvider(it) },
+        Factory(MalojaProvider.SERVICE) { MalojaProvider(it) },
         Factory(LastFmProvider.SERVICE) { LastFmProvider(it) },
+        Factory(LibreFmProvider.SERVICE) { LibreFmProvider(it) },
         Factory(ListenBrainzProvider.SERVICE) { ListenBrainzProvider(it) },
         // Games: official or public read-only APIs, so in every build (2.3).
         Factory(OsuProvider.SERVICE) { OsuProvider(it) },
         Factory(BeatSaberProvider.SERVICE) { BeatSaberProvider(it) },
+        Factory(KkboxProvider.SERVICE) { KkboxProvider(it) },
         Factory(com.xlollx.songport.sync.RadioConnectors.SERVICE) { RadioProvider(it) },
     )
 

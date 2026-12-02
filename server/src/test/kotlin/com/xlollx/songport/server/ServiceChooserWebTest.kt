@@ -100,6 +100,6 @@ class ServiceChooserWebTest {
         val hits = catalogJson(env, "navidrome", null)
         assertEquals(listOf("Subsonic / Navidrome"), hits.map { it.jsonObject["name"]!!.jsonPrimitive.content })
         val listening = catalogJson(env, null, "listening")
-        assertEquals(setOf("Last.fm", "ListenBrainz"), listening.map { it.jsonObject["name"]!!.jsonPrimitive.content }.toSet())
+        assertEquals(setOf("Last.fm", "Libre.fm", "Maloja", "ListenBrainz"), listening.map { it.jsonObject["name"]!!.jsonPrimitive.content }.toSet())
     }
 }

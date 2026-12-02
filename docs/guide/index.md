@@ -21,6 +21,7 @@ description (architecture, matching, services and their limits) stays in the
 - [JioSaavn](jiosaavn): a public JioSaavn playlist, album or song as the source of a sync, from its link, no account needed.
 - [Tunefind](tunefind): the songs of a TV episode, season, film or game from its Tunefind link, plus your favourites and new songs of titles you follow.
 - [Gaana](gaana): your Gaana playlists and favourite songs with a quick sign-in (alpha), or a public Gaana playlist as the source of a sync, from its link.
+- [KKBOX](kkbox): a public KKBOX playlist or chart as the source of a sync, from its link, with your own free Open API key (catalogue only).
 - [Favourites, labels and tags](organise-syncs): star, colour, tag and arrange your syncs; card sizes, tiles, tablets.
 - [Notifications on Telegram, ntfy, Discord and more](notification-channels): a message when a sync changes something or fails.
 - [YouTube Music on Echo devices](youtube-music-on-alexa): why Alexa can't play it, the same playlist on Spotify or Amazon Music with Trackhop, or Bluetooth ([Italiano](youtube-music-su-alexa)).
@@ -47,6 +48,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Self-hosted playlist sync](self-hosted-playlist-sync): your Navidrome, Jellyfin or Plex in step with your streaming service.
 - [Lyrion Music Server](lyrion) (the former Logitech Media Server) and [Mopidy](mopidy): their playlists as a source and a destination (beta).
 - [Games: osu! and Beat Saber](games): the songs you play, as a playlist on any service (alpha).
+- [Maloja](maloja) and [Libre.fm](libre-fm): your scrobbles and loved tracks as a source (beta); Libre.fm can also receive loved tracks.
 - [Missing on my server](missing-on-my-server): the songs your library still lacks, by album, as a list for Lidarr.
 - [On a NAS or home server](playlist-sync-nas): Docker on Synology, Unraid, TrueNAS or a Raspberry Pi; one click on Umbrel, Unraid, CapRover or Dokploy.
 

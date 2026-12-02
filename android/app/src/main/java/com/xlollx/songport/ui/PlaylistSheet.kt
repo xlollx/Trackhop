@@ -449,7 +449,7 @@ private fun PlaylistRow(p: Playlist, provider: MusicProvider?, selected: Boolean
     // The heart is on the picture here, not in the name.
     val name = playlistDisplayName(p.id, p.name, provider?.id).removePrefix("\u2665 ")
     // What a list of a service without playlists is (Last.fm's loved, recent, most played).
-    val note = p.description.takeIf { provider?.serviceId == com.xlollx.songport.providers.LastFmProvider.SERVICE && it.isNotBlank() }
+    val note = p.description.takeIf { provider?.serviceId in com.xlollx.songport.providers.AudioscrobblerProvider.SERVICES && it.isNotBlank() }
     val count = p.trackCount.takeIf { it >= 0 }?.let { stringResource(R.string.tracks_count, it) }
     PickerRow(name, onClick, modifier, subtitle = listOfNotNull(note, count).joinToString("\n"), selected = selected) {
         PlaylistThumb(p.name.ifBlank { name }, p.id, 48.dp, imageUrl = p.imageUrl)

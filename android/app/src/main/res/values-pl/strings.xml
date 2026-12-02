@@ -4249,6 +4249,36 @@
         <item>Na dole tej strony naciśnij „developer” i utwórz nową aplikację. Nazwa i opis są dowolne.</item>
         <item>W adresie przekierowania aplikacji wklej dokładnie adres pokazany poniżej i zapisz.</item>
         <item>Skopiuj tutaj wygenerowany client_id. Client secret nie jest potrzebny.</item>
+    <!-- Libre.fm, Maloja, KKBOX -->
+    <string name="provider_note_librefm">Ulubione i ostatnio słuchane utwory z profilu Libre.fm jako źródło. Po zalogowaniu hasłem „Ulubione” są też celem: Trackhop polubi utwory za Ciebie. Klucz nie jest potrzebny.</string>
+    <string name="login_hint_librefm">Wpisz swoją nazwę użytkownika Libre.fm. Aby tylko czytać ulubione, zostaw hasło puste (profil musi być publiczny). Z hasłem Trackhop może też lubić utwory: służy tylko do uzyskania sesji i nie jest zapisywane.</string>
+    <string name="librefm_loved_desc">Utwory, które polubiłeś (♥) w Libre.fm</string>
+    <string name="librefm_recent_desc">Twoje ostatnie scrobble w Libre.fm</string>
+    <string name="librefm_loved_target_desc">Trackhop lubi (♥) te utwory w Libre.fm za Ciebie</string>
+    <string name="librefm_needs_password">Aby lubić utwory, połącz Libre.fm ponownie, podając też hasło.</string>
+    <string name="librefm_session_expired">Libre.fm zakończył sesję: połącz go ponownie z hasłem, aby lubić utwory.</string>
+    <string name="librefm_password_note">Jest używane jeden raz, by uzyskać sesję z Libre.fm, i nie jest zapisywane.</string>
+    <string name="provider_note_maloja">Twój własny serwer scrobbli Maloja: Twoje scrobble i najczęściej słuchane utwory jako źródło. Potrzebny adres i, jeśli masz, klucz API.</string>
+    <string name="login_hint_maloja">Wpisz adres swojego serwera Maloja (na przykład http://192.168.1.10:42010). Klucz API jest opcjonalny: Maloja można czytać bez niego, a podany tu klucz jest sprawdzany. Możesz dodać drugi adres na czas poza domem.</string>
+    <string name="login_apikey_maloja">Klucz API (opcjonalnie)</string>
+    <string name="error_maloja_not_found">Pod tym adresem nie odpowiedział żaden serwer Maloja. Sprawdź adres i port (zwykle 42010).</string>
+    <string name="maloja_bad_key">Maloja nie zna tego klucza API. Sprawdź go w ustawieniach Maloja.</string>
+    <string name="maloja_recent_desc">Twoje ostatnie 200 scrobbli na serwerze Maloja</string>
+    <string name="maloja_top_all">Najczęściej słuchane w historii</string>
+    <string name="maloja_top_all_desc">Twoje 100 najczęściej słuchanych utworów na serwerze Maloja</string>
+    <string name="maloja_top_month">Najczęściej słuchane w tym miesiącu</string>
+    <string name="maloja_top_month_desc">Twoje 100 najczęściej słuchanych utworów tego miesiąca na serwerze Maloja</string>
+    <string name="provider_note_kkbox">Tylko katalog: publiczne playlisty i listy przebojów KKBOX jako źródło, z wklejonego linku lub z listy przebojów. Potrzebny własny, darmowy klucz KKBOX Open API; nic z Twojego konta nie jest czytane ani zapisywane.</string>
+    <string name="route_note_kkbox">Twój własny, darmowy klucz KKBOX Open API (Client ID i secret). Tylko źródło: publiczne playlisty i listy przebojów.</string>
+    <string name="login_hint_kkbox">Trackhop czyta publiczny katalog KKBOX za pomocą skonfigurowanego klucza: konto KKBOX nie jest potrzebne i nic nie jest zapisywane. Stuknij, aby połączyć, a potem wklej link do playlisty KKBOX jako źródło.</string>
+    <string name="setup_why_kkbox">Open API KKBOX wymaga własnego, darmowego klucza: Trackhop żadnego nie dołącza, więc limity są tylko Twoje.</string>
+    <string name="kkbox_needs_key">KKBOX wymaga Twojego własnego klucza Open API: skonfiguruj go w Kontach.</string>
+    <string name="kkbox_bad_key">KKBOX odrzucił ten klucz. Sprawdź Client ID i Client secret.</string>
+    <string name="kkbox_not_found">Nie znaleziono tej playlisty KKBOX: może być prywatna, usunięta albo nieobecna w katalogu Tajwanu.</string>
+    <string-array name="setup_steps_kkbox">
+        <item>Zaloguj się na developer.kkbox.com kontem KKBOX.</item>
+        <item>Utwórz nową aplikację w konsoli dewelopera (dowolna nazwa, na przykład Trackhop).</item>
+        <item>Skopiuj tutaj jej Client ID, a w drugim polu Client secret.</item>
     </string-array>
     <string name="library_filter_title">Utwórz playlisty z biblioteki</string>
     <string name="library_filter_hint">Wybierz, co mają mieć utwory. Każdy filtr staje się playlistą, którą możesz synchronizować gdziekolwiek.</string>

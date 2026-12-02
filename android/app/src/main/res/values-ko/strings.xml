@@ -3865,6 +3865,36 @@
         <item>그 페이지 맨 아래의 “developer”를 눌러 새 앱을 만드세요. 이름과 설명은 자유예요.</item>
         <item>앱의 리디렉션 주소에 아래 표시된 주소를 정확히 붙여넣고 저장하세요.</item>
         <item>생성된 client_id를 여기에 복사하세요. client secret은 필요 없어요.</item>
+    <!-- Libre.fm, Maloja, KKBOX -->
+    <string name="provider_note_librefm">Libre.fm 프로필의 좋아요 표시한 곡과 최근 곡을 소스로 사용합니다. 비밀번호로 로그인하면 좋아요 곡은 대상도 됩니다. Trackhop이 대신 좋아요를 눌러 줍니다. 키는 필요 없습니다.</string>
+    <string name="login_hint_librefm">Libre.fm 사용자 이름을 입력하세요. 좋아요 곡만 읽으려면 비밀번호를 비워 두세요(프로필이 공개여야 합니다). 비밀번호를 넣으면 곡에 좋아요도 누를 수 있습니다. 비밀번호는 세션을 받는 데만 쓰이고 저장되지 않습니다.</string>
+    <string name="librefm_loved_desc">Libre.fm에서 좋아요(♥)를 누른 곡</string>
+    <string name="librefm_recent_desc">Libre.fm의 최근 스크로블</string>
+    <string name="librefm_loved_target_desc">Trackhop이 Libre.fm에서 이 곡들에 좋아요(♥)를 눌러 줍니다</string>
+    <string name="librefm_needs_password">곡에 좋아요를 누르려면 비밀번호까지 입력해 Libre.fm을 다시 연결하세요.</string>
+    <string name="librefm_session_expired">Libre.fm이 세션을 종료했습니다. 곡에 좋아요를 누르려면 비밀번호로 다시 연결하세요.</string>
+    <string name="librefm_password_note">Libre.fm에서 세션을 받을 때 한 번만 쓰이며 저장되지 않습니다.</string>
+    <string name="provider_note_maloja">내 Maloja 스크로블 서버: 내 스크로블과 가장 많이 들은 곡을 소스로 사용합니다. 주소와, 있다면 API 키가 필요합니다.</string>
+    <string name="login_hint_maloja">Maloja 서버 주소를 입력하세요(예: http://192.168.1.10:42010). API 키는 선택 사항입니다. 키 없이도 Maloja를 읽을 수 있고, 여기에 넣은 키는 확인합니다. 집 밖에서 쓸 두 번째 주소도 추가할 수 있습니다.</string>
+    <string name="login_apikey_maloja">API 키(선택)</string>
+    <string name="error_maloja_not_found">이 주소에서 Maloja 서버가 응답하지 않았습니다. 주소와 포트(보통 42010)를 확인하세요.</string>
+    <string name="maloja_bad_key">Maloja가 이 API 키를 알아보지 못합니다. Maloja 설정에서 확인하세요.</string>
+    <string name="maloja_recent_desc">내 Maloja 서버의 최근 스크로블 200개</string>
+    <string name="maloja_top_all">전체 기간 가장 많이 들은 곡</string>
+    <string name="maloja_top_all_desc">내 Maloja 서버에서 가장 많이 들은 곡 100곡</string>
+    <string name="maloja_top_month">이번 달 가장 많이 들은 곡</string>
+    <string name="maloja_top_month_desc">내 Maloja 서버에서 이번 달 가장 많이 들은 곡 100곡</string>
+    <string name="provider_note_kkbox">카탈로그 전용: KKBOX의 공개 플레이리스트와 차트를 붙여넣은 링크나 차트 목록에서 소스로 사용합니다. 본인의 무료 KKBOX Open API 키가 필요하며, 계정의 어떤 것도 읽거나 쓰지 않습니다.</string>
+    <string name="route_note_kkbox">본인의 무료 KKBOX Open API 키(Client ID와 시크릿). 소스 전용: 공개 플레이리스트와 차트.</string>
+    <string name="login_hint_kkbox">Trackhop은 설정한 키로 KKBOX 공개 카탈로그를 읽습니다. KKBOX 계정은 필요 없고 아무것도 쓰지 않습니다. 눌러서 연결한 뒤 KKBOX 플레이리스트 링크를 소스로 붙여넣으세요.</string>
+    <string name="setup_why_kkbox">KKBOX Open API는 본인의 무료 키가 필요합니다. Trackhop은 키를 포함하지 않으므로 한도는 온전히 본인 것입니다.</string>
+    <string name="kkbox_needs_key">KKBOX에는 본인의 Open API 키가 필요합니다. 계정 화면에서 설정하세요.</string>
+    <string name="kkbox_bad_key">KKBOX가 이 키를 거부했습니다. Client ID와 Client secret을 확인하세요.</string>
+    <string name="kkbox_not_found">이 KKBOX 플레이리스트를 찾을 수 없습니다. 비공개이거나 삭제되었거나 대만 카탈로그에 없을 수 있습니다.</string>
+    <string-array name="setup_steps_kkbox">
+        <item>KKBOX 계정으로 developer.kkbox.com에 로그인하세요.</item>
+        <item>개발자 콘솔에서 새 앱을 만드세요(이름은 아무거나, 예: Trackhop).</item>
+        <item>그 Client ID를 여기에, 두 번째 칸에는 Client secret을 복사하세요.</item>
     </string-array>
     <string name="library_filter_title">라이브러리에서 재생목록 만들기</string>
     <string name="library_filter_hint">곡이 가져야 할 조건을 고르세요. 필터마다 어디로든 동기화할 수 있는 재생목록이 됩니다.</string>
