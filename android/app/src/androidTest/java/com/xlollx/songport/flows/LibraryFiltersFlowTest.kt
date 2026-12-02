@@ -74,7 +74,7 @@ class LibraryFiltersFlowTest : FlowTest() {
         click(s(R.string.library_filter_stars, 4))
         waitText(s(R.string.library_filter_matches, "3"))
         assertTrue("an example song is shown", exists("Haddaway – What Is Love", substring = true))
-        assertTrue("the name is proposed", exists("Dance · 1990–1999 · 4★+"))
+        assertTrue("the name is proposed", exists("Dance · 1990s · 4★+"))
         scrollToCard()
         compose.onNode(hasText(s(R.string.library_filter_add)) and hasAnyAncestor(isDialog())).performScrollTo()
         snapshot("itunes-filter-count")
@@ -95,7 +95,7 @@ class LibraryFiltersFlowTest : FlowTest() {
         waitText(plural(R.plurals.library_import, 3, 3))
         scrollToCard()
         waitText(s(R.string.library_filter_queue, 1))
-        assertTrue("the queued playlist is kept", exists("Dance · 1990–1999 · 4★+"))
+        assertTrue("the queued playlist is kept", exists("Dance · 1990s · 4★+"))
 
         click(s(R.string.library_filter_remove))
         waitText(plural(R.plurals.library_import, 2, 2))
