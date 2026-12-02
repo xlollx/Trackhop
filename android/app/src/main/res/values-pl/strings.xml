@@ -4069,4 +4069,6 @@
     <string name="saved_matches_export_done">Zapisane dopasowania wyeksportowane: %1$s wierszy</string>
     <string name="saved_matches_export_cancelled">Eksport anulowany</string>
     <string name="notif_follows_action">Włącz: źródło odnawia się samo</string>
+    <string name="note_destination_copy_missed">Przed tą synchronizacją nie udało się zrobić kopii %1$s: %2$s. Jako zaplanowana poszła dalej bez niej; Narzędzia › Kopia zapasowa przechowuje wcześniejsze kopie.</string>
+    <string name="notify_event_no_copy">Zaplanowana synchronizacja poszła dalej bez kopii miejsca docelowego</string>
 </resources>

@@ -30,8 +30,10 @@ import java.util.zip.GZIPOutputStream
  * was before the batch is the one to go back to. The last [Settings.destinationCopies] copies of each
  * account are kept (0: no copies at all).
  *
- * A copy that cannot be made stops the run before anything is written, unless the person said to go
- * ahead without one ([confirmWithoutCopy], from the preview or "Sync anyway"): one run started by hand.
+ * A copy that cannot be made stops a run started by hand before anything is written, unless the person
+ * said to go ahead without one ([confirmWithoutCopy], from the preview or "Sync anyway"): one such run.
+ * A scheduled run, with nobody there to ask, goes ahead without it and tells the person
+ * ([com.xlollx.songport.model.SyncReport.copyWarning]: a line of the report, the bell, the channels).
  */
 object DestinationCopies {
     /** Songs added and removed by one run from which the destination is copied first. */

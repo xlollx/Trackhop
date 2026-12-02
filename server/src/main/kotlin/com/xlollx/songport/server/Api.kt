@@ -243,6 +243,8 @@ object Api {
         put("partial", r.partial)
         // Removals the run held back (a quarter or more of the target, or of what a two-way pair shared): they wait for a confirmation.
         put("heldRemovals", r.heldBack)
+        // A scheduled run that went ahead without the copy of its destination, which could not be made: the line saying so.
+        r.copyWarning?.let { put("copyWarning", it) }
         // Star ratings set on the target's songs and albums (copyRatings).
         put("ratingsSet", r.ratingsSet)
         if (tracks) {

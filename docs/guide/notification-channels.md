@@ -24,6 +24,8 @@ In the app: **Settings › Notifications › Notification channels › Add a cha
    - tracks to review;
    - removals waiting for your confirmation;
    - new releases of your artists (a weekly [New releases](new-releases) sync found new music).
+   - a scheduled sync went ahead without a copy of its destination (the copy taken before a big
+     sync could not be made).
 4. Tap **Send test**: a test message arrives, or the channel's line says why it didn't.
 
 Add as many channels as you like, each with its own events: failures to your phone through ntfy,

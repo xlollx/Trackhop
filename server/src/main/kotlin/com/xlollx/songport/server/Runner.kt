@@ -100,7 +100,12 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             // The list saved to its folder, when one is set: after the sync's own end, never part of its outcome.
             WantedFolderServer.run(env)
             // The channels the person set up (core's Notify): in the background, never failing the run.
-            if (env.may(Permissions.API)) Notify.afterRun(env, job, report)
+            val told = env.may(Permissions.API) && Notify.afterRun(env, job, report)
+            // A scheduled run that went ahead without the copy of its destination (it could not be made):
+            // on the Notifications page even when no channel was told.
+            report.copyWarning?.takeIf { !told }?.let { line ->
+                runCatching { com.xlollx.songport.notify.NotifyHistory.of(env).add("notice", "⚠️ ${job.name}", line, com.xlollx.songport.notify.NotifTarget.forRun(env.store.data, job, report)) }
+            }
             // No internet, or a service out of reach: tried again sooner than the next interval (a sync
             // run by hand too, when it has a schedule), never counted as the sync's own failure.
             if (!report.ok && (report.netError != null || (scheduled && isTransientNetwork(report.error)))) {

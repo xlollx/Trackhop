@@ -2,6 +2,10 @@ package com.xlollx.songport.server
 
 import com.sun.net.httpserver.HttpServer
 import com.xlollx.songport.model.Playlist
+import com.xlollx.songport.model.PlaylistRef
+import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.SyncReport
+import com.xlollx.songport.notify.NotifyHistory
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.MusicProvider
@@ -15,6 +19,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -36,10 +42,11 @@ class DestinationCopiesWebTest {
     private val client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()
     private val auth = "Basic " + Base64.getEncoder().encodeToString("any:sekret".toByteArray())
 
-    private class Mem : MusicProvider {
+    private class Mem(override val serviceId: String = "mem", override val displayName: String = "Mem") : MusicProvider {
         val lists = LinkedHashMap<String, MutableList<Track>>()
-        override val serviceId = "mem"
-        override val displayName = "Mem"
+        /** What a search finds (by the exact title); thrown by [playlists] when set: a copy that cannot be made. */
+        val catalogue = ArrayList<Track>()
+        @Volatile var listFailure: Exception? = null
         override val brandColor = 0xFF888888
         override val noteName = ""
         override val requiresAuth = false
@@ -50,19 +57,20 @@ class DestinationCopiesWebTest {
         override fun startAuth(ctx: Env) {}
         override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
         override fun disconnect(ctx: Env) {}
-        override suspend fun playlists(ctx: Env) = synchronized(lists) { lists.map { (id, t) -> Playlist(id, id, t.size) } }
+        override suspend fun playlists(ctx: Env) = listFailure?.let { throw it } ?: synchronized(lists) { lists.map { (id, t) -> Playlist(id, id, t.size) } }
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = synchronized(lists) { lists[playlistId]?.toList() } ?: throw IllegalStateException("no playlist $playlistId")
-        override suspend fun search(ctx: Env, track: Track): List<Track> = emptyList()
+        override suspend fun search(ctx: Env, track: Track): List<Track> = catalogue.filter { it.title == track.title }
         override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist { synchronized(lists) { lists[name] = ArrayList() }; return Playlist(name, name, 0) }
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { synchronized(lists) { lists.getOrPut(playlistId) { ArrayList() } += tracks } }
         override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) { synchronized(lists) { lists[playlistId]?.removeAll { t -> tracks.any { it.id == t.id } } } }
     }
 
     private val mem = Mem()
+    private val src = Mem("memsrc", "Source")
 
     @Before fun start() {
         installServerConnectors()
-        Providers.testDoubles = listOf(mem)
+        Providers.testDoubles = listOf(mem, src)
         env = ServerEnv(tmp.newFolder("data"), Strings(emptyMap()), "https://songport.example.org")
         server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
         base = "http://127.0.0.1:${server.address.port}"
@@ -122,5 +130,53 @@ class DestinationCopiesWebTest {
         // Strings are the texts' names here (no strings.xml): the playlist gone is made again.
         assertTrue(one.body(), one.body().contains("dest_restore_recreate") || one.body().contains("Road"))
         assertTrue(get("/tools/backup").body().contains("/tools/copies"))
+    }
+
+    /**
+     * The copy cannot be made (the service will not list the playlists): a run started by hand stops
+     * before writing and waits for "go ahead"; a scheduled one goes ahead, and says so in its result,
+     * on the Notifications page and in the webhook's run.
+     */
+    @Test fun aScheduledRunGoesAheadWithoutTheCopyAndSaysSoAManualOneStops() {
+        val songs = (1..DestinationCopies.BIG_CHANGES + 5).map { Track("s$it", "Tune $it", listOf("Band"), album = "Album", durationMs = 200_000L + it) }
+        src.lists["Mix"] = songs.toMutableList()
+        mem.catalogue += songs.map { it.copy(id = "m" + it.id) }
+        mem.lists["Out"] = ArrayList()
+        mem.listFailure = IllegalStateException("mem: 503")
+        val job = SyncJob("big", "Big one", PlaylistRef("memsrc", "Mix", "Mix"), PlaylistRef("mem", "Out", "Out"))
+        env.store.upsertJob(job)
+        val runner = Runner(env)
+        fun ran(after: String?): SyncReport {
+            val until = System.currentTimeMillis() + 20_000
+            while (System.currentTimeMillis() < until) {
+                val j = env.store.job("big")!!
+                if (!runner.isRunning("big") && j.lastReportId != null && j.lastReportId != after) return env.store.report(j.lastReportId!!)!!
+                Thread.sleep(100)
+            }
+            error("the run did not end")
+        }
+        // By hand: stopped before writing, as ever.
+        runner.start(job)
+        val manual = ran(null)
+        assertTrue(manual.toString(), manual.copyFailed)
+        assertNull(manual.copyWarning)
+        assertTrue(mem.lists["Out"]!!.isEmpty())
+        // By its schedule: it goes ahead, and the person is told.
+        runner.start(env.store.job("big")!!, scheduled = true)
+        val scheduled = ran(manual.id)
+        assertNull(scheduled.error)
+        assertFalse(scheduled.copyFailed)
+        assertEquals(songs.size, mem.lists["Out"]!!.size)
+        val line = scheduled.copyWarning!!
+        assertTrue(line, line.startsWith("note_destination_copy_missed"))
+        assertTrue(scheduled.notes.toString(), line in scheduled.notes)
+        assertEquals(line, Api.run(scheduled)["copyWarning"]!!.jsonPrimitive.content)
+        val history = NotifyHistory.of(env)
+        val until = System.currentTimeMillis() + 5_000
+        while (history.entries.value.none { it.text == line } && System.currentTimeMillis() < until) { history.settle(); Thread.sleep(50) }
+        val entry = history.entries.value.first { it.text == line }
+        assertEquals("notice", entry.kind)
+        assertTrue(entry.title, "Big one" in entry.title)
+        assertTrue(DestinationCopies.list(env).isEmpty())
     }
 }

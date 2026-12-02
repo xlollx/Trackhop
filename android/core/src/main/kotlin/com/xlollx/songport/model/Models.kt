@@ -366,8 +366,15 @@ data class SyncReport(
     /**
      * Stopped before writing: a big change, and the copy of the destination it needs first
      * (sync/DestinationCopies) could not be made. The preview, or "Sync anyway", goes ahead without it.
+     * Only a run started by hand stops so: a scheduled one goes ahead and says it ([copyWarning]).
      */
     val copyFailed: Boolean = false,
+    /**
+     * A scheduled run that went ahead without the copy of its destination, which could not be made:
+     * the line saying so (also among [notes]). The person is told: the bell, the server's
+     * Notifications page, the notification channels that want it.
+     */
+    val copyWarning: String? = null,
     /** The source was read and listed nothing at all (no loved tracks yet, an emptied playlist). */
     val sourceEmpty: Boolean = false,
     val added: Int = 0,

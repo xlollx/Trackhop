@@ -472,7 +472,8 @@ object Notifications {
             val releases = job.source.provider == com.xlollx.songport.providers.NewReleasesProvider.SERVICE
             com.xlollx.songport.notify.Notify.richMessage(com.xlollx.songport.platform.AndroidEnv.of(context), job, report, com.xlollx.songport.notify.Notify.Event.entries.toSet(), releases)?.rich
         }.getOrNull() else null
-        val text = rich?.let { listOfNotNull(it.countsLine.ifEmpty { null }, it.detail).joinToString(" · ").ifEmpty { it.route } } ?: summary(context, report)
+        val text = rich?.let { listOfNotNull(it.countsLine.ifEmpty { null }, it.detail).joinToString(" · ").ifEmpty { it.route } }
+            ?: listOfNotNull(report.copyWarning, summary(context, report)).joinToString(" · ")
         val title = rich?.let { "${it.icon} ${it.title}" } ?: context.getString(R.string.notif_sync_title, report.jobName)
         val entry = remember(context, com.xlollx.songport.notify.Notify.runKind(report), title, text, target)
         if (!canPost(context)) return

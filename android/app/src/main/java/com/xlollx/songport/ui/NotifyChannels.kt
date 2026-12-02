@@ -61,7 +61,7 @@ import kotlinx.coroutines.withContext
 private val EVENT_RES = mapOf(
     Notify.Event.CHANGES to R.string.notify_event_changes, Notify.Event.FAILED to R.string.notify_event_failed,
     Notify.Event.REVIEW to R.string.notify_event_review, Notify.Event.REMOVALS to R.string.notify_event_removals,
-    Notify.Event.RELEASES to R.string.notify_event_releases,
+    Notify.Event.RELEASES to R.string.notify_event_releases, Notify.Event.NO_COPY to R.string.notify_event_no_copy,
 )
 private val HELP_RES = mapOf(
     Notify.Kind.TELEGRAM to R.string.notify_help_telegram, Notify.Kind.NTFY to R.string.notify_help_ntfy, Notify.Kind.GOTIFY to R.string.notify_help_gotify,

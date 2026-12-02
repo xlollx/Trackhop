@@ -3829,4 +3829,6 @@
     <string name="saved_matches_export_done">Coincidencias guardadas exportadas: %1$s filas</string>
     <string name="saved_matches_export_cancelled">Exportación cancelada</string>
     <string name="notif_follows_action">Activar: el origen se renueva solo</string>
+    <string name="note_destination_copy_missed">No se pudo hacer una copia de %1$s antes de esta ejecución: %2$s. Al ser programada, siguió sin ella; Herramientas › Copia de seguridad conserva las copias anteriores.</string>
+    <string name="notify_event_no_copy">Una sincronización programada siguió sin copia de su destino</string>
 </resources>

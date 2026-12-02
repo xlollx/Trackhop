@@ -3821,4 +3821,6 @@
     <string name="saved_matches_export_done">Abbinamenti salvati esportati: %1$s righe</string>
     <string name="saved_matches_export_cancelled">Esportazione annullata</string>
     <string name="notif_follows_action">Attiva: la sorgente si rinnova da sola</string>
+    <string name="note_destination_copy_missed">Non è stato possibile fare una copia di %1$s prima di questa sincronizzazione: %2$s. Essendo programmata, è andata avanti senza; Strumenti › Backup conserva le copie precedenti.</string>
+    <string name="notify_event_no_copy">Una sincronizzazione programmata è andata avanti senza copia della destinazione</string>
 </resources>

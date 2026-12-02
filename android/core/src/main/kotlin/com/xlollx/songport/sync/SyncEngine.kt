@@ -261,7 +261,11 @@ class SyncEngine(
             if (job.target.provider in SPOTIFY_IDS && com.xlollx.songport.providers.SpotifyMade.isSpotifyMade(job.target.playlistId)) {
                 throw ProviderException(str("error_read_only", job.target.playlistName.ifBlank { job.target.playlistId.orEmpty() }))
             }
-            val plan = plan(job, onProgress, unattended = unattended).let { p -> copyDestination(job, p, unattended, onProgress)?.let { p.copy(notes = p.notes + it) } ?: p }
+            // A scheduled run whose copy could not be made goes ahead: the line saying so, for the report and the notice.
+            var copyWarning: String? = null
+            val plan = plan(job, onProgress, unattended = unattended).let { p ->
+                copyDestination(job, p, unattended, onProgress)?.let { (note, missed) -> if (missed) copyWarning = note; p.copy(notes = p.notes + note) } ?: p
+            }
             env.log("engine", "${job.name}: plan ready in ${(System.currentTimeMillis() - started) / 1000}s: source ${plan.sourceCount}, " +
                 "not found ${plan.unmatched.size}, to review ${plan.uncertain.size}, removals held back ${plan.heldBackRemovals}" +
                 if (plan.searchInterrupted) ", search interrupted" else "")
@@ -278,7 +282,8 @@ class SyncEngine(
                     ),
                 )
             }
-            apply(job, plan, started, reportId, onProgress).also { if (it.error == null) lookUpUnmatched(job, it.unmatchedTracks) }
+            apply(job, plan, started, reportId, onProgress).let { r -> copyWarning?.let { r.copy(copyWarning = it) } ?: r }
+                .also { if (it.error == null) lookUpUnmatched(job, it.unmatchedTracks) }
         } catch (e: kotlinx.coroutines.CancellationException) {
             // Il sistema ha fermato il worker (cambio di rete, limiti): non e' un esito della sync e
             // WorkManager la fara' ripartire; gli abbinamenti fatti finora sono gia' in cache.
@@ -300,24 +305,27 @@ class SyncEngine(
     /**
      * Before a big change of the destination ([DestinationCopies.needed]): its playlists and library
      * saved as they are, or a copy of the last hours kept for it (a batch's first). Answers the note
-     * for the report. A copy that cannot be made stops the run before any write ([DestinationCopies.Failed]),
-     * unless the person said to go ahead without one: then one log line, and the run as ever.
+     * for the report, and whether it says the copy is missing. A copy that cannot be made:
+     * - on a scheduled run ([unattended]), nobody there to ask: the run goes ahead, and its note says
+     *   no copy could be made (the person is told: [SyncReport.copyWarning]);
+     * - on a run started by hand, the run stops before any write ([DestinationCopies.Failed]), unless the
+     *   person said to go ahead without one: then one log line, and the run as ever.
      */
-    private suspend fun copyDestination(job: SyncJob, plan: SyncPlan, unattended: Boolean, onProgress: (Progress) -> Unit): String? {
+    private suspend fun copyDestination(job: SyncJob, plan: SyncPlan, unattended: Boolean, onProgress: (Progress) -> Unit): Pair<String, Boolean>? {
         val dst = runCatching { providers(job).second }.getOrNull() ?: return null
         if (!DestinationCopies.needed(env, job, plan, dst)) return null
         // A "go ahead without a copy" serves the next run started by hand, whatever its copy's fate.
         val withoutCopy = !unattended && runCatching { DestinationCopies.takeConfirmation(env, job.id) }.getOrDefault(false)
         DestinationCopies.recent(env, dst.id)?.let { kept ->
             env.log("engine", "${job.name}: ${dst.displayName} was copied ${(System.currentTimeMillis() - kept.takenAt) / 60_000} min ago (before ${kept.reason}): that copy stands")
-            return str("note_destination_copy", dst.displayName, formatTime(kept.takenAt))
+            return str("note_destination_copy", dst.displayName, formatTime(kept.takenAt)) to false
         }
         val changes = plan.toAdd.size + plan.toRemove.size + plan.duplicates.size
         return try {
             val copy = DestinationCopies.take(env, dst, job.name, onProgress = onProgress)
             env.log("engine", "${job.name}: $changes changes ahead, ${dst.displayName} copied first: ${copy.lists} lists, ${copy.tracks} tracks" +
                 if (copy.unread.isNotEmpty()) ", not read: ${copy.unread.joinToString(", ").take(200)}" else "")
-            str("note_destination_copy", dst.displayName, formatTime(copy.takenAt))
+            str("note_destination_copy", dst.displayName, formatTime(copy.takenAt)) to false
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -325,6 +333,10 @@ class SyncEngine(
             if (withoutCopy) {
                 env.log("engine", "${job.name}: the copy of ${dst.displayName} failed ($why): going ahead without it, as confirmed")
                 return null
+            }
+            if (unattended) {
+                env.log("engine", "${job.name}: the copy of ${dst.displayName} failed ($why): scheduled run, going ahead without it")
+                return str("note_destination_copy_missed", dst.displayName, why) to true
             }
             env.log("engine", "${job.name}: the copy of ${dst.displayName} failed ($why): stopped before writing")
             throw DestinationCopies.Failed(str("error_destination_copy", dst.displayName, why))

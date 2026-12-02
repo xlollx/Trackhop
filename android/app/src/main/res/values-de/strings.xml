@@ -3821,4 +3821,6 @@
     <string name="saved_matches_export_done">Gespeicherte Zuordnungen exportiert: %1$s Zeilen</string>
     <string name="saved_matches_export_cancelled">Export abgebrochen</string>
     <string name="notif_follows_action">Aktivieren: Quelle erneuert sich selbst</string>
+    <string name="note_destination_copy_missed">Vor diesem Lauf konnte keine Kopie von %1$s erstellt werden: %2$s. Als geplanter Lauf ging er ohne weiter; Werkzeuge › Sicherung behält die früheren Kopien.</string>
+    <string name="notify_event_no_copy">Eine geplante Synchronisierung lief ohne Kopie ihres Ziels weiter</string>
 </resources>

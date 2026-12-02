@@ -3698,4 +3698,6 @@
     <string name="saved_matches_export_done">已导出保存的匹配：%1$s 行</string>
     <string name="saved_matches_export_cancelled">已取消导出</string>
     <string name="notif_follows_action">开启：源歌单自动更新</string>
+    <string name="note_destination_copy_missed">本次运行前无法为 %1$s 制作副本：%2$s。作为计划运行，它在没有副本的情况下继续了；之前的副本仍在 工具 › 备份 中。</string>
+    <string name="notify_event_no_copy">计划同步在没有目标副本的情况下继续进行</string>
 </resources>

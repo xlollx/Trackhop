@@ -20,8 +20,8 @@ import org.junit.Test
 
 /**
  * The copy of the destination before a big change (roadmap 2.3): a run with many songs to add takes
- * it first and says so; a small one does not; a copy that cannot be made stops the run before any
- * write until the person says to go ahead; a restore puts every list back as it was, in its order,
+ * it first and says so; a small one does not; a copy that cannot be made stops a run by hand before
+ * any write until the person says to go ahead, while a scheduled run goes ahead and says so; a restore puts every list back as it was, in its order,
  * and never removes anything.
  */
 class DestinationCopiesTest {
@@ -112,24 +112,50 @@ class DestinationCopiesTest {
         assertTrue(rb.notes.toString(), rb.notes.any { it.startsWith("note_destination_copy(mdst,") })
     }
 
-    @Test fun aFailedCopyStopsTheRunBeforeAnyWriteUntilThePersonSaysGoAhead() = runBlocking {
+    @Test fun aFailedCopyStopsARunByHandBeforeAnyWriteUntilThePersonSaysGoAhead() = runBlocking {
         val j = job(120)
         dst.listFailure = ProviderException("mdst: 503")
         val r = engine.run(j)
         assertTrue(r.copyFailed)
+        assertNull(r.copyWarning)
         assertTrue(r.error, r.error!!.startsWith("error_destination_copy(mdst,mdst: 503)"))
         assertEquals(0, r.added)
         assertTrue(dst.lists["t"]!!.isEmpty())
-        // "Go ahead without a copy": a scheduled run does not take it, the next run by hand does.
+        // "Go ahead without a copy": the next run by hand takes it.
         DestinationCopies.confirmWithoutCopy(env, j.id)
-        assertTrue(engine.run(j, unattended = true).copyFailed)
         val go = engine.run(j)
         assertNull(go.error)
         assertFalse(go.copyFailed)
+        assertNull(go.copyWarning)
         assertEquals(120, go.added)
-        assertTrue(env.logs.toString(), env.logs.any { "going ahead without it" in it })
+        assertTrue(env.logs.toString(), env.logs.any { "going ahead without it, as confirmed" in it })
         // Used once.
         assertFalse(DestinationCopies.takeConfirmation(env, j.id))
+    }
+
+    @Test fun aFailedCopyOnAScheduledRunGoesAheadAndSaysSo() = runBlocking {
+        val j = job(120)
+        dst.listFailure = ProviderException("mdst: 503")
+        // A "go ahead" waiting for a run by hand is left to it: a scheduled run needs none.
+        DestinationCopies.confirmWithoutCopy(env, j.id)
+        val r = engine.run(j, unattended = true)
+        assertNull(r.error)
+        assertFalse(r.copyFailed)
+        assertEquals(120, r.added)
+        assertEquals(120, dst.lists["t"]!!.size)
+        val line = r.copyWarning!!
+        assertTrue(line, line.startsWith("note_destination_copy_missed(mdst,mdst: 503)"))
+        // A line of the run's report, and what the bell and the channels are told.
+        assertTrue(r.notes.toString(), line in r.notes)
+        assertTrue(env.store.report(r.id)!!.copyWarning == line)
+        assertTrue(com.xlollx.songport.notify.Notify.Event.NO_COPY in com.xlollx.songport.notify.Notify.events(r))
+        assertEquals("notice", com.xlollx.songport.notify.Notify.runKind(r))
+        val m = com.xlollx.songport.notify.Notify.message(j.name, r, setOf(com.xlollx.songport.notify.Notify.Event.NO_COPY))!!
+        assertTrue(m.text, "note_destination_copy_missed" in m.text)
+        assertNull(com.xlollx.songport.notify.Notify.message(j.name, r, setOf(com.xlollx.songport.notify.Notify.Event.REVIEW)))
+        assertTrue(DestinationCopies.list(env).isEmpty())
+        assertTrue(env.logs.toString(), env.logs.any { "scheduled run, going ahead without it" in it })
+        assertTrue(DestinationCopies.takeConfirmation(env, j.id))
     }
 
     @Test fun aRestorePutsBackTheExactListsInTheirOrderAndRemovesNothing() = runBlocking {

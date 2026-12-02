@@ -4067,4 +4067,6 @@
     <string name="saved_matches_export_done">Сохранённые совпадения экспортированы: %1$s строк</string>
     <string name="saved_matches_export_cancelled">Экспорт отменён</string>
     <string name="notif_follows_action">Включить: источник обновляется сам</string>
+    <string name="note_destination_copy_missed">Перед этой синхронизацией не удалось сделать копию %1$s: %2$s. Запуск по расписанию продолжился без неё; в Инструменты › Резервная копия остаются прежние копии.</string>
+    <string name="notify_event_no_copy">Синхронизация по расписанию продолжилась без копии места назначения</string>
 </resources>

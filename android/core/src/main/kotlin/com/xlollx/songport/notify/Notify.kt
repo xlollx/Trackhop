@@ -63,6 +63,7 @@ object Notify {
         REVIEW("review", "Tracks to review (uncertain matches)"),
         REMOVALS("removals", "Removals waiting for your confirmation"),
         RELEASES("releases", "New releases of your artists (a weekly New releases sync found some)"),
+        NO_COPY("no_copy", "A scheduled sync went ahead without a copy of its destination (it could not be made)"),
         ;
 
         companion object {
@@ -346,6 +347,7 @@ object Notify {
         if (r.ok && !releases && (r.added > 0 || r.removed > 0)) add(Event.CHANGES)
         if (r.reviewTracks.any { it.source.id !in r.reviewAsked }) add(Event.REVIEW)
         if (r.heldBack > 0) add(Event.REMOVALS)
+        if (r.copyWarning != null) add(Event.NO_COPY)
     }
 
     /** The message for a channel that wants [wanted], or null when the run has nothing of it. */
@@ -358,6 +360,7 @@ object Notify {
             if (Event.RELEASES in happened) add("New releases: ${r.added} ${if (r.added == 1) "track" else "tracks"} added")
             if (Event.REVIEW in happened) add("${r.reviewTracks.size} ${if (r.reviewTracks.size == 1) "track" else "tracks"} to review")
             if (Event.REMOVALS in happened) add("${r.heldBack} ${if (r.heldBack == 1) "removal waits" else "removals wait"} for your confirmation")
+            if (Event.NO_COPY in happened) r.copyWarning?.let { add(errorLine(it)) }
         }
         return Message("Trackhop: $syncName", lines.joinToString("\n"))
     }
@@ -387,6 +390,8 @@ object Notify {
                 Tone.FAIL, "⚠️", env.text("nf_title_failed", job.name), route, emptyList(),
                 errorLine(r.error), env.text("nf_todo", env.text("nf_todo_failed")), time,
             )
+            // Gone ahead without the copy of its destination: said first, with what was done all the same.
+            Event.NO_COPY in happened -> Rich(Tone.WARN, "⚠️", job.name, route, counts, errorLine(r.copyWarning), null, time)
             Event.RELEASES in happened -> Rich(Tone.OK, "🆕", env.text("nf_title_releases", r.added), route, emptyList(), newSongs, null, time)
             Event.REMOVALS in happened && Event.CHANGES !in happened -> Rich(
                 Tone.WARN, "🗑️", env.text("nf_title_removals", job.name, r.heldBack), route, emptyList(),
@@ -607,10 +612,11 @@ object Notify {
     /**
      * After a run: [deliveries] sent in the background. Never throws. On the server the notice is
      * kept in the history (the Notifications page) once every channel has answered, with each one's result.
+     * True when that entry says the run went ahead without the copy of its destination ([SyncReport.copyWarning]).
      */
-    fun afterRun(env: Env, job: SyncJob, report: SyncReport) {
+    fun afterRun(env: Env, job: SyncJob, report: SyncReport): Boolean {
         val all = deliveries(env, job, report)
-        if (all.isEmpty()) return
+        if (all.isEmpty()) return false
         val left = java.util.concurrent.atomic.AtomicInteger(all.size)
         val sent = java.util.Collections.synchronizedList(ArrayList<NotifyHistory.Sent>())
         val first = all.first().second
@@ -623,11 +629,13 @@ object Notify {
             runCatching { pool.execute { val err = runCatching { send(c, m) }.getOrElse { it.message ?: it.javaClass.simpleName }; err?.let { env.log("notify", "${c.name} (${c.kind.label}): $it") }; done(c, err) } }
                 .onFailure { env.log("notify", "${c.name}: ${it.message}"); done(c, it.message ?: "not sent") }
         }
+        return report.copyWarning != null && Event.NO_COPY in all.first().first.events
     }
 
     /** The history's kind of a run's notice. */
     fun runKind(r: SyncReport): String = when {
         !r.ok -> "failed"
+        r.copyWarning != null -> "notice"
         r.unmatchedTracks.isNotEmpty() || r.reviewTracks.isNotEmpty() -> "review"
         else -> "sync"
     }

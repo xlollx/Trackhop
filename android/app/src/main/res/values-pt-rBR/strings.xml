@@ -3829,4 +3829,6 @@
     <string name="saved_matches_export_done">Correspondências salvas exportadas: %1$s linhas</string>
     <string name="saved_matches_export_cancelled">Exportação cancelada</string>
     <string name="notif_follows_action">Ativar: a origem se renova sozinha</string>
+    <string name="note_destination_copy_missed">Não foi possível fazer uma cópia de %1$s antes desta execução: %2$s. Por ser agendada, ela seguiu sem a cópia; Ferramentas › Backup guarda as cópias anteriores.</string>
+    <string name="notify_event_no_copy">Uma sincronização agendada seguiu sem cópia do destino</string>
 </resources>

@@ -3819,4 +3819,6 @@
     <string name="saved_matches_export_done">Kayıtlı eşleşmeler dışa aktarıldı: %1$s satır</string>
     <string name="saved_matches_export_cancelled">Dışa aktarma iptal edildi</string>
     <string name="notif_follows_action">Aç: kaynak kendini yeniliyor</string>
+    <string name="note_destination_copy_missed">Bu çalıştırmadan önce %1$s kopyası alınamadı: %2$s. Zamanlanmış çalıştırma olduğu için kopyasız devam etti; önceki kopyalar Araçlar › Yedekleme’de.</string>
+    <string name="notify_event_no_copy">Zamanlanmış bir eşitleme, hedefin kopyası olmadan devam etti</string>
 </resources>

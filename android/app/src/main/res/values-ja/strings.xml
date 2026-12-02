@@ -3698,4 +3698,6 @@
     <string name="saved_matches_export_done">保存済みの照合を書き出しました：%1$s 行</string>
     <string name="saved_matches_export_cancelled">書き出しをキャンセルしました</string>
     <string name="notif_follows_action">オンにする：元が自動で更新される</string>
+    <string name="note_destination_copy_missed">この実行の前に%1$sのコピーを作成できませんでした：%2$s。スケジュール実行のため、コピーなしで続行しました。以前のコピーは「ツール › バックアップ」にあります。</string>
+    <string name="notify_event_no_copy">スケジュールされた同期が転送先のコピーなしで続行しました</string>
 </resources>

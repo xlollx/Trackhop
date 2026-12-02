@@ -685,7 +685,8 @@ found.
 A short message on your phone or in a chat when a sync ends with something to know: in
 **Settings › Notifications**, add as many channels as you like, each with its own events (a sync
 added or removed tracks, a sync failed or a sign-in expired, tracks to review, removals waiting for
-your confirmation, a weekly [New releases](new-releases) sync found new music of your artists), and
+your confirmation, a weekly [New releases](new-releases) sync found new music of your artists, a scheduled
+sync went ahead without a copy of its destination), and
 try it with **Send test**. The Android app has the same channels, in *Settings › Notification
 channels*: there their keys are kept encrypted on the phone and never exported either. The message says the sync's name, `+added
 −removed` and the error's first line: never your tokens or your server's address. Sending happens
@@ -857,7 +858,7 @@ multi sync whole.
 | `POST /api/v1/transfers` | Send a File playlist once to a service, as a new playlist there: `{"file": "<File playlist>", "to": "<service>", "name"?}`. Not a sync. |
 | `GET /api/v1/transfers/{transfer}` | One recent transfer. |
 | `DELETE /api/v1/transfers/{transfer}` | Take it off the list; the playlist it made stays. |
-| `GET /api/v1/copies` | Copies before big syncs: before a sync that adds or removes 100 songs or more (`bigChanges`), the first run of a new multi sync or several syncs made at once (a transfer of many playlists), the destination's playlists and library are saved as they were, in one dated file. `keep` (copies kept for each service, `0`: none) and `copies`, newest first: `id`, `service`, `serviceName`, `takenAt`, `reason` (the sync), `lists`, `tracks`, `unread`. A copy that cannot be made stops the run before it writes anything; `POST /api/v1/syncs/{sync}/run?anyway=true` goes ahead without one. |
+| `GET /api/v1/copies` | Copies before big syncs: before a sync that adds or removes 100 songs or more (`bigChanges`), the first run of a new multi sync or several syncs made at once (a transfer of many playlists), the destination's playlists and library are saved as they were, in one dated file. `keep` (copies kept for each service, `0`: none) and `copies`, newest first: `id`, `service`, `serviceName`, `takenAt`, `reason` (the sync), `lists`, `tracks`, `unread`. A copy that cannot be made stops a run started by hand before it writes anything; `POST /api/v1/syncs/{sync}/run?anyway=true` goes ahead without one. A scheduled run goes ahead without it and says so: `copyWarning` in its result (and in the `sync.finished` webhook), a line on the Notifications page, and the channels that want it. |
 | `PATCH /api/v1/copies` | How many copies of each service are kept: `{"keep": 5}` (0, 3, 5 or 10; 0 turns the copies off). |
 | `GET /api/v1/copies/{copy}` | A copy compared with the service as it is now: what a restore would do, list by list (`id`, `name`, `action`: `add_missing`, `recreate`, `copy` or `same`, `tracks`, `newName` for a copy). |
 | `DELETE /api/v1/copies/{copy}` | Delete a copy. |

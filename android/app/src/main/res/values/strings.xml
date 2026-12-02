@@ -3825,4 +3825,6 @@
     <string name="saved_matches_export_done">Saved matches exported: %1$s rows</string>
     <string name="saved_matches_export_cancelled">Export cancelled</string>
     <string name="notif_follows_action">Turn on: source renews itself</string>
+    <string name="note_destination_copy_missed">No copy of %1$s could be made before this run: %2$s. As a scheduled run it went ahead without one; Tools › Backup keeps the earlier copies.</string>
+    <string name="notify_event_no_copy">A scheduled sync went ahead without a copy of its destination</string>
 </resources>

@@ -124,8 +124,10 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                     if (Wanted.isServer(job.target.provider)) try { WantedToServer.afterSync(ctx.env, store.data) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { Diagnostics.log(ctx, "server", "missing list not sent: ${e.message}") }
                     com.xlollx.songport.automation.Automation.announce(ctx, report)
                     val notable = report.added > 0 || report.removed > 0 || !report.ok
+                    // A scheduled run that went ahead without the copy of its destination (it could not be made) always says so.
+                    val noCopy = report.copyWarning != null
                     // A one-off transfer (a setlist to a playlist) always says how it went: its review opens from there.
-                    if (!networkGone && !requeued && !quiet && store.data.settings.notifyOnSync && (scheduled || !report.ok || job.oneOff) && (notable || job.oneOff)) {
+                    if (!networkGone && !requeued && !quiet && (store.data.settings.notifyOnSync || noCopy) && (scheduled || !report.ok || job.oneOff) && (notable || job.oneOff || noCopy)) {
                         Notifications.syncResult(ctx, report)
                     }
                     // The channels set up in Settings › Notification channels (Telegram, ntfy…): sent here, before the

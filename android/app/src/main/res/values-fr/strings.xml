@@ -3829,4 +3829,6 @@
     <string name="saved_matches_export_done">Correspondances enregistrées exportées : %1$s lignes</string>
     <string name="saved_matches_export_cancelled">Exportation annulée</string>
     <string name="notif_follows_action">Activer : la source se renouvelle toute seule</string>
+    <string name="note_destination_copy_missed">Aucune copie de %1$s n’a pu être faite avant cette synchro : %2$s. Programmée, elle a continué sans ; Outils › Sauvegarde garde les copies précédentes.</string>
+    <string name="notify_event_no_copy">Une synchro programmée a continué sans copie de sa destination</string>
 </resources>
