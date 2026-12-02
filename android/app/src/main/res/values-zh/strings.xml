@@ -1493,6 +1493,7 @@
     <string name="whats_new_18_anghami_title">Anghami</string>
     <string name="whats_new_18_anghami_body">登录 Anghami 同步你的歌单和喜欢的歌曲，或粘贴公开歌单链接。</string>
     <string name="widget_running">进行中…</string>
+    <string name="widget_running_percent">进行中… %1$d%%</string>
     <string name="widget_no_syncs">还没有同步：请在 Trackhop 中创建。</string>
     <string name="widget_sync_gone">此同步已不存在：长按小组件选择其他同步。</string>
     <string name="widget_run">运行</string>

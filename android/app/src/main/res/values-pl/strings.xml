@@ -1585,6 +1585,7 @@
     <string name="whats_new_18_anghami_title">Anghami</string>
     <string name="whats_new_18_anghami_body">Zaloguj się do Anghami, aby synchronizować playlisty i polubione utwory, albo wklej link do publicznej playlisty.</string>
     <string name="widget_running">W toku…</string>
+    <string name="widget_running_percent">W toku… %1$d%%</string>
     <string name="widget_no_syncs">Brak synchronizacji: utwórz ją w Trackhop.</string>
     <string name="widget_sync_gone">Ta synchronizacja już nie istnieje: przytrzymaj widżet, aby wybrać inną.</string>
     <string name="widget_run">Uruchom</string>

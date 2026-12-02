@@ -1523,6 +1523,7 @@
     <string name="whats_new_18_anghami_title">Anghami</string>
     <string name="whats_new_18_anghami_body">Melde dich bei Anghami an, um Playlists und Lieblingssongs zu synchronisieren, oder füge den Link einer öffentlichen Playlist ein.</string>
     <string name="widget_running">Läuft…</string>
+    <string name="widget_running_percent">Läuft… %1$d%%</string>
     <string name="widget_no_syncs">Noch keine Syncs: Lege eine in Trackhop an.</string>
     <string name="widget_sync_gone">Diese Sync gibt es nicht mehr: Widget gedrückt halten, um eine andere zu wählen.</string>
     <string name="widget_run">Starten</string>
