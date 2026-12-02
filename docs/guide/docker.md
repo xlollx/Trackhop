@@ -114,9 +114,11 @@ playlist files. Back that folder up and you have backed up Trackhop.
 | Spotify | yes | Your own key from developer.spotify.com |
 | YouTube | yes | Your own Google OAuth client (with its secret): [step by step](youtube-google-key), or [guided in Google Cloud Shell](https://console.cloud.google.com/?cloudshell=true&cloudshell_git_repo=https://github.com/xlollx/trackhop&cloudshell_tutorial=cloudshell/youtube-google-key.md&cloudshell_workspace=cloudshell) |
 | TIDAL | yes | Your own key from developer.tidal.com |
+| iBroadcast (beta) | yes | Your own app (*Apps › developer* on media.ibroadcast.com): its client ID, with the redirect shown in the page. Nothing is shared, no secret is kept |
 | Deezer | yes (beta) | Your own app, and an `https` address |
 | Navidrome / Subsonic, Jellyfin, Emby (beta), Plex | yes | The server's address and your login |
 | Koel (beta) | yes | The server's address, your Koel email and the Subsonic API key from your Koel profile (*Profile › Subsonic*), not your Koel password |
+| Funkwhale (beta) | yes | The pod's address, your username and the Subsonic password from *Settings › Subsonic*, not your account password |
 | Synology Audio Station (experimental) | yes | Your NAS address with the DSM port and your DSM login; no 2-step verification on that account. [More](synology-audio-station) |
 | Last.fm | yes, as a source; Loved tracks also as a target | Your user name; to love tracks, your password once (only the session Last.fm gives back is kept) and `LASTFM_SHARED_SECRET` |
 | ListenBrainz | yes, as a source | Your user name |

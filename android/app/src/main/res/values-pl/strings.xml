@@ -4236,6 +4236,19 @@
         <item>Wybierz plan \"Read &amp; write\". Jamendo zatwierdza go ręcznie: do tego czasu dodawanie ulubionych jest odrzucane.</item>
         <item>Jako redirect URL aplikacji wpisz dokładnie adres pokazany poniżej i zapisz.</item>
         <item>Skopiuj tutaj Client ID i Client secret, naciśnij \"Zapisz i połącz\" i zezwól na dostęp na stronie Jamendo.</item>
+    <string name="provider_note_funkwhale">Twój pod Funkwhale, przez interfejs Subsonic, który obsługuje. Bez rejestracji, bez limitów. Ulubione utwory liczą się jako polubione. Nowość: sprawdzone jeszcze na niewielu podach.</string>
+    <string name="login_hint_funkwhale">Podaj adres swojego poda Funkwhale (ten, który otwierasz w przeglądarce, na przykład https://music.example.com) i swoją nazwę użytkownika w Funkwhale. Jako hasło wpisz hasło Subsonic, o które prosisz w Funkwhale w Ustawienia › Subsonic, nie hasło do konta. Jeśli tej opcji brak, administrator poda wyłączył API Subsonic. Hasło nigdy nie jest wysyłane wprost: każde żądanie używa skrótu z solą.</string>
+    <string name="login_subsonic_password">Hasło Subsonic</string>
+    <string name="funkwhale_signin_refused">Funkwhale odrzucił logowanie. Użyj nazwy użytkownika z Funkwhale i hasła Subsonic, o które prosisz w Ustawienia › Subsonic, nie hasła do konta.</string>
+    <string name="funkwhale_subsonic_off">Ten pod ma wyłączone API Subsonic. Poproś jego administratora o włączenie.</string>
+    <string name="funkwhale_positions_unsure">Funkwhale wymienia tylko utwory, które mają plik, więc pozycje na tej playliście są niepewne i usunięcie utworów mogłoby objąć niewłaściwe. Nic nie usunięto.</string>
+    <string name="provider_note_ibroadcast">Twoja biblioteka muzyczna iBroadcast, przez oficjalny interfejs API. Odczyt i zapis playlist. Logujesz się własnym kontem, w aplikacji, którą tworzysz w około dwie minuty. Nowość: sprawdzone jeszcze na niewielu kontach.</string>
+    <string name="setup_why_ibroadcast">iBroadcast wymaga aplikacji zarejestrowanej na twoje nazwisko. Jest bezpłatna.</string>
+    <string-array name="setup_steps_ibroadcast">
+        <item>Zaloguj się na media.ibroadcast.com, otwórz menu boczne i wybierz „Apps”.</item>
+        <item>Na dole tej strony naciśnij „developer” i utwórz nową aplikację. Nazwa i opis są dowolne.</item>
+        <item>W adresie przekierowania aplikacji wklej dokładnie adres pokazany poniżej i zapisz.</item>
+        <item>Skopiuj tutaj wygenerowany client_id. Client secret nie jest potrzebny.</item>
     </string-array>
     <string name="library_filter_title">Utwórz playlisty z biblioteki</string>
     <string name="library_filter_hint">Wybierz, co mają mieć utwory. Każdy filtr staje się playlistą, którą możesz synchronizować gdziekolwiek.</string>

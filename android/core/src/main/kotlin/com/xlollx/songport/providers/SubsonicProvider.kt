@@ -105,7 +105,7 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
         MessageDigest.getInstance("MD5").digest(s.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 
     /** Chiamata REST Subsonic; i parametri ripetibili (songIdToAdd…) passano come lista di coppie. */
-    private suspend fun call(
+    protected suspend fun call(
         ctx: Env, method: String, params: List<Pair<String, String>>, t: Tokens = creds(ctx),
         // Connections made before 1.3.2 never stored the server's kind: the first answer records it.
         onType: (String) -> Unit = { ty -> ctx.tokens.get(id)?.let { cur -> save(ctx, cur.copy(extra = cur.extra + (TYPE to ty))) } },

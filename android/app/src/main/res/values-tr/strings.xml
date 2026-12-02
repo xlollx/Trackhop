@@ -3978,6 +3978,19 @@
         <item>\"Read &amp; write\" planını seç. Jamendo bunu elle onaylar: o zamana kadar favori ekleme reddedilir.</item>
         <item>Uygulamanın redirect URL alanına aşağıda gösterilen adresi aynen yaz ve kaydet.</item>
         <item>Client ID ve Client secret değerlerini buraya kopyala, \"Kaydet ve bağlan\"a bas ve Jamendo sayfasında erişime izin ver.</item>
+    <string name="provider_note_funkwhale">Funkwhale pod\'unuz, konuştuğu Subsonic API üzerinden. Kayıt yok, kota yok. Favori parçalar beğenilen şarkılar sayılır. Yeni: henüz az sayıda pod\'da denendi.</string>
+    <string name="login_hint_funkwhale">Funkwhale pod\'unuzun adresini girin (tarayıcıda açtığınız adres, örneğin https://music.example.com) ve Funkwhale kullanıcı adınızı yazın. Şifre olarak, Funkwhale\'da Ayarlar › Subsonic bölümünden istediğiniz Subsonic şifrenizi kullanın; hesap şifrenizi değil. Bu seçenek yoksa pod yöneticisi Subsonic API\'sini kapatmıştır. Şifre hiçbir zaman olduğu gibi gönderilmez: her istek tuzlanmış bir özet kullanır.</string>
+    <string name="login_subsonic_password">Subsonic şifresi</string>
+    <string name="funkwhale_signin_refused">Funkwhale oturum açmayı reddetti. Funkwhale kullanıcı adınızı ve Ayarlar › Subsonic bölümünden istediğiniz Subsonic şifresini kullanın; hesap şifrenizi değil.</string>
+    <string name="funkwhale_subsonic_off">Bu pod\'da Subsonic API kapalı. Yöneticisinden açmasını isteyin.</string>
+    <string name="funkwhale_positions_unsure">Funkwhale yalnızca dosyası olan şarkıları listeler; bu yüzden bu çalma listesindeki sıralar belirsizdir ve şarkı kaldırmak yanlış şarkıları silebilir. Hiçbir şey kaldırılmadı.</string>
+    <string name="provider_note_ibroadcast">iBroadcast müzik arşiviniz, resmi API\'si üzerinden. Çalma listelerini okur ve yazar. Kendi hesabınızla, yaklaşık iki dakikada oluşturduğunuz bir uygulamayla oturum açarsınız. Yeni: henüz az sayıda hesapta denendi.</string>
+    <string name="setup_why_ibroadcast">iBroadcast, sizin adınıza kayıtlı bir uygulama gerektirir. Ücretsizdir.</string>
+    <string-array name="setup_steps_ibroadcast">
+        <item>media.ibroadcast.com adresinde oturum açın, yan menüyü açın ve "Apps" seçeneğini seçin.</item>
+        <item>Sayfanın altındaki "developer" düğmesine basın ve yeni bir uygulama oluşturun. Ad ve açıklama size kalmış.</item>
+        <item>Uygulamanın yönlendirme adresine aşağıda gösterilen adresi tam olarak yapıştırın ve kaydedin.</item>
+        <item>Oluşturulan client_id değerini buraya kopyalayın. Client secret gerekmez.</item>
     </string-array>
     <string name="library_filter_title">Kitaplığından çalma listeleri oluştur</string>
     <string name="library_filter_hint">Şarkıların neye sahip olması gerektiğini seç. Her filtre, istediğin yere eşitleyebileceğin bir çalma listesine dönüşür.</string>

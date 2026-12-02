@@ -3988,6 +3988,19 @@
         <item>Elige el plan \"Read &amp; write\". Jamendo lo aprueba a mano: hasta entonces se rechaza añadir favoritos.</item>
         <item>Como redirect URL de la aplicación pon exactamente la dirección que se muestra abajo y guarda.</item>
         <item>Copia aquí el Client ID y el Client secret, pulsa \"Guardar y conectar\" y permite el acceso en la página de Jamendo.</item>
+    <string name="provider_note_funkwhale">Tu pod de Funkwhale, a través de la API Subsonic que habla. Sin registro, sin cuotas. Las pistas favoritas cuentan como canciones que te gustan. Nuevo: aún probado en pocos pods.</string>
+    <string name="login_hint_funkwhale">Introduce la dirección de tu pod de Funkwhale (la que abres en el navegador, por ejemplo https://music.example.com) y tu usuario de Funkwhale. Como contraseña, tu contraseña de Subsonic, que pides en Funkwhale en Ajustes › Subsonic, no la de tu cuenta. Si esa opción no aparece, el administrador del pod ha desactivado la API Subsonic. La contraseña nunca se envía tal cual: cada petición usa un hash con sal.</string>
+    <string name="login_subsonic_password">Contraseña de Subsonic</string>
+    <string name="funkwhale_signin_refused">Funkwhale ha rechazado el acceso. Usa tu usuario de Funkwhale y la contraseña de Subsonic que pides en Ajustes › Subsonic, no la contraseña de tu cuenta.</string>
+    <string name="funkwhale_subsonic_off">Este pod tiene desactivada la API Subsonic. Pide a su administrador que la active.</string>
+    <string name="funkwhale_positions_unsure">Funkwhale solo lista las canciones que tienen archivo, así que las posiciones de esta lista son dudosas y al quitar canciones podrían quitarse otras. No se ha quitado nada.</string>
+    <string name="provider_note_ibroadcast">Tu biblioteca musical de iBroadcast, a través de su API oficial. Lee y escribe listas. Accedes con tu propia cuenta, con una app que creas en unos dos minutos. Nuevo: aún probado en pocas cuentas.</string>
+    <string name="setup_why_ibroadcast">iBroadcast exige una app registrada a tu nombre. Es gratis.</string>
+    <string-array name="setup_steps_ibroadcast">
+        <item>Inicia sesión en media.ibroadcast.com, abre el menú lateral y elige "Apps".</item>
+        <item>Al final de esa página pulsa "developer" y crea una app nueva. El nombre y la descripción son a tu elección.</item>
+        <item>En la dirección de redirección de la app pega exactamente la dirección que aparece abajo y guarda.</item>
+        <item>Copia aquí el client_id generado. El client secret no hace falta.</item>
     </string-array>
     <string name="library_filter_title">Crea listas a partir de tu biblioteca</string>
     <string name="library_filter_hint">Elige lo que deben tener las canciones. Cada filtro se convierte en una lista que puedes sincronizar donde quieras.</string>

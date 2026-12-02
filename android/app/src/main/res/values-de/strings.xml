@@ -3980,6 +3980,19 @@
         <item>Wähle den Tarif \"Read &amp; write\". Jamendo gibt ihn von Hand frei: bis dahin wird das Hinzufügen von Favoriten abgelehnt.</item>
         <item>Trage als Redirect-URL der Anwendung genau die unten gezeigte Adresse ein und speichere.</item>
         <item>Kopiere Client-ID und Client-Secret hierher, tippe auf \"Speichern und verbinden\" und erlaube den Zugriff auf der Jamendo-Seite.</item>
+    <string name="provider_note_funkwhale">Dein Funkwhale-Pod, über die Subsonic-API, die er spricht. Keine Registrierung, kein Kontingent. Favorisierte Titel zählen als Lieblingssongs. Neu: noch auf wenigen Pods ausprobiert.</string>
+    <string name="login_hint_funkwhale">Gib die Adresse deines Funkwhale-Pods ein (die, die du im Browser öffnest, zum Beispiel https://music.example.com) und deinen Funkwhale-Benutzernamen. Als Passwort dient dein Subsonic-Passwort, das du in Funkwhale unter Einstellungen › Subsonic anforderst, nicht dein Konto-Passwort. Fehlt diese Option, hat der Admin des Pods die Subsonic-API ausgeschaltet. Das Passwort wird nie im Klartext gesendet: Jede Anfrage nutzt einen Hash mit Salt.</string>
+    <string name="login_subsonic_password">Subsonic-Passwort</string>
+    <string name="funkwhale_signin_refused">Funkwhale hat die Anmeldung abgelehnt. Nutze deinen Funkwhale-Benutzernamen und das Subsonic-Passwort, das du unter Einstellungen › Subsonic anforderst, nicht dein Konto-Passwort.</string>
+    <string name="funkwhale_subsonic_off">Auf diesem Pod ist die Subsonic-API ausgeschaltet. Bitte den Admin, sie zu aktivieren.</string>
+    <string name="funkwhale_positions_unsure">Funkwhale listet nur Titel mit Datei, daher sind die Positionen in dieser Playlist unsicher und beim Entfernen könnten die falschen Titel verschwinden. Es wurde nichts entfernt.</string>
+    <string name="provider_note_ibroadcast">Dein iBroadcast-Musikspeicher, über die offizielle API. Playlists lesen und schreiben. Du meldest dich mit deinem eigenen Konto an, mit einer App, die du in etwa zwei Minuten erstellst. Neu: noch auf wenigen Konten ausprobiert.</string>
+    <string name="setup_why_ibroadcast">iBroadcast erfordert eine auf deinen Namen registrierte App. Das ist kostenlos.</string>
+    <string-array name="setup_steps_ibroadcast">
+        <item>Melde dich auf media.ibroadcast.com an, öffne das Seitenmenü und wähle "Apps".</item>
+        <item>Tippe unten auf der Seite auf "developer" und lege eine neue App an. Name und Beschreibung sind dir überlassen.</item>
+        <item>Füge in der Weiterleitungsadresse der App genau die unten angezeigte Adresse ein und speichere.</item>
+        <item>Kopiere die erzeugte client_id hierher. Das Client Secret wird nicht gebraucht.</item>
     </string-array>
     <string name="library_filter_title">Playlists aus deiner Mediathek erstellen</string>
     <string name="library_filter_hint">Wähle, was die Titel haben müssen. Jeder Filter wird zu einer Playlist, die du überallhin synchronisieren kannst.</string>

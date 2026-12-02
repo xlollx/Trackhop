@@ -3,6 +3,8 @@ package com.xlollx.songport.server
 import com.xlollx.songport.platform.BuildDefaults
 import com.xlollx.songport.providers.DeezerProvider
 import com.xlollx.songport.providers.EmbyProvider
+import com.xlollx.songport.providers.FunkwhaleProvider
+import com.xlollx.songport.providers.IBroadcastProvider
 import com.xlollx.songport.providers.KoelProvider
 import com.xlollx.songport.providers.SynologyProvider
 import com.xlollx.songport.providers.JellyfinProvider
@@ -58,6 +60,7 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         Factory(YouTubeProvider.SERVICE) { YouTubeProvider(it) },
         Factory(YtmServerProvider.SERVICE) { YtmServerProvider(it) }.takeUnless { officialOnly },
         Factory(TidalProvider.SERVICE) { TidalProvider(it) },
+        Factory(IBroadcastProvider.SERVICE) { IBroadcastProvider(it) },
         Factory(DeezerProvider.SERVICE) { DeezerProvider(it) },
         Factory(DeezerWebServerProvider.SERVICE) { DeezerWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(com.xlollx.songport.providers.JamendoProvider.SERVICE) { com.xlollx.songport.providers.JamendoProvider(it) },
@@ -70,6 +73,7 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         Factory(TunefindWebServerProvider.SERVICE) { TunefindWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(SubsonicProvider.SERVICE) { SubsonicProvider(it) },
         Factory(KoelProvider.SERVICE) { KoelProvider(it) },
+        Factory(FunkwhaleProvider.SERVICE) { FunkwhaleProvider(it) },
         Factory(SynologyProvider.SERVICE) { SynologyProvider(it) },
         Factory(JellyfinProvider.SERVICE) { JellyfinProvider(it) },
         Factory(EmbyProvider.SERVICE) { EmbyProvider(it) },

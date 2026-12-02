@@ -3853,6 +3853,19 @@
         <item>プラン \"Read &amp; write\" を選びます。Jamendo が手作業で承認するため、承認されるまでお気に入りの追加は拒否されます。</item>
         <item>アプリケーションのリダイレクト URL に、下に表示されているアドレスをそのまま入力して保存します。</item>
         <item>クライアント ID とクライアントシークレットをここにコピーし、「保存して接続」を押して、Jamendo のページでアクセスを許可します。</item>
+    <string name="provider_note_funkwhale">あなたの Funkwhale ポッド。対応している Subsonic API でつながります。登録不要、利用制限なし。お気に入りのトラックは「いいね」した曲として扱われます。新機能のため、まだ多くのポッドでは試されていません。</string>
+    <string name="login_hint_funkwhale">Funkwhale ポッドのアドレス（ブラウザーで開くもの。例: https://music.example.com）と Funkwhale のユーザー名を入力してください。パスワードには、Funkwhale の設定 › Subsonic で発行する Subsonic パスワードを使います。アカウントのパスワードではありません。その項目がない場合は、ポッドの管理者が Subsonic API をオフにしています。パスワードがそのまま送られることはなく、リクエストごとにソルト付きハッシュを使います。</string>
+    <string name="login_subsonic_password">Subsonic パスワード</string>
+    <string name="funkwhale_signin_refused">Funkwhale がサインインを拒否しました。Funkwhale のユーザー名と、設定 › Subsonic で発行した Subsonic パスワードを使ってください。アカウントのパスワードではありません。</string>
+    <string name="funkwhale_subsonic_off">このポッドでは Subsonic API がオフです。管理者にオンにしてもらってください。</string>
+    <string name="funkwhale_positions_unsure">Funkwhale はファイルのある曲だけを一覧にするため、このプレイリストの位置は確実でなく、曲を削除すると別の曲が消えるおそれがあります。何も削除していません。</string>
+    <string name="provider_note_ibroadcast">あなたの iBroadcast ミュージックロッカー。公式 API でつながります。プレイリストの読み取りと書き込みに対応。自分のアカウントで、約 2 分で作れるアプリを使ってサインインします。新機能のため、まだ多くのアカウントでは試されていません。</string>
+    <string name="setup_why_ibroadcast">iBroadcast では、あなたの名前で登録したアプリが必要です。無料です。</string>
+    <string-array name="setup_steps_ibroadcast">
+        <item>media.ibroadcast.com にサインインし、サイドメニューを開いて「Apps」を選びます。</item>
+        <item>そのページの下にある「developer」を押して、新しいアプリを作ります。名前と説明は自由です。</item>
+        <item>アプリのリダイレクトアドレスに、下に表示されているアドレスをそのまま貼り付けて保存します。</item>
+        <item>生成された client_id をここにコピーします。client secret は不要です。</item>
     </string-array>
     <string name="library_filter_title">ライブラリからプレイリストを作成</string>
     <string name="library_filter_hint">曲に必要な条件を選びます。フィルターごとに、どこへでも同期できるプレイリストになります。</string>

@@ -3988,6 +3988,19 @@
         <item>Choisis le plan \"Read &amp; write\". Jamendo l\'approuve à la main : d\'ici là, l\'ajout de favoris est refusé.</item>
         <item>Comme redirect URL de l\'application, mets exactement l\'adresse affichée ci-dessous et enregistre.</item>
         <item>Copie ici le Client ID et le Client secret, appuie sur \"Enregistrer et connecter\" et autorise l\'accès sur la page de Jamendo.</item>
+    <string name="provider_note_funkwhale">Ton pod Funkwhale, par l\'API Subsonic qu\'il parle. Sans inscription, sans quota. Les titres favoris comptent comme titres likés. Nouveau : encore essayé sur peu de pods.</string>
+    <string name="login_hint_funkwhale">Saisis l\'adresse de ton pod Funkwhale (celle que tu ouvres dans le navigateur, par exemple https://music.example.com) et ton nom d\'utilisateur Funkwhale. Comme mot de passe, ton mot de passe Subsonic, que tu demandes dans Funkwhale sous Paramètres › Subsonic, pas celui de ton compte. Si cette option manque, l\'administrateur du pod a désactivé l\'API Subsonic. Le mot de passe n\'est jamais envoyé tel quel : chaque requête utilise un hachage salé.</string>
+    <string name="login_subsonic_password">Mot de passe Subsonic</string>
+    <string name="funkwhale_signin_refused">Funkwhale a refusé la connexion. Utilise ton nom d\'utilisateur Funkwhale et le mot de passe Subsonic que tu demandes dans Paramètres › Subsonic, pas le mot de passe de ton compte.</string>
+    <string name="funkwhale_subsonic_off">Ce pod a désactivé l\'API Subsonic. Demande à son administrateur de l\'activer.</string>
+    <string name="funkwhale_positions_unsure">Funkwhale ne liste que les titres qui ont un fichier : les positions de cette playlist sont donc incertaines et retirer des titres pourrait en enlever d\'autres. Rien n\'a été retiré.</string>
+    <string name="provider_note_ibroadcast">Ta bibliothèque musicale iBroadcast, par son API officielle. Lecture et écriture des playlists. Tu te connectes avec ton propre compte, avec une application que tu crées en deux minutes environ. Nouveau : encore essayé sur peu de comptes.</string>
+    <string name="setup_why_ibroadcast">iBroadcast exige une application enregistrée à ton nom. C\'est gratuit.</string>
+    <string-array name="setup_steps_ibroadcast">
+        <item>Connecte-toi sur media.ibroadcast.com, ouvre le menu latéral et choisis "Apps".</item>
+        <item>En bas de cette page, appuie sur "developer" et crée une nouvelle application. Le nom et la description sont libres.</item>
+        <item>Dans l\'adresse de redirection de l\'application, colle exactement l\'adresse indiquée ci-dessous et enregistre.</item>
+        <item>Copie ici le client_id généré. Le client secret n\'est pas nécessaire.</item>
     </string-array>
     <string name="library_filter_title">Créer des playlists à partir de votre bibliothèque</string>
     <string name="library_filter_hint">Choisissez ce que les titres doivent avoir. Chaque filtre devient une playlist à synchroniser où vous voulez.</string>

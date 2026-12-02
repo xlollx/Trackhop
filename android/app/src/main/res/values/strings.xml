@@ -3984,6 +3984,19 @@
         <item>Choose the plan \"Read &amp; write\". Jamendo approves it by hand: until it does, adding favourites is refused.</item>
         <item>As the application\'s redirect URL put exactly the address shown below and save.</item>
         <item>Copy the Client ID and the Client secret here, press \"Save and connect\" and allow the access on Jamendo\'s page.</item>
+    <string name="provider_note_funkwhale">Your Funkwhale pod, through the Subsonic API it speaks. No registration, no quota. Favourite tracks count as liked songs. New: not yet tried on many pods.</string>
+    <string name="login_hint_funkwhale">Enter the address of your Funkwhale pod (the one you open in the browser, for example https://music.example.com) and your Funkwhale username. As the password use your Subsonic password, which you request in Funkwhale under Settings › Subsonic, not your account password. If that option is missing, the pod\'s admin has turned the Subsonic API off. The password is never sent as-is: each request uses a salted hash.</string>
+    <string name="login_subsonic_password">Subsonic password</string>
+    <string name="funkwhale_signin_refused">Funkwhale refused the sign-in. Use your Funkwhale username and the Subsonic password you request in Settings › Subsonic, not your account password.</string>
+    <string name="funkwhale_subsonic_off">This pod has the Subsonic API turned off. Ask its admin to enable it.</string>
+    <string name="funkwhale_positions_unsure">Funkwhale lists only the songs that have a file, so the positions in this playlist are uncertain and removing songs could take the wrong ones. Nothing was removed.</string>
+    <string name="provider_note_ibroadcast">Your iBroadcast music locker, through its official API. Read and write playlists. You sign in with your own account, on an app you create in about two minutes. New: not yet tried on many accounts.</string>
+    <string name="setup_why_ibroadcast">iBroadcast requires an app registered in your name. It is free.</string>
+    <string-array name="setup_steps_ibroadcast">
+        <item>Sign in at media.ibroadcast.com, open the side menu and choose "Apps".</item>
+        <item>At the bottom of that page press "developer" and set up a new app. Name and description are up to you.</item>
+        <item>In the app\'s redirect address paste exactly the address shown below and save.</item>
+        <item>Copy the generated client_id here. The client secret is not needed.</item>
     </string-array>
     <string name="library_filter_title">Make playlists from your library</string>
     <string name="library_filter_hint">Choose what the songs must have. Each filter becomes a playlist you can sync anywhere.</string>
