@@ -1527,6 +1527,17 @@
     <string name="provider_note_koel">Your Koel server, through the Subsonic API it speaks. No registration, no quota. Favourites count as liked songs. New: not yet tried on many servers.</string>
     <string name="login_hint_koel">Enter the address of your Koel server (the one you open in the browser, for example https://koel.example.com). As the username use your Koel email; as the API key use the Subsonic API key from your Koel profile (Profile › Subsonic), not your Koel password. The key is never sent as-is: each request uses a salted hash.</string>
     <string name="koel_signin_refused">Koel refused the sign-in. Use your Koel email as the username and the Subsonic API key from your Koel profile (Profile › Subsonic) as the key, not your Koel password.</string>
+    <string name="experimental">experimental</string>
+    <string name="experimental_note">Experimental connector: it uses an interface Synology does not document, so it may not work on every NAS or DSM version, writing playlists above all. Try it on a test playlist first and report what happens.</string>
+    <string name="provider_note_synology">Your Synology NAS through Audio Station: playlists read and written. Experimental: Audio Station’s web interface is not documented by Synology. No registration, no quota.</string>
+    <string name="login_hint_synology">Enter the address of your NAS with its DSM port (for example https://nas.example.com:5001, or http://192.168.1.20:5000 at home), then your DSM username and password. Audio Station must be installed and the account allowed to use it. With 2-step verification, turn it off for this account or use a dedicated account.</string>
+    <string name="synology_err_credentials">Synology refused the sign-in: wrong DSM username or password.</string>
+    <string name="synology_err_account">Synology refused the account: it is disabled or has no permission. Check it in DSM (Control Panel › User &amp; Group).</string>
+    <string name="synology_err_otp">This account uses 2-step verification, which Trackhop cannot answer. Turn 2-step verification off for this account, or use a dedicated account without it.</string>
+    <string name="synology_err_blocked">Synology blocked this sign-in (the address or the app is not allowed). Check DSM’s Security settings and the auto-block list.</string>
+    <string name="synology_err_session">DSM ended the session and signing in again did not work. Check that the account may use Audio Station (Control Panel › Application Privileges) and try again.</string>
+    <string name="synology_err_api">Audio Station did not answer. Check that Audio Station is installed and running on the NAS and that this account may use it (Control Panel › Application Privileges).</string>
+    <string name="synology_write_failed">Audio Station did not take the change to the playlist. Writing playlists is experimental and may not work on your DSM version; the playlist was left as it was. You can still use Synology as a source.</string>
     <string name="editor_follows">The source renews itself (daylist, Blend, Discover Weekly)</string>
     <string name="editor_follows_desc">Turn it on when the source is replaced by a new version on its own, such as a daylist, a Blend or Discover Weekly: the target becomes that new version each time, even when most tracks change, with no confirmation.</string>
     <string name="timing_every_hours">Every %1$d hours</string>

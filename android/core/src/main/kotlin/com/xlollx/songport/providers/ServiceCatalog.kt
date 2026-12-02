@@ -77,6 +77,7 @@ object ServiceCatalog {
 
         "subsonic" to Info(Category.SERVER, SUBSONIC_NAMES),
         "koel" to Info(Category.SERVER),
+        "synology" to Info(Category.SERVER, listOf("Audio Station", "DSM", "NAS", "DS audio")),
         "jellyfin" to Info(Category.SERVER, listOf("Finamp")),
         "emby" to Info(Category.SERVER),
         "plex" to Info(Category.SERVER, listOf("Plexamp")),

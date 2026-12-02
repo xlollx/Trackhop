@@ -82,6 +82,13 @@ interface MusicProvider {
     val alpha: Boolean get() = false
 
     /**
+     * Experimental connector: it talks to a service through an interface its maker does not document
+     * (Synology Audio Station), so its writing in particular may not work on every setup. The UI says
+     * "Experimental" where it would say "alpha" or "beta", with a note. Takes the place of both.
+     */
+    val experimental: Boolean get() = false
+
+    /**
      * Quale strada verso il servizio e' questa, quando ce n'e' piu' d'una: la piu' semplice (accesso
      * sul sito, nessuna chiave, interfaccia non ufficiale) o quella ufficiale (API con chiave propria).
      * Null = c'e' una strada sola e non serve dirlo.
@@ -590,6 +597,7 @@ object Providers {
         Factory(DeezerProvider.SERVICE) { DeezerProvider(it) },
         Factory(SubsonicProvider.SERVICE) { SubsonicProvider(it) },
         Factory(KoelProvider.SERVICE) { KoelProvider(it) },
+        Factory(SynologyProvider.SERVICE) { SynologyProvider(it) },
         Factory(JellyfinProvider.SERVICE) { JellyfinProvider(it) },
         Factory(EmbyProvider.SERVICE) { EmbyProvider(it) },
         Factory(PlexProvider.SERVICE) { PlexProvider(it) },

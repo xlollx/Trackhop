@@ -557,7 +557,7 @@ private fun ProviderCard(
                 Column(Modifier.weight(1f)) {
                     Text(
                         label + (if (!p.canWrite) " · " + stringResource(R.string.read_only) else "") +
-                            (if (p.alpha) " · " + stringResource(R.string.alpha) else if (p.beta) " · " + stringResource(R.string.beta) else ""),
+                            (if (p.experimental) " · " + stringResource(R.string.experimental) else if (p.alpha) " · " + stringResource(R.string.alpha) else if (p.beta) " · " + stringResource(R.string.beta) else ""),
                         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Text(
@@ -646,9 +646,9 @@ private fun ProviderCard(
             }
             if (connected && quotaUsed != null) QuotaCard(used = quotaUsed, sharedCredentials = !p.usesOwnCredentials(ctx), searches = searchesUsed)
             // Detto una volta, dove si sceglie di usarlo: meglio qui che come sorpresa a sync finita.
-            if (p.alpha || p.beta) {
+            if (p.experimental || p.alpha || p.beta) {
                 Spacer(Modifier.height(8.dp))
-                PageNote(stringResource(if (p.alpha) R.string.alpha_note else R.string.beta_note))
+                PageNote(stringResource(if (p.experimental) R.string.experimental_note else if (p.alpha) R.string.alpha_note else R.string.beta_note))
             }
             if (p.usesOwnCredentials(ctx)) {
                 Spacer(Modifier.height(8.dp))
