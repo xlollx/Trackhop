@@ -550,7 +550,7 @@ abstract class FlowTest {
                         val io = kotlinx.coroutines.runBlocking { val t = android.os.SystemClock.uptimeMillis(); kotlinx.coroutines.withTimeoutOrNull(5_000) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { } }; android.os.SystemClock.uptimeMillis() - t }
                         val stages = Stage.values().filter { st -> ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(st).isNotEmpty() }
                         Log.e("UiFlowProbe", "$name: next frame after ${frameAt} ms, IO round trip ${io} ms, activities in stages $stages, focus ${resumed()?.hasWindowFocus()}")
-                    }
+                    }.onFailure { Log.e("UiFlowProbe", "probe failed", it) }
                     runCatching {
                         // Where the app's own threads are: a request or a lock that never returns shows here.
                         Thread.getAllStackTraces().filter { (t, st) -> st.any { it.className.startsWith("com.xlollx.songport") && !it.className.contains(".flows.") } }
