@@ -3913,4 +3913,6 @@
     <string name="server_why_refused">bağlantı reddedildi</string>
     <string name="server_why_unknown">adres bulunamadı</string>
     <string name="server_why_other">bağlanılamadı</string>
+    <string name="webview_old_notice">Android System WebView/Chrome eski olabilir (sürüm %1$s). Güncelleyene kadar bazı web girişleri çalışmayabilir.</string>
+    <string name="webview_old_update">Play Store\'da güncelle</string>
 </resources>

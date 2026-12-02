@@ -3923,4 +3923,6 @@
     <string name="server_why_refused">conexão recusada</string>
     <string name="server_why_unknown">endereço não encontrado</string>
     <string name="server_why_other">não foi possível conectar</string>
+    <string name="webview_old_notice">Seu Android System WebView/Chrome pode estar desatualizado (versão %1$s). Alguns logins pela web podem não funcionar até você atualizá-lo.</string>
+    <string name="webview_old_update">Atualizar na Play Store</string>
 </resources>

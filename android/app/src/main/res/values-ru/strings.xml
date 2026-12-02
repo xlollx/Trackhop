@@ -4169,4 +4169,6 @@
     <string name="server_why_refused">соединение отклонено</string>
     <string name="server_why_unknown">адрес не найден</string>
     <string name="server_why_other">не удалось подключиться</string>
+    <string name="webview_old_notice">Android System WebView/Chrome на вашем телефоне может быть устаревшим (версия %1$s). Некоторые веб-входы могут не работать, пока вы его не обновите.</string>
+    <string name="webview_old_update">Обновить в Play Маркете</string>
 </resources>

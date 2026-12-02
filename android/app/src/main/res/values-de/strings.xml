@@ -3915,4 +3915,6 @@
     <string name="server_why_refused">Verbindung abgelehnt</string>
     <string name="server_why_unknown">Adresse nicht gefunden</string>
     <string name="server_why_other">Verbindung fehlgeschlagen</string>
+    <string name="webview_old_notice">Ihr Android System WebView/Chrome ist möglicherweise veraltet (Version %1$s). Manche Web-Anmeldungen funktionieren eventuell erst nach einem Update.</string>
+    <string name="webview_old_update">Im Play Store aktualisieren</string>
 </resources>

@@ -3788,4 +3788,6 @@
     <string name="server_why_refused">连接被拒绝</string>
     <string name="server_why_unknown">找不到地址</string>
     <string name="server_why_other">无法连接</string>
+    <string name="webview_old_notice">您的 Android System WebView/Chrome 可能已过时（版本 %1$s）。在更新之前，某些网页登录可能无法使用。</string>
+    <string name="webview_old_update">在 Play 商店中更新</string>
 </resources>

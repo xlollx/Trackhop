@@ -3788,4 +3788,6 @@
     <string name="server_why_refused">接続を拒否されました</string>
     <string name="server_why_unknown">アドレスが見つかりません</string>
     <string name="server_why_other">接続できませんでした</string>
+    <string name="webview_old_notice">Android System WebView/Chrome が古い可能性があります（バージョン %1$s）。更新するまで、一部のウェブサインインが動作しないことがあります。</string>
+    <string name="webview_old_update">Play ストアで更新</string>
 </resources>

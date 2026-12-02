@@ -3923,4 +3923,6 @@
     <string name="server_why_refused">connexion refusée</string>
     <string name="server_why_unknown">adresse introuvable</string>
     <string name="server_why_other">connexion impossible</string>
+    <string name="webview_old_notice">Votre Android System WebView/Chrome est peut-être obsolète (version %1$s). Certaines connexions web peuvent ne pas fonctionner tant que vous ne l\'avez pas mis à jour.</string>
+    <string name="webview_old_update">Mettre à jour sur le Play Store</string>
 </resources>
