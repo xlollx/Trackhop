@@ -2633,6 +2633,15 @@
     <string name="provider_note_gaana">Öffentliche Playlists von Gaana, nur lesen und ohne Anmeldung: Füge den Link der Playlist (gaana.com/playlist/…) als Quelle einer Sync ein. Keine offizielle Schnittstelle: Sie kann aufhören zu funktionieren, wenn sich die Seite ändert.</string>
     <string name="gaana_not_public">Diese Gaana-Playlist ist privat oder existiert nicht: Nur öffentliche Links funktionieren</string>
     <string name="gaana_changed">Gaana hat seine Seite geändert; Trackhop braucht ein Update</string>
+    <string name="tunefind_label">Tunefind (Songs aus Serien, Filmen und Spielen, inoffiziell)</string>
+    <string name="provider_note_tunefind">Songs aus einer Serie, Staffel, Folge, einem Film oder Spiel, nur lesend und ohne Anmeldung: Füge den Link der Seite (tunefind.com/show/…, /movie/…, /game/…) als Quelle einer Sync ein. Songs, die Tunefind mit Spotify, Apple Music und Ähnlichem verlinkt, werden über genau diesen Link gefunden. Keine offizielle Schnittstelle: Sie kann ausfallen, wenn sich die Seite ändert. Trackhop liest nur die eingefügte Seite, langsam.</string>
+    <string name="tunefind_not_public">Diese Tunefind-Seite ist nicht öffentlich oder existiert nicht: Füge den Link einer Serie, Staffel, Folge, eines Films oder Spiels ein</string>
+    <string name="tunefind_blocked">Tunefind hat die Anfrage abgewiesen (Bot-Prüfung oder Anfragelimit): Versuche es in ein paar Minuten erneut</string>
+    <string name="tunefind_changed">Tunefind hat seine Seite geändert; Trackhop braucht ein Update</string>
+    <string name="tunefind_web_label">Tunefind (Konto, inoffiziell)</string>
+    <string name="provider_note_tunefind_web">Melde dich auf der Seite von Tunefind an, und Trackhop nutzt die Sitzung der Seite. Kein offizieller Weg, kann ausfallen. Alpha. Nur lesend: deine Favoriten-Songs und die neuen Songs der Titel, denen du folgst, bei jeder geplanten Sync aktualisiert.</string>
+    <string name="tunefind_favourites">Meine Favoriten-Songs auf Tunefind</string>
+    <string name="tunefind_following">Neue Songs aus Titeln, denen ich folge</string>
     <string name="provider_note_gaana_web">Gaana hat keine Schnittstelle für andere Apps: Melde dich auf Gaanas eigener Seite an, Trackhop nutzt dann die Sitzung der Website. Kein offizieller Weg, gegen Gaanas Bedingungen, kann jederzeit aufhören zu funktionieren. Alpha. Eigene Playlists und Lieblingssongs (als Lieblingssongs), lesen und schreiben; Zuordnung per ISRC. Wenn die Anmeldung nicht abschließt, kopiere an einem Computer in den Entwicklertools eine Anfrage an api.gaana.com (als cURL: ihre Adresse enthält token=) und tippe auf Einfügen.</string>
     <string name="discard_changes_title">Änderungen verwerfen?</string>
     <string name="discard_changes_body">Was du hier eingegeben hast, ist noch nicht gespeichert.</string>

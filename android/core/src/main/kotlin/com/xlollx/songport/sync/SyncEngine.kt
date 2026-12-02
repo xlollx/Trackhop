@@ -1510,10 +1510,24 @@ class SyncEngine(
     /** [this] for matching on [dst]: a personal server's titles may be its files' names ([MatchPolicy.fileNames]). */
     private fun MatchPolicy.on(dst: MusicProvider): MatchPolicy = if (Wanted.isServer(dst.id)) copy(fileNames = true) else this
 
+    /** The destination's own track for a link of [s] to its service (exact id: score 1.0), or null. */
+    private suspend fun byLink(dst: MusicProvider, s: Track): Matcher.Scored? {
+        if (s.links.isEmpty() || s.kind.isNotEmpty()) return null
+        for (link in s.links) {
+            val ref = TrackLinks.parse(link)?.takeIf { TrackLinks.matches(it.service, dst.serviceId) } ?: continue
+            val t = try { dst.track(env, ref.trackId) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null } ?: continue
+            return Matcher.Scored(t, 1.0)
+        }
+        return null
+    }
+
     private suspend fun searchScored(dst: MusicProvider, targetId: String?, source: Track, given: MatchPolicy, exclude: Set<String> = emptySet()): Matcher.Scored? {
         val policy = given.on(dst)
         // A show known by its feed (an OPML file) gets its publisher from Apple's directory: the target's shows of one name tell apart by it.
         val s = withMbids(dst, if (source.kind == Track.KIND_PODCAST && dst.serviceId != LocalFilesProvider.serviceId) Podcasts.enrich(env, source) else source)
+        // A source that names the very song on the destination's service (Tunefind's store links):
+        // asked by id, an exact match; when it is not there, the search goes on as for any track.
+        byLink(dst, s)?.let { return it }
         var runnerUp: Matcher.Scored? = null
         var sawCandidates = false
         var sawTags = false

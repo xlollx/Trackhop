@@ -86,6 +86,8 @@ object ServiceCatalog {
         "charts" to Info(Category.RADIO, listOf("Top 100", "Billboard")),
         "radio" to Info(Category.RADIO, listOf("FM", "Internet radio", "Station", "Icecast", "Shoutcast")),
         "shazam" to Info(Category.RADIO, listOf("My Shazam Tracks")),
+        "tunefind" to Info(Category.RADIO, listOf("TV soundtrack", "Movie songs", "Game songs", "Film", "Series")),
+        "tunefind_web" to Info(Category.RADIO, listOf("TV soundtrack", "Movie songs", "Game songs", "Film", "Series")),
 
         "lastfm" to Info(Category.LISTENING, listOf("Scrobbles", "Libre.fm")),
         "listenbrainz" to Info(Category.LISTENING, listOf("MusicBrainz", "Scrobbles")),

@@ -2747,6 +2747,15 @@
     <string name="provider_note_gaana">Публичные плейлисты Gaana, только чтение и без входа: вставьте ссылку на плейлист (gaana.com/playlist/…) как источник синхронизации. Это не официальный интерфейс: он может перестать работать, если сайт изменится.</string>
     <string name="gaana_not_public">Этот плейлист Gaana закрыт или не существует: работают только публичные ссылки</string>
     <string name="gaana_changed">Gaana изменила сайт; Trackhop нужно обновить</string>
+    <string name="tunefind_label">Tunefind (песни из сериалов, фильмов и игр, неофициально)</string>
+    <string name="provider_note_tunefind">Песни, звучащие в сериале, сезоне, серии, фильме или игре, только чтение и без входа: вставьте ссылку на страницу (tunefind.com/show/…, /movie/…, /game/…) как источник синхронизации. Треки, которые Tunefind связывает со Spotify, Apple Music и подобными, находятся по этой точной ссылке. Это не официальный интерфейс: он может перестать работать при изменении сайта. Trackhop читает только вставленную страницу, не спеша.</string>
+    <string name="tunefind_not_public">Эта страница Tunefind не публична или не существует: вставьте ссылку на сериал, сезон, серию, фильм или игру</string>
+    <string name="tunefind_blocked">Tunefind отклонил запрос (защита от ботов или лимит запросов): повторите через несколько минут</string>
+    <string name="tunefind_changed">Tunefind изменил сайт; Trackhop нужно обновить</string>
+    <string name="tunefind_web_label">Tunefind (аккаунт, неофициально)</string>
+    <string name="provider_note_tunefind_web">Войдите на странице Tunefind, и Trackhop будет использовать сессию сайта. Это не официальный способ, он может перестать работать. Альфа. Только чтение: избранные вами песни и новые песни из отслеживаемых вами тайтлов, обновляются при каждой запланированной синхронизации.</string>
+    <string name="tunefind_favourites">Песни, добавленные мной в избранное на Tunefind</string>
+    <string name="tunefind_following">Новые песни из тайтлов, за которыми я слежу</string>
     <string name="provider_note_gaana_web">У Gaana нет интерфейса для других приложений: войдите на странице Gaana, и Trackhop использует сессию сайта. Это не официальный способ, он нарушает условия Gaana и может перестать работать. Альфа. Ваши плейлисты и избранные песни (как любимые), чтение и запись; сопоставление по ISRC. Если вход не завершается, скопируйте в инструментах разработчика на компьютере запрос к api.gaana.com (как cURL: в его адресе есть token=) и нажмите «Вставить».</string>
     <string name="discard_changes_title">Отменить изменения?</string>
     <string name="discard_changes_body">Введённое здесь ещё не сохранено.</string>
