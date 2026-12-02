@@ -1531,6 +1531,7 @@
     <string name="settings_automation">自动化（Tasker、MacroDroid…）</string>
     <string name="settings_automation_summary">允许自动化应用运行你的同步，并在同步结束时收到通知。手机上的任何应用都能发送这些命令，所以在你开启前保持关闭。</string>
     <string name="settings_automation_how">发送广播 Intent：com.xlollx.songport.action.RUN_ALL · com.xlollx.songport.action.RUN (extra sync = 名称) · event com.xlollx.songport.event.SYNC_FINISHED (sync, added, removed, notFound, toReview, ok, error)。长按应用图标可使用最近同步的快捷方式。</string>
+    <string name="settings_automation_how_group">多重同步：com.xlollx.songport.action.RUN 加上 extra group = 其名称，会依次运行它的所有同步。结束时发送事件 com.xlollx.songport.event.GROUP_FINISHED (sync, id, ran, failed, added, removed, notFound, ok)。</string>
     <string name="settings_automation_commands">Tasker / MacroDroid 命令</string>
     <string name="settings_automation_copy">复制</string>
     <string name="automation_shortcut_run">运行 %1$s</string>

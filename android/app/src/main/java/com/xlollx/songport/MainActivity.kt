@@ -289,6 +289,13 @@ class MainActivity : ComponentActivity() {
                         com.xlollx.songport.ui.JobFocus.request.value = id; tabRequests.value = TAB_SYNCS
                     }
                 }
+                // The shortcut of a multi sync: its syncs run in turn, and the Syncs list shows.
+                i.getStringExtra(com.xlollx.songport.automation.Automation.EXTRA_GROUP)?.let { id ->
+                    com.xlollx.songport.automation.Automation.findGroup(com.xlollx.songport.data.Store.get(this).data, id)?.let { g ->
+                        if (com.xlollx.songport.automation.Automation.runGroup(this, g)) messages.value = getString(R.string.running)
+                        tabRequests.value = TAB_SYNCS
+                    }
+                }
                 i.action = null
             }
         }

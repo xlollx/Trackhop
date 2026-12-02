@@ -143,7 +143,12 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
             batchStopped = false
         } finally {
             // Also when the worker is stopped: the record ends with it (its next start makes a new one).
-            batchId?.let { id -> SyncState.batchEnd(id)?.let { Diagnostics.log(ctx, "sync", SyncLog.batchEnd(it, batchName, batchStopped)) } }
+            batchId?.let { id -> SyncState.batchEnd(id)?.let {
+                Diagnostics.log(ctx, "sync", SyncLog.batchEnd(it, batchName, batchStopped))
+                // A multi sync's run that went to its end: the totals to automation apps (never when the worker was stopped).
+                if (!batchStopped && batchGroup != null && batchName != null)
+                    com.xlollx.songport.automation.Automation.announceGroup(ctx, com.xlollx.songport.automation.Automation.groupResult(batchGroup, batchName, it))
+            } }
             if (foreground) SyncNotice.leave(ctx)
             // Also when the system stops the worker: the matches found so far are on the disk before the process can go.
             store.flush()

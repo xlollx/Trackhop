@@ -336,7 +336,7 @@ fun SettingsScreen(
                         Icon(if (howOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null)
                     }
                     if (howOpen) {
-                        val how = stringResource(R.string.settings_automation_how)
+                        val how = stringResource(R.string.settings_automation_how) + " " + stringResource(R.string.settings_automation_how_group)
                         Text(how, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         TextButton(onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(how)) }, contentPadding = PaddingValues(horizontal = 0.dp)) {
                             Text(stringResource(R.string.settings_automation_copy))

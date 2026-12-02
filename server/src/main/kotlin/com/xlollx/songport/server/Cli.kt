@@ -176,7 +176,7 @@ object Cli {
         ), "the notification channels (their tokens masked): add, change, turn on or off, remove, test",
             "notify kinds lists the kinds and their settings. A secret left out of edit keeps its value.",
             listOf("kinds", "add", "edit", "on", "off", "rm", "test")),
-        Cmd("webhook", "Notifications", listOf("webhook", "webhook set <url> [--secret S] [--events sync.started,sync.finished,sync.failed,backup.finished]", "webhook off"),
+        Cmd("webhook", "Notifications", listOf("webhook", "webhook set <url> [--secret S] [--events sync.started,sync.finished,sync.failed,backup.finished,wanted.added,multi.finished]", "webhook off"),
             "the address Trackhop POSTs its events to", subs = listOf("set", "off")),
         Cmd("settings", "Other", listOf("settings", "settings set <key> <value>"), "the settings: theme, backupSchedule, backupFolder, wantedFolder, wantedFolderFormats, wantedFolderPerSync, updatesCheck", subs = listOf("set")),
         Cmd("stats", "Other", listOf("stats"), "your numbers: tracks moved, time saved, busiest route, top artists"),

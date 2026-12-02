@@ -41,6 +41,16 @@ object SyncLog {
 
     fun result(r: SyncReport) = SyncState.JobResult(r.ok, r.offline, r.error, r.added, r.removed, r.unmatched.size, r.heldBack)
 
+    /** A batch's totals (a multi sync's run): syncs skipped or never run do not count; no internet counts as a failure to finish. */
+    data class Totals(val ran: Int, val failed: Int, val added: Int, val removed: Int, val notFound: Int) {
+        val ok: Boolean get() = ran > 0 && failed == 0
+    }
+
+    fun totals(b: SyncState.Batch): Totals {
+        val ran = b.outcomes.values.filter { it.skipped == null }
+        return Totals(ran.size, ran.count { !it.ok }, ran.sumOf { it.added }, ran.sumOf { it.removed }, ran.sumOf { it.notFound })
+    }
+
     /** The summary of a batch that is over ([stopped]: its worker was stopped before the end). */
     fun batchEnd(b: SyncState.Batch, name: String? = null, stopped: Boolean = false): String {
         val o = b.outcomes.values
