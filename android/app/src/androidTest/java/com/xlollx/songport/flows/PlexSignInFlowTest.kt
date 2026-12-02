@@ -8,6 +8,7 @@ import com.xlollx.songport.auth.ServerLoginActivity
 import com.xlollx.songport.providers.PlexSignIn
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -23,8 +24,16 @@ class PlexSignInFlowTest : FlowTest() {
     private val gate = CompletableDeferred<Unit>()
     private val opened = java.util.Collections.synchronizedList(ArrayList<String>())
     private val realApi = PlexSignIn.api
+    private val realOpen = PlexSignInUi.open
 
-    @After fun restore() { PlexSignIn.api = realApi }
+    /** The real Plex connector beside the fakes (the app's own list has it): the sign-in page is its. */
+    @Before fun plexConnector() { com.xlollx.songport.providers.Providers.testDoubles = listOf(com.xlollx.songport.providers.PlexProvider()) }
+
+    @After fun restore() {
+        PlexSignIn.api = realApi
+        PlexSignInUi.open = realOpen
+        com.xlollx.songport.providers.Providers.testDoubles = emptyList()
+    }
 
     private val fake = object : PlexSignIn.Api {
         override suspend fun createPin(clientId: String) = PlexSignIn.Pin(7, "strongcode", 600_000)
@@ -44,7 +53,7 @@ class PlexSignInFlowTest : FlowTest() {
         val end = System.currentTimeMillis() + 15_000
         while (System.currentTimeMillis() < end && (resumed() == null || resumed() === before || resumed() !is ServerLoginActivity)) Thread.sleep(100)
         compose.waitForIdle()
-        return resumed() as ServerLoginActivity
+        return resumed() as? ServerLoginActivity ?: throw AssertionError("the sign-in page did not open (resumed: ${resumed()?.javaClass?.simpleName})")
     }
 
     private fun recreateLogin() {
