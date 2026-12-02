@@ -58,6 +58,8 @@ class ConnectionsScreenFlowTest : FlowTest() {
         assertTrue(exists("www.example-lyrics.org"))
         snapshot("connections-screen-search")
 
+        // Back with the keyboard up closes the keyboard first: closed here, so Back leaves the screen.
+        runCatching { Espresso.closeSoftKeyboard() }
         Espresso.pressBack()
         compose.waitForIdle()
         // Back on Settings, where the list was left (scrolled down to the row).
