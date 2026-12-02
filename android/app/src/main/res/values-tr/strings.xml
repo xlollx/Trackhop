@@ -1224,7 +1224,7 @@
     <string name="help_enabled_body">Kapalıyken zamanlama duraklar ve senkronizasyon Tümünü senkronize et, widget ve kutucuk dışında kalır. Yine de ▶ Şimdi çalıştır ile başlatabilirsiniz.</string>
     <string name="help_strictness_body">Trackhop\'un bir parçayı kendi başına eklemeden önce ne kadar emin olması gerektiği. Katı, otomatik olarak daha az ekler ve size daha çok sorar; Esnek daha çok ekler, ama yanlış sürüm riski daha yüksektir.</string>
     <string name="help_strictness_example">Remikslerden oluşan bir çalma listesinde Katı, radyo sürümünü seçmekten kaçınır.</string>
-    <string name="help_explicit_body">Bir servis parçanın müstehcen olup olmadığını belirttiğinde Trackhop seçtiğiniz sürümü tercih eder. Bu bir tercihtir, filtre değil: yalnızca diğer sürüm varsa o kullanılır.</string>
+    <string name="help_explicit_body">Bir servis parçanın müstehcen olup olmadığını belirttiğinde Trackhop seçtiğiniz sürümü tercih eder. Bu bir tercihtir, filtre değil: yalnızca diğer sürüm varsa o kullanılır. Filtre olması için “Yalnızca bu sürüm”ü açın: diğer sürüm hiç eklenmez, hedefte yalnızca o sürümü olan bir parça atlanır ve raporda belirtilir.</string>
     <string name="help_same_album_body">Kaynaktaki albümün aynısını güçlü biçimde tercih eder. Single veya derleme sürümü yanlış olacaksa açın.</string>
     <string name="help_same_album_example">Canlı albümden bir parça canlı kalır, stüdyo single\'ıyla değiştirilmez.</string>
     <string name="help_preview_body">Bir çalıştırmanın ne yapacağını hiçbir şeyi değiştirmeden gösterir. Bunun için eksik her parçayı hedefte arar; bu biraz sürebilir ve YouTube\'da kota harcar. Yoksayıldı, yoksaymayı seçtiğiniz parçaları sayar.</string>
@@ -4002,4 +4002,19 @@
     </string-array>
     <string name="webview_old_notice">Android System WebView/Chrome eski olabilir (sürüm %1$s). Güncelleyene kadar bazı web girişleri çalışmayabilir.</string>
     <string name="webview_old_update">Play Store\'da güncelle</string>
+    <string name="blocklist_title">Engel listesi</string>
+    <string name="blocklist_summary_empty">Çalma listelerine asla eklenmeyen sanatçılar ve şarkılar</string>
+    <string name="blocklist_summary">Listede: %1$d</string>
+    <string name="blocklist_desc">Trackhop bunları asla bir çalma listesine eklemez: ne bir senkronizasyonla ne de bir Keşfet listesine, radyoya veya senin için oluşturduğu bir listeye. Zaten orada olan şarkılar kalır.</string>
+    <string name="blocklist_hint">Sanatçı veya Sanatçı - Başlık</string>
+    <string name="blocklist_add">Ekle</string>
+    <string name="blocklist_empty">Henüz engellenen bir şey yok.</string>
+    <string name="blocklist_all_songs">Tüm şarkıları</string>
+    <string name="blocklist_remove">%1$s kaldır</string>
+    <string name="note_blocked">%1$d engellendi (engel listende): eklenmedi.</string>
+    <string name="note_no_clean_version">Yalnızca temiz: %1$d şarkı %2$s üzerinde temiz sürümde yok, eklenmedi: %3$s</string>
+    <string name="note_no_explicit_version">Yalnızca müstehcen: %1$d şarkı %2$s üzerinde müstehcen sürümde yok, eklenmedi: %3$s</string>
+    <string name="note_version_unmarked">%1$s şarkıları müstehcen veya temiz olarak işaretlemiyor: şarkılar olduğu gibi eklenir.</string>
+    <string name="policy_explicit_only">Yalnızca bu sürüm</string>
+    <string name="policy_explicit_only_desc">Asla diğer sürüm: hedefte yalnızca o şekilde olan bir şarkı atlanır ve raporda belirtilir. Hizmetin işaretlemediği şarkılar eklenir.</string>
 </resources>

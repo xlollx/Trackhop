@@ -336,7 +336,17 @@ data class MatchPolicy(
      * engine for such a target, never saved.
      */
     @kotlinx.serialization.Transient val fileNames: Boolean = false,
+    /**
+     * With [explicit] set: only that version ("Only clean" / "Only explicit"), not just preferred. A
+     * candidate the target marks as the other version is never chosen; a song the target has only in
+     * the other version is skipped and listed ([SyncReport.noVersion]). A song the service does not
+     * mark either way is taken. Off by default; nothing changes with [explicit] at 0.
+     */
+    val explicitOnly: Boolean = false,
 ) {
+    /** "Only clean" or "Only explicit" is on. */
+    val versionOnly: Boolean get() = explicitOnly && explicit != 0
+
     val acceptThreshold: Double get() = 0.70 + 0.08 * strictness
     val reviewThreshold: Double get() = 0.86 + 0.05 * strictness
 }
@@ -430,6 +440,13 @@ data class SyncReport(
     val notAdded: List<String> = emptyList(),
     /** Star ratings this run set on the target's songs and albums ([SyncJob.copyRatings]). */
     val ratingsSet: Int = 0,
+    /** Source tracks this run did not add because they are on the blocklist (sync/Blocklist). */
+    val blocked: Int = 0,
+    /**
+     * With "Only clean" / "Only explicit" ([MatchPolicy.explicitOnly]): source tracks the target has
+     * only in the other version, so not added. Not among the not found: searched again next run.
+     */
+    val noVersion: List<Track> = emptyList(),
 ) {
     val ok: Boolean get() = error == null
     /** Stopped because there was no internet: what it did stays, and it runs again once the connection is back. */
@@ -495,6 +512,10 @@ data class SyncPlan(
     val unlistedToRepair: Int = 0,
     /** Each track to add (by its id) with the source track it was found for: searched again when the target does not show it after adding (#95). */
     val addSources: Map<String, Track> = emptyMap(),
+    /** Source tracks left out because they are on the blocklist ([SyncReport.blocked]). */
+    val blocked: Int = 0,
+    /** Source tracks the target has only in the other version ([SyncReport.noVersion]). */
+    val noVersion: List<Track> = emptyList(),
 )
 
 /**

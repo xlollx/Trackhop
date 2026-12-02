@@ -1233,7 +1233,7 @@
     <string name="help_enabled_body">Desligada, o agendamento fica pausado e a sincronização fica fora de Sincronizar tudo, do widget e do bloco. Você ainda pode executá-la com ▶ Executar agora.</string>
     <string name="help_strictness_body">Quanta certeza o Trackhop precisa ter para adicionar uma faixa sozinho. Rigoroso adiciona menos automaticamente e pergunta mais; Flexível adiciona mais, com mais risco de pegar a versão errada.</string>
     <string name="help_strictness_example">Numa playlist de remixes, Rigoroso evita escolher a radio edit.</string>
-    <string name="help_explicit_body">Quando um serviço informa se uma faixa é explícita, o Trackhop prefere a versão que você escolher. É uma preferência, não um filtro: se só existir a outra versão, ela é usada.</string>
+    <string name="help_explicit_body">Quando um serviço informa se uma faixa é explícita, o Trackhop prefere a versão que você escolher. É uma preferência, não um filtro: se só existir a outra versão, ela é usada. Para virar um filtro, ative “Só esta versão”: a outra versão nunca é adicionada, e uma faixa que o destino só tem assim é pulada e citada no relatório.</string>
     <string name="help_same_album_body">Dá forte preferência ao mesmo álbum da origem. Ligue quando uma versão de single ou de coletânea estaria errada.</string>
     <string name="help_same_album_example">Uma faixa de um álbum ao vivo continua ao vivo e não é trocada pelo single de estúdio.</string>
     <string name="help_preview_body">Mostra o que uma execução faria, sem mudar nada. Para isso, procura no destino cada faixa que falta, então pode demorar um pouco, e no YouTube consome cota. Ignoradas conta as faixas que você escolheu ignorar.</string>
@@ -4012,4 +4012,19 @@
     </string-array>
     <string name="webview_old_notice">Seu Android System WebView/Chrome pode estar desatualizado (versão %1$s). Alguns logins pela web podem não funcionar até você atualizá-lo.</string>
     <string name="webview_old_update">Atualizar na Play Store</string>
+    <string name="blocklist_title">Lista de bloqueio</string>
+    <string name="blocklist_summary_empty">Artistas e músicas que nunca entram nas suas playlists</string>
+    <string name="blocklist_summary">Na lista: %1$d</string>
+    <string name="blocklist_desc">O Trackhop nunca os adiciona a uma playlist: nem por uma sincronização, nem numa playlist do Descobrir, numa rádio ou numa playlist que ele cria para você. As músicas que já estão lá ficam.</string>
+    <string name="blocklist_hint">Artista, ou Artista - Título</string>
+    <string name="blocklist_add">Adicionar</string>
+    <string name="blocklist_empty">Nada bloqueado ainda.</string>
+    <string name="blocklist_all_songs">Todas as músicas</string>
+    <string name="blocklist_remove">Remover %1$s</string>
+    <string name="note_blocked">%1$d bloqueadas (na sua lista de bloqueio): não adicionadas.</string>
+    <string name="note_no_clean_version">Só limpas: %1$d não estão em %2$s em versão limpa, não adicionadas: %3$s</string>
+    <string name="note_no_explicit_version">Só explícitas: %1$d não estão em %2$s em versão explícita, não adicionadas: %3$s</string>
+    <string name="note_version_unmarked">%1$s não marca as músicas como explícitas ou limpas: elas são adicionadas como estão.</string>
+    <string name="policy_explicit_only">Só esta versão</string>
+    <string name="policy_explicit_only_desc">Nunca a outra versão: uma música que o destino só tem assim é pulada e citada no relatório. Músicas que o serviço não marca são adicionadas.</string>
 </resources>

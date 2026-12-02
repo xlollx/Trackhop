@@ -1198,7 +1198,7 @@
     <string name="help_enabled_body">关闭后计划会暂停，“全部同步”、小组件和快捷设置图块也会跳过这个同步。你仍可以用 ▶ 立即运行 手动运行。</string>
     <string name="help_strictness_body">Trackhop 自行添加歌曲前需要有多大把握。“严格”自动添加的更少、询问你的更多；“宽松”添加得更多，但选错版本的风险也更高。</string>
     <string name="help_strictness_example">对于全是混音的歌单，“严格”可以避免选中电台版。</string>
-    <string name="help_explicit_body">当服务标明歌曲是否为显式版本时，Trackhop 会优先选择你指定的版本。这是偏好而不是过滤：如果只有另一个版本，就会使用那个版本。</string>
+    <string name="help_explicit_body">当服务标明歌曲是否为显式版本时，Trackhop 会优先选择你指定的版本。这是偏好而不是过滤：如果只有另一个版本，就会使用那个版本。若要作为过滤，请打开“仅此版本”：另一个版本永远不会被添加，目标中只有该版本的歌曲会被跳过并在报告中列出。</string>
     <string name="help_same_album_body">强烈优先选择与来源相同的专辑。当单曲或合辑版本不合适时开启。</string>
     <string name="help_same_album_example">现场专辑中的歌曲会保持现场版，不会换成录音室单曲。</string>
     <string name="help_preview_body">在不做任何更改的情况下，显示一次运行会做什么。为此它会在目标中搜索每首缺少的歌曲，所以可能需要一些时间，在 YouTube 上还会消耗配额。“已忽略”是你选择忽略的歌曲数。</string>
@@ -3877,4 +3877,19 @@
     </string-array>
     <string name="webview_old_notice">您的 Android System WebView/Chrome 可能已过时（版本 %1$s）。在更新之前，某些网页登录可能无法使用。</string>
     <string name="webview_old_update">在 Play 商店中更新</string>
+    <string name="blocklist_title">屏蔽列表</string>
+    <string name="blocklist_summary_empty">永远不会加入你的播放列表的艺人和歌曲</string>
+    <string name="blocklist_summary">列表中：%1$d</string>
+    <string name="blocklist_desc">Trackhop 永远不会把它们加入播放列表：无论是同步、发现播放列表、电台，还是它为你生成的播放列表。已经在其中的歌曲会保留。</string>
+    <string name="blocklist_hint">艺人，或 艺人 - 歌名</string>
+    <string name="blocklist_add">添加</string>
+    <string name="blocklist_empty">还没有屏蔽任何内容。</string>
+    <string name="blocklist_all_songs">所有歌曲</string>
+    <string name="blocklist_remove">移除 %1$s</string>
+    <string name="note_blocked">已屏蔽 %1$d 首（在你的屏蔽列表中）：未添加。</string>
+    <string name="note_no_clean_version">仅洁净版：%1$d 首在 %2$s 上没有洁净版，未添加：%3$s</string>
+    <string name="note_no_explicit_version">仅显式版：%1$d 首在 %2$s 上没有显式版，未添加：%3$s</string>
+    <string name="note_version_unmarked">%1$s 不标记歌曲是显式版还是洁净版：歌曲按原样添加。</string>
+    <string name="policy_explicit_only">仅此版本</string>
+    <string name="policy_explicit_only_desc">绝不用另一个版本：目标只有另一版本的歌曲会被跳过并在报告中列出。服务未标记的歌曲会被添加。</string>
 </resources>

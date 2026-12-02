@@ -1233,7 +1233,7 @@
     <string name="help_enabled_body">Désactivée, la planification est en pause et la sync est exclue de Tout synchroniser, du widget et de la tuile. Tu peux toujours la lancer avec ▶ Lancer maintenant.</string>
     <string name="help_strictness_body">Le degré de certitude dont Trackhop a besoin pour ajouter un titre tout seul. Stricte en ajoute moins automatiquement et t\'en demande plus ; Souple en ajoute plus, avec un risque plus élevé de mauvaise version.</string>
     <string name="help_strictness_example">Pour une playlist de remixes, Stricte évite de choisir la radio edit.</string>
-    <string name="help_explicit_body">Quand un service indique si un titre est explicite, Trackhop préfère la version que tu choisis. C\'est une préférence, pas un filtre : si seule l\'autre version existe, c\'est elle qui est utilisée.</string>
+    <string name="help_explicit_body">Quand un service indique si un titre est explicite, Trackhop préfère la version que tu choisis. C\'est une préférence, pas un filtre : si seule l\'autre version existe, c\'est elle qui est utilisée. Pour en faire un filtre, active « Seulement cette version » : l\'autre version n\'est jamais ajoutée, et un titre que la destination n\'a que sous cette forme est ignoré et cité dans le rapport.</string>
     <string name="help_same_album_body">Privilégie fortement le même album que la source. Active-le quand une version single ou compilation ne conviendrait pas.</string>
     <string name="help_same_album_example">Un titre d\'un album live reste live et n\'est pas remplacé par le single studio.</string>
     <string name="help_preview_body">Montre ce que ferait une exécution, sans rien changer. Pour cela, l\'aperçu cherche dans la cible chaque titre manquant : cela peut prendre un moment et, sur YouTube, consomme du quota. Ignorés compte les titres que tu as choisi d\'ignorer.</string>
@@ -4012,4 +4012,19 @@
     </string-array>
     <string name="webview_old_notice">Votre Android System WebView/Chrome est peut-être obsolète (version %1$s). Certaines connexions web peuvent ne pas fonctionner tant que vous ne l\'avez pas mis à jour.</string>
     <string name="webview_old_update">Mettre à jour sur le Play Store</string>
+    <string name="blocklist_title">Liste de blocage</string>
+    <string name="blocklist_summary_empty">Artistes et titres jamais ajoutés à tes playlists</string>
+    <string name="blocklist_summary">Dans la liste : %1$d</string>
+    <string name="blocklist_desc">Trackhop ne les ajoute jamais à une playlist : ni par une synchro, ni dans une playlist de Découvrir, une radio ou une playlist qu\'il crée pour toi. Les titres déjà présents restent.</string>
+    <string name="blocklist_hint">Artiste, ou Artiste - Titre</string>
+    <string name="blocklist_add">Ajouter</string>
+    <string name="blocklist_empty">Rien de bloqué pour l\'instant.</string>
+    <string name="blocklist_all_songs">Tous ses titres</string>
+    <string name="blocklist_remove">Retirer %1$s</string>
+    <string name="note_blocked">%1$d bloqués (dans ta liste de blocage) : non ajoutés.</string>
+    <string name="note_no_clean_version">Seulement censurées : %1$d absents de %2$s en version censurée, non ajoutés : %3$s</string>
+    <string name="note_no_explicit_version">Seulement explicites : %1$d absents de %2$s en version explicite, non ajoutés : %3$s</string>
+    <string name="note_version_unmarked">%1$s n\'indique pas si les titres sont explicites ou censurés : ils sont ajoutés tels quels.</string>
+    <string name="policy_explicit_only">Seulement cette version</string>
+    <string name="policy_explicit_only_desc">Jamais l\'autre version : un titre que la destination n\'a que sous cette forme est ignoré et cité dans le rapport. Les titres que le service n\'indique pas sont ajoutés.</string>
 </resources>

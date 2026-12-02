@@ -1226,7 +1226,7 @@
     <string name="help_enabled_body">Aus pausiert den Zeitplan und lässt den Sync bei „Alle synchronisieren“, im Widget und in der Kachel aus. Mit ▶ Jetzt ausführen kannst du ihn trotzdem starten.</string>
     <string name="help_strictness_body">Wie sicher Trackhop sein muss, bevor es einen Titel selbst hinzufügt. Streng fügt weniger automatisch hinzu und fragt dich öfter; Locker fügt mehr hinzu, mit höherem Risiko einer falschen Version.</string>
     <string name="help_strictness_example">Bei einer Playlist voller Remixe verhindert Streng, dass der Radio Edit gewählt wird.</string>
-    <string name="help_explicit_body">Wo ein Dienst angibt, ob ein Titel explizit ist, bevorzugt Trackhop die gewählte Version. Es ist eine Vorliebe, kein Filter: Gibt es nur die andere Version, wird diese genommen.</string>
+    <string name="help_explicit_body">Wo ein Dienst angibt, ob ein Titel explizit ist, bevorzugt Trackhop die gewählte Version. Es ist eine Vorliebe, kein Filter: Gibt es nur die andere Version, wird diese genommen. Soll es ein Filter sein, schalte „Nur diese Version“ ein: Die andere Version wird nie hinzugefügt, und ein Titel, den das Ziel nur so hat, wird übersprungen und im Bericht genannt.</string>
     <string name="help_same_album_body">Bevorzugt deutlich dasselbe Album wie in der Quelle. Schalte es ein, wenn eine Single- oder Compilation-Version falsch wäre.</string>
     <string name="help_same_album_example">Ein Titel von einem Live-Album bleibt live und wird nicht gegen die Studio-Single getauscht.</string>
     <string name="help_preview_body">Zeigt, was ein Lauf tun würde, ohne etwas zu ändern. Dazu sucht sie jeden fehlenden Titel im Ziel, das kann also dauern, und bei YouTube verbraucht es Kontingent. Ignoriert zählt die Titel, die du ignorieren lässt.</string>
@@ -4004,4 +4004,19 @@
     </string-array>
     <string name="webview_old_notice">Ihr Android System WebView/Chrome ist möglicherweise veraltet (Version %1$s). Manche Web-Anmeldungen funktionieren eventuell erst nach einem Update.</string>
     <string name="webview_old_update">Im Play Store aktualisieren</string>
+    <string name="blocklist_title">Sperrliste</string>
+    <string name="blocklist_summary_empty">Künstler und Songs, die nie in deine Playlists kommen</string>
+    <string name="blocklist_summary">Auf der Liste: %1$d</string>
+    <string name="blocklist_desc">Trackhop fügt diese nie einer Playlist hinzu: weder per Sync noch per Entdecken-Playlist, Radio oder einer Playlist, die es für dich erstellt. Songs, die schon da sind, bleiben.</string>
+    <string name="blocklist_hint">Künstler oder Künstler - Titel</string>
+    <string name="blocklist_add">Hinzufügen</string>
+    <string name="blocklist_empty">Noch nichts gesperrt.</string>
+    <string name="blocklist_all_songs">Alle Songs</string>
+    <string name="blocklist_remove">%1$s entfernen</string>
+    <string name="note_blocked">%1$d gesperrt (auf deiner Sperrliste): nicht hinzugefügt.</string>
+    <string name="note_no_clean_version">Nur Clean: %1$d gibt es auf %2$s nicht als Clean-Version, nicht hinzugefügt: %3$s</string>
+    <string name="note_no_explicit_version">Nur Explizit: %1$d gibt es auf %2$s nicht als explizite Version, nicht hinzugefügt: %3$s</string>
+    <string name="note_version_unmarked">%1$s kennzeichnet Songs nicht als explizit oder clean: Songs werden so hinzugefügt, wie sie sind.</string>
+    <string name="policy_explicit_only">Nur diese Version</string>
+    <string name="policy_explicit_only_desc">Nie die andere Version: Ein Song, den das Ziel nur so hat, wird übersprungen und im Bericht genannt. Songs, die der Dienst nicht kennzeichnet, werden hinzugefügt.</string>
 </resources>

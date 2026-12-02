@@ -1282,7 +1282,7 @@
     <string name="help_enabled_body">Если выключить, расписание приостанавливается, а синхронизация не участвует в «Синхронизировать всё», виджете и плитке. Запустить её всё равно можно кнопкой ▶ Запустить.</string>
     <string name="help_strictness_body">Насколько уверен должен быть Trackhop, чтобы добавить трек сам. Строгая добавляет меньше автоматически и чаще спрашивает вас; Мягкая добавляет больше, но выше риск неверной версии.</string>
     <string name="help_strictness_example">В плейлисте из ремиксов Строгая не выберет радиоверсию.</string>
-    <string name="help_explicit_body">Если сервис сообщает, есть ли у трека пометка Explicit, Trackhop предпочитает выбранную вами версию. Это предпочтение, а не фильтр: если есть только другая версия, будет использована она.</string>
+    <string name="help_explicit_body">Если сервис сообщает, есть ли у трека пометка Explicit, Trackhop предпочитает выбранную вами версию. Это предпочтение, а не фильтр: если есть только другая версия, будет использована она. Чтобы это был фильтр, включите «Только эта версия»: другая версия никогда не добавляется, а трек, который есть в назначении только в ней, пропускается и называется в отчёте.</string>
     <string name="help_same_album_body">Сильно предпочитает тот же альбом, что и в источнике. Включите, если версия с сингла или сборника не подходит.</string>
     <string name="help_same_album_example">Трек с концертного альбома останется концертным и не заменится студийным синглом.</string>
     <string name="help_preview_body">Показывает, что сделал бы запуск, ничего не меняя. Для этого он ищет в цели каждый недостающий трек, поэтому может занять время, а на YouTube расходует квоту. «Пропущено» — треки, которые вы решили пропускать.</string>
@@ -4258,4 +4258,19 @@
     </string-array>
     <string name="webview_old_notice">Android System WebView/Chrome на вашем телефоне может быть устаревшим (версия %1$s). Некоторые веб-входы могут не работать, пока вы его не обновите.</string>
     <string name="webview_old_update">Обновить в Play Маркете</string>
+    <string name="blocklist_title">Чёрный список</string>
+    <string name="blocklist_summary_empty">Исполнители и песни, которые никогда не попадут в ваши плейлисты</string>
+    <string name="blocklist_summary">В списке: %1$d</string>
+    <string name="blocklist_desc">Trackhop никогда не добавляет их в плейлист: ни синхронизацией, ни в плейлист из «Открытий», радио или плейлист, который он создаёт для вас. Уже добавленные песни остаются.</string>
+    <string name="blocklist_hint">Исполнитель или Исполнитель - Название</string>
+    <string name="blocklist_add">Добавить</string>
+    <string name="blocklist_empty">Пока ничего не заблокировано.</string>
+    <string name="blocklist_all_songs">Все песни</string>
+    <string name="blocklist_remove">Удалить %1$s</string>
+    <string name="note_blocked">Заблокировано: %1$d (в вашем чёрном списке), не добавлено.</string>
+    <string name="note_no_clean_version">Только без пометки: %1$d нет на %2$s в версии без пометки, не добавлено: %3$s</string>
+    <string name="note_no_explicit_version">Только Explicit: %1$d нет на %2$s в версии Explicit, не добавлено: %3$s</string>
+    <string name="note_version_unmarked">%1$s не помечает песни как Explicit или без пометки: они добавляются как есть.</string>
+    <string name="policy_explicit_only">Только эта версия</string>
+    <string name="policy_explicit_only_desc">Никогда другая версия: песня, которая есть в назначении только в другом виде, пропускается и указывается в отчёте. Песни без пометки сервиса добавляются.</string>
 </resources>
