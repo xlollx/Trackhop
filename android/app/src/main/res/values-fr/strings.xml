@@ -3821,4 +3821,12 @@
     <string name="dest_restore_done">Restauré : %1$d listes, %2$d chansons ajoutées</string>
     <string name="dest_restore_some_failed">Non restauré : %1$s</string>
     <string name="dest_restore_failed">Impossible de comparer avec %1$s : %2$s</string>
+    <string name="greeting_holidays">Joyeuses fêtes de la part de Trackhop</string>
+    <string name="greeting_new_year">Bonne année de la part de Trackhop</string>
+    <string name="to_fix_returned_nothing">%1$s n\'a rien renvoyé</string>
+    <string name="saved_matches_export">Exporter en CSV (%1$s)</string>
+    <string name="saved_matches_exporting">Exportation… %1$s sur %2$s</string>
+    <string name="saved_matches_export_done">Correspondances enregistrées exportées : %1$s lignes</string>
+    <string name="saved_matches_export_cancelled">Exportation annulée</string>
+    <string name="notif_follows_action">Activer : la source se renouvelle toute seule</string>
 </resources>

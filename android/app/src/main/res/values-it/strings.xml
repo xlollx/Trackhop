@@ -3813,4 +3813,12 @@
     <string name="dest_restore_done">Ripristinato: %1$d liste, %2$d brani aggiunti</string>
     <string name="dest_restore_some_failed">Non ripristinate: %1$s</string>
     <string name="dest_restore_failed">Impossibile confrontare con %1$s: %2$s</string>
+    <string name="greeting_holidays">Buone feste da Trackhop</string>
+    <string name="greeting_new_year">Buon anno da Trackhop</string>
+    <string name="to_fix_returned_nothing">%1$s non ha restituito nulla</string>
+    <string name="saved_matches_export">Esporta in CSV (%1$s)</string>
+    <string name="saved_matches_exporting">Esportazione… %1$s di %2$s</string>
+    <string name="saved_matches_export_done">Abbinamenti salvati esportati: %1$s righe</string>
+    <string name="saved_matches_export_cancelled">Esportazione annullata</string>
+    <string name="notif_follows_action">Attiva: la sorgente si rinnova da sola</string>
 </resources>

@@ -144,6 +144,7 @@ internal fun Web.settingsPage(r: Web.Req) {
             if (edition == Html.Edition.DESKTOP) "the computer's language" else "<code>SONGPORT_LOCALE</code>"
         }.</p></div>""",
     )
+    if (edition == Html.Edition.DESKTOP && mayReset()) body.append(resetCard())
     send(r.ex, 200, page("Settings", body.toString()))
 }
 

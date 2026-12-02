@@ -13,7 +13,8 @@ import java.time.temporal.ChronoUnit
  * (the jobs and the run history in [StoreData]). Nothing is estimated except the time saved, which
  * is a stated rule ([SECONDS_PER_TRACK] per track moved), and a figure the history cannot back is
  * left out (null or empty) rather than guessed. The history keeps the latest
- * [FileStore.MAX_REPORTS] runs, so "all time" means "the runs still on record".
+ * [FileStore.MAX_REPORTS] runs, so the run count and "since" cover the runs still on record, while the tracks moved also include
+ * [StoreData.droppedAdded] (a lifetime total never goes down).
  */
 object UsageStats {
     /** The time saved is an estimate: this many seconds to find and add one track by hand. */
@@ -132,7 +133,7 @@ object UsageStats {
             runs = completed.size,
             sinceEpoch = finished.minOfOrNull { it.startedEpoch } ?: 0L,
             historyCapped = data.reports.size >= historyLimit,
-            added = finished.sumOf { it.added },
+            added = finished.sumOf { it.added } + data.droppedAdded,
             addedThisMonth = finished.filter { it.startedEpoch in monthStart until monthEnd }.sumOf { it.added },
             syncs = data.syncs.size,
             route = route,

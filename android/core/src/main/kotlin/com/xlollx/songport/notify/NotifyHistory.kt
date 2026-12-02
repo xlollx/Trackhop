@@ -83,6 +83,20 @@ class NotifyHistory(private val file: File, private val now: () -> Long = System
         return e.id
     }
 
+    /**
+     * A notice with its own [id], given once for good: the id is remembered in a file beside the history
+     * (`greeted.txt`), so clearing the history does not bring it back.
+     */
+    fun addWithId(id: String, kind: String, title: String) {
+        val e = Entry(id, now(), kind, title)
+        val seen = File(file.parentFile, GREETED)
+        change { l ->
+            val done = runCatching { seen.takeIf { it.isFile }?.readLines().orEmpty() }.getOrDefault(emptyList())
+            if (id in done || l.any { it.id == id }) l
+            else { runCatching { seen.appendText(id + "\n") }; listOf(e) + l }
+        }
+    }
+
     fun markRead(id: String) = change { l -> l.map { if (it.id == id && !it.read) it.copy(read = true) else it } }
     fun markAllRead() = change { l -> if (l.none { !it.read }) l else l.map { if (it.read) it else it.copy(read = true) } }
     fun clear() = change { emptyList() }
@@ -94,6 +108,7 @@ class NotifyHistory(private val file: File, private val now: () -> Long = System
 
     companion object {
         const val FILE = "notifications.json"
+        const val GREETED = "greeted.txt"
         const val KEEP_DAYS = 30
         const val MAX = 200
         private val JSON = Json { ignoreUnknownKeys = true; encodeDefaults = false }

@@ -22,6 +22,7 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -162,6 +163,16 @@ private fun SavedTab(snackbar: SnackbarHostState) {
     // Rows ticked to forget together (a long press starts it); rows gone meanwhile drop out.
     var picked by remember { mutableStateOf(setOf<String>()) }
 
+    // A multi-sync's songs are on this device already: named at once, before any playlist is read.
+    LaunchedEffect(data.groups) {
+        val sharedFam = FileStore.family(com.xlollx.songport.shared.SharedProvider.ID)
+        val local = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            data.groups.flatMap { g -> runCatching { com.xlollx.songport.shared.SharedGroups.localTracks(ctx.env, g) }.getOrDefault(emptyList()) }
+                .associateBy { SavedMatches.nameKey(sharedFam, it.id) }
+        }
+        if (local.isNotEmpty()) { SavedMatchesKept.names = local + SavedMatchesKept.names; kept = local + kept }
+    }
+
     // The caches keep ids only: the syncs' own playlists name most of the songs, read once a while.
     LaunchedEffect(Unit) {
         if (System.currentTimeMillis() - SavedMatchesKept.readAt < SavedMatchesKept.FRESH_MS) return@LaunchedEffect
@@ -188,6 +199,13 @@ private fun SavedTab(snackbar: SnackbarHostState) {
     val num = remember { NumberFormat.getIntegerInstance() }
     val selection = entries.mapNotNullTo(LinkedHashSet()) { e -> e.key.takeIf { it in picked } }
     val scope = rememberCoroutineScope()
+    // Export as CSV: the list as filtered now, streamed into the chosen file (it goes on through a rotation).
+    val exporting by SavedMatchesExport.progress.collectAsState()
+    val exportSaid by SavedMatchesExport.message.collectAsState()
+    LaunchedEffect(exportSaid) { exportSaid?.let { snackbar.showSnackbar(it); SavedMatchesExport.message.value = null } }
+    val exportPicker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) SavedMatchesExport.start(ctx, uri, list, names)
+    }
     OfferToolSelection(
         if (selection.isEmpty()) null else ToolSelection(
             count = selection.size, onClear = { picked = emptySet() },
@@ -239,6 +257,15 @@ private fun SavedTab(snackbar: SnackbarHostState) {
     if (reading) Row(verticalAlignment = Alignment.CenterVertically) {
         CircularProgressIndicator(Modifier.size(16.dp)); Spacer(Modifier.width(8.dp))
         Text(stringResource(R.string.saved_matches_reading), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    val progress = exporting
+    if (progress != null) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        CircularProgressIndicator(Modifier.size(16.dp)); Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.saved_matches_exporting, num.format(progress.done), num.format(progress.total)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        TextButton(onClick = { SavedMatchesExport.cancel() }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.cancel)) }
+    } else if (list.isNotEmpty()) TextButton(onClick = { exportPicker.launch(SavedMatchesExport.fileName(kind, target)) }, modifier = Modifier.heightIn(min = 48.dp)) {
+        Icon(Icons.Filled.Download, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
+        Text(stringResource(R.string.saved_matches_export, num.format(list.size)))
     }
     if (entries.isEmpty()) { Text(stringResource(R.string.saved_matches_empty), style = MaterialTheme.typography.bodyMedium); return }
     if (list.isEmpty()) { Text(stringResource(R.string.saved_matches_no_results), style = MaterialTheme.typography.bodyMedium); return }
@@ -357,7 +384,7 @@ private fun MatchSheet(e: SavedMatches.Entry, names: Map<String, Track>, snackba
                     targetName = dstName, pickLabel = stringResource(R.string.review_use_this),
                     search = { q -> SyncEngine(ctx).searchOn(dstConnected, null, MatchPolicy(), q, source.takeIf { src != null } ?: source.copy(title = q)) },
                     onPick = { t ->
-                        SavedMatches.choose(store, e, t.id)
+                        SavedMatches.choose(store, e, t.id, chosen = t, source = src)
                         onName(SavedMatches.nameKey(e.target, t.id), t)
                         changing = false
                         say(R.string.saved_matches_changed)

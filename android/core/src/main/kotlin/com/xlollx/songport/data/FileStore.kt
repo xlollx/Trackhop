@@ -185,6 +185,8 @@ data class StoreData(
     val jobs: List<SyncJob> = emptyList(),
     /** Ultimi report, dal piu' recente. */
     val reports: List<SyncReport> = emptyList(),
+    /** Tracks added by finished runs that fell off [reports] (kept to [FileStore.MAX_REPORTS]): "Tracks moved" never goes down. */
+    val droppedAdded: Int = 0,
     /** Cache abbinamenti: "srcProvider:trackId>dstProvider" -> id brano sulla destinazione. */
     val matchCache: Map<String, String> = emptyMap(),
     /**
@@ -595,10 +597,12 @@ open class FileStore(dir: File) {
 
     /** Aggiunge il report o, se un provvisorio con lo stesso id esiste gia', lo sostituisce al suo posto. */
     fun addReport(report: SyncReport) = update { d ->
-        val reports = if (d.reports.any { it.id == report.id }) d.reports.map { if (it.id == report.id) report else it }
-            else (listOf(report) + d.reports).take(MAX_REPORTS)
+        val replaced = d.reports.any { it.id == report.id }
+        val all = if (replaced) d.reports.map { if (it.id == report.id) report else it } else listOf(report) + d.reports
+        val reports = if (replaced) all else all.take(MAX_REPORTS)
         d.copy(
             reports = reports,
+            droppedAdded = d.droppedAdded + all.drop(reports.size).filter { !it.partial }.sumOf { it.added },
             jobs = d.jobs.map { if (it.id == report.jobId) it.copy(lastRunEpoch = report.startedEpoch, lastReportId = report.id) else it },
         )
     }

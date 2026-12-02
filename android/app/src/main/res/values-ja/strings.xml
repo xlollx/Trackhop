@@ -3690,4 +3690,12 @@
     <string name="dest_restore_done">復元しました：%1$d リスト、%2$d 曲を追加</string>
     <string name="dest_restore_some_failed">復元できませんでした：%1$s</string>
     <string name="dest_restore_failed">%1$sと比較できませんでした：%2$s</string>
+    <string name="greeting_holidays">Trackhopから、すてきなホリデーを</string>
+    <string name="greeting_new_year">Trackhopより、あけましておめでとうございます</string>
+    <string name="to_fix_returned_nothing">%1$s から結果が返りませんでした</string>
+    <string name="saved_matches_export">CSV に書き出す（%1$s）</string>
+    <string name="saved_matches_exporting">書き出し中… %1$s / %2$s</string>
+    <string name="saved_matches_export_done">保存済みの照合を書き出しました：%1$s 行</string>
+    <string name="saved_matches_export_cancelled">書き出しをキャンセルしました</string>
+    <string name="notif_follows_action">オンにする：元が自動で更新される</string>
 </resources>

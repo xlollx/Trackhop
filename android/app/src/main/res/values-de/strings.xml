@@ -3813,4 +3813,12 @@
     <string name="dest_restore_done">Wiederhergestellt: %1$d Listen, %2$d Songs hinzugefügt</string>
     <string name="dest_restore_some_failed">Nicht wiederhergestellt: %1$s</string>
     <string name="dest_restore_failed">Vergleich mit %1$s nicht möglich: %2$s</string>
+    <string name="greeting_holidays">Frohe Feiertage von Trackhop</string>
+    <string name="greeting_new_year">Frohes neues Jahr von Trackhop</string>
+    <string name="to_fix_returned_nothing">%1$s hat nichts geliefert</string>
+    <string name="saved_matches_export">Als CSV exportieren (%1$s)</string>
+    <string name="saved_matches_exporting">Export läuft… %1$s von %2$s</string>
+    <string name="saved_matches_export_done">Gespeicherte Zuordnungen exportiert: %1$s Zeilen</string>
+    <string name="saved_matches_export_cancelled">Export abgebrochen</string>
+    <string name="notif_follows_action">Aktivieren: Quelle erneuert sich selbst</string>
 </resources>

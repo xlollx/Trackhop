@@ -204,6 +204,7 @@ class Web(
             path == listOf("files") && method == "POST" -> upload(r)
             path[0] == "tools" -> tools(r, path.drop(1))
             path == listOf("settings") -> settingsPage(r)
+            path == listOf("settings", "reset") && edition == Html.Edition.DESKTOP -> resetPage(r)
             path == listOf("settings", "notifications") -> notificationsPage(r)
             path == listOf("notifications") -> notificationHistoryPage(r)
             path == listOf("settings", "schedules") -> schedulesPage(r)

@@ -102,7 +102,10 @@ silently; no binaries in the package, so no `VERIFICATION.txt`) and `tools/choco
 
 `stores.yml`, on a Windows runner: downloads the release's MSI and hashes it, runs `update.ps1`,
 `choco pack`, installs and uninstalls the package on the runner as a test, then `choco push` to the
-community repository.
+community repository. The install test also checks the `trackhop` command: the shim
+`chocolatey\bin\trackhop.exe` (made by `Install-BinFile` for `trackhop-cli.exe`) exists, runs `--help`, and is
+gone after the uninstall. Chocolatey's page was read wrongly on 27/11 (first page of its feed only): every
+version up to 2.2.5 is approved, nothing to fix there.
 
 Notes: the MSI is per user, so `choco install trackhop` (run elevated by the user) installs into that
 user's `%LOCALAPPDATA%\Trackhop`; from another administrator account or SYSTEM it would install
@@ -280,6 +283,11 @@ Without notes for a version, it goes up without any.
 (jpackage's image, with its own Java) as a strict snap, with GTK 3 and WebKitGTK 4.1 for its window
 from the `gnome` extension. Its data is in `$SNAP_USER_COMMON` (kept across updates); "Start with the
 computer" works through the snap's `autostart` entry; the update notice says the Snap Store updates it.
+The command line is the snap's second app, `trackhop.cli` (`bin/trackhop-cli`, the same data folder, `network` plug;
+docs/guide/cli.md). Its alias `trackhop-cli` is in `snapcraft.yaml` but the store applies it only once approved:
+ask at [forum.snapcraft.io](https://forum.snapcraft.io/c/store-requests/19) (category Store requests, "alias
+request for trackhop"); until then `sudo snap alias trackhop.cli trackhop-cli` does it on one computer. (`trackhop`
+itself is the app's name, so it cannot be the CLI's alias.)
 `snap.yml` runs after each Desktop run on main that made a release (or by hand), keeps the `.snap` as an
 artifact and, once the secret exists, publishes it to the stable channel.
 

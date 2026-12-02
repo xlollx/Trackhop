@@ -105,8 +105,14 @@ jobs:
           choco install trackhop --source "$PWD\choco-out" -y --no-progress
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Test-Path "$env:LOCALAPPDATA\Trackhop\Trackhop.exe")) { throw 'Trackhop.exe not installed' }
+          # The command line as `trackhop` on the PATH: Chocolatey's shim (its bin folder is on the PATH).
+          $shim = Join-Path $env:ChocolateyInstall 'bin\trackhop.exe'
+          if (-not (Test-Path $shim)) { throw 'the trackhop command (shim) was not made' }
+          & $shim --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "trackhop --help failed ($LASTEXITCODE)" }
           choco uninstall trackhop -y --no-progress
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (Test-Path $shim) { throw 'the trackhop shim stayed after uninstall' }
 
       - name: Push
         if: env.CHOCOLATEY_API_KEY != ''

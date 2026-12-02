@@ -3811,4 +3811,12 @@
     <string name="dest_restore_done">Geri yüklendi: %1$d liste, %2$d şarkı eklendi</string>
     <string name="dest_restore_some_failed">Geri yüklenmedi: %1$s</string>
     <string name="dest_restore_failed">%1$s ile karşılaştırılamadı: %2$s</string>
+    <string name="greeting_holidays">Trackhop\'tan iyi bayramlar</string>
+    <string name="greeting_new_year">Trackhop\'tan mutlu yıllar</string>
+    <string name="to_fix_returned_nothing">%1$s hiçbir şey döndürmedi</string>
+    <string name="saved_matches_export">CSV olarak dışa aktar (%1$s)</string>
+    <string name="saved_matches_exporting">Dışa aktarılıyor… %1$s / %2$s</string>
+    <string name="saved_matches_export_done">Kayıtlı eşleşmeler dışa aktarıldı: %1$s satır</string>
+    <string name="saved_matches_export_cancelled">Dışa aktarma iptal edildi</string>
+    <string name="notif_follows_action">Aç: kaynak kendini yeniliyor</string>
 </resources>

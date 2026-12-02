@@ -22,6 +22,12 @@ internal object McpParity {
             listOf(Mcp.Param("action", "string", "use, ignore or later."), Mcp.Param("rows", "string", "The rows' numbers from list_to_fix, split by spaces, or all.")), readOnly = false) { a ->
             Mcp.Call("tofix", listOf(a.need("action")) + a.need("rows").split(' ', ',').filter { it.isNotBlank() })
         },
+        Mcp.Tool("export_saved_matches", "Export the saved matches as CSV", "Every song Trackhop remembers across the syncs, one row per song and target service, as CSV: kind (chosen, automatic, not_found, ignored), the source and target service, ids, titles and artists, when it was decided. Read only; a very long list is better fetched with the command line (trackhop export-matches FILE) or GET /api/v1/matches/export.",
+            listOf(
+                Mcp.Param("kind", "string", "all (default), chosen, automatic, not_found or ignored.", required = false),
+                Mcp.Param("to", "string", "Only the matches to this target service (its id, e.g. tidal).", required = false),
+                Mcp.Param("search", "string", "Only rows with these words in a song's title or artist.", required = false),
+            ), readOnly = true) { a -> Mcp.Call("export-matches", values = listOfNotNull(a.opt("kind")?.let { "kind" to it }, a.opt("to")?.let { "to" to it }, a.opt("search")?.let { "search" to it }).toMap()) },
         Mcp.Tool("list_schedules", "List saved schedules", "The saved schedules (a timing kept once for many syncs): name, timing and how many syncs follow each.",
             emptyList(), readOnly = true) { Mcp.Call("schedules") },
         Mcp.Tool("test_service", "Test a service's connection", "Three calls to a connected service, one after the other: who is signed in, the playlist list, one search; each with what the service answered. Nothing is changed.",

@@ -452,6 +452,14 @@ object Notifications {
         ContextCompat.getSystemService(context, NotificationManager::class.java)?.notify(id, n)
     }
 
+    /**
+     * "Removals waiting" on a source that renews itself (a daylist, a Blend, Discover Weekly): the run's
+     * notification offers "The source renews itself" with one tap (#94), as the preview does.
+     */
+    internal fun offersFollows(job: com.xlollx.songport.model.SyncJob?, report: SyncReport): Boolean =
+        job != null && report.heldBack > 0 &&
+            com.xlollx.songport.sync.ChangingPlaylists.offerFollows(job, com.xlollx.songport.providers.Providers.byId(job.source.provider)?.serviceId)
+
     fun syncResult(context: Context, report: SyncReport) {
         // A one-off transfer: its songs to review, else Tools (Recent transfers); a sync: its review,
         // its multi sync's page, or its card with this run (NotifRoutes.forResult).
@@ -477,6 +485,14 @@ object Notifications {
             .setContentIntent(pi)
             .setAutoCancel(true)
             .setGroup(RESULTS_GROUP)
+            .apply {
+                if (offersFollows(job, report)) addAction(0, context.getString(R.string.notif_follows_action), PendingIntent.getBroadcast(
+                    context, (report.jobId.hashCode() shl 2) or 3,
+                    Intent(context, com.xlollx.songport.sync.SyncControlReceiver::class.java).setAction(com.xlollx.songport.sync.SyncControlReceiver.ACTION_FOLLOWS)
+                        .putExtra(com.xlollx.songport.sync.SyncControlReceiver.EXTRA_JOB, report.jobId),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                ))
+            }
             .build()
         val mgr = ContextCompat.getSystemService(context, NotificationManager::class.java) ?: return
         mgr.notify(report.jobId.hashCode(), n)

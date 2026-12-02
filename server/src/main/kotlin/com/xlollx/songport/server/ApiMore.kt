@@ -157,6 +157,11 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             json(200, buildJsonObject { put("deleted", c.id) })
         }
         // ---------------------------------------------------------------- saved matches
+        // The saved matches as a CSV, streamed (Tools › Saved matches › Export): kind, to and q narrow it as the page's filters do.
+        rest == listOf("matches", "export") && method == "GET" -> {
+            val kind = try { com.xlollx.songport.sync.SavedMatchesCsv.kindOf(query["kind"]) } catch (e: IllegalArgumentException) { return true.also { _ -> error(400, e.message.orEmpty()) } }
+            streamSavedMatchesCsv(ex, kind, query["to"]?.trim()?.takeIf { it.isNotEmpty() }, query["q"].orEmpty())
+        }
         // Every saved match to one service at once (#95: a library imported anew gave its songs new ids).
         rest == listOf("matches") && method == "DELETE" -> {
             val to = query["to"]?.trim()?.takeIf { it.isNotEmpty() } ?: return true.also { error(400, "Say which service: ?to= its id (GET /api/v1/services), e.g. to=subsonic.") }

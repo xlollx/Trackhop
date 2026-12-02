@@ -3689,4 +3689,12 @@
     <string name="dest_restore_done">복원됨: 목록 %1$d개, %2$d곡 추가</string>
     <string name="dest_restore_some_failed">복원되지 않음: %1$s</string>
     <string name="dest_restore_failed">%1$s와(과) 비교할 수 없습니다: %2$s</string>
+    <string name="greeting_holidays">Trackhop이 전하는 즐거운 연휴 인사</string>
+    <string name="greeting_new_year">Trackhop이 전하는 새해 인사, 복 많이 받으세요</string>
+    <string name="to_fix_returned_nothing">%1$s에서 결과가 없음</string>
+    <string name="saved_matches_export">CSV로 내보내기 (%1$s)</string>
+    <string name="saved_matches_exporting">내보내는 중… %1$s / %2$s</string>
+    <string name="saved_matches_export_done">저장된 매칭을 내보냈습니다: %1$s행</string>
+    <string name="saved_matches_export_cancelled">내보내기를 취소했습니다</string>
+    <string name="notif_follows_action">켜기: 원본이 스스로 갱신됨</string>
 </resources>

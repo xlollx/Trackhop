@@ -3690,4 +3690,12 @@
     <string name="dest_restore_done">已恢复：%1$d 个列表，添加了 %2$d 首歌曲</string>
     <string name="dest_restore_some_failed">未恢复：%1$s</string>
     <string name="dest_restore_failed">无法与 %1$s 比较：%2$s</string>
+    <string name="greeting_holidays">Trackhop 祝您节日快乐</string>
+    <string name="greeting_new_year">Trackhop 祝您新年快乐</string>
+    <string name="to_fix_returned_nothing">%1$s 没有返回任何结果</string>
+    <string name="saved_matches_export">导出为 CSV（%1$s）</string>
+    <string name="saved_matches_exporting">正在导出… %1$s / %2$s</string>
+    <string name="saved_matches_export_done">已导出保存的匹配：%1$s 行</string>
+    <string name="saved_matches_export_cancelled">已取消导出</string>
+    <string name="notif_follows_action">开启：源歌单自动更新</string>
 </resources>

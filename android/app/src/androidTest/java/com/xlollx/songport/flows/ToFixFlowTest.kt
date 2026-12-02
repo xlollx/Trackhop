@@ -118,7 +118,7 @@ class ToFixFlowTest : FlowTest() {
         openSavedMatches()
         waitTab(3)
         waitText(plural(R.plurals.to_fix_in_syncs, 2, 2))
-        waitText(s(R.string.to_fix_not_found_on, "Deezer"))
+        waitText(s(R.string.to_fix_returned_nothing, "Deezer"))
         snapshot("tofix-1-by-sync")
 
         // The grouping and the tab are still there when the activity is made anew.

@@ -2206,7 +2206,7 @@ class SyncEngine(
     fun confirmMatches(reportId: String, reviews: Collection<MatchReview>) {
         if (reviews.isEmpty()) return
         store.report(reportId)?.let { store.job(it.jobId) }?.let { job ->
-            decided(job.source.provider, side(job.target.provider, job), reviews.associate { it.source.id to ReviewDecision(DecisionKind.KEEP, it.chosen.id, System.currentTimeMillis()) })
+            decided(job.source.provider, side(job.target.provider, job), reviews.associate { it.source.id to ReviewDecision(DecisionKind.KEEP, it.chosen.id, System.currentTimeMillis(), Named.of(it.source), Named.of(it.chosen)) })
         }
         dropReviews(reportId, reviews)
     }
@@ -2259,7 +2259,7 @@ class SyncEngine(
         dst.addTracks(env, targetId, listOf(chosen))
         wroteTo(dst, targetId)
         store.putMatches(mapOf(FileStore.cacheKey(src.id, review.source.id, side(dst.id, job)) to chosen.id))
-        decided(src.id, side(dst.id, job), mapOf(review.source.id to ReviewDecision(DecisionKind.MATCH, chosen.id, System.currentTimeMillis())))
+        decided(src.id, side(dst.id, job), mapOf(review.source.id to ReviewDecision(DecisionKind.MATCH, chosen.id, System.currentTimeMillis(), Named.of(review.source), Named.of(chosen))))
         if (reportId != null) dropReviews(reportId, listOf(review))
     }
 
@@ -2273,7 +2273,7 @@ class SyncEngine(
      * of its sync compares with what the playlist holds, so nothing is added twice.
      */
     suspend fun fixEverywhere(item: ToFix.Item, chosen: Track): ToFix.Outcome {
-        val places = ToFix.settle(store, item, chosen.id)
+        val places = ToFix.settle(store, item, chosen.id, chosen = chosen)
         return applied(places) { job, dst, targetId, place ->
             if (place.chosen?.id == chosen.id) return@applied
             // The old match leaves the playlist only when no other source track is matched to it (as in ignoreEverywhere).
@@ -2554,7 +2554,7 @@ class SyncEngine(
         val targetId = job.target.playlistId ?: throw ProviderException("No target playlist")
         dst.addTracks(env, targetId, listOf(chosen))
         store.putMatches(mapOf(FileStore.cacheKey(src.id, sourceTrack.id, side(dst.id, job)) to chosen.id))
-        decided(src.id, side(dst.id, job), mapOf(sourceTrack.id to ReviewDecision(DecisionKind.MATCH, chosen.id, System.currentTimeMillis())))
+        decided(src.id, side(dst.id, job), mapOf(sourceTrack.id to ReviewDecision(DecisionKind.MATCH, chosen.id, System.currentTimeMillis(), Named.of(sourceTrack), Named.of(chosen))))
         dropUnmatched(reportId, sourceTrack)
     }
 

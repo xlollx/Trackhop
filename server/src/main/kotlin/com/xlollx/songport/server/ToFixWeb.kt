@@ -177,7 +177,7 @@ internal fun Web.toFixPage(r: Web.Req) {
 private fun Web.toFixRow(i: ToFix.Item, by: String): String {
     val what = when {
         i.suggestion != null -> """Suggested: ${h(i.suggestion!!.artistLine)} – ${h(i.suggestion!!.title)}${i.suggestion!!.album.takeIf { it.isNotBlank() }?.let { " <span class=\"muted\">(${h(it)})</span>" } ?: ""} · ${Math.round(i.score * 100)}%"""
-        i.absent -> "Not found: ${h(familyName(i.targetService))} returned nothing"
+        i.absent -> "${h(familyName(i.targetService))} returned nothing"
         else -> "Not found on ${h(familyName(i.targetService))}"
     }
     val syncs = i.places.joinToString(", ") { it.jobName }
