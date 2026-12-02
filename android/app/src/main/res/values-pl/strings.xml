@@ -696,6 +696,10 @@
     <string name="security_connections_none">Brak połączeń.</string>
     <string name="security_connections_clear">Wyczyść listę</string>
     <string name="security_connections_count">Żądania: %1$d · ostatnie: %2$s</string>
+    <string name="connections_search">Szukaj hostów</string>
+    <string name="connections_sort_recent">Najnowsze</string>
+    <string name="connections_sort_requests">Najwięcej żądań</string>
+    <string name="connections_no_match">Żaden host nie pasuje.</string>
     <string name="security_lock">Wymagaj odblokowania przy otwarciu</string>
     <string name="security_lock_desc">Odcisk palca, twarz lub PIN telefonu przed otwarciem Trackhop.</string>
     <string name="security_lock_unavailable">W tym telefonie nie skonfigurowano blokady ekranu.</string>

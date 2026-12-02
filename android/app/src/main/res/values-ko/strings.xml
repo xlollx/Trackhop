@@ -669,6 +669,10 @@
     <string name="security_connections_none">아직 연결이 없어요.</string>
     <string name="security_connections_clear">목록 지우기</string>
     <string name="security_connections_count">요청 %1$d회 · 마지막: %2$s</string>
+    <string name="connections_search">호스트 검색</string>
+    <string name="connections_sort_recent">최근 순</string>
+    <string name="connections_sort_requests">요청 많은 순</string>
+    <string name="connections_no_match">일치하는 호스트가 없습니다.</string>
     <string name="security_lock">열 때 잠금 해제 요구</string>
     <string name="security_lock_desc">Trackhop을 열기 전에 지문, 얼굴 또는 휴대폰 PIN을 요구해요.</string>
     <string name="security_lock_unavailable">이 휴대폰에 화면 잠금이 설정되어 있지 않아요.</string>

@@ -151,6 +151,8 @@ fun SettingsScreen(
     onOpenLog: () -> Unit = {},
     onHowTo: () -> Unit = {},
     onBackup: () -> Unit = {},
+    /** Advanced › Show connections: the screen of the hosts contacted. */
+    onConnections: () -> Unit = {},
     onWhatsNew: () -> Unit = {},
     /** Help › Widgets, shortcuts and automation: the "Did you know?" page. */
     onTips: () -> Unit = {},
@@ -557,25 +559,7 @@ fun SettingsScreen(
             }
             if (settings.developerOptions) {
                 // "Nothing leaves your phone except…" made checkable: the hosts this app has talked to.
-                var connectionsOpen by rememberSaveable { mutableStateOf(false) }
-                var connectionsVersion by remember { mutableIntStateOf(0) }
-                PrefRow(Icons.Filled.NetworkCheck, stringResource(R.string.security_connections), stringResource(R.string.security_connections_desc), trailing = { ExpandMark(connectionsOpen) }) {
-                    connectionsOpen = !connectionsOpen
-                }
-                if (connectionsOpen) PrefBlock {
-                    val entries = remember(connectionsVersion) { com.xlollx.songport.net.HostLog.entries() }
-                    if (com.xlollx.songport.providers.BuiltIn.available) Text(stringResource(R.string.security_connections_web), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (entries.isEmpty()) Text(stringResource(R.string.security_connections_none), style = MaterialTheme.typography.bodySmall)
-                    entries.forEach { e ->
-                        Column {
-                            Text(e.host, style = MaterialTheme.typography.bodyMedium)
-                            Text(stringResource(R.string.security_connections_count, e.count, formatDate(e.lastAt)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                    if (entries.isNotEmpty()) TextButton(onClick = { com.xlollx.songport.net.HostLog.clear(); connectionsVersion++ }, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text(stringResource(R.string.security_connections_clear))
-                    }
-                }
+                PrefRow(Icons.Filled.NetworkCheck, stringResource(R.string.security_connections), stringResource(R.string.security_connections_desc)) { onConnections() }
             }
             // Start from scratch (Desktop's too): the last row of Advanced, after a list, a backup offer and a typed word.
             var resetOpen by rememberSaveable { mutableStateOf(false) }

@@ -528,6 +528,8 @@ private fun MainScreen(
     // "Trackhop in numbers", from the Tools list or the Syncs header.
     var statsOpen by rememberSaveable { mutableStateOf(false) }
     var backupOpen by rememberSaveable { mutableStateOf(false) }
+    // Settings › Advanced › Show connections.
+    var connectionsOpen by rememberSaveable { mutableStateOf(false) }
     // Shared playlists: opened from Tools, a card's menu or an invite link (SharedUi.request).
     var sharedOpen by rememberSaveable { mutableStateOf(false) }
     // One playlist on several services: NwayUi.NEW for a new group, else the id of the group whose page is open.
@@ -719,7 +721,7 @@ private fun MainScreen(
             // guide stay open: closing them would lose what was being typed.
             previewJob = null; targetJob = null; unmatchedReport = null; filesOpen = false; logOpen = false
             howToOpen = false; manageProvider = null; scanProvider = null; unplayableProvider = null
-            transferOpen = false; statsOpen = false; backupOpen = false; tipsOpen = false; sharedOpen = false
+            transferOpen = false; statsOpen = false; backupOpen = false; connectionsOpen = false; tipsOpen = false; sharedOpen = false
             // A group's page closes too; one being made stays, like the sync editor.
             if (nwayOpen != com.xlollx.songport.ui.NwayUi.NEW) nwayOpen = null
             newSyncChooser = false
@@ -740,7 +742,7 @@ private fun MainScreen(
         if (r.update || r.link != null) { MainActivity.openOutside(ctx, r); return@LaunchedEffect }
         previewJob = null; targetJob = null; unmatchedReport = null; filesOpen = false; logOpen = false
         howToOpen = false; manageProvider = null; scanProvider = null; unplayableProvider = null
-        transferOpen = false; statsOpen = false; backupOpen = false; tipsOpen = false; sharedOpen = false
+        transferOpen = false; statsOpen = false; backupOpen = false; connectionsOpen = false; tipsOpen = false; sharedOpen = false
         if (nwayOpen != com.xlollx.songport.ui.NwayUi.NEW) nwayOpen = null
         newSyncChooser = false
         if (r.tab >= 0) tab = r.tab
@@ -861,6 +863,7 @@ private fun MainScreen(
         transferOpen -> "transfer"
         statsOpen -> "stats"
         backupOpen -> "backup"
+        connectionsOpen -> "connections"
         sharedOpen -> "shared"
         nwayEdit != null -> "nway-edit:$nwayEdit"
         nwayOpen != null -> "nway:$nwayOpen"
@@ -923,6 +926,7 @@ private fun MainScreen(
                 transferOpen -> TransferScreen(onClose = { transferOpen = false }, onDone = { transferOpen = false; tab = MainActivity.TAB_SYNCS })
                 statsOpen -> com.xlollx.songport.ui.StatsScreen(data, onClose = { statsOpen = false })
                 backupOpen -> com.xlollx.songport.ui.BackupScreen(onClose = { backupOpen = false })
+                connectionsOpen -> com.xlollx.songport.ui.ConnectionsScreen(onClose = { connectionsOpen = false })
                 sharedOpen -> com.xlollx.songport.ui.SharedScreen(onClose = { sharedOpen = false })
                 nwayEdit != null -> com.xlollx.songport.ui.NwayEditorScreen(
                     groupId = nwayEdit?.takeIf { it != com.xlollx.songport.ui.NwayUi.NEW }, startSource = nwayStart, addTarget = nwayAddTarget,
@@ -1224,7 +1228,7 @@ private fun MainScreen(
                     onReview = { unmatchedReport = it },
                 )
                 MainActivity.TAB_TOOLS -> ToolsScreen(snackbar, onManageFiles = { filesOpen = true }, onSendTo = sendToService, onTransfer = { transferOpen = true }, onSyncStarted = { tab = MainActivity.TAB_SYNCS }, onManage = { manageProvider = it }, onScan = { scanProvider = it }, onUnplayable = { unplayableProvider = it }, onSubpage = { toolSubpage = it }, onGoToAccounts = { tab = MainActivity.TAB_ACCOUNTS }, onStats = { statsOpen = true }, onBackup = { backupOpen = true }, openDedupe = dedupeFor, onDedupeOpened = { dedupeFor = null }, openAiSetup = aiSetupAsked, onAiSetupOpened = { aiSetupAsked = false }, onReview = { unmatchedReport = it }, openMatches = matchesAsked, onMatchesOpened = { matchesAsked = false }, openFiles = filesAsked, onFilesOpened = { filesAsked = null })
-                else -> SettingsScreen(data, store, snackbar, onSetup = { wizardFor = it }, onOpenLog = { logOpen = true }, onHowTo = { howToOpen = true }, onBackup = { backupOpen = true }, onWhatsNew = { whatsNewAsked = true },
+                else -> SettingsScreen(data, store, snackbar, onSetup = { wizardFor = it }, onOpenLog = { logOpen = true }, onHowTo = { howToOpen = true }, onBackup = { backupOpen = true }, onConnections = { connectionsOpen = true }, onWhatsNew = { whatsNewAsked = true },
                     onTips = { tipsOpen = true }, focusAutomation = focusAutomation, onAutomationFocused = { focusAutomation = false })
             } } } }
             }

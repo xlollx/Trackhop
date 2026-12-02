@@ -670,6 +670,10 @@
     <string name="security_connections_none">尚无连接。</string>
     <string name="security_connections_clear">清空列表</string>
     <string name="security_connections_count">%1$d 次请求 · 最近一次 %2$s</string>
+    <string name="connections_search">搜索主机</string>
+    <string name="connections_sort_recent">最近</string>
+    <string name="connections_sort_requests">请求最多</string>
+    <string name="connections_no_match">没有匹配的主机。</string>
     <string name="security_lock">打开时需要解锁</string>
     <string name="security_lock_desc">打开 Trackhop 前需验证指纹、面容或手机 PIN 码。</string>
     <string name="security_lock_unavailable">这部手机未设置屏幕锁定。</string>
