@@ -8,6 +8,11 @@
 # containers are named $SONGPORT_IT_NAME-<server> (default songport-it), so two copies can coexist
 # as long as their ports differ. Docker Hub images can come from a mirror: SONGPORT_IT_HUB=mirror.gcr.io/
 #
+# SONGPORT_IT_EXTRA=1 adds what the end-to-end workflow (.github/workflows/e2e-servers.yml, SelfHostedE2E)
+# needs on top of the 12 songs: two files without any tags (Untagged/) and 24 tagged ones (Bulk/, enough
+# for the target's size check). Images can be pinned with SONGPORT_IT_<SERVER>_IMAGE (NAVIDROME, JELLYFIN,
+# JELLYFIN108, GONIC, ...), the default is latest.
+#
 # Accounts: admin / songport where a script can set the password (Navidrome, Jellyfin; Ampache: it),
 # the server's default admin / admin otherwise (Gonic, Airsonic-Advanced, Subsonic). Plex runs
 # unclaimed, never signed in to plex.tv, with every network allowed without a token: the
@@ -23,6 +28,8 @@ ND_PORT=$(port NAVIDROME 4533) JF_PORT=$(port JELLYFIN 8096) GONIC_PORT=$(port G
 SUBSONIC_PORT=$(port SUBSONIC 4041) AMPACHE_PORT=$(port AMPACHE 8090) JF108_PORT=$(port JELLYFIN108 8097) PLEX_PORT=$(port PLEX 32401)
 ND=http://127.0.0.1:$ND_PORT
 JF=http://127.0.0.1:$JF_PORT
+WANT=12; [ -z "${SONGPORT_IT_EXTRA:-}" ] || WANT=38
+image() { local v="SONGPORT_IT_${1}_IMAGE"; echo "${!v:-$2}"; }
 ALL="navidrome jellyfin gonic airsonic subsonic ampache jellyfin108 plex"
 
 library() {
@@ -48,13 +55,29 @@ Daft Punk|Discovery|2019|flac|GBDUW0000059|01|One More Time
 Daft Punk|Discovery|2019|flac|GBDUW0000060|02|Digital Love
 Daft Punk|Discovery|2019|flac|GBDUW0000061|03|Something About Us (feat. Romanthony)
 LIB
+  [ -z "${SONGPORT_IT_EXTRA:-}" ] || extras
+}
+
+extras() {
+  local d="$DIR/media/Untagged/Nameless Album"; mkdir -p "$d"
+  # No tags at all, not even the encoder's: the server names them after their folders and files.
+  [ -f "$d/01 Hit The Lights.mp3" ] || ffmpeg -nostdin -loglevel error -f lavfi -i "sine=frequency=500:duration=6" -ac 1 -map_metadata -1 \
+    -fflags +bitexact -flags:a +bitexact -write_id3v2 0 -write_xing 0 "$d/01 Hit The Lights.mp3"
+  [ -f "$d/02 Fade To Black.flac" ] || ffmpeg -nostdin -loglevel error -f lavfi -i "sine=frequency=520:duration=6" -ac 1 -map_metadata -1 \
+    -fflags +bitexact -flags:a +bitexact "$d/02 Fade To Black.flac"
+  local i n; d="$DIR/media/Bulk/Bulk Band/Bulk Album"; mkdir -p "$d"
+  for i in $(seq 1 24); do
+    n=$(printf %02d "$i"); [ -f "$d/$n Bulk Song $n.mp3" ] && continue
+    ffmpeg -nostdin -loglevel error -f lavfi -i "sine=frequency=$((600 + 10 * i)):duration=3" -ac 1 -metadata artist="Bulk Band" \
+      -metadata album_artist="Bulk Band" -metadata album="Bulk Album" -metadata title="Bulk Song $n" -metadata track="$i" -metadata date=2022 "$d/$n Bulk Song $n.mp3"
+  done
 }
 
 # Until the URL answers JSON: Jellyfin serves a "starting up" page first.
 wait_for() { for _ in $(seq 240); do curl -sf -H 'Accept: application/json' "$1" | python3 -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null && return; sleep 1; done; echo "timeout: $1" >&2; exit 1; }
 json() { python3 -c "import json,sys; print(json.load(sys.stdin)$1)"; }
-# Polls $1 until it prints 12 (songs indexed), running $2 now and then to ask for a scan. Prints the last count.
-until_12() { local n=0; for i in $(seq 150); do n=$(eval "$1" 2>/dev/null || echo 0); [ "${n:-0}" -ge 12 ] 2>/dev/null && break; if [ $((i % 10)) = 5 ]; then eval "${2:-true}" >/dev/null 2>&1 || true; fi; sleep 2; done; echo "$n"; }
+# Polls $1 until it prints $WANT, 12 (songs indexed), running $2 now and then to ask for a scan. Prints the last count.
+until_12() { local n=0; for i in $(seq 150); do n=$(eval "$1" 2>/dev/null || echo 0); [ "${n:-0}" -ge "$WANT" ] 2>/dev/null && break; if [ $((i % 10)) = 5 ]; then eval "${2:-true}" >/dev/null 2>&1 || true; fi; sleep 2; done; echo "$n"; }
 # Subsonic API, plain password: these scripted calls are not what is tested.
 sub() { curl -s "$1/rest/$2?u=$3&p=$4&v=1.13.0&c=it&f=json${5:-}"; }
 sub_songs() { sub "$1" getRandomSongs "$2" "$3" '&size=50' | json '["subsonic-response"].get("randomSongs",{}).get("song",[]).__len__()'; }
@@ -63,7 +86,7 @@ run() { local c=$1; shift; docker rm -f "$NAME-$c" >/dev/null 2>&1 || true; dock
 # ------------------------------------------------------------------ Navidrome
 up_navidrome() {
   mkdir -p "$DIR/nd"
-  run nd -p "127.0.0.1:$ND_PORT:4533" -e ND_SCANSCHEDULE=1m -v "$DIR/media:/music:ro" -v "$DIR/nd:/data" "${HUB}deluan/navidrome:latest"
+  run nd -p "127.0.0.1:$ND_PORT:4533" -e ND_SCANSCHEDULE=1m ${SONGPORT_IT_EXTRA:+-e ND_SCANNER_PURGEMISSING=always} -v "$DIR/media:/music:ro" -v "$DIR/nd:/data" "${HUB}$(image NAVIDROME deluan/navidrome:latest)"
   wait_for "$ND/rest/ping?f=json"
   curl -s -o /dev/null -H 'Content-Type: application/json' -X POST "$ND/auth/createAdmin" -d "{\"username\":\"admin\",\"password\":\"$PASS\"}" || true
   local n; n=$(until_12 "sub $ND search3 admin $PASS '&query=&songCount=50' | json '[\"subsonic-response\"].get(\"searchResult3\",{}).get(\"song\",[]).__len__()'")
@@ -106,13 +129,13 @@ jellyfin_setup() { # url container envprefix
 }
 up_jellyfin() {
   mkdir -p "$DIR/jf/config" "$DIR/jf/cache"
-  run jf -p "127.0.0.1:$JF_PORT:8096" -v "$DIR/media:/music:ro" -v "$DIR/jf/config:/config" -v "$DIR/jf/cache:/cache" "${HUB}jellyfin/jellyfin:latest"
+  run jf -p "127.0.0.1:$JF_PORT:8096" -v "$DIR/media:/music:ro" -v "$DIR/jf/config:/config" -v "$DIR/jf/cache:/cache" "${HUB}$(image JELLYFIN jellyfin/jellyfin:latest)"
   jellyfin_setup "$JF" "$NAME-jf" JELLYFIN
 }
 # 10.8 gives each copy of a song in a playlist its own entry id (10.9 shares them): the other removal path.
 up_jellyfin108() {
   mkdir -p "$DIR/jf108/config" "$DIR/jf108/cache"
-  run jf108 -p "127.0.0.1:$JF108_PORT:8096" -v "$DIR/media:/music:ro" -v "$DIR/jf108/config:/config" -v "$DIR/jf108/cache:/cache" "${HUB}jellyfin/jellyfin:10.8.13"
+  run jf108 -p "127.0.0.1:$JF108_PORT:8096" -v "$DIR/media:/music:ro" -v "$DIR/jf108/config:/config" -v "$DIR/jf108/cache:/cache" "${HUB}$(image JELLYFIN108 jellyfin/jellyfin:10.8.13)"
   jellyfin_setup "http://127.0.0.1:$JF108_PORT" "$NAME-jf108" JELLYFIN108
 }
 
@@ -122,7 +145,7 @@ up_gonic() {
   run gonic -p "127.0.0.1:$GONIC_PORT:80" -e GONIC_MUSIC_PATH=/music -e GONIC_PODCAST_PATH=/podcasts -e GONIC_PLAYLISTS_PATH=/playlists \
     -e GONIC_CACHE_PATH=/cache -e GONIC_DB_PATH=/data/gonic.db -e GONIC_SCAN_AT_START_ENABLED=true \
     -v "$DIR/media:/music:ro" -v "$DIR/gonic/data:/data" -v "$DIR/gonic/cache:/cache" -v "$DIR/gonic/podcasts:/podcasts" -v "$DIR/gonic/playlists:/playlists" \
-    "${HUB}sentriz/gonic:latest"
+    "${HUB}$(image GONIC sentriz/gonic:latest)"
   wait_for "$u/rest/ping?f=json"
   local n; n=$(until_12 "sub_songs $u admin admin" "sub $u startScan admin admin")
   echo "Gonic $(sub "$u" ping admin admin | json '["subsonic-response"].get("serverVersion")') ($n songs)" >&2
