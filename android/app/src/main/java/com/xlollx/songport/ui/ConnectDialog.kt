@@ -64,6 +64,7 @@ fun ConnectDialog(provider: MusicProvider, onDismiss: () -> Unit, onOwnKey: (() 
                     when {
                         isServer -> stringResource(R.string.connect_where_server)
                         isApple -> stringResource(R.string.connect_where_apple)
+                        isWeb && isAmazon -> stringResource(R.string.connect_where_web, site.removePrefix("music."))
                         isWeb -> stringResource(R.string.connect_where_web, provider.authDomain ?: provider.displayName)
                         else -> stringResource(R.string.connect_where_oauth, provider.authDomain ?: provider.displayName)
                     },

@@ -26,9 +26,9 @@ object AmazonSites {
     /** The prefilled site: the device's country (locale, then SIM or network). */
     fun forDevice(ctx: Context): String = startSite(Locale.getDefault().country, telephonyCountry(ctx))
 
-    /** "Japan (music.amazon.co.jp)", the country in [locale]'s language. */
+    /** "Japan (amazon.co.jp)", the country in [locale]'s language: short enough for the dropdown's one line. */
     fun label(host: String, locale: Locale): String =
-        "${Locale("", SITES[host] ?: "US").getDisplayCountry(locale)} ($host)"
+        "${Locale("", SITES[host] ?: "US").getDisplayCountry(locale)} (${host.removePrefix("music.")})"
 
     private fun telephonyCountry(ctx: Context): String? = runCatching {
         val tm = ctx.getSystemService(Context.TELEPHONY_SERVICE) as android.telephony.TelephonyManager

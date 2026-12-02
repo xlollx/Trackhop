@@ -15,6 +15,6 @@ class AmazonSitesTest {
         assertEquals("music.amazon.com", AmazonSites.startSite())
     }
     @Test fun labelNamesTheCountryInTheLanguage() {
-        assertEquals("Giappone (music.amazon.co.jp)", AmazonSites.label("music.amazon.co.jp", Locale.ITALIAN))
+        assertEquals("Giappone (amazon.co.jp)", AmazonSites.label("music.amazon.co.jp", Locale.ITALIAN))
     }
 }

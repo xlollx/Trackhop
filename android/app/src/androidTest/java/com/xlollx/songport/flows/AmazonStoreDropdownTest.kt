@@ -23,7 +23,7 @@ class AmazonStoreDropdownTest : FlowTest() {
         val activity = launch()
         activity.runOnUiThread { activity.setContent { AppTheme { ConnectDialog(AmazonBridgeProvider(), onDismiss = {}, onContinue = {}) } } }
         compose.waitForIdle()
-        compose.onNodeWithTag(AMAZON_STORE_TAG).assertTextContains(AmazonSites.forDevice(activity), substring = true)
+        compose.onNodeWithTag(AMAZON_STORE_TAG).assertTextContains(AmazonSites.forDevice(activity).removePrefix("music."), substring = true)
         snapshot("amazon-connect")
         compose.onNodeWithTag(AMAZON_STORE_TAG).performClick()
         compose.waitForIdle()
