@@ -3846,6 +3846,12 @@
     <string name="wanted_folder_stop">Nicht mehr in diesen Ordner speichern</string>
     <string name="wanted_send_server">An meinen Trackhop-Server senden</string>
     <string name="wanted_send_server_desc">Sendet diese Liste nach jedem Sync auch an deinen Trackhop-Server, der sie in seinem eigenen Ordner speichert.</string>
+    <string name="log_send_server">An meinen Server senden</string>
+    <string name="log_send_server_sending">Wird gesendet…</string>
+    <string name="log_send_server_done">Log an deinen Server gesendet.</string>
+    <string name="log_send_server_failed">Das Log konnte nicht gesendet werden: %1$s</string>
+    <string name="log_send_server_auto">Log nach fehlgeschlagenem Sync senden</string>
+    <string name="log_send_server_auto_desc">Schlägt ein Sync fehl, sendet die App ihr Log (ohne Tokens und Adressen) auch an deinen Trackhop-Server, der es einige Tage aufbewahrt.</string>
     <string name="wanted_folder_lost">Der Ordner ist nicht mehr erreichbar: Er wurde gelöscht oder Trackhop hat den Zugriff verloren. Wähle ihn erneut. Deine Syncs sind nicht betroffen.</string>
     <string name="wanted_folder_foreign">Nicht angerührt, Trackhop hat sie nicht erstellt: %1$s. Benenne sie um oder entferne sie, dann wird sie geschrieben.</string>
     <string name="wanted_folder_failed">Die Liste konnte nicht im Ordner gespeichert werden: %1$s</string>

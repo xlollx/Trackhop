@@ -4100,6 +4100,12 @@
     <string name="wanted_folder_stop">Больше не сохранять в эту папку</string>
     <string name="wanted_send_server">Отправлять на мой сервер Trackhop</string>
     <string name="wanted_send_server_desc">После каждой синхронизации список также отправляется на ваш сервер Trackhop, который сохраняет его в своей папке.</string>
+    <string name="log_send_server">Отправить на мой сервер</string>
+    <string name="log_send_server_sending">Отправка…</string>
+    <string name="log_send_server_done">Журнал отправлен на ваш сервер.</string>
+    <string name="log_send_server_failed">Не удалось отправить журнал: %1$s</string>
+    <string name="log_send_server_auto">Отправлять журнал после неудачной синхронизации</string>
+    <string name="log_send_server_auto_desc">Если синхронизация не удалась, приложение отправит свой журнал (без токенов и адресов) и на ваш сервер Trackhop, который хранит его несколько дней.</string>
     <string name="wanted_folder_lost">Папка больше недоступна: она удалена или Trackhop потерял к ней доступ. Выберите её снова. Ваши синхронизации не затронуты.</string>
     <string name="wanted_folder_foreign">Не тронут, Trackhop его не создавал: %1$s. Переименуйте или удалите его, и он будет записан.</string>
     <string name="wanted_folder_failed">Не удалось сохранить список в папку: %1$s</string>

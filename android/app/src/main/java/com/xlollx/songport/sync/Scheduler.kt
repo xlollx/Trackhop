@@ -122,6 +122,10 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                     if (Wanted.isServer(job.target.provider)) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { WantedFolderExport.run(ctx) }
                     // The same list to the Trackhop server, when "Send to my Trackhop server" is on: a failure is one log line.
                     if (Wanted.isServer(job.target.provider)) try { WantedToServer.afterSync(ctx.env, store.data) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { Diagnostics.log(ctx, "server", "missing list not sent: ${e.message}") }
+                    // The app's log to the Trackhop server after a failed sync, when "Send the log to my server" is on: a failure is one log line, never part of the sync.
+                    if (!report.ok) try {
+                        LogsToServer.afterFailedSync(ctx.env, store.data, Build.MODEL.orEmpty(), { Diagnostics.report(ctx, logLines = LogsToServer.LINES, sinceMs = System.currentTimeMillis() - LogsToServer.SPAN_MS) })
+                    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { Diagnostics.log(ctx, "server", "log not sent: ${e.message}") }
                     // The run grew the Missing on my server list: one notice, like the server's wanted.added webhook.
                     if (!quiet && WantedNotice.enabled(store.data.settings, scheduled)) WantedNotice.of(job, engine.wantedAdded)?.let { Notifications.wantedAdded(ctx, it) }
                     com.xlollx.songport.automation.Automation.announce(ctx, report)

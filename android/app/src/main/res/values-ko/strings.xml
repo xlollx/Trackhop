@@ -3718,6 +3718,12 @@
     <string name="wanted_folder_stop">이 폴더에 저장 중지</string>
     <string name="wanted_send_server">내 Trackhop 서버로 보내기</string>
     <string name="wanted_send_server_desc">동기화할 때마다 이 목록을 Trackhop 서버로도 보내 서버의 폴더에 저장합니다.</string>
+    <string name="log_send_server">내 서버로 보내기</string>
+    <string name="log_send_server_sending">보내는 중…</string>
+    <string name="log_send_server_done">로그를 서버로 보냈습니다.</string>
+    <string name="log_send_server_failed">로그를 보내지 못했습니다: %1$s</string>
+    <string name="log_send_server_auto">동기화 실패 후 로그 보내기</string>
+    <string name="log_send_server_auto_desc">동기화가 실패하면 앱 로그(토큰과 주소 제거됨)를 내 Trackhop 서버로도 보냅니다. 서버는 며칠 동안 보관합니다.</string>
     <string name="wanted_folder_lost">폴더에 더 이상 접근할 수 없습니다. 삭제되었거나 Trackhop이 접근 권한을 잃었습니다. 다시 선택해 주세요. 동기화에는 영향이 없습니다.</string>
     <string name="wanted_folder_foreign">그대로 두었습니다. Trackhop이 만든 파일이 아닙니다: %1$s. 이름을 바꾸거나 지우면 다시 쓰입니다.</string>
     <string name="wanted_folder_failed">목록을 폴더에 저장하지 못했습니다: %1$s</string>

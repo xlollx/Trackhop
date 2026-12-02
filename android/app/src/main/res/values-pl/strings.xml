@@ -4102,6 +4102,12 @@
     <string name="wanted_folder_stop">Przestań zapisywać w tym folderze</string>
     <string name="wanted_send_server">Wyślij na mój serwer Trackhop</string>
     <string name="wanted_send_server_desc">Po każdej synchronizacji wysyła tę listę także na twój serwer Trackhop, który zapisuje ją w swoim folderze.</string>
+    <string name="log_send_server">Wyślij na mój serwer</string>
+    <string name="log_send_server_sending">Wysyłanie…</string>
+    <string name="log_send_server_done">Dziennik wysłany na Twój serwer.</string>
+    <string name="log_send_server_failed">Nie udało się wysłać dziennika: %1$s</string>
+    <string name="log_send_server_auto">Wyślij dziennik po nieudanej synchronizacji</string>
+    <string name="log_send_server_auto_desc">Gdy synchronizacja się nie powiedzie, wyśle też dziennik aplikacji (bez tokenów i adresów) na Twój serwer Trackhop, który trzyma go kilka dni.</string>
     <string name="wanted_folder_lost">Folder jest już niedostępny: został usunięty albo Trackhop utracił do niego dostęp. Wybierz go ponownie. Twoje synchronizacje nie są dotknięte.</string>
     <string name="wanted_folder_foreign">Pominięto, Trackhop go nie utworzył: %1$s. Zmień nazwę lub usuń go, a zostanie zapisany.</string>
     <string name="wanted_folder_failed">Nie udało się zapisać listy w folderze: %1$s</string>

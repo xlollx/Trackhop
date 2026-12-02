@@ -394,6 +394,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
     if (apiMore(ex, method, rest, query, ::json, ::error)) return
     if (apiPlex(ex, method, rest, query, ::json, ::error)) return
     if (apiWanted(ex, method, rest, query, ::json, ::error)) return
+    // The app's logs sent to this server (DeviceLogsWeb.kt).
+    if (apiDeviceLogs(ex, method, rest, query, ::json, ::error)) return
     if (apiConcerts(method, rest, query, ::json, ::error)) return
     if (apiSetlists(method, rest, query, ::json, ::error)) return
     if (apiRecords(method, rest, query, ::json, ::error)) return

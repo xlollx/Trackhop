@@ -3854,6 +3854,12 @@
     <string name="wanted_folder_stop">Ne plus enregistrer dans ce dossier</string>
     <string name="wanted_send_server">Envoyer à mon serveur Trackhop</string>
     <string name="wanted_send_server_desc">Après chaque synchro, envoie aussi cette liste à votre serveur Trackhop, qui l\'enregistre dans son propre dossier.</string>
+    <string name="log_send_server">Envoyer à mon serveur</string>
+    <string name="log_send_server_sending">Envoi…</string>
+    <string name="log_send_server_done">Journal envoyé à votre serveur.</string>
+    <string name="log_send_server_failed">Impossible d\'envoyer le journal : %1$s</string>
+    <string name="log_send_server_auto">Envoyer le journal après une synchro échouée</string>
+    <string name="log_send_server_auto_desc">Quand une synchro échoue, envoie aussi le journal de l\'app (sans jetons ni adresses) à votre serveur Trackhop, qui le garde quelques jours.</string>
     <string name="wanted_folder_lost">Le dossier est inaccessible : il a été supprimé ou Trackhop a perdu l\'accès. Choisissez-le à nouveau. Vos synchros ne sont pas affectées.</string>
     <string name="wanted_folder_foreign">Laissé tel quel, Trackhop ne l\'a pas créé : %1$s. Renommez-le ou supprimez-le et il sera écrit.</string>
     <string name="wanted_folder_failed">La liste n\'a pas pu être enregistrée dans le dossier : %1$s</string>
