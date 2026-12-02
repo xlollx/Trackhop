@@ -934,6 +934,16 @@
         <item quantity="one">%1$d canción de tus listas ya no se puede reproducir. Toca para sustituirla.</item>
         <item quantity="other">%1$d canciones de tus listas ya no se pueden reproducir. Toca para sustituirlas.</item>
     </plurals>
+    <string name="notif_wanted_title">Canciones nuevas que faltan en tu servidor</string>
+    <plurals name="notif_wanted_text">
+        <item quantity="one">Falta %1$d canción nueva en %2$s. Toca para verla.</item>
+        <item quantity="other">Faltan %1$d canciones nuevas en %2$s. Toca para verlas.</item>
+    </plurals>
+    <string name="tools_wanted_only_sync">Solo: %1$s</string>
+    <string name="tools_wanted_all_syncs">Todas las sincronizaciones</string>
+    <string name="review_open_wanted">Abrir las %1$d en Faltan en mi servidor</string>
+    <string name="settings_notify_wanted">Canciones nuevas que faltan en mi servidor</string>
+    <string name="settings_notify_wanted_desc">Cuando una sincronización programada añade canciones nuevas a la lista Faltan en mi servidor. Requiere las notificaciones de arriba.</string>
     <string name="services_group_streaming">Streaming</string>
     <string name="services_group_servers">Tu servidor</string>
     <string name="services_group_other">Otros</string>

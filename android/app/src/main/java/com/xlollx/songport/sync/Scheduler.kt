@@ -122,6 +122,8 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                     if (Wanted.isServer(job.target.provider)) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { WantedFolderExport.run(ctx) }
                     // The same list to the Trackhop server, when "Send to my Trackhop server" is on: a failure is one log line.
                     if (Wanted.isServer(job.target.provider)) try { WantedToServer.afterSync(ctx.env, store.data) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { Diagnostics.log(ctx, "server", "missing list not sent: ${e.message}") }
+                    // The run grew the Missing on my server list: one notice, like the server's wanted.added webhook.
+                    if (!quiet && WantedNotice.enabled(store.data.settings, scheduled)) WantedNotice.of(job, engine.wantedAdded)?.let { Notifications.wantedAdded(ctx, it) }
                     com.xlollx.songport.automation.Automation.announce(ctx, report)
                     val notable = report.added > 0 || report.removed > 0 || !report.ok
                     // A scheduled run that went ahead without the copy of its destination (it could not be made) always says so.

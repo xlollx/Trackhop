@@ -62,14 +62,14 @@ private const val SHOWN = 300
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun WantedCard(snackbar: SnackbarHostState) {
+fun WantedCard(snackbar: SnackbarHostState, onlySync: String? = null, onAllSyncs: () -> Unit = {}) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val store = remember { Store.get(ctx) }
     val data by store.state.collectAsState()
     var byAlbum by rememberSaveable { mutableStateOf(false) }
     var showGot by rememberSaveable { mutableStateOf(false) }
-    val list = remember(data, showGot) { Wanted.list(data, { MusicBrainz.known(ctx.env, it) }, Wanted.Filter(withGot = showGot)) }
+    val list = remember(data, showGot, onlySync) { Wanted.list(data, { MusicBrainz.known(ctx.env, it) }, Wanted.Filter(sync = onlySync, withGot = showGot)) }
     // The chip adds only what was ticked as got: with none ticked it would change nothing, so it is off and says how many.
     val gotCount = remember(data) { Wanted.list(data, { null }, Wanted.Filter(withGot = true)).count { it.got } }
     val hasServer = data.syncs.any { Wanted.isServer(it.target.provider) }
@@ -107,6 +107,14 @@ fun WantedCard(snackbar: SnackbarHostState) {
             if (!hasServer) {
                 Text(stringResource(R.string.tools_wanted_no_server), style = MaterialTheme.typography.bodyMedium)
                 return@Column
+            }
+            // Opened from one sync's not found: only its songs, with a way back to the whole list.
+            onlySync?.let { id ->
+                val name = data.jobs.firstOrNull { it.id == id }?.name ?: id
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.tools_wanted_only_sync, name), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    TextButton(onClick = onAllSyncs) { Text(stringResource(R.string.tools_wanted_all_syncs)) }
+                }
             }
             WantedFolderSection()
             Spacer(Modifier.height(10.dp))

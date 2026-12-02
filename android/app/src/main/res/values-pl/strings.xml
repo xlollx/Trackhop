@@ -960,6 +960,16 @@
         <item quantity="one">%1$d utwór z twoich playlist nie daje się już odtworzyć. Dotknij, aby go zastąpić.</item>
         <item quantity="other">%1$d utworów z twoich playlist nie daje się już odtworzyć. Dotknij, aby je zastąpić.</item>
     </plurals>
+    <string name="notif_wanted_title">Nowych utworów brakuje na twoim serwerze</string>
+    <plurals name="notif_wanted_text">
+        <item quantity="one">Brakuje %1$d nowego utworu na %2$s. Dotknij, aby go zobaczyć.</item>
+        <item quantity="other">Brakuje %1$d nowych utworów na %2$s. Dotknij, aby je zobaczyć.</item>
+    </plurals>
+    <string name="tools_wanted_only_sync">Tylko: %1$s</string>
+    <string name="tools_wanted_all_syncs">Wszystkie synchronizacje</string>
+    <string name="review_open_wanted">Otwórz %1$d na liście Brakuje na moim serwerze</string>
+    <string name="settings_notify_wanted">Nowe utwory brakujące na moim serwerze</string>
+    <string name="settings_notify_wanted_desc">Gdy zaplanowana synchronizacja dodaje nowe utwory do listy Brakuje na moim serwerze. Wymaga powiadomień powyżej.</string>
     <string name="services_group_streaming">Streaming</string>
     <string name="services_group_servers">Twój serwer</string>
     <string name="services_group_other">Inne</string>

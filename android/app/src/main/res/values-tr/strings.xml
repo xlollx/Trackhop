@@ -932,6 +932,16 @@
         <item quantity="one">Çalma listelerindeki %1$d parça artık çalınamıyor. Değiştirmek için dokun.</item>
         <item quantity="other">Çalma listelerindeki %1$d parça artık çalınamıyor. Değiştirmek için dokun.</item>
     </plurals>
+    <string name="notif_wanted_title">Sunucunda eksik yeni parçalar var</string>
+    <plurals name="notif_wanted_text">
+        <item quantity="one">%2$s üzerinde %1$d yeni parça eksik. Görmek için dokun.</item>
+        <item quantity="other">%2$s üzerinde %1$d yeni parça eksik. Görmek için dokun.</item>
+    </plurals>
+    <string name="tools_wanted_only_sync">Yalnızca: %1$s</string>
+    <string name="tools_wanted_all_syncs">Tüm eşitlemeler</string>
+    <string name="review_open_wanted">%1$d parçayı Sunucumda eksikler içinde aç</string>
+    <string name="settings_notify_wanted">Sunucumda eksik yeni parçalar</string>
+    <string name="settings_notify_wanted_desc">Zamanlanmış bir eşitleme Sunucumda eksikler listesine yeni parça eklediğinde. Yukarıdaki bildirimler gerekir.</string>
     <string name="services_group_streaming">Yayın</string>
     <string name="services_group_servers">Kendi sunucun</string>
     <string name="services_group_other">Diğer</string>

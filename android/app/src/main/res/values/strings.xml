@@ -950,6 +950,16 @@
         <item quantity="one">%1$d track in your playlists can no longer be played. Tap to replace it.</item>
         <item quantity="other">%1$d tracks in your playlists can no longer be played. Tap to replace them.</item>
     </plurals>
+    <string name="notif_wanted_title">New songs missing on your server</string>
+    <plurals name="notif_wanted_text">
+        <item quantity="one">%1$d new song missing on %2$s. Tap to see it.</item>
+        <item quantity="other">%1$d new songs missing on %2$s. Tap to see them.</item>
+    </plurals>
+    <string name="tools_wanted_only_sync">Only: %1$s</string>
+    <string name="tools_wanted_all_syncs">All syncs</string>
+    <string name="review_open_wanted">Open the %1$d in Missing on my server</string>
+    <string name="settings_notify_wanted">New songs missing on my server</string>
+    <string name="settings_notify_wanted_desc">When a scheduled sync puts new songs on the Missing on my server list. Needs the notifications above.</string>
     <string name="services_group_streaming">Streaming</string>
     <string name="services_group_servers">Your server</string>
     <string name="services_group_other">Other</string>

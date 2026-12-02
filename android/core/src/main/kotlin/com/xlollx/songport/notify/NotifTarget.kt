@@ -18,6 +18,8 @@ sealed class NotifTarget {
     data class Group(val groupId: String) : NotifTarget()
     /** The Unplayable tracks tool, on [providerId] when known. */
     data class Unplayable(val providerId: String?) : NotifTarget()
+    /** Tools › Missing on my server, on the sync [syncId] when given (a sync's own not found). */
+    data class Wanted(val syncId: String?) : NotifTarget()
     /** Discover › Followed artists. */
     data object Followed : NotifTarget()
     /** A web page (a concert's tickets, a record for sale): http(s) only. */
@@ -38,6 +40,7 @@ sealed class NotifTarget {
         is Review -> "review:${e(jobId)}:${e(reportId)}"
         is Group -> "group:${e(groupId)}"
         is Unplayable -> "unplayable:${e(providerId.orEmpty())}"
+        is Wanted -> "wanted:${e(syncId.orEmpty())}"
         Followed -> "followed"
         is Link -> "link:${e(url)}"
         is Account -> "account:${e(connectorId)}"
@@ -74,6 +77,7 @@ sealed class NotifTarget {
                 "review" -> if (args.size == 2 && args.all { it.isNotEmpty() }) Review(args[0], args[1]) else null
                 "group" -> one()?.takeIf { it.isNotEmpty() }?.let { Group(it) }
                 "unplayable" -> Unplayable(one()?.ifEmpty { null })
+                "wanted" -> Wanted(one()?.ifEmpty { null })
                 "followed" -> Followed
                 "link" -> one()?.takeIf { it.startsWith("https://") || it.startsWith("http://") }?.let { Link(it) }
                 "account" -> one()?.takeIf { it.isNotEmpty() }?.let { Account(it) }

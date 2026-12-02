@@ -934,6 +934,16 @@
         <item quantity="one">%1$d titre de tes playlists ne peut plus être lu. Touche pour le remplacer.</item>
         <item quantity="other">%1$d titres de tes playlists ne peuvent plus être lus. Touche pour les remplacer.</item>
     </plurals>
+    <string name="notif_wanted_title">De nouveaux titres manquent sur ton serveur</string>
+    <plurals name="notif_wanted_text">
+        <item quantity="one">%1$d nouveau titre manque sur %2$s. Touche pour le voir.</item>
+        <item quantity="other">%1$d nouveaux titres manquent sur %2$s. Touche pour les voir.</item>
+    </plurals>
+    <string name="tools_wanted_only_sync">Seulement : %1$s</string>
+    <string name="tools_wanted_all_syncs">Toutes les synchros</string>
+    <string name="review_open_wanted">Ouvrir les %1$d dans Manquants sur mon serveur</string>
+    <string name="settings_notify_wanted">Nouveaux titres manquants sur mon serveur</string>
+    <string name="settings_notify_wanted_desc">Quand une synchro programmée ajoute de nouveaux titres à la liste Manquants sur mon serveur. Nécessite les notifications ci-dessus.</string>
     <string name="services_group_streaming">Streaming</string>
     <string name="services_group_servers">Ton serveur</string>
     <string name="services_group_other">Autres</string>

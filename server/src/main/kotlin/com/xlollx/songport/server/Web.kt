@@ -435,7 +435,7 @@ class Web(
             last.error != null && last.netError != null -> """<span class="net">☁︎ ${h(last.error)}</span>"""
             last.error != null -> """<span class="err">${h(last.error)}</span>"""
             else -> """<span class="ok">+${last.added} −${last.removed}</span>""" + ratingsSet(last.ratingsSet) + FreshnessServer.badge(env, job) +
-                (if (last.unmatched.isNotEmpty()) """ <span class="muted">· ${last.unmatched.size} not found</span>""" else "") +
+                (if (last.unmatched.isNotEmpty()) """ <span class="muted">· ${notFoundLabel(job, last.unmatched.size)}</span>""" else "") +
                 (if (last.sourceEmpty && job.radio == null) """ <span class="err">· the source is empty</span>""" else "") +
                 (if (last.hasReview()) """ · <a href="/syncs/${q(job.id)}/review/${q(last.id)}">Review</a>""" else "") +
                 // Removals the last run held back: seen and confirmed on their own page, for one run.
@@ -562,6 +562,13 @@ $removals"""
         if (latest?.id != rep.id) return ""
         return " " + Html.postButton("/syncs/${q(job.id)}/retry-not-found", if (n == 1) "Search again the 1 not found" else "Search again the $n not found", "secondary")
     }
+
+    /**
+     * "N not found" of a run: towards the user's own server the figure links to Tools › Missing on my
+     * server, on that sync (what the run could not find is that list's content); plain text otherwise.
+     */
+    internal fun notFoundLabel(job: SyncJob, n: Int): String =
+        if (com.xlollx.songport.sync.Wanted.isServer(job.target.provider)) """<a href="/tools/wanted?sync=${q(job.id)}">$n not found</a>""" else "$n not found"
 
     /** A run's ratings set, after its added and removed figures; nothing when none. */
     internal fun ratingsSet(n: Int): String = if (n > 0) """ <span class="muted">· ★ $n ${if (n == 1) "rating" else "ratings"} set</span>""" else ""
@@ -1340,7 +1347,9 @@ ${changesFields(job)}${ratingsField(job, Providers.byId(job.source.provider), Pr
                 body.append("""<div class="actions"><a class="button" href="/syncs/${q(job.id)}/review/${q(rep.id)}">Review ($what)</a>${retryNotFoundButton(job, rep, running)}</div>""")
             }
             if (rep.unmatched.isNotEmpty()) {
-                body.append("""<details><summary>${rep.unmatched.size} not found</summary><ul>""")
+                body.append("""<details><summary>${rep.unmatched.size} not found</summary>""")
+                if (com.xlollx.songport.sync.Wanted.isServer(job.target.provider)) body.append("""<p><a href="/tools/wanted?sync=${q(job.id)}">Open them in Missing on my server</a></p>""")
+                body.append("<ul>")
                 rep.unmatchedTracks.forEach { t -> body.append("<li>${h(t.artistLine)} — ${h(t.title)}</li>") }
                 // After the tracks not found, the ones the destination refused (with its error).
                 rep.unmatched.drop(rep.unmatchedTracks.size).forEach { body.append("<li>${h(it)}</li>") }

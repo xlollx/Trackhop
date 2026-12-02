@@ -922,6 +922,16 @@
         <item quantity="one">プレイリスト内の %1$d 曲が再生できなくなりました。タップして置き換えます。</item>
         <item quantity="other">プレイリスト内の %1$d 曲が再生できなくなりました。タップして置き換えます。</item>
     </plurals>
+    <string name="notif_wanted_title">サーバーにない新しい曲があります</string>
+    <plurals name="notif_wanted_text">
+        <item quantity="one">%2$s に新しい曲が %1$d 曲ありません。タップして確認します。</item>
+        <item quantity="other">%2$s に新しい曲が %1$d 曲ありません。タップして確認します。</item>
+    </plurals>
+    <string name="tools_wanted_only_sync">のみ: %1$s</string>
+    <string name="tools_wanted_all_syncs">すべての同期</string>
+    <string name="review_open_wanted">%1$d 曲を「自分のサーバーにない曲」で開く</string>
+    <string name="settings_notify_wanted">自分のサーバーにない新しい曲</string>
+    <string name="settings_notify_wanted_desc">予定された同期が「自分のサーバーにない曲」リストに新しい曲を追加したとき。上の通知が必要です。</string>
     <string name="services_group_streaming">ストリーミング</string>
     <string name="services_group_servers">自分のサーバー</string>
     <string name="services_group_other">その他</string>
