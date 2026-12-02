@@ -245,6 +245,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         // Discover's pages of 1.18: not found until the release switch is on (Features).
         "releases" -> if (Features.v2) releasesTool(r) else notFound(r)
         "wanted" -> wantedPage(r)
+        "devicelogs" -> deviceLogsPage(r)
         "notfound" -> notFoundPage(r)
         "plex" -> plexPage(r, rest.drop(1))
         "concerts" -> if (Features.v2) concertsPage(r) else notFound(r)
@@ -285,6 +286,7 @@ private fun Web.toolsIndex(r: Web.Req) {
     tool("/connectors/csv", "File playlists", "Upload a playlist file to sync it anywhere; download the ones Trackhop saved.")
     tool("/tools/notfound", "Songs not found", "The songs your syncs could not find, on every service, each once: download them (CSV, M3U, text, JSON, Lidarr) or save them as a File playlist to sync anywhere.")
     tool("/tools/wanted", "Missing on my server", "The tracks of your playlists that your Navidrome, Jellyfin, Emby, Plex, Lyrion or Mopidy server does not have, each once: by album, tick what you got, download the list (CSV, M3U, text, Lidarr).")
+    tool("/tools/devicelogs", "Device logs", "The logs your Trackhop app sent to this server (Log › Send to my server), per phone, kept for a few days: read, download or delete them.")
     if (Features.v2) tool("/tools/records", "Records and merch", "The CDs, vinyl and cassettes of a playlist's artists on Discogs, the merch in their own shops, their official sites and shops, and searches on shops: plain links.")
     tool("/tools/myrecords", "My records", "Your Discogs collection, with what it is worth, and your wantlist, with the copies for sale; the collection's songs as a playlist.")
     if (Features.v2) tool("/tools/concerts", "Concerts", "The upcoming concerts of a playlist's artists in a country, from Ticketmaster and MusicBrainz, with links to the tickets.")

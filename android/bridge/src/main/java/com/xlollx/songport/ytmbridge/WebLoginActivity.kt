@@ -51,6 +51,8 @@ class WebLoginActivity : ComponentActivity() {
     /** The account this sign-in is for: "" for the one there has always been, "2", "3"… for an extra one (see [Slots]). */
     private var slot: String = Slots.PRIMARY
     private lateinit var notice: android.widget.TextView
+    /** "The WebView may be outdated": shown only after a failed sign-in on an old WebView; never blocks. */
+    private lateinit var oldNotice: android.widget.TextView
     private var seen: DataDome.Kind? = null
 
     // SoundCloud: what the page shows of its session. The first three are written from WebView threads.
@@ -75,16 +77,17 @@ class WebLoginActivity : ComponentActivity() {
             ACTION_ANGHAMI -> ANGHAMI
             ACTION_QOBUZ -> QOBUZ
             ACTION_GAANA -> GAANA
+            ACTION_TUNEFIND -> TUNEFIND
             else -> intent.getStringExtra(EXTRA_SERVICE) ?: SPOTIFY
         }
         // An extra account signs in inside its own WebView profile; SoundCloud serves one account.
-        slot = if (service == SOUNDCLOUD) Slots.PRIMARY else Slots.valid(intent.getStringExtra(Slots.EXTRA))
+        slot = if (service == SOUNDCLOUD || service == TUNEFIND) Slots.PRIMARY else Slots.valid(intent.getStringExtra(Slots.EXTRA))
         if (slot.isNotEmpty() && !Slots.supported()) {
             android.widget.Toast.makeText(this, Slots.UNSUPPORTED, android.widget.Toast.LENGTH_LONG).show()
             setResult(RESULT_CANCELED); finish(); return
         }
         // Deezer and SoundCloud came with a notice that names them: an acceptance of the older one does not cover them.
-        Disclaimer.require(this, if (service == DEEZER || service == SOUNDCLOUD || service == LIVEONE || service == ANGHAMI || service == QOBUZ || service == GAANA) Disclaimer.VERSION else 1) { setup() }
+        Disclaimer.require(this, if (service == DEEZER || service == SOUNDCLOUD || service == LIVEONE || service == ANGHAMI || service == QOBUZ || service == GAANA || service == TUNEFIND) Disclaimer.VERSION else 1) { setup() }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -123,6 +126,12 @@ class WebLoginActivity : ComponentActivity() {
             visibility = android.view.View.GONE
         }
         // The page sits in a frame so a sign-in popup (Facebook, Google, Apple ID) can open above it.
+        oldNotice = android.widget.TextView(this).apply {
+            textSize = 14f
+            setPadding(24, 16, 24, 16)
+            setBackgroundColor(0x33FFB300)
+            visibility = android.view.View.GONE
+        }
         frame = android.widget.FrameLayout(this).apply {
             layoutParams = android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         }
@@ -132,7 +141,7 @@ class WebLoginActivity : ComponentActivity() {
         // An extra account's page runs in that account's profile: set before anything loads.
         Slots.apply(web, service, slot)
         frame.addView(web)
-        root.addView(bar); root.addView(notice); root.addView(frame)
+        root.addView(bar); root.addView(notice); root.addView(oldNotice); root.addView(frame)
         setContentView(root)
         // Edge to edge: the bar would otherwise sit under the status bar, and the keyboard over the fields.
         BridgeInsets.fit(root)
@@ -222,6 +231,8 @@ class WebLoginActivity : ComponentActivity() {
                 if (service == APPLE) view.evaluateJavascript(
                     "(function(){try{return MusicKit.getInstance().developerToken||''}catch(e){return ''}})()"
                 ) { v -> AppleBridge.rememberDeveloperToken(applicationContext, v?.trim('"'), slot) }
+                // Spotify's "Oops! Something went wrong" and its like: with an old WebView, say it may be the cause.
+                if (WebViewAge.looksLikeSignInError(view.title)) webViewMayBeOld("error page \"${view.title.orEmpty().take(60)}\" on ${Uri.parse(url).host.orEmpty()}")
                 check()
             }
         }
@@ -291,6 +302,7 @@ class WebLoginActivity : ComponentActivity() {
             ANGHAMI -> AnghamiWebClient.LOGIN_URL
             QOBUZ -> QobuzWebClient.LOGIN_URL
             GAANA -> GaanaWebClient.LOGIN_URL
+            TUNEFIND -> TunefindWebClient.LOGIN_URL
             else -> SpotifyBridge.LOGIN_URL
         })
         // Sign-in overlays (Apple ID) do not navigate: poll the cookie jar while the screen is open.
@@ -427,6 +439,7 @@ class WebLoginActivity : ComponentActivity() {
 
     /** DONE without a session: said to the person (in words that name no app), and for SoundCloud, what was tried. */
     private fun noSession() {
+        webViewMayBeOld("Done without a session")
         if (service == SOUNDCLOUD) BridgeNet.log("soundcloud", noSessionReport())
         // Always a way out: a sign-in that cannot finish ("No Spotify account found" after Google, a
         // page whose Back only leads to redirects) must not keep the user on this screen.
@@ -435,6 +448,19 @@ class WebLoginActivity : ComponentActivity() {
             .setPositiveButton(R.string.bridge_login_stay, null)
             .setNegativeButton(R.string.bridge_login_leave) { _, _ -> setResult(RESULT_CANCELED); finish() }
             .show()
+    }
+
+    /** The sign-in went wrong ([what]): on a WebView below the threshold, the notice (tap: its Play page, when it has one) and a line in the log. */
+    private fun webViewMayBeOld(what: String) {
+        val wv = WebViewInfo.current() ?: return
+        if (!WebViewAge.showAfterFailure(wv.second, failed = true)) return
+        val shown = WebViewInfo.noticeFor(this) ?: return
+        BridgeNet.log(serviceName().lowercase(), "sign-in: $what, and the WebView is old (${wv.first} ${wv.second}, below ${WebViewAge.MIN_MAJOR})")
+        val open = shown.second
+        oldNotice.text = shown.first + if (open != null) "\n" + getString(R.string.webview_old_update) else ""
+        oldNotice.setOnClickListener(if (open != null) android.view.View.OnClickListener { open() } else null)
+        oldNotice.isClickable = open != null
+        oldNotice.visibility = android.view.View.VISIBLE
     }
 
     /** Which sources were tried, by name only: cookie names, hosts, header schemes and localStorage keys, never a value. */
@@ -480,6 +506,7 @@ class WebLoginActivity : ComponentActivity() {
         ANGHAMI -> AnghamiBridge.session(slot)
         QOBUZ -> QobuzBridge.session(slot)
         GAANA -> GaanaBridge.session(slot)
+        TUNEFIND -> TunefindBridge.session(slot)
         else -> null
     }
 
@@ -493,6 +520,7 @@ class WebLoginActivity : ComponentActivity() {
         ANGHAMI -> "Anghami"
         QOBUZ -> "Qobuz"
         GAANA -> "Gaana"
+        TUNEFIND -> "Tunefind"
         else -> "Spotify"
     }
 
@@ -514,6 +542,7 @@ class WebLoginActivity : ComponentActivity() {
         if (service == LIVEONE) return checkLiveOne()
         if (service == ANGHAMI || service == QOBUZ) return false
         if (service == GAANA) return checkGaana()
+        if (service == TUNEFIND) return checkTunefind()
         val origin = when (service) {
             APPLE -> "https://music.apple.com"
             DEEZER -> DeezerBridge.ORIGIN
@@ -736,6 +765,50 @@ class WebLoginActivity : ComponentActivity() {
     }
 
     /**
+     * Tunefind: the site's session is its cookies. Once the page is on tunefind.com (not a sign-in
+     * popup), the jar is kept and tried (`/api-request/me` must say the account is signed in);
+     * a visitor's cookies are refused, and the jar is tried again a few seconds later, not at every poll.
+     */
+    @Volatile private var tunefindTrying = false
+    private var tunefindLast = 0L
+    private fun checkTunefind(): Boolean {
+        if (done || tunefindTrying || popups.isNotEmpty() || !::web.isInitialized) return false
+        val host = runCatching { android.net.Uri.parse(web.url ?: "").host }.getOrNull().orEmpty()
+        if (host != "tunefind.com" && !host.endsWith(".tunefind.com")) return false
+        val now = System.currentTimeMillis()
+        if (now - tunefindLast < 6_000) return false
+        val jar = jar().getCookie(TunefindWebClient.SITE)
+        if (!TunefindWebClient.hasCookies(jar)) return false
+        tunefindLast = now
+        tunefindTrying = true
+        val app = applicationContext
+        thread {
+            // Tried with the jar as it is, before anything is kept: a visitor's cookies leave no session behind.
+            val trial = object : WebHost {
+                override fun cookies(): String? = jar
+                override fun account(): String? = null
+                override fun get(key: String): String? = null
+                override fun put(key: String, value: String?) {}
+                override val userAgent: String get() = BridgeUa.desktop(app)
+            }
+            val why = runCatching { TunefindWebClient(trial).probe() }
+            handler.post {
+                tunefindTrying = false
+                if (done || isFinishing) return@post
+                val account = why.getOrNull()
+                if (account != null) {
+                    done = true
+                    TunefindBridge.keep(app, jar!!, slot, account)
+                    BridgeNet.log("tunefind", "sign-in: session kept")
+                    setResult(RESULT_OK)
+                    finish()
+                }
+            }
+        }
+        return false
+    }
+
+    /**
      * Gaana: once signed in, the site names its session (`token=`) in the address of every signed
      * call to api.gaana.com, and keeps it in its storage (`uToken`). The first one seen either way
      * is tried (reading the playlists; the profile names the account) before the screen closes; one
@@ -903,6 +976,7 @@ class WebLoginActivity : ComponentActivity() {
         const val ACTION_ANGHAMI = "com.xlollx.songport.ytmbridge.ANGHAMI_LOGIN"
         const val ACTION_QOBUZ = "com.xlollx.songport.ytmbridge.QOBUZ_LOGIN"
         const val ACTION_GAANA = "com.xlollx.songport.ytmbridge.GAANA_LOGIN"
+        const val ACTION_TUNEFIND = "com.xlollx.songport.ytmbridge.TUNEFIND_LOGIN"
         const val EXTRA_SERVICE = "service"
         const val SPOTIFY = "spotify"
         const val APPLE = "apple"
@@ -912,6 +986,7 @@ class WebLoginActivity : ComponentActivity() {
         const val ANGHAMI = "anghami"
         const val QOBUZ = "qobuz"
         const val GAANA = "gaana"
+        const val TUNEFIND = "tunefind"
 
         /** The services whose players may call their API from a service worker, watched there too. */
         private val WATCHED_IN_WORKER = setOf(SOUNDCLOUD, ANGHAMI, QOBUZ, GAANA)
@@ -926,6 +1001,7 @@ class WebLoginActivity : ComponentActivity() {
                 ANGHAMI -> ACTION_ANGHAMI
                 QOBUZ -> ACTION_QOBUZ
                 GAANA -> ACTION_GAANA
+                TUNEFIND -> ACTION_TUNEFIND
                 else -> ACTION_SPOTIFY
             }).apply { if (slot.isNotEmpty()) putExtra(Slots.EXTRA, slot) }
     }

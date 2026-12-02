@@ -258,18 +258,21 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val focusAsked by ConnectorFocus.request.collectAsState()
     val keystoreTrouble = remember { com.xlollx.songport.data.TokenStore.unavailable(ctx) != null }
+    val oldWebView = remember { com.xlollx.songport.platform.WebViewInfo.outdated(ctx) != null }
     LaunchedEffect(focusAsked, providers) {
         val id = focusAsked ?: return@LaunchedEffect
         if (shown.none { it.id == id }) { query = ""; chipName = AccountChip.ALL.name }
         val index = providers.indexOfFirst { it.id == id }
         // Before the cards: the intro, the keystore's banner when shown, the search.
-        if (index >= 0) runCatching { listState.animateScrollToItem(index + 2 + if (keystoreTrouble) 1 else 0) }
+        if (index >= 0) runCatching { listState.animateScrollToItem(index + 2 + (if (keystoreTrouble) 1 else 0) + (if (oldWebView) 1 else 0)) }
         ConnectorFocus.request.value = null
     }
     LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp + LocalBottomBarInset.current), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item(key = "intro") { TrustBanner() }
         // The saved sign-ins could not be opened: said here, where every service would just look disconnected.
         if (keystoreTrouble) item(key = "keystore") { KeystoreBanner() }
+        // An old system WebView: a notice only (web sign-ins may fail on it), with the button to its Play page.
+        if (oldWebView) item(key = "webview-old") { WebViewOldNotice() }
         item(key = "search") {
             AccountsSearch(
                 query = query, onQuery = { query = it },
@@ -557,7 +560,7 @@ private fun ProviderCard(
                 Column(Modifier.weight(1f)) {
                     Text(
                         label + (if (!p.canWrite) " · " + stringResource(R.string.read_only) else "") +
-                            (if (p.alpha) " · " + stringResource(R.string.alpha) else if (p.beta) " · " + stringResource(R.string.beta) else ""),
+                            (if (p.experimental) " · " + stringResource(R.string.experimental) else if (p.alpha) " · " + stringResource(R.string.alpha) else if (p.beta) " · " + stringResource(R.string.beta) else ""),
                         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Text(
@@ -646,9 +649,9 @@ private fun ProviderCard(
             }
             if (connected && quotaUsed != null) QuotaCard(used = quotaUsed, sharedCredentials = !p.usesOwnCredentials(ctx), searches = searchesUsed)
             // Detto una volta, dove si sceglie di usarlo: meglio qui che come sorpresa a sync finita.
-            if (p.alpha || p.beta) {
+            if (p.experimental || p.alpha || p.beta) {
                 Spacer(Modifier.height(8.dp))
-                PageNote(stringResource(if (p.alpha) R.string.alpha_note else R.string.beta_note))
+                PageNote(stringResource(if (p.experimental) R.string.experimental_note else if (p.alpha) R.string.alpha_note else R.string.beta_note))
             }
             if (p.usesOwnCredentials(ctx)) {
                 Spacer(Modifier.height(8.dp))

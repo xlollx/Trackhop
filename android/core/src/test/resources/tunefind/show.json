@@ -1,0 +1,9 @@
+{"state": {"loaderData": {"routes/show.$id": {"apiData": {
+  "name": "Ember Harbor",
+  "children": [
+    {"name": "Season 1", "url": "/show/4242/season-1"},
+    {"name": "Season 2", "url": "https://www.tunefind.com/show/4242/season-2"},
+    {"name": "Elsewhere", "url": "/show/9999/season-1"},
+    {"name": "No address"}
+  ],
+  "songs": []}}}}}

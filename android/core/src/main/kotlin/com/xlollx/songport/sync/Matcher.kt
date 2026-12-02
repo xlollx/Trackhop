@@ -710,6 +710,8 @@ object Matcher {
             // Only a title that is then the source's own: "7 Rings" never becomes "Rings" for a song called so.
             for (t in titles) norm(c.track.copy(title = t)).takeIf { asPart(it.title, s.title) == asPart(s.title, it.title) }?.let { score = max(score, scoreN(s, it, plain)) }
         }
+        // "Only clean" / "Only explicit": nothing above lifts the other version back (policyFactor made it 0).
+        if (policy.versionOnly && otherVersion(c.track, policy)) return 0.0
         return score
     }
 
@@ -815,6 +817,23 @@ object Matcher {
         return (fa && b.isNotEmpty() && b.none { Translit.foreign(it) }) || (fb && a.isNotEmpty() && a.none { Translit.foreign(it) })
     }
 
+    private val CLEAN_WORDS = Regex("""[(\[][^)\]]*\b(clean|censored|edited)\b[^)\]]*[)\]]""", RegexOption.IGNORE_CASE)
+    private val EXPLICIT_WORDS = Regex("""[(\[][^)\]]*\b(explicit|uncensored|dirty)\b[^)\]]*[)\]]""", RegexOption.IGNORE_CASE)
+
+    /**
+     * Whether [t] is the explicit version: the service's own mark where it gives one, else what its
+     * title says in brackets ("(Clean)", "[Explicit]", "(Edited)"); null when nothing says.
+     */
+    fun explicitOf(t: Track): Boolean? = t.explicit ?: when {
+        EXPLICIT_WORDS.containsMatchIn(t.title) -> true
+        CLEAN_WORDS.containsMatchIn(t.title) -> false
+        else -> null
+    }
+
+    /** With "Only clean" / "Only explicit" ([MatchPolicy.versionOnly]): [t] is known to be the other version. */
+    fun otherVersion(t: Track, policy: MatchPolicy): Boolean =
+        policy.versionOnly && explicitOf(t)?.let { it != (policy.explicit > 0) } == true
+
     /**
      * Le preferenze della sync sopra le regole di base. Una preferenza (esplicito/pulito) e' un
      * fattore leggero: fa vincere il candidato giusto fra due, non scarta l'unico che c'e'. "Solo
@@ -822,7 +841,10 @@ object Matcher {
      */
     fun policyFactor(src: Track, cand: Track, policy: MatchPolicy): Double {
         var f = 1.0
-        if (policy.explicit != 0 && cand.explicit != null) {
+        if (policy.versionOnly) {
+            // "Only clean" / "Only explicit": the other version is never the match, however close.
+            if (otherVersion(cand, policy)) return 0.0
+        } else if (policy.explicit != 0 && cand.explicit != null) {
             val wantExplicit = policy.explicit > 0
             if (cand.explicit != wantExplicit) f *= 0.9
         }

@@ -104,12 +104,14 @@ F-Droid builds, Desktop and Docker (and, for the store apps on Google Play and A
 | | ✓ | ✓ | — | Official: Apple developer token (Apple's API cannot remove tracks) | All apps (not Desktop or Docker) |
 | **Amazon Music** | ✓ | ✓ | ✓ | Quick sign-in with your Amazon account (no public API) | GitHub, F-Droid · plugin |
 | **TIDAL** | ✓ | ✓ | ✓ | Official: your own free developer key | All builds |
+| **Audius** | ✓ | ✓ | ✓ | Official: "Log in with Audius" with your own free API key, no secret | All builds |
 | **Deezer** | ✓ | ✓ | ✓ | Quick sign-in with your Deezer account; a Family plan picks its profile | GitHub, F-Droid, Desktop, Docker · plugin |
 | | ✓ | ✓ | ✓ | Official (beta): only with an app id you already have; Trackhop has no Deezer app of its own and Deezer no longer creates new ones | All builds |
 | **LiveOne** | ✓ | ✓ | — | Quick sign-in (liked songs only, beta) | GitHub, F-Droid, Desktop, Docker · plugin |
 | **Navidrome / Subsonic** (Airsonic, Gonic, Ampache, LMS, Funkwhale) | ✓ | ✓ | ✓ | Your server's address and login | All builds |
 | **Jellyfin** | ✓ | ✓ | ✓ | Your server's address and login | All builds |
 | **Koel** (beta) | ✓ | ✓ | ✓ | Your server's address, your Koel email and the Subsonic API key from your Koel profile | All builds |
+| **Synology Audio Station** (experimental) | ✓ | ✓ | ✓ | Your NAS address with the DSM port, your DSM user name and password (no 2-step verification on that account) | All builds |
 | **Emby** (beta) | ✓ | ✓ | ✓ | Your server's address and login | All builds |
 | **Plex** | ✓ | ✓ | ✓ | Your server's address and token | All builds |
 | **Lyrion Music Server** (Logitech Media Server, beta) | ✓ | ✓ | ✓ | Your server's address (user and password if protected) | All builds |
@@ -465,6 +467,7 @@ The technical side of each connector (for a quick overview, see [Music services 
 | Amazon Music | complete, built in (GitHub/F-Droid) or via the [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) | Amazon sign-in on Amazon's page | nothing | Amazon's official Web API is a closed beta for approved partners, so the Bridge uses the web player's interface (library playlists, playlist rows with their entry ids, search, create, add, remove, rename, delete). Not an official API, may break without notice. |
 | TIDAL | complete | OAuth PKCE | `TIDAL_CLIENT_ID` | API v2 (JSON:API) still evolving; endpoints isolated in `TidalProvider.kt`. |
 | Deezer | beta; offered only with an app id (the build's or the user's) or to an account already added | OAuth implicit | `DEEZER_APP_ID` and an https redirect page (`docs/deezer-redirect.html`) | Trackhop has no Deezer app of its own and Deezer no longer creates new apps: without an app id the route is not offered, and Accounts › Add says why. Playlists read from Deezer carry no ISRC. Beta: limited real-world use. |
+| Audius | complete | OAuth PKCE (`api.audius.co/v1/oauth`, JSON token calls) | nothing in the build: the user's own API key (audius.co/settings › Developer Apps) and an https redirect (`docs/audius-redirect.html`) | Official API, `write` scope: playlists and favourites read and written; playlist writes replace the whole `playlist_contents` list. Few tracks carry an ISRC: matching by title and artist. Endpoints isolated in `AudiusProvider.kt`; none checked against the live service. |
 | LiveOne (web) | presets (liked songs): read and add, beta; GitHub/F-Droid, Docker and Desktop only | LiveOne's own page in the app (Docker/Desktop: paste the `slackerUser` entry) | nothing | No public API: the web player's backend, unofficial. Playlists of one's own need LiveOne's paid plan (not handled yet); no removal; stations play only in the US. |
 | Subsonic / Navidrome (Airsonic, Gonic, Ampache, LMS, Funkwhale) | complete | server URL, user, password (md5+salt token) | nothing | Starred tracks = likes. Ampache checks the token against the separate *Subsonic password* (or the API key) from *Preferences → Account*, not the account password; the app says so when Ampache refuses the login. |
 | Jellyfin | complete | server URL, user, password | nothing | Favourites supported. |
