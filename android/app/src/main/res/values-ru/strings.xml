@@ -4169,4 +4169,35 @@
     <string name="server_why_refused">соединение отклонено</string>
     <string name="server_why_unknown">адрес не найден</string>
     <string name="server_why_other">не удалось подключиться</string>
+
+    <!-- New sync › Listen on Alexa, and the guide: YouTube Music on Echo devices -->
+    <string name="new_sync_alexa">Слушать на Alexa</string>
+    <string name="new_sync_alexa_desc">Плейлист, скопированный в сервис, который играет ваша Echo, с названием, которое легко сказать</string>
+    <string name="alexa_title">Слушать на Alexa</string>
+    <string name="alexa_intro">Alexa не умеет играть YouTube Music и некоторые другие сервисы. Эта функция копирует плейлист в сервис, который она играет, под названием, которое легко сказать.</string>
+    <string name="alexa_from">Откуда</string>
+    <string name="alexa_playlist">Плейлист или понравившиеся треки</string>
+    <string name="alexa_to">Копировать в</string>
+    <string name="alexa_to_hint">Только сервисы, которые играет Alexa и которые вы уже подключили. Какие из них доступны на вашей Echo, зависит от страны: список в приложении Alexa, Настройки › Музыка и подкасты.</string>
+    <string name="alexa_name">Название на Echo</string>
+    <string name="alexa_name_hint">Короткое, без символов и эмодзи: именно это вы скажете.</string>
+    <string name="alexa_name_taken">В этом сервисе уже есть плейлист с таким названием. Выберите другое.</string>
+    <string name="alexa_name_symbols">Alexa может неверно понять символы, эмодзи или сокращения с точками.</string>
+    <string name="alexa_and">and</string>
+    <string name="alexa_name_fallback">My music</string>
+    <string name="alexa_preview">Предпросмотр</string>
+    <string name="alexa_create">Создать и запустить</string>
+    <string name="alexa_close">Закрыть</string>
+    <string name="alexa_preview_intro">Ничего не создаётся, пока вы не подтвердите. Будет сделано:</string>
+    <string name="alexa_preview_from">Прочитать «%1$s» из %2$s</string>
+    <string name="alexa_preview_to">Создать новый плейлист «%1$s» в %2$s</string>
+    <string name="alexa_preview_keeps">Обновлять каждый день, добавляя новые треки (ничего не удаляется). Это можно изменить в Синхронизациях.</string>
+    <string name="alexa_preview_say">Затем скажите Echo:</string>
+    <string name="alexa_phrase">Alexa, play the playlist %1$s on %2$s</string>
+    <string name="alexa_web_note">%1$s подключается через веб-страницу, а не официальный интерфейс: может перестать работать, если сайт изменится.</string>
+    <string name="alexa_done_started">«%1$s» создаётся. Она появится в Синхронизациях; длинный плейлист займёт несколько минут.</string>
+    <string name="alexa_done_link">Сначала один раз привяжите %1$s к Alexa в приложении Alexa (Настройки › Музыка и подкасты) и, если хотите, сделайте его сервисом по умолчанию.</string>
+    <string name="howto_alexa_title">YouTube Music на устройствах Echo</string>
+    <string name="howto_alexa_summary">Почему Alexa его не играет и как это обойти</string>
+    <string name="howto_alexa_body">У Alexa нет навыка YouTube Music, а YouTube Music не даёт Alexa доступа: это вопрос между двумя компаниями, Trackhop тут ничего не изменит. Вот что работает.\n# Лучше всего: тот же плейлист в сервисе, который играет Alexa\n• Alexa играет Spotify, Amazon Music, а в некоторых странах Apple Music и Deezer. Решает страна вашей Echo: список в приложении Alexa, Настройки › Музыка и подкасты.\n• В Trackhop: Синхронизации › Новая синхронизация › Слушать на Alexa. Выберите плейлист (или понравившиеся треки), сервис и название, которое легко сказать. Сначала будет предпросмотр.\n• В приложении Alexa один раз привяжите этот сервис и, если хотите, сделайте его музыкальным сервисом по умолчанию.\n• Потом скажите: «Alexa, play the playlist &lt;название&gt; on Spotify.» (по-английски: Alexa не работает на русском).\n# Без другого сервиса: Bluetooth\n• Скажите «Alexa, pair Bluetooth» и выберите Echo в списке Bluetooth телефона. В следующий раз: «Alexa, connect my phone».\n• Включайте музыку в приложении YouTube Music: телефон — плеер, Echo — колонка. Alexa в основном умеет только менять громкость; что играет, решается на телефоне.\n• При желании рутина Alexa может запускать сопряжение или задавать громкость.\n# Лучше избегать\nИнструменты, которые скачивают или извлекают звук с YouTube, и неофициальные навыки Alexa, просящие вход в Google, нарушают правила YouTube и могут подвергнуть риску ваш аккаунт. Trackhop их не использует.</string>
 </resources>

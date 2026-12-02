@@ -3923,4 +3923,35 @@
     <string name="server_why_refused">conexão recusada</string>
     <string name="server_why_unknown">endereço não encontrado</string>
     <string name="server_why_other">não foi possível conectar</string>
+
+    <!-- New sync › Listen on Alexa, and the guide: YouTube Music on Echo devices -->
+    <string name="new_sync_alexa">Ouvir na Alexa</string>
+    <string name="new_sync_alexa_desc">Uma playlist copiada para um serviço que seu Echo toca, com um nome fácil de falar</string>
+    <string name="alexa_title">Ouvir na Alexa</string>
+    <string name="alexa_intro">A Alexa não toca YouTube Music nem alguns outros serviços. Isto copia uma playlist para um que ela toca, com um nome fácil de falar.</string>
+    <string name="alexa_from">De</string>
+    <string name="alexa_playlist">Playlist ou músicas curtidas</string>
+    <string name="alexa_to">Copiar para</string>
+    <string name="alexa_to_hint">Só serviços que a Alexa toca e que você já conectou. Quais seu Echo oferece depende do país: o app Alexa lista em Configurações › Música e podcasts.</string>
+    <string name="alexa_name">Nome no Echo</string>
+    <string name="alexa_name_hint">Curto, sem símbolos nem emoji: é o que você vai falar.</string>
+    <string name="alexa_name_taken">Esse serviço já tem uma playlist com esse nome. Escolha outro.</string>
+    <string name="alexa_name_symbols">A Alexa pode entender mal símbolos, emoji ou siglas com pontos.</string>
+    <string name="alexa_and">e</string>
+    <string name="alexa_name_fallback">Minha música</string>
+    <string name="alexa_preview">Prévia</string>
+    <string name="alexa_create">Criar e iniciar</string>
+    <string name="alexa_close">Fechar</string>
+    <string name="alexa_preview_intro">Nada é criado até você confirmar. Isto será feito:</string>
+    <string name="alexa_preview_from">Ler “%1$s” de %2$s</string>
+    <string name="alexa_preview_to">Criar uma playlist nova “%1$s” em %2$s</string>
+    <string name="alexa_preview_keeps">Atualizá-la todo dia, adicionando músicas novas (nada é removido). Você pode mudar isso em Syncs.</string>
+    <string name="alexa_preview_say">Depois diga ao seu Echo:</string>
+    <string name="alexa_phrase">Alexa, toque a playlist %1$s no %2$s</string>
+    <string name="alexa_web_note">%1$s é acessado pela página web, não por uma interface oficial: pode parar de funcionar se o site mudar.</string>
+    <string name="alexa_done_started">“%1$s” está sendo criada. Ela fica em Syncs; uma playlist longa leva alguns minutos.</string>
+    <string name="alexa_done_link">Primeiro vincule %1$s à Alexa, uma vez, no app Alexa (Configurações › Música e podcasts) e, se quiser, defina como serviço padrão.</string>
+    <string name="howto_alexa_title">YouTube Music nos Echo</string>
+    <string name="howto_alexa_summary">Por que a Alexa não toca e como contornar</string>
+    <string name="howto_alexa_body">A Alexa não tem skill do YouTube Music, e o YouTube Music não oferece à Alexa nenhuma entrada: isso é entre as duas empresas e o Trackhop não pode mudar. O que funciona está abaixo.\n# O melhor: a mesma playlist em um serviço que a Alexa toca\n• A Alexa toca Spotify, Amazon Music e, em alguns países, Apple Music e Deezer. Depende do país do seu Echo: o app Alexa lista em Configurações › Música e podcasts.\n• No Trackhop: Syncs › Nova sync › Ouvir na Alexa. Escolha a playlist (ou suas músicas curtidas), o serviço e um nome fácil de falar. Antes há uma prévia.\n• No app Alexa, vincule esse serviço uma vez e, se quiser, defina como serviço de música padrão.\n• Depois diga: “Alexa, toque a playlist &lt;nome&gt; no Spotify.”\n# Sem outro serviço: Bluetooth\n• Diga “Alexa, emparelhar Bluetooth” e escolha o Echo na lista Bluetooth do celular. Nas próximas vezes: “Alexa, conectar meu telefone”.\n• Toque no app YouTube Music: o celular é o player e o Echo a caixa de som. A Alexa quase só consegue mudar o volume; o que toca é feito no celular.\n• Se quiser, uma rotina da Alexa pode iniciar o emparelhamento ou ajustar o volume.\n# Melhor evitar\nFerramentas que baixam ou extraem áudio do YouTube e skills não oficiais da Alexa que pedem seu login do Google violam as regras do YouTube e podem colocar sua conta em risco. O Trackhop não as usa.</string>
 </resources>

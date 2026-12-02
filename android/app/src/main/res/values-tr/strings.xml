@@ -3913,4 +3913,35 @@
     <string name="server_why_refused">bağlantı reddedildi</string>
     <string name="server_why_unknown">adres bulunamadı</string>
     <string name="server_why_other">bağlanılamadı</string>
+
+    <!-- New sync › Listen on Alexa, and the guide: YouTube Music on Echo devices -->
+    <string name="new_sync_alexa">Alexa\'da dinle</string>
+    <string name="new_sync_alexa_desc">Echo\'nuzun çaldığı bir hizmete, söylemesi kolay bir adla kopyalanan çalma listesi</string>
+    <string name="alexa_title">Alexa\'da dinle</string>
+    <string name="alexa_intro">Alexa, YouTube Music\'i ve bazı diğer hizmetleri çalamaz. Bu, bir çalma listesini Alexa\'nın çalabildiği bir hizmete, söylemesi kolay bir adla kopyalar.</string>
+    <string name="alexa_from">Kaynak</string>
+    <string name="alexa_playlist">Çalma listesi veya beğenilen şarkılar</string>
+    <string name="alexa_to">Şuraya kopyala</string>
+    <string name="alexa_to_hint">Yalnızca Alexa\'nın çaldığı ve zaten bağladığınız hizmetler. Echo\'nuzda hangilerinin olduğu ülkeye bağlıdır: Alexa uygulamasında Ayarlar › Müzik ve Podcast\'ler altında listelenir.</string>
+    <string name="alexa_name">Echo\'daki ad</string>
+    <string name="alexa_name_hint">Kısa, sembolsüz ve emojisiz: söyleyeceğiniz budur.</string>
+    <string name="alexa_name_taken">Bu hizmette aynı adlı bir çalma listesi zaten var. Başka bir ad seçin.</string>
+    <string name="alexa_name_symbols">Alexa semboller, emojiler veya noktalı kısaltmaları yanlış anlayabilir.</string>
+    <string name="alexa_and">and</string>
+    <string name="alexa_name_fallback">My music</string>
+    <string name="alexa_preview">Önizleme</string>
+    <string name="alexa_create">Oluştur ve başlat</string>
+    <string name="alexa_close">Kapat</string>
+    <string name="alexa_preview_intro">Onaylamadan hiçbir şey oluşturulmaz. Şunlar yapılacak:</string>
+    <string name="alexa_preview_from">“%1$s” listesini %2$s hizmetinden oku</string>
+    <string name="alexa_preview_to">%2$s üzerinde yeni “%1$s” çalma listesi oluştur</string>
+    <string name="alexa_preview_keeps">Her gün güncelle, yeni şarkıları ekle (hiçbir şey silinmez). Bunu Eşitlemeler\'den değiştirebilirsiniz.</string>
+    <string name="alexa_preview_say">Sonra Echo\'nuza şunu söyleyin:</string>
+    <string name="alexa_phrase">Alexa, play the playlist %1$s on %2$s</string>
+    <string name="alexa_web_note">%1$s resmî bir arayüzle değil, web sayfası üzerinden erişilir: site değişirse çalışmayı bırakabilir.</string>
+    <string name="alexa_done_started">“%1$s” oluşturuluyor. Eşitlemeler\'de görünür; uzun bir liste birkaç dakika sürer.</string>
+    <string name="alexa_done_link">Önce %1$s hizmetini Alexa uygulamasında (Ayarlar › Müzik ve Podcast\'ler) bir kez Alexa\'ya bağlayın ve isterseniz varsayılan hizmet yapın.</string>
+    <string name="howto_alexa_title">Echo cihazlarında YouTube Music</string>
+    <string name="howto_alexa_summary">Alexa neden çalmıyor ve kolay çözümler</string>
+    <string name="howto_alexa_body">Alexa\'nın YouTube Music becerisi yok ve YouTube Music de Alexa\'ya kapı açmıyor: bu iki şirketin arasında, Trackhop değiştiremez. Çalışan yollar aşağıda.\n# En iyisi: aynı çalma listesi, Alexa\'nın çaldığı bir hizmette\n• Alexa Spotify\'ı, Amazon Music\'i ve bazı ülkelerde Apple Music ile Deezer\'ı çalar. Echo\'nuzun ülkesi belirler: Alexa uygulamasında Ayarlar › Müzik ve Podcast\'ler altında listelenir.\n• Trackhop\'ta: Eşitlemeler › Yeni eşitleme › Alexa\'da dinle. Çalma listesini (veya beğenilen şarkıları), hizmeti ve söylemesi kolay bir adı seçin. Önce bir önizleme gelir.\n• Alexa uygulamasında bu hizmeti bir kez bağlayın ve isterseniz varsayılan müzik hizmeti yapın.\n• Sonra şunu söyleyin: “Alexa, play the playlist &lt;ad&gt; on Spotify.” (İngilizce, çünkü Alexa Türkçe çalışmıyor).\n# Başka hizmet olmadan: Bluetooth\n• “Alexa, pair Bluetooth” deyin ve telefonun Bluetooth listesinden Echo\'yu seçin. Sonraki sefer: “Alexa, connect my phone”.\n• YouTube Music uygulamasında çalın: telefon oynatıcı, Echo hoparlör olur. Alexa çoğunlukla yalnızca sesi ayarlayabilir; ne çalacağı telefondan seçilir.\n• İsterseniz bir Alexa rutini eşleştirmeyi başlatabilir veya sesi ayarlayabilir.\n# Kaçınmak daha iyi\nYouTube\'dan ses indiren veya çıkaran araçlar ve Google girişinizi isteyen resmî olmayan Alexa becerileri YouTube kurallarını ihlal eder ve hesabınızı riske atabilir. Trackhop bunları kullanmaz.</string>
 </resources>
