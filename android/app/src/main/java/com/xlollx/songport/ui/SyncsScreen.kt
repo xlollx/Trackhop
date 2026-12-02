@@ -2917,6 +2917,11 @@ fun SyncEditorScreen(
                             FilterChip(selected = policy.explicit == v, onClick = { policy = policy.copy(explicit = v) }, label = { Text(stringResource(res)) })
                         }
                     }
+                    // "Only clean" / "Only explicit": the preference above made a rule (MatchPolicy.explicitOnly).
+                    if (policy.explicit != 0) SwitchRow(
+                        stringResource(R.string.policy_explicit_only), stringResource(R.string.policy_explicit_only_desc), policy.explicitOnly,
+                        modifier = Modifier.testTag("policy_explicit_only"),
+                    ) { policy = policy.copy(explicitOnly = it) }
                     SwitchRow(stringResource(R.string.policy_same_album), stringResource(R.string.policy_same_album_desc), policy.sameAlbum, help = { HelpButton(Helps.sameAlbum) }) { policy = policy.copy(sameAlbum = it) }
                     SwitchRow(stringResource(R.string.policy_studio), stringResource(R.string.policy_studio_desc), policy.studioOnly) { policy = policy.copy(studioOnly = it) }
                     // #81: artists each service writes otherwise (周杰倫, Jay Chou): title, length and album decide.

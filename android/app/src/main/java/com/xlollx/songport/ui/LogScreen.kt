@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.FilledTonalButton
@@ -66,7 +67,9 @@ import androidx.compose.ui.unit.dp
 import com.xlollx.songport.Notifications
 import com.xlollx.songport.R
 import com.xlollx.songport.data.Diagnostics
+import com.xlollx.songport.data.Store
 import com.xlollx.songport.data.StoreData
+import com.xlollx.songport.platform.env
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.providers.LocalFilesProvider
@@ -110,6 +113,8 @@ private fun LogList(data: StoreData, snackbar: SnackbarHostState, onResolve: (St
     }
     val ctx = LocalContext.current
     var exportOpen by rememberSaveable { mutableStateOf(false) }
+    val coordinated = remember { runCatching { com.xlollx.songport.sync.ServerLocks.config(ctx.env) }.getOrNull() != null }
+    var sending by remember { mutableStateOf(false) }
     // The export runs in this screen's scope: the dialog's own ends when it closes, and with it the export.
     val exportScope = rememberCoroutineScope()
     if (exportOpen) ExportLogDialog(onDismiss = { exportOpen = false }, onPick = { span ->
@@ -154,6 +159,30 @@ private fun LogList(data: StoreData, snackbar: SnackbarHostState, onResolve: (St
                 // The whole log, or the part of it a time span holds, as a text file: nothing cut.
                 LogAction(Icons.Filled.SaveAlt, stringResource(R.string.diag_export)) { exportOpen = true }
                 if (data.settings.developerOptions) LogAction(Icons.Filled.Share, stringResource(R.string.diag_share)) { shareOpen = true }
+                // The same cleaned report to the Trackhop server of "Coordinate with my server": only where that is set up.
+                if (coordinated) LogAction(Icons.Filled.CloudUpload, stringResource(if (sending) R.string.log_send_server_sending else R.string.log_send_server)) {
+                    if (!sending) {
+                        sending = true
+                        exportScope.launch {
+                            val result = withContext(Dispatchers.IO) {
+                                com.xlollx.songport.sync.LogsToServer.now(ctx.env, Diagnostics.report(ctx, logLines = com.xlollx.songport.sync.LogsToServer.LINES, sinceMs = System.currentTimeMillis() - com.xlollx.songport.sync.LogsToServer.SPAN_MS), android.os.Build.MODEL.orEmpty())
+                            }
+                            sending = false
+                            snackbar.showSnackbar(when (result) {
+                                is com.xlollx.songport.sync.LogsToServer.Result.Sent -> ctx.getString(R.string.log_send_server_done)
+                                is com.xlollx.songport.sync.LogsToServer.Result.Failed -> ctx.getString(R.string.log_send_server_failed, result.why)
+                                null -> ctx.getString(R.string.log_send_server_failed, "-")
+                            })
+                        }
+                    }
+                }
+            }
+            if (coordinated) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.log_send_server_auto), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.log_send_server_auto_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                androidx.compose.material3.Switch(checked = data.settings.logsToServer, onCheckedChange = { on -> Store.get(ctx).updateSettings { it.copy(logsToServer = on) } })
             }
         }
         items(data.reports, key = { it.id }) { r -> ReportRow(r, data.jobs.firstOrNull { it.id == r.jobId }, snackbar, onResolve) }

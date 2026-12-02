@@ -18,10 +18,12 @@ description (architecture, matching, services and their limits) stays in the
 - [SoundCloud](soundcloud): a public SoundCloud set or likes page as the source of a sync, no account needed, or your own account.
 - [NetEase Cloud Music and QQ Music](netease-qq-music): a public 网易云音乐 or QQ音乐 playlist as the source of a sync, from its link, no Chinese account needed ([中文](netease-qq-music-zh)).
 - [JioSaavn](jiosaavn): a public JioSaavn playlist, album or song as the source of a sync, from its link, no account needed.
+- [Tunefind](tunefind): the songs of a TV episode, season, film or game from its Tunefind link, plus your favourites and new songs of titles you follow.
 - [Gaana](gaana): your Gaana playlists and favourite songs with a quick sign-in (alpha), or a public Gaana playlist as the source of a sync, from its link.
 - [KKBOX](kkbox): a public KKBOX playlist or chart as the source of a sync, from its link, with your own free Open API key (catalogue only).
 - [Favourites, labels and tags](organise-syncs): star, colour, tag and arrange your syncs; card sizes, tiles, tablets.
 - [Notifications on Telegram, ntfy, Discord and more](notification-channels): a message when a sync changes something or fails.
+- [YouTube Music on Echo devices](youtube-music-on-alexa): why Alexa can't play it, the same playlist on Spotify or Amazon Music with Trackhop, or Bluetooth ([Italiano](youtube-music-su-alexa)).
 - [Troubleshooting](troubleshooting): the errors people actually meet, and what to do about each.
 - [YouTube Music with your own Google key](youtube-google-key): the free key for the official YouTube route, every click, and every Google error fixed.
 - [Is it safe?](security): every download checked on VirusTotal, the files' SHA-256 and how Trackhop is built.

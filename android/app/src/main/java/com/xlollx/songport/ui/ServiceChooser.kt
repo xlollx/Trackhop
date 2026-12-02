@@ -242,7 +242,7 @@ private fun FamilyRow(f: ServiceCatalog.Family, role: Role, taken: (MusicProvide
         else -> listOfNotNull(
             f.lead.route?.let { stringResource(if (it == MusicProvider.Route.EASY) R.string.route_easy else R.string.route_official) },
             stringResource(R.string.read_only).takeIf { !f.lead.canWrite },
-            if (f.lead.alpha) stringResource(R.string.alpha) else if (f.lead.beta) stringResource(R.string.beta) else null,
+            if (f.lead.experimental) stringResource(R.string.experimental) else if (f.lead.alpha) stringResource(R.string.alpha) else if (f.lead.beta) stringResource(R.string.beta) else null,
         ).joinToString(" · ")
     }
     Row(
@@ -294,7 +294,7 @@ private fun RoutesPage(chosen: ServiceCatalog.Family, role: Role, taken: (MusicP
                         StatusPill(stringResource(if (r == MusicProvider.Route.EASY) R.string.route_easy else R.string.route_official), if (r == MusicProvider.Route.EASY) Tone.Ok else Tone.Accent, Icons.Filled.Lock)
                     } ?: Text(s.displayName, style = MaterialTheme.typography.bodyLarge)
                     if (!s.canWrite) Text(stringResource(R.string.read_only), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (s.alpha || s.beta) Text(stringResource(if (s.alpha) R.string.alpha else R.string.beta), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (s.experimental || s.alpha || s.beta) Text(stringResource(if (s.experimental) R.string.experimental else if (s.alpha) R.string.alpha else R.string.beta), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (isTaken) Text(stringResource(R.string.connected), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 s.routeNoteRes?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }

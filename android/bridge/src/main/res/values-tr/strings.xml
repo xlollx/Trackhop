@@ -35,4 +35,6 @@
     <string name="bridge_setlist_add">Bir çalma listesine ekle</string>
     <string name="bridge_setlist_make">Çalma listesi oluştur</string>
     <string name="bridge_setlist_cancel">İptal</string>
+    <string name="webview_old_notice">Android System WebView/Chrome eski olabilir (sürüm %1$s). Güncelleyene kadar bazı web girişleri çalışmayabilir.</string>
+    <string name="webview_old_update">Play Store\'da güncelle</string>
 </resources>
