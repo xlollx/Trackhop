@@ -8,7 +8,7 @@ description: Move your Gaana playlists and favourite songs to Spotify, YouTube M
 Gaana has no official interface for apps like Trackhop, so Trackhop talks to gaana.com the way its
 own pages do. There are two ways in:
 
-- **Quick sign-in** (alpha): your own playlists and your favourite songs, read and written. Gaana
+- **Quick sign-in** (experimental): your own playlists and your favourite songs, read and written. Gaana
   can be the source or the destination of a sync with Spotify, YouTube Music, Apple Music, Amazon
   Music, TIDAL, Deezer, Navidrome, Jellyfin, Plex or a playlist file.
 - **A public playlist link**, with no Gaana account: read-only, as the source of a sync.
@@ -46,7 +46,7 @@ source of a new sync and paste the link in the next step.
 
 ## What to expect
 
-- **Alpha.** The sign-in and the writing are new and Gaana's site can change at any time.
+- **Experimental.** The sign-in and the writing are new and Gaana's site can change at any time.
 - **Matching** is exact where it can be: Gaana gives each song's ISRC, the recording's own code,
   which Spotify, Apple Music, Deezer and TIDAL know too. Towards Gaana, Trackhop searches by title
   and artist and takes the result with the same ISRC; without one it compares title and artists,

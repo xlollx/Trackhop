@@ -4,7 +4,7 @@ title: Libre.fm loved tracks to Spotify, YouTube Music or any service
 description: Use the loved and recent tracks of a Libre.fm profile as the source of a sync, and love tracks on Libre.fm from any service, with Trackhop. No key needed. Free and open source.
 ---
 
-# Libre.fm (beta)
+# Libre.fm (preview)
 
 [Libre.fm](https://libre.fm) is the free, open scrobbling service that runs GNU FM. It speaks the same
 Audioscrobbler 2.0 API as Last.fm, so Trackhop reads it with the same code, at `https://libre.fm/2.0/`.
@@ -36,7 +36,7 @@ that only says the client is Trackhop.
 
 - Libre.fm and a GNU FM server of your own share the API; only Libre.fm itself is offered here.
 - Tracks are matched by title and artists (no ISRC); a loved track with a MusicBrainz id keeps it.
-- It is marked **beta**: written on the documented API and tested against sample answers, not yet
+- It is marked **preview**: written on the documented API and tested against sample answers, not yet
   against many real accounts. If something does not behave as written here,
   [report it](reporting-a-problem).
 

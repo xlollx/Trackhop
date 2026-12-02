@@ -27,11 +27,11 @@ It adds:
 - **Amazon Music**, which has no open API at all.
 - **Spotify** and **Apple Music** sign-in without creating a developer app or paying for the Apple
   Developer Program (the official routes stay available in Trackhop).
-- **Deezer** sign-in (alpha) for people who cannot create a Deezer developer app, now that Deezer no
+- **Deezer** sign-in (experimental) for people who cannot create a Deezer developer app, now that Deezer no
   longer registers new ones (the official route stays available in Trackhop).
-- **SoundCloud** with your account (beta): your sets and liked tracks as sources and destinations,
+- **SoundCloud** with your account (preview): your sets and liked tracks as sources and destinations,
   and public SoundCloud links.
-- **LiveOne**, **Anghami** and **Qobuz** sign-in (beta), which have no official route in Trackhop.
+- **LiveOne**, **Anghami** and **Qobuz** sign-in (preview), which have no official route in Trackhop.
 - The public **NetEase Cloud Music**, **QQ Music** and **Anghami** playlist links, and the songs of
   **TikTok** videos: the store builds reach those pages only through the plugin.
 

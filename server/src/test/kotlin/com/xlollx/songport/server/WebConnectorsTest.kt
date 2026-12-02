@@ -423,16 +423,16 @@ class WebConnectorsTest {
             )
 
             // "Which service?": each web route says it is unofficial, and how far along it is.
-            for ((id, stage) in listOf("spotify_bridge" to "alpha", "deezer_bridge" to "alpha", "gaana_web" to "alpha")) {
-                assertTrue(id, get("/connectors/add?service=$id").body().contains("""<span class="badge">unofficial</span> <span class="alpha">$stage</span>"""))
+            for (id in listOf("spotify_bridge", "deezer_bridge", "gaana_web")) {
+                assertTrue(id, get("/connectors/add?service=$id").body().contains("""<span class="badge">unofficial</span> <span class="alpha">experimental</span>"""))
             }
-            assertTrue(get("/connectors/add?service=qobuz_web").body().contains("""<span class="badge">unofficial</span> <span class="badge">beta</span>"""))
+            assertTrue(get("/connectors/add?service=qobuz_web").body().contains("""<span class="badge">unofficial</span> <span class="badge">preview</span>"""))
 
             val sp = get("/connectors/spotify_bridge").body()
             assertTrue(sp.contains("Cookies of open.spotify.com"))
             assertTrue(sp.contains("<code>sp_dc</code>"))
             assertTrue(sp.contains("<b>Application</b>"))
-            assertTrue(sp.contains("""<span class="badge">unofficial</span> <span class="alpha">alpha</span>"""))
+            assertTrue(sp.contains("""<span class="badge">unofficial</span> <span class="alpha">experimental</span>"""))
             assertTrue(sp.contains("""action="/connectors/spotify_bridge/connect""""))
             val dz = get("/connectors/deezer_bridge").body()
             assertTrue(dz.contains("Cookies of www.deezer.com"))

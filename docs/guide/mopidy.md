@@ -4,7 +4,7 @@ title: Mopidy playlist sync
 description: Keep the playlists of your Mopidy server in sync with Spotify, YouTube Music, Apple Music, TIDAL, Deezer, Navidrome or Jellyfin, with Trackhop. Free and open source, no account.
 ---
 
-# Mopidy (beta)
+# Mopidy (preview)
 
 [Mopidy](https://mopidy.com) is a music server that plays your files and more, often on a Raspberry
 Pi. Trackhop reads and writes its **playlists**, as a source and as a destination, matched against
@@ -56,7 +56,7 @@ On the [server](docker) page it is the same form, under **Services**.
   other extension you installed. Scan your files first (`mopidy local scan`). No ISRC is listed, so
   there is no exact match by code.
 - A playlist is saved whole after each change, so do not edit it from another app while a sync runs.
-- It is marked **beta**: written on the documented API and tested against a stand-in server. If
+- It is marked **preview**: written on the documented API and tested against a stand-in server. If
   something does not behave as written here, [report it](reporting-a-problem).
 
 ## When it fails

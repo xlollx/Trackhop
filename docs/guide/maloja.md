@@ -4,7 +4,7 @@ title: Maloja scrobbles as a source for your playlists
 description: Use the scrobbles and most played tracks of your own Maloja server as the source of a sync with Trackhop, with a home and an away address. Free and open source.
 ---
 
-# Maloja (beta)
+# Maloja (preview)
 
 [Maloja](https://github.com/krateng/maloja) is a self-hosted scrobble server: your listening history
 on your own machine. Trackhop reads it as a **source**: your latest scrobbles and your most played
@@ -39,7 +39,7 @@ Trackhop only talks to the server you enter, through Maloja's documented native 
   your players, not something Trackhop does for you yet.
 - Maloja has no track ids: songs are matched by title and artists, plus the album and length when it
   has them.
-- It is marked **beta**: written on the documented API and tested against sample answers. If
+- It is marked **preview**: written on the documented API and tested against sample answers. If
   something does not behave as written here, [report it](reporting-a-problem).
 
 ## When it fails

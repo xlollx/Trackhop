@@ -4,7 +4,7 @@ title: KKBOX playlists and charts as a source for your playlists
 description: Use a public KKBOX playlist or chart, from a pasted link, as the source of a sync with Trackhop, with your own free KKBOX Open API key. Catalogue only. Free and open source.
 ---
 
-# KKBOX (catalogue only, beta)
+# KKBOX (catalogue only, preview)
 
 [KKBOX](https://www.kkbox.com) is the music service of Taiwan, Hong Kong, Singapore, Malaysia and
 Japan. Trackhop reads its **public playlists and charts** as the source of a sync, from a pasted link
@@ -50,7 +50,7 @@ public web pages are behind a bot check, so they are not read: the API is the wa
 - The **Taiwan catalogue** is read (KKBOX's home territory); a song only licensed elsewhere is still
   listed, and may end up in the review.
 - Long playlists are read 500 songs a call, up to 10,000.
-- It is marked **beta**: written on the documented API and tested against sample answers, not yet
+- It is marked **preview**: written on the documented API and tested against sample answers, not yet
   against many real keys. If something does not behave as written here,
   [report it](reporting-a-problem).
 

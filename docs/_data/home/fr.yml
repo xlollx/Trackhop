@@ -87,7 +87,7 @@ one6_href: "/guide/shazam"
 one_more: "Comment ça marche"
 shots_alt: Les syncs et leurs chiffres, une nouvelle sync, un titre partagé ajouté à une playlist, la compatibilité de deux playlists, une affiche de playlist, des titres injouables et leurs remplaçants
 works_title: Compatible avec
-works_intro: "Les services marqués bêta fonctionnent et suivent l’API documentée de chaque service, mais ont été moins utilisés en conditions réelles : tes retours sont les bienvenus."
+works_intro: "Les services marqués aperçu fonctionnent et suivent l’API documentée de chaque service, mais ont été moins utilisés en conditions réelles : tes retours sont les bienvenus."
 group_streaming: Services de streaming
 group_server: Ton propre serveur
 group_sources: Sources et fichiers

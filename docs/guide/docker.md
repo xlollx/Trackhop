@@ -6,7 +6,7 @@ bridge: false
 > **Beta.** The server works for everyday use (it has run scheduled syncs for days) but is still
 > young: pages and settings can change between releases. Keep a copy of the data volume (or save the
 > set-up from *Tools › Backup & restore*) and [report](reporting-a-problem) what goes wrong. The
-> unofficial connectors below stay an alpha.
+> unofficial connectors below stay experimental.
 
 The same sync engine as the Android app, running on a home server, a NAS or a small VPS, with a
 web page to connect services, create syncs and see how they went. Scheduled syncs run there,
@@ -114,24 +114,24 @@ playlist files. Back that folder up and you have backed up Trackhop.
 | Spotify | yes | Your own key from developer.spotify.com |
 | YouTube | yes | Your own Google OAuth client (with its secret): [step by step](youtube-google-key), or [guided in Google Cloud Shell](https://console.cloud.google.com/?cloudshell=true&cloudshell_git_repo=https://github.com/xlollx/trackhop&cloudshell_tutorial=cloudshell/youtube-google-key.md&cloudshell_workspace=cloudshell) |
 | TIDAL | yes | Your own key from developer.tidal.com |
-| iBroadcast (beta) | yes | Your own app (*Apps › developer* on media.ibroadcast.com): its client ID, with the redirect shown in the page. Nothing is shared, no secret is kept |
-| Deezer | yes (beta) | Your own app, and an `https` address |
-| Navidrome / Subsonic, Jellyfin, Emby (beta), Plex | yes | The server's address and your login |
-| Koel (beta) | yes | The server's address, your Koel email and the Subsonic API key from your Koel profile (*Profile › Subsonic*), not your Koel password |
-| Funkwhale (beta) | yes | The pod's address, your username and the Subsonic password from *Settings › Subsonic*, not your account password |
+| iBroadcast (preview) | yes | Your own app (*Apps › developer* on media.ibroadcast.com): its client ID, with the redirect shown in the page. Nothing is shared, no secret is kept |
+| Deezer | yes (preview) | Your own app, and an `https` address |
+| Navidrome / Subsonic, Jellyfin, Emby (preview), Plex | yes | The server's address and your login |
+| Koel (preview) | yes | The server's address, your Koel email and the Subsonic API key from your Koel profile (*Profile › Subsonic*), not your Koel password |
+| Funkwhale (preview) | yes | The pod's address, your username and the Subsonic password from *Settings › Subsonic*, not your account password |
 | Synology Audio Station (experimental) | yes | Your NAS address with the DSM port and your DSM login; no 2-step verification on that account. [More](synology-audio-station) |
 | Last.fm | yes, as a source; Loved tracks also as a target | Your user name; to love tracks, your password once (only the session Last.fm gives back is kept) and `LASTFM_SHARED_SECRET` |
 | ListenBrainz | yes, as a source | Your user name |
 | SoundCloud | yes, as a source (unofficial) | Nothing: pick it as the source of a new sync and paste a public set or likes link. [More](soundcloud) |
 | NetEase Cloud Music, QQ Music, Anghami | yes, as sources (unofficial) | Nothing: pick one as the source of a new sync and paste a public playlist link. [More](netease-qq-music) |
 | JioSaavn | yes, as a source (unofficial) | Nothing: pick it as the source of a new sync and paste a public playlist, album or song link |
-| Gaana | yes (unofficial, alpha) | Paste the session of a browser signed in to gaana.com, see [below](#gaana-unofficial); or nothing: pick **Gaana (public links, unofficial)** as the source and paste a public playlist link. [More](gaana) |
-| Audiomack | yes (unofficial, alpha) | The `otoken` and `osecret` cookies of a browser signed in to audiomack.com, see [below](#audiomack-unofficial) |
+| Gaana | yes (unofficial, experimental) | Paste the session of a browser signed in to gaana.com, see [below](#gaana-unofficial); or nothing: pick **Gaana (public links, unofficial)** as the source and paste a public playlist link. [More](gaana) |
+| Audiomack | yes (unofficial, experimental) | The `otoken` and `osecret` cookies of a browser signed in to audiomack.com, see [below](#audiomack-unofficial) |
 | CSV files | yes | Put them in `csv/` inside the data volume |
-| YouTube Music | yes (unofficial, alpha) | The cookies of a browser where you are signed in: [see below](#youtube-music-unofficial) |
-| Spotify (web) | yes (unofficial, alpha) | The `sp_dc` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
-| Deezer (web) | yes (unofficial, alpha) | The `arl` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
-| LiveOne, Anghami, Qobuz (web) | yes (unofficial, beta) | A session copied from a browser where you are signed in: [LiveOne](#liveone-unofficial), [Anghami](#anghami-unofficial), [Qobuz](#qobuz-unofficial) |
+| YouTube Music | yes (unofficial, experimental) | The cookies of a browser where you are signed in: [see below](#youtube-music-unofficial) |
+| Spotify (web) | yes (unofficial, experimental) | The `sp_dc` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
+| Deezer (web) | yes (unofficial, experimental) | The `arl` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
+| LiveOne, Anghami, Qobuz (web) | yes (unofficial, preview) | A session copied from a browser where you are signed in: [LiveOne](#liveone-unofficial), [Anghami](#anghami-unofficial), [Qobuz](#qobuz-unofficial) |
 | Amazon Music, Apple Music | no | See below |
 
 **Why not all of them.** The other quick routes (Amazon Music, Apple Music without a key) work by
@@ -178,7 +178,7 @@ Quick Connect is off on the server, the page says so (an administrator turns it 
 The server talks to music.youtube.com the way the app's built-in YouTube Music connector does,
 through the web player's own endpoints, signed in with the cookies of a browser where you are
 signed in. It is **not an official API**: Google can change it or block it at any time, and it is
-an **alpha** on the server.
+**experimental** on the server.
 
 **Copy the cookies** (a desktop browser, Chrome, Edge or Firefox):
 
@@ -189,7 +189,7 @@ an **alpha** on the server.
    request to `music.youtube.com` will do).
 4. Under **Headers**, then **Request Headers**, find `cookie:`, right-click its value and copy it
    (in Firefox: *Raw* view, then select the value).
-5. In Trackhop, **Services**, **YouTube Music (unofficial, alpha)**, paste it in *Cookies* and press
+5. In Trackhop, **Services**, **YouTube Music (unofficial, experimental)**, paste it in *Cookies* and press
    **Connect**. The page checks them with one call before saving.
 6. If your playlists live on a **brand account** (a channel of its own under the same Google
    account), pick it under **Channel** on the same page once connected: the list shows the
@@ -241,7 +241,7 @@ address that computer's browser uses.
 *Spotify (web)* and *Deezer (web)* talk to the web players' own backends, as the app's connectors of
 the same name do, signed in with the cookies of a browser where you are signed in. **Not an
 official API**: against the services' terms, they can stop working when the players change, and
-they are an **alpha** on the server.
+they are **experimental** on the server.
 
 **Copy the cookie** (a desktop browser): sign in on [open.spotify.com](https://open.spotify.com)
 or [deezer.com](https://www.deezer.com), open the developer tools (<kbd>F12</kbd>), then
@@ -266,7 +266,7 @@ Paste fresh ones then.
 ## LiveOne (unofficial)
 
 LiveOne (formerly Slacker Radio) has no public API: Trackhop goes through liveone.com's own web
-player, unofficial and alpha, like the web connectors above. No developer key.
+player, unofficial and experimental, like the web connectors above. No developer key.
 
 1. In a desktop browser, sign in to [liveone.com](https://www.liveone.com).
 2. Open the developer tools (F12), then **Application** (**Storage** in Firefox) › **Local storage** ›
@@ -283,7 +283,7 @@ plan), removing songs, and stations as a radio source (LiveOne plays them only i
 ## Anghami (unofficial)
 
 Anghami has no public API: Trackhop goes through play.anghami.com's own web player, unofficial and
-alpha, like the web connectors above. No developer key. (Public playlist links work without any of
+experimental, like the web connectors above. No developer key. (Public playlist links work without any of
 this: paste them as the source of a sync.)
 
 1. In a desktop browser, sign in to [play.anghami.com](https://play.anghami.com).
@@ -300,7 +300,7 @@ rename, delete); search.
 ## Qobuz (unofficial)
 
 Qobuz gives its API only to approved partners: Trackhop goes through play.qobuz.com's own web
-player, unofficial and alpha, like the web connectors above. No developer key.
+player, unofficial and experimental, like the web connectors above. No developer key.
 
 1. In a desktop browser, sign in to [play.qobuz.com](https://play.qobuz.com).
 2. Open the developer tools (F12), then **Network**; type `api.json` in the filter and open your playlists.
@@ -316,7 +316,7 @@ create, rename, public or private, delete); search, by ISRC first.
 ## Gaana (unofficial)
 
 Gaana has no interface for other apps: Trackhop goes through gaana.com's own website, unofficial and
-alpha, like the web connectors above. No developer key.
+experimental, like the web connectors above. No developer key.
 
 1. In a desktop browser, sign in to [gaana.com](https://gaana.com).
 2. Open the developer tools (F12), then **Network**; type `token=` in the filter and open your library.
@@ -333,7 +333,7 @@ create, rename, delete); search, where a song with the same ISRC is the match. [
 ## Audiomack (unofficial)
 
 Audiomack has no public API (its support says so): Trackhop goes through audiomack.com's own website,
-unofficial and alpha, against Audiomack's terms and liable to stop working when the site changes. No
+unofficial and experimental, against Audiomack's terms and liable to stop working when the site changes. No
 developer key: the values the site signs its requests with are read from the site's own scripts when
 needed, never stored in Trackhop.
 

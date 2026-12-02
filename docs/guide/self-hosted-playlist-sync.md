@@ -6,9 +6,9 @@ description: Keep your Navidrome, Jellyfin or Plex playlists in sync with Spotif
 
 # Self-hosted playlist sync
 
-You run your own music server, **Navidrome** (or another Subsonic server), **Koel** (beta), **Funkwhale** (beta), **Jellyfin**, **Emby** (beta), **Plex**,
-You run your own music server, **Navidrome** (or another Subsonic server), **Koel** (beta), [**Synology Audio Station**](synology-audio-station) (experimental), **Jellyfin**, **Emby** (beta), **Plex**,
-[**Lyrion Music Server**](lyrion) (beta) or [**Mopidy**](mopidy) (beta),
+You run your own music server, **Navidrome** (or another Subsonic server), **Koel** (preview), **Funkwhale** (preview), **Jellyfin**, **Emby** (preview), **Plex**,
+You run your own music server, **Navidrome** (or another Subsonic server), **Koel** (preview), [**Synology Audio Station**](synology-audio-station) (experimental), **Jellyfin**, **Emby** (preview), **Plex**,
+[**Lyrion Music Server**](lyrion) (preview) or [**Mopidy**](mopidy) (preview),
 and you still have playlists on a streaming service. Trackhop keeps the two in step: the same
 playlists on both sides, updated on a schedule, on hardware you own. No account, no cloud service
 in the middle, free and open source.
@@ -53,7 +53,7 @@ settings and the details for each service.
 ## Koel
 
 [Koel](https://koel.dev) speaks the Subsonic API, so Trackhop reads and writes its playlists like
-Navidrome's (beta: built from Koel's documentation, not yet tried on many servers). In **Services**
+Navidrome's (preview: built from Koel's documentation, not yet tried on many servers). In **Services**
 choose **Koel** and enter:
 
 - the **address** of your Koel server, the one you open in the browser;
@@ -68,7 +68,7 @@ Koel has no public/private switch for playlists on this API, and it reports no p
 ## Funkwhale
 
 [Funkwhale](https://funkwhale.audio) pods speak a part of the Subsonic API under `/rest`, so Trackhop
-reads and writes their playlists on the Subsonic connector (beta: built from Funkwhale's documentation
+reads and writes their playlists on the Subsonic connector (preview: built from Funkwhale's documentation
 and source, not yet tried on a live pod). In **Services** choose **Funkwhale** and enter:
 
 - the **address** of your pod, the one you open in the browser;

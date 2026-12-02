@@ -23,7 +23,7 @@ Trackhop Desktop; on Google Play only through the connector plugin, like the oth
 
 Sign in on Tunefind's own page inside Trackhop (on the server, paste the cookies of a browser).
 Two read-only sources, updated at every scheduled run: **Songs I favourited on Tunefind** and
-**New songs from titles I follow** (the latest episodes of each). Alpha.
+**New songs from titles I follow** (the latest episodes of each). Experimental.
 
 ## Good to know
 

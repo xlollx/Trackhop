@@ -133,7 +133,7 @@
     <string name="report_issue">在 GitHub 上报告</string>
     <string name="provider_note_youtube">官方 YouTube Data API。每日配额有限：大型同步可能需要好几天。</string>
     <string name="provider_note_tidal">TIDAL 歌单。</string>
-    <string name="provider_note_deezer">Deezer 播放列表和收藏（测试版），需要你已有的 Deezer 开发者应用：Deezer 已不再接受新的应用。</string>
+    <string name="provider_note_deezer">Deezer 播放列表和收藏（预览版），需要你已有的 Deezer 开发者应用：Deezer 已不再接受新的应用。</string>
 
     <string name="log_empty">尚未运行过任何同步。</string>
     <string name="log_unmatched_title">目标中未找到的歌曲</string>
@@ -539,8 +539,8 @@
     <string name="share_invalid">分享的文本中没有可识别的歌单链接。</string>
     <string name="setlist_imported">已导入演出曲目单：%1$d 首歌曲。请选择在哪里创建歌单。</string>
     <string name="read_only">只读</string>
-    <string name="beta">测试版</string>
-    <string name="beta_note">测试版连接器：可以正常使用，但使用经验少于其他连接器。如果出现问题，请报告给我们。</string>
+    <string name="beta">预览版</string>
+    <string name="beta_note">预览版连接器：可以正常使用，但使用经验少于其他连接器。如果出现问题，请报告给我们。</string>
     <string name="provider_note_subsonic">你自己的音乐服务器：Navidrome、Airsonic、Gonic、LMS、Funkwhale 以及任何支持 Subsonic API 的服务器。无需注册，没有配额。加星标的歌曲视为喜欢的歌曲。</string>
     <string name="provider_note_jellyfin">你的 Jellyfin 服务器。无需注册，没有配额。收藏视为喜欢的歌曲。</string>
     <string name="provider_note_plex">你的 Plex Media Server，需使用你的 X-Plex-Token。可以在服务器上读取、创建和更新音乐歌单。</string>
@@ -1223,7 +1223,7 @@
     <string name="help_connectors_title">连接器</string>
     <string name="help_connectors_body">一个连接器就是某个服务上的一个账号。添加两个 Spotify 连接器即可在两个 Spotify 账号之间同步；名称只是卡片的标签。</string>
     <string name="help_tags_title">标记</string>
-    <string name="help_tags_body">只读：该服务只能作为来源。测试版：可以使用，但用得比较少。需要设置：请先创建你的密钥。</string>
+    <string name="help_tags_body">只读：该服务只能作为来源。预览版：可以使用，但用得比较少。需要设置：请先创建你的密钥。</string>
     <string name="help_disconnect_body">从这部手机上删除登录信息。使用这个账号的同步在你重新连接前都会失败；如果只想暂停同步，请停用它。</string>
     <string name="help_remove_account_body">断开连接并移除卡片。只要还有同步在使用这个账号就无法操作：请先删除或编辑那些同步。</string>
     <string name="help_test_body">分别检查登录、读取歌单和一次示例搜索，每项一次调用。如果有失败，报告问题时请附上这个结果。</string>
@@ -1283,7 +1283,7 @@
     <string name="howto_accounts_title">账号与你自己的密钥</string>
     <string name="howto_accounts_summary">连接器、接入途径、密钥与安全。</string>
     <string name="howto_accounts_body"># 连接器\n一个连接器就是某个服务上的一个账号。在服务允许的情况下可以添加多个，例如两个 Spotify 账号，各有自己的名称。 同一服务的两个账号之间（例如两个 Spotify 或两个 YouTube Music 账号），歌曲会直接复制，无需搜索。\n# 接入途径\n有些服务可以通过两种方式接入。快捷途径：在服务自己的页面登录，无需创建任何东西，但网站改版时可能失效。官方途径：使用以你名义创建的免费密钥调用服务的 API；更稳定，设置只需几分钟。\n# 清除并重新开始\n网站可能记住之前的登录（例如 Google），并直接带你回到那个账号。⋮ › 清除并重新开始 会退出登录并清除 Trackhop 为该网站保存的数据；然后重新连接即可。你在该服务上的账号不受影响。</string>
-    <string name="howto_accounts_full">此版本内置了 Spotify、YouTube Music、Amazon Music、Apple Music 和 Deezer 的快捷途径，以及使用你账号的 SoundCloud。Deezer (web) 处于 Alpha 测试阶段，SoundCloud 处于 Beta 测试阶段。</string>
+    <string name="howto_accounts_full">此版本内置了 Spotify、YouTube Music、Amazon Music、Apple Music 和 Deezer 的快捷途径，以及使用你账号的 SoundCloud。Deezer (web) 处于实验阶段，SoundCloud 处于预览阶段。</string>
     <string name="howto_accounts_body2"># 你自己的密钥\nTrackhop 不自带密钥。设置向导会带你走一遍服务的开发者页面：把重定向 URI 原样复制到那里，然后把 Client ID（如有要求，还有 secret）粘贴到这里。\n• Spotify 只允许 Premium 账号创建密钥。\n• Apple 的开发者令牌最长六个月就会过期：请在“设置 › 高级 › 服务密钥”中粘贴新的令牌。\n• 在 YouTube 的官方途径中，每日配额只属于你，以单位计算。\n你自己的服务器（Jellyfin、Plex、Navidrome 等）需要地址、用户名，以及密码或令牌。\nLast.fm：只用用户名即可读取喜爱的歌曲；如要标记喜爱，请同时填写密码（只用一次，不会保存）。如果此版本没有自带的 Last.fm 密钥，登录时会要求填写你的 API key 和 Shared secret，并提供创建链接。\n# 账号安全\n密码在服务自己的页面上输入，绝不在 Trackhop 中输入。例外是你自己的服务器和 Last.fm，Trackhop 只在登录时使用它们的密码。令牌加密保存在手机上，Trackhop 没有服务器。“测试连接”可以检查一个连接器；“断开连接”会删除它的登录信息，“移除此账号”还会移除卡片。“设置 › 高级 › 显示开发者工具 › 显示连接”会列出应用联系过的所有主机。</string>
     <string name="howto_plugins_title">插件</string>
     <string name="howto_plugins_summary">其他应用如何添加服务。</string>
@@ -1323,11 +1323,11 @@
     <string name="tour_save">点按“保存”会打开预览：在任何改动发生之前，它会显示将要变化的内容，并询问不确定的匹配。</string>
     <string name="tour_results">运行后，卡片会显示数字，“未找到”之类的标签会带你去需要查看的地方。更多内容见“设置 › 使用说明”。</string>
     <string name="plugins_where">插件由各自的作者发布，而不是由本应用提供：在 GitHub 上它们带有主题“trackhop-plugin”。</string>
-    <string name="provider_note_deezer_bridge">在 Deezer 自己的页面上登录：无需创建开发者应用（Deezer 已不再注册新应用）。使用网页播放器的会话：这不是官方途径，违反 Deezer 的条款，可能随时失效。Alpha 测试版。使用你自己应用 ID 的官方途径仍以“Deezer”提供。</string>
-    <string name="provider_note_liveone">LiveOne 没有公开 API：在 LiveOne 自己的页面登录后，Trackhop 使用网页播放器的会话。这不是官方途径，违反 LiveOne 的条款，可能随时失效。Beta 版。免费账户同步其预设，显示为喜欢的歌曲（只添加，不删除）；自己的歌单需要付费方案。如果用 Google 登录无法完成，请在电脑上复制 www.liveone.com 本地存储中的 slackerUser 条目，然后使用“粘贴”。</string>
-    <string name="provider_note_soundcloud_account">在 SoundCloud 自己的页面上登录：你的歌单和喜欢的曲目可作为来源和目标。使用网页应用的会话：这不是官方接口，违反 SoundCloud 的条款，可能随时失效。Beta 测试版。SoundCloud 上很少有曲目带 ISRC，因此匹配依据标题、艺人和时长。</string>
-    <string name="alpha">Alpha 测试版</string>
-    <string name="alpha_note">Alpha 测试版：尚未在真实账号上测试。请先用测试歌单试用，并报告遇到的问题。</string>
+    <string name="provider_note_deezer_bridge">在 Deezer 自己的页面上登录：无需创建开发者应用（Deezer 已不再注册新应用）。使用网页播放器的会话：这不是官方途径，违反 Deezer 的条款，可能随时失效。实验性。使用你自己应用 ID 的官方途径仍以“Deezer”提供。</string>
+    <string name="provider_note_liveone">LiveOne 没有公开 API：在 LiveOne 自己的页面登录后，Trackhop 使用网页播放器的会话。这不是官方途径，违反 LiveOne 的条款，可能随时失效。预览版。免费账户同步其预设，显示为喜欢的歌曲（只添加，不删除）；自己的歌单需要付费方案。如果用 Google 登录无法完成，请在电脑上复制 www.liveone.com 本地存储中的 slackerUser 条目，然后使用“粘贴”。</string>
+    <string name="provider_note_soundcloud_account">在 SoundCloud 自己的页面上登录：你的歌单和喜欢的曲目可作为来源和目标。使用网页应用的会话：这不是官方接口，违反 SoundCloud 的条款，可能随时失效。预览版。SoundCloud 上很少有曲目带 ISRC，因此匹配依据标题、艺人和时长。</string>
+    <string name="alpha">实验性</string>
+    <string name="alpha_note">实验性：尚未在真实账号上测试。请先用测试歌单试用，并报告遇到的问题。</string>
     <string name="editor_mirror_liked_warning">同步到“喜欢的歌曲”会取消喜欢那里所有不在来源中的歌曲。</string>
     <string name="preview_unlike">%1$d 首待取消喜欢</string>
     <string name="preview_unlike_warning">这将取消“喜欢的歌曲”%2$d 首中 %1$d 首的喜欢。请确认来源确实只有这么少：服务返回的列表不完整时看起来完全一样。除非勾选下面的方框，否则本次运行只添加歌曲，并保留这些歌曲的喜欢。</string>
@@ -1506,7 +1506,7 @@
     <string name="provider_note_anghami">Anghami 的公开歌单，只读且无需登录：把歌单链接（play.anghami.com/playlist/…）粘贴为同步的来源。这不是官方接口：网站变化时可能失效。</string>
     <string name="anghami_not_public">这个 Anghami 歌单是私密的或不存在：只支持公开链接</string>
     <string name="anghami_changed">Anghami 改了网站，Trackhop 需要更新</string>
-    <string name="provider_note_anghami_web">Anghami 没有公开 API：在 Anghami 自己的页面登录后，Trackhop 使用网页播放器的会话。这不是官方途径，违反 Anghami 的条款，可能随时失效。Beta 版。读写你自己的歌单和喜欢的歌曲。如果登录无法完成，请在电脑上复制 play.anghami.com 的一个 gateway.php 请求地址（包含 sid=…），然后使用“粘贴”。</string>
+    <string name="provider_note_anghami_web">Anghami 没有公开 API：在 Anghami 自己的页面登录后，Trackhop 使用网页播放器的会话。这不是官方途径，违反 Anghami 的条款，可能随时失效。预览版。读写你自己的歌单和喜欢的歌曲。如果登录无法完成，请在电脑上复制 play.anghami.com 的一个 gateway.php 请求地址（包含 sid=…），然后使用“粘贴”。</string>
     <string name="whats_new_18_schedule_title">随心安排同步时间</string>
     <string name="whats_new_18_schedule_body">每小时、每 6 小时、每天、每周或你选的日子，在你定的时间。</string>
     <string name="whats_new_18_daylist_title">会自己变化的歌单</string>
@@ -1583,7 +1583,7 @@
     <string name="capture_site_open">打开</string>
     <string name="capture_unlocked">已解锁抓取工具：开发者选项 › 抓取网站流量。</string>
     <string name="capture_already_unlocked">抓取工具已解锁。</string>
-    <string name="provider_note_qobuz_web">Qobuz 只向合作伙伴开放 API：在 Qobuz 自己的页面登录后，Trackhop 使用网页播放器的会话。这不是官方途径，违反 Qobuz 的条款，可能随时失效。Beta 版。读写你自己的歌单和收藏的曲目（作为喜欢的歌曲），并按 ISRC 搜索。如果登录无法完成，请在电脑的开发者工具中复制一个发往 www.qobuz.com/api.json 的请求（复制为 cURL，包含 X-User-Auth-Token），然后使用“粘贴”。</string>
+    <string name="provider_note_qobuz_web">Qobuz 只向合作伙伴开放 API：在 Qobuz 自己的页面登录后，Trackhop 使用网页播放器的会话。这不是官方途径，违反 Qobuz 的条款，可能随时失效。预览版。读写你自己的歌单和收藏的曲目（作为喜欢的歌曲），并按 ISRC 搜索。如果登录无法完成，请在电脑的开发者工具中复制一个发往 www.qobuz.com/api.json 的请求（复制为 cURL，包含 X-User-Auth-Token），然后使用“粘贴”。</string>
     <string name="whats_new_111_qobuz_title">Qobuz</string>
     <string name="whats_new_111_qobuz_body">登录 Qobuz（也可用 Google），将歌单和收藏的曲目与任何其他服务同步。通过 Qobuz 自己的网页播放器，无需开发者密钥。</string>
     <string name="note_slow_ordered_adds">%1$s 会逐首保存喜欢的歌曲以保持顺序：添加 %2$d 首歌曲大约需要 %3$d 分钟。这是正常的，只有首次大量同步才会这么慢，可以让 Trackhop 在后台运行。</string>
@@ -2607,11 +2607,11 @@
     <string name="tunefind_blocked">Tunefind 拒绝了请求（机器人检查或请求频率限制）：请几分钟后重试</string>
     <string name="tunefind_changed">Tunefind 更改了网站；Trackhop 需要更新</string>
     <string name="tunefind_web_label">Tunefind（账号，非官方）</string>
-    <string name="provider_note_tunefind_web">在 Tunefind 自己的页面登录，Trackhop 会使用网站的会话。这不是官方途径，可能失效。Alpha。只读：你收藏的歌曲以及你关注的作品的新歌曲，在每次定时同步时更新。</string>
+    <string name="provider_note_tunefind_web">在 Tunefind 自己的页面登录，Trackhop 会使用网站的会话。这不是官方途径，可能失效。实验性。只读：你收藏的歌曲以及你关注的作品的新歌曲，在每次定时同步时更新。</string>
     <string name="tunefind_favourites">我在 Tunefind 收藏的歌曲</string>
     <string name="tunefind_following">我关注的作品的新歌曲</string>
-    <string name="provider_note_gaana_web">Gaana 没有面向其他应用的接口：在 Gaana 自己的页面登录后，Trackhop 使用网站的会话。这不是官方途径，违反 Gaana 的条款，可能随时失效。Alpha 版。读写你自己的歌单和收藏的歌曲（作为喜欢的歌曲），并按 ISRC 匹配。如果登录无法完成，请在电脑的开发者工具中复制一个发往 api.gaana.com 的请求（复制为 cURL，地址中包含 token=），然后使用“粘贴”。</string>
-    <string name="provider_note_audiomack_web">Audiomack 没有公开 API：在 Audiomack 自己的页面登录后，Trackhop 使用网站的会话。这不是官方途径，违反 Audiomack 的条款，可能随时失效。Alpha 版。读写你自己的歌单和收藏（作为喜欢的歌曲）；不支持重新排序和重命名；按标题、艺人和时长匹配。会话结束后，请重新登录。</string>
+    <string name="provider_note_gaana_web">Gaana 没有面向其他应用的接口：在 Gaana 自己的页面登录后，Trackhop 使用网站的会话。这不是官方途径，违反 Gaana 的条款，可能随时失效。实验性。读写你自己的歌单和收藏的歌曲（作为喜欢的歌曲），并按 ISRC 匹配。如果登录无法完成，请在电脑的开发者工具中复制一个发往 api.gaana.com 的请求（复制为 cURL，地址中包含 token=），然后使用“粘贴”。</string>
+    <string name="provider_note_audiomack_web">Audiomack 没有公开 API：在 Audiomack 自己的页面登录后，Trackhop 使用网站的会话。这不是官方途径，违反 Audiomack 的条款，可能随时失效。实验性。读写你自己的歌单和收藏（作为喜欢的歌曲）；不支持重新排序和重命名；按标题、艺人和时长匹配。会话结束后，请重新登录。</string>
     <string name="discard_changes_title">放弃更改？</string>
     <string name="discard_changes_body">你在这里输入的内容尚未保存。</string>
     <string name="discard_changes_discard">放弃</string>
@@ -3853,6 +3853,7 @@
         <item>选择 \"Read &amp; write\" 方案。Jamendo 会人工批准：在此之前，添加收藏会被拒绝。</item>
         <item>在应用的 redirect URL 中原样填入下方显示的地址并保存。</item>
         <item>把 Client ID 和 Client secret 复制到这里，点按 \"保存并连接\"，并在 Jamendo 页面允许访问。</item>
+    </string-array>
     <string name="provider_note_funkwhale">你自己的 Funkwhale 节点，通过它支持的 Subsonic API 连接。无需注册，没有配额。收藏的曲目视为喜欢的歌曲。新功能：尚未在很多节点上试用。</string>
     <string name="login_hint_funkwhale">输入你的 Funkwhale 节点地址（即在浏览器中打开的地址，例如 https://music.example.com）和你的 Funkwhale 用户名。密码填你在 Funkwhale 的“设置 › Subsonic”中申请的 Subsonic 密码，不是账号密码。如果没有这个选项，说明节点管理员关闭了 Subsonic API。密码不会原样发送：每次请求都使用加盐哈希。</string>
     <string name="login_subsonic_password">Subsonic 密码</string>
@@ -3866,6 +3867,7 @@
         <item>在该页面底部点按“developer”，创建一个新应用。名称和描述可随意填写。</item>
         <item>在应用的重定向地址中准确粘贴下方显示的地址并保存。</item>
         <item>把生成的 client_id 复制到这里。不需要 client secret。</item>
+    </string-array>
     <!-- Libre.fm, Maloja, KKBOX -->
     <string name="provider_note_librefm">把 Libre.fm 个人资料中的喜爱曲目和最近播放作为来源。用密码登录后,“喜爱曲目”也可作为目标:Trackhop 会替你标记喜爱。无需密钥。</string>
     <string name="login_hint_librefm">输入你的 Libre.fm 用户名。只读取喜爱曲目时,密码留空即可(个人资料需公开)。填写密码后,Trackhop 还能标记喜爱曲目:密码只用于获取会话,不会保存。</string>

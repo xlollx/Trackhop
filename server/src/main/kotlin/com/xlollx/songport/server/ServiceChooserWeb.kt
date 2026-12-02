@@ -162,7 +162,7 @@ private fun Web.routesPage(f: ServiceCatalog.Family): String {
     f.members.sortedBy { if (it.route == MusicProvider.Route.EASY) 0 else 1 }.forEach { m ->
         val title = m.route?.let { env.text(if (it == MusicProvider.Route.EASY) "route_easy" else "route_official") } ?: m.displayName
         val badges = (if (m is CookieConnector) """ <span class="badge">unofficial</span>""" else "") +
-            (if (m.experimental) """ <span class="badge">experimental</span>""" else if (m.alpha) """ <span class="alpha">alpha</span>""" else if (m.beta) """ <span class="badge">beta</span>""" else "") +
+            (if (m.experimental) """ <span class="badge">experimental</span>""" else if (m.alpha) """ <span class="alpha">experimental</span>""" else if (m.beta) """ <span class="badge">preview</span>""" else "") +
             (if (!m.canWrite) """ <span class="badge">${h(env.text("read_only"))}</span>""" else "")
         sb.append("""<div class="card"><div class="who">${Html.logo(m.serviceId, m.brandColor, m.displayName, 40)}<div><b>${h(title)}</b>$badges""")
         m.routeNoteName?.let { sb.append("""<br><span class="muted">${h(env.text(it))}</span>""") }

@@ -39,6 +39,7 @@ class AudiusProvider(override val slot: String = "") : OAuthProvider() {
     override val displayName = "Audius"
     override val brandColor = 0xFFCC0FE0
     override val noteName = "provider_note_audius"
+    override val beta = true
     override val route: MusicProvider.Route? get() = MusicProvider.Route.OFFICIAL
     override val routeNoteName: String? get() = "route_note_api"
     override val revokeUrl = "https://audius.co/settings"
