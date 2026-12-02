@@ -815,7 +815,8 @@ $removals"""
         // The app's note for File points to its own screens ("Save as file", Tools): here the list below says it.
         else if (p !is LocalFilesProvider) {
             body.append("""<div class="card"><p>${h(env.text(p.noteName))}</p>""")
-            if (p.beta) body.append("""<p><span class="badge">beta</span></p>""")
+            if (p.experimental) body.append("""<p><span class="badge">experimental</span></p><p class="muted">${h(env.text("experimental_note"))}</p>""")
+            else if (p.beta) body.append("""<p><span class="badge">beta</span></p>""")
             body.append("</div>")
         }
         when {

@@ -32,6 +32,7 @@ fun installConnectors() = Providers.install(
         Factory(TunefindBridgeProvider.SERVICE) { TunefindBridgeProvider(it) }.takeIf { BridgePlugin.builtIn },
         Factory(SubsonicProvider.SERVICE) { SubsonicProvider(it) },
         Factory(KoelProvider.SERVICE) { KoelProvider(it) },
+        Factory(SynologyProvider.SERVICE) { SynologyProvider(it) },
         Factory(JellyfinProvider.SERVICE) { JellyfinProvider(it) },
         Factory(EmbyProvider.SERVICE) { EmbyProvider(it) },
         Factory(PlexProvider.SERVICE) { PlexProvider(it) },

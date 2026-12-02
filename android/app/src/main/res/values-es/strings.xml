@@ -1519,6 +1519,17 @@
     <string name="provider_note_koel">Tu servidor Koel, a través de la API Subsonic que habla. Sin registro, sin cuotas. Los favoritos cuentan como canciones que te gustan. Nuevo: aún probado en pocos servidores.</string>
     <string name="login_hint_koel">Introduce la dirección de tu servidor Koel (la que abres en el navegador, por ejemplo https://koel.example.com). Como usuario pon tu correo de Koel; como clave de API, la clave de API de Subsonic de tu perfil de Koel (Perfil › Subsonic), no tu contraseña de Koel. La clave nunca se envía tal cual: cada petición usa un hash con sal.</string>
     <string name="koel_signin_refused">Koel ha rechazado el acceso. Usa tu correo de Koel como usuario y, como clave, la clave de API de Subsonic de tu perfil de Koel (Perfil › Subsonic), no tu contraseña de Koel.</string>
+    <string name="experimental">experimental</string>
+    <string name="experimental_note">Conector experimental: usa una interfaz que Synology no documenta, así que puede no funcionar en todos los NAS o versiones de DSM, sobre todo al escribir listas. Pruébalo primero con una lista de prueba y cuéntanos qué pasa.</string>
+    <string name="provider_note_synology">Tu NAS Synology a través de Audio Station: listas leídas y escritas. Experimental: la interfaz web de Audio Station no está documentada por Synology. Sin registro ni cuota.</string>
+    <string name="login_hint_synology">Introduce la dirección de tu NAS con el puerto de DSM (por ejemplo https://nas.ejemplo.com:5001, o http://192.168.1.20:5000 en casa), y después tu usuario y contraseña de DSM. Audio Station debe estar instalado y la cuenta autorizada a usarlo. Con verificación en dos pasos, desactívala para esta cuenta o usa una cuenta dedicada.</string>
+    <string name="synology_err_credentials">Synology rechazó el acceso: usuario o contraseña de DSM incorrectos.</string>
+    <string name="synology_err_account">Synology rechazó la cuenta: está desactivada o no tiene permiso. Revísala en DSM (Panel de control › Usuario y grupo).</string>
+    <string name="synology_err_otp">Esta cuenta usa la verificación en dos pasos, que Trackhop no puede responder. Desactívala para esta cuenta o usa una cuenta dedicada sin ella.</string>
+    <string name="synology_err_blocked">Synology bloqueó este acceso (la dirección o la app no están permitidas). Revisa los ajustes de seguridad de DSM y la lista de bloqueo automático.</string>
+    <string name="synology_err_session">DSM cerró la sesión y volver a entrar no funcionó. Comprueba que la cuenta pueda usar Audio Station (Panel de control › Privilegios de aplicaciones) e inténtalo de nuevo.</string>
+    <string name="synology_err_api">Audio Station no respondió. Comprueba que Audio Station esté instalado y en marcha en el NAS y que esta cuenta pueda usarlo (Panel de control › Privilegios de aplicaciones).</string>
+    <string name="synology_write_failed">Audio Station no aceptó el cambio en la lista. Escribir listas es experimental y puede no funcionar con tu versión de DSM; la lista quedó como estaba. Aun así puedes usar Synology como origen.</string>
     <string name="editor_follows">El origen se renueva solo (daylist, Blend, Discover Weekly)</string>
     <string name="editor_follows_desc">Actívalo cuando el origen se sustituye solo por una versión nueva, como un daylist, un Blend o Discover Weekly: el destino pasa a ser esa versión nueva cada vez, aunque cambien casi todas las canciones, sin confirmación.</string>
     <string name="timing_every_hours">Cada %1$d horas</string>

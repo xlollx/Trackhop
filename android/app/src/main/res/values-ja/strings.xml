@@ -1481,6 +1481,17 @@
     <string name="provider_note_koel">あなたの Koel サーバー。Koel が対応している Subsonic API でつながります。登録不要、利用制限なし。お気に入りは「いいね」した曲として扱われます。新機能のため、まだ多くのサーバーでは試されていません。</string>
     <string name="login_hint_koel">Koel サーバーのアドレス（ブラウザーで開くもの。例: https://koel.example.com）を入力してください。ユーザー名には Koel のメールアドレスを、API キーには Koel のプロフィール（プロフィール › Subsonic）にある Subsonic API キーを使います。Koel のパスワードではありません。キーがそのまま送信されることはなく、リクエストごとにソルト付きハッシュを使います。</string>
     <string name="koel_signin_refused">Koel がサインインを拒否しました。ユーザー名には Koel のメールアドレスを、キーには Koel のプロフィール（プロフィール › Subsonic）の Subsonic API キーを使ってください。Koel のパスワードではありません。</string>
+    <string name="experimental">試験的</string>
+    <string name="experimental_note">試験的なコネクタです。Synology が公開していないインターフェースを使うため、NAS や DSM のバージョンによっては動かない場合があります（特にプレイリストの書き込み）。まずテスト用のプレイリストで試し、結果を知らせてください。</string>
+    <string name="provider_note_synology">Audio Station 経由の Synology NAS：プレイリストの読み取りと書き込み。試験的：Audio Station の Web インターフェースは Synology により公開されていません。登録不要、制限なし。</string>
+    <string name="login_hint_synology">NAS のアドレスを DSM のポート付きで入力してください（例：https://nas.example.com:5001、自宅なら http://192.168.1.20:5000）。続けて DSM のユーザー名とパスワードを入力します。Audio Station がインストールされ、アカウントに利用権限が必要です。2 段階認証を使っている場合は、このアカウントで無効にするか、専用アカウントを使ってください。</string>
+    <string name="synology_err_credentials">Synology がサインインを拒否しました。DSM のユーザー名またはパスワードが違います。</string>
+    <string name="synology_err_account">Synology がアカウントを拒否しました。無効になっているか、権限がありません。DSM（コントロールパネル › ユーザーとグループ）で確認してください。</string>
+    <string name="synology_err_otp">このアカウントは 2 段階認証を使っており、Trackhop は応答できません。このアカウントで 2 段階認証をオフにするか、認証なしの専用アカウントを使ってください。</string>
+    <string name="synology_err_blocked">Synology がこのサインインをブロックしました（アドレスまたはアプリが許可されていません）。DSM のセキュリティ設定と自動ブロックリストを確認してください。</string>
+    <string name="synology_err_session">DSM がセッションを終了し、再サインインもできませんでした。アカウントが Audio Station を使えるか（コントロールパネル › アプリケーションの権限）確認して、もう一度お試しください。</string>
+    <string name="synology_err_api">Audio Station が応答しませんでした。NAS に Audio Station がインストールされて動作していること、このアカウントが使えることを確認してください（コントロールパネル › アプリケーションの権限）。</string>
+    <string name="synology_write_failed">Audio Station がプレイリストの変更を受け付けませんでした。プレイリストの書き込みは試験的で、お使いの DSM では動かない場合があります。プレイリストは元のままです。Synology を元（ソース）として使うことはできます。</string>
     <string name="editor_follows">元のプレイリストが自動で更新される（daylist、Blend、Discover Weekly）</string>
     <string name="editor_follows_desc">daylist、Blend、Discover Weekly など、元のプレイリストが自動で新しい内容に置き換わる場合にオンにします。ほとんどの曲が入れ替わっても、確認なしで毎回コピー先を新しい内容にします。</string>
     <string name="timing_every_hours">%1$d時間ごと</string>

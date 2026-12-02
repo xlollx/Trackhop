@@ -1571,6 +1571,17 @@
     <string name="provider_note_koel">Ваш сервер Koel, через Subsonic API, который он поддерживает. Без регистрации и без квот. Избранное считается любимыми треками. Новое: пока проверено на немногих серверах.</string>
     <string name="login_hint_koel">Введите адрес вашего сервера Koel (тот, что вы открываете в браузере, например https://koel.example.com). Имя пользователя: ваш e-mail в Koel; ключ API: ключ Subsonic API из профиля Koel (Профиль › Subsonic), а не пароль от Koel. Ключ никогда не отправляется как есть: в каждом запросе используется хеш с солью.</string>
     <string name="koel_signin_refused">Koel отклонил вход. Укажите ваш e-mail в Koel как имя пользователя, а как ключ: ключ Subsonic API из профиля Koel (Профиль › Subsonic), а не пароль от Koel.</string>
+    <string name="experimental">экспериментально</string>
+    <string name="experimental_note">Экспериментальный коннектор: он использует интерфейс, который Synology не документирует, поэтому может работать не на каждом NAS и не в каждой версии DSM, особенно запись плейлистов. Сначала попробуйте на тестовом плейлисте и сообщите, что получилось.</string>
+    <string name="provider_note_synology">Ваш NAS Synology через Audio Station: плейлисты читаются и записываются. Экспериментально: веб-интерфейс Audio Station не документирован Synology. Без регистрации и квот.</string>
+    <string name="login_hint_synology">Введите адрес NAS с портом DSM (например, https://nas.example.com:5001 или дома http://192.168.1.20:5000), затем имя пользователя и пароль DSM. Audio Station должна быть установлена, а учётной записи разрешено её использовать. При двухэтапной проверке отключите её для этой записи или заведите отдельную.</string>
+    <string name="synology_err_credentials">Synology отклонила вход: неверное имя пользователя или пароль DSM.</string>
+    <string name="synology_err_account">Synology отклонила учётную запись: она отключена или не имеет прав. Проверьте в DSM (Панель управления › Пользователь и группа).</string>
+    <string name="synology_err_otp">Эта учётная запись использует двухэтапную проверку, на которую Trackhop ответить не может. Отключите её для этой записи или используйте отдельную запись без неё.</string>
+    <string name="synology_err_blocked">Synology заблокировала этот вход (адрес или приложение не разрешены). Проверьте настройки безопасности DSM и список автоблокировки.</string>
+    <string name="synology_err_session">DSM завершила сеанс, а повторный вход не удался. Проверьте, что учётной записи разрешено использовать Audio Station (Панель управления › Права приложений), и повторите.</string>
+    <string name="synology_err_api">Audio Station не ответила. Проверьте, что Audio Station установлена и запущена на NAS и что эта учётная запись может ею пользоваться (Панель управления › Права приложений).</string>
+    <string name="synology_write_failed">Audio Station не приняла изменение плейлиста. Запись плейлистов экспериментальна и может не работать в вашей версии DSM; плейлист остался как был. Synology по-прежнему можно использовать как источник.</string>
     <string name="editor_follows">Источник обновляется сам (daylist, Blend, Discover Weekly)</string>
     <string name="editor_follows_desc">Включите, когда источник сам заменяется новой версией, как daylist, Blend или Discover Weekly: плейлист назначения каждый раз становится этой новой версией, даже если меняются почти все треки, без подтверждения.</string>
     <string name="timing_every_hours">Каждые %1$d ч</string>

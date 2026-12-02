@@ -1509,6 +1509,17 @@
     <string name="provider_note_koel">Koel sunucunuz, konuştuğu Subsonic API üzerinden. Kayıt yok, kota yok. Favoriler beğenilen şarkılar sayılır. Yeni: henüz az sayıda sunucuda denendi.</string>
     <string name="login_hint_koel">Koel sunucunuzun adresini girin (tarayıcıda açtığınız adres, örneğin https://koel.example.com). Kullanıcı adı olarak Koel e-postanızı, API anahtarı olarak Koel profilinizdeki (Profil › Subsonic) Subsonic API anahtarını kullanın; Koel şifrenizi değil. Anahtar hiçbir zaman olduğu gibi gönderilmez: her istek tuzlanmış bir özet kullanır.</string>
     <string name="koel_signin_refused">Koel oturum açmayı reddetti. Kullanıcı adı olarak Koel e-postanızı, anahtar olarak Koel profilinizdeki (Profil › Subsonic) Subsonic API anahtarını kullanın; Koel şifrenizi değil.</string>
+    <string name="experimental">deneysel</string>
+    <string name="experimental_note">Deneysel bağlayıcı: Synology’nin belgelemediği bir arayüz kullanır; bu yüzden her NAS’ta veya DSM sürümünde çalışmayabilir, özellikle çalma listesi yazma. Önce bir deneme listesinde dene ve ne olduğunu bildir.</string>
+    <string name="provider_note_synology">Synology NAS’ınız Audio Station üzerinden: çalma listeleri okunur ve yazılır. Deneysel: Audio Station’ın web arayüzü Synology tarafından belgelenmemiştir. Kayıt yok, kota yok.</string>
+    <string name="login_hint_synology">NAS adresini DSM bağlantı noktasıyla gir (örneğin https://nas.example.com:5001 veya evde http://192.168.1.20:5000), sonra DSM kullanıcı adını ve şifreni. Audio Station kurulu olmalı ve hesabın kullanma izni olmalı. İki adımlı doğrulama varsa bu hesap için kapat ya da ayrı bir hesap kullan.</string>
+    <string name="synology_err_credentials">Synology oturum açmayı reddetti: DSM kullanıcı adı veya şifre yanlış.</string>
+    <string name="synology_err_account">Synology hesabı reddetti: devre dışı ya da izni yok. DSM’de kontrol et (Denetim Masası › Kullanıcı ve Grup).</string>
+    <string name="synology_err_otp">Bu hesap iki adımlı doğrulama kullanıyor ve Trackhop buna yanıt veremez. Bu hesap için iki adımlı doğrulamayı kapat ya da onsuz ayrı bir hesap kullan.</string>
+    <string name="synology_err_blocked">Synology bu oturum açmayı engelledi (adres ya da uygulama izinli değil). DSM güvenlik ayarlarını ve otomatik engelleme listesini kontrol et.</string>
+    <string name="synology_err_session">DSM oturumu kapattı ve yeniden oturum açma işe yaramadı. Hesabın Audio Station’ı kullanabildiğini kontrol et (Denetim Masası › Uygulama Ayrıcalıkları) ve tekrar dene.</string>
+    <string name="synology_err_api">Audio Station yanıt vermedi. Audio Station’ın NAS’ta kurulu ve çalışır olduğunu ve bu hesabın kullanabildiğini kontrol et (Denetim Masası › Uygulama Ayrıcalıkları).</string>
+    <string name="synology_write_failed">Audio Station çalma listesindeki değişikliği kabul etmedi. Çalma listesi yazma deneyseldir ve DSM sürümünde çalışmayabilir; liste olduğu gibi bırakıldı. Synology’yi yine de kaynak olarak kullanabilirsin.</string>
     <string name="editor_follows">Kaynak kendini yeniliyor (daylist, Blend, Discover Weekly)</string>
     <string name="editor_follows_desc">Kaynak kendiliğinden yeni bir sürümle değişiyorsa açın; örneğin daylist, Blend veya Discover Weekly: hedef her seferinde bu yeni sürüm olur, şarkıların neredeyse hepsi değişse bile, onay gerekmez.</string>
     <string name="timing_every_hours">%1$d saatte bir</string>
