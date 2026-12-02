@@ -303,6 +303,25 @@ rows:
     ko: '공식: 무료 개발자 키 직접 발급'
     zh: 官方：你自己的免费开发者密钥
   where: all
+- name: Audius
+  group: streaming
+  read: 'yes'
+  write: 'yes'
+  remove: 'yes'
+  how:
+    en: 'Official: "Log in with Audius" with your own free API key, no secret'
+    it: 'Ufficiale: "Log in with Audius" con la tua chiave API gratuita, senza segreto'
+    es: 'Oficial: "Log in with Audius" con tu propia clave de API gratuita, sin secreto'
+    pt: 'Oficial: "Log in with Audius" com sua própria chave de API gratuita, sem segredo'
+    fr: 'Officiel : "Log in with Audius" avec votre propre clé d''API gratuite, sans secret'
+    de: 'Offiziell: "Log in with Audius" mit deinem eigenen kostenlosen API-Schlüssel, ohne Secret'
+    pl: 'Oficjalnie: "Log in with Audius" z własnym darmowym kluczem API, bez sekretu'
+    ru: 'Официально: "Log in with Audius" с вашим бесплатным ключом API, без секрета'
+    tr: 'Resmi: kendi ücretsiz API anahtarınızla "Log in with Audius", sır yok'
+    ja: '公式: 自分の無料 API キーで「Log in with Audius」、シークレット不要'
+    ko: '공식: 무료 API 키로 "Log in with Audius", 시크릿 없음'
+    zh: 官方：用你自己的免费 API 密钥“Log in with Audius”，无需 secret
+  where: all
 - name: Deezer
   group: streaming
   read: 'yes'

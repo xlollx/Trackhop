@@ -3849,4 +3849,13 @@
     <string name="howto_alexa_title">EchoでYouTube Music</string>
     <string name="howto_alexa_summary">AlexaがYouTube Musicを再生できない理由と、簡単な回避方法</string>
     <string name="howto_alexa_body">AlexaにはYouTube Musicのスキルがなく、YouTube MusicもAlexaに道を開いていません。これは両社の間の問題で、Trackhopでは変えられません。使える方法は次のとおりです。\n# おすすめ：Alexaが再生できるサービスに同じプレイリストを置く\n• AlexaはSpotifyとAmazon Music、一部の国ではApple MusicとDeezerも再生します。Echoの国によって異なり、Alexaアプリの［設定］›［ミュージックとポッドキャスト］に一覧があります。\n• Trackhopで：［同期］›［新しい同期］›［Alexaで聴く］。プレイリスト（または高評価した曲）、サービス、言いやすい名前を選びます。最初にプレビューが出ます。\n• Alexaアプリでそのサービスを一度連携し、必要ならデフォルトの音楽サービスにします。\n• あとはこう話しかけます：「アレクサ、Spotifyで&lt;名前&gt;のプレイリストを再生して」\n# 別のサービスなしで：Bluetooth\n• 「アレクサ、Bluetoothをペアリングして」と言い、スマホのBluetooth一覧でEchoを選びます。次回から：「アレクサ、スマホを接続して」\n• YouTube Musicアプリで再生します。スマホがプレーヤー、Echoがスピーカーになります。Alexaにできるのはほぼ音量の調整だけで、再生する曲はスマホで選びます。\n• 必要なら、Alexaのルーティンでペアリングの開始や音量の設定もできます。\n# 避けたほうがよいもの\nYouTubeから音声をダウンロード・抽出するツールや、Googleのログインを求める非公式のAlexaスキルはYouTubeの規約に反し、アカウントを危険にさらすことがあります。Trackhopはこれらを使いません。</string>
+    <string name="provider_note_audius">Audius のプレイリストとお気に入りの読み取りと書き込み。無料の自分用 API キーと公式の「Log in with Audius」を使います。ほとんどの曲に ISRC がないため、曲名とアーティストで照合します。</string>
+    <string name="setup_why_audius">Audius はアプリごとに専用のキーを求めます。無料で、2分ほどで作れます。</string>
+    <string-array name="setup_steps_audius">
+        <item>audius.co にサインインし、設定から Developer Apps を開きます。</item>
+        <item>「New App」を押します。名前は自由です（例: Trackhop）。</item>
+        <item>redirect URIs に、下に表示されているアドレスをそのまま追加して保存します。</item>
+        <item>アプリの API キーをここにコピーします。シークレットはありません。</item>
+        <item>「保存して接続」を押し、Audius のページで「write」を許可します。これで Trackhop があなたのプレイリストとお気に入りを読み、プレイリストを作成・編集できます。メッセージやウォレットには一切届きません。</item>
+    </string-array>
 </resources>

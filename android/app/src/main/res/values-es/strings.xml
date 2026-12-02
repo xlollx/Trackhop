@@ -3984,4 +3984,13 @@
     <string name="howto_alexa_title">YouTube Music en los Echo</string>
     <string name="howto_alexa_summary">Por qué Alexa no lo reproduce y cómo evitarlo</string>
     <string name="howto_alexa_body">Alexa no tiene skill de YouTube Music, y YouTube Music no ofrece a Alexa ninguna vía de entrada: es cosa de esas dos empresas y Trackhop no puede cambiarlo. Esto sí funciona.\n# Lo mejor: la misma playlist en un servicio que Alexa reproduce\n• Alexa reproduce Spotify, Amazon Music y, en algunos países, Apple Music y Deezer. Depende del país de tu Echo: la app de Alexa los lista en Ajustes › Música y podcasts.\n• En Trackhop: Syncs › Nueva sync › Escuchar en Alexa. Elige la playlist (o tus canciones que te gustan), el servicio y un nombre fácil de decir. Antes hay una vista previa.\n• En la app de Alexa, vincula ese servicio una vez y, si quieres, ponlo como servicio de música predeterminado.\n• Luego di: «Alexa, pon la playlist &lt;nombre&gt; en Spotify.»\n# Sin otro servicio: Bluetooth\n• Di «Alexa, empareja Bluetooth» y elige el Echo en la lista Bluetooth del móvil. Las siguientes veces: «Alexa, conecta mi teléfono».\n• Reproduce en la app de YouTube Music: el móvil es el reproductor y el Echo el altavoz. Alexa casi solo puede cambiar el volumen; lo que suena se decide en el móvil.\n• Si quieres, una rutina de Alexa puede iniciar el emparejamiento o ajustar el volumen.\n# Mejor evitar\nLas herramientas que descargan o extraen el audio de YouTube y las skills de Alexa no oficiales que piden tu acceso de Google incumplen las normas de YouTube y pueden poner en riesgo tu cuenta. Trackhop no las usa.</string>
+    <string name="provider_note_audius">Listas y favoritos de Audius, lectura y escritura, con tu propia clave de API gratuita y el oficial \"Log in with Audius\". La mayoría de las pistas no tiene ISRC: las canciones se emparejan por título y artista.</string>
+    <string name="setup_why_audius">Audius pide a cada app su propia clave. Es gratis y se crea en dos minutos.</string>
+    <string-array name="setup_steps_audius">
+        <item>Inicia sesión en audius.co y abre Ajustes, luego Developer Apps.</item>
+        <item>Pulsa \"New App\". El nombre da igual (por ejemplo Trackhop).</item>
+        <item>En redirect URIs añade exactamente la dirección que se muestra abajo y guarda.</item>
+        <item>Copia aquí la clave de API de la app. No hay ningún secreto que copiar.</item>
+        <item>Pulsa \"Guardar y conectar\" y permite \"write\" en la página de Audius: Trackhop podrá leer tus listas y favoritos y crear y editar listas por ti. Nunca llega a tus mensajes ni a tu cartera.</item>
+    </string-array>
 </resources>

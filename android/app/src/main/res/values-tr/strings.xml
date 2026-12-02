@@ -3974,4 +3974,13 @@
     <string name="howto_alexa_title">Echo cihazlarında YouTube Music</string>
     <string name="howto_alexa_summary">Alexa neden çalmıyor ve kolay çözümler</string>
     <string name="howto_alexa_body">Alexa\'nın YouTube Music becerisi yok ve YouTube Music de Alexa\'ya kapı açmıyor: bu iki şirketin arasında, Trackhop değiştiremez. Çalışan yollar aşağıda.\n# En iyisi: aynı çalma listesi, Alexa\'nın çaldığı bir hizmette\n• Alexa Spotify\'ı, Amazon Music\'i ve bazı ülkelerde Apple Music ile Deezer\'ı çalar. Echo\'nuzun ülkesi belirler: Alexa uygulamasında Ayarlar › Müzik ve Podcast\'ler altında listelenir.\n• Trackhop\'ta: Eşitlemeler › Yeni eşitleme › Alexa\'da dinle. Çalma listesini (veya beğenilen şarkıları), hizmeti ve söylemesi kolay bir adı seçin. Önce bir önizleme gelir.\n• Alexa uygulamasında bu hizmeti bir kez bağlayın ve isterseniz varsayılan müzik hizmeti yapın.\n• Sonra şunu söyleyin: “Alexa, play the playlist &lt;ad&gt; on Spotify.” (İngilizce, çünkü Alexa Türkçe çalışmıyor).\n# Başka hizmet olmadan: Bluetooth\n• “Alexa, pair Bluetooth” deyin ve telefonun Bluetooth listesinden Echo\'yu seçin. Sonraki sefer: “Alexa, connect my phone”.\n• YouTube Music uygulamasında çalın: telefon oynatıcı, Echo hoparlör olur. Alexa çoğunlukla yalnızca sesi ayarlayabilir; ne çalacağı telefondan seçilir.\n• İsterseniz bir Alexa rutini eşleştirmeyi başlatabilir veya sesi ayarlayabilir.\n# Kaçınmak daha iyi\nYouTube\'dan ses indiren veya çıkaran araçlar ve Google girişinizi isteyen resmî olmayan Alexa becerileri YouTube kurallarını ihlal eder ve hesabınızı riske atabilir. Trackhop bunları kullanmaz.</string>
+    <string name="provider_note_audius">Audius çalma listeleri ve favoriler, okuma ve yazma; ücretsiz kendi API anahtarın ve resmi \"Log in with Audius\" ile. Çoğu parçanın ISRC\'si yok: şarkılar başlık ve sanatçıya göre eşleşir.</string>
+    <string name="setup_why_audius">Audius her uygulamadan kendi anahtarını ister. Ücretsizdir, iki dakikada alınır.</string>
+    <string-array name="setup_steps_audius">
+        <item>audius.co\'ya giriş yap ve Ayarlar, sonra Developer Apps\'i aç.</item>
+        <item>\"New App\"e bas. Ad sana kalmış (örneğin Trackhop).</item>
+        <item>redirect URIs alanına aşağıda gösterilen adresi aynen ekle ve kaydet.</item>
+        <item>Uygulamanın API anahtarını buraya kopyala. Kopyalanacak bir sır yok.</item>
+        <item>\"Kaydet ve bağlan\"a bas ve Audius sayfasında \"write\" iznini ver: Trackhop çalma listelerini ve favorilerini okuyabilir, senin için liste oluşturup düzenleyebilir. Mesajlarına ve cüzdanına asla ulaşmaz.</item>
+    </string-array>
 </resources>
