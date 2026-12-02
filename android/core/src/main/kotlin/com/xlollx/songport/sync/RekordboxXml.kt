@@ -38,6 +38,7 @@ object RekordboxXml {
         var inCollection = false
         var inPlaylists = false
         var made = 0
+        var leftOut = ItunesLibrary.LeftOut()
         val xml = XmlTokens(source)
         xml.run(object : XmlTokens.Handler {
             override fun open(name: String, attrs: String, selfClosing: Boolean) {
@@ -47,6 +48,8 @@ object RekordboxXml {
                     inCollection && name == "TRACK" -> {
                         val a = XmlTokens.attributes(attrs)
                         val title = a["Name"]?.trim().orEmpty()
+                        // Streaming entries (Location "tidal:…", "beatport:…", http) are not files of the person's own: left out and counted.
+                        notLocal(a["Location"])?.let { leftOut = leftOut.plus(it); return }
                         // A track without an id of its own still counts: it gets one no real track has.
                         val id = a["TrackID"]?.trim()?.toIntOrNull() ?: (--made)
                         a["Location"]?.takeIf { it.isNotBlank() }?.let { byLocation[it] = id }
@@ -91,6 +94,23 @@ object RekordboxXml {
         if (!xml.whole) throw ItunesLibrary.Incomplete("The file ends before its list does: it is incomplete. Export it again, or upload it again.", apple = false)
         return ItunesLibrary.of(tracks, nodes.mapIndexed { i, n ->
             ItunesLibrary.Playlist("#$i", n.name, if (n.folder) ItunesLibrary.Kind.FOLDER else ItunesLibrary.Kind.USER, n.parent, n.ids.toArray())
-        })
+        }, leftOut)
+    }
+
+    private val SCHEME = Regex("^([A-Za-z][A-Za-z0-9+.-]+):")
+
+    /**
+     * Why a Location is not a local file, null for one that is (or that is blank or a plain path: a real
+     * track is never dropped on a doubt). rekordbox writes `file://localhost/...` for files; a streaming
+     * service's entry has its own scheme (http(s) is a stream: [ItunesLibrary.Why.RADIO]; any other, such
+     * as tidal: or beatport:, lives only in the service: [ItunesLibrary.Why.CLOUD]). One letter is a drive.
+     */
+    internal fun notLocal(location: String?): ItunesLibrary.Why? {
+        val scheme = SCHEME.find(location?.trim().orEmpty())?.groupValues?.get(1)?.lowercase() ?: return null
+        return when (scheme) {
+            "file" -> null
+            "http", "https" -> ItunesLibrary.Why.RADIO
+            else -> ItunesLibrary.Why.CLOUD
+        }
     }
 }

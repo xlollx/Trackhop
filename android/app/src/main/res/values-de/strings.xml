@@ -3823,4 +3823,19 @@
     <string name="notif_follows_action">Aktivieren: Quelle erneuert sich selbst</string>
     <string name="note_destination_copy_missed">Vor diesem Lauf konnte keine Kopie von %1$s erstellt werden: %2$s. Als geplanter Lauf ging er ohne weiter; Werkzeuge › Sicherung behält die früheren Kopien.</string>
     <string name="notify_event_no_copy">Eine geplante Synchronisierung lief ohne Kopie ihres Ziels weiter</string>
+    <string name="reset_title">Von vorn beginnen</string>
+    <string name="reset_row_summary">Alles löschen, was Trackhop auf diesem Telefon speichert, und neu starten</string>
+    <string name="reset_intro">Das löscht alles, was Trackhop auf diesem Telefon speichert:</string>
+    <string name="reset_item_syncs">Deine Synchronisierungen, ihr Verlauf und die Einstellungen</string>
+    <string name="reset_item_signins">Alle Anmeldungen und Schlüssel (die Dienste müssen neu verbunden werden)</string>
+    <string name="reset_item_matches">Gespeicherte Zuordnungen, hinzugefügte Playlist-Dateien, das Protokoll und Benachrichtigungen</string>
+    <string name="reset_not_deleted">Das lässt sich nicht rückgängig machen. Nicht gelöscht werden: die Playlists bei den Diensten sowie die von dir gewählten oder exportierten Ordner und Dateien (Sicherungen, gewünschte Songs).</string>
+    <string name="reset_backup_hint">Eine .trackhop-Sicherung enthält deine Synchronisierungen und Einstellungen und kann sie später zurückbringen (Sicherung &amp; Wiederherstellung). Anmeldungen sind nicht enthalten.</string>
+    <string name="reset_backup_save">Zuerst eine Sicherung speichern</string>
+    <string name="reset_type">%1$s zur Bestätigung eingeben</string>
+    <string name="reset_continue">Alles löschen…</string>
+    <string name="reset_final_title">Alles löschen?</string>
+    <string name="reset_final_text">Trackhop löscht seine Daten auf diesem Telefon und startet wieder beim ersten Bildschirm. Das lässt sich nicht rückgängig machen.</string>
+    <string name="reset_final_confirm">Alles löschen</string>
+    <string name="reset_failed">Es wurde nichts weiter gelöscht: %1$s</string>
 </resources>

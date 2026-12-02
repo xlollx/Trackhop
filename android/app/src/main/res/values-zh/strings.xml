@@ -3700,4 +3700,19 @@
     <string name="notif_follows_action">开启：源歌单自动更新</string>
     <string name="note_destination_copy_missed">本次运行前无法为 %1$s 制作副本：%2$s。作为计划运行，它在没有副本的情况下继续了；之前的副本仍在 工具 › 备份 中。</string>
     <string name="notify_event_no_copy">计划同步在没有目标副本的情况下继续进行</string>
+    <string name="reset_title">从头开始</string>
+    <string name="reset_row_summary">删除 Trackhop 在这部手机上保存的所有内容，然后重新开始</string>
+    <string name="reset_intro">这会删除 Trackhop 在这部手机上保存的所有内容：</string>
+    <string name="reset_item_syncs">你的同步、同步历史和设置</string>
+    <string name="reset_item_signins">所有登录和密钥（服务需要重新连接）</string>
+    <string name="reset_item_matches">保存的匹配、添加的播放列表文件、日志和通知</string>
+    <string name="reset_not_deleted">无法撤销。不会删除：各服务上的播放列表，以及你选择或导出的文件夹和文件（备份、想要的歌曲）。</string>
+    <string name="reset_backup_hint">“.trackhop”备份包含你的同步和设置，之后可以恢复（备份与恢复）。其中不含登录信息。</string>
+    <string name="reset_backup_save">先保存备份</string>
+    <string name="reset_type">输入 %1$s 以确认</string>
+    <string name="reset_continue">全部删除…</string>
+    <string name="reset_final_title">全部删除？</string>
+    <string name="reset_final_text">Trackhop 将删除它在这部手机上的数据，并从第一个界面重新开始。此操作无法撤销。</string>
+    <string name="reset_final_confirm">全部删除</string>
+    <string name="reset_failed">没有再删除其他内容：%1$s</string>
 </resources>

@@ -3831,4 +3831,19 @@
     <string name="notif_follows_action">Ativar: a origem se renova sozinha</string>
     <string name="note_destination_copy_missed">Não foi possível fazer uma cópia de %1$s antes desta execução: %2$s. Por ser agendada, ela seguiu sem a cópia; Ferramentas › Backup guarda as cópias anteriores.</string>
     <string name="notify_event_no_copy">Uma sincronização agendada seguiu sem cópia do destino</string>
+    <string name="reset_title">Começar do zero</string>
+    <string name="reset_row_summary">Apagar tudo o que o Trackhop guarda neste telefone e começar de novo</string>
+    <string name="reset_intro">Isto apaga tudo o que o Trackhop guarda neste telefone:</string>
+    <string name="reset_item_syncs">Suas sincronizações, o histórico delas e as configurações</string>
+    <string name="reset_item_signins">Todos os logins e chaves (os serviços precisam ser conectados de novo)</string>
+    <string name="reset_item_matches">Correspondências salvas, os arquivos de playlist adicionados, o registro e as notificações</string>
+    <string name="reset_not_deleted">Não dá para desfazer. Não são apagados: as playlists nos serviços e as pastas e arquivos que você escolheu ou exportou (backups, músicas desejadas).</string>
+    <string name="reset_backup_hint">Um backup .trackhop guarda suas sincronizações e configurações e pode trazê-las de volta depois (Backup e restauração). Os logins não vão nele.</string>
+    <string name="reset_backup_save">Salvar um backup antes</string>
+    <string name="reset_type">Digite %1$s para confirmar</string>
+    <string name="reset_continue">Apagar tudo…</string>
+    <string name="reset_final_title">Apagar tudo?</string>
+    <string name="reset_final_text">O Trackhop vai apagar seus dados neste telefone e recomeçar pela primeira tela. Não dá para desfazer.</string>
+    <string name="reset_final_confirm">Apagar tudo</string>
+    <string name="reset_failed">Nada mais foi apagado: %1$s</string>
 </resources>

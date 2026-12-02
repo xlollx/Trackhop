@@ -2,6 +2,7 @@ package com.xlollx.songport.ui
 
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material.icons.filled.Campaign
+import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Upgrade
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Star
@@ -576,6 +577,10 @@ fun SettingsScreen(
                     }
                 }
             }
+            // Start from scratch (Desktop's too): the last row of Advanced, after a list, a backup offer and a typed word.
+            var resetOpen by rememberSaveable { mutableStateOf(false) }
+            PrefRow(Icons.Filled.DeleteForever, stringResource(R.string.reset_title), stringResource(R.string.reset_row_summary), danger = true) { resetOpen = true }
+            if (resetOpen) StartFromScratchDialog(snackbar) { resetOpen = false }
         }
 
         // ---------------------------------------------------------------- Help

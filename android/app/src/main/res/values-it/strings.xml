@@ -3823,4 +3823,19 @@
     <string name="notif_follows_action">Attiva: la sorgente si rinnova da sola</string>
     <string name="note_destination_copy_missed">Non è stato possibile fare una copia di %1$s prima di questa sincronizzazione: %2$s. Essendo programmata, è andata avanti senza; Strumenti › Backup conserva le copie precedenti.</string>
     <string name="notify_event_no_copy">Una sincronizzazione programmata è andata avanti senza copia della destinazione</string>
+    <string name="reset_title">Ricomincia da zero</string>
+    <string name="reset_row_summary">Elimina tutto ciò che Trackhop conserva su questo telefono e ricomincia</string>
+    <string name="reset_intro">Questo elimina tutto ciò che Trackhop conserva su questo telefono:</string>
+    <string name="reset_item_syncs">Le tue sincronizzazioni, la loro cronologia e le impostazioni</string>
+    <string name="reset_item_signins">Tutti gli accessi e le chiavi (i servizi vanno ricollegati)</string>
+    <string name="reset_item_matches">Gli abbinamenti salvati, i file di playlist aggiunti, il registro e le notifiche</string>
+    <string name="reset_not_deleted">Non si può annullare. Non vengono eliminati: le playlist sui servizi e le cartelle e i file che hai scelto o esportato (backup, brani desiderati).</string>
+    <string name="reset_backup_hint">Un backup .trackhop contiene sincronizzazioni e impostazioni e può ripristinarle più avanti (Backup e ripristino). Gli accessi non ci sono.</string>
+    <string name="reset_backup_save">Salva prima un backup</string>
+    <string name="reset_type">Scrivi %1$s per confermare</string>
+    <string name="reset_continue">Elimina tutto…</string>
+    <string name="reset_final_title">Eliminare tutto?</string>
+    <string name="reset_final_text">Trackhop eliminerà i suoi dati su questo telefono e ripartirà dalla prima schermata. Non si può annullare.</string>
+    <string name="reset_final_confirm">Elimina tutto</string>
+    <string name="reset_failed">Non è stato eliminato altro: %1$s</string>
 </resources>

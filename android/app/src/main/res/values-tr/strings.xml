@@ -3821,4 +3821,19 @@
     <string name="notif_follows_action">Aç: kaynak kendini yeniliyor</string>
     <string name="note_destination_copy_missed">Bu çalıştırmadan önce %1$s kopyası alınamadı: %2$s. Zamanlanmış çalıştırma olduğu için kopyasız devam etti; önceki kopyalar Araçlar › Yedekleme’de.</string>
     <string name="notify_event_no_copy">Zamanlanmış bir eşitleme, hedefin kopyası olmadan devam etti</string>
+    <string name="reset_title">Sıfırdan başla</string>
+    <string name="reset_row_summary">Trackhop’un bu telefonda tuttuğu her şeyi sil ve yeniden başla</string>
+    <string name="reset_intro">Bu, Trackhop’un bu telefonda tuttuğu her şeyi siler:</string>
+    <string name="reset_item_syncs">Eşzamanlamalarınız, geçmişleri ve ayarlar</string>
+    <string name="reset_item_signins">Tüm oturumlar ve anahtarlar (hizmetleri yeniden bağlamanız gerekir)</string>
+    <string name="reset_item_matches">Kayıtlı eşleşmeler, eklediğiniz oynatma listesi dosyaları, günlük ve bildirimler</string>
+    <string name="reset_not_deleted">Geri alınamaz. Silinmeyenler: hizmetlerdeki oynatma listeleri ile seçtiğiniz veya dışa aktardığınız klasörler ve dosyalar (yedekler, istenen şarkılar).</string>
+    <string name="reset_backup_hint">Bir .trackhop yedeği eşzamanlamalarınızı ve ayarlarınızı içerir, onları sonra geri getirebilir (Yedekleme ve geri yükleme). Oturumlar içinde yoktur.</string>
+    <string name="reset_backup_save">Önce yedek kaydet</string>
+    <string name="reset_type">Onaylamak için %1$s yazın</string>
+    <string name="reset_continue">Her şeyi sil…</string>
+    <string name="reset_final_title">Her şey silinsin mi?</string>
+    <string name="reset_final_text">Trackhop bu telefondaki verilerini silecek ve ilk ekrandan yeniden başlayacak. Bu geri alınamaz.</string>
+    <string name="reset_final_confirm">Her şeyi sil</string>
+    <string name="reset_failed">Başka bir şey silinmedi: %1$s</string>
 </resources>

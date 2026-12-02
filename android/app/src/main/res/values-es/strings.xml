@@ -3831,4 +3831,19 @@
     <string name="notif_follows_action">Activar: el origen se renueva solo</string>
     <string name="note_destination_copy_missed">No se pudo hacer una copia de %1$s antes de esta ejecución: %2$s. Al ser programada, siguió sin ella; Herramientas › Copia de seguridad conserva las copias anteriores.</string>
     <string name="notify_event_no_copy">Una sincronización programada siguió sin copia de su destino</string>
+    <string name="reset_title">Empezar de cero</string>
+    <string name="reset_row_summary">Borrar todo lo que Trackhop guarda en este teléfono y empezar de nuevo</string>
+    <string name="reset_intro">Esto borra todo lo que Trackhop guarda en este teléfono:</string>
+    <string name="reset_item_syncs">Tus sincronizaciones, su historial y los ajustes</string>
+    <string name="reset_item_signins">Todos los inicios de sesión y claves (hay que volver a conectar los servicios)</string>
+    <string name="reset_item_matches">Coincidencias guardadas, los archivos de listas que añadiste, el registro y las notificaciones</string>
+    <string name="reset_not_deleted">No se puede deshacer. No se borra: las listas en los servicios ni las carpetas y archivos que elegiste o exportaste (copias de seguridad, canciones deseadas).</string>
+    <string name="reset_backup_hint">Una copia .trackhop guarda tus sincronizaciones y ajustes y puede recuperarlos después (Copia y restauración). Los inicios de sesión no van incluidos.</string>
+    <string name="reset_backup_save">Guardar antes una copia</string>
+    <string name="reset_type">Escribe %1$s para confirmar</string>
+    <string name="reset_continue">Borrar todo…</string>
+    <string name="reset_final_title">¿Borrar todo?</string>
+    <string name="reset_final_text">Trackhop borrará sus datos en este teléfono y volverá a empezar desde la primera pantalla. No se puede deshacer.</string>
+    <string name="reset_final_confirm">Borrar todo</string>
+    <string name="reset_failed">No se borró nada más: %1$s</string>
 </resources>

@@ -4071,4 +4071,19 @@
     <string name="notif_follows_action">Włącz: źródło odnawia się samo</string>
     <string name="note_destination_copy_missed">Przed tą synchronizacją nie udało się zrobić kopii %1$s: %2$s. Jako zaplanowana poszła dalej bez niej; Narzędzia › Kopia zapasowa przechowuje wcześniejsze kopie.</string>
     <string name="notify_event_no_copy">Zaplanowana synchronizacja poszła dalej bez kopii miejsca docelowego</string>
+    <string name="reset_title">Zacznij od zera</string>
+    <string name="reset_row_summary">Usuń wszystko, co Trackhop przechowuje na tym telefonie, i zacznij od nowa</string>
+    <string name="reset_intro">To usuwa wszystko, co Trackhop przechowuje na tym telefonie:</string>
+    <string name="reset_item_syncs">Twoje synchronizacje, ich historię i ustawienia</string>
+    <string name="reset_item_signins">Wszystkie logowania i klucze (usługi trzeba połączyć ponownie)</string>
+    <string name="reset_item_matches">Zapisane dopasowania, dodane pliki playlist, dziennik i powiadomienia</string>
+    <string name="reset_not_deleted">Nie można tego cofnąć. Nie zostaną usunięte: playlisty w usługach oraz foldery i pliki, które wybrałeś lub wyeksportowałeś (kopie zapasowe, poszukiwane utwory).</string>
+    <string name="reset_backup_hint">Kopia .trackhop zawiera synchronizacje i ustawienia i może je później przywrócić (Kopia i przywracanie). Logowań w niej nie ma.</string>
+    <string name="reset_backup_save">Najpierw zapisz kopię zapasową</string>
+    <string name="reset_type">Wpisz %1$s, aby potwierdzić</string>
+    <string name="reset_continue">Usuń wszystko…</string>
+    <string name="reset_final_title">Usunąć wszystko?</string>
+    <string name="reset_final_text">Trackhop usunie swoje dane na tym telefonie i zacznie od pierwszego ekranu. Nie można tego cofnąć.</string>
+    <string name="reset_final_confirm">Usuń wszystko</string>
+    <string name="reset_failed">Nic więcej nie usunięto: %1$s</string>
 </resources>

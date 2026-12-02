@@ -116,7 +116,7 @@ class ItunesLibrary private constructor(
         }
 
         /** A library read from another program's file ([RekordboxXml]): the same songs and playlists to pick from. */
-        internal fun of(tracks: LinkedHashMap<Int, Info>, playlists: List<Playlist>): ItunesLibrary = ItunesLibrary(tracks, playlists)
+        internal fun of(tracks: LinkedHashMap<Int, Info>, playlists: List<Playlist>, leftOut: LeftOut = LeftOut()): ItunesLibrary = ItunesLibrary(tracks, playlists, leftOut)
 
         /**
          * Reads [reader] to the end. [progress] gets the characters read so far, about every MB;

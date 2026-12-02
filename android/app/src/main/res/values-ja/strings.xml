@@ -3700,4 +3700,19 @@
     <string name="notif_follows_action">オンにする：元が自動で更新される</string>
     <string name="note_destination_copy_missed">この実行の前に%1$sのコピーを作成できませんでした：%2$s。スケジュール実行のため、コピーなしで続行しました。以前のコピーは「ツール › バックアップ」にあります。</string>
     <string name="notify_event_no_copy">スケジュールされた同期が転送先のコピーなしで続行しました</string>
+    <string name="reset_title">最初からやり直す</string>
+    <string name="reset_row_summary">Trackhop がこの端末に保存しているものをすべて削除して、最初から始めます</string>
+    <string name="reset_intro">Trackhop がこの端末に保存しているものをすべて削除します：</string>
+    <string name="reset_item_syncs">同期、その履歴、設定</string>
+    <string name="reset_item_signins">すべてのサインインとキー（サービスは再接続が必要です）</string>
+    <string name="reset_item_matches">保存したマッチ、追加したプレイリストファイル、ログ、通知</string>
+    <string name="reset_not_deleted">元に戻せません。削除されないもの：各サービス上のプレイリスト、および選択またはエクスポートしたフォルダとファイル（バックアップ、ほしい曲）。</string>
+    <string name="reset_backup_hint">「.trackhop」バックアップには同期と設定が入っていて、あとで復元できます（バックアップと復元）。サインインは含まれません。</string>
+    <string name="reset_backup_save">先にバックアップを保存</string>
+    <string name="reset_type">確認のため %1$s と入力</string>
+    <string name="reset_continue">すべて削除…</string>
+    <string name="reset_final_title">すべて削除しますか？</string>
+    <string name="reset_final_text">Trackhop はこの端末のデータを削除し、最初の画面からやり直します。元に戻せません。</string>
+    <string name="reset_final_confirm">すべて削除</string>
+    <string name="reset_failed">それ以上は何も削除されませんでした：%1$s</string>
 </resources>

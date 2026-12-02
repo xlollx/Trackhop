@@ -4069,4 +4069,19 @@
     <string name="notif_follows_action">Включить: источник обновляется сам</string>
     <string name="note_destination_copy_missed">Перед этой синхронизацией не удалось сделать копию %1$s: %2$s. Запуск по расписанию продолжился без неё; в Инструменты › Резервная копия остаются прежние копии.</string>
     <string name="notify_event_no_copy">Синхронизация по расписанию продолжилась без копии места назначения</string>
+    <string name="reset_title">Начать с нуля</string>
+    <string name="reset_row_summary">Удалить всё, что Trackhop хранит на этом телефоне, и начать заново</string>
+    <string name="reset_intro">Это удалит всё, что Trackhop хранит на этом телефоне:</string>
+    <string name="reset_item_syncs">Ваши синхронизации, их историю и настройки</string>
+    <string name="reset_item_signins">Все входы и ключи (сервисы придётся подключить заново)</string>
+    <string name="reset_item_matches">Сохранённые соответствия, добавленные файлы плейлистов, журнал и уведомления</string>
+    <string name="reset_not_deleted">Это нельзя отменить. Не удаляются: плейлисты в сервисах, а также папки и файлы, которые вы выбрали или экспортировали (резервные копии, желаемые песни).</string>
+    <string name="reset_backup_hint">Копия .trackhop хранит синхронизации и настройки и позже может их вернуть (Резервные копии). Входов в ней нет.</string>
+    <string name="reset_backup_save">Сначала сохранить копию</string>
+    <string name="reset_type">Введите %1$s для подтверждения</string>
+    <string name="reset_continue">Удалить всё…</string>
+    <string name="reset_final_title">Удалить всё?</string>
+    <string name="reset_final_text">Trackhop удалит свои данные на этом телефоне и начнёт с первого экрана. Это нельзя отменить.</string>
+    <string name="reset_final_confirm">Удалить всё</string>
+    <string name="reset_failed">Больше ничего не удалено: %1$s</string>
 </resources>

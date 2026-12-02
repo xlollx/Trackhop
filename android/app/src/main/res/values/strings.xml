@@ -3827,4 +3827,19 @@
     <string name="notif_follows_action">Turn on: source renews itself</string>
     <string name="note_destination_copy_missed">No copy of %1$s could be made before this run: %2$s. As a scheduled run it went ahead without one; Tools › Backup keeps the earlier copies.</string>
     <string name="notify_event_no_copy">A scheduled sync went ahead without a copy of its destination</string>
+    <string name="reset_title">Start from scratch</string>
+    <string name="reset_row_summary">Delete everything Trackhop keeps on this phone and begin again</string>
+    <string name="reset_intro">This deletes everything Trackhop keeps on this phone:</string>
+    <string name="reset_item_syncs">Your syncs, their history and the settings</string>
+    <string name="reset_item_signins">Every sign-in and key (the services have to be connected again)</string>
+    <string name="reset_item_matches">Saved matches, the playlist files you added, the log and notifications</string>
+    <string name="reset_not_deleted">It cannot be undone. Not deleted: the playlists on the services, and the folders and files you chose or exported (backups, wanted songs).</string>
+    <string name="reset_backup_hint">A .trackhop backup holds your syncs and settings and can bring them back later (Backup &amp; restore). Sign-ins are not in it.</string>
+    <string name="reset_backup_save">Save a backup first</string>
+    <string name="reset_type">Type %1$s to confirm</string>
+    <string name="reset_continue">Delete everything…</string>
+    <string name="reset_final_title">Delete everything?</string>
+    <string name="reset_final_text">Trackhop will delete its data on this phone and start again from the first screen. This cannot be undone.</string>
+    <string name="reset_final_confirm">Delete everything</string>
+    <string name="reset_failed">Nothing more was deleted: %1$s</string>
 </resources>

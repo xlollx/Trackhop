@@ -3831,4 +3831,19 @@
     <string name="notif_follows_action">Activer : la source se renouvelle toute seule</string>
     <string name="note_destination_copy_missed">Aucune copie de %1$s n’a pu être faite avant cette synchro : %2$s. Programmée, elle a continué sans ; Outils › Sauvegarde garde les copies précédentes.</string>
     <string name="notify_event_no_copy">Une synchro programmée a continué sans copie de sa destination</string>
+    <string name="reset_title">Repartir de zéro</string>
+    <string name="reset_row_summary">Supprimer tout ce que Trackhop garde sur ce téléphone et recommencer</string>
+    <string name="reset_intro">Cela supprime tout ce que Trackhop garde sur ce téléphone :</string>
+    <string name="reset_item_syncs">Vos synchronisations, leur historique et les réglages</string>
+    <string name="reset_item_signins">Toutes les connexions et clés (il faut reconnecter les services)</string>
+    <string name="reset_item_matches">Les correspondances enregistrées, les fichiers de playlists ajoutés, le journal et les notifications</string>
+    <string name="reset_not_deleted">Irréversible. Ne sont pas supprimés : les playlists sur les services, ni les dossiers et fichiers que vous avez choisis ou exportés (sauvegardes, titres souhaités).</string>
+    <string name="reset_backup_hint">Une sauvegarde .trackhop contient vos synchronisations et réglages et peut les restaurer plus tard (Sauvegarde et restauration). Les connexions n’y figurent pas.</string>
+    <string name="reset_backup_save">Enregistrer d’abord une sauvegarde</string>
+    <string name="reset_type">Saisissez %1$s pour confirmer</string>
+    <string name="reset_continue">Tout supprimer…</string>
+    <string name="reset_final_title">Tout supprimer ?</string>
+    <string name="reset_final_text">Trackhop va supprimer ses données sur ce téléphone et repartir du premier écran. Cette action est irréversible.</string>
+    <string name="reset_final_confirm">Tout supprimer</string>
+    <string name="reset_failed">Rien d’autre n’a été supprimé : %1$s</string>
 </resources>

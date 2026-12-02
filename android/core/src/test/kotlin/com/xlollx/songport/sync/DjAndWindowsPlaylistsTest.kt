@@ -112,6 +112,25 @@ class DjAndWindowsPlaylistsTest {
         assertEquals(listOf("One", "Two", "Three"), PlaylistFiles.parse("set.xml", none).map { it.title })
     }
 
+    @Test fun rekordboxLeavesOutStreamingEntriesButNeverRealTracks() {
+        val xml = """<?xml version="1.0" encoding="UTF-8"?>
+<DJ_PLAYLISTS Version="1.0.0"><COLLECTION Entries="7">
+<TRACK TrackID="1" Name="Local" Artist="A" Location="file://localhost/M/1.mp3"/>
+<TRACK TrackID="2" Name="Plain path" Artist="B" Location="/M/2.mp3"/>
+<TRACK TrackID="3" Name="Drive" Artist="C" Location="C:\\M\\3.mp3"/>
+<TRACK TrackID="4" Name="No location" Artist="D"/>
+<TRACK TrackID="5" Name="Tidal" Artist="E" Location="tidal:track:5"/>
+<TRACK TrackID="6" Name="Beatport" Artist="F" Location="beatport:track:6"/>
+<TRACK TrackID="7" Name="Stream" Artist="G" Location="https://x.example/7"/>
+</COLLECTION><PLAYLISTS><NODE Type="0" Name="ROOT" Count="1"><NODE Name="Set" Type="1" KeyType="0" Entries="3"><TRACK Key="5"/><TRACK Key="1"/><TRACK Key="7"/></NODE></NODE></PLAYLISTS></DJ_PLAYLISTS>"""
+        val lib = RekordboxXml.read(xml)
+        assertEquals(ItunesLibrary.LeftOut(radio = 1, cloud = 2), lib.leftOutWhy)
+        assertEquals("3 entries were left out, as they are not songs in your files: internet radio: 1, only in the cloud: 2.", lib.leftOutWhy.text())
+        assertEquals(listOf("Local"), PlaylistFiles.parse("set.xml", xml).map { it.title })
+        val none = xml.substringBefore("<PLAYLISTS>") + "</DJ_PLAYLISTS>"
+        assertEquals(listOf("Local", "Plain path", "Drive", "No location"), PlaylistFiles.parse("c.xml", none).map { it.title })
+    }
+
     private val sample = listOf(
         Track("1", "Around the World", listOf("Daft Punk"), album = "Homework", durationMs = 429_000, year = 1997),
         Track("2", "Rhythm & Sound <Dub> \"x\" 'y'", listOf("Basic Channel", "Tikiman"), album = "R&S", durationMs = 388_500),
