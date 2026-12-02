@@ -3919,4 +3919,20 @@
     <string name="server_why_refused">connection refused</string>
     <string name="server_why_unknown">address not found</string>
     <string name="server_why_other">could not connect</string>
+    <string name="provider_note_osu">The songs of an osu! player: favourite beatmaps, most played, and the Featured Artists. Read only, through osu!\'s official API with your own OAuth app. Nothing is downloaded.</string>
+    <string name="login_hint_osu">Enter the osu! username (or user id) whose songs you want to read. Create an OAuth application at osu.ppy.sh → Settings → OAuth and enter its Client ID and Client secret as id:secret.</string>
+    <string name="login_osu_secret">Client ID:Client secret</string>
+    <string name="osu_login_invalid">osu! did not accept this OAuth application. Enter the Client ID and Client secret as id:secret.</string>
+    <string name="osu_user_not_found">osu! user %1$s was not found.</string>
+    <string name="osu_favourites">Favourite beatmaps</string>
+    <string name="osu_most_played">Most played</string>
+    <string name="osu_featured_artists">Featured Artists</string>
+    <string name="provider_note_beatsaber">The songs a Beat Saber player has played, from the public ScoreSaber and BeatLeader APIs: top and latest plays. Read only; no maps or audio are downloaded.</string>
+    <string name="login_hint_beatsaber">Paste the player\'s ScoreSaber or BeatLeader profile link, or the player id (the long number in the link).</string>
+    <string name="beatsaber_id_invalid">That is not a ScoreSaber or BeatLeader player id or profile link.</string>
+    <string name="beatsaber_player_not_found">No ScoreSaber or BeatLeader player %1$s.</string>
+    <string name="beatsaber_scoresaber_top">ScoreSaber: top plays</string>
+    <string name="beatsaber_scoresaber_recent">ScoreSaber: latest plays</string>
+    <string name="beatsaber_beatleader_top">BeatLeader: top plays</string>
+    <string name="beatsaber_beatleader_recent">BeatLeader: latest plays</string>
 </resources>

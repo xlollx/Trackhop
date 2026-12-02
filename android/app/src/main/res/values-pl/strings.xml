@@ -4171,4 +4171,20 @@
     <string name="server_why_refused">połączenie odrzucone</string>
     <string name="server_why_unknown">nie znaleziono adresu</string>
     <string name="server_why_other">nie udało się połączyć</string>
+    <string name="provider_note_osu">Piosenki gracza osu!: ulubione beatmapy, najczęściej grane i Featured Artists. Tylko odczyt, przez oficjalne API osu! z własną aplikacją OAuth. Nic nie jest pobierane.</string>
+    <string name="login_hint_osu">Wpisz nazwę użytkownika osu! (lub id), którego piosenki chcesz czytać. Utwórz aplikację OAuth na osu.ppy.sh → Ustawienia → OAuth i wpisz jej Client ID i Client secret jako id:secret.</string>
+    <string name="login_osu_secret">Client ID:Client secret</string>
+    <string name="osu_login_invalid">osu! nie przyjęło tej aplikacji OAuth. Wpisz Client ID i Client secret jako id:secret.</string>
+    <string name="osu_user_not_found">Nie znaleziono użytkownika osu! %1$s.</string>
+    <string name="osu_favourites">Ulubione beatmapy</string>
+    <string name="osu_most_played">Najczęściej grane</string>
+    <string name="osu_featured_artists">Featured Artists</string>
+    <string name="provider_note_beatsaber">Piosenki zagrane przez gracza Beat Saber, z publicznych API ScoreSaber i BeatLeader: najlepsze i ostatnie wyniki. Tylko odczyt; nie pobiera się map ani dźwięku.</string>
+    <string name="login_hint_beatsaber">Wklej link do profilu gracza w ScoreSaber lub BeatLeader albo id gracza (długa liczba w linku).</string>
+    <string name="beatsaber_id_invalid">To nie jest id gracza ani link do profilu ScoreSaber lub BeatLeader.</string>
+    <string name="beatsaber_player_not_found">Brak gracza %1$s w ScoreSaber i BeatLeader.</string>
+    <string name="beatsaber_scoresaber_top">ScoreSaber: najlepsze wyniki</string>
+    <string name="beatsaber_scoresaber_recent">ScoreSaber: ostatnie wyniki</string>
+    <string name="beatsaber_beatleader_top">BeatLeader: najlepsze wyniki</string>
+    <string name="beatsaber_beatleader_recent">BeatLeader: ostatnie wyniki</string>
 </resources>

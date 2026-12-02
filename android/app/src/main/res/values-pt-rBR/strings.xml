@@ -3923,4 +3923,20 @@
     <string name="server_why_refused">conexão recusada</string>
     <string name="server_why_unknown">endereço não encontrado</string>
     <string name="server_why_other">não foi possível conectar</string>
+    <string name="provider_note_osu">As músicas de um jogador de osu!: beatmaps favoritos, mais jogados e os Featured Artists. Somente leitura, pela API oficial do osu! com seu próprio app OAuth. Nada é baixado.</string>
+    <string name="login_hint_osu">Digite o nome de usuário do osu! (ou o id) cujas músicas você quer ler. Crie um aplicativo OAuth em osu.ppy.sh → Configurações → OAuth e informe o Client ID e o Client secret como id:secret.</string>
+    <string name="login_osu_secret">Client ID:Client secret</string>
+    <string name="osu_login_invalid">O osu! não aceitou este aplicativo OAuth. Informe o Client ID e o Client secret como id:secret.</string>
+    <string name="osu_user_not_found">Usuário do osu! %1$s não encontrado.</string>
+    <string name="osu_favourites">Beatmaps favoritos</string>
+    <string name="osu_most_played">Mais jogados</string>
+    <string name="osu_featured_artists">Featured Artists</string>
+    <string name="provider_note_beatsaber">As músicas que um jogador de Beat Saber jogou, pelas APIs públicas do ScoreSaber e do BeatLeader: melhores e últimas partidas. Somente leitura; nenhum mapa nem áudio é baixado.</string>
+    <string name="login_hint_beatsaber">Cole o link do perfil do jogador no ScoreSaber ou BeatLeader, ou o id do jogador (o número longo no link).</string>
+    <string name="beatsaber_id_invalid">Isso não é um id de jogador nem um link de perfil do ScoreSaber ou BeatLeader.</string>
+    <string name="beatsaber_player_not_found">Nenhum jogador %1$s no ScoreSaber ou BeatLeader.</string>
+    <string name="beatsaber_scoresaber_top">ScoreSaber: melhores partidas</string>
+    <string name="beatsaber_scoresaber_recent">ScoreSaber: últimas partidas</string>
+    <string name="beatsaber_beatleader_top">BeatLeader: melhores partidas</string>
+    <string name="beatsaber_beatleader_recent">BeatLeader: últimas partidas</string>
 </resources>

@@ -3913,4 +3913,20 @@
     <string name="server_why_refused">bağlantı reddedildi</string>
     <string name="server_why_unknown">adres bulunamadı</string>
     <string name="server_why_other">bağlanılamadı</string>
+    <string name="provider_note_osu">Bir osu! oyuncusunun şarkıları: favori beatmap\'ler, en çok oynananlar ve Featured Artists. Salt okunur; osu!\'nun resmi API\'si ve kendi OAuth uygulamanla çalışır. Hiçbir şey indirilmez.</string>
+    <string name="login_hint_osu">Şarkılarını okumak istediğin osu! kullanıcı adını (veya kimliğini) gir. osu.ppy.sh → Ayarlar → OAuth\'ta bir OAuth uygulaması oluştur ve Client ID ile Client secret\'ı id:secret biçiminde gir.</string>
+    <string name="login_osu_secret">Client ID:Client secret</string>
+    <string name="osu_login_invalid">osu! bu OAuth uygulamasını kabul etmedi. Client ID ve Client secret\'ı id:secret biçiminde gir.</string>
+    <string name="osu_user_not_found">osu! kullanıcısı %1$s bulunamadı.</string>
+    <string name="osu_favourites">Favori beatmap\'ler</string>
+    <string name="osu_most_played">En çok oynananlar</string>
+    <string name="osu_featured_artists">Featured Artists</string>
+    <string name="provider_note_beatsaber">Bir Beat Saber oyuncusunun oynadığı şarkılar, ScoreSaber ve BeatLeader\'ın herkese açık API\'lerinden: en iyi ve son oyunlar. Salt okunur; harita veya ses indirilmez.</string>
+    <string name="login_hint_beatsaber">Oyuncunun ScoreSaber veya BeatLeader profil bağlantısını ya da oyuncu kimliğini (bağlantıdaki uzun sayı) yapıştır.</string>
+    <string name="beatsaber_id_invalid">Bu bir ScoreSaber/BeatLeader oyuncu kimliği ya da profil bağlantısı değil.</string>
+    <string name="beatsaber_player_not_found">ScoreSaber veya BeatLeader\'da %1$s oyuncusu yok.</string>
+    <string name="beatsaber_scoresaber_top">ScoreSaber: en iyi oyunlar</string>
+    <string name="beatsaber_scoresaber_recent">ScoreSaber: son oyunlar</string>
+    <string name="beatsaber_beatleader_top">BeatLeader: en iyi oyunlar</string>
+    <string name="beatsaber_beatleader_recent">BeatLeader: son oyunlar</string>
 </resources>

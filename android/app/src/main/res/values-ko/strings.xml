@@ -3787,4 +3787,20 @@
     <string name="server_why_refused">연결 거부됨</string>
     <string name="server_why_unknown">주소를 찾을 수 없음</string>
     <string name="server_why_other">연결할 수 없음</string>
+    <string name="provider_note_osu">osu! 플레이어의 곡: 즐겨찾는 비트맵, 가장 많이 플레이한 곡, Featured Artists. 읽기 전용이며 osu! 공식 API와 본인의 OAuth 앱을 사용합니다. 아무것도 다운로드하지 않습니다.</string>
+    <string name="login_hint_osu">곡을 읽어 올 osu! 사용자 이름(또는 ID)을 입력하세요. osu.ppy.sh → 설정 → OAuth에서 OAuth 애플리케이션을 만들고 Client ID와 Client secret을 id:secret 형식으로 입력하세요.</string>
+    <string name="login_osu_secret">Client ID:Client secret</string>
+    <string name="osu_login_invalid">osu!가 이 OAuth 애플리케이션을 받아들이지 않았습니다. Client ID와 Client secret을 id:secret 형식으로 입력하세요.</string>
+    <string name="osu_user_not_found">osu! 사용자 %1$s을(를) 찾을 수 없습니다.</string>
+    <string name="osu_favourites">즐겨찾는 비트맵</string>
+    <string name="osu_most_played">가장 많이 플레이</string>
+    <string name="osu_featured_artists">Featured Artists</string>
+    <string name="provider_note_beatsaber">Beat Saber 플레이어가 플레이한 곡을 ScoreSaber와 BeatLeader의 공개 API에서 가져옵니다: 상위 및 최근 플레이. 읽기 전용이며 맵이나 오디오는 다운로드하지 않습니다.</string>
+    <string name="login_hint_beatsaber">플레이어의 ScoreSaber 또는 BeatLeader 프로필 링크나 플레이어 ID(링크 속 긴 숫자)를 붙여 넣으세요.</string>
+    <string name="beatsaber_id_invalid">ScoreSaber/BeatLeader 플레이어 ID나 프로필 링크가 아닙니다.</string>
+    <string name="beatsaber_player_not_found">ScoreSaber와 BeatLeader에 플레이어 %1$s이(가) 없습니다.</string>
+    <string name="beatsaber_scoresaber_top">ScoreSaber: 상위 플레이</string>
+    <string name="beatsaber_scoresaber_recent">ScoreSaber: 최근 플레이</string>
+    <string name="beatsaber_beatleader_top">BeatLeader: 상위 플레이</string>
+    <string name="beatsaber_beatleader_recent">BeatLeader: 최근 플레이</string>
 </resources>
