@@ -26,12 +26,22 @@ class DiscogsTest {
     private var stats: (String) -> Pair<Int, String> = { 200 to """{"lowest_price":{"value":34.0,"currency":"EUR"},"num_for_sale":12,"blocked_from_sale":false}""" }
     private var release: (String) -> Pair<Int, String> = { 200 to res("release.json") }
     private var wants: () -> String = { res("wants.json") }
+    /** Every call as "METHOD path", and what a DELETE of a copy or a wanted record answers. */
+    private val calls: MutableList<String> = Collections.synchronizedList(ArrayList())
+    private var deleteCopy: (String) -> Int = { 204 }
+    private var deleteWant: (String) -> Int = { 204 }
     private val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
         createContext("/") { ex ->
             val path = ex.requestURI.path
             hits += path + (ex.requestURI.rawQuery?.let { "?$it" } ?: "")
             auth += ex.requestHeaders.getFirst("Authorization")
+            calls += ex.requestMethod + " " + path
             val (code, body) = when {
+                path == "/database/search" -> 200 to res("search.json")
+                ex.requestMethod == "PUT" && path.startsWith("/users/some one/wants/") -> 201 to "{}"
+                ex.requestMethod == "DELETE" && path.startsWith("/users/some one/wants/") -> deleteWant(path.substringAfterLast('/')) to ""
+                ex.requestMethod == "POST" && path.startsWith("/users/some one/collection/folders/1/releases/") -> 201 to """{"instance_id":777001,"resource_url":"https://api.discogs.com/users/some%20one/collection/folders/1/releases/${path.substringAfterLast('/')}/instances/777001"}"""
+                ex.requestMethod == "DELETE" && path.startsWith("/users/some one/collection/folders/") -> deleteCopy(path) to ""
                 path == "/oauth/identity" -> 200 to """{"id":1,"username":"some one","resource_url":"https://api.discogs.com/users/some%20one","consumer_name":"x"}"""
                 path == "/users/some one/collection/folders/0/releases" -> 200 to res("collection.json")
                 path == "/users/some one/collection/value" -> 200 to """{"minimum":"€1,240.00","median":"€1,800.00","maximum":"€2,380.00"}"""
@@ -41,7 +51,8 @@ class DiscogsTest {
                 else -> 404 to "{}"
             }
             val bytes = body.toByteArray()
-            ex.sendResponseHeaders(code, bytes.size.toLong()); ex.responseBody.use { it.write(bytes) }
+            if (code == 204) ex.sendResponseHeaders(204, -1).also { ex.close() }
+            else { ex.sendResponseHeaders(code, bytes.size.toLong()); ex.responseBody.use { it.write(bytes) } }
         }
         start()
     }
@@ -193,5 +204,125 @@ class DiscogsTest {
         assertEquals(ArtistAlerts.Plan(1, false), ArtistAlerts.plan(s.copy(preview2 = true)))
         assertNull(ArtistAlerts.plan(s.copy(preview2 = true, artistAlerts = false)))
         assertNull(ArtistAlerts.plan(s.copy(preview2 = true, discogsWantAlerts = mapOf("1" to Discogs.WantAlert()))))
+    }
+
+    // ------------------------------------------------------------ search, add, take off
+
+    @Test fun `a search reads releases only, as Artist - Title, a barcode asked by its digits`() = runBlocking {
+        val found = Discogs.search(env, "radiohead ok computer")
+        // The master is no release; a title with no artist stays as it is, and year "0" is no year.
+        assertEquals(listOf("OK Computer", "Mezzanine", "Untitled"), found.map { it.title })
+        assertEquals(listOf("Radiohead", "Massive Attack", ""), found.map { it.artist })
+        assertNull(found[2].year)
+        assertEquals(1997, found[0].year); assertEquals(listOf("Vinyl"), found[0].formats); assertEquals("", found[1].thumb)
+        assertEquals("/database/search?q=radiohead%20ok%20computer&type=release&per_page=25", hits.last())
+        Discogs.search(env, "7 24385-52411 8")
+        assertEquals("/database/search?barcode=724385524118&type=release&per_page=25", hits.last())
+        // Seven digits are no barcode; a blank text asks nothing.
+        Discogs.search(env, "1234567")
+        assertTrue(hits.last().startsWith("/database/search?q=1234567"))
+        val n = hits.size
+        assertTrue(Discogs.search(env, "  ").isEmpty())
+        assertEquals(n, hits.size)
+    }
+
+    @Test fun `a copy has its instance and folder from the collection`() = runBlocking {
+        val c = Discogs.collection(env)
+        assertEquals(listOf(148842235L, 148842234L, 148842233L), c.items.map { it.instance })
+        val e = Discogs.parseItem(com.xlollx.songport.net.parseJson("""{"id":5,"instance_id":9,"folder_id":3,"basic_information":{"id":5,"title":"T","artists":[]}}"""))
+        assertEquals(9L, e?.instance); assertEquals(3L, e?.folder)
+    }
+
+    @Test fun `a release by its number is one record`() = runBlocking {
+        val r = Discogs.release(env, 1362037)
+        assertEquals("OK Computer", r.title); assertEquals("Radiohead", r.artist); assertEquals(1997, r.year)
+        assertNull(Discogs.parseRelease("""{"id":5}"""))
+    }
+
+    @Test fun `added to the wantlist by PUT, first in the kept list`() = runBlocking {
+        Discogs.wantlist(env, "EUR")
+        val found = Discogs.search(env, "radiohead").first()
+        Discogs.addToWantlist(env, found)
+        assertTrue("PUT /users/some one/wants/1362037" in calls)
+        assertEquals(listOf("OK Computer", "Kid A", "Heligoland"), Discogs.keptWantlist(env)!!.items.map { it.title })
+        // Wanted twice: once in the list.
+        Discogs.addToWantlist(env, found)
+        assertEquals(3, Discogs.keptWantlist(env)!!.items.size)
+    }
+
+    @Test fun `added to the collection by POST in folder 1, with the instance Discogs numbers`() = runBlocking {
+        Discogs.collection(env)
+        val copy = Discogs.addToCollection(env, Discogs.search(env, "massive attack").first { it.id == 28461L })
+        assertTrue("POST /users/some one/collection/folders/1/releases/28461" in calls)
+        assertEquals(777001L, copy.instance); assertEquals(1L, copy.folder)
+        val kept = Discogs.keptCollection(env)!!.items
+        assertEquals(listOf(777001L, 148842235L, 148842234L, 148842233L), kept.map { it.instance })
+    }
+
+    @Test fun `nothing kept and nothing invented, an add with no list read keeps no list`() = runBlocking {
+        Discogs.addToCollection(env, Discogs.Item(5, "T", "A"))
+        Discogs.addToWantlist(env, Discogs.Item(5, "T", "A"))
+        assertNull(Discogs.keptCollection(env)); assertNull(Discogs.keptWantlist(env))
+    }
+
+    @Test fun `a copy is taken off by its folder, release and instance, no other`() = runBlocking {
+        val c = Discogs.collection(env)
+        // Mezzanine (28461) is the second item; the folder the copy is in is the one in the DELETE.
+        val pick = c.items[1].copy(folder = 3)
+        calls.clear()
+        val removed = Discogs.removeFromCollection(env, listOf(pick, pick, c.items[0].copy(instance = 0)))
+        assertEquals(listOf(pick), removed)
+        assertEquals(listOf("DELETE /users/some one/collection/folders/3/releases/28461/instances/148842234"), calls.toList())
+        assertEquals(listOf("Dummy", "OK Computer"), Discogs.keptCollection(env)!!.items.map { it.title })
+        // Without a folder: Uncategorized.
+        calls.clear()
+        Discogs.removeFromCollection(env, listOf(c.items[0].copy(folder = 0)))
+        assertEquals(listOf("DELETE /users/some one/collection/folders/1/releases/4950798/instances/148842235"), calls.toList())
+    }
+
+    @Test fun `a refusal stops the run, what was taken off stays taken off and the rest is untouched`() = runBlocking {
+        val c = Discogs.collection(env)
+        deleteCopy = { p -> if ("28461" in p) 404 else 204 }
+        calls.clear()
+        val e = runCatching { Discogs.removeFromCollection(env, c.items.map { it.copy(folder = 1) }) }.exceptionOrNull()
+        assertTrue(e is com.xlollx.songport.model.ProviderException && e.code == 404)
+        // Dummy went, Mezzanine refused, OK Computer was never asked.
+        assertEquals(2, calls.size)
+        assertEquals(listOf("Mezzanine", "OK Computer"), Discogs.keptCollection(env)!!.items.map { it.title })
+    }
+
+    @Test fun `taken off the wantlist by DELETE, only the ones picked`() = runBlocking {
+        val w = Discogs.wantlist(env, "EUR")
+        calls.clear()
+        val gone = Discogs.removeFromWantlist(env, listOf(w.items[1], w.items[1]))
+        assertEquals(listOf("Heligoland"), gone.map { it.title })
+        assertEquals(listOf("DELETE /users/some one/wants/2224498"), calls.toList())
+        assertEquals(listOf("Kid A"), Discogs.keptWantlist(env)!!.items.map { it.title })
+        // Already not there (404): as gone; another answer: failure.
+        deleteWant = { 404 }
+        assertEquals(1, Discogs.removeFromWantlist(env, listOf(w.items[0])).size)
+        deleteWant = { 500 }
+        assertTrue(runCatching { Discogs.removeFromWantlist(env, listOf(w.items[0])) }.isFailure)
+    }
+
+    @Test fun `bought puts it in the collection before taking it off the wantlist, and a failed add leaves it wanted`() = runBlocking {
+        val w = Discogs.wantlist(env, "EUR"); Discogs.collection(env)
+        calls.clear()
+        val copy = Discogs.bought(env, w.items[0])
+        assertEquals(listOf("POST /users/some one/collection/folders/1/releases/1810187", "DELETE /users/some one/wants/1810187"), calls.toList())
+        assertEquals(777001L, copy.instance)
+        assertEquals(listOf("Heligoland"), Discogs.keptWantlist(env)!!.items.map { it.title })
+        assertEquals("Kid A", Discogs.keptCollection(env)!!.items.first().title)
+        // A server error on the add: nothing taken off the wantlist.
+        Records.saveToken(env, "TOKEN"); calls.clear()
+        server.removeContext("/"); server.createContext("/") { ex -> calls += ex.requestMethod + " " + ex.requestURI.path; ex.sendResponseHeaders(500, -1); ex.close() }
+        assertTrue(runCatching { Discogs.bought(env, w.items[1]) }.isFailure)
+        assertTrue(calls.none { it.startsWith("DELETE") })
+    }
+
+    @Test fun `a token Discogs refuses on a write says so`() = runBlocking {
+        server.removeContext("/"); server.createContext("/") { ex -> ex.sendResponseHeaders(401, -1); ex.close() }
+        val e = runCatching { Discogs.addToWantlist(env, Discogs.Item(5, "T", "A")) }.exceptionOrNull()
+        assertTrue(e is com.xlollx.songport.model.ProviderException && e.code == 401)
     }
 }

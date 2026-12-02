@@ -373,4 +373,21 @@ class ParityApiTest {
         assertTrue(call("POST", "shared", """{"link":"$folder","service":"csv"}""").text.contains("shared folder"))
         assertEquals(404, call("DELETE", "shared/nope").code)
     }
+
+    @Test fun addingAndRemovingDiscogsRecordsAsksForTheTokenAndForTheConfirmation() {
+        assertEquals(409, call("POST", "records/mine", """{"kind":"wantlist","release":1}""").code)
+        assertEquals(409, call("GET", "records/search?q=kid+a").code)
+        com.xlollx.songport.sync.Records.saveToken(env, "TOKEN")
+        assertEquals(400, call("GET", "records/search").code)
+        assertEquals(400, call("POST", "records/mine", """{"kind":"shelf","release":1}""").code)
+        assertEquals(400, call("POST", "records/mine", """{"kind":"wantlist"}""").code)
+        // A removal that is not confirmed, names nothing, names a copy with no instance or too many: nothing is sent to Discogs.
+        val unconfirmed = call("POST", "records/mine/remove", """{"kind":"wantlist","items":[{"release":1}]}""")
+        assertEquals(400, unconfirmed.code); assertTrue(unconfirmed.text, unconfirmed.text.contains("Nothing was removed"))
+        assertEquals(400, call("POST", "records/mine/remove", """{"kind":"wantlist","confirm":true,"items":[]}""").code)
+        assertEquals(400, call("POST", "records/mine/remove", """{"kind":"collection","confirm":true,"items":[{"release":1}]}""").code)
+        val many = (1..101).joinToString(",") { """{"release":$it,"instance":$it}""" }
+        assertEquals(400, call("POST", "records/mine/remove", """{"kind":"collection","confirm":true,"items":[$many]}""").code)
+        assertEquals(400, call("POST", "records/mine/bought", "{}").code)
+    }
 }

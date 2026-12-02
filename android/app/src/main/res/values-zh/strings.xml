@@ -3009,6 +3009,36 @@
     <string name="myrecords_notif_new">%1$s：有新货上架</string>
     <string name="myrecords_notif_new_text">Discogs 上 %1$s 起。点按查看。</string>
     <string name="myrecords_market_some">价格只显示前 %1$d 张唱片和设了提醒的唱片。</string>
+    <string name="myrecords_search_label">在 Discogs 上查找唱片</string>
+    <string name="myrecords_search_note">艺术家和标题，或条形码</string>
+    <string name="myrecords_search_go">搜索</string>
+    <string name="myrecords_search_none">Discogs 没有找到结果。</string>
+    <string name="myrecords_add_want">加入心愿单</string>
+    <string name="myrecords_add_collection">加入收藏</string>
+    <string name="myrecords_have_want">在你的心愿单中</string>
+    <string name="myrecords_have_collection">在你的收藏中</string>
+    <string name="myrecords_bought">已购买：移到我的收藏</string>
+    <string name="myrecords_select">选择</string>
+    <string name="myrecords_select_done">完成</string>
+    <string name="myrecords_remove_collection_text">只会从你的 Discogs 收藏中移除所选的副本，同一张唱片的其他副本会保留。无法在此处撤销。</string>
+    <string name="myrecords_remove_wantlist_text">它们会从你的 Discogs 心愿单中移除，唱片仍留在 Discogs 上。</string>
+    <string name="myrecords_remove_more">…还有 %1$d 张</string>
+    <string name="myrecords_added_want">%1$s 已在你的心愿单中</string>
+    <string name="myrecords_added_collection">%1$s 已在你的收藏中</string>
+    <string name="myrecords_bought_done">%1$s 已移到你的收藏</string>
+    <string name="myrecords_write_failed">Discogs 拒绝了 %1$s（错误 %2$d）。请刷新列表后重试。</string>
+    <plurals name="myrecords_remove_n">
+        <item quantity="other">移除 %d 张</item>
+    </plurals>
+    <plurals name="myrecords_remove_collection_title">
+        <item quantity="other">从收藏中移除 %d 张唱片？</item>
+    </plurals>
+    <plurals name="myrecords_remove_wantlist_title">
+        <item quantity="other">从心愿单中移除 %d 张唱片？</item>
+    </plurals>
+    <plurals name="myrecords_removed">
+        <item quantity="other">已移除 %d 张</item>
+    </plurals>
     <string name="discogs_account_desc">你的个人令牌：收藏、心愿单和价格。</string>
     <string name="venues_tab">场地</string>
     <string name="venues_intro">关注你所在城市的场地，看看谁在那里演出，包括你还没关注的艺人。</string>

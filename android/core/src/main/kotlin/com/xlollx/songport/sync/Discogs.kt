@@ -26,7 +26,11 @@ import kotlinx.serialization.json.JsonElement
  *   estimate of what they are worth (minimum, median, maximum, in the account's currency);
  * - `GET /users/{name}/wants` the wantlist, `GET /marketplace/stats/{release}` what is for sale of
  *   each and from which price ([Records.parseStats]);
- * - `GET /releases/{id}` a record's songs, for "My records as a playlist".
+ * - `GET /releases/{id}` a record's songs, for "My records as a playlist";
+ * - `GET /database/search` to find a record to add; `PUT /users/{u}/wants/{release}` and
+ *   `POST /users/{u}/collection/folders/1/releases/{release}` add it, `DELETE /users/{u}/wants/{release}`
+ *   and `DELETE /users/{u}/collection/folders/{folder}/releases/{release}/instances/{instance}`
+ *   take it off (only the very copies the user picked, after a confirmation the page asks for).
  *
  * Discogs' API terms: the data is shown with [Records.ATTRIBUTION] linking to Discogs, nothing shown
  * is more than six hours older than on Discogs ([Records.DISCOGS_TTL_MS]), and it is not passed on:
@@ -48,9 +52,16 @@ object Discogs {
     private const val KV = "discogs"
     private const val TRACKS = "discogs_tracks"
 
-    /** One record (a release): [url] its page on Discogs, [sellUrl] its copies for sale. */
+    /**
+     * One record (a release): [url] its page on Discogs, [sellUrl] its copies for sale. [instance] and
+     * [folder] say which copy of a collection it is (0 for a wantlist's or search's record): a copy is
+     * taken off by them, never by the release alone, which would be every copy there is.
+     */
     @Serializable
-    data class Item(val id: Long, val title: String, val artist: String, val year: Int? = null, val thumb: String = "", val formats: List<String> = emptyList()) {
+    data class Item(
+        val id: Long, val title: String, val artist: String, val year: Int? = null, val thumb: String = "", val formats: List<String> = emptyList(),
+        val instance: Long = 0, val folder: Long = 0,
+    ) {
         val url: String get() = "https://www.discogs.com/release/$id"
         val sellUrl: String get() = "https://www.discogs.com/sell/release/$id"
     }
@@ -104,6 +115,19 @@ object Discogs {
         return Item(
             id, title, b["artists"].arr.mapNotNull { it["name"].str }.joinToString(", ") { Records.creditName(it) },
             b["year"].int?.takeIf { it > 1800 }, thumb, b["formats"].arr.mapNotNull { it["name"].str }.distinct(),
+            e["instance_id"].long ?: 0, e["folder_id"].long ?: 0,
+        )
+    }
+
+    /** The records of a database search ("Artist - Title" as Discogs writes it, the year as a string); releases only. */
+    fun parseSearch(body: String): List<Item> = parseJson(body)["results"].arr.mapNotNull { r ->
+        if (r["type"].str?.let { it != "release" } == true) return@mapNotNull null
+        val id = r["id"].long ?: return@mapNotNull null
+        val full = r["title"].str?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+        val artist = if (" - " in full) Records.creditName(full.substringBefore(" - ")) else ""
+        Item(
+            id, if (" - " in full) full.substringAfter(" - ").trim() else full, artist, r["year"].str?.toIntOrNull()?.takeIf { it > 1800 },
+            webUrl(r["thumb"].str).takeUnless { it.endsWith("spacer.gif") }.orEmpty(), r["format"].arr.mapNotNull { it.str }.take(1),
         )
     }
 
@@ -147,7 +171,8 @@ object Discogs {
             pages = total.coerceIn(1, MAX_PAGES)
             page++
         }
-        return all.distinctBy { it.id }
+        // Two copies of a record are two items (each its own instance), a wanted one is once.
+        return all.distinctBy { it.id to it.instance }
     }
 
     private fun <T> kept(env: Env, k: String, s: kotlinx.serialization.KSerializer<T>): T? =
@@ -166,7 +191,8 @@ object Discogs {
      */
     suspend fun collection(env: Env, refresh: Boolean = false, progress: (Int, Int) -> Unit = { _, _ -> }): Collection {
         val user = user(env)
-        keptCollection(env)?.takeIf { !refresh && it.user == user && it.items.isNotEmpty() && now() - it.at < Records.DISCOGS_TTL_MS }?.let { return it }
+        // One kept before the copies were told apart (instance 0) is read anew: nothing could be taken off by it.
+        keptCollection(env)?.takeIf { !refresh && it.user == user && it.items.isNotEmpty() && it.items.all { i -> i.instance > 0 } && now() - it.at < Records.DISCOGS_TTL_MS }?.let { return it }
         val items = pages(env, "users/${enc(user)}/collection/folders/0/releases", "releases", progress)
         // The value is the owner's to see; a failure leaves the records without it.
         val value = try { parseValue(get(env, "users/${enc(user)}/collection/value")) } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
@@ -196,6 +222,118 @@ object Discogs {
         val (n, price, cur) = Records.parseStats(body) ?: return Market(0, null, null, now())
         return Market(n, price, cur, now())
     }
+
+    // ---------------------------------------------------------------- search, add and take off
+
+    /** The most records a search shows. */
+    const val SEARCH_SHOWN = 25
+    /** The folder a record is added to: "Uncategorized". */
+    const val ADD_FOLDER = 1L
+
+    /** A release (`GET /releases/{id}`) as one record: what a record added by its number is shown as. Null without a title. */
+    fun parseRelease(body: String): Item? {
+        val j = parseJson(body)
+        val id = j["id"].long ?: return null
+        val title = j["title"].str?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return Item(
+            id, title, j["artists"].arr.mapNotNull { it["name"].str }.joinToString(", ") { Records.creditName(it) },
+            j["year"].int?.takeIf { it > 1800 }, webUrl(j["thumb"].str).takeUnless { it.endsWith("spacer.gif") }.orEmpty(),
+            j["formats"].arr.mapNotNull { it["name"].str }.distinct(),
+        )
+    }
+
+    /** The record with this release number, or a failure when Discogs has none (a wrong number is not added blind). */
+    suspend fun release(env: Env, id: Long): Item =
+        parseRelease(get(env, "releases/$id")) ?: throw ProviderException(env.text("records_discogs_down"))
+
+    /** A search text that is a barcode: 8 to 14 digits, spaces and dashes aside. */
+    fun barcodeOf(text: String): String? = text.filter { !it.isWhitespace() && it != '-' }.takeIf { it.length in 8..14 && it.all(Char::isDigit) }
+
+    /** The records on Discogs for an artist and title, or a barcode. Empty for a blank text. */
+    suspend fun search(env: Env, text: String): List<Item> {
+        val t = text.trim()
+        if (t.isEmpty()) return emptyList()
+        val what = barcodeOf(t)?.let { "barcode=$it" } ?: "q=${enc(t)}"
+        return parseSearch(get(env, "database/search?$what&type=release&per_page=$SEARCH_SHOWN")).distinctBy { it.id }
+    }
+
+    /** A write to Discogs, whatever it answers (the caller reads the code); fails only when Discogs did not answer. */
+    private suspend fun write(env: Env, method: String, path: String): com.xlollx.songport.net.HttpResponse {
+        val token = Records.token(env) ?: throw NoToken()
+        val r = try { Records.discogsSend(method, token, path) } catch (e: Records.SlowDown) { throw ProviderException(env.text("records_slowed")) }
+            catch (e: Records.TokenRefused) { throw ProviderException(env.text("records_token_refused"), code = 401) }
+        return r ?: throw ProviderException(env.text("records_discogs_down"))
+    }
+
+    private fun refused(env: Env, item: Item, code: Int) = ProviderException(env.text("myrecords_write_failed", item.title, code), code = code)
+
+    /** Puts [item] in the kept wantlist (first) or takes [gone] off it; nothing when none is kept (it would pass for the whole). */
+    private fun keepWants(env: Env, add: Item? = null, gone: Set<Long> = emptySet()) {
+        val w = keptWantlist(env) ?: return
+        keep(env, w.copy(items = (listOfNotNull(add) + w.items).filter { it.id !in gone || it === add }.distinctBy { it.id }))
+    }
+
+    private fun keepCollection(env: Env, add: Item? = null, gone: Set<Pair<Long, Long>> = emptySet()) {
+        val c = keptCollection(env) ?: return
+        keep(env, c.copy(items = listOfNotNull(add) + c.items.filter { (it.id to it.instance) !in gone }))
+    }
+
+    /** `PUT /users/{u}/wants/{id}`: wanted (Discogs answers the same when it already was). */
+    suspend fun addToWantlist(env: Env, item: Item) {
+        val r = write(env, "PUT", "users/${enc(user(env))}/wants/${item.id}")
+        if (r.code != 200 && r.code != 201) throw refused(env, item, r.code)
+        keepWants(env, add = item.copy(instance = 0, folder = 0))
+    }
+
+    /** `POST /users/{u}/collection/folders/1/releases/{id}`: one more copy in Uncategorized, which Discogs numbers (the instance). */
+    suspend fun addToCollection(env: Env, item: Item): Item {
+        val r = write(env, "POST", "users/${enc(user(env))}/collection/folders/$ADD_FOLDER/releases/${item.id}")
+        if (r.code != 201 && r.code != 200) throw refused(env, item, r.code)
+        val instance = runCatching { parseJson(r.body)["instance_id"].long }.getOrNull() ?: 0
+        return item.copy(instance = instance, folder = ADD_FOLDER).also { keepCollection(env, add = it.takeIf { i -> i.instance > 0 }) }
+    }
+
+    /**
+     * Takes off the wantlist exactly the [picked] records (`DELETE /users/{u}/wants/{id}`, one call
+     * each): the ones taken off are returned and gone from the kept wantlist, even when a later one
+     * fails (then the failure is thrown). One Discogs says is not there is already as wanted.
+     */
+    suspend fun removeFromWantlist(env: Env, picked: List<Item>): List<Item> {
+        val user = user(env)
+        val removed = ArrayList<Item>()
+        try {
+            for (item in picked.distinctBy { it.id }) {
+                val r = write(env, "DELETE", "users/${enc(user)}/wants/${item.id}")
+                if (r.code != 204 && r.code != 404) throw refused(env, item, r.code)
+                removed += item
+            }
+        } finally { if (removed.isNotEmpty()) keepWants(env, gone = removed.map { it.id }.toSet()) }
+        return removed
+    }
+
+    /**
+     * Takes off the collection exactly the [picked] copies, each by its own folder, release and instance
+     * (`DELETE /users/{u}/collection/folders/{folder}/releases/{id}/instances/{instance}`), never by the
+     * release alone: another copy of the same record stays. A copy whose instance is not known (kept
+     * before they were) is not touched. A refusal, even a 404 (moved to another folder meanwhile), stops
+     * the run: what was taken off is returned and gone from the kept collection, the failure thrown.
+     */
+    suspend fun removeFromCollection(env: Env, picked: List<Item>): List<Item> {
+        val user = user(env)
+        val removed = ArrayList<Item>()
+        try {
+            for (item in picked.filter { it.instance > 0 }.distinctBy { it.instance }) {
+                val folder = item.folder.takeIf { it > 0 } ?: ADD_FOLDER
+                val r = write(env, "DELETE", "users/${enc(user)}/collection/folders/$folder/releases/${item.id}/instances/${item.instance}")
+                if (r.code != 204) throw refused(env, item, r.code)
+                removed += item
+            }
+        } finally { if (removed.isNotEmpty()) keepCollection(env, gone = removed.map { it.id to it.instance }.toSet()) }
+        return removed
+    }
+
+    /** Bought: into the collection first, off the wantlist after (a failure in between leaves it wanted and owned, never lost). */
+    suspend fun bought(env: Env, item: Item): Item = addToCollection(env, item).also { removeFromWantlist(env, listOf(item)) }
 
     // ---------------------------------------------------------------- as a playlist
 

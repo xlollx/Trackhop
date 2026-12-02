@@ -1,0 +1,16 @@
+{
+  "pagination": { "page": 1, "pages": 1, "per_page": 25, "items": 3, "urls": {} },
+  "results": [
+    {
+      "id": 1362037, "type": "release", "title": "Radiohead - OK Computer", "year": "1997", "country": "UK",
+      "thumb": "https://i.discogs.com/abc/rs:fit/g:sm/q:40/h:150/w:150/R-1362037.jpeg", "format": ["Vinyl", "LP", "Album"],
+      "barcode": ["7 24385 52411 8"], "resource_url": "https://api.discogs.com/releases/1362037"
+    },
+    { "id": 21491, "type": "master", "title": "Radiohead - OK Computer", "year": "1997", "thumb": "", "resource_url": "https://api.discogs.com/masters/21491" },
+    {
+      "id": 28461, "type": "release", "title": "Massive Attack - Mezzanine", "thumb": "https://st.discogs.com/images/spacer.gif",
+      "format": ["CD", "Album"], "resource_url": "https://api.discogs.com/releases/28461"
+    },
+    { "id": 77, "type": "release", "title": "Untitled", "year": "0", "format": [] }
+  ]
+}

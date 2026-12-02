@@ -3009,6 +3009,36 @@
     <string name="myrecords_notif_new">%1$s: 新しい出品</string>
     <string name="myrecords_notif_new_text">Discogs で %1$s から。タップして確認。</string>
     <string name="myrecords_market_some">価格は最初の %1$d 枚とアラート設定済みのレコードに表示されます。</string>
+    <string name="myrecords_search_label">Discogs でレコードを探す</string>
+    <string name="myrecords_search_note">アーティストとタイトル、またはバーコード</string>
+    <string name="myrecords_search_go">検索</string>
+    <string name="myrecords_search_none">Discogs では見つかりませんでした。</string>
+    <string name="myrecords_add_want">ウォントリストに追加</string>
+    <string name="myrecords_add_collection">コレクションに追加</string>
+    <string name="myrecords_have_want">ウォントリストにあります</string>
+    <string name="myrecords_have_collection">コレクションにあります</string>
+    <string name="myrecords_bought">購入済み：コレクションへ移動</string>
+    <string name="myrecords_select">選択</string>
+    <string name="myrecords_select_done">完了</string>
+    <string name="myrecords_remove_collection_text">Discogs のコレクションから外すのは選んだコピーだけです。同じレコードの別のコピーは残ります。ここから元に戻すことはできません。</string>
+    <string name="myrecords_remove_wantlist_text">Discogs のウォントリストから外します。レコードは Discogs に残ります。</string>
+    <string name="myrecords_remove_more">ほか %1$d 枚</string>
+    <string name="myrecords_added_want">%1$s をウォントリストに追加しました</string>
+    <string name="myrecords_added_collection">%1$s をコレクションに追加しました</string>
+    <string name="myrecords_bought_done">%1$s をコレクションに移動しました</string>
+    <string name="myrecords_write_failed">Discogs が %1$s を受け付けませんでした（エラー %2$d）。リストを更新してもう一度お試しください。</string>
+    <plurals name="myrecords_remove_n">
+        <item quantity="other">%d 枚を削除</item>
+    </plurals>
+    <plurals name="myrecords_remove_collection_title">
+        <item quantity="other">コレクションから %d 枚を削除しますか？</item>
+    </plurals>
+    <plurals name="myrecords_remove_wantlist_title">
+        <item quantity="other">ウォントリストから %d 枚を削除しますか？</item>
+    </plurals>
+    <plurals name="myrecords_removed">
+        <item quantity="other">%d 枚を削除しました</item>
+    </plurals>
     <string name="discogs_account_desc">個人トークン: コレクション、ウォントリスト、価格。</string>
     <string name="venues_tab">会場</string>
     <string name="venues_intro">街の会場をフォローして、まだフォローしていないアーティストも含め、誰が出演するかをチェック。</string>

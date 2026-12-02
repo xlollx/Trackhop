@@ -3245,6 +3245,48 @@
     <string name="myrecords_notif_new">%1$s: nowy egzemplarz w sprzedaży</string>
     <string name="myrecords_notif_new_text">Od %1$s na Discogs. Dotknij, aby zobaczyć.</string>
     <string name="myrecords_market_some">Ceny są pokazywane dla pierwszych %1$d płyt i dla tych z powiadomieniem.</string>
+    <string name="myrecords_search_label">Znajdź płytę na Discogs</string>
+    <string name="myrecords_search_note">Wykonawca i tytuł albo kod kreskowy</string>
+    <string name="myrecords_search_go">Szukaj</string>
+    <string name="myrecords_search_none">Discogs nic nie znalazł.</string>
+    <string name="myrecords_add_want">Dodaj do wantlisty</string>
+    <string name="myrecords_add_collection">Dodaj do kolekcji</string>
+    <string name="myrecords_have_want">Na twojej wantliście</string>
+    <string name="myrecords_have_collection">W twojej kolekcji</string>
+    <string name="myrecords_bought">Kupione: przenieś do kolekcji</string>
+    <string name="myrecords_select">Zaznacz</string>
+    <string name="myrecords_select_done">Gotowe</string>
+    <string name="myrecords_remove_collection_text">Z twojej kolekcji Discogs znikają tylko wybrane egzemplarze. Inny egzemplarz tej samej płyty zostaje. Stąd nie da się tego cofnąć.</string>
+    <string name="myrecords_remove_wantlist_text">Znikają z twojej wantlisty Discogs. Płyty zostają na Discogs.</string>
+    <string name="myrecords_remove_more">…i jeszcze %1$d</string>
+    <string name="myrecords_added_want">%1$s jest na twojej wantliście</string>
+    <string name="myrecords_added_collection">%1$s jest w twojej kolekcji</string>
+    <string name="myrecords_bought_done">%1$s przeniesiono do twojej kolekcji</string>
+    <string name="myrecords_write_failed">Discogs odrzucił %1$s (błąd %2$d). Odśwież listę i spróbuj ponownie.</string>
+    <plurals name="myrecords_remove_n">
+        <item quantity="one">Usuń %d płytę</item>
+        <item quantity="few">Usuń %d płyty</item>
+        <item quantity="many">Usuń %d płyt</item>
+        <item quantity="other">Usuń %d płyty</item>
+    </plurals>
+    <plurals name="myrecords_remove_collection_title">
+        <item quantity="one">Usunąć %d płytę z kolekcji?</item>
+        <item quantity="few">Usunąć %d płyty z kolekcji?</item>
+        <item quantity="many">Usunąć %d płyt z kolekcji?</item>
+        <item quantity="other">Usunąć %d płyty z kolekcji?</item>
+    </plurals>
+    <plurals name="myrecords_remove_wantlist_title">
+        <item quantity="one">Usunąć %d płytę z wantlisty?</item>
+        <item quantity="few">Usunąć %d płyty z wantlisty?</item>
+        <item quantity="many">Usunąć %d płyt z wantlisty?</item>
+        <item quantity="other">Usunąć %d płyty z wantlisty?</item>
+    </plurals>
+    <plurals name="myrecords_removed">
+        <item quantity="one">Usunięto %d płytę</item>
+        <item quantity="few">Usunięto %d płyty</item>
+        <item quantity="many">Usunięto %d płyt</item>
+        <item quantity="other">Usunięto %d płyty</item>
+    </plurals>
     <string name="discogs_account_desc">Twój osobisty token: kolekcja, wantlista i ceny.</string>
     <string name="venues_tab">Miejsca</string>
     <string name="venues_intro">Obserwuj miejsca w swoim mieście i sprawdzaj, kto tam gra, także artystów, których jeszcze nie obserwujesz.</string>

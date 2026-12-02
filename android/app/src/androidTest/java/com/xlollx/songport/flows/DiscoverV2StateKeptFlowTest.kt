@@ -111,6 +111,51 @@ class DiscoverV2StateKeptFlowTest : FlowTest() {
         waitFor("the alert saved") { store.data.settings.discogsWantAlerts["1810187"]?.below == 30.0 }
     }
 
+    private fun twoRecordsOwned() {
+        com.xlollx.songport.sync.Records.saveToken(app.env, "TOKEN")
+        com.xlollx.songport.sync.Discogs.keep(app.env, com.xlollx.songport.sync.Discogs.Collection(
+            "tester", listOf(
+                com.xlollx.songport.sync.Discogs.Item(1810187, "Kid A", "Radiohead", 2000, instance = 11, folder = 1),
+                com.xlollx.songport.sync.Discogs.Item(28461, "Mezzanine", "Massive Attack", 1998, instance = 12, folder = 1),
+            ), at = System.currentTimeMillis(),
+        ))
+        launch(tabIntent(MainActivity.TAB_DISCOVER))
+        waitText(s(R.string.discover_wrapped_title))
+        clickTile(s(R.string.discover_myrecords_title))
+        // The collection kept is shown (Discogs cannot be reached here).
+        waitText("Kid A")
+    }
+
+    @Test
+    fun theQuestionBeforeRemovingFromTheCollectionAndTheCopiesPickedSurviveTheActivityMadeAnew() {
+        twoRecordsOwned()
+        click(s(R.string.myrecords_select))
+        click("Kid A")
+        tap(scrollTo(compose.onNode(hasTestTag(com.xlollx.songport.ui.RECORD_REMOVE_TAG))), "the remove button")
+        val title = app.resources.getQuantityString(R.plurals.myrecords_remove_collection_title, 1, 1)
+        waitText(title)
+        remade()
+        // Still asking, about the one copy picked, and nothing has been removed.
+        waitText(title)
+        waitNode("the question's remove button", hasTestTag(com.xlollx.songport.ui.RECORD_REMOVE_CONFIRM_TAG))
+        click(s(R.string.cancel))
+        waitText("Mezzanine")
+        waitText("Kid A")
+        // The pick is kept: the button still says one.
+        waitText(app.resources.getQuantityString(R.plurals.myrecords_remove_n, 1, 1))
+        org.junit.Assert.assertEquals(2, com.xlollx.songport.sync.Discogs.keptCollection(app.env)!!.items.size)
+    }
+
+    @Test
+    fun theSearchBeingTypedSurvivesTheActivityMadeAnew() {
+        twoRecordsOwned()
+        compose.onNode(hasTestTag(com.xlollx.songport.ui.RECORD_SEARCH_TAG)).performTextReplacement("blue lines")
+        waitNode("the text typed", hasTestTag(com.xlollx.songport.ui.RECORD_SEARCH_TAG) and androidx.compose.ui.test.hasText("blue lines"))
+        compose.waitForIdle()
+        remade()
+        waitNode("the text kept", hasTestTag(com.xlollx.songport.ui.RECORD_SEARCH_TAG) and androidx.compose.ui.test.hasText("blue lines"))
+    }
+
     @Test
     fun theVenuesTabAndWhatIsTypedSurviveTheActivityMadeAnew() {
         openConcerts()

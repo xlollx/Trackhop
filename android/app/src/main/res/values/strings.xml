@@ -3107,6 +3107,40 @@
     <string name="myrecords_notif_new">%1$s: a new copy for sale</string>
     <string name="myrecords_notif_new_text">From %1$s on Discogs. Tap to see it.</string>
     <string name="myrecords_market_some">Prices are shown for the first %1$d records and for those with an alert.</string>
+    <string name="myrecords_search_label">Find a record on Discogs</string>
+    <string name="myrecords_search_note">Artist and title, or the barcode</string>
+    <string name="myrecords_search_go">Search</string>
+    <string name="myrecords_search_none">Discogs found nothing for this.</string>
+    <string name="myrecords_add_want">Add to wantlist</string>
+    <string name="myrecords_add_collection">Add to collection</string>
+    <string name="myrecords_have_want">On your wantlist</string>
+    <string name="myrecords_have_collection">In your collection</string>
+    <string name="myrecords_bought">Bought: move to my collection</string>
+    <string name="myrecords_select">Select</string>
+    <string name="myrecords_select_done">Done</string>
+    <string name="myrecords_remove_collection_text">Only the copies you picked are taken off your Discogs collection. Another copy of the same record stays. This can\'t be undone here.</string>
+    <string name="myrecords_remove_wantlist_text">They are taken off your Discogs wantlist. The records stay on Discogs.</string>
+    <string name="myrecords_remove_more">…and %1$d more</string>
+    <string name="myrecords_added_want">%1$s is on your wantlist</string>
+    <string name="myrecords_added_collection">%1$s is in your collection</string>
+    <string name="myrecords_bought_done">%1$s moved to your collection</string>
+    <string name="myrecords_write_failed">Discogs refused %1$s (error %2$d). Refresh the list and try again.</string>
+    <plurals name="myrecords_remove_n">
+        <item quantity="one">Remove %d record</item>
+        <item quantity="other">Remove %d records</item>
+    </plurals>
+    <plurals name="myrecords_remove_collection_title">
+        <item quantity="one">Remove %d record from your collection?</item>
+        <item quantity="other">Remove %d records from your collection?</item>
+    </plurals>
+    <plurals name="myrecords_remove_wantlist_title">
+        <item quantity="one">Remove %d record from your wantlist?</item>
+        <item quantity="other">Remove %d records from your wantlist?</item>
+    </plurals>
+    <plurals name="myrecords_removed">
+        <item quantity="one">%d record removed</item>
+        <item quantity="other">%d records removed</item>
+    </plurals>
     <string name="discogs_account_desc">Your personal token: collection, wantlist and prices.</string>
     <string name="venues_tab">Venues</string>
     <string name="venues_intro">Follow the venues of your city and see who plays there, also artists you don\'t follow yet.</string>

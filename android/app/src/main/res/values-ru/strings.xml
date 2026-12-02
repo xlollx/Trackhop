@@ -3243,6 +3243,48 @@
     <string name="myrecords_notif_new">%1$s: новый экземпляр в продаже</string>
     <string name="myrecords_notif_new_text">От %1$s на Discogs. Нажмите, чтобы посмотреть.</string>
     <string name="myrecords_market_some">Цены показаны для первых %1$d пластинок и для тех, где включено оповещение.</string>
+    <string name="myrecords_search_label">Найти пластинку на Discogs</string>
+    <string name="myrecords_search_note">Исполнитель и название или штрихкод</string>
+    <string name="myrecords_search_go">Найти</string>
+    <string name="myrecords_search_none">Discogs ничего не нашёл.</string>
+    <string name="myrecords_add_want">Добавить в вишлист</string>
+    <string name="myrecords_add_collection">Добавить в коллекцию</string>
+    <string name="myrecords_have_want">В вашем вишлисте</string>
+    <string name="myrecords_have_collection">В вашей коллекции</string>
+    <string name="myrecords_bought">Куплено: перенести в коллекцию</string>
+    <string name="myrecords_select">Выбрать</string>
+    <string name="myrecords_select_done">Готово</string>
+    <string name="myrecords_remove_collection_text">Из вашей коллекции Discogs удаляются только выбранные экземпляры. Другой экземпляр той же пластинки остаётся. Отсюда это не отменить.</string>
+    <string name="myrecords_remove_wantlist_text">Они удаляются из вашего вишлиста Discogs. Пластинки остаются на Discogs.</string>
+    <string name="myrecords_remove_more">…и ещё %1$d</string>
+    <string name="myrecords_added_want">%1$s в вашем вишлисте</string>
+    <string name="myrecords_added_collection">%1$s в вашей коллекции</string>
+    <string name="myrecords_bought_done">%1$s перенесено в вашу коллекцию</string>
+    <string name="myrecords_write_failed">Discogs отклонил %1$s (ошибка %2$d). Обновите список и повторите.</string>
+    <plurals name="myrecords_remove_n">
+        <item quantity="one">Удалить %d пластинку</item>
+        <item quantity="few">Удалить %d пластинки</item>
+        <item quantity="many">Удалить %d пластинок</item>
+        <item quantity="other">Удалить %d пластинки</item>
+    </plurals>
+    <plurals name="myrecords_remove_collection_title">
+        <item quantity="one">Удалить %d пластинку из коллекции?</item>
+        <item quantity="few">Удалить %d пластинки из коллекции?</item>
+        <item quantity="many">Удалить %d пластинок из коллекции?</item>
+        <item quantity="other">Удалить %d пластинки из коллекции?</item>
+    </plurals>
+    <plurals name="myrecords_remove_wantlist_title">
+        <item quantity="one">Удалить %d пластинку из вишлиста?</item>
+        <item quantity="few">Удалить %d пластинки из вишлиста?</item>
+        <item quantity="many">Удалить %d пластинок из вишлиста?</item>
+        <item quantity="other">Удалить %d пластинки из вишлиста?</item>
+    </plurals>
+    <plurals name="myrecords_removed">
+        <item quantity="one">Удалена %d пластинка</item>
+        <item quantity="few">Удалено %d пластинки</item>
+        <item quantity="many">Удалено %d пластинок</item>
+        <item quantity="other">Удалено %d пластинки</item>
+    </plurals>
     <string name="discogs_account_desc">Ваш личный токен: коллекция, вишлист и цены.</string>
     <string name="venues_tab">Площадки</string>
     <string name="venues_intro">Подпишитесь на площадки своего города и узнавайте, кто там выступает, включая артистов, на которых вы ещё не подписаны.</string>

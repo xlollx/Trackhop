@@ -1,5 +1,6 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.sync.Discogs
 import com.sun.net.httpserver.HttpServer
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
@@ -234,5 +235,30 @@ class ParityWebTest {
         assertEquals(null, ArtistPicks.of(emptyList(), ""))
         val tracks = listOf(com.xlollx.songport.model.Track("1", "S", listOf("Björk")), com.xlollx.songport.model.Track("2", "T", listOf("Other")))
         assertEquals(listOf("Björk", "Muse"), ArtistPicks.chosen(tracks, setOf("bjork", "Muse")))
+    }
+
+    private fun twoCopiesOfAnAlbum() {
+        com.xlollx.songport.sync.Records.saveToken(env, "TOKEN")
+        Discogs.keep(env, Discogs.Collection("tester", listOf(
+            Discogs.Item(1810187, "Kid A", "Radiohead", 2000, instance = 11, folder = 1),
+            Discogs.Item(28461, "Mezzanine", "Massive Attack", 1998, instance = 12, folder = 1),
+            Discogs.Item(28461, "Mezzanine", "Massive Attack", 1998, instance = 13, folder = 1),
+        ), at = System.currentTimeMillis()))
+    }
+
+    @Test fun removingFromMyRecordsAsksFirstAndNamesOnlyWhatWasTicked() {
+        twoCopiesOfAnAlbum()
+        val page = get("/tools/myrecords").body()
+        assertTrue(page.contains("name=\"find\"")); assertTrue(page.contains("value=\"28461:13:1\""))
+        // The question: the one copy ticked (not its twin), and the way out; nothing is sent to Discogs or changed.
+        val ask = post("/tools/myrecords", "action" to "remove-ask", "pick" to "28461:13:1")
+        assertEquals(200, ask.statusCode())
+        assertTrue(ask.body(), ask.body().contains("Remove 1 record from your collection?") && ask.body().contains("Mezzanine") && !ask.body().contains("Kid A"))
+        assertTrue(ask.body().contains("value=\"28461:13:1\"") && !ask.body().contains("value=\"28461:12:1\"") && ask.body().contains("Cancel"))
+        assertEquals(3, Discogs.keptCollection(env)!!.items.size)
+        // Nothing ticked, or a copy the list does not have: no question, a message.
+        assertTrue(location(post("/tools/myrecords", "action" to "remove-ask")).contains("err="))
+        assertTrue(location(post("/tools/myrecords", "action" to "remove", "pick" to "999:1:1")).contains("err="))
+        assertEquals(3, Discogs.keptCollection(env)!!.items.size)
     }
 }
