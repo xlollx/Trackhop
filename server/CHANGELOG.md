@@ -5,6 +5,10 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## Next
+
+- **Tunefind** (unofficial): the songs of a TV episode, season, film or game from its Tunefind link, with Tunefind's store links as exact matches where the destination is Spotify, Apple Music and the like; with your cookies (alpha), the songs you favourited and the new songs of titles you follow, read only.
+
 ## 2.2.6
 
 Released with the app's 2.2.7.

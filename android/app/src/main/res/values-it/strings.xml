@@ -2633,6 +2633,15 @@
     <string name="provider_note_gaana">Playlist pubbliche di Gaana, in sola lettura e senza accesso: incolla il link della playlist (gaana.com/playlist/…) come sorgente di una sync. Non è un\'interfaccia ufficiale: può smettere di funzionare se il sito cambia.</string>
     <string name="gaana_not_public">Questa playlist di Gaana è privata o non esiste: funzionano solo i link pubblici</string>
     <string name="gaana_changed">Gaana ha cambiato il sito; Trackhop va aggiornato</string>
+    <string name="tunefind_label">Tunefind (canzoni di serie, film e giochi, non ufficiale)</string>
+    <string name="provider_note_tunefind">Canzoni sentite in una serie TV, stagione, episodio, film o gioco, in sola lettura e senza accesso: incolla il link della pagina (tunefind.com/show/…, /movie/…, /game/…) come sorgente di una sync. I brani che Tunefind collega a Spotify, Apple Music e simili si trovano con quel link esatto. Non è un\'interfaccia ufficiale: può smettere di funzionare se il sito cambia. Trackhop legge solo la pagina che incolli, piano piano.</string>
+    <string name="tunefind_not_public">Questa pagina di Tunefind non è pubblica o non esiste: incolla il link di una serie, stagione, episodio, film o gioco</string>
+    <string name="tunefind_blocked">Tunefind ha respinto la richiesta (controllo anti-bot o limite di richieste): riprova tra qualche minuto</string>
+    <string name="tunefind_changed">Tunefind ha cambiato il sito; Trackhop va aggiornato</string>
+    <string name="tunefind_web_label">Tunefind (account, non ufficiale)</string>
+    <string name="provider_note_tunefind_web">Accedi sulla pagina di Tunefind e Trackhop usa la sessione del sito. Non è una via ufficiale, può smettere di funzionare. Alpha. Sola lettura: i brani che hai messo tra i preferiti e le novità dei titoli che segui, aggiornati a ogni sync programmata.</string>
+    <string name="tunefind_favourites">Brani che ho messo tra i preferiti su Tunefind</string>
+    <string name="tunefind_following">Novità dai titoli che seguo</string>
     <string name="provider_note_gaana_web">Gaana non ha un\'interfaccia per altre app: accedi sulla pagina di Gaana e Trackhop usa la sessione del sito. Non è una via ufficiale, è contro i termini di Gaana, può smettere di funzionare. Alpha. Playlist tue e brani preferiti (come brani che ti piacciono), in lettura e scrittura; abbinamento per ISRC. Se l\'accesso non si completa, copia dagli strumenti per sviluppatori di un computer una richiesta ad api.gaana.com (come cURL: il suo indirizzo contiene token=) e usa Incolla.</string>
     <string name="discard_changes_title">Scartare le modifiche?</string>
     <string name="discard_changes_body">Quello che hai inserito qui non è ancora salvato.</string>

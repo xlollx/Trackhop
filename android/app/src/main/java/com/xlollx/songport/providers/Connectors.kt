@@ -27,6 +27,8 @@ fun installConnectors() = Providers.install(
         Factory(QobuzBridgeProvider.SERVICE) { QobuzBridgeProvider(it) },
         Factory(GaanaBridgeProvider.SERVICE) { GaanaBridgeProvider(it) },
         Factory(com.xlollx.songport.sync.SoundCloudPublic.SERVICE) { SoundCloudBridgeProvider(it) },
+        // Tunefind with an account (favourites, followed titles): built in only, never offered on Google Play.
+        Factory(TunefindBridgeProvider.SERVICE) { TunefindBridgeProvider(it) }.takeIf { BridgePlugin.builtIn },
         Factory(SubsonicProvider.SERVICE) { SubsonicProvider(it) },
         Factory(KoelProvider.SERVICE) { KoelProvider(it) },
         Factory(JellyfinProvider.SERVICE) { JellyfinProvider(it) },
@@ -43,7 +45,7 @@ fun installConnectors() = Providers.install(
     // here by the builds that carry unofficial connectors; on Google Play only through a plugin that
     // relays their requests (PluginRelay), and not offered without one.
     // A playlist file kept online (2.2) is no service at all: in every build.
-    singletons = listOf(LocalFilesProvider, ChartsProvider, ShazamProvider, PlaylistUrlProvider, NeteaseProvider, AnghamiProvider, QqMusicProvider, JioSaavnProvider, GaanaProvider),
+    singletons = listOf(LocalFilesProvider, ChartsProvider, ShazamProvider, PlaylistUrlProvider, NeteaseProvider, AnghamiProvider, QqMusicProvider, JioSaavnProvider, GaanaProvider, TunefindProvider),
 )
 
 /**

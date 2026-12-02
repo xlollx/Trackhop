@@ -2576,6 +2576,15 @@
     <string name="provider_note_gaana">Gaana 的公开歌单，只读且无需登录：把歌单链接（gaana.com/playlist/…）粘贴为同步的来源。这不是官方接口：网站变化时可能失效。</string>
     <string name="gaana_not_public">这个 Gaana 歌单是私密的或不存在：只支持公开链接</string>
     <string name="gaana_changed">Gaana 改了网站，Trackhop 需要更新</string>
+    <string name="tunefind_label">Tunefind（剧集、电影和游戏中的歌曲，非官方）</string>
+    <string name="provider_note_tunefind">剧集、季、单集、电影或游戏中出现的歌曲，只读且无需登录：粘贴页面链接（tunefind.com/show/…、/movie/…、/game/…）作为同步的来源。Tunefind 关联到 Spotify、Apple Music 等的歌曲会通过该确切链接找到。这不是官方接口：网站变化时可能失效。Trackhop 只会缓慢地读取你粘贴的页面。</string>
+    <string name="tunefind_not_public">此 Tunefind 页面不是公开的或不存在：请粘贴剧集、季、单集、电影或游戏的链接</string>
+    <string name="tunefind_blocked">Tunefind 拒绝了请求（机器人检查或请求频率限制）：请几分钟后重试</string>
+    <string name="tunefind_changed">Tunefind 更改了网站；Trackhop 需要更新</string>
+    <string name="tunefind_web_label">Tunefind（账号，非官方）</string>
+    <string name="provider_note_tunefind_web">在 Tunefind 自己的页面登录，Trackhop 会使用网站的会话。这不是官方途径，可能失效。Alpha。只读：你收藏的歌曲以及你关注的作品的新歌曲，在每次定时同步时更新。</string>
+    <string name="tunefind_favourites">我在 Tunefind 收藏的歌曲</string>
+    <string name="tunefind_following">我关注的作品的新歌曲</string>
     <string name="provider_note_gaana_web">Gaana 没有面向其他应用的接口：在 Gaana 自己的页面登录后，Trackhop 使用网站的会话。这不是官方途径，违反 Gaana 的条款，可能随时失效。Alpha 版。读写你自己的歌单和收藏的歌曲（作为喜欢的歌曲），并按 ISRC 匹配。如果登录无法完成，请在电脑的开发者工具中复制一个发往 api.gaana.com 的请求（复制为 cURL，地址中包含 token=），然后使用“粘贴”。</string>
     <string name="discard_changes_title">放弃更改？</string>
     <string name="discard_changes_body">你在这里输入的内容尚未保存。</string>

@@ -2651,6 +2651,15 @@
     <string name="provider_note_gaana">Public Gaana playlists, read-only and without signing in: paste the playlist\'s link (gaana.com/playlist/…) as the source of a sync. Not an official interface: it can stop working when the site changes.</string>
     <string name="gaana_not_public">This Gaana playlist is private or doesn\'t exist: only public links work</string>
     <string name="gaana_changed">Gaana changed its site; Trackhop needs an update</string>
+    <string name="tunefind_label">Tunefind (songs from shows, films and games, unofficial)</string>
+    <string name="provider_note_tunefind">Songs heard in a TV show, season, episode, film or game, read-only and without signing in: paste the page\'s link (tunefind.com/show/…, /movie/…, /game/…) as the source of a sync. Songs that Tunefind links to Spotify, Apple Music and the like are found by that exact link. Not an official interface: it can stop working when the site changes. Trackhop reads only the page you paste, slowly.</string>
+    <string name="tunefind_not_public">This Tunefind page is not public or doesn\'t exist: paste the link of a show, season, episode, film or game</string>
+    <string name="tunefind_blocked">Tunefind turned the request away (its bot check or a rate limit): try again in a few minutes</string>
+    <string name="tunefind_changed">Tunefind changed its site; Trackhop needs an update</string>
+    <string name="tunefind_web_label">Tunefind (account, unofficial)</string>
+    <string name="provider_note_tunefind_web">Sign in on Tunefind\'s own page and Trackhop uses the site\'s session. Not an official route, may stop working. Alpha. Read-only: the songs you favourited, and the new songs of the titles you follow, updated at each scheduled sync.</string>
+    <string name="tunefind_favourites">Songs I favourited on Tunefind</string>
+    <string name="tunefind_following">New songs from titles I follow</string>
     <string name="provider_note_gaana_web">Gaana has no interface for other apps: sign in on Gaana\'s own page and Trackhop uses the site\'s session. Not an official route, against Gaana\'s terms, may stop working. Alpha. Playlists of your own and favourite songs (as liked songs), read and written; matching by ISRC. If the sign-in does not finish, copy a request to api.gaana.com from a computer\'s developer tools (as cURL: its address holds token=) and use Paste.</string>
     <string name="discard_changes_title">Discard changes?</string>
     <string name="discard_changes_body">What you entered here isn\'t saved yet.</string>

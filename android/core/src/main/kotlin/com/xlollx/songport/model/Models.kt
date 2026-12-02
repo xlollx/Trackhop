@@ -79,6 +79,12 @@ data class Track(
     @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
     val isrcDerived: Boolean = false,
+    /**
+     * Addresses of this very song on other services, where the source gives them (Tunefind's store
+     * links to Spotify, Apple Music, Deezer...): a strong hint for the destination that is one of
+     * them, which the engine asks for by id before it searches. Only lives during a run.
+     */
+    @kotlinx.serialization.Transient val links: List<String> = emptyList(),
 ) {
     val artistLine: String get() = artists.joinToString(", ")
     val isrcNorm: String? get() = isrc?.trim()?.uppercase()?.takeIf { it.length >= 10 }

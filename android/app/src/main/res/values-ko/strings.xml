@@ -2575,6 +2575,15 @@
     <string name="provider_note_gaana">Gaana 공개 플레이리스트를 로그인 없이 읽기 전용으로: 플레이리스트 링크(gaana.com/playlist/…)를 동기화 원본으로 붙여 넣으세요. 공식 인터페이스가 아니므로 사이트가 바뀌면 작동하지 않을 수 있습니다.</string>
     <string name="gaana_not_public">이 Gaana 플레이리스트는 비공개이거나 없습니다: 공개 링크만 됩니다</string>
     <string name="gaana_changed">Gaana가 사이트를 바꿨습니다. Trackhop 업데이트가 필요합니다</string>
+    <string name="tunefind_label">Tunefind (드라마·영화·게임 수록곡, 비공식)</string>
+    <string name="provider_note_tunefind">드라마, 시즌, 에피소드, 영화 또는 게임에 나온 노래를 읽기 전용으로, 로그인 없이 가져옵니다. 페이지 링크(tunefind.com/show/…, /movie/…, /game/…)를 동기화의 소스로 붙여 넣으세요. Tunefind가 Spotify, Apple Music 등에 연결해 둔 곡은 그 정확한 링크로 찾습니다. 공식 인터페이스가 아니며 사이트가 바뀌면 작동하지 않을 수 있습니다. Trackhop은 붙여 넣은 페이지만 천천히 읽습니다.</string>
+    <string name="tunefind_not_public">이 Tunefind 페이지는 공개가 아니거나 존재하지 않습니다: 드라마, 시즌, 에피소드, 영화 또는 게임의 링크를 붙여 넣으세요</string>
+    <string name="tunefind_blocked">Tunefind가 요청을 거부했습니다(봇 확인 또는 요청 제한): 몇 분 뒤에 다시 시도하세요</string>
+    <string name="tunefind_changed">Tunefind가 사이트를 변경했습니다. Trackhop 업데이트가 필요합니다</string>
+    <string name="tunefind_web_label">Tunefind (계정, 비공식)</string>
+    <string name="provider_note_tunefind_web">Tunefind 자체 페이지에서 로그인하면 Trackhop이 사이트의 세션을 사용합니다. 공식 경로가 아니며 작동하지 않을 수 있습니다. 알파. 읽기 전용: 즐겨찾기한 곡과 팔로우한 작품의 새 곡을 예약된 동기화마다 업데이트합니다.</string>
+    <string name="tunefind_favourites">Tunefind에서 즐겨찾기한 곡</string>
+    <string name="tunefind_following">팔로우한 작품의 새 곡</string>
     <string name="provider_note_gaana_web">Gaana에는 다른 앱을 위한 인터페이스가 없습니다. Gaana 페이지에서 로그인하면 Trackhop이 사이트의 세션을 사용합니다. 공식 방법이 아니며 Gaana 약관에 어긋나고 작동이 멈출 수 있습니다. 알파. 내 플레이리스트와 즐겨찾는 곡(좋아요한 곡으로)을 읽고 쓰며, ISRC로 매칭합니다. 로그인이 끝나지 않으면 컴퓨터의 개발자 도구에서 api.gaana.com 요청을 (cURL로, 주소에 token= 포함) 복사해 붙여넣기를 사용하세요.</string>
     <string name="discard_changes_title">변경사항을 버릴까요?</string>
     <string name="discard_changes_body">여기에 입력한 내용은 아직 저장되지 않았습니다.</string>
