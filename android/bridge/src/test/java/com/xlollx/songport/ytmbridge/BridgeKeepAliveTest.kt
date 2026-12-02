@@ -33,7 +33,7 @@ class BridgeKeepAliveTest {
 
     private val methods = listOf(
         "spotify.keepAlive", "deezer.keepAlive", "qobuz.keepAlive", "anghami.keepAlive",
-        "gaana.keepAlive", "liveone.keepAlive", "apple.keepAlive", "amazon.keepAlive",
+        "gaana.keepAlive", "audiomack.keepAlive", "liveone.keepAlive", "apple.keepAlive", "amazon.keepAlive",
     )
 
     @Before fun setUp() {
@@ -43,7 +43,7 @@ class BridgeKeepAliveTest {
         BridgeMock.start()
         QobuzWebClient.gapMs = 0
         app = RuntimeEnvironment.getApplication()
-        for (s in listOf(SpotifyBridge.session, AppleBridge.session, DeezerBridge.session, QobuzBridge.session, GaanaBridge.session, AnghamiBridge.session, LiveOneBridge.session)) {
+        for (s in listOf(SpotifyBridge.session, AppleBridge.session, DeezerBridge.session, QobuzBridge.session, GaanaBridge.session, AudiomackBridge.session, AnghamiBridge.session, LiveOneBridge.session)) {
             s.clear(app); s.forSlot("2").clear(app)
         }
         AmazonSession.clear(app)
@@ -123,7 +123,7 @@ class BridgeKeepAliveTest {
 
     @Test fun theWordsOfASessionGone() {
         listOf(
-            QobuzWebClient.EXPIRED, AnghamiWebClient.EXPIRED, GaanaWebClient.EXPIRED, LiveOneWebClient.EXPIRED,
+            QobuzWebClient.EXPIRED, AnghamiWebClient.EXPIRED, GaanaWebClient.EXPIRED, AudiomackWebClient.EXPIRED, LiveOneWebClient.EXPIRED,
             DeezerWebClient.EXPIRED, AppleBridge.EXPIRED, "the Spotify web session has expired: sign in again",
             "Amazon Music served the player to a signed-out visitor: the Amazon session has expired",
         ).forEach { assertTrue(it, BridgeCore.sessionGone(it)) }

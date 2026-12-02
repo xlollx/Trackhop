@@ -22,11 +22,12 @@ fun installConnectors() = Providers.install(
         Factory(DeezerProvider.SERVICE) { DeezerProvider(it) },
         Factory(DeezerBridgeProvider.SERVICE) { DeezerBridgeProvider(it) },
         Factory(AudiusProvider.SERVICE) { AudiusProvider(it) },
-        // LiveOne, Anghami, Qobuz and Gaana have no official route: built in, or (Google Play) through a plugin that has them.
+        // LiveOne, Anghami, Qobuz, Gaana and Audiomack have no official route: built in, or (Google Play) through a plugin that has them.
         Factory(LiveOneBridgeProvider.SERVICE) { LiveOneBridgeProvider(it) },
         Factory(AnghamiBridgeProvider.SERVICE) { AnghamiBridgeProvider(it) },
         Factory(QobuzBridgeProvider.SERVICE) { QobuzBridgeProvider(it) },
         Factory(GaanaBridgeProvider.SERVICE) { GaanaBridgeProvider(it) },
+        Factory(AudiomackBridgeProvider.SERVICE) { AudiomackBridgeProvider(it) },
         Factory(com.xlollx.songport.sync.SoundCloudPublic.SERVICE) { SoundCloudBridgeProvider(it) },
         // Tunefind with an account (favourites, followed titles): built in only, never offered on Google Play.
         Factory(TunefindBridgeProvider.SERVICE) { TunefindBridgeProvider(it) }.takeIf { BridgePlugin.builtIn },

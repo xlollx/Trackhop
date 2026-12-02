@@ -2652,6 +2652,7 @@
     <string name="tunefind_favourites">Tunefind\'da favorilediğim şarkılar</string>
     <string name="tunefind_following">Takip ettiğim yapımların yeni şarkıları</string>
     <string name="provider_note_gaana_web">Gaana\'nın başka uygulamalar için bir arayüzü yok: Gaana\'nın kendi sayfasında giriş yapın, Trackhop sitenin oturumunu kullanır. Resmi bir yol değildir, Gaana\'nın koşullarına aykırıdır, çalışmayı bırakabilir. Alfa. Kendi çalma listeleriniz ve favori şarkılarınız (beğenilen şarkılar olarak), okuma ve yazma; ISRC ile eşleştirme. Giriş tamamlanmazsa, bir bilgisayarın geliştirici araçlarından api.gaana.com\'a giden bir isteği kopyalayın (cURL olarak: adresinde token= bulunur) ve Yapıştır\'ı kullanın.</string>
+    <string name="provider_note_audiomack_web">Audiomack\'ın herkese açık bir API\'si yok: Audiomack\'ın kendi sayfasında giriş yapın, Trackhop sitenin oturumunu kullanır. Resmi bir yol değildir, Audiomack\'ın koşullarına aykırıdır, çalışmayı bırakabilir. Alfa. Kendi çalma listeleriniz ve favorileriniz (beğenilen şarkılar olarak), okuma ve yazma; yeniden sıralama ve yeniden adlandırma yok; başlık, sanatçı ve süreye göre eşleştirme. Oturum bittiğinde yeniden giriş yapın.</string>
     <string name="discard_changes_title">Değişikliklerden vazgeçilsin mi?</string>
     <string name="discard_changes_body">Buraya girilenler henüz kaydedilmedi.</string>
     <string name="discard_changes_discard">Vazgeç</string>

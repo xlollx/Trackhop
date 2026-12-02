@@ -2654,6 +2654,7 @@
     <string name="tunefind_favourites">Meine Favoriten-Songs auf Tunefind</string>
     <string name="tunefind_following">Neue Songs aus Titeln, denen ich folge</string>
     <string name="provider_note_gaana_web">Gaana hat keine Schnittstelle für andere Apps: Melde dich auf Gaanas eigener Seite an, Trackhop nutzt dann die Sitzung der Website. Kein offizieller Weg, gegen Gaanas Bedingungen, kann jederzeit aufhören zu funktionieren. Alpha. Eigene Playlists und Lieblingssongs (als Lieblingssongs), lesen und schreiben; Zuordnung per ISRC. Wenn die Anmeldung nicht abschließt, kopiere an einem Computer in den Entwicklertools eine Anfrage an api.gaana.com (als cURL: ihre Adresse enthält token=) und tippe auf Einfügen.</string>
+    <string name="provider_note_audiomack_web">Audiomack hat keine öffentliche API: Melde dich auf Audiomacks eigener Seite an, Trackhop nutzt dann die Sitzung der Website. Kein offizieller Weg, gegen Audiomacks Bedingungen, kann jederzeit aufhören zu funktionieren. Alpha. Eigene Playlists und Favoriten (als Lieblingssongs), lesen und schreiben; kein Umsortieren oder Umbenennen; Zuordnung nach Titel, Künstler und Länge. Wenn die Sitzung endet, melde dich erneut an.</string>
     <string name="discard_changes_title">Änderungen verwerfen?</string>
     <string name="discard_changes_body">Was du hier eingegeben hast, ist noch nicht gespeichert.</string>
     <string name="discard_changes_discard">Verwerfen</string>

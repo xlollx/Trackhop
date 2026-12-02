@@ -2662,6 +2662,7 @@
     <string name="tunefind_favourites">Canciones que marqué como favoritas en Tunefind</string>
     <string name="tunefind_following">Novedades de los títulos que sigo</string>
     <string name="provider_note_gaana_web">Gaana no tiene una interfaz para otras apps: inicia sesión en la página de Gaana y Trackhop usa la sesión de la web. No es una vía oficial, va contra los términos de Gaana y puede dejar de funcionar. Alfa. Tus playlists y canciones favoritas (como canciones que te gustan), en lectura y escritura; emparejamiento por ISRC. Si el inicio de sesión no termina, copia desde las herramientas de desarrollo de un ordenador una petición a api.gaana.com (como cURL: su dirección contiene token=) y usa Pegar.</string>
+    <string name="provider_note_audiomack_web">Audiomack no tiene una API pública: inicia sesión en la página de Audiomack y Trackhop usa la sesión de la web. No es una vía oficial, va contra los términos de Audiomack y puede dejar de funcionar. Alfa. Tus playlists y favoritos (como canciones que te gustan), en lectura y escritura; sin reordenar ni renombrar; emparejamiento por título, artista y duración. Cuando la sesión termine, inicia sesión de nuevo.</string>
     <string name="discard_changes_title">¿Descartar los cambios?</string>
     <string name="discard_changes_body">Lo que has escrito aquí aún no se ha guardado.</string>
     <string name="discard_changes_discard">Descartar</string>

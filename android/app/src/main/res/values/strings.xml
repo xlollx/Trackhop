@@ -2672,6 +2672,7 @@
     <string name="tunefind_favourites">Songs I favourited on Tunefind</string>
     <string name="tunefind_following">New songs from titles I follow</string>
     <string name="provider_note_gaana_web">Gaana has no interface for other apps: sign in on Gaana\'s own page and Trackhop uses the site\'s session. Not an official route, against Gaana\'s terms, may stop working. Alpha. Playlists of your own and favourite songs (as liked songs), read and written; matching by ISRC. If the sign-in does not finish, copy a request to api.gaana.com from a computer\'s developer tools (as cURL: its address holds token=) and use Paste.</string>
+    <string name="provider_note_audiomack_web">Audiomack has no public API: sign in on Audiomack\'s own page and Trackhop uses the site\'s session. Not an official route, against Audiomack\'s terms, may stop working. Alpha. Playlists of your own and favourites (as liked songs), read and written; no reordering or renaming; matching by title, artist and length. When the session ends, sign in again.</string>
     <string name="discard_changes_title">Discard changes?</string>
     <string name="discard_changes_body">What you entered here isn\'t saved yet.</string>
     <string name="discard_changes_discard">Discard</string>

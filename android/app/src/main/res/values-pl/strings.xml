@@ -2770,6 +2770,7 @@
     <string name="tunefind_favourites">Piosenki, które dodałem do ulubionych na Tunefind</string>
     <string name="tunefind_following">Nowe piosenki z obserwowanych tytułów</string>
     <string name="provider_note_gaana_web">Gaana nie ma interfejsu dla innych aplikacji: zaloguj się na stronie Gaana, a Trackhop użyje sesji strony. To nie jest oficjalna droga, narusza warunki Gaana i może przestać działać. Alfa. Twoje playlisty i ulubione utwory (jako polubione), odczyt i zapis; dopasowanie po ISRC. Jeśli logowanie się nie kończy, skopiuj w narzędziach deweloperskich komputera żądanie do api.gaana.com (jako cURL: jego adres zawiera token=) i użyj Wklej.</string>
+    <string name="provider_note_audiomack_web">Audiomack nie ma publicznego API: zaloguj się na stronie Audiomack, a Trackhop użyje sesji strony. To nie jest oficjalna droga, narusza warunki Audiomack i może przestać działać. Alfa. Twoje playlisty i ulubione (jako polubione utwory), odczyt i zapis; bez zmiany kolejności i nazwy; dopasowanie po tytule, wykonawcy i długości. Gdy sesja wygaśnie, zaloguj się ponownie.</string>
     <string name="discard_changes_title">Odrzucić zmiany?</string>
     <string name="discard_changes_body">To, co tu wpisano, nie zostało jeszcze zapisane.</string>
     <string name="discard_changes_discard">Odrzuć</string>

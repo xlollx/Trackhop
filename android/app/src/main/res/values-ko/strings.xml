@@ -2596,6 +2596,7 @@
     <string name="tunefind_favourites">Tunefind에서 즐겨찾기한 곡</string>
     <string name="tunefind_following">팔로우한 작품의 새 곡</string>
     <string name="provider_note_gaana_web">Gaana에는 다른 앱을 위한 인터페이스가 없습니다. Gaana 페이지에서 로그인하면 Trackhop이 사이트의 세션을 사용합니다. 공식 방법이 아니며 Gaana 약관에 어긋나고 작동이 멈출 수 있습니다. 알파. 내 플레이리스트와 즐겨찾는 곡(좋아요한 곡으로)을 읽고 쓰며, ISRC로 매칭합니다. 로그인이 끝나지 않으면 컴퓨터의 개발자 도구에서 api.gaana.com 요청을 (cURL로, 주소에 token= 포함) 복사해 붙여넣기를 사용하세요.</string>
+    <string name="provider_note_audiomack_web">Audiomack에는 공개 API가 없습니다. Audiomack 페이지에서 로그인하면 Trackhop이 사이트의 세션을 사용합니다. 공식 방법이 아니며 Audiomack 약관에 어긋나고 작동이 멈출 수 있습니다. 알파. 내 플레이리스트와 즐겨찾기(좋아요한 곡으로)를 읽고 쓸 수 있으며, 순서 변경과 이름 변경은 안 됩니다. 제목, 아티스트, 길이로 매칭합니다. 세션이 끝나면 다시 로그인하세요.</string>
     <string name="discard_changes_title">변경사항을 버릴까요?</string>
     <string name="discard_changes_body">여기에 입력한 내용은 아직 저장되지 않았습니다.</string>
     <string name="discard_changes_discard">버리기</string>

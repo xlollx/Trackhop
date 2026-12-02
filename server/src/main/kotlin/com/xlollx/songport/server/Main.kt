@@ -63,6 +63,7 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         Factory(AnghamiWebServerProvider.SERVICE) { AnghamiWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(QobuzWebServerProvider.SERVICE) { QobuzWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(GaanaWebServerProvider.SERVICE) { GaanaWebServerProvider(it) }.takeUnless { officialOnly },
+        Factory(AudiomackWebServerProvider.SERVICE) { AudiomackWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(TunefindWebServerProvider.SERVICE) { TunefindWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(SubsonicProvider.SERVICE) { SubsonicProvider(it) },
         Factory(KoelProvider.SERVICE) { KoelProvider(it) },

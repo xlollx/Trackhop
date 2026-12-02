@@ -2597,6 +2597,7 @@
     <string name="tunefind_favourites">我在 Tunefind 收藏的歌曲</string>
     <string name="tunefind_following">我关注的作品的新歌曲</string>
     <string name="provider_note_gaana_web">Gaana 没有面向其他应用的接口：在 Gaana 自己的页面登录后，Trackhop 使用网站的会话。这不是官方途径，违反 Gaana 的条款，可能随时失效。Alpha 版。读写你自己的歌单和收藏的歌曲（作为喜欢的歌曲），并按 ISRC 匹配。如果登录无法完成，请在电脑的开发者工具中复制一个发往 api.gaana.com 的请求（复制为 cURL，地址中包含 token=），然后使用“粘贴”。</string>
+    <string name="provider_note_audiomack_web">Audiomack 没有公开 API：在 Audiomack 自己的页面登录后，Trackhop 使用网站的会话。这不是官方途径，违反 Audiomack 的条款，可能随时失效。Alpha 版。读写你自己的歌单和收藏（作为喜欢的歌曲）；不支持重新排序和重命名；按标题、艺人和时长匹配。会话结束后，请重新登录。</string>
     <string name="discard_changes_title">放弃更改？</string>
     <string name="discard_changes_body">你在这里输入的内容尚未保存。</string>
     <string name="discard_changes_discard">放弃</string>

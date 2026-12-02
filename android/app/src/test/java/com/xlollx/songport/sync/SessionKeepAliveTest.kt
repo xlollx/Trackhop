@@ -138,17 +138,17 @@ class SessionKeepAliveTest {
     @Test fun everyWebConnectorWithASessionIsKeptAliveWithItsSlots() {
         val plan = SessionKeepAlive.plan(listOf(
             "amazon", "spotify_bridge", "spotify_bridge@2", "deezer_bridge@2", "qobuz_web", "apple_bridge@3",
-            "anghami_web", "gaana_web", "liveone_web@2", "amazon@2", "spotify", "tidal",
+            "anghami_web", "gaana_web", "audiomack_web", "liveone_web@2", "amazon@2", "spotify", "tidal",
         ))
         assertEquals(
-            listOf("amazon", "spotify_bridge", "spotify_bridge@2", "deezer_bridge@2", "qobuz_web", "apple_bridge@3", "anghami_web", "gaana_web", "liveone_web@2"),
+            listOf("amazon", "spotify_bridge", "spotify_bridge@2", "deezer_bridge@2", "qobuz_web", "apple_bridge@3", "anghami_web", "gaana_web", "audiomack_web", "liveone_web@2"),
             plan.map { it.connectorId },
         )
         assertEquals(
-            listOf("amazon.keepAlive", "spotify.keepAlive", "spotify.keepAlive", "deezer.keepAlive", "qobuz.keepAlive", "apple.keepAlive", "anghami.keepAlive", "gaana.keepAlive", "liveone.keepAlive"),
+            listOf("amazon.keepAlive", "spotify.keepAlive", "spotify.keepAlive", "deezer.keepAlive", "qobuz.keepAlive", "apple.keepAlive", "anghami.keepAlive", "gaana.keepAlive", "audiomack.keepAlive", "liveone.keepAlive"),
             plan.map { it.target.method },
         )
-        assertEquals(listOf("", "", "2", "2", "", "3", "", "", "2"), plan.map { it.slot })
+        assertEquals(listOf("", "", "2", "2", "", "3", "", "", "", "2"), plan.map { it.slot })
         // Amazon Music serves one account: an extra one is not asked for. Official sign-ins are not web connectors.
         assertTrue(plan.none { it.connectorId == "amazon@2" || it.connectorId == "spotify" || it.connectorId == "tidal" })
     }

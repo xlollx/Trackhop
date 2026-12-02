@@ -16,6 +16,7 @@ import com.xlollx.songport.providers.AppleMusicProvider
 import com.xlollx.songport.providers.BridgePlugin
 import com.xlollx.songport.providers.DeezerBridgeProvider
 import com.xlollx.songport.providers.DeezerProvider
+import com.xlollx.songport.providers.AudiomackBridgeProvider
 import com.xlollx.songport.providers.GaanaBridgeProvider
 import com.xlollx.songport.providers.KeepAlive
 import com.xlollx.songport.providers.LiveOneBridgeProvider
@@ -63,6 +64,7 @@ object SessionKeepAlive {
         Target(AppleBridgeProvider.SERVICE, "apple.keepAlive", "Apple Music", slots = true),
         Target(AnghamiBridgeProvider.SERVICE, "anghami.keepAlive", "Anghami", slots = true),
         Target(GaanaBridgeProvider.SERVICE, "gaana.keepAlive", "Gaana", slots = true),
+        Target(AudiomackBridgeProvider.SERVICE, "audiomack.keepAlive", "Audiomack", slots = true),
         Target(LiveOneBridgeProvider.SERVICE, "liveone.keepAlive", "LiveOne", slots = true),
     )
 
