@@ -75,11 +75,13 @@ class ServiceChooserWebTest {
     }
 
     @Test fun theSearchRunsOnTheServerAndFindsOtherNames() {
-        for (name in listOf("Navidrome", "Gonic", "Nextcloud Music", "Supysonic", "Astiga", "Airsonic-Advanced", "Ampache", "LMS", "Funkwhale")) {
+        for (name in listOf("Navidrome", "Gonic", "Nextcloud Music", "Supysonic", "Astiga", "Airsonic-Advanced", "Ampache", "LMS")) {
             val page = get("/connectors/add?q=${enc(name)}").body()
             assertTrue(name, page.contains("<b>Subsonic / Navidrome</b>"))
             assertFalse(name, page.contains("<b>Jellyfin</b>"))
         }
+        // Funkwhale has its own connector now (its API, not Subsonic's).
+        assertTrue(get("/connectors/add?q=funkwhale").body().contains("<b>Funkwhale</b>"))
         assertTrue(get("/connectors/add?q=plexamp").body().contains("<b>Plex</b>"))
         assertTrue(get("/connectors/add?q=zzzz").body().contains("No service found"))
     }
