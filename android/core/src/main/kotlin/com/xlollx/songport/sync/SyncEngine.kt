@@ -428,7 +428,7 @@ class SyncEngine(
      * playlist's ids are its own lines, not a catalogue's.
      */
     private fun sameAccount(job: SyncJob, src: MusicProvider, dst: MusicProvider): Boolean =
-        (src.id == dst.id || sameCatalogue(src, dst)) && dst.serviceId != LocalFilesProvider.serviceId &&
+        (src.id == dst.id || sameCatalogue(src, dst) || spotifyChartIntoSpotify(job, src, dst)) && dst.serviceId != LocalFilesProvider.serviceId &&
             // Liked songs into saved albums asks for albums, not the same ids.
             MusicProvider.libraryKind(job.source.playlistId) == MusicProvider.libraryKind(job.target.playlistId)
 
@@ -440,6 +440,12 @@ class SyncEngine(
      */
     private fun sameCatalogue(src: MusicProvider, dst: MusicProvider): Boolean =
         src.serviceId == dst.serviceId && src.serviceId in GLOBAL_IDS
+
+    /** A Spotify chart carries Spotify's own track ids (trackUri): into a Spotify account each is its own match. */
+    private fun spotifyChartIntoSpotify(job: SyncJob, src: MusicProvider, dst: MusicProvider): Boolean =
+        src.serviceId == com.xlollx.songport.providers.ChartsProvider.SERVICE &&
+            job.source.playlistId?.let { com.xlollx.songport.providers.SpotifyCharts.isChart(it) } == true &&
+            dst.serviceId in setOf("spotify", "spotify_bridge")
 
     private val GLOBAL_IDS = setOf("spotify", "spotify_bridge", "ytm", "youtube", "deezer", "deezer_bridge", "tidal", "qobuz_web")
 

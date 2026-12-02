@@ -657,6 +657,69 @@ class SpotifyWebClient(private val host: Host) {
         }.distinctBy { it.uri }
     }
 
+    // ---- charts.spotify.com
+
+    /**
+     * What charts.spotify.com's service answers to the signed-in player: `GET /auth/v1/overview/{COUNTRY}`
+     * (its sections of charts and the countries it has them for) and `GET /auth/v0/charts/{alias}/latest`
+     * (one chart's latest entries), as the raw JSON; the core reads it (SpotifyCharts). The same bearer
+     * as every other call here, with the headers the capture of the site showed (app-platform,
+     * spotify-app-version) and no client token. [country]: two capital letters or GLOBAL.
+     */
+    fun chartsOverview(country: String): JsonElement {
+        require(country == "GLOBAL" || country.matches(Regex("[A-Z]{2}"))) { "country" }
+        return charts("/auth/v1/overview/$country")
+    }
+
+    fun chart(alias: String): JsonElement {
+        require(alias.matches(Regex("[a-z0-9][a-z0-9_-]{0,100}"))) { "chart" }
+        return charts("/auth/v0/charts/$alias/latest")
+    }
+
+    /**
+     * Whether the account has used charts.spotify.com before: `GET /auth/v0/userprofile/onboarding` answers
+     * 200 then and 404 the first time. Nothing is sent to change that here ([chartsAccept] does, only when asked to).
+     */
+    fun chartsOnboarded(): Boolean {
+        val (code, text) = chartsCall("GET", "/auth/v0/userprofile/onboarding", null)
+        return when (code) {
+            in 200..299 -> true
+            404 -> false
+            else -> throw BridgeException("Spotify charts: HTTP $code on the onboarding ${text.take(120)}")
+        }
+    }
+
+    /**
+     * The site's own first-visit step: `POST /auth/v0/userprofile/onboarding` with the terms signed. Sent
+     * only after the person agreed to charts.spotify.com's terms in Trackhop (SpotifyCharts).
+     */
+    fun chartsAccept() {
+        val body = jsonObj("chartsUserType" to CHARTS_USER_TYPE, "termsAndConditionsSigned" to true)
+        val (code, text) = chartsCall("POST", "/auth/v0/userprofile/onboarding", body)
+        if (code !in 200..299) throw BridgeException("Spotify charts: HTTP $code on the onboarding ${text.take(120)}")
+    }
+
+    private fun charts(path: String): JsonElement {
+        val (code, text) = chartsCall("GET", path, null)
+        if (code == 404) throw BridgeException("Spotify charts: HTTP 404 on ${path.substringBefore('?')} (the site may want its terms accepted first)")
+        if (code !in 200..299) throw BridgeException("Spotify charts: HTTP $code on ${path.substringBefore('?')} ${text.take(120)}")
+        return runCatching { parseJson(text) }.getOrNull() ?: throw BridgeException("Spotify charts: an answer that is no JSON")
+    }
+
+    private fun chartsCall(method: String, path: String, body: JsonObject?, retry: Boolean = true): Pair<Int, String> {
+        val b = Request.Builder().url("$CHARTS_HOST$path")
+            .header("Authorization", "Bearer ${host.bearer()}")
+            .header("spotify-app-version", appVersion()).header("app-platform", "WebPlayer")
+            .header("Accept", "application/json").header("Accept-Language", "en")
+            .header("Origin", "https://charts.spotify.com").header("Referer", "https://charts.spotify.com/")
+            .header("User-Agent", host.userAgent)
+        val req = if (body == null) b.get().build() else b.post(body.toString().toRequestBody(JSON)).header("Content-Type", "application/json").build()
+        val (code, text, wait) = send(req)
+        if (code == 401 && retry) { host.bearerRefused(); return chartsCall(method, path, body, retry = false) }
+        if (code == 429) throw BridgeException("Spotify asks to slow down (429, retry in $wait s)")
+        return code to text
+    }
+
     // ---- concerts
 
     /**
@@ -968,6 +1031,9 @@ class SpotifyWebClient(private val host: Host) {
     }
 
     companion object {
+        const val CHARTS_HOST = "https://charts-spotify-com-service.spotify.com"
+        /** The site's own value for an account that listens (the capture shows the key, not the value: this is its default). */
+        const val CHARTS_USER_TYPE = "LISTENER"
         /** Writes that add: never sent a second time after an answer that leaves their outcome unknown (#42). */
         private val NOT_REPEATED = setOf("addToPlaylist")
         private const val OUTCOME_UNKNOWN = "outcome unknown"

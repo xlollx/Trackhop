@@ -55,6 +55,8 @@ class SongportApp : Application() {
         // Concerts: the tour dates on Spotify's artist pages, where the Spotify (web) connector is connected (unofficial);
         // a date is placed in a country by the UTC offsets that country uses (Android's time zone data).
         com.xlollx.songport.sync.SpotifyConcerts.reader = com.xlollx.songport.providers.SpotifyBridgeProvider.concertsReader(this)
+        // Spotify's own charts in the Charts source: only with the built-in connectors, never on Google Play.
+        com.xlollx.songport.providers.SpotifyCharts.reader = com.xlollx.songport.providers.SpotifyCharts.readerFor(com.xlollx.songport.providers.BridgePlugin.builtIn) { com.xlollx.songport.providers.SpotifyBridgeProvider.chartsReader(this) }
         com.xlollx.songport.sync.ArtistAlerts.feed = com.xlollx.songport.providers.SpotifyBridgeProvider.whatsNewFeed(this)
         // Merch and Concerts: the artists' own sites, found beyond MusicBrainz (Wikidata; their Spotify page where
         // the Spotify (web) connector is connected) and read for their shop and their dates.
