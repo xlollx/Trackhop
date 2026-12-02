@@ -149,7 +149,7 @@ class SynologyProvider(override val slot: String = "") : CredentialsProvider() {
         call(ctx, playlist, "list", mapOf("library" to "all", "offset" to "0", "limit" to "100000", "sort_by" to "name"))["playlists"].arr.mapNotNull { toPlaylist(it) }
 
     private suspend fun entries(ctx: Env, playlistId: String): List<Track> {
-        val d = call(ctx, playlist, "getinfo", mapOf("id" to playlistId, "library" to "all", "additional" to "songs,songs_song_tag,songs_song_audio"))
+        val d = call(ctx, playlist, "getinfo", mapOf("id" to playlistId, "library" to "all", "offset" to "0", "limit" to "100000", "additional" to "songs,songs_song_tag,songs_song_audio"))
         return d["playlists"][0]["additional"]["songs"].arr.mapIndexedNotNull { i, s -> toTrack(s, i) }
     }
 

@@ -115,6 +115,14 @@ class DiagnosticsTest {
 
     // ------------------------------------------------------------------ redaction
 
+    @Test fun aServersAwayAddressIsScrubbedFromTheReport() {
+        env.tokens.set("jellyfin", Tokens("tok", extra = mapOf("url" to "http://192.168.7.5:8096", "url2" to "https://away.lorenzo.example.net:8920")))
+        failed("Both addresses down: Home (192.168.7.5:8096): no answer\nAway (away.lorenzo.example.net:8920): no answer in time")
+        val report = call("GET", "diagnostics?since=2h").also { assertEquals(it.text, 200, it.code) }.obj.s("report")!!
+        assertFalse(report, report.contains("away.lorenzo.example.net"))
+        assertFalse(report, report.contains("192.168.7.5"))
+    }
+
     @Test fun theReportHasNoSecretsAndNoNamesUnlessAsked() {
         env.tokens.set("jellyfin", Tokens("tok", extra = mapOf("url" to "https://music.lorenzo.example.net")))
         failed("Secret Mix: Spotify said 401 for Moonlit Velvet by Quiet Harbour")

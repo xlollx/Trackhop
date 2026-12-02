@@ -251,14 +251,30 @@ class AudiusProvider(override val slot: String = "") : OAuthProvider() {
         return Playlist(pid, name, 0, description = description)
     }
 
-    /** The playlist's entries as Audius keeps them: track id and the moment each was added (seconds). */
-    private suspend fun contents(ctx: Env, playlistId: String): List<Pair<String, Long>> =
-        playlistData(ctx, playlistId)["playlist_contents"].arr.mapNotNull { (it["track_id"].str ?: return@mapNotNull null) to (it["timestamp"].long ?: 0L) }
+    /** The last list written per playlist, kept briefly so the chunks of one run don't depend on a read-back that may lag. */
+    private class Written(val entries: List<Pair<String, Long>>, val at: Long)
+    private val written = java.util.concurrent.ConcurrentHashMap<String, Written>()
+
+    /**
+     * The playlist's entries as Audius keeps them: track id and the moment each was added (seconds).
+     * A missing or short `playlist_contents` is an error, never an empty list: writing from it would wipe the playlist.
+     */
+    private suspend fun contents(ctx: Env, playlistId: String): List<Pair<String, Long>> {
+        written[playlistId]?.let { if (System.currentTimeMillis() - it.at < WRITTEN_TTL_MS) return it.entries }
+        val d = playlistData(ctx, playlistId)
+        val arr = (d["playlist_contents"] as? kotlinx.serialization.json.JsonArray)
+            ?: throw ProviderException("Audius: the playlist's contents were not in the answer, nothing was written")
+        val count = d["track_count"].int
+        if (count != null && count != arr.size) throw ProviderException("Audius: the playlist's contents are incomplete (${arr.size} of $count), nothing was written")
+        return arr.mapNotNull { (it["track_id"].str ?: return@mapNotNull null) to (it["timestamp"].long ?: 0L) }
+    }
 
     /** Writes the whole list: Audius has no "add one track", an update replaces `playlist_contents`. */
     private suspend fun writeContents(ctx: Env, playlistId: String, entries: List<Pair<String, Long>>) {
+        written.remove(playlistId)
         val body = jsonObj("playlist_contents" to jsonArr(entries.map { (tid, ts) -> mapOf("track_id" to tid, "timestamp" to ts) }))
         api(ctx, "PUT", url("/playlists/${Http.enc(playlistId)}", mapOf("user_id" to me(ctx))), body)
+        written[playlistId] = Written(entries, System.currentTimeMillis())
     }
 
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
@@ -304,6 +320,7 @@ class AudiusProvider(override val slot: String = "") : OAuthProvider() {
     companion object {
         const val SERVICE = "audius"
         private const val API = "https://api.audius.co/v1"
+        private const val WRITTEN_TTL_MS = 120_000L
         /** Names the app in Audius's usage statistics (`app_name`). */
         private const val APP_NAME = "Trackhop"
         private const val PAGE = 100

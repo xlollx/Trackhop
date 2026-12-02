@@ -218,6 +218,37 @@ class AudiusContractTest : ContractTest() {
         noMoreRequests()
     }
 
+    @Test fun aPlaylistAnsweredWithoutItsContentsIsNeverWritten() = runBlocking {
+        json("""{"data":[{"id":"P1","playlist_name":"Mix","track_count":3,"user":{"id":"7eP5n"}}]}""")
+        val e = runCatching { au.addTracks(env, "P1", listOf(Track("c", "C"))) }.exceptionOrNull()
+        assertTrue(e is com.xlollx.songport.model.ProviderException)
+        next()
+        noMoreRequests()
+    }
+
+    @Test fun aPlaylistWithFewerContentsThanItsTrackCountIsNeverWritten() = runBlocking {
+        json("""{"data":[{"id":"P1","playlist_name":"Mix","track_count":3,"user":{"id":"7eP5n"},"playlist_contents":[{"track_id":"a","timestamp":1}]}]}""")
+        val e = runCatching { au.removeTracks(env, "P1", listOf(Track("a", "A"))) }.exceptionOrNull()
+        assertTrue(e is com.xlollx.songport.model.ProviderException)
+        next()
+        noMoreRequests()
+    }
+
+    @Test fun laterChunksOfOneRunBuildOnTheListJustWritten() = runBlocking {
+        json("""{"data":[${playlist("P1", "Mix", listOf("a" to 1L))}]}""")
+        json("""{"transaction_hash":"0x1"}""")
+        json("""{"transaction_hash":"0x2"}""")
+        au.addTracks(env, "P1", listOf(Track("b", "B")))
+        au.addTracks(env, "P1", listOf(Track("c", "C")))
+        assertCall(next(), "GET", host, "/v1/playlists/P1")
+        assertEquals(listOf("a", "b"), next().jsonBody()["playlist_contents"].arr.map { it["track_id"].str })
+        // No second read (a lagging one would drop "b"): the second write extends the first.
+        val second = next()
+        assertCall(second, "PUT", host, "/v1/playlists/P1")
+        assertEquals(listOf("a", "b", "c"), second.jsonBody()["playlist_contents"].arr.map { it["track_id"].str })
+        noMoreRequests()
+    }
+
     @Test fun removingTracksWritesTheListWithoutThem() = runBlocking {
         json("""{"data":[${playlist("P1", "Mix", listOf("a" to 1L, "b" to 2L, "c" to 3L))}]}""")
         json("""{"transaction_hash":"0x1"}""")
