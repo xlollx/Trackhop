@@ -696,6 +696,10 @@
     <string name="security_connections_none">Соединений пока нет.</string>
     <string name="security_connections_clear">Очистить список</string>
     <string name="security_connections_count">Запросов: %1$d · последний %2$s</string>
+    <string name="connections_search">Поиск хостов</string>
+    <string name="connections_sort_recent">Сначала новые</string>
+    <string name="connections_sort_requests">Больше запросов</string>
+    <string name="connections_no_match">Нет подходящих хостов.</string>
     <string name="security_lock">Требовать разблокировку при открытии</string>
     <string name="security_lock_desc">Отпечаток, лицо или PIN-код телефона перед открытием Trackhop.</string>
     <string name="security_lock_unavailable">На этом телефоне не настроена блокировка экрана.</string>

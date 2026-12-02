@@ -678,6 +678,10 @@
     <string name="security_connections_none">Henüz bağlantı yok.</string>
     <string name="security_connections_clear">Listeyi temizle</string>
     <string name="security_connections_count">%1$d istek · sonuncusu %2$s</string>
+    <string name="connections_search">Ana makine ara</string>
+    <string name="connections_sort_recent">En yeni</string>
+    <string name="connections_sort_requests">En çok istek</string>
+    <string name="connections_no_match">Eşleşen ana makine yok.</string>
     <string name="security_lock">Açmak için kilit açma iste</string>
     <string name="security_lock_desc">Trackhop açılmadan önce parmak izi, yüz veya telefon PIN\'i.</string>
     <string name="security_lock_unavailable">Bu telefonda ekran kilidi ayarlanmamış.</string>

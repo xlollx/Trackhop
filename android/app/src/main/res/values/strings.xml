@@ -694,6 +694,10 @@
     <string name="security_connections_none">No connection yet.</string>
     <string name="security_connections_clear">Clear the list</string>
     <string name="security_connections_count">%1$d requests · last on %2$s</string>
+    <string name="connections_search">Search hosts</string>
+    <string name="connections_sort_recent">Most recent</string>
+    <string name="connections_sort_requests">Most requests</string>
+    <string name="connections_no_match">No host matches.</string>
     <string name="security_lock">Require unlock to open</string>
     <string name="security_lock_desc">Fingerprint, face or phone PIN before Trackhop opens.</string>
     <string name="security_lock_unavailable">No screen lock is set up on this phone.</string>

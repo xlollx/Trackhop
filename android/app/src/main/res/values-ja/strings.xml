@@ -670,6 +670,10 @@
     <string name="security_connections_none">まだ接続はありません。</string>
     <string name="security_connections_clear">一覧を消去</string>
     <string name="security_connections_count">%1$d 件のリクエスト · 最終 %2$s</string>
+    <string name="connections_search">ホストを検索</string>
+    <string name="connections_sort_recent">新しい順</string>
+    <string name="connections_sort_requests">リクエストが多い順</string>
+    <string name="connections_no_match">一致するホストはありません。</string>
     <string name="security_lock">起動時にロック解除を要求</string>
     <string name="security_lock_desc">Trackhop を開く前に、指紋、顔、または端末の PIN を要求します。</string>
     <string name="security_lock_unavailable">この端末には画面ロックが設定されていません。</string>

@@ -678,6 +678,10 @@
     <string name="security_connections_none">Nenhuma conexão ainda.</string>
     <string name="security_connections_clear">Limpar a lista</string>
     <string name="security_connections_count">%1$d requisições · última em %2$s</string>
+    <string name="connections_search">Buscar hosts</string>
+    <string name="connections_sort_recent">Mais recentes</string>
+    <string name="connections_sort_requests">Mais solicitações</string>
+    <string name="connections_no_match">Nenhum host corresponde.</string>
     <string name="security_lock">Exigir desbloqueio para abrir</string>
     <string name="security_lock_desc">Impressão digital, rosto ou PIN do celular antes de o Trackhop abrir.</string>
     <string name="security_lock_unavailable">Nenhum bloqueio de tela configurado neste celular.</string>
