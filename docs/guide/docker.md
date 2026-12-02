@@ -112,7 +112,7 @@ playlist files. Back that folder up and you have backed up Trackhop.
 | Service | On the server | What you need |
 |---|---|---|
 | Spotify | yes | Your own key from developer.spotify.com |
-| YouTube | yes | Your own Google OAuth client (with its secret): [step by step](youtube-google-key) |
+| YouTube | yes | Your own Google OAuth client (with its secret): [step by step](youtube-google-key), or [guided in Google Cloud Shell](https://console.cloud.google.com/?cloudshell=true&cloudshell_git_repo=https://github.com/xlollx/trackhop&cloudshell_tutorial=cloudshell/youtube-google-key.md&cloudshell_workspace=cloudshell) |
 | TIDAL | yes | Your own key from developer.tidal.com |
 | Deezer | yes (beta) | Your own app, and an `https` address |
 | Navidrome / Subsonic, Jellyfin, Emby (beta), Plex | yes | The server's address and your login |
