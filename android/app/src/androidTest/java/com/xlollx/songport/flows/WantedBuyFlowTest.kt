@@ -1,0 +1,44 @@
+package com.xlollx.songport.flows
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.xlollx.songport.MainActivity
+import com.xlollx.songport.R
+import com.xlollx.songport.model.PlaylistRef
+import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.SyncReport
+import com.xlollx.songport.model.Track
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Missing on my server: each song has a small buy menu (Bandcamp, Qobuz: plain search links), and
+ * "Send this list to a folder on your server" opens the folder section.
+ */
+@RunWith(AndroidJUnit4::class)
+class WantedBuyFlowTest : FlowTest() {
+    @Before fun aSyncToMyServerMissingASong() {
+        val job = SyncJob("j", "To Jelly", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("jellyfin", "t", "Road Trip"), lastReportId = "r")
+        val missing = listOf(Track("m1", "Hey Jude", listOf("The Beatles")))
+        // App state is written from the main thread.
+        instr.runOnMainSync {
+            store.update { d -> d.copy(jobs = listOf(job), reports = listOf(SyncReport(id = "r", jobId = "j", jobName = "To Jelly", startedEpoch = 1, durationMs = 1, sourceCount = 5, unmatched = missing.map { it.toString() }, unmatchedTracks = missing))) }
+        }
+    }
+
+    @Test
+    fun theBuyMenuAndTheFolderPointerShow() {
+        launch(tabIntent(MainActivity.TAB_TOOLS))
+        waitText(s(R.string.tools_transfer_title))
+        click(s(R.string.tools_wanted_title))
+        waitText(s(R.string.wanted_folder_pointer))
+        waitText(s(R.string.wanted_folder_pointer_desc))
+        waitGone(s(R.string.wanted_folder_title))
+        clickDesc(s(R.string.wanted_buy))
+        waitText(s(R.string.wanted_buy_bandcamp))
+        waitText(s(R.string.wanted_buy_qobuz))
+        back()
+        click(s(R.string.wanted_folder_pointer))
+        waitText(s(R.string.wanted_folder_title))
+    }
+}

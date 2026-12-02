@@ -2279,6 +2279,11 @@
     <string name="tools_wanted_from">Из %1$s · с %2$s</string>
     <string name="tools_wanted_no_album">Без альбома</string>
     <string name="tools_wanted_export">Экспортировать список</string>
+    <string name="wanted_buy">Где купить</string>
+    <string name="wanted_buy_bandcamp">Купить на Bandcamp</string>
+    <string name="wanted_buy_qobuz">Купить на Qobuz</string>
+    <string name="wanted_folder_pointer">Отправить этот список в папку на вашем сервере</string>
+    <string name="wanted_folder_pointer_desc">Список можно автоматически сохранять в нужном формате (CSV, M3U, текст, JSON, Lidarr) в выбранную папку, чтобы такие инструменты, как Lidarr, могли его читать.</string>
     <string name="tools_wanted_lidarr">Список для Lidarr</string>
     <string name="tools_wanted_lidarr_left_out">Не вошли в список для Lidarr: %1$d исполнителей (у MusicBrainz нет их ID).</string>
     <string name="discover_releases_title">Новинки</string>

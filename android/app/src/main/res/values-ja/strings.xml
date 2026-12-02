@@ -2150,6 +2150,11 @@
     <string name="tools_wanted_from">%1$s から · %2$s 以降</string>
     <string name="tools_wanted_no_album">アルバムなし</string>
     <string name="tools_wanted_export">リストを書き出す</string>
+    <string name="wanted_buy">購入先</string>
+    <string name="wanted_buy_bandcamp">Bandcampで購入</string>
+    <string name="wanted_buy_qobuz">Qobuzで購入</string>
+    <string name="wanted_folder_pointer">このリストをサーバーのフォルダに送る</string>
+    <string name="wanted_folder_pointer_desc">リストは、お好みの形式（CSV、M3U、テキスト、JSON、Lidarr）で選んだフォルダに自動保存でき、Lidarr などのツールが読み込めます。</string>
     <string name="tools_wanted_lidarr">Lidarr 用リスト</string>
     <string name="tools_wanted_lidarr_left_out">Lidarr 用リストから外れたアーティスト: %1$d 組(MusicBrainz に ID がありません)。</string>
     <string name="discover_releases_title">新作</string>

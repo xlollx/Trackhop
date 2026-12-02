@@ -17,6 +17,10 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -34,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +49,7 @@ import com.xlollx.songport.platform.env
 import com.xlollx.songport.sync.MusicBrainz
 import com.xlollx.songport.sync.BackupExport
 import com.xlollx.songport.sync.Wanted
+import com.xlollx.songport.sync.WantedBuy
 import com.xlollx.songport.sync.WantedFolder
 import com.xlollx.songport.sync.WantedFolderExport
 import kotlinx.coroutines.Dispatchers
@@ -69,6 +75,7 @@ fun WantedCard(snackbar: SnackbarHostState, onlySync: String? = null, onAllSyncs
     val data by store.state.collectAsState()
     var byAlbum by rememberSaveable { mutableStateOf(false) }
     var showGot by rememberSaveable { mutableStateOf(false) }
+    var showFolder by rememberSaveable { mutableStateOf(false) }
     val list = remember(data, showGot, onlySync) { Wanted.list(data, { MusicBrainz.known(ctx.env, it) }, Wanted.Filter(sync = onlySync, withGot = showGot)) }
     // The chip adds only what was ticked as got: with none ticked it would change nothing, so it is off and says how many.
     val gotCount = remember(data) { Wanted.list(data, { null }, Wanted.Filter(withGot = true)).count { it.got } }
@@ -116,7 +123,6 @@ fun WantedCard(snackbar: SnackbarHostState, onlySync: String? = null, onAllSyncs
                     TextButton(onClick = onAllSyncs) { Text(stringResource(R.string.tools_wanted_all_syncs)) }
                 }
             }
-            WantedFolderSection()
             Spacer(Modifier.height(10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 FilterChip(selected = byAlbum, onClick = { byAlbum = !byAlbum }, label = { Text(stringResource(R.string.tools_wanted_by_album)) })
@@ -152,15 +158,24 @@ fun WantedCard(snackbar: SnackbarHostState, onlySync: String? = null, onAllSyncs
                     }
                 }
             }
+            // Same level as the export: where the list can go on its own (the folder section below, "Send to my Trackhop server" in it when set up).
+            TextButton(onClick = { showFolder = !showFolder }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp)) { Text(stringResource(R.string.wanted_folder_pointer)) }
+            Text(stringResource(R.string.wanted_folder_pointer_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (showFolder || data.settings.wantedFolder.isNotBlank()) { Spacer(Modifier.height(8.dp)); WantedFolderSection() }
+            val locale = remember { java.util.Locale.getDefault().let { WantedBuy.qobuzLocale(it.language, it.country) } }
             val shown = list.take(SHOWN)
             if (byAlbum) Wanted.albums(shown).forEach { a ->
                 Spacer(Modifier.height(10.dp))
-                Text(
-                    a.artist + " — " + a.album.ifBlank { stringResource(R.string.tools_wanted_no_album) },
-                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
-                )
-                a.wants.forEach { WantedRow(it, withAlbum = false) { got -> mark(listOf(it.id), got) } }
-            } else shown.forEach { w -> WantedRow(w, withAlbum = true) { got -> mark(listOf(w.id), got) } }
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        a.artist + " — " + a.album.ifBlank { stringResource(R.string.tools_wanted_no_album) },
+                        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f),
+                    )
+                    // An album row buys the album; a row with no album has nothing to search for but its songs, which have their own.
+                    if (a.album.isNotBlank()) BuyMenu(WantedBuy.bandcamp(a.artist, a.album, album = true), WantedBuy.qobuz(a.artist, a.album, locale), a.wants.first().id)
+                }
+                a.wants.forEach { WantedRow(it, withAlbum = false, locale = locale, buy = a.album.isBlank()) { got -> mark(listOf(it.id), got) } }
+            } else shown.forEach { w -> WantedRow(w, withAlbum = true, locale = locale) { got -> mark(listOf(w.id), got) } }
             if (list.size > SHOWN) Text(stringResource(R.string.preview_more, list.size - SHOWN), style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -168,7 +183,7 @@ fun WantedCard(snackbar: SnackbarHostState, onlySync: String? = null, onAllSyncs
 
 /** One song: tick to say it is got; under it the album, where it comes from and since when. */
 @Composable
-private fun WantedRow(w: Wanted.Want, withAlbum: Boolean, onTick: (Boolean) -> Unit) {
+private fun WantedRow(w: Wanted.Want, withAlbum: Boolean, locale: String, buy: Boolean = true, onTick: (Boolean) -> Unit) {
     val since = remember(w.firstSeen) { DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(w.firstSeen)) }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Checkbox(checked = w.got, onCheckedChange = onTick)
@@ -176,6 +191,23 @@ private fun WantedRow(w: Wanted.Want, withAlbum: Boolean, onTick: (Boolean) -> U
             Text(w.toString(), style = MaterialTheme.typography.bodyMedium)
             val details = listOfNotNull(w.album.takeIf { withAlbum && it.isNotBlank() }, stringResource(R.string.tools_wanted_from, w.syncs.joinToString(", ") { it.syncName }, since))
             Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (buy) BuyMenu(WantedBuy.bandcamp(w), WantedBuy.qobuz(w, locale), w.id)
+    }
+}
+
+/** A small cart icon: its menu opens the store's search page in the browser (plain links, nothing sent from here). */
+@Composable
+private fun BuyMenu(bandcamp: String, qobuz: String, key: String) {
+    val ctx = LocalContext.current
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.testTag("wanted_buy_$key")) {
+            Icon(Icons.Default.ShoppingCart, contentDescription = stringResource(R.string.wanted_buy), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(text = { Text(stringResource(R.string.wanted_buy_bandcamp)) }, onClick = { open = false; openUrl(ctx, bandcamp) })
+            DropdownMenuItem(text = { Text(stringResource(R.string.wanted_buy_qobuz)) }, onClick = { open = false; openUrl(ctx, qobuz) })
         }
     }
 }

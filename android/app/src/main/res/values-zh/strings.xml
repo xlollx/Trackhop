@@ -2150,6 +2150,11 @@
     <string name="tools_wanted_from">来自 %1$s · 自 %2$s 起</string>
     <string name="tools_wanted_no_album">无专辑</string>
     <string name="tools_wanted_export">导出列表</string>
+    <string name="wanted_buy">在哪里购买</string>
+    <string name="wanted_buy_bandcamp">在 Bandcamp 购买</string>
+    <string name="wanted_buy_qobuz">在 Qobuz 购买</string>
+    <string name="wanted_folder_pointer">将此列表发送到服务器上的文件夹</string>
+    <string name="wanted_folder_pointer_desc">列表可按你想要的格式（CSV、M3U、文本、JSON、Lidarr）自动保存到你选择的文件夹，供 Lidarr 等工具读取。</string>
     <string name="tools_wanted_lidarr">Lidarr 列表</string>
     <string name="tools_wanted_lidarr_left_out">%1$d 位艺人未列入 Lidarr 列表:MusicBrainz 中没有其 ID。</string>
     <string name="discover_releases_title">新发行</string>

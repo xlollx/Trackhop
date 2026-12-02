@@ -2281,6 +2281,11 @@
     <string name="tools_wanted_from">Z %1$s · od %2$s</string>
     <string name="tools_wanted_no_album">Bez albumu</string>
     <string name="tools_wanted_export">Eksportuj listę</string>
+    <string name="wanted_buy">Gdzie kupić</string>
+    <string name="wanted_buy_bandcamp">Kup na Bandcamp</string>
+    <string name="wanted_buy_qobuz">Kup na Qobuz</string>
+    <string name="wanted_folder_pointer">Wyślij tę listę do folderu na swoim serwerze</string>
+    <string name="wanted_folder_pointer_desc">Listę można zapisywać automatycznie w wybranym formacie (CSV, M3U, tekst, JSON, Lidarr) w wybranym folderze, aby narzędzia takie jak Lidarr mogły ją odczytać.</string>
     <string name="tools_wanted_lidarr">Lista dla Lidarra</string>
     <string name="tools_wanted_lidarr_left_out">Wykonawcy pominięci na liście dla Lidarra: %1$d (MusicBrainz nie ma ich ID).</string>
     <string name="discover_releases_title">Nowości</string>

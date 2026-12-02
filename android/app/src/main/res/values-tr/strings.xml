@@ -2191,6 +2191,11 @@
     <string name="tools_wanted_from">Kaynak: %1$s · %2$s tarihinden beri</string>
     <string name="tools_wanted_no_album">Albüm yok</string>
     <string name="tools_wanted_export">Listeyi dışa aktar</string>
+    <string name="wanted_buy">Nereden satın alınır</string>
+    <string name="wanted_buy_bandcamp">Bandcamp\'ten satın al</string>
+    <string name="wanted_buy_qobuz">Qobuz\'dan satın al</string>
+    <string name="wanted_folder_pointer">Bu listeyi sunucundaki bir klasöre gönder</string>
+    <string name="wanted_folder_pointer_desc">Liste, istediğin biçimde (CSV, M3U, metin, JSON, Lidarr) seçtiğin bir klasöre otomatik kaydedilebilir; böylece Lidarr gibi araçlar onu okuyabilir.</string>
     <string name="tools_wanted_lidarr">Lidarr için liste</string>
     <string name="tools_wanted_lidarr_left_out">Lidarr listesinin dışında kalan sanatçı: %1$d (MusicBrainz kimlikleri yok).</string>
     <string name="discover_releases_title">Yeni çıkanlar</string>
