@@ -1111,6 +1111,9 @@ class AmazonClient(private val ctx: Context) {
             return DOMAINS.entries.firstOrNull { it.value.language.substringAfter('_') == c }?.key
         }
 
+        /** Where a fresh sign-in starts: the site of the first of [countries] that has one (device locale, then SIM/network), else music.amazon.com. */
+        fun startDomain(vararg countries: String?): String = countries.firstNotNullOfOrNull { domainOf(it) } ?: "music.amazon.com"
+
         /** An EU-side API host ("gql-eu.", "eu.gql."): the player of a "Rest of Europe" account on music.amazon.com. */
         fun isEuGqlHost(host: String?): Boolean =
             host != null && isGqlHost(host) && host.lowercase().substringBefore(".music.amazon.").contains("eu")

@@ -37,4 +37,6 @@
     <string name="bridge_setlist_cancel">キャンセル</string>
     <string name="webview_old_notice">Android System WebView/Chrome が古い可能性があります（バージョン %1$s）。更新するまで、一部のウェブサインインが動作しないことがあります。</string>
     <string name="webview_old_update">Play ストアで更新</string>
+    <string name="bridge_amazon_site">Amazonサイト: %1$s ▾</string>
+    <string name="bridge_amazon_site_title">Amazonサイト</string>
 </resources>
