@@ -333,6 +333,81 @@ class AccountsTest {
         } finally { nav.stop() }
     }
 
+    // ------------------------------------------------------------------ Sign in with Plex
+
+    /** plex.tv stand-in: approved once [approved] is set; two servers, one of them reached by [url]. */
+    private class FakePlexTv(val url: String, val servers: Int = 2) : com.xlollx.songport.providers.PlexSignIn.Api {
+        @Volatile var approved = false
+        override suspend fun createPin(clientId: String) = com.xlollx.songport.providers.PlexSignIn.Pin(5, "strongcode", 600_000)
+        override suspend fun pin(id: Long, code: String, clientId: String) =
+            if (approved) com.xlollx.songport.providers.PlexSignIn.PinState.Approved("acct-token") else com.xlollx.songport.providers.PlexSignIn.PinState.Waiting
+        override suspend fun servers(token: String, clientId: String) = listOf(
+            com.xlollx.songport.providers.PlexSignIn.Server("Home PMS", "m1", true, "srv-token", listOf(com.xlollx.songport.providers.PlexSignIn.Connection(url, true, false))),
+            com.xlollx.songport.providers.PlexSignIn.Server("Other", "m2", false, null, listOf(com.xlollx.songport.providers.PlexSignIn.Connection("http://127.0.0.1:1", true, false))),
+        ).take(servers)
+    }
+
+    private fun plexServer(): Pair<HttpServer, String> {
+        val http = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+            createContext("/") { ex ->
+                val bytes = """{"MediaContainer":{"machineIdentifier":"m1"}}""".toByteArray()
+                ex.responseHeaders.add("Content-Type", "application/json")
+                ex.sendResponseHeaders(200, bytes.size.toLong()); ex.responseBody.use { it.write(bytes) }
+            }
+            start()
+        }
+        return http to "http://127.0.0.1:${http.address.port}"
+    }
+
+    @Test fun signInWithPlexWaitsForTheApprovalThenSignsInToThePickedServer() {
+        val (pms, pmsUrl) = plexServer()
+        val real = com.xlollx.songport.providers.PlexSignIn.api
+        val tv = FakePlexTv(pmsUrl)
+        com.xlollx.songport.providers.PlexSignIn.api = tv
+        try {
+            // The page offers it first, the pasted token under it.
+            val page = get("/connectors/plex").body()
+            assertTrue(page.contains("action=\"/connectors/plex/plexsignin\""))
+            assertTrue(page.indexOf("plex_signin_button") < page.indexOf("login_token"))
+
+            val started = post("/connectors/plex/plexsignin", emptyMap())
+            assertTrue(started.location(), started.location().startsWith("/connectors/plex/plexsignin?t="))
+            val waiting = get(started.location()).body()
+            assertTrue(waiting.contains("https://app.plex.tv/auth#?clientID=trackhop-") && waiting.contains("code=strongcode") && waiting.contains("plex_signin_waiting"))
+            val t = started.location().substringAfter("t=")
+            val json = arrayOf("Accept", "application/json")
+            val poll = "/connectors/plex/plexsignin/poll"
+            assertEquals("waiting", parseJson(post(poll, mapOf("t" to t), *json).body())["state"].str)
+            assertNull(env.tokens.get("plex"))
+
+            tv.approved = true
+            assertEquals("pick", parseJson(post(poll, mapOf("t" to t), *json).body())["state"].str)
+            val pick = get(started.location()).body()
+            assertTrue(pick.contains("Home PMS") && pick.contains("plex_pick_shared"))
+            assertFalse("the token is never on the page", pick.contains("acct-token") || pick.contains("srv-token"))
+
+            val done = post("/connectors/plex/plexsignin/pick", mapOf("t" to t, "machine" to "m1"))
+            assertTrue(done.location(), done.location().startsWith("/connectors/plex?ok="))
+            assertEquals("srv-token", env.tokens.get("plex")?.accessToken)
+            assertEquals(pmsUrl, env.tokens.get("plex")?.extra?.get("url"))
+            // Forgotten once used; a PIN of another connector is not this one's.
+            assertTrue(post("/connectors/plex/plexsignin/pick", mapOf("t" to t, "machine" to "m1")).location().contains("plex_signin_expired"))
+            assertEquals(405, get(poll).statusCode())
+        } finally { com.xlollx.songport.providers.PlexSignIn.api = real; pms.stop(0) }
+    }
+
+    @Test fun signInWithPlexTakesTheOnlyServerAtOnce() {
+        val (pms, pmsUrl) = plexServer()
+        val real = com.xlollx.songport.providers.PlexSignIn.api
+        com.xlollx.songport.providers.PlexSignIn.api = FakePlexTv(pmsUrl, servers = 1).also { it.approved = true }
+        try {
+            val t = post("/connectors/plex/plexsignin", emptyMap()).location().substringAfter("t=")
+            val r = parseJson(post("/connectors/plex/plexsignin/poll", mapOf("t" to t), "Accept", "application/json").body())
+            assertEquals("done", r["state"].str)
+            assertEquals("srv-token", env.tokens.get("plex")?.accessToken)
+        } finally { com.xlollx.songport.providers.PlexSignIn.api = real; pms.stop(0) }
+    }
+
     // ------------------------------------------------------------------ Quick Connect
 
     private fun qcToken(location: String) = location.substringAfter("t=")

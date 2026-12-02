@@ -12,6 +12,7 @@ import com.xlollx.songport.providers.DeezerProvider
 import com.xlollx.songport.providers.JellyfinProvider
 import com.xlollx.songport.providers.LastFmProvider
 import com.xlollx.songport.providers.LocalFilesProvider
+import com.xlollx.songport.providers.PlexProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.OAuthProvider
 import com.xlollx.songport.providers.Providers
@@ -82,6 +83,9 @@ class Web(
 ) {
     /** Jellyfin Quick Connect codes waiting for their approval (AccountsWeb.kt). */
     internal val quickConnects = QuickConnects()
+
+    /** Plex "Sign in with Plex" PINs waiting for their approval (PlexSignInWeb.kt). */
+    internal val plexSignIns = PlexSignIns()
 
     /** The addresses a desktop install answers to; null (a server) answers to any. */
     @Volatile private var localHosts: Set<String>? = null
@@ -629,9 +633,12 @@ $removals"""
         val back = "/connectors/${q(provider.id)}"
         // The Quick Connect code's page only shows what was asked for: the POST that asked changed things.
         if (rest.drop(1) == listOf("quickconnect") && r.method == "GET") return quickConnectPage(r, provider)
+        if (rest.drop(1) == listOf("plexsignin") && r.method == "GET") return plexSignInPage(r, provider)
         // Every action changes something: POST only, so a link or an image on another site can't.
         if (rest.size > 1 && r.method != "POST") return send(r.ex, 405, page("Not allowed", "<p><a href=\"$back\">Back</a></p>"))
         if (rest.size == 3 && rest[1] == "quickconnect" && rest[2] == "poll") return quickConnectPoll(r, provider)
+        if (rest.size == 3 && rest[1] == "plexsignin" && rest[2] == "poll") return plexSignInPoll(r, provider)
+        if (rest.size == 3 && rest[1] == "plexsignin" && rest[2] == "pick") return plexSignInPick(r, provider)
         when (rest.getOrNull(1)) {
             null -> connectorPage(r, provider)
             // Test the connection (ConnectionTestWeb.kt): three calls, read only.
@@ -723,6 +730,7 @@ $removals"""
             // YouTube (Google API): the note on an empty channel, kept as it is.
             "youtube-empty-keep" -> { youtubeEmpty[provider.id + "\n" + provider.accountName(env).orEmpty()] = false; redirect(r.ex, back) }
             "quickconnect" -> quickConnectStart(r, provider)
+            "plexsignin" -> plexSignInStart(r, provider)
             "rename" -> {
                 Accounts.rename(store, provider, r.form["name"].orEmpty())
                 redirect(r.ex, "$back?ok=${q("Saved.")}")
@@ -813,6 +821,8 @@ $removals"""
             p is CookieConnector -> body.append(cookieForm(p))
             p is CredentialsProvider -> {
                 val f = p.loginForm
+                // Plex: "Sign in with Plex" first, the pasted token (and the address) below, for those who prefer it.
+                if (p is PlexProvider) body.append(plexSignInCard(p)).append("""<details class="card"><summary>${h(env.text("plex_token_instead"))}</summary>""")
                 body.append("""<form method="post" action="/connectors/${q(p.id)}/connect" class="card">""")
                 body.append("""<p class="muted">${h(env.text(f.hintName))}</p>""")
                 if (f.needsUrl) body.append("""<label>${h(env.text("login_url"))}</label><input type="url" name="url" required>""")
@@ -822,6 +832,7 @@ $removals"""
                     """<label>${h(env.text(f.secretLabelName))}</label><input type="password" name="secret" autocomplete="new-password"${if (f.secretOptional) "" else " required"}>""",
                 )
                 body.append("""<p><button>${h(env.text("login_submit"))}</button></p></form>""")
+                if (p is PlexProvider) body.append("</details>")
                 // Jellyfin without a password (single sign-on): a code approved from a device already signed in.
                 if (p is JellyfinProvider && p.supportsQuickConnect) body.append(quickConnectForm(p))
                 // OpenSubsonic: an API key in place of the user and password.

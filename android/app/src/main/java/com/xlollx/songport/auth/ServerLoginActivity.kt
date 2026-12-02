@@ -114,6 +114,9 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
     // OpenSubsonic: an API key in place of the user and password, when the user picks it.
     var apiKeyMode by rememberSaveable { mutableStateOf(false) }
     val byKey = form.offersApiKey && apiKeyMode
+    // Plex: "Sign in with Plex" first, a pasted token (and the address) as the advanced way.
+    val plex = provider as? PlexProvider
+    var plexToken by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         // The form ends above the keyboard, so the field being typed in scrolls into view (a phone on its side above all).
@@ -125,7 +128,15 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
             )
         },
     ) { padding ->
+        if (plex != null && !plexToken) {
+            // "Sign in with Plex" first; the pasted token is the way for those who prefer it.
+            Column(Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                PlexSignInPanel(plex, onUseToken = { plexToken = true }, onDone = onDone)
+            }
+            return@Scaffold
+        }
         Column(Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (plex != null) androidx.compose.material3.TextButton(onClick = { plexToken = false; error = null }) { Text(stringResource(R.string.plex_signin_instead)) }
             Text(stringResource(form.hintRes), style = MaterialTheme.typography.bodyMedium)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Lock, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))

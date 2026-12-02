@@ -54,6 +54,15 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
         save(ctx, t.copy(extra = mapOf("url" to base, "machine" to id), userName = base.removePrefix("https://").removePrefix("http://")))
     }
 
+    /**
+     * Signs in to a server of the account that "Sign in with Plex" listed ([PlexSignIn]): its local and remote
+     * connections are the home and away addresses, and the token is the server's own (a shared server has one) or the account's.
+     */
+    suspend fun loginWithServer(ctx: Env, server: PlexSignIn.Server, accountToken: String) {
+        val (home, away) = PlexSignIn.addressesOf(server) ?: throw ProviderException("$displayName: no address for ${server.name}")
+        loginWithAddresses(ctx, home, away, "", server.token ?: accountToken)
+    }
+
     private suspend fun api(ctx: Env, method: String, path: String, t: Tokens = creds(ctx)): JsonElement {
         val resp = Http.send(method, "${t.extra["url"]}$path", mapOf("X-Plex-Token" to t.accessToken, "Accept" to "application/json"))
         if (!resp.ok) throw ProviderException("$displayName API ${resp.code}: ${resp.body.take(200)}")
