@@ -3936,4 +3936,35 @@
     <string name="library_filter_add">Diese Playlist hinzufügen</string>
     <string name="library_filter_queue">Hinzuzufügen (%1$d)</string>
     <string name="library_filter_remove">Entfernen</string>
+
+    <!-- New sync › Listen on Alexa, and the guide: YouTube Music on Echo devices -->
+    <string name="new_sync_alexa">Auf Alexa hören</string>
+    <string name="new_sync_alexa_desc">Eine Playlist, kopiert zu einem Dienst, den dein Echo abspielt, mit einem leicht sprechbaren Namen</string>
+    <string name="alexa_title">Auf Alexa hören</string>
+    <string name="alexa_intro">Alexa kann YouTube Music und einige andere Dienste nicht abspielen. Das kopiert eine Playlist zu einem Dienst, den Alexa kann, mit einem leicht sprechbaren Namen.</string>
+    <string name="alexa_from">Von</string>
+    <string name="alexa_playlist">Playlist oder Lieblingssongs</string>
+    <string name="alexa_to">Kopieren nach</string>
+    <string name="alexa_to_hint">Nur Dienste, die Alexa abspielt und die du schon verbunden hast. Welche dein Echo anbietet, hängt vom Land ab: Die Alexa-App listet sie unter Einstellungen › Musik &amp; Podcasts.</string>
+    <string name="alexa_name">Name auf dem Echo</string>
+    <string name="alexa_name_hint">Kurz, ohne Symbole oder Emojis: Das sagst du später.</string>
+    <string name="alexa_name_taken">Dieser Dienst hat schon eine Playlist mit diesem Namen. Wähle einen anderen.</string>
+    <string name="alexa_name_symbols">Alexa versteht Symbole, Emojis oder Abkürzungen mit Punkten manchmal falsch.</string>
+    <string name="alexa_and">und</string>
+    <string name="alexa_name_fallback">Meine Musik</string>
+    <string name="alexa_preview">Vorschau</string>
+    <string name="alexa_create">Erstellen und starten</string>
+    <string name="alexa_close">Schließen</string>
+    <string name="alexa_preview_intro">Nichts wird erstellt, bevor du bestätigst. Das passiert:</string>
+    <string name="alexa_preview_from">„%1$s“ von %2$s lesen</string>
+    <string name="alexa_preview_to">Neue Playlist „%1$s“ auf %2$s anlegen</string>
+    <string name="alexa_preview_keeps">Täglich aktualisieren und neue Songs hinzufügen (nichts wird entfernt). Das kannst du unter Syncs ändern.</string>
+    <string name="alexa_preview_say">Dann sag zu deinem Echo:</string>
+    <string name="alexa_phrase">Alexa, spiele die Playlist %1$s auf %2$s</string>
+    <string name="alexa_web_note">%1$s wird über die Webseite erreicht, nicht über eine offizielle Schnittstelle: Es kann aufhören zu funktionieren, wenn sich die Seite ändert.</string>
+    <string name="alexa_done_started">„%1$s“ wird erstellt. Du findest sie unter Syncs; eine lange Playlist braucht ein paar Minuten.</string>
+    <string name="alexa_done_link">Verbinde zuerst %1$s einmal in der Alexa-App mit Alexa (Einstellungen › Musik &amp; Podcasts) und lege es bei Bedarf als Standarddienst fest.</string>
+    <string name="howto_alexa_title">YouTube Music auf Echo-Geräten</string>
+    <string name="howto_alexa_summary">Warum Alexa es nicht abspielt und wie es trotzdem geht</string>
+    <string name="howto_alexa_body">Alexa hat keinen YouTube-Music-Skill, und YouTube Music bietet Alexa keinen Zugang: Das liegt bei den beiden Firmen, Trackhop kann es nicht ändern. Das funktioniert stattdessen.\n# Am besten: dieselbe Playlist bei einem Dienst, den Alexa abspielt\n• Alexa spielt Spotify, Amazon Music und in manchen Ländern Apple Music und Deezer. Das Land deines Echos entscheidet: Die Alexa-App listet sie unter Einstellungen › Musik &amp; Podcasts.\n• In Trackhop: Syncs › Neue Sync › Auf Alexa hören. Wähle die Playlist (oder deine Lieblingssongs), den Dienst und einen leicht sprechbaren Namen. Zuerst gibt es eine Vorschau.\n• Verbinde den Dienst in der Alexa-App einmal und mache ihn bei Bedarf zum Standard-Musikdienst.\n• Dann sag: „Alexa, spiele die Playlist &lt;Name&gt; auf Spotify.“\n# Ohne anderen Dienst: Bluetooth\n• Sag „Alexa, Bluetooth koppeln“ und wähle das Echo in der Bluetooth-Liste des Handys. Danach: „Alexa, verbinde mein Handy“.\n• Spiele in der YouTube-Music-App ab: Das Handy ist der Player, das Echo der Lautsprecher. Alexa kann meist nur die Lautstärke ändern; was spielt, bestimmst du am Handy.\n• Wenn du magst, kann eine Alexa-Routine das Koppeln starten oder die Lautstärke setzen.\n# Besser nicht\nTools, die Audio von YouTube herunterladen oder extrahieren, und inoffizielle Alexa-Skills, die nach deinem Google-Login fragen, verstoßen gegen die Regeln von YouTube und können dein Konto gefährden. Trackhop nutzt sie nicht.</string>
 </resources>

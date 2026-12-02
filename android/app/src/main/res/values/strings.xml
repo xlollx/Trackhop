@@ -3941,4 +3941,35 @@
     <string name="library_filter_queue">To add (%1$d)</string>
     <string name="library_filter_remove">Remove</string>
     <string name="library_filter_stars" translatable="false">%1$d★</string>
+
+    <!-- New sync › Listen on Alexa, and the guide: YouTube Music on Echo devices -->
+    <string name="new_sync_alexa">Listen on Alexa</string>
+    <string name="new_sync_alexa_desc">A playlist copied to a service your Echo plays, under a name that is easy to say</string>
+    <string name="alexa_title">Listen on Alexa</string>
+    <string name="alexa_intro">Alexa can\'t play YouTube Music and some other services. This copies a playlist to one it can play, under a name that is easy to say.</string>
+    <string name="alexa_from">From</string>
+    <string name="alexa_playlist">Playlist or liked songs</string>
+    <string name="alexa_to">Copy to</string>
+    <string name="alexa_to_hint">Only services Alexa plays that you have already connected. Which of them your Echo offers depends on your country: the Alexa app, Settings › Music &amp; Podcasts, lists them.</string>
+    <string name="alexa_name">Name on the Echo</string>
+    <string name="alexa_name_hint">Short, no symbols or emoji: this is what you will say.</string>
+    <string name="alexa_name_taken">That service already has a playlist with this name. Choose another.</string>
+    <string name="alexa_name_symbols">Alexa may mishear symbols, emoji or dotted initials.</string>
+    <string name="alexa_and">and</string>
+    <string name="alexa_name_fallback">My music</string>
+    <string name="alexa_preview">Preview</string>
+    <string name="alexa_create">Create and start</string>
+    <string name="alexa_close">Close</string>
+    <string name="alexa_preview_intro">Nothing is created until you confirm. This will:</string>
+    <string name="alexa_preview_from">Read “%1$s” from %2$s</string>
+    <string name="alexa_preview_to">Make a new playlist “%1$s” on %2$s</string>
+    <string name="alexa_preview_keeps">Update it every day, adding new songs (nothing is removed). You can change this in Syncs.</string>
+    <string name="alexa_preview_say">Then say to your Echo:</string>
+    <string name="alexa_phrase">Alexa, play the playlist %1$s on %2$s</string>
+    <string name="alexa_web_note">%1$s is reached through its web page, not an official interface: it can stop working when the site changes.</string>
+    <string name="alexa_done_started">“%1$s” is being created. It is in Syncs; a long playlist takes a few minutes.</string>
+    <string name="alexa_done_link">First link %1$s to Alexa, once, in the Alexa app (Settings › Music &amp; Podcasts), and set it as the default service if you like.</string>
+    <string name="howto_alexa_title">YouTube Music on Echo devices</string>
+    <string name="howto_alexa_summary">Why Alexa can\'t play it, and the easy ways around it</string>
+    <string name="howto_alexa_body">Alexa has no YouTube Music skill, and YouTube Music offers Alexa no way in: it is between those two companies, and Trackhop can\'t change it. What does work is below.\n# Best: the same playlist on a service Alexa plays\n• Alexa plays Spotify, Amazon Music and, in some countries, Apple Music and Deezer. Your Echo\'s country decides which: the Alexa app, Settings › Music &amp; Podcasts, lists them.\n• In Trackhop: Syncs › New sync › Listen on Alexa. Pick the playlist (or your liked songs), the service and a name that is easy to say. A preview comes first.\n• In the Alexa app, link that service once and, if you like, make it the default music service.\n• Then say: “Alexa, play the playlist &lt;name&gt; on Spotify.”\n# Without another service: Bluetooth\n• Say “Alexa, pair Bluetooth”, then pick the Echo in your phone\'s Bluetooth list. Next time: “Alexa, connect my phone”.\n• Play in the YouTube Music app: the phone is the player and the Echo the speaker. Alexa can mostly only change the volume; what plays is done on the phone.\n• If you like, an Alexa routine can start the pairing or set the volume.\n# Better avoided\nTools that download or extract audio from YouTube, and unofficial Alexa skills that ask for your Google sign-in, break YouTube\'s rules and can put your account at risk. Trackhop does not use them.</string>
 </resources>

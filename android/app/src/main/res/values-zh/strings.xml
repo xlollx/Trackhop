@@ -3809,4 +3809,35 @@
     <string name="library_filter_add">添加此播放列表</string>
     <string name="library_filter_queue">待添加 (%1$d)</string>
     <string name="library_filter_remove">移除</string>
+
+    <!-- New sync › Listen on Alexa, and the guide: YouTube Music on Echo devices -->
+    <string name="new_sync_alexa">在 Alexa 上收听</string>
+    <string name="new_sync_alexa_desc">把播放列表以便于口述的名字复制到 Echo 能播放的服务</string>
+    <string name="alexa_title">在 Alexa 上收听</string>
+    <string name="alexa_intro">Alexa 无法播放 YouTube Music 和其他一些服务。此功能会把播放列表以便于口述的名字复制到 Alexa 能播放的服务。</string>
+    <string name="alexa_from">来源</string>
+    <string name="alexa_playlist">播放列表或喜欢的歌曲</string>
+    <string name="alexa_to">复制到</string>
+    <string name="alexa_to_hint">仅限 Alexa 能播放且你已连接的服务。你的 Echo 提供哪些取决于所在国家或地区：Alexa 应用的“设置 › 音乐和播客”中有列表。</string>
+    <string name="alexa_name">在 Echo 上的名字</string>
+    <string name="alexa_name_hint">简短，不含符号或表情：你将这样说出口。</string>
+    <string name="alexa_name_taken">该服务里已有同名播放列表。请换一个名字。</string>
+    <string name="alexa_name_symbols">Alexa 可能听错符号、表情或带句点的缩写。</string>
+    <string name="alexa_and">and</string>
+    <string name="alexa_name_fallback">My music</string>
+    <string name="alexa_preview">预览</string>
+    <string name="alexa_create">创建并开始</string>
+    <string name="alexa_close">关闭</string>
+    <string name="alexa_preview_intro">确认之前不会创建任何内容。将会：</string>
+    <string name="alexa_preview_from">从 %2$s 读取“%1$s”</string>
+    <string name="alexa_preview_to">在 %2$s 上创建新播放列表“%1$s”</string>
+    <string name="alexa_preview_keeps">每天更新并添加新歌曲（不会删除任何内容）。可在“同步”中更改。</string>
+    <string name="alexa_preview_say">然后对你的 Echo 说：</string>
+    <string name="alexa_phrase">Alexa, play the playlist %1$s on %2$s</string>
+    <string name="alexa_web_note">%1$s 通过网页连接，而非官方接口：网站变动时可能失效。</string>
+    <string name="alexa_done_started">正在创建“%1$s”。可在“同步”中看到；较长的播放列表需要几分钟。</string>
+    <string name="alexa_done_link">请先在 Alexa 应用（设置 › 音乐和播客）中把 %1$s 关联到 Alexa（只需一次），需要的话设为默认服务。</string>
+    <string name="howto_alexa_title">在 Echo 设备上使用 YouTube Music</string>
+    <string name="howto_alexa_summary">Alexa 为什么不能播放，以及简单的变通办法</string>
+    <string name="howto_alexa_body">Alexa 没有 YouTube Music 技能，YouTube Music 也没有向 Alexa 开放接入：这取决于两家公司，Trackhop 无法改变。可行的做法如下。\n# 最佳：把同一个播放列表放到 Alexa 能播放的服务上\n• Alexa 能播放 Spotify、Amazon Music，部分国家还有 Apple Music 和 Deezer。取决于 Echo 所在国家或地区：Alexa 应用的“设置 › 音乐和播客”中有列表。\n• 在 Trackhop 中：同步 › 新建同步 › 在 Alexa 上收听。选择播放列表（或喜欢的歌曲）、服务和便于口述的名字。会先显示预览。\n• 在 Alexa 应用中关联该服务一次，需要的话设为默认音乐服务。\n• 然后说：“Alexa, play the playlist &lt;名称&gt; on Spotify.”（用英语：Alexa 不支持中文。）\n# 没有其他服务时：蓝牙\n• 说“Alexa, pair Bluetooth”，然后在手机蓝牙列表中选择 Echo。下次说：“Alexa, connect my phone”。\n• 在 YouTube Music 应用中播放：手机是播放器，Echo 是扬声器。Alexa 基本只能调节音量，播放什么要在手机上操作。\n• 需要的话，可用 Alexa 例程来开始配对或设置音量。\n# 最好避免\n从 YouTube 下载或提取音频的工具，以及索要 Google 登录的非官方 Alexa 技能，违反 YouTube 规则，可能让你的账号面临风险。Trackhop 不使用它们。</string>
 </resources>

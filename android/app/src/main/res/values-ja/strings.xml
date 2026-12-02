@@ -3809,4 +3809,35 @@
     <string name="library_filter_add">このプレイリストを追加</string>
     <string name="library_filter_queue">追加予定 (%1$d)</string>
     <string name="library_filter_remove">削除</string>
+
+    <!-- New sync › Listen on Alexa, and the guide: YouTube Music on Echo devices -->
+    <string name="new_sync_alexa">Alexaで聴く</string>
+    <string name="new_sync_alexa_desc">Echoが再生できるサービスへ、言いやすい名前でプレイリストをコピーします</string>
+    <string name="alexa_title">Alexaで聴く</string>
+    <string name="alexa_intro">AlexaはYouTube Musicなど一部のサービスを再生できません。プレイリストをAlexaが再生できるサービスへ、言いやすい名前でコピーします。</string>
+    <string name="alexa_from">コピー元</string>
+    <string name="alexa_playlist">プレイリストまたは高評価した曲</string>
+    <string name="alexa_to">コピー先</string>
+    <string name="alexa_to_hint">Alexaが再生でき、すでに接続済みのサービスのみ表示します。Echoで使えるサービスは国によって異なります。Alexaアプリの［設定］›［ミュージックとポッドキャスト］で確認できます。</string>
+    <string name="alexa_name">Echoでの名前</string>
+    <string name="alexa_name_hint">短く、記号や絵文字なしで。これを声に出して言います。</string>
+    <string name="alexa_name_taken">このサービスには同じ名前のプレイリストがすでにあります。別の名前にしてください。</string>
+    <string name="alexa_name_symbols">記号、絵文字、ピリオド付きの略称はAlexaが聞き間違えることがあります。</string>
+    <string name="alexa_and">and</string>
+    <string name="alexa_name_fallback">My music</string>
+    <string name="alexa_preview">プレビュー</string>
+    <string name="alexa_create">作成して開始</string>
+    <string name="alexa_close">閉じる</string>
+    <string name="alexa_preview_intro">確認するまで何も作成されません。次のことを行います。</string>
+    <string name="alexa_preview_from">%2$sから「%1$s」を読み込む</string>
+    <string name="alexa_preview_to">%2$sに新しいプレイリスト「%1$s」を作成する</string>
+    <string name="alexa_preview_keeps">毎日更新して新しい曲を追加します（削除はしません）。変更は［同期］でできます。</string>
+    <string name="alexa_preview_say">あとはEchoにこう話しかけます。</string>
+    <string name="alexa_phrase">アレクサ、%2$sで%1$sのプレイリストを再生して</string>
+    <string name="alexa_web_note">%1$sは公式インターフェースではなくウェブページ経由で接続します。サイトが変わると動作しなくなることがあります。</string>
+    <string name="alexa_done_started">「%1$s」を作成中です。［同期］に表示されます。長いプレイリストは数分かかります。</string>
+    <string name="alexa_done_link">最初に一度、Alexaアプリ（［設定］›［ミュージックとポッドキャスト］）で%1$sをAlexaに連携し、必要ならデフォルトのサービスに設定してください。</string>
+    <string name="howto_alexa_title">EchoでYouTube Music</string>
+    <string name="howto_alexa_summary">AlexaがYouTube Musicを再生できない理由と、簡単な回避方法</string>
+    <string name="howto_alexa_body">AlexaにはYouTube Musicのスキルがなく、YouTube MusicもAlexaに道を開いていません。これは両社の間の問題で、Trackhopでは変えられません。使える方法は次のとおりです。\n# おすすめ：Alexaが再生できるサービスに同じプレイリストを置く\n• AlexaはSpotifyとAmazon Music、一部の国ではApple MusicとDeezerも再生します。Echoの国によって異なり、Alexaアプリの［設定］›［ミュージックとポッドキャスト］に一覧があります。\n• Trackhopで：［同期］›［新しい同期］›［Alexaで聴く］。プレイリスト（または高評価した曲）、サービス、言いやすい名前を選びます。最初にプレビューが出ます。\n• Alexaアプリでそのサービスを一度連携し、必要ならデフォルトの音楽サービスにします。\n• あとはこう話しかけます：「アレクサ、Spotifyで&lt;名前&gt;のプレイリストを再生して」\n# 別のサービスなしで：Bluetooth\n• 「アレクサ、Bluetoothをペアリングして」と言い、スマホのBluetooth一覧でEchoを選びます。次回から：「アレクサ、スマホを接続して」\n• YouTube Musicアプリで再生します。スマホがプレーヤー、Echoがスピーカーになります。Alexaにできるのはほぼ音量の調整だけで、再生する曲はスマホで選びます。\n• 必要なら、Alexaのルーティンでペアリングの開始や音量の設定もできます。\n# 避けたほうがよいもの\nYouTubeから音声をダウンロード・抽出するツールや、Googleのログインを求める非公式のAlexaスキルはYouTubeの規約に反し、アカウントを危険にさらすことがあります。Trackhopはこれらを使いません。</string>
 </resources>

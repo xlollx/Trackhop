@@ -592,19 +592,24 @@ private fun MainScreen(
     var connectNow by rememberSaveable(stateSaver = ProviderSaver) { mutableStateOf<MusicProvider?>(null) }
     var firstSyncFor by rememberSaveable { mutableStateOf<String?>(null) }
     var firstSyncReady by rememberSaveable { mutableStateOf<String?>(null) }
+    // New sync › Listen on Alexa (AlexaShortcutDialog).
+    var alexaShortcut by rememberSaveable { mutableStateOf(false) }
     // Settings › About › What's new: the newest release's sheet, on demand.
     var whatsNewAsked by rememberSaveable { mutableStateOf(false) }
     /** [ask]: the button itself was tapped, so which kind is asked first when a multi sync can be made (two services to write to); a shortcut or the tour go straight to the classic editor. */
+    fun multiSyncOffered() = com.xlollx.songport.Features.v2(data.settings) && com.xlollx.songport.ui.writableServices(ctx, needsCreate = false).size >= 2
     fun startNewSync(ask: Boolean = false) {
         if (!Providers.connectors().any { it.requiresAuth && it.isConnected(ctx) }) firstSheet = true
-        else if (ask && com.xlollx.songport.ui.Tour.step.value == null && com.xlollx.songport.Features.v2(data.settings) && com.xlollx.songport.ui.writableServices(ctx, needsCreate = false).size >= 2) newSyncChooser = true
+        else if (ask && com.xlollx.songport.ui.Tour.step.value == null && (multiSyncOffered() || com.xlollx.songport.ui.alexaShortcutAvailable(ctx))) newSyncChooser = true
         else editing = newJob()
     }
     if (newSyncChooser) com.xlollx.songport.ui.NewSyncChooser(
         onDismiss = { newSyncChooser = false },
         onClassic = { newSyncChooser = false; editing = newJob() },
-        onMulti = { newSyncChooser = false; nwayStart = null; nwayEdit = com.xlollx.songport.ui.NwayUi.NEW },
+        onMulti = if (multiSyncOffered()) ({ newSyncChooser = false; nwayStart = null; nwayEdit = com.xlollx.songport.ui.NwayUi.NEW }) else null,
+        onAlexa = if (com.xlollx.songport.ui.alexaShortcutAvailable(ctx)) ({ newSyncChooser = false; alexaShortcut = true }) else null,
     )
+    if (alexaShortcut) com.xlollx.songport.ui.AlexaShortcutDialog(onDismiss = { alexaShortcut = false })
     // An idea for one service (ServiceIdeas), from the Syncs tab or the first sign-in: its page, filled in.
     var dedupeFor by rememberSaveable { mutableStateOf<String?>(null) }
     // "All tracks to fix" in a sync's review: Tools opens on Saved matches.
