@@ -3972,6 +3972,15 @@
     <string name="beatsaber_scoresaber_recent">ScoreSaber: letzte Runs</string>
     <string name="beatsaber_beatleader_top">BeatLeader: Top-Runs</string>
     <string name="beatsaber_beatleader_recent">BeatLeader: letzte Runs</string>
+    <string name="provider_note_jamendo">Jamendo, mit deiner eigenen Jamendo-App (Client-ID und Secret) und der offiziellen Anmeldung. Liest deine Playlists und Favoriten und fügt Favoriten hinzu. Jamendo hat nur Creative-Commons-Musik: die meisten bekannten Songs gibt es dort nicht.</string>
+    <string name="setup_why_jamendo">Jamendo verlangt von jedem Nutzer eine eigene App. Sie ist kostenlos; Schreiben (Favoriten hinzufügen) setzt Jamendos Freigabe eines \"Read &amp; write\"-Tarifs voraus.</string>
+    <string-array name="setup_steps_jamendo">
+        <item>Melde dich auf devportal.jamendo.com mit deinem Jamendo-Konto an.</item>
+        <item>Lege eine Anwendung an. Der Name ist egal (zum Beispiel Trackhop).</item>
+        <item>Wähle den Tarif \"Read &amp; write\". Jamendo gibt ihn von Hand frei: bis dahin wird das Hinzufügen von Favoriten abgelehnt.</item>
+        <item>Trage als Redirect-URL der Anwendung genau die unten gezeigte Adresse ein und speichere.</item>
+        <item>Kopiere Client-ID und Client-Secret hierher, tippe auf \"Speichern und verbinden\" und erlaube den Zugriff auf der Jamendo-Seite.</item>
+    </string-array>
     <string name="library_filter_title">Playlists aus deiner Mediathek erstellen</string>
     <string name="library_filter_hint">Wähle, was die Titel haben müssen. Jeder Filter wird zu einer Playlist, die du überallhin synchronisieren kannst.</string>
     <string name="library_filter_genre">Genre</string>

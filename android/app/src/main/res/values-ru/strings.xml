@@ -4226,6 +4226,15 @@
     <string name="beatsaber_scoresaber_recent">ScoreSaber: последние результаты</string>
     <string name="beatsaber_beatleader_top">BeatLeader: лучшие результаты</string>
     <string name="beatsaber_beatleader_recent">BeatLeader: последние результаты</string>
+    <string name="provider_note_jamendo">Jamendo: с вашим собственным приложением Jamendo (client ID и секрет) и официальным входом. Читает ваши плейлисты и избранное и добавляет в избранное. В Jamendo только музыка Creative Commons: большинства известных песен там нет.</string>
+    <string name="setup_why_jamendo">Jamendo просит каждого пользователя зарегистрировать своё приложение. Это бесплатно; запись (добавление в избранное) требует одобрения Jamendo для плана \"Read &amp; write\".</string>
+    <string-array name="setup_steps_jamendo">
+        <item>Войдите на devportal.jamendo.com со своей учётной записью Jamendo.</item>
+        <item>Создайте приложение. Название любое (например, Trackhop).</item>
+        <item>Выберите план \"Read &amp; write\". Jamendo одобряет его вручную: до этого добавление в избранное отклоняется.</item>
+        <item>В качестве redirect URL приложения укажите в точности адрес, показанный ниже, и сохраните.</item>
+        <item>Скопируйте сюда Client ID и Client secret, нажмите \"Сохранить и подключить\" и разрешите доступ на странице Jamendo.</item>
+    </string-array>
     <string name="library_filter_title">Плейлисты из вашей медиатеки</string>
     <string name="library_filter_hint">Выберите, какими должны быть треки. Каждый фильтр становится плейлистом, который можно синхронизировать куда угодно.</string>
     <string name="library_filter_genre">Жанр</string>

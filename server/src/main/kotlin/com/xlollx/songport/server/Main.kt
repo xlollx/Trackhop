@@ -60,6 +60,7 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         Factory(TidalProvider.SERVICE) { TidalProvider(it) },
         Factory(DeezerProvider.SERVICE) { DeezerProvider(it) },
         Factory(DeezerWebServerProvider.SERVICE) { DeezerWebServerProvider(it) }.takeUnless { officialOnly },
+        Factory(com.xlollx.songport.providers.JamendoProvider.SERVICE) { com.xlollx.songport.providers.JamendoProvider(it) },
         Factory(com.xlollx.songport.providers.AudiusProvider.SERVICE) { com.xlollx.songport.providers.AudiusProvider(it) },
         Factory(LiveOneWebServerProvider.SERVICE) { LiveOneWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(AnghamiWebServerProvider.SERVICE) { AnghamiWebServerProvider(it) }.takeUnless { officialOnly },

@@ -3980,6 +3980,15 @@
     <string name="beatsaber_scoresaber_recent">ScoreSaber: últimas partidas</string>
     <string name="beatsaber_beatleader_top">BeatLeader: melhores partidas</string>
     <string name="beatsaber_beatleader_recent">BeatLeader: últimas partidas</string>
+    <string name="provider_note_jamendo">Jamendo, com seu próprio app do Jamendo (client ID e segredo) e o login oficial. Lê suas playlists e favoritos e adiciona favoritos. O Jamendo só tem música Creative Commons: a maioria das músicas conhecidas não está lá.</string>
+    <string name="setup_why_jamendo">O Jamendo pede que cada usuário registre um app próprio. É grátis; escrever (adicionar favoritos) exige a aprovação de um plano \"Read &amp; write\" pelo Jamendo.</string>
+    <string-array name="setup_steps_jamendo">
+        <item>Entre em devportal.jamendo.com com sua conta do Jamendo.</item>
+        <item>Crie um aplicativo. O nome é livre (por exemplo Trackhop).</item>
+        <item>Escolha o plano \"Read &amp; write\". O Jamendo o aprova manualmente: até lá, adicionar favoritos é recusado.</item>
+        <item>Como redirect URL do aplicativo, coloque exatamente o endereço mostrado abaixo e salve.</item>
+        <item>Copie aqui o Client ID e o Client secret, toque em \"Salvar e conectar\" e permita o acesso na página do Jamendo.</item>
+    </string-array>
     <string name="library_filter_title">Crie playlists a partir da sua biblioteca</string>
     <string name="library_filter_hint">Escolha o que as músicas devem ter. Cada filtro vira uma playlist que você pode sincronizar para qualquer lugar.</string>
     <string name="library_filter_genre">Gênero</string>

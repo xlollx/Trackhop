@@ -3844,6 +3844,15 @@
     <string name="beatsaber_scoresaber_recent">ScoreSaber: 최근 플레이</string>
     <string name="beatsaber_beatleader_top">BeatLeader: 상위 플레이</string>
     <string name="beatsaber_beatleader_recent">BeatLeader: 최근 플레이</string>
+    <string name="provider_note_jamendo">Jamendo. 내 Jamendo 앱(클라이언트 ID와 시크릿)과 공식 로그인을 사용합니다. 플레이리스트와 즐겨찾기를 읽고 즐겨찾기를 추가합니다. Jamendo에는 Creative Commons 음악만 있어서 유명한 곡 대부분은 찾을 수 없습니다.</string>
+    <string name="setup_why_jamendo">Jamendo는 사용자마다 자신의 앱을 등록하도록 합니다. 무료입니다. 쓰기(즐겨찾기 추가)에는 Jamendo의 \"Read &amp; write\" 플랜 승인이 필요합니다.</string>
+    <string-array name="setup_steps_jamendo">
+        <item>devportal.jamendo.com에 Jamendo 계정으로 로그인합니다.</item>
+        <item>애플리케이션을 만듭니다. 이름은 마음대로 정해도 됩니다(예: Trackhop).</item>
+        <item>\"Read &amp; write\" 플랜을 선택합니다. Jamendo가 직접 승인하므로 그때까지는 즐겨찾기 추가가 거부됩니다.</item>
+        <item>애플리케이션의 리디렉션 URL에 아래에 표시된 주소를 그대로 입력하고 저장합니다.</item>
+        <item>클라이언트 ID와 클라이언트 시크릿을 여기에 복사하고 \"저장 후 연결\"을 누른 다음 Jamendo 페이지에서 접근을 허용합니다.</item>
+    </string-array>
     <string name="library_filter_title">라이브러리에서 재생목록 만들기</string>
     <string name="library_filter_hint">곡이 가져야 할 조건을 고르세요. 필터마다 어디로든 동기화할 수 있는 재생목록이 됩니다.</string>
     <string name="library_filter_genre">장르</string>

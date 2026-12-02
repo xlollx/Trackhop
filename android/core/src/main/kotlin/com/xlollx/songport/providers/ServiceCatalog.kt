@@ -75,6 +75,7 @@ object ServiceCatalog {
         "qobuz_web" to Info(Category.STREAMING),
         "audiomack_web" to Info(Category.STREAMING),
         "soundcloud" to Info(Category.STREAMING),
+        "jamendo" to Info(Category.STREAMING),
         "audius" to Info(Category.STREAMING),
 
         "subsonic" to Info(Category.SERVER, SUBSONIC_NAMES),
