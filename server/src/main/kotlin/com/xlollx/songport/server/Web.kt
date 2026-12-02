@@ -203,6 +203,7 @@ class Web(
             path == listOf("files", "text") && method == "POST" -> pasteText(r)
             path == listOf("files", "library") && method == "GET" -> libraryPage(r)
             path == listOf("files", "library") && method == "POST" -> libraryAdd(r)
+            path == listOf("files", "library", "filter") && method == "POST" -> libraryFilter(r)
             path.size == 2 && path[0] == "files" && method == "GET" -> download(r, path[1])
             path.size == 2 && path[0] == "files" && method == "POST" -> fileAction(r, path[1])
             path == listOf("files") && method == "POST" -> upload(r)

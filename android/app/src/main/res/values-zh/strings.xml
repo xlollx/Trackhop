@@ -3783,4 +3783,25 @@
     <string name="server_why_refused">连接被拒绝</string>
     <string name="server_why_unknown">找不到地址</string>
     <string name="server_why_other">无法连接</string>
+    <string name="library_filter_title">从你的资料库创建播放列表</string>
+    <string name="library_filter_hint">选择歌曲需要满足的条件。每个筛选都会变成一个可同步到任何地方的播放列表。</string>
+    <string name="library_filter_genre">流派</string>
+    <string name="library_filter_year">年份</string>
+    <string name="library_filter_from">从</string>
+    <string name="library_filter_to">到</string>
+    <string name="library_filter_rating">最低评分</string>
+    <string name="library_filter_any">不限</string>
+    <string name="library_filter_most_played">播放最多(数量)</string>
+    <string name="library_filter_min_plays">至少播放(次)</string>
+    <string name="library_filter_added">最近添加(月)</string>
+    <string name="library_filter_artist">艺术家或作曲者包含</string>
+    <string name="library_filter_bpm">BPM</string>
+    <string name="library_filter_matches">匹配的歌曲:%1$s</string>
+    <string name="library_filter_empty">请至少设置一个筛选条件以查看歌曲</string>
+    <string name="library_filter_no_match">没有歌曲符合这些筛选条件</string>
+    <string name="library_filter_examples">例如:%1$s</string>
+    <string name="library_filter_name">播放列表名称</string>
+    <string name="library_filter_add">添加此播放列表</string>
+    <string name="library_filter_queue">待添加 (%1$d)</string>
+    <string name="library_filter_remove">移除</string>
 </resources>

@@ -3910,4 +3910,25 @@
     <string name="server_why_refused">Verbindung abgelehnt</string>
     <string name="server_why_unknown">Adresse nicht gefunden</string>
     <string name="server_why_other">Verbindung fehlgeschlagen</string>
+    <string name="library_filter_title">Playlists aus deiner Mediathek erstellen</string>
+    <string name="library_filter_hint">Wähle, was die Titel haben müssen. Jeder Filter wird zu einer Playlist, die du überallhin synchronisieren kannst.</string>
+    <string name="library_filter_genre">Genre</string>
+    <string name="library_filter_year">Jahr</string>
+    <string name="library_filter_from">Von</string>
+    <string name="library_filter_to">Bis</string>
+    <string name="library_filter_rating">Mindestbewertung</string>
+    <string name="library_filter_any">Beliebig</string>
+    <string name="library_filter_most_played">Am häufigsten gespielt (wie viele)</string>
+    <string name="library_filter_min_plays">Mindestens gespielt (Mal)</string>
+    <string name="library_filter_added">Hinzugefügt in den letzten (Monaten)</string>
+    <string name="library_filter_artist">Künstler oder Komponist enthält</string>
+    <string name="library_filter_bpm">BPM</string>
+    <string name="library_filter_matches">Passende Titel: %1$s</string>
+    <string name="library_filter_empty">Lege mindestens einen Filter fest, um die Titel zu sehen</string>
+    <string name="library_filter_no_match">Kein Titel passt zu diesen Filtern</string>
+    <string name="library_filter_examples">Zum Beispiel: %1$s</string>
+    <string name="library_filter_name">Name der Playlist</string>
+    <string name="library_filter_add">Diese Playlist hinzufügen</string>
+    <string name="library_filter_queue">Hinzuzufügen (%1$d)</string>
+    <string name="library_filter_remove">Entfernen</string>
 </resources>

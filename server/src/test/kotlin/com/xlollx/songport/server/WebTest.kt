@@ -431,7 +431,7 @@ class WebTest {
         f.bufferedWriter().use { w ->
             if (boundary != null) w.write("--$boundary\r\nContent-Disposition: form-data; name=\"names\"\r\n\r\nAUTO\r\n--$boundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"iTunes Library.xml\"\r\nContent-Type: text/xml\r\n\r\n")
             w.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"x\">\n<plist version=\"1.0\"><dict><key>Tracks</key><dict>")
-            for (i in 1..songs) w.write("<key>$i</key><dict><key>Track ID</key><integer>$i</integer><key>Name</key><string>Song $i</string><key>Artist</key><string>Band ${i % 300}</string><key>Total Time</key><integer>200000</integer><key>Location</key><string>file:///Users/me/Music/Media/Band%20${i % 300}/Album/${i}%20Song%20with%20a%20long%20file%20name.m4a</string></dict>")
+            for (i in 1..songs) w.write("<key>$i</key><dict><key>Track ID</key><integer>$i</integer><key>Name</key><string>Song $i</string><key>Artist</key><string>Band ${i % 300}</string><key>Total Time</key><integer>200000</integer><key>Genre</key><string>${if (i % 2 == 0) "Rock" else "Jazz"}</string><key>Year</key><integer>${1990 + i % 10}</integer><key>Play Count</key><integer>$i</integer><key>Location</key><string>file:///Users/me/Music/Media/Band%20${i % 300}/Album/${i}%20Song%20with%20a%20long%20file%20name.m4a</string></dict>")
             w.write("</dict><key>Playlists</key><array>")
             w.write("<dict><key>Name</key><string>Library</string><key>Master</key><true/><key>Playlist Items</key><array><dict><key>Track ID</key><integer>1</integer></dict></array></dict>")
             w.write("<dict><key>Name</key><string>Gym</string><key>Playlist Persistent ID</key><string>F1</string><key>Folder</key><true/></dict>")
@@ -473,6 +473,37 @@ class WebTest {
         assertFalse(File(data, "csv/Road Trip.csv").exists())
         // Used once: the same choice again finds nothing.
         assertTrue(post("/files/library", "t=$t&p=1", *origin).headers().firstValue("Location").orElse("").contains("err="))
+    }
+
+    // #92: playlists made from a library by filters: counted live, queued, and saved with the ticked ones.
+    @Test fun anItunesLibraryOffersFiltersThatBecomePlaylists() {
+        val boundary = "----trackhop92"
+        val body = tmp.newFile("upload92.bin")
+        writeLibrary(body, songs = 10, boundary = boundary)
+        val res = client.send(
+            HttpRequest.newBuilder(URI("$base/files")).header("Authorization", auth).header("Origin", base)
+                .header("Content-Type", "multipart/form-data; boundary=$boundary").POST(HttpRequest.BodyPublishers.ofFile(body.toPath())).build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        val to = res.headers().firstValue("Location").orElse("")
+        val t = to.substringAfter("t=")
+        val page = get(to).body()
+        assertTrue(page, page.contains("Make playlists from your library") && page.contains("name=\"g\" value=\"Jazz\""))
+        // The live count and the page after "Show how many match" say the same.
+        val count = get("/files/library?t=$t&count=1&g=Jazz&yf=1990&yt=1993").body()
+        assertTrue(count, count.contains("2 songs match") && count.contains("Band 1 – Song 1"))
+        assertTrue(get("/files/library?t=$t&f=1&g=Jazz&yf=1990&yt=1993").body().contains("2 songs match"))
+        assertTrue(get("/files/library?t=$t&f=1&yf=2000&yt=1990").body().contains("goes backwards"))
+        // Add this playlist: it waits in "To add"; nothing is saved yet.
+        val queued = post("/files/library/filter", "t=$t&f=1&g=Jazz&yf=1990&yt=1993&name=Old+jazz", *origin)
+        assertEquals(303, queued.statusCode())
+        assertFalse(File(data, "csv/Old jazz.csv").exists())
+        assertTrue(get("/files/library?t=$t&f=1").body().contains("To add (1)"))
+        assertTrue(post("/files/library/filter", "t=$t&f=1", *origin).headers().firstValue("Location").orElse("").contains("err="))
+        // One button saves it, with no playlist ticked.
+        val add = post("/files/library", "t=$t", *origin)
+        assertTrue(add.headers().firstValue("Location").orElse(""), add.headers().firstValue("Location").orElse("").contains("ok="))
+        assertEquals(listOf("Song 1", "Song 3"), com.xlollx.songport.sync.CsvCodec.parse(File(data, "csv/Old jazz.csv").readText()).map { it.title })
     }
 
     // #79: "Select all" ticks every playlist of the library, the smart ones too; "None" none; by default your own ones.
