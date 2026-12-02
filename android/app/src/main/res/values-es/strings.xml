@@ -3857,4 +3857,12 @@
     <string name="reset_final_text">Trackhop borrará sus datos en este teléfono y volverá a empezar desde la primera pantalla. No se puede deshacer.</string>
     <string name="reset_final_confirm">Borrar todo</string>
     <string name="reset_failed">No se borró nada más: %1$s</string>
+    <string name="account_try_both">Probar las dos direcciones</string>
+    <string name="server_try_home">En casa (%1$s): %2$s</string>
+    <string name="server_try_away">Fuera (%1$s): %2$s</string>
+    <string name="server_try_ok">respondió en %1$d ms</string>
+    <string name="server_why_timeout">sin respuesta a tiempo</string>
+    <string name="server_why_refused">conexión rechazada</string>
+    <string name="server_why_unknown">dirección no encontrada</string>
+    <string name="server_why_other">no se pudo conectar</string>
 </resources>

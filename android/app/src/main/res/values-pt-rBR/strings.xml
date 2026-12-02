@@ -3857,4 +3857,12 @@
     <string name="reset_final_text">O Trackhop vai apagar seus dados neste telefone e recomeçar pela primeira tela. Não dá para desfazer.</string>
     <string name="reset_final_confirm">Apagar tudo</string>
     <string name="reset_failed">Nada mais foi apagado: %1$s</string>
+    <string name="account_try_both">Testar os dois endereços</string>
+    <string name="server_try_home">Em casa (%1$s): %2$s</string>
+    <string name="server_try_away">Fora (%1$s): %2$s</string>
+    <string name="server_try_ok">respondeu em %1$d ms</string>
+    <string name="server_why_timeout">sem resposta a tempo</string>
+    <string name="server_why_refused">conexão recusada</string>
+    <string name="server_why_unknown">endereço não encontrado</string>
+    <string name="server_why_other">não foi possível conectar</string>
 </resources>

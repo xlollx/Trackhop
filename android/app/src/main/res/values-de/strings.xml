@@ -3849,4 +3849,12 @@
     <string name="reset_final_text">Trackhop löscht seine Daten auf diesem Telefon und startet wieder beim ersten Bildschirm. Das lässt sich nicht rückgängig machen.</string>
     <string name="reset_final_confirm">Alles löschen</string>
     <string name="reset_failed">Es wurde nichts weiter gelöscht: %1$s</string>
+    <string name="account_try_both">Beide Adressen testen</string>
+    <string name="server_try_home">Zu Hause (%1$s): %2$s</string>
+    <string name="server_try_away">Unterwegs (%1$s): %2$s</string>
+    <string name="server_try_ok">Antwort nach %1$d ms</string>
+    <string name="server_why_timeout">keine Antwort rechtzeitig</string>
+    <string name="server_why_refused">Verbindung abgelehnt</string>
+    <string name="server_why_unknown">Adresse nicht gefunden</string>
+    <string name="server_why_other">Verbindung fehlgeschlagen</string>
 </resources>

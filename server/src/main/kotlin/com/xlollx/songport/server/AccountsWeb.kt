@@ -70,7 +70,8 @@ internal fun Web.addressCard(p: CredentialsProvider): String {
     // The one that answered last, never a guess: nothing until one has.
     val now = p.addressAnswered(env)
     val via = if (away != null && now != null) """<p>${h(env.text(if (now == away) "account_via_away" else "account_via_home", now.removePrefix("https://").removePrefix("http://")))}</p>""" else ""
-    return """<form method="post" action="/connectors/${q(p.id)}/address" class="card">$via${awayField(away.orEmpty())}<p><button class="secondary">Save</button></p></form>"""
+    return """<form method="post" action="/connectors/${q(p.id)}/address" class="card">$via${awayField(away.orEmpty())}<p><button class="secondary">Save</button></p></form>""" +
+        if (away != null) """<form method="post" action="/connectors/${q(p.id)}/tryaddresses"><button class="secondary">${h(env.text("account_try_both"))}</button></form>""" else ""
 }
 
 // ------------------------------------------------------------------ Jellyfin Quick Connect

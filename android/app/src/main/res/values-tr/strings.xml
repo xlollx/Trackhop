@@ -3847,4 +3847,12 @@
     <string name="reset_final_text">Trackhop bu telefondaki verilerini silecek ve ilk ekrandan yeniden başlayacak. Bu geri alınamaz.</string>
     <string name="reset_final_confirm">Her şeyi sil</string>
     <string name="reset_failed">Başka bir şey silinmedi: %1$s</string>
+    <string name="account_try_both">İki adresi de dene</string>
+    <string name="server_try_home">Evde (%1$s): %2$s</string>
+    <string name="server_try_away">Dışarıda (%1$s): %2$s</string>
+    <string name="server_try_ok">%1$d ms içinde yanıt verdi</string>
+    <string name="server_why_timeout">zamanında yanıt yok</string>
+    <string name="server_why_refused">bağlantı reddedildi</string>
+    <string name="server_why_unknown">adres bulunamadı</string>
+    <string name="server_why_other">bağlanılamadı</string>
 </resources>

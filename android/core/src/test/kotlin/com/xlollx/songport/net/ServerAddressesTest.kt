@@ -138,6 +138,67 @@ class ServerAddressesTest {
         assertNull(ServerAddresses.answeredLast(home))
     }
 
+    /** A fake network: each host answers 200, times out or refuses, by name. */
+    private fun fake(vararg behaviour: Pair<String, String>): okhttp3.OkHttpClient {
+        val b = behaviour.toMap()
+        return okhttp3.OkHttpClient.Builder().addInterceptor { ch ->
+            when (b[ch.request().url.host]) {
+                "ok" -> okhttp3.Response.Builder().request(ch.request()).protocol(okhttp3.Protocol.HTTP_1_1).code(200).message("OK")
+                    .body(okhttp3.ResponseBody.create(null, "")).build()
+                "timeout" -> throw java.net.SocketTimeoutException("connect timed out")
+                "refused" -> throw java.net.ConnectException("refused")
+                else -> throw java.net.UnknownHostException(ch.request().url.host)
+            }
+        }.build()
+    }
+
+    private val text: (String, Array<Any>) -> String = { n, a -> n + a.joinToString("", "[", "]") { it.toString() } }
+
+    @Test fun tryBothSaysWhatEachAddressDidAndRemembersTheOneThatAnswered() {
+        ServerAddresses.onWifi = { true }
+        ServerAddresses.register("http://192.168.1.5:8096", "http://100.70.1.2:8096")
+        val r = ServerAddresses.tryBoth(fake("192.168.1.5" to "timeout", "100.70.1.2" to "ok"), "http://192.168.1.5:8096")
+        assertEquals(2, r.size)
+        assertTrue(r[0].home && !r[0].ok && r[0].why == ServerAddresses.Why.TIMEOUT && r[0].address == "192.168.1.5:8096")
+        assertTrue(!r[1].home && r[1].ok && r[1].why == null)
+        // What answered is what is shown: the away address, although the phone is on Wi-Fi.
+        assertEquals("http://100.70.1.2:8096", ServerAddresses.answeredLast("http://192.168.1.5:8096"))
+        assertEquals("server_try_home[192.168.1.5:8096server_why_timeout[]]", ServerAddresses.line(r[0], text))
+        assertTrue(ServerAddresses.line(r[1], text).startsWith("server_try_away[100.70.1.2:8096server_try_ok["))
+    }
+
+    @Test fun tryBothWhenNeitherAnswersLogsAndForgetsTheLastAnswer() {
+        val lines = ArrayList<String>()
+        ServerAddresses.log = { lines += it }
+        ServerAddresses.register("http://192.168.1.5:8096", "http://100.70.1.2:8096")
+        ServerAddresses.answered("http://192.168.1.5:8096/x")
+        val r = ServerAddresses.tryBoth(fake("192.168.1.5" to "refused", "100.70.1.2" to "timeout"), "http://192.168.1.5:8096")
+        assertTrue(r.none { it.ok })
+        assertEquals(listOf(ServerAddresses.Why.REFUSED, ServerAddresses.Why.TIMEOUT), r.map { it.why })
+        assertNull(ServerAddresses.answeredLast("http://192.168.1.5:8096"))
+        assertEquals(1, lines.size)
+        assertTrue(ServerAddresses.tryBoth(fake(), "http://nobody:1").isEmpty())
+    }
+
+    @Test fun executeFallsToTheSecondAddressAndAnswersWithIt() {
+        ServerAddresses.register("http://192.168.1.5:8096", "http://100.70.1.2:8096")
+        val req = okhttp3.Request.Builder().url("http://192.168.1.5:8096/System/Info").build()
+        ServerAddresses.execute(fake("192.168.1.5" to "timeout", "100.70.1.2" to "ok"), req).close()
+        assertEquals("http://100.70.1.2:8096", ServerAddresses.answeredLast("http://192.168.1.5:8096"))
+    }
+
+    @Test fun bothFailingNamesBothAddressesWithTheirOwnErrors() {
+        ServerAddresses.register("http://192.168.1.5:8096", "http://100.70.1.2:8096", "Jellyfin")
+        val req = okhttp3.Request.Builder().url("http://192.168.1.5:8096/System/Info").build()
+        val down = runCatching { ServerAddresses.execute(fake("192.168.1.5" to "timeout", "100.70.1.2" to "refused"), req) }.exceptionOrNull() as BothAddressesDown
+        assertEquals("Jellyfin", down.server)
+        assertEquals("192.168.1.5:8096", down.homeHost)
+        assertEquals(ServerAddresses.Why.TIMEOUT, down.homeWhy)
+        assertEquals("100.70.1.2:8096", down.awayHost)
+        assertEquals(ServerAddresses.Why.REFUSED, down.awayWhy)
+        assertEquals("server_try_home[192.168.1.5:8096server_why_timeout[]]\nserver_try_away[100.70.1.2:8096server_why_refused[]]", ServerAddresses.explain(down, text))
+    }
+
     @Test fun unregisterForgetsThePair() {
         ServerAddresses.register(home, away)
         ServerAddresses.unregister(home)

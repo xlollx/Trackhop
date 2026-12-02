@@ -85,7 +85,7 @@ fun ServerLocksDialog(initial: ServerLocks.Config?, onDismiss: () -> Unit, onSav
                                 ServerLocks.Check.Ok -> ctx.getString(R.string.server_locks_ok)
                                 ServerLocks.Check.Old -> ctx.getString(R.string.server_locks_old)
                                 ServerLocks.Check.Token -> ctx.getString(R.string.server_locks_token_wrong)
-                                is ServerLocks.Check.Unreachable -> answer.bothDown?.let { ctx.getString(R.string.server_both_down, it.server) } ?: ctx.getString(R.string.server_locks_unreachable)
+                                is ServerLocks.Check.Unreachable -> answer.bothDown?.let { com.xlollx.songport.ui.bothDownText(ctx, it) } ?: ctx.getString(R.string.server_locks_unreachable)
                                 is ServerLocks.Check.Refused -> ctx.getString(R.string.server_locks_refused, answer.why)
                             }
                             testing = false

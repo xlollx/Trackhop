@@ -3726,4 +3726,12 @@
     <string name="reset_final_text">Trackhop はこの端末のデータを削除し、最初の画面からやり直します。元に戻せません。</string>
     <string name="reset_final_confirm">すべて削除</string>
     <string name="reset_failed">それ以上は何も削除されませんでした：%1$s</string>
+    <string name="account_try_both">両方のアドレスを試す</string>
+    <string name="server_try_home">自宅 (%1$s): %2$s</string>
+    <string name="server_try_away">外出先 (%1$s): %2$s</string>
+    <string name="server_try_ok">%1$d ms で応答</string>
+    <string name="server_why_timeout">時間内に応答なし</string>
+    <string name="server_why_refused">接続を拒否されました</string>
+    <string name="server_why_unknown">アドレスが見つかりません</string>
+    <string name="server_why_other">接続できませんでした</string>
 </resources>
