@@ -4027,4 +4027,6 @@
     <string name="note_version_unmarked">%1$s no marca las canciones como explícitas o limpias: se añaden tal como son.</string>
     <string name="policy_explicit_only">Solo esta versión</string>
     <string name="policy_explicit_only_desc">Nunca la otra versión: una canción que el destino solo tiene así se omite y se nombra en el informe. Las canciones que el servicio no marca se añaden.</string>
+    <string name="connect_amazon_store">Tienda de Amazon</string>
+    <string name="connect_amazon_store_hint">La tienda de Amazon a la que pertenece tu cuenta (las cuentas de amazon.co.jp son independientes de amazon.com)</string>
 </resources>

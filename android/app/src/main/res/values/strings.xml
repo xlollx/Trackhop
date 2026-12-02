@@ -4024,4 +4024,6 @@
     <string name="note_version_unmarked">%1$s does not mark songs as explicit or clean: songs are added as they are.</string>
     <string name="policy_explicit_only">Only this version</string>
     <string name="policy_explicit_only_desc">Never the other version: a song the destination has only that way is skipped and named in the report. Songs the service does not mark are added.</string>
+    <string name="connect_amazon_store">Amazon store</string>
+    <string name="connect_amazon_store_hint">The Amazon store your account belongs to (amazon.co.jp accounts are separate from amazon.com)</string>
 </resources>

@@ -38,6 +38,4 @@
     <string name="bridge_setlist_cancel">Cancel</string>
     <string name="webview_old_notice">Your Android System WebView/Chrome may be outdated (version %1$s). Some web sign-ins may not work until you update it.</string>
     <string name="webview_old_update">Update in Play Store</string>
-    <string name="bridge_amazon_site">Amazon site: %1$s ▾</string>
-    <string name="bridge_amazon_site_title">Amazon site</string>
 </resources>

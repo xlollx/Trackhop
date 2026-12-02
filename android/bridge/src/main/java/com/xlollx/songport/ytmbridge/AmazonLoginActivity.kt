@@ -15,7 +15,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
-import java.util.Locale
 import kotlin.concurrent.thread
 
 /**
@@ -29,7 +28,6 @@ class AmazonLoginActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: android.content.Context) { super.attachBaseContext(AppLocale.wrap(newBase)) }
     private lateinit var web: WebView
     private lateinit var hintView: TextView
-    private lateinit var siteButton: Button
     private val handler = Handler(Looper.getMainLooper())
     @Volatile private var left = false
     /** When the player's page first showed a signed-in cookie jar; 0 while not on the player. */
@@ -61,15 +59,10 @@ class AmazonLoginActivity : ComponentActivity() {
             setOnClickListener { capture(manual = true) }
         }
         bar.addView(hint); bar.addView(doneButton)
-        siteButton = Button(this).apply {
-            textSize = 12f
-            setOnClickListener { pickSite() }
-        }
-        root.addView(siteButton)
         web = WebView(this).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         }
-        root.addView(bar, 0); root.addView(web)
+        root.addView(bar); root.addView(web)
         setContentView(root)
         BridgeInsets.fit(root)
 
@@ -106,12 +99,17 @@ class AmazonLoginActivity : ComponentActivity() {
         // And the player's headers of the last session: only those of this sign-in may close the screen.
         AmazonSession.forgetHeaders(applicationContext)
         BridgeNet.log("amazon", "sign-in started ($wiped old Amazon cookies removed first; ${BridgeUa.describe()})")
-        // Where the last session worked (kept across a sign-out): the account's own site from the start.
+        // The site Trackhop asked for (the person's choice when adding the account), else where the
+        // last session worked (kept across a sign-out), else the device country's site.
+        val asked = intent.getStringExtra(EXTRA_SITE)?.takeIf { it in AmazonClient.DOMAINS }
         val start = AmazonSession.lastDomain(applicationContext)
-        if (start != null && start != DEFAULT_DOMAIN) BridgeNet.log("amazon", "sign-in starts on $start, where the last session worked")
-        val first = start ?: AmazonClient.startDomain(Locale.getDefault().country, telephonyCountry())
-        if (start == null && first != DEFAULT_DOMAIN) BridgeNet.log("amazon", "sign-in starts on $first, the site of this device's country")
-        showSite(first)
+        val first = when {
+            asked != null -> asked.also { BridgeNet.log("amazon", "sign-in starts on $it, the store chosen in Trackhop") }
+            start != null -> start.also { if (it != DEFAULT_DOMAIN) BridgeNet.log("amazon", "sign-in starts on $it, where the last session worked") }
+            else -> AmazonClient.startDomain(java.util.Locale.getDefault().country, telephonyCountry()).also {
+                if (it != DEFAULT_DOMAIN) BridgeNet.log("amazon", "sign-in starts on $it, the site of this device's country")
+            }
+        }
         web.loadUrl("https://$first/")
         // The player is a single page app: navigation does not always report a finished page.
         handler.postDelayed(object : Runnable {
@@ -124,29 +122,6 @@ class AmazonLoginActivity : ComponentActivity() {
         val tm = getSystemService(TELEPHONY_SERVICE) as android.telephony.TelephonyManager
         tm.simCountryIso.takeIf { it.isNotBlank() } ?: tm.networkCountryIso.takeIf { it.isNotBlank() }
     }.getOrNull()
-
-    private fun showSite(host: String) { siteButton.text = getString(R.string.bridge_amazon_site, host) }
-
-    /** Lets the user pick the Amazon site: accounts of one site cannot sign in on another. */
-    private fun pickSite() {
-        val hosts = AmazonClient.DOMAINS.keys.toList()
-        val names = hosts.map { h ->
-            val c = AmazonClient.territory(h)
-            "${Locale("", c).getDisplayCountry(Locale.getDefault())} ($h)"
-        }.toTypedArray()
-        android.app.AlertDialog.Builder(this)
-            .setTitle(R.string.bridge_amazon_site_title)
-            .setItems(names) { _, i ->
-                val host = hosts[i]
-                val wiped = AmazonSession.wipeCookies()
-                AmazonSession.forgetHeaders(applicationContext)
-                playerConfig = null; movedTo = null; signedSince = 0L; readySince = 0L
-                BridgeNet.log("amazon", "Amazon site chosen: $host ($wiped old Amazon cookies removed first)")
-                showSite(host)
-                web.loadUrl("https://$host/")
-            }
-            .show()
-    }
 
     /**
      * Closes the screen with the session once the player has really started for this account.
@@ -243,6 +218,8 @@ class AmazonLoginActivity : ComponentActivity() {
 
     companion object {
         const val ACTION = "com.xlollx.songport.ytmbridge.AMAZON_LOGIN"
+        /** Optional extra from Trackhop: a key of [AmazonClient.DOMAINS], the Amazon store the account belongs to. */
+        const val EXTRA_SITE = "site"
         /** Where a sign-in starts when no session worked here before: Amazon moves the account to its own site. */
         private const val DEFAULT_DOMAIN = "music.amazon.com"
         /** How long the player's configuration (the account's store) is waited for once its headers are seen. */

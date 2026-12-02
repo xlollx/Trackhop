@@ -3892,4 +3892,6 @@
     <string name="note_version_unmarked">%1$s 不标记歌曲是显式版还是洁净版：歌曲按原样添加。</string>
     <string name="policy_explicit_only">仅此版本</string>
     <string name="policy_explicit_only_desc">绝不用另一个版本：目标只有另一版本的歌曲会被跳过并在报告中列出。服务未标记的歌曲会被添加。</string>
+    <string name="connect_amazon_store">亚马逊站点</string>
+    <string name="connect_amazon_store_hint">您的账户所属的亚马逊站点（amazon.co.jp 账户与 amazon.com 相互独立）</string>
 </resources>

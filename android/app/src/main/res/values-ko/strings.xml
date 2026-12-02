@@ -3891,4 +3891,6 @@
     <string name="note_version_unmarked">%1$s은(는) 곡에 노골적/클린 표시를 하지 않습니다: 곡이 있는 그대로 추가됩니다.</string>
     <string name="policy_explicit_only">이 버전만</string>
     <string name="policy_explicit_only_desc">다른 버전은 사용하지 않습니다: 대상에 그 버전만 있는 곡은 건너뛰고 보고서에 표시합니다. 서비스가 표시하지 않는 곡은 추가됩니다.</string>
+    <string name="connect_amazon_store">Amazon 스토어</string>
+    <string name="connect_amazon_store_hint">계정이 속한 Amazon 스토어 (amazon.co.jp 계정은 amazon.com과 별개입니다)</string>
 </resources>

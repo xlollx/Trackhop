@@ -37,6 +37,4 @@
     <string name="bridge_setlist_cancel">Anuluj</string>
     <string name="webview_old_notice">Twój Android System WebView/Chrome może być nieaktualny (wersja %1$s). Niektóre logowania przez przeglądarkę mogą nie działać do czasu aktualizacji.</string>
     <string name="webview_old_update">Zaktualizuj w Sklepie Play</string>
-    <string name="bridge_amazon_site">Witryna Amazon: %1$s ▾</string>
-    <string name="bridge_amazon_site_title">Witryna Amazon</string>
 </resources>

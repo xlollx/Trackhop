@@ -3892,4 +3892,6 @@
     <string name="note_version_unmarked">%1$s は曲に Explicit やクリーンの印を付けていません：曲はそのまま追加されます。</string>
     <string name="policy_explicit_only">このバージョンのみ</string>
     <string name="policy_explicit_only_desc">別のバージョンは使いません：同期先にその版しかない曲はスキップされ、レポートに表示されます。サービスが印を付けていない曲は追加されます。</string>
+    <string name="connect_amazon_store">Amazonストア</string>
+    <string name="connect_amazon_store_hint">アカウントが属するAmazonストア（amazon.co.jpのアカウントはamazon.comとは別です）</string>
 </resources>

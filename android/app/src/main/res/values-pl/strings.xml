@@ -4275,4 +4275,6 @@
     <string name="note_version_unmarked">%1$s nie oznacza utworów jako explicit ani ocenzurowanych: są dodawane takie, jakie są.</string>
     <string name="policy_explicit_only">Tylko ta wersja</string>
     <string name="policy_explicit_only_desc">Nigdy inna wersja: utwór, który cel ma tylko w tej drugiej, jest pomijany i wymieniany w raporcie. Utwory, których serwis nie oznacza, są dodawane.</string>
+    <string name="connect_amazon_store">Sklep Amazon</string>
+    <string name="connect_amazon_store_hint">Sklep Amazon, do którego należy Twoje konto (konta amazon.co.jp są oddzielne od amazon.com)</string>
 </resources>

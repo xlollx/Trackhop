@@ -4273,4 +4273,6 @@
     <string name="note_version_unmarked">%1$s не помечает песни как Explicit или без пометки: они добавляются как есть.</string>
     <string name="policy_explicit_only">Только эта версия</string>
     <string name="policy_explicit_only_desc">Никогда другая версия: песня, которая есть в назначении только в другом виде, пропускается и указывается в отчёте. Песни без пометки сервиса добавляются.</string>
+    <string name="connect_amazon_store">Магазин Amazon</string>
+    <string name="connect_amazon_store_hint">Магазин Amazon, к которому относится ваш аккаунт (аккаунты amazon.co.jp отделены от amazon.com)</string>
 </resources>

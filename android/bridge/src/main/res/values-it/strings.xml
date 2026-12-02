@@ -37,6 +37,4 @@
     <string name="bridge_setlist_cancel">Annulla</string>
     <string name="webview_old_notice">Android System WebView/Chrome potrebbe essere vecchio (versione %1$s). Alcuni accessi web potrebbero non funzionare finché non lo aggiorni.</string>
     <string name="webview_old_update">Aggiorna su Play Store</string>
-    <string name="bridge_amazon_site">Sito Amazon: %1$s ▾</string>
-    <string name="bridge_amazon_site_title">Sito Amazon</string>
 </resources>

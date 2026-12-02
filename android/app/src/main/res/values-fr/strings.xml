@@ -4027,4 +4027,6 @@
     <string name="note_version_unmarked">%1$s n\'indique pas si les titres sont explicites ou censurés : ils sont ajoutés tels quels.</string>
     <string name="policy_explicit_only">Seulement cette version</string>
     <string name="policy_explicit_only_desc">Jamais l\'autre version : un titre que la destination n\'a que sous cette forme est ignoré et cité dans le rapport. Les titres que le service n\'indique pas sont ajoutés.</string>
+    <string name="connect_amazon_store">Boutique Amazon</string>
+    <string name="connect_amazon_store_hint">La boutique Amazon à laquelle appartient votre compte (les comptes amazon.co.jp sont distincts de amazon.com)</string>
 </resources>

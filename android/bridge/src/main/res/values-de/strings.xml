@@ -37,6 +37,4 @@
     <string name="bridge_setlist_cancel">Abbrechen</string>
     <string name="webview_old_notice">Ihr Android System WebView/Chrome ist möglicherweise veraltet (Version %1$s). Manche Web-Anmeldungen funktionieren eventuell erst nach einem Update.</string>
     <string name="webview_old_update">Im Play Store aktualisieren</string>
-    <string name="bridge_amazon_site">Amazon-Seite: %1$s ▾</string>
-    <string name="bridge_amazon_site_title">Amazon-Seite</string>
 </resources>

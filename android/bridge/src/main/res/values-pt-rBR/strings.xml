@@ -37,6 +37,4 @@
     <string name="bridge_setlist_cancel">Cancelar</string>
     <string name="webview_old_notice">Seu Android System WebView/Chrome pode estar desatualizado (versão %1$s). Alguns logins pela web podem não funcionar até você atualizá-lo.</string>
     <string name="webview_old_update">Atualizar na Play Store</string>
-    <string name="bridge_amazon_site">Site da Amazon: %1$s ▾</string>
-    <string name="bridge_amazon_site_title">Site da Amazon</string>
 </resources>

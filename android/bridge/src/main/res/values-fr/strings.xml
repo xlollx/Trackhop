@@ -37,6 +37,4 @@
     <string name="bridge_setlist_cancel">Annuler</string>
     <string name="webview_old_notice">Votre Android System WebView/Chrome est peut-être obsolète (version %1$s). Certaines connexions web peuvent ne pas fonctionner tant que vous ne l\'avez pas mis à jour.</string>
     <string name="webview_old_update">Mettre à jour sur le Play Store</string>
-    <string name="bridge_amazon_site">Site Amazon : %1$s ▾</string>
-    <string name="bridge_amazon_site_title">Site Amazon</string>
 </resources>

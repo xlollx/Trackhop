@@ -4019,4 +4019,6 @@
     <string name="note_version_unmarked">%1$s non indica se i brani sono espliciti o puliti: vengono aggiunti così come sono.</string>
     <string name="policy_explicit_only">Solo questa versione</string>
     <string name="policy_explicit_only_desc">Mai l\'altra versione: un brano che la destinazione ha solo così viene saltato e nominato nel rapporto. I brani che il servizio non indica vengono aggiunti.</string>
+    <string name="connect_amazon_store">Store Amazon</string>
+    <string name="connect_amazon_store_hint">Lo store Amazon a cui appartiene il tuo account (gli account amazon.co.jp sono separati da amazon.com)</string>
 </resources>
