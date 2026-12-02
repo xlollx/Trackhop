@@ -295,7 +295,7 @@ function busy(on) {
   if (on) form.setAttribute('aria-busy', 'true'); else form.removeAttribute('aria-busy');
 }
 
-async function find(text, artist) {
+async function find(text, artist, picked = false) {
   const mine = ++run, signal = fresh();
   clearError();
   let link;
@@ -314,7 +314,7 @@ async function find(text, artist) {
       const base = await spotifyBase(link, browserNet, { signal });
       next = { base, artist: artist || '', result: await spotifyResult(base, artist, browserNet, { signal }) };
     } else {
-      next = { base: null, artist: '', result: await lookup(link, browserNet, { signal }) };
+      next = { base: null, artist: '', result: await lookup(link, browserNet, { signal, picked }) };
     }
     if (mine !== run) return;
     // Complete, or not at all: the page changes only here.
@@ -347,7 +347,7 @@ function pickRow(song) {
   if (more) text.append(el('small', { text: more }));
   const button = el('button', { type: 'button', class: 'lk-pick-row' }, pic, text,
     el('span', { class: 'lk-pick-src', text: song.sources.map(serviceName).join(' · ') }));
-  button.addEventListener('click', () => { input.value = song.url; find(song.url); });
+  button.addEventListener('click', () => { input.value = song.url; find(song.url, '', true); });
   return el('li', {}, button);
 }
 

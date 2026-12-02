@@ -386,6 +386,16 @@ test('from Apple Music: an album asks the album search and compares the number o
   assert.deepEqual(r.services[1], { id: 'deezer', name: 'Deezer', url: 'https://www.deezer.com/album/6237061', mark: 'exact', note: 'same' });
 });
 
+test('a picked search result is labelled picked, not pasted', async () => {
+  const net = () => fakeNet([
+    ['api.deezer.com/track/63480987', deezerSong(63480987, 'Dreams (2004 Remaster)', 'Fleetwood Mac', 257)],
+    ['itunes.apple.com/search', { results: [itunesSong(594061857, 'Dreams', 'Fleetwood Mac', 257800)] }],
+  ]);
+  const link = parseLink('https://www.deezer.com/track/63480987');
+  assert.equal((await lookup(link, net(), { picked: true })).services[1].note, 'picked');
+  assert.equal((await lookup(link, net())).services[1].note, 'pasted');
+});
+
 test('from Deezer: Apple Music through the iTunes search', async () => {
   const net = fakeNet([
     ['api.deezer.com/track/63480987', deezerSong(63480987, 'Dreams (2004 Remaster)', 'Fleetwood Mac', 257)],

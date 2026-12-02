@@ -302,6 +302,7 @@ en:
       search_sub_guess: "Already filled in with “{q}”."
       notes:
         pasted: The link you pasted
+        picked: The song you picked
         same:
           song: Same title, artist and length
           album: Same title, artist and number of songs
@@ -673,6 +674,7 @@ it:
       search_sub_guess: "Con “{q}” già scritto."
       notes:
         pasted: Il link che hai incollato
+        picked: Il brano che hai scelto
         same:
           song: Stesso titolo, artista e durata
           album: Stesso titolo, artista e numero di brani

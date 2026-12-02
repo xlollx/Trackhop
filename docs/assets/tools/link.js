@@ -913,7 +913,7 @@ export async function addKnown(kind, found, known = {}, net) {
 // The lookup
 // ---------------------------------------------------------------------------------------------
 
-const pasted = (link) => ({ url: link.url, mark: 'exact', note: 'pasted' });
+const pasted = (link, picked) => ({ url: link.url, mark: 'exact', note: picked ? 'picked' : 'pasted' });
 /** A page that is certainly the same thing, and why: 'barcode', 'isrc', 'cover' or 'same'. */
 const exact = (item, note) => ({ url: item.url, mark: 'exact', note });
 
@@ -949,16 +949,17 @@ async function judged(want, fits, net) {
  * { kind, source, sourceUrl, title, artist, album, durationMs, count, year, art, guess, fix, alts, services, query }.
  * From Spotify only the title and the cover are known: when neither a barcode nor the cover
  * settles the artist it is a guess, [artist] (the visitor's correction) replaces it, and [alts]
- * are the other artists with a song of that title. [signal] aborted ends the requests.
+ * are the other artists with a song of that title. [signal] aborted ends the requests. [picked]: the link
+ * is a search result the visitor chose, not one they pasted (its button says so).
  */
-export async function lookup(link, net = browserNet, { artist, signal } = {}) {
+export async function lookup(link, net = browserNet, { artist, signal, picked = false } = {}) {
   net = bounded(net, { signal });
   if (link.service === 'spotify') return spotifyResult(await spotifyBase(link, net), artist, net);
   const services = {};
   let item, codes = {};
   if (link.service === 'apple') {
     item = await appleGet(link, net);
-    services.apple = pasted(link);
+    services.apple = pasted(link, picked);
     const fits = matches(item, await quiet(deezerSearch(queryOf(item), item.kind, net)));
     // Deezer's album has a barcode, and Apple can be asked what has that barcode: when the very
     // page that was pasted is there (for a song, in Deezer's place on the album), nothing is left to doubt.
@@ -974,7 +975,7 @@ export async function lookup(link, net = browserNet, { artist, signal } = {}) {
   } else {
     item = await deezerGet(link, net);
     codes = { isrc: item.isrc, upc: item.upc };
-    services.deezer = pasted(link);
+    services.deezer = pasted(link, picked);
     const twin = await appleByBarcode(item, item.kind, 'us', net);
     const match = twin ? exact(twin, 'barcode') : await judged(item, matches(item, await quiet(itunesSearch(queryOf(item), item.kind, 'us', net))), net);
     if (match) services.apple = match;
