@@ -27,6 +27,7 @@ ${radio("strictness", 1, p.strictness, "Strict: only very close matches")}
 ${radio("explicit", -1, p.explicit, "Prefer the clean version")}
 ${radio("explicit", 0, p.explicit, "Either")}
 ${radio("explicit", 1, p.explicit, "Prefer the explicit version")}
+<label class="check"><input type="checkbox" name="explicitOnly"${if (p.explicitOnly) " checked" else ""}> Only that version: never the other one (a song the destination has only the other way is skipped and named in the run; songs the service does not mark are added)</label>
 <label class="check"><input type="checkbox" name="sameAlbum"${if (p.sameAlbum) " checked" else ""}> Same album: a song from another album counts much less</label>
 <label class="check"><input type="checkbox" name="studioOnly"${if (p.studioOnly) " checked" else ""}> Studio versions only: never a live, remix, acoustic or karaoke version in place of one that is not</label>
 <label class="check"><input type="checkbox" name="artistNamesCanDiffer"${if (p.artistsMayDiffer) " checked" else ""}> Artist names can differ: the same title, length and album is enough (as for 周杰倫 and Jay Chou); without an album, to review</label>
@@ -43,6 +44,7 @@ internal fun withMatching(job: SyncJob, form: Map<String, String>): SyncJob {
         sameAlbum = form["sameAlbum"] == "on",
         studioOnly = form["studioOnly"] == "on",
         artistsMayDiffer = form["artistNamesCanDiffer"] == "on",
+        explicitOnly = form["explicitOnly"] == "on",
     )
     return job.copy(policy = p, keepOrder = form["keepOrder"] == "on")
 }

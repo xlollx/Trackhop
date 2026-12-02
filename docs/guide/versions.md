@@ -8,7 +8,7 @@ is which services they can reach, and how.
 | Spotify, YouTube Music, Apple Music, Amazon Music, Deezer, SoundCloud through their web players | **built in**: sign in and go | through the optional Trackhop Bridge plugin |
 | Spotify, YouTube Music, Apple Music, TIDAL through their official APIs | yes | yes |
 | Deezer through its official API (only with an app id you already have: Trackhop has none of its own and Deezer no longer creates new ones) | only with your own app id | only with your own app id |
-| Navidrome/Subsonic, Koel, Jellyfin, Emby, Plex, Last.fm, ListenBrainz, files | yes | yes |
+| Navidrome/Subsonic, Koel, Synology Audio Station (experimental), Jellyfin, Emby, Plex, Last.fm, ListenBrainz, files | yes | yes |
 | SoundCloud public links | yes | through the plugin |
 | LiveOne, Anghami, Qobuz (web player), NetEase Cloud Music, QQ Music and JioSaavn links, TikTok | yes | through the plugin |
 | Gaana: quick sign-in (alpha) and public links | yes | through the plugin |

@@ -535,6 +535,19 @@ object BridgeCore {
                 "qobuz.rename" -> { QobuzWebClient(ctx, slot).rename(arg ?: return err("missing playlist id"), extras?.getString("name") ?: ""); Bundle() }
                 "qobuz.visibility" -> { QobuzWebClient(ctx, slot).setPublic(arg ?: return err("missing playlist id"), extras?.getBoolean("public") ?: false); Bundle() }
                 "qobuz.delete" -> { QobuzWebClient(ctx, slot).delete(arg ?: return err("missing playlist id")); qobuzCache.invalidate(ck(slot, arg)); Bundle() }
+                // ---- Tunefind web session (the site's cookies): the songs favourited and the new songs of followed titles.
+                "tunefind.status" -> Bundle().apply {
+                    putBoolean("connected", TunefindBridge.session(slot).isConnected(ctx))
+                    putString("account", TunefindBridge.session(slot).account(ctx))
+                    putInt("version", VERSION)
+                    putBoolean("slots", false)
+                }
+                "tunefind.disconnect" -> { TunefindBridge.session(slot).clear(ctx); tunefindCache.clear(); Bundle() }
+                "tunefind.tracks" -> {
+                    val id = arg ?: return err("missing playlist id")
+                    val all = tunefindCache.get(ck(slot, id)) { val c = TunefindWebClient(ctx, slot); if (id == "following") c.newSongs() else c.favourites() }
+                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all.size, extras?.getInt("offset") ?: 0)
+                }
                 // ---- Gaana web session: the site's API with its user token; the favourite songs as "__liked__".
                 "gaana.status" -> Bundle().apply {
                     putBoolean("connected", GaanaBridge.session(slot).isConnected(ctx))
@@ -748,6 +761,7 @@ object BridgeCore {
             "qobuz.tracks" -> qobuzCache.invalidate(ck(slot, id))
             "gaana.tracks" -> gaanaCache.invalidate(ck(slot, id))
             "audiomack.tracks" -> audiomackCache.invalidate(ck(slot, id))
+            "tunefind.tracks" -> tunefindCache.invalidate(ck(slot, id))
             "soundcloud.tracks" -> soundCloudCache.invalidate(id)
         }
     }
@@ -757,6 +771,7 @@ object BridgeCore {
     private val qobuzCache = ListCache<TrackDto>()
     private val gaanaCache = ListCache<TrackDto>()
     private val audiomackCache = ListCache<TrackDto>()
+    private val tunefindCache = ListCache<TrackDto>()
     private val soundCloudCache = ListCache<kotlinx.serialization.json.JsonObject>()
 
     /** One page of a listing, as the `tracks` methods answer: the page, the total, and where the next one starts. */
@@ -821,6 +836,7 @@ object BridgeCore {
                 "qobuz" -> qobuzCache.clear()
                 "gaana" -> gaanaCache.clear()
                 "audiomack" -> audiomackCache.clear()
+                "tunefind" -> tunefindCache.clear()
                 "soundcloud" -> { SoundCloudBridge.forgetWebStorage(); SoundCloudRenewal.forget(); soundCloudCache.clear() }
             }
         }

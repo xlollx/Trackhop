@@ -1282,7 +1282,7 @@
     <string name="help_enabled_body">Если выключить, расписание приостанавливается, а синхронизация не участвует в «Синхронизировать всё», виджете и плитке. Запустить её всё равно можно кнопкой ▶ Запустить.</string>
     <string name="help_strictness_body">Насколько уверен должен быть Trackhop, чтобы добавить трек сам. Строгая добавляет меньше автоматически и чаще спрашивает вас; Мягкая добавляет больше, но выше риск неверной версии.</string>
     <string name="help_strictness_example">В плейлисте из ремиксов Строгая не выберет радиоверсию.</string>
-    <string name="help_explicit_body">Если сервис сообщает, есть ли у трека пометка Explicit, Trackhop предпочитает выбранную вами версию. Это предпочтение, а не фильтр: если есть только другая версия, будет использована она.</string>
+    <string name="help_explicit_body">Если сервис сообщает, есть ли у трека пометка Explicit, Trackhop предпочитает выбранную вами версию. Это предпочтение, а не фильтр: если есть только другая версия, будет использована она. Чтобы это был фильтр, включите «Только эта версия»: другая версия никогда не добавляется, а трек, который есть в назначении только в ней, пропускается и называется в отчёте.</string>
     <string name="help_same_album_body">Сильно предпочитает тот же альбом, что и в источнике. Включите, если версия с сингла или сборника не подходит.</string>
     <string name="help_same_album_example">Трек с концертного альбома останется концертным и не заменится студийным синглом.</string>
     <string name="help_preview_body">Показывает, что сделал бы запуск, ничего не меняя. Для этого он ищет в цели каждый недостающий трек, поэтому может занять время, а на YouTube расходует квоту. «Пропущено» — треки, которые вы решили пропускать.</string>
@@ -1571,6 +1571,17 @@
     <string name="provider_note_koel">Ваш сервер Koel, через Subsonic API, который он поддерживает. Без регистрации и без квот. Избранное считается любимыми треками. Новое: пока проверено на немногих серверах.</string>
     <string name="login_hint_koel">Введите адрес вашего сервера Koel (тот, что вы открываете в браузере, например https://koel.example.com). Имя пользователя: ваш e-mail в Koel; ключ API: ключ Subsonic API из профиля Koel (Профиль › Subsonic), а не пароль от Koel. Ключ никогда не отправляется как есть: в каждом запросе используется хеш с солью.</string>
     <string name="koel_signin_refused">Koel отклонил вход. Укажите ваш e-mail в Koel как имя пользователя, а как ключ: ключ Subsonic API из профиля Koel (Профиль › Subsonic), а не пароль от Koel.</string>
+    <string name="experimental">экспериментально</string>
+    <string name="experimental_note">Экспериментальный коннектор: он использует интерфейс, который Synology не документирует, поэтому может работать не на каждом NAS и не в каждой версии DSM, особенно запись плейлистов. Сначала попробуйте на тестовом плейлисте и сообщите, что получилось.</string>
+    <string name="provider_note_synology">Ваш NAS Synology через Audio Station: плейлисты читаются и записываются. Экспериментально: веб-интерфейс Audio Station не документирован Synology. Без регистрации и квот.</string>
+    <string name="login_hint_synology">Введите адрес NAS с портом DSM (например, https://nas.example.com:5001 или дома http://192.168.1.20:5000), затем имя пользователя и пароль DSM. Audio Station должна быть установлена, а учётной записи разрешено её использовать. При двухэтапной проверке отключите её для этой записи или заведите отдельную.</string>
+    <string name="synology_err_credentials">Synology отклонила вход: неверное имя пользователя или пароль DSM.</string>
+    <string name="synology_err_account">Synology отклонила учётную запись: она отключена или не имеет прав. Проверьте в DSM (Панель управления › Пользователь и группа).</string>
+    <string name="synology_err_otp">Эта учётная запись использует двухэтапную проверку, на которую Trackhop ответить не может. Отключите её для этой записи или используйте отдельную запись без неё.</string>
+    <string name="synology_err_blocked">Synology заблокировала этот вход (адрес или приложение не разрешены). Проверьте настройки безопасности DSM и список автоблокировки.</string>
+    <string name="synology_err_session">DSM завершила сеанс, а повторный вход не удался. Проверьте, что учётной записи разрешено использовать Audio Station (Панель управления › Права приложений), и повторите.</string>
+    <string name="synology_err_api">Audio Station не ответила. Проверьте, что Audio Station установлена и запущена на NAS и что эта учётная запись может ею пользоваться (Панель управления › Права приложений).</string>
+    <string name="synology_write_failed">Audio Station не приняла изменение плейлиста. Запись плейлистов экспериментальна и может не работать в вашей версии DSM; плейлист остался как был. Synology по-прежнему можно использовать как источник.</string>
     <string name="editor_follows">Источник обновляется сам (daylist, Blend, Discover Weekly)</string>
     <string name="editor_follows_desc">Включите, когда источник сам заменяется новой версией, как daylist, Blend или Discover Weekly: плейлист назначения каждый раз становится этой новой версией, даже если меняются почти все треки, без подтверждения.</string>
     <string name="timing_every_hours">Каждые %1$d ч</string>
@@ -2747,6 +2758,15 @@
     <string name="provider_note_gaana">Публичные плейлисты Gaana, только чтение и без входа: вставьте ссылку на плейлист (gaana.com/playlist/…) как источник синхронизации. Это не официальный интерфейс: он может перестать работать, если сайт изменится.</string>
     <string name="gaana_not_public">Этот плейлист Gaana закрыт или не существует: работают только публичные ссылки</string>
     <string name="gaana_changed">Gaana изменила сайт; Trackhop нужно обновить</string>
+    <string name="tunefind_label">Tunefind (песни из сериалов, фильмов и игр, неофициально)</string>
+    <string name="provider_note_tunefind">Песни, звучащие в сериале, сезоне, серии, фильме или игре, только чтение и без входа: вставьте ссылку на страницу (tunefind.com/show/…, /movie/…, /game/…) как источник синхронизации. Треки, которые Tunefind связывает со Spotify, Apple Music и подобными, находятся по этой точной ссылке. Это не официальный интерфейс: он может перестать работать при изменении сайта. Trackhop читает только вставленную страницу, не спеша.</string>
+    <string name="tunefind_not_public">Эта страница Tunefind не публична или не существует: вставьте ссылку на сериал, сезон, серию, фильм или игру</string>
+    <string name="tunefind_blocked">Tunefind отклонил запрос (защита от ботов или лимит запросов): повторите через несколько минут</string>
+    <string name="tunefind_changed">Tunefind изменил сайт; Trackhop нужно обновить</string>
+    <string name="tunefind_web_label">Tunefind (аккаунт, неофициально)</string>
+    <string name="provider_note_tunefind_web">Войдите на странице Tunefind, и Trackhop будет использовать сессию сайта. Это не официальный способ, он может перестать работать. Альфа. Только чтение: избранные вами песни и новые песни из отслеживаемых вами тайтлов, обновляются при каждой запланированной синхронизации.</string>
+    <string name="tunefind_favourites">Песни, добавленные мной в избранное на Tunefind</string>
+    <string name="tunefind_following">Новые песни из тайтлов, за которыми я слежу</string>
     <string name="provider_note_gaana_web">У Gaana нет интерфейса для других приложений: войдите на странице Gaana, и Trackhop использует сессию сайта. Это не официальный способ, он нарушает условия Gaana и может перестать работать. Альфа. Ваши плейлисты и избранные песни (как любимые), чтение и запись; сопоставление по ISRC. Если вход не завершается, скопируйте в инструментах разработчика на компьютере запрос к api.gaana.com (как cURL: в его адресе есть token=) и нажмите «Вставить».</string>
     <string name="provider_note_audiomack_web">У Audiomack нет публичного API: войдите на странице Audiomack, и Trackhop использует сессию сайта. Это не официальный способ, он нарушает условия Audiomack и может перестать работать. Альфа. Ваши плейлисты и избранное (как любимые песни), чтение и запись; без изменения порядка и переименования; сопоставление по названию, исполнителю и длительности. Когда сессия закончится, войдите снова.</string>
     <string name="discard_changes_title">Отменить изменения?</string>
@@ -4106,6 +4126,12 @@
     <string name="wanted_folder_stop">Больше не сохранять в эту папку</string>
     <string name="wanted_send_server">Отправлять на мой сервер Trackhop</string>
     <string name="wanted_send_server_desc">После каждой синхронизации список также отправляется на ваш сервер Trackhop, который сохраняет его в своей папке.</string>
+    <string name="log_send_server">Отправить на мой сервер</string>
+    <string name="log_send_server_sending">Отправка…</string>
+    <string name="log_send_server_done">Журнал отправлен на ваш сервер.</string>
+    <string name="log_send_server_failed">Не удалось отправить журнал: %1$s</string>
+    <string name="log_send_server_auto">Отправлять журнал после неудачной синхронизации</string>
+    <string name="log_send_server_auto_desc">Если синхронизация не удалась, приложение отправит свой журнал (без токенов и адресов) и на ваш сервер Trackhop, который хранит его несколько дней.</string>
     <string name="wanted_folder_lost">Папка больше недоступна: она удалена или Trackhop потерял к ней доступ. Выберите её снова. Ваши синхронизации не затронуты.</string>
     <string name="wanted_folder_foreign">Не тронут, Trackhop его не создавал: %1$s. Переименуйте или удалите его, и он будет записан.</string>
     <string name="wanted_folder_failed">Не удалось сохранить список в папку: %1$s</string>
@@ -4170,4 +4196,82 @@
     <string name="server_why_refused">соединение отклонено</string>
     <string name="server_why_unknown">адрес не найден</string>
     <string name="server_why_other">не удалось подключиться</string>
+    <string name="library_filter_title">Плейлисты из вашей медиатеки</string>
+    <string name="library_filter_hint">Выберите, какими должны быть треки. Каждый фильтр становится плейлистом, который можно синхронизировать куда угодно.</string>
+    <string name="library_filter_genre">Жанр</string>
+    <string name="library_filter_year">Год</string>
+    <string name="library_filter_from">От</string>
+    <string name="library_filter_to">До</string>
+    <string name="library_filter_rating">Рейтинг не ниже</string>
+    <string name="library_filter_any">Любой</string>
+    <string name="library_filter_most_played">Самые популярные (сколько)</string>
+    <string name="library_filter_min_plays">Прослушано не менее (раз)</string>
+    <string name="library_filter_added">Добавлено за последние (месяцев)</string>
+    <string name="library_filter_artist">Исполнитель или композитор содержит</string>
+    <string name="library_filter_bpm">BPM</string>
+    <string name="library_filter_matches">Подходящих треков: %1$s</string>
+    <string name="library_filter_empty">Задайте хотя бы один фильтр, чтобы увидеть треки</string>
+    <string name="library_filter_no_match">Ни один трек не подходит под эти фильтры</string>
+    <string name="library_filter_examples">Например: %1$s</string>
+    <string name="library_filter_name">Название плейлиста</string>
+    <string name="library_filter_add">Добавить этот плейлист</string>
+    <string name="library_filter_queue">К добавлению (%1$d)</string>
+    <string name="library_filter_remove">Убрать</string>
+
+    <!-- New sync › Listen on Alexa, and the guide: YouTube Music on Echo devices -->
+    <string name="new_sync_alexa">Слушать на Alexa</string>
+    <string name="new_sync_alexa_desc">Плейлист, скопированный в сервис, который играет ваша Echo, с названием, которое легко сказать</string>
+    <string name="alexa_title">Слушать на Alexa</string>
+    <string name="alexa_intro">Alexa не умеет играть YouTube Music и некоторые другие сервисы. Эта функция копирует плейлист в сервис, который она играет, под названием, которое легко сказать.</string>
+    <string name="alexa_from">Откуда</string>
+    <string name="alexa_playlist">Плейлист или понравившиеся треки</string>
+    <string name="alexa_to">Копировать в</string>
+    <string name="alexa_to_hint">Только сервисы, которые играет Alexa и которые вы уже подключили. Какие из них доступны на вашей Echo, зависит от страны: список в приложении Alexa, Настройки › Музыка и подкасты.</string>
+    <string name="alexa_name">Название на Echo</string>
+    <string name="alexa_name_hint">Короткое, без символов и эмодзи: именно это вы скажете.</string>
+    <string name="alexa_name_taken">В этом сервисе уже есть плейлист с таким названием. Выберите другое.</string>
+    <string name="alexa_name_symbols">Alexa может неверно понять символы, эмодзи или сокращения с точками.</string>
+    <string name="alexa_and">and</string>
+    <string name="alexa_name_fallback">My music</string>
+    <string name="alexa_preview">Предпросмотр</string>
+    <string name="alexa_create">Создать и запустить</string>
+    <string name="alexa_close">Закрыть</string>
+    <string name="alexa_preview_intro">Ничего не создаётся, пока вы не подтвердите. Будет сделано:</string>
+    <string name="alexa_preview_from">Прочитать «%1$s» из %2$s</string>
+    <string name="alexa_preview_to">Создать новый плейлист «%1$s» в %2$s</string>
+    <string name="alexa_preview_keeps">Обновлять каждый день, добавляя новые треки (ничего не удаляется). Это можно изменить в Синхронизациях.</string>
+    <string name="alexa_preview_say">Затем скажите Echo:</string>
+    <string name="alexa_phrase">Alexa, play the playlist %1$s on %2$s</string>
+    <string name="alexa_web_note">%1$s подключается через веб-страницу, а не официальный интерфейс: может перестать работать, если сайт изменится.</string>
+    <string name="alexa_done_started">«%1$s» создаётся. Она появится в Синхронизациях; длинный плейлист займёт несколько минут.</string>
+    <string name="alexa_done_link">Сначала один раз привяжите %1$s к Alexa в приложении Alexa (Настройки › Музыка и подкасты) и, если хотите, сделайте его сервисом по умолчанию.</string>
+    <string name="howto_alexa_title">YouTube Music на устройствах Echo</string>
+    <string name="howto_alexa_summary">Почему Alexa его не играет и как это обойти</string>
+    <string name="howto_alexa_body">У Alexa нет навыка YouTube Music, а YouTube Music не даёт Alexa доступа: это вопрос между двумя компаниями, Trackhop тут ничего не изменит. Вот что работает.\n# Лучше всего: тот же плейлист в сервисе, который играет Alexa\n• Alexa играет Spotify, Amazon Music, а в некоторых странах Apple Music и Deezer. Решает страна вашей Echo: список в приложении Alexa, Настройки › Музыка и подкасты.\n• В Trackhop: Синхронизации › Новая синхронизация › Слушать на Alexa. Выберите плейлист (или понравившиеся треки), сервис и название, которое легко сказать. Сначала будет предпросмотр.\n• В приложении Alexa один раз привяжите этот сервис и, если хотите, сделайте его музыкальным сервисом по умолчанию.\n• Потом скажите: «Alexa, play the playlist &lt;название&gt; on Spotify.» (по-английски: Alexa не работает на русском).\n# Без другого сервиса: Bluetooth\n• Скажите «Alexa, pair Bluetooth» и выберите Echo в списке Bluetooth телефона. В следующий раз: «Alexa, connect my phone».\n• Включайте музыку в приложении YouTube Music: телефон — плеер, Echo — колонка. Alexa в основном умеет только менять громкость; что играет, решается на телефоне.\n• При желании рутина Alexa может запускать сопряжение или задавать громкость.\n# Лучше избегать\nИнструменты, которые скачивают или извлекают звук с YouTube, и неофициальные навыки Alexa, просящие вход в Google, нарушают правила YouTube и могут подвергнуть риску ваш аккаунт. Trackhop их не использует.</string>
+    <string name="provider_note_audius">Плейлисты и избранное Audius: чтение и запись, с вашим бесплатным ключом API и официальным входом \"Log in with Audius\". У большинства треков нет ISRC: песни сопоставляются по названию и исполнителю.</string>
+    <string name="setup_why_audius">Audius просит у каждого приложения свой ключ. Он бесплатный и создаётся за две минуты.</string>
+    <string-array name="setup_steps_audius">
+        <item>Войдите на audius.co и откройте Настройки, затем Developer Apps.</item>
+        <item>Нажмите \"New App\". Название любое (например, Trackhop).</item>
+        <item>В redirect URIs добавьте в точности адрес, показанный ниже, и сохраните.</item>
+        <item>Скопируйте сюда ключ API приложения. Секрета копировать не нужно.</item>
+        <item>Нажмите \"Сохранить и подключить\" и разрешите \"write\" на странице Audius: Trackhop сможет читать ваши плейлисты и избранное и создавать и менять плейлисты за вас. До сообщений и кошелька он не добирается.</item>
+    </string-array>
+    <string name="webview_old_notice">Android System WebView/Chrome на вашем телефоне может быть устаревшим (версия %1$s). Некоторые веб-входы могут не работать, пока вы его не обновите.</string>
+    <string name="webview_old_update">Обновить в Play Маркете</string>
+    <string name="blocklist_title">Чёрный список</string>
+    <string name="blocklist_summary_empty">Исполнители и песни, которые никогда не попадут в ваши плейлисты</string>
+    <string name="blocklist_summary">В списке: %1$d</string>
+    <string name="blocklist_desc">Trackhop никогда не добавляет их в плейлист: ни синхронизацией, ни в плейлист из «Открытий», радио или плейлист, который он создаёт для вас. Уже добавленные песни остаются.</string>
+    <string name="blocklist_hint">Исполнитель или Исполнитель - Название</string>
+    <string name="blocklist_add">Добавить</string>
+    <string name="blocklist_empty">Пока ничего не заблокировано.</string>
+    <string name="blocklist_all_songs">Все песни</string>
+    <string name="blocklist_remove">Удалить %1$s</string>
+    <string name="note_blocked">Заблокировано: %1$d (в вашем чёрном списке), не добавлено.</string>
+    <string name="note_no_clean_version">Только без пометки: %1$d нет на %2$s в версии без пометки, не добавлено: %3$s</string>
+    <string name="note_no_explicit_version">Только Explicit: %1$d нет на %2$s в версии Explicit, не добавлено: %3$s</string>
+    <string name="note_version_unmarked">%1$s не помечает песни как Explicit или без пометки: они добавляются как есть.</string>
+    <string name="policy_explicit_only">Только эта версия</string>
+    <string name="policy_explicit_only_desc">Никогда другая версия: песня, которая есть в назначении только в другом виде, пропускается и указывается в отчёте. Песни без пометки сервиса добавляются.</string>
 </resources>

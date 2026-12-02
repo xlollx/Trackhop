@@ -16,6 +16,7 @@ object ServiceBrand {
         "anghami" to "Anghami", "anghami_web" to "Anghami",
         "qobuz_web" to "Qobuz", "liveone_web" to "LiveOne",
         "gaana" to "Gaana", "gaana_web" to "Gaana", "audiomack_web" to "Audiomack",
+        "gaana" to "Gaana", "gaana_web" to "Gaana", "tunefind" to "Tunefind", "tunefind_web" to "Tunefind",
     )
 
     /** A name without the route in brackets or an account's number at its end: "Spotify (web) @2" → "Spotify". */

@@ -1233,7 +1233,7 @@
     <string name="help_enabled_body">Desligada, o agendamento fica pausado e a sincronização fica fora de Sincronizar tudo, do widget e do bloco. Você ainda pode executá-la com ▶ Executar agora.</string>
     <string name="help_strictness_body">Quanta certeza o Trackhop precisa ter para adicionar uma faixa sozinho. Rigoroso adiciona menos automaticamente e pergunta mais; Flexível adiciona mais, com mais risco de pegar a versão errada.</string>
     <string name="help_strictness_example">Numa playlist de remixes, Rigoroso evita escolher a radio edit.</string>
-    <string name="help_explicit_body">Quando um serviço informa se uma faixa é explícita, o Trackhop prefere a versão que você escolher. É uma preferência, não um filtro: se só existir a outra versão, ela é usada.</string>
+    <string name="help_explicit_body">Quando um serviço informa se uma faixa é explícita, o Trackhop prefere a versão que você escolher. É uma preferência, não um filtro: se só existir a outra versão, ela é usada. Para virar um filtro, ative “Só esta versão”: a outra versão nunca é adicionada, e uma faixa que o destino só tem assim é pulada e citada no relatório.</string>
     <string name="help_same_album_body">Dá forte preferência ao mesmo álbum da origem. Ligue quando uma versão de single ou de coletânea estaria errada.</string>
     <string name="help_same_album_example">Uma faixa de um álbum ao vivo continua ao vivo e não é trocada pelo single de estúdio.</string>
     <string name="help_preview_body">Mostra o que uma execução faria, sem mudar nada. Para isso, procura no destino cada faixa que falta, então pode demorar um pouco, e no YouTube consome cota. Ignoradas conta as faixas que você escolheu ignorar.</string>
@@ -1519,6 +1519,17 @@
     <string name="provider_note_koel">Seu servidor Koel, pela API Subsonic que ele fala. Sem cadastro, sem cota. Os favoritos contam como músicas curtidas. Novo: ainda testado em poucos servidores.</string>
     <string name="login_hint_koel">Digite o endereço do seu servidor Koel (o que você abre no navegador, por exemplo https://koel.example.com). Como usuário, use seu e-mail do Koel; como chave de API, a chave de API Subsonic do seu perfil no Koel (Perfil › Subsonic), não a sua senha do Koel. A chave nunca é enviada como está: cada pedido usa um hash com sal.</string>
     <string name="koel_signin_refused">O Koel recusou o acesso. Use seu e-mail do Koel como usuário e, como chave, a chave de API Subsonic do seu perfil no Koel (Perfil › Subsonic), não a sua senha do Koel.</string>
+    <string name="experimental">experimental</string>
+    <string name="experimental_note">Conector experimental: usa uma interface que a Synology não documenta, então pode não funcionar em todo NAS ou versão do DSM, principalmente ao gravar playlists. Teste antes com uma playlist de teste e conte o que acontecer.</string>
+    <string name="provider_note_synology">Seu NAS Synology pelo Audio Station: playlists lidas e gravadas. Experimental: a interface web do Audio Station não é documentada pela Synology. Sem cadastro, sem cota.</string>
+    <string name="login_hint_synology">Informe o endereço do seu NAS com a porta do DSM (por exemplo https://nas.example.com:5001, ou http://192.168.1.20:5000 em casa), depois seu usuário e senha do DSM. O Audio Station precisa estar instalado e a conta autorizada a usá-lo. Com verificação em duas etapas, desative-a para esta conta ou use uma conta dedicada.</string>
+    <string name="synology_err_credentials">A Synology recusou o acesso: usuário ou senha do DSM incorretos.</string>
+    <string name="synology_err_account">A Synology recusou a conta: ela está desativada ou sem permissão. Verifique no DSM (Painel de Controle › Usuário e Grupo).</string>
+    <string name="synology_err_otp">Esta conta usa verificação em duas etapas, que o Trackhop não consegue responder. Desative-a para esta conta ou use uma conta dedicada sem ela.</string>
+    <string name="synology_err_blocked">A Synology bloqueou este acesso (o endereço ou o app não é permitido). Verifique as configurações de segurança do DSM e a lista de bloqueio automático.</string>
+    <string name="synology_err_session">O DSM encerrou a sessão e entrar de novo não funcionou. Verifique se a conta pode usar o Audio Station (Painel de Controle › Privilégios de Aplicativos) e tente de novo.</string>
+    <string name="synology_err_api">O Audio Station não respondeu. Verifique se o Audio Station está instalado e em execução no NAS e se esta conta pode usá-lo (Painel de Controle › Privilégios de Aplicativos).</string>
+    <string name="synology_write_failed">O Audio Station não aceitou a alteração na playlist. Gravar playlists é experimental e pode não funcionar na sua versão do DSM; a playlist ficou como estava. Você ainda pode usar a Synology como origem.</string>
     <string name="editor_follows">A origem se renova sozinha (daylist, Blend, Descobertas da Semana)</string>
     <string name="editor_follows_desc">Ative quando a origem é substituída sozinha por uma nova versão, como um daylist, um Blend ou Descobertas da Semana: o destino vira essa nova versão a cada vez, mesmo que quase todas as músicas mudem, sem confirmação.</string>
     <string name="timing_every_hours">A cada %1$d horas</string>
@@ -2641,6 +2652,15 @@
     <string name="provider_note_gaana">Playlists públicas do Gaana, só leitura e sem login: cole o link da playlist (gaana.com/playlist/…) como origem de uma sync. Não é uma interface oficial: pode parar de funcionar se o site mudar.</string>
     <string name="gaana_not_public">Esta playlist do Gaana é privada ou não existe: só links públicos funcionam</string>
     <string name="gaana_changed">O Gaana mudou o site; o Trackhop precisa de uma atualização</string>
+    <string name="tunefind_label">Tunefind (músicas de séries, filmes e jogos, não oficial)</string>
+    <string name="provider_note_tunefind">Músicas ouvidas em uma série, temporada, episódio, filme ou jogo, somente leitura e sem login: cole o link da página (tunefind.com/show/…, /movie/…, /game/…) como origem de uma sincronização. As músicas que o Tunefind liga ao Spotify, Apple Music e similares são encontradas por esse link exato. Não é uma interface oficial: pode parar de funcionar se o site mudar. O Trackhop lê só a página que você cola, devagar.</string>
+    <string name="tunefind_not_public">Esta página do Tunefind não é pública ou não existe: cole o link de uma série, temporada, episódio, filme ou jogo</string>
+    <string name="tunefind_blocked">O Tunefind recusou a solicitação (verificação anti-bot ou limite de solicitações): tente de novo em alguns minutos</string>
+    <string name="tunefind_changed">O Tunefind mudou o site; o Trackhop precisa de uma atualização</string>
+    <string name="tunefind_web_label">Tunefind (conta, não oficial)</string>
+    <string name="provider_note_tunefind_web">Entre na página do Tunefind e o Trackhop usa a sessão do site. Não é uma via oficial, pode parar de funcionar. Alfa. Somente leitura: as músicas que você favoritou e as novidades dos títulos que você segue, atualizadas a cada sincronização agendada.</string>
+    <string name="tunefind_favourites">Músicas que favoritei no Tunefind</string>
+    <string name="tunefind_following">Novidades dos títulos que sigo</string>
     <string name="provider_note_gaana_web">O Gaana não tem uma interface para outros apps: entre na página do Gaana e o Trackhop usa a sessão do site. Não é um caminho oficial, vai contra os termos do Gaana e pode parar de funcionar. Alfa. Suas playlists e músicas favoritas (como músicas curtidas), leitura e escrita; correspondência por ISRC. Se o login não terminar, copie nas ferramentas de desenvolvedor de um computador uma requisição para api.gaana.com (como cURL: o endereço contém token=) e use Colar.</string>
     <string name="provider_note_audiomack_web">O Audiomack não tem uma API pública: entre na página do Audiomack e o Trackhop usa a sessão do site. Não é um caminho oficial, vai contra os termos do Audiomack e pode parar de funcionar. Alfa. Suas playlists e favoritas (como músicas curtidas), leitura e escrita; sem reordenar nem renomear; correspondência por título, artista e duração. Quando a sessão terminar, entre de novo.</string>
     <string name="discard_changes_title">Descartar alterações?</string>
@@ -3860,6 +3880,12 @@
     <string name="wanted_folder_stop">Parar de salvar nesta pasta</string>
     <string name="wanted_send_server">Enviar para o meu servidor Trackhop</string>
     <string name="wanted_send_server_desc">Depois de cada sincronização, envia também esta lista ao seu servidor Trackhop, que a salva na própria pasta.</string>
+    <string name="log_send_server">Enviar para o meu servidor</string>
+    <string name="log_send_server_sending">Enviando…</string>
+    <string name="log_send_server_done">Registro enviado ao seu servidor.</string>
+    <string name="log_send_server_failed">Não foi possível enviar o registro: %1$s</string>
+    <string name="log_send_server_auto">Enviar o registro após uma sincronização com falha</string>
+    <string name="log_send_server_auto_desc">Quando uma sincronização falha, envia também o registro do app (sem tokens nem endereços) ao seu servidor Trackhop, que o guarda por alguns dias.</string>
     <string name="wanted_folder_lost">A pasta não está mais acessível: foi apagada ou o Trackhop perdeu o acesso. Escolha-a de novo. Suas sincronizações não são afetadas.</string>
     <string name="wanted_folder_foreign">Deixado como está, o Trackhop não o criou: %1$s. Renomeie ou remova e ele será escrito.</string>
     <string name="wanted_folder_failed">Não foi possível salvar a lista na pasta: %1$s</string>
@@ -3924,4 +3950,82 @@
     <string name="server_why_refused">conexão recusada</string>
     <string name="server_why_unknown">endereço não encontrado</string>
     <string name="server_why_other">não foi possível conectar</string>
+    <string name="library_filter_title">Crie playlists a partir da sua biblioteca</string>
+    <string name="library_filter_hint">Escolha o que as músicas devem ter. Cada filtro vira uma playlist que você pode sincronizar para qualquer lugar.</string>
+    <string name="library_filter_genre">Gênero</string>
+    <string name="library_filter_year">Ano</string>
+    <string name="library_filter_from">De</string>
+    <string name="library_filter_to">Até</string>
+    <string name="library_filter_rating">Avaliação mínima</string>
+    <string name="library_filter_any">Qualquer</string>
+    <string name="library_filter_most_played">As mais tocadas (quantas)</string>
+    <string name="library_filter_min_plays">Tocadas pelo menos (vezes)</string>
+    <string name="library_filter_added">Adicionadas nos últimos (meses)</string>
+    <string name="library_filter_artist">Artista ou compositor contém</string>
+    <string name="library_filter_bpm">BPM</string>
+    <string name="library_filter_matches">Músicas correspondentes: %1$s</string>
+    <string name="library_filter_empty">Defina pelo menos um filtro para ver as músicas</string>
+    <string name="library_filter_no_match">Nenhuma música corresponde a esses filtros</string>
+    <string name="library_filter_examples">Por exemplo: %1$s</string>
+    <string name="library_filter_name">Nome da playlist</string>
+    <string name="library_filter_add">Adicionar esta playlist</string>
+    <string name="library_filter_queue">A adicionar (%1$d)</string>
+    <string name="library_filter_remove">Remover</string>
+
+    <!-- New sync › Listen on Alexa, and the guide: YouTube Music on Echo devices -->
+    <string name="new_sync_alexa">Ouvir na Alexa</string>
+    <string name="new_sync_alexa_desc">Uma playlist copiada para um serviço que seu Echo toca, com um nome fácil de falar</string>
+    <string name="alexa_title">Ouvir na Alexa</string>
+    <string name="alexa_intro">A Alexa não toca YouTube Music nem alguns outros serviços. Isto copia uma playlist para um que ela toca, com um nome fácil de falar.</string>
+    <string name="alexa_from">De</string>
+    <string name="alexa_playlist">Playlist ou músicas curtidas</string>
+    <string name="alexa_to">Copiar para</string>
+    <string name="alexa_to_hint">Só serviços que a Alexa toca e que você já conectou. Quais seu Echo oferece depende do país: o app Alexa lista em Configurações › Música e podcasts.</string>
+    <string name="alexa_name">Nome no Echo</string>
+    <string name="alexa_name_hint">Curto, sem símbolos nem emoji: é o que você vai falar.</string>
+    <string name="alexa_name_taken">Esse serviço já tem uma playlist com esse nome. Escolha outro.</string>
+    <string name="alexa_name_symbols">A Alexa pode entender mal símbolos, emoji ou siglas com pontos.</string>
+    <string name="alexa_and">e</string>
+    <string name="alexa_name_fallback">Minha música</string>
+    <string name="alexa_preview">Prévia</string>
+    <string name="alexa_create">Criar e iniciar</string>
+    <string name="alexa_close">Fechar</string>
+    <string name="alexa_preview_intro">Nada é criado até você confirmar. Isto será feito:</string>
+    <string name="alexa_preview_from">Ler “%1$s” de %2$s</string>
+    <string name="alexa_preview_to">Criar uma playlist nova “%1$s” em %2$s</string>
+    <string name="alexa_preview_keeps">Atualizá-la todo dia, adicionando músicas novas (nada é removido). Você pode mudar isso em Syncs.</string>
+    <string name="alexa_preview_say">Depois diga ao seu Echo:</string>
+    <string name="alexa_phrase">Alexa, toque a playlist %1$s no %2$s</string>
+    <string name="alexa_web_note">%1$s é acessado pela página web, não por uma interface oficial: pode parar de funcionar se o site mudar.</string>
+    <string name="alexa_done_started">“%1$s” está sendo criada. Ela fica em Syncs; uma playlist longa leva alguns minutos.</string>
+    <string name="alexa_done_link">Primeiro vincule %1$s à Alexa, uma vez, no app Alexa (Configurações › Música e podcasts) e, se quiser, defina como serviço padrão.</string>
+    <string name="howto_alexa_title">YouTube Music nos Echo</string>
+    <string name="howto_alexa_summary">Por que a Alexa não toca e como contornar</string>
+    <string name="howto_alexa_body">A Alexa não tem skill do YouTube Music, e o YouTube Music não oferece à Alexa nenhuma entrada: isso é entre as duas empresas e o Trackhop não pode mudar. O que funciona está abaixo.\n# O melhor: a mesma playlist em um serviço que a Alexa toca\n• A Alexa toca Spotify, Amazon Music e, em alguns países, Apple Music e Deezer. Depende do país do seu Echo: o app Alexa lista em Configurações › Música e podcasts.\n• No Trackhop: Syncs › Nova sync › Ouvir na Alexa. Escolha a playlist (ou suas músicas curtidas), o serviço e um nome fácil de falar. Antes há uma prévia.\n• No app Alexa, vincule esse serviço uma vez e, se quiser, defina como serviço de música padrão.\n• Depois diga: “Alexa, toque a playlist &lt;nome&gt; no Spotify.”\n# Sem outro serviço: Bluetooth\n• Diga “Alexa, emparelhar Bluetooth” e escolha o Echo na lista Bluetooth do celular. Nas próximas vezes: “Alexa, conectar meu telefone”.\n• Toque no app YouTube Music: o celular é o player e o Echo a caixa de som. A Alexa quase só consegue mudar o volume; o que toca é feito no celular.\n• Se quiser, uma rotina da Alexa pode iniciar o emparelhamento ou ajustar o volume.\n# Melhor evitar\nFerramentas que baixam ou extraem áudio do YouTube e skills não oficiais da Alexa que pedem seu login do Google violam as regras do YouTube e podem colocar sua conta em risco. O Trackhop não as usa.</string>
+    <string name="provider_note_audius">Playlists e favoritos do Audius, leitura e escrita, com sua própria chave de API gratuita e o \"Log in with Audius\" oficial. A maioria das faixas não tem ISRC: as músicas são combinadas por título e artista.</string>
+    <string name="setup_why_audius">O Audius pede a cada app a sua própria chave. É grátis e leva dois minutos.</string>
+    <string-array name="setup_steps_audius">
+        <item>Entre em audius.co e abra Configurações, depois Developer Apps.</item>
+        <item>Toque em \"New App\". O nome é livre (por exemplo Trackhop).</item>
+        <item>Em redirect URIs, adicione exatamente o endereço mostrado abaixo e salve.</item>
+        <item>Copie aqui a chave de API do app. Não há nenhum segredo para copiar.</item>
+        <item>Toque em \"Salvar e conectar\" e permita \"write\" na página do Audius: o Trackhop poderá ler suas playlists e favoritos e criar e editar playlists por você. Ele nunca alcança suas mensagens nem sua carteira.</item>
+    </string-array>
+    <string name="webview_old_notice">Seu Android System WebView/Chrome pode estar desatualizado (versão %1$s). Alguns logins pela web podem não funcionar até você atualizá-lo.</string>
+    <string name="webview_old_update">Atualizar na Play Store</string>
+    <string name="blocklist_title">Lista de bloqueio</string>
+    <string name="blocklist_summary_empty">Artistas e músicas que nunca entram nas suas playlists</string>
+    <string name="blocklist_summary">Na lista: %1$d</string>
+    <string name="blocklist_desc">O Trackhop nunca os adiciona a uma playlist: nem por uma sincronização, nem numa playlist do Descobrir, numa rádio ou numa playlist que ele cria para você. As músicas que já estão lá ficam.</string>
+    <string name="blocklist_hint">Artista, ou Artista - Título</string>
+    <string name="blocklist_add">Adicionar</string>
+    <string name="blocklist_empty">Nada bloqueado ainda.</string>
+    <string name="blocklist_all_songs">Todas as músicas</string>
+    <string name="blocklist_remove">Remover %1$s</string>
+    <string name="note_blocked">%1$d bloqueadas (na sua lista de bloqueio): não adicionadas.</string>
+    <string name="note_no_clean_version">Só limpas: %1$d não estão em %2$s em versão limpa, não adicionadas: %3$s</string>
+    <string name="note_no_explicit_version">Só explícitas: %1$d não estão em %2$s em versão explícita, não adicionadas: %3$s</string>
+    <string name="note_version_unmarked">%1$s não marca as músicas como explícitas ou limpas: elas são adicionadas como estão.</string>
+    <string name="policy_explicit_only">Só esta versão</string>
+    <string name="policy_explicit_only_desc">Nunca a outra versão: uma música que o destino só tem assim é pulada e citada no relatório. Músicas que o serviço não marca são adicionadas.</string>
 </resources>

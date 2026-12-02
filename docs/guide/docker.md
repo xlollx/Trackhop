@@ -117,6 +117,7 @@ playlist files. Back that folder up and you have backed up Trackhop.
 | Deezer | yes (beta) | Your own app, and an `https` address |
 | Navidrome / Subsonic, Jellyfin, Emby (beta), Plex | yes | The server's address and your login |
 | Koel (beta) | yes | The server's address, your Koel email and the Subsonic API key from your Koel profile (*Profile › Subsonic*), not your Koel password |
+| Synology Audio Station (experimental) | yes | Your NAS address with the DSM port and your DSM login; no 2-step verification on that account. [More](synology-audio-station) |
 | Last.fm | yes, as a source; Loved tracks also as a target | Your user name; to love tracks, your password once (only the session Last.fm gives back is kept) and `LASTFM_SHARED_SECRET` |
 | ListenBrainz | yes, as a source | Your user name |
 | SoundCloud | yes, as a source (unofficial) | Nothing: pick it as the source of a new sync and paste a public set or likes link. [More](soundcloud) |
@@ -581,6 +582,13 @@ playlists** (joining one as a member) and, on a playlist's page, a new playlist 
 merge, split, sort, shuffle), its universal link and its cover. The Services page has a search and
 the app's filters, and each connected service a **Test the connection** button.
 
+**Settings › Blocklist** keeps artists and songs out of every playlist Trackhop fills: a sync, a
+Discover playlist, a radio, a generated playlist (`trackhop blocklist add "Artist"` or
+`"Artist - Title"`; the same list as the app's). Songs already there stay, and each run says how
+many it left out. A sync's matching choices also have **Only that version** next to the explicit
+ones: with "Prefer the clean version" it adds only clean versions, and a song the destination has
+only as explicit is skipped and named in the run (`--explicit-only` in `trackhop edit`).
+
 ## Lyrics
 
 Trackhop can give a music library on the server its lyrics: for each audio file without them, it
@@ -781,7 +789,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `PATCH /api/v1/labels/{label}` | Rename a label or give it another colour: its syncs follow. |
 | `DELETE /api/v1/labels/{label}` | Delete a label: its syncs keep their colour, without the name. |
 | `GET /api/v1/syncs/{sync}` | One sync and its last runs. `fresh` says whether its source is as it was at the last run (`current`, `changed`, `unknown`; `null` until checked, in the background); `?fresh=check` looks it up now. |
-| `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals; `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "sameAlbum", "studioOnly"}`) and `keepOrder` (the destination keeps the source's order). |
+| `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals; `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "explicitOnly", "sameAlbum", "studioOnly"}`; `explicitOnly` makes the explicit choice a rule: only that version, a song the destination has only the other way is skipped and listed in the run's `noVersionTracks`) and `keepOrder` (the destination keeps the source's order). |
 | `DELETE /api/v1/syncs/{sync}` | Delete a sync (the playlists stay as they are); the other half of a two-way pair goes with it. |
 | `POST /api/v1/syncs/{sync}/run` | Start a sync now; anyway=true after a run held back by the target's size check; `{"confirmRemovals": true}` lets this run make the removals a run holds back. |
 | `POST /api/v1/syncs/{sync}/stop` | Stop a running sync. |
@@ -802,6 +810,9 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `GET /api/v1/schedules/{schedule}` | One saved schedule, by its id or name. |
 | `PATCH /api/v1/schedules/{schedule}` | Change it: every sync that follows it takes the new timing at once. |
 | `DELETE /api/v1/schedules/{schedule}` | Delete it: its syncs keep running at the same times, as their own timing. |
+| `GET /api/v1/blocklist` | The blocklist (**Settings › Blocklist**): artists and songs never added anywhere, by a sync, a Discover playlist, a radio or a generated playlist. `count` and `entries`: `n`, `kind` (`artist` or `song`), `artist`, `title`, `line`, `added`. Songs already on a playlist stay; a run's `blocked` says how many it left out. |
+| `POST /api/v1/blocklist` | Block an artist (all their songs, as a guest too) or one song: `{"artist", "title"?}` or `{"lines": ["Artist", "Artist - Title"]}`. Answers `added` and the list. |
+| `DELETE /api/v1/blocklist/{entry}` | Take an entry off: its number (`n`) or its line (`Artist` or `Artist - Title`). |
 
 **Multi syncs**
 
@@ -871,6 +882,10 @@ multi sync whole.
 | `POST /api/v1/wanted/file-playlist` | Saves the same list (`{"name": "Not found on Spotify", "scope": "all", "on": "spotify"}`, plus `sync`, `service`, `since`) as a new File playlist, to sync on to any service. |
 | `POST /api/v1/wanted/got` | Tick entries as got (`{"ids": ["…"]}`; `"got": false` puts them back). |
 | `POST /api/v1/wanted/import` | The app's own missing list (`{"tracks": [{"title", "artists", "album"?, "durationMs"?, "isrc"?}], "device"?}`, up to 5000 tracks, 2 MB): joins the list, tagged `app`; each send replaces that device's previous one. |
+| `POST /api/v1/device-logs` | The app's own log (`{"device": "a1b2c3d4", "name"?, "trigger"?: "manual" or "failed-sync", "log": "…"}`, up to 1 MB), already cleaned of tokens, e-mails and addresses: kept per device (the last 20, for the days chosen on Tools › Device logs, 14 by default), never sent anywhere. |
+| `GET /api/v1/device-logs` | The devices that sent logs: `device`, `name`, `last` (epoch ms), `count`, `bytes`; and `days` kept. |
+| `GET /api/v1/device-logs/{device}` | One device's logs (`at`, `trigger`, `size`); `?at=<time>` gives that log as text. |
+| `DELETE /api/v1/device-logs/{device}` | Deletes a device's logs, or one with `?at=<time>`. |
 | `GET /api/v1/concerts` | Concerts of a playlist's artists: `?service=spotify&playlist=<id or name>&country=IT`. The upcoming dates (date, time, city, venue, country, link, source) of the artists the playlist holds most, from Ticketmaster (your key in Settings, or `TICKETMASTER_API_KEY`) and MusicBrainz, a date both know once; artists without dates get search links; `notes` (the day's Ticketmaster limit reached, coverage) and `attribution` to show with them. Asked only on this call; answers kept a day per artist and country. `artists=` (names separated by commas) looks up only those, all of them. |
 | `GET /api/v1/setlists` | Setlists of a playlist's artists: `?service=spotify&playlist=<id or name>`. The latest setlist.fm setlists (up to 5 each) of the artists the playlist holds most: date, venue, city, country, tour, `url` (its setlist.fm page), `songs` (title, `coverOf`, `tape`, `encore`) and `tracks` ("Artist - Title", tapes left out, ready for a playlist). Needs a setlist.fm key (Settings, or `SETLISTFM_API_KEY`); `notes` (the day's limit reached…) and `attribution` to show with them. Asked only on this call; answers kept a week per artist. `?link=` a setlist.fm link gives that concert alone (`setlist`, `tracks`). `artists=` (names separated by commas) looks up only those, all of them. |
 | `GET /api/v1/transfers` | Recent transfers: the File playlists sent once to a service (a setlist, a pasted list), newest first, for a week: `name`, `created`, `target`, `running`, `result` (`added`, `alreadyThere`, `notFound`, `toReview`, `runId` for `GET /api/v1/runs/{run}/review`). |

@@ -1198,7 +1198,7 @@
     <string name="help_enabled_body">关闭后计划会暂停，“全部同步”、小组件和快捷设置图块也会跳过这个同步。你仍可以用 ▶ 立即运行 手动运行。</string>
     <string name="help_strictness_body">Trackhop 自行添加歌曲前需要有多大把握。“严格”自动添加的更少、询问你的更多；“宽松”添加得更多，但选错版本的风险也更高。</string>
     <string name="help_strictness_example">对于全是混音的歌单，“严格”可以避免选中电台版。</string>
-    <string name="help_explicit_body">当服务标明歌曲是否为显式版本时，Trackhop 会优先选择你指定的版本。这是偏好而不是过滤：如果只有另一个版本，就会使用那个版本。</string>
+    <string name="help_explicit_body">当服务标明歌曲是否为显式版本时，Trackhop 会优先选择你指定的版本。这是偏好而不是过滤：如果只有另一个版本，就会使用那个版本。若要作为过滤，请打开“仅此版本”：另一个版本永远不会被添加，目标中只有该版本的歌曲会被跳过并在报告中列出。</string>
     <string name="help_same_album_body">强烈优先选择与来源相同的专辑。当单曲或合辑版本不合适时开启。</string>
     <string name="help_same_album_example">现场专辑中的歌曲会保持现场版，不会换成录音室单曲。</string>
     <string name="help_preview_body">在不做任何更改的情况下，显示一次运行会做什么。为此它会在目标中搜索每首缺少的歌曲，所以可能需要一些时间，在 YouTube 上还会消耗配额。“已忽略”是你选择忽略的歌曲数。</string>
@@ -1481,6 +1481,17 @@
     <string name="provider_note_koel">你自己的 Koel 服务器，通过它支持的 Subsonic API 连接。无需注册，没有配额。收藏的歌曲视为喜欢的歌曲。新功能：尚未在很多服务器上试用。</string>
     <string name="login_hint_koel">输入你的 Koel 服务器地址（即在浏览器中打开的地址，例如 https://koel.example.com）。用户名填你的 Koel 邮箱；API 密钥填 Koel 个人资料（个人资料 › Subsonic）里的 Subsonic API 密钥，不是 Koel 密码。密钥不会原样发送：每次请求都使用加盐哈希。</string>
     <string name="koel_signin_refused">Koel 拒绝了登录。用户名请填你的 Koel 邮箱，密钥请填 Koel 个人资料（个人资料 › Subsonic）里的 Subsonic API 密钥，不是 Koel 密码。</string>
+    <string name="experimental">实验性</string>
+    <string name="experimental_note">实验性连接器：它使用 Synology 未公开文档的接口，因此未必能在每台 NAS 或每个 DSM 版本上使用，写入播放列表尤其如此。请先用测试播放列表试一试，并告诉我们结果。</string>
+    <string name="provider_note_synology">通过 Audio Station 连接你的 Synology NAS：可读取和写入播放列表。实验性：Audio Station 的网页接口 Synology 并未公开文档。无需注册，没有配额。</string>
+    <string name="login_hint_synology">请输入 NAS 的地址和 DSM 端口（例如 https://nas.example.com:5001，在家里则是 http://192.168.1.20:5000），然后输入 DSM 用户名和密码。需要已安装 Audio Station，且该账户有权使用。如果启用了两步验证，请为此账户关闭，或使用专用账户。</string>
+    <string name="synology_err_credentials">Synology 拒绝了登录：DSM 用户名或密码错误。</string>
+    <string name="synology_err_account">Synology 拒绝了该账户：已被停用或没有权限。请在 DSM（控制面板 › 用户账号）中检查。</string>
+    <string name="synology_err_otp">此账户启用了两步验证，Trackhop 无法回应。请为此账户关闭两步验证，或使用未启用两步验证的专用账户。</string>
+    <string name="synology_err_blocked">Synology 阻止了此次登录（地址或应用不被允许）。请检查 DSM 的安全设置和自动封锁列表。</string>
+    <string name="synology_err_session">DSM 结束了会话，重新登录也失败了。请确认该账户可以使用 Audio Station（控制面板 › 应用程序权限），然后重试。</string>
+    <string name="synology_err_api">Audio Station 没有响应。请确认 NAS 上已安装并运行 Audio Station，且此账户可以使用（控制面板 › 应用程序权限）。</string>
+    <string name="synology_write_failed">Audio Station 没有接受对播放列表的更改。写入播放列表属于实验性功能，可能无法在你的 DSM 版本上使用；播放列表保持原样。你仍可把 Synology 用作来源。</string>
     <string name="editor_follows">源歌单会自动更新（daylist、Blend、Discover Weekly）</string>
     <string name="editor_follows_desc">当源歌单会自己换成新版本时开启，例如 daylist、Blend 或 Discover Weekly：即使几乎所有歌曲都变了，目标每次都会变成这个新版本，无需确认。</string>
     <string name="timing_every_hours">每 %1$d 小时</string>
@@ -2576,6 +2587,15 @@
     <string name="provider_note_gaana">Gaana 的公开歌单，只读且无需登录：把歌单链接（gaana.com/playlist/…）粘贴为同步的来源。这不是官方接口：网站变化时可能失效。</string>
     <string name="gaana_not_public">这个 Gaana 歌单是私密的或不存在：只支持公开链接</string>
     <string name="gaana_changed">Gaana 改了网站，Trackhop 需要更新</string>
+    <string name="tunefind_label">Tunefind（剧集、电影和游戏中的歌曲，非官方）</string>
+    <string name="provider_note_tunefind">剧集、季、单集、电影或游戏中出现的歌曲，只读且无需登录：粘贴页面链接（tunefind.com/show/…、/movie/…、/game/…）作为同步的来源。Tunefind 关联到 Spotify、Apple Music 等的歌曲会通过该确切链接找到。这不是官方接口：网站变化时可能失效。Trackhop 只会缓慢地读取你粘贴的页面。</string>
+    <string name="tunefind_not_public">此 Tunefind 页面不是公开的或不存在：请粘贴剧集、季、单集、电影或游戏的链接</string>
+    <string name="tunefind_blocked">Tunefind 拒绝了请求（机器人检查或请求频率限制）：请几分钟后重试</string>
+    <string name="tunefind_changed">Tunefind 更改了网站；Trackhop 需要更新</string>
+    <string name="tunefind_web_label">Tunefind（账号，非官方）</string>
+    <string name="provider_note_tunefind_web">在 Tunefind 自己的页面登录，Trackhop 会使用网站的会话。这不是官方途径，可能失效。Alpha。只读：你收藏的歌曲以及你关注的作品的新歌曲，在每次定时同步时更新。</string>
+    <string name="tunefind_favourites">我在 Tunefind 收藏的歌曲</string>
+    <string name="tunefind_following">我关注的作品的新歌曲</string>
     <string name="provider_note_gaana_web">Gaana 没有面向其他应用的接口：在 Gaana 自己的页面登录后，Trackhop 使用网站的会话。这不是官方途径，违反 Gaana 的条款，可能随时失效。Alpha 版。读写你自己的歌单和收藏的歌曲（作为喜欢的歌曲），并按 ISRC 匹配。如果登录无法完成，请在电脑的开发者工具中复制一个发往 api.gaana.com 的请求（复制为 cURL，地址中包含 token=），然后使用“粘贴”。</string>
     <string name="provider_note_audiomack_web">Audiomack 没有公开 API：在 Audiomack 自己的页面登录后，Trackhop 使用网站的会话。这不是官方途径，违反 Audiomack 的条款，可能随时失效。Alpha 版。读写你自己的歌单和收藏（作为喜欢的歌曲）；不支持重新排序和重命名；按标题、艺人和时长匹配。会话结束后，请重新登录。</string>
     <string name="discard_changes_title">放弃更改？</string>
@@ -3725,6 +3745,12 @@
     <string name="wanted_folder_stop">停止保存到此文件夹</string>
     <string name="wanted_send_server">发送到我的 Trackhop 服务器</string>
     <string name="wanted_send_server_desc">每次同步后,也把此清单发送到你的 Trackhop 服务器,由服务器保存到它自己的文件夹。</string>
+    <string name="log_send_server">发送到我的服务器</string>
+    <string name="log_send_server_sending">正在发送…</string>
+    <string name="log_send_server_done">日志已发送到你的服务器。</string>
+    <string name="log_send_server_failed">无法发送日志：%1$s</string>
+    <string name="log_send_server_auto">同步失败后发送日志</string>
+    <string name="log_send_server_auto_desc">同步失败时，也把应用日志（已去除令牌和地址）发送到你的 Trackhop 服务器，服务器会保存几天。</string>
     <string name="wanted_folder_lost">无法再访问该文件夹:它已被删除,或 Trackhop 失去了访问权限。请重新选择。你的同步不受影响。</string>
     <string name="wanted_folder_foreign">已保留原样,这不是 Trackhop 创建的:%1$s。重命名或删除后即会写入。</string>
     <string name="wanted_folder_failed">无法把清单保存到文件夹:%1$s</string>
@@ -3789,4 +3815,82 @@
     <string name="server_why_refused">连接被拒绝</string>
     <string name="server_why_unknown">找不到地址</string>
     <string name="server_why_other">无法连接</string>
+    <string name="library_filter_title">从你的资料库创建播放列表</string>
+    <string name="library_filter_hint">选择歌曲需要满足的条件。每个筛选都会变成一个可同步到任何地方的播放列表。</string>
+    <string name="library_filter_genre">流派</string>
+    <string name="library_filter_year">年份</string>
+    <string name="library_filter_from">从</string>
+    <string name="library_filter_to">到</string>
+    <string name="library_filter_rating">最低评分</string>
+    <string name="library_filter_any">不限</string>
+    <string name="library_filter_most_played">播放最多(数量)</string>
+    <string name="library_filter_min_plays">至少播放(次)</string>
+    <string name="library_filter_added">最近添加(月)</string>
+    <string name="library_filter_artist">艺术家或作曲者包含</string>
+    <string name="library_filter_bpm">BPM</string>
+    <string name="library_filter_matches">匹配的歌曲:%1$s</string>
+    <string name="library_filter_empty">请至少设置一个筛选条件以查看歌曲</string>
+    <string name="library_filter_no_match">没有歌曲符合这些筛选条件</string>
+    <string name="library_filter_examples">例如:%1$s</string>
+    <string name="library_filter_name">播放列表名称</string>
+    <string name="library_filter_add">添加此播放列表</string>
+    <string name="library_filter_queue">待添加 (%1$d)</string>
+    <string name="library_filter_remove">移除</string>
+
+    <!-- New sync › Listen on Alexa, and the guide: YouTube Music on Echo devices -->
+    <string name="new_sync_alexa">在 Alexa 上收听</string>
+    <string name="new_sync_alexa_desc">把播放列表以便于口述的名字复制到 Echo 能播放的服务</string>
+    <string name="alexa_title">在 Alexa 上收听</string>
+    <string name="alexa_intro">Alexa 无法播放 YouTube Music 和其他一些服务。此功能会把播放列表以便于口述的名字复制到 Alexa 能播放的服务。</string>
+    <string name="alexa_from">来源</string>
+    <string name="alexa_playlist">播放列表或喜欢的歌曲</string>
+    <string name="alexa_to">复制到</string>
+    <string name="alexa_to_hint">仅限 Alexa 能播放且你已连接的服务。你的 Echo 提供哪些取决于所在国家或地区：Alexa 应用的“设置 › 音乐和播客”中有列表。</string>
+    <string name="alexa_name">在 Echo 上的名字</string>
+    <string name="alexa_name_hint">简短，不含符号或表情：你将这样说出口。</string>
+    <string name="alexa_name_taken">该服务里已有同名播放列表。请换一个名字。</string>
+    <string name="alexa_name_symbols">Alexa 可能听错符号、表情或带句点的缩写。</string>
+    <string name="alexa_and">and</string>
+    <string name="alexa_name_fallback">My music</string>
+    <string name="alexa_preview">预览</string>
+    <string name="alexa_create">创建并开始</string>
+    <string name="alexa_close">关闭</string>
+    <string name="alexa_preview_intro">确认之前不会创建任何内容。将会：</string>
+    <string name="alexa_preview_from">从 %2$s 读取“%1$s”</string>
+    <string name="alexa_preview_to">在 %2$s 上创建新播放列表“%1$s”</string>
+    <string name="alexa_preview_keeps">每天更新并添加新歌曲（不会删除任何内容）。可在“同步”中更改。</string>
+    <string name="alexa_preview_say">然后对你的 Echo 说：</string>
+    <string name="alexa_phrase">Alexa, play the playlist %1$s on %2$s</string>
+    <string name="alexa_web_note">%1$s 通过网页连接，而非官方接口：网站变动时可能失效。</string>
+    <string name="alexa_done_started">正在创建“%1$s”。可在“同步”中看到；较长的播放列表需要几分钟。</string>
+    <string name="alexa_done_link">请先在 Alexa 应用（设置 › 音乐和播客）中把 %1$s 关联到 Alexa（只需一次），需要的话设为默认服务。</string>
+    <string name="howto_alexa_title">在 Echo 设备上使用 YouTube Music</string>
+    <string name="howto_alexa_summary">Alexa 为什么不能播放，以及简单的变通办法</string>
+    <string name="howto_alexa_body">Alexa 没有 YouTube Music 技能，YouTube Music 也没有向 Alexa 开放接入：这取决于两家公司，Trackhop 无法改变。可行的做法如下。\n# 最佳：把同一个播放列表放到 Alexa 能播放的服务上\n• Alexa 能播放 Spotify、Amazon Music，部分国家还有 Apple Music 和 Deezer。取决于 Echo 所在国家或地区：Alexa 应用的“设置 › 音乐和播客”中有列表。\n• 在 Trackhop 中：同步 › 新建同步 › 在 Alexa 上收听。选择播放列表（或喜欢的歌曲）、服务和便于口述的名字。会先显示预览。\n• 在 Alexa 应用中关联该服务一次，需要的话设为默认音乐服务。\n• 然后说：“Alexa, play the playlist &lt;名称&gt; on Spotify.”（用英语：Alexa 不支持中文。）\n# 没有其他服务时：蓝牙\n• 说“Alexa, pair Bluetooth”，然后在手机蓝牙列表中选择 Echo。下次说：“Alexa, connect my phone”。\n• 在 YouTube Music 应用中播放：手机是播放器，Echo 是扬声器。Alexa 基本只能调节音量，播放什么要在手机上操作。\n• 需要的话，可用 Alexa 例程来开始配对或设置音量。\n# 最好避免\n从 YouTube 下载或提取音频的工具，以及索要 Google 登录的非官方 Alexa 技能，违反 YouTube 规则，可能让你的账号面临风险。Trackhop 不使用它们。</string>
+    <string name="provider_note_audius">读取和写入 Audius 的播放列表与收藏，使用你自己的免费 API 密钥和官方的 \"Log in with Audius\"。大多数曲目没有 ISRC，所以按标题和艺术家匹配歌曲。</string>
+    <string name="setup_why_audius">Audius 要求每个应用使用自己的密钥。免费，两分钟即可创建。</string>
+    <string-array name="setup_steps_audius">
+        <item>在 audius.co 登录，打开设置，再打开 Developer Apps。</item>
+        <item>点按 \"New App\"。名称随意（例如 Trackhop）。</item>
+        <item>在 redirect URIs 中原样添加下方显示的地址并保存。</item>
+        <item>把应用的 API 密钥复制到这里。无需复制任何 secret。</item>
+        <item>点按 \"保存并连接\"，并在 Audius 页面允许 \"write\"：这样 Trackhop 可以读取你的播放列表和收藏，并替你创建和修改播放列表。它不会触及你的消息或钱包。</item>
+    </string-array>
+    <string name="webview_old_notice">您的 Android System WebView/Chrome 可能已过时（版本 %1$s）。在更新之前，某些网页登录可能无法使用。</string>
+    <string name="webview_old_update">在 Play 商店中更新</string>
+    <string name="blocklist_title">屏蔽列表</string>
+    <string name="blocklist_summary_empty">永远不会加入你的播放列表的艺人和歌曲</string>
+    <string name="blocklist_summary">列表中：%1$d</string>
+    <string name="blocklist_desc">Trackhop 永远不会把它们加入播放列表：无论是同步、发现播放列表、电台，还是它为你生成的播放列表。已经在其中的歌曲会保留。</string>
+    <string name="blocklist_hint">艺人，或 艺人 - 歌名</string>
+    <string name="blocklist_add">添加</string>
+    <string name="blocklist_empty">还没有屏蔽任何内容。</string>
+    <string name="blocklist_all_songs">所有歌曲</string>
+    <string name="blocklist_remove">移除 %1$s</string>
+    <string name="note_blocked">已屏蔽 %1$d 首（在你的屏蔽列表中）：未添加。</string>
+    <string name="note_no_clean_version">仅洁净版：%1$d 首在 %2$s 上没有洁净版，未添加：%3$s</string>
+    <string name="note_no_explicit_version">仅显式版：%1$d 首在 %2$s 上没有显式版，未添加：%3$s</string>
+    <string name="note_version_unmarked">%1$s 不标记歌曲是显式版还是洁净版：歌曲按原样添加。</string>
+    <string name="policy_explicit_only">仅此版本</string>
+    <string name="policy_explicit_only_desc">绝不用另一个版本：目标只有另一版本的歌曲会被跳过并在报告中列出。服务未标记的歌曲会被添加。</string>
 </resources>

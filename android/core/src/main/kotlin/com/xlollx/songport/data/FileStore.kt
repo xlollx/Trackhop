@@ -72,6 +72,10 @@ data class Settings(
     val wantedFolderPerSync: Boolean = false,
     /** Phone: after each sync to a personal server, also send its own missing list to the Trackhop server ("Coordinate with my server" on). */
     val wantedSendToServer: Boolean = false,
+    /** Phone: after a failed sync, send the app's log to the Trackhop server ("Coordinate with my server" on); the Log's button sends it on demand. */
+    val logsToServer: Boolean = false,
+    /** Server: how many days the logs the phones sent are kept (sync/DeviceLogs). */
+    val deviceLogDays: Int = 14,
     /**
      * How many copies of each service are kept from before a big sync (sync/DestinationCopies): the
      * service's playlists and library saved before a run that changes much of it. 0: no copies.
@@ -175,6 +179,8 @@ data class Settings(
     val concertCity: String = "",
     /** Settings › Notifications › Concerts: which ticket and date alerts are wanted (sync/ConcertAlerts). */
     val concertAlerts: com.xlollx.songport.sync.ConcertAlerts.Kinds = com.xlollx.songport.sync.ConcertAlerts.Kinds(),
+    /** Settings › Blocklist: artists and songs never added anywhere (sync/Blocklist); empty = off. */
+    val blocklist: List<com.xlollx.songport.sync.Blocklist.Entry> = emptyList(),
 )
 
 /** Unita' di quota consumate in un giorno (chiave = data nel fuso del servizio). */
