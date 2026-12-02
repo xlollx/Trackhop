@@ -207,7 +207,11 @@ class AudiomackWebClient(private val host: WebHost) {
         val p = j["results"] ?: j
         val songs = p["tracks"].arr.mapNotNull { parseSong(it) }
         val listed = p["track_count"].num?.toInt() ?: 0
-        if (listed > songs.size) BridgeNet.log("audiomack", "playlist: ${songs.size} songs answered of the $listed it lists")
+        // A short list read as the whole would make the engine treat the missing songs as removed: stop instead.
+        if (listed > songs.size) {
+            BridgeNet.log("audiomack", "playlist: ${songs.size} songs answered of the $listed it lists")
+            throw BridgeException("Audiomack: only ${songs.size} of the playlist's $listed songs were answered")
+        }
         return songs
     }
 

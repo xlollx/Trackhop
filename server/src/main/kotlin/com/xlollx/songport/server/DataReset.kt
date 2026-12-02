@@ -34,13 +34,16 @@ internal object DataReset {
         val real = runCatching { dir.canonicalFile.toPath() }.getOrNull() ?: return "The data folder cannot be read."
         if (!Files.isDirectory(real)) return "There is no data folder to delete."
         val homePath = runCatching { home.canonicalFile.toPath() }.getOrNull()
-        val unsafe = real.nameCount < 2 || real.root == real || (homePath != null && (real == homePath || homePath.startsWith(real)))
-        if (unsafe) return "The data folder is ${real}, which is too broad to delete: Trackhop only empties a folder of its own."
+        if (tooBroad(real, homePath)) return "The data folder is ${real}, which is too broad to delete: Trackhop only empties a folder of its own."
         val named = real.any { it.toString().let { n -> n.equals("trackhop", true) || n.equals("songport", true) } } || real.toString() == "/data"
         if (!named) return "The data folder ($real) is not named for Trackhop, so Trackhop will not empty it: delete its files by hand."
         if (MARKERS.none { Files.exists(real.resolve(it), java.nio.file.LinkOption.NOFOLLOW_LINKS) }) return "$real does not look like Trackhop's data (no store.json there): nothing was deleted."
         return null
     }
+
+    /** A folder too broad to empty: the root, a top-level one (but /data, the Docker image's own volume), or the home folder or above it. */
+    internal fun tooBroad(real: Path, homePath: Path?): Boolean =
+        (real.nameCount < 2 && real.toString() != "/data") || real.root == real || (homePath != null && (real == homePath || homePath.startsWith(real)))
 
     /**
      * Empties [dir] (the folder itself stays), links removed as links and never followed. Returns how

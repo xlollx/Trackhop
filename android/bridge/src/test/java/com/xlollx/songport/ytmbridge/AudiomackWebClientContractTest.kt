@@ -164,6 +164,11 @@ class AudiomackWebClientContractTest {
         assertEquals("/v1/playlist/listener/road-trip", call(2).requestUrl!!.encodedPath)
     }
 
+    @Test fun aPlaylistThatAnswersFewerSongsThanItListsIsNotReadAsWhole() {
+        BridgeMock.answer("""{"results":{"id":7001,"track_count":3,"tracks":[${song(9001, "One")}]}}""")
+        try { c.tracks("someone/a-list"); fail("a short list was returned as the whole") } catch (e: BridgeException) { assertTrue(e.message!!, e.message!!.contains("1 of")) }
+    }
+
     @Test fun aPlaylistNamedByItsLinkIsReadWithoutAListing() {
         BridgeMock.answer("""{"results":{"id":7001,"track_count":1,"tracks":[${song(9001, "One")}]}}""")
         assertEquals(listOf("9001"), c.tracks("someone/a-list").map { it.id })

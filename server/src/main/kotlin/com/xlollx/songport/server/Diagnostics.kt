@@ -73,7 +73,7 @@ object Diagnostics {
 
     /** The addresses of the user's own servers (Navidrome, Jellyfin, Plex…), hidden wherever they appear. */
     private fun servers(env: ServerEnv): List<String> =
-        Providers.all().mapNotNull { p -> runCatching { env.tokens.get(p.id)?.extra?.get("url") }.getOrNull() } +
+        Providers.all().flatMap { p -> runCatching { com.xlollx.songport.providers.CredentialsProvider.addressesOf(env.tokens.get(p.id)?.extra) }.getOrDefault(emptyList()) } +
             // The notification channels' servers too: a failed send logs their host name.
             runCatching { com.xlollx.songport.notify.Notify.channels(env).flatMap { it.addresses() } }.getOrDefault(emptyList())
 
