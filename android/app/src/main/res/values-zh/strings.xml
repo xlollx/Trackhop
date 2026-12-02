@@ -918,6 +918,16 @@
         <item quantity="one">你的播放列表中有 %1$d 首曲目已无法播放。点按即可替换。</item>
         <item quantity="other">你的播放列表中有 %1$d 首曲目已无法播放。点按即可替换。</item>
     </plurals>
+    <string name="notif_wanted_title">你的服务器缺少新歌曲</string>
+    <plurals name="notif_wanted_text">
+        <item quantity="one">%2$s 缺少 %1$d 首新歌曲。点按查看。</item>
+        <item quantity="other">%2$s 缺少 %1$d 首新歌曲。点按查看。</item>
+    </plurals>
+    <string name="tools_wanted_only_sync">仅限：%1$s</string>
+    <string name="tools_wanted_all_syncs">所有同步</string>
+    <string name="review_open_wanted">在“我的服务器缺少”中打开这 %1$d 首</string>
+    <string name="settings_notify_wanted">我的服务器缺少的新歌曲</string>
+    <string name="settings_notify_wanted_desc">当计划同步向“我的服务器缺少”列表添加新歌曲时。需要上方的通知。</string>
     <string name="services_group_streaming">流媒体</string>
     <string name="services_group_servers">你的服务器</string>
     <string name="services_group_other">其他</string>

@@ -917,6 +917,16 @@
         <item quantity="one">플레이리스트의 곡 %1$d개를 더 이상 재생할 수 없습니다. 탭하여 교체하세요.</item>
         <item quantity="other">플레이리스트의 곡 %1$d개를 더 이상 재생할 수 없습니다. 탭하여 교체하세요.</item>
     </plurals>
+    <string name="notif_wanted_title">내 서버에 없는 새 곡이 있어요</string>
+    <plurals name="notif_wanted_text">
+        <item quantity="one">%2$s에 없는 새 곡이 %1$d곡 있어요. 눌러서 확인하세요.</item>
+        <item quantity="other">%2$s에 없는 새 곡이 %1$d곡 있어요. 눌러서 확인하세요.</item>
+    </plurals>
+    <string name="tools_wanted_only_sync">이것만: %1$s</string>
+    <string name="tools_wanted_all_syncs">모든 동기화</string>
+    <string name="review_open_wanted">%1$d곡을 ‘내 서버에 없는 곡’에서 열기</string>
+    <string name="settings_notify_wanted">내 서버에 없는 새 곡</string>
+    <string name="settings_notify_wanted_desc">예약된 동기화가 ‘내 서버에 없는 곡’ 목록에 새 곡을 추가할 때. 위의 알림이 필요해요.</string>
     <string name="services_group_streaming">스트리밍</string>
     <string name="services_group_servers">내 서버</string>
     <string name="services_group_other">기타</string>

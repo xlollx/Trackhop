@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
@@ -237,6 +238,7 @@ private fun iconOf(kind: String): ImageVector = when (kind) {
     "failed" -> Icons.Filled.Error
     "review" -> Icons.Filled.RateReview
     "unplayable" -> Icons.Filled.MusicOff
+    "wanted" -> Icons.Filled.Checklist
     "alerts" -> Icons.Filled.Person
     "concert" -> Icons.Filled.Event
     "record" -> Icons.Filled.Album

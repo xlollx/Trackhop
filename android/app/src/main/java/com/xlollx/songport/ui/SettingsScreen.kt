@@ -2,6 +2,7 @@ package com.xlollx.songport.ui
 
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material.icons.filled.Campaign
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Upgrade
 import androidx.compose.material.icons.filled.GridView
@@ -300,6 +301,9 @@ fun SettingsScreen(
         PrefSection(stringResource(R.string.settings_section_notifications), accent = JobColor.ORANGE) {
             PrefSwitch(Icons.Filled.Notifications, stringResource(R.string.settings_notifications), stringResource(R.string.settings_notifications_summary), settings.notifyOnSync, help = { HelpButton(Helps.notifications) }) { v ->
                 store.updateSettings { it.copy(notifyOnSync = v) }
+            }
+            if (settings.notifyOnSync) PrefSwitch(Icons.Filled.Checklist, stringResource(R.string.settings_notify_wanted), stringResource(R.string.settings_notify_wanted_desc), settings.notifyWanted) { v ->
+                store.updateSettings { it.copy(notifyWanted = v) }
             }
             // Telegram, ntfy, Discord…: the same channels as Docker and Desktop (core's Notify).
             var channelsOpen by rememberSaveable { mutableStateOf(false) }

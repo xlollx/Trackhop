@@ -954,6 +954,16 @@
         <item quantity="one">%1$d трек в ваших плейлистах больше не воспроизводится. Нажмите, чтобы заменить.</item>
         <item quantity="other">%1$d треков в ваших плейлистах больше не воспроизводятся. Нажмите, чтобы заменить.</item>
     </plurals>
+    <string name="notif_wanted_title">На вашем сервере появились недостающие треки</string>
+    <plurals name="notif_wanted_text">
+        <item quantity="one">На %2$s не хватает %1$d нового трека. Нажмите, чтобы посмотреть.</item>
+        <item quantity="other">На %2$s не хватает новых треков: %1$d. Нажмите, чтобы посмотреть.</item>
+    </plurals>
+    <string name="tools_wanted_only_sync">Только: %1$s</string>
+    <string name="tools_wanted_all_syncs">Все синхронизации</string>
+    <string name="review_open_wanted">Открыть %1$d в «Нет на моём сервере»</string>
+    <string name="settings_notify_wanted">Новые треки, которых нет на моём сервере</string>
+    <string name="settings_notify_wanted_desc">Когда плановая синхронизация добавляет новые треки в список «Нет на моём сервере». Нужны уведомления выше.</string>
     <string name="services_group_streaming">Стриминг</string>
     <string name="services_group_servers">Ваш сервер</string>
     <string name="services_group_other">Другое</string>

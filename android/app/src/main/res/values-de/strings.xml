@@ -930,6 +930,16 @@
         <item quantity="one">%1$d Titel in deinen Playlists kann nicht mehr abgespielt werden. Tippen zum Ersetzen.</item>
         <item quantity="other">%1$d Titel in deinen Playlists können nicht mehr abgespielt werden. Tippen zum Ersetzen.</item>
     </plurals>
+    <string name="notif_wanted_title">Neue Titel fehlen auf deinem Server</string>
+    <plurals name="notif_wanted_text">
+        <item quantity="one">%1$d neuer Titel fehlt auf %2$s. Tippe, um ihn zu sehen.</item>
+        <item quantity="other">%1$d neue Titel fehlen auf %2$s. Tippe, um sie zu sehen.</item>
+    </plurals>
+    <string name="tools_wanted_only_sync">Nur: %1$s</string>
+    <string name="tools_wanted_all_syncs">Alle Syncs</string>
+    <string name="review_open_wanted">Die %1$d unter „Fehlt auf meinem Server“ öffnen</string>
+    <string name="settings_notify_wanted">Neue Titel fehlen auf meinem Server</string>
+    <string name="settings_notify_wanted_desc">Wenn ein geplanter Sync neue Titel zur Liste „Fehlt auf meinem Server“ hinzufügt. Braucht die Benachrichtigungen oben.</string>
     <string name="services_group_streaming">Streaming</string>
     <string name="services_group_servers">Eigener Server</string>
     <string name="services_group_other">Sonstiges</string>

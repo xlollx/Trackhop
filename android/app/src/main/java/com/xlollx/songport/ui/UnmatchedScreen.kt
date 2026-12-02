@@ -103,7 +103,7 @@ import kotlinx.coroutines.withContext
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onClose: () -> Unit) {
+fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted: ((syncId: String) -> Unit)? = null, onClose: () -> Unit) {
     val ctx = LocalContext.current
     val store = remember { Store.get(ctx) }
     val data by store.state.collectAsState()
@@ -296,6 +296,10 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onClose:
                         val everywhere = remember(data.jobs, data.reports, data.toFixLater) { com.xlollx.songport.sync.ToFix.count(data) }
                         if (onAllToFix != null && everywhere > 0 && com.xlollx.songport.Features.v2(data.settings)) {
                             TextButton(onClick = onAllToFix, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.to_fix_open_all, everywhere)) }
+                        }
+                        // The not found of a sync to the user's own server are its "Missing on my server" list: opened on this sync.
+                        if (onWanted != null && job != null && tracks.isNotEmpty() && com.xlollx.songport.sync.Wanted.isServer(job.target.provider)) {
+                            TextButton(onClick = { onWanted(job.id) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.review_open_wanted, tracks.size)) }
                         }
                     }
                 }

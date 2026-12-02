@@ -18,6 +18,8 @@ import java.util.concurrent.TimeUnit
 @Serializable
 data class Settings(
     val notifyOnSync: Boolean = true,
+    /** "N new songs missing on <server>" after a scheduled run grows the Missing on my server list (needs [notifyOnSync] too). */
+    val notifyWanted: Boolean = true,
     /** Strumenti per chi sviluppa o segnala: log delle connessioni, rapporto tecnico, cattura traffico. */
     val developerOptions: Boolean = false,
     /** Commands from automation apps (Tasker, MacroDroid…) and the end-of-sync event: off until turned on. */

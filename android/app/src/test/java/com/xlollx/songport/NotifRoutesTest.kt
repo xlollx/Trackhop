@@ -45,6 +45,11 @@ class NotifRoutesTest {
         assertEquals(NotifRoute(MainActivity.TAB_TOOLS, unplayable = true), tap(MainActivity.legacyTarget(MainActivity.TOOL_UNPLAYABLE)!!))
     }
 
+    @Test fun missingSongsOpenTheListOnTheirSyncOrAll() {
+        assertEquals(NotifRoute(MainActivity.TAB_TOOLS, wanted = "a"), tap(NotifTarget.Wanted("a")))
+        assertEquals(NotifRoute(MainActivity.TAB_TOOLS, wanted = ""), tap(NotifTarget.Wanted(null)))
+    }
+
     @Test fun aFinishedOrFailedSyncOpensItsCard() {
         assertEquals(NotifRoute(MainActivity.TAB_SYNCS, focusJob = "a"), tap(NotifRoutes.forResult(d, plain, report("a"))))
         assertEquals(NotifRoute(MainActivity.TAB_SYNCS, focusJob = "a"), tap(NotifRoutes.forResult(d, plain, report("a", ok = false))))

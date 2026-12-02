@@ -277,6 +277,16 @@ class WebTest {
         assertFalse(env.store.cachedMiss("csv", "b", "subsonic"))
     }
 
+    @Test fun theNotFoundOfASyncToMyServerOpensItsMissingList() {
+        fun t(id: String) = com.xlollx.songport.model.Track(id, id, listOf("Band"))
+        val src = com.xlollx.songport.model.PlaylistRef("csv", "Lib", "Lib")
+        env.store.upsertJob(com.xlollx.songport.model.SyncJob("toserver", "toserver", src, com.xlollx.songport.model.PlaylistRef("subsonic", "p", "p")))
+        env.store.upsertJob(com.xlollx.songport.model.SyncJob("tofile", "tofile", src, com.xlollx.songport.model.PlaylistRef("csv", "p", "p")))
+        for (id in listOf("toserver", "tofile")) env.store.addReport(com.xlollx.songport.model.SyncReport("r-$id", id, id, 1, 0, unmatched = listOf("Band – a"), unmatchedTracks = listOf(t("a"))))
+        assertTrue(get("/syncs/toserver").body().contains("""href="/tools/wanted?sync=toserver""""))
+        assertFalse(get("/syncs/tofile").body().contains("/tools/wanted?sync="))
+    }
+
     @Test fun thePageNamesColoursTagsStarsAndFilters() {
         fun job(id: String) = com.xlollx.songport.model.SyncJob(id, id, com.xlollx.songport.model.PlaylistRef("subsonic", id, id), com.xlollx.songport.model.PlaylistRef("csv", id, id))
         listOf("one", "two", "three").forEach { env.store.upsertJob(job(it)) }

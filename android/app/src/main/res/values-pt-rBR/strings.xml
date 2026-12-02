@@ -930,6 +930,16 @@
         <item quantity="one">%1$d faixa das suas playlists não toca mais. Toque para substituir.</item>
         <item quantity="other">%1$d faixas das suas playlists não tocam mais. Toque para substituir.</item>
     </plurals>
+    <string name="notif_wanted_title">Músicas novas faltando no seu servidor</string>
+    <plurals name="notif_wanted_text">
+        <item quantity="one">%1$d música nova falta em %2$s. Toque para ver.</item>
+        <item quantity="other">%1$d músicas novas faltam em %2$s. Toque para ver.</item>
+    </plurals>
+    <string name="tools_wanted_only_sync">Somente: %1$s</string>
+    <string name="tools_wanted_all_syncs">Todas as sincronizações</string>
+    <string name="review_open_wanted">Abrir as %1$d em Faltam no meu servidor</string>
+    <string name="settings_notify_wanted">Músicas novas faltando no meu servidor</string>
+    <string name="settings_notify_wanted_desc">Quando uma sincronização agendada adiciona músicas novas à lista Faltam no meu servidor. Precisa das notificações acima.</string>
     <string name="services_group_streaming">Streaming</string>
     <string name="services_group_servers">Seu servidor</string>
     <string name="services_group_other">Outros</string>
