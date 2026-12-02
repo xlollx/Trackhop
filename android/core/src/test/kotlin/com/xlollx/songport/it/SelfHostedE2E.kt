@@ -83,8 +83,11 @@ class SelfHostedE2E(private val server: LiveServer) : LiveServersIT.Harness() {
     }
 
     /**
-     * An M3U of paths: two files with no tags at all and two tagged ones, all four found by the file
-     * (the engine asks for the file's name), and a second run does nothing.
+     * An M3U of paths: two files with no tags at all and two tagged ones; a second run does nothing.
+     * Jellyfin finds all four (it reports the real path of the files). Not the untagged ones elsewhere:
+     * Navidrome names them "[Unknown Artist]/[Unknown Album]/01 Hit The Lights.mp3" in its answers, whatever
+     * their folders are, so the tail of the path (PathMatch) differs from the playlist file's "Untagged/Nameless
+     * Album/01 Hit The Lights.mp3"; Gonic's search does not return untagged files at all.
      */
     @Test fun matchesByPath() = runBlocking {
         needExtra()
@@ -101,14 +104,16 @@ class SelfHostedE2E(private val server: LiveServer) : LiveServersIT.Harness() {
         val first = engine.run(j)
         val why = "error=${first.error} notes=${first.notes} unmatched=${first.unmatched} review=${first.reviewTracks.size}"
         assertEquals(why, null, first.error)
-        assertEquals(why, 4, first.added)
-        assertEquals(why, 0, first.unmatched.size)
+        val untaggedFound = server.key == "JELLYFIN"
+        val expectedAdded = if (untaggedFound) 4 else 2
+        assertEquals(why, expectedAdded, first.added)
+        assertEquals(why, 4 - expectedAdded, first.unmatched.size)
         val target = ctx.store.job(j.id)!!.target.playlistId!!
         if (pre == null) keep(p, target)
         val listed = p.tracks(ctx, target)
         val text = listed.map { "${it.title} ${it.path.orEmpty()}" }
-        assertEquals(text.toString(), 4, listed.size)
-        listOf("Hit The Lights", "Fade To Black", "Battery", "Café Noir").forEach { w ->
+        assertEquals(text.toString(), expectedAdded, listed.size)
+        (listOf("Battery", "Café Noir") + if (untaggedFound) listOf("Hit The Lights", "Fade To Black") else emptyList()).forEach { w ->
             assertTrue("$server: $w in the target: $text", text.any { it.contains(w, ignoreCase = true) })
         }
         val again = engine.run(ctx.store.job(j.id)!!)
@@ -180,7 +185,8 @@ class SelfHostedE2E(private val server: LiveServer) : LiveServersIT.Harness() {
         // The library changes: every file converted to FLAC next to the MP3, which goes.
         for (n in songs) {
             val mp3 = File(bulk, "$n Bulk Song $n.mp3")
-            ffmpeg("-i", mp3.path, "-map_metadata", "0", "-c:a", "flac", File(bulk, "$n Bulk Song $n.flac").path)
+            // Another album: Navidrome keeps a song's id when only its file changes (same tags), the album makes it a new one.
+            ffmpeg("-i", mp3.path, "-map_metadata", "0", "-metadata", "album=Bulk Album Remastered", "-c:a", "flac", File(bulk, "$n Bulk Song $n.flac").path)
             assertTrue(mp3.delete())
         }
         val scanned = System.currentTimeMillis()
@@ -193,6 +199,7 @@ class SelfHostedE2E(private val server: LiveServer) : LiveServersIT.Harness() {
             if (left < 12) break
         }
         println("$server: after the scan the playlist lists $left of 24 (library scanned since $scanned: ${p.lastScan(ctx)})")
+        println("$server: old ids ${oldIds.take(2)}, new id of song 1: ${song(p, "Bulk Band", "Bulk Song 01").id}")
         assertTrue("$server: the playlist keeps its entries although their files are gone ($left)", left < 12)
 
         var r = engine.run(ctx.store.job(j.id)!!)
