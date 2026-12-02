@@ -43,7 +43,7 @@ internal object DataReset {
 
     /** A folder too broad to empty: the root, a top-level one (but /data, the Docker image's own volume), or the home folder or above it. */
     internal fun tooBroad(real: Path, homePath: Path?): Boolean =
-        (real.nameCount < 2 && real.toString() != "/data") || real.root == real || (homePath != null && (real == homePath || homePath.startsWith(real)))
+        (real.nameCount < 2 && real != real.fileSystem.getPath("/data")) || real.root == real || (homePath != null && (real == homePath || homePath.startsWith(real)))
 
     /**
      * Empties [dir] (the folder itself stays), links removed as links and never followed. Returns how
