@@ -110,7 +110,8 @@ fun PrefSection(
             Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(containerColor = if (!look.isDefault) themedContainer(base) else color?.let { lerp(base, it, if (dark) 0.10f else 0.05f) } ?: base),
-            elevation = CardDefaults.cardElevation(defaultElevation = if (dark) 0.dp else 1.dp),
+            // No shadow under a clear card (the style's material): it would show through as a dark frame.
+            elevation = CardDefaults.cardElevation(defaultElevation = if (dark || look.spec.material != Material.NONE) 0.dp else 1.dp),
         ) {
             CompositionLocalProvider(LocalPrefAccent provides color) {
                 val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
