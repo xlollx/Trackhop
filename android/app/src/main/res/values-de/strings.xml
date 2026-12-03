@@ -3608,6 +3608,8 @@
     <string name="card_compat_your_name">Dein Name</string>
     <string name="card_compat_their_name">Name der anderen Person</string>
     <string name="card_compat_names_note">Optional. Die Namen bleiben auf diesem Handy: Sie erscheinen nur auf dem Bild.</string>
+    <string name="editor_copy_cover">Cover übernehmen</string>
+    <string name="editor_copy_cover_desc">Das Bild der Quell-Playlist wird auf %1$s gesetzt, wenn die Sync die Playlist anlegt und wenn die Quelle es ändert.</string>
     <string name="editor_copy_ratings">Sternbewertungen übernehmen</string>
     <string name="editor_copy_ratings_desc">In iTunes bewertete Songs und Alben erhalten auf %1$s dieselben Sterne. Nicht bewertete bleiben, wie sie sind.</string>
     <string name="editor_copy_computed_ratings">Auch vom Album abgeleitete Sterne kopieren</string>
@@ -4161,4 +4163,13 @@
     <string name="style_scope_app">App</string>
     <string name="style_scope_widgets">Widgets</string>
     <string name="style_apply">Übernehmen</string>
+    <string name="apple_session_expired">%1$s: Apple hat deine Anmeldung abgelehnt: Die Sitzung ist abgelaufen. Melde dich unter Konten erneut an.</string>
+    <string name="apple_dev_token_expired">%1$s: Dein Entwickler-Token ist am %2$s abgelaufen. Deine Anmeldung bleibt erhalten: Gib unter Konten, Apple Music, Einrichten ein neues Entwickler-Token ein.</string>
+    <string name="apple_dev_token_refused">%1$s: Apple hat dein Entwickler-Token abgelehnt (401). Deine Anmeldung bleibt erhalten: Prüfe das Token oder gib unter Konten, Apple Music, Einrichten ein neues ein.</string>
+    <string name="auth_other_account">%1$s: Das ist ein anderes Konto (%2$s), nicht das, mit dem dieser Connector angemeldet war. Nichts wurde geändert: Um es zu nutzen, füge es als weiteres %1$s-Konto hinzu.</string>
+    <string name="loopback_done_title">Fertig</string>
+    <string name="loopback_done_text">Du kannst diesen Tab schließen und zu %1$s zurückkehren.</string>
+    <string name="loopback_failed_title">Anmeldung fehlgeschlagen</string>
+    <string name="loopback_failed_text">Kehre zu %1$s zurück und versuche es erneut.</string>
+    <string name="web_auth_open_browser">Im Browser öffnen</string>
 </resources>

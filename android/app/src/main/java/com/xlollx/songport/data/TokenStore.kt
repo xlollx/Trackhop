@@ -50,11 +50,34 @@ class TokenStore(context: Context) : TokenVault {
                     context, "tokens", key,
                     EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
                     EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
-                )
+                ).also { enc -> runCatching { adoptPlain(context, enc) } }
             },
-            plain = { context.getSharedPreferences("tokens_plain", Context.MODE_PRIVATE) },
+            plain = { context.getSharedPreferences(PLAIN, Context.MODE_PRIVATE) },
             said = { Diagnostics.log(context, "tokens", "the secure storage could not be opened ($it): the saved sign-ins cannot be read until the app is opened again, the services show as not connected") },
         )
+
+        /**
+         * A sign-in made while the Keystore did not answer went to the plain file: once the encrypted
+         * store opens again, it is moved there (it is the newer one) and the plain file deleted, so no
+         * token stays on the phone unencrypted and unread.
+         */
+        private fun adoptPlain(context: Context, into: SharedPreferences) {
+            if (!java.io.File(java.io.File(context.applicationInfo.dataDir, "shared_prefs"), "$PLAIN.xml").exists()) return
+            val plain = context.getSharedPreferences(PLAIN, Context.MODE_PRIVATE)
+            val n = moveStrings(plain, into)
+            context.deleteSharedPreferences(PLAIN)
+            runCatching { Diagnostics.log(context, "tokens", "the secure storage opens again: $n sign-ins kept unencrypted meanwhile moved into it, the plain file deleted") }
+        }
+
+        /** Copies the string values of [from] into [into] (overwriting) and empties [from]; how many. */
+        internal fun moveStrings(from: SharedPreferences, into: SharedPreferences): Int {
+            val values = from.all.filterValues { it is String }
+            if (values.isNotEmpty()) into.edit().apply { values.forEach { (k, v) -> putString(k, v as String) } }.commit()
+            from.edit().clear().commit()
+            return values.size
+        }
+
+        private const val PLAIN = "tokens_plain"
 
         /**
          * [value] saved under [providerId] (null: taken away), on the disk before this returns

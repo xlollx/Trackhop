@@ -117,6 +117,27 @@ class SettingsTest {
             post("action=theme&theme=system")
             assertFalse(get("/").contains("data-theme"))
 
+            // The style: Default wears nothing; the others a data-style on <html>, kept, with the options.
+            fun style(form: String) = post("action=style&$form")
+            assertEquals(303, style("style=satin&texture=on").statusCode())
+            assertTrue(get("/").contains("""<html lang="en" data-style="satin" data-fill="off">"""))
+            assertTrue(get("/settings").contains("""value="satin" checked"""))
+            style("style=walnut&fill=on")
+            assertTrue(get("/").contains("""data-style="walnut" data-material="off" data-fill="on""""))
+            style("style=nonsense")
+            assertTrue(get("/").contains("""data-style="walnut""""))
+            val css = get("/style.css")
+            for (s in listOf("classic", "satin", "vinyl", "walnut")) {
+                assertTrue(s, css.contains("html[data-style=$s][data-style]{"))
+                assertTrue(s, css.contains("html[data-style=$s][data-style][data-theme=dark]{"))
+            }
+            style("style=default&texture=on&fill=on")
+            assertFalse(get("/").contains("data-style"))
+            assertFalse(get("/").contains("data-fill"))
+            style("style=default&texture=on")
+            assertTrue(get("/").contains("""data-fill="off""""))
+            style("style=default&texture=on&fill=on")
+
             // The home page's column: left by default, on the right, only some cards, or none.
             assertTrue(get("/").contains("""<div class="dash"><div class="dash-main">"""))
             assertTrue(get("/").contains("Last two weeks"))

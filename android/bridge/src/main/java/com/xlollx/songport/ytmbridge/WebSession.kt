@@ -39,7 +39,7 @@ class WebSession private constructor(private val name: String, private val domai
         cached ?: open(ctx.applicationContext).also { cached = it }
     }
 
-    private fun open(ctx: Context): SharedPreferences = try {
+    private fun open(ctx: Context): SharedPreferences = PlainFallback.open(ctx, fileName, name) {
         // One master key per service, whatever the account: the files differ, the key is shared.
         val key = MasterKey.Builder(ctx, "${name}_bridge_master").setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
         EncryptedSharedPreferences.create(
@@ -47,8 +47,6 @@ class WebSession private constructor(private val name: String, private val domai
             EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
             EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
         )
-    } catch (e: Exception) {
-        ctx.getSharedPreferences("${fileName}_plain", Context.MODE_PRIVATE)
     }
 
     fun cookies(ctx: Context): String? = prefs(ctx).getString("cookies", null)
@@ -86,10 +84,20 @@ class WebSession private constructor(private val name: String, private val domai
         SessionTransfer.write(prefs(ctx), values)
     }
 
-    /** Forgets the session here and the service's cookies in its WebView jar (other services keep theirs). */
+    /** The values kept now, to [putBack] when a session tried in their place is refused. */
+    fun snapshot(ctx: Context): Map<String, Any?> = HashMap(prefs(ctx).all)
+
+    /** Puts back what [snapshot] gave, in place of what is kept now; nothing for an empty one. */
+    fun putBack(ctx: Context, values: Map<String, Any?>) {
+        if (values.isEmpty()) return
+        prefs(ctx).edit().clear().commit()
+        SessionTransfer.write(prefs(ctx), values)
+    }
+
     /** Forgets what was kept (the session's values), leaving the cookie jar as it is. */
     fun forgetStored(ctx: Context) { prefs(ctx).edit().clear().apply() }
 
+    /** Forgets the session here and the service's cookies in its WebView jar (other services keep theirs). */
     fun clear(ctx: Context) {
         prefs(ctx).edit().clear().apply()
         clearCookies()

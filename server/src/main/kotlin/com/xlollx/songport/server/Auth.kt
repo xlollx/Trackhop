@@ -45,13 +45,27 @@ class Auth(private val env: ServerEnv) {
             throw IllegalStateException(params["error_description"] ?: it)
         }
         val state = params["state"]
+        val now = System.currentTimeMillis()
+        pending.entries.removeIf { now - it.value.at > TTL_MS }
         val entry = if (state != null) pending.remove(state) ?: throw IllegalStateException(env.text("auth_state_mismatch"))
-        // Deezer's implicit flow does not always send the state back: the latest sign-in started is the one.
-        else pending.entries.maxByOrNull { it.value.at }?.let { pending.remove(it.key) } ?: throw IllegalStateException(env.text("auth_no_pending"))
+        else stateless()
         val provider = com.xlollx.songport.providers.Providers.byId(entry.providerId) ?: throw IllegalStateException("unknown connector ${entry.providerId}")
         val extra = if (provider is DeezerProvider) emptyMap() else mapOf(OAuthProvider.PARAM_REDIRECT_URI to env.redirectUri)
         provider.completeAuth(env, params + extra, entry.verifier)
         return provider
+    }
+
+    /**
+     * A sign-in that came back without its state: only Deezer's implicit flow may (Deezer does not
+     * always send it back), and only when its sign-in is the one waiting. Any other (a page that
+     * makes the browser load /callback with a token of its own while a sign-in waits) is refused:
+     * there is no code exchange to make it fail later, as PKCE does for the others.
+     */
+    private fun stateless(): Pending {
+        val open = pending.entries.toList()
+        val only = open.singleOrNull() ?: throw IllegalStateException(env.text(if (open.isEmpty()) "auth_no_pending" else "auth_state_mismatch"))
+        if (com.xlollx.songport.providers.Providers.byId(only.value.providerId) !is DeezerProvider) throw IllegalStateException(env.text("auth_state_mismatch"))
+        return pending.remove(only.key) ?: throw IllegalStateException(env.text("auth_no_pending"))
     }
 
     private fun random(bytes: Int): String {

@@ -103,6 +103,44 @@ jobs:
             echo EOF
           } >> "$GITHUB_OUTPUT"
 
+      - name: Image to try
+        # amd64 only, into this runner's Docker: started below, before any image is pushed.
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: server/Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: trackhop:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Image starts and answers
+        # On a data folder that belongs to root (a fresh bind mount): /health within a minute, the
+        # image's HEALTHCHECK healthy, /data given to the server's user, the command line, a stop
+        # under 10 s with the data saved, and a second start on the same folder.
+        run: |
+          data=$(mktemp -d) && sudo chown root:root "$data"
+          up() {
+            docker run -d --name trackhop-ci -p 8080:8080 --health-interval 2s --health-start-period 0s -v "$data:/data" trackhop:ci
+            for i in $(seq 1 60); do curl -sf http://127.0.0.1:8080/health > /dev/null && break; sleep 1; done
+            test "$(curl -sf http://127.0.0.1:8080/health)" = ok || { docker logs trackhop-ci; exit 1; }
+          }
+          up
+          for i in $(seq 1 30); do [ "$(docker inspect -f '{{.State.Health.Status}}' trackhop-ci)" = healthy ] && break; sleep 2; done
+          test "$(docker inspect -f '{{.State.Health.Status}}' trackhop-ci)" = healthy || { docker inspect -f '{{json .State.Health}}' trackhop-ci; exit 1; }
+          test "$(sudo stat -c %u "$data")" != 0
+          docker exec trackhop-ci trackhop status | tee cli.txt
+          grep -q "0 syncs" cli.txt
+          start=$(date +%s)
+          docker stop -t 10 trackhop-ci
+          test $(( $(date +%s) - start )) -lt 10
+          sudo test -s "$data/store.json"
+          docker rm trackhop-ci
+          up
+          docker logs trackhop-ci | tail -n 20
+          docker rm -f trackhop-ci
+
       - name: Image
         uses: docker/build-push-action@v7
         with:

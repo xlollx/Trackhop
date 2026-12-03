@@ -37,17 +37,17 @@ object WebReset {
     @android.annotation.SuppressLint("RequiresFeature") // a slot exists only where profiles are supported
     fun forgetStorage(session: WebSession): Int {
         val origins = storageOrigins(session.sites)
-        runCatching {
-            Handler(Looper.getMainLooper()).post {
-                runCatching {
-                    val storage: WebStorage? = if (session.slot.isEmpty()) WebStorage.getInstance()
-                    else if (Slots.supported()) ProfileStore.getInstance().getProfile(Slots.profileName(session.serviceName, session.slot))?.webStorage
-                    else null
-                    if (storage == null) BridgeNet.log(session.serviceName, "start over: no storage for account ${session.slot}, cookies only")
-                    storage?.let { s -> origins.forEach(s::deleteOrigin) }
-                }
+        val forget = {
+            runCatching {
+                val storage: WebStorage? = if (session.slot.isEmpty()) WebStorage.getInstance()
+                else if (Slots.supported()) ProfileStore.getInstance().getProfile(Slots.profileName(session.serviceName, session.slot))?.webStorage
+                else null
+                if (storage == null) BridgeNet.log(session.serviceName, "start over: no storage for account ${session.slot}, cookies only")
+                storage?.let { s -> origins.forEach(s::deleteOrigin) }
             }
         }
+        // On the main thread already (a sign-in about to load its page): at once, before the page loads.
+        if (Looper.myLooper() == Looper.getMainLooper()) forget() else runCatching { Handler(Looper.getMainLooper()).post { forget() } }
         return origins.size
     }
 }

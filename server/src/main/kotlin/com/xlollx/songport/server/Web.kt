@@ -33,9 +33,25 @@ import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.util.Base64
 import java.util.UUID
-import java.util.concurrent.Executors
 
 /** A page this person's permissions on a shared server leave out (Permissions.kt). */
+/**
+ * The threads that answer the pages: up to [max] at once (a page that waits for a slow service holds
+ * one), the rest queued; idle ones end after a minute. It was 8 fixed: a few slow pages and every
+ * other one, /health too, waited.
+ */
+internal fun pagesExecutor(max: Int): java.util.concurrent.ExecutorService =
+    java.util.concurrent.ThreadPoolExecutor(max, max, 60, java.util.concurrent.TimeUnit.SECONDS, java.util.concurrent.LinkedBlockingQueue())
+        .apply { allowCoreThreadTimeOut(true) }
+
+/**
+ * "The server's time: 14:05 (Europe/Rome)": the clock the schedules run on. In Docker without TZ it
+ * is UTC, and a sync set for 07:30 would run at another hour than the person meant.
+ */
+internal fun serverClock(now: java.time.ZonedDateTime = java.time.ZonedDateTime.now()): String =
+    "The server's time: ${now.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))} (${now.zone.id})" +
+        if (now.offset.totalSeconds == 0 && now.zone.normalized() is java.time.ZoneOffset) ". Another zone? Set TZ in the container (docs: Docker › Settings)." else ""
+
 internal const val NOT_ALLOWED = """<div class="card"><p>This is not turned on for you on this server: ask its admin, on the Users page.</p><p><a href="/">Back</a></p></div>"""
 
 /** The largest request body accepted: a playlist file is far smaller. */
@@ -106,7 +122,7 @@ class Web(
         val address = if (loopbackOnly) InetSocketAddress(InetAddress.getLoopbackAddress(), port) else InetSocketAddress(port)
         val server = HttpServer.create(address, 0)
         if (loopbackOnly) server.address.port.let { p -> localHosts = setOf("127.0.0.1:$p", "localhost:$p") }
-        server.executor = Executors.newFixedThreadPool(8)
+        server.executor = pagesExecutor(32)
         server.createContext("/", handler())
         server.start()
         env.log("web", "listening on port ${server.address.port}, reachable as ${env.baseUrl}")
@@ -154,7 +170,10 @@ class Web(
         localHosts?.let { hosts ->
             if (ex.requestHeaders.getFirst("Host")?.lowercase() !in hosts) return send(ex, 403, "Unknown host", "text/plain")
         }
-        if (path == listOf("health")) return send(ex, 200, "ok", "text/plain")
+        // "ok" as always; 503 only when the minute loop has stopped turning (Runner.lastTick): the
+        // pages still answer, but nothing scheduled would run until a restart.
+        if (path == listOf("health")) return if (runner.schedulerHealthy()) send(ex, 200, "ok", "text/plain")
+            else send(ex, 503, "scheduler stalled: no turn of the minute loop since ${runner.lastTick?.let { java.time.Instant.ofEpochMilli(it) }}", "text/plain")
         // The installable app's manifest, icons and service worker (Pwa.kt): nothing private, and the
         // browser fetches them on its own, without the password.
         if (path.size == 1 && path[0] in Pwa.files && ex.requestMethod.uppercase() == "GET") {
@@ -193,6 +212,7 @@ class Web(
         val form = parts?.fields ?: raw.toMap()
         val r = Req(ex, method, path, parseForm(ex.requestURI.rawQuery ?: ""), form, parts?.files.orEmpty(), raw)
         currentPath.set(path.joinToString("/"))
+        Look.current.set(Look.style(env))
         when {
             path.isEmpty() -> home(r)
             path == listOf("style.css") -> send(ex, 200, Html.CSS, "text/css")
@@ -227,14 +247,22 @@ class Web(
         }
     }
 
+    /** Wrong passwords, per client and account, with a wait that grows (LoginLimit.kt, #17). */
+    private val failures = LoginLimit()
+
     private fun authorized(ex: HttpExchange): Boolean {
         val pw = password ?: return true
         val header = ex.requestHeaders.getFirst("Authorization") ?: return false
         if (!header.startsWith("Basic ")) return false
+        val client = ClientAddress.of(ex)
+        val account = user.orEmpty()
+        if (failures.waitMs(client, account) > 0) return false
         val decoded = runCatching { String(Base64.getDecoder().decode(header.substring(6)), StandardCharsets.UTF_8) }.getOrNull() ?: return false
         val given = decoded.substringAfter(':', "")
         val nameOk = user == null || decoded.substringBefore(':').trim().equals(user, ignoreCase = true)
-        return MessageDigest.isEqual(given.toByteArray(), pw.toByteArray()) && nameOk
+        val ok = MessageDigest.isEqual(given.toByteArray(), pw.toByteArray()) && nameOk
+        if (ok) failures.succeeded(client, account) else failures.failed(client, account, decoded)
+        return ok
     }
 
 
@@ -289,7 +317,7 @@ class Web(
     internal val productName: String get() = edition.product
 
     internal fun page(title: String, body: String, refresh: Int? = null, wide: Boolean = false) =
-        Html.page(title, body, version, refresh, edition, currentPath.get().orEmpty(), account, theme = Theme.of(env), banner = updateBanner() + storageBanner() + offlineBanner(), wide = wide)
+        Html.page(title, body, version, refresh, edition, currentPath.get().orEmpty(), account, theme = Theme.of(env), look = Look.attrs(env), banner = updateBanner() + storageBanner() + offlineBanner(), wide = wide)
 
     /**
      * A friendly error page, in the server's language: what happened in plain words and where to go
@@ -511,7 +539,7 @@ class Web(
             """<label class="check" style="display:inline-flex;margin-right:10px"><input type="checkbox" name="day" value="${i + 1}"${if ((i + 1) in ticked) " checked" else ""}> $d</label>"""
         }.joinToString("")
         return """<label>Runs</label><select name="every">$steps</select>
-<label>At (for daily or longer, or on the days below)</label><input type="time" name="at" value="${h(job?.at ?: "09:00")}">
+<label>At (for daily or longer, or on the days below)</label><input type="time" name="at" value="${h(job?.at ?: "09:00")}"><p class="muted">${serverClock()}</p>
 <label>On these days (weekly: the day ticked, today if none; otherwise optional)</label><div>$days</div>"""
     }
 
@@ -564,6 +592,14 @@ $removals"""
         if (!RatingWriter.offered(src, dst)) "" else """
 <input type="hidden" name="ratings" value="1"><label class="check"><input type="checkbox" name="copyRatings"${if (job?.copyRatings == true) " checked" else ""}> Copy star ratings <span class="muted">(songs and albums rated in iTunes)</span></label>
 <label class="check"><input type="checkbox" name="copyComputedRatings"${if (job?.copyComputedRatings == true) " checked" else ""}> Copy album-derived stars too <span class="muted">(with the one above: a song you never rated takes the stars iTunes shows hollow, from its album)</span></label>"""
+
+    /** "Copy the cover" on a sync's form, where the target takes a cover ([com.xlollx.songport.Features.coversOn]); nothing otherwise. */
+    internal fun coverField(job: SyncJob?, dst: MusicProvider?): String =
+        if (dst == null || !com.xlollx.songport.Features.coversOn(dst)) "" else
+            """<input type="hidden" name="cover" value="1"><label class="check"><input type="checkbox" name="copyCover"${if (job?.copyCover != false) " checked" else ""}> Copy the cover <span class="muted">(the source's picture goes to the target)</span></label>"""
+
+    internal fun withCover(job: SyncJob, r: Req): SyncJob =
+        if (r.form["cover"] == "1") job.copy(copyCover = r.form["copyCover"] == "on") else job
 
     /** [job] with "Copy star ratings" as its form says, when the form offered it ([ratingsField]). */
     internal fun withRatings(job: SyncJob, r: Req): SyncJob =
@@ -1163,16 +1199,24 @@ $help</div>"""
         clientId?.trim()?.let { Regex("""^(\d{6,})-""").find(it)?.groupValues?.get(1) }?.let { "&project=$it" } ?: ""
 
     private fun callback(r: Req) {
-        // Deezer puts the token in the fragment, which never reaches a server: the page moves it into the query.
-        if (r.query.isEmpty()) {
+        // Deezer puts the token in the fragment, which never reaches a server: the page posts it back
+        // (a form of this page, so never in an address a proxy's log keeps, and never from another site).
+        val params = if (r.method == "POST") r.form else r.query
+        if (params.isEmpty()) {
             return send(
                 r.ex, 200,
                 page("Signing in…", """<p class="muted">One moment…</p><script>
-if (location.hash.length > 1) location.replace('/callback?' + location.hash.substring(1)); else location.replace('/connectors?err=' + encodeURIComponent('Nothing came back from the service.'));
+if (location.hash.length > 1) {
+  var f = document.createElement('form'); f.method = 'post'; f.action = location.pathname;
+  new URLSearchParams(location.hash.substring(1)).forEach(function (v, k) { var i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); });
+  history.replaceState(null, '', location.pathname); document.body.appendChild(f); f.submit();
+} else location.replace('/connectors?err=' + encodeURIComponent('Nothing came back from the service.'));
 </script>"""),
             )
         }
-        val result = runCatching { runBlocking { auth.complete(r.query) } }
+        // A token in the address: any page could have sent the browser there. Only the posted form is taken.
+        if (r.method != "POST" && "access_token" in params) return redirect(r.ex, "/connectors?err=${q(env.text("auth_state_mismatch"))}")
+        val result = runCatching { runBlocking { auth.complete(params) } }
         result.onSuccess { p ->
             env.log("auth", "${p.id} connected")
             redirect(r.ex, "/connectors/${q(p.id)}?ok=${q("Connected.")}")
@@ -1237,7 +1281,7 @@ if (location.hash.length > 1) location.replace('/callback?' + location.hash.subs
                         val tags = if (grouped) Labels.cleanTags(r.form["tags"].orEmpty().split(',').mapNotNull { Labels.parseTag(it) }.associate { it.first to it.second.orEmpty() }) else job.tags
                         val timed = withSavedSchedule(withTiming(job.copy(name = name, schedule = s, favorite = if (grouped) r.form["favorite"] != null else job.favorite, tags = tags), r), r.form)
                         // A radio sync's form has no choice about changes: its source only grows.
-                        val changed = if (job.radio != null) timed else withMatching(withRatings(withChanges(timed, r), r), r.form)
+                        val changed = if (job.radio != null) timed else withMatching(withCover(withRatings(withChanges(timed, r), r), r), r.form)
                         // Two-way and its removals, where the form offers them (see pairFields).
                         val paired = job.linkedJobId?.let { env.store.job(it) } != null
                         val offered = r.form["pair"] == "1"
@@ -1365,7 +1409,7 @@ ${if (src.linkOnly) """<label>Public link on ${h(src.label(env))}</label><input 
 <label>To ${h(dst.label(env))}</label><select name="dstPlaylist">${if (dst.canCreatePlaylists) "<option value=\"\">A new playlist with the same name</option>" else ""}${opts(dstLists.getOrDefault(emptyList()))}</select>${synologyField(dst)}
 <label>Name of the sync (optional)</label><input type="text" name="name">
 ${timingFields(null)}
-${changesFields(null)}${ratingsField(null, src, dst)}${pairFields(null)}${matchingFields(null)}
+${changesFields(null)}${coverField(null, dst)}${ratingsField(null, src, dst)}${pairFields(null)}${matchingFields(null)}
 <p><button>Create</button> <a class="button secondary" href="/syncs/new">Back</a></p></form>""",
         )
         send(r.ex, 200, page("New sync", body.toString()))
@@ -1405,7 +1449,7 @@ ${changesFields(null)}${ratingsField(null, src, dst)}${pairFields(null)}${matchi
             source = PlaylistRef(src.id, srcId, srcName),
             target = PlaylistRef(dst.id, dstId, dstName),
             schedule = runCatching { Schedule.valueOf(r.form["schedule"].orEmpty()) }.getOrDefault(Schedule.MANUAL),
-        ).let { withAutoFollows(withMatching(withRatings(withChanges(withTiming(it, r), r), r), r.form), r.form) }
+        ).let { withAutoFollows(withMatching(withCover(withRatings(withChanges(withTiming(it, r), r), r), r), r.form), r.form) }
             .let { j -> runCatching { pairing(j, r.form["twoWay"] == "on", r.form["twoWay"] == "on" && r.form["twoWayRemovals"] == "on") }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") } }
         val warning = conflictWarning(job)
         env.store.upsertJob(job)
@@ -1445,7 +1489,7 @@ ${changesFields(null)}${ratingsField(null, src, dst)}${pairFields(null)}${matchi
         val schedules = Schedule.values().joinToString("") { """<option value="${it.name}"${if (it == job.schedule) " selected" else ""}>${h(scheduleName(it))}</option>""" }
         body.append(
             """<form method="post" action="/syncs/$id/schedule" class="card"><label>Name</label><input type="text" name="name" value="${h(job.name)}">${if (job.radio != null) """<input type="hidden" name="schedule" value="MANUAL">""" else """${savedScheduleField(job)}${timingFields(job)}
-${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${ratingsField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${pairFields(job)}${matchingFields(job)}"""}
+${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${coverField(job, Providers.byId(job.target.provider))}${ratingsField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${pairFields(job)}${matchingFields(job)}"""}
 <label>Colour</label><div class="swatches"><label title="None"><input type="radio" name="color" value=""${if (job.color == null) " checked" else ""} aria-label="None"><span class="dot none"></span></label>${Html.JOB_COLORS.entries.joinToString("") { (k, v) -> val n = h(labels.firstOrNull { it.id == k }?.name?.takeIf { it.isNotEmpty() } ?: k); """<label title="$n"><input type="radio" name="color" value="$k"${if (job.label == k) " checked" else ""} aria-label="$n"><span class="dot" style="background:${v.first}"></span></label>""" }}${labels.filter { !Labels.isBase(it.id) }.joinToString("") { l -> """<label title="${h(l.name)}"><input type="radio" name="color" value="label:${h(l.id)}"${if (job.label == l.id) " checked" else ""} aria-label="${h(l.name)}"><span class="dot" style="background:${h(l.color)}"></span></label>""" }}<label title="Your own colour"><input type="radio" name="color" value="custom"${if (job.label == null && Html.customColor(job.color) != null) " checked" else ""} aria-label="Your own colour"><input type="color" name="customColor" value="${h((Html.customColor(job.color) ?: "#0B84E8").lowercase())}" aria-label="Pick your own colour" onchange="this.previousElementSibling.checked=true"></label></div>
 <input type="hidden" name="groups" value="1">
 <label for="labelName">Label name</label><input type="text" id="labelName" name="labelName" maxlength="${Labels.MAX_NAME}" value="${h(Labels.name(job, labels))}"><p class="muted">Optional. Every sync with this colour shares the name: you can then search and filter by it. Your own colour with a name is kept among the ready colours.</p>

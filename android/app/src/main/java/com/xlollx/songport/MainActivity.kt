@@ -327,7 +327,8 @@ class MainActivity : ComponentActivity() {
                 i.action = null
             }
         }
-        i?.getStringExtra(EXTRA_MESSAGE)?.let { if (it.isNotBlank()) messages.value = it; i.removeExtra(EXTRA_MESSAGE) }
+        // Only from this app's own screens: this one is open to other apps, which must not put words in it (#22).
+        i?.getStringExtra(EXTRA_MESSAGE)?.let { if (it.isNotBlank() && i.getStringExtra(EXTRA_MESSAGE_KEY) == messageKey) messages.value = it; i.removeExtra(EXTRA_MESSAGE); i.removeExtra(EXTRA_MESSAGE_KEY) }
         // A tool asked by name (older notifications, still in the shade after an update; the UI tests): opened
         // as a notice's target, tab and page together. Its tab extra is not applied apart: that request used
         // to close the tool it had just opened (the "N tracks can no longer be played" notice opened the home).
@@ -363,6 +364,12 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_MESSAGE = "message"
+        private const val EXTRA_MESSAGE_KEY = "messageKey"
+        /** Known to this process only: what proves a message came from one of its screens. */
+        private val messageKey: String = java.util.UUID.randomUUID().toString()
+
+        /** [message] for the banner, from one of this app's screens. */
+        fun withMessage(i: Intent, message: String): Intent = i.putExtra(EXTRA_MESSAGE, message).putExtra(EXTRA_MESSAGE_KEY, messageKey)
         const val EXTRA_TAB = "tab"
         const val EXTRA_TOOL = "tool"
         const val EXTRA_OPEN_RELEASE = "openRelease"

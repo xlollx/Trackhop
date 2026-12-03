@@ -42,6 +42,7 @@ class ServerEnv(
 
     init {
         store.damagedCopy?.let { Log.add("storage", "store.json (the syncs, their history and the settings) could not be read, so Trackhop started empty; the unreadable file is kept as ${it.name}") }
+        store.readLenientlyCopy?.let { Log.add("storage", "store.json was written by a newer Trackhop: read with what this version does not know left at its defaults. The file as it was is kept as ${it.name}; to get it all back, go back to the newer version") }
     }
 
     /**
@@ -54,9 +55,23 @@ class ServerEnv(
         (tokens as? JsonTokenVault)?.damaged == true -> "Trackhop could not read its saved sign-ins, so the services have to be connected again. The unreadable file is kept beside tokens.json in the data folder."
         com.xlollx.songport.shared.SharedGroups.unreadable.keys.any { id -> store.data.groups.any { it.id == id } } ->
             "Trackhop could not read the saved state of a shared playlist (${store.data.groups.filter { it.id in com.xlollx.songport.shared.SharedGroups.unreadable.keys }.joinToString(", ") { it.name }}). Nothing was deleted: the unreadable file is kept aside in the data folder, and the state is read again from the group at the next sync."
+        store.writeError != null && notWritable() != null -> "Trackhop cannot save its changes: ${notWritable()} What you see is kept only until Trackhop stops."
         store.writeError != null -> "Trackhop cannot save its changes (${store.writeError}): the disk may be full. What you see is kept only until Trackhop stops; free some space and it is saved by itself."
         else -> null
     }
+    /**
+     * Null when a file can be made in the data folder; else why not, in plain words: the folder belongs
+     * to another user (a volume mounted with other owners, `--user`), not a full disk.
+     */
+    fun notWritable(): String? {
+        val ok = runCatching { File.createTempFile(".write-check", null, dataDir).delete() }.isSuccess
+        if (ok) return null
+        val user = System.getProperty("user.name").orEmpty()
+        val uid = runCatching { File("/proc/self/status").readLines().firstOrNull { it.startsWith("Uid:") }?.split(Regex("\\s+"))?.getOrNull(1) }.getOrNull()
+        return "the data folder ${dataDir.absolutePath} cannot be written by the user Trackhop runs as ($user${uid?.let { ", uid $it" } ?: ""})." +
+            if (uid != null) " In Docker, set PUID and PGID to the folder's owner, or give the folder to that user." else " Give that user the right to write there."
+    }
+
     override val redirectUri: String get() = "$baseUrl/callback"
 
     override fun text(name: String, vararg args: Any): String = SERVER_TEXTS[name]?.let { if (args.isEmpty()) it else String.format(it, *args) } ?: strings.text(name, *args)

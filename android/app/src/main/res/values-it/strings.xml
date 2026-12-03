@@ -3608,6 +3608,8 @@
     <string name="card_compat_your_name">Il tuo nome</string>
     <string name="card_compat_their_name">Il suo nome</string>
     <string name="card_compat_names_note">Facoltativi. I nomi restano su questo telefono: finiscono solo sull\'immagine.</string>
+    <string name="editor_copy_cover">Copia la copertina</string>
+    <string name="editor_copy_cover_desc">L\'immagine della playlist di origine va su %1$s, quando la sync crea la playlist e quando l\'origine la cambia.</string>
     <string name="editor_copy_ratings">Copia i voti a stelle</string>
     <string name="editor_copy_ratings_desc">Brani e album votati in iTunes ricevono le stesse stelle su %1$s. Quelli senza voto restano come sono.</string>
     <string name="editor_copy_computed_ratings">Copia anche le stelle ricavate dall’album</string>
@@ -4161,4 +4163,13 @@
     <string name="style_scope_app">App</string>
     <string name="style_scope_widgets">Widget</string>
     <string name="style_apply">Applica</string>
+    <string name="apple_session_expired">%1$s: Apple ha rifiutato il tuo accesso: la sessione è scaduta. Accedi di nuovo da Account.</string>
+    <string name="apple_dev_token_expired">%1$s: il tuo developer token è scaduto il %2$s. Il tuo accesso resta: inserisci un nuovo developer token in Account, Apple Music, Configura.</string>
+    <string name="apple_dev_token_refused">%1$s: Apple ha rifiutato il tuo developer token (401). Il tuo accesso resta: controlla il token o inseriscine uno nuovo in Account, Apple Music, Configura.</string>
+    <string name="auth_other_account">%1$s: questo è un altro account (%2$s), non quello con cui era collegato questo connettore. Non è cambiato nulla: per usarlo, aggiungilo come altro account %1$s.</string>
+    <string name="loopback_done_title">Tutto fatto</string>
+    <string name="loopback_done_text">Puoi chiudere questa scheda e tornare a %1$s.</string>
+    <string name="loopback_failed_title">Accesso non riuscito</string>
+    <string name="loopback_failed_text">Torna a %1$s e riprova.</string>
+    <string name="web_auth_open_browser">Apri nel browser</string>
 </resources>

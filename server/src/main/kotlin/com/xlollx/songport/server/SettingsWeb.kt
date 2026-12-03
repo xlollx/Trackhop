@@ -63,6 +63,10 @@ internal fun Web.settingsPage(r: Web.Req) {
                 Theme.set(env, r.form["theme"].orEmpty())
                 return redirect(r.ex, "/settings")
             }
+            "style" -> {
+                Look.set(env, r.form["style"].orEmpty().ifEmpty { Look.style(env) }, r.form["texture"] == "on", r.form["fill"] == "on")
+                return redirect(r.ex, "/settings")
+            }
             "home" -> {
                 HomeSide.set(env, r.form["side"].orEmpty(), r.rawForm.filter { it.first == "card" }.map { it.second })
                 return redirect(r.ex, "/settings?ok=${q("Saved.")}")
@@ -108,6 +112,15 @@ internal fun Web.settingsPage(r: Web.Req) {
         body.append("""<label class="check"><input type="radio" name="theme" value="$key"${if (key == theme) " checked" else ""}> ${h(label)}</label>""")
     }
     body.append("""<p class="muted">Kept for ${if (account != null) "your account" else "this ${if (edition == Html.Edition.DESKTOP) "computer" else "server"}"}, on every browser.</p><p><button>Save</button></p></form>""")
+    val style = Look.style(env)
+    body.append("""<form method="post" action="/settings" class="card" id="style"><input type="hidden" name="action" value="style"><h3>Style</h3>
+<p class="muted">The look of every page. Each style has a light and a dark version, set by the choice above.</p>""")
+    Look.STYLES.forEach { (key, label) ->
+        body.append("""<label class="check"><input type="radio" name="style" value="$key"${if (key == style) " checked" else ""}> ${h(label)}</label>""")
+    }
+    body.append("""<label class="check"><input type="checkbox" name="texture" value="on"${if (Look.texture(env)) " checked" else ""}> <span>Material texture <span class="muted">(brushed metal, grooves, wood grain; flat colours when off)</span></span></label>
+<label class="check"><input type="checkbox" name="fill" value="on"${if (Look.fill(env)) " checked" else ""}> <span>Fill cards with the sync's colour <span class="muted">(otherwise the colour is an accent)</span></span></label>
+<p><button>Save</button></p></form>""")
     val place = HomeSide.place(env)
     val cards = HomeSide.cards(env)
     body.append("""<form method="post" action="/settings" class="card"><input type="hidden" name="action" value="home"><h3>Home page</h3>

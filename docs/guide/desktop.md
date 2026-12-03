@@ -50,9 +50,11 @@ signed with a paid certificate, as is usual for open-source projects. Choose *Mo
 *Run anyway*. The files are built by GitHub from this repository's code, in the
 [Desktop workflow](https://github.com/xlollx/Trackhop/actions/workflows/desktop.yml).
 
-To update, install the newer file over the old one: your syncs and sign-ins stay. Trackhop says when a
-new version is out (**Settings › Updates**, where it can be turned off); installed from a store or a
-package manager, that updates it instead.
+To update, quit Trackhop first (tray icon › *Quit Trackhop*), then install the newer file over the
+old one: your syncs and sign-ins stay. A Trackhop left running keeps its files in use, and Windows
+then replaces them only at the next restart. Trackhop says when a new version is out
+(**Settings › Updates**, where it can be turned off); installed from a store or a package manager,
+that updates it instead (Chocolatey and Scoop ask a running Trackhop to quit first).
 
 ### macOS
 
@@ -91,7 +93,9 @@ Chocolatey), that store updates Trackhop and the notice stays off.
 The icon next to the clock has **Open Trackhop**, **Open in the browser**, **Start with the
 computer** (it then starts hidden when you sign in, and scheduled syncs keep running) and **Quit**.
 Starting Trackhop again while it runs just brings its window up. Some Linux desktops (GNOME without the *AppIndicator*
-extension) have no icons there: use **Quit Trackhop** at the bottom of the page instead.
+extension) have no icons there: use **Quit Trackhop** at the bottom of the page instead. On GNOME and
+in Wayland sessions, closing the window minimises it to the dock rather than hiding it, so it can
+always be brought back.
 
 Only this computer can reach the page: it listens on `127.0.0.1` and asks for no password.
 

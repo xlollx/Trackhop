@@ -11,7 +11,10 @@ import com.xlollx.songport.providers.OAuthProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.MainActivity
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.net.UnknownHostException
 
@@ -45,11 +48,15 @@ object AuthFlow {
                 Intent(ctx, WebAuthActivity::class.java)
                     .putExtra(WebAuthActivity.EXTRA_URL, url)
                     .putExtra(WebAuthActivity.EXTRA_SERVICE, provider.displayName)
+                    // A code flow (PKCE) comes back from a browser as well; Deezer's implicit token only from this page.
+                    .putExtra(WebAuthActivity.EXTRA_BROWSER, provider !is DeezerProvider)
+                    // An account not signed in starts without the cookies an earlier sign-in left (#8).
+                    .putExtra(WebAuthActivity.EXTRA_FRESH, !provider.isConnected(ctx))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
             return
         }
-        openInBrowser(ctx, url, provider)
+        openInBrowser(ctx, url, provider.displayName)
     }
 
     /**
@@ -57,7 +64,7 @@ object AuthFlow {
      * application context it needs FLAG_ACTIVITY_NEW_TASK, or Android stops the app (1.5.9, TIDAL).
      * No Custom Tab browser: any browser; no browser at all: the page inside the app.
      */
-    private fun openInBrowser(ctx: Context, url: String, provider: MusicProvider) {
+    fun openInBrowser(ctx: Context, url: String, service: String) {
         val uri = Uri.parse(url)
         val tab = CustomTabsIntent.Builder().setShowTitle(true).build()
         tab.intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -69,7 +76,7 @@ object AuthFlow {
         ctx.startActivity(
             Intent(ctx, WebAuthActivity::class.java)
                 .putExtra(WebAuthActivity.EXTRA_URL, url)
-                .putExtra(WebAuthActivity.EXTRA_SERVICE, provider.displayName)
+                .putExtra(WebAuthActivity.EXTRA_SERVICE, service)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
     }
@@ -81,23 +88,38 @@ object AuthFlow {
      * Google senza che il redirect sia cablato nel manifest.
      */
     fun startLoopbackFlow(scope: CoroutineScope, ctx: Context, provider: OAuthProvider) {
-        scope.launch {
+        // A sign-in started again (the browser tab closed by mistake, Connect tapped twice): the earlier
+        // one ends now, its port closed, instead of speaking up minutes later with "time is up".
+        loopbackServer?.close()
+        loopbackJob?.cancel()
+        lateinit var self: Job
+        self = scope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
             val server = try {
-                LoopbackServer.open(ctx.getString(R.string.app_name))
-            } catch (e: Exception) {
+                val app = ctx.getString(R.string.app_name)
+                LoopbackServer.open(LoopbackServer.Texts(
+                    ctx.getString(R.string.loopback_done_title), ctx.getString(R.string.loopback_done_text, app),
+                    ctx.getString(R.string.loopback_failed_title), ctx.getString(R.string.loopback_failed_text, app),
+                ))
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
                 AuthEvents.post(ctx.getString(R.string.auth_failed, e.message ?: e.javaClass.simpleName))
                 return@launch
             }
+            if (!isActive) { server.close(); return@launch }
+            loopbackServer = server
             try {
                 val verifier = Pkce.verifier()
                 val state = Pkce.state()
                 val url = provider.authUrl(ctx, state, Pkce.challenge(verifier), server.redirectUri)
                 val tab = CustomTabsIntent.Builder().setShowTitle(true).build()
                 tab.intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                tab.launchUrl(ctx, Uri.parse(url))
+                try { tab.launchUrl(ctx, Uri.parse(url)) } catch (_: android.content.ActivityNotFoundException) {
+                    ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
 
                 if (isGoogle(provider)) { googleAudience = audienceOf(ctx, provider); googleWaitingSince = System.currentTimeMillis(); googleHinted = false }
-                val params = try { server.awaitRedirect() } finally { googleWaitingSince = 0 }
+                val params = try { server.awaitRedirect(state) } finally { if (loopbackJob === self) googleWaitingSince = 0 }
+                // Ended by a newer sign-in while it waited: that one speaks, this one says nothing.
+                ensureActive()
                 // Il browser ha ricevuto il redirect: prima di parlare con Google riportiamo l'app in primo
                 // piano. In secondo piano, con risparmio dati o batteria attivi, Android nega la rete e il
                 // DNS fallisce con "Unable to resolve host".
@@ -121,8 +143,6 @@ object AuthFlow {
                         params["error"] != null && needsTestUser(provider, params["error"], params["error_description"]) -> { action = audienceOf(ctx, provider); ctx.getString(R.string.auth_google_test_users) }
                         params["error"] != null ->
                             ctx.getString(R.string.auth_failed, params["error_description"] ?: params["error"]!!)
-                        params["state"] != null && params["state"] != state ->
-                            ctx.getString(R.string.auth_state_mismatch)
                         else -> {
                             retryOnDns {
                                 provider.completeAuth(
@@ -134,15 +154,24 @@ object AuthFlow {
                             ctx.getString(R.string.auth_done, provider.displayName)
                         }
                     }
-                } catch (e: Exception) {
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
                     ctx.getString(R.string.auth_failed, friendlyError(ctx, provider, e.message))
                 }
                 AuthEvents.post(message, action)
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+                // Never out of the coroutine: an exception here would close the whole app.
+                AuthEvents.post(ctx.getString(R.string.auth_failed, e.message ?: e.javaClass.simpleName))
             } finally {
                 server.close()
             }
         }
+        loopbackJob = self
+        self.start()
     }
+
+    /** The sign-in on the loopback that waits now, and its port: ended when another starts. */
+    @Volatile private var loopbackJob: Job? = null
+    @Volatile private var loopbackServer: LoopbackServer? = null
 
     /**
      * Traduce gli errori criptici dei servizi in una frase che dice cosa fare. Il caso tipico e'
@@ -211,13 +240,45 @@ object AuthFlow {
         return text.ifBlank { ctx.getString(R.string.error_generic) }
     }
 
+    /**
+     * The redirect the in-app sign-in page ([WebAuthActivity], not reachable by other apps) saw last:
+     * the one callback that may come back without its state (Deezer's implicit flow does not always
+     * send it back). Kept in this process only.
+     */
+    @Volatile private var inAppRedirect: String? = null
+
+    /** Called by [WebAuthActivity] with the redirect its own page reached, before handing it on. */
+    fun fromInAppPage(uri: Uri) { inAppRedirect = uri.toString() }
+
+    /** How long a sign-in started waits for its redirect: after that, a callback finds nothing to complete. */
+    const val PENDING_MS = 15 * 60_000L
+
+    /** What to do with a callback, from what is waiting. */
+    internal enum class Verdict { OK, NONE_PENDING, STATE_MISMATCH }
+
+    /**
+     * A callback is taken only for a sign-in that waits ([pendingAt], within [PENDING_MS]) and with
+     * its state ([gotState] equal to [expectedState]). Without a state only when it came from the
+     * in-app page ([fromInApp]): any app can open songport://callback, and an implicit token has no
+     * code exchange to make it fail later, as PKCE does for the others.
+     */
+    internal fun verdict(expectedState: String, gotState: String?, pendingAt: Long, now: Long, fromInApp: Boolean): Verdict = when {
+        pendingAt <= 0 || now - pendingAt > PENDING_MS || now < pendingAt - 60_000 -> Verdict.NONE_PENDING
+        gotState == null -> if (fromInApp) Verdict.OK else Verdict.STATE_MISMATCH
+        expectedState.isEmpty() || gotState != expectedState -> Verdict.STATE_MISMATCH
+        else -> Verdict.OK
+    }
+
     /** Completa il login a partire dall'URI di redirect. Ritorna il provider collegato. */
     suspend fun complete(ctx: Context, uri: Uri): MusicProvider {
         val p = prefs(ctx)
+        val fromInApp = inAppRedirect == uri.toString()
+        inAppRedirect = null
         val providerId = p.getString("provider", null) ?: throw AuthException(ctx.getString(com.xlollx.songport.R.string.auth_no_pending))
         val verifier = p.getString("verifier", "") ?: ""
         val expectedState = p.getString("state", "") ?: ""
-        val provider = Providers.byId(providerId) ?: throw AuthException("unknown provider $providerId")
+        val at = p.getLong("at", 0L)
+        val provider = Providers.byId(providerId) ?: run { p.edit().clear().apply(); throw AuthException("unknown provider $providerId") }
 
         // Parametri sia nella query (?code=...) sia nel fragment (#access_token=..., flusso implicito Deezer).
         val params = HashMap<String, String>()
@@ -227,16 +288,21 @@ object AuthFlow {
             if (i > 0) params[Uri.decode(kv.substring(0, i))] = Uri.decode(kv.substring(i + 1))
         }
 
+        when (verdict(expectedState, params["state"], at, System.currentTimeMillis(), fromInApp)) {
+            Verdict.NONE_PENDING -> {
+                p.edit().clear().apply()
+                throw AuthException(ctx.getString(com.xlollx.songport.R.string.auth_no_pending))
+            }
+            // Not this sign-in's: refused, and the one that waits goes on (its own redirect may still come).
+            Verdict.STATE_MISMATCH -> throw AuthException(ctx.getString(com.xlollx.songport.R.string.auth_state_mismatch))
+            Verdict.OK -> {}
+        }
+        // This sign-in's answer, whatever it says: the wait is over.
+        p.edit().clear().apply()
         params["error"]?.let { err ->
             throw AuthException(friendlyError(ctx, provider, params["error_description"] ?: err))
         }
-        val gotState = params["state"]
-        // Deezer (implicit) non rimanda sempre lo state: lo verifichiamo solo se presente.
-        if (gotState != null && gotState != expectedState) {
-            throw AuthException(ctx.getString(com.xlollx.songport.R.string.auth_state_mismatch))
-        }
         provider.completeAuth(ctx, params, verifier)
-        p.edit().clear().apply()
         return provider
     }
 }

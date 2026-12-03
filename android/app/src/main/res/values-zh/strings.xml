@@ -3500,6 +3500,8 @@
     <string name="card_compat_your_name">你的名字</string>
     <string name="card_compat_their_name">对方的名字</string>
     <string name="card_compat_names_note">可选。名字只保存在这部手机上，只会出现在图片中。</string>
+    <string name="editor_copy_cover">复制封面</string>
+    <string name="editor_copy_cover_desc">同步创建播放列表时，以及来源更换封面时，把来源播放列表的图片设置到 %1$s。</string>
     <string name="editor_copy_ratings">复制星级评分</string>
     <string name="editor_copy_ratings_desc">在 iTunes 中评过分的歌曲和专辑，在 %1$s 上也会得到相同的星级。未评分的保持不变。</string>
     <string name="editor_copy_computed_ratings">同时复制由专辑推算的星级</string>
@@ -4034,4 +4036,13 @@
     <string name="style_scope_app">应用</string>
     <string name="style_scope_widgets">小组件</string>
     <string name="style_apply">应用</string>
+    <string name="apple_session_expired">%1$s：Apple 拒绝了你的登录：会话已过期。请在“账户”中重新登录。</string>
+    <string name="apple_dev_token_expired">%1$s：你的开发者令牌已于 %2$s 过期。你的登录仍保留：请在“账户 › Apple Music › 设置”中输入新的开发者令牌。</string>
+    <string name="apple_dev_token_refused">%1$s：Apple 拒绝了你的开发者令牌（401）。你的登录仍保留：请检查令牌，或在“账户 › Apple Music › 设置”中输入新令牌。</string>
+    <string name="auth_other_account">%1$s：这是另一个账户（%2$s），不是此连接器原先登录的账户。未做任何更改：如需使用，请将其添加为另一个 %1$s 账户。</string>
+    <string name="loopback_done_title">已完成</string>
+    <string name="loopback_done_text">你可以关闭此标签页并返回 %1$s。</string>
+    <string name="loopback_failed_title">登录未成功</string>
+    <string name="loopback_failed_text">请返回 %1$s 并重试。</string>
+    <string name="web_auth_open_browser">在浏览器中打开</string>
 </resources>

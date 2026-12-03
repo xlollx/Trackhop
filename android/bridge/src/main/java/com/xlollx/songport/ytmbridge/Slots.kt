@@ -78,6 +78,26 @@ object Slots {
         WebViewCompat.setProfile(web, name)
     }
 
+    /**
+     * Has [watch] see every request the service workers of [service]'s [slot] make (null: none any
+     * more). An extra account's pages run in its own profile, whose workers only that profile's
+     * controller sees: the default one (the primary's) never shows them (#12). On the main thread.
+     */
+    @android.annotation.SuppressLint("RequiresFeature") // guarded by supported(), which lint does not follow
+    fun watchWorkers(service: String, slot: String, watch: ((android.webkit.WebResourceRequest) -> Unit)?) {
+        if (slot.isEmpty()) {
+            androidx.webkit.ServiceWorkerControllerCompat.getInstance().setServiceWorkerClient(object : androidx.webkit.ServiceWorkerClientCompat() {
+                override fun shouldInterceptRequest(request: android.webkit.WebResourceRequest): android.webkit.WebResourceResponse? { watch?.invoke(request); return null }
+            })
+            return
+        }
+        if (!supported()) return
+        ProfileStore.getInstance().getOrCreateProfile(profileName(service, slot)).serviceWorkerController
+            .setServiceWorkerClient(object : android.webkit.ServiceWorkerClient() {
+                override fun shouldInterceptRequest(request: android.webkit.WebResourceRequest): android.webkit.WebResourceResponse? { watch?.invoke(request); return null }
+            })
+    }
+
     /** Runs [block] on the main thread and waits for its result (at once when already there). */
     private fun <T> onMain(block: () -> T): T {
         if (Looper.getMainLooper().isCurrentThread) return block()

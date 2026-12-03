@@ -3606,6 +3606,8 @@
     <string name="card_compat_your_name">Adın</string>
     <string name="card_compat_their_name">Onun adı</string>
     <string name="card_compat_names_note">İsteğe bağlı. Adlar bu telefonda kalır: yalnızca görselde yer alır.</string>
+    <string name="editor_copy_cover">Kapağı kopyala</string>
+    <string name="editor_copy_cover_desc">Kaynak çalma listesinin görseli, senkronizasyon listeyi oluştururken ve kaynak değiştirdiğinde %1$s üzerine konur.</string>
     <string name="editor_copy_ratings">Yıldız puanlarını kopyala</string>
     <string name="editor_copy_ratings_desc">iTunes\'ta puanlanan şarkılar ve albümler %1$s üzerinde de aynı yıldızları alır. Puanlanmamış olanlar olduğu gibi kalır.</string>
     <string name="editor_copy_computed_ratings">Albümden türetilen yıldızları da kopyala</string>
@@ -4159,4 +4161,13 @@
     <string name="style_scope_app">Uygulama</string>
     <string name="style_scope_widgets">Widget\'lar</string>
     <string name="style_apply">Uygula</string>
+    <string name="apple_session_expired">%1$s: Apple oturum açmanı reddetti: oturumun süresi doldu. Hesaplar\'dan yeniden oturum aç.</string>
+    <string name="apple_dev_token_expired">%1$s: geliştirici token\'ının süresi %2$s tarihinde doldu. Oturumun korunuyor: Hesaplar, Apple Music, Kur bölümüne yeni bir geliştirici token\'ı gir.</string>
+    <string name="apple_dev_token_refused">%1$s: Apple geliştirici token\'ını reddetti (401). Oturumun korunuyor: token\'ı kontrol et ya da Hesaplar, Apple Music, Kur bölümüne yenisini gir.</string>
+    <string name="auth_other_account">%1$s: bu, bu bağlayıcının oturum açtığı hesap değil, başka bir hesap (%2$s). Hiçbir şey değişmedi: kullanmak için onu başka bir %1$s hesabı olarak ekle.</string>
+    <string name="loopback_done_title">Tamamlandı</string>
+    <string name="loopback_done_text">Bu sekmeyi kapatıp %1$s uygulamasına dönebilirsin.</string>
+    <string name="loopback_failed_title">Oturum açılamadı</string>
+    <string name="loopback_failed_text">%1$s uygulamasına dön ve yeniden dene.</string>
+    <string name="web_auth_open_browser">Tarayıcıda aç</string>
 </resources>

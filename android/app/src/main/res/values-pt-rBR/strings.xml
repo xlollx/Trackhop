@@ -3616,6 +3616,8 @@
     <string name="card_compat_your_name">Seu nome</string>
     <string name="card_compat_their_name">Nome da outra pessoa</string>
     <string name="card_compat_names_note">Opcional. Os nomes ficam neste celular: só aparecem na imagem.</string>
+    <string name="editor_copy_cover">Copiar a capa</string>
+    <string name="editor_copy_cover_desc">A imagem da playlist de origem vai para %1$s ao criar a playlist e quando a origem a muda.</string>
     <string name="editor_copy_ratings">Copiar avaliações com estrelas</string>
     <string name="editor_copy_ratings_desc">Músicas e álbuns avaliados no iTunes recebem as mesmas estrelas em %1$s. Os sem avaliação ficam como estão.</string>
     <string name="editor_copy_computed_ratings">Copiar também as estrelas derivadas do álbum</string>
@@ -4169,4 +4171,13 @@
     <string name="style_scope_app">App</string>
     <string name="style_scope_widgets">Widgets</string>
     <string name="style_apply">Aplicar</string>
+    <string name="apple_session_expired">%1$s: a Apple recusou seu login: a sessão expirou. Entre de novo em Contas.</string>
+    <string name="apple_dev_token_expired">%1$s: seu token de desenvolvedor expirou em %2$s. Seu login continua: insira um novo token de desenvolvedor em Contas, Apple Music, Configurar.</string>
+    <string name="apple_dev_token_refused">%1$s: a Apple recusou seu token de desenvolvedor (401). Seu login continua: confira o token ou insira um novo em Contas, Apple Music, Configurar.</string>
+    <string name="auth_other_account">%1$s: esta é outra conta (%2$s), não a que este conector usava. Nada mudou: para usá-la, adicione-a como outra conta do %1$s.</string>
+    <string name="loopback_done_title">Tudo pronto</string>
+    <string name="loopback_done_text">Você pode fechar esta aba e voltar ao %1$s.</string>
+    <string name="loopback_failed_title">Não foi possível entrar</string>
+    <string name="loopback_failed_text">Volte ao %1$s e tente de novo.</string>
+    <string name="web_auth_open_browser">Abrir no navegador</string>
 </resources>

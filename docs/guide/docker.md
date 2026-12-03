@@ -20,6 +20,7 @@ docker run -d --name trackhop \
   -v trackhop-data:/data \
   -e SONGPORT_URL=http://127.0.0.1:8080 \
   -e SONGPORT_PASSWORD=choose-one \
+  -e TZ=Europe/Rome \
   ghcr.io/xlollx/trackhop:latest
 ```
 
@@ -40,8 +41,18 @@ services:
     environment:
       SONGPORT_URL: http://127.0.0.1:8080
       SONGPORT_PASSWORD: choose-one
+      TZ: Europe/Rome
       # SONGPORT_LOCALE: it
+    # Docker keeps what Trackhop writes to its output too: without a limit that file grows for months.
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
 ```
+
+`TZ` is your time zone (its [tz name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones),
+such as `Europe/Rome` or `America/New_York`): a sync set for 07:30 runs at 07:30 there, and the log
+shows your time. Without it the container runs on UTC.
 
 The same image is also on [Docker Hub](https://hub.docker.com/r/xlollx/trackhop) as `xlollx/trackhop`
 (`docker pull xlollx/trackhop`, the same `latest` and version tags), for tools and NAS app stores that
@@ -94,6 +105,7 @@ for an empty one.
 | `SONGPORT_USER` | none | The user name that goes with `SONGPORT_PASSWORD`: set, only this name signs in (otherwise any will do). With `SONGPORT_MULTIUSER`, the admin's name instead of `admin`. |
 | `SONGPORT_MULTIUSER` | off | `true`: [several people](#several-people-on-one-server), each with their own services and syncs, signing in with a user name and a password. Needs `SONGPORT_PASSWORD`. |
 | `SONGPORT_LOCALE` | English | Language of the texts that come from the engine: `it`, `de`, `fr`, `es`, `pt-BR`, `pl`, `ru`, `tr`, `zh`, `ja`, `ko`. |
+| `TZ` | `UTC` | Your time zone, such as `Europe/Rome`: the times of the scheduled syncs and of the log are in it. The schedules page shows the server's time. |
 | `SONGPORT_PORT` | `8080` | Port inside the container. |
 | `SONGPORT_DATA` | `/data` | Where everything is kept (the volume). |
 | `PUID`, `PGID` | the image's own user | The user and group that own the data folder and run Trackhop, for a folder that has to stay yours on a NAS (Unraid: `99` and `100`). Never `0`: Trackhop does not run as root. |
@@ -106,6 +118,15 @@ for an empty one.
 Everything lives in the `/data` volume: `store.json` (syncs, reports, match cache, settings),
 `tokens.json` (sign-ins, readable only by the container's user), `songport.log`, and `csv/` for
 playlist files. Back that folder up and you have backed up Trackhop.
+
+The folder must be writable by the user Trackhop runs as (`PUID`, or the image's own). A folder
+created by Docker for a bind mount is given to that user at the start; on a network share that
+refuses it (NFS, SMB) Trackhop starts anyway when it can write there, and otherwise says which
+`PUID`/`PGID` to set.
+
+**Going back a version** (`:2.3.0` → `:2.2.6`) is fine for the syncs themselves. Settings that only
+the newer version has are left at their defaults, and a version from 2.3 on keeps the newer file
+beside the data as `store.json.newer-…`; going forward again later reads it as before.
 
 ## Services
 
@@ -512,8 +533,16 @@ As on Azure, the official connectors work best from a datacenter.
 ## Behind a reverse proxy
 
 Point the proxy at port 8080 and set `SONGPORT_URL` to the public `https://` address. Trackhop
-needs nothing else: no websockets, no special headers. `/health` answers `ok` without a password,
-for health checks.
+needs nothing else: no websockets. `/health` answers `ok` without a password, for health checks.
+
+Wrong passwords make the client that sent them wait, longer each time (a few seconds, up to 15
+minutes). Many of them for one account, from anywhere, make new clients wait up to a minute too;
+where you signed in before is never kept waiting. Behind a proxy that client is the one the proxy names in
+`X-Forwarded-For` (or `X-Real-IP`): Caddy and Traefik send it by themselves; with nginx add
+`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Trackhop believes that header only
+from a proxy on the same machine or a private network. Without it, everyone comes from the proxy's
+address and shares one client's wait. The same wrong password sent again and again (an old bookmark, a
+monitor with a stale password) counts once.
 
 ### Under a sub-path
 
@@ -561,6 +590,15 @@ leave the home-screen app and not come back to it.
   the [command line](cli) (`trackhop crowded`, `trackhop spread`).
 - The log is in the page, in `docker logs trackhop` (or the name you gave the container), and in
   `songport.log`.
+- The times are the container's time zone: set `TZ` ([Start it](#start-it)), or a sync set for 07:30
+  runs at 07:30 UTC.
+- A sync running for more than 6 hours that has not moved for half an hour is reported in the log
+  and on the Notifications page, with its page to stop it: it is never stopped by itself. Two run
+  at a time, so the others would wait behind it.
+- **Backups** keep every version (Tools › Full backup): with daily backups and many playlists the
+  files add up over a year. Delete the old dated copies you no longer want on the **File playlists**
+  page, and then from the backup folder if you set one (a copy is made again while the file is still
+  in File playlists).
 - **Asking for help**: `GET /api/v1/diagnostics` (or `trackhop diagnostics`) gives the same report
   as the app's Log page: version, system, services, syncs, the last runs and the log since a time
   (`?since=24h`), without tokens, cookies, e-mail addresses, your servers' addresses or your user
@@ -1057,6 +1095,11 @@ calls of its own group and nothing else here. [More](#shared-playlists-on-this-s
 | `GET /api/v1/lyrics` | Lyrics for the music folder (Docker, admin): state and last run. |
 | `POST /api/v1/lyrics` | Looks for lyrics now (202, with a task id): `?folder=Queen/Jazz` for one folder, `&synced=true` for synced lyrics only, `&retry=true` to ask again for the ones not found. [Lyrics](#lyrics) |
 `GET /health` answers `ok` with no token: for Docker's health check, Uptime Kuma or a reverse proxy.
+It answers `503` when the scheduler has not run for several minutes (the pages work, but scheduled
+syncs would not start until a restart). The image has a `HEALTHCHECK` that calls it once a minute,
+so `docker ps`, Portainer and Unraid show such a container as *unhealthy*; an `autoheal` container
+or your monitor can restart it. Out of memory, the server ends and Docker's restart policy starts
+it again.
 
 ```sh
 curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/v1/syncs
@@ -1261,6 +1304,10 @@ services or other groups). Each member's Trackhop sends its signed changes and r
   reach. On a shared server, a mailbox belongs to the person whose token made it.
 
 ## Not there yet
+
+- No `arm/v7` image: a 32-bit Raspberry Pi or an older NAS needs a 64-bit system (`arm64`) or `amd64`.
+- Spotify without a key (the web connector) does not work on the server since 11/2026: Spotify
+  refuses it there, and the page says so. It stays experimental.
 
 The connectors that run a service's own web player (Amazon Music, Apple Music, SoundCloud with an
 account) need a browser inside Trackhop, so they stay in the app. Spotify and Deezer without a key

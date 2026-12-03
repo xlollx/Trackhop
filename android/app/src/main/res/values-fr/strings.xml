@@ -3616,6 +3616,8 @@
     <string name="card_compat_your_name">Ton prénom</string>
     <string name="card_compat_their_name">Son prénom</string>
     <string name="card_compat_names_note">Facultatif. Les prénoms restent sur ce téléphone : ils n\'apparaissent que sur l\'image.</string>
+    <string name="editor_copy_cover">Copier la pochette</string>
+    <string name="editor_copy_cover_desc">L’image de la playlist source est mise sur %1$s à la création de la playlist et quand la source la change.</string>
     <string name="editor_copy_ratings">Copier les notes par étoiles</string>
     <string name="editor_copy_ratings_desc">Les titres et albums notés dans iTunes reçoivent les mêmes étoiles sur %1$s. Ceux sans note restent tels quels.</string>
     <string name="editor_copy_computed_ratings">Copier aussi les étoiles déduites de l’album</string>
@@ -4169,4 +4171,13 @@
     <string name="style_scope_app">App</string>
     <string name="style_scope_widgets">Widgets</string>
     <string name="style_apply">Appliquer</string>
+    <string name="apple_session_expired">%1$s : Apple a refusé ta connexion : la session a expiré. Reconnecte-toi depuis Comptes.</string>
+    <string name="apple_dev_token_expired">%1$s : ton jeton développeur a expiré le %2$s. Ta connexion est conservée : saisis un nouveau jeton développeur dans Comptes, Apple Music, Configurer.</string>
+    <string name="apple_dev_token_refused">%1$s : Apple a refusé ton jeton développeur (401). Ta connexion est conservée : vérifie le jeton ou saisis-en un nouveau dans Comptes, Apple Music, Configurer.</string>
+    <string name="auth_other_account">%1$s : c’est un autre compte (%2$s), pas celui avec lequel ce connecteur était connecté. Rien n’a changé : pour l’utiliser, ajoute-le comme autre compte %1$s.</string>
+    <string name="loopback_done_title">C’est fait</string>
+    <string name="loopback_done_text">Tu peux fermer cet onglet et revenir à %1$s.</string>
+    <string name="loopback_failed_title">La connexion n’a pas abouti</string>
+    <string name="loopback_failed_text">Reviens à %1$s et réessaie.</string>
+    <string name="web_auth_open_browser">Ouvrir dans le navigateur</string>
 </resources>

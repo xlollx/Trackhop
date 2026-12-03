@@ -152,5 +152,13 @@ abstract class CredentialsProvider : MusicProvider {
 
         /** The addresses an account's token carries (home and away), for the redaction lists of reports. */
         fun addressesOf(extra: Map<String, String>?): List<String> = listOfNotNull(extra?.get("url"), extra?.get(AWAY_URL))
+
+        /**
+         * A personal server refused a signed-in call (401: the password changed, the device removed by
+         * its admin): said in the words [KeepAlive.sessionGone] reads, so "sign in again" follows. The
+         * account is kept: its address and user are what the new sign-in needs.
+         */
+        fun sessionRefused(name: String): com.xlollx.songport.model.ProviderException =
+            com.xlollx.songport.model.ProviderException("$name: the server refused the sign-in (HTTP 401): the session has expired, sign in again", code = 401)
     }
 }

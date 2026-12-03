@@ -193,8 +193,19 @@ class MultiUser private constructor(
         basicCache[key]?.let { (name, until) -> if (System.currentTimeMillis() < until && exists(name)) return name }
         val decoded = runCatching { String(Base64.getDecoder().decode(header.substring(6)), StandardCharsets.UTF_8) }.getOrNull() ?: return null
         val name = normalize(decoded.substringBefore(':'))
-        if (!verify(name, decoded.substringAfter(':', ""))) return null
-        basicCache[key] = name to System.currentTimeMillis() + BASIC_CACHE_MS
+        // The same limit as the sign-in page's: a password sent with the request is no way around it.
+        val client = ClientAddress.of(ex)
+        if (failures.waitMs(client, name) > 0) return null
+        val password = decoded.substringAfter(':', "")
+        if (!verify(name, password)) {
+            failures.failed(client, name, password, exists(name))
+            return null
+        }
+        failures.succeeded(client, name)
+        val now = System.currentTimeMillis()
+        // Each different header is one entry: the expired ones go, the map never only grows.
+        if (basicCache.size > MAX_CACHED) basicCache.entries.removeIf { now >= it.value.second }
+        basicCache[key] = name to now + BASIC_CACHE_MS
         return name
     }
 
@@ -211,8 +222,8 @@ class MultiUser private constructor(
         redirect(ex, if (wanted == "/") "/login" else "/login?next=${enc(wanted)}")
     }
 
-    /** Failed sign-ins by address: after [MAX_FAILURES] in [FAILURE_WINDOW_MS], that address waits. */
-    private val failures = ConcurrentHashMap<String, Pair<Int, Long>>()
+    /** Wrong passwords, per client and user name, with a wait that grows (LoginLimit.kt). */
+    private val failures = LoginLimit()
 
     private fun login(ex: HttpExchange, method: String) {
         val query = form(ex.requestURI.rawQuery.orEmpty())
@@ -220,21 +231,20 @@ class MultiUser private constructor(
         if (method != "POST") return send(ex, 200, loginPage(next, null))
         if (!sameOrigin({ ex.requestHeaders.getFirst(it) }, config.baseUrl)) return send(ex, 403, "Cross-site request refused", "text/plain")
         val f = form(String(ex.requestBody.readNBytes(MAX_FORM), StandardCharsets.UTF_8))
-        val ip = ex.remoteAddress?.address?.hostAddress.orEmpty()
-        val now = System.currentTimeMillis()
-        failures[ip]?.let { (count, since) ->
-            if (now - since > FAILURE_WINDOW_MS) failures.remove(ip)
-            else if (count >= MAX_FAILURES) return send(ex, 429, loginPage(next, "Too many wrong passwords from here: wait a few minutes and try again."))
-        }
+        val ip = ClientAddress.of(ex)
         val name = normalize(f["user"].orEmpty())
+        failures.waitMs(ip, name).takeIf { it > 0 }?.let { wait ->
+            ex.responseHeaders.set("Retry-After", ((wait + 999) / 1000).toString())
+            return send(ex, 429, loginPage(next, "Too many wrong passwords from here: wait ${waitText(wait)} and try again."))
+        }
         if (!verify(name, f["password"].orEmpty())) {
-            failures.merge(ip, 1 to now) { old, _ -> old.first + 1 to old.second }
+            failures.failed(ip, name, f["password"].orEmpty(), exists(name))
             // What was typed may be a password in the wrong box: only a possible user name reaches the log.
             val typed = name.take(32).takeIf { NAME.matches(it) }
             log("wrong password for ${typed?.let { "\"$it\"" } ?: "(not a user name)"} from $ip", *listOfNotNull(typed).toTypedArray())
             return send(ex, 401, loginPage(safeNext(f["next"]), "Wrong user name or password."))
         }
-        failures.remove(ip)
+        failures.succeeded(ip, name)
         val token = sessions.create(name, config.password!!)
         ex.responseHeaders.add("Set-Cookie", cookieHeader(token, SESSION_DAYS * 86_400L))
         redirect(ex, safeNext(f["next"]))
@@ -509,9 +519,16 @@ $pending$rows
         private const val MIN_PASSWORD = 8
         private const val SESSION_DAYS = 30
         private const val MAX_FORM = 64 * 1024
-        private const val MAX_FAILURES = 10
-        private const val FAILURE_WINDOW_MS = 15 * 60_000L
         private const val BASIC_CACHE_MS = 10 * 60_000L
+        private const val MAX_CACHED = 1_000
+
+        /** "40 seconds", "3 minutes": how long a sign-in still waits. */
+        internal fun waitText(ms: Long): String = when {
+            ms <= 1_000 -> "a second"
+            ms < 60_000 -> "${(ms + 999) / 1000} seconds"
+            ms <= 60_000 -> "a minute"
+            else -> "${(ms + 59_999) / 60_000} minutes"
+        }
         internal val NAME = Regex("[a-z0-9][a-z0-9_-]{0,31}")
         private val RESERVED = setOf(ADMIN, "root", "users", "api", "login", "logout")
 
@@ -553,7 +570,7 @@ $pending$rows
             val hub = MultiUser(config, env, admin, users, Sessions(File(config.dataDir, "sessions.json"), adminName), Invites(File(config.dataDir, "invites.json")), adminName)
             hub.users.names().forEach { hub.startEngine(it) }
             val server = HttpServer.create(InetSocketAddress(config.port), 0)
-            server.executor = Executors.newFixedThreadPool(16)
+            server.executor = pagesExecutor(64)
             server.createContext("/", hub.handler)
             server.start()
             admin.started(false, config.port)

@@ -195,10 +195,51 @@ class AppleMusicContractTest : ContractTest() {
         }
     }
 
+    /** The developer token alone, asked after a 401 to tell which token Apple refused: [ok] when it takes it. */
+    private fun developerTokenCheck(ok: Boolean) =
+        if (ok) json("""{"data":[]}""") else server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(401))
+
     @Test fun userTokenRefusedClearsTheSession() = runBlocking {
         server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(401))
-        try { am.playlists(env); fail() } catch (e: ProviderException) { assertEquals("Apple Music API 401: no detail", e.message) }
+        developerTokenCheck(ok = true)
+        try { am.playlists(env); fail() } catch (e: ProviderException) { assertEquals("apple_session_expired(Apple Music)", e.message) }
         assertNull(env.tokens.get("apple"))
+        next()
+        val check = next()
+        assertCall(check, "GET", api, "/v1/storefronts/us")
+        assertNull(check.getHeader("Music-User-Token"))
+    }
+
+    /** A JWT whose `exp` is [exp] (seconds), as a developer token is. */
+    private fun jwt(exp: Long) = "eyJhbGciOiJFUzI1NiJ9." +
+        java.util.Base64.getUrlEncoder().withoutPadding().encodeToString("""{"iss":"TEAM","exp":$exp}""".toByteArray()) + ".sig"
+
+    @Test fun aRefusedDeveloperTokenNeverSignsTheUserOut() = runBlocking {
+        env.store.updateSettings { it.copy(clientIds = it.clientIds + ("apple" to jwt(1_600_000_000))) }
+        server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(401))
+        developerTokenCheck(ok = false)
+        try { am.playlists(env); fail() } catch (e: ProviderException) { assertEquals("apple_dev_token_expired(Apple Music,2020-09-13)", e.message) }
+        assertEquals("MUT", env.tokens.get("apple")?.accessToken)
+        // Not expired by its date, refused all the same: said so, the sign-in kept.
+        env.store.updateSettings { it.copy(clientIds = it.clientIds + ("apple" to jwt(4_000_000_000))) }
+        server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(401))
+        developerTokenCheck(ok = false)
+        try { am.playlists(env); fail() } catch (e: ProviderException) { assertEquals("apple_dev_token_refused(Apple Music)", e.message) }
+        assertEquals("MUT", env.tokens.get("apple")?.accessToken)
+    }
+
+    @Test fun aCatalogueRefusalIsTheDeveloperTokens() = runBlocking {
+        env.store.updateSettings { it.copy(clientIds = it.clientIds + ("apple" to "not-a-jwt")) }
+        server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(401))
+        try { am.chartPlaylists(env, "it"); fail() } catch (e: ProviderException) { assertEquals("apple_dev_token_refused(Apple Music)", e.message) }
+        assertEquals("MUT", env.tokens.get("apple")?.accessToken)
+    }
+
+    @Test fun whenTheTokenCannotBeToldNothingIsSignedOut() = runBlocking {
+        server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(401))
+        text("busy", 503)
+        try { am.playlists(env); fail() } catch (e: ProviderException) { assertEquals("Apple Music API 401: no detail", e.message) }
+        assertEquals("MUT", env.tokens.get("apple")?.accessToken)
     }
 
     /** A route that can renew the user token (the web player's session, in the Bridge): [renews] says whether it does. */
@@ -225,17 +266,19 @@ class AppleMusicContractTest : ContractTest() {
     @Test fun aRenewedUserTokenRefusedAgainClearsTheSessionWithoutALoop() = runBlocking {
         val am = Renewing(renews = true)
         repeat(2) { server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(401)) }
-        try { am.playlists(env); fail() } catch (e: ProviderException) { assertEquals("Apple Music API 401: no detail", e.message) }
+        developerTokenCheck(ok = true)
+        try { am.playlists(env); fail() } catch (e: ProviderException) { assertEquals("apple_session_expired(Apple Music)", e.message) }
         assertEquals(1, am.asked.size)
         assertNull(env.tokens.get("apple"))
-        repeat(2) { next() }
+        repeat(3) { next() }
         noMoreRequests()
     }
 
     @Test fun aUserTokenNotRenewedClearsTheSession() = runBlocking {
         val am = Renewing(renews = false)
         server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(401))
-        try { am.playlists(env); fail() } catch (e: ProviderException) { assertEquals("Apple Music API 401: no detail", e.message) }
+        developerTokenCheck(ok = true)
+        try { am.playlists(env); fail() } catch (e: ProviderException) { assertEquals("apple_session_expired(Apple Music)", e.message) }
         assertEquals(1, am.asked.size)
         assertNull(env.tokens.get("apple"))
     }

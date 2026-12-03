@@ -69,4 +69,21 @@ class StorageTest {
         assertFalse(runner.isDue(job.copy(enabled = false, lastRunEpoch = 0), now))
         assertEquals("http://localhost:8080/callback", env.redirectUri)
     }
+
+    @Test fun aStateANewerVersionWroteIsReadLenientlyAndKeptAside() {
+        val dir = tmp.newFolder("downgrade")
+        val first = com.xlollx.songport.data.FileStore(dir)
+        first.upsertJob(SyncJob("a", "Road trip", PlaylistRef("csv", "x", "X"), PlaylistRef("csv", null, "Y"), schedule = Schedule.HOURLY))
+        first.flush()
+        val store = File(dir, "store.json")
+        // A schedule only a newer version knows.
+        store.writeText(store.readText().replace("\"HOURLY\"", "\"EVERY_2H\""))
+        val written = store.readText()
+        val again = com.xlollx.songport.data.FileStore(dir)
+        assertNull(again.damagedCopy)
+        assertEquals(listOf("Road trip"), again.data.jobs.map { it.name })
+        assertEquals(Schedule.MANUAL, again.data.jobs.single().schedule)
+        assertEquals(written, again.readLenientlyCopy!!.readText())
+        assertTrue(again.readLenientlyCopy!!.name.startsWith(com.xlollx.songport.data.FileStore.NEWER_PREFIX))
+    }
 }

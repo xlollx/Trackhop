@@ -10,7 +10,7 @@ import java.time.format.DateTimeFormatter
  */
 object Log {
     private const val KEEP = 1000
-    private const val MAX_FILE = 2L * 1024 * 1024
+    internal const val MAX_FILE = 2L * 1024 * 1024
     private val time = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
     private val lines = ArrayDeque<String>()
     @Volatile private var file: File? = null
@@ -40,7 +40,8 @@ object Log {
             while (lines.size > KEEP) lines.removeFirst()
             file?.let { f ->
                 runCatching {
-                    if (f.length() > MAX_FILE) f.renameTo(File(f.parentFile, f.name + ".1"))
+                    // Over the one before: File.renameTo cannot replace a file on Windows, and the log grew for ever after its first turn.
+                    if (f.length() > MAX_FILE) java.nio.file.Files.move(f.toPath(), File(f.parentFile, f.name + ".1").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
                     f.appendText(line + "\n")
                 }
             }

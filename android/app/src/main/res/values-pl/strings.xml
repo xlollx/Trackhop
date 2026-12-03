@@ -3826,6 +3826,8 @@
     <string name="card_compat_your_name">Twoje imię</string>
     <string name="card_compat_their_name">Imię drugiej osoby</string>
     <string name="card_compat_names_note">Opcjonalnie. Imiona zostają na tym telefonie: pojawiają się tylko na obrazku.</string>
+    <string name="editor_copy_cover">Kopiuj okładkę</string>
+    <string name="editor_copy_cover_desc">Obraz playlisty źródłowej trafia na %1$s przy tworzeniu playlisty i gdy źródło go zmieni.</string>
     <string name="editor_copy_ratings">Kopiuj oceny w gwiazdkach</string>
     <string name="editor_copy_ratings_desc">Utwory i albumy ocenione w iTunes otrzymają te same gwiazdki w %1$s. Nieocenione pozostaną bez zmian.</string>
     <string name="editor_copy_computed_ratings">Kopiuj też gwiazdki wyliczone z albumu</string>
@@ -4417,4 +4419,13 @@
     <string name="style_scope_app">Aplikacja</string>
     <string name="style_scope_widgets">Widżety</string>
     <string name="style_apply">Zastosuj</string>
+    <string name="apple_session_expired">%1$s: Apple odrzucił logowanie: sesja wygasła. Zaloguj się ponownie w Kontach.</string>
+    <string name="apple_dev_token_expired">%1$s: Twój token deweloperski wygasł %2$s. Logowanie pozostaje: wpisz nowy token deweloperski w Konta, Apple Music, Konfiguruj.</string>
+    <string name="apple_dev_token_refused">%1$s: Apple odrzucił Twój token deweloperski (401). Logowanie pozostaje: sprawdź token albo wpisz nowy w Konta, Apple Music, Konfiguruj.</string>
+    <string name="auth_other_account">%1$s: to inne konto (%2$s), nie to, na którym ten łącznik był zalogowany. Nic się nie zmieniło: aby go użyć, dodaj je jako kolejne konto %1$s.</string>
+    <string name="loopback_done_title">Gotowe</string>
+    <string name="loopback_done_text">Możesz zamknąć tę kartę i wrócić do %1$s.</string>
+    <string name="loopback_failed_title">Logowanie nie powiodło się</string>
+    <string name="loopback_failed_text">Wróć do %1$s i spróbuj ponownie.</string>
+    <string name="web_auth_open_browser">Otwórz w przeglądarce</string>
 </resources>
