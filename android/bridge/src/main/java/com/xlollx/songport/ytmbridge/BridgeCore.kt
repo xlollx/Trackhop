@@ -8,7 +8,7 @@ import kotlinx.serialization.encodeToString
 /**
  * The connectors' methods, the same the Trackhop Bridge app answers through its ContentProvider
  * (`status`, `playlists`, `tracks`, `search`, `add`, `amazon.*`, `spotify.*`, `apple.*`, `deezer.*`,
- * `soundcloud.*`, `anghami.*`, `qobuz.*`, `gaana.*`, `ticketone.read`, `vivaticket.read`...), called by
+ * `soundcloud.*`, `anghami.*`, `qobuz.*`, `gaana.*`, `audiomack.*`, `ticketone.read`, `vivaticket.read`...), called by
  * Trackhop in-process. No caller check is needed: nothing outside this app can reach it. The two
  * methods that hand out the sessions themselves (`sessions.export`, `sessions.import`, Trackhop's
  * encrypted backup) check their caller anyway, wherever this runs ([SessionTransfer.callerOk]).
@@ -43,7 +43,7 @@ object BridgeCore {
         }, { throw BridgeException(AMAZON_NO_LIBRARY) })
 
     /** The services whose extra accounts ([Slots]) this answers; the others serve one account. */
-    private val SLOT_SERVICES = setOf("", "spotify", "apple", "deezer", "anghami", "qobuz", "gaana", "liveone")
+    private val SLOT_SERVICES = setOf("", "spotify", "apple", "deezer", "anghami", "qobuz", "gaana", "audiomack", "liveone")
     const val ONE_ACCOUNT = "this connector serves one account"
 
     /** The namespace of [method]: "" for YouTube Music, "spotify" for `spotify.status`... */
@@ -329,6 +329,13 @@ object BridgeCore {
                 // The player's "What's new": the latest releases of the artists followed on Spotify (read only;
                 // never marked as seen). Followed artists' alerts take them as one more source.
                 "spotify.whatsNew" -> ok(kotlinx.serialization.json.JsonArray(SpotifyWebClient(ctx, slot).whatsNew().map { it.toJson() }).toString())
+                // charts.spotify.com (Spotify Charts source, unofficial, signed-in session): the overview of a country
+                // (arg: COUNTRY or GLOBAL), one chart's latest entries (arg: its alias), whether the account used the
+                // site before, and the first-visit step (only after the person accepted the site's terms in Trackhop).
+                "spotify.chartsOverview" -> ok(SpotifyWebClient(ctx, slot).chartsOverview(arg ?: return err("missing country")).toString())
+                "spotify.chart" -> ok(SpotifyWebClient(ctx, slot).chart(arg ?: return err("missing chart")).toString())
+                "spotify.chartsOnboarded" -> Bundle().apply { putBoolean("onboarded", SpotifyWebClient(ctx, slot).chartsOnboarded()) }
+                "spotify.chartsAccept" -> { SpotifyWebClient(ctx, slot).chartsAccept(); ok("{}") }
                 "spotify.concert" -> ok(json.encodeToString(SpotifyWebClient(ctx, slot).concert(arg ?: return err("missing concert"))))
                 "spotify.create" -> ok(json.encodeToString(SpotifyWebClient(ctx, slot).createPlaylist(extras?.getString("name") ?: "Playlist", extras?.getString("description") ?: "")))
                 "spotify.add" -> {
@@ -575,6 +582,35 @@ object BridgeCore {
                 }
                 "gaana.rename" -> { GaanaWebClient(ctx, slot).rename(arg ?: return err("missing playlist id"), extras?.getString("name") ?: ""); Bundle() }
                 "gaana.delete" -> { GaanaWebClient(ctx, slot).delete(arg ?: return err("missing playlist id")); gaanaCache.invalidate(ck(slot, arg)); Bundle() }
+                // ---- Audiomack web session: the site's API signed as its player does; the favourites as "__liked__".
+                "audiomack.status" -> Bundle().apply {
+                    putBoolean("connected", AudiomackBridge.session(slot).isConnected(ctx))
+                    putString("account", AudiomackBridge.session(slot).account(ctx))
+                    putInt("version", VERSION)
+                    putBoolean("slots", slotsFor(method))
+                }
+                "audiomack.disconnect" -> { AudiomackBridge.session(slot).clear(ctx); audiomackCache.clear(); Bundle() }
+                "audiomack.playlists" -> ok(json.encodeToString(AudiomackWebClient(ctx, slot).playlists()))
+                "audiomack.tracks" -> {
+                    val id = arg ?: return err("missing playlist id")
+                    val all = audiomackCache.get(ck(slot, id)) { val c = AudiomackWebClient(ctx, slot); if (id == LIKED) c.liked() else c.tracks(id) }
+                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all.size, extras?.getInt("offset") ?: 0)
+                }
+                "audiomack.search" -> ok(json.encodeToString(AudiomackWebClient(ctx, slot).search(arg ?: "")))
+                "audiomack.create" -> ok(json.encodeToString(AudiomackWebClient(ctx, slot).create(extras?.getString("name") ?: "Playlist", extras?.getBoolean("public") ?: false)))
+                "audiomack.add", "audiomack.remove" -> {
+                    val id = arg ?: return err("missing playlist id")
+                    val ids = extras?.getStringArray("ids")?.toList() ?: emptyList()
+                    val on = method == "audiomack.add"
+                    val c = AudiomackWebClient(ctx, slot)
+                    try {
+                        when { id == LIKED -> c.like(ids, on); on -> c.add(id, ids); else -> c.remove(id, ids) }
+                    } finally {
+                        audiomackCache.invalidate(ck(slot, id))
+                    }
+                    Bundle()
+                }
+                "audiomack.delete" -> { AudiomackWebClient(ctx, slot).delete(arg ?: return err("missing playlist id")); audiomackCache.invalidate(ck(slot, arg)); Bundle() }
                 // ---- LiveOne web session: the presets (as liked songs), read whole and added to; search without an account.
                 "liveone.status" -> Bundle().apply {
                     putBoolean("connected", LiveOneBridge.session(slot).isConnected(ctx))
@@ -606,6 +642,9 @@ object BridgeCore {
                 }
                 "gaana.keepAlive" -> keepAlive("gaana", slot, { GaanaBridge.session(slot).isConnected(ctx) }) {
                     GaanaWebClient(ctx, slot).probe()
+                }
+                "audiomack.keepAlive" -> keepAlive("audiomack", slot, { AudiomackBridge.session(slot).isConnected(ctx) }) {
+                    AudiomackWebClient(ctx, slot).probe()
                 }
                 "liveone.keepAlive" -> keepAlive("liveone", slot, { LiveOneBridge.session(slot).isConnected(ctx) }) {
                     // The session renewed from its refresh token, as the player does (the token rotates).
@@ -728,6 +767,7 @@ object BridgeCore {
             "anghami.tracks" -> anghamiCache.invalidate(ck(slot, id))
             "qobuz.tracks" -> qobuzCache.invalidate(ck(slot, id))
             "gaana.tracks" -> gaanaCache.invalidate(ck(slot, id))
+            "audiomack.tracks" -> audiomackCache.invalidate(ck(slot, id))
             "tunefind.tracks" -> tunefindCache.invalidate(ck(slot, id))
             "soundcloud.tracks" -> soundCloudCache.invalidate(id)
         }
@@ -737,6 +777,7 @@ object BridgeCore {
     private val anghamiCache = ListCache<TrackDto>()
     private val qobuzCache = ListCache<TrackDto>()
     private val gaanaCache = ListCache<TrackDto>()
+    private val audiomackCache = ListCache<TrackDto>()
     private val tunefindCache = ListCache<TrackDto>()
     private val soundCloudCache = ListCache<kotlinx.serialization.json.JsonObject>()
 
@@ -801,6 +842,7 @@ object BridgeCore {
                 "anghami" -> { anghamiCache.clear(); WebEngine.reset("anghami", slot) }
                 "qobuz" -> qobuzCache.clear()
                 "gaana" -> gaanaCache.clear()
+                "audiomack" -> audiomackCache.clear()
                 "tunefind" -> tunefindCache.clear()
                 "soundcloud" -> { SoundCloudBridge.forgetWebStorage(); SoundCloudRenewal.forget(); soundCloudCache.clear() }
             }
@@ -812,6 +854,7 @@ object BridgeCore {
         "anghami" -> AnghamiBridge.session(slot)
         "qobuz" -> QobuzBridge.session(slot)
         "gaana" -> GaanaBridge.session(slot)
+        "audiomack" -> AudiomackBridge.session(slot)
         "liveone" -> LiveOneBridge.session(slot)
         "deezer" -> DeezerBridge.session(slot)
         "spotify" -> SpotifyBridge.session(slot)

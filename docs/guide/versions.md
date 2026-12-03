@@ -6,12 +6,14 @@ is which services they can reach, and how.
 | | GitHub and F-Droid | Stores: Google Play, Huawei AppGallery |
 |---|---|---|
 | Spotify, YouTube Music, Apple Music, Amazon Music, Deezer, SoundCloud through their web players | **built in**: sign in and go | through the optional Trackhop Bridge plugin |
-| Spotify, YouTube Music, Apple Music, TIDAL through their official APIs | yes | yes |
+| Spotify, YouTube Music, Apple Music, TIDAL, iBroadcast through their official APIs | yes | yes |
 | Deezer through its official API (only with an app id you already have: Trackhop has none of its own and Deezer no longer creates new ones) | only with your own app id | only with your own app id |
+| Navidrome/Subsonic, Koel, Funkwhale, Jellyfin, Emby, Plex, Last.fm, ListenBrainz, files | yes | yes |
 | Navidrome/Subsonic, Koel, Synology Audio Station (experimental), Jellyfin, Emby, Plex, Last.fm, ListenBrainz, files | yes | yes |
 | SoundCloud public links | yes | through the plugin |
 | LiveOne, Anghami, Qobuz (web player), NetEase Cloud Music, QQ Music and JioSaavn links, TikTok | yes | through the plugin |
 | Gaana: quick sign-in (alpha) and public links | yes | through the plugin |
+| Audiomack: sign-in on its own page (alpha, unofficial: Audiomack has no public API) | yes | through the plugin |
 | Browse setlist.fm without a key (Discover › Setlists) | yes | through an optional connector plugin |
 | Concerts in Italy: Vivaticket's and TicketOne's dates (unofficial; Discover › Concerts) | yes | through an optional connector plugin |
 | Gemini Nano (AI on the phone, no key) | GitHub: yes · F-Droid: no (no Google libraries there) | Play: yes · AppGallery: no |

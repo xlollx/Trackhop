@@ -81,6 +81,15 @@ object DestinationCopies {
 
     fun keep(env: Env): Int = env.store.data.settings.destinationCopies.coerceAtLeast(0)
 
+    private val locks = java.util.concurrent.ConcurrentHashMap<String, kotlinx.coroutines.sync.Mutex>()
+
+    /**
+     * One copy of an account at a time: the syncs of a batch started together wait for the first one's
+     * copy, which then stands for theirs ([recent]). Without it they all copied at once, into the same
+     * dated file, and all but one failed (a run by hand then stopped before writing).
+     */
+    fun lock(providerId: String): kotlinx.coroutines.sync.Mutex = locks.getOrPut(providerId) { kotlinx.coroutines.sync.Mutex() }
+
     /** Every copy, the newest first; one whose songs are gone is left out. */
     fun list(env: Env): List<Summary> =
         dir(env).listFiles { f -> f.isFile && f.name.endsWith(".json") && !f.name.startsWith(".") }.orEmpty()

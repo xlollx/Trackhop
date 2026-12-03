@@ -30,7 +30,7 @@ internal object Compat {
     }
     val last = ConcurrentHashMap<String, Done>()
 
-    fun readable(env: ServerEnv) = (Providers.connectors() + LocalFilesProvider).distinctBy { it.id }.filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly && it.serviceId != "lastfm" && it.serviceId != "listenbrainz" }
+    fun readable(env: ServerEnv) = (Providers.connectors() + LocalFilesProvider).distinctBy { it.id }.filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING }
 
     /** A side from a service and a playlist (its id or name), or from a playlist's public link. */
     suspend fun side(env: ServerEnv, service: String?, playlist: String?, link: String?): Side {

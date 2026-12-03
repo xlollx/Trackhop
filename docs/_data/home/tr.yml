@@ -87,7 +87,7 @@ one6_href: "/guide/shazam"
 one_more: "Nasıl çalışır"
 shots_alt: Sayılarıyla senkronizasyonlar, yeni bir senkronizasyon, bir çalma listesine eklenen paylaşılmış bir parça, iki çalma listesinin ne kadar uyumlu olduğu, bir çalma listesi posteri, çalınamayan parçalar ve yerlerine gelenler
 works_title: Desteklenenler
-works_intro: "Beta olarak işaretlenen servisler çalışır ve her servisin belgelenmiş API'sini izler, ancak gerçek kullanımda daha az denenmiştir: geri bildirimlere açığız."
+works_intro: "Önizleme olarak işaretlenen servisler çalışır ve her servisin belgelenmiş API'sini izler, ancak gerçek kullanımda daha az denenmiştir: geri bildirimlere açığız."
 group_streaming: Akış servisleri
 group_server: Kendi sunucun
 group_sources: Kaynaklar ve dosyalar

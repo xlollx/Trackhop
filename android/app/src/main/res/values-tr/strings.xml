@@ -133,7 +133,7 @@
     <string name="report_issue">GitHub\'da bildir</string>
     <string name="provider_note_youtube">Resmi YouTube Data API. Günlük kota sınırlıdır: büyük senkronizasyonlar birkaç gün sürebilir.</string>
     <string name="provider_note_tidal">TIDAL çalma listeleri.</string>
-    <string name="provider_note_deezer">Deezer çalma listeleri ve favorileri (beta), zaten sahip olduğunuz bir Deezer geliştirici uygulamasıyla: Deezer artık yenilerini kabul etmiyor.</string>
+    <string name="provider_note_deezer">Deezer çalma listeleri ve favorileri (önizleme), zaten sahip olduğunuz bir Deezer geliştirici uygulamasıyla: Deezer artık yenilerini kabul etmiyor.</string>
 
     <string name="log_empty">Henüz hiçbir senkronizasyon çalışmadı.</string>
     <string name="log_unmatched_title">Hedefte bulunamayan parçalar</string>
@@ -547,8 +547,8 @@
     <string name="share_invalid">Paylaşılan metinde tanınabilir bir çalma listesi bağlantısı yok.</string>
     <string name="setlist_imported">Setlist içe aktarıldı: %1$d şarkı. Çalma listesinin nerede oluşturulacağını seçin.</string>
     <string name="read_only">salt okunur</string>
-    <string name="beta">beta</string>
-    <string name="beta_note">Beta bağlayıcı: çalışır, ancak diğerlerinden daha az kullanıldı. Bir sorun çıkarsa lütfen bildirin.</string>
+    <string name="beta">önizleme</string>
+    <string name="beta_note">Önizleme bağlayıcı: çalışır, ancak diğerlerinden daha az kullanıldı. Bir sorun çıkarsa lütfen bildirin.</string>
     <string name="provider_note_subsonic">Kendi müzik sunucunuz: Navidrome, Airsonic, Gonic, LMS, Funkwhale ve Subsonic API konuşan her şey. Kayıt yok, kota yok. Yıldızlı şarkılar beğenilen şarkı sayılır.</string>
     <string name="provider_note_jellyfin">Jellyfin sunucunuz. Kayıt yok, kota yok. Favoriler beğenilen şarkı sayılır.</string>
     <string name="provider_note_plex">X-Plex-Token\'ınızla Plex Media Server\'ınız. Müzik çalma listeleri sunucuda okunur, oluşturulur ve güncellenir.</string>
@@ -1249,7 +1249,7 @@
     <string name="help_connectors_title">Bağlayıcılar</string>
     <string name="help_connectors_body">Bağlayıcı, bir servisteki bir hesaptır. İki Spotify hesabı arasında senkronize etmek için iki Spotify bağlayıcısı ekleyin; verdiğiniz ad yalnızca kartın etiketidir.</string>
     <string name="help_tags_title">Etiketler</string>
-    <string name="help_tags_body">Salt okunur: servis yalnızca kaynak olabilir. Beta: çalışır ama daha az kullanıldı. Kurulum gerekli: önce anahtarınızı oluşturun.</string>
+    <string name="help_tags_body">Salt okunur: servis yalnızca kaynak olabilir. Önizleme: çalışır ama daha az kullanıldı. Kurulum gerekli: önce anahtarınızı oluşturun.</string>
     <string name="help_disconnect_body">Bu telefondaki oturumu siler. Bu hesabı kullanan senkronizasyonlar siz yeniden bağlanana kadar başarısız olur; bir senkronizasyonu duraklatmak için onu devre dışı bırakın.</string>
     <string name="help_remove_account_body">Bağlantıyı keser ve kartı kaldırır. Bir senkronizasyon hesabı kullandığı sürece engellidir: önce o senkronizasyonları silin veya düzenleyin.</string>
     <string name="help_test_body">Oturumu, çalma listelerinin okunmasını ve bir deneme aramasını her biri için tek çağrıyla denetler. Bir şey başarısız olursa sorun bildirirken bu sonucu ekleyin.</string>
@@ -1309,7 +1309,7 @@
     <string name="howto_accounts_title">Hesaplar ve kendi anahtarlarınız</string>
     <string name="howto_accounts_summary">Bağlayıcılar, yollar, anahtarlar ve güvenlik.</string>
     <string name="howto_accounts_body"># Bağlayıcılar\nBağlayıcı, bir servisteki bir hesaptır. Servis izin veriyorsa birden çok ekleyebilirsiniz; örneğin her biri kendi adıyla iki Spotify hesabı. Aynı hizmetin iki hesabı arasında, örneğin iki Spotify veya iki YouTube Music hesabı, şarkılar arama yapılmadan olduğu gibi kopyalanır.\n# Yollar\nBazı servislere iki yoldan ulaşılır. Hızlı yol: servisin kendi sayfasında oturum açarsınız, oluşturacak bir şey yoktur, ama site değişince çalışmayı bırakabilir. Resmi yol: adınıza ücretsiz bir anahtarla servisin kendi API\'si; daha kararlıdır, kurulumu birkaç dakika sürer.\n# Baştan başla\nBir site önceki bir girişi (örneğin Google ile) hatırlayıp sizi doğrudan oraya götürebilir. ⋮ › Baştan başla oturumu kapatır ve Trackhop\'un o site için sakladıklarını siler; sonra yeniden bağlanın. Hizmetteki hesabınıza dokunulmaz.</string>
-    <string name="howto_accounts_full">Bu sürümde Spotify, YouTube Music, Amazon Music, Apple Music ve Deezer için hızlı yollar yerleşiktir; hesabınızla SoundCloud da öyle. Deezer (web) alfa, SoundCloud beta aşamasındadır.</string>
+    <string name="howto_accounts_full">Bu sürümde Spotify, YouTube Music, Amazon Music, Apple Music ve Deezer için hızlı yollar yerleşiktir; hesabınızla SoundCloud da öyle. Deezer (web) deneysel, SoundCloud önizleme aşamasındadır.</string>
     <string name="howto_accounts_body2"># Kendi anahtarınız\nTrackhop kendi anahtarlarıyla gelmez. Kurulum rehberi sizi servisin geliştirici sayfasında yönlendirir: Yönlendirme URI\'sini oraya aynen kopyalayın, sonra Client ID\'yi (ve istenirse secret\'ı) buraya yapıştırın.\n• Spotify yalnızca Premium hesapların anahtar oluşturmasına izin verir.\n• Apple\'ın geliştirici belirtecinin süresi en fazla altı ayda dolar: yenisini Ayarlar › Gelişmiş › Servis anahtarları\'na yapıştırın.\n• Resmi YouTube yolunda günlük kota size aittir ve birimlerle sayılır.\nKendi sunucunuz (Jellyfin, Plex, Navidrome…) adresini, kullanıcı adınızı ve bir parola veya belirteç ister.\nLast.fm: kullanıcı adınızla favori parçalar okunur; parçaları favorilere eklemek için parolanızı da ekleyin (bir kez kullanılır ve saklanmaz). Bu sürümün kendi Last.fm anahtarı yoksa giriş, oluşturma bağlantısıyla birlikte API key ve shared secret\'ınızı ister.\n# Hesapları güvende tutmak\nParolalar servislerin kendi sayfalarına yazılır, asla Trackhop\'a değil. İstisnalar kendi sunucularınız ve Last.fm\'dir; Trackhop bunların parolasını yalnızca giriş için kullanır. Belirteçler telefonda şifrelidir ve bir Trackhop sunucusu yoktur. Bağlantıyı test et bir bağlayıcıyı denetler; Bağlantıyı kes oturumu siler, Bu hesabı kaldır ise kartı da kaldırır. Ayarlar › Gelişmiş › Geliştirici araçlarını göster › Bağlantıları göster, uygulamanın iletişim kurduğu her sunucuyu listeler.</string>
     <string name="howto_plugins_title">Eklentiler</string>
     <string name="howto_plugins_summary">Ayrı uygulamaların nasıl servis ekleyebildiği.</string>
@@ -1349,11 +1349,11 @@
     <string name="tour_save">Kaydet önizlemeyi açar; önizleme neyin değişeceğini gösterir ve bir şey olmadan önce belirsiz eşleşmeleri sorar.</string>
     <string name="tour_results">Çalıştırmadan sonra kart sayıları gösterir; Bulunamadı gibi bir etiket sizi bakılması gerekene götürür. Daha fazlası Ayarlar › Nasıl yapılır\'da.</string>
     <string name="plugins_where">Eklentileri bu uygulama değil, kendi geliştiricileri yayınlar: GitHub\'da “trackhop-plugin” konusunu taşırlar.</string>
-    <string name="provider_note_deezer_bridge">Deezer\'ın kendi sayfasında oturum açın: geliştirici uygulaması gerekmez (Deezer artık yenilerini kaydetmiyor). Web oynatıcının oturumunu kullanır: resmi bir yol değildir, Deezer\'ın koşullarına aykırıdır ve çalışmayı bırakabilir. Alfa. Kendi uygulama kimliğinizle resmi yol \"Deezer\" olarak kullanılabilir kalır.</string>
-    <string name="provider_note_liveone">LiveOne\'ın herkese açık bir API\'si yok: LiveOne\'ın kendi sayfasında oturum aç, Trackhop web oynatıcının oturumunu kullanır. Resmi bir yol değil, LiveOne\'ın koşullarına aykırı ve çalışmayı bırakabilir. Beta. Ücretsiz hesap ön ayarlarını beğenilen şarkılar olarak eşitler (yalnızca ekleme); kendi çalma listelerin ücretli plan gerektirir. Google ile giriş tamamlanmazsa bir bilgisayardan www.liveone.com yerel depolamasındaki slackerUser girdisini kopyala ve Yapıştır\'ı kullan.</string>
-    <string name="provider_note_soundcloud_account">SoundCloud\'un kendi sayfasında oturum açın: setleriniz ve beğendiğiniz parçalar kaynak ve hedef olur. Web uygulamasının oturumunu kullanır: resmi bir arayüz değildir, SoundCloud\'un koşullarına aykırıdır ve çalışmayı bırakabilir. Beta. SoundCloud\'daki az sayıda parçada ISRC vardır; eşleştirme başlık, sanatçı ve süreye dayanır.</string>
-    <string name="alpha">alfa</string>
-    <string name="alpha_note">Alfa: henüz gerçek hesaplarda denenmedi. Önce bir test çalma listesinde deneyin ve sorunları bildirin.</string>
+    <string name="provider_note_deezer_bridge">Deezer\'ın kendi sayfasında oturum açın: geliştirici uygulaması gerekmez (Deezer artık yenilerini kaydetmiyor). Web oynatıcının oturumunu kullanır: resmi bir yol değildir, Deezer\'ın koşullarına aykırıdır ve çalışmayı bırakabilir. Deneysel. Kendi uygulama kimliğinizle resmi yol \"Deezer\" olarak kullanılabilir kalır.</string>
+    <string name="provider_note_liveone">LiveOne\'ın herkese açık bir API\'si yok: LiveOne\'ın kendi sayfasında oturum aç, Trackhop web oynatıcının oturumunu kullanır. Resmi bir yol değil, LiveOne\'ın koşullarına aykırı ve çalışmayı bırakabilir. Önizleme. Ücretsiz hesap ön ayarlarını beğenilen şarkılar olarak eşitler (yalnızca ekleme); kendi çalma listelerin ücretli plan gerektirir. Google ile giriş tamamlanmazsa bir bilgisayardan www.liveone.com yerel depolamasındaki slackerUser girdisini kopyala ve Yapıştır\'ı kullan.</string>
+    <string name="provider_note_soundcloud_account">SoundCloud\'un kendi sayfasında oturum açın: setleriniz ve beğendiğiniz parçalar kaynak ve hedef olur. Web uygulamasının oturumunu kullanır: resmi bir arayüz değildir, SoundCloud\'un koşullarına aykırıdır ve çalışmayı bırakabilir. Önizleme. SoundCloud\'daki az sayıda parçada ISRC vardır; eşleştirme başlık, sanatçı ve süreye dayanır.</string>
+    <string name="alpha">deneysel</string>
+    <string name="alpha_note">Deneysel: henüz gerçek hesaplarda denenmedi. Önce bir test çalma listesinde deneyin ve sorunları bildirin.</string>
     <string name="editor_mirror_liked_warning">Beğenilen şarkılara yansıtmak, orada olup kaynakta olmayan her şeyin beğenisini kaldırır.</string>
     <string name="preview_unlike">%1$d beğeni kaldırılacak</string>
     <string name="preview_unlike_warning">Bu, Beğenilen şarkılardaki %2$d şarkının %1$d tanesinin beğenisini kaldırır. Kaynağın gerçekten bu kadar az şarkı listelediğini kontrol edin: hizmetin eksik bir listesi tam olarak böyle görünür. Aşağıdaki kutuyu işaretlemezseniz çalıştırma şarkı ekler ve bunları beğenilmiş bırakır.</string>
@@ -1534,7 +1534,7 @@
     <string name="provider_note_anghami">Herkese açık Anghami listeleri, salt okunur ve giriş yapmadan: listenin bağlantısını (play.anghami.com/playlist/…) bir eşitlemenin kaynağı olarak yapıştırın. Resmî bir arayüz değildir: site değişirse çalışmayı bırakabilir.</string>
     <string name="anghami_not_public">Bu Anghami listesi gizli ya da yok: yalnızca herkese açık bağlantılar çalışır</string>
     <string name="anghami_changed">Anghami sitesini değiştirdi; Trackhop güncellenmeli</string>
-    <string name="provider_note_anghami_web">Anghami\'nin herkese açık bir API\'si yok: Anghami\'nin kendi sayfasında giriş yapın, Trackhop web oynatıcının oturumunu kullanır. Resmi bir yol değildir, Anghami\'nin koşullarına aykırıdır, çalışmayı bırakabilir. Beta. Kendi çalma listeleriniz ve beğenilen şarkılar, okuma ve yazma. Giriş tamamlanmazsa, bir bilgisayardan play.anghami.com\'un bir gateway.php isteğinin adresini kopyalayın (sid=… içerir) ve Yapıştır\'ı kullanın.</string>
+    <string name="provider_note_anghami_web">Anghami\'nin herkese açık bir API\'si yok: Anghami\'nin kendi sayfasında giriş yapın, Trackhop web oynatıcının oturumunu kullanır. Resmi bir yol değildir, Anghami\'nin koşullarına aykırıdır, çalışmayı bırakabilir. Önizleme. Kendi çalma listeleriniz ve beğenilen şarkılar, okuma ve yazma. Giriş tamamlanmazsa, bir bilgisayardan play.anghami.com\'un bir gateway.php isteğinin adresini kopyalayın (sid=… içerir) ve Yapıştır\'ı kullanın.</string>
     <string name="whats_new_18_schedule_title">İstediğin gibi zamanlama</string>
     <string name="whats_new_18_schedule_body">Saatte bir, 6 saatte bir, her gün, her hafta ya da seçtiğin günlerde, istediğin saatte.</string>
     <string name="whats_new_18_daylist_title">Kendiliğinden değişen listeler</string>
@@ -1581,6 +1581,20 @@
     <string name="charts_deezer_name">Deezer · %1$s</string>
     <string name="charts_unknown">Bu liste artık yok.</string>
     <string name="charts_unavailable">%1$s listeyi döndürmedi (%2$d): daha sonra tekrar dene.</string>
+    <string name="charts_spotify_name">Spotify · %1$s</string>
+    <string name="charts_spotify_title">Spotify listeleri</string>
+    <string name="charts_spotify_hint">Spotify\'ın listeleri (en çok dinlenenler, viral, şehirler), Spotify (web) oturumunla okunur. Şarkılar Spotify\'ın kendi kimliklerini korur, bu yüzden Spotify\'a senkron tam olur.</string>
+    <string name="charts_spotify_no_account">Spotify listelerini eklemek için bir Spotify (web) hesabı bağla.</string>
+    <string name="charts_spotify_country">Ülke</string>
+    <string name="charts_spotify_global">Dünya</string>
+    <string name="charts_spotify_switch">Spotify listelerini aç</string>
+    <string name="charts_spotify_off">Kapat</string>
+    <string name="charts_spotify_terms_title">charts.spotify.com şartları</string>
+    <string name="charts_spotify_terms_body">Spotify\'ın liste sitesi Spotify (web) oturumunla okunur. Hesabın onu daha önce kullanmadıysa Trackhop, charts.spotify.com kullanım şartlarını senin adına kabul etmek zorundadır. Burada onaylamadıkça hiçbir şey kabul edilmez.</string>
+    <string name="charts_spotify_terms_accept">Şartları kabul et ve aç</string>
+    <string name="charts_spotify_terms_decline">Şimdi değil</string>
+    <string name="charts_spotify_needs_terms">Spotify listeleri için charts.spotify.com şartlarının kabul edilmesi gerekir: Hizmetler, Listeler bölümünden aç.</string>
+    <string name="charts_spotify_unavailable">Spotify listeleri için bağlı bir Spotify (web) hesabı gerekir.</string>
     <string name="whats_new_110_charts_title">Kaynak olarak listeler</string>
     <string name="whats_new_110_charts_body">Bir çalma listeni herhangi bir ülkenin veya bölgenin Apple Music Top 100\'üne ya da Deezer listelerine uygun tut: yeni bir eşitlemenin kaynağı olarak "Listeler"i seç.</string>
     <string name="settings_automation">Otomasyon (Tasker, MacroDroid…)</string>
@@ -1598,7 +1612,7 @@
     <string name="capture_site_open">Aç</string>
     <string name="capture_unlocked">Yakalama araçlarının kilidi açıldı: Geliştirici seçenekleri › Bir siteyi yakala.</string>
     <string name="capture_already_unlocked">Yakalama araçlarının kilidi zaten açık.</string>
-    <string name="provider_note_qobuz_web">Qobuz API\'sini yalnızca iş ortaklarına açar: Qobuz\'un kendi sayfasında giriş yapın, Trackhop web oynatıcının oturumunu kullanır. Resmi bir yol değildir, Qobuz\'un koşullarına aykırıdır, çalışmayı bırakabilir. Beta. Kendi çalma listeleriniz ve favori parçalarınız (beğenilen şarkılar olarak), okuma ve yazma; ISRC ile arama. Giriş tamamlanmazsa, bir bilgisayarın geliştirici araçlarından www.qobuz.com/api.json\'a giden bir isteği kopyalayın (cURL olarak: X-User-Auth-Token içerir) ve Yapıştır\'ı kullanın.</string>
+    <string name="provider_note_qobuz_web">Qobuz API\'sini yalnızca iş ortaklarına açar: Qobuz\'un kendi sayfasında giriş yapın, Trackhop web oynatıcının oturumunu kullanır. Resmi bir yol değildir, Qobuz\'un koşullarına aykırıdır, çalışmayı bırakabilir. Önizleme. Kendi çalma listeleriniz ve favori parçalarınız (beğenilen şarkılar olarak), okuma ve yazma; ISRC ile arama. Giriş tamamlanmazsa, bir bilgisayarın geliştirici araçlarından www.qobuz.com/api.json\'a giden bir isteği kopyalayın (cURL olarak: X-User-Auth-Token içerir) ve Yapıştır\'ı kullanın.</string>
     <string name="whats_new_111_qobuz_title">Qobuz</string>
     <string name="whats_new_111_qobuz_body">Qobuz\'a giriş yap (Google ile de) ve çalma listelerini ve favori parçalarını başka herhangi bir servisle eşitle. Qobuz\'un kendi web oynatıcısı üzerinden, geliştirici anahtarı olmadan.</string>
     <string name="note_slow_ordered_adds">%1$s, sıralarını korumak için beğenilen şarkıları tek tek kaydeder: %2$d şarkı eklemek yaklaşık %3$d dakika sürer. Bu normaldir ve yalnızca büyük bir ilk eşitleme bu kadar yavaştır: Trackhop\'u arka planda bırakabilirsiniz.</string>
@@ -2648,10 +2662,11 @@
     <string name="tunefind_blocked">Tunefind isteği reddetti (bot denetimi veya istek sınırı): birkaç dakika sonra tekrar deneyin</string>
     <string name="tunefind_changed">Tunefind sitesini değiştirdi; Trackhop\'un güncellenmesi gerekiyor</string>
     <string name="tunefind_web_label">Tunefind (hesap, resmî değil)</string>
-    <string name="provider_note_tunefind_web">Tunefind\'in kendi sayfasında oturum açın, Trackhop sitenin oturumunu kullanır. Resmî bir yol değildir, çalışmayı bırakabilir. Alfa. Yalnızca okuma: favorilediğiniz şarkılar ve takip ettiğiniz yapımların yeni şarkıları, her zamanlanmış eşitlemede güncellenir.</string>
+    <string name="provider_note_tunefind_web">Tunefind\'in kendi sayfasında oturum açın, Trackhop sitenin oturumunu kullanır. Resmî bir yol değildir, çalışmayı bırakabilir. Deneysel. Yalnızca okuma: favorilediğiniz şarkılar ve takip ettiğiniz yapımların yeni şarkıları, her zamanlanmış eşitlemede güncellenir.</string>
     <string name="tunefind_favourites">Tunefind\'da favorilediğim şarkılar</string>
     <string name="tunefind_following">Takip ettiğim yapımların yeni şarkıları</string>
-    <string name="provider_note_gaana_web">Gaana\'nın başka uygulamalar için bir arayüzü yok: Gaana\'nın kendi sayfasında giriş yapın, Trackhop sitenin oturumunu kullanır. Resmi bir yol değildir, Gaana\'nın koşullarına aykırıdır, çalışmayı bırakabilir. Alfa. Kendi çalma listeleriniz ve favori şarkılarınız (beğenilen şarkılar olarak), okuma ve yazma; ISRC ile eşleştirme. Giriş tamamlanmazsa, bir bilgisayarın geliştirici araçlarından api.gaana.com\'a giden bir isteği kopyalayın (cURL olarak: adresinde token= bulunur) ve Yapıştır\'ı kullanın.</string>
+    <string name="provider_note_gaana_web">Gaana\'nın başka uygulamalar için bir arayüzü yok: Gaana\'nın kendi sayfasında giriş yapın, Trackhop sitenin oturumunu kullanır. Resmi bir yol değildir, Gaana\'nın koşullarına aykırıdır, çalışmayı bırakabilir. Deneysel. Kendi çalma listeleriniz ve favori şarkılarınız (beğenilen şarkılar olarak), okuma ve yazma; ISRC ile eşleştirme. Giriş tamamlanmazsa, bir bilgisayarın geliştirici araçlarından api.gaana.com\'a giden bir isteği kopyalayın (cURL olarak: adresinde token= bulunur) ve Yapıştır\'ı kullanın.</string>
+    <string name="provider_note_audiomack_web">Audiomack\'ın herkese açık bir API\'si yok: Audiomack\'ın kendi sayfasında giriş yapın, Trackhop sitenin oturumunu kullanır. Resmi bir yol değildir, Audiomack\'ın koşullarına aykırıdır, çalışmayı bırakabilir. Deneysel. Kendi çalma listeleriniz ve favorileriniz (beğenilen şarkılar olarak), okuma ve yazma; yeniden sıralama ve yeniden adlandırma yok; başlık, sanatçı ve süreye göre eşleştirme. Oturum bittiğinde yeniden giriş yapın.</string>
     <string name="discard_changes_title">Değişikliklerden vazgeçilsin mi?</string>
     <string name="discard_changes_body">Buraya girilenler henüz kaydedilmedi.</string>
     <string name="discard_changes_discard">Vazgeç</string>
@@ -3939,6 +3954,76 @@
     <string name="server_why_refused">bağlantı reddedildi</string>
     <string name="server_why_unknown">adres bulunamadı</string>
     <string name="server_why_other">bağlanılamadı</string>
+    <string name="provider_note_osu">Bir osu! oyuncusunun şarkıları: favori beatmap\'ler, en çok oynananlar ve Featured Artists. Salt okunur; osu!\'nun resmi API\'si ve kendi OAuth uygulamanla çalışır. Hiçbir şey indirilmez.</string>
+    <string name="login_hint_osu">Şarkılarını okumak istediğin osu! kullanıcı adını (veya kimliğini) gir. osu.ppy.sh → Ayarlar → OAuth\'ta bir OAuth uygulaması oluştur ve Client ID ile Client secret\'ı id:secret biçiminde gir.</string>
+    <string name="login_osu_secret">Client ID:Client secret</string>
+    <string name="osu_login_invalid">osu! bu OAuth uygulamasını kabul etmedi. Client ID ve Client secret\'ı id:secret biçiminde gir.</string>
+    <string name="osu_user_not_found">osu! kullanıcısı %1$s bulunamadı.</string>
+    <string name="osu_favourites">Favori beatmap\'ler</string>
+    <string name="osu_most_played">En çok oynananlar</string>
+    <string name="osu_featured_artists">Featured Artists</string>
+    <string name="provider_note_beatsaber">Bir Beat Saber oyuncusunun oynadığı şarkılar, ScoreSaber ve BeatLeader\'ın herkese açık API\'lerinden: en iyi ve son oyunlar. Salt okunur; harita veya ses indirilmez.</string>
+    <string name="login_hint_beatsaber">Oyuncunun ScoreSaber veya BeatLeader profil bağlantısını ya da oyuncu kimliğini (bağlantıdaki uzun sayı) yapıştır.</string>
+    <string name="beatsaber_id_invalid">Bu bir ScoreSaber/BeatLeader oyuncu kimliği ya da profil bağlantısı değil.</string>
+    <string name="beatsaber_player_not_found">ScoreSaber veya BeatLeader\'da %1$s oyuncusu yok.</string>
+    <string name="beatsaber_scoresaber_top">ScoreSaber: en iyi oyunlar</string>
+    <string name="beatsaber_scoresaber_recent">ScoreSaber: son oyunlar</string>
+    <string name="beatsaber_beatleader_top">BeatLeader: en iyi oyunlar</string>
+    <string name="beatsaber_beatleader_recent">BeatLeader: son oyunlar</string>
+    <string name="provider_note_jamendo">Jamendo, kendi Jamendo uygulamanla (client ID ve sır) ve resmi girişle. Çalma listelerini ve favorilerini okur, favori ekler. Jamendo yalnızca Creative Commons müzik içerir: tanınmış şarkıların çoğu orada yoktur.</string>
+    <string name="setup_why_jamendo">Jamendo her kullanıcıdan kendi uygulamasını kaydetmesini ister. Ücretsizdir; yazma (favori ekleme) için Jamendo\'nun \"Read &amp; write\" planını onaylaması gerekir.</string>
+    <string-array name="setup_steps_jamendo">
+        <item>devportal.jamendo.com\'a Jamendo hesabınla giriş yap.</item>
+        <item>Bir uygulama oluştur. Ad sana kalmış (örneğin Trackhop).</item>
+        <item>\"Read &amp; write\" planını seç. Jamendo bunu elle onaylar: o zamana kadar favori ekleme reddedilir.</item>
+        <item>Uygulamanın redirect URL alanına aşağıda gösterilen adresi aynen yaz ve kaydet.</item>
+        <item>Client ID ve Client secret değerlerini buraya kopyala, \"Kaydet ve bağlan\"a bas ve Jamendo sayfasında erişime izin ver.</item>
+    </string-array>
+    <string name="provider_note_funkwhale">Funkwhale pod\'unuz, konuştuğu Subsonic API üzerinden. Kayıt yok, kota yok. Favori parçalar beğenilen şarkılar sayılır. Yeni: henüz az sayıda pod\'da denendi.</string>
+    <string name="login_hint_funkwhale">Funkwhale pod\'unuzun adresini girin (tarayıcıda açtığınız adres, örneğin https://music.example.com) ve Funkwhale kullanıcı adınızı yazın. Şifre olarak, Funkwhale\'da Ayarlar › Subsonic bölümünden istediğiniz Subsonic şifrenizi kullanın; hesap şifrenizi değil. Bu seçenek yoksa pod yöneticisi Subsonic API\'sini kapatmıştır. Şifre hiçbir zaman olduğu gibi gönderilmez: her istek tuzlanmış bir özet kullanır.</string>
+    <string name="login_subsonic_password">Subsonic şifresi</string>
+    <string name="funkwhale_signin_refused">Funkwhale oturum açmayı reddetti. Funkwhale kullanıcı adınızı ve Ayarlar › Subsonic bölümünden istediğiniz Subsonic şifresini kullanın; hesap şifrenizi değil.</string>
+    <string name="funkwhale_subsonic_off">Bu pod\'da Subsonic API kapalı. Yöneticisinden açmasını isteyin.</string>
+    <string name="funkwhale_positions_unsure">Funkwhale yalnızca dosyası olan şarkıları listeler; bu yüzden bu çalma listesindeki sıralar belirsizdir ve şarkı kaldırmak yanlış şarkıları silebilir. Hiçbir şey kaldırılmadı.</string>
+    <string name="provider_note_ibroadcast">iBroadcast müzik arşiviniz, resmi API\'si üzerinden. Çalma listelerini okur ve yazar. Kendi hesabınızla, yaklaşık iki dakikada oluşturduğunuz bir uygulamayla oturum açarsınız. Yeni: henüz az sayıda hesapta denendi.</string>
+    <string name="setup_why_ibroadcast">iBroadcast, sizin adınıza kayıtlı bir uygulama gerektirir. Ücretsizdir.</string>
+    <string-array name="setup_steps_ibroadcast">
+        <item>media.ibroadcast.com adresinde oturum açın, yan menüyü açın ve "Apps" seçeneğini seçin.</item>
+        <item>Sayfanın altındaki "developer" düğmesine basın ve yeni bir uygulama oluşturun. Ad ve açıklama size kalmış.</item>
+        <item>Uygulamanın yönlendirme adresine aşağıda gösterilen adresi tam olarak yapıştırın ve kaydedin.</item>
+        <item>Oluşturulan client_id değerini buraya kopyalayın. Client secret gerekmez.</item>
+    </string-array>
+    <!-- Libre.fm, Maloja, KKBOX -->
+    <string name="provider_note_librefm">Bir Libre.fm profilinin beğenilen ve son çalınan parçaları kaynak olarak. Parolanla giriş yaptığında Beğenilenler aynı zamanda hedef olur: Trackhop parçaları senin için beğenir. Anahtar gerekmez.</string>
+    <string name="login_hint_librefm">Libre.fm kullanıcı adını gir. Yalnızca beğenilenleri okumak için parolayı boş bırak (profil herkese açık olmalı). Parolayla Trackhop parçaları beğenebilir de: parola yalnızca oturum almak için kullanılır ve saklanmaz.</string>
+    <string name="librefm_loved_desc">Libre.fm\'de beğendiğin (♥) parçalar</string>
+    <string name="librefm_recent_desc">Libre.fm\'deki son scrobble\'ların</string>
+    <string name="librefm_loved_target_desc">Trackhop bu parçaları Libre.fm\'de senin için beğenir (♥)</string>
+    <string name="librefm_needs_password">Parça beğenmek için Libre.fm\'i parolanla birlikte yeniden bağla.</string>
+    <string name="librefm_session_expired">Libre.fm oturumu sonlandırdı: parça beğenmek için parolanla yeniden bağla.</string>
+    <string name="librefm_password_note">Libre.fm\'den oturum almak için bir kez kullanılır ve saklanmaz.</string>
+    <string name="provider_note_maloja">Kendi Maloja scrobble sunucun: scrobble\'ların ve en çok dinlenen parçaların kaynak olarak. Bir adres ve varsa bir API anahtarı gerekir.</string>
+    <string name="login_hint_maloja">Maloja sunucunun adresini gir (örneğin http://192.168.1.10:42010). API anahtarı isteğe bağlı: Maloja onsuz da okunur, buraya girilen anahtar ise denetlenir. Evden uzaktayken kullanmak için ikinci bir adres de ekleyebilirsin.</string>
+    <string name="login_apikey_maloja">API anahtarı (isteğe bağlı)</string>
+    <string name="error_maloja_not_found">Bu adreste hiçbir Maloja sunucusu yanıt vermedi. Adresi ve bağlantı noktasını (genellikle 42010) kontrol et.</string>
+    <string name="maloja_bad_key">Maloja bu API anahtarını tanımıyor. Maloja ayarlarından kontrol et.</string>
+    <string name="maloja_recent_desc">Maloja sunucundaki son 200 scrobble\'ın</string>
+    <string name="maloja_top_all">Tüm zamanların en çok dinlenenleri</string>
+    <string name="maloja_top_all_desc">Maloja sunucundaki en çok dinlediğin 100 parça</string>
+    <string name="maloja_top_month">Bu ayın en çok dinlenenleri</string>
+    <string name="maloja_top_month_desc">Maloja sunucunda bu ay en çok dinlediğin 100 parça</string>
+    <string name="provider_note_kkbox">Yalnızca katalog: KKBOX\'un herkese açık çalma listeleri ve listeleri kaynak olarak, yapıştırılan bir bağlantıdan ya da liste dökümünden. Kendi ücretsiz KKBOX Open API anahtarın gerekir; hesabından hiçbir şey okunmaz ya da yazılmaz.</string>
+    <string name="route_note_kkbox">Kendi ücretsiz KKBOX Open API anahtarın (Client ID ve secret). Yalnızca kaynak: herkese açık çalma listeleri ve listeler.</string>
+    <string name="login_hint_kkbox">Trackhop, kurduğun anahtarla KKBOX\'un herkese açık kataloğunu okur: KKBOX hesabı gerekmez ve hiçbir şey yazılmaz. Bağlanmak için dokun, sonra bir KKBOX çalma listesi bağlantısını kaynak olarak yapıştır.</string>
+    <string name="setup_why_kkbox">KKBOX\'un Open API\'si kendine ait ücretsiz bir anahtar ister: Trackhop hiçbirini içermez, bu yüzden sınırlar yalnızca senindir.</string>
+    <string name="kkbox_needs_key">KKBOX kendi Open API anahtarını ister: Hesaplar bölümünden kur.</string>
+    <string name="kkbox_bad_key">KKBOX bu anahtarı reddetti. Client ID ve Client secret\'ı kontrol et.</string>
+    <string name="kkbox_not_found">Bu KKBOX çalma listesi bulunamadı: özel olabilir, kaldırılmış olabilir ya da Tayvan kataloğunda olmayabilir.</string>
+    <string-array name="setup_steps_kkbox">
+        <item>developer.kkbox.com\'a KKBOX hesabınla giriş yap.</item>
+        <item>Geliştirici konsolunda yeni bir uygulama oluştur (herhangi bir ad, örneğin Trackhop).</item>
+        <item>Client ID\'sini buraya, Client secret\'ını ikinci alana kopyala.</item>
+    </string-array>
     <string name="library_filter_title">Kitaplığından çalma listeleri oluştur</string>
     <string name="library_filter_hint">Şarkıların neye sahip olması gerektiğini seç. Her filtre, istediğin yere eşitleyebileceğin bir çalma listesine dönüşür.</string>
     <string name="library_filter_genre">Tür</string>

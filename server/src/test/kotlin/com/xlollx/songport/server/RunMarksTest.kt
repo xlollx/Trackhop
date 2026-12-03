@@ -91,7 +91,8 @@ class RunMarksTest {
         gate.complete(Unit)
         val until = System.currentTimeMillis() + 10_000
         while (!task.done && System.currentTimeMillis() < until) Thread.sleep(10)
-        while (File(data, "kv/running.json").readText().contains(task.id) && System.currentTimeMillis() < until) Thread.sleep(10)
+        // Read gently: on Windows every read holds the file the end is replacing.
+        while (File(data, "kv/running.json").readText().contains(task.id) && System.currentTimeMillis() < until) Thread.sleep(100)
         assertFalse(File(data, "kv/running.json").readText().contains(task.id))
         // The next start has nothing to say.
         assertTrue(RunMarks.afterRestart(env()).isEmpty())

@@ -37,7 +37,10 @@ class WantedBuyFlowTest : FlowTest() {
         clickDesc(s(R.string.wanted_buy))
         waitText(s(R.string.wanted_buy_bandcamp))
         waitText(s(R.string.wanted_buy_qobuz))
-        back()
+        // The menu closes with Back, as on a phone; the page stays (its arrow would leave it).
+        androidx.test.espresso.Espresso.pressBack()
+        waitGone(s(R.string.wanted_buy_bandcamp))
+        waitText(s(R.string.wanted_folder_pointer_desc))
         click(s(R.string.wanted_folder_pointer))
         waitText(s(R.string.wanted_folder_title))
     }

@@ -9,7 +9,7 @@ site. The Google Play and AppGallery builds read them through the
 [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) plugin; the Microsoft
 Store build does not have them.
 
-In the app you can also sign in with your SoundCloud account (beta, *Accounts › Add connector*):
+In the app you can also sign in with your SoundCloud account (preview, *Accounts › Add connector*):
 then your own sets and liked tracks are sources and destinations too. The rest of this page is about
 public links.
 

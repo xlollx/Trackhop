@@ -39,7 +39,7 @@ import java.time.ZoneOffset
  */
 object Wanted {
     /** The services that are the user's own server. */
-    val SERVERS = setOf("subsonic", "koel", "synology", "jellyfin", "emby", "plex", "lyrion", "mopidy")
+    val SERVERS = setOf("subsonic", "koel", "funkwhale", "synology", "jellyfin", "emby", "plex", "lyrion", "mopidy")
 
     /** The sync id of an entry sent by another device is this plus its origin ("app"): never a sync of this server. */
     const val ORIGIN_PREFIX = "origin:"

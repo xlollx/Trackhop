@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
 /**
- * Shared sign-in screen for the web sessions (Spotify, Apple Music, Deezer, SoundCloud, LiveOne, Anghami, Qobuz, Gaana). The user signs in on the
+ * Shared sign-in screen for the web sessions (Spotify, Apple Music, Deezer, SoundCloud, LiveOne, Anghami, Qobuz, Gaana, Audiomack). The user signs in on the
  * service's own page; the activity polls the cookie jar of the service's domain and, as soon as the
  * session cookie is there, stores the cookies encrypted and closes. Trackhop starts it with the
  * actions declared in the manifest.
@@ -77,6 +77,7 @@ class WebLoginActivity : ComponentActivity() {
             ACTION_ANGHAMI -> ANGHAMI
             ACTION_QOBUZ -> QOBUZ
             ACTION_GAANA -> GAANA
+            ACTION_AUDIOMACK -> AUDIOMACK
             ACTION_TUNEFIND -> TUNEFIND
             else -> intent.getStringExtra(EXTRA_SERVICE) ?: SPOTIFY
         }
@@ -87,7 +88,7 @@ class WebLoginActivity : ComponentActivity() {
             setResult(RESULT_CANCELED); finish(); return
         }
         // Deezer and SoundCloud came with a notice that names them: an acceptance of the older one does not cover them.
-        Disclaimer.require(this, if (service == DEEZER || service == SOUNDCLOUD || service == LIVEONE || service == ANGHAMI || service == QOBUZ || service == GAANA || service == TUNEFIND) Disclaimer.VERSION else 1) { setup() }
+        Disclaimer.require(this, if (service == DEEZER || service == SOUNDCLOUD || service == LIVEONE || service == ANGHAMI || service == QOBUZ || service == GAANA || service == AUDIOMACK || service == TUNEFIND) Disclaimer.VERSION else 1) { setup() }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -302,6 +303,7 @@ class WebLoginActivity : ComponentActivity() {
             ANGHAMI -> AnghamiWebClient.LOGIN_URL
             QOBUZ -> QobuzWebClient.LOGIN_URL
             GAANA -> GaanaWebClient.LOGIN_URL
+            AUDIOMACK -> AudiomackBridge.LOGIN_URL
             TUNEFIND -> TunefindWebClient.LOGIN_URL
             else -> SpotifyBridge.LOGIN_URL
         })
@@ -506,6 +508,7 @@ class WebLoginActivity : ComponentActivity() {
         ANGHAMI -> AnghamiBridge.session(slot)
         QOBUZ -> QobuzBridge.session(slot)
         GAANA -> GaanaBridge.session(slot)
+        AUDIOMACK -> AudiomackBridge.session(slot)
         TUNEFIND -> TunefindBridge.session(slot)
         else -> null
     }
@@ -520,6 +523,7 @@ class WebLoginActivity : ComponentActivity() {
         ANGHAMI -> "Anghami"
         QOBUZ -> "Qobuz"
         GAANA -> "Gaana"
+        AUDIOMACK -> "Audiomack"
         TUNEFIND -> "Tunefind"
         else -> "Spotify"
     }
@@ -546,12 +550,14 @@ class WebLoginActivity : ComponentActivity() {
         val origin = when (service) {
             APPLE -> "https://music.apple.com"
             DEEZER -> DeezerBridge.ORIGIN
+            AUDIOMACK -> AudiomackBridge.ORIGIN
             else -> "https://open.spotify.com"
         }
         val cookies = jar().getCookie(origin) ?: return false
         val ok = when (service) {
             APPLE -> AppleBridge.signedIn(cookies)
             DEEZER -> DeezerBridge.signedIn(cookies)
+            AUDIOMACK -> AudiomackBridge.signedIn(cookies)
             else -> SpotifyBridge.signedIn(cookies)
         }
         if (!ok) return false
@@ -559,9 +565,12 @@ class WebLoginActivity : ComponentActivity() {
         val sess = when (service) {
             APPLE -> AppleBridge.session(slot)
             DEEZER -> DeezerBridge.session(slot)
+            AUDIOMACK -> AudiomackBridge.session(slot)
             else -> SpotifyBridge.session(slot)
         }
         // A new sign-in may be another account: nothing cached from the previous one is reused.
+        // Audiomack's own values for signing stay (they are the site's, not the account's); its slug is the account's.
+        if (service == AUDIOMACK) sess.put(applicationContext, AudiomackWebClient.SLUG, null)
         if (service == DEEZER) {
             sess.put(applicationContext, "sid", null)
             DeezerWebClient.FAMILY_KEYS.forEach { sess.put(applicationContext, it, null) }
@@ -947,6 +956,7 @@ class WebLoginActivity : ComponentActivity() {
                     APPLE -> AppleBridge.storefront(app, slot)?.let { "Apple Music (${it.uppercase()})" }
                     DEEZER -> DeezerBridge.accountName(app, slot)
                     SOUNDCLOUD -> SoundCloudBridge.accountName(app)
+                    AUDIOMACK -> AudiomackBridge.accountName(app, slot)
                     else -> SpotifyBridge.accountInfo(app, slot).let { (id, name) -> id?.let { sess.put(app, "userId", it) }; name }
                 }
             }.getOrNull()
@@ -976,6 +986,7 @@ class WebLoginActivity : ComponentActivity() {
         const val ACTION_ANGHAMI = "com.xlollx.songport.ytmbridge.ANGHAMI_LOGIN"
         const val ACTION_QOBUZ = "com.xlollx.songport.ytmbridge.QOBUZ_LOGIN"
         const val ACTION_GAANA = "com.xlollx.songport.ytmbridge.GAANA_LOGIN"
+        const val ACTION_AUDIOMACK = "com.xlollx.songport.ytmbridge.AUDIOMACK_LOGIN"
         const val ACTION_TUNEFIND = "com.xlollx.songport.ytmbridge.TUNEFIND_LOGIN"
         const val EXTRA_SERVICE = "service"
         const val SPOTIFY = "spotify"
@@ -986,6 +997,7 @@ class WebLoginActivity : ComponentActivity() {
         const val ANGHAMI = "anghami"
         const val QOBUZ = "qobuz"
         const val GAANA = "gaana"
+        const val AUDIOMACK = "audiomack"
         const val TUNEFIND = "tunefind"
 
         /** The services whose players may call their API from a service worker, watched there too. */
@@ -1001,6 +1013,7 @@ class WebLoginActivity : ComponentActivity() {
                 ANGHAMI -> ACTION_ANGHAMI
                 QOBUZ -> ACTION_QOBUZ
                 GAANA -> ACTION_GAANA
+                AUDIOMACK -> ACTION_AUDIOMACK
                 TUNEFIND -> ACTION_TUNEFIND
                 else -> ACTION_SPOTIFY
             }).apply { if (slot.isNotEmpty()) putExtra(Slots.EXTRA, slot) }

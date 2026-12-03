@@ -87,7 +87,7 @@ one6_href: "/guide/shazam"
 one_more: "사용 방법"
 shots_alt: 숫자와 함께 보는 동기화 목록, 새 동기화, 공유된 곡을 플레이리스트에 추가, 두 플레이리스트의 호환성, 플레이리스트 포스터, 재생할 수 없는 곡과 대체 곡
 works_title: 지원 서비스
-works_intro: "베타로 표시된 서비스도 잘 동작하고 각 서비스의 공식 API 문서를 따르지만, 실사용 경험은 아직 적어요. 제보를 환영해요."
+works_intro: "미리보기로 표시된 서비스도 잘 동작하고 각 서비스의 공식 API 문서를 따르지만, 실사용 경험은 아직 적어요. 제보를 환영해요."
 group_streaming: 스트리밍 서비스
 group_server: 내 서버
 group_sources: 소스와 파일

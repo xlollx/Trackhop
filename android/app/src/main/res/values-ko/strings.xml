@@ -133,7 +133,7 @@
     <string name="report_issue">GitHub에 신고</string>
     <string name="provider_note_youtube">공식 YouTube Data API예요. 하루 할당량이 제한되어 큰 동기화는 며칠 걸릴 수 있어요.</string>
     <string name="provider_note_tidal">TIDAL 플레이리스트.</string>
-    <string name="provider_note_deezer">Deezer 플레이리스트와 즐겨찾기(베타). 이미 가지고 있는 Deezer 개발자 앱이 필요해요. Deezer는 새 앱을 더 이상 받지 않아요.</string>
+    <string name="provider_note_deezer">Deezer 플레이리스트와 즐겨찾기(미리보기). 이미 가지고 있는 Deezer 개발자 앱이 필요해요. Deezer는 새 앱을 더 이상 받지 않아요.</string>
 
     <string name="log_empty">아직 실행된 동기화가 없어요.</string>
     <string name="log_unmatched_title">대상에서 찾지 못한 곡</string>
@@ -538,8 +538,8 @@
     <string name="share_invalid">공유된 텍스트에 알아볼 수 있는 플레이리스트 링크가 없어요.</string>
     <string name="setlist_imported">세트리스트를 가져왔어요: %1$d곡. 플레이리스트를 만들 위치를 선택하세요.</string>
     <string name="read_only">읽기 전용</string>
-    <string name="beta">베타</string>
-    <string name="beta_note">베타 커넥터예요. 작동하지만 다른 커넥터보다 덜 쓰였어요. 문제가 생기면 신고해 주세요.</string>
+    <string name="beta">미리보기</string>
+    <string name="beta_note">미리보기 커넥터예요. 작동하지만 다른 커넥터보다 덜 쓰였어요. 문제가 생기면 신고해 주세요.</string>
     <string name="provider_note_subsonic">내 음악 서버: Navidrome, Airsonic, Gonic, LMS, Funkwhale 등 Subsonic API를 쓰는 모든 서버. 등록도 할당량도 없어요. 별표한 곡은 좋아요 표시한 곡으로 취급해요.</string>
     <string name="provider_note_jellyfin">내 Jellyfin 서버. 등록도 할당량도 없어요. 즐겨찾기는 좋아요 표시한 곡으로 취급해요.</string>
     <string name="provider_note_plex">X-Plex-Token으로 연결하는 내 Plex Media Server. 음악 플레이리스트를 서버에서 읽고, 만들고, 업데이트해요.</string>
@@ -1222,7 +1222,7 @@
     <string name="help_connectors_title">커넥터</string>
     <string name="help_connectors_body">커넥터는 한 서비스의 한 계정이에요. 두 Spotify 계정 사이에서 동기화하려면 Spotify 커넥터를 두 개 추가하세요. 붙인 이름은 카드를 구분하기 위한 거예요.</string>
     <string name="help_tags_title">표시</string>
-    <string name="help_tags_body">읽기 전용: 원본으로만 쓸 수 있어요. 베타: 작동하지만 사용 사례가 적어요. 설정 필요: 먼저 키를 만드세요.</string>
+    <string name="help_tags_body">읽기 전용: 원본으로만 쓸 수 있어요. 미리보기: 작동하지만 사용 사례가 적어요. 설정 필요: 먼저 키를 만드세요.</string>
     <string name="help_disconnect_body">이 휴대폰에서 로그인 정보를 지워요. 이 계정을 쓰는 동기화는 다시 연결할 때까지 실패해요. 동기화를 잠시 멈추려면 동기화를 끄세요.</string>
     <string name="help_remove_account_body">연결을 해제하고 카드를 없애요. 동기화가 이 계정을 쓰는 동안에는 할 수 없으니 먼저 그 동기화를 삭제하거나 편집하세요.</string>
     <string name="help_test_body">로그인, 플레이리스트 읽기, 샘플 검색을 한 번씩 확인해요. 문제가 있으면 문제를 신고할 때 이 결과를 함께 보내 주세요.</string>
@@ -1282,7 +1282,7 @@
     <string name="howto_accounts_title">계정과 내 키</string>
     <string name="howto_accounts_summary">커넥터, 연결 경로, 키, 보안.</string>
     <string name="howto_accounts_body"># 커넥터\n커넥터는 한 서비스의 한 계정이에요. 서비스가 허용하면 여러 개를 추가할 수 있어요. 예를 들어 Spotify 계정 두 개를 각자 다른 이름으로 쓸 수 있어요. 같은 서비스의 두 계정(Spotify 두 개, YouTube Music 두 개 등) 사이에서는 곡을 검색하지 않고 그대로 복사해요.\n# 연결 경로\n어떤 서비스는 두 가지 방법으로 연결할 수 있어요. 빠른 경로: 서비스 페이지에서 로그인만 하면 되고 만들 것이 없지만, 사이트가 바뀌면 작동하지 않을 수 있어요. 공식 경로: 내 이름으로 만든 무료 키로 쓰는 서비스 API예요. 더 안정적이고 설정에 몇 분 걸려요.\n# 처음부터 다시\n사이트가 이전 로그인(예: Google)을 기억해서 곧바로 그 계정으로 들어가는 경우가 있습니다. ⋮ › 처음부터 다시를 누르면 로그아웃하고 Trackhop이 그 사이트에 대해 저장한 데이터를 지웁니다. 그런 다음 다시 연결하세요. 서비스 계정 자체는 그대로입니다.</string>
-    <string name="howto_accounts_full">이 버전에는 Spotify, YouTube Music, Amazon Music, Apple Music, Deezer의 빠른 경로와 내 계정으로 쓰는 SoundCloud가 기본으로 들어 있어요. Deezer (web)는 알파, SoundCloud는 베타예요.</string>
+    <string name="howto_accounts_full">이 버전에는 Spotify, YouTube Music, Amazon Music, Apple Music, Deezer의 빠른 경로와 내 계정으로 쓰는 SoundCloud가 기본으로 들어 있어요. Deezer (web)는 실험적, SoundCloud는 미리보기예요.</string>
     <string name="howto_accounts_body2"># 내 키\nTrackhop에는 자체 키가 없어요. 설정 가이드가 서비스 개발자 페이지를 안내해요. 그곳에 리디렉션 URI를 정확히 복사한 뒤, 여기에 Client ID(요청하면 secret도)를 붙여 넣으세요.\n• Spotify는 Premium 계정만 키를 만들 수 있어요.\n• Apple 개발자 토큰은 길어야 6개월 뒤에 만료돼요. 새 토큰은 설정 › 고급 › 서비스 키에 붙여 넣으세요.\n• YouTube 공식 경로에서는 하루 할당량이 온전히 내 것이고, 단위로 계산돼요.\n내 서버(Jellyfin, Plex, Navidrome 등)는 주소, 사용자 이름, 비밀번호나 토큰이 필요해요.\nLast.fm: 사용자 이름만으로 좋아한 곡을 읽을 수 있고, 곡을 좋아요 하려면 비밀번호도 입력하세요(한 번만 쓰이고 저장되지 않습니다). 이 버전에 자체 Last.fm 키가 없으면 로그인할 때 API key와 Shared secret을 묻고, 만드는 링크도 보여 줍니다.\n# 계정을 안전하게\n비밀번호는 서비스 자체 페이지에서 입력하고, Trackhop에는 절대 입력하지 않아요. 예외는 내 서버와 Last.fm이며, 그 비밀번호는 Trackhop이 로그인에만 사용합니다. 토큰은 휴대폰에 암호화되어 있고 Trackhop 서버는 없어요. 연결 테스트로 커넥터를 확인할 수 있어요. 연결 해제는 로그인 정보를 지우고, 이 계정 삭제는 카드까지 없애요. 설정 › 고급 › 개발자 도구 표시 › 연결 보기에서 앱이 접속한 모든 호스트를 볼 수 있어요.</string>
     <string name="howto_plugins_title">플러그인</string>
     <string name="howto_plugins_summary">다른 앱이 서비스를 추가하는 방법.</string>
@@ -1322,11 +1322,11 @@
     <string name="tour_save">저장하면 미리보기가 열려서, 무슨 일이 일어나기 전에 바뀔 내용을 보여 주고 불확실한 매칭을 물어봐요.</string>
     <string name="tour_results">실행이 끝나면 카드에 숫자가 나오고, 찾지 못함 같은 라벨을 누르면 확인할 곳으로 가요. 자세한 내용은 설정 › 사용 방법에 있어요.</string>
     <string name="plugins_where">플러그인은 이 앱이 아니라 각 제작자가 배포합니다. GitHub에서는 “trackhop-plugin” 주제가 붙어 있습니다.</string>
-    <string name="provider_note_deezer_bridge">Deezer 자체 페이지에서 로그인해요. 개발자 앱이 필요 없어요(Deezer는 더 이상 새 앱을 등록하지 않아요). 웹 플레이어의 세션을 사용해요. 공식 경로가 아니며 Deezer 약관에 어긋나고 작동이 멈출 수 있어요. 알파예요. 직접 만든 앱 ID를 쓰는 공식 경로는 \"Deezer\"로 계속 사용할 수 있어요.</string>
-    <string name="provider_note_liveone">LiveOne에는 공개 API가 없습니다. LiveOne 자체 페이지에서 로그인하면 Trackhop이 웹 플레이어의 세션을 사용합니다. 공식 방법이 아니며 LiveOne 약관에 어긋나고 작동이 멈출 수 있습니다. 베타. 무료 계정은 프리셋을 좋아요 표시한 곡으로 동기화합니다(추가만, 삭제 없음). 내 플레이리스트에는 유료 요금제가 필요합니다. Google 로그인이 끝나지 않으면 컴퓨터에서 www.liveone.com 로컬 저장소의 slackerUser 항목을 복사해 붙여넣기를 사용하세요.</string>
-    <string name="provider_note_soundcloud_account">SoundCloud 자체 페이지에서 로그인해요. 내 플레이리스트와 좋아요한 트랙이 원본과 대상이 돼요. 웹 앱의 세션을 사용해요. 공식 인터페이스가 아니며 SoundCloud 약관에 어긋나고 작동이 멈출 수 있어요. 베타예요. SoundCloud 트랙에는 ISRC가 거의 없어서 제목, 아티스트, 길이로 매칭해요.</string>
-    <string name="alpha">알파</string>
-    <string name="alpha_note">알파: 아직 실제 계정으로 테스트하지 않았어요. 먼저 테스트용 플레이리스트로 써 보고 문제를 알려 주세요.</string>
+    <string name="provider_note_deezer_bridge">Deezer 자체 페이지에서 로그인해요. 개발자 앱이 필요 없어요(Deezer는 더 이상 새 앱을 등록하지 않아요). 웹 플레이어의 세션을 사용해요. 공식 경로가 아니며 Deezer 약관에 어긋나고 작동이 멈출 수 있어요. 실험적이에요. 직접 만든 앱 ID를 쓰는 공식 경로는 \"Deezer\"로 계속 사용할 수 있어요.</string>
+    <string name="provider_note_liveone">LiveOne에는 공개 API가 없습니다. LiveOne 자체 페이지에서 로그인하면 Trackhop이 웹 플레이어의 세션을 사용합니다. 공식 방법이 아니며 LiveOne 약관에 어긋나고 작동이 멈출 수 있습니다. 미리보기. 무료 계정은 프리셋을 좋아요 표시한 곡으로 동기화합니다(추가만, 삭제 없음). 내 플레이리스트에는 유료 요금제가 필요합니다. Google 로그인이 끝나지 않으면 컴퓨터에서 www.liveone.com 로컬 저장소의 slackerUser 항목을 복사해 붙여넣기를 사용하세요.</string>
+    <string name="provider_note_soundcloud_account">SoundCloud 자체 페이지에서 로그인해요. 내 플레이리스트와 좋아요한 트랙이 원본과 대상이 돼요. 웹 앱의 세션을 사용해요. 공식 인터페이스가 아니며 SoundCloud 약관에 어긋나고 작동이 멈출 수 있어요. 미리보기예요. SoundCloud 트랙에는 ISRC가 거의 없어서 제목, 아티스트, 길이로 매칭해요.</string>
+    <string name="alpha">실험적</string>
+    <string name="alpha_note">실험적: 아직 실제 계정으로 테스트하지 않았어요. 먼저 테스트용 플레이리스트로 써 보고 문제를 알려 주세요.</string>
     <string name="editor_mirror_liked_warning">좋아요 표시한 곡으로 반영하면 원본에 없는 곡의 좋아요가 모두 취소돼요.</string>
     <string name="preview_unlike">%1$d곡 좋아요 취소 예정</string>
     <string name="preview_unlike_warning">좋아요 표시한 곡 %2$d곡 중 %1$d곡의 좋아요가 취소돼요. 원본에 정말 이만큼만 있는지 확인하세요. 서비스가 목록을 일부만 보낸 경우도 똑같이 보여요. 아래 상자를 체크하지 않으면 곡은 추가되고 이 곡들의 좋아요는 그대로 유지돼요.</string>
@@ -1505,7 +1505,7 @@
     <string name="provider_note_anghami">Anghami 공개 플레이리스트를 로그인 없이 읽기 전용으로: 플레이리스트 링크(play.anghami.com/playlist/…)를 동기화 원본으로 붙여 넣으세요. 공식 인터페이스가 아니므로 사이트가 바뀌면 작동하지 않을 수 있습니다.</string>
     <string name="anghami_not_public">이 Anghami 플레이리스트는 비공개이거나 없습니다: 공개 링크만 됩니다</string>
     <string name="anghami_changed">Anghami가 사이트를 바꿨습니다. Trackhop 업데이트가 필요합니다</string>
-    <string name="provider_note_anghami_web">Anghami에는 공개 API가 없습니다. Anghami 페이지에서 로그인하면 Trackhop이 웹 플레이어의 세션을 사용합니다. 공식 방법이 아니며 Anghami 약관에 어긋나고 작동이 멈출 수 있습니다. 베타. 내 플레이리스트와 좋아요한 곡을 읽고 씁니다. 로그인이 끝나지 않으면 컴퓨터에서 play.anghami.com의 gateway.php 요청 주소(sid=… 포함)를 복사해 붙여넣기를 사용하세요.</string>
+    <string name="provider_note_anghami_web">Anghami에는 공개 API가 없습니다. Anghami 페이지에서 로그인하면 Trackhop이 웹 플레이어의 세션을 사용합니다. 공식 방법이 아니며 Anghami 약관에 어긋나고 작동이 멈출 수 있습니다. 미리보기. 내 플레이리스트와 좋아요한 곡을 읽고 씁니다. 로그인이 끝나지 않으면 컴퓨터에서 play.anghami.com의 gateway.php 요청 주소(sid=… 포함)를 복사해 붙여넣기를 사용하세요.</string>
     <string name="whats_new_18_schedule_title">원하는 대로 예약</string>
     <string name="whats_new_18_schedule_body">매시간, 6시간마다, 매일, 매주 또는 고른 요일에, 원하는 시간에.</string>
     <string name="whats_new_18_daylist_title">스스로 바뀌는 플레이리스트</string>
@@ -1551,6 +1551,20 @@
     <string name="charts_deezer_name">Deezer · %1$s</string>
     <string name="charts_unknown">이 차트는 더 이상 제공되지 않습니다.</string>
     <string name="charts_unavailable">%1$s에서 차트를 받지 못했습니다(%2$d). 나중에 다시 시도하세요.</string>
+    <string name="charts_spotify_name">Spotify · %1$s</string>
+    <string name="charts_spotify_title">Spotify 차트</string>
+    <string name="charts_spotify_hint">Spotify의 차트(인기곡, 바이럴, 도시)를 Spotify(웹) 로그인으로 읽습니다. 곡은 Spotify 자체 ID를 유지하므로 Spotify로의 동기화는 정확합니다.</string>
+    <string name="charts_spotify_no_account">Spotify 차트를 추가하려면 Spotify(웹) 계정을 연결하세요.</string>
+    <string name="charts_spotify_country">국가</string>
+    <string name="charts_spotify_global">전 세계</string>
+    <string name="charts_spotify_switch">Spotify 차트 켜기</string>
+    <string name="charts_spotify_off">끄기</string>
+    <string name="charts_spotify_terms_title">charts.spotify.com 약관</string>
+    <string name="charts_spotify_terms_body">Spotify의 차트 사이트는 Spotify(웹) 로그인으로 읽습니다. 계정이 아직 사용한 적이 없다면 Trackhop이 당신을 대신해 charts.spotify.com 이용 약관에 동의해야 합니다. 여기서 동의하지 않으면 아무것도 동의되지 않습니다.</string>
+    <string name="charts_spotify_terms_accept">약관에 동의하고 켜기</string>
+    <string name="charts_spotify_terms_decline">나중에</string>
+    <string name="charts_spotify_needs_terms">Spotify 차트를 쓰려면 charts.spotify.com 약관에 동의해야 합니다. 서비스, 차트에서 켜세요.</string>
+    <string name="charts_spotify_unavailable">Spotify 차트에는 연결된 Spotify(웹) 계정이 필요합니다.</string>
     <string name="whats_new_110_charts_title">차트를 소스로</string>
     <string name="whats_new_110_charts_body">어느 국가나 지역이든 Apple Music Top 100이나 Deezer 차트에 맞춰 내 플레이리스트를 유지하세요. 새 동기화의 소스로 "차트"를 선택하세요.</string>
     <string name="settings_automation">자동화(Tasker, MacroDroid…)</string>
@@ -1568,7 +1582,7 @@
     <string name="capture_site_open">열기</string>
     <string name="capture_unlocked">캡처 도구가 열렸습니다: 개발자 옵션 › 웹사이트 캡처.</string>
     <string name="capture_already_unlocked">캡처 도구가 이미 열려 있습니다.</string>
-    <string name="provider_note_qobuz_web">Qobuz는 API를 파트너에게만 공개합니다. Qobuz 페이지에서 로그인하면 Trackhop이 웹 플레이어의 세션을 사용합니다. 공식 방법이 아니며 Qobuz 약관에 어긋나고 작동이 멈출 수 있습니다. 베타. 내 플레이리스트와 즐겨찾기 트랙(좋아요한 곡으로)을 읽고 쓰며, ISRC로 검색합니다. 로그인이 끝나지 않으면 컴퓨터의 개발자 도구에서 www.qobuz.com/api.json 요청을 (cURL로, X-User-Auth-Token 포함) 복사해 붙여넣기를 사용하세요.</string>
+    <string name="provider_note_qobuz_web">Qobuz는 API를 파트너에게만 공개합니다. Qobuz 페이지에서 로그인하면 Trackhop이 웹 플레이어의 세션을 사용합니다. 공식 방법이 아니며 Qobuz 약관에 어긋나고 작동이 멈출 수 있습니다. 미리보기. 내 플레이리스트와 즐겨찾기 트랙(좋아요한 곡으로)을 읽고 쓰며, ISRC로 검색합니다. 로그인이 끝나지 않으면 컴퓨터의 개발자 도구에서 www.qobuz.com/api.json 요청을 (cURL로, X-User-Auth-Token 포함) 복사해 붙여넣기를 사용하세요.</string>
     <string name="whats_new_111_qobuz_title">Qobuz</string>
     <string name="whats_new_111_qobuz_body">Qobuz에 로그인(Google로도 가능)하고 플레이리스트와 즐겨찾는 곡을 다른 서비스와 동기화하세요. Qobuz 웹 플레이어를 통해, 개발자 키 없이.</string>
     <string name="note_slow_ordered_adds">%1$s는 순서를 유지하기 위해 좋아요 표시한 곡을 한 곡씩 저장합니다. %2$d곡을 추가하는 데 약 %3$d분이 걸립니다. 정상이며, 처음 하는 큰 동기화만 이렇게 느립니다. Trackhop을 백그라운드에 두어도 됩니다.</string>
@@ -2592,10 +2606,11 @@
     <string name="tunefind_blocked">Tunefind가 요청을 거부했습니다(봇 확인 또는 요청 제한): 몇 분 뒤에 다시 시도하세요</string>
     <string name="tunefind_changed">Tunefind가 사이트를 변경했습니다. Trackhop 업데이트가 필요합니다</string>
     <string name="tunefind_web_label">Tunefind (계정, 비공식)</string>
-    <string name="provider_note_tunefind_web">Tunefind 자체 페이지에서 로그인하면 Trackhop이 사이트의 세션을 사용합니다. 공식 경로가 아니며 작동하지 않을 수 있습니다. 알파. 읽기 전용: 즐겨찾기한 곡과 팔로우한 작품의 새 곡을 예약된 동기화마다 업데이트합니다.</string>
+    <string name="provider_note_tunefind_web">Tunefind 자체 페이지에서 로그인하면 Trackhop이 사이트의 세션을 사용합니다. 공식 경로가 아니며 작동하지 않을 수 있습니다. 실험적. 읽기 전용: 즐겨찾기한 곡과 팔로우한 작품의 새 곡을 예약된 동기화마다 업데이트합니다.</string>
     <string name="tunefind_favourites">Tunefind에서 즐겨찾기한 곡</string>
     <string name="tunefind_following">팔로우한 작품의 새 곡</string>
-    <string name="provider_note_gaana_web">Gaana에는 다른 앱을 위한 인터페이스가 없습니다. Gaana 페이지에서 로그인하면 Trackhop이 사이트의 세션을 사용합니다. 공식 방법이 아니며 Gaana 약관에 어긋나고 작동이 멈출 수 있습니다. 알파. 내 플레이리스트와 즐겨찾는 곡(좋아요한 곡으로)을 읽고 쓰며, ISRC로 매칭합니다. 로그인이 끝나지 않으면 컴퓨터의 개발자 도구에서 api.gaana.com 요청을 (cURL로, 주소에 token= 포함) 복사해 붙여넣기를 사용하세요.</string>
+    <string name="provider_note_gaana_web">Gaana에는 다른 앱을 위한 인터페이스가 없습니다. Gaana 페이지에서 로그인하면 Trackhop이 사이트의 세션을 사용합니다. 공식 방법이 아니며 Gaana 약관에 어긋나고 작동이 멈출 수 있습니다. 실험적. 내 플레이리스트와 즐겨찾는 곡(좋아요한 곡으로)을 읽고 쓰며, ISRC로 매칭합니다. 로그인이 끝나지 않으면 컴퓨터의 개발자 도구에서 api.gaana.com 요청을 (cURL로, 주소에 token= 포함) 복사해 붙여넣기를 사용하세요.</string>
+    <string name="provider_note_audiomack_web">Audiomack에는 공개 API가 없습니다. Audiomack 페이지에서 로그인하면 Trackhop이 사이트의 세션을 사용합니다. 공식 방법이 아니며 Audiomack 약관에 어긋나고 작동이 멈출 수 있습니다. 실험적. 내 플레이리스트와 즐겨찾기(좋아요한 곡으로)를 읽고 쓸 수 있으며, 순서 변경과 이름 변경은 안 됩니다. 제목, 아티스트, 길이로 매칭합니다. 세션이 끝나면 다시 로그인하세요.</string>
     <string name="discard_changes_title">변경사항을 버릴까요?</string>
     <string name="discard_changes_body">여기에 입력한 내용은 아직 저장되지 않았습니다.</string>
     <string name="discard_changes_discard">버리기</string>
@@ -3813,6 +3828,76 @@
     <string name="server_why_refused">연결 거부됨</string>
     <string name="server_why_unknown">주소를 찾을 수 없음</string>
     <string name="server_why_other">연결할 수 없음</string>
+    <string name="provider_note_osu">osu! 플레이어의 곡: 즐겨찾는 비트맵, 가장 많이 플레이한 곡, Featured Artists. 읽기 전용이며 osu! 공식 API와 본인의 OAuth 앱을 사용합니다. 아무것도 다운로드하지 않습니다.</string>
+    <string name="login_hint_osu">곡을 읽어 올 osu! 사용자 이름(또는 ID)을 입력하세요. osu.ppy.sh → 설정 → OAuth에서 OAuth 애플리케이션을 만들고 Client ID와 Client secret을 id:secret 형식으로 입력하세요.</string>
+    <string name="login_osu_secret">Client ID:Client secret</string>
+    <string name="osu_login_invalid">osu!가 이 OAuth 애플리케이션을 받아들이지 않았습니다. Client ID와 Client secret을 id:secret 형식으로 입력하세요.</string>
+    <string name="osu_user_not_found">osu! 사용자 %1$s을(를) 찾을 수 없습니다.</string>
+    <string name="osu_favourites">즐겨찾는 비트맵</string>
+    <string name="osu_most_played">가장 많이 플레이</string>
+    <string name="osu_featured_artists">Featured Artists</string>
+    <string name="provider_note_beatsaber">Beat Saber 플레이어가 플레이한 곡을 ScoreSaber와 BeatLeader의 공개 API에서 가져옵니다: 상위 및 최근 플레이. 읽기 전용이며 맵이나 오디오는 다운로드하지 않습니다.</string>
+    <string name="login_hint_beatsaber">플레이어의 ScoreSaber 또는 BeatLeader 프로필 링크나 플레이어 ID(링크 속 긴 숫자)를 붙여 넣으세요.</string>
+    <string name="beatsaber_id_invalid">ScoreSaber/BeatLeader 플레이어 ID나 프로필 링크가 아닙니다.</string>
+    <string name="beatsaber_player_not_found">ScoreSaber와 BeatLeader에 플레이어 %1$s이(가) 없습니다.</string>
+    <string name="beatsaber_scoresaber_top">ScoreSaber: 상위 플레이</string>
+    <string name="beatsaber_scoresaber_recent">ScoreSaber: 최근 플레이</string>
+    <string name="beatsaber_beatleader_top">BeatLeader: 상위 플레이</string>
+    <string name="beatsaber_beatleader_recent">BeatLeader: 최근 플레이</string>
+    <string name="provider_note_jamendo">Jamendo. 내 Jamendo 앱(클라이언트 ID와 시크릿)과 공식 로그인을 사용합니다. 플레이리스트와 즐겨찾기를 읽고 즐겨찾기를 추가합니다. Jamendo에는 Creative Commons 음악만 있어서 유명한 곡 대부분은 찾을 수 없습니다.</string>
+    <string name="setup_why_jamendo">Jamendo는 사용자마다 자신의 앱을 등록하도록 합니다. 무료입니다. 쓰기(즐겨찾기 추가)에는 Jamendo의 \"Read &amp; write\" 플랜 승인이 필요합니다.</string>
+    <string-array name="setup_steps_jamendo">
+        <item>devportal.jamendo.com에 Jamendo 계정으로 로그인합니다.</item>
+        <item>애플리케이션을 만듭니다. 이름은 마음대로 정해도 됩니다(예: Trackhop).</item>
+        <item>\"Read &amp; write\" 플랜을 선택합니다. Jamendo가 직접 승인하므로 그때까지는 즐겨찾기 추가가 거부됩니다.</item>
+        <item>애플리케이션의 리디렉션 URL에 아래에 표시된 주소를 그대로 입력하고 저장합니다.</item>
+        <item>클라이언트 ID와 클라이언트 시크릿을 여기에 복사하고 \"저장 후 연결\"을 누른 다음 Jamendo 페이지에서 접근을 허용합니다.</item>
+    </string-array>
+    <string name="provider_note_funkwhale">내 Funkwhale 팟. 팟이 지원하는 Subsonic API로 연결합니다. 가입도 할당량도 없습니다. 즐겨찾기한 트랙은 좋아요 표시한 곡으로 취급됩니다. 새 기능이라 아직 많은 팟에서 써 보지 못했습니다.</string>
+    <string name="login_hint_funkwhale">Funkwhale 팟 주소(브라우저에서 여는 주소, 예: https://music.example.com)와 Funkwhale 사용자 이름을 입력하세요. 비밀번호에는 Funkwhale의 설정 › Subsonic에서 발급받는 Subsonic 비밀번호를 넣으세요. 계정 비밀번호가 아닙니다. 그 항목이 없다면 팟 관리자가 Subsonic API를 꺼 둔 것입니다. 비밀번호는 그대로 전송되지 않고, 요청마다 솔트를 넣은 해시를 사용합니다.</string>
+    <string name="login_subsonic_password">Subsonic 비밀번호</string>
+    <string name="funkwhale_signin_refused">Funkwhale이 로그인을 거부했습니다. Funkwhale 사용자 이름과 설정 › Subsonic에서 발급받은 Subsonic 비밀번호를 사용하세요. 계정 비밀번호가 아닙니다.</string>
+    <string name="funkwhale_subsonic_off">이 팟은 Subsonic API가 꺼져 있습니다. 관리자에게 켜 달라고 요청하세요.</string>
+    <string name="funkwhale_positions_unsure">Funkwhale은 파일이 있는 곡만 나열하므로 이 재생목록의 위치가 불확실하고, 곡을 지우면 엉뚱한 곡이 지워질 수 있습니다. 아무것도 지우지 않았습니다.</string>
+    <string name="provider_note_ibroadcast">내 iBroadcast 음악 보관함. 공식 API로 연결합니다. 재생목록 읽기와 쓰기를 지원합니다. 내 계정으로, 약 2분이면 만드는 앱을 통해 로그인합니다. 새 기능이라 아직 많은 계정에서 써 보지 못했습니다.</string>
+    <string name="setup_why_ibroadcast">iBroadcast는 내 이름으로 등록한 앱을 요구해요. 무료입니다.</string>
+    <string-array name="setup_steps_ibroadcast">
+        <item>media.ibroadcast.com에 로그인하고 옆 메뉴를 열어 “Apps”를 선택하세요.</item>
+        <item>그 페이지 맨 아래의 “developer”를 눌러 새 앱을 만드세요. 이름과 설명은 자유예요.</item>
+        <item>앱의 리디렉션 주소에 아래 표시된 주소를 정확히 붙여넣고 저장하세요.</item>
+        <item>생성된 client_id를 여기에 복사하세요. client secret은 필요 없어요.</item>
+    </string-array>
+    <!-- Libre.fm, Maloja, KKBOX -->
+    <string name="provider_note_librefm">Libre.fm 프로필의 좋아요 표시한 곡과 최근 곡을 소스로 사용합니다. 비밀번호로 로그인하면 좋아요 곡은 대상도 됩니다. Trackhop이 대신 좋아요를 눌러 줍니다. 키는 필요 없습니다.</string>
+    <string name="login_hint_librefm">Libre.fm 사용자 이름을 입력하세요. 좋아요 곡만 읽으려면 비밀번호를 비워 두세요(프로필이 공개여야 합니다). 비밀번호를 넣으면 곡에 좋아요도 누를 수 있습니다. 비밀번호는 세션을 받는 데만 쓰이고 저장되지 않습니다.</string>
+    <string name="librefm_loved_desc">Libre.fm에서 좋아요(♥)를 누른 곡</string>
+    <string name="librefm_recent_desc">Libre.fm의 최근 스크로블</string>
+    <string name="librefm_loved_target_desc">Trackhop이 Libre.fm에서 이 곡들에 좋아요(♥)를 눌러 줍니다</string>
+    <string name="librefm_needs_password">곡에 좋아요를 누르려면 비밀번호까지 입력해 Libre.fm을 다시 연결하세요.</string>
+    <string name="librefm_session_expired">Libre.fm이 세션을 종료했습니다. 곡에 좋아요를 누르려면 비밀번호로 다시 연결하세요.</string>
+    <string name="librefm_password_note">Libre.fm에서 세션을 받을 때 한 번만 쓰이며 저장되지 않습니다.</string>
+    <string name="provider_note_maloja">내 Maloja 스크로블 서버: 내 스크로블과 가장 많이 들은 곡을 소스로 사용합니다. 주소와, 있다면 API 키가 필요합니다.</string>
+    <string name="login_hint_maloja">Maloja 서버 주소를 입력하세요(예: http://192.168.1.10:42010). API 키는 선택 사항입니다. 키 없이도 Maloja를 읽을 수 있고, 여기에 넣은 키는 확인합니다. 집 밖에서 쓸 두 번째 주소도 추가할 수 있습니다.</string>
+    <string name="login_apikey_maloja">API 키(선택)</string>
+    <string name="error_maloja_not_found">이 주소에서 Maloja 서버가 응답하지 않았습니다. 주소와 포트(보통 42010)를 확인하세요.</string>
+    <string name="maloja_bad_key">Maloja가 이 API 키를 알아보지 못합니다. Maloja 설정에서 확인하세요.</string>
+    <string name="maloja_recent_desc">내 Maloja 서버의 최근 스크로블 200개</string>
+    <string name="maloja_top_all">전체 기간 가장 많이 들은 곡</string>
+    <string name="maloja_top_all_desc">내 Maloja 서버에서 가장 많이 들은 곡 100곡</string>
+    <string name="maloja_top_month">이번 달 가장 많이 들은 곡</string>
+    <string name="maloja_top_month_desc">내 Maloja 서버에서 이번 달 가장 많이 들은 곡 100곡</string>
+    <string name="provider_note_kkbox">카탈로그 전용: KKBOX의 공개 플레이리스트와 차트를 붙여넣은 링크나 차트 목록에서 소스로 사용합니다. 본인의 무료 KKBOX Open API 키가 필요하며, 계정의 어떤 것도 읽거나 쓰지 않습니다.</string>
+    <string name="route_note_kkbox">본인의 무료 KKBOX Open API 키(Client ID와 시크릿). 소스 전용: 공개 플레이리스트와 차트.</string>
+    <string name="login_hint_kkbox">Trackhop은 설정한 키로 KKBOX 공개 카탈로그를 읽습니다. KKBOX 계정은 필요 없고 아무것도 쓰지 않습니다. 눌러서 연결한 뒤 KKBOX 플레이리스트 링크를 소스로 붙여넣으세요.</string>
+    <string name="setup_why_kkbox">KKBOX Open API는 본인의 무료 키가 필요합니다. Trackhop은 키를 포함하지 않으므로 한도는 온전히 본인 것입니다.</string>
+    <string name="kkbox_needs_key">KKBOX에는 본인의 Open API 키가 필요합니다. 계정 화면에서 설정하세요.</string>
+    <string name="kkbox_bad_key">KKBOX가 이 키를 거부했습니다. Client ID와 Client secret을 확인하세요.</string>
+    <string name="kkbox_not_found">이 KKBOX 플레이리스트를 찾을 수 없습니다. 비공개이거나 삭제되었거나 대만 카탈로그에 없을 수 있습니다.</string>
+    <string-array name="setup_steps_kkbox">
+        <item>KKBOX 계정으로 developer.kkbox.com에 로그인하세요.</item>
+        <item>개발자 콘솔에서 새 앱을 만드세요(이름은 아무거나, 예: Trackhop).</item>
+        <item>그 Client ID를 여기에, 두 번째 칸에는 Client secret을 복사하세요.</item>
+    </string-array>
     <string name="library_filter_title">라이브러리에서 재생목록 만들기</string>
     <string name="library_filter_hint">곡이 가져야 할 조건을 고르세요. 필터마다 어디로든 동기화할 수 있는 재생목록이 됩니다.</string>
     <string name="library_filter_genre">장르</string>

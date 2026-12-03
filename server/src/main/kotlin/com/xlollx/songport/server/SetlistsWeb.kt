@@ -39,7 +39,7 @@ internal object SetlistTexts {
 }
 
 private fun Web.canReadForSetlists(p: MusicProvider) =
-    (!p.requiresAuth || p.isConnected(env)) && !p.linkOnly && p.serviceId != "lastfm" && p.serviceId != "listenbrainz"
+    (!p.requiresAuth || p.isConnected(env)) && !p.linkOnly && p.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING
 
 /** The services a playlist can come from: the connected ones, and File. */
 private fun Web.readableForSetlists(): List<MusicProvider> =

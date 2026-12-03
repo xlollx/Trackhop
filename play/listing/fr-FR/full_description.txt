@@ -14,7 +14,7 @@ Synchronise et transfère tes playlists entre services de musique. Passe tes pla
 - Cartes de sync à tes couleurs et à ton style, widgets et raccourcis sur l'écran d'accueil
 - Test de connexion pour chaque compte, et un bilan de chaque sync
 
-Fonctionne avec Spotify, Apple Music, YouTube Music, TIDAL, tes serveurs Navidrome/Subsonic, Jellyfin et Plex, Last.fm et ListenBrainz, et les fichiers. Certains connecteurs sont marqués bêta dans l'app : ils fonctionnent, mais ont été moins utilisés que les autres.
+Fonctionne avec Spotify, Apple Music, YouTube Music, TIDAL, tes serveurs Navidrome/Subsonic, Jellyfin et Plex, Last.fm et ListenBrainz, et les fichiers. Certains connecteurs sont marqués aperçu dans l'app : ils fonctionnent, mais ont été moins utilisés que les autres.
 
 Gratuite, sans abonnement, sans achats intégrés, sans publicité.
 Aucun compte à créer et aucun serveur à nous : tout reste sur ton téléphone, les jetons d'accès sont chiffrés avec l'Android Keystore et ne passent par personne d'autre. Tu te connectes sur la page de chaque service ; pour Spotify, YouTube Music et TIDAL, tu crées une clé gratuite à ton nom en deux minutes environ, et l'app te guide.

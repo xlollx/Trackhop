@@ -27,6 +27,7 @@ import com.xlollx.songport.ui.SCHEDULE_TAB_HAND
 import com.xlollx.songport.ui.SELECTION_TICK_TAG
 import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -238,7 +239,8 @@ class SelectionSchedulesFlowTest : FlowTest() {
 
     @Test
     fun orderRenewalAndMatchingRulesForSeveralSyncsSurviveTheActivityBeingMadeAnew() {
-        // Two syncs towards a server that moves tracks (they mirror removals), one to a service the test does not know.
+        // Two syncs towards a server that moves tracks (they mirror removals), one to Deezer that only adds:
+        // Deezer moves tracks too (its order is offered, 3 of 3), "renews itself" needs the removals (2 of 3).
         val server = com.xlollx.songport.providers.SubsonicProvider()
         com.xlollx.songport.providers.Providers.testDoubles = listOf(server)
         try {
@@ -261,6 +263,7 @@ class SelectionSchedulesFlowTest : FlowTest() {
 
             click(s(R.string.more_actions))
             click(s(R.string.bulk_options))
+            waitText(s(R.string.bulk_options_offered, 3, 3))
             waitText(s(R.string.bulk_options_offered, 2, 3))
             snapshot("selection-6-options")
             // All have the same rules: nothing says "Different values", and Apply waits for a change.
@@ -275,8 +278,9 @@ class SelectionSchedulesFlowTest : FlowTest() {
             tap(compose.onNode(hasTestTag("bulk_apply")), "Apply")
             waitFor("the rules reach all three") { (0..2).all { job(it).policy.strictness == 1 && job(it).policy.studioOnly } }
             assertTrue(job(0).keepOrder && job(1).keepOrder && job(0).followsChanges && job(1).followsChanges)
-            // The sync that does not offer them is as it was; its matching rules took the change.
-            assertTrue(!job(2).keepOrder && !job(2).followsChanges)
+            // The add-only sync took the order; "renews itself", which it does not offer, is as it was.
+            assertTrue("the order reaches the Deezer sync", job(2).keepOrder)
+            assertFalse("no renewal on a sync that does not mirror removals", job(2).followsChanges)
         } finally { com.xlollx.songport.providers.Providers.testDoubles = emptyList() }
     }
 

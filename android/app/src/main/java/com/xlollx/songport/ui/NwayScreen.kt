@@ -636,7 +636,7 @@ internal fun nwayMemberLabel(ctx: android.content.Context, provider: String, pla
     val p = Providers.byId(provider)
     val service = p?.label(ctx.env) ?: provider
     if (!com.xlollx.songport.shared.NwayEdit.isLiked(playlistId)) return service
-    return service + " · \u2665 " + ctx.getString(if (p?.serviceId == com.xlollx.songport.providers.LastFmProvider.SERVICE) R.string.lastfm_loved else R.string.liked_songs)
+    return service + " · \u2665 " + ctx.getString(if (p?.serviceId in com.xlollx.songport.providers.AudioscrobblerProvider.SERVICES) R.string.lastfm_loved else R.string.liked_songs)
 }
 
 @Composable

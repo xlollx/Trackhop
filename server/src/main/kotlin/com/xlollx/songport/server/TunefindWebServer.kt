@@ -19,7 +19,7 @@ import java.net.URLEncoder
  * Tunefind with an account, through the website ([TunefindWebClient], compiled from :bridge): the
  * cookies of a browser signed in to tunefind.com, pasted once. Two read-only sources, "Songs I
  * favourited on Tunefind" and "New songs from titles I follow", read again at each scheduled run.
- * Unofficial, alpha: it can stop working when the site changes.
+ * Unofficial, experimental: it can stop working when the site changes.
  */
 class TunefindWebServerProvider(override val slot: String = "") : CookieConnector {
     override val serviceId = SERVICE

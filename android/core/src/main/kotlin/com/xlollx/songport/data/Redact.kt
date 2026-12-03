@@ -12,11 +12,12 @@ object Redact {
     private val bearer = Regex("""(?i)\b(Bearer|Basic|MediaBrowser[^"\n]*?Token=|Token)\s*[:=]?\s*"?[A-Za-z0-9._~+/=-]{12,}"?""")
     private val jwt = Regex("""eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}""")
     // A URL's sign-in parameters (Subsonic's u/t/s/p, Plex's token, keys, codes, signatures).
-    private val query = Regex("""(?i)([?&](?:access_token|refresh_token|id_token|token|api_key|apikey|key|client_secret|secret|code|password|pw|sig|signature|auth|session|sid|x-plex-token|t|s|p|u)=)[^&\s"'<>]+""")
+    private val query = Regex("""(?i)([?&](?:access_token|refresh_token|id_token|token|api_key|apikey|key|client_secret|secret|code|password|pw|sig|signature|auth|session|sid|x-plex-token|oauth_token|oauth_token_secret|oauth_signature|oauth_consumer_key|g_access_token|g_token|t|s|p|u)=)[^&\s"'<>]+""")
+    // (Audiomack's web sign-in: its requests carry oauth_token, oauth_signature and oauth_consumer_key in the address, its answer oauth_token_secret.)
     // JSON fields and header-like lines that hold a secret.
-    private val field = Regex("""(?i)("?(?:access_?token|refresh_?token|id_?token|token|password|pw|secret|client_?secret|api_?key|cookie|authorization|session(?:_?token)?|sp_dc|arl|media-user-token|x-plex-token|x-gotify-key)"?\s*[:=]\s*)("[^"]*"|[^\s,;}&]+)""")
+    private val field = Regex("""(?i)("?(?:access_?token|refresh_?token|id_?token|token|password|pw|secret|client_?secret|api_?key|cookie|authorization|session(?:_?token)?|sp_dc|arl|media-user-token|x-plex-token|x-gotify-key|oauth_token|oauth_token_secret|oauth_signature|g_access_token|g_token)"?\s*[:=]\s*)("[^"]*"|[^\s,;}&]+)""")
     // Cookie pairs of the services' sign-ins.
-    private val cookie = Regex("""(?i)\b(sp_dc|sp_key|sp_t|media-user-token|myacinfo|SAPISID|SID|HSID|SSID|APISID|__Secure-[\w-]+|LOGIN_INFO|at-main|sess-at-main|ubid-main|session-id|session-token|x-main|arl|sid|oauth_token|PHPSESSID)=([^;\s"']+)""")
+    private val cookie = Regex("""(?i)\b(sp_dc|sp_key|sp_t|media-user-token|myacinfo|SAPISID|SID|HSID|SSID|APISID|__Secure-[\w-]+|LOGIN_INFO|at-main|sess-at-main|ubid-main|session-id|session-token|x-main|arl|sid|oauth_token|oauth_token_secret|otoken|osecret|PHPSESSID)=([^;\s"']+)""")
     // Notification channels: webhook addresses carry their own secret, as do bot tokens and Pushover's keys.
     private val discord = Regex("""(?i)(discord(?:app)?\.com/api/webhooks/\d+/)[\w-]+""")
     private val slack = Regex("""(?i)(hooks\.slack\.com/services/)\S+""")

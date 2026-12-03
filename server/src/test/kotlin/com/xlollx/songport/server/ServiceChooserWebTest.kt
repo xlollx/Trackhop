@@ -58,10 +58,9 @@ class ServiceChooserWebTest {
         assertTrue(page.contains("logo ringed"))
         // A search box that works without a script: a GET form.
         assertTrue(page.contains("""<form method="get" action="/connectors/add""""))
-        listOf("All", "Streaming", "Your server", "Listening", "Files").forEach { assertTrue(it, page.contains(">$it</a>")) }
-        assertFalse("Games waits for its first member", page.contains(">Games</a>"))
+        listOf("All", "Streaming", "Your server", "Listening", "Files", "Games").forEach { assertTrue(it, page.contains(">$it</a>")) }
         assertTrue(page.contains("""href="/connectors/add?cat=server""""))
-        assertTrue(page.contains("Show all 8"))
+        assertTrue(page.contains("""href="/connectors/add?cat=server">Show all 9 ›"""))
         // Regional services stay out of All in Italy.
         assertFalse(page.contains(">Gaana</a>") || page.contains("<b>Gaana</b>"))
         assertTrue(page.contains("""href="/connectors/add?cat=regional""""))
@@ -75,11 +74,13 @@ class ServiceChooserWebTest {
     }
 
     @Test fun theSearchRunsOnTheServerAndFindsOtherNames() {
-        for (name in listOf("Navidrome", "Gonic", "Nextcloud Music", "Supysonic", "Astiga", "Airsonic-Advanced", "Ampache", "LMS", "Funkwhale")) {
+        for (name in listOf("Navidrome", "Gonic", "Nextcloud Music", "Supysonic", "Astiga", "Airsonic-Advanced", "Ampache", "LMS")) {
             val page = get("/connectors/add?q=${enc(name)}").body()
             assertTrue(name, page.contains("<b>Subsonic / Navidrome</b>"))
             assertFalse(name, page.contains("<b>Jellyfin</b>"))
         }
+        // Funkwhale has its own connector now (its API, not Subsonic's).
+        assertTrue(get("/connectors/add?q=funkwhale").body().contains("<b>Funkwhale</b>"))
         assertTrue(get("/connectors/add?q=plexamp").body().contains("<b>Plex</b>"))
         assertTrue(get("/connectors/add?q=zzzz").body().contains("No service found"))
     }
@@ -99,6 +100,6 @@ class ServiceChooserWebTest {
         val hits = catalogJson(env, "navidrome", null)
         assertEquals(listOf("Subsonic / Navidrome"), hits.map { it.jsonObject["name"]!!.jsonPrimitive.content })
         val listening = catalogJson(env, null, "listening")
-        assertEquals(setOf("Last.fm", "ListenBrainz"), listening.map { it.jsonObject["name"]!!.jsonPrimitive.content }.toSet())
+        assertEquals(setOf("Last.fm", "Libre.fm", "Maloja", "ListenBrainz"), listening.map { it.jsonObject["name"]!!.jsonPrimitive.content }.toSet())
     }
 }

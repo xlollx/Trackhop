@@ -67,6 +67,8 @@ private const val MISS_SCORE = -1.0
 private const val MBID_PROBE = 20
 /** New MusicBrainz lookups for the tracks a run did not find: at one a second, two minutes at most after a run. */
 private const val MB_PER_RUN = 120
+/** New questions to Deezer's catalogue before a run's matching (two calls a track, about 2 minutes): the rest on the next runs, or asked one by one where the target searches by ISRC. */
+private const val ISRC_PER_RUN = 500
 /**
  * Attese crescenti quando la rete non risponde. Una sync programmata parte spesso mentre il telefono
  * si sta svegliando: WorkManager la lancia appena il sistema dichiara la rete "connessa", ma il DNS
@@ -346,6 +348,11 @@ class SyncEngine(
         if (!DestinationCopies.needed(env, job, plan, dst)) return null
         // A "go ahead without a copy" serves the next run started by hand, whatever its copy's fate.
         val withoutCopy = !unattended && runCatching { DestinationCopies.takeConfirmation(env, job.id) }.getOrDefault(false)
+        // Syncs to one account started together: the first copies, the others wait and take its copy.
+        DestinationCopies.lock(dst.id).withLock { return copyDestinationLocked(job, plan, dst, unattended, withoutCopy, onProgress) }
+    }
+
+    private suspend fun copyDestinationLocked(job: SyncJob, plan: SyncPlan, dst: MusicProvider, unattended: Boolean, withoutCopy: Boolean, onProgress: (Progress) -> Unit): Pair<String, Boolean>? {
         DestinationCopies.recent(env, dst.id)?.let { kept ->
             env.log("engine", "${job.name}: ${dst.displayName} was copied ${(System.currentTimeMillis() - kept.takenAt) / 60_000} min ago (before ${kept.reason}): that copy stands")
             return str("note_destination_copy", dst.displayName, formatTime(kept.takenAt)) to false
@@ -458,7 +465,7 @@ class SyncEngine(
      * playlist's ids are its own lines, not a catalogue's.
      */
     private fun sameAccount(job: SyncJob, src: MusicProvider, dst: MusicProvider): Boolean =
-        (src.id == dst.id || sameCatalogue(src, dst)) && dst.serviceId != LocalFilesProvider.serviceId &&
+        (src.id == dst.id || sameCatalogue(src, dst) || spotifyChartIntoSpotify(job, src, dst)) && dst.serviceId != LocalFilesProvider.serviceId &&
             // Liked songs into saved albums asks for albums, not the same ids.
             MusicProvider.libraryKind(job.source.playlistId) == MusicProvider.libraryKind(job.target.playlistId)
 
@@ -470,6 +477,12 @@ class SyncEngine(
      */
     private fun sameCatalogue(src: MusicProvider, dst: MusicProvider): Boolean =
         src.serviceId == dst.serviceId && src.serviceId in GLOBAL_IDS
+
+    /** A Spotify chart carries Spotify's own track ids (trackUri): into a Spotify account each is its own match. */
+    private fun spotifyChartIntoSpotify(job: SyncJob, src: MusicProvider, dst: MusicProvider): Boolean =
+        src.serviceId == com.xlollx.songport.providers.ChartsProvider.SERVICE &&
+            job.source.playlistId?.let { com.xlollx.songport.providers.SpotifyCharts.isChart(it) } == true &&
+            dst.serviceId in setOf("spotify", "spotify_bridge")
 
     private val GLOBAL_IDS = setOf("spotify", "spotify_bridge", "ytm", "youtube", "deezer", "deezer_bridge", "tidal", "qobuz_web")
 
@@ -894,10 +907,15 @@ class SyncEngine(
         // The metadata of every run, whatever the target: the tracks about to be searched that carry
         // no ISRC get the catalogue's (with album and length where missing), kept on them for the
         // matching, the not found and every list made from those. Failing, the run goes on as before.
-        if (!direct && IsrcOracle.enabled && store.data.settings.isrcLookup) {
-            val need = toSearch.indices.filter { i -> toSearch[i].isrc == null && toSearch[i].kind.isEmpty() && store.cachedMatch(src.id, toSearch[i].id, dstKey) == null }
+        // Not from one personal server to another (titles of one's own files stay off Deezer), nor for a
+        // library's file going to a server that finds it by its path (the file is the song).
+        if (!direct && IsrcOracle.enabled && store.data.settings.isrcLookup && !(Wanted.isServer(src.id) && Wanted.isServer(dst.id))) {
+            val need = toSearch.indices.filter { i ->
+                toSearch[i].isrc == null && toSearch[i].kind.isEmpty() && store.cachedMatch(src.id, toSearch[i].id, dstKey) == null &&
+                    !(dst.matchesByPath && toSearch[i].path != null)
+            }
             if (need.isNotEmpty()) try {
-                IsrcOracle.enrichAll(env, need.map { toSearch[it] }) { d, t -> onProgress(Progress(Progress.Step.MATCHING, d, t)) }
+                IsrcOracle.enrichAll(env, need.map { toSearch[it] }, ISRC_PER_RUN) { d, t -> onProgress(Progress(Progress.Step.MATCHING, d, t)) }
                     .forEachIndexed { j, t -> toSearch[need[j]] = t }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e

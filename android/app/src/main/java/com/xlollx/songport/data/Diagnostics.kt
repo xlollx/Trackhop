@@ -181,7 +181,7 @@ object Diagnostics {
         // The net under the rule above: whatever a service's answer carried, no token, cookie, password,
         // e-mail or address of the user's own servers leaves the phone in a report.
         val env = com.xlollx.songport.platform.AndroidEnv.of(ctx)
-        val servers = Providers.all().mapNotNull { p -> runCatching { env.tokens.get(p.id)?.extra?.get("url") }.getOrNull() }
+        val servers = Providers.all().flatMap { p -> runCatching { com.xlollx.songport.providers.CredentialsProvider.addressesOf(env.tokens.get(p.id)?.extra) }.getOrDefault(emptyList()) }
             // The notification channels' servers and webhooks (a webhook's address is its key).
             .plus(runCatching { com.xlollx.songport.notify.Notify.channels(env).flatMap { it.addresses() } }.getOrDefault(emptyList()))
             // Coordinate with my server: its address, and its API token should an answer ever echo it.

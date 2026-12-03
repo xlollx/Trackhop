@@ -252,7 +252,7 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
     )
 
     /** A blocking client call off the caller's thread, its failure worded as the app words it. */
-    private suspend fun <T> io(ctx: Env, block: (SpotifyWebClient) -> T): T = withContext(Dispatchers.IO) {
+    internal suspend fun <T> io(ctx: Env, block: (SpotifyWebClient) -> T): T = withContext(Dispatchers.IO) {
         if (session(ctx) == null) throw ProviderException(ctx.text("error_not_connected", displayName))
         try {
             block(SpotifyWebClient(Host(ctx, cache(ctx))))

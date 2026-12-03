@@ -133,7 +133,7 @@
     <string name="report_issue">Auf GitHub melden</string>
     <string name="provider_note_youtube">Offizielle YouTube Data API. Das Tageskontingent ist begrenzt: Große Syncs können mehrere Tage dauern.</string>
     <string name="provider_note_tidal">TIDAL-Playlists.</string>
-    <string name="provider_note_deezer">Deezer-Playlists und -Favoriten (Beta), mit einer Deezer-Entwickler-App, die du schon hast: Deezer nimmt keine neuen mehr an.</string>
+    <string name="provider_note_deezer">Deezer-Playlists und -Favoriten (Vorschau), mit einer Deezer-Entwickler-App, die du schon hast: Deezer nimmt keine neuen mehr an.</string>
 
     <string name="log_empty">Es wurde noch kein Sync ausgeführt.</string>
     <string name="log_unmatched_title">Auf dem Ziel nicht gefundene Titel</string>
@@ -547,8 +547,8 @@
     <string name="share_invalid">Der geteilte Text enthält keinen erkennbaren Playlist-Link.</string>
     <string name="setlist_imported">Setlist importiert: %1$d Titel. Wähle, wo die Playlist entstehen soll.</string>
     <string name="read_only">nur lesen</string>
-    <string name="beta">Beta</string>
-    <string name="beta_note">Connector in der Beta: Er funktioniert, wurde aber weniger genutzt als die anderen. Wenn etwas nicht stimmt, melde es bitte.</string>
+    <string name="beta">Vorschau</string>
+    <string name="beta_note">Vorschau-Connector: Er funktioniert, wurde aber weniger genutzt als die anderen. Wenn etwas nicht stimmt, melde es bitte.</string>
     <string name="provider_note_subsonic">Dein eigener Musikserver: Navidrome, Airsonic, Gonic, LMS, Funkwhale und alles, was die Subsonic-API spricht. Keine Registrierung, kein Kontingent. Markierte Songs zählen als Lieblingssongs.</string>
     <string name="provider_note_jellyfin">Dein Jellyfin-Server. Keine Registrierung, kein Kontingent. Favoriten zählen als Lieblingssongs.</string>
     <string name="provider_note_plex">Dein Plex Media Server mit deinem X-Plex-Token. Musik-Playlists werden auf dem Server gelesen, erstellt und aktualisiert.</string>
@@ -1251,7 +1251,7 @@
     <string name="help_connectors_title">Connectors</string>
     <string name="help_connectors_body">Ein Connector ist ein Konto bei einem Dienst. Füge zwei Spotify-Connectors hinzu, um zwischen zwei Spotify-Konten zu synchronisieren; der Name ist nur eine Beschriftung der Karte.</string>
     <string name="help_tags_title">Kennzeichen</string>
-    <string name="help_tags_body">Nur lesen: Der Dienst kann nur Quelle sein. Beta: Funktioniert, wurde aber weniger genutzt. Einrichtung nötig: Erstelle zuerst deinen Schlüssel.</string>
+    <string name="help_tags_body">Nur lesen: Der Dienst kann nur Quelle sein. Vorschau: Funktioniert, wurde aber weniger genutzt. Einrichtung nötig: Erstelle zuerst deinen Schlüssel.</string>
     <string name="help_disconnect_body">Löscht die Anmeldung von diesem Handy. Syncs mit diesem Konto schlagen fehl, bis du dich wieder verbindest; um einen Sync zu pausieren, deaktiviere ihn lieber.</string>
     <string name="help_remove_account_body">Trennt die Verbindung und entfernt die Karte. Gesperrt, solange ein Sync das Konto nutzt: Lösche oder ändere zuerst diese Syncs.</string>
     <string name="help_test_body">Prüft die Anmeldung, das Lesen der Playlists und eine Probesuche, mit je einem Aufruf. Wenn etwas fehlschlägt, füge dieses Ergebnis einer Fehlermeldung bei.</string>
@@ -1311,7 +1311,7 @@
     <string name="howto_accounts_title">Konten und eigene Schlüssel</string>
     <string name="howto_accounts_summary">Connectors, Wege, Schlüssel und Sicherheit.</string>
     <string name="howto_accounts_body"># Connectors\nEin Connector ist ein Konto bei einem Dienst. Wo der Dienst es erlaubt, kannst du mehrere hinzufügen, etwa zwei Spotify-Konten, jedes mit eigenem Namen. Zwischen zwei Konten desselben Dienstes, etwa zwei Spotify- oder zwei YouTube-Music-Konten, werden Titel direkt übernommen, ohne Suche.\n# Wege\nManche Dienste sind auf zwei Wegen erreichbar. Schneller Weg: Du meldest dich auf der Seite des Dienstes an, ohne etwas anzulegen, aber es kann aufhören zu funktionieren, wenn sich die Website ändert. Offizieller Weg: die API des Dienstes mit einem kostenlosen Schlüssel auf deinen Namen; stabiler, in ein paar Minuten eingerichtet.\n# Neu anfangen\nEine Website kann sich an eine frühere Anmeldung erinnern, etwa mit Google, und dich direkt wieder dorthin bringen. ⋮ › Neu anfangen meldet ab und vergisst, was Trackhop von dieser Website gespeichert hat; danach erneut verbinden. Dein Konto beim Dienst bleibt unberührt.</string>
-    <string name="howto_accounts_full">In dieser Version sind die schnellen Wege für Spotify, YouTube Music, Amazon Music, Apple Music und Deezer eingebaut, ebenso SoundCloud mit deinem Konto. Deezer (web) ist in der Alpha, SoundCloud in der Beta.</string>
+    <string name="howto_accounts_full">In dieser Version sind die schnellen Wege für Spotify, YouTube Music, Amazon Music, Apple Music und Deezer eingebaut, ebenso SoundCloud mit deinem Konto. Deezer (web) ist experimentell, SoundCloud in der Vorschau.</string>
     <string name="howto_accounts_body2"># Dein eigener Schlüssel\nTrackhop wird ohne eigene Schlüssel ausgeliefert. Die Einrichtungshilfe führt dich durch die Entwicklerseite des Dienstes: Kopiere die Weiterleitungs-URI exakt dorthin und füge dann hier die Client ID (und, wo verlangt, das Secret) ein.\n• Spotify erlaubt nur Premium-Konten, einen Schlüssel zu erstellen.\n• Apples Entwickler-Token läuft spätestens nach sechs Monaten ab: Füge unter Einstellungen › Erweitert › Dienst-Schlüssel ein neues ein.\n• Auf dem offiziellen YouTube-Weg gehört das Tageskontingent dir, gezählt in Einheiten.\nEin eigener Server (Jellyfin, Plex, Navidrome…) braucht seine Adresse, deinen Benutzer und ein Passwort oder Token.\nLast.fm: Mit dem Benutzernamen werden die Lieblingstitel gelesen; gib auch dein Passwort ein, um Lieblingstitel zu markieren (es wird einmal verwendet und nicht gespeichert). Hat diese Version keinen eigenen Last.fm-Schlüssel, fragt die Anmeldung nach deinem API key und Shared secret, mit einem Link zum Erstellen.\n# Konten sicher halten\nPasswörter gibst du auf den Seiten der Dienste ein, nie in Trackhop. Ausnahmen sind deine eigenen Server und Last.fm: Deren Passwort nutzt Trackhop nur zur Anmeldung. Tokens sind auf dem Handy verschlüsselt, und es gibt keinen Trackhop-Server. „Verbindung testen“ prüft einen Connector; „Trennen“ löscht seine Anmeldung, „Dieses Konto entfernen“ entfernt auch die Karte. Einstellungen › Erweitert › Entwicklerwerkzeuge anzeigen › Verbindungen anzeigen listet jeden Host, den die App kontaktiert hat.</string>
     <string name="howto_plugins_title">Plugins</string>
     <string name="howto_plugins_summary">Wie separate Apps Dienste hinzufügen können.</string>
@@ -1351,11 +1351,11 @@
     <string name="tour_save">Speichern öffnet die Vorschau, die zeigt, was sich ändern würde, und nach unsicheren Zuordnungen fragt, bevor etwas passiert.</string>
     <string name="tour_results">Nach dem Lauf zeigt die Karte die Zahlen, und eine Markierung wie „Nicht gefunden“ führt dich zu dem, was du ansehen solltest. Mehr unter Einstellungen › So geht\'s.</string>
     <string name="plugins_where">Plugins werden von ihren Autoren veröffentlicht, nicht über diese App: Auf GitHub tragen sie das Thema „trackhop-plugin“.</string>
-    <string name="provider_note_deezer_bridge">Melde dich auf der Seite von Deezer an: keine Entwickler-App nötig (Deezer registriert keine neuen mehr). Nutzt die Sitzung des Web-Players: kein offizieller Weg, verstößt gegen die Bedingungen von Deezer und kann jederzeit aufhören zu funktionieren. Alpha. Der offizielle Weg mit deiner eigenen App-ID bleibt als \"Deezer\" verfügbar.</string>
-    <string name="provider_note_liveone">LiveOne hat keine öffentliche API: Melde dich auf LiveOnes eigener Seite an, Trackhop nutzt die Sitzung des Web-Players. Kein offizieller Weg, gegen LiveOnes Bedingungen, kann aufhören zu funktionieren. Beta. Ein kostenloses Konto synchronisiert seine Presets, angezeigt als Lieblingssongs (Songs werden hinzugefügt, nicht entfernt); eigene Playlists brauchen LiveOnes Bezahltarif. Wenn die Anmeldung mit Google nicht abschließt, kopiere den Eintrag slackerUser aus dem lokalen Speicher von www.liveone.com an einem Computer und tippe auf Einfügen.</string>
-    <string name="provider_note_soundcloud_account">Melde dich auf der Seite von SoundCloud an: deine Sets und gelikten Titel werden zu Quellen und Zielen. Nutzt die Sitzung der Web-App: keine offizielle Schnittstelle, verstößt gegen die Bedingungen von SoundCloud und kann jederzeit aufhören zu funktionieren. Beta. Nur wenige Titel auf SoundCloud haben einen ISRC, daher stützt sich die Zuordnung auf Titel, Interpret und Dauer.</string>
-    <string name="alpha">Alpha</string>
-    <string name="alpha_note">Alpha: noch nicht mit echten Konten getestet. Probiere es zuerst mit einer Test-Playlist aus und melde Probleme.</string>
+    <string name="provider_note_deezer_bridge">Melde dich auf der Seite von Deezer an: keine Entwickler-App nötig (Deezer registriert keine neuen mehr). Nutzt die Sitzung des Web-Players: kein offizieller Weg, verstößt gegen die Bedingungen von Deezer und kann jederzeit aufhören zu funktionieren. Experimentell. Der offizielle Weg mit deiner eigenen App-ID bleibt als \"Deezer\" verfügbar.</string>
+    <string name="provider_note_liveone">LiveOne hat keine öffentliche API: Melde dich auf LiveOnes eigener Seite an, Trackhop nutzt die Sitzung des Web-Players. Kein offizieller Weg, gegen LiveOnes Bedingungen, kann aufhören zu funktionieren. Vorschau. Ein kostenloses Konto synchronisiert seine Presets, angezeigt als Lieblingssongs (Songs werden hinzugefügt, nicht entfernt); eigene Playlists brauchen LiveOnes Bezahltarif. Wenn die Anmeldung mit Google nicht abschließt, kopiere den Eintrag slackerUser aus dem lokalen Speicher von www.liveone.com an einem Computer und tippe auf Einfügen.</string>
+    <string name="provider_note_soundcloud_account">Melde dich auf der Seite von SoundCloud an: deine Sets und gelikten Titel werden zu Quellen und Zielen. Nutzt die Sitzung der Web-App: keine offizielle Schnittstelle, verstößt gegen die Bedingungen von SoundCloud und kann jederzeit aufhören zu funktionieren. Vorschau. Nur wenige Titel auf SoundCloud haben einen ISRC, daher stützt sich die Zuordnung auf Titel, Interpret und Dauer.</string>
+    <string name="alpha">experimentell</string>
+    <string name="alpha_note">Experimentell: noch nicht mit echten Konten getestet. Probiere es zuerst mit einer Test-Playlist aus und melde Probleme.</string>
     <string name="editor_mirror_liked_warning">Spiegeln in die Lieblingssongs entfernt dort jedes „Gefällt mir“, dessen Song nicht in der Quelle ist.</string>
     <string name="preview_unlike">%1$d „Gefällt mir“ zu entfernen</string>
     <string name="preview_unlike_warning">Damit würde bei %1$d der %2$d Lieblingssongs das „Gefällt mir“ entfernt. Prüfe, ob die Quelle wirklich so wenige auflistet: Eine unvollständige Liste des Dienstes sieht genau so aus. Wenn du das Kästchen unten nicht anhakst, fügt der Lauf Songs hinzu und lässt diese markiert.</string>
@@ -1536,7 +1536,7 @@
     <string name="provider_note_anghami">Öffentliche Anghami-Playlists, nur lesen und ohne Anmeldung: Füge den Link der Playlist (play.anghami.com/playlist/…) als Quelle einer Sync ein. Keine offizielle Schnittstelle: Sie kann aufhören zu funktionieren, wenn sich die Seite ändert.</string>
     <string name="anghami_not_public">Diese Anghami-Playlist ist privat oder existiert nicht: Nur öffentliche Links funktionieren</string>
     <string name="anghami_changed">Anghami hat seine Seite geändert; Trackhop braucht ein Update</string>
-    <string name="provider_note_anghami_web">Anghami hat keine öffentliche API: Melde dich auf Anghamis eigener Seite an, Trackhop nutzt dann die Sitzung des Webplayers. Kein offizieller Weg, gegen Anghamis Bedingungen, kann jederzeit aufhören zu funktionieren. Beta. Eigene Playlists und Lieblingssongs, lesen und schreiben. Wenn die Anmeldung nicht abschließt, kopiere an einem Computer die Adresse einer gateway.php-Anfrage von play.anghami.com (sie enthält sid=…) und tippe auf Einfügen.</string>
+    <string name="provider_note_anghami_web">Anghami hat keine öffentliche API: Melde dich auf Anghamis eigener Seite an, Trackhop nutzt dann die Sitzung des Webplayers. Kein offizieller Weg, gegen Anghamis Bedingungen, kann jederzeit aufhören zu funktionieren. Vorschau. Eigene Playlists und Lieblingssongs, lesen und schreiben. Wenn die Anmeldung nicht abschließt, kopiere an einem Computer die Adresse einer gateway.php-Anfrage von play.anghami.com (sie enthält sid=…) und tippe auf Einfügen.</string>
     <string name="whats_new_18_schedule_title">Zeitpläne nach Wunsch</string>
     <string name="whats_new_18_schedule_body">Stündlich, alle 6 Stunden, täglich, wöchentlich oder an gewählten Tagen, zur gewünschten Uhrzeit.</string>
     <string name="whats_new_18_daylist_title">Playlists, die sich selbst ändern</string>
@@ -1583,6 +1583,20 @@
     <string name="charts_deezer_name">Deezer · %1$s</string>
     <string name="charts_unknown">Diese Charts gibt es nicht mehr.</string>
     <string name="charts_unavailable">%1$s hat die Charts nicht geliefert (%2$d): versuche es später erneut.</string>
+    <string name="charts_spotify_name">Spotify · %1$s</string>
+    <string name="charts_spotify_title">Spotify-Charts</string>
+    <string name="charts_spotify_hint">Die Charts von Spotify (Top-Songs, Viral, Städte), gelesen mit deiner Spotify-(Web-)Anmeldung. Die Songs behalten Spotifys eigene IDs, ein Sync nach Spotify ist daher exakt.</string>
+    <string name="charts_spotify_no_account">Verbinde ein Spotify-(Web-)Konto, um die Spotify-Charts hinzuzufügen.</string>
+    <string name="charts_spotify_country">Land</string>
+    <string name="charts_spotify_global">Weltweit</string>
+    <string name="charts_spotify_switch">Spotify-Charts aktivieren</string>
+    <string name="charts_spotify_off">Deaktivieren</string>
+    <string name="charts_spotify_terms_title">Bedingungen von charts.spotify.com</string>
+    <string name="charts_spotify_terms_body">Die Charts-Seite von Spotify wird mit deiner Spotify-(Web-)Anmeldung gelesen. Hat dein Konto sie noch nicht genutzt, muss Trackhop die Nutzungsbedingungen von charts.spotify.com in deinem Namen akzeptieren. Ohne deine Zustimmung hier wird nichts akzeptiert.</string>
+    <string name="charts_spotify_terms_accept">Bedingungen akzeptieren und aktivieren</string>
+    <string name="charts_spotify_terms_decline">Jetzt nicht</string>
+    <string name="charts_spotify_needs_terms">Für die Spotify-Charts müssen die Bedingungen von charts.spotify.com akzeptiert sein: aktiviere sie unter Dienste, Charts.</string>
+    <string name="charts_spotify_unavailable">Für die Spotify-Charts ist ein verbundenes Spotify-(Web-)Konto nötig.</string>
     <string name="whats_new_110_charts_title">Charts als Quelle</string>
     <string name="whats_new_110_charts_body">Halte eine deiner Playlists im Takt mit den Top 100 von Apple Music eines Landes bzw. einer Region oder den Deezer-Charts: wähle „Charts“ als Quelle einer neuen Sync.</string>
     <string name="settings_automation">Automatisierung (Tasker, MacroDroid…)</string>
@@ -1600,7 +1614,7 @@
     <string name="capture_site_open">Öffnen</string>
     <string name="capture_unlocked">Mitschnitt-Werkzeuge freigeschaltet: Entwickleroptionen › Website mitschneiden.</string>
     <string name="capture_already_unlocked">Die Mitschnitt-Werkzeuge sind bereits freigeschaltet.</string>
-    <string name="provider_note_qobuz_web">Qobuz öffnet seine API nur für Partner: Melde dich auf Qobuz\' eigener Seite an, Trackhop nutzt dann die Sitzung des Webplayers. Kein offizieller Weg, gegen Qobuz\' Bedingungen, kann jederzeit aufhören zu funktionieren. Beta. Eigene Playlists und Lieblingstitel (als Lieblingssongs), lesen und schreiben; Suche per ISRC. Wenn die Anmeldung nicht abschließt, kopiere an einem Computer in den Entwicklertools eine Anfrage an www.qobuz.com/api.json (als cURL: sie enthält X-User-Auth-Token) und tippe auf Einfügen.</string>
+    <string name="provider_note_qobuz_web">Qobuz öffnet seine API nur für Partner: Melde dich auf Qobuz\' eigener Seite an, Trackhop nutzt dann die Sitzung des Webplayers. Kein offizieller Weg, gegen Qobuz\' Bedingungen, kann jederzeit aufhören zu funktionieren. Vorschau. Eigene Playlists und Lieblingstitel (als Lieblingssongs), lesen und schreiben; Suche per ISRC. Wenn die Anmeldung nicht abschließt, kopiere an einem Computer in den Entwicklertools eine Anfrage an www.qobuz.com/api.json (als cURL: sie enthält X-User-Auth-Token) und tippe auf Einfügen.</string>
     <string name="whats_new_111_qobuz_title">Qobuz</string>
     <string name="whats_new_111_qobuz_body">Melde dich bei Qobuz an (auch mit Google) und synchronisiere deine Playlists und Lieblingstitel mit jedem anderen Dienst. Über Qobuz\' eigenen Web-Player, ohne Entwicklerschlüssel.</string>
     <string name="note_slow_ordered_adds">%1$s speichert Lieblingssongs einzeln, damit ihre Reihenfolge erhalten bleibt: %2$d Songs hinzuzufügen dauert etwa %3$d Minuten. Das ist normal, und nur eine große erste Synchronisierung ist so langsam: Du kannst Trackhop im Hintergrund lassen.</string>
@@ -2650,10 +2664,11 @@
     <string name="tunefind_blocked">Tunefind hat die Anfrage abgewiesen (Bot-Prüfung oder Anfragelimit): Versuche es in ein paar Minuten erneut</string>
     <string name="tunefind_changed">Tunefind hat seine Seite geändert; Trackhop braucht ein Update</string>
     <string name="tunefind_web_label">Tunefind (Konto, inoffiziell)</string>
-    <string name="provider_note_tunefind_web">Melde dich auf der Seite von Tunefind an, und Trackhop nutzt die Sitzung der Seite. Kein offizieller Weg, kann ausfallen. Alpha. Nur lesend: deine Favoriten-Songs und die neuen Songs der Titel, denen du folgst, bei jeder geplanten Sync aktualisiert.</string>
+    <string name="provider_note_tunefind_web">Melde dich auf der Seite von Tunefind an, und Trackhop nutzt die Sitzung der Seite. Kein offizieller Weg, kann ausfallen. Experimentell. Nur lesend: deine Favoriten-Songs und die neuen Songs der Titel, denen du folgst, bei jeder geplanten Sync aktualisiert.</string>
     <string name="tunefind_favourites">Meine Favoriten-Songs auf Tunefind</string>
     <string name="tunefind_following">Neue Songs aus Titeln, denen ich folge</string>
-    <string name="provider_note_gaana_web">Gaana hat keine Schnittstelle für andere Apps: Melde dich auf Gaanas eigener Seite an, Trackhop nutzt dann die Sitzung der Website. Kein offizieller Weg, gegen Gaanas Bedingungen, kann jederzeit aufhören zu funktionieren. Alpha. Eigene Playlists und Lieblingssongs (als Lieblingssongs), lesen und schreiben; Zuordnung per ISRC. Wenn die Anmeldung nicht abschließt, kopiere an einem Computer in den Entwicklertools eine Anfrage an api.gaana.com (als cURL: ihre Adresse enthält token=) und tippe auf Einfügen.</string>
+    <string name="provider_note_gaana_web">Gaana hat keine Schnittstelle für andere Apps: Melde dich auf Gaanas eigener Seite an, Trackhop nutzt dann die Sitzung der Website. Kein offizieller Weg, gegen Gaanas Bedingungen, kann jederzeit aufhören zu funktionieren. Experimentell. Eigene Playlists und Lieblingssongs (als Lieblingssongs), lesen und schreiben; Zuordnung per ISRC. Wenn die Anmeldung nicht abschließt, kopiere an einem Computer in den Entwicklertools eine Anfrage an api.gaana.com (als cURL: ihre Adresse enthält token=) und tippe auf Einfügen.</string>
+    <string name="provider_note_audiomack_web">Audiomack hat keine öffentliche API: Melde dich auf Audiomacks eigener Seite an, Trackhop nutzt dann die Sitzung der Website. Kein offizieller Weg, gegen Audiomacks Bedingungen, kann jederzeit aufhören zu funktionieren. Experimentell. Eigene Playlists und Favoriten (als Lieblingssongs), lesen und schreiben; kein Umsortieren oder Umbenennen; Zuordnung nach Titel, Künstler und Länge. Wenn die Sitzung endet, melde dich erneut an.</string>
     <string name="discard_changes_title">Änderungen verwerfen?</string>
     <string name="discard_changes_body">Was du hier eingegeben hast, ist noch nicht gespeichert.</string>
     <string name="discard_changes_discard">Verwerfen</string>
@@ -3941,6 +3956,76 @@
     <string name="server_why_refused">Verbindung abgelehnt</string>
     <string name="server_why_unknown">Adresse nicht gefunden</string>
     <string name="server_why_other">Verbindung fehlgeschlagen</string>
+    <string name="provider_note_osu">Die Songs eines osu!-Spielers: Lieblings-Beatmaps, meistgespielte und die Featured Artists. Nur lesend, über die offizielle osu!-API mit deiner eigenen OAuth-App. Es wird nichts heruntergeladen.</string>
+    <string name="login_hint_osu">Gib den osu!-Benutzernamen (oder die Benutzer-ID) ein, dessen Songs du lesen willst. Lege unter osu.ppy.sh → Einstellungen → OAuth eine OAuth-Anwendung an und gib Client-ID und Client-Secret als id:secret ein.</string>
+    <string name="login_osu_secret">Client-ID:Client-Secret</string>
+    <string name="osu_login_invalid">osu! hat diese OAuth-Anwendung nicht akzeptiert. Gib Client-ID und Client-Secret als id:secret ein.</string>
+    <string name="osu_user_not_found">osu!-Benutzer %1$s wurde nicht gefunden.</string>
+    <string name="osu_favourites">Lieblings-Beatmaps</string>
+    <string name="osu_most_played">Meistgespielt</string>
+    <string name="osu_featured_artists">Featured Artists</string>
+    <string name="provider_note_beatsaber">Die Songs, die ein Beat-Saber-Spieler gespielt hat, aus den öffentlichen APIs von ScoreSaber und BeatLeader: Top- und letzte Runs. Nur lesend; es werden weder Maps noch Audio heruntergeladen.</string>
+    <string name="login_hint_beatsaber">Füge den ScoreSaber- oder BeatLeader-Profillink des Spielers ein oder die Spieler-ID (die lange Zahl im Link).</string>
+    <string name="beatsaber_id_invalid">Das ist weder eine ScoreSaber-/BeatLeader-Spieler-ID noch ein Profillink.</string>
+    <string name="beatsaber_player_not_found">Kein ScoreSaber- oder BeatLeader-Spieler %1$s.</string>
+    <string name="beatsaber_scoresaber_top">ScoreSaber: Top-Runs</string>
+    <string name="beatsaber_scoresaber_recent">ScoreSaber: letzte Runs</string>
+    <string name="beatsaber_beatleader_top">BeatLeader: Top-Runs</string>
+    <string name="beatsaber_beatleader_recent">BeatLeader: letzte Runs</string>
+    <string name="provider_note_jamendo">Jamendo, mit deiner eigenen Jamendo-App (Client-ID und Secret) und der offiziellen Anmeldung. Liest deine Playlists und Favoriten und fügt Favoriten hinzu. Jamendo hat nur Creative-Commons-Musik: die meisten bekannten Songs gibt es dort nicht.</string>
+    <string name="setup_why_jamendo">Jamendo verlangt von jedem Nutzer eine eigene App. Sie ist kostenlos; Schreiben (Favoriten hinzufügen) setzt Jamendos Freigabe eines \"Read &amp; write\"-Tarifs voraus.</string>
+    <string-array name="setup_steps_jamendo">
+        <item>Melde dich auf devportal.jamendo.com mit deinem Jamendo-Konto an.</item>
+        <item>Lege eine Anwendung an. Der Name ist egal (zum Beispiel Trackhop).</item>
+        <item>Wähle den Tarif \"Read &amp; write\". Jamendo gibt ihn von Hand frei: bis dahin wird das Hinzufügen von Favoriten abgelehnt.</item>
+        <item>Trage als Redirect-URL der Anwendung genau die unten gezeigte Adresse ein und speichere.</item>
+        <item>Kopiere Client-ID und Client-Secret hierher, tippe auf \"Speichern und verbinden\" und erlaube den Zugriff auf der Jamendo-Seite.</item>
+    </string-array>
+    <string name="provider_note_funkwhale">Dein Funkwhale-Pod, über die Subsonic-API, die er spricht. Keine Registrierung, kein Kontingent. Favorisierte Titel zählen als Lieblingssongs. Neu: noch auf wenigen Pods ausprobiert.</string>
+    <string name="login_hint_funkwhale">Gib die Adresse deines Funkwhale-Pods ein (die, die du im Browser öffnest, zum Beispiel https://music.example.com) und deinen Funkwhale-Benutzernamen. Als Passwort dient dein Subsonic-Passwort, das du in Funkwhale unter Einstellungen › Subsonic anforderst, nicht dein Konto-Passwort. Fehlt diese Option, hat der Admin des Pods die Subsonic-API ausgeschaltet. Das Passwort wird nie im Klartext gesendet: Jede Anfrage nutzt einen Hash mit Salt.</string>
+    <string name="login_subsonic_password">Subsonic-Passwort</string>
+    <string name="funkwhale_signin_refused">Funkwhale hat die Anmeldung abgelehnt. Nutze deinen Funkwhale-Benutzernamen und das Subsonic-Passwort, das du unter Einstellungen › Subsonic anforderst, nicht dein Konto-Passwort.</string>
+    <string name="funkwhale_subsonic_off">Auf diesem Pod ist die Subsonic-API ausgeschaltet. Bitte den Admin, sie zu aktivieren.</string>
+    <string name="funkwhale_positions_unsure">Funkwhale listet nur Titel mit Datei, daher sind die Positionen in dieser Playlist unsicher und beim Entfernen könnten die falschen Titel verschwinden. Es wurde nichts entfernt.</string>
+    <string name="provider_note_ibroadcast">Dein iBroadcast-Musikspeicher, über die offizielle API. Playlists lesen und schreiben. Du meldest dich mit deinem eigenen Konto an, mit einer App, die du in etwa zwei Minuten erstellst. Neu: noch auf wenigen Konten ausprobiert.</string>
+    <string name="setup_why_ibroadcast">iBroadcast erfordert eine auf deinen Namen registrierte App. Das ist kostenlos.</string>
+    <string-array name="setup_steps_ibroadcast">
+        <item>Melde dich auf media.ibroadcast.com an, öffne das Seitenmenü und wähle "Apps".</item>
+        <item>Tippe unten auf der Seite auf "developer" und lege eine neue App an. Name und Beschreibung sind dir überlassen.</item>
+        <item>Füge in der Weiterleitungsadresse der App genau die unten angezeigte Adresse ein und speichere.</item>
+        <item>Kopiere die erzeugte client_id hierher. Das Client Secret wird nicht gebraucht.</item>
+    </string-array>
+    <!-- Libre.fm, Maloja, KKBOX -->
+    <string name="provider_note_librefm">Lieblingstitel und zuletzt gehörte Titel eines Libre.fm-Profils als Quelle. Mit deinem Passwort ist „Lieblingstitel“ auch ein Ziel: Trackhop markiert die Titel für dich. Kein Schlüssel nötig.</string>
+    <string name="login_hint_librefm">Gib deinen Libre.fm-Benutzernamen ein. Um nur Lieblingstitel zu lesen, lass das Passwort leer (das Profil muss öffentlich sein). Mit dem Passwort kann Trackhop auch Titel markieren: Es wird nur einmal für eine Sitzung gebraucht und nicht gespeichert.</string>
+    <string name="librefm_loved_desc">Die Titel, die du auf Libre.fm markiert hast (♥)</string>
+    <string name="librefm_recent_desc">Deine letzten Scrobbles auf Libre.fm</string>
+    <string name="librefm_loved_target_desc">Trackhop markiert (♥) diese Titel auf Libre.fm für dich</string>
+    <string name="librefm_needs_password">Um Titel zu markieren, verbinde Libre.fm erneut, diesmal mit deinem Passwort.</string>
+    <string name="librefm_session_expired">Libre.fm hat die Sitzung beendet: Verbinde es erneut mit deinem Passwort, um Titel zu markieren.</string>
+    <string name="librefm_password_note">Es wird einmal gebraucht, um eine Sitzung von Libre.fm zu holen, und nicht gespeichert.</string>
+    <string name="provider_note_maloja">Dein eigener Maloja-Scrobble-Server: deine Scrobbles und meistgehörten Titel als Quelle. Eine Adresse und, falls vorhanden, ein API-Schlüssel.</string>
+    <string name="login_hint_maloja">Gib die Adresse deines Maloja-Servers ein (zum Beispiel http://192.168.1.10:42010). Der API-Schlüssel ist optional: Maloja lässt sich ohne ihn lesen, und ein hier angegebener Schlüssel wird geprüft. Du kannst eine zweite Adresse für unterwegs hinzufügen.</string>
+    <string name="login_apikey_maloja">API-Schlüssel (optional)</string>
+    <string name="error_maloja_not_found">Unter dieser Adresse hat kein Maloja-Server geantwortet. Prüfe Adresse und Port (meist 42010).</string>
+    <string name="maloja_bad_key">Maloja kennt diesen API-Schlüssel nicht. Prüfe ihn in den Maloja-Einstellungen.</string>
+    <string name="maloja_recent_desc">Deine letzten 200 Scrobbles auf deinem Maloja-Server</string>
+    <string name="maloja_top_all">Am meisten gehört, aller Zeiten</string>
+    <string name="maloja_top_all_desc">Deine 100 meistgehörten Titel auf deinem Maloja-Server</string>
+    <string name="maloja_top_month">Am meisten gehört diesen Monat</string>
+    <string name="maloja_top_month_desc">Deine 100 meistgehörten Titel dieses Monats auf deinem Maloja-Server</string>
+    <string name="provider_note_kkbox">Nur Katalog: öffentliche KKBOX-Playlists und -Charts als Quelle, über einen eingefügten Link oder die Chartliste. Braucht deinen eigenen kostenlosen KKBOX-Open-API-Schlüssel; von deinem Konto wird nichts gelesen oder geschrieben.</string>
+    <string name="route_note_kkbox">Dein eigener kostenloser KKBOX-Open-API-Schlüssel (Client ID und Secret). Nur Quelle: öffentliche Playlists und Charts.</string>
+    <string name="login_hint_kkbox">Trackhop liest den öffentlichen KKBOX-Katalog mit dem Schlüssel, den du eingerichtet hast: Es ist kein KKBOX-Konto nötig und nichts wird geschrieben. Tippe zum Verbinden und füge dann den Link einer KKBOX-Playlist als Quelle ein.</string>
+    <string name="setup_why_kkbox">Die Open API von KKBOX braucht einen eigenen, kostenlosen Schlüssel: Trackhop liefert keinen mit, die Limits gehören also nur dir.</string>
+    <string name="kkbox_needs_key">KKBOX braucht deinen eigenen Open-API-Schlüssel: Richte ihn unter Konten ein.</string>
+    <string name="kkbox_bad_key">KKBOX hat diesen Schlüssel abgelehnt. Prüfe Client ID und Client Secret.</string>
+    <string name="kkbox_not_found">Diese KKBOX-Playlist wurde nicht gefunden: Sie ist vielleicht privat, entfernt oder nicht im Katalog für Taiwan.</string>
+    <string-array name="setup_steps_kkbox">
+        <item>Melde dich auf developer.kkbox.com mit deinem KKBOX-Konto an.</item>
+        <item>Lege in der Entwicklerkonsole eine neue App an (beliebiger Name, zum Beispiel Trackhop).</item>
+        <item>Kopiere hier ihre Client ID und im zweiten Feld ihr Client Secret hinein.</item>
+    </string-array>
     <string name="library_filter_title">Playlists aus deiner Mediathek erstellen</string>
     <string name="library_filter_hint">Wähle, was die Titel haben müssen. Jeder Filter wird zu einer Playlist, die du überallhin synchronisieren kannst.</string>
     <string name="library_filter_genre">Genre</string>

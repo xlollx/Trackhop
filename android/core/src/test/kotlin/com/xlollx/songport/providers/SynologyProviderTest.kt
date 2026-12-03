@@ -202,6 +202,14 @@ class SynologyProviderTest {
         assertEquals("getinfo", requests.last().m)
     }
 
+    @Test fun readingAPlaylistAsksForTheWholeListWithExplicitPaging() = runBlocking {
+        val p = connected()
+        p.tracks(ctx, pid)
+        val g = requests.last { it.m == "getinfo" }
+        assertEquals("0", g.params["offset"])
+        assertEquals("100000", g.params["limit"])
+    }
+
     @Test fun removingSongsByPositionLeavesTheOthers() = runBlocking {
         val p = connected()
         val list = p.tracks(ctx, pid)

@@ -96,7 +96,7 @@ fun MarkListenedPage(connected: List<MusicProvider>, snackbar: SnackbarHostState
     var albumQuery by rememberSaveable { mutableStateOf("") }
     var album by rememberSaveable { mutableStateOf<DeezerCatalog.Album?>(null) }
     var albums by remember { mutableStateOf(ListenedKept.albums) }
-    val services = connected.filter { it !is LastFmProvider && it !is ListenBrainzProvider }
+    val services = connected.filter { it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING }
     var serviceId by rememberSaveable { mutableStateOf(services.firstOrNull()?.id) }
     val service = services.firstOrNull { it.id == serviceId } ?: services.firstOrNull()
     var playlistId by rememberSaveable { mutableStateOf<String?>(null) }

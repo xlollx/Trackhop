@@ -582,9 +582,13 @@ $removals"""
         return job.copy(mirrorRemovals = mirror, followsChanges = mirror && r.form["follows"] == "on", archive = mode == "archive")
     }
 
-    /** A new sync that mirrors a source which renews itself (daylist, Blend, Discover Weekly…) starts with "The source renews itself" on. */
-    internal fun withAutoFollows(job: SyncJob): SyncJob =
-        if (job.mirrorRemovals && !job.archive && !job.followsChanges && job.linkedJobId == null && sourceRenews(job)) job.copy(followsChanges = true) else job
+    /**
+     * A new sync that mirrors a Spotify-made playlist or a chart starts with "The source renews itself" on
+     * ([com.xlollx.songport.sync.ChangingPlaylists.autoFollows]), unless the form said "follows" itself.
+     */
+    internal fun withAutoFollows(job: SyncJob, form: Map<String, String> = emptyMap()): SyncJob =
+        if ("follows" !in form && job.mirrorRemovals && !job.archive && !job.followsChanges && job.linkedJobId == null &&
+            com.xlollx.songport.sync.ChangingPlaylists.autoFollows(job.source.provider.substringBefore('@'), job.source.playlistId)) job.copy(followsChanges = true) else job
 
     internal fun sourceRenews(job: SyncJob): Boolean =
         com.xlollx.songport.sync.ChangingPlaylists.renewsItself(job.source.provider.substringBefore('@'), job.source.playlistId, job.source.playlistName)
@@ -693,6 +697,17 @@ $removals"""
             }
             "disconnect" -> { provider.disconnect(env); redirect(r.ex, "$back?ok=${q("Disconnected.")}") }
             // Every saved match to this service (#95: its library imported anew, the ids changed).
+            // Spotify's own charts in the Charts source: turned on after the site's terms are shown, off, and the country.
+            "spotify-charts" -> {
+                if (provider !== com.xlollx.songport.providers.ChartsProvider) return redirect(r.ex, back)
+                val sc = com.xlollx.songport.providers.SpotifyCharts
+                when (r.form["do"]) {
+                    "on" -> if (r.form["agree"] == "on") sc.acceptTerms(env) else return redirect(r.ex, "$back?err=${q(env.text("charts_spotify_needs_terms"))}")
+                    "off" -> sc.setEnabled(env, false)
+                    "country" -> r.form["country"]?.takeIf { it == sc.GLOBAL || it.matches(Regex("[A-Z]{2}")) }?.let { sc.setCountry(env, it) }
+                }
+                redirect(r.ex, back)
+            }
             "forget-matches" -> {
                 val n = com.xlollx.songport.sync.SavedMatches.forgetAllTo(store, com.xlollx.songport.data.FileStore.family(provider.id))
                 env.log("matches", "every saved match to ${provider.id} forgotten ($n)")
@@ -790,7 +805,7 @@ $removals"""
 
     /** The web connectors are not an official API: said next to their name wherever they are listed. */
     private fun unofficialBadges(p: MusicProvider): String = when {
-        p is CookieConnector -> """ <span class="badge">unofficial</span>""" + if (p.alpha) """ <span class="alpha">alpha</span>""" else ""
+        p is CookieConnector -> """ <span class="badge">unofficial</span>""" + if (p.alpha) """ <span class="alpha">experimental</span>""" else ""
         p.linkOnly && p !is com.xlollx.songport.providers.PlaylistUrlProvider -> """ <span class="badge">unofficial</span>"""
         else -> ""
     }
@@ -810,6 +825,36 @@ $removals"""
                 confirm = "Forget the $n saved matches to ${p.displayName}? The next syncs search those songs again. Songs ignored there stay ignored.") + "</p></div>"
     }
 
+    /**
+     * Spotify's own charts (charts.spotify.com) on the Charts page, where this server has the Spotify (web)
+     * session for them: what it is, the site's terms said before anything is accepted in the person's name, the
+     * country of the charts. Nothing where the server cannot (official routes only).
+     */
+    private fun spotifyChartsCard(p: MusicProvider): String {
+        val sc = com.xlollx.songport.providers.SpotifyCharts
+        val reader = sc.reader ?: return ""
+        val sb = StringBuilder("""<div class="card"><h3>${h(env.text("charts_spotify_title"))}</h3><p class="muted">${h(env.text("charts_spotify_hint"))}</p>""")
+        val action = "/connectors/${q(p.id)}/spotify-charts"
+        when {
+            !reader.available(env) -> sb.append("""<p class="muted">${h(env.text("charts_spotify_no_account"))}</p>""")
+            sc.enabled(env) -> {
+                val countries = runCatching { runBlocking { sc.countries(env) } }.getOrDefault(emptyList())
+                val current = runBlocking { sc.chosenCountry(env, com.xlollx.songport.providers.ChartsProvider.country()) }
+                if (countries.isNotEmpty()) {
+                    val opts = (listOf(sc.GLOBAL to env.text("charts_spotify_global")) + countries.filter { it.first != sc.GLOBAL })
+                        .joinToString("") { (code, name) -> """<option value="${h(code)}"${if (code == current) " selected" else ""}>${h(name)}</option>""" }
+                    sb.append("""<form method="post" action="$action"><input type="hidden" name="do" value="country"><label>${h(env.text("charts_spotify_country"))}</label><select name="country">$opts</select> <button class="secondary">${h(env.text("save"))}</button></form>""")
+                }
+                sb.append("<p>" + Html.postButton(action, env.text("charts_spotify_off"), "secondary", mapOf("do" to "off")) + "</p>")
+            }
+            else -> sb.append(
+                """<form method="post" action="$action"><input type="hidden" name="do" value="on"><p><b>${h(env.text("charts_spotify_terms_title"))}</b></p><p class="muted">${h(env.text("charts_spotify_terms_body"))}</p>""" +
+                    """<p><label><input type="checkbox" name="agree" value="on"> ${h(env.text("charts_spotify_terms_accept"))}</label></p><p><button>${h(env.text("charts_spotify_switch"))}</button></p></form>""",
+            )
+        }
+        return sb.append("</div>").toString()
+    }
+
     private fun connectorPage(r: Req, p: MusicProvider) {
         val body = StringBuilder(notice(r))
         if (p is CookieConnector) body.append(if (p is YtmServerProvider) ytmNote() else webPlayerNote(p))
@@ -817,12 +862,13 @@ $removals"""
         else if (p !is LocalFilesProvider) {
             body.append("""<div class="card"><p>${h(env.text(p.noteName))}</p>""")
             if (p.experimental) body.append("""<p><span class="badge">experimental</span></p><p class="muted">${h(env.text("experimental_note"))}</p>""")
-            else if (p.beta) body.append("""<p><span class="badge">beta</span></p>""")
+            else if (p.beta) body.append("""<p><span class="badge">preview</span></p>""")
             body.append("</div>")
         }
         when {
             p is LocalFilesProvider -> body.append(fileList(r.query["sample"].orEmpty(), all = r.query["all"] == "1"))
             p is com.xlollx.songport.providers.RadioProvider -> body.append(radioConnectorCard(p))
+            p === com.xlollx.songport.providers.ChartsProvider -> body.append(spotifyChartsCard(p))
             p === com.xlollx.songport.providers.ShazamProvider -> body.append("""<div class="card"><p>$SHAZAM_ICON ${com.xlollx.songport.sync.RadioConnectors.syncsOf(env.store.data.jobs, p.id).size} sync(s) from Shazam.</p><p><a class="button" href="/syncs/shazam">$SHAZAM_ICON New sync from Shazam</a></p></div>""")
             !p.requiresAuth -> Unit
             p.isConnected(env) -> {
@@ -862,9 +908,9 @@ $removals"""
         if (p is DeezerWebServerProvider && p.isConnected(env)) body.append(deezerProfileCard(p))
         if (p is YouTubeProvider && p.isConnected(env)) body.append(youtubeEmptyNote(p))
         // Last.fm read with the user name only: the password, once, makes Loved tracks a target (#51).
-        if (p is LastFmProvider && p.isConnected(env) && !p.canLove(env)) body.append(
+        if (p is com.xlollx.songport.providers.AudioscrobblerProvider && p.isConnected(env) && !p.canLove(env)) body.append(
             """<form method="post" action="/connectors/${q(p.id)}/connect" class="card"><h3>${h(env.text("lastfm_love_title"))}</h3>
-<p class="muted">${h(env.text("lastfm_needs_password"))} ${h(env.text("lastfm_password_note"))}</p>
+<p class="muted">${h(env.text(if (p is com.xlollx.songport.providers.LibreFmProvider) "librefm_needs_password" else "lastfm_needs_password"))} ${h(env.text(if (p is com.xlollx.songport.providers.LibreFmProvider) "librefm_password_note" else "lastfm_password_note"))}</p>
 <input type="hidden" name="user" value="${h(p.accountName(env).orEmpty())}">
 <label>${h(env.text("login_password"))}</label><input type="password" name="secret" autocomplete="current-password" required>
 <p><button class="secondary">${h(env.text("login_submit"))}</button></p></form>""",
@@ -963,7 +1009,7 @@ $removals"""
 <div class="row">${Html.postButton("/connectors/${q(p.id)}/youtube-empty-keep", "Keep it", "secondary")} ${Html.postButton("/connectors/${q(p.id)}/connect", "Sign in again")}</div></div>"""
     }
 
-    private fun ytmNote(): String = """<div class="card"><p><span class="badge">unofficial</span> <span class="alpha">alpha</span></p>
+    private fun ytmNote(): String = """<div class="card"><p><span class="badge">unofficial</span> <span class="alpha">experimental</span></p>
 <p>YouTube Music through the music.youtube.com web player, signed in with the cookies of a browser where you are signed in. Not an official API: Google can change it, or block it, at any time.</p>
 <p class="muted">Without the app's hidden browser every call is plain HTTP, which Google's abuse detection stops sooner, above all from a datacenter address: a server at home works best. When Google blocks this network, open music.youtube.com in a browser on the same network as this server, pass Google's check, then paste fresh cookies here. Signing out in that browser ends these cookies too. <a href="https://trackhop.org/guide/docker#youtube-music-unofficial">How to copy them</a></p></div>"""
 
@@ -973,7 +1019,7 @@ $removals"""
      */
     private fun webPlayerNote(p: CookieConnector): String {
         p.pasteHelp?.let { help ->
-            return """<div class="card"><p><span class="badge">unofficial</span> <span class="alpha">alpha</span></p>
+            return """<div class="card"><p><span class="badge">unofficial</span> <span class="alpha">experimental</span></p>
 <p>${h(p.familyName)} through its own web player: no public API, no developer key. A free account syncs its presets, shown as the liked songs (add only); playlists of your own need its paid plan and are not handled yet. Not an official API: against ${h(p.familyName)}'s terms, it can stop working whenever the player changes.</p>
 $help</div>"""
         }
@@ -989,7 +1035,7 @@ $help</div>"""
                 "<code>arl</code>",
             )
         }
-        return """<div class="card"><p><span class="badge">unofficial</span> <span class="alpha">alpha</span></p>
+        return """<div class="card"><p><span class="badge">unofficial</span> <span class="alpha">experimental</span></p>
 <p>${h(about)} Signed in with the cookies of a browser where you are signed in. Not an official API: against $service's terms, it can stop working whenever the player changes.</p>
 <p class="muted">In a desktop browser signed in to ${h(p.cookieSite)}, open the developer tools (F12), then <b>Application</b> (<b>Storage</b> in Firefox) › <b>Cookies</b> › <code>https://${h(p.cookieSite)}</code>, and copy $cookie as <code>name=value; name=value</code>. The <code>cookie:</code> header of any request to the site, a cookies.txt or a cookie-editor JSON export work too. They are as good as your password; signing out in that browser ends them: paste fresh ones then. <a href="https://trackhop.org/guide/docker#spotify-and-deezer-without-a-key-unofficial">How to copy them</a></p></div>"""
     }
@@ -1108,7 +1154,7 @@ if (location.hash.length > 1) location.replace('/callback?' + location.hash.subs
                     "preview" -> startPreview(r, job)
                     // After a run stopped by the target's size check: the user says the smaller target is real.
                     // Or by a big change whose copy of the destination could not be made: the user goes ahead without it.
-                    "run-anyway" -> { env.store.confirmTargetShrink(job.id); com.xlollx.songport.sync.DestinationCopies.confirmWithoutCopy(env, job.id); runner.start(job); redirect(r.ex, back) }
+                    "run-anyway" -> { Api.confirmAnyway(env, job); runner.start(job); redirect(r.ex, back) }
                     "stop" -> { SyncState.stop(job.id); redirect(r.ex, back) }
                     "pause" -> { SyncState.pause(job.id); redirect(r.ex, back) }
                     "resume" -> { SyncState.resume(job.id); redirect(r.ex, back) }
@@ -1288,7 +1334,7 @@ ${changesFields(null)}${ratingsField(null, src, dst)}${pairFields(null)}${matchi
             source = PlaylistRef(src.id, srcId, srcName),
             target = PlaylistRef(dst.id, dstId, dstName),
             schedule = runCatching { Schedule.valueOf(r.form["schedule"].orEmpty()) }.getOrDefault(Schedule.MANUAL),
-        ).let { withAutoFollows(withMatching(withRatings(withChanges(withTiming(it, r), r), r), r.form)) }
+        ).let { withAutoFollows(withMatching(withRatings(withChanges(withTiming(it, r), r), r), r.form), r.form) }
             .let { j -> runCatching { pairing(j, r.form["twoWay"] == "on", r.form["twoWay"] == "on" && r.form["twoWayRemovals"] == "on") }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") } }
         val warning = conflictWarning(job)
         env.store.upsertJob(job)

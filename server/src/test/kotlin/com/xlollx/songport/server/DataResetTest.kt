@@ -49,6 +49,15 @@ class DataResetTest {
 
     // ------------------------------------------------------------------ the folder rules
 
+    @Test fun theDockerDataFolderIsAllowedButTheRootAndTopLevelFoldersAreNot() {
+        val home = java.nio.file.Path.of("/root")
+        assertFalse(DataReset.tooBroad(java.nio.file.Path.of("/data"), home))
+        assertTrue(DataReset.tooBroad(java.nio.file.Path.of("/"), home))
+        assertTrue(DataReset.tooBroad(java.nio.file.Path.of("/home"), java.nio.file.Path.of("/home/ada")))
+        assertTrue(DataReset.tooBroad(java.nio.file.Path.of("/var"), home))
+        assertFalse(DataReset.tooBroad(java.nio.file.Path.of("/srv/trackhop"), home))
+    }
+
     @Test fun wipeEmptiesTheFolderAndNothingElse() {
         val link = File(data, "link")
         Files.createSymbolicLink(link.toPath(), outside.toPath())

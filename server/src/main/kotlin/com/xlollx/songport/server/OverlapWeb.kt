@@ -32,7 +32,7 @@ internal object Overlap {
     val last = ConcurrentHashMap<String, Kept>()
 
     /** The connected music services (not the scrobblers, not files). */
-    fun services(env: Env) = Providers.connectors().filter { it.requiresAuth && it.isConnected(env) && it.serviceId != "lastfm" && it.serviceId != "listenbrainz" && it !is LocalFilesProvider }
+    fun services(env: Env) = Providers.connectors().filter { it.requiresAuth && it.isConnected(env) && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING && it !is LocalFilesProvider }
 
     suspend fun read(env: Env, p: MusicProvider, progress: (String) -> Unit): List<Track> {
         val liked = p.libraryEntries(env, asTarget = false).filter { it.id == MusicProvider.LIKED_ID }

@@ -489,7 +489,7 @@ class AccountsTest {
             // User and password are there for a protected server, and may stay empty.
             assertTrue(lyrion.contains("""name="user" autocomplete="off">"""))
             assertTrue(lyrion.contains("""name="url" required"""))
-            assertTrue(lyrion.contains("beta"))
+            assertTrue(lyrion.contains("preview"))
             assertTrue(post("/connectors/lyrion/connect", mapOf("url" to url, "user" to "", "secret" to "")).location().contains("?ok="))
             assertEquals(url, env.tokens.get("lyrion")?.extra?.get("url"))
 
