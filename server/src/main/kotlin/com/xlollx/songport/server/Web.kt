@@ -1204,6 +1204,7 @@ if (location.hash.length > 1) location.replace('/callback?' + location.hash.subs
                 val back = "/syncs/${q(job.id)}"
                 if (rest.getOrNull(1) == "review") return review(r, job, rest.drop(2))
                 if (rest.getOrNull(1) == "removals") return heldRemovals(r, job)
+                if (rest.getOrNull(1) == "matches" && rest.size == 2 && r.method != "POST") return matchViewPage(r, job)
                 // A sync of a multi sync is shown, run and changed with its group.
                 if (r.method != "POST") com.xlollx.songport.shared.SharedGroups.sharedSide(job)?.let { multiGroup(it) }?.let { return redirect(r.ex, "/multi/${q(it.id)}") }
                 if (r.method != "POST") return syncPage(r, job)
@@ -1432,6 +1433,7 @@ ${changesFields(null)}${ratingsField(null, src, dst)}${pairFields(null)}${matchi
         }
         // What a run would do now, changing nothing (the app's Preview).
         if (job.radio == null && !running) body.append(Html.postButton("/syncs/$id/preview", "Preview", "secondary"))
+        if (job.radio == null) body.append("""<a class="button secondary" href="/syncs/$id/matches">See matches</a>""")
         body.append(Html.postButton("/syncs/$id/toggle", if (job.enabled) "Turn off" else "Turn on", "secondary"))
         body.append(Html.postButton("/syncs/$id/delete", "Delete", "danger", confirm = if (halves(job).size > 1) "Delete this two-way sync and its other half? The playlists stay as they are." else "Delete this sync? The playlists stay as they are."))
         body.append("</div>")

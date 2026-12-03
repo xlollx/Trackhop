@@ -4144,4 +4144,20 @@
     <string name="truck_radio_button">Escribir live_streams.sii</string>
     <string name="truck_radio_done">Escrito: %1$s</string>
     <string name="truck_radio_none">No hay emisoras que escribir: añade una radio primero.</string>
+    <string name="match_view_menu">Ver coincidencias</string>
+    <string name="match_view_title">Coincidencias</string>
+    <string name="match_view_low">Poca confianza</string>
+    <string name="match_view_not_searched">aún sin buscar</string>
+    <string name="match_view_how_isrc">ISRC</string>
+    <string name="match_view_how_path">Ruta del archivo</string>
+    <string name="match_view_how_exact">Exacta</string>
+    <string name="match_view_how_manual">Por ti</string>
+    <string name="match_view_how_fuzzy">%1$d%%</string>
+    <string name="match_view_change">Cambiar coincidencia…</string>
+    <string name="match_view_forget">Olvidar coincidencia</string>
+    <string name="match_view_search_on">Buscar en %1$s…</string>
+    <string name="match_view_blacklist">Añadir a la lista negra…</string>
+    <string name="match_view_partial">Todas las canciones recordadas entre %1$s y %2$s, que pueden incluir otras listas.</string>
+    <string name="match_view_read">Leer la lista</string>
+    <string name="match_view_empty">Aún no se sabe nada de las canciones de esta sincronización: ejecútala una vez.</string>
 </resources>

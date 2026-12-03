@@ -568,6 +568,14 @@ private fun MainScreen(
         }
     }
     var previewJob by rememberSaveable(stateSaver = JobSaver) { mutableStateOf<SyncJob?>(null) }
+    // "See matches" of a sync, from its card's menu.
+    var matchesJob by rememberSaveable(stateSaver = JobSaver) { mutableStateOf<SyncJob?>(null) }
+    val matchViewAsked by com.xlollx.songport.ui.MatchViewFocus.request.collectAsState()
+    LaunchedEffect(matchViewAsked) {
+        val id = matchViewAsked ?: return@LaunchedEffect
+        com.xlollx.songport.ui.MatchViewFocus.request.value = null
+        matchesJob = store.data.jobs.firstOrNull { it.id == id }
+    }
     // A sync's target playlist, opened from the track count on its card.
     var targetJob by rememberSaveable(stateSaver = JobSaver) { mutableStateOf<SyncJob?>(null) }
     // Two playlist links shared at once: "how compatible are we?" in Discover.
@@ -726,7 +734,7 @@ private fun MainScreen(
             // A widget, a notification or a shortcut asked for a tab: the pages left open over the tabs
             // (How to, the log, a tool…) would hide it, so they close. The sync editor and a setup
             // guide stay open: closing them would lose what was being typed.
-            previewJob = null; targetJob = null; unmatchedReport = null; filesOpen = false; logOpen = false
+            previewJob = null; matchesJob = null; targetJob = null; unmatchedReport = null; filesOpen = false; logOpen = false
             howToOpen = false; manageProvider = null; scanProvider = null; unplayableProvider = null
             transferOpen = false; statsOpen = false; backupOpen = false; connectionsOpen = false; tipsOpen = false; sharedOpen = false
             // A group's page closes too; one being made stays, like the sync editor.
@@ -747,7 +755,7 @@ private fun MainScreen(
         if (t == null) return@LaunchedEffect
         val r = com.xlollx.songport.NotifRoutes.resolve(t, store.data)
         if (r.update || r.link != null) { MainActivity.openOutside(ctx, r); return@LaunchedEffect }
-        previewJob = null; targetJob = null; unmatchedReport = null; filesOpen = false; logOpen = false
+        previewJob = null; matchesJob = null; targetJob = null; unmatchedReport = null; filesOpen = false; logOpen = false
         howToOpen = false; manageProvider = null; scanProvider = null; unplayableProvider = null
         transferOpen = false; statsOpen = false; backupOpen = false; connectionsOpen = false; tipsOpen = false; sharedOpen = false
         if (nwayOpen != com.xlollx.songport.ui.NwayUi.NEW) nwayOpen = null
@@ -848,6 +856,7 @@ private fun MainScreen(
     // One screen on top of the tabs at a time, in this order of precedence. The key names which
     // one is open, so switching animates and the predictive-back preview knows what to move.
     val preview = previewJob
+    val matchesOf = matchesJob
     val wizard = wizardFor
     val unmatched = unmatchedReport
     val manage = manageProvider
@@ -859,6 +868,7 @@ private fun MainScreen(
     val targetId = targetOf?.target?.playlistId
     val overlay: String? = when {
         preview != null -> "preview:" + preview.id
+        matchesOf != null -> "matches:" + matchesOf.id
         targetOf != null && targetProvider != null && targetId != null -> "target:" + targetOf.id
         wizard != null -> "wizard:" + wizard.id
         unmatched != null -> "unmatched:$unmatched"
@@ -904,6 +914,7 @@ private fun MainScreen(
         ReadableWidth { BackAwareScreen(overlay) {
             when {
                 preview != null -> PreviewScreen(preview, onClose = { previewJob = null }) { j -> Scheduler.runNow(ctx, j.id); previewJob = null }
+                matchesOf != null -> com.xlollx.songport.ui.MatchViewScreen(matchesOf, onClose = { matchesJob = null })
                 targetOf != null && targetProvider != null && targetId != null -> com.xlollx.songport.ui.PlaylistTracksScreen(
                     targetProvider, com.xlollx.songport.model.Playlist(targetId, targetOf.target.playlistName),
                     onClose = { targetJob = null }, onChanged = {},

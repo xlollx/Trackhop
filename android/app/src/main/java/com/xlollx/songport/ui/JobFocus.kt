@@ -19,3 +19,8 @@ object ReviewFocus {
 object ConnectorFocus {
     val request = MutableStateFlow<String?>(null)
 }
+
+/** A sync whose "See matches" page to open (by its id): asked by its card's menu. */
+object MatchViewFocus {
+    val request = MutableStateFlow<String?>(null)
+}

@@ -4392,4 +4392,20 @@
     <string name="truck_radio_button">Zapisz live_streams.sii</string>
     <string name="truck_radio_done">Zapisano: %1$s</string>
     <string name="truck_radio_none">Brak stacji do zapisania: najpierw dodaj radio.</string>
+    <string name="match_view_menu">Zobacz dopasowania</string>
+    <string name="match_view_title">Dopasowania</string>
+    <string name="match_view_low">Niska pewność</string>
+    <string name="match_view_not_searched">jeszcze nie szukano</string>
+    <string name="match_view_how_isrc">ISRC</string>
+    <string name="match_view_how_path">Ścieżka pliku</string>
+    <string name="match_view_how_exact">Dokładne</string>
+    <string name="match_view_how_manual">Twój wybór</string>
+    <string name="match_view_how_fuzzy">%1$d%%</string>
+    <string name="match_view_change">Zmień dopasowanie…</string>
+    <string name="match_view_forget">Zapomnij dopasowanie</string>
+    <string name="match_view_search_on">Szukaj w %1$s…</string>
+    <string name="match_view_blacklist">Dodaj do czarnej listy…</string>
+    <string name="match_view_partial">Wszystkie utwory zapamiętane między %1$s a %2$s, także z innych playlist.</string>
+    <string name="match_view_read">Wczytaj playlistę</string>
+    <string name="match_view_empty">O utworach tej synchronizacji nic jeszcze nie wiadomo: uruchom ją raz.</string>
 </resources>

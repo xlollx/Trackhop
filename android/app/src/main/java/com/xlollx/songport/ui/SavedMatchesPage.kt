@@ -185,7 +185,7 @@ private fun SavedTab(snackbar: SnackbarHostState) {
             val tracks = try { p.tracks(ctx.env, id) } catch (e: CancellationException) { throw e } catch (e: Exception) { continue }
             val fam = FileStore.family(p.id)
             tracks.forEach { n[SavedMatches.nameKey(fam, it.id)] = it }
-            if (isSource) members[j.id] = tracks.mapTo(HashSet()) { it.id }
+            if (isSource) members[j.id] = tracks.mapTo(LinkedHashSet()) { it.id }
             kept = HashMap(n)
         }
         SavedMatchesKept.names = n; SavedMatchesKept.members = members; SavedMatchesKept.readAt = System.currentTimeMillis()
@@ -336,12 +336,12 @@ private fun KindPill(kind: SavedMatches.Kind) = when (kind) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MatchSheet(e: SavedMatches.Entry, names: Map<String, Track>, snackbar: SnackbarHostState, onName: (String, Track) -> Unit, onDismiss: () -> Unit) {
+internal fun MatchSheet(e: SavedMatches.Entry, names: Map<String, Track>, snackbar: SnackbarHostState, startChanging: Boolean = false, onChosen: (Track) -> Unit = {}, onName: (String, Track) -> Unit, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val store = remember { Store.get(ctx) }
     val data by store.state.collectAsState()
-    var changing by rememberSaveable(e.key) { mutableStateOf(false) }
+    var changing by rememberSaveable(e.key) { mutableStateOf(startChanging) }
     val dstP = providerOf(e.target, ctx = ctx)
     val srcName = remember(e.key) { serviceName(e.source, ctx, e.sourceId) }
     val dstConnected = providerOf(e.target, connected = true, ctx = ctx)
@@ -386,6 +386,7 @@ private fun MatchSheet(e: SavedMatches.Entry, names: Map<String, Track>, snackba
                     onPick = { t ->
                         SavedMatches.choose(store, e, t.id, chosen = t, source = src)
                         onName(SavedMatches.nameKey(e.target, t.id), t)
+                        onChosen(t)
                         changing = false
                         say(R.string.saved_matches_changed)
                     },

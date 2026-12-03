@@ -4009,4 +4009,20 @@
     <string name="truck_radio_button">写入 live_streams.sii</string>
     <string name="truck_radio_done">已写入：%1$s</string>
     <string name="truck_radio_none">没有可写入的电台：请先添加电台。</string>
+    <string name="match_view_menu">查看匹配</string>
+    <string name="match_view_title">匹配</string>
+    <string name="match_view_low">低置信度</string>
+    <string name="match_view_not_searched">尚未搜索</string>
+    <string name="match_view_how_isrc">ISRC</string>
+    <string name="match_view_how_path">文件路径</string>
+    <string name="match_view_how_exact">完全一致</string>
+    <string name="match_view_how_manual">手动</string>
+    <string name="match_view_how_fuzzy">%1$d%%</string>
+    <string name="match_view_change">更改匹配…</string>
+    <string name="match_view_forget">忘记匹配</string>
+    <string name="match_view_search_on">在 %1$s 上搜索…</string>
+    <string name="match_view_blacklist">加入黑名单…</string>
+    <string name="match_view_partial">%1$s 与 %2$s 之间记住的所有歌曲，可能包含其他歌单的歌曲。</string>
+    <string name="match_view_read">读取歌单</string>
+    <string name="match_view_empty">这个同步的歌曲暂无信息：请先运行一次。</string>
 </resources>

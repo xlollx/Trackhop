@@ -4136,4 +4136,20 @@
     <string name="truck_radio_button">live_streams.sii schreiben</string>
     <string name="truck_radio_done">Geschrieben: %1$s</string>
     <string name="truck_radio_none">Kein Radiosender zum Schreiben: füge zuerst ein Radio hinzu.</string>
+    <string name="match_view_menu">Zuordnungen ansehen</string>
+    <string name="match_view_title">Zuordnungen</string>
+    <string name="match_view_low">Geringe Sicherheit</string>
+    <string name="match_view_not_searched">noch nicht gesucht</string>
+    <string name="match_view_how_isrc">ISRC</string>
+    <string name="match_view_how_path">Dateipfad</string>
+    <string name="match_view_how_exact">Exakt</string>
+    <string name="match_view_how_manual">Von dir</string>
+    <string name="match_view_how_fuzzy">%1$d%%</string>
+    <string name="match_view_change">Zuordnung ändern…</string>
+    <string name="match_view_forget">Zuordnung vergessen</string>
+    <string name="match_view_search_on">Auf %1$s suchen…</string>
+    <string name="match_view_blacklist">Auf die Blacklist…</string>
+    <string name="match_view_partial">Alle gemerkten Titel zwischen %1$s und %2$s, auch aus anderen Playlists.</string>
+    <string name="match_view_read">Playlist lesen</string>
+    <string name="match_view_empty">Zu den Titeln dieser Sync ist noch nichts bekannt: Führe sie einmal aus.</string>
 </resources>
