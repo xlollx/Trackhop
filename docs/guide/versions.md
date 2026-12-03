@@ -1,5 +1,66 @@
 # Which Trackhop? Versions, plugins and community
 
+## 2.3 (upcoming)
+
+*Not released yet. This list is a draft and may change before 2.3 is out.*
+
+### Syncing
+
+- **Match by file path** on your own server: a song is found by its file path where the server reports real paths, and by file name alone where its folders differ.
+- **Coordinate with my server** takes an optional second address (home and away), and Trackhop tries both.
+- **Network that comes and goes:** a sync keeps retrying a DNS failure for about 30 seconds, and a network change ends the wait early. Scheduled syncs that missed their time run once when you are back online.
+- **"Library changed" and Rebuild:** if a library scan empties part of a playlist on your server, Trackhop says the library changed and offers Rebuild.
+- **Full metadata:** ISRC, album and length are filled in for tracks that lack them, and MusicBrainz ids for songs not found.
+- **Safety copy of the destination:** before a big sync, Tools › Backup keeps a copy of the destination playlists. Restoring it only adds missing songs back.
+- **Blacklist:** block artists and songs, and blacklist a song or artist straight from a preview's track lists.
+- **"Only this version":** pick the clean or the explicit version for a sync.
+- **Labels:** connectors marked **Preview** (beta before) or **Experimental** (alpha before). Deezer web, Qobuz and LiveOne are stable now.
+
+### New connectors
+
+- **Jamendo**, with your own Jamendo app: playlists and favourites ([guide](jamendo-key)).
+- **Audius**, through its official API with your own free key: playlists and favourites, read and write ([guide](audius)).
+- **Funkwhale** (preview), through its Subsonic API ([guide](self-hosted-playlist-sync#funkwhale)).
+- **iBroadcast** (preview), playlists read and written ([guide](ibroadcast)).
+- **Libre.fm** (preview): loved tracks as a source, and love tracks on it as a target ([guide](libre-fm)).
+- **Maloja** (preview): your scrobbles as a source ([guide](maloja)).
+- **KKBOX**: a public playlist or chart from its link, with your own free Open API key ([guide](kkbox)).
+- **osu! and Beat Saber** (preview), as a source and as a target ([guide](games)).
+- **Tunefind**: the songs of a show, season, episode, film or game from its link ([guide](tunefind)).
+- **Synology Audio Station** (experimental): playlists read and written ([guide](synology-audio-station)).
+- **Audiomack** on the web, sign-in on its own page (Experimental).
+- **Spotify Charts** as a source (full app and Desktop/Docker only).
+- **Amazon:** choose the Amazon store in Trackhop before you sign in. The dropdown starts on your phone's country.
+
+### Missing songs
+
+- **Save the list to a folder:** on Desktop and Docker, Tools › Missing on my server › Also save to a folder keeps the list up to date for Lidarr or an importer. The app can do the same with a folder on your phone or in a synced folder.
+- **Send to my Trackhop server:** with Coordinate with my server on, the app sends its missing list to your server.
+- **Lidarr list and Simple CSV** (`artist,title,album,length`) as export formats.
+
+See [Missing on my server](missing-on-my-server).
+
+### Desktop and Docker
+
+- **App logs on your own server:** opt-in upload of the redacted app log, kept with a retention limit.
+- **Start from scratch:** in Settings, or with `trackhop reset` and the API. The Android app has it too.
+- **Synology:** Trackhop warns before it writes to a Synology server.
+
+### Widgets and automations
+
+- Tapping a widget opens that sync's own card. A running sync shows a live progress bar, and the last run shows as a relative time.
+- Run a multi-sync by name in an automation, with a `GROUP_FINISHED` event and totals. Each multi-sync can have its own launcher shortcut.
+
+See [Automation](automation).
+
+### Universal link
+
+- The universal link and **Search on** cover 21 services, including SoundCloud, Qobuz, Bandcamp, Audiomack, Audius, Pandora and Jamendo. The most used come first, the rest sit behind **More services**.
+
+### Multi-sync
+
+- The multi-sync editor has an **All main** shortcut that links every main sync with all the others.
+
 Trackhop comes in two kinds of builds for phones, with the same code and the same look. What changes
 is which services they can reach, and how.
 
