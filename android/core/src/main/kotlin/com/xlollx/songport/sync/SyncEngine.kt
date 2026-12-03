@@ -2038,10 +2038,33 @@ class SyncEngine(
                             limitedWhy = e.message ?: e.javaClass.simpleName
                             break
                         }
-                        // Un blocco fallito (id non piu' valido, ecc.): riprova brano per brano.
-                        for ((i, t) in chunk.withIndex()) {
+                        // Un blocco fallito (id non piu' valido, ecc.): riprova brano per brano. The service
+                        // may have taken part of the block, or all of it, before the error (YouTube one by one,
+                        // TIDAL by 20, a timeout or a 5xx after the write): the target is read first and only
+                        // what it does not hold is tried. Not read: nothing is tried, the block waits for the
+                        // next run, which reads the target anyway.
+                        val retry = try {
+                            val fresh = patient(onProgress, dst) { dst.tracks(env, targetId) }
+                            val ids = fresh.mapTo(HashSet()) { it.id }
+                            val index = Matcher.TrackIndex(fresh)
+                            val (took, missing) = chunk.partition { it.id in ids || index.best(it) != null }
+                            if (took.isNotEmpty()) {
+                                env.log("engine", "${job.name}: ${dst.displayName} failed a block of ${chunk.size} (${describe(e)}) after taking ${took.size}: not added again")
+                                added += took.size
+                                addedList += took
+                                took.forEach { SyncState.item(job.id, SyncState.LiveItem(it.live(), null, SyncState.Outcome.ADDED)) }
+                            }
+                            missing
+                        } catch (e2: kotlinx.coroutines.CancellationException) {
+                            throw e2
+                        } catch (e2: Exception) {
+                            env.log("engine", "${job.name}: a block of ${chunk.size} failed on ${dst.displayName} (${describe(e)}) and the target could not be read again (${describe(e2)}): left for the next run")
+                            if (NetError.isOffline(e2)) offline = true else notAdded += chunk
+                            break
+                        }
+                        for ((i, t) in retry.withIndex()) {
                             if (addStopped != null || offline) break
-                            if (limitedWhy != null) { notAdded += chunk.subList(i, chunk.size); break }
+                            if (limitedWhy != null) { notAdded += retry.subList(i, retry.size); break }
                             try {
                                 if (t.id in dst.addTracksReportingPresent(env, targetId, listOf(t))) {
                                     alreadyThere += t
@@ -2060,7 +2083,7 @@ class SyncEngine(
                                     break
                                 }
                                 if (e2 is com.xlollx.songport.model.AddsLimited || isAddLimit(e2)) {
-                                    notAdded += chunk.subList(i, chunk.size)
+                                    notAdded += retry.subList(i, retry.size)
                                     limitedWhy = (e2 as? com.xlollx.songport.model.AddsLimited)?.why ?: e2.message ?: e2.javaClass.simpleName
                                     break
                                 }
@@ -2075,7 +2098,7 @@ class SyncEngine(
                                     // (a session gone mid-run; a few bad ids in a row are not that many). Adding
                                     // stops with its answer as the run's error; what was not tried is left over.
                                     addStopped = e2.message ?: e2.javaClass.simpleName
-                                    notAdded += chunk.subList(i + 1, chunk.size)
+                                    notAdded += retry.subList(i + 1, retry.size)
                                     env.log("engine", "${job.name}: adding stopped, ${dst.displayName} refused $singleFails tracks in a row: ${addStopped?.take(300)}")
                                 }
                             }
