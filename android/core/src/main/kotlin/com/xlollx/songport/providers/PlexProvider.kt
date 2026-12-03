@@ -65,9 +65,14 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
 
     private suspend fun api(ctx: Env, method: String, path: String, t: Tokens = creds(ctx)): JsonElement {
         val resp = Http.send(method, "${t.extra["url"]}$path", mapOf("X-Plex-Token" to t.accessToken, "Accept" to "application/json"))
+        // The account's own token refused: a session gone. A token being signed in with: only a wrong one.
+        if (resp.code == 401 && t.accessToken == ctx.tokens.get(id)?.accessToken) throw sessionRefused(displayName)
         if (!resp.ok) throw ProviderException("$displayName API ${resp.code}: ${resp.body.take(200)}")
         return parseJson(resp.body)
     }
+
+    /** Its session renewed the way "Reconnect" and the keep-alive ask: one signed-in call, a 401 being a session gone. */
+    override suspend fun keepAlive(ctx: Env): KeepAlive = KeepAlive.probe(ctx, this) { playlists(ctx) }
 
     private fun toTrack(m: JsonElement?): Track? {
         val id = m["ratingKey"].str ?: return null

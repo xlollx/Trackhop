@@ -24,15 +24,13 @@ open class YtmSessionStore(val slot: String) {
         cached ?: open(ctx.applicationContext).also { cached = it }
     }
 
-    private fun open(ctx: Context): SharedPreferences = try {
+    private fun open(ctx: Context): SharedPreferences = PlainFallback.open(ctx, fileName, "ytm") {
         val key = MasterKey.Builder(ctx, "ytmbridge_master").setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
         EncryptedSharedPreferences.create(
             ctx, fileName, key,
             EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
             EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
         )
-    } catch (e: Exception) {
-        ctx.getSharedPreferences("${fileName}_plain", Context.MODE_PRIVATE)
     }
 
     fun cookies(ctx: Context): String? = prefs(ctx).getString("cookies", null)?.takeIf { Session.sapisid(it) != null }

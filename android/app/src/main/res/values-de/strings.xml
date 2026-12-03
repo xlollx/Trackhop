@@ -4136,4 +4136,13 @@
     <string name="truck_radio_button">live_streams.sii schreiben</string>
     <string name="truck_radio_done">Geschrieben: %1$s</string>
     <string name="truck_radio_none">Kein Radiosender zum Schreiben: füge zuerst ein Radio hinzu.</string>
+    <string name="apple_session_expired">%1$s: Apple hat deine Anmeldung abgelehnt: Die Sitzung ist abgelaufen. Melde dich unter Konten erneut an.</string>
+    <string name="apple_dev_token_expired">%1$s: Dein Entwickler-Token ist am %2$s abgelaufen. Deine Anmeldung bleibt erhalten: Gib unter Konten, Apple Music, Einrichten ein neues Entwickler-Token ein.</string>
+    <string name="apple_dev_token_refused">%1$s: Apple hat dein Entwickler-Token abgelehnt (401). Deine Anmeldung bleibt erhalten: Prüfe das Token oder gib unter Konten, Apple Music, Einrichten ein neues ein.</string>
+    <string name="auth_other_account">%1$s: Das ist ein anderes Konto (%2$s), nicht das, mit dem dieser Connector angemeldet war. Nichts wurde geändert: Um es zu nutzen, füge es als weiteres %1$s-Konto hinzu.</string>
+    <string name="loopback_done_title">Fertig</string>
+    <string name="loopback_done_text">Du kannst diesen Tab schließen und zu %1$s zurückkehren.</string>
+    <string name="loopback_failed_title">Anmeldung fehlgeschlagen</string>
+    <string name="loopback_failed_text">Kehre zu %1$s zurück und versuche es erneut.</string>
+    <string name="web_auth_open_browser">Im Browser öffnen</string>
 </resources>

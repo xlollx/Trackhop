@@ -8,8 +8,6 @@ import android.view.View
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
-import androidx.webkit.ServiceWorkerClientCompat
-import androidx.webkit.ServiceWorkerControllerCompat
 import androidx.webkit.WebViewFeature
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
@@ -170,11 +168,8 @@ object HiddenSessionPage {
                 // A page nobody sees still needs a size to lay itself out and start.
                 w.measure(View.MeasureSpec.makeMeasureSpec(VIEW_W, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(VIEW_H, View.MeasureSpec.EXACTLY))
                 w.layout(0, 0, VIEW_W, VIEW_H)
-                if (workers) runCatching {
-                    ServiceWorkerControllerCompat.getInstance().setServiceWorkerClient(object : ServiceWorkerClientCompat() {
-                        override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? { watch(request); return null }
-                    })
-                }
+                // The account's own profile's workers: an extra account's are seen only there (#12).
+                if (workers) runCatching { Slots.watchWorkers(spec.profile, spec.slot) { watch(it) } }
                 w.webViewClient = object : SafeWebViewClient() {
                     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? { watch(request); return null }
                     override fun onPageFinished(view: WebView, url: String) { loadedAt.compareAndSet(0, System.currentTimeMillis()) }
@@ -214,11 +209,7 @@ object HiddenSessionPage {
         val closed = CountDownLatch(1)
         main.post {
             runCatching { web?.stopLoading(); web?.destroy() }
-            if (workers) runCatching {
-                ServiceWorkerControllerCompat.getInstance().setServiceWorkerClient(object : ServiceWorkerClientCompat() {
-                    override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? = null
-                })
-            }
+            if (workers) runCatching { Slots.watchWorkers(spec.profile, spec.slot, null) }
             closed.countDown()
         }
         closed.await(10, TimeUnit.SECONDS)

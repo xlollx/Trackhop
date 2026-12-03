@@ -49,8 +49,22 @@ class LoginActivity : ComponentActivity() {
         web = WebView(this)
         // An extra account signs in inside its own profile: set before anything loads.
         Slots.apply(web, Session.PROFILE, slot)
-        // In a frame that keeps clear of the status bar (the screen draws edge to edge).
-        val root = android.widget.FrameLayout(this).apply { addView(web) }
+        // A "Done" bar above the page, as on the other sign-ins: Google answering something unexpected
+        // ("this browser or app may not be secure", music.youtube.com as a visitor) must never leave
+        // the person trapped on this screen with nothing said (#10).
+        val bar = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL; setPadding(24, 12, 24, 12) }
+        bar.addView(android.widget.TextView(this).apply {
+            text = getString(R.string.bridge_login_hint)
+            textSize = 12f
+            layoutParams = android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        bar.addView(android.widget.Button(this).apply {
+            text = getString(R.string.bridge_login_done)
+            setOnClickListener { if (!checkNow()) noSession() }
+        })
+        web.layoutParams = android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+        // In a column that keeps clear of the status bar (the screen draws edge to edge).
+        val root = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; addView(bar); addView(web) }
         setContentView(root)
         BridgeInsets.fit(root)
         jar().apply {
@@ -99,6 +113,25 @@ class LoginActivity : ComponentActivity() {
         web.loadUrl(LOGIN_URL)
     }
 
+    /** "Done": the session when the jar holds one (the screen then closes); false when it does not. */
+    private fun checkNow(): Boolean {
+        if (done) return true
+        val cookies = jar().getCookie(Session.ORIGIN)
+        if (cookies == null || Session.sapisid(cookies) == null) return false
+        done = true
+        finishWith(cookies)
+        return true
+    }
+
+    /** "Done" without a session: said, with a way out. */
+    private fun noSession() {
+        android.app.AlertDialog.Builder(this)
+            .setMessage(R.string.bridge_login_not_signed_in)
+            .setPositiveButton(R.string.bridge_login_stay, null)
+            .setNegativeButton(R.string.bridge_login_leave) { _, _ -> setResult(RESULT_CANCELED); finish() }
+            .show()
+    }
+
     /** Cookies can land a moment after the page reports finished: check a few times before giving up. */
     private fun pollCookies(attemptsLeft: Int) {
         if (done) return
@@ -116,14 +149,15 @@ class LoginActivity : ComponentActivity() {
         session.save(this, cookies, null)
         // A new session: the renewals start afresh.
         YtmRenewal.forget(slot)
+        // Closed at once: the account's name is looked up afterwards, the screen never waits for it.
+        val app = applicationContext
+        val s = slot
         thread {
-            val name = runCatching { YtmClient(applicationContext, slot).accountName() }.getOrNull()
-            session.save(applicationContext, cookies, name)
-            runOnUiThread {
-                setResult(RESULT_OK)
-                finish()
-            }
+            val name = runCatching { YtmClient(app, s).accountName() }.getOrNull()
+            if (name != null && session.cookies(app) == cookies) session.save(app, cookies, name)
         }
+        setResult(RESULT_OK)
+        finish()
     }
 
     override fun onDestroy() {

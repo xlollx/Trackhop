@@ -34,5 +34,7 @@ object AuthEvents {
  * l'utente e' nel browser e l'app e' in secondo piano.
  */
 object AuthScope : kotlinx.coroutines.CoroutineScope by kotlinx.coroutines.CoroutineScope(
-    kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate
+    kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate +
+        // A sign-in that fails in a way nobody foresaw (the flows catch what they expect) never closes the app.
+        kotlinx.coroutines.CoroutineExceptionHandler { _, e -> android.util.Log.w("auth", "sign-in failed: ${e.javaClass.simpleName}") }
 )

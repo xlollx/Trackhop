@@ -102,8 +102,7 @@ class AudiusProvider(override val slot: String = "") : OAuthProvider() {
             refreshToken = j["refresh_token"].str,
             expiresAt = expiry(j["expires_in"].long),
         )
-        ctx.tokens.set(id, t)
-        try { ctx.tokens.set(id, enrichAccount(ctx, t)) } catch (e: Exception) { ctx.tokens.clear(id); throw e }
+        keepSignIn(ctx, t)
     }
 
     /** GET /v1/me with the new access: the account's id (every write names it) and its handle. */

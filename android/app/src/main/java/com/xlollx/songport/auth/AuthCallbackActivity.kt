@@ -49,7 +49,7 @@ class AuthCallbackActivity : ComponentActivity() {
             }
             val back = Intent(this@AuthCallbackActivity, MainActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-                putExtra(MainActivity.EXTRA_MESSAGE, message)
+                MainActivity.withMessage(this, message)
                 putExtra(MainActivity.EXTRA_TAB, 1)
             }
             startActivity(back)

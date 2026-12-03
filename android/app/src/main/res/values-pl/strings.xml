@@ -4392,4 +4392,13 @@
     <string name="truck_radio_button">Zapisz live_streams.sii</string>
     <string name="truck_radio_done">Zapisano: %1$s</string>
     <string name="truck_radio_none">Brak stacji do zapisania: najpierw dodaj radio.</string>
+    <string name="apple_session_expired">%1$s: Apple odrzucił logowanie: sesja wygasła. Zaloguj się ponownie w Kontach.</string>
+    <string name="apple_dev_token_expired">%1$s: Twój token deweloperski wygasł %2$s. Logowanie pozostaje: wpisz nowy token deweloperski w Konta, Apple Music, Konfiguruj.</string>
+    <string name="apple_dev_token_refused">%1$s: Apple odrzucił Twój token deweloperski (401). Logowanie pozostaje: sprawdź token albo wpisz nowy w Konta, Apple Music, Konfiguruj.</string>
+    <string name="auth_other_account">%1$s: to inne konto (%2$s), nie to, na którym ten łącznik był zalogowany. Nic się nie zmieniło: aby go użyć, dodaj je jako kolejne konto %1$s.</string>
+    <string name="loopback_done_title">Gotowe</string>
+    <string name="loopback_done_text">Możesz zamknąć tę kartę i wrócić do %1$s.</string>
+    <string name="loopback_failed_title">Logowanie nie powiodło się</string>
+    <string name="loopback_failed_text">Wróć do %1$s i spróbuj ponownie.</string>
+    <string name="web_auth_open_browser">Otwórz w przeglądarce</string>
 </resources>

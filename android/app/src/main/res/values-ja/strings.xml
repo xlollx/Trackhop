@@ -4009,4 +4009,13 @@
     <string name="truck_radio_button">live_streams.sii を書き出す</string>
     <string name="truck_radio_done">書き出しました：%1$s</string>
     <string name="truck_radio_none">書き出すラジオ局がありません。先にラジオを追加してください。</string>
+    <string name="apple_session_expired">%1$s: Apple がサインインを拒否しました。セッションの有効期限が切れています。アカウントからもう一度サインインしてください。</string>
+    <string name="apple_dev_token_expired">%1$s: デベロッパートークンの有効期限が %2$s に切れました。サインインはそのままです。アカウント › Apple Music › 設定で新しいデベロッパートークンを入力してください。</string>
+    <string name="apple_dev_token_refused">%1$s: Apple がデベロッパートークンを拒否しました (401)。サインインはそのままです。トークンを確認するか、アカウント › Apple Music › 設定で新しいものを入力してください。</string>
+    <string name="auth_other_account">%1$s: これは別のアカウント (%2$s) で、このコネクタでサインインしていたものではありません。何も変更していません。使うには、別の %1$s アカウントとして追加してください。</string>
+    <string name="loopback_done_title">完了しました</string>
+    <string name="loopback_done_text">このタブを閉じて %1$s に戻ってください。</string>
+    <string name="loopback_failed_title">サインインできませんでした</string>
+    <string name="loopback_failed_text">%1$s に戻ってもう一度お試しください。</string>
+    <string name="web_auth_open_browser">ブラウザで開く</string>
 </resources>

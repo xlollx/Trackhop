@@ -193,7 +193,14 @@ class MultiUser private constructor(
         basicCache[key]?.let { (name, until) -> if (System.currentTimeMillis() < until && exists(name)) return name }
         val decoded = runCatching { String(Base64.getDecoder().decode(header.substring(6)), StandardCharsets.UTF_8) }.getOrNull() ?: return null
         val name = normalize(decoded.substringBefore(':'))
-        if (!verify(name, decoded.substringAfter(':', ""))) return null
+        // The same limit as the sign-in page's: a password sent with the request is no way around it.
+        val ip = ex.remoteAddress?.address?.hostAddress.orEmpty()
+        val now = System.currentTimeMillis()
+        failures[ip]?.let { (count, since) -> if (now - since <= FAILURE_WINDOW_MS && count >= MAX_FAILURES) return null }
+        if (!verify(name, decoded.substringAfter(':', ""))) {
+            failures.merge(ip, 1 to now) { old, _ -> if (now - old.second > FAILURE_WINDOW_MS) 1 to now else old.first + 1 to old.second }
+            return null
+        }
         basicCache[key] = name to System.currentTimeMillis() + BASIC_CACHE_MS
         return name
     }
