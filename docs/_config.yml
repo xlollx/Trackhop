@@ -38,6 +38,8 @@ defaults:
       sitemap: false
 exclude:
   - play-store-listing.md
+  # Review notes of the plugin system, not a page of the site.
+  - plugins/DECISIONS.md
   - google-shared-client.md
   - play-testers.md
   - guide/getting-the-word-out.md
