@@ -73,6 +73,7 @@ ${if (found.hosts.isEmpty()) """<p>Then connect the same Spotify account here: <
         """<form method="post" action="/syncs/shazam" class="card">
 <input type="hidden" name="src" value="${h(src.id)}"><input type="hidden" name="srcPlaylist" value="${h(shazam.id)}"><input type="hidden" name="dst" value="${h(dst.id)}">
 <label>To ${h(dst.label(env))}</label><select name="dstPlaylist">${if (dst.canCreatePlaylists) """<option value="">A new playlist: “${h(shazam.name)}”</option>""" else ""}${opts(lists.getOrDefault(emptyList()))}</select>
+${synologyField(dst)}
 <label>Name of the sync (optional)</label><input type="text" name="name" placeholder="${h(shazam.name)}">
 <label>Schedule</label><select name="schedule">$schedules</select>
 <label class="check"><input type="checkbox" name="mirror"> Mirror removals (a song removed from your Shazams is removed from the destination)</label>
@@ -92,6 +93,7 @@ internal fun Web.shazamCreate(r: Web.Req) {
         .getOrElse { return redirect(r.ex, "$back&err=${q("${src.label(env)}: ${it.message}")}") }
         ?.takeIf { it.id == r.form["srcPlaylist"] }
         ?: return redirect(r.ex, "/syncs/shazam?err=${q("Shazam's playlist is not on ${src.label(env)} any more.")}")
+    if (writesToSynology(dst) && r.form["synologyAck"] != "on") return redirect(r.ex, "$back&err=${q(env.text("synology_write_warning_body") + " " + env.text("synology_write_understand") + "?")}")
     val dstId = r.form["dstPlaylist"].orEmpty().ifBlank { null }
     if (dstId == null && !dst.canCreatePlaylists) return redirect(r.ex, "$back&err=${q("Pick a playlist.")}")
     if (dstId == shazam.id && dst.id == src.id) return redirect(r.ex, "$back&err=${q("Pick another playlist.")}")
