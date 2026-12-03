@@ -4020,4 +4020,5 @@
     <string name="loopback_failed_title">登录未成功</string>
     <string name="loopback_failed_text">请返回 %1$s 并重试。</string>
     <string name="web_auth_open_browser">在浏览器中打开</string>
+    <string name="blacklist_menu">屏蔽列表选项</string>
 </resources>

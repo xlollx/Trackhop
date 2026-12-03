@@ -4147,4 +4147,5 @@
     <string name="loopback_failed_title">Anmeldung fehlgeschlagen</string>
     <string name="loopback_failed_text">Kehre zu %1$s zurück und versuche es erneut.</string>
     <string name="web_auth_open_browser">Im Browser öffnen</string>
+    <string name="blacklist_menu">Sperrliste-Optionen</string>
 </resources>

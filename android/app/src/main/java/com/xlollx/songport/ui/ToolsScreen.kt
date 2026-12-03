@@ -155,7 +155,9 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
 @Composable
 fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onSendTo: (id: String, name: String) -> Unit = { _, _ -> }, onTransfer: () -> Unit = {}, onSyncStarted: () -> Unit = {}, onManage: (MusicProvider) -> Unit = {}, onScan: (MusicProvider) -> Unit = {}, onUnplayable: (MusicProvider) -> Unit = {}, onSubpage: (Boolean) -> Unit = {}, onGoToAccounts: () -> Unit = {}, onStats: () -> Unit = {}, onBackup: () -> Unit = {}, openDedupe: String? = null, onDedupeOpened: () -> Unit = {}, openAiSetup: Boolean = false, onAiSetupOpened: () -> Unit = {}, onReview: (reportId: String) -> Unit = {}, openMatches: Boolean = false, onMatchesOpened: () -> Unit = {}, openFiles: FilesStart? = null, onFilesOpened: () -> Unit = {}, openWanted: String? = null, onWantedOpened: () -> Unit = {}) {
     val ctx = LocalContext.current
-    val connected = Providers.connectors().filter { it.requiresAuth && it.isConnected(ctx) }
+    val storeData = remember { com.xlollx.songport.data.Store.get(ctx) }.state.collectAsState().value
+    // Not at every recomposition: asking each connector reads the Keystore (or calls the plugin, on the stores' builds).
+    val connected = remember(storeData.settings.connectors) { Connections.connected(ctx.env, Providers.connectors().filter { it.requiresAuth }) }
     var selectedId by rememberSaveable { mutableStateOf(connected.firstOrNull()?.id) }
     val provider = connected.firstOrNull { it.id == selectedId } ?: connected.firstOrNull()
     // Saved: a rotation or a fold keeps the open tool on screen.
@@ -187,7 +189,6 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
         open = Tool.MATCHES
         onMatchesOpened()
     }
-    val storeData = remember { com.xlollx.songport.data.Store.get(ctx) }.state.collectAsState().value
     val hasOneOffs = storeData.jobs.any { it.oneOff }
     val hasServerSync = storeData.syncs.any { com.xlollx.songport.sync.Wanted.isServer(it.target.provider) }
     val serverOn = remember { com.xlollx.songport.sync.ServerLink.isOn(ctx) }

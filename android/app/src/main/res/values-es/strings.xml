@@ -4155,4 +4155,5 @@
     <string name="loopback_failed_title">No se pudo iniciar sesión</string>
     <string name="loopback_failed_text">Vuelve a %1$s e inténtalo de nuevo.</string>
     <string name="web_auth_open_browser">Abrir en el navegador</string>
+    <string name="blacklist_menu">Opciones de la lista de bloqueo</string>
 </resources>

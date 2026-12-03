@@ -1,9 +1,14 @@
 package com.xlollx.songport.flows
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performTextInput
@@ -23,7 +28,8 @@ import org.junit.runner.RunWith
 /**
  * Settings › Blocklist: the dialog adds an artist and a song, survives the activity being made anew
  * (the text being typed too), and takes an entry off. The sync editor's "Only this version" shows
- * under a clean or explicit choice and survives being remade.
+ * under a clean or explicit choice and survives being remade. A song of the preview reaches the
+ * blacklist by a long press or a tap, both named for a screen reader.
  */
 @RunWith(AndroidJUnit4::class)
 class BlocklistFlowTest : FlowTest() {
@@ -82,8 +88,13 @@ class BlocklistFlowTest : FlowTest() {
         click(s(R.string.unplayable_undo))
         waitFor("the song taken off") { lines().isEmpty() }
         waitText(s(R.string.preview_add, 6))
-        // The artist: every song of theirs.
-        compose.onAllNodes(hasText(first.title)).onFirst().performScrollTo().performTouchInput { longClick() }
+        // The artist: every song of theirs. A plain tap opens the same menu, and the row says so to a screen reader.
+        compose.onAllNodes(hasText(first.title)).onFirst().performScrollTo()
+            .assert(SemanticsMatcher("named for the blacklist menu") {
+                it.config.getOrNull(SemanticsActions.OnClick)?.label == s(R.string.blacklist_menu) &&
+                    it.config.getOrNull(SemanticsActions.OnLongClick)?.label == s(R.string.blacklist_menu)
+            })
+            .performClick()
         click(s(R.string.blacklist_artist))
         waitFor("the artist saved") { lines() == listOf(first.artists.first()) }
     }

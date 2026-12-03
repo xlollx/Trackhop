@@ -4020,4 +4020,5 @@
     <string name="loopback_failed_title">サインインできませんでした</string>
     <string name="loopback_failed_text">%1$s に戻ってもう一度お試しください。</string>
     <string name="web_auth_open_browser">ブラウザで開く</string>
+    <string name="blacklist_menu">ブロックリストのオプション</string>
 </resources>
