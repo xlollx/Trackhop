@@ -347,6 +347,13 @@ open class FileStore(dir: File) {
     var damagedCopy: File? = null
         private set
 
+    /**
+     * Set when the saved state could be read only leniently ([lenient]): written by a newer version
+     * (an option this one does not know), its file kept aside as it was. Null otherwise.
+     */
+    var readLenientlyCopy: File? = null
+        private set
+
     /** Why the last write of the state failed (a full disk, a folder that went away); null once one succeeds. */
     @Volatile var writeError: String? = null
         private set
@@ -422,11 +429,22 @@ open class FileStore(dir: File) {
 
     private fun load(): StoreData {
         if (!file.exists()) return StoreData()
+        var text: String? = null
         return try {
-            val text = file.readText()
+            text = file.readText()
             // Radio and Shazam syncs from before their connectors are brought to them (sync/RadioConnectors).
             com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(json.decodeFromString<StoreData>(text)))).also { keepGoodCopy(text) }
         } catch (e: Exception) {
+            // Fallback, after the usual read: a newer version's state (the person went back a version)
+            // read with what this one does not know left at its defaults, rather than an empty start.
+            // The file as it was is kept aside first, never written over.
+            val lenientRead = text?.let { t -> runCatching { com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(lenient.decodeFromString<StoreData>(t)))) }.getOrNull() }
+            val aside = lenientRead?.let { runCatching { File(file.parentFile, "$NEWER_PREFIX${System.currentTimeMillis()}").also { file.copyTo(it, overwrite = true) } }.getOrNull() }
+            if (lenientRead != null && aside != null) {
+                readLenientlyCopy = aside
+                file.parentFile?.listFiles { f -> f.name.startsWith(NEWER_PREFIX) }?.sortedByDescending { it.name }?.drop(MAX_DAMAGED)?.forEach { it.delete() }
+                return lenientRead
+            }
             // The last good copy is kept as it is from here on, until the person decides.
             if (goodCopy.exists()) runCatching { goodCopyOffer.createNewFile() }
             // Not readable: kept aside before anything is written over it, then an empty start.
@@ -842,6 +860,10 @@ open class FileStore(dir: File) {
         const val MAX_REPORTS = 200
         /** The name an unreadable store.json is kept under, followed by when it was found. */
         const val DAMAGED_PREFIX = "store.json.damaged-"
+        /** The state as a newer version wrote it, kept aside when this one read it leniently. */
+        const val NEWER_PREFIX = "store.json.newer-"
+        /** The usual reading, and values this version does not know (a newer one's option) taken as their default. */
+        private val lenient = kotlinx.serialization.json.Json(json) { coerceInputValues = true }
         const val GOOD_COPY = "store.json.bak"
         const val BEFORE_RESTORE = "store.json.before-restore"
         /** How often at most the last good copy is renewed after a save (a start always renews it). */

@@ -41,7 +41,8 @@ object Tasks {
         scope.launch {
             try {
                 task.resultHtml = block(task)
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
+                // An Error too (out of memory): the task says it failed instead of running for ever.
                 task.error = e.message ?: e.javaClass.simpleName
                 log("$title: ${task.error}")
             } finally {

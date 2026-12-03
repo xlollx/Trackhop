@@ -35,6 +35,15 @@ COPY --chmod=755 server/docker-cli.sh /usr/local/bin/trackhop
 # `docker exec <container> trackhop …` is the command line (Cli.kt), through /usr/local/bin/trackhop
 # (server/docker-cli.sh: as the server's user); bin/ on the PATH after it.
 ENV SONGPORT_DATA=/data SONGPORT_PORT=8080 LANG=C.UTF-8 LC_ALL=C.UTF-8 PATH="/usr/local/bin:/opt/songport/bin:${PATH}"
+# Out of memory, the JVM ends instead of going on half-broken (threads of the store or the network
+# gone): the container stops, its restart policy starts it again, and the next start says which runs
+# were cut short (RunMarks). In the start script's own variable, so a JAVA_OPTS of the user's (-Xmx)
+# adds to it instead of replacing it.
+ENV SONGPORT_SERVER_OPTS="-XX:+ExitOnOutOfMemoryError"
 VOLUME /data
 EXPOSE 8080
+# Unhealthy when the server does not answer, or when /health says its minute loop has stopped
+# (Runner.lastTick): Docker, Portainer, Unraid and monitors see it. curl, else wget.
+HEALTHCHECK --interval=60s --timeout=5s --start-period=60s --retries=3 \
+    CMD curl -fsS -o /dev/null "http://127.0.0.1:${SONGPORT_PORT:-8080}/health" || wget -q -O /dev/null "http://127.0.0.1:${SONGPORT_PORT:-8080}/health" || exit 1
 ENTRYPOINT ["/usr/local/bin/trackhop-entrypoint"]

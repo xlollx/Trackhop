@@ -44,9 +44,9 @@ class MultiUserTest {
         HttpResponse.BodyHandlers.ofString(),
     )
 
-    private fun post(path: String, form: Map<String, String>, cookie: String? = null, origin: Boolean = true) = client.send(
+    private fun post(path: String, form: Map<String, String>, cookie: String? = null, origin: Boolean = true, from: String? = null) = client.send(
         HttpRequest.newBuilder(URI("$base$path")).header("Content-Type", "application/x-www-form-urlencoded")
-            .apply { cookie?.let { header("Cookie", it) }; if (origin) header("Origin", base) }
+            .apply { cookie?.let { header("Cookie", it) }; if (origin) header("Origin", base); from?.let { header("X-Forwarded-For", it) } }
             .POST(HttpRequest.BodyPublishers.ofString(form.entries.joinToString("&") { "${enc(it.key)}=${enc(it.value)}" })).build(),
         HttpResponse.BodyHandlers.ofString(),
     )
@@ -80,6 +80,18 @@ class MultiUserTest {
         // Only a path of this server after signing in.
         val away = post("/login", mapOf("user" to "admin", "password" to "admin-secret", "next" to "//evil.example/"))
         assertEquals("/", away.headers().firstValue("Location").get())
+    }
+
+    @Test fun wrongPasswordsBehindAProxyMakeOnlyTheGuessingClientWait() {
+        // Every request comes from the proxy (loopback here); the client it names is who waits.
+        repeat(LoginLimit.FREE) { assertEquals(401, post("/login", mapOf("user" to "admin", "password" to "guess$it"), from = "203.0.113.7").statusCode()) }
+        val refused = post("/login", mapOf("user" to "admin", "password" to "admin-secret"), from = "203.0.113.7")
+        assertEquals(429, refused.statusCode())
+        assertTrue(refused.headers().firstValue("Retry-After").isPresent)
+        // The owner, elsewhere, signs in; with a password in the request too.
+        assertEquals(303, post("/login", mapOf("user" to "admin", "password" to "admin-secret"), from = "198.51.100.2").statusCode())
+        val basic = "Basic " + Base64.getEncoder().encodeToString("admin:admin-secret".toByteArray())
+        assertEquals(200, get("/", null, "Authorization", basic, "X-Forwarded-For", "198.51.100.2").statusCode())
     }
 
     @Test fun aTypedNameThatIsNoUserNameNeverReachesTheReport() {

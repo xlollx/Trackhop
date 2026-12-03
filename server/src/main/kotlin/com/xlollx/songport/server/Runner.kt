@@ -40,6 +40,11 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     @Volatile var offlineSince: Long? = null
         private set
 
+    /** When each sync running now began, and when its progress last moved: for [warnLongRuns]. */
+    internal val runBegan = ConcurrentHashMap<String, Long>()
+    internal val runMoved = ConcurrentHashMap<String, Long>()
+    private val warnedRuns = ConcurrentHashMap.newKeySet<String>()
+
     /** Radio syncs listen to their station while their window is open (see RadioListener). */
     val radio by lazy { RadioListener(env, this) }
 
@@ -75,6 +80,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     private suspend fun run(job: SyncJob, scheduled: Boolean, confirmRemovals: Boolean = false): com.xlollx.songport.model.SyncReport? {
         var ended: com.xlollx.songport.model.SyncReport? = null
         try {
+            System.currentTimeMillis().let { runBegan[job.id] = it; runMoved[job.id] = it }
             env.log("sync", "start ${job.name} (${if (scheduled) "scheduled" else "manual"})")
             Api.notifyStarted(env, job, scheduled)
             if (confirmRemovals && job.radio == null) runCatching {
@@ -86,6 +92,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             }
             val engine = SyncEngine(env)
             val report = engine.run(job, unattended = scheduled) { p ->
+                runMoved[job.id] = System.currentTimeMillis()
                 SyncState.progress(job.id, p)
                 if (p.isWait) SyncState.stopCheck(env, job.id) else SyncState.checkpoint(env, job.id)
             }
@@ -114,9 +121,11 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             } else retryAt.remove(job.id)
             if (report.offline) { if (offlineSince == null) offlineSince = System.currentTimeMillis() }
             else if (report.netError == null) offlineSince = null
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            // An Error too (out of memory, a stack overflow): the run ends, the server goes on.
             env.log("sync", "${job.name}: ${e.javaClass.simpleName}: ${e.message}")
         } finally {
+            runBegan.remove(job.id); runMoved.remove(job.id); warnedRuns.remove(job.id)
             // Ended, failed or stopped by the person: no longer something a restart could cut short.
             // Before the sync is free to start again, so the mark of a next run is never the one taken away.
             env.marks.end(RunMarks.SYNC, job.id)
@@ -237,14 +246,58 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     }
 
     /**
+     * When the minute loop last finished a turn (or started waiting for its first); null while it
+     * does not run (tests, a plain [Web]). `/health` says unhealthy when it is too old: the loop
+     * is stuck, and Docker or a monitor can tell.
+     */
+    @Volatile var lastTick: Long? = null
+        private set
+    @Volatile private var tickEvery = TICK_MS
+    @Volatile private var tickStartup = STARTUP_DELAY_MS
+
+    /** False when the minute loop has not finished a turn for [STALE_TICKS] of its intervals (after the first). */
+    fun schedulerHealthy(now: Long = System.currentTimeMillis()): Boolean =
+        lastTick?.let { now - it <= tickStartup + STALE_TICKS * tickEvery } ?: true
+
+    /**
      * [turn] every [every] ms, after [startup]. A turn that throws is written in the log and the next
      * one comes all the same: one error must not end the scheduled syncs until the server is restarted.
+     * An Error too (out of memory, a stack overflow, a class that cannot load): written and survived.
+     * With `-XX:+ExitOnOutOfMemoryError` (the Docker image) the JVM ends itself at the first out of
+     * memory instead, before anything here sees it, and Docker starts it again.
      */
     internal fun loop(startup: Long, every: Long, turn: suspend (Long) -> Unit) = scope.launch {
+        tickEvery = every
+        tickStartup = startup
+        lastTick = System.currentTimeMillis()
+        var expected = System.currentTimeMillis() + startup
         delay(startup)
         while (isActive) {
+            // Minutes late: the computer slept. Its Wi-Fi comes back a few seconds after it wakes, and the
+            // syncs due now would fail and wait 15 minutes: they wait for the network instead, a minute at most.
+            if (System.currentTimeMillis() - expected > LATE_MS) waitForNetwork()
             guarded("turn") { turn(System.currentTimeMillis()) }
+            // After the first turn the startup delay no longer counts.
+            tickStartup = 0
+            lastTick = System.currentTimeMillis()
+            expected = lastTick!! + every
             delay(every)
+        }
+    }
+
+    /** True when a network interface other than loopback is up with an address (no traffic sent). */
+    internal var hasNetwork: () -> Boolean = {
+        runCatching {
+            java.net.NetworkInterface.networkInterfaces().anyMatch { n ->
+                n.isUp && !n.isLoopback && n.inetAddresses().anyMatch { !it.isLoopbackAddress && !it.isLinkLocalAddress }
+            }
+        }.getOrDefault(true)
+    }
+
+    private suspend fun waitForNetwork() {
+        repeat(30) {
+            if (hasNetwork()) return
+            delay(2_000)
         }
     }
 
@@ -278,25 +331,51 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             if (now - startedAt >= KEEP_ALIVE_AFTER_START_MS && SessionsKeepAlive.isDue(env, now) && keepAlive?.isActive != true)
                 keepAlive = scope.launch { guarded("keep-alive run") { SessionsKeepAlive.run(env) } }
         }
+        guarded("long runs") { warnLongRuns(now) }
         // "A new version is out" (Settings › Updates): twice a day at most, where this engine may check.
         guarded("updates") { Updates.checkIfDue(now) }
     }
 
-    /** [block], its error written in the log instead of thrown (a stop of the scheduler still stops it). */
+    /**
+     * A run that has gone on for [LONG_RUN_MS] and not moved for [STILL_MS] (a service that never quite
+     * answers): it holds one of the [MAX_PARALLEL] places, and the scheduled syncs behind it wait. Said
+     * once per run, in the log and on the Notifications page with its sync's page (Stop); never stopped by itself.
+     */
+    internal fun warnLongRuns(now: Long) {
+        for ((id, began) in runBegan) {
+            val moved = runMoved[id] ?: began
+            if (now - began < LONG_RUN_MS || now - moved < STILL_MS || !warnedRuns.add(id)) continue
+            val name = env.store.data.jobs.firstOrNull { it.id == id }?.name ?: id
+            val text = "Running for ${(now - began) / 3_600_000} hours, nothing new for ${(now - moved) / 60_000} minutes: it may be stuck, and other scheduled syncs wait behind it. Open it to stop it if so."
+            env.log("sync", "$name: $text")
+            runCatching { com.xlollx.songport.notify.NotifyHistory.of(env).addOnce("notice", "⚠️ $name", text, com.xlollx.songport.notify.NotifTarget.Sync(id)) }
+        }
+    }
+
+    /**
+     * [block], its error written in the log instead of thrown (a stop of the scheduler still stops it).
+     * Any Throwable: an Error used to end the loop without a word until a restart.
+     */
     private inline fun guarded(what: String, block: () -> Unit) {
         try {
             block()
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             runCatching { env.log("scheduler", "$what: ${e.javaClass.simpleName}: ${e.message}") }
         }
     }
 
     companion object {
         private const val MAX_PARALLEL = 2
+        internal const val LONG_RUN_MS = 6 * 3_600_000L
+        internal const val STILL_MS = 30 * 60_000L
         private const val TICK_MS = 60_000L
         private const val STARTUP_DELAY_MS = 15_000L
+        /** A turn this late (the computer slept) first waits for the network. */
+        private const val LATE_MS = 3 * 60_000L
+        /** Turns of the minute loop missed before `/health` says unhealthy. */
+        private const val STALE_TICKS = 5
         private const val RETRY_MS = 15 * 60_000L
         /** The first keep-alive waits for the start to settle (the syncs due at start go first). */
         private const val KEEP_ALIVE_AFTER_START_MS = 10 * 60_000L

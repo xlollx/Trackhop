@@ -33,15 +33,29 @@ import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.util.Base64
 import java.util.UUID
-import java.util.concurrent.Executors
 
 /** A page this person's permissions on a shared server leave out (Permissions.kt). */
+/**
+ * The threads that answer the pages: up to [max] at once (a page that waits for a slow service holds
+ * one), the rest queued; idle ones end after a minute. It was 8 fixed: a few slow pages and every
+ * other one, /health too, waited.
+ */
+internal fun pagesExecutor(max: Int): java.util.concurrent.ExecutorService =
+    java.util.concurrent.ThreadPoolExecutor(max, max, 60, java.util.concurrent.TimeUnit.SECONDS, java.util.concurrent.LinkedBlockingQueue())
+        .apply { allowCoreThreadTimeOut(true) }
+
+/**
+ * "The server's time: 14:05 (Europe/Rome)": the clock the schedules run on. In Docker without TZ it
+ * is UTC, and a sync set for 07:30 would run at another hour than the person meant.
+ */
+internal fun serverClock(now: java.time.ZonedDateTime = java.time.ZonedDateTime.now()): String =
+    "The server's time: ${now.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))} (${now.zone.id})" +
+        if (now.offset.totalSeconds == 0 && now.zone.normalized() is java.time.ZoneOffset) ". Another zone? Set TZ in the container (docs: Docker › Settings)." else ""
+
 internal const val NOT_ALLOWED = """<div class="card"><p>This is not turned on for you on this server: ask its admin, on the Users page.</p><p><a href="/">Back</a></p></div>"""
 
 /** The largest request body accepted: a playlist file is far smaller. */
 private const val MAX_BODY = 20_000_000
-private const val MAX_FAILURES = 10
-private const val FAILURE_WINDOW_MS = 15 * 60_000L
 
 /**
  * True when a POST comes from this server's own pages: its Origin is the address the browser used
@@ -108,7 +122,7 @@ class Web(
         val address = if (loopbackOnly) InetSocketAddress(InetAddress.getLoopbackAddress(), port) else InetSocketAddress(port)
         val server = HttpServer.create(address, 0)
         if (loopbackOnly) server.address.port.let { p -> localHosts = setOf("127.0.0.1:$p", "localhost:$p") }
-        server.executor = Executors.newFixedThreadPool(8)
+        server.executor = pagesExecutor(32)
         server.createContext("/", handler())
         server.start()
         env.log("web", "listening on port ${server.address.port}, reachable as ${env.baseUrl}")
@@ -156,7 +170,10 @@ class Web(
         localHosts?.let { hosts ->
             if (ex.requestHeaders.getFirst("Host")?.lowercase() !in hosts) return send(ex, 403, "Unknown host", "text/plain")
         }
-        if (path == listOf("health")) return send(ex, 200, "ok", "text/plain")
+        // "ok" as always; 503 only when the minute loop has stopped turning (Runner.lastTick): the
+        // pages still answer, but nothing scheduled would run until a restart.
+        if (path == listOf("health")) return if (runner.schedulerHealthy()) send(ex, 200, "ok", "text/plain")
+            else send(ex, 503, "scheduler stalled: no turn of the minute loop since ${runner.lastTick?.let { java.time.Instant.ofEpochMilli(it) }}", "text/plain")
         // The installable app's manifest, icons and service worker (Pwa.kt): nothing private, and the
         // browser fetches them on its own, without the password.
         if (path.size == 1 && path[0] in Pwa.files && ex.requestMethod.uppercase() == "GET") {
@@ -230,26 +247,21 @@ class Web(
         }
     }
 
-    /** Wrong passwords by address: after [MAX_FAILURES] in [FAILURE_WINDOW_MS] that address is refused a while (#17). */
-    private val failures = java.util.concurrent.ConcurrentHashMap<String, Pair<Int, Long>>()
+    /** Wrong passwords, per client and account, with a wait that grows (LoginLimit.kt, #17). */
+    private val failures = LoginLimit()
 
     private fun authorized(ex: HttpExchange): Boolean {
         val pw = password ?: return true
         val header = ex.requestHeaders.getFirst("Authorization") ?: return false
         if (!header.startsWith("Basic ")) return false
-        val ip = ex.remoteAddress?.address?.hostAddress.orEmpty()
-        val now = System.currentTimeMillis()
-        failures[ip]?.let { (count, since) -> if (now - since <= FAILURE_WINDOW_MS && count >= MAX_FAILURES) return false }
+        val client = ClientAddress.of(ex)
+        val account = user.orEmpty()
+        if (failures.waitMs(client, account) > 0) return false
         val decoded = runCatching { String(Base64.getDecoder().decode(header.substring(6)), StandardCharsets.UTF_8) }.getOrNull() ?: return false
         val given = decoded.substringAfter(':', "")
         val nameOk = user == null || decoded.substringBefore(':').trim().equals(user, ignoreCase = true)
         val ok = MessageDigest.isEqual(given.toByteArray(), pw.toByteArray()) && nameOk
-        if (ok) failures.remove(ip)
-        else {
-            failures.merge(ip, 1 to now) { old, _ -> if (now - old.second > FAILURE_WINDOW_MS) 1 to now else old.first + 1 to old.second }
-            // Many addresses trying once each: the old ones go, the map never only grows.
-            if (failures.size > 1_000) failures.entries.removeIf { now - it.value.second > FAILURE_WINDOW_MS }
-        }
+        if (ok) failures.succeeded(client, account) else failures.failed(client, account, decoded)
         return ok
     }
 
@@ -527,7 +539,7 @@ class Web(
             """<label class="check" style="display:inline-flex;margin-right:10px"><input type="checkbox" name="day" value="${i + 1}"${if ((i + 1) in ticked) " checked" else ""}> $d</label>"""
         }.joinToString("")
         return """<label>Runs</label><select name="every">$steps</select>
-<label>At (for daily or longer, or on the days below)</label><input type="time" name="at" value="${h(job?.at ?: "09:00")}">
+<label>At (for daily or longer, or on the days below)</label><input type="time" name="at" value="${h(job?.at ?: "09:00")}"><p class="muted">${serverClock()}</p>
 <label>On these days (weekly: the day ticked, today if none; otherwise optional)</label><div>$days</div>"""
     }
 

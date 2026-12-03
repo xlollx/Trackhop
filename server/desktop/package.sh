@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Trackhop Desktop (beta): packs the server build into an app with its own Java runtime.
+# Trackhop Desktop: packs the server build into an app with its own Java runtime.
 #
 #   gradle -p server installDist && server/desktop/package.sh
 #
@@ -65,7 +65,7 @@ locales=en,it,fr,de,es,pt,pl,ru,tr,zh,ja,ko
 jpackage --type app-image --name Trackhop --dest "$work/out" \
   --input "$lib" --main-jar "songport-server-$version.jar" --main-class com.xlollx.songport.server.DesktopKt \
   --app-version "$appVersion" --vendor xlollx --copyright "AGPL-3.0-only" "${mac[@]}" \
-  --description "Trackhop Desktop (beta): keeps playlists in sync between music services" \
+  --description "Trackhop Desktop: keeps playlists in sync between music services" \
   --icon "$icon" --java-options "-Xmx512m" \
   --add-launcher trackhop-cli=server/desktop/cli.properties \
   --add-modules "$modules" \
@@ -79,7 +79,7 @@ if [ "$os" = windows ]; then
   (cd "$work/out" && "$(cygpath -u "${SYSTEMROOT:-C:\\Windows}")/System32/tar.exe" -a -c -f "$zip" Trackhop)
   # The upgrade code stays the same forever: a newer MSI replaces the installed one.
   jpackage --type msi --app-image "$work/out/Trackhop" --name Trackhop --dest "$work" \
-    --app-version "$version" --vendor xlollx --description "Trackhop Desktop (beta)" \
+    --app-version "$version" --vendor xlollx --description "Trackhop Desktop" \
     --win-per-user-install --win-menu --win-menu-group Trackhop --win-shortcut \
     --win-upgrade-uuid 5b8f3c1e-7a2d-4e9b-9c61-2f0d8a4b7e13 \
     --about-url https://trackhop.org/guide/desktop
@@ -88,7 +88,7 @@ elif [ "$os" = macos ]; then
   # Ad-hoc signed (no certificate): Apple silicon runs nothing unsigned. Not notarized.
   codesign --force --deep --sign - "$work/out/Trackhop.app"
   jpackage --type dmg --app-image "$work/out/Trackhop.app" --name Trackhop --dest "$work" \
-    --app-version "$appVersion" --vendor xlollx --description "Trackhop Desktop (beta)" \
+    --app-version "$appVersion" --vendor xlollx --description "Trackhop Desktop" \
     --about-url https://trackhop.org/guide/desktop "${mac[@]}"
   mv "$work"/Trackhop-*.dmg "dist/$name-macos-$arch.dmg"
 else
@@ -105,7 +105,7 @@ else
   fi
   jpackage --type deb --app-image "$work/out/Trackhop" --name Trackhop --dest "$work" \
     "${deb_res[@]}" \
-    --app-version "$version" --vendor xlollx --description "Trackhop Desktop (beta)" \
+    --app-version "$version" --vendor xlollx --description "Trackhop Desktop" \
     --linux-package-name trackhop --linux-shortcut --linux-menu-group "AudioVideo;Audio" \
     --linux-app-category sound \
     --linux-package-deps "libwebkit2gtk-4.1-0 | libwebkit2gtk-4.0-37" --linux-deb-maintainer "xlollx@users.noreply.github.com" \
