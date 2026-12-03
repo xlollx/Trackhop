@@ -3970,7 +3970,7 @@
     <string name="server_why_refused">conexión rechazada</string>
     <string name="server_why_unknown">dirección no encontrada</string>
     <string name="server_why_other">no se pudo conectar</string>
-    <string name="provider_note_osu">Las canciones de un jugador de osu!: beatmaps favoritos, más jugados y los Featured Artists. Solo lectura, con la API oficial de osu! y tu propia app OAuth. No se descarga nada.</string>
+    <string name="provider_note_osu">Las canciones de un jugador de osu!: beatmaps favoritos, más jugados y los Featured Artists, con la API oficial de osu! y tu propia app OAuth. Como destino, una lista se convierte en un archivo de colección y una lista de enlaces de beatmaps en la carpeta de juegos. No se descarga nada.</string>
     <string name="login_hint_osu">Escribe el nombre de usuario de osu! (o el id) cuyas canciones quieres leer. Crea una aplicación OAuth en osu.ppy.sh → Ajustes → OAuth e introduce su Client ID y Client secret como id:secret.</string>
     <string name="login_osu_secret">Client ID:Client secret</string>
     <string name="osu_login_invalid">osu! no aceptó esta aplicación OAuth. Introduce el Client ID y el Client secret como id:secret.</string>
@@ -3978,7 +3978,11 @@
     <string name="osu_favourites">Beatmaps favoritos</string>
     <string name="osu_most_played">Más jugados</string>
     <string name="osu_featured_artists">Featured Artists</string>
-    <string name="provider_note_beatsaber">Las canciones que ha jugado un jugador de Beat Saber, con las API públicas de ScoreSaber y BeatLeader: mejores y últimas partidas. Solo lectura; no se descargan mapas ni audio.</string>
+    <string name="games_folder_title">Carpeta de juegos</string>
+    <string name="games_folder_desc">Las listas hechas para osu! y Beat Saber se escriben aquí como archivos: un .bplist para Beat Saber, un collection.db y una lista de enlaces para osu!. Un archivo que Trackhop no ha creado nunca se sobrescribe.</string>
+    <string name="games_folder_stop">Dejar de usar esta carpeta</string>
+    <string name="games_folder_missing">No hay carpeta de juegos o ya no se puede acceder a ella. Elígela en la página de cuenta de osu! o Beat Saber.</string>
+    <string name="provider_note_beatsaber">Las canciones que ha jugado un jugador de Beat Saber, con las API públicas de ScoreSaber y BeatLeader: mejores y últimas partidas. Como destino, cada canción se busca en BeatSaver y la lista se escribe como archivo .bplist en la carpeta de juegos. No se descargan mapas ni audio.</string>
     <string name="login_hint_beatsaber">Pega el enlace del perfil de ScoreSaber o BeatLeader del jugador, o su id (el número largo del enlace).</string>
     <string name="beatsaber_id_invalid">No es un id de jugador ni un enlace de perfil de ScoreSaber o BeatLeader.</string>
     <string name="beatsaber_player_not_found">No hay jugador %1$s en ScoreSaber ni BeatLeader.</string>

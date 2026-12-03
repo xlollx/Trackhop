@@ -69,6 +69,11 @@ class ServerEnv(
 
     override fun log(tag: String, message: String) = Log.add(tag, message)
 
+    /** The games folder (osu!, Beat Saber as targets): a folder of the server, where folders are allowed to this user. */
+    override fun gamesSink(): com.xlollx.songport.sync.WantedFolder.Sink? =
+        store.data.settings.gamesFolder.trim().takeIf { it.isNotEmpty() && may(Permissions.FOLDERS) && WantedFolderServer.folderProblem(it) == null }
+            ?.let { WantedFolderServer.DirSink(java.io.File(it)) }
+
     /** "No internet" here is the server's own connection: the reports say so. */
     override val onServer: Boolean get() = true
 

@@ -1,7 +1,12 @@
 package com.xlollx.songport.contract
 
 import com.xlollx.songport.model.ProviderException
+import com.xlollx.songport.model.Track
 import com.xlollx.songport.net.Pacer
+import com.xlollx.songport.net.arr
+import com.xlollx.songport.net.get
+import com.xlollx.songport.net.parseJson
+import com.xlollx.songport.net.str
 import com.xlollx.songport.providers.BeatSaberProvider
 import com.xlollx.songport.providers.OsuProvider
 import com.xlollx.songport.providers.ServiceCatalog
@@ -76,6 +81,112 @@ class OsuContractTest : ContractTest() {
         assertEquals("CUR", next().query("cursor_string"))
         assertEquals(2, ts.size)
         noMoreRequests()
+    }
+}
+
+/** osu! as a target: beatmapsets searched with the same token, the files written to the games folder. */
+class OsuTargetContractTest : ContractTest() {
+    private val osu = OsuProvider()
+
+    @Before fun fast() { OsuProvider.pace = Pacer(0) }
+    @After fun slow() { OsuProvider.pace = Pacer(1000) }
+
+    private fun md5(n: Int) = n.toString(16).padStart(32, '0')
+    private fun set(id: Long, artist: String, title: String, status: String, fav: Int, vararg sums: String) =
+        """{"id":$id,"artist":"$artist","title":"$title","status":"$status","favourite_count":$fav,"beatmaps":[${sums.joinToString(",") { """{"id":1,"checksum":"$it"}""" }}]}"""
+
+    private fun signIn() { json("""{"access_token":"B","expires_in":86400}"""); json("""{"id":2,"username":"peppy"}"""); runBlocking { osu.login(env, "", "peppy", "1:S") }; next(); next() }
+
+    @Test fun canBeATargetNowAndTheCollectionFileIsStablesFormat() {
+        assertTrue(osu.canWrite && osu.canCreatePlaylists && osu.beta)
+        // version, one collection "Mix", two beatmaps; a string is 0x0b, its length, the bytes.
+        val b = OsuProvider.collectionDb("Mix", listOf(md5(1), md5(2), md5(1)))
+        val expected = java.io.ByteArrayOutputStream().apply {
+            write(byteArrayOf(0x60, 0x63, 0x34, 0x01)); write(byteArrayOf(1, 0, 0, 0)); write(byteArrayOf(0x0b, 3)); write("Mix".toByteArray())
+            write(byteArrayOf(2, 0, 0, 0)); for (n in 1..2) { write(byteArrayOf(0x0b, 32)); write(md5(n).toByteArray()) }
+        }.toByteArray()
+        assertEquals(expected.toList(), b.toList())
+    }
+
+    @Test fun searchPicksRankedFirstAndTheMatcherTakesTheBestSet() = runBlocking {
+        signIn()
+        json("""{"beatmapsets":[${set(10, "Camellia", "Slime", "graveyard", 99, md5(10))},${set(11, "Camellia", "Slime (TV Size)", "ranked", 3, md5(11), md5(12))},${set(12, "Other", "Different", "ranked", 9)}]}""")
+        val found = osu.search(env, Track(id = "x", title = "Slime", artists = listOf("Camellia")))
+        val r = next(); assertCall(r, "GET", "osu.ppy.sh", "/api/v2/beatmapsets/search"); assertEquals("Camellia Slime", r.query("q")); assertEquals("any", r.query("s"))
+        // Ranked ones first (the more favourited before), the graveyard one last; the matcher then scores them.
+        assertEquals(listOf("osu:12", "osu:11", "osu:10"), found.map { it.id })
+        assertEquals("Slime", found[1].title); assertEquals(md5(11) + "," + md5(12), found[1].uri)
+        assertEquals(null, found[0].uri)
+        assertEquals("osu:11", com.xlollx.songport.sync.Matcher.bestScored(Track(id = "x", title = "Slime", artists = listOf("Camellia")), found, 0.5)?.track?.id)
+    }
+
+    @Test fun aPlaylistBecomesACollectionAndALinkList() = runBlocking {
+        signIn()
+        val files = HashMap<String, ByteArray>().also { env.gamesFiles = it }
+        files["Mix.collection.db"] = byteArrayOf(1)   // the user's own: never overwritten
+        val pl = osu.createPlaylist(env, "Mix", "")
+        assertEquals("out:Mix (2)", pl.id)
+        val t = Track(id = "osu:11", title = "Slime", artists = listOf("Camellia"), uri = md5(11))
+        // A match of an earlier run comes back without its MD5s: asked of the set.
+        json(set(12, "A", "B", "ranked", 1, md5(12), md5(13)))
+        osu.addTracks(env, pl.id, listOf(t, Track(id = "osu:12", title = "B")))
+        assertCall(next(), "GET", "osu.ppy.sh", "/api/v2/beatmapsets/12")
+        assertEquals(listOf<Byte>(1), files.getValue("Mix.collection.db").toList())
+        assertEquals(OsuProvider.collectionDb("Mix", listOf(md5(11), md5(12), md5(13))).toList(), files.getValue("Mix (2).collection.db").toList())
+        assertEquals("https://osu.ppy.sh/beatmapsets/11\nhttps://osu.ppy.sh/beatmapsets/12\n", String(files.getValue("Mix (2).osu.txt")))
+        assertEquals(listOf("osu:11", "osu:12"), osu.tracks(env, pl.id).map { it.id })
+        assertTrue(osu.playlists(env).any { it.id == pl.id && it.trackCount == 2 })
+        osu.removeTracks(env, pl.id, listOf(t))
+        assertEquals("https://osu.ppy.sh/beatmapsets/12\n", String(files.getValue("Mix (2).osu.txt")))
+        noMoreRequests()
+    }
+
+    @Test fun noFolderIsSaidBeforeAnySearching() {
+        try { runBlocking { osu.createPlaylist(env, "Mix", "") }; fail() } catch (e: ProviderException) { assertEquals("games_folder_missing", e.message) }
+    }
+}
+
+/** Beat Saber as a target: BeatSaver search and the .bplist file. */
+class BeatSaverTargetContractTest : ContractTest() {
+    private val bs = BeatSaberProvider()
+
+    @Before fun fast() { BeatSaberProvider.pace = Pacer(0) }
+    @After fun slow() { BeatSaberProvider.pace = Pacer(400) }
+
+    private fun map(key: String, hash: String, name: String, author: String, score: Double, extra: String = "") =
+        """{"id":"$key","name":"$name","metadata":{"songName":"$name","songSubName":"","songAuthorName":"$author","levelAuthorName":"m"},"stats":{"score":$score},"ranked":false$extra,
+        "versions":[{"hash":"old$hash","key":"$key","state":"Published","createdAt":"2019-01-01T00:00:00Z"},{"hash":"$hash","key":"$key","state":"Published","createdAt":"2020-01-01T00:00:00Z"}]}"""
+
+    @Test fun canBeATarget() = assertTrue(bs.canWrite && bs.canCreatePlaylists && bs.beta)
+
+    @Test fun searchOrdersCuratedAndRankedThenRating() = runBlocking {
+        json("""{"docs":[${map("a", "aa", "Song", "Band", 0.9)},${map("b", "bb", "Song", "Band", 0.5, ""","curator":{"id":1}""")},${map("c", "cc", "Song", "Band", 0.95)},{"id":"d","metadata":{"songName":"No version"},"versions":[]}]}""")
+        val found = bs.search(env, Track(id = "x", title = "Song", artists = listOf("Band")))
+        val r = next(); assertCall(r, "GET", "api.beatsaver.com", "/search/text/0"); assertEquals("Band Song", r.query("q")); assertEquals("Relevance", r.query("sortOrder"))
+        assertEquals(listOf("bs:bb", "bs:cc", "bs:aa"), found.map { it.id })
+        assertEquals("b", found[0].uri); assertEquals(listOf("Band"), found[0].artists)
+    }
+
+    @Test fun aPlaylistBecomesABplist() = runBlocking {
+        val files = HashMap<String, ByteArray>().also { env.gamesFiles = it }
+        val pl = bs.createPlaylist(env, "Road: trip", "")
+        assertEquals("out:Road_ trip", pl.id)
+        bs.addTracks(env, pl.id, listOf(
+            Track(id = "bs:abc123", title = "Song", artists = listOf("Band"), uri = "1a2b"),
+            Track(id = "bs:def456", title = "Earlier match"),
+        ))
+        val j = parseJson(String(files.getValue("Road_ trip.bplist")))
+        assertEquals("Road: trip", j["playlistTitle"].str); assertEquals("Trackhop", j["playlistAuthor"].str)
+        val songs = j["songs"].arr
+        assertEquals(listOf("ABC123", "DEF456"), songs.map { it["hash"].str })
+        assertEquals("1a2b", songs[0]["key"].str); assertEquals(null, songs[1]["key"].str); assertEquals("Earlier match", songs[1]["songName"].str)
+        assertEquals(listOf("bs:abc123", "bs:def456"), bs.tracks(env, pl.id).map { it.id })
+        bs.removeTracks(env, pl.id, listOf(Track(id = "bs:abc123", title = "")))
+        assertEquals(listOf("DEF456"), parseJson(String(files.getValue("Road_ trip.bplist")))["songs"].arr.map { it["hash"].str })
+    }
+
+    @Test fun noFolderIsSaidBeforeAnySearching() {
+        try { runBlocking { bs.createPlaylist(env, "Mix", "") }; fail() } catch (e: ProviderException) { assertEquals("games_folder_missing", e.message) }
     }
 }
 

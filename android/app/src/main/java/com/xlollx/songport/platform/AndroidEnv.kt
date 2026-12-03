@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.net.Uri
 import android.os.Build
 import com.xlollx.songport.BuildConfig
 import com.xlollx.songport.auth.AppleAuthActivity
@@ -46,6 +47,11 @@ class AndroidEnv private constructor(val context: Context) : Env {
     override val targetCoordinator: com.xlollx.songport.sync.TargetCoordinator?
         // A token store that cannot be read is no reason to stop a sync: it runs as without the option.
         get() = runCatching { com.xlollx.songport.sync.ServerLocks.of(this, Build.MODEL.orEmpty()) }.getOrNull()
+
+    /** The games folder (Account card of osu! and Beat Saber): the system picker's folder, when it can still be written. */
+    override fun gamesSink(): com.xlollx.songport.sync.WantedFolder.Sink? =
+        store.data.settings.gamesFolder.takeIf { it.isNotBlank() && com.xlollx.songport.sync.WantedFolderExport.problem(context, it) == null }
+            ?.let { com.xlollx.songport.sync.WantedFolderExport.sink(context, Uri.parse(it)) }
 
     override fun startAuth(provider: MusicProvider, mode: AuthMode) {
         when (mode) {

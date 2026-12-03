@@ -8,19 +8,31 @@ import com.xlollx.songport.net.Http
 import com.xlollx.songport.net.Pacer
 import com.xlollx.songport.net.arr
 import com.xlollx.songport.net.get
+import com.xlollx.songport.net.bool
+import com.xlollx.songport.net.isNullish
 import com.xlollx.songport.net.long
 import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.platform.Env
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 /**
  * Beat Saber, read only, from the public APIs of ScoreSaber (docs.scoresaber.com) and BeatLeader
  * (api.beatleader.xyz): a player's top and latest plays become playlists of song name and author.
  * Neither needs an account: the player is given by profile link or id (the Steam or Oculus id both
- * use). Only titles are read; no map, no audio and no .bplist is ever downloaded or made. The
- * map's author is the song's artist where the leaderboard has one; a custom map with no author
- * simply has none (the matcher then goes by title).
+ * use). Only titles are read; no map and no audio is ever downloaded. The map's author is the song's
+ * artist where the leaderboard has one; a custom map with no author simply has none (the matcher
+ * then goes by title).
+ *
+ * As a target, each song is looked for on BeatSaver (public API, no account): the best map by the
+ * matcher's score (a ranked or curated one, then the best rated, when several score alike), and the
+ * playlist is a `.bplist` file in the games folder, which PlaylistManager reads. Nothing is
+ * downloaded; the playlist's maps are fetched in the game's own tools.
  */
 class BeatSaberProvider(override val slot: String = "") : CredentialsProvider() {
     override val serviceId = SERVICE
@@ -29,9 +41,8 @@ class BeatSaberProvider(override val slot: String = "") : CredentialsProvider() 
     override val noteName = "provider_note_beatsaber"
     override val category get() = ServiceCatalog.Category.GAMES
     override val beta = true
-    override val canWrite = false
-    override val canCreatePlaylists = false
-    override val canRemoveTracks = false
+    override val canRenamePlaylists = false
+    override val canDeletePlaylists = false
     override val searchParallelism = 1
     override val loginForm = LoginForm(
         needsUrl = false, needsUser = true, needsSecret = false, hintName = "login_hint_beatsaber",
@@ -57,12 +68,13 @@ class BeatSaberProvider(override val slot: String = "") : CredentialsProvider() 
         Playlist(SS_RECENT, ctx.text("beatsaber_scoresaber_recent"), ownedByMe = false),
         Playlist(BL_TOP, ctx.text("beatsaber_beatleader_top"), ownedByMe = false),
         Playlist(BL_RECENT, ctx.text("beatsaber_beatleader_recent"), ownedByMe = false),
-    )
+    ) + GameOutput.playlists(ctx, SERVICE)
 
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist =
         playlists(ctx).firstOrNull { it.id == playlistId } ?: super.playlistInfo(ctx, playlistId)
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
+        if (playlistId.startsWith(GameOutput.PREFIX)) return GameOutput.tracks(ctx, SERVICE, playlistId)
         val id = creds(ctx).userId
         val songs = ArrayList<Song>()
         for (page in 1..MAX_PAGES) {
@@ -84,10 +96,26 @@ class BeatSaberProvider(override val slot: String = "") : CredentialsProvider() 
         return toTracks(songs)
     }
 
-    override suspend fun search(ctx: Env, track: Track): List<Track> = emptyList()
-    override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist = throw ProviderException("Beat Saber is read-only.")
-    override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) = throw ProviderException("Beat Saber is read-only.")
-    override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) = throw ProviderException("Beat Saber is read-only.")
+    /** The maps BeatSaver offers for the song, the likeliest first (ranked or curated ones, then the best rated); the matcher picks among them. */
+    override suspend fun search(ctx: Env, track: Track): List<Track> {
+        val q = (track.artists.firstOrNull().orEmpty() + " " + track.title).trim()
+        if (q.isEmpty()) return emptyList()
+        val resp = pace.paced { Http.send("GET", "$beatSaver/search/text/0?q=${Http.enc(q)}&sortOrder=Relevance", mapOf("Accept" to "application/json"), maxRateLimitRetries = 8) }
+        if (!resp.ok) throw ProviderException("BeatSaver API ${resp.code}: ${resp.body.take(120)}")
+        return maps(parseJson(resp.body))
+    }
+
+    override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist =
+        GameOutput.create(ctx, SERVICE, name) { listOf("$it.bplist") }
+
+    override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) =
+        GameOutput.update(ctx, SERVICE, playlistId, ::files) { old -> old + tracks.filter { t -> old.none { it.id == t.id } } }
+
+    override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) =
+        GameOutput.update(ctx, SERVICE, playlistId, ::files) { old -> old.filter { t -> tracks.none { it.id == t.id } } }
+
+    private fun files(base: String, name: String, tracks: List<Track>) =
+        listOf(GameOutput.OutFile("$base.bplist", "application/json", bplist(name, tracks).toByteArray()))
 
     /** A song as a leaderboard names it, before its difficulties are merged. */
     class Song(val hash: String, val name: String, val sub: String, val author: String)
@@ -102,6 +130,7 @@ class BeatSaberProvider(override val slot: String = "") : CredentialsProvider() 
         private const val MAX_PAGES = 10
         @Volatile internal var scoreSaber = "https://scoresaber.com"
         @Volatile internal var beatLeader = "https://api.beatleader.xyz"
+        @Volatile internal var beatSaver = "https://api.beatsaver.com"
         @Volatile internal var pace = Pacer(400)
 
         /** The id in what the user typed: a profile link of either site, or the id itself (digits only). */
@@ -124,11 +153,38 @@ class BeatSaberProvider(override val slot: String = "") : CredentialsProvider() 
             Song(s["hash"].str.orEmpty().lowercase(), name, s["subName"].str.orEmpty(), s["author"].str.orEmpty())
         }
 
+        /**
+         * BeatSaver's maps as tracks, ranked or curated ones first, then by rating (a stable order: the
+         * matcher keeps the first of equal scores). Id "bs:<hash>" as the leaderboards' songs have; the
+         * map's key is in [Track.uri]. The newest published version of a map is the one named.
+         */
+        fun maps(j: JsonElement): List<Track> = j["docs"].arr.mapNotNull { d ->
+            val v = d["versions"].arr.filter { it["state"].str == "Published" }.maxByOrNull { it["createdAt"].str.orEmpty() } ?: return@mapNotNull null
+            val hash = v["hash"].str?.lowercase()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+            val m = d["metadata"]
+            val name = m["songName"].str?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val top = if (d["ranked"].bool == true || !d["curator"].isNullish) 0 else 1
+            Triple(top, (d["stats"]["score"] as? JsonPrimitive)?.doubleOrNull ?: 0.0, Track(id = "bs:$hash", title = fullTitle(name, m["songSubName"].str.orEmpty()), artists = GameTitles.artists(m["songAuthorName"].str), uri = v["key"].str ?: d["id"].str))
+        }.sortedWith(compareBy<Triple<Int, Double, Track>> { it.first }.thenByDescending { it.second }).map { it.third }
+
+        /** The `.bplist` PlaylistManager reads: the hash (upper case, as BeatSaver's own playlists), the map's key (left out for a song matched on an earlier run: the hash is what counts) and the song's name. */
+        fun bplist(name: String, tracks: List<Track>): String = buildJsonObject {
+            put("playlistTitle", name)
+            put("playlistAuthor", "Trackhop")
+            put("songs", buildJsonArray {
+                tracks.forEach { t -> add(buildJsonObject { put("hash", t.id.removePrefix("bs:").uppercase()); t.uri?.takeIf { it.isNotEmpty() }?.let { put("key", it) }; put("songName", t.title) }) }
+            })
+        }.toString()
+
+        /** A sub-name that names a featured artist stays with the title. */
+        private fun fullTitle(name: String, sub: String) =
+            GameTitles.title(if (sub.trim().let { it.startsWith("(") || it.startsWith("[") || it.startsWith("feat", true) || it.startsWith("ft.", true) }) "$name ${sub.trim()}" else name)
+
         /** One track per song (a map is played on several difficulties), in order; a sub-name that names a featured artist stays with the title. */
         fun toTracks(songs: List<Song>): List<Track> {
             val seen = HashSet<String>()
             return songs.mapNotNull { s ->
-                val title = GameTitles.title(if (s.sub.trim().let { it.startsWith("(") || it.startsWith("[") || it.startsWith("feat", true) || it.startsWith("ft.", true) }) "${s.name} ${s.sub.trim()}" else s.name)
+                val title = fullTitle(s.name, s.sub)
                 val key = s.hash.ifEmpty { "${title.lowercase()}|${s.author.lowercase()}" }
                 if (!seen.add(key)) return@mapNotNull null
                 Track(id = "bs:$key", title = title, artists = GameTitles.artists(s.author))

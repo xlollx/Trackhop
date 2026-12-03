@@ -695,6 +695,15 @@ $removals"""
                     ?: return redirect(r.ex, "$back?err=${q("This service can't sign in from the server.")}")
                 redirect(r.ex, url)
             }
+            // osu! and Beat Saber as targets: the folder of the server their files go to.
+            "games-folder" -> {
+                if (provider.category != com.xlollx.songport.providers.ServiceCatalog.Category.GAMES) return redirect(r.ex, back)
+                val folder = r.form["folder"].orEmpty().trim()
+                if (folder.isNotEmpty()) wantedFolderProblem(folder)?.let { return redirect(r.ex, "$back?err=${q(it)}") }
+                if (!env.may(Permissions.FOLDERS)) return send(r.ex, 403, page("Not allowed", NOT_ALLOWED))
+                store.updateSettings { it.copy(gamesFolder = folder) }
+                redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) "Saved: no folder." else "Saved: the playlists are written to $folder.")}")
+            }
             "disconnect" -> { provider.disconnect(env); redirect(r.ex, "$back?ok=${q("Disconnected.")}") }
             // Every saved match to this service (#95: its library imported anew, the ids changed).
             // Spotify's own charts in the Charts source: turned on after the site's terms are shown, off, and the country.
@@ -855,6 +864,12 @@ $removals"""
         return sb.append("</div>").toString()
     }
 
+    /** Where the playlists made for this game go: a folder of the server (with Docker, a mounted volume). */
+    private fun gamesFolderCard(p: MusicProvider): String =
+        """<form method="post" action="/connectors/${q(p.id)}/games-folder" class="card"><h3>Playlists made here</h3>""" +
+            """<p class="muted">${h(env.text("games_folder_desc"))} ${if (edition == Html.Edition.DESKTOP) "" else "With Docker, mount a volume for it and write its path here. "}Leave it empty to stop.</p>""" +
+            """<label>Folder</label><input type="text" name="folder" value="${h(env.store.data.settings.gamesFolder)}" placeholder="/lists"><p><button>Save</button></p></form>"""
+
     private fun connectorPage(r: Req, p: MusicProvider) {
         val body = StringBuilder(notice(r))
         if (p is CookieConnector) body.append(if (p is YtmServerProvider) ytmNote() else webPlayerNote(p))
@@ -864,6 +879,7 @@ $removals"""
             if (p.experimental) body.append("""<p><span class="badge">experimental</span></p><p class="muted">${h(env.text("experimental_note"))}</p>""")
             else if (p.beta) body.append("""<p><span class="badge">preview</span></p>""")
             body.append("</div>")
+            if (p.category == com.xlollx.songport.providers.ServiceCatalog.Category.GAMES && env.may(Permissions.FOLDERS)) body.append(gamesFolderCard(p))
         }
         when {
             p is LocalFilesProvider -> body.append(fileList(r.query["sample"].orEmpty(), all = r.query["all"] == "1"))

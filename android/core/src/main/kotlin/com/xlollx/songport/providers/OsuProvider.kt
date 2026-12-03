@@ -23,6 +23,15 @@ import kotlinx.serialization.json.JsonObject
  * their most played, and osu!'s Featured Artists. A song is a beatmapset's artist and title, cleaned
  * of "(TV Size)" and the like ([GameTitles]); no beatmap and no audio is ever downloaded.
  * The API allows 60 requests a minute: calls are spaced a second apart.
+ *
+ * As a target, each song is looked for among the beatmapsets (`/beatmapsets/search`, the same token):
+ * the best set by the matcher's score (ranked, approved or loved before the rest, then the most
+ * favourited, when several score alike). osu! has no way to be handed a list of beatmaps by a
+ * program (stable reads `collection.db` once at start, lazer only imports collections from stable),
+ * so two files go to the games folder: `<name>.collection.db`, a collection of that name in
+ * osu!stable's format holding the MD5 of every difficulty of the chosen sets (never the user's own
+ * collection.db: it is merged in with Collection Manager, or copied over a collection.db of a
+ * fresh install), and `<name>.osu.txt`, the beatmapset links, one per line, to download the maps.
  */
 class OsuProvider(override val slot: String = "") : CredentialsProvider() {
     override val serviceId = SERVICE
@@ -33,9 +42,8 @@ class OsuProvider(override val slot: String = "") : CredentialsProvider() {
     override val authDomain: String? get() = "osu.ppy.sh"
     override val revokeUrl: String? get() = "https://osu.ppy.sh/home/account/edit#oauth"
     override val beta = true
-    override val canWrite = false
-    override val canCreatePlaylists = false
-    override val canRemoveTracks = false
+    override val canRenamePlaylists = false
+    override val canDeletePlaylists = false
     override val searchParallelism = 1
     override val loginForm = LoginForm(
         needsUrl = false, needsUser = true, needsSecret = true, secretLabelName = "login_osu_secret", hintName = "login_hint_osu",
@@ -89,12 +97,13 @@ class OsuProvider(override val slot: String = "") : CredentialsProvider() {
         Playlist(FAVOURITE, ctx.text("osu_favourites"), ownedByMe = false),
         Playlist(MOST_PLAYED, ctx.text("osu_most_played"), ownedByMe = false),
         Playlist(FEATURED, ctx.text("osu_featured_artists"), ownedByMe = false),
-    )
+    ) + GameOutput.playlists(ctx, SERVICE)
 
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist =
         playlists(ctx).firstOrNull { it.id == playlistId } ?: super.playlistInfo(ctx, playlistId)
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
+        if (playlistId.startsWith(GameOutput.PREFIX)) return GameOutput.tracks(ctx, SERVICE, playlistId)
         val sets = ArrayList<JsonElement>()
         when (playlistId) {
             FAVOURITE, MOST_PLAYED -> {
@@ -123,10 +132,31 @@ class OsuProvider(override val slot: String = "") : CredentialsProvider() {
         return fromBeatmapsets(sets)
     }
 
-    override suspend fun search(ctx: Env, track: Track): List<Track> = emptyList()
-    override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist = throw ProviderException("osu! is read-only.")
-    override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) = throw ProviderException("osu! is read-only.")
-    override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) = throw ProviderException("osu! is read-only.")
+    override suspend fun search(ctx: Env, track: Track): List<Track> {
+        val q = (track.artists.firstOrNull().orEmpty() + " " + track.title).trim()
+        if (q.isEmpty()) return emptyList()
+        return candidates(api(ctx, "/beatmapsets/search?q=${Http.enc(q)}&s=any").let { it["beatmapsets"].arr })
+    }
+
+    override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist =
+        GameOutput.create(ctx, SERVICE, name) { listOf("$it.collection.db", "$it.osu.txt") }
+
+    override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        // A song matched on an earlier run comes back without its difficulties' MD5s: asked of the set itself.
+        val full = tracks.map { t ->
+            if (!t.uri.isNullOrEmpty()) t
+            else t.copy(uri = t.id.removePrefix("osu:").toLongOrNull()?.let { checksums(api(ctx, "/beatmapsets/$it")) }?.joinToString(","))
+        }
+        GameOutput.update(ctx, SERVICE, playlistId, ::files) { old -> old + full.filter { t -> old.none { it.id == t.id } } }
+    }
+
+    override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) =
+        GameOutput.update(ctx, SERVICE, playlistId, ::files) { old -> old.filter { t -> tracks.none { it.id == t.id } } }
+
+    private fun files(base: String, name: String, tracks: List<Track>) = listOf(
+        GameOutput.OutFile("$base.collection.db", "application/octet-stream", collectionDb(name, tracks.flatMap { it.uri.orEmpty().split(',') }.filter { it.isNotEmpty() })),
+        GameOutput.OutFile("$base.osu.txt", "text/plain", tracks.joinToString("\n", postfix = "\n") { "https://osu.ppy.sh/beatmapsets/" + it.id.removePrefix("osu:") }.toByteArray()),
+    )
 
     companion object {
         const val SERVICE = "osu"
@@ -139,6 +169,40 @@ class OsuProvider(override val slot: String = "") : CredentialsProvider() {
         /** The API's address; a test points it at a stand-in. */
         @Volatile internal var base = "https://osu.ppy.sh"
         @Volatile internal var pace = Pacer(1000)
+
+        /** The MD5 of each difficulty of a beatmapset, as the API gives them (`beatmaps[].checksum`). */
+        fun checksums(set: JsonElement): List<String> = set["beatmaps"].arr.mapNotNull { it["checksum"].str?.lowercase()?.takeIf { c -> c.length == 32 } }
+
+        /**
+         * The sets as candidates for a song: one track each, "osu:<id>", the MD5s in [Track.uri] (comma
+         * separated). Ranked, approved and loved sets first, then by favourites; a stable order, so the
+         * matcher keeps the first of equal scores.
+         */
+        fun candidates(sets: List<JsonElement>): List<Track> = sets.mapNotNull { s ->
+            val id = s["id"].long ?: return@mapNotNull null
+            val title = s["title"].str?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val top = if (s["status"].str in setOf("ranked", "approved", "loved")) 0 else 1
+            Triple(top, s["favourite_count"].long ?: 0L, Track(
+                id = "osu:$id", title = GameTitles.title(title), artists = GameTitles.artists(s["artist"].str), uri = checksums(s).joinToString(",").ifEmpty { null },
+            ))
+        }.distinctBy { it.third.id }.sortedWith(compareBy<Triple<Int, Long, Track>> { it.first }.thenByDescending { it.second }).map { it.third }
+
+        /** osu!stable's `collection.db` holding one collection [name] of the beatmaps with these MD5s (once each): int version, int collections, then per collection a string and the count and strings of its MD5s. */
+        fun collectionDb(name: String, md5: List<String>): ByteArray {
+            val out = java.io.ByteArrayOutputStream()
+            fun int(v: Int) { for (i in 0..3) out.write(v ushr (8 * i)) }
+            fun str(s: String) {
+                if (s.isEmpty()) { out.write(0); return }
+                val b = s.toByteArray(Charsets.UTF_8)
+                out.write(0x0b)
+                var n = b.size
+                do { var byte = n and 0x7f; n = n ushr 7; if (n != 0) byte = byte or 0x80; out.write(byte) } while (n != 0)
+                out.write(b)
+            }
+            val unique = md5.distinct()
+            int(20210528); int(1); str(name); int(unique.size); unique.forEach(::str)
+            return out.toByteArray()
+        }
 
         /** One song per beatmapset (osu! lists each of its difficulties' sets once, most played once per beatmap), in order. */
         fun fromBeatmapsets(sets: List<JsonElement>): List<Track> {

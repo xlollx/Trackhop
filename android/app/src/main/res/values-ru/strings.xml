@@ -4216,7 +4216,7 @@
     <string name="server_why_refused">соединение отклонено</string>
     <string name="server_why_unknown">адрес не найден</string>
     <string name="server_why_other">не удалось подключиться</string>
-    <string name="provider_note_osu">Песни игрока osu!: любимые битмапы, самые частые и Featured Artists. Только чтение, через официальный API osu! с вашим собственным OAuth-приложением. Ничего не скачивается.</string>
+    <string name="provider_note_osu">Песни игрока osu!: любимые битмапы, самые играемые и Featured Artists, через официальный API osu! с вашим собственным приложением OAuth. Как назначение: плейлист становится файлом коллекции и списком ссылок на битмапы в папке игр. Ничего не скачивается.</string>
     <string name="login_hint_osu">Введите имя пользователя osu! (или id), песни которого нужно прочитать. Создайте OAuth-приложение на osu.ppy.sh → Настройки → OAuth и введите Client ID и Client secret в виде id:secret.</string>
     <string name="login_osu_secret">Client ID:Client secret</string>
     <string name="osu_login_invalid">osu! не принял это OAuth-приложение. Введите Client ID и Client secret в виде id:secret.</string>
@@ -4224,7 +4224,11 @@
     <string name="osu_favourites">Любимые битмапы</string>
     <string name="osu_most_played">Самые игранные</string>
     <string name="osu_featured_artists">Featured Artists</string>
-    <string name="provider_note_beatsaber">Песни, которые играл игрок Beat Saber, из публичных API ScoreSaber и BeatLeader: лучшие и последние результаты. Только чтение; карты и аудио не скачиваются.</string>
+    <string name="games_folder_title">Папка игр</string>
+    <string name="games_folder_desc">Плейлисты для osu! и Beat Saber записываются сюда файлами: .bplist для Beat Saber, collection.db и список ссылок для osu!. Файл, созданный не Trackhop, никогда не перезаписывается.</string>
+    <string name="games_folder_stop">Больше не использовать эту папку</string>
+    <string name="games_folder_missing">Папка игр не задана или больше недоступна. Выберите её на странице аккаунта osu! или Beat Saber.</string>
+    <string name="provider_note_beatsaber">Песни, которые играл игрок Beat Saber, из открытых API ScoreSaber и BeatLeader: лучшие и последние игры. Как назначение: каждая песня ищется на BeatSaver, а плейлист записывается файлом .bplist в папку игр. Карты и аудио не скачиваются.</string>
     <string name="login_hint_beatsaber">Вставьте ссылку на профиль игрока в ScoreSaber или BeatLeader либо id игрока (длинное число в ссылке).</string>
     <string name="beatsaber_id_invalid">Это не id игрока и не ссылка на профиль ScoreSaber или BeatLeader.</string>
     <string name="beatsaber_player_not_found">Игрок %1$s не найден ни в ScoreSaber, ни в BeatLeader.</string>
