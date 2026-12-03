@@ -39,6 +39,8 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.performTouchInput
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -144,6 +146,27 @@ class CardsFlowTest : FlowTest() {
 
     /** A tile of the card's layout choice, scrolled into view. */
     private fun layoutTile(label: Int) = compose.onNode(isSelectable() and hasText(s(label))).also { runCatching { it.performScrollTo() } }
+
+    @Test
+    fun aSongInCommonGoesToTheBlacklistFromTheList() {
+        val a = "https://open.spotify.com/playlist/${FakeWorld.PUBLIC_SPOTIFY}"
+        val b = "https://www.deezer.com/playlist/${FakeWorld.PUBLIC_DEEZER}"
+        launch(shareIntent("Ours?\n$a\n$b"))
+        waitText(s(R.string.tools_compat_title), ms = 20_000)
+        val expected = runBlocking { Compatibility.compare(FakeWorld.spotify.tracks(app, FakeWorld.PUBLIC_SPOTIFY), FakeWorld.deezer.tracks(app, FakeWorld.PUBLIC_DEEZER)) }
+        val song = expected.common.first().a
+        waitText(song.title, ms = 30_000)
+        compose.onAllNodes(androidx.compose.ui.test.hasText(song.title)).onFirst().performScrollTo().performTouchInput { longClick() }
+        click(s(R.string.blacklist_track))
+        val entry = com.xlollx.songport.sync.Blocklist.entryFor(song, artistOnly = false)!!.toString()
+        waitFor("the song saved") { store.data.settings.blocklist.map { it.toString() } == listOf(entry) }
+        // Gone from the list at once, with Undo on the snackbar.
+        waitFor("the song left the list") { compose.onAllNodes(androidx.compose.ui.test.hasText(song.title)).fetchSemanticsNodes().isEmpty() }
+        snapshot("blacklist-from-discover")
+        click(s(R.string.unplayable_undo))
+        waitFor("the song taken off") { store.data.settings.blocklist.isEmpty() }
+        waitText(song.title)
+    }
 
     @Test
     fun compareTwoPlaylistsPickedByHand() {

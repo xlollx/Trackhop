@@ -248,7 +248,7 @@ fun DiscoverScreen(
             },
         ) { padding ->
             val scroll = rememberScrollState()
-            androidx.compose.runtime.CompositionLocalProvider(LocalToolScroll provides scroll) { Column(
+            androidx.compose.runtime.CompositionLocalProvider(LocalToolScroll provides scroll, LocalToolSnackbar provides local) { Column(
                 Modifier.padding(padding).verticalScroll(scroll)
                     .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp + LocalBottomBarInset.current),
             ) {
