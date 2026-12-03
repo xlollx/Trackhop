@@ -750,6 +750,15 @@ test. For the whole run as JSON (Home Assistant, n8n), use the [webhook](#api) i
 The **Notifications** page (in the menu) lists what was sent to your channels in the last 30 days, with the
 channels that took it and a link to the sync, its review or the page it is about; `trackhop notifications` shows the same.
 
+## Web Scrobbler
+
+The [Web Scrobbler](https://web-scrobbler.com) browser extension can send what you play on the web to
+Trackhop. In **Settings › Web Scrobbler** copy the address, then in the extension add a *Webhook*
+scrobbler and paste it. Each scrobble is added to the File playlist *Listened (Web Scrobbler)*, each
+loved song to *Loved (Web Scrobbler)* (a song once per playlist); "now playing" is ignored. Sync those
+playlists anywhere like any other. The secret is in the address (the extension cannot send a header):
+*Regenerate* makes the old address stop working. The call is `POST /api/v1/webscrobbler/<secret>`.
+
 ## API
 
 Other tools (Home Assistant, n8n, Node-RED, a script) can do what the page does: make and change

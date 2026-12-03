@@ -166,6 +166,14 @@ class Web(
             if (!ServerCalendar.matches(env, ServerCalendar.tokenOf(path[1]))) return send(ex, 404, "Not found", "text/plain")
             return send(ex, 200, ServerCalendar.ics(env), "text/calendar")
         }
+        // The Web Scrobbler extension's webhook (WebScrobbler.kt): it only takes a URL, so the secret is in the address.
+        if (path.size == 4 && path[0] == "api" && path[1] == "v1" && path[2] == "webscrobbler") {
+            if (ex.requestMethod.uppercase() != "POST" || !WebScrobbler.matches(env, path[3])) return send(ex, 404, "Not found", "text/plain")
+            val text = String(ex.requestBody.readNBytes(1_000_001), StandardCharsets.UTF_8)
+            if (text.length > 1_000_000) return send(ex, 413, "Too large", "text/plain")
+            val done = WebScrobbler.record(env, text)
+            return send(ex, if (done == "invalid") 400 else 200, """{"result":"$done"}""", "application/json")
+        }
         // The API has its own token (Tools › API) instead of the page's password, and no cookies to forge.
         if (path.size >= 2 && path[0] == "api" && path[1] == "v1") return api(ex, ex.requestMethod.uppercase(), path, parseForm(ex.requestURI.rawQuery ?: ""))
         // The MCP tools for AI assistants (McpWeb.kt): the API's token too.
