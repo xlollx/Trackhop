@@ -146,7 +146,10 @@ class Web(
     private fun handle(ex: HttpExchange) {
         // An encrypted set-up waiting for its password or its confirmation does not outlive its minutes (ConfigWeb.kt).
         Pending.expire()
-        val path = ex.requestURI.path.trim('/').split('/').filter { it.isNotEmpty() }.map { decode(it) }
+        val path = ex.requestURI.path.trim('/').split('/').filter { it.isNotEmpty() }.map { decode(it) }.let { p ->
+            // Behind a sub-path (SONGPORT_URL=https://host/trackhop): a proxy that keeps the prefix is fine too.
+            if (prefixSegments.isNotEmpty() && p.take(prefixSegments.size) == prefixSegments) p.drop(prefixSegments.size) else p
+        }
         // Health checks (Docker, a reverse proxy) need no password.
         localHosts?.let { hosts ->
             if (ex.requestHeaders.getFirst("Host")?.lowercase() !in hosts) return send(ex, 403, "Unknown host", "text/plain")
@@ -243,7 +246,7 @@ class Web(
     private fun parseForm(body: String): Map<String, String> = parsePairs(body).toMap()
 
     internal fun send(ex: HttpExchange, code: Int, body: String, type: String = "text/html") {
-        val bytes = body.toByteArray(StandardCharsets.UTF_8)
+        val bytes = (if (type == "text/html") withPrefix(body) else body).toByteArray(StandardCharsets.UTF_8)
         ex.responseHeaders.set("Content-Type", "$type; charset=utf-8")
         ex.responseHeaders.set("Cache-Control", "no-store")
         ex.responseHeaders.set("X-Frame-Options", "DENY")
@@ -265,8 +268,18 @@ class Web(
     }
 
     internal fun redirect(ex: HttpExchange, to: String) {
-        ex.responseHeaders.set("Location", to)
+        ex.responseHeaders.set("Location", if (to.startsWith("/") && !to.startsWith("//")) urlPrefix + to else to)
         ex.sendResponseHeaders(303, -1)
+    }
+
+    /** The path of SONGPORT_URL ("/trackhop"), or "" when Trackhop is at the root of its address. */
+    private val urlPrefix: String get() = runCatching { java.net.URI(env.baseUrl).path.orEmpty().trimEnd('/') }.getOrDefault("")
+    private val prefixSegments: List<String> get() = urlPrefix.split('/').filter { it.isNotEmpty() }
+
+    /** Root-relative links, forms and images of a page get the sub-path in front. */
+    internal fun withPrefix(html: String): String {
+        val p = urlPrefix
+        return if (p.isEmpty()) html else html.replace(Regex("""\b(href|src|action)=(["'])/(?!/)"""), "$1=$2$p/")
     }
 
     /** "Trackhop server" or "Trackhop Desktop". */
