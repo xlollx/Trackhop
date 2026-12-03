@@ -3432,6 +3432,7 @@
     <string name="sched_no_name">No name</string>
     <string name="sched_new">New schedule</string>
     <string name="sched_manage">Manage</string>
+    <string name="sched_none">None</string>
     <string name="sched_edit_title">Edit schedule</string>
     <string name="sched_name">Name (optional)</string>
     <string name="sched_name_hint">With no name it is listed by its timing.</string>

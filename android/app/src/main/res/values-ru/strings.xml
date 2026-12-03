@@ -3600,6 +3600,7 @@
     <string name="sched_no_name">Без названия</string>
     <string name="sched_new">Новое расписание</string>
     <string name="sched_manage">Управление</string>
+    <string name="sched_none">Нет</string>
     <string name="sched_edit_title">Изменить расписание</string>
     <string name="sched_name">Название (необязательно)</string>
     <string name="sched_name_hint">Без названия оно показывается по своему времени.</string>

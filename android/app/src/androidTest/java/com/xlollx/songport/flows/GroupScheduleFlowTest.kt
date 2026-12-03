@@ -137,6 +137,10 @@ class GroupScheduleFlowTest : FlowTest() {
         // Saved schedules: one picked links the whole group.
         openChooser()
         tap(compose.onNode(hasTestTag(SCHEDULE_TAB_SAVED)), "Saved schedules")
+        // The saved schedules are one closed field ("None"); it opens to the list.
+        tap(compose.onNode(hasTestTag(com.xlollx.songport.ui.SCHEDULE_FIELD_TAG)), "the schedules field")
+        waitNode("the list open", hasTestTag(SCHEDULE_ROW_TAG) and hasText("Morning refresh"))
+        snapshot("schedules-dropdown")
         tap(compose.onNode(hasTestTag(SCHEDULE_ROW_TAG) and hasText("Morning refresh")), "Morning refresh")
         save()
         waitFor("every sync linked") { jobs().all { it.scheduleId == "m" && it.at == "06:45" && it.everyMinutes == 1440 } }

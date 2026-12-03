@@ -24,6 +24,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -374,6 +376,8 @@ private fun scheduleEditNote(users: List<Schedules.Card>): String = when {
 /** The two ways to give a sync its timing (for the UI tests: the tabs' tags end in these). */
 const val SCHEDULE_TAB_SAVED = "schedule_tab_saved"
 const val SCHEDULE_TAB_HAND = "schedule_tab_hand"
+/** The closed list of saved schedules: tap it to open the rows. */
+const val SCHEDULE_FIELD_TAG = "schedule_field"
 
 /**
  * A sync's timing in its editor (New sync, Edit sync): "Saved schedules | Set by hand". The first
@@ -403,6 +407,7 @@ fun SchedulePicker(
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     // The list is shown to pick from; a sync that opens linked shows its schedule until "Pick another".
     var picking by rememberSaveable { mutableStateOf(scheduleId == null) }
+    var listOpen by rememberSaveable { mutableStateOf(false) }
     var saveAs by rememberSaveable { mutableStateOf(false) }
     var saveName by rememberSaveable { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -429,7 +434,7 @@ fun SchedulePicker(
                     }
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { picking = true }) { Text(stringResource(R.string.sched_pick_another)) }
+                    OutlinedButton(onClick = { picking = true; listOpen = true }) { Text(stringResource(R.string.sched_pick_another)) }
                     OutlinedButton(onClick = { editing = picked.id }) { Text(stringResource(R.string.edit)) }
                     OutlinedButton(onClick = { onDetach(Schedules.specOf(picked)) }, modifier = Modifier.testTag("schedule_detach")) { Text(stringResource(R.string.sched_detach)) }
                 }
@@ -439,7 +444,23 @@ fun SchedulePicker(
                 )
             } else {
                 if (schedules.isEmpty()) Text(stringResource(R.string.sched_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                schedules.forEach { s -> ScheduleRow(s, Schedules.cards(data, s.id), selected = s.id == scheduleId) { onPick(s.id) } }
+                if (schedules.isNotEmpty()) {
+                    // One field with the pick, as the "Tags" section above it: tapping it opens the list.
+                    val current = schedules.firstOrNull { it.id == scheduleId }
+                    Surface(
+                        onClick = { listOpen = !listOpen }, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.fillMaxWidth().testTag(SCHEDULE_FIELD_TAG),
+                    ) {
+                        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(current?.let { scheduleTitle(it) } ?: stringResource(R.string.sched_none), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                if (current != null) Text(scheduleUsedBy(Schedules.cards(data, current.id)), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            Icon(if (listOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    if (listOpen) schedules.forEach { s -> ScheduleRow(s, Schedules.cards(data, s.id), selected = s.id == scheduleId) { onPick(s.id); listOpen = false } }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(onClick = { editing = NEW }) { Icon(Icons.Filled.Add, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.sched_new)) }
                     if (schedules.isNotEmpty()) TextButton(onClick = { manage = true }) { Text(stringResource(R.string.sched_manage)) }

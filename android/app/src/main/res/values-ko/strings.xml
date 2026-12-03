@@ -3317,6 +3317,7 @@
     <string name="sched_no_name">이름 없음</string>
     <string name="sched_new">새 일정</string>
     <string name="sched_manage">관리</string>
+    <string name="sched_none">없음</string>
     <string name="sched_edit_title">일정 편집</string>
     <string name="sched_name">이름(선택 사항)</string>
     <string name="sched_name_hint">이름이 없으면 시간으로 표시됩니다.</string>

@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Notifications
@@ -82,6 +83,7 @@ internal object MyRecordsKept {
 
 /** Test tags: the search field, the button that opens the removal's question, and the button that answers it. */
 const val RECORD_SEARCH_TAG = "recordSearch"
+const val RECORD_SEARCH_CLOSE_TAG = "recordSearchClose"
 const val RECORD_REMOVE_TAG = "recordRemove"
 const val RECORD_REMOVE_CONFIRM_TAG = "recordRemoveConfirm"
 
@@ -180,11 +182,18 @@ private fun RecordSearch(snackbar: SnackbarHostState) {
     val env = ctx.env
     val k = MyRecordsKept.search
     var text by rememberSaveable { mutableStateOf("") }
-    fun go() { if (text.isNotBlank() && !k.running) readDiscogs(ctx, k, key = text.trim()) { Discogs.search(env, text) } }
+    // The results close with the X (or when the field is emptied) and open again with the next search.
+    var closed by rememberSaveable { mutableStateOf(false) }
+    fun go() { if (text.isNotBlank() && !k.running) { closed = false; readDiscogs(ctx, k, key = text.trim()) { Discogs.search(env, text) } } }
     Row(verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(
-            value = text, onValueChange = { text = it.take(80) }, singleLine = true,
+            value = text, onValueChange = { text = it.take(80); if (text.isEmpty()) closed = true }, singleLine = true,
             label = { Text(stringResource(R.string.myrecords_search_label)) },
+            trailingIcon = if (text.isEmpty()) null else ({
+                IconButton(onClick = { text = ""; closed = true }, modifier = Modifier.testTag(RECORD_SEARCH_CLOSE_TAG)) {
+                    Icon(Icons.Filled.Close, stringResource(R.string.chooser_clear_search))
+                }
+            }),
             supportingText = { Text(stringResource(R.string.myrecords_search_note)) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { go() }),
             modifier = Modifier.weight(1f).testTag(RECORD_SEARCH_TAG),
@@ -192,6 +201,7 @@ private fun RecordSearch(snackbar: SnackbarHostState) {
         TextButton(onClick = { go() }, enabled = text.isNotBlank() && !k.running) { Text(stringResource(R.string.myrecords_search_go)) }
     }
     ReadState(k) { go() }
+    if (closed || text.isBlank()) return
     val found = k.result?.takeIf { !k.running } ?: return
     if (found.isEmpty()) { Text(stringResource(R.string.myrecords_search_none), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant); return }
     val own = MyRecordsKept.collection.result

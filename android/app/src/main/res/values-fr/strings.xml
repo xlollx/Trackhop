@@ -3420,6 +3420,7 @@
     <string name="sched_no_name">Sans nom</string>
     <string name="sched_new">Nouvelle planification</string>
     <string name="sched_manage">Gérer</string>
+    <string name="sched_none">Aucune</string>
     <string name="sched_edit_title">Modifier la planification</string>
     <string name="sched_name">Nom (facultatif)</string>
     <string name="sched_name_hint">Sans nom, elle apparaît avec son horaire.</string>
