@@ -51,7 +51,7 @@ class ServiceCatalogTest {
         assertEquals(listOf("Subsonic / Navidrome"), names(ServiceCatalog.search(families, "Navidrome")))
         assertEquals(listOf("Plex"), names(ServiceCatalog.search(families, "plexamp")))
         assertEquals(listOf("NetEase Cloud Music"), names(ServiceCatalog.search(families, "网易")))
-        for (server in listOf("Nextcloud Music", "Supysonic", "Astiga", "airsonic advanced", "Gonic", "Ampache", "LMS")) {
+        for (server in listOf("Nextcloud Music", "Supysonic", "Astiga", "airsonic advanced", "Gonic", "Ampache", "LMS", "Feishin", "Symfonium")) {
             assertEquals(server, listOf("Subsonic / Navidrome"), names(ServiceCatalog.search(families, server)))
         }
     }
