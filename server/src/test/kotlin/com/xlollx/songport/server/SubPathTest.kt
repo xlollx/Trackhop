@@ -19,13 +19,15 @@ import java.util.Base64
 class SubPathTest {
     @get:Rule val tmp = TemporaryFolder()
     private lateinit var server: HttpServer
+    private lateinit var web: Web
     private val client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()
     private val auth = "Basic " + Base64.getEncoder().encodeToString("any:sekret".toByteArray())
 
     @Before fun start() {
         installServerConnectors()
         val env = ServerEnv(tmp.newFolder("data"), Strings(emptyMap()), "https://host.example.org/trackhop")
-        server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
+        web = Web(env, Runner(env), Auth(env), "sekret", "test")
+        server = web.start(0)
     }
 
     @After fun stop() = server.stop(0)
@@ -43,5 +45,14 @@ class SubPathTest {
         assertTrue(prefixed.body().contains("href=\"/trackhop/"))
         assertFalse(Regex("""(href|src|action)=["']/(?!trackhop/|/)""").containsMatchIn(prefixed.body()))
         assertEquals("ok", get("/trackhop/health").body())
+    }
+
+    @Test fun scriptsManifestAndWorkerKeepThePrefix() {
+        val page = web.withPrefix(Pwa.HEAD + "<script>fetch('/health',{});location.href=j.next</script>")
+        assertTrue(page.contains("register('/trackhop/sw.js')") && page.contains("fetch('/trackhop/health'"))
+        assertTrue(page.contains("'/trackhop'"))
+        val manifest = get("/trackhop/manifest.webmanifest").body()
+        assertTrue(manifest.contains("\"start_url\": \"/trackhop/\"") && manifest.contains("\"scope\": \"/trackhop/\"") && manifest.contains("\"/trackhop/icon-192.png\""))
+        assertTrue(get("/trackhop/sw.js").body().contains("href=\"/trackhop/\""))
     }
 }
