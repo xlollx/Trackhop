@@ -225,6 +225,7 @@ class Web(
             path == listOf("files", "try") && method == "POST" -> tryPatterns(r)
             path == listOf("files", "bulk") && method == "POST" -> bulkFiles(r)
             path == listOf("files", "text") && method == "POST" -> pasteText(r)
+            path == listOf("files", "stars") && method == "POST" -> libraryStars(r)
             path == listOf("files", "library") && method == "GET" -> libraryPage(r)
             path == listOf("files", "library") && method == "POST" -> libraryAdd(r)
             path == listOf("files", "library", "filter") && method == "POST" -> libraryFilter(r)

@@ -4429,4 +4429,12 @@
     <string name="ai_report_body">%1$s добавляется в ваш чёрный список. Можно также сообщить списку сообщества: откроется его публичная форма на GitHub, и ничего не отправляется, пока вы не отправите её там.</string>
     <string name="ai_report_open">Открыть форму</string>
     <string name="blacklist_menu">Параметры чёрного списка</string>
+    <string name="library_stars_title">Скопировать звёзды всей медиатеки</string>
+    <string name="library_stars_body">Каждая песня, которую вы оценили в своих файлах (медиатека iTunes или «Музыки»), получит те же звёзды на выбранном сервере. Плейлист там не создаётся. Песни, которых нет на сервере, попадут в список для проверки, как при синхронизации.</string>
+    <string name="library_stars_to">Куда скопировать звёзды</string>
+    <string name="library_stars_none">Сначала подключите сервер, который принимает оценки в звёздах, например Navidrome.</string>
+    <string name="library_stars_go">Скопировать звёзды</string>
+    <string name="library_stars_sync_name">Звёзды всей медиатеки</string>
+    <string name="library_stars_source">Вся медиатека (все файлы)</string>
+    <string name="library_stars_target">★ Только звёзды, без плейлиста</string>
 </resources>

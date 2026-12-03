@@ -5,6 +5,7 @@ import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.CsvCodec
+import com.xlollx.songport.sync.LibraryStars
 import com.xlollx.songport.sync.NamePatterns
 import com.xlollx.songport.sync.PlaylistFiles
 import kotlinx.coroutines.runBlocking
@@ -100,7 +101,36 @@ Or a regular expression after <code>re:</code> with named groups, such as <code>
 <label for="pttext">One song per line: Artist - Title (numbers in front and a file's own patterns are understood)</label><textarea id="pttext" name="text" rows="6" required placeholder="Moderat - A New Error&#10;Bonobo - Kerala"></textarea>
 <p><button>Save as a File playlist</button></p></form>""",
     )
+    if (files.isNotEmpty()) sb.append(starsCard())
     return sb.toString()
+}
+
+/**
+ * "Copy stars for the whole library" (#102): the stars of every rated song in the files go to a
+ * server that takes ratings, with no playlist made there (core LibraryStars, as in the app).
+ */
+private fun Web.starsCard(): String {
+    val targets = LibraryStars.targets(env, Providers.connectors())
+    val head = """<div class="card"><h3>Copy stars for the whole library</h3>
+<p class="muted">Every song you rated in your files (an iTunes or Music library) gets the same stars on the server you pick. No playlist is made there. Songs the server doesn't have are listed for review, as in a sync.</p>"""
+    if (targets.isEmpty()) return head + """<p class="muted">Connect a server that takes star ratings first, such as Navidrome.</p></div>"""
+    return head + """<form method="post" action="/files/stars"><label for="starsTo">Copy the stars to</label><select id="starsTo" name="target">""" +
+        targets.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" } +
+        """</select><label class="check"><input type="checkbox" name="computed"> Copy album-derived stars too <span class="muted">(a song you never rated takes the stars iTunes shows hollow, from its album)</span></label>
+<p><button>Copy stars</button></p></form></div>"""
+}
+
+/** The form of [starsCard]: the stars-only sync to the server picked, saved (the same one each time) and started. */
+internal fun Web.libraryStars(r: Web.Req) {
+    val target = LibraryStars.targets(env, Providers.connectors()).firstOrNull { it.id == r.form["target"] }
+        ?: return redirect(r.ex, "/connectors/csv?err=${q("Pick a server that takes star ratings.")}")
+    val job = LibraryStars.job(
+        env.store.job(LibraryStars.jobId(target.id)), target, r.form["computed"] == "on",
+        name = "Stars of the whole library", sourceName = "Whole library (every file)", targetName = "★ Stars only, no playlist",
+    )
+    env.store.upsertJob(job)
+    runner.start(job)
+    redirect(r.ex, "/syncs/${q(job.id)}")
 }
 
 /** "Paste a playlist": the text's lines as a File playlist (PlaylistFiles.parseText, with the user's own patterns). The file's name and its songs. */

@@ -79,7 +79,7 @@
     <string name="save">Kaydet</string>
     <string name="cancel">İptal</string>
     <string name="loading">Yükleniyor…</string>
-    <string name="no_connected_providers">Önce Hesaplar sekmesinden en az bir servis bağlayın.</string>
+    <string name="no_connected_providers">Önce Hesaplar sekmesinden en az bir servis bağla.</string>
     <string name="liked_songs">Beğenilen şarkılar</string>
     <string name="saved_albums">Kaydedilen albümler</string>
     <string name="amazon_purchased">Satın alınan müzikler</string>
@@ -176,7 +176,7 @@
     <string name="notif_sync_title">Senkronizasyon: %1$s</string>
 
     <string name="delete_confirm_title">Bu senkronizasyon silinsin mi?</string>
-    <string name="delete_confirm_text">Servislerdeki çalma listelerine dokunulmaz. Çift yönlü bir senkronizasyonun iki yarısı da silinir ve yoksaymayı seçtiğiniz parçalar yoksayılmaya devam eder.</string>
+    <string name="delete_confirm_text">Servislerdeki çalma listelerine dokunulmaz. Çift yönlü bir senkronizasyonun iki yarısı da silinir ve yoksaymayı seçtiğin parçalar yoksayılmaya devam eder.</string>
     <string name="yes">Evet</string>
     <string name="no">Hayır</string>
     <string name="ok">Tamam</string>
@@ -196,7 +196,7 @@
     <string name="source_link_label">Bağlantı (%1$s)</string>
     <string name="editor_source_ai">Yapay zeka tarafından oluşturuldu</string>
     <string name="editor_source_ai_desc">Yapay zekanın önerdiği parçalar “%1$s” dosyasında tutulur. Daha fazlasını eklemek için senkronizasyon menüsündeki “Yapay zeka ile genişlet” seçeneğini kullanın.</string>
-    <string name="link_not_connected">Bu bağlantıyı okumak için önce %1$s hesabınızı bağlayın.</string>
+    <string name="link_not_connected">Bu bağlantıyı okumak için önce %1$s hesabınızı bağla.</string>
     <string name="link_resolving">Çalma listesi okunuyor…</string>
     <string name="note_no_removals">%1$s, API\'si üzerinden çalma listesinden parça kaldırmaya izin vermiyor: %2$d parça yerinde bırakıldı.</string>
     <string name="note_removals_deferred">Kaldırmalar ertelendi: arama tamamlanmadığından, hedefte henüz hiçbir şeyle eşleşmeyen %1$d parça yerinde bırakıldı. Bir çalıştırma tamamlandığında yeniden değerlendirilecek.</string>
@@ -293,7 +293,7 @@
     <string name="files_row_desc">İçe aktarılan listeler ve bir senkronizasyonun “Dosya”ya yazdığı çalma listeleri: içe aktar, yapıştır, dışa aktar.</string>
     <string name="ai_row_desc">Bir çalma listesi tarif edin; kendi yapay zekanız yazsın, Trackhop parçaları bulsun.</string>
     <string name="tools_backup_row_desc">Bu servisteki her çalma listesi, beğenilen şarkı, albüm ve sanatçı tarihli dosyalar olarak kaydedilir.</string>
-    <string name="tools_none">Önce bir servis bağlayın.</string>
+    <string name="tools_none">Önce bir servis bağla.</string>
     <string name="spotify_forbidden">Spotify isteği reddetti (%1$s). 2026\'dan beri Development Mode\'daki uygulamalar yalnızca senin oluşturduğun veya ortak çalıştığın çalma listelerini okuyabiliyor (başka kullanıcıların ya da Spotify\'ın listelerini değil) ve yalnızca uygulamanın User Management listesindeki hesaplar için. Başkasının listesi için şarkılarını Spotify\'da kendi listene kopyala ve onu eşitle.</string>
     <string name="spotify_scope_reconnect">Spotify isteği reddetti (%1$s): bu izin siz bağlandıktan sonra eklendi. Hesaplar\'dan Spotify\'ı yeniden bağlayın, izin verilecektir.</string>
     <string name="spotify_premium_required">Spotify isteği reddetti: anahtarı oluşturan hesabın etkin bir Premium aboneliği yok ve Şubat 2026\'dan beri Spotify, Premium olmayan geliştirici uygulamalarını kapatıyor (abonelik değişikliğinden sonra birkaç saat sürebilir). Bunun yerine \"Spotify (web)\" yolunu ya da sizi kullanıcıları arasında listeleyen bir Premium hesabın oluşturduğu anahtarı kullanın.</string>
@@ -400,7 +400,7 @@
         <item quantity="other">%1$d listenin zaten senkronizasyonu var: oldukları gibi kalır</item>
     </plurals>
     <string name="ai_title">Çalma listesi oluşturucu</string>
-    <string name="ai_desc">İstediğiniz çalma listesini tarif edin, kendi yapay zekanız yazsın; Trackhop ardından parçaları seçtiğiniz serviste normal bir senkronizasyon gibi arar, böylece yapay zekanın yanlış yazdığı her şey incelenecek parçalar arasına düşer. Trackhop\'un kendi yapay zekası yoktur: kendi yapay zekanızı (OpenAI, Anthropic, Google Gemini veya OpenAI uyumlu herhangi bir sunucu, yerel bile olabilir) hesabınızdan aldığınız bir anahtarla bağlarsınız ve ona yalnızca burada yazdığınız metin gönderilir.</string>
+    <string name="ai_desc">İstediğiniz çalma listesini tarif edin, kendi yapay zekanız yazsın; Trackhop ardından parçaları seçtiğin serviste normal bir senkronizasyon gibi arar, böylece yapay zekanın yanlış yazdığı her şey incelenecek parçalar arasına düşer. Trackhop\'un kendi yapay zekası yoktur: kendi yapay zekanızı (OpenAI, Anthropic, Google Gemini veya OpenAI uyumlu herhangi bir sunucu, yerel bile olabilir) hesabınızdan aldığınız bir anahtarla bağlarsınız ve ona yalnızca burada yazdığınız metin gönderilir.</string>
     <string name="ai_setup">Yapay zeka bağla</string>
     <string name="ai_setup_change">Değiştir</string>
     <string name="ai_setup_title">Yapay zekanız</string>
@@ -1206,7 +1206,7 @@
     <string name="help_cached_title">Önceki bir eşleşmeden</string>
     <string name="help_cached_body">Parça daha önceki bir çalıştırmada eşleştirildi ve yeniden aranmadan kullanılıyor. Eşleşme yanlışsa incelemede değiştirin: seçiminiz sonraki tüm çalıştırmalarda onun yerini alır.</string>
     <string name="help_one_service_title">Tek servis bağlı</string>
-    <string name="help_one_service_body">Yalnızca bir servis bağlıyken senkronizasyon yalnızca Trackhop içinde tutulan bir File\'a gidebilir; bu yüzden 2. adımda File seçili gelir. İki servis arasında senkronize etmek için ikinci bir servis bağlayın.</string>
+    <string name="help_one_service_body">Yalnızca bir servis bağlıyken senkronizasyon yalnızca Trackhop içinde tutulan bir File\'a gidebilir; bu yüzden 2. adımda File seçili gelir. İki servis arasında senkronize etmek için ikinci bir servis bağla.</string>
     <string name="help_one_service_example">Yalnızca Spotify bağlıysa 2. adım Spotify ve File sunar ve File seçilidir.</string>
     <string name="help_library_title">Çalma listeleri ve Kitaplık</string>
     <string name="help_library_body">Çalma listeleri bölümünde çalma listeleriniz ve Beğenilen şarkılar bulunur. Kitaplık; kaydedilen albümleri, takip edilen sanatçıları, podcast\'leri ve yalnızca kaynak olarak son çalınanları içerir. Hedef olarak yalnızca size ait çalma listeleri gösterilir.</string>
@@ -1224,10 +1224,10 @@
     <string name="help_enabled_body">Kapalıyken zamanlama duraklar ve senkronizasyon Tümünü senkronize et, widget ve kutucuk dışında kalır. Yine de ▶ Şimdi çalıştır ile başlatabilirsiniz.</string>
     <string name="help_strictness_body">Trackhop\'un bir parçayı kendi başına eklemeden önce ne kadar emin olması gerektiği. Katı, otomatik olarak daha az ekler ve size daha çok sorar; Esnek daha çok ekler, ama yanlış sürüm riski daha yüksektir.</string>
     <string name="help_strictness_example">Remikslerden oluşan bir çalma listesinde Katı, radyo sürümünü seçmekten kaçınır.</string>
-    <string name="help_explicit_body">Bir servis parçanın müstehcen olup olmadığını belirttiğinde Trackhop seçtiğiniz sürümü tercih eder. Bu bir tercihtir, filtre değil: yalnızca diğer sürüm varsa o kullanılır. Filtre olması için “Yalnızca bu sürüm”ü açın: diğer sürüm hiç eklenmez, hedefte yalnızca o sürümü olan bir parça atlanır ve raporda belirtilir.</string>
+    <string name="help_explicit_body">Bir servis parçanın müstehcen olup olmadığını belirttiğinde Trackhop seçtiğin sürümü tercih eder. Bu bir tercihtir, filtre değil: yalnızca diğer sürüm varsa o kullanılır. Filtre olması için “Yalnızca bu sürüm”ü açın: diğer sürüm hiç eklenmez, hedefte yalnızca o sürümü olan bir parça atlanır ve raporda belirtilir.</string>
     <string name="help_same_album_body">Kaynaktaki albümün aynısını güçlü biçimde tercih eder. Single veya derleme sürümü yanlış olacaksa açın.</string>
     <string name="help_same_album_example">Canlı albümden bir parça canlı kalır, stüdyo single\'ıyla değiştirilmez.</string>
-    <string name="help_preview_body">Bir çalıştırmanın ne yapacağını hiçbir şeyi değiştirmeden gösterir. Bunun için eksik her parçayı hedefte arar; bu biraz sürebilir ve YouTube\'da kota harcar. Yoksayıldı, yoksaymayı seçtiğiniz parçaları sayar.</string>
+    <string name="help_preview_body">Bir çalıştırmanın ne yapacağını hiçbir şeyi değiştirmeden gösterir. Bunun için eksik her parçayı hedefte arar; bu biraz sürebilir ve YouTube\'da kota harcar. Yoksayıldı, yoksaymayı seçtiğin parçaları sayar.</string>
     <string name="help_preview_run_body">Senkronizasyonu hemen çalıştırır. Her şeyi yeniden hesaplar ama burada bulunan eşleşmeleri kullanır, bu yüzden çok daha hızlıdır. Burada karara bağlamadığınız belirsiz eşleşmeler, çalıştırmadan sonra incelemede yeniden sorulur.</string>
     <string name="help_removals_title">Büyük kaldırmalar</string>
     <string name="help_removals_body">Bu çalıştırma hedefin büyük bir kısmını kaldırırdı. Önce kaynağı kontrol edin: bir çalma listesini yalnızca kısmen listeleyen bir servis tam olarak böyle görünür. Parçaların gerçekten gitmesi gerekiyorsa kutuyu işaretleyip Şimdi çalıştır\'a dokunun. İşaret yalnızca elle başlatılan o çalıştırma ve yalnızca burada listelenen parçalar için geçerlidir; zamanlanmış çalıştırmalar onları bekletmeye devam eder.</string>
@@ -1236,7 +1236,7 @@
     <string name="help_quota_title">YouTube birimleri</string>
     <string name="help_quota_body">YouTube günde ayrı sayılan 100 aramaya ve geri kalan her şey için sabit sayıda birime izin verir: bir parça eklemek 50 birim tutar. İkisi de Pasifik saatiyle gece yarısı sıfırlanır. Büyük bir ilk senkronizasyon birkaç gün sürebilir ve kendi kendine devam eder.</string>
     <string name="help_review_title">Parçaları düzeltme</string>
-    <string name="help_change_body">Trackhop\'un seçtiği parçayı sizin seçtiğinizle değiştirir: servis izin veriyorsa yanlış olan hedeften kaldırılır ve seçiminiz sonraki çalıştırmalar için hatırlanır.</string>
+    <string name="help_change_body">Trackhop\'un seçtiği parçayı sizin seçtiğinle değiştirir: servis izin veriyorsa yanlış olan hedeften kaldırılır ve seçiminiz sonraki çalıştırmalar için hatırlanır.</string>
     <string name="help_proposal_body">Bulunan en yakın parça, ama kendiliğinden eklenecek kadar yakın değil: doğruysa Ekle\'ye dokunun. Bulunamayan parçalar bir ay sonra yeniden aranır; hemen aramak için birini açın.</string>
     <string name="help_proposal_example">“Song” için önerilen “Song (Remastered 2011)”.</string>
     <string name="help_ignore_body">Bu servise yapılan tüm senkronizasyonlar için bu parçayı aramayı ve bildirmeyi bırakır. Henüz geri alınamaz; bu yüzden orada bulunmayan parçalar için kullanın, örneğin bir ev kaydı.</string>
@@ -1270,14 +1270,14 @@
     <string name="help_export_body">CSV elektronik tablolarda, M3U çoğu müzik çalarda, XSPF ve JSPF bunları destekleyen çalarlarda açılır; Metin ise her satırda bir parça içerir.</string>
     <string name="help_make_body">Mevcut çalma listelerinden aynı serviste yeni bir çalma listesi oluşturur. Bu bir senkronizasyon değildir: sonuç daha sonra güncellenmez.</string>
     <string name="help_make_example">İki çalma listesini birleştirin ya da uzun bir listeyi 50\'şerlik parçalara bölün.</string>
-    <string name="help_transfer_body">Her biri hedefte yeni bir çalma listesi oluşturur ve yalnızca ekler; zaten senkronizasyonu olan bir çalma listesi onu yeniden kullanır. Hepsi burada seçtiğiniz zamanlamayı alır. Bir şey oluşturulmadan önce bir özet onay ister; ayrıca başlatmadan da oluşturabilirsin.</string>
+    <string name="help_transfer_body">Her biri hedefte yeni bir çalma listesi oluşturur ve yalnızca ekler; zaten senkronizasyonu olan bir çalma listesi onu yeniden kullanır. Hepsi burada seçtiğin zamanlamayı alır. Bir şey oluşturulmadan önce bir özet onay ister; ayrıca başlatmadan da oluşturabilirsin.</string>
     <string name="help_transfer_example">20 çalma listesini Her gün ile aktarmak 20 günlük senkronizasyon oluşturur.</string>
     <string name="help_dedupe_body">Tekrarlanan parçaları başka bir soru sormadan hemen kaldırır: aynı parça iki kez, farklı bir yayımdan olsa bile; ilk kopya kalır. Canlı ve remiks sürümler farklı şarkı sayılır. Spotify ve Deezer gibi bir parçayı tüm kopyalarıyla birlikte kaldıran servislerde tutulan kopya sona gider.</string>
     <string name="help_unplayable_body">Gri görünen her parça için Trackhop çalınabilen bir sürüm önerir. Siz uygulayana kadar hiçbir şey değişmez; Son düzeltmeyi geri al ise orijinalleri geri getirir. “Planında yok” gibi nedenler servisten gelir.</string>
-    <string name="help_backup_body">Trackhop tüm çalma listelerinizin tarihli kopyalarını seçtiğiniz bir klasöre kaydeder; böylece telefondan bağımsız kalırlar. Her çalıştırma bağlı tüm servisleri okur, değişenleri kaydeder ve yeni dosyaları kopyalar; YouTube\'da bu kota harcar. Zamanlama bunu kendiliğinden, Şimdi kopyala ise hemen yapar.</string>
+    <string name="help_backup_body">Trackhop tüm çalma listelerinizin tarihli kopyalarını seçtiğin bir klasöre kaydeder; böylece telefondan bağımsız kalırlar. Her çalıştırma bağlı tüm servisleri okur, değişenleri kaydeder ve yeni dosyaları kopyalar; YouTube\'da bu kota harcar. Zamanlama bunu kendiliğinden, Şimdi kopyala ise hemen yapar.</string>
     <string name="help_backup_example">Bir çalma listesini geri yüklemek için dosyasını o klasörden Araçlar › Dosya çalma listeleri bölümünde içe aktarın, ardından dosyayı istediğiniz servise senkronize edin.</string>
     <string name="help_plugins_body">Yüklü bir eklenti burada sağladığı servislerle birlikte görünür ve bu servisler Hesaplar\'da yer alır. Eklentiyi kaldırırsanız bağlantıları kesilir ve onları kullanan senkronizasyonlar başarısız olur.</string>
-    <string name="help_ai_body">Çalma listesi oluşturucu, incelemedeki Yapay zekaya sor ve poster kapakları için kendi yapay zeka hesabınız. Anahtar bu telefonda şifreli kalır ve yalnızca seçtiğiniz sağlayıcıya gönderilir.</string>
+    <string name="help_ai_body">Çalma listesi oluşturucu, incelemedeki Yapay zekaya sor ve poster kapakları için kendi yapay zeka hesabınız. Anahtar bu telefonda şifreli kalır ve yalnızca seçtiğin sağlayıcıya gönderilir.</string>
     <!-- How to: the offline guides -->
     <string name="howto_title">Nasıl yapılır</string>
     <string name="howto_summary">Trackhop\'un her bölümü için kısa rehberler, çevrimdışı da okunur.</string>
@@ -1405,11 +1405,11 @@
     <string name="shazam_badge_desc">Shazam eşitlemesi</string>
     <string name="shazam_source_title">Shazam\'larınız</string>
     <string name="shazam_source_found">%2$s üzerinde %1$s</string>
-    <string name="shazam_source_found_desc">Shazam tanıdığınız her şarkıyı bu çalma listesine ekler; her eşitleme yenilerini aşağıda seçtiğiniz çalma listesine taşır.</string>
+    <string name="shazam_source_found_desc">Shazam tanıdığınız her şarkıyı bu çalma listesine ekler; her eşitleme yenilerini aşağıda seçtiğin çalma listesine taşır.</string>
     <string name="shazam_source_looking">Shazam\'larınız aranıyor…</string>
     <string name="shazam_howto_title">Shazam\'ın çalma listesini açın</string>
     <string name="shazam_howto_body">Shazam, tanıdığınız her şarkıyı Spotify veya Apple Music\'te “My Shazam Tracks” çalma listesinde tutabilir. Shazam uygulamasında Ayarlar › Spotify\'a (veya Apple Music\'e) bağlan\'ı açın, bir şarkı tanıtın, sonra yeniden kontrol edin.</string>
-    <string name="shazam_howto_connect">Ardından aynı Spotify veya Apple Music hesabını Trackhop\'a bağlayın.</string>
+    <string name="shazam_howto_connect">Ardından aynı Spotify veya Apple Music hesabını Trackhop\'a bağla.</string>
     <string name="shazam_howto_retry">Yeniden kontrol et</string>
     <string name="whats_new_title">Trackhop %1$s sürümündeki yenilikler</string>
     <string name="whats_new_subtitle">Bu güncellemenin öne çıkanları, bir bakışta.</string>
@@ -1419,7 +1419,7 @@
     <string name="whats_new_row">Yenilikler</string>
     <string name="whats_new_row_summary">Trackhop %1$s sürümünün öne çıkanları</string>
     <string name="whats_new_14_shazam_title">Shazam\'larınızı eşitleyin</string>
-    <string name="whats_new_14_shazam_body">Shazam\'la bulunan her şarkı seçtiğiniz listede: kaynak olarak Shazam\'ı seçin. Spotify veya Apple Music\'teki “My Shazam Tracks” kullanılır.</string>
+    <string name="whats_new_14_shazam_body">Shazam\'la bulunan her şarkı seçtiğin listede: kaynak olarak Shazam\'ı seçin. Spotify veya Apple Music\'teki “My Shazam Tracks” kullanılır.</string>
     <string name="whats_new_14_backup_title">Yedekleme ve geri yükleme tek yerde</string>
     <string name="whats_new_14_backup_body">Tüm kurulumunuz tek dosyada: başka bir telefonda, Trackhop Desktop\'ta veya Docker\'da geri yükleyin. Listeleri hemen ya da planlı yedekleyin.</string>
     <string name="whats_new_14_look_title">Daha net bir görünüm</string>
@@ -2557,7 +2557,7 @@
     <string name="shared_link_invalid">Bu bir Trackhop davet bağlantısı değil.</string>
     <string name="shared_code">Grup kodu: %1$s</string>
     <string name="shared_code_check">Sizi davet eden kişinin grup sayfasındaki kodla aynı olduğunu kontrol edin.</string>
-    <string name="shared_no_services">Önce Hesaplar\'dan bir servis bağlayın.</string>
+    <string name="shared_no_services">Önce Hesaplar\'dan bir servis bağla.</string>
     <string name="shared_created">Grup oluşturuldu. Daveti diğerlerine gönderin.</string>
     <string name="shared_joined">%1$s grubundasınız. Listeniz bir sonraki senkronizasyonda dolar.</string>
     <string name="shared_joined_alone">Katıldınız ama bu klasörde henüz gruptan bir şey yok: grubun paylaştığı klasör olduğunu kontrol edin.</string>
@@ -3012,8 +3012,8 @@
     <string name="listened_file_pick">Dosya seç</string>
     <string name="listened_text_hint">Satır başına bir şarkı: Sanatçı - Başlık</string>
     <string name="listened_where">Nereye işaretlensin</string>
-    <string name="listened_none_connected">Dinlemeleri işaretlemek için Hesaplar\'da Last.fm veya ListenBrainz\'i bağlayın.</string>
-    <string name="listened_lastfm_needs_password">Last.fm: dinlemeleri işaretlemek için Hesaplar\'da parolanızla birlikte yeniden bağlayın.</string>
+    <string name="listened_none_connected">Dinlemeleri işaretlemek için Hesaplar\'da Last.fm veya ListenBrainz\'i bağla.</string>
+    <string name="listened_lastfm_needs_password">Last.fm: dinlemeleri işaretlemek için Hesaplar\'da parolanızla birlikte yeniden bağla.</string>
     <string name="listened_listenbrainz_needs_token">ListenBrainz: dinlemeleri işaretlemek için Hesaplar\'a kullanıcı jetonunuzu ekleyin (listenbrainz.org → Settings).</string>
     <string name="listened_when">Ne zaman</string>
     <string name="listened_finished_at">%1$s, %2$s itibarıyla bitti</string>
@@ -3683,8 +3683,8 @@
     <string name="deezer_why_body">Deezer artık API\'sini kullanan yeni uygulamaları kabul etmiyor: şimdilik burada sunamıyoruz.</string>
     <!-- YouTube Music profiles (own channel, brand accounts); Spotify with the build's key; the welcome's last button. -->
     <string name="ytm_profile_title">Hangi YouTube Music profili?</string>
-    <string name="ytm_profile_body">Google hesabınızda %1$d profil var. Trackhop çalma listelerini ve beğenilen şarkıları seçtiğiniz profilde okur ve yazar.</string>
-    <string name="ytm_profile_body_one">Trackhop çalma listelerini ve beğenilen şarkıları seçtiğiniz profilde okur ve yazar.</string>
+    <string name="ytm_profile_body">Google hesabınızda %1$d profil var. Trackhop çalma listelerini ve beğenilen şarkıları seçtiğin profilde okur ve yazar.</string>
+    <string name="ytm_profile_body_one">Trackhop çalma listelerini ve beğenilen şarkıları seçtiğin profilde okur ve yazar.</string>
     <string name="ytm_profile_wrong">Trackhop %1$s profilini kullanıyor; orada çalma listesi ya da beğenilen şarkı yok. Müziğiniz %2$s üzerinde görünüyor.</string>
     <string name="ytm_profile_empty">Boş</string>
     <string name="ytm_profile_here">Müziğiniz burada</string>
@@ -3949,7 +3949,7 @@
     <string name="reset_item_syncs">Eşzamanlamalarınız, geçmişleri ve ayarlar</string>
     <string name="reset_item_signins">Tüm oturumlar ve anahtarlar (hizmetleri yeniden bağlamanız gerekir)</string>
     <string name="reset_item_matches">Kayıtlı eşleşmeler, eklediğiniz oynatma listesi dosyaları, günlük ve bildirimler</string>
-    <string name="reset_not_deleted">Geri alınamaz. Silinmeyenler: hizmetlerdeki oynatma listeleri ile seçtiğiniz veya dışa aktardığınız klasörler ve dosyalar (yedekler, istenen şarkılar).</string>
+    <string name="reset_not_deleted">Geri alınamaz. Silinmeyenler: hizmetlerdeki oynatma listeleri ile seçtiğin veya dışa aktardığınız klasörler ve dosyalar (yedekler, istenen şarkılar).</string>
     <string name="reset_backup_hint">Bir .trackhop yedeği eşzamanlamalarınızı ve ayarlarınızı içerir, onları sonra geri getirebilir (Yedekleme ve geri yükleme). Oturumlar içinde yoktur.</string>
     <string name="reset_backup_save">Önce yedek kaydet</string>
     <string name="reset_type">Onaylamak için %1$s yazın</string>
@@ -4173,4 +4173,12 @@
     <string name="ai_report_body">%1$s engelleme listene eklenir. Topluluk listesine de haber verebilirsin: herkese açık GitHub formu açılır ve sen orada göndermedikçe hiçbir şey gönderilmez.</string>
     <string name="ai_report_open">Formu aç</string>
     <string name="blacklist_menu">Engel listesi seçenekleri</string>
+    <string name="library_stars_title">Tüm kitaplığın yıldızlarını kopyala</string>
+    <string name="library_stars_body">Dosyalarında (bir iTunes veya Müzik kitaplığı) puanladığın her şarkı, seçtiğin sunucuda aynı yıldızları alır. Orada çalma listesi oluşturulmaz. Sunucuda bulunmayan şarkılar, bir eşitlemedeki gibi incelenmek üzere listelenir.</string>
+    <string name="library_stars_to">Yıldızları şuraya kopyala</string>
+    <string name="library_stars_none">Önce Navidrome gibi yıldız puanlarını destekleyen bir sunucu bağla.</string>
+    <string name="library_stars_go">Yıldızları kopyala</string>
+    <string name="library_stars_sync_name">Tüm kitaplığın yıldızları</string>
+    <string name="library_stars_source">Tüm kitaplık (tüm dosyalar)</string>
+    <string name="library_stars_target">★ Yalnızca yıldızlar, çalma listesi yok</string>
 </resources>

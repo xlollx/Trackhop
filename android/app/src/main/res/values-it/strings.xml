@@ -4175,4 +4175,12 @@
     <string name="ai_report_body">%1$s viene aggiunto alla tua blocklist. Puoi anche avvisare l\'elenco della comunità: si apre il suo modulo pubblico su GitHub e non viene inviato nulla finché non lo invii lì.</string>
     <string name="ai_report_open">Apri il modulo</string>
     <string name="blacklist_menu">Opzioni blacklist</string>
+    <string name="library_stars_title">Copia le stelle di tutta la libreria</string>
+    <string name="library_stars_body">Ogni brano a cui hai dato le stelle nei tuoi file (una libreria di iTunes o Musica) riceve le stesse stelle sul server che scegli. Lì non viene creata nessuna playlist. I brani che il server non ha vengono elencati da controllare, come in una sincronizzazione.</string>
+    <string name="library_stars_to">Copia le stelle su</string>
+    <string name="library_stars_none">Collega prima un server che accetta i voti a stelle, come Navidrome.</string>
+    <string name="library_stars_go">Copia le stelle</string>
+    <string name="library_stars_sync_name">Stelle di tutta la libreria</string>
+    <string name="library_stars_source">Tutta la libreria (ogni file)</string>
+    <string name="library_stars_target">★ Solo le stelle, nessuna playlist</string>
 </resources>

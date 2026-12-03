@@ -4431,4 +4431,12 @@
     <string name="ai_report_body">%1$s trafia na Twoją czarną listę. Możesz też powiadomić listę społeczności: otworzy się jej publiczny formularz GitHub, a nic nie jest wysyłane, dopóki go tam nie wyślesz.</string>
     <string name="ai_report_open">Otwórz formularz</string>
     <string name="blacklist_menu">Opcje listy blokad</string>
+    <string name="library_stars_title">Kopiuj gwiazdki całej biblioteki</string>
+    <string name="library_stars_body">Każdy utwór oceniony w twoich plikach (biblioteka iTunes lub Muzyki) dostaje te same gwiazdki na wybranym serwerze. Nie powstaje tam żadna playlista. Utwory, których serwer nie ma, trafiają na listę do sprawdzenia, jak przy synchronizacji.</string>
+    <string name="library_stars_to">Kopiuj gwiazdki do</string>
+    <string name="library_stars_none">Najpierw połącz serwer, który przyjmuje oceny w gwiazdkach, np. Navidrome.</string>
+    <string name="library_stars_go">Kopiuj gwiazdki</string>
+    <string name="library_stars_sync_name">Gwiazdki całej biblioteki</string>
+    <string name="library_stars_source">Cała biblioteka (każdy plik)</string>
+    <string name="library_stars_target">★ Tylko gwiazdki, bez playlisty</string>
 </resources>

@@ -4183,4 +4183,12 @@
     <string name="ai_report_body">%1$s est ajouté à ta liste de blocage. Tu peux aussi prévenir la liste communautaire : cela ouvre son formulaire GitHub public, et rien n\'est envoyé tant que tu ne le valides pas là-bas.</string>
     <string name="ai_report_open">Ouvrir le formulaire</string>
     <string name="blacklist_menu">Options de la liste de blocage</string>
+    <string name="library_stars_title">Copier les notes de toute la bibliothèque</string>
+    <string name="library_stars_body">Chaque morceau noté dans tes fichiers (une bibliothèque iTunes ou Music) reçoit les mêmes notes sur le serveur choisi. Aucune playlist n\'y est créée. Les morceaux absents du serveur sont listés pour vérification, comme lors d\'une synchro.</string>
+    <string name="library_stars_to">Copier les notes vers</string>
+    <string name="library_stars_none">Connecte d\'abord un serveur qui accepte les notes, comme Navidrome.</string>
+    <string name="library_stars_go">Copier les notes</string>
+    <string name="library_stars_sync_name">Notes de toute la bibliothèque</string>
+    <string name="library_stars_source">Bibliothèque entière (tous les fichiers)</string>
+    <string name="library_stars_target">★ Notes seules, sans playlist</string>
 </resources>

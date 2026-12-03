@@ -154,6 +154,13 @@ data class SyncJob(
      */
     val copyComputedRatings: Boolean = false,
     /**
+     * Copies only the stars ([copyRatings]): no playlist is made, read or written on the target. Each
+     * rated song of the source is looked for there (saved matches first, as in any sync) and gets its
+     * stars. "Copy stars for the whole library" (#102) makes one from every File playlist
+     * ([com.xlollx.songport.providers.LocalFilesProvider.ALL_ID]), see [com.xlollx.songport.sync.LibraryStars].
+     */
+    val starsOnly: Boolean = false,
+    /**
      * The source replaces most of its tracks by itself (a Spotify daylist, Discover Weekly, Release
      * Radar): with [mirrorRemovals], large removals are expected and go through on scheduled runs too,
      * instead of waiting for a confirmation in the preview.

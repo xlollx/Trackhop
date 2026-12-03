@@ -977,7 +977,7 @@ private fun MainScreen(
                 filesOpen -> FilesScreen(onClose = { filesOpen = false }, onSendTo = { id, name ->
                     filesOpen = false
                     sendToService(id, name)
-                })
+                }, onSyncStarted = { filesOpen = false; tab = MainActivity.TAB_SYNCS })
                 logOpen -> LogScreen(data, onClose = { logOpen = false }) { unmatchedReport = it }
                 howToOpen -> com.xlollx.songport.ui.HowToScreen(onClose = { howToOpen = false }) {
                     com.xlollx.songport.ui.TourOffer { com.xlollx.songport.ui.Tour.start() }

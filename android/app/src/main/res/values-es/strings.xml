@@ -4183,4 +4183,12 @@
     <string name="ai_report_body">%1$s se añade a tu lista de bloqueo. También puedes avisar a la lista de la comunidad: se abre su formulario público de GitHub y no se envía nada hasta que lo envíes allí.</string>
     <string name="ai_report_open">Abrir el formulario</string>
     <string name="blacklist_menu">Opciones de la lista de bloqueo</string>
+    <string name="library_stars_title">Copiar estrellas de toda la biblioteca</string>
+    <string name="library_stars_body">Cada canción que hayas valorado en tus archivos (una biblioteca de iTunes o Música) tendrá las mismas estrellas en el servidor que elijas. Allí no se creará ninguna playlist. Las canciones que el servidor no tenga se listarán para revisarlas, como en una sincronización.</string>
+    <string name="library_stars_to">Copiar las estrellas a</string>
+    <string name="library_stars_none">Conecta primero un servidor que admita valoraciones con estrellas, como Navidrome.</string>
+    <string name="library_stars_go">Copiar estrellas</string>
+    <string name="library_stars_sync_name">Estrellas de toda la biblioteca</string>
+    <string name="library_stars_source">Toda la biblioteca (todos los archivos)</string>
+    <string name="library_stars_target">★ Solo estrellas, sin playlist</string>
 </resources>

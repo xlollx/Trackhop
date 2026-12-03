@@ -4048,4 +4048,12 @@
     <string name="ai_report_body">%1$s 会加入你的屏蔽列表。你也可以通知社区名单：这会打开其公开的 GitHub 表单，只有你在那里提交后才会发送内容。</string>
     <string name="ai_report_open">打开表单</string>
     <string name="blacklist_menu">屏蔽列表选项</string>
+    <string name="library_stars_title">复制整个资料库的星级</string>
+    <string name="library_stars_body">你在文件中（iTunes 或“音乐”资料库）评过星的每首歌，都会在你选择的服务器上得到相同的星级。不会在那里创建歌单。服务器上没有的歌曲会像同步一样列出供你检查。</string>
+    <string name="library_stars_to">将星级复制到</string>
+    <string name="library_stars_none">请先连接一个支持星级评分的服务器，例如 Navidrome。</string>
+    <string name="library_stars_go">复制星级</string>
+    <string name="library_stars_sync_name">整个资料库的星级</string>
+    <string name="library_stars_source">整个资料库（所有文件）</string>
+    <string name="library_stars_target">★ 仅星级，不建歌单</string>
 </resources>
