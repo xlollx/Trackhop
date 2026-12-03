@@ -4115,4 +4115,6 @@
     <string name="synology_write_warning_title">Gravar no Synology é experimental</string>
     <string name="synology_write_warning_body">Gravar playlists no Synology Audio Station é experimental: usa uma interface que a Synology não documenta. Experimente primeiro com uma playlist de teste: uma gravação errada pode duplicar ou reordenar músicas.</string>
     <string name="synology_write_understand">Entendi</string>
+    <string name="connect_amazon_store">Loja da Amazon</string>
+    <string name="connect_amazon_store_hint">A loja da Amazon à qual sua conta pertence (contas da amazon.co.jp são separadas da amazon.com)</string>
 </resources>

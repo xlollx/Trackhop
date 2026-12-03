@@ -3980,4 +3980,6 @@
     <string name="synology_write_warning_title">Synology への書き込みは試験的です</string>
     <string name="synology_write_warning_body">Synology Audio Station へのプレイリストの書き込みは試験的です。Synology が公開していないインターフェースを使います。まずテスト用のプレイリストで試してください。書き込みを誤ると、曲が重複したり順番が変わったりすることがあります。</string>
     <string name="synology_write_understand">了解しました</string>
+    <string name="connect_amazon_store">Amazonストア</string>
+    <string name="connect_amazon_store_hint">アカウントが属するAmazonストア（amazon.co.jpのアカウントはamazon.comとは別です）</string>
 </resources>

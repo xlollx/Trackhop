@@ -99,15 +99,29 @@ class AmazonLoginActivity : ComponentActivity() {
         // And the player's headers of the last session: only those of this sign-in may close the screen.
         AmazonSession.forgetHeaders(applicationContext)
         BridgeNet.log("amazon", "sign-in started ($wiped old Amazon cookies removed first; ${BridgeUa.describe()})")
-        // Where the last session worked (kept across a sign-out): the account's own site from the start.
+        // The site Trackhop asked for (the person's choice when adding the account), else where the
+        // last session worked (kept across a sign-out), else the device country's site.
+        val asked = intent.getStringExtra(EXTRA_SITE)?.takeIf { it in AmazonClient.DOMAINS }
         val start = AmazonSession.lastDomain(applicationContext)
-        if (start != null && start != DEFAULT_DOMAIN) BridgeNet.log("amazon", "sign-in starts on $start, where the last session worked")
-        web.loadUrl("https://${start ?: DEFAULT_DOMAIN}/")
+        val first = when {
+            asked != null -> asked.also { BridgeNet.log("amazon", "sign-in starts on $it, the store chosen in Trackhop") }
+            start != null -> start.also { if (it != DEFAULT_DOMAIN) BridgeNet.log("amazon", "sign-in starts on $it, where the last session worked") }
+            else -> AmazonClient.startDomain(java.util.Locale.getDefault().country, telephonyCountry()).also {
+                if (it != DEFAULT_DOMAIN) BridgeNet.log("amazon", "sign-in starts on $it, the site of this device's country")
+            }
+        }
+        web.loadUrl("https://$first/")
         // The player is a single page app: navigation does not always report a finished page.
         handler.postDelayed(object : Runnable {
             override fun run() { if (!left && !isFinishing) { capture(); handler.postDelayed(this, 1500) } }
         }, 1500)
     }
+
+    /** The SIM, else the network country (no permission needed); null when unknown. */
+    private fun telephonyCountry(): String? = runCatching {
+        val tm = getSystemService(TELEPHONY_SERVICE) as android.telephony.TelephonyManager
+        tm.simCountryIso.takeIf { it.isNotBlank() } ?: tm.networkCountryIso.takeIf { it.isNotBlank() }
+    }.getOrNull()
 
     /**
      * Closes the screen with the session once the player has really started for this account.
@@ -204,6 +218,8 @@ class AmazonLoginActivity : ComponentActivity() {
 
     companion object {
         const val ACTION = "com.xlollx.songport.ytmbridge.AMAZON_LOGIN"
+        /** Optional extra from Trackhop: a key of [AmazonClient.DOMAINS], the Amazon store the account belongs to. */
+        const val EXTRA_SITE = "site"
         /** Where a sign-in starts when no session worked here before: Amazon moves the account to its own site. */
         private const val DEFAULT_DOMAIN = "music.amazon.com"
         /** How long the player's configuration (the account's store) is waited for once its headers are seen. */

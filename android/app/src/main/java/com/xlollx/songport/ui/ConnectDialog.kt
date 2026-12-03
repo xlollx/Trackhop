@@ -2,6 +2,8 @@ package com.xlollx.songport.ui
 
 import com.xlollx.songport.providers.*
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
@@ -20,6 +22,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.Button
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -46,6 +50,8 @@ fun ConnectDialog(provider: MusicProvider, onDismiss: () -> Unit, onOwnKey: (() 
     val isApple = provider.serviceId == AppleMusicProvider.SERVICE
     // Web routes host the service's own sign-in page in the app, not in the browser: said as it is.
     val isWeb = provider.routeNoteRes == R.string.route_note_web || provider.routeNoteRes == R.string.route_note_web_only
+    val isAmazon = provider.serviceId == AmazonBridgeProvider.SERVICE
+    var site by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(AmazonSites.forDevice(ctx)) }
     FitDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Filled.VerifiedUser, null, tint = MaterialTheme.colorScheme.primary) },
@@ -58,11 +64,13 @@ fun ConnectDialog(provider: MusicProvider, onDismiss: () -> Unit, onOwnKey: (() 
                     when {
                         isServer -> stringResource(R.string.connect_where_server)
                         isApple -> stringResource(R.string.connect_where_apple)
+                        isWeb && isAmazon -> stringResource(R.string.connect_where_web, site.removePrefix("music."))
                         isWeb -> stringResource(R.string.connect_where_web, provider.authDomain ?: provider.displayName)
                         else -> stringResource(R.string.connect_where_oauth, provider.authDomain ?: provider.displayName)
                     },
                 )
                 if (provider.slot.isNotEmpty()) Fact(Icons.Filled.SwitchAccount, stringResource(R.string.connect_switch_account, provider.displayName))
+                if (isAmazon) AmazonStorePicker(site) { site = it }
                 Fact(Icons.Filled.Lock, stringResource(R.string.connect_token))
                 Fact(Icons.Filled.PhoneAndroid, stringResource(R.string.connect_noserver, provider.displayName))
                 Fact(Icons.Filled.Undo, stringResource(R.string.connect_revoke, provider.displayName))
@@ -72,7 +80,7 @@ fun ConnectDialog(provider: MusicProvider, onDismiss: () -> Unit, onOwnKey: (() 
             if (sharedSpotify) Row {
                 TextButton(onClick = onContinue) { Text(stringResource(R.string.connect_try_anyway)) }
                 Button(onClick = { onOwnKey?.invoke() }) { Text(stringResource(R.string.connect_use_own_key)) }
-            } else TextButton(onClick = onContinue) {
+            } else TextButton(onClick = { if (isAmazon) AmazonSites.chosen = site; onContinue() }) {
                 Text(stringResource(if (isServer || isApple) R.string.connect_continue else R.string.connect_continue_browser))
             }
         },
@@ -86,5 +94,33 @@ private fun Fact(icon: ImageVector, text: String) {
         Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(10.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** For the UI tests: the Amazon store dropdown of the connect dialog. */
+const val AMAZON_STORE_TAG = "amazon-store"
+
+/** The required "Amazon store" dropdown, prefilled with the device country's site; the hint says why it matters. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun AmazonStorePicker(site: String, onPick: (String) -> Unit) {
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    var open by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    Column(Modifier.padding(bottom = 8.dp)) {
+        androidx.compose.material3.ExposedDropdownMenuBox(expanded = open, onExpandedChange = { open = it }) {
+            androidx.compose.material3.OutlinedTextField(
+                value = AmazonSites.label(site, locale), onValueChange = {}, readOnly = true, singleLine = true,
+                label = { Text(stringResource(R.string.connect_amazon_store)) },
+                trailingIcon = { androidx.compose.material3.ExposedDropdownMenuDefaults.TrailingIcon(open) },
+                modifier = Modifier.fillMaxWidth().testTag(AMAZON_STORE_TAG)
+                    .menuAnchor(androidx.compose.material3.MenuAnchorType.PrimaryNotEditable),
+            )
+            ExposedDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                for (host in AmazonSites.SITES.keys) androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(AmazonSites.label(host, locale)) }, onClick = { open = false; onPick(host) },
+                )
+            }
+        }
+        Text(stringResource(R.string.connect_amazon_store_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

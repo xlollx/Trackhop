@@ -4363,4 +4363,6 @@
     <string name="synology_write_warning_title">Zapis do Synology jest eksperymentalny</string>
     <string name="synology_write_warning_body">Zapis playlist do Synology Audio Station jest eksperymentalny: korzysta z interfejsu, którego Synology nie dokumentuje. Najpierw wypróbuj go na playliście testowej: błędny zapis może zduplikować lub przetasować utwory.</string>
     <string name="synology_write_understand">Rozumiem</string>
+    <string name="connect_amazon_store">Sklep Amazon</string>
+    <string name="connect_amazon_store_hint">Sklep Amazon, do którego należy Twoje konto (konta amazon.co.jp są oddzielne od amazon.com)</string>
 </resources>

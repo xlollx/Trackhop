@@ -4361,4 +4361,6 @@
     <string name="synology_write_warning_title">Запись в Synology экспериментальна</string>
     <string name="synology_write_warning_body">Запись плейлистов в Synology Audio Station экспериментальна: используется интерфейс, который Synology не документирует. Сначала попробуйте на тестовом плейлисте: неудачная запись может продублировать или перемешать песни.</string>
     <string name="synology_write_understand">Понятно</string>
+    <string name="connect_amazon_store">Магазин Amazon</string>
+    <string name="connect_amazon_store_hint">Магазин Amazon, к которому относится ваш аккаунт (аккаунты amazon.co.jp отделены от amazon.com)</string>
 </resources>

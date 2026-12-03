@@ -233,9 +233,10 @@ object BridgePlugin {
     }
 
     /** Opens a connector's sign-in: the built-in screen, or the plugin's through its action; for an extra account, with its slot. */
-    fun startLogin(ctx: Context, action: String, slot: String = "") {
+    fun startLogin(ctx: Context, action: String, slot: String = "", extras: Map<String, String> = emptyMap()) {
         val intent = BuiltIn.loginIntent(ctx, action, slot) ?: Intent(action).setPackage(packageName(ctx) ?: return)
         if (slot.isNotEmpty()) intent.putExtra(EXTRA_SLOT, slot)
+        extras.forEach { (k, v) -> intent.putExtra(k, v) }
         ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
@@ -244,5 +245,5 @@ object BridgePlugin {
     fun packageName(env: Env): String? = packageName(env.android)
     fun call(env: Env, method: String, arg: String? = null, extras: Bundle? = null): Bundle? = call(env.android, method, arg, extras)
     fun call(env: Env, method: String, arg: String?, extras: Bundle?, slot: String): Bundle? = call(env.android, method, arg, extras, slot)
-    fun startLogin(env: Env, action: String, slot: String = "") = startLogin(env.android, action, slot)
+    fun startLogin(env: Env, action: String, slot: String = "", extras: Map<String, String> = emptyMap()) = startLogin(env.android, action, slot, extras)
 }

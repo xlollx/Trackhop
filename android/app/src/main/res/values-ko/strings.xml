@@ -3979,4 +3979,6 @@
     <string name="synology_write_warning_title">Synology에 쓰기는 실험적이에요</string>
     <string name="synology_write_warning_body">Synology Audio Station에 플레이리스트를 쓰는 기능은 실험적이에요. Synology가 문서화하지 않은 인터페이스를 사용해요. 먼저 테스트용 플레이리스트로 시험해 보세요. 잘못 쓰면 곡이 중복되거나 순서가 바뀔 수 있어요.</string>
     <string name="synology_write_understand">이해했어요</string>
+    <string name="connect_amazon_store">Amazon 스토어</string>
+    <string name="connect_amazon_store_hint">계정이 속한 Amazon 스토어 (amazon.co.jp 계정은 amazon.com과 별개입니다)</string>
 </resources>

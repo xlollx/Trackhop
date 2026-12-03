@@ -4115,4 +4115,6 @@
     <string name="synology_write_warning_title">Escribir en Synology es experimental</string>
     <string name="synology_write_warning_body">Escribir playlists en Synology Audio Station es experimental: usa una interfaz que Synology no documenta. Pruébalo primero con una playlist de prueba: una escritura errónea podría duplicar o reordenar canciones.</string>
     <string name="synology_write_understand">Lo entiendo</string>
+    <string name="connect_amazon_store">Tienda de Amazon</string>
+    <string name="connect_amazon_store_hint">La tienda de Amazon a la que pertenece tu cuenta (las cuentas de amazon.co.jp son independientes de amazon.com)</string>
 </resources>

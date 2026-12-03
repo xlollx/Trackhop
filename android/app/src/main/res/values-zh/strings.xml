@@ -3980,4 +3980,6 @@
     <string name="synology_write_warning_title">写入 Synology 是实验性的</string>
     <string name="synology_write_warning_body">向 Synology Audio Station 写入歌单是实验性的：它使用 Synology 未公开文档的接口。请先用测试歌单试一试：错误的写入可能导致歌曲重复或顺序被打乱。</string>
     <string name="synology_write_understand">我明白了</string>
+    <string name="connect_amazon_store">亚马逊站点</string>
+    <string name="connect_amazon_store_hint">您的账户所属的亚马逊站点（amazon.co.jp 账户与 amazon.com 相互独立）</string>
 </resources>
