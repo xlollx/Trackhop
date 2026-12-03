@@ -419,40 +419,40 @@ ul.press .press-kind.article { background: #3a3d44; }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; } }
 
 /* A vinyl in the background, very faint: concentric grooves around an off-centre point, a soft two-lobed
-   sheen and a centre label, all gradients (no image). It fades out well before the text. */
-:root { --groove: rgba(21, 23, 27, .05); --sheen: rgba(255, 255, 255, .55); --label: rgba(163, 38, 63, .13); --label-rim: rgba(163, 38, 63, .2); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --groove: rgba(255, 255, 255, .035); --sheen: rgba(255, 255, 255, .05); --label: rgba(232, 120, 139, .09); --label-rim: rgba(232, 120, 139, .14); } }
-:root[data-theme="dark"] { --groove: rgba(255, 255, 255, .035); --sheen: rgba(255, 255, 255, .05); --label: rgba(232, 120, 139, .09); --label-rim: rgba(232, 120, 139, .14); }
+   sheen and a printed centre label (an SVG). It fades out well before the text. */
+:root { --groove: rgba(21, 23, 27, .05); --sheen: rgba(255, 255, 255, .55); --label-img: url("vinyl-label-light.svg"); --disc: rgba(120, 126, 136, .1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --groove: rgba(255, 255, 255, .035); --sheen: rgba(255, 255, 255, .05); --label-img: url("vinyl-label-dark.svg"); --disc: transparent; } }
+:root[data-theme="dark"] { --groove: rgba(255, 255, 255, .035); --sheen: rgba(255, 255, 255, .05); --label-img: url("vinyl-label-dark.svg"); --disc: transparent; }
 body { position: relative; }
 /* ::before = the grooves, ::after = the sheen, a separate layer so it can turn on its own (transform only). */
 body::before, body::after, .hero::before, .hero::after {
   content: ""; position: absolute; z-index: 0; pointer-events: none; inset: 0;
-  --cx: 88%; --cy: 220px;
+  --cx: 88%; --cy: 220px; --lx: calc(88% + 76px); --ly: 120px;
   -webkit-mask-image: radial-gradient(circle at var(--cx) var(--cy), #000 0 300px, transparent 560px);
   mask-image: radial-gradient(circle at var(--cx) var(--cy), #000 0 300px, transparent 560px);
 }
 body::before, .hero::before { background: repeating-radial-gradient(circle at var(--cx) var(--cy), var(--groove) 0 1px, transparent 1px 7px); }
 /* The grooves stop short of the centre: a smooth run-out band, then the label. */
 body::before, .hero::before {
-  -webkit-mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent 0 84px, #000 85px 300px, transparent 560px);
-  mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent 0 84px, #000 85px 300px, transparent 560px);
+  -webkit-mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent 0 124px, #000 125px 300px, transparent 560px);
+  mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent 0 124px, #000 125px 300px, transparent 560px);
 }
-/* The label turns with the light: spindle hole, a printed ring and a small mark that shows the turn. */
+/* The label (an SVG with the usual print: label name, side, speed, catalogue number) turns with the light.
+   A background position in % aligns the image's own point, so --lx/--ly put the 200px label's centre on
+   --cx/--cy: x = cx + (cx as a fraction × 200px − 100px). */
 body::after, .hero::after {
   background:
-    radial-gradient(circle at var(--cx) var(--cy), var(--hole, var(--bg)) 0 4px, var(--label-rim) 4.5px 5.5px, transparent 6px),
-    radial-gradient(circle 3px at var(--cx) calc(var(--cy) - 47px), var(--label-rim) 0 2.5px, transparent 3px),
-    radial-gradient(circle at var(--cx) var(--cy), transparent 0 37px, var(--label-rim) 37.5px 38.5px, transparent 39px),
-    radial-gradient(circle at var(--cx) var(--cy), var(--label) 0 58px, var(--label-rim) 58.5px 60px, transparent 60.5px),
-    conic-gradient(from 25deg at var(--cx) var(--cy), transparent 0 6%, var(--sheen) 12%, transparent 19% 50%, var(--sheen) 62%, transparent 69%);
+    var(--label-img) var(--lx) var(--ly) / 200px 200px no-repeat,
+    conic-gradient(from 25deg at var(--cx) var(--cy), transparent 0 6%, var(--sheen) 12%, transparent 19% 50%, var(--sheen) 62%, transparent 69%),
+    linear-gradient(var(--disc), var(--disc));
   transform-origin: var(--cx) var(--cy); transform: rotate(var(--spin, 0deg)); will-change: transform;
 }
 /* On pages without the hero the record stays fixed behind the page and the light turns as you scroll. */
 body::before, body::after { position: fixed; z-index: -1; }
-.hero { position: relative; overflow: hidden; --groove: rgba(255, 255, 255, .055); --sheen: rgba(255, 255, 255, .06); --label: rgba(232, 120, 139, .12); --label-rim: rgba(232, 120, 139, .18); --hole: var(--hero-bg); }
-.hero::before, .hero::after { --cx: 92%; --cy: 25%; }
+.hero { position: relative; overflow: hidden; --groove: rgba(255, 255, 255, .055); --sheen: rgba(255, 255, 255, .06); --label-img: url("vinyl-label-dark.svg"); --disc: transparent; }
+.hero::before, .hero::after { --cx: 92%; --cy: 25%; --lx: calc(92% + 84px); --ly: calc(25% - 50px); }
 .hero .wrap { position: relative; z-index: 1; }
-@media (max-width: 860px) { body::before, body::after, .hero::before, .hero::after { --cx: 100%; --cy: 120px; } }
+@media (max-width: 860px) { body::before, body::after, .hero::before, .hero::after { --cx: 100%; --cy: 120px; --lx: calc(100% + 100px); --ly: 20px; } }
 /* The turn follows the scroll with no script where the browser can (scroll-driven animations); a few
    lines in the layout do the same elsewhere. Nothing moves with reduced motion. */
 @keyframes record-turn { to { transform: rotate(160deg); } }
