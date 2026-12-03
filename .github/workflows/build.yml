@@ -74,14 +74,11 @@ jobs:
       DEEZER_APP_ID: ${{ vars.DEEZER_APP_ID }}
       DEEZER_REDIRECT_URL: ${{ vars.DEEZER_REDIRECT_URL }}
       GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
-      # Apple Music: JWT con scadenza (max 6 mesi), quindi sta nei Secrets non nelle Variables.
-      APPLE_DEVELOPER_TOKEN: ${{ secrets.APPLE_DEVELOPER_TOKEN }}
       LASTFM_API_KEY: ${{ vars.LASTFM_API_KEY }}
-      LASTFM_SHARED_SECRET: ${{ secrets.LASTFM_SHARED_SECRET }}
       PRIVACY_POLICY_URL: ${{ vars.PRIVACY_POLICY_URL }}
       KOFI_URL: ${{ vars.KOFI_URL }}
-      # Keystore di debug (base64) per una firma stabile dell'APK debug; facoltativo.
-      DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+      # The secrets (Apple developer token, Last.fm shared secret, debug keystore) are given only to the
+      # steps that build the debug APK (below), never to the unit tests or to the setup steps.
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -117,10 +114,16 @@ jobs:
       - name: Chiave di debug fissa (se configurata)
         # Con il secret DEBUG_KEYSTORE_BASE64 la firma dell'APK debug resta uguale tra le build,
         # cosi' gli aggiornamenti si installano sopra. Senza, vale una chiave di debug generata al volo.
-        if: ${{ env.DEBUG_KEYSTORE_BASE64 != '' }}
-        run: echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > app/debug.keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > app/debug.keystore; fi
 
       - name: Build APK debug (full flavor)
+        # Apple Music: JWT con scadenza (max 6 mesi), quindi sta nei Secrets non nelle Variables.
+        env:
+          APPLE_DEVELOPER_TOKEN: ${{ secrets.APPLE_DEVELOPER_TOKEN }}
+          LASTFM_SHARED_SECRET: ${{ secrets.LASTFM_SHARED_SECRET }}
         run: gradle assembleFullDebug --stacktrace
 
       - name: Carica l'APK come artifact
