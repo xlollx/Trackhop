@@ -4145,4 +4145,20 @@
     <string name="loopback_failed_title">Oturum açılamadı</string>
     <string name="loopback_failed_text">%1$s uygulamasına dön ve yeniden dene.</string>
     <string name="web_auth_open_browser">Tarayıcıda aç</string>
+    <string name="match_view_menu">Eşleşmeleri gör</string>
+    <string name="match_view_title">Eşleşmeler</string>
+    <string name="match_view_low">Düşük güven</string>
+    <string name="match_view_not_searched">henüz aranmadı</string>
+    <string name="match_view_how_isrc">ISRC</string>
+    <string name="match_view_how_path">Dosya yolu</string>
+    <string name="match_view_how_exact">Tam</string>
+    <string name="match_view_how_manual">Senin seçimin</string>
+    <string name="match_view_how_fuzzy">%1$d%%</string>
+    <string name="match_view_change">Eşleşmeyi değiştir…</string>
+    <string name="match_view_forget">Eşleşmeyi unut</string>
+    <string name="match_view_search_on">%1$s üzerinde ara…</string>
+    <string name="match_view_blacklist">Kara listeye ekle…</string>
+    <string name="match_view_partial">%1$s ile %2$s arasında hatırlanan tüm parçalar; başka listelerden olanlar da olabilir.</string>
+    <string name="match_view_read">Çalma listesini oku</string>
+    <string name="match_view_empty">Bu eşitlemenin parçaları hakkında henüz bir şey bilinmiyor: bir kez çalıştırın.</string>
 </resources>

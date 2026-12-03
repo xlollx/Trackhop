@@ -4152,4 +4152,20 @@
     <string name="loopback_failed_title">Sign-in did not work</string>
     <string name="loopback_failed_text">Go back to %1$s and try again.</string>
     <string name="web_auth_open_browser">Open in browser</string>
+    <string name="match_view_menu">See matches</string>
+    <string name="match_view_title">Matches</string>
+    <string name="match_view_low">Low confidence</string>
+    <string name="match_view_not_searched">not searched yet</string>
+    <string name="match_view_how_isrc">ISRC</string>
+    <string name="match_view_how_path">File path</string>
+    <string name="match_view_how_exact">Exact</string>
+    <string name="match_view_how_manual">By you</string>
+    <string name="match_view_how_fuzzy">%1$d%%</string>
+    <string name="match_view_change">Change match…</string>
+    <string name="match_view_forget">Forget match</string>
+    <string name="match_view_search_on">Search on %1$s…</string>
+    <string name="match_view_blacklist">Blacklist…</string>
+    <string name="match_view_partial">Every song remembered between %1$s and %2$s, which can include other playlists.</string>
+    <string name="match_view_read">Read the playlist</string>
+    <string name="match_view_empty">Nothing is known about this sync\'s songs yet: run it once.</string>
 </resources>

@@ -4155,4 +4155,20 @@
     <string name="loopback_failed_title">La connexion n’a pas abouti</string>
     <string name="loopback_failed_text">Reviens à %1$s et réessaie.</string>
     <string name="web_auth_open_browser">Ouvrir dans le navigateur</string>
+    <string name="match_view_menu">Voir les correspondances</string>
+    <string name="match_view_title">Correspondances</string>
+    <string name="match_view_low">Faible confiance</string>
+    <string name="match_view_not_searched">pas encore cherché</string>
+    <string name="match_view_how_isrc">ISRC</string>
+    <string name="match_view_how_path">Chemin du fichier</string>
+    <string name="match_view_how_exact">Exacte</string>
+    <string name="match_view_how_manual">Par toi</string>
+    <string name="match_view_how_fuzzy">%1$d%%</string>
+    <string name="match_view_change">Changer la correspondance…</string>
+    <string name="match_view_forget">Oublier la correspondance</string>
+    <string name="match_view_search_on">Chercher sur %1$s…</string>
+    <string name="match_view_blacklist">Mettre sur liste noire…</string>
+    <string name="match_view_partial">Tous les titres mémorisés entre %1$s et %2$s, y compris ceux d\'autres playlists.</string>
+    <string name="match_view_read">Lire la playlist</string>
+    <string name="match_view_empty">On ne sait encore rien des titres de cette synchro : lance-la une fois.</string>
 </resources>

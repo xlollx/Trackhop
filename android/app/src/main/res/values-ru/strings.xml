@@ -4401,4 +4401,20 @@
     <string name="loopback_failed_title">Не удалось войти</string>
     <string name="loopback_failed_text">Вернитесь в %1$s и попробуйте ещё раз.</string>
     <string name="web_auth_open_browser">Открыть в браузере</string>
+    <string name="match_view_menu">Показать совпадения</string>
+    <string name="match_view_title">Совпадения</string>
+    <string name="match_view_low">Низкая уверенность</string>
+    <string name="match_view_not_searched">ещё не искали</string>
+    <string name="match_view_how_isrc">ISRC</string>
+    <string name="match_view_how_path">Путь к файлу</string>
+    <string name="match_view_how_exact">Точное</string>
+    <string name="match_view_how_manual">Вручную</string>
+    <string name="match_view_how_fuzzy">%1$d%%</string>
+    <string name="match_view_change">Изменить совпадение…</string>
+    <string name="match_view_forget">Забыть совпадение</string>
+    <string name="match_view_search_on">Искать в %1$s…</string>
+    <string name="match_view_blacklist">В чёрный список…</string>
+    <string name="match_view_partial">Все треки, сохранённые между %1$s и %2$s, в том числе из других плейлистов.</string>
+    <string name="match_view_read">Прочитать плейлист</string>
+    <string name="match_view_empty">О треках этой синхронизации пока ничего не известно: запустите её один раз.</string>
 </resources>
