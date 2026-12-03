@@ -53,7 +53,10 @@ and the JDK).
    they keep going on the stored manifest)?
 4. **Where the index lives.** raw.githubusercontent.com (not the GitHub API, as decided). Pages
    or a release asset would also work; the URL is one constant.
-5. The test key of `index.sample.json.sig` is derived from a public sentence (see
+5. The signature is over exact bytes: the registry repository must mark `index.json` as `-text` in
+   `.gitattributes` (a Windows checkout with autocrlf otherwise changes its line endings; this repo
+   does it for the sample) and must never reformat the file after signing.
+6. The test key of `index.sample.json.sig` is derived from a public sentence (see
    `PluginRegistryTest.TEST_SEED`): it must never be pinned.
 
 ## 2. Sandbox

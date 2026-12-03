@@ -1,0 +1,3 @@
+# Signed bytes: a checkout must not change their line endings (Windows' autocrlf), or the signature no longer matches.
+docs/plugins/index.sample.json -text
+docs/plugins/index.sample.json.sig -text
