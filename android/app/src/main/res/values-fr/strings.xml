@@ -3894,6 +3894,10 @@
     <string name="wanted_folder_stop">Ne plus enregistrer dans ce dossier</string>
     <string name="wanted_send_server">Envoyer à mon serveur Trackhop</string>
     <string name="wanted_send_server_desc">Après chaque synchro, envoie aussi cette liste à votre serveur Trackhop, qui l\'enregistre dans son propre dossier.</string>
+    <string name="wanted_folder_phone">Enregistrer dans un dossier de ce téléphone</string>
+    <string name="wanted_sent_server">Envoyée à ton serveur Trackhop : %1$d titres. Il écrit la liste dans son dossier.</string>
+    <string name="wanted_sent_server_no_folder">Envoyée à ton serveur Trackhop : %1$d titres. Pour qu\'elle soit écrite dans un dossier, choisis-en un sur la page du serveur, Outils › Manque sur mon serveur.</string>
+    <string name="tools_wanted_lidarr_working">Recherche des artistes sur MusicBrainz pour Lidarr : cela peut prendre une minute. Le fichier est enregistré même si tu quittes cette page.</string>
     <string name="log_send_server">Envoyer à mon serveur</string>
     <string name="log_send_server_sending">Envoi…</string>
     <string name="log_send_server_done">Journal envoyé à votre serveur.</string>

@@ -3894,6 +3894,10 @@
     <string name="wanted_folder_stop">Dejar de guardar en esta carpeta</string>
     <string name="wanted_send_server">Enviar a mi servidor Trackhop</string>
     <string name="wanted_send_server_desc">Tras cada sync, envía también esta lista a tu servidor Trackhop, que la guarda en su propia carpeta.</string>
+    <string name="wanted_folder_phone">Guardar en una carpeta de este teléfono</string>
+    <string name="wanted_sent_server">Enviada a tu servidor Trackhop: %1$d canciones. Escribe la lista en su carpeta.</string>
+    <string name="wanted_sent_server_no_folder">Enviada a tu servidor Trackhop: %1$d canciones. Para que se escriba en una carpeta, elige una en la página del servidor, Herramientas › Falta en mi servidor.</string>
+    <string name="tools_wanted_lidarr_working">Buscando los artistas en MusicBrainz para Lidarr: puede tardar un minuto. El archivo se guarda aunque salgas de esta página.</string>
     <string name="log_send_server">Enviar a mi servidor</string>
     <string name="log_send_server_sending">Enviando…</string>
     <string name="log_send_server_done">Registro enviado a tu servidor.</string>

@@ -45,7 +45,6 @@ import com.xlollx.songport.R
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.data.StoreData
 import com.xlollx.songport.platform.env
-import com.xlollx.songport.sync.MusicBrainz
 import com.xlollx.songport.sync.Wanted
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -74,25 +73,28 @@ internal fun NotFoundExport(show: Boolean, onDismiss: () -> Unit, snackbar: Snac
     var name by rememberSaveable { mutableStateOf<String?>(null) }
     var saving by rememberSaveable { mutableStateOf(false) }
 
-    fun list(): List<Wanted.Want> = Wanted.list(data, { MusicBrainz.known(ctx.env, it) }, Wanted.Filter(scope = Wanted.Scope.ALL, on = on.ifEmpty { null }))
+    fun list(): List<Wanted.Want> = Wanted.list(ctx.env, data, Wanted.Filter(scope = Wanted.Scope.ALL, on = on.ifEmpty { null }))
     // A target's id ("ytm", "spotify_bridge"…) by its family's name: the web connectors' ids are no family of their own.
     fun serviceName(id: String) = providerOf(com.xlollx.songport.data.FileStore.family(id), ctx = ctx)?.displayName
         ?: com.xlollx.songport.providers.Providers.byId(id)?.displayName ?: com.xlollx.songport.ui.serviceName(id, ctx)
     val defaultName = if (on.isEmpty()) stringResource(R.string.not_found_default_name) else stringResource(R.string.not_found_default_name_on, serviceName(on))
 
     val formats = listOf(Wanted.Format.CSV, Wanted.Format.SIMPLE_CSV, Wanted.Format.M3U, Wanted.Format.TEXT, Wanted.Format.JSON, Wanted.Format.LIDARR)
+    // A Lidarr list being made (its artists looked up on MusicBrainz, up to a minute): said, and nothing else started meanwhile.
+    var working by remember { mutableStateOf<Wanted.Format?>(null) }
     val launchers = formats.associateWith { f ->
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(f.mime)) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult
             val wants = list()
+            working = f
             scope.launch {
                 try {
-                    val out = withContext(Dispatchers.IO) { f.export(ctx.env, wants).also { com.xlollx.songport.data.DocumentWrite.text(ctx, uri, it.text) } }
+                    val out = withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { exportInto(ctx, uri, f, wants) }
                     snackbar.showSnackbar(ctx.getString(R.string.tools_export_done, wants.size) +
                         if (out.leftOut > 0) " " + ctx.getString(R.string.tools_wanted_lidarr_left_out, out.leftOut) else "")
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
                     snackbar.showSnackbar(e.userMessage(ctx))
-                }
+                } finally { working = null }
             }
         }
     }
@@ -148,7 +150,7 @@ internal fun NotFoundExport(show: Boolean, onDismiss: () -> Unit, snackbar: Snac
                     Wanted.Format.LIDARR -> stringResource(R.string.tools_wanted_lidarr) to R.string.not_found_format_lidarr
                 }
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(enabled = wants.isNotEmpty(), role = Role.Button) {
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(enabled = wants.isNotEmpty() && working == null, role = Role.Button) {
                         val base = if (on.isEmpty()) "songs-not-found" else "songs-not-found-on-$on"
                         launchers.getValue(f).launch(if (f == Wanted.Format.LIDARR) "$base-lidarr.json" else if (f == Wanted.Format.SIMPLE_CSV) "$base-simple.csv" else "$base.${f.ext}")
                     },
@@ -159,6 +161,7 @@ internal fun NotFoundExport(show: Boolean, onDismiss: () -> Unit, snackbar: Snac
                 }
             }
 
+            if (working == Wanted.Format.LIDARR) Text(stringResource(R.string.tools_wanted_lidarr_working), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(stringResource(R.string.not_found_as_playlist), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
             val typed = name ?: defaultName
             OutlinedTextField(

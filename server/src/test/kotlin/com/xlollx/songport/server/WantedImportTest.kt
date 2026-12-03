@@ -69,6 +69,8 @@ class WantedImportTest {
         val r = call("/api/v1/wanted/import", "POST", """{"tracks":[${track("Hey Jude", "The Beatles")},${track("Karma Police", "Radiohead", "GBAYE9700123")},{"title":""}]}""")
         assertEquals(r.body(), 200, r.statusCode())
         assertTrue(r.body(), r.body().contains("\"kept\":2"))
+        // No folder chosen here: the app says so, rather than "written".
+        assertTrue(r.body(), r.body().contains("\"folder\":false"))
         val list = Wanted.list(env.store.data)
         assertEquals(listOf("Hey Jude", "Karma Police"), list.map { it.title }.sorted())
         assertTrue(list.first { it.title == "Karma Police" }.syncs.single().source == "app")

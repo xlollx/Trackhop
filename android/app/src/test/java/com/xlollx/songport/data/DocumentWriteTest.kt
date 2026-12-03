@@ -58,4 +58,30 @@ class DocumentWriteTest {
         assertTrue(BackupExport.needsCopy("spotify-Gym-2026-11-17.csv", inFolder, "spotify-Gym-2026-11-17.csv"))
         assertFalse("the others are not copied again", BackupExport.needsCopy("spotify-Gym-2026-11-16.csv", inFolder, "spotify-Gym-2026-11-17.csv"))
     }
+
+    // 3/12: Lidarr's list is made after the picker made the file (its artists looked up for up to a minute).
+
+    @Test fun aListMadeAfterThePickerIsWrittenWhole() = kotlinx.coroutines.runBlocking {
+        val out = ByteArrayOutputStream()
+        var discarded = false
+        DocumentWrite.made({ out }, { discarded = true }, words) { "[{\"MusicBrainzId\":\"x\"}]" }
+        assertEquals("[{\"MusicBrainzId\":\"x\"}]", out.toString())
+        assertFalse(discarded)
+    }
+
+    @Test fun aListThatFailsLeavesNoEmptyFileAndSaysWhy() = kotlinx.coroutines.runBlocking {
+        var opened = false
+        var discarded = false
+        val e = runCatching { DocumentWrite.made({ opened = true; ByteArrayOutputStream() }, { discarded = true }, words) { throw IOException("MusicBrainz is not answering") } }.exceptionOrNull()
+        assertEquals("its own words reach the screen", "MusicBrainz is not answering", e?.message)
+        assertTrue("the empty file the picker made is removed", discarded)
+        assertFalse(opened)
+    }
+
+    @Test fun aListStoppedHalfWayLeavesNoEmptyFile() = kotlinx.coroutines.runBlocking {
+        var discarded = false
+        val e = runCatching { DocumentWrite.made({ ByteArrayOutputStream() }, { discarded = true }, words) { throw kotlinx.coroutines.CancellationException("page left") } }.exceptionOrNull()
+        assertTrue("$e", e is kotlinx.coroutines.CancellationException)
+        assertTrue(discarded)
+    }
 }

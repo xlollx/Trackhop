@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.platform.env
-import com.xlollx.songport.sync.MusicBrainz
 import com.xlollx.songport.sync.BackupExport
 import com.xlollx.songport.sync.Wanted
 import com.xlollx.songport.sync.WantedBuy
@@ -76,7 +75,8 @@ fun WantedCard(snackbar: SnackbarHostState, onlySync: String? = null, onAllSyncs
     var byAlbum by rememberSaveable { mutableStateOf(false) }
     var showGot by rememberSaveable { mutableStateOf(false) }
     var showFolder by rememberSaveable { mutableStateOf(false) }
-    val list = remember(data, showGot, onlySync) { Wanted.list(data, { MusicBrainz.known(ctx.env, it) }, Wanted.Filter(sync = onlySync, withGot = showGot)) }
+    // With what this device looked up since each entry was first seen: ISRCs, albums, MusicBrainz ids.
+    val list = remember(data, showGot, onlySync) { Wanted.list(ctx.env, data, Wanted.Filter(sync = onlySync, withGot = showGot)) }
     // The chip adds only what was ticked as got: with none ticked it would change nothing, so it is off and says how many.
     val gotCount = remember(data) { Wanted.list(data, { null }, Wanted.Filter(withGot = true)).count { it.got } }
     val hasServer = data.syncs.any { Wanted.isServer(it.target.provider) }
@@ -92,16 +92,34 @@ fun WantedCard(snackbar: SnackbarHostState, onlySync: String? = null, onAllSyncs
     val launchers = formats.associateWith { f ->
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(f.mime)) { uri ->
             val wants = list.filter { !it.got }
-            if (uri != null) scope.launch {
+            if (uri == null) pending = null else scope.launch {
                 try {
-                    val out = withContext(Dispatchers.IO) { f.export(ctx.env, wants).also { com.xlollx.songport.data.DocumentWrite.text(ctx, uri, it.text) } }
+                    // Lidarr's artists are looked up for up to a minute: the file is written even if the
+                    // page is left meanwhile, and a failure takes the empty file the picker made away.
+                    val out = withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { exportInto(ctx, uri, f, wants) }
                     snackbar.showSnackbar(ctx.getString(R.string.tools_export_done, wants.size) +
                         if (out.leftOut > 0) " " + ctx.getString(R.string.tools_wanted_lidarr_left_out, out.leftOut) else "")
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
                     snackbar.showSnackbar(e.userMessage(ctx))
-                }
+                } finally { pending = null }
             }
-            pending = null
+        }
+    }
+    // "Send this list to a folder on your server": to the Trackhop server, which writes it into its folder.
+    var sending by remember { mutableStateOf(false) }
+    var askLink by rememberSaveable { mutableStateOf(false) }
+    var linkOpen by rememberSaveable { mutableStateOf(false) }
+    if (linkOpen) ServerLocksDialog(null, onDismiss = { linkOpen = false }) { linkOpen = false; if (it != null) askLink = false }
+    fun sendToServer() {
+        sending = true
+        scope.launch {
+            try {
+                val r = withContext(Dispatchers.IO) { com.xlollx.songport.sync.WantedToServer.sendNow(ctx.env, store.data) }
+                if (r == null) { askLink = true; return@launch }
+                // Sent once by hand: the server's copy follows every sync from now on.
+                if (r is com.xlollx.songport.sync.WantedToServer.Result.Sent) store.updateSettings { it.copy(wantedSendToServer = true) }
+                snackbar.showSnackbar(sentText(ctx, r))
+            } finally { sending = false }
         }
     }
 
@@ -158,9 +176,21 @@ fun WantedCard(snackbar: SnackbarHostState, onlySync: String? = null, onAllSyncs
                     }
                 }
             }
-            // Same level as the export: where the list can go on its own (the folder section below, "Send to my Trackhop server" in it when set up).
-            TextButton(onClick = { showFolder = !showFolder }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp)) { Text(stringResource(R.string.wanted_folder_pointer)) }
+            if (pending == Wanted.Format.LIDARR) Text(stringResource(R.string.tools_wanted_lidarr_working), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // Same level as the export: the list sent to the Trackhop server ("Coordinate with my server"),
+            // which writes it into its folder; with no server linked, said so and offered, never a phone folder instead.
+            TextButton(
+                onClick = { if (com.xlollx.songport.sync.ServerLink.isOn(ctx)) sendToServer() else askLink = true },
+                enabled = !sending && open > 0,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
+            ) { Text(stringResource(R.string.wanted_folder_pointer)) }
             Text(stringResource(R.string.wanted_folder_pointer_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (askLink) {
+                Text(stringResource(R.string.server_err_off, stringResource(R.string.server_locks_title)), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
+                TextButton(onClick = { linkOpen = true }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp)) { Text(stringResource(R.string.server_locks_title)) }
+            }
+            // The phone's own folder (the system's picker), apart.
+            TextButton(onClick = { showFolder = !showFolder }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp)) { Text(stringResource(R.string.wanted_folder_phone)) }
             if (showFolder || data.settings.wantedFolder.isNotBlank()) { Spacer(Modifier.height(8.dp)); WantedFolderSection() }
             val locale = remember { java.util.Locale.getDefault().let { WantedBuy.qobuzLocale(it.language, it.country) } }
             val shown = list.take(SHOWN)
@@ -178,6 +208,25 @@ fun WantedCard(snackbar: SnackbarHostState, onlySync: String? = null, onAllSyncs
             } else shown.forEach { w -> WantedRow(w, withAlbum = true, locale = locale) { got -> mark(listOf(w.id), got) } }
             if (list.size > SHOWN) Text(stringResource(R.string.preview_more, list.size - SHOWN), style = MaterialTheme.typography.bodySmall)
         }
+    }
+}
+
+/** A file of [wants] in [f] saved into [uri] whole (see DocumentWrite.made); what it says of Lidarr's artists left out. */
+internal suspend fun exportInto(ctx: android.content.Context, uri: android.net.Uri, f: Wanted.Format, wants: List<Wanted.Want>): Wanted.Export {
+    var out: Wanted.Export? = null
+    com.xlollx.songport.data.DocumentWrite.made(ctx, uri) { f.export(ctx.env, wants).also { out = it }.text }
+    return out!!
+}
+
+/** What a send of the list to the Trackhop server did, in words for the person. */
+internal fun sentText(ctx: android.content.Context, r: com.xlollx.songport.sync.WantedToServer.Result): String = when (r) {
+    is com.xlollx.songport.sync.WantedToServer.Result.Sent ->
+        if (r.folder == false) ctx.getString(R.string.wanted_sent_server_no_folder, r.kept) else ctx.getString(R.string.wanted_sent_server, r.kept)
+    is com.xlollx.songport.sync.WantedToServer.Result.Failed -> when (r.kind) {
+        com.xlollx.songport.sync.WantedToServer.Kind.UNREACHABLE -> ctx.getString(R.string.server_err_unreachable)
+        com.xlollx.songport.sync.WantedToServer.Kind.TOKEN -> ctx.getString(R.string.server_err_token, ctx.getString(R.string.server_locks_title))
+        com.xlollx.songport.sync.WantedToServer.Kind.OLD -> ctx.getString(R.string.server_locks_old)
+        com.xlollx.songport.sync.WantedToServer.Kind.OTHER -> ctx.getString(R.string.server_locks_refused, r.why)
     }
 }
 

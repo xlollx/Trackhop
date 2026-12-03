@@ -3,7 +3,6 @@ package com.xlollx.songport.server
 import com.sun.net.httpserver.HttpExchange
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
-import com.xlollx.songport.sync.MusicBrainz
 import com.xlollx.songport.sync.Wanted
 import com.xlollx.songport.sync.WantedBuy
 import com.xlollx.songport.sync.WantedFolder
@@ -26,7 +25,7 @@ import java.time.ZoneId
 internal fun Web.wantedList(query: Map<String, String>, withGot: Boolean): List<Wanted.Want> {
     val since = query["since"]?.takeIf { it.isNotBlank() }?.let { Wanted.parseSince(it) ?: throw IllegalArgumentException("\"since\" is a date (2026-11-01), a span back (24h, 7d, 2w) or epoch milliseconds.") } ?: 0
     val scope = Wanted.Scope.of(query["scope"]) ?: throw IllegalArgumentException("\"scope\" is servers (the default: Missing on my server) or all (the songs not found on every service).")
-    return Wanted.list(env.store.data, { MusicBrainz.known(env, it) }, Wanted.Filter(query["sync"], query["service"], since, withGot, scope, query["on"]))
+    return Wanted.list(env, env.store.data, Wanted.Filter(query["sync"], query["service"], since, withGot, scope, query["on"]))
 }
 
 /**
@@ -89,7 +88,9 @@ internal fun Web.apiWanted(ex: HttpExchange, method: String, rest: List<String>,
             val origin = Wanted.originOf(b.text("device"))
             val kept = Wanted.importFrom(env.store, origin, tracks)
             WantedFolderServer.run(env)
-            json(200, buildJsonObject { put("origin", origin); put("received", arr.size); put("kept", kept) })
+            // Whether it goes into a folder here: the app says where it went, or that one is to be chosen on this page.
+            val folder = env.store.data.settings.wantedFolder.isNotBlank() && env.may(Permissions.FOLDERS)
+            json(200, buildJsonObject { put("origin", origin); put("received", arr.size); put("kept", kept); put("folder", folder) })
         }
         rest == listOf("wanted", "got") && method == "POST" -> {
             val b = apiJson(ex) ?: return true.also { error(400, "Send JSON: {\"ids\": [...], \"got\": true}.") }
@@ -230,7 +231,7 @@ internal fun Web.notFoundPage(r: Web.Req) {
     }
     val services = Wanted.missingOn(env.store.data)
     val on = r.query["on"].orEmpty().takeIf { s -> services.any { it.first == s } }.orEmpty()
-    val list = Wanted.list(env.store.data, { MusicBrainz.known(env, it) }, Wanted.Filter(scope = Wanted.Scope.ALL, on = on.ifEmpty { null }))
+    val list = Wanted.list(env, env.store.data, Wanted.Filter(scope = Wanted.Scope.ALL, on = on.ifEmpty { null }))
     fun label(id: String) = Providers.all().firstOrNull { it.serviceId == id }?.displayName ?: id
     r.query["format"]?.let { f ->
         val format = Wanted.Format.of(f) ?: Wanted.Format.CSV
