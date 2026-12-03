@@ -20,7 +20,7 @@ From the [download table](desktop#install):
 
 | Package | How |
 |---|---|
-| `.deb` (Debian, Ubuntu, Mint, Pop!_OS…) | `sudo apt install ./Trackhop-Desktop-v…-linux.deb`, then *Trackhop* in the menu |
+| `.deb` (Debian, Ubuntu, Mint, Pop!_OS…) | `sudo apt install ./Trackhop-Desktop-v…-linux.deb`, then *Trackhop* in the menu; `trackhop` in a terminal is its [command line](cli) |
 | `-linux-arm64.deb` (Raspberry Pi 4/5 with 64-bit Raspberry Pi OS, ARM laptops) | `sudo apt install ./Trackhop-Desktop-v…-linux-arm64.deb`, then *Trackhop* in the menu |
 | Flatpak (any distribution) | `flatpak install --user Trackhop-Desktop-v…-linux.flatpak` (built from source, as Flathub does) |
 | `.tar.gz` (any x86-64 distribution; `-linux-arm64.tar.gz` on ARM) | unpack and run `Trackhop/bin/Trackhop` |

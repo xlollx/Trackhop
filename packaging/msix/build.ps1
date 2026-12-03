@@ -26,6 +26,8 @@ if (-not (Test-Path (Join-Path $image 'Trackhop.exe'))) { throw "No app image at
 $stage = Join-Path ([IO.Path]::GetTempPath()) "trackhop-msix-$PID"
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 Copy-Item $image $stage -Recurse
+# The command line's console launcher: AppxManifest.xml's `trackhop` alias points at it.
+if (-not (Test-Path (Join-Path $stage 'trackhop-cli.exe'))) { throw 'No trackhop-cli.exe in the app image (package.sh --add-launcher)' }
 
 # The start with the computer (AppxManifest.xml's startup task): the same launcher under another
 # name reads app/<name>.cfg, here Trackhop's settings plus the argument that keeps the window closed.

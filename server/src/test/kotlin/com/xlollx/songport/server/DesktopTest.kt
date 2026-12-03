@@ -29,6 +29,22 @@ class DesktopTest {
         assertFalse(Autostart.storePackage("/opt/trackhop/bin/Trackhop"))
     }
 
+    @Test fun theCommandLineJoinsTheUsersPathOnce() {
+        val reg = "\r\nHKEY_CURRENT_USER\\Environment\r\n    Path    REG_EXPAND_SZ    C:\\a;%USERPROFILE%\\bin\r\n\r\n"
+        val path = CommandLinePath.parse(reg)
+        assertEquals("C:\\a;%USERPROFILE%\\bin", path)
+        assertEquals("", CommandLinePath.parse("ERROR: The system was unable to find the specified registry key or value."))
+        val dir = "C:\\Users\\me\\AppData\\Local\\Trackhop"
+        val added = CommandLinePath.with(path, dir, true)
+        assertEquals("$path;$dir", added)
+        assertTrue(CommandLinePath.contains(added, dir.lowercase() + "\\"))
+        assertEquals(1, CommandLinePath.with(added, dir, true).split(';').count { it == dir })
+        assertEquals(path, CommandLinePath.with(added, dir, false))
+        assertEquals(dir, CommandLinePath.with("", dir, true))
+        assertTrue(CommandLinePath.managed("C:\\Users\\me\\scoop\\apps\\trackhop\\current\\Trackhop.exe"))
+        assertFalse(CommandLinePath.managed("C:\\Users\\me\\AppData\\Local\\Trackhop\\Trackhop.exe"))
+    }
+
     @Test fun theStorePackageOffersOnlyTheOfficialConnections() {
         installServerConnectors(officialOnly = true)
         val ids = com.xlollx.songport.providers.Providers.services().map { it.id }

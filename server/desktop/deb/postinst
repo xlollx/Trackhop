@@ -18,6 +18,13 @@ case "$1" in
 DESKTOP_COMMANDS_INSTALL
         ) || true
 LAUNCHER_AS_SERVICE_COMMANDS_INSTALL
+        # The command line on the PATH: `trackhop` (the name in the other stores) and `trackhop-cli`
+        # (the same file in the .tar.gz and the .msi). Never over a file that is not ours.
+        for name in trackhop trackhop-cli; do
+            if [ ! -e "/usr/bin/$name" ] || [ -L "/usr/bin/$name" ]; then
+                ln -sf /opt/trackhop/bin/trackhop-cli "/usr/bin/$name" || true
+            fi
+        done
     ;;
 
     abort-upgrade|abort-remove|abort-deconfigure)
