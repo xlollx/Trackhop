@@ -3606,6 +3606,8 @@
     <string name="card_compat_your_name">Adın</string>
     <string name="card_compat_their_name">Onun adı</string>
     <string name="card_compat_names_note">İsteğe bağlı. Adlar bu telefonda kalır: yalnızca görselde yer alır.</string>
+    <string name="editor_copy_cover">Kapağı kopyala</string>
+    <string name="editor_copy_cover_desc">Kaynak çalma listesinin görseli, senkronizasyon listeyi oluştururken ve kaynak değiştirdiğinde %1$s üzerine konur.</string>
     <string name="editor_copy_ratings">Yıldız puanlarını kopyala</string>
     <string name="editor_copy_ratings_desc">iTunes\'ta puanlanan şarkılar ve albümler %1$s üzerinde de aynı yıldızları alır. Puanlanmamış olanlar olduğu gibi kalır.</string>
     <string name="editor_copy_computed_ratings">Albümden türetilen yıldızları da kopyala</string>

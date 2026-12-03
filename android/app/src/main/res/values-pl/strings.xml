@@ -3826,6 +3826,8 @@
     <string name="card_compat_your_name">Twoje imię</string>
     <string name="card_compat_their_name">Imię drugiej osoby</string>
     <string name="card_compat_names_note">Opcjonalnie. Imiona zostają na tym telefonie: pojawiają się tylko na obrazku.</string>
+    <string name="editor_copy_cover">Kopiuj okładkę</string>
+    <string name="editor_copy_cover_desc">Obraz playlisty źródłowej trafia na %1$s przy tworzeniu playlisty i gdy źródło go zmieni.</string>
     <string name="editor_copy_ratings">Kopiuj oceny w gwiazdkach</string>
     <string name="editor_copy_ratings_desc">Utwory i albumy ocenione w iTunes otrzymają te same gwiazdki w %1$s. Nieocenione pozostaną bez zmian.</string>
     <string name="editor_copy_computed_ratings">Kopiuj też gwiazdki wyliczone z albumu</string>

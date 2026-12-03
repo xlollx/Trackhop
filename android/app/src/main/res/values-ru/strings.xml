@@ -3824,6 +3824,8 @@
     <string name="card_compat_your_name">Ваше имя</string>
     <string name="card_compat_their_name">Имя другого человека</string>
     <string name="card_compat_names_note">Необязательно. Имена остаются на этом телефоне и появляются только на картинке.</string>
+    <string name="editor_copy_cover">Копировать обложку</string>
+    <string name="editor_copy_cover_desc">Обложка исходного плейлиста ставится на %1$s при создании плейлиста и когда источник её меняет.</string>
     <string name="editor_copy_ratings">Копировать оценки в звёздах</string>
     <string name="editor_copy_ratings_desc">Песни и альбомы, оценённые в iTunes, получат те же звёзды в %1$s. Песни и альбомы без оценки останутся как есть.</string>
     <string name="editor_copy_computed_ratings">Копировать и звёзды, взятые из альбома</string>

@@ -137,7 +137,8 @@ internal fun Web.linked(job: SyncJob, b: JsonObject): SyncJob {
 
 /** [job] with "copyRatings" and "copyComputedRatings" (true/false) from [b], when it says them; the second needs the first. */
 private fun ratings(job: SyncJob, b: JsonObject): SyncJob {
-    var j = b.flag("copyRatings")?.let { job.copy(copyRatings = it, copyComputedRatings = job.copyComputedRatings && it) } ?: job
+    var j = b.flag("copyCover")?.let { job.copy(copyCover = it) } ?: job
+    j = b.flag("copyRatings")?.let { j.copy(copyRatings = it, copyComputedRatings = j.copyComputedRatings && it) } ?: j
     b.flag("copyComputedRatings")?.let { on ->
         if (on && !j.copyRatings && b.flag("copyRatings") == null) throw IllegalArgumentException("copyComputedRatings goes with copyRatings: send \"copyRatings\": true too.")
         j = j.copy(copyComputedRatings = on && j.copyRatings)

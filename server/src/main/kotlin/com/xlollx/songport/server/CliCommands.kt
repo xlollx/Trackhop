@@ -594,6 +594,9 @@ internal class CliCommands(
         o.value("use-schedule")?.let { put("savedSchedule", if (it == "none") kotlinx.serialization.json.JsonNull else JsonPrimitive(it)) }
         if (o.has("keep-order")) put("keepOrder", true)
         if (o.has("no-keep-order")) put("keepOrder", false)
+        if (o.has("copy-cover") && o.has("no-copy-cover")) throw Cli.Failure(2, "--copy-cover or --no-copy-cover, not both")
+        if (o.has("copy-cover")) put("copyCover", true)
+        if (o.has("no-copy-cover")) put("copyCover", false)
         // Star ratings (a playlist file towards a server that takes them); album-derived ones only with them (#80).
         for (flag in listOf("copy-ratings", "copy-computed-ratings")) if (o.has(flag) && o.has("no-$flag")) throw Cli.Failure(2, "--$flag or --no-$flag, not both")
         if (o.has("copy-ratings") || o.has("copy-computed-ratings")) put("copyRatings", true)

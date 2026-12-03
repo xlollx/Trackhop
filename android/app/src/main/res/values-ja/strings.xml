@@ -3500,6 +3500,8 @@
     <string name="card_compat_your_name">あなたの名前</string>
     <string name="card_compat_their_name">相手の名前</string>
     <string name="card_compat_names_note">任意です。名前はこの端末に保存され、画像にだけ表示されます。</string>
+    <string name="editor_copy_cover">カバーをコピー</string>
+    <string name="editor_copy_cover_desc">同期がプレイリストを作成するとき、およびコピー元がカバーを変更したときに、コピー元のカバー画像を %1$s に設定します。</string>
     <string name="editor_copy_ratings">星の評価をコピー</string>
     <string name="editor_copy_ratings_desc">iTunes で評価した曲とアルバムには、%1$s でも同じ星が付きます。評価のないものはそのままです。</string>
     <string name="editor_copy_computed_ratings">アルバムから算出された星もコピー</string>
