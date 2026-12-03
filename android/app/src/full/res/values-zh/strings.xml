@@ -7,4 +7,6 @@
     <string name="setlists_browse">浏览 setlist.fm</string>
     <string name="setlists_browse_hint">setlist.fm 官方网站。打开一场演出，然后把它做成歌单。</string>
     <string name="setlists_browse_unread">此页面还没有歌曲。请等待加载完成，或打开一场有歌单的演出。</string>
+    <!-- 2.4: the built-in app plugin in Settings › Plugin catalogue (GitHub and F-Droid only). -->
+    <string name="plugins_bridge_builtin">应用插件 · 其连接器已内置于此版本</string>
 </resources>

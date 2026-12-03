@@ -7,4 +7,6 @@
     <string name="setlists_browse_unread">На этой странице пока нет песен. Дождитесь загрузки или откройте концерт с сет-листом.</string>
     <string name="security_fact_2">Trackhop хранит только отзываемые токены доступа и, для веб-коннекторов, сессию сервиса; всё зашифровано с помощью Android Keystore.</string>
     <string name="onboarding_security">Вы входите на собственной странице каждого сервиса. Trackhop хранит на этом телефоне только зашифрованный отзываемый токен или веб-сессию, и у него нет собственного сервера.</string>
+    <!-- 2.4: the built-in app plugin in Settings › Plugin catalogue (GitHub and F-Droid only). -->
+    <string name="plugins_bridge_builtin">Плагин-приложение · его коннекторы уже встроены в эту версию</string>
 </resources>

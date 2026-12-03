@@ -7,4 +7,6 @@
     <string name="setlists_browse">setlist.fm durchsuchen</string>
     <string name="setlists_browse_hint">Die Website von setlist.fm. Öffne ein Konzert und mach daraus eine Playlist.</string>
     <string name="setlists_browse_unread">Noch keine Songs auf dieser Seite. Warte, bis sie geladen ist, oder öffne ein Konzert mit Setlist.</string>
+    <!-- 2.4: the built-in app plugin in Settings › Plugin catalogue (GitHub and F-Droid only). -->
+    <string name="plugins_bridge_builtin">App-Plugin · seine Connectors sind in dieser Version bereits enthalten</string>
 </resources>

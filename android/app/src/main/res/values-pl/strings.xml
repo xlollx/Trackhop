@@ -4380,4 +4380,17 @@
     <string name="blacklist_artist">Dodaj wykonawcę do listy blokad</string>
     <string name="blacklist_added">%1$s: dodano do listy blokad</string>
     <string name="blacklist_skipped">Na liście blokad: nie zostanie dodany</string>
+    <!-- 2.4: the plugin catalogue (Settings) and a plugin's connector. -->
+    <string name="provider_note_plugin">Z wtyczki z rejestru wtyczek Trackhop: tylko do odczytu, dostarczana przez serwer jej autora.</string>
+    <string name="plugins_catalog_title">Katalog wtyczek</string>
+    <string name="plugins_catalog_desc">Wtyczki webowe dodają źródła udostępniane przez ich autorów. Wyświetlane są tylko wtyczki z rejestru wtyczek Trackhop, a wtyczka dostaje tylko to, co jest napisane w jej wierszu: nigdy twoich logowań ani kluczy.</string>
+    <string name="plugins_catalog_empty">W katalogu nie ma jeszcze żadnej wtyczki.</string>
+    <string name="plugins_catalog_error">Nie udało się wczytać katalogu. Spróbuj później.</string>
+    <string name="plugins_refresh">Odśwież katalog</string>
+    <string name="plugins_install">Zainstaluj</string>
+    <string name="plugins_talks_to">Łączy się tylko z %1$s</string>
+    <string name="plugins_sends_metadata">Otrzymuje tytuł, wykonawców, album, czas trwania i ISRC wyszukiwanych tam utworów.</string>
+    <string name="plugins_state_review">Wyłączona: jej aktualizacja łączy się z kolejnymi serwerami. Włącz ją, aby to zaakceptować.</string>
+    <string name="plugins_state_delisted">Nie ma jej już w rejestrze: nieużywana.</string>
+    <string name="plugins_needs_version">Wymaga Trackhop %1$s lub nowszego</string>
 </resources>

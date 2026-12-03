@@ -4124,4 +4124,17 @@
     <string name="blacklist_artist">Metti l\'artista in blacklist</string>
     <string name="blacklist_added">%1$s: messo in blacklist</string>
     <string name="blacklist_skipped">In blacklist: non aggiunto</string>
+    <!-- 2.4: the plugin catalogue (Settings) and a plugin's connector. -->
+    <string name="provider_note_plugin">Da un plugin del registro dei plugin di Trackhop: solo lettura, servito dal server del suo autore.</string>
+    <string name="plugins_catalog_title">Catalogo dei plugin</string>
+    <string name="plugins_catalog_desc">I plugin web aggiungono fonti servite dai loro autori. Sono elencati solo i plugin del registro dei plugin di Trackhop, e un plugin riceve solo ciò che dice la sua riga: mai i tuoi accessi o le tue chiavi.</string>
+    <string name="plugins_catalog_empty">Ancora nessun plugin nel catalogo.</string>
+    <string name="plugins_catalog_error">Impossibile caricare il catalogo. Riprova più tardi.</string>
+    <string name="plugins_refresh">Aggiorna il catalogo</string>
+    <string name="plugins_install">Installa</string>
+    <string name="plugins_talks_to">Comunica solo con %1$s</string>
+    <string name="plugins_sends_metadata">Riceve titolo, artisti, album, durata e ISRC dei brani cercati lì.</string>
+    <string name="plugins_state_review">Spento: il suo aggiornamento raggiunge altri server. Accendilo per accettare.</string>
+    <string name="plugins_state_delisted">Non è più nel registro: non viene usato.</string>
+    <string name="plugins_needs_version">Serve Trackhop %1$s o successivo</string>
 </resources>

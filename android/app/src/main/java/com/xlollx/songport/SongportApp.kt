@@ -3,6 +3,7 @@ package com.xlollx.songport
 import com.xlollx.songport.providers.*
 import android.app.Application
 import com.xlollx.songport.sync.Scheduler
+import kotlinx.coroutines.launch
 
 /** The notice shown when the saved syncs could not be read at the start. */
 private const val STORE_NOTICE_ID = 4290
@@ -24,6 +25,14 @@ class SongportApp : Application() {
         com.xlollx.songport.ai.ArtistMixSource.userAgent = "Trackhop/${BuildConfig.VERSION_NAME} ( https://trackhop.org )"
         com.xlollx.songport.sync.LrcLib.userAgent = "Trackhop/${BuildConfig.VERSION_NAME} (https://github.com/xlollx/Trackhop)"
         com.xlollx.songport.providers.installConnectors()
+        // Plugins (2.4): the registry's web plugins installed here, their connectors after the build's own; the
+        // store builds list only those the registry marked for them. The catalogue is asked for once a day.
+        com.xlollx.songport.plugins.Plugins.init(
+            java.io.File(filesDir, "plugins"),
+            if (BuildConfig.STORE_BUILD) com.xlollx.songport.plugins.PluginChannel.STORE else com.xlollx.songport.plugins.PluginChannel.FULL,
+            BuildConfig.VERSION_NAME, log = { com.xlollx.songport.data.Diagnostics.log(this, "plugins", it) },
+        )
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { com.xlollx.songport.plugins.Plugins.refreshIfStale() }
         // Shared playlists reach their group's folder through the system's folder picker.
         com.xlollx.songport.sync.SafFolder.install(this)
         // Notification channels: their secrets with the sign-ins, encrypted with the Keystore (TokenStore).

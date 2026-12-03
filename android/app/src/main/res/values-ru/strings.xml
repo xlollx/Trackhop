@@ -4378,4 +4378,17 @@
     <string name="blacklist_artist">Добавить исполнителя в чёрный список</string>
     <string name="blacklist_added">%1$s: добавлено в чёрный список</string>
     <string name="blacklist_skipped">В чёрном списке: не будет добавлена</string>
+    <!-- 2.4: the plugin catalogue (Settings) and a plugin's connector. -->
+    <string name="provider_note_plugin">Из плагина реестра плагинов Trackhop: только чтение, данные с сервера его автора.</string>
+    <string name="plugins_catalog_title">Каталог плагинов</string>
+    <string name="plugins_catalog_desc">Веб-плагины добавляют источники, которые предоставляют их авторы. Показаны только плагины из реестра плагинов Trackhop, и плагин получает только то, что указано в его строке: никогда ваши входы или ключи.</string>
+    <string name="plugins_catalog_empty">В каталоге пока нет плагинов.</string>
+    <string name="plugins_catalog_error">Не удалось загрузить каталог. Попробуйте позже.</string>
+    <string name="plugins_refresh">Обновить каталог</string>
+    <string name="plugins_install">Установить</string>
+    <string name="plugins_talks_to">Обращается только к %1$s</string>
+    <string name="plugins_sends_metadata">Получает название, исполнителей, альбом, длительность и ISRC песен, которые там ищутся.</string>
+    <string name="plugins_state_review">Выключен: обновление обращается к другим серверам. Включите, чтобы согласиться.</string>
+    <string name="plugins_state_delisted">Больше нет в реестре: не используется.</string>
+    <string name="plugins_needs_version">Нужен Trackhop %1$s или новее</string>
 </resources>

@@ -7,4 +7,6 @@
     <string name="setlists_browse_unread">Ainda não há músicas nesta página. Espere carregar ou abra um show com o setlist.</string>
     <string name="security_fact_2">O Trackhop guarda só tokens de acesso revogáveis e, para os conectores web, a sessão do serviço, tudo criptografado com o Android Keystore.</string>
     <string name="onboarding_security">Você entra na página de cada serviço. O Trackhop guarda só um token ou uma sessão web, criptografados e revogáveis, neste celular e não tem servidor próprio.</string>
+    <!-- 2.4: the built-in app plugin in Settings › Plugin catalogue (GitHub and F-Droid only). -->
+    <string name="plugins_bridge_builtin">Plugin de app · os conectores dele já vêm nesta versão</string>
 </resources>

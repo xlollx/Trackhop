@@ -11,6 +11,9 @@ import android.os.Bundle
 object BuiltIn {
     const val available = false
 
+    /** The app plugins this build carries: none (the store builds never name one). */
+    fun appPlugins(ctx: Context): List<Pair<String, String>> = emptyList()
+
     @Suppress("UNUSED_PARAMETER")
     fun call(ctx: Context, method: String, arg: String?, extras: Bundle?): Bundle =
         throw IllegalStateException("no built-in connectors in this build")

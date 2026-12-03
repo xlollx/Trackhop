@@ -4132,4 +4132,17 @@
     <string name="blacklist_artist">Mettre cet artiste dans la liste de blocage</string>
     <string name="blacklist_added">%1$s : ajouté à la liste de blocage</string>
     <string name="blacklist_skipped">Dans la liste de blocage : non ajouté</string>
+    <!-- 2.4: the plugin catalogue (Settings) and a plugin's connector. -->
+    <string name="provider_note_plugin">D\'un plugin du registre des plugins Trackhop : lecture seule, servi par le serveur de son auteur.</string>
+    <string name="plugins_catalog_title">Catalogue des plugins</string>
+    <string name="plugins_catalog_desc">Les plugins web ajoutent des sources servies par leurs auteurs. Seuls les plugins du registre des plugins Trackhop sont listés, et un plugin ne reçoit que ce que sa ligne indique : jamais tes connexions ni tes clés.</string>
+    <string name="plugins_catalog_empty">Aucun plugin dans le catalogue pour l\'instant.</string>
+    <string name="plugins_catalog_error">Impossible de charger le catalogue. Réessaie plus tard.</string>
+    <string name="plugins_refresh">Actualiser le catalogue</string>
+    <string name="plugins_install">Installer</string>
+    <string name="plugins_talks_to">Communique uniquement avec %1$s</string>
+    <string name="plugins_sends_metadata">Reçoit le titre, les artistes, l\'album, la durée et l\'ISRC des morceaux qui y sont recherchés.</string>
+    <string name="plugins_state_review">Désactivé : sa mise à jour atteint d\'autres serveurs. Active-le pour accepter.</string>
+    <string name="plugins_state_delisted">N\'est plus dans le registre : non utilisé.</string>
+    <string name="plugins_needs_version">Nécessite Trackhop %1$s ou plus récent</string>
 </resources>

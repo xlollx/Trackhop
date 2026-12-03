@@ -4122,4 +4122,17 @@
     <string name="blacklist_artist">Sanatçıyı engel listesine ekle</string>
     <string name="blacklist_added">%1$s: engel listesine eklendi</string>
     <string name="blacklist_skipped">Engel listesinde: eklenmeyecek</string>
+    <!-- 2.4: the plugin catalogue (Settings) and a plugin's connector. -->
+    <string name="provider_note_plugin">Trackhop eklenti kayıt defterindeki bir eklentiden: salt okunur, yazarının sunucusundan gelir.</string>
+    <string name="plugins_catalog_title">Eklenti kataloğu</string>
+    <string name="plugins_catalog_desc">Web eklentileri, yazarlarının sunduğu kaynakları ekler. Yalnızca Trackhop eklenti kayıt defterindeki eklentiler listelenir ve bir eklenti yalnızca satırında yazanı alır: oturum açma bilgilerini veya anahtarlarını asla almaz.</string>
+    <string name="plugins_catalog_empty">Katalogda henüz eklenti yok.</string>
+    <string name="plugins_catalog_error">Katalog yüklenemedi. Daha sonra tekrar dene.</string>
+    <string name="plugins_refresh">Kataloğu yenile</string>
+    <string name="plugins_install">Yükle</string>
+    <string name="plugins_talks_to">Yalnızca %1$s ile iletişim kurar</string>
+    <string name="plugins_sends_metadata">Orada aranan şarkıların adını, sanatçılarını, albümünü, süresini ve ISRC kodunu alır.</string>
+    <string name="plugins_state_review">Kapalı: güncellemesi başka sunuculara da ulaşıyor. Kabul etmek için aç.</string>
+    <string name="plugins_state_delisted">Artık kayıt defterinde değil: kullanılmıyor.</string>
+    <string name="plugins_needs_version">Trackhop %1$s veya daha yenisi gerekir</string>
 </resources>

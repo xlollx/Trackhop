@@ -473,6 +473,8 @@ fun SettingsScreen(
                 PrefRow(Icons.Filled.Code, stringResource(R.string.plugins_source_title), stringResource(R.string.plugins_source_desc), trailing = { ExternalMark() }) { openUrl(ctx, SOURCE_URL) }
             }
         }
+        // The plugin catalogue (2.4), in every build: web plugins of the registry; on GitHub and F-Droid the built-in app plugin first.
+        PluginCatalogSection()
 
         // ---------------------------------------------------------------- Advanced
         PrefSection(stringResource(R.string.settings_section_advanced)) {

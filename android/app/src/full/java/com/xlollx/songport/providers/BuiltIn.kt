@@ -20,6 +20,13 @@ import com.xlollx.songport.ytmbridge.pending
 object BuiltIn {
     const val available = true
 
+    /**
+     * The app plugins this build carries, for Settings › Plugin catalogue (title, summary): the
+     * Trackhop Bridge, whose connectors are built in here. The store builds list none.
+     */
+    fun appPlugins(ctx: Context): List<Pair<String, String>> =
+        listOf(ctx.getString(com.xlollx.songport.R.string.plugins_bridge_name) to ctx.getString(com.xlollx.songport.R.string.plugins_bridge_builtin))
+
     /** The web connectors' own HTTP clients join the app's connections log. */
     fun onAppStart(ctx: Context, interceptor: okhttp3.Interceptor) {
         val app = ctx.applicationContext

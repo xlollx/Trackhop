@@ -7,4 +7,6 @@
     <string name="setlists_browse">setlist.fm を見る</string>
     <string name="setlists_browse_hint">setlist.fm のサイトです。コンサートを開いて、プレイリストにしましょう。</string>
     <string name="setlists_browse_unread">このページにはまだ曲がありません。読み込みを待つか、セットリストのあるコンサートを開いてください。</string>
+    <!-- 2.4: the built-in app plugin in Settings › Plugin catalogue (GitHub and F-Droid only). -->
+    <string name="plugins_bridge_builtin">アプリプラグイン · このバージョンにはそのコネクタが組み込まれています</string>
 </resources>

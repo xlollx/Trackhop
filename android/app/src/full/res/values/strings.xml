@@ -7,4 +7,7 @@
     <string name="setlists_browse">Browse setlist.fm</string>
     <string name="setlists_browse_hint">setlist.fm’s own site. Open a concert, then make a playlist of it.</string>
     <string name="setlists_browse_unread">No songs on this page yet. Wait for it to load, or open a concert that has its setlist.</string>
+    <!-- 2.4: the built-in app plugin in Settings › Plugin catalogue (GitHub and F-Droid only). -->
+    <string name="plugins_bridge_name" translatable="false">Trackhop Bridge</string>
+    <string name="plugins_bridge_builtin">App plugin · its connectors are built into this version</string>
 </resources>

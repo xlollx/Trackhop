@@ -3997,4 +3997,17 @@
     <string name="blacklist_artist">このアーティストをブロックリストに入れる</string>
     <string name="blacklist_added">%1$s：ブロックリストに追加しました</string>
     <string name="blacklist_skipped">ブロックリスト：追加しません</string>
+    <!-- 2.4: the plugin catalogue (Settings) and a plugin's connector. -->
+    <string name="provider_note_plugin">Trackhop プラグインレジストリのプラグインから：読み取り専用、作者のサーバーが提供します。</string>
+    <string name="plugins_catalog_title">プラグインカタログ</string>
+    <string name="plugins_catalog_desc">Web プラグインは作者が提供するソースを追加します。Trackhop プラグインレジストリのプラグインだけが表示され、プラグインが受け取るのはその行に書かれたものだけです。サインイン情報やキーは決して渡されません。</string>
+    <string name="plugins_catalog_empty">カタログにはまだプラグインがありません。</string>
+    <string name="plugins_catalog_error">カタログを読み込めませんでした。後でもう一度お試しください。</string>
+    <string name="plugins_refresh">カタログを更新</string>
+    <string name="plugins_install">インストール</string>
+    <string name="plugins_talks_to">%1$s とだけ通信します</string>
+    <string name="plugins_sends_metadata">そこで検索する曲のタイトル、アーティスト、アルバム、長さ、ISRC を受け取ります。</string>
+    <string name="plugins_state_review">オフ：アップデートでほかのサーバーにも接続します。承認するにはオンにしてください。</string>
+    <string name="plugins_state_delisted">レジストリから外されました：使用されません。</string>
+    <string name="plugins_needs_version">Trackhop %1$s 以降が必要です</string>
 </resources>

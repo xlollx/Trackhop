@@ -4129,4 +4129,17 @@
     <string name="blacklist_artist">Blacklist this artist</string>
     <string name="blacklist_added">%1$s: added to the blacklist</string>
     <string name="blacklist_skipped">Blacklisted: not added</string>
+    <!-- 2.4: the plugin catalogue (Settings) and a plugin's connector. -->
+    <string name="provider_note_plugin">From a plugin of the Trackhop plugin registry: read-only, served by its author\'s server.</string>
+    <string name="plugins_catalog_title">Plugin catalogue</string>
+    <string name="plugins_catalog_desc">Web plugins add sources served by their authors. Only plugins of the Trackhop plugin registry are listed, and a plugin gets only what its row says: never your sign-ins or keys.</string>
+    <string name="plugins_catalog_empty">No plugin in the catalogue yet.</string>
+    <string name="plugins_catalog_error">The catalogue could not be loaded. Try again later.</string>
+    <string name="plugins_refresh">Refresh the catalogue</string>
+    <string name="plugins_install">Install</string>
+    <string name="plugins_talks_to">Talks only to %1$s</string>
+    <string name="plugins_sends_metadata">Receives the title, artists, album, duration and ISRC of the songs looked up there.</string>
+    <string name="plugins_state_review">Off: its update reaches more servers. Turn it on to accept.</string>
+    <string name="plugins_state_delisted">No longer in the registry: not used.</string>
+    <string name="plugins_needs_version">Needs Trackhop %1$s or newer</string>
 </resources>

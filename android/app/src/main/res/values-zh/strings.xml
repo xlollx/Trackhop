@@ -3997,4 +3997,17 @@
     <string name="blacklist_artist">将这位艺人加入屏蔽列表</string>
     <string name="blacklist_added">%1$s：已加入屏蔽列表</string>
     <string name="blacklist_skipped">已在屏蔽列表中：不会添加</string>
+    <!-- 2.4: the plugin catalogue (Settings) and a plugin's connector. -->
+    <string name="provider_note_plugin">来自 Trackhop 插件注册表中的插件：只读，由作者的服务器提供。</string>
+    <string name="plugins_catalog_title">插件目录</string>
+    <string name="plugins_catalog_desc">网页插件添加由其作者提供的来源。这里只列出 Trackhop 插件注册表中的插件，插件只会收到其条目中写明的内容：绝不会收到你的登录信息或密钥。</string>
+    <string name="plugins_catalog_empty">目录中还没有插件。</string>
+    <string name="plugins_catalog_error">无法加载目录。请稍后再试。</string>
+    <string name="plugins_refresh">刷新目录</string>
+    <string name="plugins_install">安装</string>
+    <string name="plugins_talks_to">只与 %1$s 通信</string>
+    <string name="plugins_sends_metadata">接收在那里查找的歌曲的标题、艺人、专辑、时长和 ISRC。</string>
+    <string name="plugins_state_review">已关闭：其更新会连接更多服务器。打开即表示接受。</string>
+    <string name="plugins_state_delisted">已不在注册表中：不再使用。</string>
+    <string name="plugins_needs_version">需要 Trackhop %1$s 或更高版本</string>
 </resources>

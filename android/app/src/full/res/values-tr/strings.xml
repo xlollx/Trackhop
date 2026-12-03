@@ -7,4 +7,6 @@
     <string name="setlists_browse_unread">Bu sayfada henüz şarkı yok. Yüklenmesini bekle ya da set listesi olan bir konser aç.</string>
     <string name="security_fact_2">Trackhop yalnızca iptal edilebilir erişim jetonlarını ve web bağlayıcıları için hizmetin oturumunu tutar; hepsi Android Keystore ile şifrelenir.</string>
     <string name="onboarding_security">Her servisin kendi sayfasında oturum açarsınız. Trackhop bu telefonda yalnızca şifreli, iptal edilebilir bir jeton veya web oturumu tutar ve kendi sunucusu yoktur.</string>
+    <!-- 2.4: the built-in app plugin in Settings › Plugin catalogue (GitHub and F-Droid only). -->
+    <string name="plugins_bridge_builtin">Uygulama eklentisi · bağlayıcıları bu sürümde zaten var</string>
 </resources>

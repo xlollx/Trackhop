@@ -132,6 +132,9 @@ class FlavorFlowTest : FlowTest() {
         assertEquals("where plugins are published", !full, exists(s(R.string.plugins_where)))
         // No plugin on the test device: the Play build says so, and names nothing.
         if (!full) waitText(s(R.string.plugins_none))
+        // The plugin catalogue (2.4) is in every build; the built-in app plugin is named only where it is built in.
+        waitText(s(R.string.plugins_catalog_title))
+        assertEquals("the built-in app plugin's row", full, exists("Trackhop Bridge"))
     }
 
     @Test
