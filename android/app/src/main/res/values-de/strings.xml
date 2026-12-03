@@ -3412,6 +3412,7 @@
     <string name="sched_no_name">Kein Name</string>
     <string name="sched_new">Neuer Zeitplan</string>
     <string name="sched_manage">Verwalten</string>
+    <string name="sched_none">Keine</string>
     <string name="sched_edit_title">Zeitplan bearbeiten</string>
     <string name="sched_name">Name (optional)</string>
     <string name="sched_name_hint">Ohne Namen wird er mit seiner Zeit aufgeführt.</string>

@@ -3602,6 +3602,7 @@
     <string name="sched_no_name">Bez nazwy</string>
     <string name="sched_new">Nowy harmonogram</string>
     <string name="sched_manage">Zarządzaj</string>
+    <string name="sched_none">Brak</string>
     <string name="sched_edit_title">Edytuj harmonogram</string>
     <string name="sched_name">Nazwa (opcjonalnie)</string>
     <string name="sched_name_hint">Bez nazwy jest pokazywany według swojego czasu.</string>

@@ -1,6 +1,7 @@
 package com.xlollx.songport.flows
 
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
@@ -145,6 +146,21 @@ class DiscoverV2StateKeptFlowTest : FlowTest() {
         // The pick is kept: the button still says one.
         waitText(app.resources.getQuantityString(R.plurals.myrecords_remove_n, 1, 1))
         org.junit.Assert.assertEquals(2, com.xlollx.songport.sync.Discogs.keptCollection(app.env)!!.items.size)
+    }
+
+    @Test
+    fun theSearchClosesWithTheXAndOpensAgainWithTheNextSearch() {
+        twoRecordsOwned()
+        compose.onNode(hasTestTag(com.xlollx.songport.ui.RECORD_SEARCH_TAG)).performTextReplacement("amnesiac")
+        // State is written from the main thread (Compose test effects run unconfined).
+        compose.runOnUiThread {
+            com.xlollx.songport.ui.MyRecordsKept.search.show("amnesiac", listOf(com.xlollx.songport.sync.Discogs.Item(77, "Amnesiac", "Radiohead", 2001)))
+        }
+        waitText("Amnesiac · Radiohead")
+        snapshot("discogs-search-close")
+        tap(scrollTo(compose.onNode(hasTestTag(com.xlollx.songport.ui.RECORD_SEARCH_CLOSE_TAG))), "the search's X")
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Amnesiac · Radiohead").fetchSemanticsNodes().isEmpty() }
+        waitNode("the field is empty", hasTestTag(com.xlollx.songport.ui.RECORD_SEARCH_TAG) and !androidx.compose.ui.test.hasText("amnesiac"))
     }
 
     @Test

@@ -3318,6 +3318,7 @@
     <string name="sched_no_name">名前なし</string>
     <string name="sched_new">新しいスケジュール</string>
     <string name="sched_manage">管理</string>
+    <string name="sched_none">なし</string>
     <string name="sched_edit_title">スケジュールを編集</string>
     <string name="sched_name">名前（省略可）</string>
     <string name="sched_name_hint">名前がない場合は、時刻で表示されます。</string>

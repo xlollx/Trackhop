@@ -3410,6 +3410,7 @@
     <string name="sched_no_name">Adsız</string>
     <string name="sched_new">Yeni zamanlama</string>
     <string name="sched_manage">Yönet</string>
+    <string name="sched_none">Yok</string>
     <string name="sched_edit_title">Zamanlamayı düzenle</string>
     <string name="sched_name">Ad (isteğe bağlı)</string>
     <string name="sched_name_hint">Adı yoksa saatiyle listelenir.</string>

@@ -3420,6 +3420,7 @@
     <string name="sched_no_name">Sin nombre</string>
     <string name="sched_new">Nuevo horario</string>
     <string name="sched_manage">Gestionar</string>
+    <string name="sched_none">Ninguna</string>
     <string name="sched_edit_title">Editar horario</string>
     <string name="sched_name">Nombre (opcional)</string>
     <string name="sched_name_hint">Sin nombre aparece en la lista por su horario.</string>

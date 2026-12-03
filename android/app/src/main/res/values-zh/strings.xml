@@ -3318,6 +3318,7 @@
     <string name="sched_no_name">未命名</string>
     <string name="sched_new">新建计划</string>
     <string name="sched_manage">管理</string>
+    <string name="sched_none">无</string>
     <string name="sched_edit_title">编辑计划</string>
     <string name="sched_name">名称（可选）</string>
     <string name="sched_name_hint">没有名称时，会按它的时间显示。</string>
