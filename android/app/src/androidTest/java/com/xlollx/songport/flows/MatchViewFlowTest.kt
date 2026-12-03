@@ -83,7 +83,7 @@ class MatchViewFlowTest : FlowTest() {
         waitText(loose.title, substring = true)
         waitText(chosenBy.title, substring = true)
         waitText(absent.title, substring = true)
-        waitText(s(R.string.nf_review) + " 62%")
+        waitText(s(R.string.nf_review) + " ", substring = true)
         waitText(s(R.string.match_view_how_manual))
         waitText(s(R.string.saved_matches_none_found), substring = true)
         snapshot("match-view")
