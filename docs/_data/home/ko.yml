@@ -32,9 +32,9 @@ linux_note: '.deb · 또는 <a href="https://snapcraft.io/trackhop">Snap</a> · 
 computer_more: 'Mac에서는 처음 한 번 시스템 설정 › 개인정보 보호 및 보안 › 그래도 열기로 허용하세요 (<a href="/guide/desktop#macos">이유</a>) · <a href="#docker">모든 다운로드</a>'
 docker_alt: Docker에서 실행
 docker_note: 'ghcr.io 또는 <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> · <a href="/guide/playlist-sync-nas">NAS에서</a>'
-azure_title: "베타: 내 Azure 구독에서 실행 (월 약 5달러)"
-azure_alt: Azure에 배포 (베타)
-azure_note: '베타 · 내 구독에서, 월 약 &#36;5 · <a href="/guide/docker#on-azure-beta">자세히</a>'
+azure_title: "내 Azure 구독에서 실행 (월 약 5달러)"
+azure_alt: Azure에 배포
+azure_note: '내 구독에서, 월 약 &#36;5 · <a href="/guide/docker#on-azure">자세히</a>'
 server_more: '웹 페이지, 예약 동기화, API · 온 가족이 <a href="/guide/docker#several-people-on-one-server">각자 계정</a>으로'
 umbrel_alt: 'Umbrel에서 받기'
 umbrel_note: 'umbrelOS용 우리 앱 스토어'
@@ -42,10 +42,10 @@ caprover_alt: 'CapRover에서 받기'
 caprover_note: 'One-Click Apps 카탈로그에 있음'
 dokploy_alt: 'Dokploy에서 받기'
 dokploy_note: '템플릿에 있음'
-render_alt: 'Render에 배포 (베타)'
-render_note: '베타 · 내 Render 계정으로 청구'
-railway_alt: 'Railway에 배포 (베타)'
-railway_note: '베타 · 내 Railway 계정으로 청구'
+render_alt: 'Render에 배포'
+render_note: '내 Render 계정으로 청구'
+railway_alt: 'Railway에 배포'
+railway_note: '내 Railway 계정으로 청구'
 cloud_more: '집에 서버가 없어도: 내 계정에서 Trackhop을 온라인으로, HTTPS 주소와 예약 동기화와 함께'
 virustotal: 모든 다운로드는 VirusTotal 검사 완료
 downloads: "{n}회 다운로드"
@@ -104,7 +104,7 @@ why_rows:
   - [개인 서버, 지원, 거의 미지원]
   - [소스 코드, "공개, AGPL-3.0-only", 비공개]
 also_title: 컴퓨터나 NAS에서도
-also_intro: "휴대폰 없이 써 보고 싶거나, 항상 켜져 있는 기기에서 동기화를 계속 돌리고 싶나요? 같은 엔진이 컴퓨터와 서버에서도 돌아가고, 웹 페이지에서 서비스를 연결하고 동기화를 만들 수 있어요. 둘 다 <strong>베타</strong>예요: 일상적으로 쓰기엔 충분하지만 아직 새로우니, 설정을 백업해 두고 문제가 생기면 알려 주세요."
+also_intro: "휴대폰 없이 써 보고 싶거나, 항상 켜져 있는 기기에서 동기화를 계속 돌리고 싶나요? 같은 엔진이 컴퓨터와 서버에서도 돌아가고, 웹 페이지에서 서비스를 연결하고 동기화를 만들 수 있어요."
 desktop_intro: 'Windows, macOS, Linux용 <strong>Trackhop Desktop</strong>: 일반 프로그램처럼 설치하면 끝. Docker도 Java도 관리자 권한도 필요 없어요. 시계 옆에 머물면서 컴퓨터가 켜져 있는 동안 예약 동기화를 실행해요. 버전 %V% (<a href="https://github.com/xlollx/Trackhop/releases/tag/server-v%V%">변경 사항</a>).'
 dl_windows: Windows 설치 프로그램
 dl_windows_zip: Windows, 설치 없이 (.zip)
@@ -121,8 +121,8 @@ desktop_links: '<a href="/guide/desktop">설치 방법</a> · <a href="https://g
 docker_intro: '<strong>Docker</strong>, 홈 서버, NAS, Raspberry Pi용:'
 docker_password: bimilbeonho-jeonghagi
 docker_after: '그다음 <code>http://127.0.0.1:8080</code>을 여세요. 업데이트하려면 이미지를 pull하고 컨테이너를 다시 시작하면 돼요: 동기화는 볼륨에 그대로 남아요. 설정, Docker Compose, 지원 기능은 <a href="/guide/docker"><strong>Docker 가이드</strong></a>를 보세요. <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a>에도 <code>xlollx/trackhop</code>으로 올라가 있어요. <a href="/guide/playlist-sync-nas">NAS(Synology, Unraid, TrueNAS)</a>에서, 또는 <a href="/guide/self-hosted-playlist-sync">Navidrome, Jellyfin, Plex 옆에서</a> 쓸 수 있어요. 온 가족이 쓴다면 <a href="/guide/docker#several-people-on-one-server">각자 계정</a>으로: 모두 로그인해서 자기만의 서비스와 동기화를 가져요.'
-azure_before: '<strong>Azure에서</strong> <span class="stage">베타</span>, 집에 서버가 없어도:'
-azure_after: '내 Azure 구독에 Trackhop을 만들어요(Container Apps, HTTPS, 데이터는 Azure Files에). 요금은 내 구독으로 청구돼요: 동기화 사이에 대기만 할 때는 대부분 리전에서 월 약 &#36;5, 계속 바쁘게 돌면 최대 약 &#36;15예요(Container Apps 월 무료 제공량을 뺀 Azure 정가 기준 추정, 스토리지는 몇 센트 수준). <a href="/guide/docker#on-azure-beta">더 보기</a>.'
+azure_before: '<strong>Azure에서</strong>, 집에 서버가 없어도:'
+azure_after: '내 Azure 구독에 Trackhop을 만들어요(Container Apps, HTTPS, 데이터는 Azure Files에). 요금은 내 구독으로 청구돼요: 동기화 사이에 대기만 할 때는 대부분 리전에서 월 약 &#36;5, 계속 바쁘게 돌면 최대 약 &#36;15예요(Container Apps 월 무료 제공량을 뺀 Azure 정가 기준 추정, 스토리지는 몇 센트 수준). <a href="/guide/docker#on-azure">더 보기</a>.'
 both_have: "둘 다 앱과 같은 모습에, 찾지 못한 곡 검토, 모든 형식의 파일 플레이리스트, 그리고 앱의 도구(내보내기, 전체 백업(예약도 가능), 중복, 재생할 수 없는 곡, AI 플레이리스트, 통계)를 갖추고 있어요."
 data_title: Trackhop의 데이터 사용 방식
 data1: "Trackhop은 사용자가 고른 음악 서비스(Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, 개인 서버)에 각 서비스 자체의 로그인으로 연결해요. 플레이리스트와 그 곡들을 읽고, 동기화를 시작하거나 예약하면 사용자 본인의 계정에서 플레이리스트를 만들고 곡을 추가하거나 삭제해요. Google API를 통한 YouTube Music의 경우 YouTube Data API의 <code>youtube</code> 권한을 사용하며, 오직 사용자의 플레이리스트에만, 사용자의 기기에서만 쓰여요."

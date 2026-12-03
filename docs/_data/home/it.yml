@@ -34,9 +34,9 @@ linux_note: '.deb · o <a href="https://snapcraft.io/trackhop">Snap</a> · <a hr
 computer_more: 'Su Mac, la prima volta consentilo in Impostazioni di Sistema › Privacy e sicurezza › Apri comunque (<a href="/guide/desktop#macos">perché</a>) · <a href="#docker">Tutti i download</a>'
 docker_alt: Avvialo con Docker
 docker_note: 'ghcr.io o <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> · <a href="/guide/playlist-sync-nas">su un NAS</a>'
-azure_title: "Beta: gira nel tuo abbonamento Azure (circa $5 al mese)"
-azure_alt: Distribuisci su Azure (beta)
-azure_note: 'Beta · nel tuo abbonamento, circa &#36;5 al mese · <a href="/guide/docker#on-azure-beta">dettagli</a>'
+azure_title: "Gira nel tuo abbonamento Azure (circa $5 al mese)"
+azure_alt: Distribuisci su Azure
+azure_note: 'Nel tuo abbonamento, circa &#36;5 al mese · <a href="/guide/docker#on-azure">dettagli</a>'
 server_more: 'Una pagina web, sync programmate, un''API · <a href="/guide/docker#several-people-on-one-server">Un account a testa</a> per tutta la famiglia'
 umbrel_alt: 'Scaricalo su Umbrel'
 umbrel_note: 'Il nostro store di app per umbrelOS'
@@ -44,10 +44,10 @@ caprover_alt: 'Scaricalo su CapRover'
 caprover_note: 'Nel catalogo One-Click Apps'
 dokploy_alt: 'Scaricalo su Dokploy'
 dokploy_note: 'Nei template'
-render_alt: 'Distribuisci su Render (beta)'
-render_note: 'Beta · addebitato sul tuo account Render'
-railway_alt: 'Distribuisci su Railway (beta)'
-railway_note: 'Beta · addebitato sul tuo account Railway'
+render_alt: 'Distribuisci su Render'
+render_note: 'Addebitato sul tuo account Render'
+railway_alt: 'Distribuisci su Railway'
+railway_note: 'Addebitato sul tuo account Railway'
 cloud_more: 'Nessun server a casa: Trackhop online nel tuo account, con un indirizzo HTTPS e sync programmate'
 virustotal: Ogni download è controllato su VirusTotal
 downloads: "{n} download"
@@ -106,7 +106,7 @@ why_rows:
   - [Server personali, "Sì", Raramente]
   - [Codice sorgente, "Aperto, AGPL-3.0-only", Chiuso]
 also_title: Anche su computer o NAS
-also_intro: "Vuoi provarlo senza telefono, o tenere le sync attive su una macchina sempre accesa? Lo stesso motore gira sul tuo computer e su un server, con una pagina web per collegare i servizi e creare le sync. Entrambi sono in <strong>beta</strong>: funzionano per l'uso di tutti i giorni ma sono ancora giovani, quindi tieni una copia della tua configurazione e facci sapere cosa non va."
+also_intro: "Vuoi provarlo senza telefono, o tenere le sync attive su una macchina sempre accesa? Lo stesso motore gira sul tuo computer e su un server, con una pagina web per collegare i servizi e creare le sync."
 desktop_intro: '<strong>Trackhop Desktop</strong> per Windows, macOS e Linux: si installa come un qualsiasi programma, senza Docker né Java, senza diritti di amministratore. Sta accanto all''orologio ed esegue le sync programmate finché il computer è acceso. Versione %V% (<a href="https://github.com/xlollx/Trackhop/releases/tag/server-v%V%">cosa contiene</a>).'
 dl_windows: Installer per Windows
 dl_windows_zip: Windows, senza installazione (.zip)
@@ -123,8 +123,8 @@ desktop_links: '<a href="/guide/desktop">Come installarlo</a> · <a href="https:
 docker_intro: '<strong>Docker</strong>, per un server di casa, un NAS o un Raspberry Pi:'
 docker_password: scegline-una
 docker_after: 'Poi apri <code>http://127.0.0.1:8080</code>. Per aggiornare, scarica l''immagine e riavvia il container: le sync restano nel volume. Impostazioni, Docker Compose e cosa funziona lì: <a href="/guide/docker"><strong>la guida a Docker</strong></a>. Anche su <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> come <code>xlollx/trackhop</code>. Su un <a href="/guide/playlist-sync-nas">NAS (Synology, Unraid, TrueNAS)</a>, o <a href="/guide/self-hosted-playlist-sync">accanto a Navidrome, Jellyfin o Plex</a>. Per tutta la famiglia, <a href="/guide/docker#several-people-on-one-server">un account a testa</a>: ognuno accede e ha i propri servizi e le proprie sync.'
-azure_before: '<strong>Su Azure</strong> <span class="stage">beta</span>, senza un server in casa:'
-azure_after: 'crea Trackhop nel tuo abbonamento Azure (Container Apps, HTTPS, dati su Azure Files). Addebitato sul tuo abbonamento: circa &#36;5 al mese nella maggior parte delle regioni se resta inattivo tra una sync e l''altra, fino a circa &#36;15 se è sempre occupato (stima dai prezzi di listino di Azure per Container Apps dopo la quota gratuita mensile; lo spazio di archiviazione costa pochi centesimi). <a href="/guide/docker#on-azure-beta">Altro</a>.'
+azure_before: '<strong>Su Azure</strong>, senza un server in casa:'
+azure_after: 'crea Trackhop nel tuo abbonamento Azure (Container Apps, HTTPS, dati su Azure Files). Addebitato sul tuo abbonamento: circa &#36;5 al mese nella maggior parte delle regioni se resta inattivo tra una sync e l''altra, fino a circa &#36;15 se è sempre occupato (stima dai prezzi di listino di Azure per Container Apps dopo la quota gratuita mensile; lo spazio di archiviazione costa pochi centesimi). <a href="/guide/docker#on-azure">Altro</a>.'
 both_have: "Entrambi hanno l'aspetto dell'app, la revisione dei brani non trovati, le playlist su file in tutti i formati e gli Strumenti dell'app: esportazione, backup completi (anche programmati), duplicati, brani non riproducibili, playlist con l'AI e I tuoi numeri."
 data_title: Come Trackhop usa i tuoi dati
 data1: "Trackhop si collega ai servizi musicali che scegli (Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, server personali) con l'accesso di ciascun servizio. Legge le tue playlist e i loro brani e, quando avvii o programmi una sync, crea playlist e aggiunge o rimuove brani nel tuo account. Per YouTube Music tramite l'API di Google si tratta della YouTube Data API con il permesso <code>youtube</code>, usato solo per le tue playlist e solo sul tuo dispositivo."

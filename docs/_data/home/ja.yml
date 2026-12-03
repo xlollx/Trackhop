@@ -32,9 +32,9 @@ linux_note: '.deb · または <a href="https://snapcraft.io/trackhop">Snap</a> 
 computer_more: 'Mac では初回だけ システム設定 › プライバシーとセキュリティ › このまま開く で許可してください（<a href="/guide/desktop#macos">理由</a>） · <a href="#docker">すべてのダウンロード</a>'
 docker_alt: Docker で動かす
 docker_note: 'ghcr.io または <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> · <a href="/guide/playlist-sync-nas">NAS で使う</a>'
-azure_title: "ベータ：あなた自身の Azure サブスクリプションで動作（月額約 5 ドル）"
-azure_alt: Azure にデプロイ（ベータ）
-azure_note: 'ベータ · あなた自身のサブスクリプション、月額約 &#36;5 · <a href="/guide/docker#on-azure-beta">詳細</a>'
+azure_title: "あなた自身の Azure サブスクリプションで動作（月額約 5 ドル）"
+azure_alt: Azure にデプロイ
+azure_note: 'あなた自身のサブスクリプション、月額約 &#36;5 · <a href="/guide/docker#on-azure">詳細</a>'
 server_more: 'Web ページ、スケジュール同期、API · 家族みんなで<a href="/guide/docker#several-people-on-one-server">一人ずつアカウント</a>'
 umbrel_alt: 'Umbrel で入手'
 umbrel_note: 'umbrelOS 向けの私たちのアプリストア'
@@ -42,10 +42,10 @@ caprover_alt: 'CapRover で入手'
 caprover_note: 'One-Click Apps カタログにあります'
 dokploy_alt: 'Dokploy で入手'
 dokploy_note: 'テンプレートにあります'
-render_alt: 'Render にデプロイ（ベータ）'
-render_note: 'ベータ · あなたの Render アカウントに請求'
-railway_alt: 'Railway にデプロイ（ベータ）'
-railway_note: 'ベータ · あなたの Railway アカウントに請求'
+render_alt: 'Render にデプロイ'
+render_note: 'あなたの Render アカウントに請求'
+railway_alt: 'Railway にデプロイ'
+railway_note: 'あなたの Railway アカウントに請求'
 cloud_more: '自宅にサーバーがなくても：あなた自身のアカウントで Trackhop をオンラインに。HTTPS アドレスとスケジュール同期つき'
 virustotal: すべてのダウンロードを VirusTotal でチェック済み
 downloads: "{n} ダウンロード"
@@ -104,7 +104,7 @@ why_rows:
   - [個人サーバー, 対応, ほとんど非対応]
   - [ソースコード, "公開（AGPL-3.0-only）", 非公開]
 also_title: パソコンや NAS でも
-also_intro: "スマホなしで試したい、あるいは常時起動のマシンで同期を回し続けたい？ 同じエンジンがパソコンでもサーバーでも動き、Web ページからサービスの接続や同期の作成ができます。どちらも<strong>ベータ</strong>です：普段使いには十分ですがまだ新しいので、設定のコピーを取っておき、不具合があれば教えてください。"
+also_intro: "スマホなしで試したい、あるいは常時起動のマシンで同期を回し続けたい？ 同じエンジンがパソコンでもサーバーでも動き、Web ページからサービスの接続や同期の作成ができます。"
 desktop_intro: 'Windows・macOS・Linux 用の <strong>Trackhop Desktop</strong>：普通のアプリと同じようにインストールでき、Docker も Java も管理者権限も不要。時計の横に常駐し、パソコンが起動している間スケジュール同期を実行します。バージョン %V%（<a href="https://github.com/xlollx/Trackhop/releases/tag/server-v%V%">変更内容</a>）。'
 dl_windows: Windows インストーラー
 dl_windows_zip: Windows、インストール不要（.zip）
@@ -121,8 +121,8 @@ desktop_links: '<a href="/guide/desktop">インストール方法</a> · <a href
 docker_intro: '<strong>Docker</strong>：自宅サーバー、NAS、Raspberry Pi に：'
 docker_password: kimete-kudasai
 docker_after: 'あとは <code>http://127.0.0.1:8080</code> を開くだけ。アップデートはイメージを pull してコンテナを起動し直せば OK：同期の設定はボリュームに残ります。設定、Docker Compose、動作する機能について：<a href="/guide/docker"><strong>Docker ガイド</strong></a>。<a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> にも <code>xlollx/trackhop</code> として公開しています。<a href="/guide/playlist-sync-nas">NAS（Synology、Unraid、TrueNAS）</a>でも、<a href="/guide/self-hosted-playlist-sync">Navidrome、Jellyfin、Plex と並べて</a>も使えます。家族みんなで使うなら<a href="/guide/docker#several-people-on-one-server">一人ずつアカウント</a>を：それぞれがログインし、自分のサービスと同期を持てます。'
-azure_before: '<strong>Azure で</strong> <span class="stage">ベータ</span>、自宅にサーバーがなくても：'
-azure_after: 'あなた自身の Azure サブスクリプションに Trackhop を作成します（Container Apps、HTTPS、データは Azure Files に保存）。料金はあなたのサブスクリプションに請求されます：同期の合間に待機しているだけなら、ほとんどのリージョンで月額約 &#36;5、常にフル稼働なら最大で約 &#36;15（Container Apps の月間無料枠を差し引いた Azure の定価からの概算。ストレージ代は数セント程度）。<a href="/guide/docker#on-azure-beta">詳しく</a>。'
+azure_before: '<strong>Azure で</strong>、自宅にサーバーがなくても：'
+azure_after: 'あなた自身の Azure サブスクリプションに Trackhop を作成します（Container Apps、HTTPS、データは Azure Files に保存）。料金はあなたのサブスクリプションに請求されます：同期の合間に待機しているだけなら、ほとんどのリージョンで月額約 &#36;5、常にフル稼働なら最大で約 &#36;15（Container Apps の月間無料枠を差し引いた Azure の定価からの概算。ストレージ代は数セント程度）。<a href="/guide/docker#on-azure">詳しく</a>。'
 both_have: "どちらもアプリと同じ見た目で、見つからない曲の確認、あらゆる形式のファイルプレイリスト、そしてアプリのツール（エクスポート、完全バックアップ（スケジュールも可）、重複、再生できない曲、AI プレイリスト、統計）が使えます。"
 data_title: Trackhop のデータの扱い
 data1: "Trackhop は、あなたが選んだ音楽サービス（Spotify、YouTube Music、Apple Music、Amazon Music、TIDAL、Deezer、個人サーバー）に、各サービス自身のログインで接続します。プレイリストとその曲を読み取り、同期を開始またはスケジュールしたときには、あなた自身のアカウントでプレイリストを作成し、曲を追加・削除します。Google の API 経由の YouTube Music では、YouTube Data API の <code>youtube</code> 権限を使いますが、用途はあなたのプレイリストのみ、処理はあなたの端末上だけです。"
