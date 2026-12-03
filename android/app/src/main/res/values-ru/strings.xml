@@ -4417,4 +4417,5 @@
     <string name="match_view_partial">Все треки, сохранённые между %1$s и %2$s, в том числе из других плейлистов.</string>
     <string name="match_view_read">Прочитать плейлист</string>
     <string name="match_view_empty">О треках этой синхронизации пока ничего не известно: запустите её один раз.</string>
+    <string name="sign_in_need_plugin">Для входа в этот сервис нужна более новая версия плагина подключений: обновите его и попробуйте снова.</string>
 </resources>

@@ -69,10 +69,11 @@ class AmazonBridgeProvider(override val slot: String = "") : MusicProvider {
             installUrl?.let { ctx.android.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             return
         }
-        // The store chosen before sign-in (else the device's own); an older Bridge ignores the extra.
-        val site = AmazonSites.chosen ?: AmazonSites.forDevice(ctx.android)
+        // The store chosen before sign-in; an older Bridge ignores the extra. Nothing chosen (a sign-in
+        // again after a restart, not through the connect dialog): no extra, so the sign-in screen
+        // starts where the account's last session worked, else on the device's country.
+        BridgePlugin.startLogin(ctx, LOGIN_ACTION, extras = loginExtras(AmazonSites.chosen))
         AmazonSites.chosen = null
-        BridgePlugin.startLogin(ctx, LOGIN_ACTION, extras = mapOf(SITE_EXTRA to site))
     }
 
     override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) { /* the Bridge completes the login itself */ }
@@ -242,6 +243,9 @@ class AmazonBridgeProvider(override val slot: String = "") : MusicProvider {
     }
 
     companion object {
+        /** The sign-in's extras: the store [chosen] in the connect dialog, none when nothing was chosen. */
+        fun loginExtras(chosen: String?): Map<String, String> = chosen?.let { mapOf(SITE_EXTRA to it) } ?: emptyMap()
+
         /**
          * What [track] is looked for as on its way to [targetId]: an album in the saved albums, an
          * artist in the followed artists (where there are some, [library]); null: songs.

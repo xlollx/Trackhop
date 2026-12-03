@@ -4171,4 +4171,5 @@
     <string name="match_view_partial">Tous les titres mémorisés entre %1$s et %2$s, y compris ceux d\'autres playlists.</string>
     <string name="match_view_read">Lire la playlist</string>
     <string name="match_view_empty">On ne sait encore rien des titres de cette synchro : lance-la une fois.</string>
+    <string name="sign_in_need_plugin">La connexion à ce service nécessite une version plus récente du plugin de connexions : mets-le à jour, puis réessaie.</string>
 </resources>

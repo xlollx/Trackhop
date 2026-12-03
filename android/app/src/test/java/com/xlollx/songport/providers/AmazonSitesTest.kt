@@ -17,4 +17,9 @@ class AmazonSitesTest {
     @Test fun labelNamesTheCountryInTheLanguage() {
         assertEquals("Giappone (amazon.co.jp)", AmazonSites.label("music.amazon.co.jp", Locale.ITALIAN))
     }
+    @Test fun theSignInCarriesTheStoreOnlyWhenOneWasChosen() {
+        assertEquals(mapOf("site" to "music.amazon.co.jp"), AmazonBridgeProvider.loginExtras("music.amazon.co.jp"))
+        // Signing in again after a restart: no store, so the sign-in screen starts where the last session worked.
+        assertEquals(emptyMap<String, String>(), AmazonBridgeProvider.loginExtras(null))
+    }
 }

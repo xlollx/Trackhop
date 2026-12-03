@@ -23,8 +23,11 @@ object AmazonSites {
     fun startSite(vararg countries: String?): String =
         countries.firstNotNullOfOrNull { c -> c?.uppercase()?.let { u -> SITES.entries.firstOrNull { it.value == u }?.key } } ?: DEFAULT
 
-    /** The prefilled site: the device's country (locale, then SIM or network). */
-    fun forDevice(ctx: Context): String = startSite(Locale.getDefault().country, telephonyCountry(ctx))
+    /**
+     * The prefilled site: the device's country, the SIM or network one before the locale's, as the
+     * sign-in screen does: a phone in English (US) with a Japanese SIM belongs to amazon.co.jp (#10).
+     */
+    fun forDevice(ctx: Context): String = startSite(telephonyCountry(ctx), Locale.getDefault().country)
 
     /** "Japan (amazon.co.jp)", the country in [locale]'s language: short enough for the dropdown's one line. */
     fun label(host: String, locale: Locale): String =

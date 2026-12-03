@@ -4163,4 +4163,5 @@
     <string name="match_view_partial">Alle gemerkten Titel zwischen %1$s und %2$s, auch aus anderen Playlists.</string>
     <string name="match_view_read">Playlist lesen</string>
     <string name="match_view_empty">Zu den Titeln dieser Sync ist noch nichts bekannt: Führe sie einmal aus.</string>
+    <string name="sign_in_need_plugin">Die Anmeldung bei diesem Dienst braucht eine neuere Version des Verbindungs-Plugins: aktualisiere es und versuche es erneut.</string>
 </resources>

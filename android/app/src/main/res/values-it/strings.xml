@@ -4163,4 +4163,5 @@
     <string name="match_view_partial">Tutti i brani ricordati tra %1$s e %2$s, anche di altre playlist.</string>
     <string name="match_view_read">Leggi la playlist</string>
     <string name="match_view_empty">Dei brani di questa sync non si sa ancora nulla: eseguila una volta.</string>
+    <string name="sign_in_need_plugin">L\'accesso a questo servizio richiede una versione più recente del plugin dei collegamenti: aggiornalo e riprova.</string>
 </resources>

@@ -4419,4 +4419,5 @@
     <string name="match_view_partial">Wszystkie utwory zapamiętane między %1$s a %2$s, także z innych playlist.</string>
     <string name="match_view_read">Wczytaj playlistę</string>
     <string name="match_view_empty">O utworach tej synchronizacji nic jeszcze nie wiadomo: uruchom ją raz.</string>
+    <string name="sign_in_need_plugin">Logowanie do tej usługi wymaga nowszej wersji wtyczki połączeń: zaktualizuj ją i spróbuj ponownie.</string>
 </resources>

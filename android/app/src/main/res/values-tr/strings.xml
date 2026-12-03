@@ -4161,4 +4161,5 @@
     <string name="match_view_partial">%1$s ile %2$s arasında hatırlanan tüm parçalar; başka listelerden olanlar da olabilir.</string>
     <string name="match_view_read">Çalma listesini oku</string>
     <string name="match_view_empty">Bu eşitlemenin parçaları hakkında henüz bir şey bilinmiyor: bir kez çalıştırın.</string>
+    <string name="sign_in_need_plugin">Bu hizmete giriş yapmak için bağlantı eklentisinin daha yeni bir sürümü gerekir: güncelleyip yeniden deneyin.</string>
 </resources>

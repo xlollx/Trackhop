@@ -52,7 +52,8 @@ object AudioRecognition {
                 if (!r.isSuccessful) throw BridgeException("the sound's file answered HTTP ${r.code}")
                 val body = r.body ?: throw BridgeException("the sound's file is empty")
                 if (body.contentLength() > MAX_BYTES) throw BridgeException("the sound's file is too large")
-                file.outputStream().use { out -> body.byteStream().copyTo(out) }
+                // Counted as it is written: an answer without a length ("chunked") stops at the same limit.
+                file.outputStream().use { out -> copyAtMost(body.byteStream(), out, MAX_BYTES) }
             }
             val pcm = decodeMiddle(file.path, Shazam.SECONDS + 1)
             if (pcm.size < Shazam.SAMPLE_RATE * 3) throw BridgeException("the sound is too short to recognise")
@@ -63,6 +64,19 @@ object AudioRecognition {
             return match
         } finally {
             file.delete()
+        }
+    }
+
+    /** Copies [input] to [out], failing once more than [max] bytes came (the partial file is the caller's to delete). */
+    internal fun copyAtMost(input: java.io.InputStream, out: java.io.OutputStream, max: Long): Long {
+        val buf = ByteArray(64 * 1024)
+        var total = 0L
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) return total
+            total += n
+            if (total > max) throw BridgeException("the sound's file is too large")
+            out.write(buf, 0, n)
         }
     }
 

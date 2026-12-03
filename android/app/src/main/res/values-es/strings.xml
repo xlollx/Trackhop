@@ -4171,4 +4171,5 @@
     <string name="match_view_partial">Todas las canciones recordadas entre %1$s y %2$s, que pueden incluir otras listas.</string>
     <string name="match_view_read">Leer la lista</string>
     <string name="match_view_empty">Aún no se sabe nada de las canciones de esta sincronización: ejecútala una vez.</string>
+    <string name="sign_in_need_plugin">Iniciar sesión en este servicio necesita una versión más reciente del plugin de conexiones: actualízalo y vuelve a intentarlo.</string>
 </resources>

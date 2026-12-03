@@ -56,7 +56,10 @@ class AudiomackBridgeProvider(override val slot: String = "") : MusicProvider, W
 
     /** Built in (GitHub, F-Droid), or through a connector plugin that knows it (Google Play): [offered]. */
     override fun isConfigured(ctx: Env): Boolean =
-        offered(BridgePlugin.builtIn, BridgePlugin.installed(ctx)) { runCatching { call(ctx, "audiomack.status").containsKey("connected") }.getOrDefault(false) }
+        offered(BridgePlugin.builtIn, BridgePlugin.installed(ctx)) {
+            // A plugin that answers the status call but has no sign-in screen for it (its manifest lags behind) is not offered.
+            runCatching { call(ctx, "audiomack.status").containsKey("connected") }.getOrDefault(false) && BridgePlugin.hasLogin(ctx, LOGIN_ACTION)
+        }
     override fun isConnected(ctx: Env): Boolean =
         BridgePlugin.installed(ctx) && runCatching { call(ctx, "audiomack.status").getBoolean("connected", false) }.getOrDefault(false)
     override fun accountName(ctx: Env): String? = runCatching { call(ctx, "audiomack.status").getString("account") }.getOrNull()

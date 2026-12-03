@@ -4171,4 +4171,5 @@
     <string name="match_view_partial">Todas as músicas lembradas entre %1$s e %2$s, que podem incluir outras playlists.</string>
     <string name="match_view_read">Ler a playlist</string>
     <string name="match_view_empty">Ainda não se sabe nada das músicas desta sincronização: execute-a uma vez.</string>
+    <string name="sign_in_need_plugin">Entrar neste serviço precisa de uma versão mais recente do plugin de conexões: atualize-o e tente de novo.</string>
 </resources>

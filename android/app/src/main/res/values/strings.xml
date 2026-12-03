@@ -4168,4 +4168,5 @@
     <string name="match_view_partial">Every song remembered between %1$s and %2$s, which can include other playlists.</string>
     <string name="match_view_read">Read the playlist</string>
     <string name="match_view_empty">Nothing is known about this sync\'s songs yet: run it once.</string>
+    <string name="sign_in_need_plugin">Signing in to this service needs a newer version of the connector plugin: update it, then try again.</string>
 </resources>
