@@ -419,32 +419,44 @@ ul.press .press-kind.article { background: #3a3d44; }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; } }
 
 /* A vinyl in the background, very faint: concentric grooves around an off-centre point, a soft two-lobed
-   sheen, and a label ring, all gradients (no image, no animation). It fades out well before the text. */
-:root { --groove: rgba(21, 23, 27, .05); --sheen: rgba(255, 255, 255, .55); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --groove: rgba(255, 255, 255, .035); --sheen: rgba(255, 255, 255, .05); } }
-:root[data-theme="dark"] { --groove: rgba(255, 255, 255, .035); --sheen: rgba(255, 255, 255, .05); }
+   sheen and a printed centre label (an SVG). The record turns with the scroll while its light stays put,
+   as on a turntable. It fades out well before the text. */
+:root { --groove: rgba(21, 23, 27, .05); --sheen: rgba(255, 255, 255, .55); --label-img: url("vinyl-label-light.svg"); --disc: rgba(120, 126, 136, .1); --hole-bg: var(--bg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --groove: rgba(255, 255, 255, .035); --sheen: rgba(255, 255, 255, .05); --label-img: url("vinyl-label-dark.svg"); --disc: transparent; } }
+:root[data-theme="dark"] { --groove: rgba(255, 255, 255, .035); --sheen: rgba(255, 255, 255, .05); --label-img: url("vinyl-label-dark.svg"); --disc: transparent; }
 body { position: relative; }
-/* ::before = the grooves, ::after = the sheen, a separate layer so it can turn on its own (transform only). */
 body::before, body::after, .hero::before, .hero::after {
-  content: ""; position: absolute; z-index: 0; pointer-events: none; inset: 0;
-  --cx: 88%; --cy: 220px;
-  -webkit-mask-image: radial-gradient(circle at var(--cx) var(--cy), #000 0 300px, transparent 560px);
-  mask-image: radial-gradient(circle at var(--cx) var(--cy), #000 0 300px, transparent 560px);
+  content: ""; position: absolute; z-index: 0; pointer-events: none; --cx: 88%; --cy: 220px;
 }
-body::before, .hero::before { background: repeating-radial-gradient(circle at var(--cx) var(--cy), var(--groove) 0 1px, transparent 1px 7px); }
+/* ::before = the still part: grooves, light and the light theme's grey disc, open in the middle. */
+body::before, .hero::before {
+  inset: 0;
+  background:
+    conic-gradient(from 25deg at var(--cx) var(--cy), transparent 0 6%, var(--sheen) 12%, transparent 19% 50%, var(--sheen) 62%, transparent 69%),
+    repeating-radial-gradient(circle at var(--cx) var(--cy), var(--groove) 0 1px, transparent 1px 7px),
+    linear-gradient(var(--disc), var(--disc));
+  -webkit-mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent 0 109.5px, #000 110px 300px, transparent 560px);
+  mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent 0 109.5px, #000 110px 300px, transparent 560px);
+}
+/* ::after = the middle that visibly turns: run-out band with its lead-out groove, and the label. A round
+   box on the record's axis, so it turns in place. */
 body::after, .hero::after {
-  background: conic-gradient(from 25deg at var(--cx) var(--cy), transparent 0 6%, var(--sheen) 12%, transparent 19% 50%, var(--sheen) 62%, transparent 69%);
-  transform-origin: var(--cx) var(--cy); transform: rotate(var(--spin, 0deg)); will-change: transform;
+  left: calc(var(--cx) - 110px); top: calc(var(--cy) - 110px); width: 220px; height: 220px; border-radius: 50%;
+  background:
+    var(--label-img) center / 200px 200px no-repeat,
+    radial-gradient(circle, transparent 0 104px, var(--groove) 104px 105px, transparent 105px),
+    linear-gradient(var(--disc), var(--disc)) var(--hole-bg);
+  transform: rotate(var(--spin, 0deg)); will-change: transform;
 }
-/* On pages without the hero the record stays fixed behind the page and the light turns as you scroll. */
+/* On pages without the hero the record stays fixed behind the page and turns as you scroll. */
 body::before, body::after { position: fixed; z-index: -1; }
-.hero { position: relative; overflow: hidden; --groove: rgba(255, 255, 255, .055); --sheen: rgba(255, 255, 255, .06); }
-.hero::before, .hero::after { --cx: 82%; --cy: 40%; }
+.hero { position: relative; overflow: hidden; --groove: rgba(255, 255, 255, .055); --sheen: rgba(255, 255, 255, .06); --label-img: url("vinyl-label-dark.svg"); --disc: transparent; --hole-bg: var(--hero-bg); }
+.hero::before, .hero::after { --cx: 92%; --cy: 25%; }
 .hero .wrap { position: relative; z-index: 1; }
 @media (max-width: 860px) { body::before, body::after, .hero::before, .hero::after { --cx: 100%; --cy: 120px; } }
 /* The turn follows the scroll with no script where the browser can (scroll-driven animations); a few
    lines in the layout do the same elsewhere. Nothing moves with reduced motion. */
-@keyframes record-turn { to { transform: rotate(160deg); } }
+@keyframes record-turn { to { transform: rotate(540deg); } }
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
     body::after, .hero::after { animation: record-turn linear both; animation-timeline: scroll(root); }
