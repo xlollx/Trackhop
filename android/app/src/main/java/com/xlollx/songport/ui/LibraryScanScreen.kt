@@ -70,7 +70,7 @@ fun LibraryScanScreen(provider: MusicProvider, onClose: () -> Unit) {
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            TopAppBar(
+            ThemedTopAppBar(
                 title = { Text(stringResource(R.string.scan_title, provider.label(ctx)), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
             )

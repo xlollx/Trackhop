@@ -4137,4 +4137,18 @@
     <string name="settings_theme_style">Stil</string>
     <string name="settings_theme_style_default">Varsayılan</string>
     <string name="settings_theme_style_classic">Klasik</string>
+    <string name="theme_style_default_desc">Çivit mavisi, Trackhop renkleri</string>
+    <string name="theme_style_classic_desc">Gruplanmış listeler, sistem mavisi</string>
+    <string name="settings_theme_style_satin">Saten alüminyum</string>
+    <string name="theme_style_satin_desc">Fırçalanmış metal ve grafit</string>
+    <string name="settings_theme_style_vinyl">Plak</string>
+    <string name="theme_style_vinyl_desc">Etiketleri basılı plaklar</string>
+    <string name="settings_theme_style_walnut">Ceviz</string>
+    <string name="theme_style_walnut_desc">Ceviz kaplı bir 70\'ler amfisi</string>
+    <string name="settings_theme_texture">Malzeme dokusu</string>
+    <string name="settings_theme_texture_summary">Fırçalanmış metal, oluklar, ahşap damarları</string>
+    <string name="settings_theme_fill">Kartları eşitleme rengiyle doldur</string>
+    <string name="settings_theme_fill_summary">Kapalı: renk bir vurgu olur</string>
+    <string name="onboarding_style_title">Stilini seç</string>
+    <string name="onboarding_style_text">Her ekran onu izler. Ayarlar\'dan istediğin zaman değiştirebilirsin.</string>
 </resources>

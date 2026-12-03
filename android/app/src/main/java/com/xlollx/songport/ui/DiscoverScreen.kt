@@ -236,7 +236,7 @@ fun DiscoverScreen(
             snackbarHost = { SnackbarHost(local, Modifier.padding(bottom = LocalBottomBarInset.current)) },
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
-                TopAppBar(
+                ThemedTopAppBar(
                     title = { Text(stringResource(current.titleRes)) },
                     navigationIcon = { IconButton(onClick = { close() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
                     actions = {

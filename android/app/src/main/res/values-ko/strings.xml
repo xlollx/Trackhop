@@ -4011,4 +4011,18 @@
     <string name="settings_theme_style">스타일</string>
     <string name="settings_theme_style_default">기본</string>
     <string name="settings_theme_style_classic">클래식</string>
+    <string name="theme_style_default_desc">인디고, Trackhop의 색</string>
+    <string name="theme_style_classic_desc">그룹 목록, 시스템 블루</string>
+    <string name="settings_theme_style_satin">새틴 알루미늄</string>
+    <string name="theme_style_satin_desc">브러시드 메탈과 그라파이트</string>
+    <string name="settings_theme_style_vinyl">바이닐</string>
+    <string name="theme_style_vinyl_desc">라벨이 인쇄된 레코드</string>
+    <string name="settings_theme_style_walnut">월넛</string>
+    <string name="theme_style_walnut_desc">월넛으로 된 70년대 리시버</string>
+    <string name="settings_theme_texture">소재 질감</string>
+    <string name="settings_theme_texture_summary">브러시드 메탈, 홈, 나뭇결</string>
+    <string name="settings_theme_fill">카드를 동기화 색으로 채우기</string>
+    <string name="settings_theme_fill_summary">끄면 색이 포인트로만 쓰입니다</string>
+    <string name="onboarding_style_title">스타일 선택</string>
+    <string name="onboarding_style_text">모든 화면에 적용됩니다. 설정에서 언제든 바꿀 수 있어요.</string>
 </resources>

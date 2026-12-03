@@ -131,7 +131,7 @@ fun NotifyChannelsScreen(onClose: () -> Unit) {
             Scaffold(
                 snackbarHost = { SnackbarHost(snackbar) },
                 topBar = {
-                    TopAppBar(
+                    ThemedTopAppBar(
                         title = { Text(stringResource(R.string.notify_channels_title)) },
                         navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
                     )

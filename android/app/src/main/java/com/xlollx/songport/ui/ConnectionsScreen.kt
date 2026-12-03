@@ -52,7 +52,7 @@ fun ConnectionsScreen(onClose: () -> Unit) {
     }
     Scaffold(
         topBar = {
-            TopAppBar(
+            ThemedTopAppBar(
                 title = { Text(stringResource(R.string.security_connections)) },
                 navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
             )

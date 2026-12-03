@@ -4395,4 +4395,18 @@
     <string name="settings_theme_style">Styl</string>
     <string name="settings_theme_style_default">Domyślny</string>
     <string name="settings_theme_style_classic">Klasyczny</string>
+    <string name="theme_style_default_desc">Indygo, kolory Trackhop</string>
+    <string name="theme_style_classic_desc">Zgrupowane listy, systemowy niebieski</string>
+    <string name="settings_theme_style_satin">Satynowe aluminium</string>
+    <string name="theme_style_satin_desc">Szczotkowany metal i grafit</string>
+    <string name="settings_theme_style_vinyl">Winyl</string>
+    <string name="theme_style_vinyl_desc">Płyty z nadrukowanymi etykietami</string>
+    <string name="settings_theme_style_walnut">Orzech</string>
+    <string name="theme_style_walnut_desc">Amplituner z lat 70. w orzechu</string>
+    <string name="settings_theme_texture">Faktura materiału</string>
+    <string name="settings_theme_texture_summary">Szczotkowany metal, rowki, słoje drewna</string>
+    <string name="settings_theme_fill">Wypełniaj karty kolorem synchronizacji</string>
+    <string name="settings_theme_fill_summary">Wyłączone: kolor jest akcentem</string>
+    <string name="onboarding_style_title">Wybierz swój styl</string>
+    <string name="onboarding_style_text">Każdy ekran za nim podąża. Zmienisz go w dowolnej chwili w Ustawieniach.</string>
 </resources>

@@ -246,9 +246,9 @@ fun SectionCard(title: String? = null, modifier: Modifier = Modifier, background
             if (background != null) Modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainerLow).background(background) else Modifier,
         ),
         shape = shape,
-        colors = CardDefaults.cardColors(containerColor = if (background != null) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLow),
+        colors = CardDefaults.cardColors(containerColor = if (background != null) Color.Transparent else themeCardColor()),
     ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.then(if (background == null) Modifier.themeCard(shape) else Modifier).padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (title != null) Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 4.dp))
             content()
         }
@@ -281,7 +281,7 @@ fun SwitchRow(
         // A "?" sits between the words and the switch: its own target, outside the toggle.
         if (help != null && LocalHelpButtons.current) help() else Spacer(Modifier.width(16.dp))
         // The row owns the toggle; the switch only shows the state.
-        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled, colors = themedSwitchColors())
     }
 }
 
@@ -433,6 +433,8 @@ fun AppTopBar(
     scrollBehavior: androidx.compose.material3.TopAppBarScrollBehavior? = null,
     /** The bar's own colour; clear on the main tabs, whose page's glow ([pageBackdrop]) goes on behind it. */
     containerColor: Color = MaterialTheme.colorScheme.surface,
+    /** A main tab's page: its name as a large title (the style's headline), without the mark beside it. */
+    large: Boolean = false,
     /**
      * With a blank [title] (the Syncs tab): what follows the mark in the title's place, in the width the
      * actions leave. The bar measures its actions first, so this is what gives way in a narrow window.
@@ -440,28 +442,39 @@ fun AppTopBar(
     beside: (@Composable RowScope.() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    // Walnut: the header is wood, its lower corners rounded, the text in the wood's light ink.
+    val wood = themeWoodBrush()
+    val ink = onWood()
     TopAppBar(
+        modifier = if (wood != null) Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)).background(wood) else Modifier,
         title = {
             // A blank title (the Syncs tab): the mark alone, a little larger, named for TalkBack.
             if (title.isBlank()) {
                 val name = androidx.compose.ui.res.stringResource(R.string.app_name)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.semantics { contentDescription = name; heading() }) { BrandMark(30.dp) }
+                    Box(Modifier.semantics { contentDescription = name; heading() }) { BrandMark(30.dp, tint = ink ?: MaterialTheme.colorScheme.primary) }
                     if (beside != null) {
                         Spacer(Modifier.width(12.dp))
                         beside()
                     }
                 }
             } else Row(verticalAlignment = Alignment.CenterVertically) {
-                if (showBrand) {
-                    BrandMark(26.dp)
+                if (showBrand && !large) {
+                    BrandMark(26.dp, tint = ink ?: MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(10.dp))
                 }
-                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                if (large) Text(title, style = MaterialTheme.typography.headlineLarge, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                else Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             }
         },
         actions = actions,
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = containerColor, scrolledContainerColor = containerColor),
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = if (wood != null) Color.Transparent else containerColor,
+            scrolledContainerColor = if (wood != null) Color.Transparent else containerColor,
+            titleContentColor = ink ?: MaterialTheme.colorScheme.onSurface,
+            navigationIconContentColor = ink ?: MaterialTheme.colorScheme.onSurface,
+            actionIconContentColor = ink ?: MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
         scrollBehavior = scrollBehavior,
     )
 }

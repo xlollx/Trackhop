@@ -231,7 +231,7 @@ fun SchedulesDialog(onClose: () -> Unit) {
         Surface(Modifier.fillMaxSize()) {
             Scaffold(
                 topBar = {
-                    TopAppBar(
+                    ThemedTopAppBar(
                         title = { Text(stringResource(R.string.sched_title)) },
                         navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
                     )
@@ -296,7 +296,7 @@ fun ScheduleEditorDialog(
         Surface(Modifier.fillMaxSize()) {
             Scaffold(
                 topBar = {
-                    TopAppBar(
+                    ThemedTopAppBar(
                         title = { Text(stringResource(if (schedule == null) R.string.sched_new else R.string.sched_edit_title)) },
                         navigationIcon = { IconButton(onClick = leave) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
                         actions = {

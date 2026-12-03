@@ -4144,4 +4144,18 @@
     <string name="settings_theme_style">Style</string>
     <string name="settings_theme_style_default">Default</string>
     <string name="settings_theme_style_classic">Classic</string>
+    <string name="theme_style_default_desc">Indigo, the Trackhop colours</string>
+    <string name="theme_style_classic_desc">Grouped lists, system blue</string>
+    <string name="settings_theme_style_satin">Satin aluminium</string>
+    <string name="theme_style_satin_desc">Brushed metal and graphite</string>
+    <string name="settings_theme_style_vinyl">Vinyl</string>
+    <string name="theme_style_vinyl_desc">Records with printed labels</string>
+    <string name="settings_theme_style_walnut">Walnut</string>
+    <string name="theme_style_walnut_desc">A 70s receiver in walnut</string>
+    <string name="settings_theme_texture">Material texture</string>
+    <string name="settings_theme_texture_summary">Brushed metal, grooves, wood grain</string>
+    <string name="settings_theme_fill">Fill cards with sync colour</string>
+    <string name="settings_theme_fill_summary">Off: the colour is an accent</string>
+    <string name="onboarding_style_title">Choose your style</string>
+    <string name="onboarding_style_text">Every screen follows it. Change it any time in Settings.</string>
 </resources>

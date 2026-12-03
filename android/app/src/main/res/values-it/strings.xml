@@ -4139,4 +4139,18 @@
     <string name="settings_theme_style">Stile</string>
     <string name="settings_theme_style_default">Predefinito</string>
     <string name="settings_theme_style_classic">Classico</string>
+    <string name="theme_style_default_desc">Indaco, i colori di Trackhop</string>
+    <string name="theme_style_classic_desc">Elenchi raggruppati, blu di sistema</string>
+    <string name="settings_theme_style_satin">Alluminio satinato</string>
+    <string name="theme_style_satin_desc">Metallo spazzolato e grafite</string>
+    <string name="settings_theme_style_vinyl">Vinile</string>
+    <string name="theme_style_vinyl_desc">Dischi con etichette stampate</string>
+    <string name="settings_theme_style_walnut">Noce</string>
+    <string name="theme_style_walnut_desc">Un sintoamplificatore anni 70 in noce</string>
+    <string name="settings_theme_texture">Texture del materiale</string>
+    <string name="settings_theme_texture_summary">Metallo spazzolato, solchi, venature del legno</string>
+    <string name="settings_theme_fill">Riempi le schede con il colore della sync</string>
+    <string name="settings_theme_fill_summary">Spento: il colore è un accento</string>
+    <string name="onboarding_style_title">Scegli il tuo stile</string>
+    <string name="onboarding_style_text">Ogni schermata lo segue. Puoi cambiarlo quando vuoi nelle Impostazioni.</string>
 </resources>

@@ -58,6 +58,6 @@ internal fun SelectionTopBar(selection: ToolSelection, windowInsets: WindowInset
         selection.onSelectAll?.let { all -> IconButton(onClick = all) { Icon(Icons.Filled.SelectAll, stringResource(R.string.review_select_all)) } }
         selection.actions(this)
     }
-    if (windowInsets != null) TopAppBar(title = title, navigationIcon = nav, actions = actions, windowInsets = windowInsets)
-    else TopAppBar(title = title, navigationIcon = nav, actions = actions)
+    if (windowInsets != null) ThemedTopAppBar(title = title, navigationIcon = nav, actions = actions, windowInsets = windowInsets)
+    else ThemedTopAppBar(title = title, navigationIcon = nav, actions = actions)
 }

@@ -3,6 +3,9 @@ package com.xlollx.songport.flows
 import android.app.UiAutomation
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -23,20 +26,30 @@ class OnboardingFlowTest : FlowTest() {
     fun pagerWalksThroughThreePagesAndOpensTheChoiceOfTheFirstService() {
         launch()
         waitText(s(R.string.onboarding_title))
-        compose.onNodeWithContentDescription(s(R.string.onboarding_page, 1, 3)).assertIsDisplayed()
+        compose.onNodeWithContentDescription(s(R.string.onboarding_page, 1, 4)).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.onboarding_skip)).assertIsDisplayed()
 
+        // Page 2: the style, Default chosen already, so Next goes on without a choice; a tap applies one at once.
         click(s(R.string.onboarding_next))
-        waitNode("page 2 of 3", hasContentDescription(s(R.string.onboarding_page, 2, 3)))
+        waitNode("page 2 of 4", hasContentDescription(s(R.string.onboarding_page, 2, 4)))
+        waitText(s(R.string.onboarding_style_title))
+        compose.onAllNodes(hasText(s(R.string.settings_theme_style_default)) and androidx.compose.ui.test.isSelectable()).onFirst().assertIsSelected()
+        click(s(R.string.settings_theme_style_vinyl))
+        waitFor("vinyl chosen") { store.data.settings.themeStyle == "vinyl" }
+        click(s(R.string.settings_theme_style_default))
+        waitFor("default again") { store.data.settings.themeStyle == "default" }
+
+        click(s(R.string.onboarding_next))
+        waitNode("page 3 of 4", hasContentDescription(s(R.string.onboarding_page, 3, 4)))
         compose.onNodeWithText(s(R.string.onboarding_step1_title)).assertIsDisplayed()
 
         // The page survives a rotation.
         rotate(UiAutomation.ROTATION_FREEZE_90)
-        waitNode("page 2 of 3 after rotation", hasContentDescription(s(R.string.onboarding_page, 2, 3)))
+        waitNode("page 3 of 4 after rotation", hasContentDescription(s(R.string.onboarding_page, 3, 4)))
         rotate(UiAutomation.ROTATION_FREEZE_0)
 
         click(s(R.string.onboarding_next))
-        waitNode("page 3 of 3", hasContentDescription(s(R.string.onboarding_page, 3, 3)))
+        waitNode("page 4 of 4", hasContentDescription(s(R.string.onboarding_page, 4, 4)))
         compose.onNodeWithText(s(R.string.security_title)).assertIsDisplayed()
         assertFalse("not done until the last button", store.data.settings.onboardingDone)
         // On the last page Skip gives way to the guided tour, and the main button connects a service.

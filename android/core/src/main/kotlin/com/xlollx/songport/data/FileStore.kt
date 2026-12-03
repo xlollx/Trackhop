@@ -109,6 +109,10 @@ data class Settings(
     val dynamicColor: Boolean = false,
     /** The look beside light/dark: "default" (the brand theme) or a named style ("classic"). A style wins over [dynamicColor]. */
     val themeStyle: String = "default",
+    /** The style's material (brushed metal, grooves, wood grain) drawn; off: its flat colours only. */
+    val themeTexture: Boolean = true,
+    /** A sync's colour washes its whole card; null: the style's own way (Default fills, the others wear it as an accent). */
+    val themeFillCards: Boolean? = null,
     /** How coloured sync cards wear their colour (CardAccent key) unless a sync chooses its own. */
     val cardAccent: String = "classic",
     /** How the last runs show under a card's figures (RunHistoryStyle key). */

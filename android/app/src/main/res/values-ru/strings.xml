@@ -4393,4 +4393,18 @@
     <string name="settings_theme_style">Стиль</string>
     <string name="settings_theme_style_default">По умолчанию</string>
     <string name="settings_theme_style_classic">Классический</string>
+    <string name="theme_style_default_desc">Индиго, цвета Trackhop</string>
+    <string name="theme_style_classic_desc">Сгруппированные списки, системный синий</string>
+    <string name="settings_theme_style_satin">Сатинированный алюминий</string>
+    <string name="theme_style_satin_desc">Шлифованный металл и графит</string>
+    <string name="settings_theme_style_vinyl">Винил</string>
+    <string name="theme_style_vinyl_desc">Пластинки с печатными этикетками</string>
+    <string name="settings_theme_style_walnut">Орех</string>
+    <string name="theme_style_walnut_desc">Ресивер 70-х в орехе</string>
+    <string name="settings_theme_texture">Текстура материала</string>
+    <string name="settings_theme_texture_summary">Шлифованный металл, бороздки, древесный рисунок</string>
+    <string name="settings_theme_fill">Заливать карточки цветом синхронизации</string>
+    <string name="settings_theme_fill_summary">Выключено: цвет служит акцентом</string>
+    <string name="onboarding_style_title">Выберите стиль</string>
+    <string name="onboarding_style_text">Ему следуют все экраны. Изменить можно в любой момент в Настройках.</string>
 </resources>

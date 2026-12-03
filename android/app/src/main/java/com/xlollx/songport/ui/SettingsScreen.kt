@@ -8,6 +8,8 @@ import androidx.compose.material.icons.filled.Upgrade
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Style
+import androidx.compose.material.icons.filled.Texture
+import androidx.compose.material.icons.filled.FormatColorFill
 import com.xlollx.songport.ai.config
 import com.xlollx.songport.providers.*
 import android.app.Activity
@@ -187,14 +189,26 @@ fun SettingsScreen(
                 themeOpen = false
                 store.updateSettings { it.copy(themeMode = m.name) }
             }
-            val styleLabels = listOf(ThemeStyle.DEFAULT to stringResource(R.string.settings_theme_style_default)) +
-                ThemeStyle.all.map { it.key to stringResource(it.label) }
-            val style = styleLabels.firstOrNull { it.first == settings.themeStyle } ?: styleLabels.first()
+            val style = ThemeStyle.of(settings.themeStyle)
             var styleOpen by rememberSaveable { mutableStateOf(false) }
-            PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_theme_style), style.second) { styleOpen = true }
-            if (styleOpen) ChoiceDialog(stringResource(R.string.settings_theme_style), styleLabels, style.first, onDismiss = { styleOpen = false }) { k ->
-                styleOpen = false
-                store.updateSettings { it.copy(themeStyle = k) }
+            PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_theme_style), stringResource(style.label)) { styleOpen = true }
+            if (styleOpen) FitDialog(
+                onDismissRequest = { styleOpen = false },
+                title = { Text(stringResource(R.string.settings_theme_style)) },
+                text = {
+                    StyleChoiceList(style.key, onSelect = { k ->
+                        styleOpen = false
+                        store.updateSettings { it.copy(themeStyle = k) }
+                    })
+                },
+                confirmButton = { TextButton(onClick = { styleOpen = false }) { Text(stringResource(R.string.cancel)) } },
+            )
+            // The style's material, and how the sync colours are worn: Default fills its cards, the others wear an accent.
+            if (style.material != Material.NONE) PrefSwitch(Icons.Filled.Texture, stringResource(R.string.settings_theme_texture), stringResource(R.string.settings_theme_texture_summary), settings.themeTexture) { v ->
+                store.updateSettings { it.copy(themeTexture = v) }
+            }
+            PrefSwitch(Icons.Filled.FormatColorFill, stringResource(R.string.settings_theme_fill), stringResource(R.string.settings_theme_fill_summary), settings.themeFillCards ?: style.fillCardsByDefault) { v ->
+                store.updateSettings { it.copy(themeFillCards = v) }
             }
             PrefSwitch(
                 Icons.Filled.Wallpaper,

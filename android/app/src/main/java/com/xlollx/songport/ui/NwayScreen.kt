@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -353,7 +354,7 @@ fun NwayCreateScreen(onClose: () -> Unit, onDone: () -> Unit) {
     }
     Scaffold(
         topBar = {
-            TopAppBar(
+            ThemedTopAppBar(
                 title = { Text(stringResource(R.string.nway_title)) },
                 navigationIcon = { IconButton(onClick = close) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
             )
@@ -484,7 +485,7 @@ private fun GroupScheduleDialog(timing: SyncJob, onDismiss: () -> Unit, onSave: 
         Surface(Modifier.fillMaxSize()) {
             Scaffold(
                 topBar = {
-                    TopAppBar(
+                    ThemedTopAppBar(
                         title = { Text(stringResource(R.string.editor_schedule)) },
                         navigationIcon = { IconButton(onClick = leave) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
                     )
@@ -746,7 +747,7 @@ fun NwayGroupScreen(
     }
     Scaffold(
         topBar = {
-            TopAppBar(
+            ThemedTopAppBar(
                 title = { MultiBetaTitle(group.name) },
                 navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
                 // Not while it runs: its syncs are at work.
@@ -756,7 +757,12 @@ fun NwayGroupScreen(
     ) { padding ->
         // The same margins and gaps as Settings, Tools and Backup: 16dp at the sides, the sections 24dp apart.
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-            Button(onClick = { NwayUi.run(ctx, group) }, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            // The style's main action (Satin's label, Vinyl's black and gold) while it can be pressed.
+            Button(
+                onClick = { NwayUi.run(ctx, group) }, enabled = !busy,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).then(if (!busy) Modifier.themeAction(ButtonDefaults.shape) else Modifier),
+                colors = if (!busy) themedButtonColors() else ButtonDefaults.buttonColors(),
+            ) {
                 Icon(Icons.Filled.Sync, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                 Text(stringResource(if (busy) R.string.running else R.string.shared_sync_now))
             }

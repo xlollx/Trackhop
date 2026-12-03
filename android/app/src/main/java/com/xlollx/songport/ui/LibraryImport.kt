@@ -324,7 +324,7 @@ private fun PickDialog(p: LibraryImport.State.Picking) {
         Surface(Modifier.fillMaxSize().testTag("library-pick")) {
             Scaffold(
                 topBar = {
-                    TopAppBar(
+                    ThemedTopAppBar(
                         title = { Text(stringResource(R.string.library_title)) },
                         navigationIcon = { IconButton(onClick = { LibraryImport.clear() }) { Icon(Icons.Filled.Close, stringResource(android.R.string.cancel)) } },
                     )

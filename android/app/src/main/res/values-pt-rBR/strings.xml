@@ -4147,4 +4147,18 @@
     <string name="settings_theme_style">Estilo</string>
     <string name="settings_theme_style_default">Padrão</string>
     <string name="settings_theme_style_classic">Clássico</string>
+    <string name="theme_style_default_desc">Índigo, as cores do Trackhop</string>
+    <string name="theme_style_classic_desc">Listas agrupadas, azul do sistema</string>
+    <string name="settings_theme_style_satin">Alumínio acetinado</string>
+    <string name="theme_style_satin_desc">Metal escovado e grafite</string>
+    <string name="settings_theme_style_vinyl">Vinil</string>
+    <string name="theme_style_vinyl_desc">Discos com rótulos impressos</string>
+    <string name="settings_theme_style_walnut">Nogueira</string>
+    <string name="theme_style_walnut_desc">Um receiver dos anos 70 em nogueira</string>
+    <string name="settings_theme_texture">Textura do material</string>
+    <string name="settings_theme_texture_summary">Metal escovado, sulcos, veios da madeira</string>
+    <string name="settings_theme_fill">Preencher os cartões com a cor da sync</string>
+    <string name="settings_theme_fill_summary">Desligado: a cor é um destaque</string>
+    <string name="onboarding_style_title">Escolha seu estilo</string>
+    <string name="onboarding_style_text">Todas as telas seguem ele. Mude quando quiser nas Configurações.</string>
 </resources>

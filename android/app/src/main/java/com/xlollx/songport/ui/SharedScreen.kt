@@ -213,7 +213,7 @@ fun SharedScreen(onClose: () -> Unit) {
     ScreenBackHandler { if (group != null) openId = null else onClose() }
     Scaffold(
         topBar = {
-            TopAppBar(
+            ThemedTopAppBar(
                 title = {
                     if (group != null) Text(group.name)
                     else androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {

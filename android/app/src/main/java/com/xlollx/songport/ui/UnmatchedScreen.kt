@@ -138,7 +138,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            if (selecting) TopAppBar(
+            if (selecting) ThemedTopAppBar(
                 title = { Text(stringResource(R.string.review_selected, selection.size), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = { picked = emptySet() }) { Icon(Icons.Filled.Close, stringResource(R.string.review_clear_selection)) } },
                 actions = {
@@ -146,7 +146,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                         IconButton(onClick = { picked = reviewKeys + unmatchedKeys }) { Icon(Icons.Filled.SelectAll, stringResource(R.string.review_select_all)) }
                     }
                 },
-            ) else TopAppBar(
+            ) else ThemedTopAppBar(
                 title = { Text(stringResource(R.string.review_title, report?.jobName ?: ""), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
                 actions = {

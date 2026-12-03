@@ -36,12 +36,13 @@ class CardLook(val light: Color, val dark: Color, val inkLight: Color, val inkDa
 
     companion object {
         /** [color] and [accentStyle] as the sync keeps them ([SyncJob.color], [SyncJob.accentStyle]); [settingsAccent]: the style in Settings. */
-        fun of(color: String?, accentStyle: String?, settingsAccent: String?): CardLook? {
-            val light = jobAccentFor(color, dark = false) ?: return null
-            val dark = jobAccentFor(color, dark = true) ?: return null
-            return CardLook(light, dark, jobInkFor(color, dark = false) ?: light, jobInkFor(color, dark = true) ?: dark, CardAccent.resolve(accentStyle, settingsAccent))
+        fun of(color: String?, accentStyle: String?, settingsAccent: String?, style: String? = null): CardLook? {
+            val light = jobAccentFor(color, dark = false, style) ?: return null
+            val dark = jobAccentFor(color, dark = true, style) ?: return null
+            return CardLook(light, dark, jobInkFor(color, dark = false, style) ?: light, jobInkFor(color, dark = true, style) ?: dark, CardAccent.resolve(accentStyle, settingsAccent))
         }
 
-        fun of(job: SyncJob, settingsAccent: String?): CardLook? = of(job.color, job.accentStyle, settingsAccent)
+        /** [style]: the app's style (Settings), whose rule the widget's colours follow. */
+        fun of(job: SyncJob, settingsAccent: String?, style: String? = null): CardLook? = of(job.color, job.accentStyle, settingsAccent, style)
     }
 }

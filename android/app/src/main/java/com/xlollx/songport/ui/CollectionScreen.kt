@@ -351,7 +351,7 @@ fun CollectionScreen(id: String, onClose: () -> Unit, onOpenPlaylist: (String) -
     val state = listState(c, busy)
     Scaffold(
         topBar = {
-            TopAppBar(
+            ThemedTopAppBar(
                 title = { Text(c.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
             )
@@ -754,7 +754,7 @@ fun CollectionCreateScreen(onClose: () -> Unit, onDone: (String) -> Unit) {
     ScreenBackHandler(back)
     Scaffold(
         topBar = {
-            TopAppBar(
+            ThemedTopAppBar(
                 title = { Text(stringResource(R.string.collection_new)) },
                 navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
             )

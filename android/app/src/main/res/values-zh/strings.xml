@@ -4012,4 +4012,18 @@
     <string name="settings_theme_style">样式</string>
     <string name="settings_theme_style_default">默认</string>
     <string name="settings_theme_style_classic">经典</string>
+    <string name="theme_style_default_desc">靛蓝，Trackhop 的配色</string>
+    <string name="theme_style_classic_desc">分组列表，系统蓝</string>
+    <string name="settings_theme_style_satin">缎面铝</string>
+    <string name="theme_style_satin_desc">拉丝金属与石墨</string>
+    <string name="settings_theme_style_vinyl">黑胶</string>
+    <string name="theme_style_vinyl_desc">印有标签的唱片</string>
+    <string name="settings_theme_style_walnut">胡桃木</string>
+    <string name="theme_style_walnut_desc">胡桃木外壳的 70 年代收音机</string>
+    <string name="settings_theme_texture">材质纹理</string>
+    <string name="settings_theme_texture_summary">拉丝金属、唱片纹路、木纹</string>
+    <string name="settings_theme_fill">用同步颜色填充卡片</string>
+    <string name="settings_theme_fill_summary">关闭：颜色仅作点缀</string>
+    <string name="onboarding_style_title">选择你的风格</string>
+    <string name="onboarding_style_text">所有界面都会跟随。随时可在设置中更改。</string>
 </resources>

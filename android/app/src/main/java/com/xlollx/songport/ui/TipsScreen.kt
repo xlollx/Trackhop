@@ -122,7 +122,7 @@ fun TipsScreen(data: StoreData, onClose: () -> Unit, onOpenAutomation: () -> Uni
     val canPin = remember { Tips.canPinWidgets(ctx) }
     Scaffold(
         topBar = {
-            TopAppBar(
+            ThemedTopAppBar(
                 title = { Text(stringResource(R.string.tips_title)) },
                 navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
             )

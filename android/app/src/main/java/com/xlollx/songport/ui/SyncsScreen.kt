@@ -1002,9 +1002,12 @@ private fun RunAllRow(
                 if (tally != null) Row(Modifier.onSizeChanged { pillW = it.width }, verticalAlignment = Alignment.CenterVertically) {
                     val runningCount = tally.total
                     val busy = runningCount > 0
-                    val pillColor by androidx.compose.animation.animateColorAsState(if (busy) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primary, label = "runall-color")
-                    val pillInk by androidx.compose.animation.animateColorAsState(if (busy) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimary, label = "runall-ink")
+                    // At rest the pill is the style's main action (Satin's label, Vinyl's black and gold).
+                    val painted = !busy && themeActionBrush() != null
+                    val pillColor by androidx.compose.animation.animateColorAsState(if (busy) MaterialTheme.colorScheme.secondaryContainer else themeActionContainer(), label = "runall-color")
+                    val pillInk by androidx.compose.animation.animateColorAsState(if (busy) MaterialTheme.colorScheme.onSecondaryContainer else onThemeAction(), label = "runall-ink")
                     androidx.compose.material3.Surface(
+                        modifier = if (painted) Modifier.themeAction(RoundedCornerShape(50)) else Modifier,
                         onClick = { if (!busy || tally.allPaused) haptic(); onClick() },
                         shape = RoundedCornerShape(50),
                         color = pillColor,
@@ -1369,12 +1372,18 @@ private fun JobCard(
         // On a low window (a phone on its side) a small card keeps the tighter spacing, so two still fit one above the other.
         val low = LocalWindowLayout.current.short
         val vertical = when (size) { CardSize.LARGE -> 20.dp; CardSize.MEDIUM -> 16.dp; CardSize.SMALL -> if (low) 12.dp else 14.dp }
-        val glow = routeGlowOn(job.routeGlow, accent == null, Store.get(ctx).state.collectAsState().value.settings.routeGlowMode)
+        // The style decides how the colour is worn: Default as the user chose, Satin as its anodised strip,
+        // the others on their picture (the record's label, Classic's tile, Walnut's lamp), not as a band.
+        val deco = LocalThemeStyle.cardDeco
+        val glow = deco == CardDeco.TINT && routeGlowOn(job.routeGlow, accent == null, Store.get(ctx).state.collectAsState().value.settings.routeGlowMode)
+        val bandStyle = if (deco == CardDeco.SATIN) CardAccent.CLASSIC else accentStyle
+        val band = accent.takeIf { deco == CardDeco.TINT || deco == CardDeco.SATIN }
         Column(
             // No colour of its own: the route's two brand colours, one in each corner (Settings can turn it off).
-            Modifier.then(if (glow) Modifier.routeGlow(src?.brandColor, dst?.brandColor, LocalAppDark.current) else Modifier)
-                .cardAccent(accentStyle, accent)
-                .padding(start = accentStyle.startPadding(side, accent), end = side, top = vertical, bottom = vertical),
+            Modifier.syncSurface(job.color)
+                .then(if (glow) Modifier.routeGlow(src?.brandColor, dst?.brandColor, LocalAppDark.current) else Modifier)
+                .cardAccent(bandStyle, band)
+                .padding(start = bandStyle.startPadding(side, band), end = side, top = vertical, bottom = vertical),
         ) {
             // Shown as a pill by the schedule, or as a badge on the logos.
             val statusOnLogos = Store.get(ctx).state.collectAsState().value.settings.cardStatusPlace == "badge"
@@ -1385,8 +1394,15 @@ private fun JobCard(
                 // neither sticks out of the stack nor sits on the text beside it.
                 val overhang = if (statusOnLogos) 6.dp else 0.dp
                 Box {
+                    // Vinyl: the sync is a record, its progress a ring on the edge; Classic: its colour fills the icon square.
+                    if (deco == CardDeco.RECORD) RecordDisc(
+                        accent ?: MaterialTheme.colorScheme.primary,
+                        if (run != null) progress?.percent?.let { it / 100f } ?: group?.run?.fraction else null,
+                        Modifier.padding(end = overhang, bottom = overhang), size = logo + 18.dp,
+                    )
+                    else if (deco == CardDeco.TILE && group == null) IconTile(job.color, dst, logo + 4.dp, Modifier.padding(end = overhang, bottom = overhang))
                     // A multi sync: all its services (the source first), as many as the card's size has room for.
-                    if (group != null) GroupLogos(group.members, group.run, logo, max = if (large) 5 else GROUP_LOGOS_MAX, modifier = Modifier.padding(end = overhang, bottom = overhang))
+                    else if (group != null) GroupLogos(group.members, group.run, logo, max = if (large) 5 else GROUP_LOGOS_MAX, modifier = Modifier.padding(end = overhang, bottom = overhang))
                     else Box(Modifier.padding(end = overhang, bottom = overhang).width(logo + 22.dp).height(logo + 2.dp)) {
                         ProviderBadge(src, logo, accountRing(src?.id))
                         Box(Modifier.align(Alignment.CenterEnd)) { ProviderBadge(dst, logo, accountRing(dst?.id)) }
@@ -1396,6 +1412,8 @@ private fun JobCard(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        // Walnut: the sync's colour is a lit pilot lamp before its name.
+                        if (deco == CardDeco.WOOD && accent != null) { PilotLamp(accent); Spacer(Modifier.width(6.dp)) }
                         JobMarks(job, ink, shared = group == null)
                         Text(title, style = if (large) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium, maxLines = 1, modifier = Modifier.cardMarquee())
                     }
@@ -1443,7 +1461,7 @@ private fun JobCard(
                 )
                 // A multi sync: the bar over the whole run, the logo of the service being synced right beside it.
                 else if (group?.run != null) GroupWorkBar(group.run, Modifier.fillMaxWidth(), logo = if (large) 20.dp else 16.dp)
-                else WorkBar(pct?.let { p -> { p / 100f } }, Modifier.fillMaxWidth())
+                else WorkBar(pct?.let { p -> { p / 100f } }, Modifier.fillMaxWidth(), color = accent ?: MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Text(
@@ -1686,19 +1704,25 @@ private fun JobTile(
             val dst = Providers.byId(group?.targetProvider ?: job.target.provider)
             val accent = jobAccent(job.color)
             val accentStyle = CardAccent.resolve(job.accentStyle, data.settings.cardAccent)
+            val deco = LocalThemeStyle.cardDeco
+            val bandStyle = if (deco == CardDeco.SATIN) CardAccent.CLASSIC else accentStyle
+            val band = accent.takeIf { deco == CardDeco.TINT || deco == CardDeco.SATIN }
             // Three fixed bands, at the same height on every tile: the services and the run button on top,
             // the name (two lines kept, so a short one leaves the space under it, never above), then the status
             // and the next run. The text keeps clear of the edge and of the colour's band.
             Column(
                 // No colour of its own: the route's two brand colours, one in each corner (Settings can turn it off).
-                Modifier.then(if (routeGlowOn(job.routeGlow, accent == null, data.settings.routeGlowMode)) Modifier.routeGlow(src?.brandColor, dst?.brandColor, LocalAppDark.current) else Modifier)
-                    .cardAccent(accentStyle, accent, tile = true)
-                    .padding(start = accentStyle.startPadding(18.dp, accent), end = 12.dp, top = 12.dp, bottom = 16.dp),
+                Modifier.syncSurface(job.color)
+                    .then(if (deco == CardDeco.TINT && routeGlowOn(job.routeGlow, accent == null, data.settings.routeGlowMode)) Modifier.routeGlow(src?.brandColor, dst?.brandColor, LocalAppDark.current) else Modifier)
+                    .cardAccent(bandStyle, band, tile = true)
+                    .padding(start = bandStyle.startPadding(18.dp, band), end = 12.dp, top = 12.dp, bottom = 16.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // A multi sync: its services overlapping, four circles at most (three and "+N"), a little
                     // smaller past two so that they fit beside the button; the one being synced wears a ring.
-                    if (group != null) GroupLogos(group.members, group.run, if (group.members.size > 2) 24.dp else 28.dp, modifier = Modifier.height(30.dp))
+                    if (deco == CardDeco.RECORD) RecordDisc(accent ?: MaterialTheme.colorScheme.primary, if (isRunning) progress?.percent?.let { it / 100f } else null, size = 34.dp)
+                    else if (deco == CardDeco.TILE && group == null) IconTile(job.color, dst, 30.dp)
+                    else if (group != null) GroupLogos(group.members, group.run, if (group.members.size > 2) 24.dp else 28.dp, modifier = Modifier.height(30.dp))
                     else Box(Modifier.width(46.dp).height(30.dp)) {
                         ProviderBadge(src, 28.dp, accountRing(src?.id))
                         Box(Modifier.align(Alignment.CenterEnd)) { ProviderBadge(dst, 28.dp, accountRing(dst?.id)) }
@@ -1757,7 +1781,7 @@ private fun JobTile(
                         GroupWorkBar(group.run, Modifier.fillMaxWidth().height(line).padding(end = 6.dp), logo = line)
                     } else if (isRunning) {
                         val pct = progress?.percent
-                        WorkBar(pct?.let { p -> { p / 100f } }, Modifier.fillMaxWidth().padding(end = 6.dp))
+                        WorkBar(pct?.let { p -> { p / 100f } }, Modifier.fillMaxWidth().padding(end = 6.dp), color = jobAccent(job.color) ?: MaterialTheme.colorScheme.primary)
                     }
                 }
                 if (job.favorite) Icon(Icons.Filled.Star, stringResource(R.string.favorite_badge_desc), Modifier.size(16.dp), tint = ink ?: MaterialTheme.colorScheme.tertiary)
@@ -2541,7 +2565,7 @@ fun SyncEditorScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            ThemedTopAppBar(
                 title = { Text(stringResource(if (isNew) R.string.editor_title_new else R.string.editor_title_edit)) },
                 navigationIcon = { IconButton(onClick = leave) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cancel)) } },
             )

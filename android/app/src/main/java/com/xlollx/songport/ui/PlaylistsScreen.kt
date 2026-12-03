@@ -303,7 +303,7 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             if (selectionBar != null) SelectionTopBar(selectionBar)
-            else TopAppBar(
+            else ThemedTopAppBar(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         ProviderBadge(provider, 28.dp, accountRing(provider.id))

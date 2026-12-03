@@ -109,6 +109,7 @@ import com.xlollx.songport.ui.tourTarget
 import com.xlollx.songport.ui.AddTrackDialog
 import com.xlollx.songport.ui.AppTopBar
 import com.xlollx.songport.ui.pageBackdrop
+import com.xlollx.songport.ui.themePage
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import com.xlollx.songport.ui.AppTheme
@@ -199,14 +200,16 @@ class MainActivity : ComponentActivity() {
             // Light chosen on a dark phone otherwise leaves white clock and icons on a light page.
             val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
             val appDark = when (themeMode) { ThemeMode.SYSTEM -> systemDark; ThemeMode.LIGHT -> false; ThemeMode.DARK -> true }
-            androidx.compose.runtime.DisposableEffect(appDark) {
+            val woodHeader = com.xlollx.songport.ui.ThemeStyle.of(settings.settings.themeStyle).woodBars
+            androidx.compose.runtime.DisposableEffect(appDark, woodHeader) {
                 enableEdgeToEdge(
-                    statusBarStyle = androidx.activity.SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { appDark },
+                    // Walnut's header is wood in light mode too: light icons over it.
+                    statusBarStyle = androidx.activity.SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { appDark || woodHeader },
                     navigationBarStyle = androidx.activity.SystemBarStyle.auto(LIGHT_SCRIM, DARK_SCRIM) { appDark },
                 )
                 onDispose {}
             }
-            AppTheme(mode = themeMode, dynamicColor = settings.settings.dynamicColor, style = settings.settings.themeStyle) {
+            AppTheme(mode = themeMode, dynamicColor = settings.settings.dynamicColor, style = settings.settings.themeStyle, texture = settings.settings.themeTexture, fillCards = settings.settings.themeFillCards) {
                 val isLocked by locked.collectAsState()
                 // The window's shape (phone, phone on its side, tablet), worked out here once for every screen.
                 val config = androidx.compose.ui.platform.LocalConfiguration.current
@@ -1063,7 +1066,7 @@ private fun MainScreen(
                 // the crowded-schedule card's "Show them" is on, as the chips), in the width the buttons leave.
                 val finder = onSyncs && data.syncs.isNotEmpty()
                 AppTopBar(
-                    if (onSyncs) "" else stringResource(label), scrollBehavior = if (barSlides) barScroll else null,
+                    if (onSyncs) "" else stringResource(label), scrollBehavior = if (barSlides) barScroll else null, large = true,
                     // Clear: the page's glow goes on behind the bar, with no edge under it.
                     containerColor = Color.Transparent,
                     beside = if (finder) ({
@@ -1107,26 +1110,10 @@ private fun MainScreen(
         bottomBar = {
             // Glass: the bar is translucent and blurs the content scrolling under it (Android 12+;
             // older phones get a plain translucent surface).
-            if (!layout.rail) Column(
-                Modifier
-                    .onSizeChanged { barHeightPx = it.height }
-                    .hazeEffect(state = haze, style = HazeMaterials.thin(MaterialTheme.colorScheme.surface)),
-            ) {
-                HorizontalDivider(thickness = Dp.Hairline, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-                NavigationBar(containerColor = Color.Transparent, windowInsets = NavigationBarDefaults.windowInsets) {
-                    tabs.forEach { (label, icon, index) ->
-                        val name = stringResource(label)
-                        NavigationBarItem(
-                            modifier = tabModifier(index),
-                            selected = tab == index,
-                            onClick = { onTab(index) },
-                            icon = { Icon(icon, contentDescription = if (bigText) name else null) },
-                            label = { TabLabel(name) },
-                            alwaysShowLabel = !bigText,
-                        )
-                    }
-                }
-            }
+            if (!layout.rail) com.xlollx.songport.ui.ThemedTabBar(
+                tabs, tab, onTab, tabModifier, bigText, haze,
+                Modifier.onSizeChanged { barHeightPx = it.height },
+            )
         },
         floatingActionButton = {
             // With the rail the action heads the rail instead.
@@ -1155,10 +1142,12 @@ private fun MainScreen(
             // Not the sync list: its search field is at the top, and the cards go on under the keyboard
             // as they do under the glass bar (the list pads its own end to clear it).
             // The tab's glow, behind the bar and the page; not under an open tool, which has a bar of its own.
-            val backdrop = if ((tab == MainActivity.TAB_TOOLS && toolSubpage) || (tab == MainActivity.TAB_DISCOVER && discoverSubpage)) null else com.xlollx.songport.ui.PageBackdrop.of(tab)
+            // A style with a material of its own draws its page instead (brushed metal, grooves, the face).
+            val themed = !com.xlollx.songport.ui.LocalThemeLook.current.isDefault
+            val backdrop = if (themed || (tab == MainActivity.TAB_TOOLS && toolSubpage) || (tab == MainActivity.TAB_DISCOVER && discoverSubpage)) null else com.xlollx.songport.ui.PageBackdrop.of(tab)
             // One modifier per glow: recomposing this page does not paint it again.
             val glow = remember(backdrop) { Modifier.pageBackdrop(backdrop) }
-            Box(Modifier.fillMaxSize().then(glow).hazeSource(state = haze).padding(top = padding.calculateTopPadding()).then(if (tab == MainActivity.TAB_SYNCS) Modifier else Modifier.imePadding())) {
+            Box(Modifier.fillMaxSize().themePage().then(glow).hazeSource(state = haze).padding(top = padding.calculateTopPadding()).then(if (tab == MainActivity.TAB_SYNCS) Modifier else Modifier.imePadding())) {
             // A readable column in the middle of a wide window; the sync cards get room for two columns.
             Column(Modifier.fillMaxSize()) {
             // No internet: a slim line at the top of the other tabs (the Syncs tab says it in its status line).
@@ -1252,7 +1241,7 @@ private fun MainScreen(
  * shrinks a little to fit instead of losing its end.
  */
 @Composable
-private fun TabLabel(name: String) {
+internal fun TabLabel(name: String) {
     val style = androidx.compose.material3.LocalTextStyle.current
     androidx.compose.foundation.text.BasicText(
         name,

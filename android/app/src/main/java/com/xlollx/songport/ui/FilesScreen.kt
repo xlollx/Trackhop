@@ -179,7 +179,7 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            if (selected.isNotEmpty()) TopAppBar(
+            if (selected.isNotEmpty()) ThemedTopAppBar(
                 title = { Text(pluralStringResource(R.plurals.files_selected, selected.size, selected.size)) },
                 navigationIcon = { IconButton(onClick = { selected = emptySet() }) { Icon(Icons.Filled.Close, stringResource(R.string.cancel)) } },
                 actions = {
@@ -200,7 +200,7 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
                         }
                     }
                 },
-            ) else TopAppBar(
+            ) else ThemedTopAppBar(
                 title = {
                     Column {
                         Text(stringResource(R.string.files_title))
