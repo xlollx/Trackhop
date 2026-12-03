@@ -57,8 +57,10 @@ class BrowserEngineTest {
         assertEquals("C:\\X\\Microsoft\\Edge\\Application\\msedge.exe", edgeOnly?.path)
         val mac = BrowserEngine.candidates(mapOf("HOME" to "/Users/u"), "Mac OS X")
         assertEquals("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", mac.first())
-        val linux = BrowserEngine.locate(mapOf("PATH" to "/usr/bin:/snap/bin"), "Linux") { it.path == "/snap/bin/chromium" }
-        assertEquals("/snap/bin/chromium", linux?.path)
+        // File's own separators: the test also runs on Windows.
+        val snap = File("/snap/bin/chromium").path
+        val linux = BrowserEngine.locate(mapOf("PATH" to "/usr/bin:/snap/bin"), "Linux") { it.path == snap }
+        assertEquals(snap, linux?.path)
         assertEquals(listOf("/opt/my/chrome"), BrowserEngine.candidates(mapOf("TRACKHOP_BROWSER" to "/opt/my/chrome"), "Linux"))
         assertNull(BrowserEngine.locate(emptyMap(), "Linux") { false })
     }
