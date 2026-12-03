@@ -3886,6 +3886,10 @@
     <string name="wanted_folder_stop">Bu klasöre kaydetmeyi durdur</string>
     <string name="wanted_send_server">Trackhop sunucuma gönder</string>
     <string name="wanted_send_server_desc">Her senkronizasyondan sonra bu listeyi Trackhop sunucuna da gönderir; sunucu kendi klasörüne kaydeder.</string>
+    <string name="wanted_folder_phone">Bu telefondaki bir klasöre kaydet</string>
+    <string name="wanted_sent_server">Trackhop sunucuna gönderildi: %1$d şarkı. Listeyi kendi klasörüne yazar.</string>
+    <string name="wanted_sent_server_no_folder">Trackhop sunucuna gönderildi: %1$d şarkı. Bir klasöre yazılması için sunucunun sayfasında, Araçlar › Sunucumda eksik bölümünden bir klasör seç.</string>
+    <string name="tools_wanted_lidarr_working">Lidarr için sanatçılar MusicBrainz\'de aranıyor: bu bir dakika sürebilir. Bu sayfadan çıksan da dosya kaydedilir.</string>
     <string name="log_send_server">Sunucuma gönder</string>
     <string name="log_send_server_sending">Gönderiliyor…</string>
     <string name="log_send_server_done">Günlük sunucunuza gönderildi.</string>

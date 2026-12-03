@@ -3896,6 +3896,10 @@
     <string name="wanted_folder_stop">Parar de salvar nesta pasta</string>
     <string name="wanted_send_server">Enviar para o meu servidor Trackhop</string>
     <string name="wanted_send_server_desc">Depois de cada sincronização, envia também esta lista ao seu servidor Trackhop, que a salva na própria pasta.</string>
+    <string name="wanted_folder_phone">Salvar em uma pasta deste celular</string>
+    <string name="wanted_sent_server">Enviada ao seu servidor Trackhop: %1$d músicas. Ele grava a lista na pasta dele.</string>
+    <string name="wanted_sent_server_no_folder">Enviada ao seu servidor Trackhop: %1$d músicas. Para que seja gravada em uma pasta, escolha uma na página do servidor, Ferramentas › Faltando no meu servidor.</string>
+    <string name="tools_wanted_lidarr_working">Buscando os artistas no MusicBrainz para o Lidarr: pode levar um minuto. O arquivo é salvo mesmo se você sair desta página.</string>
     <string name="log_send_server">Enviar para o meu servidor</string>
     <string name="log_send_server_sending">Enviando…</string>
     <string name="log_send_server_done">Registro enviado ao seu servidor.</string>

@@ -3888,6 +3888,10 @@
     <string name="wanted_folder_stop">Smetti di salvare in questa cartella</string>
     <string name="wanted_send_server">Invia al mio server Trackhop</string>
     <string name="wanted_send_server_desc">Dopo ogni sync, invia questo elenco anche al tuo server Trackhop, che lo salva nella sua cartella.</string>
+    <string name="wanted_folder_phone">Salva in una cartella di questo telefono</string>
+    <string name="wanted_sent_server">Inviata al tuo server Trackhop: %1$d brani. La scrive nella sua cartella.</string>
+    <string name="wanted_sent_server_no_folder">Inviata al tuo server Trackhop: %1$d brani. Perché venga scritta in una cartella, scegline una nella pagina del server, Strumenti › Mancano sul mio server.</string>
+    <string name="tools_wanted_lidarr_working">Cerco gli artisti su MusicBrainz per Lidarr: può volerci un minuto. Il file viene salvato anche se lasci questa pagina.</string>
     <string name="log_send_server">Invia al mio server</string>
     <string name="log_send_server_sending">Invio…</string>
     <string name="log_send_server_done">Log inviato al tuo server.</string>

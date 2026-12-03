@@ -109,7 +109,27 @@ object IsrcOracle {
      */
     suspend fun enrich(env: Env, t: Track): Track {
         if (t.isrc != null || t.kind.isNotEmpty()) return t
-        val f = details(env, t) ?: return t
+        return applied(t, details(env, t))
+    }
+
+    /**
+     * [enrich] from what this device already asked, however long ago, and never a request: for the
+     * lists made after the runs ("Missing on my server", its exports, Lidarr's), so an entry whose
+     * run did not keep the catalogue's answer (a run stopped half way, an entry first seen before
+     * the lookups existed) still gets the ISRC, album and length a later run found.
+     */
+    fun cached(env: Env, t: Track): Track {
+        if (t.isrc != null || t.kind.isNotEmpty() || t.title.isBlank()) return t
+        val k = key(t)
+        val f = synchronized(memory) { memory[k] } ?: env.keyValues(PREFS)[k]?.let { saved ->
+            val parts = saved.split('|', limit = 4)
+            Found(parts[0], parts.getOrNull(3).orEmpty(), parts.getOrNull(2)?.toLongOrNull() ?: 0)
+        }
+        return applied(t, f?.takeIf { it.isrc.isNotEmpty() })
+    }
+
+    private fun applied(t: Track, f: Found?): Track {
+        if (f == null) return t
         if (t.durationMs > 0 && f.durationMs > 0 && !Matcher.closeLength(t.durationMs, f.durationMs)) return t
         return t.copy(
             isrc = f.isrc, isrcDerived = true,

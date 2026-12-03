@@ -12,11 +12,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Missing on my server: each song has a small buy menu (Bandcamp, Qobuz: plain search links), and
- * "Send this list to a folder on your server" opens the folder section.
+ * Missing on my server: offered in Tools only on a server of one's own (not on Spotify), each song
+ * has a small buy menu (Bandcamp, Qobuz: plain search links), and "Send this list to a folder on your
+ * server" with no Trackhop server linked says so and offers the link, never a phone folder instead.
  */
 @RunWith(AndroidJUnit4::class)
 class WantedBuyFlowTest : FlowTest() {
+    override val connectedAtStart: List<String> = listOf("spotify", "deezer", "jellyfin")
+
     @Before fun aSyncToMyServerMissingASong() {
         val job = SyncJob("j", "To Jelly", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("jellyfin", "t", "Road Trip"), lastReportId = "r")
         val missing = listOf(Track("m1", "Hey Jude", listOf("The Beatles")))
@@ -30,6 +33,10 @@ class WantedBuyFlowTest : FlowTest() {
     fun theBuyMenuAndTheFolderPointerShow() {
         launch(tabIntent(MainActivity.TAB_TOOLS))
         waitText(s(R.string.tools_transfer_title))
+        // Spotify, the first service, is chosen: nothing of it is "missing on my server".
+        org.junit.Assert.assertFalse(exists(s(R.string.tools_wanted_title)))
+        click("Jellyfin", substring = true)
+        waitText(s(R.string.tools_wanted_title))
         click(s(R.string.tools_wanted_title))
         waitText(s(R.string.wanted_folder_pointer))
         waitText(s(R.string.wanted_folder_pointer_desc))
@@ -41,7 +48,12 @@ class WantedBuyFlowTest : FlowTest() {
         androidx.test.espresso.Espresso.pressBack()
         waitGone(s(R.string.wanted_buy_bandcamp))
         waitText(s(R.string.wanted_folder_pointer_desc))
+        // No Trackhop server linked: said, with the way to link it; no folder picker instead.
         click(s(R.string.wanted_folder_pointer))
+        waitText(s(R.string.server_err_off, s(R.string.server_locks_title)))
+        waitGone(s(R.string.wanted_folder_title))
+        // The phone's own folder is its own entry.
+        click(s(R.string.wanted_folder_phone))
         waitText(s(R.string.wanted_folder_title))
     }
 }

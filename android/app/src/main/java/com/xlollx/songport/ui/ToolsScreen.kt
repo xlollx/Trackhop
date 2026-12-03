@@ -300,8 +300,9 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
             ToolRow(Tool.STATS, provider) { onStats() }
             ToolRow(Tool.MANAGE, provider) { onManage(it!!) }
             ToolRow(Tool.SCAN, provider) { onScan(it!!) }
-            // Only for who syncs to a server of their own: the songs it still lacks.
-            if (hasServerSync) ToolRow(Tool.WANTED, provider) { wantedSync = null; open = Tool.WANTED }
+            // Only for who syncs to a server of their own, and only on such a server (Navidrome, Jellyfin,
+            // Plex…): the songs it still lacks. A streaming service chosen above has nothing "missing on my server".
+            if (hasServerSync && provider != null && com.xlollx.songport.sync.Wanted.isServer(provider.id)) ToolRow(Tool.WANTED, provider) { wantedSync = null; open = Tool.WANTED }
             // Every service's songs not found, as a file or a File playlist.
             if (notFound > 0) ToolRow(Tool.NOTFOUND, provider) { exporting = true }
             // Only with "Coordinate with my server" set: the server's syncs, run and reviewed from here.

@@ -3888,6 +3888,10 @@
     <string name="wanted_folder_stop">Nicht mehr in diesen Ordner speichern</string>
     <string name="wanted_send_server">An meinen Trackhop-Server senden</string>
     <string name="wanted_send_server_desc">Sendet diese Liste nach jedem Sync auch an deinen Trackhop-Server, der sie in seinem eigenen Ordner speichert.</string>
+    <string name="wanted_folder_phone">In einem Ordner auf diesem Handy speichern</string>
+    <string name="wanted_sent_server">An deinen Trackhop-Server gesendet: %1$d Songs. Er schreibt die Liste in seinen Ordner.</string>
+    <string name="wanted_sent_server_no_folder">An deinen Trackhop-Server gesendet: %1$d Songs. Damit sie in einen Ordner geschrieben wird, wähle einen auf der Seite des Servers, Werkzeuge › Fehlt auf meinem Server.</string>
+    <string name="tools_wanted_lidarr_working">Die Künstler werden für Lidarr auf MusicBrainz gesucht: Das kann eine Minute dauern. Die Datei wird gespeichert, auch wenn du diese Seite verlässt.</string>
     <string name="log_send_server">An meinen Server senden</string>
     <string name="log_send_server_sending">Wird gesendet…</string>
     <string name="log_send_server_done">Log an deinen Server gesendet.</string>

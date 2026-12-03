@@ -67,6 +67,8 @@ private const val MISS_SCORE = -1.0
 private const val MBID_PROBE = 20
 /** New MusicBrainz lookups for the tracks a run did not find: at one a second, two minutes at most after a run. */
 private const val MB_PER_RUN = 120
+/** How long a run to a personal server asks MusicBrainz for the artists of Lidarr's list by name: the rest on the next runs. */
+private const val LIDARR_NAMES_MS = 20_000L
 /** New questions to Deezer's catalogue before a run's matching (two calls a track, about 2 minutes): the rest on the next runs, or asked one by one where the target searches by ISRC. */
 private const val ISRC_PER_RUN = 500
 /**
@@ -392,12 +394,19 @@ class SyncEngine(
     private suspend fun lookUpUnmatched(job: SyncJob, unmatched: List<Track>) {
         if (!IsrcOracle.enabled || !store.data.settings.isrcLookup) return
         try {
-            val todo = unmatched.mapNotNull { it.isrcNorm }.distinct().filter { MusicBrainz.known(env, it) == null }
-            if (todo.isEmpty()) return
-            var known = 0
-            for (isrc in todo.take(MB_PER_RUN)) if (MusicBrainz.recordings(env, isrc).isNotEmpty()) known++
-            env.log("musicbrainz", "${job.name}: $known of ${minOf(todo.size, MB_PER_RUN)} tracks not found known to MusicBrainz" +
-                if (todo.size > MB_PER_RUN) ", ${todo.size - MB_PER_RUN} on the next runs" else "")
+            // A run to a personal server also brings the rest of "Missing on my server" up to date: the
+            // entries whose run kept no ISRC but the catalogue gave one since, then the artists Lidarr's
+            // list finds by name (remembered, so the folder's list has them too).
+            val server = Wanted.isServer(job.target.provider)
+            val wants = if (server) Wanted.list(env, store.data) else emptyList()
+            val todo = (unmatched.mapNotNull { it.isrcNorm } + wants.mapNotNull { it.isrc }).distinct().filter { MusicBrainz.known(env, it) == null }
+            if (todo.isNotEmpty()) {
+                var known = 0
+                for (isrc in todo.take(MB_PER_RUN)) if (MusicBrainz.recordings(env, isrc).isNotEmpty()) known++
+                env.log("musicbrainz", "${job.name}: $known of ${minOf(todo.size, MB_PER_RUN)} tracks not found known to MusicBrainz" +
+                    if (todo.size > MB_PER_RUN) ", ${todo.size - MB_PER_RUN} on the next runs" else "")
+            }
+            if (server && wants.isNotEmpty()) Wanted.lidarr(env, Wanted.list(env, store.data), budgetMs = LIDARR_NAMES_MS, log = false)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {

@@ -3761,6 +3761,10 @@
     <string name="wanted_folder_stop">停止保存到此文件夹</string>
     <string name="wanted_send_server">发送到我的 Trackhop 服务器</string>
     <string name="wanted_send_server_desc">每次同步后,也把此清单发送到你的 Trackhop 服务器,由服务器保存到它自己的文件夹。</string>
+    <string name="wanted_folder_phone">保存到这台手机上的文件夹</string>
+    <string name="wanted_sent_server">已发送到你的 Trackhop 服务器：%1$d 首歌曲。服务器会把列表写入它的文件夹。</string>
+    <string name="wanted_sent_server_no_folder">已发送到你的 Trackhop 服务器：%1$d 首歌曲。要写入文件夹，请在服务器页面的 工具 › 我的服务器上缺少的歌曲 中选择一个文件夹。</string>
+    <string name="tools_wanted_lidarr_working">正在 MusicBrainz 上为 Lidarr 查找艺人：可能需要一分钟。即使离开此页面，文件也会保存。</string>
     <string name="log_send_server">发送到我的服务器</string>
     <string name="log_send_server_sending">正在发送…</string>
     <string name="log_send_server_done">日志已发送到你的服务器。</string>

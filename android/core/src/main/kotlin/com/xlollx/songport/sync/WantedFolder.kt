@@ -68,17 +68,23 @@ object WantedFolder {
         Matcher.stripDiacritics(name).lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').take(40).ifEmpty { "sync" }
 
     /** Every file the folder should hold now: name to text. */
-    fun plan(data: StoreData, known: (String?) -> MusicBrainz.Known?, formats: Set<Wanted.Format>, perSync: Boolean): Map<String, String> {
+    fun plan(
+        data: StoreData, known: (String?) -> MusicBrainz.Known?, formats: Set<Wanted.Format>, perSync: Boolean,
+        catalogue: (com.xlollx.songport.model.Track) -> com.xlollx.songport.model.Track = { it },
+        /** Lidarr's list of these entries: by default only the artists their ISRCs led to. */
+        lidarr: (List<Wanted.Want>) -> String = { Wanted.Format.LIDARR.encode(it) },
+    ): Map<String, String> {
         val out = LinkedHashMap<String, String>()
-        val all = Wanted.list(data, known)
-        for (f in FORMATS.filter { it in formats }) out[fileName(f)] = f.encode(all)
+        fun encode(f: Wanted.Format, list: List<Wanted.Want>) = if (f == Wanted.Format.LIDARR) lidarr(list) else f.encode(list)
+        val all = Wanted.list(data, known, catalogue = catalogue)
+        for (f in FORMATS.filter { it in formats }) out[fileName(f)] = encode(f, all)
         if (perSync) {
             val used = HashSet<String>()
             for (job in data.jobs.filter { Wanted.isServer(it.target.provider) }) {
                 var slug = slug(job.name)
                 if (!used.add(slug)) { var n = 2; while (!used.add("$slug-$n")) n++; slug = "$slug-$n" }
-                val list = Wanted.list(data, known, Wanted.Filter(sync = job.id))
-                for (f in FORMATS.filter { it in formats }) out[fileName(f, slug)] = f.encode(list)
+                val list = Wanted.list(data, known, Wanted.Filter(sync = job.id), catalogue)
+                for (f in FORMATS.filter { it in formats }) out[fileName(f, slug)] = encode(f, list)
             }
         }
         return out
@@ -127,6 +133,8 @@ object WantedFolder {
         val s: Settings = data.settings
         val formats = parseFormats(s.wantedFolderFormats)
         if (s.wantedFolder.isBlank() || formats.isEmpty()) return null
-        return apply(plan(data, { MusicBrainz.known(env, it) }, formats, s.wantedFolderPerSync), sink, env.keyValues("wanted_folder"), where)
+        // What this device already looked up, whichever run or export did: ISRCs, MusicBrainz ids, artists found by name.
+        val files = plan(data, { MusicBrainz.known(env, it) }, formats, s.wantedFolderPerSync, { IsrcOracle.cached(env, it) }) { Wanted.lidarrKnown(env, it).json.toString() }
+        return apply(files, sink, env.keyValues("wanted_folder"), where)
     }
 }

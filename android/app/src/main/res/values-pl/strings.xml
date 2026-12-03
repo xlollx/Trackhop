@@ -4144,6 +4144,10 @@
     <string name="wanted_folder_stop">Przestań zapisywać w tym folderze</string>
     <string name="wanted_send_server">Wyślij na mój serwer Trackhop</string>
     <string name="wanted_send_server_desc">Po każdej synchronizacji wysyła tę listę także na twój serwer Trackhop, który zapisuje ją w swoim folderze.</string>
+    <string name="wanted_folder_phone">Zapisz w folderze na tym telefonie</string>
+    <string name="wanted_sent_server">Wysłano do twojego serwera Trackhop: %1$d utworów. Zapisuje listę w swoim folderze.</string>
+    <string name="wanted_sent_server_no_folder">Wysłano do twojego serwera Trackhop: %1$d utworów. Aby zapisał ją w folderze, wybierz go na stronie serwera, Narzędzia › Brakuje na moim serwerze.</string>
+    <string name="tools_wanted_lidarr_working">Szukam wykonawców w MusicBrainz dla Lidarr: to może potrwać minutę. Plik zostanie zapisany, nawet jeśli opuścisz tę stronę.</string>
     <string name="log_send_server">Wyślij na mój serwer</string>
     <string name="log_send_server_sending">Wysyłanie…</string>
     <string name="log_send_server_done">Dziennik wysłany na Twój serwer.</string>

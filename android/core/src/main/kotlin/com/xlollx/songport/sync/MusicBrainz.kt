@@ -216,6 +216,20 @@ object MusicBrainz {
         return withAlbum.singleOrNull()
     }
 
+    /**
+     * What [artistByName] found before for [name], from the cache only (never a request): the id, or
+     * null when it was never asked, MusicBrainz knows none, or homonyms were not told apart.
+     */
+    fun artistByNameKnown(env: Env, name: String, albums: Collection<String> = emptyList()): String? {
+        val n = Matcher.normalizeArtist(name)
+        if (n.isBlank()) return null
+        val ids = env.keyValues(NAMES)[n]?.substringBefore('|')?.split(',')?.filter { it.isNotEmpty() } ?: return null
+        if (ids.size <= 1) return ids.singleOrNull()
+        val titles = albums.map { Matcher.normalizeAlbum(it) }.filter { it.isNotBlank() }.distinct().take(3)
+        val releases = env.keyValues(RELEASES)
+        return ids.take(5).filter { id -> titles.any { releases["$id|$it"]?.startsWith("1") == true } }.singleOrNull()
+    }
+
     /** Whether the artist [id] has a release group called [album]; null when MusicBrainz did not answer. */
     private suspend fun hasReleaseGroup(env: Env, id: String, album: String): Boolean? {
         val k = "$id|$album"

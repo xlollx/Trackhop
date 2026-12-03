@@ -3761,6 +3761,10 @@
     <string name="wanted_folder_stop">このフォルダへの保存をやめる</string>
     <string name="wanted_send_server">自分の Trackhop サーバーに送る</string>
     <string name="wanted_send_server_desc">同期のたびに、このリストを Trackhop サーバーにも送り、サーバー側のフォルダに保存します。</string>
+    <string name="wanted_folder_phone">このスマホのフォルダに保存</string>
+    <string name="wanted_sent_server">Trackhop サーバーに送信しました：%1$d 曲。サーバーがリストを自分のフォルダに書き込みます。</string>
+    <string name="wanted_sent_server_no_folder">Trackhop サーバーに送信しました：%1$d 曲。フォルダに書き込むには、サーバーのページの ツール › サーバーにない曲 でフォルダを選んでください。</string>
+    <string name="tools_wanted_lidarr_working">Lidarr 用に MusicBrainz でアーティストを検索中です。1 分ほどかかることがあります。このページを離れてもファイルは保存されます。</string>
     <string name="log_send_server">自分のサーバーに送信</string>
     <string name="log_send_server_sending">送信中…</string>
     <string name="log_send_server_done">ログをサーバーに送信しました。</string>
