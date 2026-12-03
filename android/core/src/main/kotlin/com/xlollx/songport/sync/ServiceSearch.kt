@@ -22,7 +22,25 @@ object ServiceSearch {
         Site("deezer", "Deezer", "https://www.deezer.com/search/{q}"),
         Site("tidal", "TIDAL", "https://listen.tidal.com/search?q={q}"),
         Site("amazon", "Amazon Music", "https://music.amazon.com/search/{q}"),
+        Site("soundcloud", "SoundCloud", "https://soundcloud.com/search?q={q}"),
+        Site("qobuz", "Qobuz", "https://play.qobuz.com/search?q={q}"),
+        Site("bandcamp", "Bandcamp", "https://bandcamp.com/search?q={q}"),
+        Site("audiomack", "Audiomack", "https://audiomack.com/search?q={q}"),
+        Site("audius", "Audius", "https://audius.co/search/{q}"),
+        Site("pandora", "Pandora", "https://www.pandora.com/search/{q}/all"),
+        Site("anghami", "Anghami", "https://play.anghami.com/search/{q}"),
+        Site("boomplay", "Boomplay", "https://www.boomplay.com/search/default/{q}"),
+        Site("jiosaavn", "JioSaavn", "https://www.jiosaavn.com/search/{q}"),
+        Site("gaana", "Gaana", "https://gaana.com/search/{q}"),
+        Site("netease", "NetEase Cloud Music", "https://music.163.com/#/search/m/?s={q}"),
+        Site("qqmusic", "QQ Music", "https://y.qq.com/n/ryqq/search?w={q}"),
+        Site("yandex", "Yandex Music", "https://music.yandex.com/search?text={q}"),
+        Site("jamendo", "Jamendo", "https://www.jamendo.com/search?q={q}"),
+        Site("lastfm", "Last.fm", "https://www.last.fm/search?q={q}"),
     )
+
+    /** How many of [SITES] are shown before "More services": the big six. */
+    const val MAIN = 6
 
     /** What to search for a track: its first artist and its title. */
     fun query(title: String, artist: String): String = (artist.split(", ").firstOrNull().orEmpty() + " " + title).trim()
