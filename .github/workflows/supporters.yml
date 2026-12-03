@@ -63,6 +63,8 @@ jobs:
           git add docs/_data/supporters.yml README.md
           git commit -m "Site: thank $names [skip ci]"
           # Someone may have pushed meanwhile: replay on top and try again.
-          for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && break; sleep 5; done
+          pushed=0
+          for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && { pushed=1; break; }; sleep 5; done
+          [ "$pushed" = 1 ] || { echo "::error::The data could not be pushed to main after 3 tries."; exit 1; }
           # [skip ci] keeps Build and CodeQL from running on a data commit; the site's build is asked for here.
           gh api -X POST "repos/${{ github.repository }}/pages/builds" > /dev/null || true

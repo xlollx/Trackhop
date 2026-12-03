@@ -97,7 +97,7 @@ jobs:
 
       - name: Upload with release notes
         if: ${{ env.HAS_KEY == 'true' && steps.files.outputs.notes != '' && steps.play.outputs.present != 'true' }}
-        uses: r0adkll/upload-google-play@v1.1.5
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.xlollx.songport
@@ -109,7 +109,7 @@ jobs:
 
       - name: Upload without release notes
         if: ${{ env.HAS_KEY == 'true' && steps.files.outputs.notes == '' && steps.play.outputs.present != 'true' }}
-        uses: r0adkll/upload-google-play@v1.1.5
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.xlollx.songport

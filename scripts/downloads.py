@@ -90,7 +90,7 @@ def services():
     readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
     start = readme.index("### Music services at a glance")
     table = readme[start:readme.index("\n#", start + 10)]
-    names = [n.strip() for row in re.findall(r"^\| \*\*(.+?)\*\*", table, re.M) for n in row.split(",")]
+    names = [n.strip() for row in re.findall(r"^\| \[?\*\*(.+?)\*\*", table, re.M) for n in row.split(",")]
     return len([n for n in names if n not in ("Files", "Charts")])
 
 

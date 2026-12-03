@@ -22,8 +22,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
+  contents: read
 
 concurrency:
   group: site-data-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
@@ -44,6 +43,9 @@ jobs:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write   # asks for the site's build at the end
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -71,6 +73,8 @@ jobs:
           git diff --cached --quiet -- docs/_data/releases.json && msg="Site: download links"
           git diff --cached --quiet -- README.md docs/guide/desktop.md docs/_includes/home.html || [ "$msg" = "Site: download links" ] || msg="$msg and download links"
           git commit -m "$msg [skip ci]"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && break; sleep 5; done
+          pushed=0
+          for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && { pushed=1; break; }; sleep 5; done
+          [ "$pushed" = 1 ] || { echo "::error::The data could not be pushed to main after 3 tries."; exit 1; }
           # [skip ci] keeps Build and CodeQL from running on a data commit; the site's build is asked for here.
           gh api -X POST "repos/${{ github.repository }}/pages/builds" > /dev/null || true

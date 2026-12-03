@@ -31,7 +31,7 @@ linux_alt: Linux 版を入手
 linux_note: '.deb · または <a href="https://snapcraft.io/trackhop">Snap</a> · <a href="%DL%/Trackhop-Desktop-v%V%-linux.flatpak">Flatpak</a>'
 computer_more: 'Mac では初回だけ システム設定 › プライバシーとセキュリティ › このまま開く で許可してください（<a href="/guide/desktop#macos">理由</a>） · <a href="#docker">すべてのダウンロード</a>'
 docker_alt: Docker で動かす
-docker_note: 'ベータ · ghcr.io または <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> · <a href="/guide/playlist-sync-nas">NAS で使う</a>'
+docker_note: 'ghcr.io または <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> · <a href="/guide/playlist-sync-nas">NAS で使う</a>'
 azure_title: "ベータ：あなた自身の Azure サブスクリプションで動作（月額約 5 ドル）"
 azure_alt: Azure にデプロイ（ベータ）
 azure_note: 'ベータ · あなた自身のサブスクリプション、月額約 &#36;5 · <a href="/guide/docker#on-azure-beta">詳細</a>'
@@ -118,7 +118,7 @@ pm_store: Windows、Microsoft Store から
 pm_scoop: Windows、Scoop で
 pm_brew: macOS、Homebrew で
 desktop_links: '<a href="/guide/desktop">インストール方法</a> · <a href="https://github.com/xlollx/Trackhop/releases?q=server-v&amp;expanded=true">すべてのバージョン</a> · <a href="https://apps.microsoft.com/detail/9PFX74Q2XN9P">Microsoft Store</a> · <a href="/guide/playlist-sync-windows">Windows</a>、<a href="/guide/playlist-sync-mac">Mac</a>、<a href="/guide/playlist-sync-linux">Linux</a> 向け'
-docker_intro: '<strong>Docker</strong> <span class="stage">ベータ</span>：自宅サーバー、NAS、Raspberry Pi に：'
+docker_intro: '<strong>Docker</strong>：自宅サーバー、NAS、Raspberry Pi に：'
 docker_password: kimete-kudasai
 docker_after: 'あとは <code>http://127.0.0.1:8080</code> を開くだけ。アップデートはイメージを pull してコンテナを起動し直せば OK：同期の設定はボリュームに残ります。設定、Docker Compose、動作する機能について：<a href="/guide/docker"><strong>Docker ガイド</strong></a>。<a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> にも <code>xlollx/trackhop</code> として公開しています。<a href="/guide/playlist-sync-nas">NAS（Synology、Unraid、TrueNAS）</a>でも、<a href="/guide/self-hosted-playlist-sync">Navidrome、Jellyfin、Plex と並べて</a>も使えます。家族みんなで使うなら<a href="/guide/docker#several-people-on-one-server">一人ずつアカウント</a>を：それぞれがログインし、自分のサービスと同期を持てます。'
 azure_before: '<strong>Azure で</strong> <span class="stage">ベータ</span>、自宅にサーバーがなくても：'

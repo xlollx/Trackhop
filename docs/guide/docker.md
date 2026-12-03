@@ -1,12 +1,10 @@
 ---
 bridge: false
 ---
-# Trackhop on a server (Docker, beta)
+# Trackhop on a server (Docker)
 
-> **Beta.** The server works for everyday use (it has run scheduled syncs for days) but is still
-> young: pages and settings can change between releases. Keep a copy of the data volume (or save the
-> set-up from *Tools › Backup & restore*) and [report](reporting-a-problem) what goes wrong. The
-> unofficial connectors below stay experimental.
+> Keep a copy of the data volume (or save the set-up from *Tools › Backup & restore*) and
+> [report](reporting-a-problem) what goes wrong. The unofficial connectors below stay experimental.
 
 The same sync engine as the Android app, running on a home server, a NAS or a small VPS, with a
 web page to connect services, create syncs and see how they went. Scheduled syncs run there,
