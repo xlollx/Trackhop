@@ -32,9 +32,33 @@ main{max-width:640px;margin:0 auto;padding:0 16px 40px}
 .hero h1{margin:6px 0 4px;font-size:26px;line-height:1.15;word-break:break-word}
 .hero p{margin:0;opacity:.9;font-size:14px}
 h2{font-size:14px;margin:18px 0 8px;color:var(--ink2);font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
-.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--on-pri);font-weight:600}
+.picker{position:relative}
+.pick{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px 8px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;font:inherit;text-align:start;cursor:pointer}
+.pick:hover{border-color:var(--ink2)}
+.pick .lab{flex:1;min-width:0;display:block}
+.pick .lab small{display:block;color:var(--ink2);font-size:12px;line-height:16px}
+.pick .lab b{display:block;font-size:17px;line-height:24px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick svg{flex:none;color:var(--ink2);transition:transform .15s}
+.pick[aria-expanded=true] svg{transform:rotate(180deg)}
+.mk{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;color:#fff;font-weight:700;font-size:14px;letter-spacing:0;line-height:1}
+.mk.sm{width:32px;height:32px;border-radius:10px;font-size:12px}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--card);border-radius:20px 20px 0 0;max-height:78vh;overflow:auto;padding:8px 16px 20px;box-shadow:0 -8px 32px rgba(0,0,0,.18)}
+.sheet header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-8px;background:var(--card);padding:12px 0 8px;margin-top:-8px}
+.sheet header b{font-size:16px}
+.sheet header button{border:0;background:var(--chip);color:var(--ink);border-radius:999px;min-height:36px;padding:0 14px;font:inherit;font-size:14px;cursor:pointer}
+.sheet h3{margin:12px 0 8px;font-size:13px;font-weight:600;color:var(--ink2)}
+.cells{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px 10px;min-height:88px;border:1px solid transparent;border-radius:14px;background:var(--chip);color:var(--ink);font:inherit;font-size:13px;line-height:16px;text-align:center;text-decoration:none;cursor:pointer;overflow-wrap:anywhere}
+.cell:hover{border-color:var(--ink2)}
+.cell[aria-selected=true]{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+@media(min-width:600px){
+.sheet{position:absolute;left:0;right:0;bottom:auto;top:calc(100% + 8px);max-height:420px;border-radius:16px;border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.16)}
+.scrim{background:transparent}
+.cells{grid-template-columns:repeat(3,1fr)}
+}
+.single h3{margin:16px 0 8px;font-size:13px;font-weight:600;color:var(--ink2)}
 ol{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-top:1px solid var(--line)}
 li:first-child{border-top:0}
@@ -46,8 +70,6 @@ a.go{flex:none;text-decoration:none;background:var(--chip);color:var(--ink);bord
 .single{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .single .t b{font-size:20px;white-space:normal}
 .single .t span{white-space:normal;font-size:16px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.grid a{text-decoration:none;text-align:center;background:var(--chip);color:var(--ink);border-radius:14px;padding:12px 8px;font-weight:600;font-size:14px}
 .note{color:var(--ink2);font-size:13px;margin:10px 2px}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;font:inherit;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;border:0}
@@ -68,52 +90,52 @@ footer a{color:inherit}
   "use strict";
   // The services, in the app's order (ServiceSearch.kt): the same search addresses.
   var SITES = [
-    ["spotify", "Spotify", "https://open.spotify.com/search/{q}"],
-    ["apple", "Apple Music", "https://music.apple.com/search?term={q}"],
-    ["ytm", "YouTube Music", "https://music.youtube.com/search?q={q}"],
-    ["deezer", "Deezer", "https://www.deezer.com/search/{q}"],
-    ["tidal", "TIDAL", "https://listen.tidal.com/search?q={q}"],
-    ["amazon", "Amazon Music", "https://music.amazon.com/search/{q}"],
-    ["soundcloud", "SoundCloud", "https://soundcloud.com/search?q={q}"],
-    ["qobuz", "Qobuz", "https://play.qobuz.com/search?q={q}"],
-    ["bandcamp", "Bandcamp", "https://bandcamp.com/search?q={q}"],
-    ["audiomack", "Audiomack", "https://audiomack.com/search?q={q}"],
-    ["audius", "Audius", "https://audius.co/search/{q}"],
-    ["pandora", "Pandora", "https://www.pandora.com/search/{q}/all"],
-    ["anghami", "Anghami", "https://play.anghami.com/search/{q}"],
-    ["boomplay", "Boomplay", "https://www.boomplay.com/search/default/{q}"],
-    ["jiosaavn", "JioSaavn", "https://www.jiosaavn.com/search/{q}"],
-    ["gaana", "Gaana", "https://gaana.com/search/{q}"],
-    ["netease", "NetEase Cloud Music", "https://music.163.com/#/search/m/?s={q}"],
-    ["qqmusic", "QQ Music", "https://y.qq.com/n/ryqq/search?w={q}"],
-    ["yandex", "Yandex Music", "https://music.yandex.com/search?text={q}"],
-    ["jamendo", "Jamendo", "https://www.jamendo.com/search?q={q}"],
-    ["lastfm", "Last.fm", "https://www.last.fm/search?q={q}"]
+    ["spotify", "Spotify", "https://open.spotify.com/search/{q}", "#1a7f45", "S"],
+    ["apple", "Apple Music", "https://music.apple.com/search?term={q}", "#d6334d", "Am"],
+    ["ytm", "YouTube Music", "https://music.youtube.com/search?q={q}", "#c4302b", "YM"],
+    ["deezer", "Deezer", "https://www.deezer.com/search/{q}", "#6b3fa0", "D"],
+    ["tidal", "TIDAL", "https://listen.tidal.com/search?q={q}", "#1c1c1c", "T"],
+    ["amazon", "Amazon Music", "https://music.amazon.com/search/{q}", "#0f6f94", "Az"],
+    ["soundcloud", "SoundCloud", "https://soundcloud.com/search?q={q}", "#c9540a", "SC"],
+    ["qobuz", "Qobuz", "https://play.qobuz.com/search?q={q}", "#2a4a8c", "Q"],
+    ["bandcamp", "Bandcamp", "https://bandcamp.com/search?q={q}", "#2b7a8a", "B"],
+    ["audiomack", "Audiomack", "https://audiomack.com/search?q={q}", "#b36b00", "Au"],
+    ["audius", "Audius", "https://audius.co/search/{q}", "#8a35b5", "Ad"],
+    ["pandora", "Pandora", "https://www.pandora.com/search/{q}/all", "#3a5bd9", "P"],
+    ["anghami", "Anghami", "https://play.anghami.com/search/{q}", "#7a3fd0", "An"],
+    ["boomplay", "Boomplay", "https://www.boomplay.com/search/default/{q}", "#b8372f", "Bp"],
+    ["jiosaavn", "JioSaavn", "https://www.jiosaavn.com/search/{q}", "#1b8a7a", "JS"],
+    ["gaana", "Gaana", "https://gaana.com/search/{q}", "#d0451b", "G"],
+    ["netease", "NetEase Cloud Music", "https://music.163.com/#/search/m/?s={q}", "#c01f2f", "NE"],
+    ["qqmusic", "QQ Music", "https://y.qq.com/n/ryqq/search?w={q}", "#2a8a3a", "QQ"],
+    ["yandex", "Yandex Music", "https://music.yandex.com/search?text={q}", "#b3261e", "Y"],
+    ["jamendo", "Jamendo", "https://www.jamendo.com/search?q={q}", "#4a4f58", "J"],
+    ["lastfm", "Last.fm", "https://www.last.fm/search?q={q}", "#b5182a", "fm"]
   ];
   // The big six are shown at once; the others behind "More services" (or when one of them is the chosen one).
   var MAIN = 6;
   var T = {
-    en: { more: "More services", kicker: "Shared with Trackhop", track: "A song for you", tracks: "{n} songs", first: "The first {k} of {n} songs (a link holds that many)", part: "Link {p} of {q} · songs {a}–{b} of {n}",
-          pick: "Open on", open: "Open", copyList: "Copy the list", copied: "Copied", get: "Copy it with Trackhop",
+    en: { main: "Most used", choose: "Choose a service", close: "Close", more: "More services", kicker: "Shared with Trackhop", track: "A song for you", tracks: "{n} songs", first: "The first {k} of {n} songs (a link holds that many)", part: "Link {p} of {q} · songs {a}–{b} of {n}",
+          pick: "Opening on", open: "Open", copyList: "Copy the list", copied: "Copied", get: "Copy it with Trackhop",
           privacy: "The songs came in this page's address and go nowhere else: no account, no tracking.",
           bad: "This link is incomplete or damaged: ask for it again.", old: "This browser is too old to read the link. Try another one." },
-    it: { more: "Altri servizi", kicker: "Condiviso con Trackhop", track: "Una canzone per te", tracks: "{n} brani", first: "I primi {k} di {n} brani (un link ne contiene tanti così)", part: "Link {p} di {q} · brani {a}–{b} di {n}",
+    it: { main: "I più usati", choose: "Scegli un servizio", close: "Chiudi", more: "Altri servizi", kicker: "Condiviso con Trackhop", track: "Una canzone per te", tracks: "{n} brani", first: "I primi {k} di {n} brani (un link ne contiene tanti così)", part: "Link {p} di {q} · brani {a}–{b} di {n}",
           pick: "Apri su", open: "Apri", copyList: "Copia l'elenco", copied: "Copiato", get: "Copiala con Trackhop",
           privacy: "I brani sono arrivati nell'indirizzo di questa pagina e non vanno da nessun'altra parte: niente account, niente tracciamento.",
           bad: "Questo link è incompleto o danneggiato: chiedilo di nuovo.", old: "Questo browser è troppo vecchio per leggere il link. Provane un altro." },
-    es: { more: "Más servicios", kicker: "Compartido con Trackhop", track: "Una canción para ti", tracks: "{n} canciones", first: "Las primeras {k} de {n} canciones (un enlace no admite más)", part: "Enlace {p} de {q} · canciones {a}–{b} de {n}",
+    es: { main: "Los más usados", choose: "Elige un servicio", close: "Cerrar", more: "Más servicios", kicker: "Compartido con Trackhop", track: "Una canción para ti", tracks: "{n} canciones", first: "Las primeras {k} de {n} canciones (un enlace no admite más)", part: "Enlace {p} de {q} · canciones {a}–{b} de {n}",
           pick: "Abrir en", open: "Abrir", copyList: "Copiar la lista", copied: "Copiado", get: "Cópiala con Trackhop",
           privacy: "Las canciones llegaron en la dirección de esta página y no van a ningún otro sitio: sin cuenta, sin rastreo.",
           bad: "Este enlace está incompleto o dañado: pídelo de nuevo.", old: "Este navegador es demasiado antiguo para leer el enlace. Prueba con otro." },
-    pt: { more: "Mais serviços", kicker: "Compartilhado com o Trackhop", track: "Uma música para você", tracks: "{n} músicas", first: "As primeiras {k} de {n} músicas (um link não comporta mais)", part: "Link {p} de {q} · músicas {a}–{b} de {n}",
+    pt: { main: "Mais usados", choose: "Escolha um serviço", close: "Fechar", more: "Mais serviços", kicker: "Compartilhado com o Trackhop", track: "Uma música para você", tracks: "{n} músicas", first: "As primeiras {k} de {n} músicas (um link não comporta mais)", part: "Link {p} de {q} · músicas {a}–{b} de {n}",
           pick: "Abrir no", open: "Abrir", copyList: "Copiar a lista", copied: "Copiado", get: "Copie com o Trackhop",
           privacy: "As músicas vieram no endereço desta página e não vão para nenhum outro lugar: sem conta, sem rastreamento.",
           bad: "Este link está incompleto ou danificado: peça de novo.", old: "Este navegador é antigo demais para ler o link. Tente outro." },
-    fr: { more: "Autres services", kicker: "Partagé avec Trackhop", track: "Une chanson pour toi", tracks: "{n} titres", first: "Les {k} premiers titres sur {n} (un lien n'en contient pas plus)", part: "Lien {p} sur {q} · titres {a} à {b} sur {n}",
+    fr: { main: "Les plus utilisés", choose: "Choisissez un service", close: "Fermer", more: "Autres services", kicker: "Partagé avec Trackhop", track: "Une chanson pour toi", tracks: "{n} titres", first: "Les {k} premiers titres sur {n} (un lien n'en contient pas plus)", part: "Lien {p} sur {q} · titres {a} à {b} sur {n}",
           pick: "Ouvrir sur", open: "Ouvrir", copyList: "Copier la liste", copied: "Copié", get: "Copiez-la avec Trackhop",
           privacy: "Les titres sont arrivés dans l'adresse de cette page et ne vont nulle part ailleurs : ni compte, ni pistage.",
           bad: "Ce lien est incomplet ou abîmé : redemandez-le.", old: "Ce navigateur est trop ancien pour lire le lien. Essayez-en un autre." },
-    de: { more: "Weitere Dienste", kicker: "Geteilt mit Trackhop", track: "Ein Song für dich", tracks: "{n} Titel", first: "Die ersten {k} von {n} Titeln (mehr passt nicht in einen Link)", part: "Link {p} von {q} · Titel {a}–{b} von {n}",
+    de: { main: "Am häufigsten", choose: "Dienst wählen", close: "Schließen", more: "Weitere Dienste", kicker: "Geteilt mit Trackhop", track: "Ein Song für dich", tracks: "{n} Titel", first: "Die ersten {k} von {n} Titeln (mehr passt nicht in einen Link)", part: "Link {p} von {q} · Titel {a}–{b} von {n}",
           pick: "Öffnen in", open: "Öffnen", copyList: "Liste kopieren", copied: "Kopiert", get: "Mit Trackhop übernehmen",
           privacy: "Die Titel kamen in der Adresse dieser Seite und gehen nirgendwo sonst hin: kein Konto, kein Tracking.",
           bad: "Dieser Link ist unvollständig oder beschädigt: bitte erneut anfordern.", old: "Dieser Browser ist zu alt, um den Link zu lesen. Versuche einen anderen." }
@@ -187,22 +209,30 @@ footer a{color:inherit}
     else if (data.parts > 1) sub.textContent = fmt(L.part, { p: data.part, q: data.parts, a: data.first, b: data.first + data.items.length - 1, n: data.total });
     else sub.textContent = data.items.length < data.total ? fmt(L.first, { k: data.items.length, n: data.total }) : fmt(L.tracks, { n: data.total });
 
+    function mark(site, cls) { var m = el("span", { "class": "mk" + (cls ? " " + cls : ""), "aria-hidden": "true" }, site[4]); m.style.background = site[3]; return m; }
+    function group(parent, title, from, to, make) {
+      parent.appendChild(el("h3", null, title));
+      var cells = el("div", { "class": "cells" });
+      for (var i = from; i < to; i++) cells.appendChild(make(SITES[i]));
+      parent.appendChild(cells);
+      return cells;
+    }
     if (data.single) {
       var box = el("div", { "class": "single" });
       var t = el("div", { "class": "t" });
       t.appendChild(el("span", null, L.track));
       box.appendChild(t);
-      var grid = el("div", { "class": "grid" });
-      SITES.forEach(function (s) {
-        var a = el("a", { href: search(s, data.items[0]), rel: "noopener noreferrer", target: "_blank" }, s[1]);
+      function link(s) {
+        var a = el("a", { "class": "cell", href: search(s, data.items[0]), rel: "noopener noreferrer", target: "_blank" });
+        a.appendChild(mark(s));
+        a.appendChild(document.createTextNode(s[1]));
         a.addEventListener("click", function () { remember(s); });
-        grid.appendChild(a);
-      });
-      box.appendChild(grid);
+        return a;
+      }
+      group(box, L.main, 0, MAIN, link);
+      group(box, L.more, MAIN, SITES.length, link);
       app.appendChild(box);
     } else {
-      app.appendChild(el("h2", null, L.pick));
-      var chips = el("div", { "class": "chips", role: "group", "aria-label": L.pick });
       var list = el("ol");
       function fill() {
         list.textContent = "";
@@ -213,30 +243,80 @@ footer a{color:inherit}
           t.appendChild(el("b", null, item.title));
           t.appendChild(el("span", null, item.artist));
           li.appendChild(t);
-          li.appendChild(el("a", { "class": "go", href: search(site, item), rel: "noopener noreferrer", target: "_blank", "aria-label": L.open + ": " + item.title + " – " + site[1] }, L.open));
+          li.appendChild(el("a", { "class": "go", href: search(site, item), rel: "noopener noreferrer", target: "_blank", "aria-label": L.open + ": " + item.title + " \u2013 " + site[1] }, L.open));
           list.appendChild(li);
         });
       }
-      var showAll = SITES.indexOf(site) >= MAIN;
-      SITES.forEach(function (s, idx) {
-        var c = el("button", { "class": "chip", type: "button", "aria-pressed": String(s === site) }, s[1]);
-        if (idx >= MAIN && !showAll) c.hidden = true;
-        c.addEventListener("click", function () {
-          site = s; remember(s);
-          Array.prototype.forEach.call(chips.children, function (b) { b.setAttribute("aria-pressed", String(b === c)); });
-          fill();
-        });
-        chips.appendChild(c);
-      });
-      if (!showAll) {
-        var moreChip = el("button", { "class": "chip", type: "button" }, L.more + " …");
-        moreChip.addEventListener("click", function () {
-          Array.prototype.forEach.call(chips.children, function (b) { b.hidden = false; });
-          chips.removeChild(moreChip);
-        });
-        chips.appendChild(moreChip);
+      var picker = el("div", { "class": "picker" });
+      var btn = el("button", { "class": "pick", type: "button", "aria-haspopup": "listbox", "aria-expanded": "false" });
+      var lab = el("span", { "class": "lab" });
+      lab.appendChild(el("small", null, L.pick));
+      var nameEl = el("b", null, site[1]);
+      lab.appendChild(nameEl);
+      var chev = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      chev.setAttribute("width", "20"); chev.setAttribute("height", "20"); chev.setAttribute("viewBox", "0 0 24 24"); chev.setAttribute("aria-hidden", "true");
+      chev.setAttribute("fill", "none"); chev.setAttribute("stroke", "currentColor"); chev.setAttribute("stroke-width", "2"); chev.setAttribute("stroke-linecap", "round"); chev.setAttribute("stroke-linejoin", "round");
+      var pth = document.createElementNS("http://www.w3.org/2000/svg", "path"); pth.setAttribute("d", "M6 9l6 6 6-6"); chev.appendChild(pth);
+      var curMark = mark(site);
+      btn.appendChild(curMark); btn.appendChild(lab); btn.appendChild(chev);
+      picker.appendChild(btn);
+      var sheet = null, scrim = null;
+      function opts() { return sheet ? Array.prototype.slice.call(sheet.querySelectorAll("[role=option]")) : []; }
+      function closeSheet(refocus) {
+        if (!sheet) return;
+        picker.removeChild(sheet); picker.removeChild(scrim); sheet = scrim = null;
+        btn.setAttribute("aria-expanded", "false");
+        document.removeEventListener("keydown", onKey);
+        if (refocus) btn.focus();
       }
-      app.appendChild(chips);
+      function choose(s) {
+        site = s; remember(s);
+        nameEl.textContent = s[1];
+        var nm = mark(s); btn.replaceChild(nm, curMark); curMark = nm;
+        fill(); closeSheet(true);
+      }
+      function onKey(e) {
+        if (e.key === "Escape") { e.preventDefault(); closeSheet(true); return; }
+        var o = opts(), i = o.indexOf(document.activeElement);
+        if (i < 0) return;
+        var cols = getComputedStyle(sheet.querySelector(".cells")).gridTemplateColumns.split(" ").length;
+        var step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
+        if (e.key === "Home") step = -i; else if (e.key === "End") step = o.length - 1 - i;
+        if (step == null) return;
+        e.preventDefault();
+        var n = Math.max(0, Math.min(o.length - 1, i + step));
+        o[n].focus();
+      }
+      function openSheet() {
+        scrim = el("div", { "class": "scrim" });
+        scrim.addEventListener("click", function () { closeSheet(true); });
+        sheet = el("div", { "class": "sheet", role: "dialog", "aria-label": L.choose });
+        var hd = el("header");
+        hd.appendChild(el("b", null, L.choose));
+        var x = el("button", { type: "button" }, L.close);
+        x.addEventListener("click", function () { closeSheet(true); });
+        hd.appendChild(x);
+        sheet.appendChild(hd);
+        var lb = el("div", { role: "listbox", "aria-label": L.choose });
+        function opt(s) {
+          var b = el("button", { "class": "cell", type: "button", role: "option", "aria-selected": String(s === site), tabindex: s === site ? "0" : "-1" });
+          b.appendChild(mark(s)); b.appendChild(document.createTextNode(s[1]));
+          b.addEventListener("click", function () { choose(s); });
+          return b;
+        }
+        group(lb, L.main, 0, MAIN, opt);
+        group(lb, L.more, MAIN, SITES.length, opt);
+        sheet.appendChild(lb);
+        picker.appendChild(scrim); picker.appendChild(sheet);
+        btn.setAttribute("aria-expanded", "true");
+        document.addEventListener("keydown", onKey);
+        var sel = opts().filter(function (b) { return b.getAttribute("aria-selected") === "true"; })[0] || opts()[0];
+        opts().forEach(function (b) { b.setAttribute("tabindex", b === sel ? "0" : "-1"); });
+        sel.focus();
+        sel.scrollIntoView({ block: "nearest" });
+      }
+      btn.addEventListener("click", function () { sheet ? closeSheet(false) : openSheet(); });
+      app.appendChild(picker);
       list.style.marginTop = "14px";
       fill();
       app.appendChild(list);
