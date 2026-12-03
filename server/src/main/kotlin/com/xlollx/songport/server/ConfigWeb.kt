@@ -21,6 +21,7 @@ internal fun Web.configPage(r: Web.Req) {
             "encrypted" -> {
                 if (!Features.v2) return redirect(r.ex, "/tools/backup")
                 if (unprotected) return redirect(r.ex, "/tools/backup?err=${q(NEEDS_PASSWORD)}")
+                if (!ownerHere(r)) return redirect(r.ex, "/tools/backup?err=${q(LocalOwner.NEEDED)}")
                 val password = r.form["password"].orEmpty()
                 val problem = EncryptedBackup.passwordProblem(password.toCharArray(), r.form["password2"].orEmpty().toCharArray())
                 if (problem != null) return redirect(r.ex, "/tools/backup?err=${q(if (problem == EncryptedBackup.PasswordProblem.SHORT) "The password needs at least ${EncryptedBackup.MIN_PASSWORD} characters." else "The two passwords are not the same.")}")

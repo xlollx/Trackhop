@@ -38,7 +38,8 @@ class RedactTest {
         for (secret in listOf("tokenvalue123", "secretvalue456", "Zm9vYmFyYmF6cXV4", "googlevalue789", "googlevalue000", "cookietoken111", "cookiesecret222", "querysecret333", "web-k")) {
             assertFalse("$secret still in:\n$out", out.contains(secret))
         }
-        assertTrue(out, out.contains("/v1/user/playlists/page/1") && out.contains("-> 200") && out.contains("theme=dark") && out.contains("limit=50"))
+        // A Cookie line goes whole (review 04/12, point 7): a cookie not in the list is no longer left in it.
+        assertTrue(out, out.contains("/v1/user/playlists/page/1") && out.contains("-> 200") && out.contains("cookie: [hidden]") && out.contains("limit=50"))
     }
 
     @Test fun trackhopsOwnKeysAreHiddenWhereverTheyAre() {
@@ -55,6 +56,24 @@ class RedactTest {
         val ntfy = "tk_" + "a7".repeat(14) + "q"
         val sent = Redact.text("[shared] ntfy token $ntfy, Authorization: Bearer $ntfy")
         assertFalse(sent, ntfy.drop(3) in sent)
+    }
+
+    /** Security review 04/12, point 7: an OAuth header and every pair of a Cookie line. */
+    @Test fun anOauthHeaderAndAWholeCookieLineAreHidden() {
+        val log = """
+            [soundcloud] GET /me -> 401, sent Authorization: OAuth 2-123456-7890123-AbCdEfGhIj
+            retry with OAuth 2-654321-0987654-ZyXwVuTsRq
+            Cookie: theme=dark; my_unlisted_session=s3cr3tvalue42
+            Set-Cookie: other_unlisted=abcdef0123456789; Path=/; HttpOnly
+            {"cookie":"q1w2e3r4t5"} and OAuth flow started
+        """.trimIndent()
+        val out = Redact.text(log)
+        for (secret in listOf("AbCdEfGhIj", "ZyXwVuTsRq", "s3cr3tvalue42", "abcdef0123456789", "q1w2e3r4t5")) {
+            assertFalse("$secret still in:\n$out", out.contains(secret))
+        }
+        assertTrue(out, out.contains("[soundcloud] GET /me -> 401"))
+        assertEquals("GET /v1/me Authorization: [hidden] -> 401", Redact.text("GET /v1/me Authorization: Bearer abc def ghi -> 401"))
+        assertTrue(out, out.contains("OAuth flow started"))
     }
 
     @Test fun anOrdinaryLogLineIsLeftAsItIs() {

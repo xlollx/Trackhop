@@ -23,6 +23,7 @@ internal fun Web.notificationsPage(r: Web.Req) {
                     val back = if (old != null) "edit=${q(old.id)}" else "add=${q(kind.id)}"
                     return redirect(r.ex, "$here?$back&err=${q(it.message ?: "Not saved.")}")
                 }
+                internalAddressProblem(c)?.let { return redirect(r.ex, "$here?err=${q(it)}") }
                 Notify.put(env, c)
                 env.log("notify", "${if (old == null) "added" else "changed"} ${c.name} (${c.kind.label})")
                 return redirect(r.ex, "$here?ok=${q("Saved ${c.name}. Send a test to see it arrive.")}")

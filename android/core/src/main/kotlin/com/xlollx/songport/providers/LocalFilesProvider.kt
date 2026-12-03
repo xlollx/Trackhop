@@ -26,7 +26,17 @@ object LocalFilesProvider : MusicProvider {
     override val requiresAuth = false
 
     fun dir(ctx: Env): File = File(ctx.dataDir, "csv").apply { mkdirs() }
-    private fun file(ctx: Env, id: String) = File(dir(ctx), "$id.csv")
+    /**
+     * [id]'s file. An id is a file name in [dir]: one that leads anywhere else ("../x", "a/b", another
+     * user's part of a shared server) is refused, so no call reads, writes or deletes outside it.
+     */
+    private fun file(ctx: Env, id: String): File {
+        val folder = dir(ctx)
+        val f = File(folder, "$id.csv")
+        // A name the system cannot even resolve (Windows: a drive letter inside a path) is refused too.
+        if (runCatching { f.canonicalFile.parentFile == folder.canonicalFile }.getOrDefault(false).not()) throw com.xlollx.songport.model.ProviderException("$displayName: no playlist \"$id\" in the File folder")
+        return f
+    }
 
     /**
      * [f] with [text], swapped in whole: a sync reading the file meanwhile (a radio sync adds songs

@@ -204,8 +204,11 @@ class FullBackupWebTest {
             val open = Web(env, Runner(env), Auth(env), null, "test").start(0, loopbackOnly)
             try {
                 val at = "http://127.0.0.1:${open.address.port}"
+                // Desktop: the browser Trackhop opened itself (LocalOwner), as its window does.
+                val owner = if (!loopbackOnly) null else client.send(HttpRequest.newBuilder(URI(LocalOwner.openUrl(at))).GET().build(), HttpResponse.BodyHandlers.discarding())
+                    .headers().firstValue("Set-Cookie").get().substringBefore(';')
                 val res = client.send(
-                    HttpRequest.newBuilder(URI("$at/tools/config")).header("Origin", at).header("Content-Type", "application/x-www-form-urlencoded")
+                    HttpRequest.newBuilder(URI("$at/tools/config")).header("Origin", at).header("Content-Type", "application/x-www-form-urlencoded").apply { owner?.let { header("Cookie", it) } }
                         .POST(HttpRequest.BodyPublishers.ofString("action=encrypted&password=$password&password2=$password")).build(),
                     HttpResponse.BodyHandlers.ofString(),
                 )

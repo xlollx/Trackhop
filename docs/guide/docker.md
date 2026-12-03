@@ -100,6 +100,7 @@ for an empty one.
 |---|---|---|
 | `SONGPORT_URL` | `http://127.0.0.1:8080` | The address your browser uses to reach Trackhop. Sign-ins come back to `<SONGPORT_URL>/callback`. |
 | `SONGPORT_PASSWORD` | none | Asks for this password on every page. The browser also asks for a user name: any will do, unless `SONGPORT_USER` sets one. **Set it** whenever anyone else can reach the port. With `SONGPORT_MULTIUSER`, the admin's password. |
+| `SONGPORT_HOSTS` | none | Without `SONGPORT_PASSWORD`, the pages answer only to an IP address, `localhost`, a name without dots (`nas`) or a local one (`.local`, `.lan`, `.home.arpa`, `.internal`), and to the host of `SONGPORT_URL`: so a web page cannot reach them by pointing its own domain at your server. Other names you open Trackhop by, separated by commas (`music.example.org`). With a password every name works. |
 | `SONGPORT_USER` | none | The user name that goes with `SONGPORT_PASSWORD`: set, only this name signs in (otherwise any will do). With `SONGPORT_MULTIUSER`, the admin's name instead of `admin`. |
 | `SONGPORT_MULTIUSER` | off | `true`: [several people](#several-people-on-one-server), each with their own services and syncs, signing in with a user name and a password. Needs `SONGPORT_PASSWORD`. |
 | `SONGPORT_LOCALE` | English | Language of the texts that come from the engine: `it`, `de`, `fr`, `es`, `pt-BR`, `pl`, `ru`, `tr`, `zh`, `ja`, `ko`. |
@@ -482,6 +483,10 @@ Nobody sees the others'. Add `SONGPORT_MULTIUSER`:
   (without `--user`, the admin's). The API's token is per person too (Tools › API), and says whose
   Trackhop answers.
 - **Backups to a folder**: each person picks a folder of their own, such as `/backups/anna`.
+- **Addresses the server calls for someone**: the people you add make the server call the addresses
+  they give (their Jellyfin or Navidrome, a webhook, a radio stream), from your network. The server's
+  own address (`localhost`, `127.0.0.1`) and link-local ones (`169.254.…`, a cloud's metadata) are
+  refused to everyone but the admin; the rest of your network is not: add only people you trust.
 - Each person's Trackhop takes some memory of its own: fine for a household, not meant for strangers
   sharing one server.
 
@@ -541,6 +546,12 @@ where you signed in before is never kept waiting. Behind a proxy that client is 
 from a proxy on the same machine or a private network. Without it, everyone comes from the proxy's
 address and shares one client's wait. The same wrong password sent again and again (an old bookmark, a
 monitor with a stale password) counts once.
+
+A browser that signed in once is remembered for 30 days (a cookie only your password can make): its
+own tries count apart from everyone else's. So where every visitor arrives from one address and there
+is no proxy to tell them apart (Docker Desktop on Windows or macOS, rootless Docker or Podman with the
+port open), a bot guessing passwords does not lock you out of a browser you have used before. A new
+browser still shares the wait with the bot: sign in from one you used before, or put a reverse proxy in front.
 
 ### Under a sub-path
 

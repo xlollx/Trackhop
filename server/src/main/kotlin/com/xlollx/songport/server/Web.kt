@@ -73,6 +73,22 @@ internal fun sameOrigin(header: (String) -> String?, baseUrl: String): Boolean {
 }
 
 /**
+ * True when [host] (a Host header, with or without its port) is a name a web page cannot point at
+ * this server through DNS rebinding: an IP address, localhost, a name without dots (the container's,
+ * the NAS's), a name of a local domain (.local, .lan, .home.arpa, .internal), or one of [extra].
+ * No Host at all is not a browser's request.
+ */
+internal fun localName(host: String?, extra: Set<String> = emptySet()): Boolean {
+    val h = host?.trim()?.lowercase() ?: return true
+    val name = (if (h.startsWith("[")) h.substringBefore(']') + "]" else h.substringBefore(':')).trimEnd('.')
+    if (name.isEmpty()) return true
+    if (name.startsWith("[")) return name.drop(1).dropLast(1).let { it.isNotEmpty() && it.all { c -> c.isDigit() || c in "abcdef:." } }
+    if (Regex("""\d{1,3}(\.\d{1,3}){3}""").matches(name)) return true
+    return '.' !in name || name == "localhost" || listOf(".localhost", ".local", ".lan", ".home.arpa", ".internal").any { name.endsWith(it) } ||
+        extra.any { it.trim().lowercase().substringBefore(':').trimEnd('.') == name }
+}
+
+/**
  * The web interface: services, syncs, runs and the log, as plain pages and forms. Served by the
  * JDK's own HTTP server; with SONGPORT_PASSWORD every page asks for it (HTTP basic auth).
  */
@@ -110,7 +126,13 @@ class Web(
      * A server without a password that the network can reach (not Desktop, which answers this
      * computer only): anyone there opens its pages. It does not hand out the sign-ins, sealed or not.
      */
-    internal val unprotected: Boolean get() = password == null && localHosts == null
+    internal val unprotected: Boolean get() = password == null && localHosts == null && account == null
+
+    /** False on Desktop for a browser Trackhop did not open itself (LocalOwner): another user or program of the computer. */
+    internal fun ownerHere(r: Req): Boolean = localHosts == null || LocalOwner.isOwner(r.ex.requestHeaders["Cookie"])
+
+    /** Without a password: the names this server answers to besides IP addresses and local ones (SONGPORT_URL's host, SONGPORT_HOSTS). */
+    @Volatile internal var extraHosts: Set<String> = emptySet()
 
     /**
      * Serves the pages on [port] (0: any free port, for tests); returns the running server.
@@ -162,7 +184,8 @@ class Web(
     private fun handle(ex: HttpExchange) {
         // An encrypted set-up waiting for its password or its confirmation does not outlive its minutes (ConfigWeb.kt).
         Pending.expire()
-        val path = ex.requestURI.path.trim('/').split('/').filter { it.isNotEmpty() }.map { decode(it) }.let { p ->
+        // Split as sent, then each piece decoded once: "%2F" stays inside its piece, "%252F" is never a "/".
+        val path = ex.requestURI.rawPath.trim('/').split('/').filter { it.isNotEmpty() }.map { decode(it) }.let { p ->
             // Behind a sub-path (SONGPORT_URL=https://host/trackhop): a proxy that keeps the prefix is fine too.
             if (prefixSegments.isNotEmpty() && p.take(prefixSegments.size) == prefixSegments) p.drop(prefixSegments.size) else p
         }
@@ -193,6 +216,11 @@ class Web(
         if (path.size >= 2 && path[0] == "api" && path[1] == "v1") return api(ex, ex.requestMethod.uppercase(), path, parseForm(ex.requestURI.rawQuery ?: ""))
         // The MCP tools for AI assistants (McpWeb.kt): the API's token too.
         if (path == listOf("mcp")) return mcp(ex)
+        // The pages of a server without a password answer only to the names a home network uses: a web
+        // page pointing its own domain at this server (DNS rebinding) is refused. The API above has its token.
+        if (password == null && localHosts == null && account == null && !localName(ex.requestHeaders.getFirst("Host"), extraHosts)) {
+            return send(ex, 403, "Unknown host. Without SONGPORT_PASSWORD, Trackhop answers only to an IP address, localhost or a local name: set SONGPORT_PASSWORD, or add this name to SONGPORT_HOSTS.", "text/plain")
+        }
         if (!authorized(ex)) {
             ex.responseHeaders.add("WWW-Authenticate", "Basic realm=\"Trackhop\", charset=\"UTF-8\"")
             return send(ex, 401, "Password required", "text/plain")
@@ -220,6 +248,11 @@ class Web(
             path == listOf("callback") -> callback(r)
             path == listOf("quit") && onQuit != null && method == "POST" -> quit(r, onQuit)
             path == listOf("show") && onShow != null && method == "POST" -> { onShow(); send(ex, 200, "ok", "text/plain") }
+            // Desktop: the window or the browser Trackhop opened itself, made the owner's for this run (LocalOwner).
+            path == listOf("unlock") && localHosts != null && method == "GET" -> {
+                LocalOwner.redeem(r.query["c"])?.let { ex.responseHeaders.add("Set-Cookie", it) }
+                redirect(ex, "/")
+            }
             path[0] == "connectors" -> connectors(r, path.drop(1))
             // Before files/<name>: the playlist files all end in .csv, so "try" is never one.
             path == listOf("files", "try") && method == "POST" -> tryPatterns(r)
@@ -255,14 +288,18 @@ class Web(
         val pw = password ?: return true
         val header = ex.requestHeaders.getFirst("Authorization") ?: return false
         if (!header.startsWith("Basic ")) return false
-        val client = ClientAddress.of(ex)
         val account = user.orEmpty()
+        // A browser that signed in before has its own count: a guesser on the same address does not keep it waiting.
+        val client = KnownBrowser.client(ex, pw, account)
         if (failures.waitMs(client, account) > 0) return false
         val decoded = runCatching { String(Base64.getDecoder().decode(header.substring(6)), StandardCharsets.UTF_8) }.getOrNull() ?: return false
         val given = decoded.substringAfter(':', "")
         val nameOk = user == null || decoded.substringBefore(':').trim().equals(user, ignoreCase = true)
         val ok = MessageDigest.isEqual(given.toByteArray(), pw.toByteArray()) && nameOk
-        if (ok) failures.succeeded(client, account) else failures.failed(client, account, decoded)
+        if (ok) {
+            failures.succeeded(client, account)
+            KnownBrowser.issue(ex, pw, account, env.baseUrl.startsWith("https://"))?.let { ex.responseHeaders.add("Set-Cookie", it) }
+        } else failures.failed(client, account, decoded)
         return ok
     }
 
@@ -732,6 +769,7 @@ $removals"""
                 if (provider is CredentialsProvider) {
                     // The API key form (OpenSubsonic) posts mode=apikey: the key, no user or password.
                     val byKey = r.form["mode"] == "apikey" && provider.loginForm.offersApiKey
+                    (internalAddressProblem(r.form["url"]) ?: internalAddressProblem(r.form["url2"]))?.let { return redirect(r.ex, "$back?err=${q(it)}") }
                     val result = runCatching {
                         runBlocking {
                             if (provider.loginForm.needsUrl && provider.offersSecondAddress)
@@ -763,6 +801,8 @@ $removals"""
                 if (!env.may(Permissions.FOLDERS)) return send(r.ex, 403, page("Not allowed", NOT_ALLOWED))
                 val folder = r.form["folder"].orEmpty().trim()
                 if (folder.isNotEmpty() && !java.io.File(folder).isDirectory) return redirect(r.ex, "$back?err=${q("$folder is not a folder here: create it (or mount it, with Docker) first.")}")
+                // As the other folders: never into the others' part of a shared server.
+                if (folder.isNotEmpty()) backupFolderProblem(folder)?.let { return redirect(r.ex, "$back?err=${q(it)}") }
                 store.updateSettings { it.copy(cloneHeroFolder = folder) }
                 redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) "Saved: no folder." else "Saved: the songs are read from $folder.")}")
             }

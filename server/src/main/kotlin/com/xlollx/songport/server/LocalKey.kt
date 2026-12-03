@@ -62,3 +62,36 @@ object LocalKey {
     /** For tests: forget this run's key. */
     internal fun reset() { key = null }
 }
+
+/**
+ * Desktop: the browser of the person whose Trackhop this is, for the two things that hand out every
+ * sign-in (the encrypted copy and a new API token). Pages on 127.0.0.1 answer every user and program
+ * of the computer; only Trackhop itself opens its window or the browser, through `/unlock` with a
+ * code that works once, for two minutes, and sets a cookie for this run. Another user of the computer
+ * sees neither the code (inside Trackhop) nor the cookie.
+ */
+object LocalOwner {
+    const val COOKIE = "trackhop_owner"
+    const val NEEDED = "For safety this needs Trackhop's own window: other people and programs on this computer reach these pages too. Open Trackhop from its icon (or the tray's Open Trackhop) and try again there."
+    private const val CODE_MS = 120_000L
+    private fun random() = Base64.getUrlEncoder().withoutPadding().encodeToString(ByteArray(24).also { SecureRandom().nextBytes(it) })
+    private val secret = random()
+    private val codes = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    /** The address that opens [base]'s pages as this computer's owner: for the window and the browser Trackhop opens itself. */
+    fun openUrl(base: String): String {
+        val now = System.currentTimeMillis()
+        codes.entries.removeIf { it.value < now }
+        val code = random()
+        codes[code] = now + CODE_MS
+        return "$base/unlock?c=$code"
+    }
+
+    /** The Set-Cookie value for a code [openUrl] made and nobody used yet; null otherwise. */
+    fun redeem(code: String?): String? =
+        code?.let { codes.remove(it) }?.takeIf { it >= System.currentTimeMillis() }?.let { "$COOKIE=$secret; Path=/; HttpOnly; SameSite=Strict" }
+
+    /** True when the request carries this run's owner cookie. */
+    fun isOwner(cookieHeaders: List<String>?): Boolean = cookieHeaders.orEmpty().flatMap { it.split(';') }.map { it.trim() }
+        .any { it.startsWith("$COOKIE=") && MessageDigest.isEqual(it.substringAfter('=').toByteArray(), secret.toByteArray()) }
+}

@@ -350,4 +350,86 @@ class MultiUserTest {
     }
 
     private fun LocalKeyFile(dir: File): String? = LocalKey.read(dir)?.second
+
+    private fun addUser(admin: String, name: String) =
+        assertEquals(200, postPairs("/users", listOf("action" to "add", "name" to name, "password" to "$name-password") + Permissions.DEFAULT.map { "perm" to it }, admin).statusCode())
+
+    private fun call(method: String, path: String, key: String, body: String? = null) = client.send(
+        HttpRequest.newBuilder(URI("$base/api/v1/$path")).header("Authorization", "Bearer $key").header("Content-Type", "application/json")
+            .method(method, body?.let { HttpRequest.BodyPublishers.ofString(it) } ?: HttpRequest.BodyPublishers.noBody()).build(),
+        HttpResponse.BodyHandlers.ofString(),
+    )
+
+    /** Security review 04/12, point 1: a File playlist's id from the address never leads into another person's folder. */
+    @Test fun aFilePlaylistIdNeverLeadsIntoSomeoneElsesFolder() {
+        val admin = signIn("admin", "admin-secret")
+        addUser(admin, "anna")
+        addUser(admin, "bob")
+        val secret = File(data, "users/anna/csv/Secret.csv").apply { parentFile.mkdirs(); writeText("title,artist\nPrivate Song,Anna Band\n") }
+        val admins = File(data, "csv/Mine.csv").apply { parentFile.mkdirs(); writeText("title,artist\nAdmin Song,Admin Band\n") }
+        val bob = LocalKeyFile(File(data, "users/bob"))!!
+        // "%252F" is decoded once now: a name with "%2F" in it, in bob's own folder. "%2F" is a "/" inside the id: refused.
+        for (id in listOf("..%252F..%252Fanna%252Fcsv%252FSecret", "..%2F..%2Fanna%2Fcsv%2FSecret", "..%252F..%252F..%252Fcsv%252FMine", "..%2F..%2F..%2Fcsv%2FMine")) {
+            val read = call("GET", "services/csv/playlists/$id/tracks", bob)
+            assertFalse("$id: ${read.body()}", read.body().contains("Song"))
+            if ("%2F" in id) assertTrue("$id: ${read.statusCode()}", read.statusCode() != 200)
+            call("POST", "services/csv/playlists/$id/tracks", bob, """{"tracks":[{"title":"Planted","artist":"Bob"}]}""")
+            call("DELETE", "services/csv/playlists/$id", bob)
+        }
+        assertEquals("title,artist\nPrivate Song,Anna Band\n", secret.readText())
+        assertEquals("title,artist\nAdmin Song,Admin Band\n", admins.readText())
+        // Names that work today still do: spaces, dots, brackets, a plus.
+        File(data, "users/bob/csv/My list (v1.2) + more.csv").writeText("title,artist\nBob Song,Bob Band\n")
+        val own = call("GET", "services/csv/playlists/${URLEncoder.encode("My list (v1.2) + more", Charsets.UTF_8)}/tracks", bob)
+        assertEquals(own.body(), 200, own.statusCode())
+        assertTrue(own.body(), own.body().contains("Bob Song"))
+    }
+
+    /** Security review 04/12, point 6: the Clone Hero folder, as the other folders, never in someone else's part. */
+    @Test fun theCloneHeroFolderIsNeverInSomeoneElsesPart() {
+        val admin = signIn("admin", "admin-secret")
+        addUser(admin, "anna")
+        addUser(admin, "luca")
+        val anna = signIn("anna", "anna-password")
+        val refused = post("/connectors/clonehero/clonehero-folder", mapOf("folder" to File(data, "users/luca").path), anna)
+        assertTrue(refused.headers().firstValue("Location").orElse(""), refused.headers().firstValue("Location").orElse("").contains("err="))
+        val own = tmp.newFolder("songs").path
+        val saved = post("/connectors/clonehero/clonehero-folder", mapOf("folder" to own), anna)
+        assertTrue(saved.headers().firstValue("Location").orElse(""), saved.headers().firstValue("Location").orElse("").contains("ok="))
+    }
+
+    /** Security review 04/12, point 5: someone who is not the admin cannot make the server call itself or a link-local address. */
+    @Test fun theServersOwnAddressesAreTheAdminsOnly() {
+        val admin = signIn("admin", "admin-secret")
+        addUser(admin, "anna")
+        val anna = signIn("anna", "anna-password")
+        for (url in listOf("http://127.0.0.1:9/hook", "http://localhost:9/hook", "http://169.254.169.254/latest/meta-data/", "http://[::1]:9/")) {
+            val r = post("/tools/api", mapOf("action" to "webhook", "url" to url), anna)
+            assertTrue("$url: " + r.headers().firstValue("Location").orElse(""), r.headers().firstValue("Location").orElse("").contains("err="))
+        }
+        val annaKey = LocalKeyFile(File(data, "users/anna"))!!
+        assertEquals(403, call("PUT", "webhook", annaKey, """{"url":"http://169.254.169.254/x"}""").statusCode())
+        assertEquals(403, call("POST", "services/radio", annaKey, """{"station":"Loop","stream":"http://127.0.0.1:9/stream"}""").statusCode())
+        // The rest of the network, and the admin, as before.
+        assertTrue(post("/tools/api", mapOf("action" to "webhook", "url" to "http://192.168.1.50:8123/hook"), anna).headers().firstValue("Location").orElse("").contains("ok="))
+        assertTrue(post("/tools/api", mapOf("action" to "webhook", "url" to "http://127.0.0.1:9/hook"), admin).headers().firstValue("Location").orElse("").contains("ok="))
+    }
+
+    /** Security review 04/12, point 2: everyone on one address with no proxy (Docker Desktop, rootless): a guesser does not lock out a browser that signed in before. */
+    @Test fun aKnownBrowserIsNotKeptWaitingByAGuesserOnTheSameAddress() {
+        val first = post("/login", mapOf("user" to "admin", "password" to "admin-secret", "next" to "/"))
+        val header = first.headers().allValues("Set-Cookie").first { it.startsWith(KnownBrowser.COOKIE + "=") }
+        assertTrue(header, header.contains("HttpOnly") && header.contains("SameSite=Lax") && header.contains("Max-Age="))
+        val known = header.substringBefore(';')
+        // A bot on the same address (no proxy, no header to tell them apart) guesses.
+        repeat(LoginLimit.FREE) { assertEquals(401, post("/login", mapOf("user" to "admin", "password" to "guess$it")).statusCode()) }
+        assertEquals(429, post("/login", mapOf("user" to "admin", "password" to "admin-secret")).statusCode())
+        // The owner's browser still signs in, and needs no new cookie.
+        val again = post("/login", mapOf("user" to "admin", "password" to "admin-secret"), known)
+        assertEquals(303, again.statusCode())
+        assertTrue(again.headers().allValues("Set-Cookie").none { it.startsWith(KnownBrowser.COOKIE + "=") })
+        // A cookie made up is no cookie: that browser waits with the address.
+        assertEquals(429, post("/login", mapOf("user" to "admin", "password" to "admin-secret"), "${KnownBrowser.COOKIE}=00.11").statusCode())
+        assertEquals(429, post("/login", mapOf("user" to "admin", "password" to "admin-secret"), known.dropLast(1) + (if (known.last() == '0') "1" else "0")).statusCode())
+    }
 }

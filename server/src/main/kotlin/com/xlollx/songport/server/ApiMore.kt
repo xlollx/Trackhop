@@ -124,6 +124,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val b = body() ?: return true.also { badJson() }
             val url = b.text("url") ?: if (method == "PATCH") Api.webhook(env) else ""
             if (url.isNotEmpty() && !url.startsWith("http://") && !url.startsWith("https://")) return true.also { error(400, "The address starts with http:// or https://.") }
+            internalAddressProblem(url)?.let { return true.also { _ -> error(403, it) } }
             val events = (b["events"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.toSet()
             events?.firstOrNull { it !in Api.EVENTS }?.let { return true.also { _ -> error(400, "Unknown event $it: ${Api.EVENTS.joinToString(", ")}.") } }
             Api.setWebhook(env, url, b.text("secret"), events)
@@ -489,6 +490,25 @@ private fun Web.settingsJson() = buildJsonObject {
     put("isrcLookup", s.isrcLookup)
 }
 
+/**
+ * On a shared server, why someone who is not the admin may not have the server call [url]: it is this
+ * machine itself or a link-local address (a cloud's metadata service, 169.254.169.254). Null when it
+ * may, and for a name that does not resolve (the call fails by itself). The admin and a single-user
+ * server are never asked.
+ */
+internal fun Web.internalAddressProblem(url: String?): String? {
+    if (sharedRoot == null || url.isNullOrBlank()) return null
+    val u = url.trim().let { if ("://" in it) it else "http://$it" }
+    val host = runCatching { java.net.URI(u).host }.getOrNull()?.removePrefix("[")?.removeSuffix("]")?.takeIf { it.isNotEmpty() } ?: return null
+    val all = runCatching { java.net.InetAddress.getAllByName(host) }.getOrNull() ?: return null
+    if (all.none { it.isLoopbackAddress || it.isLinkLocalAddress || it.isAnyLocalAddress }) return null
+    return "$host is the server's own address or a link-local one: on a shared server only the admin can use it."
+}
+
+/** [internalAddressProblem] of the first of a notification channel's settings that is an address. */
+internal fun Web.internalAddressProblem(c: Notify.Channel): String? =
+    c.values.values.filter { it.startsWith("http://", true) || it.startsWith("https://", true) }.firstNotNullOfOrNull { internalAddressProblem(it) }
+
 /** Why [folder] cannot take the backups' copies, or null when it can (the page's own checks). */
 internal fun Web.backupFolderProblem(folder: String): String? {
     if (!java.io.File(folder).isDirectory) return "$folder is not a folder here."
@@ -513,6 +533,7 @@ private fun Web.saveChannel(old: Notify.Channel?, b: JsonObject?, json: (Int, Js
     val values = kind.fields.associate { f -> f.key to (given[f.key] ?: if (f.secret) "" else old?.takeIf { it.kind == kind }?.value(f.key) ?: f.default) }
     val c = Notify.build(old?.id ?: Notify.newId(), kind, b.text("name") ?: old?.name ?: kind.label, b.flag("enabled") ?: old?.enabled ?: true, events, values, old)
         .getOrElse { return error(400, it.message ?: "Not saved.") }
+    internalAddressProblem(c)?.let { return error(403, it) }
     Notify.put(env, c)
     env.log("notify", "${if (old == null) "added" else "changed"} ${c.name} (${c.kind.label}) through the API")
     json(if (old == null) 201 else 200, Notify.shown(c))

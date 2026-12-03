@@ -10,6 +10,10 @@ object Redact {
     private const val HIDDEN = "[hidden]"
 
     private val bearer = Regex("""(?i)\b(Bearer|Basic|MediaBrowser[^"\n]*?Token=|Token)\s*[:=]?\s*"?[A-Za-z0-9._~+/=-]{12,}"?""")
+    // SoundCloud's web sign-in sends "Authorization: OAuth <token>" (a token always has digits in it).
+    private val oauth = Regex("""\bOAuth\s+(?=[A-Za-z0-9._~+/=-]*\d)[A-Za-z0-9._~+/=-]{12,}""")
+    // A header that holds sign-ins: its whole value, to the end of the line or a log's " -> " (a Cookie line has many pairs).
+    private val headerLine = Regex("""(?im)\b((?:proxy-)?authorization|set-cookie|cookie)([ \t]*:[ \t]*)[^\r\n]+?(?=[ \t]+->|[ \t]*$)""")
     private val jwt = Regex("""eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}""")
     // A URL's sign-in parameters (Subsonic's u/t/s/p, Plex's token, keys, codes, signatures).
     private val query = Regex("""(?i)([?&](?:access_token|refresh_token|id_token|token|api_key|apikey|key|client_secret|secret|code|password|pw|sig|signature|auth|session|sid|x-plex-token|oauth_token|oauth_token_secret|oauth_signature|oauth_consumer_key|g_access_token|g_token|t|s|p|u)=)[^&\s"'<>]+""")
@@ -41,6 +45,8 @@ object Redact {
             val bare = s.substringAfter("://")
             if (bare.length > 6) t = t.replace(bare, "[server]", ignoreCase = true)
         }
+        t = headerLine.replace(t) { m -> m.groupValues[1] + m.groupValues[2] + HIDDEN }
+        t = oauth.replace(t, "OAuth $HIDDEN")
         t = discord.replace(t) { m -> m.groupValues[1] + HIDDEN }
         t = slack.replace(t) { m -> m.groupValues[1] + HIDDEN }
         t = botToken.replace(t, HIDDEN)
