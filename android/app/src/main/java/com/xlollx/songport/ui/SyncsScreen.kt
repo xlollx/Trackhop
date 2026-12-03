@@ -2508,6 +2508,8 @@ fun SyncEditorScreen(
             copyCover = copyCover,
             copyRatings = copyRatings && !linkMode && RatingWriter.offered(Providers.byId(srcProvider), Providers.byId(dstProvider)),
             copyComputedRatings = copyComputed && copyRatings && !linkMode && RatingWriter.offered(Providers.byId(srcProvider), Providers.byId(dstProvider)),
+            // "Copy stars for the whole library" (#102) stays stars-only while it writes no playlist.
+            starsOnly = job.starsOnly && createNew && copyRatings && RatingWriter.offered(Providers.byId(srcProvider), Providers.byId(dstProvider)),
         ).let { timed(it) }
         // The other half of the pair takes only what the two share (schedule, rules, the two playlists
         // swapped); its name, ignore list, reports and order setting stay its own. A pair never removes.

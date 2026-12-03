@@ -4152,4 +4152,12 @@
     <string name="loopback_failed_title">Sign-in did not work</string>
     <string name="loopback_failed_text">Go back to %1$s and try again.</string>
     <string name="web_auth_open_browser">Open in browser</string>
+    <string name="library_stars_title">Copy stars for the whole library</string>
+    <string name="library_stars_body">Every song you rated in your files (an iTunes or Music library) gets the same stars on the server you pick. No playlist is made there. Songs the server doesn\'t have are listed for review, as in a sync.</string>
+    <string name="library_stars_to">Copy the stars to</string>
+    <string name="library_stars_none">Connect a server that takes star ratings first, such as Navidrome.</string>
+    <string name="library_stars_go">Copy stars</string>
+    <string name="library_stars_sync_name">Stars of the whole library</string>
+    <string name="library_stars_source">Whole library (every file)</string>
+    <string name="library_stars_target">★ Stars only, no playlist</string>
 </resources>
