@@ -18,6 +18,7 @@ import com.xlollx.songport.R
 import com.xlollx.songport.data.Diagnostics
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.LocalFilesProvider
 import kotlinx.coroutines.CoroutineScope
@@ -272,6 +273,12 @@ class RadioService : Service() {
         // Awake for the few seconds of the visit only: between visits the phone may sleep.
         val wl = pm?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Trackhop:radio")?.apply { setReferenceCounted(false); acquire(60_000) }
         try {
+            if (RadioFeeds.isKexp(radio.stream)) {
+                // The station's official played-songs feed: every song since the last visit, no title to guess.
+                for (t in RadioFeeds.kexp()) noteTrack(ctx, job, t, h)
+                status(job, h, RadioState.Phase.LISTENING)
+                return
+            }
             val s = RadioSampler.sample(radio.stream)
             val title = s.title
             if (title != null && title != h.lastTitle) {
@@ -293,7 +300,10 @@ class RadioService : Service() {
 
     /** A new title: noted in the sync's source (its File playlist) when it is a song not there yet. */
     private suspend fun note(ctx: Context, job: SyncJob, title: String, h: Heard) {
-        val track = RadioTitles.track(title, job.radio!!.station) ?: return
+        noteTrack(ctx, job, RadioTitles.track(title, job.radio!!.station) ?: return, h)
+    }
+
+    private suspend fun noteTrack(ctx: Context, job: SyncJob, track: Track, h: Heard) {
         val playlist = job.source.playlistId ?: return
         val seen = LocalFilesProvider.tracks(ctx.env, playlist).map { RadioTitles.key(it) }.toHashSet()
         if (RadioTitles.key(track) in seen) return
