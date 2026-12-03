@@ -4392,4 +4392,7 @@
     <string name="truck_radio_button">Zapisz live_streams.sii</string>
     <string name="truck_radio_done">Zapisano: %1$s</string>
     <string name="truck_radio_none">Brak stacji do zapisania: najpierw dodaj radio.</string>
+    <string name="settings_theme_style">Styl</string>
+    <string name="settings_theme_style_default">Domyślny</string>
+    <string name="settings_theme_style_classic">Klasyczny</string>
 </resources>

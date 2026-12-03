@@ -187,6 +187,15 @@ fun SettingsScreen(
                 themeOpen = false
                 store.updateSettings { it.copy(themeMode = m.name) }
             }
+            val styleLabels = listOf(ThemeStyle.DEFAULT to stringResource(R.string.settings_theme_style_default)) +
+                ThemeStyle.all.map { it.key to stringResource(it.label) }
+            val style = styleLabels.firstOrNull { it.first == settings.themeStyle } ?: styleLabels.first()
+            var styleOpen by rememberSaveable { mutableStateOf(false) }
+            PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_theme_style), style.second) { styleOpen = true }
+            if (styleOpen) ChoiceDialog(stringResource(R.string.settings_theme_style), styleLabels, style.first, onDismiss = { styleOpen = false }) { k ->
+                styleOpen = false
+                store.updateSettings { it.copy(themeStyle = k) }
+            }
             PrefSwitch(
                 Icons.Filled.Wallpaper,
                 stringResource(R.string.settings_dynamic_color),

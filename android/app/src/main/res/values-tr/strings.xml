@@ -4134,4 +4134,7 @@
     <string name="truck_radio_button">live_streams.sii yaz</string>
     <string name="truck_radio_done">Yazıldı: %1$s</string>
     <string name="truck_radio_none">Yazılacak radyo istasyonu yok: önce bir radyo ekle.</string>
+    <string name="settings_theme_style">Stil</string>
+    <string name="settings_theme_style_default">Varsayılan</string>
+    <string name="settings_theme_style_classic">Klasik</string>
 </resources>

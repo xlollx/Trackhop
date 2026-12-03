@@ -132,7 +132,14 @@ object CustomColor {
 
 /** The colour itself in the current mode, or null for the default look. */
 @Composable
-fun jobAccent(key: String?): Color? = jobAccentFor(key, LocalAppDark.current)
+fun jobAccent(key: String?): Color? {
+    val dark = LocalAppDark.current
+    val base = jobAccentFor(key, dark) ?: return null
+    // A named style adapts the user's hue to its surfaces (see ThemeSpec.accentFor).
+    val style = LocalThemeStyle.current ?: return base
+    val rgb = JobColor.of(key)?.let { if (dark) it.dark else it.light } ?: return base
+    return style.accentFor(rgb, dark, MaterialTheme.colorScheme.surfaceContainer)
+}
 
 /** [jobAccent] for a given mode, outside the app's theme (the home-screen widgets). */
 fun jobAccentFor(key: String?, dark: Boolean): Color? {

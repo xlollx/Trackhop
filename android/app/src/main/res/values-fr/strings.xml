@@ -4144,4 +4144,7 @@
     <string name="truck_radio_button">Écrire live_streams.sii</string>
     <string name="truck_radio_done">Écrit : %1$s</string>
     <string name="truck_radio_none">Aucune station à écrire : ajoutez d\'abord une radio.</string>
+    <string name="settings_theme_style">Style</string>
+    <string name="settings_theme_style_default">Par défaut</string>
+    <string name="settings_theme_style_classic">Classique</string>
 </resources>

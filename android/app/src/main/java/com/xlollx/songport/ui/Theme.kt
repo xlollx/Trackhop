@@ -168,7 +168,7 @@ internal val DarkScheme = darkColorScheme(
  * Forme: le schede principali sono ampie e morbide (large), gli elementi dentro una scheda medi,
  * chip e pillole restano tonde. Una regola sola, cosi' i raggi non cambiano da una schermata all'altra.
  */
-private val AppShapes = Shapes(
+internal val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(20.dp),
@@ -182,7 +182,7 @@ private val AppShapes = Shapes(
  * font scaricato: la build F-Droid deve restare riproducibile e l'app funzionare senza rete.
  */
 private val Display = TextStyle(fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
-private val AppTypography = Typography().let { t ->
+internal val AppTypography = Typography().let { t ->
     t.copy(
         displayLarge = t.displayLarge.merge(Display),
         displayMedium = t.displayMedium.merge(Display),
@@ -227,19 +227,21 @@ enum class ThemeMode {
 val dynamicColorAvailable: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
 @Composable
-fun AppTheme(mode: ThemeMode = ThemeMode.SYSTEM, dynamicColor: Boolean = false, content: @Composable () -> Unit) {
+fun AppTheme(mode: ThemeMode = ThemeMode.SYSTEM, dynamicColor: Boolean = false, style: String = ThemeStyle.DEFAULT, content: @Composable () -> Unit) {
     val dark = when (mode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
     val ctx = LocalContext.current
+    val spec = ThemeStyle.of(style)
     val scheme = when {
+        spec != null -> if (dark) spec.dark else spec.light
         dynamicColor && dynamicColorAvailable -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
         dark -> DarkScheme
         else -> LightScheme
     }
-    CompositionLocalProvider(LocalAppDark provides dark) {
-        MaterialTheme(colorScheme = scheme, shapes = AppShapes, typography = AppTypography, content = content)
+    CompositionLocalProvider(LocalAppDark provides dark, LocalThemeStyle provides spec) {
+        MaterialTheme(colorScheme = scheme, shapes = spec?.shapes ?: AppShapes, typography = spec?.typography ?: AppTypography, content = content)
     }
 }

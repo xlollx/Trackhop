@@ -4009,4 +4009,7 @@
     <string name="truck_radio_button">live_streams.sii を書き出す</string>
     <string name="truck_radio_done">書き出しました：%1$s</string>
     <string name="truck_radio_none">書き出すラジオ局がありません。先にラジオを追加してください。</string>
+    <string name="settings_theme_style">スタイル</string>
+    <string name="settings_theme_style_default">デフォルト</string>
+    <string name="settings_theme_style_classic">クラシック</string>
 </resources>

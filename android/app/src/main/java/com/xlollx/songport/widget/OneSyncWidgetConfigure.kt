@@ -40,7 +40,7 @@ class OneSyncWidgetConfigure : ComponentActivity() {
         val rows = Widgets.rows(this)
         val mode = ThemeMode.of(Store.get(this).data.settings.themeMode)
         setContent {
-            AppTheme(mode, dynamicColor = true) {
+            AppTheme(mode, dynamicColor = true, style = Store.get(this).data.settings.themeStyle) {
                 Surface(Modifier.fillMaxSize()) {
                     Column(Modifier.safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(stringResource(R.string.widget_pick_sync), style = MaterialTheme.typography.headlineSmall)

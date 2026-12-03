@@ -94,6 +94,35 @@ class SettingsFlowTest : FlowTest() {
     }
 
     @Test
+    fun classicThemeLightAndDark() {
+        launch(tabIntent(MainActivity.TAB_SETTINGS))
+        waitText(s(R.string.settings_theme_style))
+        click(s(R.string.settings_theme_style))
+        click(s(R.string.settings_theme_style_classic))
+        waitFor("classic style saved") { store.data.settings.themeStyle == "classic" }
+        // Light, whatever the phone is set to.
+        instr.runOnMainSync { store.update { d -> d.copy(settings = d.settings.copy(themeMode = "LIGHT")) } }
+        waitFor("light saved") { store.data.settings.themeMode == "LIGHT" }
+        compose.waitForIdle()
+        snapshot("theme-classic-light")
+        click(s(R.string.tab_syncs))
+        waitText(s(R.string.tab_syncs))
+        compose.waitForIdle()
+        snapshot("theme-classic-light-sync")
+        instr.runOnMainSync { store.update { d -> d.copy(settings = d.settings.copy(themeMode = "DARK")) } }
+        waitFor("dark saved") { store.data.settings.themeMode == "DARK" }
+        compose.waitForIdle()
+        snapshot("theme-classic-dark")
+        click(s(R.string.tab_settings))
+        waitText(s(R.string.settings_theme_style))
+        compose.waitForIdle()
+        snapshot("theme-classic-dark-settings")
+        click(s(R.string.settings_theme_style))
+        click(s(R.string.settings_theme_style_default))
+        waitFor("default style back") { store.data.settings.themeStyle == "default" }
+    }
+
+    @Test
     fun languageIsChosenInTheApp() {
         assumeTrue("per-app language needs Android 13", Build.VERSION.SDK_INT >= 33)
         launch(tabIntent(MainActivity.TAB_SETTINGS))
