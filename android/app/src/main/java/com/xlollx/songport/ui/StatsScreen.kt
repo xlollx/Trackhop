@@ -132,7 +132,7 @@ fun StatsScreen(data: StoreData, onClose: () -> Unit) {
     ScreenBackHandler(onClose)
     // Services, not connectors: two Spotify accounts are one service.
     val services = remember {
-        Providers.connectors().filter { it.requiresAuth && it.isConnected(ctx) }.map { FileStore.family(it.id) }.distinct().size
+        Connections.connected(com.xlollx.songport.platform.AndroidEnv.of(ctx), Providers.connectors().filter { it.requiresAuth }).map { FileStore.family(it.id) }.distinct().size
     }
     val summary = remember(data.syncs, data.reports) { UsageStats.compute(data, System.currentTimeMillis(), ZoneId.systemDefault()) }
     val text = remember(summary, services) { StatsText(ctx, summary, services) }

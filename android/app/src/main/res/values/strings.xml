@@ -4179,4 +4179,5 @@
     <string name="ai_report_title">Report %1$s as AI?</string>
     <string name="ai_report_body">%1$s is added to your blocklist. You can also tell the community list: this opens its public GitHub form, and nothing is sent unless you submit it there.</string>
     <string name="ai_report_open">Open the form</string>
+    <string name="blacklist_menu">Blacklist options</string>
 </resources>

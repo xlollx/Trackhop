@@ -4182,4 +4182,5 @@
     <string name="ai_report_title">¿Denunciar a %1$s como IA?</string>
     <string name="ai_report_body">%1$s se añade a tu lista de bloqueo. También puedes avisar a la lista de la comunidad: se abre su formulario público de GitHub y no se envía nada hasta que lo envíes allí.</string>
     <string name="ai_report_open">Abrir el formulario</string>
+    <string name="blacklist_menu">Opciones de la lista de bloqueo</string>
 </resources>

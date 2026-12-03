@@ -4182,4 +4182,5 @@
     <string name="ai_report_title">Signaler %1$s comme IA ?</string>
     <string name="ai_report_body">%1$s est ajouté à ta liste de blocage. Tu peux aussi prévenir la liste communautaire : cela ouvre son formulaire GitHub public, et rien n\'est envoyé tant que tu ne le valides pas là-bas.</string>
     <string name="ai_report_open">Ouvrir le formulaire</string>
+    <string name="blacklist_menu">Options de la liste de blocage</string>
 </resources>

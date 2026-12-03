@@ -4174,4 +4174,5 @@
     <string name="ai_report_title">Segnalare %1$s come AI?</string>
     <string name="ai_report_body">%1$s viene aggiunto alla tua blocklist. Puoi anche avvisare l\'elenco della comunità: si apre il suo modulo pubblico su GitHub e non viene inviato nulla finché non lo invii lì.</string>
     <string name="ai_report_open">Apri il modulo</string>
+    <string name="blacklist_menu">Opzioni blacklist</string>
 </resources>

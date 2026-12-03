@@ -3,6 +3,8 @@ package com.xlollx.songport.automation
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -78,5 +80,29 @@ class AutomationTest {
         assertEquals(true, Automation.groupResult("g", "R", b.copy(outcomes = mapOf("u1" to com.xlollx.songport.sync.SyncState.JobResult()))).ok)
         // Nothing ran: not a success.
         assertEquals(false, Automation.groupResult("g", "R", b.copy(outcomes = emptyMap())).ok)
+    }
+
+    // ---- runs sent to MainActivity (launcher shortcuts, or any other app)
+    @Test fun onlyOurShortcutsOrAutomationOnRunWithoutAsking() {
+        val mine = "6f1c2a9e-0000-4000-8000-123456789abc"
+        assertTrue("our dynamic shortcut", Automation.runsWithoutAsking(mine, mine, automationOn = false))
+        assertFalse("another app, automation off", Automation.runsWithoutAsking(null, mine, automationOn = false))
+        assertFalse("a wrong token", Automation.runsWithoutAsking("guess", mine, automationOn = false))
+        assertFalse("an empty token never matches", Automation.runsWithoutAsking("", "", automationOn = false))
+        // Tasker, Routines, the static "Sync all" shortcut: as the broadcast commands, with automation on.
+        assertTrue(Automation.runsWithoutAsking(null, mine, automationOn = true))
+    }
+
+    @Test fun aRunIsNamedAndCheckedBeforeAnythingIsAsked() {
+        assertEquals(Automation.Command.ALL, Automation.Command.of(all = true, sync = "x", group = null))
+        assertEquals("sync:1", Automation.Command.of(all = false, sync = "1", group = null))
+        assertEquals("group:g", Automation.Command.of(all = false, sync = "1", group = "g"))
+        assertNull(Automation.Command.of(all = false, sync = " ", group = null))
+        val data = com.xlollx.songport.data.StoreData(jobs = jobs)
+        assertTrue(Automation.Command.exists(data, "all"))
+        assertTrue(Automation.Command.exists(data, "sync:2"))
+        assertFalse("a shortcut that outlived its sync asks nothing", Automation.Command.exists(data, "sync:gone"))
+        assertFalse(Automation.Command.exists(data, "group:none"))
+        assertFalse(Automation.Command.exists(data, "rm -rf"))
     }
 }

@@ -4430,4 +4430,5 @@
     <string name="ai_report_title">Zgłosić %1$s jako AI?</string>
     <string name="ai_report_body">%1$s trafia na Twoją czarną listę. Możesz też powiadomić listę społeczności: otworzy się jej publiczny formularz GitHub, a nic nie jest wysyłane, dopóki go tam nie wyślesz.</string>
     <string name="ai_report_open">Otwórz formularz</string>
+    <string name="blacklist_menu">Opcje listy blokad</string>
 </resources>

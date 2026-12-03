@@ -84,4 +84,9 @@ class DocumentWriteTest {
         assertTrue("$e", e is kotlinx.coroutines.CancellationException)
         assertTrue(discarded)
     }
+
+    @Test fun aFileChosenAgainIsCutToTheNewText() {
+        // "w" alone may leave the end of a longer old file (last week's backup) after the new text.
+        assertEquals("wt", DocumentWrite.MODE)
+    }
 }

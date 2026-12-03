@@ -4047,4 +4047,5 @@
     <string name="ai_report_title">将 %1$s 报告为 AI？</string>
     <string name="ai_report_body">%1$s 会加入你的屏蔽列表。你也可以通知社区名单：这会打开其公开的 GitHub 表单，只有你在那里提交后才会发送内容。</string>
     <string name="ai_report_open">打开表单</string>
+    <string name="blacklist_menu">屏蔽列表选项</string>
 </resources>

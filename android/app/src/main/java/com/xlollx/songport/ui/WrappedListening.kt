@@ -73,7 +73,7 @@ internal const val WRAPPED_FROM_PLAYLISTS = "playlists"
 internal fun listeningSources(ctx: Context): List<Pair<Listening.Source, MusicProvider>> {
     // The Wrapped and the poster from real listening are 1.18's (Features): before it, both read the playlists, as in 1.16.
     if (!com.xlollx.songport.Features.v2) return emptyList()
-    val connected = Providers.connectors().filter { it.requiresAuth && it.isConnected(ctx) }
+    val connected = Connections.connected(ctx.env, Providers.connectors().filter { it.requiresAuth })
     return Listening.Source.entries.mapNotNull { s ->
         connected.firstOrNull { p ->
             p.serviceId == s.serviceId && when (s) {

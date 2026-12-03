@@ -4172,4 +4172,5 @@
     <string name="ai_report_title">%1$s yapay zekâ olarak bildirilsin mi?</string>
     <string name="ai_report_body">%1$s engelleme listene eklenir. Topluluk listesine de haber verebilirsin: herkese açık GitHub formu açılır ve sen orada göndermedikçe hiçbir şey gönderilmez.</string>
     <string name="ai_report_open">Formu aç</string>
+    <string name="blacklist_menu">Engel listesi seçenekleri</string>
 </resources>

@@ -24,8 +24,15 @@ object AppLocale {
     /** Current choice as a language tag, or "" for the system language. */
     fun current(ctx: Context): String =
         if (Build.VERSION.SDK_INT >= 33) {
-            ctx.getSystemService(LocaleManager::class.java)?.applicationLocales?.takeIf { !it.isEmpty }?.get(0)?.language ?: ""
+            ctx.getSystemService(LocaleManager::class.java)?.applicationLocales?.takeIf { !it.isEmpty }?.get(0)?.let { choice(it) } ?: ""
         } else prefs(ctx).getString("tag", "") ?: ""
+
+    /**
+     * The entry of [CHOICES] for a locale the system holds: the whole tag first ("pt-BR", which
+     * `.language` alone turned into "pt", so no entry looked chosen), then the language ("zh-CN" → "zh").
+     */
+    fun choice(locale: Locale): String =
+        CHOICES.firstOrNull { it.isNotEmpty() && it.equals(locale.toLanguageTag(), ignoreCase = true) } ?: locale.language
 
     fun set(activity: Activity, tag: String) {
         if (Build.VERSION.SDK_INT >= 33) {

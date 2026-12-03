@@ -2,6 +2,8 @@ package com.xlollx.songport.sync
 
 import com.xlollx.songport.model.RadioSource
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.LocalDateTime
@@ -28,5 +30,14 @@ class RadioPlanTest {
     @Test fun noRadioNoAlarm() {
         assertNull(RadioPlan.nextAlarm(emptyList(), monday7, anyOpen = false, soon = false))
         assertNull(RadioPlan.nextAlarm(listOf(mornings.copy(days = emptyList())), monday7, anyOpen = false, soon = false))
+    }
+
+    @Test fun androidsAllowanceUsedUpHoldsADayAtMost() {
+        val h = 60 * 60_000L
+        val at = 1_000_000_000L
+        assertFalse("never marked", RadioPlan.spent(0L, at))
+        assertTrue("the next window, hours later: not started (it would close the app)", RadioPlan.spent(at, at + 5 * h))
+        assertFalse("a day on, Android gives the time back", RadioPlan.spent(at, at + 24 * h))
+        assertFalse("a clock set back is not trusted", RadioPlan.spent(at, at - h))
     }
 }

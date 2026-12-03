@@ -8,6 +8,12 @@ import com.xlollx.songport.sync.Scheduler
 private const val STORE_NOTICE_ID = 4290
 
 class SongportApp : Application() {
+    // The language chosen in the app, also for what the application context writes on Android 8-12:
+    // notifications, widgets, the quick tile (13+ has it from the system, and wrap returns base there).
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(com.xlollx.songport.ui.AppLocale.wrap(base))
+    }
+
     override fun onCreate() {
         super.onCreate()
         // Why the app last closed, in the diagnostics log (Settings › Help): the first thing a report needs.

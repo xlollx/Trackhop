@@ -4047,4 +4047,5 @@
     <string name="ai_report_title">%1$sをAIとして報告しますか？</string>
     <string name="ai_report_body">%1$sをブロックリストに追加します。コミュニティのリストにも知らせられます。公開のGitHubフォームが開き、そこで送信するまで何も送られません。</string>
     <string name="ai_report_open">フォームを開く</string>
+    <string name="blacklist_menu">ブロックリストのオプション</string>
 </resources>

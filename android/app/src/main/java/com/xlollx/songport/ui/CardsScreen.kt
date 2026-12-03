@@ -124,7 +124,7 @@ internal object PickMemory {
 internal fun PlaylistSource(label: String, initialLink: String?, snackbar: SnackbarHostState, memory: String? = null, compact: Boolean = false, onPick: (CardPick?) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val connected = remember { Providers.connectors().filter { it.requiresAuth && it.isConnected(ctx) && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING } }
+    val connected = remember { Connections.connected(ctx.env, Providers.connectors().filter { it.requiresAuth && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING }) }
     // A choice kept from before, unless a link came in from the share sheet: that one wins.
     val kept = remember { if (initialLink.isNullOrBlank()) PickMemory.get(memory) else null }
     var mode by remember { mutableStateOf(kept?.takeIf { it.pastedLink == null }?.provider?.id?.takeIf { id -> connected.any { it.id == id } }) } // null = link, else provider id
