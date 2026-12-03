@@ -33,7 +33,8 @@ object LocalFilesProvider : MusicProvider {
     private fun file(ctx: Env, id: String): File {
         val folder = dir(ctx)
         val f = File(folder, "$id.csv")
-        if (f.canonicalFile.parentFile != folder.canonicalFile) throw com.xlollx.songport.model.ProviderException("$displayName: no playlist \"$id\" in the File folder")
+        // A name the system cannot even resolve (Windows: a drive letter inside a path) is refused too.
+        if (runCatching { f.canonicalFile.parentFile == folder.canonicalFile }.getOrDefault(false).not()) throw com.xlollx.songport.model.ProviderException("$displayName: no playlist \"$id\" in the File folder")
         return f
     }
 
