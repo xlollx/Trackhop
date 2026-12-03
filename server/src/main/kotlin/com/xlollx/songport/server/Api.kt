@@ -420,6 +420,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
     if (Features.v2 && apiV2(ex, method, rest, query, ::json, ::error)) return
     if (apiGroups(ex, method, rest, query, ::json, ::error)) return
     if (apiReset(ex, method, rest, ::json, ::error)) return
+    // The plugin catalogue (PluginsWeb.kt).
+    if (apiPlugins(method, rest, ::json, ::error)) return
     when {
         rest == listOf("status") && method == "GET" -> json(200, buildJsonObject {
             put("version", version)

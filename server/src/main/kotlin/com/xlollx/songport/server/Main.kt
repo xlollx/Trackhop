@@ -170,6 +170,13 @@ class Launched(val env: ServerEnv, val runner: Runner, val web: Web, val version
     fun started(warnNoPassword: Boolean, port: Int = config.port) {
         runner.startScheduler()
         resumePutBacks(env)
+        // The plugin catalogue, asked for once a day (an hourly look; PluginRegistry.refreshIfStale).
+        kotlin.concurrent.thread(name = "plugins", isDaemon = true) {
+            while (true) {
+                runCatching { kotlinx.coroutines.runBlocking { com.xlollx.songport.plugins.Plugins.refreshIfStale() } }
+                runCatching { Thread.sleep(3_600_000L) }.onFailure { return@thread }
+            }
+        }
         runCatching { LocalKey.write(config.dataDir, port) }.onFailure { env.log("server", "no key for the command line: ${it.message}") }
         env.log("server", "${edition.product} $version${if (edition.stage.isNotEmpty()) " (${edition.stage.uppercase()}: keep a copy of the data folder)" else ""}, data in ${config.dataDir.absolutePath}" + if (warnNoPassword) " (no password: set SONGPORT_PASSWORD if others can reach this port)" else "")
         Runtime.getRuntime().addShutdownHook(Thread { env.store.flush() })
@@ -198,6 +205,13 @@ fun launch(
     // A personal server's two addresses that both failed: each try, in the log.
     com.xlollx.songport.net.ServerAddresses.log = { Log.add("server", it) }
     val env = ServerEnv(config.dataDir, Strings.load(config.locale), config.baseUrl, permissions)
+    // Plugins (2.4): the registry's web plugins installed here, their connectors next to the others; only
+    // our own official ones where the unofficial connectors are left out (the Microsoft Store's package).
+    com.xlollx.songport.plugins.Plugins.init(
+        File(config.dataDir, "plugins"),
+        if (officialOnly) com.xlollx.songport.plugins.PluginChannel.OFFICIAL_ONLY else com.xlollx.songport.plugins.PluginChannel.FULL,
+        resource("/engine-version.txt") ?: "dev", log = { Log.add("plugins", it) },
+    )
     // A first start: the services the server offers are not listed until the user adds them, as in the app.
     if (!env.store.data.settings.connectorsInit) env.store.updateSettings { it.copy(connectorsInit = true) }
 

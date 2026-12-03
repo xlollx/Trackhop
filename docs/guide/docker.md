@@ -592,6 +592,14 @@ many it left out. A sync's matching choices also have **Only that version** next
 ones: with "Prefer the clean version" it adds only clean versions, and a song the destination has
 only as explicit is skipped and named in the run (`--explicit-only` in `trackhop edit`).
 
+**Settings › Plugins** lists the web plugins of the Trackhop plugin registry: sources (playlists to
+sync from, song search) served by their authors' own servers. Install one and it appears in
+Services like any other source; turn it off or remove it there (`trackhop plugins`, `trackhop
+plugins install <id>`, `trackhop plugins remove <id>`). Only plugins of the signed registry are
+listed, the catalogue is refreshed once a day, and a plugin is reached only on the hosts its card
+names, never with a sign-in or a key of another service. On a server shared by several people the
+admin installs and removes them.
+
 ## Lyrics
 
 Trackhop can give a music library on the server its lyrics: for each audio file without them, it
@@ -825,6 +833,12 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `GET /api/v1/blocklist` | The blocklist (**Settings › Blocklist**): artists and songs never added anywhere, by a sync, a Discover playlist, a radio or a generated playlist. `count` and `entries`: `n`, `kind` (`artist` or `song`), `artist`, `title`, `line`, `added`. Songs already on a playlist stay; a run's `blocked` says how many it left out. |
 | `POST /api/v1/blocklist` | Block an artist (all their songs, as a guest too) or one song: `{"artist", "title"?}` or `{"lines": ["Artist", "Artist - Title"]}`. Answers `added` and the list. |
 | `DELETE /api/v1/blocklist/{entry}` | Take an entry off: its number (`n`) or its line (`Artist` or `Artist - Title`). |
+| `GET /api/v1/plugins` | The plugin catalogue (**Settings › Plugins**): each plugin's `id`, `name`, `version`, `author`, `homepage`, `license`, `capabilities`, `hosts`, `permissions` and `state` (`available`, `installed`, `disabled`, `review`: its update asks for more hosts, enable it to accept; `delisted`, `incompatible`); `refreshed` and `error` for the last refresh. |
+| `POST /api/v1/plugins/refresh` | Ask the registry for the catalogue now (it is asked once a day by itself). |
+| `POST /api/v1/plugins/{id}` | Install a plugin of the catalogue (admin): its connector joins the services. |
+| `POST /api/v1/plugins/{id}/enable` | Turn an installed plugin on (admin); also accepts what its last update asked for. |
+| `POST /api/v1/plugins/{id}/disable` | Turn an installed plugin off (admin). |
+| `DELETE /api/v1/plugins/{id}` | Remove a plugin (admin). Syncs that use it stay, waiting for it. |
 
 **Multi syncs**
 
