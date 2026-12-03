@@ -139,9 +139,10 @@ class GroupScheduleFlowTest : FlowTest() {
         tap(compose.onNode(hasTestTag(SCHEDULE_TAB_SAVED)), "Saved schedules")
         // The saved schedules are one closed field ("None"); it opens to the list.
         tap(compose.onNode(hasTestTag(com.xlollx.songport.ui.SCHEDULE_FIELD_TAG)), "the schedules field")
-        waitNode("the list open", hasTestTag(SCHEDULE_ROW_TAG) and hasText("Morning refresh"))
+        compose.waitUntil(15_000) { compose.onAllNodes(hasTestTag(SCHEDULE_ROW_TAG) and hasText("Morning refresh")).fetchSemanticsNodes().isNotEmpty() }
+        scrollTo(compose.onNode(hasTestTag(SCHEDULE_ROW_TAG) and hasText("Morning refresh")))
         snapshot("schedules-dropdown")
-        tap(compose.onNode(hasTestTag(SCHEDULE_ROW_TAG) and hasText("Morning refresh")), "Morning refresh")
+        tap(scrollTo(compose.onNode(hasTestTag(SCHEDULE_ROW_TAG) and hasText("Morning refresh"))), "Morning refresh")
         save()
         waitFor("every sync linked") { jobs().all { it.scheduleId == "m" && it.at == "06:45" && it.everyMinutes == 1440 } }
         val daily = s(R.string.timing_at, s(R.string.schedule_daily), "06:45")
