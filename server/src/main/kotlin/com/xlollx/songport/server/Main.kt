@@ -124,6 +124,9 @@ class Config(
     /** Where the browser reaches this server: OAuth sign-ins come back to <url>/callback. */
     val baseUrl = (env["SONGPORT_URL"]?.takeIf { it.isNotBlank() } ?: "http://$defaultHost:$port").trimEnd('/')
     val password = env["SONGPORT_PASSWORD"]?.takeIf { it.isNotEmpty() }
+    /** Without [password]: the names the pages answer to besides IP addresses and local names (Web.localName): [baseUrl]'s host and SONGPORT_HOSTS (separated by commas). */
+    val extraHosts: Set<String> = (env["SONGPORT_HOSTS"].orEmpty().split(',', ' ') + baseUrl.substringAfter("://", "").substringBefore('/'))
+        .map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
     /**
      * The user name that goes with [password]: set, the browser's sign-in asks for exactly this one
      * (otherwise any name will do, as before); with [multiUser], the admin's name instead of "admin".
@@ -208,6 +211,7 @@ fun launch(
 
     val runner = Runner(env, edition)
     val web = Web(env, runner, Auth(env), config.password, version, edition, onQuit, onShow, account, sharedRoot, config.user)
+    web.extraHosts = config.extraHosts
     return Launched(env, runner, web, version, config, edition)
 }
 

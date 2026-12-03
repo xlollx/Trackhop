@@ -695,11 +695,15 @@ internal fun Web.apiPage(r: Web.Req) {
     var shown: String? = null
     if (r.method == "POST") {
         when (r.form["action"]) {
-            "token" -> shown = Api.newToken(env)
+            "token" -> {
+                if (!ownerHere(r)) return redirect(r.ex, "/tools/api?err=${q(LocalOwner.NEEDED)}")
+                shown = Api.newToken(env)
+            }
             "revoke" -> { Api.revoke(env); return redirect(r.ex, "/tools/api?ok=${q("The API is off.")}") }
             "webhook" -> {
                 val url = r.form["url"].orEmpty().trim()
                 if (url.isNotEmpty() && !url.startsWith("http://") && !url.startsWith("https://")) return redirect(r.ex, "/tools/api?err=${q("The address starts with http:// or https://.")}")
+                internalAddressProblem(url)?.let { return redirect(r.ex, "/tools/api?err=${q(it)}") }
                 // The events' boxes are on the form only from this version: an older form leaves them as they were.
                 val events = if (r.form["ev"] == "1") r.rawForm.filter { it.first == "event" }.map { it.second }.toSet() else null
                 Api.setWebhook(env, url, r.form["secret"]?.trim()?.takeIf { it.isNotEmpty() }, events)

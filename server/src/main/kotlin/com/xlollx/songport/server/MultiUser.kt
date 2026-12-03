@@ -194,7 +194,7 @@ class MultiUser private constructor(
         val decoded = runCatching { String(Base64.getDecoder().decode(header.substring(6)), StandardCharsets.UTF_8) }.getOrNull() ?: return null
         val name = normalize(decoded.substringBefore(':'))
         // The same limit as the sign-in page's: a password sent with the request is no way around it.
-        val client = ClientAddress.of(ex)
+        val client = KnownBrowser.client(ex, config.password!!, name)
         if (failures.waitMs(client, name) > 0) return null
         val password = decoded.substringAfter(':', "")
         if (!verify(name, password)) {
@@ -231,8 +231,9 @@ class MultiUser private constructor(
         if (method != "POST") return send(ex, 200, loginPage(next, null))
         if (!sameOrigin({ ex.requestHeaders.getFirst(it) }, config.baseUrl)) return send(ex, 403, "Cross-site request refused", "text/plain")
         val f = form(String(ex.requestBody.readNBytes(MAX_FORM), StandardCharsets.UTF_8))
-        val ip = ClientAddress.of(ex)
         val name = normalize(f["user"].orEmpty())
+        // A browser that signed in to this name before has its own count (LoginLimit.kt, KnownBrowser).
+        val ip = KnownBrowser.client(ex, config.password!!, name)
         failures.waitMs(ip, name).takeIf { it > 0 }?.let { wait ->
             ex.responseHeaders.set("Retry-After", ((wait + 999) / 1000).toString())
             return send(ex, 429, loginPage(next, "Too many wrong passwords from here: wait ${waitText(wait)} and try again."))
@@ -241,12 +242,13 @@ class MultiUser private constructor(
             failures.failed(ip, name, f["password"].orEmpty(), exists(name))
             // What was typed may be a password in the wrong box: only a possible user name reaches the log.
             val typed = name.take(32).takeIf { NAME.matches(it) }
-            log("wrong password for ${typed?.let { "\"$it\"" } ?: "(not a user name)"} from $ip", *listOfNotNull(typed).toTypedArray())
+            log("wrong password for ${typed?.let { "\"$it\"" } ?: "(not a user name)"} from ${ClientAddress.of(ex)}", *listOfNotNull(typed).toTypedArray())
             return send(ex, 401, loginPage(safeNext(f["next"]), "Wrong user name or password."))
         }
         failures.succeeded(ip, name)
         val token = sessions.create(name, config.password!!)
         ex.responseHeaders.add("Set-Cookie", cookieHeader(token, SESSION_DAYS * 86_400L))
+        KnownBrowser.issue(ex, config.password!!, name, config.baseUrl.startsWith("https://"))?.let { ex.responseHeaders.add("Set-Cookie", it) }
         redirect(ex, safeNext(f["next"]))
     }
 
@@ -534,8 +536,8 @@ $pending$rows
 
         internal fun normalize(name: String) = name.trim().lowercase()
 
-        /** Where to go after signing in: a path of this server only. */
-        internal fun safeNext(next: String?): String = next?.takeIf { it.startsWith("/") && !it.startsWith("//") && !it.startsWith("/\\") } ?: "/"
+        /** Where to go after signing in (or back to, after a form): a path of this server only, with no control characters. */
+        internal fun safeNext(next: String?): String = next?.takeIf { it.startsWith("/") && !it.startsWith("//") && !it.startsWith("/\\") && it.none { c -> c.isISOControl() } } ?: "/"
 
         private fun enc(s: String) = URLEncoder.encode(s, StandardCharsets.UTF_8)
 

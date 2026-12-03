@@ -63,7 +63,7 @@ internal fun Web.interruptedCard(m: RunMarks.Mark, back: String = "/tools"): Str
 /** Dismiss on an interruption's card: the note goes, nothing is run. */
 internal fun Web.interruptedDismiss(r: Web.Req) {
     if (r.method == "POST") env.marks.end(r.form["kind"].orEmpty(), r.form["id"].orEmpty())
-    redirect(r.ex, r.form["back"]?.takeIf { it.startsWith("/") && !it.startsWith("//") } ?: "/tools")
+    redirect(r.ex, r.form["back"]?.takeIf { MultiUser.safeNext(it) == it } ?: "/tools")
 }
 
 /**
