@@ -1,6 +1,11 @@
 package com.xlollx.songport.flows
 
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
@@ -32,9 +37,10 @@ class BlocklistFlowTest : FlowTest() {
         waitText(s(R.string.blocklist_summary_empty))
         click(s(R.string.blocklist_title))
         waitText(s(R.string.blocklist_empty))
+        snapshot("blacklist-empty")
 
         scrollTo(field()).performTextInput("Nickelback")
-        clickInDialog(s(R.string.blocklist_add))
+        clickDesc(s(R.string.blocklist_add))
         waitFor("the artist saved") { lines() == listOf("Nickelback") }
         waitText(s(R.string.blocklist_all_songs))
 
@@ -43,15 +49,43 @@ class BlocklistFlowTest : FlowTest() {
         remade()
         waitText(s(R.string.blocklist_title))
         waitText("Adele - Hello")
-        clickInDialog(s(R.string.blocklist_add))
+        clickDesc(s(R.string.blocklist_add))
         waitFor("the song saved") { lines() == listOf("Nickelback", "Adele - Hello") }
-        waitText("Hello")
-        snapshot("blocklist-dialog")
+        waitText("Adele \u2014 Hello")
+        snapshot("blacklist-filled")
 
         clickDesc(s(R.string.blocklist_remove, "Nickelback"))
         waitFor("the artist taken off") { lines() == listOf("Adele - Hello") }
         clickInDialog(s(R.string.ok))
         waitText(s(R.string.blocklist_summary, 1))
+    }
+
+    @Test
+    fun aTrackOfThePreviewGoesToTheBlacklistWithUndo() {
+        val job = SyncJob("road", "Road Trip", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", null, "Road Trip"))
+        instr.runOnMainSync { store.upsertJob(job) }
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText("Road Trip")
+        clickDesc(s(R.string.more_actions))
+        click(s(R.string.preview))
+        waitText(s(R.string.preview_add, 6), ms = 30_000)
+        val first = FakeWorld.song("spotify", 0)
+        compose.onAllNodes(hasText(first.title)).onFirst().performScrollTo().performTouchInput { longClick() }
+        click(s(R.string.blacklist_track))
+        val entry = Blocklist.entryFor(first, artistOnly = false)!!.toString()
+        waitFor("the song saved") { lines() == listOf(entry) }
+        // Shown as left out at once, and counted out of what is added.
+        waitText(s(R.string.blacklist_skipped))
+        waitText(s(R.string.preview_add, 5))
+        snapshot("blacklist-from-preview")
+        // Undo puts it back.
+        click(s(R.string.unplayable_undo))
+        waitFor("the song taken off") { lines().isEmpty() }
+        waitText(s(R.string.preview_add, 6))
+        // The artist: every song of theirs.
+        compose.onAllNodes(hasText(first.title)).onFirst().performScrollTo().performTouchInput { longClick() }
+        click(s(R.string.blacklist_artist))
+        waitFor("the artist saved") { lines() == listOf(first.artists.first()) }
     }
 
     @Test

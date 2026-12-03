@@ -4112,4 +4112,8 @@
     <string name="note_version_unmarked">%1$s n\'indique pas si les titres sont explicites ou censurés : ils sont ajoutés tels quels.</string>
     <string name="policy_explicit_only">Seulement cette version</string>
     <string name="policy_explicit_only_desc">Jamais l\'autre version : un titre que la destination n\'a que sous cette forme est ignoré et cité dans le rapport. Les titres que le service n\'indique pas sont ajoutés.</string>
+    <string name="blacklist_track">Mettre ce titre dans la liste de blocage</string>
+    <string name="blacklist_artist">Mettre cet artiste dans la liste de blocage</string>
+    <string name="blacklist_added">%1$s : ajouté à la liste de blocage</string>
+    <string name="blacklist_skipped">Dans la liste de blocage : non ajouté</string>
 </resources>

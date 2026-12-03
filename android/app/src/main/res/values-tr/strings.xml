@@ -4102,4 +4102,8 @@
     <string name="note_version_unmarked">%1$s şarkıları müstehcen veya temiz olarak işaretlemiyor: şarkılar olduğu gibi eklenir.</string>
     <string name="policy_explicit_only">Yalnızca bu sürüm</string>
     <string name="policy_explicit_only_desc">Asla diğer sürüm: hedefte yalnızca o şekilde olan bir şarkı atlanır ve raporda belirtilir. Hizmetin işaretlemediği şarkılar eklenir.</string>
+    <string name="blacklist_track">Şarkıyı engel listesine ekle</string>
+    <string name="blacklist_artist">Sanatçıyı engel listesine ekle</string>
+    <string name="blacklist_added">%1$s: engel listesine eklendi</string>
+    <string name="blacklist_skipped">Engel listesinde: eklenmeyecek</string>
 </resources>

@@ -3977,4 +3977,8 @@
     <string name="note_version_unmarked">%1$s は曲に Explicit やクリーンの印を付けていません：曲はそのまま追加されます。</string>
     <string name="policy_explicit_only">このバージョンのみ</string>
     <string name="policy_explicit_only_desc">別のバージョンは使いません：同期先にその版しかない曲はスキップされ、レポートに表示されます。サービスが印を付けていない曲は追加されます。</string>
+    <string name="blacklist_track">この曲をブロックリストに入れる</string>
+    <string name="blacklist_artist">このアーティストをブロックリストに入れる</string>
+    <string name="blacklist_added">%1$s：ブロックリストに追加しました</string>
+    <string name="blacklist_skipped">ブロックリスト：追加しません</string>
 </resources>

@@ -4358,4 +4358,8 @@
     <string name="note_version_unmarked">%1$s не помечает песни как Explicit или без пометки: они добавляются как есть.</string>
     <string name="policy_explicit_only">Только эта версия</string>
     <string name="policy_explicit_only_desc">Никогда другая версия: песня, которая есть в назначении только в другом виде, пропускается и указывается в отчёте. Песни без пометки сервиса добавляются.</string>
+    <string name="blacklist_track">Добавить песню в чёрный список</string>
+    <string name="blacklist_artist">Добавить исполнителя в чёрный список</string>
+    <string name="blacklist_added">%1$s: добавлено в чёрный список</string>
+    <string name="blacklist_skipped">В чёрном списке: не будет добавлена</string>
 </resources>

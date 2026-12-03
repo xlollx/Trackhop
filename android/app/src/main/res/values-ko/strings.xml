@@ -3976,4 +3976,8 @@
     <string name="note_version_unmarked">%1$s은(는) 곡에 노골적/클린 표시를 하지 않습니다: 곡이 있는 그대로 추가됩니다.</string>
     <string name="policy_explicit_only">이 버전만</string>
     <string name="policy_explicit_only_desc">다른 버전은 사용하지 않습니다: 대상에 그 버전만 있는 곡은 건너뛰고 보고서에 표시합니다. 서비스가 표시하지 않는 곡은 추가됩니다.</string>
+    <string name="blacklist_track">이 곡을 차단 목록에 추가</string>
+    <string name="blacklist_artist">이 아티스트를 차단 목록에 추가</string>
+    <string name="blacklist_added">%1$s: 차단 목록에 추가됨</string>
+    <string name="blacklist_skipped">차단 목록: 추가되지 않음</string>
 </resources>

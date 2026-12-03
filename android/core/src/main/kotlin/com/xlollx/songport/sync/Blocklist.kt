@@ -78,6 +78,17 @@ object Blocklist {
         return Entry(artist, title, now)
     }
 
+    /**
+     * The entry a track's menu adds: the track's first artist, with its title unless [artistOnly].
+     * Null for a track with no artist or no title (nothing to name).
+     */
+    fun entryFor(t: Track, artistOnly: Boolean, now: Long = System.currentTimeMillis()): Entry? {
+        val artist = t.artists.map { it.trim() }.firstOrNull { it.isNotEmpty() }?.take(MAX_NAME) ?: return null
+        if (artistOnly) return Entry(artist, "", now)
+        val title = t.title.trim().take(MAX_NAME).takeIf { it.isNotEmpty() } ?: return null
+        return Entry(artist, title, now)
+    }
+
     private val DASH = Regex("""\s[-–—]\s""")
 
     /** [list] with [add] at the end, those it already holds (by [key]) left out; at most [MAX]. */

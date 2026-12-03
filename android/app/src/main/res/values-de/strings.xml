@@ -4104,4 +4104,8 @@
     <string name="note_version_unmarked">%1$s kennzeichnet Songs nicht als explizit oder clean: Songs werden so hinzugefügt, wie sie sind.</string>
     <string name="policy_explicit_only">Nur diese Version</string>
     <string name="policy_explicit_only_desc">Nie die andere Version: Ein Song, den das Ziel nur so hat, wird übersprungen und im Bericht genannt. Songs, die der Dienst nicht kennzeichnet, werden hinzugefügt.</string>
+    <string name="blacklist_track">Song auf die Sperrliste setzen</string>
+    <string name="blacklist_artist">Künstler auf die Sperrliste setzen</string>
+    <string name="blacklist_added">%1$s: auf die Sperrliste gesetzt</string>
+    <string name="blacklist_skipped">Auf der Sperrliste: nicht hinzugefügt</string>
 </resources>

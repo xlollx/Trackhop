@@ -4360,4 +4360,8 @@
     <string name="note_version_unmarked">%1$s nie oznacza utworów jako explicit ani ocenzurowanych: są dodawane takie, jakie są.</string>
     <string name="policy_explicit_only">Tylko ta wersja</string>
     <string name="policy_explicit_only_desc">Nigdy inna wersja: utwór, który cel ma tylko w tej drugiej, jest pomijany i wymieniany w raporcie. Utwory, których serwis nie oznacza, są dodawane.</string>
+    <string name="blacklist_track">Dodaj utwór do listy blokad</string>
+    <string name="blacklist_artist">Dodaj wykonawcę do listy blokad</string>
+    <string name="blacklist_added">%1$s: dodano do listy blokad</string>
+    <string name="blacklist_skipped">Na liście blokad: nie zostanie dodany</string>
 </resources>

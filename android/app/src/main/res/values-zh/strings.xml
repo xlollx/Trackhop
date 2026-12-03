@@ -3977,4 +3977,8 @@
     <string name="note_version_unmarked">%1$s 不标记歌曲是显式版还是洁净版：歌曲按原样添加。</string>
     <string name="policy_explicit_only">仅此版本</string>
     <string name="policy_explicit_only_desc">绝不用另一个版本：目标只有另一版本的歌曲会被跳过并在报告中列出。服务未标记的歌曲会被添加。</string>
+    <string name="blacklist_track">将这首歌加入屏蔽列表</string>
+    <string name="blacklist_artist">将这位艺人加入屏蔽列表</string>
+    <string name="blacklist_added">%1$s：已加入屏蔽列表</string>
+    <string name="blacklist_skipped">已在屏蔽列表中：不会添加</string>
 </resources>
