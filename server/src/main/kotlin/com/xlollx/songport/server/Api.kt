@@ -298,6 +298,17 @@ object Api {
             Triple("trackhop_sync_source_tracks", "Tracks in the source at the last run") { _: SyncJob, r: SyncReport? -> r?.sourceCount ?: 0 },
             Triple("trackhop_sync_running", "1 while the sync runs") { j: SyncJob, _: SyncReport? -> if (j.id in running) 1 else 0 },
         )
+        // Totals from the stored runs (the history the store keeps), so they survive a restart.
+        val reports = env.store.data.reports
+        val totals = listOf(
+            Triple("trackhop_sync_runs_failed_total", "Stored runs that failed") { id: String -> reports.count { it.jobId == id && !it.ok } },
+            Triple("trackhop_sync_added_total", "Tracks added by the stored runs") { id: String -> reports.filter { it.jobId == id }.sumOf { it.added } },
+            Triple("trackhop_sync_removed_total", "Tracks removed by the stored runs") { id: String -> reports.filter { it.jobId == id }.sumOf { it.removed } },
+        )
+        for ((name, help, value) in totals) {
+            append("# HELP $name $help\n# TYPE $name counter\n")
+            for (j in jobs) append("$name{id=\"${esc(j.id)}\",name=\"${esc(j.name)}\"} ${value(j.id)}\n")
+        }
         for ((name, help, value) in series) {
             append("# HELP $name $help\n# TYPE $name gauge\n")
             for (j in jobs) {

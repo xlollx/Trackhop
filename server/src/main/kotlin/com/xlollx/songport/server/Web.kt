@@ -146,7 +146,10 @@ class Web(
     private fun handle(ex: HttpExchange) {
         // An encrypted set-up waiting for its password or its confirmation does not outlive its minutes (ConfigWeb.kt).
         Pending.expire()
-        val path = ex.requestURI.path.trim('/').split('/').filter { it.isNotEmpty() }.map { decode(it) }
+        val path = ex.requestURI.path.trim('/').split('/').filter { it.isNotEmpty() }.map { decode(it) }.let { p ->
+            // Behind a sub-path (SONGPORT_URL=https://host/trackhop): a proxy that keeps the prefix is fine too.
+            if (prefixSegments.isNotEmpty() && p.take(prefixSegments.size) == prefixSegments) p.drop(prefixSegments.size) else p
+        }
         // Health checks (Docker, a reverse proxy) need no password.
         localHosts?.let { hosts ->
             if (ex.requestHeaders.getFirst("Host")?.lowercase() !in hosts) return send(ex, 403, "Unknown host", "text/plain")
@@ -155,8 +158,9 @@ class Web(
         // The installable app's manifest, icons and service worker (Pwa.kt): nothing private, and the
         // browser fetches them on its own, without the password.
         if (path.size == 1 && path[0] in Pwa.files && ex.requestMethod.uppercase() == "GET") {
-            val (bytes, type) = Pwa.file(path[0]) ?: return send(ex, 404, "Not found", "text/plain")
+            val (bytes0, type) = Pwa.file(path[0]) ?: return send(ex, 404, "Not found", "text/plain")
             ex.responseHeaders.set("Content-Type", type)
+            val bytes = if (type.startsWith("image/") || urlPrefix.isEmpty()) bytes0 else String(bytes0, Charsets.UTF_8).replace("\"/", "\"$urlPrefix/").replace("href=\"/\"", "href=\"$urlPrefix/\"").toByteArray()
             ex.responseHeaders.set("Cache-Control", if (path[0] == "sw.js") "no-cache" else "max-age=86400")
             ex.sendResponseHeaders(200, bytes.size.toLong())
             return ex.responseBody.use { it.write(bytes) }
@@ -243,7 +247,7 @@ class Web(
     private fun parseForm(body: String): Map<String, String> = parsePairs(body).toMap()
 
     internal fun send(ex: HttpExchange, code: Int, body: String, type: String = "text/html") {
-        val bytes = body.toByteArray(StandardCharsets.UTF_8)
+        val bytes = (if (type == "text/html") withPrefix(body) else body).toByteArray(StandardCharsets.UTF_8)
         ex.responseHeaders.set("Content-Type", "$type; charset=utf-8")
         ex.responseHeaders.set("Cache-Control", "no-store")
         ex.responseHeaders.set("X-Frame-Options", "DENY")
@@ -265,8 +269,20 @@ class Web(
     }
 
     internal fun redirect(ex: HttpExchange, to: String) {
-        ex.responseHeaders.set("Location", to)
+        ex.responseHeaders.set("Location", if (to.startsWith("/") && !to.startsWith("//")) urlPrefix + to else to)
         ex.sendResponseHeaders(303, -1)
+    }
+
+    /** The path of SONGPORT_URL ("/trackhop"), or "" when Trackhop is at the root of its address. */
+    private val urlPrefix: String get() = runCatching { java.net.URI(env.baseUrl).path.orEmpty().trimEnd('/') }.getOrDefault("")
+    private val prefixSegments: List<String> get() = urlPrefix.split('/').filter { it.isNotEmpty() }
+
+    /** Root-relative links, forms and images of a page get the sub-path in front. */
+    internal fun withPrefix(html: String): String {
+        val p = urlPrefix
+        return if (p.isEmpty()) html else html.replace(Regex("""\b(href|src|action|data-poll)=(["'])/(?!/)"""), "$1=$2$p/")
+            .replace(Regex("""\b(fetch|register)\((["'])/(?!/)"""), "$1($2$p/")
+            .replace("location.href=j.next", "location.href=(j.next.charAt(0)==='/'?'$p':'')+j.next")
     }
 
     /** "Trackhop server" or "Trackhop Desktop". */

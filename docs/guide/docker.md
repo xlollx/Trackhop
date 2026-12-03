@@ -515,6 +515,12 @@ Point the proxy at port 8080 and set `SONGPORT_URL` to the public `https://` add
 needs nothing else: no websockets, no special headers. `/health` answers `ok` without a password,
 for health checks.
 
+### Under a sub-path
+
+To serve Trackhop at `https://host/trackhop/`, set `SONGPORT_URL=https://host/trackhop`. Links,
+forms and redirects then carry `/trackhop`, and the sign-in callback is
+`https://host/trackhop/callback`. The proxy may strip the prefix or keep it: both work.
+
 ## On your phone, as an app
 
 Trackhop's page can sit on your phone's home screen and open full screen, like an app (a PWA):

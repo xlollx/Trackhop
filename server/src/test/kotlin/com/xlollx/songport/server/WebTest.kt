@@ -968,7 +968,7 @@ class WebTest {
         // Prometheus metrics: one series per sync, labelled with its name.
         val metrics = api("/api/v1/metrics", token)
         assertTrue(metrics.headers().firstValue("Content-Type").orElse("").startsWith("text/plain"))
-        assertTrue(metrics.body(), metrics.body().contains("trackhop_syncs 1") && metrics.body().contains("trackhop_sync_last_added{id=\"j9\",name=\"Api\"} 1"))
+        assertTrue(metrics.body(), metrics.body().contains("trackhop_syncs 1") && metrics.body().contains("trackhop_sync_last_added{id=\"j9\",name=\"Api\"} 1") && metrics.body().contains("trackhop_sync_runs_failed_total{id=\"j9\""))
         // The set-up as a .trackhop file.
         assertTrue(api("/api/v1/config", token).body().contains("\"format\": \"trackhop-config\""))
         // A playlist file pushed in the body, then listed.
