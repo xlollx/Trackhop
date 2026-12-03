@@ -45,15 +45,6 @@ internal fun pagesExecutor(max: Int): java.util.concurrent.ExecutorService =
         .apply { allowCoreThreadTimeOut(true) }
 
 /**
- * A request whose headers have not all come within 30 s is closed (Java's own server waits for ever
- * by default): connections left half open cannot hold the threads. Only the headers: an upload takes
- * as long as it takes. Set before the first server is made; a value given with -D stays.
- */
-internal fun limitRequestTime() {
-    if (System.getProperty("sun.net.httpserver.maxReqTime") == null) System.setProperty("sun.net.httpserver.maxReqTime", "30")
-}
-
-/**
  * "The server's time: 14:05 (Europe/Rome)": the clock the schedules run on. In Docker without TZ it
  * is UTC, and a sync set for 07:30 would run at another hour than the person meant.
  */
@@ -129,7 +120,6 @@ class Web(
      */
     fun start(port: Int, loopbackOnly: Boolean = false): HttpServer {
         val address = if (loopbackOnly) InetSocketAddress(InetAddress.getLoopbackAddress(), port) else InetSocketAddress(port)
-        limitRequestTime()
         val server = HttpServer.create(address, 0)
         if (loopbackOnly) server.address.port.let { p -> localHosts = setOf("127.0.0.1:$p", "localhost:$p") }
         server.executor = pagesExecutor(32)

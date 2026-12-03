@@ -198,7 +198,7 @@ class MultiUser private constructor(
         if (failures.waitMs(client, name) > 0) return null
         val password = decoded.substringAfter(':', "")
         if (!verify(name, password)) {
-            failures.failed(client, name, password)
+            failures.failed(client, name, password, exists(name))
             return null
         }
         failures.succeeded(client, name)
@@ -238,7 +238,7 @@ class MultiUser private constructor(
             return send(ex, 429, loginPage(next, "Too many wrong passwords from here: wait ${waitText(wait)} and try again."))
         }
         if (!verify(name, f["password"].orEmpty())) {
-            failures.failed(ip, name, f["password"].orEmpty())
+            failures.failed(ip, name, f["password"].orEmpty(), exists(name))
             // What was typed may be a password in the wrong box: only a possible user name reaches the log.
             val typed = name.take(32).takeIf { NAME.matches(it) }
             log("wrong password for ${typed?.let { "\"$it\"" } ?: "(not a user name)"} from $ip", *listOfNotNull(typed).toTypedArray())
@@ -569,7 +569,6 @@ $pending$rows
             val admin = launch(Config(env - "SONGPORT_PASSWORD"), Html.Edition.SERVER, account = Html.Account(adminName, true))
             val hub = MultiUser(config, env, admin, users, Sessions(File(config.dataDir, "sessions.json"), adminName), Invites(File(config.dataDir, "invites.json")), adminName)
             hub.users.names().forEach { hub.startEngine(it) }
-            limitRequestTime()
             val server = HttpServer.create(InetSocketAddress(config.port), 0)
             server.executor = pagesExecutor(64)
             server.createContext("/", hub.handler)

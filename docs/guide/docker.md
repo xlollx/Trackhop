@@ -536,11 +536,12 @@ Point the proxy at port 8080 and set `SONGPORT_URL` to the public `https://` add
 needs nothing else: no websockets. `/health` answers `ok` without a password, for health checks.
 
 Wrong passwords make the client that sent them wait, longer each time (a few seconds, up to 15
-minutes), and never anyone else. Behind a proxy that client is the one the proxy names in
+minutes). Many of them for one account, from anywhere, make new clients wait up to a minute too;
+where you signed in before is never kept waiting. Behind a proxy that client is the one the proxy names in
 `X-Forwarded-For` (or `X-Real-IP`): Caddy and Traefik send it by themselves; with nginx add
 `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Trackhop believes that header only
 from a proxy on the same machine or a private network. Without it, everyone comes from the proxy's
-address and shares one wait. The same wrong password sent again and again (an old bookmark, a
+address and shares one client's wait. The same wrong password sent again and again (an old bookmark, a
 monitor with a stale password) counts once.
 
 ### Under a sub-path

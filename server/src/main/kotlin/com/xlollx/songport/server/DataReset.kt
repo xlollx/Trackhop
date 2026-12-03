@@ -54,7 +54,12 @@ internal object DataReset {
         val root = dir.canonicalFile.toPath()
         var n = 0
         Files.walkFileTree(root, object : SimpleFileVisitor<Path>() {
-            override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult { if (Files.deleteIfExists(file)) n++; return FileVisitResult.CONTINUE }
+            override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
+                // Desktop's lock on its folder (DesktopApp.lockDataDir), held by this very process.
+                if (file.parent == root && file.fileName.toString() == "trackhop.lock") return FileVisitResult.CONTINUE
+                if (Files.deleteIfExists(file)) n++
+                return FileVisitResult.CONTINUE
+            }
             override fun visitFileFailed(file: Path, exc: IOException): FileVisitResult = FileVisitResult.CONTINUE
             override fun postVisitDirectory(d: Path, exc: IOException?): FileVisitResult {
                 if (d != root && runCatching { Files.deleteIfExists(d) }.getOrDefault(false)) n++

@@ -50,6 +50,21 @@ class LoginLimitTest {
         assertEquals(0, limit.waitMs("A", "admin"))
     }
 
+    @Test fun aClientNamingItselfAnewEachTimeStillMakesTheAccountWaitButNotItsOwner() {
+        var now = 1_000_000L
+        val limit = LoginLimit { now }
+        limit.succeeded("owner-home", "admin")
+        // Behind a gateway that adds no header of its own, a guesser can send a new X-Forwarded-For each time.
+        repeat(LoginLimit.ACCOUNT_FREE) { limit.failed("fake$it", "admin", "guess$it") }
+        assertEquals(1_000, limit.waitMs("fake-next", "admin"))
+        assertEquals("where the owner signed in before", 0, limit.waitMs("owner-home", "admin"))
+        repeat(30) { limit.failed("fake-more$it", "admin", "more$it") }
+        assertEquals("never more than a minute", LoginLimit.ACCOUNT_MAX_WAIT_MS, limit.waitMs("owner-phone", "admin"))
+        // A name nobody has is not counted for it.
+        repeat(30) { limit.failed("fake-x$it", "nobody", "x$it", accountExists = false) }
+        assertEquals(0, limit.waitMs("fake-y", "nobody"))
+    }
+
     @Test fun theSameWrongPasswordAgainIsNoNewGuess() {
         val limit = LoginLimit()
         repeat(100) { limit.failed("monitor", "admin", "stale") }
