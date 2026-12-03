@@ -391,5 +391,15 @@
     });
   })();
   </script>
+<script>
+/* The record's light turns with the scroll; browsers with scroll-driven animations do it in CSS alone. */
+(function () {
+  if (window.CSS && CSS.supports('animation-timeline', 'scroll()')) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var root = document.documentElement, busy = false;
+  function turn() { busy = false; var h = root.scrollHeight - innerHeight; root.style.setProperty('--spin', (h > 0 ? scrollY / h * 160 : 0) + 'deg'); }
+  addEventListener('scroll', function () { if (!busy) { busy = true; requestAnimationFrame(turn); } }, { passive: true });
+})();
+</script>
 </body>
 </html>

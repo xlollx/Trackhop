@@ -424,20 +424,33 @@ ul.press .press-kind.article { background: #3a3d44; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --groove: rgba(255, 255, 255, .035); --sheen: rgba(255, 255, 255, .05); } }
 :root[data-theme="dark"] { --groove: rgba(255, 255, 255, .035); --sheen: rgba(255, 255, 255, .05); }
 body { position: relative; }
-body::before, .hero::before {
-  content: ""; position: absolute; z-index: 0; pointer-events: none;
+/* ::before = the grooves, ::after = the sheen, a separate layer so it can turn on its own (transform only). */
+body::before, body::after, .hero::before, .hero::after {
+  content: ""; position: absolute; z-index: 0; pointer-events: none; inset: 0;
   --cx: 88%; --cy: 220px;
-  background:
-    conic-gradient(from 25deg at var(--cx) var(--cy), transparent 0 6%, var(--sheen) 12%, transparent 19% 50%, var(--sheen) 62%, transparent 69%),
-    repeating-radial-gradient(circle at var(--cx) var(--cy), var(--groove) 0 1px, transparent 1px 7px);
   -webkit-mask-image: radial-gradient(circle at var(--cx) var(--cy), #000 0 300px, transparent 560px);
   mask-image: radial-gradient(circle at var(--cx) var(--cy), #000 0 300px, transparent 560px);
 }
-body::before { inset: 0 0 auto 0; height: 760px; z-index: -1; }
+body::before, .hero::before { background: repeating-radial-gradient(circle at var(--cx) var(--cy), var(--groove) 0 1px, transparent 1px 7px); }
+body::after, .hero::after {
+  background: conic-gradient(from 25deg at var(--cx) var(--cy), transparent 0 6%, var(--sheen) 12%, transparent 19% 50%, var(--sheen) 62%, transparent 69%);
+  transform-origin: var(--cx) var(--cy); transform: rotate(var(--spin, 0deg)); will-change: transform;
+}
+/* On pages without the hero the record stays fixed behind the page and the light turns as you scroll. */
+body::before, body::after { position: fixed; z-index: -1; }
 .hero { position: relative; overflow: hidden; --groove: rgba(255, 255, 255, .055); --sheen: rgba(255, 255, 255, .06); }
-.hero::before { inset: 0; --cx: 82%; --cy: 40%; }
+.hero::before, .hero::after { --cx: 82%; --cy: 40%; }
 .hero .wrap { position: relative; z-index: 1; }
-@media (max-width: 860px) { body::before, .hero::before { --cx: 100%; --cy: 120px; } }
+@media (max-width: 860px) { body::before, body::after, .hero::before, .hero::after { --cx: 100%; --cy: 120px; } }
+/* The turn follows the scroll with no script where the browser can (scroll-driven animations); a few
+   lines in the layout do the same elsewhere. Nothing moves with reduced motion. */
+@keyframes record-turn { to { transform: rotate(160deg); } }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    body::after, .hero::after { animation: record-turn linear both; animation-timeline: scroll(root); }
+  }
+}
+@media (prefers-reduced-motion: reduce) { body::after, .hero::after { transform: none; will-change: auto; } }
 
 /* Buttons inside prose keep their own text colour (the prose link colour must not win). */
 .prose a:is(.tool-btn, .press-dl, .button-dl) { color: var(--accent-ink); text-decoration: none; }
