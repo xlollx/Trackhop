@@ -3469,6 +3469,8 @@
     <string name="nway_choose_source">同期元を選択</string>
     <string name="nway_add_target">同期先を追加</string>
     <string name="nway_source_reaches">同期元での変更は、すべての同期先に反映されます。</string>
+    <string name="nway_all_main">すべてメインにする</string>
+    <string name="nway_all_main_desc">すべてのプレイリストがメインになり、それぞれの追加と削除がほかのすべてに反映されます。</string>
     <string name="nway_mode_exact_desc">常に同期元と同じ内容になります。ここにだけある曲は削除されます。</string>
     <string name="nway_mode_keep_desc">ここで追加した曲はここに残り、ほかには送られません。</string>
     <string name="nway_mode_two_way_desc">ここで追加・削除した内容は、同期元とほかのすべての同期先に反映されます。</string>

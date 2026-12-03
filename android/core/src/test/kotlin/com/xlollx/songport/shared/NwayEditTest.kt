@@ -409,4 +409,26 @@ class NwayEditTest {
         // The same member all along: its sync, its review, its history.
         assertEquals(member.down.id, members().first { it.playlist.playlistId == liked }.down.id)
     }
+
+    @Test fun `All main makes every target two-way and leaves the source and names alone`() {
+        val d = NwayEdit.Draft("g", item(a), listOf(item(b, Mode.EXACT), item(c, Mode.KEEP), item(d, Mode.TWO_WAY)))
+        assertFalse(d.allMain)
+        val all = d.withAllMain()
+        assertTrue(all.allMain)
+        assertEquals(listOf(Mode.TWO_WAY, Mode.TWO_WAY, Mode.TWO_WAY), all.targets.map { it.mode })
+        assertEquals(d.source, all.source)
+        assertEquals(d.targets.map { it.provider }, all.targets.map { it.provider })
+        assertEquals(all, all.withAllMain())
+    }
+
+    @Test fun `All main is not offered without targets`() {
+        assertFalse(NwayEdit.Draft("g", item(a), emptyList()).allMain)
+    }
+
+    @Test fun `All main keeps Liked songs that cannot send their changes on keeping additions`() {
+        val liked = NwayEdit.Item(b.id, MusicProvider.LIKED_ID, "Liked", mode = Mode.KEEP)
+        val all = NwayEdit.Draft("g", item(a), listOf(item(c, Mode.EXACT), liked)).withAllMain()
+        assertEquals(Mode.TWO_WAY, all.targets[0].mode)
+        assertEquals(NwayEdit.fitted(liked, Mode.TWO_WAY).mode, all.targets[1].mode)
+    }
 }

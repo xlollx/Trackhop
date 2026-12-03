@@ -3795,6 +3795,8 @@
     <string name="nway_choose_source">Wybierz źródło</string>
     <string name="nway_add_target">Dodaj cel</string>
     <string name="nway_source_reaches">To, co zmienisz w źródle, trafia do każdego celu.</string>
+    <string name="nway_all_main">Wszystkie główne</string>
+    <string name="nway_all_main_desc">Każda playlista jest główna: wysyła swoje dodania i usunięcia do wszystkich pozostałych.</string>
     <string name="nway_mode_exact_desc">Zawsze taka sama jak źródło: dodatkowe utwory stąd są usuwane.</string>
     <string name="nway_mode_keep_desc">Utwory, które tu dodasz, zostają tutaj i nie trafiają nigdzie indziej.</string>
     <string name="nway_mode_two_way_desc">To, co tu dodasz lub usuniesz, trafia do źródła i do wszystkich pozostałych celów.</string>

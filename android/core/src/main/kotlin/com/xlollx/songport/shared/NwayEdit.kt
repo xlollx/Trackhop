@@ -40,6 +40,12 @@ object NwayEdit {
         val items: List<Item> get() = listOfNotNull(source) + targets
 
         /** "Make it the source": the target at [index] and the source trade places; the old source goes on sending its changes (two-way) until the user says otherwise. */
+        /** True when every target is two-way already (the shortcut "All main" has nothing left to do). */
+        val allMain: Boolean get() = targets.isNotEmpty() && targets.all { it.mode == Mode.TWO_WAY }
+
+        /** "All main" (full mesh): every target is two-way with the hub, where its playlist can be (Liked songs that cannot send keep their additions). */
+        fun withAllMain(): Draft = copy(targets = targets.map { fitted(it, Mode.TWO_WAY) })
+
         fun withSource(index: Int): Draft {
             val t = targets.getOrNull(index) ?: return this
             val old = source?.copy(mode = Mode.TWO_WAY)

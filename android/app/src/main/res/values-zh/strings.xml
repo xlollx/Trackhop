@@ -3469,6 +3469,8 @@
     <string name="nway_choose_source">选择来源</string>
     <string name="nway_add_target">添加目标</string>
     <string name="nway_source_reaches">你在来源中的更改会同步到每个目标。</string>
+    <string name="nway_all_main">全部设为主要</string>
+    <string name="nway_all_main_desc">每个播放列表都是主要的：它的添加和删除会同步到其他所有列表。</string>
     <string name="nway_mode_exact_desc">始终与来源一致：这里多出的歌曲会被删除。</string>
     <string name="nway_mode_keep_desc">你在这里添加的歌曲只留在这里，不会同步到别处。</string>
     <string name="nway_mode_two_way_desc">你在这里添加或删除的内容会同步到来源和其他所有目标。</string>

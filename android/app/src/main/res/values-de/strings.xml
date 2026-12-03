@@ -3577,6 +3577,8 @@
     <string name="nway_choose_source">Quelle wählen</string>
     <string name="nway_add_target">Ziel hinzufügen</string>
     <string name="nway_source_reaches">Was du in der Quelle änderst, erreicht jedes Ziel.</string>
+    <string name="nway_all_main">Alle gleichberechtigt</string>
+    <string name="nway_all_main_desc">Jede Playlist ist Hauptliste: Sie sendet ihre Ergänzungen und Entfernungen an alle anderen.</string>
     <string name="nway_mode_exact_desc">Immer gleich wie die Quelle: zusätzliche Titel hier werden entfernt.</string>
     <string name="nway_mode_keep_desc">Titel, die du hier hinzufügst, bleiben hier und gehen nirgendwo anders hin.</string>
     <string name="nway_mode_two_way_desc">Was du hier hinzufügst oder entfernst, erreicht die Quelle und alle anderen Ziele.</string>
