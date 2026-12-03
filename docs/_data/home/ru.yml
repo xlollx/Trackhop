@@ -31,7 +31,7 @@ linux_alt: Скачать для Linux
 linux_note: '.deb · или <a href="https://snapcraft.io/trackhop">Snap</a> · <a href="%DL%/Trackhop-Desktop-v%V%-linux.flatpak">Flatpak</a>'
 computer_more: 'На Mac в первый раз разрешите запуск: Системные настройки › Конфиденциальность и безопасность › Все равно открыть (<a href="/guide/desktop#macos">почему</a>) · <a href="#docker">Все загрузки</a>'
 docker_alt: Запустить в Docker
-docker_note: 'Бета · ghcr.io или <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> · <a href="/guide/playlist-sync-nas">на NAS</a>'
+docker_note: 'ghcr.io или <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> · <a href="/guide/playlist-sync-nas">на NAS</a>'
 azure_title: "Бета: работает в вашей собственной подписке Azure (около 5 $ в месяц)"
 azure_alt: Развернуть в Azure (бета)
 azure_note: 'Бета · ваша собственная подписка, около 5 &#36; в месяц · <a href="/guide/docker#on-azure-beta">подробнее</a>'
@@ -118,7 +118,7 @@ pm_store: Windows, из Microsoft Store
 pm_scoop: Windows, через Scoop
 pm_brew: macOS, через Homebrew
 desktop_links: '<a href="/guide/desktop">Как установить</a> · <a href="https://github.com/xlollx/Trackhop/releases?q=server-v&amp;expanded=true">Все версии</a> · <a href="https://apps.microsoft.com/detail/9PFX74Q2XN9P">Microsoft Store</a> · Для <a href="/guide/playlist-sync-windows">Windows</a>, <a href="/guide/playlist-sync-mac">Mac</a>, <a href="/guide/playlist-sync-linux">Linux</a>'
-docker_intro: '<strong>Docker</strong> <span class="stage">бета</span>, для домашнего сервера, NAS или Raspberry Pi:'
+docker_intro: '<strong>Docker</strong>, для домашнего сервера, NAS или Raspberry Pi:'
 docker_password: pridumayte-svoy
 docker_after: 'Затем откройте <code>http://127.0.0.1:8080</code>. Чтобы обновиться, скачайте образ и снова запустите контейнер: ваши синхронизации останутся в томе. Настройки, Docker Compose и что там работает: <a href="/guide/docker"><strong>руководство по Docker</strong></a>. Также есть на <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> как <code>xlollx/trackhop</code>. На <a href="/guide/playlist-sync-nas">NAS (Synology, Unraid, TrueNAS)</a> или <a href="/guide/self-hosted-playlist-sync">рядом с Navidrome, Jellyfin или Plex</a>. Для всей семьи — <a href="/guide/docker#several-people-on-one-server">отдельный аккаунт каждому</a>: каждый входит сам и получает свои сервисы и синхронизации.'
 azure_before: '<strong>В Azure</strong> <span class="stage">бета</span>, без сервера дома:'

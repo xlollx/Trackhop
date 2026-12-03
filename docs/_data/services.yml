@@ -323,6 +323,7 @@ rows:
     ja: '公式: 自分の無料 Jamendo アプリ（クライアント ID とシークレット）。Creative Commons の音楽のみ、お気に入りを追加、プレイリストの書き込みなし'
     ko: '공식: 무료 Jamendo 앱 직접 등록(클라이언트 ID와 시크릿). Creative Commons 음악만, 즐겨찾기 추가, 플레이리스트 쓰기 없음'
     zh: 官方：你自己的免费 Jamendo 应用（client ID 和 secret）；仅限 Creative Commons 音乐，可添加收藏，不写入播放列表
+  where: all
 - name: iBroadcast
   group: streaming
   read: 'yes'
@@ -373,6 +374,38 @@ rows:
     ko: '공식: 무료 API 키로 "Log in with Audius", 시크릿 없음'
     zh: 官方：用你自己的免费 API 密钥“Log in with Audius”，无需 secret
   where: all
+- name: Audiomack
+  group: streaming
+  extra:
+    en: experimental
+    it: sperimentale
+    es: experimental
+    pt: experimental
+    fr: expérimental
+    de: experimentell
+    pl: eksperymentalne
+    ru: экспериментально
+    tr: deneysel
+    ja: 試験的
+    ko: 실험적
+    zh: 实验性
+  read: 'yes'
+  write: 'yes'
+  remove: 'yes'
+  how:
+    en: 'Quick sign-in with your Audiomack account: your playlists and favourites (Audiomack has no public API)'
+    it: 'Accesso rapido con il tuo account Audiomack: le tue playlist e i preferiti (Audiomack non ha un''API pubblica)'
+    es: 'Acceso rápido con tu cuenta de Audiomack: tus listas y favoritos (Audiomack no tiene API pública)'
+    pt: 'Login rápido com sua conta do Audiomack: suas playlists e favoritos (o Audiomack não tem API pública)'
+    fr: 'Connexion rapide avec votre compte Audiomack : vos playlists et favoris (Audiomack n''a pas d''API publique)'
+    de: 'Schnellanmeldung mit deinem Audiomack-Konto: deine Playlists und Favoriten (Audiomack hat keine öffentliche API)'
+    pl: 'Szybkie logowanie kontem Audiomack: twoje playlisty i ulubione (Audiomack nie ma publicznego API)'
+    ru: 'Быстрый вход через аккаунт Audiomack: ваши плейлисты и избранное (у Audiomack нет публичного API)'
+    tr: 'Audiomack hesabınızla hızlı giriş: çalma listeleriniz ve favorileriniz (Audiomack''in herkese açık API''si yok)'
+    ja: Audiomack アカウントでのクイックサインイン：自分のプレイリストとお気に入り（Audiomack には公開 API がありません）
+    ko: 'Audiomack 계정으로 빠른 로그인: 내 플레이리스트와 즐겨찾기 (Audiomack에는 공개 API가 없음)'
+    zh: 使用 Audiomack 账号快速登录：你的播放列表和收藏（Audiomack 没有公开 API）
+  where: unofficial
 - name: Deezer
   group: streaming
   read: 'yes'
@@ -430,6 +463,39 @@ rows:
     ko: 빠른 로그인 (좋아요한 곡만)
     zh: 快速登录（仅喜欢的歌曲）
   where: unofficial
+- name: KKBOX
+  group: streaming
+  guide: kkbox
+  extra:
+    en: 'preview, catalogue only'
+    it: 'preview, solo catalogo'
+    es: 'vista previa, solo catálogo'
+    pt: 'prévia, só catálogo'
+    fr: 'aperçu, catalogue seul'
+    de: 'Vorschau, nur Katalog'
+    pl: 'podgląd, tylko katalog'
+    ru: 'предварительная версия, только каталог'
+    tr: 'önizleme, yalnızca katalog'
+    ja: 'プレビュー版, カタログのみ'
+    ko: '미리보기, 카탈로그만'
+    zh: '预览版, 仅目录'
+  read: 'yes'
+  write: 'no'
+  remove: 'no'
+  how:
+    en: Paste a public playlist or chart link; your own free Open API key (Client ID and secret)
+    it: Incolla il link di una playlist o classifica pubblica; la tua chiave Open API gratuita (Client ID e segreto)
+    es: Pega el enlace de una lista o ranking público; tu propia clave Open API gratuita (Client ID y secreto)
+    pt: Cole o link de uma playlist ou parada pública; sua própria chave Open API gratuita (Client ID e segredo)
+    fr: 'Collez le lien d''une playlist ou d''un classement public ; votre propre clé Open API gratuite (Client ID et secret)'
+    de: Füge den Link einer öffentlichen Playlist oder Chartliste ein; dein eigener kostenloser Open-API-Schlüssel (Client-ID und Secret)
+    pl: Wklej link do publicznej playlisty lub listy przebojów; własny darmowy klucz Open API (Client ID i sekret)
+    ru: Вставьте ссылку на публичный плейлист или чарт; ваш бесплатный ключ Open API (Client ID и секрет)
+    tr: Herkese açık bir çalma listesi veya liste bağlantısını yapıştırın; kendi ücretsiz Open API anahtarınız (Client ID ve sır)
+    ja: 公開プレイリストまたはチャートのリンクを貼り付け。自分の無料 Open API キー（クライアント ID とシークレット）
+    ko: 공개 플레이리스트나 차트 링크 붙여넣기. 무료 Open API 키 직접 발급(클라이언트 ID와 시크릿)
+    zh: 粘贴公开播放列表或排行榜链接；你自己的免费 Open API 密钥（Client ID 和 secret）
+  where: all
 - name: Navidrome / Subsonic
   group: servers
   read: 'yes'
@@ -651,6 +717,72 @@ rows:
     ko: 사용자 이름 (좋아요한 곡, 스크로블, 많이 들은 곡). 좋아요를 누르려면 비밀번호도
     zh: 你的用户名（喜欢的歌曲、Scrobble、最常听的歌曲）；要标记喜欢还需要密码
   where: all
+- name: Libre.fm
+  group: listening
+  guide: libre-fm
+  extra:
+    en: preview
+    it: preview
+    es: vista previa
+    pt: prévia
+    fr: aperçu
+    de: Vorschau
+    pl: podgląd
+    ru: предварительная версия
+    tr: önizleme
+    ja: プレビュー版
+    ko: 미리보기
+    zh: 预览版
+  read: 'yes'
+  write: loved
+  remove: loved
+  how:
+    en: 'Your username (loved tracks, scrobbles); your password too to love tracks. No key needed'
+    it: 'Il tuo nome utente (brani amati, scrobble); anche la password per amare i brani. Nessuna chiave'
+    es: 'Tu nombre de usuario (canciones favoritas, scrobbles); también tu contraseña para marcar favoritas. Sin clave'
+    pt: 'Seu nome de usuário (faixas amadas, scrobbles); também sua senha para amar faixas. Sem chave'
+    fr: 'Votre nom d''utilisateur (titres aimés, scrobbles) ; aussi votre mot de passe pour aimer des titres. Aucune clé'
+    de: 'Dein Benutzername (Lieblingssongs, Scrobbles); zum Markieren von Songs auch dein Passwort. Kein Schlüssel nötig'
+    pl: 'Twoja nazwa użytkownika (ulubione utwory, scrobble); do polubienia utworów także hasło. Bez klucza'
+    ru: 'Ваше имя пользователя (любимые треки, скробблы); чтобы отмечать треки, ещё и пароль. Ключ не нужен'
+    tr: 'Kullanıcı adınız (sevilen parçalar, scrobble''lar); parça sevmek için parolanız da. Anahtar gerekmez'
+    ja: ユーザー名（お気に入りの曲、スクロブル）。曲を「好き」にするにはパスワードも必要。キーは不要
+    ko: '사용자 이름(좋아요 표시한 곡, 스크로블). 곡에 좋아요를 표시하려면 비밀번호도 필요. 키 불필요'
+    zh: 你的用户名（喜爱的曲目、scrobble）；喜爱曲目还需密码。无需密钥
+  where: all
+- name: Maloja
+  group: listening
+  guide: maloja
+  extra:
+    en: preview
+    it: preview
+    es: vista previa
+    pt: prévia
+    fr: aperçu
+    de: Vorschau
+    pl: podgląd
+    ru: предварительная версия
+    tr: önizleme
+    ja: プレビュー版
+    ko: 미리보기
+    zh: 预览版
+  read: 'yes'
+  write: 'no'
+  remove: 'no'
+  how:
+    en: 'Your server''s address (and a second one for away from home); an API key is optional'
+    it: 'L''indirizzo del tuo server (e un secondo per quando sei fuori casa); la chiave API è facoltativa'
+    es: La dirección de tu servidor (y una segunda para cuando estás fuera de casa); la clave API es opcional
+    pt: O endereço do seu servidor (e um segundo para quando você está fora de casa); a chave de API é opcional
+    fr: 'L''adresse de votre serveur (et une seconde hors de chez vous) ; la clé d''API est facultative'
+    de: Die Adresse deines Servers (und eine zweite für unterwegs); ein API-Schlüssel ist optional
+    pl: Adres twojego serwera (i drugi na wyjazdy); klucz API jest opcjonalny
+    ru: 'Адрес вашего сервера (и второй для случая, когда вы не дома); ключ API необязателен'
+    tr: Sunucunuzun adresi (ve evden uzaktayken kullanılacak ikinci bir adres); API anahtarı isteğe bağlı
+    ja: 自分のサーバーのアドレス（外出先用にもう1つ）。API キーは任意
+    ko: 내 서버 주소(집 밖에서 쓸 두 번째 주소도 가능). API 키는 선택 사항
+    zh: 你的服务器地址（外出时用的第二个地址）；API 密钥可选
+  where: all
 - name: ListenBrainz
   group: listening
   read: 'yes'
@@ -841,6 +973,163 @@ rows:
   remove: 'no'
   how: *id003
   where: unofficial
+- name: Tunefind
+  group: more
+  guide: tunefind
+  read: 'yes'
+  write: 'no'
+  remove: 'no'
+  how:
+    en: 'Paste the link of a show, season, episode, film or game, no account'
+    it: 'Incolla il link di una serie, stagione, episodio, film o gioco, senza account'
+    es: 'Pega el enlace de una serie, temporada, episodio, película o juego, sin cuenta'
+    pt: 'Cole o link de uma série, temporada, episódio, filme ou jogo, sem conta'
+    fr: 'Collez le lien d''une série, saison, épisode, film ou jeu, sans compte'
+    de: 'Füge den Link einer Serie, Staffel, Folge, eines Films oder Spiels ein, kein Konto nötig'
+    pl: 'Wklej link do serialu, sezonu, odcinka, filmu lub gry, bez konta'
+    ru: 'Вставьте ссылку на сериал, сезон, серию, фильм или игру, без аккаунта'
+    tr: 'Bir dizi, sezon, bölüm, film veya oyun bağlantısını yapıştırın, hesap gerekmez'
+    ja: 番組・シーズン・エピソード・映画・ゲームのリンクを貼り付け。アカウント不要
+    ko: '프로그램, 시즌, 에피소드, 영화 또는 게임 링크 붙여넣기. 계정 불필요'
+    zh: 粘贴剧集、季、单集、电影或游戏的链接，无需账号
+  where: unofficial
+- name: ''
+  group: more
+  read: 'yes'
+  write: 'no'
+  remove: 'no'
+  how:
+    en: 'Quick sign-in with your Tunefind account: the songs you favourited and the new songs of titles you follow (experimental)'
+    it: 'Accesso rapido con il tuo account Tunefind: i brani che hai messo tra i preferiti e i nuovi brani dei titoli che segui (sperimentale)'
+    es: 'Acceso rápido con tu cuenta de Tunefind: las canciones que marcaste como favoritas y las nuevas de los títulos que sigues (experimental)'
+    pt: 'Login rápido com sua conta do Tunefind: as músicas que você favoritou e as novas dos títulos que você segue (experimental)'
+    fr: 'Connexion rapide avec votre compte Tunefind : les titres que vous avez mis en favoris et les nouveaux titres des programmes suivis (expérimental)'
+    de: 'Schnellanmeldung mit deinem Tunefind-Konto: die Songs, die du als Favoriten markiert hast, und neue Songs der Titel, denen du folgst (experimentell)'
+    pl: 'Szybkie logowanie kontem Tunefind: utwory dodane do ulubionych i nowe utwory z obserwowanych tytułów (eksperymentalne)'
+    ru: 'Быстрый вход через аккаунт Tunefind: песни из избранного и новые песни из тех, за кем вы следите (экспериментально)'
+    tr: 'Tunefind hesabınızla hızlı giriş: favorilediğiniz şarkılar ve takip ettiğiniz yapımların yeni şarkıları (deneysel)'
+    ja: Tunefind アカウントでのクイックサインイン：お気に入りにした曲とフォロー中の作品の新曲（試験的）
+    ko: 'Tunefind 계정으로 빠른 로그인: 즐겨찾기한 곡과 팔로우한 작품의 새 곡 (실험적)'
+    zh: 使用 Tunefind 账号快速登录：你收藏的歌曲和你关注的作品中的新歌（实验性）
+  where: links
+- name: Spotify Charts
+  group: more
+  read: 'yes'
+  write: 'no'
+  remove: 'no'
+  how:
+    en: 'Spotify''s own charts, read with your Spotify quick sign-in (you accept Spotify''s terms once, in Services)'
+    it: 'Le classifiche di Spotify, lette con il tuo accesso rapido a Spotify (accetti una volta i termini di Spotify, in Servizi)'
+    es: 'Las listas de éxitos de Spotify, leídas con tu acceso rápido a Spotify (aceptas una vez los términos de Spotify, en Servicios)'
+    pt: 'As paradas do próprio Spotify, lidas com seu login rápido do Spotify (você aceita os termos do Spotify uma vez, em Serviços)'
+    fr: 'Les classements de Spotify, lus avec votre connexion rapide à Spotify (vous acceptez une fois les conditions de Spotify, dans Services)'
+    de: 'Die Charts von Spotify, gelesen mit deiner Spotify-Schnellanmeldung (die Bedingungen von Spotify akzeptierst du einmal unter Dienste)'
+    pl: 'Własne listy przebojów Spotify, odczytywane przez szybkie logowanie do Spotify (warunki Spotify akceptujesz raz, w Usługach)'
+    ru: 'Собственные чарты Spotify, читаются через быстрый вход в Spotify (условия Spotify принимаются один раз в разделе «Сервисы»)'
+    tr: 'Spotify''ın kendi listeleri, Spotify hızlı girişinizle okunur (Spotify koşullarını Hizmetler''de bir kez kabul edersiniz)'
+    ja: Spotify 自身のチャート。Spotify のクイックサインインで読み取ります（Spotify の利用規約には「サービス」で一度だけ同意します）
+    ko: Spotify 자체 차트. Spotify 빠른 로그인으로 읽습니다(Spotify 약관은 서비스에서 한 번만 동의)
+    zh: Spotify 自己的排行榜，通过 Spotify 快速登录读取（在“服务”中一次性接受 Spotify 条款）
+  where: links
+- name: 'osu!'
+  group: more
+  guide: games
+  extra:
+    en: preview
+    it: preview
+    es: vista previa
+    pt: prévia
+    fr: aperçu
+    de: Vorschau
+    pl: podgląd
+    ru: предварительная версия
+    tr: önizleme
+    ja: プレビュー版
+    ko: 미리보기
+    zh: 预览版
+  read: 'yes'
+  write: 'yes'
+  remove: 'no'
+  how:
+    en: 'Your own free osu! app (client ID and secret) and your username; as a destination it writes a collection file for osu!stable'
+    it: 'La tua app osu! gratuita (client ID e segreto) e il tuo nome utente; come destinazione scrive un file di collezione per osu!stable'
+    es: 'Tu propia app de osu! gratuita (client ID y secreto) y tu nombre de usuario; como destino escribe un archivo de colección para osu!stable'
+    pt: 'Seu próprio app do osu! gratuito (client ID e segredo) e seu nome de usuário; como destino grava um arquivo de coleção para o osu!stable'
+    fr: 'Votre propre appli osu! gratuite (client ID et secret) et votre nom d''utilisateur ; en destination, écrit un fichier de collection pour osu!stable'
+    de: 'Deine eigene kostenlose osu!-App (Client-ID und Secret) und dein Benutzername; als Ziel schreibt es eine Sammlungsdatei für osu!stable'
+    pl: 'Własna darmowa aplikacja osu! (client ID i sekret) oraz nazwa użytkownika; jako cel zapisuje plik kolekcji dla osu!stable'
+    ru: 'Ваше бесплатное приложение osu! (client ID и секрет) и имя пользователя; как назначение записывает файл коллекции для osu!stable'
+    tr: 'Kendi ücretsiz osu! uygulamanız (client ID ve sır) ve kullanıcı adınız; hedef olarak osu!stable için bir koleksiyon dosyası yazar'
+    ja: '自分の無料 osu! アプリ（クライアント ID とシークレット）とユーザー名。宛先としては osu!stable 用のコレクションファイルを書き出します'
+    ko: '무료 osu! 앱 직접 등록(클라이언트 ID와 시크릿)과 사용자 이름. 대상으로는 osu!stable용 컬렉션 파일을 씀'
+    zh: '你自己的免费 osu! 应用（client ID 和 secret）和用户名；作为目标时会写出供 osu!stable 使用的收藏文件'
+  where: all
+- name: Beat Saber
+  group: more
+  guide: games
+  extra:
+    en: preview
+    it: preview
+    es: vista previa
+    pt: prévia
+    fr: aperçu
+    de: Vorschau
+    pl: podgląd
+    ru: предварительная версия
+    tr: önizleme
+    ja: プレビュー版
+    ko: 미리보기
+    zh: 预览版
+  read: 'yes'
+  write: 'yes'
+  remove: 'no'
+  how:
+    en: 'Your ScoreSaber or BeatLeader profile link, no account or key; as a destination it writes a .bplist playlist'
+    it: 'Il link del tuo profilo ScoreSaber o BeatLeader, senza account né chiave; come destinazione scrive una playlist .bplist'
+    es: 'El enlace de tu perfil de ScoreSaber o BeatLeader, sin cuenta ni clave; como destino escribe una lista .bplist'
+    pt: 'O link do seu perfil no ScoreSaber ou BeatLeader, sem conta nem chave; como destino grava uma playlist .bplist'
+    fr: 'Le lien de votre profil ScoreSaber ou BeatLeader, sans compte ni clé ; en destination, écrit une playlist .bplist'
+    de: 'Der Link zu deinem ScoreSaber- oder BeatLeader-Profil, ohne Konto und Schlüssel; als Ziel schreibt es eine .bplist-Playlist'
+    pl: 'Link do twojego profilu ScoreSaber lub BeatLeader, bez konta i klucza; jako cel zapisuje playlistę .bplist'
+    ru: 'Ссылка на ваш профиль ScoreSaber или BeatLeader, без аккаунта и ключа; как назначение записывает плейлист .bplist'
+    tr: 'ScoreSaber veya BeatLeader profil bağlantınız, hesap veya anahtar gerekmez; hedef olarak bir .bplist çalma listesi yazar'
+    ja: ScoreSaber または BeatLeader のプロフィールリンク。アカウントもキーも不要。宛先としては .bplist プレイリストを書き出します
+    ko: ScoreSaber 또는 BeatLeader 프로필 링크. 계정과 키 불필요. 대상으로는 .bplist 플레이리스트를 씀
+    zh: 你的 ScoreSaber 或 BeatLeader 个人主页链接，无需账号或密钥；作为目标时会写出 .bplist 播放列表
+  where: all
+- name: 'Clone Hero, YARG'
+  group: more
+  guide: games
+  extra:
+    en: preview
+    it: preview
+    es: vista previa
+    pt: prévia
+    fr: aperçu
+    de: Vorschau
+    pl: podgląd
+    ru: предварительная версия
+    tr: önizleme
+    ja: プレビュー版
+    ko: 미리보기
+    zh: 预览版
+  read: 'yes'
+  write: 'no'
+  remove: 'no'
+  how:
+    en: 'Your songs folder: each song.ini becomes a song, one playlist per setlist folder; the folder is never written to'
+    it: 'La tua cartella dei brani: ogni song.ini diventa un brano, una playlist per ogni cartella di setlist; la cartella non viene mai modificata'
+    es: 'Tu carpeta de canciones: cada song.ini es una canción, una lista por carpeta de setlist; la carpeta nunca se modifica'
+    pt: 'Sua pasta de músicas: cada song.ini vira uma música, uma playlist por pasta de setlist; a pasta nunca é alterada'
+    fr: 'Votre dossier de morceaux : chaque song.ini devient un titre, une playlist par dossier de setlist ; le dossier n''est jamais modifié'
+    de: 'Dein Songordner: jede song.ini wird ein Song, eine Playlist je Setlist-Ordner; der Ordner wird nie verändert'
+    pl: 'Twój folder z utworami: każdy song.ini staje się utworem, jedna playlista na folder setlisty; folder nigdy nie jest zmieniany'
+    ru: 'Ваша папка с песнями: каждый song.ini становится песней, по плейлисту на каждую папку сетлиста; папка никогда не изменяется'
+    tr: 'Şarkı klasörünüz: her song.ini bir şarkı olur, her setlist klasörü için bir çalma listesi; klasöre asla yazılmaz'
+    ja: 曲のフォルダー：各 song.ini が1曲になり、セットリストのフォルダーごとに1つのプレイリスト。フォルダーは変更されません
+    ko: '곡 폴더: 각 song.ini가 한 곡이 되고 셋리스트 폴더마다 플레이리스트 하나. 폴더는 절대 수정하지 않음'
+    zh: 你的歌曲文件夹：每个 song.ini 是一首歌，每个 setlist 文件夹对应一个播放列表；绝不写入该文件夹
+  where: all
 - name: TikTok
   group: more
   read: 'yes'

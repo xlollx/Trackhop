@@ -35,11 +35,18 @@ on:
 
 permissions:
   contents: read
-  packages: write
+
+# One run at a time per branch, none cancelled: two close pushes cannot publish out of order.
+concurrency:
+  group: server-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   server:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write   # the image on ghcr.io (only used when it is published)
     env:
       PUBLISH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       # Docker Hub only when both secrets are there (an access token with Read, Write, Delete: the
@@ -89,6 +96,24 @@ jobs:
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Is this version out already?
+        # "latest" and "<version>" are written once, when server/VERSION is new: a push to main that does
+        # not bump it (an app-only release, a fix on the way) must not overwrite the image people already
+        # run as that version. Without an answer from ghcr.io the run fails rather than guessing.
+        id: out
+        if: env.PUBLISH == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          if res=$(docker buildx imagetools inspect "ghcr.io/xlollx/trackhop:$VERSION" 2>&1); then
+            echo "::notice::ghcr.io/xlollx/trackhop:$VERSION exists already: the image is built and tested, not published."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          elif grep -qiE 'not found|manifest unknown|name unknown' <<<"$res"; then
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Could not tell whether $VERSION is published: $res"; exit 1
+          fi
 
       - name: Tags
         id: tags
@@ -147,7 +172,7 @@ jobs:
           context: .
           file: server/Dockerfile
           platforms: linux/amd64,linux/arm64
-          push: ${{ env.PUBLISH == 'true' }}
+          push: ${{ steps.out.outputs.new == 'true' }}
           tags: ${{ steps.tags.outputs.list }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -160,5 +185,5 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ env.DOCKERHUB_REPOSITORY }}
-          short-description: Beta. Keeps playlists in sync between music services, on your own server
+          short-description: Keeps playlists in sync between music services, on your own server
           readme-filepath: packaging/dockerhub/README.md

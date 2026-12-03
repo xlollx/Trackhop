@@ -1,11 +1,9 @@
-# Trackhop server (beta)
+# Trackhop server
 
 Trackhop keeps your playlists in sync between music services: Spotify, YouTube, TIDAL, Navidrome
 and other Subsonic servers, Jellyfin, Plex, with Last.fm, ListenBrainz, SoundCloud links and
 playlist files as sources. This image is its sync engine behind a small web page, for a home
 server, a NAS or a VPS: scheduled syncs run there whether or not your phone is on.
-
-**Beta:** it works for everyday use, but pages and settings can still change between releases.
 
 ## Run it
 

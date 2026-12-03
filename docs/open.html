@@ -188,6 +188,7 @@ footer a{color:inherit}
     var name = head.slice(3).join("\t");
     var items = lines.slice(1).map(function (l) { var f = l.split("\t"); return { title: f[0] || "", artist: f[1] || "", isrc: f[2] || "" }; })
       .filter(function (i) { return i.title; });
+    if (!items.length) throw new Error("empty");
     // "P:2:3:301": the second of three links of a long playlist, starting at its 301st song.
     var kind = head[1].split(":");
     var parts = parseInt(kind[2], 10) > 1 ? parseInt(kind[2], 10) : 1;
@@ -346,7 +347,7 @@ footer a{color:inherit}
   if (typeof DecompressionStream === "undefined") { fail(L.old); return; }
   var bytes;
   try { bytes = b64(hash); } catch (e) { fail(L.bad); return; }
-  inflate(bytes).then(parse).then(render, function () { fail(L.bad); });
+  inflate(bytes).then(parse).then(render).catch(function () { fail(L.bad); });
 })();
 </script>
 </body>

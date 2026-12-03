@@ -9,7 +9,7 @@
   <Privileged>false</Privileged>
   <Support>https://github.com/xlollx/Trackhop/issues</Support>
   <Project>https://trackhop.org</Project>
-  <Overview>BETA. Trackhop keeps your playlists in sync between music services (Spotify, YouTube Music, TIDAL, Navidrome, Jellyfin, Plex, Last.fm and more), one way or both ways, on a schedule, from a web page on your server. The same engine as the Trackhop Android app and Desktop. Guide: https://trackhop.org/guide/docker&#xD;
+  <Overview>Trackhop keeps your playlists in sync between music services (Spotify, YouTube Music, TIDAL, Navidrome, Jellyfin, Plex, Last.fm and more), one way or both ways, on a schedule, from a web page on your server. The same engine as the Trackhop Android app and Desktop. Guide: https://trackhop.org/guide/docker&#xD;
 &#xD;
 Set a password if anyone else can reach the port. SONGPORT_URL is the address you open Trackhop at: service sign-ins come back to it.</Overview>
   <Category>MediaServer:Music Tools:Utilities</Category>
@@ -20,7 +20,7 @@ Set a password if anyone else can reach the port. SONGPORT_URL is the address yo
   <PostArgs/>
   <DonateText>Trackhop is free; a coffee keeps it going.</DonateText>
   <DonateLink>https://ko-fi.com/xlollx</DonateLink>
-  <Beta>True</Beta>
+  <Beta>False</Beta>
   <Requires/>
   <Config Name="Web page" Target="8080" Default="8080" Mode="tcp" Description="Port of Trackhop's web page." Type="Port" Display="always" Required="true" Mask="false">8080</Config>
   <Config Name="Data" Target="/data" Default="/mnt/user/appdata/trackhop" Mode="rw" Description="Syncs, settings and sign-ins. Back this folder up and you have backed up Trackhop." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/trackhop</Config>

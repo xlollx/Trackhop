@@ -31,7 +31,7 @@ linux_alt: 下载 Linux 版
 linux_note: '.deb · 或 <a href="https://snapcraft.io/trackhop">Snap</a> · <a href="%DL%/Trackhop-Desktop-v%V%-linux.flatpak">Flatpak</a>'
 computer_more: '在 Mac 上，首次请在 系统设置 › 隐私与安全性 › 仍要打开 中允许（<a href="/guide/desktop#macos">原因</a>） · <a href="#docker">全部下载</a>'
 docker_alt: 在 Docker 上运行
-docker_note: '测试版 · ghcr.io 或 <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> · <a href="/guide/playlist-sync-nas">在 NAS 上</a>'
+docker_note: 'ghcr.io 或 <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> · <a href="/guide/playlist-sync-nas">在 NAS 上</a>'
 azure_title: "测试版：运行在你自己的 Azure 订阅中（每月约 5 美元）"
 azure_alt: 部署到 Azure（测试版）
 azure_note: '测试版 · 你自己的订阅，每月约 &#36;5 · <a href="/guide/docker#on-azure-beta">详情</a>'
@@ -118,7 +118,7 @@ pm_store: Windows，通过 Microsoft Store
 pm_scoop: Windows，通过 Scoop
 pm_brew: macOS，通过 Homebrew
 desktop_links: '<a href="/guide/desktop">安装方法</a> · <a href="https://github.com/xlollx/Trackhop/releases?q=server-v&amp;expanded=true">所有版本</a> · <a href="https://apps.microsoft.com/detail/9PFX74Q2XN9P">Microsoft Store</a> · 适用于 <a href="/guide/playlist-sync-windows">Windows</a>、<a href="/guide/playlist-sync-mac">Mac</a>、<a href="/guide/playlist-sync-linux">Linux</a>'
-docker_intro: '<strong>Docker</strong> <span class="stage">测试版</span>，适用于家庭服务器、NAS 或 Raspberry Pi：'
+docker_intro: '<strong>Docker</strong>，适用于家庭服务器、NAS 或 Raspberry Pi：'
 docker_password: zixuan-mima
 docker_after: '然后打开 <code>http://127.0.0.1:8080</code>。要更新，拉取镜像并重新启动容器即可：你的同步都保存在卷中。设置、Docker Compose 以及支持的功能，请看 <a href="/guide/docker"><strong>Docker 指南</strong></a>。也已在 <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> 上发布为 <code>xlollx/trackhop</code>。可以在 <a href="/guide/playlist-sync-nas">NAS（Synology、Unraid、TrueNAS）</a>上运行，或者<a href="/guide/self-hosted-playlist-sync">与 Navidrome、Jellyfin、Plex 放在一起</a>。全家使用时，<a href="/guide/docker#several-people-on-one-server">每人一个账号</a>：每个人登录后都有自己的服务和同步。'
 azure_before: '<strong>在 Azure 上</strong> <span class="stage">测试版</span>，家里不用服务器：'
