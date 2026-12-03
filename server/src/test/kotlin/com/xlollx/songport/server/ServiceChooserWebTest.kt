@@ -74,7 +74,7 @@ class ServiceChooserWebTest {
     }
 
     @Test fun theSearchRunsOnTheServerAndFindsOtherNames() {
-        for (name in listOf("Navidrome", "Gonic", "Nextcloud Music", "Supysonic", "Astiga", "Airsonic-Advanced", "Ampache", "LMS")) {
+        for (name in listOf("Navidrome", "Gonic", "Nextcloud Music", "Supysonic", "Astiga", "Airsonic-Advanced", "Ampache", "LMS", "Feishin", "Symfonium")) {
             val page = get("/connectors/add?q=${enc(name)}").body()
             assertTrue(name, page.contains("<b>Subsonic / Navidrome</b>"))
             assertFalse(name, page.contains("<b>Jellyfin</b>"))

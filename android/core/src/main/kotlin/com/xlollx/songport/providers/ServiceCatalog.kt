@@ -54,7 +54,7 @@ object ServiceCatalog {
     private val MENA = setOf("AE", "SA", "EG", "LB", "JO", "KW", "QA", "BH", "OM", "IQ", "MA", "DZ", "TN", "LY", "PS", "SY", "YE", "SD")
     private val SUBSONIC_NAMES = listOf(
         "Navidrome", "Gonic", "Airsonic", "Airsonic-Advanced", "Ampache", "Nextcloud Music", "Supysonic",
-        "Astiga", "LMS", "Lightweight Music Server", "OpenSubsonic",
+        "Astiga", "LMS", "Lightweight Music Server", "OpenSubsonic", "Feishin", "Symfonium",
     )
     private val CHINA = setOf("CN", "HK", "TW", "MO")
     private val INDIA_LANGS = setOf("hi", "bn", "ta", "te", "mr", "gu", "kn", "ml", "pa", "ur")
