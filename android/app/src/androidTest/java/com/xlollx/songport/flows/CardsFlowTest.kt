@@ -155,6 +155,7 @@ class CardsFlowTest : FlowTest() {
         waitText(s(R.string.tools_compat_title), ms = 20_000)
         val expected = runBlocking { Compatibility.compare(FakeWorld.spotify.tracks(app, FakeWorld.PUBLIC_SPOTIFY), FakeWorld.deezer.tracks(app, FakeWorld.PUBLIC_DEEZER)) }
         val song = expected.common.first().a
+        waitText("${expected.score}%", ms = 30_000)
         waitText(song.title, ms = 30_000)
         compose.onAllNodes(androidx.compose.ui.test.hasText(song.title)).onFirst().performScrollTo().performTouchInput { longClick() }
         click(s(R.string.blacklist_track))
