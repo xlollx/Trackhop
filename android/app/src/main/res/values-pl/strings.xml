@@ -4403,4 +4403,12 @@
     <string name="loopback_failed_title">Logowanie nie powiodło się</string>
     <string name="loopback_failed_text">Wróć do %1$s i spróbuj ponownie.</string>
     <string name="web_auth_open_browser">Otwórz w przeglądarce</string>
+    <string name="library_stars_title">Kopiuj gwiazdki całej biblioteki</string>
+    <string name="library_stars_body">Każdy utwór oceniony w twoich plikach (biblioteka iTunes lub Muzyki) dostaje te same gwiazdki na wybranym serwerze. Nie powstaje tam żadna playlista. Utwory, których serwer nie ma, trafiają na listę do sprawdzenia, jak przy synchronizacji.</string>
+    <string name="library_stars_to">Kopiuj gwiazdki do</string>
+    <string name="library_stars_none">Najpierw połącz serwer, który przyjmuje oceny w gwiazdkach, np. Navidrome.</string>
+    <string name="library_stars_go">Kopiuj gwiazdki</string>
+    <string name="library_stars_sync_name">Gwiazdki całej biblioteki</string>
+    <string name="library_stars_source">Cała biblioteka (każdy plik)</string>
+    <string name="library_stars_target">★ Tylko gwiazdki, bez playlisty</string>
 </resources>

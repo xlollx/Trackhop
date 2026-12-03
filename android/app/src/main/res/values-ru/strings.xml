@@ -4401,4 +4401,12 @@
     <string name="loopback_failed_title">Не удалось войти</string>
     <string name="loopback_failed_text">Вернитесь в %1$s и попробуйте ещё раз.</string>
     <string name="web_auth_open_browser">Открыть в браузере</string>
+    <string name="library_stars_title">Скопировать звёзды всей медиатеки</string>
+    <string name="library_stars_body">Каждая песня, которую вы оценили в своих файлах (медиатека iTunes или «Музыки»), получит те же звёзды на выбранном сервере. Плейлист там не создаётся. Песни, которых нет на сервере, попадут в список для проверки, как при синхронизации.</string>
+    <string name="library_stars_to">Куда скопировать звёзды</string>
+    <string name="library_stars_none">Сначала подключите сервер, который принимает оценки в звёздах, например Navidrome.</string>
+    <string name="library_stars_go">Скопировать звёзды</string>
+    <string name="library_stars_sync_name">Звёзды всей медиатеки</string>
+    <string name="library_stars_source">Вся медиатека (все файлы)</string>
+    <string name="library_stars_target">★ Только звёзды, без плейлиста</string>
 </resources>
