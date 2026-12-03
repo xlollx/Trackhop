@@ -4172,4 +4172,14 @@
     <string name="match_view_read">Lire la playlist</string>
     <string name="match_view_empty">On ne sait encore rien des titres de cette synchro : lance-la une fois.</string>
     <string name="sign_in_need_plugin">La connexion à ce service nécessite une version plus récente du plugin de connexions : mets-le à jour, puis réessaie.</string>
+    <string name="ai_skip_title">Ignorer les artistes IA connus</string>
+    <string name="ai_skip_note">Sans garantie : une liste communautaire de %1$d artistes, mise à jour le %2$s.</string>
+    <string name="ai_sources">Sources et licences</string>
+    <string name="ai_not_ai">Pas de l\'IA : %1$s</string>
+    <string name="ai_not_ai_list">Marqués comme non IA</string>
+    <string name="ai_not_ai_added">%1$s : marqué comme non IA</string>
+    <string name="ai_report">Signaler comme IA…</string>
+    <string name="ai_report_title">Signaler %1$s comme IA ?</string>
+    <string name="ai_report_body">%1$s est ajouté à ta liste de blocage. Tu peux aussi prévenir la liste communautaire : cela ouvre son formulaire GitHub public, et rien n\'est envoyé tant que tu ne le valides pas là-bas.</string>
+    <string name="ai_report_open">Ouvrir le formulaire</string>
 </resources>

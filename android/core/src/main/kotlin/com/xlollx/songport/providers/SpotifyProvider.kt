@@ -337,6 +337,7 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
             id = tid,
             title = t["name"].str ?: "",
             artists = t["artists"].arr.mapNotNull { it["name"].str },
+            artistIds = t["artists"].arr.mapNotNull { it["id"].str },
             album = t["album"]["name"].str ?: "",
             durationMs = t["duration_ms"].long ?: 0,
             isrc = t["external_ids"]["isrc"].str,

@@ -4418,4 +4418,14 @@
     <string name="match_view_read">Прочитать плейлист</string>
     <string name="match_view_empty">О треках этой синхронизации пока ничего не известно: запустите её один раз.</string>
     <string name="sign_in_need_plugin">Для входа в этот сервис нужна более новая версия плагина подключений: обновите его и попробуйте снова.</string>
+    <string name="ai_skip_title">Пропускать известных ИИ-исполнителей</string>
+    <string name="ai_skip_note">Без гарантий: список сообщества из %1$d исполнителей, обновлён %2$s.</string>
+    <string name="ai_sources">Источники и лицензии</string>
+    <string name="ai_not_ai">Не ИИ: %1$s</string>
+    <string name="ai_not_ai_list">Отмечены как не ИИ</string>
+    <string name="ai_not_ai_added">%1$s: отмечен как не ИИ</string>
+    <string name="ai_report">Сообщить об ИИ…</string>
+    <string name="ai_report_title">Сообщить о %1$s как об ИИ?</string>
+    <string name="ai_report_body">%1$s добавляется в ваш чёрный список. Можно также сообщить списку сообщества: откроется его публичная форма на GitHub, и ничего не отправляется, пока вы не отправите её там.</string>
+    <string name="ai_report_open">Открыть форму</string>
 </resources>

@@ -4169,4 +4169,14 @@
     <string name="match_view_read">Read the playlist</string>
     <string name="match_view_empty">Nothing is known about this sync\'s songs yet: run it once.</string>
     <string name="sign_in_need_plugin">Signing in to this service needs a newer version of the connector plugin: update it, then try again.</string>
+    <string name="ai_skip_title">Skip known AI artists</string>
+    <string name="ai_skip_note">Not a guarantee: a community list of %1$d artists, updated %2$s.</string>
+    <string name="ai_sources">Sources and licenses</string>
+    <string name="ai_not_ai">Not AI: %1$s</string>
+    <string name="ai_not_ai_list">Marked as not AI</string>
+    <string name="ai_not_ai_added">%1$s: marked as not AI</string>
+    <string name="ai_report">Report as AI…</string>
+    <string name="ai_report_title">Report %1$s as AI?</string>
+    <string name="ai_report_body">%1$s is added to your blocklist. You can also tell the community list: this opens its public GitHub form, and nothing is sent unless you submit it there.</string>
+    <string name="ai_report_open">Open the form</string>
 </resources>

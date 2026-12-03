@@ -44,6 +44,8 @@ data class Track(
      * directory): the surest way to tell one show from another (see sync/Podcasts). Null for songs.
      */
     val feedUrl: String? = null,
+    /** Spotify artist ids of the track, where the listing gives them (see sync/AiArtists). Only lives during a run. */
+    @kotlinx.serialization.Transient val artistIds: List<String> = emptyList(),
     /** A followed podcast's id in Apple's podcast directory (iTunes), where it is known. */
     val itunesId: String? = null,
     /**

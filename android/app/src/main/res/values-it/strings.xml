@@ -4164,4 +4164,14 @@
     <string name="match_view_read">Leggi la playlist</string>
     <string name="match_view_empty">Dei brani di questa sync non si sa ancora nulla: eseguila una volta.</string>
     <string name="sign_in_need_plugin">L\'accesso a questo servizio richiede una versione più recente del plugin dei collegamenti: aggiornalo e riprova.</string>
+    <string name="ai_skip_title">Salta gli artisti AI noti</string>
+    <string name="ai_skip_note">Nessuna garanzia: un elenco della comunità di %1$d artisti, aggiornato il %2$s.</string>
+    <string name="ai_sources">Fonti e licenze</string>
+    <string name="ai_not_ai">Non è AI: %1$s</string>
+    <string name="ai_not_ai_list">Segnati come non AI</string>
+    <string name="ai_not_ai_added">%1$s: segnato come non AI</string>
+    <string name="ai_report">Segnala come AI…</string>
+    <string name="ai_report_title">Segnalare %1$s come AI?</string>
+    <string name="ai_report_body">%1$s viene aggiunto alla tua blocklist. Puoi anche avvisare l\'elenco della comunità: si apre il suo modulo pubblico su GitHub e non viene inviato nulla finché non lo invii lì.</string>
+    <string name="ai_report_open">Apri il modulo</string>
 </resources>

@@ -4172,4 +4172,14 @@
     <string name="match_view_read">Leer la lista</string>
     <string name="match_view_empty">Aún no se sabe nada de las canciones de esta sincronización: ejecútala una vez.</string>
     <string name="sign_in_need_plugin">Iniciar sesión en este servicio necesita una versión más reciente del plugin de conexiones: actualízalo y vuelve a intentarlo.</string>
+    <string name="ai_skip_title">Omitir artistas de IA conocidos</string>
+    <string name="ai_skip_note">Sin garantía: una lista de la comunidad con %1$d artistas, actualizada el %2$s.</string>
+    <string name="ai_sources">Fuentes y licencias</string>
+    <string name="ai_not_ai">No es IA: %1$s</string>
+    <string name="ai_not_ai_list">Marcados como no IA</string>
+    <string name="ai_not_ai_added">%1$s: marcado como no IA</string>
+    <string name="ai_report">Denunciar como IA…</string>
+    <string name="ai_report_title">¿Denunciar a %1$s como IA?</string>
+    <string name="ai_report_body">%1$s se añade a tu lista de bloqueo. También puedes avisar a la lista de la comunidad: se abre su formulario público de GitHub y no se envía nada hasta que lo envíes allí.</string>
+    <string name="ai_report_open">Abrir el formulario</string>
 </resources>

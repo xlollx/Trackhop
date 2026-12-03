@@ -1,0 +1,84 @@
+package com.xlollx.songport.sync
+
+import com.xlollx.songport.data.Settings
+import com.xlollx.songport.model.Track
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AiArtistsTest {
+    private val list = AiArtists.parse(
+        """{"updated":"2026-12-01","sources":[],"artists":[
+          {"spotify":"id1","name":"Velvet Echoes","src":["cennoxx"]},
+          {"spotify":"id2","name":"Nox","src":["cennoxx"]},
+          {"spotify":"id3","name":"Twin Name","src":["cennoxx"]},
+          {"spotify":"id4","name":"twin name!","src":["loved"]}]}""",
+    )!!
+
+    private fun t(vararg artists: String, ids: List<String> = emptyList()) = Track("1", "Song", artists.toList(), artistIds = ids)
+
+    @Test fun parsesTheFile() {
+        assertEquals(4, list.size)
+        assertEquals("2026-12-01", list.updated)
+        assertNull(AiArtists.parse("not json"))
+    }
+
+    @Test fun idMatchesExactly() {
+        assertEquals("Velvet Echoes", list.find(t("Whoever", ids = listOf("x", "id1")), emptySet())?.name)
+        // A known id that is not on the list is not matched by name, even when the name is the same.
+        assertNull(list.find(t("Velvet Echoes", ids = listOf("other")), emptySet()))
+        // A short name is matched by id all the same.
+        assertNotNull(list.find(t("Nox", ids = listOf("id2")), emptySet()))
+    }
+
+    @Test fun aLongUniqueNameMatchesWithoutId() {
+        assertNotNull(list.find(t("The Velvet Echoes"), emptySet()))
+        assertNotNull(list.find(t("velvet  echoes"), emptySet()))
+    }
+
+    @Test fun shortOrDoubledNamesAreNotMatchedByName() {
+        assertNull(list.find(t("Nox"), emptySet()))
+        assertNull(list.find(t("Twin Name"), emptySet()))
+    }
+
+    @Test fun notAiWins() {
+        val ex = setOf(AiArtists.key("Velvet Echoes"))
+        assertNull(list.find(t("Velvet Echoes"), ex))
+        assertNull(list.find(t("x", ids = listOf("id1")), ex))
+    }
+
+    @Test fun theCheckerAppliesItOnlyWhenOn() {
+        val off = Blocklist.checker(Settings())
+        assertTrue(off.isEmpty)
+        val on = Blocklist.Checker(emptyList(), list, emptySet())
+        assertFalse(on.isEmpty)
+        assertTrue(on.blocks(t("Velvet Echoes")))
+        assertFalse(on.blocks(t("Somebody Else")))
+        assertFalse(Blocklist.Checker(emptyList(), list, setOf(AiArtists.key("Velvet Echoes"))).blocks(t("Velvet Echoes")))
+        // The user's own blocklist still works beside it.
+        assertTrue(Blocklist.Checker(listOf(Blocklist.Entry("Somebody Else")), list, emptySet()).blocks(t("Somebody Else")))
+    }
+
+    @Test fun theBundledListLoads() {
+        assertTrue(AiArtists.current.size > 1000)
+    }
+
+    @Test fun refreshesAtMostOnceAWeekAndOnlyWhenOn() {
+        val day = 24L * 60 * 60 * 1000
+        val now = 100 * day
+        assertFalse(AiArtists.due(Settings(skipAiArtists = false), now))
+        assertTrue(AiArtists.due(Settings(skipAiArtists = true, aiListAt = 0), now))
+        assertFalse(AiArtists.due(Settings(skipAiArtists = true, aiListAt = now - 6 * day), now))
+        assertTrue(AiArtists.due(Settings(skipAiArtists = true, aiListAt = now - 7 * day), now))
+    }
+
+    @Test fun theReportLinkIsPrefilled() {
+        val u = AiArtists.reportUrl("A & B", "abc")
+        assertTrue(u.startsWith(AiArtists.REPORT_URL + "&title="))
+        assertTrue(u.contains("A%20%26%20B"))
+        assertTrue(u.contains("open.spotify.com%2Fartist%2Fabc"))
+    }
+}

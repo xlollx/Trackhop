@@ -122,6 +122,23 @@ class BlocklistServerTest {
         assertEquals(404, call("DELETE", "blocklist/7").code)
     }
 
+    @Test fun theAiSwitchIsOffUntilTurnedOn() {
+        assertFalse(env.store.data.settings.skipAiArtists)
+        val off = get("/settings/blocklist").body()
+        assertTrue(off.contains("id=\"ai-skip\""))
+        assertTrue(off.contains("value=\"1\""))
+        assertFalse(off.contains("id=\"notai\""))
+        assertEquals(303, post("/settings/blocklist", "action" to "ai", "on" to "1").statusCode())
+        assertTrue(env.store.data.settings.skipAiArtists)
+        assertTrue(get("/settings/blocklist").body().contains("id=\"notai\""))
+        post("/settings/blocklist", "action" to "notai", "artist" to "The Velvet Echoes")
+        assertEquals(listOf("velvet echoes"), env.store.data.settings.aiNotAi)
+        post("/settings/blocklist", "action" to "notai-rm", "artist" to "velvet echoes")
+        assertTrue(env.store.data.settings.aiNotAi.isEmpty())
+        post("/settings/blocklist", "action" to "ai", "on" to "0")
+        assertFalse(env.store.data.settings.skipAiArtists)
+    }
+
     @Test fun thePageAddsAndRemoves() {
         assertTrue(get("/settings").body().contains("/settings/blocklist"))
         val added = post("/settings/blocklist", "action" to "add", "lines" to "Other Band\nBand - Song\n")

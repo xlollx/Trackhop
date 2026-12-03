@@ -4420,4 +4420,14 @@
     <string name="match_view_read">Wczytaj playlistę</string>
     <string name="match_view_empty">O utworach tej synchronizacji nic jeszcze nie wiadomo: uruchom ją raz.</string>
     <string name="sign_in_need_plugin">Logowanie do tej usługi wymaga nowszej wersji wtyczki połączeń: zaktualizuj ją i spróbuj ponownie.</string>
+    <string name="ai_skip_title">Pomijaj znanych artystów AI</string>
+    <string name="ai_skip_note">Bez gwarancji: lista społeczności z %1$d artystami, aktualizacja %2$s.</string>
+    <string name="ai_sources">Źródła i licencje</string>
+    <string name="ai_not_ai">Nie AI: %1$s</string>
+    <string name="ai_not_ai_list">Oznaczeni jako nie AI</string>
+    <string name="ai_not_ai_added">%1$s: oznaczono jako nie AI</string>
+    <string name="ai_report">Zgłoś jako AI…</string>
+    <string name="ai_report_title">Zgłosić %1$s jako AI?</string>
+    <string name="ai_report_body">%1$s trafia na Twoją czarną listę. Możesz też powiadomić listę społeczności: otworzy się jej publiczny formularz GitHub, a nic nie jest wysyłane, dopóki go tam nie wyślesz.</string>
+    <string name="ai_report_open">Otwórz formularz</string>
 </resources>

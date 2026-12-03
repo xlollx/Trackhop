@@ -185,6 +185,10 @@ data class Settings(
     val concertAlerts: com.xlollx.songport.sync.ConcertAlerts.Kinds = com.xlollx.songport.sync.ConcertAlerts.Kinds(),
     /** Settings › Blocklist: artists and songs never added anywhere (sync/Blocklist); empty = off. */
     val blocklist: List<com.xlollx.songport.sync.Blocklist.Entry> = emptyList(),
+    /** "Skip known AI artists" (sync/AiArtists): the switch (off by default), the artists the user said are not AI (by AiArtists.key), and when the list was last downloaded. */
+    val skipAiArtists: Boolean = false,
+    val aiNotAi: List<String> = emptyList(),
+    val aiListAt: Long = 0,
     /** The warning that writing to Synology Audio Station is experimental, confirmed once in the sync editor. */
     val synologyWriteAck: Boolean = false,
 )
@@ -335,7 +339,7 @@ data class RemovalConfirmation(val trackIds: Set<String>, val at: Long)
  * Stato persistente dell'app: un unico file JSON (piccolo), esposto come StateFlow alla UI.
  * Le scritture sono serializzate su un thread dedicato e atomiche (tmp + rename).
  */
-open class FileStore(dir: File) {
+open class FileStore(val dir: File) {
     private val file = File(dir, "store.json")
 
     /**
