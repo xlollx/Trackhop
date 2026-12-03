@@ -22,6 +22,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -158,6 +159,19 @@ internal fun NotFoundExport(show: Boolean, onDismiss: () -> Unit, snackbar: Snac
                 ) {
                     Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                     Text(stringResource(hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton(enabled = wants.isNotEmpty() && working == null, onClick = {
+                        val w = list()
+                        working = f
+                        scope.launch {
+                            try {
+                                val base = if (on.isEmpty()) "songs-not-found" else "songs-not-found-on-$on"
+                                val fileName = if (f == Wanted.Format.LIDARR) "$base-lidarr.json" else if (f == Wanted.Format.SIMPLE_CSV) "$base-simple.csv" else "$base.${f.ext}"
+                                shareExport(ctx, f, w, fileName)
+                            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+                                snackbar.showSnackbar(e.userMessage(ctx))
+                            } finally { working = null }
+                        }
+                    }) { Text(stringResource(R.string.card_share)) }
                 }
             }
 
@@ -176,4 +190,26 @@ internal fun NotFoundExport(show: Boolean, onDismiss: () -> Unit, snackbar: Snac
             ) { Text(stringResource(R.string.not_found_save_playlist)) }
         }
     }
+}
+
+/** Texts up to this long go through the share sheet as text; longer ones as a file of the cache. */
+private const val SHARE_TEXT_MAX = 20_000
+
+/** The same content the save writes, handed to the share sheet: as text when short, else as a file. */
+private suspend fun shareExport(ctx: android.content.Context, f: Wanted.Format, wants: List<Wanted.Want>, fileName: String) {
+    val text = withContext(Dispatchers.IO) { f.export(ctx.env, wants).text }
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+    if (text.length <= SHARE_TEXT_MAX) {
+        send.setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text)
+    } else {
+        val file = withContext(Dispatchers.IO) {
+            java.io.File(ctx.cacheDir, "logs").apply { mkdirs() }.resolve(fileName).also { it.writeText(text) }
+        }
+        val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".cards", file)
+        send.setType(f.mime).putExtra(android.content.Intent.EXTRA_STREAM, uri)
+        send.clipData = android.content.ClipData.newRawUri(file.name, uri)
+        send.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    val chooser = android.content.Intent.createChooser(send, ctx.getString(R.string.card_share)).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    runCatching { ctx.startActivity(chooser) }
 }
