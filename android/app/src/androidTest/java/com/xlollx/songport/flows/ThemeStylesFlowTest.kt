@@ -1,5 +1,6 @@
 package com.xlollx.songport.flows
 
+import androidx.compose.ui.test.hasContentDescription
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
@@ -82,7 +83,8 @@ class ThemeStylesFlowTest : FlowTest() {
             launch(tabIntent(MainActivity.TAB_SYNCS))
             waitText("Road Trip")
             click(s(R.string.preview))
-            waitText(s(R.string.run_now))
+            waitFor("the preview page") { compose.onAllNodes(hasContentDescription(s(R.string.nav_back))).fetchSemanticsNodes().isNotEmpty() }
+            Thread.sleep(1500)
             shot(style, mode, "preview")
             launch(tabIntent(MainActivity.TAB_ACCOUNTS))
             waitText(s(R.string.tab_accounts))

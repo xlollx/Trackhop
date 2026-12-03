@@ -43,7 +43,9 @@ class ReorderFlowTest : FlowTest() {
     private fun order() = store.data.jobs.map { it.id }
 
     /** Where the list shows its first card: below the app's header (its title). */
-    private fun listTop(): Float = compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("Trackhop")).fetchSemanticsNodes().minOf { it.boundsInRoot.bottom }
+    /** Where the list starts: under the header (the mark's row on a low window, the search field's row under the large title else). */
+    private fun listTop(): Float = (compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("Trackhop")).fetchSemanticsNodes() +
+        compose.onAllNodes(hasTestTag(com.xlollx.songport.ui.SYNC_SEARCH_TAG)).fetchSemanticsNodes()).maxOf { it.boundsInRoot.bottom }
 
     /**
      * The cards on screen (below the header), top to bottom, with their tops where they really are:

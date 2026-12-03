@@ -145,15 +145,15 @@ class NewFeaturesFlowTest : FlowTest() {
         // With two syncs or more, the pinned "Sync all" pill.
         assertTrue(exists(s(R.string.sync_all)))
         snapshot("sync-all-pill")
-        // By word: the search is a field in the top bar, beside the mark, saying how many syncs it looks through.
+        // By word: the search is a field in the header, under the large title, saying how many syncs it looks through.
         val hint = plural(R.plurals.syncs_find_n, 6, 6)
         val fields = { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().size }
         assertEquals("the search field in the bar", 1, fields())
         val field = { compose.onAllNodes(hasSetTextAction() and hasContentDescription(s(R.string.syncs_find_hint))).onFirst() }
         assertTrue("the field says how many syncs it searches", compose.onAllNodes(hasSetTextAction() and hasText(hint)).fetchSemanticsNodes().size == 1)
-        val bar = compose.onAllNodes(hasContentDescription("Trackhop")).onFirst().fetchSemanticsNode().boundsInRoot
+        val title = compose.onAllNodes(hasText(s(R.string.tab_syncs)), useUnmergedTree = true).fetchSemanticsNodes().minBy { it.boundsInRoot.top }.boundsInRoot
         val box = field().fetchSemanticsNode().boundsInRoot
-        assertTrue("the field beside the mark, in the bar", box.left >= bar.right && box.center.y in bar.top..bar.bottom)
+        assertTrue("the field under the large title", box.top >= title.bottom - 1)
         // The pill and the chips are still there, in their rows under the status line.
         assertTrue(exists(s(R.string.sync_all)))
         field().performTextReplacement("Road")

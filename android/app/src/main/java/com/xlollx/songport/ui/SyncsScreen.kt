@@ -1445,7 +1445,7 @@ private fun JobCard(
                         Text(title, style = if (large) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium, maxLines = 1, modifier = Modifier.cardMarquee())
                     }
                     // A small card: the state right under the name, as one line.
-                    if (small && !statusOnLogos && run == null) stateLine(Modifier)
+                    if (small && !statusOnLogos) stateLine(Modifier)
                     else Text(
                         // A multi sync: its source, then every service it reaches.
                         if (group != null) (group.members.firstOrNull()?.let { nwayMember(it) } ?: "") + "  →  " + group.members.drop(1).map { nwayMember(it) }.joinToString(", ") else
@@ -1496,6 +1496,7 @@ private fun JobCard(
                     else if (group?.run != null) GroupWorkBar(group.run, Modifier.fillMaxWidth(), logo = if (large) 20.dp else 16.dp)
                     else WorkBar(pct?.let { p -> { p / 100f } }, Modifier.fillMaxWidth(), color = barColor)
                 }
+                if (!small && !statusOnLogos) { Spacer(Modifier.height(6.dp)); stateLine(Modifier) }
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Text(
@@ -1518,8 +1519,9 @@ private fun JobCard(
                     Spacer(Modifier.height(12.dp))
                     GroupTargets(group, ink)
                 } else if (restFraction != null && deco != CardDeco.RECORD) {
-                    Spacer(Modifier.height(if (large) 12.dp else 10.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Spacer(Modifier.height(12.dp))
+                    // As tall as a multi sync's target row, so the two cards keep one height.
+                    Row(Modifier.height(24.dp), verticalAlignment = Alignment.CenterVertically) {
                         SyncBar(restFraction, barColor, Modifier.weight(1f))
                         Spacer(Modifier.width(12.dp))
                         Text(count ?: "", style = MaterialTheme.typography.bodySmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1548,11 +1550,11 @@ private fun JobCard(
                         RunHistory(history, RunHistoryStyle.of(data.settings.runHistoryStyle), barColor,
                             pluralStringResource(R.plurals.stat_history, history.size, history.size, history.count { !it.ok }))
                     }
-                } else if (report != null && !statsShown && !report.ok) {
-                    // A run that failed says why, in a line.
+                } else if (report != null && !statsShown) {
+                    // Without the figures (the new look off, or a run that failed): the run in a sentence.
                     Spacer(Modifier.height(4.dp))
                     Text(Notifications.summary(ctx, report), style = MaterialTheme.typography.bodySmall,
-                        color = if (report.netError != null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                        color = if (report.ok || report.netError != null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -1683,7 +1685,7 @@ private fun RunFigures(
 private fun GroupTargets(group: GroupCard, ink: Color?) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         group.status.members.drop(1).take(4).forEach { m ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.height(24.dp), verticalAlignment = Alignment.CenterVertically) {
                 ServiceLogo(Providers.byId(m.provider), 24.dp)
                 Spacer(Modifier.width(10.dp))
                 Text(nwayMember(m.member) + " · " + m.member.playlist.playlistName, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))

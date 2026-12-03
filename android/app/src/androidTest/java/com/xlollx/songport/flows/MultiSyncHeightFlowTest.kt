@@ -203,7 +203,8 @@ class MultiSyncHeightFlowTest : FlowTest() {
             tap(more[i], "the group's menu")
             waitText(s(R.string.edit))
         }
-        fun menuItem(id: Int) = compose.onNode(androidx.compose.ui.test.hasClickAction() and hasText(s(id)))
+        // In the menu, not the cards' own Preview buttons.
+        fun menuItem(id: Int) = compose.onAllNodes(androidx.compose.ui.test.hasClickAction() and hasText(s(id)) and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.isDialog() or androidx.compose.ui.test.isPopup())).onFirst()
 
         // The menu open as the run starts: Edit and Preview go off.
         groupMenu()
