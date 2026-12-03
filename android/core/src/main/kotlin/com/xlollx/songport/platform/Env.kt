@@ -54,6 +54,9 @@ interface Env {
      */
     fun gamesSink(): com.xlollx.songport.sync.WantedFolder.Sink? = null
 
+    /** The Clone Hero / YARG songs folder of the settings, read only; null when none is chosen or it cannot be read. */
+    fun songsSource(): com.xlollx.songport.providers.CloneHeroProvider.Source? = null
+
     /** The engine runs on the user's server (Docker, Desktop), not on the phone: "no internet" is the server's. */
     val onServer: Boolean get() = false
 

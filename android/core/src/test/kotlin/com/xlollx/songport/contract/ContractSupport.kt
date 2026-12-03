@@ -149,6 +149,9 @@ class ContractEnv : Env {
             override fun delete(name: String) { files.remove(name) }
         }
     }
+    /** The Clone Hero songs folder; null = none chosen. */
+    var songs: com.xlollx.songport.providers.CloneHeroProvider.Source? = null
+    override fun songsSource() = songs
     /** The server this "device" coordinates with; none by default. */
     var coordinator: com.xlollx.songport.sync.TargetCoordinator? = null
     override val targetCoordinator get() = coordinator

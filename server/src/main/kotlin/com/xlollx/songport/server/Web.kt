@@ -704,6 +704,23 @@ $removals"""
                 store.updateSettings { it.copy(gamesFolder = folder) }
                 redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) "Saved: no folder." else "Saved: the playlists are written to $folder.")}")
             }
+            // Clone Hero / YARG: the folder of the server the songs are read from.
+            "clonehero-folder" -> {
+                if (provider !is com.xlollx.songport.providers.CloneHeroProvider) return redirect(r.ex, back)
+                if (!env.may(Permissions.FOLDERS)) return send(r.ex, 403, page("Not allowed", NOT_ALLOWED))
+                val folder = r.form["folder"].orEmpty().trim()
+                if (folder.isNotEmpty() && !java.io.File(folder).isDirectory) return redirect(r.ex, "$back?err=${q("$folder is not a folder here: create it (or mount it, with Docker) first.")}")
+                store.updateSettings { it.copy(cloneHeroFolder = folder) }
+                redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) "Saved: no folder." else "Saved: the songs are read from $folder.")}")
+            }
+            // Radio for Euro Truck Simulator 2 / American Truck Simulator: live_streams.sii into the games folder.
+            "truck-radio" -> {
+                if (provider !is com.xlollx.songport.providers.RadioProvider) return redirect(r.ex, back)
+                if (!env.may(Permissions.FOLDERS)) return send(r.ex, 403, page("Not allowed", NOT_ALLOWED))
+                val sink = env.gamesSink() ?: return redirect(r.ex, "$back?err=${q(env.text("games_folder_missing"))}")
+                val name = com.xlollx.songport.sync.TruckRadio.write(sink, store.data.settings.radioStations.values)
+                redirect(r.ex, "$back?${if (name == null) "err=${q(env.text("truck_radio_none"))}" else "ok=${q(env.text("truck_radio_done", name))}"}")
+            }
             "disconnect" -> { provider.disconnect(env); redirect(r.ex, "$back?ok=${q("Disconnected.")}") }
             // Every saved match to this service (#95: its library imported anew, the ids changed).
             // Spotify's own charts in the Charts source: turned on after the site's terms are shown, off, and the country.
@@ -870,6 +887,12 @@ $removals"""
             """<p class="muted">${h(env.text("games_folder_desc"))} ${if (edition == Html.Edition.DESKTOP) "" else "With Docker, mount a volume for it and write its path here. "}Leave it empty to stop.</p>""" +
             """<label>Folder</label><input type="text" name="folder" value="${h(env.store.data.settings.gamesFolder)}" placeholder="/lists"><p><button>Save</button></p></form>"""
 
+    /** Where the Clone Hero / YARG songs are read from: a folder of the server (with Docker, a mounted volume). */
+    private fun cloneHeroFolderCard(p: MusicProvider): String =
+        """<form method="post" action="/connectors/${q(p.id)}/clonehero-folder" class="card"><h3>${h(env.text("clonehero_folder_title"))}</h3>""" +
+            """<p class="muted">${h(env.text("clonehero_folder_desc"))} ${if (edition == Html.Edition.DESKTOP) "" else "With Docker, mount a volume for it and write its path here. "}Leave it empty to stop.</p>""" +
+            """<label>Folder</label><input type="text" name="folder" value="${h(env.store.data.settings.cloneHeroFolder)}" placeholder="/songs"><p><button>Save</button></p></form>"""
+
     private fun connectorPage(r: Req, p: MusicProvider) {
         val body = StringBuilder(notice(r))
         if (p is CookieConnector) body.append(if (p is YtmServerProvider) ytmNote() else webPlayerNote(p))
@@ -879,7 +902,10 @@ $removals"""
             if (p.experimental) body.append("""<p><span class="badge">experimental</span></p><p class="muted">${h(env.text("experimental_note"))}</p>""")
             else if (p.beta) body.append("""<p><span class="badge">preview</span></p>""")
             body.append("</div>")
-            if (p.category == com.xlollx.songport.providers.ServiceCatalog.Category.GAMES && env.may(Permissions.FOLDERS)) body.append(gamesFolderCard(p))
+            if (p is com.xlollx.songport.providers.CloneHeroProvider) { if (env.may(Permissions.FOLDERS)) body.append(cloneHeroFolderCard(p)) }
+            else if ((p.category == com.xlollx.songport.providers.ServiceCatalog.Category.GAMES || p is com.xlollx.songport.providers.RadioProvider) && env.may(Permissions.FOLDERS)) body.append(gamesFolderCard(p))
+            if (p is com.xlollx.songport.providers.RadioProvider && env.may(Permissions.FOLDERS)) body.append(
+                """<form method="post" action="/connectors/${q(p.id)}/truck-radio" class="card"><h3>${h(env.text("truck_radio_title"))}</h3><p class="muted">${h(env.text("truck_radio_desc"))}</p><p><button>${h(env.text("truck_radio_button"))}</button></p></form>""")
         }
         when {
             p is LocalFilesProvider -> body.append(fileList(r.query["sample"].orEmpty(), all = r.query["all"] == "1"))

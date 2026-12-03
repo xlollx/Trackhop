@@ -244,3 +244,55 @@ class BeatSaberContractTest : ContractTest() {
         noMoreRequests()
     }
 }
+
+/** Clone Hero / YARG songs folder as a source, and the truck games' live_streams.sii; from small fixture folders. */
+class CloneHeroAndTruckTest : ContractTest() {
+    private fun songs(root: java.io.File, dir: String, ini: String) {
+        val d = java.io.File(root, dir).apply { mkdirs() }
+        java.io.File(d, "song.ini").writeText(ini)
+    }
+
+    @Test fun songsFolderBecomesAllAndSetlistPlaylists() = runBlocking {
+        val root = java.nio.file.Files.createTempDirectory("ch").toFile()
+        try {
+            songs(root, "Rock Pack/A - One", "﻿[Song]\nname = One\nartist = <b>Band A</b>\nalbum = First\nyear = 2001\nsong_length = 180500\n")
+            songs(root, "Rock Pack/B - Two", "[song]\nName=Two\nArtist=Band B\n")
+            songs(root, "Loose", "[song]\nname = Three\nartist = C\n")
+            songs(root, "Broken", "[song]\nartist = nobody\n")
+            val ch = com.xlollx.songport.providers.CloneHeroProvider()
+            assertEquals(ServiceCatalog.Category.GAMES, ch.category)
+            try { ch.playlists(env); fail() } catch (e: ProviderException) { assertEquals("clonehero_folder_missing", e.message) }
+            (env as ContractEnv).songs = com.xlollx.songport.providers.CloneHeroProvider.fromDir(root)
+            val lists = ch.playlists(env)
+            assertEquals(listOf("Clone Hero songs" to 3, "Rock Pack" to 2), lists.map { it.name to it.trackCount })
+            val all = ch.tracks(env, "all")
+            val one = all.first { it.title == "One" }
+            assertEquals(listOf("Band A"), one.artists); assertEquals("First", one.album); assertEquals(180500L, one.durationMs)
+            assertEquals(setOf("One", "Two"), ch.tracks(env, "set:Rock Pack").map { it.title }.toSet())
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun liveStreamsSiiIsWrittenAndNeverOverwritten() {
+        val st = listOf(
+            com.xlollx.songport.model.RadioStation("Radio \"One\" | Rock", "http://a.example/live"),
+            com.xlollx.songport.model.RadioStation("Two", "http://b.example/s.mp3"),
+            com.xlollx.songport.model.RadioStation("No stream", ""),
+        )
+        assertEquals(
+            "SiiNunit\n{\nlive_stream_def : _nameless.1c0.7e55 {\n stream_data: 2\n" +
+                " stream_data[0]: \"http://a.example/live|Radio One Rock|Various||128|0\"\n" +
+                " stream_data[1]: \"http://b.example/s.mp3|Two|Various||128|0\"\n}\n}\n",
+            com.xlollx.songport.sync.TruckRadio.sii(st),
+        )
+        val files = mutableMapOf("live_streams.sii" to "mine".toByteArray())
+        val sink = object : com.xlollx.songport.sync.WantedFolder.Sink {
+            override fun names() = files.keys.toSet()
+            override fun write(name: String, mime: String, bytes: ByteArray) { files[name] = bytes }
+            override fun delete(name: String) { files.remove(name) }
+        }
+        assertEquals("live_streams (2).sii", com.xlollx.songport.sync.TruckRadio.write(sink, st))
+        assertEquals("live_streams (3).sii", com.xlollx.songport.sync.TruckRadio.write(sink, st))
+        assertEquals("mine", String(files["live_streams.sii"]!!))
+        assertEquals(null, com.xlollx.songport.sync.TruckRadio.write(sink, emptyList()))
+    }
+}

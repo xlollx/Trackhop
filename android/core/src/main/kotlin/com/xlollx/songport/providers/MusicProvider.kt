@@ -614,6 +614,7 @@ object Providers {
         // Games: official or public read-only APIs, so in every build (2.3).
         Factory(OsuProvider.SERVICE) { OsuProvider(it) },
         Factory(BeatSaberProvider.SERVICE) { BeatSaberProvider(it) },
+        Factory(CloneHeroProvider.SERVICE) { CloneHeroProvider(it) },
         Factory(KkboxProvider.SERVICE) { KkboxProvider(it) },
         Factory(com.xlollx.songport.sync.RadioConnectors.SERVICE) { RadioProvider(it) },
     )

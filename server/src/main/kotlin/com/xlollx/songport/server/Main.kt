@@ -89,6 +89,7 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         Factory(ListenBrainzProvider.SERVICE) { ListenBrainzProvider(it) },
         Factory(com.xlollx.songport.providers.OsuProvider.SERVICE) { com.xlollx.songport.providers.OsuProvider(it) },
         Factory(com.xlollx.songport.providers.BeatSaberProvider.SERVICE) { com.xlollx.songport.providers.BeatSaberProvider(it) },
+        Factory(com.xlollx.songport.providers.CloneHeroProvider.SERVICE) { com.xlollx.songport.providers.CloneHeroProvider(it) },
         Factory(KkboxProvider.SERVICE) { KkboxProvider(it) },
         // A radio station, one connector per station (2.2): titles the station sends, so on every build.
         Factory(com.xlollx.songport.sync.RadioConnectors.SERVICE) { com.xlollx.songport.providers.RadioProvider(it) },

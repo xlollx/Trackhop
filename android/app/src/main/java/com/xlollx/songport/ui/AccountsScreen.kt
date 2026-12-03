@@ -653,7 +653,9 @@ private fun ProviderCard(
                 Spacer(Modifier.height(8.dp))
                 PageNote(stringResource(if (p.experimental) R.string.experimental_note else if (p.alpha) R.string.alpha_note else R.string.beta_note))
             }
-            if (p.category == com.xlollx.songport.providers.ServiceCatalog.Category.GAMES) GamesFolderSection()
+            if (p is com.xlollx.songport.providers.CloneHeroProvider) CloneHeroFolderSection()
+            else if (p.category == com.xlollx.songport.providers.ServiceCatalog.Category.GAMES) GamesFolderSection()
+            if (p is com.xlollx.songport.providers.RadioProvider) TruckRadioSection()
             if (p.usesOwnCredentials(ctx)) {
                 Spacer(Modifier.height(8.dp))
                 // A tap opens the key's screen (the same as the menu's change-key entry): it looks like a row to tap.
@@ -1160,4 +1162,48 @@ private fun GamesFolderSection() {
     }
     lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
     if (folder.isNotBlank()) TextButton(onClick = { store.updateSettings { it.copy(gamesFolder = "") } }) { Text(stringResource(R.string.games_folder_stop)) }
+}
+
+/** The Clone Hero / YARG songs folder, picked once with the system's picker; only read. */
+@Composable
+private fun CloneHeroFolderSection() {
+    val ctx = LocalContext.current
+    val store = remember { com.xlollx.songport.data.Store.get(ctx) }
+    val folder = store.state.collectAsState().value.settings.cloneHeroFolder
+    val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            store.updateSettings { it.copy(cloneHeroFolder = uri.toString()) }
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    Text(stringResource(R.string.clonehero_folder_title), style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.clonehero_folder_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            if (folder.isBlank()) stringResource(R.string.wanted_folder_none) else com.xlollx.songport.sync.BackupExport.folderLabel(folder),
+            style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = { pick.launch(null) }) { Text(stringResource(R.string.wanted_folder_pick)) }
+    }
+    if (folder.isNotBlank()) TextButton(onClick = { store.updateSettings { it.copy(cloneHeroFolder = "") } }) { Text(stringResource(R.string.games_folder_stop)) }
+}
+
+/** The stations of the radio connectors as live_streams.sii for Euro Truck Simulator 2 and American Truck Simulator, into the games folder. */
+@Composable
+private fun TruckRadioSection() {
+    val ctx = LocalContext.current
+    val store = remember { com.xlollx.songport.data.Store.get(ctx) }
+    var said by remember { mutableStateOf("") }
+    GamesFolderSection()
+    Spacer(Modifier.height(8.dp))
+    Text(stringResource(R.string.truck_radio_title), style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.truck_radio_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    TextButton(onClick = {
+        val sink = ctx.env.gamesSink()
+        said = if (sink == null) ctx.getString(R.string.games_folder_missing)
+        else com.xlollx.songport.sync.TruckRadio.write(sink, store.data.settings.radioStations.values)
+            ?.let { ctx.getString(R.string.truck_radio_done, it) } ?: ctx.getString(R.string.truck_radio_none)
+    }) { Text(stringResource(R.string.truck_radio_button)) }
+    if (said.isNotEmpty()) Text(said, style = MaterialTheme.typography.bodySmall)
 }

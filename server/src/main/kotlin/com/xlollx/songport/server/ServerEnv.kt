@@ -74,6 +74,11 @@ class ServerEnv(
         store.data.settings.gamesFolder.trim().takeIf { it.isNotEmpty() && may(Permissions.FOLDERS) && WantedFolderServer.folderProblem(it) == null }
             ?.let { WantedFolderServer.DirSink(java.io.File(it)) }
 
+    /** The Clone Hero / YARG songs folder: a folder of the server, read only, where folders are allowed to this user. */
+    override fun songsSource(): com.xlollx.songport.providers.CloneHeroProvider.Source? =
+        store.data.settings.cloneHeroFolder.trim().takeIf { it.isNotEmpty() && may(Permissions.FOLDERS) && java.io.File(it).isDirectory }
+            ?.let { com.xlollx.songport.providers.CloneHeroProvider.fromDir(java.io.File(it)) }
+
     /** "No internet" here is the server's own connection: the reports say so. */
     override val onServer: Boolean get() = true
 

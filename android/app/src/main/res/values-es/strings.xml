@@ -4132,4 +4132,13 @@
     <string name="blacklist_artist">Poner al artista en la lista de bloqueo</string>
     <string name="blacklist_added">%1$s: añadido a la lista de bloqueo</string>
     <string name="blacklist_skipped">En la lista de bloqueo: no se añade</string>
+    <string name="provider_note_clonehero">Canciones de Clone Hero y YARG: se lee tu carpeta de canciones (nombre, artista, álbum y duración de cada song.ini) como la lista \"Clone Hero songs\" y una por carpeta de setlist, para sincronizar con un servicio de streaming. Solo lectura; no se tocan charts ni audio.</string>
+    <string name="clonehero_folder_title">Carpeta de canciones</string>
+    <string name="clonehero_folder_desc">Elige la carpeta con tus canciones de Clone Hero o YARG (cada canción una carpeta con song.ini). Solo se lee.</string>
+    <string name="clonehero_folder_missing">No hay carpeta de canciones o ya no se puede leer. Elígela en la página de la cuenta de Clone Hero.</string>
+    <string name="truck_radio_title">Radio para juegos de camiones</string>
+    <string name="truck_radio_desc">Escribe tus emisoras de Trackhop como live_streams.sii en la carpeta de juegos, para Euro Truck Simulator 2 y American Truck Simulator (cópialo a Documents/Euro Truck Simulator 2 o American Truck Simulator). Los juegos solo reproducen streams http. Un archivo existente nunca se sobrescribe.</string>
+    <string name="truck_radio_button">Escribir live_streams.sii</string>
+    <string name="truck_radio_done">Escrito: %1$s</string>
+    <string name="truck_radio_none">No hay emisoras que escribir: añade una radio primero.</string>
 </resources>

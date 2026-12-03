@@ -1,6 +1,6 @@
 ---
 bridge: false
-title: Game songs to a playlist (osu!, Beat Saber)
+title: Game songs to a playlist (osu!, Beat Saber, Clone Hero)
 description: Turn the songs of your osu! favourites and most played, or of your Beat Saber plays on ScoreSaber and BeatLeader, into a playlist on Spotify, YouTube Music, Apple Music, TIDAL, Deezer or your own server, or any playlist into a Beat Saber .bplist or an osu! collection, with Trackhop. Official or public APIs, nothing downloaded.
 ---
 
@@ -81,10 +81,28 @@ and a file Trackhop did not make is never overwritten: its name gets "(2)".
 Both are preview. The songs of a playlist already made are read back from what Trackhop remembers,
 not from the files.
 
+## Clone Hero and YARG songs (preview)
+
+A **source** only. Add **Clone Hero** under *Games* and pick your songs folder once (on the phone
+the system's folder picker, on [Docker](docker) or [Desktop](desktop) a folder of the server, with
+Docker a mounted volume). Trackhop reads each `song.ini` below it (name, artist, album, song_length)
+and makes the playlist **Clone Hero songs**, plus one per folder of the first level (a setlist), to
+sync to a streaming service. Charts and audio are never touched, and the folder is never written to.
+A song with no `name` is skipped; rich-text tags such as `<color=...>` are dropped.
+
+## Radio for Euro Truck Simulator 2 and American Truck Simulator
+
+These games read internet radio from `live_streams.sii`. On the page of a **Radio** connector
+(Accounts on the phone, the connector's page on the server) pick the games folder, then
+**Write live_streams.sii**: your Trackhop radio stations are written as
+`stream_data[n]: "URL|Name|Genre|Language|Bitrate|Favorite"` entries. Copy the file to
+`Documents/Euro Truck Simulator 2/` or `Documents/American Truck Simulator/`. An existing file is
+never overwritten: the new one is `live_streams (2).sii`. The games play **http** streams only
+(not https). Music itself cannot be synced to these games: they play local audio files.
+
 ## Not (yet) done
 
-- **Clone Hero and YARG setlists**: a Clone Hero setlist is a binary file of hashes of the chart
-  files, which needs a scan of your local charts; not part of this release.
+- **Clone Hero and YARG setlist files** (`.setlist`, a binary file of chart hashes): not written.
 - A link to the map on **BeatSaver** for a song read from ScoreSaber: it only gives the map's hash.
 - osu!'s own `.osdb` (Collection Manager's format) and writing straight into your `collection.db`.
 - Fortnite Festival, game radios and soundtracks: planned separately.

@@ -53,6 +53,12 @@ class AndroidEnv private constructor(val context: Context) : Env {
         store.data.settings.gamesFolder.takeIf { it.isNotBlank() && com.xlollx.songport.sync.WantedFolderExport.problem(context, it) == null }
             ?.let { com.xlollx.songport.sync.WantedFolderExport.sink(context, Uri.parse(it)) }
 
+    /** The Clone Hero / YARG songs folder (Account card of Clone Hero): the picker's tree, read only. */
+    override fun songsSource(): com.xlollx.songport.providers.CloneHeroProvider.Source? =
+        store.data.settings.cloneHeroFolder.takeIf { it.isNotBlank() }?.let { Uri.parse(it) }
+            ?.takeIf { t -> context.contentResolver.persistedUriPermissions.any { it.uri == t && it.isReadPermission } }
+            ?.let { com.xlollx.songport.sync.CloneHeroSaf(context, it) }
+
     override fun startAuth(provider: MusicProvider, mode: AuthMode) {
         when (mode) {
             AuthMode.BROWSER -> AuthFlow.startBrowserFlow(context, provider)

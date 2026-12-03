@@ -49,6 +49,7 @@ fun installConnectors() = Providers.install(
         // Games (2.3): osu!'s official API and the public ScoreSaber/BeatLeader APIs, so in every build.
         Factory(OsuProvider.SERVICE) { OsuProvider(it) },
         Factory(BeatSaberProvider.SERVICE) { BeatSaberProvider(it) },
+        Factory(CloneHeroProvider.SERVICE) { CloneHeroProvider(it) },
         Factory(KkboxProvider.SERVICE) { KkboxProvider(it) },
         // A radio station, one connector per station (2.2): titles the station sends, so in every build.
         Factory(com.xlollx.songport.sync.RadioConnectors.SERVICE) { RadioProvider(it) },
