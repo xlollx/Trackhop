@@ -150,6 +150,7 @@ object Api {
         // Keeps every track ever seen: nothing is removed from the target, new tracks are added at the end.
         put("archive", j.archive)
         // Copies the source's star ratings (an iTunes library's, kept in a playlist file) to the target.
+        put("copyCover", j.copyCover)
         put("copyRatings", j.copyRatings)
         // With copyRatings: a song nobody rated takes the stars iTunes derived from its album (#80).
         put("copyComputedRatings", j.copyComputedRatings)

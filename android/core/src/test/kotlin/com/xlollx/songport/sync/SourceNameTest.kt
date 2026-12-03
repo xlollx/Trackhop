@@ -175,4 +175,24 @@ class SourceNameTest {
             assertEquals(1, env.logs.count { it.contains("cover not set") })
         } finally { web.shutdown() }
     }
+
+    @Test fun withTheCoverOptionOffNothingIsCopied() = runBlocking {
+        val web = okhttp3.mockwebserver.MockWebServer()
+        web.start()
+        try {
+            repeat(2) { web.enqueue(okhttp3.mockwebserver.MockResponse().setBody("jpeg-bytes")) }
+            env.shrink = { it }
+            dst.takesCovers = true
+            dst.catalogue += Track(id = "da", title = "Alpha", artists = listOf("Band"), durationMs = 200_000)
+            src.coverUrls["p"] = web.url("/a.jpg").toString()
+            val j = SyncJob(id = "job-off", name = "Off", source = PlaylistRef("msrc", "p", "daylist"), target = PlaylistRef("mdst", null, ""), copyCover = false)
+                .also { env.store.upsertJob(it) }
+            engine.run(j)
+            assertTrue(dst.covers.isEmpty())
+            src.coverUrls["p"] = web.url("/b.jpg").toString()
+            engine.run(env.store.job(j.id)!!)
+            assertTrue(dst.covers.isEmpty())
+            assertEquals(0, web.requestCount)
+        } finally { web.shutdown() }
+    }
 }

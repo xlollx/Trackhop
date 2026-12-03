@@ -3616,6 +3616,8 @@
     <string name="card_compat_your_name">Tu nombre</string>
     <string name="card_compat_their_name">Su nombre</string>
     <string name="card_compat_names_note">Opcional. Los nombres se quedan en este teléfono: solo aparecen en la imagen.</string>
+    <string name="editor_copy_cover">Copiar la portada</string>
+    <string name="editor_copy_cover_desc">La imagen de la playlist de origen se pone en %1$s al crear la playlist y cuando el origen la cambia.</string>
     <string name="editor_copy_ratings">Copiar valoraciones con estrellas</string>
     <string name="editor_copy_ratings_desc">Las canciones y los álbumes valorados en iTunes reciben las mismas estrellas en %1$s. Los que no tienen valoración se quedan como están.</string>
     <string name="editor_copy_computed_ratings">Copiar también las estrellas derivadas del álbum</string>

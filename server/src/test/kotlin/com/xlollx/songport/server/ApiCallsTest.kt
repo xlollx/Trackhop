@@ -611,6 +611,14 @@ class ApiCallsTest {
         assertTrue(env.store.job(id)!!.copyRatings)
     }
 
+    @Test fun copyCoverIsOnUnlessTurnedOff() {
+        val made = call("POST", "syncs", """{"source":{"service":"csv","playlist":"In"},"target":{"service":"csv","playlist":"Out"}}""")
+        val id = made.obj.s("id")!!
+        assertEquals("true", made.obj.s("copyCover"))
+        assertEquals("false", call("PATCH", "syncs/$id", """{"copyCover":false}""").obj.s("copyCover"))
+        assertFalse(env.store.job(id)!!.copyCover)
+    }
+
     // #103: the last run's not found searched again on the next run, as the app's "Retry the N".
     @Test fun aRunCanSearchTheLastNotFoundAgain() {
         env.store.upsertJob(SyncJob("nf", "Not found", PlaylistRef("csv", "In", "In"), PlaylistRef("subsonic", "p", "p")))

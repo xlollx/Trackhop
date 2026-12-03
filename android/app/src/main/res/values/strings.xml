@@ -3628,6 +3628,8 @@
     <string name="card_compat_your_name">Your name</string>
     <string name="card_compat_their_name">Their name</string>
     <string name="card_compat_names_note">Optional. The names stay on this phone: they only go on the picture.</string>
+    <string name="editor_copy_cover">Copy the cover</string>
+    <string name="editor_copy_cover_desc">The source playlist\'s picture is put on %1$s, when the sync makes the playlist and when the source changes it.</string>
     <string name="editor_copy_ratings">Copy star ratings</string>
     <string name="editor_copy_ratings_desc">Songs and albums rated in iTunes get the same stars on %1$s. Unrated ones are left as they are.</string>
     <string name="editor_copy_computed_ratings">Copy album-derived stars too</string>

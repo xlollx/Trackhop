@@ -3608,6 +3608,8 @@
     <string name="card_compat_your_name">Dein Name</string>
     <string name="card_compat_their_name">Name der anderen Person</string>
     <string name="card_compat_names_note">Optional. Die Namen bleiben auf diesem Handy: Sie erscheinen nur auf dem Bild.</string>
+    <string name="editor_copy_cover">Cover übernehmen</string>
+    <string name="editor_copy_cover_desc">Das Bild der Quell-Playlist wird auf %1$s gesetzt, wenn die Sync die Playlist anlegt und wenn die Quelle es ändert.</string>
     <string name="editor_copy_ratings">Sternbewertungen übernehmen</string>
     <string name="editor_copy_ratings_desc">In iTunes bewertete Songs und Alben erhalten auf %1$s dieselben Sterne. Nicht bewertete bleiben, wie sie sind.</string>
     <string name="editor_copy_computed_ratings">Auch vom Album abgeleitete Sterne kopieren</string>

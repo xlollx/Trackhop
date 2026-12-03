@@ -3616,6 +3616,8 @@
     <string name="card_compat_your_name">Ton prénom</string>
     <string name="card_compat_their_name">Son prénom</string>
     <string name="card_compat_names_note">Facultatif. Les prénoms restent sur ce téléphone : ils n\'apparaissent que sur l\'image.</string>
+    <string name="editor_copy_cover">Copier la pochette</string>
+    <string name="editor_copy_cover_desc">L’image de la playlist source est mise sur %1$s à la création de la playlist et quand la source la change.</string>
     <string name="editor_copy_ratings">Copier les notes par étoiles</string>
     <string name="editor_copy_ratings_desc">Les titres et albums notés dans iTunes reçoivent les mêmes étoiles sur %1$s. Ceux sans note restent tels quels.</string>
     <string name="editor_copy_computed_ratings">Copier aussi les étoiles déduites de l’album</string>
