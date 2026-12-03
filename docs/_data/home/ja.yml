@@ -104,7 +104,7 @@ why_rows:
   - [個人サーバー, 対応, ほとんど非対応]
   - [ソースコード, "公開（AGPL-3.0-only）", 非公開]
 also_title: パソコンや NAS でも
-also_intro: "スマホなしで試したい、あるいは常時起動のマシンで同期を回し続けたい？ 同じエンジンがパソコンでもサーバーでも動き、Web ページからサービスの接続や同期の作成ができます。どちらも<strong>ベータ</strong>です：普段使いには十分ですがまだ新しいので、設定のコピーを取っておき、不具合があれば教えてください。"
+also_intro: "スマホなしで試したい、あるいは常時起動のマシンで同期を回し続けたい？ 同じエンジンがパソコンでもサーバーでも動き、Web ページからサービスの接続や同期の作成ができます。"
 desktop_intro: 'Windows・macOS・Linux 用の <strong>Trackhop Desktop</strong>：普通のアプリと同じようにインストールでき、Docker も Java も管理者権限も不要。時計の横に常駐し、パソコンが起動している間スケジュール同期を実行します。バージョン %V%（<a href="https://github.com/xlollx/Trackhop/releases/tag/server-v%V%">変更内容</a>）。'
 dl_windows: Windows インストーラー
 dl_windows_zip: Windows、インストール不要（.zip）
