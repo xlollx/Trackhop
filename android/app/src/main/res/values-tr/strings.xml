@@ -3575,6 +3575,8 @@
     <string name="nway_choose_source">Kaynağı seç</string>
     <string name="nway_add_target">Hedef ekle</string>
     <string name="nway_source_reaches">Kaynakta değiştirdiğin her şey tüm hedeflere ulaşır.</string>
+    <string name="nway_all_main">Hepsi ana</string>
+    <string name="nway_all_main_desc">Her çalma listesi ana olur: eklemelerini ve kaldırmalarını diğerlerinin hepsine gönderir.</string>
     <string name="nway_mode_exact_desc">Her zaman kaynakla aynı: buradaki fazla şarkılar kaldırılır.</string>
     <string name="nway_mode_keep_desc">Buraya eklediğin şarkılar burada kalır, başka yere gitmez.</string>
     <string name="nway_mode_two_way_desc">Burada eklediğin veya kaldırdığın her şey kaynağa ve diğer tüm hedeflere ulaşır.</string>

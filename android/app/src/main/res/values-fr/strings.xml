@@ -3585,6 +3585,8 @@
     <string name="nway_choose_source">Choisir la source</string>
     <string name="nway_add_target">Ajouter une cible</string>
     <string name="nway_source_reaches">Ce que tu changes dans la source arrive dans chaque cible.</string>
+    <string name="nway_all_main">Toutes principales</string>
+    <string name="nway_all_main_desc">Toutes les playlists sont principales : chacune envoie ses ajouts et ses suppressions à toutes les autres.</string>
     <string name="nway_mode_exact_desc">Toujours identique à la source : les titres en plus ici sont retirés.</string>
     <string name="nway_mode_keep_desc">Les titres que tu ajoutes ici restent ici et ne vont nulle part ailleurs.</string>
     <string name="nway_mode_two_way_desc">Ce que tu ajoutes ou retires ici arrive dans la source et dans toutes les autres cibles.</string>

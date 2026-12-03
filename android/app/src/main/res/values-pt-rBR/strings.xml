@@ -3585,6 +3585,8 @@
     <string name="nway_choose_source">Escolher a origem</string>
     <string name="nway_add_target">Adicionar um destino</string>
     <string name="nway_source_reaches">O que você muda na origem chega a todos os destinos.</string>
+    <string name="nway_all_main">Todas principais</string>
+    <string name="nway_all_main_desc">Todas as playlists são principais: cada uma envia suas adições e remoções para todas as outras.</string>
     <string name="nway_mode_exact_desc">Sempre igual à origem: as músicas a mais aqui são removidas.</string>
     <string name="nway_mode_keep_desc">As músicas que você adiciona aqui ficam aqui e não vão para nenhum outro lugar.</string>
     <string name="nway_mode_two_way_desc">O que você adiciona ou remove aqui chega à origem e a todos os outros destinos.</string>
