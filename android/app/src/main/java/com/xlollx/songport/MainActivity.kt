@@ -416,6 +416,8 @@ class MainActivity : ComponentActivity() {
         fun openOutside(ctx: android.content.Context, r: NotifRoute) {
             val u = r.link
             when {
+                // The GitHub build's own update screen (download, check, install) before the browser.
+                r.update && com.xlollx.songport.update.AppUpdates.selfInstall -> com.xlollx.songport.update.AppUpdates.open(ctx)
                 r.update && u != null && u.startsWith("$RELEASES_PREFIX/") -> runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(u))) }
                 r.update -> com.xlollx.songport.update.AppUpdates.open(ctx)
                 u != null && (u.startsWith("https://") || u.startsWith("http://")) -> runCatching {

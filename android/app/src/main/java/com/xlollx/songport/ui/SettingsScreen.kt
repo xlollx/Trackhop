@@ -632,6 +632,14 @@ fun SettingsScreen(
                     com.xlollx.songport.update.AppUpdates.setEnabled(ctx, v); com.xlollx.songport.sync.Scheduler.applyUpdateCheck(ctx)
                     if (v) updatesScope.launch { com.xlollx.songport.update.AppUpdates.check(ctx, force = true) }
                 }
+                // The GitHub build installs the checked update itself (Wi-Fi, charging, never during a sync).
+                com.xlollx.songport.update.AppUpdates.autoInstallTexts(ctx)?.let { (title, summary) ->
+                    var auto by remember { mutableStateOf(com.xlollx.songport.update.AppUpdates.autoInstall(ctx)) }
+                    PrefSwitch(Icons.Filled.Upgrade, title, summary, auto && updates && updater == null, enabled = updates && updater == null) { v ->
+                        auto = v
+                        com.xlollx.songport.update.AppUpdates.setAutoInstall(ctx, v)
+                    }
+                }
             }
             // The newest release's highlights, the sheet shown once after the update.
             PrefRow(Icons.Filled.NewReleases, stringResource(R.string.whats_new_row), stringResource(R.string.whats_new_row_summary, WhatsNew.newestVersion), onClick = onWhatsNew)

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The self-update of the full (GitHub) build only. -->
+<resources>
+    <string name="self_update_install">업데이트 설치</string>
+    <string name="self_update_working">업데이트를 다운로드하고 확인하는 중…</string>
+    <string name="self_update_permission">처음에는 Android가 Trackhop의 앱 설치를 허용할지 묻습니다. “이 출처 허용”을 켠 뒤 여기로 돌아오세요. Trackhop은 GitHub 릴리스이고 자체 서명이 있는지 확인한 뒤 자신의 업데이트만 설치합니다.</string>
+    <string name="self_update_allow">설정 열기</string>
+    <string name="self_update_failed">업데이트를 다운로드하거나 설치하지 못했습니다. 나중에 다시 시도하거나 릴리스 페이지에서 받으세요.</string>
+    <string name="self_update_refused">설치하지 않음: 다운로드한 파일이 릴리스와 일치하지 않거나 이 Trackhop과 같은 서명이 아닙니다. 아무것도 변경되지 않았습니다.</string>
+    <string name="self_update_page">릴리스 페이지</string>
+    <string name="settings_update_auto">업데이트 자동 설치</string>
+    <string name="settings_update_auto_summary">켜기 전까지는 꺼져 있습니다. 출시 후 3일이 지난 새 버전을 Wi-Fi에 연결되어 충전 중이고 Trackhop이 닫혀 있을 때 설치하며, 동기화 중에는 하지 않습니다. 첫 업데이트는 설치 버튼으로 설치합니다.</string>
+    <string name="self_update_rotated">이 버전은 새 Trackhop 키로 서명되어 여기서 설치하지 않습니다. 릴리스 페이지에서 한 번 설치하세요.</string>
+    <string name="self_update_metered">모바일 데이터 사용 중: 다운로드 크기는 약 %1$d MB입니다.</string>
+</resources>

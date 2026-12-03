@@ -20,6 +20,11 @@ object AppUpdates {
     fun shareUrl(ctx: Context) = "https://trackhop.org"
 
     fun enabled(ctx: Context): Boolean = true
+    /** Never installs anything itself: the store does. */
+    const val selfInstall = false
+    fun autoInstallTexts(ctx: Context): Pair<String, String>? = null
+    fun autoInstall(ctx: Context): Boolean = false
+    fun setAutoInstall(ctx: Context, on: Boolean) = Unit
     fun setEnabled(ctx: Context, on: Boolean) = Unit
     fun handledElsewhere(ctx: Context): Boolean = true
     fun updatedBy(ctx: Context): String? = "AppGallery"

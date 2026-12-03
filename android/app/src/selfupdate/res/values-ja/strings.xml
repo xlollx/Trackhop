@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The self-update of the full (GitHub) build only. -->
+<resources>
+    <string name="self_update_install">アップデートをインストール</string>
+    <string name="self_update_working">アップデートをダウンロードして確認しています…</string>
+    <string name="self_update_permission">初回は、Trackhop にアプリのインストールを許可するよう Android が求めます。「この提供元のアプリを許可」をオンにして、ここに戻ってください。Trackhop がインストールするのは自分のアップデートだけで、GitHub のリリースであることと署名を確認してから行います。</string>
+    <string name="self_update_allow">設定を開く</string>
+    <string name="self_update_failed">アップデートをダウンロードまたはインストールできませんでした。後でもう一度試すか、リリースページから入手してください。</string>
+    <string name="self_update_refused">インストールしませんでした：ダウンロードしたファイルがリリースと一致しないか、この Trackhop と同じ署名ではありません。何も変更されていません。</string>
+    <string name="self_update_page">リリースページ</string>
+    <string name="settings_update_auto">アップデートを自動でインストール</string>
+    <string name="settings_update_auto_summary">オンにするまでオフです。公開から 3 日たった新しいバージョンを、Wi-Fi 接続中かつ充電中で Trackhop を閉じているときにインストールします。同期中には行いません。最初のアップデートは「インストール」で行います。</string>
+    <string name="self_update_rotated">このバージョンは Trackhop の新しい鍵で署名されているため、ここからはインストールしません。リリースページから一度インストールしてください。</string>
+    <string name="self_update_metered">モバイルデータ通信中です。ダウンロードは約 %1$d MB です。</string>
+</resources>
