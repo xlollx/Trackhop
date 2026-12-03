@@ -175,6 +175,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
         rest == listOf("settings") && (method == "PATCH" || method == "PUT") -> {
             val b = body() ?: return true.also { badJson() }
             b.text("theme")?.let { t -> if (Theme.ALL.none { it.first == t }) return true.also { error(400, "\"theme\" is one of ${Theme.ALL.joinToString(", ") { it.first }}.") } }
+            b.text("style")?.let { t -> if (Look.STYLES.none { it.first == t }) return true.also { error(400, "\"style\" is one of ${Look.STYLES.joinToString(", ") { it.first }}.") } }
             val schedule = b.text("backupSchedule")?.uppercase()?.let { s ->
                 Schedule.entries.firstOrNull { it.name == s && it in listOf(Schedule.MANUAL, Schedule.DAILY, Schedule.WEEKLY) }
                     ?: return true.also { error(400, "\"backupSchedule\" is manual, daily or weekly.") }
@@ -200,6 +201,8 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val updates = b.flag("updatesCheck")
             if (updates != null && !seesUpdates()) return true.also { error(403, "The update check is the admin's.") }
             b.text("theme")?.let { Theme.set(env, it) }
+            if (b.containsKey("style") || b.containsKey("texture") || b.containsKey("fillCards"))
+                Look.set(env, b.text("style") ?: Look.style(env), b.flag("texture") ?: Look.texture(env), b.flag("fillCards") ?: Look.fill(env))
             val isrc = b.flag("isrcLookup")
             env.store.updateSettings { s ->
                 s.copy(
@@ -470,6 +473,7 @@ private fun Web.webhookJson() = buildJsonObject {
 private fun Web.settingsJson() = buildJsonObject {
     val s = env.store.data.settings
     put("theme", Theme.of(env))
+    put("style", Look.style(env)); put("texture", Look.texture(env)); put("fillCards", Look.fill(env))
     put("backupSchedule", s.backupSchedule.name.lowercase())
     if (env.may(Permissions.FOLDERS)) {
         put("backupFolder", s.backupFolder)
