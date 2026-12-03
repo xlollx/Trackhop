@@ -157,7 +157,11 @@ class CardsFlowTest : FlowTest() {
         val song = expected.common.first().a
         waitText("${expected.score}%", ms = 30_000)
         waitText(song.title, ms = 30_000)
-        compose.onAllNodes(androidx.compose.ui.test.hasText(song.title)).onFirst().performScrollTo().performTouchInput { longClick() }
+        val row = compose.onAllNodes(androidx.compose.ui.test.hasText(song.title)).onFirst()
+        row.performScrollTo()
+        // Clear of the glass bottom bar: a press under it would be a tap on its tab.
+        clearOfBottomBar(row)
+        row.performTouchInput { longClick() }
         try { waitText(s(R.string.blacklist_track), ms = 5_000) } catch (e: Throwable) { throw AssertionError("no menu after the long-press: ${screenTexts().take(40)}", e) }
         click(s(R.string.blacklist_track))
         val entry = com.xlollx.songport.sync.Blocklist.entryFor(song, artistOnly = false)!!.toString()
