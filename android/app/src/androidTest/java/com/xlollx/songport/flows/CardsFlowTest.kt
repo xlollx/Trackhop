@@ -158,6 +158,7 @@ class CardsFlowTest : FlowTest() {
         waitText("${expected.score}%", ms = 30_000)
         waitText(song.title, ms = 30_000)
         compose.onAllNodes(androidx.compose.ui.test.hasText(song.title)).onFirst().performScrollTo().performTouchInput { longClick() }
+        try { waitText(s(R.string.blacklist_track), ms = 5_000) } catch (e: Throwable) { throw AssertionError("no menu after the long-press: ${screenTexts().take(40)}", e) }
         click(s(R.string.blacklist_track))
         val entry = com.xlollx.songport.sync.Blocklist.entryFor(song, artistOnly = false)!!.toString()
         try { waitFor("the song saved") { store.data.settings.blocklist.map { it.toString() } == listOf(entry) } } catch (e: AssertionError) { throw AssertionError("${e.message}: have ${store.data.settings.blocklist}, want $entry; screen ${screenTexts().take(40)}", e) }
