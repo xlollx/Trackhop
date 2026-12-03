@@ -65,8 +65,8 @@ class SyncNotificationFlowTest : FlowTest() {
             SyncJob("job-$i", "Sync number $i", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", "road-$i", "Road Trip $i"))
         }
         val ids = jobs.map { it.id }.toSet()
-        store.update { it.copy(jobs = jobs) }
-        store.flush()
+        // App state is written from the main thread.
+        instr.runOnMainSync { store.update { it.copy(jobs = jobs) }; store.flush() }
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Sync number 1")
 
@@ -169,8 +169,7 @@ class SyncNotificationFlowTest : FlowTest() {
     @Test
     fun stopWhilePausedEndsTheSync() {
         val job = SyncJob("job-stop", "Paused then stopped", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", null, "Road Trip stop"))
-        store.update { it.copy(jobs = listOf(job)) }
-        store.flush()
+        instr.runOnMainSync { store.update { it.copy(jobs = listOf(job)) }; store.flush() }
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText(job.name)
         val hold = CompletableDeferred<Unit>()

@@ -348,6 +348,11 @@ class SyncEngine(
         if (!DestinationCopies.needed(env, job, plan, dst)) return null
         // A "go ahead without a copy" serves the next run started by hand, whatever its copy's fate.
         val withoutCopy = !unattended && runCatching { DestinationCopies.takeConfirmation(env, job.id) }.getOrDefault(false)
+        // Syncs to one account started together: the first copies, the others wait and take its copy.
+        DestinationCopies.lock(dst.id).withLock { return copyDestinationLocked(job, plan, dst, unattended, withoutCopy, onProgress) }
+    }
+
+    private suspend fun copyDestinationLocked(job: SyncJob, plan: SyncPlan, dst: MusicProvider, unattended: Boolean, withoutCopy: Boolean, onProgress: (Progress) -> Unit): Pair<String, Boolean>? {
         DestinationCopies.recent(env, dst.id)?.let { kept ->
             env.log("engine", "${job.name}: ${dst.displayName} was copied ${(System.currentTimeMillis() - kept.takenAt) / 60_000} min ago (before ${kept.reason}): that copy stands")
             return str("note_destination_copy", dst.displayName, formatTime(kept.takenAt)) to false

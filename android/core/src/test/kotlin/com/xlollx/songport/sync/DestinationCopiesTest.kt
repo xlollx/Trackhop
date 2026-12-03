@@ -9,6 +9,8 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -30,13 +32,15 @@ class DestinationCopiesTest {
     private lateinit var dst: Destination
     private lateinit var engine: SyncEngine
 
-    /** A destination with liked songs, whose playlist list can be made to fail. */
+    /** A destination with liked songs, whose playlist list can be made to fail or slow. */
     class Destination : MemoryService("mdst") {
         var listFailure: Exception? = null
+        var listDelayMs = 0L
         override val supportsLikedSongs = true
         override val supportsLikedTarget = true
         override suspend fun playlists(ctx: Env): List<Playlist> {
             listFailure?.let { throw it }
+            if (listDelayMs > 0) kotlinx.coroutines.delay(listDelayMs)
             return super.playlists(ctx).filter { !MusicProvider.isLibrary(it.id) }
         }
     }
@@ -110,6 +114,19 @@ class DestinationCopiesTest {
         assertNull(rb.error)
         assertEquals(1, DestinationCopies.list(env).size)
         assertTrue(rb.notes.toString(), rb.notes.any { it.startsWith("note_destination_copy(mdst,") })
+    }
+
+    @Test fun severalNewSyncsToOneServiceRunTogetherShareOneCopy() = runBlocking {
+        // Three syncs of a batch started at once (three workers): each needs the copy, and reading the
+        // destination takes a while, so they overlap. The first copies; the others wait and take it.
+        val jobs = listOf(job(3, target = "t", source = "p"), job(4, target = "t2", source = "p2"), job(2, target = "t3", source = "p3"))
+        dst.listDelayMs = 300
+        val reports = jobs.map { j -> async(kotlinx.coroutines.Dispatchers.Default) { SyncEngine(env).run(j) } }.awaitAll()
+        reports.forEach { r ->
+            assertNull(r.error)
+            assertTrue(r.notes.toString(), r.notes.any { it.startsWith("note_destination_copy(mdst,") })
+        }
+        assertEquals(1, DestinationCopies.list(env).size)
     }
 
     @Test fun aFailedCopyStopsARunByHandBeforeAnyWriteUntilThePersonSaysGoAhead() = runBlocking {

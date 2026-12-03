@@ -99,7 +99,8 @@ class DiscoverV2StateKeptFlowTest : FlowTest() {
         waitText("Kid A · Radiohead")
         tap(scrollTo(compose.onNode(hasTestTag(com.xlollx.songport.ui.WANT_ALERT_TAG))), "the alert's bell")
         waitText(s(R.string.myrecords_alert_below))
-        compose.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextReplacement("30")
+        // The dialog's amount field (the page behind it has its own field: the Discogs search).
+        compose.onNode(androidx.compose.ui.test.hasSetTextAction() and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.isDialog())).performTextReplacement("30")
         // The text in the field and the keyboard settled before Android makes the activity anew (as StateKeptFlowTest).
         waitNode("the text typed", androidx.compose.ui.test.hasSetTextAction() and androidx.compose.ui.test.hasText("30"))
         compose.waitForIdle()
