@@ -4020,4 +4020,12 @@
     <string name="loopback_failed_title">サインインできませんでした</string>
     <string name="loopback_failed_text">%1$s に戻ってもう一度お試しください。</string>
     <string name="web_auth_open_browser">ブラウザで開く</string>
+    <string name="library_stars_title">ライブラリ全体の星評価をコピー</string>
+    <string name="library_stars_body">ファイル（iTunesやミュージックのライブラリ）で評価したすべての曲に、選択したサーバー上で同じ星評価が付与されます。プレイリストは作成されません。サーバーに存在しない曲は、同期と同様に確認用としてリストアップされます。</string>
+    <string name="library_stars_to">星評価のコピー先</string>
+    <string name="library_stars_none">Navidromeなどの星評価を受け付けるサーバーを先に接続してください。</string>
+    <string name="library_stars_go">星評価をコピー</string>
+    <string name="library_stars_sync_name">ライブラリ全体の星評価</string>
+    <string name="library_stars_source">ライブラリ全体（すべてのファイル）</string>
+    <string name="library_stars_target">★ 星評価のみ（プレイリストなし）</string>
 </resources>

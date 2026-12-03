@@ -4155,4 +4155,12 @@
     <string name="loopback_failed_title">Não foi possível entrar</string>
     <string name="loopback_failed_text">Volte ao %1$s e tente de novo.</string>
     <string name="web_auth_open_browser">Abrir no navegador</string>
+    <string name="library_stars_title">Copiar estrelas de toda a biblioteca</string>
+    <string name="library_stars_body">Cada música avaliada nos seus arquivos (uma biblioteca do iTunes ou Music) recebe as mesmas estrelas no servidor escolhido. Nenhuma playlist é criada lá. As músicas que o servidor não tiver serão listadas para revisão, como em uma sincronização.</string>
+    <string name="library_stars_to">Copiar as estrelas para</string>
+    <string name="library_stars_none">Conecte primeiro um servidor que aceite avaliações por estrelas, como o Navidrome.</string>
+    <string name="library_stars_go">Copiar estrelas</string>
+    <string name="library_stars_sync_name">Estrelas de toda a biblioteca</string>
+    <string name="library_stars_source">Toda a biblioteca (todos os arquivos)</string>
+    <string name="library_stars_target">★ Apenas estrelas, sem playlist</string>
 </resources>

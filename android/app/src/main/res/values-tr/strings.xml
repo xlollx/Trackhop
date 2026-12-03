@@ -4145,4 +4145,12 @@
     <string name="loopback_failed_title">Oturum açılamadı</string>
     <string name="loopback_failed_text">%1$s uygulamasına dön ve yeniden dene.</string>
     <string name="web_auth_open_browser">Tarayıcıda aç</string>
+    <string name="library_stars_title">Tüm kitaplığın yıldızlarını kopyalayın</string>
+    <string name="library_stars_body">Dosyalarınızda (bir iTunes veya Müzik kitaplığı) puanladığınız her şarkı, seçtiğiniz sunucuda aynı yıldızları alır. Orada çalma listesi oluşturulmaz. Sunucuda bulunmayan şarkılar, bir eşitlemedeki gibi incelenmek üzere listelenir.</string>
+    <string name="library_stars_to">Yıldızları şuraya kopyalayın</string>
+    <string name="library_stars_none">Önce Navidrome gibi yıldız puanlarını destekleyen bir sunucu bağlayın.</string>
+    <string name="library_stars_go">Yıldızları kopyala</string>
+    <string name="library_stars_sync_name">Tüm kitaplığın yıldızları</string>
+    <string name="library_stars_source">Tüm kitaplık (tüm dosyalar)</string>
+    <string name="library_stars_target">★ Yalnızca yıldızlar, çalma listesi yok</string>
 </resources>

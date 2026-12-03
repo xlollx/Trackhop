@@ -4147,4 +4147,12 @@
     <string name="loopback_failed_title">Anmeldung fehlgeschlagen</string>
     <string name="loopback_failed_text">Kehre zu %1$s zurück und versuche es erneut.</string>
     <string name="web_auth_open_browser">Im Browser öffnen</string>
+    <string name="library_stars_title">Sterne für die gesamte Mediathek kopieren</string>
+    <string name="library_stars_body">Jeder Song, den du in deinen Dateien (einer iTunes- oder Musik-Mediathek) bewertet hast, erhält dieselben Sterne auf dem von dir gewählten Server. Dabei wird keine Playlist erstellt. Songs, die der Server nicht hat, werden wie bei einem Sync zur Überprüfung aufgelistet.</string>
+    <string name="library_stars_to">Sterne kopieren nach</string>
+    <string name="library_stars_none">Verbinde zuerst einen Server, der Sternebewertungen unterstützt, wie zum Beispiel Navidrome.</string>
+    <string name="library_stars_go">Sterne kopieren</string>
+    <string name="library_stars_sync_name">Sterne der gesamten Mediathek</string>
+    <string name="library_stars_source">Gesamte Mediathek (jede Datei)</string>
+    <string name="library_stars_target">★ Nur Sterne, keine Playlist</string>
 </resources>
