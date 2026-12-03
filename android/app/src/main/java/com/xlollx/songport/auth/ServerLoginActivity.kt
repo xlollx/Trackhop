@@ -77,7 +77,7 @@ class ServerLoginActivity : ComponentActivity() {
             Intent(this, MainActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
                 // Back without signing in says nothing (an empty message showed as an empty banner).
-                if (message.isNotBlank()) putExtra(MainActivity.EXTRA_MESSAGE, message)
+                if (message.isNotBlank()) MainActivity.withMessage(this, message)
                 putExtra(MainActivity.EXTRA_TAB, MainActivity.TAB_ACCOUNTS)
             }
         )
@@ -94,10 +94,12 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // What was typed survives a rotation; the password in memory only, never in the saved state.
-    var url by rememberSaveable { mutableStateOf("") }
+    // A sign-in again (the server ended the session): the address and user it had, to fill in only the password.
+    val known = remember { runCatching { com.xlollx.songport.platform.AndroidEnv.of(ctx).tokens.get(provider.id) }.getOrNull() }
+    var url by rememberSaveable { mutableStateOf(known?.extra?.get("url").orEmpty()) }
     // A second address, used when the first does not answer (2.2): home and away from home.
     var away by rememberSaveable { mutableStateOf(runCatching { provider.awayAddress(com.xlollx.songport.platform.AndroidEnv.of(ctx)) }.getOrNull().orEmpty()) }
-    var user by rememberSaveable { mutableStateOf("") }
+    var user by rememberSaveable { mutableStateOf(known?.userName.orEmpty()) }
     var secret by com.xlollx.songport.ui.rememberUnsavedSecret("login:" + provider.id) { "" }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -214,9 +216,17 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
                                 qcCode = qc.code
                                 // Up to 5 minutes, every 3 s: the server forgets the code after a while anyway.
                                 var ok = false
+                                var failures = 0
                                 for (i in 0 until 100) {
                                     kotlinx.coroutines.delay(3000)
-                                    if (jellyfin.quickConnectPoll(com.xlollx.songport.platform.AndroidEnv.of(ctx), qc)) { ok = true; break }
+                                    // A network hiccup while waiting keeps the code; a few in a row, or the server's own refusal, end the wait.
+                                    val approved = try {
+                                        jellyfin.quickConnectPoll(com.xlollx.songport.platform.AndroidEnv.of(ctx), qc).also { failures = 0 }
+                                    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+                                        if (!com.xlollx.songport.net.NetError.isNetwork(e) || ++failures >= 5) throw e
+                                        false
+                                    }
+                                    if (approved) { ok = true; break }
                                 }
                                 qcCode = null
                                 // The away address on the form is kept with the sign-in, as the password's way keeps it.

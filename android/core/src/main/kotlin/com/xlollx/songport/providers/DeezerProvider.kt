@@ -86,12 +86,11 @@ class DeezerProvider(override val slot: String = "") : OAuthProvider() {
     override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {
         val token = params["access_token"] ?: throw ProviderException("Deezer: no access_token in redirect")
         val expires = params["expires"]?.toLongOrNull() ?: 0L
-        var t = Tokens(accessToken = token, expiresAt = if (expires > 0) System.currentTimeMillis() + expires * 1000 else 0)
-        val store = ctx.tokens
-        store.set(id, t)
-        val me = dz(ctx, "GET", "/user/me")
-        t = t.copy(userId = me["id"].long?.toString() ?: "", userName = me["name"].str ?: "")
-        store.set(id, t)
+        val t = Tokens(accessToken = token, expiresAt = if (expires > 0) System.currentTimeMillis() + expires * 1000 else 0)
+        keepSignIn(ctx, t) {
+            val me = dz(ctx, "GET", "/user/me")
+            it.copy(userId = me["id"].long?.toString() ?: "", userName = me["name"].str ?: "")
+        }
     }
 
     override suspend fun refresh(ctx: Env, t: Tokens): Tokens {

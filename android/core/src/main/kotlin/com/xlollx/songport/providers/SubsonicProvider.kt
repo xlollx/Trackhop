@@ -51,7 +51,7 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
         // The version this server speaks, when it refuses ours: every later call is made with it.
         // Its kind too ("navidrome", ...), which says whether it has a web search to open.
         try {
-            call(ctx, "ping", emptyList(), t, onType = { ty -> t = t.copy(extra = t.extra + (TYPE to ty)) }) { v -> t = t.copy(extra = t.extra + ("v" to v)) }
+            call(ctx, "ping", emptyList(), t, onType = { ty -> t = t.copy(extra = t.extra + (TYPE to ty)) }, onVersion = { v -> t = t.copy(extra = t.extra + ("v" to v)) }, signingIn = true)
         } catch (e: ProviderException) {
             // 41 (token sign-in not supported, LDAP users) or 42 (mechanism not supported): a server that
             // takes no password from apps. When it offers keys, the user is pointed there.
@@ -61,7 +61,7 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
             if (e.code == 41 || e.code == 42) {
                 if (!legacyAllowed(base)) throw ProviderException(ctx.text("subsonic_legacy_needs_https"), code = e.code)
                 t = t.copy(extra = t.extra + (AUTH to AUTH_LEGACY))
-                call(ctx, "ping", emptyList(), t, onType = { ty -> t = t.copy(extra = t.extra + (TYPE to ty)) }) { v -> t = t.copy(extra = t.extra + ("v" to v)) }
+                call(ctx, "ping", emptyList(), t, onType = { ty -> t = t.copy(extra = t.extra + (TYPE to ty)) }, onVersion = { v -> t = t.copy(extra = t.extra + ("v" to v)) }, signingIn = true)
                 save(ctx, t)
                 return
             }
@@ -84,7 +84,7 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
         if (APIKEY_EXTENSION !in extensions(base)) throw ProviderException(ctx.text("subsonic_apikey_unsupported"))
         var t = Tokens(accessToken = key, extra = mapOf("url" to base, AUTH to AUTH_APIKEY))
         val info = try {
-            call(ctx, "tokenInfo", emptyList(), t, onType = { ty -> t = t.copy(extra = t.extra + (TYPE to ty)) }) { v -> t = t.copy(extra = t.extra + ("v" to v)) }
+            call(ctx, "tokenInfo", emptyList(), t, onType = { ty -> t = t.copy(extra = t.extra + (TYPE to ty)) }, onVersion = { v -> t = t.copy(extra = t.extra + ("v" to v)) }, signingIn = true)
         } catch (e: ProviderException) {
             if (e.code == ERROR_INVALID_KEY) throw ProviderException(ctx.text("subsonic_apikey_invalid"), code = e.code)
             throw e
@@ -110,6 +110,8 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
         // Connections made before 1.3.2 never stored the server's kind: the first answer records it.
         onType: (String) -> Unit = { ty -> ctx.tokens.get(id)?.let { cur -> save(ctx, cur.copy(extra = cur.extra + (TYPE to ty))) } },
         onVersion: (String) -> Unit = { v -> save(ctx, t.copy(extra = t.extra + ("v" to v))) },
+        // A sign-in being made: a refusal is a wrong password, not a session gone.
+        signingIn: Boolean = false,
     ): JsonElement {
         var version = t.extra["v"] ?: API_VERSION
         while (true) {
@@ -127,6 +129,7 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
             val common = auth + listOf("v" to version, "c" to "Songport", "f" to "json")
             val query = (common + params).joinToString("&") { (k, v) -> "${Http.enc(k)}=${Http.enc(v)}" }
             val resp = Http.send("GET", "${t.extra["url"]}/rest/$method?$query", mapOf("Accept" to "application/json"))
+            if (resp.code == 401 && !signingIn) throw sessionRefused(displayName)
             if (!resp.ok) throw ProviderException("$displayName: HTTP ${resp.code}")
             val r = parseJson(resp.body)["subsonic-response"] ?: throw ProviderException("$displayName: unexpected response")
             if (r["status"].str == "ok") {
@@ -139,9 +142,16 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
             val older = olderVersion(r, version)
             if (older != null) { version = older; onVersion(older); continue }
             if (isAmpacheWrongPassword(r)) throw ProviderException(ctx.text("error_ampache_subsonic_password"))
+            // 40 (wrong user or password) or 44 (invalid API key) on a call of a signed-in account:
+            // the password was changed, the key or the user removed. A new sign-in is needed.
+            val code = r["error"]["code"].int
+            if (!signingIn && (code == ERROR_WRONG_CREDENTIALS || code == ERROR_INVALID_KEY)) throw sessionRefused(displayName)
             throw ProviderException("$displayName: ${r["error"]["message"].str ?: "error ${r["error"]["code"].int}"}", code = r["error"]["code"].int ?: 0)
         }
     }
+
+    /** Its session renewed the way "Reconnect" and the keep-alive ask: one signed-in call, a refusal being a session gone. */
+    override suspend fun keepAlive(ctx: Env): KeepAlive = KeepAlive.probe(ctx, this) { call(ctx, "ping", emptyList()) }
 
     internal fun toTrack(s: JsonElement?, index: Int? = null): Track? {
         val id = s["id"].str ?: return null
@@ -448,6 +458,7 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
         internal const val LYRICS_EXTENSION = "songLyrics"
         /** OpenSubsonic error 44: the API key is not valid. */
         private const val ERROR_INVALID_KEY = 44
+        private const val ERROR_WRONG_CREDENTIALS = 40
         /** Subsonic error 70: the requested data was not found (a song id the server no longer has). */
         internal const val ERROR_NOT_FOUND = 70
         /** The songs `createPlaylist` takes at once when a playlist is written anew; the rest are added after. */

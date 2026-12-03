@@ -4141,4 +4141,13 @@
     <string name="truck_radio_button">Write live_streams.sii</string>
     <string name="truck_radio_done">Written: %1$s</string>
     <string name="truck_radio_none">No radio station to write: add a radio first.</string>
+    <string name="apple_session_expired">%1$s: Apple refused your sign-in: the session has expired. Sign in again from Accounts.</string>
+    <string name="apple_dev_token_expired">%1$s: your developer token expired on %2$s. Your sign-in is kept: enter a new developer token in Accounts, Apple Music, Set up.</string>
+    <string name="apple_dev_token_refused">%1$s: Apple refused your developer token (401). Your sign-in is kept: check the token, or enter a new one in Accounts, Apple Music, Set up.</string>
+    <string name="auth_other_account">%1$s: this is another account (%2$s), not the one this connector was signed in with. Nothing changed: to use it, add it as another %1$s account.</string>
+    <string name="loopback_done_title">All done</string>
+    <string name="loopback_done_text">You can close this tab and go back to %1$s.</string>
+    <string name="loopback_failed_title">Sign-in did not work</string>
+    <string name="loopback_failed_text">Go back to %1$s and try again.</string>
+    <string name="web_auth_open_browser">Open in browser</string>
 </resources>

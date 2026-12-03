@@ -4134,4 +4134,13 @@
     <string name="truck_radio_button">live_streams.sii yaz</string>
     <string name="truck_radio_done">Yazıldı: %1$s</string>
     <string name="truck_radio_none">Yazılacak radyo istasyonu yok: önce bir radyo ekle.</string>
+    <string name="apple_session_expired">%1$s: Apple oturum açmanı reddetti: oturumun süresi doldu. Hesaplar\'dan yeniden oturum aç.</string>
+    <string name="apple_dev_token_expired">%1$s: geliştirici token\'ının süresi %2$s tarihinde doldu. Oturumun korunuyor: Hesaplar, Apple Music, Kur bölümüne yeni bir geliştirici token\'ı gir.</string>
+    <string name="apple_dev_token_refused">%1$s: Apple geliştirici token\'ını reddetti (401). Oturumun korunuyor: token\'ı kontrol et ya da Hesaplar, Apple Music, Kur bölümüne yenisini gir.</string>
+    <string name="auth_other_account">%1$s: bu, bu bağlayıcının oturum açtığı hesap değil, başka bir hesap (%2$s). Hiçbir şey değişmedi: kullanmak için onu başka bir %1$s hesabı olarak ekle.</string>
+    <string name="loopback_done_title">Tamamlandı</string>
+    <string name="loopback_done_text">Bu sekmeyi kapatıp %1$s uygulamasına dönebilirsin.</string>
+    <string name="loopback_failed_title">Oturum açılamadı</string>
+    <string name="loopback_failed_text">%1$s uygulamasına dön ve yeniden dene.</string>
+    <string name="web_auth_open_browser">Tarayıcıda aç</string>
 </resources>

@@ -71,9 +71,11 @@ object SessionKeepAlive {
 
     /**
      * The official sign-ins whose access is renewed ([MusicProvider.keepAlive]): OAuth with refresh
-     * tokens (Spotify, TIDAL, YouTube), and Deezer's and Apple Music's lasting tokens.
+     * tokens (Spotify, TIDAL, YouTube), Deezer's and Apple Music's lasting tokens, and the personal servers.
      */
-    val OFFICIAL = setOf(SpotifyProvider.SERVICE, TidalProvider.SERVICE, IBroadcastProvider.SERVICE, YouTubeProvider.SERVICE, DeezerProvider.SERVICE, AppleMusicProvider.SERVICE)
+    val OFFICIAL = setOf(SpotifyProvider.SERVICE, TidalProvider.SERVICE, IBroadcastProvider.SERVICE, YouTubeProvider.SERVICE, DeezerProvider.SERVICE, AppleMusicProvider.SERVICE) +
+        // Personal servers: one signed-in call, so a sign-in the server ended (a 401) says "sign in again".
+        setOf("jellyfin", "emby", "plex", "subsonic", "koel", "funkwhale")
 
     /** The official accounts among [connectorIds] the keep-alive renews, once each, extra accounts too. */
     fun officialPlan(connectorIds: List<String>): List<String> = connectorIds.distinct().filter { it.substringBefore('@') in OFFICIAL }

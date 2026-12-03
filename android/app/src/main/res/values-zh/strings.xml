@@ -4009,4 +4009,13 @@
     <string name="truck_radio_button">写入 live_streams.sii</string>
     <string name="truck_radio_done">已写入：%1$s</string>
     <string name="truck_radio_none">没有可写入的电台：请先添加电台。</string>
+    <string name="apple_session_expired">%1$s：Apple 拒绝了你的登录：会话已过期。请在“账户”中重新登录。</string>
+    <string name="apple_dev_token_expired">%1$s：你的开发者令牌已于 %2$s 过期。你的登录仍保留：请在“账户 › Apple Music › 设置”中输入新的开发者令牌。</string>
+    <string name="apple_dev_token_refused">%1$s：Apple 拒绝了你的开发者令牌（401）。你的登录仍保留：请检查令牌，或在“账户 › Apple Music › 设置”中输入新令牌。</string>
+    <string name="auth_other_account">%1$s：这是另一个账户（%2$s），不是此连接器原先登录的账户。未做任何更改：如需使用，请将其添加为另一个 %1$s 账户。</string>
+    <string name="loopback_done_title">已完成</string>
+    <string name="loopback_done_text">你可以关闭此标签页并返回 %1$s。</string>
+    <string name="loopback_failed_title">登录未成功</string>
+    <string name="loopback_failed_text">请返回 %1$s 并重试。</string>
+    <string name="web_auth_open_browser">在浏览器中打开</string>
 </resources>

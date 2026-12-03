@@ -4136,4 +4136,13 @@
     <string name="truck_radio_button">Scrivi live_streams.sii</string>
     <string name="truck_radio_done">Scritto: %1$s</string>
     <string name="truck_radio_none">Nessuna stazione da scrivere: aggiungi prima una radio.</string>
+    <string name="apple_session_expired">%1$s: Apple ha rifiutato il tuo accesso: la sessione è scaduta. Accedi di nuovo da Account.</string>
+    <string name="apple_dev_token_expired">%1$s: il tuo developer token è scaduto il %2$s. Il tuo accesso resta: inserisci un nuovo developer token in Account, Apple Music, Configura.</string>
+    <string name="apple_dev_token_refused">%1$s: Apple ha rifiutato il tuo developer token (401). Il tuo accesso resta: controlla il token o inseriscine uno nuovo in Account, Apple Music, Configura.</string>
+    <string name="auth_other_account">%1$s: questo è un altro account (%2$s), non quello con cui era collegato questo connettore. Non è cambiato nulla: per usarlo, aggiungilo come altro account %1$s.</string>
+    <string name="loopback_done_title">Tutto fatto</string>
+    <string name="loopback_done_text">Puoi chiudere questa scheda e tornare a %1$s.</string>
+    <string name="loopback_failed_title">Accesso non riuscito</string>
+    <string name="loopback_failed_text">Torna a %1$s e riprova.</string>
+    <string name="web_auth_open_browser">Apri nel browser</string>
 </resources>

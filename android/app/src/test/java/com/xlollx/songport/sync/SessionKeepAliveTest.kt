@@ -16,7 +16,10 @@ class SessionKeepAliveTest {
         assertTrue(SessionKeepAlive.wanted(listOf("spotify")))
         assertTrue(SessionKeepAlive.wanted(listOf("amazon")))
         assertTrue(SessionKeepAlive.wanted(listOf("tidal@2")))
-        assertFalse(SessionKeepAlive.wanted(listOf("subsonic", "lastfm", "listenbrainz", "jellyfin", "local", "playlisturl")))
+        assertFalse(SessionKeepAlive.wanted(listOf("lastfm", "listenbrainz", "local", "playlisturl")))
+        // 2.3: a personal server too, so a sign-in it ended (a 401) says "sign in again".
+        assertTrue(SessionKeepAlive.wanted(listOf("jellyfin")))
+        assertTrue(SessionKeepAlive.wanted(listOf("subsonic@2")))
         assertFalse(SessionKeepAlive.wanted(emptyList()))
     }
 
@@ -155,7 +158,7 @@ class SessionKeepAliveTest {
 
     @Test fun theOfficialSignInsRenewedAreEachAccountOnce() {
         assertEquals(
-            listOf("spotify", "tidal", "tidal@2", "youtube", "deezer", "apple"),
+            listOf("spotify", "tidal", "tidal@2", "youtube", "deezer", "apple", "subsonic"),
             SessionKeepAlive.officialPlan(listOf("spotify", "tidal", "tidal@2", "spotify", "youtube", "deezer", "apple", "ytm", "deezer_bridge", "subsonic", "apple_bridge")),
         )
     }

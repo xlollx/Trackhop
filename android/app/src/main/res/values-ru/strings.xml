@@ -4390,4 +4390,13 @@
     <string name="truck_radio_button">Записать live_streams.sii</string>
     <string name="truck_radio_done">Записано: %1$s</string>
     <string name="truck_radio_none">Нет станций для записи: сначала добавьте радио.</string>
+    <string name="apple_session_expired">%1$s: Apple отклонил вход: сеанс истёк. Войдите снова в разделе «Аккаунты».</string>
+    <string name="apple_dev_token_expired">%1$s: срок действия вашего токена разработчика истёк %2$s. Вход сохранён: введите новый токен разработчика в разделе «Аккаунты» › Apple Music › «Настроить».</string>
+    <string name="apple_dev_token_refused">%1$s: Apple отклонил ваш токен разработчика (401). Вход сохранён: проверьте токен или введите новый в разделе «Аккаунты» › Apple Music › «Настроить».</string>
+    <string name="auth_other_account">%1$s: это другой аккаунт (%2$s), а не тот, с которым был подключён этот коннектор. Ничего не изменилось: чтобы использовать его, добавьте его как ещё один аккаунт %1$s.</string>
+    <string name="loopback_done_title">Готово</string>
+    <string name="loopback_done_text">Можно закрыть эту вкладку и вернуться в %1$s.</string>
+    <string name="loopback_failed_title">Не удалось войти</string>
+    <string name="loopback_failed_text">Вернитесь в %1$s и попробуйте ещё раз.</string>
+    <string name="web_auth_open_browser">Открыть в браузере</string>
 </resources>

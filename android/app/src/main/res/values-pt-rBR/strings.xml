@@ -4144,4 +4144,13 @@
     <string name="truck_radio_button">Gravar live_streams.sii</string>
     <string name="truck_radio_done">Gravado: %1$s</string>
     <string name="truck_radio_none">Nenhuma estação para gravar: adicione uma rádio primeiro.</string>
+    <string name="apple_session_expired">%1$s: a Apple recusou seu login: a sessão expirou. Entre de novo em Contas.</string>
+    <string name="apple_dev_token_expired">%1$s: seu token de desenvolvedor expirou em %2$s. Seu login continua: insira um novo token de desenvolvedor em Contas, Apple Music, Configurar.</string>
+    <string name="apple_dev_token_refused">%1$s: a Apple recusou seu token de desenvolvedor (401). Seu login continua: confira o token ou insira um novo em Contas, Apple Music, Configurar.</string>
+    <string name="auth_other_account">%1$s: esta é outra conta (%2$s), não a que este conector usava. Nada mudou: para usá-la, adicione-a como outra conta do %1$s.</string>
+    <string name="loopback_done_title">Tudo pronto</string>
+    <string name="loopback_done_text">Você pode fechar esta aba e voltar ao %1$s.</string>
+    <string name="loopback_failed_title">Não foi possível entrar</string>
+    <string name="loopback_failed_text">Volte ao %1$s e tente de novo.</string>
+    <string name="web_auth_open_browser">Abrir no navegador</string>
 </resources>

@@ -188,8 +188,16 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
                 ctx.log(id, "user token refused (401); access renewed and the call made again")
                 return api(ctx, method, url, body, emptyOn40403, renewed = true)
             }
-            // 401 sul developer token = scaduto; 403 con user token = sessione da rifare.
-            if (resp.code == 401 && needsUser) ctx.tokens.clear(id)
+            // Apple's 401 may be either token's: the developer token (the person's own, pasted in Set up)
+            // or the music user token. Only the one that is refused goes; a still valid sign-in is kept.
+            if (resp.code == 401) when (if (needsUser) developerTokenWorks(ctx, dev) else false) {
+                false -> throw ProviderException(developerTokenRefused(ctx, dev, detail), code = 401)
+                true -> {
+                    ctx.tokens.clear(id)
+                    throw ProviderException(ctx.text("apple_session_expired", displayName), code = 401)
+                }
+                null -> {}
+            }
             // An Apple ID without an Apple Music subscription: 403 from the public API, or a 400 saying
             // "User's subscription tier does not have access to privilege: CloudLibrary" from the player's.
             if (needsUser && (resp.code == 403 || detail.contains("subscription tier", ignoreCase = true) || detail.contains("CloudLibrary")))
@@ -198,6 +206,27 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
         }
         if (resp.body.isBlank()) return kotlinx.serialization.json.JsonNull
         return parseJson(resp.body)
+    }
+
+    /**
+     * Whether Apple takes the developer token [dev] alone (a catalogue call, no user): true, false on
+     * a 401, null when it cannot be told (no network, another error).
+     */
+    private suspend fun developerTokenWorks(ctx: Env, dev: String): Boolean? {
+        val r = runCatching {
+            Http.send("GET", apiUrl("$API/v1/storefronts/us"), mapOf("Authorization" to "Bearer $dev", "Accept" to "application/json") + apiHeaders(ctx, false))
+        }.getOrNull() ?: return null
+        return when { r.ok -> true; r.code == 401 -> false; else -> null }
+    }
+
+    /** What a refused developer token is said as: expired (with the day, from its `exp`) or refused, the sign-in kept. */
+    private fun developerTokenRefused(ctx: Env, dev: String, detail: String): String {
+        // The web route's token is the player's own: nothing to set up, only Apple's words.
+        if (!usesOwnCredentials(ctx)) return "$displayName API 401: $detail"
+        val exp = jwtExpiry(dev)
+        return if (exp != null && exp <= System.currentTimeMillis())
+            ctx.text("apple_dev_token_expired", displayName, java.time.Instant.ofEpochMilli(exp).toString().substringBefore('T'))
+        else ctx.text("apple_dev_token_refused", displayName)
     }
 
     /** A chart that is a playlist of the catalogue: its id (`pl.…`), Apple's name for it and the collection it is listed in. */
@@ -633,6 +662,13 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
 
     companion object {
         const val SERVICE = "apple"
+
+        /** The expiry (epoch ms) a developer token, a JWT, carries in its `exp`; null when it is not one. */
+        internal fun jwtExpiry(token: String): Long? = runCatching {
+            val payload = token.trim().split('.').takeIf { it.size == 3 }?.get(1) ?: return null
+            val json = String(java.util.Base64.getUrlDecoder().decode(payload.trimEnd('=')), Charsets.UTF_8)
+            parseJson(json)["exp"].long?.times(1000)
+        }.getOrNull()
 
         /**
          * Removals by writing a playlist's whole list (PUT …/tracks, an undocumented endpoint): on in the

@@ -40,6 +40,8 @@ internal const val NOT_ALLOWED = """<div class="card"><p>This is not turned on f
 
 /** The largest request body accepted: a playlist file is far smaller. */
 private const val MAX_BODY = 20_000_000
+private const val MAX_FAILURES = 10
+private const val FAILURE_WINDOW_MS = 15 * 60_000L
 
 /**
  * True when a POST comes from this server's own pages: its Origin is the address the browser used
@@ -227,14 +229,27 @@ class Web(
         }
     }
 
+    /** Wrong passwords by address: after [MAX_FAILURES] in [FAILURE_WINDOW_MS] that address is refused a while (#17). */
+    private val failures = java.util.concurrent.ConcurrentHashMap<String, Pair<Int, Long>>()
+
     private fun authorized(ex: HttpExchange): Boolean {
         val pw = password ?: return true
         val header = ex.requestHeaders.getFirst("Authorization") ?: return false
         if (!header.startsWith("Basic ")) return false
+        val ip = ex.remoteAddress?.address?.hostAddress.orEmpty()
+        val now = System.currentTimeMillis()
+        failures[ip]?.let { (count, since) -> if (now - since <= FAILURE_WINDOW_MS && count >= MAX_FAILURES) return false }
         val decoded = runCatching { String(Base64.getDecoder().decode(header.substring(6)), StandardCharsets.UTF_8) }.getOrNull() ?: return false
         val given = decoded.substringAfter(':', "")
         val nameOk = user == null || decoded.substringBefore(':').trim().equals(user, ignoreCase = true)
-        return MessageDigest.isEqual(given.toByteArray(), pw.toByteArray()) && nameOk
+        val ok = MessageDigest.isEqual(given.toByteArray(), pw.toByteArray()) && nameOk
+        if (ok) failures.remove(ip)
+        else {
+            failures.merge(ip, 1 to now) { old, _ -> if (now - old.second > FAILURE_WINDOW_MS) 1 to now else old.first + 1 to old.second }
+            // Many addresses trying once each: the old ones go, the map never only grows.
+            if (failures.size > 1_000) failures.entries.removeIf { now - it.value.second > FAILURE_WINDOW_MS }
+        }
+        return ok
     }
 
 
@@ -1163,16 +1178,24 @@ $help</div>"""
         clientId?.trim()?.let { Regex("""^(\d{6,})-""").find(it)?.groupValues?.get(1) }?.let { "&project=$it" } ?: ""
 
     private fun callback(r: Req) {
-        // Deezer puts the token in the fragment, which never reaches a server: the page moves it into the query.
-        if (r.query.isEmpty()) {
+        // Deezer puts the token in the fragment, which never reaches a server: the page posts it back
+        // (a form of this page, so never in an address a proxy's log keeps, and never from another site).
+        val params = if (r.method == "POST") r.form else r.query
+        if (params.isEmpty()) {
             return send(
                 r.ex, 200,
                 page("Signing in…", """<p class="muted">One moment…</p><script>
-if (location.hash.length > 1) location.replace('/callback?' + location.hash.substring(1)); else location.replace('/connectors?err=' + encodeURIComponent('Nothing came back from the service.'));
+if (location.hash.length > 1) {
+  var f = document.createElement('form'); f.method = 'post'; f.action = location.pathname;
+  new URLSearchParams(location.hash.substring(1)).forEach(function (v, k) { var i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); });
+  history.replaceState(null, '', location.pathname); document.body.appendChild(f); f.submit();
+} else location.replace('/connectors?err=' + encodeURIComponent('Nothing came back from the service.'));
 </script>"""),
             )
         }
-        val result = runCatching { runBlocking { auth.complete(r.query) } }
+        // A token in the address: any page could have sent the browser there. Only the posted form is taken.
+        if (r.method != "POST" && "access_token" in params) return redirect(r.ex, "/connectors?err=${q(env.text("auth_state_mismatch"))}")
+        val result = runCatching { runBlocking { auth.complete(params) } }
         result.onSuccess { p ->
             env.log("auth", "${p.id} connected")
             redirect(r.ex, "/connectors/${q(p.id)}?ok=${q("Connected.")}")

@@ -18,15 +18,13 @@ object AmazonSession {
         cached ?: open(ctx.applicationContext).also { cached = it }
     }
 
-    private fun open(ctx: Context): SharedPreferences = try {
+    private fun open(ctx: Context): SharedPreferences = PlainFallback.open(ctx, "amazon_session", "amazon") {
         val key = MasterKey.Builder(ctx, "amazonbridge_master").setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
         EncryptedSharedPreferences.create(
             ctx, "amazon_session", key,
             EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
             EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
         )
-    } catch (e: Exception) {
-        ctx.getSharedPreferences("amazon_session_plain", Context.MODE_PRIVATE)
     }
 
     fun cookies(ctx: Context): String? = prefs(ctx).getString("cookies", null)

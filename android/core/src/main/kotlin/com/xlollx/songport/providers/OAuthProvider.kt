@@ -101,17 +101,57 @@ abstract class OAuthProvider : MusicProvider {
             refreshToken = j["refresh_token"].str,
             expiresAt = expiry(j["expires_in"].long),
         )
-        val store = ctx.tokens
-        store.set(id, t)
-        // A token the service then refuses (Spotify without Premium) must not show as "connected".
-        try { t = enrichAccount(ctx, t) } catch (e: Exception) { store.clear(id); throw e }
-        store.set(id, t)
+        keepSignIn(ctx, t)
     }
 
     /** Dopo il login: recupera id/nome utente (e altro) da salvare nei token. */
     protected open suspend fun enrichAccount(ctx: Env, t: Tokens): Tokens = t
 
-    override fun disconnect(ctx: Env) = ctx.tokens.clear(id)
+    /**
+     * Keeps the new sign-in [t] once [enrich] ([enrichAccount] when null) said whose it is (its calls read the token from the
+     * store, so it is there meanwhile):
+     * - a token the service then refuses (Spotify without Premium) never shows as "connected": what
+     *   was there before is put back;
+     * - no network while naming the account: a first sign-in is kept without the name; one in place
+     *   of an account is not (it could be someone else's), the account stays as it was;
+     * - another user than the one this account was signed in with (a family member's account open in
+     *   the browser): not kept, the person is told to add it as another account. Syncs made with the
+     *   first would otherwise write into the second's library.
+     */
+    protected suspend fun keepSignIn(ctx: Env, t: Tokens, enrich: (suspend (Tokens) -> Tokens)? = null) {
+        val store = ctx.tokens
+        val before = store.get(id)
+        val known = before?.userId?.takeIf { it.isNotBlank() } ?: lastUser(ctx)
+        fun putBack() = if (before == null) store.clear(id) else store.set(id, before)
+        store.set(id, t)
+        val named = try {
+            if (enrich != null) enrich(t) else enrichAccount(ctx, t)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            putBack(); throw e
+        } catch (e: Exception) {
+            if (known == null && com.xlollx.songport.net.NetError.isNetwork(e)) {
+                ctx.log(id, "signed in; the account's name not read (no network), kept without it")
+                return
+            }
+            putBack(); throw e
+        }
+        if (known != null && named.userId.isNotBlank() && named.userId != known) {
+            putBack()
+            ctx.log(id, "sign-in of another user than this account's: not kept")
+            throw ProviderException(ctx.text("auth_other_account", displayName, named.userName.ifBlank { named.userId }))
+        }
+        store.set(id, named)
+        if (named.userId.isNotBlank()) runCatching { ctx.keyValues(LAST_USERS)[id] = named.userId }
+    }
+
+    /** The user this account was last signed in with, kept when the service ended the session (not after Disconnect). */
+    private fun lastUser(ctx: Env): String? = runCatching { ctx.keyValues(LAST_USERS)[id] }.getOrNull()?.takeIf { it.isNotBlank() }
+
+    override fun disconnect(ctx: Env) {
+        ctx.tokens.clear(id)
+        // Disconnect: the next sign-in may be any account.
+        runCatching { ctx.keyValues(LAST_USERS)[id] = "" }
+    }
 
     protected open suspend fun tokens(ctx: Env): Tokens {
         val t = ctx.tokens.get(id) ?: throw ProviderException(ctx.text("error_not_connected", displayName))
@@ -260,6 +300,8 @@ abstract class OAuthProvider : MusicProvider {
     companion object {
         /** Chiave interna: il redirect effettivo usato, quando non e' quello di default (loopback). */
         const val PARAM_REDIRECT_URI = "__redirect_uri"
+        /** Where the user each account was last signed in with is kept (ids only, no token). */
+        const val LAST_USERS = "signed_in_users"
         private val REFRESH_LOCKS = java.util.concurrent.ConcurrentHashMap<String, Mutex>()
     }
 
