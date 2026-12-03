@@ -264,6 +264,23 @@ when you sign out in that browser. Spotify's access token is read from the playe
 the cookies: when that page answers as a signed-out visitor, Trackhop says the cookies have expired.
 Paste fresh ones then.
 
+**A hidden browser for Spotify (optional, preview).** open.spotify.com no longer puts the token in
+its page. With a Chromium container next to Trackhop, Spotify's own web player runs there with your
+cookies and hands out the token, as in the phone app; it also renews YouTube Music's session:
+
+```yaml
+services:
+  trackhop:
+    environment:
+      TRACKHOP_BROWSER_CDP: http://chromium:9222
+  chromium:
+    image: chromedp/headless-shell:latest
+    shm_size: 1gb
+```
+
+Keep it on the compose network only (never publish port 9222). Signing in is still pasting the
+cookies: a server has no screen for the sign-in window that Trackhop Desktop opens.
+
 ## LiveOne (unofficial)
 
 LiveOne (formerly Slacker Radio) has no public API: Trackhop goes through liveone.com's own web

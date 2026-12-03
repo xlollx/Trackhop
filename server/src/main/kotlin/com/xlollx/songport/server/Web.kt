@@ -713,6 +713,12 @@ $removals"""
                 redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) "Saved: no folder." else "Saved: the playlists are written to $folder.")}")
             }
             "disconnect" -> { provider.disconnect(env); redirect(r.ex, "$back?ok=${q("Disconnected.")}") }
+            // Desktop: the sign-in on the service's own page, in a window of the computer's browser (BrowserEngine).
+            "browser-signin" -> {
+                if (provider !is CookieConnector || !EngineSessions.offersSignIn(provider)) return redirect(r.ex, back)
+                EngineSessions.startSignIn(env, provider)
+                redirect(r.ex, back)
+            }
             // Every saved match to this service (#95: its library imported anew, the ids changed).
             // Spotify's own charts in the Charts source: turned on after the site's terms are shown, off, and the country.
             "spotify-charts" -> {
@@ -880,6 +886,8 @@ $removals"""
 
     private fun connectorPage(r: Req, p: MusicProvider) {
         val body = StringBuilder(notice(r))
+        // How the last browser sign-in ended, said once.
+        if (p is CookieConnector) EngineSessions.takeEnded(env, p.id)?.let { body.append("""<div class="card ${if (it.ok) "ok" else "err"}">${h(it.message)}</div>""") }
         if (p is CookieConnector) body.append(if (p is YtmServerProvider) ytmNote() else webPlayerNote(p))
         // The app's note for File points to its own screens ("Save as file", Tools): here the list below says it.
         else if (p !is LocalFilesProvider) {
@@ -905,7 +913,7 @@ $removals"""
                 )
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersSecondAddress) body.append(addressCard(p))
             }
-            p is CookieConnector -> body.append(cookieForm(p))
+            p is CookieConnector -> body.append(browserSignInCard(p)).append(cookieForm(p, folded = EngineSessions.offersSignIn(p)))
             p is CredentialsProvider -> {
                 val f = p.loginForm
                 // Plex: "Sign in with Plex" first, the pasted token (and the address) below, for those who prefer it.
@@ -943,7 +951,9 @@ $removals"""
         body.append(accountCard(p))
         body.append("""<p>${Html.postButton("/connectors/${q(p.id)}/remove", if (p.slot.isEmpty()) "Remove from the list" else env.text("account_remove"), "danger",
             confirm = if (p.slot.isEmpty()) "Remove this service from the list?" else "${env.text("account_remove")}?")}</p>""")
-        send(r.ex, 200, page(p.label(env), body.toString()))
+        // A sign-in in the browser's window: the page looks again every few seconds until it ends.
+        val signingIn = p is CookieConnector && EngineSessions.signIn(env, p.id)?.running == true
+        send(r.ex, 200, page(p.label(env), body.toString(), refresh = if (signingIn) 3 else null))
     }
 
     /** Each YouTube Music account's profiles with their counts, read at most every ten minutes (two reads per profile). */
@@ -1066,15 +1076,28 @@ $help</div>"""
 <p class="muted">In a desktop browser signed in to ${h(p.cookieSite)}, open the developer tools (F12), then <b>Application</b> (<b>Storage</b> in Firefox) › <b>Cookies</b> › <code>https://${h(p.cookieSite)}</code>, and copy $cookie as <code>name=value; name=value</code>. The <code>cookie:</code> header of any request to the site, a cookies.txt or a cookie-editor JSON export work too. They are as good as your password; signing out in that browser ends them: paste fresh ones then. <a href="https://trackhop.org/guide/docker#spotify-and-deezer-without-a-key-unofficial">How to copy them</a></p></div>"""
     }
 
-    /** The pasted cookies: a Cookie header, cookies.txt or a JSON export, and optionally the browser's user agent. */
-    private fun cookieForm(p: CookieConnector): String =
+    /**
+     * Desktop with a browser: signing in on the service's own page, in a window of that browser, whose
+     * cookies Trackhop keeps (docs/desktop-webengine.md); while it runs, what to do in the window.
+     */
+    private fun browserSignInCard(p: CookieConnector): String {
+        if (!EngineSessions.offersSignIn(p)) return ""
+        val site = WebSites.of(p.serviceId) ?: return ""
+        if (EngineSessions.signIn(env, p.id)?.running == true) return """<div class="card"><p><b>A browser window is open on ${h(site.name)}'s sign-in page.</b> Sign in there; Trackhop keeps the session when you reach ${h(site.name)}'s own page, and the window closes. This page updates by itself.</p></div>"""
+        return """<div class="card"><p>Sign in on ${h(site.name)}'s own page, in a window of your browser with a profile kept for Trackhop. Its session stays in Trackhop's data folder, as pasted cookies do; Disconnect removes it.</p>
+<p>${Html.postButton("/connectors/${q(p.id)}/browser-signin", "Sign in with the browser")}</p></div>"""
+    }
+
+    /** The pasted cookies: a Cookie header, cookies.txt or a JSON export, and optionally the browser's user agent; [folded] under the browser's sign-in. */
+    private fun cookieForm(p: CookieConnector, folded: Boolean = false): String =
+        (if (folded) """<details class="card"><summary>Or paste the cookies of a browser</summary>""" else "") +
         """<form method="post" action="/connectors/${q(p.id)}/connect" class="card">
 <label>${h(p.pasteLabel)}</label>
 <textarea name="cookies" rows="6" required autocomplete="off" spellcheck="false" placeholder="${h(p.cookieExample)}  (the Cookie header, cookies.txt or a JSON export)"></textarea>
 <label>Your browser's user agent (optional)</label>
 <input type="text" name="userAgent" autocomplete="off" placeholder="Mozilla/5.0 … Chrome/… Safari/537.36">
 <p class="muted">Stored only in this server's data folder, readable by its owner only, and never written to the log.</p>
-<p><button>Connect</button></p></form>"""
+<p><button>Connect</button></p></form>""" + (if (folded) "</details>" else "")
 
     /** The way in that needs no key for [p] (Spotify without Premium: Spotify (web)), where this server offers it. */
     internal fun keylessRoute(p: MusicProvider): MusicProvider? =

@@ -105,6 +105,14 @@ pasted cookies, and LiveOne and Qobuz (unofficial), and Anghami (unofficial, pre
 are not there: they need the service's web player running inside the app, which only the phone
 app has.
 
+**Sign in with the browser** (preview). With Chrome, Edge, Chromium or Brave on the computer,
+YouTube Music, Spotify (web) and Deezer (web) offer *Sign in with the browser*: a window of that
+browser, with a profile kept for Trackhop, opens on the service's own sign-in page; once you are
+signed in it closes and Trackhop keeps the session (pasting cookies stays available below it). The
+same browser then runs without a window when a session needs renewing, and lets Spotify's web
+player hand out its access token, as the phone app does. `TRACKHOP_BROWSER` names another browser,
+`TRACKHOP_BROWSER=off` turns this off. Not in the Flatpak, Snap or Microsoft Store versions.
+
 A service can be added more than once (two Jellyfin servers, two Spotify accounts), each with its
 own sign-in and name, and synced to each other; Jellyfin also signs in with Quick Connect. See
 [more than one account](docker#more-than-one-account-or-server) and

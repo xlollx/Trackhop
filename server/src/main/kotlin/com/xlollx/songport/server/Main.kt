@@ -195,9 +195,16 @@ fun launch(
     // Merch and Concerts: the artists' own sites, found beyond MusicBrainz (Wikidata) and read for their shop and dates.
     com.xlollx.songport.sync.ArtistSites.enabled = true
     installServerConnectors(officialOnly)
+    // The web connectors' hidden browser (docs/desktop-webengine.md): Desktop's own Chrome or Edge, a Chromium next to Docker.
+    BrowserEngine.configure(edition, System.getenv(), officialOnly, java.awt.GraphicsEnvironment.isHeadless())
     // A personal server's two addresses that both failed: each try, in the log.
     com.xlollx.songport.net.ServerAddresses.log = { Log.add("server", it) }
     val env = ServerEnv(config.dataDir, Strings.load(config.locale), config.baseUrl, permissions)
+    env.log("browser", when (val w = BrowserEngine.where) {
+        null -> "no hidden browser: the web connectors use pasted cookies"
+        is BrowserEngine.Where.Local -> "hidden browser: ${w.exe.name}" + if (BrowserEngine.canSignIn) ", sign-in windows" else ", no windows"
+        is BrowserEngine.Where.Remote -> "hidden browser: DevTools at ${w.url}"
+    })
     // A first start: the services the server offers are not listed until the user adds them, as in the app.
     if (!env.store.data.settings.connectorsInit) env.store.updateSettings { it.copy(connectorsInit = true) }
 
