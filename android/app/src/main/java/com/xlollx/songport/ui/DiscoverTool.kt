@@ -490,7 +490,8 @@ internal fun ToolTrackRow(t: com.xlollx.songport.model.Track, serviceId: String?
     val blocked = androidx.compose.runtime.remember(settings.blocklist) { com.xlollx.songport.sync.Blocklist.checker(settings) }
     if (blocked.blocks(t)) return
     val snackbar = LocalToolSnackbar.current
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    // The page's scope, not the row's: the row leaves the list at once, and the snackbar with its Undo must outlive it.
+    val scope = LocalToolScope.current ?: androidx.compose.runtime.rememberCoroutineScope()
     var menu by androidx.compose.runtime.remember(t) { androidx.compose.runtime.mutableStateOf(false) }
     var seen by androidx.compose.runtime.remember(t) { androidx.compose.runtime.mutableStateOf(load) }
     Box {
@@ -512,6 +513,8 @@ internal fun ToolTrackRow(t: com.xlollx.songport.model.Track, serviceId: String?
     if (snackbar != null) BlacklistMenu(menu, { menu = false }, t) { artistOnly -> blacklistTrack(ctx, store, scope, snackbar, t, artistOnly) }
     }
 }
+
+internal val LocalToolScope = staticCompositionLocalOf<kotlinx.coroutines.CoroutineScope?> { null }
 
 /** Where the Discover tool pages say things (and offer Undo): set by the Discover screen; a row has no blacklist menu without it. */
 internal val LocalToolSnackbar = staticCompositionLocalOf<androidx.compose.material3.SnackbarHostState?> { null }
