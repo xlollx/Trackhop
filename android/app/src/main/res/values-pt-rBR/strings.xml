@@ -4144,4 +4144,14 @@
     <string name="truck_radio_button">Gravar live_streams.sii</string>
     <string name="truck_radio_done">Gravado: %1$s</string>
     <string name="truck_radio_none">Nenhuma estação para gravar: adicione uma rádio primeiro.</string>
+    <string name="ai_skip_title">Pular artistas de IA conhecidos</string>
+    <string name="ai_skip_note">Sem garantia: uma lista da comunidade com %1$d artistas, atualizada em %2$s.</string>
+    <string name="ai_sources">Fontes e licenças</string>
+    <string name="ai_not_ai">Não é IA: %1$s</string>
+    <string name="ai_not_ai_list">Marcados como não IA</string>
+    <string name="ai_not_ai_added">%1$s: marcado como não IA</string>
+    <string name="ai_report">Denunciar como IA…</string>
+    <string name="ai_report_title">Denunciar %1$s como IA?</string>
+    <string name="ai_report_body">%1$s é adicionado à sua lista de bloqueio. Você também pode avisar a lista da comunidade: abre o formulário público dela no GitHub, e nada é enviado até você enviar lá.</string>
+    <string name="ai_report_open">Abrir o formulário</string>
 </resources>

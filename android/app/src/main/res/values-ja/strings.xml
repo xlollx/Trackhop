@@ -4009,4 +4009,14 @@
     <string name="truck_radio_button">live_streams.sii を書き出す</string>
     <string name="truck_radio_done">書き出しました：%1$s</string>
     <string name="truck_radio_none">書き出すラジオ局がありません。先にラジオを追加してください。</string>
+    <string name="ai_skip_title">既知のAIアーティストをスキップ</string>
+    <string name="ai_skip_note">保証はありません：コミュニティのリスト（%1$d組、%2$s更新）です。</string>
+    <string name="ai_sources">出典とライセンス</string>
+    <string name="ai_not_ai">AIではない：%1$s</string>
+    <string name="ai_not_ai_list">AIではないと設定済み</string>
+    <string name="ai_not_ai_added">%1$s：AIではないと設定しました</string>
+    <string name="ai_report">AIとして報告…</string>
+    <string name="ai_report_title">%1$sをAIとして報告しますか？</string>
+    <string name="ai_report_body">%1$sをブロックリストに追加します。コミュニティのリストにも知らせられます。公開のGitHubフォームが開き、そこで送信するまで何も送られません。</string>
+    <string name="ai_report_open">フォームを開く</string>
 </resources>

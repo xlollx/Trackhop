@@ -4134,4 +4134,14 @@
     <string name="truck_radio_button">live_streams.sii yaz</string>
     <string name="truck_radio_done">Yazıldı: %1$s</string>
     <string name="truck_radio_none">Yazılacak radyo istasyonu yok: önce bir radyo ekle.</string>
+    <string name="ai_skip_title">Bilinen yapay zekâ sanatçılarını atla</string>
+    <string name="ai_skip_note">Garanti değildir: %1$d sanatçılık bir topluluk listesi, %2$s tarihinde güncellendi.</string>
+    <string name="ai_sources">Kaynaklar ve lisanslar</string>
+    <string name="ai_not_ai">Yapay zekâ değil: %1$s</string>
+    <string name="ai_not_ai_list">Yapay zekâ değil olarak işaretlenenler</string>
+    <string name="ai_not_ai_added">%1$s: yapay zekâ değil olarak işaretlendi</string>
+    <string name="ai_report">Yapay zekâ olarak bildir…</string>
+    <string name="ai_report_title">%1$s yapay zekâ olarak bildirilsin mi?</string>
+    <string name="ai_report_body">%1$s engelleme listene eklenir. Topluluk listesine de haber verebilirsin: herkese açık GitHub formu açılır ve sen orada göndermedikçe hiçbir şey gönderilmez.</string>
+    <string name="ai_report_open">Formu aç</string>
 </resources>

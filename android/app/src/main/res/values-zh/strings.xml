@@ -4009,4 +4009,14 @@
     <string name="truck_radio_button">写入 live_streams.sii</string>
     <string name="truck_radio_done">已写入：%1$s</string>
     <string name="truck_radio_none">没有可写入的电台：请先添加电台。</string>
+    <string name="ai_skip_title">跳过已知的 AI 艺术家</string>
+    <string name="ai_skip_note">不保证准确：社区名单，共 %1$d 位艺术家，更新于 %2$s。</string>
+    <string name="ai_sources">来源与许可</string>
+    <string name="ai_not_ai">不是 AI：%1$s</string>
+    <string name="ai_not_ai_list">已标记为非 AI</string>
+    <string name="ai_not_ai_added">%1$s：已标记为非 AI</string>
+    <string name="ai_report">报告为 AI…</string>
+    <string name="ai_report_title">将 %1$s 报告为 AI？</string>
+    <string name="ai_report_body">%1$s 会加入你的屏蔽列表。你也可以通知社区名单：这会打开其公开的 GitHub 表单，只有你在那里提交后才会发送内容。</string>
+    <string name="ai_report_open">打开表单</string>
 </resources>

@@ -4008,4 +4008,14 @@
     <string name="truck_radio_button">live_streams.sii 쓰기</string>
     <string name="truck_radio_done">작성됨: %1$s</string>
     <string name="truck_radio_none">쓸 라디오 방송국이 없습니다. 먼저 라디오를 추가하세요.</string>
+    <string name="ai_skip_title">알려진 AI 아티스트 건너뛰기</string>
+    <string name="ai_skip_note">보증하지 않습니다: 커뮤니티 목록 %1$d명, %2$s 업데이트.</string>
+    <string name="ai_sources">출처와 라이선스</string>
+    <string name="ai_not_ai">AI 아님: %1$s</string>
+    <string name="ai_not_ai_list">AI 아님으로 표시됨</string>
+    <string name="ai_not_ai_added">%1$s: AI 아님으로 표시했습니다</string>
+    <string name="ai_report">AI로 신고…</string>
+    <string name="ai_report_title">%1$s을(를) AI로 신고할까요?</string>
+    <string name="ai_report_body">%1$s을(를) 차단 목록에 추가합니다. 커뮤니티 목록에도 알릴 수 있습니다. 공개 GitHub 양식이 열리며, 거기서 제출하기 전에는 아무것도 전송되지 않습니다.</string>
+    <string name="ai_report_open">양식 열기</string>
 </resources>

@@ -4,6 +4,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performTextInput
@@ -14,8 +15,10 @@ import com.xlollx.songport.model.MatchPolicy
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.sync.Blocklist
+import com.xlollx.songport.ui.AI_SKIP_SWITCH_TAG
 import com.xlollx.songport.ui.BLOCKLIST_FIELD_TAG
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -58,6 +61,18 @@ class BlocklistFlowTest : FlowTest() {
         waitFor("the artist taken off") { lines() == listOf("Adele - Hello") }
         clickInDialog(s(R.string.ok))
         waitText(s(R.string.blocklist_summary, 1))
+    }
+
+    @Test
+    fun theAiSwitchIsOffAndTurnsOn() {
+        launch(tabIntent(MainActivity.TAB_SETTINGS))
+        waitText(s(R.string.blocklist_summary_empty))
+        click(s(R.string.blocklist_title))
+        waitText(s(R.string.ai_skip_title))
+        assertFalse(store.data.settings.skipAiArtists)
+        compose.onNode(hasTestTag(AI_SKIP_SWITCH_TAG)).performClick()
+        waitFor("the switch saved") { store.data.settings.skipAiArtists }
+        snapshot("ai-filter-switch")
     }
 
     @Test

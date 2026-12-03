@@ -27,14 +27,14 @@ object Blocklist {
         override fun toString(): String = if (isArtist) artist else "$artist - $title"
     }
 
-    private fun artistKey(name: String): String = Hanzi.simplified(Matcher.normalizeArtist(name))
+    internal fun artistKey(name: String): String = Hanzi.simplified(Matcher.normalizeArtist(name))
     private fun titleKey(title: String): String = Hanzi.simplified(Matcher.normalizeTitle(title))
 
     /** The entry's identity: two entries with the same key are one. */
     fun key(e: Entry): String = artistKey(e.artist) + "|" + if (e.isArtist) "" else titleKey(e.title)
 
     /** Tells whether a track is blocked; [isEmpty] when the list has nothing. */
-    class Checker(entries: List<Entry>) {
+    class Checker(entries: List<Entry>, private val ai: AiArtists.Listing? = null, private val notAi: Set<String> = emptySet()) {
         private val artists = HashSet<String>()
         private val songs = HashMap<String, MutableSet<String>>()
 
@@ -46,7 +46,7 @@ object Blocklist {
             }
         }
 
-        val isEmpty: Boolean get() = artists.isEmpty() && songs.isEmpty()
+        val isEmpty: Boolean get() = artists.isEmpty() && songs.isEmpty() && ai == null
 
         /** True when [t] is by a blocked artist (main or guest) or is a blocked song. */
         fun blocks(t: Track): Boolean {
@@ -56,13 +56,15 @@ object Blocklist {
             t.artists.forEach { a -> artistKey(a).takeIf { it.isNotEmpty() }?.let { people += it } }
             people += Matcher.people(t)
             if (people.any { it in artists }) return true
+            if (ai?.find(t, notAi) != null) return true
             if (songs.isEmpty()) return false
             val title = titleKey(t.title).takeIf { it.isNotEmpty() } ?: return false
             return people.any { p -> songs[p]?.contains(title) == true }
         }
     }
 
-    fun checker(settings: Settings): Checker = Checker(settings.blocklist)
+    fun checker(settings: Settings): Checker =
+        Checker(settings.blocklist, if (settings.skipAiArtists) AiArtists.current else null, settings.aiNotAi.toSet())
 
     /**
      * One line of a list as typed: "Artist" blocks the artist, "Artist - Title" (also " – ", " — ")

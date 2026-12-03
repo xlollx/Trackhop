@@ -169,6 +169,8 @@ class SyncEngine(
     suspend fun run(job: SyncJob, unattended: Boolean = false, onProgress: (Progress) -> Unit = {}): SyncReport {
         val started = System.currentTimeMillis()
         val reportId = UUID.randomUUID().toString()
+        // "Skip known AI artists": the list is refreshed at most once a week, and only when the switch is on.
+        AiArtists.ensure(store)
         // The source's version before anything is read: a change during the run is seen next time.
         val (src0, dst0) = runCatching { providers(job) }.getOrNull() ?: (null to null)
         val sourceVersion = job.source.playlistId?.let { id -> src0?.let { runCatching { it.playlistVersion(env, id) }.getOrNull() } }
@@ -209,6 +211,7 @@ class SyncEngine(
         // Added only when on, so the key of every other sync stays what it was.
         .let { if (job.policy.explicitOnly) it + "explicitOnly" else it }
         .let { k -> Blocklist.signature(store.data.settings.blocklist).let { b -> if (b != 0) k + "blocklist:$b" else k } }
+        .let { k -> store.data.settings.let { if (it.skipAiArtists) k + "aiArtists:${AiArtists.current.updated}:${it.aiNotAi.hashCode()}" else k } }
         .hashCode().let { if (it == 0) 1 else it }
 
     /**

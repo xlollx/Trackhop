@@ -1,6 +1,7 @@
 package com.xlollx.songport.server
 
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.sync.AiArtists
 import com.xlollx.songport.sync.Blocklist
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -58,6 +59,23 @@ internal fun Web.blocklistPage(r: Web.Req) {
     val back = "/settings/blocklist"
     if (r.method == "POST") {
         when (r.form["action"]) {
+            // "Skip known AI artists": the switch, and the artists the user says are not AI (by name).
+            "ai" -> {
+                val on = r.form["on"] == "1"
+                env.store.updateSettings { it.copy(skipAiArtists = on) }
+                if (on) Thread { runCatching { kotlinx.coroutines.runBlocking { AiArtists.ensure(env.store) } } }.apply { isDaemon = true }.start()
+                return redirect(r.ex, back)
+            }
+            "notai" -> {
+                val k = AiArtists.key(r.form["artist"].orEmpty()).takeIf { it.isNotEmpty() }
+                if (k != null) env.store.updateSettings { it.copy(aiNotAi = (it.aiNotAi + k).distinct()) }
+                return redirect(r.ex, back)
+            }
+            "notai-rm" -> {
+                val k = r.form["artist"].orEmpty()
+                env.store.updateSettings { it.copy(aiNotAi = it.aiNotAi - k) }
+                return redirect(r.ex, back)
+            }
             "remove" -> {
                 val gone = unblock(r.form["entry"].orEmpty()) ?: return redirect(r.ex, "$back?err=${q("No longer on the list.")}")
                 return redirect(r.ex, "$back?ok=${q("Taken off: $gone. Syncs add it again where the source has it.")}")
@@ -70,6 +88,18 @@ internal fun Web.blocklistPage(r: Web.Req) {
     }
     val list = blocklist()
     val body = StringBuilder(notice(r))
+    val st = env.store.data.settings
+    val ai = AiArtists.current
+    body.append("""<div class="card" id="ai-skip"><form method="post" action="$back"><input type="hidden" name="action" value="ai">
+<input type="hidden" name="on" value="${if (st.skipAiArtists) "0" else "1"}"><h3>${h(env.text("ai_skip_title"))}: ${if (st.skipAiArtists) "on" else "off"}</h3>
+<p class="muted">${h(env.text("ai_skip_note", ai.size, ai.updated))} <a href="${AiArtists.SOURCES_URL}">${h(env.text("ai_sources"))}</a></p>
+<p><button class="secondary">${if (st.skipAiArtists) "Off" else "On"}</button></p></form>""")
+    if (st.skipAiArtists) {
+        body.append("""<form method="post" action="$back"><input type="hidden" name="action" value="notai"><label for="notai">${h(env.text("ai_not_ai_list"))}</label>
+<input id="notai" name="artist" placeholder="Artist"> <button class="secondary">${h(env.text("blocklist_add"))}</button></form>""")
+        if (st.aiNotAi.isNotEmpty()) body.append("<ul>").also { st.aiNotAi.forEach { k -> body.append("<li>${h(k)} ").append(Html.postButton(back, env.text("remove"), "secondary", mapOf("action" to "notai-rm", "artist" to k))).append("</li>") } }.append("</ul>")
+    }
+    body.append("</div>")
     body.append("""<div class="card"><p class="muted">${h(env.text("blocklist_desc"))}</p>
 <form method="post" action="$back"><input type="hidden" name="action" value="add">
 <label for="lines">${h(env.text("blocklist_hint"))}</label><textarea id="lines" name="lines" rows="3" placeholder="Artist&#10;Artist - Title"></textarea>

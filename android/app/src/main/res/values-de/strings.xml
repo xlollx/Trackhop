@@ -4136,4 +4136,14 @@
     <string name="truck_radio_button">live_streams.sii schreiben</string>
     <string name="truck_radio_done">Geschrieben: %1$s</string>
     <string name="truck_radio_none">Kein Radiosender zum Schreiben: füge zuerst ein Radio hinzu.</string>
+    <string name="ai_skip_title">Bekannte KI-Künstler überspringen</string>
+    <string name="ai_skip_note">Keine Garantie: eine Community-Liste mit %1$d Künstlern, Stand %2$s.</string>
+    <string name="ai_sources">Quellen und Lizenzen</string>
+    <string name="ai_not_ai">Keine KI: %1$s</string>
+    <string name="ai_not_ai_list">Als „keine KI“ markiert</string>
+    <string name="ai_not_ai_added">%1$s: als „keine KI“ markiert</string>
+    <string name="ai_report">Als KI melden…</string>
+    <string name="ai_report_title">%1$s als KI melden?</string>
+    <string name="ai_report_body">%1$s kommt auf deine Sperrliste. Du kannst es auch der Community-Liste melden: Das öffnet deren öffentliches GitHub-Formular, gesendet wird erst, wenn du es dort abschickst.</string>
+    <string name="ai_report_open">Formular öffnen</string>
 </resources>
