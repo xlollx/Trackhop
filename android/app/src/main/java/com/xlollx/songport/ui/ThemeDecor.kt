@@ -143,8 +143,11 @@ internal object ThemeTextures {
      * A record's page: fine concentric grooves round a centre past the top end corner and two soft
      * reflections across them, at half the page's size (the grooves are a few percent of light).
      */
-    fun grooves(w: Int, h: Int, line: Color, sheen: Color, density: Float): android.graphics.Bitmap {
-        paints++
+    /** Kept by size and colours: the tab pages and a rotation back draw the same picture again. */
+    fun grooves(w: Int, h: Int, line: Color, sheen: Color, density: Float): ImageBitmap =
+        tile("grooves:$w:$h:${line.toArgb()}:${sheen.toArgb()}:$density") { paintGrooves(w, h, line, sheen, density) }
+
+    private fun paintGrooves(w: Int, h: Int, line: Color, sheen: Color, density: Float): android.graphics.Bitmap {
         val px = IntArray(w * h)
         val cx = w * 1.15f; val cy = -h * 0.1f
         val period = maxOf(2f, 1.25f * density)
@@ -198,7 +201,7 @@ fun Modifier.themePage(): Modifier {
             Modifier.drawWithCache {
                 val w = (size.width / 2).toInt().coerceAtLeast(1)
                 val h = (size.height / 2).toInt().coerceAtLeast(1)
-                val img = ThemeTextures.grooves(w, h, t.lineLo, t.sheen, density / 2).asImageBitmap()
+                val img = ThemeTextures.grooves(w, h, t.lineLo, t.sheen, density / 2)
                 val dst = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1))
                 onDrawBehind {
                     drawRect(bg)
