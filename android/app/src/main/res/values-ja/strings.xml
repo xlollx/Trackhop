@@ -3829,7 +3829,7 @@
     <string name="server_why_refused">接続を拒否されました</string>
     <string name="server_why_unknown">アドレスが見つかりません</string>
     <string name="server_why_other">接続できませんでした</string>
-    <string name="provider_note_osu">osu!プレイヤーの曲：お気に入りのビートマップ、よくプレイした曲、Featured Artists。読み取り専用で、osu!の公式APIとあなた自身のOAuthアプリを使います。何もダウンロードしません。</string>
+    <string name="provider_note_osu">osu!プレイヤーの曲：お気に入りのビートマップ、よくプレイした曲、Featured Artists。osu!の公式APIとご自身のOAuthアプリで読み取ります。出力先にすると、プレイリストはゲームフォルダ内のコレクションファイルとビートマップのリンク一覧になります。何もダウンロードしません。</string>
     <string name="login_hint_osu">曲を読み取りたいosu!のユーザー名（またはユーザーID）を入力します。osu.ppy.sh → 設定 → OAuth でOAuthアプリケーションを作成し、Client IDとClient secretを id:secret の形で入力してください。</string>
     <string name="login_osu_secret">Client ID:Client secret</string>
     <string name="osu_login_invalid">osu!はこのOAuthアプリケーションを受け付けませんでした。Client IDとClient secretを id:secret の形で入力してください。</string>
@@ -3837,7 +3837,11 @@
     <string name="osu_favourites">お気に入りのビートマップ</string>
     <string name="osu_most_played">よくプレイした曲</string>
     <string name="osu_featured_artists">Featured Artists</string>
-    <string name="provider_note_beatsaber">Beat Saberプレイヤーがプレイした曲を、ScoreSaberとBeatLeaderの公開APIから取得します：トップと最新のプレイ。読み取り専用で、マップや音声はダウンロードしません。</string>
+    <string name="games_folder_title">ゲームフォルダ</string>
+    <string name="games_folder_desc">osu!とBeat Saber向けに作ったプレイリストは、ここにファイルとして書き出されます：Beat Saberは.bplist、osu!はcollection.dbとリンク一覧です。Trackhopが作っていないファイルは上書きしません。</string>
+    <string name="games_folder_stop">このフォルダを使わない</string>
+    <string name="games_folder_missing">ゲームフォルダが未設定か、アクセスできなくなりました。osu!またはBeat Saberのアカウントページで選び直してください。</string>
+    <string name="provider_note_beatsaber">Beat Saberプレイヤーがプレイした曲を、ScoreSaberとBeatLeaderの公開APIから読み取ります（トップと最新のプレイ）。出力先にすると、各曲をBeatSaverで検索し、プレイリストをゲームフォルダに.bplistファイルとして書き出します。マップや音声はダウンロードしません。</string>
     <string name="login_hint_beatsaber">プレイヤーのScoreSaberまたはBeatLeaderのプロフィールリンク、もしくはプレイヤーID（リンク内の長い数字）を貼り付けてください。</string>
     <string name="beatsaber_id_invalid">ScoreSaber／BeatLeaderのプレイヤーIDでもプロフィールリンクでもありません。</string>
     <string name="beatsaber_player_not_found">ScoreSaberにもBeatLeaderにもプレイヤー %1$s はいません。</string>

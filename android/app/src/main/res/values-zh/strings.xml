@@ -3829,7 +3829,7 @@
     <string name="server_why_refused">连接被拒绝</string>
     <string name="server_why_unknown">找不到地址</string>
     <string name="server_why_other">无法连接</string>
-    <string name="provider_note_osu">osu! 玩家的歌曲：收藏的谱面、最常玩的以及 Featured Artists。只读，通过 osu! 官方 API 和你自己的 OAuth 应用，不会下载任何内容。</string>
+    <string name="provider_note_osu">osu! 玩家的歌曲：收藏的谱面、最常玩的以及 Featured Artists，通过 osu! 官方 API 和你自己的 OAuth 应用读取。作为目标时，歌单会成为游戏文件夹中的收藏文件和谱面链接列表。不会下载任何内容。</string>
     <string name="login_hint_osu">输入要读取其歌曲的 osu! 用户名（或用户 ID）。在 osu.ppy.sh → 设置 → OAuth 创建 OAuth 应用，并以 id:secret 的形式填入 Client ID 和 Client secret。</string>
     <string name="login_osu_secret">Client ID:Client secret</string>
     <string name="osu_login_invalid">osu! 不接受此 OAuth 应用。请以 id:secret 的形式填入 Client ID 和 Client secret。</string>
@@ -3837,7 +3837,11 @@
     <string name="osu_favourites">收藏的谱面</string>
     <string name="osu_most_played">最常玩</string>
     <string name="osu_featured_artists">Featured Artists</string>
-    <string name="provider_note_beatsaber">Beat Saber 玩家玩过的歌曲，来自 ScoreSaber 和 BeatLeader 的公开 API：最佳和最近的游玩。只读；不会下载谱面或音频。</string>
+    <string name="games_folder_title">游戏文件夹</string>
+    <string name="games_folder_desc">为 osu! 和 Beat Saber 制作的歌单会以文件形式写在这里：Beat Saber 为 .bplist，osu! 为 collection.db 和链接列表。Trackhop 没有创建的文件绝不会被覆盖。</string>
+    <string name="games_folder_stop">不再使用此文件夹</string>
+    <string name="games_folder_missing">未设置游戏文件夹，或已无法访问。请在 osu! 或 Beat Saber 的账户页面中选择。</string>
+    <string name="provider_note_beatsaber">Beat Saber 玩家玩过的歌曲，来自 ScoreSaber 和 BeatLeader 的公开 API：最佳和最近游玩。作为目标时，每首歌会在 BeatSaver 上查找，歌单以 .bplist 文件写入游戏文件夹。不会下载谱面或音频。</string>
     <string name="login_hint_beatsaber">粘贴玩家的 ScoreSaber 或 BeatLeader 个人主页链接，或玩家 ID（链接中的长数字）。</string>
     <string name="beatsaber_id_invalid">这不是 ScoreSaber/BeatLeader 的玩家 ID 或个人主页链接。</string>
     <string name="beatsaber_player_not_found">ScoreSaber 和 BeatLeader 上没有玩家 %1$s。</string>

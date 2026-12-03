@@ -48,6 +48,12 @@ interface Env {
      */
     val targetCoordinator: com.xlollx.songport.sync.TargetCoordinator? get() = null
 
+    /**
+     * Where the game connectors (osu!, Beat Saber) write their files: the folder of the settings ([com.xlollx.songport.data.Settings.gamesFolder],
+     * the phone's picker or a folder of the server); null when none is chosen or it cannot be written.
+     */
+    fun gamesSink(): com.xlollx.songport.sync.WantedFolder.Sink? = null
+
     /** The engine runs on the user's server (Docker, Desktop), not on the phone: "no internet" is the server's. */
     val onServer: Boolean get() = false
 

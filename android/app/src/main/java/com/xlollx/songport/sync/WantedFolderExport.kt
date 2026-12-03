@@ -61,6 +61,9 @@ object WantedFolderExport {
         Notifications.notice(ctx, NOTICE_ID, ctx.getString(R.string.wanted_folder_title), text)
     }
 
+    /** [tree] (a folder of the picker) as a place to write files whole; also the games folder's. */
+    fun sink(ctx: Context, tree: Uri): WantedFolder.Sink = SafSink(ctx, tree)
+
     /** A folder of the picker as [WantedFolder] writes to it. */
     private class SafSink(private val ctx: Context, private val tree: Uri) : WantedFolder.Sink {
         private val resolver = ctx.contentResolver

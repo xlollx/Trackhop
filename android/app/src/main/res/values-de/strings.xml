@@ -3956,7 +3956,7 @@
     <string name="server_why_refused">Verbindung abgelehnt</string>
     <string name="server_why_unknown">Adresse nicht gefunden</string>
     <string name="server_why_other">Verbindung fehlgeschlagen</string>
-    <string name="provider_note_osu">Die Songs eines osu!-Spielers: Lieblings-Beatmaps, meistgespielte und die Featured Artists. Nur lesend, über die offizielle osu!-API mit deiner eigenen OAuth-App. Es wird nichts heruntergeladen.</string>
+    <string name="provider_note_osu">Die Songs eines osu!-Spielers: Lieblings-Beatmaps, meistgespielte und die Featured Artists, über die offizielle API von osu! mit deiner eigenen OAuth-App. Als Ziel wird aus einer Playlist eine Collection-Datei und eine Liste von Beatmap-Links im Spiele-Ordner. Es wird nichts heruntergeladen.</string>
     <string name="login_hint_osu">Gib den osu!-Benutzernamen (oder die Benutzer-ID) ein, dessen Songs du lesen willst. Lege unter osu.ppy.sh → Einstellungen → OAuth eine OAuth-Anwendung an und gib Client-ID und Client-Secret als id:secret ein.</string>
     <string name="login_osu_secret">Client-ID:Client-Secret</string>
     <string name="osu_login_invalid">osu! hat diese OAuth-Anwendung nicht akzeptiert. Gib Client-ID und Client-Secret als id:secret ein.</string>
@@ -3964,7 +3964,11 @@
     <string name="osu_favourites">Lieblings-Beatmaps</string>
     <string name="osu_most_played">Meistgespielt</string>
     <string name="osu_featured_artists">Featured Artists</string>
-    <string name="provider_note_beatsaber">Die Songs, die ein Beat-Saber-Spieler gespielt hat, aus den öffentlichen APIs von ScoreSaber und BeatLeader: Top- und letzte Runs. Nur lesend; es werden weder Maps noch Audio heruntergeladen.</string>
+    <string name="games_folder_title">Spiele-Ordner</string>
+    <string name="games_folder_desc">Die Playlists für osu! und Beat Saber werden hier als Dateien geschrieben: eine .bplist für Beat Saber, eine collection.db und eine Linkliste für osu!. Eine Datei, die Trackhop nicht erstellt hat, wird nie überschrieben.</string>
+    <string name="games_folder_stop">Diesen Ordner nicht mehr verwenden</string>
+    <string name="games_folder_missing">Es ist kein Spiele-Ordner festgelegt oder er ist nicht mehr erreichbar. Wähle ihn auf der Kontoseite von osu! oder Beat Saber.</string>
+    <string name="provider_note_beatsaber">Die Songs, die ein Beat-Saber-Spieler gespielt hat, aus den öffentlichen APIs von ScoreSaber und BeatLeader: Top- und letzte Plays. Als Ziel wird jeder Song auf BeatSaver gesucht und die Playlist als .bplist-Datei im Spiele-Ordner geschrieben. Es werden keine Maps oder Audiodateien heruntergeladen.</string>
     <string name="login_hint_beatsaber">Füge den ScoreSaber- oder BeatLeader-Profillink des Spielers ein oder die Spieler-ID (die lange Zahl im Link).</string>
     <string name="beatsaber_id_invalid">Das ist weder eine ScoreSaber-/BeatLeader-Spieler-ID noch ein Profillink.</string>
     <string name="beatsaber_player_not_found">Kein ScoreSaber- oder BeatLeader-Spieler %1$s.</string>

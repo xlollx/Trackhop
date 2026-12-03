@@ -140,6 +140,15 @@ class ContractEnv : Env {
     /** What a cover becomes once shrunk; none by default (no images in most tests). */
     var shrink: (ByteArray) -> ByteArray? = { null }
     override fun squareJpeg(raw: ByteArray, minSide: Int, maxSide: Int, maxBytes: Int): ByteArray? = shrink(raw)
+    /** The games folder: the files written to it, by name; null = none chosen. */
+    var gamesFiles: MutableMap<String, ByteArray>? = null
+    override fun gamesSink(): com.xlollx.songport.sync.WantedFolder.Sink? = gamesFiles?.let { files ->
+        object : com.xlollx.songport.sync.WantedFolder.Sink {
+            override fun names() = files.keys.toSet()
+            override fun write(name: String, mime: String, bytes: ByteArray) { files[name] = bytes }
+            override fun delete(name: String) { files.remove(name) }
+        }
+    }
     /** The server this "device" coordinates with; none by default. */
     var coordinator: com.xlollx.songport.sync.TargetCoordinator? = null
     override val targetCoordinator get() = coordinator
