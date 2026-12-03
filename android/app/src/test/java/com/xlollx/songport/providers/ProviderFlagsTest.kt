@@ -6,10 +6,13 @@ import org.junit.Test
 
 /** The alpha and beta flags, the same in both builds (FlavorFlowTest checks how the cards show them). */
 class ProviderFlagsTest {
-    @Test fun deezerWebIsAlphaAndNotAlsoBeta() {
-        val deezer = DeezerBridgeProvider()
-        assertTrue(deezer.alpha)
-        assertFalse(deezer.beta)
+    /** Deezer (web), Qobuz and LiveOne are stable (3 December 2026): no stage label at all. */
+    @Test fun deezerWebQobuzAndLiveOneAreStable() {
+        for (p in listOf(DeezerBridgeProvider(), QobuzBridgeProvider(), LiveOneBridgeProvider())) {
+            assertFalse(p.serviceId + " alpha", p.alpha)
+            assertFalse(p.serviceId + " beta", p.beta)
+            assertFalse(p.serviceId + " experimental", p.experimental)
+        }
     }
 
     @Test fun theOfficialDeezerRouteIsNotAlpha() = assertFalse(DeezerProvider().alpha)

@@ -181,6 +181,8 @@ data class Settings(
     val concertAlerts: com.xlollx.songport.sync.ConcertAlerts.Kinds = com.xlollx.songport.sync.ConcertAlerts.Kinds(),
     /** Settings › Blocklist: artists and songs never added anywhere (sync/Blocklist); empty = off. */
     val blocklist: List<com.xlollx.songport.sync.Blocklist.Entry> = emptyList(),
+    /** The warning that writing to Synology Audio Station is experimental, confirmed once in the sync editor. */
+    val synologyWriteAck: Boolean = false,
 )
 
 /** Unita' di quota consumate in un giorno (chiave = data nel fuso del servizio). */

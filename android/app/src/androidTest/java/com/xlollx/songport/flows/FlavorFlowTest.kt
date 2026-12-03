@@ -89,8 +89,8 @@ class FlavorFlowTest : FlowTest() {
             waitText(s(R.string.deezer_why_official_title))
             assertTrue(exists(s(R.string.deezer_why_body)))
             assertFalse("no choice of routes for one route", exists(s(R.string.connector_pick_hint)))
-            // The web route is alpha.
-            assertTrue("the web route says alpha", exists(s(R.string.alpha)))
+            // The web route is stable: no stage label on it.
+            assertFalse("the web route carries no alpha label", exists(s(R.string.alpha)))
             assertFalse("no official route to call beta", exists(s(R.string.beta)))
         } else {
             // No plugin on the test device: SoundCloud and Deezer are not named, and the line under All says why.
@@ -104,14 +104,15 @@ class FlavorFlowTest : FlowTest() {
     }
 
     @Test
-    fun deezerWebIsAlphaAndSoundCloudAccountIsBeta() {
+    fun deezerWebIsStableAndSoundCloudAccountIsBeta() {
         installConnectors()
         // The flags themselves are ProviderFlagsTest's (a unit test); here, how each one's card in Accounts shows them.
         store.updateSettings { it.copy(connectors = listOf("deezer_bridge")) }
         store.flush()
         launch(tabIntent(MainActivity.TAB_ACCOUNTS))
-        waitText(s(R.string.alpha_note))
-        assertTrue("Deezer (web)'s card says alpha", exists(" · " + s(R.string.alpha), substring = true))
+        waitText("Deezer", substring = true)
+        assertFalse("Deezer (web)'s card has no alpha label", exists(" · " + s(R.string.alpha), substring = true))
+        assertFalse(exists(s(R.string.alpha_note)))
         assertFalse(exists(s(R.string.beta_note)))
         store.updateSettings { it.copy(connectors = listOf("soundcloud")) }
         store.flush()

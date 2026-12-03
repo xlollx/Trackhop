@@ -1323,8 +1323,8 @@
     <string name="tour_save">保存するとプレビューが開き、何かが起きる前に、変わる内容の表示と不確かな一致の確認が行われます。</string>
     <string name="tour_results">実行後、カードに数字が表示され、「見つからず」などのラベルから確認が必要な画面に移動できます。詳しくは「設定 › 使い方」へ。</string>
     <string name="plugins_where">プラグインはこのアプリではなく各作者が公開しています。GitHub ではトピック「trackhop-plugin」が付いています。</string>
-    <string name="provider_note_deezer_bridge">Deezer 自身のページでサインインします。開発者アプリは不要です（Deezer は新しいアプリの登録を停止しています）。ウェブプレーヤーのセッションを使います。公式のルートではなく、Deezer の規約に反し、動かなくなることがあります。試験的です。自分のアプリ ID を使う公式ルートは「Deezer」として引き続き利用できます。</string>
-    <string name="provider_note_liveone">LiveOne には公開 API がありません。LiveOne 自身のページでサインインすると、Trackhop はウェブプレーヤーのセッションを使います。公式の方法ではなく、LiveOne の規約に反し、動かなくなることがあります。プレビュー版。無料アカウントではプリセットを「お気に入りの曲」として同期します（追加のみ、削除なし）。自分のプレイリストには有料プランが必要です。Google でのサインインが完了しない場合は、パソコンで www.liveone.com のローカルストレージの slackerUser をコピーし、「貼り付け」を使ってください。</string>
+    <string name="provider_note_deezer_bridge">Deezer 自身のページでサインインします。開発者アプリは不要です（Deezer は新しいアプリの登録を停止しています）。ウェブプレーヤーのセッションを使います。公式のルートではなく、Deezer の規約に反し、動かなくなることがあります。自分のアプリ ID を使う公式ルートは「Deezer」として引き続き利用できます。</string>
+    <string name="provider_note_liveone">LiveOne には公開 API がありません。LiveOne 自身のページでサインインすると、Trackhop はウェブプレーヤーのセッションを使います。公式の方法ではなく、LiveOne の規約に反し、動かなくなることがあります。無料アカウントではプリセットを「お気に入りの曲」として同期します（追加のみ、削除なし）。自分のプレイリストには有料プランが必要です。Google でのサインインが完了しない場合は、パソコンで www.liveone.com のローカルストレージの slackerUser をコピーし、「貼り付け」を使ってください。</string>
     <string name="provider_note_soundcloud_account">SoundCloud 自身のページでサインインします。あなたのプレイリストと「いいね」した曲が、同期元・同期先になります。ウェブアプリのセッションを使います。公式のインターフェースではなく、SoundCloud の規約に反し、動かなくなることがあります。プレビュー版です。SoundCloud の曲には ISRC がほとんどないため、照合はタイトル・アーティスト・長さで行います。</string>
     <string name="alpha">試験的</string>
     <string name="alpha_note">試験的：実際のアカウントではまだ検証していません。まずテスト用のプレイリストで試し、問題があれば報告してください。</string>
@@ -1583,7 +1583,7 @@
     <string name="capture_site_open">開く</string>
     <string name="capture_unlocked">キャプチャツールを有効にしました：開発者向けオプション › ウェブサイトをキャプチャ。</string>
     <string name="capture_already_unlocked">キャプチャツールはすでに有効です。</string>
-    <string name="provider_note_qobuz_web">Qobuz は API をパートナーにしか公開していません。Qobuz のページでサインインすると、Trackhop はウェブプレーヤーのセッションを使います。公式の方法ではなく、Qobuz の規約に反し、動かなくなることがあります。プレビュー版。自分のプレイリストとお気に入りのトラック（お気に入りの曲として）を読み書きし、ISRC で検索します。サインインが終わらない場合は、パソコンの開発者ツールで www.qobuz.com/api.json へのリクエストを（cURL として、X-User-Auth-Token を含む）コピーし、「貼り付け」を使ってください。</string>
+    <string name="provider_note_qobuz_web">Qobuz は API をパートナーにしか公開していません。Qobuz のページでサインインすると、Trackhop はウェブプレーヤーのセッションを使います。公式の方法ではなく、Qobuz の規約に反し、動かなくなることがあります。自分のプレイリストとお気に入りのトラック（お気に入りの曲として）を読み書きし、ISRC で検索します。サインインが終わらない場合は、パソコンの開発者ツールで www.qobuz.com/api.json へのリクエストを（cURL として、X-User-Auth-Token を含む）コピーし、「貼り付け」を使ってください。</string>
     <string name="whats_new_111_qobuz_title">Qobuz</string>
     <string name="whats_new_111_qobuz_body">Qobuz にログイン（Google でも可）して、プレイリストやお気に入りの曲を他のサービスと同期できます。Qobuz のウェブプレーヤー経由で、開発者キーは不要です。</string>
     <string name="note_slow_ordered_adds">%1$s は順序を保つため、お気に入りの曲を1曲ずつ保存します。%2$d 曲の追加には約 %3$d 分かかります。これは正常で、時間がかかるのは大きな最初の同期だけです。Trackhop はバックグラウンドのままで大丈夫です。</string>
@@ -3977,4 +3977,7 @@
     <string name="note_version_unmarked">%1$s は曲に Explicit やクリーンの印を付けていません：曲はそのまま追加されます。</string>
     <string name="policy_explicit_only">このバージョンのみ</string>
     <string name="policy_explicit_only_desc">別のバージョンは使いません：同期先にその版しかない曲はスキップされ、レポートに表示されます。サービスが印を付けていない曲は追加されます。</string>
+    <string name="synology_write_warning_title">Synology への書き込みは試験的です</string>
+    <string name="synology_write_warning_body">Synology Audio Station へのプレイリストの書き込みは試験的です。Synology が公開していないインターフェースを使います。まずテスト用のプレイリストで試してください。書き込みを誤ると、曲が重複したり順番が変わったりすることがあります。</string>
+    <string name="synology_write_understand">了解しました</string>
 </resources>

@@ -1367,8 +1367,8 @@
     <string name="tour_save">Save opens the preview, which shows what would change and asks about uncertain matches before anything happens.</string>
     <string name="tour_results">After the run the card shows the numbers, and a pill such as Not found leads you to whatever needs a look. More in Settings › How to.</string>
     <string name="plugins_where">Plugins are published by their own authors, not through this app: on GitHub they carry the topic “trackhop-plugin”.</string>
-    <string name="provider_note_deezer_bridge">Sign in on Deezer\'s own page: no developer app needed (Deezer no longer registers new ones). Uses the web player\'s session: not an official route, against Deezer\'s terms, may stop working. Experimental. The official route with your own app ID stays available as \"Deezer\".</string>
-    <string name="provider_note_liveone">LiveOne has no public API: sign in on LiveOne\'s own page and Trackhop uses the web player\'s session. Not an official route, against LiveOne\'s terms, may stop working. Preview. A free account syncs its presets, shown as liked songs (songs are added, not removed); playlists of your own need LiveOne\'s paid plan. If the sign-in with Google does not finish, copy the slackerUser entry of www.liveone.com\'s local storage from a computer and use Paste.</string>
+    <string name="provider_note_deezer_bridge">Sign in on Deezer\'s own page: no developer app needed (Deezer no longer registers new ones). Uses the web player\'s session: not an official route, against Deezer\'s terms, may stop working. The official route with your own app ID stays available as \"Deezer\".</string>
+    <string name="provider_note_liveone">LiveOne has no public API: sign in on LiveOne\'s own page and Trackhop uses the web player\'s session. Not an official route, against LiveOne\'s terms, may stop working. A free account syncs its presets, shown as liked songs (songs are added, not removed); playlists of your own need LiveOne\'s paid plan. If the sign-in with Google does not finish, copy the slackerUser entry of www.liveone.com\'s local storage from a computer and use Paste.</string>
     <string name="provider_note_soundcloud_account">Sign in on SoundCloud\'s own page: your sets and liked tracks become sources and destinations. Uses the web app\'s session: not an official interface, against SoundCloud\'s terms, may stop working. Preview. Few SoundCloud tracks carry an ISRC, so matching relies on title, artist and duration.</string>
     <string name="alpha">experimental</string>
     <string name="alpha_note">Experimental: not yet tested on real accounts. Try it on a test playlist first and report problems.</string>
@@ -1630,7 +1630,7 @@
     <string name="capture_site_open">Open</string>
     <string name="capture_unlocked">Capture tools unlocked: Developer options › Capture a website.</string>
     <string name="capture_already_unlocked">Capture tools are already unlocked.</string>
-    <string name="provider_note_qobuz_web">Qobuz gives its API to partners only: sign in on Qobuz\'s own page and Trackhop uses the web player\'s session. Not an official route, against Qobuz\'s terms, may stop working. Preview. Playlists of your own and favourite tracks (as liked songs), read and written; search by ISRC. If the sign-in does not finish, copy a request to www.qobuz.com/api.json from a computer\'s developer tools (as cURL: it holds X-User-Auth-Token) and use Paste.</string>
+    <string name="provider_note_qobuz_web">Qobuz gives its API to partners only: sign in on Qobuz\'s own page and Trackhop uses the web player\'s session. Not an official route, against Qobuz\'s terms, may stop working. Playlists of your own and favourite tracks (as liked songs), read and written; search by ISRC. If the sign-in does not finish, copy a request to www.qobuz.com/api.json from a computer\'s developer tools (as cURL: it holds X-User-Auth-Token) and use Paste.</string>
     <string name="whats_new_111_qobuz_title">Qobuz</string>
     <string name="whats_new_111_qobuz_body">Sign in to Qobuz (also with Google) and sync your playlists and favourite tracks with any other service. Through Qobuz\'s own web player, no developer key.</string>
     <string name="note_slow_ordered_adds">%1$s saves liked songs one at a time to keep their order: adding %2$d songs takes about %3$d minutes. That\'s normal, and only a big first sync is this slow: you can leave Trackhop in the background.</string>
@@ -4109,4 +4109,7 @@
     <string name="note_version_unmarked">%1$s does not mark songs as explicit or clean: songs are added as they are.</string>
     <string name="policy_explicit_only">Only this version</string>
     <string name="policy_explicit_only_desc">Never the other version: a song the destination has only that way is skipped and named in the report. Songs the service does not mark are added.</string>
+    <string name="synology_write_warning_title">Writing to Synology is experimental</string>
+    <string name="synology_write_warning_body">Writing playlists to Synology Audio Station is experimental: it uses an interface Synology does not document. Try it on a test playlist first: a wrong write could duplicate or reorder songs.</string>
+    <string name="synology_write_understand">I understand</string>
 </resources>

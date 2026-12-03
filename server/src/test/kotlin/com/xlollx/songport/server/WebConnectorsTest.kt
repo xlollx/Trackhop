@@ -423,10 +423,15 @@ class WebConnectorsTest {
             )
 
             // "Which service?": each web route says it is unofficial, and how far along it is.
-            for (id in listOf("spotify_bridge", "deezer_bridge", "gaana_web")) {
+            for (id in listOf("spotify_bridge", "gaana_web")) {
                 assertTrue(id, get("/connectors/add?service=$id").body().contains("""<span class="badge">unofficial</span> <span class="alpha">experimental</span>"""))
             }
-            assertTrue(get("/connectors/add?service=qobuz_web").body().contains("""<span class="badge">unofficial</span> <span class="badge">preview</span>"""))
+            // Deezer (web), Qobuz and LiveOne are stable: unofficial, with no stage label.
+            for (id in listOf("deezer_bridge", "qobuz_web", "liveone_web")) {
+                val page = get("/connectors/add?service=$id").body()
+                assertTrue(id, page.contains("""<span class="badge">unofficial</span>"""))
+                assertFalse(id, page.contains("""<span class="alpha">experimental</span>""") || page.contains("""<span class="badge">preview</span>"""))
+            }
 
             val sp = get("/connectors/spotify_bridge").body()
             assertTrue(sp.contains("Cookies of open.spotify.com"))

@@ -417,18 +417,18 @@ rows:
   write: 'yes'
   remove: 'no'
   how:
-    en: Quick sign-in (liked songs only, preview)
-    it: Accesso rapido (solo brani che ti piacciono, preview)
-    es: Acceso rápido (solo canciones que te gustan, vista previa)
-    pt: Login rápido (só músicas curtidas, prévia)
-    fr: Connexion rapide (titres aimés seulement, aperçu)
-    de: Schnellanmeldung (nur Lieblingssongs, Vorschau)
-    pl: Szybkie logowanie (tylko polubione utwory, podgląd)
-    ru: Быстрый вход (только понравившиеся, предварительная версия)
-    tr: Hızlı giriş (yalnızca beğenilen şarkılar, önizleme)
-    ja: クイックサインイン（お気に入りの曲のみ、プレビュー版）
-    ko: 빠른 로그인 (좋아요한 곡만, 미리보기)
-    zh: 快速登录（仅喜欢的歌曲，预览版）
+    en: Quick sign-in (liked songs only)
+    it: Accesso rapido (solo brani che ti piacciono)
+    es: Acceso rápido (solo canciones que te gustan)
+    pt: Login rápido (só músicas curtidas)
+    fr: Connexion rapide (titres aimés seulement)
+    de: Schnellanmeldung (nur Lieblingssongs)
+    pl: Szybkie logowanie (tylko polubione utwory)
+    ru: Быстрый вход (только понравившиеся)
+    tr: Hızlı giriş (yalnızca beğenilen şarkılar)
+    ja: クイックサインイン（お気に入りの曲のみ）
+    ko: 빠른 로그인 (좋아요한 곡만)
+    zh: 快速登录（仅喜欢的歌曲）
   where: unofficial
 - name: Navidrome / Subsonic
   group: servers
@@ -821,18 +821,18 @@ rows:
   write: 'yes'
   remove: 'yes'
   how:
-    en: 'Quick sign-in with your Qobuz account (Google too): your playlists and favourite tracks (preview)'
-    it: 'Accesso rapido con il tuo account Qobuz (anche con Google): le tue playlist e i brani preferiti (preview)'
-    es: 'Acceso rápido con tu cuenta de Qobuz (también con Google): tus playlists y temas favoritos (vista previa)'
-    pt: 'Login rápido com sua conta Qobuz (Google também): suas playlists e faixas favoritas (prévia)'
-    fr: 'Connexion rapide avec votre compte Qobuz (Google aussi) : vos playlists et titres favoris (aperçu)'
-    de: 'Schnellanmeldung mit deinem Qobuz-Konto (auch über Google): deine Playlists und Lieblingstitel (Vorschau)'
-    pl: 'Szybkie logowanie kontem Qobuz (także przez Google): twoje playlisty i ulubione utwory (podgląd)'
-    ru: 'Быстрый вход через аккаунт Qobuz (и через Google): ваши плейлисты и избранные треки (предварительная версия)'
-    tr: 'Qobuz hesabınızla hızlı giriş (Google ile de): çalma listeleriniz ve favori parçalarınız (önizleme)'
-    ja: 'Qobuz アカウント（Google でも可）でクイックサインイン: プレイリストとお気に入りのトラック（プレビュー版）'
-    ko: 'Qobuz 계정(Google도 가능)으로 빠른 로그인: 내 플레이리스트와 즐겨찾는 곡 (미리보기)'
-    zh: 用 Qobuz 账号（也可用 Google）快速登录：你的歌单和收藏的曲目（预览版）
+    en: 'Quick sign-in with your Qobuz account (Google too): your playlists and favourite tracks'
+    it: 'Accesso rapido con il tuo account Qobuz (anche con Google): le tue playlist e i brani preferiti'
+    es: 'Acceso rápido con tu cuenta de Qobuz (también con Google): tus playlists y temas favoritos'
+    pt: 'Login rápido com sua conta Qobuz (Google também): suas playlists e faixas favoritas'
+    fr: 'Connexion rapide avec votre compte Qobuz (Google aussi) : vos playlists et titres favoris'
+    de: 'Schnellanmeldung mit deinem Qobuz-Konto (auch über Google): deine Playlists und Lieblingstitel'
+    pl: 'Szybkie logowanie kontem Qobuz (także przez Google): twoje playlisty i ulubione utwory'
+    ru: 'Быстрый вход через аккаунт Qobuz (и через Google): ваши плейлисты и избранные треки'
+    tr: 'Qobuz hesabınızla hızlı giriş (Google ile de): çalma listeleriniz ve favori parçalarınız'
+    ja: 'Qobuz アカウント（Google でも可）でクイックサインイン: プレイリストとお気に入りのトラック'
+    ko: 'Qobuz 계정(Google도 가능)으로 빠른 로그인: 내 플레이리스트와 즐겨찾는 곡'
+    zh: 用 Qobuz 账号（也可用 Google）快速登录：你的歌单和收藏的曲目
   where: unofficial
 - name: ''
   group: streaming

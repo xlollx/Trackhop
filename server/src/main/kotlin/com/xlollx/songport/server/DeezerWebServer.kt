@@ -36,7 +36,6 @@ class DeezerWebServerProvider(override val slot: String = "") : CookieConnector 
     override val familyName: String get() = "Deezer"
     override val brandColor = 0xFFA238FF
     override val noteName = "provider_note_deezer_bridge"
-    override val alpha: Boolean get() = true
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
     /** Another account: its own cookies, kv file and caches (see [ServerWebHost]). */
