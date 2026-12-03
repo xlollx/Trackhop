@@ -1314,9 +1314,9 @@ if (location.hash.length > 1) location.replace('/callback?' + location.hash.subs
     internal fun writesToSynology(dst: MusicProvider?): Boolean = dst?.serviceId == com.xlollx.songport.providers.SynologyProvider.SERVICE
 
     /** The warning and the required tick of a sync's form with Synology as the destination; nothing for another one. */
-    internal fun synologyField(dst: MusicProvider?, acked: Boolean = false): String = if (!writesToSynology(dst)) "" else """
+    internal fun synologyField(dst: MusicProvider?, acked: Boolean = false, optional: Boolean = false): String = if (!writesToSynology(dst)) "" else """
 <div class="card err"><p><b>${h(env.text("synology_write_warning_title"))}</b></p><p>${h(env.text("synology_write_warning_body"))}</p>
-<label class="check"><input type="checkbox" name="synologyAck" required${if (acked) " checked" else ""}> ${h(env.text("synology_write_understand"))}</label></div>"""
+<label class="check"><input type="checkbox" name="synologyAck"${if (optional) "" else " required"}${if (acked) " checked" else ""}> ${h(env.text("synology_write_understand"))}</label></div>"""
 
     private fun newSync(r: Req) {
         val connected = Providers.connectors().filter(::usable).filter { !com.xlollx.songport.sync.RadioConnectors.isRadio(it.id) || env.may(Permissions.RADIO) }

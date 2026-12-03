@@ -256,7 +256,7 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
         "added", "removed" -> multiChanges(r, group, rest[1] == "added")
         "add" -> if (r.method == "POST") {
             val way = wayOf(r.form["way"]) ?: NwayEdit.Mode.KEEP
-            runCatching { addTarget(group, r.form["service"].orEmpty(), r.form["playlist"]?.ifBlank { null }, way) }
+            runCatching { requireSynologyAck(r, listOf(r.form["service"].orEmpty())); addTarget(group, r.form["service"].orEmpty(), r.form["playlist"]?.ifBlank { null }, way) }
                 .fold({ redirect(r.ex, "$back?ok=${q("Target added: it gets the songs at the next run.")}") }, { fail(it, "$back/add?service=${q(r.form["service"].orEmpty())}") })
         } else multiAddPage(r, group)
         "remove" -> {
@@ -265,6 +265,11 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
 <p>${h(m.playlist.playlistName)} on ${h(memberName(m))} leaves this sync; the playlist stays as it is.</p>
 <p>${Html.postButton("$back/remove", "Remove from this sync", "danger", mapOf("member" to m.down.id))} <a class="button secondary" href="$back">Cancel</a></p></div>"""))
             runCatching { removeTarget(group, m.down.id) }.fold({ redirect(r.ex, "$back?ok=${q("${memberName(m)} removed. Its playlist stays as it is.")}") }, { fail(it) })
+        }
+        "allmain" -> {
+            if (r.method != "POST") return redirect(r.ex, back)
+            runCatching { saveMulti(group, NwayEdit.draftOf(group, Nway.members(env.store.data.jobs, group.id)).withAllMain()) }
+                .fold({ redirect(r.ex, "$back?ok=${q("Every playlist is main now.")}") }, { fail(it) })
         }
         "way" -> {
             if (r.method != "POST") return redirect(r.ex, back)
@@ -352,7 +357,7 @@ private fun Web.multiPage(r: Web.Req, group: SharedGroup) {
         }
         body.append("</div>")
     }
-    if (!busy) body.append("""<p class="actions"><a class="button" href="$back/add">+ Add a target</a></p>""")
+    if (!busy) body.append("""<p class="actions"><a class="button" href="$back/add">+ Add a target</a>${if (members.size > 1) " " + Html.postButton("$back/allmain", env.text("nway_all_main"), "secondary") else ""}</p>${if (members.size > 1) "<p class=\"muted\">${h(env.text("nway_all_main_desc"))}</p>" else ""}""")
     // The ways explained once, as the app's editor shows them.
     body.append("""<details class="card"><summary>The ways a target follows</summary><ul>${NwayEdit.Mode.entries.joinToString("") { "<li><b>${h(wayName(it))}</b>: ${h(wayDesc(it))}</li>" }}</ul></details>""")
     val anchor = src?.down
@@ -412,6 +417,7 @@ private fun Web.multiAddPage(r: Web.Req, group: SharedGroup) {
     body.append("""<form method="post" action="$back/add" class="card"><input type="hidden" name="service" value="${h(service.id)}">
 <label>Playlist on ${h(service.label(env))}</label><select name="playlist">${if (service.canCreatePlaylists) """<option value="">New playlist: ${h(group.name)}</option>""" else ""}$opts</select>
 <label>Way</label><select name="way">${NwayEdit.Mode.entries.joinToString("") { """<option value="${wayKey(it)}"${if (it == NwayEdit.Mode.KEEP) " selected" else ""}>${h(wayName(it))}: ${h(wayDesc(it))}</option>""" }}</select>
+${synologyField(service)}
 <p><button>Add</button> <a class="button secondary" href="$back">Cancel</a></p></form>""")
     send(r.ex, 200, page("Add a target", body.toString()))
 }
@@ -476,7 +482,7 @@ private fun Web.multiNew(r: Web.Req) {
         val k = h(p.id)
         sb.append("""<fieldset class="card"><label class="check"><input type="checkbox" name="target" value="$k"> ${logo(p.id, 24)} <b>${h(p.label(env))}</b></label>
 <label>Playlist</label><select name="pl.$k">${if (p.canCreatePlaylists) """<option value="">New playlist of the same name</option>""" else ""}${lists.joinToString("") { pl -> """<option value="${h(pl.id)}">${h(pl.name)}</option>""" }}</select>
-<label>Way</label><select name="way.$k">${NwayEdit.Mode.entries.joinToString("") { """<option value="${wayKey(it)}"${if (it == NwayEdit.Mode.KEEP) " selected" else ""}>${h(wayName(it))}: ${h(wayDesc(it))}</option>""" }}</select></fieldset>""")
+<label>Way</label><select name="way.$k">${NwayEdit.Mode.entries.joinToString("") { """<option value="${wayKey(it)}"${if (it == NwayEdit.Mode.KEEP) " selected" else ""}>${h(wayName(it))}: ${h(wayDesc(it))}</option>""" }}</select>${synologyField(p, optional = true)}</fieldset>""")
     }
     sb.append(timingFields(null))
     sb.append("""<p><button>Create and sync</button> <a class="button secondary" href="/multi/new">Back</a></p></form>""")
@@ -501,9 +507,15 @@ internal fun Web.multiSpecOf(r: Web.Req): MultiSpec {
         Timing.interval(timed), timed.at, timed.days)
 }
 
+/** Synology as a target of a multi sync is written to: the form's "I understand" is needed for it. */
+private fun Web.requireSynologyAck(r: Web.Req, services: List<String>) {
+    if (services.any { writesToSynology(Providers.byId(it)) } && r.form["synologyAck"] != "on")
+        throw IllegalArgumentException(env.text("synology_write_warning_body") + " " + env.text("synology_write_understand") + "?")
+}
+
 private fun Web.multiCreate(r: Web.Req) {
     val back = "/multi/new?src=${q(r.form["src"].orEmpty())}"
-    val group = runCatching { createMulti(multiSpecOf(r)) }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: it.javaClass.simpleName)}") }
+    val group = runCatching { createMulti(multiSpecOf(r).also { requireSynologyAck(r, it.targets.map { t -> t.provider }) }) }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: it.javaClass.simpleName)}") }
     // The first sync, as the app's "Create and sync".
     runner.startGroup(group)
     redirect(r.ex, "/multi/${q(group.id)}?ok=${q("Multi sync created: the first sync has started.")}")

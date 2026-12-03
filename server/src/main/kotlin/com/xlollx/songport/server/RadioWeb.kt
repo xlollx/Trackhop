@@ -93,6 +93,7 @@ internal fun Web.radioNew(r: Web.Req) {
     body.append(
         """<form method="post" action="/syncs/radio" class="card">$keep<input type="hidden" name="dst" value="${h(dst.id)}">
 <label>Playlist on ${h(dst.label(env))}</label><select name="dstPlaylist">${if (dst.canCreatePlaylists) """<option value="">A new playlist: "$station radio"</option>""" else ""}${opts(lists.getOrDefault(emptyList()))}</select>
+${synologyField(dst)}
 ${radioWindowFields(null)}
 <p><button>Start listening</button> <a class="button secondary" href="/syncs/radio">Back</a></p></form>""",
     )
@@ -110,6 +111,7 @@ internal fun Web.radioCreate(r: Web.Req) {
     if (dst == null || !dst.canWrite) return redirect(r.ex, "$back&err=${q("Pick where to save the songs.")}")
     val (radio, problem) = radioWindow(r.form, RadioSource(station, stream, r.form["homepage"]?.trim()?.takeIf { it.isNotEmpty() }))
     if (radio == null) return redirect(r.ex, "$back&err=${q(problem!!)}")
+    if (writesToSynology(dst) && r.form["synologyAck"] != "on") return redirect(r.ex, "$back&err=${q(env.text("synology_write_warning_body") + " " + env.text("synology_write_understand") + "?")}")
     val dstId = r.form["dstPlaylist"].orEmpty().ifBlank { null }
     val dstName = dstId?.let { id ->
         runCatching { runBlocking { (dst.libraryEntries(env, true) + dst.playlists(env).filter { it.ownedByMe }).firstOrNull { it.id == id }?.name } }.getOrNull()

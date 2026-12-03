@@ -120,6 +120,7 @@ class ParityWebTest {
         assertTrue(location(started), location(started).startsWith("/tools/task/"))
         val result = taskPage(location(started))
         assertTrue(result, result.contains("Will add (2)"))
+        assertTrue(result, result.contains("action=\"/settings/blocklist\"") && result.contains("blacklist_track") && result.contains("blacklist_artist"))
         assertTrue(result, result.contains("Nothing was changed"))
         assertEquals("title,artist\n", File(data, "csv/Out.csv").readText())
     }
