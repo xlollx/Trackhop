@@ -23,6 +23,14 @@ object AppUpdates {
     /** This build has a setting for it (the Play build follows Google Play). */
     const val configurable = true
 
+    /** The GitHub build installs its own checked update ([SelfUpdate]); the F-Droid build has a no-op twin. */
+    val selfInstall: Boolean get() = SelfUpdate.supported
+
+    /** Settings' "Install updates by itself" (title, summary), only where [selfInstall]. */
+    fun autoInstallTexts(ctx: Context): Pair<String, String>? = SelfUpdate.settingTexts(ctx)
+    fun autoInstall(ctx: Context): Boolean = SelfUpdate.autoInstall(ctx)
+    fun setAutoInstall(ctx: Context, on: Boolean) = SelfUpdate.setAutoInstall(ctx, on)
+
     /** No store page to rate on (GitHub, F-Droid, Obtainium). */
     const val rateInStore = false
 
@@ -79,10 +87,16 @@ object AppUpdates {
         val tag = j["tag_name"].str ?: return@withContext
         val name = tag.removePrefix("v")
         val apk = j["assets"].arr.firstOrNull { it["name"].str?.let { n -> n.endsWith(".apk") && n.contains(name) } == true }?.get("browser_download_url").str
+        SelfUpdate.found(ctx, r.body)
         p.edit().putString("name", name).putString("url", apk ?: j["html_url"].str ?: RELEASES).putLong("checked", System.currentTimeMillis()).apply()
         publish()
     }
 
-    /** Opens the new version's APK (the browser downloads it; Android then offers to install it). */
-    fun open(ctx: Context) = openUrl(ctx, UpdateState.available.value?.url ?: RELEASES)
+    /**
+     * The update screen that downloads, checks and installs it (GitHub build), else the new version's
+     * APK in the browser (Android then offers to install it).
+     */
+    fun open(ctx: Context) {
+        if (!SelfUpdate.open(ctx)) openUrl(ctx, UpdateState.available.value?.url ?: RELEASES)
+    }
 }

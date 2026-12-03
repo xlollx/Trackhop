@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The self-update of the full (GitHub) build only. -->
+<resources>
+    <string name="self_update_install">Güncellemeyi yükle</string>
+    <string name="self_update_working">Güncelleme indiriliyor ve denetleniyor…</string>
+    <string name="self_update_permission">İlk seferde Android, Trackhop\'un uygulama yüklemesine izin vermeni ister: “Bu kaynaktan izin ver”i aç ve buraya geri dön. Trackhop yalnızca kendi güncellemelerini, GitHub sürümü olduklarını ve kendi imzasını taşıdıklarını denetledikten sonra yükler.</string>
+    <string name="self_update_allow">Ayarı aç</string>
+    <string name="self_update_failed">Güncelleme indirilemedi veya yüklenemedi. Daha sonra yeniden dene ya da sürüm sayfasından indir.</string>
+    <string name="self_update_refused">Yüklenmedi: indirilen dosya sürümle eşleşmiyor veya bu Trackhop gibi imzalanmamış. Hiçbir şey değiştirilmedi.</string>
+    <string name="self_update_page">Sürüm sayfası</string>
+    <string name="settings_update_auto">Güncellemeleri kendisi yüklesin</string>
+    <string name="settings_update_auto_summary">Yeni sürümü Wi-Fi\'deyken ve şarj olurken indirir, imzasını denetler ve yükler; asla eşitleme sırasında değil. İlk güncellemede bir kez sorar.</string>
+</resources>

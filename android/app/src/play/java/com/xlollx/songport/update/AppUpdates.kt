@@ -25,6 +25,11 @@ object AppUpdates {
     fun shareUrl(ctx: Context) = "https://play.google.com/store/apps/details?id=${ctx.packageName}"
 
     fun enabled(ctx: Context): Boolean = true
+    /** Never installs anything itself: the store does. */
+    const val selfInstall = false
+    fun autoInstallTexts(ctx: Context): Pair<String, String>? = null
+    fun autoInstall(ctx: Context): Boolean = false
+    fun setAutoInstall(ctx: Context, on: Boolean) = Unit
     fun setEnabled(ctx: Context, on: Boolean) = Unit
     fun handledElsewhere(ctx: Context): Boolean = false
     fun updatedBy(ctx: Context): String? = null

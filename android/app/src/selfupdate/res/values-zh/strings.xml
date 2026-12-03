@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The self-update of the full (GitHub) build only. -->
+<resources>
+    <string name="self_update_install">安装更新</string>
+    <string name="self_update_working">正在下载并检查更新…</string>
+    <string name="self_update_permission">第一次时，Android 会请你允许 Trackhop 安装应用：打开“允许来自此来源的应用”，然后回到这里。Trackhop 只安装自己的更新，并会先确认它来自 GitHub 发布且带有 Trackhop 的签名。</string>
+    <string name="self_update_allow">打开设置</string>
+    <string name="self_update_failed">无法下载或安装更新。请稍后再试，或从发布页面获取。</string>
+    <string name="self_update_refused">未安装：下载的文件与发布不符，或签名与当前 Trackhop 不同。未做任何更改。</string>
+    <string name="self_update_page">发布页面</string>
+    <string name="settings_update_auto">自动安装更新</string>
+    <string name="settings_update_auto_summary">在连接 Wi-Fi 且充电时下载新版本，检查签名后安装，同步进行时绝不安装。第一次更新会询问一次。</string>
+</resources>

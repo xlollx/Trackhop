@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The self-update of the full (GitHub) build only. -->
+<resources>
+    <string name="self_update_install">Installa l’aggiornamento</string>
+    <string name="self_update_working">Scarico e controllo l’aggiornamento…</string>
+    <string name="self_update_permission">La prima volta Android ti chiede di permettere a Trackhop di installare app: attiva “Consenti da questa fonte”, poi torna qui. Trackhop installa solo i propri aggiornamenti, dopo aver controllato che siano la release di GitHub e abbiano la sua firma.</string>
+    <string name="self_update_allow">Apri l’impostazione</string>
+    <string name="self_update_failed">Non è stato possibile scaricare o installare l’aggiornamento. Riprova più tardi o scaricalo dalla pagina della release.</string>
+    <string name="self_update_refused">Non installato: il file scaricato non corrisponde alla release o non è firmato come questo Trackhop. Non è cambiato nulla.</string>
+    <string name="self_update_page">Pagina della release</string>
+    <string name="settings_update_auto">Installa gli aggiornamenti da solo</string>
+    <string name="settings_update_auto_summary">Scarica una nuova versione in Wi-Fi mentre è in carica, ne controlla la firma e la installa, mai durante una sync. Il primo aggiornamento te lo chiede una volta.</string>
+</resources>

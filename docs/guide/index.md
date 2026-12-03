@@ -14,6 +14,7 @@ description (architecture, matching, services and their limits) stays in the
 **Using the app**
 - [Getting started](getting-started): install, connect a service, the first sync.
 - [Which Trackhop?](versions): the GitHub/F-Droid and store builds, connector plugins, the community.
+- [Spotify and more on the Google Play version](google-play-version): the quick sign-ins in three steps, or the GitHub version with everything inside.
 - [Shared links](shared-links): a friend's Spotify link into your YouTube Music, Navidrome or Jellyfin playlist.
 - [SoundCloud](soundcloud): a public SoundCloud set or likes page as the source of a sync, no account needed, or your own account.
 - [iBroadcast](ibroadcast): read and write your iBroadcast playlists through its official API, with your own free app (preview).
