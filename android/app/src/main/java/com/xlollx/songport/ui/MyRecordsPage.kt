@@ -19,6 +19,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.LibraryAdd
+import androidx.compose.material.icons.filled.LibraryAddCheck
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.NotificationsNone
@@ -84,6 +88,8 @@ internal object MyRecordsKept {
 /** Test tags: the search field, the button that opens the removal's question, and the button that answers it. */
 const val RECORD_SEARCH_TAG = "recordSearch"
 const val RECORD_SEARCH_CLOSE_TAG = "recordSearchClose"
+const val RECORD_RESULTS_CLOSE_TAG = "recordResultsClose"
+const val RECORD_RESULTS_MORE_TAG = "recordResultsMore"
 const val RECORD_REMOVE_TAG = "recordRemove"
 const val RECORD_REMOVE_CONFIRM_TAG = "recordRemoveConfirm"
 
@@ -184,7 +190,9 @@ private fun RecordSearch(snackbar: SnackbarHostState) {
     var text by rememberSaveable { mutableStateOf("") }
     // The results close with the X (or when the field is emptied) and open again with the next search.
     var closed by rememberSaveable { mutableStateOf(false) }
-    fun go() { if (text.isNotBlank() && !k.running) { closed = false; readDiscogs(ctx, k, key = text.trim()) { Discogs.search(env, text) } } }
+    // Only the first few results show until the user asks for all of them: the own lists stay near.
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    fun go() { if (text.isNotBlank() && !k.running) { closed = false; expanded = false; readDiscogs(ctx, k, key = text.trim()) { Discogs.search(env, text) } } }
     Row(verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(
             value = text, onValueChange = { text = it.take(80); if (text.isEmpty()) closed = true }, singleLine = true,
@@ -211,7 +219,14 @@ private fun RecordSearch(snackbar: SnackbarHostState) {
     val images = remember { discoverImagesOn(ctx) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
-            found.forEachIndexed { i, item ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.myrecords_results_for, text.trim()), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                IconButton(onClick = { text = ""; closed = true }, modifier = Modifier.testTag(RECORD_RESULTS_CLOSE_TAG)) {
+                    Icon(Icons.Filled.Close, stringResource(R.string.chooser_clear_search))
+                }
+            }
+            val shown = if (expanded) found else found.take(3)
+            shown.forEachIndexed { i, item ->
                 if (i > 0) HorizontalDivider()
                 Row(Modifier.fillMaxWidth().clickable { openUrl(ctx, item.url) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     RecordCover(item, 48.dp, images)
@@ -220,19 +235,30 @@ private fun RecordSearch(snackbar: SnackbarHostState) {
                         Text(listOf(item.title, item.artist).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         val sub = listOfNotNull(item.year?.toString(), item.formats.firstOrNull()).joinToString(" · ")
                         if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            if (item.id in wantIds) Text(stringResource(R.string.myrecords_have_want), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(vertical = 12.dp))
-                            else TextButton(enabled = !MyRecordsKept.writing, onClick = {
-                                val line = ctx.getString(R.string.myrecords_added_want, item.title)
-                                writeDiscogs(ctx, snackbar) { Discogs.addToWantlist(env, item); MyRecordsKept.addedWant += item.id; line }
-                            }) { Text(stringResource(R.string.myrecords_add_want)) }
-                            if (item.id in ownIds) Text(stringResource(R.string.myrecords_have_collection), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(vertical = 12.dp))
-                            else TextButton(enabled = !MyRecordsKept.writing, onClick = {
-                                val line = ctx.getString(R.string.myrecords_added_collection, item.title)
-                                writeDiscogs(ctx, snackbar) { Discogs.addToCollection(env, item); MyRecordsKept.addedOwn += item.id; line }
-                            }) { Text(stringResource(R.string.myrecords_add_collection)) }
-                        }
                     }
+                    // Two icon buttons on the row itself: filled and disabled when the record is already there.
+                    val inWant = item.id in wantIds
+                    IconButton(enabled = !inWant && !MyRecordsKept.writing, onClick = {
+                        val line = ctx.getString(R.string.myrecords_added_want, item.title)
+                        writeDiscogs(ctx, snackbar) { Discogs.addToWantlist(env, item); MyRecordsKept.addedWant += item.id; line }
+                    }) {
+                        Icon(if (inWant) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, stringResource(if (inWant) R.string.myrecords_have_want else R.string.myrecords_add_want),
+                            tint = if (inWant) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    val inOwn = item.id in ownIds
+                    IconButton(enabled = !inOwn && !MyRecordsKept.writing, onClick = {
+                        val line = ctx.getString(R.string.myrecords_added_collection, item.title)
+                        writeDiscogs(ctx, snackbar) { Discogs.addToCollection(env, item); MyRecordsKept.addedOwn += item.id; line }
+                    }) {
+                        Icon(if (inOwn) Icons.Filled.LibraryAddCheck else Icons.Filled.LibraryAdd, stringResource(if (inOwn) R.string.myrecords_have_collection else R.string.myrecords_add_collection),
+                            tint = if (inOwn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            if (found.size > 3) {
+                HorizontalDivider()
+                TextButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth().testTag(RECORD_RESULTS_MORE_TAG)) {
+                    Text(if (expanded) stringResource(R.string.myrecords_show_less) else stringResource(R.string.myrecords_results_all, found.size))
                 }
             }
         }
@@ -332,7 +358,7 @@ private fun CollectionTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.() ->
             }
         }
     }
-    if (!all && c.items.size > FIRST_RECORDS) TextButton(onClick = { all = true }) { Text(stringResource(R.string.myrecords_show_all, c.items.size)) }
+    if (!all && c.items.size > FIRST_RECORDS) TextButton(onClick = { all = true }) { Text(stringResource(R.string.myrecords_results_all, c.items.size)) }
     Text(
         pluralStringResource(R.plurals.myrecords_count, c.items.size, c.items.size) + " · " + stringResource(R.string.myrecords_prices_note),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,

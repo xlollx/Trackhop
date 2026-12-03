@@ -3315,6 +3315,9 @@
     <string name="myrecords_search_note">Исполнитель и название или штрихкод</string>
     <string name="myrecords_search_go">Найти</string>
     <string name="myrecords_search_none">Discogs ничего не нашёл.</string>
+    <string name="myrecords_results_for">Результаты по запросу «%1$s»</string>
+    <string name="myrecords_results_all">Показать все результаты (%1$d)</string>
+    <string name="myrecords_show_less">Показать меньше</string>
     <string name="myrecords_add_want">Добавить в вишлист</string>
     <string name="myrecords_add_collection">Добавить в коллекцию</string>
     <string name="myrecords_have_want">В вашем вишлисте</string>

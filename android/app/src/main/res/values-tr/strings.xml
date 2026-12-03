@@ -3157,6 +3157,9 @@
     <string name="myrecords_search_note">Sanatçı ve ad, ya da barkod</string>
     <string name="myrecords_search_go">Ara</string>
     <string name="myrecords_search_none">Discogs bir şey bulamadı.</string>
+    <string name="myrecords_results_for">“%1$s” sonuçları</string>
+    <string name="myrecords_results_all">%1$d sonucun tümünü göster</string>
+    <string name="myrecords_show_less">Daha az göster</string>
     <string name="myrecords_add_want">İstek listesine ekle</string>
     <string name="myrecords_add_collection">Koleksiyona ekle</string>
     <string name="myrecords_have_want">İstek listende</string>

@@ -3159,6 +3159,9 @@
     <string name="myrecords_search_note">Künstler und Titel oder der Barcode</string>
     <string name="myrecords_search_go">Suchen</string>
     <string name="myrecords_search_none">Discogs hat nichts gefunden.</string>
+    <string name="myrecords_results_for">Ergebnisse für „%1$s“</string>
+    <string name="myrecords_results_all">Alle %1$d Ergebnisse anzeigen</string>
+    <string name="myrecords_show_less">Weniger anzeigen</string>
     <string name="myrecords_add_want">Zur Wantlist hinzufügen</string>
     <string name="myrecords_add_collection">Zur Sammlung hinzufügen</string>
     <string name="myrecords_have_want">In deiner Wantlist</string>

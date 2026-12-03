@@ -3179,6 +3179,9 @@
     <string name="myrecords_search_note">Artist and title, or the barcode</string>
     <string name="myrecords_search_go">Search</string>
     <string name="myrecords_search_none">Discogs found nothing for this.</string>
+    <string name="myrecords_results_for">Results for “%1$s”</string>
+    <string name="myrecords_results_all">Show all %1$d results</string>
+    <string name="myrecords_show_less">Show less</string>
     <string name="myrecords_add_want">Add to wantlist</string>
     <string name="myrecords_add_collection">Add to collection</string>
     <string name="myrecords_have_want">On your wantlist</string>

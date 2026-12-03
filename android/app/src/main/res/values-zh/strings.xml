@@ -3081,6 +3081,9 @@
     <string name="myrecords_search_note">艺术家和标题，或条形码</string>
     <string name="myrecords_search_go">搜索</string>
     <string name="myrecords_search_none">Discogs 没有找到结果。</string>
+    <string name="myrecords_results_for">“%1$s”的结果</string>
+    <string name="myrecords_results_all">显示全部 %1$d 条结果</string>
+    <string name="myrecords_show_less">收起</string>
     <string name="myrecords_add_want">加入心愿单</string>
     <string name="myrecords_add_collection">加入收藏</string>
     <string name="myrecords_have_want">在你的心愿单中</string>
