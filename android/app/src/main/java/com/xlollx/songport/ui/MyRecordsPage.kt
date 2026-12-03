@@ -19,6 +19,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.LibraryAdd
+import androidx.compose.material.icons.filled.LibraryAddCheck
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.NotificationsNone
@@ -231,18 +235,23 @@ private fun RecordSearch(snackbar: SnackbarHostState) {
                         Text(listOf(item.title, item.artist).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         val sub = listOfNotNull(item.year?.toString(), item.formats.firstOrNull()).joinToString(" · ")
                         if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            if (item.id in wantIds) Text(stringResource(R.string.myrecords_have_want), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(vertical = 12.dp))
-                            else TextButton(enabled = !MyRecordsKept.writing, onClick = {
-                                val line = ctx.getString(R.string.myrecords_added_want, item.title)
-                                writeDiscogs(ctx, snackbar) { Discogs.addToWantlist(env, item); MyRecordsKept.addedWant += item.id; line }
-                            }) { Text(stringResource(R.string.myrecords_add_want)) }
-                            if (item.id in ownIds) Text(stringResource(R.string.myrecords_have_collection), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(vertical = 12.dp))
-                            else TextButton(enabled = !MyRecordsKept.writing, onClick = {
-                                val line = ctx.getString(R.string.myrecords_added_collection, item.title)
-                                writeDiscogs(ctx, snackbar) { Discogs.addToCollection(env, item); MyRecordsKept.addedOwn += item.id; line }
-                            }) { Text(stringResource(R.string.myrecords_add_collection)) }
-                        }
+                    }
+                    // Two icon buttons on the row itself: filled and disabled when the record is already there.
+                    val inWant = item.id in wantIds
+                    IconButton(enabled = !inWant && !MyRecordsKept.writing, onClick = {
+                        val line = ctx.getString(R.string.myrecords_added_want, item.title)
+                        writeDiscogs(ctx, snackbar) { Discogs.addToWantlist(env, item); MyRecordsKept.addedWant += item.id; line }
+                    }) {
+                        Icon(if (inWant) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, stringResource(if (inWant) R.string.myrecords_have_want else R.string.myrecords_add_want),
+                            tint = if (inWant) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    val inOwn = item.id in ownIds
+                    IconButton(enabled = !inOwn && !MyRecordsKept.writing, onClick = {
+                        val line = ctx.getString(R.string.myrecords_added_collection, item.title)
+                        writeDiscogs(ctx, snackbar) { Discogs.addToCollection(env, item); MyRecordsKept.addedOwn += item.id; line }
+                    }) {
+                        Icon(if (inOwn) Icons.Filled.LibraryAddCheck else Icons.Filled.LibraryAdd, stringResource(if (inOwn) R.string.myrecords_have_collection else R.string.myrecords_add_collection),
+                            tint = if (inOwn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

@@ -167,6 +167,14 @@ class DiscoverV2StateKeptFlowTest : FlowTest() {
         // Only three results show, then the row that opens the rest.
         waitText(s(R.string.myrecords_results_all, 5))
         compose.onAllNodesWithText("In Rainbows · Radiohead").fetchSemanticsNodes().let { org.junit.Assert.assertTrue(it.isEmpty()) }
+        // The two icons of a result carry the actions' names; the keyboard is put away so the "show all" row is in view.
+        waitNode("the add-to-wantlist icon", androidx.compose.ui.test.hasContentDescription(s(R.string.myrecords_add_want)))
+        waitNode("the add-to-collection icon", androidx.compose.ui.test.hasContentDescription(s(R.string.myrecords_add_collection)))
+        compose.runOnUiThread {
+            resumed()?.let { a -> androidx.core.view.WindowCompat.getInsetsController(a.window, a.window.decorView).hide(androidx.core.view.WindowInsetsCompat.Type.ime()) }
+        }
+        compose.waitForIdle()
+        scrollTo(compose.onNode(hasTestTag(com.xlollx.songport.ui.RECORD_RESULTS_MORE_TAG)))
         snapshot("discogs-results-collapsed")
         tap(scrollTo(compose.onNode(hasTestTag(com.xlollx.songport.ui.RECORD_RESULTS_MORE_TAG))), "show all")
         waitText("In Rainbows · Radiohead")
