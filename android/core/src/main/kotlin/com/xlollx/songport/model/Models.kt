@@ -451,6 +451,13 @@ data class SyncReport(
     val noVersion: List<Track> = emptyList(),
 ) {
     val ok: Boolean get() = error == null
+    /**
+     * A run that read nothing and wrote nothing: skipped as unchanged, or because another device was
+     * writing there. Its lists are empty because nothing was looked at, not because all is settled:
+     * "To fix" and "Search again" keep reading the run before it (FileStore.listedReport).
+     */
+    val skipped: Boolean get() = !partial && error == null && sourceCount == 0 && !sourceEmpty && ignored == 0 &&
+        added == 0 && removed == 0 && unmatchedTracks.isEmpty() && reviewTracks.isEmpty() && unmatched.isEmpty()
     /** Stopped because there was no internet: what it did stays, and it runs again once the connection is back. */
     val offline: Boolean get() = netError == "OFFLINE"
 }

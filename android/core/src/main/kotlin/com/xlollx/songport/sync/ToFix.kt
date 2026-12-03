@@ -49,11 +49,12 @@ object ToFix {
     private fun keyOf(job: SyncJob, sourceId: String) =
         FileStore.cacheKey(job.source.provider, sourceId, FileStore.matchTarget(job.target.provider, job.target.playlistId))
 
-    /** The last report of each sync that is not being written right now, in the syncs' order. */
-    private fun lastReports(d: StoreData): List<Pair<SyncJob, SyncReport>> {
-        val reports = d.reports.associateBy { it.id }
-        return d.syncs.mapNotNull { j -> j.lastReportId?.let(reports::get)?.takeIf { !it.partial }?.let { j to it } }
-    }
+    /**
+     * The last report of each sync that is not being written right now, in the syncs' order. After a
+     * run skipped as unchanged, the run before it: the skipped one looked at nothing.
+     */
+    private fun lastReports(d: StoreData): List<Pair<SyncJob, SyncReport>> =
+        d.syncs.mapNotNull { j -> FileStore.listedReport(d, j)?.takeIf { !it.partial }?.let { j to it } }
 
     /**
      * The list: one item per track and pair of services, the rows set aside with "Later" left out
@@ -118,7 +119,7 @@ object ToFix {
     /** "Later": [item] leaves the list until the next run of each sync that lists it. */
     fun later(store: FileStore, item: Item) = store.update { d ->
         // Only a sync's last report is listed: what was set aside in an older one is forgotten.
-        val live = d.jobs.mapNotNullTo(HashSet()) { it.lastReportId }
+        val live = d.jobs.mapNotNullTo(HashSet()) { FileStore.listedReport(d, it)?.id }
         var later = d.toFixLater.filterKeys { it in live }
         for (p in item.places) if (p.reportId in live) later = later + (p.reportId to (later[p.reportId].orEmpty() + item.track.id))
         d.copy(toFixLater = later)
