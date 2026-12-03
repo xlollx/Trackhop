@@ -176,7 +176,7 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
         .toSortedMap(compareBy<String> { it.isEmpty() }.thenBy { it.lowercase() })
     val total = lists.sumOf { it.trackCount.coerceAtLeast(0) }
 
-    Scaffold(
+    ThemedScaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             if (selected.isNotEmpty()) ThemedTopAppBar(
@@ -216,7 +216,7 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
             Column(Modifier.fillMaxSize().padding(padding).padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(R.string.csv_empty), textAlign = TextAlign.Center)
             }
-            return@Scaffold
+            return@ThemedScaffold
         }
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (lists.size > 6) item(key = "search") {

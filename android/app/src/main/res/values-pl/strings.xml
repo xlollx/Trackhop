@@ -4409,4 +4409,12 @@
     <string name="settings_theme_fill_summary">Wyłączone: kolor jest akcentem</string>
     <string name="onboarding_style_title">Wybierz swój styl</string>
     <string name="onboarding_style_text">Każdy ekran za nim podąża. Zmienisz go w dowolnej chwili w Ustawieniach.</string>
+    <string name="nway_open_group">Otwórz grupę</string>
+    <string name="style_confirm_title">Użyć stylu %1$s?</string>
+    <string name="style_confirm_text">Wszystkie ekrany i widżety zmienią wygląd. Kolory synchronizacji zachowają swój odcień.</string>
+    <string name="style_confirm_default_title">Wrócić do domyślnego?</string>
+    <string name="style_confirm_default_text">Wszystkie ekrany i widżety wrócą do indygo.</string>
+    <string name="style_scope_app">Aplikacja</string>
+    <string name="style_scope_widgets">Widżety</string>
+    <string name="style_apply">Zastosuj</string>
 </resources>

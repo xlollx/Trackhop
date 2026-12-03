@@ -349,7 +349,7 @@ fun CollectionScreen(id: String, onClose: () -> Unit, onOpenPlaylist: (String) -
     val busy = id in busyIds
     val said = saidAll[id]
     val state = listState(c, busy)
-    Scaffold(
+    ThemedScaffold(
         topBar = {
             ThemedTopAppBar(
                 title = { Text(c.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -752,7 +752,7 @@ fun CollectionCreateScreen(onClose: () -> Unit, onDone: (String) -> Unit) {
     val close = rememberDiscardGuard(name.isNotBlank() || myName.isNotBlank() || left.isNotEmpty() || folder != null || transport != Invite.FOLDER || signIn.typed, onClose = onClose)
     val back = { if (!busy) close() }
     ScreenBackHandler(back)
-    Scaffold(
+    ThemedScaffold(
         topBar = {
             ThemedTopAppBar(
                 title = { Text(stringResource(R.string.collection_new)) },

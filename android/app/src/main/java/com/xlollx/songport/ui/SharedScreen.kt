@@ -211,7 +211,7 @@ fun SharedScreen(onClose: () -> Unit) {
         return
     }
     ScreenBackHandler { if (group != null) openId = null else onClose() }
-    Scaffold(
+    ThemedScaffold(
         topBar = {
             ThemedTopAppBar(
                 title = {

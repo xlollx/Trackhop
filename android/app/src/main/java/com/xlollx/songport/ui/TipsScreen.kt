@@ -120,7 +120,7 @@ fun TipsScreen(data: StoreData, onClose: () -> Unit, onOpenAutomation: () -> Uni
     val ctx = LocalContext.current
     ScreenBackHandler(onClose)
     val canPin = remember { Tips.canPinWidgets(ctx) }
-    Scaffold(
+    ThemedScaffold(
         topBar = {
             ThemedTopAppBar(
                 title = { Text(stringResource(R.string.tips_title)) },

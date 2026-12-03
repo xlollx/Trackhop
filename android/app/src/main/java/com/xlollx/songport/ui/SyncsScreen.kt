@@ -1,5 +1,7 @@
 package com.xlollx.songport.ui
 
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
 import com.xlollx.songport.shared.NwayHistory
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.xlollx.songport.platform.env
@@ -1368,7 +1370,8 @@ private fun JobCard(
         val controls = jobControlBrush(job.color)
         val ink = jobInk(job.color)
         val accentStyle = CardAccent.resolve(job.accentStyle, Store.get(ctx).state.collectAsState().value.settings.cardAccent)
-        val side = if (large) 20.dp else 16.dp
+        // Walnut's wood ends take 10dp on each side.
+        val side = (if (large) 20.dp else 16.dp) + (if (LocalThemeStyle.cardDeco == CardDeco.WOOD) 8.dp else 0.dp)
         // On a low window (a phone on its side) a small card keeps the tighter spacing, so two still fit one above the other.
         val low = LocalWindowLayout.current.short
         val vertical = when (size) { CardSize.LARGE -> 20.dp; CardSize.MEDIUM -> 16.dp; CardSize.SMALL -> if (low) 12.dp else 14.dp }
@@ -1385,27 +1388,51 @@ private fun JobCard(
                 .cardAccent(bandStyle, band)
                 .padding(start = bandStyle.startPadding(side, band), end = side, top = vertical, bottom = vertical),
         ) {
-            // Shown as a pill by the schedule, or as a badge on the logos.
+            // Shown as a word under the name, or as a badge on the logos.
             val statusOnLogos = Store.get(ctx).state.collectAsState().value.settings.cardStatusPlace == "badge"
             val status = statusInfo(job, report, run, onPreview, onReview, onOpenLog, onRun, group, onOpenGroup)
-            val logo = when (size) { CardSize.LARGE -> 34.dp; CardSize.MEDIUM -> 30.dp; CardSize.SMALL -> 28.dp }
+            // The status in words, in the sync's ink (4.5:1 on the card), red for what failed, grey for what waits.
+            val stateInk = when (status.tone) {
+                Tone.Error -> MaterialTheme.colorScheme.error
+                Tone.Neutral -> MaterialTheme.colorScheme.onSurfaceVariant
+                else -> ink ?: MaterialTheme.colorScheme.primary
+            }
+            val barColor = accent ?: MaterialTheme.colorScheme.primary
+            val pct = progress?.percent
+            // Where the playlist stands, as the previews draw it: what the target holds of the source (x / y)
+            // after the last run, or the run's share while it runs.
+            val have = shown?.let { r -> groupSize ?: if (r.targetCount > 0 || r.added > 0 || r.removed > 0) (r.targetCount + r.added - r.removed).coerceAtLeast(0) else r.sourceCount }
+            val of = shown?.sourceCount?.takeIf { it > 0 }
+            val restFraction = if (have != null && of != null) (have.toFloat() / of).coerceIn(0f, 1f) else null
+            val count = have?.let { h -> if (of != null) "$h / $of" else "$h" }
+            val runFraction: Float? = if (run != null) group?.run?.fraction ?: pct?.let { it / 100f } else null
+            val logo = when (size) { CardSize.LARGE -> 36.dp; CardSize.MEDIUM -> 34.dp; CardSize.SMALL -> 32.dp }
+            val stateLine: @Composable (Modifier) -> Unit = { m ->
+                Text(
+                    status.text, m.then(if (status.onClick != null) Modifier.clickable(onClick = status.onClick) else Modifier).cardMarquee(),
+                    style = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
+                    color = stateInk, maxLines = 1,
+                )
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // The badge hangs off the logos' corner: the room it takes is reserved, so that it
-                // neither sticks out of the stack nor sits on the text beside it.
+                // The badge hangs off the logos' corner: the room it takes is reserved.
                 val overhang = if (statusOnLogos) 6.dp else 0.dp
                 Box {
-                    // Vinyl: the sync is a record, its progress a ring on the edge; Classic: its colour fills the icon square.
-                    if (deco == CardDeco.RECORD) RecordDisc(
-                        accent ?: MaterialTheme.colorScheme.primary,
-                        if (run != null) progress?.percent?.let { it / 100f } ?: group?.run?.fraction else null,
-                        Modifier.padding(end = overhang, bottom = overhang), size = logo + 18.dp,
-                    )
-                    else if (deco == CardDeco.TILE && group == null) IconTile(job.color, dst, logo + 4.dp, Modifier.padding(end = overhang, bottom = overhang))
-                    // A multi sync: all its services (the source first), as many as the card's size has room for.
-                    else if (group != null) GroupLogos(group.members, group.run, logo, max = if (large) 5 else GROUP_LOGOS_MAX, modifier = Modifier.padding(end = overhang, bottom = overhang))
-                    else Box(Modifier.padding(end = overhang, bottom = overhang).width(logo + 22.dp).height(logo + 2.dp)) {
-                        ProviderBadge(src, logo, accountRing(src?.id))
-                        Box(Modifier.align(Alignment.CenterEnd)) { ProviderBadge(dst, logo, accountRing(dst?.id)) }
+                    when {
+                        // Vinyl: the sync is a record, its progress (or what the target holds) a ring on the edge.
+                        deco == CardDeco.RECORD -> RecordDisc(
+                            barColor, runFraction ?: restFraction, Modifier.padding(end = overhang, bottom = overhang),
+                            size = if (small) 40.dp else 52.dp, dim = run == SyncState.Run.PAUSED,
+                        )
+                        // Classic: the colour fills the icon square.
+                        deco == CardDeco.TILE -> IconTile(job.color, if (group == null) dst else null, 30.dp, Modifier.padding(end = overhang, bottom = overhang), multi = group != null)
+                        // A multi sync: all its services (the source first), as many as the card's size has room for.
+                        group != null -> GroupLogos(group.members, group.run, logo - 4.dp, max = if (large) 5 else GROUP_LOGOS_MAX, modifier = Modifier.padding(end = overhang, bottom = overhang))
+                        // The source, its target on the corner.
+                        else -> Box(Modifier.padding(end = overhang, bottom = overhang).size(logo + 6.dp)) {
+                            ProviderBadge(src, logo, accountRing(src?.id))
+                            Box(Modifier.align(Alignment.BottomEnd).border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)) { ProviderBadge(dst, logo * 0.58f, accountRing(dst?.id)) }
+                        }
                     }
                     if (statusOnLogos) StatusBadge(status, Modifier.align(Alignment.BottomEnd))
                 }
@@ -1417,11 +1444,12 @@ private fun JobCard(
                         JobMarks(job, ink, shared = group == null)
                         Text(title, style = if (large) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium, maxLines = 1, modifier = Modifier.cardMarquee())
                     }
-                    Text(
+                    // A small card: the state right under the name, as one line.
+                    if (small && !statusOnLogos && run == null) stateLine(Modifier)
+                    else Text(
                         // A multi sync: its source, then every service it reaches.
                         if (group != null) (group.members.firstOrNull()?.let { nwayMember(it) } ?: "") + "  →  " + group.members.drop(1).map { nwayMember(it) }.joinToString(", ") else
                         // A radio sync's source is its station, not the File playlist that keeps what it heard.
-                        // Through its station's connector (2.2): the connector's name, then the station when it differs.
                         (job.radio?.let { r -> (src?.takeIf { job.via != null }?.label(ctx)?.takeIf { it != r.station } ?: stringResource(R.string.editor_source_radio)) + " · " + r.station }
                             ?: ((sharedLabel(job.source.provider) ?: src?.label(ctx) ?: job.source.provider).let { if (job.source.link != null) stringResource(R.string.source_link_label, it) else it } + " · " + srcName)) +
                             (if (job.linkedJobId != null) "  ↔  " else "  →  ") +
@@ -1430,19 +1458,28 @@ private fun JobCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1, modifier = Modifier.cardMarquee(),
                     )
-                    // Its label's name and its tags, on one line: what the search and the filters go by.
-                    // A small card leaves them out: its colour still shows, and the search still finds them.
+                    // Its label's name and its tags: what the search and the filters go by. Not on a small card.
                     val groups = remember(job.label, job.tags, data.settings.labels) {
                         (listOf(com.xlollx.songport.sync.Labels.name(job, data.settings.labels)) + job.tags.map { tagText(it.key, it.value) }).filter { it.isNotEmpty() }.joinToString(" · ")
                     }
-                    if (groups.isNotEmpty() && !small) Text(
-                        groups, style = MaterialTheme.typography.bodySmall, color = ink ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
+                    if (groups.isNotEmpty() && !small) Text(groups, style = MaterialTheme.typography.bodySmall, color = ink ?: MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                if (marksBeside) {
-                    Spacer(Modifier.width(12.dp))
-                    SmallStats(job.color, shown!!, onAdded, onRemoved, onNotFound, onTracks, Modifier.width(240.dp), inPlaylist = groupSize, ofSource = group != null)
+                if (small) {
+                    // A small card: a short bar with the count under it, then the run button and the menu.
+                    Spacer(Modifier.width(10.dp))
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (deco != CardDeco.RECORD) (runFraction ?: restFraction)?.let { SyncBar(it, barColor, Modifier.width(64.dp), paused = run == SyncState.Run.PAUSED) }
+                        val c = if (run != null) pct?.let { "$it%" } else count
+                        if (c != null) Text(c, style = MaterialTheme.typography.labelSmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                            modifier = if (onTracks != null && run == null) Modifier.clickable(onClick = onTracks) else Modifier)
+                    }
+                    Spacer(Modifier.width(4.dp))
+                    SmallRunButton(isRunning, controls, ink) { haptic(); onRun(job) }
+                    OverflowMenu(menu, enabled = !isRunning, container = jobMenuContainer(job.color), iconTint = ink ?: MaterialTheme.colorScheme.onSurfaceVariant, title = title)
+                } else if (!statusOnLogos) {
+                    // The state's mark on the card's end (Classic: the row's chevron); a mark that acts is a button.
+                    Spacer(Modifier.width(8.dp))
+                    StatusMark(status, stateInk, chevron = deco == CardDeco.TILE)
                 }
             }
             if (run != null) {
@@ -1451,17 +1488,14 @@ private fun JobCard(
                 // engine waits does it read "Paused", with a bar that stands still.
                 val paused = run == SyncState.Run.PAUSED || run == SyncState.Run.PAUSING
                 val stopping = run == SyncState.Run.STOPPING
-                Spacer(Modifier.height(if (large) 12.dp else 8.dp))
-                val pct = progress?.percent
-                if (run == SyncState.Run.PAUSED) LinearProgressIndicator(
-                    // Frozen where the sync stopped, greyed: determinate, never the moving bar.
-                    progress = { (pct ?: 0) / 100f }, modifier = Modifier.fillMaxWidth().testTag(PAUSED_BAR_TAG),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                )
-                // A multi sync: the bar over the whole run, the logo of the service being synced right beside it.
-                else if (group?.run != null) GroupWorkBar(group.run, Modifier.fillMaxWidth(), logo = if (large) 20.dp else 16.dp)
-                else WorkBar(pct?.let { p -> { p / 100f } }, Modifier.fillMaxWidth(), color = accent ?: MaterialTheme.colorScheme.primary)
+                // Vinyl: the ring on the record is the bar.
+                if (deco != CardDeco.RECORD && !small) {
+                    Spacer(Modifier.height(if (large) 12.dp else 10.dp))
+                    if (run == SyncState.Run.PAUSED) SyncBar((pct ?: 0) / 100f, barColor, Modifier.fillMaxWidth().testTag(PAUSED_BAR_TAG), paused = true)
+                    // A multi sync: the bar over the whole run, the logo of the service being synced right beside it.
+                    else if (group?.run != null) GroupWorkBar(group.run, Modifier.fillMaxWidth(), logo = if (large) 20.dp else 16.dp)
+                    else WorkBar(pct?.let { p -> { p / 100f } }, Modifier.fillMaxWidth(), color = barColor)
+                }
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Text(
@@ -1471,51 +1505,64 @@ private fun JobCard(
                             SyncState.Run.PAUSED -> stringResource(R.string.sync_paused) + " · "
                             SyncState.Run.RUNNING -> ""
                         } + progressText(progress) + (pct?.let { " · $it%" } ?: ""),
-                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.labelLarge, color = stateInk, modifier = Modifier.weight(1f),
                     )
                     IconButton(enabled = !stopping, modifier = Modifier.size(48.dp), onClick = { if (paused) SyncState.resume(runId) else SyncState.pause(runId) }) {
                         Icon(if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause, stringResource(if (paused) R.string.sync_resume else R.string.sync_pause))
                     }
                     IconButton(enabled = !stopping, modifier = Modifier.size(48.dp), onClick = { SyncState.stop(runId) }) { Icon(Icons.Filled.Stop, stringResource(R.string.sync_stop)) }
                 }
-            } else if (group != null && !statsShown) {
-                // What the group holds and what its services lack, in a line (each service's own figures are on its page).
-                val tracks = groupTracks(group.group, group.status.last)
-                val lacking = group.status.members.sumOf { m -> m.report?.takeIf { it.jobId == m.member.down.id }?.unmatchedTracks?.size ?: data.reports.firstOrNull { it.id == m.member.down.lastReportId }?.unmatchedTracks?.size ?: 0 }
-                val line = listOfNotNull(
-                    tracks?.takeIf { group.status.last > 0 }?.let { stringResource(R.string.tracks_count, it) },
-                    lacking.takeIf { it > 0 }?.let { stringResource(R.string.pill_not_found, it) },
-                ).joinToString(" · ")
-                if (line.isNotEmpty() && !small) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            } else if (!small) {
+                if (group != null) {
+                    // A multi sync: each target with its service, and how it stands (a tick, its run, or what it lacks).
+                    Spacer(Modifier.height(12.dp))
+                    GroupTargets(group, ink)
+                } else if (restFraction != null && deco != CardDeco.RECORD) {
+                    Spacer(Modifier.height(if (large) 12.dp else 10.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SyncBar(restFraction, barColor, Modifier.weight(1f))
+                        Spacer(Modifier.width(12.dp))
+                        Text(count ?: "", style = MaterialTheme.typography.bodySmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = if (onTracks != null) Modifier.clickable(onClick = onTracks) else Modifier)
+                    }
                 }
-            } else if (marksBeside) {
-                // Beside the name already.
-            } else if (statsShown) {
-                Spacer(Modifier.height(when (size) { CardSize.LARGE -> 14.dp; CardSize.MEDIUM -> 12.dp; CardSize.SMALL -> if (low) 8.dp else 10.dp }))
-                if (small) SmallStats(job.color, shown!!, onAdded, onRemoved, onNotFound, onTracks, inPlaylist = groupSize, ofSource = group != null)
-                else RunStats(
-                    job.color, shown!!, groupRuns ?: data.reports.filter { it.jobId == job.id && !it.partial }.sortedBy { it.startedEpoch }.takeLast(10),
-                    onAdded = onAdded, onRemoved = onRemoved, onNotFound = onNotFound, onTracks = onTracks, compact = !large, inPlaylist = groupSize,
-                    ofSource = group != null,
-                )
-            } else if (report != null) {
-                Spacer(Modifier.height(if (small) 6.dp else 8.dp))
-                Text(
-                    Notifications.summary(ctx, report), style = if (small) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
-                    // The connection's failure is said calmly: it is not the sync's, and it is tried again.
-                    color = if (report.ok || report.netError != null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
-                    maxLines = if (small) 2 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis,
-                )
+                if (!statusOnLogos) {
+                    Spacer(Modifier.height(6.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        stateLine(Modifier.weight(1f, fill = false))
+                        // Vinyl: no bar, so the count goes at the end of the state's line.
+                        if (deco == CardDeco.RECORD && count != null && group == null) {
+                            Spacer(Modifier.weight(1f))
+                            Text(count, style = MaterialTheme.typography.bodySmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = if (onTracks != null) Modifier.clickable(onClick = onTracks) else Modifier)
+                        }
+                    }
+                }
+                // A large card: the last run's figures, each opening what it counts, then the last runs.
+                if (large && statsShown) {
+                    Spacer(Modifier.height(12.dp))
+                    RunFigures(shown!!, ink, onAdded, onRemoved, onNotFound, onTracks, have, ofSource = group != null)
+                    val history = groupRuns ?: data.reports.filter { it.jobId == job.id && !it.partial }.sortedBy { it.startedEpoch }.takeLast(10)
+                    if (history.size >= 2) {
+                        Spacer(Modifier.height(12.dp))
+                        RunHistory(history, RunHistoryStyle.of(data.settings.runHistoryStyle), barColor,
+                            pluralStringResource(R.plurals.stat_history, history.size, history.size, history.count { !it.ok }))
+                    }
+                } else if (report != null && !statsShown && !report.ok) {
+                    // A run that failed says why, in a line.
+                    Spacer(Modifier.height(4.dp))
+                    Text(Notifications.summary(ctx, report), style = MaterialTheme.typography.bodySmall,
+                        color = if (report.netError != null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
             }
             // Brani da sistemare a mano: raggiungibili appena la ricerca e' finita, anche mentre la
             // sync sta ancora aggiungendo, e dopo, finche' ne restano. A small card leads there from
-            // its "not found" mark and its status instead.
+            // its "not found" state instead.
             val mine = report?.takeIf { it.jobId == job.id }
             val toFix = mine?.let { it.unmatchedTracks.size + it.reviewTracks.size } ?: 0
             if (toFix > 0 && report != null && !small) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 FilledTonalButton(
                     onClick = { onReview(report.id) },
                     modifier = Modifier.fillMaxWidth().let { m -> controls?.let { m.clip(ButtonDefaults.shape).background(it) } ?: m },
@@ -1530,60 +1577,128 @@ private fun JobCard(
             if (handed != null && run == null) ServerCardStatus(handed.serverId, small)
             // A radio sync while it listens: what is on air (or that it waits for Wi-Fi, or what went wrong).
             if (job.radio != null) RadioCardStatus(job)
-            Spacer(Modifier.height(if (small) (if (low) 4.dp else 6.dp) else 8.dp))
-            val schedule: @Composable (Modifier) -> Unit = { m ->
-                Row(m, verticalAlignment = Alignment.CenterVertically) {
+            if (!small) {
+                val lastRun = group?.status?.last ?: job.lastRunEpoch
+                val last = if (lastRun > 0) formatDate(lastRun) else stringResource(R.string.last_run_never)
+                // When it runs, and when it ran: a clock and one gliding line.
+                val scheduleText = (handed?.let { stringResource(R.string.server_runs_there) }
+                    ?: job.scheduledOn?.takeIf { !job.enabled }?.let { stringResource(R.string.job_scheduled_on, it) }
+                    ?: job.radio?.let { radioWindowLabel(ctx, it) } ?: timingLabel(job)) +
+                    (if (job.archive) " · " + stringResource(R.string.job_archive_badge) else if (job.mirrorRemovals && job.linkedJobId == null) " · " + stringResource(R.string.editor_mirror) else "") + " · " + last +
+                    (report?.ratingsSet?.takeIf { it > 0 }?.let { " · " + pluralStringResource(R.plurals.ratings_set, it, it) } ?: "")
+                Spacer(Modifier.height(if (large) 12.dp else 8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Filled.Schedule, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.width(6.dp))
-                    val lastRun = group?.status?.last ?: job.lastRunEpoch
-                    val last = if (lastRun > 0) formatDate(lastRun) else stringResource(R.string.last_run_never)
-                    Text(
-                        // A two-way pair never removes, whatever an older version saved. A radio sync shows
-                        // its window (days and hours) where the others show their schedule.
-                        // Turned off on arrival from another device: where its schedule runs, in place of the timing.
-                        (handed?.let { stringResource(R.string.server_runs_there) }
-                            ?: job.scheduledOn?.takeIf { !job.enabled }?.let { stringResource(R.string.job_scheduled_on, it) }
-                            ?: job.radio?.let { radioWindowLabel(ctx, it) } ?: timingLabel(job)) +
-                            (if (job.archive) " · " + stringResource(R.string.job_archive_badge) else if (job.mirrorRemovals && job.linkedJobId == null) " · " + stringResource(R.string.editor_mirror) else "") + " · " + last +
-                            (report?.ratingsSet?.takeIf { it > 0 }?.let { " · " + pluralStringResource(R.plurals.ratings_set, it, it) } ?: ""),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        // Glides like the name and the services line (the fade shows it is moving, not cut).
-                        maxLines = 1,
-                        modifier = Modifier.weight(1f).cardMarquee(),
-                    )
+                    Text(scheduleText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, modifier = Modifier.weight(1f).cardMarquee())
+                    if (!large) {
+                        Spacer(Modifier.width(8.dp))
+                        SmallRunButton(isRunning, controls, ink) { haptic(); onRun(job) }
+                        OverflowMenu(menu, enabled = !isRunning, container = jobMenuContainer(job.color), iconTint = ink ?: MaterialTheme.colorScheme.onSurfaceVariant, title = title)
+                    }
+                }
+                if (large) {
+                    // A large card: Preview (a multi sync: Open group) and Run now, as in the previews, then the menu.
+                    Spacer(Modifier.height(12.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                        if (group != null) FilledTonalButton(onClick = { onOpenGroup(group.group.id) }, enabled = true) { Text(stringResource(R.string.nway_open_group)) }
+                        else FilledTonalButton(onClick = { onPreview(job) }, enabled = !isRunning) {
+                            Icon(Icons.Filled.Visibility, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.preview))
+                        }
+                        val runLabel = stringResource(R.string.run_now)
+                        Button(
+                            onClick = { haptic(); onRun(job) }, enabled = !isRunning,
+                            modifier = Modifier.semantics { contentDescription = runLabel }.then(if (!isRunning) Modifier.themeAction(ButtonDefaults.shape) else Modifier),
+                            colors = if (!isRunning) themedButtonColors() else ButtonDefaults.buttonColors(),
+                        ) {
+                            Icon(if (group != null) Icons.Filled.Sync else Icons.Filled.PlayArrow, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
+                            Text(if (group != null) stringResource(R.string.shared_sync_now) else runLabel)
+                        }
+                        OverflowMenu(menu, enabled = !isRunning, container = jobMenuContainer(job.color), iconTint = ink ?: MaterialTheme.colorScheme.onSurfaceVariant, title = title)
+                    }
                 }
             }
-            // Status in the footer: the schedule gets its own line, beside the chip it was cut short.
-            // A small card keeps them on one line with the buttons, the schedule gliding if long.
-            if (!statusOnLogos && !small) schedule(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 2.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                if (!statusOnLogos) {
-                    StatusChip(status)
-                    if (small) {
-                        Spacer(Modifier.width(8.dp))
-                        schedule(Modifier.weight(1f))
-                    } else Spacer(Modifier.weight(1f))
-                } else schedule(Modifier.weight(1f))
+        }
+    }
+}
+
+/** The run button of a small or medium card: the sync's colour as a gradient on a tonal disc. */
+@Composable
+private fun SmallRunButton(isRunning: Boolean, controls: Brush?, ink: Color?, onClick: () -> Unit) {
+    FilledTonalIconButton(
+        onClick = onClick, enabled = !isRunning,
+        modifier = Modifier.size(40.dp).let { m -> controls?.let { m.clip(CircleShape).background(it, alpha = if (isRunning) 0.4f else 1f) } ?: m },
+        colors = if (controls != null) IconButtonDefaults.filledTonalIconButtonColors(containerColor = Color.Transparent, contentColor = ink ?: Color.Unspecified, disabledContainerColor = Color.Transparent)
+        else IconButtonDefaults.filledTonalIconButtonColors(),
+    ) { Icon(Icons.Filled.PlayArrow, stringResource(R.string.run_now), Modifier.size(22.dp)) }
+}
+
+/** The state's mark at a card's end: its icon in the state's colour (Classic: a chevron); one that acts is a button. */
+@Composable
+private fun StatusMark(info: CardStatusInfo, tint: Color, chevron: Boolean) {
+    val click = info.onClick
+    Box(
+        Modifier.size(32.dp).clip(CircleShape)
+            .then(if (click != null) Modifier.clickable(onClickLabel = info.text, onClick = click) else Modifier)
+            .semantics { contentDescription = info.text },
+        contentAlignment = Alignment.Center,
+    ) {
+        when {
+            info.live && richMotion() -> Equalizer(tint, 16.dp)
+            chevron -> Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(20.dp))
+            else -> Icon(info.icon ?: Icons.Filled.CheckCircle, null, tint = tint, modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
+/** The last run's figures as one quiet line of words, each opening what it counts (the preview's card has no tiles). */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun RunFigures(
+    r: SyncReport, ink: Color?, onAdded: () -> Unit, onRemoved: () -> Unit, onNotFound: () -> Unit, onTracks: (() -> Unit)?,
+    size: Int?, ofSource: Boolean,
+) {
+    @Composable
+    fun Figure(value: String, label: String, tint: Color, onClick: (() -> Unit)?) {
+        Row(
+            Modifier.clip(RoundedCornerShape(8.dp)).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(horizontal = 4.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            Text(value, style = MaterialTheme.typography.titleSmall.merge(TabularNumbers), color = tint)
+            Spacer(Modifier.width(4.dp))
+            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Figure(if (r.added > 0) "+${r.added}" else "0", stringResource(R.string.stat_added), ink ?: MaterialTheme.colorScheme.primary, onAdded.takeIf { r.added > 0 })
+        Figure(if (r.removed > 0) "−${r.removed}" else "0", stringResource(R.string.stat_removed), muted, onRemoved.takeIf { r.removed > 0 })
+        Figure("${r.unmatched.size}", stringResource(R.string.stat_not_found), if (r.unmatched.isNotEmpty()) MaterialTheme.colorScheme.error else muted, onNotFound.takeIf { r.unmatched.isNotEmpty() })
+        if (size != null) Figure("$size", stringResource(if (ofSource) R.string.stat_in_source else R.string.stat_in_playlist), muted, onTracks)
+    }
+}
+
+/** A multi sync's targets on its card: the service, its playlist, and a tick, its run's bar or what it lacks. */
+@Composable
+private fun GroupTargets(group: GroupCard, ink: Color?) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        group.status.members.drop(1).take(4).forEach { m ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ServiceLogo(Providers.byId(m.provider), 24.dp)
+                Spacer(Modifier.width(10.dp))
+                Text(nwayMember(m.member) + " · " + m.member.playlist.playlistName, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Spacer(Modifier.width(8.dp))
-                // Smaller on a medium or small card, where a 48 dp disc outweighed the line beside it.
-                FilledTonalIconButton(
-                    onClick = { haptic(); onRun(job) }, enabled = !isRunning,
-                    modifier = Modifier.size(if (large) 48.dp else 40.dp).let { m -> controls?.let { m.clip(CircleShape).background(it, alpha = if (isRunning) 0.4f else 1f) } ?: m },
-                    colors = if (controls != null) IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = Color.Transparent, contentColor = ink ?: Color.Unspecified,
-                        disabledContainerColor = Color.Transparent,
-                    ) else IconButtonDefaults.filledTonalIconButtonColors(),
-                ) {
-                    Icon(Icons.Filled.PlayArrow, stringResource(R.string.run_now), Modifier.size(if (large) 24.dp else 22.dp))
+                val now = group.run?.now?.member == m.member
+                when {
+                    now -> group.run?.fraction?.let { f ->
+                        SyncBar(f, ink ?: MaterialTheme.colorScheme.primary, Modifier.width(56.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("${(f * 100).toInt()}%", style = MaterialTheme.typography.labelMedium.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    m.count > 0 && m.status == CardStatus.NOT_FOUND -> Text(stringResource(R.string.pill_not_found, m.count), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
+                    m.status == CardStatus.OK -> Icon(Icons.Filled.Check, null, Modifier.size(18.dp), tint = ink ?: MaterialTheme.colorScheme.primary)
+                    else -> {}
                 }
-                // The menu wears the card's colour: a teal card opens a teal-tinted menu.
-                OverflowMenu(
-                    menu,
-                    enabled = !isRunning,
-                    container = jobMenuContainer(job.color),
-                    iconTint = ink ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                    title = title,
-                )
             }
         }
     }
@@ -2563,7 +2678,7 @@ fun SyncEditorScreen(
         onSave(main.copy(linkedJobId = reverse?.id, twoWayRemovals = removals), reverse)
     }
 
-    Scaffold(
+    ThemedScaffold(
         topBar = {
             ThemedTopAppBar(
                 title = { Text(stringResource(if (isNew) R.string.editor_title_new else R.string.editor_title_edit)) },

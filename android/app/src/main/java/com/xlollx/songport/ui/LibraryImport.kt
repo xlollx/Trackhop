@@ -322,7 +322,7 @@ private fun PickDialog(p: LibraryImport.State.Picking) {
 
     Dialog(onDismissRequest = { LibraryImport.clear() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize().testTag("library-pick")) {
-            Scaffold(
+            ThemedScaffold(
                 topBar = {
                     ThemedTopAppBar(
                         title = { Text(stringResource(R.string.library_title)) },

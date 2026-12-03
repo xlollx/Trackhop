@@ -104,7 +104,7 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit) {
             .associateBy { it.source.playlistId!! }
     }
 
-    Scaffold(
+    ThemedScaffold(
         topBar = {
             ThemedTopAppBar(
                 title = { Text(stringResource(R.string.transfer_title)) },

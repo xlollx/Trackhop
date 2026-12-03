@@ -162,12 +162,12 @@ object Widgets {
                     else -> ctx.getString(R.string.widget_running)
                 }
             }
-            return Row(job.id, group.name.ifBlank { job.name }, CardLook.of(job, data.settings.cardAccent, data.settings.themeStyle), text ?: status, text == null && last != null && !last.ok, run != null,
+            return Row(job.id, group.name.ifBlank { job.name }, CardLook.of(job, data.settings.cardAccent, data.settings.widgetStyle ?: data.settings.themeStyle), text ?: status, text == null && last != null && !last.ok, run != null,
                 (last?.reviewTracks?.size ?: 0) + (last?.unmatched?.size ?: 0), members.joinToString(" → ") { service(it.playlist.provider) }, to,
                 members.firstOrNull()?.playlist?.provider ?: job.target.provider, members.getOrNull(1)?.playlist?.provider ?: job.target.provider, group.id,
                 run?.let { groupPercent(it.place, it.total) })
         }
-        return Row(job.id, job.name, CardLook.of(job, data.settings.cardAccent, data.settings.themeStyle), status, last != null && !last.ok && job.id !in running, job.id in running,
+        return Row(job.id, job.name, CardLook.of(job, data.settings.cardAccent, data.settings.widgetStyle ?: data.settings.themeStyle), status, last != null && !last.ok && job.id !in running, job.id in running,
             (last?.reviewTracks?.size ?: 0) + (last?.unmatched?.size ?: 0), "$from → $to", to,
             job.source.provider, job.target.provider, null,
             if (job.id in running) SyncState.running.value[job.id]?.percent else null)

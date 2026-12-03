@@ -201,7 +201,7 @@ fun BackupScreen(onClose: () -> Unit) {
         store.updateSettings { it.copy(backupSchedule = s) }; Scheduler.applyBackup(ctx)
     }
 
-    Scaffold(
+    ThemedScaffold(
         topBar = {
             ThemedTopAppBar(
                 title = { Text(stringResource(R.string.backup_title)) },

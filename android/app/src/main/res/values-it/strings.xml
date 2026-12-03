@@ -4153,4 +4153,12 @@
     <string name="settings_theme_fill_summary">Spento: il colore è un accento</string>
     <string name="onboarding_style_title">Scegli il tuo stile</string>
     <string name="onboarding_style_text">Ogni schermata lo segue. Puoi cambiarlo quando vuoi nelle Impostazioni.</string>
+    <string name="nway_open_group">Apri gruppo</string>
+    <string name="style_confirm_title">Usare %1$s?</string>
+    <string name="style_confirm_text">Tutte le schermate e i widget cambiano aspetto. I colori delle sync mantengono la loro tinta.</string>
+    <string name="style_confirm_default_title">Tornare a Predefinito?</string>
+    <string name="style_confirm_default_text">Tutte le schermate e i widget tornano all\'indaco.</string>
+    <string name="style_scope_app">App</string>
+    <string name="style_scope_widgets">Widget</string>
+    <string name="style_apply">Applica</string>
 </resources>

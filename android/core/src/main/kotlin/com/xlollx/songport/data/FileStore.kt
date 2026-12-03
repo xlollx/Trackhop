@@ -111,6 +111,8 @@ data class Settings(
     val themeStyle: String = "default",
     /** The style's material (brushed metal, grooves, wood grain) drawn; off: its flat colours only. */
     val themeTexture: Boolean = true,
+    /** The style the home-screen widgets' colours follow, when not the app's ([themeStyle]): chosen in the style's "Apply to" dialog. */
+    val widgetStyle: String? = null,
     /** A sync's colour washes its whole card; null: the style's own way (Default fills, the others wear it as an accent). */
     val themeFillCards: Boolean? = null,
     /** How coloured sync cards wear their colour (CardAccent key) unless a sync chooses its own. */

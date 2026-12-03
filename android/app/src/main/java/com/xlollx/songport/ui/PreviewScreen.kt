@@ -151,7 +151,7 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
     // Into Liked songs a removal is an unlike: the counts and the confirmation say so.
     val unlikes = job.target.playlistId == MusicProvider.LIKED_ID
 
-    Scaffold(
+    ThemedScaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             ThemedTopAppBar(

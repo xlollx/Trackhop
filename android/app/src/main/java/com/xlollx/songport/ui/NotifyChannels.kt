@@ -128,7 +128,7 @@ fun NotifyChannelsScreen(onClose: () -> Unit) {
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
-            Scaffold(
+            ThemedScaffold(
                 snackbarHost = { SnackbarHost(snackbar) },
                 topBar = {
                     ThemedTopAppBar(

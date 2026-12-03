@@ -4026,4 +4026,12 @@
     <string name="settings_theme_fill_summary">关闭：颜色仅作点缀</string>
     <string name="onboarding_style_title">选择你的风格</string>
     <string name="onboarding_style_text">所有界面都会跟随。随时可在设置中更改。</string>
+    <string name="nway_open_group">打开分组</string>
+    <string name="style_confirm_title">使用“%1$s”？</string>
+    <string name="style_confirm_text">所有界面和小组件都会换上新外观。同步颜色保持原有色相。</string>
+    <string name="style_confirm_default_title">恢复默认？</string>
+    <string name="style_confirm_default_text">所有界面和小组件都会恢复为靛蓝。</string>
+    <string name="style_scope_app">应用</string>
+    <string name="style_scope_widgets">小组件</string>
+    <string name="style_apply">应用</string>
 </resources>

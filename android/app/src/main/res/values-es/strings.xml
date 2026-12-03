@@ -4161,4 +4161,12 @@
     <string name="settings_theme_fill_summary">Desactivado: el color es un acento</string>
     <string name="onboarding_style_title">Elige tu estilo</string>
     <string name="onboarding_style_text">Todas las pantallas lo siguen. Cámbialo cuando quieras en Ajustes.</string>
+    <string name="nway_open_group">Abrir grupo</string>
+    <string name="style_confirm_title">¿Usar %1$s?</string>
+    <string name="style_confirm_text">Todas las pantallas y los widgets cambian de aspecto. Los colores de los syncs conservan su tono.</string>
+    <string name="style_confirm_default_title">¿Volver a Predeterminado?</string>
+    <string name="style_confirm_default_text">Todas las pantallas y los widgets vuelven al índigo.</string>
+    <string name="style_scope_app">App</string>
+    <string name="style_scope_widgets">Widgets</string>
+    <string name="style_apply">Aplicar</string>
 </resources>

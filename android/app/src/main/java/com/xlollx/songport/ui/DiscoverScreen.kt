@@ -231,7 +231,7 @@ fun DiscoverScreen(
         // Followed artists: its settings sheet, opened from the gear in the bar.
         var followedSettings by remember { mutableStateOf(false) }
         BackHandler { close() }
-        Scaffold(
+        ThemedScaffold(
             // Above the glass bottom bar, which the page runs under: a snackbar there would be hidden by it.
             snackbarHost = { SnackbarHost(local, Modifier.padding(bottom = LocalBottomBarInset.current)) },
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -406,8 +406,8 @@ private fun DiscoverTile(card: DiscoverCard, disabledWhy: String?, modifier: Mod
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val enabled = disabledWhy == null
     Card(
-        onClick = onClick, modifier = modifier, shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer, disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer),
+        onClick = onClick, modifier = modifier.themeCard(RoundedCornerShape(20.dp)), shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = themedContainer(MaterialTheme.colorScheme.surfaceContainer), disabledContainerColor = themedContainer(MaterialTheme.colorScheme.surfaceContainer)),
     ) {
         Box(Modifier.fillMaxWidth()) {
             Column(Modifier.onSizeChanged { onMeasured(it.height) }.padding(14.dp).fillMaxWidth()) {

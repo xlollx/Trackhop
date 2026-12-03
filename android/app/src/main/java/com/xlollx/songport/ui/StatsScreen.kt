@@ -145,7 +145,7 @@ fun StatsScreen(data: StoreData, onClose: () -> Unit) {
         bitmaps = withContext(Dispatchers.Default) { Cards.Format.entries.associateWith { Cards.stats(ctx, card, it) } }
     }
 
-    Scaffold(
+    ThemedScaffold(
         topBar = {
             ThemedTopAppBar(
                 title = { Text(stringResource(R.string.stats_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },

@@ -4161,4 +4161,12 @@
     <string name="settings_theme_fill_summary">Désactivé : la couleur est un accent</string>
     <string name="onboarding_style_title">Choisissez votre style</string>
     <string name="onboarding_style_text">Tous les écrans le suivent. Modifiable à tout moment dans Réglages.</string>
+    <string name="nway_open_group">Ouvrir le groupe</string>
+    <string name="style_confirm_title">Utiliser %1$s ?</string>
+    <string name="style_confirm_text">Tous les écrans et les widgets changent d\'apparence. Les couleurs des synchros gardent leur teinte.</string>
+    <string name="style_confirm_default_title">Revenir au style par défaut ?</string>
+    <string name="style_confirm_default_text">Tous les écrans et les widgets reviennent à l\'indigo.</string>
+    <string name="style_scope_app">App</string>
+    <string name="style_scope_widgets">Widgets</string>
+    <string name="style_apply">Appliquer</string>
 </resources>

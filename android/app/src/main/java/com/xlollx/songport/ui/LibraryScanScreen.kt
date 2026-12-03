@@ -67,7 +67,7 @@ fun LibraryScanScreen(provider: MusicProvider, onClose: () -> Unit) {
         }
     }
 
-    Scaffold(
+    ThemedScaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             ThemedTopAppBar(

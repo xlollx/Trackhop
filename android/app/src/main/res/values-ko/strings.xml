@@ -4025,4 +4025,12 @@
     <string name="settings_theme_fill_summary">끄면 색이 포인트로만 쓰입니다</string>
     <string name="onboarding_style_title">스타일 선택</string>
     <string name="onboarding_style_text">모든 화면에 적용됩니다. 설정에서 언제든 바꿀 수 있어요.</string>
+    <string name="nway_open_group">그룹 열기</string>
+    <string name="style_confirm_title">%1$s 스타일을 사용할까요?</string>
+    <string name="style_confirm_text">모든 화면과 위젯의 모양이 바뀝니다. 동기화 색은 색조를 유지합니다.</string>
+    <string name="style_confirm_default_title">기본으로 되돌릴까요?</string>
+    <string name="style_confirm_default_text">모든 화면과 위젯이 인디고로 돌아갑니다.</string>
+    <string name="style_scope_app">앱</string>
+    <string name="style_scope_widgets">위젯</string>
+    <string name="style_apply">적용</string>
 </resources>

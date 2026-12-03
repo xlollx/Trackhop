@@ -62,9 +62,10 @@ fun PageCard(
 ) {
     val dark = LocalAppDark.current
     Surface(
-        modifier.fillMaxWidth(),
+        // The style's material (brushed metal, the sleeve, the face) under a card that is not selected.
+        modifier.fillMaxWidth().then(if (selected) Modifier else Modifier.themeCard(shape)),
         shape = shape,
-        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else pageCardColor(),
+        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else themedContainer(pageCardColor()),
         contentColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
         border = edge?.let { BorderStroke(1.dp, it) },
         shadowElevation = if (dark || selected) 0.dp else 1.dp,

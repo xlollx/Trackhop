@@ -13,10 +13,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -222,3 +225,69 @@ fun ThemedTopAppBar(
 @Composable
 fun themedButtonColors(): androidx.compose.material3.ButtonColors =
     androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = themeActionContainer(), contentColor = onThemeAction())
+
+/**
+ * "Use Satin aluminium?": the chosen style, with where it goes (the app, the widgets, both ticked at
+ * first) and Apply. Its icon in the style's main colour. [onApply] gets the two choices.
+ */
+@Composable
+fun StyleConfirmDialog(spec: ThemeSpec, onDismiss: () -> Unit, onApply: (app: Boolean, widgets: Boolean) -> Unit) {
+    val app = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(true) }
+    val widgets = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(true) }
+    val default = spec === ThemeStyle.Default
+    val name = stringResource(spec.label)
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = {
+            Box(Modifier.size(44.dp).clip(CircleShape).themeAction().background(if (LocalThemeLook.current.tokens.action == null) MaterialTheme.colorScheme.primary else Color.Transparent), contentAlignment = Alignment.Center) {
+                Icon(androidx.compose.material.icons.Icons.Filled.Palette, null, tint = onThemeAction(), modifier = Modifier.size(22.dp))
+            }
+        },
+        title = { androidx.compose.material3.Text(if (default) stringResource(com.xlollx.songport.R.string.style_confirm_default_title) else stringResource(com.xlollx.songport.R.string.style_confirm_title, name)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                androidx.compose.material3.Text(stringResource(if (default) com.xlollx.songport.R.string.style_confirm_default_text else com.xlollx.songport.R.string.style_confirm_text))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for ((label, state) in listOf(com.xlollx.songport.R.string.style_scope_app to app, com.xlollx.songport.R.string.style_scope_widgets to widgets)) androidx.compose.material3.FilterChip(
+                        selected = state.value, onClick = { state.value = !state.value }, shape = CircleShape, colors = themedChipColors(),
+                        label = { androidx.compose.material3.Text(stringResource(label)) },
+                        leadingIcon = if (state.value) ({ Icon(androidx.compose.material.icons.Icons.Filled.Check, null, Modifier.size(18.dp)) }) else null,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.Button(
+                onClick = { onApply(app.value, widgets.value) }, enabled = app.value || widgets.value,
+                modifier = if (app.value || widgets.value) Modifier.themeAction(androidx.compose.material3.ButtonDefaults.shape) else Modifier,
+                colors = if (app.value || widgets.value) themedButtonColors() else androidx.compose.material3.ButtonDefaults.buttonColors(),
+            ) { androidx.compose.material3.Text(stringResource(com.xlollx.songport.R.string.style_apply)) }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { androidx.compose.material3.Text(stringResource(com.xlollx.songport.R.string.cancel)) } },
+    )
+}
+
+/**
+ * A page's Scaffold in the current style: Material's, with the style's material drawn behind the
+ * whole page (brushed metal, grooves, the face) where it has one. Same parameters as the Scaffold
+ * it stands for.
+ */
+@Composable
+fun ThemedScaffold(
+    modifier: Modifier = Modifier,
+    topBar: @Composable () -> Unit = {},
+    bottomBar: @Composable () -> Unit = {},
+    snackbarHost: @Composable () -> Unit = {},
+    floatingActionButton: @Composable () -> Unit = {},
+    contentWindowInsets: androidx.compose.foundation.layout.WindowInsets = androidx.compose.material3.ScaffoldDefaults.contentWindowInsets,
+    content: @Composable (androidx.compose.foundation.layout.PaddingValues) -> Unit,
+) {
+    val textured = LocalThemeLook.current.material != Material.NONE
+    androidx.compose.material3.Scaffold(
+        modifier = if (textured) modifier.themePage() else modifier,
+        topBar = topBar, bottomBar = bottomBar, snackbarHost = snackbarHost, floatingActionButton = floatingActionButton,
+        containerColor = if (textured) Color.Transparent else MaterialTheme.colorScheme.background,
+        contentWindowInsets = contentWindowInsets,
+        content = content,
+    )
+}

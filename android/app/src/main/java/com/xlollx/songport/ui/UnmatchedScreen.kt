@@ -135,7 +135,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
         }
     }
 
-    Scaffold(
+    ThemedScaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             if (selecting) ThemedTopAppBar(
@@ -211,7 +211,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                 Spacer(Modifier.height(16.dp))
                 Text(stringResource(R.string.unmatched_none), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             }
-            return@Scaffold
+            return@ThemedScaffold
         }
         val dst = Providers.byId(job.target.provider)
         val dstName = dst?.displayName ?: job.target.provider

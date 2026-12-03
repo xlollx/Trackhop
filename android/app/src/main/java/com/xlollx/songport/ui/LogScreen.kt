@@ -87,7 +87,7 @@ import kotlinx.coroutines.withContext
 fun LogScreen(data: StoreData, onClose: () -> Unit, onResolve: (String) -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     ScreenBackHandler(onClose)
-    Scaffold(
+    ThemedScaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             ThemedTopAppBar(

@@ -4153,4 +4153,12 @@
     <string name="settings_theme_fill_summary">Aus: die Farbe ist ein Akzent</string>
     <string name="onboarding_style_title">Wähle deinen Stil</string>
     <string name="onboarding_style_text">Jeder Bildschirm folgt ihm. Jederzeit in den Einstellungen änderbar.</string>
+    <string name="nway_open_group">Gruppe öffnen</string>
+    <string name="style_confirm_title">%1$s verwenden?</string>
+    <string name="style_confirm_text">Alle Bildschirme und die Widgets ändern ihr Aussehen. Die Sync-Farben behalten ihren Farbton.</string>
+    <string name="style_confirm_default_title">Zurück zu Standard?</string>
+    <string name="style_confirm_default_text">Alle Bildschirme und die Widgets kehren zu Indigo zurück.</string>
+    <string name="style_scope_app">App</string>
+    <string name="style_scope_widgets">Widgets</string>
+    <string name="style_apply">Übernehmen</string>
 </resources>

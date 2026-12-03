@@ -1065,25 +1065,28 @@ private fun MainScreen(
                 // Syncs: the mark, then the search of the list from one sync on (it used to wait for five; also while
                 // the crowded-schedule card's "Show them" is on, as the chips), in the width the buttons leave.
                 val finder = onSyncs && data.syncs.isNotEmpty()
+                // The search of the list. In a tall window it has a row of its own under the large "Syncs" title
+                // (the previews' header); on a low one (a phone on its side) it stays beside the mark, in one row.
+                val largeHeader = onSyncs && !layout.short
+                val searchField: @Composable (Modifier) -> Unit = { m ->
+                    // As many as the list shows as syncs (a multi sync once), the number of its "1 of N syncs" line.
+                    val listed = androidx.compose.runtime.remember(data) { com.xlollx.songport.ui.NwayUi.listedSyncs(data).size }
+                    com.xlollx.songport.ui.SyncSearchField(syncFilter.value, listed, m.widthIn(max = 520.dp).fillMaxWidth()) { f ->
+                        // The preview code (see PreviewCode) turns the 1.18 preview on and is not kept as a search.
+                        if (!BuildConfig.V2 && com.xlollx.songport.PreviewCode.matches(f.query)) {
+                            store.updateSettings { it.copy(preview2 = true) }
+                            android.widget.Toast.makeText(ctx, ctx.getString(R.string.settings_preview2) + " ✓", android.widget.Toast.LENGTH_SHORT).show()
+                            syncFilter.value = f.copy(query = "")
+                        } else syncFilter.value = f
+                    }
+                }
+                Column {
                 AppTopBar(
-                    if (onSyncs) "" else stringResource(label), scrollBehavior = if (barSlides) barScroll else null, large = true,
+                    if (onSyncs && !largeHeader) "" else stringResource(label), scrollBehavior = if (barSlides) barScroll else null, large = true,
                     // Clear: the page's glow goes on behind the bar, with no edge under it.
                     containerColor = Color.Transparent,
-                    beside = if (finder) ({
-                        // No wider than reads well in a wide window; in a narrow one it is what gives way.
-                        Box(Modifier.weight(1f).padding(end = 4.dp)) {
-                            // As many as the list shows as syncs (a multi sync once), the number of its "1 of N syncs" line.
-                            val listed = androidx.compose.runtime.remember(data) { com.xlollx.songport.ui.NwayUi.listedSyncs(data).size }
-                            com.xlollx.songport.ui.SyncSearchField(syncFilter.value, listed, Modifier.widthIn(max = 520.dp).fillMaxWidth()) { f ->
-                                // The preview code (see PreviewCode) turns the 1.18 preview on and is not kept as a search.
-                                if (!BuildConfig.V2 && com.xlollx.songport.PreviewCode.matches(f.query)) {
-                                    store.updateSettings { it.copy(preview2 = true) }
-                                    android.widget.Toast.makeText(ctx, ctx.getString(R.string.settings_preview2) + " ✓", android.widget.Toast.LENGTH_SHORT).show()
-                                    syncFilter.value = f.copy(query = "")
-                                } else syncFilter.value = f
-                            }
-                        }
-                    }) else null,
+                    // No wider than reads well in a wide window; in a narrow one it is what gives way.
+                    beside = if (finder && !largeHeader) ({ Box(Modifier.weight(1f).padding(end = 4.dp)) { searchField(Modifier) } }) else null,
                 ) {
                     // What the parts of a sync card and of an account card mean: one "?" for each list.
                     when (tab) {
@@ -1101,6 +1104,8 @@ private fun MainScreen(
                             com.xlollx.songport.ui.HelpButton(*topics.toTypedArray(), label = stringResource(R.string.tab_accounts))
                         }
                     }
+                }
+                if (largeHeader && finder) Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 4.dp)) { searchField(Modifier) }
                 }
             }
         },

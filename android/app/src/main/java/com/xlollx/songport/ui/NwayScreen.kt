@@ -352,7 +352,7 @@ fun NwayCreateScreen(onClose: () -> Unit, onDone: () -> Unit) {
         members.none { it.main } -> stringResource(R.string.nway_need_main)
         else -> null
     }
-    Scaffold(
+    ThemedScaffold(
         topBar = {
             ThemedTopAppBar(
                 title = { Text(stringResource(R.string.nway_title)) },
@@ -483,7 +483,7 @@ private fun GroupScheduleDialog(timing: SyncJob, onDismiss: () -> Unit, onSave: 
     val leave = rememberDiscardGuard(changed, onClose = onDismiss)
     Dialog(onDismissRequest = leave, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
-            Scaffold(
+            ThemedScaffold(
                 topBar = {
                     ThemedTopAppBar(
                         title = { Text(stringResource(R.string.editor_schedule)) },
@@ -745,7 +745,7 @@ fun NwayGroupScreen(
         }
         emptyList()
     }
-    Scaffold(
+    ThemedScaffold(
         topBar = {
             ThemedTopAppBar(
                 title = { MultiBetaTitle(group.name) },

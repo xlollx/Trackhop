@@ -4026,4 +4026,12 @@
     <string name="settings_theme_fill_summary">オフ:色はアクセントになります</string>
     <string name="onboarding_style_title">スタイルを選ぶ</string>
     <string name="onboarding_style_text">すべての画面に反映されます。設定でいつでも変更できます。</string>
+    <string name="nway_open_group">グループを開く</string>
+    <string name="style_confirm_title">%1$s を使いますか?</string>
+    <string name="style_confirm_text">すべての画面とウィジェットの見た目が変わります。同期の色は色相を保ちます。</string>
+    <string name="style_confirm_default_title">デフォルトに戻しますか?</string>
+    <string name="style_confirm_default_text">すべての画面とウィジェットがインディゴに戻ります。</string>
+    <string name="style_scope_app">アプリ</string>
+    <string name="style_scope_widgets">ウィジェット</string>
+    <string name="style_apply">適用</string>
 </resources>

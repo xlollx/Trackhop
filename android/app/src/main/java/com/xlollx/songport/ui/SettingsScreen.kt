@@ -191,6 +191,7 @@ fun SettingsScreen(
             }
             val style = ThemeStyle.of(settings.themeStyle)
             var styleOpen by rememberSaveable { mutableStateOf(false) }
+            var styleAsked by rememberSaveable { mutableStateOf<String?>(null) }
             PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_theme_style), stringResource(style.label)) { styleOpen = true }
             if (styleOpen) FitDialog(
                 onDismissRequest = { styleOpen = false },
@@ -198,11 +199,23 @@ fun SettingsScreen(
                 text = {
                     StyleChoiceList(style.key, onSelect = { k ->
                         styleOpen = false
-                        store.updateSettings { it.copy(themeStyle = k) }
+                        styleAsked = k
                     })
                 },
                 confirmButton = { TextButton(onClick = { styleOpen = false }) { Text(stringResource(R.string.cancel)) } },
             )
+            // "Use Walnut?": where it goes, the app and the widgets (each can keep its own).
+            styleAsked?.let { k ->
+                StyleConfirmDialog(ThemeStyle.of(k), onDismiss = { styleAsked = null }) { app, widgets ->
+                    styleAsked = null
+                    store.updateSettings { s ->
+                        val appStyle = if (app) k else s.themeStyle
+                        val widgetStyle = if (widgets) k else s.widgetStyle ?: s.themeStyle
+                        s.copy(themeStyle = appStyle, widgetStyle = widgetStyle.takeIf { it != appStyle })
+                    }
+                    com.xlollx.songport.widget.Widgets.refresh(ctx)
+                }
+            }
             // The style's material, and how the sync colours are worn: Default fills its cards, the others wear an accent.
             if (style.material != Material.NONE) PrefSwitch(Icons.Filled.Texture, stringResource(R.string.settings_theme_texture), stringResource(R.string.settings_theme_texture_summary), settings.themeTexture) { v ->
                 store.updateSettings { it.copy(themeTexture = v) }

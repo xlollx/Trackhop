@@ -4158,4 +4158,12 @@
     <string name="settings_theme_fill_summary">Off: the colour is an accent</string>
     <string name="onboarding_style_title">Choose your style</string>
     <string name="onboarding_style_text">Every screen follows it. Change it any time in Settings.</string>
+    <string name="nway_open_group">Open group</string>
+    <string name="style_confirm_title">Use %1$s?</string>
+    <string name="style_confirm_text">Every screen and the widgets change look. Sync colours keep their hue.</string>
+    <string name="style_confirm_default_title">Back to Default?</string>
+    <string name="style_confirm_default_text">Every screen and the widgets go back to indigo.</string>
+    <string name="style_scope_app">App</string>
+    <string name="style_scope_widgets">Widgets</string>
+    <string name="style_apply">Apply</string>
 </resources>

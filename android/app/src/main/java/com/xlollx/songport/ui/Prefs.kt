@@ -109,7 +109,7 @@ fun PrefSection(
         Card(
             Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = color?.let { lerp(base, it, if (dark) 0.10f else 0.05f) } ?: base),
+            colors = CardDefaults.cardColors(containerColor = if (!look.isDefault) themedContainer(base) else color?.let { lerp(base, it, if (dark) 0.10f else 0.05f) } ?: base),
             elevation = CardDefaults.cardElevation(defaultElevation = if (dark) 0.dp else 1.dp),
         ) {
             CompositionLocalProvider(LocalPrefAccent provides color) {

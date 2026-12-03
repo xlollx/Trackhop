@@ -24,6 +24,8 @@ import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
@@ -302,7 +304,7 @@ fun themeKnob(): Pair<Brush, Color>? {
  * ring and hole, and [progress] (0..1) as a ring on its edge in the same colour.
  */
 @Composable
-fun RecordDisc(label: Color, progress: Float?, modifier: Modifier = Modifier, size: Dp = 52.dp) {
+fun RecordDisc(label: Color, progress: Float?, modifier: Modifier = Modifier, size: Dp = 52.dp, dim: Boolean = false) {
     val t = LocalThemeLook.current.tokens
     val dark = LocalAppDark.current
     val track = MaterialTheme.colorScheme.outlineVariant
@@ -331,7 +333,7 @@ fun RecordDisc(label: Color, progress: Float?, modifier: Modifier = Modifier, si
         val rr = r - ring / 2
         drawCircle(track.copy(alpha = 0.5f), rr, c, style = Stroke(ring))
         val p = (progress ?: 1f).coerceIn(0f, 1f)
-        if (p > 0f) drawArc(label, -90f, 360f * p, false, Offset(c.x - rr, c.y - rr), Size(rr * 2, rr * 2), style = Stroke(ring, cap = StrokeCap.Round))
+        if (p > 0f) drawArc(if (dim) label.copy(alpha = 0.45f) else label, -90f, 360f * p, false, Offset(c.x - rr, c.y - rr), Size(rr * 2, rr * 2), style = Stroke(ring, cap = StrokeCap.Round))
     }
 }
 
@@ -346,56 +348,62 @@ fun PilotLamp(color: Color, modifier: Modifier = Modifier) {
 }
 
 /**
- * Progress in the current style ([ThemeSpec.progress]) for a known [progress]: Satin's groove,
- * Walnut's tuner scale with its needle, a plain thin bar (Classic); null for the styles that keep
- * the default bar.
+ * Progress in the current style ([ThemeSpec.progress]) for a known share, while a sync runs: the
+ * style's own bar ([SyncBar]); false for the default style, whose moving wave stays.
  */
 @Composable
 internal fun ThemedProgress(progress: () -> Float, color: Color, modifier: Modifier = Modifier): Boolean {
+    if (LocalThemeLook.current.spec.progress == ProgressStyle.WAVE) return false
+    SyncBar(progress(), color, modifier)
+    return true
+}
+
+/**
+ * A sync's bar as the previews draw it, at rest or at work: a thin rounded bar (Default, Classic),
+ * Satin's 6dp groove, Walnut's tuner scale (ticks every 8dp, the line in the sync's colour, an
+ * orange needle). [paused]: the fill greyed. Read out as progress.
+ */
+@Composable
+fun SyncBar(fraction: Float, color: Color, modifier: Modifier = Modifier, paused: Boolean = false) {
     val look = LocalThemeLook.current
     val t = look.tokens
     val style = look.spec.progress
-    if (style == ProgressStyle.WAVE || style == ProgressStyle.RING) return false
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
-    val h = when (style) { ProgressStyle.TUNER -> 14.dp; ProgressStyle.GROOVE -> 6.dp; else -> 4.dp }
-    Canvas(modifier.height(h).semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress().coerceIn(0f, 1f), 0f..1f) }) {
-        val p = progress().coerceIn(0f, 1f)
+    val fill = if (paused) color.copy(alpha = 0.45f) else color
+    val h = when (style) { ProgressStyle.TUNER -> 12.dp; ProgressStyle.GROOVE -> 6.dp; ProgressStyle.BAR -> 4.dp; else -> 6.dp }
+    val p = fraction.coerceIn(0f, 1f)
+    Canvas(modifier.height(h).semantics { progressBarRangeInfo = ProgressBarRangeInfo(p, 0f..1f) }) {
         val w = size.width
         fun x(f: Float) = if (rtl) w - f * w else f * w
+        val r = CornerRadius(size.height / 2)
+        val fw = p * w
         when (style) {
             ProgressStyle.GROOVE -> {
-                val r = CornerRadius(size.height / 2)
                 drawRoundRect(t.groove, cornerRadius = r)
                 drawRoundRect(Color.Black.copy(alpha = 0.18f), size = Size(w, 1.dp.toPx()), cornerRadius = r)
-                val fw = p * w
-                if (fw > 0f) drawRoundRect(color, topLeft = Offset(if (rtl) w - fw else 0f, 0f), size = Size(fw, size.height), cornerRadius = r)
+                if (fw > 0f) {
+                    drawRoundRect(fill, topLeft = Offset(if (rtl) w - fw else 0f, 0f), size = Size(fw, size.height), cornerRadius = r)
+                    drawRoundRect(Color.White.copy(alpha = 0.3f), topLeft = Offset(if (rtl) w - fw else 0f, 0f), size = Size(fw, 1.dp.toPx()), cornerRadius = r)
+                }
             }
             ProgressStyle.TUNER -> {
-                drawRect(t.groove)
+                drawRoundRect(t.groove, cornerRadius = CornerRadius(3.dp.toPx()))
+                drawRoundRect(t.edge, cornerRadius = CornerRadius(3.dp.toPx()), style = Stroke(1f))
                 val step = 8.dp.toPx()
-                var tx = 0f
-                var i = 0
-                while (tx <= w) {
-                    val tall = i % 5 == 0
-                    drawLine(t.tick, Offset(tx, size.height * (if (tall) 0.2f else 0.45f)), Offset(tx, size.height * 0.8f), 1f)
-                    tx += step; i++
-                }
-                val mid = size.height / 2
-                val lw = 3.dp.toPx()
-                drawLine(color, Offset(x(0f), mid), Offset(x(p), mid), lw)
-                drawLine(t.needle.copy(alpha = 0.25f), Offset(x(p), 0f), Offset(x(p), size.height), 6.dp.toPx())
-                drawLine(t.needle, Offset(x(p), 0f), Offset(x(p), size.height), 2.dp.toPx())
+                var tx = step / 2
+                while (tx < w) { drawLine(t.tick, Offset(tx, size.height - 5.dp.toPx()), Offset(tx, size.height), 1f); tx += step }
+                val y = 3.dp.toPx() + 1.5.dp.toPx()
+                drawLine(fill, Offset(x(0f), y), Offset(x(p), y), 3.dp.toPx(), cap = StrokeCap.Round)
+                drawLine(t.needle.copy(alpha = 0.25f), Offset(x(p), -3f), Offset(x(p), size.height + 3f), 6.dp.toPx())
+                drawLine(t.needle, Offset(x(p), -3f), Offset(x(p), size.height + 3f), 2.dp.toPx())
             }
             else -> {
-                val r = CornerRadius(size.height / 2)
                 drawRoundRect(track, cornerRadius = r)
-                val fw = p * w
-                if (fw > 0f) drawRoundRect(color, topLeft = Offset(if (rtl) w - fw else 0f, 0f), size = Size(fw, size.height), cornerRadius = r)
+                if (fw > 0f) drawRoundRect(fill, topLeft = Offset(if (rtl) w - fw else 0f, 0f), size = Size(fw, size.height), cornerRadius = r)
             }
         }
     }
-    return true
 }
 
 /** A small square of the style beside its name in a picker: its page, a card, its accent. Decorative. */
@@ -436,7 +444,7 @@ fun Modifier.syncSurface(color: String?): Modifier {
  * primary for a sync with none) with the target service's logo on its corner.
  */
 @Composable
-fun IconTile(color: String?, target: com.xlollx.songport.providers.MusicProvider?, size: Dp, modifier: Modifier = Modifier) {
+fun IconTile(color: String?, target: com.xlollx.songport.providers.MusicProvider?, size: Dp, modifier: Modifier = Modifier, multi: Boolean = false) {
     val rule = LocalThemeLook.current.tokens.rule
     val base = jobBaseColor(color)
     val bg = base?.let { remember(it, rule) { rule.badgeTone(it) } } ?: MaterialTheme.colorScheme.primary
@@ -445,9 +453,9 @@ fun IconTile(color: String?, target: com.xlollx.songport.providers.MusicProvider
             Modifier.size(size).clip(androidx.compose.foundation.shape.RoundedCornerShape(size * 0.23f)).background(bg),
             contentAlignment = androidx.compose.ui.Alignment.Center,
         ) {
-            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Sync, null, Modifier.size(size * 0.55f), tint = Color.White)
+            androidx.compose.material3.Icon(if (multi) androidx.compose.material.icons.Icons.Filled.Layers else androidx.compose.material.icons.Icons.Filled.MusicNote, null, Modifier.size(size * 0.6f), tint = Color.White)
         }
-        androidx.compose.foundation.layout.Box(Modifier.align(androidx.compose.ui.Alignment.BottomEnd)) { ServiceLogo(target, size * 0.45f) }
+        if (target != null) androidx.compose.foundation.layout.Box(Modifier.align(androidx.compose.ui.Alignment.BottomEnd)) { ServiceLogo(target, size * 0.45f) }
     }
 }
 
@@ -462,3 +470,7 @@ fun Modifier.groupedHairline(inset: Dp): Modifier {
         drawRect(c, Offset(if (rtl) 0f else x, 0f), Size(size.width - x, maxOf(1f, 0.5.dp.toPx())))
     }
 }
+
+/** A card's own fill: [default] for the flat styles; clear where [themeCard] draws the style's material under it. */
+@Composable
+fun themedContainer(default: Color): Color = if (LocalThemeLook.current.spec.material != Material.NONE) Color.Transparent else default

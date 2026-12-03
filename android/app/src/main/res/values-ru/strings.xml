@@ -4407,4 +4407,12 @@
     <string name="settings_theme_fill_summary">Выключено: цвет служит акцентом</string>
     <string name="onboarding_style_title">Выберите стиль</string>
     <string name="onboarding_style_text">Ему следуют все экраны. Изменить можно в любой момент в Настройках.</string>
+    <string name="nway_open_group">Открыть группу</string>
+    <string name="style_confirm_title">Использовать «%1$s»?</string>
+    <string name="style_confirm_text">Все экраны и виджеты сменят вид. Цвета синхронизаций сохранят свой оттенок.</string>
+    <string name="style_confirm_default_title">Вернуть стиль по умолчанию?</string>
+    <string name="style_confirm_default_text">Все экраны и виджеты вернутся к индиго.</string>
+    <string name="style_scope_app">Приложение</string>
+    <string name="style_scope_widgets">Виджеты</string>
+    <string name="style_apply">Применить</string>
 </resources>

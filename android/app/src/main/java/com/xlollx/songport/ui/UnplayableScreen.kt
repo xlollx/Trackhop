@@ -201,7 +201,7 @@ fun UnplayableScreen(provider: MusicProvider, onClose: () -> Unit) {
         )
     }
 
-    Scaffold(
+    ThemedScaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             ThemedTopAppBar(
@@ -225,7 +225,7 @@ fun UnplayableScreen(provider: MusicProvider, onClose: () -> Unit) {
     ) { padding ->
         if (!provider.detectsUnplayable) {
             Text(stringResource(R.string.unplayable_unsupported, provider.displayName), modifier = Modifier.padding(padding).padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            return@Scaffold
+            return@ThemedScaffold
         }
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {

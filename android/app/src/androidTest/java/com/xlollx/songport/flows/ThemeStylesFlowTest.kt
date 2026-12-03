@@ -49,6 +49,12 @@ class ThemeStylesFlowTest : FlowTest() {
         compose.waitForIdle()
     }
 
+    private fun shot(style: String, mode: String, screen: String) {
+        compose.waitForIdle()
+        Thread.sleep(400)
+        snapshot("theme-$style-$mode-$screen")
+    }
+
     private fun walk(style: String) {
         seed()
         for (mode in listOf("light", "dark")) {
@@ -56,23 +62,54 @@ class ThemeStylesFlowTest : FlowTest() {
             waitFor("$style $mode saved") { store.data.settings.themeStyle == style && store.data.settings.themeMode == mode.uppercase() }
             launch(tabIntent(MainActivity.TAB_SYNCS))
             waitText("Gym 2026")
-            compose.waitForIdle()
-            snapshot("theme-$style-$mode-syncs-small")
+            shot(style, mode, "syncs-small")
             settings { it.copy(cardSize = "large") }
             waitText("Road Trip")
+            shot(style, mode, "syncs-large")
+            // A bottom sheet: New sync's choice.
+            click(s(R.string.new_sync))
             compose.waitForIdle()
-            snapshot("theme-$style-$mode-syncs-large")
-            // The multi sync's page.
+            shot(style, mode, "sheet")
+            androidx.test.espresso.Espresso.pressBack()
+            compose.waitForIdle()
+            // The multi sync's card, then its page.
             waitListed("Trip mix")
+            shot(style, mode, "multi-card")
             click("Trip mix")
             waitText(s(R.string.shared_sync_now))
-            compose.waitForIdle()
-            snapshot("theme-$style-$mode-group")
+            shot(style, mode, "group")
+            // A sync's preview, from its large card.
+            launch(tabIntent(MainActivity.TAB_SYNCS))
+            waitText("Road Trip")
+            click(s(R.string.preview))
+            waitText(s(R.string.run_now))
+            shot(style, mode, "preview")
+            launch(tabIntent(MainActivity.TAB_ACCOUNTS))
+            waitText(s(R.string.tab_accounts))
+            shot(style, mode, "accounts")
+            launch(tabIntent(MainActivity.TAB_DISCOVER))
+            waitText(s(R.string.tab_discover))
+            shot(style, mode, "discover")
             launch(tabIntent(MainActivity.TAB_SETTINGS))
             waitText(s(R.string.settings_theme_style))
             waitText(s(R.string.settings_theme_fill))
-            compose.waitForIdle()
-            snapshot("theme-$style-$mode-appearance")
+            shot(style, mode, "appearance")
+            // The style's list, then its "Use …?" dialog (cancelled).
+            click(s(R.string.settings_theme_style))
+            waitText(s(R.string.theme_style_walnut_desc))
+            shot(style, mode, "style-list")
+            clickInDialog(s(R.string.settings_theme_style_vinyl))
+            waitText(s(R.string.style_apply))
+            shot(style, mode, "confirm")
+            clickInDialog(s(R.string.cancel))
+            // The welcome's "Choose your style" page.
+            settings { it.copy(onboardingDone = false) }
+            launch(tabIntent(MainActivity.TAB_SYNCS))
+            waitText(s(R.string.onboarding_next))
+            click(s(R.string.onboarding_next))
+            waitText(s(R.string.onboarding_style_title))
+            shot(style, mode, "onboarding")
+            settings { it.copy(onboardingDone = true) }
         }
     }
 

@@ -4161,4 +4161,12 @@
     <string name="settings_theme_fill_summary">Desligado: a cor é um destaque</string>
     <string name="onboarding_style_title">Escolha seu estilo</string>
     <string name="onboarding_style_text">Todas as telas seguem ele. Mude quando quiser nas Configurações.</string>
+    <string name="nway_open_group">Abrir grupo</string>
+    <string name="style_confirm_title">Usar %1$s?</string>
+    <string name="style_confirm_text">Todas as telas e os widgets mudam de visual. As cores das syncs mantêm o tom.</string>
+    <string name="style_confirm_default_title">Voltar ao Padrão?</string>
+    <string name="style_confirm_default_text">Todas as telas e os widgets voltam ao índigo.</string>
+    <string name="style_scope_app">App</string>
+    <string name="style_scope_widgets">Widgets</string>
+    <string name="style_apply">Aplicar</string>
 </resources>

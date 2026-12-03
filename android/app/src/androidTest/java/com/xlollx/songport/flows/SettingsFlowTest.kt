@@ -99,7 +99,11 @@ class SettingsFlowTest : FlowTest() {
         waitText(s(R.string.settings_theme_style))
         click(s(R.string.settings_theme_style))
         click(s(R.string.settings_theme_style_classic))
-        waitFor("classic style saved") { store.data.settings.themeStyle == "classic" }
+        // "Use Classic?": the app and the widgets, both ticked; Apply.
+        waitText(s(R.string.style_confirm_title, s(R.string.settings_theme_style_classic)))
+        snapshot("theme-classic-confirm")
+        clickInDialog(s(R.string.style_apply))
+        waitFor("classic style saved") { store.data.settings.themeStyle == "classic" && store.data.settings.widgetStyle == null }
         // Light, whatever the phone is set to.
         instr.runOnMainSync { store.update { d -> d.copy(settings = d.settings.copy(themeMode = "LIGHT")) } }
         waitFor("light saved") { store.data.settings.themeMode == "LIGHT" }
@@ -119,7 +123,11 @@ class SettingsFlowTest : FlowTest() {
         snapshot("theme-classic-dark-settings")
         click(s(R.string.settings_theme_style))
         click(s(R.string.settings_theme_style_default))
-        waitFor("default style back") { store.data.settings.themeStyle == "default" }
+        // Back to Default for the app only: the widgets keep Classic.
+        waitText(s(R.string.style_confirm_default_title))
+        clickInDialog(s(R.string.style_scope_widgets))
+        clickInDialog(s(R.string.style_apply))
+        waitFor("default style back, the widgets kept") { store.data.settings.themeStyle == "default" && store.data.settings.widgetStyle == "classic" }
     }
 
     @Test

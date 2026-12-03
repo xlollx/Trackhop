@@ -299,7 +299,7 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
     }
 
     val rich = richMotion()
-    Scaffold(
+    ThemedScaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             if (selectionBar != null) SelectionTopBar(selectionBar)

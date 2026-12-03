@@ -4151,4 +4151,12 @@
     <string name="settings_theme_fill_summary">Kapalı: renk bir vurgu olur</string>
     <string name="onboarding_style_title">Stilini seç</string>
     <string name="onboarding_style_text">Her ekran onu izler. Ayarlar\'dan istediğin zaman değiştirebilirsin.</string>
+    <string name="nway_open_group">Grubu aç</string>
+    <string name="style_confirm_title">%1$s kullanılsın mı?</string>
+    <string name="style_confirm_text">Tüm ekranların ve widget\'ların görünümü değişir. Eşitleme renkleri tonlarını korur.</string>
+    <string name="style_confirm_default_title">Varsayılana dönülsün mü?</string>
+    <string name="style_confirm_default_text">Tüm ekranlar ve widget\'lar çivit mavisine döner.</string>
+    <string name="style_scope_app">Uygulama</string>
+    <string name="style_scope_widgets">Widget\'lar</string>
+    <string name="style_apply">Uygula</string>
 </resources>
