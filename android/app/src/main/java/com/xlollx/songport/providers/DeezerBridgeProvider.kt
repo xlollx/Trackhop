@@ -41,7 +41,6 @@ class DeezerBridgeProvider(override val slot: String = "") : MusicProvider, WebA
     override val familyName: String get() = "Deezer"
     override val brandColor = 0xFFA238FF
     override val noteName = "provider_note_deezer_bridge"
-    override val alpha = true
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
     /** Another account: where the WebView keeps profiles apart and the connectors take a slot (see [WebAccounts]). */

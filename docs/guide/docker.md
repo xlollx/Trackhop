@@ -130,8 +130,9 @@ playlist files. Back that folder up and you have backed up Trackhop.
 | CSV files | yes | Put them in `csv/` inside the data volume |
 | YouTube Music | yes (unofficial, experimental) | The cookies of a browser where you are signed in: [see below](#youtube-music-unofficial) |
 | Spotify (web) | yes (unofficial, experimental) | The `sp_dc` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
-| Deezer (web) | yes (unofficial, experimental) | The `arl` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
-| LiveOne, Anghami, Qobuz (web) | yes (unofficial, preview) | A session copied from a browser where you are signed in: [LiveOne](#liveone-unofficial), [Anghami](#anghami-unofficial), [Qobuz](#qobuz-unofficial) |
+| Deezer (web) | yes (unofficial) | The `arl` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
+| LiveOne, Qobuz (web) | yes (unofficial) | A session copied from a browser where you are signed in: [LiveOne](#liveone-unofficial), [Qobuz](#qobuz-unofficial) |
+| Anghami (web) | yes (unofficial, preview) | A session copied from a browser where you are signed in: [Anghami](#anghami-unofficial) |
 | Amazon Music, Apple Music | no | See below |
 
 **Why not all of them.** The other quick routes (Amazon Music, Apple Music without a key) work by

@@ -87,6 +87,31 @@ class ParityWebTest {
         assertTrue(env.store.job("s1")!!.keepOrder)
     }
 
+    /** Synology Audio Station as the destination is experimental: the new and the edit form need an "I understand". */
+    @Test fun aSyncWithSynologyAsDestinationNeedsTheAcknowledgment() {
+        // New sync: the warning and the required tick on the form; a post without it is refused, nothing made.
+        env.store.updateSettings { it.copy(connectors = listOf("csv")) }
+        val form = get("/syncs/new?src=csv&dst=synology").body()
+        assertTrue(form, form.contains("synology_write_warning_title") && form.contains("name=\"synologyAck\" required"))
+        assertTrue(get("/syncs/new?src=csv&dst=csv").body().let { !it.contains("synologyAck") })
+        val refused = post("/syncs", "src" to "csv", "dst" to "synology", "srcPlaylist" to "In", "dstPlaylist" to "Mine", "every" to "1440")
+        assertEquals(303, refused.statusCode())
+        assertTrue(location(refused), location(refused).contains("err="))
+        assertTrue(env.store.data.jobs.isEmpty())
+        // Edit: the same on a sync that writes to Synology; its changes are not saved until it is ticked.
+        env.store.upsertJob(SyncJob("syn", "Old", PlaylistRef("csv", "In", "In"), PlaylistRef("synology", "pl1", "Mine")))
+        assertTrue(get("/syncs/syn").body().contains("name=\"synologyAck\" required"))
+        val no = post("/syncs/syn/schedule", "name" to "New", "every" to "1440", "changes" to "add")
+        assertTrue(location(no), location(no).contains("err="))
+        assertEquals("Old", env.store.job("syn")!!.name)
+        val yes = post("/syncs/syn/schedule", "name" to "New", "every" to "1440", "changes" to "add", "synologyAck" to "on")
+        assertTrue(location(yes), location(yes).contains("ok="))
+        assertEquals("New", env.store.job("syn")!!.name)
+        // Any other destination is unchanged: no tick asked, none needed.
+        sync()
+        assertTrue(location(post("/syncs/s1/schedule", "name" to "Mine2", "every" to "1440", "changes" to "add")).contains("ok="))
+    }
+
     @Test fun thePreviewSaysWhatARunWouldDoAndChangesNothing() {
         sync()
         assertTrue(get("/syncs/s1").body().contains("/syncs/s1/preview"))

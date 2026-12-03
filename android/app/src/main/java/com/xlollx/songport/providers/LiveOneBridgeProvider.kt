@@ -27,7 +27,6 @@ import kotlinx.serialization.json.JsonElement
  * the presets is not either. Same service id as the server's connector, so a sync means the same.
  */
 class LiveOneBridgeProvider(override val slot: String = "") : MusicProvider, WebAccounts.Connector, StartsOver {
-    override val beta = true
     override val serviceId = SERVICE
     override val displayName = if (BridgePlugin.builtIn) "LiveOne (web)" else "LiveOne (plugin)"
     override val route: MusicProvider.Route? get() = MusicProvider.Route.EASY

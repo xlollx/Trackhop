@@ -2305,6 +2305,26 @@ fun SyncEditorScreen(
         dstLists = Loaded.Loading
         dstLists = loadPlaylists(ctx, dstProvider, forTarget = true)
     }
+    // Synology Audio Station as the target is experimental (an undocumented interface): said once, confirmed, before it is written to.
+    var synologyAck by remember { mutableStateOf(Store.get(ctx).data.settings.synologyWriteAck) }
+    val dstIsSynology = Providers.byId(dstProvider)?.serviceId == com.xlollx.songport.providers.SynologyProvider.SERVICE
+    if (dstIsSynology && !synologyAck) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.synology_write_warning_title)) },
+            text = { Text(stringResource(R.string.synology_write_warning_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    Store.get(ctx).updateSettings { it.copy(synologyWriteAck = true) }
+                    synologyAck = true
+                }) { Text(stringResource(R.string.synology_write_understand)) }
+            },
+            dismissButton = {
+                // A target just chosen is let go; an existing sync keeps its own, and is asked again next time.
+                TextButton(onClick = { if (job.target.provider != dstProvider) { dstProvider = ""; dstPlaylist = null } else onCancel() }) { Text(stringResource(android.R.string.cancel)) }
+            },
+        )
+    }
     // The pickers' sheets: the services and what each offers, opened from the Source and Target fields.
     var srcSheet by rememberSaveable { mutableStateOf(false) }
     var dstSheet by rememberSaveable { mutableStateOf(false) }

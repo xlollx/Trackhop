@@ -109,7 +109,7 @@ F-Droid builds, Desktop and Docker (and, for the store apps on Google Play and A
 | **Audius** | ✓ | ✓ | ✓ | Official: "Log in with Audius" with your own free API key, no secret | All builds |
 | **Deezer** | ✓ | ✓ | ✓ | Quick sign-in with your Deezer account; a Family plan picks its profile | GitHub, F-Droid, Desktop, Docker · plugin |
 | | ✓ | ✓ | ✓ | Official (preview): only with an app id you already have; Trackhop has no Deezer app of its own and Deezer no longer creates new ones | All builds |
-| **LiveOne** | ✓ | ✓ | — | Quick sign-in (liked songs only, preview) | GitHub, F-Droid, Desktop, Docker · plugin |
+| **LiveOne** | ✓ | ✓ | — | Quick sign-in (liked songs only) | GitHub, F-Droid, Desktop, Docker · plugin |
 | **Navidrome / Subsonic** (Airsonic, Gonic, Ampache, LMS) | ✓ | ✓ | ✓ | Your server's address and login | All builds |
 | **Jellyfin** | ✓ | ✓ | ✓ | Your server's address and login | All builds |
 | **Koel** (preview) | ✓ | ✓ | ✓ | Your server's address, your Koel email and the Subsonic API key from your Koel profile | All builds |
@@ -131,7 +131,7 @@ F-Droid builds, Desktop and Docker (and, for the store apps on Google Play and A
 | **Gaana** | ✓ | ✓ | ✓ | Quick sign-in with your Gaana account: your playlists and favourite songs (experimental) | GitHub, F-Droid, Desktop, Docker · plugin |
 | | ✓ | — | — | Paste a public playlist link, no account | GitHub, F-Droid, Desktop, Docker · plugin |
 | **Anghami** | ✓ | ✓ | ✓ | Quick sign-in with your Anghami account: your playlists and likes (preview) | GitHub, F-Droid, Desktop, Docker · plugin |
-| **Qobuz** | ✓ | ✓ | ✓ | Quick sign-in with your Qobuz account (Google too): your playlists and favourite tracks (preview) | GitHub, F-Droid, Desktop, Docker · plugin |
+| **Qobuz** | ✓ | ✓ | ✓ | Quick sign-in with your Qobuz account (Google too): your playlists and favourite tracks | GitHub, F-Droid, Desktop, Docker · plugin |
 | | ✓ | — | — | Paste a public playlist link, no account | GitHub, F-Droid, Desktop, Docker · plugin |
 | **TikTok** | ✓ | — | — | Share a video: Trackhop reads the song it uses, or recognises it from the audio | GitHub, F-Droid, Desktop, Docker · plugin |
 | **Internet radio, Shazam** | ✓ | — | — | What a station plays, or every song you Shazam | All builds |
@@ -221,8 +221,7 @@ common errors.
 - Apple Music, TIDAL, Deezer, SoundCloud and ListenBrainz are marked **preview** in
   the app: written against each service's documented API and working, but with far less real-world
   use than the rest, so a report about them is especially welcome.
-- Deezer (web) is marked **experimental**: covered by offline tests but not yet tried on real accounts. Try
-  it on a test playlist first and report what goes wrong. SoundCloud with your account is **preview**.
+- SoundCloud with your account is **preview**.
 - The app ships without service credentials of its own: on the services that require one (Spotify,
   YouTube Music, TIDAL, Last.fm) each user creates a free developer key, and the app walks
   them through it in about two minutes. Trackhop has no Deezer app of its own and Deezer no longer accepts new ones, so
