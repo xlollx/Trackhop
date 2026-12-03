@@ -664,7 +664,10 @@ fun SyncsScreen(
                     wasRunning = runningNow
                 }
                 val lift by androidx.compose.animation.core.animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "lift")
-                Box(Modifier.then(
+                // Classic, one column: the cards are the rows of one grouped list (the gaps filled, a hairline between).
+                val grouped = columns == 1 && LocalThemeStyle.cardDeco == CardDeco.TILE && !isDragging
+                val at = if (grouped) listed.indexOf(job) else -1
+                Box(Modifier.then(if (grouped) Modifier.groupedListRow(first = at == 0, last = at == listed.lastIndex, gap = 12.dp) else Modifier).then(
                     if (flash.value > 0f) Modifier.border(3.dp, MaterialTheme.colorScheme.primary.copy(alpha = flash.value), MaterialTheme.shapes.large) else Modifier,
                 ).graphicsLayer {
                     shadowElevation = lift.toPx(); shape = RoundedCornerShape(24.dp); clip = false
@@ -1391,10 +1394,11 @@ private fun JobCard(
             // Shown as a word under the name, or as a badge on the logos.
             val statusOnLogos = Store.get(ctx).state.collectAsState().value.settings.cardStatusPlace == "badge"
             val status = statusInfo(job, report, run, onPreview, onReview, onOpenLog, onRun, group, onOpenGroup)
-            // The status in words, in the sync's ink (4.5:1 on the card), red for what failed, grey for what waits.
-            val stateInk = when (status.tone) {
-                Tone.Error -> MaterialTheme.colorScheme.error
-                Tone.Neutral -> MaterialTheme.colorScheme.onSurfaceVariant
+            // The status in words, in the sync's ink (4.5:1 on the card) as the previews have it, red for what failed,
+            // grey for a sync turned off or paused.
+            val stateInk = when {
+                status.tone == Tone.Error -> MaterialTheme.colorScheme.error
+                !job.enabled || run == SyncState.Run.PAUSED -> MaterialTheme.colorScheme.onSurfaceVariant
                 else -> ink ?: MaterialTheme.colorScheme.primary
             }
             val barColor = accent ?: MaterialTheme.colorScheme.primary

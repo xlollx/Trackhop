@@ -474,3 +474,30 @@ fun Modifier.groupedHairline(inset: Dp): Modifier {
 /** A card's own fill: [default] for the flat styles; clear where [themeCard] draws the style's material under it. */
 @Composable
 fun themedContainer(default: Color): Color = if (LocalThemeLook.current.spec.material != Material.NONE) Color.Transparent else default
+
+/**
+ * Classic's grouped list made of separate items: the row's card colour carried over half of the
+ * [gap] above and below, so the rows read as one rounded group, with a hairline in from 60dp between
+ * them. Drawn behind the row, outside its bounds; nothing is laid out differently.
+ */
+@Composable
+fun Modifier.groupedListRow(first: Boolean, last: Boolean, gap: Dp): Modifier {
+    val t = LocalThemeLook.current.tokens
+    val card = t.card
+    val line = t.hairline
+    return this.drawBehind {
+        val half = gap.toPx() / 2
+        val r = 12.dp.toPx()
+        val top = if (first) 0f else -half
+        val bottom = if (last) size.height else size.height + half
+        drawRoundRect(card, Offset(0f, top), Size(size.width, bottom - top), CornerRadius(if (first || last) r else 0f))
+        // Square the inner corners of the end rows.
+        if (first && !last) drawRect(card, Offset(0f, size.height - r), Size(size.width, r + half))
+        if (last && !first) drawRect(card, Offset(0f, -half), Size(size.width, r + half))
+        if (!first) {
+            val x = 60.dp.toPx()
+            val rtl = layoutDirection == LayoutDirection.Rtl
+            drawRect(line, Offset(if (rtl) 0f else x, -half), Size(size.width - x, maxOf(1f, 0.5.dp.toPx())))
+        }
+    }
+}

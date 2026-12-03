@@ -179,7 +179,9 @@ class MultiSyncHeightFlowTest : FlowTest() {
         for (size in CardSize.entries) {
             store.updateSettings { it.copy(cardSize = size.key) }
             waitFor("${size.key} stored") { store.data.settings.cardSize == size.key }
-            assertSameHeight(JOB_CARD_TAG, "${size.key} cards at rest")
+            // At rest a medium or large multi sync lists its targets (the previews' card): only the small cards keep one height.
+            if (size == CardSize.SMALL) assertSameHeight(JOB_CARD_TAG, "${size.key} cards at rest")
+            else settledHeights(JOB_CARD_TAG, "${size.key} cards at rest").let { (g, c) -> log("${size.key} at rest: multi sync $g dp, classic $c dp") }
             whileBothRun(plainToo = true) {
                 waitFor("both running") { SyncState.running.value.containsKey("plain") }
                 assertSameHeight(JOB_CARD_TAG, "${size.key} cards running")
@@ -217,7 +219,7 @@ class MultiSyncHeightFlowTest : FlowTest() {
 
         // At rest: Preview opens the group's page, not one of its syncs' previews.
         groupMenu()
-        click(s(R.string.preview))
+        tap(menuItem(R.string.preview), "the menu's Preview")
         waitText(s(R.string.nway_delete))
         back()
 
