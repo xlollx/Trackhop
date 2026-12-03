@@ -159,7 +159,7 @@ class CardsFlowTest : FlowTest() {
         compose.onAllNodes(androidx.compose.ui.test.hasText(song.title)).onFirst().performScrollTo().performTouchInput { longClick() }
         click(s(R.string.blacklist_track))
         val entry = com.xlollx.songport.sync.Blocklist.entryFor(song, artistOnly = false)!!.toString()
-        waitFor("the song saved") { store.data.settings.blocklist.map { it.toString() } == listOf(entry) }
+        try { waitFor("the song saved") { store.data.settings.blocklist.map { it.toString() } == listOf(entry) } } catch (e: AssertionError) { throw AssertionError("${e.message}: have ${store.data.settings.blocklist}, want $entry; screen ${screenTexts().take(40)}", e) }
         // Gone from the list at once, with Undo on the snackbar.
         waitFor("the song left the list") { compose.onAllNodes(androidx.compose.ui.test.hasText(song.title)).fetchSemanticsNodes().isEmpty() }
         snapshot("blacklist-from-discover")
