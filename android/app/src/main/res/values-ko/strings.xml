@@ -3080,6 +3080,9 @@
     <string name="myrecords_search_note">아티스트와 제목, 또는 바코드</string>
     <string name="myrecords_search_go">검색</string>
     <string name="myrecords_search_none">Discogs에서 찾지 못했습니다.</string>
+    <string name="myrecords_results_for">“%1$s” 검색 결과</string>
+    <string name="myrecords_results_all">%1$d개 결과 모두 보기</string>
+    <string name="myrecords_show_less">간단히 보기</string>
     <string name="myrecords_add_want">원트리스트에 추가</string>
     <string name="myrecords_add_collection">컬렉션에 추가</string>
     <string name="myrecords_have_want">원트리스트에 있음</string>

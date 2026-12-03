@@ -154,10 +154,23 @@ class DiscoverV2StateKeptFlowTest : FlowTest() {
         compose.onNode(hasTestTag(com.xlollx.songport.ui.RECORD_SEARCH_TAG)).performTextReplacement("amnesiac")
         // State is written from the main thread (Compose test effects run unconfined).
         compose.runOnUiThread {
-            com.xlollx.songport.ui.MyRecordsKept.search.show("amnesiac", listOf(com.xlollx.songport.sync.Discogs.Item(77, "Amnesiac", "Radiohead", 2001)))
+            com.xlollx.songport.ui.MyRecordsKept.search.show("amnesiac", listOf(
+                com.xlollx.songport.sync.Discogs.Item(77, "Amnesiac", "Radiohead", 2001),
+                com.xlollx.songport.sync.Discogs.Item(78, "Pablo Honey", "Radiohead", 1993),
+                com.xlollx.songport.sync.Discogs.Item(79, "The Bends", "Radiohead", 1995),
+                com.xlollx.songport.sync.Discogs.Item(80, "Hail to the Thief", "Radiohead", 2003),
+                com.xlollx.songport.sync.Discogs.Item(81, "In Rainbows", "Radiohead", 2007),
+            ))
         }
         waitText("Amnesiac · Radiohead")
         snapshot("discogs-search-close")
+        // Only three results show, then the row that opens the rest.
+        waitText(s(R.string.myrecords_results_all, 5))
+        compose.onAllNodesWithText("In Rainbows · Radiohead").fetchSemanticsNodes().let { org.junit.Assert.assertTrue(it.isEmpty()) }
+        snapshot("discogs-results-collapsed")
+        tap(scrollTo(compose.onNode(hasTestTag(com.xlollx.songport.ui.RECORD_RESULTS_MORE_TAG))), "show all")
+        waitText("In Rainbows · Radiohead")
+        waitText(s(R.string.myrecords_show_less))
         tap(scrollTo(compose.onNode(hasTestTag(com.xlollx.songport.ui.RECORD_SEARCH_CLOSE_TAG))), "the search's X")
         compose.waitUntil(5_000) { compose.onAllNodesWithText("Amnesiac · Radiohead").fetchSemanticsNodes().isEmpty() }
         waitNode("the field is empty", hasTestTag(com.xlollx.songport.ui.RECORD_SEARCH_TAG) and !androidx.compose.ui.test.hasText("amnesiac"))

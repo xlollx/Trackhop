@@ -84,6 +84,8 @@ internal object MyRecordsKept {
 /** Test tags: the search field, the button that opens the removal's question, and the button that answers it. */
 const val RECORD_SEARCH_TAG = "recordSearch"
 const val RECORD_SEARCH_CLOSE_TAG = "recordSearchClose"
+const val RECORD_RESULTS_CLOSE_TAG = "recordResultsClose"
+const val RECORD_RESULTS_MORE_TAG = "recordResultsMore"
 const val RECORD_REMOVE_TAG = "recordRemove"
 const val RECORD_REMOVE_CONFIRM_TAG = "recordRemoveConfirm"
 
@@ -184,7 +186,9 @@ private fun RecordSearch(snackbar: SnackbarHostState) {
     var text by rememberSaveable { mutableStateOf("") }
     // The results close with the X (or when the field is emptied) and open again with the next search.
     var closed by rememberSaveable { mutableStateOf(false) }
-    fun go() { if (text.isNotBlank() && !k.running) { closed = false; readDiscogs(ctx, k, key = text.trim()) { Discogs.search(env, text) } } }
+    // Only the first few results show until the user asks for all of them: the own lists stay near.
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    fun go() { if (text.isNotBlank() && !k.running) { closed = false; expanded = false; readDiscogs(ctx, k, key = text.trim()) { Discogs.search(env, text) } } }
     Row(verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(
             value = text, onValueChange = { text = it.take(80); if (text.isEmpty()) closed = true }, singleLine = true,
@@ -211,7 +215,14 @@ private fun RecordSearch(snackbar: SnackbarHostState) {
     val images = remember { discoverImagesOn(ctx) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
-            found.forEachIndexed { i, item ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.myrecords_results_for, text.trim()), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                IconButton(onClick = { text = ""; closed = true }, modifier = Modifier.testTag(RECORD_RESULTS_CLOSE_TAG)) {
+                    Icon(Icons.Filled.Close, stringResource(R.string.chooser_clear_search))
+                }
+            }
+            val shown = if (expanded) found else found.take(3)
+            shown.forEachIndexed { i, item ->
                 if (i > 0) HorizontalDivider()
                 Row(Modifier.fillMaxWidth().clickable { openUrl(ctx, item.url) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     RecordCover(item, 48.dp, images)
@@ -233,6 +244,12 @@ private fun RecordSearch(snackbar: SnackbarHostState) {
                             }) { Text(stringResource(R.string.myrecords_add_collection)) }
                         }
                     }
+                }
+            }
+            if (found.size > 3) {
+                HorizontalDivider()
+                TextButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth().testTag(RECORD_RESULTS_MORE_TAG)) {
+                    Text(if (expanded) stringResource(R.string.myrecords_show_less) else stringResource(R.string.myrecords_results_all, found.size))
                 }
             }
         }
@@ -332,7 +349,7 @@ private fun CollectionTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.() ->
             }
         }
     }
-    if (!all && c.items.size > FIRST_RECORDS) TextButton(onClick = { all = true }) { Text(stringResource(R.string.myrecords_show_all, c.items.size)) }
+    if (!all && c.items.size > FIRST_RECORDS) TextButton(onClick = { all = true }) { Text(stringResource(R.string.myrecords_results_all, c.items.size)) }
     Text(
         pluralStringResource(R.plurals.myrecords_count, c.items.size, c.items.size) + " · " + stringResource(R.string.myrecords_prices_note),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,

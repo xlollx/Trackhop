@@ -3317,6 +3317,9 @@
     <string name="myrecords_search_note">Wykonawca i tytuł albo kod kreskowy</string>
     <string name="myrecords_search_go">Szukaj</string>
     <string name="myrecords_search_none">Discogs nic nie znalazł.</string>
+    <string name="myrecords_results_for">Wyniki dla „%1$s”</string>
+    <string name="myrecords_results_all">Pokaż wszystkie wyniki (%1$d)</string>
+    <string name="myrecords_show_less">Pokaż mniej</string>
     <string name="myrecords_add_want">Dodaj do wantlisty</string>
     <string name="myrecords_add_collection">Dodaj do kolekcji</string>
     <string name="myrecords_have_want">Na twojej wantliście</string>

@@ -3081,6 +3081,9 @@
     <string name="myrecords_search_note">アーティストとタイトル、またはバーコード</string>
     <string name="myrecords_search_go">検索</string>
     <string name="myrecords_search_none">Discogs では見つかりませんでした。</string>
+    <string name="myrecords_results_for">「%1$s」の検索結果</string>
+    <string name="myrecords_results_all">%1$d 件すべて表示</string>
+    <string name="myrecords_show_less">表示を減らす</string>
     <string name="myrecords_add_want">ウォントリストに追加</string>
     <string name="myrecords_add_collection">コレクションに追加</string>
     <string name="myrecords_have_want">ウォントリストにあります</string>
