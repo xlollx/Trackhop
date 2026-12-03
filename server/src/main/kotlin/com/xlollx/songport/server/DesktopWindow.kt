@@ -66,7 +66,12 @@ class DesktopWindow(private val url: String) {
             event.browser = probe
         }
         s.addListener(SWT.Close) { event ->
-            if (tray != null) { event.doit = false; s.isVisible = false } else quit()
+            when {
+                tray == null -> quit()
+                // GNOME: the tray icon may not show; minimised, the window stays in the dock to come back to.
+                DesktopApp.trayMayBeInvisible() -> { event.doit = false; s.minimized = true }
+                else -> { event.doit = false; s.isVisible = false }
+            }
         }
         browser.url = url
         s.setSize(1180, 820)
@@ -102,7 +107,15 @@ class DesktopWindow(private val url: String) {
 
     /** The event loop, until Trackhop quits. */
     fun run() {
-        while (!display.isDisposed) if (!display.readAndDispatch()) display.sleep()
+        while (!display.isDisposed) {
+            // An error of a listener (SWT, the web engine) is written down and the loop goes on: ending
+            // it left the server running with a dead tray icon and no window to bring back.
+            try {
+                if (!display.readAndDispatch()) display.sleep()
+            } catch (t: Throwable) {
+                Log.add("desktop", "window: ${t.javaClass.simpleName}: ${t.message}")
+            }
+        }
     }
 
     /** Called from any thread (the page's Quit button). */

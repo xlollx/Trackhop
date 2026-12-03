@@ -20,7 +20,7 @@ import javax.swing.JOptionPane
 import kotlin.system.exitProcess
 
 /**
- * Trackhop Desktop (beta): the server's engine and pages as an app on the user's own computer
+ * Trackhop Desktop: the server's engine and pages as an app on the user's own computer
  * (Windows, Linux), packaged with its own Java runtime (.github/workflows/desktop.yml). No Docker,
  * no password: it listens on 127.0.0.1 only. An icon in the system tray opens the pages, starts it
  * with the computer, or quits; where there is no tray (GNOME without an extension) the browser
@@ -81,6 +81,52 @@ object DesktopApp {
         val req = HttpRequest.newBuilder(URI("$baseUrl/show")).timeout(Duration.ofSeconds(3)).header("Origin", baseUrl).POST(HttpRequest.BodyPublishers.noBody()).build()
         client.send(req, HttpResponse.BodyHandlers.discarding()).statusCode() in 200..399
     }.getOrDefault(false)
+
+    /** Waits up to [ms] for a Trackhop to answer on [baseUrl] (another start of it, still starting). */
+    fun waitUntilRunning(baseUrl: String, ms: Long): Boolean {
+        val until = System.currentTimeMillis() + ms
+        while (System.currentTimeMillis() < until) {
+            if (isRunning(baseUrl)) return true
+            Thread.sleep(500)
+        }
+        return false
+    }
+
+    private val held = java.util.Collections.synchronizedList(ArrayList<java.nio.channels.FileLock>())
+
+    /**
+     * Takes the data folder for this process (`trackhop.lock` in it, released by the system when the
+     * process ends, even by a crash): false when another start holds it, such as the start with the
+     * computer while the person clicks the icon. Before anything reads the folder, so the second one
+     * never marks the first one's runs as cut short. A folder where no lock can be made (read-only,
+     * a file system without locks): true, and the start goes on as before.
+     */
+    fun lockDataDir(dir: File): Boolean {
+        val channel = runCatching {
+            dir.mkdirs()
+            java.nio.channels.FileChannel.open(File(dir, "trackhop.lock").toPath(), java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.WRITE)
+        }.getOrElse { return true }
+        val lock = try {
+            channel.tryLock()
+        } catch (e: java.nio.channels.OverlappingFileLockException) {
+            null
+        } catch (e: java.io.IOException) {
+            runCatching { channel.close() }
+            return true
+        }
+        if (lock == null) { runCatching { channel.close() }; return false }
+        held += lock
+        return true
+    }
+
+    /**
+     * GNOME (Ubuntu's desktop), or any Wayland session: SWT finds a tray there, but without an
+     * extension GNOME shows no icon, and a hidden window could not be brought back. Closing the window
+     * then minimises it instead of hiding it.
+     */
+    fun trayMayBeInvisible(env: Map<String, String> = System.getenv(), os: String = System.getProperty("os.name")): Boolean =
+        os.startsWith("Linux", ignoreCase = true) &&
+            (env["XDG_SESSION_TYPE"].equals("wayland", ignoreCase = true) || env["XDG_CURRENT_DESKTOP"].orEmpty().contains("GNOME", ignoreCase = true))
 
     fun error(message: String) {
         Log.add("desktop", message)
@@ -159,18 +205,31 @@ object CommandLinePath {
         return (if (on) rest + dir else rest).joinToString(";")
     }
 
-    private fun current(): String {
-        val p = runCatching { ProcessBuilder("reg", "query", KEY, "/v", "Path").redirectErrorStream(true).start() }.getOrNull() ?: return ""
-        val out = p.inputStream.bufferedReader().readText()
-        p.waitFor()
-        return parse(out)
+    /**
+     * The user's PATH from `reg query`'s [output] and [exit] code, or null when it was not read whole:
+     * an error, no Path line, or a character that did not survive the reading (U+FFFD). Written back
+     * from a bad reading, the PATH of a user named "Jérôme" lost its accented folders, or was replaced
+     * by Trackhop's folder alone.
+     */
+    internal fun readable(output: String, exit: Int): String? {
+        if (exit != 0 || '\uFFFD' in output) return null
+        if (!Regex("""^\s*Path\s+REG_(?:EXPAND_)?SZ""", setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)).containsMatchIn(output)) return null
+        return parse(output)
     }
 
-    fun enabled(): Boolean = dir?.let { contains(current(), it) } ?: false
+    /** Read in UTF-8 (`chcp 65001` first): reg's own output follows the console's code page, not Java's. */
+    private fun current(): String? {
+        val p = runCatching { ProcessBuilder("cmd", "/c", "chcp 65001 >nul & reg query $KEY /v Path").redirectErrorStream(true).start() }.getOrNull() ?: return null
+        val out = String(p.inputStream.readBytes(), Charsets.UTF_8)
+        return readable(out, p.waitFor())
+    }
+
+    fun enabled(): Boolean = dir?.let { d -> current()?.let { contains(it, d) } } ?: false
 
     fun set(on: Boolean) {
         val d = dir ?: return
-        val updated = with(current(), d, on)
+        val now = current() ?: return Log.add("desktop", "your PATH could not be read whole: left as it is (add ${d} to it by hand)")
+        val updated = with(now, d, on)
         runCatching {
             ProcessBuilder("reg", "add", KEY, "/v", "Path", "/t", "REG_EXPAND_SZ", "/d", updated, "/f")
                 .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor()
@@ -185,6 +244,16 @@ fun main(args: Array<String>) {
     if (DesktopApp.isRunning(config.baseUrl)) {
         if (!background && !DesktopApp.askToShow(config.baseUrl)) DesktopApp.openBrowser(config.baseUrl)
         return
+    }
+    // Another start of Trackhop is under way (the start with the computer and a click at once): it
+    // answers in a moment; this one only shows it.
+    if (!DesktopApp.lockDataDir(config.dataDir)) {
+        if (DesktopApp.waitUntilRunning(config.baseUrl, 60_000)) {
+            if (!background && !DesktopApp.askToShow(config.baseUrl)) DesktopApp.openBrowser(config.baseUrl)
+            return
+        }
+        DesktopApp.error("Trackhop is already starting, or another Trackhop uses ${config.dataDir}. Wait a moment and open it again.")
+        exitProcess(1)
     }
     var tray: TrayIcon? = null
     var window: DesktopWindow? = null
@@ -204,6 +273,11 @@ fun main(args: Array<String>) {
     try {
         app.web.start(config.port, loopbackOnly = true)
     } catch (e: BindException) {
+        // A Trackhop that answers there after all (one with another data folder): show it, no error.
+        if (DesktopApp.isRunning(config.baseUrl)) {
+            if (!background && !DesktopApp.askToShow(config.baseUrl)) DesktopApp.openBrowser(config.baseUrl)
+            exitProcess(0)
+        }
         DesktopApp.error("Trackhop could not start: port ${config.port} is used by another program. Close it, or set SONGPORT_PORT to another port.")
         exitProcess(1)
     }

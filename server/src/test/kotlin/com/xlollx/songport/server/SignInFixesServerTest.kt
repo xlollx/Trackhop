@@ -56,9 +56,10 @@ class SignInFixesServerTest {
         val server: HttpServer = web.start(0)
         try {
             val client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()
-            fun get(path: String, password: String) = client.send(
+            fun get(path: String, password: String, from: String? = null) = client.send(
                 HttpRequest.newBuilder(URI("http://127.0.0.1:${server.address.port}$path"))
-                    .header("Authorization", "Basic " + Base64.getEncoder().encodeToString("any:$password".toByteArray())).GET().build(),
+                    .header("Authorization", "Basic " + Base64.getEncoder().encodeToString("any:$password".toByteArray()))
+                    .apply { from?.let { header("X-Forwarded-For", it) } }.GET().build(),
                 HttpResponse.BodyHandlers.ofString(),
             )
             val r = get("/callback?access_token=ATTACKER&expires=0", "sekret")
@@ -68,8 +69,13 @@ class SignInFixesServerTest {
             // The fragment goes back in a form posted to this page, never in the address.
             val page = get("/callback", "sekret").body()
             assertTrue(page.contains("f.method = 'post'") && !page.contains("'/callback?'"))
-            repeat(10) { assertEquals(401, get("/", "wrong").statusCode()) }
-            assertEquals(401, get("/", "sekret").statusCode())
+            // Behind a reverse proxy (this test's loopback): the client it names counts, not the proxy.
+            repeat(10) { assertEquals(401, get("/", "wrong$it", from = "203.0.113.7").statusCode()) }
+            assertEquals("the guessing client waits, even with the right password", 401, get("/", "sekret", from = "203.0.113.7").statusCode())
+            assertEquals("the owner elsewhere is not locked out", 200, get("/", "sekret", from = "198.51.100.2").statusCode())
+            // The same stale password again and again (a monitor, an old bookmark) is one guess, never a lock-out.
+            repeat(20) { assertEquals(401, get("/", "old-password", from = "192.0.2.50").statusCode()) }
+            assertEquals(200, get("/", "sekret", from = "192.0.2.50").statusCode())
         } finally {
             server.stop(0)
         }

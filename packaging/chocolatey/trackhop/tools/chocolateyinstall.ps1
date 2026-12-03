@@ -13,6 +13,13 @@ $packageArgs = @{
   validExitCodes = @(0, 3010, 1641)
 }
 
+# A Trackhop running in the tray (it may start with the computer) holds its files: asked to quit
+# first, so they are replaced now and not at the next restart. Nothing running: nothing to do.
+try {
+  Invoke-WebRequest -UseBasicParsing -Method Post -Uri 'http://127.0.0.1:8642/quit' -Headers @{ Origin = 'http://127.0.0.1:8642' } -TimeoutSec 5 | Out-Null
+  Start-Sleep -Seconds 3
+} catch { }
+
 Install-ChocolateyPackage @packageArgs
 
 # The command line (trackhop-cli.exe, next to Trackhop.exe) as `trackhop` on the PATH.

@@ -16,6 +16,10 @@
         }
     },
     "extract_dir": "Trackhop",
+    "pre_install": [
+        "# A Trackhop running in the tray holds its files: asked to quit first (nothing running: nothing to do).",
+        "try { Invoke-WebRequest -UseBasicParsing -Method Post -Uri 'http://127.0.0.1:8642/quit' -Headers @{ Origin = 'http://127.0.0.1:8642' } -TimeoutSec 5 | Out-Null; Start-Sleep -Seconds 3 } catch { }"
+    ],
     "bin": [
         [
             "trackhop-cli.exe",
