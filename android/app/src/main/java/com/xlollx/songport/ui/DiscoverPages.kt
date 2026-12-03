@@ -130,7 +130,7 @@ internal object LibraryReader {
 
     /** The connected music services (not the scrobblers, not files). */
     fun services(ctx: Context): List<MusicProvider> =
-        Providers.connectors().filter { it.requiresAuth && it.isConnected(ctx) && it.serviceId != "lastfm" && it.serviceId != "listenbrainz" }
+        Providers.connectors().filter { it.requiresAuth && it.isConnected(ctx) && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING }
 
     /** [onProgress] gets (playlists read, playlists to read). A playlist that cannot be read is skipped. */
     suspend fun read(ctx: Context, p: MusicProvider, onProgress: (Int, Int) -> Unit = { _, _ -> }): List<Track> {

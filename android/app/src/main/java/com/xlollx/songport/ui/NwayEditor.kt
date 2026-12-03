@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Speaker
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -296,6 +297,14 @@ fun NwayEditorScreen(
                 }
                 PrefRow(Icons.AutoMirrored.Filled.PlaylistAdd, stringResource(R.string.nway_add_target), null, chevron = false) { picking = "add" }
                 Text(stringResource(R.string.nway_source_reaches), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // Full mesh in one tap: every playlist main (two-way with the hub), so a change anywhere reaches all the others.
+                if (targets.isNotEmpty()) {
+                    OutlinedButton(onClick = { targets = draft.withAllMain().targets }, enabled = !draft.allMain, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(NWAY_ALL_MAIN_TAG)) {
+                        Icon(Icons.Filled.Hub, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.nway_all_main))
+                    }
+                    Text(stringResource(R.string.nway_all_main_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             EditorStep(3, stringResource(R.string.editor_step_options)) {
                 OutlinedTextField(
@@ -384,6 +393,9 @@ fun NwayEditorScreen(
     }
 }
 
+/** For the UI tests: the "All main" shortcut of the editor. */
+const val NWAY_ALL_MAIN_TAG = "nway-all-main"
+
 /** For the UI tests: the two rows of "New sync"'s sheet. */
 const val NEW_SYNC_CLASSIC_TAG = "new-sync-classic"
 const val NEW_SYNC_MULTI_TAG = "new-sync-multi"
@@ -395,7 +407,7 @@ const val NEW_SYNC_MULTI_TAG = "new-sync-multi"
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NewSyncChooser(onDismiss: () -> Unit, onClassic: () -> Unit, onMulti: () -> Unit) {
+fun NewSyncChooser(onDismiss: () -> Unit, onClassic: () -> Unit, onMulti: (() -> Unit)?, onAlexa: (() -> Unit)? = null) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             Text(
@@ -403,7 +415,8 @@ fun NewSyncChooser(onDismiss: () -> Unit, onClassic: () -> Unit, onMulti: () -> 
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).semantics { heading() },
             )
             PrefRow(Icons.AutoMirrored.Filled.QueueMusic, stringResource(R.string.new_sync_classic), stringResource(R.string.new_sync_classic_desc), Modifier.testTag(NEW_SYNC_CLASSIC_TAG), onClick = onClassic)
-            PrefRow(Icons.Filled.Hub, stringResource(R.string.new_sync_multi), stringResource(R.string.new_sync_multi_desc), Modifier.testTag(NEW_SYNC_MULTI_TAG), badge = { StatusPill(stringResource(R.string.beta), Tone.Neutral) }, onClick = onMulti)
+            if (onMulti != null) PrefRow(Icons.Filled.Hub, stringResource(R.string.new_sync_multi), stringResource(R.string.new_sync_multi_desc), Modifier.testTag(NEW_SYNC_MULTI_TAG), badge = { StatusPill(stringResource(R.string.beta), Tone.Neutral) }, onClick = onMulti)
+            if (onAlexa != null) PrefRow(Icons.Filled.Speaker, stringResource(R.string.new_sync_alexa), stringResource(R.string.new_sync_alexa_desc), Modifier.testTag(NEW_SYNC_ALEXA_TAG), onClick = onAlexa)
         }
     }
 }

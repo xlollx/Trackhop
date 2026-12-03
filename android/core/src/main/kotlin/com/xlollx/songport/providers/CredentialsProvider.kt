@@ -149,5 +149,8 @@ abstract class CredentialsProvider : MusicProvider {
     companion object {
         /** Where an account keeps its second address (away from home). */
         const val AWAY_URL = "url2"
+
+        /** The addresses an account's token carries (home and away), for the redaction lists of reports. */
+        fun addressesOf(extra: Map<String, String>?): List<String> = listOfNotNull(extra?.get("url"), extra?.get(AWAY_URL))
     }
 }

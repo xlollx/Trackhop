@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.BarChart
@@ -112,7 +113,7 @@ internal fun accountRingWidth(size: Dp): Dp = (size * 0.0625f).coerceIn(1.5.dp, 
 /** The same mark from a service's id, colour and name: for a service this build does not carry. */
 /**
  * Store listings' pictures (the Play screenshots) show no other brand's mark: with [neutral] on,
- * every service is its initial on a plain circle. Set only by the screenshot test.
+ * every service is its initial on a circle in the brand's colour (no logo, never grey). Set only by the screenshot test.
  */
 object LogoMode {
     @Volatile var neutral = false
@@ -125,8 +126,8 @@ object LogoMode {
 @Composable
 fun ServiceLogo(serviceId: String?, brandColor: Long?, name: String, size: Dp = 36.dp, modifier: Modifier = Modifier, ring: Color? = null) {
     val neutral = LogoMode.neutral
-    val bg = if (brandColor != null && !neutral) Color(brandColor) else MaterialTheme.colorScheme.surfaceVariant
-    val fg = if (neutral) MaterialTheme.colorScheme.onSurfaceVariant else if (bg.luminance() > 0.45f) Color(0xFF1C1B22) else Color.White
+    val bg = if (brandColor != null) Color(brandColor) else MaterialTheme.colorScheme.surfaceVariant
+    val fg = if (brandColor == null) MaterialTheme.colorScheme.onSurfaceVariant else if (bg.luminance() > 0.45f) Color(0xFF1C1B22) else Color.White
     // A near-black mark (TIDAL) on a dark surface needs an edge to be seen.
     val edge = bg.luminance() < 0.03f
     val ringWidth = accountRingWidth(size)
@@ -143,7 +144,7 @@ fun ServiceLogo(serviceId: String?, brandColor: Long?, name: String, size: Dp = 
     ) {
         // Shazam's connector wears Shazam's own round mark; a radio station a radio.
         val glyph = if (neutral) null else ServiceLogos.glyph(serviceId) ?: ShazamGlyph.takeIf { serviceId == com.xlollx.songport.sync.RadioConnectors.SHAZAM }
-        val generic = when (serviceId) { "csv" -> Icons.Filled.Folder; com.xlollx.songport.sync.RadioConnectors.SERVICE -> Icons.Filled.Radio; "subsonic", "koel" -> Icons.Filled.Dns; "charts" -> Icons.Filled.BarChart; "releases" -> Icons.Filled.NewReleases; com.xlollx.songport.shared.SharedProvider.ID -> Icons.Filled.Groups; else -> null }
+        val generic = when (serviceId) { "csv" -> Icons.Filled.Folder; com.xlollx.songport.sync.RadioConnectors.SERVICE -> Icons.Filled.Radio; "subsonic", "koel", "funkwhale", "synology" -> Icons.Filled.Dns; "ibroadcast" -> Icons.Filled.Cloud; "charts" -> Icons.Filled.BarChart; "releases" -> Icons.Filled.NewReleases; com.xlollx.songport.shared.SharedProvider.ID -> Icons.Filled.Groups; else -> null }
         when {
             glyph != null -> Image(glyph, null, Modifier.size(size * 0.56f), colorFilter = ColorFilter.tint(fg))
             generic != null -> Icon(generic, null, tint = fg, modifier = Modifier.size(size * 0.56f))

@@ -26,7 +26,6 @@ import java.net.URLEncoder
  * presets is not either (the call is not known). Unofficial: it can stop working when the player changes.
  */
 class LiveOneWebServerProvider(override val slot: String = "") : CookieConnector {
-    override val beta: Boolean get() = true
     override val serviceId = SERVICE
     override val displayName = "LiveOne (web)"
     override val familyName: String get() = "LiveOne"

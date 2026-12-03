@@ -23,6 +23,9 @@ import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import com.xlollx.songport.R
+import com.xlollx.songport.data.Diagnostics
+import com.xlollx.songport.platform.WebViewInfo
+import com.xlollx.songport.shared.WebViewAge
 import com.xlollx.songport.ui.AppLocale
 
 /**
@@ -43,6 +46,7 @@ class WebAuthActivity : ComponentActivity() {
     private lateinit var web: WebView
     private lateinit var frame: FrameLayout
     private val popups = ArrayList<WebView>()
+    private lateinit var oldNotice: TextView
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,7 +64,11 @@ class WebAuthActivity : ComponentActivity() {
         frame = FrameLayout(this).apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f) }
         web = WebView(this).apply { layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT) }
         frame.addView(web)
-        root.addView(bar); root.addView(frame)
+        // "The WebView may be outdated": only after the sign-in went wrong on an old WebView, tappable to its Play page; never blocks.
+        oldNotice = TextView(this).apply {
+            textSize = 14f; setPadding(24, 16, 24, 16); setBackgroundColor(0x33FFB300); visibility = android.view.View.GONE
+        }
+        root.addView(bar); root.addView(oldNotice); root.addView(frame)
         setContentView(root)
         CookieManager.getInstance().apply { setAcceptCookie(true); setAcceptThirdPartyCookies(web, true) }
         setup(web)
@@ -119,7 +127,22 @@ class WebAuthActivity : ComponentActivity() {
         }
         w.webViewClient = object : SafeWebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = handle(request.url)
+            override fun onPageFinished(view: WebView, url: String) { if (WebViewAge.looksLikeSignInError(view.title)) signInFailed("error page \"${view.title.orEmpty().take(60)}\"") }
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) { if (request.isForMainFrame) signInFailed("load error ${error.errorCode}") }
+            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: android.webkit.WebResourceResponse) { if (request.isForMainFrame && errorResponse.statusCode >= 400) signInFailed("HTTP ${errorResponse.statusCode}") }
         }
+    }
+
+    /** The sign-in page failed: with an old WebView, say so (once) and write it to the log. */
+    private fun signInFailed(what: String) {
+        val wv = WebViewInfo.current(this) ?: return
+        if (!WebViewAge.showAfterFailure(wv.versionName, failed = true)) return
+        runCatching { Diagnostics.log(applicationContext, "web", "sign-in failed ($what) on an old WebView: ${wv.packageName} ${wv.versionName}, below ${WebViewAge.MIN_MAJOR}") }
+        val play = WebViewAge.hasPlayPage(wv.packageName)
+        oldNotice.text = getString(R.string.webview_old_notice, wv.versionName.orEmpty()) + if (play) "\n" + getString(R.string.webview_old_update) else ""
+        oldNotice.setOnClickListener(if (play) android.view.View.OnClickListener { WebViewInfo.openPlay(this, wv) } else null)
+        oldNotice.isClickable = play
+        oldNotice.visibility = android.view.View.VISIBLE
     }
 
     /** The redirect ends the flow; web links stay on the page; app schemes (Facebook's, intents) are ignored. */

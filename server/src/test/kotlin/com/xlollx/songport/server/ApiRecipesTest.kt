@@ -145,7 +145,7 @@ class ApiRecipesTest {
     @Test fun theGuidePageIsTheSameListAndIsLinkedFromTheIndex() {
         fun guide(name: String) = listOf(File("../docs/guide/$name"), File("docs/guide/$name")).firstOrNull { it.isFile }
         val page = guide("api-recipes.md") ?: return // the guide is not beside the server (a source archive)
-        assertEquals("docs/guide/api-recipes.md is made from ApiRecipes.markdown(\"https://your-server\")", ApiRecipes.markdown("https://your-server"), page.readText())
+        assertEquals("docs/guide/api-recipes.md is made from ApiRecipes.markdown(\"https://your-server\")", ApiRecipes.markdown("https://your-server"), page.readText().replace("\r\n", "\n")) // a Windows checkout has CRLF
         assertTrue(guide("index.md")!!.readText().contains("(api-recipes)"))
     }
 }

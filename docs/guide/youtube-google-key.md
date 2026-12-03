@@ -14,6 +14,10 @@ one before.
 > normal: the "app" you create is **yours**, used only by **you**, and Google simply hasn't reviewed
 > it, because it doesn't need to. Nothing here costs money, and no credit card is asked.
 
+> **Easier: let Google guide you.** [Open the step-by-step guide in Google Cloud Shell](https://console.cloud.google.com/?cloudshell=true&cloudshell_git_repo=https://github.com/xlollx/trackhop&cloudshell_tutorial=cloudshell/youtube-google-key.md&cloudshell_workspace=cloudshell): it opens in
+> Google's console with a guide panel that creates the project, turns on the API and opens each page for you.
+> You don't run anything in the terminal.
+
 ## The quick way: Google's Personal mode (about 3 minutes)
 
 Since late 2026 Google has a **Personal mode** that makes the project and the key in one page. Nothing to

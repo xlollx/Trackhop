@@ -1,5 +1,6 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.sync.Discogs
 import com.sun.net.httpserver.HttpServer
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
@@ -86,6 +87,31 @@ class ParityWebTest {
         assertTrue(env.store.job("s1")!!.keepOrder)
     }
 
+    /** Synology Audio Station as the destination is experimental: the new and the edit form need an "I understand". */
+    @Test fun aSyncWithSynologyAsDestinationNeedsTheAcknowledgment() {
+        // New sync: the warning and the required tick on the form; a post without it is refused, nothing made.
+        env.store.updateSettings { it.copy(connectors = listOf("csv")) }
+        val form = get("/syncs/new?src=csv&dst=synology").body()
+        assertTrue(form, form.contains("synology_write_warning_title") && form.contains("name=\"synologyAck\" required"))
+        assertTrue(get("/syncs/new?src=csv&dst=csv").body().let { !it.contains("synologyAck") })
+        val refused = post("/syncs", "src" to "csv", "dst" to "synology", "srcPlaylist" to "In", "dstPlaylist" to "Mine", "every" to "1440")
+        assertEquals(303, refused.statusCode())
+        assertTrue(location(refused), location(refused).contains("err="))
+        assertTrue(env.store.data.jobs.isEmpty())
+        // Edit: the same on a sync that writes to Synology; its changes are not saved until it is ticked.
+        env.store.upsertJob(SyncJob("syn", "Old", PlaylistRef("csv", "In", "In"), PlaylistRef("synology", "pl1", "Mine")))
+        assertTrue(get("/syncs/syn").body().contains("name=\"synologyAck\" required"))
+        val no = post("/syncs/syn/schedule", "name" to "New", "every" to "1440", "changes" to "add")
+        assertTrue(location(no), location(no).contains("err="))
+        assertEquals("Old", env.store.job("syn")!!.name)
+        val yes = post("/syncs/syn/schedule", "name" to "New", "every" to "1440", "changes" to "add", "synologyAck" to "on")
+        assertTrue(location(yes), location(yes).contains("ok="))
+        assertEquals("New", env.store.job("syn")!!.name)
+        // Any other destination is unchanged: no tick asked, none needed.
+        sync()
+        assertTrue(location(post("/syncs/s1/schedule", "name" to "Mine2", "every" to "1440", "changes" to "add")).contains("ok="))
+    }
+
     @Test fun thePreviewSaysWhatARunWouldDoAndChangesNothing() {
         sync()
         assertTrue(get("/syncs/s1").body().contains("/syncs/s1/preview"))
@@ -94,6 +120,7 @@ class ParityWebTest {
         assertTrue(location(started), location(started).startsWith("/tools/task/"))
         val result = taskPage(location(started))
         assertTrue(result, result.contains("Will add (2)"))
+        assertTrue(result, result.contains("action=\"/settings/blocklist\"") && result.contains("blacklist_track") && result.contains("blacklist_artist"))
         assertTrue(result, result.contains("Nothing was changed"))
         assertEquals("title,artist\n", File(data, "csv/Out.csv").readText())
     }
@@ -234,5 +261,30 @@ class ParityWebTest {
         assertEquals(null, ArtistPicks.of(emptyList(), ""))
         val tracks = listOf(com.xlollx.songport.model.Track("1", "S", listOf("Björk")), com.xlollx.songport.model.Track("2", "T", listOf("Other")))
         assertEquals(listOf("Björk", "Muse"), ArtistPicks.chosen(tracks, setOf("bjork", "Muse")))
+    }
+
+    private fun twoCopiesOfAnAlbum() {
+        com.xlollx.songport.sync.Records.saveToken(env, "TOKEN")
+        Discogs.keep(env, Discogs.Collection("tester", listOf(
+            Discogs.Item(1810187, "Kid A", "Radiohead", 2000, instance = 11, folder = 1),
+            Discogs.Item(28461, "Mezzanine", "Massive Attack", 1998, instance = 12, folder = 1),
+            Discogs.Item(28461, "Mezzanine", "Massive Attack", 1998, instance = 13, folder = 1),
+        ), at = System.currentTimeMillis()))
+    }
+
+    @Test fun removingFromMyRecordsAsksFirstAndNamesOnlyWhatWasTicked() {
+        twoCopiesOfAnAlbum()
+        val page = get("/tools/myrecords").body()
+        assertTrue(page.contains("name=\"find\"")); assertTrue(page.contains("value=\"28461:13:1\""))
+        // The question: the one copy ticked (not its twin), and the way out; nothing is sent to Discogs or changed.
+        val ask = post("/tools/myrecords", "action" to "remove-ask", "pick" to "28461:13:1")
+        assertEquals(200, ask.statusCode())
+        assertTrue(ask.body(), ask.body().contains("Remove 1 record from your collection?") && ask.body().contains("Mezzanine") && !ask.body().contains("Kid A"))
+        assertTrue(ask.body().contains("value=\"28461:13:1\"") && !ask.body().contains("value=\"28461:12:1\"") && ask.body().contains("Cancel"))
+        assertEquals(3, Discogs.keptCollection(env)!!.items.size)
+        // Nothing ticked, or a copy the list does not have: no question, a message.
+        assertTrue(location(post("/tools/myrecords", "action" to "remove-ask")).contains("err="))
+        assertTrue(location(post("/tools/myrecords", "action" to "remove", "pick" to "999:1:1")).contains("err="))
+        assertEquals(3, Discogs.keptCollection(env)!!.items.size)
     }
 }

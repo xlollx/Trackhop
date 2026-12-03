@@ -36,7 +36,7 @@ they are.
 
 - Qobuz is searched **by ISRC**, the code of the recording, so a Spotify song is found exactly when
   Qobuz has it, in the same version; the rest goes to the review with suggestions.
-- Qobuz is reached through its web player, not an official interface (beta): it may need an
+- Qobuz is reached through its web player, not an official interface: it may need an
   update when Qobuz changes its player.
 - No Qobuz account? A **public Qobuz playlist link** can be the source of a sync to Spotify.
 

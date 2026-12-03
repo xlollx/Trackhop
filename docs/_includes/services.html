@@ -24,7 +24,7 @@
       {%- if r.group != g[0] -%}{%- continue -%}{%- endif -%}
       {%- if r.name == "" -%}{%- assign shown = "" -%}{%- assign more = true -%}{%- else -%}{%- assign more = false -%}{%- if r.name[lang] -%}{%- assign shown = r.name[lang] -%}{%- else -%}{%- assign shown = r.name -%}{%- endif -%}{%- endif %}
       <tr{% if more %} class="more"{% endif %}>
-        <td data-l="{{ u.cols[0] }}">{% if shown != "" %}<b>{{ shown }}</b>{% endif %}{% if r.extra %} <span class="svc-extra">({% if r.extra[lang] %}{{ r.extra[lang] }}{% elsif r.extra.en %}{{ r.extra.en }}{% else %}{{ r.extra }}{% endif %})</span>{% endif %}</td>
+        <td data-l="{{ u.cols[0] }}">{% if shown != "" %}{% if r.guide %}<a href="/guide/{{ r.guide }}"><b>{{ shown }}</b></a>{% else %}<b>{{ shown }}</b>{% endif %}{% endif %}{% if r.extra %} <span class="svc-extra">({% if r.extra[lang] %}{{ r.extra[lang] }}{% elsif r.extra.en %}{{ r.extra.en }}{% else %}{{ r.extra }}{% endif %})</span>{% endif %}</td>
         {%- for k in rwr %}
         {%- assign v = r[k] %}
         <td class="c" data-l="{{ u.cols[forloop.index] }}">{% if v == "yes" %}<span class="y" aria-label="✓">✓</span>{% elsif v == "no" %}<span class="n">—</span>{% else %}{{ d.marks[v][lang] | default: d.marks[v].en }}{% endif %}</td>

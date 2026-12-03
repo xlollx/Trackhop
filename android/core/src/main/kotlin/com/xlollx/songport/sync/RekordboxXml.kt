@@ -61,6 +61,12 @@ object RekordboxXml {
                             // Seconds, written as a whole number or with decimals.
                             durationMs = a["TotalTime"]?.trim()?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it > 0 && it < 1e7 }?.let { (it * 1000).toLong() } ?: 0,
                             location = a["Location"]?.trim()?.takeIf { it.isNotEmpty() },
+                            genre = a["Genre"]?.trim().orEmpty().intern(),
+                            year = a["Year"]?.trim()?.toIntOrNull()?.takeIf { it in 1..9999 } ?: 0,
+                            playCount = a["PlayCount"]?.trim()?.toIntOrNull()?.coerceAtLeast(0) ?: 0,
+                            addedDay = LibraryFilter.dayOf(a["DateAdded"]),
+                            composer = a["Composer"]?.trim().orEmpty(),
+                            bpm = a["AverageBpm"]?.trim()?.replace(',', '.')?.toDoubleOrNull()?.let { Math.round(it).toInt() }?.coerceAtLeast(0) ?: 0,
                         )
                     }
                     inPlaylists && name == "NODE" -> {

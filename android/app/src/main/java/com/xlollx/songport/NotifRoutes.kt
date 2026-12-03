@@ -21,6 +21,8 @@ data class NotifRoute(
     /** The Unplayable tracks tool, on [unplayableProvider] (null: the first connected service it works with). */
     val unplayable: Boolean = false,
     val unplayableProvider: String? = null,
+    /** Tools › Missing on my server ("" = every sync; else only that sync's). */
+    val wanted: String? = null,
     /** Discover › Followed artists. */
     val followed: Boolean = false,
     /** A service's card on the Accounts tab (ConnectorFocus). */
@@ -42,6 +44,7 @@ object NotifRoutes {
         is NotifTarget.Group ->
             if (d.groups.any { it.id == t.groupId && Nway.isGroup(it) }) NotifRoute(MainActivity.TAB_SYNCS, group = t.groupId) else NotifRoute(MainActivity.TAB_SYNCS)
         is NotifTarget.Unplayable -> NotifRoute(MainActivity.TAB_TOOLS, unplayable = true, unplayableProvider = t.providerId)
+        is NotifTarget.Wanted -> NotifRoute(MainActivity.TAB_TOOLS, wanted = t.syncId.orEmpty())
         NotifTarget.Followed -> NotifRoute(MainActivity.TAB_DISCOVER, followed = true)
         is NotifTarget.Link -> NotifRoute(-1, link = t.url)
         is NotifTarget.Account -> NotifRoute(MainActivity.TAB_ACCOUNTS, connector = t.connectorId)

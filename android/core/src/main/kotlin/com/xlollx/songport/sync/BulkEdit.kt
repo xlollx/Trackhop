@@ -134,6 +134,75 @@ object BulkEdit {
         })
     }
 
+    /** A sync of a multi sync's group keeps the options its group's editor sets. */
+    private fun plain(job: SyncJob) = SharedGroups.sharedSide(job) == null
+
+    /**
+     * A sync that offers "Keep the source's order" (#96): not an archive (it only grows), a radio sync
+     * or the "back" half of a pair (its order setting is its own), to a target that can move tracks
+     * (or to Liked songs, where the order is the order of saving).
+     */
+    fun takesOrder(job: SyncJob): Boolean {
+        if (job.archive || job.radio != null || job.twin || !plain(job)) return false
+        val dst = com.xlollx.songport.providers.Providers.byId(job.target.provider) ?: return false
+        return com.xlollx.songport.Features.reorderOn(dst) ||
+            (job.target.playlistId == com.xlollx.songport.providers.MusicProvider.LIKED_ID && dst.addSpacingMs(com.xlollx.songport.providers.MusicProvider.LIKED_ID) > 0)
+    }
+
+    /** "Keep the source's order" on or off for the syncs [ids] that take it ([takesOrder]); the others stay. */
+    fun keepOrder(d: StoreData, ids: Set<String>, on: Boolean): StoreData {
+        val mine = selected(d, ids).filter { takesOrder(it) }.mapTo(HashSet()) { it.id }
+        return with(d, d.jobs.map { j -> if (j.id !in mine || j.keepOrder == on) j else j.copy(keepOrder = on) })
+    }
+
+    /** A sync that offers "The source renews itself" (#94): one that mirrors removals, which it only means something with. */
+    fun takesRenews(job: SyncJob): Boolean = takesRemovals(job) && job.mirrorRemovals && plain(job)
+
+    /** "The source renews itself" on or off for the syncs [ids] that take it ([takesRenews]); the others stay. */
+    fun renews(d: StoreData, ids: Set<String>, on: Boolean): StoreData {
+        val mine = selected(d, ids).filter { takesRenews(it) }.mapTo(HashSet()) { it.id }
+        return with(d, d.jobs.map { j -> if (j.id !in mine || j.followsChanges == on) j else j.copy(followsChanges = on) })
+    }
+
+    /**
+     * What the matching rules sheet changes ([com.xlollx.songport.model.MatchPolicy]); a null field was not touched.
+     * [strictness] -1 loose, 0 normal, 1 strict; [explicit] -1 clean, 0 either, 1 explicit.
+     */
+    data class MatchingChange(
+        val strictness: Int? = null, val explicit: Int? = null, val sameAlbum: Boolean? = null,
+        val studioOnly: Boolean? = null, val artistsMayDiffer: Boolean? = null,
+    ) {
+        val isEmpty: Boolean get() = strictness == null && explicit == null && sameAlbum == null && studioOnly == null && artistsMayDiffer == null
+        fun applyTo(p: com.xlollx.songport.model.MatchPolicy) = p.copy(
+            strictness = strictness ?: p.strictness, explicit = explicit ?: p.explicit, sameAlbum = sameAlbum ?: p.sameAlbum,
+            studioOnly = studioOnly ?: p.studioOnly, artistsMayDiffer = artistsMayDiffer ?: p.artistsMayDiffer,
+        )
+    }
+
+    /** The matching rules apply to every plain sync; both halves of a pair share them (as the editor saves them). */
+    fun takesMatching(job: SyncJob): Boolean = plain(job)
+
+    /** [change] to the matching rules of the syncs [ids] that take it ([takesMatching]); both halves of a pair together. */
+    fun matching(d: StoreData, ids: Set<String>, change: MatchingChange): StoreData {
+        if (change.isEmpty) return d
+        val mine = selected(d, ids).filter { takesMatching(it) }.mapTo(HashSet()) { it.id }
+        d.jobs.forEach { j -> if (j.id in mine) j.linkedJobId?.let { mine += it } else if (j.linkedJobId in mine) mine += j.id }
+        return with(d, d.jobs.map { j -> if (j.id !in mine) j else j.copy(policy = change.applyTo(j.policy)) })
+    }
+
+    /** What the Order and matching sheet changes; a null field was not touched. */
+    data class OptionsChange(val keepOrder: Boolean? = null, val renews: Boolean? = null, val matching: MatchingChange = MatchingChange()) {
+        val isEmpty: Boolean get() = keepOrder == null && renews == null && matching.isEmpty
+    }
+
+    /** All of [change] made to the syncs [ids]: "Mirror removals" is not part of it, so "renews" meets the removals as they are. */
+    fun options(d: StoreData, ids: Set<String>, change: OptionsChange): StoreData {
+        var n = d
+        change.keepOrder?.let { n = keepOrder(n, ids, it) }
+        change.renews?.let { n = renews(n, ids, it) }
+        return matching(n, ids, change.matching)
+    }
+
     /** The syncs [ids] turned on or off, both halves of a pair together. Turned on here, this device schedules them. */
     fun enabled(d: StoreData, ids: Set<String>, on: Boolean): StoreData {
         val mine = reach(d, ids)

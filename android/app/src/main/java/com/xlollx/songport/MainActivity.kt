@@ -592,23 +592,30 @@ private fun MainScreen(
     var connectNow by rememberSaveable(stateSaver = ProviderSaver) { mutableStateOf<MusicProvider?>(null) }
     var firstSyncFor by rememberSaveable { mutableStateOf<String?>(null) }
     var firstSyncReady by rememberSaveable { mutableStateOf<String?>(null) }
+    // New sync › Listen on Alexa (AlexaShortcutDialog).
+    var alexaShortcut by rememberSaveable { mutableStateOf(false) }
     // Settings › About › What's new: the newest release's sheet, on demand.
     var whatsNewAsked by rememberSaveable { mutableStateOf(false) }
     /** [ask]: the button itself was tapped, so which kind is asked first when a multi sync can be made (two services to write to); a shortcut or the tour go straight to the classic editor. */
+    fun multiSyncOffered() = com.xlollx.songport.Features.v2(data.settings) && com.xlollx.songport.ui.writableServices(ctx, needsCreate = false).size >= 2
     fun startNewSync(ask: Boolean = false) {
         if (!Providers.connectors().any { it.requiresAuth && it.isConnected(ctx) }) firstSheet = true
-        else if (ask && com.xlollx.songport.ui.Tour.step.value == null && com.xlollx.songport.Features.v2(data.settings) && com.xlollx.songport.ui.writableServices(ctx, needsCreate = false).size >= 2) newSyncChooser = true
+        else if (ask && com.xlollx.songport.ui.Tour.step.value == null && (multiSyncOffered() || com.xlollx.songport.ui.alexaShortcutAvailable(ctx))) newSyncChooser = true
         else editing = newJob()
     }
     if (newSyncChooser) com.xlollx.songport.ui.NewSyncChooser(
         onDismiss = { newSyncChooser = false },
         onClassic = { newSyncChooser = false; editing = newJob() },
-        onMulti = { newSyncChooser = false; nwayStart = null; nwayEdit = com.xlollx.songport.ui.NwayUi.NEW },
+        onMulti = if (multiSyncOffered()) ({ newSyncChooser = false; nwayStart = null; nwayEdit = com.xlollx.songport.ui.NwayUi.NEW }) else null,
+        onAlexa = if (com.xlollx.songport.ui.alexaShortcutAvailable(ctx)) ({ newSyncChooser = false; alexaShortcut = true }) else null,
     )
+    if (alexaShortcut) com.xlollx.songport.ui.AlexaShortcutDialog(onDismiss = { alexaShortcut = false })
     // An idea for one service (ServiceIdeas), from the Syncs tab or the first sign-in: its page, filled in.
     var dedupeFor by rememberSaveable { mutableStateOf<String?>(null) }
     // "All tracks to fix" in a sync's review: Tools opens on Saved matches.
     var matchesAsked by rememberSaveable { mutableStateOf(false) }
+    // Tools › Missing on my server asked for: "" = the whole list, else one sync's id.
+    var wantedAsked by rememberSaveable { mutableStateOf<String?>(null) }
     var aiSetupAsked by rememberSaveable { mutableStateOf(false) }
     // Import file / Paste a list asked from the Accounts File card: done in Tools › File playlists (#85).
     var filesAsked by rememberSaveable { mutableStateOf<com.xlollx.songport.ui.FilesStart?>(null) }
@@ -751,6 +758,7 @@ private fun MainScreen(
         r.group?.let { if (nwayOpen != com.xlollx.songport.ui.NwayUi.NEW) nwayOpen = it }
         if (r.unplayable) unplayableProvider = r.unplayableProvider?.let { Providers.byId(it) }?.takeIf { it.detectsUnplayable && it.isConnected(ctx) }
             ?: Providers.connectors().firstOrNull { it.detectsUnplayable && it.isConnected(ctx) }
+        r.wanted?.let { wantedAsked = it }
         if (r.followed) followedAsked = true
         r.connector?.let { com.xlollx.songport.ui.ConnectorFocus.request.value = it }
         if (r.log) logOpen = true
@@ -911,7 +919,7 @@ private fun MainScreen(
                             ?: Providers.byId(com.xlollx.songport.ui.addConnector(store, service, service.displayName).also { Scheduler.applyKeepAlive(ctx) }) ?: service
                     }
                 }) { wizardFor = null }
-                unmatched != null -> UnmatchedScreen(unmatched, onAllToFix = { unmatchedReport = null; matchesAsked = true; tab = MainActivity.TAB_TOOLS }) { unmatchedReport = null }
+                unmatched != null -> UnmatchedScreen(unmatched, onAllToFix = { unmatchedReport = null; matchesAsked = true; tab = MainActivity.TAB_TOOLS }, onWanted = { unmatchedReport = null; wantedAsked = it; tab = MainActivity.TAB_TOOLS }) { unmatchedReport = null }
                 filesOpen -> FilesScreen(onClose = { filesOpen = false }, onSendTo = { id, name ->
                     filesOpen = false
                     sendToService(id, name)
@@ -1227,7 +1235,7 @@ private fun MainScreen(
                     },
                     onReview = { unmatchedReport = it },
                 )
-                MainActivity.TAB_TOOLS -> ToolsScreen(snackbar, onManageFiles = { filesOpen = true }, onSendTo = sendToService, onTransfer = { transferOpen = true }, onSyncStarted = { tab = MainActivity.TAB_SYNCS }, onManage = { manageProvider = it }, onScan = { scanProvider = it }, onUnplayable = { unplayableProvider = it }, onSubpage = { toolSubpage = it }, onGoToAccounts = { tab = MainActivity.TAB_ACCOUNTS }, onStats = { statsOpen = true }, onBackup = { backupOpen = true }, openDedupe = dedupeFor, onDedupeOpened = { dedupeFor = null }, openAiSetup = aiSetupAsked, onAiSetupOpened = { aiSetupAsked = false }, onReview = { unmatchedReport = it }, openMatches = matchesAsked, onMatchesOpened = { matchesAsked = false }, openFiles = filesAsked, onFilesOpened = { filesAsked = null })
+                MainActivity.TAB_TOOLS -> ToolsScreen(snackbar, onManageFiles = { filesOpen = true }, onSendTo = sendToService, onTransfer = { transferOpen = true }, onSyncStarted = { tab = MainActivity.TAB_SYNCS }, onManage = { manageProvider = it }, onScan = { scanProvider = it }, onUnplayable = { unplayableProvider = it }, onSubpage = { toolSubpage = it }, onGoToAccounts = { tab = MainActivity.TAB_ACCOUNTS }, onStats = { statsOpen = true }, onBackup = { backupOpen = true }, openDedupe = dedupeFor, onDedupeOpened = { dedupeFor = null }, openAiSetup = aiSetupAsked, onAiSetupOpened = { aiSetupAsked = false }, onReview = { unmatchedReport = it }, openMatches = matchesAsked, onMatchesOpened = { matchesAsked = false }, openFiles = filesAsked, onFilesOpened = { filesAsked = null }, openWanted = wantedAsked, onWantedOpened = { wantedAsked = null })
                 else -> SettingsScreen(data, store, snackbar, onSetup = { wizardFor = it }, onOpenLog = { logOpen = true }, onHowTo = { howToOpen = true }, onBackup = { backupOpen = true }, onConnections = { connectionsOpen = true }, onWhatsNew = { whatsNewAsked = true },
                     onTips = { tipsOpen = true }, focusAutomation = focusAutomation, onAutomationFocused = { focusAutomation = false })
             } } } }

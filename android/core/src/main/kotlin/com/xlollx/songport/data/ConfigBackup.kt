@@ -160,7 +160,7 @@ object ConfigBackup {
 
     /** The settings without what is secret or only means something on this device. */
     private fun portable(st: Settings) = st.copy(
-        clientSecrets = emptyMap(), appLock = false, backupFolder = "", wantedFolder = "",
+        clientSecrets = emptyMap(), appLock = false, backupFolder = "", wantedFolder = "", gamesFolder = "", cloneHeroFolder = "",
         supportPromptReport = null, appOpens = 0, supportNudgeSeen = 0, deviceId = "",
         // Which "What's new" this phone has shown: the phone that imports the file keeps its own.
         whatsNewSeen = "",
@@ -173,7 +173,7 @@ object ConfigBackup {
         clientSecrets = current.clientSecrets,
         appLock = current.appLock,
         backupFolder = current.backupFolder,
-        wantedFolder = current.wantedFolder, wantedFolderFormats = current.wantedFolderFormats, wantedFolderPerSync = current.wantedFolderPerSync, wantedSendToServer = current.wantedSendToServer,
+        wantedFolder = current.wantedFolder, gamesFolder = current.gamesFolder, cloneHeroFolder = current.cloneHeroFolder, wantedFolderFormats = current.wantedFolderFormats, wantedFolderPerSync = current.wantedFolderPerSync, wantedSendToServer = current.wantedSendToServer, logsToServer = current.logsToServer,
         backupSchedule = current.backupSchedule,
         connectors = (current.connectors + incoming.connectors).distinct(),
         connectorNames = current.connectorNames + incoming.connectorNames,

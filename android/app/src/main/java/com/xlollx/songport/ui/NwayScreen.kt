@@ -367,10 +367,10 @@ fun NwayCreateScreen(onClose: () -> Unit, onDone: () -> Unit) {
             }
         },
     ) { padding ->
-        Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
             OutlinedTextField(
                 name, { name = it.take(Invite.MAX_NAME) }, label = { Text(stringResource(R.string.nway_name)) }, singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                modifier = Modifier.fillMaxWidth(),
             )
             PrefSection(stringResource(R.string.nway_members), accent = JobColor.BLUE) {
                 members.forEachIndexed { i, m ->
@@ -636,7 +636,7 @@ internal fun nwayMemberLabel(ctx: android.content.Context, provider: String, pla
     val p = Providers.byId(provider)
     val service = p?.label(ctx.env) ?: provider
     if (!com.xlollx.songport.shared.NwayEdit.isLiked(playlistId)) return service
-    return service + " · \u2665 " + ctx.getString(if (p?.serviceId == com.xlollx.songport.providers.LastFmProvider.SERVICE) R.string.lastfm_loved else R.string.liked_songs)
+    return service + " · \u2665 " + ctx.getString(if (p?.serviceId in com.xlollx.songport.providers.AudioscrobblerProvider.SERVICES) R.string.lastfm_loved else R.string.liked_songs)
 }
 
 @Composable
@@ -754,12 +754,13 @@ fun NwayGroupScreen(
             )
         },
     ) { padding ->
-        Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Button(onClick = { NwayUi.run(ctx, group) }, enabled = !busy, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 48.dp)) {
+        // The same margins and gaps as Settings, Tools and Backup: 16dp at the sides, the sections 24dp apart.
+        Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            Button(onClick = { NwayUi.run(ctx, group) }, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Icon(Icons.Filled.Sync, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                 Text(stringResource(if (busy) R.string.running else R.string.shared_sync_now))
             }
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp)) }
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
             if (run != null && run.place > 0) Text(
                 stringResource(R.string.nway_run_services, run.place, run.total), style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.padding(horizontal = 16.dp).testTag(GROUP_RUN_HEAD_TAG),

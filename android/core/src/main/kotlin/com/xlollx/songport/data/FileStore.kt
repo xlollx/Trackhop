@@ -18,6 +18,8 @@ import java.util.concurrent.TimeUnit
 @Serializable
 data class Settings(
     val notifyOnSync: Boolean = true,
+    /** "N new songs missing on <server>" after a scheduled run grows the Missing on my server list (needs [notifyOnSync] too). */
+    val notifyWanted: Boolean = true,
     /** Strumenti per chi sviluppa o segnala: log delle connessioni, rapporto tecnico, cattura traffico. */
     val developerOptions: Boolean = false,
     /** Commands from automation apps (Tasker, MacroDroid…) and the end-of-sync event: off until turned on. */
@@ -64,12 +66,20 @@ data class Settings(
      * system picker's tree URI on the phone, a path on the server); blank = off.
      */
     val wantedFolder: String = "",
+    /** Where the game connectors (osu!, Beat Saber) write the playlists they are the target of (the phone's picker tree URI, a path on the server); blank = none. */
+    val gamesFolder: String = "",
+    /** The Clone Hero / YARG songs folder, read only (the phone's picker tree URI, a path on the server); blank = none. */
+    val cloneHeroFolder: String = "",
     /** The formats written there: [com.xlollx.songport.sync.Wanted.Format] names, lower case, comma separated. */
     val wantedFolderFormats: String = "csv",
     /** Also one file per sync (each sync's own list), besides the whole list. */
     val wantedFolderPerSync: Boolean = false,
     /** Phone: after each sync to a personal server, also send its own missing list to the Trackhop server ("Coordinate with my server" on). */
     val wantedSendToServer: Boolean = false,
+    /** Phone: after a failed sync, send the app's log to the Trackhop server ("Coordinate with my server" on); the Log's button sends it on demand. */
+    val logsToServer: Boolean = false,
+    /** Server: how many days the logs the phones sent are kept (sync/DeviceLogs). */
+    val deviceLogDays: Int = 14,
     /**
      * How many copies of each service are kept from before a big sync (sync/DestinationCopies): the
      * service's playlists and library saved before a run that changes much of it. 0: no copies.
@@ -173,6 +183,10 @@ data class Settings(
     val concertCity: String = "",
     /** Settings › Notifications › Concerts: which ticket and date alerts are wanted (sync/ConcertAlerts). */
     val concertAlerts: com.xlollx.songport.sync.ConcertAlerts.Kinds = com.xlollx.songport.sync.ConcertAlerts.Kinds(),
+    /** Settings › Blocklist: artists and songs never added anywhere (sync/Blocklist); empty = off. */
+    val blocklist: List<com.xlollx.songport.sync.Blocklist.Entry> = emptyList(),
+    /** The warning that writing to Synology Audio Station is experimental, confirmed once in the sync editor. */
+    val synologyWriteAck: Boolean = false,
 )
 
 /** Unita' di quota consumate in un giorno (chiave = data nel fuso del servizio). */

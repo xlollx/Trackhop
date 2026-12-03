@@ -68,7 +68,7 @@ internal object RecordTexts {
 }
 
 private fun Web.canReadForRecords(p: MusicProvider) =
-    (!p.requiresAuth || p.isConnected(env)) && !p.linkOnly && p.serviceId != "lastfm" && p.serviceId != "listenbrainz"
+    (!p.requiresAuth || p.isConnected(env)) && !p.linkOnly && p.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING
 
 private fun Web.readableForRecords(): List<MusicProvider> =
     (Providers.connectors() + LocalFilesProvider).distinctBy { it.id }.filter { canReadForRecords(it) }

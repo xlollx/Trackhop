@@ -17,7 +17,7 @@ class NotifTargetTest {
     @Test fun everyTargetReadsBackAsItWasWritten() {
         val all = listOf(
             NotifTarget.Sync("job:1/ä"), NotifTarget.Review("j", "r:2"), NotifTarget.Group("g 1"),
-            NotifTarget.Unplayable("spotify"), NotifTarget.Unplayable(null), NotifTarget.Followed,
+            NotifTarget.Unplayable("spotify"), NotifTarget.Unplayable(null), NotifTarget.Wanted("j 1"), NotifTarget.Wanted(null), NotifTarget.Followed,
             NotifTarget.Link("https://example.org/a?b=c:d"), NotifTarget.Account("soundcloud-2"),
             NotifTarget.Settings, NotifTarget.Log, NotifTarget.Tools,
             NotifTarget.Update("https://github.com/xlollx/Trackhop/releases/download/v2.2.1/Trackhop-v2.2.1.apk"), NotifTarget.Update(null),

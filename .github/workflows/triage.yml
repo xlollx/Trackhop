@@ -1,0 +1,70 @@
+# Helper triage: first look at a new issue by a free model (keys: GEMINI_API_KEY, OPENCODE_API_KEY,
+# OPENROUTER_API_KEY; see .github/scripts/triage.py). Draft by default: the reply goes to the run summary
+# and an artifact. It is posted as github-actions[bot] only when the repository variable
+# HELPER_TRIAGE_POST is "true". Never closes, labels or edits anything. The issue text is untrusted:
+# the model step has no GitHub token, the token steps never see the model or its keys, no code from the
+# issue is run, and no pull_request_target is used.
+name: Helper triage
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      number:
+        description: 'Issue number to triage (test run: always a draft, never posted)'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: triage-${{ github.event.issue.number || inputs.number }}
+
+jobs:
+  triage:
+    # Skip bots and the maintainer's circle; one pass per issue.
+    if: github.event_name == 'workflow_dispatch' || (github.event.issue.user.type != 'Bot' && !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Read the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number || inputs.number }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER" --jq '{number, title, body, is_pr: (.pull_request != null)}' > "$RUNNER_TEMP/issue.json"
+          if [ "$(jq .is_pr "$RUNNER_TEMP/issue.json")" = true ]; then echo "Pull request, skipped" >> "$GITHUB_STEP_SUMMARY"; rm "$RUNNER_TEMP/issue.json"; fi
+      - name: Model (no GitHub token here)
+        env:
+          ISSUE_FILE: ${{ runner.temp }}/issue.json
+          OUT_FILE: ${{ runner.temp }}/triage-reply.md
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          [ -f "$ISSUE_FILE" ] || exit 0
+          python3 .github/scripts/triage.py
+      - name: Draft
+        run: |
+          [ -f "$RUNNER_TEMP/triage-reply.md" ] || exit 0
+          { echo "### Draft reply"; echo; cat "$RUNNER_TEMP/triage-reply.md"; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: triage-reply
+          path: ${{ runner.temp }}/triage-reply.md
+          if-no-files-found: ignore
+      - name: Post
+        if: github.event_name == 'issues' && vars.HELPER_TRIAGE_POST == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          [ -f "$RUNNER_TEMP/triage-reply.md" ] || exit 0
+          gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" -F body=@"$RUNNER_TEMP/triage-reply.md" --silent

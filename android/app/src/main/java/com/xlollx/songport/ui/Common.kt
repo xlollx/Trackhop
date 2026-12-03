@@ -602,7 +602,7 @@ fun formatDate(epoch: Long): String =
 @Composable
 fun playlistDisplayName(playlistId: String?, name: String, provider: String? = null): String = when (playlistId) {
     // The heart marks the service's own default list, the one every app has; Last.fm calls it "Loved tracks".
-    MusicProvider.LIKED_ID -> "\u2665 " + stringResource(if (provider == com.xlollx.songport.providers.LastFmProvider.SERVICE) R.string.lastfm_loved else R.string.liked_songs)
+    MusicProvider.LIKED_ID -> "\u2665 " + stringResource(if (provider in com.xlollx.songport.providers.AudioscrobblerProvider.SERVICES) R.string.lastfm_loved else R.string.liked_songs)
     MusicProvider.ALBUMS_ID -> stringResource(R.string.saved_albums)
     MusicProvider.ARTISTS_ID -> stringResource(R.string.followed_artists)
     MusicProvider.PODCASTS_ID -> stringResource(R.string.followed_podcasts)
@@ -637,8 +637,13 @@ const val BAR_SUPPORT_TAG = "bar-support"
 @Composable
 internal fun BarRoundButton(label: String, container: Color, modifier: Modifier = Modifier, onClick: () -> Unit, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
     Box(
-        modifier.size(48.dp).clip(CircleShape)
-            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
+        // Not clipped: a badge on the button's edge (the bell's count) would be cut off. The ripple stays round.
+        modifier.size(48.dp)
+            .clickable(
+                interactionSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                indication = androidx.compose.material3.ripple(bounded = false, radius = 24.dp),
+                role = Role.Button, onClickLabel = label, onClick = onClick,
+            )
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {

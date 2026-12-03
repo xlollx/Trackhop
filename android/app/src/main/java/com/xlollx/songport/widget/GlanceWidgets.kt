@@ -248,15 +248,26 @@ private fun RunBar(r: Widgets.Row, look: CardLook?) {
 
 private fun openApp(ctx: Context) = actionStartActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
-/** Opens the app on the Syncs tab, scrolled to [jobId]'s card, which lights up for a moment. */
-private fun openSync(ctx: Context, jobId: String, group: Boolean = false) = actionStartActivity(
-    Intent(ctx, MainActivity::class.java)
-        // One address per sync: otherwise the system keeps a single pending intent for every row.
-        .setData(android.net.Uri.parse("trackhop://sync/" + android.net.Uri.encode(jobId)))
-        // A multi sync opens its page (the route of a tapped notice about it), a classic sync its card.
-        .also { if (group) it.putExtra(MainActivity.EXTRA_TARGET, com.xlollx.songport.notify.NotifTarget.Sync(jobId).encode()) else it.putExtra(MainActivity.EXTRA_FOCUS_JOB, jobId) }
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-)
+/** What a tap on a widget's sync row sends to MainActivity: by id only, never by name (syncs of different kinds share names). */
+object WidgetTap {
+    /** [uri] makes each row's pending intent distinct; [jobId] is the id of the card to scroll to and light up. */
+    data class Target(val uri: String, val jobId: String)
+
+    /** A classic sync by its own id; a multi sync by its group id (its card is on the anchor sync [jobId]). */
+    fun of(jobId: String, groupId: String?): Target =
+        if (groupId != null) Target("trackhop://group/" + java.net.URLEncoder.encode(groupId, "UTF-8"), jobId)
+        else Target("trackhop://sync/" + java.net.URLEncoder.encode(jobId, "UTF-8"), jobId)
+}
+
+/** Opens the app on the Syncs tab, scrolled to the row's card, which lights up for a moment. */
+private fun openSync(ctx: Context, r: Widgets.Row) = WidgetTap.of(r.id, r.group).let { t ->
+    actionStartActivity(
+        Intent(ctx, MainActivity::class.java)
+            .setData(android.net.Uri.parse(t.uri))
+            .putExtra(MainActivity.EXTRA_FOCUS_JOB, t.jobId)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+    )
+}
 
 /** The pair of service marks, source then target, as on the sync cards. */
 @Composable
@@ -291,7 +302,7 @@ class SyncListWidget : GlanceAppWidget() {
             } else LazyColumn {
                 items(rows, itemId = { it.id.hashCode().toLong() }) { r ->
                     Column(GlanceModifier.fillMaxWidth().padding(bottom = 6.dp)) {
-                        CardSurface(r.look, GlanceTheme.colors.secondaryContainer, 16, GlanceModifier.fillMaxWidth().clickable(openSync(ctx, r.id, r.group != null))) {
+                        CardSurface(r.look, GlanceTheme.colors.secondaryContainer, 16, GlanceModifier.fillMaxWidth().clickable(openSync(ctx, r))) {
                           Row(GlanceModifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Marks(r, 26)
                             Spacer(GlanceModifier.width(10.dp))
@@ -334,7 +345,7 @@ class OneSyncWidget : GlanceAppWidget() {
         val ctx = LocalContext.current
         val wide = LocalSize.current.width >= 200.dp
         val short = Widgets.compact(LocalSize.current.height.value)
-        CardSurface(r?.look, GlanceTheme.colors.widgetBackground, 24, GlanceModifier.fillMaxSize().clickable(if (r != null) openSync(ctx, r.id, r.group != null) else openApp(ctx)), fill = true) {
+        CardSurface(r?.look, GlanceTheme.colors.widgetBackground, 24, GlanceModifier.fillMaxSize().clickable(if (r != null) openSync(ctx, r) else openApp(ctx)), fill = true) {
           Column(GlanceModifier.fillMaxSize().padding(14.dp)) {
             if (r == null || job == null) {
                 Text(ctx.getString(R.string.widget_sync_gone), style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 13.sp))

@@ -442,7 +442,7 @@ fun SyncsScreen(
     val select: (SyncJob) -> Unit = { j ->
         if (com.xlollx.songport.sync.BulkEdit.selectable(stored, j)) { selectMode = true; lastTicked = j.id; if (j.id !in selected) selected = selected + j.id } else onMessage(notHere)
     }
-    // The sheet of the selection's action in hand ("schedule", "removals", "onoff", "color", "delete").
+    // The sheet of the selection's action in hand ("schedule", "removals", "ratings", "options", "onoff", "color", "delete").
     var bulkSheet by rememberSaveable { mutableStateOf<String?>(null) }
     // Pull to refresh = sync all. The indicator stays only while the gesture and the start are under
     // way: the cards show the progress. While syncs run, the pull is off (the pill says how many).
@@ -806,6 +806,7 @@ fun SyncsScreen(
             },
             onColor = { bulkSheet = "color" }, onDelete = { bulkSheet = "delete" },
             onRatings = { bulkSheet = "ratings" }.takeIf { com.xlollx.songport.sync.BulkEdit.selected(stored, selected).any { com.xlollx.songport.sync.BulkEdit.takesRatings(it) } },
+            onOptions = { bulkSheet = "options" }.takeIf { com.xlollx.songport.sync.BulkEdit.selected(stored, selected).any { com.xlollx.songport.sync.BulkEdit.takesMatching(it) } },
             modifier = Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = LocalBottomBarInset.current + 12.dp).widthIn(max = 560.dp),
         )
     }
@@ -828,6 +829,7 @@ fun SyncsScreen(
             }
             "removals" -> BulkRemovalsSheet(picked, closeSheet) { mirror -> change { com.xlollx.songport.sync.BulkEdit.removals(it, ids, mirror) } }
             "ratings" -> BulkRatingsSheet(picked, closeSheet) { r -> change { com.xlollx.songport.sync.BulkEdit.ratings(it, ids, r) } }
+            "options" -> BulkOptionsSheet(picked, closeSheet) { c -> change { com.xlollx.songport.sync.BulkEdit.options(it, ids, c) } }
             "onoff" -> BulkEnabledSheet(picked, closeSheet) { on -> change { com.xlollx.songport.sync.BulkEdit.enabled(it, ids, on) } }
             "color" -> BulkColorSheet(data, picked, closeSheet) { pick -> change { com.xlollx.songport.sync.BulkEdit.color(it, ids, pick) } }
             "delete" -> BulkDeleteDialog(SyncSelection.deleteNames(stored, ids), closeSheet) {
@@ -2303,14 +2305,34 @@ fun SyncEditorScreen(
         dstLists = Loaded.Loading
         dstLists = loadPlaylists(ctx, dstProvider, forTarget = true)
     }
+    // Synology Audio Station as the target is experimental (an undocumented interface): said once, confirmed, before it is written to.
+    var synologyAck by remember { mutableStateOf(Store.get(ctx).data.settings.synologyWriteAck) }
+    val dstIsSynology = Providers.byId(dstProvider)?.serviceId == com.xlollx.songport.providers.SynologyProvider.SERVICE
+    if (dstIsSynology && !synologyAck) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.synology_write_warning_title)) },
+            text = { Text(stringResource(R.string.synology_write_warning_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    Store.get(ctx).updateSettings { it.copy(synologyWriteAck = true) }
+                    synologyAck = true
+                }) { Text(stringResource(R.string.synology_write_understand)) }
+            },
+            dismissButton = {
+                // A target just chosen is let go; an existing sync keeps its own, and is asked again next time.
+                TextButton(onClick = { if (job.target.provider != dstProvider) { dstProvider = ""; dstPlaylist = null } else onCancel() }) { Text(stringResource(android.R.string.cancel)) }
+            },
+        )
+    }
     // The pickers' sheets: the services and what each offers, opened from the Source and Target fields.
     var srcSheet by rememberSaveable { mutableStateOf(false) }
     var dstSheet by rememberSaveable { mutableStateOf(false) }
     // "Which service?" from the Connect tile, for the source or the target (Role's name), the same chooser as Accounts › Add.
     // Liked songs to a service that can like: propose "liked songs" as the target instead of a new playlist.
     // Not on the same account: liked songs into the same liked songs would be one list synced onto itself.
-    // A source that renews itself (daylist, Blend, Discover Weekly…): a new sync that mirrors it starts with "The source renews itself" on.
-    val srcRenews = srcPlaylist?.let { com.xlollx.songport.sync.ChangingPlaylists.renewsItself(Providers.byId(srcProvider)?.serviceId, it.id, it.name) } == true
+    // A Spotify-made source (daylist, Blend, Discover Weekly…) or a chart: a new sync that mirrors it starts with "The source renews itself" on.
+    val srcRenews = srcPlaylist?.let { com.xlollx.songport.sync.ChangingPlaylists.autoFollows(Providers.byId(srcProvider)?.serviceId, it.id) } == true
     LaunchedEffect(srcPlaylist?.id) { if (isNew && mirror && !archive && !bidirectional && srcRenews) follows = true }
     LaunchedEffect(srcPlaylist?.id, dstProvider) {
         val dstObj = Providers.byId(dstProvider)
@@ -2668,6 +2690,9 @@ fun SyncEditorScreen(
                         // The link is pasted in the sheet; the playlist it leads to is in the field above.
                     } else {
                         (srcLists as? Loaded.Failed)?.let { Text(it.message, color = MaterialTheme.colorScheme.error) }
+                        // A Spotify chart renews itself daily or weekly, as the chart's recurrence says: a new sync follows it.
+                        val chartSchedule = com.xlollx.songport.providers.SpotifyCharts.scheduleFor(srcPlaylist?.id)
+                        if (chartSchedule != null) LaunchedEffect(srcPlaylist?.id) { if (isNew) { schedule = chartSchedule; everyM = chartSchedule.minutes.toInt() } }
                         // A playlist that changes by itself (Discover Weekly, a daylist, a chart): replace or keep everything, said here.
                         val changing = srcPlaylist?.let { com.xlollx.songport.sync.ChangingPlaylists.isSelfChanging(Providers.byId(srcProvider)?.serviceId, it.name) } == true
                         if (changing) ChangesChoice(
@@ -2915,6 +2940,11 @@ fun SyncEditorScreen(
                             FilterChip(selected = policy.explicit == v, onClick = { policy = policy.copy(explicit = v) }, label = { Text(stringResource(res)) })
                         }
                     }
+                    // "Only clean" / "Only explicit": the preference above made a rule (MatchPolicy.explicitOnly).
+                    if (policy.explicit != 0) SwitchRow(
+                        stringResource(R.string.policy_explicit_only), stringResource(R.string.policy_explicit_only_desc), policy.explicitOnly,
+                        modifier = Modifier.testTag("policy_explicit_only"),
+                    ) { policy = policy.copy(explicitOnly = it) }
                     SwitchRow(stringResource(R.string.policy_same_album), stringResource(R.string.policy_same_album_desc), policy.sameAlbum, help = { HelpButton(Helps.sameAlbum) }) { policy = policy.copy(sameAlbum = it) }
                     SwitchRow(stringResource(R.string.policy_studio), stringResource(R.string.policy_studio_desc), policy.studioOnly) { policy = policy.copy(studioOnly = it) }
                     // #81: artists each service writes otherwise (周杰倫, Jay Chou): title, length and album decide.

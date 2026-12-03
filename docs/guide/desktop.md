@@ -4,7 +4,7 @@ bridge: false
 # Trackhop Desktop (Windows, macOS, Linux)
 
 > Out of beta since 0.8.1. Keep a copy of the data folder (or save the set-up from *Tools › Backup &
-> restore*) and [report](reporting-a-problem) what goes wrong. The unofficial connectors stay an alpha.
+> restore*) and [report](reporting-a-problem) what goes wrong. The unofficial connectors stay experimental.
 
 The same sync engine as the Android app, as a program on your computer, with nothing else to
 install: no Docker, no Java. It runs in the background with an icon next to the clock, shows its
@@ -101,7 +101,7 @@ As on the [server](docker#services): Spotify, YouTube and TIDAL with your own ke
 id you already have (it wants an `https` redirect); Navidrome and other Subsonic servers, Jellyfin, Emby, Plex;
 Last.fm (a source, and a target for loved tracks) and ListenBrainz as a source; SoundCloud, NetEase
 Cloud Music, QQ Music and Anghami public links; CSV files; YouTube Music, Spotify and Deezer with
-pasted cookies, and LiveOne, Anghami and Qobuz (unofficial, beta). Amazon Music and Apple Music
+pasted cookies, and LiveOne and Qobuz (unofficial), and Anghami (unofficial, preview). Amazon Music and Apple Music
 are not there: they need the service's web player running inside the app, which only the phone
 app has.
 
@@ -118,7 +118,7 @@ Music and Anghami links) use the installer or the ZIP.
 **Your own key.** Register this redirect with the service: `http://127.0.0.1:8642/callback`
 (Spotify and Google both accept plain `http` for `127.0.0.1`). The service's page in Trackhop
 shows the exact address and the steps; for YouTube, every click and every Google error are in
-[YouTube Music with your own Google key](youtube-google-key). If Google answers "Access blocked: has not completed the Google verification process", add your own Gmail under *Google Auth Platform › Audience › Test users* (Google's Personal mode needs no test user).
+[YouTube Music with your own Google key](youtube-google-key) (with a [guided version in Google Cloud Shell](https://console.cloud.google.com/?cloudshell=true&cloudshell_git_repo=https://github.com/xlollx/trackhop&cloudshell_tutorial=cloudshell/youtube-google-key.md&cloudshell_workspace=cloudshell)). If Google answers "Access blocked: has not completed the Google verification process", add your own Gmail under *Google Auth Platform › Audience › Test users* (Google's Personal mode needs no test user).
 
 ## Notifications
 

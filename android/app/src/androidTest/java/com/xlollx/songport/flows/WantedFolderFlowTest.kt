@@ -18,6 +18,8 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class WantedFolderFlowTest : FlowTest() {
+    override val connectedAtStart: List<String> = listOf("spotify", "deezer", "jellyfin")
+
     @Before fun aSyncToMyServerAndAFolderChosen() {
         val job = SyncJob("j", "To Jelly", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("jellyfin", "t", "Road Trip"), lastReportId = "r")
         val missing = listOf(Track("m1", "Hey Jude", listOf("The Beatles")))
@@ -35,6 +37,7 @@ class WantedFolderFlowTest : FlowTest() {
     fun theChosenFormatsAndTheLostFolderNoticeStayWhenTheActivityIsMadeAnew() {
         launch(tabIntent(MainActivity.TAB_TOOLS))
         waitText(s(R.string.tools_transfer_title))
+        click("Jellyfin", substring = true)
         click(s(R.string.tools_wanted_title))
         waitText(s(R.string.wanted_folder_title))
         waitText(s(R.string.wanted_folder_lost))

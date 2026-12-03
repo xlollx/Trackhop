@@ -39,7 +39,7 @@ import java.time.ZoneOffset
  */
 object Wanted {
     /** The services that are the user's own server. */
-    val SERVERS = setOf("subsonic", "koel", "jellyfin", "emby", "plex", "lyrion", "mopidy")
+    val SERVERS = setOf("subsonic", "koel", "funkwhale", "synology", "jellyfin", "emby", "plex", "lyrion", "mopidy")
 
     /** The sync id of an entry sent by another device is this plus its origin ("app"): never a sync of this server. */
     const val ORIGIN_PREFIX = "origin:"
@@ -142,9 +142,21 @@ object Wanted {
 
     // ------------------------------------------------------------------ the list
 
-    /** The list, sorted by artist and title ("The" left aside). [known] gives what MusicBrainz said of an ISRC, from the cache only. */
-    fun list(data: StoreData, known: (String?) -> MusicBrainz.Known? = { null }, filter: Filter = Filter()): List<Want> =
-        collect(data, known, filter.scope, filter.on).filter { w -> keep(w, filter, data.syncs) }
+    /**
+     * The list, sorted by artist and title ("The" left aside). [known] gives what MusicBrainz said of
+     * an ISRC, from the cache only; [catalogue] completes an entry with no ISRC from what the
+     * catalogue said of it before ([IsrcOracle.cached]). Neither changes an entry's id.
+     */
+    fun list(data: StoreData, known: (String?) -> MusicBrainz.Known? = { null }, filter: Filter = Filter(), catalogue: (Track) -> Track = { it }): List<Want> =
+        collect(data, known, filter.scope, filter.on, catalogue).filter { w -> keep(w, filter, data.syncs) }
+
+    /**
+     * [list] with everything this device already looked up (never a request): MusicBrainz's ids and
+     * the catalogue's ISRC, album and length, whichever run found them. What the screens, the
+     * exports, the folder and the server get.
+     */
+    fun list(env: Env, data: StoreData = env.store.data, filter: Filter = Filter()): List<Want> =
+        list(data, { MusicBrainz.known(env, it) }, filter) { IsrcOracle.cached(env, it) }
 
     /**
      * The services something is missing on, for [Scope.ALL]: each target service (the part of a
@@ -177,7 +189,7 @@ object Wanted {
 
     private class Item(val track: Track, val from: From, val seen: Long)
 
-    private fun collect(data: StoreData, known: (String?) -> MusicBrainz.Known?, scope: Scope = Scope.SERVERS, on: String? = null): List<Want> {
+    private fun collect(data: StoreData, known: (String?) -> MusicBrainz.Known?, scope: Scope = Scope.SERVERS, on: String? = null, catalogue: (Track) -> Track = { it }): List<Want> {
         val items = ArrayList<Item>()
         val target = on?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
         for (job in data.syncs) {
@@ -207,20 +219,23 @@ object Wanted {
             // The fullest copy names the entry; what it lacks comes from the others.
             // A service's own ISRC before one looked up in the catalogue.
             val best = tracks.maxBy { (if (it.isrcNorm != null) (if (it.isrcDerived) 4 else 8) else 0) + (if (it.album.isNotBlank()) 2 else 0) + (if (it.durationMs > 0) 1 else 0) }
+            // None of the runs kept an ISRC: what the catalogue said of the song since (a later run, a
+            // run stopped half way, an entry older than the lookups). Its id stays the one it had.
             val isrcFrom = tracks.firstOrNull { it.isrcNorm != null && !it.isrcDerived } ?: best.takeIf { it.isrcNorm != null } ?: tracks.firstOrNull { it.isrcNorm != null }
+                ?: catalogue(best).takeIf { it.isrcNorm != null }
             val isrc = isrcFrom?.isrcNorm
             val allKeys = idx.flatMap { keys[it] }.toSet()
             val id = tracks.mapNotNull { it.isrcNorm }.minOrNull()?.let { "isrc:$it" } ?: allKeys.filter { it.startsWith("t:") }.min()
             // The memory is the servers' list's: the other services' not found have none.
             val mark = if (scope != Scope.SERVERS) null else data.wanted[id] ?: allKeys.firstNotNullOfOrNull { data.wanted[it] }
-            val mb = tracks.mapNotNull { it.isrcNorm }.distinct().mapNotNull { known(it) }
+            val mb = (tracks.mapNotNull { it.isrcNorm } + listOfNotNull(isrc)).distinct().mapNotNull { known(it) }
             val recordings = mb.flatMap { it.recordings }.distinct()
             Want(
                 id = id,
                 title = best.title,
                 artists = best.artists,
-                album = best.album.ifBlank { tracks.firstOrNull { it.album.isNotBlank() }?.album.orEmpty() },
-                durationMs = best.durationMs.takeIf { it > 0 } ?: tracks.firstOrNull { it.durationMs > 0 }?.durationMs ?: 0,
+                album = best.album.ifBlank { tracks.firstOrNull { it.album.isNotBlank() }?.album ?: isrcFrom?.album.orEmpty() },
+                durationMs = best.durationMs.takeIf { it > 0 } ?: tracks.firstOrNull { it.durationMs > 0 }?.durationMs ?: isrcFrom?.durationMs ?: 0,
                 isrc = isrc,
                 recordingMbid = recordings.singleOrNull(),
                 artistMbids = mb.flatMap { it.artists }.distinct(),
@@ -406,11 +421,32 @@ object Wanted {
      * Lidarr's list ([lidarr]), and for the entries whose recording led to no artist (no ISRC, or
      * one MusicBrainz does not know) their first artist found on MusicBrainz by exact name
      * ([MusicBrainz.artistByName]: a name several artists share is told apart by the entry's album,
-     * or left out). One line in the log says how many artists stay out. [lookUp] false asks nothing.
+     * or left out). One line in the log says how many artists stay out. [lookUp] false asks nothing
+     * (what earlier lookups found still counts).
      */
-    suspend fun lidarr(env: Env, wants: List<Want>, lookUp: Boolean = IsrcOracle.enabled, budgetMs: Long = 60_000): LidarrList {
+    suspend fun lidarr(env: Env, wants: List<Want>, lookUp: Boolean = IsrcOracle.enabled, budgetMs: Long = 60_000, log: Boolean = true): LidarrList {
         // Lidarr fetches the list itself and waits so long: names not asked in time are asked on the next fetch (remembered meanwhile).
         val until = System.currentTimeMillis() + budgetMs
+        return lidarrWith(env, wants, log) { name, albums ->
+            // Out of time (or not to ask): what an earlier export or run already found.
+            if (!lookUp || System.currentTimeMillis() > until) MusicBrainz.artistByNameKnown(env, name, albums) else try {
+                MusicBrainz.artistByName(env, name, albums)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
+
+    /**
+     * Lidarr's list with the artists found by name before ([MusicBrainz.artistByNameKnown]), asking
+     * nothing: for the folder, rewritten after every sync. The names are asked by the exports, the
+     * API and the runs to a personal server.
+     */
+    fun lidarrKnown(env: Env, wants: List<Want>): LidarrList = lidarrWith(env, wants, log = false) { name, albums -> MusicBrainz.artistByNameKnown(env, name, albums) }
+
+    private inline fun lidarrWith(env: Env, wants: List<Want>, log: Boolean, resolve: (String, Set<String>) -> String?): LidarrList {
         val known = lidarr(wants)
         val ids = known.mapTo(HashSet()) { it.jsonObject["MusicBrainzId"]?.jsonPrimitive?.content.orEmpty() }
         val names = known.mapTo(HashSet()) { Matcher.normalizeArtist(it.jsonObject["ArtistName"]?.jsonPrimitive?.content.orEmpty()) }
@@ -426,22 +462,15 @@ object Wanted {
         }
         val extra = ArrayList<JsonObject>()
         var leftOut = 0
-        suspend fun ask(name: String, albums: Set<String>): String? = if (!lookUp || System.currentTimeMillis() > until) null else try {
-            MusicBrainz.artistByName(env, name, albums)
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            null
-        }
         for ((whole, albums) in missing.values) {
             var name = whole
-            var id = ask(whole, albums)
+            var id = resolve(whole, albums)
             val first = if (id == null) Matcher.primaryArtist(whole) else null
-            if (first != null) { name = first; id = ask(first, albums) }
+            if (first != null) { name = first; id = resolve(first, albums) }
             if (id == null) { leftOut++; continue }
             if (ids.add(id)) extra += buildJsonObject { put("MusicBrainzId", id); put("ArtistName", name) }
         }
-        if (missing.isNotEmpty()) env.log("wanted", "Lidarr list: ${known.size} artists by ISRC, ${missing.size - leftOut} by name, $leftOut left out (no MusicBrainz id)")
+        if (log && missing.isNotEmpty()) env.log("wanted", "Lidarr list: ${known.size} artists by ISRC, ${missing.size - leftOut} by name, $leftOut left out (no MusicBrainz id)")
         return LidarrList(JsonArray(known + extra), leftOut)
     }
 

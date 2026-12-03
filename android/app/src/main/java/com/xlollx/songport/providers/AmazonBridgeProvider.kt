@@ -69,7 +69,10 @@ class AmazonBridgeProvider(override val slot: String = "") : MusicProvider {
             installUrl?.let { ctx.android.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             return
         }
-        BridgePlugin.startLogin(ctx, LOGIN_ACTION)
+        // The store chosen before sign-in (else the device's own); an older Bridge ignores the extra.
+        val site = AmazonSites.chosen ?: AmazonSites.forDevice(ctx.android)
+        AmazonSites.chosen = null
+        BridgePlugin.startLogin(ctx, LOGIN_ACTION, extras = mapOf(SITE_EXTRA to site))
     }
 
     override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) { /* the Bridge completes the login itself */ }
@@ -275,6 +278,8 @@ class AmazonBridgeProvider(override val slot: String = "") : MusicProvider {
         }
 
         const val SERVICE = "amazon"
+        /** The sign-in's optional extra: the Amazon site (a key of [AmazonSites.SITES]). */
+        const val SITE_EXTRA = "site"
         const val LOGIN_ACTION = "com.xlollx.songport.ytmbridge.AMAZON_LOGIN"
     }
 }

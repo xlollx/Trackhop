@@ -35,10 +35,13 @@ object WantedToServer {
     }
 
     sealed class Result {
-        /** [kept]: how many entries the server holds of ours now. */
-        data class Sent(val kept: Int) : Result()
-        data class Failed(val why: String) : Result()
+        /** [kept]: how many entries the server holds of ours now; [folder]: whether it has a folder to write them to (null: an older server, it does not say). */
+        data class Sent(val kept: Int, val folder: Boolean? = null) : Result()
+        /** [why] for the log; [kind] for the person. */
+        data class Failed(val why: String, val kind: Kind = Kind.OTHER) : Result()
     }
+
+    enum class Kind { UNREACHABLE, TOKEN, OLD, OTHER }
 
     /** What goes: the entries not ticked as got, at most what the server takes. */
     fun body(wants: List<Wanted.Want>, device: String = ""): JsonObject = buildJsonObject {
@@ -62,10 +65,11 @@ object WantedToServer {
                 .post(body(wants, device).toString().toRequestBody(JSON)).build()
             ServerAddresses.execute(http, req).use { r ->
                 val json: JsonElement = runCatching { parseJson(r.body?.string().orEmpty()) }.getOrDefault(JsonNull)
+                fun field(k: String) = ((json as? JsonObject)?.get(k) as? kotlinx.serialization.json.JsonPrimitive)?.content
                 when {
-                    r.code in 200..299 -> Result.Sent((json as? JsonObject)?.get("kept")?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull() } ?: 0)
-                    r.code == 401 -> Result.Failed("the token is not the server's")
-                    r.code == 404 -> Result.Failed("the server is too old for this (no /wanted/import)")
+                    r.code in 200..299 -> Result.Sent(field("kept")?.toIntOrNull() ?: 0, field("folder")?.toBooleanStrictOrNull())
+                    r.code == 401 -> Result.Failed("the token is not the server's", Kind.TOKEN)
+                    r.code == 404 -> Result.Failed("the server is too old for this (no /wanted/import)", Kind.OLD)
                     else -> Result.Failed("answered ${r.code}" + ((json as? JsonObject)?.get("error").str?.let { ": $it" } ?: ""))
                 }
             }
@@ -74,7 +78,7 @@ object WantedToServer {
         throw e
     } catch (e: Exception) {
         val both: BothAddressesDown? = NetError.bothDown(e)
-        Result.Failed(if (both != null) "not reachable (${both.detail})" else "not reachable (${e.message ?: e.javaClass.simpleName})")
+        Result.Failed(if (both != null) "not reachable (${both.detail})" else "not reachable (${e.message ?: e.javaClass.simpleName})", Kind.UNREACHABLE)
     }
 
     /**
@@ -83,8 +87,17 @@ object WantedToServer {
      */
     suspend fun afterSync(env: Env, data: StoreData, http: OkHttpClient = client): Result? {
         if (!data.settings.wantedSendToServer) return null
+        return sendNow(env, data, http)
+    }
+
+    /**
+     * The list of [data] sent now (Missing on my server › "Send this list to a folder on your server"),
+     * with what this device looked up (ISRCs, albums): null when "Coordinate with my server" is not set
+     * up, so the screen says so and offers it. A failure is one log line and the result.
+     */
+    suspend fun sendNow(env: Env, data: StoreData, http: OkHttpClient = client): Result? {
         val c = ServerLocks.config(env) ?: return null
-        val r = send(c.address, c.token, Wanted.list(data, { null }), http, com.xlollx.songport.data.ConfigBackup.deviceId(env).take(8))
+        val r = send(c.address, c.token, Wanted.list(env, data), http, com.xlollx.songport.data.ConfigBackup.deviceId(env).take(8))
         if (r is Result.Failed) env.log("server", "missing list not sent: ${r.why}")
         return r
     }

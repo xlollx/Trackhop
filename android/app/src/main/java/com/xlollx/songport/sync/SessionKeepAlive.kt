@@ -16,6 +16,7 @@ import com.xlollx.songport.providers.AppleMusicProvider
 import com.xlollx.songport.providers.BridgePlugin
 import com.xlollx.songport.providers.DeezerBridgeProvider
 import com.xlollx.songport.providers.DeezerProvider
+import com.xlollx.songport.providers.AudiomackBridgeProvider
 import com.xlollx.songport.providers.GaanaBridgeProvider
 import com.xlollx.songport.providers.KeepAlive
 import com.xlollx.songport.providers.LiveOneBridgeProvider
@@ -23,6 +24,7 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.QobuzBridgeProvider
 import com.xlollx.songport.providers.SpotifyBridgeProvider
 import com.xlollx.songport.providers.SpotifyProvider
+import com.xlollx.songport.providers.IBroadcastProvider
 import com.xlollx.songport.providers.TidalProvider
 import com.xlollx.songport.providers.YouTubeBridgeProvider
 import com.xlollx.songport.providers.YouTubeProvider
@@ -63,6 +65,7 @@ object SessionKeepAlive {
         Target(AppleBridgeProvider.SERVICE, "apple.keepAlive", "Apple Music", slots = true),
         Target(AnghamiBridgeProvider.SERVICE, "anghami.keepAlive", "Anghami", slots = true),
         Target(GaanaBridgeProvider.SERVICE, "gaana.keepAlive", "Gaana", slots = true),
+        Target(AudiomackBridgeProvider.SERVICE, "audiomack.keepAlive", "Audiomack", slots = true),
         Target(LiveOneBridgeProvider.SERVICE, "liveone.keepAlive", "LiveOne", slots = true),
     )
 
@@ -70,7 +73,7 @@ object SessionKeepAlive {
      * The official sign-ins whose access is renewed ([MusicProvider.keepAlive]): OAuth with refresh
      * tokens (Spotify, TIDAL, YouTube), and Deezer's and Apple Music's lasting tokens.
      */
-    val OFFICIAL = setOf(SpotifyProvider.SERVICE, TidalProvider.SERVICE, YouTubeProvider.SERVICE, DeezerProvider.SERVICE, AppleMusicProvider.SERVICE)
+    val OFFICIAL = setOf(SpotifyProvider.SERVICE, TidalProvider.SERVICE, IBroadcastProvider.SERVICE, YouTubeProvider.SERVICE, DeezerProvider.SERVICE, AppleMusicProvider.SERVICE)
 
     /** The official accounts among [connectorIds] the keep-alive renews, once each, extra accounts too. */
     fun officialPlan(connectorIds: List<String>): List<String> = connectorIds.distinct().filter { it.substringBefore('@') in OFFICIAL }

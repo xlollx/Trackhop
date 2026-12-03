@@ -21,7 +21,7 @@ import java.util.UUID
 internal fun Web.releasesTool(r: Web.Req) {
     val title = "New releases"
     val note = "The new albums, EPs and singles of the artists of one of your playlists, from Deezer and MusicBrainz (no account needed). Make a playlist of them on any service, or let a sync fill one every week."
-    val sources = Providers.connectors().filter { it.requiresAuth && it.isConnected(env) && !it.linkOnly && it.serviceId != "lastfm" && it.serviceId != "listenbrainz" }
+    val sources = Providers.connectors().filter { it.requiresAuth && it.isConnected(env) && !it.linkOnly && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING }
     val params = if (r.method == "POST") r.form else r.query
     val service = params["service"]?.let { id -> sources.firstOrNull { it.id == id } }
         ?: return send(r.ex, 200, page(title, notice(r) + """<p class="muted">${h(note)}</p>""" + serviceFormFor("/tools/releases", sources)))

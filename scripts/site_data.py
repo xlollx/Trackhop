@@ -55,6 +55,8 @@ def services_table(data):
     for r in data["rows"]:
         name = text(r["name"])
         cell = f"**{name}**" if name else ""
+        if name and r.get("guide"):
+            cell = f"[**{name}**](https://trackhop.org/guide/{r['guide']})"
         if r.get("extra"):
             cell += f" ({text(r['extra'])})"
         cells = [cell, mark(r["read"], data), mark(r["write"], data), mark(r["remove"], data),

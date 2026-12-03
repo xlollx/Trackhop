@@ -193,6 +193,10 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
                 WantedFolder.formatsString(WantedFolder.parseFormats(names.joinToString(",")))
             } else null
             val wPerSync = b.flag("wantedFolderPerSync")
+            // The games folder (osu! and Beat Saber as targets): where their files go.
+            val gFolder = if (b.containsKey("gamesFolder")) b.text("gamesFolder").orEmpty().trim() else null
+            if (gFolder != null && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
+            gFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
             val updates = b.flag("updatesCheck")
             if (updates != null && !seesUpdates()) return true.also { error(403, "The update check is the admin's.") }
             b.text("theme")?.let { Theme.set(env, it) }
@@ -200,7 +204,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             env.store.updateSettings { s ->
                 s.copy(
                     backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder,
-                    wantedFolder = wFolder ?: s.wantedFolder, wantedFolderFormats = wFormats ?: s.wantedFolderFormats, wantedFolderPerSync = wPerSync ?: s.wantedFolderPerSync,
+                    wantedFolder = wFolder ?: s.wantedFolder, gamesFolder = gFolder ?: s.gamesFolder, wantedFolderFormats = wFormats ?: s.wantedFolderFormats, wantedFolderPerSync = wPerSync ?: s.wantedFolderPerSync,
                     isrcLookup = isrc ?: s.isrcLookup,
                 )
             }
@@ -470,6 +474,7 @@ private fun Web.settingsJson() = buildJsonObject {
     if (env.may(Permissions.FOLDERS)) {
         put("backupFolder", s.backupFolder)
         put("wantedFolder", s.wantedFolder)
+        put("gamesFolder", s.gamesFolder)
         put("wantedFolderFormats", buildJsonArray { WantedFolder.parseFormats(s.wantedFolderFormats).let { f -> WantedFolder.FORMATS.filter { it in f }.forEach { add(it.name.lowercase()) } } })
         put("wantedFolderPerSync", s.wantedFolderPerSync)
         put("wantedFolderProblem", WantedFolderServer.problem(env).orEmpty())

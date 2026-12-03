@@ -25,6 +25,22 @@ class RedactTest {
         assertTrue(out, out.contains("v=1.16.1"))
     }
 
+    @Test fun audiomacksSignedRequestsAndSessionAreHidden() {
+        // OAuth 1.0a: the token and the signature are in the address, the token's secret in the sign-in's answer and the cookies.
+        val log = """
+            [audiomack] GET https://api.audiomack.com/v1/user/playlists/page/1?limit=50&oauth_consumer_key=web-k&oauth_nonce=nnnn&oauth_signature=Zm9vYmFyYmF6cXV4&oauth_signature_method=HMAC-SHA1&oauth_timestamp=1&oauth_token=tokenvalue123&oauth_version=1.0 -> 200
+            POST /v1/access_token {"oauth_token":"tokenvalue123","oauth_token_secret":"secretvalue456","oauth_token_expiration":31536000,"user":{"url_slug":"someone"}}
+            POST /v1/access_token g_access_token=googlevalue789&g_token=googlevalue000
+            cookie: otoken=cookietoken111; osecret=cookiesecret222; theme=dark
+            oauth_token_secret=querysecret333
+        """.trimIndent()
+        val out = Redact.text(log)
+        for (secret in listOf("tokenvalue123", "secretvalue456", "Zm9vYmFyYmF6cXV4", "googlevalue789", "googlevalue000", "cookietoken111", "cookiesecret222", "querysecret333", "web-k")) {
+            assertFalse("$secret still in:\n$out", out.contains(secret))
+        }
+        assertTrue(out, out.contains("/v1/user/playlists/page/1") && out.contains("-> 200") && out.contains("theme=dark") && out.contains("limit=50"))
+    }
+
     @Test fun trackhopsOwnKeysAreHiddenWhereverTheyAre() {
         // Built at run time: nothing shaped like a real secret in the sources.
         val groupKey = "thg_" + "Ab3_-".repeat(8) + "xyz"

@@ -171,18 +171,22 @@ object LibraryImport {
         state.value = State.Idle
     }
 
-    fun pick(ctx: Context, p: State.Picking, picked: List<ItunesLibrary.Playlist>, whole: Boolean) {
+    fun pick(ctx: Context, p: State.Picking, picked: List<ItunesLibrary.Playlist>, whole: Boolean, filters: List<QueuedFilter> = emptyList()) {
         val app = ctx.applicationContext
         state.value = State.Adding(p.name)
-        job = scope.launch { add(app, p.name, p.library, picked, whole) }
+        job = scope.launch { add(app, p.name, p.library, picked, whole, filters) }
     }
 
-    private fun add(ctx: Context, fileName: String, lib: ItunesLibrary, picked: List<ItunesLibrary.Playlist>, whole: Boolean) {
+    private fun add(ctx: Context, fileName: String, lib: ItunesLibrary, picked: List<ItunesLibrary.Playlist>, whole: Boolean, filters: List<QueuedFilter> = emptyList()) {
         val added = ArrayList<Pair<String, Int>>()
         val error = runCatching {
             for (p in picked) {
                 val tracks = lib.tracksOf(p).takeIf { it.isNotEmpty() } ?: continue
                 added += LocalFilesProvider.importTracks(ctx, p.name, tracks) to tracks.size
+            }
+            for (q in filters) {
+                val tracks = lib.filter(q.filter).takeIf { it.isNotEmpty() } ?: continue
+                added += LocalFilesProvider.importTracks(ctx, q.name, tracks) to tracks.size
             }
             if (whole) lib.asOneList().takeIf { it.isNotEmpty() }?.let {
                 val base = fileName.substringBeforeLast('.').ifBlank { "Library" }
@@ -297,7 +301,9 @@ private fun PickDialog(p: LibraryImport.State.Picking) {
     var query by rememberSaveable(p.token) { mutableStateOf("") }
     val ticked = tickedText.split(',').mapNotNull { it.toIntOrNull() }.toSet()
     fun set(i: Int, on: Boolean) { tickedText = (if (on) ticked + i else ticked - i).sorted().joinToString(",") }
-    val count = ticked.size + if (whole) 1 else 0
+    var queueText by rememberSaveable(p.token) { mutableStateOf("") }
+    val queue = remember(queueText) { QueuedFilter.decodeAll(queueText) }
+    val count = ticked.size + queue.size + if (whole) 1 else 0
 
     // The rows to show: folder headings, then the smart ones, then "all at once".
     data class Row(val heading: String? = null, val index: Int = -1, val isWhole: Boolean = false)
@@ -326,7 +332,7 @@ private fun PickDialog(p: LibraryImport.State.Picking) {
                 bottomBar = {
                     Surface(tonalElevation = 2.dp) {
                         Button(
-                            onClick = { LibraryImport.pick(ctx, p, ticked.sorted().map { choices[it] }, whole) },
+                            onClick = { LibraryImport.pick(ctx, p, ticked.sorted().map { choices[it] }, whole, queue) },
                             enabled = count > 0,
                             modifier = Modifier.fillMaxWidth().padding(16.dp),
                         ) { Text(pluralStringResource(R.plurals.library_import, count, count)) }
@@ -362,6 +368,13 @@ private fun PickDialog(p: LibraryImport.State.Picking) {
                                 CheckRow(r.index in ticked, pl.name, if (pl.kind == ItunesLibrary.Kind.SMART) stringResource(R.string.library_smart_songs, songs) else songs) { set(r.index, it) }
                             }
                         }
+                    }
+                    item(key = "filters") {
+                        LibraryFilterCard(
+                            token = p.token, lib = lib, queue = queue,
+                            onAdd = { queueText = QueuedFilter.encodeAll(queue + it) },
+                            onRemove = { i -> queueText = QueuedFilter.encodeAll(queue.filterIndexed { j, _ -> j != i }) },
+                        )
                     }
                 }
             }

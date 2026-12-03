@@ -34,6 +34,7 @@ internal object NotifyPages {
         is NotifTarget.Review -> "/syncs/${q(t.jobId)}/review/${q(t.reportId)}"
         is NotifTarget.Group -> "/multi/${q(t.groupId)}"
         is NotifTarget.Unplayable -> "/tools/unplayable"
+        is NotifTarget.Wanted -> "/tools/wanted" + (t.syncId?.let { "?sync=${q(it)}" } ?: "")
         NotifTarget.Followed -> "/tools/alerts"
         is NotifTarget.Link -> t.url
         is NotifTarget.Account -> "/connectors/${q(t.connectorId)}"

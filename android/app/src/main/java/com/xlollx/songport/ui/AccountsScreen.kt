@@ -258,18 +258,21 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val focusAsked by ConnectorFocus.request.collectAsState()
     val keystoreTrouble = remember { com.xlollx.songport.data.TokenStore.unavailable(ctx) != null }
+    val oldWebView = remember { com.xlollx.songport.platform.WebViewInfo.outdated(ctx) != null }
     LaunchedEffect(focusAsked, providers) {
         val id = focusAsked ?: return@LaunchedEffect
         if (shown.none { it.id == id }) { query = ""; chipName = AccountChip.ALL.name }
         val index = providers.indexOfFirst { it.id == id }
         // Before the cards: the intro, the keystore's banner when shown, the search.
-        if (index >= 0) runCatching { listState.animateScrollToItem(index + 2 + if (keystoreTrouble) 1 else 0) }
+        if (index >= 0) runCatching { listState.animateScrollToItem(index + 2 + (if (keystoreTrouble) 1 else 0) + (if (oldWebView) 1 else 0)) }
         ConnectorFocus.request.value = null
     }
     LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp + LocalBottomBarInset.current), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item(key = "intro") { TrustBanner() }
         // The saved sign-ins could not be opened: said here, where every service would just look disconnected.
         if (keystoreTrouble) item(key = "keystore") { KeystoreBanner() }
+        // An old system WebView: a notice only (web sign-ins may fail on it), with the button to its Play page.
+        if (oldWebView) item(key = "webview-old") { WebViewOldNotice() }
         item(key = "search") {
             AccountsSearch(
                 query = query, onQuery = { query = it },
@@ -557,7 +560,7 @@ private fun ProviderCard(
                 Column(Modifier.weight(1f)) {
                     Text(
                         label + (if (!p.canWrite) " · " + stringResource(R.string.read_only) else "") +
-                            (if (p.alpha) " · " + stringResource(R.string.alpha) else if (p.beta) " · " + stringResource(R.string.beta) else ""),
+                            (if (p.experimental) " · " + stringResource(R.string.experimental) else if (p.alpha) " · " + stringResource(R.string.alpha) else if (p.beta) " · " + stringResource(R.string.beta) else ""),
                         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Text(
@@ -646,10 +649,13 @@ private fun ProviderCard(
             }
             if (connected && quotaUsed != null) QuotaCard(used = quotaUsed, sharedCredentials = !p.usesOwnCredentials(ctx), searches = searchesUsed)
             // Detto una volta, dove si sceglie di usarlo: meglio qui che come sorpresa a sync finita.
-            if (p.alpha || p.beta) {
+            if (p.experimental || p.alpha || p.beta) {
                 Spacer(Modifier.height(8.dp))
-                PageNote(stringResource(if (p.alpha) R.string.alpha_note else R.string.beta_note))
+                PageNote(stringResource(if (p.experimental) R.string.experimental_note else if (p.alpha) R.string.alpha_note else R.string.beta_note))
             }
+            if (p is com.xlollx.songport.providers.CloneHeroProvider) CloneHeroFolderSection()
+            else if (p.category == com.xlollx.songport.providers.ServiceCatalog.Category.GAMES) GamesFolderSection()
+            if (p is com.xlollx.songport.providers.RadioProvider) TruckRadioSection()
             if (p.usesOwnCredentials(ctx)) {
                 Spacer(Modifier.height(8.dp))
                 // A tap opens the key's screen (the same as the menu's change-key entry): it looks like a row to tap.
@@ -1000,8 +1006,70 @@ private fun PlainSourceCard(p: MusicProvider, label: String, onRemove: () -> Uni
             }
             Spacer(Modifier.height(6.dp))
             Text(stringResource(p.noteRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (p === com.xlollx.songport.providers.ChartsProvider) SpotifyChartsOptions()
         }
     }
+}
+
+/**
+ * Spotify's own charts in the Charts source (charts.spotify.com, read with the Spotify (web) sign-in): only
+ * where this build has the session for it (never Google Play). Turning it on shows what it means, including
+ * the site's terms, which are accepted for the person only if they agree here; "Not now" leaves it off.
+ */
+@Composable
+private fun SpotifyChartsOptions() {
+    val ctx = LocalContext.current
+    val env = ctx.env
+    val reader = com.xlollx.songport.providers.SpotifyCharts.reader ?: return
+    val sc = com.xlollx.songport.providers.SpotifyCharts
+    var connected by remember { mutableStateOf(false) }
+    var on by remember { mutableStateOf(sc.enabled(env)) }
+    var asking by remember { mutableStateOf(false) }
+    var countries by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var country by remember { mutableStateOf("") }
+    var menu by remember { mutableStateOf(false) }
+    LaunchedEffect(on) {
+        withContext(Dispatchers.IO) {
+            connected = reader.available(env)
+            if (connected && on) {
+                countries = sc.countries(env)
+                country = sc.chosenCountry(env, com.xlollx.songport.providers.ChartsProvider.country())
+            }
+        }
+    }
+    Spacer(Modifier.height(10.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.charts_spotify_title), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(if (connected) R.string.charts_spotify_hint else R.string.charts_spotify_no_account),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        androidx.compose.material3.Switch(
+            checked = on, enabled = connected || on,
+            onCheckedChange = { want -> if (want) asking = true else { sc.setEnabled(env, false); on = false } },
+        )
+    }
+    if (on && countries.isNotEmpty()) {
+        Box {
+            TextButton(onClick = { menu = true }) {
+                Text(stringResource(R.string.charts_spotify_country) + ": " + (if (country == sc.GLOBAL) stringResource(R.string.charts_spotify_global) else countries.firstOrNull { it.first == country }?.second ?: country))
+            }
+            androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                (listOf(sc.GLOBAL to stringResource(R.string.charts_spotify_global)) + countries.filter { it.first != sc.GLOBAL }).forEach { (code, name) ->
+                    androidx.compose.material3.DropdownMenuItem(text = { Text(name) }, onClick = { sc.setCountry(env, code); country = code; menu = false })
+                }
+            }
+        }
+    }
+    if (asking) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { asking = false },
+        title = { Text(stringResource(R.string.charts_spotify_terms_title)) },
+        text = { Text(stringResource(R.string.charts_spotify_terms_body)) },
+        confirmButton = { TextButton(onClick = { sc.acceptTerms(env); on = true; asking = false }) { Text(stringResource(R.string.charts_spotify_terms_accept)) } },
+        dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.charts_spotify_terms_decline)) } },
+    )
 }
 
 internal fun displayName(ctx: android.content.Context, uri: Uri): String {
@@ -1067,4 +1135,75 @@ internal fun lastRunTrouble(data: com.xlollx.songport.data.StoreData, p: MusicPr
     if (System.currentTimeMillis() - last.startedEpoch > 3 * 24 * 3600_000L) return false
     val err = last.error ?: return false
     return err.contains(p.displayName, ignoreCase = true)
+}
+
+/** The folder the game connectors (osu!, Beat Saber) write their playlists to, picked once with the system's picker and kept across restarts. */
+@Composable
+private fun GamesFolderSection() {
+    val ctx = LocalContext.current
+    val store = remember { com.xlollx.songport.data.Store.get(ctx) }
+    val folder = store.state.collectAsState().value.settings.gamesFolder
+    val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
+            store.updateSettings { it.copy(gamesFolder = uri.toString()) }
+        }
+    }
+    val lost = remember(folder) { com.xlollx.songport.sync.WantedFolderExport.problem(ctx, folder) }
+    Spacer(Modifier.height(8.dp))
+    Text(stringResource(R.string.games_folder_title), style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.games_folder_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            if (folder.isBlank()) stringResource(R.string.wanted_folder_none) else com.xlollx.songport.sync.BackupExport.folderLabel(folder),
+            style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = { pick.launch(null) }) { Text(stringResource(R.string.wanted_folder_pick)) }
+    }
+    lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+    if (folder.isNotBlank()) TextButton(onClick = { store.updateSettings { it.copy(gamesFolder = "") } }) { Text(stringResource(R.string.games_folder_stop)) }
+}
+
+/** The Clone Hero / YARG songs folder, picked once with the system's picker; only read. */
+@Composable
+private fun CloneHeroFolderSection() {
+    val ctx = LocalContext.current
+    val store = remember { com.xlollx.songport.data.Store.get(ctx) }
+    val folder = store.state.collectAsState().value.settings.cloneHeroFolder
+    val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            store.updateSettings { it.copy(cloneHeroFolder = uri.toString()) }
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    Text(stringResource(R.string.clonehero_folder_title), style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.clonehero_folder_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            if (folder.isBlank()) stringResource(R.string.wanted_folder_none) else com.xlollx.songport.sync.BackupExport.folderLabel(folder),
+            style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = { pick.launch(null) }) { Text(stringResource(R.string.wanted_folder_pick)) }
+    }
+    if (folder.isNotBlank()) TextButton(onClick = { store.updateSettings { it.copy(cloneHeroFolder = "") } }) { Text(stringResource(R.string.games_folder_stop)) }
+}
+
+/** The stations of the radio connectors as live_streams.sii for Euro Truck Simulator 2 and American Truck Simulator, into the games folder. */
+@Composable
+private fun TruckRadioSection() {
+    val ctx = LocalContext.current
+    val store = remember { com.xlollx.songport.data.Store.get(ctx) }
+    var said by remember { mutableStateOf("") }
+    GamesFolderSection()
+    Spacer(Modifier.height(8.dp))
+    Text(stringResource(R.string.truck_radio_title), style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.truck_radio_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    TextButton(onClick = {
+        val sink = ctx.env.gamesSink()
+        said = if (sink == null) ctx.getString(R.string.games_folder_missing)
+        else com.xlollx.songport.sync.TruckRadio.write(sink, store.data.settings.radioStations.values)
+            ?.let { ctx.getString(R.string.truck_radio_done, it) } ?: ctx.getString(R.string.truck_radio_none)
+    }) { Text(stringResource(R.string.truck_radio_button)) }
+    if (said.isNotEmpty()) Text(said, style = MaterialTheme.typography.bodySmall)
 }

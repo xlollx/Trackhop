@@ -87,6 +87,25 @@ class ApiCallsTest {
         assertEquals(null, whole.obj["leftOut"])
     }
 
+    // #92: a library's songs by filters, through the API: counted first (preview), then one playlist; never the library's own playlists.
+    @Test fun anItunesLibraryThroughTheApiMakesAPlaylistFromFilters() {
+        fun song(i: Int, extra: String) = "<key>$i</key><dict><key>Track ID</key><integer>$i</integer><key>Name</key><string>Song $i</string><key>Artist</key><string>Band</string>$extra</dict>"
+        val xml = "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>Tracks</key><dict>" +
+            song(1, "<key>Genre</key><string>Dance</string><key>Year</key><integer>1995</integer><key>Rating</key><integer>100</integer>") +
+            song(2, "<key>Genre</key><string>Dance</string><key>Year</key><integer>2005</integer><key>Rating</key><integer>100</integer>") +
+            song(3, "<key>Genre</key><string>Dance</string><key>Year</key><integer>1996</integer><key>Rating</key><integer>40</integer>") +
+            "</dict><key>Playlists</key><array><dict><key>Name</key><string>Run</string><key>Playlist Items</key><array><dict><key>Track ID</key><integer>1</integer></dict></array></dict></array></dict></plist>"
+        val preview = call("PUT", "files/Library.xml?genre=Dance&year=1990-1999&rating=4&preview=true", xml)
+        assertEquals(preview.text, 200, preview.code)
+        assertEquals("1", preview.obj.s("matches"))
+        assertEquals("Dance · 1990s · 4★+", preview.obj.s("name"))
+        assertFalse(File(data, "csv/Nineties.csv").exists())
+        val made = call("PUT", "files/Library.xml?genre=Dance&year=1990-1999&rating=4&name=Nineties", xml)
+        assertEquals(made.text, 201, made.code)
+        assertEquals(listOf("Nineties.csv"), made.obj["files"]!!.jsonArray.map { it.jsonObject.s("name") })
+        assertEquals(400, call("PUT", "files/Library.xml?year=abc", xml).code)
+    }
+
     // #103: what of a library is not a song in the person's files is left out, and the answer says how much and why.
     @Test fun aLibrarysRadioAndPodcastsAreLeftOutAndSaidSo() {
         fun entry(i: Int, extra: String) = "<key>$i</key><dict><key>Track ID</key><integer>$i</integer><key>Name</key><string>Entry $i</string><key>Artist</key><string>Band</string>$extra</dict>"

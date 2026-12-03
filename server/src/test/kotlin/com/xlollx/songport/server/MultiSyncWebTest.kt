@@ -88,6 +88,7 @@ class MultiSyncWebTest {
     private val fb = Fake("fb", writes)
     private val fc = Fake("fc", writes)
     private val fd = Fake("fd", writes)
+    private val fs = Fake("synology", writes)
 
     @Before fun start() {
         Features.v2 = true
@@ -96,7 +97,7 @@ class MultiSyncWebTest {
         fa.lists["mix"] = (1..10).map { fa.song(it) }.toMutableList()
         fc.lists["cmix"] = mutableListOf(fc.song(11))
         fd.lists["dmix"] = ArrayList()
-        Providers.testDoubles = listOf(fa, fb, fc, fd)
+        Providers.testDoubles = listOf(fa, fb, fc, fd, fs)
         env = ServerEnv(tmp.newFolder("data"), Strings(emptyMap()), "http://127.0.0.1")
         runner = Runner(env)
         server = Web(env, runner, Auth(env), "sekret", "test").start(0)
@@ -235,6 +236,33 @@ class MultiSyncWebTest {
         post("/multi/${g.id}/schedule", "name=Road+trip&every=360&at=07%3A00&paused=on")
         assertEquals("Road trip", group().name)
         assertTrue(Nway.jobsOf(env.store.data, g.id).all { Timing.interval(it) == 360 && !it.enabled })
+    }
+
+    @Test fun allMainMakesEveryTargetTwoWay() {
+        val g = createFromForm()
+        val page = get("/multi/${g.id}").body()
+        assertTrue(page, page.contains("action=\"/multi/${g.id}/allmain\"") && page.contains("nway_all_main_desc"))
+        val res = post("/multi/${g.id}/allmain", "")
+        assertTrue(res.location(), res.location().contains("ok="))
+        assertTrue(members().drop(1).all { NwayEdit.modeOf(it) == NwayEdit.Mode.TWO_WAY })
+    }
+
+    @Test fun synologyAsATargetNeedsTheAcknowledgment() {
+        val g = createFromForm()
+        fs.lists["pl"] = ArrayList()
+        assertTrue(get("/multi/${g.id}/add?service=synology").body().contains("name=\"synologyAck\" required"))
+        assertTrue(get("/multi/${g.id}/add?service=fd").body().let { !it.contains("synologyAck") })
+        assertTrue(get("/multi/new?src=fa").body().contains("name=\"synologyAck\""))
+        val no = post("/multi/${g.id}/add", "service=synology&playlist=pl&way=keep")
+        assertTrue(no.location(), no.location().contains("err="))
+        assertFalse(members().any { it.playlist.provider == "synology" })
+        val yes = post("/multi/${g.id}/add", "service=synology&playlist=pl&way=keep&synologyAck=on")
+        assertTrue(yes.location(), yes.location().contains("ok="))
+        assertTrue(members().any { it.playlist.provider == "synology" })
+        val before = env.store.data.groups.size
+        val form = "src=fa&srcPlaylist=mix&name=Two&target=synology&pl.synology=pl&way.synology=keep&every=1440&at=09%3A00"
+        assertTrue(post("/multi", form).location().contains("err="))
+        assertEquals(before, env.store.data.groups.size)
     }
 
     @Test fun aTargetIsAddedAndRemovedWithAConfirmation() {

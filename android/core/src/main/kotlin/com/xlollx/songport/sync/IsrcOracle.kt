@@ -59,6 +59,8 @@ object IsrcOracle {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Found>?) = size > 5_000
     }
     @Volatile private var failures = 0
+    /** Questions sent to Deezer so far (not the answers remembered): what [enrichAll]'s limit counts. */
+    private val sent = java.util.concurrent.atomic.AtomicInteger()
     @Volatile private var restUntil = 0L
 
     private fun key(t: Track): String = (Matcher.searchArtist(t.artists.firstOrNull() ?: "") + "|" + Matcher.searchTitle(t.title)).lowercase()
@@ -83,6 +85,7 @@ object IsrcOracle {
             if (now() - at < ttl) { synchronized(memory) { memory[k] = found }; return found.takeIf { it.isrc.isNotEmpty() } }
         }
         if (resting) return null
+        sent.incrementAndGet()
         val found = try {
             lookup(t) ?: NONE
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -106,7 +109,27 @@ object IsrcOracle {
      */
     suspend fun enrich(env: Env, t: Track): Track {
         if (t.isrc != null || t.kind.isNotEmpty()) return t
-        val f = details(env, t) ?: return t
+        return applied(t, details(env, t))
+    }
+
+    /**
+     * [enrich] from what this device already asked, however long ago, and never a request: for the
+     * lists made after the runs ("Missing on my server", its exports, Lidarr's), so an entry whose
+     * run did not keep the catalogue's answer (a run stopped half way, an entry first seen before
+     * the lookups existed) still gets the ISRC, album and length a later run found.
+     */
+    fun cached(env: Env, t: Track): Track {
+        if (t.isrc != null || t.kind.isNotEmpty() || t.title.isBlank()) return t
+        val k = key(t)
+        val f = synchronized(memory) { memory[k] } ?: env.keyValues(PREFS)[k]?.let { saved ->
+            val parts = saved.split('|', limit = 4)
+            Found(parts[0], parts.getOrNull(3).orEmpty(), parts.getOrNull(2)?.toLongOrNull() ?: 0)
+        }
+        return applied(t, f?.takeIf { it.isrc.isNotEmpty() })
+    }
+
+    private fun applied(t: Track, f: Found?): Track {
+        if (f == null) return t
         if (t.durationMs > 0 && f.durationMs > 0 && !Matcher.closeLength(t.durationMs, f.durationMs)) return t
         return t.copy(
             isrc = f.isrc, isrcDerived = true,
@@ -117,24 +140,29 @@ object IsrcOracle {
 
     /**
      * [tracks] each through [enrich], in order, with one line in the log of what it gave. Stops
-     * asking (the rest as they are) when Deezer stops answering. Never throws but for cancellation.
+     * asking (the rest as they are) when Deezer stops answering, or after [limit] new questions (what
+     * is remembered costs none): the rest wait for the next runs. Never throws but for cancellation.
      */
-    suspend fun enrichAll(env: Env, tracks: List<Track>, onProgress: (done: Int, total: Int) -> Unit = { _, _ -> }): List<Track> {
+    suspend fun enrichAll(env: Env, tracks: List<Track>, limit: Int = Int.MAX_VALUE, onProgress: (done: Int, total: Int) -> Unit = { _, _ -> }): List<Track> {
         val asked = tracks.count { it.isrc == null && it.kind.isEmpty() && it.title.isNotBlank() }
         if (asked == 0) return tracks
         var done = 0
         var gained = 0
         var stopped = false
+        var capped = 0
+        val start = sent.get()
         val out = tracks.map { t ->
             if (t.isrc != null || t.kind.isNotEmpty() || t.title.isBlank() || stopped) return@map t
             if (resting) { stopped = true; return@map t }
+            if (sent.get() - start >= limit) { capped++; return@map t }
             onProgress(done++, asked)
             val e = try { enrich(env, t) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { t }
             if (e.isrcDerived) gained++
             e
         }
         env.log("isrc", "$gained of $asked tracks without an ISRC got one from Deezer's catalogue" +
-            if (stopped) " (Deezer not answering: the others match by name, as before)" else "")
+            (if (stopped) " (Deezer not answering: the others match by name, as before)" else "") +
+            if (capped > 0) " ($capped left for the next runs)" else "")
         return out
     }
 

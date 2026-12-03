@@ -183,6 +183,31 @@ class MetadataEnrichmentTest {
         assertTrue(Matcher.score(src.copy(durationMs = 0), remix.copy(durationMs = 0)) < 0.5)
     }
 
+    // ------------------------------------------------------------------ what is not asked
+
+    /** A library's files to the server that finds them by path, and one server to another: nothing goes to Deezer before matching. */
+    @Test fun localFilesToAPathServerAndServerToServerAskNothing() {
+        val pathServer = object : MemoryService("jellyfin") { override val matchesByPath: Boolean get() = true }
+        val files = MemoryService("itunes")
+        files.lists["p"] = mutableListOf(song.copy(path = "/Users/me/Music/M83/Hurry Up/Midnight City.mp3"))
+        sync(files, pathServer)
+        val server = MemoryService("subsonic")
+        server.lists["p"] = mutableListOf(song)
+        sync(server, MemoryService("jellyfin"))
+        assertTrue(hits.toString(), hits.none { it.startsWith("/deezer") })
+    }
+
+    /** A run asks at most so many new questions; what is remembered costs none, the rest wait for the next runs. */
+    @Test fun aRunsLookupsAreCapped() = runBlocking {
+        val many = (1..5).map { song.copy(id = "s$it", title = "Song $it") }
+        IsrcOracle.enrichAll(env, many, limit = 2)
+        assertEquals(2, hits.count { it == "/deezer/search" })
+        assertTrue(env.logs.toString(), env.logs.any { it.contains("[isrc]") && it.contains("3 left for the next runs") })
+        hits.clear()
+        IsrcOracle.enrichAll(env, many, limit = 2)
+        assertEquals(2, hits.count { it == "/deezer/search" })
+    }
+
     // ------------------------------------------------------------------ when the catalogue fails
 
     @Test fun aCatalogueThatDoesNotAnswerLeavesTheSyncAsItWas() {
@@ -277,5 +302,89 @@ class MetadataEnrichmentTest {
         // The band was never asked by half its name.
         assertTrue(asked.toString(), asked.none { it.contains("Of Mice") && !it.contains("Men") })
         assertFalse(asked.toString(), asked.any { it.trim('"') == "Nick Cave" })
+    }
+
+    // ------------------------------------------------------------------ 3/12: what later runs found reaches the list
+
+    /** The list as the 2.3 test build's CSV had it: entries first seen before the lookups, no ISRC, no MusicBrainz id. */
+    private fun oldEntries(vararg tracks: Track) {
+        env.store.upsertJob(SyncJob(id = "old", name = "Liked songs", source = PlaylistRef("ytm", "liked", "Liked"), target = PlaylistRef("jellyfin", "t", "t")))
+        env.store.addReport(SyncReport(id = "rold", jobId = "old", jobName = "Liked songs", startedEpoch = 1, durationMs = 1, sourceCount = tracks.size, unmatchedTracks = tracks.toList()))
+        Wanted.refresh(env.store)
+    }
+
+    @Test fun anEntryFirstSeenBeforeTheLookupsGetsWhatALaterRunFound() {
+        oldEntries(Track(id = "s1", title = "Midnight City", artists = listOf("M83")))
+        val before = Wanted.list(env.store.data).single()
+        assertNull(before.isrc)
+        // A later run asked both (and stopped before its report): the answers are on the device.
+        runBlocking { IsrcOracle.enrich(env, song.copy(durationMs = 0)); MusicBrainz.recordings(env, "FRZ121100001") }
+        val w = Wanted.list(env).single()
+        assertEquals("FRZ121100001", w.isrc)
+        assertTrue(w.isrcDerived)
+        assertEquals("Hurry Up, We're Dreaming", w.album)
+        assertEquals(244_000L, w.durationMs)
+        assertEquals(rec, w.recordingMbid)
+        assertEquals(listOf(m83), w.artistMbids)
+        // The same entry: its first sighting and its tick stay its own.
+        assertEquals(before.id, w.id)
+        assertEquals(before.firstSeen, w.firstSeen)
+        val csv = Wanted.Format.CSV.encode(listOf(w))
+        assertTrue(csv, csv.contains("FRZ121100001") && csv.contains(rec) && csv.contains("Hurry Up"))
+        assertEquals(1, Wanted.mark(env.store, listOf(w.id), true))
+        assertTrue(Wanted.list(env).isEmpty())
+    }
+
+    @Test fun aRunToTheServerLooksUpTheOldEntriesToo() {
+        oldEntries(Track(id = "s1", title = "Midnight City", artists = listOf("M83")))
+        runBlocking { IsrcOracle.enrich(env, song.copy(durationMs = 0)) }
+        assertNull(MusicBrainz.known(env, "FRZ121100001"))
+        // Another sync to the server, with nothing missing of its own.
+        val own = Track(id = "x1", title = "Wait", artists = listOf("M83"), durationMs = 342_000, isrc = "FRZ121100002")
+        val src = MemoryService("msrc").apply { lists["p"] = mutableListOf(own) }
+        val dst = MemoryService("subsonic").apply { catalogue += own.copy(id = "d1") }
+        assertNull(sync(src, dst).error)
+        assertTrue(hits.toString(), "/ws/2/isrc/FRZ121100001" in hits)
+        assertEquals(listOf(m83), Wanted.list(env).single().artistMbids)
+    }
+
+    private val solar = "aaaaaaaa-0000-0000-0000-000000000011"
+    private val cbl = "aaaaaaaa-0000-0000-0000-000000000012"
+
+    /** The list of the 3/12 CSV (no ISRC, no MusicBrainz id anywhere) gives Lidarr its artists by name, and never an empty file. */
+    @Test fun aListWithoutIsrcsGivesLidarrItsArtistsByName() = runBlocking {
+        musicBrainz = { path, query ->
+            when {
+                path != "/ws/2/artist" -> 404 to "{}"
+                query.contains("Solar Fields") -> 200 to """{"artists":[{"id":"$solar","name":"Solar Fields","score":100}]}"""
+                query.contains("Carbon Based Lifeforms") -> 200 to """{"artists":[{"id":"$cbl","name":"Carbon Based Lifeforms","score":100}]}"""
+                else -> 200 to """{"artists":[]}"""
+            }
+        }
+        oldEntries(
+            Track(id = "1", title = "Monolith", artists = listOf("Solar Fields"), album = "Movements"),
+            Track(id = "2", title = "Sundown", artists = listOf("Carbon Based Lifeforms")),
+            Track(id = "3", title = "Interloper", artists = listOf("Carbon Based Lifeforms")),
+            Track(id = "4", title = "Nobody", artists = listOf("Nobody Knows Me")),
+        )
+        val wants = Wanted.list(env)
+        assertTrue(wants.all { it.isrc == null && it.artistMbids.isEmpty() })
+        val out = Wanted.Format.LIDARR.export(env, wants)
+        val ids = kotlinx.serialization.json.Json.parseToJsonElement(out.text).let { it as kotlinx.serialization.json.JsonArray }
+            .map { it.jsonObject["MusicBrainzId"]!!.jsonPrimitive.content }
+        assertEquals("by artist, as the list", listOf(cbl, solar), ids)
+        assertEquals(1, out.leftOut)
+        // Remembered: the folder's list has them with no request.
+        val asked = hits.size
+        assertEquals(listOf(cbl, solar), Wanted.lidarrKnown(env, wants).json.map { it.jsonObject["MusicBrainzId"]!!.jsonPrimitive.content })
+        assertEquals(asked, hits.size)
+    }
+
+    @Test fun aMusicBrainzThatDoesNotAnswerGivesAnEmptyListNotAnEmptyFile() = runBlocking {
+        musicBrainz = { _, _ -> 503 to "busy" }
+        oldEntries(Track(id = "1", title = "Monolith", artists = listOf("Solar Fields")), Track(id = "2", title = "Sundown", artists = listOf("Carbon Based Lifeforms")))
+        val out = Wanted.Format.LIDARR.export(env, Wanted.list(env))
+        assertEquals("[]", out.text)
+        assertEquals(2, out.leftOut)
     }
 }

@@ -133,7 +133,7 @@
     <string name="report_issue">在 GitHub 上报告</string>
     <string name="provider_note_youtube">官方 YouTube Data API。每日配额有限：大型同步可能需要好几天。</string>
     <string name="provider_note_tidal">TIDAL 歌单。</string>
-    <string name="provider_note_deezer">Deezer 播放列表和收藏（测试版），需要你已有的 Deezer 开发者应用：Deezer 已不再接受新的应用。</string>
+    <string name="provider_note_deezer">Deezer 播放列表和收藏（预览版），需要你已有的 Deezer 开发者应用：Deezer 已不再接受新的应用。</string>
 
     <string name="log_empty">尚未运行过任何同步。</string>
     <string name="log_unmatched_title">目标中未找到的歌曲</string>
@@ -539,8 +539,8 @@
     <string name="share_invalid">分享的文本中没有可识别的歌单链接。</string>
     <string name="setlist_imported">已导入演出曲目单：%1$d 首歌曲。请选择在哪里创建歌单。</string>
     <string name="read_only">只读</string>
-    <string name="beta">测试版</string>
-    <string name="beta_note">测试版连接器：可以正常使用，但使用经验少于其他连接器。如果出现问题，请报告给我们。</string>
+    <string name="beta">预览版</string>
+    <string name="beta_note">预览版连接器：可以正常使用，但使用经验少于其他连接器。如果出现问题，请报告给我们。</string>
     <string name="provider_note_subsonic">你自己的音乐服务器：Navidrome、Airsonic、Gonic、LMS、Funkwhale 以及任何支持 Subsonic API 的服务器。无需注册，没有配额。加星标的歌曲视为喜欢的歌曲。</string>
     <string name="provider_note_jellyfin">你的 Jellyfin 服务器。无需注册，没有配额。收藏视为喜欢的歌曲。</string>
     <string name="provider_note_plex">你的 Plex Media Server，需使用你的 X-Plex-Token。可以在服务器上读取、创建和更新音乐歌单。</string>
@@ -922,6 +922,16 @@
         <item quantity="one">你的播放列表中有 %1$d 首曲目已无法播放。点按即可替换。</item>
         <item quantity="other">你的播放列表中有 %1$d 首曲目已无法播放。点按即可替换。</item>
     </plurals>
+    <string name="notif_wanted_title">你的服务器缺少新歌曲</string>
+    <plurals name="notif_wanted_text">
+        <item quantity="one">%2$s 缺少 %1$d 首新歌曲。点按查看。</item>
+        <item quantity="other">%2$s 缺少 %1$d 首新歌曲。点按查看。</item>
+    </plurals>
+    <string name="tools_wanted_only_sync">仅限：%1$s</string>
+    <string name="tools_wanted_all_syncs">所有同步</string>
+    <string name="review_open_wanted">在“我的服务器缺少”中打开这 %1$d 首</string>
+    <string name="settings_notify_wanted">我的服务器缺少的新歌曲</string>
+    <string name="settings_notify_wanted_desc">当计划同步向“我的服务器缺少”列表添加新歌曲时。需要上方的通知。</string>
     <string name="services_group_streaming">流媒体</string>
     <string name="services_group_servers">你的服务器</string>
     <string name="services_group_other">其他</string>
@@ -1188,7 +1198,7 @@
     <string name="help_enabled_body">关闭后计划会暂停，“全部同步”、小组件和快捷设置图块也会跳过这个同步。你仍可以用 ▶ 立即运行 手动运行。</string>
     <string name="help_strictness_body">Trackhop 自行添加歌曲前需要有多大把握。“严格”自动添加的更少、询问你的更多；“宽松”添加得更多，但选错版本的风险也更高。</string>
     <string name="help_strictness_example">对于全是混音的歌单，“严格”可以避免选中电台版。</string>
-    <string name="help_explicit_body">当服务标明歌曲是否为显式版本时，Trackhop 会优先选择你指定的版本。这是偏好而不是过滤：如果只有另一个版本，就会使用那个版本。</string>
+    <string name="help_explicit_body">当服务标明歌曲是否为显式版本时，Trackhop 会优先选择你指定的版本。这是偏好而不是过滤：如果只有另一个版本，就会使用那个版本。若要作为过滤，请打开“仅此版本”：另一个版本永远不会被添加，目标中只有该版本的歌曲会被跳过并在报告中列出。</string>
     <string name="help_same_album_body">强烈优先选择与来源相同的专辑。当单曲或合辑版本不合适时开启。</string>
     <string name="help_same_album_example">现场专辑中的歌曲会保持现场版，不会换成录音室单曲。</string>
     <string name="help_preview_body">在不做任何更改的情况下，显示一次运行会做什么。为此它会在目标中搜索每首缺少的歌曲，所以可能需要一些时间，在 YouTube 上还会消耗配额。“已忽略”是你选择忽略的歌曲数。</string>
@@ -1213,7 +1223,7 @@
     <string name="help_connectors_title">连接器</string>
     <string name="help_connectors_body">一个连接器就是某个服务上的一个账号。添加两个 Spotify 连接器即可在两个 Spotify 账号之间同步；名称只是卡片的标签。</string>
     <string name="help_tags_title">标记</string>
-    <string name="help_tags_body">只读：该服务只能作为来源。测试版：可以使用，但用得比较少。需要设置：请先创建你的密钥。</string>
+    <string name="help_tags_body">只读：该服务只能作为来源。预览版：可以使用，但用得比较少。需要设置：请先创建你的密钥。</string>
     <string name="help_disconnect_body">从这部手机上删除登录信息。使用这个账号的同步在你重新连接前都会失败；如果只想暂停同步，请停用它。</string>
     <string name="help_remove_account_body">断开连接并移除卡片。只要还有同步在使用这个账号就无法操作：请先删除或编辑那些同步。</string>
     <string name="help_test_body">分别检查登录、读取歌单和一次示例搜索，每项一次调用。如果有失败，报告问题时请附上这个结果。</string>
@@ -1273,7 +1283,7 @@
     <string name="howto_accounts_title">账号与你自己的密钥</string>
     <string name="howto_accounts_summary">连接器、接入途径、密钥与安全。</string>
     <string name="howto_accounts_body"># 连接器\n一个连接器就是某个服务上的一个账号。在服务允许的情况下可以添加多个，例如两个 Spotify 账号，各有自己的名称。 同一服务的两个账号之间（例如两个 Spotify 或两个 YouTube Music 账号），歌曲会直接复制，无需搜索。\n# 接入途径\n有些服务可以通过两种方式接入。快捷途径：在服务自己的页面登录，无需创建任何东西，但网站改版时可能失效。官方途径：使用以你名义创建的免费密钥调用服务的 API；更稳定，设置只需几分钟。\n# 清除并重新开始\n网站可能记住之前的登录（例如 Google），并直接带你回到那个账号。⋮ › 清除并重新开始 会退出登录并清除 Trackhop 为该网站保存的数据；然后重新连接即可。你在该服务上的账号不受影响。</string>
-    <string name="howto_accounts_full">此版本内置了 Spotify、YouTube Music、Amazon Music、Apple Music 和 Deezer 的快捷途径，以及使用你账号的 SoundCloud。Deezer (web) 处于 Alpha 测试阶段，SoundCloud 处于 Beta 测试阶段。</string>
+    <string name="howto_accounts_full">此版本内置了 Spotify、YouTube Music、Amazon Music、Apple Music 和 Deezer 的快捷途径，以及使用你账号的 SoundCloud。Deezer (web) 处于实验阶段，SoundCloud 处于预览阶段。</string>
     <string name="howto_accounts_body2"># 你自己的密钥\nTrackhop 不自带密钥。设置向导会带你走一遍服务的开发者页面：把重定向 URI 原样复制到那里，然后把 Client ID（如有要求，还有 secret）粘贴到这里。\n• Spotify 只允许 Premium 账号创建密钥。\n• Apple 的开发者令牌最长六个月就会过期：请在“设置 › 高级 › 服务密钥”中粘贴新的令牌。\n• 在 YouTube 的官方途径中，每日配额只属于你，以单位计算。\n你自己的服务器（Jellyfin、Plex、Navidrome 等）需要地址、用户名，以及密码或令牌。\nLast.fm：只用用户名即可读取喜爱的歌曲；如要标记喜爱，请同时填写密码（只用一次，不会保存）。如果此版本没有自带的 Last.fm 密钥，登录时会要求填写你的 API key 和 Shared secret，并提供创建链接。\n# 账号安全\n密码在服务自己的页面上输入，绝不在 Trackhop 中输入。例外是你自己的服务器和 Last.fm，Trackhop 只在登录时使用它们的密码。令牌加密保存在手机上，Trackhop 没有服务器。“测试连接”可以检查一个连接器；“断开连接”会删除它的登录信息，“移除此账号”还会移除卡片。“设置 › 高级 › 显示开发者工具 › 显示连接”会列出应用联系过的所有主机。</string>
     <string name="howto_plugins_title">插件</string>
     <string name="howto_plugins_summary">其他应用如何添加服务。</string>
@@ -1313,11 +1323,11 @@
     <string name="tour_save">点按“保存”会打开预览：在任何改动发生之前，它会显示将要变化的内容，并询问不确定的匹配。</string>
     <string name="tour_results">运行后，卡片会显示数字，“未找到”之类的标签会带你去需要查看的地方。更多内容见“设置 › 使用说明”。</string>
     <string name="plugins_where">插件由各自的作者发布，而不是由本应用提供：在 GitHub 上它们带有主题“trackhop-plugin”。</string>
-    <string name="provider_note_deezer_bridge">在 Deezer 自己的页面上登录：无需创建开发者应用（Deezer 已不再注册新应用）。使用网页播放器的会话：这不是官方途径，违反 Deezer 的条款，可能随时失效。Alpha 测试版。使用你自己应用 ID 的官方途径仍以“Deezer”提供。</string>
-    <string name="provider_note_liveone">LiveOne 没有公开 API：在 LiveOne 自己的页面登录后，Trackhop 使用网页播放器的会话。这不是官方途径，违反 LiveOne 的条款，可能随时失效。Beta 版。免费账户同步其预设，显示为喜欢的歌曲（只添加，不删除）；自己的歌单需要付费方案。如果用 Google 登录无法完成，请在电脑上复制 www.liveone.com 本地存储中的 slackerUser 条目，然后使用“粘贴”。</string>
-    <string name="provider_note_soundcloud_account">在 SoundCloud 自己的页面上登录：你的歌单和喜欢的曲目可作为来源和目标。使用网页应用的会话：这不是官方接口，违反 SoundCloud 的条款，可能随时失效。Beta 测试版。SoundCloud 上很少有曲目带 ISRC，因此匹配依据标题、艺人和时长。</string>
-    <string name="alpha">Alpha 测试版</string>
-    <string name="alpha_note">Alpha 测试版：尚未在真实账号上测试。请先用测试歌单试用，并报告遇到的问题。</string>
+    <string name="provider_note_deezer_bridge">在 Deezer 自己的页面上登录：无需创建开发者应用（Deezer 已不再注册新应用）。使用网页播放器的会话：这不是官方途径，违反 Deezer 的条款，可能随时失效。使用你自己应用 ID 的官方途径仍以“Deezer”提供。</string>
+    <string name="provider_note_liveone">LiveOne 没有公开 API：在 LiveOne 自己的页面登录后，Trackhop 使用网页播放器的会话。这不是官方途径，违反 LiveOne 的条款，可能随时失效。免费账户同步其预设，显示为喜欢的歌曲（只添加，不删除）；自己的歌单需要付费方案。如果用 Google 登录无法完成，请在电脑上复制 www.liveone.com 本地存储中的 slackerUser 条目，然后使用“粘贴”。</string>
+    <string name="provider_note_soundcloud_account">在 SoundCloud 自己的页面上登录：你的歌单和喜欢的曲目可作为来源和目标。使用网页应用的会话：这不是官方接口，违反 SoundCloud 的条款，可能随时失效。预览版。SoundCloud 上很少有曲目带 ISRC，因此匹配依据标题、艺人和时长。</string>
+    <string name="alpha">实验性</string>
+    <string name="alpha_note">实验性：尚未在真实账号上测试。请先用测试歌单试用，并报告遇到的问题。</string>
     <string name="editor_mirror_liked_warning">同步到“喜欢的歌曲”会取消喜欢那里所有不在来源中的歌曲。</string>
     <string name="preview_unlike">%1$d 首待取消喜欢</string>
     <string name="preview_unlike_warning">这将取消“喜欢的歌曲”%2$d 首中 %1$d 首的喜欢。请确认来源确实只有这么少：服务返回的列表不完整时看起来完全一样。除非勾选下面的方框，否则本次运行只添加歌曲，并保留这些歌曲的喜欢。</string>
@@ -1471,6 +1481,17 @@
     <string name="provider_note_koel">你自己的 Koel 服务器，通过它支持的 Subsonic API 连接。无需注册，没有配额。收藏的歌曲视为喜欢的歌曲。新功能：尚未在很多服务器上试用。</string>
     <string name="login_hint_koel">输入你的 Koel 服务器地址（即在浏览器中打开的地址，例如 https://koel.example.com）。用户名填你的 Koel 邮箱；API 密钥填 Koel 个人资料（个人资料 › Subsonic）里的 Subsonic API 密钥，不是 Koel 密码。密钥不会原样发送：每次请求都使用加盐哈希。</string>
     <string name="koel_signin_refused">Koel 拒绝了登录。用户名请填你的 Koel 邮箱，密钥请填 Koel 个人资料（个人资料 › Subsonic）里的 Subsonic API 密钥，不是 Koel 密码。</string>
+    <string name="experimental">实验性</string>
+    <string name="experimental_note">实验性连接器：它使用 Synology 未公开文档的接口，因此未必能在每台 NAS 或每个 DSM 版本上使用，写入播放列表尤其如此。请先用测试播放列表试一试，并告诉我们结果。</string>
+    <string name="provider_note_synology">通过 Audio Station 连接你的 Synology NAS：可读取和写入播放列表。实验性：Audio Station 的网页接口 Synology 并未公开文档。无需注册，没有配额。</string>
+    <string name="login_hint_synology">请输入 NAS 的地址和 DSM 端口（例如 https://nas.example.com:5001，在家里则是 http://192.168.1.20:5000），然后输入 DSM 用户名和密码。需要已安装 Audio Station，且该账户有权使用。如果启用了两步验证，请为此账户关闭，或使用专用账户。</string>
+    <string name="synology_err_credentials">Synology 拒绝了登录：DSM 用户名或密码错误。</string>
+    <string name="synology_err_account">Synology 拒绝了该账户：已被停用或没有权限。请在 DSM（控制面板 › 用户账号）中检查。</string>
+    <string name="synology_err_otp">此账户启用了两步验证，Trackhop 无法回应。请为此账户关闭两步验证，或使用未启用两步验证的专用账户。</string>
+    <string name="synology_err_blocked">Synology 阻止了此次登录（地址或应用不被允许）。请检查 DSM 的安全设置和自动封锁列表。</string>
+    <string name="synology_err_session">DSM 结束了会话，重新登录也失败了。请确认该账户可以使用 Audio Station（控制面板 › 应用程序权限），然后重试。</string>
+    <string name="synology_err_api">Audio Station 没有响应。请确认 NAS 上已安装并运行 Audio Station，且此账户可以使用（控制面板 › 应用程序权限）。</string>
+    <string name="synology_write_failed">Audio Station 没有接受对播放列表的更改。写入播放列表属于实验性功能，可能无法在你的 DSM 版本上使用；播放列表保持原样。你仍可把 Synology 用作来源。</string>
     <string name="editor_follows">源歌单会自动更新（daylist、Blend、Discover Weekly）</string>
     <string name="editor_follows_desc">当源歌单会自己换成新版本时开启，例如 daylist、Blend 或 Discover Weekly：即使几乎所有歌曲都变了，目标每次都会变成这个新版本，无需确认。</string>
     <string name="timing_every_hours">每 %1$d 小时</string>
@@ -1485,7 +1506,7 @@
     <string name="provider_note_anghami">Anghami 的公开歌单，只读且无需登录：把歌单链接（play.anghami.com/playlist/…）粘贴为同步的来源。这不是官方接口：网站变化时可能失效。</string>
     <string name="anghami_not_public">这个 Anghami 歌单是私密的或不存在：只支持公开链接</string>
     <string name="anghami_changed">Anghami 改了网站，Trackhop 需要更新</string>
-    <string name="provider_note_anghami_web">Anghami 没有公开 API：在 Anghami 自己的页面登录后，Trackhop 使用网页播放器的会话。这不是官方途径，违反 Anghami 的条款，可能随时失效。Beta 版。读写你自己的歌单和喜欢的歌曲。如果登录无法完成，请在电脑上复制 play.anghami.com 的一个 gateway.php 请求地址（包含 sid=…），然后使用“粘贴”。</string>
+    <string name="provider_note_anghami_web">Anghami 没有公开 API：在 Anghami 自己的页面登录后，Trackhop 使用网页播放器的会话。这不是官方途径，违反 Anghami 的条款，可能随时失效。预览版。读写你自己的歌单和喜欢的歌曲。如果登录无法完成，请在电脑上复制 play.anghami.com 的一个 gateway.php 请求地址（包含 sid=…），然后使用“粘贴”。</string>
     <string name="whats_new_18_schedule_title">随心安排同步时间</string>
     <string name="whats_new_18_schedule_body">每小时、每 6 小时、每天、每周或你选的日子，在你定的时间。</string>
     <string name="whats_new_18_daylist_title">会自己变化的歌单</string>
@@ -1531,6 +1552,20 @@
     <string name="charts_deezer_name">Deezer · %1$s</string>
     <string name="charts_unknown">此排行榜已不可用。</string>
     <string name="charts_unavailable">%1$s 未返回排行榜（%2$d）：请稍后再试。</string>
+    <string name="charts_spotify_name">Spotify · %1$s</string>
+    <string name="charts_spotify_title">Spotify 排行榜</string>
+    <string name="charts_spotify_hint">用你的 Spotify（网页）登录读取 Spotify 的排行榜（热门歌曲、病毒式传播、城市）。歌曲保留 Spotify 自己的 ID，因此同步到 Spotify 是精确的。</string>
+    <string name="charts_spotify_no_account">连接 Spotify（网页）账号以添加 Spotify 排行榜。</string>
+    <string name="charts_spotify_country">国家/地区</string>
+    <string name="charts_spotify_global">全球</string>
+    <string name="charts_spotify_switch">开启 Spotify 排行榜</string>
+    <string name="charts_spotify_off">关闭</string>
+    <string name="charts_spotify_terms_title">charts.spotify.com 的条款</string>
+    <string name="charts_spotify_terms_body">Spotify 的排行榜网站通过你的 Spotify（网页）登录读取。如果你的账号尚未使用过它，Trackhop 需要以你的名义接受 charts.spotify.com 的使用条款。未经你在此同意，不会接受任何内容。</string>
+    <string name="charts_spotify_terms_accept">接受条款并开启</string>
+    <string name="charts_spotify_terms_decline">暂不</string>
+    <string name="charts_spotify_needs_terms">Spotify 排行榜需要先接受 charts.spotify.com 的条款：请在“服务”的“排行榜”中开启。</string>
+    <string name="charts_spotify_unavailable">Spotify 排行榜需要已连接的 Spotify（网页）账号。</string>
     <string name="whats_new_110_charts_title">排行榜作为来源</string>
     <string name="whats_new_110_charts_body">让你的歌单跟上任意国家/地区的 Apple Music Top 100 或 Deezer 排行榜：在新同步中选择“排行榜”作为来源。</string>
     <string name="settings_automation">自动化（Tasker、MacroDroid…）</string>
@@ -1548,7 +1583,7 @@
     <string name="capture_site_open">打开</string>
     <string name="capture_unlocked">已解锁抓取工具：开发者选项 › 抓取网站流量。</string>
     <string name="capture_already_unlocked">抓取工具已解锁。</string>
-    <string name="provider_note_qobuz_web">Qobuz 只向合作伙伴开放 API：在 Qobuz 自己的页面登录后，Trackhop 使用网页播放器的会话。这不是官方途径，违反 Qobuz 的条款，可能随时失效。Beta 版。读写你自己的歌单和收藏的曲目（作为喜欢的歌曲），并按 ISRC 搜索。如果登录无法完成，请在电脑的开发者工具中复制一个发往 www.qobuz.com/api.json 的请求（复制为 cURL，包含 X-User-Auth-Token），然后使用“粘贴”。</string>
+    <string name="provider_note_qobuz_web">Qobuz 只向合作伙伴开放 API：在 Qobuz 自己的页面登录后，Trackhop 使用网页播放器的会话。这不是官方途径，违反 Qobuz 的条款，可能随时失效。读写你自己的歌单和收藏的曲目（作为喜欢的歌曲），并按 ISRC 搜索。如果登录无法完成，请在电脑的开发者工具中复制一个发往 www.qobuz.com/api.json 的请求（复制为 cURL，包含 X-User-Auth-Token），然后使用“粘贴”。</string>
     <string name="whats_new_111_qobuz_title">Qobuz</string>
     <string name="whats_new_111_qobuz_body">登录 Qobuz（也可用 Google），将歌单和收藏的曲目与任何其他服务同步。通过 Qobuz 自己的网页播放器，无需开发者密钥。</string>
     <string name="note_slow_ordered_adds">%1$s 会逐首保存喜欢的歌曲以保持顺序：添加 %2$d 首歌曲大约需要 %3$d 分钟。这是正常的，只有首次大量同步才会这么慢，可以让 Trackhop 在后台运行。</string>
@@ -2140,6 +2175,11 @@
     <string name="tools_wanted_from">来自 %1$s · 自 %2$s 起</string>
     <string name="tools_wanted_no_album">无专辑</string>
     <string name="tools_wanted_export">导出列表</string>
+    <string name="wanted_buy">在哪里购买</string>
+    <string name="wanted_buy_bandcamp">在 Bandcamp 购买</string>
+    <string name="wanted_buy_qobuz">在 Qobuz 购买</string>
+    <string name="wanted_folder_pointer">将此列表发送到服务器上的文件夹</string>
+    <string name="wanted_folder_pointer_desc">列表可按你想要的格式（CSV、M3U、文本、JSON、Lidarr）自动保存到你选择的文件夹，供 Lidarr 等工具读取。</string>
     <string name="tools_wanted_lidarr">Lidarr 列表</string>
     <string name="tools_wanted_lidarr_left_out">%1$d 位艺人未列入 Lidarr 列表:MusicBrainz 中没有其 ID。</string>
     <string name="discover_releases_title">新发行</string>
@@ -2561,7 +2601,17 @@
     <string name="provider_note_gaana">Gaana 的公开歌单，只读且无需登录：把歌单链接（gaana.com/playlist/…）粘贴为同步的来源。这不是官方接口：网站变化时可能失效。</string>
     <string name="gaana_not_public">这个 Gaana 歌单是私密的或不存在：只支持公开链接</string>
     <string name="gaana_changed">Gaana 改了网站，Trackhop 需要更新</string>
-    <string name="provider_note_gaana_web">Gaana 没有面向其他应用的接口：在 Gaana 自己的页面登录后，Trackhop 使用网站的会话。这不是官方途径，违反 Gaana 的条款，可能随时失效。Alpha 版。读写你自己的歌单和收藏的歌曲（作为喜欢的歌曲），并按 ISRC 匹配。如果登录无法完成，请在电脑的开发者工具中复制一个发往 api.gaana.com 的请求（复制为 cURL，地址中包含 token=），然后使用“粘贴”。</string>
+    <string name="tunefind_label">Tunefind（剧集、电影和游戏中的歌曲，非官方）</string>
+    <string name="provider_note_tunefind">剧集、季、单集、电影或游戏中出现的歌曲，只读且无需登录：粘贴页面链接（tunefind.com/show/…、/movie/…、/game/…）作为同步的来源。Tunefind 关联到 Spotify、Apple Music 等的歌曲会通过该确切链接找到。这不是官方接口：网站变化时可能失效。Trackhop 只会缓慢地读取你粘贴的页面。</string>
+    <string name="tunefind_not_public">此 Tunefind 页面不是公开的或不存在：请粘贴剧集、季、单集、电影或游戏的链接</string>
+    <string name="tunefind_blocked">Tunefind 拒绝了请求（机器人检查或请求频率限制）：请几分钟后重试</string>
+    <string name="tunefind_changed">Tunefind 更改了网站；Trackhop 需要更新</string>
+    <string name="tunefind_web_label">Tunefind（账号，非官方）</string>
+    <string name="provider_note_tunefind_web">在 Tunefind 自己的页面登录，Trackhop 会使用网站的会话。这不是官方途径，可能失效。实验性。只读：你收藏的歌曲以及你关注的作品的新歌曲，在每次定时同步时更新。</string>
+    <string name="tunefind_favourites">我在 Tunefind 收藏的歌曲</string>
+    <string name="tunefind_following">我关注的作品的新歌曲</string>
+    <string name="provider_note_gaana_web">Gaana 没有面向其他应用的接口：在 Gaana 自己的页面登录后，Trackhop 使用网站的会话。这不是官方途径，违反 Gaana 的条款，可能随时失效。实验性。读写你自己的歌单和收藏的歌曲（作为喜欢的歌曲），并按 ISRC 匹配。如果登录无法完成，请在电脑的开发者工具中复制一个发往 api.gaana.com 的请求（复制为 cURL，地址中包含 token=），然后使用“粘贴”。</string>
+    <string name="provider_note_audiomack_web">Audiomack 没有公开 API：在 Audiomack 自己的页面登录后，Trackhop 使用网站的会话。这不是官方途径，违反 Audiomack 的条款，可能随时失效。实验性。读写你自己的歌单和收藏（作为喜欢的歌曲）；不支持重新排序和重命名；按标题、艺人和时长匹配。会话结束后，请重新登录。</string>
     <string name="discard_changes_title">放弃更改？</string>
     <string name="discard_changes_body">你在这里输入的内容尚未保存。</string>
     <string name="discard_changes_discard">放弃</string>
@@ -3027,6 +3077,39 @@
     <string name="myrecords_notif_new">%1$s：有新货上架</string>
     <string name="myrecords_notif_new_text">Discogs 上 %1$s 起。点按查看。</string>
     <string name="myrecords_market_some">价格只显示前 %1$d 张唱片和设了提醒的唱片。</string>
+    <string name="myrecords_search_label">在 Discogs 上查找唱片</string>
+    <string name="myrecords_search_note">艺术家和标题，或条形码</string>
+    <string name="myrecords_search_go">搜索</string>
+    <string name="myrecords_search_none">Discogs 没有找到结果。</string>
+    <string name="myrecords_results_for">“%1$s”的结果</string>
+    <string name="myrecords_results_all">显示全部 %1$d 条结果</string>
+    <string name="myrecords_show_less">收起</string>
+    <string name="myrecords_add_want">加入心愿单</string>
+    <string name="myrecords_add_collection">加入收藏</string>
+    <string name="myrecords_have_want">在你的心愿单中</string>
+    <string name="myrecords_have_collection">在你的收藏中</string>
+    <string name="myrecords_bought">已购买：移到我的收藏</string>
+    <string name="myrecords_select">选择</string>
+    <string name="myrecords_select_done">完成</string>
+    <string name="myrecords_remove_collection_text">只会从你的 Discogs 收藏中移除所选的副本，同一张唱片的其他副本会保留。无法在此处撤销。</string>
+    <string name="myrecords_remove_wantlist_text">它们会从你的 Discogs 心愿单中移除，唱片仍留在 Discogs 上。</string>
+    <string name="myrecords_remove_more">…还有 %1$d 张</string>
+    <string name="myrecords_added_want">%1$s 已在你的心愿单中</string>
+    <string name="myrecords_added_collection">%1$s 已在你的收藏中</string>
+    <string name="myrecords_bought_done">%1$s 已移到你的收藏</string>
+    <string name="myrecords_write_failed">Discogs 拒绝了 %1$s（错误 %2$d）。请刷新列表后重试。</string>
+    <plurals name="myrecords_remove_n">
+        <item quantity="other">移除 %d 张</item>
+    </plurals>
+    <plurals name="myrecords_remove_collection_title">
+        <item quantity="other">从收藏中移除 %d 张唱片？</item>
+    </plurals>
+    <plurals name="myrecords_remove_wantlist_title">
+        <item quantity="other">从心愿单中移除 %d 张唱片？</item>
+    </plurals>
+    <plurals name="myrecords_removed">
+        <item quantity="other">已移除 %d 张</item>
+    </plurals>
     <string name="discogs_account_desc">你的个人令牌：收藏、心愿单和价格。</string>
     <string name="venues_tab">场地</string>
     <string name="venues_intro">关注你所在城市的场地，看看谁在那里演出，包括你还没关注的艺人。</string>
@@ -3200,6 +3283,8 @@
     <string name="bulk_was">原为：%1$s</string>
     <string name="bulk_undo">撤销</string>
     <string name="bulk_leave">保持不变</string>
+    <string name="bulk_options">顺序与匹配</string>
+    <string name="bulk_options_offered">所选 %2$d 个同步中有 %1$d 个支持此项。其他同步保持各自的设置。</string>
     <string name="bulk_on_all">全部开启</string>
     <string name="bulk_off_all">全部关闭</string>
     <string name="bulk_removals_leave">每个同步保持不变（镜像移除：%1$d，仅添加：%2$d）。</string>
@@ -3236,6 +3321,7 @@
     <string name="sched_no_name">未命名</string>
     <string name="sched_new">新建计划</string>
     <string name="sched_manage">管理</string>
+    <string name="sched_none">无</string>
     <string name="sched_edit_title">编辑计划</string>
     <string name="sched_name">名称（可选）</string>
     <string name="sched_name_hint">没有名称时，会按它的时间显示。</string>
@@ -3387,6 +3473,8 @@
     <string name="nway_choose_source">选择来源</string>
     <string name="nway_add_target">添加目标</string>
     <string name="nway_source_reaches">你在来源中的更改会同步到每个目标。</string>
+    <string name="nway_all_main">全部设为主要</string>
+    <string name="nway_all_main_desc">每个播放列表都是主要的：它的添加和删除会同步到其他所有列表。</string>
     <string name="nway_mode_exact_desc">始终与来源一致：这里多出的歌曲会被删除。</string>
     <string name="nway_mode_keep_desc">你在这里添加的歌曲只留在这里，不会同步到别处。</string>
     <string name="nway_mode_two_way_desc">你在这里添加或删除的内容会同步到来源和其他所有目标。</string>
@@ -3677,6 +3765,16 @@
     <string name="wanted_folder_stop">停止保存到此文件夹</string>
     <string name="wanted_send_server">发送到我的 Trackhop 服务器</string>
     <string name="wanted_send_server_desc">每次同步后,也把此清单发送到你的 Trackhop 服务器,由服务器保存到它自己的文件夹。</string>
+    <string name="wanted_folder_phone">保存到这台手机上的文件夹</string>
+    <string name="wanted_sent_server">已发送到你的 Trackhop 服务器：%1$d 首歌曲。服务器会把列表写入它的文件夹。</string>
+    <string name="wanted_sent_server_no_folder">已发送到你的 Trackhop 服务器：%1$d 首歌曲。要写入文件夹，请在服务器页面的 工具 › 我的服务器上缺少的歌曲 中选择一个文件夹。</string>
+    <string name="tools_wanted_lidarr_working">正在 MusicBrainz 上为 Lidarr 查找艺人：可能需要一分钟。即使离开此页面，文件也会保存。</string>
+    <string name="log_send_server">发送到我的服务器</string>
+    <string name="log_send_server_sending">正在发送…</string>
+    <string name="log_send_server_done">日志已发送到你的服务器。</string>
+    <string name="log_send_server_failed">无法发送日志：%1$s</string>
+    <string name="log_send_server_auto">同步失败后发送日志</string>
+    <string name="log_send_server_auto_desc">同步失败时，也把应用日志（已去除令牌和地址）发送到你的 Trackhop 服务器，服务器会保存几天。</string>
     <string name="wanted_folder_lost">无法再访问该文件夹:它已被删除,或 Trackhop 失去了访问权限。请重新选择。你的同步不受影响。</string>
     <string name="wanted_folder_foreign">已保留原样,这不是 Trackhop 创建的:%1$s。重命名或删除后即会写入。</string>
     <string name="wanted_folder_failed">无法把清单保存到文件夹:%1$s</string>
@@ -3741,4 +3839,174 @@
     <string name="server_why_refused">连接被拒绝</string>
     <string name="server_why_unknown">找不到地址</string>
     <string name="server_why_other">无法连接</string>
+    <string name="provider_note_osu">osu! 玩家的歌曲：收藏的谱面、最常玩的以及 Featured Artists，通过 osu! 官方 API 和你自己的 OAuth 应用读取。作为目标时，歌单会成为游戏文件夹中的收藏文件和谱面链接列表。不会下载任何内容。</string>
+    <string name="login_hint_osu">输入要读取其歌曲的 osu! 用户名（或用户 ID）。在 osu.ppy.sh → 设置 → OAuth 创建 OAuth 应用，并以 id:secret 的形式填入 Client ID 和 Client secret。</string>
+    <string name="login_osu_secret">Client ID:Client secret</string>
+    <string name="osu_login_invalid">osu! 不接受此 OAuth 应用。请以 id:secret 的形式填入 Client ID 和 Client secret。</string>
+    <string name="osu_user_not_found">找不到 osu! 用户 %1$s。</string>
+    <string name="osu_favourites">收藏的谱面</string>
+    <string name="osu_most_played">最常玩</string>
+    <string name="osu_featured_artists">Featured Artists</string>
+    <string name="games_folder_title">游戏文件夹</string>
+    <string name="games_folder_desc">为 osu! 和 Beat Saber 制作的歌单会以文件形式写在这里：Beat Saber 为 .bplist，osu! 为 collection.db 和链接列表。Trackhop 没有创建的文件绝不会被覆盖。</string>
+    <string name="games_folder_stop">不再使用此文件夹</string>
+    <string name="games_folder_missing">未设置游戏文件夹，或已无法访问。请在 osu! 或 Beat Saber 的账户页面中选择。</string>
+    <string name="provider_note_beatsaber">Beat Saber 玩家玩过的歌曲，来自 ScoreSaber 和 BeatLeader 的公开 API：最佳和最近游玩。作为目标时，每首歌会在 BeatSaver 上查找，歌单以 .bplist 文件写入游戏文件夹。不会下载谱面或音频。</string>
+    <string name="login_hint_beatsaber">粘贴玩家的 ScoreSaber 或 BeatLeader 个人主页链接，或玩家 ID（链接中的长数字）。</string>
+    <string name="beatsaber_id_invalid">这不是 ScoreSaber/BeatLeader 的玩家 ID 或个人主页链接。</string>
+    <string name="beatsaber_player_not_found">ScoreSaber 和 BeatLeader 上没有玩家 %1$s。</string>
+    <string name="beatsaber_scoresaber_top">ScoreSaber：最佳游玩</string>
+    <string name="beatsaber_scoresaber_recent">ScoreSaber：最近游玩</string>
+    <string name="beatsaber_beatleader_top">BeatLeader：最佳游玩</string>
+    <string name="beatsaber_beatleader_recent">BeatLeader：最近游玩</string>
+    <string name="provider_note_jamendo">Jamendo：使用你自己的 Jamendo 应用（client ID 和 secret）和官方登录。读取你的播放列表和收藏，并添加收藏。Jamendo 只有 Creative Commons 音乐：大多数知名歌曲在那里找不到。</string>
+    <string name="setup_why_jamendo">Jamendo 要求每位用户注册自己的应用。免费；写入（添加收藏）需要 Jamendo 批准 \"Read &amp; write\" 方案。</string>
+    <string-array name="setup_steps_jamendo">
+        <item>用你的 Jamendo 账号登录 devportal.jamendo.com。</item>
+        <item>创建一个应用。名称随意（例如 Trackhop）。</item>
+        <item>选择 \"Read &amp; write\" 方案。Jamendo 会人工批准：在此之前，添加收藏会被拒绝。</item>
+        <item>在应用的 redirect URL 中原样填入下方显示的地址并保存。</item>
+        <item>把 Client ID 和 Client secret 复制到这里，点按 \"保存并连接\"，并在 Jamendo 页面允许访问。</item>
+    </string-array>
+    <string name="provider_note_funkwhale">你自己的 Funkwhale 节点，通过它支持的 Subsonic API 连接。无需注册，没有配额。收藏的曲目视为喜欢的歌曲。新功能：尚未在很多节点上试用。</string>
+    <string name="login_hint_funkwhale">输入你的 Funkwhale 节点地址（即在浏览器中打开的地址，例如 https://music.example.com）和你的 Funkwhale 用户名。密码填你在 Funkwhale 的“设置 › Subsonic”中申请的 Subsonic 密码，不是账号密码。如果没有这个选项，说明节点管理员关闭了 Subsonic API。密码不会原样发送：每次请求都使用加盐哈希。</string>
+    <string name="login_subsonic_password">Subsonic 密码</string>
+    <string name="funkwhale_signin_refused">Funkwhale 拒绝了登录。请使用你的 Funkwhale 用户名和在“设置 › Subsonic”中申请的 Subsonic 密码，不是账号密码。</string>
+    <string name="funkwhale_subsonic_off">这个节点关闭了 Subsonic API。请让管理员开启。</string>
+    <string name="funkwhale_positions_unsure">Funkwhale 只列出有文件的歌曲，所以这个歌单里的位置并不可靠，删除歌曲可能误删别的歌曲。没有删除任何内容。</string>
+    <string name="provider_note_ibroadcast">你的 iBroadcast 音乐库，通过官方 API 连接。可读取和写入歌单。用你自己的账号登录，所用应用约两分钟即可创建。新功能：尚未在很多账号上试用。</string>
+    <string name="setup_why_ibroadcast">iBroadcast 要求以你的名义注册一个应用。注册免费。</string>
+    <string-array name="setup_steps_ibroadcast">
+        <item>登录 media.ibroadcast.com，打开侧边菜单并选择“Apps”。</item>
+        <item>在该页面底部点按“developer”，创建一个新应用。名称和描述可随意填写。</item>
+        <item>在应用的重定向地址中准确粘贴下方显示的地址并保存。</item>
+        <item>把生成的 client_id 复制到这里。不需要 client secret。</item>
+    </string-array>
+    <!-- Libre.fm, Maloja, KKBOX -->
+    <string name="provider_note_librefm">把 Libre.fm 个人资料中的喜爱曲目和最近播放作为来源。用密码登录后,“喜爱曲目”也可作为目标:Trackhop 会替你标记喜爱。无需密钥。</string>
+    <string name="login_hint_librefm">输入你的 Libre.fm 用户名。只读取喜爱曲目时,密码留空即可(个人资料需公开)。填写密码后,Trackhop 还能标记喜爱曲目:密码只用于获取会话,不会保存。</string>
+    <string name="librefm_loved_desc">你在 Libre.fm 上标记喜爱(♥)的曲目</string>
+    <string name="librefm_recent_desc">你在 Libre.fm 上最近的 scrobble</string>
+    <string name="librefm_loved_target_desc">Trackhop 会替你在 Libre.fm 上把这些曲目标记为喜爱(♥)</string>
+    <string name="librefm_needs_password">要标记喜爱曲目,请重新连接 Libre.fm 并填写密码。</string>
+    <string name="librefm_session_expired">Libre.fm 已结束会话:请用密码重新连接,以便标记喜爱曲目。</string>
+    <string name="librefm_password_note">它只用一次,用来从 Libre.fm 获取会话,不会保存。</string>
+    <string name="provider_note_maloja">你自己的 Maloja scrobble 服务器:把你的 scrobble 和播放最多的曲目作为来源。需要一个地址,有的话再加 API 密钥。</string>
+    <string name="login_hint_maloja">输入你的 Maloja 服务器地址(例如 http://192.168.1.10:42010)。API 密钥可不填:不用密钥也能读取 Maloja,填写的密钥会被验证。你还可以添加第二个地址,用于不在家的时候。</string>
+    <string name="login_apikey_maloja">API 密钥(可选)</string>
+    <string name="error_maloja_not_found">此地址上没有 Maloja 服务器响应。请检查地址和端口(通常是 42010)。</string>
+    <string name="maloja_bad_key">Maloja 不认识这个 API 密钥。请在 Maloja 设置中核对。</string>
+    <string name="maloja_recent_desc">你的 Maloja 服务器上最近的 200 条 scrobble</string>
+    <string name="maloja_top_all">历史播放最多</string>
+    <string name="maloja_top_all_desc">你的 Maloja 服务器上播放最多的 100 首曲目</string>
+    <string name="maloja_top_month">本月播放最多</string>
+    <string name="maloja_top_month_desc">你的 Maloja 服务器上本月播放最多的 100 首曲目</string>
+    <string name="provider_note_kkbox">仅限曲库:把 KKBOX 的公开歌单和排行榜作为来源,可粘贴链接,或从排行榜列表中选。需要你自己的免费 KKBOX Open API 密钥;不会读取或写入你的账号。</string>
+    <string name="route_note_kkbox">你自己的免费 KKBOX Open API 密钥(Client ID 和 secret)。仅作来源:公开歌单和排行榜。</string>
+    <string name="login_hint_kkbox">Trackhop 用你设置的密钥读取 KKBOX 公开曲库:无需 KKBOX 账号,也不会写入任何内容。点按连接,然后粘贴 KKBOX 歌单链接作为来源。</string>
+    <string name="setup_why_kkbox">KKBOX 的 Open API 需要你自己的免费密钥:Trackhop 不附带任何密钥,所以额度完全属于你。</string>
+    <string name="kkbox_needs_key">KKBOX 需要你自己的 Open API 密钥:请在“账号”中设置。</string>
+    <string name="kkbox_bad_key">KKBOX 拒绝了这个密钥。请检查 Client ID 和 Client secret。</string>
+    <string name="kkbox_not_found">找不到这个 KKBOX 歌单:它可能是私密的、已被删除,或不在台湾曲库中。</string>
+    <string-array name="setup_steps_kkbox">
+        <item>用你的 KKBOX 账号登录 developer.kkbox.com。</item>
+        <item>在开发者控制台创建一个新应用(名称随意,例如 Trackhop)。</item>
+        <item>把它的 Client ID 复制到这里,Client secret 复制到第二个栏位。</item>
+    </string-array>
+    <string name="library_filter_title">从你的资料库创建播放列表</string>
+    <string name="library_filter_hint">选择歌曲需要满足的条件。每个筛选都会变成一个可同步到任何地方的播放列表。</string>
+    <string name="library_filter_genre">流派</string>
+    <string name="library_filter_year">年份</string>
+    <string name="library_filter_from">从</string>
+    <string name="library_filter_to">到</string>
+    <string name="library_filter_rating">最低评分</string>
+    <string name="library_filter_any">不限</string>
+    <string name="library_filter_most_played">播放最多(数量)</string>
+    <string name="library_filter_min_plays">至少播放(次)</string>
+    <string name="library_filter_added">最近添加(月)</string>
+    <string name="library_filter_artist">艺术家或作曲者包含</string>
+    <string name="library_filter_bpm">BPM</string>
+    <string name="library_filter_matches">匹配的歌曲:%1$s</string>
+    <string name="library_filter_empty">请至少设置一个筛选条件以查看歌曲</string>
+    <string name="library_filter_no_match">没有歌曲符合这些筛选条件</string>
+    <string name="library_filter_examples">例如:%1$s</string>
+    <string name="library_filter_name">播放列表名称</string>
+    <string name="library_filter_add">添加此播放列表</string>
+    <string name="library_filter_queue">待添加 (%1$d)</string>
+    <string name="library_filter_remove">移除</string>
+
+    <!-- New sync › Listen on Alexa, and the guide: YouTube Music on Echo devices -->
+    <string name="new_sync_alexa">在 Alexa 上收听</string>
+    <string name="new_sync_alexa_desc">把播放列表以便于口述的名字复制到 Echo 能播放的服务</string>
+    <string name="alexa_title">在 Alexa 上收听</string>
+    <string name="alexa_intro">Alexa 无法播放 YouTube Music 和其他一些服务。此功能会把播放列表以便于口述的名字复制到 Alexa 能播放的服务。</string>
+    <string name="alexa_from">来源</string>
+    <string name="alexa_playlist">播放列表或喜欢的歌曲</string>
+    <string name="alexa_to">复制到</string>
+    <string name="alexa_to_hint">仅限 Alexa 能播放且你已连接的服务。你的 Echo 提供哪些取决于所在国家或地区：Alexa 应用的“设置 › 音乐和播客”中有列表。</string>
+    <string name="alexa_name">在 Echo 上的名字</string>
+    <string name="alexa_name_hint">简短，不含符号或表情：你将这样说出口。</string>
+    <string name="alexa_name_taken">该服务里已有同名播放列表。请换一个名字。</string>
+    <string name="alexa_name_symbols">Alexa 可能听错符号、表情或带句点的缩写。</string>
+    <string name="alexa_and">and</string>
+    <string name="alexa_name_fallback">My music</string>
+    <string name="alexa_preview">预览</string>
+    <string name="alexa_create">创建并开始</string>
+    <string name="alexa_close">关闭</string>
+    <string name="alexa_preview_intro">确认之前不会创建任何内容。将会：</string>
+    <string name="alexa_preview_from">从 %2$s 读取“%1$s”</string>
+    <string name="alexa_preview_to">在 %2$s 上创建新播放列表“%1$s”</string>
+    <string name="alexa_preview_keeps">每天更新并添加新歌曲（不会删除任何内容）。可在“同步”中更改。</string>
+    <string name="alexa_preview_say">然后对你的 Echo 说：</string>
+    <string name="alexa_phrase">Alexa, play the playlist %1$s on %2$s</string>
+    <string name="alexa_web_note">%1$s 通过网页连接，而非官方接口：网站变动时可能失效。</string>
+    <string name="alexa_done_started">正在创建“%1$s”。可在“同步”中看到；较长的播放列表需要几分钟。</string>
+    <string name="alexa_done_link">请先在 Alexa 应用（设置 › 音乐和播客）中把 %1$s 关联到 Alexa（只需一次），需要的话设为默认服务。</string>
+    <string name="howto_alexa_title">在 Echo 设备上使用 YouTube Music</string>
+    <string name="howto_alexa_summary">Alexa 为什么不能播放，以及简单的变通办法</string>
+    <string name="howto_alexa_body">Alexa 没有 YouTube Music 技能，YouTube Music 也没有向 Alexa 开放接入：这取决于两家公司，Trackhop 无法改变。可行的做法如下。\n# 最佳：把同一个播放列表放到 Alexa 能播放的服务上\n• Alexa 能播放 Spotify、Amazon Music，部分国家还有 Apple Music 和 Deezer。取决于 Echo 所在国家或地区：Alexa 应用的“设置 › 音乐和播客”中有列表。\n• 在 Trackhop 中：同步 › 新建同步 › 在 Alexa 上收听。选择播放列表（或喜欢的歌曲）、服务和便于口述的名字。会先显示预览。\n• 在 Alexa 应用中关联该服务一次，需要的话设为默认音乐服务。\n• 然后说：“Alexa, play the playlist &lt;名称&gt; on Spotify.”（用英语：Alexa 不支持中文。）\n# 没有其他服务时：蓝牙\n• 说“Alexa, pair Bluetooth”，然后在手机蓝牙列表中选择 Echo。下次说：“Alexa, connect my phone”。\n• 在 YouTube Music 应用中播放：手机是播放器，Echo 是扬声器。Alexa 基本只能调节音量，播放什么要在手机上操作。\n• 需要的话，可用 Alexa 例程来开始配对或设置音量。\n# 最好避免\n从 YouTube 下载或提取音频的工具，以及索要 Google 登录的非官方 Alexa 技能，违反 YouTube 规则，可能让你的账号面临风险。Trackhop 不使用它们。</string>
+    <string name="provider_note_audius">读取和写入 Audius 的播放列表与收藏，使用你自己的免费 API 密钥和官方的 \"Log in with Audius\"。大多数曲目没有 ISRC，所以按标题和艺术家匹配歌曲。</string>
+    <string name="setup_why_audius">Audius 要求每个应用使用自己的密钥。免费，两分钟即可创建。</string>
+    <string-array name="setup_steps_audius">
+        <item>在 audius.co 登录，打开设置，再打开 Developer Apps。</item>
+        <item>点按 \"New App\"。名称随意（例如 Trackhop）。</item>
+        <item>在 redirect URIs 中原样添加下方显示的地址并保存。</item>
+        <item>把应用的 API 密钥复制到这里。无需复制任何 secret。</item>
+        <item>点按 \"保存并连接\"，并在 Audius 页面允许 \"write\"：这样 Trackhop 可以读取你的播放列表和收藏，并替你创建和修改播放列表。它不会触及你的消息或钱包。</item>
+    </string-array>
+    <string name="webview_old_notice">您的 Android System WebView/Chrome 可能已过时（版本 %1$s）。在更新之前，某些网页登录可能无法使用。</string>
+    <string name="webview_old_update">在 Play 商店中更新</string>
+    <string name="blocklist_title">屏蔽列表</string>
+    <string name="blocklist_summary_empty">永远不会加入你的播放列表的艺人和歌曲</string>
+    <string name="blocklist_summary">列表中：%1$d</string>
+    <string name="blocklist_desc">Trackhop 永远不会把它们加入播放列表：无论是同步、发现播放列表、电台，还是它为你生成的播放列表。已经在其中的歌曲会保留。</string>
+    <string name="blocklist_hint">艺人，或 艺人 - 歌名</string>
+    <string name="blocklist_add">添加</string>
+    <string name="blocklist_empty">还没有屏蔽任何内容。</string>
+    <string name="blocklist_all_songs">所有歌曲</string>
+    <string name="blocklist_remove">移除 %1$s</string>
+    <string name="note_blocked">已屏蔽 %1$d 首（在你的屏蔽列表中）：未添加。</string>
+    <string name="note_no_clean_version">仅洁净版：%1$d 首在 %2$s 上没有洁净版，未添加：%3$s</string>
+    <string name="note_no_explicit_version">仅显式版：%1$d 首在 %2$s 上没有显式版，未添加：%3$s</string>
+    <string name="note_version_unmarked">%1$s 不标记歌曲是显式版还是洁净版：歌曲按原样添加。</string>
+    <string name="policy_explicit_only">仅此版本</string>
+    <string name="policy_explicit_only_desc">绝不用另一个版本：目标只有另一版本的歌曲会被跳过并在报告中列出。服务未标记的歌曲会被添加。</string>
+    <string name="synology_write_warning_title">写入 Synology 是实验性的</string>
+    <string name="synology_write_warning_body">向 Synology Audio Station 写入歌单是实验性的：它使用 Synology 未公开文档的接口。请先用测试歌单试一试：错误的写入可能导致歌曲重复或顺序被打乱。</string>
+    <string name="synology_write_understand">我明白了</string>
+    <string name="connect_amazon_store">亚马逊站点</string>
+    <string name="connect_amazon_store_hint">您的账户所属的亚马逊站点（amazon.co.jp 账户与 amazon.com 相互独立）</string>
+    <string name="blacklist_track">将这首歌加入屏蔽列表</string>
+    <string name="blacklist_artist">将这位艺人加入屏蔽列表</string>
+    <string name="blacklist_added">%1$s：已加入屏蔽列表</string>
+    <string name="blacklist_skipped">已在屏蔽列表中：不会添加</string>
+    <string name="provider_note_clonehero">Clone Hero 和 YARG 歌曲：读取你的歌曲文件夹（每个 song.ini 的歌名、艺术家、专辑、时长），生成播放列表\"Clone Hero songs\"以及每个歌单文件夹一个，可同步到流媒体服务。只读；不会触碰谱面和音频。</string>
+    <string name="clonehero_folder_title">歌曲文件夹</string>
+    <string name="clonehero_folder_desc">选择存放 Clone Hero 或 YARG 歌曲的文件夹（每首歌是含 song.ini 的文件夹）。仅读取。</string>
+    <string name="clonehero_folder_missing">未设置歌曲文件夹，或已无法读取。请在 Clone Hero 账号页面选择。</string>
+    <string name="truck_radio_title">卡车游戏电台</string>
+    <string name="truck_radio_desc">把你的 Trackhop 电台写成 live_streams.sii 放进游戏文件夹，供 Euro Truck Simulator 2 和 American Truck Simulator 使用（复制到 Documents/Euro Truck Simulator 2 或 American Truck Simulator）。游戏只播放 http 流。已有文件绝不会被覆盖。</string>
+    <string name="truck_radio_button">写入 live_streams.sii</string>
+    <string name="truck_radio_done">已写入：%1$s</string>
+    <string name="truck_radio_none">没有可写入的电台：请先添加电台。</string>
 </resources>

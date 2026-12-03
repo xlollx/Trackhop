@@ -4,7 +4,7 @@ title: Lyrion Music Server playlist sync (Logitech Media Server, Squeezebox)
 description: Keep the playlists of your Lyrion Music Server (the former Logitech Media Server) in sync with Spotify, YouTube Music, Apple Music, TIDAL, Deezer, Navidrome or Jellyfin, with Trackhop. Free and open source, no account.
 ---
 
-# Lyrion Music Server (beta)
+# Lyrion Music Server (preview)
 
 [Lyrion Music Server](https://lyrion.org) is the former Logitech Media Server, the server behind
 Squeezebox players. Trackhop reads and writes its **saved playlists**, as a source and as a
@@ -46,7 +46,7 @@ On the [server](docker) page it is the same form, under **Services**.
   puts the artist's songs first. The server lists no ISRC, so there is no exact match by code.
 - **Playlists the server reads from a streaming plugin** are listed like the others; the tracks
   Trackhop adds are always tracks of your own library.
-- It is marked **beta**: written on the documented commands and tested against a stand-in server.
+- It is marked **preview**: written on the documented commands and tested against a stand-in server.
   If something does not behave as written here, [report it](reporting-a-problem).
 
 ## When it fails

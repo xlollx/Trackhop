@@ -55,6 +55,17 @@ object Api {
 
     fun revoke(env: ServerEnv) { env.keyValues(KV)["token"] = "" }
 
+    /**
+     * "Sync anyway" (the page's button, the API's anyway=true): confirms only what the last run stopped
+     * for, as the app's preview does: the target's shrink, or going ahead without the destination's
+     * copy. A confirmation nobody asked for would wait for a later run and let it through unseen.
+     */
+    fun confirmAnyway(env: ServerEnv, job: SyncJob) {
+        val last = job.lastReportId?.let { env.store.report(it) } ?: return
+        if (last.targetShrunkFrom > 0) env.store.confirmTargetShrink(job.id)
+        if (last.copyFailed) com.xlollx.songport.sync.DestinationCopies.confirmWithoutCopy(env, job.id)
+    }
+
     fun authorized(env: ServerEnv, header: String?): Boolean {
         val stored = env.keyValues(KV)["token"].orEmpty().ifEmpty { return false }
         val given = header?.takeIf { it.startsWith("Bearer ") }?.substring(7)?.trim() ?: return false
@@ -158,6 +169,7 @@ object Api {
             put("sameAlbum", j.policy.sameAlbum)
             put("studioOnly", j.policy.studioOnly)
             put("artistNamesCanDiffer", j.policy.artistsMayDiffer)
+            put("explicitOnly", j.policy.explicitOnly)
         })
         put("enabled", j.enabled)
         // Came turned off with a configuration from another device: where its schedule runs (null once turned on here).
@@ -191,6 +203,8 @@ object Api {
         put("explicit", when { p.explicit < 0 -> "clean"; p.explicit > 0 -> "explicit"; else -> "either" })
         put("sameAlbum", p.sameAlbum)
         put("studioOnly", p.studioOnly)
+        // With explicit clean or explicit: only that version, never the other (a song with none is skipped).
+        put("explicitOnly", p.explicitOnly)
     }
 
     /**
@@ -247,7 +261,11 @@ object Api {
         r.copyWarning?.let { put("copyWarning", it) }
         // Star ratings set on the target's songs and albums (copyRatings).
         put("ratingsSet", r.ratingsSet)
+        // Left out by the blocklist (GET /blocklist), and, with explicitOnly, songs the target has only in the other version.
+        put("blocked", r.blocked)
+        put("noVersion", r.noVersion.size)
         if (tracks) {
+            put("noVersionTracks", buildJsonArray { r.noVersion.forEach { add(trackRef(it)) } })
             put("notFoundTracks", buildJsonArray { r.unmatchedTracks.forEach { add(trackRef(it)) } })
             put("addedTracks", buildJsonArray { r.addedTracks.forEach { add(trackRef(it)) } })
             put("removedTracks", buildJsonArray { r.removedTracks.forEach { add(trackRef(it)) } })
@@ -280,6 +298,17 @@ object Api {
             Triple("trackhop_sync_source_tracks", "Tracks in the source at the last run") { _: SyncJob, r: SyncReport? -> r?.sourceCount ?: 0 },
             Triple("trackhop_sync_running", "1 while the sync runs") { j: SyncJob, _: SyncReport? -> if (j.id in running) 1 else 0 },
         )
+        // Totals from the stored runs (the history the store keeps), so they survive a restart.
+        val reports = env.store.data.reports
+        val totals = listOf(
+            Triple("trackhop_sync_runs_failed_total", "Stored runs that failed") { id: String -> reports.count { it.jobId == id && !it.ok } },
+            Triple("trackhop_sync_added_total", "Tracks added by the stored runs") { id: String -> reports.filter { it.jobId == id }.sumOf { it.added } },
+            Triple("trackhop_sync_removed_total", "Tracks removed by the stored runs") { id: String -> reports.filter { it.jobId == id }.sumOf { it.removed } },
+        )
+        for ((name, help, value) in totals) {
+            append("# HELP $name $help\n# TYPE $name counter\n")
+            for (j in jobs) append("$name{id=\"${esc(j.id)}\",name=\"${esc(j.name)}\"} ${value(j.id)}\n")
+        }
         for ((name, help, value) in series) {
             append("# HELP $name $help\n# TYPE $name gauge\n")
             for (j in jobs) {
@@ -394,6 +423,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
     if (apiMore(ex, method, rest, query, ::json, ::error)) return
     if (apiPlex(ex, method, rest, query, ::json, ::error)) return
     if (apiWanted(ex, method, rest, query, ::json, ::error)) return
+    // The app's logs sent to this server (DeviceLogsWeb.kt).
+    if (apiDeviceLogs(ex, method, rest, query, ::json, ::error)) return
     if (apiConcerts(method, rest, query, ::json, ::error)) return
     if (apiSetlists(method, rest, query, ::json, ::error)) return
     if (apiRecords(method, rest, query, ::json, ::error)) return
@@ -505,7 +536,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
                     val already = job.id in running
                     // After a run stopped by the target's size check: the caller says the smaller target is real.
                     // Or after a big change whose copy of the destination could not be made: it goes ahead without one.
-                    if (query["anyway"] == "true") { env.store.confirmTargetShrink(job.id); com.xlollx.songport.sync.DestinationCopies.confirmWithoutCopy(env, job.id) }
+                    if (query["anyway"] == "true") Api.confirmAnyway(env, job)
                     // Removals a run holds back (a quarter or more of the target): confirmed for this run, as
                     // the app's preview does. true confirms what the preview shows now; a list of track
                     // ids (the preview's toRemove) only those, so nothing unseen goes.
@@ -569,17 +600,31 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
                 if (LibraryUploads.isLibrary(tmp)) {
                     val lib = runCatching { LibraryUploads.readLibrary(tmp) }.getOrElse { return error(400, it.message ?: "Could not read the library.") }
                     // ?playlists=A,B picks by name; ?whole=true adds the library as one file; neither: all of the person's own playlists.
+                    // ?genre=…&year=1990-1999&rating=4&mostPlayed=100&playedAtLeast=10&addedMonths=12&artist=…&bpm=120-130 (#92) make one playlist
+                    // of the songs that pass (&name= names it, &preview=true only counts): given alone, they add that playlist and no other.
                     val names = query["playlists"]?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
-                    val whole = query["whole"] == "true" || !lib.worthPicking
+                    val filter = try {
+                        com.xlollx.songport.sync.LibraryFilter.parse(query["genre"], query["year"], query["rating"], query["mostPlayed"], query["playedAtLeast"], query["addedMonths"], query["artist"], query["bpm"])
+                    } catch (e: IllegalArgumentException) { return error(400, e.message ?: "Bad filter.") }
+                    if (query["preview"] == "true") {
+                        if (filter.isEmpty) return error(400, "Give at least one filter: genre, year, rating, mostPlayed, playedAtLeast, addedMonths, artist or bpm.")
+                        val (n, examples) = lib.preview(filter, 5)
+                        return json(200, buildJsonObject {
+                            put("matches", n); put("name", filter.suggestedName())
+                            put("examples", JsonArray(examples.map { JsonPrimitive(it) }))
+                        })
+                    }
+                    val filtered = if (filter.isEmpty) null else (query["name"]?.trim()?.takeIf { it.isNotEmpty() } ?: filter.suggestedName()) to filter
+                    val whole = query["whole"] == "true" || (filtered == null && !lib.worthPicking)
                     val picked = when {
                         !lib.worthPicking -> emptyList()
                         names.isNotEmpty() -> lib.choices.filter { it.name in names }.also { found ->
                             (names - found.map { it.name }.toSet()).firstOrNull()?.let { return error(404, "No playlist called \"$it\" in the library.") }
                         }
-                        query["whole"] == "true" -> emptyList()
+                        query["whole"] == "true" || filtered != null -> emptyList()
                         else -> lib.choices.filter { it.kind == com.xlollx.songport.sync.ItunesLibrary.Kind.USER }
                     }
-                    val added = LibraryUploads.add(env, lib, rest[1], picked, whole)
+                    val added = LibraryUploads.add(env, lib, rest[1], picked, whole, filters = listOfNotNull(filtered))
                     val n = added.sumOf { it.second }
                     if (n == 0) return error(400, "No tracks found in the file.")
                     env.log("files", "imported ${rest[1]} through the API: ${added.size} files, $n tracks")

@@ -621,13 +621,18 @@ object PlaylistFiles {
     private fun jsonTrack(o: JsonObject): Track? {
         val title = pick(o, TITLE_KEYS)?.trim().orEmpty()
         if (title.isEmpty()) return null
+        // JSPF (ListenBrainz, XSPF in JSON): "creator" is one credit line, "duration" is always ms, the ISRC sits in "identifier" as "isrc:XX".
+        val jspf = "creator" in o || "identifier" in o
+        val ms = if (jspf) pick(o, listOf("duration"))?.toDoubleOrNull()?.toLong() else null
+        val jspfIsrc = (o["identifier"] as? JsonArray ?: (o["identifier"]?.let { JsonArray(listOf(it)) }))
+            ?.firstNotNullOfOrNull { (it as? JsonPrimitive)?.content?.takeIf { c -> c.startsWith("isrc:", ignoreCase = true) }?.substring(5)?.trim() }
         return Track(
             id = "",
             title = title,
-            artists = CsvCodec.splitArtists(pick(o, ARTIST_KEYS).orEmpty()),
+            artists = if (jspf && "creator" in o) listOf(pick(o, listOf("creator")).orEmpty()).filter { it.isNotBlank() } else CsvCodec.splitArtists(pick(o, ARTIST_KEYS).orEmpty()),
             album = pick(o, ALBUM_KEYS).orEmpty(),
-            durationMs = CsvCodec.parseDuration(pick(o, DURATION_KEYS).orEmpty()),
-            isrc = pick(o, ISRC_KEYS)?.takeIf { it.isNotBlank() },
+            durationMs = ms ?: CsvCodec.parseDuration(pick(o, DURATION_KEYS).orEmpty()),
+            isrc = (pick(o, ISRC_KEYS) ?: jspfIsrc)?.takeIf { it.isNotBlank() },
         )
     }
 

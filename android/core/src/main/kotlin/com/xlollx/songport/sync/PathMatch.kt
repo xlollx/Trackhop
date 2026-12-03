@@ -9,7 +9,8 @@ import java.text.Normalizer
  * folder, the server's /music), so only the end of a path is compared: the file's name and up to two
  * folders above it, URL-decoded (`file://`, `%20`), `/` and `\` alike, case and Unicode form folded,
  * and a folder named in brackets as Navidrome names an untagged one ("[Unknown Artist]") as without.
- * When they agree the song is found for sure, even if the file has no tags at all.
+ * When they agree the song is found for sure, even if the file has no tags at all. Where only the
+ * file's name agrees (a path the server made up, [synthetic]; a library moved), see [Matcher.byFileName].
  *
  * Kotlin and java only: the same rule for the app, Desktop and Docker.
  */
@@ -33,22 +34,55 @@ object PathMatch {
     }
 
     /** The last [PARTS] parts of [path], folded for comparing; empty for none. */
-    fun tail(path: String?): List<String> {
+    fun tail(path: String?): List<String> = parts(path).map { fold(it) }
+
+    /** The last [PARTS] parts of [path] as written, decoded. */
+    private fun parts(path: String?): List<String> {
         if (path.isNullOrBlank()) return emptyList()
         var p = path.trim()
         // A file:// address is URL-encoded ("%20"); a plain path is the file's name as it is.
         if (p.startsWith("file:", ignoreCase = true)) p = decode(p.substring(5).replace(HOST, ""))
         val parts = p.replace('\\', '/').split('/').map { it.trim() }.filter { it.isNotEmpty() && it != "." }
-        return parts.takeLast(PARTS).map { fold(it) }
+        return parts.takeLast(PARTS)
     }
 
     /**
+     * Navidrome's names for a file without an artist or an album tag (consts.UnknownArtist and
+     * UnknownAlbum), the folders of the path it makes up from the tags unless "Report real path" is on
+     * (server/subsonic/helpers.go, fakePath: "AlbumArtist/Album/[NN - ]Title.suffix").
+     */
+    private val PLACEHOLDERS = setOf("[unknown artist]", "[unknown album]")
+
+    /**
+     * True when the folders of [path] are a server's placeholders, not real ones: Navidrome's
+     * "[Unknown Artist]/[Unknown Album]/01 Hit The Lights.mp3" for a file with no tags in
+     * "Untagged/Nameless Album". Its file's name is the real one there (the title of an untagged file
+     * is its name, the extension its own), its folders say nothing of where it is.
+     */
+    fun synthetic(path: String?): Boolean =
+        parts(path).dropLast(1).any { Normalizer.normalize(it, Normalizer.Form.NFC).lowercase() in PLACEHOLDERS }
+
+    /**
+     * A file name that tells nothing by itself: only a number or a word every disc has ("01.mp3",
+     * "01 Track.mp3", "track01.mp3", "Audio Track 1.mp3", "Piste 3.flac", "02 Intro.mp3"). Such a
+     * name is never the song without its folders. [name] is folded, as [tail] gives it.
+     */
+    fun generic(name: String): Boolean = GENERIC.matches(name.substringBeforeLast('.'))
+
+    private val GENERIC = Regex(
+        """[\d\s._\-#()\[\]]*(?:(?:audio|cd|dis[ck])[\s._\-]*\d*[\s._\-]*)?(?:track|tr|titel|title|titre|piste|pista|traccia|faixa|spur|song|audio|untitled|unknown|""" +
+            """no title|sans titre|senza titolo|intro|outro|interlude|skit|hidden track|bonus(?: track)?)?[\s._\-#()\[\]]*\d*[\s._\-()\[\]]*""",
+    )
+
+    /**
      * True when [a] and [b] end the same way: as many parts as the shorter one has, up to [PARTS],
-     * and at least the file and its folder (a bare file name says too little: "01 Intro.mp3").
+     * and at least the file and its folder (a bare file name says too little: "01 Intro.mp3"). A
+     * [generic] name ("CD1/01.mp3", "Greatest Hits/01 Intro.mp3") needs all [PARTS]: every disc has one.
      */
     fun same(a: List<String>, b: List<String>): Boolean {
         val need = minOf(PARTS, a.size, b.size)
         if (need < 2) return false
+        if (need < PARTS && generic(a.last())) return false
         for (i in 1..need) if (a[a.size - i] != b[b.size - i]) return false
         return true
     }

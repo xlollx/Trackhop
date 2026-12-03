@@ -56,6 +56,15 @@ class MultiSyncBulkTest {
         assertEquals(all, BulkEdit.rescheduled(d, daily).toSet())
     }
 
+    @Test fun orderRenewalAndMatchingLeaveTheMultiSyncToItsEditor() {
+        val ids = setOf("d-spotify", "plain")
+        val mirrored = d.copy(jobs = d.jobs.map { if (it.id == "d-spotify") it.copy(mirrorRemovals = true) else it })
+        assertFalse(BulkEdit.takesMatching(mirrored.jobs[1]) || BulkEdit.takesRenews(mirrored.jobs[1]) || BulkEdit.takesOrder(mirrored.jobs[1]))
+        val next = BulkEdit.options(mirrored, ids, BulkEdit.OptionsChange(keepOrder = true, renews = true, matching = BulkEdit.MatchingChange(strictness = 1)))
+        assertEquals(mirrored.jobs.first { it.id == "d-spotify" }, next.jobs.first { it.id == "d-spotify" })
+        assertEquals(1, next.jobs.first { it.id == "plain" }.policy.strictness)
+    }
+
     @Test fun theColourIsTheCardsOwn() {
         val teal = BulkEdit.color(d, setOf("d-spotify", "plain"), "teal")
         assertEquals(setOf("d-spotify", "plain"), teal.jobs.filter { it.color != null }.mapTo(HashSet()) { it.id })

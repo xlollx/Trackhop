@@ -27,6 +27,7 @@ import com.xlollx.songport.ui.SCHEDULE_TAB_HAND
 import com.xlollx.songport.ui.SELECTION_TICK_TAG
 import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -234,6 +235,53 @@ class SelectionSchedulesFlowTest : FlowTest() {
         assertTrue(job(0).copyRatings && job(1).copyRatings)
         // The sync that cannot copy stars is as it was.
         assertTrue(!job(2).copyRatings && !job(2).copyComputedRatings)
+    }
+
+    @Test
+    fun orderRenewalAndMatchingRulesForSeveralSyncsSurviveTheActivityBeingMadeAnew() {
+        // Two syncs towards a server that moves tracks (they mirror removals), one to Deezer that only adds:
+        // Deezer moves tracks too (its order is offered, 3 of 3), "renews itself" needs the removals (2 of 3).
+        val server = com.xlollx.songport.providers.SubsonicProvider()
+        com.xlollx.songport.providers.Providers.testDoubles = listOf(server)
+        try {
+            val file = com.xlollx.songport.providers.LocalFilesProvider.id
+            instr.runOnMainSync {
+                seed(3) { j ->
+                    if (j.id == "job-2") j
+                    else j.copy(source = PlaylistRef(file, "f${j.id}", "File"), target = PlaylistRef(server.id, "n${j.id}", "Server"), mirrorRemovals = true)
+                }
+            }
+            launch(tabIntent(MainActivity.TAB_SYNCS))
+            waitText("Road Trip")
+            compose.onAllNodes(hasText("Road Trip")).onFirst().performTouchInput {
+                down(Offset(12f, height / 2f)); advanceEventTime(viewConfiguration.longPressTimeoutMillis + 200); up()
+            }
+            compose.waitForIdle()
+            waitText(selectedCount(1))
+            click(s(R.string.tracks_select_shown))
+            waitText(selectedCount(3))
+
+            click(s(R.string.more_actions))
+            click(s(R.string.bulk_options))
+            waitText(s(R.string.bulk_options_offered, 3, 3))
+            waitText(s(R.string.bulk_options_offered, 2, 3))
+            snapshot("selection-6-options")
+            // All have the same rules: nothing says "Different values", and Apply waits for a change.
+            compose.onNode(hasTestTag("bulk_apply")).assertIsNotEnabled()
+            tap(compose.onNode(hasTestTag("bulk_order_on")), "Keep the order: on")
+            tap(compose.onNode(hasTestTag("bulk_renews_on")), "Renews itself: on")
+            tap(compose.onNode(hasTestTag("bulk_strictness_1")), "Strict")
+            tap(compose.onNode(hasTestTag("bulk_studio_on")), "Studio only: on")
+            remade()
+            compose.onNode(hasTestTag("bulk_order_on")).assertIsSelected()
+            compose.onNode(hasTestTag("bulk_strictness_1")).assertIsSelected()
+            tap(compose.onNode(hasTestTag("bulk_apply")), "Apply")
+            waitFor("the rules reach all three") { (0..2).all { job(it).policy.strictness == 1 && job(it).policy.studioOnly } }
+            assertTrue(job(0).keepOrder && job(1).keepOrder && job(0).followsChanges && job(1).followsChanges)
+            // The add-only sync took the order; "renews itself", which it does not offer, is as it was.
+            assertTrue("the order reaches the Deezer sync", job(2).keepOrder)
+            assertFalse("no renewal on a sync that does not mirror removals", job(2).followsChanges)
+        } finally { com.xlollx.songport.providers.Providers.testDoubles = emptyList() }
     }
 
     @Test

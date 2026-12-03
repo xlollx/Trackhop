@@ -37,6 +37,11 @@ A CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, rekordbox XML, JSON or plain-text l
 *Tools → File playlists → Import*, then sync it to any service. That is how you move a playlist
 from a service Trackhop cannot reach, or restore one from a backup.
 
+Personal exports are recognised by their content, whatever the file is called: the **Shazam** CSV
+("My Shazam tracks", with or without the "Shazam Library" line above the header), an **Exportify**
+CSV (title, artists, album, length and ISRC are kept) and **JSPF** (the JSON playlists ListenBrainz
+uses; length and ISRC are read too). JSPF is also an export format.
+
 A file of any size works: a big Apple Music/iTunes library or playlist file is read a piece at a time,
 with its progress, and a library (or a rekordbox collection) then lists its playlists for you to tick,
 each becoming a list of its own. A file cut short is refused, never half read.

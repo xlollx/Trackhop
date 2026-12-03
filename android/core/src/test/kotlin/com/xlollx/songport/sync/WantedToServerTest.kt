@@ -64,4 +64,21 @@ class WantedToServerTest {
         val url = base(); server.shutdown()
         assertTrue(WantedToServer.send(url, "x", emptyList()) is WantedToServer.Result.Failed)
     }
+
+    /** 3/12: "Send this list to a folder on your server" sends now, to the server of "Coordinate with my server"; not linked, it says so (null). */
+    @Test fun sendNowGoesToTheLinkedServerAndSaysWhetherItHasAFolder() = runBlocking {
+        val env = com.xlollx.songport.contract.ContractEnv()
+        env.store.update { data() }
+        assertEquals(null, WantedToServer.sendNow(env, env.store.data))
+        assertEquals(0, server.requestCount)
+        ServerLocks.save(env, ServerLocks.Config(base(), "th_tok"))
+        server.enqueue(MockResponse().setResponseCode(200).setBody("""{"origin":"app:x","received":2,"kept":2,"folder":false}"""))
+        assertEquals(WantedToServer.Result.Sent(2, folder = false), WantedToServer.sendNow(env, env.store.data))
+        val req = server.takeRequest()
+        assertEquals("POST /api/v1/wanted/import", "${req.method} ${req.path}")
+        assertEquals("Bearer th_tok", req.getHeader("Authorization"))
+        assertTrue(req.body.readUtf8().contains("Karma Police"))
+        server.enqueue(MockResponse().setResponseCode(401))
+        assertEquals(WantedToServer.Kind.TOKEN, (WantedToServer.sendNow(env, env.store.data) as WantedToServer.Result.Failed).kind)
+    }
 }

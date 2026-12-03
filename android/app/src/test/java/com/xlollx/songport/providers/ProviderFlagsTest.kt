@@ -6,10 +6,13 @@ import org.junit.Test
 
 /** The alpha and beta flags, the same in both builds (FlavorFlowTest checks how the cards show them). */
 class ProviderFlagsTest {
-    @Test fun deezerWebIsAlphaAndNotAlsoBeta() {
-        val deezer = DeezerBridgeProvider()
-        assertTrue(deezer.alpha)
-        assertFalse(deezer.beta)
+    /** Deezer (web), Qobuz and LiveOne are stable (3 December 2026): no stage label at all. */
+    @Test fun deezerWebQobuzAndLiveOneAreStable() {
+        for (p in listOf(DeezerBridgeProvider(), QobuzBridgeProvider(), LiveOneBridgeProvider())) {
+            assertFalse(p.serviceId + " alpha", p.alpha)
+            assertFalse(p.serviceId + " beta", p.beta)
+            assertFalse(p.serviceId + " experimental", p.experimental)
+        }
     }
 
     @Test fun theOfficialDeezerRouteIsNotAlpha() = assertFalse(DeezerProvider().alpha)
@@ -19,5 +22,14 @@ class ProviderFlagsTest {
         val sc = SoundCloudBridgeProvider()
         assertFalse("soundcloud is out of alpha", sc.alpha)
         assertTrue("soundcloud is beta", sc.beta)
+    }
+
+    /** The 2.3 connectors shown as "Preview"; the web-session ones as "Experimental". */
+    @Test fun newConnectorsAreMarked() {
+        for (p in listOf(AudiusProvider(), JamendoProvider(), FunkwhaleProvider(), IBroadcastProvider(), LibreFmProvider(), MalojaProvider(), KkboxProvider(), OsuProvider(), BeatSaberProvider())) {
+            assertTrue(p.serviceId, p.beta)
+        }
+        assertTrue(TunefindBridgeProvider().alpha)
+        assertTrue(AudiomackBridgeProvider().alpha)
     }
 }

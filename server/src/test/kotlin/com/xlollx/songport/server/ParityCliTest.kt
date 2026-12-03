@@ -1,5 +1,6 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.sync.Discogs
 import com.sun.net.httpserver.HttpServer
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
@@ -133,6 +134,43 @@ class ParityCliTest {
             assertEquals(0, cli("edit-many", "Stars", "--ratings", "off").code)
             assertFalse(env.store.job("j3")!!.copyRatings)
             assertTrue(cli("edit-many", "Stars", "--ratings", "some").code != 0)
+            // Order, "renews itself" and the matching rules, each on its own; only the syncs that offer one change.
+            env.store.upsertJob(env.store.job("j3")!!.copy(mirrorRemovals = true))
+            cli("edit-many", "Road trip", "Stars", "--keep-order", "--follows", "--strictness", "strict", "--explicit", "clean", "--same-album", "--studio-only", "--artist-names-differ").let { assertEquals(it.toString(), 0, it.code) }
+            env.store.job("j3")!!.let { assertTrue(it.keepOrder && it.followsChanges); assertEquals(com.xlollx.songport.model.MatchPolicy(1, -1, true, true, true), it.policy) }
+            assertFalse(env.store.job("j1")!!.keepOrder)
+            assertEquals(com.xlollx.songport.model.MatchPolicy(1, -1, true, true, true), env.store.job("j1")!!.policy)
+            assertEquals(0, cli("edit-many", "Stars", "--no-keep-order", "--strictness", "loose").code)
+            env.store.job("j3")!!.let { assertFalse(it.keepOrder); assertTrue(it.followsChanges); assertEquals(-1, it.policy.strictness); assertTrue(it.policy.studioOnly) }
+            assertTrue(cli("edit-many", "Stars", "--keep-order", "--no-keep-order").code != 0)
+            assertTrue(cli("edit-many", "Stars", "--strictness", "fierce").code != 0)
         } finally { com.xlollx.songport.providers.Providers.testDoubles = emptyList() }
+    }
+
+    @Test fun myRecordsRemoveOnlyDoesItWithYesAndOnlyTheCopyNamed() {
+        // A 1.18 feature: behind the release switch.
+        Features.v2 = true
+        try { myRecordsRemoveBody() } finally { Features.v2 = Features.START }
+    }
+
+    private fun myRecordsRemoveBody() {
+        com.xlollx.songport.sync.Records.saveToken(env, "TOKEN")
+        Discogs.keep(env, Discogs.Collection("tester", listOf(
+            Discogs.Item(1810187, "Kid A", "Radiohead", 2000, instance = 11, folder = 1),
+            Discogs.Item(28461, "Mezzanine", "Massive Attack", 1998, instance = 12, folder = 1),
+            Discogs.Item(28461, "Mezzanine", "Massive Attack", 1998, instance = 13, folder = 1),
+        ), at = System.currentTimeMillis()))
+        // Without --yes: what it would do, and nothing done.
+        val dry = cli("my-records", "remove", "collection", "1810187")
+        assertEquals(dry.toString(), 2, dry.code)
+        assertTrue(dry.toString(), dry.out.contains("Would remove 1") && dry.out.contains("Kid A") && dry.out.contains("Nothing was removed"))
+        // A record held twice: the copy must be named.
+        val twice = cli("my-records", "remove", "collection", "28461", "--yes")
+        assertEquals(twice.toString(), 2, twice.code)
+        assertTrue(twice.toString(), twice.err.contains("28461:12") && twice.err.contains("28461:13"))
+        // Not in the list: failure, nothing sent.
+        assertEquals(1, cli("my-records", "remove", "collection", "5", "--yes").code)
+        assertEquals(2, cli("my-records", "remove", "shelf", "5").code)
+        assertTrue(cli("my-records").out.contains("28461:13"))
     }
 }

@@ -196,7 +196,7 @@ internal object ServerPoster {
 
 private fun Web.posterSources(): List<MusicProvider> =
     (Providers.connectors() + LocalFilesProvider).distinctBy { it.id }
-        .filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly && it.serviceId != "lastfm" && it.serviceId != "listenbrainz" }
+        .filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING }
 
 private suspend fun Web.posterLists(p: MusicProvider): List<Playlist> = p.libraryEntries(env, false) + p.playlists(env)
 

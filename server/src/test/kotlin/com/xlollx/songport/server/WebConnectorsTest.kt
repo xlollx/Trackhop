@@ -363,6 +363,46 @@ class WebConnectorsTest {
         assertEquals(gaanaToken, seen.last().query["token"])
     }
 
+    // ------------------------------------------------------------------ Tunefind
+
+    private fun tunefind(): (Seen) -> Answer? = { r ->
+        when {
+            r.host != "www.tunefind.com" -> null
+            r.path == "/api-request/me" -> Answer("""{"authenticated":true,"userName":"tester"}""")
+            r.path == "/user/me" ->
+                Answer("""{"user":{"username":"tester"},"tabs":{"songs-user-favorites":[{"id":7,"name":"Amber Lantern","artists":[{"name":"Cobalt Raven"}],"durationMs":201000,"storeLinks":[{"store":"spotify","url":"https://open.spotify.com/track/abc"}]}]}}""")
+            else -> null
+        }
+    }
+
+    @Test fun tunefindPasteWithNothingIsRefusedBeforeAnyCall() {
+        val env = env()
+        val p = TunefindWebServerProvider()
+        val e = failure { p.connect(env, "", null) }
+        assertTrue(e is ProviderException)
+        assertFalse(p.isConnected(env))
+        assertTrue(seen.isEmpty())
+    }
+
+    @Test fun tunefindCookiesAreCheckedStoredAndTheFavouritesRead() {
+        answer = tunefind()
+        com.xlollx.songport.ytmbridge.TunefindWebClient.gapMs = 0
+        val env = env()
+        val p = TunefindWebServerProvider()
+        runBlocking { p.connect(env, "cookie: sid=abc123; theme=dark", null) }
+        assertTrue(p.isConnected(env))
+        assertEquals("tester", p.accountName(env))
+        assertTrue(seen.first().headers["cookie"]!!.contains("sid=abc123"))
+
+        assertEquals(listOf("favourites", "following"), runBlocking { p.playlists(env) }.map { it.id })
+        val songs = runBlocking { p.tracks(env, "favourites") }
+        assertEquals(listOf("Amber Lantern"), songs.map { it.title })
+        assertEquals(listOf("https://open.spotify.com/track/abc"), songs.single().links)
+        assertEquals("routes/user.me", seen.last().query["_data"])
+        // Never a destination.
+        assertTrue(failure { p.addTracks(env, "favourites", songs) } is ProviderException)
+    }
+
     // ------------------------------------------------------------------ the page
 
     @Test fun pageListsShowsAndConnectsTheCookieConnectors() {
@@ -383,16 +423,21 @@ class WebConnectorsTest {
             )
 
             // "Which service?": each web route says it is unofficial, and how far along it is.
-            for ((id, stage) in listOf("spotify_bridge" to "alpha", "deezer_bridge" to "alpha", "gaana_web" to "alpha")) {
-                assertTrue(id, get("/connectors/add?service=$id").body().contains("""<span class="badge">unofficial</span> <span class="alpha">$stage</span>"""))
+            for (id in listOf("spotify_bridge", "gaana_web")) {
+                assertTrue(id, get("/connectors/add?service=$id").body().contains("""<span class="badge">unofficial</span> <span class="alpha">experimental</span>"""))
             }
-            assertTrue(get("/connectors/add?service=qobuz_web").body().contains("""<span class="badge">unofficial</span> <span class="badge">beta</span>"""))
+            // Deezer (web), Qobuz and LiveOne are stable: unofficial, with no stage label.
+            for (id in listOf("deezer_bridge", "qobuz_web", "liveone_web")) {
+                val page = get("/connectors/add?service=$id").body()
+                assertTrue(id, page.contains("""<span class="badge">unofficial</span>"""))
+                assertFalse(id, page.contains("""<span class="alpha">experimental</span>""") || page.contains("""<span class="badge">preview</span>"""))
+            }
 
             val sp = get("/connectors/spotify_bridge").body()
             assertTrue(sp.contains("Cookies of open.spotify.com"))
             assertTrue(sp.contains("<code>sp_dc</code>"))
             assertTrue(sp.contains("<b>Application</b>"))
-            assertTrue(sp.contains("""<span class="badge">unofficial</span> <span class="alpha">alpha</span>"""))
+            assertTrue(sp.contains("""<span class="badge">unofficial</span> <span class="alpha">experimental</span>"""))
             assertTrue(sp.contains("""action="/connectors/spotify_bridge/connect""""))
             val dz = get("/connectors/deezer_bridge").body()
             assertTrue(dz.contains("Cookies of www.deezer.com"))

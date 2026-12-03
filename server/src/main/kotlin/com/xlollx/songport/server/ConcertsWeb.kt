@@ -66,7 +66,7 @@ private fun Web.startCountry(): String =
     Concerts.country(env.keyValues("ui")[UI_COUNTRY]) ?: Concerts.defaultCountry(null, null, Locale.getDefault())
 
 private fun Web.canReadForConcerts(p: MusicProvider) =
-    (!p.requiresAuth || p.isConnected(env)) && !p.linkOnly && p.serviceId != "lastfm" && p.serviceId != "listenbrainz"
+    (!p.requiresAuth || p.isConnected(env)) && !p.linkOnly && p.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING
 
 /** The services a playlist can come from: the connected ones, and File. */
 private fun Web.readableForConcerts(): List<MusicProvider> =

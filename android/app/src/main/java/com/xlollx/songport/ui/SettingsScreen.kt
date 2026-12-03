@@ -2,6 +2,7 @@ package com.xlollx.songport.ui
 
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material.icons.filled.Campaign
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Upgrade
 import androidx.compose.material.icons.filled.GridView
@@ -43,6 +44,7 @@ import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.BatteryAlert
+import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Wallpaper
@@ -289,6 +291,13 @@ fun SettingsScreen(
             PrefSwitch(Icons.Filled.Link, stringResource(R.string.settings_music_links), stringResource(R.string.settings_music_links_summary), musicLinks, help = { HelpButton(Helps.musicLinks) }) { v ->
                 MusicLinks.set(ctx, v); musicLinks = v
             }
+            // Artists and songs never added anywhere (sync/Blocklist): a sync, a Discover playlist, a radio, a playlist made here.
+            var blocklistOpen by rememberSaveable { mutableStateOf(false) }
+            PrefRow(
+                Icons.Filled.Block, stringResource(R.string.blocklist_title),
+                if (settings.blocklist.isEmpty()) stringResource(R.string.blocklist_summary_empty) else stringResource(R.string.blocklist_summary, settings.blocklist.size),
+            ) { blocklistOpen = true }
+            if (blocklistOpen) BlocklistDialog(store, settings.blocklist) { blocklistOpen = false }
             PrefRow(
                 Icons.Filled.BatteryAlert, stringResource(R.string.settings_battery), stringResource(R.string.settings_battery_summary),
                 trailing = { ExternalMark() },
@@ -302,6 +311,9 @@ fun SettingsScreen(
         PrefSection(stringResource(R.string.settings_section_notifications), accent = JobColor.ORANGE) {
             PrefSwitch(Icons.Filled.Notifications, stringResource(R.string.settings_notifications), stringResource(R.string.settings_notifications_summary), settings.notifyOnSync, help = { HelpButton(Helps.notifications) }) { v ->
                 store.updateSettings { it.copy(notifyOnSync = v) }
+            }
+            if (settings.notifyOnSync) PrefSwitch(Icons.Filled.Checklist, stringResource(R.string.settings_notify_wanted), stringResource(R.string.settings_notify_wanted_desc), settings.notifyWanted) { v ->
+                store.updateSettings { it.copy(notifyWanted = v) }
             }
             // Telegram, ntfy, Discord…: the same channels as Docker and Desktop (core's Notify).
             var channelsOpen by rememberSaveable { mutableStateOf(false) }

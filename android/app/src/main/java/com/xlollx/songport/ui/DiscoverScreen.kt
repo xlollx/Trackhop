@@ -227,6 +227,7 @@ fun DiscoverScreen(
 
     if (current != null) {
         val local = remember { SnackbarHostState() }
+        val pageScope = androidx.compose.runtime.rememberCoroutineScope()
         // Followed artists: its settings sheet, opened from the gear in the bar.
         var followedSettings by remember { mutableStateOf(false) }
         BackHandler { close() }
@@ -248,7 +249,7 @@ fun DiscoverScreen(
             },
         ) { padding ->
             val scroll = rememberScrollState()
-            androidx.compose.runtime.CompositionLocalProvider(LocalToolScroll provides scroll) { Column(
+            androidx.compose.runtime.CompositionLocalProvider(LocalToolScroll provides scroll, LocalToolSnackbar provides local, LocalToolScope provides pageScope) { Column(
                 Modifier.padding(padding).verticalScroll(scroll)
                     .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp + LocalBottomBarInset.current),
             ) {

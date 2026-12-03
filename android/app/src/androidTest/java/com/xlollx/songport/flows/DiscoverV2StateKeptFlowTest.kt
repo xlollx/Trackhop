@@ -1,6 +1,7 @@
 package com.xlollx.songport.flows
 
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
@@ -99,7 +100,8 @@ class DiscoverV2StateKeptFlowTest : FlowTest() {
         waitText("Kid A · Radiohead")
         tap(scrollTo(compose.onNode(hasTestTag(com.xlollx.songport.ui.WANT_ALERT_TAG))), "the alert's bell")
         waitText(s(R.string.myrecords_alert_below))
-        compose.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextReplacement("30")
+        // The dialog's amount field (the page behind it has its own field: the Discogs search).
+        compose.onNode(androidx.compose.ui.test.hasSetTextAction() and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.isDialog())).performTextReplacement("30")
         // The text in the field and the keyboard settled before Android makes the activity anew (as StateKeptFlowTest).
         waitNode("the text typed", androidx.compose.ui.test.hasSetTextAction() and androidx.compose.ui.test.hasText("30"))
         compose.waitForIdle()
@@ -109,6 +111,88 @@ class DiscoverV2StateKeptFlowTest : FlowTest() {
         waitNode("the amount kept", androidx.compose.ui.test.hasSetTextAction() and androidx.compose.ui.test.hasText("30"))
         click(s(R.string.save))
         waitFor("the alert saved") { store.data.settings.discogsWantAlerts["1810187"]?.below == 30.0 }
+    }
+
+    private fun twoRecordsOwned() {
+        com.xlollx.songport.sync.Records.saveToken(app.env, "TOKEN")
+        com.xlollx.songport.sync.Discogs.keep(app.env, com.xlollx.songport.sync.Discogs.Collection(
+            "tester", listOf(
+                com.xlollx.songport.sync.Discogs.Item(1810187, "Kid A", "Radiohead", 2000, instance = 11, folder = 1),
+                com.xlollx.songport.sync.Discogs.Item(28461, "Mezzanine", "Massive Attack", 1998, instance = 12, folder = 1),
+            ), at = System.currentTimeMillis(),
+        ))
+        launch(tabIntent(MainActivity.TAB_DISCOVER))
+        waitText(s(R.string.discover_wrapped_title))
+        clickTile(s(R.string.discover_myrecords_title))
+        // The collection kept is shown (Discogs cannot be reached here).
+        waitText("Kid A")
+    }
+
+    @Test
+    fun theQuestionBeforeRemovingFromTheCollectionAndTheCopiesPickedSurviveTheActivityMadeAnew() {
+        twoRecordsOwned()
+        click(s(R.string.myrecords_select))
+        click("Kid A")
+        tap(scrollTo(compose.onNode(hasTestTag(com.xlollx.songport.ui.RECORD_REMOVE_TAG))), "the remove button")
+        val title = app.resources.getQuantityString(R.plurals.myrecords_remove_collection_title, 1, 1)
+        waitText(title)
+        remade()
+        // Still asking, about the one copy picked, and nothing has been removed.
+        waitText(title)
+        waitNode("the question's remove button", hasTestTag(com.xlollx.songport.ui.RECORD_REMOVE_CONFIRM_TAG))
+        click(s(R.string.cancel))
+        waitText("Mezzanine")
+        waitText("Kid A")
+        // The pick is kept: the button still says one.
+        waitText(app.resources.getQuantityString(R.plurals.myrecords_remove_n, 1, 1))
+        org.junit.Assert.assertEquals(2, com.xlollx.songport.sync.Discogs.keptCollection(app.env)!!.items.size)
+    }
+
+    @Test
+    fun theSearchClosesWithTheXAndOpensAgainWithTheNextSearch() {
+        twoRecordsOwned()
+        compose.onNode(hasTestTag(com.xlollx.songport.ui.RECORD_SEARCH_TAG)).performTextReplacement("amnesiac")
+        // State is written from the main thread (Compose test effects run unconfined).
+        compose.runOnUiThread {
+            com.xlollx.songport.ui.MyRecordsKept.search.show("amnesiac", listOf(
+                com.xlollx.songport.sync.Discogs.Item(77, "Amnesiac", "Radiohead", 2001),
+                com.xlollx.songport.sync.Discogs.Item(78, "Pablo Honey", "Radiohead", 1993),
+                com.xlollx.songport.sync.Discogs.Item(79, "The Bends", "Radiohead", 1995),
+                com.xlollx.songport.sync.Discogs.Item(80, "Hail to the Thief", "Radiohead", 2003),
+                com.xlollx.songport.sync.Discogs.Item(81, "In Rainbows", "Radiohead", 2007),
+            ))
+        }
+        waitText("Amnesiac · Radiohead")
+        snapshot("discogs-search-close")
+        // Only three results show, then the row that opens the rest.
+        waitText(s(R.string.myrecords_results_all, 5))
+        compose.onAllNodesWithText("In Rainbows · Radiohead").fetchSemanticsNodes().let { org.junit.Assert.assertTrue(it.isEmpty()) }
+        // The two icons of a result carry the actions' names; the keyboard is put away so the "show all" row is in view.
+        waitNode("the add-to-wantlist icon", androidx.compose.ui.test.hasContentDescription(s(R.string.myrecords_add_want)))
+        waitNode("the add-to-collection icon", androidx.compose.ui.test.hasContentDescription(s(R.string.myrecords_add_collection)))
+        val front = resumed()
+        compose.runOnUiThread {
+            front?.let { a -> androidx.core.view.WindowCompat.getInsetsController(a.window, a.window.decorView).hide(androidx.core.view.WindowInsetsCompat.Type.ime()) }
+        }
+        compose.waitForIdle()
+        scrollTo(compose.onNode(hasTestTag(com.xlollx.songport.ui.RECORD_RESULTS_MORE_TAG)))
+        snapshot("discogs-results-collapsed")
+        tap(scrollTo(compose.onNode(hasTestTag(com.xlollx.songport.ui.RECORD_RESULTS_MORE_TAG))), "show all")
+        waitText("In Rainbows · Radiohead")
+        waitText(s(R.string.myrecords_show_less))
+        tap(scrollTo(compose.onNode(hasTestTag(com.xlollx.songport.ui.RECORD_SEARCH_CLOSE_TAG))), "the search's X")
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Amnesiac · Radiohead").fetchSemanticsNodes().isEmpty() }
+        waitNode("the field is empty", hasTestTag(com.xlollx.songport.ui.RECORD_SEARCH_TAG) and !androidx.compose.ui.test.hasText("amnesiac"))
+    }
+
+    @Test
+    fun theSearchBeingTypedSurvivesTheActivityMadeAnew() {
+        twoRecordsOwned()
+        compose.onNode(hasTestTag(com.xlollx.songport.ui.RECORD_SEARCH_TAG)).performTextReplacement("blue lines")
+        waitNode("the text typed", hasTestTag(com.xlollx.songport.ui.RECORD_SEARCH_TAG) and androidx.compose.ui.test.hasText("blue lines"))
+        compose.waitForIdle()
+        remade()
+        waitNode("the text kept", hasTestTag(com.xlollx.songport.ui.RECORD_SEARCH_TAG) and androidx.compose.ui.test.hasText("blue lines"))
     }
 
     @Test

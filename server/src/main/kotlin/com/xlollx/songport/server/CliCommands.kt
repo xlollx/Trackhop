@@ -90,7 +90,7 @@ internal class CliCommands(
         "crowded" -> crowded()
         "spread" -> spread(o.has("apply"))
         "multi" -> CliMulti(this).run(p, o)
-        else -> CliConn(this).run(command, p, o) ?: CliRadio(this).run(command, p, o) ?: CliV2(this).run(command, p, o) ?: CliParity(this).run(command, p, o) ?: CliNotifications(this).run(command, p, o) ?: throw Cli.Failure(2, "unknown command \"$command\". See: trackhop help")
+        else -> CliConn(this).run(command, p, o) ?: CliRadio(this).run(command, p, o) ?: CliV2(this).run(command, p, o) ?: CliParity(this).run(command, p, o) ?: CliNotifications(this).run(command, p, o) ?: CliBlocklist(this).run(command, p, o) ?: throw Cli.Failure(2, "unknown command \"$command\". See: trackhop help")
     }
 
     private fun need(p: List<String>, n: Int, form: String) { if (p.size < n) throw Cli.Failure(2, "usage: trackhop $form") }
@@ -403,9 +403,16 @@ internal class CliCommands(
         val f = File(path)
         if (!f.isFile) throw Cli.Failure(2, "no file at $path")
         // Streamed from disk: a file can be any size, whatever its format (#67).
-        val query = listOfNotNull(o.value("playlists")?.let { "playlists=${enc(it)}" }, "whole=true".takeIf { o.has("whole") }).joinToString("&")
+        val filters = listOf("genre" to "genre", "year" to "year", "rating" to "rating", "most-played" to "mostPlayed", "played-at-least" to "playedAtLeast", "added-months" to "addedMonths", "artist" to "artist", "bpm" to "bpm", "name" to "name")
+            .mapNotNull { (flag, key) -> o.value(flag)?.let { "$key=${enc(it)}" } }
+        val query = (listOfNotNull(o.value("playlists")?.let { "playlists=${enc(it)}" }, "whole=true".takeIf { o.has("whole") }, "preview=true".takeIf { o.has("preview") }) + filters).joinToString("&")
         val r = Json.parseToJsonElement(api.rawFile("PUT", "files/${enc(f.name)}" + (if (query.isEmpty()) "" else "?$query"), f)).jsonObject
         if (asJson) return print(r).let { 0 }
+        if (r["matches"] != null) {
+            out.println("${r.n("matches")} songs match (${r.s("name")})")
+            r["examples"]?.jsonArray?.forEach { out.println("  ${it.str().orEmpty()}") }
+            return 0
+        }
         val files = r["files"]?.jsonArray
         if (files == null) out.println("Imported ${f.name}: ${r.n("tracks")} tracks")
         else files.forEach { e -> out.println("Imported ${e.jsonObject.s("name")}: ${e.jsonObject.n("tracks")} tracks") }
@@ -577,6 +584,10 @@ internal class CliCommands(
             if (o.has("any-version")) put("studioOnly", false)
             if (o.has("artist-names-differ")) put("artistNamesCanDiffer", true)
             if (o.has("no-artist-names-differ")) put("artistNamesCanDiffer", false)
+            // "Only clean" / "Only explicit": the --explicit choice made a rule.
+            if (o.has("explicit-only") && o.has("no-explicit-only")) throw Cli.Failure(2, "--explicit-only or --no-explicit-only, not both")
+            if (o.has("explicit-only")) put("explicitOnly", true)
+            if (o.has("no-explicit-only")) put("explicitOnly", false)
         }
         if (policy.isNotEmpty()) put("policy", policy)
         // A saved schedule to follow (trackhop schedules), or "none": its own timing again.

@@ -9,6 +9,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -158,6 +159,25 @@ class ParityApiTest {
         assertEquals(360, env.store.job(id)!!.everyMinutes)
         assertEquals(404, call("POST", "syncs/bulk", """{"syncs":["nope"]}""").code)
         assertEquals("1", call("DELETE", "schedules/Mornings").let { call("GET", "schedules").arr.size + 1 }.toString())
+    }
+
+    @Test fun everyPerSyncOptionThroughTheBulkApi() {
+        val m = com.xlollx.songport.model.PlaylistRef("csv", "Lib", "Lib")
+        env.store.upsertJob(com.xlollx.songport.model.SyncJob("r", "r", m, com.xlollx.songport.model.PlaylistRef("subsonic", "p", "p"), mirrorRemovals = true))
+        env.store.upsertJob(com.xlollx.songport.model.SyncJob("n", "n", m, com.xlollx.songport.model.PlaylistRef("csv", "Out", "Out")))
+        val r = call("POST", "syncs/bulk", """{"syncs":["r","n"],"keepOrder":true,"renews":true,"strictness":"strict","explicit":"clean","sameAlbum":true,"studioOnly":true,"artistsDiffer":true}""")
+        assertEquals(r.text, 200, r.code)
+        // Where the option applies: the order needs a target that moves tracks, "renews" a sync that mirrors.
+        assertTrue(env.store.job("r")!!.keepOrder && env.store.job("r")!!.followsChanges)
+        assertFalse(env.store.job("n")!!.keepOrder || env.store.job("n")!!.followsChanges)
+        val rules = com.xlollx.songport.model.MatchPolicy(strictness = 1, explicit = -1, sameAlbum = true, studioOnly = true, artistsMayDiffer = true)
+        assertEquals(rules, env.store.job("r")!!.policy); assertEquals(rules, env.store.job("n")!!.policy)
+        // A field left out stays; false and the other names turn things back.
+        call("POST", "syncs/bulk", """{"syncs":["r","n"],"keepOrder":false,"renews":false,"strictness":"loose","explicit":"either","studioOnly":false}""").also { assertEquals(it.text, 200, it.code) }
+        assertFalse(env.store.job("r")!!.keepOrder || env.store.job("r")!!.followsChanges)
+        assertEquals(rules.copy(strictness = -1, explicit = 0, studioOnly = false), env.store.job("n")!!.policy)
+        assertEquals(400, call("POST", "syncs/bulk", """{"syncs":["r"],"strictness":"fierce"}""").code)
+        assertEquals(400, call("POST", "syncs/bulk", """{"syncs":["r"],"explicit":"maybe"}""").code)
     }
 
     @Test fun aSyncSaysWhetherItsSourceIsStillAsAtItsLastRun() {
@@ -372,5 +392,22 @@ class ParityApiTest {
         assertTrue(com.xlollx.songport.shared.Invite.parse(folder) != null)
         assertTrue(call("POST", "shared", """{"link":"$folder","service":"csv"}""").text.contains("shared folder"))
         assertEquals(404, call("DELETE", "shared/nope").code)
+    }
+
+    @Test fun addingAndRemovingDiscogsRecordsAsksForTheTokenAndForTheConfirmation() {
+        assertEquals(409, call("POST", "records/mine", """{"kind":"wantlist","release":1}""").code)
+        assertEquals(409, call("GET", "records/search?q=kid+a").code)
+        com.xlollx.songport.sync.Records.saveToken(env, "TOKEN")
+        assertEquals(400, call("GET", "records/search").code)
+        assertEquals(400, call("POST", "records/mine", """{"kind":"shelf","release":1}""").code)
+        assertEquals(400, call("POST", "records/mine", """{"kind":"wantlist"}""").code)
+        // A removal that is not confirmed, names nothing, names a copy with no instance or too many: nothing is sent to Discogs.
+        val unconfirmed = call("POST", "records/mine/remove", """{"kind":"wantlist","items":[{"release":1}]}""")
+        assertEquals(400, unconfirmed.code); assertTrue(unconfirmed.text, unconfirmed.text.contains("Nothing was removed"))
+        assertEquals(400, call("POST", "records/mine/remove", """{"kind":"wantlist","confirm":true,"items":[]}""").code)
+        assertEquals(400, call("POST", "records/mine/remove", """{"kind":"collection","confirm":true,"items":[{"release":1}]}""").code)
+        val many = (1..101).joinToString(",") { """{"release":$it,"instance":$it}""" }
+        assertEquals(400, call("POST", "records/mine/remove", """{"kind":"collection","confirm":true,"items":[$many]}""").code)
+        assertEquals(400, call("POST", "records/mine/bought", "{}").code)
     }
 }

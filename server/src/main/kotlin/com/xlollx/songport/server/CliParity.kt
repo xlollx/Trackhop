@@ -98,21 +98,28 @@ internal class CliParity(private val c: CliCommands) {
             Cli.Cmd("compat", "Tools", listOf("compat <service> <playlist> (<link> | <service> <playlist>)"), "the compatibility of two playlists: yours and a friend's (one of yours, or a public link)"),
             Cli.Cmd("listened", "Discover", listOf("listened <service> <playlist> [--at 2026-11-24T21:00] [--started]"), "mark a playlist as listened: its songs sent to Last.fm and ListenBrainz",
                 "One song after the other, the last ending at --at (now without it; --started: the first starting then). Last.fm takes the last 14 days only."),
-            Cli.Cmd("my-records", "Discover", listOf("my-records [wantlist] [--refresh]"), "your Discogs collection (or wantlist), with your Discogs token"),
+            Cli.Cmd("my-records", "Discover", listOf("my-records [wantlist] [--refresh]", "my-records search <text or barcode>", "my-records add <collection|wantlist> <release>", "my-records bought <release>", "my-records remove <collection|wantlist> <release>[:<instance>]... --yes"),
+                "your Discogs collection (or wantlist), with your Discogs token; find, add and remove records",
+                "search shows each record's release number. add puts a record in the collection (a second copy if it is there) or on the wantlist. bought moves a wanted record to the collection. remove takes off only the records named: without --yes it only says what it would remove. A record held twice needs its :instance (my-records shows them).",
+                listOf("wantlist", "search", "add", "bought", "remove")),
             Cli.Cmd("venues", "Discover", listOf("venues [--nights]", "venues find <name> [--country IT]", "venues follow <id> <name>", "venues unfollow <id>"), "the venues you follow and their coming nights",
                 "find gives each venue's id; follow and unfollow take it.", listOf("find", "follow", "unfollow")),
             Cli.Cmd("diary", "Discover", listOf("diary [--setlistfm-user NAME] [--refresh]"), "your concert diary from setlist.fm: the concerts you went to"),
             Cli.Cmd("shared", "Shared playlists", listOf("shared", "shared join <link> <service> [--name NAME]", "shared leave <group>"), "shared playlists this Trackhop is in as a member",
                 "join takes the invite link a member sent (an encrypted ntfy channel's or a Trackhop server's mailbox; a shared folder's\n" +
                     "needs the phone) and keeps the group in a new playlist on <service>.", listOf("join", "leave")),
-            Cli.Cmd("edit-many", "Syncs", listOf("edit-many <sync>... [--use-schedule NAME | --every MINUTES] [--at HH:MM] [--label NAME|none] [--changes add|mirror] [--ratings off|own|all] [--on|--off]"),
-                "change several syncs at once: their schedule, label, what they do with removals",
+            Cli.Cmd("edit-many", "Syncs", listOf("edit-many <sync>... [--use-schedule NAME | --every MINUTES] [--at HH:MM] [--label NAME|none] [--changes add|mirror] [--ratings off|own|all]\n                [--keep-order|--no-keep-order] [--follows|--no-follows] [--strictness loose|normal|strict] [--explicit either|explicit|clean]\n                [--same-album|--no-same-album] [--studio-only|--no-studio-only] [--artist-names-differ|--no-artist-names-differ] [--on|--off]"),
+                "change several syncs at once: their schedule, label, removals, star ratings, order and matching rules",
                 "Both halves of a two-way pair, and all of a multi sync, follow. --changes leaves two-way syncs and archives as they are.\n" +
                     "--ratings sets the star ratings a playlist file (an iTunes library's) copies to a server that takes them: off, own (those set by hand)\n" +
-                    "or all (and the ones iTunes derived from the album). The other syncs are left as they are."),
+                    "or all (and the ones iTunes derived from the album). The other syncs are left as they are.\n" +
+                    "--keep-order (the source's order, for targets that can move tracks), --follows (the source renews itself, for syncs that\n" +
+                    "mirror removals; --no-follows) and the matching rules --strictness, --explicit, --same-album, --studio-only and\n" +
+                    "--artist-names-differ (each with its --no- form): a sync that\n" +
+                    "does not offer an option is left as it is."),
         )
 
-        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search")
+        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit")
         val flags: Set<String> = setOf("on", "off", "no-add", "explicit-words", "started", "refresh", "nights")
 
         private val pretty = Json { prettyPrint = true }
@@ -285,10 +292,18 @@ internal class CliParity(private val c: CliCommands) {
             o.value("label")?.let { put("label", if (it == "none") JsonNull else JsonPrimitive(it)) }
             o.value("changes")?.let { put("changes", it) }
             o.value("ratings")?.let { put("ratings", it) }
+            fun sw(on: String, off: String, key: String) {
+                if (o.has(on) && o.has(off)) throw Cli.Failure(2, "--$on and --$off together: pick one")
+                if (o.has(on)) put(key, true) else if (o.has(off)) put(key, false)
+            }
+            sw("keep-order", "no-keep-order", "keepOrder"); sw("follows", "no-follows", "renews"); sw("same-album", "no-same-album", "sameAlbum")
+            sw("studio-only", "no-studio-only", "studioOnly"); sw("artist-names-differ", "no-artist-names-differ", "artistsDiffer")
+            o.value("strictness")?.let { put("strictness", it) }
+            o.value("explicit")?.let { put("explicit", it) }
             if (o.has("on")) put("enabled", true)
             if (o.has("off")) put("enabled", false)
         }
-        if (body.size == 1) throw Cli.Failure(2, "say what to change: --use-schedule, --every, --at, --label, --changes, --ratings, --on or --off")
+        if (body.size == 1) throw Cli.Failure(2, "say what to change: --use-schedule, --every, --at, --label, --changes, --ratings, --keep-order, --follows, --strictness, --explicit, --same-album, --studio-only, --artist-names-differ, --on or --off")
         val r = api.post("syncs/bulk", body).jsonObject
         if (c.asJson) return print(r).let { 0 }
         out.println("${r.n("changed")} syncs changed.")
@@ -568,12 +583,64 @@ internal class CliParity(private val c: CliCommands) {
     // ------------------------------------------------------------------ records, venues, diary
 
     private fun myRecords(p: List<String>, o: Cli.Opts): Int {
+        when (p.firstOrNull()) {
+            "search" -> {
+                if (p.size < 2) throw Cli.Failure(2, "usage: trackhop my-records search <text or barcode>")
+                val r = api.get("records/search?q=${enc(p.drop(1).joinToString(" "))}")
+                if (c.asJson) return print(r).let { 0 }
+                (r as JsonArray).map { it.jsonObject }.forEach { out.println("  ${it.s("release")}  ${it.s("artist")} - ${it.s("title")}${it["year"].str()?.let { y -> " ($y)" } ?: ""}") }
+                return 0
+            }
+            "add", "remove" -> {
+                val add = p[0] == "add"
+                val kind = p.getOrNull(1)?.takeIf { it == "collection" || it == "wantlist" } ?: throw Cli.Failure(2, "usage: trackhop my-records ${p[0]} <collection|wantlist> <release>")
+                val named = p.drop(2)
+                if (named.isEmpty() || (add && named.size != 1)) throw Cli.Failure(2, "usage: trackhop my-records ${p[0]} $kind <release>${if (add) "" else "[:<instance>]..."}")
+                if (add) {
+                    val r = api.post("records/mine", buildJsonObject { put("kind", kind); put("release", named[0]) })
+                    if (c.asJson) return print(r).let { 0 }
+                    out.println("${r.jsonObject.s("artist")} - ${r.jsonObject.s("title")}: ${if (kind == "wantlist") "on your wantlist" else "in your collection"}.")
+                    return 0
+                }
+                // Named by release, a copy is found in the list; two copies of one record need the one wanted.
+                val list = api.get("records/mine?kind=$kind").jsonObject.list("items")
+                val items = named.map { n ->
+                    val release = n.substringBefore(':'); val instance = n.substringAfter(':', "")
+                    val copies = list.filter { it.s("id") == release && (instance.isEmpty() || it.s("instance") == instance) }
+                    when {
+                        copies.isEmpty() -> throw Cli.Failure(1, "$n is not in your $kind (trackhop my-records${if (kind == "wantlist") " wantlist" else ""} --refresh).")
+                        kind == "collection" && copies.size > 1 -> throw Cli.Failure(2, "$release is held ${copies.size} times: name the copy, ${copies.joinToString(" or ") { "$release:${it.s("instance")}" }}.")
+                        else -> copies[0]
+                    }
+                }.distinctBy { it.s("id") + ":" + it.s("instance") }
+                if (!o.has("yes")) {
+                    out.println("Would remove ${items.size} from your $kind:")
+                    items.forEach { out.println("  ${it.s("artist")} - ${it.s("title")}") }
+                    out.println("Nothing was removed: add --yes to do it.")
+                    return 2
+                }
+                val r = api.post("records/mine/remove", buildJsonObject {
+                    put("kind", kind); put("confirm", true)
+                    put("items", JsonArray(items.map { i -> buildJsonObject { put("release", i.s("id")); if (kind == "collection") { put("instance", i.s("instance")); put("folder", i.s("folder")) } } }))
+                })
+                if (c.asJson) return print(r).let { 0 }
+                out.println("${r.jsonObject.n("removed")} removed.")
+                return 0
+            }
+            "bought" -> {
+                if (p.size != 2) throw Cli.Failure(2, "usage: trackhop my-records bought <release>")
+                val r = api.post("records/mine/bought", buildJsonObject { put("release", p[1]) })
+                if (c.asJson) return print(r).let { 0 }
+                out.println("${r.jsonObject.s("artist")} - ${r.jsonObject.s("title")}: moved to your collection.")
+                return 0
+            }
+        }
         val wants = p.firstOrNull() == "wantlist"
         val r = api.get("records/mine?kind=${if (wants) "wantlist" else "collection"}${if (o.has("refresh")) "&refresh=true" else ""}").jsonObject
         if (c.asJson) return print(r).let { 0 }
         val items = r.list("items")
         out.println("${r.s("user")}: ${items.size} ${if (wants) "wanted" else "records"}")
-        items.forEach { out.println("  ${it.s("artist")} - ${it.s("title")}${it["year"].str()?.let { y -> " ($y)" } ?: ""}") }
+        items.forEach { out.println("  ${it.s("id")}${it["instance"].str()?.let { i -> ":$i" } ?: ""}  ${it.s("artist")} - ${it.s("title")}${it["year"].str()?.let { y -> " ($y)" } ?: ""}") }
         return 0
     }
 

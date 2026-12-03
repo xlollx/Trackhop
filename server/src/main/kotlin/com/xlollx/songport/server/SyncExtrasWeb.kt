@@ -27,6 +27,7 @@ ${radio("strictness", 1, p.strictness, "Strict: only very close matches")}
 ${radio("explicit", -1, p.explicit, "Prefer the clean version")}
 ${radio("explicit", 0, p.explicit, "Either")}
 ${radio("explicit", 1, p.explicit, "Prefer the explicit version")}
+<label class="check"><input type="checkbox" name="explicitOnly"${if (p.explicitOnly) " checked" else ""}> Only that version: never the other one (a song the destination has only the other way is skipped and named in the run; songs the service does not mark are added)</label>
 <label class="check"><input type="checkbox" name="sameAlbum"${if (p.sameAlbum) " checked" else ""}> Same album: a song from another album counts much less</label>
 <label class="check"><input type="checkbox" name="studioOnly"${if (p.studioOnly) " checked" else ""}> Studio versions only: never a live, remix, acoustic or karaoke version in place of one that is not</label>
 <label class="check"><input type="checkbox" name="artistNamesCanDiffer"${if (p.artistsMayDiffer) " checked" else ""}> Artist names can differ: the same title, length and album is enough (as for 周杰倫 and Jay Chou); without an album, to review</label>
@@ -43,6 +44,7 @@ internal fun withMatching(job: SyncJob, form: Map<String, String>): SyncJob {
         sameAlbum = form["sameAlbum"] == "on",
         studioOnly = form["studioOnly"] == "on",
         artistsMayDiffer = form["artistNamesCanDiffer"] == "on",
+        explicitOnly = form["explicitOnly"] == "on",
     )
     return job.copy(policy = p, keepOrder = form["keepOrder"] == "on")
 }
@@ -61,9 +63,13 @@ internal fun Web.startPreview(r: Web.Req, job: SyncJob) {
 }
 
 private fun Web.previewHtml(job: SyncJob, plan: com.xlollx.songport.model.SyncPlan): String {
-    fun songs(title: String, tracks: List<Track>, open: Boolean = true): String {
+    fun songs(title: String, tracks: List<Track>, open: Boolean = true, block: Boolean = false): String {
         if (tracks.isEmpty()) return ""
-        val shown = tracks.take(200).joinToString("") { "<li>${h(it.artistLine)} – ${h(it.title)}</li>" }
+        // "Will add" rows: put the song or its artist on the blocklist (the app's blacklist actions).
+        fun blockButtons(t: Track) = if (!block || t.artists.isEmpty()) "" else " " +
+            Html.postButton("/settings/blocklist", env.text("blacklist_track"), "secondary", mapOf("lines" to "${t.artists.first()} - ${t.title}")) + " " +
+            Html.postButton("/settings/blocklist", env.text("blacklist_artist"), "secondary", mapOf("lines" to t.artists.first()))
+        val shown = tracks.take(200).joinToString("") { "<li>${h(it.artistLine)} – ${h(it.title)}${blockButtons(it)}</li>" }
         val more = if (tracks.size > 200) """<li class="muted">…and ${tracks.size - 200} more</li>""" else ""
         return """<details${if (open) " open" else ""}><summary><b>$title (${tracks.size})</b></summary><ul>$shown$more</ul></details>"""
     }
@@ -80,7 +86,7 @@ private fun Web.previewHtml(job: SyncJob, plan: com.xlollx.songport.model.SyncPl
     val nothing = if (plan.toAdd.isEmpty() && plan.toRemove.isEmpty() && plan.unmatched.isEmpty() && plan.uncertain.isEmpty()) """<p class="ok">Nothing to do: the destination is up to date.</p>""" else ""
     return """<div class="card"><h2 style="margin-top:0">${h(job.name)}</h2><p class="muted">${h(label(job.source.provider))}: ${h(job.source.playlistName)} → ${h(label(job.target.provider))}: ${h(job.target.playlistName.ifBlank { "new playlist" })}</p>
 <div class="stats"><p class="stat"><b>${plan.sourceCount}</b><span class="muted">in the source</span></p><p class="stat"><b>${plan.alreadyPresent}</b><span class="muted">already there</span></p><p class="stat"><b>${plan.ignored}</b><span class="muted">ignored</span></p></div>
-$nothing$shrunk${songs("Will add", plan.toAdd)}${songs("Will remove", plan.toRemove)}$held${songs("Not found", plan.unmatched, open = false)}${songs("To check", plan.uncertain.map { it.source }, open = false)}
+$nothing$shrunk${songs("Will add", plan.toAdd, block = true)}${songs("Will remove", plan.toRemove)}$held${songs("Not found", plan.unmatched, open = false)}${songs("To check", plan.uncertain.map { it.source }, open = false)}
 ${plan.notes.joinToString("") { """<p class="muted">${h(it)}</p>""" }}
 <p class="muted">Nothing was changed. A run may still find a little more or less: the services can change in the meantime.</p>
 <div class="actions">${Html.postButton("/syncs/$id/run", "Run now")} <a class="button secondary" href="/syncs/$id">Back to the sync</a></div></div>"""

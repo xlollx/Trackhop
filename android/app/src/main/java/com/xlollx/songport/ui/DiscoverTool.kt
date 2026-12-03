@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -478,11 +480,24 @@ internal fun CoverMosaic(tracks: List<com.xlollx.songport.model.Track>, serviceI
  * A row of a song with its cover: title and artist, and what is at its end. A row with [load] false
  * looks its cover up once it is scrolled into view, so a long list never looks up the covers no one sees.
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun ToolTrackRow(t: com.xlollx.songport.model.Track, serviceId: String?, modifier: Modifier = Modifier, load: Boolean = true, trailing: (@Composable () -> Unit)? = null) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val store = androidx.compose.runtime.remember { com.xlollx.songport.data.Store.get(ctx) }
+    val settings = store.state.collectAsState().value.settings
+    // A song put on the blocklist leaves the list at once; Undo (the blocklist entry removed) brings it back.
+    val blocked = androidx.compose.runtime.remember(settings.blocklist) { com.xlollx.songport.sync.Blocklist.checker(settings) }
+    if (blocked.blocks(t)) return
+    val snackbar = LocalToolSnackbar.current
+    // The page's scope, not the row's: the row leaves the list at once, and the snackbar with its Undo must outlive it.
+    val scope = LocalToolScope.current ?: androidx.compose.runtime.rememberCoroutineScope()
+    var menu by androidx.compose.runtime.remember(t) { androidx.compose.runtime.mutableStateOf(false) }
     var seen by androidx.compose.runtime.remember(t) { androidx.compose.runtime.mutableStateOf(load) }
+    Box {
     Row(
         modifier.fillMaxWidth().heightIn(min = 52.dp)
+            .then(if (snackbar != null) Modifier.combinedClickable(onClick = {}, onLongClick = { menu = true }) else Modifier)
             // The bounds in the window are clipped by the scrolling parents: not empty = on screen.
             .then(if (seen) Modifier else Modifier.onGloballyPositioned { if (!it.boundsInWindow().isEmpty) seen = true }),
         verticalAlignment = Alignment.CenterVertically,
@@ -495,7 +510,14 @@ internal fun ToolTrackRow(t: com.xlollx.songport.model.Track, serviceId: String?
         }
         trailing?.invoke()
     }
+    if (snackbar != null) BlacklistMenu(menu, { menu = false }, t) { artistOnly -> blacklistTrack(ctx, store, scope, snackbar, t, artistOnly) }
+    }
 }
+
+internal val LocalToolScope = staticCompositionLocalOf<kotlinx.coroutines.CoroutineScope?> { null }
+
+/** Where the Discover tool pages say things (and offer Undo): set by the Discover screen; a row has no blacklist menu without it. */
+internal val LocalToolSnackbar = staticCompositionLocalOf<androidx.compose.material3.SnackbarHostState?> { null }
 
 /** A list of songs in a section, each with its cover ([serviceId]: where they are read from): the first [first] and the rest on request. */
 @Composable

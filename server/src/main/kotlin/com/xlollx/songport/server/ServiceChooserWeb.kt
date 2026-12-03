@@ -100,7 +100,7 @@ internal fun Web.serviceChooser(r: Web.Req) {
         accounts.forEach { p -> body.append("""<a class="chip" href="/connectors/${q(p.id)}">${logo(p.id, 20)} ${h(p.label(env))}</a>""") }
         body.append("</p>")
     }
-    // The chips: All, then each category with something in it (Games waits for its first member).
+    // The chips: All, then each category with something in it (Games has osu! and Beat Saber).
     body.append("""<p class="chips">""")
     body.append(chipLink(env.text("chooser_all"), "/connectors/add", chip == null))
     ServiceCatalog.categories(families).forEach { c -> body.append(chipLink(env.text(c.stringName), "/connectors/add?cat=${q(c.key)}", chip == c)) }
@@ -162,7 +162,7 @@ private fun Web.routesPage(f: ServiceCatalog.Family): String {
     f.members.sortedBy { if (it.route == MusicProvider.Route.EASY) 0 else 1 }.forEach { m ->
         val title = m.route?.let { env.text(if (it == MusicProvider.Route.EASY) "route_easy" else "route_official") } ?: m.displayName
         val badges = (if (m is CookieConnector) """ <span class="badge">unofficial</span>""" else "") +
-            (if (m.alpha) """ <span class="alpha">alpha</span>""" else if (m.beta) """ <span class="badge">beta</span>""" else "") +
+            (if (m.experimental) """ <span class="badge">experimental</span>""" else if (m.alpha) """ <span class="alpha">experimental</span>""" else if (m.beta) """ <span class="badge">preview</span>""" else "") +
             (if (!m.canWrite) """ <span class="badge">${h(env.text("read_only"))}</span>""" else "")
         sb.append("""<div class="card"><div class="who">${Html.logo(m.serviceId, m.brandColor, m.displayName, 40)}<div><b>${h(title)}</b>$badges""")
         m.routeNoteName?.let { sb.append("""<br><span class="muted">${h(env.text(it))}</span>""") }

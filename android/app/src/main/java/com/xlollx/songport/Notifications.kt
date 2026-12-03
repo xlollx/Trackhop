@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.sync.SyncState
 import com.xlollx.songport.notify.NotifTarget
+import com.xlollx.songport.platform.env
 import com.xlollx.songport.notify.NotifyHistory
 
 /**
@@ -428,6 +429,32 @@ object Notifications {
     /** Takes back [connectorId]'s "sign in again" ([signInAgain]): the person signed in, or out. */
     fun cancelSignInAgain(context: Context, connectorId: String) {
         ContextCompat.getSystemService(context, NotificationManager::class.java)?.cancel(connectorId, SIGN_IN_ID)
+    }
+
+    private const val WANTED_ID = 4247
+
+    /**
+     * "N new songs missing on <server>": a scheduled run put songs on the Missing on my server list;
+     * opens it on that sync. One per sync (the next run's replaces it).
+     */
+    fun wantedAdded(context: Context, n: com.xlollx.songport.sync.WantedNotice.Notice) {
+        val target = NotifTarget.Wanted(n.syncId)
+        val server = com.xlollx.songport.providers.Providers.byId(n.serverProvider)?.label(context.env) ?: n.serverProvider
+        val title = context.getString(R.string.notif_wanted_title)
+        val text = context.resources.getQuantityString(R.plurals.notif_wanted_text, n.count, n.count, server)
+        val id = WANTED_ID + (n.syncId.hashCode() and 0xFFF) * 8
+        val entry = remember(context, "wanted", title, text, target)
+        if (!canPost(context)) return
+        val pi = open(context, id, target, entry)
+        val b = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(pi)
+            .setAutoCancel(true)
+            .build()
+        ContextCompat.getSystemService(context, NotificationManager::class.java)?.notify(id, b)
     }
 
     /**

@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Speaker
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Schedule
@@ -79,6 +80,7 @@ enum class HowTo(@StringRes val title: Int, @StringRes val summary: Int, val ico
     DISCOVER(R.string.howto_discover_title, R.string.howto_discover_summary, Icons.Filled.Explore),
     SHARED(R.string.howto_shared_title, R.string.howto_shared_summary, Icons.Filled.Groups),
     SERVER(R.string.howto_server_title, R.string.howto_server_summary, Icons.Filled.Dns),
+    ALEXA(R.string.howto_alexa_title, R.string.howto_alexa_summary, Icons.Filled.Speaker),
     ACCOUNTS(R.string.howto_accounts_title, R.string.howto_accounts_summary, Icons.Filled.AccountCircle),
     PLUGINS(R.string.howto_plugins_title, R.string.howto_plugins_summary, Icons.Filled.Extension);
 
@@ -105,6 +107,7 @@ enum class HowTo(@StringRes val title: Int, @StringRes val summary: Int, val ico
             DISCOVER -> listOf(R.string.howto_discover_body)
             SHARED -> listOf(R.string.howto_shared_body)
             SERVER -> listOf(R.string.howto_server_body)
+            ALEXA -> listOf(R.string.howto_alexa_body)
             ACCOUNTS -> listOfNotNull(
                 R.string.howto_accounts_body,
                 R.string.howto_accounts_full.takeIf { BridgePlugin.builtIn },

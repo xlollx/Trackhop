@@ -63,7 +63,14 @@ class RunMarks(private val kv: KeyValues) {
     /** The run ended (well, with an error, stopped by the person), or its interruption was read: no mark any more. */
     fun end(kind: String, id: String) = synchronized(lock) {
         val all = read()
-        if (all.any { it.kind == kind && it.id == id }) runCatching { write(all.filterNot { it.kind == kind && it.id == id }) }
+        if (all.any { it.kind == kind && it.id == id }) {
+            // A mark left behind would say "Interrupted by a restart" for a run that finished: on Windows a
+            // file being read (an indexer, an antivirus) can refuse the replace for longer than its own retry.
+            for (attempt in 1..5) {
+                if (runCatching { write(all.filterNot { it.kind == kind && it.id == id }) }.isSuccess) break
+                Thread.sleep(200L * attempt)
+            }
+        }
         Unit
     }
 

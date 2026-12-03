@@ -54,7 +54,7 @@ object ServiceCatalog {
     private val MENA = setOf("AE", "SA", "EG", "LB", "JO", "KW", "QA", "BH", "OM", "IQ", "MA", "DZ", "TN", "LY", "PS", "SY", "YE", "SD")
     private val SUBSONIC_NAMES = listOf(
         "Navidrome", "Gonic", "Airsonic", "Airsonic-Advanced", "Ampache", "Nextcloud Music", "Supysonic",
-        "Astiga", "LMS", "Lightweight Music Server", "Funkwhale", "OpenSubsonic",
+        "Astiga", "LMS", "Lightweight Music Server", "OpenSubsonic", "Feishin", "Symfonium",
     )
     private val CHINA = setOf("CN", "HK", "TW", "MO")
     private val INDIA_LANGS = setOf("hi", "bn", "ta", "te", "mr", "gu", "kn", "ml", "pa", "ur")
@@ -69,14 +69,20 @@ object ServiceCatalog {
         "youtube" to Info(Category.STREAMING, listOf("YTM", "YouTube")),
         "amazon" to Info(Category.STREAMING, listOf("Prime Music")),
         "tidal" to Info(Category.STREAMING),
+        "ibroadcast" to Info(Category.STREAMING, listOf("Cloud music locker")),
         "deezer" to Info(Category.STREAMING),
         "deezer_bridge" to Info(Category.STREAMING),
         "liveone_web" to Info(Category.STREAMING, listOf("LiveXLive", "Slacker")),
         "qobuz_web" to Info(Category.STREAMING),
+        "audiomack_web" to Info(Category.STREAMING),
         "soundcloud" to Info(Category.STREAMING),
+        "jamendo" to Info(Category.STREAMING),
+        "audius" to Info(Category.STREAMING),
 
         "subsonic" to Info(Category.SERVER, SUBSONIC_NAMES),
         "koel" to Info(Category.SERVER),
+        "funkwhale" to Info(Category.SERVER, listOf("Fediverse")),
+        "synology" to Info(Category.SERVER, listOf("Audio Station", "DSM", "NAS", "DS audio")),
         "jellyfin" to Info(Category.SERVER, listOf("Finamp")),
         "emby" to Info(Category.SERVER),
         "plex" to Info(Category.SERVER, listOf("Plexamp")),
@@ -86,8 +92,12 @@ object ServiceCatalog {
         "charts" to Info(Category.RADIO, listOf("Top 100", "Billboard")),
         "radio" to Info(Category.RADIO, listOf("FM", "Internet radio", "Station", "Icecast", "Shoutcast")),
         "shazam" to Info(Category.RADIO, listOf("My Shazam Tracks")),
+        "tunefind" to Info(Category.RADIO, listOf("TV soundtrack", "Movie songs", "Game songs", "Film", "Series")),
+        "tunefind_web" to Info(Category.RADIO, listOf("TV soundtrack", "Movie songs", "Game songs", "Film", "Series")),
 
-        "lastfm" to Info(Category.LISTENING, listOf("Scrobbles", "Libre.fm")),
+        "lastfm" to Info(Category.LISTENING, listOf("Scrobbles")),
+        "librefm" to Info(Category.LISTENING, listOf("GNU FM", "Scrobbles")),
+        "maloja" to Info(Category.LISTENING, listOf("Scrobbles", "Scrobble server")),
         "listenbrainz" to Info(Category.LISTENING, listOf("MusicBrainz", "Scrobbles")),
 
         "csv" to Info(Category.FILES, listOf("M3U", "CSV", "XSPF", "PLS", "iTunes Library")),
@@ -99,6 +109,7 @@ object ServiceCatalog {
         "jiosaavn" to Info(Category.REGIONAL, listOf("Saavn"), countries = setOf("IN"), languages = INDIA_LANGS, area = Area.SOUTH_ASIA_MIDDLE_EAST, tag = "IN"),
         "netease" to Info(Category.REGIONAL, listOf("网易云音乐", "網易雲音樂", "NetEase", "Wangyi"), countries = CHINA, languages = setOf("zh"), area = Area.EAST_ASIA, tag = "CN"),
         "qqmusic" to Info(Category.REGIONAL, listOf("QQ音乐", "QQ音樂", "Tencent"), countries = CHINA, languages = setOf("zh"), area = Area.EAST_ASIA, tag = "CN"),
+        "kkbox" to Info(Category.REGIONAL, countries = setOf("TW", "HK", "SG", "MY", "JP"), languages = setOf("zh"), area = Area.EAST_ASIA, tag = "TW"),
         "melon" to Info(Category.REGIONAL, listOf("멜론"), countries = setOf("KR"), languages = setOf("ko"), area = Area.EAST_ASIA, tag = "KR"),
     )
 

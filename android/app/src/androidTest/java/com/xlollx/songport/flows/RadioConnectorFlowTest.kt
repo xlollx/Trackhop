@@ -40,9 +40,10 @@ class RadioConnectorFlowTest : FlowTest() {
     @Test
     fun twoStationsAreAccountsAndOneIsTheSourceOfANewSync() {
         launch(tabIntent(MainActivity.TAB_ACCOUNTS))
-        waitText("Virgin")
-        waitText("Radio 105")
+        // The station cards come after the services' (and any notice above them): the list goes to them.
+        waitListed("Virgin")
         waitText("Virgin Radio Italia", substring = true)
+        waitListed("Radio 105")
 
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText(s(R.string.empty_syncs_title))

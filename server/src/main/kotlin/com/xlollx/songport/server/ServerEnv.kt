@@ -69,6 +69,16 @@ class ServerEnv(
 
     override fun log(tag: String, message: String) = Log.add(tag, message)
 
+    /** The games folder (osu!, Beat Saber as targets): a folder of the server, where folders are allowed to this user. */
+    override fun gamesSink(): com.xlollx.songport.sync.WantedFolder.Sink? =
+        store.data.settings.gamesFolder.trim().takeIf { it.isNotEmpty() && may(Permissions.FOLDERS) && WantedFolderServer.folderProblem(it) == null }
+            ?.let { WantedFolderServer.DirSink(java.io.File(it)) }
+
+    /** The Clone Hero / YARG songs folder: a folder of the server, read only, where folders are allowed to this user. */
+    override fun songsSource(): com.xlollx.songport.providers.CloneHeroProvider.Source? =
+        store.data.settings.cloneHeroFolder.trim().takeIf { it.isNotEmpty() && may(Permissions.FOLDERS) && java.io.File(it).isDirectory }
+            ?.let { com.xlollx.songport.providers.CloneHeroProvider.fromDir(java.io.File(it)) }
+
     /** "No internet" here is the server's own connection: the reports say so. */
     override val onServer: Boolean get() = true
 
@@ -142,10 +152,12 @@ class ServerEnv(
  * In English, like the rest of the page.
  */
 private val SERVER_TEXTS = mapOf(
-    "provider_note_liveone" to "LiveOne through its web player, signed in with the token of a browser session. Unofficial, beta: a free account syncs its presets (add only).",
-    "provider_note_anghami_web" to "Anghami through its web player, signed in with the session of a browser. Unofficial, beta: playlists of your own and liked songs, read and written.",
-    "provider_note_gaana_web" to "Gaana through its website, signed in with the session of a browser. Unofficial, alpha: playlists of your own and favourite songs, read and written; matching by ISRC.",
-    "provider_note_qobuz_web" to "Qobuz through its web player, signed in with the session of a browser. Unofficial, beta: playlists of your own and favourite tracks, read and written; search by ISRC.",
+    "provider_note_liveone" to "LiveOne through its web player, signed in with the token of a browser session. Unofficial: a free account syncs its presets (add only).",
+    "provider_note_anghami_web" to "Anghami through its web player, signed in with the session of a browser. Unofficial, preview: playlists of your own and liked songs, read and written.",
+    "provider_note_gaana_web" to "Gaana through its website, signed in with the session of a browser. Unofficial, experimental: playlists of your own and favourite songs, read and written; matching by ISRC.",
+    "provider_note_audiomack_web" to "Audiomack through its website, signed in with the cookies of a browser. Unofficial (against Audiomack's terms), experimental: playlists of your own and favourites, read and written; no reordering or renaming.",
+    "provider_note_tunefind_web" to "Tunefind through its website, signed in with the cookies of a browser. Unofficial, experimental: the songs you favourited and the new songs of the titles you follow, read only.",
+    "provider_note_qobuz_web" to "Qobuz through its web player, signed in with the session of a browser. Unofficial: playlists of your own and favourite tracks, read and written; search by ISRC.",
     "note_file_target" to "Saved inside Trackhop as a CSV file: download it from Services › File.",
     // The app says "from the preview"; here the sync's card has the button.
     "error_target_shrunk" to "%1\$s lists only %2\$d tracks, but the last run left %3\$d there: probably an incomplete answer. Nothing was changed. " +
