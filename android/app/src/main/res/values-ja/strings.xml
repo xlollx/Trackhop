@@ -3997,4 +3997,13 @@
     <string name="blacklist_artist">このアーティストをブロックリストに入れる</string>
     <string name="blacklist_added">%1$s：ブロックリストに追加しました</string>
     <string name="blacklist_skipped">ブロックリスト：追加しません</string>
+    <string name="provider_note_clonehero">Clone Hero と YARG の曲：曲フォルダを読み取り（各 song.ini の曲名・アーティスト・アルバム・長さ）、プレイリスト「Clone Hero songs」とセットリストフォルダごとのプレイリストにして、ストリーミングサービスに同期できます。読み取り専用で、チャートや音声には触れません。</string>
+    <string name="clonehero_folder_title">曲フォルダ</string>
+    <string name="clonehero_folder_desc">Clone Hero または YARG の曲が入ったフォルダ（各曲は song.ini を含むフォルダ）を選びます。読み取りのみです。</string>
+    <string name="clonehero_folder_missing">曲フォルダが未設定か、読み取れなくなりました。Clone Hero のアカウントページで選んでください。</string>
+    <string name="truck_radio_title">トラックゲーム用ラジオ</string>
+    <string name="truck_radio_desc">Trackhop のラジオ局を live_streams.sii としてゲームフォルダに書き出します（Euro Truck Simulator 2 と American Truck Simulator 用。Documents/Euro Truck Simulator 2 または American Truck Simulator にコピー）。ゲームは http のストリームのみ再生します。既存のファイルは上書きしません。</string>
+    <string name="truck_radio_button">live_streams.sii を書き出す</string>
+    <string name="truck_radio_done">書き出しました：%1$s</string>
+    <string name="truck_radio_none">書き出すラジオ局がありません。先にラジオを追加してください。</string>
 </resources>
