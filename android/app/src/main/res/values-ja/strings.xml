@@ -3988,4 +3988,8 @@
     <string name="synology_write_understand">了解しました</string>
     <string name="connect_amazon_store">Amazonストア</string>
     <string name="connect_amazon_store_hint">アカウントが属するAmazonストア（amazon.co.jpのアカウントはamazon.comとは別です）</string>
+    <string name="blacklist_track">この曲をブロックリストに入れる</string>
+    <string name="blacklist_artist">このアーティストをブロックリストに入れる</string>
+    <string name="blacklist_added">%1$s：ブロックリストに追加しました</string>
+    <string name="blacklist_skipped">ブロックリスト：追加しません</string>
 </resources>

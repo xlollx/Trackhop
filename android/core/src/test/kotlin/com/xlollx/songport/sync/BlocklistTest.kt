@@ -26,6 +26,21 @@ class BlocklistTest {
 
     // ------------------------------------------------------------------ the list
 
+    @Test fun aTracksMenuAddsTheArtistOrTheSong() {
+        val t = Track(id = "1", title = "Hello", artists = listOf("Adele", "Guest"))
+        val artist = Blocklist.entryFor(t, artistOnly = true, now = 5)!!
+        val song = Blocklist.entryFor(t, artistOnly = false, now = 5)!!
+        assertEquals(Blocklist.Entry("Adele", "", 5), artist)
+        assertEquals(Blocklist.Entry("Adele", "Hello", 5), song)
+        // The artist blocks every song of theirs; the song only that one.
+        assertTrue(Blocklist.Checker(listOf(artist)).blocks(Track(id = "2", title = "Easy On Me", artists = listOf("Adele"))))
+        assertFalse(Blocklist.Checker(listOf(song)).blocks(Track(id = "2", title = "Easy On Me", artists = listOf("Adele"))))
+        assertTrue(Blocklist.Checker(listOf(song)).blocks(t))
+        // Asked twice, it is one entry; a track with no artist has nothing to add.
+        assertEquals(1, Blocklist.added(Blocklist.added(emptyList(), listOf(song)), listOf(song)).size)
+        assertNull(Blocklist.entryFor(Track(id = "3", title = "Untitled"), artistOnly = false))
+    }
+
     @Test fun aLineIsAnArtistOrAnArtistAndASong() {
         assertEquals(Blocklist.Entry("Drake", "", 1), e("  Drake "))
         assertEquals(Blocklist.Entry("Drake", "Hotline Bling", 1), e("Drake - Hotline Bling"))

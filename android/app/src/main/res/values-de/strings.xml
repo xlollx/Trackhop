@@ -4115,4 +4115,8 @@
     <string name="synology_write_understand">Ich verstehe</string>
     <string name="connect_amazon_store">Amazon-Shop</string>
     <string name="connect_amazon_store_hint">Der Amazon-Shop, zu dem dein Konto gehört (amazon.co.jp-Konten sind getrennt von amazon.com)</string>
+    <string name="blacklist_track">Song auf die Sperrliste setzen</string>
+    <string name="blacklist_artist">Künstler auf die Sperrliste setzen</string>
+    <string name="blacklist_added">%1$s: auf die Sperrliste gesetzt</string>
+    <string name="blacklist_skipped">Auf der Sperrliste: nicht hinzugefügt</string>
 </resources>

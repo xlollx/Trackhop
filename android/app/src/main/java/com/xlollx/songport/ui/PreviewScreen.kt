@@ -30,6 +30,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.text.style.TextDecoration
+import com.xlollx.songport.sync.Blocklist
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -100,6 +103,9 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
     val data by store.state.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    // What the blocklist catches shows at once as not added; the sync leaves those out when it runs.
+    val blocked = remember(data.settings.blocklist) { Blocklist.checker(data.settings) }
+    val blacklist: (Track, Boolean) -> Unit = { t, artistOnly -> blacklistTrack(ctx, store, scope, snackbar, t, artistOnly) }
     var plan by remember { mutableStateOf<SyncPlan?>(null) }
     var progress by remember { mutableStateOf<Progress?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -192,7 +198,7 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
                 else -> {
                     // The plan in figures, as on the card after a run.
                     val figures = buildList<@Composable (Modifier) -> Unit> {
-                        add { m -> Stat("+${p.toAdd.size}", stringResource(R.string.preview_tile_add), m, tint = MaterialTheme.colorScheme.primary) }
+                        add { m -> Stat("+${p.toAdd.count { !blocked.blocks(it) }}", stringResource(R.string.preview_tile_add), m, tint = MaterialTheme.colorScheme.primary) }
                         if (job.mirrorRemovals || job.twoWayRemovals) add { m ->
                             Stat(
                                 "−${p.toRemove.size}", stringResource(if (unlikes) R.string.preview_tile_unlike else R.string.preview_tile_remove), m,
@@ -309,8 +315,10 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
                         var openReview by remember { mutableStateOf<String?>(null) }
                         val webSearch = remember(dst) { dst?.webSearch(ctx) }
                         p.uncertain.forEach { review ->
+                            var menu by remember { mutableStateOf(false) }
+                            Box {
                             ReviewRow(
-                                review = review, dstName = dstName,
+                                review = review, dstName = dstName, onLongPress = { menu = true },
                                 expanded = openReview == review.source.id,
                                 onToggle = { openReview = if (openReview == review.source.id) null else review.source.id },
                                 onKeep = {
@@ -329,11 +337,13 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
                                 },
                                 onError = { m -> scope.launch { snackbar.showSnackbar(m.ifBlank { ctx.getString(R.string.error_generic) }) } },
                             )
+                            BlacklistMenu(menu, { menu = false }, review.source) { artistOnly -> blacklist(review.source, artistOnly) }
+                            }
                         }
                     }
-                    TrackList(stringResource(R.string.preview_add, p.toAdd.size), p.toAdd, MaterialTheme.colorScheme.primary)
+                    TrackList(stringResource(R.string.preview_add, p.toAdd.count { !blocked.blocks(it) }), p.toAdd, MaterialTheme.colorScheme.primary, blocked = blocked, onBlacklist = blacklist)
                     TrackList(stringResource(if (unlikes) R.string.preview_unlike else R.string.preview_remove, p.toRemove.size), p.toRemove, MaterialTheme.colorScheme.error)
-                    TrackList(stringResource(R.string.preview_unmatched, p.unmatched.size), p.unmatched, MaterialTheme.colorScheme.tertiary)
+                    TrackList(stringResource(R.string.preview_unmatched, p.unmatched.size), p.unmatched, MaterialTheme.colorScheme.tertiary, blocked = blocked, onBlacklist = blacklist)
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -427,7 +437,7 @@ private fun progressLabel(p: Progress): String = when (p.step) {
 
 /** One list of the plan in a card: a coloured mark, title and artist per track; the first few, then all on a tap. */
 @Composable
-private fun TrackList(title: String, tracks: List<Track>, accent: Color, first: Int = 8) {
+private fun TrackList(title: String, tracks: List<Track>, accent: Color, first: Int = 8, blocked: Blocklist.Checker? = null, onBlacklist: ((Track, Boolean) -> Unit)? = null) {
     if (tracks.isEmpty()) return
     var all by remember(tracks) { mutableStateOf(false) }
     PageCard {
@@ -439,10 +449,24 @@ private fun TrackList(title: String, tracks: List<Track>, accent: Color, first: 
             }
             Spacer(Modifier.height(6.dp))
             (if (all) tracks.take(500) else tracks.take(first)).forEach { t ->
-                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).semantics(mergeDescendants = true) {}) {
-                    Text(t.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    val sub = listOf(t.artistLine, t.album).filter { it.isNotBlank() }.joinToString(" · ")
-                    if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                var menu by remember { mutableStateOf(false) }
+                val out = blocked?.blocks(t) == true
+                Box {
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .then(if (onBlacklist != null) Modifier.combinedClickable(onClick = {}, onLongClick = { menu = true }) else Modifier)
+                            .padding(horizontal = 16.dp, vertical = 5.dp).semantics(mergeDescendants = true) {},
+                    ) {
+                        Text(
+                            t.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            textDecoration = if (out) TextDecoration.LineThrough else null,
+                            color = if (out) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
+                        )
+                        val sub = listOf(t.artistLine, t.album).filter { it.isNotBlank() }.joinToString(" · ")
+                        if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (out) Text(stringResource(R.string.blacklist_skipped), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    if (onBlacklist != null) BlacklistMenu(menu, { menu = false }, t) { artistOnly -> onBlacklist(t, artistOnly) }
                 }
             }
             if (!all && tracks.size > first) TextButton(onClick = { all = true }, modifier = Modifier.padding(start = 4.dp).heightIn(min = 48.dp)) {

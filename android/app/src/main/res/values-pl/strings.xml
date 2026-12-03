@@ -4371,4 +4371,8 @@
     <string name="synology_write_understand">Rozumiem</string>
     <string name="connect_amazon_store">Sklep Amazon</string>
     <string name="connect_amazon_store_hint">Sklep Amazon, do którego należy Twoje konto (konta amazon.co.jp są oddzielne od amazon.com)</string>
+    <string name="blacklist_track">Dodaj utwór do listy blokad</string>
+    <string name="blacklist_artist">Dodaj wykonawcę do listy blokad</string>
+    <string name="blacklist_added">%1$s: dodano do listy blokad</string>
+    <string name="blacklist_skipped">Na liście blokad: nie zostanie dodany</string>
 </resources>

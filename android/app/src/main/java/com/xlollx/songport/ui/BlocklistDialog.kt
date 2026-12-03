@@ -4,16 +4,23 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,26 +58,35 @@ fun BlocklistDialog(store: Store, entries: List<Blocklist.Entry>, onDismiss: () 
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.blocklist_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.blocklist_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(
-                        value = text, onValueChange = { text = it.take(Blocklist.MAX_NAME * 4) },
-                        label = { Text(stringResource(R.string.blocklist_hint)) }, singleLine = true,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { add() }),
-                        modifier = Modifier.weight(1f).testTag(BLOCKLIST_FIELD_TAG),
-                    )
-                    TextButton(onClick = { add() }, enabled = text.isNotBlank()) { Text(stringResource(R.string.blocklist_add)) }
-                }
-                if (entries.isEmpty()) Text(stringResource(R.string.blocklist_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                entries.forEach { e ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(if (e.isArtist) e.artist else e.title, style = MaterialTheme.typography.bodyLarge)
-                            Text(if (e.isArtist) stringResource(R.string.blocklist_all_songs) else e.artist, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        IconButton(onClick = { store.updateSettings { it.copy(blocklist = Blocklist.removed(it.blocklist, listOf(e))) } }) {
-                            Icon(Icons.Filled.Close, stringResource(R.string.blocklist_remove, e.toString()))
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(stringResource(R.string.blocklist_desc), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedTextField(
+                    value = text, onValueChange = { text = it.take(Blocklist.MAX_NAME * 4) },
+                    label = { Text(stringResource(R.string.blocklist_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true,
+                    trailingIcon = {
+                        IconButton(onClick = { add() }, enabled = text.isNotBlank()) { Icon(Icons.Filled.Add, stringResource(R.string.blocklist_add)) }
+                    },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { add() }),
+                    modifier = Modifier.fillMaxWidth().testTag(BLOCKLIST_FIELD_TAG),
+                )
+                if (entries.isEmpty()) {
+                    Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Outlined.Block, null, Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.blocklist_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                } else {
+                    Column {
+                        entries.forEachIndexed { i, e ->
+                            if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                                    Text(if (e.isArtist) e.artist else "${e.artist} \u2014 ${e.title}", style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    if (e.isArtist) Text(stringResource(R.string.blocklist_all_songs), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                IconButton(onClick = { store.updateSettings { it.copy(blocklist = Blocklist.removed(it.blocklist, listOf(e))) } }) {
+                                    Icon(Icons.Filled.Close, stringResource(R.string.blocklist_remove, e.toString()))
+                                }
+                            }
                         }
                     }
                 }

@@ -3988,4 +3988,8 @@
     <string name="synology_write_understand">我明白了</string>
     <string name="connect_amazon_store">亚马逊站点</string>
     <string name="connect_amazon_store_hint">您的账户所属的亚马逊站点（amazon.co.jp 账户与 amazon.com 相互独立）</string>
+    <string name="blacklist_track">将这首歌加入屏蔽列表</string>
+    <string name="blacklist_artist">将这位艺人加入屏蔽列表</string>
+    <string name="blacklist_added">%1$s：已加入屏蔽列表</string>
+    <string name="blacklist_skipped">已在屏蔽列表中：不会添加</string>
 </resources>

@@ -4095,16 +4095,16 @@
     </string-array>
     <string name="webview_old_notice">Android System WebView/Chrome potrebbe essere vecchio (versione %1$s). Alcuni accessi web potrebbero non funzionare finché non lo aggiorni.</string>
     <string name="webview_old_update">Aggiorna su Play Store</string>
-    <string name="blocklist_title">Lista nera</string>
+    <string name="blocklist_title">Blacklist</string>
     <string name="blocklist_summary_empty">Artisti e brani mai aggiunti alle tue playlist</string>
     <string name="blocklist_summary">Nella lista: %1$d</string>
     <string name="blocklist_desc">Trackhop non li aggiunge mai a una playlist: né con una sync, né in una playlist di Scopri, una radio o una playlist che crea per te. I brani già presenti restano.</string>
-    <string name="blocklist_hint">Artista, oppure Artista - Titolo</string>
+    <string name="blocklist_hint">Artista o Artista - Titolo</string>
     <string name="blocklist_add">Aggiungi</string>
-    <string name="blocklist_empty">Ancora nulla in lista nera.</string>
+    <string name="blocklist_empty">Ancora nulla nella blacklist.</string>
     <string name="blocklist_all_songs">Tutti i suoi brani</string>
     <string name="blocklist_remove">Rimuovi %1$s</string>
-    <string name="note_blocked">%1$d bloccati (nella tua lista nera): non aggiunti.</string>
+    <string name="note_blocked">%1$d bloccati (nella tua blacklist): non aggiunti.</string>
     <string name="note_no_clean_version">Solo pulite: %1$d non sono su %2$s in versione pulita, non aggiunti: %3$s</string>
     <string name="note_no_explicit_version">Solo esplicite: %1$d non sono su %2$s in versione esplicita, non aggiunti: %3$s</string>
     <string name="note_version_unmarked">%1$s non indica se i brani sono espliciti o puliti: vengono aggiunti così come sono.</string>
@@ -4115,4 +4115,8 @@
     <string name="synology_write_understand">Ho capito</string>
     <string name="connect_amazon_store">Store Amazon</string>
     <string name="connect_amazon_store_hint">Lo store Amazon a cui appartiene il tuo account (gli account amazon.co.jp sono separati da amazon.com)</string>
+    <string name="blacklist_track">Metti il brano in blacklist</string>
+    <string name="blacklist_artist">Metti l\'artista in blacklist</string>
+    <string name="blacklist_added">%1$s: messo in blacklist</string>
+    <string name="blacklist_skipped">In blacklist: non aggiunto</string>
 </resources>

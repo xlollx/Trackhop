@@ -4113,4 +4113,8 @@
     <string name="synology_write_understand">Anlıyorum</string>
     <string name="connect_amazon_store">Amazon mağazası</string>
     <string name="connect_amazon_store_hint">Hesabınızın ait olduğu Amazon mağazası (amazon.co.jp hesapları amazon.com\'dan ayrıdır)</string>
+    <string name="blacklist_track">Şarkıyı engel listesine ekle</string>
+    <string name="blacklist_artist">Sanatçıyı engel listesine ekle</string>
+    <string name="blacklist_added">%1$s: engel listesine eklendi</string>
+    <string name="blacklist_skipped">Engel listesinde: eklenmeyecek</string>
 </resources>

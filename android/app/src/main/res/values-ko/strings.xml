@@ -3987,4 +3987,8 @@
     <string name="synology_write_understand">이해했어요</string>
     <string name="connect_amazon_store">Amazon 스토어</string>
     <string name="connect_amazon_store_hint">계정이 속한 Amazon 스토어 (amazon.co.jp 계정은 amazon.com과 별개입니다)</string>
+    <string name="blacklist_track">이 곡을 차단 목록에 추가</string>
+    <string name="blacklist_artist">이 아티스트를 차단 목록에 추가</string>
+    <string name="blacklist_added">%1$s: 차단 목록에 추가됨</string>
+    <string name="blacklist_skipped">차단 목록: 추가되지 않음</string>
 </resources>

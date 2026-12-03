@@ -4369,4 +4369,8 @@
     <string name="synology_write_understand">Понятно</string>
     <string name="connect_amazon_store">Магазин Amazon</string>
     <string name="connect_amazon_store_hint">Магазин Amazon, к которому относится ваш аккаунт (аккаунты amazon.co.jp отделены от amazon.com)</string>
+    <string name="blacklist_track">Добавить песню в чёрный список</string>
+    <string name="blacklist_artist">Добавить исполнителя в чёрный список</string>
+    <string name="blacklist_added">%1$s: добавлено в чёрный список</string>
+    <string name="blacklist_skipped">В чёрном списке: не будет добавлена</string>
 </resources>

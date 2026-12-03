@@ -4120,4 +4120,8 @@
     <string name="synology_write_understand">I understand</string>
     <string name="connect_amazon_store">Amazon store</string>
     <string name="connect_amazon_store_hint">The Amazon store your account belongs to (amazon.co.jp accounts are separate from amazon.com)</string>
+    <string name="blacklist_track">Blacklist this song</string>
+    <string name="blacklist_artist">Blacklist this artist</string>
+    <string name="blacklist_added">%1$s: added to the blacklist</string>
+    <string name="blacklist_skipped">Blacklisted: not added</string>
 </resources>
