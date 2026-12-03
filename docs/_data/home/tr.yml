@@ -32,9 +32,9 @@ linux_note: '.deb · veya <a href="https://snapcraft.io/trackhop">Snap</a> · <a
 computer_more: 'Mac''te ilk seferinde Sistem Ayarları › Gizlilik ve Güvenlik › Yine de Aç ile izin ver (<a href="/guide/desktop#macos">neden</a>) · <a href="#docker">Tüm indirmeler</a>'
 docker_alt: Docker'da çalıştır
 docker_note: 'ghcr.io veya <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> · <a href="/guide/playlist-sync-nas">NAS üzerinde</a>'
-azure_title: "Beta: kendi Azure aboneliğinde çalışır (ayda yaklaşık 5 $)"
-azure_alt: Azure'a dağıt (beta)
-azure_note: 'Beta · kendi aboneliğin, ayda yaklaşık 5 &#36; · <a href="/guide/docker#on-azure-beta">ayrıntılar</a>'
+azure_title: "Kendi Azure aboneliğinde çalışır (ayda yaklaşık 5 $)"
+azure_alt: Azure'a dağıt
+azure_note: 'Kendi aboneliğin, ayda yaklaşık 5 &#36; · <a href="/guide/docker#on-azure">ayrıntılar</a>'
 server_more: 'Bir web sayfası, zamanlanmış senkronizasyonlar, bir API · Tüm ev halkı için <a href="/guide/docker#several-people-on-one-server">herkese ayrı hesap</a>'
 umbrel_alt: 'Umbrel''den edinin'
 umbrel_note: 'umbrelOS için uygulama mağazamız'
@@ -42,10 +42,10 @@ caprover_alt: 'CapRover''dan edinin'
 caprover_note: 'One-Click Apps kataloğunda'
 dokploy_alt: 'Dokploy''dan edinin'
 dokploy_note: 'Şablonlarında'
-render_alt: 'Render''a dağıt (beta)'
-render_note: 'Beta · Render hesabından ücretlendirilir'
-railway_alt: 'Railway''e dağıt (beta)'
-railway_note: 'Beta · Railway hesabından ücretlendirilir'
+render_alt: 'Render''a dağıt'
+render_note: 'Render hesabından ücretlendirilir'
+railway_alt: 'Railway''e dağıt'
+railway_note: 'Railway hesabından ücretlendirilir'
 cloud_more: 'Evde sunucu yoksa: Trackhop kendi hesabında çevrimiçi, HTTPS adresi ve zamanlanmış senkronizasyonlarla'
 virustotal: Her indirme VirusTotal'da kontrol edildi
 downloads: "{n} indirme"
@@ -121,8 +121,8 @@ desktop_links: '<a href="/guide/desktop">Nasıl kurulur</a> · <a href="https://
 docker_intro: '<strong>Docker</strong>, ev sunucusu, NAS veya Raspberry Pi için:'
 docker_password: bir-sifre-sec
 docker_after: 'Ardından <code>http://127.0.0.1:8080</code> adresini aç. Güncellemek için imajı çek ve konteyneri yeniden başlat: senkronizasyonların birimde kalır. Ayarlar, Docker Compose ve orada neyin çalıştığı: <a href="/guide/docker"><strong>Docker rehberi</strong></a>. Ayrıca <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a>''da <code>xlollx/trackhop</code> adıyla. Bir <a href="/guide/playlist-sync-nas">NAS (Synology, Unraid, TrueNAS)</a> üzerinde ya da <a href="/guide/self-hosted-playlist-sync">Navidrome, Jellyfin veya Plex''in yanında</a>. Tüm ev halkı için <a href="/guide/docker#several-people-on-one-server">herkese ayrı hesap</a>: herkes giriş yapar ve kendi servislerine ve senkronizasyonlarına sahip olur.'
-azure_before: '<strong>Azure''da</strong> <span class="stage">beta</span>, evde sunucu olmadan:'
-azure_after: 'Trackhop''u kendi Azure aboneliğinde oluşturur (Container Apps, HTTPS, veriler Azure Files''ta). Faturası aboneliğine yansır: senkronizasyonlar arasında boşta beklediğinde çoğu bölgede ayda yaklaşık 5 &#36;, sürekli meşgulse yaklaşık 15 &#36;''a kadar (Azure''un Container Apps liste fiyatlarından, aylık ücretsiz kotadan sonraki tahmin; depolama birkaç sent tutar). <a href="/guide/docker#on-azure-beta">Daha fazlası</a>.'
+azure_before: '<strong>Azure''da</strong>, evde sunucu olmadan:'
+azure_after: 'Trackhop''u kendi Azure aboneliğinde oluşturur (Container Apps, HTTPS, veriler Azure Files''ta). Faturası aboneliğine yansır: senkronizasyonlar arasında boşta beklediğinde çoğu bölgede ayda yaklaşık 5 &#36;, sürekli meşgulse yaklaşık 15 &#36;''a kadar (Azure''un Container Apps liste fiyatlarından, aylık ücretsiz kotadan sonraki tahmin; depolama birkaç sent tutar). <a href="/guide/docker#on-azure">Daha fazlası</a>.'
 both_have: "İkisinde de uygulamanın görünümü, bulunamayan parçaların incelenmesi, her biçimde dosya çalma listeleri ve uygulamanın Araçları var: dışa aktarma, tam yedekler (zamanlanmış olarak da), kopyalar, çalınamayan parçalar, yapay zekâ çalma listeleri ve istatistiklerin."
 data_title: Trackhop verilerini nasıl kullanır
 data1: "Trackhop seçtiğin müzik servislerine (Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, kişisel sunucular) her servisin kendi girişiyle bağlanır. Çalma listelerini ve parçalarını okur; bir senkronizasyonu başlattığında ya da zamanladığında kendi hesabında çalma listeleri oluşturur ve parça ekler veya kaldırır. Google'ın API'si üzerinden YouTube Music için bu, <code>youtube</code> izniyle YouTube Data API anlamına gelir; yalnızca senin çalma listelerin için ve yalnızca senin cihazında kullanılır."

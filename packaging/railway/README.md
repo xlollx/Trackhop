@@ -12,7 +12,7 @@ the server's user; older images cannot write there).
    - `SONGPORT_URL` = `https://${{RAILWAY_PUBLIC_DOMAIN}}`
    - `SONGPORT_PASSWORD` = `${{secret(24)}}` (the user sees it in the service's Variables)
 5. **Networking**: public HTTP, port 8080.
-6. Name *Trackhop*, description "Keeps your playlists in sync between music services (beta)",
+6. Name *Trackhop*, description "Keeps your playlists in sync between music services",
    icon `https://raw.githubusercontent.com/xlollx/Trackhop/main/docs/store/icon512.png`, then
    **Publish**.
 7. Copy the template's link (`https://railway.com/new/template/<id>`): it goes in the README's

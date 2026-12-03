@@ -502,7 +502,7 @@ The same image, installed from the app store of your server's system:
   *Deploy*. Dokploy makes a password for you: it is `SONGPORT_PASSWORD` in the service's
   *Environment* tab. Turn on HTTPS for its domain before signing in.
 
-## On Azure (beta)
+## On Azure
 
 [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fxlollx%2FTrackhop%2Fmain%2Fpackaging%2Fazure%2Fazuredeploy.json)
 
@@ -514,7 +514,7 @@ It is billed to your Azure subscription: about $5 a month in most regions when i
 From a datacenter, use the official connectors: the unofficial ones are blocked more often.
 Details: [packaging/azure](https://github.com/xlollx/Trackhop/tree/main/packaging/azure).
 
-## On Render or Railway (beta)
+## On Render or Railway
 
 Two more ways to have Trackhop online without a server, in your own account and billed by the
 provider:
