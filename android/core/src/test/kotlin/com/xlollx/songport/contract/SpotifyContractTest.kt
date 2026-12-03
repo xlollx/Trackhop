@@ -284,6 +284,17 @@ class SpotifyContractTest : ContractTest() {
         noMoreRequests()
     }
 
+    @Test fun aSongWithoutItsUriIsWrittenByItsId() = runBlocking {
+        // Picked from a link or a file: the id, no uri. It goes in, not skipped and counted as added.
+        json("""{"snapshot_id":"s1"}""", 201)
+        sp.addTracks(env, "PL", listOf(Track(id(1), "S", uri = "spotify:track:${id(1)}"), Track(id(2), "T"), Track("not-an-id", "U")))
+        assertEquals(listOf("spotify:track:${id(1)}", "spotify:track:${id(2)}"), next().jsonBody()["uris"].arr.map { it.str })
+        ok()
+        sp.removeTracks(env, "PL", listOf(Track(id(2), "T")))
+        assertEquals("spotify:track:${id(2)}", next().jsonBody()["items"].arr.single()["uri"].str)
+        noMoreRequests()
+    }
+
     @Test fun removeInBatchesOfAHundredByUri() = runBlocking {
         val tracks = (0 until 250).map { Track(id(it), "S", uri = "spotify:track:${id(it)}") }
         repeat(3) { ok() }

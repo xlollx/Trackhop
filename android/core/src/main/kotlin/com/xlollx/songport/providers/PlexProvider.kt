@@ -64,7 +64,9 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
     }
 
     private suspend fun api(ctx: Env, method: String, path: String, t: Tokens = creds(ctx)): JsonElement {
-        val resp = Http.send(method, "${t.extra["url"]}$path", mapOf("X-Plex-Token" to t.accessToken, "Accept" to "application/json"))
+        // Only reads are tried again after a 502/503/504: adding to a playlist (PUT .../items) appends,
+        // and a write the server applied before the error would land twice.
+        val resp = Http.send(method, "${t.extra["url"]}$path", mapOf("X-Plex-Token" to t.accessToken, "Accept" to "application/json"), retryServerErrors = method == "GET")
         // The account's own token refused: a session gone. A token being signed in with: only a wrong one.
         if (resp.code == 401 && t.accessToken == ctx.tokens.get(id)?.accessToken) throw sessionRefused(displayName)
         if (!resp.ok) throw ProviderException("$displayName API ${resp.code}: ${resp.body.take(200)}")

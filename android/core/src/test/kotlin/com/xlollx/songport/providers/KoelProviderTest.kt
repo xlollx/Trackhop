@@ -115,7 +115,7 @@ class KoelProviderTest {
         val made = p.createPlaylist(ctx, "From Spotify", "")
         assertEquals("0195c0e0-11ac-7b23-a04f-5c7e9a1b3d64", made.id)
         p.addTracks(ctx, made.id, listOf(Track(id = "a1", title = "A"), Track(id = "b2", title = "B")))
-        p.removeTracks(ctx, made.id, listOf(Track(id = "a1", title = "A", itemId = "0")))
+        p.removeTracks(ctx, made.id, listOf(Track(id = "0195c0de-7a11-7c3e-9b1a-2f4d6e8a0c11", title = "Paranoid Android", itemId = "0")))
         p.renamePlaylist(ctx, made.id, "From Spotify 2")
         p.deletePlaylist(ctx, made.id)
         val updates = requests.filter { it.path.endsWith("/updatePlaylist") }

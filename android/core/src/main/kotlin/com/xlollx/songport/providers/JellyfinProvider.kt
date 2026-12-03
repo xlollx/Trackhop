@@ -313,14 +313,31 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         return Playlist(playlistId, p["Name"].str ?: playlistId, p["ChildCount"].int ?: -1)
     }
 
-    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
-        val answer = when (playlistId) {
-            MusicProvider.LIKED_ID -> userItems(ctx, "Filters=IsFavorite&IncludeItemTypes=Audio&Recursive=true&Limit=5000&Fields=$SONG_FIELDS")
-            MusicProvider.ALBUMS_ID -> userItems(ctx, "Filters=IsFavorite&IncludeItemTypes=MusicAlbum&Recursive=true&Limit=5000")
-            MusicProvider.ARTISTS_ID -> userItems(ctx, "Filters=IsFavorite&IncludeItemTypes=MusicArtist&Recursive=true&Limit=5000")
-            else -> api(ctx, "GET", "/Playlists/$playlistId/Items?UserId=${uid(ctx)}&Fields=$SONG_FIELDS")
+    /**
+     * The favourites of [query], page after page as [librarySongs] reads the library: a single page of
+     * [favouritesPage] left the rest out, and a sync with removals took them for removed.
+     */
+    private suspend fun favourites(ctx: Env, query: String): List<JsonElement> {
+        val out = ArrayList<JsonElement>()
+        val seen = HashSet<String>()
+        var offset = 0
+        while (true) {
+            val page = userItems(ctx, "$query&StartIndex=$offset&Limit=$favouritesPage")["Items"].arr
+            // A server that ignored StartIndex sends the first page again: stop there.
+            if (page.isNotEmpty() && !seen.add(page.first()["Id"].str ?: "")) return out
+            out += page
+            offset += page.size
+            if (page.size < favouritesPage) return out
         }
-        val items = answer["Items"].arr
+    }
+
+    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
+        val items = when (playlistId) {
+            MusicProvider.LIKED_ID -> favourites(ctx, "Filters=IsFavorite&IncludeItemTypes=Audio&Recursive=true&Fields=$SONG_FIELDS")
+            MusicProvider.ALBUMS_ID -> favourites(ctx, "Filters=IsFavorite&IncludeItemTypes=MusicAlbum&Recursive=true")
+            MusicProvider.ARTISTS_ID -> favourites(ctx, "Filters=IsFavorite&IncludeItemTypes=MusicArtist&Recursive=true")
+            else -> api(ctx, "GET", "/Playlists/$playlistId/Items?UserId=${uid(ctx)}&Fields=$SONG_FIELDS")["Items"].arr
+        }
         return when (playlistId) {
             MusicProvider.ALBUMS_ID -> items.mapNotNull { toAlbum(it) }
             MusicProvider.ARTISTS_ID -> items.mapNotNull { toArtist(it) }
@@ -331,11 +348,11 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
     /** Each song of the playlist (or of the favourites) with its `UserData.PlayCount` for the signed-in user. */
     override suspend fun playlistPlays(ctx: Env, playlistId: String): List<Listening.Play> {
         val answer = when {
-            playlistId == MusicProvider.LIKED_ID -> userItems(ctx, "Filters=IsFavorite&IncludeItemTypes=Audio&Recursive=true&Limit=5000&EnableUserData=true")
+            playlistId == MusicProvider.LIKED_ID -> favourites(ctx, "Filters=IsFavorite&IncludeItemTypes=Audio&Recursive=true&EnableUserData=true")
             MusicProvider.isLibrary(playlistId) -> return emptyList()
-            else -> api(ctx, "GET", "/Playlists/$playlistId/Items?UserId=${uid(ctx)}&EnableUserData=true")
+            else -> api(ctx, "GET", "/Playlists/$playlistId/Items?UserId=${uid(ctx)}&EnableUserData=true")["Items"].arr
         }
-        return answer["Items"].arr.mapNotNull { i -> toTrack(i)?.let { Listening.jellyfinPlay(i, it) } }
+        return answer.mapNotNull { i -> toTrack(i)?.let { Listening.jellyfinPlay(i, it) } }
     }
 
     /** The songs played most, sorted by the server itself (SortBy=PlayCount). */
@@ -541,6 +558,8 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         /** What a song is read with: its MusicBrainz ids and its file's path (#103). */
         private const val SONG_FIELDS = "ProviderIds,Path"
         private const val LIBRARY_PAGE = 500
+        /** The favourites read per page (what a single read took before). */
+        internal var favouritesPage = 5000
 
         /**
          * jellyfin-web's search page with [query] filled in. The web client lives under /web with hash
