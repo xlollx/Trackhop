@@ -569,10 +569,17 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
             MusicProvider.ARTISTS_ID -> return library(ctx, "PUT", "artist", ids) { ids.chunked(50).forEach { api(ctx, "PUT", "$API/me/following?type=artist", jsonObj("ids" to it)) } }
             MusicProvider.PODCASTS_ID -> return library(ctx, "PUT", "show", ids) { ids.chunked(50).forEach { api(ctx, "PUT", "$API/me/shows?ids=${it.joinToString(",")}") } }
         }
-        tracks.mapNotNull { it.uri }.chunked(100).forEach { chunk ->
+        tracks.mapNotNull { uriOf(it) }.chunked(100).forEach { chunk ->
             api(ctx, "POST", "$API/playlists/$playlistId/items", jsonObj("uris" to chunk))
         }
     }
+
+    /**
+     * The address of [t] in a playlist: its uri, or, for a song that came without one (picked from a
+     * link or a file and never read back from Spotify), the track's own id. Skipped, it was counted as
+     * written and was not.
+     */
+    private fun uriOf(t: Track): String? = t.uri ?: t.id.takeIf { SPOTIFY_ID.matches(it) }?.let { "spotify:track:$it" }
 
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
         val ids = tracks.map { it.id }
@@ -582,13 +589,15 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
             MusicProvider.ARTISTS_ID -> return library(ctx, "DELETE", "artist", ids) { ids.chunked(50).forEach { api(ctx, "DELETE", "$API/me/following?type=artist", jsonObj("ids" to it)) } }
             MusicProvider.PODCASTS_ID -> return library(ctx, "DELETE", "show", ids) { ids.chunked(50).forEach { api(ctx, "DELETE", "$API/me/shows?ids=${it.joinToString(",")}") } }
         }
-        tracks.mapNotNull { it.uri }.chunked(100).forEach { chunk ->
+        tracks.mapNotNull { uriOf(it) }.chunked(100).forEach { chunk ->
             api(ctx, "DELETE", "$API/playlists/$playlistId/items",
                 jsonObj("items" to chunk.map { mapOf("uri" to it) }))
         }
     }
 
     companion object {
+        /** A Spotify track id: 22 base-62 characters. */
+        private val SPOTIFY_ID = Regex("[0-9A-Za-z]{22}")
         /**
          * Searches spaced out, about three a second across every sync of the process: Spotify blocks
          * an app for half an hour after a burst of them (issue #30), and a steady pace never gets

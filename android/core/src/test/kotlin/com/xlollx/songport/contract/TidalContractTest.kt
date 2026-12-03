@@ -55,6 +55,24 @@ class TidalContractTest : ContractTest() {
         noMoreRequests()
     }
 
+    @Test fun aLimitWhileAskingForTheArtistsFailsTheReadInsteadOfLeavingSongsWithoutThem() = runBlocking {
+        val bare = """{"id":"100","type":"tracks","attributes":{"title":"Song 0","isrc":"GBAAA0000000","duration":"PT3M0S"},"relationships":{"artists":{"links":{"self":"/tracks/100/relationships/artists"}}}}"""
+        json("""{"data":[${ref(0)}],"included":[$bare],"links":{"self":"x"}}""")
+        // A long pause asked for: not waited out silently, the read fails (and is tried again later).
+        json("""{"errors":[{"status":"429","detail":"Too many requests"}]}""", 429, "Retry-After" to "600")
+        try {
+            td.tracks(env, "P")
+            fail("a song without its artists would be searched by title alone")
+        } catch (e: ProviderException) {
+            assertEquals(429, e.code)
+        }
+        // TIDAL not knowing the ids (404): the songs stay as they came, the read goes on.
+        TidalProvider.clearCaches()
+        json("""{"data":[${ref(0)}],"included":[$bare],"links":{"self":"x"}}""")
+        json("""{"errors":[{"status":"404","detail":"Not found"}]}""", 404)
+        assertEquals(listOf("Song 0"), td.tracks(env, "P").map { it.title })
+    }
+
     @Test fun itemsFollowRelativeNextAndKeepItemIds() = runBlocking {
         json("""{"data":[${(0 until 20).joinToString(",") { ref(it) }}],"included":[${(0 until 20).joinToString(",") { inc(it) }}],
             "links":{"self":"/playlists/P/relationships/items?countryCode=IT&include=items","next":"/playlists/P/relationships/items?countryCode=IT&include=items&page%5Bcursor%5D=c2"}}""")

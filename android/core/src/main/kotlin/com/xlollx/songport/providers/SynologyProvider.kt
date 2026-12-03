@@ -203,10 +203,10 @@ class SynologyProvider(override val slot: String = "") : CredentialsProvider() {
 
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
         val current = entries(ctx, playlistId)
-        // By position where it is known (the list as it was read), else every entry of that song.
-        val positions = tracks.mapNotNull { it.itemId?.toIntOrNull() }.toSet()
+        // By position where it is known, where that song is now (EntryPositions), else every entry of that song.
+        val positions = EntryPositions.now(EntryPositions.ids(current), tracks).toSet()
         val byId = tracks.filter { it.itemId == null }.mapTo(HashSet()) { it.id }
-        val kept = current.filterIndexed { i, s -> i !in positions && s.id !in byId }
+        val kept = current.filter { s -> s.itemId?.toIntOrNull() !in positions && s.id !in byId }
         if (kept.size == current.size) return
         writeSongs(ctx, playlistId, kept.map { it.id })
     }

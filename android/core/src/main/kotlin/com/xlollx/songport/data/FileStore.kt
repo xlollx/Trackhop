@@ -634,7 +634,11 @@ open class FileStore(val dir: File) {
     /** Aggiunge il report o, se un provvisorio con lo stesso id esiste gia', lo sostituisce al suo posto. */
     fun addReport(report: SyncReport) = update { d ->
         val replaced = d.reports.any { it.id == report.id }
-        val all = if (replaced) d.reports.map { if (it.id == report.id) report else it } else listOf(report) + d.reports
+        // A skipped run right after another skipped run of the same sync takes its place: a day of
+        // hourly "unchanged" runs never pushes the runs that listed something out of the history.
+        val before = if (!replaced && report.skipped) d.reports.firstOrNull { it.jobId == report.jobId }?.takeIf { it.skipped }
+            ?.let { prev -> d.reports.filter { it.id != prev.id } } ?: d.reports else d.reports
+        val all = if (replaced) d.reports.map { if (it.id == report.id) report else it } else listOf(report) + before
         val reports = if (replaced) all else all.take(MAX_REPORTS)
         d.copy(
             reports = reports,
@@ -766,9 +770,9 @@ open class FileStore(val dir: File) {
         return ids.size
     }
 
-    /** The source ids of the songs [job]'s last finished run did not find. */
+    /** The source ids of the songs [job]'s last finished run did not find (a run skipped as unchanged looked at none). */
     fun lastNotFound(job: com.xlollx.songport.model.SyncJob): List<String> =
-        data.reports.filter { it.jobId == job.id && !it.partial }.maxByOrNull { it.startedEpoch }?.unmatchedTracks?.map { it.id }.orEmpty()
+        data.reports.filter { it.jobId == job.id && !it.partial && !it.skipped }.maxByOrNull { it.startedEpoch }?.unmatchedTracks?.map { it.id }.orEmpty()
 
     fun putMisses(keys: Collection<String>) {
         if (keys.isEmpty()) return
@@ -861,6 +865,17 @@ open class FileStore(val dir: File) {
     }
 
     companion object {
+        /**
+         * The report whose lists stand for [job]: its last one ([SyncJob.lastReportId]), or, when that
+         * run was skipped ([SyncReport.skipped]: unchanged, or written by another device), the last one
+         * before it that was not. Null when there is none.
+         */
+        fun listedReport(d: StoreData, job: com.xlollx.songport.model.SyncJob): SyncReport? {
+            val last = job.lastReportId?.let { id -> d.reports.firstOrNull { it.id == id } } ?: return null
+            if (!last.skipped) return last
+            return d.reports.firstOrNull { it.jobId == job.id && !it.partial && !it.skipped && it.startedEpoch <= last.startedEpoch }
+        }
+
         const val MAX_REPORTS = 200
         /** The name an unreadable store.json is kept under, followed by when it was found. */
         const val DAMAGED_PREFIX = "store.json.damaged-"

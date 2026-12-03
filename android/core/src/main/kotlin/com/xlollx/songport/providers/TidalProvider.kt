@@ -305,9 +305,14 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
     private suspend fun again(ctx: Env, ids: List<String>): Map<String, JsonElement> {
         val out = HashMap<String, JsonElement>()
         ids.chunked(20).forEach { chunk ->
-            // A lost connection is not a song without artists (it would match nothing): it fails the read, which is tried again.
-            val j = runCatching { api(ctx, "GET", "$API/tracks?countryCode=${cc(ctx)}&filter[id]=${chunk.joinToString(",")}&include=artists") }
-                .onFailure { if (com.xlollx.songport.net.NetError.isNetwork(it)) throw it }.getOrNull() ?: return@forEach
+            // Only TIDAL saying these ids are unknown (400, 404) leaves them as they came. Anything else (a lost
+            // connection, 429, 5xx, a stop) is not a song without artists, which would be searched by its title
+            // alone and remembered so: it fails the read, which is tried again.
+            val j = try {
+                api(ctx, "GET", "$API/tracks?countryCode=${cc(ctx)}&filter[id]=${chunk.joinToString(",")}&include=artists")
+            } catch (e: ProviderException) {
+                if (e.code == 400 || e.code == 404) null else throw e
+            } ?: return@forEach
             for (t in j["data"].arr) {
                 val id = t["id"].str ?: continue
                 if (t["relationships"]["artists"]["data"].arr.isEmpty()) continue

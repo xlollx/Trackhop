@@ -99,6 +99,7 @@ object ReviewDecisions {
             val won = incoming.filter { (id, dec) -> wins(dec, d.reviewDecisions[key(id)]) }
             taken = won.size
             if (won.isEmpty()) return@update d
+            val listed = FileStore.listedReport(d, job)?.id
             val ignored = won.filterValues { it.kind == DecisionKind.IGNORE }.keys
             val matched = won.filterValues { it.kind != DecisionKind.IGNORE && it.track != null }.mapValues { it.value.track!! }
             val matchKeys = matched.mapKeys { key(it.key) }
@@ -116,7 +117,7 @@ object ReviewDecisions {
                     if (j.id != job.id) j else j.copy(ignoredSourceIds = ((j.ignoredSourceIds - matched.keys) + ignored).distinct().takeLast(MAX_STORED))
                 },
                 reports = d.reports.map { r ->
-                    if (r.id != job.lastReportId) r else {
+                    if (r.id != listed) r else {
                         val gone = r.unmatchedTracks.filter { it.id in won.keys }
                         val names = gone.map { it.toString() }.toSet()
                         r.copy(

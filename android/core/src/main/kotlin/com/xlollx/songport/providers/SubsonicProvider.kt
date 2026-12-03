@@ -128,7 +128,10 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
             }
             val common = auth + listOf("v" to version, "c" to "Songport", "f" to "json")
             val query = (common + params).joinToString("&") { (k, v) -> "${Http.enc(k)}=${Http.enc(v)}" }
-            val resp = Http.send("GET", "${t.extra["url"]}/rest/$method?$query", mapOf("Accept" to "application/json"))
+            // Every call goes as GET, writes too: a write ([WRITES]) that got a 502/503/504 may have been
+            // applied behind the proxy, and sent again it adds the songs twice, removes other songs (the
+            // same positions) or makes a second playlist. Only reads are tried again on those.
+            val resp = Http.send("GET", "${t.extra["url"]}/rest/$method?$query", mapOf("Accept" to "application/json"), retryServerErrors = method !in WRITES)
             if (resp.code == 401 && !signingIn) throw sessionRefused(displayName)
             if (!resp.ok) throw ProviderException("$displayName: HTTP ${resp.code}")
             val r = parseJson(resp.body)["subsonic-response"] ?: throw ProviderException("$displayName: unexpected response")
@@ -420,14 +423,18 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
             tracks.chunked(50).forEach { chunk -> call(ctx, "unstar", chunk.map { "artistId" to it.id }) }
             return
         }
-        // Rimozione per posizione: gli indici sono quelli letti da getPlaylist, tutti in una chiamata.
-        val indexes = tracks.mapNotNull { it.itemId }
+        // Rimozione per posizione, tutti in una chiamata: the playlist is read again first, and each song
+        // is taken where it is now (EntryPositions), not where the run read it long ago.
+        if (tracks.none { it.itemId != null }) return
+        val indexes = EntryPositions.now(EntryPositions.ids(tracks(ctx, playlistId)), tracks)
         if (indexes.isEmpty()) return
-        call(ctx, "updatePlaylist", listOf("playlistId" to playlistId) + indexes.map { "songIndexToRemove" to removalIndex(it) })
+        call(ctx, "updatePlaylist", listOf("playlistId" to playlistId) + indexes.map { "songIndexToRemove" to removalIndex(it.toString()) })
     }
 
     companion object {
         const val SERVICE = "subsonic"
+        /** Calls that change something and must not go twice (star, unstar and setRating land the same way twice). */
+        internal val WRITES = setOf("createPlaylist", "updatePlaylist", "deletePlaylist", "scrobble", "savePlayQueue", "createShare", "updateShare", "deleteShare")
         const val API_VERSION = "1.16.1"
         /** Where the server's kind is kept in the account's extras, as its answers give it ("navidrome"). */
         internal const val TYPE = "type"
