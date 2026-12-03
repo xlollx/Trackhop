@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trackhop.org/plugins/index.schema.json",
+  "title": "Trackhop plugin registry index, format 1",
+  "description": "index.json of the registry, generated from plugins/<id>.json and signed as a whole: index.json.sig holds the base64 Ed25519 signature of its exact bytes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "generated", "plugins"],
+  "properties": {
+    "schema": { "const": 1 },
+    "generated": { "type": "string", "format": "date-time", "description": "UTC; an index older than the one an app holds is refused." },
+    "plugins": { "type": "array", "items": { "$ref": "https://trackhop.org/plugins/manifest.schema.json" } }
+  }
+}

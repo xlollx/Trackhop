@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trackhop.org/plugins/manifest.schema.json",
+  "title": "Trackhop plugin manifest, format 1",
+  "description": "One plugin of the registry. Data only: a web plugin is a set of HTTPS endpoints on its author's server, an app plugin a separate Android app. The app checks the same rules (PluginManifests.problems in android/core).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["manifestVersion", "id", "name", "version", "author", "homepage", "license", "type", "capabilities", "permissions", "minTrackhop", "play", "official"],
+  "properties": {
+    "manifestVersion": { "const": 1 },
+    "id": { "type": "string", "maxLength": 100, "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9][a-z0-9-]*)+$", "description": "Reverse-DNS, lower case. Never changes once listed." },
+    "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "version": { "type": "string", "pattern": "^\\d{1,4}\\.\\d{1,4}\\.\\d{1,6}$" },
+    "author": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "homepage": { "type": "string", "pattern": "^https://" },
+    "license": { "type": "string", "pattern": "^[A-Za-z0-9.+-]+( (AND|OR|WITH) [A-Za-z0-9.+-]+)*$", "description": "SPDX expression." },
+    "description": { "type": "string", "maxLength": 500 },
+    "type": { "enum": ["web", "app"] },
+    "capabilities": { "type": "array", "uniqueItems": true, "items": { "enum": ["catalog", "playlists.read", "search"] } },
+    "endpoint": { "type": "string", "pattern": "^https://[^/?#@:]+(/[^?#]*)?$", "description": "Web plugins: base address of the endpoints; its host is one of hosts." },
+    "hosts": { "type": "array", "uniqueItems": true, "maxItems": 10, "items": { "type": "string", "pattern": "^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$" }, "description": "Web plugins: the only hosts Trackhop sends requests to for this plugin." },
+    "permissions": { "type": "array", "uniqueItems": true, "items": { "enum": ["tracks.metadata"] }, "description": "tracks.metadata: title, artists, album, duration and ISRC of the songs looked up (needed by search)." },
+    "minTrackhop": { "type": "string", "pattern": "^\\d{1,4}\\.\\d{1,4}\\.\\d{1,6}$" },
+    "play": { "type": "boolean", "description": "Set by the registry: official APIs or public data only; listed in the Google Play build." },
+    "official": { "type": "boolean", "description": "Set by the registry: one of Trackhop's own plugins." },
+    "packageName": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$" },
+    "signature": {
+      "type": "object", "additionalProperties": false, "required": ["apkCertSha256"],
+      "properties": { "apkCertSha256": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[0-9a-f]{64}$" } } }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "web" } } },
+      "then": {
+        "required": ["endpoint", "hosts"],
+        "properties": { "capabilities": { "minItems": 1 }, "hosts": { "minItems": 1 } },
+        "not": { "anyOf": [{ "required": ["packageName"] }, { "required": ["signature"] }] }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "app" } } },
+      "then": {
+        "required": ["packageName", "signature"],
+        "properties": { "play": { "const": false } },
+        "not": { "required": ["endpoint"] }
+      }
+    },
+    {
+      "if": { "properties": { "capabilities": { "contains": { "const": "search" } } } },
+      "then": { "properties": { "permissions": { "contains": { "const": "tracks.metadata" } } } }
+    }
+  ]
+}

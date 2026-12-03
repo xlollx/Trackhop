@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "generated": "2026-12-03T10:00:00Z",
+  "plugins": [
+    {
+      "manifestVersion": 1,
+      "id": "org.example.charts",
+      "name": "Example Charts",
+      "version": "1.0.0",
+      "author": "Example Author",
+      "homepage": "https://github.com/example/trackhop-charts",
+      "license": "MIT",
+      "description": "Weekly charts from a public data set, as playlists.",
+      "type": "web",
+      "capabilities": ["catalog", "playlists.read"],
+      "endpoint": "https://charts.example.org/trackhop/v1",
+      "hosts": ["charts.example.org"],
+      "permissions": [],
+      "minTrackhop": "2.4.0",
+      "play": true,
+      "official": false
+    },
+    {
+      "manifestVersion": 1,
+      "id": "org.example.finder",
+      "name": "Example Finder",
+      "version": "0.3.1",
+      "author": "Example Author",
+      "homepage": "https://github.com/example/trackhop-finder",
+      "license": "AGPL-3.0-only",
+      "description": "Finds songs in an independent catalogue.",
+      "type": "web",
+      "capabilities": ["playlists.read", "search"],
+      "endpoint": "https://api.finder.example.net/v1",
+      "hosts": ["api.finder.example.net"],
+      "permissions": ["tracks.metadata"],
+      "minTrackhop": "2.4.0",
+      "play": false,
+      "official": false
+    },
+    {
+      "manifestVersion": 1,
+      "id": "org.example.app",
+      "name": "Example App Plugin",
+      "version": "1.2.0",
+      "author": "Example Author",
+      "homepage": "https://github.com/example/trackhop-app-plugin",
+      "license": "GPL-3.0-only",
+      "description": "A separate Android app that adds a service.",
+      "type": "app",
+      "capabilities": [],
+      "permissions": [],
+      "minTrackhop": "2.4.0",
+      "play": false,
+      "official": false,
+      "packageName": "org.example.trackhopplugin",
+      "signature": { "apkCertSha256": ["0000000000000000000000000000000000000000000000000000000000000000"] }
+    }
+  ]
+}
