@@ -577,6 +577,13 @@ object Providers {
 
     @Volatile private var factories: List<Factory> = emptyList()
     @Volatile private var singletons: List<MusicProvider> = emptyList()
+    @Volatile private var plugins: List<MusicProvider> = emptyList()
+
+    /** The installed web plugins' connectors ([com.xlollx.songport.plugins.Plugins]), listed after the build's own. */
+    fun setPlugins(list: List<MusicProvider>) {
+        plugins = list
+        cached = build()
+    }
 
     /**
      * The connectors this build offers, in display order: the platform installs them at start (the
@@ -638,6 +645,7 @@ object Providers {
             extraAccounts[f.service].orEmpty().forEach { out += f.create(it) }
         }
         out += singletons
+        out += plugins.filter { p -> out.none { it.id == p.id } }
         return out
     }
 
