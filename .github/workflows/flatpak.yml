@@ -55,3 +55,11 @@ jobs:
           # A new name for the builder's cache: the one saved on 18/11 broke every runtime update
           # ("Invalid cross-device link", then a crash), so builds start from a clean state dir.
           cache-key: flatpak-builder-v2-${{ github.sha }}
+
+      - name: The command line runs from the Flatpak
+        # `flatpak run --command=trackhop-cli` (docs/guide/cli.md): the same jars, no window. Not
+        # proven on this runner before, so a failure here warns without stopping the build.
+        continue-on-error: true
+        run: |
+          flatpak install --user --noninteractive -y Trackhop.flatpak
+          flatpak run --command=trackhop-cli io.github.xlollx.Trackhop --help | head -5

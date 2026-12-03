@@ -23,17 +23,21 @@ trackhop add spotify "Focus" "Bonobo - Kerala" https://music.youtube.com/watch?v
 | Where Trackhop runs | The command |
 |---|---|
 | Docker | `docker exec trackhop trackhop …` (the container's name, then the command) |
-| Windows, installed with Scoop | `trackhop …` |
+| Windows, Scoop | `trackhop …` |
 | Windows, Chocolatey | `trackhop …` |
-| Windows, installer (.msi) | `"%LOCALAPPDATA%\Trackhop\trackhop-cli.exe" …` |
-| Windows, portable (.zip) | `trackhop-cli.exe` in the `Trackhop` folder |
-| macOS | `/Applications/Trackhop.app/Contents/MacOS/trackhop-cli …` |
+| Windows, Microsoft Store | `trackhop …` (an app alias; *Settings › Apps › Advanced app settings › App execution aliases* can turn it off) |
+| Windows, installer (.msi) | `trackhop-cli …` after choosing **Use trackhop-cli in terminals** in Trackhop's tray menu; otherwise `"%LOCALAPPDATA%\Trackhop\trackhop-cli.exe" …` |
+| Windows, portable (.zip) | `trackhop-cli.exe` in the `Trackhop` folder (the same tray menu entry puts it on the PATH) |
+| macOS, Homebrew | `trackhop …` |
+| macOS, .dmg | `/Applications/Trackhop.app/Contents/MacOS/trackhop-cli …` |
+| Linux, .deb | `trackhop …` (also `trackhop-cli`; both in `/usr/bin`) |
+| Linux, AUR | `trackhop …` or `trackhop-cli …` |
 | Linux, snap | `trackhop.cli …` (the snap's own command; `snap alias trackhop.cli trackhop-cli` makes it `trackhop-cli`) |
-| Linux, .deb | `/opt/trackhop/bin/trackhop-cli …` |
-| Linux, .tar.gz | `Trackhop/bin/trackhop-cli` where you unpacked it |
+| Linux, Flatpak | `flatpak run --command=trackhop-cli io.github.xlollx.Trackhop …` (add `alias trackhop='flatpak run --command=trackhop-cli io.github.xlollx.Trackhop'` to `~/.bashrc` to type `trackhop`) |
+| Linux, .tar.gz | `Trackhop/bin/trackhop-cli` where you unpacked it; `sudo ln -s "$PWD/Trackhop/bin/trackhop-cli" /usr/local/bin/trackhop` puts it on the PATH |
 
-On Windows the program itself is `Trackhop.exe`, so the command is `trackhop-cli`. To type just
-`trackhop`, add an alias: in PowerShell, `Set-Alias trackhop "$env:LOCALAPPDATA\Trackhop\trackhop-cli.exe"`
+On Windows the program itself is `Trackhop.exe`, so with the installer or the portable version the command is
+`trackhop-cli`. To type just `trackhop`, add an alias: in PowerShell, `Set-Alias trackhop "$env:LOCALAPPDATA\Trackhop\trackhop-cli.exe"`
 in your profile; in bash, `alias trackhop=/opt/trackhop/bin/trackhop-cli` in `~/.bashrc`.
 
 Trackhop has to be running: Desktop next to the clock, or the container. The command finds it

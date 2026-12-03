@@ -7,6 +7,18 @@
 
 set -e
 
+# The command line's links in /usr/bin (postinst), only while they point at Trackhop's own launcher
+# and the package is going away (not on an upgrade).
+case "$1" in
+    remove|purge|disappear)
+        for name in trackhop trackhop-cli; do
+            if [ -L "/usr/bin/$name" ] && [ "$(readlink "/usr/bin/$name")" = "/opt/trackhop/bin/trackhop-cli" ]; then
+                rm -f "/usr/bin/$name" || true
+            fi
+        done
+    ;;
+esac
+
 case "$1" in
     purge)
         if [ "${TRACKHOP_PURGE_DATA:-}" = "yes" ]; then

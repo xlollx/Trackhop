@@ -128,7 +128,7 @@ set up each one: [Notifications](docker#notifications), the same as on Docker.
 
 ## Command line
 
-Desktop comes with `trackhop-cli`, to run syncs, read their results and add or remove tracks from a
+Desktop comes with a command line (`trackhop` with the .deb, Scoop, Chocolatey, the Microsoft Store and Homebrew, `trackhop-cli` elsewhere), to run syncs, read their results and add or remove tracks from a
 terminal, a script or Task Scheduler while Trackhop is running: `trackhop-cli run --all --wait`.
 Where it is and every command: [the trackhop command](cli). It also lets an AI assistant (Claude Desktop, Claude Code…) use Trackhop through MCP: [how](cli#with-an-ai-assistant-mcp).
 

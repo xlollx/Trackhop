@@ -7,8 +7,9 @@
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap desktop rescap">
+  IgnorableNamespaces="uap uap5 desktop rescap">
 
   <Identity Name="@IDENTITY_NAME@" Publisher="@PUBLISHER@" Version="@VERSION@.0" ProcessorArchitecture="x64" />
 
@@ -46,6 +47,27 @@
         <desktop:Extension Category="windows.startupTask" Executable="TrackhopStartup.exe" EntryPoint="Windows.FullTrustApplication">
           <desktop:StartupTask TaskId="TrackhopStartup" Enabled="false" DisplayName="Trackhop" />
         </desktop:Extension>
+      </Extensions>
+    </Application>
+
+    <!-- The command line: `trackhop` in any terminal (an app execution alias, trackhop.exe in
+         %LOCALAPPDATA%\Microsoft\WindowsApps, which is on the PATH) runs trackhop-cli.exe, the console
+         launcher next to Trackhop.exe (server/desktop/cli.properties). Not in the Start menu
+         (AppListEntry none). Windows' "App execution aliases" page can turn it off. -->
+    <Application Id="TrackhopCli" Executable="trackhop-cli.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Trackhop command line"
+        Description="The trackhop command"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png"
+        AppListEntry="none" />
+      <Extensions>
+        <uap5:Extension Category="windows.appExecutionAlias" Executable="trackhop-cli.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap5:AppExecutionAlias>
+            <uap5:ExecutionAlias Alias="trackhop.exe" />
+          </uap5:AppExecutionAlias>
+        </uap5:Extension>
       </Extensions>
     </Application>
   </Applications>

@@ -130,6 +130,54 @@ object Autostart {
     }.getOrDefault(-1)
 }
 
+/**
+ * The command line on Windows' PATH (the tray's "Use trackhop-cli in terminals"): the launcher's
+ * folder in the user's own PATH (`HKCU\Environment`, no administrator), so `trackhop-cli` works in a
+ * new terminal. For the .msi and the .zip; Scoop and Chocolatey have their own `trackhop`, and the
+ * Store's package has its alias, so none of those offer it.
+ */
+object CommandLinePath {
+    private const val KEY = "HKCU\\Environment"
+    private val launcher: String? get() = System.getProperty("jpackage.app-path")?.takeIf { File(it).exists() }
+    private val windows get() = System.getProperty("os.name").startsWith("Windows", ignoreCase = true)
+    private val dir: String? get() = launcher?.let { File(it).parent }
+
+    val available: Boolean get() = launcher.let { it != null && !Autostart.storePackage(it) && !managed(it) } && windows
+
+    /** Under Scoop's or Chocolatey's folders: their own shim does it. */
+    internal fun managed(path: String): Boolean = path.replace('/', '\\').let { it.contains("\\scoop\\", true) || it.contains("\\chocolatey\\", true) }
+
+    /** The value of `reg query … /v Path`'s output ("    Path    REG_EXPAND_SZ    C:\a;C:\b"), or "". */
+    internal fun parse(output: String): String =
+        Regex("""^\s*Path\s+REG_(?:EXPAND_)?SZ\s*(.*?)\s*$""", setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)).find(output)?.groupValues?.get(1).orEmpty()
+
+    internal fun contains(path: String, dir: String): Boolean = path.split(';').any { it.trim().trimEnd('\\').equals(dir.trimEnd('\\'), ignoreCase = true) }
+
+    /** [path] with [dir] added (once, at the end) or taken out. */
+    internal fun with(path: String, dir: String, on: Boolean): String {
+        val rest = path.split(';').filter { it.isNotBlank() && !it.trim().trimEnd('\\').equals(dir.trimEnd('\\'), ignoreCase = true) }
+        return (if (on) rest + dir else rest).joinToString(";")
+    }
+
+    private fun current(): String {
+        val p = runCatching { ProcessBuilder("reg", "query", KEY, "/v", "Path").redirectErrorStream(true).start() }.getOrNull() ?: return ""
+        val out = p.inputStream.bufferedReader().readText()
+        p.waitFor()
+        return parse(out)
+    }
+
+    fun enabled(): Boolean = dir?.let { contains(current(), it) } ?: false
+
+    fun set(on: Boolean) {
+        val d = dir ?: return
+        val updated = with(current(), d, on)
+        runCatching {
+            ProcessBuilder("reg", "add", KEY, "/v", "Path", "/t", "REG_EXPAND_SZ", "/d", updated, "/f")
+                .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor()
+        }
+    }
+}
+
 fun main(args: Array<String>) {
     val background = "--background" in args
     val config = DesktopApp.config(System.getenv())
@@ -185,6 +233,11 @@ private fun installTray(url: String, quit: () -> Unit): TrayIcon? {
         if (Autostart.available) {
             menu.add(CheckboxMenuItem("Start with the computer", Autostart.enabled()).apply {
                 addItemListener { Autostart.set(state) }
+            })
+        }
+        if (CommandLinePath.available) {
+            menu.add(CheckboxMenuItem("Use trackhop-cli in terminals", CommandLinePath.enabled()).apply {
+                addItemListener { CommandLinePath.set(state) }
             })
         }
         menu.addSeparator()

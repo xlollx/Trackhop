@@ -104,7 +104,12 @@ jobs:
             dpkg-query -W -f="\${Status}\n" trackhop | grep -qx "install ok installed"
             test -z "$(dpkg --audit)"
             test -x /opt/trackhop/bin/Trackhop
+            # The command line on the PATH, under both names (server/desktop/deb/postinst).
+            test "$(readlink /usr/bin/trackhop)" = /opt/trackhop/bin/trackhop-cli
+            test "$(readlink /usr/bin/trackhop-cli)" = /opt/trackhop/bin/trackhop-cli
+            trackhop --help > /dev/null
             dpkg -r trackhop
+            test ! -e /usr/bin/trackhop && test ! -L /usr/bin/trackhop && test ! -L /usr/bin/trackhop-cli
             ! dpkg-query -W -f="\${Status}\n" trackhop 2>/dev/null | grep -q " installed"
           '
 

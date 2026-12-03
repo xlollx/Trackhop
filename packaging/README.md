@@ -416,6 +416,36 @@ A fix to the `PKGBUILD` alone, with no new version: bump `pkgrel` by hand in the
 
 **Then:** `yay -S trackhop-bin` (or any AUR helper) installs it; every Desktop release updates it.
 
+## The command line everywhere, and Linux stores not yet used
+
+**Done in the repository (2.3).** `.deb`: `postinst` links `/usr/bin/trackhop` and `/usr/bin/trackhop-cli` to
+`/opt/trackhop/bin/trackhop-cli` (only where nothing else is; `postrm` removes them; `desktop.yml` checks both in
+the Debian container). Flatpak: `/app/bin/trackhop-cli` (`flatpak run --command=trackhop-cli
+io.github.xlollx.Trackhop`; `flatpak.yml` runs it, not blocking). MSIX: a second, hidden `Application` with the
+app execution alias `trackhop.exe` for `trackhop-cli.exe`. MSI and `.zip`: Desktop's tray menu has "Use
+trackhop-cli in terminals" (user PATH, `CommandLinePath` in `Desktop.kt`; jpackage cannot change the PATH from
+the MSI itself). Snap, AUR, Scoop, Chocolatey, Homebrew cask: already there. `docs/guide/cli.md` lists them all.
+
+**Prepared, not submitted** (the roadmap's 4-8 December window):
+
+- `homebrew/Formula/trackhop.rb`: Homebrew on Linux (x86_64). Copy to the tap's `Formula/`, set the checksum, and
+  teach the tap's `update.yml` the `-linux.tar.gz` (as it does for the cask); then `brew install xlollx/tap/trackhop`.
+- `nix/package.nix`: a nixpkgs derivation of the Linux `.tar.gz`. Fill `hash` (`nix-build` shows the right one),
+  test it, then a pull request to `NixOS/nixpkgs` as `pkgs/by-name/tr/trackhop/package.nix` (add yourself as maintainer).
+
+**Not started** (needs your accounts, or a runner this repository does not have): a signed APT and RPM repository
+(GitHub Pages or openSUSE Build Service), Fedora COPR, AppImage and AppImageHub, Flathub.
+
+**What you must do by hand:**
+
+1. Snap Store: ask for the alias `trackhop-cli` for the `cli` app ([forum.snapcraft.io](https://forum.snapcraft.io/c/store-requests/19), "alias request for trackhop"). `trackhop` itself is the app's name.
+2. Microsoft Store: the next MSIX has a new manifest (an alias, a second Application): submit it as usual
+   (`msstore.yml` does when its secrets are set) and check the certification passes; if Partner Center objects to the
+   hidden second application, remove it from `msix/AppxManifest.xml` and the guide's Store row.
+3. Homebrew on Linux and nixpkgs: the two steps above.
+4. After the next release: try `sudo apt install ./Trackhop-Desktop-v…-linux.deb && trackhop status` on a real PC,
+   and `trackhop` in a new Windows terminal after choosing the tray entry.
+
 ---
 
 ## Self-hosted app stores (Unraid, Umbrel, Dokploy, CapRover) and cloud buttons (Railway, Render)
