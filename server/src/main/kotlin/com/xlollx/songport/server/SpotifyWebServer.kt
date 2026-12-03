@@ -28,8 +28,9 @@ import java.net.URLEncoder
  * open.spotify.com. Everything goes through the web player's backend, as in the app.
  *
  * The bearer is read from the player page fetched with the cookies (its `session` block), the
- * first of the app's ways to get it; the others need the app's hidden browser, which a server does
- * not have. A page that answers as a visitor means the cookies have ended. Unofficial, like the
+ * first of the app's ways to get it; since the page stopped carrying it, from the web player itself
+ * run in the hidden browser (BrowserEngine: Desktop's own browser, or a Chromium next to Docker),
+ * where there is one. A page that answers as a visitor means the cookies have ended. Unofficial, like the
  * app's connector: Spotify's terms do not allow it and it can stop working when the player changes.
  *
  * Same service id and the same mapping as the app's connector (SpotifyBridgeProvider and the
@@ -96,6 +97,7 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
     override fun disconnect(ctx: Env) {
         ctx.tokens.clear(id)
         forget(ctx, cache(ctx))
+        BrowserEngine.forget(ctx.dataDir, id)
     }
 
     override suspend fun playlists(ctx: Env): List<Playlist> = io(ctx) { c -> c.libraryPlaylists().map { toPlaylist(it) } }.logged(ctx, this, "playlists")
@@ -276,15 +278,48 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
                 page = client.page()
             }
             if (page.isAnonymous) throw BridgeException(EXPIRED)
-            // The page no longer carries it (Spotify's change, 11/2026): said plainly, with the way that works meanwhile.
-            return page.accessToken ?: throw ProviderException(env.text(UNAVAILABLE), BridgeException(NO_TOKEN))
+            page.accessToken?.let { return it }
+            // The page no longer carries it (Spotify's change, 11/2026): the web player, run in the hidden
+            // browser where there is one (BrowserEngine), hands it out as in the app.
+            engineBearer()?.let { return it }
+            // Said plainly, with the way that works meanwhile.
+            throw ProviderException(env.text(UNAVAILABLE), BridgeException(NO_TOKEN))
         }
 
-        override fun bearerRefused() = SpotifyWebClient.dropPage(cacheScope)
+        /** The player's token from the hidden browser, kept until a minute and a half before its end; null without the engine. */
+        private fun engineBearer(): String? {
+            if (!BrowserEngine.available) return null
+            // One player at a time per account: parallel searches wait for the first one's token.
+            synchronized(BrowserEngine.lockFor(BrowserEngine.profileDir(env.dataDir, id))) {
+                val now = System.currentTimeMillis()
+                get(ENGINE_TOKEN)?.let { t -> if ((get(ENGINE_TOKEN_END)?.toLongOrNull() ?: 0) - 90_000 > now) return t }
+                // A player that gave nothing a moment ago is not run again at once for every call.
+                if (now - (engineFailedAt[cacheScope] ?: 0L) < 60_000) return null
+                val cookies = cookies() ?: return null
+                val seen = SpotifyPlayerToken.capture(env.dataDir, id, cookies, userAgent) ?: return null
+                if (seen.anonymous) throw BridgeException(EXPIRED)
+                seen.clientToken?.let { SpotifyWebClient(this).rememberClientToken(it, now + 13L * 24 * 3600_000) }
+                seen.appVersion?.let { put("appVersion", it) }
+                val t = seen.token ?: run { engineFailedAt[cacheScope] = now; return null }
+                engineFailedAt.remove(cacheScope)
+                put(ENGINE_TOKEN, t.value)
+                put(ENGINE_TOKEN_END, t.expiresAt.toString())
+                return t.value
+            }
+        }
+
+        override fun bearerRefused() {
+            SpotifyWebClient.dropPage(cacheScope)
+            put(ENGINE_TOKEN, null)
+        }
     }
 
     companion object {
         const val SERVICE = "spotify_bridge"
+        /** The hidden player's token and its end, in the account's kv. */
+        private const val ENGINE_TOKEN = "engineBearer"
+        private const val ENGINE_TOKEN_END = "engineBearerEnd"
+        private val engineFailedAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
         private val DOMAINS = listOf("spotify.com")
         private val LIBRARY = setOf(MusicProvider.LIKED_ID, MusicProvider.ALBUMS_ID, MusicProvider.ARTISTS_ID)
         const val EXPIRED = "the cookies have expired (open.spotify.com answers as a signed-out visitor): paste fresh ones in Services, Spotify (web)"

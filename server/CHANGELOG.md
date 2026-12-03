@@ -7,6 +7,7 @@ the Docker image carried the app's version.
 
 ## Next
 
+- **Hidden browser** (preview, docs/desktop-webengine.md): on Desktop, *Sign in with the browser* for YouTube Music, Spotify (web) and Deezer (web) opens the service's own sign-in page in a window of the computer's Chrome or Edge (own profile, nothing added to the package); the same browser without a window lets Spotify's web player hand out its token again and renews YouTube Music's session. Docker: the same with a Chromium container (`TRACKHOP_BROWSER_CDP`), signing in by pasting cookies as before.
 - **Tunefind** (unofficial): the songs of a TV episode, season, film or game from its Tunefind link, with Tunefind's store links as exact matches where the destination is Spotify, Apple Music and the like; with your cookies (alpha), the songs you favourited and the new songs of titles you follow, read only.
 
 ## 2.2.6
