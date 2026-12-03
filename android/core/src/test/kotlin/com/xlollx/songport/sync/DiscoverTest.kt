@@ -111,7 +111,8 @@ class DiscoverTest {
         val spotify = ServiceSearch.SITES.first { it.serviceId == "spotify" }
         assertEquals("https://open.spotify.com/search/AC%20DC%20Back%20in%20Black", spotify.url(ServiceSearch.query("Back in Black", "AC/DC")))
         assertEquals("Metallica One", ServiceSearch.query("One", "Metallica, Lars"))
-        assertEquals(6, ServiceSearch.SITES.size)
+        assertEquals(21, ServiceSearch.SITES.size)
+        assertEquals(ServiceSearch.SITES.size, ServiceSearch.SITES.map { it.serviceId }.toSet().size)
     }
 
     // ------------------------------------------------------------ wrapped

@@ -73,30 +73,47 @@ footer a{color:inherit}
     ["ytm", "YouTube Music", "https://music.youtube.com/search?q={q}"],
     ["deezer", "Deezer", "https://www.deezer.com/search/{q}"],
     ["tidal", "TIDAL", "https://listen.tidal.com/search?q={q}"],
-    ["amazon", "Amazon Music", "https://music.amazon.com/search/{q}"]
+    ["amazon", "Amazon Music", "https://music.amazon.com/search/{q}"],
+    ["soundcloud", "SoundCloud", "https://soundcloud.com/search?q={q}"],
+    ["qobuz", "Qobuz", "https://play.qobuz.com/search?q={q}"],
+    ["bandcamp", "Bandcamp", "https://bandcamp.com/search?q={q}"],
+    ["audiomack", "Audiomack", "https://audiomack.com/search?q={q}"],
+    ["audius", "Audius", "https://audius.co/search/{q}"],
+    ["pandora", "Pandora", "https://www.pandora.com/search/{q}/all"],
+    ["anghami", "Anghami", "https://play.anghami.com/search/{q}"],
+    ["boomplay", "Boomplay", "https://www.boomplay.com/search/default/{q}"],
+    ["jiosaavn", "JioSaavn", "https://www.jiosaavn.com/search/{q}"],
+    ["gaana", "Gaana", "https://gaana.com/search/{q}"],
+    ["netease", "NetEase Cloud Music", "https://music.163.com/#/search/m/?s={q}"],
+    ["qqmusic", "QQ Music", "https://y.qq.com/n/ryqq/search?w={q}"],
+    ["yandex", "Yandex Music", "https://music.yandex.com/search?text={q}"],
+    ["jamendo", "Jamendo", "https://www.jamendo.com/search?q={q}"],
+    ["lastfm", "Last.fm", "https://www.last.fm/search?q={q}"]
   ];
+  // The big six are shown at once; the others behind "More services" (or when one of them is the chosen one).
+  var MAIN = 6;
   var T = {
-    en: { kicker: "Shared with Trackhop", track: "A song for you", tracks: "{n} songs", first: "The first {k} of {n} songs (a link holds that many)", part: "Link {p} of {q} · songs {a}–{b} of {n}",
+    en: { more: "More services", kicker: "Shared with Trackhop", track: "A song for you", tracks: "{n} songs", first: "The first {k} of {n} songs (a link holds that many)", part: "Link {p} of {q} · songs {a}–{b} of {n}",
           pick: "Open on", open: "Open", copyList: "Copy the list", copied: "Copied", get: "Copy it with Trackhop",
           privacy: "The songs came in this page's address and go nowhere else: no account, no tracking.",
           bad: "This link is incomplete or damaged: ask for it again.", old: "This browser is too old to read the link. Try another one." },
-    it: { kicker: "Condiviso con Trackhop", track: "Una canzone per te", tracks: "{n} brani", first: "I primi {k} di {n} brani (un link ne contiene tanti così)", part: "Link {p} di {q} · brani {a}–{b} di {n}",
+    it: { more: "Altri servizi", kicker: "Condiviso con Trackhop", track: "Una canzone per te", tracks: "{n} brani", first: "I primi {k} di {n} brani (un link ne contiene tanti così)", part: "Link {p} di {q} · brani {a}–{b} di {n}",
           pick: "Apri su", open: "Apri", copyList: "Copia l'elenco", copied: "Copiato", get: "Copiala con Trackhop",
           privacy: "I brani sono arrivati nell'indirizzo di questa pagina e non vanno da nessun'altra parte: niente account, niente tracciamento.",
           bad: "Questo link è incompleto o danneggiato: chiedilo di nuovo.", old: "Questo browser è troppo vecchio per leggere il link. Provane un altro." },
-    es: { kicker: "Compartido con Trackhop", track: "Una canción para ti", tracks: "{n} canciones", first: "Las primeras {k} de {n} canciones (un enlace no admite más)", part: "Enlace {p} de {q} · canciones {a}–{b} de {n}",
+    es: { more: "Más servicios", kicker: "Compartido con Trackhop", track: "Una canción para ti", tracks: "{n} canciones", first: "Las primeras {k} de {n} canciones (un enlace no admite más)", part: "Enlace {p} de {q} · canciones {a}–{b} de {n}",
           pick: "Abrir en", open: "Abrir", copyList: "Copiar la lista", copied: "Copiado", get: "Cópiala con Trackhop",
           privacy: "Las canciones llegaron en la dirección de esta página y no van a ningún otro sitio: sin cuenta, sin rastreo.",
           bad: "Este enlace está incompleto o dañado: pídelo de nuevo.", old: "Este navegador es demasiado antiguo para leer el enlace. Prueba con otro." },
-    pt: { kicker: "Compartilhado com o Trackhop", track: "Uma música para você", tracks: "{n} músicas", first: "As primeiras {k} de {n} músicas (um link não comporta mais)", part: "Link {p} de {q} · músicas {a}–{b} de {n}",
+    pt: { more: "Mais serviços", kicker: "Compartilhado com o Trackhop", track: "Uma música para você", tracks: "{n} músicas", first: "As primeiras {k} de {n} músicas (um link não comporta mais)", part: "Link {p} de {q} · músicas {a}–{b} de {n}",
           pick: "Abrir no", open: "Abrir", copyList: "Copiar a lista", copied: "Copiado", get: "Copie com o Trackhop",
           privacy: "As músicas vieram no endereço desta página e não vão para nenhum outro lugar: sem conta, sem rastreamento.",
           bad: "Este link está incompleto ou danificado: peça de novo.", old: "Este navegador é antigo demais para ler o link. Tente outro." },
-    fr: { kicker: "Partagé avec Trackhop", track: "Une chanson pour toi", tracks: "{n} titres", first: "Les {k} premiers titres sur {n} (un lien n'en contient pas plus)", part: "Lien {p} sur {q} · titres {a} à {b} sur {n}",
+    fr: { more: "Autres services", kicker: "Partagé avec Trackhop", track: "Une chanson pour toi", tracks: "{n} titres", first: "Les {k} premiers titres sur {n} (un lien n'en contient pas plus)", part: "Lien {p} sur {q} · titres {a} à {b} sur {n}",
           pick: "Ouvrir sur", open: "Ouvrir", copyList: "Copier la liste", copied: "Copié", get: "Copiez-la avec Trackhop",
           privacy: "Les titres sont arrivés dans l'adresse de cette page et ne vont nulle part ailleurs : ni compte, ni pistage.",
           bad: "Ce lien est incomplet ou abîmé : redemandez-le.", old: "Ce navigateur est trop ancien pour lire le lien. Essayez-en un autre." },
-    de: { kicker: "Geteilt mit Trackhop", track: "Ein Song für dich", tracks: "{n} Titel", first: "Die ersten {k} von {n} Titeln (mehr passt nicht in einen Link)", part: "Link {p} von {q} · Titel {a}–{b} von {n}",
+    de: { more: "Weitere Dienste", kicker: "Geteilt mit Trackhop", track: "Ein Song für dich", tracks: "{n} Titel", first: "Die ersten {k} von {n} Titeln (mehr passt nicht in einen Link)", part: "Link {p} von {q} · Titel {a}–{b} von {n}",
           pick: "Öffnen in", open: "Öffnen", copyList: "Liste kopieren", copied: "Kopiert", get: "Mit Trackhop übernehmen",
           privacy: "Die Titel kamen in der Adresse dieser Seite und gehen nirgendwo sonst hin: kein Konto, kein Tracking.",
           bad: "Dieser Link ist unvollständig oder beschädigt: bitte erneut anfordern.", old: "Dieser Browser ist zu alt, um den Link zu lesen. Versuche einen anderen." }
@@ -200,8 +217,10 @@ footer a{color:inherit}
           list.appendChild(li);
         });
       }
-      SITES.forEach(function (s) {
+      var showAll = SITES.indexOf(site) >= MAIN;
+      SITES.forEach(function (s, idx) {
         var c = el("button", { "class": "chip", type: "button", "aria-pressed": String(s === site) }, s[1]);
+        if (idx >= MAIN && !showAll) c.hidden = true;
         c.addEventListener("click", function () {
           site = s; remember(s);
           Array.prototype.forEach.call(chips.children, function (b) { b.setAttribute("aria-pressed", String(b === c)); });
@@ -209,6 +228,14 @@ footer a{color:inherit}
         });
         chips.appendChild(c);
       });
+      if (!showAll) {
+        var moreChip = el("button", { "class": "chip", type: "button" }, L.more + " …");
+        moreChip.addEventListener("click", function () {
+          Array.prototype.forEach.call(chips.children, function (b) { b.hidden = false; });
+          chips.removeChild(moreChip);
+        });
+        chips.appendChild(moreChip);
+      }
       app.appendChild(chips);
       list.style.marginTop = "14px";
       fill();
