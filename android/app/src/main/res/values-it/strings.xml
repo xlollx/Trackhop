@@ -4147,4 +4147,5 @@
     <string name="loopback_failed_title">Accesso non riuscito</string>
     <string name="loopback_failed_text">Torna a %1$s e riprova.</string>
     <string name="web_auth_open_browser">Apri nel browser</string>
+    <string name="sign_in_need_plugin">L\'accesso a questo servizio richiede una versione più recente del plugin dei collegamenti: aggiornalo e riprova.</string>
 </resources>

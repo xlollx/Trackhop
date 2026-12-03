@@ -4403,4 +4403,5 @@
     <string name="loopback_failed_title">Logowanie nie powiodło się</string>
     <string name="loopback_failed_text">Wróć do %1$s i spróbuj ponownie.</string>
     <string name="web_auth_open_browser">Otwórz w przeglądarce</string>
+    <string name="sign_in_need_plugin">Logowanie do tej usługi wymaga nowszej wersji wtyczki połączeń: zaktualizuj ją i spróbuj ponownie.</string>
 </resources>

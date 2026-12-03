@@ -4145,4 +4145,5 @@
     <string name="loopback_failed_title">Oturum açılamadı</string>
     <string name="loopback_failed_text">%1$s uygulamasına dön ve yeniden dene.</string>
     <string name="web_auth_open_browser">Tarayıcıda aç</string>
+    <string name="sign_in_need_plugin">Bu hizmete giriş yapmak için bağlantı eklentisinin daha yeni bir sürümü gerekir: güncelleyip yeniden deneyin.</string>
 </resources>

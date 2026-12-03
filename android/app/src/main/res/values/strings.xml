@@ -4152,4 +4152,5 @@
     <string name="loopback_failed_title">Sign-in did not work</string>
     <string name="loopback_failed_text">Go back to %1$s and try again.</string>
     <string name="web_auth_open_browser">Open in browser</string>
+    <string name="sign_in_need_plugin">Signing in to this service needs a newer version of the connector plugin: update it, then try again.</string>
 </resources>

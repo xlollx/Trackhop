@@ -237,7 +237,30 @@ object BridgePlugin {
         val intent = BuiltIn.loginIntent(ctx, action, slot) ?: Intent(action).setPackage(packageName(ctx) ?: return)
         if (slot.isNotEmpty()) intent.putExtra(EXTRA_SLOT, slot)
         extras.forEach { (k, v) -> intent.putExtra(k, v) }
-        ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        if (!launch { ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }) {
+            // A plugin that answers for the service but has no sign-in screen for it (an older one): say so, never crash.
+            runCatching { android.widget.Toast.makeText(ctx, com.xlollx.songport.R.string.sign_in_need_plugin, android.widget.Toast.LENGTH_LONG).show() }
+        }
+    }
+
+    /** Runs [start]; false when no screen answers its intent, or the one that does is not open to this app. */
+    internal fun launch(start: () -> Unit): Boolean = try {
+        start(); true
+    } catch (_: android.content.ActivityNotFoundException) {
+        false
+    } catch (_: SecurityException) {
+        false
+    }
+
+    /**
+     * Whether the connectors have a sign-in screen for [action]: always when built in; of a plugin,
+     * when it declares the action (one may answer a service's status calls without the screen, e.g.
+     * when its manifest lags behind its connectors). True when the phone cannot tell.
+     */
+    fun hasLogin(ctx: Context, action: String): Boolean {
+        if (builtIn) return true
+        val pkg = find(ctx)?.packageName ?: return false
+        return runCatching { ctx.packageManager.resolveActivity(Intent(action).setPackage(pkg), PackageManager.MATCH_DEFAULT_ONLY) != null }.getOrDefault(true)
     }
 
     // The same, from the engine's Env (the web connectors implement the engine's MusicProvider).
@@ -246,4 +269,5 @@ object BridgePlugin {
     fun call(env: Env, method: String, arg: String? = null, extras: Bundle? = null): Bundle? = call(env.android, method, arg, extras)
     fun call(env: Env, method: String, arg: String?, extras: Bundle?, slot: String): Bundle? = call(env.android, method, arg, extras, slot)
     fun startLogin(env: Env, action: String, slot: String = "", extras: Map<String, String> = emptyMap()) = startLogin(env.android, action, slot, extras)
+    fun hasLogin(env: Env, action: String): Boolean = hasLogin(env.android, action)
 }

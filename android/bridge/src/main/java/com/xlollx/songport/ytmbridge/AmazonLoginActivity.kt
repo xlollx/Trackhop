@@ -101,14 +101,14 @@ class AmazonLoginActivity : ComponentActivity() {
         BridgeNet.log("amazon", "sign-in started ($wiped old Amazon cookies removed first; ${BridgeUa.describe()})")
         // The site Trackhop asked for (the person's choice when adding the account), else where the
         // last session worked (kept across a sign-out), else the device country's site.
+        // Without the extra (a Trackhop from before the choice), the SIM's country comes before the locale's (#10).
         val asked = intent.getStringExtra(EXTRA_SITE)?.takeIf { it in AmazonClient.DOMAINS }
         val start = AmazonSession.lastDomain(applicationContext)
-        val first = when {
-            asked != null -> asked.also { BridgeNet.log("amazon", "sign-in starts on $it, the store chosen in Trackhop") }
-            start != null -> start.also { if (it != DEFAULT_DOMAIN) BridgeNet.log("amazon", "sign-in starts on $it, where the last session worked") }
-            else -> AmazonClient.startDomain(java.util.Locale.getDefault().country, telephonyCountry()).also {
-                if (it != DEFAULT_DOMAIN) BridgeNet.log("amazon", "sign-in starts on $it, the site of this device's country")
-            }
+        val first = AmazonClient.firstSite(asked, start, telephonyCountry(), java.util.Locale.getDefault().country)
+        when {
+            asked != null -> BridgeNet.log("amazon", "sign-in starts on $first, the store chosen in Trackhop")
+            start != null -> if (first != DEFAULT_DOMAIN) BridgeNet.log("amazon", "sign-in starts on $first, where the last session worked")
+            first != DEFAULT_DOMAIN -> BridgeNet.log("amazon", "sign-in starts on $first, the site of this device's country")
         }
         web.loadUrl("https://$first/")
         // The player is a single page app: navigation does not always report a finished page.

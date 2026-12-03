@@ -4155,4 +4155,5 @@
     <string name="loopback_failed_title">La connexion n’a pas abouti</string>
     <string name="loopback_failed_text">Reviens à %1$s et réessaie.</string>
     <string name="web_auth_open_browser">Ouvrir dans le navigateur</string>
+    <string name="sign_in_need_plugin">La connexion à ce service nécessite une version plus récente du plugin de connexions : mets-le à jour, puis réessaie.</string>
 </resources>

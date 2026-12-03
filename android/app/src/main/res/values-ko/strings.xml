@@ -4019,4 +4019,5 @@
     <string name="loopback_failed_title">로그인하지 못했어요</string>
     <string name="loopback_failed_text">%1$s(으)로 돌아가 다시 시도하세요.</string>
     <string name="web_auth_open_browser">브라우저에서 열기</string>
+    <string name="sign_in_need_plugin">이 서비스에 로그인하려면 연결 플러그인의 최신 버전이 필요합니다. 업데이트한 뒤 다시 시도하세요.</string>
 </resources>

@@ -1103,7 +1103,15 @@ class AmazonClient(private val ctx: Context) {
         /** The territory header ("IT", "GB"...): the country part of the domain's language. */
         fun territory(domain: String): String = DOMAINS[domain]?.language?.substringAfter('_') ?: "US"
 
-        fun isMusicDomain(host: String?): Boolean = host != null && (host in DOMAINS || host.startsWith("music.amazon."))
+        /**
+         * An Amazon Music player site: a known one, or `music.amazon.` + a country domain
+         * (`.xx`, `.co.xx`, `.com.xx`) for a store not listed yet. Never a longer host that only
+         * starts with it (`music.amazon.example.com`): the session's cookies and the player's
+         * headers are sent there.
+         */
+        fun isMusicDomain(host: String?): Boolean = host != null && (host in DOMAINS || MUSIC_HOST.matches(host))
+
+        private val MUSIC_HOST = Regex("music\\.amazon\\.(?:com?\\.)?[a-z]{2}")
 
         /** The regional player of [country] ("IT" → music.amazon.it, "US" → music.amazon.com); null where there is none. */
         fun domainOf(country: String?): String? {
@@ -1111,8 +1119,17 @@ class AmazonClient(private val ctx: Context) {
             return DOMAINS.entries.firstOrNull { it.value.language.substringAfter('_') == c }?.key
         }
 
-        /** Where a fresh sign-in starts: the site of the first of [countries] that has one (device locale, then SIM/network), else music.amazon.com. */
+        /** Where a fresh sign-in starts: the site of the first of [countries] that has one, else music.amazon.com. */
         fun startDomain(vararg countries: String?): String = countries.firstNotNullOfOrNull { domainOf(it) } ?: "music.amazon.com"
+
+        /**
+         * The site a sign-in opens on: the store Trackhop [asked] for (the person's choice), else
+         * where the [last] session worked (kept across a sign-out), else the device's country, the
+         * SIM or network one ([sim]) before the [locale]'s: a phone in English (US) with a Japanese
+         * SIM belongs to amazon.co.jp (#10), and a Trackhop from before the choice asks nothing.
+         */
+        fun firstSite(asked: String?, last: String?, sim: String?, locale: String?): String =
+            asked?.takeIf { it in DOMAINS } ?: last?.takeIf { it in DOMAINS } ?: startDomain(sim, locale)
 
         /** An EU-side API host ("gql-eu.", "eu.gql."): the player of a "Rest of Europe" account on music.amazon.com. */
         fun isEuGqlHost(host: String?): Boolean =

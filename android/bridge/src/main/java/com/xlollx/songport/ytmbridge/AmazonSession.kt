@@ -28,7 +28,7 @@ object AmazonSession {
     }
 
     fun cookies(ctx: Context): String? = prefs(ctx).getString("cookies", null)
-    fun domain(ctx: Context): String? = prefs(ctx).getString("domain", null)
+    fun domain(ctx: Context): String? = prefs(ctx).getString("domain", null)?.takeIf { AmazonClient.isMusicDomain(it) }
     fun account(ctx: Context): String? = prefs(ctx).getString("account", null)
     fun isConnected(ctx: Context): Boolean = cookies(ctx) != null && domain(ctx) != null
 

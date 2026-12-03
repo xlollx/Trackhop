@@ -4401,4 +4401,5 @@
     <string name="loopback_failed_title">Не удалось войти</string>
     <string name="loopback_failed_text">Вернитесь в %1$s и попробуйте ещё раз.</string>
     <string name="web_auth_open_browser">Открыть в браузере</string>
+    <string name="sign_in_need_plugin">Для входа в этот сервис нужна более новая версия плагина подключений: обновите его и попробуйте снова.</string>
 </resources>
