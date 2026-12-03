@@ -9,5 +9,7 @@
     <string name="self_update_refused">Non installato: il file scaricato non corrisponde alla release o non è firmato come questo Trackhop. Non è cambiato nulla.</string>
     <string name="self_update_page">Pagina della release</string>
     <string name="settings_update_auto">Installa gli aggiornamenti da solo</string>
-    <string name="settings_update_auto_summary">Scarica una nuova versione in Wi-Fi mentre è in carica, ne controlla la firma e la installa, mai durante una sync. Il primo aggiornamento te lo chiede una volta.</string>
+    <string name="settings_update_auto_summary">Spento finché non lo accendi. Installa una nuova versione quando è uscita da 3 giorni, in Wi-Fi mentre è in carica, con Trackhop chiuso e mai durante una sync. Il primo aggiornamento si installa con Installa.</string>
+    <string name="self_update_rotated">Questa versione è firmata con una nuova chiave di Trackhop, quindi non viene installata da qui: installala una volta dalla pagina della release.</string>
+    <string name="self_update_metered">Sei su rete mobile: il download è di circa %1$d MB.</string>
 </resources>

@@ -9,5 +9,7 @@
     <string name="self_update_refused">Nicht installiert: Die geladene Datei passt nicht zur Version oder ist nicht wie dieses Trackhop signiert. Es wurde nichts geändert.</string>
     <string name="self_update_page">Release-Seite</string>
     <string name="settings_update_auto">Updates selbst installieren</string>
-    <string name="settings_update_auto_summary">Lädt eine neue Version im WLAN während des Ladens, prüft die Signatur und installiert sie, nie während einer Synchronisierung. Beim ersten Update wirst du einmal gefragt.</string>
+    <string name="settings_update_auto_summary">Aus, bis du es einschaltest. Installiert eine neue Version, sobald sie 3 Tage alt ist, im WLAN während des Ladens, wenn Trackhop geschlossen ist und nie während einer Synchronisierung. Das erste Update installierst du mit „Installieren“.</string>
+    <string name="self_update_rotated">Diese Version ist mit einem neuen Trackhop-Schlüssel signiert und wird deshalb nicht von hier installiert: Installiere sie einmal von der Release-Seite.</string>
+    <string name="self_update_metered">Du nutzt mobile Daten: Der Download hat etwa %1$d MB.</string>
 </resources>

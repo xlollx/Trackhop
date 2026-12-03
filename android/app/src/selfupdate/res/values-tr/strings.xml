@@ -9,5 +9,7 @@
     <string name="self_update_refused">Yüklenmedi: indirilen dosya sürümle eşleşmiyor veya bu Trackhop gibi imzalanmamış. Hiçbir şey değiştirilmedi.</string>
     <string name="self_update_page">Sürüm sayfası</string>
     <string name="settings_update_auto">Güncellemeleri kendisi yüklesin</string>
-    <string name="settings_update_auto_summary">Yeni sürümü Wi-Fi\'deyken ve şarj olurken indirir, imzasını denetler ve yükler; asla eşitleme sırasında değil. İlk güncellemede bir kez sorar.</string>
+    <string name="settings_update_auto_summary">Sen açana kadar kapalı. Yeni bir sürümü yayımlanmasından 3 gün sonra, Wi-Fi\'deyken ve şarj olurken, Trackhop kapalıyken yükler; asla eşitleme sırasında değil. İlk güncelleme Yükle ile yüklenir.</string>
+    <string name="self_update_rotated">Bu sürüm yeni bir Trackhop anahtarıyla imzalandığı için buradan yüklenmez: sürüm sayfasından bir kez yükle.</string>
+    <string name="self_update_metered">Mobil veri kullanıyorsun: indirme yaklaşık %1$d MB.</string>
 </resources>

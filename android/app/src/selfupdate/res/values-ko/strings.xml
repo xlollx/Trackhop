@@ -9,5 +9,7 @@
     <string name="self_update_refused">설치하지 않음: 다운로드한 파일이 릴리스와 일치하지 않거나 이 Trackhop과 같은 서명이 아닙니다. 아무것도 변경되지 않았습니다.</string>
     <string name="self_update_page">릴리스 페이지</string>
     <string name="settings_update_auto">업데이트 자동 설치</string>
-    <string name="settings_update_auto_summary">Wi-Fi에 연결되어 충전 중일 때 새 버전을 다운로드하고 서명을 확인한 뒤 설치하며, 동기화 중에는 하지 않습니다. 첫 업데이트 때 한 번 묻습니다.</string>
+    <string name="settings_update_auto_summary">켜기 전까지는 꺼져 있습니다. 출시 후 3일이 지난 새 버전을 Wi-Fi에 연결되어 충전 중이고 Trackhop이 닫혀 있을 때 설치하며, 동기화 중에는 하지 않습니다. 첫 업데이트는 설치 버튼으로 설치합니다.</string>
+    <string name="self_update_rotated">이 버전은 새 Trackhop 키로 서명되어 여기서 설치하지 않습니다. 릴리스 페이지에서 한 번 설치하세요.</string>
+    <string name="self_update_metered">모바일 데이터 사용 중: 다운로드 크기는 약 %1$d MB입니다.</string>
 </resources>

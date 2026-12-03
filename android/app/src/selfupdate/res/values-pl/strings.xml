@@ -9,5 +9,7 @@
     <string name="self_update_refused">Nie zainstalowano: pobrany plik nie zgadza się z wydaniem albo nie jest podpisany tak jak ten Trackhop. Nic nie zostało zmienione.</string>
     <string name="self_update_page">Strona wydania</string>
     <string name="settings_update_auto">Instaluj aktualizacje samodzielnie</string>
-    <string name="settings_update_auto_summary">Pobiera nową wersję przez Wi-Fi podczas ładowania, sprawdza jej podpis i ją instaluje, nigdy w trakcie synchronizacji. Przy pierwszej aktualizacji zapyta raz.</string>
+    <string name="settings_update_auto_summary">Wyłączone, dopóki go nie włączysz. Instaluje nową wersję 3 dni po wydaniu, przez Wi-Fi podczas ładowania, gdy Trackhop jest zamknięty, i nigdy w trakcie synchronizacji. Pierwszą aktualizację instalujesz przyciskiem Zainstaluj.</string>
+    <string name="self_update_rotated">Ta wersja jest podpisana nowym kluczem Trackhop, więc nie zostanie zainstalowana stąd: zainstaluj ją raz ze strony wydania.</string>
+    <string name="self_update_metered">Używasz danych komórkowych: pobieranie ma około %1$d MB.</string>
 </resources>

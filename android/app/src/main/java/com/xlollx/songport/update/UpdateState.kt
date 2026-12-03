@@ -18,6 +18,13 @@ object UpdateState {
      */
     fun checksHere(updatedBy: String?): Boolean = updatedBy == null
 
+    /**
+     * Until when Trackhop's own update is being installed (the GitHub build's quiet install): the
+     * install ends this process, so no sync starts meanwhile (SyncWorker waits). 0 when none.
+     */
+    @Volatile var installingUntil: Long = 0L
+    val installing: Boolean get() = System.currentTimeMillis() < installingUntil
+
     private val state = MutableStateFlow<Available?>(null)
     val available: StateFlow<Available?> = state
 

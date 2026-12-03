@@ -90,8 +90,14 @@ private fun UpdateScreen(r: SelfUpdateRules.Release, resumed: Int) {
                     }
                 }) { Text(stringResource(R.string.self_update_allow)) }
             }
-            else -> Button(onClick = { scope.launch { SelfUpdate.run(ctx.applicationContext, quiet = false) } }) {
-                Text(stringResource(R.string.self_update_install))
+            else -> {
+                // Manual install on mobile data: say how big it is before the tap.
+                if (remember(resumed) { SelfUpdate.metered(ctx) } && r.size > 0) {
+                    Text(stringResource(R.string.self_update_metered, ((r.size + 999_999) / 1_000_000).toInt()), style = MaterialTheme.typography.bodyMedium)
+                }
+                Button(onClick = { scope.launch { SelfUpdate.run(ctx.applicationContext, quiet = false) } }) {
+                    Text(stringResource(R.string.self_update_install))
+                }
             }
         }
         (step as? SelfUpdate.Step.Failed)?.let {

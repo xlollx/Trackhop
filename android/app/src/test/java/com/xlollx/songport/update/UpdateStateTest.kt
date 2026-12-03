@@ -21,4 +21,13 @@ class UpdateStateTest {
         assertTrue(UpdateState.checksHere(null))
         for (by in listOf("F-Droid", "Droid-ify", "Neo Store", "Obtainium", "IzzyOnDroid", "Google Play")) assertFalse(by, UpdateState.checksHere(by))
     }
+
+    /** While Trackhop's own update is being installed no sync starts (SyncWorker waits), and only for a while. */
+    @Test fun syncsWaitOnlyWhileTheUpdateInstalls() {
+        UpdateState.installingUntil = System.currentTimeMillis() + 60_000
+        assertTrue(UpdateState.installing)
+        UpdateState.installingUntil = System.currentTimeMillis() - 1
+        assertFalse(UpdateState.installing)
+        UpdateState.installingUntil = 0
+    }
 }

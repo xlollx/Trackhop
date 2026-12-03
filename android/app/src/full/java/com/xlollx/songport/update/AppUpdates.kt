@@ -45,7 +45,7 @@ object AppUpdates {
     private val UPDATERS = mapOf(
         "org.fdroid.fdroid" to "F-Droid", "org.fdroid.basic" to "F-Droid", "com.looker.droidify" to "Droid-ify",
         "com.machiav3lli.fdroid" to "Neo Store", "dev.imranr.obtainium" to "Obtainium", "dev.imranr.obtainium.fdroid" to "Obtainium",
-        "in.sunilpaulmathew.izzyondroid" to "IzzyOnDroid", "com.android.vending" to "Google Play",
+        "in.sunilpaulmathew.izzyondroid" to "IzzyOnDroid", "eu.bubu1.fdroidclassic" to "F-Droid Classic", "nya.kitsunyan.foxydroid" to "Foxy Droid", "com.android.vending" to "Google Play",
     )
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("app_updates", Context.MODE_PRIVATE)
@@ -86,11 +86,18 @@ object AppUpdates {
         val j = runCatching { parseJson(r.body) }.getOrNull() ?: return@withContext
         val tag = j["tag_name"].str ?: return@withContext
         val name = tag.removePrefix("v")
-        val apk = j["assets"].arr.firstOrNull { it["name"].str?.let { n -> n.endsWith(".apk") && n.contains(name) } == true }?.get("browser_download_url").str
+        val apk = apkUrl(j, tag)
         SelfUpdate.found(ctx, r.body)
         p.edit().putString("name", name).putString("url", apk ?: j["html_url"].str ?: RELEASES).putLong("checked", System.currentTimeMillis()).apply()
         publish()
     }
+
+    /**
+     * The release's own APK, "Trackhop-<tag>.apk" exactly: never "-fdroid.apk" or "-appgallery.apk"
+     * (their own prerelease), which a name that merely contains the version could match.
+     */
+    internal fun apkUrl(release: kotlinx.serialization.json.JsonElement, tag: String): String? =
+        release["assets"].arr.firstOrNull { it["name"].str == "Trackhop-$tag.apk" }?.get("browser_download_url").str
 
     /**
      * The update screen that downloads, checks and installs it (GitHub build), else the new version's

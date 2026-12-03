@@ -9,5 +9,7 @@
     <string name="self_update_refused">インストールしませんでした：ダウンロードしたファイルがリリースと一致しないか、この Trackhop と同じ署名ではありません。何も変更されていません。</string>
     <string name="self_update_page">リリースページ</string>
     <string name="settings_update_auto">アップデートを自動でインストール</string>
-    <string name="settings_update_auto_summary">Wi-Fi 接続中かつ充電中に新しいバージョンをダウンロードし、署名を確認してインストールします。同期中には行いません。最初のアップデートでは一度だけ確認します。</string>
+    <string name="settings_update_auto_summary">オンにするまでオフです。公開から 3 日たった新しいバージョンを、Wi-Fi 接続中かつ充電中で Trackhop を閉じているときにインストールします。同期中には行いません。最初のアップデートは「インストール」で行います。</string>
+    <string name="self_update_rotated">このバージョンは Trackhop の新しい鍵で署名されているため、ここからはインストールしません。リリースページから一度インストールしてください。</string>
+    <string name="self_update_metered">モバイルデータ通信中です。ダウンロードは約 %1$d MB です。</string>
 </resources>

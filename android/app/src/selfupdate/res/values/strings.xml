@@ -9,5 +9,7 @@
     <string name="self_update_refused">Not installed: the downloaded file does not match the release, or it is not signed like this Trackhop. Nothing was changed.</string>
     <string name="self_update_page">Release page</string>
     <string name="settings_update_auto">Install updates by itself</string>
-    <string name="settings_update_auto_summary">Downloads a new version on Wi-Fi while charging, checks its signature and installs it, never during a sync. The first update asks you once.</string>
+    <string name="settings_update_auto_summary">Off unless you turn it on. Installs a new version once it has been out for 3 days, on Wi-Fi while charging, while Trackhop is closed and never during a sync. The first update is installed with Install.</string>
+    <string name="self_update_rotated">This version is signed with a new Trackhop key, so it is not installed from here: install it once from the release page.</string>
+    <string name="self_update_metered">You are on mobile data: the download is about %1$d MB.</string>
 </resources>

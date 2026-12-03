@@ -63,7 +63,7 @@ See [Automation](automation).
 
 ### Updates
 
-- **The GitHub APK updates itself:** a new release shows its notes and installs with one tap, after Trackhop checks the file's SHA-256 against the release and its signature against the installed app. Android asks once to allow it; from then on (Android 12 and newer) updates go in by themselves on Wi-Fi while charging, never during a sync. Turn it off in Settings › About. F-Droid, Obtainium and the stores keep updating their own builds.
+- **The GitHub APK updates itself:** a new release shows its notes and installs with one tap, after Trackhop checks the file's SHA-256 against the release and its signature against the installed app. Android asks once to allow it. If you turn on *Install updates by itself* (Settings › About, off by default), Android 12 and newer install releases that have been out for 3 days on Wi-Fi while charging, while Trackhop is closed and never during a sync. F-Droid, Obtainium, IzzyOnDroid and the stores keep updating their own copies.
 
 Trackhop comes in two kinds of builds for phones, with the same code and the same look. What changes
 is which services they can reach, and how.
@@ -83,7 +83,7 @@ is which services they can reach, and how.
 | Concerts in Italy: Vivaticket's and TicketOne's dates (unofficial; Discover › Concerts) | yes | through an optional connector plugin |
 | Gemini Nano (AI on the phone, no key) | GitHub: yes · F-Droid: no (no Google libraries there) | Play: yes · AppGallery: no |
 | Ads | none | none |
-| Updates | GitHub APK: installs its own updates (Settings › About) · F-Droid and Obtainium: by those apps | the store |
+| Updates | GitHub APK: installs its own updates with one tap, or by itself if you turn it on · F-Droid and Obtainium: by those apps | the store |
 
 Huawei phones: [AppGallery](https://appgallery.huawei.com/app/C119677919). Samsung phones: Google Play, GitHub or F-Droid (the Galaxy
 Store takes Android apps from companies only).

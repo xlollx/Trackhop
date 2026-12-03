@@ -29,6 +29,11 @@ import java.util.concurrent.TimeUnit
 class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
         val jobId = inputData.getString(KEY_JOB) ?: return Result.failure()
+        // Trackhop's own update is being installed and will end this process: the sync runs after it.
+        if (com.xlollx.songport.update.UpdateState.installing) {
+            Diagnostics.log(applicationContext, "sync", "waiting: Trackhop's update is being installed")
+            return Result.retry()
+        }
         val scheduled = inputData.getBoolean(KEY_SCHEDULED, false)
         val quiet = inputData.getBoolean(KEY_QUIET, false)
         val ctx = applicationContext

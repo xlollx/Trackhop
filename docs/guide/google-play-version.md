@@ -43,6 +43,6 @@ with the quick sign-in. The Bridge tells you when a new version of itself is out
 
 The [Trackhop APK from GitHub](https://github.com/xlollx/Trackhop/releases/latest) (and the
 [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) version) already include these sign-ins,
-so no Bridge is needed, and the GitHub version installs its own updates. Uninstall the Google Play
+so no Bridge is needed, and the GitHub version installs its own updates with one tap. Uninstall the Google Play
 version first: a backup moves your syncs across, step by step in
 [Switching between builds](versions#switching-between-builds).

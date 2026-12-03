@@ -9,5 +9,7 @@
     <string name="self_update_refused">未安装：下载的文件与发布不符，或签名与当前 Trackhop 不同。未做任何更改。</string>
     <string name="self_update_page">发布页面</string>
     <string name="settings_update_auto">自动安装更新</string>
-    <string name="settings_update_auto_summary">在连接 Wi-Fi 且充电时下载新版本，检查签名后安装，同步进行时绝不安装。第一次更新会询问一次。</string>
+    <string name="settings_update_auto_summary">默认关闭，需要你打开。新版本发布满 3 天后，在连接 Wi-Fi 且充电、Trackhop 已关闭时安装，同步进行时绝不安装。第一次更新请点“安装”。</string>
+    <string name="self_update_rotated">此版本使用 Trackhop 的新密钥签名，因此不会从这里安装：请从发布页面安装一次。</string>
+    <string name="self_update_metered">你正在使用移动数据：下载约 %1$d MB。</string>
 </resources>
