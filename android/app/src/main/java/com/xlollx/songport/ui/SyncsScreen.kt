@@ -1493,6 +1493,10 @@ private fun JobCard(
                     Text(
                         // A multi sync: its source, then every service it reaches.
                         if (group != null) (group.members.firstOrNull()?.let { nwayMember(it) } ?: "") + "  →  " + group.members.drop(1).map { nwayMember(it) }.joinToString(", ") else
+                        // A small card: the services alone, as the previews' compact row ("Spotify → Deezer · Two-way").
+                        if (small && job.radio == null) (sharedLabel(job.source.provider) ?: src?.label(ctx) ?: job.source.provider) +
+                            " → " + (sharedLabel(job.target.provider) ?: dst?.label(ctx) ?: job.target.provider) +
+                            (if (job.linkedJobId != null) " · " + stringResource(R.string.editor_bidirectional) else "") else
                         // A radio sync's source is its station, not the File playlist that keeps what it heard.
                         (job.radio?.let { r -> (src?.takeIf { job.via != null }?.label(ctx)?.takeIf { it != r.station } ?: stringResource(R.string.editor_source_radio)) + " · " + r.station }
                             ?: ((sharedLabel(job.source.provider) ?: src?.label(ctx) ?: job.source.provider).let { if (job.source.link != null) stringResource(R.string.source_link_label, it) else it } + " · " + srcName)) +
