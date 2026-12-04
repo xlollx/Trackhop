@@ -1152,7 +1152,7 @@ private fun MainScreen(
                     // What the parts of a sync card and of an account card mean: one "?" for each list.
                     when (tab) {
                         MainActivity.TAB_SYNCS -> {
-                            syncsHeaderAction.value?.let { Box(Modifier.padding(end = 4.dp)) { it() } }
+                            syncsHeaderAction.value?.invoke()
                             // Round buttons, 48dp each at any width and font size: the bell (the notices, and the update's
                             // arrow on it whenever there is one: 2.2), then the cup. The cards' "?" lives beside Sync all, in the list (owner, 12/11).
                             com.xlollx.songport.ui.NotificationBell { targetRequests.value = it }

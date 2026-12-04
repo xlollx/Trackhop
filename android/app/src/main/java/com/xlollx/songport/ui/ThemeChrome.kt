@@ -324,7 +324,7 @@ fun ThemedScaffold(
 ) {
     val textured = LocalThemeLook.current.material != Material.NONE
     androidx.compose.material3.Scaffold(
-        modifier = if (textured) modifier.themePage() else modifier,
+        modifier = if (textured) modifier.themePage(sub = true) else modifier,
         topBar = topBar, bottomBar = bottomBar, snackbarHost = snackbarHost, floatingActionButton = floatingActionButton,
         containerColor = if (textured) Color.Transparent else MaterialTheme.colorScheme.background,
         contentWindowInsets = contentWindowInsets,

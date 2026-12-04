@@ -127,6 +127,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
@@ -1275,9 +1276,48 @@ private fun groupStatusInfo(g: GroupCard, run: SyncState.Run?, onPreview: (SyncJ
         CardStatus.OFFLINE -> CardStatusInfo(text, Tone.Neutral, Icons.Filled.CloudOff)
         CardStatus.HELD_BACK -> CardStatusInfo(text, Tone.Warning, Icons.Filled.Warning) { if (one != null) onPreview(one.job) else onOpen() }
         CardStatus.INCOMPLETE, CardStatus.NOT_ADDED -> CardStatusInfo(text, Tone.Warning, Icons.Filled.Warning, onClick = onOpen)
-        CardStatus.NOT_FOUND, CardStatus.TO_CHECK -> CardStatusInfo(text, Tone.Warning, Icons.Filled.Warning) { one?.report?.let { onReview(it.id) } ?: onOpen() }
+        CardStatus.NOT_FOUND -> {
+            // Which target left them: straight to the only one, else a short list by target.
+            val lacking = s.members.filter { it.notFound > 0 && it.notFoundReport != null }
+            var breakdown by remember { mutableStateOf(false) }
+            if (breakdown) NotFoundBreakdown(lacking, { breakdown = false }) { breakdown = false; onReview(it) }
+            CardStatusInfo(text, Tone.Warning, Icons.Filled.Warning) {
+                val single = lacking.singleOrNull()?.notFoundReport
+                when {
+                    single != null -> onReview(single.id)
+                    lacking.size > 1 -> breakdown = true
+                    else -> one?.report?.let { onReview(it.id) } ?: onOpen()
+                }
+            }
+        }
+        CardStatus.TO_CHECK -> CardStatusInfo(text, Tone.Warning, Icons.Filled.Warning) { one?.report?.let { onReview(it.id) } ?: onOpen() }
         else -> CardStatusInfo(text, Tone.Ok, Icons.Filled.CheckCircle)
     }
+}
+
+/** A multi sync's songs not found, by target: each leads to its own list to fix. */
+@Composable
+private fun NotFoundBreakdown(members: List<NwayStatus.Member>, onDismiss: () -> Unit, onReview: (String) -> Unit) {
+    val ctx = LocalContext.current
+    FitDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.pill_not_found, members.sumOf { it.notFound })) },
+        text = {
+            Column {
+                members.forEach { m ->
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable { m.notFoundReport?.let { onReview(it.id) } }.padding(horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        ServiceLogo(Providers.byId(m.provider), 28.dp)
+                        Text(Providers.byId(m.provider)?.label(ctx) ?: m.provider, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(stringResource(R.string.pill_not_found, m.notFound), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
+    )
 }
 
 /**
@@ -1386,7 +1426,7 @@ private fun JobCard(
     // A multi sync: its runs, each its services' reports added up (NwayHistory); the figures are its last run's.
     val groupRuns = if (group == null) null else remember(data.reports, group.members) { NwayHistory.runs(data.reports, group.members) }
     val shown = if (group != null) groupRuns?.lastOrNull() else report
-    val statsShown = run == null && shown != null && data.settings.newLook && shown.ok
+    val statsShown = run == null && shown != null && shown.ok
     // A multi sync's lists: its last run's reports, one per sync, put together song by song in the sheet.
     val groupLists = if (group == null) null else remember(data.reports, group.members) {
         NwayHistory.batches(data.reports, group.members).lastOrNull()?.let { GroupRunLists(it, group.members) }
@@ -1458,9 +1498,9 @@ private fun JobCard(
             val logo = when (size) { CardSize.LARGE -> 36.dp; CardSize.MEDIUM -> 34.dp; CardSize.SMALL -> 32.dp }
             val stateLine: @Composable (Modifier) -> Unit = { m ->
                 Text(
-                    status.text, m.then(if (status.onClick != null) Modifier.clickable(onClick = status.onClick) else Modifier).cardMarquee(),
+                    status.text, m.then(if (status.onClick != null) Modifier.clickable(onClick = status.onClick) else Modifier),
                     style = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
-                    color = stateInk, maxLines = 1,
+                    color = stateInk, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1500,7 +1540,7 @@ private fun JobCard(
                             small -> MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, lineHeight = 20.sp)
                             else -> MaterialTheme.typography.titleMedium
                         }
-                        Text(title, style = nameStyle, maxLines = 1, modifier = Modifier.cardMarquee())
+                        Text(title, style = nameStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     // The route under the name (on a small card too), then on a small card its state, in the sync's colour.
                     Text(
@@ -1517,7 +1557,7 @@ private fun JobCard(
                             (sharedLabel(job.target.provider) ?: dst?.label(ctx) ?: job.target.provider) + " · " + dstName,
                         style = if (large) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1, modifier = Modifier.cardMarquee(),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     if (small && !statusOnLogos) stateLine(Modifier)
                     // Its label's name and its tags: what the search and the filters go by. Not on a small card.
@@ -1579,7 +1619,7 @@ private fun JobCard(
                 if (group != null) {
                     // A multi sync: each target with its service, and how it stands (a tick, its run, or what it lacks).
                     Spacer(Modifier.height(12.dp))
-                    GroupTargets(group, ink)
+                    GroupTargets(group, ink, onOpenTarget = { if (it.target.playlistId != null) onOpenTarget(it) else onOpenGroup(group.group.id) }) { onOpenGroup(group.group.id) }
                 } else if (restFraction != null && deco != CardDeco.RECORD) {
                     Spacer(Modifier.height(12.dp))
                     // As tall as a multi sync's target row, so the two cards keep one height.
@@ -1657,7 +1697,7 @@ private fun JobCard(
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Filled.Schedule, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.width(6.dp))
-                    Text(scheduleText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, modifier = Modifier.weight(1f).cardMarquee())
+                    Text(scheduleText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     if (!large) {
                         Spacer(Modifier.width(8.dp))
                         SmallRunButton(isRunning, controls, ink) { haptic(); onRun(job) }
@@ -1745,28 +1785,54 @@ private fun RunFigures(
     }
 }
 
-/** A multi sync's targets on its card: the service, its playlist, and a tick, its run's bar or what it lacks. */
+/** A target at rest whose state says nothing of its songs not found: the chip adds them. */
+private val RESTING_OK = setOf(CardStatus.OK, CardStatus.TO_CHECK, CardStatus.EMPTY_SOURCE)
+
+/** A multi sync's targets on its card: chips with the service and a tick, its run's ring or what it lacks. */
 @Composable
-private fun GroupTargets(group: GroupCard, ink: Color?) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        group.status.members.drop(1).take(4).forEach { m ->
-            Row(Modifier.height(24.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun GroupTargets(group: GroupCard, ink: Color?, onOpenTarget: (SyncJob) -> Unit, onOpenGroup: () -> Unit) {
+    // Each target as a small chip (its logo and how it stands), on two lines at most: the rest as "+N", which opens the group.
+    val targets = group.status.members.drop(1)
+    val shown = if (targets.size > 8) targets.take(7) else targets
+    val ctx = LocalContext.current
+    val tone = ink ?: MaterialTheme.colorScheme.onSurface
+    val chip: @Composable (String, () -> Unit, @Composable () -> Unit) -> Unit = { cd, onClick, content ->
+        androidx.compose.material3.Surface(
+            onClick = onClick, shape = RoundedCornerShape(50), color = tone.copy(alpha = 0.08f), contentColor = tone,
+            border = androidx.compose.foundation.BorderStroke(androidx.compose.ui.unit.Dp.Hairline, tone.copy(alpha = 0.18f)),
+            modifier = Modifier.heightIn(min = 32.dp).semantics { contentDescription = cd },
+        ) {
+            Row(Modifier.padding(start = 4.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { content() }
+        }
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), maxLines = 2) {
+        shown.forEach { m ->
+            val name = Providers.byId(m.provider)?.label(ctx) ?: m.provider
+            val now = group.run?.now?.member == m.member
+            val fraction = if (now) group.run?.fraction else null
+            val words = when {
+                now -> name
+                m.notFound > 0 && m.status in RESTING_OK -> name + " · " + stringResource(R.string.pill_not_found, m.notFound)
+                m.count > 0 && m.status == CardStatus.NOT_FOUND -> name + " · " + stringResource(R.string.pill_not_found, m.count)
+                m.status == CardStatus.OK -> name + " · " + stringResource(R.string.status_all_ok)
+                else -> name
+            }
+            chip(words, { onOpenTarget(m.job) }) {
                 ServiceLogo(Providers.byId(m.provider), 24.dp)
-                Spacer(Modifier.width(10.dp))
-                Text(nwayMember(m.member) + " · " + m.member.playlist.playlistName, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                Spacer(Modifier.width(8.dp))
-                val now = group.run?.now?.member == m.member
                 when {
-                    now -> group.run?.fraction?.let { f ->
-                        SyncBar(f, ink ?: MaterialTheme.colorScheme.primary, Modifier.width(56.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("${(f * 100).toInt()}%", style = MaterialTheme.typography.labelMedium.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    now -> CircularProgressIndicator(progress = { fraction ?: 0f }, modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = ink ?: MaterialTheme.colorScheme.primary)
+                    (m.count > 0 && m.status == CardStatus.NOT_FOUND) || (m.notFound > 0 && m.status in RESTING_OK) -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Icon(Icons.Filled.Warning, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.error)
+                        Text("${if (m.status == CardStatus.NOT_FOUND) m.count else m.notFound}", style = MaterialTheme.typography.labelMedium.merge(TabularNumbers), color = MaterialTheme.colorScheme.error, maxLines = 1)
                     }
-                    m.count > 0 && m.status == CardStatus.NOT_FOUND -> Text(stringResource(R.string.pill_not_found, m.count), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
-                    m.status == CardStatus.OK -> Icon(Icons.Filled.Check, null, Modifier.size(18.dp), tint = ink ?: MaterialTheme.colorScheme.primary)
-                    else -> {}
+                    m.count > 0 -> Text("${m.count}", style = MaterialTheme.typography.labelMedium.merge(TabularNumbers), maxLines = 1)
+                    m.status == CardStatus.OK -> Icon(Icons.Filled.Check, null, Modifier.size(16.dp), tint = ink ?: MaterialTheme.colorScheme.primary)
+                    else -> Icon(Icons.Filled.Remove, null, Modifier.size(16.dp))
                 }
             }
+        }
+        if (shown.size < targets.size) chip(stringResource(R.string.nway_open_group), onOpenGroup) {
+            Text("+${targets.size - shown.size}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 6.dp))
         }
     }
 }
@@ -1945,7 +2011,7 @@ private fun JobTile(
                         status.text + (if (isRunning && pct != null && group == null) " · $pct%" else "") +
                             (group?.run?.progress?.takeIf { status.live }?.let { " · " + progressText(it) } ?: ""),
                         style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1, softWrap = false, modifier = Modifier.weight(1f, fill = false).cardMarquee(),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                     )
                 }
                 // When it runs next, in short: only for a sync that runs by itself.
@@ -1960,7 +2026,7 @@ private fun JobTile(
                     Text(
                         if (!isRunning && next != null && job.radio == null) stringResource(R.string.tile_next_run, nextRunShort(ctx, next)) else "",
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1, minLines = 1, softWrap = false, modifier = Modifier.cardMarquee(),
+                        maxLines = 1, minLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     // A multi sync at work: the bar with the small logo of the service being synced, as tall as the line.
                     if (group?.run != null) {
@@ -3745,61 +3811,6 @@ private fun StatListSheet(list: StatList, onDismiss: () -> Unit) {
     }
 }
 
-/**
- * A long line on a sync's card: it can be dragged sideways, and on its own it glides to the end and back,
- * pausing at each end, slowly. A short line stays still. A drag stops the gliding for a while; a card
- * scrolled away and back starts again from the beginning (basicMarquee stayed stuck half-way there).
- * An edge with more of the line beyond it fades out.
- * With animations turned off in Android, only the drag.
- */
-@Composable
-internal fun Modifier.cardMarquee(): Modifier {
-    val state = rememberScrollState()
-    val ctx = LocalContext.current
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val animate = remember { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f }
-    LaunchedEffect(state.maxValue, animate) {
-        if (!animate || state.maxValue <= 0) return@LaunchedEffect
-        val pxPerSecond = with(density) { 32.dp.toPx() }
-        var pause = 3000L
-        while (true) {
-            kotlinx.coroutines.delay(pause)
-            // It rests at its start (where a line is read from), only glancing at its end.
-            val toEnd = state.value < state.maxValue / 2
-            pause = if (toEnd) 800L else 3000L
-            val target = if (toEnd) state.maxValue else 0
-            val ms = (kotlin.math.abs(target - state.value) / pxPerSecond * 1000).toInt().coerceAtLeast(300)
-            try {
-                state.animateScrollTo(target, androidx.compose.animation.core.tween(ms, easing = androidx.compose.animation.core.LinearEasing))
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                // The finger took over: wait a little longer before gliding again from where it left.
-                if (!coroutineContext[kotlinx.coroutines.Job]!!.isActive) throw e
-                pause = 4000L
-            }
-        }
-    }
-    // Faded at an edge with more text beyond it: a line part-way through its glide showed cut at its
-    // start (") · Brani preferiti"), as if hidden under the logos beside it.
-    return this.graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen)
-        .drawWithContent {
-            drawContent()
-            val fade = 16.dp.toPx().coerceAtMost(size.width / 4)
-            val rtl = layoutDirection == LayoutDirection.Rtl
-            // Scrolled from its start: text hidden at the leading edge; short of its end: at the trailing one.
-            val hiddenLeft = if (rtl) state.value < state.maxValue else state.value > 0
-            val hiddenRight = if (rtl) state.value > 0 else state.value < state.maxValue
-            if (hiddenLeft) drawRect(
-                Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = 0f, endX = fade),
-                size = androidx.compose.ui.geometry.Size(fade, size.height), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
-            )
-            if (hiddenRight) drawRect(
-                Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = size.width - fade, endX = size.width),
-                topLeft = Offset(size.width - fade, 0f), size = androidx.compose.ui.geometry.Size(fade, size.height),
-                blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
-            )
-        }
-        .horizontalScroll(state)
-}
 
 /** What a sync's card says about it: a few words, their tone, an icon, and what a tap does (if anything). */
 private class CardStatusInfo(val text: String, val tone: Tone, val icon: ImageVector?, val live: Boolean = false, val onClick: (() -> Unit)? = null)
@@ -3943,7 +3954,8 @@ private fun HistoryStrip(history: List<SyncReport>, color: Color, label: String,
     }
 }
 
-/** The header's "Sync all" (the previews' pill beside the title): at work, how many run; on a narrow window or a large font, its icon alone, named. */
+/** The header's "Sync all": a round button beside the bell and the cup; at work, a ring with how many run. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HeaderSyncAll(tally: SyncState.Tally, onClick: () -> Unit) {
     val haptic = rememberConfirmHaptic()
@@ -3956,26 +3968,34 @@ internal fun HeaderSyncAll(tally: SyncState.Tally, onClick: () -> Unit) {
         busy -> pluralStringResource(R.plurals.syncs_running, runningCount, runningCount)
         else -> stringResource(R.string.sync_all)
     }
-    // Its icon alone where the words would crowd the title (a narrow window, a large font).
-    val compact = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale < 340f
-    androidx.compose.material3.Surface(
-        onClick = { if (!busy || tally.allPaused) haptic(); onClick() },
-        modifier = (if (painted) Modifier.themeAction(RoundedCornerShape(50)) else Modifier).testTag(HEADER_SYNC_ALL_TAG)
-            .then(if (compact) Modifier.semantics { contentDescription = words } else Modifier),
-        shape = RoundedCornerShape(50),
-        color = if (busy) MaterialTheme.colorScheme.secondaryContainer else themeActionContainer(),
-        contentColor = if (busy) MaterialTheme.colorScheme.onSecondaryContainer else onThemeAction(),
+    // A round button the size of the bell and the cup: its words for TalkBack and on a long press.
+    androidx.compose.material3.TooltipBox(
+        positionProvider = androidx.compose.material3.TooltipDefaults.rememberPlainTooltipPositionProvider(),
+        tooltip = { PlainTooltip { Text(words) } },
+        state = androidx.compose.material3.rememberTooltipState(),
     ) {
-        Row(Modifier.heightIn(min = 40.dp).padding(horizontal = if (compact) 10.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            when {
-                tally.allPaused -> Icon(Icons.Filled.Pause, null, Modifier.size(18.dp))
-                busy && richMotion() -> Equalizer(MaterialTheme.colorScheme.onSecondaryContainer, 16.dp)
-                busy -> CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onSecondaryContainer)
-                else -> Icon(Icons.Filled.Sync, null, Modifier.size(18.dp))
-            }
-            if (!compact) {
-                Spacer(Modifier.width(6.dp))
-                Text(words, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Box(
+            Modifier.size(48.dp).clip(CircleShape).testTag(HEADER_SYNC_ALL_TAG)
+                .clickable(role = Role.Button, onClickLabel = words) { if (!busy || tally.allPaused) haptic(); onClick() }
+                .semantics { contentDescription = words },
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.material3.Surface(
+                modifier = Modifier.size(40.dp).then(if (painted) Modifier.themeAction(CircleShape) else Modifier),
+                shape = CircleShape,
+                color = if (busy) MaterialTheme.colorScheme.secondaryContainer else themeActionContainer(),
+                contentColor = if (busy) MaterialTheme.colorScheme.onSecondaryContainer else onThemeAction(),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    when {
+                        tally.allPaused -> Icon(Icons.Filled.Pause, null, Modifier.size(20.dp))
+                        busy -> {
+                            CircularProgressIndicator(Modifier.fillMaxSize().padding(3.dp), strokeWidth = 2.5.dp, color = MaterialTheme.colorScheme.primary)
+                            Text("$runningCount", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                        }
+                        else -> Icon(Icons.Filled.Sync, null, Modifier.size(22.dp))
+                    }
+                }
             }
         }
     }

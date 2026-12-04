@@ -143,7 +143,7 @@ class NewFeaturesFlowTest : FlowTest() {
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Road Trip")
         // With two syncs or more, the pinned "Sync all" pill.
-        assertTrue(exists(s(R.string.sync_all)))
+        assertTrue(compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(s(R.string.sync_all))).fetchSemanticsNodes().isNotEmpty())
         snapshot("sync-all-pill")
         // By word: the search is a field in the header, under the large title, saying how many syncs it looks through.
         val hint = plural(R.plurals.syncs_find_n, 6, 6)
@@ -156,7 +156,7 @@ class NewFeaturesFlowTest : FlowTest() {
         val box = field().fetchSemanticsNode().boundsInRoot
         assertTrue("the field under the large title", box.top >= title.bottom - 1)
         // The pill and the chips are still there, in their rows under the status line.
-        assertTrue(exists(s(R.string.sync_all)))
+        assertTrue(compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(s(R.string.sync_all))).fetchSemanticsNodes().isNotEmpty())
         field().performTextReplacement("Road")
         waitText(plural(R.plurals.filter_shown, 6, 1, 6))
         assertTrue(exists("Road Trip"))

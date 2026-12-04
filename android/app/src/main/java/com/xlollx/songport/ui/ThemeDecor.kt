@@ -225,10 +225,11 @@ internal object ThemeTextures {
 /**
  * The page behind a screen in the current style: brushed aluminium, a record's grooves or the
  * champagne face; nothing for the flat styles (and with "Material texture" off), whose page is
- * the scheme's background. Drawn once per size.
+ * the scheme's background. Drawn once per size. [sub]: a page opened from a tab, where the record
+ * is faint so it stays out of the way of its buttons and headings.
  */
 @Composable
-fun Modifier.themePage(): Modifier {
+fun Modifier.themePage(sub: Boolean = false): Modifier {
     val look = LocalThemeLook.current
     val bg = MaterialTheme.colorScheme.background
     val t = look.tokens
@@ -249,7 +250,7 @@ fun Modifier.themePage(): Modifier {
                 }
             }
         })
-        Material.VINYL -> this.then(remember(look, bg) {
+        Material.VINYL -> this.then(remember(look, bg, sub) {
             Modifier.drawWithCache {
                 val w = (size.width / 2).toInt().coerceAtLeast(1)
                 val h = (size.height / 2).toInt().coerceAtLeast(1)
@@ -257,7 +258,7 @@ fun Modifier.themePage(): Modifier {
                 val dst = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1))
                 onDrawBehind {
                     drawRect(bg)
-                    drawImage(img, dstSize = dst, filterQuality = FilterQuality.Low)
+                    drawImage(img, dstSize = dst, filterQuality = FilterQuality.Low, alpha = if (sub) 0.18f else 1f)
                 }
             }
         })

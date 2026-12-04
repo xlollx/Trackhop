@@ -50,7 +50,6 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Wallpaper
-import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.DeveloperMode
@@ -292,9 +291,6 @@ fun SettingsScreen(
             }
             PrefSwitch(Icons.Filled.Star, stringResource(R.string.settings_favorites_on_top), stringResource(R.string.settings_favorites_on_top_summary), settings.favoritesOnTop) { v ->
                 store.updateSettings { it.copy(favoritesOnTop = v) }
-            }
-            PrefSwitch(Icons.Filled.Dashboard, stringResource(R.string.settings_new_look), stringResource(R.string.settings_new_look_summary), settings.newLook, help = { HelpButton(Helps.newLook) }) { v ->
-                store.updateSettings { it.copy(newLook = v) }
             }
             }
             // The "?" beside options, everywhere (ui/Help.kt): on unless turned off here; the guides stay in Help › How to, below.

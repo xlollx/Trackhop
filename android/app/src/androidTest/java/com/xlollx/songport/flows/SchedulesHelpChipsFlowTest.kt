@@ -139,7 +139,7 @@ class SchedulesHelpChipsFlowTest : FlowTest() {
         compose.waitForIdle()
         val window = main().window.decorView.width.toFloat()
         val chip = favourites().boundsInRoot
-        val pill = compose.onAllNodes(hasClickAction() and hasText(s(R.string.sync_all))).onFirst().fetchSemanticsNode().boundsInRoot
+        val pill = compose.onAllNodes(hasClickAction() and androidx.compose.ui.test.hasContentDescription(s(R.string.sync_all))).onFirst().fetchSemanticsNode().boundsInRoot
         val status = compose.onAllNodes(hasTestTag(com.xlollx.songport.ui.SYNC_STATUS_TAG), useUnmergedTree = true).onFirst().fetchSemanticsNode().boundsInRoot
         val row = compose.onAllNodes(hasTestTag(SYNC_CHIPS_ROW_TAG), useUnmergedTree = true).onFirst().fetchSemanticsNode().boundsInRoot
         log("chips: favourites $chip, pill $pill, status $status, row $row, window $window")
@@ -185,7 +185,7 @@ class SchedulesHelpChipsFlowTest : FlowTest() {
         // Syncs: no "?" (nor its circle), the pill, the buttons and the chips as they were.
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Sync number 1")
-        waitText(s(R.string.sync_all))
+        waitNode("Sync all", androidx.compose.ui.test.hasContentDescription(s(R.string.sync_all)))
         waitText(s(R.string.filter_favorites))
         compose.waitForIdle()
         assertTrue("no \"?\" beside Sync all", cardsHelp().isEmpty())

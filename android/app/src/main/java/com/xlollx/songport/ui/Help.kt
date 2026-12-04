@@ -218,7 +218,6 @@ object Helps {
     val unplayable = HelpTopic(R.string.tools_unplayable_title, R.string.help_unplayable_body, more = HowTo.TOOLS)
 
     // Settings
-    val newLook = HelpTopic(R.string.settings_new_look, R.string.settings_new_look_desc)
     val isrc = HelpTopic(R.string.settings_isrc, R.string.settings_isrc_desc, more = HowTo.REVIEW)
     val musicLinks = HelpTopic(R.string.settings_music_links, R.string.settings_music_links_desc)
     val notifications = HelpTopic(R.string.settings_notifications, R.string.settings_notifications_desc, more = HowTo.SCHEDULES)

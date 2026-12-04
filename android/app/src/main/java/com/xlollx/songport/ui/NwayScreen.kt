@@ -786,6 +786,7 @@ fun NwayGroupScreen(
                 val held = listOfNotNull(m.down.takeIf { (down?.heldBack ?: 0) > 0 }, m.up?.takeIf { (up?.heldBack ?: 0) > 0 }).firstOrNull()
                 // Songs not found or matches to check: the run that left them is where they are reviewed, as from a card.
                 val review = st.report?.takeIf { st.status == CardStatus.NOT_FOUND || st.status == CardStatus.TO_CHECK }
+                    ?: st.notFoundReport
                     ?: down?.takeIf { it.unmatchedTracks.isNotEmpty() || it.reviewTracks.isNotEmpty() }
                 val state = when (st.status) {
                     // No internet is not a failure of the service: said as on a card.
@@ -798,7 +799,7 @@ fun NwayGroupScreen(
                     CardStatus.TO_CHECK -> toCheckText(st.count)
                     CardStatus.NEVER -> stringResource(R.string.last_run_never)
                     else -> stringResource(R.string.pill_ok)
-                }
+                } + (if (st.notFound > 0 && st.status in setOf(CardStatus.OK, CardStatus.TO_CHECK, CardStatus.EMPTY_SOURCE)) " · " + stringResource(R.string.pill_not_found, st.notFound) else "")
                 // As the editor says it: the source is the source; a target is an exact copy, keeps its additions, or is two-way.
                 val role = if (m.down.id == source?.down?.id) null else modeLabel(com.xlollx.songport.shared.NwayEdit.modeOf(m))
                 val lastMain = m.main && members.count { it.main } == 1
