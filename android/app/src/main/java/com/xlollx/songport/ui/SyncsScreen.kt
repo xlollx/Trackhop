@@ -596,7 +596,7 @@ fun SyncsScreen(
                             next = nextAt?.let { nextRunShort(ctx, it) },
                             modifier = Modifier.weight(1f),
                         )
-                        if (searchField != null && !searchInBar) IconButton(onClick = { searchOpen = !searchOpen }, modifier = Modifier.testTag(SYNC_SEARCH_OPEN_TAG)) {
+                        if (searchField != null && !searchInBar) IconButton(onClick = { searchOpen = !searchOpen }, modifier = Modifier.size(48.dp).testTag(SYNC_SEARCH_OPEN_TAG)) {
                             Icon(Icons.Filled.Search, stringResource(R.string.syncs_find_hint), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         SyncsListMenu(
@@ -3967,7 +3967,7 @@ private fun SyncsListMenu(canSelect: Boolean, viewToggle: Boolean, minimal: Bool
     val helpName = stringResource(R.string.help_cards_title)
     val helpCd = stringResource(R.string.help_cd, helpName)
     Box {
-        IconButton(onClick = { open = true }, modifier = Modifier.testTag(SYNCS_MENU_TAG)) {
+        IconButton(onClick = { open = true }, modifier = Modifier.size(48.dp).testTag(SYNCS_MENU_TAG)) {
             Icon(Icons.Filled.MoreVert, stringResource(R.string.syncs_menu), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {

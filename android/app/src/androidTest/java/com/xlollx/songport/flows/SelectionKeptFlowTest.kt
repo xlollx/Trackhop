@@ -149,7 +149,11 @@ class SelectionKeptFlowTest : FlowTest() {
     private fun theButtonStartsWithNoneTicked() {
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Sync number 1")
-        assertTrue("its name for a screen reader", compose.onAllNodes(hasContentDescription(s(R.string.bulk_select_syncs))).fetchSemanticsNodes().isNotEmpty())
+        // In the list's ⋮, by its name.
+        syncsMenu()
+        assertTrue("its name for a screen reader", compose.onAllNodes(androidx.compose.ui.test.hasText(s(R.string.bulk_select_syncs))).fetchSemanticsNodes().isNotEmpty())
+        androidx.test.espresso.Espresso.pressBack()
+        compose.waitForIdle()
         tap(selectButton(), "Select syncs")
         waitText(s(R.string.bulk_select_tap))
         waitText(s(R.string.tracks_select_shown))
