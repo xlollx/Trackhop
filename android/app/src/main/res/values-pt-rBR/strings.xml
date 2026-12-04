@@ -4144,6 +4144,8 @@
     <string name="clonehero_folder_desc">Escolha a pasta com suas músicas do Clone Hero ou YARG (cada música uma pasta com song.ini). Ela só é lida.</string>
     <string name="clonehero_folder_choose">Escolher pasta</string>
     <string name="clonehero_folder_change">Alterar pasta</string>
+    <string name="clonehero_folder_hint">A pasta de músicas costuma estar no PC: escolha uma cópia sincronizada com o celular (Syncthing, pasta na nuvem) ou use o Trackhop Desktop, que a lê direto.</string>
+    <string name="games_folder_hint">A pasta de jogos costuma estar no PC: escolha uma cópia sincronizada com o celular (Syncthing, pasta na nuvem) ou use o Trackhop Desktop, que grava nela direto.</string>
     <string name="clonehero_folder_missing">Nenhuma pasta de músicas definida ou ela não pode mais ser lida. Escolha-a na página da conta do Clone Hero.</string>
     <string name="truck_radio_title">Rádio para jogos de caminhão</string>
     <string name="truck_radio_desc">Grava suas estações do Trackhop como live_streams.sii na pasta de jogos, para Euro Truck Simulator 2 e American Truck Simulator (copie para Documents/Euro Truck Simulator 2 ou American Truck Simulator). Os jogos só tocam streams http. Um arquivo existente nunca é sobrescrito.</string>

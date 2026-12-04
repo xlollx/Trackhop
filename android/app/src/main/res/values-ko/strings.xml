@@ -4008,6 +4008,8 @@
     <string name="clonehero_folder_desc">Clone Hero 또는 YARG 곡이 들어 있는 폴더를 선택하세요(각 곡은 song.ini가 있는 폴더). 읽기만 합니다.</string>
     <string name="clonehero_folder_choose">폴더 선택</string>
     <string name="clonehero_folder_change">폴더 변경</string>
+    <string name="clonehero_folder_hint">곡 폴더는 보통 PC에 있습니다. 휴대폰에 동기화된 사본(Syncthing, 클라우드 폴더)을 고르거나 직접 읽는 Trackhop Desktop을 사용하세요.</string>
+    <string name="games_folder_hint">게임 폴더는 보통 PC에 있습니다. 휴대폰에 동기화된 사본(Syncthing, 클라우드 폴더)을 고르거나 직접 쓰는 Trackhop Desktop을 사용하세요.</string>
     <string name="clonehero_folder_missing">곡 폴더가 설정되지 않았거나 더 이상 읽을 수 없습니다. Clone Hero 계정 페이지에서 선택하세요.</string>
     <string name="truck_radio_title">트럭 게임용 라디오</string>
     <string name="truck_radio_desc">Trackhop 라디오 방송국을 live_streams.sii로 게임 폴더에 씁니다(Euro Truck Simulator 2 및 American Truck Simulator용, Documents/Euro Truck Simulator 2 또는 American Truck Simulator로 복사). 게임은 http 스트림만 재생합니다. 기존 파일은 덮어쓰지 않습니다.</string>

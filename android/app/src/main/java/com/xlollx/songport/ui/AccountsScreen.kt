@@ -1163,6 +1163,7 @@ private fun GamesFolderSection() {
         )
         TextButton(onClick = { pick.launch(null) }) { Text(stringResource(R.string.wanted_folder_pick)) }
     }
+    Text(stringResource(R.string.games_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
     if (folder.isNotBlank()) TextButton(onClick = { store.updateSettings { it.copy(gamesFolder = "") } }) { Text(stringResource(R.string.games_folder_stop)) }
 }
@@ -1181,6 +1182,7 @@ private fun CloneHeroCardFolder() {
         )
         FilledTonalButton(onClick = pick) { Text(stringResource(if (folder.isBlank()) R.string.clonehero_folder_choose else R.string.clonehero_folder_change)) }
     }
+    Text(stringResource(R.string.clonehero_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /** The system's folder picker for the Clone Hero / YARG songs folder (read permission kept); returns what opens it. [onPicked] runs after the choice is saved. */
@@ -1215,6 +1217,7 @@ private fun CloneHeroFolderSection() {
         )
         TextButton(onClick = pick) { Text(stringResource(R.string.wanted_folder_pick)) }
     }
+    Text(stringResource(R.string.clonehero_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (folder.isNotBlank()) TextButton(onClick = { store.updateSettings { it.copy(cloneHeroFolder = "") } }) { Text(stringResource(R.string.games_folder_stop)) }
 }
 

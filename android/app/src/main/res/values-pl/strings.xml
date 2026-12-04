@@ -4392,6 +4392,8 @@
     <string name="clonehero_folder_desc">Wybierz folder z utworami Clone Hero lub YARG (każdy utwór to folder z song.ini). Jest tylko czytany.</string>
     <string name="clonehero_folder_choose">Wybierz folder</string>
     <string name="clonehero_folder_change">Zmień folder</string>
+    <string name="clonehero_folder_hint">Folder z utworami zwykle jest na komputerze: wybierz kopię zsynchronizowaną z telefonem (Syncthing, folder w chmurze) lub użyj Trackhop Desktop, który czyta go bezpośrednio.</string>
+    <string name="games_folder_hint">Folder gier zwykle jest na komputerze: wybierz kopię zsynchronizowaną z telefonem (Syncthing, folder w chmurze) lub użyj Trackhop Desktop, który zapisuje do niego bezpośrednio.</string>
     <string name="clonehero_folder_missing">Folder z utworami nie jest ustawiony lub nie można go już odczytać. Wybierz go na stronie konta Clone Hero.</string>
     <string name="truck_radio_title">Radio do gier ciężarówkowych</string>
     <string name="truck_radio_desc">Zapisuje Twoje stacje radiowe Trackhop jako live_streams.sii w folderze gier, dla Euro Truck Simulator 2 i American Truck Simulator (skopiuj do Documents/Euro Truck Simulator 2 lub American Truck Simulator). Gry odtwarzają tylko strumienie http. Istniejący plik nigdy nie jest nadpisywany.</string>
