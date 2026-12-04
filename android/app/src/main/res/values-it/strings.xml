@@ -4216,4 +4216,5 @@
         <item quantity="many">%d sync</item>
         <item quantity="other">%d sync</item>
     </plurals>
+    <string name="card_option_by_style">In %1$s il colore della sync lo porta lo stile stesso</string>
 </resources>

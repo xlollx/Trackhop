@@ -4087,4 +4087,5 @@
     <plurals name="status_syncs">
         <item quantity="other">%d 个同步</item>
     </plurals>
+    <string name="card_option_by_style">在“%1$s”中，同步的颜色由样式本身呈现</string>
 </resources>

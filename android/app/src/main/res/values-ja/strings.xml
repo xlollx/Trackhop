@@ -4087,4 +4087,5 @@
     <plurals name="status_syncs">
         <item quantity="other">%d 件の同期</item>
     </plurals>
+    <string name="card_option_by_style">%1$s では同期の色はスタイル自体が表します</string>
 </resources>

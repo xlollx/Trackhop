@@ -4224,4 +4224,5 @@
         <item quantity="many">%d synchros</item>
         <item quantity="other">%d synchros</item>
     </plurals>
+    <string name="card_option_by_style">Dans %1$s, c\'est le style lui-même qui porte la couleur de la synchro</string>
 </resources>

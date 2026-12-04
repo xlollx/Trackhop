@@ -4086,4 +4086,5 @@
     <plurals name="status_syncs">
         <item quantity="other">동기화 %d개</item>
     </plurals>
+    <string name="card_option_by_style">%1$s에서는 동기화 색을 스타일이 직접 표시합니다</string>
 </resources>

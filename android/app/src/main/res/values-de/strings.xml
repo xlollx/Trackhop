@@ -4215,4 +4215,5 @@
         <item quantity="one">%d Sync</item>
         <item quantity="other">%d Syncs</item>
     </plurals>
+    <string name="card_option_by_style">In %1$s trägt der Stil selbst die Farbe der Synchronisierung</string>
 </resources>
