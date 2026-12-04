@@ -1916,6 +1916,9 @@ class SyncEngine(
         val targetId = plan.targetPlaylistId.ifEmpty { throw ProviderException("No target playlist") }
         val unmatched = ArrayList(plan.unmatched)
         val failed = ArrayList<String>()
+        // The same tracks, structured: what the service refused at write time is a song to fix too
+        // (To fix, "Da rivedere", the export), not only a line in the count.
+        val refusedTracks = ArrayList<Track>()
         val notes = ArrayList(plan.notes)
 
         var added = 0
@@ -2009,6 +2012,7 @@ class SyncEngine(
                         refused.forEach { t ->
                             val why = e.refused[t.id].orEmpty()
                             failed += "$t ($why)"
+                            refusedTracks += t
                             SyncState.item(job.id, SyncState.LiveItem(t.live(), why.take(80), SyncState.Outcome.ADD_FAILED))
                         }
                         env.log("engine", "${job.name}: ${dst.displayName} refused ${refused.size} of ${chunk.size} tracks and took the rest")
@@ -2100,6 +2104,7 @@ class SyncEngine(
                                     break
                                 }
                                 failed += "$t (${e2.message})"
+                                refusedTracks += t
                                 SyncState.item(job.id, SyncState.LiveItem(t.live(), e2.message?.take(80), SyncState.Outcome.ADD_FAILED))
                                 singleFails++
                                 if (singleFails >= SYSTEMIC_ADD_FAILURES && added == 0 && alreadyThere.isEmpty()) {
@@ -2247,7 +2252,7 @@ class SyncEngine(
             // Songs the service refused one by one stay listed here, as they always were; those it
             // limited, or never asked once adding stopped, have their own list (notAdded).
             unmatched = unmatched.map { it.toString() } + failed,
-            unmatchedTracks = unmatched,
+            unmatchedTracks = (unmatched + refusedTracks).distinctBy { it.id },
             ignored = plan.ignored,
             reviewTracks = reviews,
             reviewAsked = reviews.map { it.source.id }.filter { it in plan.reviewAsked },

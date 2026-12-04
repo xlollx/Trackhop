@@ -1,0 +1,1 @@
+Trackhop 2.3.2. Correcciones de las canciones no encontradas en las multisincronizaciones, que ahora abren la lista correcta, y de la legibilidad de los títulos en el estilo Vinilo.

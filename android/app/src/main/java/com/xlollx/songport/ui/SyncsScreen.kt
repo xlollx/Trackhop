@@ -1628,7 +1628,7 @@ private fun JobCard(
                 if (group != null) {
                     // A multi sync: each target with its service, and how it stands (a tick, its run, or what it lacks).
                     Spacer(Modifier.height(12.dp))
-                    GroupTargets(group, ink, onOpenTarget = { if (it.target.playlistId != null) onOpenTarget(it) else onOpenGroup(group.group.id) }) { onOpenGroup(group.group.id) }
+                    GroupTargets(group, ink, onOpenTarget = { if (it.target.playlistId != null) onOpenTarget(it) else onOpenGroup(group.group.id) }, onReview = onReview) { onOpenGroup(group.group.id) }
                 } else if (restFraction != null && deco != CardDeco.RECORD) {
                     Spacer(Modifier.height(12.dp))
                     // As tall as a multi sync's target row, so the two cards keep one height.
@@ -1805,7 +1805,7 @@ private val RESTING_OK = setOf(CardStatus.OK, CardStatus.TO_CHECK, CardStatus.EM
 
 /** A multi sync's targets on its card: chips with the service and a tick, its run's ring or what it lacks. */
 @Composable
-private fun GroupTargets(group: GroupCard, ink: Color?, onOpenTarget: (SyncJob) -> Unit, onOpenGroup: () -> Unit) {
+private fun GroupTargets(group: GroupCard, ink: Color?, onOpenTarget: (SyncJob) -> Unit, onReview: (String) -> Unit, onOpenGroup: () -> Unit) {
     // Each target as a small chip (its logo and how it stands), on two lines at most: the rest as "+N", which opens the group.
     val targets = group.status.members.drop(1)
     val shown = if (targets.size > 8) targets.take(7) else targets
@@ -1832,7 +1832,9 @@ private fun GroupTargets(group: GroupCard, ink: Color?, onOpenTarget: (SyncJob) 
                 m.status == CardStatus.OK -> name + " · " + stringResource(R.string.status_all_ok)
                 else -> name
             }
-            chip(words, { onOpenTarget(m.job) }) {
+            // A target with songs to fix: its To fix list, not the playlist.
+            val fix = (if (m.status == CardStatus.NOT_FOUND) m.report else m.notFoundReport)?.takeIf { (m.count > 0 || m.notFound > 0) && (it.unmatchedTracks.isNotEmpty() || it.reviewTracks.isNotEmpty()) }
+            chip(words, { if (fix != null && !now) onReview(fix.id) else onOpenTarget(m.job) }) {
                 ServiceLogo(Providers.byId(m.provider), 24.dp)
                 when {
                     now -> CircularProgressIndicator(progress = { fraction ?: 0f }, modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = ink ?: MaterialTheme.colorScheme.primary)

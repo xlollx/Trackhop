@@ -1,0 +1,1 @@
+Trackhop 2.3.2. Correzioni ai brani non trovati nelle multi sync, che ora aprono la lista giusta, e alla leggibilità dei titoli nello stile Vinile.
