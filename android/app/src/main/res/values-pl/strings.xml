@@ -4390,6 +4390,8 @@
     <string name="provider_note_clonehero">Utwory Clone Hero i YARG: Twój folder z utworami jest czytany (tytuł, wykonawca, album, długość z każdego song.ini) jako playlista \"Clone Hero songs\" i po jednej na folder setlisty, do synchronizacji z serwisem streamingowym. Tylko odczyt; chartów i audio nie dotykamy.</string>
     <string name="clonehero_folder_title">Folder z utworami</string>
     <string name="clonehero_folder_desc">Wybierz folder z utworami Clone Hero lub YARG (każdy utwór to folder z song.ini). Jest tylko czytany.</string>
+    <string name="clonehero_folder_choose">Wybierz folder</string>
+    <string name="clonehero_folder_change">Zmień folder</string>
     <string name="clonehero_folder_missing">Folder z utworami nie jest ustawiony lub nie można go już odczytać. Wybierz go na stronie konta Clone Hero.</string>
     <string name="truck_radio_title">Radio do gier ciężarówkowych</string>
     <string name="truck_radio_desc">Zapisuje Twoje stacje radiowe Trackhop jako live_streams.sii w folderze gier, dla Euro Truck Simulator 2 i American Truck Simulator (skopiuj do Documents/Euro Truck Simulator 2 lub American Truck Simulator). Gry odtwarzają tylko strumienie http. Istniejący plik nigdy nie jest nadpisywany.</string>

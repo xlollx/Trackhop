@@ -301,7 +301,7 @@ internal val PickerSheetMargin = 16.dp
 @Composable
 internal fun ColumnScope.PlaylistRows(
     items: List<Playlist>?, error: String?, provider: MusicProvider?, selectedId: String?, onPick: (Playlist) -> Unit,
-    recentIds: List<String> = emptyList(), onRetry: (() -> Unit)? = null, onSignIn: (() -> Unit)? = null,
+    recentIds: List<String> = emptyList(), onRetry: (() -> Unit)? = null, onSignIn: (() -> Unit)? = null, signInLabel: Int = R.string.sign_in_again,
     first: (LazyListScope.() -> Unit)? = null,
     header: (@Composable () -> Unit)? = null, other: (@Composable () -> Unit)? = null, fill: Boolean = true,
     /** [error] is the connection's (no internet, too slow): said calmly, with Try again, and no sign-in offered. */
@@ -385,7 +385,7 @@ internal fun ColumnScope.PlaylistRows(
                     Icon(Icons.Filled.Warning, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(28.dp))
                     Text(error, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (onSignIn != null) FilledTonalButton(onClick = onSignIn) { Text(stringResource(R.string.sign_in_again)) }
+                        if (onSignIn != null) FilledTonalButton(onClick = onSignIn) { Text(stringResource(signInLabel)) }
                         if (onRetry != null) TextButton(onClick = onRetry) { Text(stringResource(R.string.artists_retry)) }
                     }
                 }

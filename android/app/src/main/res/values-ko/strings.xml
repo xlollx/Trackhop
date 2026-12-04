@@ -4006,6 +4006,8 @@
     <string name="provider_note_clonehero">Clone Hero 및 YARG 곡: 곡 폴더를 읽어(각 song.ini의 곡명, 아티스트, 앨범, 길이) \"Clone Hero songs\" 재생목록과 세트리스트 폴더별 재생목록으로 만들어 스트리밍 서비스와 동기화합니다. 읽기 전용이며 차트와 오디오는 건드리지 않습니다.</string>
     <string name="clonehero_folder_title">곡 폴더</string>
     <string name="clonehero_folder_desc">Clone Hero 또는 YARG 곡이 들어 있는 폴더를 선택하세요(각 곡은 song.ini가 있는 폴더). 읽기만 합니다.</string>
+    <string name="clonehero_folder_choose">폴더 선택</string>
+    <string name="clonehero_folder_change">폴더 변경</string>
     <string name="clonehero_folder_missing">곡 폴더가 설정되지 않았거나 더 이상 읽을 수 없습니다. Clone Hero 계정 페이지에서 선택하세요.</string>
     <string name="truck_radio_title">트럭 게임용 라디오</string>
     <string name="truck_radio_desc">Trackhop 라디오 방송국을 live_streams.sii로 게임 폴더에 씁니다(Euro Truck Simulator 2 및 American Truck Simulator용, Documents/Euro Truck Simulator 2 또는 American Truck Simulator로 복사). 게임은 http 스트림만 재생합니다. 기존 파일은 덮어쓰지 않습니다.</string>
