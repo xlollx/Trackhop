@@ -378,6 +378,10 @@ object Wanted {
         suspend fun export(env: Env, wants: List<Want>): Export =
             if (this == LIDARR) lidarr(env, wants).let { Export(it.json.toString(), it.leftOut) } else Export(encode(wants), 0)
 
+        /** [export] asking nothing: Lidarr's artists as earlier lookups found them ([lidarrKnown]). At once. */
+        fun exportKnown(env: Env, wants: List<Want>): Export =
+            if (this == LIDARR) lidarrKnown(env, wants).let { Export(it.json.toString(), it.leftOut) } else Export(encode(wants), 0)
+
         companion object {
             /** By name ("csv", "simple" or "simple_csv", "text" or "txt", "lidarr"…); JSON when not given, null when unknown. */
             fun of(s: String?): Format? {
@@ -447,37 +451,87 @@ object Wanted {
     fun lidarrKnown(env: Env, wants: List<Want>): LidarrList = lidarrWith(env, wants, log = false) { name, albums -> MusicBrainz.artistByNameKnown(env, name, albums) }
 
     private inline fun lidarrWith(env: Env, wants: List<Want>, log: Boolean, resolve: (String, Set<String>) -> String?): LidarrList {
-        val known = lidarr(wants)
-        val ids = known.mapTo(HashSet()) { it.jsonObject["MusicBrainzId"]?.jsonPrimitive?.content.orEmpty() }
-        val names = known.mapTo(HashSet()) { Matcher.normalizeArtist(it.jsonObject["ArtistName"]?.jsonPrimitive?.content.orEmpty()) }
+        val known = byIsrc(wants)
+        val names = known.values.mapTo(HashSet()) { Matcher.normalizeArtist(it.name) }
         // Each artist once, with the albums of their entries. The name as the source wrote it is asked
         // first ("Nick Cave & The Bad Seeds", never "Nick Cave"), its first name only when it is not one.
-        val missing = LinkedHashMap<String, Pair<String, MutableSet<String>>>()
+        // A credit of several people ("Guè, ANNA, Sfera Ebbasta") is never asked whole: its first name is.
+        val missing = LinkedHashMap<String, Triple<String, MutableSet<String>, IntArray>>()
         for (w in wants) {
             if (w.artistMbids.isNotEmpty()) continue
-            val name = w.artists.firstOrNull()?.trim().orEmpty()
+            val name = w.artists.firstOrNull()?.let { credits(it).first() }.orEmpty()
             val n = Matcher.normalizeArtist(name)
             if (n.isBlank() || n in names || Matcher.primaryArtist(name)?.let { Matcher.normalizeArtist(it) in names } == true) continue
-            missing.getOrPut(n) { name to LinkedHashSet() }.second.apply { if (w.album.isNotBlank()) add(w.album) }
+            missing.getOrPut(n) { Triple(name, LinkedHashSet(), IntArray(1)) }.apply { if (w.album.isNotBlank()) second.add(w.album); third[0]++ }
         }
-        val extra = ArrayList<JsonObject>()
+        val extra = LinkedHashMap<String, Pick>()
         var leftOut = 0
-        for ((whole, albums) in missing.values) {
+        for ((whole, albums, entries) in missing.values) {
             var name = whole
             var id = resolve(whole, albums)
             val first = if (id == null) Matcher.primaryArtist(whole) else null
             if (first != null) { name = first; id = resolve(first, albums) }
             if (id == null) { leftOut++; continue }
-            if (ids.add(id)) extra += buildJsonObject { put("MusicBrainzId", id); put("ArtistName", name) }
+            if (id !in known) extra.getOrPut(id) { Pick(id, name, byIsrc = false) }.entries += entries[0]
         }
-        if (log && missing.isNotEmpty()) env.log("wanted", "Lidarr list: ${known.size} artists by ISRC, ${missing.size - leftOut} by name, $leftOut left out (no MusicBrainz id)")
-        return LidarrList(JsonArray(known + extra), leftOut)
+        val (kept, namesakes) = oneByName(known.values + extra.values)
+        leftOut += namesakes
+        if (log && (missing.isNotEmpty() || namesakes > 0)) env.log("wanted", "Lidarr list: ${kept.count { it.byIsrc }} artists by ISRC, ${kept.count { !it.byIsrc }} by name, $leftOut left out (no MusicBrainz id, or a namesake)")
+        return LidarrList(lidarrJson(kept), leftOut)
     }
 
-    fun lidarr(wants: List<Want>): JsonArray {
-        val seen = LinkedHashMap<String, String>()
-        for (w in wants) w.artistMbids.forEachIndexed { i, id -> seen.putIfAbsent(id, if (w.artistMbids.size == 1) w.artistLine else w.artists.getOrNull(i) ?: w.artistLine) }
-        return JsonArray(seen.map { (id, name) -> buildJsonObject { put("MusicBrainzId", id); put("ArtistName", name) } })
+    fun lidarr(wants: List<Want>): JsonArray = lidarrJson(oneByName(byIsrc(wants).values).first)
+
+    /** An artist of Lidarr's list and what led to it: its entries, and those of them whose ISRC a service gave and names one recording. */
+    private class Pick(val id: String, val name: String, val byIsrc: Boolean, var entries: Int = 0, var strong: Int = 0)
+
+    /** The artists the entries' ISRCs led to, each once, named by the entry's credit (never the whole of a credit of several). */
+    private fun byIsrc(wants: List<Want>): LinkedHashMap<String, Pick> {
+        val seen = LinkedHashMap<String, Pick>()
+        for (w in wants) {
+            val names = w.artists.flatMap { credits(it) }.distinct()
+            w.artistMbids.forEachIndexed { i, id ->
+                val p = seen.getOrPut(id) { Pick(id, (if (w.artistMbids.size == 1) names.firstOrNull() else names.getOrNull(i)).orEmpty(), byIsrc = true) }
+                p.entries++
+                if (w.isrc != null && !w.isrcDerived && w.recordingMbid != null) p.strong++
+            }
+        }
+        return seen
+    }
+
+    /**
+     * One id per name: two ids under one name are mostly a wrong ISRC (a cover, a namesake), and
+     * Lidarr would add the wrong artist. The one with the most evidence stays (by ISRC before by
+     * name, then the service's own ISRCs, then the most entries); both stay only when each has a
+     * service's ISRC of one recording behind it (two real namesakes). The kept, and how many went.
+     */
+    private fun oneByName(picks: Collection<Pick>): Pair<List<Pick>, Int> {
+        val keep = HashSet<String>()
+        for (g in picks.groupBy { Matcher.normalizeArtist(it.name).ifEmpty { "\u0000" + it.id } }.values) {
+            val strong = g.filter { it.byIsrc && it.strong > 0 }
+            if (g.size > 1 && strong.size > 1) strong.mapTo(keep) { it.id }
+            else keep += g.maxWith(compareBy<Pick>({ it.byIsrc }, { it.strong }, { it.entries })).id
+        }
+        val kept = picks.filter { it.id in keep }
+        return kept to picks.size - kept.size
+    }
+
+    private fun lidarrJson(picks: List<Pick>) = JsonArray(picks.map { p -> buildJsonObject { put("MusicBrainzId", p.id); if (p.name.isNotEmpty()) put("ArtistName", p.name) } })
+
+    /** Where a credit plainly names several people: "A, B", "A; B", "A / B", "A feat. B", "A x B", "A vs. B". ("&" and "and" are often one act's.) */
+    private val CREDIT_SPLIT = Regex("""\s*[,;、，]\s*|\s+/\s+|\s+(?:feat\.?|ft\.?|featuring|with|vs\.?|x)\s+""", RegexOption.IGNORE_CASE)
+    /** A piece of a credit that is a role, not an artist: "Mixed By: Harvey Goldberg". */
+    private val CREDIT_ROLE = Regex("""^(?:(?:re)?mixed|produced|prod\.?|arranged|remastered|written)\s+by\b""", RegexOption.IGNORE_CASE)
+
+    /**
+     * The people of an artist field, the main one first: "Guè, ANNA, Sfera Ebbasta" is three,
+     * "Bronski Beat, Mixed By: Harvey Goldberg" is Bronski Beat. One name stays whole: "Tyler, The
+     * Creator", "Sammy Davis, Jr.", "Earth, Wind & Fire", "Of Monsters and Men".
+     */
+    internal fun credits(field: String): List<String> {
+        val parts = field.split(CREDIT_SPLIT).map { it.trim() }.filter { it.isNotEmpty() }
+        if (parts.size < 2 || Matcher.oneAct(field) || parts.drop(1).any { it.startsWith("the ", ignoreCase = true) || it.trimEnd('.').length <= 2 }) return listOf(field.trim())
+        return parts.filterNot { CREDIT_ROLE.containsMatchIn(it) }.ifEmpty { parts.take(1) }
     }
 
     /** `artist,title,album,length` (seconds, rounded; empty when unknown), CRLF rows, CSV quoting. */

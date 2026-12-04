@@ -387,4 +387,68 @@ class MetadataEnrichmentTest {
         assertEquals("[]", out.text)
         assertEquals(2, out.leftOut)
     }
+
+    // ------------------------------------------------------------------ 4/12: the user's Lidarr list
+
+    private fun byIsrc(artists: List<String>, ids: List<String>, isrc: String? = null, derived: Boolean = false, recording: String? = null, n: Int = 0) = Wanted.Want(
+        id = "isrc:$isrc:$n:${ids.joinToString()}", title = "t$n", artists = artists, album = "", durationMs = 0, isrc = isrc, isrcDerived = derived,
+        recordingMbid = recording, artistMbids = ids, syncs = emptyList(), firstSeen = 0, got = false,
+    )
+    private fun ids(l: Wanted.LidarrList) = l.json.map { it.jsonObject["MusicBrainzId"]!!.jsonPrimitive.content }
+    private fun mb(n: Int) = "bbbbbbbb-0000-0000-0000-%012d".format(n)
+
+    /** Whatever the lookups by name do (off, out of time, not answering), the artists the ISRCs led to are in the list. */
+    @Test fun theArtistsOfTheIsrcsAreAlwaysInTheList() = runBlocking {
+        musicBrainz = { _, _ -> 503 to "busy" }
+        val wants = listOf(byIsrc(listOf("M83"), listOf(m83), n = 1), want("Solar Fields"), want("Nobody Knows Me"))
+        assertEquals(listOf(m83), ids(Wanted.lidarr(env, wants, lookUp = false)))
+        assertEquals(listOf(m83), ids(Wanted.lidarr(env, wants, budgetMs = -1)))
+        assertEquals(listOf(m83), ids(Wanted.lidarr(env, wants)))
+        IsrcOracle.enabled = false
+        assertEquals(listOf(m83), ids(Wanted.lidarr(env, wants)))
+        assertEquals(listOf(m83), Wanted.lidarr(wants).map { it.jsonObject["MusicBrainzId"]!!.jsonPrimitive.content })
+        assertTrue(Wanted.Format.LIDARR.exportKnown(env, wants).text.contains(m83))
+    }
+
+    /** "Of Monsters and Men" three times under three ids: the one most entries lead to stays, the others are left out. */
+    @Test fun oneIdPerNameUnlessEachHasAServiceIsrc() = runBlocking {
+        val wants = listOf(
+            byIsrc(listOf("Of Monsters and Men"), listOf(mb(1)), "ISRC00000001", derived = true, n = 1),
+            byIsrc(listOf("Of Monsters and Men"), listOf(mb(2)), "ISRC00000002", derived = true, n = 2),
+            byIsrc(listOf("Of Monsters and Men"), listOf(mb(2)), "ISRC00000003", derived = true, n = 3),
+            byIsrc(listOf("Of Monsters and Men"), listOf(mb(3)), "ISRC00000004", derived = true, n = 4),
+            byIsrc(listOf("Volbeat"), listOf(mb(4)), "ISRC00000005", derived = true, n = 5),
+            byIsrc(listOf("Volbeat"), listOf(mb(5)), "ISRC00000006", recording = rec, n = 6),
+        )
+        val out = Wanted.lidarr(env, wants, lookUp = false)
+        assertEquals("the most entries; the service's own ISRC over a looked up one", listOf(mb(2), mb(5)), ids(out))
+        assertEquals(3, out.leftOut)
+        assertEquals(listOf(mb(2), mb(5)), Wanted.lidarr(wants).map { it.jsonObject["MusicBrainzId"]!!.jsonPrimitive.content })
+        // Two real namesakes: each with a service's ISRC of one recording.
+        val ghosts = listOf(byIsrc(listOf("Ghost"), listOf(ghost), "ISRC00000007", recording = rec, n = 7), byIsrc(listOf("Ghost"), listOf(otherGhost), "ISRC00000008", recording = rec, n = 8))
+        assertEquals(listOf(ghost, otherGhost), ids(Wanted.lidarr(env, ghosts, lookUp = false)))
+    }
+
+    /** A credit of several people is never one artist's name, nor asked whole: its first name is. */
+    @Test fun aCreditOfSeveralIsSplit() = runBlocking {
+        val bronski = "aaaaaaaa-0000-0000-0000-000000000009"
+        val asked = Collections.synchronizedList(ArrayList<String>())
+        musicBrainz = { path, query ->
+            if (path == "/ws/2/artist") asked += query.substringAfter("artist:").substringBefore("&fmt")
+            when {
+                path == "/ws/2/artist" && query.contains("Bronski Beat") && !query.contains("Mixed") -> 200 to """{"artists":[{"id":"$bronski","name":"Bronski Beat","score":100}]}"""
+                else -> 200 to """{"artists":[]}"""
+            }
+        }
+        val gue = byIsrc(listOf("Guè, ANNA, Sfera Ebbasta"), listOf(mb(9)), n = 9)
+        val out = Wanted.lidarr(env, listOf(gue, want("Bronski Beat, Mixed By: Harvey Goldberg")))
+        val names = out.json.associate { it.jsonObject["MusicBrainzId"]!!.jsonPrimitive.content to it.jsonObject["ArtistName"]!!.jsonPrimitive.content }
+        assertEquals(mapOf(mb(9) to "Guè", bronski to "Bronski Beat"), names)
+        assertTrue(asked.toString(), asked.none { it.contains(",") || it.contains("Mixed") })
+        assertEquals(listOf("Guè", "ANNA", "Sfera Ebbasta"), Wanted.credits("Guè, ANNA, Sfera Ebbasta"))
+        assertEquals(listOf("WWE", "Motörhead"), Wanted.credits("WWE, Motörhead"))
+        assertEquals(listOf("Calvin Harris", "Dua Lipa"), Wanted.credits("Calvin Harris feat. Dua Lipa"))
+        for (one in listOf("Tyler, The Creator", "Earth, Wind & Fire", "Of Monsters and Men", "Sammy Davis, Jr.", "Dimitri Vegas & Like Mike", "AC/DC", "Lil Nas X", "Sixx:A.M."))
+            assertEquals(one, listOf(one), Wanted.credits(one))
+    }
 }

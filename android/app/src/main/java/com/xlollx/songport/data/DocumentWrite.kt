@@ -38,31 +38,6 @@ object DocumentWrite {
         }
     }
 
-    /**
-     * The text [make] gives, saved whole by [whole]. When [make] fails or is stopped (cancelled), the
-     * empty file the picker already made is taken away and its failure goes on to the screen. Never
-     * a file of 0 bytes left behind looking like an export (Lidarr's list, whose artists are looked
-     * up for up to a minute after the picker made the file).
-     */
-    suspend fun made(open: () -> OutputStream?, discard: () -> Unit, message: String, make: suspend () -> String) {
-        val text = try {
-            make()
-        } catch (e: Throwable) {
-            // Its own failure (no network…) is what the person is told; cancellation stays cancellation.
-            runCatching(discard)
-            throw e
-        }
-        whole(open, discard, message) { it.write(text.toByteArray(Charsets.UTF_8)) }
-    }
-
-    /** [made] into [uri], the file the system's picker made. */
-    suspend fun made(ctx: Context, uri: Uri, make: suspend () -> String) = made(
-        open = { ctx.contentResolver.openOutputStream(uri, MODE) },
-        discard = { DocumentsContract.deleteDocument(ctx.contentResolver, uri) },
-        message = ctx.getString(R.string.export_not_saved),
-        make = make,
-    )
-
     fun bytes(ctx: Context, uri: Uri, bytes: ByteArray) = to(ctx, uri) { it.write(bytes) }
 
     fun text(ctx: Context, uri: Uri, text: String) = bytes(ctx, uri, text.toByteArray(Charsets.UTF_8))

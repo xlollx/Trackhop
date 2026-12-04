@@ -51,6 +51,7 @@ import com.xlollx.songport.sync.Wanted
 import com.xlollx.songport.sync.WantedBuy
 import com.xlollx.songport.sync.WantedFolder
 import com.xlollx.songport.sync.WantedFolderExport
+import androidx.lifecycle.withResumed
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -87,24 +88,8 @@ fun WantedCard(snackbar: SnackbarHostState, onlySync: String? = null, onAllSyncs
         scope.launch(Dispatchers.IO) { WantedFolderExport.run(ctx) }
     }
 
-    var pending by remember { mutableStateOf<Wanted.Format?>(null) }
     val formats = listOf(Wanted.Format.CSV, Wanted.Format.SIMPLE_CSV, Wanted.Format.M3U, Wanted.Format.TEXT, Wanted.Format.JSON, Wanted.Format.LIDARR)
-    val launchers = formats.associateWith { f ->
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(f.mime)) { uri ->
-            val wants = list.filter { !it.got }
-            if (uri == null) pending = null else scope.launch {
-                try {
-                    // Lidarr's artists are looked up for up to a minute: the file is written even if the
-                    // page is left meanwhile, and a failure takes the empty file the picker made away.
-                    val out = withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { exportInto(ctx, uri, f, wants) }
-                    snackbar.showSnackbar(ctx.getString(R.string.tools_export_done, wants.size) +
-                        if (out.leftOut > 0) " " + ctx.getString(R.string.tools_wanted_lidarr_left_out, out.leftOut) else "")
-                } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
-                    snackbar.showSnackbar(e.userMessage(ctx))
-                } finally { pending = null }
-            }
-        }
-    }
+    val saver = rememberExportSaver("wanted", snackbar) { list.filter { !it.got } }
     // "Send this list to a folder on your server": to the Trackhop server, which writes it into its folder.
     var sending by remember { mutableStateOf(false) }
     var askLink by rememberSaveable { mutableStateOf(false) }
@@ -159,7 +144,7 @@ fun WantedCard(snackbar: SnackbarHostState, onlySync: String? = null, onAllSyncs
                 )
                 var menu by remember { mutableStateOf(false) }
                 Box {
-                    Button(enabled = open > 0 && pending == null, onClick = { menu = true }) { Text(stringResource(R.string.tools_wanted_export)) }
+                    Button(enabled = open > 0 && saver.working == null, onClick = { menu = true }) { Text(stringResource(R.string.tools_wanted_export)) }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         formats.forEach { f ->
                             val label = when (f) {
@@ -169,14 +154,14 @@ fun WantedCard(snackbar: SnackbarHostState, onlySync: String? = null, onAllSyncs
                                 else -> f.name
                             }
                             DropdownMenuItem(text = { Text(label) }, onClick = {
-                                menu = false; pending = f
-                                launchers.getValue(f).launch(if (f == Wanted.Format.LIDARR) "missing-on-my-server-lidarr.json" else if (f == Wanted.Format.SIMPLE_CSV) "missing-on-my-server-simple.csv" else "missing-on-my-server.${f.ext}")
+                                menu = false
+                                saver.start(f, if (f == Wanted.Format.LIDARR) "missing-on-my-server-lidarr.json" else if (f == Wanted.Format.SIMPLE_CSV) "missing-on-my-server-simple.csv" else "missing-on-my-server.${f.ext}")
                             })
                         }
                     }
                 }
             }
-            if (pending == Wanted.Format.LIDARR) Text(stringResource(R.string.tools_wanted_lidarr_working), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (saver.working == Wanted.Format.LIDARR) Text(stringResource(R.string.tools_wanted_lidarr_working), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             // Same level as the export: the list sent to the Trackhop server ("Coordinate with my server"),
             // which writes it into its folder; with no server linked, said so and offered, never a phone folder instead.
             TextButton(
@@ -211,11 +196,74 @@ fun WantedCard(snackbar: SnackbarHostState, onlySync: String? = null, onAllSyncs
     }
 }
 
-/** A file of [wants] in [f] saved into [uri] whole (see DocumentWrite.made); what it says of Lidarr's artists left out. */
-internal suspend fun exportInto(ctx: android.content.Context, uri: android.net.Uri, f: Wanted.Format, wants: List<Wanted.Want>): Wanted.Export {
-    var out: Wanted.Export? = null
-    com.xlollx.songport.data.DocumentWrite.made(ctx, uri) { f.export(ctx.env, wants).also { out = it }.text }
-    return out!!
+/** An export built whole, and how many songs it has: what the picker's answer writes. */
+internal class ReadyExport(val export: Wanted.Export, val songs: Int)
+
+/**
+ * The exports built and waiting for their picker's answer, by screen and format. Kept out of the
+ * screen: Android may make the activity anew while the picker is open (a rotation), and the answer
+ * then reaches the new one. Lost with the process: the answer then writes what is known without asking.
+ */
+internal object ReadyExports {
+    private val ready = java.util.concurrent.ConcurrentHashMap<String, ReadyExport>()
+    fun put(key: String, r: ReadyExport) { ready[key] = r }
+    fun take(key: String): ReadyExport? = ready.remove(key)
+    fun has(key: String): Boolean = ready.containsKey(key)
+}
+
+/** Starts a save ([start]) and says which format is being built meanwhile ([working]). */
+internal class ExportSaver(val working: Wanted.Format?, val start: (Wanted.Format, String) -> Unit)
+
+/**
+ * "Export" of a list ([wants]) into a file the person picks (4/12, 0-byte Lidarr lists): the text is
+ * built whole FIRST (Lidarr's artists are looked up on MusicBrainz for up to a minute), and only then
+ * does the system's picker open, whose answer writes it at once. The picker makes the file, so a file
+ * made before its text stayed empty for that minute: shared or opened meanwhile, or left behind when
+ * the page was. The build runs in the screen's scope: leaving the screen stops it before any file
+ * exists (the next export starts again, with the names found so far remembered); switching apps meanwhile
+ * opens the picker on the way back. A failed build says why and opens no picker.
+ */
+@Composable
+internal fun rememberExportSaver(key: String, snackbar: SnackbarHostState, wants: () -> List<Wanted.Want>): ExportSaver {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    var working by remember { mutableStateOf<Wanted.Format?>(null) }
+    val launchers = Wanted.Format.entries.associateWith { f ->
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(f.mime)) { uri ->
+            val ready = ReadyExports.take("$key:${f.name}")
+            if (uri == null) return@rememberLauncherForActivityResult
+            scope.launch {
+                try {
+                    // Written whole even if the page is left now: it takes no time, the text is ready.
+                    val r = withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
+                        val r = ready ?: wants().let { ReadyExport(f.exportKnown(ctx.env, it), it.size) }
+                        com.xlollx.songport.data.DocumentWrite.text(ctx, uri, r.export.text)
+                        r
+                    }
+                    snackbar.showSnackbar(ctx.getString(R.string.tools_export_done, r.songs) +
+                        if (r.export.leftOut > 0) " " + ctx.getString(R.string.tools_wanted_lidarr_left_out, r.export.leftOut) else "")
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+                    snackbar.showSnackbar(e.userMessage(ctx))
+                }
+            }
+        }
+    }
+    return ExportSaver(working) { f, fileName ->
+        if (working == null) {
+            val w = wants()
+            working = f
+            scope.launch {
+                try {
+                    val out = withContext(Dispatchers.IO) { f.export(ctx.env, w) }
+                    ReadyExports.put("$key:${f.name}", ReadyExport(out, w.size))
+                    lifecycle.withResumed { launchers.getValue(f).launch(fileName) }
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+                    snackbar.showSnackbar(e.userMessage(ctx))
+                } finally { working = null }
+            }
+        }
+    }
 }
 
 /** What a send of the list to the Trackhop server did, in words for the person. */
