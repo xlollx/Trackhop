@@ -538,7 +538,7 @@ fun SyncsScreen(
         }
         val pill: (@Composable () -> Unit)? = if (data.syncs.size >= 2 && !selecting) ({ HeaderSyncAll(headerTally, onPill) }) else null
         SideEffect { headerAction?.value = pill }
-        val listAtTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
+        val listAtTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset < 24 } }
         SideEffect { atTop?.value = listAtTop }
         DisposableEffect(headerAction) { onDispose { headerAction?.value = null } }
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -1135,6 +1135,7 @@ private fun JobMenuHost(
     val ctx = LocalContext.current
     // Open across a turn of the phone, with what was being chosen (the dialogs keep theirs too).
     var colorOpen by rememberSaveable { mutableStateOf(false) }
+    var colorOnlyOpen by rememberSaveable { mutableStateOf(false) }
     var moveToOpen by rememberSaveable { mutableStateOf(false) }
     if (moveToOpen) {
         val total = data.syncs.size
@@ -1170,6 +1171,12 @@ private fun JobMenuHost(
     }
     // A two-way sync is one sync to the user: both halves take the colour, its style and the star.
     val halves = { d: com.xlollx.songport.data.StoreData -> d.jobs.filter { it.id == job.id || it.id == job.linkedJobId || it.linkedJobId == job.id }.mapTo(HashSet()) { it.id } }
+    if (colorOnlyOpen) JobColorDialog(job.label ?: job.color, onDismiss = { colorOnlyOpen = false }) { pick ->
+        Store.get(ctx).update { d ->
+            val ids = halves(d)
+            com.xlollx.songport.sync.Labels.styled(d, ids, pick, com.xlollx.songport.sync.Labels.name(job, d.settings.labels))
+        }
+    }
     if (colorOpen) JobStyleDialog(
         group?.group?.name ?: job.name.ifBlank { job.source.playlistName }, job.label ?: job.color, job.accentStyle, data.settings.cardAccent, data.settings.labels, onDismiss = { colorOpen = false },
         routeGlow = job.routeGlow, settingsGlow = data.settings.routeGlowMode,
@@ -1226,7 +1233,9 @@ private fun JobMenuHost(
                 { Store.get(ctx).update { d -> halves(d).let { ids -> d.copy(jobs = d.jobs.map { if (it.id in ids) it.copy(favorite = !job.favorite) else it }) } } },
                 icon = if (job.favorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
             ),
-            MenuAction(stringResource(R.string.job_style), { colorOpen = true }, icon = Icons.Outlined.Palette),
+            // Default: the card's whole style (colour, accent, glow); the other styles have a look of their own, the colour alone.
+            if (LocalThemeLook.current.isDefault) MenuAction(stringResource(R.string.job_style), { colorOpen = true }, icon = Icons.Outlined.Palette)
+            else MenuAction(stringResource(R.string.job_color), { colorOnlyOpen = true }, icon = Icons.Outlined.Palette),
             // The order is the list's, Sync all's and the widgets': cards are dragged (held), or put
             // at a position typed as a number.
             // Many syncs: a position typed as a number, quicker than many taps on the arrows.
@@ -1659,14 +1668,14 @@ private fun JobCard(
                     // A large card: Preview (a multi sync: Open group) and Run now, as in the previews, then the menu.
                     Spacer(Modifier.height(12.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                        if (group != null) FilledTonalButton(onClick = { onOpenGroup(group.group.id) }, enabled = true) { Text(stringResource(R.string.nway_open_group)) }
-                        else FilledTonalButton(onClick = { onPreview(job) }, enabled = !isRunning) {
+                        if (group != null) FilledTonalButton(onClick = { onOpenGroup(group.group.id) }, enabled = true, modifier = Modifier.weight(1f, fill = false)) { Text(stringResource(R.string.nway_open_group), maxLines = 1) }
+                        else FilledTonalButton(onClick = { onPreview(job) }, enabled = !isRunning, modifier = Modifier.weight(1f, fill = false)) {
                             Icon(Icons.Filled.Visibility, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.preview))
                         }
                         val runLabel = stringResource(R.string.run_now)
                         Button(
                             onClick = { haptic(); onRun(job) }, enabled = !isRunning,
-                            modifier = Modifier.semantics { contentDescription = runLabel }.then(if (!isRunning) Modifier.themeAction(ButtonDefaults.shape) else Modifier),
+                            modifier = Modifier.weight(1f, fill = false).semantics { contentDescription = runLabel }.then(if (!isRunning) Modifier.themeAction(ButtonDefaults.shape) else Modifier),
                             colors = if (!isRunning) themedButtonColors() else ButtonDefaults.buttonColors(),
                         ) {
                             Icon(if (group != null) Icons.Filled.Sync else Icons.Filled.PlayArrow, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
@@ -1893,7 +1902,12 @@ private fun JobTile(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // A multi sync: its services overlapping, four circles at most (three and "+N"), a little
                     // smaller past two so that they fit beside the button; the one being synced wears a ring.
-                    if (deco == CardDeco.RECORD) RecordDisc(accent ?: MaterialTheme.colorScheme.primary, if (isRunning) progress?.percent?.let { it / 100f } else null, size = 34.dp, source = src, target = dst)
+                    if (deco == CardDeco.RECORD) RecordDisc(
+                        if (report != null && !report.ok && report.netError == null) MaterialTheme.colorScheme.error else accent ?: MaterialTheme.colorScheme.primary,
+                        if (isRunning) progress?.percent?.let { it / 100f }
+                        else report?.takeIf { it.sourceCount > 0 }?.let { r -> ((r.targetCount + r.added - r.removed).coerceAtLeast(0).toFloat() / r.sourceCount).coerceIn(0f, 1f) },
+                        size = 34.dp, source = src, target = dst,
+                    )
                     else if (deco == CardDeco.TILE) IconTile(job.color, dst, 30.dp, multi = group != null, source = src)
                     else if (group != null) GroupLogos(group.members, group.run, if (group.members.size > 2) 24.dp else 28.dp, modifier = Modifier.height(30.dp))
                     else Box(Modifier.width(46.dp).height(30.dp)) {
@@ -3747,11 +3761,13 @@ internal fun Modifier.cardMarquee(): Modifier {
     LaunchedEffect(state.maxValue, animate) {
         if (!animate || state.maxValue <= 0) return@LaunchedEffect
         val pxPerSecond = with(density) { 32.dp.toPx() }
-        var pause = 1500L
+        var pause = 3000L
         while (true) {
             kotlinx.coroutines.delay(pause)
-            pause = 1500L
-            val target = if (state.value < state.maxValue / 2) state.maxValue else 0
+            // It rests at its start (where a line is read from), only glancing at its end.
+            val toEnd = state.value < state.maxValue / 2
+            pause = if (toEnd) 800L else 3000L
+            val target = if (toEnd) state.maxValue else 0
             val ms = (kotlin.math.abs(target - state.value) / pxPerSecond * 1000).toInt().coerceAtLeast(300)
             try {
                 state.animateScrollTo(target, androidx.compose.animation.core.tween(ms, easing = androidx.compose.animation.core.LinearEasing))

@@ -158,7 +158,7 @@ internal object ThemeTextures {
 
     private fun paintVinyl(w: Int, h: Int, density: Float, dark: Boolean): android.graphics.Bitmap {
         val px = IntArray(w * h)
-        val cx = w.toFloat(); val cy = 120f * density
+        val cx = w.toFloat(); val cy = 250f * density
         val r0 = 110f * density; val r1 = 300f * density; val r2 = 560f * density
         val period = 7f * density; val line = maxOf(1f, density)
         val groove = if (dark) 0.035f else 0.05f

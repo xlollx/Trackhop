@@ -210,6 +210,8 @@ class MainActivity : ComponentActivity() {
             val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
             val appDark = when (themeMode) { ThemeMode.SYSTEM -> systemDark; ThemeMode.LIGHT -> false; ThemeMode.DARK -> true }
             val woodHeader = com.xlollx.songport.ui.ThemeStyle.of(settings.settings.themeStyle).woodBars
+            // The home-screen widgets wear their style: redrawn as soon as it (or the app's) changes.
+            androidx.compose.runtime.LaunchedEffect(settings.settings.widgetStyle ?: settings.settings.themeStyle) { com.xlollx.songport.widget.Widgets.refresh(this@MainActivity) }
             androidx.compose.runtime.DisposableEffect(appDark, woodHeader) {
                 enableEdgeToEdge(
                     // Walnut's header is wood in light mode too: light icons over it.
