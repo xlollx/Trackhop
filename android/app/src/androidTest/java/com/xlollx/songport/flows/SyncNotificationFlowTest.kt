@@ -116,12 +116,12 @@ class SyncNotificationFlowTest : FlowTest() {
             hold.complete(Unit)
             waitFor("all three parked", 20_000) { SyncState.parked.value == ids && jobs.all { SyncState.run(it.id) == SyncState.Run.PAUSED } }
             val pausedTitle = plural(R.plurals.syncs_paused, 3, 3)
-            waitText(pausedTitle)
+            waitNode("header says paused", androidx.compose.ui.test.hasContentDescription(pausedTitle))
             waitText(plural(R.plurals.status_paused, 3, 3))
             waitText(s(R.string.sync_paused))
             waitGone(s(R.string.pill_pausing))
             assertEquals("no card says Syncing while paused", 0, count(s(R.string.pill_running)))
-            assertFalse("the top pill no longer says running", exists(title))
+            assertTrue("the header button no longer says running", compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(title)).fetchSemanticsNodes().isEmpty())
             waitNode("a frozen bar", hasTestTag(PAUSED_BAR_TAG))
             // Nothing spins: no top-pill spinner, no sweeping card bar.
             waitFor("no moving progress indicator") { indeterminate() == 0 }
@@ -137,7 +137,7 @@ class SyncNotificationFlowTest : FlowTest() {
             // A tap on the top pill resumes them all: back to running, held at the target's read.
             click(pausedTitle)
             waitFor("all three resumed") { SyncState.paused.value.isEmpty() && SyncState.parked.value.isEmpty() && SyncState.running.value.keys == ids }
-            waitText(title)
+            waitNode("header says running", androidx.compose.ui.test.hasContentDescription(title))
             waitText(s(R.string.pill_running))
             assertEquals(0, count(s(R.string.sync_paused)))
             assertEquals(0, count(s(R.string.pill_pausing)))
