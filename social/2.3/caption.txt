@@ -1,0 +1,14 @@
+Trackhop 2.3 is out 🎶
+
+• Five new looks: Default, Classic, Satin aluminium, Vinyl and Walnut, light and dark
+• New icon and a pixel-art opening
+• See matches: check how every song was matched
+• Copy the stars of your whole library to Navidrome
+• Blacklist with an AI-music filter
+• Playlist covers from many more services
+• Universal links to 21 services, and games: osu!, Beat Saber, Clone Hero/YARG, ETS2/ATS radio
+• Desktop and Docker out of beta, safer than ever
+
+Free and open source. Link in bio.
+
+#trackhop #playlist #spotify #youtubemusic #tidal #applemusic #deezer #navidrome #jellyfin #plex #selfhosted #opensource #android #musicapp
