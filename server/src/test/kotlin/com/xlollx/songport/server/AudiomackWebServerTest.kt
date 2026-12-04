@@ -167,4 +167,18 @@ class AudiomackWebServerTest {
             assertTrue(page.contains("""action="/connectors/audiomack_web/connect""""))
         } finally { server.stop(0) }
     }
+
+    /** 2.3: the playlist's picture the shared client reads goes on as the Playlist's cover. */
+    @Test fun playlistsCarryTheirPicture() {
+        answer = { r ->
+            if (r.path == "/v1/user/playlists/page/1") Answer("""{"results":[{"id":7001,"title":"Mine","url_slug":"mine","track_count":3,"artist":{"url_slug":"listener"},
+                "image":"https://assets.audiomack.com/listener/mine-275-275.jpg"},{"id":7002,"title":"Bare","track_count":0}]}""")
+            else audiomack()(r)
+        }
+        val env = env()
+        val p = AudiomackWebServerProvider()
+        runBlocking { p.connect(env, cookies, null) }
+        val lists = runBlocking { p.playlists(env) }
+        assertEquals(listOf("https://assets.audiomack.com/listener/mine-275-275.jpg", null), lists.map { it.imageUrl })
+    }
 }
