@@ -30,7 +30,22 @@ data class PlaylistDto(
     /** False for a playlist followed from someone else: readable, not writable. */
     val owned: Boolean = true,
     val description: String = "",
+    /**
+     * The playlist's picture (an https address the service's own pages show, no sign-in needed),
+     * read from the listing already made; null where the service lists none. Added in 2.3: an older
+     * Trackhop ignores it, an older Bridge leaves it out.
+     */
+    val image: String? = null,
 )
+
+/**
+ * Of the sizes of one picture ([url] to its width, 0 when not given), the smallest at least [min]
+ * px wide, enough for a list and for a cover copied elsewhere; else the widest. Only https addresses.
+ */
+fun pickImage(sizes: List<Pair<String?, Long?>>, min: Long = 300): String? {
+    val ok = sizes.mapNotNull { (u, w) -> u?.takeIf { it.startsWith("https://") }?.let { it to (w ?: 0L) } }
+    return (ok.filter { it.second >= min }.minByOrNull { it.second } ?: ok.maxByOrNull { it.second })?.first
+}
 
 @Serializable
 data class TrackDto(

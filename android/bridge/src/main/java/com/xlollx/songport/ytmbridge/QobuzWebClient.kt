@@ -337,8 +337,17 @@ class QobuzWebClient(private val host: WebHost) {
                 // Followed playlists come in the same list: readable, not writable.
                 owned = me == null || owner == null || owner == me,
                 description = p["description"].str.orEmpty(),
+                image = imageOf(p),
             )
         }
+
+        /**
+         * A playlist's picture: the first of the album covers Qobuz shows for it (`images300`, then
+         * the smaller and larger lists), else its wide picture (`image_rectangle`, cut square on screen).
+         */
+        fun imageOf(p: JsonElement?): String? =
+            listOf("images300", "images150", "images", "image_rectangle").flatMap { k -> p[k].let { v -> v.arr.ifEmpty { listOfNotNull(v) } } }
+                .firstNotNullOfOrNull { it.str?.takeIf { u -> u.startsWith("https://") } }
 
         /** One track of any listing (search, playlist, favourites, album); [album] and [albumArtist] fill what an album's tracks leave out. */
         fun parseTrack(j: JsonElement?, album: String? = null, albumArtist: String? = null, albumYear: Int? = null): TrackDto? {

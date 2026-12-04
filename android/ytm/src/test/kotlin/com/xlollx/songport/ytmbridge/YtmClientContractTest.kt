@@ -485,4 +485,16 @@ class YtmClientContractTest {
         assertEquals(1, calls.size)
         assertEquals("made-up-blob", take(0).json()["actions"][0]["addedCustomThumbnail"]["playlistScottyEncryptedBlobId"].str)
     }
+
+    // ---- playlist pictures (2.3)
+
+    private fun coverFixture(name: String) = javaClass.getResource("/covers/$name")!!.readText()
+
+    @Test fun libraryPlaylistsCarryTheirThumbnail() {
+        answer(coverFixture("ytm-library-playlists.json"))
+        val lists = client.playlists()
+        assertEquals(listOf("PLexample0000000000000000000001", "PLexample0000000000000000000002"), lists.map { it.id })
+        assertEquals("https://i.ytimg.com/vi/exampleVid01/hq720.jpg?sqp=example", lists[0].image)
+        org.junit.Assert.assertNull(lists[1].image)
+    }
 }

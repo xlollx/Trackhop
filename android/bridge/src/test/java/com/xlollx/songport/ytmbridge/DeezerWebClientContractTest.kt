@@ -541,4 +541,17 @@ class DeezerWebClientContractTest {
         assertEquals("1234567", dz.setProfile("1234567").id)
         assertTrue(dz.profiles().first { it.holder }.selected)
     }
+
+    // ---- playlist pictures (2.3)
+
+    private fun coverFixture(name: String) = javaClass.getResource("/covers/$name")!!.readText()
+
+    @Test fun libraryPlaylistsCarryTheirPicture() {
+        answer(coverFixture("deezer-profile-playlists.json"))
+        val lists = dz.libraryPlaylists()
+        assertEquals(listOf("111", "222", "333"), lists.map { it.id })
+        assertEquals("https://cdn-images.dzcdn.net/images/playlist/a1b2c3d4e5f60718293a4b5c6d7e8f90/500x500-000000-80-0-0.jpg", lists[0].image)
+        assertEquals("https://cdn-images.dzcdn.net/images/cover/b2c3d4e5f60718293a4b5c6d7e8f90a1/500x500-000000-80-0-0.jpg", lists[1].image)
+        org.junit.Assert.assertNull(lists[2].image)
+    }
 }

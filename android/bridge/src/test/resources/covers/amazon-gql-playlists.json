@@ -1,0 +1,7 @@
+{"data":{"user":{"__typename":"User","playlists":{"__typename":"PlaylistConnection","edges":[
+  {"__typename":"PlaylistEdge","node":{"__typename":"Playlist","id":"a1b2c3d4-0000-4000-8000-000000000001","title":"Gym","trackCount":12,
+    "images":[{"__typename":"Image","url":"https://m.media-amazon.com/images/I/41ExampleA._SX300_.jpg","width":300,"height":300}]}},
+  {"__typename":"PlaylistEdge","node":{"__typename":"Playlist","id":"a1b2c3d4-0000-4000-8000-000000000002","title":"Single image","trackCount":3,
+    "image":{"__typename":"Image","url":"https://m.media-amazon.com/images/I/51ExampleB.jpg"}}},
+  {"__typename":"PlaylistEdge","node":{"__typename":"Playlist","id":"a1b2c3d4-0000-4000-8000-000000000003","title":"None","trackCount":0}}
+]}}}}

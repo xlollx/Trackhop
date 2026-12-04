@@ -1,0 +1,10 @@
+{"playlists":{"offset":0,"limit":500,"total":3,"items":[
+  {"id":1234567,"name":"Jazz evenings","description":"","tracks_count":25,"duration":6000,"is_public":false,"is_collaborative":false,
+   "owner":{"id":111,"name":"me"},"images":["https://static.qobuz.com/images/covers/ab/cd/abcd1234_150.jpg"],
+   "images150":["https://static.qobuz.com/images/covers/ab/cd/abcd1234_150.jpg","https://static.qobuz.com/images/covers/ef/gh/efgh5678_150.jpg"],
+   "images300":["https://static.qobuz.com/images/covers/ab/cd/abcd1234_300.jpg","https://static.qobuz.com/images/covers/ef/gh/efgh5678_300.jpg"]},
+  {"id":7654321,"name":"Editorial","description":"","tracks_count":40,"owner":{"id":2,"name":"Qobuz"},
+   "image_rectangle":["https://static.qobuz.com/images/playlists/7654321_b_1.jpg"],"image_rectangle_mini":["https://static.qobuz.com/images/playlists/7654321_c_1.jpg"],
+   "images":[],"images150":[],"images300":[]},
+  {"id":1111111,"name":"Empty","description":"","tracks_count":0,"owner":{"id":111,"name":"me"},"images":[],"images150":[],"images300":[]}
+]},"user":{"id":111,"display_name":"me"}}

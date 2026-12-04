@@ -223,7 +223,9 @@ class AnghamiWebClient(private val host: WebHost, private val transport: Transpo
                 val name = p["name"].str ?: p["PlaylistName"].str ?: return@mapNotNull null
                 // The player's own lists ("$…LIKED#", "$…DOWNLOADED#", "$…PODCASTS#") get a "$" id so callers can tell them apart.
                 if (name.startsWith("$") && name.endsWith("#")) PlaylistDto(id = "$" + name, name = name, count = p["count"].str?.toIntOrNull() ?: -1)
-                else PlaylistDto(id = id, name = name, count = p["count"].str?.toIntOrNull() ?: -1)
+                // Its picture as the player's answer gives it, a full address (coverArtImage); nothing built from an id.
+                else PlaylistDto(id = id, name = name, count = p["count"].str?.toIntOrNull() ?: -1,
+                    image = (p["coverArtImage"].str ?: p["coverArtImageUrl"].str)?.takeIf { it.startsWith("https://") })
             }
 
         fun parseLikedId(j: JsonElement?): String? =

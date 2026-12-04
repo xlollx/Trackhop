@@ -438,4 +438,18 @@ class SpotifyWebClientContractTest {
         answer("""{"data":{"me":{"profile":{"topTracks":{"__typename":"TrackPageV2","items":[{"data":{"__typename":"Track","title":"renamed field"}}]}}}}}""")
         try { web.top("SHORT_TERM"); fail() } catch (e: BridgeException) { assertTrue(e.message!!.contains("userTopContent")) }
     }
+
+    // ---- playlist pictures (2.3)
+
+    private fun coverFixture(name: String) = javaClass.getResource("/covers/$name")!!.readText()
+
+    @Test fun libraryPlaylistsCarryTheirPicture() {
+        answer(coverFixture("spotify-library-v3.json"))
+        val lists = web.libraryPlaylists()
+        assertEquals(listOf("37i9ExampleOwn0001", "37i9ExampleOwn0002", "37i9ExampleOwn0003"), lists.map { it.id })
+        // Of the mosaic's sizes, the 300 px one; a picture with no width given, as it is; none listed, none.
+        assertEquals("https://mosaic.scdn.co/300/ab67616d0000b273aaaa", lists[0].image)
+        assertEquals("https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84example", lists[1].image)
+        org.junit.Assert.assertNull(lists[2].image)
+    }
 }

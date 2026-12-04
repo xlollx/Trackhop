@@ -431,7 +431,9 @@ class AmazonSkillClient(private val ctx: Context) {
                     ?: item["primaryText"].str?.takeIf { it.isNotBlank() } ?: id
                 val count = (item["secondaryText"].str ?: item["secondaryText"]["text"].str)
                     ?.let { Regex("""^\s*(\d+)\s""").find(it)?.groupValues?.get(1)?.toIntOrNull() } ?: -1
-                out.putIfAbsent(id, PlaylistDto(id, name, count))
+                // The tile's picture (a square item's `image`), where the page has one.
+                val image = (item["image"].str ?: item["image"]["url"].str)?.takeIf { it.startsWith("https://") }
+                out.putIfAbsent(id, PlaylistDto(id, name, count, image = image))
             }
             return out.values.toList()
         }

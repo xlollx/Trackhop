@@ -1,0 +1,8 @@
+{"collection":[
+  {"artwork_url":"https://i1.sndcdn.com/artworks-ExampleOwn001-abc123-large.jpg","created_at":"2024-01-01T10:00:00Z","description":null,"duration":900000,
+   "id":1001,"kind":"playlist","sharing":"private","title":"Own art","track_count":2,"user_id":123,
+   "tracks":[{"id":5001,"kind":"track","artwork_url":"https://i1.sndcdn.com/artworks-ExampleTrk001-def456-large.jpg"}]},
+  {"artwork_url":null,"id":1002,"kind":"playlist","sharing":"public","title":"First track's","track_count":1,"user_id":123,
+   "tracks":[{"id":5002,"kind":"track","artwork_url":"https://i1.sndcdn.com/artworks-ExampleTrk002-ghi789-large.jpg"}]},
+  {"artwork_url":null,"id":1003,"kind":"playlist","title":"Stubs only","track_count":1,"user_id":123,"tracks":[{"id":5003,"kind":"track"}]}
+],"next_href":null}

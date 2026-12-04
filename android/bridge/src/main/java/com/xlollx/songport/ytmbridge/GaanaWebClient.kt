@@ -367,7 +367,7 @@ class GaanaWebClient(private val host: WebHost) {
             val name = (p["title"].str ?: p["name"].str)?.trim()?.takeIf { it.isNotEmpty() } ?: return null
             // The ids it lists are what it holds; the count next to them can say more.
             val count = p["trackids"].str?.split(',')?.count { it.isNotBlank() } ?: p["trackcount"].num?.toInt() ?: -1
-            return PlaylistDto(id = id, name = name, count = count)
+            return PlaylistDto(id = id, name = name, count = count, image = (p["atw"].str ?: p["artwork"].str ?: p["artwork_large"].str)?.takeIf { it.startsWith("https://") })
         }
 
         /** One song of a playlist's `tracks[]`. */

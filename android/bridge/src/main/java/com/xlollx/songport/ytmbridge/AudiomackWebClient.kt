@@ -397,7 +397,8 @@ class AudiomackWebClient(private val host: WebHost) {
         fun parsePlaylist(p: JsonElement?): PlaylistDto? {
             val id = p["id"].str?.takeIf { it.isNotBlank() } ?: return null
             val name = p["title"].str?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-            return PlaylistDto(id = id, name = name, count = p["track_count"].num?.toInt() ?: -1)
+            return PlaylistDto(id = id, name = name, count = p["track_count"].num?.toInt() ?: -1,
+                image = (p["image"].str ?: p["image_base"].str)?.takeIf { it.startsWith("https://") })
         }
 
         /** The slug of the account a playlist object belongs to (`artist.url_slug`). */

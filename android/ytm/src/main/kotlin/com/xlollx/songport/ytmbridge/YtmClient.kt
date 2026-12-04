@@ -388,7 +388,7 @@ class YtmClient(private val host: YtmHost) {
                 if (id == "LM" || id == "SE") continue
                 val name = item["title"].runsText() ?: continue
                 val count = item["subtitle"].runsText()?.let { parseCount(it) } ?: -1
-                if (out.putIfAbsent(id, PlaylistDto(id, name, count)) == null) added++
+                if (out.putIfAbsent(id, PlaylistDto(id, name, count, image = thumbnailOf(item))) == null) added++
             }
             val scope = resp.findFirst("gridRenderer") ?: resp.findFirst("gridContinuation") ?: resp.findFirst("onResponseReceivedActions")
             val next = continuationOf(scope) ?: break
@@ -397,6 +397,10 @@ class YtmClient(private val host: YtmHost) {
         }
         return out.values.toList()
     }
+
+    /** An item's picture from its `thumbnails` (the sizes YouTube Music lists, 226 and 544 px). */
+    private fun thumbnailOf(item: JsonElement?): String? =
+        pickImage(item.findFirst("thumbnails").arr.map { it["url"].str to it["width"].long })
 
     fun playlistInfo(playlistId: String): PlaylistDto {
         val resp = call("browse", mapOf("browseId" to browseIdOf(playlistId)))

@@ -135,7 +135,7 @@ class YouTubeBridgeProvider(override val slot: String = "") : MusicProvider, Web
     override suspend fun playlists(ctx: Env): List<Playlist> = io(ctx, "playlists") { j ->
         j.arr.mapNotNull { p ->
             val id = p["id"].str ?: return@mapNotNull null
-            Playlist(id, p["name"].str ?: id, p["count"].int ?: -1)
+            Playlist(id, p["name"].str ?: id, p["count"].int ?: -1, imageUrl = BridgeImages.of(p))
         }.logged(ctx, this, "playlists", j.arr.size)
     }
 
