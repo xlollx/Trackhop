@@ -236,7 +236,11 @@ fun SettingsScreen(
             // How coloured sync cards wear their colour, and how their last runs show.
             val accentChoices = CardAccent.entries.map { it.key to stringResource(it.label) }
             var accentOpen by rememberSaveable { mutableStateOf(false) }
-            PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_card_accent), accentChoices.firstOrNull { it.first == settings.cardAccent }?.second ?: accentChoices.first().second) { accentOpen = true }
+            // Only the default style wears the colour as the chosen accent: the others have their own (Satin's strip,
+            // Vinyl's record, Classic's square, Walnut's lamp), so the choice waits, saying why.
+            val ownStyle = ThemeStyle.of(settings.themeStyle).takeIf { it !== ThemeStyle.Default }
+            val byStyle = ownStyle?.let { stringResource(R.string.card_option_by_style, stringResource(it.label)) }
+            PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_card_accent), byStyle ?: accentChoices.firstOrNull { it.first == settings.cardAccent }?.second ?: accentChoices.first().second, enabled = ownStyle == null) { accentOpen = true }
             if (accentOpen) ChoiceDialog(stringResource(R.string.settings_card_accent), accentChoices, settings.cardAccent, onDismiss = { accentOpen = false },
                 note = stringResource(R.string.card_accent_note), trailing = { AccentPreview(CardAccent.entries.firstOrNull { a -> a.key == it } ?: CardAccent.CLASSIC) }) { k ->
                 accentOpen = false
@@ -247,7 +251,7 @@ fun SettingsScreen(
                 "plain" to stringResource(R.string.route_glow_plain), "all" to stringResource(R.string.route_glow_all), "off" to stringResource(R.string.route_glow_off),
             )
             var glowOpen by rememberSaveable { mutableStateOf(false) }
-            PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_route_glow), glowChoices.firstOrNull { it.first == settings.routeGlowMode }?.second ?: glowChoices.first().second) { glowOpen = true }
+            PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_route_glow), byStyle ?: glowChoices.firstOrNull { it.first == settings.routeGlowMode }?.second ?: glowChoices.first().second, enabled = ownStyle == null) { glowOpen = true }
             if (glowOpen) ChoiceDialog(stringResource(R.string.settings_route_glow), glowChoices, settings.routeGlowMode, onDismiss = { glowOpen = false },
                 note = stringResource(R.string.route_glow_note), trailing = { RouteGlowPreview(it) }) { k ->
                 glowOpen = false

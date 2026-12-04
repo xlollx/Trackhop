@@ -223,22 +223,30 @@ fun Modifier.themePage(): Modifier {
  * styles, whose Card colour does it all.
  */
 @Composable
-fun Modifier.themeCard(shape: Shape, fill: Color? = null, woodEnds: Boolean = false): Modifier {
+fun Modifier.themeCard(shape: Shape, fill: Color? = null, woodEnds: Boolean = false, plate: Boolean = false): Modifier {
     val look = LocalThemeLook.current
     val t = look.tokens
     if (look.spec.material == Material.NONE) return this
     val flat = look.material == Material.NONE
-    return this.then(remember(look, shape, fill, woodEnds) {
+    return this.then(remember(look, shape, fill, woodEnds, plate) {
         Modifier.drawWithCache {
             val outline = shape.createOutline(size, layoutDirection, this)
             val path = Path().apply { addOutline(outline) }
             val base = Brush.verticalGradient(listOf(t.cardTop, t.card))
             val lines = if (!flat && look.spec.material != Material.VINYL) ThemeTextures.brushed(t, density) else null
             val wood = t.wood?.let { if (flat) null else ThemeTextures.wood(it, density, vertical = true) }
-            val sheen = Brush.linearGradient(0f to Color.Transparent, 0.5f to t.sheen, 1f to Color.Transparent, start = Offset.Zero, end = Offset(size.width, size.height))
+            val brushed = look.spec.material == Material.BRUSHED && !flat
+            // Satin: a soft specular band across the plate; the others a wide glow.
+            val sheen = if (brushed) Brush.linearGradient(
+                0f to Color.Transparent, 0.38f to Color.Transparent, 0.5f to t.sheen.copy(alpha = minOf(1f, t.sheen.alpha * 1.8f)), 0.62f to Color.Transparent, 1f to Color.Transparent,
+                start = Offset(0f, 0f), end = Offset(size.width, size.height * 1.4f),
+            ) else Brush.linearGradient(0f to Color.Transparent, 0.5f to t.sheen, 1f to Color.Transparent, start = Offset.Zero, end = Offset(size.width, size.height))
+            val shade = Color.Black.copy(alpha = if (look.dark) 0.45f else 0.16f)
             val one = 1.dp.toPx()
             val ends = 6.dp.toPx()
             onDrawBehind {
+                // Satin: a crisp short shadow under the plate, as if milled from a block.
+                if (brushed) translate(top = 1.5.dp.toPx()) { drawPath(path, Color.Black.copy(alpha = if (look.dark) 0.5f else 0.14f)) }
                 clipPath(path) {
                     if (flat) drawRect(t.card) else drawRect(base)
                     if (fill != null) drawRect(fill)
@@ -253,9 +261,15 @@ fun Modifier.themeCard(shape: Shape, fill: Color? = null, woodEnds: Boolean = fa
                         drawRect(t.wood.grainD2, Offset(ends, 0f), Size(one, size.height))
                         drawRect(t.wood.grainD2, Offset(size.width - ends - one, 0f), Size(one, size.height))
                     }
-                    // The machined edge: a light line along the top, a shade along the bottom.
+                    // The machined edge: a light line along the top, a shade along the bottom; Satin's chamfer on all four sides.
                     drawRect(t.rim, Offset(0f, 0f), Size(size.width, one))
                     drawRect(t.chamfer, Offset(0f, size.height - one), Size(size.width, one))
+                    if (brushed) {
+                        drawRect(t.rim.copy(alpha = t.rim.alpha * 0.7f), Offset(0f, 0f), Size(one, size.height))
+                        drawRect(shade, Offset(0f, size.height - one), Size(size.width, one))
+                        drawRect(shade, Offset(size.width - one, 0f), Size(one, size.height))
+                    }
+                    if (brushed && plate) drawPlate(t, shade, look.dark)
                 }
                 drawOutline(outline, t.edge, style = Stroke(one))
             }
@@ -454,11 +468,11 @@ fun StyleSwatch(spec: ThemeSpec, dark: Boolean, modifier: Modifier = Modifier) {
  * cards are filled ("Fill cards with sync colour"), and Walnut's wood ends.
  */
 @Composable
-fun Modifier.syncSurface(color: String?): Modifier {
+fun Modifier.syncSurface(color: String?, plate: Boolean = false): Modifier {
     val look = LocalThemeLook.current
     val accent = jobAccent(color)
     val fill = accent?.takeIf { look.fillCards }?.copy(alpha = look.tokens.fillTint)
-    return themeCard(fill = fill, woodEnds = look.spec.cardDeco == CardDeco.WOOD)
+    return themeCard(MaterialTheme.shapes.large, fill = fill, woodEnds = look.spec.cardDeco == CardDeco.WOOD, plate = plate && look.plates)
 }
 
 /**
@@ -540,5 +554,24 @@ fun OnWoodColors(ink: Color?, content: @Composable () -> Unit) {
     val cs = MaterialTheme.colorScheme
     MaterialTheme(colorScheme = cs.copy(primary = ink, onSurfaceVariant = ink, onSurface = ink)) {
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides ink, content = content)
+    }
+}
+
+/** Satin's bolted plate (variant B): a recessed groove inside the edge and four countersunk slotted screws, each turned its own way. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPlate(t: Tokens, shade: Color, dark: Boolean) {
+    val inset = 6.dp.toPx()
+    val r = CornerRadius(18.dp.toPx())
+    drawRoundRect(shade, Offset(inset, inset), Size(size.width - 2 * inset, size.height - 2 * inset), r, style = Stroke(1f))
+    drawRoundRect(t.rim.copy(alpha = t.rim.alpha * 0.8f), Offset(inset + 1f, inset + 1f), Size(size.width - 2 * inset, size.height - 2 * inset), r, style = Stroke(1f))
+    val screw = 3.5.dp.toPx()
+    val at = 12.dp.toPx()
+    val angles = listOf(35f, -20f, 70f, 5f)
+    listOf(Offset(at, at), Offset(size.width - at, at), Offset(at, size.height - at), Offset(size.width - at, size.height - at)).forEachIndexed { i, c ->
+        drawCircle(shade, screw + 1.dp.toPx(), c)
+        drawCircle(if (dark) Color(0xFF8B9199) else Color(0xFFD3D7DC), screw, c)
+        drawCircle(t.rim.copy(alpha = 0.6f), screw * 0.5f, c - Offset(screw * 0.3f, screw * 0.3f))
+        val a = Math.toRadians(angles[i].toDouble())
+        val d = Offset((cos(a) * screw * 0.8f).toFloat(), (sin(a) * screw * 0.8f).toFloat())
+        drawLine(Color.Black.copy(alpha = if (dark) 0.7f else 0.45f), c - d, c + d, 1.2.dp.toPx())
     }
 }

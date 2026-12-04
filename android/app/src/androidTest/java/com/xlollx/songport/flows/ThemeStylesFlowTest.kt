@@ -121,6 +121,44 @@ class ThemeStylesFlowTest : FlowTest() {
         }
     }
 
+    /** Each card accent in each style, light and dark, on medium cards; then each way of showing past runs. */
+    @Test fun cardOptionsMatrix() {
+        seed()
+        for (style in listOf("default", "classic", "satin", "vinyl", "walnut")) for (mode in listOf("light", "dark")) {
+            for (accent in com.xlollx.songport.ui.CardAccent.entries) {
+                settings { it.copy(themeStyle = style, themeMode = mode.uppercase(), cardSize = "medium", cardAccent = accent.key) }
+                if (accent == com.xlollx.songport.ui.CardAccent.entries.first()) launch(tabIntent(MainActivity.TAB_SYNCS))
+                waitText("Gym 2026")
+                shot(style, mode, "accent-${accent.key}")
+            }
+        }
+        settings { it.copy(cardAccent = "classic") }
+        for (style in listOf("default", "satin")) for (h in com.xlollx.songport.ui.RunHistoryStyle.entries) {
+            settings { it.copy(themeStyle = style, themeMode = "LIGHT", cardSize = "large", runHistoryStyle = h.key) }
+            waitText("Road Trip")
+            shot(style, "light", "history-${h.key}")
+        }
+        settings { it.copy(runHistoryStyle = "bars") }
+    }
+
+    /** Satin's two looks for the user to choose: A machined, B bolted plates; small and large cards and the tiles. */
+    @Test fun satinVariants() {
+        seed()
+        for (variant in listOf("A", "B")) for (mode in listOf("light", "dark")) {
+            settings { it.copy(themeStyle = "satin", themeMode = mode.uppercase(), satinVariant = variant, cardSize = "small") }
+            launch(tabIntent(MainActivity.TAB_SYNCS))
+            waitText("Gym 2026")
+            shot("satin", mode, "variant-$variant-small")
+            settings { it.copy(cardSize = "large") }
+            waitText("Road Trip")
+            shot("satin", mode, "variant-$variant-large")
+            settings { it.copy(minimalSyncs = true) }
+            waitText("Gym 2026")
+            shot("satin", mode, "variant-$variant-minimal")
+            settings { it.copy(minimalSyncs = false, satinVariant = "A") }
+        }
+    }
+
     @Test fun defaultStyle() = walk("default")
     @Test fun classicStyle() = walk("classic")
     @Test fun satinStyle() = walk("satin")

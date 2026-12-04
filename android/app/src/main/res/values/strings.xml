@@ -4220,4 +4220,5 @@
     <string name="status_next_run">next run %1$s</string>
     <string name="syncs_menu">List options</string>
     <string name="filter_all">All</string>
+    <string name="card_option_by_style">In %1$s the sync\'s colour is worn by the style itself</string>
 </resources>

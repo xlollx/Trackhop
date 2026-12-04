@@ -1401,6 +1401,8 @@ private fun JobCard(
         },
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = jobContainer(job.color)),
+        // Satin: a crisp short shadow under the plate, as if milled from a block.
+        elevation = CardDefaults.cardElevation(defaultElevation = if (LocalThemeStyle.cardDeco == CardDeco.SATIN) 2.dp else 0.dp),
     ) {
         val accent = jobAccent(job.color)
         // A coloured sync wears its colour on its controls too, as a gradient.
@@ -1420,7 +1422,7 @@ private fun JobCard(
         val band = accent.takeIf { deco == CardDeco.TINT || deco == CardDeco.SATIN }
         Column(
             // No colour of its own: the route's two brand colours, one in each corner (Settings can turn it off).
-            Modifier.syncSurface(job.color)
+            Modifier.syncSurface(job.color, plate = large)
                 .then(if (glow) Modifier.routeGlow(src?.brandColor, dst?.brandColor, LocalAppDark.current) else Modifier)
                 .cardAccent(bandStyle, band)
                 .padding(start = bandStyle.startPadding(side, band), end = side, top = vertical, bottom = vertical),
@@ -1598,7 +1600,11 @@ private fun JobCard(
                     val history = groupRuns ?: data.reports.filter { it.jobId == job.id && !it.partial }.sortedBy { it.startedEpoch }.takeLast(10)
                     if (history.size >= 2) {
                         Spacer(Modifier.height(12.dp))
-                        HistoryStrip(history, barColor, pluralStringResource(R.plurals.stat_history, history.size, history.size, history.count { !it.ok }), square = deco == CardDeco.TILE || deco == CardDeco.WOOD)
+                        val historyLabel = pluralStringResource(R.plurals.stat_history, history.size, history.size, history.count { !it.ok })
+                        // Settings › Card style › Past runs: the previews' ten blocks for "bars", the chart, the dots or the words otherwise.
+                        val historyStyle = RunHistoryStyle.of(data.settings.runHistoryStyle)
+                        if (historyStyle == RunHistoryStyle.BARS) HistoryStrip(history, barColor, historyLabel, square = deco == CardDeco.TILE || deco == CardDeco.WOOD)
+                        else RunHistory(history, historyStyle, barColor, historyLabel)
                     }
                 } else if (report != null && !statsShown) {
                     // Without the figures (the new look off, or a run that failed): the run in a sentence.
