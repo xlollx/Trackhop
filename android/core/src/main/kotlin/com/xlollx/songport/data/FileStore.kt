@@ -113,8 +113,6 @@ data class Settings(
     val themeTexture: Boolean = true,
     /** The style the home-screen widgets' colours follow, when not the app's ([themeStyle]): chosen in the style's "Apply to" dialog. */
     val widgetStyle: String? = null,
-    /** Satin's look while the user chooses: "A" machined cards, "B" the same as bolted plates (no switch in the app yet). */
-    val satinVariant: String = "A",
     /** A sync's colour washes its whole card; null: the style's own way (Default fills, the others wear it as an accent). */
     val themeFillCards: Boolean? = null,
     /** How coloured sync cards wear their colour (CardAccent key) unless a sync chooses its own. */

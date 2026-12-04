@@ -218,7 +218,7 @@ class MainActivity : ComponentActivity() {
                 )
                 onDispose {}
             }
-            AppTheme(mode = themeMode, dynamicColor = settings.settings.dynamicColor, style = settings.settings.themeStyle, texture = settings.settings.themeTexture, fillCards = settings.settings.themeFillCards, plates = settings.settings.satinVariant == "B") {
+            AppTheme(mode = themeMode, dynamicColor = settings.settings.dynamicColor, style = settings.settings.themeStyle, texture = settings.settings.themeTexture, fillCards = settings.settings.themeFillCards) {
                 val isLocked by locked.collectAsState()
                 // The window's shape (phone, phone on its side, tablet), worked out here once for every screen.
                 val config = androidx.compose.ui.platform.LocalConfiguration.current

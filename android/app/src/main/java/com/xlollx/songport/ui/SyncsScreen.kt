@@ -1422,7 +1422,7 @@ private fun JobCard(
         val band = accent.takeIf { deco == CardDeco.TINT || deco == CardDeco.SATIN }
         Column(
             // No colour of its own: the route's two brand colours, one in each corner (Settings can turn it off).
-            Modifier.syncSurface(job.color, plate = large)
+            Modifier.syncSurface(job.color, plate = true)
                 .then(if (glow) Modifier.routeGlow(src?.brandColor, dst?.brandColor, LocalAppDark.current) else Modifier)
                 .cardAccent(bandStyle, band)
                 .padding(start = bandStyle.startPadding(side, band), end = side, top = vertical, bottom = vertical),
@@ -1885,7 +1885,7 @@ private fun JobTile(
             // and the next run. The text keeps clear of the edge and of the colour's band.
             Column(
                 // No colour of its own: the route's two brand colours, one in each corner (Settings can turn it off).
-                Modifier.syncSurface(job.color)
+                Modifier.syncSurface(job.color, plate = true)
                     .then(if (deco == CardDeco.TINT && routeGlowOn(job.routeGlow, accent == null, data.settings.routeGlowMode)) Modifier.routeGlow(src?.brandColor, dst?.brandColor, LocalAppDark.current) else Modifier)
                     .cardAccent(bandStyle, band, tile = true)
                     .padding(start = bandStyle.startPadding(18.dp, band), end = 12.dp, top = 12.dp, bottom = 16.dp),

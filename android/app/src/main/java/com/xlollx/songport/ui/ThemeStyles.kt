@@ -157,11 +157,7 @@ class ThemeSpec(
 }
 
 /** What the app is drawn in right now: the style, the mode and the two Appearance switches. */
-class ThemeLook(
-    val spec: ThemeSpec, val dark: Boolean, val texture: Boolean, val fillCards: Boolean,
-    /** Satin's variant B: large cards as bolted plates (screws, a recessed groove). */
-    val plates: Boolean = false,
-) {
+class ThemeLook(val spec: ThemeSpec, val dark: Boolean, val texture: Boolean, val fillCards: Boolean) {
     val tokens: Tokens get() = spec.tokens(dark)
     /** The material, or none where "Material texture" is off. */
     val material: Material get() = if (texture) spec.material else Material.NONE

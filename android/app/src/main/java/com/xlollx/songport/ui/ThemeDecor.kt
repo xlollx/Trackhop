@@ -148,29 +148,77 @@ internal object ThemeTextures {
      * reflections across them, at half the page's size (the grooves are a few percent of light).
      */
     /** Kept by size and colours: the tab pages and a rotation back draw the same picture again. */
-    fun grooves(w: Int, h: Int, line: Color, sheen: Color, density: Float): ImageBitmap =
-        tile("grooves:$w:$h:${line.toArgb()}:${sheen.toArgb()}:$density") { paintGrooves(w, h, line, sheen, density) }
+    /**
+     * Vinyl's page, as the site's (docs/assets/site.css, "A vinyl in the background"): a large faint record
+     * off the top end corner, its grooves every 7dp and a still two-lobed sheen on a soft grey disc (light),
+     * open in the middle for the printed label (vinyl-label-*.svg), all fading out well before the content.
+     * [w]×[h] at [density] (half the page's), painted once per size and mode.
+     */
+    fun vinylPage(w: Int, h: Int, density: Float, dark: Boolean): ImageBitmap = tile("vinyl:$w:$h:$density:$dark") { paintVinyl(w, h, density, dark) }
 
-    private fun paintGrooves(w: Int, h: Int, line: Color, sheen: Color, density: Float): android.graphics.Bitmap {
+    private fun paintVinyl(w: Int, h: Int, density: Float, dark: Boolean): android.graphics.Bitmap {
         val px = IntArray(w * h)
-        val cx = w * 1.15f; val cy = -h * 0.1f
-        val period = maxOf(2f, 1.25f * density)
-        val lr = line.red; val lg = line.green; val lb = line.blue
+        val cx = w.toFloat(); val cy = 120f * density
+        val r0 = 110f * density; val r1 = 300f * density; val r2 = 560f * density
+        val period = 7f * density; val line = maxOf(1f, density)
+        val groove = if (dark) 0.035f else 0.05f
+        val gc = if (dark) 1f else 21f / 255f
+        val sheen = if (dark) 0.05f else 0.55f
+        val disc = if (dark) 0f else 0.1f
         for (y in 0 until h) for (x in 0 until w) {
             val dx = x - cx; val dy = y - cy
             val r = sqrt(dx * dx + dy * dy)
-            val g = r / period
-            val groove = if (g - kotlin.math.floor(g) < 0.5f) line.alpha else 0f
-            val ang = kotlin.math.atan2(dy, dx)
-            val sh = sheen.alpha * Math.pow(maxOf(0.0, cos(2.0 * (ang + 2.3))), 10.0).toFloat()
-            val al = groove + sh * (1f - groove)
-            if (al <= 0f) continue
-            // The groove's colour and the sheen's white, weighted by how much each adds.
-            val k = if (al > 0f) sh * (1f - groove) / al else 0f
-            val rr = lr + (1f - lr) * k; val gg = lg + (1f - lg) * k; val bb = lb + (1f - lb) * k
-            px[y * w + x] = ((al * 255).toInt().coerceIn(0, 255) shl 24) or ((rr * 255).toInt() shl 16) or ((gg * 255).toInt() shl 8) or (bb * 255).toInt()
+            if (r < r0 || r > r2) continue
+            val m = if (r <= r1) 1f else 1f - (r - r1) / (r2 - r1)
+            // The sheen's two lobes, as the site's conic gradient from 25°: at 6-19% and 50-69% of the turn.
+            val turn = (((Math.toDegrees(kotlin.math.atan2(dx.toDouble(), -dy.toDouble())) - 25 + 720) % 360) / 360).toFloat()
+            fun lobe(a: Float, peak: Float, b: Float) = if (turn in a..b) (if (turn < peak) (turn - a) / (peak - a) else (b - turn) / (b - peak)) else 0f
+            val sh = sheen * maxOf(lobe(0.06f, 0.12f, 0.19f), lobe(0.50f, 0.62f, 0.69f))
+            val g = if (r % period < line) groove else 0f
+            // Over each other: the grey disc, the groove, the sheen's white.
+            var al = disc; var c = 126f / 255f
+            fun over(alpha: Float, col: Float) { val na = alpha + al * (1 - alpha); if (na > 0f) c = (col * alpha + c * al * (1 - alpha)) / na; al = na }
+            over(g, gc); over(sh, 1f)
+            val a = (al * m * 255).toInt().coerceIn(0, 255)
+            if (a == 0) continue
+            val v = (c * 255).toInt().coerceIn(0, 255)
+            px[y * w + x] = (a shl 24) or (v shl 16) or (v shl 8) or v
         }
-        return android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        val bmp = android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888).copy(android.graphics.Bitmap.Config.ARGB_8888, true)
+        paintLabel(android.graphics.Canvas(bmp), cx, cy, 100f * density / 100f, dark)
+        return bmp
+    }
+
+    /** The record's printed label (vinyl-label-light.svg / -dark.svg), drawn in its 200-unit box at [u] pixels a unit. */
+    private fun paintLabel(c: android.graphics.Canvas, cx: Float, cy: Float, u: Float, dark: Boolean) {
+        c.save(); c.translate(cx - 100 * u, cy - 100 * u); c.scale(u, u)
+        val fill = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = if (dark) 0x57A3263F else 0x619AA0A9.toInt() }
+        c.drawCircle(100f, 100f, 100f, fill)
+        val ring = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.STROKE; color = if (dark) 0x6BF3DDE1 else 0x9E6B717B.toInt()
+        }
+        ring.strokeWidth = 1.2f; c.drawCircle(100f, 100f, 97f, ring)
+        ring.strokeWidth = 0.8f; c.drawCircle(100f, 100f, 28f, ring)
+        val ink = if (dark) 0x6BF3DDE1 else 0x9E454B54.toInt()
+        fun text(size: Float, bold: Boolean = false, italic: Boolean = false, spacing: Float = 0f) = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = ink; textSize = size; textAlign = android.graphics.Paint.Align.CENTER; letterSpacing = spacing / size
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.SANS_SERIF, when { bold -> android.graphics.Typeface.BOLD; italic -> android.graphics.Typeface.ITALIC; else -> android.graphics.Typeface.NORMAL })
+        }
+        val top = android.graphics.Path().apply { addArc(24f, 24f, 176f, 176f, 180f, 180f) }
+        val bottom = android.graphics.Path().apply { addArc(16f, 16f, 184f, 184f, 180f, -180f) }
+        fun onPath(path: android.graphics.Path, t: String, p: android.graphics.Paint, baselineOut: Float) {
+            val len = android.graphics.PathMeasure(path, false).length
+            p.textAlign = android.graphics.Paint.Align.LEFT
+            c.drawTextOnPath(t, path, (len - p.measureText(t)) / 2, baselineOut, p)
+        }
+        onPath(top, "TRACKHOP RECORDS", text(12.5f, bold = true, spacing = 3.2f), 0f)
+        onPath(bottom, "℗ 2026 TRACKHOP · FREE AND OPEN SOURCE · AGPL-3.0", text(6.4f, spacing = 1.4f), 4f)
+        c.drawText("SIDE", 48f, 96f, text(7f, bold = true, spacing = 1f)); c.drawText("A", 48f, 112f, text(15f, bold = true))
+        c.drawText("33⅓", 152f, 96f, text(7f, bold = true, spacing = 1f)); c.drawText("RPM", 152f, 108f, text(7f, spacing = 1f))
+        c.drawText("STEREO", 100f, 62f, text(6.5f, spacing = 2f))
+        c.drawText("Playlist sync, free", 100f, 144f, text(10f, italic = true))
+        c.drawText("TH-230 · LP", 100f, 158f, text(6f, spacing = 1.6f))
+        c.restore()
     }
 }
 
@@ -205,7 +253,7 @@ fun Modifier.themePage(): Modifier {
             Modifier.drawWithCache {
                 val w = (size.width / 2).toInt().coerceAtLeast(1)
                 val h = (size.height / 2).toInt().coerceAtLeast(1)
-                val img = ThemeTextures.grooves(w, h, t.lineLo, t.sheen, density / 2)
+                val img = ThemeTextures.vinylPage(w, h, density / 2, look.dark)
                 val dst = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1))
                 onDrawBehind {
                     drawRect(bg)
@@ -472,7 +520,7 @@ fun Modifier.syncSurface(color: String?, plate: Boolean = false): Modifier {
     val look = LocalThemeLook.current
     val accent = jobAccent(color)
     val fill = accent?.takeIf { look.fillCards }?.copy(alpha = look.tokens.fillTint)
-    return themeCard(MaterialTheme.shapes.large, fill = fill, woodEnds = look.spec.cardDeco == CardDeco.WOOD, plate = plate && look.plates)
+    return themeCard(MaterialTheme.shapes.large, fill = fill, woodEnds = look.spec.cardDeco == CardDeco.WOOD, plate = plate)
 }
 
 /**
@@ -557,14 +605,18 @@ fun OnWoodColors(ink: Color?, content: @Composable () -> Unit) {
     }
 }
 
-/** Satin's bolted plate (variant B): a recessed groove inside the edge and four countersunk slotted screws, each turned its own way. */
+/**
+ * Satin's bolted plate: a recessed groove inside the edge and four countersunk slotted screws, each
+ * turned its own way; smaller on a compact card or a tile, in its corners clear of the text and logos.
+ */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPlate(t: Tokens, shade: Color, dark: Boolean) {
-    val inset = 6.dp.toPx()
-    val r = CornerRadius(18.dp.toPx())
+    val compact = size.height < 110.dp.toPx()
+    val inset = (if (compact) 4 else 6).dp.toPx()
+    val r = CornerRadius((if (compact) 20 else 18).dp.toPx())
     drawRoundRect(shade, Offset(inset, inset), Size(size.width - 2 * inset, size.height - 2 * inset), r, style = Stroke(1f))
     drawRoundRect(t.rim.copy(alpha = t.rim.alpha * 0.8f), Offset(inset + 1f, inset + 1f), Size(size.width - 2 * inset, size.height - 2 * inset), r, style = Stroke(1f))
-    val screw = 3.5.dp.toPx()
-    val at = 12.dp.toPx()
+    val screw = (if (compact) 2.4 else 3.5).dp.toPx()
+    val at = (if (compact) 9 else 12).dp.toPx()
     val angles = listOf(35f, -20f, 70f, 5f)
     listOf(Offset(at, at), Offset(size.width - at, at), Offset(at, size.height - at), Offset(size.width - at, size.height - at)).forEachIndexed { i, c ->
         drawCircle(shade, screw + 1.dp.toPx(), c)

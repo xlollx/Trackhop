@@ -238,8 +238,6 @@ fun AppTheme(
     mode: ThemeMode = ThemeMode.SYSTEM, dynamicColor: Boolean = false, style: String = ThemeStyle.DEFAULT,
     /** Settings › Appearance: the style's material drawn, and the sync colour over whole cards (null: the style's way). */
     texture: Boolean = true, fillCards: Boolean? = null,
-    /** Satin's variant B (bolted plates), while the user chooses. */
-    plates: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val dark = when (mode) {
@@ -253,7 +251,7 @@ fun AppTheme(
     val scheme = if (spec === ThemeStyle.Default && dynamicColor && dynamicColorAvailable) {
         if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
     } else spec.scheme(dark)
-    val look = androidx.compose.runtime.remember(spec, dark, texture, fillCards, plates) { ThemeLook(spec, dark, texture, fillCards ?: spec.fillCardsByDefault, plates) }
+    val look = androidx.compose.runtime.remember(spec, dark, texture, fillCards) { ThemeLook(spec, dark, texture, fillCards ?: spec.fillCardsByDefault) }
     CompositionLocalProvider(LocalAppDark provides dark, LocalThemeLook provides look) {
         MaterialTheme(colorScheme = scheme, shapes = spec.shapes, typography = spec.typography, content = content)
     }
