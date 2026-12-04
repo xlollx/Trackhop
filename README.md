@@ -1,4 +1,4 @@
-<p align="center"><b>The maintainer is on holiday until 9 December: issues and fixes will be picked up after that. Thanks for your patience!</b></p>
+<p align="center"><b>It's December and the holiday mood is on: I'll probably work less on the repo for a while, and issues and fixes may wait a bit. With the new year I'll pick up the whole backlog, with new ideas too. Stay tuned! 🎄</b></p>
 
 <p align="center"><img src="docs/assets/turntable.webp" width="360" alt=""></p>
 
