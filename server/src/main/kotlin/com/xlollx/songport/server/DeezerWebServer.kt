@@ -194,7 +194,7 @@ class DeezerWebServerProvider(override val slot: String = "") : CookieConnector 
         DeezerWebClient.forget(ServerWebHost.scope(ctx, id))
     }
 
-    private fun toPlaylist(p: PlaylistDto) = Playlist(p.id, p.name, p.count, ownedByMe = p.owned, description = p.description)
+    private fun toPlaylist(p: PlaylistDto) = Playlist(p.id, p.name, p.count, ownedByMe = p.owned, description = p.description, imageUrl = p.image)
 
     /** The same fields the app reads from the Bridge's answer. */
     private fun toTrack(t: TrackDto): Track = Track(

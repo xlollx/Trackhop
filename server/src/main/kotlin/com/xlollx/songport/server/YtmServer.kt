@@ -139,12 +139,12 @@ class YtmServerProvider(override val slot: String = "") : CookieConnector {
     }
 
     override suspend fun playlists(ctx: Env): List<Playlist> = io(ctx) { c ->
-        c.playlists().map { Playlist(it.id, it.name, it.count) }
+        c.playlists().map { Playlist(it.id, it.name, it.count, imageUrl = it.image) }
     }.logged(ctx, this, "playlists")
 
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = io(ctx) { c ->
         val p: PlaylistDto = c.playlistInfo(playlistId)
-        Playlist(playlistId, p.name, p.count, ownedByMe = false)
+        Playlist(playlistId, p.name, p.count, ownedByMe = false, imageUrl = p.image)
     }
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = io(ctx) { c ->
