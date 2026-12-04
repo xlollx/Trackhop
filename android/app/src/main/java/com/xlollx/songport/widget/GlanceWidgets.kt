@@ -162,12 +162,12 @@ object Widgets {
                     else -> ctx.getString(R.string.widget_running)
                 }
             }
-            return Row(job.id, group.name.ifBlank { job.name }, CardLook.of(job, data.settings.cardAccent, data.settings.widgetStyle ?: data.settings.themeStyle), text ?: status, text == null && last != null && !last.ok, run != null,
+            return Row(job.id, group.name.ifBlank { job.name }, CardLook.of(job, data.settings.cardAccent, widgetStyleKey(data.settings)), text ?: status, text == null && last != null && !last.ok, run != null,
                 (last?.reviewTracks?.size ?: 0) + (last?.unmatched?.size ?: 0), members.joinToString(" → ") { service(it.playlist.provider) }, to,
                 members.firstOrNull()?.playlist?.provider ?: job.target.provider, members.getOrNull(1)?.playlist?.provider ?: job.target.provider, group.id,
                 run?.let { groupPercent(it.place, it.total) })
         }
-        return Row(job.id, job.name, CardLook.of(job, data.settings.cardAccent, data.settings.widgetStyle ?: data.settings.themeStyle), status, last != null && !last.ok && job.id !in running, job.id in running,
+        return Row(job.id, job.name, CardLook.of(job, data.settings.cardAccent, widgetStyleKey(data.settings)), status, last != null && !last.ok && job.id !in running, job.id in running,
             (last?.reviewTracks?.size ?: 0) + (last?.unmatched?.size ?: 0), "$from → $to", to,
             job.source.provider, job.target.provider, null,
             if (job.id in running) SyncState.running.value[job.id]?.percent else null)
@@ -423,6 +423,17 @@ internal fun widgetColors(ctx: Context): androidx.glance.color.ColorProviders? =
     widgetSpec(com.xlollx.songport.data.Store.get(ctx).data.settings).takeIf { it !== com.xlollx.songport.ui.ThemeStyle.Default }
         ?.let { androidx.glance.material3.ColorProviders(light = it.light, dark = it.dark) }
 
-/** The style the widgets wear: the one applied to them, else the app's. */
+/**
+ * Off for 2.3: the widgets don't wear the styles well yet, so they keep the default look and the
+ * "Use <style>?" dialog offers no Widgets choice. TODO(next window): finish the styled widgets and
+ * turn this on (the dialog's chips, widgetSpec and widgetStyleKey follow it).
+ */
+const val WIDGETS_FOLLOW_STYLE = false
+
+/** The style key the widgets wear: the one applied to them, else the app's (Default while [WIDGETS_FOLLOW_STYLE] is off). */
+internal fun widgetStyleKey(settings: com.xlollx.songport.data.Settings): String =
+    if (WIDGETS_FOLLOW_STYLE) settings.widgetStyle ?: settings.themeStyle else com.xlollx.songport.ui.ThemeStyle.Default.key
+
+/** The style the widgets wear ([widgetStyleKey]). */
 internal fun widgetSpec(settings: com.xlollx.songport.data.Settings): com.xlollx.songport.ui.ThemeSpec =
-    com.xlollx.songport.ui.ThemeStyle.of(settings.widgetStyle ?: settings.themeStyle)
+    com.xlollx.songport.ui.ThemeStyle.of(widgetStyleKey(settings))

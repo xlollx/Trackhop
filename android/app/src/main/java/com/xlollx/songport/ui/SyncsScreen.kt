@@ -1728,7 +1728,13 @@ private fun JobCard(
                             colors = if (!isRunning) themedButtonColors() else ButtonDefaults.buttonColors(),
                         ) {
                             Icon(if (group != null) Icons.Filled.Sync else Icons.Filled.PlayArrow, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-                            Text(if (group != null) stringResource(R.string.shared_sync_now) else runLabel)
+                            // One line always: "Sync now" gives way to "Sync" where the button is narrow (it wrapped mid-word).
+                            var narrow by remember { mutableStateOf(false) }
+                            Text(
+                                if (group == null) runLabel else stringResource(if (narrow) R.string.shortcut_sync_all_short else R.string.shared_sync_now),
+                                maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                onTextLayout = { if (group != null && !narrow && it.hasVisualOverflow) narrow = true },
+                            )
                         }
                         OverflowMenu(menu, enabled = !isRunning, container = jobMenuContainer(job.color), iconTint = ink ?: MaterialTheme.colorScheme.onSurfaceVariant, title = title)
                     }
@@ -1831,8 +1837,8 @@ private fun GroupTargets(group: GroupCard, ink: Color?, onOpenTarget: (SyncJob) 
                 when {
                     now -> CircularProgressIndicator(progress = { fraction ?: 0f }, modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = ink ?: MaterialTheme.colorScheme.primary)
                     (m.count > 0 && m.status == CardStatus.NOT_FOUND) || (m.notFound > 0 && m.status in RESTING_OK) -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Icon(Icons.Filled.Warning, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.error)
-                        Text("${if (m.status == CardStatus.NOT_FOUND) m.count else m.notFound}", style = MaterialTheme.typography.labelMedium.merge(TabularNumbers), color = MaterialTheme.colorScheme.error, maxLines = 1)
+                        Icon(Icons.Filled.Warning, null, Modifier.size(14.dp), tint = Tones.warning())
+                        Text("${if (m.status == CardStatus.NOT_FOUND) m.count else m.notFound}", style = MaterialTheme.typography.labelMedium.merge(TabularNumbers), color = Tones.warning(), maxLines = 1)
                     }
                     m.count > 0 -> Text("${m.count}", style = MaterialTheme.typography.labelMedium.merge(TabularNumbers), maxLines = 1)
                     m.status == CardStatus.OK -> Icon(Icons.Filled.Check, null, Modifier.size(16.dp), tint = ink ?: MaterialTheme.colorScheme.primary)

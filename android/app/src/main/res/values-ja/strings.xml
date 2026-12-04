@@ -4090,4 +4090,8 @@
         <item quantity="other">%d 件の同期</item>
     </plurals>
     <string name="card_option_by_style">%1$s では同期の色はスタイル自体が表します</string>
+    <!-- A multi sync up to date but for some targets' songs not found: "Updated · 1 not found (Amazon Music)". -->
+    <plurals name="group_not_found_count">
+        <item quantity="other">%1$d 曲が見つかりません</item>
+    </plurals>
 </resources>

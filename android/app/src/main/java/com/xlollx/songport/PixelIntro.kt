@@ -47,6 +47,14 @@ object PixelIntro {
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 setImageDrawable(frames)
             }, FrameLayout.LayoutParams(side, side, Gravity.CENTER))
+            // The "trackhop" wordmark centred above the turntable (whose drawing fills the central 192 dp).
+            val dp = activity.resources.displayMetrics.density
+            val w = (176 * dp).toInt()
+            val h = (w * 213.74f / 862.85f).toInt()
+            addView(ImageView(activity).apply {
+                setImageResource(R.drawable.ic_wordmark_reversed)
+                translationY = -(96 * dp + 20 * dp + h / 2f)
+            }, FrameLayout.LayoutParams(w, h, Gravity.CENTER))
         }
         var gone = false
         fun dismiss(fade: Boolean) {

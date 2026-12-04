@@ -664,6 +664,9 @@ internal fun groupStatusText(g: NwayStatus.Group): String {
         CardStatus.TO_CHECK -> toCheckText(g.count)
         else -> stringResource(R.string.pill_ok)
     }
+    // Up to date but for a target's songs not found: "Updated · 1 not found (Amazon Music)", the targets named.
+    if (g.updatedButNotFound) return stringResource(R.string.pill_ok) + " · " + androidx.compose.ui.res.pluralStringResource(R.plurals.group_not_found_count, g.count, g.count) +
+        " (" + g.about.map { it.provider }.distinct().map { nwayService(it) }.joinToString(", ") + ")"
     // The one service the state is about is named ("2 not found · Amazon"); several are not.
     val named = g.provider
     return if (named != null) text + " · " + nwayService(named) else text

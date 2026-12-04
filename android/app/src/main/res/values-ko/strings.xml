@@ -4089,4 +4089,8 @@
         <item quantity="other">동기화 %d개</item>
     </plurals>
     <string name="card_option_by_style">%1$s에서는 동기화 색을 스타일이 직접 표시합니다</string>
+    <!-- A multi sync up to date but for some targets' songs not found: "Updated · 1 not found (Amazon Music)". -->
+    <plurals name="group_not_found_count">
+        <item quantity="other">%1$d곡을 찾지 못함</item>
+    </plurals>
 </resources>
