@@ -1,6 +1,11 @@
 > [!NOTE]
 > It's December and the holiday mood is on: I'll probably work less on the repo for a while, and issues and fixes may wait a bit. Nothing will be forgotten: with the new year I'll pick up the whole backlog, with new ideas too. Stay tuned! 🎄
 
+> [!WARNING]
+> **Known issues in 2.3.1** (fix coming in 2.3.2):
+> - On a multi-sync card, a target's "not found" chip opens the whole playlist instead of the songs to fix, and "To review" can show nothing for that count.
+> - In the Vinyl style (dark), song titles in a playlist's song list are hard to read.
+
 <p align="center"><img src="docs/assets/turntable.webp" width="360" alt=""></p>
 
 <h1 align="center">Trackhop</h1>
