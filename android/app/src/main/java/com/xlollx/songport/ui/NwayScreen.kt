@@ -664,8 +664,8 @@ internal fun groupStatusText(g: NwayStatus.Group): String {
         CardStatus.TO_CHECK -> toCheckText(g.count)
         else -> stringResource(R.string.pill_ok)
     }
-    // Songs not found are counted over all the services: the count says more than one name.
-    val named = g.provider?.takeIf { g.status != CardStatus.NOT_FOUND }
+    // The one service the state is about is named ("2 not found · Amazon"); several are not.
+    val named = g.provider
     return if (named != null) text + " · " + nwayService(named) else text
 }
 

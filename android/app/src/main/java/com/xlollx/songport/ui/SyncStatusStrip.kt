@@ -68,7 +68,7 @@ fun SyncStatusStrip(
     val (icon, tint) = if (offline) Icons.Filled.CloudOff to scheme.onSurfaceVariant else when (summary.kind) {
         SyncSummary.Kind.RUNNING, SyncSummary.Kind.RUNNING_PAUSED -> Icons.Filled.Sync to scheme.primary
         SyncSummary.Kind.PAUSED -> Icons.Filled.Pause to scheme.onSurfaceVariant
-        SyncSummary.Kind.ATTENTION -> Icons.Filled.Warning to if (failed) scheme.error else scheme.tertiary
+        SyncSummary.Kind.ATTENTION -> Icons.Filled.Warning to if (failed) scheme.error else Tones.warning()
         SyncSummary.Kind.ALL_OK -> Icons.Filled.CheckCircle to Tones.onSuccessContainer()
         SyncSummary.Kind.IDLE -> Icons.Filled.Schedule to scheme.onSurfaceVariant
     }

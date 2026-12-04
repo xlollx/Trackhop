@@ -80,6 +80,9 @@ internal object NwayStatus {
             worst in SERIOUS -> worst
             else -> CardStatus.OK
         }
+        // At rest and otherwise fine, but a target's own runs left songs not found: the group says so, and where.
+        val lacking = all.filter { it.notFound > 0 }
+        if (status == CardStatus.OK && lacking.isNotEmpty()) return Group(CardStatus.NOT_FOUND, lacking, lacking.sumOf { it.notFound }, all, last, paused)
         val about = if (status in SERIOUS) all.filter { it.status == status } else emptyList()
         return Group(status, about, about.sumOf { it.count }, all, last, paused)
     }

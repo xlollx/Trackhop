@@ -756,7 +756,9 @@ fun SyncsScreen(
                         if (com.xlollx.songport.BuildConfig.DEBUG) android.util.Log.d("Reorder", "stop ${job.id}: to=$to dropped=$dropped now=${orderNow()}")
                         if (to >= 0 && dropped != orderNow()) {
                             Store.get(ctx).data.let { d ->
-                                Store.get(ctx).moveJob(job.id, if (nwayHidden.isEmpty()) com.xlollx.songport.sync.Labels.storeIndex(d.jobs, job.id, to, d.settings.favoritesOnTop) else NwayUi.storeIndex(d, job.id, to))
+                                // The drag's order holds the groups' hidden syncs too: the place handed on is among the syncs shown.
+                                Store.get(ctx).moveJob(job.id, if (nwayHidden.isEmpty()) com.xlollx.songport.sync.Labels.storeIndex(d.jobs, job.id, to, d.settings.favoritesOnTop)
+                                    else NwayUi.storeIndex(d, job.id, dropped.orEmpty().filter { it !in nwayHidden }.indexOf(job.id)))
                             }
                             // The store's list takes over as soon as it shows the move; at the latest, now.
                             scope.launch { kotlinx.coroutines.delay(400); if (!reorder.isAnyItemDragging) dragOrder = null }
@@ -1483,6 +1485,7 @@ private fun JobCard(
             // grey for a sync turned off or paused.
             val stateInk = when {
                 status.tone == Tone.Error -> MaterialTheme.colorScheme.error
+                status.tone == Tone.Warning -> Tones.warning()
                 !job.enabled || run == SyncState.Run.PAUSED -> MaterialTheme.colorScheme.onSurfaceVariant
                 else -> ink ?: MaterialTheme.colorScheme.primary
             }
