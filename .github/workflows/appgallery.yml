@@ -134,4 +134,5 @@ jobs:
             echo "Not yet ($i): $(jq -c .ret <<<"$res")"
             sleep 30
           done
-          echo "::warning::$TAG is uploaded but could not be submitted (a version still in review?): submit it in AppGallery Connect. Last answer: $(jq -c .ret <<<"$res")"
+          echo "::error::$TAG is uploaded but could not be submitted (a version still in review?): submit it in AppGallery Connect. Last answer: $(jq -c .ret <<<"$res")"
+          exit 1

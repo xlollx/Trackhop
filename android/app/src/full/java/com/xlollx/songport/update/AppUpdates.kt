@@ -23,6 +23,14 @@ object AppUpdates {
     /** This build has a setting for it (the Play build follows Google Play). */
     const val configurable = true
 
+    /** The GitHub build installs its own checked update ([SelfUpdate]); the F-Droid build has a no-op twin. */
+    val selfInstall: Boolean get() = SelfUpdate.supported
+
+    /** Settings' "Install updates by itself" (title, summary), only where [selfInstall]. */
+    fun autoInstallTexts(ctx: Context): Pair<String, String>? = SelfUpdate.settingTexts(ctx)
+    fun autoInstall(ctx: Context): Boolean = SelfUpdate.autoInstall(ctx)
+    fun setAutoInstall(ctx: Context, on: Boolean) = SelfUpdate.setAutoInstall(ctx, on)
+
     /** No store page to rate on (GitHub, F-Droid, Obtainium). */
     const val rateInStore = false
 
@@ -37,7 +45,7 @@ object AppUpdates {
     private val UPDATERS = mapOf(
         "org.fdroid.fdroid" to "F-Droid", "org.fdroid.basic" to "F-Droid", "com.looker.droidify" to "Droid-ify",
         "com.machiav3lli.fdroid" to "Neo Store", "dev.imranr.obtainium" to "Obtainium", "dev.imranr.obtainium.fdroid" to "Obtainium",
-        "in.sunilpaulmathew.izzyondroid" to "IzzyOnDroid", "com.android.vending" to "Google Play",
+        "in.sunilpaulmathew.izzyondroid" to "IzzyOnDroid", "eu.bubu1.fdroidclassic" to "F-Droid Classic", "nya.kitsunyan.foxydroid" to "Foxy Droid", "com.android.vending" to "Google Play",
     )
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("app_updates", Context.MODE_PRIVATE)
@@ -78,11 +86,24 @@ object AppUpdates {
         val j = runCatching { parseJson(r.body) }.getOrNull() ?: return@withContext
         val tag = j["tag_name"].str ?: return@withContext
         val name = tag.removePrefix("v")
-        val apk = j["assets"].arr.firstOrNull { it["name"].str?.let { n -> n.endsWith(".apk") && n.contains(name) } == true }?.get("browser_download_url").str
+        val apk = apkUrl(j, tag)
+        SelfUpdate.found(ctx, r.body)
         p.edit().putString("name", name).putString("url", apk ?: j["html_url"].str ?: RELEASES).putLong("checked", System.currentTimeMillis()).apply()
         publish()
     }
 
-    /** Opens the new version's APK (the browser downloads it; Android then offers to install it). */
-    fun open(ctx: Context) = openUrl(ctx, UpdateState.available.value?.url ?: RELEASES)
+    /**
+     * The release's own APK, "Trackhop-<tag>.apk" exactly: never "-fdroid.apk" or "-appgallery.apk"
+     * (their own prerelease), which a name that merely contains the version could match.
+     */
+    internal fun apkUrl(release: kotlinx.serialization.json.JsonElement, tag: String): String? =
+        release["assets"].arr.firstOrNull { it["name"].str == "Trackhop-$tag.apk" }?.get("browser_download_url").str
+
+    /**
+     * The update screen that downloads, checks and installs it (GitHub build), else the new version's
+     * APK in the browser (Android then offers to install it).
+     */
+    fun open(ctx: Context) {
+        if (!SelfUpdate.open(ctx)) openUrl(ctx, UpdateState.available.value?.url ?: RELEASES)
+    }
 }

@@ -89,6 +89,22 @@ object RadioPlan {
     /** After a reboot or a change of time with a window open: listening starts from an alarm this soon (not from the boot broadcast, which may not start it). */
     private const val SOON_MS = 60_000L
 
+    /** Android's dataSync allowance used up (onTimeout, Android 15+) holds this long at most, unless the app comes on screen. */
+    private const val SPENT_HOLD_MS = 24 * 60 * 60_000L
+
+    private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("radio", Context.MODE_PRIVATE)
+
+    /**
+     * Whether a mark of the allowance used up at [at] (0: none) still holds at [now]. Kept on disk:
+     * the process may be gone by the next window, and another radio's window is not in [RadioState.timedOut].
+     */
+    internal fun spent(at: Long, now: Long): Boolean = at > 0 && now >= at && now - at < SPENT_HOLD_MS
+
+    /** Android stopped the listening for the day, or refused to let it start: no start until the app is on screen again. */
+    fun markSpent(ctx: Context) { prefs(ctx).edit().putLong("spent_at", System.currentTimeMillis()).apply() }
+
+    private fun allowanceSpent(ctx: Context): Boolean = spent(prefs(ctx).getLong("spent_at", 0L), System.currentTimeMillis())
+
     fun radios(ctx: Context): List<SyncJob> = Store.get(ctx).data.jobs.filter { it.radio != null && it.enabled }
 
     /** The radio syncs whose window is open at [now] (and that Android has not stopped for the day). */
@@ -99,12 +115,14 @@ object RadioPlan {
      * Brings the listening in line with the radio syncs: started when a window is open (and [start]:
      * the caller may start a foreground service: the app on screen, or the alarm), told to look again
      * when it runs, and the alarm armed for what comes next. [listenAgain]: the user asked, on a card
-     * Android had stopped (its allowance renewed by the app on screen).
+     * Android had stopped (its allowance renewed by the app on screen). [foreground]: the app has just
+     * come on screen, which also renews it.
      */
-    fun refresh(ctx: Context, start: Boolean, listenAgain: Boolean = false, soon: Boolean = false) {
+    fun refresh(ctx: Context, start: Boolean, listenAgain: Boolean = false, soon: Boolean = false, foreground: Boolean = false) {
         val app = ctx.applicationContext
         val now = LocalDateTime.now()
         val all = radios(app)
+        if ((listenAgain || foreground) && prefs(app).contains("spent_at")) prefs(app).edit().remove("spent_at").apply()
         // A stop by Android holds until the next window starts (or the user asks to listen again).
         RadioState.timedOut.update { m ->
             if (listenAgain) emptyMap()
@@ -118,7 +136,10 @@ object RadioPlan {
         if (RadioService.running.value) {
             RadioService.poke()
         } else if (open.isNotEmpty() && start) {
-            if (RadioService.start(app)) Notifications.cancelRadioBlocked(app)
+            // Allowance used up (Android 15+): a start now could not go to the foreground and Android would
+            // close the whole process, again at every watchdog alarm. The notice's tap opens the app, which renews it.
+            if (allowanceSpent(app)) Notifications.radioBlocked(app, open.first().radio!!.station)
+            else if (RadioService.start(app)) Notifications.cancelRadioBlocked(app)
             else Notifications.radioBlocked(app, open.first().radio!!.station)
         }
         arm(app, all, open.isNotEmpty(), now, soon)
@@ -208,6 +229,8 @@ class RadioService : Service() {
     } catch (e: Exception) {
         // Android 12+ from the background without an exemption, or the day's allowance used up (Android 15).
         Diagnostics.log(this, "radio", "could not listen in the foreground: ${e.javaClass.simpleName} ${e.message.orEmpty()}")
+        // "Time limit already exhausted": not tried again from the background until the app is on screen.
+        if (Build.VERSION.SDK_INT >= 35 && e.message.orEmpty().contains("exhausted", ignoreCase = true)) RadioPlan.markSpent(this)
         false
     }
 
@@ -335,6 +358,7 @@ class RadioService : Service() {
         val now = LocalDateTime.now()
         RadioState.timedOut.update { m -> m + RadioPlan.radios(ctx).filter { j -> j.id in heard.keys || RadioTitles.inWindow(j.radio!!, now) }.associate { j -> j.id to now } }
         Diagnostics.log(ctx, "radio", "Android's daily limit for listening reached: stopped")
+        RadioPlan.markSpent(ctx)
         for ((id, h) in heard) if (h.pending > 0) { Scheduler.runRadio(ctx, id, final = true); h.pending = 0 }
         stop()
     }

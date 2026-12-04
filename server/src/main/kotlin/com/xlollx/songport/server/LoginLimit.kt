@@ -45,6 +45,42 @@ internal object ClientAddress {
 }
 
 /**
+ * The "known browser": a browser that gave the right password gets a cookie only the server's secret
+ * can make, tied to the account. From then on its tries count apart from its address's, so where
+ * everyone arrives from one address with no proxy to name them (Docker Desktop, rootless Docker or
+ * Podman) a client guessing passwords never keeps the owner's browser waiting. A cookie that does not
+ * check out counts as none: that client is its address, limited as before.
+ */
+internal object KnownBrowser {
+    const val COOKIE = "trackhop_known"
+    private const val MAX_AGE_S = 30 * 86_400L
+
+    /** Who tries [account] for [LoginLimit]: this browser when its cookie is good for the account, else its address. */
+    fun client(ex: HttpExchange, secret: String, account: String): String =
+        cookie(ex)?.takeIf { valid(it, secret, account) }?.let { "browser " + it.substringBefore('.') } ?: ClientAddress.of(ex)
+
+    /** After the right password: the Set-Cookie value for a browser without a good cookie yet, or null. */
+    fun issue(ex: HttpExchange, secret: String, account: String, https: Boolean): String? {
+        if (cookie(ex)?.let { valid(it, secret, account) } == true) return null
+        val nonce = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+        return "$COOKIE=$nonce.${mac(secret, nonce, account)}; Path=/; Max-Age=$MAX_AGE_S; HttpOnly; SameSite=Lax" + if (https) "; Secure" else ""
+    }
+
+    private fun valid(value: String, secret: String, account: String): Boolean {
+        val sig = value.substringAfter('.', "")
+        return sig.isNotEmpty() && MessageDigest.isEqual(sig.toByteArray(), mac(secret, value.substringBefore('.'), account).toByteArray())
+    }
+
+    private fun mac(secret: String, nonce: String, account: String): String = javax.crypto.Mac.getInstance("HmacSHA256").run {
+        init(javax.crypto.spec.SecretKeySpec(secret.toByteArray(), "HmacSHA256"))
+        doFinal("known browser\n$nonce\n${account.trim().lowercase()}".toByteArray()).joinToString("") { "%02x".format(it) }
+    }
+
+    private fun cookie(ex: HttpExchange): String? = ex.requestHeaders["Cookie"].orEmpty().flatMap { it.split(';') }
+        .map { it.trim() }.firstOrNull { it.startsWith("$COOKIE=") }?.substringAfter('=')
+}
+
+/**
  * Wrong passwords, in two layers. For one account from one client ([ClientAddress]): a few are free,
  * then each try waits longer than the one before (1 s, 2 s, 4 s… up to [MAX_WAIT_MS]), and while it
  * waits a try is refused unchecked. For the account whoever tries (a client that names itself anew

@@ -89,6 +89,7 @@ private fun quickConnectOf(p: MusicProvider): JellyfinProvider? = (p as? Jellyfi
 internal fun Web.quickConnectStart(r: Web.Req, p: MusicProvider) {
     val back = "/connectors/${q(p.id)}"
     val jf = quickConnectOf(p) ?: return send(r.ex, 404, errorPage(404))
+    internalAddressProblem(r.form["url"])?.let { return redirect(r.ex, "$back?err=${q(it)}") }
     val qc = runCatching { runBlocking { jf.quickConnectStart(env, r.form["url"].orEmpty()) } }
         .getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: it.javaClass.simpleName)}") }
     val token = quickConnects.put(p.id, qc)

@@ -50,7 +50,7 @@ On your phone, on a schedule. No account, no server, no subscription.</p>
 </p>
 
 <p align="center">
-  <b>Self-hosted</b> <sub>(beta) on your server, NAS or Raspberry Pi</sub><br>
+  <b>Self-hosted</b> <sub>on your server, NAS or Raspberry Pi</sub><br>
   <a href="https://trackhop.org/guide/docker"><img src="docs/assets/badges/docker.svg" height="56" alt="Run it on Docker"></a>
   <a href="https://github.com/xlollx/umbrel-apps"><img src="docs/assets/badges/umbrel.svg" height="56" alt="Get it on Umbrel (community app store)"></a>
   <a href="https://trackhop.org/guide/docker#one-click-installs"><img src="docs/assets/badges/caprover.svg" height="56" alt="Get it on CapRover (One-Click Apps)"></a>
@@ -58,10 +58,10 @@ On your phone, on a schedule. No account, no server, no subscription.</p>
 </p>
 
 <p align="center">
-  <b>Cloud</b> <sub>(beta) no server at home: online in your own account, billed by the provider</sub><br>
-  <a href="https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fxlollx%2FTrackhop%2Fmain%2Fpackaging%2Fazure%2Fazuredeploy.json"><img src="docs/assets/badges/azure.svg" height="56" alt="Deploy on Azure (beta)"></a>
-  <a href="https://render.com/deploy?repo=https://github.com/xlollx/Trackhop"><img src="docs/assets/badges/render.svg" height="56" alt="Deploy on Render (beta)"></a>
-  <a href="https://railway.com/deploy/NC9rYj?referralCode=a8qH2n"><img src="docs/assets/badges/railway.svg" height="56" alt="Deploy on Railway (beta)"></a>
+  <b>Cloud</b> <sub>no server at home: online in your own account, billed by the provider</sub><br>
+  <a href="https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fxlollx%2FTrackhop%2Fmain%2Fpackaging%2Fazure%2Fazuredeploy.json"><img src="docs/assets/badges/azure.svg" height="56" alt="Deploy on Azure"></a>
+  <a href="https://render.com/deploy?repo=https://github.com/xlollx/Trackhop"><img src="docs/assets/badges/render.svg" height="56" alt="Deploy on Render"></a>
+  <a href="https://railway.com/deploy/NC9rYj?referralCode=a8qH2n"><img src="docs/assets/badges/railway.svg" height="56" alt="Deploy on Railway"></a>
 </p>
 
 <p align="center"><b>♥ Thank you</b> to the people who keep Trackhop free:<br>
@@ -105,25 +105,26 @@ F-Droid builds, Desktop and Docker (and, for the store apps on Google Play and A
 | **Amazon Music** | ✓ | ✓ | ✓ | Quick sign-in with your Amazon account (no public API) | GitHub, F-Droid · plugin |
 | **TIDAL** | ✓ | ✓ | ✓ | Official: your own free developer key | All builds |
 | [**Jamendo**](https://trackhop.org/guide/jamendo-key) | ✓ | ✓ | — | Official: your own free Jamendo app (client ID and secret); Creative Commons music only, adds favourites, no playlist writes | All builds |
-| **iBroadcast** (preview) | ✓ | ✓ | — | Official: your own free app from media.ibroadcast.com, your own account ([guide](docs/guide/ibroadcast.md)) | All builds |
+| **iBroadcast** | ✓ | ✓ | ✓ | Official (preview): your own free app, made on media.ibroadcast.com | All builds |
 | **Audius** | ✓ | ✓ | ✓ | Official: "Log in with Audius" with your own free API key, no secret | All builds |
+| **Audiomack** (experimental) | ✓ | ✓ | ✓ | Quick sign-in with your Audiomack account: your playlists and favourites (Audiomack has no public API) | GitHub, F-Droid, Desktop, Docker · plugin |
 | **Deezer** | ✓ | ✓ | ✓ | Quick sign-in with your Deezer account; a Family plan picks its profile | GitHub, F-Droid, Desktop, Docker · plugin |
 | | ✓ | ✓ | ✓ | Official (preview): only with an app id you already have; Trackhop has no Deezer app of its own and Deezer no longer creates new ones | All builds |
 | **LiveOne** | ✓ | ✓ | — | Quick sign-in (liked songs only) | GitHub, F-Droid, Desktop, Docker · plugin |
+| [**KKBOX**](https://trackhop.org/guide/kkbox) (preview, catalogue only) | ✓ | — | — | Paste a public playlist or chart link; your own free Open API key (Client ID and secret) | All builds |
 | **Navidrome / Subsonic** (Airsonic, Gonic, Ampache, LMS) | ✓ | ✓ | ✓ | Your server's address and login | All builds |
+| **Funkwhale** (preview) | ✓ | ✓ | ✓ | Your pod's address, your username and the Subsonic password from your Funkwhale settings | All builds |
 | **Jellyfin** | ✓ | ✓ | ✓ | Your server's address and login | All builds |
 | **Koel** (preview) | ✓ | ✓ | ✓ | Your server's address, your Koel email and the Subsonic API key from your Koel profile | All builds |
-| **Funkwhale** (preview) | ✓ | ✓ | ✓ | Your pod's address, your username and the Subsonic password from your Funkwhale settings | All builds |
 | **Synology Audio Station** (experimental) | ✓ | ✓ | ✓ | Your NAS address with the DSM port, your DSM user name and password (no 2-step verification on that account) | All builds |
 | **Emby** (preview) | ✓ | ✓ | ✓ | Your server's address and login | All builds |
 | **Plex** | ✓ | ✓ | ✓ | Your server's address and token | All builds |
 | **Lyrion Music Server** (Logitech Media Server, preview) | ✓ | ✓ | ✓ | Your server's address (user and password if protected) | All builds |
 | **Mopidy** (preview) | ✓ | ✓ | ✓ | Your server's address | All builds |
 | **Last.fm** | ✓ | ✓ (loved tracks) | ✓ (loved tracks) | Your username (loved tracks, scrobbles, top tracks); your password too to love tracks | All builds |
-| **Libre.fm** (preview) | ✓ | ✓ (loved tracks) | ✓ (loved tracks) | Your username (loved tracks, scrobbles); your password too to love tracks. No key needed | All builds |
-| **Maloja** (preview) | ✓ (scrobbles, top tracks) | — | — | Your server's address (and a second one for away from home); an API key is optional | All builds |
+| [**Libre.fm**](https://trackhop.org/guide/libre-fm) (preview) | ✓ | ✓ (loved tracks) | ✓ (loved tracks) | Your username (loved tracks, scrobbles); your password too to love tracks. No key needed | All builds |
+| [**Maloja**](https://trackhop.org/guide/maloja) (preview) | ✓ | — | — | Your server's address (and a second one for away from home); an API key is optional | All builds |
 | **ListenBrainz** | ✓ | ✓ | — | Your username (playlists, loved tracks); with your user token, it writes them too | All builds |
-| **KKBOX** (preview, catalogue only) | ✓ (public playlists and charts) | — | — | Paste a public playlist link; your own free Open API key (Client ID and secret) | All builds |
 | **SoundCloud** | ✓ | ✓ | ✓ | Quick sign-in with your SoundCloud account: your sets and likes (preview) | GitHub, F-Droid · plugin |
 | | ✓ | — | — | Paste a public set or likes link, no account | GitHub, F-Droid, Desktop, Docker |
 | **NetEase Cloud Music, QQ Music** | ✓ | — | — | Paste a public playlist link | GitHub, F-Droid, Desktop, Docker · plugin |
@@ -133,6 +134,12 @@ F-Droid builds, Desktop and Docker (and, for the store apps on Google Play and A
 | **Anghami** | ✓ | ✓ | ✓ | Quick sign-in with your Anghami account: your playlists and likes (preview) | GitHub, F-Droid, Desktop, Docker · plugin |
 | **Qobuz** | ✓ | ✓ | ✓ | Quick sign-in with your Qobuz account (Google too): your playlists and favourite tracks | GitHub, F-Droid, Desktop, Docker · plugin |
 | | ✓ | — | — | Paste a public playlist link, no account | GitHub, F-Droid, Desktop, Docker · plugin |
+| [**Tunefind**](https://trackhop.org/guide/tunefind) | ✓ | — | — | Paste the link of a show, season, episode, film or game, no account | GitHub, F-Droid, Desktop, Docker · plugin |
+| | ✓ | — | — | Quick sign-in with your Tunefind account: the songs you favourited and the new songs of titles you follow (experimental) | GitHub, F-Droid, Desktop, Docker |
+| **Spotify Charts** | ✓ | — | — | Spotify's own charts, read with your Spotify quick sign-in (you accept Spotify's terms once, in Services) | GitHub, F-Droid, Desktop, Docker |
+| [**osu!**](https://trackhop.org/guide/games) (preview) | ✓ | ✓ | — | Your own free osu! app (client ID and secret) and your username; as a destination it writes a collection file for osu!stable | All builds |
+| [**Beat Saber**](https://trackhop.org/guide/games) (preview) | ✓ | ✓ | — | Your ScoreSaber or BeatLeader profile link, no account or key; as a destination it writes a .bplist playlist | All builds |
+| [**Clone Hero, YARG**](https://trackhop.org/guide/games) (preview) | ✓ | — | — | Your songs folder: each song.ini becomes a song, one playlist per setlist folder; the folder is never written to | All builds |
 | **TikTok** | ✓ | — | — | Share a video: Trackhop reads the song it uses, or recognises it from the audio | GitHub, F-Droid, Desktop, Docker · plugin |
 | **Internet radio, Shazam** | ✓ | — | — | What a station plays, or every song you Shazam | All builds |
 | **Charts** (Apple Music, Deezer) | ✓ | — | — | A country's Top 100, refreshed as it changes, no account; with an Apple Music developer token (the build's or your own) also Apple's Daily Top 100 of the world and of each country and the Top 25 of each city | All builds |
@@ -185,7 +192,7 @@ move. Trackhop is for keeping playlists in step over time, without handing your 
   *System Settings › Privacy & Security › Open Anyway* ([how](https://trackhop.org/guide/desktop#macos)). On the [Microsoft Store](https://apps.microsoft.com/detail/9PFX74Q2XN9P) (official connections only), also with
   `winget install 9PFX74Q2XN9P`. With [Chocolatey](https://community.chocolatey.org/packages/trackhop): `choco install trackhop`. *Coming soon, not live yet:* `winget install xlollx.Trackhop` (in review), and
   `flatpak install flathub io.github.xlollx.Trackhop` ([packaging/](packaging/README.md)).
-- **Server (Docker, beta)**: works for everyday use, still young. The same engine on a home server or a NAS, with a web page and
+- **Server (Docker)**: the same engine on a home server or a NAS, with a web page and
   scheduled syncs: `docker run -p 8080:8080 -v trackhop-data:/data ghcr.io/xlollx/trackhop`. Official
   APIs, personal servers and YouTube Music with pasted cookies (unofficial); see the
   [Docker guide](https://trackhop.org/guide/docker). To update: `docker pull ghcr.io/xlollx/trackhop`,
@@ -195,7 +202,7 @@ move. Trackhop is for keeping playlists in step over time, without handing your 
   ([how](https://trackhop.org/guide/docker#several-people-on-one-server)).
 - **iPhone, iPad**: no App Store app. The server's page goes on the home screen and opens like an app,
   while the syncs run on the server: [Trackhop on iPhone and iPad](https://trackhop.org/guide/iphone).
-- **On Azure (beta)**: no server at home? [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fxlollx%2FTrackhop%2Fmain%2Fpackaging%2Fazure%2Fazuredeploy.json) creates Trackhop
+- **On Azure**: no server at home? [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fxlollx%2FTrackhop%2Fmain%2Fpackaging%2Fazure%2Fazuredeploy.json) creates Trackhop
   on Azure Container Apps in your own subscription: always on, with an HTTPS address and its data on an Azure Files share.
   Billed to your subscription: about $5 a month in most regions when it sits idle between syncs, up to about $15 if it is busy all the time (estimate from Azure's list prices for Container Apps after its monthly free grant; storage costs cents). Remove it by deleting the resource group ([details](packaging/azure)).
 - Desktop and Docker also have **radio syncs**: Trackhop listens to an internet radio in the hours
@@ -349,7 +356,7 @@ reports are what make it better: if something does not work as it should, say so
 | Restore | Put back tracks removed by a mirror sync | From the log. |
 | YouTube quota | Ring with the units used today, and the searches | Since June 2026 searches have their own limit of 100 a day; writes cost 50 of the 10,000 units a day. The app shows what is left and what a sync will cost. |
 | Multiple accounts | Several accounts of the same service | Also for migrating between two accounts. |
-| Tools | Playlist generator (beta) | No key needed: start from artists you like (or a playlist of yours), pick a length and familiar or discovery; Trackhop takes similar artists and their most played songs from MusicBrainz and ListenBrainz (Deezer's public catalogue fills gaps), mixes them a few per artist and creates the playlist on the chosen service. Or describe a playlist; your own AI (OpenAI, Anthropic, Gemini or any OpenAI-compatible server, even local) proposes the tracks, Trackhop finds them on the chosen service through a normal sync. The proposal is reviewed before anything is created, the sync is marked with a spark and can be extended later with more AI picks. No AI of Trackhop's: your key, stored encrypted; only the text you type is sent. |
+| Tools | Playlist generator | No key needed: start from artists you like (or a playlist of yours), pick a length and familiar or discovery; Trackhop takes similar artists and their most played songs from MusicBrainz and ListenBrainz (Deezer's public catalogue fills gaps), mixes them a few per artist and creates the playlist on the chosen service. Or describe a playlist; your own AI (OpenAI, Anthropic, Gemini or any OpenAI-compatible server, even local) proposes the tracks, Trackhop finds them on the chosen service through a normal sync. The proposal is reviewed before anything is created, the sync is marked with a spark and can be extended later with more AI picks. No AI of Trackhop's: your key, stored encrypted; only the text you type is sent. |
 | | Manage playlists and library | Your playlists on a service in one list: rename, delete, make public or private (where the API allows it), search the tracks and remove them by track, artist or album, extend with AI, export. Above them, the saved albums, followed artists and podcasts, to search and remove from (and export). |
 | | Batch transfer | Pick many playlists of one service and send them all to another: one sync each, run one after the other, kept in Syncs. |
 | | Playlist tools | Copy, merge (skipping duplicates), split into parts, sort by artist/title/album/year/date added/duration, shuffle; always into a new playlist, the originals untouched. |
@@ -415,9 +422,9 @@ In Trackhop 2.1, in the app and in Desktop and Docker 2.1.0. Thanks to JPMarceli
 | | Safer runs | A source that lists fewer tracks than it counts is read again, and a sync that removes stops before writing anything if it is still short; a playlist made by a run whose reply was lost is never made twice. |
 | Matching | Across alphabets | A song listed in Cyrillic, Greek, kana, Hangul, Hebrew or Arabic matches its Latin name when artist and length agree. |
 | Files | Big libraries and files | An Apple Music/iTunes library or a playlist file of any size is read a piece at a time, then its playlists are offered to tick (#67). rekordbox XML collections are read the same way; WPL and ZPL (Windows Media Player, Groove, Zune) are read and written. |
-| Services | Koel (beta) | Your Koel server as a source and a target, on the Subsonic connector. |
-| | Funkwhale (beta) | Your Funkwhale pod as a source and a target, on the Subsonic connector, with its quirks handled. |
-| | iBroadcast (beta) | Your iBroadcast playlists, read and written through the official API with your own app. |
+| Services | Koel (preview) | Your Koel server as a source and a target, on the Subsonic connector. |
+| | Funkwhale (preview) | Your Funkwhale pod as a source and a target, on the Subsonic connector, with its quirks handled. |
+| | iBroadcast (preview) | Your iBroadcast playlists, read and written through the official API with your own app. |
 | | Gaana (alpha, unofficial) | Your playlists and favourite songs, and public playlists from their link. GitHub/F-Droid builds, Desktop and Docker; the store builds through the plugin. [Guide](https://trackhop.org/guide/gaana). |
 | | Apple Music charts | Apple's Daily Top 100 of the world and of each country, and the Top 25 of each city, next to the Top 100. |
 | | Account choice | Every sign-in asks which account to use, the first account's too. |

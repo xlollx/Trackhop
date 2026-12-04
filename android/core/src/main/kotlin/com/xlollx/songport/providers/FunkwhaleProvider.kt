@@ -5,6 +5,7 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.net.arr
 import com.xlollx.songport.net.get
 import com.xlollx.songport.net.int
+import com.xlollx.songport.net.str
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.sync.Listening
 
@@ -65,14 +66,16 @@ class FunkwhaleProvider(slot: String = "") : SubsonicProvider(slot) {
             return
         }
         if (MusicProvider.isLibrary(playlistId)) return
-        val indexes = tracks.mapNotNull { it.itemId?.toIntOrNull() }.distinct().sortedDescending()
-        if (indexes.isEmpty()) return
+        if (tracks.none { it.itemId?.toIntOrNull() != null }) return
         // The pod numbers every song of the playlist but lists only those that have a file: with such a
         // gap the positions read here are not its own, and a removal would take another song.
         val list = call(ctx, "getPlaylist", listOf("id" to playlistId))["playlist"]
         val listed = list["entry"].arr.size
         val all = list["songCount"].int ?: listed
         if (all != listed) throw ProviderException(ctx.text("funkwhale_positions_unsure"))
+        // Each song where it is now, not where the run read it (EntryPositions).
+        val indexes = EntryPositions.now(list["entry"].arr.map { it["id"].str.orEmpty() }, tracks).sortedDescending()
+        if (indexes.isEmpty()) return
         // Highest position first: each removal moves the ones after it up.
         indexes.forEach { call(ctx, "updatePlaylist", listOf("playlistId" to playlistId, "songIndexToRemove" to it.toString())) }
     }

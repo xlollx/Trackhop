@@ -25,6 +25,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CardDefaults
@@ -74,7 +75,7 @@ import kotlinx.coroutines.withContext
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Unit = { _, _ -> }) {
+fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Unit = { _, _ -> }, onSyncStarted: () -> Unit = onClose) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -87,6 +88,9 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
     var confirmDelete by remember { mutableStateOf(false) }
     var folderFormat by remember { mutableStateOf<LocalFilesProvider.Export?>(null) }
     var choosingFolderFormat by remember { mutableStateOf(false) }
+    // "Copy stars for the whole library" (#102): open across a rotation, as every dialog.
+    var starsOpen by rememberSaveable { mutableStateOf(false) }
+    if (starsOpen) LibraryStarsDialog(onDismiss = { starsOpen = false }, onStarted = { starsOpen = false; onSyncStarted() })
     LaunchedEffect(version) {
         lists = withContext(Dispatchers.IO) { LocalFilesProvider.entries(ctx) }
         selected = selected.filter { id -> lists.any { it.id == id } }.toSet()
@@ -208,7 +212,11 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
                     }
                 },
                 navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
-                actions = { HelpButton(Helps.files) },
+                actions = {
+                    // The stars of every rated song in the files, to a server that takes ratings (#102).
+                    if (lists.isNotEmpty()) IconButton(onClick = { starsOpen = true }) { Icon(Icons.Outlined.StarOutline, stringResource(R.string.library_stars_title)) }
+                    HelpButton(Helps.files)
+                },
             )
         },
     ) { padding ->

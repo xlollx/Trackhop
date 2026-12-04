@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.VerticalDivider
+import com.xlollx.songport.automation.Automation
 import com.xlollx.songport.ui.FitDialog
 import com.xlollx.songport.ui.LocalWindowLayout
 import com.xlollx.songport.ui.ProviderSaver
@@ -159,13 +160,20 @@ class MainActivity : ComponentActivity() {
     private val sharedText = MutableStateFlow<String?>(null)
     /** Scorciatoia "Nuova sync" dall'icona: apre subito l'editor. */
     private val newSyncRequests = MutableStateFlow(false)
+    /** A run that came without our shortcut's token and with automation off ([Command]): asked with a tap first. */
+    private val confirmRequests = MutableStateFlow<String?>(null)
+    /** A run of our own shortcut that came while the app was locked: it starts once unlocked, not behind the lock. */
+    private var afterUnlock: String? = null
 
     private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     /** Blocco con impronta/PIN: una volta per processo, cosi' non si ripete a ogni rotazione. */
     private val locked = MutableStateFlow(false)
     private val lockLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        if (r.resultCode == RESULT_OK) { unlockedThisProcess = true; locked.value = false }
+        if (r.resultCode == RESULT_OK) {
+            unlockedThisProcess = true; locked.value = false
+            afterUnlock?.let { afterUnlock = null; runCommand(it) }
+        }
     }
 
     private fun requestUnlock() = lockLauncher.launch(Intent(this, LockActivity::class.java))
@@ -188,6 +196,7 @@ class MainActivity : ComponentActivity() {
         savedInstanceState?.getInt(EXTRA_TAB, -1)?.let { if (it >= 0) tabRequests.value = it }
         savedInstanceState?.getString(EXTRA_TOOL)?.let { toolRequests.value = it }
         savedInstanceState?.getString(EXTRA_TARGET)?.let { targetRequests.value = it }
+        savedInstanceState?.getString(EXTRA_CONFIRM)?.let { confirmRequests.value = it }
         if (savedInstanceState == null) com.xlollx.songport.sync.SupportPrompt.opened(Store.get(this))
         if (Store.get(this).data.settings.appLock && !unlockedThisProcess) {
             locked.value = true
@@ -226,6 +235,11 @@ class MainActivity : ComponentActivity() {
                         com.xlollx.songport.ui.TourOverlay()
                         // "Support Trackhop" from anywhere: Ko-fi or GitHub Sponsors.
                         com.xlollx.songport.ui.SupportChooserHost()
+                        // A run asked by an intent that is not ours (automation off): one tap, after the lock.
+                        val confirm by confirmRequests.collectAsState()
+                        confirm?.let { cmd ->
+                            RunConfirm(cmd, onRun = { confirmRequests.value = null; runCommand(cmd) }, onDismiss = { confirmRequests.value = null })
+                        }
                     }
                 }
             }
@@ -237,13 +251,14 @@ class MainActivity : ComponentActivity() {
         tabRequests.value.let { if (it >= 0) outState.putInt(EXTRA_TAB, it) }
         toolRequests.value?.let { outState.putString(EXTRA_TOOL, it) }
         targetRequests.value?.let { outState.putString(EXTRA_TARGET, it) }
+        confirmRequests.value?.let { outState.putString(EXTRA_CONFIRM, it) }
     }
 
     override fun onResume() {
         super.onResume()
         com.xlollx.songport.auth.AuthFlow.onAppResumed(this)
         // A radio sync whose window is open listens from here if it could not start in the background.
-        runCatching { com.xlollx.songport.sync.RadioPlan.refresh(this, start = true) }
+        runCatching { com.xlollx.songport.sync.RadioPlan.refresh(this, start = true, foreground = true) }
         // Which services are signed in, read once in the background for the editors (a sign-in may have just happened elsewhere).
         com.xlollx.songport.ui.Connections.refreshAsync(com.xlollx.songport.platform.AndroidEnv.of(this)) { slow ->
             android.util.Log.d("tkh.vornelle", "slow sign-in checks (ms): $slow")
@@ -259,6 +274,25 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         if (isFinishing) NotificationAsk.request = null
         super.onDestroy()
+    }
+
+    /** Runs [cmd] ([Automation.Command]): what the shortcuts always did, a message and, for one sync, its card. */
+    private fun runCommand(cmd: String) {
+        val data = Store.get(this).data
+        when {
+            cmd == Automation.Command.ALL -> messages.value = getString(if (Scheduler.runNow(this, SyncWorker.ALL)) R.string.running else R.string.offline_queued_all)
+            cmd.startsWith(Automation.Command.SYNC) -> {
+                val id = cmd.removePrefix(Automation.Command.SYNC)
+                val job = Store.get(this).job(id) ?: return
+                messages.value = if (Scheduler.runNow(this, id)) getString(R.string.running) else getString(R.string.offline_queued, job.name)
+                com.xlollx.songport.ui.JobFocus.request.value = id; tabRequests.value = TAB_SYNCS
+            }
+            // The shortcut of a multi sync: its syncs run in turn, and the Syncs list shows.
+            cmd.startsWith(Automation.Command.GROUP) -> Automation.findGroup(data, cmd.removePrefix(Automation.Command.GROUP))?.let { g ->
+                if (Automation.runGroup(this, g)) messages.value = getString(R.string.running)
+                tabRequests.value = TAB_SYNCS
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -278,29 +312,27 @@ class MainActivity : ComponentActivity() {
             if (!restored && !fromRecents) targetRequests.value = t
         }
         when (i?.action) {
-            ACTION_SYNC_ALL -> {
-                messages.value = getString(if (Scheduler.runNow(this, SyncWorker.ALL)) R.string.running else R.string.offline_queued_all)
+            // "Sync all" (the launcher's shortcut) and our shortcuts of one sync: MainActivity is exported,
+            // so any app can send these. Never behind the lock; at once only for our own shortcuts (their
+            // token) or with automation on in Settings, as for AutomationReceiver; else asked with a tap.
+            ACTION_SYNC_ALL, ACTION_RUN_SYNC -> {
+                val cmd = Automation.Command.of(i.action == ACTION_SYNC_ALL, i.getStringExtra(Automation.EXTRA_SYNC), i.getStringExtra(Automation.EXTRA_GROUP))
+                val token = i.getStringExtra(Automation.EXTRA_TOKEN)
+                i.removeExtra(Automation.EXTRA_TOKEN)
                 i.action = null
+                // Made anew with the same intent (the process was closed): the question, if any, came back with the saved state.
+                if (cmd != null && !restored && Automation.Command.exists(Store.get(this).data, cmd)) {
+                    when {
+                        !Automation.runsWithoutAsking(token, Automation.shortcutToken(this), Automation.enabled(this)) -> {
+                            com.xlollx.songport.data.Diagnostics.log(this, "automation", "${cmd.substringBefore(':')} from a shortcut or another app: asked first (automation is off)")
+                            confirmRequests.value = cmd
+                        }
+                        Store.get(this).data.settings.appLock && !unlockedThisProcess -> afterUnlock = cmd
+                        else -> runCommand(cmd)
+                    }
+                }
             }
             ACTION_NEW_SYNC -> { newSyncRequests.value = true; i.action = null }
-            // A launcher shortcut of one sync: run it, and show its card.
-            ACTION_RUN_SYNC -> {
-                i.getStringExtra(com.xlollx.songport.automation.Automation.EXTRA_SYNC)?.let { id ->
-                    val job = com.xlollx.songport.data.Store.get(this).job(id)
-                    if (job != null) {
-                        messages.value = if (Scheduler.runNow(this, id)) getString(R.string.running) else getString(R.string.offline_queued, job.name)
-                        com.xlollx.songport.ui.JobFocus.request.value = id; tabRequests.value = TAB_SYNCS
-                    }
-                }
-                // The shortcut of a multi sync: its syncs run in turn, and the Syncs list shows.
-                i.getStringExtra(com.xlollx.songport.automation.Automation.EXTRA_GROUP)?.let { id ->
-                    com.xlollx.songport.automation.Automation.findGroup(com.xlollx.songport.data.Store.get(this).data, id)?.let { g ->
-                        if (com.xlollx.songport.automation.Automation.runGroup(this, g)) messages.value = getString(R.string.running)
-                        tabRequests.value = TAB_SYNCS
-                    }
-                }
-                i.action = null
-            }
         }
         if (i?.action == Intent.ACTION_SEND) {
             // A shared playlist's invite, sent to Trackhop from a chat: the join form, not a music link.
@@ -411,6 +443,8 @@ class MainActivity : ComponentActivity() {
         const val TAB_DISCOVER = 5
 
         @Volatile var unlockedThisProcess = false
+        /** A run waiting for its tap ([confirmRequests]), kept when the activity is made anew. */
+        private const val EXTRA_CONFIRM = "confirm_run"
 
         /**
          * A notice that leads out of the app: the update's flow (Trackhop's own release page on GitHub,
@@ -419,6 +453,8 @@ class MainActivity : ComponentActivity() {
         fun openOutside(ctx: android.content.Context, r: NotifRoute) {
             val u = r.link
             when {
+                // The GitHub build's own update screen (download, check, install) before the browser.
+                r.update && com.xlollx.songport.update.AppUpdates.selfInstall -> com.xlollx.songport.update.AppUpdates.open(ctx)
                 r.update && u != null && u.startsWith("$RELEASES_PREFIX/") -> runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(u))) }
                 r.update -> com.xlollx.songport.update.AppUpdates.open(ctx)
                 u != null && (u.startsWith("https://") || u.startsWith("http://")) -> runCatching {
@@ -513,7 +549,7 @@ private fun MainScreen(
         // A service with an account that can take a new playlist: not the files themselves, not a
         // read-only source, not one that writes to a single fixed list (Last.fm's loved tracks).
         val target = Providers.connectors().firstOrNull {
-            it.serviceId != LocalFilesProvider.serviceId && it.requiresAuth && it.isConnected(ctx) && it.canWrite && it.canCreatePlaylists
+            it.serviceId != LocalFilesProvider.serviceId && it.requiresAuth && it.canWrite && it.canCreatePlaylists && com.xlollx.songport.ui.Connections.isConnected(com.xlollx.songport.platform.AndroidEnv.of(ctx), it)
         }
         // No name yet: the editor opens as a new sync, and saving names it after the file.
         editing = newJob().copy(
@@ -569,7 +605,7 @@ private fun MainScreen(
         if (toolRequest == MainActivity.TOOL_UNPLAYABLE) {
             toolRequests.value = null
             tab = MainActivity.TAB_TOOLS
-            unplayableProvider = Providers.connectors().firstOrNull { it.detectsUnplayable && it.isConnected(ctx) }
+            unplayableProvider = Providers.connectors().firstOrNull { it.detectsUnplayable && com.xlollx.songport.ui.Connections.isConnected(com.xlollx.songport.platform.AndroidEnv.of(ctx), it) }
         }
         if (toolRequest == MainActivity.TOOL_FOLLOWED) {
             toolRequests.value = null
@@ -578,6 +614,14 @@ private fun MainScreen(
         }
     }
     var previewJob by rememberSaveable(stateSaver = JobSaver) { mutableStateOf<SyncJob?>(null) }
+    // "See matches" of a sync, from its card's menu.
+    var matchesJob by rememberSaveable(stateSaver = JobSaver) { mutableStateOf<SyncJob?>(null) }
+    val matchViewAsked by com.xlollx.songport.ui.MatchViewFocus.request.collectAsState()
+    LaunchedEffect(matchViewAsked) {
+        val id = matchViewAsked ?: return@LaunchedEffect
+        com.xlollx.songport.ui.MatchViewFocus.request.value = null
+        matchesJob = store.data.jobs.firstOrNull { it.id == id }
+    }
     // A sync's target playlist, opened from the track count on its card.
     var targetJob by rememberSaveable(stateSaver = JobSaver) { mutableStateOf<SyncJob?>(null) }
     // Two playlist links shared at once: "how compatible are we?" in Discover.
@@ -609,7 +653,7 @@ private fun MainScreen(
     /** [ask]: the button itself was tapped, so which kind is asked first when a multi sync can be made (two services to write to); a shortcut or the tour go straight to the classic editor. */
     fun multiSyncOffered() = com.xlollx.songport.Features.v2(data.settings) && com.xlollx.songport.ui.writableServices(ctx, needsCreate = false).size >= 2
     fun startNewSync(ask: Boolean = false) {
-        if (!Providers.connectors().any { it.requiresAuth && it.isConnected(ctx) }) firstSheet = true
+        if (com.xlollx.songport.ui.Connections.connected(com.xlollx.songport.platform.AndroidEnv.of(ctx), Providers.connectors().filter { it.requiresAuth }).isEmpty()) firstSheet = true
         else if (ask && com.xlollx.songport.ui.Tour.step.value == null && (multiSyncOffered() || com.xlollx.songport.ui.alexaShortcutAvailable(ctx))) newSyncChooser = true
         else editing = newJob()
     }
@@ -736,7 +780,7 @@ private fun MainScreen(
             // A widget, a notification or a shortcut asked for a tab: the pages left open over the tabs
             // (How to, the log, a tool…) would hide it, so they close. The sync editor and a setup
             // guide stay open: closing them would lose what was being typed.
-            previewJob = null; targetJob = null; unmatchedReport = null; filesOpen = false; logOpen = false
+            previewJob = null; matchesJob = null; targetJob = null; unmatchedReport = null; filesOpen = false; logOpen = false
             howToOpen = false; manageProvider = null; scanProvider = null; unplayableProvider = null
             transferOpen = false; statsOpen = false; backupOpen = false; connectionsOpen = false; tipsOpen = false; sharedOpen = false
             // A group's page closes too; one being made stays, like the sync editor.
@@ -757,7 +801,7 @@ private fun MainScreen(
         if (t == null) return@LaunchedEffect
         val r = com.xlollx.songport.NotifRoutes.resolve(t, store.data)
         if (r.update || r.link != null) { MainActivity.openOutside(ctx, r); return@LaunchedEffect }
-        previewJob = null; targetJob = null; unmatchedReport = null; filesOpen = false; logOpen = false
+        previewJob = null; matchesJob = null; targetJob = null; unmatchedReport = null; filesOpen = false; logOpen = false
         howToOpen = false; manageProvider = null; scanProvider = null; unplayableProvider = null
         transferOpen = false; statsOpen = false; backupOpen = false; connectionsOpen = false; tipsOpen = false; sharedOpen = false
         if (nwayOpen != com.xlollx.songport.ui.NwayUi.NEW) nwayOpen = null
@@ -766,8 +810,8 @@ private fun MainScreen(
         r.focusJob?.let { com.xlollx.songport.ui.JobFocus.request.value = it }
         r.review?.let { unmatchedReport = it }
         r.group?.let { if (nwayOpen != com.xlollx.songport.ui.NwayUi.NEW) nwayOpen = it }
-        if (r.unplayable) unplayableProvider = r.unplayableProvider?.let { Providers.byId(it) }?.takeIf { it.detectsUnplayable && it.isConnected(ctx) }
-            ?: Providers.connectors().firstOrNull { it.detectsUnplayable && it.isConnected(ctx) }
+        if (r.unplayable) unplayableProvider = r.unplayableProvider?.let { Providers.byId(it) }?.takeIf { it.detectsUnplayable && com.xlollx.songport.ui.Connections.isConnected(com.xlollx.songport.platform.AndroidEnv.of(ctx), it) }
+            ?: Providers.connectors().firstOrNull { it.detectsUnplayable && com.xlollx.songport.ui.Connections.isConnected(com.xlollx.songport.platform.AndroidEnv.of(ctx), it) }
         r.wanted?.let { wantedAsked = it }
         if (r.followed) followedAsked = true
         r.connector?.let { com.xlollx.songport.ui.ConnectorFocus.request.value = it }
@@ -858,6 +902,7 @@ private fun MainScreen(
     // One screen on top of the tabs at a time, in this order of precedence. The key names which
     // one is open, so switching animates and the predictive-back preview knows what to move.
     val preview = previewJob
+    val matchesOf = matchesJob
     val wizard = wizardFor
     val unmatched = unmatchedReport
     val manage = manageProvider
@@ -869,6 +914,7 @@ private fun MainScreen(
     val targetId = targetOf?.target?.playlistId
     val overlay: String? = when {
         preview != null -> "preview:" + preview.id
+        matchesOf != null -> "matches:" + matchesOf.id
         targetOf != null && targetProvider != null && targetId != null -> "target:" + targetOf.id
         wizard != null -> "wizard:" + wizard.id
         unmatched != null -> "unmatched:$unmatched"
@@ -914,6 +960,7 @@ private fun MainScreen(
         ReadableWidth { BackAwareScreen(overlay) {
             when {
                 preview != null -> PreviewScreen(preview, onClose = { previewJob = null }) { j -> Scheduler.runNow(ctx, j.id); previewJob = null }
+                matchesOf != null -> com.xlollx.songport.ui.MatchViewScreen(matchesOf, onClose = { matchesJob = null })
                 targetOf != null && targetProvider != null && targetId != null -> com.xlollx.songport.ui.PlaylistTracksScreen(
                     targetProvider, com.xlollx.songport.model.Playlist(targetId, targetOf.target.playlistName),
                     onClose = { targetJob = null }, onChanged = {},
@@ -933,7 +980,7 @@ private fun MainScreen(
                 filesOpen -> FilesScreen(onClose = { filesOpen = false }, onSendTo = { id, name ->
                     filesOpen = false
                     sendToService(id, name)
-                })
+                }, onSyncStarted = { filesOpen = false; tab = MainActivity.TAB_SYNCS })
                 logOpen -> LogScreen(data, onClose = { logOpen = false }) { unmatchedReport = it }
                 howToOpen -> com.xlollx.songport.ui.HowToScreen(onClose = { howToOpen = false }) {
                     com.xlollx.songport.ui.TourOffer { com.xlollx.songport.ui.Tour.start() }
@@ -1281,3 +1328,28 @@ private fun newJob() = SyncJob(
     source = PlaylistRef(provider = ""),
     target = PlaylistRef(provider = ""),
 )
+
+/** "Run every sync now?" (or one sync, or a multi sync) for a run that came from outside, with automation off. */
+@Composable
+private fun RunConfirm(cmd: String, onRun: () -> Unit, onDismiss: () -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val data = Store.get(ctx).data
+    val title = when {
+        cmd == Automation.Command.ALL -> androidx.compose.ui.res.stringResource(R.string.shortcut_sync_all_long)
+        cmd.startsWith(Automation.Command.SYNC) -> data.jobs.firstOrNull { it.id == cmd.removePrefix(Automation.Command.SYNC) }?.name
+        else -> Automation.findGroup(data, cmd.removePrefix(Automation.Command.GROUP))?.name
+    }?.let { if (cmd == Automation.Command.ALL) it else androidx.compose.ui.res.stringResource(R.string.automation_shortcut_run, it) }
+    if (title == null) { androidx.compose.runtime.LaunchedEffect(cmd) { onDismiss() }; return }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { androidx.compose.material3.Text(title) },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = onRun) {
+                androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(if (cmd == Automation.Command.ALL) R.string.sync_all else R.string.run_now))
+            }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = onDismiss) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.cancel)) }
+        },
+    )
+}

@@ -1,9 +1,14 @@
 package com.xlollx.songport.flows
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performTextInput
@@ -14,8 +19,10 @@ import com.xlollx.songport.model.MatchPolicy
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.sync.Blocklist
+import com.xlollx.songport.ui.AI_SKIP_SWITCH_TAG
 import com.xlollx.songport.ui.BLOCKLIST_FIELD_TAG
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,7 +30,8 @@ import org.junit.runner.RunWith
 /**
  * Settings › Blocklist: the dialog adds an artist and a song, survives the activity being made anew
  * (the text being typed too), and takes an entry off. The sync editor's "Only this version" shows
- * under a clean or explicit choice and survives being remade.
+ * under a clean or explicit choice and survives being remade. A song of the preview reaches the
+ * blacklist by a long press or a tap, both named for a screen reader.
  */
 @RunWith(AndroidJUnit4::class)
 class BlocklistFlowTest : FlowTest() {
@@ -61,6 +69,18 @@ class BlocklistFlowTest : FlowTest() {
     }
 
     @Test
+    fun theAiSwitchIsOffAndTurnsOn() {
+        launch(tabIntent(MainActivity.TAB_SETTINGS))
+        waitText(s(R.string.blocklist_summary_empty))
+        click(s(R.string.blocklist_title))
+        waitText(s(R.string.ai_skip_title))
+        assertFalse(store.data.settings.skipAiArtists)
+        compose.onNode(hasTestTag(AI_SKIP_SWITCH_TAG)).performClick()
+        waitFor("the switch saved") { store.data.settings.skipAiArtists }
+        snapshot("ai-filter-switch")
+    }
+
+    @Test
     fun aTrackOfThePreviewGoesToTheBlacklistWithUndo() {
         val job = SyncJob("road", "Road Trip", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", null, "Road Trip"))
         instr.runOnMainSync { store.upsertJob(job) }
@@ -82,8 +102,13 @@ class BlocklistFlowTest : FlowTest() {
         click(s(R.string.unplayable_undo))
         waitFor("the song taken off") { lines().isEmpty() }
         waitText(s(R.string.preview_add, 6))
-        // The artist: every song of theirs.
-        compose.onAllNodes(hasText(first.title)).onFirst().performScrollTo().performTouchInput { longClick() }
+        // The artist: every song of theirs. A plain tap opens the same menu, and the row says so to a screen reader.
+        compose.onAllNodes(hasText(first.title)).onFirst().performScrollTo()
+            .assert(SemanticsMatcher("named for the blacklist menu") {
+                it.config.getOrNull(SemanticsActions.OnClick)?.label == s(R.string.blacklist_menu) &&
+                    it.config.getOrNull(SemanticsActions.OnLongClick)?.label == s(R.string.blacklist_menu)
+            })
+            .performClick()
         click(s(R.string.blacklist_artist))
         waitFor("the artist saved") { lines() == listOf(first.artists.first()) }
     }

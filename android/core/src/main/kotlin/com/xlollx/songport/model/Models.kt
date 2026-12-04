@@ -44,6 +44,8 @@ data class Track(
      * directory): the surest way to tell one show from another (see sync/Podcasts). Null for songs.
      */
     val feedUrl: String? = null,
+    /** Spotify artist ids of the track, where the listing gives them (see sync/AiArtists). Only lives during a run. */
+    @kotlinx.serialization.Transient val artistIds: List<String> = emptyList(),
     /** A followed podcast's id in Apple's podcast directory (iTunes), where it is known. */
     val itunesId: String? = null,
     /**
@@ -151,6 +153,13 @@ data class SyncJob(
      * its album ([Track.computedRating], shown hollow there) (#80). Off by default.
      */
     val copyComputedRatings: Boolean = false,
+    /**
+     * Copies only the stars ([copyRatings]): no playlist is made, read or written on the target. Each
+     * rated song of the source is looked for there (saved matches first, as in any sync) and gets its
+     * stars. "Copy stars for the whole library" (#102) makes one from every File playlist
+     * ([com.xlollx.songport.providers.LocalFilesProvider.ALL_ID]), see [com.xlollx.songport.sync.LibraryStars].
+     */
+    val starsOnly: Boolean = false,
     /**
      * The source replaces most of its tracks by itself (a Spotify daylist, Discover Weekly, Release
      * Radar): with [mirrorRemovals], large removals are expected and go through on scheduled runs too,
@@ -451,6 +460,13 @@ data class SyncReport(
     val noVersion: List<Track> = emptyList(),
 ) {
     val ok: Boolean get() = error == null
+    /**
+     * A run that read nothing and wrote nothing: skipped as unchanged, or because another device was
+     * writing there. Its lists are empty because nothing was looked at, not because all is settled:
+     * "To fix" and "Search again" keep reading the run before it (FileStore.listedReport).
+     */
+    val skipped: Boolean get() = !partial && error == null && sourceCount == 0 && !sourceEmpty && ignored == 0 &&
+        added == 0 && removed == 0 && unmatchedTracks.isEmpty() && reviewTracks.isEmpty() && unmatched.isEmpty()
     /** Stopped because there was no internet: what it did stays, and it runs again once the connection is back. */
     val offline: Boolean get() = netError == "OFFLINE"
 }

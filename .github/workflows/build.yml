@@ -22,9 +22,10 @@ on:
         type: boolean
         default: false
 
-# contents: write is needed to create the tag and the GitHub Release; nothing else is granted.
+# Read-only by default: only the jobs that create the tag and the GitHub Releases (publish) or write the
+# badges branch (virustotal) get contents: write, on the job.
 permissions:
-  contents: write
+  contents: read
 
 # One run at a time per branch, none cancelled: a release's run is never cut off by the next push.
 concurrency:
@@ -73,14 +74,11 @@ jobs:
       DEEZER_APP_ID: ${{ vars.DEEZER_APP_ID }}
       DEEZER_REDIRECT_URL: ${{ vars.DEEZER_REDIRECT_URL }}
       GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
-      # Apple Music: JWT con scadenza (max 6 mesi), quindi sta nei Secrets non nelle Variables.
-      APPLE_DEVELOPER_TOKEN: ${{ secrets.APPLE_DEVELOPER_TOKEN }}
       LASTFM_API_KEY: ${{ vars.LASTFM_API_KEY }}
-      LASTFM_SHARED_SECRET: ${{ secrets.LASTFM_SHARED_SECRET }}
       PRIVACY_POLICY_URL: ${{ vars.PRIVACY_POLICY_URL }}
       KOFI_URL: ${{ vars.KOFI_URL }}
-      # Keystore di debug (base64) per una firma stabile dell'APK debug; facoltativo.
-      DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+      # The secrets (Apple developer token, Last.fm shared secret, debug keystore) are given only to the
+      # steps that build the debug APK (below), never to the unit tests or to the setup steps.
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -92,7 +90,7 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           # Il default dell'action installa anche il pacchetto obsoleto "tools", sparito dal
           # repository Google: senza questa riga lo step fallisce con "Failed to find package 'tools'".
@@ -116,10 +114,16 @@ jobs:
       - name: Chiave di debug fissa (se configurata)
         # Con il secret DEBUG_KEYSTORE_BASE64 la firma dell'APK debug resta uguale tra le build,
         # cosi' gli aggiornamenti si installano sopra. Senza, vale una chiave di debug generata al volo.
-        if: ${{ env.DEBUG_KEYSTORE_BASE64 != '' }}
-        run: echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > app/debug.keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > app/debug.keystore; fi
 
       - name: Build APK debug (full flavor)
+        # Apple Music: JWT con scadenza (max 6 mesi), quindi sta nei Secrets non nelle Variables.
+        env:
+          APPLE_DEVELOPER_TOKEN: ${{ secrets.APPLE_DEVELOPER_TOKEN }}
+          LASTFM_SHARED_SECRET: ${{ secrets.LASTFM_SHARED_SECRET }}
         run: gradle assembleFullDebug --stacktrace
 
       - name: Carica l'APK come artifact
@@ -159,7 +163,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v4
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: platform-tools
       - name: Installa platform e build-tools
@@ -204,7 +208,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v4
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: platform-tools
       - name: Installa platform e build-tools
@@ -245,6 +249,8 @@ jobs:
     needs: [check, test, release-store, release-direct]
     if: ${{ needs.check.outputs.tag != '' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # the tag and the GitHub Releases
     outputs:
       tag: ${{ needs.check.outputs.tag }}
     steps:
@@ -272,17 +278,11 @@ jobs:
           cp "$(find direct -name app-fdroid-release.apk)" "builds/Trackhop-$tag-fdroid.apk"
           cp "$(find store -name app-appgallery-release.apk)" "builds/Trackhop-$tag-appgallery.apk"
           ls -l Trackhop-* builds
-      - name: GitHub Release
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ needs.check.outputs.tag }}
-          target_commitish: ${{ github.sha }}
-          files: |
-            Trackhop-*.apk
-            Trackhop-*.aab
-          generate_release_notes: true
+      # The prerelease of the other builds goes first. `check` decides from the tag v<version>, which only
+      # the main release below creates: if a step fails between the two, no tag exists and a re-run
+      # publishes again (the release is updated in place) instead of saying "nothing to publish".
       - name: Release of the other builds (F-Droid, Huawei)
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: builds-${{ needs.check.outputs.tag }}
           target_commitish: ${{ github.sha }}
@@ -294,6 +294,15 @@ jobs:
             - `-fdroid.apk`: what F-Droid publishes (no Google ML Kit, so no Gemini Nano).
             - `-appgallery.apk`: Huawei AppGallery (no Google services).
           files: builds/Trackhop-*.apk
+      - name: GitHub Release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          tag_name: ${{ needs.check.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          files: |
+            Trackhop-*.apk
+            Trackhop-*.aab
+          generate_release_notes: true
 
   play:
     # The new release's bundle to Google Play (play.yml). Skipped until PLAY_SERVICE_ACCOUNT_JSON exists.
@@ -341,6 +350,8 @@ jobs:
     # The new release's files checked by VirusTotal (virustotal.yml): the results go into its notes
     # and the README's badge. Skipped until the VT_API_KEY secret exists.
     needs: publish
+    permissions:
+      contents: write   # virustotal.yml writes the badges branch
     uses: ./.github/workflows/virustotal.yml
     with:
       tag: ${{ needs.publish.outputs.tag }}

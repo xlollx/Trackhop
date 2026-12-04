@@ -20,9 +20,24 @@ object NetRelay {
     /** The services whose public pages the relay reaches, and nothing else. */
     private val HOSTS = listOf("music.163.com", "qq.com", "anghami.com", "jiosaavn.com", "gaana.com", "tunefind.com", "tiktok.com")
     const val CHUNK = 200_000
+    /** The longest answer the relay reads, in bytes: a longer one is an error, never the Bridge out of memory. */
+    const val MAX_BYTES = 8_000_000L
+    /** Redirects followed, each one checked against the services before it is asked. */
+    const val MAX_REDIRECTS = 10
+    /** How long a long answer waits for its pieces, and how many wait at most (the oldest go first). */
+    const val PENDING_MS = 120_000L
+    const val MAX_PENDING = 4
 
-    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).withHook().build()
-    private val pending = ConcurrentHashMap<String, String>()
+    // Redirects are followed here, not by OkHttp: one that leaves the services is never asked,
+    // and Trackhop's headers never travel to it.
+    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS)
+        .followRedirects(false).followSslRedirects(false).withHook().build()
+
+    private class Held(val text: String, val at: Long)
+    private val pending = ConcurrentHashMap<String, Held>()
+
+    /** The long answers waiting for their pieces now (tests). */
+    internal val pendingCount: Int get() = pending.size
 
     fun allowed(url: String): Boolean {
         val host = runCatching { java.net.URI(url).host?.lowercase() }.getOrNull() ?: return false
@@ -36,33 +51,63 @@ object NetRelay {
         if (!allowed(url)) return Bundle().apply { putString("error", "not a host this relay reaches") }
         val method = extras?.getString("method") ?: "GET"
         val body = extras?.getString("body")?.toRequestBody(extras.getString("contentType")?.toMediaTypeOrNull())
-        val req = Request.Builder().url(url).apply {
+        var req = Request.Builder().url(url).apply {
             extras?.getStringArray("headers")?.forEach { h -> h.split('\n', limit = 2).takeIf { it.size == 2 }?.let { (k, v) -> header(k, v) } }
             method(method, body ?: if (method == "POST" || method == "PUT") ByteArray(0).toRequestBody(null) else null)
         }.build()
-        return http.newCall(req).execute().use { r ->
-            // A redirect that leaves the allowed services brings back only where it went, not the page.
-            val text = if (r.priorResponse == null || allowed(r.request.url.toString())) r.body?.string().orEmpty() else ""
-            Bundle().apply {
-                putInt("code", r.code)
-                putString("finalUrl", r.request.url.toString())
-                putStringArray("headers", r.headers.map { (k, v) -> "$k\n$v" }.toTypedArray())
-                putInt("length", text.length)
-                putString("chunk", text.take(CHUNK))
-                if (text.length > CHUNK) {
-                    val id = UUID.randomUUID().toString()
-                    pending[id] = text
-                    putString("id", id)
-                }
+        var hops = 0
+        while (true) {
+            val r = http.newCall(req).execute()
+            val next = if (r.isRedirect && hops < MAX_REDIRECTS) r.header("Location")?.let { req.url.resolve(it) } else null
+            if (next == null) return r.use { answer(it, req.url.toString(), read = true) }
+            // A redirect that leaves the allowed services brings back only where it went: not asked, nothing read.
+            if (!allowed(next.toString())) return r.use { answer(it, next.toString(), read = false) }
+            r.close()
+            req = follow(req, r.code, next)
+            hops++
+        }
+    }
+
+    /** The request a redirect ([code]) to [next] asks, as OkHttp would make it (303 and the like turn a POST into a GET). */
+    private fun follow(req: Request, code: Int, next: okhttp3.HttpUrl): Request = req.newBuilder().url(next).apply {
+        if (code != 307 && code != 308 && req.method != "GET" && req.method != "HEAD") {
+            method("GET", null); removeHeader("Content-Type"); removeHeader("Content-Length"); removeHeader("Transfer-Encoding")
+        }
+        if (next.host != req.url.host) removeHeader("Authorization")
+    }.build()
+
+    private fun answer(r: okhttp3.Response, finalUrl: String, read: Boolean): Bundle {
+        val text = if (!read) "" else r.body?.let { b ->
+            // Over the limit: an error, before a byte more is kept (a chunked answer has no length to check first).
+            if (b.source().request(MAX_BYTES + 1)) return Bundle().apply { putString("error", "the answer is too large for the relay (over ${MAX_BYTES / 1_000_000} MB)") }
+            b.string()
+        }.orEmpty()
+        return Bundle().apply {
+            putInt("code", r.code)
+            putString("finalUrl", finalUrl)
+            putStringArray("headers", r.headers.map { (k, v) -> "$k\n$v" }.toTypedArray())
+            putInt("length", text.length)
+            putString("chunk", text.take(CHUNK))
+            if (text.length > CHUNK) {
+                val now = System.currentTimeMillis()
+                // Pieces never asked for (Trackhop stopped, or was closed) are not kept for the life of the process.
+                pending.entries.removeIf { now - it.value.at > PENDING_MS }
+                while (pending.size >= MAX_PENDING) pending.entries.minByOrNull { it.value.at }?.let { pending.remove(it.key) } ?: break
+                val id = UUID.randomUUID().toString()
+                pending[id] = Held(text, now)
+                putString("id", id)
             }
         }
     }
 
     /** The piece of a long answer from [offset]; the answer is forgotten once its last piece is read. */
     fun chunk(id: String, offset: Int): Bundle {
-        val text = pending[id] ?: return Bundle().apply { putString("error", "no such answer") }
+        val held = pending[id]?.takeIf { System.currentTimeMillis() - it.at <= PENDING_MS }
+            ?: return Bundle().apply { pending.remove(id); putString("error", "no such answer") }
+        val text = held.text
         val end = minOf(text.length, offset + CHUNK)
-        if (end >= text.length) pending.remove(id)
+        // Forgotten once its last piece is read; each piece read gives the rest the full wait again.
+        if (end >= text.length) pending.remove(id) else pending[id] = Held(text, System.currentTimeMillis())
         return Bundle().apply { putString("chunk", text.substring(offset.coerceIn(0, text.length), end)) }
     }
 }

@@ -66,6 +66,25 @@ class UnchangedSourceSkipTest {
         assertEquals(3, reads)
     }
 
+    @Test fun aSkippedRunKeepsTheTracksToFixAndToSearchAgain() = runBlocking {
+        // Two songs the target does not have: "To fix" lists them after the whole run.
+        src.lists["p"]!! += Track("b", "Beta", listOf("Artist"), "", 200_000)
+        src.lists["p"]!! += Track("c", "Gamma", listOf("Artist"), "", 200_000)
+        env.store.upsertJob(job())
+        engine.run(job())
+        val listed = ToFix.items(env.store.data).map { it.track.id }.sorted()
+        assertEquals(listOf("b", "c"), listed)
+        // Unchanged, skipped (several times): still listed, and "Search again" still finds them.
+        repeat(3) { assertTrue(skipped(engine.run(env.store.job("j")!!, unattended = true))) }
+        assertEquals(listed, ToFix.items(env.store.data).map { it.track.id }.sorted())
+        assertEquals(listed, env.store.lastNotFound(env.store.job("j")!!).sorted())
+        // "Later" sets one aside, skipped runs or not.
+        ToFix.later(env.store, ToFix.items(env.store.data).first { it.track.id == "b" })
+        assertEquals(listOf("c"), ToFix.items(env.store.data).map { it.track.id })
+        // The skipped runs take each other's place in the history: one, not three.
+        assertEquals(2, env.store.data.reports.count { it.jobId == "j" })
+    }
+
     @Test fun aMirrorWithoutATargetVersionAlwaysReads() = runBlocking {
         env.store.upsertJob(job(mirror = true))
         engine.run(job(mirror = true))

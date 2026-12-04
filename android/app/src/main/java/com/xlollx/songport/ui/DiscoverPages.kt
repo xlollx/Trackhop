@@ -96,7 +96,6 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.brand
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.entries
-import com.xlollx.songport.providers.isConnected
 import com.xlollx.songport.providers.libraryEntries
 import com.xlollx.songport.providers.playlistInfo
 import com.xlollx.songport.providers.playlists
@@ -130,7 +129,7 @@ internal object LibraryReader {
 
     /** The connected music services (not the scrobblers, not files). */
     fun services(ctx: Context): List<MusicProvider> =
-        Providers.connectors().filter { it.requiresAuth && it.isConnected(ctx) && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING }
+        Connections.connected(ctx.env, Providers.connectors().filter { it.requiresAuth && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING })
 
     /** [onProgress] gets (playlists read, playlists to read). A playlist that cannot be read is skipped. */
     suspend fun read(ctx: Context, p: MusicProvider, onProgress: (Int, Int) -> Unit = { _, _ -> }): List<Track> {

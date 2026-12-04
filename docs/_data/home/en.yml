@@ -33,10 +33,10 @@ linux_alt: Get it for Linux
 linux_note: '.deb · or <a href="https://snapcraft.io/trackhop">Snap</a> · <a href="%DL%/Trackhop-Desktop-v%V%-linux.flatpak">Flatpak</a>'
 computer_more: 'On a Mac, allow it once in System Settings › Privacy & Security › Open Anyway (<a href="/guide/desktop#macos">why</a>) · <a href="#docker">All downloads</a>'
 docker_alt: Run it on Docker
-docker_note: 'Beta · ghcr.io or <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> · <a href="/guide/playlist-sync-nas">on a NAS</a>'
-azure_title: "Beta: runs in your own Azure subscription (about $5 a month)"
-azure_alt: Deploy on Azure (beta)
-azure_note: 'Beta · your own subscription, about &#36;5 a month · <a href="/guide/docker#on-azure-beta">details</a>'
+docker_note: 'ghcr.io or <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> · <a href="/guide/playlist-sync-nas">on a NAS</a>'
+azure_title: "Runs in your own Azure subscription (about $5 a month)"
+azure_alt: Deploy on Azure
+azure_note: 'Your own subscription, about &#36;5 a month · <a href="/guide/docker#on-azure">details</a>'
 server_more: 'A web page, scheduled syncs, an API · <a href="/guide/docker#several-people-on-one-server">One account each</a> for the whole household'
 umbrel_alt: 'Get it on Umbrel'
 umbrel_note: 'Our app store for umbrelOS'
@@ -44,10 +44,10 @@ caprover_alt: 'Get it on CapRover'
 caprover_note: 'In its One-Click Apps catalog'
 dokploy_alt: 'Get it on Dokploy'
 dokploy_note: 'In its templates'
-render_alt: 'Deploy on Render (beta)'
-render_note: 'Beta · billed to your Render account'
-railway_alt: 'Deploy on Railway (beta)'
-railway_note: 'Beta · billed to your Railway account'
+render_alt: 'Deploy on Render'
+render_note: 'Billed to your Render account'
+railway_alt: 'Deploy on Railway'
+railway_note: 'Billed to your Railway account'
 cloud_more: 'No server at home: Trackhop online in your own account, with an HTTPS address and scheduled syncs'
 virustotal: Every download checked on VirusTotal
 downloads: "{n} downloads"
@@ -106,7 +106,7 @@ why_rows:
   - [Personal servers, "Yes", Rarely]
   - [Source code, "Open, AGPL-3.0-only", Closed]
 also_title: Also on a computer or a NAS
-also_intro: "Want to try it without a phone, or keep syncs running on a machine that is always on? The same engine runs on your computer and on a server, with a web page to connect services and create syncs. Both are a <strong>beta</strong>: they work for everyday use but are still young, so keep a copy of your set-up and tell us what breaks."
+also_intro: "Want to try it without a phone, or keep syncs running on a machine that is always on? The same engine runs on your computer and on a server, with a web page to connect services and create syncs."
 desktop_intro: '<strong>Trackhop Desktop</strong> for Windows, macOS and Linux: install it like any program, no Docker or Java needed, no administrator rights. It sits next to the clock and runs scheduled syncs while the computer is on. Version %V% (<a href="https://github.com/xlollx/Trackhop/releases/tag/server-v%V%">what''s in it</a>).'
 dl_windows: Windows installer
 dl_windows_zip: Windows, no install (.zip)
@@ -120,11 +120,11 @@ pm_store: Windows, from the Microsoft Store
 pm_scoop: Windows, with Scoop
 pm_brew: macOS, with Homebrew
 desktop_links: '<a href="/guide/desktop">How to install it</a> · <a href="https://github.com/xlollx/Trackhop/releases?q=server-v&amp;expanded=true">All versions</a> · <a href="https://apps.microsoft.com/detail/9PFX74Q2XN9P">Microsoft Store</a> · For <a href="/guide/playlist-sync-windows">Windows</a>, <a href="/guide/playlist-sync-mac">Mac</a>, <a href="/guide/playlist-sync-linux">Linux</a>'
-docker_intro: "<strong>Docker</strong> <span class=\"stage\">beta</span>, for a home server, a NAS or a Raspberry Pi:"
+docker_intro: "<strong>Docker</strong>, for a home server, a NAS or a Raspberry Pi:"
 docker_password: choose-one
 docker_after: 'Then open <code>http://127.0.0.1:8080</code>. To update, pull the image and start the container again: your syncs stay in the volume. Settings, Docker Compose and what works there: <a href="/guide/docker"><strong>the Docker guide</strong></a>. Also on <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> as <code>xlollx/trackhop</code>. On a <a href="/guide/playlist-sync-nas">NAS (Synology, Unraid, TrueNAS)</a>, or <a href="/guide/self-hosted-playlist-sync">next to Navidrome, Jellyfin or Plex</a>. For the whole household, <a href="/guide/docker#several-people-on-one-server">one account each</a>: everyone signs in and has their own services and syncs.'
-azure_before: "<strong>On Azure</strong> <span class=\"stage\">beta</span>, no server at home:"
-azure_after: 'creates Trackhop in your own Azure subscription (Container Apps, HTTPS, data on Azure Files). Billed to your subscription: about &#36;5 a month in most regions when it sits idle between syncs, up to about &#36;15 if it is busy all the time (estimate from Azure''s list prices for Container Apps after its monthly free grant; storage costs cents). <a href="/guide/docker#on-azure-beta">More</a>.'
+azure_before: "<strong>On Azure</strong>, no server at home:"
+azure_after: 'creates Trackhop in your own Azure subscription (Container Apps, HTTPS, data on Azure Files). Billed to your subscription: about &#36;5 a month in most regions when it sits idle between syncs, up to about &#36;15 if it is busy all the time (estimate from Azure''s list prices for Container Apps after its monthly free grant; storage costs cents). <a href="/guide/docker#on-azure">More</a>.'
 both_have: "Both have the app's look, the review of tracks not found, File playlists in every format, and the app's Tools: export, full backups (also on a schedule), duplicates, unplayable tracks, AI playlists and your numbers."
 data_title: How Trackhop uses your data
 data1: "Trackhop connects to the music services you choose (Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, personal servers) with each service's own sign-in. It reads your playlists and their tracks, and, when you start or schedule a sync, creates playlists and adds or removes tracks in your own account. For YouTube Music through Google's API this means the YouTube Data API with the <code>youtube</code> permission, used only for your playlists and only on your device."

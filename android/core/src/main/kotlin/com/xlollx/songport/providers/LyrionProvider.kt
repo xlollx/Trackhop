@@ -206,8 +206,10 @@ class LyrionProvider(override val slot: String = "") : CredentialsProvider(), Pl
     }
 
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
-        // By position, as read from the playlist; from the last, so the earlier positions still hold.
-        tracks.mapNotNull { it.itemId?.toIntOrNull() }.distinct().sortedDescending().forEach { index ->
+        // By position, where each song is now (the playlist read again, EntryPositions); from the last,
+        // so the earlier positions still hold.
+        if (tracks.none { it.itemId?.toIntOrNull() != null }) return
+        EntryPositions.now(EntryPositions.ids(tracks(ctx, playlistId)), tracks).sortedDescending().forEach { index ->
             rpc(ctx, "playlists", "edit", "cmd:delete", "playlist_id:$playlistId", "index:$index")
         }
     }

@@ -91,6 +91,7 @@ internal fun Web.apiRadio(ex: HttpExchange, method: String, rest: List<String>, 
             val station = b.text("station") ?: return true.also { error(400, "\"station\" is needed: the station's name.") }
             val stream = b.text("stream")?.takeIf { it.startsWith("http://", true) || it.startsWith("https://", true) }
                 ?: return true.also { error(400, "\"stream\" is needed: the stream's address (http:// or https://), as GET /api/v1/radio/stations?q= gives it.") }
+            internalAddressProblem(stream)?.let { return true.also { _ -> error(403, it) } }
             val color = b.text("color")?.lowercase()?.takeUnless { it == "none" }
             if (color != null && com.xlollx.songport.data.AccountColors.hex(color) == null) return true.also { error(400, "\"color\" is one of ${com.xlollx.songport.data.AccountColors.ALL.joinToString(", ") { it.first }}.") }
             val before = env.store.data.settings

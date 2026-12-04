@@ -109,6 +109,7 @@ internal fun Web.radioCreate(r: Web.Req) {
     val back = "/syncs/radio?station=${q(station)}&stream=${q(stream)}&homepage=${q(r.form["homepage"].orEmpty())}" + (dst?.let { "&dst=${q(it.id)}" } ?: "") + (connector?.let { "&connector=${q(it)}" } ?: "")
     if (station.isEmpty() || !(stream.startsWith("http://") || stream.startsWith("https://"))) return redirect(r.ex, "/syncs/radio?err=${q("Pick a station.")}")
     if (dst == null || !dst.canWrite) return redirect(r.ex, "$back&err=${q("Pick where to save the songs.")}")
+    internalAddressProblem(stream)?.let { return redirect(r.ex, "$back&err=${q(it)}") }
     val (radio, problem) = radioWindow(r.form, RadioSource(station, stream, r.form["homepage"]?.trim()?.takeIf { it.isNotEmpty() }))
     if (radio == null) return redirect(r.ex, "$back&err=${q(problem!!)}")
     if (writesToSynology(dst) && r.form["synologyAck"] != "on") return redirect(r.ex, "$back&err=${q(env.text("synology_write_warning_body") + " " + env.text("synology_write_understand") + "?")}")
@@ -159,6 +160,7 @@ internal fun Web.radioConnectorAdd(r: Web.Req) {
         val station = r.form["station"].orEmpty().trim()
         val stream = r.form["stream"].orEmpty().trim()
         if (station.isEmpty() || !(stream.startsWith("http://", true) || stream.startsWith("https://", true))) return redirect(r.ex, "/connectors/station?err=${q("Pick a station.")}")
+        internalAddressProblem(stream)?.let { return redirect(r.ex, "/connectors/station?err=${q(it)}") }
         val color = r.form["color"]?.trim()?.lowercase()?.takeIf { com.xlollx.songport.data.AccountColors.hex(it) != null }
         var id = ""
         env.store.updateSettings { s ->

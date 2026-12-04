@@ -73,7 +73,7 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit) {
     ScreenBackHandler(onClose)
 
     // Come nell'editor: i connettori collegati, piu' "File" (sempre disponibile) come destinazione.
-    val connected = remember { Providers.connectors().filter { it.isConnected(ctx) } }
+    val connected = remember { Connections.connected(com.xlollx.songport.platform.AndroidEnv.of(ctx)) }
     val sources = connected.filter { it.requiresAuth }
     val targets = (connected + LocalFilesProvider).distinctBy { it.id }.filter { it.canWrite && it.canCreatePlaylists }
     var srcId by remember { mutableStateOf(sources.firstOrNull()?.id ?: "") }

@@ -18,10 +18,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalUriHandler
+import kotlinx.coroutines.launch
+import com.xlollx.songport.sync.AiArtists
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -38,6 +44,8 @@ import com.xlollx.songport.sync.Blocklist
 
 /** The field of the blocklist dialog, for tests. */
 const val BLOCKLIST_FIELD_TAG = "blocklist_field"
+/** The "Skip known AI artists" switch of the blocklist dialog, for tests. */
+const val AI_SKIP_SWITCH_TAG = "ai_skip_switch"
 
 /**
  * Settings › Blocklist: artists and songs Trackhop never adds anywhere (sync/Blocklist). Each line
@@ -47,6 +55,9 @@ const val BLOCKLIST_FIELD_TAG = "blocklist_field"
 @Composable
 fun BlocklistDialog(store: Store, entries: List<Blocklist.Entry>, onDismiss: () -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
+    val settings = store.state.collectAsState().value.settings
+    val scope = rememberCoroutineScope()
+    val uri = LocalUriHandler.current
     fun add() {
         val now = System.currentTimeMillis()
         val typed = text.lines().mapNotNull { Blocklist.parse(it, now) }
@@ -60,6 +71,28 @@ fun BlocklistDialog(store: Store, entries: List<Blocklist.Entry>, onDismiss: () 
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(stringResource(R.string.blocklist_desc), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // "Skip known AI artists" (sync/AiArtists): off until turned on; a community list, not a guarantee.
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.ai_skip_title), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                        Switch(checked = settings.skipAiArtists, modifier = Modifier.testTag(AI_SKIP_SWITCH_TAG), onCheckedChange = { on ->
+                            store.updateSettings { it.copy(skipAiArtists = on) }
+                            if (on) scope.launch { AiArtists.ensure(store) }
+                        })
+                    }
+                    Text(stringResource(R.string.ai_skip_note, AiArtists.current.size, AiArtists.current.updated), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton(onClick = { runCatching { uri.openUri(AiArtists.SOURCES_URL) } }) { Text(stringResource(R.string.ai_sources)) }
+                    if (settings.skipAiArtists && settings.aiNotAi.isNotEmpty()) {
+                        Text(stringResource(R.string.ai_not_ai_list), style = MaterialTheme.typography.labelLarge)
+                        settings.aiNotAi.forEach { k ->
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text(k, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                IconButton(onClick = { store.updateSettings { it.copy(aiNotAi = it.aiNotAi - k) } }) { Icon(Icons.Filled.Close, stringResource(R.string.blocklist_remove, k)) }
+                            }
+                        }
+                    }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 OutlinedTextField(
                     value = text, onValueChange = { text = it.take(Blocklist.MAX_NAME * 4) },
                     label = { Text(stringResource(R.string.blocklist_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true,

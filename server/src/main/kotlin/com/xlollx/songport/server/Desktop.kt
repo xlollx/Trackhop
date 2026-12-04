@@ -262,7 +262,8 @@ fun main(args: Array<String>) {
         tray?.let { t -> runCatching { SystemTray.getSystemTray().remove(t) } }
         exitProcess(0)
     }
-    val show = { window?.showLater() ?: DesktopApp.openBrowser(config.baseUrl) }
+    // Opened by this Trackhop: through /unlock, as the owner's browser (LocalOwner).
+    val show = { window?.showLater() ?: DesktopApp.openBrowser(LocalOwner.openUrl(config.baseUrl)) }
     // The Microsoft Store's package offers only the official connections, as the app's Play build does.
     val store = Autostart.storePackage(System.getProperty("jpackage.app-path").orEmpty())
     Updates.configure(
@@ -288,13 +289,13 @@ fun main(args: Array<String>) {
         if (w != null) {
             window = w
             val hasTray = w.installTray()
-            if ((!background || !hasTray) && !w.show()) DesktopApp.openBrowser(config.baseUrl)
+            if ((!background || !hasTray) && !w.show()) DesktopApp.openBrowser(LocalOwner.openUrl(config.baseUrl))
             w.run()
             return
         }
     }
     tray = installTray(config.baseUrl, quit)
-    if (!background || tray == null) DesktopApp.openBrowser(config.baseUrl)
+    if (!background || tray == null) DesktopApp.openBrowser(LocalOwner.openUrl(config.baseUrl))
 }
 
 /** The tray icon and its menu, or null where the desktop has no tray. */
@@ -303,7 +304,7 @@ private fun installTray(url: String, quit: () -> Unit): TrayIcon? {
     return runCatching {
         val image = DesktopApp::class.java.getResourceAsStream("/desktop/tray.png")!!.use { ImageIO.read(it) }
         val menu = PopupMenu()
-        menu.add(MenuItem("Open Trackhop").apply { addActionListener { DesktopApp.openBrowser(url) } })
+        menu.add(MenuItem("Open Trackhop").apply { addActionListener { DesktopApp.openBrowser(LocalOwner.openUrl(url)) } })
         if (Autostart.available) {
             menu.add(CheckboxMenuItem("Start with the computer", Autostart.enabled()).apply {
                 addItemListener { Autostart.set(state) }
@@ -318,7 +319,7 @@ private fun installTray(url: String, quit: () -> Unit): TrayIcon? {
         menu.add(MenuItem("Quit Trackhop").apply { addActionListener { quit() } })
         TrayIcon(image, "Trackhop", menu).apply {
             isImageAutoSize = true
-            addActionListener { DesktopApp.openBrowser(url) }
+            addActionListener { DesktopApp.openBrowser(LocalOwner.openUrl(url)) }
             SystemTray.getSystemTray().add(this)
         }
     }.onFailure { Log.add("desktop", "no tray icon: ${it.message}") }.getOrNull()

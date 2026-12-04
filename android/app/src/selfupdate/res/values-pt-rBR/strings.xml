@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The self-update of the full (GitHub) build only. -->
+<resources>
+    <string name="self_update_install">Instalar a atualização</string>
+    <string name="self_update_working">Baixando e verificando a atualização…</string>
+    <string name="self_update_permission">Na primeira vez, o Android pede que você permita ao Trackhop instalar apps: ative “Permitir desta fonte” e volte aqui. O Trackhop só instala as próprias atualizações, depois de verificar que são a versão do GitHub e têm a assinatura dele.</string>
+    <string name="self_update_allow">Abrir a configuração</string>
+    <string name="self_update_failed">Não foi possível baixar ou instalar a atualização. Tente mais tarde ou baixe pela página da versão.</string>
+    <string name="self_update_refused">Não instalada: o arquivo baixado não corresponde à versão ou não está assinado como este Trackhop. Nada foi alterado.</string>
+    <string name="self_update_page">Página da versão</string>
+    <string name="settings_update_auto">Instalar atualizações sozinho</string>
+    <string name="settings_update_auto_summary">Desligado até você ligar. Instala uma nova versão depois de 3 dias publicada, no Wi-Fi enquanto carrega, com o Trackhop fechado e nunca durante uma sincronização. A primeira atualização é instalada com Instalar.</string>
+    <string name="self_update_rotated">Esta versão é assinada com uma nova chave do Trackhop, por isso não é instalada daqui: instale-a uma vez pela página da versão.</string>
+    <string name="self_update_metered">Você está usando dados móveis: o download tem cerca de %1$d MB.</string>
+</resources>

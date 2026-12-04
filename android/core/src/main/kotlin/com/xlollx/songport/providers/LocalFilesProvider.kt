@@ -26,7 +26,17 @@ object LocalFilesProvider : MusicProvider {
     override val requiresAuth = false
 
     fun dir(ctx: Env): File = File(ctx.dataDir, "csv").apply { mkdirs() }
-    private fun file(ctx: Env, id: String) = File(dir(ctx), "$id.csv")
+    /**
+     * [id]'s file. An id is a file name in [dir]: one that leads anywhere else ("../x", "a/b", another
+     * user's part of a shared server) is refused, so no call reads, writes or deletes outside it.
+     */
+    private fun file(ctx: Env, id: String): File {
+        val folder = dir(ctx)
+        val f = File(folder, "$id.csv")
+        // A name the system cannot even resolve (Windows: a drive letter inside a path) is refused too.
+        if (runCatching { f.canonicalFile.parentFile == folder.canonicalFile }.getOrDefault(false).not()) throw com.xlollx.songport.model.ProviderException("$displayName: no playlist \"$id\" in the File folder")
+        return f
+    }
 
     /**
      * [f] with [text], swapped in whole: a sync reading the file meanwhile (a radio sync adds songs
@@ -87,8 +97,35 @@ object LocalFilesProvider : MusicProvider {
         }
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
+        if (playlistId == ALL_ID) return allTracks(ctx)
         val f = file(ctx, playlistId)
         return if (f.exists()) CsvCodec.parse(read(f)) else emptyList()
+    }
+
+    /**
+     * The source of "Copy stars for the whole library" (#102): every File playlist read as one list,
+     * never a file of its own (not listed, no version).
+     */
+    const val ALL_ID = "__all_files__"
+
+    /**
+     * Every song of every File playlist once, the newest file first ([ALL_ID]): an iTunes library
+     * imported whole, as its playlists, or both. A song in several files keeps the newest copy that
+     * has stars. Dated backups of other services' playlists are left out.
+     */
+    fun allTracks(ctx: Env): List<Track> {
+        val out = LinkedHashMap<String, Track>()
+        fun rated(t: Track) = t.rating > 0 || t.albumRating > 0 || t.computedRating > 0
+        dir(ctx).listFiles { f -> f.extension == "csv" && !STAMP_TAIL.containsMatchIn(f.nameWithoutExtension) }.orEmpty()
+            .sortedWith(compareByDescending<File> { it.lastModified() }.thenBy { it.name })
+            .forEach { f ->
+                val tracks = try { CsvCodec.parse(read(f)) } catch (e: java.io.IOException) { return@forEach }
+                for (t in tracks) {
+                    val had = out[t.id]
+                    if (had == null || (!rated(had) && rated(t))) out[t.id] = t
+                }
+            }
+        return out.values.toList()
     }
 
     /** The file's content, summed up (CRC-32 and length): a scheduled sync skips a file that did not change. */

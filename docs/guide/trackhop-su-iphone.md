@@ -49,7 +49,7 @@ decidere cosa viene dopo.
 
 - **Un server Trackhop**: [Trackhop su Docker](docker), su un NAS, un Raspberry Pi o un computer che
   resta acceso. Le sincronizzazioni girano lì, quindi vanno avanti anche con l'iPhone spento o bloccato.
-  Niente computer a casa? [Trackhop su Azure](docker#on-azure-beta) gira nel tuo abbonamento Azure,
+  Niente computer a casa? [Trackhop su Azure](docker#on-azure) gira nel tuo abbonamento Azure,
   sempre acceso, con un indirizzo `https://`.
 - **Il server raggiungibile dall'iPhone**: sulla stessa rete Wi-Fi di casa; da fuori, con una VPN come
   Tailscale o un [reverse proxy](docker#behind-a-reverse-proxy) con un indirizzo `https://`.

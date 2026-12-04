@@ -50,6 +50,55 @@ object Automation {
 
     fun enabled(ctx: Context): Boolean = Store.get(ctx).data.settings.automation
 
+    /**
+     * On our own launcher shortcuts (MainActivity.ACTION_RUN_SYNC): this install's [shortcutToken].
+     * MainActivity is exported (the launcher opens it), so any app can send it the same action; only
+     * the shortcuts we made carry the token.
+     */
+    const val EXTRA_TOKEN = "token"
+
+    /** A random value made once per install, never shown: what tells our shortcuts from another app's intent. */
+    @Synchronized
+    fun shortcutToken(ctx: Context): String {
+        val prefs = ctx.getSharedPreferences("automation", Context.MODE_PRIVATE)
+        prefs.getString("shortcut_token", null)?.takeIf { it.isNotEmpty() }?.let { return it }
+        val made = java.util.UUID.randomUUID().toString()
+        prefs.edit().putString("shortcut_token", made).commit()
+        return made
+    }
+
+    /**
+     * Whether a "run" sent to MainActivity runs at once: it is one of our shortcuts ([given] is this
+     * install's [mine]), or the user turned automation on (Tasker, Routines and the static "Sync all"
+     * shortcut, which cannot carry a token). Otherwise the app asks with a tap first.
+     */
+    /** A run asked of MainActivity, as a string (kept in the saved state while it waits for its tap). */
+    object Command {
+        const val ALL = "all"
+        const val SYNC = "sync:"
+        const val GROUP = "group:"
+
+        /** "Sync all", or the multi sync [group], or the sync [sync]; null when the intent names nothing. */
+        fun of(all: Boolean, sync: String?, group: String?): String? = when {
+            all -> ALL
+            !group.isNullOrBlank() -> GROUP + group
+            !sync.isNullOrBlank() -> SYNC + sync
+            else -> null
+        }
+
+        /** Whether what [cmd] names is still there (a shortcut can outlive its sync): nothing is asked for a sync that is gone. */
+        fun exists(data: com.xlollx.songport.data.StoreData, cmd: String): Boolean = when {
+            cmd == ALL -> true
+            cmd.startsWith(SYNC) -> data.jobs.any { it.id == cmd.removePrefix(SYNC) }
+            cmd.startsWith(GROUP) -> findGroup(data, cmd.removePrefix(GROUP)) != null
+            else -> false
+        }
+    }
+
+    fun runsWithoutAsking(given: String?, mine: String, automationOn: Boolean): Boolean =
+        automationOn || (!given.isNullOrEmpty() && mine.isNotEmpty() &&
+            java.security.MessageDigest.isEqual(given.toByteArray(), mine.toByteArray()))
+
     /** The sync named [key] (its name, case aside, or its id). */
     fun find(jobs: List<SyncJob>, key: String): SyncJob? {
         val k = key.trim()
@@ -138,7 +187,8 @@ object Automation {
                 .setLongLabel(ctx.getString(R.string.automation_shortcut_run, name).take(40))
                 .setIcon(IconCompat.createWithResource(ctx, R.drawable.ic_widget_play))
                 .setIntent(Intent(ctx, MainActivity::class.java).setAction(MainActivity.ACTION_RUN_SYNC)
-                    .putExtra(if (isGroup) EXTRA_GROUP else EXTRA_SYNC, id.removePrefix(if (isGroup) "run-group-" else "run-")))
+                    .putExtra(if (isGroup) EXTRA_GROUP else EXTRA_SYNC, id.removePrefix(if (isGroup) "run-group-" else "run-"))
+                    .putExtra(EXTRA_TOKEN, shortcutToken(ctx)))
                 .build()
         }
         ShortcutManagerCompat.setDynamicShortcuts(ctx, shortcuts)

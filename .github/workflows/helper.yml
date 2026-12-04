@@ -55,9 +55,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.branch }}
+          # The token is not left in .git/config, where the model's steps could read it: the Commit step
+          # passes it to the one push.
+          persist-credentials: false
       - name: Run
         if: inputs.mode != 'code'
         env:
@@ -112,6 +115,7 @@ jobs:
           MODE: ${{ inputs.mode }}
           OUT: ${{ inputs.out_path }}
           TASK_LINE: ${{ inputs.task }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name xlollx
           git config user.email 72248161+xlollx@users.noreply.github.com
@@ -120,4 +124,4 @@ jobs:
           if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
           case "$MODE" in translate) msg="Translations of the new strings (helper)";; code) msg="Helper: $(printf '%s' "$TASK_LINE" | head -c 60)";; *) msg="Helper answer";; esac
           git commit -q -m "$msg"
-          git push -q origin "HEAD:$BRANCH"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:$BRANCH"

@@ -218,7 +218,7 @@ private fun UpdateRow(a: UpdateState.Available) {
             )
         }
         FilledTonalButton(onClick = { AppUpdates.open(ctx) }) {
-            Text(stringResource(if (a.versionName != null) R.string.bell_update_download else R.string.bell_update_update))
+            Text(stringResource(if (a.versionName != null && !AppUpdates.selfInstall) R.string.bell_update_download else R.string.bell_update_update))
         }
     }
 }

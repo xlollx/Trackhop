@@ -25,7 +25,7 @@ caproverOneClickApp:
           validRegex: /.{8,}/
     instructions:
         start: |-
-            Trackhop keeps your playlists in sync between music services (Spotify, YouTube Music, TIDAL, Navidrome, Jellyfin, Plex, Last.fm and more), one way or both ways, on a schedule. Beta: keep a copy of the data volume.
+            Trackhop keeps your playlists in sync between music services (Spotify, YouTube Music, TIDAL, Navidrome, Jellyfin, Plex, Last.fm and more), one way or both ways, on a schedule. Keep a copy of the data volume.
         end: |-
             Before signing in, turn on HTTPS: Apps › $$cap_appname › HTTP Settings › Enable HTTPS, then tick Force HTTPS and save. The password then never travels in clear.
             Trackhop is at https://$$cap_appname.$$cap_root_domain (any user name, the password you chose). Service sign-ins come back to that address (SONGPORT_URL); change it if you give the app another domain.

@@ -46,7 +46,7 @@ If an iPhone app would make a difference for you, say so in an
 
 - **A Trackhop server**: [Trackhop on Docker](docker), on a NAS, a Raspberry Pi or a computer that
   stays on. The syncs run there, so they keep going with the iPhone off or locked.
-  No computer at home? [Trackhop on Azure](docker#on-azure-beta) runs in your own Azure subscription,
+  No computer at home? [Trackhop on Azure](docker#on-azure) runs in your own Azure subscription,
   always on, with an `https://` address.
 - **The server within reach of the iPhone**: on the same Wi-Fi at home; from outside, through a VPN
   such as Tailscale or a [reverse proxy](docker#behind-a-reverse-proxy) with an `https://` address.

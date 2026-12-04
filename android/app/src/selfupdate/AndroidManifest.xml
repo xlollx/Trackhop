@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The full (GitHub) build only, never fdroid or the stores: Trackhop installs its own verified update. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Android 12+: once Trackhop installed itself, later updates need no tap. -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <application>
+        <activity
+            android:name="com.xlollx.songport.update.SelfUpdateActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Songport" />
+        <receiver
+            android:name="com.xlollx.songport.update.SelfUpdateReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

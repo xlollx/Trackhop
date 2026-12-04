@@ -497,7 +497,11 @@ internal fun ToolTrackRow(t: com.xlollx.songport.model.Track, serviceId: String?
     Box {
     Row(
         modifier.fillMaxWidth().heightIn(min = 52.dp)
-            .then(if (snackbar != null) Modifier.combinedClickable(onClick = {}, onLongClick = { menu = true }) else Modifier)
+            .then(if (snackbar != null) Modifier.combinedClickable(
+                // A tap opens the blacklist menu too, with its name: the long press alone was found by no one (and by no screen reader).
+                onClickLabel = stringResource(R.string.blacklist_menu), onLongClickLabel = stringResource(R.string.blacklist_menu),
+                onClick = { menu = true }, onLongClick = { menu = true },
+            ) else Modifier)
             // The bounds in the window are clipped by the scrolling parents: not empty = on screen.
             .then(if (seen) Modifier else Modifier.onGloballyPositioned { if (!it.boundsInWindow().isEmpty) seen = true }),
         verticalAlignment = Alignment.CenterVertically,

@@ -14,6 +14,7 @@ description (architecture, matching, services and their limits) stays in the
 **Using the app**
 - [Getting started](getting-started): install, connect a service, the first sync.
 - [Which Trackhop?](versions): the GitHub/F-Droid and store builds, connector plugins, the community.
+- [Spotify and more on the Google Play version](google-play-version): the quick sign-ins in three steps, or the GitHub version with everything inside.
 - [Shared links](shared-links): a friend's Spotify link into your YouTube Music, Navidrome or Jellyfin playlist.
 - [SoundCloud](soundcloud): a public SoundCloud set or likes page as the source of a sync, no account needed, or your own account.
 - [iBroadcast](ibroadcast): read and write your iBroadcast playlists through its official API, with your own free app (preview).
@@ -33,7 +34,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Cards](cards): "how compatible are we?" between two playlists, and the playlist poster with a QR code.
 - [Unplayable tracks](unplayable-tracks): the greyed-out tracks in your playlists, and how Trackhop replaces them.
 - [Trackhop Desktop (Windows, macOS, Linux)](desktop): the engine as a program on your computer, no Docker needed.
-- [Trackhop on a server (Docker, beta)](docker): works for everyday use, still young. Scheduled syncs on a home server or a NAS, with a web page.
+- [Trackhop on a server (Docker)](docker). Scheduled syncs on a home server or a NAS, with a web page.
 - [Trackhop on iPhone and iPad](iphone): no App Store app; your own Trackhop server on the home screen, like an app ([Italiano](trackhop-su-iphone)).
 - [The trackhop command](cli): run syncs, read their results, add and remove tracks from a terminal or a script, with Desktop or Docker.
 - [Recipes: scripts for common jobs](api-recipes): ready-to-copy bash and PowerShell for the API and the command (run every sync, star ratings on many syncs, saved matches, the Wanted list for Lidarr, backups).

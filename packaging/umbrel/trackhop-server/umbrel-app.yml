@@ -7,7 +7,7 @@ category: media
 version: "2.1.2"
 port: 8642
 description: >-
-  Beta. Trackhop keeps your playlists in sync between music services (Spotify, YouTube Music,
+  Trackhop keeps your playlists in sync between music services (Spotify, YouTube Music,
   TIDAL, Navidrome, Jellyfin, Plex, Last.fm and more), one way or both ways, on a schedule, from a
   web page on your Umbrel. The same engine as the Trackhop Android app and Desktop.
 
