@@ -157,7 +157,7 @@ object WhatsNew {
                     Item(Icons.Filled.Sync, JobColor.BLUE, R.string.whats_new_23_chips_title, R.string.whats_new_23_chips_body),
                     // Only where Trackhop installs its own updates: the GitHub build, not stores or F-Droid.
                     Item(Icons.Filled.SystemUpdate, JobColor.YELLOW, R.string.whats_new_23_selfupdate_title, R.string.whats_new_23_selfupdate_body,
-                        shown = { c -> com.xlollx.songport.update.SelfUpdate.supported && com.xlollx.songport.update.AppUpdates.configurable && !com.xlollx.songport.update.AppUpdates.handledElsewhere(c) }),
+                        shown = { c -> com.xlollx.songport.update.AppUpdates.selfInstall && com.xlollx.songport.update.AppUpdates.configurable && !com.xlollx.songport.update.AppUpdates.handledElsewhere(c) }),
                 ),
             ),
             // 2.2: the service chooser, better matching (guests, versions, editions, Chinese scripts), reruns that skip
