@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -301,5 +302,36 @@ fun ThemedScaffold(
         containerColor = if (textured) Color.Transparent else MaterialTheme.colorScheme.background,
         contentWindowInsets = contentWindowInsets,
         content = content,
+    )
+}
+
+/**
+ * "New sync", floating over the list in the style's own fill: Vinyl's black pill (gold in dark),
+ * Classic's blue, Satin's graphite knob, Walnut's wood, Default's tonal accent. Extended at the
+ * list's top, a round "+" while it scrolls; named by its icon for TalkBack either way.
+ */
+@Composable
+fun ThemedNewSyncButton(expanded: Boolean, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val look = LocalThemeLook.current
+    val cs = MaterialTheme.colorScheme
+    val wood = themeWoodBrush()
+    val (brush, ink) = when {
+        wood != null -> wood to (onWood() ?: cs.onPrimary)
+        look.spec.cardDeco == CardDeco.SATIN -> themeKnob()!!.let { it.first to it.second }
+        look.spec.cardDeco == CardDeco.RECORD -> (look.tokens.action ?: androidx.compose.ui.graphics.SolidColor(cs.primary)) to (look.tokens.onAction ?: cs.onPrimary)
+        look.spec.cardDeco == CardDeco.TILE -> androidx.compose.ui.graphics.SolidColor(cs.primary) to cs.onPrimary
+        else -> null to cs.onPrimaryContainer
+    }
+    androidx.compose.material3.ExtendedFloatingActionButton(
+        expanded = expanded,
+        onClick = onClick,
+        // The fill drawn under a clear button, with its own shadow (a shadow under a clear surface shows through as a frame).
+        modifier = if (brush != null) modifier.shadow(6.dp, CircleShape).clip(CircleShape).background(brush) else modifier,
+        shape = CircleShape,
+        containerColor = if (brush != null) Color.Transparent else cs.primaryContainer,
+        contentColor = ink,
+        elevation = if (brush != null) androidx.compose.material3.FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp) else androidx.compose.material3.FloatingActionButtonDefaults.elevation(),
+        icon = { Icon(androidx.compose.material.icons.Icons.Filled.Add, contentDescription = label) },
+        text = { androidx.compose.material3.Text(label) },
     )
 }

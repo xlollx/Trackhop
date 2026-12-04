@@ -67,6 +67,12 @@ class ThemeStylesFlowTest : FlowTest() {
             settings { it.copy(cardSize = "large") }
             waitText("Road Trip")
             shot(style, mode, "syncs-large")
+            // The minimal view: tiles in a grid.
+            settings { it.copy(minimalSyncs = true) }
+            waitText("Gym 2026")
+            shot(style, mode, "minimal")
+            settings { it.copy(minimalSyncs = false) }
+            waitText("Road Trip")
             // A bottom sheet: New sync's choice.
             click(s(R.string.new_sync))
             compose.waitForIdle()

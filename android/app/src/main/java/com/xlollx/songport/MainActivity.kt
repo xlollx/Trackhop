@@ -1109,6 +1109,23 @@ private fun MainScreen(
     val barScroll = androidx.compose.material3.TopAppBarDefaults.enterAlwaysScrollBehavior()
     val barSlides = layout.short && tab == MainActivity.TAB_SYNCS
     androidx.compose.runtime.LaunchedEffect(barSlides) { if (!barSlides) barScroll.state.heightOffset = 0f }
+    // The sync list's search: behind a magnifier on its status line, or in the bar's one row on a low window.
+    val searchField: @Composable (Modifier) -> Unit = { m ->
+        // As many as the list shows as syncs (a multi sync once), the number of its "1 of N syncs" line.
+        val listed = androidx.compose.runtime.remember(data) { com.xlollx.songport.ui.NwayUi.listedSyncs(data).size }
+        com.xlollx.songport.ui.SyncSearchField(syncFilter.value, listed, m.widthIn(max = 520.dp).fillMaxWidth()) { f ->
+            // The preview code (see PreviewCode) turns the 1.18 preview on and is not kept as a search.
+            if (!BuildConfig.V2 && com.xlollx.songport.PreviewCode.matches(f.query)) {
+                store.updateSettings { it.copy(preview2 = true) }
+                android.widget.Toast.makeText(ctx, ctx.getString(R.string.settings_preview2) + " ✓", android.widget.Toast.LENGTH_SHORT).show()
+                syncFilter.value = f.copy(query = "")
+            } else syncFilter.value = f
+        }
+    }
+    // "Sync all", put in the header by the sync list (it knows what runs).
+    val syncsHeaderAction = remember { androidx.compose.runtime.mutableStateOf<(@Composable () -> Unit)?>(null) }
+    // Whether the sync list is at its top: "New sync" is extended there, round while it scrolls.
+    val syncsAtTop = remember { androidx.compose.runtime.mutableStateOf(true) }
     Scaffold(
         modifier = Modifier.weight(1f).then(if (barSlides) Modifier.nestedScroll(barScroll.nestedScrollConnection) else Modifier),
         topBar = {
@@ -1119,21 +1136,9 @@ private fun MainScreen(
                 // Syncs: the mark, then the search of the list from one sync on (it used to wait for five; also while
                 // the crowded-schedule card's "Show them" is on, as the chips), in the width the buttons leave.
                 val finder = onSyncs && data.syncs.isNotEmpty()
-                // The search of the list. In a tall window it has a row of its own under the large "Syncs" title
-                // (the previews' header); on a low one (a phone on its side) it stays beside the mark, in one row.
+                // A tall window: the previews' header, the large "Syncs" title with Sync all, the bell and the cup; the search
+                // is on the status line under it. A low one (a phone on its side): the mark, the search, the buttons, in one row.
                 val largeHeader = onSyncs && !layout.short
-                val searchField: @Composable (Modifier) -> Unit = { m ->
-                    // As many as the list shows as syncs (a multi sync once), the number of its "1 of N syncs" line.
-                    val listed = androidx.compose.runtime.remember(data) { com.xlollx.songport.ui.NwayUi.listedSyncs(data).size }
-                    com.xlollx.songport.ui.SyncSearchField(syncFilter.value, listed, m.widthIn(max = 520.dp).fillMaxWidth()) { f ->
-                        // The preview code (see PreviewCode) turns the 1.18 preview on and is not kept as a search.
-                        if (!BuildConfig.V2 && com.xlollx.songport.PreviewCode.matches(f.query)) {
-                            store.updateSettings { it.copy(preview2 = true) }
-                            android.widget.Toast.makeText(ctx, ctx.getString(R.string.settings_preview2) + " ✓", android.widget.Toast.LENGTH_SHORT).show()
-                            syncFilter.value = f.copy(query = "")
-                        } else syncFilter.value = f
-                    }
-                }
                 Column {
                 AppTopBar(
                     if (onSyncs && !largeHeader) "" else stringResource(label), scrollBehavior = if (barSlides) barScroll else null, large = true,
@@ -1145,6 +1150,7 @@ private fun MainScreen(
                     // What the parts of a sync card and of an account card mean: one "?" for each list.
                     when (tab) {
                         MainActivity.TAB_SYNCS -> {
+                            syncsHeaderAction.value?.let { Box(Modifier.padding(end = 4.dp)) { it() } }
                             // Round buttons, 48dp each at any width and font size: the bell (the notices, and the update's
                             // arrow on it whenever there is one: 2.2), then the cup. The cards' "?" lives beside Sync all, in the list (owner, 12/11).
                             com.xlollx.songport.ui.NotificationBell { targetRequests.value = it }
@@ -1159,7 +1165,6 @@ private fun MainScreen(
                         }
                     }
                 }
-                if (largeHeader && finder) Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 4.dp)) { searchField(Modifier) }
                 }
             }
         },
@@ -1177,13 +1182,11 @@ private fun MainScreen(
         floatingActionButton = {
             // With the rail the action heads the rail instead.
             if (!layout.rail) when (tab) {
-                MainActivity.TAB_SYNCS -> if (syncSelection.value.isEmpty() && !syncSelecting.value) ExtendedFloatingActionButton(
+                // In the style's fill; extended at the list's top, a round "+" while it scrolls.
+                MainActivity.TAB_SYNCS -> if (syncSelection.value.isEmpty() && !syncSelecting.value) com.xlollx.songport.ui.ThemedNewSyncButton(
+                    expanded = syncsAtTop.value, label = stringResource(R.string.new_sync),
                     modifier = Modifier.tourTarget(com.xlollx.songport.ui.TourTarget.NEW_SYNC),
-                    onClick = { startNewSync(ask = true) },
-                    // The extended button clears its text from the semantics: the icon names it for TalkBack.
-                    icon = { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.new_sync)) },
-                    text = { Text(stringResource(R.string.new_sync)) },
-                )
+                ) { startNewSync(ask = true) }
                 MainActivity.TAB_ACCOUNTS -> ExtendedFloatingActionButton(
                     onClick = { addConnector = true },
                     icon = { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.connector_add)) },
@@ -1261,6 +1264,10 @@ private fun MainScreen(
                     selectModeState = syncSelecting,
                     onMessage = { msg -> snackScope.launch { snackbar.currentSnackbarData?.dismiss(); snackbar.showSnackbar(msg) } },
                     onOpenGroup = { nwayOpen = it },
+                    headerAction = syncsHeaderAction,
+                    atTop = syncsAtTop,
+                    searchField = if (data.syncs.isNotEmpty()) searchField else null,
+                    searchInBar = layout.short,
                 )
                 MainActivity.TAB_ACCOUNTS -> AccountsScreen(snackbar, addConnector, { addConnector = it }, { wizardFor = it }, onManageFiles = { filesOpen = true }, onSendTo = sendToService,
                     onFilesInTools = { filesAsked = it; tab = MainActivity.TAB_TOOLS },

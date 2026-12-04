@@ -1,5 +1,9 @@
 package com.xlollx.songport.ui
 
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import com.xlollx.songport.shared.NwayHistory
@@ -259,6 +263,14 @@ fun SyncsScreen(
     selectModeState: androidx.compose.runtime.MutableState<Boolean> = rememberSaveable { mutableStateOf(false) },
     /** What a change to several syncs has to say (done, or what went wrong): the caller's snackbar. */
     onMessage: (String) -> Unit = {},
+    /** The header's "Sync all" (the previews' header): this screen puts its pill there, beside the bell and the cup. */
+    headerAction: androidx.compose.runtime.MutableState<(@Composable () -> Unit)?>? = null,
+    /** The search field (the caller keeps what is typed): behind a magnifier on the status line, unless [searchInBar]. */
+    searchField: (@Composable (Modifier) -> Unit)? = null,
+    /** A low window (a phone on its side): the field is in the bar's one row already. */
+    searchInBar: Boolean = false,
+    /** Set while the list is at its top (the caller's "New sync" is extended there). */
+    atTop: androidx.compose.runtime.MutableState<Boolean>? = null,
     /** The caller's snackbar, for the notice of a damaged state drawn above the empty list. */
     snackbar: androidx.compose.material3.SnackbarHostState? = null,
 ) {
@@ -461,7 +473,8 @@ fun SyncsScreen(
     // Cards or tiles: its button is at the end of the row of the pill.
     val viewToggle = data.syncs.size >= 2 || minimal
     // The row under the header: the pill (two syncs or more), the filter chips, the cards-or-tiles button.
-    val runAllRow = data.syncs.isNotEmpty() || finder || viewToggle
+    // The pill lives in the header now: the only row under the status line is the selection's while selecting.
+    val runAllRow = selecting
     val filterLine = finder && effective.isActive
     // The pill's place in the list: right after the status line (the first item, still keyed "hero").
     val runAllIndex = 1
@@ -471,6 +484,7 @@ fun SyncsScreen(
     val collectionCards = if (effective.isActive) emptyList() else collections
     val firstCardUnfiltered = (if (runAllRow) 2 else 1) + (if (support != null || nudge) 1 else 0) + collectionCards.size
     var pillHeight by remember { mutableIntStateOf(0) }
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
     // Pinned once the list has scrolled past its place: the cards are then passing beneath it.
     val pillPinned by remember(runAllIndex) {
         derivedStateOf { listState.firstVisibleItemIndex > runAllIndex || (listState.firstVisibleItemIndex == runAllIndex && listState.firstVisibleItemScrollOffset > 0) }
@@ -500,6 +514,33 @@ fun SyncsScreen(
         val crowd = remember(data.syncs, crowdSeen) { com.xlollx.songport.sync.Timing.crowded(data.syncs, sensitive = ::spreads)?.takeIf { !crowdDismissed(it, crowdSeen) } }
         var spreading by remember { mutableStateOf<com.xlollx.songport.sync.Timing.Crowd?>(null) }
         spreading?.let { c -> SpreadDialog(data.syncs, c) { spreading = null } }
+        // "Sync all" in the header, beside the bell and the cup (two syncs or more). While syncs run it says how many,
+        // and a tap brings the first running card into view; every one paused, a tap resumes them.
+        val headerTally = SyncState.tally(running.keys, pausedSet, parkedSet, stoppingSet)
+        val onPill: () -> Unit = {
+            val firstCardNoFilter = firstCardUnfiltered + (if (crowd != null) 1 else 0)
+            val firstCard = firstCardNoFilter + (if (filterLine) 1 else 0)
+            val firstShown = shown.indexOfFirst { running.containsKey(it.id) }
+            val firstAll = data.syncs.indexOfFirst { running.containsKey(it.id) }
+            when {
+                headerTally.allPaused -> running.keys.forEach { SyncState.resume(it) }
+                firstShown >= 0 -> scope.launch { listState.animateScrollToItem(firstCard + firstShown) }
+                // Running, but hidden by the filter: show every card again, then go to it.
+                firstAll >= 0 -> {
+                    filter = SyncFilter()
+                    scope.launch {
+                        withTimeoutOrNull(1000) { snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it > firstCardNoFilter + firstAll } }
+                        listState.animateScrollToItem(firstCardNoFilter + firstAll)
+                    }
+                }
+                else -> onRunAll()
+            }
+        }
+        val pill: (@Composable () -> Unit)? = if (data.syncs.size >= 2 && !selecting) ({ HeaderSyncAll(headerTally, onPill) }) else null
+        SideEffect { headerAction?.value = pill }
+        val listAtTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
+        SideEffect { atTop?.value = listAtTop }
+        DisposableEffect(headerAction) { onDispose { headerAction?.value = null } }
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
         // Measured here, the rail, the cutout and the system's bars already left out.
         val columns = if (minimal) WindowLayout.tileColumns(maxWidth.value.toInt())
@@ -514,7 +555,8 @@ fun SyncsScreen(
             // The last card clears the bar and the floating button, and the keyboard while a search is typed.
             contentPadding = PaddingValues(
                 start = 16.dp, end = 16.dp, top = 0.dp,
-                bottom = maxOf(100.dp + LocalBottomBarInset.current, WindowInsets.ime.asPaddingValues().calculateBottomPadding() + 16.dp),
+                // The floating "New sync" (56dp, 16dp over the bar) and a gap: the last card's ⋮ and state stay clear of it.
+                bottom = maxOf(104.dp + LocalBottomBarInset.current, WindowInsets.ime.asPaddingValues().calculateBottomPadding() + 16.dp),
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -536,14 +578,46 @@ fun SyncsScreen(
                 val summary = remember(data.syncs, data.reports, runningIds, tally, changed, standsFor) { SyncSummary.of(data.syncs, data.reports, tally, runningIds, changed, standsFor) }
                 // On already (alone): a second tap takes it off again.
                 val summaryShown = summary.filter.isNotEmpty() && filter == SyncFilter(statuses = summary.filter)
+                // When the next sync runs by itself, for the subtitle ("4 syncs · next run 19:00").
+                val nextAt = remember(data.syncs, runningIds) {
+                    val now = System.currentTimeMillis()
+                    data.syncs.filter { it.enabled && it.id !in runningIds }.mapNotNull { com.xlollx.songport.sync.Timing.nextRun(it, now) }.filter { it > now }.minOrNull()
+                }
+                val counts = remember(data.syncs, data.reports, runningIds, standsFor) { SyncFilter.counts(data.syncs, data.reports, runningIds, standsFor) }
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // Groups alone, no sync of its own to count.
-                    if (n > 0) SyncStatusStrip(
-                        summary, n, lastRun, shown = summaryShown,
-                        onShow = { filter = if (summaryShown) SyncFilter() else SyncFilter(statuses = summary.filter) },
-                        onStats = if (anyRun) onStats else null,
-                        offline = !rememberOnline(),
-                    )
+                    // Groups alone, no sync of its own to count. The line, then the magnifier and the list's menu
+                    // (what the cards show, select syncs, cards or tiles), as the previews' subtitle row.
+                    if (n > 0) Row(verticalAlignment = Alignment.CenterVertically) {
+                        SyncStatusStrip(
+                            summary, n, lastRun, shown = summaryShown,
+                            onShow = { filter = if (summaryShown) SyncFilter() else SyncFilter(statuses = summary.filter) },
+                            onStats = if (anyRun) onStats else null,
+                            offline = !rememberOnline(),
+                            next = nextAt?.let { nextRunShort(ctx, it) },
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (searchField != null && !searchInBar) IconButton(onClick = { searchOpen = !searchOpen }, modifier = Modifier.testTag(SYNC_SEARCH_OPEN_TAG)) {
+                            Icon(Icons.Filled.Search, stringResource(R.string.syncs_find_hint), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        SyncsListMenu(
+                            canSelect = tickable.size >= 2, viewToggle = viewToggle, minimal = minimal,
+                            onSelect = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); selectMode = true },
+                            onToggleView = { Store.get(ctx).updateSettings { it.copy(minimalSyncs = !minimal) } },
+                        )
+                    }
+                    if (searchField != null && !searchInBar && (searchOpen || filter.query.isNotEmpty())) searchField(Modifier.fillMaxWidth())
+                    // The chips right under the subtitle: All, then each status with its count, the services, the labels and the tags.
+                    if (chipsShown) Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag(SYNC_CHIPS_ROW_TAG),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        androidx.compose.material3.FilterChip(
+                            selected = !effective.isActive, onClick = { filter = SyncFilter() }, shape = CircleShape, colors = themedChipColors(),
+                            label = { Text(stringResource(R.string.filter_all) + " · " + n, maxLines = 1) },
+                            leadingIcon = if (!effective.isActive) ({ Icon(Icons.Filled.Check, null, Modifier.size(androidx.compose.material3.FilterChipDefaults.IconSize)) }) else null,
+                        )
+                        SyncFinderChips(data.syncs, effective, counts, data.settings.labels, standsFor) { filter = it }
+                    }
                     if (single != null && n < IDEAS_STRIP_MAX_SYNCS && !stripHidden) {
                         ServiceIdeasStrip(single, onDismiss = { ServiceIdeas.dismissStrip(ctx); stripHidden = true }, onIdea = onIdea)
                     }
@@ -563,53 +637,7 @@ fun SyncsScreen(
                     selected.size, SyncSelection.allShown(selected, tickable), onClose = endSelection,
                     onToggleShown = { selected = SyncSelection.toggleShown(selected, tickable) },
                     modifier = Modifier.onSizeChanged { pillHeight = it.height },
-                ) else {
-                val firstCardNoFilter = firstCardUnfiltered + (if (crowd != null) 1 else 0)
-                val firstCard = firstCardNoFilter + (if (filterLine) 1 else 0)
-                // A card brought into view lands just under the pinned pill, not beneath it.
-                val tally = SyncState.tally(running.keys, pausedSet, parkedSet, stoppingSet)
-                val counts = remember(data.syncs, data.reports, runningIds, standsFor) { SyncFilter.counts(data.syncs, data.reports, runningIds, standsFor) }
-                RunAllRow(
-                    tally.takeIf { data.syncs.size >= 2 }, pinned = pillPinned, onPillHeight = { pillHeight = it },
-                    chips = if (chipsShown) ({ SyncFinderChips(data.syncs, effective, counts, data.settings.labels, standsFor) { filter = it } }) else null,
-                    // Select syncs (2.1.1): selecting starts here with none ticked, in both views, without a menu.
-                    // Then cards or tiles, at a tap; remembered (also in Settings).
-                    trailing = if (viewToggle || tickable.size >= 2) ({
-                        Row {
-                            // From two syncs on: with one there is nothing to change "at once".
-                            if (tickable.size >= 2) IconButton(onClick = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); selectMode = true }, modifier = Modifier.testTag(SELECT_SYNCS_TAG)) {
-                                Icon(Icons.Outlined.CheckCircle, stringResource(R.string.bulk_select_syncs), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            if (viewToggle) IconButton(onClick = { Store.get(ctx).updateSettings { it.copy(minimalSyncs = !minimal) } }) {
-                                Icon(
-                                    if (minimal) Icons.Filled.ViewAgenda else Icons.Filled.GridView,
-                                    stringResource(if (minimal) R.string.syncs_view_cards else R.string.syncs_view_tiles), tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }) else null,
-                ) {
-                    // Every running sync paused: the pill is the way to resume them all.
-                    if (tally.allPaused) {
-                        running.keys.forEach { SyncState.resume(it) }
-                        return@RunAllRow
-                    }
-                    val firstShown = shown.indexOfFirst { running.containsKey(it.id) }
-                    val firstAll = data.syncs.indexOfFirst { running.containsKey(it.id) }
-                    when {
-                        firstShown >= 0 -> scope.launch { listState.animateScrollToItem(firstCard + firstShown, -pillHeight) }
-                        // Running, but hidden by the filter: show every card again, then go to it.
-                        firstAll >= 0 -> {
-                            filter = SyncFilter()
-                            scope.launch {
-                                withTimeoutOrNull(1000) { snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it > firstCardNoFilter + firstAll } }
-                                listState.animateScrollToItem(firstCardNoFilter + firstAll, -pillHeight)
-                            }
-                        }
-                        else -> onRunAll()
-                    }
-                }
-                }
+                ) else Unit
             }
             // With a filter on: how many cards are shown, and a way to clear it all. Under the row, with the list.
             if (filterLine) item(key = "filterline", span = wholeRow) { SyncFinderSummary(listedCount, shown.size) { filter = SyncFilter() } }
@@ -1461,9 +1489,8 @@ private fun JobCard(
                         }
                         Text(title, style = nameStyle, maxLines = 1, modifier = Modifier.cardMarquee())
                     }
-                    // A small card: the state right under the name, as one line.
-                    if (small && !statusOnLogos) stateLine(Modifier)
-                    else Text(
+                    // The route under the name (on a small card too), then on a small card its state, in the sync's colour.
+                    Text(
                         // A multi sync: its source, then every service it reaches.
                         if (group != null) (group.members.firstOrNull()?.let { nwayMember(it) } ?: "") + "  →  " + group.members.drop(1).map { nwayMember(it) }.joinToString(", ") else
                         // A radio sync's source is its station, not the File playlist that keeps what it heard.
@@ -1475,6 +1502,7 @@ private fun JobCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1, modifier = Modifier.cardMarquee(),
                     )
+                    if (small && !statusOnLogos) stateLine(Modifier)
                     // Its label's name and its tags: what the search and the filters go by. Not on a small card.
                     val groups = remember(job.label, job.tags, data.settings.labels) {
                         (listOf(com.xlollx.songport.sync.Labels.name(job, data.settings.labels)) + job.tags.map { tagText(it.key, it.value) }).filter { it.isNotEmpty() }.joinToString(" · ")
@@ -3885,4 +3913,78 @@ private fun HistoryStrip(history: List<SyncReport>, color: Color, label: String,
             }
         }
     }
+}
+
+/** The header's "Sync all" (the previews' pill beside the title): at work, how many run; on a narrow window or a large font, its icon alone, named. */
+@Composable
+internal fun HeaderSyncAll(tally: SyncState.Tally, onClick: () -> Unit) {
+    val haptic = rememberConfirmHaptic()
+    val runningCount = tally.total
+    val busy = runningCount > 0
+    val painted = !busy && themeActionBrush() != null
+    val words = when {
+        tally.allPaused -> pluralStringResource(R.plurals.syncs_paused, runningCount, runningCount)
+        tally.somePaused -> stringResource(R.string.syncs_running_paused, tally.running, tally.paused)
+        busy -> pluralStringResource(R.plurals.syncs_running, runningCount, runningCount)
+        else -> stringResource(R.string.sync_all)
+    }
+    val compact = LocalConfiguration.current.screenWidthDp < 360 || LocalDensity.current.fontScale > 1.3f
+    androidx.compose.material3.Surface(
+        onClick = { if (!busy || tally.allPaused) haptic(); onClick() },
+        modifier = (if (painted) Modifier.themeAction(RoundedCornerShape(50)) else Modifier).testTag(HEADER_SYNC_ALL_TAG)
+            .then(if (compact) Modifier.semantics { contentDescription = words } else Modifier),
+        shape = RoundedCornerShape(50),
+        color = if (busy) MaterialTheme.colorScheme.secondaryContainer else themeActionContainer(),
+        contentColor = if (busy) MaterialTheme.colorScheme.onSecondaryContainer else onThemeAction(),
+    ) {
+        Row(Modifier.heightIn(min = 40.dp).padding(horizontal = if (compact) 10.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            when {
+                tally.allPaused -> Icon(Icons.Filled.Pause, null, Modifier.size(18.dp))
+                busy && richMotion() -> Equalizer(MaterialTheme.colorScheme.onSecondaryContainer, 16.dp)
+                busy -> CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                else -> Icon(Icons.Filled.Sync, null, Modifier.size(18.dp))
+            }
+            if (!compact) {
+                Spacer(Modifier.width(6.dp))
+                Text(words, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** The header's Sync all, and the list's ⋮ and magnifier (for the UI tests). */
+const val HEADER_SYNC_ALL_TAG = "header-sync-all"
+const val SYNCS_MENU_TAG = "syncs-menu"
+const val SYNC_SEARCH_OPEN_TAG = "sync-search-open"
+
+/** The list's menu on its status line: what the cards show (the "?"), select syncs, cards or tiles. */
+@Composable
+private fun SyncsListMenu(canSelect: Boolean, viewToggle: Boolean, minimal: Boolean, onSelect: () -> Unit, onToggleView: () -> Unit) {
+    val help = LocalHelpButtons.current
+    if (!help && !canSelect && !viewToggle) return
+    var open by remember { mutableStateOf(false) }
+    var helpOpen by rememberSaveable { mutableStateOf(false) }
+    val helpName = stringResource(R.string.help_cards_title)
+    val helpCd = stringResource(R.string.help_cd, helpName)
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.testTag(SYNCS_MENU_TAG)) {
+            Icon(Icons.Filled.MoreVert, stringResource(R.string.syncs_menu), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            if (help) androidx.compose.material3.DropdownMenuItem(
+                text = { Text(helpName) }, onClick = { open = false; helpOpen = true },
+                leadingIcon = { Icon(Icons.AutoMirrored.Outlined.HelpOutline, null) },
+                modifier = Modifier.semantics { contentDescription = helpCd },
+            )
+            if (canSelect) androidx.compose.material3.DropdownMenuItem(
+                text = { Text(stringResource(R.string.bulk_select_syncs)) }, onClick = { open = false; onSelect() },
+                leadingIcon = { Icon(Icons.Outlined.CheckCircle, null) }, modifier = Modifier.testTag(SELECT_SYNCS_TAG),
+            )
+            if (viewToggle) androidx.compose.material3.DropdownMenuItem(
+                text = { Text(stringResource(if (minimal) R.string.syncs_view_cards else R.string.syncs_view_tiles)) }, onClick = { open = false; onToggleView() },
+                leadingIcon = { Icon(if (minimal) Icons.Filled.ViewAgenda else Icons.Filled.GridView, null) },
+            )
+        }
+    }
+    if (helpOpen) HelpSheet(helpName, CARD_HELP.toList()) { helpOpen = false }
 }

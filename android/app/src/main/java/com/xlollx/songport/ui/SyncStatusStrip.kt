@@ -60,6 +60,8 @@ fun SyncStatusStrip(
     onShow: () -> Unit, onStats: (() -> Unit)?, modifier: Modifier = Modifier,
     /** No internet: the line says so (and that the syncs wait for it), over everything else, until the connection is back. */
     offline: Boolean = false,
+    /** When the next sync runs by itself ("19:00"), said after the count while all is well, as the previews' subtitle. */
+    next: String? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val failed = summary.kind == SyncSummary.Kind.ATTENTION && summary.first > 0
@@ -79,12 +81,13 @@ fun SyncStatusStrip(
             summary.first.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.status_failed, it, it) },
             summary.second.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.status_to_fix, it, it) },
         ).joinToString(" · ")
-        SyncSummary.Kind.ALL_OK -> stringResource(R.string.status_all_ok)
-        SyncSummary.Kind.IDLE -> pluralStringResource(R.plurals.hero_jobs, total, total)
+        // All well or nothing to say: the previews' subtitle, "4 syncs · next run 19:00" (the tick says "all up to date").
+        SyncSummary.Kind.ALL_OK, SyncSummary.Kind.IDLE -> pluralStringResource(R.plurals.status_syncs, total, total)
     }
-    // When the last sync ran, while nothing more pressing is said.
+    // When the next sync runs (else when the last one ran), while nothing more pressing is said.
     val settled = summary.kind == SyncSummary.Kind.ALL_OK || summary.kind == SyncSummary.Kind.IDLE
-    val last = if (!offline && settled && lastRun > 0) stringResource(R.string.status_last, lastSyncLabel(lastRun)) else null
+    val last = if (offline || !settled) null else next?.let { stringResource(R.string.status_next_run, it) }
+        ?: if (lastRun > 0) stringResource(R.string.status_last, lastSyncLabel(lastRun)) else null
     val canShow = summary.filter.isNotEmpty() && !offline
     // A large font: the line may take two rather than lose its end.
     val lines = if (LocalDensity.current.fontScale > 1.3f) 2 else 1
@@ -98,7 +101,9 @@ fun SyncStatusStrip(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val working = !offline && (summary.kind == SyncSummary.Kind.RUNNING || summary.kind == SyncSummary.Kind.RUNNING_PAUSED)
-            if (working && richMotion()) Equalizer(tint, 16.dp) else Icon(icon, null, Modifier.size(18.dp), tint = tint)
+            // The tick names what the words no longer say.
+            if (working && richMotion()) Equalizer(tint, 16.dp)
+            else Icon(icon, if (!offline && summary.kind == SyncSummary.Kind.ALL_OK) stringResource(R.string.status_all_ok) else null, Modifier.size(18.dp), tint = tint)
             Spacer(Modifier.width(8.dp))
             // When the last sync ran is said while the line has room for it: where it does not (a narrow
             // window, a large font, a language with longer words) the status alone is whole, not both cut short.

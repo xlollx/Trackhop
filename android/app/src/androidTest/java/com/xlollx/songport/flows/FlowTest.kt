@@ -502,6 +502,23 @@ abstract class FlowTest {
         return false
     }
 
+    /** The sync list's ⋮ on its status line, opened: what the cards show, select syncs, cards or tiles. */
+    protected fun syncsMenu() {
+        waitFor("the list's menu") { compose.onAllNodes(androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.SYNCS_MENU_TAG)).fetchSemanticsNodes().isNotEmpty() }
+        tap(compose.onAllNodes(androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.SYNCS_MENU_TAG)).onFirst(), "the list's menu")
+        compose.waitForIdle()
+    }
+
+    /** The sync list's search field, opened by its magnifier when it is not there already (it is in the bar on a low window). */
+    protected fun openSyncSearch() {
+        val field = androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.SYNC_SEARCH_TAG)
+        if (compose.onAllNodes(field).fetchSemanticsNodes().isEmpty()) {
+            waitFor("the magnifier") { compose.onAllNodes(androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.SYNC_SEARCH_OPEN_TAG)).fetchSemanticsNodes().isNotEmpty() }
+            tap(compose.onAllNodes(androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.SYNC_SEARCH_OPEN_TAG)).onFirst(), "the magnifier")
+        }
+        waitFor("the search field") { compose.onAllNodes(field).fetchSemanticsNodes().isNotEmpty() }
+    }
+
     /** Where the pinned Sync-all pill's background ends (its fade included), in root pixels; null while it is not pinned. */
     protected fun pinnedPillBottom(): Float? =
         compose.onAllNodes(androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.RUN_ALL_BAND_TAG), useUnmergedTree = true)

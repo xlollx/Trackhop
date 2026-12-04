@@ -4213,4 +4213,11 @@
     <string name="library_stars_sync_name">Stars of the whole library</string>
     <string name="library_stars_source">Whole library (every file)</string>
     <string name="library_stars_target">★ Stars only, no playlist</string>
+    <plurals name="status_syncs">
+        <item quantity="one">%d sync</item>
+        <item quantity="other">%d syncs</item>
+    </plurals>
+    <string name="status_next_run">next run %1$s</string>
+    <string name="syncs_menu">List options</string>
+    <string name="filter_all">All</string>
 </resources>

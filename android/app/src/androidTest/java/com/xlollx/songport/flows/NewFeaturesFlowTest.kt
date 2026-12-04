@@ -147,6 +147,7 @@ class NewFeaturesFlowTest : FlowTest() {
         snapshot("sync-all-pill")
         // By word: the search is a field in the header, under the large title, saying how many syncs it looks through.
         val hint = plural(R.plurals.syncs_find_n, 6, 6)
+        openSyncSearch()
         val fields = { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().size }
         assertEquals("the search field in the bar", 1, fields())
         val field = { compose.onAllNodes(hasSetTextAction() and hasContentDescription(s(R.string.syncs_find_hint))).onFirst() }
