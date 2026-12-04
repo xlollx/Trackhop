@@ -203,6 +203,8 @@ fun PrefRow(
     trailing: (@Composable () -> Unit)? = null,
     /** A second, hidden action on a long press (the About box's easter egg). */
     onLongClick: (() -> Unit)? = null,
+    /** Drawn in place of the [title]'s text (the About box's wordmark). */
+    titleContent: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
     Row(
@@ -226,7 +228,8 @@ fun PrefRow(
         }
         Column(Modifier.weight(1f).alpha(if (enabled) 1f else 0.6f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
+                if (titleContent != null) titleContent()
+                else Text(
                     title,
                     style = MaterialTheme.typography.bodyLarge,
                     color = if (danger) MaterialTheme.colorScheme.error else Color.Unspecified,

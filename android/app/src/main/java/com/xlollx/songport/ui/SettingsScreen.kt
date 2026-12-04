@@ -654,6 +654,7 @@ fun SettingsScreen(
                     Box(Modifier.testTag(stringResource(R.string.settings_about_series)).combinedClickable(onClick = { versionTap() }, onLongClick = { oliOpen = true })) { BrandMark(40.dp) }
                 },
                 chevron = false,
+                titleContent = { BrandWordmark(22.dp, modifier = Modifier.padding(vertical = 2.dp)) },
                 onClick = { versionTap() },
             )
             if (oliOpen) OliDialog { oliOpen = false }

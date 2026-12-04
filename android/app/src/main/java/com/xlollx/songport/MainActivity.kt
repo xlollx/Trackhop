@@ -184,6 +184,7 @@ class MainActivity : ComponentActivity() {
         // Android 12+ it hands the splash view over to the app's process, and on the API 34 test
         // emulators that handover took the whole emulator down.
         installSplashScreen()
+        PixelIntro.maybePlay(this, savedInstanceState)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // Asked for on the first sync run or schedule, not here (see NotificationAsk).
