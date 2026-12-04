@@ -29,6 +29,8 @@ internal object NwayStatus {
     data class Group(
         val status: CardStatus, val about: List<Member>, val count: Int, val members: List<Member>,
         val last: Long, val paused: Boolean,
+        /** Otherwise up to date, only some targets left songs not found ("Updated · 1 not found (Amazon Music)"). */
+        val updatedButNotFound: Boolean = false,
     ) {
         /** The one service the state is about, when it is one. */
         val provider: String? get() = about.map { it.provider }.distinct().singleOrNull()
@@ -64,8 +66,10 @@ internal object NwayStatus {
             CardStatus.TO_CHECK -> r?.reviewTracks?.size ?: 0
             else -> 0
         }
-        val nf = listOfNotNull(report(d, m.down), m.up?.let { report(d, it) }).filter { it.unmatchedTracks.isNotEmpty() }
-        return Member(m, status, job, r, count, nf.sumOf { it.unmatchedTracks.size }, nf.maxByOrNull { it.unmatchedTracks.size })
+        // Counted as the card counts them: the structured list, else the names (older or plain reports).
+        fun nfOf(x: SyncReport) = maxOf(x.unmatchedTracks.size, x.unmatched.size)
+        val nf = listOfNotNull(report(d, m.down), m.up?.let { report(d, it) }).filter { nfOf(it) > 0 }
+        return Member(m, status, job, r, count, nf.sumOf { nfOf(it) }, nf.maxByOrNull { nfOf(it) })
     }
 
     fun group(d: StoreData, members: List<Nway.Member>): Group {
@@ -82,7 +86,7 @@ internal object NwayStatus {
         }
         // At rest and otherwise fine, but a target's own runs left songs not found: the group says so, and where.
         val lacking = all.filter { it.notFound > 0 }
-        if (status == CardStatus.OK && lacking.isNotEmpty()) return Group(CardStatus.NOT_FOUND, lacking, lacking.sumOf { it.notFound }, all, last, paused)
+        if (status == CardStatus.OK && lacking.isNotEmpty()) return Group(CardStatus.NOT_FOUND, lacking, lacking.sumOf { it.notFound }, all, last, paused, updatedButNotFound = true)
         val about = if (status in SERIOUS) all.filter { it.status == status } else emptyList()
         return Group(status, about, about.sumOf { it.count }, all, last, paused)
     }

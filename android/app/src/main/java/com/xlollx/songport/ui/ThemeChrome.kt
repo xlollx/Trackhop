@@ -282,7 +282,8 @@ fun StyleConfirmDialog(spec: ThemeSpec, onDismiss: () -> Unit, onApply: (app: Bo
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 androidx.compose.material3.Text(stringResource(if (default) com.xlollx.songport.R.string.style_confirm_default_text else com.xlollx.songport.R.string.style_confirm_text))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // The Widgets choice only once the widgets wear the styles (WIDGETS_FOLLOW_STYLE).
+                if (com.xlollx.songport.widget.WIDGETS_FOLLOW_STYLE) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for ((label, state) in listOf(com.xlollx.songport.R.string.style_scope_app to app, com.xlollx.songport.R.string.style_scope_widgets to widgets)) androidx.compose.material3.FilterChip(
                         selected = state.value, onClick = { state.value = !state.value }, shape = CircleShape,
                         // Filled when ticked in every style (Default's tonal chip read as unticked here).

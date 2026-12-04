@@ -113,7 +113,8 @@ class SettingsFlowTest : FlowTest() {
         snapshot("theme-classic-dark-settings")
         click(s(R.string.settings_theme_style))
         click(s(R.string.settings_theme_style_default))
-        // Back to Default for the app only: the widgets keep Classic.
+        // Back to Default for the app only: the widgets keep Classic (once the dialog offers the Widgets choice).
+        if (!com.xlollx.songport.widget.WIDGETS_FOLLOW_STYLE) return
         waitText(s(R.string.style_confirm_default_title))
         clickInDialog(s(R.string.style_scope_widgets))
         clickInDialog(s(R.string.style_apply))

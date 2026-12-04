@@ -4227,4 +4227,9 @@
         <item quantity="other">%d syncs</item>
     </plurals>
     <string name="card_option_by_style">En %1$s el propio estilo lleva el color de la sincronización</string>
+    <!-- A multi sync up to date but for some targets' songs not found: "Updated · 1 not found (Amazon Music)". -->
+    <plurals name="group_not_found_count">
+        <item quantity="one">%1$d no encontrada</item>
+        <item quantity="other">%1$d no encontradas</item>
+    </plurals>
 </resources>

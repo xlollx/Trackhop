@@ -5,11 +5,12 @@
         <item name="android:windowBackground">@color/window_background</item>
     </style>
 
-    <!-- Opening: the system splash (indigo window, the launcher icon still, Android 12+), then on a
-         cold start from the launcher the pixel-art turntable plays once over the app (PixelIntro). -->
+    <!-- Opening: the system splash is the pixel intro's first frame on its colour, in the same place
+         (288 dp, centred), so what the user sees is the turntable starting to spin when PixelIntro
+         takes over on a cold start from the launcher. -->
     <style name="Theme.Songport.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_icon</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_f00</item>
         <item name="postSplashScreenTheme">@style/Theme.Songport</item>
     </style>
 </resources>
