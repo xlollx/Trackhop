@@ -1,3 +1,5 @@
+<p align="center"><b>The maintainer is on holiday until 9 December: issues and fixes will be picked up after that. Thanks for your patience!</b></p>
+
 <p align="center"><img src="docs/assets/turntable.webp" width="360" alt=""></p>
 
 <h1 align="center">Trackhop</h1>
