@@ -4007,6 +4007,10 @@
     <string name="provider_note_clonehero">Clone Hero 和 YARG 歌曲：读取你的歌曲文件夹（每个 song.ini 的歌名、艺术家、专辑、时长），生成播放列表\"Clone Hero songs\"以及每个歌单文件夹一个，可同步到流媒体服务。只读；不会触碰谱面和音频。</string>
     <string name="clonehero_folder_title">歌曲文件夹</string>
     <string name="clonehero_folder_desc">选择存放 Clone Hero 或 YARG 歌曲的文件夹（每首歌是含 song.ini 的文件夹）。仅读取。</string>
+    <string name="clonehero_folder_choose">选择文件夹</string>
+    <string name="clonehero_folder_change">更改文件夹</string>
+    <string name="clonehero_folder_hint">歌曲文件夹通常在电脑上：请选择已同步到手机的副本（Syncthing、云端文件夹），或使用可直接读取它的 Trackhop Desktop。</string>
+    <string name="games_folder_hint">游戏文件夹通常在电脑上：请选择已同步到手机的副本（Syncthing、云端文件夹），或使用可直接写入它的 Trackhop Desktop。</string>
     <string name="clonehero_folder_missing">未设置歌曲文件夹，或已无法读取。请在 Clone Hero 账号页面选择。</string>
     <string name="truck_radio_title">卡车游戏电台</string>
     <string name="truck_radio_desc">把你的 Trackhop 电台写成 live_streams.sii 放进游戏文件夹，供 Euro Truck Simulator 2 和 American Truck Simulator 使用（复制到 Documents/Euro Truck Simulator 2 或 American Truck Simulator）。游戏只播放 http 流。已有文件绝不会被覆盖。</string>

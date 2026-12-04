@@ -4134,6 +4134,10 @@
     <string name="provider_note_clonehero">Songs von Clone Hero und YARG: Dein Songordner wird gelesen (Name, Interpret, Album, Länge aus jeder song.ini) als Playlist \"Clone Hero songs\" und eine je Setlist-Ordner, zum Abgleich mit einem Streamingdienst. Nur lesend; Charts und Audio bleiben unberührt.</string>
     <string name="clonehero_folder_title">Songordner</string>
     <string name="clonehero_folder_desc">Wähle den Ordner mit deinen Clone-Hero- oder YARG-Songs (jeder Song ein Ordner mit song.ini). Er wird nur gelesen.</string>
+    <string name="clonehero_folder_choose">Ordner wählen</string>
+    <string name="clonehero_folder_change">Ordner ändern</string>
+    <string name="clonehero_folder_hint">Der Songordner liegt meist auf dem PC: Wähle eine aufs Handy synchronisierte Kopie (Syncthing, Cloud-Ordner) oder nutze Trackhop Desktop, das ihn direkt liest.</string>
+    <string name="games_folder_hint">Der Spieleordner liegt meist auf dem PC: Wähle eine aufs Handy synchronisierte Kopie (Syncthing, Cloud-Ordner) oder nutze Trackhop Desktop, das direkt hineinschreibt.</string>
     <string name="clonehero_folder_missing">Kein Songordner gewählt oder er ist nicht mehr lesbar. Wähle ihn auf der Clone-Hero-Kontoseite.</string>
     <string name="truck_radio_title">Radio für Truck-Spiele</string>
     <string name="truck_radio_desc">Schreibt deine Trackhop-Radiosender als live_streams.sii in den Spieleordner, für Euro Truck Simulator 2 und American Truck Simulator (nach Documents/Euro Truck Simulator 2 oder American Truck Simulator kopieren). Die Spiele spielen nur http-Streams. Eine vorhandene Datei wird nie überschrieben.</string>

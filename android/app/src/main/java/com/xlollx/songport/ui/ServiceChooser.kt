@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -113,6 +114,8 @@ internal fun ServiceChooserDialog(
     var familyName by rememberSaveable { mutableStateOf<String?>(null) }
     val chip = Category.of(chipKey)
     val chosen = familyName?.let { n -> families.firstOrNull { it.name == n } }
+    // The truck games' radio file is no service: a row in Games (when adding) that opens its export.
+    var truckRadio by rememberSaveable { mutableStateOf(false) }
 
     fun taken(m: MusicProvider) = !m.supportsMultipleAccounts && connectors.any { Providers.byId(it)?.serviceId == m.serviceId }
     // A web connector that would take another account but cannot here opens its route, where the line under it says why.
@@ -124,6 +127,12 @@ internal fun ServiceChooserDialog(
         if (f.members.size == 1 && usable.size == 1 && !explained(f) && !why) onPick(usable[0]) else familyName = f.name
     }
 
+    if (truckRadio) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { truckRadio = false },
+        title = { Text(stringResource(R.string.chooser_truck_radio)) },
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) { TruckRadioSection() } },
+        confirmButton = { TextButton(onClick = { truckRadio = false }) { Text(stringResource(R.string.ok)) } },
+    )
     FitDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -187,6 +196,7 @@ internal fun ServiceChooserDialog(
                         }
                         SectionHeader(title, side)
                         s.families.forEach { f -> FamilyRow(f, role, ::taken, explained(f), searching = false) { open(f) } }
+                        if (role == Role.ADD && s.category == Category.GAMES && !s.suggested && s.area == null && (chip != null || !s.more)) TruckRadioRow { truckRadio = true }
                         if (chip == null && s.more) TextButton(onClick = { chipKey = s.category.key }, modifier = Modifier.heightIn(min = 48.dp)) {
                             Text(stringResource(R.string.chooser_show_all, s.total))
                             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
@@ -201,6 +211,21 @@ internal fun ServiceChooserDialog(
         confirmButton = {},
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** ETS2 / ATS radio: the live_streams.sii export, offered among the games. */
+@Composable
+private fun TruckRadioRow(onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.chooser_truck_radio), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.truck_radio_title), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 @Composable

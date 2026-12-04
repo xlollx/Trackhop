@@ -4132,6 +4132,10 @@
     <string name="provider_note_clonehero">Clone Hero ve YARG şarkıları: şarkı klasörün okunur (her song.ini\'den ad, sanatçı, albüm, süre) ve \"Clone Hero songs\" çalma listesi ile setlist klasörü başına birer liste olur; bir akış servisiyle eşitlenebilir. Salt okunur; chart ve ses dosyalarına dokunulmaz.</string>
     <string name="clonehero_folder_title">Şarkı klasörü</string>
     <string name="clonehero_folder_desc">Clone Hero veya YARG şarkılarının olduğu klasörü seç (her şarkı song.ini içeren bir klasör). Yalnızca okunur.</string>
+    <string name="clonehero_folder_choose">Klasörü seç</string>
+    <string name="clonehero_folder_change">Klasörü değiştir</string>
+    <string name="clonehero_folder_hint">Şarkı klasörü genelde bilgisayardadır: telefona eşitlenmiş bir kopyayı (Syncthing, bulut klasörü) seç veya onu doğrudan okuyan Trackhop Desktop\'u kullan.</string>
+    <string name="games_folder_hint">Oyun klasörü genelde bilgisayardadır: telefona eşitlenmiş bir kopyayı (Syncthing, bulut klasörü) seç veya doğrudan içine yazan Trackhop Desktop\'u kullan.</string>
     <string name="clonehero_folder_missing">Şarkı klasörü ayarlı değil veya artık okunamıyor. Clone Hero hesap sayfasında seç.</string>
     <string name="truck_radio_title">Kamyon oyunları için radyo</string>
     <string name="truck_radio_desc">Trackhop radyo istasyonlarını oyun klasörüne live_streams.sii olarak yazar (Euro Truck Simulator 2 ve American Truck Simulator için; Documents/Euro Truck Simulator 2 veya American Truck Simulator içine kopyala). Oyunlar yalnızca http akışlarını çalar. Var olan dosyanın üzerine asla yazılmaz.</string>

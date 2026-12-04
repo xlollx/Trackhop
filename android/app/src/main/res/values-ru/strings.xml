@@ -4388,6 +4388,10 @@
     <string name="provider_note_clonehero">Песни Clone Hero и YARG: папка с песнями читается (название, исполнитель, альбом, длительность из каждого song.ini) как плейлист \"Clone Hero songs\" и по одному на папку сетлиста, для синхронизации со стриминговым сервисом. Только чтение; чарты и аудио не затрагиваются.</string>
     <string name="clonehero_folder_title">Папка с песнями</string>
     <string name="clonehero_folder_desc">Выберите папку с песнями Clone Hero или YARG (каждая песня — папка с song.ini). Она только читается.</string>
+    <string name="clonehero_folder_choose">Выбрать папку</string>
+    <string name="clonehero_folder_change">Сменить папку</string>
+    <string name="clonehero_folder_hint">Папка с песнями обычно на ПК: выберите копию, синхронизированную с телефоном (Syncthing, облачная папка), или используйте Trackhop Desktop, который читает её напрямую.</string>
+    <string name="games_folder_hint">Папка игр обычно на ПК: выберите копию, синхронизированную с телефоном (Syncthing, облачная папка), или используйте Trackhop Desktop, который пишет в неё напрямую.</string>
     <string name="clonehero_folder_missing">Папка с песнями не задана или больше недоступна. Выберите её на странице аккаунта Clone Hero.</string>
     <string name="truck_radio_title">Радио для игр про грузовики</string>
     <string name="truck_radio_desc">Записывает ваши радиостанции Trackhop как live_streams.sii в папку игр, для Euro Truck Simulator 2 и American Truck Simulator (скопируйте в Documents/Euro Truck Simulator 2 или American Truck Simulator). Игры воспроизводят только http-потоки. Существующий файл никогда не перезаписывается.</string>
