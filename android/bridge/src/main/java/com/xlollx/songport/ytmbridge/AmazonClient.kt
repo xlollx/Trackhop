@@ -1005,7 +1005,8 @@ class AmazonClient(private val ctx: Context) {
             SEARCH to AmazonQueries.SEARCH_TRACKS_RESULT_HASH,
             SEARCH_ALBUMS to AmazonQueries.SEARCH_ALBUMS_RESULT_HASH,
             "CreatePlaylist" to "5d91097d90465b2ca7b9ba52a96449ff1993750b76373a470663ce210ee1f829",
-            "addTrackToPlaylist" to "b812f642b8a343680492dca706aefa5bf9e4c82bb800bf7031e09c55495aef8e",
+            // The player's addTrackToPlaylist of 12/2026; November's is the fallback ([FALLBACK_HASHES]).
+            "addTrackToPlaylist" to "1f2b0def904f912511300532b46fca690940b31361144de8e85a2cccbc22c2c6",
             "removeTrackFromPlaylist" to "3c7d125e1c584c70c80d97367054aebff7f2866944297d54cc3dc9d4822e0d26",
             "deletePlaylist" to "abb52606395c74450ce2db367b2c2bf5106ff6077a50f529ba46b8aee6ff6ce3",
             // Saved albums (November 2026). Their text is not in the player's public code (not even under
@@ -1030,6 +1031,7 @@ class AmazonClient(private val ctx: Context) {
          */
         internal val FALLBACK_HASHES = mapOf(
             PLAYLIST_DETAIL to "797157fe477bc056a1ee78bd0c505ae089ee358ca163df66d4f13825744cf109",
+            "addTrackToPlaylist" to "b812f642b8a343680492dca706aefa5bf9e4c82bb800bf7031e09c55495aef8e",
         )
 
         /** Operations whose hash in [HASHES] Amazon did not know: sent with their [FALLBACK_HASHES] one from then on. */

@@ -151,6 +151,8 @@ class AmazonClientContractTest {
         answer("""{"data":{"appendTracks":null},"errors":[{"message":"Playlist is full","extensions":{"code":"PLAYLIST_LIMIT_EXCEEDED"}}]}""", 294)
         try { amazon.addTrack("PL1", "B0ASIN0002"); fail() } catch (e: BridgeException) { assertTrue(e.message!!.contains("PLAYLIST_LIMIT_EXCEEDED")) }
         val v = call(0).json()["variables"]
+        // The player's addTrackToPlaylist of 12/2026 (capture of 04/12).
+        assertEquals("1f2b0def904f912511300532b46fca690940b31361144de8e85a2cccbc22c2c6", call(0).json()["extensions"]["persistedQuery"]["sha256Hash"].str)
         assertEquals("B0ASIN0001", v["trackId"].str)
         assertEquals("true", v["rejectDuplicateTracks"].toString())
     }
