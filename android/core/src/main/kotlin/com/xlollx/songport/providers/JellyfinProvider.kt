@@ -5,6 +5,7 @@ import com.xlollx.songport.data.Tokens
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.net.CoverAuth
 import com.xlollx.songport.net.Http
 import com.xlollx.songport.net.arr
 import com.xlollx.songport.net.bool
@@ -304,13 +305,38 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         return true
     }
 
-    override suspend fun playlists(ctx: Env): List<Playlist> =
-        userItems(ctx, "IncludeItemTypes=Playlist&Recursive=true&Fields=ChildCount")["Items"].arr
-            .mapNotNull { p -> Playlist(p["Id"].str ?: return@mapNotNull null, p["Name"].str ?: "", p["ChildCount"].int ?: -1) }
+    override suspend fun playlists(ctx: Env): List<Playlist> {
+        val items = userItems(ctx, "IncludeItemTypes=Playlist&Recursive=true&Fields=ChildCount")["Items"].arr
+        val root = coverRoot(ctx)
+        return items.mapNotNull { p -> Playlist(p["Id"].str ?: return@mapNotNull null, p["Name"].str ?: "", p["ChildCount"].int ?: -1, imageUrl = coverUrl(root, p)) }
+    }
 
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist {
         val p = userItem(ctx, playlistId)
-        return Playlist(playlistId, p["Name"].str ?: playlistId, p["ChildCount"].int ?: -1)
+        return Playlist(playlistId, p["Name"].str ?: playlistId, p["ChildCount"].int ?: -1, imageUrl = coverUrl(coverRoot(ctx), p))
+    }
+
+    /**
+     * Where this server's pictures are read, with the sign-in registered for them ([CoverAuth]): the
+     * same headers as every call, so a server that asks for a sign-in on images too gets one, and
+     * the token never goes in the picture's address.
+     */
+    private fun coverRoot(ctx: Env): String {
+        val t = creds(ctx)
+        val root = apiRoot(t.extra["url"] ?: "")
+        CoverAuth.register(root, CoverAuth.headers(headers(t.accessToken, deviceOf(t)) - "Accept"))
+        return root
+    }
+
+    /**
+     * [item]'s Primary picture, where the server lists one among its `ImageTags` (a playlist's own,
+     * or the collage Jellyfin makes of its albums); its tag in the address, so a new picture is a new
+     * address. `maxWidth`/`maxHeight`: both servers take them, and send a picture no larger.
+     */
+    internal fun coverUrl(root: String, item: JsonElement?): String? {
+        val id = item["Id"].str ?: return null
+        val tag = item["ImageTags"]["Primary"].str ?: return null
+        return "$root/Items/${Http.enc(id)}/Images/Primary?tag=${Http.enc(tag)}&maxWidth=600&maxHeight=600&quality=90"
     }
 
     /**

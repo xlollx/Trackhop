@@ -33,7 +33,6 @@ import com.xlollx.songport.sync.QrCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
-import okhttp3.Request
 import java.io.File
 import java.io.FileOutputStream
 
@@ -111,7 +110,8 @@ object Cards {
     suspend fun bitmap(url: String, side: Int = 512): Bitmap? = withContext(Dispatchers.IO) {
         synchronized(coverCache) { if (coverCache.containsKey(url)) return@withContext coverCache[url] }
         val bmp = runCatching {
-            Http.client.newCall(Request.Builder().url(url).build()).execute().use { r ->
+            // A picture on the user's own server goes signed (CoverAuth), every other as it is.
+            Http.client.newCall(com.xlollx.songport.net.CoverAuth.request(url)).execute().use { r ->
                 if (!r.isSuccessful) return@use null
                 val bytes = r.body?.bytes() ?: return@use null
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }

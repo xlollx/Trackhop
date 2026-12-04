@@ -1,0 +1,44 @@
+{
+  "data": [
+    {
+      "id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+      "type": "playlists",
+      "attributes": {
+        "name": "Saturday",
+        "description": "",
+        "bounded": true,
+        "duration": "PT1H2M",
+        "numberOfItems": 18,
+        "createdAt": "2024-02-01T10:00:00Z",
+        "lastModifiedAt": "2024-05-01T10:00:00Z",
+        "accessType": "UNLISTED",
+        "playlistType": "USER"
+      },
+      "relationships": {
+        "coverArt": {"data": [{"id": "Fa1B2c3D4e5F6", "type": "artworks"}], "links": {"self": "/playlists/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d/relationships/coverArt"}}
+      }
+    },
+    {
+      "id": "1b2c3d4e-5f6a-4b7c-9d8e-0f1a2b3c4d5e",
+      "type": "playlists",
+      "attributes": {"name": "Bare", "numberOfItems": 0, "accessType": "PUBLIC", "playlistType": "USER"},
+      "relationships": {"coverArt": {"data": [], "links": {"self": "/playlists/1b2c3d4e-5f6a-4b7c-9d8e-0f1a2b3c4d5e/relationships/coverArt"}}}
+    }
+  ],
+  "included": [
+    {
+      "id": "Fa1B2c3D4e5F6",
+      "type": "artworks",
+      "attributes": {
+        "mediaType": "IMAGE",
+        "files": [
+          {"href": "https://resources.tidal.com/images/0a1b2c3d/4e5f/4a6b/8c7d/9e0f1a2b3c4d/1080x1080.jpg", "meta": {"width": 1080, "height": 1080}},
+          {"href": "https://resources.tidal.com/images/0a1b2c3d/4e5f/4a6b/8c7d/9e0f1a2b3c4d/640x640.jpg", "meta": {"width": 640, "height": 640}},
+          {"href": "https://resources.tidal.com/images/0a1b2c3d/4e5f/4a6b/8c7d/9e0f1a2b3c4d/320x320.jpg", "meta": {"width": 320, "height": 320}},
+          {"href": "https://resources.tidal.com/images/0a1b2c3d/4e5f/4a6b/8c7d/9e0f1a2b3c4d/160x160.jpg", "meta": {"width": 160, "height": 160}}
+        ]
+      }
+    }
+  ],
+  "links": {"self": "/playlists?countryCode=IT&filter%5Bowners.id%5D=me&include=coverArt"}
+}

@@ -178,6 +178,7 @@ class AudiusProvider(override val slot: String = "") : OAuthProvider() {
                 name = p["playlist_name"].str ?: "",
                 trackCount = p["track_count"].int ?: p["playlist_contents"].arr.size,
                 description = p["description"].str.orEmpty(),
+                imageUrl = artwork(p),
                 isPublic = p["is_private"].bool?.not(),
             )
         }
@@ -218,8 +219,14 @@ class AudiusProvider(override val slot: String = "") : OAuthProvider() {
         return Playlist(
             playlistId, d["playlist_name"].str ?: playlistId, d["track_count"].int ?: d["playlist_contents"].arr.size,
             ownedByMe = d["user"]["id"].str == tokens(ctx).userId, description = d["description"].str.orEmpty(),
-            isPublic = d["is_private"].bool?.not(),
+            imageUrl = artwork(d), isPublic = d["is_private"].bool?.not(),
         )
+    }
+
+    /** A playlist's picture: the 480 px one of its `artwork` sizes, else the next there is. */
+    internal fun artwork(p: JsonElement?): String? {
+        val a = p["artwork"]
+        return listOf("480x480", "1000x1000", "150x150").firstNotNullOfOrNull { a[it].str?.takeIf { u -> u.startsWith("https://") } }
     }
 
     override suspend fun playlistVersion(ctx: Env, playlistId: String): String? {

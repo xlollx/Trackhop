@@ -1,0 +1,37 @@
+{
+  "MediaContainer": {
+    "size": 2,
+    "Metadata": [
+      {
+        "ratingKey": "51234",
+        "key": "/playlists/51234/items",
+        "guid": "com.plexapp.agents.none://0a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d",
+        "type": "playlist",
+        "title": "Mixed",
+        "summary": "",
+        "smart": false,
+        "playlistType": "audio",
+        "composite": "/playlists/51234/composite/1717000000",
+        "duration": 3600000,
+        "leafCount": 15,
+        "addedAt": 1716000000,
+        "updatedAt": 1717000000
+      },
+      {
+        "ratingKey": "51240",
+        "key": "/playlists/51240/items",
+        "type": "playlist",
+        "title": "With a poster",
+        "summary": "",
+        "smart": false,
+        "playlistType": "audio",
+        "thumb": "/library/metadata/51240/thumb/1717100000",
+        "composite": "/playlists/51240/composite/1717100000",
+        "duration": 600000,
+        "leafCount": 3,
+        "addedAt": 1716100000,
+        "updatedAt": 1717100000
+      }
+    ]
+  }
+}

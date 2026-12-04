@@ -273,6 +273,8 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
                     name = a["name"].str ?: "",
                     // canEdit=false per le playlist sincronizzate da iTunes o create da Apple.
                     ownedByMe = a["canEdit"].bool ?: true,
+                    // The artwork's template ({w}x{h}), where the playlist has one: 600 px.
+                    imageUrl = com.xlollx.songport.sync.Listening.appleArtwork(a["artwork"]["url"].str, 600),
                     isPublic = a["isPublic"].bool,
                 )
             }
@@ -292,7 +294,8 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
         val url = if (playlistId.startsWith(CATALOG_PREFIX)) "$API/v1/catalog/${storefront(ctx)}/playlists/$playlistId"
         else "$API/v1/me/library/playlists/$playlistId"
         val d = api(ctx, "GET", url)["data"][0]
-        return Playlist(playlistId, d["attributes"]["name"].str ?: playlistId, ownedByMe = !playlistId.startsWith(CATALOG_PREFIX), description = d["attributes"]["description"]["standard"].str.orEmpty())
+        return Playlist(playlistId, d["attributes"]["name"].str ?: playlistId, ownedByMe = !playlistId.startsWith(CATALOG_PREFIX), description = d["attributes"]["description"]["standard"].str.orEmpty(),
+            imageUrl = com.xlollx.songport.sync.Listening.appleArtwork(d["attributes"]["artwork"]["url"].str, 600))
     }
 
     /** Brano di libreria: l'id utile per aggiungerlo altrove e' quello di catalogo (playParams.catalogId). */

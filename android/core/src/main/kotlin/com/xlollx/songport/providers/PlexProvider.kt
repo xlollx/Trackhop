@@ -5,6 +5,7 @@ import com.xlollx.songport.data.Tokens
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.net.CoverAuth
 import com.xlollx.songport.net.Http
 import com.xlollx.songport.net.arr
 import com.xlollx.songport.net.bool
@@ -92,10 +93,25 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
         )
     }
 
-    override suspend fun playlists(ctx: Env): List<Playlist> =
-        api(ctx, "GET", "/playlists?playlistType=audio")["MediaContainer"]["Metadata"].arr.mapNotNull { p ->
-            Playlist(p["ratingKey"].str ?: return@mapNotNull null, p["title"].str ?: "", p["leafCount"].int ?: -1)
+    override suspend fun playlists(ctx: Env): List<Playlist> {
+        val listed = api(ctx, "GET", "/playlists?playlistType=audio")["MediaContainer"]["Metadata"].arr
+        val base = coverBase(ctx)
+        return listed.mapNotNull { p ->
+            Playlist(p["ratingKey"].str ?: return@mapNotNull null, p["title"].str ?: "", p["leafCount"].int ?: -1, imageUrl = coverUrl(base, p))
         }
+    }
+
+    /** Where this server's pictures are read, with its token registered as the header every call sends ([CoverAuth]), never in the address. */
+    private fun coverBase(ctx: Env): String {
+        val t = creds(ctx)
+        val base = t.extra["url"] ?: ""
+        CoverAuth.register(base, CoverAuth.headers(mapOf("X-Plex-Token" to t.accessToken)))
+        return base
+    }
+
+    /** A playlist's picture: its own poster (`thumb`) where one was set, else the collage Plex makes of its albums (`composite`). */
+    internal fun coverUrl(base: String, p: JsonElement?): String? =
+        (p["thumb"].str ?: p["composite"].str)?.takeIf { it.startsWith("/") }?.let { "$base$it" }
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
         if (playlistId == MusicProvider.LIKED_ID) return fiveStars(ctx)
@@ -105,7 +121,7 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist {
         if (MusicProvider.isLibrary(playlistId)) return super.playlistInfo(ctx, playlistId)
         val m = api(ctx, "GET", "/playlists/${Http.enc(playlistId)}")["MediaContainer"]["Metadata"][0]
-        return Playlist(playlistId, m["title"].str ?: playlistId, m["leafCount"].int ?: -1, description = m["summary"].str.orEmpty())
+        return Playlist(playlistId, m["title"].str ?: playlistId, m["leafCount"].int ?: -1, description = m["summary"].str.orEmpty(), imageUrl = coverUrl(coverBase(ctx), m))
     }
 
     private suspend fun musicSections(ctx: Env, t: Tokens = creds(ctx)): List<String> =
