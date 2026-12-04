@@ -1,0 +1,1 @@
+Trackhop 2.3.3. Adding songs to playlists works again on a web connector whose player changed.

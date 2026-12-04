@@ -1,0 +1,1 @@
+Trackhop 2.3.3. L'ajout de titres aux playlists fonctionne à nouveau sur un connecteur web dont le lecteur a changé.
