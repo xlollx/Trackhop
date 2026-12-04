@@ -180,6 +180,7 @@ private fun WelcomePage() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Hero {
             BrandTile(88.dp)
+            BrandWordmark(36.dp, color = Color.White)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
