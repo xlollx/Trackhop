@@ -328,6 +328,9 @@ fun ThemedScaffold(
         modifier = if (textured) modifier.themePage(sub = true) else modifier,
         topBar = topBar, bottomBar = bottomBar, snackbarHost = snackbarHost, floatingActionButton = floatingActionButton,
         containerColor = if (textured) Color.Transparent else MaterialTheme.colorScheme.background,
+        // A transparent container has no content colour to derive: text without its own colour (a
+        // song's title) came out dark on the dark styles' pages.
+        contentColor = MaterialTheme.colorScheme.onBackground,
         contentWindowInsets = contentWindowInsets,
         content = content,
     )
