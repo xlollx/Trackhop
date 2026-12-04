@@ -109,7 +109,7 @@ class CardDensityFlowTest : FlowTest() {
         waitText("Sync number 1")
         assertTrue("cards at first", tiles().isEmpty() && cards().isNotEmpty())
 
-        clickDesc(s(R.string.syncs_view_tiles))
+        syncsMenu(); click(s(R.string.syncs_view_tiles))
         waitFor("tiles on screen") { tiles().size >= 2 }
         assertTrue("the choice remembered", store.data.settings.minimalSyncs)
         assertTrue("no full card left in the list", cards().isEmpty())
@@ -149,7 +149,7 @@ class CardDensityFlowTest : FlowTest() {
         assertEquals("the order itself is not changed", listOf("job-1", "job-2", "job-3", "job-4", "job-5"), store.data.jobs.map { it.id })
 
         // And back to the cards.
-        clickDesc(s(R.string.syncs_view_cards))
+        syncsMenu(); click(s(R.string.syncs_view_cards))
         waitFor("cards again") { cards().isNotEmpty() && tiles().isEmpty() }
         assertFalse(store.data.settings.minimalSyncs)
     }
@@ -227,68 +227,36 @@ class CardDensityFlowTest : FlowTest() {
     }
 
     @Test
-    fun onItsSideTwoCardsFitAndThePillCoversNone() {
+    fun onItsSideTwoCardsFitUnderTheHeader() {
         seed(6)
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Sync number 1")
         rotate(UiAutomation.ROTATION_FREEZE_90)
-        waitNode("the status line on its side", androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.SYNC_STATUS_TAG))
-        // The header is one line; on its side the filter chips stay on the pill's row (upright they have
-        // a row of their own under it, 2.2), so a card shows whole under them before anything is scrolled.
+        val status = androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.SYNC_STATUS_TAG)
+        waitNode("the status line on its side", status)
+        // On its side the header is one row: the mark, the search, Sync all, the bell and the cup; the status line and
+        // the chips under it, as upright.
+        val pill = compose.onAllNodes(hasClickAction() and hasText(s(R.string.sync_all))).onFirst().fetchSemanticsNode().boundsInRoot
+        val line = compose.onAllNodes(status, useUnmergedTree = true).onFirst().fetchSemanticsNode().boundsInRoot
+        assertTrue("Sync all in the header, above the status line ($pill, $line)", pill.bottom <= line.top + 1)
         val teal = androidx.compose.ui.test.hasContentDescription(s(R.string.filter_color, s(R.string.color_teal)))
-        val chips = { compose.onAllNodes(teal).fetchSemanticsNodes(atLeastOneRootRequired = false) }
-        assertEquals("the colour's filter chip at rest", 1, chips().size)
-        val pillAtRest = compose.onAllNodes(hasClickAction() and hasText(s(R.string.sync_all))).onFirst().fetchSemanticsNode()
-        val chipAtRest = chips().single().boundsInRoot
-        val pillBounds = pillAtRest.boundsInRoot
-        assertTrue("the chips on the pill's row on its side ($chipAtRest, pill $pillBounds)", chipAtRest.center.y in pillBounds.top..pillBounds.bottom && chipAtRest.left >= pillBounds.right)
-        assertTrue("a whole card on screen under the header", cards().any { it.positionInRoot.y > chipAtRest.bottom && it.positionInRoot.y + it.size.height <= list().boundsInRoot.bottom + 1 })
+        assertEquals("the colour's filter chip", 1, compose.onAllNodes(teal).fetchSemanticsNodes(atLeastOneRootRequired = false).size)
         snapshot("home-landscape-top")
         val window = main().resources.configuration.let { WindowLayout.of(it.screenWidthDp, it.screenHeightDp) }
         assertTrue("a low window", window.short)
         // Large chosen, small shown: the user's large cards would fill the whole height.
         assertEquals("large", store.data.settings.cardSize)
-
-        pinPill()
-        // Pinned, only the pill (and its "?") floats over the cards: the chips and the cards-or-tiles
-        // button, which have no ground of their own, are gone until the list is back at its top.
-        waitFor("the chips gone while the pill is pinned") { chips().isEmpty() }
-        waitFor("the cards-or-tiles button gone too") { compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(s(R.string.syncs_view_tiles))).fetchSemanticsNodes().isEmpty() }
-        val pill = band()!!
-        val fade = com.xlollx.songport.ui.PILL_FADE.value * density()
+        // The first card brought to the list's top: two whole cards under it, one above the other.
+        val top = list().boundsInRoot.top
+        val first = cards().minBy { it.positionInRoot.y }
+        scrollList(first.positionInRoot.y - top)
         val viewBottom = list().boundsInRoot.bottom
-        // The first card wholly under the pill, brought up to just below it.
-        val next = cards().filter { it.boundsInRoot.top >= pill.boundsInRoot.bottom }.minBy { it.positionInRoot.y }
-        scrollList(next.positionInRoot.y - (pill.boundsInRoot.bottom + fade))
-        val shown = cards().filter { c ->
-            c.positionInRoot.y >= pill.boundsInRoot.bottom - 1 && c.positionInRoot.y + c.size.height <= viewBottom + 1
-        }
+        val shown = cards().filter { c -> c.positionInRoot.y >= top - 1 && c.positionInRoot.y + c.size.height <= viewBottom + 1 }
         snapshot("landscape-two-cards")
         val h = cards().maxOf { it.size.height }
-        log("landscape: card ${h / density()} dp, list ${pill.boundsInRoot.bottom / density()}..${viewBottom / density()} dp, whole cards ${shown.size}")
-        assertTrue("at least two whole cards below the pill: ${shown.size}", shown.size >= 2)
-        // Two rows of cards fit one above the other, whatever the columns.
-        assertTrue("two cards of ${h / density()} dp fit one above the other", 2 * h + 12 * density() <= viewBottom - pill.boundsInRoot.bottom)
-
-        // Pinned, the pill floats over the cards (no band behind it, the owner's choice).
-        // The pill itself still answers.
-        assertTrue(compose.onAllNodes(hasClickAction() and hasText(s(R.string.sync_all))).fetchSemanticsNodes().isNotEmpty())
-        // Its row holds nothing else, and is no wider than the pill and its "?": no strip across the list.
-        val inBand = compose.onAllNodes(androidx.compose.ui.test.hasAnyAncestor(hasTestTag(RUN_ALL_BAND_TAG)) and hasClickAction(), useUnmergedTree = true).fetchSemanticsNodes()
-        assertEquals("the pill and its help, nothing else, in the pinned row", 2, inBand.size)
-        // Pinned, the pill and its "?" slide to the middle of the list (owner, 12/11); give the slide time to end.
-        val listBox = list().boundsInRoot
-        waitFor("the pinned pill centred") {
-            val p = compose.onAllNodes(hasClickAction() and hasText(s(R.string.sync_all))).onFirst().fetchSemanticsNode().boundsInRoot
-            val centre = (p.left + p.right) / 2
-            centre > listBox.left + listBox.width * 0.3f && centre < listBox.right - listBox.width * 0.2f
-        }
-
-        // Back at the top: the chips and the button again.
-        scrollList(-100_000f)
-        waitFor("the chips back at the top of the list") { chips().size == 1 }
-        assertTrue(band() == null)
-        assertTrue(compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(s(R.string.syncs_view_tiles))).fetchSemanticsNodes().isNotEmpty())
+        log("landscape: card ${h / density()} dp, list ${top / density()}..${viewBottom / density()} dp, whole cards ${shown.size}")
+        assertTrue("at least two whole cards: ${shown.size}", shown.size >= 2)
+        assertTrue("two cards of ${h / density()} dp fit one above the other", 2 * h + 12 * density() <= viewBottom - top)
     }
 
     /**

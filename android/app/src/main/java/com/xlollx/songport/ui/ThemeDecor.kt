@@ -1,6 +1,8 @@
 package com.xlollx.songport.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -146,29 +148,77 @@ internal object ThemeTextures {
      * reflections across them, at half the page's size (the grooves are a few percent of light).
      */
     /** Kept by size and colours: the tab pages and a rotation back draw the same picture again. */
-    fun grooves(w: Int, h: Int, line: Color, sheen: Color, density: Float): ImageBitmap =
-        tile("grooves:$w:$h:${line.toArgb()}:${sheen.toArgb()}:$density") { paintGrooves(w, h, line, sheen, density) }
+    /**
+     * Vinyl's page, as the site's (docs/assets/site.css, "A vinyl in the background"): a large faint record
+     * off the top end corner, its grooves every 7dp and a still two-lobed sheen on a soft grey disc (light),
+     * open in the middle for the printed label (vinyl-label-*.svg), all fading out well before the content.
+     * [w]×[h] at [density] (half the page's), painted once per size and mode.
+     */
+    fun vinylPage(w: Int, h: Int, density: Float, dark: Boolean): ImageBitmap = tile("vinyl:$w:$h:$density:$dark") { paintVinyl(w, h, density, dark) }
 
-    private fun paintGrooves(w: Int, h: Int, line: Color, sheen: Color, density: Float): android.graphics.Bitmap {
+    private fun paintVinyl(w: Int, h: Int, density: Float, dark: Boolean): android.graphics.Bitmap {
         val px = IntArray(w * h)
-        val cx = w * 1.15f; val cy = -h * 0.1f
-        val period = maxOf(2f, 1.25f * density)
-        val lr = line.red; val lg = line.green; val lb = line.blue
+        val cx = w.toFloat(); val cy = 120f * density
+        val r0 = 110f * density; val r1 = 300f * density; val r2 = 560f * density
+        val period = 7f * density; val line = maxOf(1f, density)
+        val groove = if (dark) 0.035f else 0.05f
+        val gc = if (dark) 1f else 21f / 255f
+        val sheen = if (dark) 0.05f else 0.55f
+        val disc = if (dark) 0f else 0.1f
         for (y in 0 until h) for (x in 0 until w) {
             val dx = x - cx; val dy = y - cy
             val r = sqrt(dx * dx + dy * dy)
-            val g = r / period
-            val groove = if (g - kotlin.math.floor(g) < 0.5f) line.alpha else 0f
-            val ang = kotlin.math.atan2(dy, dx)
-            val sh = sheen.alpha * Math.pow(maxOf(0.0, cos(2.0 * (ang + 2.3))), 10.0).toFloat()
-            val al = groove + sh * (1f - groove)
-            if (al <= 0f) continue
-            // The groove's colour and the sheen's white, weighted by how much each adds.
-            val k = if (al > 0f) sh * (1f - groove) / al else 0f
-            val rr = lr + (1f - lr) * k; val gg = lg + (1f - lg) * k; val bb = lb + (1f - lb) * k
-            px[y * w + x] = ((al * 255).toInt().coerceIn(0, 255) shl 24) or ((rr * 255).toInt() shl 16) or ((gg * 255).toInt() shl 8) or (bb * 255).toInt()
+            if (r < r0 || r > r2) continue
+            val m = if (r <= r1) 1f else 1f - (r - r1) / (r2 - r1)
+            // The sheen's two lobes, as the site's conic gradient from 25°: at 6-19% and 50-69% of the turn.
+            val turn = (((Math.toDegrees(kotlin.math.atan2(dx.toDouble(), -dy.toDouble())) - 25 + 720) % 360) / 360).toFloat()
+            fun lobe(a: Float, peak: Float, b: Float) = if (turn in a..b) (if (turn < peak) (turn - a) / (peak - a) else (b - turn) / (b - peak)) else 0f
+            val sh = sheen * maxOf(lobe(0.06f, 0.12f, 0.19f), lobe(0.50f, 0.62f, 0.69f))
+            val g = if (r % period < line) groove else 0f
+            // Over each other: the grey disc, the groove, the sheen's white.
+            var al = disc; var c = 126f / 255f
+            fun over(alpha: Float, col: Float) { val na = alpha + al * (1 - alpha); if (na > 0f) c = (col * alpha + c * al * (1 - alpha)) / na; al = na }
+            over(g, gc); over(sh, 1f)
+            val a = (al * m * 255).toInt().coerceIn(0, 255)
+            if (a == 0) continue
+            val v = (c * 255).toInt().coerceIn(0, 255)
+            px[y * w + x] = (a shl 24) or (v shl 16) or (v shl 8) or v
         }
-        return android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        val bmp = android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888).copy(android.graphics.Bitmap.Config.ARGB_8888, true)
+        paintLabel(android.graphics.Canvas(bmp), cx, cy, 100f * density / 100f, dark)
+        return bmp
+    }
+
+    /** The record's printed label (vinyl-label-light.svg / -dark.svg), drawn in its 200-unit box at [u] pixels a unit. */
+    private fun paintLabel(c: android.graphics.Canvas, cx: Float, cy: Float, u: Float, dark: Boolean) {
+        c.save(); c.translate(cx - 100 * u, cy - 100 * u); c.scale(u, u)
+        val fill = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = if (dark) 0x57A3263F else 0x619AA0A9.toInt() }
+        c.drawCircle(100f, 100f, 100f, fill)
+        val ring = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.STROKE; color = if (dark) 0x6BF3DDE1 else 0x9E6B717B.toInt()
+        }
+        ring.strokeWidth = 1.2f; c.drawCircle(100f, 100f, 97f, ring)
+        ring.strokeWidth = 0.8f; c.drawCircle(100f, 100f, 28f, ring)
+        val ink = if (dark) 0x6BF3DDE1 else 0x9E454B54.toInt()
+        fun text(size: Float, bold: Boolean = false, italic: Boolean = false, spacing: Float = 0f) = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = ink; textSize = size; textAlign = android.graphics.Paint.Align.CENTER; letterSpacing = spacing / size
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.SANS_SERIF, when { bold -> android.graphics.Typeface.BOLD; italic -> android.graphics.Typeface.ITALIC; else -> android.graphics.Typeface.NORMAL })
+        }
+        val top = android.graphics.Path().apply { addArc(24f, 24f, 176f, 176f, 180f, 180f) }
+        val bottom = android.graphics.Path().apply { addArc(16f, 16f, 184f, 184f, 180f, -180f) }
+        fun onPath(path: android.graphics.Path, t: String, p: android.graphics.Paint, baselineOut: Float) {
+            val len = android.graphics.PathMeasure(path, false).length
+            p.textAlign = android.graphics.Paint.Align.LEFT
+            c.drawTextOnPath(t, path, (len - p.measureText(t)) / 2, baselineOut, p)
+        }
+        onPath(top, "TRACKHOP RECORDS", text(12.5f, bold = true, spacing = 3.2f), 0f)
+        onPath(bottom, "℗ 2026 TRACKHOP · FREE AND OPEN SOURCE · AGPL-3.0", text(6.4f, spacing = 1.4f), 4f)
+        c.drawText("SIDE", 48f, 96f, text(7f, bold = true, spacing = 1f)); c.drawText("A", 48f, 112f, text(15f, bold = true))
+        c.drawText("33⅓", 152f, 96f, text(7f, bold = true, spacing = 1f)); c.drawText("RPM", 152f, 108f, text(7f, spacing = 1f))
+        c.drawText("STEREO", 100f, 62f, text(6.5f, spacing = 2f))
+        c.drawText("Playlist sync, free", 100f, 144f, text(10f, italic = true))
+        c.drawText("TH-230 · LP", 100f, 158f, text(6f, spacing = 1.6f))
+        c.restore()
     }
 }
 
@@ -203,7 +253,7 @@ fun Modifier.themePage(): Modifier {
             Modifier.drawWithCache {
                 val w = (size.width / 2).toInt().coerceAtLeast(1)
                 val h = (size.height / 2).toInt().coerceAtLeast(1)
-                val img = ThemeTextures.grooves(w, h, t.lineLo, t.sheen, density / 2)
+                val img = ThemeTextures.vinylPage(w, h, density / 2, look.dark)
                 val dst = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1))
                 onDrawBehind {
                     drawRect(bg)
@@ -221,22 +271,30 @@ fun Modifier.themePage(): Modifier {
  * styles, whose Card colour does it all.
  */
 @Composable
-fun Modifier.themeCard(shape: Shape, fill: Color? = null, woodEnds: Boolean = false): Modifier {
+fun Modifier.themeCard(shape: Shape, fill: Color? = null, woodEnds: Boolean = false, plate: Boolean = false): Modifier {
     val look = LocalThemeLook.current
     val t = look.tokens
     if (look.spec.material == Material.NONE) return this
     val flat = look.material == Material.NONE
-    return this.then(remember(look, shape, fill, woodEnds) {
+    return this.then(remember(look, shape, fill, woodEnds, plate) {
         Modifier.drawWithCache {
             val outline = shape.createOutline(size, layoutDirection, this)
             val path = Path().apply { addOutline(outline) }
             val base = Brush.verticalGradient(listOf(t.cardTop, t.card))
             val lines = if (!flat && look.spec.material != Material.VINYL) ThemeTextures.brushed(t, density) else null
             val wood = t.wood?.let { if (flat) null else ThemeTextures.wood(it, density, vertical = true) }
-            val sheen = Brush.linearGradient(0f to Color.Transparent, 0.5f to t.sheen, 1f to Color.Transparent, start = Offset.Zero, end = Offset(size.width, size.height))
+            val brushed = look.spec.material == Material.BRUSHED && !flat
+            // Satin: a soft specular band across the plate; the others a wide glow.
+            val sheen = if (brushed) Brush.linearGradient(
+                0f to Color.Transparent, 0.38f to Color.Transparent, 0.5f to t.sheen.copy(alpha = minOf(1f, t.sheen.alpha * 1.8f)), 0.62f to Color.Transparent, 1f to Color.Transparent,
+                start = Offset(0f, 0f), end = Offset(size.width, size.height * 1.4f),
+            ) else Brush.linearGradient(0f to Color.Transparent, 0.5f to t.sheen, 1f to Color.Transparent, start = Offset.Zero, end = Offset(size.width, size.height))
+            val shade = Color.Black.copy(alpha = if (look.dark) 0.45f else 0.16f)
             val one = 1.dp.toPx()
             val ends = 6.dp.toPx()
             onDrawBehind {
+                // Satin: a crisp short shadow under the plate, as if milled from a block.
+                if (brushed) translate(top = 1.5.dp.toPx()) { drawPath(path, Color.Black.copy(alpha = if (look.dark) 0.5f else 0.14f)) }
                 clipPath(path) {
                     if (flat) drawRect(t.card) else drawRect(base)
                     if (fill != null) drawRect(fill)
@@ -251,9 +309,15 @@ fun Modifier.themeCard(shape: Shape, fill: Color? = null, woodEnds: Boolean = fa
                         drawRect(t.wood.grainD2, Offset(ends, 0f), Size(one, size.height))
                         drawRect(t.wood.grainD2, Offset(size.width - ends - one, 0f), Size(one, size.height))
                     }
-                    // The machined edge: a light line along the top, a shade along the bottom.
+                    // The machined edge: a light line along the top, a shade along the bottom; Satin's chamfer on all four sides.
                     drawRect(t.rim, Offset(0f, 0f), Size(size.width, one))
                     drawRect(t.chamfer, Offset(0f, size.height - one), Size(size.width, one))
+                    if (brushed) {
+                        drawRect(t.rim.copy(alpha = t.rim.alpha * 0.7f), Offset(0f, 0f), Size(one, size.height))
+                        drawRect(shade, Offset(0f, size.height - one), Size(size.width, one))
+                        drawRect(shade, Offset(size.width - one, 0f), Size(one, size.height))
+                    }
+                    if (brushed && plate) drawPlate(t, shade, look.dark)
                 }
                 drawOutline(outline, t.edge, style = Stroke(one))
             }
@@ -304,7 +368,23 @@ fun themeKnob(): Pair<Brush, Color>? {
  * ring and hole, and [progress] (0..1) as a ring on its edge in the same colour.
  */
 @Composable
-fun RecordDisc(label: Color, progress: Float?, modifier: Modifier = Modifier, size: Dp = 52.dp, dim: Boolean = false) {
+fun RecordDisc(
+    label: Color, progress: Float?, modifier: Modifier = Modifier, size: Dp = 52.dp, dim: Boolean = false,
+    /** The source service: its logo is the record's printed label; [target]'s logo sits on the corner, as on the other styles. */
+    source: com.xlollx.songport.providers.MusicProvider? = null, target: com.xlollx.songport.providers.MusicProvider? = null,
+) {
+    if (source == null && target == null) return RecordDiscOnly(label, progress, modifier, size, dim)
+    androidx.compose.foundation.layout.Box(modifier.size(size + 4.dp)) {
+        RecordDiscOnly(label, progress, Modifier, size, dim, logoLabel = source != null)
+        if (source != null) androidx.compose.foundation.layout.Box(Modifier.size(size).wrapContentSize(androidx.compose.ui.Alignment.Center)) { ServiceLogo(source, size * 0.42f) }
+        if (target != null) androidx.compose.foundation.layout.Box(Modifier.align(androidx.compose.ui.Alignment.BottomEnd).border(2.dp, MaterialTheme.colorScheme.surface, androidx.compose.foundation.shape.CircleShape)) {
+            ServiceLogo(target, size * 0.36f)
+        }
+    }
+}
+
+@Composable
+private fun RecordDiscOnly(label: Color, progress: Float?, modifier: Modifier, size: Dp, dim: Boolean, logoLabel: Boolean = false) {
     val t = LocalThemeLook.current.tokens
     val dark = LocalAppDark.current
     val track = MaterialTheme.colorScheme.outlineVariant
@@ -325,10 +405,12 @@ fun RecordDisc(label: Color, progress: Float?, modifier: Modifier = Modifier, si
         ), disc, c)
         drawCircle(if (dark) Color.White.copy(alpha = 0.06f) else Color.Black.copy(alpha = 0.10f), disc, c, style = Stroke(1f))
         // The label, its printed ring and the hole.
-        val lr = disc * 0.38f
+        val lr = disc * (if (logoLabel) 0.5f else 0.38f)
         drawCircle(label, lr, c)
-        drawCircle(t.labelRing, lr * 0.72f, c, style = Stroke(1.dp.toPx() * 0.8f))
-        drawCircle(t.disc, lr * 0.16f, c)
+        if (!logoLabel) {
+            drawCircle(t.labelRing, lr * 0.72f, c, style = Stroke(1.dp.toPx() * 0.8f))
+            drawCircle(t.disc, lr * 0.16f, c)
+        }
         // The progress on the edge.
         val rr = r - ring / 2
         drawCircle(track.copy(alpha = 0.5f), rr, c, style = Stroke(ring))
@@ -434,11 +516,11 @@ fun StyleSwatch(spec: ThemeSpec, dark: Boolean, modifier: Modifier = Modifier) {
  * cards are filled ("Fill cards with sync colour"), and Walnut's wood ends.
  */
 @Composable
-fun Modifier.syncSurface(color: String?): Modifier {
+fun Modifier.syncSurface(color: String?, plate: Boolean = false): Modifier {
     val look = LocalThemeLook.current
     val accent = jobAccent(color)
     val fill = accent?.takeIf { look.fillCards }?.copy(alpha = look.tokens.fillTint)
-    return themeCard(fill = fill, woodEnds = look.spec.cardDeco == CardDeco.WOOD)
+    return themeCard(MaterialTheme.shapes.large, fill = fill, woodEnds = look.spec.cardDeco == CardDeco.WOOD, plate = plate)
 }
 
 /**
@@ -446,7 +528,11 @@ fun Modifier.syncSurface(color: String?): Modifier {
  * primary for a sync with none) with the target service's logo on its corner.
  */
 @Composable
-fun IconTile(color: String?, target: com.xlollx.songport.providers.MusicProvider?, size: Dp, modifier: Modifier = Modifier, multi: Boolean = false) {
+fun IconTile(
+    color: String?, target: com.xlollx.songport.providers.MusicProvider?, size: Dp, modifier: Modifier = Modifier, multi: Boolean = false,
+    /** The source service: its own logo inside the square (a glyph without one). */
+    source: com.xlollx.songport.providers.MusicProvider? = null,
+) {
     val rule = LocalThemeLook.current.tokens.rule
     val base = jobBaseColor(color)
     val bg = base?.let { remember(it, rule) { rule.badgeTone(it) } } ?: MaterialTheme.colorScheme.primary
@@ -455,7 +541,8 @@ fun IconTile(color: String?, target: com.xlollx.songport.providers.MusicProvider
             Modifier.size(size).clip(androidx.compose.foundation.shape.RoundedCornerShape(size * 0.23f)).background(bg),
             contentAlignment = androidx.compose.ui.Alignment.Center,
         ) {
-            androidx.compose.material3.Icon(if (multi) androidx.compose.material.icons.Icons.Filled.Layers else androidx.compose.material.icons.Icons.Filled.MusicNote, null, Modifier.size(size * 0.6f), tint = Color.White)
+            if (source != null) ServiceLogo(source, size * 0.72f)
+            else androidx.compose.material3.Icon(if (multi) androidx.compose.material.icons.Icons.Filled.Layers else androidx.compose.material.icons.Icons.Filled.MusicNote, null, Modifier.size(size * 0.6f), tint = Color.White)
         }
         if (target != null) androidx.compose.foundation.layout.Box(Modifier.align(androidx.compose.ui.Alignment.BottomEnd)) { ServiceLogo(target, size * 0.45f) }
     }
@@ -515,5 +602,28 @@ fun OnWoodColors(ink: Color?, content: @Composable () -> Unit) {
     val cs = MaterialTheme.colorScheme
     MaterialTheme(colorScheme = cs.copy(primary = ink, onSurfaceVariant = ink, onSurface = ink)) {
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides ink, content = content)
+    }
+}
+
+/**
+ * Satin's bolted plate: a recessed groove inside the edge and four countersunk slotted screws, each
+ * turned its own way; smaller on a compact card or a tile, in its corners clear of the text and logos.
+ */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPlate(t: Tokens, shade: Color, dark: Boolean) {
+    val compact = size.height < 110.dp.toPx()
+    val inset = (if (compact) 4 else 6).dp.toPx()
+    val r = CornerRadius((if (compact) 20 else 18).dp.toPx())
+    drawRoundRect(shade, Offset(inset, inset), Size(size.width - 2 * inset, size.height - 2 * inset), r, style = Stroke(1f))
+    drawRoundRect(t.rim.copy(alpha = t.rim.alpha * 0.8f), Offset(inset + 1f, inset + 1f), Size(size.width - 2 * inset, size.height - 2 * inset), r, style = Stroke(1f))
+    val screw = (if (compact) 2.4 else 3.5).dp.toPx()
+    val at = (if (compact) 9 else 12).dp.toPx()
+    val angles = listOf(35f, -20f, 70f, 5f)
+    listOf(Offset(at, at), Offset(size.width - at, at), Offset(at, size.height - at), Offset(size.width - at, size.height - at)).forEachIndexed { i, c ->
+        drawCircle(shade, screw + 1.dp.toPx(), c)
+        drawCircle(if (dark) Color(0xFF8B9199) else Color(0xFFD3D7DC), screw, c)
+        drawCircle(t.rim.copy(alpha = 0.6f), screw * 0.5f, c - Offset(screw * 0.3f, screw * 0.3f))
+        val a = Math.toRadians(angles[i].toDouble())
+        val d = Offset((cos(a) * screw * 0.8f).toFloat(), (sin(a) * screw * 0.8f).toFloat())
+        drawLine(Color.Black.copy(alpha = if (dark) 0.7f else 0.45f), c - d, c + d, 1.2.dp.toPx())
     }
 }

@@ -4081,4 +4081,11 @@
     <string name="library_stars_sync_name">整个资料库的星级</string>
     <string name="library_stars_source">整个资料库（所有文件）</string>
     <string name="library_stars_target">★ 仅星级，不建歌单</string>
+    <string name="status_next_run">下次运行 %1$s</string>
+    <string name="syncs_menu">列表选项</string>
+    <string name="filter_all">全部</string>
+    <plurals name="status_syncs">
+        <item quantity="other">%d 个同步</item>
+    </plurals>
+    <string name="card_option_by_style">在“%1$s”中，同步的颜色由样式本身呈现</string>
 </resources>

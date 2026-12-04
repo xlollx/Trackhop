@@ -202,7 +202,7 @@ object ThemeStyle {
                 switchTrack = Color(0xFF30D158), switchThumb = Color.White, hairline = Color(0xFF38383A),
             ),
             ClassicShapes, typography(AppTypography, titleSize = 34),
-            cardDeco = CardDeco.TILE, progress = ProgressStyle.BAR, floatingBar = false,
+            cardDeco = CardDeco.TILE, progress = ProgressStyle.BAR,
         )
     }
 

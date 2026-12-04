@@ -17,9 +17,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -97,7 +99,8 @@ fun ThemedTabBar(
                     when {
                         wood != null -> Modifier.background(wood)
                         look.spec.material != Material.NONE -> Modifier.themeCard(shape)
-                        else -> Modifier.hazeEffect(state = haze, style = HazeMaterials.thin(MaterialTheme.colorScheme.surfaceContainerLow))
+                        // Glass: Default's, and Classic's frosted grey (graphite in dark).
+                        else -> Modifier.hazeEffect(state = haze, style = HazeMaterials.thin(if (look.spec.cardDeco == CardDeco.TILE) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLow))
                     },
                 )
                 .border(Dp.Hairline, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape)
@@ -106,7 +109,23 @@ fun ThemedTabBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            tabs.forEach { (label, icon, index) ->
+            // Classic: the tab bar of grouped lists, floating: every name under its icon (shrunk to fit), the chosen tab in blue, no pill.
+            if (look.spec.cardDeco == CardDeco.TILE) tabs.forEach { (label, icon, index) ->
+                val name = stringResource(label)
+                val on = tab == index
+                val ink = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                androidx.compose.foundation.layout.Column(
+                    tabModifier(index).weight(1f).height(52.dp).clip(RoundedCornerShape(16.dp))
+                        .then(if (bigText && !on) Modifier.semantics { text = androidx.compose.ui.text.AnnotatedString(name) } else Modifier)
+                        .selectable(selected = on, role = Role.Tab, onClick = { onTab(index) }),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+                ) {
+                    CompositionLocalProvider(LocalContentColor provides ink, androidx.compose.material3.LocalTextStyle provides MaterialTheme.typography.labelSmall) {
+                        Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+                        if (!bigText || on) com.xlollx.songport.TabLabel(name)
+                    }
+                }
+            } else tabs.forEach { (label, icon, index) ->
                 val name = stringResource(label)
                 val on = tab == index
                 val fill = when {
@@ -144,13 +163,22 @@ fun Modifier.themeAction(shape: androidx.compose.ui.graphics.Shape = CircleShape
     return this.clip(shape).background(brush)
 }
 
-/** What reads on [themeAction]: its own ink, or the primary's. */
+/**
+ * What reads on [themeAction]: its own ink, or the primary's. A named style's own primary, not the
+ * ambient one, which the wood's ink replaces on Walnut's bars ([OnWoodColors]).
+ */
 @Composable
-fun onThemeAction(): Color = LocalThemeLook.current.tokens.onAction ?: MaterialTheme.colorScheme.onPrimary
+fun onThemeAction(): Color {
+    val look = LocalThemeLook.current
+    return look.tokens.onAction ?: if (look.isDefault) MaterialTheme.colorScheme.onPrimary else look.spec.scheme(look.dark).onPrimary
+}
 
-/** The main action's container when [themeAction] paints it: clear; else the primary. */
+/** The main action's container when [themeAction] paints it: clear; else the style's primary (as [onThemeAction]). */
 @Composable
-fun themeActionContainer(): Color = if (LocalThemeLook.current.tokens.action != null) Color.Transparent else MaterialTheme.colorScheme.primary
+fun themeActionContainer(): Color {
+    val look = LocalThemeLook.current
+    return if (look.tokens.action != null) Color.Transparent else if (look.isDefault) MaterialTheme.colorScheme.primary else look.spec.scheme(look.dark).primary
+}
 
 /**
  * A filter chip's colours in the current style: chosen, it is filled like the style's selections
@@ -301,5 +329,36 @@ fun ThemedScaffold(
         containerColor = if (textured) Color.Transparent else MaterialTheme.colorScheme.background,
         contentWindowInsets = contentWindowInsets,
         content = content,
+    )
+}
+
+/**
+ * "New sync", floating over the list in the style's own fill: Vinyl's black pill (gold in dark),
+ * Classic's blue, Satin's graphite knob, Walnut's wood, Default's tonal accent. Extended at the
+ * list's top, a round "+" while it scrolls; named by its icon for TalkBack either way.
+ */
+@Composable
+fun ThemedNewSyncButton(expanded: Boolean, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val look = LocalThemeLook.current
+    val cs = MaterialTheme.colorScheme
+    val wood = themeWoodBrush()
+    val (brush, ink) = when {
+        wood != null -> wood to (onWood() ?: cs.onPrimary)
+        look.spec.cardDeco == CardDeco.SATIN -> themeKnob()!!.let { it.first to it.second }
+        look.spec.cardDeco == CardDeco.RECORD -> (look.tokens.action ?: androidx.compose.ui.graphics.SolidColor(cs.primary)) to (look.tokens.onAction ?: cs.onPrimary)
+        look.spec.cardDeco == CardDeco.TILE -> androidx.compose.ui.graphics.SolidColor(cs.primary) to cs.onPrimary
+        else -> null to cs.onPrimaryContainer
+    }
+    androidx.compose.material3.ExtendedFloatingActionButton(
+        expanded = expanded,
+        onClick = onClick,
+        // The fill drawn under a clear button, with its own shadow (a shadow under a clear surface shows through as a frame).
+        modifier = if (brush != null) modifier.shadow(6.dp, CircleShape).clip(CircleShape).background(brush) else modifier,
+        shape = CircleShape,
+        containerColor = if (brush != null) Color.Transparent else cs.primaryContainer,
+        contentColor = ink,
+        elevation = if (brush != null) androidx.compose.material3.FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp) else androidx.compose.material3.FloatingActionButtonDefaults.elevation(),
+        icon = { Icon(androidx.compose.material.icons.Icons.Filled.Add, contentDescription = label) },
+        text = { androidx.compose.material3.Text(label) },
     )
 }

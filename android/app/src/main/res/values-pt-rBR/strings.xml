@@ -4216,4 +4216,13 @@
     <string name="library_stars_sync_name">Estrelas de toda a biblioteca</string>
     <string name="library_stars_source">Toda a biblioteca (todos os arquivos)</string>
     <string name="library_stars_target">★ Apenas estrelas, sem playlist</string>
+    <string name="status_next_run">próxima execução %1$s</string>
+    <string name="syncs_menu">Opções da lista</string>
+    <string name="filter_all">Todos</string>
+    <plurals name="status_syncs">
+        <item quantity="one">%d sync</item>
+        <item quantity="many">%d syncs</item>
+        <item quantity="other">%d syncs</item>
+    </plurals>
+    <string name="card_option_by_style">Em %1$s o próprio estilo mostra a cor da sync</string>
 </resources>

@@ -117,7 +117,11 @@ class SelectionKeptFlowTest : FlowTest() {
     }
 
     private fun tile(i: Int) = compose.onAllNodes(hasTestTag(com.xlollx.songport.ui.JOB_TILE_TAG) and androidx.compose.ui.test.hasText("Sync number $i")).onFirst()
-    private fun selectButton() = compose.onAllNodes(hasTestTag(com.xlollx.songport.ui.SELECT_SYNCS_TAG) and androidx.compose.ui.test.hasClickAction()).onFirst()
+    /** "Select syncs", in the list's ⋮ (opened here). */
+    private fun selectButton(): androidx.compose.ui.test.SemanticsNodeInteraction {
+        syncsMenu()
+        return compose.onAllNodes(hasTestTag(com.xlollx.songport.ui.SELECT_SYNCS_TAG) and androidx.compose.ui.test.hasClickAction()).onFirst()
+    }
     private fun newSyncOffered() = compose.onAllNodes(hasContentDescription(s(R.string.new_sync)) or androidx.compose.ui.test.hasText(s(R.string.new_sync))).fetchSemanticsNodes().isNotEmpty()
 
     /** A tile held: its menu, as ever (the owner likes it so), with Select first and what it leads to; a tap on it and that sync is ticked. */
@@ -145,7 +149,11 @@ class SelectionKeptFlowTest : FlowTest() {
     private fun theButtonStartsWithNoneTicked() {
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Sync number 1")
-        assertTrue("its name for a screen reader", compose.onAllNodes(hasContentDescription(s(R.string.bulk_select_syncs))).fetchSemanticsNodes().isNotEmpty())
+        // In the list's ⋮, by its name.
+        syncsMenu()
+        assertTrue("its name for a screen reader", compose.onAllNodes(androidx.compose.ui.test.hasText(s(R.string.bulk_select_syncs))).fetchSemanticsNodes().isNotEmpty())
+        androidx.test.espresso.Espresso.pressBack()
+        compose.waitForIdle()
         tap(selectButton(), "Select syncs")
         waitText(s(R.string.bulk_select_tap))
         waitText(s(R.string.tracks_select_shown))

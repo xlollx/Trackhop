@@ -4208,4 +4208,12 @@
     <string name="library_stars_sync_name">Sterne der gesamten Mediathek</string>
     <string name="library_stars_source">Gesamte Mediathek (jede Datei)</string>
     <string name="library_stars_target">★ Nur Sterne, keine Playlist</string>
+    <string name="status_next_run">nächster Durchlauf %1$s</string>
+    <string name="syncs_menu">Listenoptionen</string>
+    <string name="filter_all">Alle</string>
+    <plurals name="status_syncs">
+        <item quantity="one">%d Sync</item>
+        <item quantity="other">%d Syncs</item>
+    </plurals>
+    <string name="card_option_by_style">In %1$s trägt der Stil selbst die Farbe der Synchronisierung</string>
 </resources>

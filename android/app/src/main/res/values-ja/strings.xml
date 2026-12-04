@@ -4081,4 +4081,11 @@
     <string name="library_stars_sync_name">ライブラリ全体の星評価</string>
     <string name="library_stars_source">ライブラリ全体（すべてのファイル）</string>
     <string name="library_stars_target">★ 星評価のみ（プレイリストなし）</string>
+    <string name="status_next_run">次回実行: %1$s</string>
+    <string name="syncs_menu">リストのオプション</string>
+    <string name="filter_all">すべて</string>
+    <plurals name="status_syncs">
+        <item quantity="other">%d 件の同期</item>
+    </plurals>
+    <string name="card_option_by_style">%1$s では同期の色はスタイル自体が表します</string>
 </resources>

@@ -67,6 +67,12 @@ class ThemeStylesFlowTest : FlowTest() {
             settings { it.copy(cardSize = "large") }
             waitText("Road Trip")
             shot(style, mode, "syncs-large")
+            // The minimal view: tiles in a grid.
+            settings { it.copy(minimalSyncs = true) }
+            waitText("Gym 2026")
+            shot(style, mode, "minimal")
+            settings { it.copy(minimalSyncs = false) }
+            waitText("Road Trip")
             // A bottom sheet: New sync's choice.
             click(s(R.string.new_sync))
             compose.waitForIdle()
@@ -113,6 +119,26 @@ class ThemeStylesFlowTest : FlowTest() {
             shot(style, mode, "onboarding")
             settings { it.copy(onboardingDone = true) }
         }
+    }
+
+    /** Each card accent in each style, light and dark, on medium cards; then each way of showing past runs. */
+    @Test fun cardOptionsMatrix() {
+        seed()
+        for (style in listOf("default", "classic", "satin", "vinyl", "walnut")) for (mode in listOf("light", "dark")) {
+            for (accent in com.xlollx.songport.ui.CardAccent.entries) {
+                settings { it.copy(themeStyle = style, themeMode = mode.uppercase(), cardSize = "medium", cardAccent = accent.key) }
+                if (accent == com.xlollx.songport.ui.CardAccent.entries.first()) launch(tabIntent(MainActivity.TAB_SYNCS))
+                waitText("Gym 2026")
+                shot(style, mode, "accent-${accent.key}")
+            }
+        }
+        settings { it.copy(cardAccent = "classic") }
+        for (style in listOf("default", "satin")) for (h in com.xlollx.songport.ui.RunHistoryStyle.entries) {
+            settings { it.copy(themeStyle = style, themeMode = "LIGHT", cardSize = "large", runHistoryStyle = h.key) }
+            waitText("Road Trip")
+            shot(style, "light", "history-${h.key}")
+        }
+        settings { it.copy(runHistoryStyle = "bars") }
     }
 
     @Test fun defaultStyle() = walk("default")

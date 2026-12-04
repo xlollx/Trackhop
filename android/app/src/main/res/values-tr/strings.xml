@@ -4206,4 +4206,12 @@
     <string name="library_stars_sync_name">Tüm kitaplığın yıldızları</string>
     <string name="library_stars_source">Tüm kitaplık (tüm dosyalar)</string>
     <string name="library_stars_target">★ Yalnızca yıldızlar, çalma listesi yok</string>
+    <string name="status_next_run">sonraki çalışma: %1$s</string>
+    <string name="syncs_menu">Liste seçenekleri</string>
+    <string name="filter_all">Tümü</string>
+    <plurals name="status_syncs">
+        <item quantity="one">%d eşitleme</item>
+        <item quantity="other">%d eşitleme</item>
+    </plurals>
+    <string name="card_option_by_style">%1$s stilinde eşitlemenin rengini stilin kendisi taşır</string>
 </resources>

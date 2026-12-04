@@ -82,36 +82,37 @@ class SyncsBarFlowTest : FlowTest() {
     }
 
     private fun assertBarInOrder(what: String) {
-        waitFor("$what: the update's arrow, the cup and the search field") { tagged(BAR_UPDATE_TAG).size == 1 && tagged(BAR_SUPPORT_TAG).size == 1 && tagged(SYNC_SEARCH_TAG).size == 1 }
+        // A tall window: the previews' header, the large title then Sync all, the update's arrow and the cup in one row,
+        // the magnifier on the status line under it. A low one (on its side): the mark, the search field, the buttons.
+        waitFor("$what: the update's arrow, the cup and the search") {
+            tagged(BAR_UPDATE_TAG).size == 1 && tagged(BAR_SUPPORT_TAG).size == 1 && (tagged(SYNC_SEARCH_TAG).size == 1 || tagged(com.xlollx.songport.ui.SYNC_SEARCH_OPEN_TAG).size == 1)
+        }
         compose.waitForIdle()
         val density = app.resources.displayMetrics.density
         val window = main().window.decorView.width.toFloat()
-        val mark = mark(); val search = boxOf(SYNC_SEARCH_TAG); val update = boxOf(BAR_UPDATE_TAG); val cup = boxOf(BAR_SUPPORT_TAG); val status = boxOf(SYNC_STATUS_TAG)
-        log("$what: window ${window / density} dp, mark $mark, search $search, update $update, cup $cup, status $status")
+        val mark = mark(); val update = boxOf(BAR_UPDATE_TAG); val cup = boxOf(BAR_SUPPORT_TAG); val status = boxOf(SYNC_STATUS_TAG)
+        val pill = tagged(com.xlollx.songport.ui.HEADER_SYNC_ALL_TAG).singleOrNull()?.boundsInRoot
+        log("$what: window ${window / density} dp, mark $mark, pill $pill, update $update, cup $cup, status $status")
         for ((name, box) in listOf("update" to update, "cup" to cup)) {
             assertTrue("$what: the $name button is a whole 48dp target ($box)", box.width >= 48 * density - 1 && box.height >= 48 * density - 1)
             assertTrue("$what: the $name button is in the window ($box of $window)", box.left >= 0 && box.right <= window + 1)
             assertTrue("$what: the $name button is tappable", compose.onAllNodes(hasTestTag(if (name == "update") BAR_UPDATE_TAG else BAR_SUPPORT_TAG) and hasClickAction(), useUnmergedTree = true).fetchSemanticsNodes().size == 1)
         }
-        // A tall window: the previews' header, the large title with the bell and the cup on its row, the search field
-        // on a row of its own under them. A low one (on its side): one row, the mark, the field, then the buttons.
-        val oneRow = search.top < update.bottom
-        if (oneRow) {
-            assertTrue("$what: the search field after the mark ($mark, $search)", search.left >= mark.right)
-            assertTrue("$what: the update's arrow after the search field, not over it ($search, $update)", update.left >= search.right)
-        } else {
-            assertTrue("$what: the update's arrow after the title ($mark, $update)", update.left >= mark.right)
-            assertTrue("$what: the search field under the title's row ($mark, $update, $cup, $search)", search.top >= maxOf(mark.bottom, update.bottom, cup.bottom) - 1)
-        }
         assertTrue("$what: the cup after the update's arrow, not over it ($update, $cup)", cup.left >= update.right)
-        assertFalse("$what: the search field under the update's arrow", search.overlaps(update))
-        assertFalse("$what: the search field under the cup", search.overlaps(cup))
-        assertFalse("$what: the mark under the search field", mark.overlaps(search))
-        // The field gives way, but stays a field: room for its magnifier and a few letters.
-        assertTrue("$what: the search field keeps a usable width (${search.width / density} dp)", search.width >= 96 * density)
-        assertTrue("$what: the search field is a whole 48dp target", search.height >= 48 * density - 1)
-        val barBottom = maxOf(search.bottom, update.bottom, cup.bottom)
-        assertTrue("$what: the status line under the bar, under none of its parts ($status, bar to $barBottom)", status.top >= barBottom)
+        if (pill != null) {
+            assertTrue("$what: Sync all after the title, before the update's arrow ($mark, $pill, $update)", pill.left >= mark.right && update.left >= pill.right - 1)
+            assertTrue("$what: Sync all in the window ($pill)", pill.left >= 0 && pill.right <= window + 1)
+        }
+        val inBar = tagged(SYNC_SEARCH_TAG).firstOrNull()?.boundsInRoot?.takeIf { it.top < update.bottom }
+        if (inBar != null) {
+            assertTrue("$what: the search field after the mark ($mark, $inBar)", inBar.left >= mark.right)
+            assertTrue("$what: the search field keeps a usable width (${inBar.width / density} dp)", inBar.width >= 96 * density)
+        } else {
+            val glass = boxOf(com.xlollx.songport.ui.SYNC_SEARCH_OPEN_TAG)
+            assertTrue("$what: the magnifier on the status line, under the header ($glass, $status)", glass.top >= maxOf(mark.bottom, update.bottom) - 1 && glass.right <= window + 1)
+            assertTrue("$what: the magnifier a whole 48dp target", glass.width >= 48 * density - 1 && glass.height >= 48 * density - 1)
+        }
+        assertTrue("$what: the status line under the header (${status}, header to ${maxOf(update.bottom, cup.bottom)})", status.top >= maxOf(update.bottom, cup.bottom) - 1)
         // Drawn and still before a picture is taken of it.
         Thread.sleep(700); compose.waitForIdle()
     }
@@ -177,6 +178,7 @@ class SyncsBarFlowTest : FlowTest() {
             launch(tabIntent(MainActivity.TAB_SYNCS))
             waitText("Road Trip")
             assertBarInOrder("840dp")
+            openSyncSearch()
             assertTrue("the field no wider than 520dp", boxOf(SYNC_SEARCH_TAG).width <= 521 * app.resources.displayMetrics.density)
             snapshot("bar-update-tablet")
         } finally {
@@ -213,8 +215,10 @@ class SyncsBarFlowTest : FlowTest() {
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Road Trip")
         // Every sync ran well: the tick, and when the last one ran (a minute ago: the time alone).
-        waitText(s(R.string.status_all_ok), substring = true)
-        val status = compose.onAllNodes(hasText(s(R.string.status_all_ok), substring = true)).onFirst().fetchSemanticsNode()
+        // The previews' subtitle: "6 syncs · last …", the tick named "All up to date".
+        waitText(plural(R.plurals.status_syncs, 6, 6), substring = true)
+        assertTrue("the tick says all is up to date", compose.onAllNodes(hasContentDescription(s(R.string.status_all_ok)), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+        val status = compose.onAllNodes(hasText(plural(R.plurals.status_syncs, 6, 6), substring = true)).onFirst().fetchSemanticsNode()
         assertFalse("nothing to show: the line is not a button", compose.onAllNodes(hasTestTag(SYNC_STATUS_TAG) and hasClickAction(), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
         assertTrue("under the bar", status.boundsInRoot.top >= mark().bottom)
         // "Your numbers" at its end, as the tagline's card had it.
@@ -228,8 +232,9 @@ class SyncsBarFlowTest : FlowTest() {
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Road Trip")
         // From one sync on (the preview code is typed there too); the chips still wait for five.
+        openSyncSearch()
         assertEquals("the search field with three syncs", 1, tagged(SYNC_SEARCH_TAG).size)
-        waitText(s(R.string.status_all_ok), substring = true)
+        waitText(plural(R.plurals.status_syncs, 3, 3), substring = true)
         assertTrue(mark().width > 0)
     }
 

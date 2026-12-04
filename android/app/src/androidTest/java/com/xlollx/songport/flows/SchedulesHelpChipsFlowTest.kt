@@ -41,8 +41,14 @@ class SchedulesHelpChipsFlowTest : FlowTest() {
 
     private fun help(label: String) = s(R.string.help_cd, label)
 
-    /** The "?" beside Sync all, by what TalkBack reads. */
-    private fun cardsHelp() = compose.onAllNodes(hasContentDescription(help(s(R.string.help_cards_title))), useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false)
+    /** "What the cards show" in the list's ⋮, by what TalkBack reads (the menu opened, looked in, closed). */
+    private fun cardsHelp(): List<androidx.compose.ui.semantics.SemanticsNode> {
+        syncsMenu()
+        val found = compose.onAllNodes(hasContentDescription(help(s(R.string.help_cards_title))), useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false)
+        androidx.test.espresso.Espresso.pressBack()
+        compose.waitForIdle()
+        return found
+    }
 
     /** The multi sync "Rap" on three services, every one of its syncs linked to "Morning refresh". */
     private fun seedRap(): SharedGroup {
@@ -134,18 +140,16 @@ class SchedulesHelpChipsFlowTest : FlowTest() {
         val window = main().window.decorView.width.toFloat()
         val chip = favourites().boundsInRoot
         val pill = compose.onAllNodes(hasClickAction() and hasText(s(R.string.sync_all))).onFirst().fetchSemanticsNode().boundsInRoot
-        val select = compose.onAllNodes(hasTestTag(SELECT_SYNCS_TAG)).onFirst().fetchSemanticsNode().boundsInRoot
-        val view = compose.onAllNodes(hasContentDescription(s(R.string.syncs_view_tiles))).onFirst().fetchSemanticsNode().boundsInRoot
+        val status = compose.onAllNodes(hasTestTag(com.xlollx.songport.ui.SYNC_STATUS_TAG), useUnmergedTree = true).onFirst().fetchSemanticsNode().boundsInRoot
         val row = compose.onAllNodes(hasTestTag(SYNC_CHIPS_ROW_TAG), useUnmergedTree = true).onFirst().fetchSemanticsNode().boundsInRoot
-        assertTrue("the first chip in the chips' row ($chip, $row)", chip.top >= row.top - 1 && chip.bottom <= row.bottom + 1)
-        log("chips: favourites $chip, pill $pill, select $select, view $view, row $row, window $window")
-        // At the list's side, whole, on a row of its own under the pill; the trailing buttons stay up there.
-        assertTrue("the first chip starts at the list's side ($chip)", chip.left >= 15 * density() && chip.left <= 24 * density())
-        assertTrue("the first chip whole in the window ($chip of $window)", chip.right <= window && chip.width >= 48 * density())
-        assertTrue("the chips under the pill ($chip, $pill)", chip.top >= pill.bottom - 1)
-        assertFalse("the select button over the first chip", chip.overlaps(select))
-        assertFalse("the view button over the first chip", chip.overlaps(view))
-        assertTrue("select and view at the right of the pill's row", select.left > pill.right && view.left >= select.right - 1 && select.center.y in pill.top..pill.bottom)
+        log("chips: favourites $chip, pill $pill, status $status, row $row, window $window")
+        // The previews' header: Sync all up beside the title, the status line, then the chips on a row of their own;
+        // the first chip ("All") at the list's side, the favourites' chip after it, whole.
+        assertTrue("the chip in the chips' row ($chip, $row)", chip.top >= row.top - 1 && chip.bottom <= row.bottom + 1)
+        assertTrue("the chips' row starts at the list's side ($row)", row.left >= 15 * density() && row.left <= 24 * density())
+        assertTrue("the chip whole in the window ($chip of $window)", chip.right <= window && chip.width >= 48 * density())
+        assertTrue("the chips under the status line ($chip, $status)", chip.top >= status.bottom - 1)
+        assertTrue("Sync all above them, in the header ($pill)", pill.bottom <= status.top + 1)
         snapshot("chips-own-row")
 
         // Turned on its side and back, it is still whole, under none of the buttons.
@@ -155,10 +159,9 @@ class SchedulesHelpChipsFlowTest : FlowTest() {
         val side = favourites().boundsInRoot
         val sideWindow = main().window.decorView.width.toFloat()
         assertTrue("on its side, the first chip whole ($side of $sideWindow)", side.left >= 0 && side.right <= sideWindow)
-        assertFalse("on its side, the select button over the first chip", side.overlaps(compose.onAllNodes(hasTestTag(SELECT_SYNCS_TAG)).onFirst().fetchSemanticsNode().boundsInRoot))
         rotate(android.app.UiAutomation.ROTATION_FREEZE_0)
         waitText(s(R.string.filter_favorites))
-        waitFor("upright again, the first chip at the side") { favourites().boundsInRoot.left in (15 * density())..(24 * density()) }
+        waitFor("upright again, the chip whole") { favourites().boundsInRoot.let { it.left >= 0 && it.right <= main().window.decorView.width } }
     }
 
     @Test
@@ -186,7 +189,9 @@ class SchedulesHelpChipsFlowTest : FlowTest() {
         waitText(s(R.string.filter_favorites))
         compose.waitForIdle()
         assertTrue("no \"?\" beside Sync all", cardsHelp().isEmpty())
+        syncsMenu()
         assertTrue(compose.onAllNodes(hasTestTag(SELECT_SYNCS_TAG)).fetchSemanticsNodes().isNotEmpty())
+        androidx.test.espresso.Espresso.pressBack()
         assertEquals("the first chip where it was", chipWith.left, favourites().boundsInRoot.left, density())
         snapshot("help-off-syncs")
 

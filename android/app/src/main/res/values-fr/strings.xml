@@ -4216,4 +4216,13 @@
     <string name="library_stars_sync_name">Notes de toute la bibliothèque</string>
     <string name="library_stars_source">Bibliothèque entière (tous les fichiers)</string>
     <string name="library_stars_target">★ Notes seules, sans playlist</string>
+    <string name="status_next_run">prochaine exécution %1$s</string>
+    <string name="syncs_menu">Options de la liste</string>
+    <string name="filter_all">Tous</string>
+    <plurals name="status_syncs">
+        <item quantity="one">%d synchro</item>
+        <item quantity="many">%d synchros</item>
+        <item quantity="other">%d synchros</item>
+    </plurals>
+    <string name="card_option_by_style">Dans %1$s, c\'est le style lui-même qui porte la couleur de la synchro</string>
 </resources>

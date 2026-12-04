@@ -81,6 +81,7 @@ class HelpFlowTest : FlowTest() {
         }
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Road Trip")
+        syncsMenu()
         clickDesc(help(s(R.string.help_cards_title)))
         waitText(s(R.string.help_status_body))
         waitText(s(R.string.help_route_body))

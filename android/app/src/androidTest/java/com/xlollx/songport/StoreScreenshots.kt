@@ -1118,6 +1118,8 @@ class StoreScreenshots {
             }
             fun selecting() {
                 waitText(firstJob)
+                compose.onNode(androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.SYNCS_MENU_TAG)).performSemanticsAction(SemanticsActions.OnClick)
+                compose.waitForIdle()
                 compose.onNode(androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.SELECT_SYNCS_TAG)).performSemanticsAction(SemanticsActions.OnClick)
                 compose.waitForIdle()
                 listOf(firstJob, workout.second, Demo.CAROUSEL_NAME).forEach { tick(it) }

@@ -144,6 +144,7 @@ class MultiSyncHeightFlowTest : FlowTest() {
         assertSameHeight(JOB_TILE_TAG, "tiles at rest again")
 
         // The search counts the syncs the list shows (the multi sync once), as the filter's line does.
+        openSyncSearch()
         waitNode("the search's count", hasText(plural(R.plurals.syncs_find_n, 2, 2)))
         val field = compose.onNode(hasTestTag(SYNC_SEARCH_TAG))
         field.performTextInput("Chill")
