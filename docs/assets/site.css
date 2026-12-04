@@ -454,6 +454,8 @@ body::before, body::after { position: fixed; z-index: -1; }
 .hero::before, .hero::after { --cx: 92%; --cy: 25%; }
 .hero .wrap { position: relative; z-index: 1; }
 @media (max-width: 860px) { body::before, body::after, .hero::before, .hero::after { --cx: 100%; --cy: 120px; } }
+/* On a phone the hero's record sits at its lower right, beside the text: at the top it hid behind the turntable picture. */
+@media (max-width: 860px) { .hero::before, .hero::after { --cx: 100%; --cy: calc(100% - 170px); } }
 /* The turn follows the scroll with no script where the browser can (scroll-driven animations); a few
    lines in the layout do the same elsewhere. Nothing moves with reduced motion. */
 @keyframes record-turn { to { transform: rotate(540deg); } }
