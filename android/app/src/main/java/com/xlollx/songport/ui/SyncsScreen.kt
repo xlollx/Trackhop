@@ -605,7 +605,7 @@ fun SyncsScreen(
                             onToggleView = { Store.get(ctx).updateSettings { it.copy(minimalSyncs = !minimal) } },
                         )
                     }
-                    if (searchField != null && !searchInBar && (searchOpen || filter.query.isNotEmpty())) searchField(Modifier.fillMaxWidth())
+                    if (searchField != null && !searchInBar && (searchOpen || filter.query.isNotEmpty())) searchField(Modifier)
                     // The chips right under the subtitle: All, then each status with its count, the services, the labels and the tags.
                     if (chipsShown) Row(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag(SYNC_CHIPS_ROW_TAG),
@@ -1461,9 +1461,11 @@ private fun JobCard(
                         deco == CardDeco.RECORD -> RecordDisc(
                             barColor, runFraction ?: restFraction, Modifier.padding(end = overhang, bottom = overhang),
                             size = if (small) 40.dp else 52.dp, dim = run == SyncState.Run.PAUSED,
+                            // The source's logo is the label; the target's on the corner (a multi sync: its first target).
+                            source = src, target = dst,
                         )
                         // Classic: the colour fills the icon square.
-                        deco == CardDeco.TILE -> IconTile(job.color, if (group == null) dst else null, 30.dp, Modifier.padding(end = overhang, bottom = overhang), multi = group != null)
+                        deco == CardDeco.TILE -> IconTile(job.color, dst, 30.dp, Modifier.padding(end = overhang, bottom = overhang), multi = group != null, source = src)
                         // A multi sync: all its services (the source first), as many as the card's size has room for.
                         group != null -> GroupLogos(group.members, group.run, logo - 4.dp, max = if (large) 5 else GROUP_LOGOS_MAX, modifier = Modifier.padding(end = overhang, bottom = overhang))
                         // The source, its target on the corner.
@@ -1885,8 +1887,8 @@ private fun JobTile(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // A multi sync: its services overlapping, four circles at most (three and "+N"), a little
                     // smaller past two so that they fit beside the button; the one being synced wears a ring.
-                    if (deco == CardDeco.RECORD) RecordDisc(accent ?: MaterialTheme.colorScheme.primary, if (isRunning) progress?.percent?.let { it / 100f } else null, size = 34.dp)
-                    else if (deco == CardDeco.TILE && group == null) IconTile(job.color, dst, 30.dp)
+                    if (deco == CardDeco.RECORD) RecordDisc(accent ?: MaterialTheme.colorScheme.primary, if (isRunning) progress?.percent?.let { it / 100f } else null, size = 34.dp, source = src, target = dst)
+                    else if (deco == CardDeco.TILE) IconTile(job.color, dst, 30.dp, multi = group != null, source = src)
                     else if (group != null) GroupLogos(group.members, group.run, if (group.members.size > 2) 24.dp else 28.dp, modifier = Modifier.height(30.dp))
                     else Box(Modifier.width(46.dp).height(30.dp)) {
                         ProviderBadge(src, 28.dp, accountRing(src?.id))
@@ -3932,7 +3934,8 @@ internal fun HeaderSyncAll(tally: SyncState.Tally, onClick: () -> Unit) {
         busy -> pluralStringResource(R.plurals.syncs_running, runningCount, runningCount)
         else -> stringResource(R.string.sync_all)
     }
-    val compact = LocalConfiguration.current.screenWidthDp < 360 || LocalDensity.current.fontScale > 1.3f
+    // Its icon alone where the words would crowd the title (a narrow window, a large font).
+    val compact = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale < 340f
     androidx.compose.material3.Surface(
         onClick = { if (!busy || tally.allPaused) haptic(); onClick() },
         modifier = (if (painted) Modifier.themeAction(RoundedCornerShape(50)) else Modifier).testTag(HEADER_SYNC_ALL_TAG)

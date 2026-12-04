@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Check
@@ -98,7 +99,8 @@ fun ThemedTabBar(
                     when {
                         wood != null -> Modifier.background(wood)
                         look.spec.material != Material.NONE -> Modifier.themeCard(shape)
-                        else -> Modifier.hazeEffect(state = haze, style = HazeMaterials.thin(MaterialTheme.colorScheme.surfaceContainerLow))
+                        // Glass: Default's, and Classic's frosted grey (graphite in dark).
+                        else -> Modifier.hazeEffect(state = haze, style = HazeMaterials.thin(if (look.spec.cardDeco == CardDeco.TILE) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLow))
                     },
                 )
                 .border(Dp.Hairline, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape)
@@ -107,7 +109,23 @@ fun ThemedTabBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            tabs.forEach { (label, icon, index) ->
+            // Classic: the tab bar of grouped lists, floating: every name under its icon (shrunk to fit), the chosen tab in blue, no pill.
+            if (look.spec.cardDeco == CardDeco.TILE) tabs.forEach { (label, icon, index) ->
+                val name = stringResource(label)
+                val on = tab == index
+                val ink = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                androidx.compose.foundation.layout.Column(
+                    tabModifier(index).weight(1f).height(52.dp).clip(RoundedCornerShape(16.dp))
+                        .then(if (bigText && !on) Modifier.semantics { text = androidx.compose.ui.text.AnnotatedString(name) } else Modifier)
+                        .selectable(selected = on, role = Role.Tab, onClick = { onTab(index) }),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+                ) {
+                    CompositionLocalProvider(LocalContentColor provides ink, androidx.compose.material3.LocalTextStyle provides MaterialTheme.typography.labelSmall) {
+                        Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+                        if (!bigText || on) com.xlollx.songport.TabLabel(name)
+                    }
+                }
+            } else tabs.forEach { (label, icon, index) ->
                 val name = stringResource(label)
                 val on = tab == index
                 val fill = when {

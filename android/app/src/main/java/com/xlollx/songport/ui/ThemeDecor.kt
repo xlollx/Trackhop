@@ -1,6 +1,8 @@
 package com.xlollx.songport.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -304,7 +306,23 @@ fun themeKnob(): Pair<Brush, Color>? {
  * ring and hole, and [progress] (0..1) as a ring on its edge in the same colour.
  */
 @Composable
-fun RecordDisc(label: Color, progress: Float?, modifier: Modifier = Modifier, size: Dp = 52.dp, dim: Boolean = false) {
+fun RecordDisc(
+    label: Color, progress: Float?, modifier: Modifier = Modifier, size: Dp = 52.dp, dim: Boolean = false,
+    /** The source service: its logo is the record's printed label; [target]'s logo sits on the corner, as on the other styles. */
+    source: com.xlollx.songport.providers.MusicProvider? = null, target: com.xlollx.songport.providers.MusicProvider? = null,
+) {
+    if (source == null && target == null) return RecordDiscOnly(label, progress, modifier, size, dim)
+    androidx.compose.foundation.layout.Box(modifier.size(size + 4.dp)) {
+        RecordDiscOnly(label, progress, Modifier, size, dim, logoLabel = source != null)
+        if (source != null) androidx.compose.foundation.layout.Box(Modifier.size(size).wrapContentSize(androidx.compose.ui.Alignment.Center)) { ServiceLogo(source, size * 0.42f) }
+        if (target != null) androidx.compose.foundation.layout.Box(Modifier.align(androidx.compose.ui.Alignment.BottomEnd).border(2.dp, MaterialTheme.colorScheme.surface, androidx.compose.foundation.shape.CircleShape)) {
+            ServiceLogo(target, size * 0.36f)
+        }
+    }
+}
+
+@Composable
+private fun RecordDiscOnly(label: Color, progress: Float?, modifier: Modifier, size: Dp, dim: Boolean, logoLabel: Boolean = false) {
     val t = LocalThemeLook.current.tokens
     val dark = LocalAppDark.current
     val track = MaterialTheme.colorScheme.outlineVariant
@@ -325,10 +343,12 @@ fun RecordDisc(label: Color, progress: Float?, modifier: Modifier = Modifier, si
         ), disc, c)
         drawCircle(if (dark) Color.White.copy(alpha = 0.06f) else Color.Black.copy(alpha = 0.10f), disc, c, style = Stroke(1f))
         // The label, its printed ring and the hole.
-        val lr = disc * 0.38f
+        val lr = disc * (if (logoLabel) 0.5f else 0.38f)
         drawCircle(label, lr, c)
-        drawCircle(t.labelRing, lr * 0.72f, c, style = Stroke(1.dp.toPx() * 0.8f))
-        drawCircle(t.disc, lr * 0.16f, c)
+        if (!logoLabel) {
+            drawCircle(t.labelRing, lr * 0.72f, c, style = Stroke(1.dp.toPx() * 0.8f))
+            drawCircle(t.disc, lr * 0.16f, c)
+        }
         // The progress on the edge.
         val rr = r - ring / 2
         drawCircle(track.copy(alpha = 0.5f), rr, c, style = Stroke(ring))
@@ -446,7 +466,11 @@ fun Modifier.syncSurface(color: String?): Modifier {
  * primary for a sync with none) with the target service's logo on its corner.
  */
 @Composable
-fun IconTile(color: String?, target: com.xlollx.songport.providers.MusicProvider?, size: Dp, modifier: Modifier = Modifier, multi: Boolean = false) {
+fun IconTile(
+    color: String?, target: com.xlollx.songport.providers.MusicProvider?, size: Dp, modifier: Modifier = Modifier, multi: Boolean = false,
+    /** The source service: its own logo inside the square (a glyph without one). */
+    source: com.xlollx.songport.providers.MusicProvider? = null,
+) {
     val rule = LocalThemeLook.current.tokens.rule
     val base = jobBaseColor(color)
     val bg = base?.let { remember(it, rule) { rule.badgeTone(it) } } ?: MaterialTheme.colorScheme.primary
@@ -455,7 +479,8 @@ fun IconTile(color: String?, target: com.xlollx.songport.providers.MusicProvider
             Modifier.size(size).clip(androidx.compose.foundation.shape.RoundedCornerShape(size * 0.23f)).background(bg),
             contentAlignment = androidx.compose.ui.Alignment.Center,
         ) {
-            androidx.compose.material3.Icon(if (multi) androidx.compose.material.icons.Icons.Filled.Layers else androidx.compose.material.icons.Icons.Filled.MusicNote, null, Modifier.size(size * 0.6f), tint = Color.White)
+            if (source != null) ServiceLogo(source, size * 0.72f)
+            else androidx.compose.material3.Icon(if (multi) androidx.compose.material.icons.Icons.Filled.Layers else androidx.compose.material.icons.Icons.Filled.MusicNote, null, Modifier.size(size * 0.6f), tint = Color.White)
         }
         if (target != null) androidx.compose.foundation.layout.Box(Modifier.align(androidx.compose.ui.Alignment.BottomEnd)) { ServiceLogo(target, size * 0.45f) }
     }

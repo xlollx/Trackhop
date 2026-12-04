@@ -47,7 +47,9 @@ class ReorderFlowTest : FlowTest() {
     private fun listTop(): Float = (compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("Trackhop")).fetchSemanticsNodes() +
         compose.onAllNodes(hasTestTag(com.xlollx.songport.ui.SYNC_SEARCH_TAG)).fetchSemanticsNodes() +
         compose.onAllNodes(hasTestTag(com.xlollx.songport.ui.BAR_SUPPORT_TAG), useUnmergedTree = true).fetchSemanticsNodes() +
-        compose.onAllNodes(hasTestTag(com.xlollx.songport.ui.BAR_UPDATE_TAG), useUnmergedTree = true).fetchSemanticsNodes()).maxOf { it.boundsInRoot.bottom }
+        compose.onAllNodes(hasTestTag(com.xlollx.songport.ui.BAR_UPDATE_TAG), useUnmergedTree = true).fetchSemanticsNodes() +
+        // The large title itself (the Play build has no cup).
+        compose.onAllNodes(hasText(s(com.xlollx.songport.R.string.tab_syncs)), useUnmergedTree = true).fetchSemanticsNodes().sortedBy { it.boundsInRoot.top }.take(1)).maxOf { it.boundsInRoot.bottom }
 
     /**
      * The cards on screen (below the header), top to bottom, with their tops where they really are:
