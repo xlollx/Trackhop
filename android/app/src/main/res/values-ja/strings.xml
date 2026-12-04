@@ -4081,4 +4081,7 @@
     <string name="library_stars_sync_name">ライブラリ全体の星評価</string>
     <string name="library_stars_source">ライブラリ全体（すべてのファイル）</string>
     <string name="library_stars_target">★ 星評価のみ（プレイリストなし）</string>
+    <string name="status_next_run">次回実行: %1$s</string>
+    <string name="syncs_menu">リストのオプション</string>
+    <string name="filter_all">すべて</string>
 </resources>

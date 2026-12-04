@@ -4080,4 +4080,7 @@
     <string name="library_stars_sync_name">라이브러리 전체 별점</string>
     <string name="library_stars_source">전체 라이브러리 (모든 파일)</string>
     <string name="library_stars_target">★ 별점만 (플레이리스트 없음)</string>
+    <string name="status_next_run">다음 실행 %1$s</string>
+    <string name="syncs_menu">목록 옵션</string>
+    <string name="filter_all">전체</string>
 </resources>

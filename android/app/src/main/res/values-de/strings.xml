@@ -4208,4 +4208,7 @@
     <string name="library_stars_sync_name">Sterne der gesamten Mediathek</string>
     <string name="library_stars_source">Gesamte Mediathek (jede Datei)</string>
     <string name="library_stars_target">★ Nur Sterne, keine Playlist</string>
+    <string name="status_next_run">nächster Durchlauf %1$s</string>
+    <string name="syncs_menu">Listenoptionen</string>
+    <string name="filter_all">Alle</string>
 </resources>

@@ -4216,4 +4216,7 @@
     <string name="library_stars_sync_name">Estrellas de toda la biblioteca</string>
     <string name="library_stars_source">Toda la biblioteca (todos los archivos)</string>
     <string name="library_stars_target">★ Solo estrellas, sin playlist</string>
+    <string name="status_next_run">próxima ejecución %1$s</string>
+    <string name="syncs_menu">Opciones de lista</string>
+    <string name="filter_all">Todas</string>
 </resources>

@@ -4462,4 +4462,7 @@
     <string name="library_stars_sync_name">Звёзды всей медиатеки</string>
     <string name="library_stars_source">Вся медиатека (все файлы)</string>
     <string name="library_stars_target">★ Только звёзды, без плейлиста</string>
+    <string name="status_next_run">следующий запуск %1$s</string>
+    <string name="syncs_menu">Параметры списка</string>
+    <string name="filter_all">Все</string>
 </resources>

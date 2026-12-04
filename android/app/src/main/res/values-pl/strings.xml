@@ -4464,4 +4464,7 @@
     <string name="library_stars_sync_name">Gwiazdki całej biblioteki</string>
     <string name="library_stars_source">Cała biblioteka (każdy plik)</string>
     <string name="library_stars_target">★ Tylko gwiazdki, bez playlisty</string>
+    <string name="status_next_run">następne uruchomienie %1$s</string>
+    <string name="syncs_menu">Opcje listy</string>
+    <string name="filter_all">Wszystkie</string>
 </resources>
