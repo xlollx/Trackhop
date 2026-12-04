@@ -52,7 +52,9 @@ class SyncsBarFlowTest : FlowTest() {
 
     private fun tagged(tag: String) = compose.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false)
     private fun boxOf(tag: String): Rect = tagged(tag).single().boundsInRoot
-    private fun mark(): Rect = compose.onAllNodes(hasContentDescription("Trackhop")).onFirst().fetchSemanticsNode().boundsInRoot
+    /** The header's start: the mark in one row (a phone on its side), else the large "Syncs" title (the tab bar's own label is lower down). */
+    private fun mark(): Rect = compose.onAllNodes(hasContentDescription("Trackhop")).fetchSemanticsNodes().firstOrNull()?.boundsInRoot
+        ?: compose.onAllNodes(androidx.compose.ui.test.hasText(s(R.string.tab_syncs)), useUnmergedTree = true).fetchSemanticsNodes().minBy { it.boundsInRoot.top }.boundsInRoot
 
     /** A newer version to offer, as the GitHub build keeps it between checks. */
     private fun offerUpdate() = app.getSharedPreferences("app_updates", 0).edit().putString("name", "99.9.9")
@@ -91,8 +93,16 @@ class SyncsBarFlowTest : FlowTest() {
             assertTrue("$what: the $name button is in the window ($box of $window)", box.left >= 0 && box.right <= window + 1)
             assertTrue("$what: the $name button is tappable", compose.onAllNodes(hasTestTag(if (name == "update") BAR_UPDATE_TAG else BAR_SUPPORT_TAG) and hasClickAction(), useUnmergedTree = true).fetchSemanticsNodes().size == 1)
         }
-        assertTrue("$what: the search field after the mark ($mark, $search)", search.left >= mark.right)
-        assertTrue("$what: the update's arrow after the search field, not over it ($search, $update)", update.left >= search.right)
+        // A tall window: the previews' header, the large title with the bell and the cup on its row, the search field
+        // on a row of its own under them. A low one (on its side): one row, the mark, the field, then the buttons.
+        val oneRow = search.top < update.bottom
+        if (oneRow) {
+            assertTrue("$what: the search field after the mark ($mark, $search)", search.left >= mark.right)
+            assertTrue("$what: the update's arrow after the search field, not over it ($search, $update)", update.left >= search.right)
+        } else {
+            assertTrue("$what: the update's arrow after the title ($mark, $update)", update.left >= mark.right)
+            assertTrue("$what: the search field under the title's row ($mark, $update, $cup, $search)", search.top >= maxOf(mark.bottom, update.bottom, cup.bottom) - 1)
+        }
         assertTrue("$what: the cup after the update's arrow, not over it ($update, $cup)", cup.left >= update.right)
         assertFalse("$what: the search field under the update's arrow", search.overlaps(update))
         assertFalse("$what: the search field under the cup", search.overlaps(cup))

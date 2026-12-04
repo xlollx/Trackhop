@@ -128,10 +128,10 @@ fun NotifyChannelsScreen(onClose: () -> Unit) {
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
-            Scaffold(
+            ThemedScaffold(
                 snackbarHost = { SnackbarHost(snackbar) },
                 topBar = {
-                    TopAppBar(
+                    ThemedTopAppBar(
                         title = { Text(stringResource(R.string.notify_channels_title)) },
                         navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
                     )

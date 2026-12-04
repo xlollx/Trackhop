@@ -261,9 +261,9 @@ fun NwayEditorScreen(
         }
     }
 
-    Scaffold(
+    ThemedScaffold(
         topBar = {
-            TopAppBar(
+            ThemedTopAppBar(
                 title = { MultiBetaTitle(stringResource(if (isNew) R.string.nway_editor_new else R.string.nway_editor_edit)) },
                 navigationIcon = { IconButton(onClick = close) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cancel)) } },
             )

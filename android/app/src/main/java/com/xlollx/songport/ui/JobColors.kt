@@ -103,7 +103,7 @@ object CustomColor {
         return fromHsl(h, sat, light)
     }
 
-    private fun hsl(c: Color): Triple<Float, Float, Float> {
+    internal fun hsl(c: Color): Triple<Float, Float, Float> {
         val r = c.red; val g = c.green; val b = c.blue
         val max = maxOf(r, g, b); val min = minOf(r, g, b)
         val l = (max + min) / 2f
@@ -118,7 +118,7 @@ object CustomColor {
         return Triple(h, s, l)
     }
 
-    private fun fromHsl(h: Float, s: Float, l: Float): Color {
+    internal fun fromHsl(h: Float, s: Float, l: Float): Color {
         val c = (1f - kotlin.math.abs(2f * l - 1f)) * s
         val x = c * (1f - kotlin.math.abs((h / 60f) % 2f - 1f))
         val m = l - c / 2f
@@ -130,26 +130,44 @@ object CustomColor {
     }
 }
 
-/** The colour itself in the current mode, or null for the default look. */
-@Composable
-fun jobAccent(key: String?): Color? = jobAccentFor(key, LocalAppDark.current)
+/** The user's colour behind a key: a ready colour's own value, or a "#RRGGBB" of their own; null for no colour. */
+fun jobBaseColor(key: String?): Color? = JobColor.of(key)?.light ?: CustomColor.parse(key)
 
-/** [jobAccent] for a given mode, outside the app's theme (the home-screen widgets). */
-fun jobAccentFor(key: String?, dark: Boolean): Color? {
-    JobColor.of(key)?.let { return if (dark) it.dark else it.light }
-    return CustomColor.parse(key)?.let { CustomColor.tone(it, dark) }
+/** The card a sync's colour is checked against in the current style (the scheme's for Default, which may be the wallpaper's). */
+@Composable
+fun themeCardColor(): Color {
+    val look = LocalThemeLook.current
+    return if (look.isDefault) MaterialTheme.colorScheme.surfaceContainerLow else look.tokens.card
+}
+
+/** The sync's colour as the current style wears it (see [AccentRule]), or null for a sync with none. */
+@Composable
+fun jobTones(key: String?): JobTones? {
+    val base = jobBaseColor(key) ?: return null
+    val look = LocalThemeLook.current
+    val card = themeCardColor()
+    return remember(base, look, card) { jobTones(look, base, card) }
+}
+
+/** The colour itself in the current style and mode (strips, lamps, labels, bars: 3:1 on the card), or null for the default look. */
+@Composable
+fun jobAccent(key: String?): Color? = jobTones(key)?.accent
+
+/** [jobAccent] for a given mode and style, outside the app's theme (the home-screen widgets). */
+fun jobAccentFor(key: String?, dark: Boolean, style: String? = null): Color? = tonesFor(key, dark, style)?.accent
+
+private fun tonesFor(key: String?, dark: Boolean, style: String?): JobTones? {
+    val base = jobBaseColor(key) ?: return null
+    val spec = ThemeStyle.of(style)
+    return jobTones(ThemeLook(spec, dark, texture = false, fillCards = false), base, spec.tokens(dark).card)
 }
 
 /** How much of its colour a card's background takes ([jobContainer]). */
-fun jobContainerTint(dark: Boolean): Float = if (dark) 0.20f else 0.13f
+fun jobContainerTint(dark: Boolean): Float = if (dark) 0.18f else 0.12f
 
-/** A card's background in that colour: the usual surface, tinted just enough to tell. */
+/** A card's background: the style's card, washed with the sync's colour where cards are filled. */
 @Composable
-fun jobContainer(key: String?): Color {
-    val base = MaterialTheme.colorScheme.surfaceContainerLow
-    val accent = jobAccent(key) ?: return base
-    return lerp(base, accent, jobContainerTint(LocalAppDark.current))
-}
+fun jobContainer(key: String?): Color = jobTones(key)?.fill ?: themeCardColor()
 
 /**
  * A card's menu in the card's colour: the menu surface, tinted a little more than the card so it
@@ -171,21 +189,12 @@ fun jobControlBrush(key: String?): Brush? {
     return Brush.linearGradient(listOf(lerp(base, accent, if (dark) 0.45f else 0.34f), lerp(base, accent, if (dark) 0.16f else 0.10f)))
 }
 
-/** Text and icons in the sync's colour, deep enough to read on its gradient. */
+/** Text and icons in the sync's colour, deep (or light) enough to read at 4.5:1 on its card. */
 @Composable
-fun jobInk(key: String?): Color? = jobInkFor(key, LocalAppDark.current)
+fun jobInk(key: String?): Color? = jobTones(key)?.ink
 
-/** [jobInk] for a given mode, outside the app's theme (the home-screen widgets). */
-fun jobInkFor(key: String?, dark: Boolean): Color? {
-    val accent = jobAccentFor(key, dark) ?: return null
-    if (JobColor.of(key) != null) return if (dark) accent else lerp(accent, Color.Black, 0.3f)
-    // A colour of the user's own can be anything, a pale yellow too: moved until the text reads.
-    var x = if (dark) accent else lerp(accent, Color.Black, 0.3f)
-    var i = 0
-    if (dark) while (CustomColor.luminance(x) < 0.35f && i++ < 12) x = lerp(x, Color.White, 0.15f)
-    else while (CustomColor.luminance(x) > 0.18f && i++ < 12) x = lerp(x, Color.Black, 0.15f)
-    return x
-}
+/** [jobInk] for a given mode and style, outside the app's theme (the home-screen widgets). */
+fun jobInkFor(key: String?, dark: Boolean, style: String? = null): Color? = tonesFor(key, dark, style)?.ink
 
 /**
  * One dot per colour plus the default, the chosen one ticked: the ready colours, then the colours

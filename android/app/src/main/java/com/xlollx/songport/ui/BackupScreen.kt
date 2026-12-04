@@ -201,9 +201,9 @@ fun BackupScreen(onClose: () -> Unit) {
         store.updateSettings { it.copy(backupSchedule = s) }; Scheduler.applyBackup(ctx)
     }
 
-    Scaffold(
+    ThemedScaffold(
         topBar = {
-            TopAppBar(
+            ThemedTopAppBar(
                 title = { Text(stringResource(R.string.backup_title)) },
                 navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
             )

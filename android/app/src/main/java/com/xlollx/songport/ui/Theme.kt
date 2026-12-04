@@ -134,6 +134,10 @@ internal val LightScheme = lightColorScheme(
     surfaceContainerHighest = Color(0xFFE4E0EB),
     outline = Color(0xFF7A757F),
     outlineVariant = Color(0xFFCBC4D1),
+    // The snackbar (temi-token.md): dark on the light page, its action in the dark primary.
+    inverseSurface = Color(0xFF313033),
+    inverseOnSurface = Color(0xFFF4EFF4),
+    inversePrimary = Color(0xFFC8BFFF),
 )
 
 internal val DarkScheme = darkColorScheme(
@@ -162,13 +166,16 @@ internal val DarkScheme = darkColorScheme(
     surfaceContainerHighest = Color(0xFF36343B),
     outline = Color(0xFF948F99),
     outlineVariant = Color(0xFF49454F),
+    inverseSurface = Color(0xFFE6E1EA),
+    inverseOnSurface = Color(0xFF313033),
+    inversePrimary = Color(0xFF5B3FD9),
 )
 
 /**
  * Forme: le schede principali sono ampie e morbide (large), gli elementi dentro una scheda medi,
  * chip e pillole restano tonde. Una regola sola, cosi' i raggi non cambiano da una schermata all'altra.
  */
-private val AppShapes = Shapes(
+internal val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(20.dp),
@@ -182,7 +189,7 @@ private val AppShapes = Shapes(
  * font scaricato: la build F-Droid deve restare riproducibile e l'app funzionare senza rete.
  */
 private val Display = TextStyle(fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
-private val AppTypography = Typography().let { t ->
+internal val AppTypography = Typography().let { t ->
     t.copy(
         displayLarge = t.displayLarge.merge(Display),
         displayMedium = t.displayMedium.merge(Display),
@@ -227,19 +234,25 @@ enum class ThemeMode {
 val dynamicColorAvailable: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
 @Composable
-fun AppTheme(mode: ThemeMode = ThemeMode.SYSTEM, dynamicColor: Boolean = false, content: @Composable () -> Unit) {
+fun AppTheme(
+    mode: ThemeMode = ThemeMode.SYSTEM, dynamicColor: Boolean = false, style: String = ThemeStyle.DEFAULT,
+    /** Settings › Appearance: the style's material drawn, and the sync colour over whole cards (null: the style's way). */
+    texture: Boolean = true, fillCards: Boolean? = null,
+    content: @Composable () -> Unit,
+) {
     val dark = when (mode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
     val ctx = LocalContext.current
-    val scheme = when {
-        dynamicColor && dynamicColorAvailable -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
-        dark -> DarkScheme
-        else -> LightScheme
-    }
-    CompositionLocalProvider(LocalAppDark provides dark) {
-        MaterialTheme(colorScheme = scheme, shapes = AppShapes, typography = AppTypography, content = content)
+    val spec = ThemeStyle.of(style)
+    // The wallpaper's colours are the default style's option; a named style keeps its own.
+    val scheme = if (spec === ThemeStyle.Default && dynamicColor && dynamicColorAvailable) {
+        if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
+    } else spec.scheme(dark)
+    val look = androidx.compose.runtime.remember(spec, dark, texture, fillCards) { ThemeLook(spec, dark, texture, fillCards ?: spec.fillCardsByDefault) }
+    CompositionLocalProvider(LocalAppDark provides dark, LocalThemeLook provides look) {
+        MaterialTheme(colorScheme = scheme, shapes = spec.shapes, typography = spec.typography, content = content)
     }
 }

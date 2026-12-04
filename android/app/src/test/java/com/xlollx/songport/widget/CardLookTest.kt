@@ -18,14 +18,17 @@ class CardLookTest {
 
     @Test fun aReadyColourShowsAsOnTheCardInLightAndDark() {
         val look = CardLook.of("teal", null, "classic")!!
-        assertEquals(JobColor.TEAL.light, look.light)
-        assertEquals(JobColor.TEAL.dark, look.dark)
-        // The card's own tint: 13% of the colour in light mode, 20% in dark.
-        assertEquals(0.13f, look.tintLight.alpha, 0.01f)
-        assertEquals(0.20f, look.tintDark.alpha, 0.01f)
-        // The controls' ink is deeper than the colour in light mode, the colour itself in dark.
+        // The default style's rule (temi-token.md): teal a little deeper in light mode, lifted in dark.
+        assertEquals("#119888", com.xlollx.songport.ui.CustomColor.key(look.light))
+        assertTrue(look.dark.green > look.light.green)
+        // The card's own tint: 12% of the colour in light mode, 18% in dark.
+        assertEquals(0.12f, look.tintLight.alpha, 0.01f)
+        assertEquals(0.18f, look.tintDark.alpha, 0.01f)
+        // The controls' ink is deeper than the colour in light mode, lighter in dark.
         assertTrue(look.inkLight.green < look.light.green)
-        assertEquals(look.dark, look.inkDark)
+        assertTrue(look.inkDark.green >= look.dark.green)
+        // The app's style moves it too.
+        assertEquals("#12A694", com.xlollx.songport.ui.CustomColor.key(CardLook.of("teal", null, "classic", style = "classic")!!.light))
     }
 
     @Test fun aColourOfOneSOwnShowsToo() {

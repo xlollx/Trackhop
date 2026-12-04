@@ -168,9 +168,9 @@ fun HowToScreen(onClose: () -> Unit, initial: HowTo? = null, header: (@Composabl
         HowTo.shown().associateWith { h -> (listOf(h.title, h.summary) + h.parts).joinToString("\n") { res.getString(it) } }
     }
     ScreenBackHandler { if (article != null) open = null else onClose() }
-    Scaffold(
+    ThemedScaffold(
         topBar = {
-            TopAppBar(
+            ThemedTopAppBar(
                 title = { Text(stringResource(article?.title ?: R.string.howto_title)) },
                 navigationIcon = {
                     IconButton(onClick = { if (article != null) open = null else onClose() }) {

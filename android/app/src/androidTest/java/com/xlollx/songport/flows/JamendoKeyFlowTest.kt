@@ -4,6 +4,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -37,7 +38,9 @@ class JamendoKeyFlowTest : FlowTest() {
         instr.runOnMainSync { store.updateSettings { it.copy(connectors = listOf("spotify", "jamendo")) } }
         launch(tabIntent(MainActivity.TAB_ACCOUNTS))
         waitText(s(R.string.setup_now))
-        click(s(R.string.setup_now))
+        // By its action, not a touch: low on the page the floating button can be over it.
+        compose.onAllNodes(androidx.compose.ui.test.hasClickAction() and androidx.compose.ui.test.hasText(s(R.string.setup_now))).onFirst()
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         waitText(s(R.string.setup_title, "Jamendo"))
         waitText(s(R.string.setup_field_secret))
 

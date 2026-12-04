@@ -1,5 +1,6 @@
 package com.xlollx.songport.ui
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -333,7 +334,8 @@ private fun AccountsSearch(query: String, onQuery: (String) -> Unit, chips: List
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             chips.forEach { c ->
                 FilterChip(
-                    selected = c == chip, onClick = { onChip(c) },
+                    shape = CircleShape, colors = themedChipColors(),
+selected = c == chip, onClick = { onChip(c) },
                     label = {
                         Text(stringResource(when (c) {
                             AccountChip.ALL -> R.string.accounts_filter_all

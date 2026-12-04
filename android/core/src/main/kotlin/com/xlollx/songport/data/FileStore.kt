@@ -107,6 +107,14 @@ data class Settings(
     val themeMode: String = "SYSTEM",
     /** Material You: the phone's own colours instead of the brand palette (Android 12+). */
     val dynamicColor: Boolean = false,
+    /** The look beside light/dark: "default" (the brand theme) or a named style ("classic"). A style wins over [dynamicColor]. */
+    val themeStyle: String = "default",
+    /** The style's material (brushed metal, grooves, wood grain) drawn; off: its flat colours only. */
+    val themeTexture: Boolean = true,
+    /** The style the home-screen widgets' colours follow, when not the app's ([themeStyle]): chosen in the style's "Apply to" dialog. */
+    val widgetStyle: String? = null,
+    /** A sync's colour washes its whole card; null: the style's own way (Default fills, the others wear it as an accent). */
+    val themeFillCards: Boolean? = null,
     /** How coloured sync cards wear their colour (CardAccent key) unless a sync chooses its own. */
     val cardAccent: String = "classic",
     /** How the last runs show under a card's figures (RunHistoryStyle key). */

@@ -94,6 +94,43 @@ class SettingsFlowTest : FlowTest() {
     }
 
     @Test
+    fun classicThemeLightAndDark() {
+        launch(tabIntent(MainActivity.TAB_SETTINGS))
+        waitText(s(R.string.settings_theme_style))
+        click(s(R.string.settings_theme_style))
+        click(s(R.string.settings_theme_style_classic))
+        // "Use Classic?": the app and the widgets, both ticked; Apply.
+        waitText(s(R.string.style_confirm_title, s(R.string.settings_theme_style_classic)))
+        snapshot("theme-classic-confirm")
+        clickInDialog(s(R.string.style_apply))
+        waitFor("classic style saved") { store.data.settings.themeStyle == "classic" && store.data.settings.widgetStyle == null }
+        // Light, whatever the phone is set to.
+        instr.runOnMainSync { store.update { d -> d.copy(settings = d.settings.copy(themeMode = "LIGHT")) } }
+        waitFor("light saved") { store.data.settings.themeMode == "LIGHT" }
+        compose.waitForIdle()
+        snapshot("theme-classic-light")
+        click(s(R.string.tab_syncs))
+        waitText(s(R.string.tab_syncs))
+        compose.waitForIdle()
+        snapshot("theme-classic-light-sync")
+        instr.runOnMainSync { store.update { d -> d.copy(settings = d.settings.copy(themeMode = "DARK")) } }
+        waitFor("dark saved") { store.data.settings.themeMode == "DARK" }
+        compose.waitForIdle()
+        snapshot("theme-classic-dark")
+        click(s(R.string.tab_settings))
+        waitText(s(R.string.settings_theme_style))
+        compose.waitForIdle()
+        snapshot("theme-classic-dark-settings")
+        click(s(R.string.settings_theme_style))
+        click(s(R.string.settings_theme_style_default))
+        // Back to Default for the app only: the widgets keep Classic.
+        waitText(s(R.string.style_confirm_default_title))
+        clickInDialog(s(R.string.style_scope_widgets))
+        clickInDialog(s(R.string.style_apply))
+        waitFor("default style back, the widgets kept") { store.data.settings.themeStyle == "default" && store.data.settings.widgetStyle == "classic" }
+    }
+
+    @Test
     fun languageIsChosenInTheApp() {
         assumeTrue("per-app language needs Android 13", Build.VERSION.SDK_INT >= 33)
         launch(tabIntent(MainActivity.TAB_SETTINGS))

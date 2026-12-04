@@ -34,6 +34,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -101,23 +103,29 @@ fun PrefSection(
         )
         // The card stands off the page: white with a soft shadow in light mode, a raised surface in
         // dark mode (where shadows do not show), tinted with the section's colour when it has one.
-        val base = if (dark) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLowest
+        val look = LocalThemeLook.current
+        val base = if (!look.isDefault) look.tokens.card else if (dark) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLowest
+        val hairlines = look.tokens.hairline != Color.Transparent
         Card(
             Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = color?.let { lerp(base, it, if (dark) 0.10f else 0.05f) } ?: base),
-            elevation = CardDefaults.cardElevation(defaultElevation = if (dark) 0.dp else 1.dp),
+            colors = CardDefaults.cardColors(containerColor = if (!look.isDefault) themedContainer(base) else color?.let { lerp(base, it, if (dark) 0.10f else 0.05f) } ?: base),
+            // No shadow under a clear card (the style's material): it would show through as a dark frame.
+            elevation = CardDefaults.cardElevation(defaultElevation = if (dark || look.spec.material != Material.NONE) 0.dp else 1.dp),
         ) {
             CompositionLocalProvider(LocalPrefAccent provides color) {
                 val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                 Column(
-                    Modifier.drawBehind {
+                    Modifier.themeCard().drawBehind {
                         // In light mode the colour also runs as a band along the leading edge, as on the sync cards.
-                        if (color != null && !dark) {
+                        if (color != null && !dark && look.isDefault) {
                             val w = 6.dp.toPx()
                             drawRect(color, topLeft = Offset(if (rtl) size.width - w else 0f, 0f), size = Size(w, size.height))
                         }
-                    }.padding(vertical = 6.dp),
+                    }.then(
+                        // Grouped lists: each row draws a hairline above it; the first one's is covered here.
+                        if (hairlines) Modifier.drawWithContent { drawContent(); drawRect(base, size = Size(size.width, 7.dp.toPx())) } else Modifier,
+                    ).padding(vertical = 6.dp),
                     content = content,
                 )
             }
@@ -138,6 +146,22 @@ val LocalPrefAccent = staticCompositionLocalOf<Color?> { null }
 @Composable
 fun PrefIcon(icon: ImageVector, danger: Boolean = false, enabled: Boolean = true) {
     val accent = LocalPrefAccent.current
+    val look = LocalThemeLook.current
+    // Classic: the colour fills a small square, the glyph white. Satin, Vinyl, Walnut: a knob.
+    if (!danger && look.spec.cardDeco == CardDeco.TILE) {
+        val fill = accent?.let { look.tokens.rule.badgeTone(it) } ?: MaterialTheme.colorScheme.primary
+        Box(Modifier.alpha(if (enabled) 1f else 0.5f).size(30.dp).clip(RoundedCornerShape(7.dp)).background(fill), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(19.dp))
+        }
+        return
+    }
+    val knob = if (danger) null else themeKnob()
+    if (knob != null) {
+        Box(Modifier.alpha(if (enabled) 1f else 0.5f).size(40.dp).clip(CircleShape).background(knob.first), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = knob.second, modifier = Modifier.size(20.dp))
+        }
+        return
+    }
     Box(
         Modifier.alpha(if (enabled) 1f else 0.5f).size(40.dp).clip(RoundedCornerShape(14.dp))
             .background(
@@ -178,7 +202,7 @@ fun PrefRow(
     onClick: (() -> Unit)? = null,
 ) {
     Row(
-        modifier.fillMaxWidth().heightIn(min = 56.dp)
+        modifier.groupedHairline(if (icon != null || leading != null) 62.dp else 16.dp).fillMaxWidth().heightIn(min = 56.dp)
             .then(
                 when {
                     onLongClick != null -> Modifier.combinedClickable(enabled = enabled, onClick = onClick ?: {}, onLongClick = onLongClick)
@@ -231,7 +255,7 @@ fun PrefSwitch(
 ) {
     val haptics = LocalHapticFeedback.current
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp)
+        Modifier.groupedHairline(if (icon != null) 62.dp else 16.dp).fillMaxWidth().heightIn(min = 56.dp)
             .toggleable(value = checked, enabled = enabled, role = Role.Switch) { v ->
                 haptics.performHapticFeedback(if (v) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
                 onChange(v)
@@ -249,7 +273,7 @@ fun PrefSwitch(
         }
         if (help != null && LocalHelpButtons.current) help() else Spacer(Modifier.width(12.dp))
         // The row owns the toggle; the switch only shows the state.
-        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled, colors = themedSwitchColors())
     }
 }
 

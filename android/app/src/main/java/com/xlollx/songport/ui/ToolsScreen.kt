@@ -220,14 +220,14 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
         BackHandler { close() }
         // Nested in the tab, which keeps the status-bar inset (no second gap); the end of the page
         // clears the glass bottom bar.
-        Scaffold(
+        ThemedScaffold(
             // Above the glass bottom bar, which the page runs under: a snackbar there would be hidden by it.
             snackbarHost = { SnackbarHost(local, Modifier.padding(bottom = LocalBottomBarInset.current)) },
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
                 val picked = selection.value
                 if (picked != null) SelectionTopBar(picked, windowInsets = WindowInsets(0, 0, 0, 0))
-                else TopAppBar(
+                else ThemedTopAppBar(
                     title = { Text(stringResource(current.titleRes)) },
                     navigationIcon = { IconButton(onClick = { close() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
                     // Saved matches: what changing, accepting a proposal and ignoring do, as in a sync's review.

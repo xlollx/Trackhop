@@ -1,0 +1,503 @@
+package com.xlollx.songport.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ImageShader
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/**
+ * The materials of the styles, drawn in Compose: brushed aluminium, a record's grooves, walnut and
+ * a champagne face. Every texture is painted once on the CPU into a small tile (or, for the
+ * grooves, once per page size at half resolution) and kept here; surfaces draw it as a plain image
+ * or a repeating bitmap shader, so scrolling never paints one again. No gradient is dithered and
+ * nothing is blended on the GPU (the reasons behind [pageBackdrop]'s CPU glow hold here too).
+ */
+internal object ThemeTextures {
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, ImageBitmap>()
+    private val brushes = java.util.concurrent.ConcurrentHashMap<String, ShaderBrush>()
+
+    /** How many tiles have been painted: a scroll paints none (for the UI tests). */
+    @Volatile var paints = 0
+
+    private fun tile(key: String, make: () -> android.graphics.Bitmap): ImageBitmap =
+        cache.getOrPut(key) { paints++; make().asImageBitmap() }
+
+    fun brush(key: String, make: () -> android.graphics.Bitmap): ShaderBrush =
+        brushes.getOrPut(key) { ShaderBrush(ImageShader(tile(key, make), TileMode.Repeated, TileMode.Repeated)) }
+
+    /**
+     * Brushed metal on a clear tile: a light line and a shade every 3dp ([Tokens.lineHi], [Tokens.lineLo]),
+     * a softer shade every 6dp ([Tokens.lineLo2]), and fine streaks of every length at random, so the
+     * grain does not read as ruled paper. Seamless both ways.
+     */
+    fun brushed(t: Tokens, density: Float): ShaderBrush = brush("brushed:${t.lineHi.toArgb()}:${t.lineLo.toArgb()}:$density") {
+        val period = maxOf(2, Math.round(3f * density))
+        val line = maxOf(1, Math.round(density))
+        val w = 256
+        val h = period * 16
+        val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bmp)
+        val p = android.graphics.Paint()
+        for (row in 0 until 16) {
+            val y = row * period
+            p.color = t.lineHi.toArgb(); c.drawRect(0f, y.toFloat(), w.toFloat(), (y + line).toFloat(), p)
+            p.color = t.lineLo.toArgb(); c.drawRect(0f, (y + line).toFloat(), w.toFloat(), (y + 2 * line).toFloat(), p)
+            if (row % 2 == 0) { p.color = t.lineLo2.toArgb(); c.drawRect(0f, (y + 2 * line).toFloat(), w.toFloat(), (y + 2 * line + 1).toFloat(), p) }
+        }
+        val rnd = java.util.Random(7)
+        repeat(140) { i ->
+            val y = rnd.nextInt(h).toFloat()
+            val x = rnd.nextInt(w).toFloat()
+            val len = 16f + rnd.nextInt(120)
+            val base = if (i % 2 == 0) t.lineHi else t.lineLo
+            p.color = base.copy(alpha = base.alpha * (0.4f + rnd.nextFloat() * 0.6f)).toArgb()
+            // Wrapped at the tile's edge, so the streak goes on in the next tile.
+            c.drawRect(x, y, x + len, y + 1f, p)
+            if (x + len > w) c.drawRect(x - w, y, x + len - w, y + 1f, p)
+        }
+        bmp
+    }
+
+    /**
+     * Walnut: bands of the three woods with a dark grain line on each, wavering along the board,
+     * fine pores, a little light in between. Seamless both ways; [vertical] runs the grain down the
+     * tile (a card's ends) rather than across (the bars).
+     */
+    fun wood(wood: Wood, density: Float, vertical: Boolean): ShaderBrush = brush("wood:${wood.a.toArgb()}:$density:$vertical") {
+        val long = Math.round(220f * density).coerceIn(64, 720)
+        val short = Math.round(96f * density).coerceIn(32, 320)
+        val w = if (vertical) short else long
+        val h = if (vertical) long else short
+        val px = IntArray(w * h)
+        val bands = 7
+        val a = wood.a; val b = wood.b; val cc = wood.c
+        for (y in 0 until h) for (x in 0 until w) {
+            // Along the grain (u, 0..1 over the long side) and across it (v, 0..1 over the short side).
+            val u = (if (vertical) y else x) / long.toFloat()
+            val v = (if (vertical) x else y) / short.toFloat()
+            val wave = 0.035f * sin(2 * PI * (u * 2 + v)).toFloat() + 0.015f * sin(2 * PI * (u * 5 + v * 3 + 0.3)).toFloat()
+            val s = (v + wave) * bands
+            val f = s - kotlin.math.floor(s)
+            val band = kotlin.math.floor(s).toInt().mod(bands)
+            val base = when (band % 3) { 0 -> lerp(a, b, f); 1 -> lerp(b, cc, f); else -> lerp(cc, a, f) }
+            // A dark line where a band begins, a softer one in its middle, a faint light between.
+            val dark = exp(-(f / 0.05f) * (f / 0.05f)) * wood.grainD.alpha + exp(-((f - 0.55f) / 0.04f) * ((f - 0.55f) / 0.04f)) * wood.grainD2.alpha
+            val light = exp(-((f - 0.3f) / 0.08f) * ((f - 0.3f) / 0.08f)) * wood.grainL.alpha
+            // Pores: a fixed hash, short along the grain.
+            val ux = ((if (vertical) y else x) / 9)
+            val vy = (if (vertical) x else y)
+            val hsh = ((ux * 73856093) xor (vy * 19349663)).let { (it ushr 7) and 0xFF } / 255f
+            val pore = if (hsh > 0.93f) (hsh - 0.93f) * 3f * wood.grainD2.alpha else 0f
+            val d = (dark + pore).coerceIn(0f, 1f)
+            var col = lerp(base, wood.grainD.copy(alpha = 1f), d)
+            col = lerp(col, wood.grainL.copy(alpha = 1f), light.coerceIn(0f, 1f))
+            px[y * w + x] = col.toArgb()
+        }
+        android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888)
+    }
+
+    /**
+     * A record's page: fine concentric grooves round a centre past the top end corner and two soft
+     * reflections across them, at half the page's size (the grooves are a few percent of light).
+     */
+    /** Kept by size and colours: the tab pages and a rotation back draw the same picture again. */
+    fun grooves(w: Int, h: Int, line: Color, sheen: Color, density: Float): ImageBitmap =
+        tile("grooves:$w:$h:${line.toArgb()}:${sheen.toArgb()}:$density") { paintGrooves(w, h, line, sheen, density) }
+
+    private fun paintGrooves(w: Int, h: Int, line: Color, sheen: Color, density: Float): android.graphics.Bitmap {
+        val px = IntArray(w * h)
+        val cx = w * 1.15f; val cy = -h * 0.1f
+        val period = maxOf(2f, 1.25f * density)
+        val lr = line.red; val lg = line.green; val lb = line.blue
+        for (y in 0 until h) for (x in 0 until w) {
+            val dx = x - cx; val dy = y - cy
+            val r = sqrt(dx * dx + dy * dy)
+            val g = r / period
+            val groove = if (g - kotlin.math.floor(g) < 0.5f) line.alpha else 0f
+            val ang = kotlin.math.atan2(dy, dx)
+            val sh = sheen.alpha * Math.pow(maxOf(0.0, cos(2.0 * (ang + 2.3))), 10.0).toFloat()
+            val al = groove + sh * (1f - groove)
+            if (al <= 0f) continue
+            // The groove's colour and the sheen's white, weighted by how much each adds.
+            val k = if (al > 0f) sh * (1f - groove) / al else 0f
+            val rr = lr + (1f - lr) * k; val gg = lg + (1f - lg) * k; val bb = lb + (1f - lb) * k
+            px[y * w + x] = ((al * 255).toInt().coerceIn(0, 255) shl 24) or ((rr * 255).toInt() shl 16) or ((gg * 255).toInt() shl 8) or (bb * 255).toInt()
+        }
+        return android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888)
+    }
+}
+
+/**
+ * The page behind a screen in the current style: brushed aluminium, a record's grooves or the
+ * champagne face; nothing for the flat styles (and with "Material texture" off), whose page is
+ * the scheme's background. Drawn once per size.
+ */
+@Composable
+fun Modifier.themePage(): Modifier {
+    val look = LocalThemeLook.current
+    val bg = MaterialTheme.colorScheme.background
+    val t = look.tokens
+    return when (look.material) {
+        Material.NONE -> this
+        Material.BRUSHED, Material.WALNUT -> this.then(remember(look, bg) {
+            Modifier.drawWithCache {
+                val base = Brush.verticalGradient(listOf(t.pageTop ?: bg, t.pageBottom ?: bg))
+                val lines = ThemeTextures.brushed(t, density)
+                val sheen = Brush.linearGradient(
+                    0f to Color.Transparent, 0.45f to t.sheen, 0.6f to Color.Transparent,
+                    start = Offset(0f, 0f), end = Offset(size.width, size.height * 0.6f),
+                )
+                onDrawBehind {
+                    drawRect(base)
+                    drawRect(lines)
+                    if (look.material == Material.BRUSHED) drawRect(sheen)
+                }
+            }
+        })
+        Material.VINYL -> this.then(remember(look, bg) {
+            Modifier.drawWithCache {
+                val w = (size.width / 2).toInt().coerceAtLeast(1)
+                val h = (size.height / 2).toInt().coerceAtLeast(1)
+                val img = ThemeTextures.grooves(w, h, t.lineLo, t.sheen, density / 2)
+                val dst = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1))
+                onDrawBehind {
+                    drawRect(bg)
+                    drawImage(img, dstSize = dst, filterQuality = FilterQuality.Low)
+                }
+            }
+        })
+    }
+}
+
+/**
+ * A card or grouped section in the current style's material: the brushed panel with its machined
+ * edge (Satin), the sleeve (Vinyl), the champagne face (Walnut), with walnut [woodEnds] on a sync
+ * card. [fill]: the sync's colour washed over it when cards are filled. Nothing for the flat
+ * styles, whose Card colour does it all.
+ */
+@Composable
+fun Modifier.themeCard(shape: Shape, fill: Color? = null, woodEnds: Boolean = false): Modifier {
+    val look = LocalThemeLook.current
+    val t = look.tokens
+    if (look.spec.material == Material.NONE) return this
+    val flat = look.material == Material.NONE
+    return this.then(remember(look, shape, fill, woodEnds) {
+        Modifier.drawWithCache {
+            val outline = shape.createOutline(size, layoutDirection, this)
+            val path = Path().apply { addOutline(outline) }
+            val base = Brush.verticalGradient(listOf(t.cardTop, t.card))
+            val lines = if (!flat && look.spec.material != Material.VINYL) ThemeTextures.brushed(t, density) else null
+            val wood = t.wood?.let { if (flat) null else ThemeTextures.wood(it, density, vertical = true) }
+            val sheen = Brush.linearGradient(0f to Color.Transparent, 0.5f to t.sheen, 1f to Color.Transparent, start = Offset.Zero, end = Offset(size.width, size.height))
+            val one = 1.dp.toPx()
+            val ends = 10.dp.toPx()
+            onDrawBehind {
+                clipPath(path) {
+                    if (flat) drawRect(t.card) else drawRect(base)
+                    if (fill != null) drawRect(fill)
+                    lines?.let { drawRect(it) }
+                    if (look.spec.material == Material.BRUSHED && !flat) drawRect(sheen)
+                    if (woodEnds && t.wood != null) {
+                        for (x in listOf(0f, size.width - ends)) {
+                            if (wood != null) { translate(left = x) { drawRect(wood, size = Size(ends, size.height)) } }
+                            else drawRect(t.wood.b, Offset(x, 0f), Size(ends, size.height))
+                        }
+                        // The joint between the wood and the face.
+                        drawRect(t.wood.grainD, Offset(ends, 0f), Size(one, size.height))
+                        drawRect(t.wood.grainD, Offset(size.width - ends - one, 0f), Size(one, size.height))
+                    }
+                    // The machined edge: a light line along the top, a shade along the bottom.
+                    drawRect(t.rim, Offset(0f, 0f), Size(size.width, one))
+                    drawRect(t.chamfer, Offset(0f, size.height - one), Size(size.width, one))
+                }
+                drawOutline(outline, t.edge, style = Stroke(one))
+            }
+        }
+    })
+}
+
+/** A [themeCard] whose shape is the theme's large one (the sync cards, the grouped sections). */
+@Composable
+fun Modifier.themeCard(fill: Color? = null, woodEnds: Boolean = false): Modifier = themeCard(MaterialTheme.shapes.large, fill, woodEnds)
+
+/** Walnut's bars and header: the wood (flat walnut with "Material texture" off); null for the other styles. */
+@Composable
+fun themeWoodBrush(): Brush? {
+    val look = LocalThemeLook.current
+    val wood = look.tokens.wood ?: return null
+    if (!look.spec.woodBars) return null
+    if (look.material == Material.NONE) return Brush.linearGradient(listOf(wood.b, wood.b))
+    val density = androidx.compose.ui.platform.LocalDensity.current.density
+    return remember(wood, density) { ThemeTextures.wood(wood, density, vertical = false) }
+}
+
+/** What reads on Walnut's wood: its light ink, or null off the wood. */
+@Composable
+fun onWood(): Color? = if (LocalThemeLook.current.spec.woodBars) LocalThemeLook.current.tokens.wood?.on else null
+
+/** The switch in the current style: Classic's green, Satin's turntable, Walnut's knob; Material's own for Default. */
+@Composable
+fun themedSwitchColors(): SwitchColors {
+    val t = LocalThemeLook.current.tokens
+    val track = t.switchTrack ?: MaterialTheme.colorScheme.primary
+    val thumb = t.switchThumb ?: return SwitchDefaults.colors()
+    return SwitchDefaults.colors(checkedTrackColor = track, checkedThumbColor = thumb, checkedBorderColor = track)
+}
+
+/**
+ * A selection in the current style: a graphite or aluminium knob (Satin), the label's paper or the
+ * record's black (Vinyl), champagne (Walnut); null where the style keeps Material's tonal fill.
+ */
+@Composable
+fun themeKnob(): Pair<Brush, Color>? {
+    val t = LocalThemeLook.current.tokens
+    return t.knob?.let { k -> k to (t.onKnob ?: MaterialTheme.colorScheme.onSecondaryContainer) }
+}
+
+/**
+ * A record of [size]: the disc with its grooves and sheen, the label printed in [label] with its
+ * ring and hole, and [progress] (0..1) as a ring on its edge in the same colour.
+ */
+@Composable
+fun RecordDisc(label: Color, progress: Float?, modifier: Modifier = Modifier, size: Dp = 52.dp, dim: Boolean = false) {
+    val t = LocalThemeLook.current.tokens
+    val dark = LocalAppDark.current
+    val track = MaterialTheme.colorScheme.outlineVariant
+    Canvas(modifier.size(size)) {
+        val r = this.size.minDimension / 2
+        val c = center
+        val ring = 3.dp.toPx()
+        val disc = r - ring - 1.dp.toPx()
+        drawCircle(t.disc, disc, c)
+        // Grooves: thin rings from the label out.
+        var gr = disc * 0.42f
+        while (gr < disc - 1f) { drawCircle(t.discGroove, gr, c, style = Stroke(0.6f)); gr += 2.2f }
+        // The light caught by the grooves: two opposite wedges.
+        drawCircle(Brush.sweepGradient(
+            0f to Color.Transparent, 0.08f to t.discSheen.copy(alpha = t.discSheen.alpha * 0.6f), 0.16f to Color.Transparent,
+            0.5f to Color.Transparent, 0.58f to t.discSheen.copy(alpha = t.discSheen.alpha * 0.6f), 0.66f to Color.Transparent, 1f to Color.Transparent,
+            center = c,
+        ), disc, c)
+        drawCircle(if (dark) Color.White.copy(alpha = 0.06f) else Color.Black.copy(alpha = 0.10f), disc, c, style = Stroke(1f))
+        // The label, its printed ring and the hole.
+        val lr = disc * 0.38f
+        drawCircle(label, lr, c)
+        drawCircle(t.labelRing, lr * 0.72f, c, style = Stroke(1.dp.toPx() * 0.8f))
+        drawCircle(t.disc, lr * 0.16f, c)
+        // The progress on the edge.
+        val rr = r - ring / 2
+        drawCircle(track.copy(alpha = 0.5f), rr, c, style = Stroke(ring))
+        val p = (progress ?: 1f).coerceIn(0f, 1f)
+        if (p > 0f) drawArc(if (dim) label.copy(alpha = 0.45f) else label, -90f, 360f * p, false, Offset(c.x - rr, c.y - rr), Size(rr * 2, rr * 2), style = Stroke(ring, cap = StrokeCap.Round))
+    }
+}
+
+/** Walnut's pilot lamp: a small lit dot in the sync's colour with its glow. */
+@Composable
+fun PilotLamp(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(12.dp)) {
+        drawCircle(color.copy(alpha = 0.25f), size.minDimension / 2)
+        drawCircle(color, size.minDimension / 2 - 2.dp.toPx())
+        drawCircle(Color.White.copy(alpha = 0.55f), 1.2.dp.toPx(), center - Offset(1.dp.toPx(), 1.dp.toPx()))
+    }
+}
+
+/**
+ * Progress in the current style ([ThemeSpec.progress]) for a known share, while a sync runs: the
+ * style's own bar ([SyncBar]); false for the default style, whose moving wave stays.
+ */
+@Composable
+internal fun ThemedProgress(progress: () -> Float, color: Color, modifier: Modifier = Modifier): Boolean {
+    if (LocalThemeLook.current.spec.progress == ProgressStyle.WAVE) return false
+    SyncBar(progress(), color, modifier)
+    return true
+}
+
+/**
+ * A sync's bar as the previews draw it, at rest or at work: a thin rounded bar (Default, Classic),
+ * Satin's 6dp groove, Walnut's tuner scale (ticks every 8dp, the line in the sync's colour, an
+ * orange needle). [paused]: the fill greyed. Read out as progress.
+ */
+@Composable
+fun SyncBar(fraction: Float, color: Color, modifier: Modifier = Modifier, paused: Boolean = false) {
+    val look = LocalThemeLook.current
+    val t = look.tokens
+    val style = look.spec.progress
+    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
+    val fill = if (paused) color.copy(alpha = 0.45f) else color
+    val h = when (style) { ProgressStyle.TUNER -> 12.dp; ProgressStyle.GROOVE -> 6.dp; ProgressStyle.BAR -> 4.dp; else -> 6.dp }
+    val p = fraction.coerceIn(0f, 1f)
+    Canvas(modifier.height(h).semantics { progressBarRangeInfo = ProgressBarRangeInfo(p, 0f..1f) }) {
+        val w = size.width
+        fun x(f: Float) = if (rtl) w - f * w else f * w
+        val r = CornerRadius(size.height / 2)
+        val fw = p * w
+        when (style) {
+            ProgressStyle.GROOVE -> {
+                drawRoundRect(t.groove, cornerRadius = r)
+                drawRoundRect(Color.Black.copy(alpha = 0.18f), size = Size(w, 1.dp.toPx()), cornerRadius = r)
+                if (fw > 0f) {
+                    drawRoundRect(fill, topLeft = Offset(if (rtl) w - fw else 0f, 0f), size = Size(fw, size.height), cornerRadius = r)
+                    drawRoundRect(Color.White.copy(alpha = 0.3f), topLeft = Offset(if (rtl) w - fw else 0f, 0f), size = Size(fw, 1.dp.toPx()), cornerRadius = r)
+                }
+            }
+            ProgressStyle.TUNER -> {
+                drawRoundRect(t.groove, cornerRadius = CornerRadius(3.dp.toPx()))
+                drawRoundRect(t.edge, cornerRadius = CornerRadius(3.dp.toPx()), style = Stroke(1f))
+                val step = 8.dp.toPx()
+                var tx = step / 2
+                while (tx < w) { drawLine(t.tick, Offset(tx, size.height - 5.dp.toPx()), Offset(tx, size.height), 1f); tx += step }
+                val y = 3.dp.toPx() + 1.5.dp.toPx()
+                drawLine(fill, Offset(x(0f), y), Offset(x(p), y), 3.dp.toPx(), cap = StrokeCap.Round)
+                drawLine(t.needle.copy(alpha = 0.25f), Offset(x(p), -3f), Offset(x(p), size.height + 3f), 6.dp.toPx())
+                drawLine(t.needle, Offset(x(p), -3f), Offset(x(p), size.height + 3f), 2.dp.toPx())
+            }
+            else -> {
+                drawRoundRect(track, cornerRadius = r)
+                if (fw > 0f) drawRoundRect(fill, topLeft = Offset(if (rtl) w - fw else 0f, 0f), size = Size(fw, size.height), cornerRadius = r)
+            }
+        }
+    }
+}
+
+/** A small square of the style beside its name in a picker: its page, a card, its accent. Decorative. */
+@Composable
+fun StyleSwatch(spec: ThemeSpec, dark: Boolean, modifier: Modifier = Modifier) {
+    val s = spec.scheme(dark)
+    val t = spec.tokens(dark)
+    val wood = t.wood?.takeIf { spec.woodBars }
+    Canvas(modifier.size(40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))) {
+        drawRect(t.pageTop ?: s.background)
+        if (wood != null) drawRect(wood.b, size = Size(size.width, size.height * 0.28f))
+        val pad = 5.dp.toPx()
+        val cardH = size.height * 0.24f
+        for (i in 0..1) {
+            val y = size.height * (0.36f + i * 0.3f)
+            drawRoundRect(t.card, Offset(pad, y), Size(size.width - 2 * pad, cardH), CornerRadius(3.dp.toPx()))
+            drawCircle(if (i == 0) s.primary else s.tertiary, 2.dp.toPx(), Offset(pad + 5.dp.toPx(), y + cardH / 2))
+        }
+        drawRoundRect(t.action ?: Brush.linearGradient(listOf(s.primary, s.primary)), Offset(size.width * 0.45f, size.height - 6.dp.toPx()), Size(size.width * 0.45f, 3.dp.toPx()), CornerRadius(2.dp.toPx()))
+    }
+}
+
+
+/**
+ * A sync card's surface in the current style: its material, the sync's colour washed over it when
+ * cards are filled ("Fill cards with sync colour"), and Walnut's wood ends.
+ */
+@Composable
+fun Modifier.syncSurface(color: String?): Modifier {
+    val look = LocalThemeLook.current
+    val accent = jobAccent(color)
+    val fill = accent?.takeIf { look.fillCards }?.copy(alpha = look.tokens.fillTint)
+    return themeCard(fill = fill, woodEnds = look.spec.cardDeco == CardDeco.WOOD)
+}
+
+/**
+ * Classic's icon square: the sync's colour (a badge tone that keeps a white glyph at 3.2:1, the
+ * primary for a sync with none) with the target service's logo on its corner.
+ */
+@Composable
+fun IconTile(color: String?, target: com.xlollx.songport.providers.MusicProvider?, size: Dp, modifier: Modifier = Modifier, multi: Boolean = false) {
+    val rule = LocalThemeLook.current.tokens.rule
+    val base = jobBaseColor(color)
+    val bg = base?.let { remember(it, rule) { rule.badgeTone(it) } } ?: MaterialTheme.colorScheme.primary
+    androidx.compose.foundation.layout.Box(modifier.size(size + 6.dp)) {
+        androidx.compose.foundation.layout.Box(
+            Modifier.size(size).clip(androidx.compose.foundation.shape.RoundedCornerShape(size * 0.23f)).background(bg),
+            contentAlignment = androidx.compose.ui.Alignment.Center,
+        ) {
+            androidx.compose.material3.Icon(if (multi) androidx.compose.material.icons.Icons.Filled.Layers else androidx.compose.material.icons.Icons.Filled.MusicNote, null, Modifier.size(size * 0.6f), tint = Color.White)
+        }
+        if (target != null) androidx.compose.foundation.layout.Box(Modifier.align(androidx.compose.ui.Alignment.BottomEnd)) { ServiceLogo(target, size * 0.45f) }
+    }
+}
+
+/** Classic's grouped rows: a hairline above the row, in from the leading edge by [inset] (the text's start). */
+@Composable
+fun Modifier.groupedHairline(inset: Dp): Modifier {
+    val c = LocalThemeLook.current.tokens.hairline
+    if (c == Color.Transparent) return this
+    return this.drawBehind {
+        val x = inset.toPx()
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        drawRect(c, Offset(if (rtl) 0f else x, 0f), Size(size.width - x, maxOf(1f, 0.5.dp.toPx())))
+    }
+}
+
+/** A card's own fill: [default] for the flat styles; clear where [themeCard] draws the style's material under it. */
+@Composable
+fun themedContainer(default: Color): Color = if (LocalThemeLook.current.spec.material != Material.NONE) Color.Transparent else default
+
+/**
+ * Classic's grouped list made of separate items: the row's card colour carried over half of the
+ * [gap] above and below, so the rows read as one rounded group, with a hairline in from 60dp between
+ * them. Drawn behind the row, outside its bounds; nothing is laid out differently.
+ */
+@Composable
+fun Modifier.groupedListRow(first: Boolean, last: Boolean, gap: Dp): Modifier {
+    val t = LocalThemeLook.current.tokens
+    val card = t.card
+    val line = t.hairline
+    return this.drawBehind {
+        val half = gap.toPx() / 2
+        val r = 12.dp.toPx()
+        val top = if (first) 0f else -half
+        val bottom = if (last) size.height else size.height + half
+        drawRoundRect(card, Offset(0f, top), Size(size.width, bottom - top), CornerRadius(if (first || last) r else 0f))
+        // Square the inner corners of the end rows.
+        if (first && !last) drawRect(card, Offset(0f, size.height - r), Size(size.width, r + half))
+        if (last && !first) drawRect(card, Offset(0f, -half), Size(size.width, r + half))
+        if (!first) {
+            val x = 60.dp.toPx()
+            val rtl = layoutDirection == LayoutDirection.Rtl
+            drawRect(line, Offset(if (rtl) 0f else x, -half), Size(size.width - x, maxOf(1f, 0.5.dp.toPx())))
+        }
+    }
+}

@@ -50,9 +50,9 @@ fun ConnectionsScreen(onClose: () -> Unit) {
         all.filter { it.host.contains(query.trim(), ignoreCase = true) }
             .let { l -> if (byCount) l.sortedWith(compareByDescending<HostLog.Entry> { it.count }.thenByDescending { it.lastAt }) else l.sortedByDescending { it.lastAt } }
     }
-    Scaffold(
+    ThemedScaffold(
         topBar = {
-            TopAppBar(
+            ThemedTopAppBar(
                 title = { Text(stringResource(R.string.security_connections)) },
                 navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
             )

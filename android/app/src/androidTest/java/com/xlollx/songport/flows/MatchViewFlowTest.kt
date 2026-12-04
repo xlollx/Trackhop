@@ -66,7 +66,8 @@ class MatchViewFlowTest : FlowTest() {
     private fun openMatches() {
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Road Trip", substring = true)
-        compose.onAllNodes(hasText("Road Trip", substring = true)).onFirst().performTouchInput { longClick() }
+        // Held on the name itself: the middle of a card can be its state's line, which opens the review at a tap.
+        compose.onAllNodes(hasText("Road Trip", substring = true), useUnmergedTree = true).onFirst().performTouchInput { longClick() }
         if (runCatching { waitText(s(R.string.match_view_menu), ms = 4_000) }.isFailure) {
             clickDesc(s(R.string.more_actions))
             waitText(s(R.string.match_view_menu))

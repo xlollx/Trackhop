@@ -202,7 +202,8 @@ fun SyncFinderChips(
         services.forEach { id ->
             val p = Providers.byId(id)
             FilterChip(
-                selected = id in filter.services,
+                shape = CircleShape, colors = themedChipColors(),
+selected = id in filter.services,
                 onClick = { onChange(filter.toggleService(id)) },
                 label = { Text(p?.label(ctx) ?: id, maxLines = 1) },
                 // The mark says which service, the label says it in words: the mark itself stays silent.
@@ -216,7 +217,8 @@ fun SyncFinderChips(
         val l = Labels.find(labels, id) ?: return@forEach
         if (l.name.isBlank()) ColorDot(l.color, id in filter.labels) { onChange(filter.toggleLabel(id)) }
         else FilterChip(
-            selected = id in filter.labels,
+            shape = CircleShape, colors = themedChipColors(),
+selected = id in filter.labels,
             onClick = { onChange(filter.toggleLabel(id)) },
             label = { Text(l.name, maxLines = 1) },
             leadingIcon = {
@@ -245,7 +247,8 @@ fun SyncFinderSummary(total: Int, shown: Int, onClear: () -> Unit) {
 @Composable
 private fun StatusChip(label: String, icon: ImageVector, selected: Boolean, onClick: () -> Unit) {
     FilterChip(
-        selected = selected,
+        shape = CircleShape, colors = themedChipColors(),
+selected = selected,
         onClick = onClick,
         label = { Text(label, maxLines = 1) },
         leadingIcon = { Icon(if (selected) Icons.Filled.Check else icon, null, Modifier.size(FilterChipDefaults.IconSize)) },
@@ -264,7 +267,8 @@ private fun TagChip(key: String, values: List<String>, filter: SyncFilter, onCha
     var open by rememberSaveable { mutableStateOf(false) }
     Box {
         FilterChip(
-            selected = on != null,
+            shape = CircleShape, colors = themedChipColors(),
+selected = on != null,
             onClick = { if (values.isEmpty()) onChange(filter.toggleTag(on ?: key)) else open = true },
             label = { Text(if (chosen.isEmpty()) key else "$key: " + chosen.joinToString(", "), maxLines = 1) },
             leadingIcon = if (on != null) ({ Icon(Icons.Filled.Check, null, Modifier.size(FilterChipDefaults.IconSize)) }) else null,

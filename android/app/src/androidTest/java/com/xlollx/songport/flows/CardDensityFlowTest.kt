@@ -212,9 +212,8 @@ class CardDensityFlowTest : FlowTest() {
         }
         log("card heights (dp): $heights")
         assertTrue("each size smaller than the one before: $heights", heights.zipWithNext().all { (a, b) -> b < a - 8 })
-        // A small card keeps its figures, in one row of marks read with their words.
-        val added = "3 " + s(R.string.stat_added)
-        assertTrue(compose.onAllNodes(SemanticsMatcher("added mark") { n -> n.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it == added } == true }).fetchSemanticsNodes().isNotEmpty())
+        // A small card keeps where the playlist stands: its short bar and "x / y" (the previews' small card).
+        waitText(" / 8", substring = true)
 
         store.updateSettings { it.copy(cardSize = "large") }
         launch(tabIntent(MainActivity.TAB_SETTINGS))
