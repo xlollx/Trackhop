@@ -161,6 +161,7 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
                     id = p["id"].str ?: run { unreadable++; null } ?: continue,
                     name = p["snippet"]["title"].str ?: "",
                     trackCount = p["contentDetails"]["itemCount"].int ?: -1,
+                    imageUrl = thumbnail(p["snippet"]),
                     isPublic = p["status"]["privacyStatus"].str?.let { it == "public" },
                 )
             }
@@ -172,7 +173,19 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
 
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist {
         val p = counted(ctx, QuotaMeter.COST_LIST) { api(ctx, "GET", "$API/playlists?part=snippet,contentDetails&id=$playlistId") }["items"][0]
-        return Playlist(playlistId, p["snippet"]["title"].str ?: playlistId, p["contentDetails"]["itemCount"].int ?: -1, ownedByMe = false, description = p["snippet"]["description"].str.orEmpty())
+        return Playlist(playlistId, p["snippet"]["title"].str ?: playlistId, p["contentDetails"]["itemCount"].int ?: -1, ownedByMe = false, description = p["snippet"]["description"].str.orEmpty(), imageUrl = thumbnail(p["snippet"]))
+    }
+
+    /**
+     * A playlist's picture from its snippet's thumbnails (a video's frame): the 320 x 180 one first,
+     * the only size with no black bars above and below that is always listed and small enough for
+     * a list of pictures. An empty playlist lists YouTube's grey "no thumbnail" image: none then,
+     * so the picker shows its own tile.
+     */
+    internal fun thumbnail(snippet: kotlinx.serialization.json.JsonElement?): String? {
+        val t = snippet["thumbnails"]
+        return listOf("medium", "high", "default", "standard", "maxres").firstNotNullOfOrNull { t[it]["url"].str?.takeIf { u -> u.isNotBlank() } }
+            ?.takeUnless { it.contains("no_thumbnail") }
     }
 
     private suspend fun isEmptyPlaylist(ctx: Env, playlistId: String): Boolean {

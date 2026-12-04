@@ -97,14 +97,20 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
      */
     override suspend fun playlists(ctx: Env): List<Playlist> {
         val t = tokens(ctx)
-        val documented = "$API/playlists?countryCode=${cc(ctx)}&filter[owners.id]=me"
-        val legacy = "$API/playlists?countryCode=${cc(ctx)}&filter[r.owners.id]=${Http.enc(t.userId)}"
+        // Each playlist's picture in the same pages (include=coverArt): no call per playlist.
+        val documented = "$API/playlists?countryCode=${cc(ctx)}&filter[owners.id]=me$INCLUDE_COVERS"
+        val legacy = "$API/playlists?countryCode=${cc(ctx)}&filter[r.owners.id]=${Http.enc(t.userId)}$INCLUDE_COVERS"
         val out = try {
             playlistPages(ctx, documented)
         } catch (e: ProviderException) {
             if (e.code != 400 && e.code != 404) throw e
             ctx.log(serviceId, "filter[owners.id] refused (${e.code}): the older filter")
-            return playlistPages(ctx, legacy)
+            return try { playlistPages(ctx, legacy) } catch (e2: ProviderException) {
+                // Neither took the request with the pictures: the documented filter without them.
+                if (e2.code != 400) throw e2
+                ctx.log(serviceId, "older filter refused (400): the playlists without their pictures")
+                playlistPages(ctx, documented.removeSuffix(INCLUDE_COVERS))
+            }
         }
         if (out.isNotEmpty()) return out
         // A lost connection is said as such, not taken for "no playlists" (a sync would read its target as gone).
@@ -115,18 +121,22 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
     private suspend fun playlistPages(ctx: Env, first: String): List<Playlist> {
         val out = ArrayList<Playlist>()
         var url: String? = first
+        val covers = first.contains(INCLUDE_COVERS)
         var unreadable = 0
         while (url != null) {
             val j = api(ctx, "GET", url)
+            val artworks = j["included"].arr.filter { it["type"].str == "artworks" }.associateBy { it["id"].str }
             for (p in j["data"].arr) {
                 out += Playlist(
                     id = p["id"].str ?: run { unreadable++; null } ?: continue,
                     name = p["attributes"]["name"].str ?: "",
                     trackCount = p["attributes"]["numberOfItems"].int ?: -1,
+                    imageUrl = coverOf(p, artworks),
                     isPublic = p["attributes"]["accessType"].str?.let { it == "PUBLIC" },
                 )
             }
-            url = nextUrl(j)
+            // A next page that left the include out still lists the pictures.
+            url = nextUrl(j)?.let { if (!covers || "include=" in it) it else "$it${if ('?' in it) '&' else '?'}${INCLUDE_COVERS.drop(1)}" }
         }
         ConnectorLog.listed(ctx, this, "playlists", out.size, unreadable = unreadable)
         return out
@@ -186,8 +196,23 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
     }
 
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist {
-        val d = api(ctx, "GET", "$API/playlists/$playlistId?countryCode=${cc(ctx)}")["data"]
-        return Playlist(playlistId, d["attributes"]["name"].str ?: playlistId, d["attributes"]["numberOfItems"].int ?: -1, ownedByMe = false, description = d["attributes"]["description"].str.orEmpty())
+        val plain = "$API/playlists/$playlistId?countryCode=${cc(ctx)}"
+        val j = try { api(ctx, "GET", plain + INCLUDE_COVERS) } catch (e: ProviderException) { if (e.code != 400) throw e; api(ctx, "GET", plain) }
+        val d = j["data"]
+        val artworks = j["included"].arr.filter { it["type"].str == "artworks" }.associateBy { it["id"].str }
+        return Playlist(playlistId, d["attributes"]["name"].str ?: playlistId, d["attributes"]["numberOfItems"].int ?: -1, ownedByMe = false, description = d["attributes"]["description"].str.orEmpty(),
+            imageUrl = coverOf(d, artworks))
+    }
+
+    /**
+     * [playlist]'s picture: the artwork its `coverArt` relationship names, among the [artworks] the
+     * page included. Of the artwork's files (each a size of the same image), the smallest at least
+     * 320 px wide, enough for a list and for a cover copied elsewhere; else the largest there is.
+     */
+    internal fun coverOf(playlist: JsonElement?, artworks: Map<String?, JsonElement>): String? {
+        val art = playlist["relationships"]["coverArt"]["data"].arr.firstNotNullOfOrNull { artworks[it["id"].str] } ?: return null
+        val files = art["attributes"]["files"].arr.mapNotNull { f -> f["href"].str?.takeIf { it.startsWith("https://") }?.let { it to (f["meta"]["width"].int ?: 0) } }
+        return (files.filter { it.second >= 320 }.minByOrNull { it.second } ?: files.maxByOrNull { it.second })?.first
     }
 
     // ---- collection: saved albums and followed artists (userCollectionAlbums / userCollectionArtists, JSON:API)
@@ -644,6 +669,8 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
     companion object {
         const val SERVICE = "tidal"
         private const val API = "https://openapi.tidal.com/v2"
+        /** Asks a playlist's page for the pictures too (the artworks its coverArt names, in `included`). */
+        private const val INCLUDE_COVERS = "&include=coverArt"
         /** TIDAL refused to create an artwork for this sign-in: no cover is tried again in this process. */
         @Volatile internal var coverRefused = false
         /**

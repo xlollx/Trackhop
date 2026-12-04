@@ -4,7 +4,6 @@ import com.xlollx.songport.net.Http
 import com.xlollx.songport.platform.Env
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.Request
 
 /**
  * A playlist cover fetched and made into what every service that takes one accepts: a square JPEG
@@ -18,7 +17,7 @@ object Covers {
     const val MAX_BYTES = 190_000
 
     suspend fun fetchJpeg(env: Env, url: String): ByteArray? = withContext(Dispatchers.IO) {
-        val raw = Http.client.newCall(Request.Builder().url(url).build()).execute().use { r ->
+        val raw = Http.client.newCall(com.xlollx.songport.net.CoverAuth.request(url)).execute().use { r ->
             if (!r.isSuccessful) return@withContext null
             r.body?.bytes() ?: return@withContext null
         }

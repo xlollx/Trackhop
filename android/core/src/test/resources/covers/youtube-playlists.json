@@ -1,0 +1,47 @@
+{
+  "kind": "youtube#playlistListResponse",
+  "etag": "etag-1",
+  "pageInfo": {"totalResults": 2, "resultsPerPage": 50},
+  "items": [
+    {
+      "kind": "youtube#playlist",
+      "etag": "etag-p1",
+      "id": "PLcoverExample000000000000000001",
+      "snippet": {
+        "publishedAt": "2024-03-01T10:00:00Z",
+        "channelId": "UCexampleChannel",
+        "title": "Road trip",
+        "description": "",
+        "thumbnails": {
+          "default": {"url": "https://i.ytimg.com/vi/exampleVid01/default.jpg", "width": 120, "height": 90},
+          "medium": {"url": "https://i.ytimg.com/vi/exampleVid01/mqdefault.jpg", "width": 320, "height": 180},
+          "high": {"url": "https://i.ytimg.com/vi/exampleVid01/hqdefault.jpg", "width": 480, "height": 360}
+        },
+        "channelTitle": "Example",
+        "localized": {"title": "Road trip", "description": ""}
+      },
+      "status": {"privacyStatus": "private"},
+      "contentDetails": {"itemCount": 12}
+    },
+    {
+      "kind": "youtube#playlist",
+      "etag": "etag-p2",
+      "id": "PLcoverExample000000000000000002",
+      "snippet": {
+        "publishedAt": "2024-03-02T10:00:00Z",
+        "channelId": "UCexampleChannel",
+        "title": "Empty one",
+        "description": "",
+        "thumbnails": {
+          "default": {"url": "https://i.ytimg.com/img/no_thumbnail.jpg", "width": 120, "height": 90},
+          "medium": {"url": "https://i.ytimg.com/img/no_thumbnail.jpg", "width": 320, "height": 180},
+          "high": {"url": "https://i.ytimg.com/img/no_thumbnail.jpg", "width": 480, "height": 360}
+        },
+        "channelTitle": "Example",
+        "localized": {"title": "Empty one", "description": ""}
+      },
+      "status": {"privacyStatus": "public"},
+      "contentDetails": {"itemCount": 0}
+    }
+  ]
+}

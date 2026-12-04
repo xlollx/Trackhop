@@ -1,0 +1,32 @@
+{
+  "Items": [
+    {
+      "Name": "Evening",
+      "ServerId": "0123456789abcdef0123456789abcdef",
+      "Id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "ChildCount": 24,
+      "IsFolder": true,
+      "Type": "Playlist",
+      "MediaType": "Audio",
+      "UserData": {"PlaybackPositionTicks": 0, "PlayCount": 0, "IsFavorite": false, "Played": false, "Key": "a1b2c3d4-e5f6-0718-293a-4b5c6d7e8f90"},
+      "PrimaryImageAspectRatio": 1,
+      "ImageTags": {"Primary": "5f1e2d3c4b5a69788796a5b4c3d2e1f0"},
+      "BackdropImageTags": [],
+      "LocationType": "FileSystem"
+    },
+    {
+      "Name": "No picture yet",
+      "ServerId": "0123456789abcdef0123456789abcdef",
+      "Id": "0f9e8d7c6b5a49382716f5e4d3c2b1a0",
+      "ChildCount": 0,
+      "IsFolder": true,
+      "Type": "Playlist",
+      "MediaType": "Audio",
+      "ImageTags": {},
+      "BackdropImageTags": [],
+      "LocationType": "FileSystem"
+    }
+  ],
+  "TotalRecordCount": 2,
+  "StartIndex": 0
+}

@@ -1,0 +1,31 @@
+{
+  "data": [
+    {
+      "id": "p.ExAmPlE0001",
+      "type": "library-playlists",
+      "href": "/v1/me/library/playlists/p.ExAmPlE0001",
+      "attributes": {
+        "name": "Weekend",
+        "canEdit": true,
+        "isPublic": false,
+        "hasCatalog": true,
+        "dateAdded": "2024-04-01T10:00:00Z",
+        "playParams": {"id": "p.ExAmPlE0001", "kind": "playlist", "isLibrary": true},
+        "artwork": {"width": null, "height": null, "url": "https://is1-ssl.mzstatic.com/image/thumb/Features/v4/aa/bb/cc/example/source/{w}x{h}cc.jpeg"}
+      }
+    },
+    {
+      "id": "p.ExAmPlE0002",
+      "type": "library-playlists",
+      "href": "/v1/me/library/playlists/p.ExAmPlE0002",
+      "attributes": {
+        "name": "No artwork",
+        "canEdit": true,
+        "isPublic": false,
+        "hasCatalog": false,
+        "playParams": {"id": "p.ExAmPlE0002", "kind": "playlist", "isLibrary": true}
+      }
+    }
+  ],
+  "meta": {"total": 2}
+}

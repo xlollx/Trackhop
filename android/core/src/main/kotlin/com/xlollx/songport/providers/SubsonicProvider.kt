@@ -5,6 +5,7 @@ import com.xlollx.songport.data.Tokens
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.net.CoverAuth
 import com.xlollx.songport.net.Http
 import com.xlollx.songport.net.arr
 import com.xlollx.songport.net.bool
@@ -104,6 +105,40 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
     private fun md5(s: String): String =
         MessageDigest.getInstance("MD5").digest(s.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 
+    /**
+     * The sign-in parameters of one request, a new salt each time. An API key goes alone: with it,
+     * u, t and s are an error (43, conflicting mechanisms).
+     */
+    private fun auth(t: Tokens): List<Pair<String, String>> = when (t.extra[AUTH]) {
+        AUTH_APIKEY -> listOf("apiKey" to t.accessToken)
+        // A server that refuses the salted token (Nextcloud Music): the password itself, hex-encoded
+        // as the Subsonic API's older sign-in has it. Only where [legacyAllowed] (HTTPS or the home network).
+        AUTH_LEGACY -> listOf("u" to t.userName, "p" to legacyPassword(t.accessToken))
+        else -> {
+            val salt = ByteArray(8).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+            listOf("u" to t.userName, "t" to md5(t.accessToken + salt), "s" to salt)
+        }
+    }
+
+    /**
+     * Where this server's pictures are read, with their sign-in registered ([CoverAuth]): `getCoverArt`
+     * takes the same parameters as every call, added only as the picture is read, so the address a
+     * playlist carries has none of them.
+     */
+    private fun coverBase(ctx: Env): String {
+        val t = creds(ctx)
+        val base = t.extra["url"] ?: ""
+        val version = t.extra["v"] ?: API_VERSION
+        CoverAuth.register(base) { url, _ ->
+            url.newBuilder().apply { (auth(t) + listOf("v" to version, "c" to "Songport")).forEach { (k, v) -> setQueryParameter(k, v) } }.build()
+        }
+        return base
+    }
+
+    /** A playlist's picture: `getCoverArt` with the id the listing names (`coverArt`), null without one. */
+    internal fun coverUrl(base: String, p: JsonElement?): String? =
+        p["coverArt"].str?.takeIf { it.isNotBlank() }?.let { "$base/rest/getCoverArt?id=${Http.enc(it)}&size=600" }
+
     /** Chiamata REST Subsonic; i parametri ripetibili (songIdToAdd…) passano come lista di coppie. */
     protected suspend fun call(
         ctx: Env, method: String, params: List<Pair<String, String>>, t: Tokens = creds(ctx),
@@ -115,18 +150,9 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
     ): JsonElement {
         var version = t.extra["v"] ?: API_VERSION
         while (true) {
-            val salt = ByteArray(8).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
             // "c" stays "Songport" after the rename to Trackhop: Navidrome and others register a player
             // per client name, with the admin's settings (transcoding, ...) attached to it.
-            // An API key goes alone: with it, u, t and s are an error (43, conflicting mechanisms).
-            val auth = when (t.extra[AUTH]) {
-                AUTH_APIKEY -> listOf("apiKey" to t.accessToken)
-                // A server that refuses the salted token (Nextcloud Music): the password itself, hex-encoded
-                // as the Subsonic API's older sign-in has it. Only where [legacyAllowed] (HTTPS or the home network).
-                AUTH_LEGACY -> listOf("u" to t.userName, "p" to legacyPassword(t.accessToken))
-                else -> listOf("u" to t.userName, "t" to md5(t.accessToken + salt), "s" to salt)
-            }
-            val common = auth + listOf("v" to version, "c" to "Songport", "f" to "json")
+            val common = auth(t) + listOf("v" to version, "c" to "Songport", "f" to "json")
             val query = (common + params).joinToString("&") { (k, v) -> "${Http.enc(k)}=${Http.enc(v)}" }
             // Every call goes as GET, writes too: a write ([WRITES]) that got a 502/503/504 may have been
             // applied behind the proxy, and sent again it adds the songs twice, removes other songs (the
@@ -189,9 +215,12 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
 
     override suspend fun playlists(ctx: Env): List<Playlist> {
         val me = creds(ctx).userName
-        return call(ctx, "getPlaylists", emptyList())["playlists"]["playlist"].arr.mapNotNull { p ->
+        val listed = call(ctx, "getPlaylists", emptyList())["playlists"]["playlist"].arr
+        val base = coverBase(ctx)
+        return listed.mapNotNull { p ->
             // A key whose account the server did not name: every listed playlist counts as the user's.
-            Playlist(p["id"].str ?: return@mapNotNull null, p["name"].str ?: "", p["songCount"].int ?: -1, ownedByMe = me.isBlank() || (p["owner"].str ?: me) == me, isPublic = p["public"].bool)
+            Playlist(p["id"].str ?: return@mapNotNull null, p["name"].str ?: "", p["songCount"].int ?: -1, ownedByMe = me.isBlank() || (p["owner"].str ?: me) == me,
+                imageUrl = coverUrl(base, p), isPublic = p["public"].bool)
         }
     }
 
