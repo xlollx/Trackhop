@@ -4084,4 +4084,7 @@
     <string name="status_next_run">下次运行 %1$s</string>
     <string name="syncs_menu">列表选项</string>
     <string name="filter_all">全部</string>
+    <plurals name="status_syncs">
+        <item quantity="other">%d 个同步</item>
+    </plurals>
 </resources>

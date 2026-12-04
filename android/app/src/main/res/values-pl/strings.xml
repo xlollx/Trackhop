@@ -4467,4 +4467,10 @@
     <string name="status_next_run">następne uruchomienie %1$s</string>
     <string name="syncs_menu">Opcje listy</string>
     <string name="filter_all">Wszystkie</string>
+    <plurals name="status_syncs">
+        <item quantity="one">%d synchronizacja</item>
+        <item quantity="few">%d synchronizacje</item>
+        <item quantity="many">%d synchronizacji</item>
+        <item quantity="other">%d synchronizacji</item>
+    </plurals>
 </resources>

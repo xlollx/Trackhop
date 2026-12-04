@@ -4219,4 +4219,9 @@
     <string name="status_next_run">prochaine exécution %1$s</string>
     <string name="syncs_menu">Options de la liste</string>
     <string name="filter_all">Tous</string>
+    <plurals name="status_syncs">
+        <item quantity="one">%d synchro</item>
+        <item quantity="many">%d synchros</item>
+        <item quantity="other">%d synchros</item>
+    </plurals>
 </resources>

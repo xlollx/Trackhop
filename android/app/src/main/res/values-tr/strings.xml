@@ -4209,4 +4209,8 @@
     <string name="status_next_run">sonraki çalışma: %1$s</string>
     <string name="syncs_menu">Liste seçenekleri</string>
     <string name="filter_all">Tümü</string>
+    <plurals name="status_syncs">
+        <item quantity="one">%d eşitleme</item>
+        <item quantity="other">%d eşitleme</item>
+    </plurals>
 </resources>

@@ -4465,4 +4465,10 @@
     <string name="status_next_run">следующий запуск %1$s</string>
     <string name="syncs_menu">Параметры списка</string>
     <string name="filter_all">Все</string>
+    <plurals name="status_syncs">
+        <item quantity="one">%d синхронизация</item>
+        <item quantity="few">%d синхронизации</item>
+        <item quantity="many">%d синхронизаций</item>
+        <item quantity="other">%d синхронизации</item>
+    </plurals>
 </resources>

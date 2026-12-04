@@ -4084,4 +4084,7 @@
     <string name="status_next_run">次回実行: %1$s</string>
     <string name="syncs_menu">リストのオプション</string>
     <string name="filter_all">すべて</string>
+    <plurals name="status_syncs">
+        <item quantity="other">%d 件の同期</item>
+    </plurals>
 </resources>
