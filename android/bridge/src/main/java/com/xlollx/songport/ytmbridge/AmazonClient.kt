@@ -482,10 +482,19 @@ class AmazonClient(private val ctx: Context) {
         val out = d["user"]["playlists"]["edges"].arr.mapNotNull { e ->
             val n = e["node"]
             val id = n["id"].str ?: return@mapNotNull null
-            PlaylistDto(id, n["title"].str ?: id, n["trackCount"].long?.toInt() ?: -1)
+            PlaylistDto(id, n["title"].str ?: id, n["trackCount"].long?.toInt() ?: -1, image = imageOf(n))
         }
         libraryCounts = System.currentTimeMillis() to out.filter { it.count >= 0 }.associate { it.id to it.count }
         return out
+    }
+
+    /**
+     * A playlist's picture where the dialog's answer carries one: `images[]` (url, width) as the
+     * player's other queries give them, or a single `image`. Nothing is asked for it.
+     */
+    private fun imageOf(n: JsonElement?): String? {
+        val list = n["images"].let { if (it is kotlinx.serialization.json.JsonArray) it.arr else listOfNotNull(it) }
+        return pickImage(list.map { it["url"].str to it["width"].long }) ?: (n["image"]["url"].str ?: n["image"].str)?.takeIf { it.startsWith("https://") }
     }
 
     /** The playlist's track count as the library listed it a moment ago (a sync lists it first); null when not known. */

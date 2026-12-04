@@ -1,0 +1,6 @@
+{"error":[],"results":{"TAB":{"playlists":{"data":[
+  {"PLAYLIST_ID":"9001","TITLE":"Loved Tracks","NB_SONG":"3","PARENT_USER_ID":"1234567","PLAYLIST_PICTURE":"0f1e2d3c4b5a69788796a5b4c3d2e1f0","PICTURE_TYPE":"playlist"},
+  {"PLAYLIST_ID":"111","TITLE":"Mine","NB_SONG":"2","PARENT_USER_ID":"1234567","PLAYLIST_PICTURE":"a1b2c3d4e5f60718293a4b5c6d7e8f90","PICTURE_TYPE":"playlist","STATUS":"0","TYPE":"0","DATE_MOD":"2024-05-01 10:00:00","__TYPE__":"playlist"},
+  {"PLAYLIST_ID":"222","TITLE":"Mosaic","NB_SONG":40,"PARENT_USER_ID":"5","PLAYLIST_PICTURE":"b2c3d4e5f60718293a4b5c6d7e8f90a1","PICTURE_TYPE":"cover","__TYPE__":"playlist"},
+  {"PLAYLIST_ID":"333","TITLE":"No picture","NB_SONG":0,"PARENT_USER_ID":"1234567","PLAYLIST_PICTURE":"","PICTURE_TYPE":"playlist","__TYPE__":"playlist"}
+],"count":4,"total":4}}}}

@@ -182,7 +182,7 @@ class SoundCloudBridgeProvider(override val slot: String = "") : MusicProvider, 
 
     private fun toPlaylist(j: JsonElement?): Playlist? {
         val id = j["id"].str ?: return null
-        return Playlist(id, j["name"].str ?: "", j["count"]?.long?.toInt() ?: -1, ownedByMe = j["owned"].bool != false, description = j["description"].str.orEmpty())
+        return Playlist(id, j["name"].str ?: "", j["count"]?.long?.toInt() ?: -1, ownedByMe = j["owned"].bool != false, description = j["description"].str.orEmpty(), imageUrl = BridgeImages.of(j))
     }
 
     /** SoundCloud's track object, read exactly as the public-link reader reads it; a like's date when there is one. */

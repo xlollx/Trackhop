@@ -690,4 +690,16 @@ class AmazonClientContractTest {
     }
 
     private fun q(s: String) = kotlinx.serialization.json.JsonPrimitive(s).toString()
+
+    // ---- playlist pictures (2.3)
+
+    private fun coverFixture(name: String) = javaClass.getResource("/covers/$name")!!.readText()
+
+    @Test fun libraryPlaylistsCarryAPictureWhereTheAnswerHasOne() {
+        answer(coverFixture("amazon-gql-playlists.json"))
+        val ls = amazon.libraryPlaylists()
+        assertEquals("https://m.media-amazon.com/images/I/41ExampleA._SX300_.jpg", ls[0].image)
+        assertEquals("https://m.media-amazon.com/images/I/51ExampleB.jpg", ls[1].image)
+        org.junit.Assert.assertNull(ls[2].image)
+    }
 }

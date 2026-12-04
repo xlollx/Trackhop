@@ -1,0 +1,17 @@
+{"data":{"me":{"libraryV3":{"__typename":"LibraryPage","totalCount":2,"offset":0,"limit":50,"items":[
+  {"addedAt":{"isoString":"2024-01-01T10:00:00Z"},"pinnable":true,"pinned":false,"playedAt":null,"item":{"_uri":"spotify:playlist:37i9ExampleOwn0001","__typename":"PlaylistResponseWrapper","data":{
+    "__typename":"Playlist","uri":"spotify:playlist:37i9ExampleOwn0001","name":"Morning","description":"",
+    "ownerV2":{"data":{"__typename":"User","uri":"spotify:user:spuser","username":"spuser","name":"Me"}},
+    "images":{"items":[{"extractedColors":{"colorDark":{"hex":"#404040","isFallback":false}},"sources":[
+      {"url":"https://mosaic.scdn.co/640/ab67616d0000b273aaaa","width":640,"height":640},
+      {"url":"https://mosaic.scdn.co/300/ab67616d0000b273aaaa","width":300,"height":300},
+      {"url":"https://mosaic.scdn.co/60/ab67616d0000b273aaaa","width":60,"height":60}]}]}}}},
+  {"addedAt":{"isoString":"2024-01-02T10:00:00Z"},"pinnable":true,"pinned":false,"item":{"_uri":"spotify:playlist:37i9ExampleOwn0002","__typename":"PlaylistResponseWrapper","data":{
+    "__typename":"Playlist","uri":"spotify:playlist:37i9ExampleOwn0002","name":"Own picture","description":"",
+    "ownerV2":{"data":{"__typename":"User","uri":"spotify:user:other","username":"other","name":"Other"}},
+    "images":{"items":[{"extractedColors":null,"sources":[{"url":"https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84example","width":null,"height":null}]}]}}}},
+  {"addedAt":{"isoString":"2024-01-03T10:00:00Z"},"item":{"_uri":"spotify:playlist:37i9ExampleOwn0003","__typename":"PlaylistResponseWrapper","data":{
+    "__typename":"Playlist","uri":"spotify:playlist:37i9ExampleOwn0003","name":"Empty","description":"",
+    "ownerV2":{"data":{"__typename":"User","uri":"spotify:user:spuser","username":"spuser","name":"Me"}},
+    "images":{"items":[]}}}}
+]}}},"extensions":{}}

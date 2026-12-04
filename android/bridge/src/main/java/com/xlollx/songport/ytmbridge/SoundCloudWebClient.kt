@@ -217,8 +217,13 @@ class SoundCloudWebClient(private val ctx: Context) {
         val pid = id ?: p["id"].long?.toString() ?: return null
         val owner = p["user_id"].long?.toString() ?: p["user"]["id"].long?.toString()
         return PlaylistDto(pid, p["title"].str ?: "", (p["track_count"].long ?: p["tracks"].arr.size.toLong()).toInt(),
-            owned = me != null && owner == me, description = p["description"].str.orEmpty())
+            owned = me != null && owner == me, description = p["description"].str.orEmpty(), image = artworkOf(p))
     }
+
+    /** A playlist's picture: its own artwork, else its first track's (as soundcloud.com shows it), at 500 px. */
+    private fun artworkOf(p: JsonElement?): String? =
+        (p["artwork_url"].str ?: p["tracks"].arr.firstNotNullOfOrNull { it["artwork_url"].str })
+            ?.takeIf { it.startsWith("https://") }?.replace("-large.", "-t500x500.")
 
     fun playlistInfo(id: String): PlaylistDto {
         if (isPath(id)) {

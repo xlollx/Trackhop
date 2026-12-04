@@ -735,4 +735,17 @@ class SoundCloudWebClientContractTest {
         assertNull(SoundCloudWebClient.trim(parseJson("""{"kind":"track","title":"x"}""")))
         assertEquals(1L, SoundCloudWebClient.trim(parseJson(stub(1)))!!["id"].long)
     }
+
+    // ---- playlist pictures (2.3)
+
+    private fun coverFixture(name: String) = javaClass.getResource("/covers/$name")!!.readText()
+
+    @Test fun libraryPlaylistsCarryTheirArtworkElseTheFirstTracks() {
+        answer(coverFixture("soundcloud-playlists.json"))
+        answer("""{"collection":[],"next_href":null}""")
+        val lists = sc.libraryPlaylists()
+        assertEquals("https://i1.sndcdn.com/artworks-ExampleOwn001-abc123-t500x500.jpg", lists[0].image)
+        assertEquals("https://i1.sndcdn.com/artworks-ExampleTrk002-ghi789-t500x500.jpg", lists[1].image)
+        org.junit.Assert.assertNull(lists[2].image)
+    }
 }

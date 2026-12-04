@@ -263,7 +263,8 @@ class DeezerWebClient(private val host: WebHost) {
             val id = p["PLAYLIST_ID"].str ?: return@mapNotNull null
             if (id == me.lovedId) return@mapNotNull null
             val owner = p["PARENT_USER_ID"].str
-            PlaylistDto(id, p["TITLE"].str ?: "", p["NB_SONG"].num?.toInt() ?: -1, owned = owner == null || owner == me.id, description = p["DESCRIPTION"].str.orEmpty())
+            PlaylistDto(id, p["TITLE"].str ?: "", p["NB_SONG"].num?.toInt() ?: -1, owned = owner == null || owner == me.id, description = p["DESCRIPTION"].str.orEmpty(),
+                image = playlistPicture(p))
         }
     }
 
@@ -273,7 +274,8 @@ class DeezerWebClient(private val host: WebHost) {
     fun playlistInfo(id: String): PlaylistDto {
         val d = page(id)["DATA"] ?: throw BridgeException("Deezer: playlist $id not found")
         val me = runCatching { user().id }.getOrNull()
-        return PlaylistDto(id, d["TITLE"].str ?: id, d["NB_SONG"].num?.toInt() ?: -1, owned = me != null && d["PARENT_USER_ID"].str == me, description = d["DESCRIPTION"].str.orEmpty())
+        return PlaylistDto(id, d["TITLE"].str ?: id, d["NB_SONG"].num?.toInt() ?: -1, owned = me != null && d["PARENT_USER_ID"].str == me, description = d["DESCRIPTION"].str.orEmpty(),
+            image = playlistPicture(d))
     }
 
     /** A sign that changes with the content: the playlist's checksum, or the liked list's. */
@@ -564,6 +566,16 @@ class DeezerWebClient(private val host: WebHost) {
 
         /** A real sign-in cookie, not an emptied or "deleted" one. */
         private fun validArl(v: String): Boolean = v.length >= 32 && !v.equals("deleted", true)
+
+        /**
+         * A playlist's picture from the gateway's PLAYLIST_PICTURE (an image id) and PICTURE_TYPE
+         * ("playlist" for its own, "cover" for an album's), on the same image server as the profiles'.
+         */
+        fun playlistPicture(p: JsonElement?): String? {
+            val hash = p["PLAYLIST_PICTURE"].str?.trim()?.takeIf { it.isNotEmpty() && it.all { c -> c.isLetterOrDigit() } } ?: return null
+            val type = p["PICTURE_TYPE"].str?.trim()?.takeIf { it.isNotEmpty() && it.all { c -> c.isLetter() } } ?: "playlist"
+            return "https://cdn-images.dzcdn.net/images/$type/$hash/500x500-000000-80-0-0.jpg"
+        }
 
         /** A profile picture's address from the gateway's USER_PICTURE (an image id); null without one. */
         fun picture(hash: String?): String? = hash?.trim()?.takeIf { it.isNotEmpty() && it.all { c -> c.isLetterOrDigit() } }

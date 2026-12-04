@@ -446,7 +446,7 @@ class SpotifyWebClient(private val host: Host) {
                 val uri = d["uri"].str ?: it["item"]["_uri"].str ?: continue
                 if (!uri.startsWith("spotify:playlist:")) continue
                 val owner = d["ownerV2"]["data"]["username"].str ?: d["ownerV2"]["data"]["uri"].str?.substringAfterLast(':') ?: d["owner"]["username"].str
-                out += PlaylistDto(uri.substringAfterLast(':'), d["name"].str ?: "", -1, owned = me == null || owner == null || owner == me)
+                out += PlaylistDto(uri.substringAfterLast(':'), d["name"].str ?: "", -1, owned = me == null || owner == null || owner == me, image = imageOf(d))
             }
             val total = lib["totalCount"].long?.toInt() ?: 0
             offset += 50
@@ -500,8 +500,12 @@ class SpotifyWebClient(private val host: Host) {
         val p = j["data"]["playlistV2"]
         val me = runCatching { profile().first }.getOrNull()
         val owner = p["ownerV2"]["data"]["username"].str ?: p["ownerV2"]["data"]["uri"].str?.substringAfterLast(':')
-        return PlaylistDto(id, p["name"].str ?: id, p["content"]["totalCount"].long?.toInt() ?: -1, owned = me != null && owner == me, description = p["description"].str ?: "")
+        return PlaylistDto(id, p["name"].str ?: id, p["content"]["totalCount"].long?.toInt() ?: -1, owned = me != null && owner == me, description = p["description"].str ?: "", image = imageOf(p))
     }
+
+    /** A playlist's picture as the player lists it: `images.items[].sources[]` (its own, or Spotify's mosaic). */
+    private fun imageOf(d: JsonElement?): String? =
+        pickImage(d["images"]["items"].arr.flatMap { it["sources"].arr }.map { it["url"].str to it["width"].long })
 
     fun playlistTracks(id: String): List<TrackDto> {
         val out = ArrayList<TrackDto>()
