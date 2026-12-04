@@ -2063,6 +2063,8 @@
     <string name="support_kofi_desc">Ponctuel · carte ou PayPal · sans compte</string>
     <string name="support_sponsors_desc">Mensuel ou ponctuel · avec un compte GitHub</string>
     <string name="stat_in_playlist">dans la playlist</string>
+    <string name="coverage_matched">%1$d %% trouvés · %2$d sur %3$d</string>
+    <string name="coverage_short">%1$d %% trouvés</string>
     <string name="stat_in_source">dans la source</string>
     <plurals name="stat_list_removals">
         <item quantity="one">%d retrait</item>

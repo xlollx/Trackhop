@@ -2127,6 +2127,8 @@
     <string name="support_kofi_desc">Разово · карта или PayPal · без аккаунта</string>
     <string name="support_sponsors_desc">Ежемесячно или разово · нужен аккаунт GitHub</string>
     <string name="stat_in_playlist">в плейлисте</string>
+    <string name="coverage_matched">Найдено %1$d%% · %2$d из %3$d</string>
+    <string name="coverage_short">Найдено %1$d%%</string>
     <string name="stat_in_source">в источнике</string>
     <plurals name="stat_list_removals">
         <item quantity="one">%d удаление</item>

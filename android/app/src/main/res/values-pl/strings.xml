@@ -2129,6 +2129,8 @@
     <string name="support_kofi_desc">Jednorazowo · karta lub PayPal · bez konta</string>
     <string name="support_sponsors_desc">Co miesiąc lub jednorazowo · z kontem GitHub</string>
     <string name="stat_in_playlist">w playliście</string>
+    <string name="coverage_matched">%1$d%% dopasowano · %2$d z %3$d</string>
+    <string name="coverage_short">%1$d%% dopasowano</string>
     <string name="stat_in_source">w źródle</string>
     <plurals name="stat_list_removals">
         <item quantity="one">%d usunięcie</item>

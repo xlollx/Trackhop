@@ -1445,7 +1445,7 @@ private fun JobCard(
     val marksBeside = small && wide && statsShown
     Card(
         // While running, a tap opens the live list of tracks processed so far.
-        Modifier.fillMaxWidth().testTag(JOB_CARD_TAG).animateContentSize().clickable(enabled = isRunning || group != null) {
+        Modifier.fillMaxWidth().classicLift(MaterialTheme.shapes.large).testTag(JOB_CARD_TAG).animateContentSize().clickable(enabled = isRunning || group != null) {
             if (group != null) onOpenGroup(group.group.id) else if (onLive != null) onLive() else liveOpen = true
         },
         shape = MaterialTheme.shapes.large,
@@ -1494,6 +1494,9 @@ private fun JobCard(
             val of = shown?.sourceCount?.takeIf { it > 0 }
             val restFraction = if (have != null && of != null) (have.toFloat() / of).coerceIn(0f, 1f) else null
             val count = have?.let { h -> if (of != null) "$h / $of" else "$h" }
+            // At rest the bar is coverage, not progress: said so ("81% matched · 938 of 1151").
+            val coveragePct = restFraction?.let { Math.round(it * 100) }
+            val coverage = if (have != null && of != null && coveragePct != null) stringResource(R.string.coverage_matched, coveragePct, have, of) else null
             val runFraction: Float? = if (run != null) group?.run?.fraction ?: pct?.let { it / 100f } else null
             val logo = when (size) { CardSize.LARGE -> 36.dp; CardSize.MEDIUM -> 34.dp; CardSize.SMALL -> 32.dp }
             val stateLine: @Composable (Modifier) -> Unit = { m ->
@@ -1511,12 +1514,12 @@ private fun JobCard(
                         // Vinyl: the sync is a record, its progress (or what the target holds) a ring on the edge.
                         deco == CardDeco.RECORD -> RecordDisc(
                             barColor, runFraction ?: restFraction, Modifier.padding(end = overhang, bottom = overhang),
-                            size = if (small) 40.dp else 52.dp, dim = run == SyncState.Run.PAUSED,
+                            size = if (small) 40.dp else 52.dp, dim = run == SyncState.Run.PAUSED, running = run != null, targets = group?.members?.drop(1)?.map { Providers.byId(it.playlist.provider) }.orEmpty(),
                             // The source's logo is the label; the target's on the corner (a multi sync: its first target).
                             source = src, target = dst,
                         )
                         // Classic: the colour fills the icon square.
-                        deco == CardDeco.TILE -> IconTile(job.color, dst, 30.dp, Modifier.padding(end = overhang, bottom = overhang), multi = group != null, source = src)
+                        deco == CardDeco.TILE -> IconTile(job.color, dst, 30.dp, Modifier.padding(end = overhang, bottom = overhang), multi = group != null, source = src, targets = group?.members?.drop(1)?.map { Providers.byId(it.playlist.provider) }.orEmpty())
                         // A multi sync: all its services (the source first), as many as the card's size has room for.
                         group != null -> GroupLogos(group.members, group.run, logo - 4.dp, max = if (large) 5 else GROUP_LOGOS_MAX, modifier = Modifier.padding(end = overhang, bottom = overhang))
                         // The source, its target on the corner.
@@ -1570,8 +1573,11 @@ private fun JobCard(
                     // A small card: a short bar with the count under it, then the run button and the menu.
                     Spacer(Modifier.width(10.dp))
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (deco != CardDeco.RECORD) (runFraction ?: restFraction)?.let { SyncBar(it, barColor, Modifier.width(56.dp), paused = run == SyncState.Run.PAUSED) }
-                        val c = if (run != null) pct?.let { "$it%" } else count
+                        if (deco != CardDeco.RECORD) {
+                            if (run != null) runFraction?.let { SyncBar(it, barColor, Modifier.width(56.dp), paused = run == SyncState.Run.PAUSED, moving = true) }
+                            else if (restFraction != null) CoverageMeter(restFraction, barColor, coverage ?: "", Modifier.width(56.dp))
+                        }
+                        val c = if (run != null) pct?.let { "$it%" } else coveragePct?.let { stringResource(R.string.coverage_short, it) } ?: count
                         if (c != null) Text(c, style = MaterialTheme.typography.labelSmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
                             modifier = if (onTracks != null && run == null) Modifier.clickable(onClick = onTracks) else Modifier)
                     }
@@ -1624,9 +1630,9 @@ private fun JobCard(
                     Spacer(Modifier.height(12.dp))
                     // As tall as a multi sync's target row, so the two cards keep one height.
                     Row(Modifier.height(24.dp), verticalAlignment = Alignment.CenterVertically) {
-                        SyncBar(restFraction, barColor, Modifier.weight(1f))
+                        CoverageMeter(restFraction, barColor, coverage ?: "", Modifier.weight(1f))
                         Spacer(Modifier.width(12.dp))
-                        Text(count ?: "", style = MaterialTheme.typography.bodySmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        Text(coverage ?: count ?: "", style = MaterialTheme.typography.bodySmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = if (onTracks != null) Modifier.clickable(onClick = onTracks) else Modifier)
                     }
                 }
@@ -1637,7 +1643,7 @@ private fun JobCard(
                         // Vinyl: no bar, so the count goes at the end of the state's line.
                         if (deco == CardDeco.RECORD && count != null && group == null) {
                             Spacer(Modifier.weight(1f))
-                            Text(count, style = MaterialTheme.typography.bodySmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            Text(coverage ?: count, style = MaterialTheme.typography.bodySmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = if (onTracks != null) Modifier.clickable(onClick = onTracks) else Modifier)
                         }
                     }
@@ -1936,7 +1942,7 @@ private fun JobTile(
     val moreLabel = stringResource(R.string.more_actions)
     Box {
         Card(
-            Modifier.fillMaxWidth().testTag(JOB_TILE_TAG)
+            Modifier.fillMaxWidth().classicLift(MaterialTheme.shapes.large).testTag(JOB_TILE_TAG)
                 // Held down: with a whole list a hold is the start of a drag (the menu opens if the tile is let go
                 // where it was); with a filter on nothing is dragged, and the hold opens the menu at once.
                 .then(
@@ -1972,9 +1978,9 @@ private fun JobTile(
                         if (report != null && !report.ok && report.netError == null) MaterialTheme.colorScheme.error else accent ?: MaterialTheme.colorScheme.primary,
                         if (isRunning) progress?.percent?.let { it / 100f }
                         else report?.takeIf { it.sourceCount > 0 }?.let { r -> ((r.targetCount + r.added - r.removed).coerceAtLeast(0).toFloat() / r.sourceCount).coerceIn(0f, 1f) },
-                        size = 34.dp, source = src, target = dst,
+                        size = 34.dp, source = src, target = dst, running = isRunning, targets = group?.members?.drop(1)?.map { Providers.byId(it.playlist.provider) }.orEmpty(),
                     )
-                    else if (deco == CardDeco.TILE) IconTile(job.color, dst, 30.dp, multi = group != null, source = src)
+                    else if (deco == CardDeco.TILE) IconTile(job.color, dst, 30.dp, multi = group != null, source = src, targets = group?.members?.drop(1)?.map { Providers.byId(it.playlist.provider) }.orEmpty())
                     else if (group != null) GroupLogos(group.members, group.run, if (group.members.size > 2) 24.dp else 28.dp, modifier = Modifier.height(30.dp))
                     else Box(Modifier.width(46.dp).height(30.dp)) {
                         ProviderBadge(src, 28.dp, accountRing(src?.id))
