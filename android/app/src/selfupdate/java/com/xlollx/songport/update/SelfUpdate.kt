@@ -10,8 +10,10 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
+import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
+import android.provider.Settings
 import androidx.core.content.IntentCompat
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.work.Constraints
@@ -22,6 +24,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.xlollx.songport.BuildConfig
+import com.xlollx.songport.Notifications
 import com.xlollx.songport.R
 import com.xlollx.songport.data.Diagnostics
 import com.xlollx.songport.sync.SyncState
@@ -84,7 +87,22 @@ object SelfUpdate {
             .putString("url", r.apkUrl).putString("sha", r.sha256).putString("page", r.pageUrl)
             .putLong("published", r.publishedAt).putLong("size", r.size)
         e.apply()
-        if (r != null && UpdateState.newer(r.versionName, BuildConfig.VERSION_NAME)) scheduleQuiet(ctx)
+        if (r != null && UpdateState.newer(r.versionName, BuildConfig.VERSION_NAME)) {
+            scheduleQuiet(ctx)
+            noticeMissingPermission(ctx, r)
+        }
+    }
+
+    /**
+     * The install by itself would go ahead but Android's "Install unknown apps" is off: the update notice
+     * (once per version) opens the update screen, which explains it, instead of the update never coming.
+     */
+    private fun noticeMissingPermission(ctx: Context, r: SelfUpdateRules.Release) {
+        if (!installPermissionMissing(ctx) || !AppUpdates.enabled(ctx) || BuildConfig.DEBUG) return
+        val p = prefs(ctx)
+        if (p.getString("perm_notified", null) == r.versionName) return
+        log(ctx, "${r.versionName}: not installed by itself, \"Install unknown apps\" is off for Trackhop")
+        if (Notifications.appUpdate(ctx, r.versionName, r.pageUrl)) p.edit().putString("perm_notified", r.versionName).apply()
     }
 
     /** The release found last, when it is newer than the running Trackhop. */
@@ -105,6 +123,16 @@ object SelfUpdate {
 
     /** "Install unknown apps" allowed for Trackhop. */
     fun canInstall(ctx: Context): Boolean = ctx.packageManager.canRequestPackageInstalls()
+
+    /** Settings: the install by itself is on and could go ahead, but Android's "Install unknown apps" is off for Trackhop. */
+    fun installPermissionMissing(ctx: Context): Boolean = !canInstall(ctx) && autoInstall(ctx) && installerAllowed(ctx)
+
+    /** Android's "Install unknown apps" screen for Trackhop. */
+    fun openInstallSetting(ctx: Context) {
+        runCatching {
+            ctx.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
 
     private fun installer(ctx: Context): String? = runCatching {
         if (Build.VERSION.SDK_INT >= 30) ctx.packageManager.getInstallSourceInfo(ctx.packageName).installingPackageName
