@@ -680,19 +680,20 @@ fun SettingsScreen(
                     }
                     // Without Android's "Install unknown apps" for Trackhop the install by itself cannot happen: say so, checked again on return.
                     if (auto && updates && updater == null) {
-                        var missing by remember { mutableStateOf(com.xlollx.songport.update.SelfUpdate.installPermissionMissing(ctx)) }
+                        var missing by remember { mutableStateOf(com.xlollx.songport.update.AppUpdates.installPermissionMissing(ctx)) }
                         val life = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
                         androidx.compose.runtime.DisposableEffect(life) {
                             val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
-                                if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) missing = com.xlollx.songport.update.SelfUpdate.installPermissionMissing(ctx)
+                                if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) missing = com.xlollx.songport.update.AppUpdates.installPermissionMissing(ctx)
                             }
                             life.addObserver(obs)
                             onDispose { life.removeObserver(obs) }
                         }
-                        if (missing) PrefBlock {
-                            Text(stringResource(R.string.self_update_permission), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            TextButton(onClick = { com.xlollx.songport.update.SelfUpdate.openInstallSetting(ctx) }, contentPadding = PaddingValues(horizontal = 0.dp)) {
-                                Text(stringResource(R.string.self_update_allow))
+                        val texts = remember { com.xlollx.songport.update.AppUpdates.installPermissionTexts(ctx) }
+                        if (missing && texts != null) PrefBlock {
+                            Text(texts.first, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            TextButton(onClick = { com.xlollx.songport.update.AppUpdates.openInstallSetting(ctx) }, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                                Text(texts.second)
                             }
                         }
                     }

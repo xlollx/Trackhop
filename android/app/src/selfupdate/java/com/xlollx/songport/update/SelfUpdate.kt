@@ -128,6 +128,9 @@ object SelfUpdate {
     fun installPermissionMissing(ctx: Context): Boolean = !canInstall(ctx) && autoInstall(ctx) && installerAllowed(ctx)
 
     /** Android's "Install unknown apps" screen for Trackhop. */
+    fun permissionTexts(ctx: Context): Pair<String, String> =
+        ctx.getString(com.xlollx.songport.R.string.self_update_permission) to ctx.getString(com.xlollx.songport.R.string.self_update_allow)
+
     fun openInstallSetting(ctx: Context) {
         runCatching {
             ctx.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

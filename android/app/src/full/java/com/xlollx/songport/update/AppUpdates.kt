@@ -30,6 +30,9 @@ object AppUpdates {
     fun autoInstallTexts(ctx: Context): Pair<String, String>? = SelfUpdate.settingTexts(ctx)
     fun autoInstall(ctx: Context): Boolean = SelfUpdate.autoInstall(ctx)
     fun setAutoInstall(ctx: Context, on: Boolean) = SelfUpdate.setAutoInstall(ctx, on)
+    fun installPermissionMissing(ctx: Context): Boolean = SelfUpdate.installPermissionMissing(ctx)
+    fun installPermissionTexts(ctx: Context): Pair<String, String>? = SelfUpdate.permissionTexts(ctx)
+    fun openInstallSetting(ctx: Context) = SelfUpdate.openInstallSetting(ctx)
 
     /** No store page to rate on (GitHub, F-Droid, Obtainium). */
     const val rateInStore = false

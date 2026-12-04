@@ -12,4 +12,5 @@ object SelfUpdate {
     fun setAutoInstall(ctx: Context, on: Boolean) = Unit
     fun installPermissionMissing(ctx: Context): Boolean = false
     fun openInstallSetting(ctx: Context) = Unit
+    fun permissionTexts(ctx: Context): Pair<String, String>? = null
 }

@@ -25,6 +25,9 @@ object AppUpdates {
     fun autoInstallTexts(ctx: Context): Pair<String, String>? = null
     fun autoInstall(ctx: Context): Boolean = false
     fun setAutoInstall(ctx: Context, on: Boolean) = Unit
+    fun installPermissionMissing(ctx: Context): Boolean = false
+    fun installPermissionTexts(ctx: Context): Pair<String, String>? = null
+    fun openInstallSetting(ctx: Context) = Unit
     fun setEnabled(ctx: Context, on: Boolean) = Unit
     fun handledElsewhere(ctx: Context): Boolean = true
     fun updatedBy(ctx: Context): String? = "AppGallery"
