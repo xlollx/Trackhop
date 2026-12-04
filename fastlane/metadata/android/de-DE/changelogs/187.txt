@@ -1,0 +1,1 @@
+Trackhop 2.3.1. Der Bildschirm „Neuigkeiten“ zeigt jetzt 2.3, mit neuem Look und Symbol, dazu kleine Korrekturen.

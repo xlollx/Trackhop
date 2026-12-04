@@ -70,6 +70,11 @@ import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -83,6 +88,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -132,6 +140,26 @@ object WhatsNew {
      */
     val releases: List<Release> by lazy {
         listOf(
+            // 2.3: five looks (Default, Classic, Satin, Vinyl, Walnut, light and dark), the new icon and opening, See
+            // matches, the whole library's stars, the Blacklist, more playlist covers, universal links, games,
+            // target chips with each service's own state, and self-update (only the GitHub build has it).
+            Release(
+                "2.3",
+                listOf(
+                    Item(Icons.Filled.Palette, JobColor.PURPLE, R.string.whats_new_23_looks_title, R.string.whats_new_23_looks_body),
+                    Item(Icons.Filled.Album, JobColor.RED, R.string.whats_new_23_icon_title, R.string.whats_new_23_icon_body),
+                    Item(Icons.Filled.Visibility, JobColor.BLUE, R.string.whats_new_23_matches_title, R.string.whats_new_23_matches_body),
+                    Item(Icons.Filled.Star, JobColor.YELLOW, R.string.whats_new_23_stars_title, R.string.whats_new_23_stars_body),
+                    Item(Icons.Filled.Block, JobColor.ORANGE, R.string.whats_new_23_blacklist_title, R.string.whats_new_23_blacklist_body),
+                    Item(Icons.Filled.Image, JobColor.PINK, R.string.whats_new_23_covers_title, R.string.whats_new_23_covers_body),
+                    Item(Icons.Filled.Link, JobColor.TEAL, R.string.whats_new_23_links_title, R.string.whats_new_23_links_body),
+                    Item(Icons.Filled.SportsEsports, JobColor.GREEN, R.string.whats_new_23_games_title, R.string.whats_new_23_games_body),
+                    Item(Icons.Filled.Sync, JobColor.BLUE, R.string.whats_new_23_chips_title, R.string.whats_new_23_chips_body),
+                    // Only where Trackhop installs its own updates: the GitHub build, not stores or F-Droid.
+                    Item(Icons.Filled.SystemUpdate, JobColor.YELLOW, R.string.whats_new_23_selfupdate_title, R.string.whats_new_23_selfupdate_body,
+                        shown = { c -> com.xlollx.songport.update.SelfUpdate.supported && com.xlollx.songport.update.AppUpdates.configurable && !com.xlollx.songport.update.AppUpdates.handledElsewhere(c) }),
+                ),
+            ),
             // 2.2: the service chooser, better matching (guests, versions, editions, Chinese scripts), reruns that skip
             // what did not change, a profile check for YouTube Music, Deezer family profiles (the web sign-in, so
             // not on Google Play), ListenBrainz as a target, Plex ratings and sonic playlists, home/away addresses,
@@ -397,7 +425,7 @@ object WhatsNew {
 }
 
 /**
- * The sheet: the brand's beam with the title, one row per highlight, "Got it" and a link to the
+ * The sheet: the graphite header with the title, one row per highlight, "Got it" and a link to the
  * full release notes. Scrolls when the text is large. [onClose] runs however it is closed (the
  * button, a swipe down, back, a tap outside), after the sheet has slid away.
  */
@@ -439,11 +467,14 @@ fun WhatsNewSheet(releases: List<WhatsNew.Release>, onClose: () -> Unit) {
     }
 }
 
-/** A compact header on the beam: the mark's tile, the title (a heading for TalkBack) and one line under it. */
+/**
+ * A compact header in the site's look: graphite with a faint vinyl (grooves around an off-centre point, as
+ * docs/assets/site.css draws it), the new mark's tile, the title (a heading for TalkBack) and one line under it.
+ */
 @Composable
 private fun WhatsNewHeader(version: String) {
     Box(
-        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).brandBeam(edgeY = 0.3f).padding(20.dp),
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(Color(0xFF17181B)).vinylGrooves().padding(20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             BrandTile(44.dp)
@@ -451,14 +482,27 @@ private fun WhatsNewHeader(version: String) {
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.whats_new_title, version),
-                    color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                    color = Color(0xFFF2F3F5), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
                     modifier = Modifier.semantics { heading() },
                 )
                 Spacer(Modifier.height(2.dp))
-                Text(stringResource(R.string.whats_new_subtitle), color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.whats_new_subtitle), color = Color(0xFFC3C7CD), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
+}
+
+/** Concentric grooves around a point near the top right, fading outwards, and a darker run-out around the middle. */
+private fun Modifier.vinylGrooves(): Modifier = drawBehind {
+    val c = Offset(size.width * 0.92f, size.height * 0.25f)
+    val reach = size.width * 0.55f
+    val gap = 7.dp.toPx()
+    var r = 30.dp.toPx()
+    while (r < reach) {
+        drawCircle(Color.White.copy(alpha = 0.06f * (1f - r / reach)), radius = r, center = c, style = Stroke(width = 1f))
+        r += gap
+    }
+    drawCircle(Color.White.copy(alpha = 0.05f), radius = 28.dp.toPx(), center = c, style = Stroke(width = 1f))
 }
 
 /** One highlight: its icon on a tile tinted in its colour, the title and the sentence. The icon is decoration. */
