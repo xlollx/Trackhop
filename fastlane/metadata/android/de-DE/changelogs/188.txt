@@ -1,1 +1,1 @@
-Trackhop 2.3.2. Korrekturen für nicht gefundene Titel bei Multi-Syncs, die jetzt die richtige Liste öffnen, und für die Lesbarkeit der Titel im Vinyl-Stil.
+Trackhop 2.3.2. Korrekturen für nicht gefundene Titel bei Multi-Syncs, die jetzt die richtige Liste öffnen, und für die Lesbarkeit der Titel in den dunklen Stilen.

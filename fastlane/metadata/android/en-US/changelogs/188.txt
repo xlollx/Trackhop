@@ -1,1 +1,1 @@
-Trackhop 2.3.2. Fixes for songs not found on multi-syncs, which now open the right list, and for readability of song titles in the Vinyl style.
+Trackhop 2.3.2. Fixes for songs not found on multi-syncs, which now open the right list, and for readability of song titles in the dark styles.
