@@ -15,7 +15,7 @@ import java.io.File
  */
 class CloneHeroProvider(override val slot: String = "") : MusicProvider {
     override val serviceId = SERVICE
-    override val displayName = "Clone Hero"
+    override val displayName = "Clone Hero / YARG"
     override val brandColor = 0xFFE8A317
     override val noteName = "provider_note_clonehero"
     override val category get() = ServiceCatalog.Category.GAMES

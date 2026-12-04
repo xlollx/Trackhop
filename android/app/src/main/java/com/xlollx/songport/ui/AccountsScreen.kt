@@ -1223,7 +1223,7 @@ private fun CloneHeroFolderSection() {
 
 /** The stations of the radio connectors as live_streams.sii for Euro Truck Simulator 2 and American Truck Simulator, into the games folder. */
 @Composable
-private fun TruckRadioSection() {
+internal fun TruckRadioSection() {
     val ctx = LocalContext.current
     val store = remember { com.xlollx.songport.data.Store.get(ctx) }
     var said by remember { mutableStateOf("") }
