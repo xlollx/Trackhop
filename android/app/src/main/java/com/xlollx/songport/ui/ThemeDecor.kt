@@ -235,7 +235,7 @@ fun Modifier.themeCard(shape: Shape, fill: Color? = null, woodEnds: Boolean = fa
             val wood = t.wood?.let { if (flat) null else ThemeTextures.wood(it, density, vertical = true) }
             val sheen = Brush.linearGradient(0f to Color.Transparent, 0.5f to t.sheen, 1f to Color.Transparent, start = Offset.Zero, end = Offset(size.width, size.height))
             val one = 1.dp.toPx()
-            val ends = 10.dp.toPx()
+            val ends = 6.dp.toPx()
             onDrawBehind {
                 clipPath(path) {
                     if (flat) drawRect(t.card) else drawRect(base)
@@ -247,9 +247,9 @@ fun Modifier.themeCard(shape: Shape, fill: Color? = null, woodEnds: Boolean = fa
                             if (wood != null) { translate(left = x) { drawRect(wood, size = Size(ends, size.height)) } }
                             else drawRect(t.wood.b, Offset(x, 0f), Size(ends, size.height))
                         }
-                        // The joint between the wood and the face.
-                        drawRect(t.wood.grainD, Offset(ends, 0f), Size(one, size.height))
-                        drawRect(t.wood.grainD, Offset(size.width - ends - one, 0f), Size(one, size.height))
+                        // The joint between the wood and the face: a fine shade, not a frame.
+                        drawRect(t.wood.grainD2, Offset(ends, 0f), Size(one, size.height))
+                        drawRect(t.wood.grainD2, Offset(size.width - ends - one, 0f), Size(one, size.height))
                     }
                     // The machined edge: a light line along the top, a shade along the bottom.
                     drawRect(t.rim, Offset(0f, 0f), Size(size.width, one))
@@ -423,6 +423,8 @@ fun StyleSwatch(spec: ThemeSpec, dark: Boolean, modifier: Modifier = Modifier) {
             drawCircle(if (i == 0) s.primary else s.tertiary, 2.dp.toPx(), Offset(pad + 5.dp.toPx(), y + cardH / 2))
         }
         drawRoundRect(t.action ?: Brush.linearGradient(listOf(s.primary, s.primary)), Offset(size.width * 0.45f, size.height - 6.dp.toPx()), Size(size.width * 0.45f, 3.dp.toPx()), CornerRadius(2.dp.toPx()))
+        // An edge, so a pale page stands off a pale dialog.
+        drawRoundRect(s.outline.copy(alpha = 0.6f), cornerRadius = CornerRadius(10.dp.toPx()), style = Stroke(1.dp.toPx()))
     }
 }
 
@@ -499,5 +501,19 @@ fun Modifier.groupedListRow(first: Boolean, last: Boolean, gap: Dp): Modifier {
             val rtl = layoutDirection == LayoutDirection.Rtl
             drawRect(line, Offset(if (rtl) 0f else x, -half), Size(size.width - x, maxOf(1f, 0.5.dp.toPx())))
         }
+    }
+}
+
+/**
+ * What sits on Walnut's wood (a bar's actions, its back arrow): the wood's light ink for the
+ * accent and the icons, so an orange "Edit" or a grey "?" does not sink into the brown. [ink]
+ * null: nothing changes.
+ */
+@Composable
+fun OnWoodColors(ink: Color?, content: @Composable () -> Unit) {
+    if (ink == null) return content()
+    val cs = MaterialTheme.colorScheme
+    MaterialTheme(colorScheme = cs.copy(primary = ink, onSurfaceVariant = ink, onSurface = ink)) {
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides ink, content = content)
     }
 }

@@ -407,7 +407,11 @@ private fun DiscoverTile(card: DiscoverCard, disabledWhy: String?, modifier: Mod
     val enabled = disabledWhy == null
     Card(
         onClick = onClick, modifier = modifier.themeCard(RoundedCornerShape(20.dp)), shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = themedContainer(MaterialTheme.colorScheme.surfaceContainer), disabledContainerColor = themedContainer(MaterialTheme.colorScheme.surfaceContainer)),
+        // Classic's tiles are white on its grey page; the text colour named, as the container may be clear.
+        colors = CardDefaults.cardColors(
+            containerColor = themedContainer(discoverTileColor()), disabledContainerColor = themedContainer(discoverTileColor()),
+            contentColor = MaterialTheme.colorScheme.onSurface, disabledContentColor = MaterialTheme.colorScheme.onSurface,
+        ),
     ) {
         Box(Modifier.fillMaxWidth()) {
             Column(Modifier.onSizeChanged { onMeasured(it.height) }.padding(14.dp).fillMaxWidth()) {
@@ -435,3 +439,7 @@ internal fun shareText(ctx: Context, text: String) {
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
     runCatching { ctx.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }
+
+/** A Discover tile's fill: the raised container, white on Classic's grey page (where the container is the page's grey). */
+@Composable
+private fun discoverTileColor(): Color = if (LocalThemeStyle.cardDeco == CardDeco.TILE) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainer

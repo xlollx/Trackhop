@@ -973,8 +973,8 @@ private fun RunAllRow(
     ) {
     Row(
         Modifier.fillMaxWidth().onSizeChanged { onPillHeight(it.height) }
-            // Pinned, it floats over the cards: no band behind it (the owner's choice, again on 11/11).
-            .then(if (pinned) Modifier.testTag(RUN_ALL_BAND_TAG) else Modifier)
+            // Pinned, it floats over the cards on a scrim of the page's colour, so no card's text shows through under it.
+            .then(if (pinned) Modifier.testTag(RUN_ALL_BAND_TAG).background(pinnedScrim()) else Modifier)
             .padding(end = if (trailing != null) 4.dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1100,6 +1100,8 @@ private fun JobMenuHost(
     group: GroupCard? = null,
     /** A multi sync's page: what its card's Preview opens (a group is previewed service by service there). */
     onOpenGroup: (String) -> Unit = {},
+    /** A small card, which has no run button of its own (the previews' compact row): Run now first in its menu. */
+    onRun: (() -> Unit)? = null,
     content: @Composable (List<MenuAction>) -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -1169,6 +1171,7 @@ private fun JobMenuHost(
             LocalSyncSelect.current?.takeIf { !onServer && sharedGroup == null }?.let { sel ->
                 MenuAction(stringResource(R.string.files_select), { sel(job) }, icon = Icons.Outlined.CheckCircle, subtitle = stringResource(R.string.bulk_select_hint), highlighted = true)
             },
+            onRun?.let { MenuAction(stringResource(R.string.run_now), it, icon = Icons.Outlined.PlayCircle) },
             if (job.aiPrompt != null) MenuAction(stringResource(R.string.ai_extend), { extendOpen = true }, icon = Icons.Outlined.AutoAwesome) else null,
             // A multi sync: its page, never the preview of one of its syncs alone (whose Run would run that one only).
             // Not while it runs, as on its page: its syncs are at work.
@@ -1322,7 +1325,7 @@ private fun JobCard(
     onLive: (() -> Unit)? = null,
     /** A multi sync: the card stands for the group, with its name, all its services and their state; a tap opens its page. */
     group: GroupCard? = null, onOpenGroup: (String) -> Unit = {},
-) = JobMenuHost(job, data, onEdit, onPreview, onDelete, onToggleEnabled, onMove, group, onOpenGroup) { menu ->
+) = JobMenuHost(job, data, onEdit, onPreview, onDelete, onToggleEnabled, onMove, group, onOpenGroup, onRun = if (size == CardSize.SMALL) ({ onRun(job) }) else null) { menu ->
     val ctx = LocalContext.current
     val isRunning = run != null
     val large = size == CardSize.LARGE
@@ -1377,7 +1380,7 @@ private fun JobCard(
         val ink = jobInk(job.color)
         val accentStyle = CardAccent.resolve(job.accentStyle, Store.get(ctx).state.collectAsState().value.settings.cardAccent)
         // Walnut's wood ends take 10dp on each side.
-        val side = (if (large) 20.dp else 16.dp) + (if (LocalThemeStyle.cardDeco == CardDeco.WOOD) 8.dp else 0.dp)
+        val side = (if (large) 20.dp else 16.dp) + (if (LocalThemeStyle.cardDeco == CardDeco.WOOD) 4.dp else 0.dp)
         // On a low window (a phone on its side) a small card keeps the tighter spacing, so two still fit one above the other.
         val low = LocalWindowLayout.current.short
         val vertical = when (size) { CardSize.LARGE -> 20.dp; CardSize.MEDIUM -> 16.dp; CardSize.SMALL -> if (low) 12.dp else 14.dp }
@@ -1448,8 +1451,15 @@ private fun JobCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // Walnut: the sync's colour is a lit pilot lamp before its name.
                         if (deco == CardDeco.WOOD && accent != null) { PilotLamp(accent); Spacer(Modifier.width(6.dp)) }
+                        // Default: a dot in the sync's colour before its name.
+                        if (deco == CardDeco.TINT && accent != null) { Box(Modifier.size(8.dp).clip(CircleShape).background(accent)); Spacer(Modifier.width(8.dp)) }
                         JobMarks(job, ink, shared = group == null)
-                        Text(title, style = if (large) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium, maxLines = 1, modifier = Modifier.cardMarquee())
+                        val nameStyle = when {
+                            deco == CardDeco.TILE -> MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 22.sp)
+                            small -> MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, lineHeight = 20.sp)
+                            else -> MaterialTheme.typography.titleMedium
+                        }
+                        Text(title, style = nameStyle, maxLines = 1, modifier = Modifier.cardMarquee())
                     }
                     // A small card: the state right under the name, as one line.
                     if (small && !statusOnLogos) stateLine(Modifier)
@@ -1475,13 +1485,13 @@ private fun JobCard(
                     // A small card: a short bar with the count under it, then the run button and the menu.
                     Spacer(Modifier.width(10.dp))
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (deco != CardDeco.RECORD) (runFraction ?: restFraction)?.let { SyncBar(it, barColor, Modifier.width(64.dp), paused = run == SyncState.Run.PAUSED) }
+                        if (deco != CardDeco.RECORD) (runFraction ?: restFraction)?.let { SyncBar(it, barColor, Modifier.width(56.dp), paused = run == SyncState.Run.PAUSED) }
                         val c = if (run != null) pct?.let { "$it%" } else count
                         if (c != null) Text(c, style = MaterialTheme.typography.labelSmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
                             modifier = if (onTracks != null && run == null) Modifier.clickable(onClick = onTracks) else Modifier)
                     }
                     Spacer(Modifier.width(4.dp))
-                    SmallRunButton(isRunning, controls, ink) { haptic(); onRun(job) }
+                    if (!statusOnLogos) StatusMark(status, stateInk, chevron = deco == CardDeco.TILE)
                     OverflowMenu(menu, enabled = !isRunning, container = jobMenuContainer(job.color), iconTint = ink ?: MaterialTheme.colorScheme.onSurfaceVariant, title = title)
                 } else if (!statusOnLogos) {
                     // The state's mark on the card's end (Classic: the row's chevron); a mark that acts is a button.
@@ -1554,8 +1564,7 @@ private fun JobCard(
                     val history = groupRuns ?: data.reports.filter { it.jobId == job.id && !it.partial }.sortedBy { it.startedEpoch }.takeLast(10)
                     if (history.size >= 2) {
                         Spacer(Modifier.height(12.dp))
-                        RunHistory(history, RunHistoryStyle.of(data.settings.runHistoryStyle), barColor,
-                            pluralStringResource(R.plurals.stat_history, history.size, history.size, history.count { !it.ok }))
+                        HistoryStrip(history, barColor, pluralStringResource(R.plurals.stat_history, history.size, history.size, history.count { !it.ok }), square = deco == CardDeco.TILE || deco == CardDeco.WOOD)
                     }
                 } else if (report != null && !statsShown) {
                     // Without the figures (the new look off, or a run that failed): the run in a sentence.
@@ -1670,7 +1679,7 @@ private fun RunFigures(
     @Composable
     fun Figure(value: String, label: String, tint: Color, onClick: (() -> Unit)?) {
         Row(
-            Modifier.clip(RoundedCornerShape(8.dp)).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(horizontal = 4.dp, vertical = 2.dp),
+            Modifier.clip(RoundedCornerShape(8.dp)).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(horizontal = 3.dp, vertical = 2.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
             Text(value, style = MaterialTheme.typography.titleSmall.merge(TabularNumbers), color = tint)
@@ -1679,7 +1688,7 @@ private fun RunFigures(
         }
     }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         Figure(if (r.added > 0) "+${r.added}" else "0", stringResource(R.string.stat_added), ink ?: MaterialTheme.colorScheme.primary, onAdded.takeIf { r.added > 0 })
         Figure(if (r.removed > 0) "−${r.removed}" else "0", stringResource(R.string.stat_removed), muted, onRemoved.takeIf { r.removed > 0 })
         Figure("${r.unmatched.size}", stringResource(R.string.stat_not_found), if (r.unmatched.isNotEmpty()) MaterialTheme.colorScheme.error else muted, onNotFound.takeIf { r.unmatched.isNotEmpty() })
@@ -3849,5 +3858,31 @@ private fun EmptySyncs(ctx: android.content.Context, onIdea: (Idea) -> Unit, onT
             stringResource(R.string.empty_syncs_cta_accounts), onGoToAccounts,
             secondaryLabel = stringResource(R.string.tour_offer), onSecondary = onTour,
         )
+    }
+}
+
+/** The pinned Sync-all row's scrim: the page's colour, fading out at its lower edge. */
+@Composable
+private fun pinnedScrim(): Brush {
+    val page = LocalThemeLook.current.tokens.pageTop?.takeIf { LocalThemeLook.current.material != Material.NONE } ?: MaterialTheme.colorScheme.background
+    return Brush.verticalGradient(0f to page, 0.75f to page.copy(alpha = 0.94f), 1f to page.copy(alpha = 0f))
+}
+
+/** A large card's last runs as the previews draw them: a label, then ten equal blocks (a failed run red, the rest still to come). */
+@Composable
+private fun HistoryStrip(history: List<SyncReport>, color: Color, label: String, square: Boolean) {
+    val runs = history.takeLast(10)
+    val shape = RoundedCornerShape(if (square) 2.dp else 4.dp)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.semantics(mergeDescendants = true) {}) {
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            for (i in 0 until 10) {
+                val r = runs.getOrNull(i)
+                Box(
+                    Modifier.weight(1f).height(if (square) 12.dp else 16.dp).clip(shape)
+                        .background(when { r == null -> MaterialTheme.colorScheme.surfaceContainerHighest; r.ok -> color.copy(alpha = 0.85f); else -> MaterialTheme.colorScheme.error }),
+                )
+            }
+        }
     }
 }

@@ -222,7 +222,7 @@ object ThemeStyle {
             ),
             Tokens(
                 cardTop = Color(0xFF2E3136), card = Color(0xFF26292D), rule = AccentRule(0.75f, 0.55f, 0.62f, true), fillTint = 0.16f,
-                switchTrack = Color(0xFF0C0D0F), switchThumb = Color(0xFFBCC1C8),
+                switchTrack = Color(0xFFA9C5F5), switchThumb = Color(0xFF1A1C20),
                 action = Brush.linearGradient(listOf(Color(0xFF3466B5), Color(0xFF202542), Color(0xFFA82C46))), onAction = Color.White,
                 knob = Brush.verticalGradient(listOf(Color(0xFFF4F5F7), Color(0xFFBCC1C8))), onKnob = Color(0xFF1A1C20),
                 lineHi = Color.White.copy(alpha = 0.045f), lineLo = Color.Black.copy(alpha = 0.22f), lineLo2 = Color.Black.copy(alpha = 0.14f),
@@ -296,8 +296,6 @@ private fun typography(base: Typography, titleSize: Int, serif: Boolean = false)
         headlineLarge = base.headlineLarge.copy(fontSize = titleSize.sp, lineHeight = (titleSize + 6).sp, fontWeight = if (serif) FontWeight.SemiBold else FontWeight.Bold).f(),
         headlineMedium = base.headlineMedium.f(),
         headlineSmall = base.headlineSmall.f(),
-        titleLarge = base.titleLarge.f(),
-        titleMedium = base.titleMedium.f(),
     )
 }
 

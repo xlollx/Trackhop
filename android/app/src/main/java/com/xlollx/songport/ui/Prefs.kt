@@ -109,7 +109,11 @@ fun PrefSection(
         Card(
             Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = if (!look.isDefault) themedContainer(base) else color?.let { lerp(base, it, if (dark) 0.10f else 0.05f) } ?: base),
+            // The text colour named: a clear container has no colour of its own to take it from.
+            colors = CardDefaults.cardColors(
+                containerColor = if (!look.isDefault) themedContainer(base) else color?.let { lerp(base, it, if (dark) 0.10f else 0.05f) } ?: base,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ),
             // No shadow under a clear card (the style's material): it would show through as a dark frame.
             elevation = CardDefaults.cardElevation(defaultElevation = if (dark || look.spec.material != Material.NONE) 0.dp else 1.dp),
         ) {

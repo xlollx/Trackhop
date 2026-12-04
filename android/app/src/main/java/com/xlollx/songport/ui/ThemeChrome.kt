@@ -92,7 +92,14 @@ fun ThemedTabBar(
         Row(
             Modifier.fillMaxWidth().height(64.dp).shadow(10.dp, shape, ambientColor = Color.Black.copy(alpha = 0.25f), spotColor = Color.Black.copy(alpha = 0.25f))
                 .clip(shape)
-                .then(if (wood != null) Modifier.background(wood) else Modifier.hazeEffect(state = haze, style = HazeMaterials.thin(MaterialTheme.colorScheme.surfaceContainerLow)))
+                // Wood, the style's material (opaque: the buttons' colours and shadows do not blur through it), or glass.
+                .then(
+                    when {
+                        wood != null -> Modifier.background(wood)
+                        look.spec.material != Material.NONE -> Modifier.themeCard(shape)
+                        else -> Modifier.hazeEffect(state = haze, style = HazeMaterials.thin(MaterialTheme.colorScheme.surfaceContainerLow))
+                    },
+                )
                 .border(Dp.Hairline, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape)
                 .selectableGroup()
                 .padding(6.dp),
@@ -210,8 +217,8 @@ fun ThemedTopAppBar(
     androidx.compose.material3.TopAppBar(
         title = { androidx.compose.material3.ProvideTextStyle(MaterialTheme.typography.headlineSmall) { title() } },
         modifier = if (wood != null) modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)).background(wood) else modifier,
-        navigationIcon = navigationIcon,
-        actions = actions,
+        navigationIcon = { OnWoodColors(ink.takeIf { wood != null }) { navigationIcon() } },
+        actions = { OnWoodColors(ink.takeIf { wood != null }) { androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) { actions() } } },
         windowInsets = windowInsets,
         colors = if (wood != null && ink != null) androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
             containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent,
@@ -249,7 +256,12 @@ fun StyleConfirmDialog(spec: ThemeSpec, onDismiss: () -> Unit, onApply: (app: Bo
                 androidx.compose.material3.Text(stringResource(if (default) com.xlollx.songport.R.string.style_confirm_default_text else com.xlollx.songport.R.string.style_confirm_text))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for ((label, state) in listOf(com.xlollx.songport.R.string.style_scope_app to app, com.xlollx.songport.R.string.style_scope_widgets to widgets)) androidx.compose.material3.FilterChip(
-                        selected = state.value, onClick = { state.value = !state.value }, shape = CircleShape, colors = themedChipColors(),
+                        selected = state.value, onClick = { state.value = !state.value }, shape = CircleShape,
+                        // Filled when ticked in every style (Default's tonal chip read as unticked here).
+                        colors = if (LocalThemeLook.current.isDefault) androidx.compose.material3.FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
+                        ) else themedChipColors(),
                         label = { androidx.compose.material3.Text(stringResource(label)) },
                         leadingIcon = if (state.value) ({ Icon(androidx.compose.material.icons.Icons.Filled.Check, null, Modifier.size(18.dp)) }) else null,
                     )

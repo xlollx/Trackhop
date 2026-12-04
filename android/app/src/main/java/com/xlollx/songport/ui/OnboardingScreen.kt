@@ -108,7 +108,7 @@ fun OnboardingScreen(onDone: () -> Unit, onTour: () -> Unit = onDone, onConnect:
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.weight(1f)) {
-                    if (!last) TextButton(onClick = onDone, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.onboarding_skip)) }
+                    if (!last) TextButton(onClick = onDone, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.onboarding_skip), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     // The end of the welcome offers the guided first sync, once; Start goes straight in.
                     else TextButton(onClick = onTour, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.tour_offer)) }
                 }
@@ -228,11 +228,20 @@ private fun StepsPage() {
 private fun StylePage() {
     val store = com.xlollx.songport.data.Store.get(LocalContext.current)
     val settings = store.state.collectAsState().value.settings
-    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())) {
-        Column(readable().padding(horizontal = 20.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.onboarding_style_title), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
-            Text(stringResource(R.string.onboarding_style_text), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(4.dp))
+    // Walnut: the title on the wood band, as every page's header (and under the status bar's light icons).
+    val wood = themeWoodBrush()
+    val ink = onWood()
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Column(
+            Modifier.fillMaxWidth()
+                .then(if (wood != null) Modifier.clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)).background(wood) else Modifier)
+                .statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = if (wood != null) 20.dp else 0.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(stringResource(R.string.onboarding_style_title), style = MaterialTheme.typography.headlineLarge, color = ink ?: MaterialTheme.colorScheme.onSurface, modifier = Modifier.semantics { heading() })
+            Text(stringResource(R.string.onboarding_style_text), style = MaterialTheme.typography.bodyLarge, color = LocalThemeLook.current.tokens.wood?.on2?.takeIf { ink != null } ?: MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Column(readable().padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             StyleChoiceList(settings.themeStyle, onSelect = { k -> store.updateSettings { it.copy(themeStyle = k) } })
             val mode = ThemeMode.of(settings.themeMode)
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
