@@ -11,6 +11,7 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
+import com.xlollx.songport.platform.env
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.ui.JOB_TILE_TAG
@@ -140,6 +141,26 @@ class ReorderFlowTest : FlowTest() {
         waitFor("job-1 fourth") { order().indexOf("job-1") == 3 }
         assertEquals(listOf("job-2", "job-3", "job-4", "job-1", "job-5", "job-6"), order())
         waitFor("tile 1 where tile 4 was") { tileAt(1).let { kotlin.math.abs(it.x - four.x) < 2f && kotlin.math.abs(it.y - four.y) < 2f } }
+    }
+
+    /** With a multi sync first in the list (its syncs stored ahead, hidden behind its one tile), a tile lands where it is let go, not last. */
+    @Test
+    fun aTileDroppedBesideAMultiSyncLandsThere() {
+        seed()
+        com.xlollx.songport.shared.Nway.create(app.env, "Trip mix", listOf(
+            PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip") to true,
+            PlaylistRef("deezer", FakeWorld.DEEZER_WORKOUT, "Workout") to false,
+        ))
+        store.update { d -> d.copy(jobs = d.jobs.filterNot { it.id.startsWith("job-") } + d.jobs.filter { it.id.startsWith("job-") }) }
+        store.updateSettings { it.copy(minimalSyncs = true) }
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText("Sync number 4")
+        waitFor("tiles two to a row") { runCatching { tileAt(2).y == tileAt(3).y && tileAt(1).y < tileAt(2).y }.getOrDefault(false) }
+        val one = tileAt(1); val four = tileAt(4)
+        // Tile 4 to tile 1's place: across, then up.
+        dragTile(4, listOf(Offset(one.x - four.x, 0f), Offset(0f, one.y - four.y)))
+        waitFor("job-4 before job-1") { order().filter { it.startsWith("job-") }.first() == "job-4" }
+        assertEquals(listOf("job-4", "job-1", "job-2", "job-3", "job-5", "job-6"), order().filter { it.startsWith("job-") })
     }
 
     @Test

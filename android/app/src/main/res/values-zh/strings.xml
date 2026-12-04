@@ -2019,6 +2019,8 @@
     <string name="support_kofi_desc">一次性 · 银行卡或 PayPal · 无需账号</string>
     <string name="support_sponsors_desc">按月或一次性 · 需要 GitHub 账号</string>
     <string name="stat_in_playlist">歌单内</string>
+    <string name="coverage_matched">已匹配 %1$d%% · %3$d 首中的 %2$d 首</string>
+    <string name="coverage_short">已匹配 %1$d%%</string>
     <string name="stat_in_source">来源中</string>
     <plurals name="stat_list_removals">
         <item quantity="other">%d 次移除</item>

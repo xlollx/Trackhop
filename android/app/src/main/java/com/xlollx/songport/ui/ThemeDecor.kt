@@ -3,8 +3,13 @@ package com.xlollx.songport.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.border
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.SwitchDefaults
@@ -42,6 +47,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -158,7 +165,7 @@ internal object ThemeTextures {
 
     private fun paintVinyl(w: Int, h: Int, density: Float, dark: Boolean): android.graphics.Bitmap {
         val px = IntArray(w * h)
-        val cx = w.toFloat(); val cy = 120f * density
+        val cx = w.toFloat(); val cy = maxOf(480f * density, h * 0.6f)
         val r0 = 110f * density; val r1 = 300f * density; val r2 = 560f * density
         val period = 7f * density; val line = maxOf(1f, density)
         val groove = if (dark) 0.035f else 0.05f
@@ -225,10 +232,11 @@ internal object ThemeTextures {
 /**
  * The page behind a screen in the current style: brushed aluminium, a record's grooves or the
  * champagne face; nothing for the flat styles (and with "Material texture" off), whose page is
- * the scheme's background. Drawn once per size.
+ * the scheme's background. Drawn once per size. [sub]: a page opened from a tab, where the record
+ * is faint so it stays out of the way of its buttons and headings.
  */
 @Composable
-fun Modifier.themePage(): Modifier {
+fun Modifier.themePage(sub: Boolean = false): Modifier {
     val look = LocalThemeLook.current
     val bg = MaterialTheme.colorScheme.background
     val t = look.tokens
@@ -249,7 +257,7 @@ fun Modifier.themePage(): Modifier {
                 }
             }
         })
-        Material.VINYL -> this.then(remember(look, bg) {
+        Material.VINYL -> this.then(remember(look, bg, sub) {
             Modifier.drawWithCache {
                 val w = (size.width / 2).toInt().coerceAtLeast(1)
                 val h = (size.height / 2).toInt().coerceAtLeast(1)
@@ -257,7 +265,7 @@ fun Modifier.themePage(): Modifier {
                 val dst = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1))
                 onDrawBehind {
                     drawRect(bg)
-                    drawImage(img, dstSize = dst, filterQuality = FilterQuality.Low)
+                    drawImage(img, dstSize = dst, filterQuality = FilterQuality.Low, alpha = if (sub) 0.18f else 1f)
                 }
             }
         })
@@ -370,22 +378,30 @@ fun themeKnob(): Pair<Brush, Color>? {
 @Composable
 fun RecordDisc(
     label: Color, progress: Float?, modifier: Modifier = Modifier, size: Dp = 52.dp, dim: Boolean = false,
+    /** At work: the ring is the run's progress, solid, with a light going round it; at rest it is the coverage, in ticks. */
+    running: Boolean = false,
+    /** A multi sync's targets: a stack on the lower edge in place of the one [target]. */
+    targets: List<com.xlollx.songport.providers.MusicProvider?> = emptyList(),
     /** The source service: its logo is the record's printed label; [target]'s logo sits on the corner, as on the other styles. */
     source: com.xlollx.songport.providers.MusicProvider? = null, target: com.xlollx.songport.providers.MusicProvider? = null,
 ) {
-    if (source == null && target == null) return RecordDiscOnly(label, progress, modifier, size, dim)
+    if (source == null && target == null && targets.size < 2) return RecordDiscOnly(label, progress, modifier, size, dim, running = running)
     androidx.compose.foundation.layout.Box(modifier.size(size + 4.dp)) {
-        RecordDiscOnly(label, progress, Modifier, size, dim, logoLabel = source != null)
+        RecordDiscOnly(label, progress, Modifier, size, dim, logoLabel = source != null, running = running)
         if (source != null) androidx.compose.foundation.layout.Box(Modifier.size(size).wrapContentSize(androidx.compose.ui.Alignment.Center)) { ServiceLogo(source, size * 0.42f) }
-        if (target != null) androidx.compose.foundation.layout.Box(Modifier.align(androidx.compose.ui.Alignment.BottomEnd).border(2.dp, MaterialTheme.colorScheme.surface, androidx.compose.foundation.shape.CircleShape)) {
+        if (targets.size > 1) TargetStack(targets, size * 0.32f, Modifier.align(androidx.compose.ui.Alignment.BottomStart).padding(start = size * 0.3f))
+        else if (target != null) androidx.compose.foundation.layout.Box(Modifier.align(androidx.compose.ui.Alignment.BottomEnd).border(2.dp, MaterialTheme.colorScheme.surface, androidx.compose.foundation.shape.CircleShape)) {
             ServiceLogo(target, size * 0.36f)
         }
     }
 }
 
 @Composable
-private fun RecordDiscOnly(label: Color, progress: Float?, modifier: Modifier, size: Dp, dim: Boolean, logoLabel: Boolean = false) {
+private fun RecordDiscOnly(label: Color, progress: Float?, modifier: Modifier, size: Dp, dim: Boolean, logoLabel: Boolean = false, running: Boolean = false) {
     val t = LocalThemeLook.current.tokens
+    val turn = if (running && richMotion()) androidx.compose.animation.core.rememberInfiniteTransition(label = "disc").animateFloat(
+        0f, 360f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1600, easing = androidx.compose.animation.core.LinearEasing)), label = "turn",
+    ) else null
     val dark = LocalAppDark.current
     val track = MaterialTheme.colorScheme.outlineVariant
     Canvas(modifier.size(size)) {
@@ -415,7 +431,16 @@ private fun RecordDiscOnly(label: Color, progress: Float?, modifier: Modifier, s
         val rr = r - ring / 2
         drawCircle(track.copy(alpha = 0.5f), rr, c, style = Stroke(ring))
         val p = (progress ?: 1f).coerceIn(0f, 1f)
-        if (p > 0f) drawArc(if (dim) label.copy(alpha = 0.45f) else label, -90f, 360f * p, false, Offset(c.x - rr, c.y - rr), Size(rr * 2, rr * 2), style = Stroke(ring, cap = StrokeCap.Round))
+        val ink = if (dim) label.copy(alpha = 0.45f) else label
+        val box = Offset(c.x - rr, c.y - rr) to Size(rr * 2, rr * 2)
+        if (running) {
+            if (p > 0f) drawArc(ink, -90f, 360f * p, false, box.first, box.second, style = Stroke(ring, cap = StrokeCap.Round))
+            turn?.let { a -> drawArc(Color.White.copy(alpha = 0.7f), a.value - 90f, 28f, false, box.first, box.second, style = Stroke(ring, cap = StrokeCap.Round)) }
+        } else if (p > 0f) {
+            // At rest: a static meter in ticks, unlike a run's solid ring.
+            val dash = (2 * Math.PI.toFloat() * rr) / 48f
+            drawArc(ink, -90f, 360f * p, false, box.first, box.second, style = Stroke(ring, cap = StrokeCap.Butt, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(dash * 0.62f, dash * 0.38f))))
+        }
     }
 }
 
@@ -436,7 +461,7 @@ fun PilotLamp(color: Color, modifier: Modifier = Modifier) {
 @Composable
 internal fun ThemedProgress(progress: () -> Float, color: Color, modifier: Modifier = Modifier): Boolean {
     if (LocalThemeLook.current.spec.progress == ProgressStyle.WAVE) return false
-    SyncBar(progress(), color, modifier)
+    SyncBar(progress(), color, modifier, moving = true)
     return true
 }
 
@@ -446,7 +471,11 @@ internal fun ThemedProgress(progress: () -> Float, color: Color, modifier: Modif
  * orange needle). [paused]: the fill greyed. Read out as progress.
  */
 @Composable
-fun SyncBar(fraction: Float, color: Color, modifier: Modifier = Modifier, paused: Boolean = false) {
+fun SyncBar(fraction: Float, color: Color, modifier: Modifier = Modifier, paused: Boolean = false, moving: Boolean = false) {
+    // At work: stripes run along the filled part, so a run never reads as a meter at rest.
+    val phase = if (moving && !paused && richMotion()) androidx.compose.animation.core.rememberInfiniteTransition(label = "bar").animateFloat(
+        0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.LinearEasing)), label = "stripes",
+    ) else null
     val look = LocalThemeLook.current
     val t = look.tokens
     val style = look.spec.progress
@@ -484,6 +513,40 @@ fun SyncBar(fraction: Float, color: Color, modifier: Modifier = Modifier, paused
                 drawRoundRect(track, cornerRadius = r)
                 if (fw > 0f) drawRoundRect(fill, topLeft = Offset(if (rtl) w - fw else 0f, 0f), size = Size(fw, size.height), cornerRadius = r)
             }
+        }
+        if (phase != null && fw > 0f) {
+            val gap = 10.dp.toPx()
+            val left = if (rtl) w - fw else 0f
+            clipRect(left, 0f, left + fw, size.height) {
+                var sx = left - gap + phase.value * gap * (if (rtl) -1 else 1)
+                while (sx < left + fw + gap) {
+                    drawLine(Color.White.copy(alpha = 0.35f), Offset(sx, size.height), Offset(sx + size.height, 0f), gap * 0.4f)
+                    sx += gap
+                }
+            }
+        }
+    }
+}
+
+/**
+ * What the target holds of the source, at rest: a static meter in segments (no rounded fill, no
+ * motion), the matched part in the sync's colour, so it never reads as a run. Named by [label].
+ */
+@Composable
+fun CoverageMeter(fraction: Float, color: Color, label: String, modifier: Modifier = Modifier) {
+    val track = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
+    val p = fraction.coerceIn(0f, 1f)
+    Canvas(modifier.height(6.dp).semantics { contentDescription = label }) {
+        val gap = 2.dp.toPx()
+        val n = ((size.width + gap) / (6.dp.toPx() + gap)).toInt().coerceIn(4, 40)
+        val seg = (size.width - gap * (n - 1)) / n
+        val filled = p * n
+        for (i in 0 until n) {
+            val x = if (rtl) size.width - (i + 1) * seg - i * gap else i * (seg + gap)
+            drawRect(track, Offset(x, 0f), Size(seg, size.height))
+            val part = (filled - i).coerceIn(0f, 1f)
+            if (part > 0f) drawRect(color, Offset(if (rtl) x + seg * (1 - part) else x, 0f), Size(seg * part, size.height))
         }
     }
 }
@@ -524,6 +587,41 @@ fun Modifier.syncSurface(color: String?, plate: Boolean = false): Modifier {
 }
 
 /**
+ * A multi sync's targets on the corner of its record or square: up to three logos overlapping,
+ * then "+N", so it never reads as a sync to one service.
+ */
+@Composable
+fun TargetStack(targets: List<com.xlollx.songport.providers.MusicProvider?>, logo: Dp, modifier: Modifier = Modifier) {
+    val ring = MaterialTheme.colorScheme.surface
+    androidx.compose.foundation.layout.Row(modifier, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        targets.take(3).forEachIndexed { i, p ->
+            androidx.compose.foundation.layout.Box(
+                (if (i > 0) Modifier.offset(x = -logo * 0.35f * i) else Modifier).border(1.5.dp, ring, androidx.compose.foundation.shape.CircleShape),
+            ) { ServiceLogo(p, logo) }
+        }
+        if (targets.size > 3) androidx.compose.foundation.layout.Box(
+            Modifier.offset(x = -logo * 0.35f * 3).size(logo).background(MaterialTheme.colorScheme.secondaryContainer, androidx.compose.foundation.shape.CircleShape)
+                .border(1.5.dp, ring, androidx.compose.foundation.shape.CircleShape),
+            contentAlignment = androidx.compose.ui.Alignment.Center,
+        ) {
+            androidx.compose.material3.Text("+${targets.size - 3}", color = MaterialTheme.colorScheme.onSecondaryContainer,
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = (logo.value * 0.42f).sp), maxLines = 1)
+        }
+    }
+}
+
+/**
+ * Classic's sync cards and tiles off its grey page: in light a soft, low shadow (as iOS lifts a
+ * grouped card), in dark a faint lighter edge instead. Nothing for the other styles.
+ */
+@Composable
+fun Modifier.classicLift(shape: Shape): Modifier {
+    if (LocalThemeLook.current.spec.cardDeco != CardDeco.TILE) return this
+    return if (LocalAppDark.current) this.border(Dp.Hairline, Color.White.copy(alpha = 0.12f), shape)
+    else this.shadow(4.dp, shape, clip = false, ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.14f))
+}
+
+/**
  * Classic's icon square: the sync's colour (a badge tone that keeps a white glyph at 3.2:1, the
  * primary for a sync with none) with the target service's logo on its corner.
  */
@@ -532,6 +630,8 @@ fun IconTile(
     color: String?, target: com.xlollx.songport.providers.MusicProvider?, size: Dp, modifier: Modifier = Modifier, multi: Boolean = false,
     /** The source service: its own logo inside the square (a glyph without one). */
     source: com.xlollx.songport.providers.MusicProvider? = null,
+    /** A multi sync's targets: a stack on the lower edge in place of the one [target]. */
+    targets: List<com.xlollx.songport.providers.MusicProvider?> = emptyList(),
 ) {
     val rule = LocalThemeLook.current.tokens.rule
     val base = jobBaseColor(color)
@@ -544,7 +644,8 @@ fun IconTile(
             if (source != null) ServiceLogo(source, size * 0.72f)
             else androidx.compose.material3.Icon(if (multi) androidx.compose.material.icons.Icons.Filled.Layers else androidx.compose.material.icons.Icons.Filled.MusicNote, null, Modifier.size(size * 0.6f), tint = Color.White)
         }
-        if (target != null) androidx.compose.foundation.layout.Box(Modifier.align(androidx.compose.ui.Alignment.BottomEnd)) { ServiceLogo(target, size * 0.45f) }
+        if (targets.size > 1) TargetStack(targets, size * 0.42f, Modifier.align(androidx.compose.ui.Alignment.BottomStart).padding(start = size * 0.3f))
+        else if (target != null) androidx.compose.foundation.layout.Box(Modifier.align(androidx.compose.ui.Alignment.BottomEnd)) { ServiceLogo(target, size * 0.45f) }
     }
 }
 

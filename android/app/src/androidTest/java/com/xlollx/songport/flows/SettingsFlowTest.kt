@@ -47,33 +47,23 @@ class SettingsFlowTest : FlowTest() {
     }
 
     @Test
-    fun newLookSwitchesTheSyncCardBetweenNumbersAndASentence() {
+    fun syncCardAlwaysShowsNumbersAndTheOldLookSwitchIsGone() {
         val report = SyncReport(id = "r1", jobId = "job-1", jobName = "Road Trip", startedEpoch = System.currentTimeMillis() - 60_000,
             durationMs = 12_000, sourceCount = 8, targetCount = 6, added = 6, removed = 0, unmatched = listOf("a", "b"))
         store.update { d ->
             d.copy(
+                settings = d.settings.copy(newLook = false),
                 jobs = listOf(SyncJob("job-1", "Road Trip", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", "x", "Road Trip"), lastRunEpoch = report.startedEpoch, lastReportId = "r1")),
                 reports = listOf(report),
             )
         }
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText("+6")
-        val sentence = Notifications.summary(main(), report)
-        assertFalse(exists(sentence))
+        assertFalse(exists(Notifications.summary(main(), report)))
 
         click(s(R.string.tab_settings))
         openCardStyle()
-        switchRow(s(R.string.settings_new_look)).assertIsOn().performClick()
-        waitFor("new look off") { !store.data.settings.newLook }
-        click(s(R.string.tab_syncs))
-        waitText(sentence)
-        assertFalse("no big numbers in the old look", exists("+6"))
-
-        click(s(R.string.tab_settings))
-        openCardStyle()
-        switchRow(s(R.string.settings_new_look)).performClick()
-        click(s(R.string.tab_syncs))
-        waitText("+6")
+        assertFalse("no new look switch", exists(s(R.string.settings_new_look)))
     }
 
     @Test
@@ -159,7 +149,7 @@ class SettingsFlowTest : FlowTest() {
     /** The card options sit under "Card style": opened when closed. */
     private fun openCardStyle() {
         waitText(s(R.string.settings_card_style))
-        if (!exists(s(R.string.settings_new_look))) click(s(R.string.settings_card_style))
-        waitText(s(R.string.settings_new_look))
+        if (!exists(s(R.string.settings_minimal_view))) click(s(R.string.settings_card_style))
+        waitText(s(R.string.settings_minimal_view))
     }
 }

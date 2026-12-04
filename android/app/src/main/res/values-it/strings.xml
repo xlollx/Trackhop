@@ -2055,6 +2055,8 @@
     <string name="support_kofi_desc">Una tantum · carta o PayPal · senza account</string>
     <string name="support_sponsors_desc">Mensile o una tantum · con un account GitHub</string>
     <string name="stat_in_playlist">in playlist</string>
+    <string name="coverage_matched">%1$d%% presente · %2$d di %3$d</string>
+    <string name="coverage_short">%1$d%% presente</string>
     <string name="stat_in_source">in origine</string>
     <plurals name="stat_list_removals">
         <item quantity="one">%d rimozione</item>

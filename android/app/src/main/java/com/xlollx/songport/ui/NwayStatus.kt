@@ -16,6 +16,8 @@ internal object NwayStatus {
         val member: Nway.Member, val status: CardStatus, val job: SyncJob, val report: SyncReport?,
         /** Removals on hold ([CardStatus.HELD_BACK]), songs to add next run ([CardStatus.NOT_ADDED]), not found ([CardStatus.NOT_FOUND]) or matches to check ([CardStatus.TO_CHECK]); else 0. */
         val count: Int = 0,
+        /** Songs its own last runs did not find, whatever its state says first, and the run that left most of them. */
+        val notFound: Int = 0, val notFoundReport: SyncReport? = null,
     ) {
         val provider: String get() = member.playlist.provider
     }
@@ -62,7 +64,8 @@ internal object NwayStatus {
             CardStatus.TO_CHECK -> r?.reviewTracks?.size ?: 0
             else -> 0
         }
-        return Member(m, status, job, r, count)
+        val nf = listOfNotNull(report(d, m.down), m.up?.let { report(d, it) }).filter { it.unmatchedTracks.isNotEmpty() }
+        return Member(m, status, job, r, count, nf.sumOf { it.unmatchedTracks.size }, nf.maxByOrNull { it.unmatchedTracks.size })
     }
 
     fun group(d: StoreData, members: List<Nway.Member>): Group {
@@ -77,6 +80,9 @@ internal object NwayStatus {
             worst in SERIOUS -> worst
             else -> CardStatus.OK
         }
+        // At rest and otherwise fine, but a target's own runs left songs not found: the group says so, and where.
+        val lacking = all.filter { it.notFound > 0 }
+        if (status == CardStatus.OK && lacking.isNotEmpty()) return Group(CardStatus.NOT_FOUND, lacking, lacking.sumOf { it.notFound }, all, last, paused)
         val about = if (status in SERIOUS) all.filter { it.status == status } else emptyList()
         return Group(status, about, about.sumOf { it.count }, all, last, paused)
     }

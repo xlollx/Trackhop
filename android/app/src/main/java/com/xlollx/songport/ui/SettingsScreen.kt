@@ -50,7 +50,6 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Wallpaper
-import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.DeveloperMode
@@ -226,8 +225,10 @@ fun SettingsScreen(
             PrefSwitch(
                 Icons.Filled.Wallpaper,
                 stringResource(R.string.settings_dynamic_color),
-                stringResource(if (dynamicColorAvailable) R.string.settings_dynamic_color_summary else R.string.settings_dynamic_color_unavailable),
-                settings.dynamicColor && dynamicColorAvailable, enabled = dynamicColorAvailable,
+                // The wallpaper's colours are the default style's: a named style keeps its own palette, and says so here.
+                if (style !== ThemeStyle.Default) stringResource(R.string.card_option_by_style, stringResource(style.label))
+                else stringResource(if (dynamicColorAvailable) R.string.settings_dynamic_color_summary else R.string.settings_dynamic_color_unavailable),
+                settings.dynamicColor && dynamicColorAvailable && style === ThemeStyle.Default, enabled = dynamicColorAvailable && style === ThemeStyle.Default,
             ) { v -> store.updateSettings { it.copy(dynamicColor = v) } }
             // Everything about how the sync cards look, in one row that opens: the list stays short.
             var cardStyleOpen by rememberSaveable { mutableStateOf(false) }
@@ -240,7 +241,7 @@ fun SettingsScreen(
             // Vinyl's record, Classic's square, Walnut's lamp), so the choice waits, saying why.
             val ownStyle = ThemeStyle.of(settings.themeStyle).takeIf { it !== ThemeStyle.Default }
             val byStyle = ownStyle?.let { stringResource(R.string.card_option_by_style, stringResource(it.label)) }
-            PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_card_accent), byStyle ?: accentChoices.firstOrNull { it.first == settings.cardAccent }?.second ?: accentChoices.first().second, enabled = ownStyle == null) { accentOpen = true }
+            if (ownStyle == null) PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_card_accent), accentChoices.firstOrNull { it.first == settings.cardAccent }?.second ?: accentChoices.first().second) { accentOpen = true }
             if (accentOpen) ChoiceDialog(stringResource(R.string.settings_card_accent), accentChoices, settings.cardAccent, onDismiss = { accentOpen = false },
                 note = stringResource(R.string.card_accent_note), trailing = { AccentPreview(CardAccent.entries.firstOrNull { a -> a.key == it } ?: CardAccent.CLASSIC) }) { k ->
                 accentOpen = false
@@ -251,7 +252,7 @@ fun SettingsScreen(
                 "plain" to stringResource(R.string.route_glow_plain), "all" to stringResource(R.string.route_glow_all), "off" to stringResource(R.string.route_glow_off),
             )
             var glowOpen by rememberSaveable { mutableStateOf(false) }
-            PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_route_glow), byStyle ?: glowChoices.firstOrNull { it.first == settings.routeGlowMode }?.second ?: glowChoices.first().second, enabled = ownStyle == null) { glowOpen = true }
+            if (ownStyle == null) PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_route_glow), glowChoices.firstOrNull { it.first == settings.routeGlowMode }?.second ?: glowChoices.first().second) { glowOpen = true }
             if (glowOpen) ChoiceDialog(stringResource(R.string.settings_route_glow), glowChoices, settings.routeGlowMode, onDismiss = { glowOpen = false },
                 note = stringResource(R.string.route_glow_note), trailing = { RouteGlowPreview(it) }) { k ->
                 glowOpen = false
@@ -290,9 +291,6 @@ fun SettingsScreen(
             }
             PrefSwitch(Icons.Filled.Star, stringResource(R.string.settings_favorites_on_top), stringResource(R.string.settings_favorites_on_top_summary), settings.favoritesOnTop) { v ->
                 store.updateSettings { it.copy(favoritesOnTop = v) }
-            }
-            PrefSwitch(Icons.Filled.Dashboard, stringResource(R.string.settings_new_look), stringResource(R.string.settings_new_look_summary), settings.newLook, help = { HelpButton(Helps.newLook) }) { v ->
-                store.updateSettings { it.copy(newLook = v) }
             }
             }
             // The "?" beside options, everywhere (ui/Help.kt): on unless turned off here; the guides stay in Help › How to, below.

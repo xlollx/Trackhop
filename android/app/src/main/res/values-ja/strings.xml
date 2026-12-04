@@ -2019,6 +2019,8 @@
     <string name="support_kofi_desc">1 回のみ · カードまたは PayPal · アカウント不要</string>
     <string name="support_sponsors_desc">毎月または 1 回のみ · GitHub アカウントが必要</string>
     <string name="stat_in_playlist">プレイリスト内</string>
+    <string name="coverage_matched">%1$d%% 一致 · %3$d 曲中 %2$d 曲</string>
+    <string name="coverage_short">%1$d%% 一致</string>
     <string name="stat_in_source">同期元</string>
     <plurals name="stat_list_removals">
         <item quantity="other">%d 件の削除</item>

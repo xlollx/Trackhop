@@ -142,7 +142,7 @@ fun toneBackground(tone: Tone): Color = when (tone) {
     Tone.Error -> MaterialTheme.colorScheme.errorContainer
     Tone.Accent -> MaterialTheme.colorScheme.primaryContainer
     Tone.Neutral -> MaterialTheme.colorScheme.surfaceContainerHighest
-    Tone.Warning -> MaterialTheme.colorScheme.tertiaryContainer
+    Tone.Warning -> Tones.warningContainer()
 }
 
 /** Text and icons on [toneBackground]. */
@@ -152,7 +152,7 @@ fun toneContent(tone: Tone): Color = when (tone) {
     Tone.Error -> MaterialTheme.colorScheme.onErrorContainer
     Tone.Accent -> MaterialTheme.colorScheme.onPrimaryContainer
     Tone.Neutral -> MaterialTheme.colorScheme.onSurfaceVariant
-    Tone.Warning -> MaterialTheme.colorScheme.onTertiaryContainer
+    Tone.Warning -> Tones.onWarningContainer()
 }
 
 @Composable
@@ -183,7 +183,7 @@ fun StatusPill(text: String, tone: Tone, icon: ImageVector? = null, modifier: Mo
 fun StatusDot(text: String, tone: Tone, modifier: Modifier = Modifier) {
     val dot = when (tone) {
         Tone.Error -> MaterialTheme.colorScheme.error
-        Tone.Warning -> MaterialTheme.colorScheme.tertiary
+        Tone.Warning -> Tones.warning()
         Tone.Ok -> Tones.onSuccessContainer()
         Tone.Accent -> MaterialTheme.colorScheme.primary
         Tone.Neutral -> MaterialTheme.colorScheme.outline

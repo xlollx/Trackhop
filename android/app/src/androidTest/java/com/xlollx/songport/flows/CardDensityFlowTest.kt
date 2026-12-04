@@ -236,7 +236,7 @@ class CardDensityFlowTest : FlowTest() {
         waitNode("the status line on its side", status)
         // On its side the header is one row: the mark, the search, Sync all, the bell and the cup; the status line and
         // the chips under it, as upright.
-        val pill = compose.onAllNodes(hasClickAction() and hasText(s(R.string.sync_all))).onFirst().fetchSemanticsNode().boundsInRoot
+        val pill = compose.onAllNodes(hasClickAction() and androidx.compose.ui.test.hasContentDescription(s(R.string.sync_all))).onFirst().fetchSemanticsNode().boundsInRoot
         val line = compose.onAllNodes(status, useUnmergedTree = true).onFirst().fetchSemanticsNode().boundsInRoot
         assertTrue("Sync all in the header, above the status line ($pill, $line)", pill.bottom <= line.top + 1)
         val teal = androidx.compose.ui.test.hasContentDescription(s(R.string.filter_color, s(R.string.color_teal)))

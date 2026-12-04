@@ -68,7 +68,7 @@ fun SyncStatusStrip(
     val (icon, tint) = if (offline) Icons.Filled.CloudOff to scheme.onSurfaceVariant else when (summary.kind) {
         SyncSummary.Kind.RUNNING, SyncSummary.Kind.RUNNING_PAUSED -> Icons.Filled.Sync to scheme.primary
         SyncSummary.Kind.PAUSED -> Icons.Filled.Pause to scheme.onSurfaceVariant
-        SyncSummary.Kind.ATTENTION -> Icons.Filled.Warning to if (failed) scheme.error else scheme.tertiary
+        SyncSummary.Kind.ATTENTION -> Icons.Filled.Warning to if (failed) scheme.error else Tones.warning()
         SyncSummary.Kind.ALL_OK -> Icons.Filled.CheckCircle to Tones.onSuccessContainer()
         SyncSummary.Kind.IDLE -> Icons.Filled.Schedule to scheme.onSurfaceVariant
     }
@@ -108,18 +108,15 @@ fun SyncStatusStrip(
             // When the last sync ran is said while the line has room for it: where it does not (a narrow
             // window, a large font, a language with longer words) the status alone is whole, not both cut short.
             var roomForLast by remember(main, last, lines, androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp) { mutableStateOf(true) }
-            // The status alone still too long for one line ("No internet connection · syncs will start…"):
-            // it glides to its end and back, as a long line on a card does, rather than being cut.
-            val glide = lines == 1 && (last == null || !roomForLast)
             Text(
                 buildAnnotatedString {
                     withStyle(SpanStyle(color = scheme.onSurface, fontWeight = FontWeight.SemiBold)) { append(main) }
                     if (last != null && roomForLast) withStyle(SpanStyle(color = scheme.onSurfaceVariant)) { append(" · "); append(last) }
                 },
                 style = MaterialTheme.typography.bodyMedium, maxLines = lines,
-                overflow = if (glide) TextOverflow.Clip else TextOverflow.Ellipsis, softWrap = !glide,
+                overflow = TextOverflow.Ellipsis,
                 onTextLayout = { if (it.hasVisualOverflow && last != null && roomForLast) roomForLast = false },
-                modifier = Modifier.weight(1f, fill = false).then(if (glide) Modifier.cardMarquee() else Modifier),
+                modifier = Modifier.weight(1f, fill = false),
             )
             if (canShow) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(18.dp), tint = scheme.onSurfaceVariant)
         }

@@ -2063,6 +2063,8 @@
     <string name="support_kofi_desc">Uma vez · cartão ou PayPal · sem conta</string>
     <string name="support_sponsors_desc">Mensal ou uma vez · com uma conta do GitHub</string>
     <string name="stat_in_playlist">na playlist</string>
+    <string name="coverage_matched">%1$d%% encontrado · %2$d de %3$d</string>
+    <string name="coverage_short">%1$d%% encontrado</string>
     <string name="stat_in_source">na origem</string>
     <plurals name="stat_list_removals">
         <item quantity="one">%d remoção</item>

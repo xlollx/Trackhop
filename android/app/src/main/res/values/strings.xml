@@ -2072,6 +2072,8 @@
     <string name="support_kofi_desc">One-off · card or PayPal · no account needed</string>
     <string name="support_sponsors_desc">Monthly or one-off · with a GitHub account</string>
     <string name="stat_in_playlist">in playlist</string>
+    <string name="coverage_matched">%1$d%% matched · %2$d of %3$d</string>
+    <string name="coverage_short">%1$d%% matched</string>
     <string name="stat_in_source">in source</string>
     <plurals name="stat_list_removals">
         <item quantity="one">%d removal</item>

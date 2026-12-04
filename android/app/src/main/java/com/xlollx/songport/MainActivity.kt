@@ -211,6 +211,8 @@ class MainActivity : ComponentActivity() {
             val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
             val appDark = when (themeMode) { ThemeMode.SYSTEM -> systemDark; ThemeMode.LIGHT -> false; ThemeMode.DARK -> true }
             val woodHeader = com.xlollx.songport.ui.ThemeStyle.of(settings.settings.themeStyle).woodBars
+            // The home-screen widgets wear their style: redrawn as soon as it (or the app's) changes.
+            androidx.compose.runtime.LaunchedEffect(settings.settings.widgetStyle ?: settings.settings.themeStyle) { com.xlollx.songport.widget.Widgets.refresh(this@MainActivity) }
             androidx.compose.runtime.DisposableEffect(appDark, woodHeader) {
                 enableEdgeToEdge(
                     // Walnut's header is wood in light mode too: light icons over it.
@@ -1151,7 +1153,7 @@ private fun MainScreen(
                     // What the parts of a sync card and of an account card mean: one "?" for each list.
                     when (tab) {
                         MainActivity.TAB_SYNCS -> {
-                            syncsHeaderAction.value?.let { Box(Modifier.padding(end = 4.dp)) { it() } }
+                            syncsHeaderAction.value?.invoke()
                             // Round buttons, 48dp each at any width and font size: the bell (the notices, and the update's
                             // arrow on it whenever there is one: 2.2), then the cup. The cards' "?" lives beside Sync all, in the list (owner, 12/11).
                             com.xlollx.songport.ui.NotificationBell { targetRequests.value = it }

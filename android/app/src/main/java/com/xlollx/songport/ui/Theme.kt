@@ -222,6 +222,10 @@ val LocalAppDark = staticCompositionLocalOf { false }
 object Tones {
     @Composable fun successContainer() = if (LocalAppDark.current) Color(0xFF1F4D2E) else Color(0xFFDDF5E3)
     @Composable fun onSuccessContainer() = if (LocalAppDark.current) Color(0xFFB9EDC6) else Color(0xFF0F5132)
+    /** Attention, in every style and mode: amber, never the style's tertiary (Classic's is green). Errors stay red. */
+    @Composable fun warning() = if (LocalAppDark.current) Color(0xFFFFB74D) else Color(0xFFB86E00)
+    @Composable fun warningContainer() = if (LocalAppDark.current) Color(0xFF4A3100) else Color(0xFFFFE8C2)
+    @Composable fun onWarningContainer() = if (LocalAppDark.current) Color(0xFFFFD699) else Color(0xFF6B4100)
 }
 
 /** How the app chooses light or dark: the system's choice, or always one of the two. */

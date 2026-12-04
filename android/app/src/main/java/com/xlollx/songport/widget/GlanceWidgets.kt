@@ -283,7 +283,7 @@ class SyncListWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val rows = Widgets.rows(context)
-        provideContent { GlanceTheme { SyncList(rows) } }
+        provideContent { GlanceTheme(colors = widgetColors(context) ?: GlanceTheme.colors) { SyncList(rows) } }
     }
 
     @Composable
@@ -336,7 +336,7 @@ class OneSyncWidget : GlanceAppWidget() {
         provideContent {
             val chosen = currentState<Preferences>()[Widgets.CHOSEN]
             val job = chosen?.let { Store.get(context).job(it) }
-            GlanceTheme { One(job?.let { Widgets.row(context, it) }, job) }
+            GlanceTheme(colors = widgetColors(context) ?: GlanceTheme.colors) { One(job?.let { Widgets.row(context, it) }, job) }
         }
     }
 
@@ -387,7 +387,7 @@ class SyncAllWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(DpSize(48.dp, 48.dp), DpSize(110.dp, 48.dp)))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        provideContent { GlanceTheme { Tile() } }
+        provideContent { GlanceTheme(colors = widgetColors(context) ?: GlanceTheme.colors) { Tile() } }
     }
 
     @Composable
@@ -414,3 +414,15 @@ class SyncAllWidget : GlanceAppWidget() {
 class SyncAllWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = SyncAllWidget()
 }
+
+/**
+ * The widgets' colours in the style chosen for them (Settings: the app's style, or the one "Apply to: Widgets"
+ * gave them), light and dark; the phone's own (Material You) for the default style.
+ */
+internal fun widgetColors(ctx: Context): androidx.glance.color.ColorProviders? =
+    widgetSpec(com.xlollx.songport.data.Store.get(ctx).data.settings).takeIf { it !== com.xlollx.songport.ui.ThemeStyle.Default }
+        ?.let { androidx.glance.material3.ColorProviders(light = it.light, dark = it.dark) }
+
+/** The style the widgets wear: the one applied to them, else the app's. */
+internal fun widgetSpec(settings: com.xlollx.songport.data.Settings): com.xlollx.songport.ui.ThemeSpec =
+    com.xlollx.songport.ui.ThemeStyle.of(settings.widgetStyle ?: settings.themeStyle)
