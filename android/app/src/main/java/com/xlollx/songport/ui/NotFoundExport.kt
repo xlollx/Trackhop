@@ -1,7 +1,5 @@
 package com.xlollx.songport.ui
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -81,24 +79,10 @@ internal fun NotFoundExport(show: Boolean, onDismiss: () -> Unit, snackbar: Snac
     val defaultName = if (on.isEmpty()) stringResource(R.string.not_found_default_name) else stringResource(R.string.not_found_default_name_on, serviceName(on))
 
     val formats = listOf(Wanted.Format.CSV, Wanted.Format.SIMPLE_CSV, Wanted.Format.M3U, Wanted.Format.TEXT, Wanted.Format.JSON, Wanted.Format.LIDARR)
-    // A Lidarr list being made (its artists looked up on MusicBrainz, up to a minute): said, and nothing else started meanwhile.
-    var working by remember { mutableStateOf<Wanted.Format?>(null) }
-    val launchers = formats.associateWith { f ->
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(f.mime)) { uri ->
-            if (uri == null) return@rememberLauncherForActivityResult
-            val wants = list()
-            working = f
-            scope.launch {
-                try {
-                    val out = withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { exportInto(ctx, uri, f, wants) }
-                    snackbar.showSnackbar(ctx.getString(R.string.tools_export_done, wants.size) +
-                        if (out.leftOut > 0) " " + ctx.getString(R.string.tools_wanted_lidarr_left_out, out.leftOut) else "")
-                } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
-                    snackbar.showSnackbar(e.userMessage(ctx))
-                } finally { working = null }
-            }
-        }
-    }
+    // A Lidarr list being made (its artists looked up on MusicBrainz, up to a minute), to save or to share: said, and nothing else started meanwhile.
+    val saver = rememberExportSaver("not_found", snackbar) { list() }
+    var sharing by remember { mutableStateOf<Wanted.Format?>(null) }
+    val working = saver.working ?: sharing
 
     fun save(playlistName: String) {
         val wants = list()
@@ -153,7 +137,7 @@ internal fun NotFoundExport(show: Boolean, onDismiss: () -> Unit, snackbar: Snac
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(enabled = wants.isNotEmpty() && working == null, role = Role.Button) {
                         val base = if (on.isEmpty()) "songs-not-found" else "songs-not-found-on-$on"
-                        launchers.getValue(f).launch(if (f == Wanted.Format.LIDARR) "$base-lidarr.json" else if (f == Wanted.Format.SIMPLE_CSV) "$base-simple.csv" else "$base.${f.ext}")
+                        saver.start(f, if (f == Wanted.Format.LIDARR) "$base-lidarr.json" else if (f == Wanted.Format.SIMPLE_CSV) "$base-simple.csv" else "$base.${f.ext}")
                     },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -161,7 +145,7 @@ internal fun NotFoundExport(show: Boolean, onDismiss: () -> Unit, snackbar: Snac
                     Text(stringResource(hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     TextButton(enabled = wants.isNotEmpty() && working == null, onClick = {
                         val w = list()
-                        working = f
+                        sharing = f
                         scope.launch {
                             try {
                                 val base = if (on.isEmpty()) "songs-not-found" else "songs-not-found-on-$on"
@@ -169,7 +153,7 @@ internal fun NotFoundExport(show: Boolean, onDismiss: () -> Unit, snackbar: Snac
                                 shareExport(ctx, f, w, fileName)
                             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
                                 snackbar.showSnackbar(e.userMessage(ctx))
-                            } finally { working = null }
+                            } finally { sharing = null }
                         }
                     }) { Text(stringResource(R.string.card_share)) }
                 }
