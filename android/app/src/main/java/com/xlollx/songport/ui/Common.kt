@@ -467,7 +467,7 @@ fun AppTopBar(
                 else Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             }
         },
-        actions = actions,
+        actions = { OnWoodColors(ink.takeIf { wood != null }) { Row(verticalAlignment = Alignment.CenterVertically) { actions() } } },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = if (wood != null) Color.Transparent else containerColor,
             scrolledContainerColor = if (wood != null) Color.Transparent else containerColor,
