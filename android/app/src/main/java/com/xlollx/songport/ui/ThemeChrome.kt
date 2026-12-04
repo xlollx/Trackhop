@@ -145,13 +145,22 @@ fun Modifier.themeAction(shape: androidx.compose.ui.graphics.Shape = CircleShape
     return this.clip(shape).background(brush)
 }
 
-/** What reads on [themeAction]: its own ink, or the primary's. */
+/**
+ * What reads on [themeAction]: its own ink, or the primary's. A named style's own primary, not the
+ * ambient one, which the wood's ink replaces on Walnut's bars ([OnWoodColors]).
+ */
 @Composable
-fun onThemeAction(): Color = LocalThemeLook.current.tokens.onAction ?: MaterialTheme.colorScheme.onPrimary
+fun onThemeAction(): Color {
+    val look = LocalThemeLook.current
+    return look.tokens.onAction ?: if (look.isDefault) MaterialTheme.colorScheme.onPrimary else look.spec.scheme(look.dark).onPrimary
+}
 
-/** The main action's container when [themeAction] paints it: clear; else the primary. */
+/** The main action's container when [themeAction] paints it: clear; else the style's primary (as [onThemeAction]). */
 @Composable
-fun themeActionContainer(): Color = if (LocalThemeLook.current.tokens.action != null) Color.Transparent else MaterialTheme.colorScheme.primary
+fun themeActionContainer(): Color {
+    val look = LocalThemeLook.current
+    return if (look.tokens.action != null) Color.Transparent else if (look.isDefault) MaterialTheme.colorScheme.primary else look.spec.scheme(look.dark).primary
+}
 
 /**
  * A filter chip's colours in the current style: chosen, it is filled like the style's selections
