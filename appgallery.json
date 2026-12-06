@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-05T14:42:16Z",
+ "checked": "2026-12-06T14:41:16Z",
  "reports": {
   "appDownloadExport": {
    "columns": [
@@ -19,23 +19,23 @@
     "New installs",
     "Total uninstalls"
    ],
-   "days": 30,
+   "days": 31,
    "totals": {
-    "Valid impressions": 2275.0,
+    "Valid impressions": 2348.0,
     "Details UV (reported by client)": 40.0,
     "Total downloads": 110.0,
     "Successful updates": 97.0,
     "New downloads": 13.0,
     "Successful installs": 102.0,
-    "Uninstalls": 15.0,
+    "Uninstalls": 16.0,
     "Sharings": 0.0,
     "Icon clicks": 51.0,
     "New installs": 13.0,
-    "Total uninstalls": 109.0
+    "Total uninstalls": 113.0
    },
    "last_day": {
-    "Date": "20261204",
-    "Valid impressions": "8",
+    "Date": "20261205",
+    "Valid impressions": "12",
     "Valid impression CTR": "0.00%",
     "Details UV (reported by client)": "0",
     "Total downloads": "0",
