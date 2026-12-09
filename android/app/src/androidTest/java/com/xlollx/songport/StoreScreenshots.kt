@@ -208,6 +208,8 @@ class StoreScreenshots {
             it.copy(
                 connectors = listOf("spotify", yt, fourth, "deezer", "jellyfin"), connectorsInit = true,
                 onboardingDone = true, tourDone = true, themeMode = "DARK", dynamicColor = false, newLook = true,
+                // Store pictures in the Vinyl style, dark (user 09/12: "lo stile vinile nero che attrae").
+                themeStyle = "vinyl",
                 supportPromptDone = true, appOpens = 1, supportNudgeSeen = 0, shareTarget = yt,
                 whatsNewSeen = com.xlollx.songport.ui.WhatsNew.newestVersion, tipsPillDismissed = true,
                 // The pictures show 1.18's features too (the carousel's Discover pages): the preview is on.
