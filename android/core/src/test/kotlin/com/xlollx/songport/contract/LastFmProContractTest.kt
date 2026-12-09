@@ -1,0 +1,234 @@
+package com.xlollx.songport.contract
+
+import com.xlollx.songport.data.Tokens
+import com.xlollx.songport.model.ProviderException
+import com.xlollx.songport.model.Track
+import com.xlollx.songport.platform.BuildDefaults
+import com.xlollx.songport.providers.LastFmProvider
+import com.xlollx.songport.providers.LastFmWeb
+import com.xlollx.songport.providers.LibreFmProvider
+import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.sync.Listening
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Before
+import org.junit.Test
+
+/**
+ * #134: since 1 December 2026 a Last.fm API key works only while its account has Last.fm Pro. The
+ * refusal is said plainly (and the build's key is not asked again), and where the unofficial sources
+ * are allowed the lists are read from the public profile pages instead ([LastFmWeb]). The pages are
+ * made-up fixtures in Last.fm's chart-list layout (resources/lastfm): no real page is fetched.
+ */
+class LastFmProContractTest : ContractTest() {
+    private val lf = LastFmProvider()
+
+    private fun page(name: String) = javaClass.getResource("/lastfm/$name")!!.readText()
+    private fun html(name: String, code: Int = 200) = text(page(name), code, "text/html; charset=utf-8")
+    private fun user() = env.tokens.set("lastfm", Tokens("fixtureuser", userName = "fixtureuser"))
+    private fun buildKey() = BuildDefaults.values.let { BuildDefaults.values = it + mapOf("LASTFM_API_KEY" to "LFKEY", "LASTFM_SHARED_SECRET" to "SECRET") }
+    private fun ownKey() = env.store.updateSettings { it.copy(clientIds = it.clientIds + ("lastfm" to "MINE"), clientSecrets = it.clientSecrets + ("lastfm" to "S")) }
+
+    private suspend fun refused(block: suspend () -> Unit): ProviderException =
+        try { block(); fail("no refusal"); throw AssertionError() } catch (e: ProviderException) { e }
+
+    @Before fun reset() { LastFmWeb.enabled = false; LastFmProvider.refusedBuildKey = null }
+    @After fun resetAfter() { LastFmWeb.enabled = false; LastFmProvider.refusedBuildKey = null }
+
+    // ---------------------------------------------------------------- the refused key
+
+    @Test fun refusedCodesAndNotOthers() {
+        for (code in listOf(10, 12, 26)) assertTrue("$code", LastFmProvider.refusesKey(code, 200))
+        assertTrue(LastFmProvider.refusesKey(null, 403))
+        // A wrong password, an ended session, the rate limit, a missing user: what they always were.
+        for (code in listOf(4, 6, 9, 29)) assertFalse("$code", LastFmProvider.refusesKey(code, 403))
+        assertFalse(LastFmProvider.refusesKey(null, 503))
+    }
+
+    /** Play: the build's key refused says Pro is needed, and is not asked again for the rest of the run. */
+    @Test fun aRefusedBuildKeyIsSaidAndNotAskedAgain() = runBlocking {
+        buildKey(); user()
+        json("""{"error":10,"message":"Invalid API key - You must be granted a valid key by last.fm"}""", 403)
+        val e = refused { lf.tracks(env, MusicProvider.LIKED_ID) }
+        assertEquals("lastfm_key_needs_pro", e.message)
+        assertEquals(LastFmProvider.REFUSED, e.code)
+        next()
+        assertEquals("lastfm_key_needs_pro", refused { lf.tracks(env, LastFmProvider.TOP_MONTH_ID) }.message)
+        assertEquals("lastfm_key_needs_pro", refused { lf.listening(env, Listening.Period.MONTH) }.message)
+        noMoreRequests()
+        assertTrue(env.logs.any { it.contains("build's API key was refused (error 10, HTTP 403)") })
+    }
+
+    /** An HTTP 403 that is not JSON (and names no other error) is a refusal too. */
+    @Test fun aBare403IsARefusal() = runBlocking {
+        buildKey(); user()
+        text("<html>Forbidden</html>", 403)
+        assertEquals("lastfm_key_needs_pro", refused { lf.tracks(env, MusicProvider.RECENT_ID) }.message)
+    }
+
+    /** The user's own key is asked again each time: they may have just taken Pro. */
+    @Test fun aRefusedOwnKeyIsAskedAgain() = runBlocking {
+        ownKey(); user()
+        json("""{"error":26,"message":"Suspended API key"}""", 403)
+        json("""{"lovedtracks":{"track":[],"@attr":{"totalPages":"0"}}}""")
+        assertEquals("lastfm_key_needs_pro", refused { lf.tracks(env, MusicProvider.LIKED_ID) }.message)
+        assertEquals(emptyList<Track>(), lf.tracks(env, MusicProvider.LIKED_ID))
+        assertEquals("MINE", next().query("api_key")); assertEquals("MINE", next().query("api_key"))
+    }
+
+    /** Loving with a refused key: the same message, from the signed call. */
+    @Test fun aRefusedKeyOnLoving() = runBlocking {
+        buildKey()
+        env.tokens.set("lastfm", Tokens("fixtureuser", userName = "fixtureuser", extra = mapOf("sk" to "SK1")))
+        json("""{"error":10,"message":"Invalid API key"}""", 403)
+        assertEquals("lastfm_key_needs_pro", refused { lf.addTracks(env, MusicProvider.LIKED_ID, listOf(Track("a", "b", listOf("c")))) }.message)
+    }
+
+    /** Libre.fm takes any key: its errors stay as it says them. */
+    @Test fun libreFmIsUntouched() = runBlocking {
+        val libre = LibreFmProvider()
+        env.tokens.set("librefm", Tokens("fixtureuser", userName = "fixtureuser"))
+        json("""{"error":10,"message":"Invalid API key"}""", 403)
+        assertEquals("Libre.fm: Invalid API key", refused { libre.tracks(env, MusicProvider.LIKED_ID) }.message)
+    }
+
+    // ---------------------------------------------------------------- the public pages
+
+    @Test fun withoutWebNoKeyIsNotConfigured() {
+        assertFalse(lf.isConfigured(env))
+        assertEquals("provider_note_lastfm", lf.noteName)
+        LastFmWeb.enabled = true
+        assertTrue(lf.isConfigured(env))
+        assertFalse(lf.hasKey(env))
+        assertEquals("provider_note_lastfm_web", lf.noteName)
+    }
+
+    @Test fun lovedReadFromThePublicPagesWithoutAKey() = runBlocking {
+        LastFmWeb.enabled = true; user()
+        html("loved-1.html"); html("loved-2.html")
+        val ts = lf.tracks(env, MusicProvider.LIKED_ID)
+        assertEquals(listOf("Get Lucky", "Zitti e buoni", "Rock & Roll \"Live\"", "Teardrop"), ts.map { it.title })
+        assertEquals(listOf("Daft Punk", "Måneskin", "Led Zeppelin", "Massive Attack"), ts.map { it.artists.single() })
+        // The same id the API gives a track without a MusicBrainz id: its page.
+        assertEquals("https://www.last.fm/music/Daft+Punk/_/Get+Lucky", ts[0].id)
+        val first = next()
+        assertCall(first, "GET", "www.last.fm", "/user/fixtureuser/loved")
+        assertTrue(first.getHeader("User-Agent")!!.startsWith("Trackhop"))
+        val second = next()
+        assertEquals("/user/fixtureuser/loved", second.pathOnly()); assertEquals("2", second.query("page"))
+        noMoreRequests()
+        assertEquals(listOf(LastFmWeb.PAGE_GAP_MS), pauses)
+        assertTrue(env.logs.toString(), env.logs.any { it.contains("web loved tracks (2 page(s)): 4 listed, 1 unreadable") })
+    }
+
+    @Test fun recentSkipsNowPlayingAndRepeats() = runBlocking {
+        LastFmWeb.enabled = true; user()
+        html("recent.html")
+        assertEquals(listOf("Get Lucky", "Teardrop"), lf.tracks(env, MusicProvider.RECENT_ID).map { it.title })
+        assertEquals("/user/fixtureuser/library", next().pathOnly())
+    }
+
+    @Test fun topOfTheMonthAndTheWrapped() = runBlocking {
+        LastFmWeb.enabled = true; user()
+        html("top-tracks.html")
+        assertEquals(listOf("Teardrop", "Get Lucky"), lf.tracks(env, LastFmProvider.TOP_MONTH_ID).map { it.title })
+        val r = next()
+        assertEquals("/user/fixtureuser/library/tracks", r.pathOnly()); assertEquals("LAST_30_DAYS", r.query("date_preset"))
+        html("top-tracks.html"); html("top-artists.html")
+        val w = lf.listening(env, Listening.Period.YEAR)
+        assertEquals(listOf(1234, 56), w.tracks.map { it.plays })
+        assertEquals(listOf(Listening.ArtistPlays("Massive Attack", 2001), Listening.ArtistPlays("Daft Punk", 99)), w.artists)
+        assertEquals("LAST_365_DAYS", next().query("date_preset"))
+        assertEquals("/user/fixtureuser/library/artists", next().pathOnly())
+    }
+
+    @Test fun nothingLovedYetIsAnEmptyList() = runBlocking {
+        LastFmWeb.enabled = true; user()
+        html("no-loved.html")
+        assertEquals(emptyList<Track>(), lf.tracks(env, MusicProvider.LIKED_ID))
+    }
+
+    /** A browser check instead of the list (what the site answered a datacenter on 9/12/2026): a clear stop. */
+    @Test fun aBrowserCheckIsAClearStop() = runBlocking {
+        LastFmWeb.enabled = true; user()
+        html("challenge.html")
+        assertEquals("lastfm_web_unreadable", refused { lf.tracks(env, MusicProvider.LIKED_ID) }.message)
+        next(); noMoreRequests()
+    }
+
+    @Test fun aRateLimitOrRefusalStopsAtOnce() = runBlocking {
+        LastFmWeb.enabled = true; user()
+        text("", 429, "text/html", "Retry-After" to "1")
+        assertEquals("lastfm_web_refused(429)", refused { lf.tracks(env, MusicProvider.LIKED_ID) }.message)
+        next(); noMoreRequests()
+        html("loved-1.html"); text("", 403)
+        assertEquals("lastfm_web_refused(403)", refused { lf.tracks(env, MusicProvider.LIKED_ID) }.message)
+        next(); next(); noMoreRequests()
+    }
+
+    @Test fun thePageCapHolds() = runBlocking {
+        LastFmWeb.enabled = true; user()
+        // Every page says there are 99: only MAX_PAGES are read.
+        val many = page("loved-1.html").replace("?page=2", "?page=99")
+        repeat(LastFmWeb.MAX_PAGES) { text(many, 200) }
+        assertEquals(3 * LastFmWeb.MAX_PAGES, lf.tracks(env, MusicProvider.LIKED_ID).size)
+        repeat(LastFmWeb.MAX_PAGES) { next() }
+        noMoreRequests()
+    }
+
+    @Test fun signingInWithTheNameOnlyChecksThePublicProfile() = runBlocking {
+        LastFmWeb.enabled = true
+        html("no-loved.html")
+        lf.login(env, "", " fixtureuser ", "")
+        assertEquals("fixtureuser", env.tokens.get("lastfm")!!.userName)
+        assertCall(next(), "GET", "www.last.fm", "/user/fixtureuser")
+        text("<html>Page not found</html>", 404)
+        assertEquals("lastfm_web_no_user(nobody)", refused { lf.login(env, "", "nobody", "") }.message)
+    }
+
+    /** The key refused on the way: the reads go on from the public pages, the build's key is not asked again. */
+    @Test fun aRefusedKeyFallsBackToThePages() = runBlocking {
+        LastFmWeb.enabled = true; buildKey(); user()
+        json("""{"error":10,"message":"Invalid API key"}""", 403)
+        html("recent.html")
+        assertEquals(2, lf.tracks(env, MusicProvider.RECENT_ID).size)
+        assertEquals("ws.audioscrobbler.com", next().host()); assertEquals("www.last.fm", next().host())
+        html("recent.html")
+        lf.tracks(env, MusicProvider.RECENT_ID)
+        assertEquals("www.last.fm", next().host())
+        noMoreRequests()
+        assertTrue(lf.readsFromWeb(env))
+    }
+
+    /** Signing in by name when the key is refused: the profile is checked on the site instead. */
+    @Test fun aRefusedKeyAtSignInUsesThePages() = runBlocking {
+        LastFmWeb.enabled = true; buildKey()
+        json("""{"error":10,"message":"Invalid API key"}""", 403)
+        html("no-loved.html")
+        lf.login(env, "", "fixtureuser", "")
+        assertEquals("fixtureuser", env.tokens.get("lastfm")!!.userName)
+    }
+
+    /** Writes never go to the pages: without a working key they say what is needed, without a request. */
+    @Test fun writesStayWithTheKey() = runBlocking {
+        LastFmWeb.enabled = true
+        env.tokens.set("lastfm", Tokens("fixtureuser", userName = "fixtureuser", extra = mapOf("sk" to "SK1")))
+        assertEquals("lastfm_web_readonly", refused { lf.addTracks(env, MusicProvider.LIKED_ID, listOf(Track("a", "b", listOf("c")))) }.message)
+        assertEquals("lastfm_web_readonly", refused { lf.removeTracks(env, MusicProvider.LIKED_ID, listOf(Track("a", "b", listOf("c")))) }.message)
+        assertEquals("lastfm_web_readonly", refused { lf.login(env, "", "fixtureuser", "hunter2") }.message)
+        buildKey(); LastFmProvider.refusedBuildKey = "LFKEY"
+        assertEquals("lastfm_key_needs_pro lastfm_key_needs_pro_web", refused { lf.addTracks(env, MusicProvider.LIKED_ID, listOf(Track("a", "b", listOf("c")))) }.message)
+        noMoreRequests()
+    }
+
+    @Test fun parseCountsWhatItCannotRead() {
+        val p = LastFmWeb.parse(page("loved-1.html"), "fixtureuser")
+        assertEquals(3, p.rows.size); assertEquals(1, p.unreadable); assertEquals(2, p.lastPage)
+        try { LastFmWeb.parse(page("challenge.html"), "fixtureuser"); fail() } catch (_: LastFmWeb.NotAList) { }
+        assertEquals("LAST_180_DAYS", LastFmWeb.datePreset(Listening.lastFmPeriod(Listening.Period.HALF_YEAR)!!))
+    }
+}
