@@ -111,6 +111,16 @@
     <string name="lastfm_web_cookies_title">Marcar canciones sin clave de API</string>
     <string name="lastfm_web_cookies_desc">No oficial: Trackhop marca y desmarca canciones como lo hace el sitio web de last.fm, con tu sesión web iniciada. Inicia sesión en last.fm en tu navegador, copia sus cookies (deben incluir sessionid y csrftoken) y pégalas aquí. Se guardan con los demás secretos y nunca se escriben en el registro.</string>
     <string name="lastfm_web_cookies_missing">Estas cookies no contienen una sesión iniciada de last.fm: se necesitan sessionid y csrftoken.</string>
+    <string name="lastfm_web_signin">Iniciar sesión en last.fm (web)</string>
+    <string name="lastfm_web_signin_desc">¿Sin clave de API? Inicia sesión en la web de last.fm: Trackhop lee tu perfil y marca canciones como favoritas como lo hace la web (no oficial).</string>
+    <string name="lastfm_web_signin_hint">Inicia sesión en la propia página de last.fm. Trackhop nunca ve tu contraseña: solo guarda la sesión de la web, para marcar favoritas sin clave de API.</string>
+    <string name="lastfm_web_signin_check">Listo</string>
+    <string name="lastfm_web_signin_not_yet">Aún no has iniciado sesión en last.fm: inicia sesión en la página y luego toca Listo.</string>
+    <string name="lastfm_web_signin_done">Sesión iniciada en last.fm como %1$s: las favoritas funcionan sin clave de API.</string>
+    <string name="lastfm_web_signin_no_name">Sesión iniciada, pero Trackhop no pudo leer tu nombre de usuario de last.fm: abre tu perfil en la página y toca Listo.</string>
+    <string name="lastfm_web_signin_other_user">Iniciaste sesión en last.fm como %1$s, pero esta cuenta es %2$s. Inicia sesión como %2$s, o quita la cuenta y añádela de nuevo.</string>
+    <string name="lastfm_web_session_on">Sesión de la web de last.fm: iniciada.</string>
+    <string name="lastfm_web_session_ended">La sesión de la web de last.fm terminó: vuelve a iniciar sesión para marcar favoritas sin clave de API.</string>
     <string name="lastfm_key_title">Tu clave API de Last.fm</string>
     <string name="lastfm_key_body">Para marcar canciones como favoritas necesitas una clave propia y, desde el 1 de diciembre de 2026, una clave de API de Last.fm solo funciona mientras la cuenta que la creó tenga una suscripción a Last.fm Pro. Con una cuenta Pro abierta en Last.fm, rellena el formulario (cualquier nombre de app, p. ej. Trackhop; los demás campos pueden quedar vacíos) y copia aquí la API key y el shared secret.</string>
     <string name="lastfm_key_create">Obtener una clave en Last.fm</string>

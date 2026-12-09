@@ -1,0 +1,1 @@
+Trackhop 2.3.6. Last.fm: accedi al sito di last.fm dentro l'app per amare e togliere dagli amati i brani senza chiave API; la sessione si rinnova da sola.

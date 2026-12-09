@@ -111,6 +111,16 @@
     <string name="lastfm_web_cookies_title">Lieblingstitel ohne API-Schlüssel markieren</string>
     <string name="lastfm_web_cookies_desc">Inoffiziell: Trackhop markiert Lieblingstitel so wie die last.fm-Website, mit deiner angemeldeten Websitzung. Melde dich im Browser auf last.fm an, kopiere die Cookies (sessionid und csrftoken müssen dabei sein) und füge sie hier ein. Sie werden bei den anderen Geheimnissen gespeichert und nie ins Protokoll geschrieben.</string>
     <string name="lastfm_web_cookies_missing">Diese Cookies enthalten keine angemeldete last.fm-Sitzung: sessionid und csrftoken werden benötigt.</string>
+    <string name="lastfm_web_signin">Bei last.fm anmelden (Website)</string>
+    <string name="lastfm_web_signin_desc">Kein API-Schlüssel? Melde dich auf der last.fm-Website an: Trackhop liest dein Profil und markiert Titel als Lieblingstitel wie die Website (inoffiziell).</string>
+    <string name="lastfm_web_signin_hint">Melde dich auf der Seite von last.fm an. Trackhop sieht dein Passwort nie: Es behält nur die Sitzung der Website, um ohne API-Schlüssel Titel zu lieben.</string>
+    <string name="lastfm_web_signin_check">Fertig</string>
+    <string name="lastfm_web_signin_not_yet">Noch nicht bei last.fm angemeldet: Melde dich auf der Seite an und tippe dann auf Fertig.</string>
+    <string name="lastfm_web_signin_done">Bei last.fm angemeldet als %1$s: Lieblingstitel funktionieren ohne API-Schlüssel.</string>
+    <string name="lastfm_web_signin_no_name">Angemeldet, aber Trackhop konnte deinen last.fm-Benutzernamen nicht lesen: Öffne dein Profil auf der Seite und tippe auf Fertig.</string>
+    <string name="lastfm_web_signin_other_user">Du hast dich bei last.fm als %1$s angemeldet, dieses Konto ist aber %2$s. Melde dich als %2$s an oder entferne das Konto und füge es neu hinzu.</string>
+    <string name="lastfm_web_session_on">Sitzung der last.fm-Website: angemeldet.</string>
+    <string name="lastfm_web_session_ended">Die Sitzung der last.fm-Website ist abgelaufen: Melde dich erneut an, um ohne API-Schlüssel Titel zu lieben.</string>
     <string name="lastfm_key_title">Dein Last.fm-API-Schlüssel</string>
     <string name="lastfm_key_body">Zum Markieren von Lieblingstiteln brauchst du einen eigenen Schlüssel, und seit dem 1. Dezember 2026 funktioniert ein Last.fm-API-Schlüssel nur, solange das Konto, das ihn erstellt hat, ein Last.fm-Pro-Abo hat. Melde dich mit einem Pro-Konto bei Last.fm an, fülle das Formular aus (beliebiger App-Name, z. B. Trackhop; die übrigen Felder können leer bleiben) und kopiere dann API key und Shared secret hierher.</string>
     <string name="lastfm_key_create">Schlüssel bei Last.fm holen</string>

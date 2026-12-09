@@ -77,6 +77,14 @@ object BuiltIn {
         else -> emptyList()
     }
 
+    /**
+     * "Sign in on last.fm (website)" (#134): last.fm's own sign-in page in a WebView, whose session
+     * lets [connectorId]'s Last.fm account love tracks without an API key. Here, where the unofficial
+     * sources are allowed ([LastFmWeb.enabled]); the store builds answer null.
+     */
+    fun lastFmWebSignIn(ctx: Context, connectorId: String): Intent? =
+        if (!LastFmWeb.enabled) null else com.xlollx.songport.ui.LastFmWebLoginActivity.intent(ctx, connectorId)
+
     /** The traffic capture of another site's web player (a service being added): a development aid. */
     fun captureIntent(ctx: Context, url: String): Intent? = Intent(ctx, AmazonCaptureActivity::class.java).putExtra(AmazonCaptureActivity.EXTRA_URL, url)
 }

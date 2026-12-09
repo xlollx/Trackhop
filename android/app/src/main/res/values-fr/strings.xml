@@ -111,6 +111,16 @@
     <string name="lastfm_web_cookies_title">Ajouter des favoris sans clé API</string>
     <string name="lastfm_web_cookies_desc">Non officiel : Trackhop ajoute et retire des favoris comme le fait le site last.fm, avec ta session web connectée. Connecte-toi sur last.fm dans ton navigateur, copie ses cookies (ils doivent inclure sessionid et csrftoken) et colle-les ici. Ils sont gardés avec les autres secrets et jamais écrits dans le journal.</string>
     <string name="lastfm_web_cookies_missing">Ces cookies ne contiennent pas de session last.fm connectée : sessionid et csrftoken sont nécessaires.</string>
+    <string name="lastfm_web_signin">Se connecter sur last.fm (site web)</string>
+    <string name="lastfm_web_signin_desc">Pas de clé API ? Connectez-vous sur le site last.fm : Trackhop lit votre profil et ajoute des titres aux coups de cœur comme le fait le site (non officiel).</string>
+    <string name="lastfm_web_signin_hint">Connectez-vous sur la page de last.fm. Trackhop ne voit jamais votre mot de passe : il ne garde que la session du site, pour les coups de cœur sans clé API.</string>
+    <string name="lastfm_web_signin_check">Terminé</string>
+    <string name="lastfm_web_signin_not_yet">Pas encore connecté à last.fm : connectez-vous sur la page, puis touchez Terminé.</string>
+    <string name="lastfm_web_signin_done">Connecté à last.fm en tant que %1$s : les coups de cœur fonctionnent sans clé API.</string>
+    <string name="lastfm_web_signin_no_name">Connecté, mais Trackhop n\'a pas pu lire votre nom d\'utilisateur last.fm : ouvrez votre profil sur la page et touchez Terminé.</string>
+    <string name="lastfm_web_signin_other_user">Vous êtes connecté à last.fm en tant que %1$s, mais ce compte est %2$s. Connectez-vous en tant que %2$s, ou supprimez le compte et ajoutez-le à nouveau.</string>
+    <string name="lastfm_web_session_on">Session du site last.fm : connecté.</string>
+    <string name="lastfm_web_session_ended">La session du site last.fm a pris fin : reconnectez-vous pour les coups de cœur sans clé API.</string>
     <string name="lastfm_key_title">Ta clé API Last.fm</string>
     <string name="lastfm_key_body">Pour ajouter des titres aux favoris, il faut ta propre clé, et depuis le 1er décembre 2026 une clé API Last.fm ne fonctionne que si le compte qui l’a créée a un abonnement Last.fm Pro. Connecté à Last.fm avec un compte Pro, remplis le formulaire (nom d’app au choix, ex. Trackhop ; les autres champs peuvent rester vides), puis copie ici l’API key et le shared secret.</string>
     <string name="lastfm_key_create">Obtenir une clé sur Last.fm</string>

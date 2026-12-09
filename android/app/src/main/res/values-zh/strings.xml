@@ -111,6 +111,16 @@
     <string name="lastfm_web_cookies_title">无需 API 密钥标记喜爱</string>
     <string name="lastfm_web_cookies_desc">非官方：Trackhop 会像 last.fm 网站一样，用你已登录的网页会话来喜爱或取消喜爱曲目。在浏览器中登录 last.fm，复制其 Cookie（须包含 sessionid 和 csrftoken）并粘贴到这里。它们与其他机密一起保存，绝不会写入日志。</string>
     <string name="lastfm_web_cookies_missing">这些 Cookie 中没有已登录的 last.fm 会话：需要 sessionid 和 csrftoken。</string>
+    <string name="lastfm_web_signin">在 last.fm 登录（网站）</string>
+    <string name="lastfm_web_signin_desc">没有 API 密钥？在 last.fm 网站登录：Trackhop 会读取你的个人资料，并像网站那样收藏曲目（非官方）。</string>
+    <string name="lastfm_web_signin_hint">请在 last.fm 自己的页面登录。Trackhop 不会看到你的密码：只保存网站的会话，用于在没有 API 密钥时收藏曲目。</string>
+    <string name="lastfm_web_signin_check">完成</string>
+    <string name="lastfm_web_signin_not_yet">尚未登录 last.fm：请在页面上登录，然后点按“完成”。</string>
+    <string name="lastfm_web_signin_done">已以 %1$s 身份登录 last.fm：无需 API 密钥即可收藏曲目。</string>
+    <string name="lastfm_web_signin_no_name">已登录，但 Trackhop 无法读取你的 last.fm 用户名：请在页面上打开你的个人资料，然后点按“完成”。</string>
+    <string name="lastfm_web_signin_other_user">你以 %1$s 身份登录了 last.fm，但此账户是 %2$s。请以 %2$s 身份登录，或移除此账户后重新添加。</string>
+    <string name="lastfm_web_session_on">last.fm 网站会话：已登录。</string>
+    <string name="lastfm_web_session_ended">last.fm 网站会话已结束：请重新登录，以便在没有 API 密钥时收藏曲目。</string>
     <string name="lastfm_key_title">你的 Last.fm API 密钥</string>
     <string name="lastfm_key_body">要“喜爱”歌曲需要你自己的密钥；自 2026 年 12 月 1 日起，Last.fm API 密钥仅在创建它的账号订阅了 Last.fm Pro 时才有效。用 Pro 账号登录 Last.fm 并填写表单（应用名称随意，例如 Trackhop；其他栏可留空），然后把 API key 和 Shared secret 复制到这里。</string>
     <string name="lastfm_key_create">在 Last.fm 获取密钥</string>

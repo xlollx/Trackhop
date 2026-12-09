@@ -111,6 +111,16 @@
     <string name="lastfm_web_cookies_title">API 키 없이 좋아요</string>
     <string name="lastfm_web_cookies_desc">비공식: Trackhop이 last.fm 웹사이트와 같은 방식으로, 로그인된 웹 세션으로 곡을 좋아요/취소합니다. 브라우저에서 last.fm에 로그인하고 쿠키(sessionid와 csrftoken 포함)를 복사해 여기에 붙여 넣으세요. 다른 비밀 정보와 함께 보관되며 로그에는 절대 기록되지 않습니다.</string>
     <string name="lastfm_web_cookies_missing">이 쿠키에는 로그인된 last.fm 세션이 없습니다. sessionid와 csrftoken이 필요합니다.</string>
+    <string name="lastfm_web_signin">last.fm에 로그인(웹사이트)</string>
+    <string name="lastfm_web_signin_desc">API 키가 없나요? last.fm 웹사이트에서 로그인하세요. Trackhop이 프로필을 읽고 사이트와 같은 방식으로 곡을 좋아요합니다(비공식).</string>
+    <string name="lastfm_web_signin_hint">last.fm 자체 페이지에서 로그인하세요. Trackhop은 비밀번호를 보지 않으며, API 키 없이 좋아요를 하기 위해 사이트 세션만 저장합니다.</string>
+    <string name="lastfm_web_signin_check">완료</string>
+    <string name="lastfm_web_signin_not_yet">아직 last.fm에 로그인하지 않았습니다. 페이지에서 로그인한 다음 완료를 누르세요.</string>
+    <string name="lastfm_web_signin_done">%1$s(으)로 last.fm에 로그인했습니다. API 키 없이 좋아요가 작동합니다.</string>
+    <string name="lastfm_web_signin_no_name">로그인했지만 Trackhop이 last.fm 사용자 이름을 읽지 못했습니다. 페이지에서 프로필을 연 다음 완료를 누르세요.</string>
+    <string name="lastfm_web_signin_other_user">last.fm에 %1$s(으)로 로그인했지만 이 계정은 %2$s입니다. %2$s(으)로 로그인하거나 계정을 삭제하고 다시 추가하세요.</string>
+    <string name="lastfm_web_session_on">last.fm 웹사이트 세션: 로그인됨.</string>
+    <string name="lastfm_web_session_ended">last.fm 웹사이트 세션이 끝났습니다. API 키 없이 좋아요를 하려면 다시 로그인하세요.</string>
     <string name="lastfm_key_title">Last.fm API 키</string>
     <string name="lastfm_key_body">곡을 \'좋아요\' 하려면 본인의 키가 필요하며, 2026년 12월 1일부터 Last.fm API 키는 키를 만든 계정이 Last.fm Pro 구독 중일 때만 작동합니다. Pro 계정으로 Last.fm에 로그인해 양식을 작성하고(앱 이름은 자유, 예: Trackhop. 다른 칸은 비워 둬도 됩니다) API key와 Shared secret을 여기에 복사하세요.</string>
     <string name="lastfm_key_create">Last.fm에서 키 받기</string>
