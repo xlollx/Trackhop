@@ -107,6 +107,11 @@
     <string name="lastfm_web_no_user">Last.fm: no public profile named %1$s.</string>
     <string name="lastfm_web_refused">Last.fm\'s website refused the request (HTTP %1$d), so Trackhop stopped reading. Try again later, or use an API key created by a Last.fm Pro account.</string>
     <string name="provider_note_lastfm_web">Loved, recent and most played tracks of a Last.fm profile as a source. Since 1 December 2026 a Last.fm API key only works while the account that created it has Last.fm Pro; without such a key Trackhop reads your public profile pages instead (read only, the profile must be public). With a Pro account\'s key and your password, Loved tracks is also a target: Trackhop loves the tracks for you.</string>
+    <string name="lastfm_web_session_expired">Last.fm\'s website ended or refused the session: sign in at last.fm again and give Trackhop the new session to love tracks without an API key.</string>
+    <string name="lastfm_web_love_failed">Last.fm\'s website did not love or unlove \"%1$s\".</string>
+    <string name="lastfm_web_cookies_title">Love tracks without an API key</string>
+    <string name="lastfm_web_cookies_desc">Unofficial: Trackhop loves and unloves tracks the way the last.fm website does, with your signed-in web session. Sign in at last.fm in your browser, copy its cookies (they must include sessionid and csrftoken) and paste them here. They are kept with the other secrets and never written to the log.</string>
+    <string name="lastfm_web_cookies_missing">These cookies hold no signed-in last.fm session: sessionid and csrftoken are needed.</string>
     <string name="lastfm_key_title">Your Last.fm API key</string>
     <string name="lastfm_key_body">Loving tracks needs a key of your own, and since 1 December 2026 a Last.fm API key only works while the account that created it has a Last.fm Pro subscription. Signed in to Last.fm with a Pro account, fill in the form (any app name, e.g. Trackhop; the other fields can stay empty), then copy the API key and the shared secret here.</string>
     <string name="lastfm_key_create">Get a key on Last.fm</string>

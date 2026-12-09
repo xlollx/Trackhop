@@ -61,7 +61,7 @@ abstract class AudioscrobblerProvider(override val slot: String = "") : Credenti
     protected fun session(ctx: Env): String? = ctx.tokens.get(id)?.extra?.get(SESSION)?.takeIf { it.isNotBlank() }
 
     /** True when Trackhop can love and unlove tracks for this account. */
-    fun canLove(ctx: Env) = session(ctx) != null
+    open fun canLove(ctx: Env) = session(ctx) != null
 
     override fun isConfigured(ctx: Env) = apiKey(ctx).isNotBlank()
 

@@ -106,6 +106,11 @@
     <string name="lastfm_web_no_user">Last.fm: no hay ningún perfil público llamado %1$s.</string>
     <string name="lastfm_web_refused">El sitio web de Last.fm rechazó la petición (HTTP %1$d), así que Trackhop dejó de leer. Inténtalo más tarde o usa una clave de API creada por una cuenta Last.fm Pro.</string>
     <string name="provider_note_lastfm_web">Las canciones que te encantan, recientes y más escuchadas de un perfil de Last.fm como origen. Desde el 1 de diciembre de 2026 una clave de API de Last.fm solo funciona mientras la cuenta que la creó tenga Last.fm Pro; sin esa clave, Trackhop lee en su lugar las páginas públicas de tu perfil (solo lectura, el perfil debe ser público). Con la clave de una cuenta Pro y tu contraseña, también son un destino: Trackhop las marca con ♥ por ti.</string>
+    <string name="lastfm_web_session_expired">El sitio web de Last.fm cerró o rechazó la sesión: vuelve a iniciar sesión en last.fm y dale a Trackhop la nueva sesión para marcar canciones sin clave de API.</string>
+    <string name="lastfm_web_love_failed">El sitio web de Last.fm no marcó ni desmarcó \"%1$s\".</string>
+    <string name="lastfm_web_cookies_title">Marcar canciones sin clave de API</string>
+    <string name="lastfm_web_cookies_desc">No oficial: Trackhop marca y desmarca canciones como lo hace el sitio web de last.fm, con tu sesión web iniciada. Inicia sesión en last.fm en tu navegador, copia sus cookies (deben incluir sessionid y csrftoken) y pégalas aquí. Se guardan con los demás secretos y nunca se escriben en el registro.</string>
+    <string name="lastfm_web_cookies_missing">Estas cookies no contienen una sesión iniciada de last.fm: se necesitan sessionid y csrftoken.</string>
     <string name="lastfm_key_title">Tu clave API de Last.fm</string>
     <string name="lastfm_key_body">Para marcar canciones como favoritas necesitas una clave propia y, desde el 1 de diciembre de 2026, una clave de API de Last.fm solo funciona mientras la cuenta que la creó tenga una suscripción a Last.fm Pro. Con una cuenta Pro abierta en Last.fm, rellena el formulario (cualquier nombre de app, p. ej. Trackhop; los demás campos pueden quedar vacíos) y copia aquí la API key y el shared secret.</string>
     <string name="lastfm_key_create">Obtener una clave en Last.fm</string>

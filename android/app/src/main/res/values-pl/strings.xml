@@ -106,6 +106,11 @@
     <string name="lastfm_web_no_user">Last.fm: brak publicznego profilu o nazwie %1$s.</string>
     <string name="lastfm_web_refused">Strona Last.fm odrzuciła żądanie (HTTP %1$d), więc Trackhop przerwał odczyt. Spróbuj później albo użyj klucza API utworzonego na koncie Last.fm Pro.</string>
     <string name="provider_note_lastfm_web">Ulubione, ostatnie i najczęściej słuchane utwory profilu Last.fm jako źródło. Od 1 grudnia 2026 klucz API Last.fm działa tylko wtedy, gdy konto, które go utworzyło, ma Last.fm Pro; bez takiego klucza Trackhop odczytuje zamiast tego publiczne strony Twojego profilu (tylko odczyt, profil musi być publiczny). Z kluczem konta Pro i hasłem Ulubione utwory są też celem: Trackhop oznacza je za Ciebie.</string>
+    <string name="lastfm_web_session_expired">Strona Last.fm zakończyła lub odrzuciła sesję: zaloguj się ponownie na last.fm i przekaż Trackhopowi nową sesję, aby oznaczać ulubione bez klucza API.</string>
+    <string name="lastfm_web_love_failed">Strona Last.fm nie oznaczyła ani nie odznaczyła „%1$s”.</string>
+    <string name="lastfm_web_cookies_title">Ulubione bez klucza API</string>
+    <string name="lastfm_web_cookies_desc">Nieoficjalnie: Trackhop oznacza i odznacza ulubione tak jak strona last.fm, Twoją zalogowaną sesją. Zaloguj się na last.fm w przeglądarce, skopiuj jej ciasteczka (muszą zawierać sessionid i csrftoken) i wklej je tutaj. Są przechowywane z innymi sekretami i nigdy nie trafiają do dziennika.</string>
+    <string name="lastfm_web_cookies_missing">Te ciasteczka nie zawierają zalogowanej sesji last.fm: potrzebne są sessionid i csrftoken.</string>
     <string name="lastfm_key_title">Twój klucz API Last.fm</string>
     <string name="lastfm_key_body">Do oznaczania utworów jako ulubione potrzebny jest własny klucz, a od 1 grudnia 2026 klucz API Last.fm działa tylko wtedy, gdy konto, które go utworzyło, ma subskrypcję Last.fm Pro. Zalogowany na Last.fm kontem Pro wypełnij formularz (dowolna nazwa aplikacji, np. Trackhop; pozostałe pola mogą zostać puste), a potem skopiuj tutaj API key i shared secret.</string>
     <string name="lastfm_key_create">Zdobądź klucz na Last.fm</string>

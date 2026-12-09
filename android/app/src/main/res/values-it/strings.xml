@@ -106,6 +106,11 @@
     <string name="lastfm_web_no_user">Last.fm: nessun profilo pubblico di nome %1$s.</string>
     <string name="lastfm_web_refused">Il sito di Last.fm ha rifiutato la richiesta (HTTP %1$d), quindi Trackhop ha smesso di leggere. Riprova più tardi, oppure usa una API key creata da un account Last.fm Pro.</string>
     <string name="provider_note_lastfm_web">I brani preferiti, recenti e più ascoltati di un profilo Last.fm come origine. Dal 1° dicembre 2026 una API key di Last.fm funziona solo se l\'account che l\'ha creata ha Last.fm Pro; senza una chiave così Trackhop legge invece le pagine pubbliche del tuo profilo (sola lettura, il profilo deve essere pubblico). Con la chiave di un account Pro e la password, Brani preferiti è anche una destinazione: Trackhop li segna come preferiti per te.</string>
+    <string name="lastfm_web_session_expired">Il sito di Last.fm ha chiuso o rifiutato la sessione: accedi di nuovo a last.fm e dai a Trackhop la nuova sessione per segnare i preferiti senza API key.</string>
+    <string name="lastfm_web_love_failed">Il sito di Last.fm non ha segnato né tolto \"%1$s\" dai preferiti.</string>
+    <string name="lastfm_web_cookies_title">Segnare i preferiti senza API key</string>
+    <string name="lastfm_web_cookies_desc">Non ufficiale: Trackhop segna e toglie i preferiti come fa il sito di last.fm, con la tua sessione web. Accedi a last.fm nel browser, copia i suoi cookie (devono esserci sessionid e csrftoken) e incollali qui. Sono conservati con gli altri segreti e mai scritti nel registro.</string>
+    <string name="lastfm_web_cookies_missing">Questi cookie non contengono una sessione di last.fm: servono sessionid e csrftoken.</string>
     <string name="lastfm_key_title">La tua chiave API di Last.fm</string>
     <string name="lastfm_key_body">Per segnare i brani come preferiti serve una tua chiave e, dal 1° dicembre 2026, una API key di Last.fm funziona solo se l\'account che l\'ha creata ha un abbonamento Last.fm Pro. Con un account Pro collegato a Last.fm, compila il modulo (nome dell\'app a piacere, es. Trackhop; gli altri campi possono restare vuoti), poi copia qui la API key e lo shared secret.</string>
     <string name="lastfm_key_create">Crea una chiave su Last.fm</string>

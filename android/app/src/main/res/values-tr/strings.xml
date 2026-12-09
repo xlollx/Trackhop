@@ -106,6 +106,11 @@
     <string name="lastfm_web_no_user">Last.fm: %1$s adında herkese açık bir profil yok.</string>
     <string name="lastfm_web_refused">Last.fm web sitesi isteği reddetti (HTTP %1$d), bu yüzden Trackhop okumayı durdurdu. Daha sonra tekrar dene ya da bir Last.fm Pro hesabının oluşturduğu bir API anahtarı kullan.</string>
     <string name="provider_note_lastfm_web">Bir Last.fm profilinin favori, son ve en çok dinlenen parçaları kaynak olarak. 1 Aralık 2026\'dan beri bir Last.fm API anahtarı yalnızca onu oluşturan hesapta Last.fm Pro varken çalışır; böyle bir anahtar olmadan Trackhop bunun yerine herkese açık profil sayfalarını okur (salt okunur, profil herkese açık olmalı). Bir Pro hesabın anahtarı ve parolanla Favori parçalar bir hedef de olur: Trackhop parçaları senin yerine favorilere ekler.</string>
+    <string name="lastfm_web_session_expired">Last.fm web sitesi oturumu sonlandırdı veya reddetti: API anahtarı olmadan favori eklemek için last.fm\'de yeniden oturum aç ve yeni oturumu Trackhop\'a ver.</string>
+    <string name="lastfm_web_love_failed">Last.fm web sitesi \"%1$s\" parçasını favorilere eklemedi veya çıkarmadı.</string>
+    <string name="lastfm_web_cookies_title">API anahtarı olmadan favori ekle</string>
+    <string name="lastfm_web_cookies_desc">Resmî değil: Trackhop, last.fm web sitesinin yaptığı gibi, oturum açılmış web oturumunla parçaları favorilere ekler ve çıkarır. Tarayıcında last.fm\'de oturum aç, çerezlerini kopyala (sessionid ve csrftoken olmalı) ve buraya yapıştır. Diğer gizli bilgilerle saklanır ve asla günlüğe yazılmaz.</string>
+    <string name="lastfm_web_cookies_missing">Bu çerezlerde oturum açılmış bir last.fm oturumu yok: sessionid ve csrftoken gerekir.</string>
     <string name="lastfm_key_title">Last.fm API anahtarın</string>
     <string name="lastfm_key_body">Parçaları favorilere eklemek için kendi anahtarın gerekir ve 1 Aralık 2026\'dan beri bir Last.fm API anahtarı yalnızca onu oluşturan hesabın Last.fm Pro aboneliği varken çalışır. Last.fm\'e Pro hesabınla giriş yap, formu doldur (uygulama adı serbest, ör. Trackhop; diğer alanlar boş kalabilir), sonra API key ve shared secret\'ı buraya kopyala.</string>
     <string name="lastfm_key_create">Last.fm\'den anahtar al</string>

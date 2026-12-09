@@ -24,6 +24,8 @@ import com.xlollx.songport.net.str
  * a user without a working key is read from their public profile pages instead ([LastFmWeb]): the
  * loved, recent and most played tracks and the Wrapped's top tracks and artists. Read only: loving
  * and scrobbling need a key ([proMessage] says so). Play and AppGallery keep to the official API.
+ * There, a signed-in last.fm web session (its cookies, pasted on Desktop/Docker) lets Trackhop love
+ * and unlove the way the site does ([LastFmWebLove]) when no working key can.
  *
  * Signed in with the password too (#51), Loved tracks is also a target: Trackhop loves and unloves
  * tracks for the user (track.love / track.unlove). The password is sent once, to
@@ -121,14 +123,48 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
         else -> null
     }
 
-    override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
-        writeRefusal(ctx)?.let { throw it }
-        super.addTracks(ctx, playlistId, tracks)
+    override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) =
+        loveOrWeb(ctx, playlistId, tracks, love = true) { super.addTracks(ctx, playlistId, tracks) }
+
+    override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) =
+        loveOrWeb(ctx, playlistId, tracks, love = false) { super.removeTracks(ctx, playlistId, tracks) }
+
+    /**
+     * Loves or unloves with the API ([api]) while a key and its session work; otherwise, or when the
+     * key is refused on the way, with the signed-in web session where there is one ([webCookies]).
+     */
+    private suspend fun loveOrWeb(ctx: Env, playlistId: String, tracks: List<Track>, love: Boolean, api: suspend () -> Unit) {
+        val cookies = webCookies(ctx)
+        val refusal = writeRefusal(ctx)
+        if (refusal == null && (cookies == null || session(ctx) != null)) {
+            try { return api() } catch (e: ProviderException) { if (e.code != REFUSED || cookies == null) throw e }
+        } else if (cookies == null) throw refusal!!
+        if (playlistId != MusicProvider.LIKED_ID) unsupported(ctx)
+        LastFmWebLove.send(ctx, creds(ctx).userName, cookies!!, tracks, love) { forgetWebSession(ctx) }
     }
 
-    override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
-        writeRefusal(ctx)?.let { throw it }
-        super.removeTracks(ctx, playlistId, tracks)
+    /** The signed-in last.fm web session's cookies, where the unofficial way is allowed; null when none. */
+    fun webCookies(ctx: Env): String? =
+        if (!LastFmWeb.enabled) null else ctx.tokens.get(id)?.extra?.get(LastFmWebLove.COOKIES)?.takeIf { it.isNotBlank() }
+
+    /** Loving is possible with the API session, or with the web session where it is allowed. */
+    override fun canLove(ctx: Env) = super.canLove(ctx) || webCookies(ctx) != null
+
+    /**
+     * Keeps the signed-in web session ([cookies], a `Cookie` header for last.fm) with the account's
+     * other secrets, once it holds the session and the CSRF cookie. Never logged.
+     */
+    fun saveWebSession(ctx: Env, cookies: String) {
+        if (!LastFmWeb.enabled) unsupported(ctx)
+        val c = cookies.trim()
+        if (!LastFmWebLove.signedIn(c)) throw ProviderException(ctx.text("lastfm_web_cookies_missing"))
+        val t = ctx.tokens.get(id) ?: throw ProviderException(ctx.text("not_connected"))
+        save(ctx, t.copy(extra = t.extra + (LastFmWebLove.COOKIES to c)))
+    }
+
+    /** Drops the web session (the site refused it): the account stays, read only again. */
+    fun forgetWebSession(ctx: Env) {
+        ctx.tokens.get(id)?.let { t -> save(ctx, t.copy(extra = t.extra - LastFmWebLove.COOKIES)) }
     }
 
     override fun keyRefusal(ctx: Env, code: Int?, http: Int): ProviderException? {
