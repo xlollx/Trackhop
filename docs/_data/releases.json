@@ -1,5 +1,25 @@
 [
  {
+  "id": "v2.3.4",
+  "kind": "app",
+  "version": "2.3.4",
+  "date": "2026-12-09",
+  "notes": {
+   "en": "Trackhop 2.3.4. Reading playlists works again on a web connector whose player changed. Telegram notifications can go to a topic of a group with topics (thanks Doggo785).",
+   "it": "Trackhop 2.3.4. La lettura delle playlist torna a funzionare su un connettore web il cui player è cambiato. Le notifiche Telegram possono andare in un argomento di un gruppo con argomenti (grazie Doggo785).",
+   "es": "Trackhop 2.3.4. La lectura de listas vuelve a funcionar en un conector web cuyo reproductor cambió. Las notificaciones de Telegram pueden ir a un tema de un grupo con temas (gracias Doggo785).",
+   "pt": "Trackhop 2.3.4. A leitura de playlists volta a funcionar em um conector web cujo player mudou. As notificações do Telegram podem ir para um tópico de um grupo com tópicos (obrigado, Doggo785).",
+   "fr": "Trackhop 2.3.4. La lecture des playlists fonctionne à nouveau sur un connecteur web dont le lecteur a changé. Les notifications Telegram peuvent aller dans un sujet d'un groupe avec sujets (merci Doggo785).",
+   "de": "Trackhop 2.3.4. Das Lesen von Playlists funktioniert wieder bei einem Web-Connector, dessen Player sich geändert hat. Telegram-Benachrichtigungen können in ein Thema einer Gruppe mit Themen gehen (danke Doggo785).",
+   "pl": "Trackhop 2.3.4. Odczyt playlist znów działa w łączniku webowym, którego odtwarzacz się zmienił. Powiadomienia Telegram mogą trafiać do wątku w grupie z wątkami (dzięki, Doggo785).",
+   "ru": "Trackhop 2.3.4. Чтение плейлистов снова работает в веб-коннекторе, плеер которого изменился. Уведомления Telegram можно отправлять в тему группы с темами (спасибо Doggo785).",
+   "tr": "Trackhop 2.3.4. Oynatıcısı değişen bir web bağlayıcısında çalma listelerini okuma yeniden çalışıyor. Telegram bildirimleri konulu bir grubun bir konusuna gidebilir (teşekkürler Doggo785).",
+   "ja": "Trackhop 2.3.4。プレーヤーが変更されたウェブコネクタで、プレイリストの読み込みが再び機能するようになりました。Telegram の通知をトピックのあるグループの特定のトピックに送れるようになりました（Doggo785 さんに感謝）。",
+   "ko": "Trackhop 2.3.4. 플레이어가 바뀐 웹 커넥터에서 플레이리스트 읽기가 다시 작동합니다. Telegram 알림을 주제가 있는 그룹의 특정 주제로 보낼 수 있습니다(Doggo785님 감사합니다).",
+   "zh": "Trackhop 2.3.4。在播放器已更改的网页连接器上，读取播放列表的功能已恢复正常。Telegram 通知可以发送到启用话题的群组中的某个话题（感谢 Doggo785）。"
+  }
+ },
+ {
   "id": "server-v2.3.1",
   "kind": "server",
   "version": "2.3.1",
