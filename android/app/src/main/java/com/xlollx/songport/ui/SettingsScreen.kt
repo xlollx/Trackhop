@@ -562,7 +562,8 @@ fun SettingsScreen(
                 PrefRow(Icons.Filled.Key, stringResource(R.string.records_token_title), stringResource(remember(dgOpen) { discogsTokenState(ctx) })) { dgOpen = true }
                 }
                 Providers.all().filter { it.setupGuide != null && it.slot.isEmpty() }.forEach { p ->
-                    val configured = remember(p.id, data.settings) { p.isConfigured(ctx) }
+                    // Last.fm without a key is "configured" where its public pages are read (#134): here, whether a key is there.
+                    val configured = remember(p.id, data.settings) { if (p is com.xlollx.songport.providers.LastFmProvider) p.hasKey(com.xlollx.songport.platform.AndroidEnv.of(ctx)) else p.isConfigured(ctx) }
                     PrefRow(
                         null, p.displayName,
                         stringResource(if (configured) R.string.setup_using_own else R.string.not_configured),

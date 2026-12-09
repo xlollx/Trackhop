@@ -38,8 +38,9 @@ import com.xlollx.songport.providers.LastFmProvider
 /**
  * Loving tracks on Last.fm signs every call with the shared secret of an API key. The GitHub and
  * F-Droid builds carry no key of ours (F-Droid rebuilds them identical from the source), so the
- * user makes one on Last.fm (free, a minute) and pastes the key and its secret right here, next to
- * the password, instead of hunting for the "use your own key" page.
+ * user makes one on Last.fm and pastes the key and its secret right here, next to the password,
+ * instead of hunting for the "use your own key" page. Since 1 December 2026 (#134) a key works only
+ * while the account that made it has Last.fm Pro: the card says so (lastfm_key_body).
  */
 object LastFmKey {
     const val CREATE_URL = "https://www.last.fm/api/account/create"
