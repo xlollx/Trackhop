@@ -1406,9 +1406,12 @@ if (location.hash.length > 1) {
 
     private fun newSync(r: Req) {
         val connected = Providers.connectors().filter(::usable).filter { !com.xlollx.songport.sync.RadioConnectors.isRadio(it.id) || env.may(Permissions.RADIO) }
-        // Link-only sources need nothing added or connected: they are always offered as a source.
-        val list = (connected + Providers.services().filter { it.linkOnly }).distinctBy { it.id }
         val src = r.query["src"]?.let { Providers.byId(it) }
+        // Link-only sources need nothing added or connected: they are always offered as a source, and so
+        // are the File playlists (Tools › File playlists works without adding File to the services: #138)
+        // and the source a page sent here with ("Send to a service").
+        val list = (connected + Providers.services().filter { it.linkOnly || it is LocalFilesProvider } + listOfNotNull(src?.takeIf(::usable)))
+            .distinctBy { it.id }
         val dst = r.query["dst"]?.let { Providers.byId(it) }
         // A radio station or Shazam as the source: their own page, with the station or Shazam's playlist chosen.
         if (src != null && dst != null && com.xlollx.songport.sync.RadioConnectors.isRadio(src.id)) return redirect(r.ex, "/syncs/radio?connector=${q(src.id)}&dst=${q(dst.id)}")
