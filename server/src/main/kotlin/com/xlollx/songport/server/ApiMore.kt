@@ -67,7 +67,13 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val read = NamePatterns.read(sample, NamePatterns.compileAll(lines))
             json(200, buildJsonObject {
                 put("matched", read != null)
-                read?.let { put("artist", it.artist); put("album", it.album); put("title", it.title) }
+                read?.let {
+                    put("artist", it.artist); put("album", it.album); put("title", it.title)
+                    // Only what the pattern read (#92).
+                    if (it.composer.isNotEmpty()) put("composer", it.composer)
+                    if (it.genre.isNotEmpty()) put("genre", it.genre)
+                    if (it.year > 0) put("year", it.year)
+                }
             })
         }
         rest == listOf("files", "zip") && method == "POST" -> {

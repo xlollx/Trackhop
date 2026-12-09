@@ -2019,10 +2019,11 @@
     <string name="files_names_saved">S\'applique à la prochaine importation. Importe à nouveau un fichier pour le lire ainsi.</string>
     <string name="files_names_custom">Tes propres modèles…</string>
     <string name="files_patterns_title">Tes modèles</string>
-    <string name="files_patterns_hint">Un par ligne, essayés dans l\'ordre ; une ligne qu\'aucun ne lit est lue comme d\'habitude. Lus : {artist}, {album}, {title} (requis), {albumartist}. Ignorés : tout autre {nom}, comme {track}, {year} ou {disc} ; * est un texte quelconque, **/ des dossiers quelconques. [ ] marque une partie facultative, / se place entre les dossiers ; espaces, tirets et majuscules sont souples. Ou une expression régulière après re: avec des groupes comme (?&lt;artist&gt;…) et (?&lt;title&gt;…).</string>
+    <string name="files_patterns_hint">Un par ligne, essayés dans l\'ordre ; une ligne qu\'aucun ne lit est lue comme d\'habitude. Lus : {artist}, {album}, {title} (requis), {albumartist}, {composer}, {genre}, {year}. Ignorés : tout autre {nom}, comme {track} ou {disc} ; * est un texte quelconque, **/ des dossiers quelconques. [ ] marque une partie facultative, / se place entre les dossiers ; espaces, tirets et majuscules sont souples. Ou une expression régulière après re: avec des groupes comme (?&lt;artist&gt;…) et (?&lt;title&gt;…).</string>
     <string name="files_patterns_examples">Exemples</string>
     <string name="files_patterns_try">Essaie une ligne de ton fichier</string>
     <string name="files_patterns_result">Artiste : %1$s · Album : %2$s · Titre : %3$s</string>
+    <string name="files_patterns_result_more">Compositeur : %1$s · Genre : %2$s · Année : %3$s</string>
     <string name="files_patterns_nomatch">Aucun modèle ne lit cette ligne : elle sera lue comme d\'habitude.</string>
     <string name="files_patterns_error">Ligne %1$d : %2$s</string>
     <string name="files_select">Sélectionner</string>

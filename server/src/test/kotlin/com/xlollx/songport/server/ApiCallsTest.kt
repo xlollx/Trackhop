@@ -813,6 +813,10 @@ class ApiCallsTest {
         assertEquals("Band", tried.s("artist")); assertEquals("Album", tried.s("album")); assertEquals("Song", tried.s("title"))
         // Tried with other patterns, never saved.
         assertEquals("false", call("POST", "files/try", """{"sample":"x","patterns":["{title} ({artist})"]}""").obj.s("matched"))
+        // Composer, genre and year when the pattern reads them (#92).
+        val more = call("POST", "files/try", """{"sample":"Jazz/Monk/1957 - Blue Monk","patterns":["{genre}/{composer}/{year} - {title}"]}""").obj
+        assertEquals(listOf("Jazz", "Monk", "1957", "Blue Monk"), listOf(more.s("genre"), more.s("composer"), more.s("year"), more.s("title")))
+        assertFalse("genre" in tried)
         assertEquals(listOf("{artist}/{album}/{track} {title}"), env.store.data.settings.fileNamePatterns)
         val zip = client.send(
             HttpRequest.newBuilder(URI("$base/api/v1/files/zip")).header("Authorization", "Bearer $token")

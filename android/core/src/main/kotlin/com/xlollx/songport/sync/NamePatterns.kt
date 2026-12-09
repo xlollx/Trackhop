@@ -10,8 +10,8 @@ package com.xlollx.songport.sync
  *     {artist} - {album} - {track} - {title}
  *     {title} ({artist})
  *
- * - `{artist}`, `{album}`, `{title}` (needed) and `{albumartist}` are read; any other `{name}` —
- *   `{track}`, `{year}`, `{disc}`, `{genre}`, `{any}`… — is matched and left out; `*` is any text in
+ * - `{artist}`, `{album}`, `{title}` (needed), `{albumartist}`, `{composer}`, `{genre}` and `{year}`
+ *   are read (#92); any other `{name}` — `{track}`, `{disc}`, `{any}`… — is matched and left out; `*` is any text in
  *   one folder or name, two stars followed by a slash any number of folders (a discography
  *   folder between the artist and the album, say: then start with the folder above the artist,
  *   `Music/{artist}/` and two stars, or the first folder of the path is taken as the artist).
@@ -21,19 +21,21 @@ package com.xlollx.songport.sync
  *   extension, so the folders above it do not need to be written.
  * - A placeholder used twice, `{artist}/{album}/{artist} - {title}`, is read the first time.
  *
- * Or a regular expression after `re:` with named groups `artist`, `album`, `albumartist`, `title`.
+ * Or a regular expression after `re:` with named groups `artist`, `album`, `albumartist`, `title`,
+ * `composer`, `genre`, `year`.
  */
 object NamePatterns {
 
     /** One compiled line: [source] as written. */
     class Pattern(val source: String, val regex: Regex)
 
-    /** What a pattern read from a name; blank fields were not in the pattern. */
-    data class Reading(val artist: String, val album: String, val title: String) {
-        fun track() = com.xlollx.songport.model.Track(id = "", title = title, artists = CsvCodec.splitArtists(artist), album = album)
+    /** What a pattern read from a name; blank fields (0 for [year]) were not in the pattern. */
+    data class Reading(val artist: String, val album: String, val title: String, val composer: String = "", val genre: String = "", val year: Int = 0) {
+        fun track() = com.xlollx.songport.model.Track(id = "", title = title, artists = CsvCodec.splitArtists(artist), album = album, composer = composer, genre = genre, year = year)
     }
 
-    private val READ = setOf("artist", "album", "title", "albumartist")
+    private val READ = setOf("artist", "album", "title", "albumartist", "composer", "genre")
+    private const val YEAR = "\\d{4}(?:[.-]\\d{1,2}){0,2}"
     private val TOKEN = Regex("""\\[\[\]]|\*\*/?|\*|\{([A-Za-z]+)\}|\s*[-–—]\s*|\s+|\[|\]""")
     private val AUDIO = setOf("mp3", "m4a", "flac", "ogg", "oga", "opus", "wav", "aac", "wma", "alac", "aif", "aiff", "ape", "wv", "mka", "mp4", "m4b", "webm", "dsf", "dff", "mpc")
 
@@ -64,7 +66,7 @@ object NamePatterns {
                     t == "*" -> "[^/]*?"
                     name != null && name in READ && seen.add(name) -> "(?<$name>[^/]+?)"
                     name == "track" -> "(?:\\d{1,2}[-.])?\\d{1,3}\\.?"
-                    name == "year" -> "\\d{4}(?:[.-]\\d{1,2}){0,2}"
+                    name == "year" -> if (seen.add(name)) "(?<year>$YEAR)" else YEAR
                     name != null -> "[^/]*?"
                     t.isBlank() -> "[\\s_]+"
                     else -> "[\\s_]*[-–—][\\s_]*" // a dash, spaced or not
@@ -95,7 +97,8 @@ object NamePatterns {
             val m = p.regex.find(clean) ?: continue
             fun g(n: String) = runCatching { m.groups[n]?.value }.getOrNull()?.replace('_', ' ')?.replace(Regex("\\s+"), " ")?.trim().orEmpty()
             val title = g("title")
-            if (title.isNotEmpty()) return Reading(g("artist").ifEmpty { g("albumartist") }, g("album"), title)
+            val year = Regex("\\d{4}").find(g("year"))?.value?.toInt() ?: 0
+            if (title.isNotEmpty()) return Reading(g("artist").ifEmpty { g("albumartist") }, g("album"), title, g("composer"), g("genre"), year)
         }
         return null
     }

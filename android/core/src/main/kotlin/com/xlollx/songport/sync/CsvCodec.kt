@@ -29,13 +29,21 @@ object CsvCodec {
     private const val COMPUTED_HEADER = "computed_rating"
     /** Where each song's file is ([Track.path], #103): written only when a track has one, read only from Trackhop's own files. */
     private const val PATH_HEADER = "path"
+    /** The year, genre and composer ([Track.year], [Track.genre], [Track.composer], #92): as the path, only when set, read only from Trackhop's own files. */
+    private const val YEAR_HEADER = "year"
+    private const val GENRE_HEADER = "genre"
+    private const val COMPOSER_HEADER = "composer"
 
     fun encode(tracks: List<Track>): String = buildString {
         val shows = tracks.any { !it.feedUrl.isNullOrBlank() || !it.itunesId.isNullOrBlank() }
         val rated = tracks.any { it.rating > 0 || it.albumRating > 0 }
         val located = tracks.any { !it.path.isNullOrBlank() }
         val derived = tracks.any { it.computedRating > 0 }
-        append((HEADER + (if (shows) PODCAST_HEADER else emptyList()) + (if (rated) RATING_HEADER else emptyList()) + (if (located) listOf(PATH_HEADER) else emptyList()) + (if (derived) listOf(COMPUTED_HEADER) else emptyList())).joinToString(",")).append("\r\n")
+        val dated = tracks.any { it.year > 0 }
+        val genres = tracks.any { it.genre.isNotBlank() }
+        val composers = tracks.any { it.composer.isNotBlank() }
+        append((HEADER + (if (shows) PODCAST_HEADER else emptyList()) + (if (rated) RATING_HEADER else emptyList()) + (if (located) listOf(PATH_HEADER) else emptyList()) + (if (derived) listOf(COMPUTED_HEADER) else emptyList()) +
+            (if (dated) listOf(YEAR_HEADER) else emptyList()) + (if (genres) listOf(GENRE_HEADER) else emptyList()) + (if (composers) listOf(COMPOSER_HEADER) else emptyList())).joinToString(",")).append("\r\n")
         fun stars(n: Int) = if (n > 0) n.toString() else ""
         for (t in tracks) {
             var cells = listOf(t.title, t.artistLine, t.album, if (t.durationMs > 0) t.durationMs.toString() else "", t.isrc ?: "")
@@ -43,6 +51,9 @@ object CsvCodec {
             if (rated) cells = cells + listOf(stars(t.rating), stars(t.albumRating))
             if (located) cells = cells + t.path.orEmpty()
             if (derived) cells = cells + stars(t.computedRating)
+            if (dated) cells = cells + (if (t.year > 0) t.year.toString() else "")
+            if (genres) cells = cells + t.genre
+            if (composers) cells = cells + t.composer
             append(cells.joinToString(",") { quote(it) }).append("\r\n")
         }
     }
@@ -73,6 +84,9 @@ object CsvCodec {
         private val iAlbumRating = if (ours) raw.indexOf(RATING_HEADER[1]).takeIf { it >= 0 } else null
         private val iPath = if (ours) raw.indexOf(PATH_HEADER).takeIf { it >= 0 } else null
         private val iComputed = if (ours) raw.indexOf(COMPUTED_HEADER).takeIf { it >= 0 } else null
+        private val iYear = if (ours) raw.indexOf(YEAR_HEADER).takeIf { it >= 0 } else null
+        private val iGenre = if (ours) raw.indexOf(GENRE_HEADER).takeIf { it >= 0 } else null
+        private val iComposer = if (ours) raw.indexOf(COMPOSER_HEADER).takeIf { it >= 0 } else null
         // "duration_ms" (ours, Exportify's "Duration (ms)") is milliseconds whatever the size: an 8-second
         // interlude is 8000 ms, not 8000 seconds.
         private val inMs = iDur != null && header[iDur].endsWith("ms")
@@ -94,7 +108,8 @@ object CsvCodec {
             return withStableId(Track(
                 id = "", title = title, artists = splitArtists(artist), album = album, durationMs = dur, isrc = isrc, feedUrl = feed, itunesId = itunes,
                 rating = stars(iRating), albumRating = stars(iAlbumRating), path = at(iPath).ifEmpty { null },
-                computedRating = stars(iComputed),
+                computedRating = stars(iComputed), year = at(iYear).toIntOrNull()?.takeIf { it in 1..9999 } ?: 0,
+                genre = at(iGenre), composer = at(iComposer),
             ))
         }
     }

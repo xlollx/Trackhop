@@ -202,6 +202,19 @@ class ItunesLibraryTest {
       <key>$id</key>
       <dict><key>Track ID</key><integer>$id</integer><key>Name</key><string>$name</string><key>Artist</key><string>X</string>$extra</dict>"""
 
+    @Test fun genreComposerAndYearAreKeptWithTheSong() {
+        val xml = ratedLibrary(
+            rated(1, "<key>Genre</key><string>Classical</string><key>Composer</key><string>J.S. Bach</string><key>Year</key><integer>1981</integer>"),
+            rated(2, ""),
+        )
+        val tracks = ItunesLibrary.read(xml).asOneList()
+        assertEquals(listOf("Classical", ""), tracks.map { it.genre })
+        assertEquals(listOf("J.S. Bach", ""), tracks.map { it.composer })
+        assertEquals(listOf(1981, 0), tracks.map { it.year })
+        // Into the File playlist's CSV and back.
+        assertEquals(tracks, CsvCodec.parse(CsvCodec.encode(tracks)))
+    }
+
     @Test fun voiceMemosAreLeftOutButSongsAreNot() {
         val file = "<key>Track Type</key><string>File</string><key>Location</key><string>file:///m/a.mp3</string>"
         val xml = """<plist version="1.0"><dict><key>Tracks</key><dict>
