@@ -4017,6 +4017,11 @@
     <string name="apple_removal_check_description">Создан Trackhop один раз, чтобы проверить, может ли он удалять треки из ваших плейлистов Apple Music. Его можно удалить.</string>
     <string name="login_url_away">Адрес вне дома (необязательно)</string>
     <string name="login_url_away_hint">Используется, когда первый не отвечает, например на мобильных данных. В Wi-Fi сначала пробуется первый; запоминается последний сработавший.</string>
+    <string name="login_headers">Дополнительные HTTP-заголовки (необязательно)</string>
+    <string name="login_headers_hint">Для сервера за прокси с аутентификацией (Pangolin, Cloudflare Access, Authelia, Authentik, basic auth…): один заголовок на строку, в виде Имя: значение. Отправляются с каждым запросом к этому серверу и хранятся в зашифрованном виде вместе с его входом.</string>
+    <string name="login_headers_invalid">Дополнительные заголовки, строка %1$d: запишите в виде Имя: значение, в имени только буквы, цифры и -, в значении без переносов строк и спецсимволов.</string>
+    <string name="login_headers_reserved">Дополнительные заголовки, строка %1$d: %2$s — заголовок, которым Trackhop входит, его нельзя заменить.</string>
+    <string name="error_proxy_refused">%1$s: прокси перед сервером отклонил запрос: проверьте дополнительные заголовки.</string>
     <string name="account_via_home">Сейчас через: %1$s (дом)</string>
     <string name="account_via_away">Сейчас через: %1$s (вне дома)</string>
     <string name="why_not_matched_q">Почему не сопоставлено?</string>

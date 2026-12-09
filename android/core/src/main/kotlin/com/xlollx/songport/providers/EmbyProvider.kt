@@ -25,6 +25,9 @@ class EmbyProvider(slot: String = "") : JellyfinProvider(slot) {
     override val supportsQuickConnect: Boolean get() = false
     override val loginForm = LoginForm(needsUrl = true, needsUser = true, needsSecret = true, hintName = "login_hint_emby", secretOptional = true)
 
+    // Emby's sign-in travels in its own headers, not in Authorization (left to a basic-auth proxy).
+    override val ownHeaders: Set<String> get() = setOf("X-Emby-Authorization", "X-Emby-Token", "X-MediaBrowser-Token")
+
     override fun headers(token: String?, device: String): Map<String, String> = embyHeaders(token, device)
 
     // Every Emby sign-in before 2.3 sent this one, on every device.

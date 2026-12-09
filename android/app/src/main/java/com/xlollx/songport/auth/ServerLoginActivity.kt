@@ -101,6 +101,11 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
     var away by rememberSaveable { mutableStateOf(runCatching { provider.awayAddress(com.xlollx.songport.platform.AndroidEnv.of(ctx)) }.getOrNull().orEmpty()) }
     var user by rememberSaveable { mutableStateOf(known?.userName.orEmpty()) }
     var secret by com.xlollx.songport.ui.rememberUnsavedSecret("login:" + provider.id) { "" }
+    // Extra headers for a server behind an authenticating proxy (#135): secret like the password, never in the saved state.
+    val offersHeaders = form.needsUrl && provider.offersExtraHeaders
+    var extraHeaders by com.xlollx.songport.ui.rememberUnsavedSecret("login-headers:" + provider.id) {
+        if (offersHeaders) runCatching { provider.extraHeaders(com.xlollx.songport.platform.AndroidEnv.of(ctx)) }.getOrNull().orEmpty() else ""
+    }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     // Jellyfin Quick Connect (#45): the code to approve on a signed-in device, while waiting.
@@ -179,6 +184,12 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth(),
             )
+            if (offersHeaders) OutlinedTextField(
+                value = extraHeaders, onValueChange = { extraHeaders = it; error = null }, enabled = !busy, minLines = 2,
+                label = { Text(stringResource(R.string.login_headers)) }, placeholder = { Text("CF-Access-Client-Id: …") },
+                supportingText = { Text(stringResource(R.string.login_headers_hint)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii), modifier = Modifier.fillMaxWidth(),
+            )
             if (askKey) com.xlollx.songport.ui.LastFmKeyCard(lfKey, { lfKey = it; error = null }, lfSecret, { lfSecret = it; error = null }, enabled = !busy)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             Button(
@@ -190,7 +201,8 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
                         try {
                             if (askKey) com.xlollx.songport.ui.LastFmKey.save(ctx, lfKey, lfSecret)
                             if (form.needsUrl && provider.offersSecondAddress)
-                                provider.loginWithAddresses(com.xlollx.songport.platform.AndroidEnv.of(ctx), url, away, user, secret, apiKey = if (byKey) secret else null)
+                                provider.loginWithAddresses(com.xlollx.songport.platform.AndroidEnv.of(ctx), url, away, user, secret, apiKey = if (byKey) secret else null,
+                                    headers = if (offersHeaders) extraHeaders else null)
                             else if (byKey) provider.loginWithApiKey(com.xlollx.songport.platform.AndroidEnv.of(ctx), url, secret)
                             else provider.login(ctx, url, user, secret)
                             onDone(ctx.getString(R.string.auth_done, provider.displayName))
@@ -212,7 +224,7 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
                         busy = true; error = null
                         qcJob = scope.launch {
                             try {
-                                val qc = jellyfin.quickConnectStart(com.xlollx.songport.platform.AndroidEnv.of(ctx), url)
+                                val qc = jellyfin.quickConnectStart(com.xlollx.songport.platform.AndroidEnv.of(ctx), url, if (offersHeaders) extraHeaders else null)
                                 qcCode = qc.code
                                 // Up to 5 minutes, every 3 s: the server forgets the code after a while anyway.
                                 var ok = false

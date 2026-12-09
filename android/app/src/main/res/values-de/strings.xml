@@ -3769,6 +3769,11 @@
     <string name="apple_removal_check_description">Einmalig von Trackhop angelegt, um zu prüfen, ob es Titel aus deinen Apple-Music-Playlists entfernen kann. Du kannst sie löschen.</string>
     <string name="login_url_away">Adresse unterwegs (optional)</string>
     <string name="login_url_away_hint">Wird genutzt, wenn die erste nicht antwortet, zum Beispiel mit mobilen Daten. Im WLAN wird zuerst die erste versucht; die zuletzt funktionierende wird gemerkt.</string>
+    <string name="login_headers">Zusätzliche HTTP-Header (optional)</string>
+    <string name="login_headers_hint">Für einen Server hinter einem Authentifizierungs-Proxy (Pangolin, Cloudflare Access, Authelia, Authentik, Basic Auth…): ein Header pro Zeile, als Name: Wert. Wird mit jeder Anfrage an diesen Server gesendet und verschlüsselt mit seiner Anmeldung gespeichert.</string>
+    <string name="login_headers_invalid">Zusätzliche Header, Zeile %1$d: schreibe sie als Name: Wert, mit nur Buchstaben, Ziffern und - im Namen und ohne Zeilenumbrüche oder Sonderzeichen im Wert.</string>
+    <string name="login_headers_reserved">Zusätzliche Header, Zeile %1$d: %2$s ist der Header, mit dem sich Trackhop anmeldet, er kann nicht ersetzt werden.</string>
+    <string name="error_proxy_refused">%1$s: Der Proxy vor dem Server hat die Anfrage abgelehnt: prüfe die zusätzlichen Header.</string>
     <string name="account_via_home">Jetzt über: %1$s (zu Hause)</string>
     <string name="account_via_away">Jetzt über: %1$s (unterwegs)</string>
     <string name="why_not_matched_q">Warum nicht zugeordnet?</string>

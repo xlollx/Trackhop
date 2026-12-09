@@ -50,6 +50,8 @@ object Http {
         .writeTimeout(40, TimeUnit.SECONDS)
         .retryOnConnectionFailure(true)
         .addInterceptor(hostInterceptor)
+        // A personal server behind an authenticating proxy: the user's extra headers (#135).
+        .addNetworkInterceptor(ServerHeaders.interceptor)
         .build()
 
     class Landing(val url: String, val code: Int, val page: String)

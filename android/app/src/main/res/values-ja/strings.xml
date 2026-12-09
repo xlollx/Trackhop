@@ -3645,6 +3645,11 @@
     <string name="apple_removal_check_description">Apple Music のプレイリストから曲を削除できるか確認するため、Trackhop が一度だけ作成しました。削除して構いません。</string>
     <string name="login_url_away">外出先のアドレス（任意）</string>
     <string name="login_url_away_hint">最初のアドレスが応答しないとき（モバイルデータなど）に使います。Wi-Fi では最初のアドレスを先に試し、最後に使えた方を覚えます。</string>
+    <string name="login_headers">追加の HTTP ヘッダー（任意）</string>
+    <string name="login_headers_hint">認証プロキシ（Pangolin、Cloudflare Access、Authelia、Authentik、Basic 認証など）の背後にあるサーバー用：1 行に 1 つ、名前: 値 の形式で書きます。このサーバーへのすべてのリクエストで送信され、ログイン情報と一緒に暗号化して保存されます。</string>
+    <string name="login_headers_invalid">追加ヘッダー %1$d 行目：名前: 値 の形式で書いてください。名前には英数字と - のみ、値には改行や特殊文字を含めないでください。</string>
+    <string name="login_headers_reserved">追加ヘッダー %1$d 行目：%2$s は Trackhop がログインに使うヘッダーなので置き換えられません。</string>
+    <string name="error_proxy_refused">%1$s：サーバーの前にあるプロキシがリクエストを拒否しました。追加ヘッダーを確認してください。</string>
     <string name="account_via_home">現在の接続先：%1$s（自宅）</string>
     <string name="account_via_away">現在の接続先：%1$s（外出先）</string>
     <string name="why_not_matched_q">なぜ一致しなかった？</string>

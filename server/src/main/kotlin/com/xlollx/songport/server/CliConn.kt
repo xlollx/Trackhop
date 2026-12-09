@@ -23,6 +23,8 @@ internal class CliConn(private val c: CliCommands) {
         val commands: List<Cli.Cmd> = listOf(
             Cli.Cmd("address", "Services and playlists", listOf("address <service> [<url> | none]"), "a personal server's second address, for away from home",
                 "Tried when the first one does not answer; the one that worked last is tried first next time. Without <url> it shows both."),
+            Cli.Cmd("headers", "Services and playlists", listOf("headers <service> [\"Name: value\" ... | none]"), "a personal server's extra HTTP headers, for a server behind an authenticating proxy",
+                "Sent with every request to the server (Cloudflare Access, Pangolin, Authelia…). One header per argument; they replace the ones before. Without any it shows their names, never their values."),
             Cli.Cmd("why", "Syncs", listOf("why <sync> \"Artist - Title\""), "why a track was not matched: the closest candidates, their score and its parts"),
             Cli.Cmd("plex", "Discover", listOf(
                 "plex sounds-like \"<song>\" [--service plex@2] [--limit 25]",
@@ -48,6 +50,7 @@ internal class CliConn(private val c: CliCommands) {
     /** The exit code, or null for a command that is not one of these. */
     fun run(command: String, p: List<String>, o: Cli.Opts): Int? = when (command) {
         "address" -> address(p)
+        "headers" -> headers(p)
         "why" -> why(p)
         "plex" -> plex(p, o)
         else -> null
@@ -62,6 +65,17 @@ internal class CliConn(private val c: CliCommands) {
         if (!r.containsKey("addressInUse")) throw Cli.Failure(1, "${s.s("name")} is not a connected personal server reached at an address")
         out.println("Second address: ${r["awayAddress"].str() ?: "none"}")
         out.println("Now via: ${r["addressInUse"].str() ?: "-"}")
+        return 0
+    }
+
+    private fun headers(p: List<String>): Int {
+        if (p.isEmpty()) throw Cli.Failure(2, "usage: trackhop headers <service> [\"Name: value\" ... | none]")
+        val s = c.service(p[0])
+        val r = if (p.size > 1) api.send("PUT", "services/${enc(s.s("id"))}/headers", buildJsonObject { put("headers", if (p.drop(1) == listOf("none")) "" else p.drop(1).joinToString("\n")) }).jsonObject
+            else api.get("services/${enc(s.s("id"))}").jsonObject
+        if (c.asJson) return print(r).let { 0 }
+        val names = (r["extraHeaders"] as? JsonArray ?: throw Cli.Failure(1, "${s.s("name")} is not a connected personal server reached at an address")).mapNotNull { it.str() }
+        out.println("Extra headers: ${if (names.isEmpty()) "none" else names.joinToString(", ")}")
         return 0
     }
 

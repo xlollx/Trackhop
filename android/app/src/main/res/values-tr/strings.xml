@@ -3767,6 +3767,11 @@
     <string name="apple_removal_check_description">Trackhop tarafından Apple Music çalma listelerinizden parça kaldırabildiğini denetlemek için bir kez oluşturuldu. Silebilirsiniz.</string>
     <string name="login_url_away">Ev dışı adres (isteğe bağlı)</string>
     <string name="login_url_away_hint">İlki yanıt vermediğinde kullanılır, örneğin mobil veride. Wi-Fi\'da önce ilki denenir; en son çalışan hatırlanır.</string>
+    <string name="login_headers">Ek HTTP başlıkları (isteğe bağlı)</string>
+    <string name="login_headers_hint">Kimlik doğrulayan bir proxy (Pangolin, Cloudflare Access, Authelia, Authentik, basic auth…) arkasındaki sunucu için: her satıra bir başlık, Ad: değer biçiminde. Bu sunucuya giden her istekle gönderilir ve oturum bilgisiyle birlikte şifreli saklanır.</string>
+    <string name="login_headers_invalid">Ek başlıklar, satır %1$d: Ad: değer biçiminde yaz; adda yalnızca harf, rakam ve - olsun, değerde satır sonu veya özel karakter olmasın.</string>
+    <string name="login_headers_reserved">Ek başlıklar, satır %1$d: %2$s, Trackhop\'un oturum açtığı başlıktır, değiştirilemez.</string>
+    <string name="error_proxy_refused">%1$s: sunucunun önündeki proxy isteği reddetti: ek başlıkları kontrol et.</string>
     <string name="account_via_home">Şu an: %1$s (ev)</string>
     <string name="account_via_away">Şu an: %1$s (ev dışı)</string>
     <string name="why_not_matched_q">Neden eşleşmedi?</string>

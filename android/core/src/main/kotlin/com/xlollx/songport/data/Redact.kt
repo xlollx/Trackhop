@@ -37,9 +37,18 @@ object Redact {
     // A folder under the user's home: the user name in it (Linux, macOS, Windows; also as a URL path).
     private val homePath = Regex("""(?i)(/home/|/Users/|[A-Z]:\\\\?Users\\\\?|[A-Z]:/Users/)([^/\\\s"'<>:]+)""")
 
-    /** [text] without its secrets; [servers] are the user's own server addresses, hidden wherever they appear. */
-    fun text(text: String, servers: Collection<String> = emptyList()): String {
+    /**
+     * [text] without its secrets; [servers] are the user's own server addresses, hidden wherever they appear.
+     * [secrets] are values hidden as they are wherever they appear: the extra headers of the user's
+     * servers (#135), with those the connectors registered in this run ([ServerHeaders.values]).
+     */
+    fun text(text: String, servers: Collection<String> = emptyList(), secrets: Collection<String> = emptyList()): String {
         var t = text
+        // A value with a scheme ("Basic dXNl…"): its credential alone too.
+        (secrets + com.xlollx.songport.net.ServerHeaders.values()).map { it.trim() }
+            .flatMap { v -> listOfNotNull(v.takeIf { it.length >= 4 }, v.substringAfterLast(' ').takeIf { ' ' in v && it.length >= 8 }) }.distinct().sortedByDescending { it.length }.forEach { s ->
+            t = t.replace(s, HIDDEN)
+        }
         servers.map { it.trim().trimEnd('/') }.filter { it.length > 6 }.sortedByDescending { it.length }.forEach { s ->
             t = t.replace(s, "[server]", ignoreCase = true)
             val bare = s.substringAfter("://")

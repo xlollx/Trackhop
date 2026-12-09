@@ -39,6 +39,10 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
     override val matchesByPath = true
     override val loginForm = LoginForm(needsUrl = true, needsUser = false, needsSecret = true, secretLabelName = "login_token", hintName = "login_hint_plex")
 
+    // Behind an authenticating proxy (#135): any header but the token it signs in with.
+    override val offersExtraHeaders: Boolean get() = true
+    override val ownHeaders: Set<String> get() = setOf("X-Plex-Token")
+
     /**
      * Liked songs (2.2): Plex has none, so a song rated five stars is one, as Plexist does it. Trackhop
      * keeps a register of the songs it rated ([LOVED]): taking a like away clears only those, never
@@ -68,6 +72,7 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
         // Only reads are tried again after a 502/503/504: adding to a playlist (PUT .../items) appends,
         // and a write the server applied before the error would land twice.
         val resp = Http.send(method, "${t.extra["url"]}$path", mapOf("X-Plex-Token" to t.accessToken, "Accept" to "application/json"), retryServerErrors = method == "GET")
+        checkProxy(ctx, resp)
         // The account's own token refused: a session gone. A token being signed in with: only a wrong one.
         if (resp.code == 401 && t.accessToken == ctx.tokens.get(id)?.accessToken) throw sessionRefused(displayName)
         if (!resp.ok) throw ProviderException("$displayName API ${resp.code}: ${resp.body.take(200)}")

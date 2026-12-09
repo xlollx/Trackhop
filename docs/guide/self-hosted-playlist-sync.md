@@ -90,6 +90,27 @@ of the `scripts/live_servers.sh` set. To check a pod by hand: request the Subson
 `curl "https://POD/rest/ping?u=USER&t=$(printf %s"PASSWORDSALT" | md5sum | cut -d' ' -f1)&s=SALT&v=1.16.1&c=test&f=json"`
 must answer `"status":"ok"` with `"type":"funkwhale"`; then add the pod in Trackhop and run a sync to a new playlist.
 
+## A server behind an authenticating proxy
+
+If your Navidrome (or another Subsonic server), Jellyfin, Emby or Plex sits behind a proxy that
+asks for its own sign-in (Pangolin, Cloudflare Access, Authelia, Authentik, a basic-auth proxy),
+fill in **Extra HTTP headers** on its sign-in form, in the app or on the Desktop / Docker page:
+one header per line, as `Name: value`, for example a Cloudflare Access service token:
+
+```
+CF-Access-Client-Id: 1234abcd.access
+CF-Access-Client-Secret: 0123456789abcdef
+```
+
+They go with every request Trackhop makes to that server (its API, covers, the connection test),
+never to another host, and are kept, encrypted, with the server's password or token. Reports and
+logs never show them. The headers the connector signs in with cannot be replaced (`Authorization`
+on Jellyfin, `X-Emby-Token` on Emby, `X-Plex-Token` on Plex), nor `Host` or `Content-Length`;
+on Subsonic servers `Authorization` is free for a basic-auth proxy. Left empty, nothing changes.
+When the proxy refuses a request with its own page, the error says so: check the headers. On a
+connected server the Desktop / Docker page, `PUT /api/v1/services/{service}/headers` and
+`trackhop headers` replace them.
+
 ## Why self-host it
 
 - **Your logins stay with you**: nothing goes through a third-party service.

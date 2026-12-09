@@ -3645,6 +3645,11 @@
     <string name="apple_removal_check_description">Trackhop 仅创建一次，用于检查能否从你的 Apple Music 歌单中移除曲目。你可以删除它。</string>
     <string name="login_url_away">外出时的地址（可选）</string>
     <string name="login_url_away_hint">第一个地址无响应时使用，例如使用移动数据时。连接 Wi-Fi 时先尝试第一个；会记住上次可用的地址。</string>
+    <string name="login_headers">额外的 HTTP 标头（可选）</string>
+    <string name="login_headers_hint">用于位于认证代理（Pangolin、Cloudflare Access、Authelia、Authentik、Basic 认证等）后面的服务器：每行一个标头，格式为 名称: 值。随发往此服务器的每个请求发送，并与其登录信息一起加密保存。</string>
+    <string name="login_headers_invalid">额外标头第 %1$d 行：请写成 名称: 值，名称只能包含字母、数字和 -，值中不能有换行或特殊字符。</string>
+    <string name="login_headers_reserved">额外标头第 %1$d 行：%2$s 是 Trackhop 用于登录的标头，不能替换。</string>
+    <string name="error_proxy_refused">%1$s：服务器前面的代理拒绝了请求：请检查额外标头。</string>
     <string name="account_via_home">当前通过：%1$s（家中）</string>
     <string name="account_via_away">当前通过：%1$s（外出）</string>
     <string name="why_not_matched_q">为什么没有匹配？</string>

@@ -3644,6 +3644,11 @@
     <string name="apple_removal_check_description">Apple Music 플레이리스트에서 곡을 뺄 수 있는지 확인하려고 Trackhop이 한 번 만들었어요. 삭제해도 돼요.</string>
     <string name="login_url_away">외부 주소(선택)</string>
     <string name="login_url_away_hint">첫 번째 주소가 응답하지 않을 때(예: 모바일 데이터) 사용해요. Wi-Fi에서는 첫 번째 주소를 먼저 시도하고, 마지막으로 연결된 주소를 기억해요.</string>
+    <string name="login_headers">추가 HTTP 헤더(선택)</string>
+    <string name="login_headers_hint">인증 프록시(Pangolin, Cloudflare Access, Authelia, Authentik, 기본 인증 등) 뒤에 있는 서버용: 한 줄에 하나씩 이름: 값 형식으로 적어요. 이 서버로 가는 모든 요청에 함께 보내고, 로그인 정보와 함께 암호화해 저장해요.</string>
+    <string name="login_headers_invalid">추가 헤더 %1$d번째 줄: 이름: 값 형식으로 적어 주세요. 이름에는 영문자, 숫자, - 만, 값에는 줄바꿈이나 특수 문자가 없어야 해요.</string>
+    <string name="login_headers_reserved">추가 헤더 %1$d번째 줄: %2$s은(는) Trackhop이 로그인에 쓰는 헤더라 바꿀 수 없어요.</string>
+    <string name="error_proxy_refused">%1$s: 서버 앞의 프록시가 요청을 거부했어요. 추가 헤더를 확인하세요.</string>
     <string name="account_via_home">현재 연결: %1$s(집)</string>
     <string name="account_via_away">현재 연결: %1$s(외부)</string>
     <string name="why_not_matched_q">왜 연결되지 않았나요?</string>

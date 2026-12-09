@@ -55,7 +55,27 @@ internal fun Web.apiKeyForm(p: CredentialsProvider): String =
 <label>${h(env.text("login_url"))}</label><input type="url" name="url" required>
 ${if (p.offersSecondAddress) awayField() else ""}
 <label>${h(env.text("login_apikey"))}</label><input type="password" name="apiKey" autocomplete="off" required>
+${headersField(p)}
 <p><button class="secondary">${h(env.text("login_submit"))}</button></p></form>"""
+
+// ------------------------------------------------------------------ Extra headers (#135)
+
+/** The extra headers of a sign-in form, for a server behind an authenticating proxy: optional, one per line. Empty for a connector without them. */
+internal fun Web.headersField(p: CredentialsProvider, required: Boolean = false): String =
+    if (!p.offersExtraHeaders) "" else
+        """<label>${h(env.text("login_headers"))}</label><textarea name="headers" rows="3" autocomplete="off" spellcheck="false" placeholder="CF-Access-Client-Id: …"${if (required) " required" else ""}></textarea>
+<p class="muted">${h(env.text("login_headers_hint"))}</p>"""
+
+/**
+ * On a connected server: the names of its extra headers (never their values, which stay with its
+ * sign-in), new ones to replace them, and a button to take them away.
+ */
+internal fun Web.headersCard(p: CredentialsProvider): String {
+    val names = p.extraHeaderNames(env)
+    val now = if (names.isEmpty()) "" else """<p>Sent now: <b>${h(names.joinToString(", "))}</b></p>"""
+    return """<form method="post" action="/connectors/${q(p.id)}/headers" class="card">$now${headersField(p, required = true)}<p><button class="secondary">Save</button></p></form>""" +
+        if (names.isNotEmpty()) Html.postButton("/connectors/${q(p.id)}/headers", "Remove the extra headers", "secondary", fields = mapOf("remove" to "1")) else ""
+}
 
 // ------------------------------------------------------------------ Two addresses (2.2)
 
@@ -81,6 +101,7 @@ internal fun Web.quickConnectForm(p: JellyfinProvider): String =
     """<form method="post" action="/connectors/${q(p.id)}/quickconnect" class="card"><h3>${h(env.text("login_qc_title"))}</h3>
 <p class="muted">${h(env.text("login_qc_hint"))}</p>
 <label>${h(env.text("login_url"))}</label><input type="url" name="url" required>
+${headersField(p)}
 <p><button class="secondary">${h(env.text("login_qc_button"))}</button></p></form>"""
 
 private fun quickConnectOf(p: MusicProvider): JellyfinProvider? = (p as? JellyfinProvider)?.takeIf { it.supportsQuickConnect }
@@ -90,7 +111,7 @@ internal fun Web.quickConnectStart(r: Web.Req, p: MusicProvider) {
     val back = "/connectors/${q(p.id)}"
     val jf = quickConnectOf(p) ?: return send(r.ex, 404, errorPage(404))
     internalAddressProblem(r.form["url"])?.let { return redirect(r.ex, "$back?err=${q(it)}") }
-    val qc = runCatching { runBlocking { jf.quickConnectStart(env, r.form["url"].orEmpty()) } }
+    val qc = runCatching { runBlocking { jf.quickConnectStart(env, r.form["url"].orEmpty(), r.form["headers"]) } }
         .getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: it.javaClass.simpleName)}") }
     val token = quickConnects.put(p.id, qc)
     redirect(r.ex, "$back/quickconnect?t=${q(token)}")

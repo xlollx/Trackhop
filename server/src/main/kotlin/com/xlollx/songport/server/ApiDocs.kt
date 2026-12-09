@@ -84,6 +84,7 @@ internal object ApiDocs {
         Call("POST", "/services/shazam", "Services", "Shazam as a service (one): a sync from it (\"source\": {\"service\": \"shazam\"}) brings every song you Shazam, from My Shazam Tracks on Spotify."),
         Call("DELETE", "/services/{service}", "Services", "Takes a radio station or Shazam away; refused (409) while a sync comes through it."),
         Call("PUT", "/services/{service}/address", "Services", "A personal server's second address (away from home): tried when the first does not answer.", body = "{\"away\": \"https://…\" | null}"),
+        Call("PUT", "/services/{service}/headers", "Services", "A personal server's extra HTTP headers, for a server behind an authenticating proxy (Cloudflare Access, Pangolin, Authelia…): sent with every request to it, kept with its sign-in. The answer lists their names (extraHeaders), never their values.", body = "{\"headers\": \"Name: value\\nName: value\" | null}"),
         Call("GET", "/services/{service}/search", "Services", "Look for a track: q is \"Artist - Title\" or a link.", listOf("q", "limit")),
         Call("POST", "/services/{service}/reconnect", "Services", "Reconnect: the account's session renewed now (renewed: true); when it cannot be, the account is signed out (signedOut: true) and signIn is the page to sign in again; neither: the service could not be reached, nothing changed. message says it in words."),
         Call("GET", "/services/{service}/profile", "Services", "Deezer (web) on a Family account: its profiles, the one the account acts as marked."),
