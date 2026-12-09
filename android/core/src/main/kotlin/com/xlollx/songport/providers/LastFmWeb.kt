@@ -62,18 +62,18 @@ object LastFmWeb {
      * One request at a time, the next at least [gapMs] after the end of the one before, whoever
      * asks (a sync's parallel searches, its blocks of loves, the review's search box).
      */
-    class Pace(private val gapMs: Long) {
+    class Pace(private val gapMs: Long, private val atLeast: () -> Long = { 0L }) {
         private val lock = kotlinx.coroutines.sync.Mutex()
         @Volatile private var lastAt: Long? = null
         suspend fun <T> run(block: suspend () -> T): T = lock.withLock {
-            lastAt?.let { val wait = gapMs - (clock() - it); if (wait > 0) Http.pause(wait) }
+            lastAt?.let { val wait = maxOf(gapMs, atLeast()) - (clock() - it); if (wait > 0) Http.pause(wait) }
             try { block() } finally { lastAt = clock() }
         }
         fun reset() { lastAt = null }
     }
 
     /** The pace of the site's search. */
-    val searchPace = Pace(PAGE_GAP_MS)
+    val searchPace = Pace(PAGE_GAP_MS, ::limitedGap)
 
     /** The site's code and when it refused a search; null while it has not. */
     @Volatile private var searchRefused: Pair<Int, Long>? = null
@@ -93,9 +93,36 @@ object LastFmWeb {
     /** A 406 got past out of sight: the next requests go there at once ([outOfSightFirst]). */
     internal fun blocked() { blockedAt = clock() }
 
+    /** The first pause after the site said "Rate Limited" (406), doubled at each one after, up to [RATE_PAUSE_MAX_MS]. */
+    const val RATE_PAUSE_MS = 3_000L
+    const val RATE_PAUSE_MAX_MS = 30_000L
+    @Volatile private var limitedTimes = 0
+    @Volatile private var limitedAt: Long? = null
+
+    /**
+     * The site limited the requests (a 406, "Last.fm - Rate Limited", or a page out of sight that did
+     * not load): a pause before the next one, longer each time (3 s, 6 s, 12 s… at most 30 s), and
+     * from now on at least [RATE_PAUSE_MS] between two requests ([limitedGap]) for a while.
+     */
+    internal suspend fun slowDown(env: Env, why: String) {
+        if (limitedAt?.let { clock() - it >= BLOCK_REST_MS } == true) limitedTimes = 0
+        val n = ++limitedTimes
+        limitedAt = clock()
+        val ms = minOf(RATE_PAUSE_MS shl minOf(n - 1, 4), RATE_PAUSE_MAX_MS)
+        runCatching { env.log(LastFmProvider.SERVICE, "web: $why: waiting ${ms / 1000}s before the next request") }
+        Http.pause(ms)
+    }
+
+    /** The gap between two requests while the site limits them (see [slowDown]); 0 otherwise. */
+    fun limitedGap(): Long = if (limitedAt?.let { clock() - it < BLOCK_REST_MS } == true) RATE_PAUSE_MS else 0L
+
+    /** The page out of sight was closed by Android (its renderer stopped, most often for memory). */
+    class PageGone(message: String = "the page out of sight was closed by Android") : java.io.IOException(message)
+
     /** What a run remembers forgotten (the tests, between two). */
     internal fun forgetRun() {
         searchPace.reset(); LastFmWebLove.pace.reset(); searchRefused = null; searchHiddenAt = null; blockedAt = null
+        limitedTimes = 0; limitedAt = null
         LastFmProvider.refusedOwnKey = null
     }
 
@@ -199,6 +226,7 @@ object LastFmWeb {
                     }
                     if (f.code == BLOCKED) {
                         // Refused as a client (406): asked once out of sight, then everything goes there for a while.
+                        slowDown(env, "search refused (406)")
                         readHidden(env, p, s, "search", 1, path, user, refused = BLOCKED) { parseSearch(it) }.also { blocked() }
                     } else try { parseSearch(f.body) } catch (_: NotAList) {
                         diagnose(env, p, "search", 1, f, user)
@@ -335,13 +363,14 @@ object LastFmWeb {
         // Refused as a client a short while ago (406): out of sight at once.
         var hidden = outOfSightFirst() && pageReader != null
         while (true) {
-            if (page > 1) Http.pause(PAGE_GAP_MS)
+            if (page > 1) Http.pause(maxOf(PAGE_GAP_MS, limitedGap()))
             val sep = if ('?' in path) '&' else '?'
             val pagePath = if (page == 1) path else "$path${sep}page=$page"
             val parsed = if (hidden) readHidden(env, p, s, what, page, pagePath, user) else {
                 val f = get(env, pagePath, user, s, p, what)
                 if (f.code == BLOCKED) {
                     // Refused as a client (406): this page once out of sight, the rest of the list there too.
+                    slowDown(env, "$what refused (406)")
                     readHidden(env, p, s, what, page, pagePath, user, refused = BLOCKED).also { hidden = true; blocked() }
                 } else try { parse(f.body, user) } catch (_: NotAList) {
                     diagnose(env, p, what, page, f, user)
@@ -372,11 +401,26 @@ object LastFmWeb {
             throw ProviderException(env.text("lastfm_web_unreadable"))
         }
         val reader = pageReader?.takeIf { enabled } ?: stop(if (refused != 0) "was refused ($refused) and there is no page out of sight here" else "is not the list (a browser check?)")
-        runCatching { env.log(p.id, "web: $what page $page: read in a page out of sight instead") }
-        val h = try {
+        // Said once while everything goes out of sight, not for every page.
+        if (!outOfSightFirst()) runCatching { env.log(p.id, "web: $what page $page: read in a page out of sight instead") }
+        var gone = false
+        suspend fun once(): Hidden? = try {
             reader.read(SITE + pagePath, s.cookies, s.userAgent) { html -> runCatching { parse(html) }.isSuccess }
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
-            stop("could not be read out of sight (${e.message ?: e.javaClass.simpleName})")
+            gone = e is PageGone
+            throw e
+        }
+        val h = try { once() } catch (first: Exception) {
+            if (first is kotlinx.coroutines.CancellationException) throw first
+            // Not loaded (a time limit, the site's limit, Android closing it): waited out and tried once more.
+            slowDown(env, "$what page $page did not load out of sight (${first.message ?: first.javaClass.simpleName})")
+            try { once() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+                if (gone) {
+                    runCatching { env.log(p.id, "web: $what page $page: the page out of sight was closed by Android again: stopped") }
+                    throw ProviderException(env.text("web_page_crashed"))
+                }
+                stop("could not be read out of sight (${e.message ?: e.javaClass.simpleName})")
+            }
         } ?: stop("could not be read out of sight")
         if (s.cookies != null) h.cookies?.let { c -> (p as? LastFmProvider)?.keepCookies(env, LastFmWebSession.merge(s.cookies, setCookies(c))) }
         return try { parse(h.html) } catch (_: NotAList) {
@@ -512,6 +556,8 @@ object LastFmWeb {
         var bad = 0
         val rows = ROW.findAll(html).mapNotNull { m ->
             if (NOW.containsMatchIn(m.value.substringBefore('>') + ">")) return@mapNotNull null
+            // A row with no name cell is no track (an ad's or a spacer's): skipped, not unreadable.
+            if (!NAME.containsMatchIn(m.groupValues[1])) return@mapNotNull null
             row(m.groupValues[1]) ?: run { bad++; null }
         }.toList()
         val last = PAGE.findAll(html).mapNotNull { it.groupValues[1].toIntOrNull() }.maxOrNull() ?: 1

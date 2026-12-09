@@ -33,7 +33,7 @@ object LastFmWebLove {
     const val USER_AGENT = "webUserAgent"
     const val GAP_MS = 1_100L
     /** The pace of the writes, whoever sends them. */
-    val pace = LastFmWeb.Pace(GAP_MS)
+    val pace = LastFmWeb.Pace(GAP_MS, LastFmWeb::limitedGap)
     /** The site's session and CSRF cookies: both are needed. */
     const val SESSION_COOKIE = "sessionid"
     const val CSRF_COOKIE = "csrftoken"
@@ -68,18 +68,21 @@ object LastFmWebLove {
         var jar = cookies
         var ended = false
         val what = if (love) "love" else "unlove"
+        // Tracks the site did not confirm, even sent twice: not added, the others go on (id to why).
+        val unconfirmed = LinkedHashMap<String, String>()
         // Stopped by the site's limit or refusal at [at]: those before stay done. A sync's adds get
         // the rest as not added this time (matched, for the next run); a first 429 stays the plain refusal.
-        fun limited(at: Int, code: Int): Nothing {
-            runCatching { env.log(LastFmProvider.SERVICE, "web $what: the site answered $code after $at of ${tracks.size}: stopped") }
-            val why = env.text("lastfm_web_refused", code)
-            if (love && (at > 0 || code == LastFmWeb.BLOCKED)) throw com.xlollx.songport.model.AddsLimited(tracks.drop(at).mapTo(LinkedHashSet()) { it.id }, why)
+        fun limited(at: Int, code: Int, why: String = env.text("lastfm_web_refused", code)): Nothing {
+            runCatching { env.log(LastFmProvider.SERVICE, "web $what: stopped after $at of ${tracks.size} (${if (code > 0) "the site answered $code" else why})") }
+            if (love && (at > 0 || code != 429 || unconfirmed.isNotEmpty()))
+                throw com.xlollx.songport.model.AddsLimited(tracks.drop(at).mapTo(LinkedHashSet()) { it.id } + unconfirmed.keys, why)
             throw ProviderException(why, code = code)
         }
         fun endSession(): Nothing { ended = true; expired(env, onExpired) }
         try {
             var token = cookie(jar, CSRF_COOKIE) ?: run { ended = true; onExpired(); throw ProviderException(env.text("lastfm_web_session_expired"), code = 403) }
             var refreshed = false
+            var again = false
             // Where the rest goes out of sight (the site refusing this client, 406); -1: none does.
             var from = if (LastFmWeb.outOfSightFirst() && writer() != null) 0 else -1
             if (from < 0) outer@ for ((i, t) in tracks.withIndex()) {
@@ -93,20 +96,21 @@ object LastFmWebLove {
                     if (jar != before) cookie(jar, CSRF_COOKIE)?.takeIf { it != cookie(before, CSRF_COOKIE) }?.let { token = it }
                     when {
                         r.code == LastFmWeb.BLOCKED -> {
-                            if (writer() != null) { from = i; break@outer }
-                            limited(i, r.code)
+                            if (writer() == null) limited(i, r.code)
+                            LastFmWeb.slowDown(env, "$what refused (406)")
+                            from = i; break@outer
                         }
                         r.code == 403 && !refreshed -> {
                             refreshed = true
-                            val again = (try { refresh(env, user, jar, userAgent) } catch (e: ProviderException) {
-                                if (e.code == LastFmWeb.BLOCKED && writer() != null) { from = i; break@outer }
+                            val fresh0 = (try { refresh(env, user, jar, userAgent) } catch (e: ProviderException) {
+                                if (e.code == LastFmWeb.BLOCKED && writer() != null) { LastFmWeb.slowDown(env, "$what page refused (406)"); from = i; break@outer }
                                 if (e.code == 429 || e.code == LastFmWeb.BLOCKED) limited(i, e.code)
                                 throw e
                             }) ?: endSession()
-                            val fresh = again.token ?: cookie(again.cookies, CSRF_COOKIE)
-                            if (fresh == null || (fresh == token && again.cookies == jar)) endSession()
+                            val fresh = fresh0.token ?: cookie(fresh0.cookies, CSRF_COOKIE)
+                            if (fresh == null || (fresh == token && fresh0.cookies == jar)) endSession()
                             runCatching { env.log(LastFmProvider.SERVICE, "web love: the site refused the call (403): session refreshed, sent once more") }
-                            jar = again.cookies
+                            jar = fresh0.cookies
                             token = fresh
                             continue
                         }
@@ -114,62 +118,91 @@ object LastFmWebLove {
                         r.code == 429 -> limited(i, 429)
                         !r.ok -> throw ProviderException("Last.fm (web): HTTP ${r.code}", code = r.code)
                     }
-                    val ok = runCatching { parseJson(r.body)["result"].bool }.getOrNull()
-                    if (ok != true) throw ProviderException(env.text("lastfm_web_love_failed", t.title))
+                    if (!confirmed(r.body)) {
+                        // Not shown as loved: sent once more, then counted as not added and the rest goes on.
+                        if (!again) { again = true; continue }
+                        unconfirmed[t.id] = env.text("lastfm_web_love_failed", t.title)
+                    }
+                    again = false
                     break
                 }
             }
-            if (from >= 0) jar = outOfSight(env, user, jar, tracks, from, love, userAgent, ::limited, ::endSession)
-            runCatching { env.log(LastFmProvider.SERVICE, "web $what: ${tracks.size} track(s)") }
+            if (from >= 0) jar = outOfSight(env, user, jar, tracks, from, love, userAgent, unconfirmed, ::limited, ::endSession)
+            runCatching { env.log(LastFmProvider.SERVICE, "web $what: ${tracks.size - unconfirmed.size} track(s)" + if (unconfirmed.isEmpty()) "" else ", ${unconfirmed.size} not confirmed") }
+            if (unconfirmed.isNotEmpty()) {
+                if (love) throw com.xlollx.songport.model.TracksRefused(unconfirmed)
+                throw ProviderException(unconfirmed.values.first())
+            }
         } finally {
             // Rotated cookies are kept whatever the outcome, unless the session ended.
             if (!ended && jar != cookies) runCatching { onCookies(jar) }
         }
     }
 
+    private fun confirmed(body: String): Boolean = runCatching { parseJson(body)["result"].bool }.getOrNull() == true
+
     private fun writer(): LastFmWeb.PageWriter? = LastFmWeb.pageWriter?.takeIf { LastFmWeb.enabled }
 
     /**
      * [tracks] from [from] on, loved or unloved from the loved page open out of sight (#2310): the
      * site refused this client's own requests (406), a real browser's page sends them instead, with
-     * the same pace. The page's script adds its own CSRF token. Answers the cookies after it.
+     * the same pace. The page's script adds its own CSRF token. A refusal there (406, 429) is waited
+     * out ([LastFmWeb.slowDown]) and sent once more; a page that did not open, or that Android closed,
+     * is opened once more after a pause. Answers the cookies after it.
      */
     private suspend fun outOfSight(
         env: Env, user: String, cookies: String, tracks: List<Track>, from: Int, love: Boolean, userAgent: String?,
-        limited: (Int, Int) -> Nothing, endSession: () -> Nothing,
+        unconfirmed: MutableMap<String, String>, limited: (Int, Int, String) -> Nothing, endSession: () -> Nothing,
     ): String {
         val what = if (love) "love" else "unlove"
-        val w = writer() ?: limited(from, LastFmWeb.BLOCKED)
+        val refused = { code: Int -> env.text("lastfm_web_refused", code) }
+        val w = writer() ?: limited(from, LastFmWeb.BLOCKED, refused(LastFmWeb.BLOCKED))
         // The next writes (and reads) go there at once for a while.
         LastFmWeb.blocked()
         runCatching { env.log(LastFmProvider.SERVICE, "web $what: sent from a page out of sight (the site refuses this client's own requests), from ${from + 1} of ${tracks.size}") }
         var at = from
-        val after = try {
-            w.open(lovedPage(user), cookies, userAgent) { page ->
-                while (at < tracks.size) {
-                    val t = tracks[at]
-                    val r = pace.run { page.post(lovedPage(user), fields(null, t, love)) }
-                    if (r.code !in 200..299) runCatching {
-                        env.log(LastFmProvider.SERVICE, LastFmWeb.failure("$what POST (out of sight)", r.code, r.body, null, mapOf("Cookie" to "yes", "User-Agent" to LastFmWeb.sessionUserAgent(userAgent), "Accept" to "the page's"), user))
+        var opens = 0
+        while (true) {
+            try {
+                val after = w.open(lovedPage(user), cookies, userAgent) { page ->
+                    var retried = false
+                    var again = false
+                    while (at < tracks.size) {
+                        val t = tracks[at]
+                        val r = pace.run { page.post(lovedPage(user), fields(null, t, love)) }
+                        if (r.code !in 200..299) runCatching {
+                            env.log(LastFmProvider.SERVICE, LastFmWeb.failure("$what POST (out of sight)", r.code, r.body, null, mapOf("Cookie" to "yes", "User-Agent" to LastFmWeb.sessionUserAgent(userAgent), "Accept" to "the page's"), user))
+                        }
+                        when {
+                            r.code == 401 || r.code == 403 -> endSession()
+                            r.code == 429 || r.code == LastFmWeb.BLOCKED -> {
+                                if (retried) limited(at, r.code, refused(r.code))
+                                retried = true
+                                LastFmWeb.slowDown(env, "$what refused out of sight (${r.code})")
+                                continue
+                            }
+                            r.code !in 200..299 -> throw ProviderException("Last.fm (web): HTTP ${r.code}", code = r.code)
+                        }
+                        retried = false
+                        if (!confirmed(r.body)) {
+                            if (!again) { again = true; continue }
+                            unconfirmed[t.id] = env.text("lastfm_web_love_failed", t.title)
+                        }
+                        again = false
+                        at++
                     }
-                    when {
-                        r.code == 401 || r.code == 403 -> endSession()
-                        r.code == 429 || r.code == LastFmWeb.BLOCKED -> limited(at, r.code)
-                        r.code !in 200..299 -> throw ProviderException("Last.fm (web): HTTP ${r.code}", code = r.code)
-                    }
-                    val ok = runCatching { parseJson(r.body)["result"].bool }.getOrNull()
-                    if (ok != true) throw ProviderException(env.text("lastfm_web_love_failed", t.title))
-                    at++
                 }
+                return after?.let { LastFmWebSession.merge(cookies, LastFmWebSession.cookieHeader(it).split("; ").filter { c -> '=' in c }) } ?: cookies
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e
+            } catch (e: ProviderException) { throw e
+            } catch (e: com.xlollx.songport.model.AddsLimited) { throw e
+            } catch (e: Exception) {
+                val why = e.message ?: e.javaClass.simpleName
+                runCatching { env.log(LastFmProvider.SERVICE, "web $what: the page out of sight failed ($why)") }
+                if (++opens < 2) { LastFmWeb.slowDown(env, "the page out of sight failed"); continue }
+                limited(at, if (e is LastFmWeb.PageGone) 0 else LastFmWeb.BLOCKED, if (e is LastFmWeb.PageGone) env.text("web_page_crashed") else refused(LastFmWeb.BLOCKED))
             }
-        } catch (e: kotlinx.coroutines.CancellationException) { throw e
-        } catch (e: ProviderException) { throw e
-        } catch (e: com.xlollx.songport.model.AddsLimited) { throw e
-        } catch (e: Exception) {
-            runCatching { env.log(LastFmProvider.SERVICE, "web $what: the page out of sight failed (${e.message ?: e.javaClass.simpleName})") }
-            limited(at, LastFmWeb.BLOCKED)
         }
-        return after?.let { LastFmWebSession.merge(cookies, LastFmWebSession.cookieHeader(it).split("; ").filter { c -> '=' in c }) } ?: cookies
     }
 
     /** What reading a page with the session gave: the cookies after its Set-Cookie, and its form's masked CSRF token (null when none). */

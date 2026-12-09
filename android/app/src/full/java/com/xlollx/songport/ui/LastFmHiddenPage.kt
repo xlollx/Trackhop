@@ -18,6 +18,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.launch
 import kotlin.coroutines.resume
 
 /**
@@ -39,6 +40,7 @@ object LastFmHiddenPage {
     private const val POLL_MS = 750L
     private const val POST_MS = 20_000L
     private const val POST_POLL_MS = 250L
+    private const val IDLE_MS = 60_000L
     private val lock = Mutex()
     @Volatile private var defaultUa: String? = null
 
@@ -64,13 +66,14 @@ object LastFmHiddenPage {
             var html = ""
             val deadline = System.currentTimeMillis() + RENDER_MS
             while (true) {
+                alive(web)
                 html = outerHtml(web)
                 if (ready(html) || System.currentTimeMillis() > deadline) break
                 delay(POLL_MS)
             }
             val jar = if (cookies != null) withContext(Dispatchers.Main) { LastFmWebJar.cookies() }.takeIf { it.isNotEmpty() } else null
             return LastFmWeb.Hidden(html, jar)
-        } finally { close(web) }
+        } finally { release() }
     }
 
     private suspend fun write(app: Context, url: String, cookies: String, ua: String?, block: suspend (LastFmWeb.HiddenPage) -> Unit): String? {
@@ -80,7 +83,7 @@ object LastFmHiddenPage {
                 override suspend fun post(url: String, fields: Map<String, String>): LastFmWeb.Posted = fetchPost(web, url, fields)
             })
             return withContext(Dispatchers.Main) { LastFmWebJar.cookies() }.takeIf { it.isNotEmpty() }
-        } finally { close(web) }
+        } finally { release() }
     }
 
     /**
@@ -106,10 +109,12 @@ object LastFmHiddenPage {
               .then(function(r){ return r.text().then(function(b){ window.__thPost = {s: r.status, b: b.slice(0, 4000)}; }); })
               .catch(function(e){ window.__thPost = {s: 0, b: String(e)}; });
             return 1; })()"""
+        alive(web)
         evaluate(web, script)
         val deadline = System.currentTimeMillis() + POST_MS
         while (System.currentTimeMillis() < deadline) {
             delay(POST_POLL_MS)
+            alive(web)
             val raw = evaluate(web, "JSON.stringify(window.__thPost)")
             val json = runCatching { org.json.JSONArray("[${raw ?: "null"}]").optString(0, "") }.getOrDefault("")
             if (json.isEmpty() || json == "null") continue
@@ -128,55 +133,104 @@ object LastFmHiddenPage {
         }
     }
 
-    private suspend fun close(web: WebView) {
+    /** The one page out of sight, kept for the run's next reads and writes (#2310: one WebView a request ran Android out of memory). */
+    private var current: WebView? = null
+    private var currentUa: String? = null
+    @Volatile private var loaded: CompletableDeferred<String?>? = null
+    /** Android stopped the page's renderer: the page is gone, a new one is made next time. */
+    @Volatile private var gone = false
+    private var idle: kotlinx.coroutines.Job? = null
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Main)
+
+    /** Done with the page for now: it stays for the next request, and is closed after [IDLE_MS] without one. */
+    private fun release() {
+        idle?.cancel()
+        idle = scope.launch {
+            delay(IDLE_MS)
+            lock.withLock { destroy() }
+        }
+    }
+
+    private suspend fun destroy() {
         withContext(Dispatchers.Main + kotlinx.coroutines.NonCancellable) {
-            runCatching { web.stopLoading(); web.destroy() }
+            current?.let { w -> runCatching { w.stopLoading(); w.destroy() } }
+            current = null; currentUa = null
             if (!LastFmWebJar.signingIn) runCatching { LastFmWebJar.clearSite {} }
         }
     }
 
-    /** [url] loaded out of sight with the session; throws when it did not load (or the site refused it). */
+    /** The page as it is now, or the plain reason it is not there. */
+    private fun alive(web: WebView) { if (gone || current !== web) throw LastFmWeb.PageGone() }
+
+    /**
+     * [url] loaded out of sight with the session, in the page kept from before when there is one
+     * (made anew when Android closed it or the User-Agent changed). Throws when it did not load,
+     * the site refused it, or Android closed it ([LastFmWeb.PageGone]).
+     */
     @SuppressLint("SetJavaScriptEnabled")
     private suspend fun open(app: Context, url: String, cookies: String?, ua: String?): WebView {
-        val loaded = CompletableDeferred<String?>()
+        idle?.cancel()
+        val done = CompletableDeferred<String?>()
         val web = withContext(Dispatchers.Main) {
-            val w = WebView(app)
-            LastFmWebJar.ownProfile(w)
-            w.settings.apply {
-                javaScriptEnabled = true
-                domStorageEnabled = true
-                blockNetworkImage = true
-                allowFileAccess = false
-                javaScriptCanOpenWindowsAutomatically = false
-                setSupportMultipleWindows(false)
-                ua?.let { userAgentString = it }
+            val reuse = current?.takeIf { !gone && currentUa == ua }
+            val w = reuse ?: run {
+                current?.let { old -> runCatching { old.stopLoading(); old.destroy() } }
+                gone = false
+                newPage(app, ua).also { current = it; currentUa = ua }
             }
-            com.xlollx.songport.ytmbridge.BridgeUa.dropAppHeader(w)
-            val dm = app.resources.displayMetrics
-            w.measure(View.MeasureSpec.makeMeasureSpec(dm.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.EXACTLY))
-            w.layout(0, 0, dm.widthPixels, dm.heightPixels)
-            w.webViewClient = object : SafeWebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
-                    request.isForMainFrame && request.url.host?.endsWith("last.fm") != true
-                override fun onPageFinished(view: WebView, url: String) { loaded.complete(null) }
-                override fun onReceivedError(view: WebView, req: WebResourceRequest, err: WebResourceError) {
-                    if (req.isForMainFrame) loaded.complete("the page did not load (${err.errorCode})")
-                }
-                override fun onReceivedHttpError(view: WebView, req: WebResourceRequest, res: WebResourceResponse) {
-                    // A check page answers 403 and then runs its script: only a 404, 406 or 429 ends here.
-                    if (req.isForMainFrame && res.statusCode in setOf(404, 406, 429)) loaded.complete("the site answered ${res.statusCode}")
-                }
-            }
+            loaded = done
             LastFmWebJar.jar().setAcceptCookie(true)
             cookies?.let { LastFmWebJar.put(it) }
             w.loadUrl(url)
             w
         }
         try {
-            val failed = withTimeoutOrNull(LOAD_MS) { loaded.await() } ?: if (!loaded.isCompleted) "the page did not load in ${LOAD_MS / 1000}s" else null
+            val failed = withTimeoutOrNull(LOAD_MS) { done.await() } ?: if (!done.isCompleted) "the page did not load in ${LOAD_MS / 1000}s" else null
+            if (gone) throw LastFmWeb.PageGone()
             failed?.let { throw java.io.IOException(it) }
             return web
-        } catch (e: Throwable) { close(web); throw e }
+        } catch (e: Throwable) {
+            withContext(Dispatchers.Main + kotlinx.coroutines.NonCancellable) { runCatching { if (!gone) web.stopLoading() } }
+            release()
+            throw e
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun newPage(app: Context, ua: String?): WebView {
+        val w = WebView(app)
+        LastFmWebJar.ownProfile(w)
+        w.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            blockNetworkImage = true
+            allowFileAccess = false
+            javaScriptCanOpenWindowsAutomatically = false
+            setSupportMultipleWindows(false)
+            ua?.let { userAgentString = it }
+        }
+        com.xlollx.songport.ytmbridge.BridgeUa.dropAppHeader(w)
+        val dm = app.resources.displayMetrics
+        w.measure(View.MeasureSpec.makeMeasureSpec(dm.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.EXACTLY))
+        w.layout(0, 0, dm.widthPixels, dm.heightPixels)
+        w.webViewClient = object : SafeWebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                request.isForMainFrame && request.url.host?.endsWith("last.fm") != true
+            override fun onPageFinished(view: WebView, url: String) { loaded?.complete(null) }
+            override fun onReceivedError(view: WebView, req: WebResourceRequest, err: WebResourceError) {
+                if (req.isForMainFrame) loaded?.complete("the page did not load (${err.errorCode})")
+            }
+            override fun onReceivedHttpError(view: WebView, req: WebResourceRequest, res: WebResourceResponse) {
+                // A check page answers 403 and then runs its script: only a 404, 406 or 429 ends here.
+                if (req.isForMainFrame && res.statusCode in setOf(404, 406, 429)) loaded?.complete("the site answered ${res.statusCode}")
+            }
+            override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                // What waits on the page hears it at once, as "closed by Android", not as a time limit.
+                if (view === current) { gone = true; current = null; currentUa = null; loaded?.complete("closed by Android") }
+                return super.onRenderProcessGone(view, detail)
+            }
+        }
+        return w
     }
 
     /** The page's HTML as it is now ("" when the script did not answer). */

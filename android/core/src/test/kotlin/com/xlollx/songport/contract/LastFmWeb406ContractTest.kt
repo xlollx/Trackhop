@@ -117,6 +117,22 @@ class LastFmWeb406ContractTest : ContractTest() {
         next(); noMoreRequests()
     }
 
+    /** Android closed the page out of sight: opened once more after a pause; closed again: the plain message. */
+    @Test fun aClosedPageIsOpenedOnceMore() = runBlocking {
+        signedIn()
+        blocked()
+        var calls = 0
+        LastFmWeb.pageReader = LastFmWeb.PageReader { _, _, _, _ ->
+            if (++calls == 1) throw LastFmWeb.PageGone()
+            LastFmWeb.Hidden(page("loved-signed-in.html"), null)
+        }
+        assertEquals(2, lf.tracks(env, MusicProvider.LIKED_ID).size)
+        assertEquals(2, calls)
+        assertEquals(listOf(LastFmWeb.RATE_PAUSE_MS, 2 * LastFmWeb.RATE_PAUSE_MS), pauses)
+        LastFmWeb.pageReader = LastFmWeb.PageReader { _, _, _, _ -> throw LastFmWeb.PageGone() }
+        assertEquals("web_page_crashed", refused { lf.tracks(env, MusicProvider.LIKED_ID) }.message)
+    }
+
     /** A search refused with 406: asked out of sight; without a page there, a stop not retried. */
     @Test fun aSearchRefusedWith406() = runBlocking {
         signedIn()
@@ -145,7 +161,8 @@ class LastFmWeb406ContractTest : ContractTest() {
         assertEquals(listOf("https://www.last.fm/user/fixtureuser/loved"), opened)
         assertEquals(listOf("Song 2", "Song 3"), posts.map { it["track"] })
         assertTrue(posts.all { "csrfmiddlewaretoken" !in it && it["action"] == "love" && it["artist"] == "Artist" })
-        assertEquals(List(3) { LastFmWebLove.GAP_MS }, pauses)
+        // The gap, the pause after the 406, then the slower pace while the site limits.
+        assertEquals(listOf(LastFmWebLove.GAP_MS, LastFmWeb.RATE_PAUSE_MS, LastFmWeb.RATE_PAUSE_MS, LastFmWeb.RATE_PAUSE_MS), pauses)
         assertTrue(lf.webCookies(env)!!.contains("csrftoken=CSRF-HIDDEN"))
         // The next loves go out of sight at once.
         posts.clear(); writer(200 to """{"result": true}""")
@@ -159,7 +176,8 @@ class LastFmWeb406ContractTest : ContractTest() {
         signedIn()
         val ts = (1..3).map { Track("t$it", "Song $it", listOf("Artist")) }
         blocked()
-        writer(200 to """{"result": true}""", 429 to "")
+        // Refused out of sight: waited out and sent once more, refused again: stopped.
+        writer(200 to """{"result": true}""", 429 to "", 429 to "")
         val e = refused { lf.addTracks(env, MusicProvider.LIKED_ID, ts) }
         assertTrue(e.toString(), e is AddsLimited)
         assertEquals(setOf("t2", "t3"), (e as AddsLimited).notAdded)
