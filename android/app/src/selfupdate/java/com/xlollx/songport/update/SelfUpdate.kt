@@ -28,9 +28,13 @@ import com.xlollx.songport.Notifications
 import com.xlollx.songport.R
 import com.xlollx.songport.data.Diagnostics
 import com.xlollx.songport.sync.SyncState
+import com.xlollx.songport.net.Http
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.HttpURLConnection
@@ -43,13 +47,16 @@ import java.util.concurrent.atomic.AtomicBoolean
  * store builds; nor a copy another app installed, see [SelfUpdateRules.installerAllowed]). The
  * release's APK is downloaded from GitHub, checked against the SHA-256 GitHub published for it and
  * against the installed app's signing certificates, and only then written into an install session,
- * hashed again on the way in. The update screen (notes, Install) is always there; the install without
- * a tap is opt-in, takes only releases out for 3 days, and waits for Wi-Fi, the charger, Trackhop
- * closed and no sync. Every outcome goes to the Log ("update").
+ * hashed again on the way in. A checked download is kept in the cache for its version and SHA-256: a
+ * later try (the installer's dialog cancelled, the quiet install's wrong moment) hashes and checks it
+ * again but never downloads it twice. The update screen (notes, Update) is always there; the install
+ * without a tap is opt-in, takes only releases out for 3 days, and waits for Wi-Fi, the charger,
+ * Trackhop closed and no sync. Every outcome goes to the Log ("update").
  */
 object SelfUpdate {
     const val supported = true
     internal const val EXTRA_QUIET = "quiet"
+    internal const val EXTRA_START = "start"
     private const val WORK = "self-update"
     private const val MAX_BYTES = 300L * 1024 * 1024
     /** How long new syncs wait for the install (Android 14+ may hold it this long for a gentle moment). */
@@ -57,13 +64,21 @@ object SelfUpdate {
 
     sealed interface Step {
         data object Idle : Step
-        data object Working : Step
+        /** [progress] 0..1 while downloading, when the size is known; null otherwise. */
+        data class Working(val phase: Phase, val progress: Float? = null) : Step
         data class Failed(val text: Int) : Step
     }
+
+    enum class Phase { DOWNLOADING, CHECKING, INSTALLING }
 
     private val stepState = MutableStateFlow<Step>(Step.Idle)
     val step: StateFlow<Step> = stepState
     private val busy = AtomicBoolean(false)
+    private val verifiedState = MutableStateFlow<String?>(null)
+    /** The version whose APK passed the SHA-256 and signature checks in this process. */
+    val verified: StateFlow<String?> = verifiedState
+    /** The update screen's runs: they go on when the screen goes (rotation, Home, the settings switch). */
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("self_update", Context.MODE_PRIVATE)
     internal fun log(ctx: Context, message: String) = Diagnostics.log(ctx, "update", message)
@@ -82,12 +97,19 @@ object SelfUpdate {
     /** AppUpdates found GitHub's latest release ([releaseJson]): kept for the update screen and the quiet install. */
     fun found(ctx: Context, releaseJson: String) {
         val r = SelfUpdateRules.parse(releaseJson)
-        val e = prefs(ctx).edit()
+        val p = prefs(ctx)
+        val e = p.edit()
+        // Another version: the notes fetched for the old one go. None newer, or another file: so does a kept download.
+        if (r == null || p.getString("name", null) != r.versionName) {
+            p.all.keys.filter { it.startsWith("loc_notes|") || it.startsWith("code|") }.forEach { e.remove(it) }
+        }
+        val newer = r != null && UpdateState.newer(r.versionName, BuildConfig.VERSION_NAME)
+        if (!busy.get() && (!newer || p.getString("ready", null) != r?.let(SelfUpdateRules::readyKey))) forgetDownload(ctx, e)
         if (r == null) e.remove("name") else e.putString("name", r.versionName).putString("notes", r.notes)
             .putString("url", r.apkUrl).putString("sha", r.sha256).putString("page", r.pageUrl)
             .putLong("published", r.publishedAt).putLong("size", r.size)
         e.apply()
-        if (r != null && UpdateState.newer(r.versionName, BuildConfig.VERSION_NAME)) {
+        if (r != null && newer) {
             scheduleQuiet(ctx)
             noticeMissingPermission(ctx, r)
         }
@@ -115,11 +137,62 @@ object SelfUpdate {
         )
     }
 
-    /** Opens the update screen (notes, Install); false when there is nothing checkable, or another app keeps Trackhop updated. */
-    fun open(ctx: Context): Boolean {
+    /**
+     * Opens the update screen; false when there is nothing checkable, or another app keeps Trackhop
+     * updated. [start]: the person tapped Update (the bell, the notice "tap to download it"), so the
+     * screen downloads, checks and hands it to Android's installer at once, with no second tap.
+     */
+    fun open(ctx: Context, start: Boolean = true): Boolean {
         if (newer(ctx) == null || !installerAllowed(ctx)) return false
-        return runCatching { ctx.startActivity(Intent(ctx, SelfUpdateActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+        return runCatching {
+            ctx.startActivity(Intent(ctx, SelfUpdateActivity::class.java).putExtra(EXTRA_START, start).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }.isSuccess
     }
+
+    /** The update screen's Update: downloads (unless kept), checks and installs, in the background of the screen. */
+    fun start(ctx: Context) {
+        val app = ctx.applicationContext
+        scope.launch { run(app, quiet = false) }
+    }
+
+    private fun updateDir(ctx: Context) = File(ctx.cacheDir, "update")
+    private fun apkFile(ctx: Context) = File(updateDir(ctx), "Trackhop.apk")
+
+    /** [r]'s APK is already downloaded and was checked once (it is hashed and checked again before the install). */
+    fun downloaded(ctx: Context, r: SelfUpdateRules.Release): Boolean =
+        prefs(ctx).getString("ready", null) == SelfUpdateRules.readyKey(r) && apkFile(ctx).isFile
+
+    private fun forgetDownload(ctx: Context, e: android.content.SharedPreferences.Editor? = null) {
+        if (e != null) e.remove("ready") else prefs(ctx).edit().remove("ready").apply()
+        runCatching { updateDir(ctx).deleteRecursively() }
+    }
+
+    /**
+     * The release's own notes in the app's [language]: the fastlane changelog at the release's tag
+     * (the versionCode read from build.gradle there), English when that language has none. Two small
+     * GETs to raw.githubusercontent.com once per version and language, then kept; null when not found
+     * (the screen shows GitHub's release body, cleaned).
+     */
+    suspend fun localNotes(ctx: Context, r: SelfUpdateRules.Release, language: String): String? = withContext(Dispatchers.IO) {
+        val p = prefs(ctx)
+        val dirs = SelfUpdateRules.changelogDirs(language)
+        val key = "loc_notes|${r.versionName}|${dirs.first()}"
+        p.getString(key, null)?.let { return@withContext it }
+        val code = p.getLong("code|${r.versionName}", 0).takeIf { it > 0 }
+            ?: fetchText(SelfUpdateRules.rawUrl(r.versionName, "android/app/build.gradle"))?.let(SelfUpdateRules::versionCode)
+                ?.also { p.edit().putLong("code|${r.versionName}", it).apply() }
+            ?: return@withContext null
+        for (d in dirs) {
+            val text = fetchText(SelfUpdateRules.rawUrl(r.versionName, "fastlane/metadata/android/$d/changelogs/$code.txt"))
+                ?.let { SelfUpdateRules.changelog(it, r.versionName) } ?: continue
+            p.edit().putString(key, text).apply()
+            return@withContext text
+        }
+        null
+    }
+
+    private suspend fun fetchText(url: String): String? =
+        runCatching { Http.send("GET", url, mapOf("User-Agent" to "Trackhop"), maxRateLimitRetries = 0) }.getOrNull()?.takeIf { it.ok }?.body
 
     /** "Install unknown apps" allowed for Trackhop. */
     fun canInstall(ctx: Context): Boolean = ctx.packageManager.canRequestPackageInstalls()
@@ -206,17 +279,29 @@ object SelfUpdate {
             return@withContext Outcome.FAILED
         }
         if (!busy.compareAndSet(false, true)) return@withContext Outcome.NOTHING
-        stepState.value = Step.Working
-        val dir = File(ctx.cacheDir, "update")
+        val dir = updateDir(ctx)
+        val file = apkFile(ctx)
+        var keep = false
         try {
-            dir.deleteRecursively(); dir.mkdirs()
-            val file = File(dir, "Trackhop.apk")
-            val sha = download(r.apkUrl, file)
+            // A download kept from an earlier try: hashed again (the cache is only ours, but checked all the same).
+            var sha: String? = null
+            if (downloaded(ctx, r)) {
+                stepState.value = Step.Working(Phase.CHECKING)
+                sha = runCatching { file.inputStream().use { SelfUpdateRules.sha256(it) } }.getOrNull()?.takeIf { it.equals(r.sha256, ignoreCase = true) }
+                if (sha != null) log(ctx, "${r.versionName}: the download kept from the last try is used")
+            }
+            if (sha == null) {
+                forgetDownload(ctx)
+                dir.mkdirs()
+                stepState.value = Step.Working(Phase.DOWNLOADING)
+                sha = download(r.apkUrl, file, r.size) { stepState.value = Step.Working(Phase.DOWNLOADING, it) }
+            }
             if (sha == null) {
                 log(ctx, "${r.versionName}: download failed")
                 stepState.value = Step.Failed(R.string.self_update_failed)
                 return@withContext Outcome.FAILED
             }
+            stepState.value = Step.Working(Phase.CHECKING)
             val verdict = SelfUpdateRules.verify(r, archive(ctx, file, sha), ctx.packageName, BuildConfig.VERSION_CODE.toLong(), certs(installed(ctx)))
             if (verdict != SelfUpdateRules.Verdict.OK) {
                 log(ctx, "${r.versionName}: not installed, the downloaded file failed the check ($verdict)")
@@ -224,14 +309,20 @@ object SelfUpdate {
                 stepState.value = Step.Failed(refusedText(verdict))
                 return@withContext Outcome.FAILED
             }
+            // Checked: kept for a later try (the installer's dialog cancelled, the quiet install's wrong moment).
+            keep = true
+            p.edit().putString("ready", SelfUpdateRules.readyKey(r)).apply()
+            verifiedState.value = r.versionName
             // The install ends this process: no sync may start from here, none may be running, Trackhop not in use.
             UpdateState.installingUntil = System.currentTimeMillis() + INSTALL_WINDOW_MS
             if (quiet && SelfUpdateRules.quiet(conditions(ctx)) != SelfUpdateRules.Quiet.GO) {
                 UpdateState.installingUntil = 0
                 return@withContext Outcome.LATER
             }
+            stepState.value = Step.Working(Phase.INSTALLING)
             if (!commit(ctx, file, r.sha256, quiet)) {
                 UpdateState.installingUntil = 0
+                keep = false
                 log(ctx, "${r.versionName}: not installed, the bytes written differ from the release's SHA-256")
                 stepState.value = Step.Failed(R.string.self_update_refused)
                 return@withContext Outcome.FAILED
@@ -246,8 +337,8 @@ object SelfUpdate {
             stepState.value = Step.Failed(R.string.self_update_failed)
             Outcome.FAILED
         } finally {
-            if (stepState.value == Step.Working) stepState.value = Step.Idle
-            dir.deleteRecursively()
+            if (stepState.value is Step.Working) stepState.value = Step.Idle
+            if (!keep) forgetDownload(ctx)
             busy.set(false)
         }
     }
@@ -259,7 +350,7 @@ object SelfUpdate {
     }
 
     /** A plain GET of the release asset (GitHub redirects to its file host, https only), at most [MAX_BYTES]; its SHA-256, or null. */
-    private fun download(url: String, dest: File): String? {
+    private fun download(url: String, dest: File, expectedSize: Long, progress: (Float) -> Unit): String? {
         if (!url.startsWith(SelfUpdateRules.DOWNLOADS)) return null
         val conn = URL(url).openConnection() as HttpURLConnection
         try {
@@ -269,19 +360,28 @@ object SelfUpdate {
             conn.setRequestProperty("User-Agent", "Trackhop")
             if (conn.responseCode != 200 || conn.url.protocol != "https") return null
             if (conn.contentLengthLong > MAX_BYTES) return null
+            val total = conn.contentLengthLong.takeIf { it > 0 } ?: expectedSize
             return conn.inputStream.use { input ->
-                dest.outputStream().use { out -> SelfUpdateRules.copyHashing(Capped(input, MAX_BYTES), out) }
+                dest.outputStream().use { out -> SelfUpdateRules.copyHashing(Capped(input, MAX_BYTES, total, progress), out) }
             }.takeIf { dest.length() > 0 }
         } finally {
             conn.disconnect()
         }
     }
 
-    /** Stops a download that grows past [max] bytes. */
-    private class Capped(input: java.io.InputStream, private val max: Long) : java.io.FilterInputStream(input) {
+    /** Stops a download that grows past [max] bytes; says how far it is, in steps of 1 %, when [size] is known. */
+    private class Capped(input: java.io.InputStream, private val max: Long, private val size: Long, private val progress: (Float) -> Unit) : java.io.FilterInputStream(input) {
         private var total = 0L
+        private var shown = -1
         override fun read(b: ByteArray, off: Int, len: Int): Int = super.read(b, off, len).also {
-            if (it > 0) { total += it; if (total > max) throw java.io.IOException("too large") }
+            if (it > 0) {
+                total += it
+                if (total > max) throw java.io.IOException("too large")
+                if (size > 0) {
+                    val pct = (total * 100 / size).toInt().coerceIn(0, 100)
+                    if (pct != shown) { shown = pct; progress(pct / 100f) }
+                }
+            }
         }
     }
 

@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The self-update of the full (GitHub) build only. -->
 <resources>
-    <string name="self_update_install">Installer la mise à jour</string>
-    <string name="self_update_working">Téléchargement et vérification de la mise à jour…</string>
     <string name="self_update_permission">La première fois, Android te demande d’autoriser Trackhop à installer des applis : active « Autoriser cette source », puis reviens ici. Trackhop n’installe que ses propres mises à jour, après avoir vérifié qu’elles sont la version GitHub et portent sa signature.</string>
     <string name="self_update_allow">Ouvrir le réglage</string>
     <string name="self_update_failed">La mise à jour n’a pas pu être téléchargée ou installée. Réessaie plus tard, ou récupère-la sur la page de la version.</string>
     <string name="self_update_refused">Non installée : le fichier téléchargé ne correspond pas à la version ou n’est pas signé comme ce Trackhop. Rien n’a été modifié.</string>
     <string name="self_update_page">Page de la version</string>
     <string name="settings_update_auto">Installer les mises à jour tout seul</string>
-    <string name="settings_update_auto_summary">Désactivé tant que tu ne l’actives pas. Installe une nouvelle version publiée depuis 3 jours, en Wi-Fi pendant la charge, quand Trackhop est fermé et jamais pendant une synchro. La première mise à jour s’installe avec Installer.</string>
+    <string name="settings_update_auto_summary">Désactivé tant que tu ne l’actives pas. Installe une nouvelle version publiée depuis 3 jours, en Wi-Fi pendant la charge, quand Trackhop est fermé et jamais pendant une synchro. La première mise à jour s’installe avec Mettre à jour.</string>
     <string name="self_update_rotated">Cette version est signée avec une nouvelle clé de Trackhop, elle n’est donc pas installée d’ici : installe-la une fois depuis la page de la version.</string>
     <string name="self_update_metered">Tu utilises les données mobiles : le téléchargement fait environ %1$d Mo.</string>
+    <string name="self_update_downloading">Téléchargement…</string>
+    <string name="self_update_downloading_pct">Téléchargement… %1$d %%</string>
+    <string name="self_update_checking">Vérification…</string>
+    <string name="self_update_installing">Ouverture de l’installateur…</string>
+    <string name="self_update_checked">Vérifié : SHA-256 et signature</string>
+    <string name="self_update_try_again">Réessayer</string>
 </resources>

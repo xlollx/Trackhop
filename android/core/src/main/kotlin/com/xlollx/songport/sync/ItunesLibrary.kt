@@ -121,7 +121,8 @@ class ItunesLibrary private constructor(
     fun years(): IntRange? = tracks.values.map { it.year }.filter { it > 0 }.let { if (it.isEmpty()) null else it.min()..it.max() }
 
     private fun track(i: Info) = CsvCodec.withStableId(
-        Track(id = "", title = i.title, artists = CsvCodec.splitArtists(i.artist), album = i.album, durationMs = i.durationMs, rating = i.rating, albumRating = i.albumRating, path = i.location, computedRating = i.computedRating),
+        Track(id = "", title = i.title, artists = CsvCodec.splitArtists(i.artist), album = i.album, durationMs = i.durationMs, rating = i.rating, albumRating = i.albumRating, path = i.location, computedRating = i.computedRating,
+            year = i.year, genre = i.genre, composer = i.composer),
     )
 
     companion object {

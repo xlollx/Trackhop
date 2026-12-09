@@ -21,7 +21,11 @@ object BuiltIn {
     @Suppress("UNUSED_PARAMETER")
     fun extraActions(ctx: Context, serviceId: String, developer: Boolean): List<Pair<String, Intent>> = emptyList()
 
-    /** The read-only link sources, TikTok lookups and Concerts' TicketOne and Vivaticket go through an installed plugin, if any. */
+    /**
+     * The read-only link sources, TikTok lookups and Concerts' TicketOne and Vivaticket go through an installed plugin, if any.
+     * Last.fm's public pages (LastFmWeb, #134) are not read in these builds: official APIs only.
+     * TODO(#134): read them through the connector plugin too, once it knows a Last.fm page call.
+     */
     @Suppress("UNUSED_PARAMETER")
     fun onAppStart(ctx: Context, interceptor: okhttp3.Interceptor) = PluginRelay.install(ctx)
 

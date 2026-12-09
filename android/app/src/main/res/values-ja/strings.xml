@@ -91,7 +91,7 @@
     <string name="lastfm_recent_desc">Last.fm の最新 200 件の再生記録</string>
     <string name="lastfm_top_month">今月よく聴いた曲</string>
     <string name="lastfm_top_month_desc">Last.fm で過去 30 日間によく聴いた上位 100 曲</string>
-    <string name="route_note_lastfm">自分の無料 API キー。ソースとして使え、パスワードでサインインするとラブしたトラックの保存先にもなります。</string>
+    <string name="route_note_lastfm">Last.fm Pro に加入しているアカウントで作成した自分の API キー。ソースとして使え、パスワードでサインインするとラブしたトラックの保存先にもなります。</string>
     <string name="login_password_lastfm">パスワード（任意、トラックをラブするため）</string>
     <string name="setup_field_shared_secret">Shared secret（任意、トラックをラブするため）</string>
     <string name="lastfm_loved_target_desc">Trackhop がこれらのトラックを Last.fm であなたの代わりにラブ（♥）します</string>
@@ -99,8 +99,20 @@
     <string name="lastfm_password_note">Last.fm のセッションを取得するために一度だけ使われ、保存されません。</string>
     <string name="lastfm_session_expired">Last.fm がセッションを終了しました。トラックをラブするにはパスワードで接続し直してください。</string>
     <string name="lastfm_no_secret">Last.fm でトラックをラブするには API キーの shared secret が必要です。キーの横に追加してください。</string>
+    <string name="lastfm_key_needs_pro">Last.fm が API キーを拒否しました。2026年12月1日以降、Last.fm の API キーは、キーを作成したアカウントが Last.fm Pro に加入している間だけ使えます。ここで Last.fm API を使うには、Last.fm Pro アカウントで作成した API キー（と shared secret）を使ってください。</string>
+    <string name="lastfm_key_needs_pro_web">キーがない場合、Trackhop は代わりに公開されている Last.fm プロフィールページを読み込みます（ラブしたトラック、最近の再生、よく聴いたトラック。読み取り専用）。ユーザー名だけで接続してください。</string>
+    <string name="lastfm_web_readonly">有効な API キーがない場合、Trackhop は公開されている Last.fm プロフィールページを読むだけです。曲のラブや再生記録には、Last.fm Pro アカウントで作成した API キー（と shared secret）が必要です。</string>
+    <string name="lastfm_web_unreadable">Last.fm のウェブサイトがリストを表示しませんでした（ブラウザ確認を求めている可能性があります）。しばらくしてから再試行するか、Last.fm Pro アカウントで作成した API キーを使ってください。</string>
+    <string name="lastfm_web_no_user">Last.fm: %1$s という公開プロフィールはありません。</string>
+    <string name="lastfm_web_refused">Last.fm のウェブサイトがリクエストを拒否したため（HTTP %1$d）、Trackhop は読み込みを中止しました。しばらくしてから再試行するか、Last.fm Pro アカウントで作成した API キーを使ってください。</string>
+    <string name="provider_note_lastfm_web">Last.fm プロフィールのラブしたトラック、最近の再生、よく聴いたトラックをソースとして使えます。2026年12月1日以降、Last.fm の API キーは作成したアカウントが Last.fm Pro に加入している間だけ使えます。そのキーがない場合、Trackhop は代わりに公開プロフィールページを読み込みます（読み取り専用、プロフィールの公開が必要）。Pro アカウントのキーとパスワードがあれば保存先にもなり、Trackhop があなたの代わりにラブします。</string>
+    <string name="lastfm_web_session_expired">Last.fm のウェブサイトがセッションを終了または拒否しました。last.fm に再ログインし、新しいセッションを Trackhop に渡すと、API キーなしでラブできます。</string>
+    <string name="lastfm_web_love_failed">Last.fm のウェブサイトは「%1$s」をラブ／ラブ解除しませんでした。</string>
+    <string name="lastfm_web_cookies_title">API キーなしでラブする</string>
+    <string name="lastfm_web_cookies_desc">非公式: Trackhop は last.fm のウェブサイトと同じ方法で、ログイン中のウェブセッションを使って曲をラブ／ラブ解除します。ブラウザで last.fm にログインし、Cookie（sessionid と csrftoken を含むこと）をコピーしてここに貼り付けてください。ほかの秘密情報と一緒に保存され、ログには書かれません。</string>
+    <string name="lastfm_web_cookies_missing">この Cookie にはログイン済みの last.fm セッションがありません。sessionid と csrftoken が必要です。</string>
     <string name="lastfm_key_title">Last.fm の API キー</string>
-    <string name="lastfm_key_body">曲を「Love」するには自分のキーが必要です（無料・1分ほど）。Last.fm を開いてフォームに入力し（アプリ名は自由、例: Trackhop。他の欄は空欄で可）、API key と Shared secret をここにコピーしてください。</string>
+    <string name="lastfm_key_body">曲を「Love」するには自分のキーが必要です。2026年12月1日以降、Last.fm の API キーは作成したアカウントが Last.fm Pro に加入している間だけ使えます。Pro アカウントで Last.fm にログインしてフォームに入力し（アプリ名は自由、例: Trackhop。他の欄は空欄で可）、API key と Shared secret をここにコピーしてください。</string>
     <string name="lastfm_key_create">Last.fm でキーを取得</string>
     <string name="lastfm_key_have">すでに持っています</string>
     <string name="lastfm_key_api">API key</string>
@@ -544,7 +556,7 @@
     <string name="provider_note_subsonic">ご自身の音楽サーバー：Navidrome、Airsonic、Gonic、LMS、Funkwhale など、Subsonic API に対応したサーバー。登録も割り当ても不要です。スターを付けた曲はお気に入りの曲として扱われます。</string>
     <string name="provider_note_jellyfin">ご自身の Jellyfin サーバー。登録も割り当ても不要です。お気に入りはお気に入りの曲として扱われます。</string>
     <string name="provider_note_plex">ご自身の Plex Media Server に X-Plex-Token で接続します。音楽プレイリストをサーバー上で読み込み、作成、更新できます。</string>
-    <string name="provider_note_lastfm">Last.fm プロフィールのラブしたトラックをソースとして使えます。パスワードでサインインすると保存先にもなり、Trackhop があなたの代わりにラブします。無料の Last.fm API キーが必要です。</string>
+    <string name="provider_note_lastfm">Last.fm プロフィールのラブしたトラックをソースとして使えます。パスワードでサインインすると保存先にもなり、Trackhop があなたの代わりにラブします。Last.fm Pro に加入しているアカウントで作成した Last.fm API キーが必要です（2026年12月1日以降、無料アカウントのキーは拒否されます）。</string>
     <string name="provider_note_listenbrainz">ListenBrainz ユーザーのプレイリストと Love した曲。ユーザートークンがあれば転送先にもなります：自分のプレイリスト（MusicBrainz の録音単位で作成・追加・削除）と Love した曲。</string>
     <string name="login_title">%1$s にログイン</string>
     <string name="login_url">サーバーのアドレス</string>
@@ -567,7 +579,7 @@
     <string name="listenbrainz_token_needed">プレイリストと Love した曲を書き込むには ListenBrainz のユーザートークンが必要です。「アカウント」で追加してください（listenbrainz.org → Settings）。</string>
     <string name="login_token_optional">ユーザートークン（任意）</string>
     <string name="listenbrainz_token_invalid">ListenBrainz がこのトークンを受け付けませんでした。</string>
-    <string name="setup_why_lastfm">Last.fm で公開プロフィールを読み込むには、無料の API キー（すぐに発行されます）が必要です。</string>
+    <string name="setup_why_lastfm">Last.fm でプロフィールを読み込むには API キーが必要です。2026年12月1日以降、キーは作成したアカウントが Last.fm Pro に加入している間だけ使えます。</string>
     <string name="setup_field_api_key">API キー</string>
     <string name="error_read_only">%1$s は読み取り専用のため、同期元としてのみ使用できます。</string>
     <string name="error_create_unsupported">%1$s ではアプリからプレイリストを作成できません。%1$s で作成してから、ここで選択してください。</string>
@@ -772,7 +784,7 @@
         <item>トークンの有効期限は最長6か月です。ログインできなくなったら、新しいトークンを生成して再度貼り付けてください。</item>
     </string-array>
     <string-array name="setup_steps_lastfm">
-        <item>last.fm にログインし、API アカウントの作成ページを開きます。</item>
+        <item>Last.fm Pro に加入しているアカウントで last.fm にログインし（無料アカウントのキーは拒否されます）、API アカウントの作成ページを開きます。</item>
         <item>フォームに入力します。連絡先メールアドレス、アプリケーション名、説明は自由です。「Callback URL」と「Application homepage」は空欄のままで構いません。送信します。</item>
         <item>「API key」をここにコピーし、2 番目の欄に「Shared secret」を入力します。トラックをラブする場合だけ必要です。</item>
     </string-array>
@@ -1979,10 +1991,11 @@
     <string name="files_names_saved">次回のインポートから適用されます。この形式で読み込むには、ファイルをもう一度インポートしてください。</string>
     <string name="files_names_custom">独自のパターン…</string>
     <string name="files_patterns_title">パターン</string>
-    <string name="files_patterns_hint">1行に1つ、順番に試します。どれにも合わない行は通常どおり読み込みます。読み取る: {artist}、{album}、{title}(必須)、{albumartist}。読み飛ばす: {track}、{year}、{disc} などその他の {名前}。* は任意の文字列、**/ は任意のフォルダー。[ ] は省略可能な部分、/ はフォルダーの区切り。スペース、ダッシュ、大文字小文字は柔軟に扱います。または re: の後に (?&lt;artist&gt;…) や (?&lt;title&gt;…) などのグループを持つ正規表現。</string>
+    <string name="files_patterns_hint">1行に1つ、順番に試します。どれにも合わない行は通常どおり読み込みます。読み取る: {artist}、{album}、{title}(必須)、{albumartist}、{composer}、{genre}、{year}。読み飛ばす: {track}、{disc} などその他の {名前}。* は任意の文字列、**/ は任意のフォルダー。[ ] は省略可能な部分、/ はフォルダーの区切り。スペース、ダッシュ、大文字小文字は柔軟に扱います。または re: の後に (?&lt;artist&gt;…) や (?&lt;title&gt;…) などのグループを持つ正規表現。</string>
     <string name="files_patterns_examples">例</string>
     <string name="files_patterns_try">ファイルの1行で試す</string>
     <string name="files_patterns_result">アーティスト: %1$s · アルバム: %2$s · タイトル: %3$s</string>
+    <string name="files_patterns_result_more">作曲者: %1$s · ジャンル: %2$s · 年: %3$s</string>
     <string name="files_patterns_nomatch">この行に合うパターンはありません。通常どおり読み込みます。</string>
     <string name="files_patterns_error">%1$d行目: %2$s</string>
     <string name="files_select">選択</string>
@@ -3644,6 +3657,11 @@
     <string name="apple_removal_check_description">Apple Music のプレイリストから曲を削除できるか確認するため、Trackhop が一度だけ作成しました。削除して構いません。</string>
     <string name="login_url_away">外出先のアドレス（任意）</string>
     <string name="login_url_away_hint">最初のアドレスが応答しないとき（モバイルデータなど）に使います。Wi-Fi では最初のアドレスを先に試し、最後に使えた方を覚えます。</string>
+    <string name="login_headers">追加の HTTP ヘッダー（任意）</string>
+    <string name="login_headers_hint">認証プロキシ（Pangolin、Cloudflare Access、Authelia、Authentik、Basic 認証など）の背後にあるサーバー用：1 行に 1 つ、名前: 値 の形式で書きます。このサーバーへのすべてのリクエストで送信され、ログイン情報と一緒に暗号化して保存されます。</string>
+    <string name="login_headers_invalid">追加ヘッダー %1$d 行目：名前: 値 の形式で書いてください。名前には英数字と - のみ、値には改行や特殊文字を含めないでください。</string>
+    <string name="login_headers_reserved">追加ヘッダー %1$d 行目：%2$s は Trackhop がログインに使うヘッダーなので置き換えられません。</string>
+    <string name="error_proxy_refused">%1$s：サーバーの前にあるプロキシがリクエストを拒否しました。追加ヘッダーを確認してください。</string>
     <string name="account_via_home">現在の接続先：%1$s（自宅）</string>
     <string name="account_via_away">現在の接続先：%1$s（外出先）</string>
     <string name="why_not_matched_q">なぜ一致しなかった？</string>

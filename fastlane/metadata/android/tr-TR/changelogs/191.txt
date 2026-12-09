@@ -1,0 +1,1 @@
+Trackhop 2.3.5. Uygulamayı güncellemek tek dokunuş, okunabilir notlarla. Dosya adı kalıpları besteci, tür ve yılı okur (teşekkürler raykai). Girişli bir proxy arkasındaki kendi sunucularınız ek başlıklar gönderebilir. Last.fm, anahtar Pro abonelik gerektirdiğinde bunu açıkça söyler.

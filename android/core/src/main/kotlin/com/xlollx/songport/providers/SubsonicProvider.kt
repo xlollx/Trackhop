@@ -45,6 +45,8 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
     override val matchesByMbid = true
     override val matchesByPath = true
     override val loginForm = LoginForm(needsUrl = true, needsUser = true, needsSecret = true, hintName = "login_hint_subsonic", offersApiKey = true)
+    // Behind an authenticating proxy (#135). Its sign-in is in the address, so Authorization stays free for a basic-auth proxy.
+    override val offersExtraHeaders: Boolean get() = true
 
     override suspend fun login(ctx: Env, url: String, user: String, secret: String) {
         val base = normalizeUrl(url)
@@ -158,6 +160,7 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
             // applied behind the proxy, and sent again it adds the songs twice, removes other songs (the
             // same positions) or makes a second playlist. Only reads are tried again on those.
             val resp = Http.send("GET", "${t.extra["url"]}/rest/$method?$query", mapOf("Accept" to "application/json"), retryServerErrors = method !in WRITES)
+            checkProxy(ctx, resp)
             if (resp.code == 401 && !signingIn) throw sessionRefused(displayName)
             if (!resp.ok) throw ProviderException("$displayName: HTTP ${resp.code}")
             val r = parseJson(resp.body)["subsonic-response"] ?: throw ProviderException("$displayName: unexpected response")

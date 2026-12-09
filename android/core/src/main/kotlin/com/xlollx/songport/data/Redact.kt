@@ -20,8 +20,8 @@ object Redact {
     // (Audiomack's web sign-in: its requests carry oauth_token, oauth_signature and oauth_consumer_key in the address, its answer oauth_token_secret.)
     // JSON fields and header-like lines that hold a secret.
     private val field = Regex("""(?i)("?(?:access_?token|refresh_?token|id_?token|token|password|pw|secret|client_?secret|api_?key|cookie|authorization|session(?:_?token)?|sp_dc|arl|media-user-token|x-plex-token|x-gotify-key|oauth_token|oauth_token_secret|oauth_signature|g_access_token|g_token)"?\s*[:=]\s*)("[^"]*"|[^\s,;}&]+)""")
-    // Cookie pairs of the services' sign-ins.
-    private val cookie = Regex("""(?i)\b(sp_dc|sp_key|sp_t|media-user-token|myacinfo|SAPISID|SID|HSID|SSID|APISID|__Secure-[\w-]+|LOGIN_INFO|at-main|sess-at-main|ubid-main|session-id|session-token|x-main|arl|sid|oauth_token|oauth_token_secret|otoken|osecret|PHPSESSID)=([^;\s"']+)""")
+    // Cookie pairs of the services' sign-ins (sessionid, csrftoken: last.fm's web session, #134; also its form's CSRF field).
+    private val cookie = Regex("""(?i)\b(sp_dc|sp_key|sp_t|media-user-token|myacinfo|SAPISID|SID|HSID|SSID|APISID|__Secure-[\w-]+|LOGIN_INFO|at-main|sess-at-main|ubid-main|session-id|session-token|x-main|arl|sid|oauth_token|oauth_token_secret|otoken|osecret|PHPSESSID|sessionid|csrftoken|csrfmiddlewaretoken)=([^;\s"']+)""")
     // Notification channels: webhook addresses carry their own secret, as do bot tokens and Pushover's keys.
     private val discord = Regex("""(?i)(discord(?:app)?\.com/api/webhooks/\d+/)[\w-]+""")
     private val slack = Regex("""(?i)(hooks\.slack\.com/services/)\S+""")
@@ -37,9 +37,18 @@ object Redact {
     // A folder under the user's home: the user name in it (Linux, macOS, Windows; also as a URL path).
     private val homePath = Regex("""(?i)(/home/|/Users/|[A-Z]:\\\\?Users\\\\?|[A-Z]:/Users/)([^/\\\s"'<>:]+)""")
 
-    /** [text] without its secrets; [servers] are the user's own server addresses, hidden wherever they appear. */
-    fun text(text: String, servers: Collection<String> = emptyList()): String {
+    /**
+     * [text] without its secrets; [servers] are the user's own server addresses, hidden wherever they appear.
+     * [secrets] are values hidden as they are wherever they appear: the extra headers of the user's
+     * servers (#135), with those the connectors registered in this run ([ServerHeaders.values]).
+     */
+    fun text(text: String, servers: Collection<String> = emptyList(), secrets: Collection<String> = emptyList()): String {
         var t = text
+        // A value with a scheme ("Basic dXNl…"): its credential alone too.
+        (secrets + com.xlollx.songport.net.ServerHeaders.values()).map { it.trim() }
+            .flatMap { v -> listOfNotNull(v.takeIf { it.length >= 4 }, v.substringAfterLast(' ').takeIf { ' ' in v && it.length >= 8 }) }.distinct().sortedByDescending { it.length }.forEach { s ->
+            t = t.replace(s, HIDDEN)
+        }
         servers.map { it.trim().trimEnd('/') }.filter { it.length > 6 }.sortedByDescending { it.length }.forEach { s ->
             t = t.replace(s, "[server]", ignoreCase = true)
             val bare = s.substringAfter("://")

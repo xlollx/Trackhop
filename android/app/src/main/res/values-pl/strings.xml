@@ -91,7 +91,7 @@
     <string name="lastfm_recent_desc">Twoje ostatnie 200 scrobbli na Last.fm</string>
     <string name="lastfm_top_month">Najczęściej słuchane w tym miesiącu</string>
     <string name="lastfm_top_month_desc">Twoje 100 najczęściej słuchanych utworów z ostatnich 30 dni na Last.fm</string>
-    <string name="route_note_lastfm">Twój własny darmowy klucz API. Źródło, a po zalogowaniu hasłem także cel dla ulubionych utworów.</string>
+    <string name="route_note_lastfm">Twój własny klucz API, utworzony na koncie z Last.fm Pro. Źródło, a po zalogowaniu hasłem także cel dla ulubionych utworów.</string>
     <string name="login_password_lastfm">Hasło (opcjonalne, by oznaczać utwory jako ulubione)</string>
     <string name="setup_field_shared_secret">Shared secret (opcjonalny, by oznaczać utwory jako ulubione)</string>
     <string name="lastfm_loved_target_desc">Trackhop oznacza te utwory jako ulubione (♥) na Last.fm za Ciebie</string>
@@ -99,8 +99,20 @@
     <string name="lastfm_password_note">Jest użyte raz, aby uzyskać sesję od Last.fm, i nie jest przechowywane.</string>
     <string name="lastfm_session_expired">Last.fm zakończył sesję: połącz go ponownie z hasłem, aby oznaczać utwory jako ulubione.</string>
     <string name="lastfm_no_secret">Oznaczanie utworów jako ulubione na Last.fm wymaga shared secret Twojego klucza API: dodaj go obok klucza.</string>
+    <string name="lastfm_key_needs_pro">Last.fm odrzucił klucz API. Od 1 grudnia 2026 klucze API Last.fm działają tylko wtedy, gdy konto, które utworzyło klucz, ma subskrypcję Last.fm Pro. Aby korzystać tu z API Last.fm, użyj klucza API (i jego shared secret) utworzonego na koncie Last.fm Pro.</string>
+    <string name="lastfm_key_needs_pro_web">Bez niego Trackhop odczytuje zamiast tego publiczne strony Twojego profilu Last.fm (ulubione, ostatnie i najczęściej słuchane utwory, tylko odczyt): połącz się samą nazwą użytkownika.</string>
+    <string name="lastfm_web_readonly">Bez działającego klucza API Trackhop tylko odczytuje publiczne strony Twojego profilu Last.fm. Oznaczanie ulubionych i zapisywanie odsłuchań wymaga klucza API (i jego shared secret) utworzonego na koncie Last.fm Pro.</string>
+    <string name="lastfm_web_unreadable">Strona Last.fm nie pokazała listy (może wymaga sprawdzenia przeglądarki). Spróbuj później albo użyj klucza API utworzonego na koncie Last.fm Pro.</string>
+    <string name="lastfm_web_no_user">Last.fm: brak publicznego profilu o nazwie %1$s.</string>
+    <string name="lastfm_web_refused">Strona Last.fm odrzuciła żądanie (HTTP %1$d), więc Trackhop przerwał odczyt. Spróbuj później albo użyj klucza API utworzonego na koncie Last.fm Pro.</string>
+    <string name="provider_note_lastfm_web">Ulubione, ostatnie i najczęściej słuchane utwory profilu Last.fm jako źródło. Od 1 grudnia 2026 klucz API Last.fm działa tylko wtedy, gdy konto, które go utworzyło, ma Last.fm Pro; bez takiego klucza Trackhop odczytuje zamiast tego publiczne strony Twojego profilu (tylko odczyt, profil musi być publiczny). Z kluczem konta Pro i hasłem Ulubione utwory są też celem: Trackhop oznacza je za Ciebie.</string>
+    <string name="lastfm_web_session_expired">Strona Last.fm zakończyła lub odrzuciła sesję: zaloguj się ponownie na last.fm i przekaż Trackhopowi nową sesję, aby oznaczać ulubione bez klucza API.</string>
+    <string name="lastfm_web_love_failed">Strona Last.fm nie oznaczyła ani nie odznaczyła „%1$s”.</string>
+    <string name="lastfm_web_cookies_title">Ulubione bez klucza API</string>
+    <string name="lastfm_web_cookies_desc">Nieoficjalnie: Trackhop oznacza i odznacza ulubione tak jak strona last.fm, Twoją zalogowaną sesją. Zaloguj się na last.fm w przeglądarce, skopiuj jej ciasteczka (muszą zawierać sessionid i csrftoken) i wklej je tutaj. Są przechowywane z innymi sekretami i nigdy nie trafiają do dziennika.</string>
+    <string name="lastfm_web_cookies_missing">Te ciasteczka nie zawierają zalogowanej sesji last.fm: potrzebne są sessionid i csrftoken.</string>
     <string name="lastfm_key_title">Twój klucz API Last.fm</string>
-    <string name="lastfm_key_body">Do oznaczania utworów jako ulubione potrzebny jest własny klucz: jest darmowy i zajmuje minutę. Otwórz Last.fm, wypełnij formularz (dowolna nazwa aplikacji, np. Trackhop; pozostałe pola mogą zostać puste), a potem skopiuj tutaj API key i shared secret.</string>
+    <string name="lastfm_key_body">Do oznaczania utworów jako ulubione potrzebny jest własny klucz, a od 1 grudnia 2026 klucz API Last.fm działa tylko wtedy, gdy konto, które go utworzyło, ma subskrypcję Last.fm Pro. Zalogowany na Last.fm kontem Pro wypełnij formularz (dowolna nazwa aplikacji, np. Trackhop; pozostałe pola mogą zostać puste), a potem skopiuj tutaj API key i shared secret.</string>
     <string name="lastfm_key_create">Zdobądź klucz na Last.fm</string>
     <string name="lastfm_key_have">Mam już klucz</string>
     <string name="lastfm_key_api">API key</string>
@@ -570,7 +582,7 @@
     <string name="provider_note_subsonic">Twój własny serwer muzyczny: Navidrome, Airsonic, Gonic, LMS, Funkwhale i wszystko, co obsługuje Subsonic API. Bez rejestracji, bez limitów. Utwory oznaczone gwiazdką liczą się jako polubione.</string>
     <string name="provider_note_jellyfin">Twój serwer Jellyfin. Bez rejestracji, bez limitów. Ulubione liczą się jako polubione utwory.</string>
     <string name="provider_note_plex">Twój Plex Media Server z twoim X-Plex-Token. Playlisty muzyczne są odczytywane, tworzone i aktualizowane na serwerze.</string>
-    <string name="provider_note_lastfm">Ulubione utwory profilu Last.fm jako źródło. Po zalogowaniu hasłem Ulubione utwory są też celem: Trackhop oznacza je za Ciebie. Wymaga darmowego klucza API Last.fm.</string>
+    <string name="provider_note_lastfm">Ulubione utwory profilu Last.fm jako źródło. Po zalogowaniu hasłem Ulubione utwory są też celem: Trackhop oznacza je za Ciebie. Wymaga klucza API Last.fm utworzonego na koncie z Last.fm Pro: od 1 grudnia 2026 klucze darmowych kont są odrzucane.</string>
     <string name="provider_note_listenbrainz">Playlisty i ulubione utwory użytkownika ListenBrainz. Z twoim tokenem użytkownika to także cel: twoje playlisty (tworzone, wypełniane i opróżniane według nagrań MusicBrainz) i ulubione utwory.</string>
     <string name="login_title">Zaloguj się do %1$s</string>
     <string name="login_url">Adres serwera</string>
@@ -593,7 +605,7 @@
     <string name="listenbrainz_token_needed">ListenBrainz wymaga twojego tokena użytkownika, aby zapisywać playlisty i ulubione utwory: dodaj go w zakładce Konta (listenbrainz.org → Settings).</string>
     <string name="login_token_optional">Token użytkownika (opcjonalnie)</string>
     <string name="listenbrainz_token_invalid">ListenBrainz nie przyjął tego tokena.</string>
-    <string name="setup_why_lastfm">Last.fm wymaga bezpłatnego klucza API, wydawanego od ręki, aby odczytywać publiczne profile.</string>
+    <string name="setup_why_lastfm">Last.fm wymaga klucza API do odczytu profili, a od 1 grudnia 2026 klucz działa tylko wtedy, gdy konto, które go utworzyło, ma subskrypcję Last.fm Pro.</string>
     <string name="setup_field_api_key">Klucz API</string>
     <string name="error_read_only">%1$s jest tylko do odczytu: może być wyłącznie źródłem.</string>
     <string name="error_create_unsupported">%1$s nie pozwala tworzyć playlist z aplikacji: utwórz ją w %1$s i wybierz tutaj.</string>
@@ -804,7 +816,7 @@
         <item>Token wygasa najpóźniej po sześciu miesiącach: gdy logowanie przestanie działać, wygeneruj nowy i wklej go ponownie.</item>
     </string-array>
     <string-array name="setup_steps_lastfm">
-        <item>Zaloguj się na last.fm i otwórz stronę tworzenia konta API.</item>
+        <item>Zaloguj się na last.fm kontem z Last.fm Pro (klucze darmowych kont są odrzucane) i otwórz stronę tworzenia konta API.</item>
         <item>Wypełnij formularz: e-mail kontaktowy, nazwa i opis aplikacji są dowolne. „Callback URL” i „Application homepage” mogą zostać puste. Wyślij.</item>
         <item>Skopiuj tutaj \"API key\", a w drugie pole \"Shared secret\": jest potrzebny tylko do oznaczania utworów jako ulubione.</item>
     </string-array>
@@ -2077,10 +2089,11 @@
     <string name="files_names_saved">Działa od następnego importu. Zaimportuj plik ponownie, aby odczytać go w ten sposób.</string>
     <string name="files_names_custom">Własne wzorce…</string>
     <string name="files_patterns_title">Twoje wzorce</string>
-    <string name="files_patterns_hint">Jeden w wierszu, próbowane po kolei; wiersz, którego żaden nie odczyta, jest czytany jak zwykle. Odczytywane: {artist}, {album}, {title} (wymagany), {albumartist}. Pomijane: każda inna {nazwa}, np. {track}, {year} lub {disc}; * to dowolny tekst, **/ dowolne foldery. [ ] oznacza część opcjonalną, / stoi między folderami; spacje, myślniki i wielkość liter są elastyczne. Albo wyrażenie regularne po re: z grupami takimi jak (?&lt;artist&gt;…) i (?&lt;title&gt;…).</string>
+    <string name="files_patterns_hint">Jeden w wierszu, próbowane po kolei; wiersz, którego żaden nie odczyta, jest czytany jak zwykle. Odczytywane: {artist}, {album}, {title} (wymagany), {albumartist}, {composer}, {genre}, {year}. Pomijane: każda inna {nazwa}, np. {track} lub {disc}; * to dowolny tekst, **/ dowolne foldery. [ ] oznacza część opcjonalną, / stoi między folderami; spacje, myślniki i wielkość liter są elastyczne. Albo wyrażenie regularne po re: z grupami takimi jak (?&lt;artist&gt;…) i (?&lt;title&gt;…).</string>
     <string name="files_patterns_examples">Przykłady</string>
     <string name="files_patterns_try">Wypróbuj wiersz ze swojego pliku</string>
     <string name="files_patterns_result">Wykonawca: %1$s · Album: %2$s · Tytuł: %3$s</string>
+    <string name="files_patterns_result_more">Kompozytor: %1$s · Gatunek: %2$s · Rok: %3$s</string>
     <string name="files_patterns_nomatch">Żaden wzorzec nie odczytuje tego wiersza: zostanie odczytany jak zwykle.</string>
     <string name="files_patterns_error">Wiersz %1$d: %2$s</string>
     <string name="files_select">Zaznacz</string>
@@ -4018,6 +4031,11 @@
     <string name="apple_removal_check_description">Utworzona jednorazowo przez Trackhop, aby sprawdzić, czy może usuwać utwory z twoich playlist Apple Music. Możesz ją usunąć.</string>
     <string name="login_url_away">Adres poza domem (opcjonalnie)</string>
     <string name="login_url_away_hint">Używany, gdy pierwszy nie odpowiada, na przykład na danych komórkowych. W Wi-Fi najpierw próbowany jest pierwszy; zapamiętywany jest ostatni działający.</string>
+    <string name="login_headers">Dodatkowe nagłówki HTTP (opcjonalnie)</string>
+    <string name="login_headers_hint">Dla serwera za proxy uwierzytelniającym (Pangolin, Cloudflare Access, Authelia, Authentik, basic auth…): jeden nagłówek w wierszu, jako Nazwa: wartość. Wysyłane z każdym żądaniem do tego serwera i przechowywane, zaszyfrowane, razem z jego logowaniem.</string>
+    <string name="login_headers_invalid">Dodatkowe nagłówki, wiersz %1$d: zapisz go jako Nazwa: wartość, z samymi literami, cyframi i - w nazwie i bez łamania wiersza ani znaków specjalnych w wartości.</string>
+    <string name="login_headers_reserved">Dodatkowe nagłówki, wiersz %1$d: %2$s to nagłówek, którym Trackhop się loguje, nie można go zastąpić.</string>
+    <string name="error_proxy_refused">%1$s: proxy przed serwerem odrzuciło żądanie: sprawdź dodatkowe nagłówki.</string>
     <string name="account_via_home">Teraz przez: %1$s (dom)</string>
     <string name="account_via_away">Teraz przez: %1$s (poza domem)</string>
     <string name="why_not_matched_q">Dlaczego nie dopasowano?</string>

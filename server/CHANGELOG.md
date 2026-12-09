@@ -5,6 +5,12 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.3.2
+
+- **Self-hosted servers behind an authenticating proxy** (Pangolin, Cloudflare Access, Authelia…): optional extra HTTP headers for Navidrome/Subsonic, Jellyfin, Emby and Plex, sent only to that server, stored encrypted, never logged; also `PUT /api/v1/services/{id}/headers` and `trackhop headers` (#135).
+- **File playlists**: your own patterns read `{composer}`, `{genre}` and `{year}`; iTunes/rekordbox libraries keep genre, composer and year (#92, thanks @raykai).
+- **Last.fm**: API keys now need a Last.fm Pro subscription; a refused key is said plainly, and without a working key Trackhop reads your public profile pages (loved, recent, top tracks, read only); loving tracks can use the website's session cookies (#134).
+
 ## 2.3.1
 
 - **New sync**: File playlists are always offered as a source, also from "Send to a service", even when File was never added to the services (#138, thanks @carvalho-jefferson for the report).

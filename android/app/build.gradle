@@ -25,7 +25,7 @@ def googleClientId  = cfg('GOOGLE_CLIENT_ID', '')
 // Apple Music: JWT ES256 firmato con la chiave MusicKit (Apple Developer Program).
 // Dura al massimo 6 mesi: va rigenerato e rimesso qui, oppure lo incolla l'utente nelle impostazioni.
 def appleDeveloperToken = cfg('APPLE_DEVELOPER_TOKEN', '')
-// Last.fm: API key gratuita e immediata (https://www.last.fm/api/account/create), solo lettura.
+// Last.fm: API key (https://www.last.fm/api/account/create). Dal 1/12/2026 (#134) vale solo se l'account che l'ha creata ha Last.fm Pro.
 def lastfmApiKey = cfg('LASTFM_API_KEY', '')
 // Its shared secret: only for signed calls (loving tracks, #51). A secret: kept in the repo's Secrets.
 def lastfmSharedSecret = cfg('LASTFM_SHARED_SECRET', '')
@@ -63,8 +63,8 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         minSdk 26
         targetSdk 36
-        versionCode 190
-        versionName "2.3.4"
+        versionCode 191
+        versionName "2.3.5"
 
         buildConfigField "String", "SPOTIFY_CLIENT_ID", "\"${spotifyClientId}\""
         buildConfigField "String", "TIDAL_CLIENT_ID", "\"${tidalClientId}\""

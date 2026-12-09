@@ -91,7 +91,7 @@
     <string name="lastfm_recent_desc">Last.fm’deki son 200 scrobble’ın</string>
     <string name="lastfm_top_month">Ayın en çok dinlenenleri</string>
     <string name="lastfm_top_month_desc">Last.fm’de son 30 günde en çok dinlediğin 100 parça</string>
-    <string name="route_note_lastfm">Kendi ücretsiz API anahtarın. Bir kaynak; parolanla giriş yaptıktan sonra favori parçalar için bir hedef.</string>
+    <string name="route_note_lastfm">Last.fm Pro\'su olan bir hesapla oluşturulmuş kendi API anahtarın. Bir kaynak; parolanla giriş yaptıktan sonra favori parçalar için bir hedef.</string>
     <string name="login_password_lastfm">Parola (isteğe bağlı, parçaları favorilere eklemek için)</string>
     <string name="setup_field_shared_secret">Shared secret (isteğe bağlı, parçaları favorilere eklemek için)</string>
     <string name="lastfm_loved_target_desc">Trackhop bu parçaları Last.fm\'de senin yerine favorilere ekler (♥)</string>
@@ -99,8 +99,20 @@
     <string name="lastfm_password_note">Last.fm\'den bir oturum almak için bir kez kullanılır ve saklanmaz.</string>
     <string name="lastfm_session_expired">Last.fm oturumu sonlandırdı: parçaları favorilere eklemek için parolanla yeniden bağla.</string>
     <string name="lastfm_no_secret">Last.fm\'de parçaları favorilere eklemek için API anahtarının shared secret değeri gerekir: anahtarın yanına ekle.</string>
+    <string name="lastfm_key_needs_pro">Last.fm API anahtarını reddetti. 1 Aralık 2026\'dan beri Last.fm API anahtarları yalnızca anahtarı oluşturan hesabın Last.fm Pro aboneliği varken çalışıyor. Last.fm API\'sini burada kullanmak için bir Last.fm Pro hesabının oluşturduğu bir API anahtarı (ve shared secret\'ı) kullanın.</string>
+    <string name="lastfm_key_needs_pro_web">Yoksa Trackhop bunun yerine herkese açık Last.fm profil sayfalarını okur (favori, son ve en çok dinlenen parçalar, salt okunur): yalnızca kullanıcı adınla bağlan.</string>
+    <string name="lastfm_web_readonly">Çalışan bir API anahtarı olmadan Trackhop yalnızca herkese açık Last.fm profil sayfalarını okur. Parçaları favorilere eklemek ve dinlemeleri kaydetmek için bir Last.fm Pro hesabının oluşturduğu bir API anahtarı (ve shared secret\'ı) gerekir.</string>
+    <string name="lastfm_web_unreadable">Last.fm web sitesi listeyi göstermedi (bir tarayıcı doğrulaması istiyor olabilir). Daha sonra tekrar dene ya da bir Last.fm Pro hesabının oluşturduğu bir API anahtarı kullan.</string>
+    <string name="lastfm_web_no_user">Last.fm: %1$s adında herkese açık bir profil yok.</string>
+    <string name="lastfm_web_refused">Last.fm web sitesi isteği reddetti (HTTP %1$d), bu yüzden Trackhop okumayı durdurdu. Daha sonra tekrar dene ya da bir Last.fm Pro hesabının oluşturduğu bir API anahtarı kullan.</string>
+    <string name="provider_note_lastfm_web">Bir Last.fm profilinin favori, son ve en çok dinlenen parçaları kaynak olarak. 1 Aralık 2026\'dan beri bir Last.fm API anahtarı yalnızca onu oluşturan hesapta Last.fm Pro varken çalışır; böyle bir anahtar olmadan Trackhop bunun yerine herkese açık profil sayfalarını okur (salt okunur, profil herkese açık olmalı). Bir Pro hesabın anahtarı ve parolanla Favori parçalar bir hedef de olur: Trackhop parçaları senin yerine favorilere ekler.</string>
+    <string name="lastfm_web_session_expired">Last.fm web sitesi oturumu sonlandırdı veya reddetti: API anahtarı olmadan favori eklemek için last.fm\'de yeniden oturum aç ve yeni oturumu Trackhop\'a ver.</string>
+    <string name="lastfm_web_love_failed">Last.fm web sitesi \"%1$s\" parçasını favorilere eklemedi veya çıkarmadı.</string>
+    <string name="lastfm_web_cookies_title">API anahtarı olmadan favori ekle</string>
+    <string name="lastfm_web_cookies_desc">Resmî değil: Trackhop, last.fm web sitesinin yaptığı gibi, oturum açılmış web oturumunla parçaları favorilere ekler ve çıkarır. Tarayıcında last.fm\'de oturum aç, çerezlerini kopyala (sessionid ve csrftoken olmalı) ve buraya yapıştır. Diğer gizli bilgilerle saklanır ve asla günlüğe yazılmaz.</string>
+    <string name="lastfm_web_cookies_missing">Bu çerezlerde oturum açılmış bir last.fm oturumu yok: sessionid ve csrftoken gerekir.</string>
     <string name="lastfm_key_title">Last.fm API anahtarın</string>
-    <string name="lastfm_key_body">Parçaları favorilere eklemek için kendi anahtarın gerekir: ücretsizdir ve bir dakika sürer. Last.fm\'i aç, formu doldur (uygulama adı serbest, ör. Trackhop; diğer alanlar boş kalabilir), sonra API key ve shared secret\'ı buraya kopyala.</string>
+    <string name="lastfm_key_body">Parçaları favorilere eklemek için kendi anahtarın gerekir ve 1 Aralık 2026\'dan beri bir Last.fm API anahtarı yalnızca onu oluşturan hesabın Last.fm Pro aboneliği varken çalışır. Last.fm\'e Pro hesabınla giriş yap, formu doldur (uygulama adı serbest, ör. Trackhop; diğer alanlar boş kalabilir), sonra API key ve shared secret\'ı buraya kopyala.</string>
     <string name="lastfm_key_create">Last.fm\'den anahtar al</string>
     <string name="lastfm_key_have">Zaten var</string>
     <string name="lastfm_key_api">API key</string>
@@ -552,7 +564,7 @@
     <string name="provider_note_subsonic">Kendi müzik sunucunuz: Navidrome, Airsonic, Gonic, LMS, Funkwhale ve Subsonic API konuşan her şey. Kayıt yok, kota yok. Yıldızlı şarkılar beğenilen şarkı sayılır.</string>
     <string name="provider_note_jellyfin">Jellyfin sunucunuz. Kayıt yok, kota yok. Favoriler beğenilen şarkı sayılır.</string>
     <string name="provider_note_plex">X-Plex-Token\'ınızla Plex Media Server\'ınız. Müzik çalma listeleri sunucuda okunur, oluşturulur ve güncellenir.</string>
-    <string name="provider_note_lastfm">Bir Last.fm profilinin favori parçaları kaynak olarak. Parolanla giriş yapınca Favori parçalar bir hedef de olur: Trackhop parçaları senin yerine favorilere ekler. Ücretsiz bir Last.fm API anahtarı gerekir.</string>
+    <string name="provider_note_lastfm">Bir Last.fm profilinin favori parçaları kaynak olarak. Parolanla giriş yapınca Favori parçalar bir hedef de olur: Trackhop parçaları senin yerine favorilere ekler. Last.fm Pro\'su olan bir hesapla oluşturulmuş bir Last.fm API anahtarı gerekir: 1 Aralık 2026\'dan beri ücretsiz hesapların anahtarları reddediliyor.</string>
     <string name="provider_note_listenbrainz">Bir ListenBrainz kullanıcısının çalma listeleri ve favori parçaları. Kullanıcı jetonunuzla bir hedef de olur: çalma listeleriniz (MusicBrainz kayıtlarıyla oluşturulur, doldurulur ve boşaltılır) ve favori parçalarınız.</string>
     <string name="login_title">%1$s hesabında oturum aç</string>
     <string name="login_url">Sunucu adresi</string>
@@ -575,7 +587,7 @@
     <string name="listenbrainz_token_needed">ListenBrainz, çalma listelerini ve favori parçaları yazmak için kullanıcı jetonunuzu gerektirir: Hesaplar\'dan ekleyin (listenbrainz.org → Settings).</string>
     <string name="login_token_optional">Kullanıcı jetonu (isteğe bağlı)</string>
     <string name="listenbrainz_token_invalid">ListenBrainz bu jetonu kabul etmedi.</string>
-    <string name="setup_why_lastfm">Last.fm, herkese açık profilleri okumak için anında verilen ücretsiz bir API anahtarı gerektirir.</string>
+    <string name="setup_why_lastfm">Last.fm profilleri okumak için bir API anahtarı gerektirir ve 1 Aralık 2026\'dan beri bir anahtar yalnızca onu oluşturan hesabın Last.fm Pro aboneliği varken çalışır.</string>
     <string name="setup_field_api_key">API anahtarı</string>
     <string name="error_read_only">%1$s salt okunur: yalnızca kaynak olabilir.</string>
     <string name="error_create_unsupported">%1$s uygulamadan çalma listesi oluşturamıyor: %1$s üzerinde oluşturup burada seçin.</string>
@@ -782,7 +794,7 @@
         <item>Jetonun süresi en fazla altı ay sonra dolar: oturum açma çalışmayı bıraktığında yeni bir tane oluşturup yeniden yapıştırın.</item>
     </string-array>
     <string-array name="setup_steps_lastfm">
-        <item>last.fm adresinde oturum açın ve API hesabı oluşturma sayfasını açın.</item>
+        <item>last.fm\'de Last.fm Pro\'su olan bir hesapla oturum açın (ücretsiz hesapların anahtarları reddedilir) ve API hesabı oluşturma sayfasını açın.</item>
         <item>Formu doldurun: iletişim e-postası, uygulama adı ve açıklaması size kalmış. \"Callback URL\" ve \"Application homepage\" boş kalabilir. Gönderin.</item>
         <item>\"API key\" değerini buraya, \"Shared secret\" değerini ikinci alana kopyala: yalnızca parçaları favorilere eklemek için gerekir.</item>
     </string-array>
@@ -2009,10 +2021,11 @@
     <string name="files_names_saved">Bir sonraki içe aktarmadan itibaren geçerli. Bu şekilde okumak için dosyayı yeniden içe aktarın.</string>
     <string name="files_names_custom">Kendi kalıplarınız…</string>
     <string name="files_patterns_title">Kalıplarınız</string>
-    <string name="files_patterns_hint">Her satıra bir tane, sırayla denenir; hiçbirinin okumadığı satır her zamanki gibi okunur. Okunanlar: {artist}, {album}, {title} (gerekli), {albumartist}. Atlananlar: {track}, {year} veya {disc} gibi diğer tüm {ad}; * herhangi bir metin, **/ herhangi klasörler. [ ] isteğe bağlı bir bölümü gösterir, / klasörler arasına gelir; boşluklar, tireler ve büyük harfler esnektir. Ya da re: ardından (?&lt;artist&gt;…) ve (?&lt;title&gt;…) gibi gruplarla bir düzenli ifade.</string>
+    <string name="files_patterns_hint">Her satıra bir tane, sırayla denenir; hiçbirinin okumadığı satır her zamanki gibi okunur. Okunanlar: {artist}, {album}, {title} (gerekli), {albumartist}, {composer}, {genre}, {year}. Atlananlar: {track} veya {disc} gibi diğer tüm {ad}; * herhangi bir metin, **/ herhangi klasörler. [ ] isteğe bağlı bir bölümü gösterir, / klasörler arasına gelir; boşluklar, tireler ve büyük harfler esnektir. Ya da re: ardından (?&lt;artist&gt;…) ve (?&lt;title&gt;…) gibi gruplarla bir düzenli ifade.</string>
     <string name="files_patterns_examples">Örnekler</string>
     <string name="files_patterns_try">Dosyanızdan bir satırla deneyin</string>
     <string name="files_patterns_result">Sanatçı: %1$s · Albüm: %2$s · Başlık: %3$s</string>
+    <string name="files_patterns_result_more">Besteci: %1$s · Tür: %2$s · Yıl: %3$s</string>
     <string name="files_patterns_nomatch">Bu satırı okuyan kalıp yok: her zamanki gibi okunacak.</string>
     <string name="files_patterns_error">Satır %1$d: %2$s</string>
     <string name="files_select">Seç</string>
@@ -3766,6 +3779,11 @@
     <string name="apple_removal_check_description">Trackhop tarafından Apple Music çalma listelerinizden parça kaldırabildiğini denetlemek için bir kez oluşturuldu. Silebilirsiniz.</string>
     <string name="login_url_away">Ev dışı adres (isteğe bağlı)</string>
     <string name="login_url_away_hint">İlki yanıt vermediğinde kullanılır, örneğin mobil veride. Wi-Fi\'da önce ilki denenir; en son çalışan hatırlanır.</string>
+    <string name="login_headers">Ek HTTP başlıkları (isteğe bağlı)</string>
+    <string name="login_headers_hint">Kimlik doğrulayan bir proxy (Pangolin, Cloudflare Access, Authelia, Authentik, basic auth…) arkasındaki sunucu için: her satıra bir başlık, Ad: değer biçiminde. Bu sunucuya giden her istekle gönderilir ve oturum bilgisiyle birlikte şifreli saklanır.</string>
+    <string name="login_headers_invalid">Ek başlıklar, satır %1$d: Ad: değer biçiminde yaz; adda yalnızca harf, rakam ve - olsun, değerde satır sonu veya özel karakter olmasın.</string>
+    <string name="login_headers_reserved">Ek başlıklar, satır %1$d: %2$s, Trackhop\'un oturum açtığı başlıktır, değiştirilemez.</string>
+    <string name="error_proxy_refused">%1$s: sunucunun önündeki proxy isteği reddetti: ek başlıkları kontrol et.</string>
     <string name="account_via_home">Şu an: %1$s (ev)</string>
     <string name="account_via_away">Şu an: %1$s (ev dışı)</string>
     <string name="why_not_matched_q">Neden eşleşmedi?</string>

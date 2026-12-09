@@ -29,6 +29,8 @@ object BuiltIn {
         // Concerts: Vivaticket's dates in Italy, read from its site (unofficial; asked by this app itself here,
         // in the store builds only through a connector plugin that reads it: see PluginRelay.install).
         com.xlollx.songport.sync.Vivaticket.enabled = true
+        // Last.fm without a working API key (#134): the public profile pages, read only (unofficial too).
+        LastFmWeb.enabled = true
         // and TicketOne's, its pages read in a WebView out of sight (unofficial too).
         com.xlollx.songport.sync.TicketOne.reader = PluginRelay.ticketOneReader(app)
         AmazonCaptureActivity.forgetOld(app)

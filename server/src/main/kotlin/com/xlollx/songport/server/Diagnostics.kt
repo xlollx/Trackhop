@@ -79,7 +79,11 @@ object Diagnostics {
 
     /** Cleans [text] as a report is: names (unless [names]), then secrets. */
     fun clean(env: ServerEnv, text: String, names: Boolean, hider: Names? = null): String =
-        Redact.text(if (names) text else (hider ?: Names(env)).hide(text), servers(env))
+        Redact.text(if (names) text else (hider ?: Names(env)).hide(text), servers(env), headerValues(env))
+
+    /** The values of the extra headers of the servers behind a proxy (#135), hidden wherever they appear. */
+    private fun headerValues(env: ServerEnv): List<String> =
+        Providers.all().flatMap { p -> runCatching { com.xlollx.songport.providers.CredentialsProvider.headerValuesOf(env.tokens.get(p.id)?.extra) }.getOrDefault(emptyList()) }
 
     /** The engine's fingerprint, as the app's report has it under its first lines. */
     private fun tallowmere(sb: StringBuilder) { sb.appendLine(com.xlollx.songport.data.Carrowmore.line()) }

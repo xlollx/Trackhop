@@ -111,6 +111,102 @@ object SelfUpdateRules {
 
     private fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
 
+    /** The SHA-256 of everything [input] holds (a download kept from an earlier try, read again). */
+    fun sha256(input: InputStream): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        val buf = ByteArray(64 * 1024)
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) break
+            md.update(buf, 0, n)
+        }
+        return hex(md.digest())
+    }
+
+    /** What marks a downloaded, checked APK as [release]'s own: kept with it, so a later try needs no new download. */
+    fun readyKey(release: Release): String = "${release.versionName}|${release.sha256.lowercase()}"
+
+    /**
+     * The update screen goes on by itself, without another tap: the person asked for the update (the
+     * bell's or the notice's Update, or Allow before the setting), Android lets Trackhop install, nothing
+     * runs yet, and on mobile data either they tapped Update on the screen that says the size or the
+     * file is already downloaded.
+     */
+    fun goOn(asked: Boolean, canInstall: Boolean, busy: Boolean, metered: Boolean, meteredOk: Boolean, downloaded: Boolean): Boolean =
+        asked && canInstall && !busy && (!metered || meteredOk || downloaded)
+
+    /** A file of this repository at the release's tag (its localized notes, its versionCode). */
+    fun rawUrl(versionName: String, path: String) = "https://raw.githubusercontent.com/xlollx/Trackhop/v$versionName/$path"
+
+    /** The release's versionCode, from android/app/build.gradle at its tag. */
+    fun versionCode(buildGradle: String): Long? =
+        Regex("""(?m)^\s*versionCode\s+(\d+)\s*$""").find(buildGradle)?.groupValues?.get(1)?.toLongOrNull()
+
+    private val CHANGELOG_DIRS = mapOf(
+        "en" to "en-US", "it" to "it-IT", "fr" to "fr-FR", "de" to "de-DE", "es" to "es-ES", "pt" to "pt-BR",
+        "pl" to "pl-PL", "ru" to "ru-RU", "tr" to "tr-TR", "zh" to "zh-CN", "ja" to "ja-JP", "ko" to "ko-KR",
+    )
+
+    /** The fastlane changelog folders to try for the app's [language], its own first, then English. */
+    fun changelogDirs(language: String): List<String> =
+        listOfNotNull(CHANGELOG_DIRS[language.lowercase()], "en-US").distinct()
+
+    /**
+     * A fastlane changelog fetched for [versionName], or null when it is not that release's (another
+     * version's file, an error page): it must name the version. Its "Trackhop X.Y.Z." opening goes, the
+     * screen's title says it.
+     */
+    fun changelog(text: String, versionName: String): String? {
+        val t = text.replace("\r\n", "\n").trim()
+        if (t.isEmpty() || t.length > 4000 || !t.contains(versionName) || t.startsWith("<")) return null
+        return t.replaceFirst(Regex("""^Trackhop\s+v?${Regex.escape(versionName)}\.?\s*"""), "").trim().ifEmpty { null }
+    }
+
+    /**
+     * GitHub's release body made readable: no HTML comments (the VirusTotal table between its markers
+     * goes with them), no "Full Changelog" link, headings without their "#", "* x by @u in URL" as "• x",
+     * no bare links, at most one blank line in a row. GitHub's own "What's Changed" heading goes too:
+     * the screen has its own title.
+     */
+    fun cleanNotes(body: String): String {
+        var s = body.replace("\r\n", "\n")
+        s = Regex("""<!--\s*virustotal\s*-->.*?(<!--\s*/virustotal\s*-->|$)""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)).replace(s, "")
+        s = Regex("""<!--.*?(-->|$)""", RegexOption.DOT_MATCHES_ALL).replace(s, "")
+        val out = mutableListOf<String>()
+        for (raw in s.lines()) {
+            val line = raw.trimEnd()
+            val t = line.trim()
+            if (t.isEmpty()) { out += ""; continue }
+            if (Regex("""(?i)^\**\s*full changelog""").containsMatchIn(t)) continue
+            if (t.startsWith("|") || Regex("""^[-*_=]{3,}$""").matches(t)) continue
+            val heading = Regex("""^#{1,6}\s+(.*)$""").find(t)?.groupValues?.get(1)
+            if (heading != null) {
+                val h = inline(heading)
+                if (h.isNotEmpty() && !h.equals("What's Changed", ignoreCase = true)) out += h
+                continue
+            }
+            val bullet = Regex("""^[*+-]\s+(.*)$""").find(t)?.groupValues?.get(1)
+            if (bullet != null) {
+                val b = inline(bullet)
+                if (b.isNotEmpty()) out += "• $b"
+                continue
+            }
+            inline(t).takeIf { it.isNotEmpty() }?.let { out += it }
+        }
+        return out.joinToString("\n").replace(Regex("""\n{3,}"""), "\n\n").trim()
+    }
+
+    /** One line of Markdown as plain text: links as their words, no author/pull-request tail, no bare URLs. */
+    private fun inline(text: String): String {
+        var t = text
+        t = Regex("""\[([^\]]*)]\((https?://[^)]*)\)""").replace(t) { it.groupValues[1] }
+        t = Regex("""\s+(by\s+@[\w-]+(\[bot])?\s+)?in\s+https?://\S+\s*$""").replace(t, "")
+        t = Regex("""\s+by\s+@[\w-]+(\[bot])?\s*$""").replace(t, "")
+        t = Regex("""<?https?://\S+>?""").replace(t, "")
+        t = t.replace("**", "").replace("__", "").replace("`", "")
+        return t.replace(Regex("""\s{2,}"""), " ").trim().trimEnd(':').trim()
+    }
+
     enum class Verdict { OK, BAD_HASH, WRONG_APP, NOT_NEWER, BAD_SIGNATURE, KEY_ROTATED }
 
     /**

@@ -89,9 +89,9 @@ internal fun Web.fileList(sample: String = "", all: Boolean = false): String {
 <p class="muted">Automatic reads them as Artist - Album - Title when most lines have three parts. A file already added is not changed: upload it again.</p>
 <details${if (env.store.data.settings.fileNameLayout == "CUSTOM") " open" else ""}><summary>Your own patterns</summary>
 <p class="muted">Used when “Your own patterns” is chosen above. One per line, tried in order; a line none of them reads is read as usual.
-Read: <code>{artist}</code>, <code>{album}</code>, <code>{title}</code> (needed), <code>{albumartist}</code>. Skipped: any other <code>{name}</code>, such as <code>{track}</code>, <code>{year}</code> or <code>{disc}</code>; <code>*</code> is any text, <code>**/</code> any folders.
+Read: <code>{artist}</code>, <code>{album}</code>, <code>{title}</code> (needed), <code>{albumartist}</code>, <code>{composer}</code>, <code>{genre}</code>, <code>{year}</code>. Skipped: any other <code>{name}</code>, such as <code>{track}</code> or <code>{disc}</code>; <code>*</code> is any text, <code>**/</code> any folders.
 <code>[ ]</code> marks an optional part (<code>\[ \]</code> are brackets), <code>/</code> goes between folders; spaces, dashes and capitals are loose; the pattern is matched against the end of the path.
-Examples: <code>{artist}/{album}/{track} {title}</code> · <code>Music/{artist}/**/{year} - {album}/[Disc {disc}/]{track} {title}</code> · <code>{artist} - {album} - {track} {title}</code> · <code>{title} ({artist})</code>.
+Examples: <code>{artist}/{album}/{track} {title}</code> · <code>Music/{artist}/**/{year} - {album}/[Disc {disc}/]{track} {title}</code> · <code>{artist} - {album} - {track} {title}</code> · <code>{genre}/{composer}/{album}/{track} {title}</code> · <code>{title} ({artist})</code>.
 Or a regular expression after <code>re:</code> with named groups, such as <code>re:^(?&lt;artist&gt;.+?) _ (?&lt;title&gt;.+)$</code>.</p>
 <textarea name="patterns" rows="4" spellcheck="false" style="font-family:monospace">${h(env.store.data.settings.fileNamePatterns.joinToString("\n"))}</textarea>
 <label>Try a line from your file</label><input name="sample" value="${h(sample)}" spellcheck="false">
@@ -213,7 +213,10 @@ internal fun Web.tryPatterns(r: Web.Req) {
     if (sample.isEmpty()) return redirect(r.ex, "$back&ok=${q("Patterns saved. Write a line to try them on.")}")
     val read = NamePatterns.read(sample, NamePatterns.compileAll(lines))
         ?: return redirect(r.ex, "$back&err=${q("No pattern reads this line: it would be read as usual.")}")
-    redirect(r.ex, "$back&ok=${q("Artist: ${read.artist.ifEmpty { "–" }} · Album: ${read.album.ifEmpty { "–" }} · Title: ${read.title}")}")
+    // Composer, genre and year only when the pattern reads one of them (#92), as in the app.
+    val more = if (read.composer.isEmpty() && read.genre.isEmpty() && read.year == 0) ""
+        else " · Composer: ${read.composer.ifEmpty { "–" }} · Genre: ${read.genre.ifEmpty { "–" }} · Year: ${if (read.year > 0) read.year else "–"}"
+    redirect(r.ex, "$back&ok=${q("Artist: ${read.artist.ifEmpty { "–" }} · Album: ${read.album.ifEmpty { "–" }} · Title: ${read.title}$more")}")
 }
 
 internal fun Web.upload(r: Web.Req) {

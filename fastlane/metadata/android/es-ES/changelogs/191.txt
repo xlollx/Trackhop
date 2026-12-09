@@ -1,0 +1,1 @@
+Trackhop 2.3.5. Actualizar la app requiere un solo toque, con notas legibles. Los patrones de nombres de archivo leen compositor, género y año (gracias raykai). Los servidores propios detrás de un proxy con inicio de sesión pueden enviar cabeceras adicionales. Last.fm explica claramente cuándo la clave requiere suscripción Pro.

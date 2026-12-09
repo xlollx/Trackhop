@@ -813,6 +813,10 @@ class ApiCallsTest {
         assertEquals("Band", tried.s("artist")); assertEquals("Album", tried.s("album")); assertEquals("Song", tried.s("title"))
         // Tried with other patterns, never saved.
         assertEquals("false", call("POST", "files/try", """{"sample":"x","patterns":["{title} ({artist})"]}""").obj.s("matched"))
+        // Composer, genre and year when the pattern reads them (#92).
+        val more = call("POST", "files/try", """{"sample":"Jazz/Monk/1957 - Blue Monk","patterns":["{genre}/{composer}/{year} - {title}"]}""").obj
+        assertEquals(listOf("Jazz", "Monk", "1957", "Blue Monk"), listOf(more.s("genre"), more.s("composer"), more.s("year"), more.s("title")))
+        assertFalse("genre" in tried)
         assertEquals(listOf("{artist}/{album}/{track} {title}"), env.store.data.settings.fileNamePatterns)
         val zip = client.send(
             HttpRequest.newBuilder(URI("$base/api/v1/files/zip")).header("Authorization", "Bearer $token")
@@ -936,6 +940,22 @@ class ApiCallsTest {
             assertEquals(400, call("PUT", "services/csv/address", """{"away": "x"}""").code)
         } finally {
             com.xlollx.songport.net.ServerAddresses.reset()
+        }
+    }
+
+    /** #135: a personal server's extra headers through the API: the answer names them, never shows their values. */
+    @Test fun extraHeadersThroughTheApi() {
+        try {
+            env.tokens.set("subsonic", com.xlollx.songport.data.Tokens(accessToken = "pw", userName = "me", extra = mapOf("url" to "http://127.0.0.1:1")))
+            val set = call("PUT", "services/subsonic/headers", """{"headers": "CF-Access-Client-Id: a.access\nCF-Access-Client-Secret: never-shown-9"}""")
+            assertEquals(set.text, 200, set.code)
+            assertEquals("""["CF-Access-Client-Id","CF-Access-Client-Secret"]""", set.obj["extraHeaders"].toString())
+            assertFalse(call("GET", "services/subsonic").text.contains("never-shown-9"))
+            assertEquals(400, call("PUT", "services/subsonic/headers", """{"headers": "Host: x"}""").code)
+            assertEquals("[]", call("PUT", "services/subsonic/headers", """{"headers": null}""").obj["extraHeaders"].toString())
+            assertEquals(400, call("PUT", "services/csv/headers", """{"headers": "X-A: 1"}""").code)
+        } finally {
+            com.xlollx.songport.net.ServerHeaders.reset()
         }
     }
 

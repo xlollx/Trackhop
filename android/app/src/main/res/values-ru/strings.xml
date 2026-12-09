@@ -91,7 +91,7 @@
     <string name="lastfm_recent_desc">Ваши последние 200 скробблов на Last.fm</string>
     <string name="lastfm_top_month">Самое слушаемое за месяц</string>
     <string name="lastfm_top_month_desc">100 треков, которые вы слушали чаще всего за последние 30 дней на Last.fm</string>
-    <string name="route_note_lastfm">Ваш собственный бесплатный API-ключ. Источник, а после входа с паролем — и цель для любимых треков.</string>
+    <string name="route_note_lastfm">Ваш собственный API-ключ, созданный аккаунтом с Last.fm Pro. Источник, а после входа с паролем — и цель для любимых треков.</string>
     <string name="login_password_lastfm">Пароль (необязательно, чтобы отмечать любимые треки)</string>
     <string name="setup_field_shared_secret">Shared secret (необязательно, чтобы отмечать любимые треки)</string>
     <string name="lastfm_loved_target_desc">Trackhop отмечает эти треки как любимые (♥) на Last.fm за вас</string>
@@ -99,8 +99,20 @@
     <string name="lastfm_password_note">Он используется один раз для получения сеанса Last.fm и не сохраняется.</string>
     <string name="lastfm_session_expired">Last.fm завершил сеанс: подключите его снова с паролем, чтобы отмечать любимые треки.</string>
     <string name="lastfm_no_secret">Для отметки любимых треков на Last.fm нужен shared secret вашего API-ключа: добавьте его рядом с ключом.</string>
+    <string name="lastfm_key_needs_pro">Last.fm отклонил API-ключ. С 1 декабря 2026 года API-ключи Last.fm работают, только пока у аккаунта, создавшего ключ, есть подписка Last.fm Pro. Чтобы пользоваться здесь API Last.fm, используйте API-ключ (и его shared secret), созданный аккаунтом Last.fm Pro.</string>
+    <string name="lastfm_key_needs_pro_web">Без него Trackhop вместо этого читает публичные страницы вашего профиля Last.fm (любимые, недавние и самые прослушиваемые треки, только чтение): подключитесь, указав только имя пользователя.</string>
+    <string name="lastfm_web_readonly">Без рабочего API-ключа Trackhop только читает публичные страницы вашего профиля Last.fm. Чтобы отмечать любимые треки и записывать прослушивания, нужен API-ключ (и его shared secret), созданный аккаунтом Last.fm Pro.</string>
+    <string name="lastfm_web_unreadable">Сайт Last.fm не показал список (возможно, он требует проверки браузера). Попробуйте позже или используйте API-ключ, созданный аккаунтом Last.fm Pro.</string>
+    <string name="lastfm_web_no_user">Last.fm: нет публичного профиля с именем %1$s.</string>
+    <string name="lastfm_web_refused">Сайт Last.fm отклонил запрос (HTTP %1$d), поэтому Trackhop прекратил чтение. Попробуйте позже или используйте API-ключ, созданный аккаунтом Last.fm Pro.</string>
+    <string name="provider_note_lastfm_web">Любимые, недавние и самые прослушиваемые треки профиля Last.fm как источник. С 1 декабря 2026 года API-ключ Last.fm работает, только пока у создавшего его аккаунта есть Last.fm Pro; без такого ключа Trackhop вместо этого читает публичные страницы вашего профиля (только чтение, профиль должен быть публичным). С ключом аккаунта Pro и паролем «Любимые треки» становятся и целью: Trackhop отмечает треки за вас.</string>
+    <string name="lastfm_web_session_expired">Сайт Last.fm завершил или отклонил сессию: войдите на last.fm снова и передайте Trackhop новую сессию, чтобы отмечать любимые треки без API-ключа.</string>
+    <string name="lastfm_web_love_failed">Сайт Last.fm не отметил и не снял отметку с «%1$s».</string>
+    <string name="lastfm_web_cookies_title">Любимые треки без API-ключа</string>
+    <string name="lastfm_web_cookies_desc">Неофициально: Trackhop отмечает и снимает отметки так же, как сайт last.fm, с вашей веб-сессией. Войдите на last.fm в браузере, скопируйте его cookie (нужны sessionid и csrftoken) и вставьте их сюда. Они хранятся вместе с другими секретами и никогда не пишутся в журнал.</string>
+    <string name="lastfm_web_cookies_missing">В этих cookie нет активной сессии last.fm: нужны sessionid и csrftoken.</string>
     <string name="lastfm_key_title">Ваш API-ключ Last.fm</string>
-    <string name="lastfm_key_body">Чтобы отмечать треки как любимые, нужен собственный ключ: это бесплатно и займёт минуту. Откройте Last.fm, заполните форму (любое имя приложения, например Trackhop; остальные поля можно оставить пустыми) и скопируйте сюда API key и shared secret.</string>
+    <string name="lastfm_key_body">Чтобы отмечать треки как любимые, нужен собственный ключ, а с 1 декабря 2026 года API-ключ Last.fm работает, только пока у создавшего его аккаунта есть подписка Last.fm Pro. Войдите на Last.fm с аккаунтом Pro, заполните форму (любое имя приложения, например Trackhop; остальные поля можно оставить пустыми) и скопируйте сюда API key и shared secret.</string>
     <string name="lastfm_key_create">Получить ключ на Last.fm</string>
     <string name="lastfm_key_have">У меня уже есть</string>
     <string name="lastfm_key_api">API key</string>
@@ -570,7 +582,7 @@
     <string name="provider_note_subsonic">Ваш собственный музыкальный сервер: Navidrome, Airsonic, Gonic, LMS, Funkwhale и всё, что поддерживает Subsonic API. Без регистрации и квот. Отмеченные звёздочкой треки считаются любимыми.</string>
     <string name="provider_note_jellyfin">Ваш сервер Jellyfin. Без регистрации и квот. Избранное считается любимыми треками.</string>
     <string name="provider_note_plex">Ваш Plex Media Server с вашим X-Plex-Token. Музыкальные плейлисты читаются, создаются и обновляются на сервере.</string>
-    <string name="provider_note_lastfm">Любимые треки профиля Last.fm как источник. После входа с паролем «Любимые треки» становятся и целью: Trackhop отмечает треки за вас. Нужен бесплатный API-ключ Last.fm.</string>
+    <string name="provider_note_lastfm">Любимые треки профиля Last.fm как источник. После входа с паролем «Любимые треки» становятся и целью: Trackhop отмечает треки за вас. Нужен API-ключ Last.fm, созданный аккаунтом с Last.fm Pro: с 1 декабря 2026 года ключи бесплатных аккаунтов отклоняются.</string>
     <string name="provider_note_listenbrainz">Плейлисты и любимые треки пользователя ListenBrainz. С вашим пользовательским токеном это ещё и цель: ваши плейлисты (создаются, наполняются и очищаются по записям MusicBrainz) и любимые треки.</string>
     <string name="login_title">Вход в %1$s</string>
     <string name="login_url">Адрес сервера</string>
@@ -593,7 +605,7 @@
     <string name="listenbrainz_token_needed">ListenBrainz нужен ваш пользовательский токен, чтобы записывать плейлисты и любимые треки: добавьте его в «Аккаунтах» (listenbrainz.org → Settings).</string>
     <string name="login_token_optional">Пользовательский токен (необязательно)</string>
     <string name="listenbrainz_token_invalid">ListenBrainz не принял этот токен.</string>
-    <string name="setup_why_lastfm">Last.fm нужен бесплатный ключ API, выдаваемый мгновенно, для чтения публичных профилей.</string>
+    <string name="setup_why_lastfm">Last.fm нужен API-ключ для чтения профилей, а с 1 декабря 2026 года ключ работает, только пока у создавшего его аккаунта есть подписка Last.fm Pro.</string>
     <string name="setup_field_api_key">Ключ API</string>
     <string name="error_read_only">%1$s доступен только для чтения: может быть только источником.</string>
     <string name="error_create_unsupported">%1$s не может создавать плейлисты из приложения: создайте его в %1$s и выберите здесь.</string>
@@ -804,7 +816,7 @@
         <item>Токен истекает не позднее чем через шесть месяцев: когда вход перестанет работать, сгенерируйте новый и вставьте его снова.</item>
     </string-array>
     <string-array name="setup_steps_lastfm">
-        <item>Войдите на last.fm и откройте страницу создания API-аккаунта.</item>
+        <item>Войдите на last.fm с аккаунтом, у которого есть Last.fm Pro (ключи бесплатных аккаунтов отклоняются), и откройте страницу создания API-аккаунта.</item>
         <item>Заполните форму: контактный e-mail, название и описание приложения на ваше усмотрение. «Callback URL» и «Application homepage» можно оставить пустыми. Отправьте.</item>
         <item>Скопируйте сюда «API key», а во второе поле — «Shared secret»: он нужен только для отметки любимых треков.</item>
     </string-array>
@@ -2075,10 +2087,11 @@
     <string name="files_names_saved">Действует со следующего импорта. Импортируйте файл заново, чтобы прочитать его так.</string>
     <string name="files_names_custom">Свои шаблоны…</string>
     <string name="files_patterns_title">Ваши шаблоны</string>
-    <string name="files_patterns_hint">По одному в строке, проверяются по порядку; строка, которую не читает ни один, читается как обычно. Читаются: {artist}, {album}, {title} (обязательно), {albumartist}. Пропускаются: любые другие {имя}, например {track}, {year} или {disc}; * — любой текст, **/ — любые папки. [ ] — необязательная часть, / — между папками; пробелы, тире и регистр гибкие. Или регулярное выражение после re: с группами вроде (?&lt;artist&gt;…) и (?&lt;title&gt;…).</string>
+    <string name="files_patterns_hint">По одному в строке, проверяются по порядку; строка, которую не читает ни один, читается как обычно. Читаются: {artist}, {album}, {title} (обязательно), {albumartist}, {composer}, {genre}, {year}. Пропускаются: любые другие {имя}, например {track} или {disc}; * — любой текст, **/ — любые папки. [ ] — необязательная часть, / — между папками; пробелы, тире и регистр гибкие. Или регулярное выражение после re: с группами вроде (?&lt;artist&gt;…) и (?&lt;title&gt;…).</string>
     <string name="files_patterns_examples">Примеры</string>
     <string name="files_patterns_try">Проверьте строку из своего файла</string>
     <string name="files_patterns_result">Исполнитель: %1$s · Альбом: %2$s · Название: %3$s</string>
+    <string name="files_patterns_result_more">Композитор: %1$s · Жанр: %2$s · Год: %3$s</string>
     <string name="files_patterns_nomatch">Ни один шаблон не читает эту строку: она будет прочитана как обычно.</string>
     <string name="files_patterns_error">Строка %1$d: %2$s</string>
     <string name="files_select">Выбрать</string>
@@ -4016,6 +4029,11 @@
     <string name="apple_removal_check_description">Создан Trackhop один раз, чтобы проверить, может ли он удалять треки из ваших плейлистов Apple Music. Его можно удалить.</string>
     <string name="login_url_away">Адрес вне дома (необязательно)</string>
     <string name="login_url_away_hint">Используется, когда первый не отвечает, например на мобильных данных. В Wi-Fi сначала пробуется первый; запоминается последний сработавший.</string>
+    <string name="login_headers">Дополнительные HTTP-заголовки (необязательно)</string>
+    <string name="login_headers_hint">Для сервера за прокси с аутентификацией (Pangolin, Cloudflare Access, Authelia, Authentik, basic auth…): один заголовок на строку, в виде Имя: значение. Отправляются с каждым запросом к этому серверу и хранятся в зашифрованном виде вместе с его входом.</string>
+    <string name="login_headers_invalid">Дополнительные заголовки, строка %1$d: запишите в виде Имя: значение, в имени только буквы, цифры и -, в значении без переносов строк и спецсимволов.</string>
+    <string name="login_headers_reserved">Дополнительные заголовки, строка %1$d: %2$s — заголовок, которым Trackhop входит, его нельзя заменить.</string>
+    <string name="error_proxy_refused">%1$s: прокси перед сервером отклонил запрос: проверьте дополнительные заголовки.</string>
     <string name="account_via_home">Сейчас через: %1$s (дом)</string>
     <string name="account_via_away">Сейчас через: %1$s (вне дома)</string>
     <string name="why_not_matched_q">Почему не сопоставлено?</string>

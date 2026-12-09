@@ -91,7 +91,7 @@
     <string name="lastfm_recent_desc">你在 Last.fm 上最近的 200 条播放记录</string>
     <string name="lastfm_top_month">本月最常听</string>
     <string name="lastfm_top_month_desc">你在 Last.fm 上最近 30 天最常听的 100 首曲目</string>
-    <string name="route_note_lastfm">你自己的免费 API 密钥。可作为来源；用密码登录后，也可作为喜爱曲目的目标。</string>
+    <string name="route_note_lastfm">你自己的 API 密钥，需用订阅了 Last.fm Pro 的账号创建。可作为来源；用密码登录后，也可作为喜爱曲目的目标。</string>
     <string name="login_password_lastfm">密码（可选，用于标记喜爱曲目）</string>
     <string name="setup_field_shared_secret">Shared secret（可选，用于标记喜爱曲目）</string>
     <string name="lastfm_loved_target_desc">Trackhop 会替你在 Last.fm 上标记这些曲目为喜爱（♥）</string>
@@ -99,8 +99,20 @@
     <string name="lastfm_password_note">密码只用一次，用于从 Last.fm 获取会话，不会被保存。</string>
     <string name="lastfm_session_expired">Last.fm 已结束会话：请用密码重新连接以标记喜爱曲目。</string>
     <string name="lastfm_no_secret">在 Last.fm 上标记喜爱曲目需要你的 API 密钥的 shared secret：请在密钥旁添加。</string>
+    <string name="lastfm_key_needs_pro">Last.fm 拒绝了该 API 密钥。自 2026 年 12 月 1 日起，Last.fm API 密钥仅在创建该密钥的账号订阅了 Last.fm Pro 时才有效。要在此使用 Last.fm API，请使用由 Last.fm Pro 账号创建的 API 密钥（及其 shared secret）。</string>
+    <string name="lastfm_key_needs_pro_web">没有的话，Trackhop 会改为读取你公开的 Last.fm 个人资料页面（喜爱、最近和最常听的曲目，只读）：只用用户名连接即可。</string>
+    <string name="lastfm_web_readonly">没有可用的 API 密钥时，Trackhop 只读取你公开的 Last.fm 个人资料页面。喜爱曲目和记录收听需要由 Last.fm Pro 账号创建的 API 密钥（及其 shared secret）。</string>
+    <string name="lastfm_web_unreadable">Last.fm 网站没有显示该列表（可能在要求浏览器验证）。请稍后再试，或使用由 Last.fm Pro 账号创建的 API 密钥。</string>
+    <string name="lastfm_web_no_user">Last.fm：没有名为 %1$s 的公开个人资料。</string>
+    <string name="lastfm_web_refused">Last.fm 网站拒绝了请求（HTTP %1$d），因此 Trackhop 已停止读取。请稍后再试，或使用由 Last.fm Pro 账号创建的 API 密钥。</string>
+    <string name="provider_note_lastfm_web">将 Last.fm 个人资料中的喜爱、最近和最常听的曲目作为来源。自 2026 年 12 月 1 日起，Last.fm API 密钥仅在创建它的账号拥有 Last.fm Pro 时才有效；没有这样的密钥时，Trackhop 会改为读取你公开的个人资料页面（只读，资料必须公开）。有 Pro 账号的密钥和密码时，喜爱曲目也可作为目标：Trackhop 会替你标记。</string>
+    <string name="lastfm_web_session_expired">Last.fm 网站结束或拒绝了会话：请重新登录 last.fm，并把新会话交给 Trackhop，以便无需 API 密钥即可标记喜爱。</string>
+    <string name="lastfm_web_love_failed">Last.fm 网站没有喜爱或取消喜爱“%1$s”。</string>
+    <string name="lastfm_web_cookies_title">无需 API 密钥标记喜爱</string>
+    <string name="lastfm_web_cookies_desc">非官方：Trackhop 会像 last.fm 网站一样，用你已登录的网页会话来喜爱或取消喜爱曲目。在浏览器中登录 last.fm，复制其 Cookie（须包含 sessionid 和 csrftoken）并粘贴到这里。它们与其他机密一起保存，绝不会写入日志。</string>
+    <string name="lastfm_web_cookies_missing">这些 Cookie 中没有已登录的 last.fm 会话：需要 sessionid 和 csrftoken。</string>
     <string name="lastfm_key_title">你的 Last.fm API 密钥</string>
-    <string name="lastfm_key_body">要“喜爱”歌曲需要你自己的密钥：免费，一分钟即可。打开 Last.fm 填写表单（应用名称随意，例如 Trackhop；其他栏可留空），然后把 API key 和 Shared secret 复制到这里。</string>
+    <string name="lastfm_key_body">要“喜爱”歌曲需要你自己的密钥；自 2026 年 12 月 1 日起，Last.fm API 密钥仅在创建它的账号订阅了 Last.fm Pro 时才有效。用 Pro 账号登录 Last.fm 并填写表单（应用名称随意，例如 Trackhop；其他栏可留空），然后把 API key 和 Shared secret 复制到这里。</string>
     <string name="lastfm_key_create">在 Last.fm 获取密钥</string>
     <string name="lastfm_key_have">我已经有了</string>
     <string name="lastfm_key_api">API key</string>
@@ -544,7 +556,7 @@
     <string name="provider_note_subsonic">你自己的音乐服务器：Navidrome、Airsonic、Gonic、LMS、Funkwhale 以及任何支持 Subsonic API 的服务器。无需注册，没有配额。加星标的歌曲视为喜欢的歌曲。</string>
     <string name="provider_note_jellyfin">你的 Jellyfin 服务器。无需注册，没有配额。收藏视为喜欢的歌曲。</string>
     <string name="provider_note_plex">你的 Plex Media Server，需使用你的 X-Plex-Token。可以在服务器上读取、创建和更新音乐歌单。</string>
-    <string name="provider_note_lastfm">将 Last.fm 个人资料中的喜爱曲目作为来源。用密码登录后，喜爱曲目也可作为目标：Trackhop 会替你标记。需要免费的 Last.fm API 密钥。</string>
+    <string name="provider_note_lastfm">将 Last.fm 个人资料中的喜爱曲目作为来源。用密码登录后，喜爱曲目也可作为目标：Trackhop 会替你标记。需要由订阅了 Last.fm Pro 的账号创建的 Last.fm API 密钥：自 2026 年 12 月 1 日起，免费账号的密钥会被拒绝。</string>
     <string name="provider_note_listenbrainz">ListenBrainz 用户的歌单和喜爱的曲目。提供用户令牌后，它也可以作为目标：你的歌单（按 MusicBrainz 录音创建、添加和移除）和喜爱的曲目。</string>
     <string name="login_title">登录 %1$s</string>
     <string name="login_url">服务器地址</string>
@@ -567,7 +579,7 @@
     <string name="listenbrainz_token_needed">ListenBrainz 需要你的用户令牌才能写入歌单和喜爱的曲目：请在“账号”中添加（listenbrainz.org → Settings）。</string>
     <string name="login_token_optional">用户令牌（可选）</string>
     <string name="listenbrainz_token_invalid">ListenBrainz 不接受此令牌。</string>
-    <string name="setup_why_lastfm">读取公开个人资料需要免费的 Last.fm API 密钥，可即时获取。</string>
+    <string name="setup_why_lastfm">读取个人资料需要 Last.fm API 密钥；自 2026 年 12 月 1 日起，密钥仅在创建它的账号订阅了 Last.fm Pro 时才有效。</string>
     <string name="setup_field_api_key">API 密钥</string>
     <string name="error_read_only">%1$s 为只读：只能作为来源。</string>
     <string name="error_create_unsupported">%1$s 无法通过应用创建歌单：请在 %1$s 中创建，再在这里选择。</string>
@@ -772,7 +784,7 @@
         <item>令牌最长六个月后过期：当登录失效时，请生成新令牌并重新粘贴。</item>
     </string-array>
     <string-array name="setup_steps_lastfm">
-        <item>登录 last.fm 并打开 API 账号创建页面。</item>
+        <item>用订阅了 Last.fm Pro 的账号登录 last.fm（免费账号的密钥会被拒绝），并打开 API 账号创建页面。</item>
         <item>填写表单：联系邮箱、应用名称和描述可随意填写。“Callback URL”和“Application homepage”可以留空。提交。</item>
         <item>将“API key”复制到这里，并把“Shared secret”填入第二个字段：只有标记喜爱曲目时才需要。</item>
     </string-array>
@@ -1979,10 +1991,11 @@
     <string name="files_names_saved">从下次导入开始生效。重新导入文件即可按此方式读取。</string>
     <string name="files_names_custom">自定义模式…</string>
     <string name="files_patterns_title">你的模式</string>
-    <string name="files_patterns_hint">每行一个，按顺序尝试；没有模式能读取的行按常规方式读取。读取：{artist}、{album}、{title}（必填）、{albumartist}。跳过：其他任何 {名称}，如 {track}、{year} 或 {disc}；* 表示任意文本，**/ 表示任意文件夹。[ ] 表示可选部分，/ 用于文件夹之间；空格、短横线和大小写都很宽松。也可以在 re: 后写正则表达式，使用 (?&lt;artist&gt;…) 和 (?&lt;title&gt;…) 等分组。</string>
+    <string name="files_patterns_hint">每行一个，按顺序尝试；没有模式能读取的行按常规方式读取。读取：{artist}、{album}、{title}（必填）、{albumartist}、{composer}、{genre}、{year}。跳过：其他任何 {名称}，如 {track} 或 {disc}；* 表示任意文本，**/ 表示任意文件夹。[ ] 表示可选部分，/ 用于文件夹之间；空格、短横线和大小写都很宽松。也可以在 re: 后写正则表达式，使用 (?&lt;artist&gt;…) 和 (?&lt;title&gt;…) 等分组。</string>
     <string name="files_patterns_examples">示例</string>
     <string name="files_patterns_try">用文件中的一行试试</string>
     <string name="files_patterns_result">艺人：%1$s · 专辑：%2$s · 标题：%3$s</string>
+    <string name="files_patterns_result_more">作曲者：%1$s · 流派：%2$s · 年份：%3$s</string>
     <string name="files_patterns_nomatch">没有模式能读取这一行：将按常规方式读取。</string>
     <string name="files_patterns_error">第 %1$d 行：%2$s</string>
     <string name="files_select">选择</string>
@@ -3644,6 +3657,11 @@
     <string name="apple_removal_check_description">Trackhop 仅创建一次，用于检查能否从你的 Apple Music 歌单中移除曲目。你可以删除它。</string>
     <string name="login_url_away">外出时的地址（可选）</string>
     <string name="login_url_away_hint">第一个地址无响应时使用，例如使用移动数据时。连接 Wi-Fi 时先尝试第一个；会记住上次可用的地址。</string>
+    <string name="login_headers">额外的 HTTP 标头（可选）</string>
+    <string name="login_headers_hint">用于位于认证代理（Pangolin、Cloudflare Access、Authelia、Authentik、Basic 认证等）后面的服务器：每行一个标头，格式为 名称: 值。随发往此服务器的每个请求发送，并与其登录信息一起加密保存。</string>
+    <string name="login_headers_invalid">额外标头第 %1$d 行：请写成 名称: 值，名称只能包含字母、数字和 -，值中不能有换行或特殊字符。</string>
+    <string name="login_headers_reserved">额外标头第 %1$d 行：%2$s 是 Trackhop 用于登录的标头，不能替换。</string>
+    <string name="error_proxy_refused">%1$s：服务器前面的代理拒绝了请求：请检查额外标头。</string>
     <string name="account_via_home">当前通过：%1$s（家中）</string>
     <string name="account_via_away">当前通过：%1$s（外出）</string>
     <string name="why_not_matched_q">为什么没有匹配？</string>

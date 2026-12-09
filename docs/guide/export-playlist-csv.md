@@ -69,9 +69,10 @@ upload button): one per line, tried in order, matched against the end of the pat
 file's extension left out), so the folders above do not need writing. A line none of them reads is
 read as usual.
 
-- `{artist}`, `{album}`, `{title}` (needed) and `{albumartist}` are read; any other `{name}`, such as
-  `{track}`, `{year}`, `{disc}` or `{genre}`, is skipped, as is `*` (any text) and `**/` (any
-  number of folders).
+- `{artist}`, `{album}`, `{title}` (needed), `{albumartist}`, `{composer}`, `{genre}` and `{year}`
+  are read (composer, genre and year are kept with the song, in the File playlist's CSV); any other
+  `{name}`, such as `{track}` or `{disc}`, is skipped, as is `*` (any text) and `**/` (any number
+  of folders).
 - `[ … ]` is an optional part (`\[` and `\]` are brackets); `/` goes between folders.
 - Spaces match spaces or underscores, a dash matches -, – or — with or without spaces, capitals do
   not matter, and a placeholder written twice is read the first time.

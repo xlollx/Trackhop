@@ -1,0 +1,1 @@
+Trackhop 2.3.5. Updating the app takes one tap, with readable notes. File-name patterns read composer, genre and year (thanks raykai). Self-hosted servers behind a login proxy can send extra headers. Last.fm explains clearly when its key needs a Pro subscription.

@@ -773,7 +773,7 @@ $removals"""
                     val result = runCatching {
                         runBlocking {
                             if (provider.loginForm.needsUrl && provider.offersSecondAddress)
-                                provider.loginWithAddresses(env, r.form["url"].orEmpty(), r.form["url2"], r.form["user"].orEmpty(), r.form["secret"].orEmpty(), apiKey = if (byKey) r.form["apiKey"].orEmpty() else null)
+                                provider.loginWithAddresses(env, r.form["url"].orEmpty(), r.form["url2"], r.form["user"].orEmpty(), r.form["secret"].orEmpty(), apiKey = if (byKey) r.form["apiKey"].orEmpty() else null, headers = r.form["headers"])
                             else if (byKey) provider.loginWithApiKey(env, r.form["url"].orEmpty(), r.form["apiKey"].orEmpty())
                             else provider.login(env, r.form["url"].orEmpty(), r.form["user"].orEmpty(), r.form["secret"].orEmpty())
                         }
@@ -785,6 +785,16 @@ $removals"""
                 val url = runCatching { auth.begin(provider) }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "")}") }
                     ?: return redirect(r.ex, "$back?err=${q("This service can't sign in from the server.")}")
                 redirect(r.ex, url)
+            }
+            // Last.fm without an API key (#134): the pasted last.fm web session, to love tracks.
+            "lastfm-web" -> {
+                if (provider !is LastFmProvider) return redirect(r.ex, back)
+                val pasted = r.form["cookies"].orEmpty()
+                val header = com.xlollx.songport.ytmbridge.YtmCookies.header(pasted, listOf("last.fm")).orEmpty()
+                val result = runCatching { provider.saveWebSession(env, header) }
+                result.exceptionOrNull()?.let { return redirect(r.ex, "$back?err=${q(it.message ?: it.javaClass.simpleName)}") }
+                env.log("auth", "${provider.id}: web session saved (pasted)")
+                redirect(r.ex, "$back?ok=${q("Saved.")}")
             }
             // osu! and Beat Saber as targets: the folder of the server their files go to.
             "games-folder" -> {
@@ -849,6 +859,15 @@ $removals"""
                 val c = provider as? CredentialsProvider
                 if (c == null || !c.offersSecondAddress || !c.isConnected(env)) return redirect(r.ex, "$back?err=${q("Only a connected personal server has a second address.")}")
                 c.setAwayAddress(env, r.form["url2"])
+                redirect(r.ex, "$back?ok=${q("Saved.")}")
+            }
+            // A server behind an authenticating proxy: its extra headers replaced, or taken away (#135).
+            "headers" -> {
+                val c = provider as? CredentialsProvider
+                if (c == null || !c.offersExtraHeaders || !c.isConnected(env)) return redirect(r.ex, "$back?err=${q("Only a connected personal server has extra headers.")}")
+                runCatching { c.setExtraHeaders(env, if (r.form["remove"] == "1") null else r.form["headers"]) }
+                    .exceptionOrNull()?.let { return redirect(r.ex, "$back?err=${q(it.message ?: it.javaClass.simpleName)}") }
+                env.log("auth", "${c.id}: extra headers ${if (c.extraHeaders(env) == null) "taken away" else "set"}")
                 redirect(r.ex, "$back?ok=${q("Saved.")}")
             }
             // A personal server's two addresses tried one after the other: what each did.
@@ -1015,6 +1034,7 @@ $removals"""
                         Html.postButton("/connectors/${q(p.id)}/disconnect", "Disconnect", "secondary") + "</div></div>" + quotaCard(p),
                 )
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersSecondAddress) body.append(addressCard(p))
+                if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersExtraHeaders) body.append(headersCard(p))
             }
             p is CookieConnector -> body.append(cookieForm(p))
             p is CredentialsProvider -> {
@@ -1029,6 +1049,7 @@ $removals"""
                 if (f.needsSecret) body.append(
                     """<label>${h(env.text(f.secretLabelName))}</label><input type="password" name="secret" autocomplete="new-password"${if (f.secretOptional) "" else " required"}>""",
                 )
+                if (f.needsUrl) body.append(headersField(p))
                 body.append("""<p><button>${h(env.text("login_submit"))}</button></p></form>""")
                 if (p is PlexProvider) body.append("</details>")
                 // Jellyfin without a password (single sign-on): a code approved from a device already signed in.
@@ -1050,6 +1071,7 @@ $removals"""
 <label>${h(env.text("login_password"))}</label><input type="password" name="secret" autocomplete="current-password" required>
 <p><button class="secondary">${h(env.text("login_submit"))}</button></p></form>""",
         )
+        if (p is LastFmProvider && p.isConnected(env) && com.xlollx.songport.providers.LastFmWeb.enabled) body.append(lastFmWebSessionCard(p))
         savedMatchesCard(p)?.let(body::append)
         body.append(accountCard(p))
         body.append("""<p>${Html.postButton("/connectors/${q(p.id)}/remove", if (p.slot.isEmpty()) "Remove from the list" else env.text("account_remove"), "danger",
@@ -1186,6 +1208,19 @@ $help</div>"""
 <input type="text" name="userAgent" autocomplete="off" placeholder="Mozilla/5.0 … Chrome/… Safari/537.36">
 <p class="muted">Stored only in this server's data folder, readable by its owner only, and never written to the log.</p>
 <p><button>Connect</button></p></form>"""
+
+    /**
+     * Last.fm without an API key (#134): the signed-in last.fm web session, pasted as cookies, lets
+     * Trackhop love and unlove tracks the way the site does (unofficial: not in the Microsoft Store package).
+     */
+    private fun lastFmWebSessionCard(p: LastFmProvider): String {
+        val saved = p.webCookies(env) != null
+        return """<form method="post" action="/connectors/${q(p.id)}/lastfm-web" class="card"><h3>${h(env.text("lastfm_web_cookies_title"))}</h3>
+<p class="muted">${h(env.text("lastfm_web_cookies_desc"))}</p>${if (saved) """<p><span class="ok">Web session saved</span></p>""" else ""}
+<label>Cookies of last.fm</label>
+<textarea name="cookies" rows="4" required autocomplete="off" spellcheck="false" placeholder="sessionid=…; csrftoken=…  (the Cookie header, cookies.txt or a JSON export)"></textarea>
+<p><button class="secondary">Save</button></p></form>"""
+    }
 
     /** The way in that needs no key for [p] (Spotify without Premium: Spotify (web)), where this server offers it. */
     internal fun keylessRoute(p: MusicProvider): MusicProvider? =
