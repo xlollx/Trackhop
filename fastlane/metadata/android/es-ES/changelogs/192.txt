@@ -1,0 +1,1 @@
+Trackhop 2.3.6. Last.fm: inicia sesión en la web de last.fm dentro de la app para marcar y desmarcar canciones como favoritas sin clave API; la sesión se renueva sola.
