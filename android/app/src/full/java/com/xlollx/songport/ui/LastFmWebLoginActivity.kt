@@ -10,7 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
-import android.webkit.WebStorage
 import android.webkit.WebView
 import android.widget.Button
 import android.widget.FrameLayout
@@ -21,9 +20,6 @@ import androidx.activity.addCallback
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
-import androidx.webkit.ProfileStore
-import androidx.webkit.WebViewCompat
-import androidx.webkit.WebViewFeature
 import com.xlollx.songport.R
 import com.xlollx.songport.auth.SafeWebViewClient
 import com.xlollx.songport.model.ProviderException
@@ -78,6 +74,7 @@ class LastFmWebLoginActivity : ComponentActivity() {
         val p = Providers.byId(id) as? LastFmProvider
         if (p == null || !LastFmWeb.enabled) { finish(); return }
         provider = p
+        LastFmWebJar.signingIn = true
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(24, 12, 24, 12) }
         bar.addView(TextView(this).apply {
@@ -122,10 +119,7 @@ class LastFmWebLoginActivity : ComponentActivity() {
     }
 
     /** The last.fm cookies of the page's jar, as one `Cookie` header. */
-    private fun cookies(): String = runCatching {
-        val j = jar()
-        LastFmWebSession.cookieHeader(*LastFmWebSession.COOKIE_URLS.map { j.getCookie(it) }.toTypedArray())
-    }.getOrDefault("")
+    private fun cookies(): String = LastFmWebJar.cookies()
 
     /**
      * Signed in? Then the name is read from the page (its own-profile links only) and the session
@@ -150,8 +144,10 @@ class LastFmWebLoginActivity : ComponentActivity() {
 
     private fun save(name: String?, cookies: String) {
         val env = AndroidEnv.of(this)
+        // The page's browser identity is kept with the session: the pages are later asked as this browser asks them.
+        val ua = runCatching { web.settings.userAgentString }.getOrNull()
         lifecycleScope.launch {
-            val result = withContext(Dispatchers.IO) { runCatching { provider.signInWeb(env, name, cookies) } }
+            val result = withContext(Dispatchers.IO) { runCatching { provider.signInWeb(env, name, cookies, ua) } }
             result.onSuccess { user ->
                 finished = true
                 com.xlollx.songport.sync.SessionKeepAlive.noticeSignIn(applicationContext, provider.id)
@@ -173,51 +169,12 @@ class LastFmWebLoginActivity : ComponentActivity() {
         status.visibility = View.VISIBLE
     }
 
-    /**
-     * The page's profile where the engine has profiles: its cookies and storage are its own, and
-     * deleting them touches no other sign-in.
-     */
-    @SuppressLint("RequiresFeature")
-    private fun ownProfile(w: WebView) {
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) runCatching {
-            ProfileStore.getInstance().getOrCreateProfile(PROFILE)
-            WebViewCompat.setProfile(w, PROFILE)
-        }
-    }
-
-    @SuppressLint("RequiresFeature")
-    private fun profile() = if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) null
-        else runCatching { ProfileStore.getInstance().getOrCreateProfile(PROFILE) }.getOrNull()
-
-    private fun jar(): CookieManager = profile()?.cookieManager ?: CookieManager.getInstance()
-
-    /**
-     * Deletes what the page keeps of last.fm: in its own profile, all of it; in the shared jar (no
-     * profiles), last.fm's cookies one by one and its sites' stored data. Then [then], on the main thread.
-     */
-    private fun clearSite(then: () -> Unit) {
-        val p = profile()
-        if (p != null) {
-            runCatching { p.webStorage.deleteAllData() }
-            p.cookieManager.removeAllCookies { p.cookieManager.flush(); then() }
-            return
-        }
-        runCatching {
-            val j = CookieManager.getInstance()
-            for (site in LastFmWebSession.COOKIE_URLS) {
-                val names = j.getCookie(site)?.split(';')?.map { it.substringBefore('=').trim() }?.filter { it.isNotEmpty() }.orEmpty()
-                for (n in names) {
-                    j.setCookie(site, "$n=; Max-Age=0; Path=/")
-                    j.setCookie(site, "$n=; Max-Age=0; Path=/; Domain=.last.fm")
-                }
-            }
-            j.flush()
-            LastFmWebSession.COOKIE_URLS.forEach { WebStorage.getInstance().deleteOrigin(it) }
-        }
-        then()
-    }
+    private fun ownProfile(w: WebView) = LastFmWebJar.ownProfile(w)
+    private fun jar(): CookieManager = LastFmWebJar.jar()
+    private fun clearSite(then: () -> Unit) = LastFmWebJar.clearSite(then)
 
     override fun onDestroy() {
+        LastFmWebJar.signingIn = false
         handler.removeCallbacks(poll)
         // Left without signing in: nothing of last.fm stays in the WebView either.
         if (isFinishing && !finished && ::web.isInitialized) runCatching { clearSite {} }
@@ -229,7 +186,6 @@ class LastFmWebLoginActivity : ComponentActivity() {
         const val EXTRA_CONNECTOR = "connector"
         /** In the result: what to tell the person (signed in as …). */
         const val EXTRA_MESSAGE = "message"
-        private const val PROFILE = "trackhop-lastfm"
         private const val POLL_MS = 1_000L
 
         /** The header's own-profile links of the page shown, as tags only (no text, no form field). */
