@@ -1,5 +1,25 @@
 [
  {
+  "id": "v2.3.5",
+  "kind": "app",
+  "version": "2.3.5",
+  "date": "2026-12-09",
+  "notes": {
+   "en": "Trackhop 2.3.5. Updating the app takes one tap, with readable notes. File-name patterns read composer, genre and year (thanks raykai). Self-hosted servers behind a login proxy can send extra headers. Last.fm explains clearly when its key needs a Pro subscription.",
+   "it": "Trackhop 2.3.5. Aggiornare l'app richiede un solo tocco, con note leggibili. I modelli dei nomi file leggono compositore, genere e anno (grazie raykai). I server self-hosted dietro un proxy con accesso possono inviare intestazioni aggiuntive. Last.fm spiega chiaramente quando la chiave richiede l'abbonamento Pro.",
+   "es": "Trackhop 2.3.5. Actualizar la app requiere un solo toque, con notas legibles. Los patrones de nombres de archivo leen compositor, género y año (gracias raykai). Los servidores propios detrás de un proxy con inicio de sesión pueden enviar cabeceras adicionales. Last.fm explica claramente cuándo la clave requiere suscripción Pro.",
+   "pt": "Trackhop 2.3.5. Atualizar o app exige um só toque, com notas legíveis. Os padrões de nomes de arquivo leem compositor, gênero e ano (obrigado, raykai). Servidores próprios atrás de um proxy com login podem enviar cabeçalhos extras. O Last.fm explica claramente quando a chave exige assinatura Pro.",
+   "fr": "Trackhop 2.3.5. La mise à jour de l'app se fait en un seul geste, avec des notes lisibles. Les modèles de noms de fichiers lisent compositeur, genre et année (merci raykai). Les serveurs auto-hébergés derrière un proxy avec connexion peuvent envoyer des en-têtes supplémentaires. Last.fm explique clairement quand la clé demande un abonnement Pro.",
+   "de": "Trackhop 2.3.5. Die App lässt sich mit einem Tippen aktualisieren, mit lesbaren Hinweisen. Dateinamen-Muster lesen Komponist, Genre und Jahr (danke raykai). Selbst gehostete Server hinter einem Login-Proxy können zusätzliche Header senden. Last.fm erklärt klar, wenn der Schlüssel ein Pro-Abo braucht.",
+   "pl": "Trackhop 2.3.5. Aktualizacja aplikacji wymaga jednego dotknięcia, z czytelnymi informacjami. Wzorce nazw plików odczytują kompozytora, gatunek i rok (dzięki, raykai). Własne serwery za proxy z logowaniem mogą wysyłać dodatkowe nagłówki. Last.fm jasno wyjaśnia, gdy klucz wymaga subskrypcji Pro.",
+   "ru": "Trackhop 2.3.5. Обновление приложения — одним касанием, с понятным описанием. Шаблоны имён файлов читают композитора, жанр и год (спасибо raykai). Собственные серверы за прокси с входом могут отправлять дополнительные заголовки. Last.fm понятно сообщает, когда ключу нужна подписка Pro.",
+   "tr": "Trackhop 2.3.5. Uygulamayı güncellemek tek dokunuş, okunabilir notlarla. Dosya adı kalıpları besteci, tür ve yılı okur (teşekkürler raykai). Girişli bir proxy arkasındaki kendi sunucularınız ek başlıklar gönderebilir. Last.fm, anahtar Pro abonelik gerektirdiğinde bunu açıkça söyler.",
+   "ja": "Trackhop 2.3.5。アプリの更新がワンタップになり、読みやすい更新内容を表示します。ファイル名パターンで作曲者・ジャンル・年を読み取れます（raykai さんに感謝）。ログイン付きプロキシの背後にあるセルフホストサーバーに追加ヘッダーを送れます。Last.fm のキーに Pro が必要な場合、分かりやすく表示します。",
+   "ko": "Trackhop 2.3.5. 앱 업데이트가 한 번의 탭으로 끝나며 읽기 쉬운 안내를 보여 줍니다. 파일 이름 패턴이 작곡가, 장르, 연도를 읽습니다(raykai님 감사합니다). 로그인 프록시 뒤의 셀프 호스팅 서버에 추가 헤더를 보낼 수 있습니다. Last.fm 키에 Pro 구독이 필요하면 명확히 알려 줍니다.",
+   "zh": "Trackhop 2.3.5。更新应用只需轻点一次，并显示易读的更新说明。文件名模式可读取作曲者、流派和年份（感谢 raykai）。位于登录代理之后的自托管服务器可发送额外的请求头。当 Last.fm 密钥需要 Pro 订阅时会清楚说明。"
+  }
+ },
+ {
   "id": "v2.3.4",
   "kind": "app",
   "version": "2.3.4",
@@ -17,6 +37,15 @@
    "ja": "Trackhop 2.3.4。プレーヤーが変更されたウェブコネクタで、プレイリストの読み込みが再び機能するようになりました。Telegram の通知をトピックのあるグループの特定のトピックに送れるようになりました（Doggo785 さんに感謝）。",
    "ko": "Trackhop 2.3.4. 플레이어가 바뀐 웹 커넥터에서 플레이리스트 읽기가 다시 작동합니다. Telegram 알림을 주제가 있는 그룹의 특정 주제로 보낼 수 있습니다(Doggo785님 감사합니다).",
    "zh": "Trackhop 2.3.4。在播放器已更改的网页连接器上，读取播放列表的功能已恢复正常。Telegram 通知可以发送到启用话题的群组中的某个话题（感谢 Doggo785）。"
+  }
+ },
+ {
+  "id": "server-v2.3.2",
+  "kind": "server",
+  "version": "2.3.2",
+  "date": "2026-12-09",
+  "notes": {
+   "en": "- **Self-hosted servers behind an authenticating proxy** (Pangolin, Cloudflare Access, Authelia…): optional extra HTTP headers for Navidrome/Subsonic, Jellyfin, Emby and Plex, sent only to that server, stored encrypted, never logged; also `PUT /api/v1/services/{id}/headers` and `trackhop headers` (#135).\n- **File playlists**: your own patterns read `{composer}`, `{genre}` and `{year}`; iTunes/rekordbox libraries keep genre, composer and year (#92, thanks @raykai).\n- **Last.fm**: API keys now need a Last.fm Pro subscription; a refused key is said plainly, and without a working key Trackhop reads your public profile pages (loved, recent, top tracks, read only); loving tracks can use the website's session cookies (#134)."
   }
  },
  {
