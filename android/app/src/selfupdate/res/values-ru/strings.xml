@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The self-update of the full (GitHub) build only. -->
 <resources>
-    <string name="self_update_install">Установить обновление</string>
-    <string name="self_update_working">Загрузка и проверка обновления…</string>
     <string name="self_update_permission">В первый раз Android попросит разрешить Trackhop устанавливать приложения: включите «Разрешить установку из этого источника» и вернитесь сюда. Trackhop устанавливает только свои обновления, проверив, что это релиз с GitHub с его подписью.</string>
     <string name="self_update_allow">Открыть настройку</string>
     <string name="self_update_failed">Не удалось загрузить или установить обновление. Повторите позже или скачайте его со страницы релиза.</string>
     <string name="self_update_refused">Не установлено: загруженный файл не совпадает с релизом или подписан не так, как этот Trackhop. Ничего не изменено.</string>
     <string name="self_update_page">Страница релиза</string>
     <string name="settings_update_auto">Устанавливать обновления самостоятельно</string>
-    <string name="settings_update_auto_summary">Выключено, пока вы не включите. Устанавливает новую версию через 3 дня после выхода, по Wi-Fi во время зарядки, когда Trackhop закрыт, и никогда во время синхронизации. Первое обновление устанавливается кнопкой «Установить».</string>
+    <string name="settings_update_auto_summary">Выключено, пока вы не включите. Устанавливает новую версию через 3 дня после выхода, по Wi-Fi во время зарядки, когда Trackhop закрыт, и никогда во время синхронизации. Первое обновление устанавливается кнопкой «Обновить».</string>
     <string name="self_update_rotated">Эта версия подписана новым ключом Trackhop, поэтому отсюда она не устанавливается: установите её один раз со страницы релиза.</string>
     <string name="self_update_metered">Вы используете мобильные данные: загрузка займёт около %1$d МБ.</string>
+    <string name="self_update_downloading">Загрузка…</string>
+    <string name="self_update_downloading_pct">Загрузка… %1$d%%</string>
+    <string name="self_update_checking">Проверка…</string>
+    <string name="self_update_installing">Открываем установщик…</string>
+    <string name="self_update_checked">Проверено: SHA-256 и подпись</string>
+    <string name="self_update_try_again">Повторить</string>
 </resources>
