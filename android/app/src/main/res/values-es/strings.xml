@@ -91,7 +91,7 @@
     <string name="lastfm_recent_desc">Tus últimos 200 scrobbles en Last.fm</string>
     <string name="lastfm_top_month">Lo más escuchado del mes</string>
     <string name="lastfm_top_month_desc">Tus 100 temas más escuchados de los últimos 30 días en Last.fm</string>
-    <string name="route_note_lastfm">Tu propia API key gratuita. Un origen, y un destino para las canciones que te encantan tras iniciar sesión con tu contraseña.</string>
+    <string name="route_note_lastfm">Tu propia API key, creada con una cuenta que tenga Last.fm Pro. Un origen, y un destino para las canciones que te encantan tras iniciar sesión con tu contraseña.</string>
     <string name="login_password_lastfm">Contraseña (opcional, para marcar canciones con ♥)</string>
     <string name="setup_field_shared_secret">Shared secret (opcional, para marcar canciones con ♥)</string>
     <string name="lastfm_loved_target_desc">Trackhop marca estas canciones con ♥ en Last.fm por ti</string>
@@ -99,8 +99,9 @@
     <string name="lastfm_password_note">Se usa una sola vez para obtener una sesión de Last.fm y no se guarda.</string>
     <string name="lastfm_session_expired">Last.fm cerró la sesión: vuelve a conectarlo con tu contraseña para marcar canciones con ♥.</string>
     <string name="lastfm_no_secret">Marcar canciones con ♥ en Last.fm necesita el shared secret de tu API key: añádelo junto a la clave.</string>
+    <string name="lastfm_key_needs_pro">Last.fm ha rechazado la clave de API. Desde el 1 de diciembre de 2026, las claves de API de Last.fm solo funcionan mientras la cuenta que creó la clave tenga una suscripción a Last.fm Pro. Para usar la API de Last.fm aquí, usa una clave de API (y su shared secret) creada por una cuenta Last.fm Pro.</string>
     <string name="lastfm_key_title">Tu clave API de Last.fm</string>
-    <string name="lastfm_key_body">Para marcar canciones como favoritas necesitas una clave propia: es gratis y lleva un minuto. Abre Last.fm, rellena el formulario (cualquier nombre de app, p. ej. Trackhop; los demás campos pueden quedar vacíos) y copia aquí la API key y el shared secret.</string>
+    <string name="lastfm_key_body">Para marcar canciones como favoritas necesitas una clave propia y, desde el 1 de diciembre de 2026, una clave de API de Last.fm solo funciona mientras la cuenta que la creó tenga una suscripción a Last.fm Pro. Con una cuenta Pro abierta en Last.fm, rellena el formulario (cualquier nombre de app, p. ej. Trackhop; los demás campos pueden quedar vacíos) y copia aquí la API key y el shared secret.</string>
     <string name="lastfm_key_create">Obtener una clave en Last.fm</string>
     <string name="lastfm_key_have">Ya tengo una</string>
     <string name="lastfm_key_api">API key</string>
@@ -552,7 +553,7 @@
     <string name="provider_note_subsonic">Tu propio servidor de música: Navidrome, Airsonic, Gonic, LMS, Funkwhale y cualquiera que hable la API de Subsonic. Sin registro ni cuota. Las canciones con estrella cuentan como canciones que te gustan.</string>
     <string name="provider_note_jellyfin">Tu servidor Jellyfin. Sin registro ni cuota. Los favoritos cuentan como canciones que te gustan.</string>
     <string name="provider_note_plex">Tu Plex Media Server, con tu X-Plex-Token. Las playlists de música se leen, se crean y se actualizan en el servidor.</string>
-    <string name="provider_note_lastfm">Las canciones que te encantan de un perfil de Last.fm como origen. Con la contraseña, también son un destino: Trackhop las marca con ♥ por ti. Necesita una API key gratuita de Last.fm.</string>
+    <string name="provider_note_lastfm">Las canciones que te encantan de un perfil de Last.fm como origen. Con la contraseña, también son un destino: Trackhop las marca con ♥ por ti. Necesita una API key de Last.fm creada con una cuenta que tenga Last.fm Pro: desde el 1 de diciembre de 2026 se rechazan las claves de cuentas gratuitas.</string>
     <string name="provider_note_listenbrainz">Playlists y canciones amadas de un usuario de ListenBrainz. Con tu token de usuario también es un destino: tus playlists (creadas, llenadas y vaciadas por grabación de MusicBrainz) y tus canciones amadas.</string>
     <string name="login_title">Iniciar sesión en %1$s</string>
     <string name="login_url">Dirección del servidor</string>
@@ -575,7 +576,7 @@
     <string name="listenbrainz_token_needed">ListenBrainz necesita tu token de usuario para escribir playlists y canciones amadas: añádelo en Cuentas (listenbrainz.org → Settings).</string>
     <string name="login_token_optional">Token de usuario (opcional)</string>
     <string name="listenbrainz_token_invalid">ListenBrainz no aceptó este token.</string>
-    <string name="setup_why_lastfm">Last.fm necesita una clave de API gratuita, que se emite al instante, para leer perfiles públicos.</string>
+    <string name="setup_why_lastfm">Last.fm necesita una clave de API para leer perfiles y, desde el 1 de diciembre de 2026, una clave solo funciona mientras la cuenta que la creó tenga una suscripción a Last.fm Pro.</string>
     <string name="setup_field_api_key">Clave de API</string>
     <string name="error_read_only">%1$s es de solo lectura: solo puede ser origen.</string>
     <string name="error_create_unsupported">%1$s no permite crear playlists desde la app: créala en %1$s y elígela aquí.</string>
@@ -782,7 +783,7 @@
         <item>El token caduca como máximo a los seis meses: cuando el inicio de sesión deje de funcionar, genera uno nuevo y vuelve a pegarlo.</item>
     </string-array>
     <string-array name="setup_steps_lastfm">
-        <item>Inicia sesión en last.fm y abre la página para crear una cuenta de API.</item>
+        <item>Inicia sesión en last.fm con una cuenta que tenga Last.fm Pro (las claves de cuentas gratuitas se rechazan) y abre la página para crear una cuenta de API.</item>
         <item>Rellena el formulario: el correo de contacto, el nombre y la descripción de la aplicación son a tu elección. \"Callback URL\" y \"Application homepage\" pueden quedar vacíos. Envíalo.</item>
         <item>Copia aquí la \"API key\" y en el segundo campo el \"Shared secret\": solo hace falta para marcar canciones con ♥.</item>
     </string-array>

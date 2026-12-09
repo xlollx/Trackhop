@@ -91,7 +91,7 @@
     <string name="lastfm_recent_desc">Deine letzten 200 Scrobbles auf Last.fm</string>
     <string name="lastfm_top_month">Meistgehört diesen Monat</string>
     <string name="lastfm_top_month_desc">Deine 100 meistgehörten Titel der letzten 30 Tage auf Last.fm</string>
-    <string name="route_note_lastfm">Dein eigener kostenloser API-Schlüssel. Eine Quelle und, nach der Anmeldung mit Passwort, ein Ziel für Lieblingstitel.</string>
+    <string name="route_note_lastfm">Dein eigener API-Schlüssel, erstellt mit einem Konto mit Last.fm Pro. Eine Quelle und, nach der Anmeldung mit Passwort, ein Ziel für Lieblingstitel.</string>
     <string name="login_password_lastfm">Passwort (optional, um Lieblingstitel zu markieren)</string>
     <string name="setup_field_shared_secret">Shared Secret (optional, um Lieblingstitel zu markieren)</string>
     <string name="lastfm_loved_target_desc">Trackhop markiert diese Titel auf Last.fm für dich als Lieblingstitel (♥)</string>
@@ -99,8 +99,9 @@
     <string name="lastfm_password_note">Es wird einmal verwendet, um eine Sitzung von Last.fm zu erhalten, und nicht gespeichert.</string>
     <string name="lastfm_session_expired">Last.fm hat die Sitzung beendet: verbinde es erneut mit deinem Passwort, um Lieblingstitel zu markieren.</string>
     <string name="lastfm_no_secret">Zum Markieren von Lieblingstiteln auf Last.fm wird das Shared Secret deines API-Schlüssels benötigt: füge es neben dem Schlüssel hinzu.</string>
+    <string name="lastfm_key_needs_pro">Last.fm hat den API-Schlüssel abgelehnt. Seit dem 1. Dezember 2026 funktionieren Last.fm-API-Schlüssel nur, solange das Konto, das den Schlüssel erstellt hat, ein Last.fm-Pro-Abo hat. Um die Last.fm-API hier zu nutzen, verwende einen API-Schlüssel (mit Shared secret), der von einem Last.fm-Pro-Konto erstellt wurde.</string>
     <string name="lastfm_key_title">Dein Last.fm-API-Schlüssel</string>
-    <string name="lastfm_key_body">Zum Markieren von Lieblingstiteln brauchst du einen eigenen Schlüssel: kostenlos und in einer Minute erledigt. Öffne Last.fm, fülle das Formular aus (beliebiger App-Name, z. B. Trackhop; die übrigen Felder können leer bleiben) und kopiere dann API key und Shared secret hierher.</string>
+    <string name="lastfm_key_body">Zum Markieren von Lieblingstiteln brauchst du einen eigenen Schlüssel, und seit dem 1. Dezember 2026 funktioniert ein Last.fm-API-Schlüssel nur, solange das Konto, das ihn erstellt hat, ein Last.fm-Pro-Abo hat. Melde dich mit einem Pro-Konto bei Last.fm an, fülle das Formular aus (beliebiger App-Name, z. B. Trackhop; die übrigen Felder können leer bleiben) und kopiere dann API key und Shared secret hierher.</string>
     <string name="lastfm_key_create">Schlüssel bei Last.fm holen</string>
     <string name="lastfm_key_have">Ich habe schon einen</string>
     <string name="lastfm_key_api">API key</string>
@@ -552,7 +553,7 @@
     <string name="provider_note_subsonic">Dein eigener Musikserver: Navidrome, Airsonic, Gonic, LMS, Funkwhale und alles, was die Subsonic-API spricht. Keine Registrierung, kein Kontingent. Markierte Songs zählen als Lieblingssongs.</string>
     <string name="provider_note_jellyfin">Dein Jellyfin-Server. Keine Registrierung, kein Kontingent. Favoriten zählen als Lieblingssongs.</string>
     <string name="provider_note_plex">Dein Plex Media Server mit deinem X-Plex-Token. Musik-Playlists werden auf dem Server gelesen, erstellt und aktualisiert.</string>
-    <string name="provider_note_lastfm">Lieblingstitel eines Last.fm-Profils als Quelle. Mit Passwort angemeldet sind die Lieblingstitel auch ein Ziel: Trackhop markiert sie für dich als Lieblingstitel. Erfordert einen kostenlosen Last.fm-API-Schlüssel.</string>
+    <string name="provider_note_lastfm">Lieblingstitel eines Last.fm-Profils als Quelle. Mit Passwort angemeldet sind die Lieblingstitel auch ein Ziel: Trackhop markiert sie für dich als Lieblingstitel. Erfordert einen Last.fm-API-Schlüssel von einem Konto mit Last.fm Pro: seit dem 1. Dezember 2026 werden Schlüssel kostenloser Konten abgelehnt.</string>
     <string name="provider_note_listenbrainz">Playlists und Lieblingstitel eines ListenBrainz-Nutzers. Mit deinem Nutzer-Token ist es auch ein Ziel: deine Playlists (angelegt, gefüllt und geleert über MusicBrainz-Aufnahmen) und deine Lieblingstitel.</string>
     <string name="login_title">Bei %1$s anmelden</string>
     <string name="login_url">Serveradresse</string>
@@ -575,7 +576,7 @@
     <string name="listenbrainz_token_needed">ListenBrainz braucht dein Nutzer-Token, um Playlists und Lieblingstitel zu schreiben: füge es unter Konten hinzu (listenbrainz.org → Settings).</string>
     <string name="login_token_optional">Nutzer-Token (optional)</string>
     <string name="listenbrainz_token_invalid">ListenBrainz hat dieses Token nicht akzeptiert.</string>
-    <string name="setup_why_lastfm">Last.fm benötigt einen kostenlosen, sofort ausgestellten API-Schlüssel, um öffentliche Profile zu lesen.</string>
+    <string name="setup_why_lastfm">Last.fm braucht einen API-Schlüssel, um Profile zu lesen, und seit dem 1. Dezember 2026 funktioniert ein Schlüssel nur, solange das Konto, das ihn erstellt hat, ein Last.fm-Pro-Abo hat.</string>
     <string name="setup_field_api_key">API-Schlüssel</string>
     <string name="error_read_only">%1$s ist schreibgeschützt: Es kann nur Quelle sein.</string>
     <string name="error_create_unsupported">%1$s kann aus der App heraus keine Playlists erstellen: Erstelle sie in %1$s und wähle sie hier aus.</string>
@@ -782,7 +783,7 @@
         <item>Der Token läuft nach spätestens sechs Monaten ab: Wenn die Anmeldung nicht mehr funktioniert, erzeuge einen neuen und füge ihn erneut ein.</item>
     </string-array>
     <string-array name="setup_steps_lastfm">
-        <item>Melde dich auf last.fm an und öffne die Seite zum Erstellen eines API-Kontos.</item>
+        <item>Melde dich auf last.fm mit einem Konto mit Last.fm Pro an (Schlüssel kostenloser Konten werden abgelehnt) und öffne die Seite zum Erstellen eines API-Kontos.</item>
         <item>Fülle das Formular aus: Kontakt-E-Mail, Anwendungsname und Beschreibung sind dir überlassen. \"Callback URL\" und \"Application homepage\" können leer bleiben. Absenden.</item>
         <item>Kopiere hier den \"API key\" und in das zweite Feld das \"Shared secret\": es wird nur zum Markieren von Lieblingstiteln benötigt.</item>
     </string-array>

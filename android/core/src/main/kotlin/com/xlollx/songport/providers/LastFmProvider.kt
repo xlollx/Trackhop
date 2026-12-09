@@ -13,8 +13,12 @@ import com.xlollx.songport.net.str
 
 /**
  * Last.fm: the "loved" tracks of a user (public profile, the user name is enough), their recent and
- * most played tracks, as sources. Needs a free API key, issued at once
- * (https://www.last.fm/api/account/create).
+ * most played tracks, as sources. Needs an API key (https://www.last.fm/api/account/create), and
+ * since 1 December 2026 (#134) a key only works while the account that created it has Last.fm Pro:
+ * keys of free accounts are refused, old ones too. How Last.fm says so is not documented, so the
+ * answers that mean "this key is not accepted" ([refusesKey]) all end in the same plain message
+ * ([proMessage]); the build's own key (Play), once refused, is not tried again until the app
+ * restarts ([refusedBuildKey]).
  *
  * Signed in with the password too (#51), Loved tracks is also a target: Trackhop loves and unloves
  * tracks for the user (track.love / track.unlove). The password is sent once, to
@@ -58,6 +62,24 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
     override fun sessionParams(user: String, password: String) = mapOf("username" to user, "password" to password)
     override fun noSecretMessage(ctx: Env): String = ctx.text("lastfm_no_secret")
     override fun usesOwnCredentials(ctx: Env) = !ctx.store.data.settings.clientIds[serviceId].isNullOrBlank()
+
+    /** What the user reads when Last.fm refuses the key: a Pro subscription on the key's account is needed now, and what to do. */
+    fun proMessage(ctx: Env): String = ctx.text("lastfm_key_needs_pro")
+
+    override fun keyRefusal(ctx: Env, code: Int?, http: Int): ProviderException? {
+        if (!refusesKey(code, http)) return null
+        val own = usesOwnCredentials(ctx)
+        // The build's key is the same for everyone: refused once, refused for the rest of this run.
+        if (!own) refusedBuildKey = apiKey(ctx)
+        runCatching { ctx.log(id, "the ${if (own) "user's" else "build's"} API key was refused (error ${code ?: "none"}, HTTP $http): a Last.fm Pro account's key is needed") }
+        return ProviderException(proMessage(ctx), code = REFUSED)
+    }
+
+    override fun knownRefusal(ctx: Env): ProviderException? =
+        if (keyKnownRefused(ctx)) ProviderException(proMessage(ctx), code = REFUSED) else null
+
+    /** The build's key was refused in this run (the user's own key is asked again each time: they may have just taken Pro). */
+    fun keyKnownRefused(ctx: Env): Boolean = !usesOwnCredentials(ctx) && apiKey(ctx).let { it.isNotBlank() && it == refusedBuildKey }
 
     /** The one "playlist": the user's most played tracks of the last month. */
     override suspend fun playlists(ctx: Env): List<Playlist> =
@@ -115,6 +137,18 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
 
     companion object {
         const val SERVICE = "lastfm"
+        /** [ProviderException.code] of a refused key. */
+        const val REFUSED = 403
+        /**
+         * Last.fm's answers that refuse the key itself: 10 "Invalid API key", 26 "Suspended API key",
+         * 12 "Subscribers only" (the one Last.fm has for paid features), or an HTTP 403 that names no
+         * other error (a wrong password is error 4, an ended session 9: those stay what they are).
+         * A rate limit (29) is not one: it is waited out or said as it is.
+         */
+        fun refusesKey(code: Int?, http: Int): Boolean = code in KEY_ERRORS || (code == null && http == 403)
+        private val KEY_ERRORS = setOf(10, 12, 26)
+        /** The build's key (Play, or the container's LASTFM_API_KEY) Last.fm refused in this run; null while none was. */
+        @Volatile internal var refusedBuildKey: String? = null
         private const val LOVE_SPACING_MS = 300L
         /** The most played tracks of the last month (user.gettoptracks, period 1month). */
         const val TOP_MONTH_ID = "lastfm:top:1month"
