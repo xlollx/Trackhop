@@ -1,5 +1,25 @@
 [
  {
+  "id": "v2.3.6",
+  "kind": "app",
+  "version": "2.3.6",
+  "date": "2026-12-09",
+  "notes": {
+   "en": "Trackhop 2.3.6. Last.fm: sign in on the last.fm website inside the app to love and unlove tracks without an API key; the session renews itself.",
+   "it": "Trackhop 2.3.6. Last.fm: accedi al sito di last.fm dentro l'app per amare e togliere dagli amati i brani senza chiave API; la sessione si rinnova da sola.",
+   "es": "Trackhop 2.3.6. Last.fm: inicia sesión en la web de last.fm dentro de la app para marcar y desmarcar canciones como favoritas sin clave API; la sesión se renueva sola.",
+   "pt": "Trackhop 2.3.6. Last.fm: entre no site do last.fm dentro do app para amar e desamar faixas sem chave de API; a sessão se renova sozinha.",
+   "fr": "Trackhop 2.3.6. Last.fm : connectez-vous au site last.fm dans l'app pour aimer et retirer des titres sans clé API ; la session se renouvelle toute seule.",
+   "de": "Trackhop 2.3.6. Last.fm: Melde dich in der App auf der last.fm-Website an, um Titel ohne API-Schlüssel zu lieben und wieder zu entfernen; die Sitzung erneuert sich selbst.",
+   "pl": "Trackhop 2.3.6. Last.fm: zaloguj się na stronie last.fm w aplikacji, aby oznaczać i odznaczać ulubione utwory bez klucza API; sesja odnawia się sama.",
+   "ru": "Trackhop 2.3.6. Last.fm: войдите на сайт last.fm прямо в приложении, чтобы отмечать треки как любимые без ключа API; сессия обновляется сама.",
+   "tr": "Trackhop 2.3.6. Last.fm: API anahtarı olmadan parçaları sevmek ve sevmekten çıkarmak için uygulama içinde last.fm sitesine giriş yapın; oturum kendiliğinden yenilenir.",
+   "ja": "Trackhop 2.3.6。Last.fm：アプリ内で last.fm のウェブサイトにログインすると、API キーなしで曲の「ラブ」を付け外しできます。セッションは自動で更新されます。",
+   "ko": "Trackhop 2.3.6. Last.fm: 앱 안에서 last.fm 웹사이트에 로그인하면 API 키 없이 곡을 좋아요/취소할 수 있으며 세션은 자동으로 갱신됩니다.",
+   "zh": "Trackhop 2.3.6。Last.fm：在应用内登录 last.fm 网站，无需 API 密钥即可标记或取消喜爱的曲目；会话会自动续期。"
+  }
+ },
+ {
   "id": "v2.3.5",
   "kind": "app",
   "version": "2.3.5",
@@ -37,6 +57,15 @@
    "ja": "Trackhop 2.3.4。プレーヤーが変更されたウェブコネクタで、プレイリストの読み込みが再び機能するようになりました。Telegram の通知をトピックのあるグループの特定のトピックに送れるようになりました（Doggo785 さんに感謝）。",
    "ko": "Trackhop 2.3.4. 플레이어가 바뀐 웹 커넥터에서 플레이리스트 읽기가 다시 작동합니다. Telegram 알림을 주제가 있는 그룹의 특정 주제로 보낼 수 있습니다(Doggo785님 감사합니다).",
    "zh": "Trackhop 2.3.4。在播放器已更改的网页连接器上，读取播放列表的功能已恢复正常。Telegram 通知可以发送到启用话题的群组中的某个话题（感谢 Doggo785）。"
+  }
+ },
+ {
+  "id": "server-v2.3.3",
+  "kind": "server",
+  "version": "2.3.3",
+  "date": "2026-12-09",
+  "notes": {
+   "en": "- **Last.fm web session**: cookies the site rotates are saved back, a refused write first renews the session silently and retries once, and the session is kept alive every 12 hours; a session that truly ends asks to sign in again (#134)."
   }
  },
  {
