@@ -99,7 +99,7 @@ private fun channelForm(c: Notify.Channel?, kind: Notify.Kind): String = buildSt
             val kept = if (v.isNotEmpty()) "Kept: ${Notify.mask(v)} (leave empty to keep it)" else f.placeholder
             append("""<label>${h(f.label)}</label><input type="password" name="f_${f.key}" autocomplete="off" placeholder="${h(kept)}">""")
         } else {
-            append("""<label>${h(f.label)}</label><input type="text" name="f_${f.key}" value="${h(v.ifEmpty { if (c == null) f.default else "" })}" placeholder="${h(f.placeholder)}">""")
+            append("""<label>${h(f.label)}</label><input type="text"${if (f.number) " inputmode=\"numeric\"" else ""} name="f_${f.key}" value="${h(v.ifEmpty { if (c == null) f.default else "" })}" placeholder="${h(f.placeholder)}">""")
         }
     }
     append("<label>Send a message when</label>")

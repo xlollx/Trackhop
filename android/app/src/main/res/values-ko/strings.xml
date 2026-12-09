@@ -2252,6 +2252,7 @@
     <string name="notify_field_apprise_tag">태그(선택)</string>
     <string name="notify_field_telegram_token">봇 토큰</string>
     <string name="notify_field_telegram_chat">Chat id</string>
+    <string name="notify_field_telegram_topic">주제 ID (주제가 있는 그룹)</string>
     <string name="notify_field_ntfy_server">서버</string>
     <string name="notify_field_ntfy_topic">토픽</string>
     <string name="notify_field_ntfy_token">액세스 토큰(보호된 토픽만)</string>

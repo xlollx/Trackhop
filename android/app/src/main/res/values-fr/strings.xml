@@ -2306,6 +2306,7 @@
     <string name="notify_field_apprise_tag">Tag (facultatif)</string>
     <string name="notify_field_telegram_token">Jeton du bot</string>
     <string name="notify_field_telegram_chat">Chat id</string>
+    <string name="notify_field_telegram_topic">Id du sujet (groupe avec sujets)</string>
     <string name="notify_field_ntfy_server">Serveur</string>
     <string name="notify_field_ntfy_topic">Sujet</string>
     <string name="notify_field_ntfy_token">Jeton d\'accès (sujets protégés seulement)</string>

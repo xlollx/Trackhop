@@ -2298,6 +2298,7 @@
     <string name="notify_field_apprise_tag">Tag (facoltativo)</string>
     <string name="notify_field_telegram_token">Token del bot</string>
     <string name="notify_field_telegram_chat">Chat id</string>
+    <string name="notify_field_telegram_topic">Id dell\'argomento (gruppo con argomenti)</string>
     <string name="notify_field_ntfy_server">Server</string>
     <string name="notify_field_ntfy_topic">Topic</string>
     <string name="notify_field_ntfy_token">Access token (solo topic protetti)</string>

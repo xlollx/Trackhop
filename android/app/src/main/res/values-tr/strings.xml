@@ -2296,6 +2296,7 @@
     <string name="notify_field_apprise_tag">Etiket (isteğe bağlı)</string>
     <string name="notify_field_telegram_token">Bot token\'ı</string>
     <string name="notify_field_telegram_chat">Chat id</string>
+    <string name="notify_field_telegram_topic">Konu kimliği (konulu grup)</string>
     <string name="notify_field_ntfy_server">Sunucu</string>
     <string name="notify_field_ntfy_topic">Konu</string>
     <string name="notify_field_ntfy_token">Erişim token\'ı (yalnızca korumalı konular)</string>

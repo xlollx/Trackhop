@@ -75,6 +75,15 @@ class NotifyTest {
         assertEquals("Trackhop: Città\n+3 −1", b.s("text"))
     }
 
+    /** A group with topics: the topic id goes as message_thread_id; none goes to General; not a number is refused. */
+    @Test fun telegramSendsToTheTopicGiven() {
+        val b = body(sent(channel(Notify.Kind.TELEGRAM, "token" to FAKE_BOT, "chat" to "-100777", "topic" to "12")))
+        assertEquals("12", b.s("message_thread_id"))
+        assertNull(body(sent(channel(Notify.Kind.TELEGRAM, "token" to FAKE_BOT, "chat" to "-100777")))["message_thread_id"])
+        val bad = Notify.build("t", Notify.Kind.TELEGRAM, "", true, emptySet(), mapOf("token" to FAKE_BOT, "chat" to "-100777", "topic" to "Releases"), null)
+        assertTrue(bad.isFailure)
+    }
+
     @Test fun ntfyPublishesJsonWithItsTopicAndToken() {
         val r = sent(channel(Notify.Kind.NTFY, "server" to url, "topic" to "th-topic", "token" to "tk_secret"))
         assertEquals("POST", r.method)
@@ -334,6 +343,14 @@ class NotifyTest {
         assertEquals(listOf("555", "-100777"), chats.map { it.id })
         assertEquals("Band night", chats[1].name)
         assertTrue(mock.takeRequest().path!!.endsWith("/bot42:TOKENPART/getUpdates"))
+        // Written in a topic: listed apart, with the topic's name (from the topic's first message) and id.
+        mock.enqueue(MockResponse().setBody("""{"ok":true,"result":[
+            {"update_id":4,"message":{"chat":{"id":-100777,"title":"Band night","type":"supergroup","is_forum":true},"text":"/start",
+              "message_thread_id":12,"is_topic_message":true,"reply_to_message":{"message_id":12,"forum_topic_created":{"name":"Releases"}}}},
+            {"update_id":5,"message":{"chat":{"id":-100777,"title":"Band night","type":"supergroup","is_forum":true},"text":"/start"}}]}"""))
+        val topics = Notify.telegramChats("42:TOKENPART").getOrThrow()
+        assertEquals(listOf("" to "Band night", "12" to "Band night › Releases"), topics.map { it.topic to it.name })
+        mock.takeRequest()
         mock.enqueue(MockResponse().setResponseCode(401).setBody("""{"ok":false,"description":"Unauthorized"}"""))
         val e = Notify.telegramChats("42:TOKENPART").exceptionOrNull()!!.message!!
         assertTrue(e, "401" in e && "TOKENPART" !in e)

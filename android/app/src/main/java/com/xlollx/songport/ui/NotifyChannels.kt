@@ -71,6 +71,7 @@ private val HELP_RES = mapOf(
 private val FIELD_RES = mapOf(
     "telegram_token" to R.string.notify_field_telegram_token,
     "telegram_chat" to R.string.notify_field_telegram_chat,
+    "telegram_topic" to R.string.notify_field_telegram_topic,
     "ntfy_server" to R.string.notify_field_ntfy_server,
     "ntfy_topic" to R.string.notify_field_ntfy_topic,
     "ntfy_token" to R.string.notify_field_ntfy_token,
@@ -215,7 +216,7 @@ private fun ChannelEditor(
     androidx.compose.runtime.SideEffect { ChannelDraft.secrets[c.id] = secrets }
     // Secrets start empty: what is saved stays unless something new is typed.
     val values: Map<String, String> = plainKeys.zip(plain).toMap() + secrets
-    fun setValue(key: String, v: String) { if (key in plainKeys) plain = plainKeys.map { if (it == key) v else values[it].orEmpty() } else secrets = secrets + (key to v) }
+    fun setValue(key: String, v: String) { if (key in plainKeys) plain = plainKeys.mapIndexed { i, k -> if (k == key) v else plain[i] } else secrets = secrets + (key to v) }
     var problem by remember { mutableStateOf<String?>(null) }
 
     /** The channel as typed, or why it cannot be saved yet (in the user's words, not Notify's English). */
@@ -252,13 +253,13 @@ private fun ChannelEditor(
                         placeholder = { Text(if (saved) Notify.mask(old!!.value(f.key)) + " · " + stringResource(R.string.notify_channel_secret_keep) else f.placeholder) },
                         singleLine = true, modifier = Modifier.fillMaxWidth(),
                         visualTransformation = if (f.secret) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
-                        keyboardOptions = KeyboardOptions(keyboardType = if (f.secret) KeyboardType.Password else if (f.url) KeyboardType.Uri else KeyboardType.Text),
+                        keyboardOptions = KeyboardOptions(keyboardType = if (f.secret) KeyboardType.Password else if (f.url) KeyboardType.Uri else if (f.number) KeyboardType.Number else KeyboardType.Text),
                     )
                 }
                 if (c.kind == Notify.Kind.TELEGRAM) TelegramChatHelp(
                     token = values["token"].orEmpty().ifBlank { old?.value("token").orEmpty() },
                     chat = values["chat"].orEmpty(),
-                ) { id -> setValue("chat", id); problem = null }
+                ) { t -> setValue("chat", t.id); setValue("topic", t.topic); problem = null }
                 Text(stringResource(R.string.notify_channel_events), style = MaterialTheme.typography.titleSmall)
                 Notify.Event.entries.forEach { e ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -287,10 +288,10 @@ private object ChannelDraft { val secrets = java.util.concurrent.ConcurrentHashM
 
 /**
  * Telegram's chat id without leaving the app: "Find my chat id" reads the chats that wrote to the bot
- * (getUpdates) and fills the field, or lists them to pick from; the bot's own id put there is said at once.
+ * (getUpdates) and fills the field (and the topic, written in one), or lists them to pick from; the bot's own id put there is said at once.
  */
 @Composable
-private fun TelegramChatHelp(token: String, chat: String, onPick: (String) -> Unit) {
+private fun TelegramChatHelp(token: String, chat: String, onPick: (Notify.TelegramChat) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var finding by remember { mutableStateOf(false) }
@@ -307,7 +308,7 @@ private fun TelegramChatHelp(token: String, chat: String, onPick: (String) -> Un
                 r.onSuccess { chats ->
                     when (chats.size) {
                         0 -> note = ctx.getString(R.string.notify_tg_find_none)
-                        1 -> onPick(chats.first().id)
+                        1 -> onPick(chats.first())
                         else -> found = chats
                     }
                 }.onFailure { note = ctx.getString(R.string.notify_tg_find_failed, it.message.orEmpty()) }
@@ -319,7 +320,7 @@ private fun TelegramChatHelp(token: String, chat: String, onPick: (String) -> Un
     if (found.isNotEmpty()) {
         Text(stringResource(R.string.notify_tg_find_pick), style = MaterialTheme.typography.bodySmall)
         found.forEach { t ->
-            TextButton(onClick = { onPick(t.id); found = emptyList() }) { Text("${t.name} · ${t.id}") }
+            TextButton(onClick = { onPick(t); found = emptyList() }) { Text("${t.name} · ${t.id}") }
         }
     }
 }

@@ -2253,6 +2253,7 @@
     <string name="notify_field_apprise_tag">标签（可选）</string>
     <string name="notify_field_telegram_token">机器人 token</string>
     <string name="notify_field_telegram_chat">Chat id</string>
+    <string name="notify_field_telegram_topic">话题 ID（启用话题的群组）</string>
     <string name="notify_field_ntfy_server">服务器</string>
     <string name="notify_field_ntfy_topic">主题</string>
     <string name="notify_field_ntfy_token">访问令牌(仅限受保护的主题)</string>

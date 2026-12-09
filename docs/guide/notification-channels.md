@@ -37,6 +37,10 @@ everything else to a family Discord channel, for example.
   your chat id (@userinfobot tells it). In the app, **Find my chat id** lists the chats that wrote to
   the bot, newest first: tap one to fill it in. The test says plainly when the chat id is the bot's
   own id, or when the bot was never started (open it in Telegram and tap Start).
+  In a group with topics, messages go to *General* unless you enter a **topic id**: the number
+  after the group's in a message link from that topic (`t.me/c/…/<topic>/…`). Or write to the bot
+  from that topic (`/start@yourbot`) and **Find my chat id** lists it as *Group › Topic*, filling
+  both fields.
 - **ntfy**: subscribe to a topic in the ntfy app and enter it; the server is ntfy.sh or your own.
   On ntfy.sh anyone who knows a topic can read it: pick one hard to guess, or use an access token
   for a protected topic.

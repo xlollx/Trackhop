@@ -2388,6 +2388,7 @@
     <string name="notify_field_apprise_tag">Тег (необязательно)</string>
     <string name="notify_field_telegram_token">Токен бота</string>
     <string name="notify_field_telegram_chat">Chat id</string>
+    <string name="notify_field_telegram_topic">Id темы (группа с темами)</string>
     <string name="notify_field_ntfy_server">Сервер</string>
     <string name="notify_field_ntfy_topic">Тема</string>
     <string name="notify_field_ntfy_token">Токен доступа (только для защищённых тем)</string>

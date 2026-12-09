@@ -81,12 +81,19 @@ object Notify {
         val placeholder: String = "",
         /** An address: must be http:// or https://. */
         val url: Boolean = false,
+        /** Digits only (a Telegram topic id). */
+        val number: Boolean = false,
     )
 
     enum class Kind(val id: String, val label: String, val help: String, val fields: List<Field>) {
         TELEGRAM(
             "telegram", "Telegram", "Make a bot with @BotFather and paste its token; send the bot a message, then put your chat id (@userinfobot tells it).",
-            listOf(Field("token", "Bot token", secret = true, placeholder = "123456:ABC…"), Field("chat", "Chat id", placeholder = "123456789 or @channel")),
+            listOf(
+                Field("token", "Bot token", secret = true, placeholder = "123456:ABC…"),
+                Field("chat", "Chat id", placeholder = "123456789 or @channel"),
+                // A group with topics: the topic's id (the number after the group's in a message link); empty is General.
+                Field("topic", "Topic id (group with topics)", optional = true, number = true, placeholder = "General"),
+            ),
         ),
         NTFY(
             "ntfy", "ntfy", "Subscribe to a topic in the ntfy app. Pick a topic hard to guess: on ntfy.sh anyone who knows it can read it.",
@@ -239,6 +246,7 @@ object Notify {
             if (f.url && now.isNotEmpty() && (!now.startsWith("http://") && !now.startsWith("https://") || now.toHttpUrlOrNull() == null)) {
                 return Result.failure(IllegalArgumentException("${f.label}: an address that starts with http:// or https://."))
             }
+            if (f.number && now.isNotEmpty() && now.toLongOrNull() == null) return Result.failure(IllegalArgumentException("${f.label}: a number."))
         }
         return Result.success(Channel(id, kind, name.trim().ifEmpty { kind.label }, enabled, events, values))
     }
@@ -457,7 +465,8 @@ object Notify {
         return when (c.kind) {
             Kind.TELEGRAM -> b.url(base(telegramApi).newBuilder().addPathSegment("bot" + c.value("token")).addPathSegment("sendMessage").build())
                 .post(json(buildJsonObject {
-                    put("chat_id", c.value("chat")); put("text", "${m.title}\n${m.text}"); put("disable_web_page_preview", true)
+                    put("chat_id", c.value("chat")); telegramTopic(c)?.let { put("message_thread_id", it) }
+                    put("text", "${m.title}\n${m.text}"); put("disable_web_page_preview", true)
                 }))
             Kind.NTFY -> b.url(base(c.value("server"))).apply {
                 c.value("token").takeIf { it.isNotBlank() }?.let { header("Authorization", "Bearer $it") }
@@ -503,7 +512,8 @@ object Notify {
         return when (c.kind) {
             Kind.TELEGRAM -> b.url(base(telegramApi).newBuilder().addPathSegment("bot" + c.value("token")).addPathSegment("sendMessage").build())
                 .post(json(buildJsonObject {
-                    put("chat_id", c.value("chat")); put("text", htmlBody().joinToString("\n").take(4000))
+                    put("chat_id", c.value("chat")); telegramTopic(c)?.let { put("message_thread_id", it) }
+                    put("text", htmlBody().joinToString("\n").take(4000))
                     put("parse_mode", "HTML"); put("disable_web_page_preview", true)
                 }))
             Kind.NTFY -> b.url(base(c.value("server"))).apply {
@@ -672,6 +682,9 @@ object Notify {
     /** What to do about a Telegram channel, from its settings or a refusal ([error]); the app says it in its own words. */
     enum class TelegramHint { BOT_ID, START_BOT }
 
+    /** The topic a Telegram message goes to in a group with topics; none: the group's General. */
+    private fun telegramTopic(c: Channel): Long? = c.value("topic").trim().toLongOrNull()
+
     /** The bot's own id: the number before the ":" of its token. */
     fun telegramBotId(token: String): String = token.trim().substringBefore(':').takeIf { it.isNotEmpty() && it.all(Char::isDigit) }.orEmpty()
 
@@ -687,8 +700,11 @@ object Notify {
         }
     }
 
-    /** A chat that wrote to the bot: its id (negative for a group), its name and its kind ("private", "group", "channel"…). */
-    data class TelegramChat(val id: String, val name: String, val type: String)
+    /**
+     * A chat that wrote to the bot: its id (negative for a group), its name and its kind ("private", "group", "channel"…);
+     * in a group with topics, the [topic] it was written in (its id, empty for General) and that topic's name in [name].
+     */
+    data class TelegramChat(val id: String, val name: String, val type: String, val topic: String = "")
 
     /**
      * The chats that wrote to the bot lately, newest first, from Telegram's getUpdates: what "Find my
@@ -708,8 +724,12 @@ object Notify {
                 fun str(k: String) = (chat[k] as? JsonPrimitive)?.contentOrNull
                 val id = str("id") ?: return@mapNotNull null
                 val name = str("title") ?: listOfNotNull(str("first_name"), str("last_name")).joinToString(" ").ifEmpty { str("username")?.let { "@$it" } ?: id }
-                TelegramChat(id, name, str("type").orEmpty())
-            }.distinctBy { it.id }
+                // In a topic: its id, and its name from the topic's first message (which the others answer).
+                val topic = if ((msg["is_topic_message"] as? JsonPrimitive)?.booleanOrNull == true) (msg["message_thread_id"] as? JsonPrimitive)?.contentOrNull.orEmpty() else ""
+                val created = (msg["forum_topic_created"] ?: (msg["reply_to_message"] as? JsonObject)?.get("forum_topic_created")) as? JsonObject
+                val topicName = (created?.get("name") as? JsonPrimitive)?.contentOrNull ?: "#$topic"
+                TelegramChat(id, if (topic.isEmpty()) name else "$name › $topicName", str("type").orEmpty(), topic)
+            }.distinctBy { it.id to it.topic }
         }
     }.recoverCatching { throw IllegalStateException((it.message ?: it.javaClass.simpleName).replace(token.trim(), "…")) }
 }

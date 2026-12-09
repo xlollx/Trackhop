@@ -2253,6 +2253,7 @@
     <string name="notify_field_apprise_tag">タグ（任意）</string>
     <string name="notify_field_telegram_token">ボットのトークン</string>
     <string name="notify_field_telegram_chat">Chat id</string>
+    <string name="notify_field_telegram_topic">トピック ID（トピックのあるグループ）</string>
     <string name="notify_field_ntfy_server">サーバー</string>
     <string name="notify_field_ntfy_topic">トピック</string>
     <string name="notify_field_ntfy_token">アクセストークン(保護されたトピックのみ)</string>
