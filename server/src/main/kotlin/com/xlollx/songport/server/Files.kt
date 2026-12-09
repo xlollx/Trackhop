@@ -28,21 +28,22 @@ internal enum class ExportFormat(val label: String, val ext: String, val mime: S
     OPML("OPML (podcasts)", "opml", "text/x-opml"),
     ;
 
-    fun encode(name: String, tracks: List<Track>): String = when (this) {
-        CSV -> CsvCodec.encode(tracks)
+    /** [link]: each track's page on its service (#150), for a service's playlist; File playlists have none. */
+    fun encode(name: String, tracks: List<Track>, link: (Track) -> String? = { null }): String = when (this) {
+        CSV -> CsvCodec.encode(tracks, link)
         M3U -> PlaylistFiles.toM3u(tracks)
-        XSPF -> PlaylistFiles.toXspf(name, tracks)
-        JSPF -> PlaylistFiles.toJspf(name, tracks)
+        XSPF -> PlaylistFiles.toXspf(name, tracks, link)
+        JSPF -> PlaylistFiles.toJspf(name, tracks, link)
         WPL -> PlaylistFiles.toWpl(name, tracks)
         ZPL -> PlaylistFiles.toWpl(name, tracks, zune = true)
         TEXT -> PlaylistFiles.toText(tracks)
-        SOUNDIIZ -> PlaylistFiles.toSoundiizJson(tracks)
+        SOUNDIIZ -> PlaylistFiles.toSoundiizJson(tracks, link)
         OPML -> PlaylistFiles.toOpml(name, tracks)
     }
 
     /** [tracks] in this format; for OPML the feeds the shows lack are looked up first (Apple's directory, paced). */
-    fun render(env: com.xlollx.songport.platform.Env, name: String, tracks: List<Track>): String =
-        if (this == OPML) runBlocking { encode(name, com.xlollx.songport.sync.Podcasts.withFeeds(env, tracks)) } else encode(name, tracks)
+    fun render(env: com.xlollx.songport.platform.Env, name: String, tracks: List<Track>, link: (Track) -> String? = { null }): String =
+        if (this == OPML) runBlocking { encode(name, com.xlollx.songport.sync.Podcasts.withFeeds(env, tracks)) } else encode(name, tracks, link)
 
     companion object {
         /** The formats offered: OPML (podcasts) is 1.18's (Features). */
@@ -386,7 +387,7 @@ private fun Web.exportTool(r: Web.Req) {
             return redirect(r.ex, "/connectors/csv?ok=${q("Saved ${playlist.name} into File as $id (${tracks.size} tracks).")}")
         }
         val format = ExportFormat.of(params["format"])
-        return attachment(r, "${playlist.name}.${format.ext}", format.render(env, playlist.name, tracks), format.mime)
+        return attachment(r, "${playlist.name}.${format.ext}", format.render(env, playlist.name, tracks) { service.trackUrl(env, it.id) }, format.mime)
     }
     val opts = lists.getOrDefault(emptyList()).joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
     val formats = ExportFormat.offered().joinToString("") { """<option value="${it.ext}">${h(it.label)}</option>""" }

@@ -322,14 +322,15 @@ object PlaylistFiles {
     }
 
     /** JSPF (XSPF in JSON), il formato di ListenBrainz: creator/title/album/duration e l'ISRC fra gli identificatori. */
-    fun toJspf(name: String, tracks: List<Track>): String {
+    fun toJspf(name: String, tracks: List<Track>, link: (Track) -> String? = { null }): String {
         val list = tracks.map { t ->
             buildJsonObject {
                 put("title", t.title)
                 if (t.artists.isNotEmpty()) put("creator", t.artistLine)
                 if (t.album.isNotBlank()) put("album", t.album)
                 if (t.durationMs > 0) put("duration", t.durationMs)
-                t.isrcNorm?.let { put("identifier", JsonArray(listOf(JsonPrimitive("isrc:$it")))) }
+                val ids = listOfNotNull(t.isrcNorm?.let { "isrc:$it" }, link(t)?.takeIf { it.isNotBlank() })
+                if (ids.isNotEmpty()) put("identifier", JsonArray(ids.map(::JsonPrimitive)))
             }
         }
         val root = buildJsonObject { put("playlist", buildJsonObject { put("title", name); put("track", JsonArray(list)) }) }
@@ -338,10 +339,10 @@ object PlaylistFiles {
 
     /**
      * A JSON list Soundiiz imports (the shape of its own JSON export): one object a track, with title,
-     * artist, album, ISRC and the length in seconds. [platform] and the ids are left empty: Soundiiz then
+     * artist, album, ISRC, the length in seconds and, given [link], the track's page (#150). [platform] and the ids are left empty: Soundiiz then
      * finds each track by its ISRC, or by its names, on whichever service the user imports into.
      */
-    fun toSoundiizJson(tracks: List<Track>): String {
+    fun toSoundiizJson(tracks: List<Track>, link: (Track) -> String? = { null }): String {
         val list = tracks.map { t ->
             buildJsonObject {
                 put("platform", "")
@@ -354,7 +355,7 @@ object PlaylistFiles {
                 put("albumLink", "")
                 put("isrc", t.isrcNorm.orEmpty())
                 put("duration", if (t.durationMs > 0) (t.durationMs / 1000).toString() else "")
-                put("trackLink", "")
+                put("trackLink", link(t).orEmpty())
                 put("preview", "")
                 put("picture", "")
                 if (t.addedAt > 0) put("addedDate", t.addedAt / 1000) else put("addedDate", JsonNull)
@@ -366,7 +367,7 @@ object PlaylistFiles {
     }
 
     /** XSPF, la playlist XML aperta che leggono VLC, Strawberry, Clementine e altri. */
-    fun toXspf(name: String, tracks: List<Track>): String = buildString {
+    fun toXspf(name: String, tracks: List<Track>, link: (Track) -> String? = { null }): String = buildString {
         append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
         append("<playlist version=\"1\" xmlns=\"http://xspf.org/ns/0/\">\n")
         append("  <title>").append(escapeXml(name)).append("</title>\n  <trackList>\n")
@@ -377,6 +378,7 @@ object PlaylistFiles {
             if (t.album.isNotBlank()) append("<album>").append(escapeXml(t.album)).append("</album>")
             if (t.durationMs > 0) append("<duration>").append(t.durationMs).append("</duration>")
             t.isrcNorm?.let { append("<identifier>isrc:").append(escapeXml(it)).append("</identifier>") }
+            link(t)?.takeIf { it.isNotBlank() }?.let { append("<identifier>").append(escapeXml(it)).append("</identifier>") }
             append("</track>\n")
         }
         append("  </trackList>\n</playlist>\n")
