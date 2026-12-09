@@ -25,6 +25,8 @@ import com.xlollx.songport.platform.Env
 object LastFmWebLove {
     /** Where the cookies are kept in the account's tokens. */
     const val COOKIES = "webCookies"
+    /** Where the User-Agent of the browser the session was signed in with is kept (with the cookies; not a secret). */
+    const val USER_AGENT = "webUserAgent"
     const val GAP_MS = 1_100L
     /** The site's session and CSRF cookies: both are needed. */
     const val SESSION_COOKIE = "sessionid"

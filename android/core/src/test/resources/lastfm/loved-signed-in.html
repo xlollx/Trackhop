@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js"><head><title>Loved Tracks | fixtureuser | Last.fm</title></head>
+<body class="namespace--user_loved">
+  <nav class="masthead-nav">
+    <a class="user-nav-link user-nav-link--profile" data-analytics-label="profile" href="/user/fixtureuser"><img class="masthead-avatar" src="/img/a.jpg" alt=""></a>
+    <a class="auth-link" href="/user/fixtureuser">fixtureuser</a>
+    <a class="user-nav-link" href="/user/fixtureuser/loved">Loved Tracks</a>
+  </nav>
+  <header class="header--user"><h1 class="header-title"><a href="/user/fixtureuser">fixtureuser</a></h1></header>
+  <section>
+    <table class="chartlist chartlist--with-index chartlist--with-loved">
+      <tbody>
+        <tr class="chartlist-row chartlist-row--with-artist chartlist-row--loved js-focus-controls-container" data-scrobble-row data-edit-scrobble-url="/user/fixtureuser/library/edit">
+          <td class="chartlist-play"><a class="chartlist-play-button js-playlink" href="#" data-track-name="Get Lucky" data-artist-name="Daft Punk">Play</a></td>
+          <td class="chartlist-image"><a href="/music/Daft+Punk/_/Get+Lucky"><img src="/img/x.jpg" alt="Album"></a></td>
+          <td class="chartlist-loved">
+            <form class="chartlist-love-form" action="/user/fixtureuser/loved" method="post">
+              <input type="hidden" name="csrfmiddlewaretoken" value="FORM-TOKEN-PLACEHOLDER">
+              <input type="hidden" name="track" value="Get Lucky"><input type="hidden" name="artist" value="Daft Punk">
+              <button type="submit" name="action" value="unlove" class="chartlist-love-button chartlist-love-button--loved" title="Unlove">Unlove</button>
+            </form>
+          </td>
+          <td class="chartlist-name"><a class="link-block-target" href="/music/Daft+Punk/_/Get+Lucky" title="Get Lucky">Get Lucky</a></td>
+          <td class="chartlist-artist"><a href="/music/Daft+Punk" title="Daft Punk">Daft Punk</a></td>
+          <td class="chartlist-buylinks"><div class="dropdown-menu-clickable"><ul><li><a href="/music/Daft+Punk/_/Get+Lucky/+wiki">Wiki</a></li></ul></div></td>
+          <td class="chartlist-timestamp"><span title="Monday 7 Dec 2026, 9:00pm">7 Dec 9:00pm</span></td>
+          <td class="chartlist-more"><div class="chartlist-more-menu"><form action="/user/fixtureuser/library/delete" method="post"><button>Delete scrobble</button></form></div></td>
+        </tr>
+        <tr class="chartlist-row chartlist-row--with-artist chartlist-row--loved js-focus-controls-container" data-scrobble-row>
+          <td class="chartlist-loved">
+            <form class="chartlist-love-form" action="/user/fixtureuser/loved" method="post">
+              <input type="hidden" name="csrfmiddlewaretoken" value="FORM-TOKEN-PLACEHOLDER">
+              <button type="submit" name="action" value="unlove" class="chartlist-love-button chartlist-love-button--loved">Unlove</button>
+            </form>
+          </td>
+          <td class="chartlist-name"><a class="link-block-target" href="/music/Massive+Attack/_/Teardrop" title="Teardrop">Teardrop</a></td>
+          <td class="chartlist-artist"><a href="/music/Massive+Attack" title="Massive Attack">Massive Attack</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</body></html>

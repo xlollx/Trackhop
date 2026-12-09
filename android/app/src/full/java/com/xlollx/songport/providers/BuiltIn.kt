@@ -33,6 +33,9 @@ object BuiltIn {
         LastFmWeb.enabled = true
         // and TicketOne's, its pages read in a WebView out of sight (unofficial too).
         com.xlollx.songport.sync.TicketOne.reader = PluginRelay.ticketOneReader(app)
+        // Last.fm's pages asked as this phone's browser engine asks (#238) and, when the site answers a browser check, read once in a WebView out of sight.
+        LastFmWeb.browserUserAgent = { com.xlollx.songport.ui.LastFmHiddenPage.userAgent(app) }
+        LastFmWeb.pageReader = com.xlollx.songport.ui.LastFmHiddenPage.reader(app)
         AmazonCaptureActivity.forgetOld(app)
     }
 
