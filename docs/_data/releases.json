@@ -1,5 +1,25 @@
 [
  {
+  "id": "v2.3.8",
+  "kind": "app",
+  "version": "2.3.8",
+  "date": "2026-12-09",
+  "notes": {
+   "en": "Trackhop 2.3.8. Last.fm: loved tracks are read with your website sign-in. Exported playlists from a service include each track's link (JSON, JSPF, XSPF, CSV).",
+   "it": "Trackhop 2.3.8. Last.fm: i brani preferiti si leggono con il tuo accesso tramite il sito. Le playlist esportate da un servizio includono il link di ogni brano (JSON, JSPF, XSPF, CSV).",
+   "es": "Trackhop 2.3.8. Last.fm: las canciones favoritas se leen con tu inicio de sesión en la web. Las listas exportadas de un servicio incluyen el enlace de cada canción (JSON, JSPF, XSPF, CSV).",
+   "pt": "Trackhop 2.3.8. Last.fm: as faixas favoritas são lidas com o seu login no site. Playlists exportadas de um serviço incluem o link de cada faixa (JSON, JSPF, XSPF, CSV).",
+   "fr": "Trackhop 2.3.8. Last.fm : les titres favoris sont lus avec ta connexion au site. Les playlists exportées d'un service incluent le lien de chaque titre (JSON, JSPF, XSPF, CSV).",
+   "de": "Trackhop 2.3.8. Last.fm: Lieblingstitel werden über deine Website-Anmeldung gelesen. Exportierte Playlists eines Dienstes enthalten den Link jedes Titels (JSON, JSPF, XSPF, CSV).",
+   "pl": "Trackhop 2.3.8. Last.fm: ulubione utwory są odczytywane przez logowanie na stronie. Playlisty eksportowane z serwisu zawierają link do każdego utworu (JSON, JSPF, XSPF, CSV).",
+   "ru": "Trackhop 2.3.8. Last.fm: любимые треки читаются через ваш вход на сайте. Плейлисты, экспортированные из сервиса, содержат ссылку на каждый трек (JSON, JSPF, XSPF, CSV).",
+   "tr": "Trackhop 2.3.8. Last.fm: sevilen parçalar web sitesi oturumunla okunur. Bir servisten dışa aktarılan çalma listeleri her parçanın bağlantısını içerir (JSON, JSPF, XSPF, CSV).",
+   "ja": "Trackhop 2.3.8. Last.fm：お気に入りの曲をウェブサイトのログインで読み込みます。サービスからエクスポートしたプレイリストに各曲のリンクを含めます（JSON、JSPF、XSPF、CSV）。",
+   "ko": "Trackhop 2.3.8. Last.fm: 좋아하는 곡을 웹사이트 로그인으로 읽습니다. 서비스에서 내보낸 플레이리스트에 각 곡의 링크가 포함됩니다(JSON, JSPF, XSPF, CSV).",
+   "zh": "Trackhop 2.3.8. Last.fm：通过网站登录读取喜爱的曲目。从服务导出的播放列表包含每首曲目的链接（JSON、JSPF、XSPF、CSV）。"
+  }
+ },
+ {
   "id": "v2.3.7",
   "kind": "app",
   "version": "2.3.7",
