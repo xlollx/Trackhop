@@ -1,0 +1,1 @@
+Trackhop 2.3.9. Last.fm: Pro anahtarı olmadan parçalar web sitesinden aranır, böylece sevilen parçalarına eşitleme yeniden çalışır.

@@ -1,0 +1,1 @@
+Trackhop 2.3.9. Last.fm: sem uma chave Pro, as faixas são buscadas pelo site, então a sincronização com suas favoritas volta a funcionar.

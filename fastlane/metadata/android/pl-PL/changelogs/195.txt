@@ -1,0 +1,1 @@
+Trackhop 2.3.9. Last.fm: bez klucza Pro utwory są wyszukiwane przez stronę, więc synchronizacja z ulubionymi znów działa.
