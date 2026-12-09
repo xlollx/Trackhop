@@ -1,0 +1,1 @@
+Trackhop 2.3.5. Die App lässt sich mit einem Tippen aktualisieren, mit lesbaren Hinweisen. Dateinamen-Muster lesen Komponist, Genre und Jahr (danke raykai). Selbst gehostete Server hinter einem Login-Proxy können zusätzliche Header senden. Last.fm erklärt klar, wenn der Schlüssel ein Pro-Abo braucht.
