@@ -241,16 +241,20 @@ object LocalFilesProvider : MusicProvider {
         OPML("text/x-opml", "opml"),
         ;
 
-        /** Il testo del file in questo formato; [name] serve ai formati che hanno un titolo. */
-        fun encode(name: String, tracks: List<Track>): String = when (this) {
-            CSV -> CsvCodec.encode(tracks)
+        /**
+         * Il testo del file in questo formato; [name] serve ai formati che hanno un titolo. [link] is each
+         * track's page on its service (#150), written by CSV, JSPF, XSPF and Soundiiz JSON so songs with the
+         * same title and artist can be told apart; without it the text is as before.
+         */
+        fun encode(name: String, tracks: List<Track>, link: (Track) -> String? = { null }): String = when (this) {
+            CSV -> CsvCodec.encode(tracks, link)
             M3U -> PlaylistFiles.toM3u(tracks)
-            JSPF -> PlaylistFiles.toJspf(name, tracks)
-            XSPF -> PlaylistFiles.toXspf(name, tracks)
+            JSPF -> PlaylistFiles.toJspf(name, tracks, link)
+            XSPF -> PlaylistFiles.toXspf(name, tracks, link)
             WPL -> PlaylistFiles.toWpl(name, tracks)
             ZPL -> PlaylistFiles.toWpl(name, tracks, zune = true)
             TXT -> PlaylistFiles.toText(tracks)
-            SOUNDIIZ -> PlaylistFiles.toSoundiizJson(tracks)
+            SOUNDIIZ -> PlaylistFiles.toSoundiizJson(tracks, link)
             OPML -> PlaylistFiles.toOpml(name, tracks)
         }
 
@@ -270,10 +274,13 @@ object LocalFilesProvider : MusicProvider {
     /**
      * The text of [tracks] as [format], with the feeds an OPML file needs looked up first (see
      * [com.xlollx.songport.sync.Podcasts.withFeeds]); [onProgress] gets the lookups done and to do.
-     * Answers the text and how many shows are written without a feed.
+     * Answers the text and how many shows are written without a feed. [link] as in [Export.encode].
      */
-    suspend fun encodeLooked(ctx: Env, format: Export, name: String, tracks: List<Track>, onProgress: (Int, Int) -> Unit = { _, _ -> }): Pair<String, Int> {
-        if (format != Export.OPML) return format.encode(name, tracks) to 0
+    suspend fun encodeLooked(
+        ctx: Env, format: Export, name: String, tracks: List<Track>,
+        link: (Track) -> String? = { null }, onProgress: (Int, Int) -> Unit = { _, _ -> },
+    ): Pair<String, Int> {
+        if (format != Export.OPML) return format.encode(name, tracks, link) to 0
         val shows = com.xlollx.songport.sync.Podcasts.withFeeds(ctx, tracks, onProgress)
         return format.encode(name, shows) to shows.count { it.feedUrl.isNullOrBlank() }
     }
