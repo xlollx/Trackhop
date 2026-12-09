@@ -1,6 +1,7 @@
 package com.xlollx.songport.sync
 
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.providers.LocalFilesProvider.Export as E
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -393,5 +394,49 @@ class PlaylistFilesTest {
         assertEquals(8_000L, t[1].durationMs)
         val back = PlaylistFiles.parse("x.jspf", PlaylistFiles.toJspf("Mix", t))
         assertEquals(t.map { it.title to it.isrc }, back.map { it.title to it.isrc })
+    }
+
+    /** #150: an export of a service's playlist carries each track's link, and still reads back as the same tracks. */
+    @Test fun exportsCarryTrackLinksAndReadBack() {
+        val tracks = listOf(
+            Track("a1", "Same Song", listOf("Band"), album = "Al", durationMs = 200_000, isrc = "USRC17607839"),
+            Track("a2", "Same Song", listOf("Band"), album = "Al", durationMs = 200_000),
+            Track("a3", "Unlinked", listOf("Other")),
+        )
+        val link: (Track) -> String? = { if (it.id == "a3") null else "https://example.com/track/${it.id}?x=1&y=2" }
+
+        val json = E.SOUNDIIZ.encode("Mix", tracks, link)
+        val arr = kotlinx.serialization.json.Json.parseToJsonElement(json) as kotlinx.serialization.json.JsonArray
+        assertEquals(listOf("https://example.com/track/a1?x=1&y=2", "https://example.com/track/a2?x=1&y=2", ""),
+            arr.map { ((it as kotlinx.serialization.json.JsonObject)["trackLink"] as kotlinx.serialization.json.JsonPrimitive).content })
+
+        val jspf = E.JSPF.encode("Mix", tracks, link)
+        assertTrue(jspf.contains("\"isrc:USRC17607839\""))
+        assertTrue(jspf.contains("\"https://example.com/track/a2?x=1&y=2\""))
+
+        val xspf = E.XSPF.encode("Mix", tracks, link)
+        assertTrue(xspf.contains("<identifier>isrc:USRC17607839</identifier><identifier>https://example.com/track/a1?x=1&amp;y=2</identifier>"))
+
+        val csv = E.CSV.encode("Mix", tracks, link)
+        val lines = csv.split("\r\n")
+        assertEquals("title,artist,album,duration_ms,isrc,track_url", lines[0])
+        assertTrue(lines[1].endsWith(",https://example.com/track/a1?x=1&y=2"))
+        assertTrue(lines[3].endsWith(","))
+
+        // Read back: the same tracks, ISRC kept, the link column or identifier ignored.
+        val expected = tracks.map { Triple(it.title, it.artists, it.isrc) }
+        for ((name, text) in listOf("x.json" to json, "x.jspf" to jspf, "x.xspf" to xspf, "x.csv" to csv)) {
+            assertEquals(name, expected, PlaylistFiles.parse(name, text).map { Triple(it.title, it.artists, it.isrc) })
+        }
+        assertEquals(CsvCodec.parse(E.CSV.encode("Mix", tracks)), CsvCodec.parse(csv))
+
+        // No link (File playlists, stored files, backups): every format exactly as before.
+        val none: (Track) -> String? = { null }
+        for (f in E.entries.filter { it != E.OPML }) assertEquals(f.name, f.encode("Mix", tracks), f.encode("Mix", tracks, none))
+        assertEquals(CsvCodec.encode(tracks), CsvCodec.encode(tracks, none))
+        assertTrue(!CsvCodec.encode(tracks).contains("track_url"))
+        assertEquals(PlaylistFiles.toJspf("Mix", tracks), PlaylistFiles.toJspf("Mix", tracks, none))
+        assertEquals(PlaylistFiles.toXspf("Mix", tracks), PlaylistFiles.toXspf("Mix", tracks, none))
+        assertEquals(PlaylistFiles.toSoundiizJson(tracks), PlaylistFiles.toSoundiizJson(tracks, none))
     }
 }

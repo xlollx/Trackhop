@@ -22,10 +22,19 @@ import com.xlollx.songport.sync.XmlTokens
  * TODO(#134): in the store builds, read them through the connector plugin (as Vivaticket.reader /
  *  PluginRelay do), once the plugin knows a `lastfm.page` call. Not built yet.
  *
- * Gentle: one page at a time, [PAGE_GAP_MS] between two pages, at most [MAX_PAGES] pages a list, the
- * app's own User-Agent; a 429 or 403 (or a page that is not the list: a browser check) stops the read
- * at once with a plain message, nothing is tried again by itself. The pages are parsed defensively
- * ([parse]): a row that cannot be read is left out and counted in the log.
+ * Gentle: one page at a time, [PAGE_GAP_MS] between two pages, at most [MAX_PAGES] pages a list; a
+ * 429 or 403 stops the read at once with a plain message, nothing is tried again by itself. The pages
+ * are parsed defensively ([parse]): a row that cannot be read is left out and counted in the log.
+ *
+ * Signed in on the website (the account keeps the web session, [LastFmWebLove.COOKIES]), the pages
+ * are asked as that browser asks them (#238): with the session's cookies and the User-Agent the
+ * sign-in ran with ([LastFmWebLove.USER_AGENT]; else this device's browser engine's, [browserUserAgent])
+ * and a browser's Accept headers; the cookies the site renews on the way are kept. Without a session:
+ * the browser engine's User-Agent where the platform has one, else the app's own. A page that is not
+ * the list (a browser check) is said in the log with what it was ([diagnose]: code, size, title,
+ * check-page markers, whether cookies went; never their values), then read once in a browser engine
+ * out of sight where the platform has one ([pageReader]: the Android full build); else, or when that
+ * fails too, the read stops with a plain message.
  */
 object LastFmWeb {
     const val SITE = "https://www.last.fm"
@@ -35,6 +44,30 @@ object LastFmWeb {
 
     /** On where the unofficial sources are allowed: set at start by those builds only. */
     @Volatile var enabled: Boolean = false
+
+    /** This device's browser engine's own User-Agent, where the platform has one (Android full: the WebView's); null elsewhere. */
+    @Volatile var browserUserAgent: () -> String? = { null }
+
+    /**
+     * A page of the site read in a browser engine out of sight (Android full: a hidden WebView), with
+     * the session's [cookies] (null: none) and [userAgent] (null: the engine's own); it waits until
+     * [ready] says the page's HTML is the list (or a time limit). Null where the platform has none.
+     */
+    fun interface PageReader {
+        suspend fun read(url: String, cookies: String?, userAgent: String?, ready: (String) -> Boolean): Hidden?
+    }
+
+    /** What a [PageReader] saw: the page's HTML, and the site's cookies after it (null when it had none to give). */
+    class Hidden(val html: String, val cookies: String?)
+
+    /** Set at start by the builds that have one (and [enabled]); never in the store builds. */
+    @Volatile var pageReader: PageReader? = null
+
+    /** The browser identity a read goes out with: the web session's [cookies] (null: none) and [userAgent]. */
+    class Session(val cookies: String?, val userAgent: String?)
+
+    /** One answer of the site as [get] read it: what the diagnostics say about a page that is not the list. */
+    class Fetched(val code: Int, val body: String, val cookiesSent: Boolean)
 
     /** One row of a chart list: a track (or, on the artists page, an artist in [title] with [artist] empty). */
     data class Row(val title: String, val artist: String, val url: String, val plays: Int = 0)
@@ -80,8 +113,38 @@ object LastFmWeb {
      * user, the site refused). One request.
      */
     suspend fun checkUser(env: Env, user: String): Boolean {
-        get(env, userPath(user, ""), user)
+        get(env, userPath(user, ""), user, Session(null, null))
         return true
+    }
+
+    /** The web session of [p]'s account, where it has one (a [LastFmProvider] signed in on the site). */
+    fun session(env: Env, p: MusicProvider): Session {
+        val lf = p as? LastFmProvider ?: return Session(null, null)
+        val cookies = lf.webCookies(env) ?: return Session(null, null)
+        return Session(cookies, lf.webUserAgent(env))
+    }
+
+    /**
+     * The browser identity of a signed-in request (reads, love/unlove, the keep-alive): the sign-in's
+     * User-Agent [sessionUa], else this device's browser engine's, else desktop Chrome's.
+     */
+    fun sessionUserAgent(sessionUa: String?): String = sessionUa?.takeIf { it.isNotBlank() } ?: engineUserAgent() ?: Http.DESKTOP_UA
+
+    private fun engineUserAgent(): String? = runCatching { browserUserAgent() }.getOrNull()?.takeIf { it.isNotBlank() }
+
+    /** The headers of a page read: a browser's where a browser identity is known, else the app's own. */
+    fun headers(s: Session): Map<String, String> {
+        val ua = if (s.cookies != null) sessionUserAgent(s.userAgent) else s.userAgent ?: engineUserAgent()
+        val h = LinkedHashMap<String, String>()
+        if (ua == null) {
+            h["User-Agent"] = ArtistMixSource.userAgent; h["Accept"] = "text/html"; h["Accept-Language"] = "en"
+        } else {
+            h["User-Agent"] = ua
+            h["Accept"] = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+            h["Accept-Language"] = "en-US,en;q=0.9"
+        }
+        s.cookies?.let { h["Cookie"] = it }
+        return h
     }
 
     private suspend fun tracks(env: Env, p: MusicProvider, what: String, path: String, user: String, limit: Int, distinct: Boolean = false): List<Track> {
@@ -92,19 +155,28 @@ object LastFmWeb {
     /** A track as the API gives it when it has no MusicBrainz id: its page is its id (the same in both). */
     private fun track(r: Row) = Track(id = r.url.ifEmpty { "${r.title}|${r.artist}" }, title = r.title, artists = listOfNotNull(r.artist.takeIf { it.isNotEmpty() }))
 
-    /** Every row of a list, page after page (gently), up to [limit] rows and [MAX_PAGES] pages; the counts go to the log. */
+    /**
+     * Every row of a list, page after page (gently), up to [limit] rows and [MAX_PAGES] pages; the
+     * counts go to the log. A page that is not the list is said ([diagnose]) and read once out of
+     * sight ([pageReader]) where there is one; once that worked, the list's next pages are read there too.
+     */
     private suspend fun rows(env: Env, p: MusicProvider, what: String, path: String, user: String, limit: Int): List<Row> {
         val out = ArrayList<Row>()
+        val s = session(env, p)
         var unreadable = 0
         var page = 1
         var last = 1
+        var hidden = false
         while (true) {
             if (page > 1) Http.pause(PAGE_GAP_MS)
             val sep = if ('?' in path) '&' else '?'
-            val html = get(env, if (page == 1) path else "$path${sep}page=$page", user)
-            val parsed = try { parse(html, user) } catch (_: NotAList) {
-                runCatching { env.log(p.id, "web: $what page $page is not the list (a browser check?): stopped") }
-                throw ProviderException(env.text("lastfm_web_unreadable"))
+            val pagePath = if (page == 1) path else "$path${sep}page=$page"
+            val parsed = if (hidden) readHidden(env, p, s, what, page, pagePath, user) else {
+                val f = get(env, pagePath, user, s, p)
+                try { parse(f.body, user) } catch (_: NotAList) {
+                    diagnose(env, p, what, page, f, user)
+                    readHidden(env, p, s, what, page, pagePath, user).also { hidden = true }
+                }
             }
             out += parsed.rows
             unreadable += parsed.unreadable
@@ -113,24 +185,70 @@ object LastFmWeb {
             page++
         }
         val kept = out.take(limit)
-        ConnectorLog.listed(env, p, "web $what ($page page(s))", kept.size, unreadable = unreadable)
+        ConnectorLog.listed(env, p, "web $what ($page page(s))" + if (hidden) " out of sight" else "", kept.size, unreadable = unreadable)
         return kept
     }
 
+    /** [pagePath] read by the [pageReader], or the plain stop where there is none or it is not the list there either. */
+    private suspend fun readHidden(env: Env, p: MusicProvider, s: Session, what: String, page: Int, pagePath: String, user: String): Page {
+        fun stop(why: String): Nothing {
+            runCatching { env.log(p.id, "web: $what page $page $why: stopped") }
+            throw ProviderException(env.text("lastfm_web_unreadable"))
+        }
+        val reader = pageReader?.takeIf { enabled } ?: stop("is not the list (a browser check?)")
+        runCatching { env.log(p.id, "web: $what page $page: read in a page out of sight instead") }
+        val h = try {
+            reader.read(SITE + pagePath, s.cookies, s.userAgent) { html -> runCatching { parse(html, user) }.isSuccess }
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+            stop("could not be read out of sight (${e.message ?: e.javaClass.simpleName})")
+        } ?: stop("could not be read out of sight")
+        if (s.cookies != null) h.cookies?.let { c -> (p as? LastFmProvider)?.keepCookies(env, LastFmWebSession.merge(s.cookies, setCookies(c))) }
+        return try { parse(h.html, user) } catch (_: NotAList) {
+            diagnose(env, p, "$what (out of sight)", page, Fetched(0, h.html, s.cookies != null), user)
+            stop("is not the list out of sight either")
+        }
+    }
+
+    /** A jar's `Cookie` header as Set-Cookie lines, to be folded into the stored ones by [LastFmWebSession.merge]. */
+    private fun setCookies(header: String): List<String> = LastFmWebSession.cookieHeader(header).split("; ").filter { '=' in it }
+
+    /**
+     * What a page that is not the list was, in the log: the HTTP code (0: read out of sight), its size,
+     * its title (the user's name in it written `<user>`), the check-page markers found, and whether
+     * the session's cookies went. Never a cookie's value.
+     */
+    fun diagnose(env: Env, p: MusicProvider, what: String, page: Int, f: Fetched, user: String) {
+        runCatching { env.log(p.id, "web: $what page $page is not the list: ${diagnostics(f, user)}") }
+    }
+
+    /** The words of [diagnose]. */
+    fun diagnostics(f: Fetched, user: String): String {
+        val title = TITLE.find(f.body)?.groupValues?.get(1)?.let(::text)?.trim().orEmpty()
+            .let { t -> user.trim().takeIf { it.isNotEmpty() }?.let { t.replace(it, "<user>", ignoreCase = true) } ?: t }.take(80)
+        val markers = challengeMarkers(f.body)
+        return (if (f.code > 0) "HTTP ${f.code}" else "out of sight") + ", ${f.body.length} chars, title \"$title\", " +
+            "check-page markers: ${markers.ifEmpty { listOf("none") }.joinToString()}, cookies sent: ${if (f.cookiesSent) "yes" else "no"}"
+    }
+
+    /** The marks of a browser check found in [html] (Last.fm's "Client Challenge", Cloudflare's `cf-` ones). */
+    fun challengeMarkers(html: String): List<String> = CHALLENGE.filter { html.contains(it, ignoreCase = true) }
+
     private fun userPath(user: String, rest: String) = "/user/${Http.enc(user.trim())}" + if (rest.isEmpty()) "" else "/$rest"
 
-    /** One page, or a [ProviderException] that says why not; never tried again by itself. */
-    private suspend fun get(env: Env, path: String, user: String): String {
-        val r = Http.send(
-            "GET", SITE + path,
-            mapOf("User-Agent" to ArtistMixSource.userAgent, "Accept" to "text/html", "Accept-Language" to "en"),
-            maxRateLimitRetries = 0, retryServerErrors = false,
-        )
+    /** One page, or a [ProviderException] that says why not; never tried again by itself. The session's renewed cookies are kept. */
+    private suspend fun get(env: Env, path: String, user: String, s: Session, p: MusicProvider? = null): Fetched {
+        val r = Http.send("GET", SITE + path, headers(s), maxRateLimitRetries = 0, retryServerErrors = false)
+        if (s.cookies != null && p is LastFmProvider) {
+            val renewed = r.headers.values("Set-Cookie")
+            if (renewed.isNotEmpty()) runCatching { p.keepCookies(env, LastFmWebSession.merge(s.cookies, renewed)) }
+        }
         return when {
-            r.ok -> r.body
+            r.ok -> Fetched(r.code, r.body, s.cookies != null)
+            // A browser check answered with a 403 (Cloudflare's way): a page that is not the list, not a refusal.
+            r.code == 403 && challengeMarkers(r.body).isNotEmpty() -> Fetched(r.code, r.body, s.cookies != null)
             r.code == 404 -> throw ProviderException(env.text("lastfm_web_no_user", user.trim()), code = 404)
             r.code == 429 || r.code == 403 -> {
-                runCatching { env.log(LastFmProvider.SERVICE, "web: the site answered ${r.code}: stopped") }
+                runCatching { env.log(LastFmProvider.SERVICE, "web: the site answered ${r.code}: stopped (${diagnostics(Fetched(r.code, r.body, s.cookies != null), user)})") }
                 throw ProviderException(env.text("lastfm_web_refused", r.code), code = r.code)
             }
             else -> throw ProviderException("Last.fm (web): HTTP ${r.code}", code = r.code)
@@ -149,6 +267,12 @@ object LastFmWeb {
     private val TAG = Regex("<[^>]+>")
     private val PAGE = Regex("""href="[^"]*[?&](?:amp;)?page=(\d+)""", RegexOption.IGNORE_CASE)
     private val TRACK_HREF = Regex("""^/music/([^/?#]+)/_/([^/?#]+)""")
+    private val TITLE = Regex("""<title\b[^>]*>(.*?)</title>""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+    private val A_TAG = Regex("""<a\b[^>]*>""", RegexOption.IGNORE_CASE)
+    /** The signed-in visitor's own links in the site's header and its menu: on every page, so never a sign of [user]'s profile. */
+    private val OWN_NAV = Regex("""class\s*=\s*["'][^"']*\b(?:auth-link|auth-dropdown[\w-]*|user-nav[\w-]*|masthead[\w-]*)|data-analytics-label\s*=\s*["']profile["']""", RegexOption.IGNORE_CASE)
+    /** Check pages: Last.fm's own ("Client Challenge", seen 9/12/2026) and Cloudflare's. */
+    private val CHALLENGE = listOf("Client Challenge", "challenge-platform", "cf-chl", "cf-browser-verification", "cf-turnstile", "cf_chl_opt", "Just a moment...")
 
     /**
      * The rows of a chart-list page (loved, library, top tracks, top artists). A row without a
@@ -158,8 +282,7 @@ object LastFmWeb {
      */
     fun parse(html: String, user: String): Page {
         if (!html.contains("chartlist", ignoreCase = true)) {
-            val profile = html.contains("/user/${Http.enc(user.trim())}", ignoreCase = true) || html.contains("/user/${user.trim()}", ignoreCase = true)
-            if (!profile || html.contains("Client Challenge", ignoreCase = true)) throw NotAList()
+            if (challengeMarkers(html).isNotEmpty() || !profile(html, user)) throw NotAList()
             return Page(emptyList(), 0, 1)
         }
         var bad = 0
@@ -169,6 +292,17 @@ object LastFmWeb {
         }.toList()
         val last = PAGE.findAll(html).mapNotNull { it.groupValues[1].toIntOrNull() }.maxOrNull() ?: 1
         return Page(rows, bad, last)
+    }
+
+    /**
+     * Plainly [user]'s profile page: a link to `/user/<name>` that is not the signed-in visitor's own
+     * link in the site's header (signed in, every page has that one), or the page's "no data" message.
+     */
+    private fun profile(html: String, user: String): Boolean {
+        val names = setOf(Http.enc(user.trim()), user.trim()).joinToString("|") { Regex.escape(it) }
+        val href = Regex("""href\s*=\s*["'](?:https://www\.last\.fm)?(?:/[a-z]{2}(?:-[a-z]{2})?)?/user/(?:$names)(?:[/?#][^"']*)?["']""", RegexOption.IGNORE_CASE)
+        return html.contains("no-data-message", ignoreCase = true) ||
+            A_TAG.findAll(html).any { m -> !OWN_NAV.containsMatchIn(m.value) && href.containsMatchIn(m.value) }
     }
 
     private fun row(tr: String): Row? {

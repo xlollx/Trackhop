@@ -1,0 +1,1 @@
+Trackhop 2.3.8. Last.fm：通过网站登录读取喜爱的曲目。从服务导出的播放列表包含每首曲目的链接（JSON、JSPF、XSPF、CSV）。

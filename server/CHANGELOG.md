@@ -5,6 +5,11 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.3.5
+
+- **Last.fm**: loved tracks and the other profile pages are read with the website session (its cookies and a browser User-Agent), and the log says what the site answered when a page is not the list (#134).
+- **Export**: a playlist exported from a service carries each track's link (Soundiiz JSON, JSPF, XSPF and a `track_url` column in CSV) (#150).
+
 ## 2.3.4
 
 - **Last.fm**: the answer "Pro Required" (a key without a Pro subscription) is recognised whatever its error code, so the public pages and the website session take over (#134).

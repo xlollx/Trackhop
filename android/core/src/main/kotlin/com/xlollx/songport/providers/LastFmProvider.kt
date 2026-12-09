@@ -126,7 +126,8 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
             runCatching { ctx.log(id, "signed in as another user: the last.fm web session of the earlier one is not kept") }
             return
         }
-        save(ctx, now.copy(extra = now.extra + (LastFmWebLove.COOKIES to cookies)))
+        val ua = before.extra[LastFmWebLove.USER_AGENT]?.let { LastFmWebLove.USER_AGENT to it }
+        save(ctx, now.copy(extra = now.extra + (LastFmWebLove.COOKIES to cookies) + listOfNotNull(ua)))
     }
 
     private fun sameUser(a: String, b: String) = a.isBlank() || a.trim().equals(b.trim(), ignoreCase = true)
@@ -159,12 +160,16 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
             try { return api() } catch (e: ProviderException) { if (e.code != REFUSED || cookies == null) throw e }
         } else if (cookies == null) throw refusal!!
         if (playlistId != MusicProvider.LIKED_ID) unsupported(ctx)
-        LastFmWebLove.send(ctx, creds(ctx).userName, cookies!!, tracks, love, onExpired = { forgetWebSession(ctx) }, onCookies = { keepCookies(ctx, it) })
+        LastFmWebLove.send(ctx, creds(ctx).userName, cookies!!, tracks, love, onExpired = { forgetWebSession(ctx) }, onCookies = { keepCookies(ctx, it) }, userAgent = webUserAgent(ctx))
     }
 
     /** The signed-in last.fm web session's cookies, where the unofficial way is allowed; null when none. */
     fun webCookies(ctx: Env): String? =
         if (!LastFmWeb.enabled) null else ctx.tokens.get(id)?.extra?.get(LastFmWebLove.COOKIES)?.takeIf { it.isNotBlank() }
+
+    /** The User-Agent the web session was signed in with (its browser's), where there is a session and it was kept; null otherwise. */
+    fun webUserAgent(ctx: Env): String? =
+        if (webCookies(ctx) == null) null else ctx.tokens.get(id)?.extra?.get(LastFmWebLove.USER_AGENT)?.takeIf { it.isNotBlank() }
 
     /** Loving is possible with the API session, or with the web session where it is allowed. */
     override fun canLove(ctx: Env) = super.canLove(ctx) || webCookies(ctx) != null
@@ -187,8 +192,10 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
      * there yet is made with the web session only (reads from the public pages, loves through the
      * site); one that is keeps its name, key session and the rest, and gets the session. Signed in on
      * the site as another user than the account's: refused, nothing saved. Returns the account's name.
+     * [userAgent]: the sign-in page's browser identity, kept with the session so that the pages are
+     * later asked as that browser asks them.
      */
-    fun signInWeb(ctx: Env, webUser: String?, cookies: String): String {
+    fun signInWeb(ctx: Env, webUser: String?, cookies: String, userAgent: String? = null): String {
         if (!LastFmWeb.enabled) unsupported(ctx)
         val c = LastFmWebSession.cookieHeader(cookies)
         if (!LastFmWebLove.signedIn(c)) throw ProviderException(ctx.text("lastfm_web_cookies_missing"))
@@ -198,7 +205,9 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
             ?: throw ProviderException(ctx.text("lastfm_web_signin_no_name"))
         if (web != null && !web.equals(name, ignoreCase = true)) throw ProviderException(ctx.text("lastfm_web_signin_other_user", web, name), code = OTHER_USER)
         val base = t ?: com.xlollx.songport.data.Tokens(accessToken = name, userName = name)
-        save(ctx, base.copy(userName = name, extra = base.extra - LastFmWebSession.ENDED + (LastFmWebLove.COOKIES to c)))
+        val ua = userAgent?.trim()?.takeIf { it.isNotEmpty() }
+        val extra = base.extra - LastFmWebSession.ENDED - LastFmWebLove.USER_AGENT + (LastFmWebLove.COOKIES to c)
+        save(ctx, base.copy(userName = name, extra = if (ua != null) extra + (LastFmWebLove.USER_AGENT to ua) else extra))
         runCatching { ctx.log(id, "signed in on the last.fm website: web session kept (${c.split("; ").size} cookies)") }
         return name
     }
@@ -216,7 +225,7 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
      * session ended ([LastFmWebSession.ENDED]: [ENDED_UNTOLD] until the keep-alive has told it once).
      */
     fun forgetWebSession(ctx: Env, told: Boolean = false) {
-        ctx.tokens.get(id)?.let { t -> save(ctx, t.copy(extra = t.extra - LastFmWebLove.COOKIES + (LastFmWebSession.ENDED to if (told) ENDED_TOLD else ENDED_UNTOLD))) }
+        ctx.tokens.get(id)?.let { t -> save(ctx, t.copy(extra = t.extra - LastFmWebLove.COOKIES - LastFmWebLove.USER_AGENT + (LastFmWebSession.ENDED to if (told) ENDED_TOLD else ENDED_UNTOLD))) }
     }
 
     /** The site ended the web session and no new one was given: "Sign in again" is offered, where the web way is allowed. */
@@ -239,7 +248,7 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
         }
         val cookies = webCookies(ctx) ?: return null
         val user = ctx.tokens.get(id)?.userName?.takeIf { it.isNotBlank() } ?: return null
-        return when (val p = try { LastFmWebLove.probe(user, cookies) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { return KeepAlive.failed(e) }) {
+        return when (val p = try { LastFmWebLove.probe(user, cookies, webUserAgent(ctx)) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { return KeepAlive.failed(e) }) {
             is LastFmWebLove.Probe.Alive -> { keepCookies(ctx, p.cookies); KeepAlive.RENEWED }
             LastFmWebLove.Probe.Ended -> {
                 runCatching { ctx.log(id, "keep-alive: the last.fm website ended the web session") }

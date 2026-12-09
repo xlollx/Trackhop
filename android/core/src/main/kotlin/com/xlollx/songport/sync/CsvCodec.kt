@@ -34,7 +34,12 @@ object CsvCodec {
     private const val GENRE_HEADER = "genre"
     private const val COMPOSER_HEADER = "composer"
 
-    fun encode(tracks: List<Track>): String = buildString {
+    /** Each track's page on its service (#150): only in an export given links, so stored files stay as they were. Read back as an unknown column. */
+    private const val LINK_HEADER = "track_url"
+
+    fun encode(tracks: List<Track>, link: (Track) -> String? = { null }): String = buildString {
+        val links = tracks.map { link(it)?.takeIf(String::isNotBlank) }
+        val linked = links.any { it != null }
         val shows = tracks.any { !it.feedUrl.isNullOrBlank() || !it.itunesId.isNullOrBlank() }
         val rated = tracks.any { it.rating > 0 || it.albumRating > 0 }
         val located = tracks.any { !it.path.isNullOrBlank() }
@@ -43,9 +48,10 @@ object CsvCodec {
         val genres = tracks.any { it.genre.isNotBlank() }
         val composers = tracks.any { it.composer.isNotBlank() }
         append((HEADER + (if (shows) PODCAST_HEADER else emptyList()) + (if (rated) RATING_HEADER else emptyList()) + (if (located) listOf(PATH_HEADER) else emptyList()) + (if (derived) listOf(COMPUTED_HEADER) else emptyList()) +
-            (if (dated) listOf(YEAR_HEADER) else emptyList()) + (if (genres) listOf(GENRE_HEADER) else emptyList()) + (if (composers) listOf(COMPOSER_HEADER) else emptyList())).joinToString(",")).append("\r\n")
+            (if (dated) listOf(YEAR_HEADER) else emptyList()) + (if (genres) listOf(GENRE_HEADER) else emptyList()) + (if (composers) listOf(COMPOSER_HEADER) else emptyList()) +
+            (if (linked) listOf(LINK_HEADER) else emptyList())).joinToString(",")).append("\r\n")
         fun stars(n: Int) = if (n > 0) n.toString() else ""
-        for (t in tracks) {
+        for ((i, t) in tracks.withIndex()) {
             var cells = listOf(t.title, t.artistLine, t.album, if (t.durationMs > 0) t.durationMs.toString() else "", t.isrc ?: "")
             if (shows) cells = cells + listOf(t.feedUrl.orEmpty(), t.itunesId.orEmpty())
             if (rated) cells = cells + listOf(stars(t.rating), stars(t.albumRating))
@@ -54,6 +60,7 @@ object CsvCodec {
             if (dated) cells = cells + (if (t.year > 0) t.year.toString() else "")
             if (genres) cells = cells + t.genre
             if (composers) cells = cells + t.composer
+            if (linked) cells = cells + links[i].orEmpty()
             append(cells.joinToString(",") { quote(it) }).append("\r\n")
         }
     }
