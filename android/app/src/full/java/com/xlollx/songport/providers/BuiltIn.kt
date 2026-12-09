@@ -36,6 +36,7 @@ object BuiltIn {
         // Last.fm's pages asked as this phone's browser engine asks (#238) and, when the site answers a browser check, read once in a WebView out of sight.
         LastFmWeb.browserUserAgent = { com.xlollx.songport.ui.LastFmHiddenPage.userAgent(app) }
         LastFmWeb.pageReader = com.xlollx.songport.ui.LastFmHiddenPage.reader(app)
+        LastFmWeb.pageWriter = com.xlollx.songport.ui.LastFmHiddenPage.writer(app)
         AmazonCaptureActivity.forgetOld(app)
     }
 
