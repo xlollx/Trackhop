@@ -1,5 +1,14 @@
 [
  {
+  "id": "server-v2.3.1",
+  "kind": "server",
+  "version": "2.3.1",
+  "date": "2026-12-09",
+  "notes": {
+   "en": "- **New sync**: File playlists are always offered as a source, also from \"Send to a service\", even when File was never added to the services (#138, thanks @carvalho-jefferson for the report).\n- **Telegram notifications**: an optional topic id sends them to a topic of a group with topics; \"Find my chat id\" lists the topics too (#136/#137, thanks @Doggo785).\n- **Amazon Music** (web): reading playlists, the playlist list, search and adding songs work again after Amazon changed its web player."
+  }
+ },
+ {
   "id": "v2.3.3",
   "kind": "app",
   "version": "2.3.3",
