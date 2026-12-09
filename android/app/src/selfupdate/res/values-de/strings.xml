@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The self-update of the full (GitHub) build only. -->
 <resources>
-    <string name="self_update_install">Update installieren</string>
-    <string name="self_update_working">Update wird geladen und geprüft …</string>
     <string name="self_update_permission">Beim ersten Mal fragt Android, ob Trackhop Apps installieren darf: Schalte „Dieser Quelle vertrauen“ ein und komm dann hierher zurück. Trackhop installiert nur seine eigenen Updates, nachdem es geprüft hat, dass sie die GitHub-Version sind und seine Signatur tragen.</string>
     <string name="self_update_allow">Einstellung öffnen</string>
     <string name="self_update_failed">Das Update konnte nicht geladen oder installiert werden. Versuch es später noch einmal oder hol es dir von der Release-Seite.</string>
     <string name="self_update_refused">Nicht installiert: Die geladene Datei passt nicht zur Version oder ist nicht wie dieses Trackhop signiert. Es wurde nichts geändert.</string>
     <string name="self_update_page">Release-Seite</string>
     <string name="settings_update_auto">Updates selbst installieren</string>
-    <string name="settings_update_auto_summary">Aus, bis du es einschaltest. Installiert eine neue Version, sobald sie 3 Tage alt ist, im WLAN während des Ladens, wenn Trackhop geschlossen ist und nie während einer Synchronisierung. Das erste Update installierst du mit „Installieren“.</string>
+    <string name="settings_update_auto_summary">Aus, bis du es einschaltest. Installiert eine neue Version, sobald sie 3 Tage alt ist, im WLAN während des Ladens, wenn Trackhop geschlossen ist und nie während einer Synchronisierung. Das erste Update installierst du mit „Aktualisieren“.</string>
     <string name="self_update_rotated">Diese Version ist mit einem neuen Trackhop-Schlüssel signiert und wird deshalb nicht von hier installiert: Installiere sie einmal von der Release-Seite.</string>
     <string name="self_update_metered">Du nutzt mobile Daten: Der Download hat etwa %1$d MB.</string>
+    <string name="self_update_downloading">Wird geladen …</string>
+    <string name="self_update_downloading_pct">Wird geladen … %1$d %%</string>
+    <string name="self_update_checking">Wird geprüft …</string>
+    <string name="self_update_installing">Installer wird geöffnet …</string>
+    <string name="self_update_checked">Geprüft: SHA-256 und Signatur</string>
+    <string name="self_update_try_again">Erneut versuchen</string>
 </resources>
