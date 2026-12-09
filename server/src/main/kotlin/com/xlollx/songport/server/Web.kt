@@ -773,7 +773,7 @@ $removals"""
                     val result = runCatching {
                         runBlocking {
                             if (provider.loginForm.needsUrl && provider.offersSecondAddress)
-                                provider.loginWithAddresses(env, r.form["url"].orEmpty(), r.form["url2"], r.form["user"].orEmpty(), r.form["secret"].orEmpty(), apiKey = if (byKey) r.form["apiKey"].orEmpty() else null)
+                                provider.loginWithAddresses(env, r.form["url"].orEmpty(), r.form["url2"], r.form["user"].orEmpty(), r.form["secret"].orEmpty(), apiKey = if (byKey) r.form["apiKey"].orEmpty() else null, headers = r.form["headers"])
                             else if (byKey) provider.loginWithApiKey(env, r.form["url"].orEmpty(), r.form["apiKey"].orEmpty())
                             else provider.login(env, r.form["url"].orEmpty(), r.form["user"].orEmpty(), r.form["secret"].orEmpty())
                         }
@@ -849,6 +849,15 @@ $removals"""
                 val c = provider as? CredentialsProvider
                 if (c == null || !c.offersSecondAddress || !c.isConnected(env)) return redirect(r.ex, "$back?err=${q("Only a connected personal server has a second address.")}")
                 c.setAwayAddress(env, r.form["url2"])
+                redirect(r.ex, "$back?ok=${q("Saved.")}")
+            }
+            // A server behind an authenticating proxy: its extra headers replaced, or taken away (#135).
+            "headers" -> {
+                val c = provider as? CredentialsProvider
+                if (c == null || !c.offersExtraHeaders || !c.isConnected(env)) return redirect(r.ex, "$back?err=${q("Only a connected personal server has extra headers.")}")
+                runCatching { c.setExtraHeaders(env, if (r.form["remove"] == "1") null else r.form["headers"]) }
+                    .exceptionOrNull()?.let { return redirect(r.ex, "$back?err=${q(it.message ?: it.javaClass.simpleName)}") }
+                env.log("auth", "${c.id}: extra headers ${if (c.extraHeaders(env) == null) "taken away" else "set"}")
                 redirect(r.ex, "$back?ok=${q("Saved.")}")
             }
             // A personal server's two addresses tried one after the other: what each did.
@@ -1015,6 +1024,7 @@ $removals"""
                         Html.postButton("/connectors/${q(p.id)}/disconnect", "Disconnect", "secondary") + "</div></div>" + quotaCard(p),
                 )
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersSecondAddress) body.append(addressCard(p))
+                if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersExtraHeaders) body.append(headersCard(p))
             }
             p is CookieConnector -> body.append(cookieForm(p))
             p is CredentialsProvider -> {
@@ -1029,6 +1039,7 @@ $removals"""
                 if (f.needsSecret) body.append(
                     """<label>${h(env.text(f.secretLabelName))}</label><input type="password" name="secret" autocomplete="new-password"${if (f.secretOptional) "" else " required"}>""",
                 )
+                if (f.needsUrl) body.append(headersField(p))
                 body.append("""<p><button>${h(env.text("login_submit"))}</button></p></form>""")
                 if (p is PlexProvider) body.append("</details>")
                 // Jellyfin without a password (single sign-on): a code approved from a device already signed in.

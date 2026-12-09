@@ -939,6 +939,22 @@ class ApiCallsTest {
         }
     }
 
+    /** #135: a personal server's extra headers through the API: the answer names them, never shows their values. */
+    @Test fun extraHeadersThroughTheApi() {
+        try {
+            env.tokens.set("subsonic", com.xlollx.songport.data.Tokens(accessToken = "pw", userName = "me", extra = mapOf("url" to "http://127.0.0.1:1")))
+            val set = call("PUT", "services/subsonic/headers", """{"headers": "CF-Access-Client-Id: a.access\nCF-Access-Client-Secret: never-shown-9"}""")
+            assertEquals(set.text, 200, set.code)
+            assertEquals("""["CF-Access-Client-Id","CF-Access-Client-Secret"]""", set.obj["extraHeaders"].toString())
+            assertFalse(call("GET", "services/subsonic").text.contains("never-shown-9"))
+            assertEquals(400, call("PUT", "services/subsonic/headers", """{"headers": "Host: x"}""").code)
+            assertEquals("[]", call("PUT", "services/subsonic/headers", """{"headers": null}""").obj["extraHeaders"].toString())
+            assertEquals(400, call("PUT", "services/csv/headers", """{"headers": "X-A: 1"}""").code)
+        } finally {
+            com.xlollx.songport.net.ServerHeaders.reset()
+        }
+    }
+
     @Test fun plexCallsNeedAConnectedPlex() {
         assertEquals(404, call("GET", "plex/plex/home-users").code)
     }

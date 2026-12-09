@@ -288,6 +288,16 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             env.log("auth", "${p.id}: second address ${if (p.awayAddress(env) == null) "taken away" else "set"} through the API")
             json(200, serviceJson(p))
         }
+        // A server behind an authenticating proxy (#135): {"headers": "Name: value\nName: value"}, or null / "" to take them away.
+        // The answer names the headers, never their values.
+        rest.size == 3 && rest[0] == "services" && rest[2] == "headers" && (method == "PUT" || method == "PATCH") -> {
+            val p = (connected(rest[1], error) ?: return true) as? com.xlollx.songport.providers.CredentialsProvider
+            if (p == null || !p.offersExtraHeaders) return true.also { error(400, "Only a personal server reached at an address has extra headers.") }
+            val b = body() ?: return true.also { badJson() }
+            runCatching { p.setExtraHeaders(env, b.text("headers")) }.exceptionOrNull()?.let { return true.also { _ -> error(400, it.message ?: it.javaClass.simpleName) } }
+            env.log("auth", "${p.id}: extra headers ${if (p.extraHeaders(env) == null) "taken away" else "set"} through the API")
+            json(200, serviceJson(p))
+        }
         rest.size == 3 && rest[0] == "services" && rest[2] == "search" && method == "GET" -> {
             val p = connected(rest[1], error) ?: return true
             val q = query["q"]?.trim().orEmpty().ifEmpty { return true.also { error(400, "Say what to look for: ?q=Artist - Title (or a link).") } }
@@ -454,6 +464,10 @@ internal fun Web.serviceJson(p: MusicProvider) = buildJsonObject {
     if (p is com.xlollx.songport.providers.CredentialsProvider && p.offersSecondAddress && p.isConnected(env)) {
         put("awayAddress", p.awayAddress(env)?.let { JsonPrimitive(it) } ?: JsonNull)
         put("addressInUse", p.addressInUse(env)?.let { JsonPrimitive(it) } ?: JsonNull)
+    }
+    // Its extra headers (#135): the names only, the values stay with its sign-in.
+    if (p is com.xlollx.songport.providers.CredentialsProvider && p.offersExtraHeaders && p.isConnected(env)) {
+        put("extraHeaders", JsonArray(p.extraHeaderNames(env).map { JsonPrimitive(it) }))
     }
 }
 

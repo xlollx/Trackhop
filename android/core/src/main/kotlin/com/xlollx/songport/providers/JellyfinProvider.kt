@@ -41,6 +41,10 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
     // A Jellyfin user may have no password (the server allows it, as its public demo does): may stay empty.
     override val loginForm = LoginForm(needsUrl = true, needsUser = true, needsSecret = true, hintName = "login_hint_jellyfin", secretOptional = true)
 
+    // Behind an authenticating proxy (#135): any header but the ones its sign-in travels in.
+    override val offersExtraHeaders: Boolean get() = true
+    override val ownHeaders: Set<String> get() = setOf("Authorization", "X-Emby-Authorization", "X-Emby-Token", "X-MediaBrowser-Token")
+
     // Client stays "Songport" after the rename to Trackhop: an identifier, not a name the user reads.
     private fun authHeader(token: String?, device: String) =
         "MediaBrowser Client=\"Songport\", Device=\"Android\", DeviceId=\"$device\", Version=\"1.0\"" +
@@ -85,6 +89,7 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
             headers(null, device),
             Http.jsonBody(jsonObj("Username" to user.trim(), "Pw" to secret).toString()),
         )
+        checkProxy(ctx, resp)
         if (!resp.ok) throw ProviderException("$displayName: login failed (HTTP ${resp.code})")
         val j = parseJson(resp.body)
         val token = j["AccessToken"].str ?: throw ProviderException("$displayName: no token")
@@ -99,31 +104,39 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
     open val supportsQuickConnect: Boolean get() = true
 
     /** [device]: the DeviceId the code was asked with, which its sign-in keeps (Jellyfin ties the two). */
-    class QuickConnect(val base: String, val secret: String, val code: String, val device: String = "")
+    class QuickConnect(val base: String, val secret: String, val code: String, val device: String = "", val headers: String? = null)
 
-    /** Asks the server for a code to approve. Throws with a clear message when Quick Connect is off. */
-    suspend fun quickConnectStart(ctx: Env, url: String): QuickConnect {
+    /**
+     * Asks the server for a code to approve. Throws with a clear message when Quick Connect is off.
+     * [extraHeaders]: those of the form (#135), sent from the first request and kept with the sign-in; null keeps the account's.
+     */
+    suspend fun quickConnectStart(ctx: Env, url: String, extraHeaders: String? = null): QuickConnect {
         val base = normalizeUrl(url)
         val root = apiRoot(base)
         val device = newDeviceId(ctx)
+        useHeaders(ctx, base, null, extraHeaders)
         val enabled = Http.send("GET", "$root/QuickConnect/Enabled", headers(null, device))
+        checkProxy(ctx, enabled)
         if (enabled.ok && enabled.body.trim().equals("false", ignoreCase = true)) throw ProviderException(ctx.text("jellyfin_qc_off"))
         // POST since Jellyfin 10.9; 10.8 answered GET.
         var resp = Http.send("POST", "$root/QuickConnect/Initiate", headers(null, device))
         if (resp.code == 404 || resp.code == 405) resp = Http.send("GET", "$root/QuickConnect/Initiate", headers(null, device))
+        checkProxy(ctx, resp)
         if (resp.code == 401 || resp.code == 403 || resp.code == 404) throw ProviderException(ctx.text("jellyfin_qc_off"))
         if (!resp.ok) throw ProviderException("$displayName: Quick Connect failed (HTTP ${resp.code})")
         val j = parseJson(resp.body)
         val secret = j["Secret"].str ?: throw ProviderException("$displayName: Quick Connect failed (no secret)")
         val code = j["Code"].str ?: throw ProviderException("$displayName: Quick Connect failed (no code)")
-        return QuickConnect(base, secret, code, device)
+        return QuickConnect(base, secret, code, device, extraHeaders)
     }
 
     /** True once the code is approved and the sign-in saved; false while the server still waits. */
     suspend fun quickConnectPoll(ctx: Env, qc: QuickConnect): Boolean {
         val root = apiRoot(qc.base)
         val device = qc.device.ifEmpty { newDeviceId(ctx) }
+        useHeaders(ctx, qc.base, null, qc.headers)
         val r = Http.send("GET", "$root/QuickConnect/Connect?Secret=${Http.enc(qc.secret)}", headers(null, device))
+        checkProxy(ctx, r)
         if (r.code == 404) throw ProviderException(ctx.text("jellyfin_qc_expired"))
         if (!r.ok) throw ProviderException("$displayName: Quick Connect failed (HTTP ${r.code})")
         if (parseJson(r.body)["Authenticated"].bool != true) return false
@@ -135,6 +148,7 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         val j = parseJson(a.body)
         val token = j["AccessToken"].str ?: throw ProviderException("$displayName: no token")
         save(ctx, Tokens(accessToken = token, userId = j["User"]["Id"].str ?: "", userName = j["User"]["Name"].str ?: "", extra = mapOf("url" to qc.base, DEVICE to device)))
+        if (qc.headers != null) setExtraHeaders(ctx, qc.headers)
         return true
     }
 
@@ -145,6 +159,7 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
             headers(t.accessToken, deviceOf(t)),
             body?.let { Http.jsonBody(it.toString()) },
         )
+        checkProxy(ctx, resp)
         if (resp.code == 401) throw signInRefused()
         if (!resp.ok) throw ProviderException("$displayName API ${resp.code}: ${resp.body.take(200)}", code = resp.code)
         return parseJson(resp.body)

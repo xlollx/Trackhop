@@ -186,7 +186,9 @@ object Diagnostics {
             .plus(runCatching { com.xlollx.songport.notify.Notify.channels(env).flatMap { it.addresses() } }.getOrDefault(emptyList()))
             // Coordinate with my server: its address, and its API token should an answer ever echo it.
             .plus(runCatching { com.xlollx.songport.sync.ServerLocks.config(env)?.let { listOfNotNull(it.address, it.token, it.away) } }.getOrNull().orEmpty())
-        return com.xlollx.songport.data.Redact.text(sb.toString(), servers)
+        // The extra headers of the servers behind a proxy (#135): their values, wherever an answer echoed them.
+        val secrets = Providers.all().flatMap { p -> runCatching { com.xlollx.songport.providers.CredentialsProvider.headerValuesOf(env.tokens.get(p.id)?.extra) }.getOrDefault(emptyList()) }
+        return com.xlollx.songport.data.Redact.text(sb.toString(), servers, secrets)
     }
 
     /**

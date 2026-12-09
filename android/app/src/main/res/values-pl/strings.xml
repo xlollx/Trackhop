@@ -4017,6 +4017,11 @@
     <string name="apple_removal_check_description">Utworzona jednorazowo przez Trackhop, aby sprawdzić, czy może usuwać utwory z twoich playlist Apple Music. Możesz ją usunąć.</string>
     <string name="login_url_away">Adres poza domem (opcjonalnie)</string>
     <string name="login_url_away_hint">Używany, gdy pierwszy nie odpowiada, na przykład na danych komórkowych. W Wi-Fi najpierw próbowany jest pierwszy; zapamiętywany jest ostatni działający.</string>
+    <string name="login_headers">Dodatkowe nagłówki HTTP (opcjonalnie)</string>
+    <string name="login_headers_hint">Dla serwera za proxy uwierzytelniającym (Pangolin, Cloudflare Access, Authelia, Authentik, basic auth…): jeden nagłówek w wierszu, jako Nazwa: wartość. Wysyłane z każdym żądaniem do tego serwera i przechowywane, zaszyfrowane, razem z jego logowaniem.</string>
+    <string name="login_headers_invalid">Dodatkowe nagłówki, wiersz %1$d: zapisz go jako Nazwa: wartość, z samymi literami, cyframi i - w nazwie i bez łamania wiersza ani znaków specjalnych w wartości.</string>
+    <string name="login_headers_reserved">Dodatkowe nagłówki, wiersz %1$d: %2$s to nagłówek, którym Trackhop się loguje, nie można go zastąpić.</string>
+    <string name="error_proxy_refused">%1$s: proxy przed serwerem odrzuciło żądanie: sprawdź dodatkowe nagłówki.</string>
     <string name="account_via_home">Teraz przez: %1$s (dom)</string>
     <string name="account_via_away">Teraz przez: %1$s (poza domem)</string>
     <string name="why_not_matched_q">Dlaczego nie dopasowano?</string>
