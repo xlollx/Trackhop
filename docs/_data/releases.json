@@ -1,5 +1,25 @@
 [
  {
+  "id": "v2.3.9",
+  "kind": "app",
+  "version": "2.3.9",
+  "date": "2026-12-09",
+  "notes": {
+   "en": "Trackhop 2.3.9. Last.fm: without a Pro key, songs are found through the website, so syncing to your loved tracks works again.",
+   "it": "Trackhop 2.3.9. Last.fm: senza una chiave Pro i brani si cercano tramite il sito, così la sync verso i tuoi brani preferiti torna a funzionare.",
+   "es": "Trackhop 2.3.9. Last.fm: sin una clave Pro, las canciones se buscan en la web, así que la sincronización con tus favoritas vuelve a funcionar.",
+   "pt": "Trackhop 2.3.9. Last.fm: sem uma chave Pro, as faixas são buscadas pelo site, então a sincronização com suas favoritas volta a funcionar.",
+   "fr": "Trackhop 2.3.9. Last.fm : sans clé Pro, les titres sont cherchés via le site, la synchronisation vers tes titres favoris fonctionne à nouveau.",
+   "de": "Trackhop 2.3.9. Last.fm: Ohne Pro-Schlüssel werden Titel über die Website gesucht, sodass die Synchronisierung zu deinen Lieblingstiteln wieder funktioniert.",
+   "pl": "Trackhop 2.3.9. Last.fm: bez klucza Pro utwory są wyszukiwane przez stronę, więc synchronizacja z ulubionymi znów działa.",
+   "ru": "Trackhop 2.3.9. Last.fm: без ключа Pro треки ищутся через сайт, поэтому синхронизация с любимыми треками снова работает.",
+   "tr": "Trackhop 2.3.9. Last.fm: Pro anahtarı olmadan parçalar web sitesinden aranır, böylece sevilen parçalarına eşitleme yeniden çalışır.",
+   "ja": "Trackhop 2.3.9. Last.fm：Proキーがなくてもウェブサイトで曲を検索するため、お気に入りへの同期が再び動作します。",
+   "ko": "Trackhop 2.3.9. Last.fm: Pro 키가 없어도 웹사이트에서 곡을 검색하므로 좋아하는 곡으로의 동기화가 다시 작동합니다.",
+   "zh": "Trackhop 2.3.9. Last.fm：没有 Pro 密钥时通过网站搜索曲目，同步到喜爱曲目的功能恢复正常。"
+  }
+ },
+ {
   "id": "v2.3.8",
   "kind": "app",
   "version": "2.3.8",
