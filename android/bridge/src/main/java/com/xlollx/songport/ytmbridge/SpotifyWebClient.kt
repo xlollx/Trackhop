@@ -429,6 +429,9 @@ class SpotifyWebClient(private val host: Host) {
 
     fun libraryPlaylists(): List<PlaylistDto> {
         val me = runCatching { profile().first }.getOrNull()
+        // A playlist of someone else that the user collaborates on can be written to (#120): the
+        // player says so per playlist (currentUserCapabilities.canEditItems), the rootlist marks it collaborative.
+        val collaborative by lazy { runCatching { collaborativeUris() }.getOrDefault(emptySet()) }
         val out = ArrayList<PlaylistDto>()
         var offset = 0
         while (true) {
@@ -446,7 +449,9 @@ class SpotifyWebClient(private val host: Host) {
                 val uri = d["uri"].str ?: it["item"]["_uri"].str ?: continue
                 if (!uri.startsWith("spotify:playlist:")) continue
                 val owner = d["ownerV2"]["data"]["username"].str ?: d["ownerV2"]["data"]["uri"].str?.substringAfterLast(':') ?: d["owner"]["username"].str
-                out += PlaylistDto(uri.substringAfterLast(':'), d["name"].str ?: "", -1, owned = me == null || owner == null || owner == me, image = imageOf(d))
+                val mine = me == null || owner == null || owner == me
+                val editable = mine || canEditItems(d) || uri in collaborative
+                out += PlaylistDto(uri.substringAfterLast(':'), d["name"].str ?: "", -1, owned = editable, image = imageOf(d))
             }
             val total = lib["totalCount"].long?.toInt() ?: 0
             offset += 50
@@ -500,7 +505,26 @@ class SpotifyWebClient(private val host: Host) {
         val p = j["data"]["playlistV2"]
         val me = runCatching { profile().first }.getOrNull()
         val owner = p["ownerV2"]["data"]["username"].str ?: p["ownerV2"]["data"]["uri"].str?.substringAfterLast(':')
-        return PlaylistDto(id, p["name"].str ?: id, p["content"]["totalCount"].long?.toInt() ?: -1, owned = me != null && owner == me, description = p["description"].str ?: "", image = imageOf(p))
+        val editable = (me != null && owner == me) || canEditItems(p)
+        return PlaylistDto(id, p["name"].str ?: id, p["content"]["totalCount"].long?.toInt() ?: -1, owned = editable, description = p["description"].str ?: "", image = imageOf(p))
+    }
+
+    /** What the player says the signed-in user may do with a playlist: add and remove its songs. */
+    private fun canEditItems(d: JsonElement?): Boolean = d["currentUserCapabilities"]["canEditItems"].str == "true"
+
+    /**
+     * The playlists of the user's library marked collaborative, from the rootlist (its attributes,
+     * in the order of its items): a collaborator may change them though someone else owns them.
+     */
+    private fun collaborativeUris(): Set<String> {
+        val root = spclientGet("/playlist/v2/user/${username()}/rootlist?decorate=attributes")
+        val items = root["contents"]["items"].arr
+        val metas = root["contents"]["metaItems"].arr
+        return items.indices.mapNotNull { i ->
+            items[i]["uri"].str?.takeIf {
+                metas.getOrNull(i)["attributes"]["collaborative"].str == "true" || items[i]["attributes"]["collaborative"].str == "true"
+            }
+        }.toSet()
     }
 
     /** A playlist's picture as the player lists it: `images.items[].sources[]` (its own, or Spotify's mosaic). */

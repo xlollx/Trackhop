@@ -443,6 +443,19 @@ class SpotifyWebClientContractTest {
 
     private fun coverFixture(name: String) = javaClass.getResource("/covers/$name")!!.readText()
 
+    /** #120: a playlist someone else owns is a destination when the user collaborates on it, not otherwise. */
+    @Test fun collaborativePlaylistsOfOthersAreWritable() {
+        fun item(id: String, owner: String, canEdit: Boolean?) = """{"item":{"_uri":"spotify:playlist:$id","data":{"__typename":"Playlist","uri":"spotify:playlist:$id","name":"$id",
+            "ownerV2":{"data":{"username":"$owner"}}${canEdit?.let { ""","currentUserCapabilities":{"canEditItems":$it}""" } ?: ""}}}}"""
+        answer("""{"data":{"me":{"libraryV3":{"totalCount":4,"items":[${item("Own", "spuser", null)},${item("Invited", "friend", true)},
+            ${item("Shared", "friend", null)},${item("Followed", "friend", false)}]}}}}""")
+        // The rootlist marks "Shared" collaborative (the player did not say for it).
+        answer("""{"revision":"r","contents":{"items":[{"uri":"spotify:playlist:Shared","attributes":{}},{"uri":"spotify:playlist:Followed","attributes":{}}],
+            "metaItems":[{"attributes":{"collaborative":true}},{"attributes":{}}]}}""")
+        val owned = web.libraryPlaylists().associate { it.id to it.owned }
+        assertEquals(mapOf("Own" to true, "Invited" to true, "Shared" to true, "Followed" to false), owned)
+    }
+
     @Test fun libraryPlaylistsCarryTheirPicture() {
         answer(coverFixture("spotify-library-v3.json"))
         val lists = web.libraryPlaylists()
