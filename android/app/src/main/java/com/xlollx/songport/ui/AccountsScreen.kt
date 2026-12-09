@@ -624,6 +624,8 @@ private fun ProviderCard(
                     }
                 }
             }
+            // Last.fm (#134): its last.fm website session, signed in, ended ("Sign in again") or offered, where the build has it.
+            if (p is com.xlollx.songport.providers.LastFmProvider && connected) LastFmWebSection(p, onChanged, onMessage)
             // A server with two addresses (2.2): the one that answered last (nothing until one has).
             val via = remember(p.id) { (p as? com.xlollx.songport.providers.CredentialsProvider)?.takeIf { connected }?.let { c -> runCatching { c.awayAddress(ctx.env)?.let { away -> c.addressAnswered(ctx.env)?.let { it to (it == away) } } }.getOrNull() } }
             via?.let { (address, isAway) ->

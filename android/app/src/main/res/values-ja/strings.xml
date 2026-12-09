@@ -111,6 +111,16 @@
     <string name="lastfm_web_cookies_title">API キーなしでラブする</string>
     <string name="lastfm_web_cookies_desc">非公式: Trackhop は last.fm のウェブサイトと同じ方法で、ログイン中のウェブセッションを使って曲をラブ／ラブ解除します。ブラウザで last.fm にログインし、Cookie（sessionid と csrftoken を含むこと）をコピーしてここに貼り付けてください。ほかの秘密情報と一緒に保存され、ログには書かれません。</string>
     <string name="lastfm_web_cookies_missing">この Cookie にはログイン済みの last.fm セッションがありません。sessionid と csrftoken が必要です。</string>
+    <string name="lastfm_web_signin">last.fm にサインイン（ウェブサイト）</string>
+    <string name="lastfm_web_signin_desc">API キーがない場合は last.fm のウェブサイトでサインイン：Trackhop がプロフィールを読み、サイトと同じ方法で曲を「ラブ」します（非公式）。</string>
+    <string name="lastfm_web_signin_hint">last.fm のページでサインインしてください。Trackhop はパスワードを見ません。API キーなしでラブするため、サイトのセッションだけを保存します。</string>
+    <string name="lastfm_web_signin_check">完了</string>
+    <string name="lastfm_web_signin_not_yet">まだ last.fm にサインインしていません。ページでサインインしてから「完了」をタップしてください。</string>
+    <string name="lastfm_web_signin_done">%1$s として last.fm にサインインしました。API キーなしでラブできます。</string>
+    <string name="lastfm_web_signin_no_name">サインインしましたが、last.fm のユーザー名を読み取れませんでした。ページでプロフィールを開いて「完了」をタップしてください。</string>
+    <string name="lastfm_web_signin_other_user">last.fm に %1$s としてサインインしましたが、このアカウントは %2$s です。%2$s としてサインインするか、アカウントを削除して追加し直してください。</string>
+    <string name="lastfm_web_session_on">last.fm ウェブサイトのセッション：サインイン済み。</string>
+    <string name="lastfm_web_session_ended">last.fm ウェブサイトのセッションが終了しました。API キーなしでラブするには再度サインインしてください。</string>
     <string name="lastfm_key_title">Last.fm の API キー</string>
     <string name="lastfm_key_body">曲を「Love」するには自分のキーが必要です。2026年12月1日以降、Last.fm の API キーは作成したアカウントが Last.fm Pro に加入している間だけ使えます。Pro アカウントで Last.fm にログインしてフォームに入力し（アプリ名は自由、例: Trackhop。他の欄は空欄で可）、API key と Shared secret をここにコピーしてください。</string>
     <string name="lastfm_key_create">Last.fm でキーを取得</string>

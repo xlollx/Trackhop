@@ -118,6 +118,11 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
     var lfKey by rememberSaveable { mutableStateOf(if (lastfm) com.xlollx.songport.ui.LastFmKey.savedKey(ctx) else "") }
     var lfSecret by com.xlollx.songport.ui.rememberUnsavedSecret("login-lastfm:" + provider.id) { if (lastfm) com.xlollx.songport.ui.LastFmKey.savedSecret(ctx) else "" }
     val askKey = keyMissing && secret.isNotBlank()
+    // Last.fm without an API key (#134, GitHub and F-Droid builds): last.fm's own sign-in page, whose session loves tracks.
+    val webSignIn = remember { if (lastfm) com.xlollx.songport.providers.BuiltIn.lastFmWebSignIn(ctx, provider.id) else null }
+    val webLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        if (r.resultCode == android.app.Activity.RESULT_OK) onDone(r.data?.getStringExtra("message") ?: ctx.getString(R.string.auth_done, provider.displayName))
+    }
     // OpenSubsonic: an API key in place of the user and password, when the user picks it.
     var apiKeyMode by rememberSaveable { mutableStateOf(false) }
     val byKey = form.offersApiKey && apiKeyMode
@@ -216,6 +221,12 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
             ) {
                 if (busy) { CircularProgressIndicator(Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.login_checking)) }
                 else Text(stringResource(R.string.login_submit))
+            }
+            if (webSignIn != null) {
+                androidx.compose.material3.OutlinedButton(enabled = !busy, onClick = { webLauncher.launch(webSignIn) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.lastfm_web_signin))
+                }
+                Text(stringResource(R.string.lastfm_web_signin_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (jellyfin != null) {
                 androidx.compose.material3.OutlinedButton(

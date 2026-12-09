@@ -111,6 +111,16 @@
     <string name="lastfm_web_cookies_title">Любимые треки без API-ключа</string>
     <string name="lastfm_web_cookies_desc">Неофициально: Trackhop отмечает и снимает отметки так же, как сайт last.fm, с вашей веб-сессией. Войдите на last.fm в браузере, скопируйте его cookie (нужны sessionid и csrftoken) и вставьте их сюда. Они хранятся вместе с другими секретами и никогда не пишутся в журнал.</string>
     <string name="lastfm_web_cookies_missing">В этих cookie нет активной сессии last.fm: нужны sessionid и csrftoken.</string>
+    <string name="lastfm_web_signin">Войти на last.fm (сайт)</string>
+    <string name="lastfm_web_signin_desc">Нет API-ключа? Войдите на сайте last.fm: Trackhop читает ваш профиль и отмечает любимые треки так же, как сайт (неофициально).</string>
+    <string name="lastfm_web_signin_hint">Войдите на странице last.fm. Trackhop никогда не видит ваш пароль: он хранит только сессию сайта, чтобы отмечать любимые треки без API-ключа.</string>
+    <string name="lastfm_web_signin_check">Готово</string>
+    <string name="lastfm_web_signin_not_yet">Вход на last.fm ещё не выполнен: войдите на странице и нажмите «Готово».</string>
+    <string name="lastfm_web_signin_done">Вход на last.fm как %1$s: любимые треки работают без API-ключа.</string>
+    <string name="lastfm_web_signin_no_name">Вход выполнен, но Trackhop не смог прочитать ваше имя пользователя last.fm: откройте свой профиль на странице и нажмите «Готово».</string>
+    <string name="lastfm_web_signin_other_user">Вы вошли на last.fm как %1$s, но этот аккаунт — %2$s. Войдите как %2$s или удалите аккаунт и добавьте его снова.</string>
+    <string name="lastfm_web_session_on">Сессия сайта last.fm: вход выполнен.</string>
+    <string name="lastfm_web_session_ended">Сессия сайта last.fm закончилась: войдите снова, чтобы отмечать любимые треки без API-ключа.</string>
     <string name="lastfm_key_title">Ваш API-ключ Last.fm</string>
     <string name="lastfm_key_body">Чтобы отмечать треки как любимые, нужен собственный ключ, а с 1 декабря 2026 года API-ключ Last.fm работает, только пока у создавшего его аккаунта есть подписка Last.fm Pro. Войдите на Last.fm с аккаунтом Pro, заполните форму (любое имя приложения, например Trackhop; остальные поля можно оставить пустыми) и скопируйте сюда API key и shared secret.</string>
     <string name="lastfm_key_create">Получить ключ на Last.fm</string>

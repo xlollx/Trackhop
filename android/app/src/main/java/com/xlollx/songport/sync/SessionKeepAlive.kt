@@ -78,7 +78,15 @@ object SessionKeepAlive {
         setOf("jellyfin", "emby", "plex", "subsonic", "koel", "funkwhale")
 
     /** The official accounts among [connectorIds] the keep-alive renews, once each, extra accounts too. */
-    fun officialPlan(connectorIds: List<String>): List<String> = connectorIds.distinct().filter { it.substringBefore('@') in OFFICIAL }
+    fun officialPlan(connectorIds: List<String>): List<String> = connectorIds.distinct().filter { it.substringBefore('@') in OFFICIAL || webLastFm(it) }
+
+    /**
+     * Last.fm's website session (#134), where the build has it (GitHub and F-Droid: [LastFmWeb.enabled]):
+     * one signed-in page twice a day, so it does not lapse unused and the cookies the site renews are
+     * kept; an account without a web session answers nothing to renew (no request).
+     */
+    private fun webLastFm(connectorId: String) =
+        com.xlollx.songport.providers.LastFmWeb.enabled && connectorId.substringBefore('@') == com.xlollx.songport.providers.LastFmProvider.SERVICE
 
     /** Between two accounts: one call at a time, never a burst. */
     const val PACE_MS = 3_000L

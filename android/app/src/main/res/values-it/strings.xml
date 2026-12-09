@@ -111,6 +111,16 @@
     <string name="lastfm_web_cookies_title">Segnare i preferiti senza API key</string>
     <string name="lastfm_web_cookies_desc">Non ufficiale: Trackhop segna e toglie i preferiti come fa il sito di last.fm, con la tua sessione web. Accedi a last.fm nel browser, copia i suoi cookie (devono esserci sessionid e csrftoken) e incollali qui. Sono conservati con gli altri segreti e mai scritti nel registro.</string>
     <string name="lastfm_web_cookies_missing">Questi cookie non contengono una sessione di last.fm: servono sessionid e csrftoken.</string>
+    <string name="lastfm_web_signin">Accedi su last.fm (sito)</string>
+    <string name="lastfm_web_signin_desc">Nessuna chiave API? Accedi sul sito di last.fm: Trackhop legge il tuo profilo e mette \"Mi piace\" ai brani come fa il sito (non ufficiale).</string>
+    <string name="lastfm_web_signin_hint">Accedi sulla pagina di last.fm. Trackhop non vede mai la tua password: tiene solo la sessione del sito, per i \"Mi piace\" senza chiave API.</string>
+    <string name="lastfm_web_signin_check">Fatto</string>
+    <string name="lastfm_web_signin_not_yet">Non hai ancora fatto l\'accesso su last.fm: accedi nella pagina, poi tocca Fatto.</string>
+    <string name="lastfm_web_signin_done">Accesso a last.fm come %1$s: i \"Mi piace\" funzionano senza chiave API.</string>
+    <string name="lastfm_web_signin_no_name">Accesso fatto, ma Trackhop non ha letto il tuo nome utente last.fm: apri il tuo profilo nella pagina e tocca Fatto.</string>
+    <string name="lastfm_web_signin_other_user">Hai fatto l\'accesso su last.fm come %1$s, ma questo account è %2$s. Accedi come %2$s, oppure rimuovi l\'account e aggiungilo di nuovo.</string>
+    <string name="lastfm_web_session_on">Sessione del sito last.fm: accesso fatto.</string>
+    <string name="lastfm_web_session_ended">La sessione del sito last.fm è finita: accedi di nuovo per i \"Mi piace\" senza chiave API.</string>
     <string name="lastfm_key_title">La tua chiave API di Last.fm</string>
     <string name="lastfm_key_body">Per segnare i brani come preferiti serve una tua chiave e, dal 1° dicembre 2026, una API key di Last.fm funziona solo se l\'account che l\'ha creata ha un abbonamento Last.fm Pro. Con un account Pro collegato a Last.fm, compila il modulo (nome dell\'app a piacere, es. Trackhop; gli altri campi possono restare vuoti), poi copia qui la API key e lo shared secret.</string>
     <string name="lastfm_key_create">Crea una chiave su Last.fm</string>

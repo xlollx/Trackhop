@@ -39,6 +39,13 @@ object BuiltIn {
         if (!BridgePlugin.installed(ctx)) null
         else ctx.getString(com.xlollx.songport.R.string.setlists_browse) to com.xlollx.songport.ui.SetlistPluginActivity.intent(ctx, artist, link)
 
+    /**
+     * No last.fm website sign-in here (#134): the store builds keep to the official API.
+     * TODO(#134): through the connector plugin, once it has a last.fm sign-in screen.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    fun lastFmWebSignIn(ctx: Context, connectorId: String): Intent? = null
+
     /** No built-in web connectors here, so no capture of a web player either. */
     fun captureIntent(ctx: Context, url: String): Intent? = null
 }

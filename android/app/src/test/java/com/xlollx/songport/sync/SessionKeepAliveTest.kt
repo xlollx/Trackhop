@@ -23,6 +23,21 @@ class SessionKeepAliveTest {
         assertFalse(SessionKeepAlive.wanted(emptyList()))
     }
 
+    /** #134: Last.fm's website session is kept alive where the build has it (GitHub, F-Droid), never in the store builds. */
+    @Test fun theLastFmWebSessionIsKeptAliveWhereAllowed() {
+        val was = com.xlollx.songport.providers.LastFmWeb.enabled
+        try {
+            com.xlollx.songport.providers.LastFmWeb.enabled = false
+            assertFalse(SessionKeepAlive.wanted(listOf("lastfm", "lastfm@2")))
+            assertTrue(SessionKeepAlive.officialPlan(listOf("lastfm")).isEmpty())
+            com.xlollx.songport.providers.LastFmWeb.enabled = true
+            assertTrue(SessionKeepAlive.wanted(listOf("lastfm")))
+            assertEquals(listOf("lastfm", "lastfm@2"), SessionKeepAlive.officialPlan(listOf("lastfm", "lastfm@2", "lastfm", "listenbrainz")))
+            // Through the official side (MusicProvider.keepAlive), not a connector plugin's method.
+            assertTrue(SessionKeepAlive.plan(listOf("lastfm")).isEmpty())
+        } finally { com.xlollx.songport.providers.LastFmWeb.enabled = was }
+    }
+
     @Test fun thePlanNamesEachConnectorItsMethodAndAccount() {
         val plan = SessionKeepAlive.plan(listOf("spotify", "soundcloud", "ytm", "ytm@2", "ytm"))
         assertEquals(listOf("soundcloud", "ytm", "ytm@2"), plan.map { it.connectorId })

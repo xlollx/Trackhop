@@ -111,6 +111,16 @@
     <string name="lastfm_web_cookies_title">API anahtarı olmadan favori ekle</string>
     <string name="lastfm_web_cookies_desc">Resmî değil: Trackhop, last.fm web sitesinin yaptığı gibi, oturum açılmış web oturumunla parçaları favorilere ekler ve çıkarır. Tarayıcında last.fm\'de oturum aç, çerezlerini kopyala (sessionid ve csrftoken olmalı) ve buraya yapıştır. Diğer gizli bilgilerle saklanır ve asla günlüğe yazılmaz.</string>
     <string name="lastfm_web_cookies_missing">Bu çerezlerde oturum açılmış bir last.fm oturumu yok: sessionid ve csrftoken gerekir.</string>
+    <string name="lastfm_web_signin">last.fm\'de oturum aç (web sitesi)</string>
+    <string name="lastfm_web_signin_desc">API anahtarınız yok mu? last.fm web sitesinde oturum açın: Trackhop profilinizi okur ve parçaları sitenin yaptığı gibi beğenir (resmî olmayan).</string>
+    <string name="lastfm_web_signin_hint">last.fm\'in kendi sayfasında oturum açın. Trackhop parolanızı asla görmez: API anahtarı olmadan beğenmek için yalnızca sitenin oturumunu saklar.</string>
+    <string name="lastfm_web_signin_check">Tamam</string>
+    <string name="lastfm_web_signin_not_yet">Henüz last.fm\'de oturum açılmadı: sayfada oturum açın, sonra Tamam\'a dokunun.</string>
+    <string name="lastfm_web_signin_done">last.fm\'de %1$s olarak oturum açıldı: beğeniler API anahtarı olmadan çalışır.</string>
+    <string name="lastfm_web_signin_no_name">Oturum açıldı ama Trackhop last.fm kullanıcı adınızı okuyamadı: sayfada profilinizi açın ve Tamam\'a dokunun.</string>
+    <string name="lastfm_web_signin_other_user">last.fm\'de %1$s olarak oturum açtınız ama bu hesap %2$s. %2$s olarak oturum açın ya da hesabı kaldırıp yeniden ekleyin.</string>
+    <string name="lastfm_web_session_on">last.fm web sitesi oturumu: açık.</string>
+    <string name="lastfm_web_session_ended">last.fm web sitesi oturumu sona erdi: API anahtarı olmadan beğenmek için yeniden oturum açın.</string>
     <string name="lastfm_key_title">Last.fm API anahtarın</string>
     <string name="lastfm_key_body">Parçaları favorilere eklemek için kendi anahtarın gerekir ve 1 Aralık 2026\'dan beri bir Last.fm API anahtarı yalnızca onu oluşturan hesabın Last.fm Pro aboneliği varken çalışır. Last.fm\'e Pro hesabınla giriş yap, formu doldur (uygulama adı serbest, ör. Trackhop; diğer alanlar boş kalabilir), sonra API key ve shared secret\'ı buraya kopyala.</string>
     <string name="lastfm_key_create">Last.fm\'den anahtar al</string>

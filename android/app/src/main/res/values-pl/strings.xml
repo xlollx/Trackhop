@@ -111,6 +111,16 @@
     <string name="lastfm_web_cookies_title">Ulubione bez klucza API</string>
     <string name="lastfm_web_cookies_desc">Nieoficjalnie: Trackhop oznacza i odznacza ulubione tak jak strona last.fm, Twoją zalogowaną sesją. Zaloguj się na last.fm w przeglądarce, skopiuj jej ciasteczka (muszą zawierać sessionid i csrftoken) i wklej je tutaj. Są przechowywane z innymi sekretami i nigdy nie trafiają do dziennika.</string>
     <string name="lastfm_web_cookies_missing">Te ciasteczka nie zawierają zalogowanej sesji last.fm: potrzebne są sessionid i csrftoken.</string>
+    <string name="lastfm_web_signin">Zaloguj się na last.fm (strona)</string>
+    <string name="lastfm_web_signin_desc">Brak klucza API? Zaloguj się na stronie last.fm: Trackhop czyta Twój profil i oznacza utwory jako ulubione tak jak strona (nieoficjalnie).</string>
+    <string name="lastfm_web_signin_hint">Zaloguj się na stronie last.fm. Trackhop nigdy nie widzi Twojego hasła: zachowuje tylko sesję strony, by oznaczać ulubione bez klucza API.</string>
+    <string name="lastfm_web_signin_check">Gotowe</string>
+    <string name="lastfm_web_signin_not_yet">Jeszcze nie zalogowano na last.fm: zaloguj się na stronie, a potem dotknij Gotowe.</string>
+    <string name="lastfm_web_signin_done">Zalogowano na last.fm jako %1$s: ulubione działają bez klucza API.</string>
+    <string name="lastfm_web_signin_no_name">Zalogowano, ale Trackhop nie odczytał Twojej nazwy użytkownika last.fm: otwórz swój profil na stronie i dotknij Gotowe.</string>
+    <string name="lastfm_web_signin_other_user">Zalogowano na last.fm jako %1$s, ale to konto to %2$s. Zaloguj się jako %2$s albo usuń konto i dodaj je ponownie.</string>
+    <string name="lastfm_web_session_on">Sesja strony last.fm: zalogowano.</string>
+    <string name="lastfm_web_session_ended">Sesja strony last.fm wygasła: zaloguj się ponownie, by oznaczać ulubione bez klucza API.</string>
     <string name="lastfm_key_title">Twój klucz API Last.fm</string>
     <string name="lastfm_key_body">Do oznaczania utworów jako ulubione potrzebny jest własny klucz, a od 1 grudnia 2026 klucz API Last.fm działa tylko wtedy, gdy konto, które go utworzyło, ma subskrypcję Last.fm Pro. Zalogowany na Last.fm kontem Pro wypełnij formularz (dowolna nazwa aplikacji, np. Trackhop; pozostałe pola mogą zostać puste), a potem skopiuj tutaj API key i shared secret.</string>
     <string name="lastfm_key_create">Zdobądź klucz na Last.fm</string>

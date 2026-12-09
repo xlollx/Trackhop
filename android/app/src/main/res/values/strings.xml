@@ -112,6 +112,16 @@
     <string name="lastfm_web_cookies_title">Love tracks without an API key</string>
     <string name="lastfm_web_cookies_desc">Unofficial: Trackhop loves and unloves tracks the way the last.fm website does, with your signed-in web session. Sign in at last.fm in your browser, copy its cookies (they must include sessionid and csrftoken) and paste them here. They are kept with the other secrets and never written to the log.</string>
     <string name="lastfm_web_cookies_missing">These cookies hold no signed-in last.fm session: sessionid and csrftoken are needed.</string>
+    <string name="lastfm_web_signin">Sign in on last.fm (website)</string>
+    <string name="lastfm_web_signin_desc">No API key? Sign in on the last.fm website: Trackhop reads your profile and loves tracks the way the site does (unofficial).</string>
+    <string name="lastfm_web_signin_hint">Sign in on last.fm\'s own page. Trackhop never sees your password: it keeps only the site\'s session, to love tracks without an API key.</string>
+    <string name="lastfm_web_signin_check">Done</string>
+    <string name="lastfm_web_signin_not_yet">Not signed in on last.fm yet: sign in on the page, then tap Done.</string>
+    <string name="lastfm_web_signin_done">Signed in on last.fm as %1$s: loving tracks works without an API key.</string>
+    <string name="lastfm_web_signin_no_name">Signed in, but Trackhop could not read your last.fm user name: open your profile on the page and tap Done.</string>
+    <string name="lastfm_web_signin_other_user">You signed in on last.fm as %1$s, but this account is %2$s. Sign in as %2$s, or remove the account and add it again.</string>
+    <string name="lastfm_web_session_on">last.fm website session: signed in.</string>
+    <string name="lastfm_web_session_ended">The last.fm website session ended: sign in again to love tracks without an API key.</string>
     <string name="lastfm_key_title">Your Last.fm API key</string>
     <string name="lastfm_key_body">Loving tracks needs a key of your own, and since 1 December 2026 a Last.fm API key only works while the account that created it has a Last.fm Pro subscription. Signed in to Last.fm with a Pro account, fill in the form (any app name, e.g. Trackhop; the other fields can stay empty), then copy the API key and the shared secret here.</string>
     <string name="lastfm_key_create">Get a key on Last.fm</string>

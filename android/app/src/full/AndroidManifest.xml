@@ -12,6 +12,13 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|navigation"
             android:theme="@style/Theme.Songport" />
+        <!-- "Sign in on last.fm (website)" (#134): last.fm's own sign-in page; its session lets the
+             Last.fm account love tracks without an API key. This build only (unofficial). -->
+        <activity
+            android:name=".ui.LastFmWebLoginActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|navigation"
+            android:theme="@style/Theme.Songport" />
         <!-- The :bridge module's setlist.fm screen is for the store builds, through the separate
              plugin app (where it is exported): this build has its own, above, and never exports it. -->
         <activity
