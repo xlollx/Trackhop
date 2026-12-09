@@ -5,6 +5,12 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.3.1
+
+- **New sync**: File playlists are always offered as a source, also from "Send to a service", even when File was never added to the services (#138, thanks @carvalho-jefferson for the report).
+- **Telegram notifications**: an optional topic id sends them to a topic of a group with topics; "Find my chat id" lists the topics too (#136/#137, thanks @Doggo785).
+- **Amazon Music** (web): reading playlists, the playlist list, search and adding songs work again after Amazon changed its web player.
+
 ## 2.3.0 — 2026-12-04
 
 - **Tunefind** (unofficial): the songs of a TV episode, season, film or game from its Tunefind link, with Tunefind's store links as exact matches where the destination is Spotify, Apple Music and the like; with your cookies (alpha), the songs you favourited and the new songs of titles you follow, read only.

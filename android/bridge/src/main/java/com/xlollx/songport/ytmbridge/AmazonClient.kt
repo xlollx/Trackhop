@@ -520,7 +520,7 @@ class AmazonClient(private val ctx: Context) {
         val errors = LinkedHashSet<String>()
         while (true) {
             val vars = jsonObj(
-                "id" to id, "firstLimit" to PAGE_SIZE, "isAuthenticated" to true, "includeCollaborators" to false,
+                "id" to id, "firstLimit" to PAGE_SIZE, "isAuthenticated" to true, "includeCollaborators" to false, "includePurchaseOptions" to false,
                 "afterCursor" to after,
             )
             val a = gql("playlistDetail", vars)
@@ -999,9 +999,10 @@ class AmazonClient(private val ctx: Context) {
         private val WITH_TEXT: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         /** Persisted queries of the web player (October 2026; the searches and saved albums November 2026), by operation name. */
         private val HASHES = mapOf(
-            "AddToPlaylistModalUserPlaylists" to "8a2d8eb88470373f0191fdac28083d74233a31c769cefb4c2da22ae8e9706cd9",
-            // The player's playlistDetail of 11/2026; October's is the fallback ([FALLBACK_HASHES]).
-            PLAYLIST_DETAIL to "ed7a9eb147b6e58f9e1f97ceff215ed64fc19524b8133cf0e29f621d7901d7a5",
+            // The player's of 12/2026; November's is the fallback ([FALLBACK_HASHES]).
+            "AddToPlaylistModalUserPlaylists" to "0e2a6199c191c78f740f1ccfe3586ac4ad2fc464b9d74f18f2d33b76d0150c28",
+            // The player's playlistDetail of 12/2026 (capture of 07/12); November's is the fallback ([FALLBACK_HASHES]).
+            PLAYLIST_DETAIL to "c655c8354f1862435df24a91a656d6a61e017b9f553b82b0290abb09027646f5",
             SEARCH to AmazonQueries.SEARCH_TRACKS_RESULT_HASH,
             SEARCH_ALBUMS to AmazonQueries.SEARCH_ALBUMS_RESULT_HASH,
             "CreatePlaylist" to "5d91097d90465b2ca7b9ba52a96449ff1993750b76373a470663ce210ee1f829",
@@ -1011,8 +1012,8 @@ class AmazonClient(private val ctx: Context) {
             "deletePlaylist" to "abb52606395c74450ce2db367b2c2bf5106ff6077a50f529ba46b8aee6ff6ce3",
             // Saved albums (November 2026). Their text is not in the player's public code (not even under
             // these names), so a changed hash still needs a capture.
-            // The player's SpecSearchPage of 11/2026 (October's 87bf53f1… is forgotten), by hash only.
-            SPEC_SEARCH to "19e7571fa4ccb97a7e70bacbf8877ad9f63ba23359131807300ac6eb8616b083",
+            // The player's SpecSearchPage of 12/2026 (capture of 07/12); November's is the fallback ([FALLBACK_HASHES]).
+            SPEC_SEARCH to "26734b892daac9ddc961157a1fe0c710f8663a8bd9dec3aaec5103c6c1a41950",
             LIKED_ALBUMS to "ac0f3868a56af3b23191e0f173701c3bf0ffa71df79001cfbc9d00dcd144cc97",
             LIKE_ALBUM to "fa2452606c04ef941d892c890d4dc9b0025071dd0801b55026a3981b13140de6",
             FOLLOWED_ARTISTS to "23525956998ec205f891c5949bd118f9833dd33500c9f82f2566b7b38a89b012",
@@ -1030,7 +1031,9 @@ class AmazonClient(private val ctx: Context) {
          * not yet on the November player may still be served.
          */
         internal val FALLBACK_HASHES = mapOf(
-            PLAYLIST_DETAIL to "797157fe477bc056a1ee78bd0c505ae089ee358ca163df66d4f13825744cf109",
+            PLAYLIST_DETAIL to "ed7a9eb147b6e58f9e1f97ceff215ed64fc19524b8133cf0e29f621d7901d7a5",
+            "AddToPlaylistModalUserPlaylists" to "8a2d8eb88470373f0191fdac28083d74233a31c769cefb4c2da22ae8e9706cd9",
+            SPEC_SEARCH to "19e7571fa4ccb97a7e70bacbf8877ad9f63ba23359131807300ac6eb8616b083",
             "addTrackToPlaylist" to "b812f642b8a343680492dca706aefa5bf9e4c82bb800bf7031e09c55495aef8e",
         )
 

@@ -1,0 +1,1 @@
+Trackhop 2.3.4. A leitura de playlists volta a funcionar em um conector web cujo player mudou. As notificações do Telegram podem ir para um tópico de um grupo com tópicos (obrigado, Doggo785).

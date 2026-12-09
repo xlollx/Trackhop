@@ -106,7 +106,7 @@ class AmazonClientContractTest {
     @Test fun playlistDetailAsksTheNewHashFirst() {
         answer(page(0..0, null))
         amazon.playlistTracks("PL1")
-        assertEquals("ed7a9eb147b6e58f9e1f97ceff215ed64fc19524b8133cf0e29f621d7901d7a5", call(0).json()["extensions"]["persistedQuery"]["sha256Hash"].str)
+        assertEquals("c655c8354f1862435df24a91a656d6a61e017b9f553b82b0290abb09027646f5", call(0).json()["extensions"]["persistedQuery"]["sha256Hash"].str)
         assertEquals(1, BridgeMock.calls.size)
     }
 
@@ -116,19 +116,19 @@ class AmazonClientContractTest {
         answer(page(0..1, null))
         val ts = amazon.playlistTracks("PL1")
         assertEquals(listOf("Song 0", "Song 1"), ts.map { it.title })
-        assertEquals("ed7a9eb147b6e58f9e1f97ceff215ed64fc19524b8133cf0e29f621d7901d7a5", call(0).json()["extensions"]["persistedQuery"]["sha256Hash"].str)
+        assertEquals("c655c8354f1862435df24a91a656d6a61e017b9f553b82b0290abb09027646f5", call(0).json()["extensions"]["persistedQuery"]["sha256Hash"].str)
         val second = call(1).json()
         assertEquals("playlistDetail", second["operationName"].str)
-        assertEquals("797157fe477bc056a1ee78bd0c505ae089ee358ca163df66d4f13825744cf109", second["extensions"]["persistedQuery"]["sha256Hash"].str)
+        assertEquals("ed7a9eb147b6e58f9e1f97ceff215ed64fc19524b8133cf0e29f621d7901d7a5", second["extensions"]["persistedQuery"]["sha256Hash"].str)
         assertEquals("PL1", second["variables"]["id"].str)
         // From then on the older hash goes at once: no call wasted on the new one.
         answer(page(0..0, null))
         amazon.playlistTracks("PL2")
         assertEquals(3, BridgeMock.calls.size)
-        assertEquals("797157fe477bc056a1ee78bd0c505ae089ee358ca163df66d4f13825744cf109", call(2).json()["extensions"]["persistedQuery"]["sha256Hash"].str)
+        assertEquals("ed7a9eb147b6e58f9e1f97ceff215ed64fc19524b8133cf0e29f621d7901d7a5", call(2).json()["extensions"]["persistedQuery"]["sha256Hash"].str)
         // A new session (the configuration forgotten) tries the new path again.
         AmazonClient.forgetConfig()
-        assertEquals("ed7a9eb147b6e58f9e1f97ceff215ed64fc19524b8133cf0e29f621d7901d7a5", AmazonClient.hashOf("playlistDetail"))
+        assertEquals("c655c8354f1862435df24a91a656d6a61e017b9f553b82b0290abb09027646f5", AmazonClient.hashOf("playlistDetail"))
     }
 
     @Test fun playlistDetailUnknownByBothHashesAsksForAnUpdate() {
@@ -137,9 +137,9 @@ class AmazonClientContractTest {
         answer(notFound)
         try { amazon.playlistTracks("PL1"); fail() } catch (e: BridgeException) { assertTrue(e.message!!.contains("needs an update")) }
         assertEquals(2, BridgeMock.calls.size)
-        assertEquals("797157fe477bc056a1ee78bd0c505ae089ee358ca163df66d4f13825744cf109", call(1).json()["extensions"]["persistedQuery"]["sha256Hash"].str)
+        assertEquals("ed7a9eb147b6e58f9e1f97ceff215ed64fc19524b8133cf0e29f621d7901d7a5", call(1).json()["extensions"]["persistedQuery"]["sha256Hash"].str)
         // Both refused: the next read starts from the new one again.
-        assertEquals("ed7a9eb147b6e58f9e1f97ceff215ed64fc19524b8133cf0e29f621d7901d7a5", AmazonClient.hashOf("playlistDetail"))
+        assertEquals("c655c8354f1862435df24a91a656d6a61e017b9f553b82b0290abb09027646f5", AmazonClient.hashOf("playlistDetail"))
     }
 
     @Test fun duplicateIsNotAFailureButAnotherRefusalIs() {
@@ -177,8 +177,10 @@ class AmazonClientContractTest {
 
     @Test fun unknownPersistedQueryAsksForAnUpdate() {
         answer("""{"errors":[{"message":"PersistedQueryNotFound","extensions":{"code":"PERSISTED_QUERY_NOT_FOUND"}}]}""")
+        answer("""{"errors":[{"message":"PersistedQueryNotFound","extensions":{"code":"PERSISTED_QUERY_NOT_FOUND"}}]}""")
         try { amazon.libraryPlaylists(); fail() } catch (e: BridgeException) { assertTrue(e.message!!.contains("needs an update")) }
-        assertEquals(1, BridgeMock.calls.size)
+        // The current hash, then the older one (12/2026): both refused, the connector needs an update.
+        assertEquals(2, BridgeMock.calls.size)
     }
 
     /** Regression (11/11/2026): SpecSearchPage answered PERSISTED_QUERY_NOT_FOUND on every search. */
@@ -211,11 +213,13 @@ class AmazonClientContractTest {
         val notFound = """{"errors":[{"message":"PersistedQueryNotFound","extensions":{"code":"PERSISTED_QUERY_NOT_FOUND"}}]}"""
         answer(notFound)
         answer(notFound)
-        // The other route does not know its hash either: the first route's error is said.
+        // The other route knows neither its hash nor the older one (12/2026): the first route's error is said.
+        answer(notFound)
         answer(notFound)
         try { amazon.searchTracks("x"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("searchTracksResult is no longer known")) }
         assertEquals("SpecSearchPage", call(2).json()["operationName"].str)
-        assertEquals(3, BridgeMock.calls.size)
+        assertEquals("SpecSearchPage", call(3).json()["operationName"].str)
+        assertEquals(4, BridgeMock.calls.size)
     }
 
     /** SpecSearchPage as the player's search page answers it: sections, each with its edges (made-up songs). */
@@ -236,7 +240,7 @@ class AmazonClientContractTest {
         assertEquals(201_000L, r[0].durationMs)
         val spec = call(2).json()
         assertEquals("SpecSearchPage", spec["operationName"].str)
-        assertEquals("19e7571fa4ccb97a7e70bacbf8877ad9f63ba23359131807300ac6eb8616b083", spec["extensions"]["persistedQuery"]["sha256Hash"].str)
+        assertEquals("26734b892daac9ddc961157a1fe0c710f8663a8bd9dec3aaec5103c6c1a41950", spec["extensions"]["persistedQuery"]["sha256Hash"].str)
         assertEquals(null, spec["query"].str)
         val v = spec["variables"]
         assertEquals("Main 1 Song 1", v["searchText"].str)

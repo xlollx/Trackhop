@@ -1,11 +1,6 @@
 > [!NOTE]
 > It's December and the holiday mood is on: I'll probably work less on the repo for a while, and issues and fixes may wait a bit. Nothing will be forgotten: with the new year I'll pick up the whole backlog, with new ideas too. Stay tuned! 🎄
 
-> [!WARNING]
-> **(December 7th) Amazon Music known issues**
-> 
-> Amazon recently updated its service calls, which temporarily broke the Amazon Music integration. I'll need a few days to update things and get it back up and running. Thanks for your patience! 🛠️
-
 <p align="center"><img src="docs/assets/turntable.webp" width="360" alt=""></p>
 
 <h1 align="center">Trackhop</h1>

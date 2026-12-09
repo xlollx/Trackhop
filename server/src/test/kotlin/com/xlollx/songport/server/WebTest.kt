@@ -714,6 +714,18 @@ class WebTest {
         assertTrue(form, !Regex("""<select name="dst">.*?value="csv"""", RegexOption.DOT_MATCHES_ALL).containsMatchIn(form.substringAfter("""<select name="dst">""").substringBefore("</select>").let { """<select name="dst">$it""" }))
     }
 
+    // #138: File playlists imported from Tools work without File added to the services, so the new-sync
+    // form offers File as a source anyway, also when "Send to a service" opens it.
+    @Test fun aFileIsASourceEvenWithoutFileAddedToTheServices() {
+        assertEquals(303, post("/connectors/add", "service=charts", *origin).statusCode())
+        File(data, "csv").mkdirs()
+        File(data, "csv/Queue.csv").writeText("title,artist\nSong,Band\n")
+        val plain = get("/syncs/new").body().substringAfter("""<select name="src">""").substringBefore("</select>")
+        assertTrue(plain, plain.contains("""<option value="csv""""))
+        val sent = get("/syncs/new?src=csv&srcPlaylist=Queue").body()
+        assertTrue(sent, sent.contains("""<option value="csv" selected>"""))
+    }
+
     @Test fun tickedFilesDownloadAsAZipAndDeleteAtOnce() {
         File(data, "csv").mkdirs()
         listOf("One", "Two", "Three").forEach { File(data, "csv/$it.csv").writeText("title,artist\n$it,Band\n") }
