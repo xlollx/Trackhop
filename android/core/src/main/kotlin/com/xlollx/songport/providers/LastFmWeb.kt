@@ -124,10 +124,17 @@ object LastFmWeb {
         return Session(cookies, lf.webUserAgent(env))
     }
 
+    /**
+     * The browser identity of a signed-in request (reads, love/unlove, the keep-alive): the sign-in's
+     * User-Agent [sessionUa], else this device's browser engine's, else desktop Chrome's.
+     */
+    fun sessionUserAgent(sessionUa: String?): String = sessionUa?.takeIf { it.isNotBlank() } ?: engineUserAgent() ?: Http.DESKTOP_UA
+
+    private fun engineUserAgent(): String? = runCatching { browserUserAgent() }.getOrNull()?.takeIf { it.isNotBlank() }
+
     /** The headers of a page read: a browser's where a browser identity is known, else the app's own. */
     fun headers(s: Session): Map<String, String> {
-        val ua = s.userAgent ?: runCatching { browserUserAgent() }.getOrNull()?.takeIf { it.isNotBlank() }
-            ?: if (s.cookies != null) Http.DESKTOP_UA else null
+        val ua = if (s.cookies != null) sessionUserAgent(s.userAgent) else s.userAgent ?: engineUserAgent()
         val h = LinkedHashMap<String, String>()
         if (ua == null) {
             h["User-Agent"] = ArtistMixSource.userAgent; h["Accept"] = "text/html"; h["Accept-Language"] = "en"

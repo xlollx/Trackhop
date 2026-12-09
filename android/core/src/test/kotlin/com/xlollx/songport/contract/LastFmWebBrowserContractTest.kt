@@ -169,6 +169,30 @@ class LastFmWebBrowserContractTest : ContractTest() {
         assertEquals(0, LastFmWeb.parse(page("no-loved.html").replace("no-data-message", "message").replace("/user/fixtureuser", "https://www.last.fm/user/FixtureUser/"), "fixtureuser").rows.size)
     }
 
+    /** Love/unlove and the keep-alive go out as the same browser as the reads; the cookies the site rotates are kept. */
+    @Test fun lovingUsesTheSameBrowser() = runBlocking {
+        val t = listOf(com.xlollx.songport.model.Track("x", "Get Lucky", listOf("Daft Punk")))
+        signedIn()
+        LastFmWeb.browserUserAgent = { engineUa }
+        json("""{"result": true}""", 200, "Set-Cookie" to "csrftoken=CSRF-ROTATED; Path=/; Secure")
+        lf.addTracks(env, MusicProvider.LIKED_ID, t)
+        next().let { assertEquals(signInUa, it.getHeader("User-Agent")); assertEquals(cookies, it.getHeader("Cookie")) }
+        assertEquals("sessionid=SESSION-PLACEHOLDER; csrftoken=CSRF-ROTATED; lfmanon=0", lf.webCookies(env))
+        text("<html>settings</html>", 200)
+        lf.keepAlive(env)
+        assertEquals(signInUa, next().getHeader("User-Agent"))
+        // A session kept before its User-Agent was: the engine's; without an engine (server, Desktop): desktop Chrome.
+        signedIn(ua = null)
+        json("""{"result": true}""")
+        lf.removeTracks(env, MusicProvider.LIKED_ID, t)
+        assertEquals(engineUa, next().getHeader("User-Agent"))
+        LastFmWeb.browserUserAgent = { null }
+        json("""{"result": true}""")
+        lf.addTracks(env, MusicProvider.LIKED_ID, t)
+        assertEquals(com.xlollx.songport.net.Http.DESKTOP_UA, next().getHeader("User-Agent"))
+        noMoreRequests()
+    }
+
     /** Signing in on the website keeps the page's User-Agent with the session; dropping the session drops it. */
     @Test fun theSignInsUserAgentIsKept() {
         lf.signInWeb(env, "fixtureuser", cookies, signInUa)

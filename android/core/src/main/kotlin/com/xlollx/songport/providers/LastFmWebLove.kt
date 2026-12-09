@@ -57,7 +57,7 @@ object LastFmWebLove {
      */
     suspend fun send(
         env: Env, user: String, cookies: String, tracks: List<Track>, love: Boolean,
-        onExpired: () -> Unit, onCookies: (String) -> Unit = {},
+        onExpired: () -> Unit, onCookies: (String) -> Unit = {}, userAgent: String? = null,
     ) {
         var jar = cookies
         var ended = false
@@ -67,7 +67,7 @@ object LastFmWebLove {
             tracks.forEachIndexed { i, t ->
                 if (i > 0) Http.pause(GAP_MS)
                 while (true) {
-                    val r = post(user, jar, token, t, love)
+                    val r = post(user, jar, token, t, love, userAgent)
                     val before = jar
                     jar = LastFmWebSession.merge(jar, r.headers.values("Set-Cookie"))
                     // The site rotated its CSRF cookie: the new secret is the token from now on.
@@ -75,7 +75,7 @@ object LastFmWebLove {
                     when {
                         r.code == 403 && !refreshed -> {
                             refreshed = true
-                            val again = refresh(user, jar)
+                            val again = refresh(user, jar, userAgent)
                             if (again == null) { ended = true; expired(env, onExpired) }
                             val fresh = again.token ?: cookie(again.cookies, CSRF_COOKIE)
                             if (fresh == null || (fresh == token && again.cookies == jar)) { ended = true; expired(env, onExpired) }
@@ -112,8 +112,8 @@ object LastFmWebLove {
      * form's masked token. Null when the site sent the request to the sign-in form (the session is
      * gone) or refused it outright.
      */
-    suspend fun refresh(user: String, cookies: String): Refreshed? {
-        val r = Http.send("GET", lovedPage(user), headers(user, cookies) - "X-Requested-With" + ("Accept" to "text/html"), maxRateLimitRetries = 0)
+    suspend fun refresh(user: String, cookies: String, userAgent: String? = null): Refreshed? {
+        val r = Http.send("GET", lovedPage(user), headers(user, cookies, userAgent) - "X-Requested-With" + ("Accept" to "text/html"), maxRateLimitRetries = 0)
         if (LastFmWebSession.landedOnLogin(r.url) || r.code == 401 || r.code == 403) return null
         val jar = LastFmWebSession.merge(cookies, r.headers.values("Set-Cookie"))
         return Refreshed(jar, if (r.ok) FORM_TOKEN.find(r.body)?.groupValues?.get(1) else null)
@@ -136,8 +136,8 @@ object LastFmWebLove {
      * One gentle signed-in request (the keep-alive's, twice a day): the account settings page with
      * the session, which keeps it in use and takes the cookies the site renews. Never retried.
      */
-    suspend fun probe(user: String, cookies: String): Probe {
-        val r = Http.send("GET", LastFmWeb.SITE + PROBE_PATH, headers(user, cookies) - "X-Requested-With" + ("Accept" to "text/html"), maxRateLimitRetries = 0)
+    suspend fun probe(user: String, cookies: String, userAgent: String? = null): Probe {
+        val r = Http.send("GET", LastFmWeb.SITE + PROBE_PATH, headers(user, cookies, userAgent) - "X-Requested-With" + ("Accept" to "text/html"), maxRateLimitRetries = 0)
         return when {
             LastFmWebSession.landedOnLogin(r.url) || r.code == 401 -> Probe.Ended
             !r.ok -> Probe.Unknown("HTTP ${r.code}")
@@ -153,17 +153,18 @@ object LastFmWebLove {
 
     private fun lovedPage(user: String) = "${LastFmWeb.SITE}/user/${Http.enc(user.trim())}/loved"
 
-    private fun headers(user: String, cookies: String) = mapOf(
+    /** [userAgent]: the sign-in's, kept with the session; the same browser identity as the page reads ([LastFmWeb.sessionUserAgent]). */
+    private fun headers(user: String, cookies: String, userAgent: String?) = mapOf(
         "Cookie" to cookies,
-        "User-Agent" to Http.DESKTOP_UA,
+        "User-Agent" to LastFmWeb.sessionUserAgent(userAgent),
         "X-Requested-With" to "XMLHttpRequest",
         "Origin" to LastFmWeb.SITE,
         "Referer" to lovedPage(user),
         "Accept" to "*/*",
     )
 
-    private suspend fun post(user: String, cookies: String, token: String, t: Track, love: Boolean) = Http.send(
-        "POST", lovedPage(user), headers(user, cookies),
+    private suspend fun post(user: String, cookies: String, token: String, t: Track, love: Boolean, userAgent: String?) = Http.send(
+        "POST", lovedPage(user), headers(user, cookies, userAgent),
         body = Http.jsonBody(Http.query(linkedMapOf(
             "csrfmiddlewaretoken" to token,
             "action" to if (love) "love" else "unlove",

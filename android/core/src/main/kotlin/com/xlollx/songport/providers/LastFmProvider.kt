@@ -160,7 +160,7 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
             try { return api() } catch (e: ProviderException) { if (e.code != REFUSED || cookies == null) throw e }
         } else if (cookies == null) throw refusal!!
         if (playlistId != MusicProvider.LIKED_ID) unsupported(ctx)
-        LastFmWebLove.send(ctx, creds(ctx).userName, cookies!!, tracks, love, onExpired = { forgetWebSession(ctx) }, onCookies = { keepCookies(ctx, it) })
+        LastFmWebLove.send(ctx, creds(ctx).userName, cookies!!, tracks, love, onExpired = { forgetWebSession(ctx) }, onCookies = { keepCookies(ctx, it) }, userAgent = webUserAgent(ctx))
     }
 
     /** The signed-in last.fm web session's cookies, where the unofficial way is allowed; null when none. */
@@ -248,7 +248,7 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
         }
         val cookies = webCookies(ctx) ?: return null
         val user = ctx.tokens.get(id)?.userName?.takeIf { it.isNotBlank() } ?: return null
-        return when (val p = try { LastFmWebLove.probe(user, cookies) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { return KeepAlive.failed(e) }) {
+        return when (val p = try { LastFmWebLove.probe(user, cookies, webUserAgent(ctx)) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { return KeepAlive.failed(e) }) {
             is LastFmWebLove.Probe.Alive -> { keepCookies(ctx, p.cookies); KeepAlive.RENEWED }
             LastFmWebLove.Probe.Ended -> {
                 runCatching { ctx.log(id, "keep-alive: the last.fm website ended the web session") }
