@@ -5,6 +5,10 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.3.6
+
+- **Last.fm**: with a refused (non-Pro) key, songs are searched on the website (`/search/tracks`, with the website session), the refusal is remembered instead of asked again for every song, searches and loves are paced about one a second and stop cleanly at a 429 (#134).
+
 ## 2.3.5
 
 - **Last.fm**: loved tracks and the other profile pages are read with the website session (its cookies and a browser User-Agent), and the log says what the site answered when a page is not the list (#134).

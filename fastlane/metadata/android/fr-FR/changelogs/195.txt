@@ -1,0 +1,1 @@
+Trackhop 2.3.9. Last.fm : sans clé Pro, les titres sont cherchés via le site, la synchronisation vers tes titres favoris fonctionne à nouveau.

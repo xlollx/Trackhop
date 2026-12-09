@@ -1463,6 +1463,17 @@ class SyncEngine(
             // Apple's web backend answers a long run of searches with 429 "Request is forbidden" and
             // keeps refusing for an hour or more (#46, #47): no short wait gets past it. Stop at once and
             // say it is the service's limit; what was matched so far is kept.
+            // A refusal the service said not to retry (Last.fm's website, #239): stopped at once with its
+            // plain message, no wait and no second try; what was matched so far is kept.
+            val noRetry = results.firstNotNullOfOrNull { r -> (r.exceptionOrNull() as? ProviderException)?.takeIf { it.cause is com.xlollx.songport.model.NoRetry } }
+            if (noRetry != null) {
+                saveMisses()
+                logTally()
+                val msg = noRetry.message ?: ""
+                env.log("engine", "${dst.displayName}: search stopped after $searchedHere searches, not tried again: ${msg.take(200)}")
+                if (done <= 0) throw noRetry
+                return msg
+            }
             if (throttled != null && isLongBlock(throttled.message)) {
                 saveMisses()
                 val until = java.time.LocalTime.now().plusSeconds(LONG_BLOCK_SECONDS).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))

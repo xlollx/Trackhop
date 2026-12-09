@@ -1,0 +1,1 @@
+Trackhop 2.3.9. Last.fm: senza una chiave Pro i brani si cercano tramite il sito, così la sync verso i tuoi brani preferiti torna a funzionare.

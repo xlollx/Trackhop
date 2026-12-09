@@ -1,0 +1,1 @@
+Trackhop 2.3.9. Last.fm: sin una clave Pro, las canciones se buscan en la web, así que la sincronización con tus favoritas vuelve a funcionar.

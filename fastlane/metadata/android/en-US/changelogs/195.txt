@@ -1,0 +1,1 @@
+Trackhop 2.3.9. Last.fm: without a Pro key, songs are found through the website, so syncing to your loved tracks works again.

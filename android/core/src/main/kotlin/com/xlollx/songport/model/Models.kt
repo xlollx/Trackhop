@@ -598,6 +598,13 @@ data class Progress(
 class ProviderException(message: String, cause: Throwable? = null, val code: Int = 0) : Exception(message, cause)
 
 /**
+ * The cause of a [ProviderException] after which the service must not be asked again in this run
+ * (Last.fm's website refusing a search, #239): the sync stops searching at once with its message,
+ * keeps what was matched, and waits for no retry.
+ */
+class NoRetry : Exception("not to be asked again in this run")
+
+/**
  * An add of several tracks where the service refused some ([refused]: track id to the reason it
  * gave) and added the rest; [present] were already there. The sync lists the refused as not added
  * and does not try the others again (they would go in twice).

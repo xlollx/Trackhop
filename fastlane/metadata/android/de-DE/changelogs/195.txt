@@ -1,0 +1,1 @@
+Trackhop 2.3.9. Last.fm: Ohne Pro-Schlüssel werden Titel über die Website gesucht, sodass die Synchronisierung zu deinen Lieblingstiteln wieder funktioniert.
