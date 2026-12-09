@@ -54,6 +54,9 @@ abstract class ContractTest {
                 .build()
         }
         Http.pause = { pauses += it }
+        // Last.fm's website pace and what a run remembers: a fixed clock, nothing left from another test.
+        com.xlollx.songport.providers.LastFmWeb.clock = { 0L }
+        com.xlollx.songport.providers.LastFmWeb.forgetRun()
         env = ContractEnv()
         FileStore.install(env.store)
     }
@@ -61,6 +64,8 @@ abstract class ContractTest {
     @After fun stopMock() {
         Http.rewrite = null
         Http.pause = { delay(it) }
+        com.xlollx.songport.providers.LastFmWeb.forgetRun()
+        com.xlollx.songport.providers.LastFmWeb.clock = { System.nanoTime() / 1_000_000 }
         BuildDefaults.values = emptyMap()
         server.shutdown()
     }

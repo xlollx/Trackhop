@@ -87,11 +87,11 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
      * [api], or [web] where [readsFromWeb] says so, or when the key is refused on the way ([REFUSED]).
      * Only for reads: a write never goes to the web pages.
      */
-    private suspend fun <T> read(ctx: Env, web: suspend () -> T, api: suspend () -> T): T {
+    private suspend fun <T> read(ctx: Env, web: suspend () -> T, what: String = "reading the public profile pages", api: suspend () -> T): T {
         if (readsFromWeb(ctx)) return web()
         return try { api() } catch (e: ProviderException) {
             if (e.code != REFUSED || !LastFmWeb.enabled) throw e
-            runCatching { ctx.log(id, "reading the public profile pages instead") }
+            runCatching { ctx.log(id, "$what instead") }
             web()
         }
     }
@@ -106,6 +106,8 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
         val before = ctx.tokens.get(id)
         val name = user.trim()
         fun onWeb() = save(ctx, com.xlollx.songport.data.Tokens(accessToken = name, userName = name))
+        // A new sign-in asks the user's own key again: they may have just taken Pro.
+        refusedOwnKey = null
         try {
             if (secret.isEmpty() && readsFromWeb(ctx)) { LastFmWeb.checkUser(ctx, name); return onWeb() }
             writeRefusal(ctx)?.let { throw it }
@@ -259,11 +261,23 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
         }
     }
 
+    /**
+     * Last.fm's search with the API (track.search) while the key works; with the site's search
+     * ([LastFmWeb.search]) where the public pages stand in for it ([readsFromWeb]) or the key is
+     * refused on the way (#239). Its tracks have the ids the loved list gives.
+     */
+    override suspend fun search(ctx: Env, track: Track): List<Track> = read(ctx, web = {
+        val q = listOfNotNull(track.artists.firstOrNull()?.takeIf { it.isNotBlank() }, track.title).joinToString(" ")
+        LastFmWeb.search(ctx, this, ctx.tokens.get(id)?.userName.orEmpty(), q)
+    }, what = "searching on the website") { super.search(ctx, track) }
+
     override fun keyRefusal(ctx: Env, code: Int?, http: Int, message: String?): ProviderException? {
         if (!refusesKey(code, http, message)) return null
         val own = usesOwnCredentials(ctx)
         // The build's key is the same for everyone: refused once, refused for the rest of this run.
         if (!own) refusedBuildKey = apiKey(ctx)
+        // The user's own: not asked again for a while where the pages stand in (every search asked it, #239).
+        else refusedOwnKey = apiKey(ctx) to LastFmWeb.clock()
         runCatching { ctx.log(id, "the ${if (own) "user's" else "build's"} API key was refused (error ${code ?: "none"}, HTTP $http): a Last.fm Pro account's key is needed") }
         return ProviderException(proMessage(ctx), code = REFUSED)
     }
@@ -271,8 +285,17 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
     override fun knownRefusal(ctx: Env): ProviderException? =
         if (keyKnownRefused(ctx)) ProviderException(proMessage(ctx), code = REFUSED) else null
 
-    /** The build's key was refused in this run (the user's own key is asked again each time: they may have just taken Pro). */
-    fun keyKnownRefused(ctx: Env): Boolean = !usesOwnCredentials(ctx) && apiKey(ctx).let { it.isNotBlank() && it == refusedBuildKey }
+    /**
+     * The build's key was refused in this run; or the user's own, where the public pages stand in for
+     * the API, less than [OWN_KEY_REST_MS] ago (without them it is asked again each time; a new sign-in
+     * asks it again: they may have just taken Pro).
+     */
+    fun keyKnownRefused(ctx: Env): Boolean {
+        val key = apiKey(ctx).takeIf { it.isNotBlank() } ?: return false
+        if (!usesOwnCredentials(ctx)) return key == refusedBuildKey
+        val (refused, at) = refusedOwnKey ?: return false
+        return LastFmWeb.enabled && refused == key && LastFmWeb.clock() - at < OWN_KEY_REST_MS
+    }
 
     /** The one "playlist": the user's most played tracks of the last month. */
     override suspend fun playlists(ctx: Env): List<Playlist> =
@@ -368,6 +391,10 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
         private val KEY_ERRORS = setOf(10, 12, 26)
         /** The build's key (Play, or the container's LASTFM_API_KEY) Last.fm refused in this run; null while none was. */
         @Volatile internal var refusedBuildKey: String? = null
+        /** The user's own key Last.fm refused, and when ([LastFmWeb.clock]); null while none was. */
+        @Volatile internal var refusedOwnKey: Pair<String, Long>? = null
+        /** How long a refused own key is not asked again (where the pages stand in). */
+        const val OWN_KEY_REST_MS = 30 * 60_000L
         private const val LOVE_SPACING_MS = 300L
         /** The most played tracks of the last month (user.gettoptracks, period 1month). */
         const val TOP_MONTH_ID = "lastfm:top:1month"

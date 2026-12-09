@@ -7,6 +7,7 @@ import com.xlollx.songport.net.Http
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.XmlTokens
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Last.fm without an API key (#134): since 1 December 2026 a key works only while its account has
@@ -35,12 +36,55 @@ import com.xlollx.songport.sync.XmlTokens
  * check-page markers, whether cookies went; never their values), then read once in a browser engine
  * out of sight where the platform has one ([pageReader]: the Android full build); else, or when that
  * fails too, the read stops with a plain message.
+ *
+ * Search (#239): with no working key, a sync's matching and the review's "search on Last.fm" ask the
+ * site's own search ([search]: `/search/tracks?q=…`, its first page only), the same way as the lists
+ * (session, browser identity, the page out of sight, diagnostics). One search at a time and at least
+ * [PAGE_GAP_MS] apart across the whole app ([searchPace]); a 429 or 403 stops the sync's matching
+ * with the plain message ([com.xlollx.songport.model.NoRetry]) and no search is asked of the site for
+ * [SEARCH_REST_MS] after it.
  */
 object LastFmWeb {
     const val SITE = "https://www.last.fm"
     /** Pages of one list read at most: 50 rows each. */
     const val MAX_PAGES = 20
     const val PAGE_GAP_MS = 1_000L
+
+    /** After the site refused a search (429, 403): how long no search is asked of it. */
+    const val SEARCH_REST_MS = 15 * 60_000L
+    /** Rows of a search kept: as many as the API's track.search gave. */
+    const val SEARCH_LIMIT = 10
+
+    /** The clock of the pacing and of what a run remembers (ms, monotonic); the tests set a fixed one. */
+    @Volatile internal var clock: () -> Long = { System.nanoTime() / 1_000_000 }
+
+    /**
+     * One request at a time, the next at least [gapMs] after the end of the one before, whoever
+     * asks (a sync's parallel searches, its blocks of loves, the review's search box).
+     */
+    class Pace(private val gapMs: Long) {
+        private val lock = kotlinx.coroutines.sync.Mutex()
+        @Volatile private var lastAt: Long? = null
+        suspend fun <T> run(block: suspend () -> T): T = lock.withLock {
+            lastAt?.let { val wait = gapMs - (clock() - it); if (wait > 0) Http.pause(wait) }
+            try { block() } finally { lastAt = clock() }
+        }
+        fun reset() { lastAt = null }
+    }
+
+    /** The pace of the site's search. */
+    val searchPace = Pace(PAGE_GAP_MS)
+
+    /** The site's code and when it refused a search; null while it has not. */
+    @Volatile private var searchRefused: Pair<Int, Long>? = null
+    /** When a search page was last read out of sight because the plain one was a browser check: the next ones go there at once. */
+    @Volatile private var searchHiddenAt: Long? = null
+
+    /** What a run remembers forgotten (the tests, between two). */
+    internal fun forgetRun() {
+        searchPace.reset(); LastFmWebLove.pace.reset(); searchRefused = null; searchHiddenAt = null
+        LastFmProvider.refusedOwnKey = null
+    }
 
     /** On where the unofficial sources are allowed: set at start by those builds only. */
     @Volatile var enabled: Boolean = false
@@ -82,6 +126,66 @@ object LastFmWeb {
     fun datePreset(period: String): String = when (period) {
         "7day" -> "LAST_7_DAYS"; "1month" -> "LAST_30_DAYS"; "3month" -> "LAST_90_DAYS"
         "6month" -> "LAST_180_DAYS"; "12month" -> "LAST_365_DAYS"; else -> "ALL"
+    }
+
+    // ------------------------------------------------------------------ search
+
+    /**
+     * The site's search for [query] (artist and title), its first page: at most [SEARCH_LIMIT] tracks,
+     * with the ids the loved list gives (their pages), so a track found is the loved one. Nothing
+     * found is an empty list. A refusal (429, 403) or a page that is not the results stops with the
+     * plain message, as a [com.xlollx.songport.model.NoRetry]: a sync stops searching at once.
+     */
+    suspend fun search(env: Env, p: MusicProvider, user: String, query: String): List<Track> {
+        val q = query.trim().replace(Regex("\\s+"), " ")
+        if (q.isEmpty()) return emptyList()
+        val path = "$SEARCH_PATH?q=${Http.enc(q)}"
+        val s = session(env, p)
+        // Refused a short while ago: not asked again, said at once (no wait for the pace either).
+        fun resting() = searchRefused?.let { (code, at) ->
+            if (clock() - at < SEARCH_REST_MS) throw ProviderException(env.text("lastfm_web_refused", code), com.xlollx.songport.model.NoRetry(), code)
+        }
+        resting()
+        val page = try {
+            searchPace.run {
+                resting()
+                val hiddenAt = searchHiddenAt
+                if (hiddenAt != null && clock() - hiddenAt < SEARCH_REST_MS) {
+                    readHidden(env, p, s, "search", 1, path, user) { parseSearch(it) }
+                } else {
+                    val f = try { get(env, path, user, s, p) } catch (e: ProviderException) {
+                        if (e.code == 429 || e.code == 403) {
+                            searchRefused = e.code to clock()
+                            runCatching { env.log(p.id, "web search: refused (${e.code}): no search asked of the site for ${SEARCH_REST_MS / 60_000} min") }
+                        }
+                        throw e
+                    }
+                    try { parseSearch(f.body) } catch (_: NotAList) {
+                        diagnose(env, p, "search", 1, f, user)
+                        readHidden(env, p, s, "search", 1, path, user) { parseSearch(it) }.also { searchHiddenAt = clock() }
+                    }
+                }
+            }
+        } catch (e: ProviderException) {
+            if (e.code == 404) return emptyList()
+            throw ProviderException(e.message ?: env.text("lastfm_web_unreadable"), com.xlollx.songport.model.NoRetry(), e.code)
+        }
+        if (page.unreadable > 0) runCatching { env.log(p.id, "web search: ${page.unreadable} result row(s) unreadable") }
+        return page.rows.filter { TRACK_HREF.containsMatchIn(it.url.removePrefix(SITE)) && it.artist.isNotEmpty() }
+            .take(SEARCH_LIMIT).map(::track).distinctBy { it.id }
+    }
+
+    /**
+     * The track rows of a search page. A page with no chart list is an empty result only when it
+     * says so (its "no results" message); otherwise it is [NotAList] (a browser check, another layout).
+     */
+    fun parseSearch(html: String): Page {
+        if (challengeMarkers(html).isNotEmpty()) throw NotAList()
+        if (!html.contains("chartlist", ignoreCase = true)) {
+            if (NO_RESULTS.containsMatchIn(html)) return Page(emptyList(), 0, 1)
+            throw NotAList()
+        }
+        return chart(html).copy(lastPage = 1)
     }
 
     // ------------------------------------------------------------------ reading
@@ -190,7 +294,10 @@ object LastFmWeb {
     }
 
     /** [pagePath] read by the [pageReader], or the plain stop where there is none or it is not the list there either. */
-    private suspend fun readHidden(env: Env, p: MusicProvider, s: Session, what: String, page: Int, pagePath: String, user: String): Page {
+    private suspend fun readHidden(
+        env: Env, p: MusicProvider, s: Session, what: String, page: Int, pagePath: String, user: String,
+        parse: (String) -> Page = { parse(it, user) },
+    ): Page {
         fun stop(why: String): Nothing {
             runCatching { env.log(p.id, "web: $what page $page $why: stopped") }
             throw ProviderException(env.text("lastfm_web_unreadable"))
@@ -198,12 +305,12 @@ object LastFmWeb {
         val reader = pageReader?.takeIf { enabled } ?: stop("is not the list (a browser check?)")
         runCatching { env.log(p.id, "web: $what page $page: read in a page out of sight instead") }
         val h = try {
-            reader.read(SITE + pagePath, s.cookies, s.userAgent) { html -> runCatching { parse(html, user) }.isSuccess }
+            reader.read(SITE + pagePath, s.cookies, s.userAgent) { html -> runCatching { parse(html) }.isSuccess }
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
             stop("could not be read out of sight (${e.message ?: e.javaClass.simpleName})")
         } ?: stop("could not be read out of sight")
         if (s.cookies != null) h.cookies?.let { c -> (p as? LastFmProvider)?.keepCookies(env, LastFmWebSession.merge(s.cookies, setCookies(c))) }
-        return try { parse(h.html, user) } catch (_: NotAList) {
+        return try { parse(h.html) } catch (_: NotAList) {
             diagnose(env, p, "$what (out of sight)", page, Fetched(0, h.html, s.cookies != null), user)
             stop("is not the list out of sight either")
         }
@@ -267,6 +374,9 @@ object LastFmWeb {
     private val TAG = Regex("<[^>]+>")
     private val PAGE = Regex("""href="[^"]*[?&](?:amp;)?page=(\d+)""", RegexOption.IGNORE_CASE)
     private val TRACK_HREF = Regex("""^/music/([^/?#]+)/_/([^/?#]+)""")
+    private const val SEARCH_PATH = "/search/tracks"
+    /** The search page's word for nothing found (its "no data" box, or the sentence). */
+    private val NO_RESULTS = Regex("""no-data-message|didn['’]t return any results|No results""", RegexOption.IGNORE_CASE)
     private val TITLE = Regex("""<title\b[^>]*>(.*?)</title>""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
     private val A_TAG = Regex("""<a\b[^>]*>""", RegexOption.IGNORE_CASE)
     /** The signed-in visitor's own links in the site's header and its menu: on every page, so never a sign of [user]'s profile. */
@@ -285,6 +395,11 @@ object LastFmWeb {
             if (challengeMarkers(html).isNotEmpty() || !profile(html, user)) throw NotAList()
             return Page(emptyList(), 0, 1)
         }
+        return chart(html)
+    }
+
+    /** The rows of the chart list(s) of [html], the one playing now skipped, and the last page named. */
+    private fun chart(html: String): Page {
         var bad = 0
         val rows = ROW.findAll(html).mapNotNull { m ->
             if (NOW.containsMatchIn(m.value.substringBefore('>') + ">")) return@mapNotNull null

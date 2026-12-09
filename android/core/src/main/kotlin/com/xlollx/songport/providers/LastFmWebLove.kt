@@ -20,7 +20,8 @@ import com.xlollx.songport.platform.Env
  * (X-Requested-With, a same-origin Origin and Referer: Django checks the Referer on HTTPS). The
  * answer is `{"result": true}`. A 403 is a session that ended or a CSRF token refused: the page's
  * token is tried once, then the session is dropped and the user asked to sign in again.
- * Gentle: [GAP_MS] between two tracks, a 429 stops at once.
+ * Gentle: [GAP_MS] between two writes, across calls too ([pace]: a sync loves in blocks, one after
+ * the other); a 429 stops at once, what was written before it kept ([com.xlollx.songport.model.AddsLimited]).
  */
 object LastFmWebLove {
     /** Where the cookies are kept in the account's tokens. */
@@ -28,6 +29,8 @@ object LastFmWebLove {
     /** Where the User-Agent of the browser the session was signed in with is kept (with the cookies; not a secret). */
     const val USER_AGENT = "webUserAgent"
     const val GAP_MS = 1_100L
+    /** The pace of the writes, whoever sends them. */
+    val pace = LastFmWeb.Pace(GAP_MS)
     /** The site's session and CSRF cookies: both are needed. */
     const val SESSION_COOKIE = "sessionid"
     const val CSRF_COOKIE = "csrftoken"
@@ -65,9 +68,8 @@ object LastFmWebLove {
             var token = cookie(jar, CSRF_COOKIE) ?: run { ended = true; onExpired(); throw ProviderException(env.text("lastfm_web_session_expired"), code = 403) }
             var refreshed = false
             tracks.forEachIndexed { i, t ->
-                if (i > 0) Http.pause(GAP_MS)
                 while (true) {
-                    val r = post(user, jar, token, t, love, userAgent)
+                    val r = pace.run { post(user, jar, token, t, love, userAgent) }
                     val before = jar
                     jar = LastFmWebSession.merge(jar, r.headers.values("Set-Cookie"))
                     // The site rotated its CSRF cookie: the new secret is the token from now on.
@@ -82,13 +84,15 @@ object LastFmWebLove {
                             runCatching { env.log(LastFmProvider.SERVICE, "web love: the site refused the call (403): session refreshed, sent once more") }
                             jar = again.cookies
                             token = fresh
-                            Http.pause(GAP_MS)
                             continue
                         }
                         r.code == 403 -> { ended = true; expired(env, onExpired) }
                         r.code == 429 -> {
-                            runCatching { env.log(LastFmProvider.SERVICE, "web love: the site answered 429: stopped") }
-                            throw ProviderException(env.text("lastfm_web_refused", 429), code = 429)
+                            runCatching { env.log(LastFmProvider.SERVICE, "web ${if (love) "love" else "unlove"}: the site answered 429 after $i of ${tracks.size}: stopped") }
+                            val why = env.text("lastfm_web_refused", 429)
+                            // Some loved already: those stay done, the rest waits for the next run (a sync's adds).
+                            if (love && i > 0) throw com.xlollx.songport.model.AddsLimited(tracks.drop(i).mapTo(LinkedHashSet()) { it.id }, why)
+                            throw ProviderException(why, code = 429)
                         }
                         !r.ok -> throw ProviderException("Last.fm (web): HTTP ${r.code}", code = r.code)
                     }

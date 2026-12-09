@@ -54,8 +54,8 @@ class LastFmWebLoveContractTest : ContractTest() {
         assertEquals("Zitti & buoni", next().form()["track"])
         assertEquals("unlove", next().form()["action"])
         noMoreRequests()
-        // Paced: at least a second between two writes.
-        assertEquals(listOf(LastFmWebLove.GAP_MS), pauses)
+        // Paced: at least a second between two writes, from one call to the next too.
+        assertEquals(listOf(LastFmWebLove.GAP_MS, LastFmWebLove.GAP_MS), pauses)
         assertFalse("cookies in the log: ${env.logs}", env.logs.any { it.contains("PLACEHOLDER") })
     }
 
