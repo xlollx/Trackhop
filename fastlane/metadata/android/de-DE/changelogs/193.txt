@@ -1,0 +1,1 @@
+Trackhop 2.3.7. Last.fm: Ein Schlüssel ohne Pro-Abo wird wieder erkannt, sodass die Anmeldung über die Website übernimmt.
