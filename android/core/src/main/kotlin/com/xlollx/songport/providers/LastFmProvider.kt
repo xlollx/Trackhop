@@ -250,8 +250,8 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
         }
     }
 
-    override fun keyRefusal(ctx: Env, code: Int?, http: Int): ProviderException? {
-        if (!refusesKey(code, http)) return null
+    override fun keyRefusal(ctx: Env, code: Int?, http: Int, message: String?): ProviderException? {
+        if (!refusesKey(code, http, message)) return null
         val own = usesOwnCredentials(ctx)
         // The build's key is the same for everyone: refused once, refused for the rest of this run.
         if (!own) refusedBuildKey = apiKey(ctx)
@@ -352,7 +352,10 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
          * other error (a wrong password is error 4, an ended session 9: those stay what they are).
          * A rate limit (29) is not one: it is waited out or said as it is.
          */
-        fun refusesKey(code: Int?, http: Int): Boolean = code in KEY_ERRORS || (code == null && http == 403)
+        fun refusesKey(code: Int?, http: Int, message: String? = null): Boolean =
+            code in KEY_ERRORS || (code == null && http == 403) || message?.let { PRO_MESSAGE.containsMatchIn(it) } == true
+        /** Last.fm's own words for a key without Pro (seen 09/12/2026: "Pro Required - The owner of this API key must have an active Pro subscription to call this method"), whatever the error code. */
+        private val PRO_MESSAGE = Regex("""\bPro Required\b|\bPro subscription\b""", RegexOption.IGNORE_CASE)
         private val KEY_ERRORS = setOf(10, 12, 26)
         /** The build's key (Play, or the container's LASTFM_API_KEY) Last.fm refused in this run; null while none was. */
         @Volatile internal var refusedBuildKey: String? = null

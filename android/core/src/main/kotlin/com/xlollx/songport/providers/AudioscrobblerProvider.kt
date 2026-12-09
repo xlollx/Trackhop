@@ -52,7 +52,7 @@ abstract class AudioscrobblerProvider(override val slot: String = "") : Credenti
      * held none; [http]: the HTTP status), or null when this answer is no such refusal. Libre.fm takes
      * any key: never. Last.fm since 1 December 2026: a key whose account has no Last.fm Pro ([LastFmProvider]).
      */
-    protected open fun keyRefusal(ctx: Env, code: Int?, http: Int): ProviderException? = null
+    protected open fun keyRefusal(ctx: Env, code: Int?, http: Int, message: String? = null): ProviderException? = null
 
     /** The refusal already met by the key in use, when it is not worth asking again; null to ask. */
     protected open fun knownRefusal(ctx: Env): ProviderException? = null
@@ -71,7 +71,7 @@ abstract class AudioscrobblerProvider(override val slot: String = "") : Credenti
         knownRefusal(ctx)?.let { throw it }
         val resp = Http.send("GET", "$base?" + Http.query(params + mapOf("api_key" to key, "format" to "json")))
         val j = runCatching { parseJson(resp.body) }.getOrElse { if (resp.ok) throw it else kotlinx.serialization.json.JsonNull }
-        keyRefusal(ctx, j["error"].int, resp.code)?.let { throw it }
+        keyRefusal(ctx, j["error"].int, resp.code, j["message"].str)?.let { throw it }
         j["error"].int?.let { throw ProviderException("$displayName: ${j["message"].str ?: "error $it"}") }
         if (!resp.ok) throw ProviderException("$displayName: HTTP ${resp.code}")
         return j
@@ -92,7 +92,7 @@ abstract class AudioscrobblerProvider(override val slot: String = "") : Credenti
         val body = all + mapOf("api_sig" to signature(all, secret), "format" to "json")
         val resp = Http.send("POST", base, body = Http.form(body))
         val j = runCatching { parseJson(resp.body) }.getOrElse { if (resp.ok) throw it else kotlinx.serialization.json.JsonNull }
-        keyRefusal(ctx, j["error"].int, resp.code)?.let { throw it }
+        keyRefusal(ctx, j["error"].int, resp.code, j["message"].str)?.let { throw it }
         when (val code = j["error"].int) {
             null -> Unit
             9 -> {

@@ -5,6 +5,10 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.3.4
+
+- **Last.fm**: the answer "Pro Required" (a key without a Pro subscription) is recognised whatever its error code, so the public pages and the website session take over (#134).
+
 ## 2.3.3
 
 - **Last.fm web session**: cookies the site rotates are saved back, a refused write first renews the session silently and retries once, and the session is kept alive every 12 hours; a session that truly ends asks to sign in again (#134).

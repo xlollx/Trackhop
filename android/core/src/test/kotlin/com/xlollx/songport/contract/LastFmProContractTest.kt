@@ -47,6 +47,9 @@ class LastFmProContractTest : ContractTest() {
         // A wrong password, an ended session, the rate limit, a missing user: what they always were.
         for (code in listOf(4, 6, 9, 29)) assertFalse("$code", LastFmProvider.refusesKey(code, 403))
         assertFalse(LastFmProvider.refusesKey(null, 503))
+        // Last.fm's answer to a key without Pro (09/12/2026), whatever code it carries.
+        assertTrue(LastFmProvider.refusesKey(13, 200, "Pro Required - The owner of this API key must have an active Pro subscription to call this method"))
+        assertFalse(LastFmProvider.refusesKey(6, 200, "User not found"))
     }
 
     /** Play: the build's key refused says Pro is needed, and is not asked again for the rest of the run. */
