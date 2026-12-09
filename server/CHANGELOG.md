@@ -5,6 +5,10 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.3.3
+
+- **Last.fm web session**: cookies the site rotates are saved back, a refused write first renews the session silently and retries once, and the session is kept alive every 12 hours; a session that truly ends asks to sign in again (#134).
+
 ## 2.3.2
 
 - **Self-hosted servers behind an authenticating proxy** (Pangolin, Cloudflare Access, Authelia…): optional extra HTTP headers for Navidrome/Subsonic, Jellyfin, Emby and Plex, sent only to that server, stored encrypted, never logged; also `PUT /api/v1/services/{id}/headers` and `trackhop headers` (#135).
