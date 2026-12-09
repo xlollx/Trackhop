@@ -1,0 +1,1 @@
+Trackhop 2.3.8. Last.fm: las canciones favoritas se leen con tu inicio de sesión en la web. Las listas exportadas de un servicio incluyen el enlace de cada canción (JSON, JSPF, XSPF, CSV).

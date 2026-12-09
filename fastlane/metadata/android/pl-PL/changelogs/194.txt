@@ -1,0 +1,1 @@
+Trackhop 2.3.8. Last.fm: ulubione utwory są odczytywane przez logowanie na stronie. Playlisty eksportowane z serwisu zawierają link do każdego utworu (JSON, JSPF, XSPF, CSV).

@@ -1,0 +1,1 @@
+Trackhop 2.3.8. Last.fm: sevilen parçalar web sitesi oturumunla okunur. Bir servisten dışa aktarılan çalma listeleri her parçanın bağlantısını içerir (JSON, JSPF, XSPF, CSV).
