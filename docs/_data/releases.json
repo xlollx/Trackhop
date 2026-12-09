@@ -1,5 +1,25 @@
 [
  {
+  "id": "v2.3.10",
+  "kind": "app",
+  "version": "2.3.10",
+  "date": "2026-12-09",
+  "notes": {
+   "en": "Trackhop 2.3.10. Last.fm: when the website limits requests, Trackhop slows down and continues in a hidden page, so loving tracks without a Pro key works.",
+   "it": "Trackhop 2.3.10. Last.fm: quando il sito limita le richieste, Trackhop rallenta e continua in una pagina nascosta, così i brani preferiti si aggiornano anche senza chiave Pro.",
+   "es": "Trackhop 2.3.10. Last.fm: cuando la web limita las solicitudes, Trackhop va más despacio y sigue en una página oculta, así que las favoritas funcionan sin clave Pro.",
+   "pt": "Trackhop 2.3.10. Last.fm: quando o site limita as solicitações, o Trackhop desacelera e continua em uma página oculta, então as favoritas funcionam sem chave Pro.",
+   "fr": "Trackhop 2.3.10. Last.fm : quand le site limite les requêtes, Trackhop ralentit et continue dans une page cachée, les titres favoris fonctionnent donc sans clé Pro.",
+   "de": "Trackhop 2.3.10. Last.fm: Wenn die Website Anfragen begrenzt, wird Trackhop langsamer und arbeitet in einer verborgenen Seite weiter, sodass Lieblingstitel auch ohne Pro-Schlüssel funktionieren.",
+   "pl": "Trackhop 2.3.10. Last.fm: gdy strona ogranicza zapytania, Trackhop zwalnia i kontynuuje w ukrytej stronie, więc ulubione działają bez klucza Pro.",
+   "ru": "Trackhop 2.3.10. Last.fm: когда сайт ограничивает запросы, Trackhop замедляется и продолжает в скрытой странице, поэтому любимые треки работают без ключа Pro.",
+   "tr": "Trackhop 2.3.10. Last.fm: site istekleri sınırladığında Trackhop yavaşlar ve gizli bir sayfada devam eder; böylece sevilen parçalar Pro anahtarı olmadan çalışır.",
+   "ja": "Trackhop 2.3.10. Last.fm：サイトがリクエストを制限した場合、Trackhopは速度を落として非表示のページで続行するため、Proキーなしでもお気に入りが機能します。",
+   "ko": "Trackhop 2.3.10. Last.fm: 사이트가 요청을 제한하면 Trackhop이 속도를 줄이고 숨겨진 페이지에서 계속하므로 Pro 키 없이도 좋아하는 곡이 작동합니다.",
+   "zh": "Trackhop 2.3.10. Last.fm：当网站限制请求时，Trackhop 会放慢速度并在隐藏页面中继续，因此无需 Pro 密钥也能更新喜爱的曲目。"
+  }
+ },
+ {
   "id": "v2.3.9",
   "kind": "app",
   "version": "2.3.9",
@@ -117,6 +137,15 @@
    "ja": "Trackhop 2.3.4。プレーヤーが変更されたウェブコネクタで、プレイリストの読み込みが再び機能するようになりました。Telegram の通知をトピックのあるグループの特定のトピックに送れるようになりました（Doggo785 さんに感謝）。",
    "ko": "Trackhop 2.3.4. 플레이어가 바뀐 웹 커넥터에서 플레이리스트 읽기가 다시 작동합니다. Telegram 알림을 주제가 있는 그룹의 특정 주제로 보낼 수 있습니다(Doggo785님 감사합니다).",
    "zh": "Trackhop 2.3.4。在播放器已更改的网页连接器上，读取播放列表的功能已恢复正常。Telegram 通知可以发送到启用话题的群组中的某个话题（感谢 Doggo785）。"
+  }
+ },
+ {
+  "id": "server-v2.3.7",
+  "kind": "server",
+  "version": "2.3.7",
+  "date": "2026-12-09",
+  "notes": {
+   "en": "- **Last.fm**: a 406 \"Rate Limited\" from the website slows requests down (3 s apart, growing pauses) instead of stopping; every failed web answer is logged with what the site said; the love POST sends browser headers; an unconfirmed love is retried once and the rest of the block goes on (#134)."
   }
  },
  {
