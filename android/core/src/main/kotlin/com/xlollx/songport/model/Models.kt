@@ -87,6 +87,17 @@ data class Track(
      * them, which the engine asks for by id before it searches. Only lives during a run.
      */
     @kotlinx.serialization.Transient val links: List<String> = emptyList(),
+    /**
+     * The song's genre and composer, where the source says: an iTunes library or rekordbox collection,
+     * a file name read by the user's own patterns ({genre}, {composer}, #92). Kept with the song and in
+     * Trackhop's own CSV, for filters; never used to match. Saved only when set.
+     */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val genre: String = "",
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val composer: String = "",
 ) {
     val artistLine: String get() = artists.joinToString(", ")
     val isrcNorm: String? get() = isrc?.trim()?.uppercase()?.takeIf { it.length >= 10 }

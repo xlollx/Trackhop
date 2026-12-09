@@ -89,6 +89,33 @@ class CsvCodecTest {
         assertEquals(2, CsvCodec.parse(text).single().rating)
     }
 
+    @Test fun yearGenreAndComposerTravelInTheirOwnColumns() {
+        val tracks = listOf(
+            Track("1", "Aria", listOf("Glenn Gould"), "Goldberg Variations", year = 1981, genre = "Classical", composer = "J.S. Bach, arr."),
+            Track("2", "Azzurro", listOf("Paolo Conte")),
+        )
+        val text = CsvCodec.encode(tracks)
+        assertEquals("title,artist,album,duration_ms,isrc,year,genre,composer", text.lineSequence().first())
+        val back = CsvCodec.parse(text)
+        assertEquals(listOf(1981, 0), back.map { it.year })
+        assertEquals(listOf("Classical", ""), back.map { it.genre })
+        assertEquals(listOf("J.S. Bach, arr.", ""), back.map { it.composer })
+        // Only the columns a track has: a genre alone adds only its own.
+        assertEquals("title,artist,album,duration_ms,isrc,genre", CsvCodec.encode(listOf(Track("1", "X", genre = "Pop"))).lineSequence().first())
+        // With the other optional columns too, in any order.
+        val all = CsvCodec.parse("title,artist,album,duration_ms,isrc,rating,album_rating,path,composer,genre\r\nAria,Glenn Gould,,,,4,,/m/a.flac,Bach,Classical\r\n").single()
+        assertEquals(listOf("4", "/m/a.flac", "Bach", "Classical"), listOf(all.rating.toString(), all.path, all.composer, all.genre))
+    }
+
+    @Test fun anOldFileWithoutTheNewColumnsReadsAsBefore() {
+        val old = CsvCodec.parse("title,artist,album,duration_ms,isrc,rating,album_rating\r\nVolare,Domenico Modugno,Nel blu,200000,ITA1,4,\r\n").single()
+        assertEquals(listOf("Volare", "Nel blu", "4"), listOf(old.title, old.album, old.rating.toString()))
+        assertEquals(Triple(0, "", ""), Triple(old.year, old.genre, old.composer))
+        // A file from elsewhere with such columns is read as it always was.
+        val other = CsvCodec.parse("Title,Artist,Genre,Composer,Year\nVolare,Domenico Modugno,Pop,Migliacci,1958\n").single()
+        assertEquals(Triple(0, "", ""), Triple(other.year, other.genre, other.composer))
+    }
+
     @Test fun aRatingColumnInAnotherFileIsNotRead() {
         val csv = "Title,Artist,Rating,Album Rating\nVolare,Domenico Modugno,5,4\n"
         val p = CsvCodec.parse(csv).single()

@@ -35,6 +35,7 @@ private val EXAMPLES = listOf(
     "{artist}/{year} - {album}/{track} {title}",
     "Music/{artist}/**/{album}/[Disc {disc}/]{track} {title}",
     "{artist} - {title}[ ({year})]",
+    "{genre}/{composer}/{album}/{track} {title}",
     "{title} ({artist})",
     "{artist} - {title}",
 )
@@ -88,7 +89,10 @@ internal fun FilePatternsDialog(initial: List<String>, onDismiss: () -> Unit, on
                     val r = NamePatterns.read(sample, patterns)
                     Text(
                         if (r == null) stringResource(R.string.files_patterns_nomatch)
-                        else stringResource(R.string.files_patterns_result, r.artist.ifEmpty { "–" }, r.album.ifEmpty { "–" }, r.title),
+                        else stringResource(R.string.files_patterns_result, r.artist.ifEmpty { "–" }, r.album.ifEmpty { "–" }, r.title) +
+                            // Composer, genre and year only when the pattern reads one of them (#92).
+                            if (r.composer.isEmpty() && r.genre.isEmpty() && r.year == 0) ""
+                            else " · " + stringResource(R.string.files_patterns_result_more, r.composer.ifEmpty { "–" }, r.genre.ifEmpty { "–" }, if (r.year > 0) r.year.toString() else "–"),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
