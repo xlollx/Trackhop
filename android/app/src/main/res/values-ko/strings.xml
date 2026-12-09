@@ -100,6 +100,12 @@
     <string name="lastfm_session_expired">Last.fm이 세션을 종료했습니다. 트랙을 좋아요 하려면 비밀번호로 다시 연결하세요.</string>
     <string name="lastfm_no_secret">Last.fm에서 트랙을 좋아요 하려면 API 키의 shared secret이 필요합니다. 키 옆에 추가하세요.</string>
     <string name="lastfm_key_needs_pro">Last.fm이 API 키를 거부했습니다. 2026년 12월 1일부터 Last.fm API 키는 키를 만든 계정이 Last.fm Pro 구독 중일 때만 작동합니다. 여기서 Last.fm API를 사용하려면 Last.fm Pro 계정으로 만든 API 키(와 shared secret)를 사용하세요.</string>
+    <string name="lastfm_key_needs_pro_web">키가 없으면 Trackhop이 대신 공개된 Last.fm 프로필 페이지를 읽습니다(좋아하는 트랙, 최근 및 가장 많이 들은 트랙, 읽기 전용). 사용자 이름만으로 연결하세요.</string>
+    <string name="lastfm_web_readonly">작동하는 API 키가 없으면 Trackhop은 공개된 Last.fm 프로필 페이지만 읽습니다. 곡 좋아요와 감상 기록에는 Last.fm Pro 계정으로 만든 API 키(와 shared secret)가 필요합니다.</string>
+    <string name="lastfm_web_unreadable">Last.fm 웹사이트가 목록을 보여 주지 않았습니다(브라우저 확인을 요구하는 것일 수 있습니다). 나중에 다시 시도하거나 Last.fm Pro 계정으로 만든 API 키를 사용하세요.</string>
+    <string name="lastfm_web_no_user">Last.fm: %1$s(이)라는 공개 프로필이 없습니다.</string>
+    <string name="lastfm_web_refused">Last.fm 웹사이트가 요청을 거부해(HTTP %1$d) Trackhop이 읽기를 멈췄습니다. 나중에 다시 시도하거나 Last.fm Pro 계정으로 만든 API 키를 사용하세요.</string>
+    <string name="provider_note_lastfm_web">Last.fm 프로필의 좋아하는 트랙, 최근 및 가장 많이 들은 트랙을 소스로 사용합니다. 2026년 12월 1일부터 Last.fm API 키는 만든 계정이 Last.fm Pro일 때만 작동하며, 그런 키가 없으면 Trackhop이 대신 공개 프로필 페이지를 읽습니다(읽기 전용, 프로필이 공개여야 함). Pro 계정의 키와 비밀번호가 있으면 대상도 되어 Trackhop이 대신 좋아요 합니다.</string>
     <string name="lastfm_key_title">Last.fm API 키</string>
     <string name="lastfm_key_body">곡을 \'좋아요\' 하려면 본인의 키가 필요하며, 2026년 12월 1일부터 Last.fm API 키는 키를 만든 계정이 Last.fm Pro 구독 중일 때만 작동합니다. Pro 계정으로 Last.fm에 로그인해 양식을 작성하고(앱 이름은 자유, 예: Trackhop. 다른 칸은 비워 둬도 됩니다) API key와 Shared secret을 여기에 복사하세요.</string>
     <string name="lastfm_key_create">Last.fm에서 키 받기</string>

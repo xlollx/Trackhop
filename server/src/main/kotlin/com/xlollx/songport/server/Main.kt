@@ -48,6 +48,8 @@ fun installServerConnectors(officialOnly: Boolean = false) {
     com.xlollx.songport.sync.TikTokShare.enabled = !officialOnly
     // Concerts: Vivaticket's dates in Italy, read from its site (unofficial too).
     com.xlollx.songport.sync.Vivaticket.enabled = !officialOnly
+    // Last.fm without a working API key (#134): the public profile pages, read only (unofficial too).
+    com.xlollx.songport.providers.LastFmWeb.enabled = !officialOnly
     // Apple Music removals by writing the whole list (an undocumented endpoint): not in the Microsoft Store's package.
     com.xlollx.songport.providers.AppleMusicProvider.fullListWrites = !officialOnly
     if (!officialOnly) com.xlollx.songport.sync.TikTokShare.recognizer = ServerAudio.recognizer

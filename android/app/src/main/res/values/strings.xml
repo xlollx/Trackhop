@@ -101,6 +101,12 @@
     <string name="lastfm_session_expired">Last.fm ended the session: connect it again with your password to love tracks.</string>
     <string name="lastfm_no_secret">Loving tracks on Last.fm needs the shared secret of your API key: add it next to the key.</string>
     <string name="lastfm_key_needs_pro">Last.fm refused the API key. Since 1 December 2026 Last.fm API keys only work while the account that created the key has a Last.fm Pro subscription. To use the Last.fm API here, use an API key (and its shared secret) created by a Last.fm Pro account.</string>
+    <string name="lastfm_key_needs_pro_web">Without one, Trackhop reads your public Last.fm profile pages instead (loved, recent and most played tracks, read only): connect with your username only.</string>
+    <string name="lastfm_web_readonly">Without a working API key Trackhop only reads your public Last.fm profile pages. Loving tracks and marking listens need an API key (and its shared secret) created by a Last.fm Pro account.</string>
+    <string name="lastfm_web_unreadable">Last.fm\'s website did not show the list (it may be asking for a browser check). Try again later, or use an API key created by a Last.fm Pro account.</string>
+    <string name="lastfm_web_no_user">Last.fm: no public profile named %1$s.</string>
+    <string name="lastfm_web_refused">Last.fm\'s website refused the request (HTTP %1$d), so Trackhop stopped reading. Try again later, or use an API key created by a Last.fm Pro account.</string>
+    <string name="provider_note_lastfm_web">Loved, recent and most played tracks of a Last.fm profile as a source. Since 1 December 2026 a Last.fm API key only works while the account that created it has Last.fm Pro; without such a key Trackhop reads your public profile pages instead (read only, the profile must be public). With a Pro account\'s key and your password, Loved tracks is also a target: Trackhop loves the tracks for you.</string>
     <string name="lastfm_key_title">Your Last.fm API key</string>
     <string name="lastfm_key_body">Loving tracks needs a key of your own, and since 1 December 2026 a Last.fm API key only works while the account that created it has a Last.fm Pro subscription. Signed in to Last.fm with a Pro account, fill in the form (any app name, e.g. Trackhop; the other fields can stay empty), then copy the API key and the shared secret here.</string>
     <string name="lastfm_key_create">Get a key on Last.fm</string>

@@ -100,6 +100,12 @@
     <string name="lastfm_session_expired">Last.fm 已结束会话：请用密码重新连接以标记喜爱曲目。</string>
     <string name="lastfm_no_secret">在 Last.fm 上标记喜爱曲目需要你的 API 密钥的 shared secret：请在密钥旁添加。</string>
     <string name="lastfm_key_needs_pro">Last.fm 拒绝了该 API 密钥。自 2026 年 12 月 1 日起，Last.fm API 密钥仅在创建该密钥的账号订阅了 Last.fm Pro 时才有效。要在此使用 Last.fm API，请使用由 Last.fm Pro 账号创建的 API 密钥（及其 shared secret）。</string>
+    <string name="lastfm_key_needs_pro_web">没有的话，Trackhop 会改为读取你公开的 Last.fm 个人资料页面（喜爱、最近和最常听的曲目，只读）：只用用户名连接即可。</string>
+    <string name="lastfm_web_readonly">没有可用的 API 密钥时，Trackhop 只读取你公开的 Last.fm 个人资料页面。喜爱曲目和记录收听需要由 Last.fm Pro 账号创建的 API 密钥（及其 shared secret）。</string>
+    <string name="lastfm_web_unreadable">Last.fm 网站没有显示该列表（可能在要求浏览器验证）。请稍后再试，或使用由 Last.fm Pro 账号创建的 API 密钥。</string>
+    <string name="lastfm_web_no_user">Last.fm：没有名为 %1$s 的公开个人资料。</string>
+    <string name="lastfm_web_refused">Last.fm 网站拒绝了请求（HTTP %1$d），因此 Trackhop 已停止读取。请稍后再试，或使用由 Last.fm Pro 账号创建的 API 密钥。</string>
+    <string name="provider_note_lastfm_web">将 Last.fm 个人资料中的喜爱、最近和最常听的曲目作为来源。自 2026 年 12 月 1 日起，Last.fm API 密钥仅在创建它的账号拥有 Last.fm Pro 时才有效；没有这样的密钥时，Trackhop 会改为读取你公开的个人资料页面（只读，资料必须公开）。有 Pro 账号的密钥和密码时，喜爱曲目也可作为目标：Trackhop 会替你标记。</string>
     <string name="lastfm_key_title">你的 Last.fm API 密钥</string>
     <string name="lastfm_key_body">要“喜爱”歌曲需要你自己的密钥；自 2026 年 12 月 1 日起，Last.fm API 密钥仅在创建它的账号订阅了 Last.fm Pro 时才有效。用 Pro 账号登录 Last.fm 并填写表单（应用名称随意，例如 Trackhop；其他栏可留空），然后把 API key 和 Shared secret 复制到这里。</string>
     <string name="lastfm_key_create">在 Last.fm 获取密钥</string>

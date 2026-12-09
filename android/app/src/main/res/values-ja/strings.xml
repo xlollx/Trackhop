@@ -100,6 +100,12 @@
     <string name="lastfm_session_expired">Last.fm がセッションを終了しました。トラックをラブするにはパスワードで接続し直してください。</string>
     <string name="lastfm_no_secret">Last.fm でトラックをラブするには API キーの shared secret が必要です。キーの横に追加してください。</string>
     <string name="lastfm_key_needs_pro">Last.fm が API キーを拒否しました。2026年12月1日以降、Last.fm の API キーは、キーを作成したアカウントが Last.fm Pro に加入している間だけ使えます。ここで Last.fm API を使うには、Last.fm Pro アカウントで作成した API キー（と shared secret）を使ってください。</string>
+    <string name="lastfm_key_needs_pro_web">キーがない場合、Trackhop は代わりに公開されている Last.fm プロフィールページを読み込みます（ラブしたトラック、最近の再生、よく聴いたトラック。読み取り専用）。ユーザー名だけで接続してください。</string>
+    <string name="lastfm_web_readonly">有効な API キーがない場合、Trackhop は公開されている Last.fm プロフィールページを読むだけです。曲のラブや再生記録には、Last.fm Pro アカウントで作成した API キー（と shared secret）が必要です。</string>
+    <string name="lastfm_web_unreadable">Last.fm のウェブサイトがリストを表示しませんでした（ブラウザ確認を求めている可能性があります）。しばらくしてから再試行するか、Last.fm Pro アカウントで作成した API キーを使ってください。</string>
+    <string name="lastfm_web_no_user">Last.fm: %1$s という公開プロフィールはありません。</string>
+    <string name="lastfm_web_refused">Last.fm のウェブサイトがリクエストを拒否したため（HTTP %1$d）、Trackhop は読み込みを中止しました。しばらくしてから再試行するか、Last.fm Pro アカウントで作成した API キーを使ってください。</string>
+    <string name="provider_note_lastfm_web">Last.fm プロフィールのラブしたトラック、最近の再生、よく聴いたトラックをソースとして使えます。2026年12月1日以降、Last.fm の API キーは作成したアカウントが Last.fm Pro に加入している間だけ使えます。そのキーがない場合、Trackhop は代わりに公開プロフィールページを読み込みます（読み取り専用、プロフィールの公開が必要）。Pro アカウントのキーとパスワードがあれば保存先にもなり、Trackhop があなたの代わりにラブします。</string>
     <string name="lastfm_key_title">Last.fm の API キー</string>
     <string name="lastfm_key_body">曲を「Love」するには自分のキーが必要です。2026年12月1日以降、Last.fm の API キーは作成したアカウントが Last.fm Pro に加入している間だけ使えます。Pro アカウントで Last.fm にログインしてフォームに入力し（アプリ名は自由、例: Trackhop。他の欄は空欄で可）、API key と Shared secret をここにコピーしてください。</string>
     <string name="lastfm_key_create">Last.fm でキーを取得</string>
