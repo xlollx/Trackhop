@@ -1,6 +1,11 @@
 > [!NOTE]
 > It's December and the holiday mood is on: I'll probably work less on the repo for a while, and issues and fixes may wait a bit. Nothing will be forgotten: with the new year I'll pick up the whole backlog, with new ideas too. Stay tuned! 🎄
 
+> [!WARNING]
+> **(December 7th) Amazon Music known issues**
+> 
+> Amazon recently updated its service calls, which temporarily broke the Amazon Music integration. I'll need a few days to update things and get it back up and running. Thanks for your patience! 🛠️
+
 <p align="center"><img src="docs/assets/turntable.webp" width="360" alt=""></p>
 
 <h1 align="center">Trackhop</h1>
@@ -69,7 +74,7 @@ On your phone, on a schedule. No account, no server, no subscription.</p>
 
 <p align="center"><b>♥ Thank you</b> to the people who keep Trackhop free:<br>
 <!-- supporters:start -->
-THE ICON · Michel Henke · Pisqui❤️ · BjörnH. · Bougtib · Anonymous Mixtape · Anonymous Encore · Anonymous B-side · Ingo Wolf · Villordsutch · Il terronazzo · Alan · Anonymous Bassline · Anonymous Night Owl · Daniel · POPLOP007 · Tom · Ferxizz · Henry · Joshua
+THE ICON · Michel Henke · Pisqui❤️ · BjörnH. · Bougtib · Anonymous Mixtape · Anonymous Encore · Anonymous B-side · Ingo Wolf · Villordsutch · Il terronazzo · Alan · Anonymous Bassline · Anonymous Night Owl · Daniel · POPLOP007 · Tom · Ferxizz · Henry · Joshua · Lucas Camilo Carvalho
 <!-- supporters:end -->
 <br><a href="https://ko-fi.com/xlollx"><img src="docs/assets/badges/kofi.svg" height="28" alt="Support me on Ko-fi"></a>
 <br><sub>Want your name here? <a href="https://ko-fi.com/xlollx">Ko-fi</a> (card or PayPal) or <a href="https://github.com/sponsors/xlollx">GitHub Sponsors</a>.</sub></p>
