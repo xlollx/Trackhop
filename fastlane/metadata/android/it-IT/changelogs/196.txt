@@ -1,0 +1,1 @@
+Trackhop 2.3.10. Last.fm: quando il sito limita le richieste, Trackhop rallenta e continua in una pagina nascosta, così i brani preferiti si aggiornano anche senza chiave Pro.

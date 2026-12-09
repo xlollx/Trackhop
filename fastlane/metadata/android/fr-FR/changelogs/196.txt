@@ -1,0 +1,1 @@
+Trackhop 2.3.10. Last.fm : quand le site limite les requêtes, Trackhop ralentit et continue dans une page cachée, les titres favoris fonctionnent donc sans clé Pro.
