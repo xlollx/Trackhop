@@ -20,6 +20,9 @@ import com.xlollx.songport.platform.Env
  * (X-Requested-With, a same-origin Origin and Referer: Django checks the Referer on HTTPS). The
  * answer is `{"result": true}`. A 403 is a session that ended or a CSRF token refused: the page's
  * token is tried once, then the session is dropped and the user asked to sign in again.
+ * Refused as a client (406, #2310: after a few requests the site answered every one so): the rest
+ * is sent from the loved page open out of sight ([LastFmWeb.pageWriter], a real browser's requests)
+ * where the platform has one; elsewhere the run stops there, what was done kept.
  * Gentle: [GAP_MS] between two writes, across calls too ([pace]: a sync loves in blocks, one after
  * the other); a 429 stops at once, what was written before it kept ([com.xlollx.songport.model.AddsLimited]).
  */
@@ -64,36 +67,51 @@ object LastFmWebLove {
     ) {
         var jar = cookies
         var ended = false
+        val what = if (love) "love" else "unlove"
+        // Stopped by the site's limit or refusal at [at]: those before stay done. A sync's adds get
+        // the rest as not added this time (matched, for the next run); a first 429 stays the plain refusal.
+        fun limited(at: Int, code: Int): Nothing {
+            runCatching { env.log(LastFmProvider.SERVICE, "web $what: the site answered $code after $at of ${tracks.size}: stopped") }
+            val why = env.text("lastfm_web_refused", code)
+            if (love && (at > 0 || code == LastFmWeb.BLOCKED)) throw com.xlollx.songport.model.AddsLimited(tracks.drop(at).mapTo(LinkedHashSet()) { it.id }, why)
+            throw ProviderException(why, code = code)
+        }
+        fun endSession(): Nothing { ended = true; expired(env, onExpired) }
         try {
             var token = cookie(jar, CSRF_COOKIE) ?: run { ended = true; onExpired(); throw ProviderException(env.text("lastfm_web_session_expired"), code = 403) }
             var refreshed = false
-            tracks.forEachIndexed { i, t ->
+            // Where the rest goes out of sight (the site refusing this client, 406); -1: none does.
+            var from = if (LastFmWeb.outOfSightFirst() && writer() != null) 0 else -1
+            if (from < 0) outer@ for ((i, t) in tracks.withIndex()) {
                 while (true) {
-                    val r = pace.run { post(user, jar, token, t, love, userAgent) }
+                    val sent = headers(user, jar, userAgent)
+                    val r = pace.run { post(user, sent, fields(token, t, love)) }
+                    if (!r.ok) runCatching { env.log(LastFmProvider.SERVICE, LastFmWeb.failure("$what POST", r.code, r.body, r.headers, sent, user)) }
                     val before = jar
                     jar = LastFmWebSession.merge(jar, r.headers.values("Set-Cookie"))
                     // The site rotated its CSRF cookie: the new secret is the token from now on.
                     if (jar != before) cookie(jar, CSRF_COOKIE)?.takeIf { it != cookie(before, CSRF_COOKIE) }?.let { token = it }
                     when {
+                        r.code == LastFmWeb.BLOCKED -> {
+                            if (writer() != null) { from = i; break@outer }
+                            limited(i, r.code)
+                        }
                         r.code == 403 && !refreshed -> {
                             refreshed = true
-                            val again = refresh(user, jar, userAgent)
-                            if (again == null) { ended = true; expired(env, onExpired) }
+                            val again = (try { refresh(env, user, jar, userAgent) } catch (e: ProviderException) {
+                                if (e.code == LastFmWeb.BLOCKED && writer() != null) { from = i; break@outer }
+                                if (e.code == 429 || e.code == LastFmWeb.BLOCKED) limited(i, e.code)
+                                throw e
+                            }) ?: endSession()
                             val fresh = again.token ?: cookie(again.cookies, CSRF_COOKIE)
-                            if (fresh == null || (fresh == token && again.cookies == jar)) { ended = true; expired(env, onExpired) }
+                            if (fresh == null || (fresh == token && again.cookies == jar)) endSession()
                             runCatching { env.log(LastFmProvider.SERVICE, "web love: the site refused the call (403): session refreshed, sent once more") }
                             jar = again.cookies
                             token = fresh
                             continue
                         }
-                        r.code == 403 -> { ended = true; expired(env, onExpired) }
-                        r.code == 429 -> {
-                            runCatching { env.log(LastFmProvider.SERVICE, "web ${if (love) "love" else "unlove"}: the site answered 429 after $i of ${tracks.size}: stopped") }
-                            val why = env.text("lastfm_web_refused", 429)
-                            // Some loved already: those stay done, the rest waits for the next run (a sync's adds).
-                            if (love && i > 0) throw com.xlollx.songport.model.AddsLimited(tracks.drop(i).mapTo(LinkedHashSet()) { it.id }, why)
-                            throw ProviderException(why, code = 429)
-                        }
+                        r.code == 403 -> endSession()
+                        r.code == 429 -> limited(i, 429)
                         !r.ok -> throw ProviderException("Last.fm (web): HTTP ${r.code}", code = r.code)
                     }
                     val ok = runCatching { parseJson(r.body)["result"].bool }.getOrNull()
@@ -101,11 +119,57 @@ object LastFmWebLove {
                     break
                 }
             }
-            runCatching { env.log(LastFmProvider.SERVICE, "web ${if (love) "love" else "unlove"}: ${tracks.size} track(s)") }
+            if (from >= 0) jar = outOfSight(env, user, jar, tracks, from, love, userAgent, ::limited, ::endSession)
+            runCatching { env.log(LastFmProvider.SERVICE, "web $what: ${tracks.size} track(s)") }
         } finally {
             // Rotated cookies are kept whatever the outcome, unless the session ended.
             if (!ended && jar != cookies) runCatching { onCookies(jar) }
         }
+    }
+
+    private fun writer(): LastFmWeb.PageWriter? = LastFmWeb.pageWriter?.takeIf { LastFmWeb.enabled }
+
+    /**
+     * [tracks] from [from] on, loved or unloved from the loved page open out of sight (#2310): the
+     * site refused this client's own requests (406), a real browser's page sends them instead, with
+     * the same pace. The page's script adds its own CSRF token. Answers the cookies after it.
+     */
+    private suspend fun outOfSight(
+        env: Env, user: String, cookies: String, tracks: List<Track>, from: Int, love: Boolean, userAgent: String?,
+        limited: (Int, Int) -> Nothing, endSession: () -> Nothing,
+    ): String {
+        val what = if (love) "love" else "unlove"
+        val w = writer() ?: limited(from, LastFmWeb.BLOCKED)
+        // The next writes (and reads) go there at once for a while.
+        LastFmWeb.blocked()
+        runCatching { env.log(LastFmProvider.SERVICE, "web $what: sent from a page out of sight (the site refuses this client's own requests), from ${from + 1} of ${tracks.size}") }
+        var at = from
+        val after = try {
+            w.open(lovedPage(user), cookies, userAgent) { page ->
+                while (at < tracks.size) {
+                    val t = tracks[at]
+                    val r = pace.run { page.post(lovedPage(user), fields(null, t, love)) }
+                    if (r.code !in 200..299) runCatching {
+                        env.log(LastFmProvider.SERVICE, LastFmWeb.failure("$what POST (out of sight)", r.code, r.body, null, mapOf("Cookie" to "yes", "User-Agent" to LastFmWeb.sessionUserAgent(userAgent), "Accept" to "the page's"), user))
+                    }
+                    when {
+                        r.code == 401 || r.code == 403 -> endSession()
+                        r.code == 429 || r.code == LastFmWeb.BLOCKED -> limited(at, r.code)
+                        r.code !in 200..299 -> throw ProviderException("Last.fm (web): HTTP ${r.code}", code = r.code)
+                    }
+                    val ok = runCatching { parseJson(r.body)["result"].bool }.getOrNull()
+                    if (ok != true) throw ProviderException(env.text("lastfm_web_love_failed", t.title))
+                    at++
+                }
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e
+        } catch (e: ProviderException) { throw e
+        } catch (e: com.xlollx.songport.model.AddsLimited) { throw e
+        } catch (e: Exception) {
+            runCatching { env.log(LastFmProvider.SERVICE, "web $what: the page out of sight failed (${e.message ?: e.javaClass.simpleName})") }
+            limited(at, LastFmWeb.BLOCKED)
+        }
+        return after?.let { LastFmWebSession.merge(cookies, LastFmWebSession.cookieHeader(it).split("; ").filter { c -> '=' in c }) } ?: cookies
     }
 
     /** What reading a page with the session gave: the cookies after its Set-Cookie, and its form's masked CSRF token (null when none). */
@@ -114,13 +178,19 @@ object LastFmWebLove {
     /**
      * The loved page read again with the session [cookies]: the site's renewed cookies and its
      * form's masked token. Null when the site sent the request to the sign-in form (the session is
-     * gone) or refused it outright.
+     * gone) or refused it outright (401, 403); another answer but a 2xx is said in the log and
+     * thrown with its code (a 406 or 429 is the site's limit, not the session's end).
      */
-    suspend fun refresh(user: String, cookies: String, userAgent: String? = null): Refreshed? {
-        val r = Http.send("GET", lovedPage(user), headers(user, cookies, userAgent) - "X-Requested-With" + ("Accept" to "text/html"), maxRateLimitRetries = 0)
+    suspend fun refresh(env: Env, user: String, cookies: String, userAgent: String? = null): Refreshed? {
+        val sent = LastFmWeb.headers(LastFmWeb.Session(cookies, userAgent), referer = lovedPage(user))
+        val r = Http.send("GET", lovedPage(user), sent, maxRateLimitRetries = 0)
         if (LastFmWebSession.landedOnLogin(r.url) || r.code == 401 || r.code == 403) return null
+        if (!r.ok) {
+            runCatching { env.log(LastFmProvider.SERVICE, LastFmWeb.failure("love page GET", r.code, r.body, r.headers, sent, user)) }
+            throw ProviderException("Last.fm (web): HTTP ${r.code}", code = r.code)
+        }
         val jar = LastFmWebSession.merge(cookies, r.headers.values("Set-Cookie"))
-        return Refreshed(jar, if (r.ok) FORM_TOKEN.find(r.body)?.groupValues?.get(1) else null)
+        return Refreshed(jar, FORM_TOKEN.find(r.body)?.groupValues?.get(1))
     }
 
     /** What the keep-alive found of the session ([probe]). */
@@ -141,10 +211,12 @@ object LastFmWebLove {
      * the session, which keeps it in use and takes the cookies the site renews. Never retried.
      */
     suspend fun probe(user: String, cookies: String, userAgent: String? = null): Probe {
-        val r = Http.send("GET", LastFmWeb.SITE + PROBE_PATH, headers(user, cookies, userAgent) - "X-Requested-With" + ("Accept" to "text/html"), maxRateLimitRetries = 0)
+        val sent = LastFmWeb.headers(LastFmWeb.Session(cookies, userAgent), referer = LastFmWeb.SITE + "/")
+        val r = Http.send("GET", LastFmWeb.SITE + PROBE_PATH, sent, maxRateLimitRetries = 0)
         return when {
             LastFmWebSession.landedOnLogin(r.url) || r.code == 401 -> Probe.Ended
-            !r.ok -> Probe.Unknown("HTTP ${r.code}")
+            // The whole line of the failure: what the keep-alive says is all the log gets of it.
+            !r.ok -> Probe.Unknown(LastFmWeb.failure("keep-alive GET", r.code, r.body, r.headers, sent, user))
             else -> Probe.Alive(LastFmWebSession.merge(cookies, r.headers.values("Set-Cookie")))
         }
     }
@@ -157,25 +229,36 @@ object LastFmWebLove {
 
     private fun lovedPage(user: String) = "${LastFmWeb.SITE}/user/${Http.enc(user.trim())}/loved"
 
-    /** [userAgent]: the sign-in's, kept with the session; the same browser identity as the page reads ([LastFmWeb.sessionUserAgent]). */
-    private fun headers(user: String, cookies: String, userAgent: String?) = mapOf(
+    /**
+     * [userAgent]: the sign-in's, kept with the session; the same browser identity as the page reads
+     * ([LastFmWeb.sessionUserAgent]). What the page's script sends with its XHR (#2310): any Accept,
+     * the device's languages, and the Sec-Fetch-* of a same-origin CORS-mode request.
+     */
+    private fun headers(user: String, cookies: String, userAgent: String?) = linkedMapOf(
         "Cookie" to cookies,
         "User-Agent" to LastFmWeb.sessionUserAgent(userAgent),
         "X-Requested-With" to "XMLHttpRequest",
         "Origin" to LastFmWeb.SITE,
         "Referer" to lovedPage(user),
         "Accept" to "*/*",
+        "Accept-Language" to LastFmWeb.acceptLanguage(),
+        "Sec-Fetch-Dest" to "empty",
+        "Sec-Fetch-Mode" to "cors",
+        "Sec-Fetch-Site" to "same-origin",
     )
 
-    private suspend fun post(user: String, cookies: String, token: String, t: Track, love: Boolean, userAgent: String?) = Http.send(
-        "POST", lovedPage(user), headers(user, cookies, userAgent),
-        body = Http.jsonBody(Http.query(linkedMapOf(
-            "csrfmiddlewaretoken" to token,
-            "action" to if (love) "love" else "unlove",
-            "track" to t.title,
-            "artist" to t.artists.firstOrNull().orEmpty(),
-            "ajax" to "1",
-        )), FORM_TYPE),
+    /** The form of a love or unlove; without [token] (null) the page out of sight adds its own. */
+    private fun fields(token: String?, t: Track, love: Boolean): Map<String, String> = linkedMapOf<String, String>().apply {
+        token?.let { put("csrfmiddlewaretoken", it) }
+        put("action", if (love) "love" else "unlove")
+        put("track", t.title)
+        put("artist", t.artists.firstOrNull().orEmpty())
+        put("ajax", "1")
+    }
+
+    private suspend fun post(user: String, sent: Map<String, String>, fields: Map<String, String>) = Http.send(
+        "POST", lovedPage(user), sent,
+        body = Http.jsonBody(Http.query(fields), FORM_TYPE),
         maxRateLimitRetries = 0,
     )
 }

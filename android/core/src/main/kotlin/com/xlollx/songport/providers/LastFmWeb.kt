@@ -79,10 +79,23 @@ object LastFmWeb {
     @Volatile private var searchRefused: Pair<Int, Long>? = null
     /** When a search page was last read out of sight because the plain one was a browser check: the next ones go there at once. */
     @Volatile private var searchHiddenAt: Long? = null
+    /**
+     * When the site last refused this client's own requests with 406 (#2310: after a few searches
+     * it answered every request so, the session's included) and a page out of sight got past it:
+     * for [BLOCK_REST_MS] every read, search and love goes out of sight at once.
+     */
+    @Volatile private var blockedAt: Long? = null
+    const val BLOCK_REST_MS = 30 * 60_000L
+
+    /** The site refuses this client's requests (406) and the page out of sight is how to ask it, for now. */
+    fun outOfSightFirst(): Boolean = enabled && blockedAt?.let { clock() - it < BLOCK_REST_MS } == true
+
+    /** A 406 got past out of sight: the next requests go there at once ([outOfSightFirst]). */
+    internal fun blocked() { blockedAt = clock() }
 
     /** What a run remembers forgotten (the tests, between two). */
     internal fun forgetRun() {
-        searchPace.reset(); LastFmWebLove.pace.reset(); searchRefused = null; searchHiddenAt = null
+        searchPace.reset(); LastFmWebLove.pace.reset(); searchRefused = null; searchHiddenAt = null; blockedAt = null
         LastFmProvider.refusedOwnKey = null
     }
 
@@ -106,6 +119,30 @@ object LastFmWeb {
 
     /** Set at start by the builds that have one (and [enabled]); never in the store builds. */
     @Volatile var pageReader: PageReader? = null
+
+    /** What a page out of sight answered a request its own script sent ([HiddenPage.post]): the HTTP code and the body. */
+    class Posted(val code: Int, val body: String)
+
+    /** A page of the site open out of sight, whose script sends requests as the site's own do (a real browser's). */
+    interface HiddenPage {
+        /**
+         * A same-origin `fetch()` POST from the page, as the site's script sends it (a form, with
+         * X-Requested-With and the page's CSRF token, added by the page when [fields] has none).
+         */
+        suspend fun post(url: String, fields: Map<String, String>): Posted
+    }
+
+    /**
+     * Writes out of sight (Android full: a hidden WebView): opens [url] with the session's [cookies]
+     * and [userAgent], runs [block] with the page and closes it. Answers the site's cookies after it
+     * (null when none). Throws when the page could not be opened; [block]'s exceptions go through.
+     */
+    fun interface PageWriter {
+        suspend fun open(url: String, cookies: String, userAgent: String?, block: suspend (HiddenPage) -> Unit): String?
+    }
+
+    /** Set at start by the builds that have one (and [enabled]); never in the store builds. */
+    @Volatile var pageWriter: PageWriter? = null
 
     /** The browser identity a read goes out with: the web session's [cookies] (null: none) and [userAgent]. */
     class Session(val cookies: String?, val userAgent: String?)
@@ -150,17 +187,20 @@ object LastFmWeb {
             searchPace.run {
                 resting()
                 val hiddenAt = searchHiddenAt
-                if (hiddenAt != null && clock() - hiddenAt < SEARCH_REST_MS) {
+                if ((hiddenAt != null && clock() - hiddenAt < SEARCH_REST_MS) || outOfSightFirst()) {
                     readHidden(env, p, s, "search", 1, path, user) { parseSearch(it) }
                 } else {
-                    val f = try { get(env, path, user, s, p) } catch (e: ProviderException) {
+                    val f = try { get(env, path, user, s, p, "search") } catch (e: ProviderException) {
                         if (e.code == 429 || e.code == 403) {
                             searchRefused = e.code to clock()
                             runCatching { env.log(p.id, "web search: refused (${e.code}): no search asked of the site for ${SEARCH_REST_MS / 60_000} min") }
                         }
                         throw e
                     }
-                    try { parseSearch(f.body) } catch (_: NotAList) {
+                    if (f.code == BLOCKED) {
+                        // Refused as a client (406): asked once out of sight, then everything goes there for a while.
+                        readHidden(env, p, s, "search", 1, path, user, refused = BLOCKED) { parseSearch(it) }.also { blocked() }
+                    } else try { parseSearch(f.body) } catch (_: NotAList) {
                         diagnose(env, p, "search", 1, f, user)
                         readHidden(env, p, s, "search", 1, path, user) { parseSearch(it) }.also { searchHiddenAt = clock() }
                     }
@@ -168,6 +208,7 @@ object LastFmWeb {
             }
         } catch (e: ProviderException) {
             if (e.code == 404) return emptyList()
+            if (e.code == BLOCKED) searchRefused = BLOCKED to clock()
             throw ProviderException(e.message ?: env.text("lastfm_web_unreadable"), com.xlollx.songport.model.NoRetry(), e.code)
         }
         if (page.unreadable > 0) runCatching { env.log(p.id, "web search: ${page.unreadable} result row(s) unreadable") }
@@ -217,7 +258,8 @@ object LastFmWeb {
      * user, the site refused). One request.
      */
     suspend fun checkUser(env: Env, user: String): Boolean {
-        get(env, userPath(user, ""), user, Session(null, null))
+        val f = get(env, userPath(user, ""), user, Session(null, null), what = "profile check")
+        if (f.code == BLOCKED) throw ProviderException(env.text("lastfm_web_refused", BLOCKED), code = BLOCKED)
         return true
     }
 
@@ -234,10 +276,24 @@ object LastFmWeb {
      */
     fun sessionUserAgent(sessionUa: String?): String = sessionUa?.takeIf { it.isNotBlank() } ?: engineUserAgent() ?: Http.DESKTOP_UA
 
+    /** The device's language first, then English, as a browser set to it asks ("it-IT,it;q=0.9,en-US;q=0.8,en;q=0.7"). */
+    fun acceptLanguage(locale: java.util.Locale = java.util.Locale.getDefault()): String {
+        val lang = locale.language.takeIf { it.isNotBlank() && it != "und" } ?: return "en-US,en;q=0.9"
+        val tag = locale.toLanguageTag().takeIf { it.isNotBlank() && it != "und" } ?: lang
+        if (lang == "en") return if (tag == "en") "en-US,en;q=0.9" else "$tag,en;q=0.9"
+        val own = if (tag != lang) "$tag,$lang;q=0.9" else lang
+        return "$own,en-US;q=0.8,en;q=0.7"
+    }
+
     private fun engineUserAgent(): String? = runCatching { browserUserAgent() }.getOrNull()?.takeIf { it.isNotBlank() }
 
-    /** The headers of a page read: a browser's where a browser identity is known, else the app's own. */
-    fun headers(s: Session): Map<String, String> {
+    /**
+     * The headers of a page read: a browser's where a browser identity is known, else the app's own.
+     * As a browser: what its navigation to the page sends (#2310), from a page of the site ([referer]):
+     * the HTML Accept, the device's languages, Upgrade-Insecure-Requests and the Sec-Fetch-* of a
+     * same-origin navigation. No client hints (sec-ch-ua): wrong ones would say more than none.
+     */
+    fun headers(s: Session, referer: String? = null): Map<String, String> {
         val ua = if (s.cookies != null) sessionUserAgent(s.userAgent) else s.userAgent ?: engineUserAgent()
         val h = LinkedHashMap<String, String>()
         if (ua == null) {
@@ -245,7 +301,13 @@ object LastFmWeb {
         } else {
             h["User-Agent"] = ua
             h["Accept"] = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
-            h["Accept-Language"] = "en-US,en;q=0.9"
+            h["Accept-Language"] = acceptLanguage()
+            h["Upgrade-Insecure-Requests"] = "1"
+            h["Sec-Fetch-Dest"] = "document"
+            h["Sec-Fetch-Mode"] = "navigate"
+            h["Sec-Fetch-Site"] = if (referer != null) "same-origin" else "none"
+            h["Sec-Fetch-User"] = "?1"
+            referer?.let { h["Referer"] = it }
         }
         s.cookies?.let { h["Cookie"] = it }
         return h
@@ -270,14 +332,18 @@ object LastFmWeb {
         var unreadable = 0
         var page = 1
         var last = 1
-        var hidden = false
+        // Refused as a client a short while ago (406): out of sight at once.
+        var hidden = outOfSightFirst() && pageReader != null
         while (true) {
             if (page > 1) Http.pause(PAGE_GAP_MS)
             val sep = if ('?' in path) '&' else '?'
             val pagePath = if (page == 1) path else "$path${sep}page=$page"
             val parsed = if (hidden) readHidden(env, p, s, what, page, pagePath, user) else {
-                val f = get(env, pagePath, user, s, p)
-                try { parse(f.body, user) } catch (_: NotAList) {
+                val f = get(env, pagePath, user, s, p, what)
+                if (f.code == BLOCKED) {
+                    // Refused as a client (406): this page once out of sight, the rest of the list there too.
+                    readHidden(env, p, s, what, page, pagePath, user, refused = BLOCKED).also { hidden = true; blocked() }
+                } else try { parse(f.body, user) } catch (_: NotAList) {
                     diagnose(env, p, what, page, f, user)
                     readHidden(env, p, s, what, page, pagePath, user).also { hidden = true }
                 }
@@ -296,13 +362,16 @@ object LastFmWeb {
     /** [pagePath] read by the [pageReader], or the plain stop where there is none or it is not the list there either. */
     private suspend fun readHidden(
         env: Env, p: MusicProvider, s: Session, what: String, page: Int, pagePath: String, user: String,
+        /** The code the site refused the plain request with (406), said as that refusal when out of sight cannot help; 0: a check page. */
+        refused: Int = 0,
         parse: (String) -> Page = { parse(it, user) },
     ): Page {
         fun stop(why: String): Nothing {
             runCatching { env.log(p.id, "web: $what page $page $why: stopped") }
+            if (refused != 0) throw ProviderException(env.text("lastfm_web_refused", refused), code = refused)
             throw ProviderException(env.text("lastfm_web_unreadable"))
         }
-        val reader = pageReader?.takeIf { enabled } ?: stop("is not the list (a browser check?)")
+        val reader = pageReader?.takeIf { enabled } ?: stop(if (refused != 0) "was refused ($refused) and there is no page out of sight here" else "is not the list (a browser check?)")
         runCatching { env.log(p.id, "web: $what page $page: read in a page out of sight instead") }
         val h = try {
             reader.read(SITE + pagePath, s.cookies, s.userAgent) { html -> runCatching { parse(html) }.isSuccess }
@@ -337,14 +406,49 @@ object LastFmWeb {
             "check-page markers: ${markers.ifEmpty { listOf("none") }.joinToString()}, cookies sent: ${if (f.cookiesSent) "yes" else "no"}"
     }
 
+    /**
+     * One line for an answer of the site that is not a 2xx (#2310), whatever asked it ([what]: the
+     * request's kind): the code, the body's size and title, the marks of a firewall or a check page,
+     * the answer's Server and whether CF-RAY, Via or X-Served-By came, and what went: whether cookies
+     * did (never their values), the User-Agent's kind and the Accept.
+     */
+    fun failure(what: String, code: Int, body: String, answer: okhttp3.Headers?, sent: Map<String, String>, user: String): String {
+        val title = TITLE.find(body)?.groupValues?.get(1)?.let(::text)?.trim().orEmpty()
+            .let { t -> user.trim().takeIf { it.isNotEmpty() }?.let { t.replace(it, "<user>", ignoreCase = true) } ?: t }.take(80)
+        val marks = wafMarkers(body)
+        val server = answer?.get("Server")?.replace(Regex("[^\\w./ -]"), "")?.take(40)
+        val came = listOf("CF-RAY", "Via", "X-Served-By", "X-Cache").filter { answer?.get(it) != null }
+        val ua = sent["User-Agent"].orEmpty()
+        val uaKind = when {
+            ua.isEmpty() -> "none"
+            ua == ArtistMixSource.userAgent -> "the app's"
+            ua == Http.DESKTOP_UA -> "desktop Chrome"
+            "; wv)" in ua -> "Android WebView"
+            else -> "browser"
+        } + (CHROME.find(ua)?.let { " (${it.value})" } ?: "")
+        return "web $what: HTTP $code, ${body.length} chars, title \"$title\", firewall/check marks: ${marks.ifEmpty { listOf("none") }.joinToString()}, " +
+            "server: ${server ?: "not said"}, headers: ${came.ifEmpty { listOf("none") }.joinToString()}; " +
+            "sent: cookies ${if (sent["Cookie"].isNullOrEmpty()) "no" else "yes"}, ua $uaKind, accept \"${sent["Accept"].orEmpty()}\""
+    }
+
+    /** The marks of a firewall or a check page in [html]: [challengeMarkers] and the usual firewall words. */
+    fun wafMarkers(html: String): List<String> = challengeMarkers(html) + WAF.filter { html.contains(it, ignoreCase = true) }
+
     /** The marks of a browser check found in [html] (Last.fm's "Client Challenge", Cloudflare's `cf-` ones). */
     fun challengeMarkers(html: String): List<String> = CHALLENGE.filter { html.contains(it, ignoreCase = true) }
 
     private fun userPath(user: String, rest: String) = "/user/${Http.enc(user.trim())}" + if (rest.isEmpty()) "" else "/$rest"
 
-    /** One page, or a [ProviderException] that says why not; never tried again by itself. The session's renewed cookies are kept. */
-    private suspend fun get(env: Env, path: String, user: String, s: Session, p: MusicProvider? = null): Fetched {
-        val r = Http.send("GET", SITE + path, headers(s), maxRateLimitRetries = 0, retryServerErrors = false)
+    /**
+     * One page, or a [ProviderException] that says why not; never tried again by itself. The session's
+     * renewed cookies are kept. Any answer but a 2xx is said in one line ([failure]). A 406 (the site
+     * refusing this client, #2310) comes back as a page with code [BLOCKED], for the caller to ask it
+     * out of sight.
+     */
+    private suspend fun get(env: Env, path: String, user: String, s: Session, p: MusicProvider? = null, what: String = "profile"): Fetched {
+        val sent = headers(s, referer = if (path.startsWith(SEARCH_PATH)) "$SITE/" else null)
+        val r = Http.send("GET", SITE + path, sent, maxRateLimitRetries = 0, retryServerErrors = false)
+        if (!r.ok) runCatching { env.log(LastFmProvider.SERVICE, failure("$what GET", r.code, r.body, r.headers, sent, user)) }
         if (s.cookies != null && p is LastFmProvider) {
             val renewed = r.headers.values("Set-Cookie")
             if (renewed.isNotEmpty()) runCatching { p.keepCookies(env, LastFmWebSession.merge(s.cookies, renewed)) }
@@ -353,6 +457,7 @@ object LastFmWeb {
             r.ok -> Fetched(r.code, r.body, s.cookies != null)
             // A browser check answered with a 403 (Cloudflare's way): a page that is not the list, not a refusal.
             r.code == 403 && challengeMarkers(r.body).isNotEmpty() -> Fetched(r.code, r.body, s.cookies != null)
+            r.code == BLOCKED -> Fetched(r.code, r.body, s.cookies != null)
             r.code == 404 -> throw ProviderException(env.text("lastfm_web_no_user", user.trim()), code = 404)
             r.code == 429 || r.code == 403 -> {
                 runCatching { env.log(LastFmProvider.SERVICE, "web: the site answered ${r.code}: stopped (${diagnostics(Fetched(r.code, r.body, s.cookies != null), user)})") }
@@ -382,6 +487,10 @@ object LastFmWeb {
     /** The signed-in visitor's own links in the site's header and its menu: on every page, so never a sign of [user]'s profile. */
     private val OWN_NAV = Regex("""class\s*=\s*["'][^"']*\b(?:auth-link|auth-dropdown[\w-]*|user-nav[\w-]*|masthead[\w-]*)|data-analytics-label\s*=\s*["']profile["']""", RegexOption.IGNORE_CASE)
     /** Check pages: Last.fm's own ("Client Challenge", seen 9/12/2026) and Cloudflare's. */
+    private val WAF = listOf("Access denied", "Not Acceptable", "Request blocked", "Request unsuccessful", "akamai", "Reference #", "Incapsula", "Sucuri", "Varnish", "Fastly error", "cloudflare")
+    private val CHROME = Regex("""Chrome/\d+""")
+    /** The site refusing this client (406 Not Acceptable): asked out of sight instead. */
+    const val BLOCKED = 406
     private val CHALLENGE = listOf("Client Challenge", "challenge-platform", "cf-chl", "cf-browser-verification", "cf-turnstile", "cf_chl_opt", "Just a moment...")
 
     /**
