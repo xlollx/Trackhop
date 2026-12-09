@@ -5,6 +5,10 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.3.7
+
+- **Last.fm**: a 406 "Rate Limited" from the website slows requests down (3 s apart, growing pauses) instead of stopping; every failed web answer is logged with what the site said; the love POST sends browser headers; an unconfirmed love is retried once and the rest of the block goes on (#134).
+
 ## 2.3.6
 
 - **Last.fm**: with a refused (non-Pro) key, songs are searched on the website (`/search/tracks`, with the website session), the refusal is remembered instead of asked again for every song, searches and loves are paced about one a second and stop cleanly at a 429 (#134).

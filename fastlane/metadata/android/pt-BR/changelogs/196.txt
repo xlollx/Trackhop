@@ -1,0 +1,1 @@
+Trackhop 2.3.10. Last.fm: quando o site limita as solicitações, o Trackhop desacelera e continua em uma página oculta, então as favoritas funcionam sem chave Pro.

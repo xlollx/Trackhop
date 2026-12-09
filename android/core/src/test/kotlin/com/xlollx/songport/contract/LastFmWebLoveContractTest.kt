@@ -59,11 +59,14 @@ class LastFmWebLoveContractTest : ContractTest() {
         assertFalse("cookies in the log: ${env.logs}", env.logs.any { it.contains("PLACEHOLDER") })
     }
 
-    @Test fun resultFalseIsAClearError() = runBlocking {
+    /** Not confirmed (sent twice): that track is not added, the others go on. */
+    @Test fun resultFalseIsNotAddedAndTheRestGoesOn() = runBlocking {
         withWebSession()
-        json("""{"result": false}""")
-        assertEquals("lastfm_web_love_failed(Get Lucky)", refused { lf.addTracks(env, MusicProvider.LIKED_ID, tracks) }.message)
-        next(); noMoreRequests()
+        json("""{"result": false}"""); json("""{"result": false}"""); json("""{"result": true}""")
+        val e = try { lf.addTracks(env, MusicProvider.LIKED_ID, tracks); fail(); throw AssertionError() } catch (e: com.xlollx.songport.model.TracksRefused) { e }
+        assertEquals(mapOf("x" to "lastfm_web_love_failed(Get Lucky)"), e.refused)
+        assertEquals("Get Lucky", next().form()["track"]); assertEquals("Get Lucky", next().form()["track"]); assertEquals("Zitti & buoni", next().form()["track"])
+        noMoreRequests()
     }
 
     /** A 403: the page's own CSRF token is tried once, then the session is dropped and the user told to sign in again. */

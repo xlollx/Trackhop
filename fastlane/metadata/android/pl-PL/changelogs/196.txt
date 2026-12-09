@@ -1,0 +1,1 @@
+Trackhop 2.3.10. Last.fm: gdy strona ogranicza zapytania, Trackhop zwalnia i kontynuuje w ukrytej stronie, więc ulubione działają bez klucza Pro.

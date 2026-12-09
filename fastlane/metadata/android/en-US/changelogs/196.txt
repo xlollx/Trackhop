@@ -1,0 +1,1 @@
+Trackhop 2.3.10. Last.fm: when the website limits requests, Trackhop slows down and continues in a hidden page, so loving tracks without a Pro key works.

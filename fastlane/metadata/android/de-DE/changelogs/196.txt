@@ -1,0 +1,1 @@
+Trackhop 2.3.10. Last.fm: Wenn die Website Anfragen begrenzt, wird Trackhop langsamer und arbeitet in einer verborgenen Seite weiter, sodass Lieblingstitel auch ohne Pro-Schlüssel funktionieren.

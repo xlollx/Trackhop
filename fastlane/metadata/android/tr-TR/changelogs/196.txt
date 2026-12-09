@@ -1,0 +1,1 @@
+Trackhop 2.3.10. Last.fm: site istekleri sınırladığında Trackhop yavaşlar ve gizli bir sayfada devam eder; böylece sevilen parçalar Pro anahtarı olmadan çalışır.
