@@ -100,6 +100,15 @@
   }
  },
  {
+  "id": "server-v2.3.5",
+  "kind": "server",
+  "version": "2.3.5",
+  "date": "2026-12-09",
+  "notes": {
+   "en": "- **Last.fm**: loved tracks and the other profile pages are read with the website session (its cookies and a browser User-Agent), and the log says what the site answered when a page is not the list (#134).\n- **Export**: a playlist exported from a service carries each track's link (Soundiiz JSON, JSPF, XSPF and a `track_url` column in CSV) (#150)."
+  }
+ },
+ {
   "id": "server-v2.3.4",
   "kind": "server",
   "version": "2.3.4",
