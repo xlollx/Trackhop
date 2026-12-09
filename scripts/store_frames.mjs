@@ -47,7 +47,10 @@ const LOCALES = Object.keys(TITLES);
 const SHOTS = 10;
 
 
-const MARK = `<svg viewBox="0 0 66 66" aria-hidden="true"><g transform="translate(-21 -21)" fill="currentColor" stroke="currentColor" stroke-linecap="round"><path d="M30.6,40.5 A27,27 0 0 1 77.4,40.5" fill="none" stroke-width="5.5"/><path d="M77.4,67.5 A27,27 0 0 1 30.6,67.5" fill="none" stroke-width="5.5"/><path d="M81.85,36.2 L71.45,42.2 L81.4,47.4 Z" stroke="none"/><path d="M26.15,71.8 L36.55,65.8 L26.6,60.6 Z" stroke="none"/><g transform="translate(2.1 1.5)"><path d="M54.08,61.11 A7,5.6 -20 1 1 40.92,65.89 A7,5.6 -20 1 1 54.08,61.11 Z" stroke="none"/><path d="M52.6,62.5 L52.6,37.5" fill="none" stroke-width="3.6"/><path d="M52.6,37.2 C58.5,38.6 63.4,42.4 63.2,49.6 C61.6,45.2 58,42.9 52.6,42.6 Z" stroke="none"/></g></g></svg>`;
+// The Trackhop mark: the app icon of 2.3 (tt-v-b, the turntable on the beam), the same file as the site's
+// docs/assets/logo-icon.svg, read at start so the frames never drift from it.
+const MARK = readFileSync(new URL('../docs/assets/logo-icon.svg', import.meta.url), 'utf8')
+  .replace(/<\?xml[^>]*>/, '').replace(/<title>[^<]*<\/title>/, '').replace('<svg ', '<svg aria-hidden="true" ');
 
 const CJK = { ja: 'Noto Sans CJK JP', ko: 'Noto Sans CJK KR', zh: 'Noto Sans CJK SC' };
 const fontStack = (lang) => {
