@@ -120,6 +120,15 @@
   }
  },
  {
+  "id": "server-v2.3.6",
+  "kind": "server",
+  "version": "2.3.6",
+  "date": "2026-12-09",
+  "notes": {
+   "en": "- **Last.fm**: with a refused (non-Pro) key, songs are searched on the website (`/search/tracks`, with the website session), the refusal is remembered instead of asked again for every song, searches and loves are paced about one a second and stop cleanly at a 429 (#134)."
+  }
+ },
+ {
   "id": "server-v2.3.5",
   "kind": "server",
   "version": "2.3.5",
