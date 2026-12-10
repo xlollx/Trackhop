@@ -107,10 +107,6 @@ fun LogScreen(data: StoreData, onClose: () -> Unit, onResolve: (String) -> Unit)
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun LogList(data: StoreData, snackbar: SnackbarHostState, onResolve: (String) -> Unit) {
-    if (data.reports.isEmpty()) {
-        EmptyState(Icons.Filled.History, stringResource(R.string.empty_log_title), stringResource(R.string.empty_log_body))
-        return
-    }
     val ctx = LocalContext.current
     var exportOpen by rememberSaveable { mutableStateOf(false) }
     val coordinated = remember { runCatching { com.xlollx.songport.sync.ServerLocks.config(ctx.env) }.getOrNull() != null }
@@ -184,6 +180,9 @@ private fun LogList(data: StoreData, snackbar: SnackbarHostState, onResolve: (St
                 }
                 androidx.compose.material3.Switch(checked = data.settings.logsToServer, onCheckedChange = { on -> Store.get(ctx).updateSettings { it.copy(logsToServer = on) } })
             }
+        }
+        if (data.reports.isEmpty()) item(key = "empty") {
+            EmptyState(Icons.Filled.History, stringResource(R.string.empty_log_title), stringResource(R.string.empty_log_body))
         }
         items(data.reports, key = { it.id }) { r -> ReportRow(r, data.jobs.firstOrNull { it.id == r.jobId }, snackbar, onResolve) }
     }
