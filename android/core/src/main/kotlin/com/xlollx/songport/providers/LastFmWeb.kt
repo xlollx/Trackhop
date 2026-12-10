@@ -48,6 +48,8 @@ object LastFmWeb {
     const val SITE = "https://www.last.fm"
     /** Pages of one list read at most: 50 rows each. */
     const val MAX_PAGES = 20
+    /** Pages of the loved list read at most (50 rows each): a whole library, 10,000 tracks. A shorter cap read only the first 1,000, so the rest looked missing and was loved again on every run. */
+    const val MAX_LOVED_PAGES = 200
     const val PAGE_GAP_MS = 1_000L
 
     /** After the site refused a search (429, 403): how long no search is asked of it. */
@@ -365,9 +367,9 @@ object LastFmWeb {
 
     // ------------------------------------------------------------------ reading
 
-    /** The loved tracks, every page up to [MAX_PAGES]. */
+    /** The loved tracks, every page up to [MAX_LOVED_PAGES]. */
     suspend fun loved(env: Env, p: MusicProvider, user: String): List<Track> =
-        tracks(env, p, "loved tracks", userPath(user, "loved"), user, Int.MAX_VALUE)
+        tracks(env, p, "loved tracks", userPath(user, "loved"), user, Int.MAX_VALUE, maxPages = MAX_LOVED_PAGES)
 
     /** The most played tracks of [period] (Last.fm's period names), at most [limit]. */
     suspend fun topTracks(env: Env, p: MusicProvider, user: String, period: String, limit: Int): List<Track> =
@@ -447,8 +449,8 @@ object LastFmWeb {
         return h
     }
 
-    private suspend fun tracks(env: Env, p: MusicProvider, what: String, path: String, user: String, limit: Int, distinct: Boolean = false): List<Track> {
-        val ts = rows(env, p, what, path, user, limit).map(::track)
+    private suspend fun tracks(env: Env, p: MusicProvider, what: String, path: String, user: String, limit: Int, distinct: Boolean = false, maxPages: Int = MAX_PAGES): List<Track> {
+        val ts = rows(env, p, what, path, user, limit, maxPages).map(::track)
         return if (distinct) ts.distinctBy { it.id } else ts
     }
 
@@ -460,7 +462,7 @@ object LastFmWeb {
      * counts go to the log. A page that is not the list is said ([diagnose]) and read once out of
      * sight ([pageReader]) where there is one; once that worked, the list's next pages are read there too.
      */
-    private suspend fun rows(env: Env, p: MusicProvider, what: String, path: String, user: String, limit: Int): List<Row> {
+    private suspend fun rows(env: Env, p: MusicProvider, what: String, path: String, user: String, limit: Int, maxPages: Int = MAX_PAGES): List<Row> {
         val out = ArrayList<Row>()
         val s = session(env, p)
         var unreadable = 0
@@ -486,7 +488,7 @@ object LastFmWeb {
             out += parsed.rows
             unreadable += parsed.unreadable
             last = maxOf(last, parsed.lastPage)
-            if (parsed.rows.isEmpty() || out.size >= limit || page >= last || page >= MAX_PAGES) break
+            if (parsed.rows.isEmpty() || out.size >= limit || page >= last || page >= maxPages) break
             page++
         }
         val kept = out.take(limit)

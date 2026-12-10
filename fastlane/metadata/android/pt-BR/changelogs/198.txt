@@ -1,0 +1,1 @@
+Trackhop 2.3.12. Last.fm: a lista inteira de favoritas é lida (parava em 1.000), então faixas já favoritas não são enviadas de novo.

@@ -175,11 +175,11 @@ class LastFmProContractTest : ContractTest() {
 
     @Test fun thePageCapHolds() = runBlocking {
         LastFmWeb.enabled = true; user()
-        // Every page says there are 99: only MAX_PAGES are read.
-        val many = page("loved-1.html").replace("?page=2", "?page=99")
-        repeat(LastFmWeb.MAX_PAGES) { text(many, 200) }
-        assertEquals(3 * LastFmWeb.MAX_PAGES, lf.tracks(env, MusicProvider.LIKED_ID).size)
-        repeat(LastFmWeb.MAX_PAGES) { next() }
+        // Every page says there are 999: only MAX_LOVED_PAGES are read (the loved list is read whole, up to 10,000).
+        val many = page("loved-1.html").replace("?page=2", "?page=999")
+        repeat(LastFmWeb.MAX_LOVED_PAGES) { text(many, 200) }
+        assertEquals(3 * LastFmWeb.MAX_LOVED_PAGES, lf.tracks(env, MusicProvider.LIKED_ID).size)
+        repeat(LastFmWeb.MAX_LOVED_PAGES) { next() }
         noMoreRequests()
     }
 

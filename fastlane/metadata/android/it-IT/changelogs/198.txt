@@ -1,0 +1,1 @@
+Trackhop 2.3.12. Last.fm: viene letto tutto l'elenco dei preferiti (si fermava a 1.000), così i brani già preferiti non vengono rimandati.

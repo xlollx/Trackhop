@@ -1,0 +1,1 @@
+Trackhop 2.3.12. Last.fm: sevilenler listesinin tamamı okunur (1.000'de duruyordu), böylece zaten sevilen parçalar yeniden gönderilmez.

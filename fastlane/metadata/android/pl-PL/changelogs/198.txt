@@ -1,0 +1,1 @@
+Trackhop 2.3.12. Last.fm: czytana jest cała lista ulubionych (zatrzymywała się na 1000), więc już dodane utwory nie są wysyłane ponownie.
