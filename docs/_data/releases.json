@@ -1,5 +1,34 @@
 [
  {
+  "id": "v2.3.11",
+  "kind": "app",
+  "version": "2.3.11",
+  "date": "2026-12-10",
+  "notes": {
+   "en": "Trackhop 2.3.11. Last.fm: songs are found from their own page on the website, a failed search no longer stops the sync, and the app update asks only once.",
+   "it": "Trackhop 2.3.11. Last.fm: i brani si trovano dalla loro pagina sul sito, una ricerca non riuscita non ferma più la sync, e l'aggiornamento dell'app chiede conferma una volta sola.",
+   "es": "Trackhop 2.3.11. Last.fm: las canciones se encuentran desde su propia página en la web, una búsqueda fallida ya no detiene la sincronización y la actualización de la app pregunta solo una vez.",
+   "pt": "Trackhop 2.3.11. Last.fm: as faixas são encontradas pela própria página no site, uma busca que falha não para mais a sincronização e a atualização do app pergunta só uma vez.",
+   "fr": "Trackhop 2.3.11. Last.fm : les titres sont trouvés depuis leur propre page sur le site, une recherche échouée n'arrête plus la synchronisation et la mise à jour de l'app ne demande qu'une fois.",
+   "de": "Trackhop 2.3.11. Last.fm: Titel werden über ihre eigene Seite auf der Website gefunden, eine fehlgeschlagene Suche stoppt die Synchronisierung nicht mehr, und das App-Update fragt nur einmal.",
+   "pl": "Trackhop 2.3.11. Last.fm: utwory są znajdowane z ich własnej strony w serwisie, nieudane wyszukiwanie nie zatrzymuje już synchronizacji, a aktualizacja aplikacji pyta tylko raz.",
+   "ru": "Trackhop 2.3.11. Last.fm: треки находятся по их собственной странице на сайте, неудачный поиск больше не останавливает синхронизацию, а обновление приложения спрашивает только один раз.",
+   "tr": "Trackhop 2.3.11. Last.fm: parçalar sitedeki kendi sayfalarından bulunur, başarısız bir arama artık eşitlemeyi durdurmaz ve uygulama güncellemesi yalnızca bir kez sorar.",
+   "ja": "Trackhop 2.3.11. Last.fm：曲はサイト上の各曲ページから見つけるようになり、検索の失敗で同期が止まらなくなりました。アプリの更新の確認も1回だけになりました。",
+   "ko": "Trackhop 2.3.11. Last.fm: 곡을 웹사이트의 곡 페이지에서 찾고, 검색 실패로 동기화가 멈추지 않으며, 앱 업데이트 확인은 한 번만 묻습니다.",
+   "zh": "Trackhop 2.3.11. Last.fm：通过网站上的曲目页面查找曲目，搜索失败不再中断同步，应用更新也只需确认一次。"
+  }
+ },
+ {
+  "id": "server-v2.3.8",
+  "kind": "server",
+  "version": "2.3.8",
+  "date": "2026-12-10",
+  "notes": {
+   "en": "- **Last.fm**: songs are matched from their own page (`/music/<artist>/_/<title>`, canonical link) before the search page; the search page is read from any track links; a failed search leaves the rest for the next run instead of failing the sync; a 406 makes the next 6 hours start in the hidden page (Android) (#134)."
+  }
+ },
+ {
   "id": "v2.3.10",
   "kind": "app",
   "version": "2.3.10",
