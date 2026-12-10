@@ -151,7 +151,7 @@ internal object LookCss {
 §§ .card[style*="--ja"]{--a:var(--ja);--i:var(--ji)}
 §§ .card[style*="--ja"] .who a{color:var(--i)}
 §§[data-fill=on] .card[style*="--ja"]{--fillc:linear-gradient(color-mix(in srgb,var(--a) var(--fp),transparent),color-mix(in srgb,var(--a) var(--fp),transparent))}
-§§[data-material=off]{--page-tex:var(--bg);--card-tex:var(--surface);--btn-tex:var(--accent);--btn2-tex:var(--accent-2);--chip-tex:var(--surface-2);--sel-tex:var(--sel-flat);--nav-on:var(--sel-flat);--top-tex:var(--surface);--flank-l:none;--flank-r:none;--track:var(--track-flat,var(--surface-2));--track-sh:0 0 0 0 transparent}
+§§[data-material=off]{--page-tex:var(--bg);--card-tex:var(--surface);--btn-tex:var(--accent);--btn2-tex:var(--accent-2);--chip-tex:var(--surface-2);--sel-tex:var(--sel-flat);--nav-on:var(--sel-flat);--nav-on-ink:var(--sel-ink);--top-tex:var(--surface);--flank-l:none;--flank-r:none;--track:var(--track-flat,var(--surface-2));--track-sh:0 0 0 0 transparent}
 @media (max-width:560px){§§ h1{font-size:calc(var(--ttl-size) - 6px)}§§ .top{border-radius:var(--top-r)}}
 """
 
