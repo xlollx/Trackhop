@@ -1,0 +1,1 @@
+Trackhop 2.3.11. Last.fm: as faixas são encontradas pela própria página no site, uma busca que falha não para mais a sincronização e a atualização do app pergunta só uma vez.

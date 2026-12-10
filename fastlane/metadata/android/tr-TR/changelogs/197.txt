@@ -1,0 +1,1 @@
+Trackhop 2.3.11. Last.fm: parçalar sitedeki kendi sayfalarından bulunur, başarısız bir arama artık eşitlemeyi durdurmaz ve uygulama güncellemesi yalnızca bir kez sorar.

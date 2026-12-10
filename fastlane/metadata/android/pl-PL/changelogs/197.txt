@@ -1,0 +1,1 @@
+Trackhop 2.3.11. Last.fm: utwory są znajdowane z ich własnej strony w serwisie, nieudane wyszukiwanie nie zatrzymuje już synchronizacji, a aktualizacja aplikacji pyta tylko raz.

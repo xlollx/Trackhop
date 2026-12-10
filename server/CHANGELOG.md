@@ -5,6 +5,10 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.3.8
+
+- **Last.fm**: songs are matched from their own page (`/music/<artist>/_/<title>`, canonical link) before the search page; the search page is read from any track links; a failed search leaves the rest for the next run instead of failing the sync; a 406 makes the next 6 hours start in the hidden page (Android) (#134).
+
 ## 2.3.7
 
 - **Last.fm**: a 406 "Rate Limited" from the website slows requests down (3 s apart, growing pauses) instead of stopping; every failed web answer is logged with what the site said; the love POST sends browser headers; an unconfirmed love is retried once and the rest of the block goes on (#134).

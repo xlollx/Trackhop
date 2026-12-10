@@ -1,0 +1,1 @@
+Trackhop 2.3.11. Last.fm : les titres sont trouvés depuis leur propre page sur le site, une recherche échouée n'arrête plus la synchronisation et la mise à jour de l'app ne demande qu'une fois.

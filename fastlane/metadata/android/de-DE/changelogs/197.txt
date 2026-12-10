@@ -1,0 +1,1 @@
+Trackhop 2.3.11. Last.fm: Titel werden über ihre eigene Seite auf der Website gefunden, eine fehlgeschlagene Suche stoppt die Synchronisierung nicht mehr, und das App-Update fragt nur einmal.

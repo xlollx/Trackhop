@@ -1,0 +1,1 @@
+Trackhop 2.3.11. Last.fm: i brani si trovano dalla loro pagina sul sito, una ricerca non riuscita non ferma più la sync, e l'aggiornamento dell'app chiede conferma una volta sola.
