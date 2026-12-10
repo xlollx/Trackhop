@@ -1,0 +1,1 @@
+Trackhop 2.3.11. Last.fm: songs are found from their own page on the website, a failed search no longer stops the sync, and the app update asks only once.

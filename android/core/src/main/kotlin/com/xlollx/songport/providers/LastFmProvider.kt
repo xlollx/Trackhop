@@ -267,8 +267,7 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
      * refused on the way (#239). Its tracks have the ids the loved list gives.
      */
     override suspend fun search(ctx: Env, track: Track): List<Track> = read(ctx, web = {
-        val q = listOfNotNull(track.artists.firstOrNull()?.takeIf { it.isNotBlank() }, track.title).joinToString(" ")
-        LastFmWeb.search(ctx, this, ctx.tokens.get(id)?.userName.orEmpty(), q)
+        LastFmWeb.search(ctx, this, ctx.tokens.get(id)?.userName.orEmpty(), track.artists.firstOrNull().orEmpty(), track.title)
     }, what = "searching on the website") { super.search(ctx, track) }
 
     override fun keyRefusal(ctx: Env, code: Int?, http: Int, message: String?): ProviderException? {

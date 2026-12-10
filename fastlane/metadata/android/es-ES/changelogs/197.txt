@@ -1,0 +1,1 @@
+Trackhop 2.3.11. Last.fm: las canciones se encuentran desde su propia página en la web, una búsqueda fallida ya no detiene la sincronización y la actualización de la app pregunta solo una vez.

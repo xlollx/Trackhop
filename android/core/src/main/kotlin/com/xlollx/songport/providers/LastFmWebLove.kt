@@ -84,7 +84,7 @@ object LastFmWebLove {
             var refreshed = false
             var again = false
             // Where the rest goes out of sight (the site refusing this client, 406); -1: none does.
-            var from = if (LastFmWeb.outOfSightFirst() && writer() != null) 0 else -1
+            var from = if (LastFmWeb.outOfSightFirst(env) && writer() != null) 0 else -1
             if (from < 0) outer@ for ((i, t) in tracks.withIndex()) {
                 while (true) {
                     val sent = headers(user, jar, userAgent)
@@ -96,6 +96,7 @@ object LastFmWebLove {
                     if (jar != before) cookie(jar, CSRF_COOKIE)?.takeIf { it != cookie(before, CSRF_COOKIE) }?.let { token = it }
                     when {
                         r.code == LastFmWeb.BLOCKED -> {
+                            LastFmWeb.rateLimitedNow(env)
                             if (writer() == null) limited(i, r.code)
                             LastFmWeb.slowDown(env, "$what refused (406)")
                             from = i; break@outer

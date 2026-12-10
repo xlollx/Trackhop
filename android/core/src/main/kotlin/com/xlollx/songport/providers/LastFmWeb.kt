@@ -87,8 +87,22 @@ object LastFmWeb {
     @Volatile private var blockedAt: Long? = null
     const val BLOCK_REST_MS = 30 * 60_000L
 
-    /** The site refuses this client's requests (406) and the page out of sight is how to ask it, for now. */
-    fun outOfSightFirst(): Boolean = enabled && blockedAt?.let { clock() - it < BLOCK_REST_MS } == true
+    /** How long a 406 ("Rate Limited") is remembered across runs and restarts (#2311): reads and searches start out of sight. */
+    const val LIMITED_MEMORY_MS = 6 * 3600_000L
+    private const val KV = "lastfm-web"
+    private const val LIMITED_KEY = "limitedAt"
+    /** The wall clock of what is kept across restarts; the tests set their own. */
+    @Volatile internal var wallClock: () -> Long = { System.currentTimeMillis() }
+
+    /**
+     * The site refuses this client's requests (406) and the page out of sight is how to ask it, for
+     * now: one got past it in this run, or [env] keeps a 406 of the last [LIMITED_MEMORY_MS].
+     */
+    fun outOfSightFirst(env: Env? = null): Boolean = enabled && (blockedAt?.let { clock() - it < BLOCK_REST_MS } == true ||
+        env?.let { e -> runCatching { e.keyValues(KV)[LIMITED_KEY]?.toLongOrNull() }.getOrNull()?.let { wallClock() - it in 0 until LIMITED_MEMORY_MS } } == true)
+
+    /** The site answered 406: kept (with [env]) so that the next runs, after a restart too, start out of sight. */
+    internal fun rateLimitedNow(env: Env) { runCatching { env.keyValues(KV)[LIMITED_KEY] = wallClock().toString() } }
 
     /** A 406 got past out of sight: the next requests go there at once ([outOfSightFirst]). */
     internal fun blocked() { blockedAt = clock() }
@@ -119,10 +133,14 @@ object LastFmWeb {
     /** The page out of sight was closed by Android (its renderer stopped, most often for memory). */
     class PageGone(message: String = "the page out of sight was closed by Android") : java.io.IOException(message)
 
+    /** The page out of sight answered 404: nothing there (a track Last.fm does not know). */
+    class PageMissing(message: String = "the site answered 404") : java.io.IOException(message)
+
     /** What a run remembers forgotten (the tests, between two). */
     internal fun forgetRun() {
         searchPace.reset(); LastFmWebLove.pace.reset(); searchRefused = null; searchHiddenAt = null; blockedAt = null
         limitedTimes = 0; limitedAt = null
+        wallClock = { System.currentTimeMillis() }
         LastFmProvider.refusedOwnKey = null
     }
 
@@ -195,66 +213,154 @@ object LastFmWeb {
     // ------------------------------------------------------------------ search
 
     /**
-     * The site's search for [query] (artist and title), its first page: at most [SEARCH_LIMIT] tracks,
-     * with the ids the loved list gives (their pages), so a track found is the loved one. Nothing
-     * found is an empty list. A refusal (429, 403) or a page that is not the results stops with the
-     * plain message, as a [com.xlollx.songport.model.NoRetry]: a sync stops searching at once.
+     * Last.fm's own spelling of [artist]'s [title] (#2311): first the track's page itself,
+     * `/music/<artist>/_/<title>` (its canonical address names the track as the site does), and
+     * when the site has no such page (404), or no artist is known, its search page (first page, at
+     * most [SEARCH_LIMIT] tracks). The tracks have the ids the loved list gives (their pages), so a
+     * track found is the loved one. Nothing found is an empty list. A refusal (429, 403) or a page
+     * that is not what was asked stops with the plain message, as a [com.xlollx.songport.model.NoRetry].
      */
-    suspend fun search(env: Env, p: MusicProvider, user: String, query: String): List<Track> {
-        val q = query.trim().replace(Regex("\\s+"), " ")
-        if (q.isEmpty()) return emptyList()
-        val path = "$SEARCH_PATH?q=${Http.enc(q)}"
+    suspend fun search(env: Env, p: MusicProvider, user: String, artist: String, title: String): List<Track> {
+        val a = artist.trim().replace(Regex("\\s+"), " ")
+        val t = title.trim().replace(Regex("\\s+"), " ")
+        if (t.isEmpty()) return emptyList()
+        if (a.isNotEmpty()) {
+            val page = searchPage(env, p, user, "track page", trackPath(a, t), missingOk = true, parse = ::parseTrack)
+            if (page != null) return page.rows.map(::track)
+        }
+        val q = listOf(a, t).filter { it.isNotEmpty() }.joinToString(" ")
+        val page = searchPage(env, p, user, "search", "$SEARCH_PATH?q=${Http.enc(q)}", missingOk = true, hint = { structure(it, q) }, parse = ::parseSearch)
+            ?: return emptyList()
+        if (page.unreadable > 0) runCatching { env.log(p.id, "web search: ${page.unreadable} result row(s) unreadable") }
+        return page.rows.filter { TRACK_HREF.containsMatchIn(it.url.removePrefix(SITE)) && it.artist.isNotEmpty() }
+            .take(SEARCH_LIMIT).map(::track).distinctBy { it.id }
+    }
+
+    /** A track's page as Last.fm writes its address: names with "+" for a space, the rest percent-encoded ("AC%2FDC", "%26", "%3F", "%2B"). */
+    fun trackPath(artist: String, title: String): String = "/music/${pathEnc(artist)}/_/${pathEnc(title)}"
+
+    private fun pathEnc(s: String): String = java.net.URLEncoder.encode(s, "UTF-8")
+
+    /**
+     * One page of the matching ([path]), paced with the other searches: asked plainly, or out of sight
+     * where the site refuses this client or showed a browser check. Null when the site has no such
+     * page ([missingOk]: a 404). [hint] says, for a page that is not what was asked, what it held.
+     */
+    private suspend fun searchPage(
+        env: Env, p: MusicProvider, user: String, what: String, path: String, missingOk: Boolean,
+        hint: ((String) -> String)? = null, parse: (String) -> Page,
+    ): Page? {
         val s = session(env, p)
         // Refused a short while ago: not asked again, said at once (no wait for the pace either).
         fun resting() = searchRefused?.let { (code, at) ->
             if (clock() - at < SEARCH_REST_MS) throw ProviderException(env.text("lastfm_web_refused", code), com.xlollx.songport.model.NoRetry(), code)
         }
         resting()
-        val page = try {
+        return try {
             searchPace.run {
                 resting()
                 val hiddenAt = searchHiddenAt
-                if ((hiddenAt != null && clock() - hiddenAt < SEARCH_REST_MS) || outOfSightFirst()) {
-                    readHidden(env, p, s, "search", 1, path, user) { parseSearch(it) }
+                if (pageReader != null && ((hiddenAt != null && clock() - hiddenAt < SEARCH_REST_MS) || outOfSightFirst(env))) {
+                    readHidden(env, p, s, what, 1, path, user, hint = hint, parse = parse)
                 } else {
-                    val f = try { get(env, path, user, s, p, "search") } catch (e: ProviderException) {
+                    val f = try { get(env, path, user, s, p, what, missingOk = missingOk) } catch (e: ProviderException) {
                         if (e.code == 429 || e.code == 403) {
                             searchRefused = e.code to clock()
                             runCatching { env.log(p.id, "web search: refused (${e.code}): no search asked of the site for ${SEARCH_REST_MS / 60_000} min") }
                         }
                         throw e
                     }
-                    if (f.code == BLOCKED) {
-                        // Refused as a client (406): asked once out of sight, then everything goes there for a while.
-                        slowDown(env, "search refused (406)")
-                        readHidden(env, p, s, "search", 1, path, user, refused = BLOCKED) { parseSearch(it) }.also { blocked() }
-                    } else try { parseSearch(f.body) } catch (_: NotAList) {
-                        diagnose(env, p, "search", 1, f, user)
-                        readHidden(env, p, s, "search", 1, path, user) { parseSearch(it) }.also { searchHiddenAt = clock() }
+                    when {
+                        f.code == 404 -> throw ProviderException("not found", code = 404)
+                        f.code == BLOCKED -> {
+                            // Refused as a client (406): asked once out of sight, then everything goes there for a while.
+                            slowDown(env, "$what refused (406)")
+                            readHidden(env, p, s, what, 1, path, user, refused = BLOCKED, hint = hint, parse = parse).also { blocked() }
+                        }
+                        else -> try { parse(f.body) } catch (_: NotAList) {
+                            diagnose(env, p, what, 1, f, user)
+                            hint?.let { h -> runCatching { env.log(p.id, "web: $what page structure: ${h(f.body)}") } }
+                            readHidden(env, p, s, what, 1, path, user, hint = hint, parse = parse).also { searchHiddenAt = clock() }
+                        }
                     }
                 }
             }
         } catch (e: ProviderException) {
-            if (e.code == 404) return emptyList()
+            if (e.code == 404 && missingOk) return null
             if (e.code == BLOCKED) searchRefused = BLOCKED to clock()
             throw ProviderException(e.message ?: env.text("lastfm_web_unreadable"), com.xlollx.songport.model.NoRetry(), e.code)
         }
-        if (page.unreadable > 0) runCatching { env.log(p.id, "web search: ${page.unreadable} result row(s) unreadable") }
-        return page.rows.filter { TRACK_HREF.containsMatchIn(it.url.removePrefix(SITE)) && it.artist.isNotEmpty() }
-            .take(SEARCH_LIMIT).map(::track).distinctBy { it.id }
     }
 
     /**
-     * The track rows of a search page. A page with no chart list is an empty result only when it
-     * says so (its "no results" message); otherwise it is [NotAList] (a browser check, another layout).
+     * The track a track's page is about: its canonical address (else og:url), with the page's own
+     * header for the names (`header-new-title`, the artist's `header-new-crumb`; else the address's).
+     * [NotAList] when the page names no track (a browser check, another page).
+     */
+    fun parseTrack(html: String): Page {
+        if (challengeMarkers(html).isNotEmpty()) throw NotAList()
+        val heading = H1_TITLE.find(html)?.groupValues?.get(1)?.let(::text)?.trim()?.takeIf { it.isNotEmpty() }
+        val crumb = CRUMB.find(html)
+        val crumbName = crumb?.groupValues?.get(2)?.let(::text)?.trim()?.takeIf { it.isNotEmpty() }
+        val address = listOf(CANONICAL, OG_URL).firstNotNullOfOrNull { re ->
+            re.findAll(html).firstNotNullOfOrNull { m -> XmlTokens.attributes(m.value.removePrefix("<link").removePrefix("<meta").removeSuffix(">").removeSuffix("/")).let { it["href"] ?: it["content"] } }
+        }?.let { XmlTokens.unescape(it).removePrefix(SITE).substringBefore('?').substringBefore('#').trimEnd('/') }
+        val m = address?.let { TRACK_PATH.matchEntire(it) }
+        val path = m?.value ?: run {
+            // No address of a track: the header's artist link and title, when the page has both.
+            val artistHref = crumb?.let { XmlTokens.attributes(it.groupValues[1])["href"] }?.removePrefix(SITE)?.takeIf { ARTIST_PATH.matches(it) } ?: throw NotAList()
+            "$artistHref/_/${pathEnc(heading ?: throw NotAList())}"
+        }
+        val parts = TRACK_PATH.matchEntire(path) ?: throw NotAList()
+        val title = heading ?: pathName(parts.groupValues[2])
+        val artist = crumbName ?: pathName(parts.groupValues[1])
+        return Page(listOf(Row(title, artist, SITE + path)), 0, 1)
+    }
+
+    /**
+     * The tracks of a search page: its chart rows where it has them; else every link to a track's page
+     * (`/music/<artist>/_/<track>`) outside the site's header, menus and footer, once each, named by
+     * the link (its title, else its text) and the artist by its address. None and the page does not
+     * say "no results": [NotAList] (a browser check, a layout that hides them).
      */
     fun parseSearch(html: String): Page {
         if (challengeMarkers(html).isNotEmpty()) throw NotAList()
-        if (!html.contains("chartlist", ignoreCase = true)) {
-            if (NO_RESULTS.containsMatchIn(html)) return Page(emptyList(), 0, 1)
-            throw NotAList()
+        if (html.contains("chartlist", ignoreCase = true)) {
+            val c = chart(html)
+            if (c.rows.isNotEmpty()) return c.copy(lastPage = 1)
         }
-        return chart(html).copy(lastPage = 1)
+        val links = trackLinks(html)
+        if (links.isNotEmpty()) return Page(links, 0, 1)
+        if (NO_RESULTS.containsMatchIn(html)) return Page(emptyList(), 0, 1)
+        throw NotAList()
+    }
+
+    private fun trackLinks(html: String): List<Row> {
+        val body = SITE_CHROME.replace(html, " ")
+        val out = LinkedHashMap<String, Row>()
+        for (a in LINK.findAll(body)) {
+            val attrs = XmlTokens.attributes(a.groupValues[1])
+            val href = XmlTokens.unescape(attrs["href"].orEmpty()).removePrefix(SITE).substringBefore('?').substringBefore('#')
+            val m = TRACK_PATH.matchEntire(href) ?: continue
+            val url = SITE + m.value
+            if (url in out) continue
+            val title = (attrs["title"]?.let(XmlTokens::unescape) ?: text(a.groupValues[2])).trim().ifEmpty { pathName(m.groupValues[2]) }
+            out[url] = Row(title, pathName(m.groupValues[1]), url)
+        }
+        return out.values.toList()
+    }
+
+    /**
+     * What a page that is not the results held, for the log (#2311): how many links to a track's
+     * page, the first class names that speak of results, tracks, charts or search, and whether the
+     * query is in it. Never a cookie's value.
+     */
+    fun structure(html: String, query: String): String {
+        val links = LINK.findAll(html).count { a -> TRACK_PATH.matchEntire(XmlTokens.attributes(a.groupValues[1])["href"].orEmpty().removePrefix(SITE).substringBefore('?')) != null }
+        val classes = CLASS_ATTR.findAll(html).flatMap { it.groupValues[1].split(Regex("\\s+")).asSequence() }
+            .filter { c -> c.isNotBlank() && STRUCTURE_WORDS.containsMatchIn(c) }.distinct().take(15).toList()
+        val asked = query.isNotBlank() && (html.contains(query, ignoreCase = true) || html.contains(query.replace("&", "&amp;"), ignoreCase = true))
+        return "track links $links, classes: ${classes.ifEmpty { listOf("none") }.joinToString(" ")}, query in the page: ${if (asked) "yes" else "no"}"
     }
 
     // ------------------------------------------------------------------ reading
@@ -361,7 +467,7 @@ object LastFmWeb {
         var page = 1
         var last = 1
         // Refused as a client a short while ago (406): out of sight at once.
-        var hidden = outOfSightFirst() && pageReader != null
+        var hidden = outOfSightFirst(env) && pageReader != null
         while (true) {
             if (page > 1) Http.pause(maxOf(PAGE_GAP_MS, limitedGap()))
             val sep = if ('?' in path) '&' else '?'
@@ -393,6 +499,7 @@ object LastFmWeb {
         env: Env, p: MusicProvider, s: Session, what: String, page: Int, pagePath: String, user: String,
         /** The code the site refused the plain request with (406), said as that refusal when out of sight cannot help; 0: a check page. */
         refused: Int = 0,
+        hint: ((String) -> String)? = null,
         parse: (String) -> Page = { parse(it, user) },
     ): Page {
         fun stop(why: String): Nothing {
@@ -402,7 +509,7 @@ object LastFmWeb {
         }
         val reader = pageReader?.takeIf { enabled } ?: stop(if (refused != 0) "was refused ($refused) and there is no page out of sight here" else "is not the list (a browser check?)")
         // Said once while everything goes out of sight, not for every page.
-        if (!outOfSightFirst()) runCatching { env.log(p.id, "web: $what page $page: read in a page out of sight instead") }
+        if (!outOfSightFirst(env)) runCatching { env.log(p.id, "web: $what page $page: read in a page out of sight instead") }
         var gone = false
         suspend fun once(): Hidden? = try {
             reader.read(SITE + pagePath, s.cookies, s.userAgent) { html -> runCatching { parse(html) }.isSuccess }
@@ -412,6 +519,8 @@ object LastFmWeb {
         }
         val h = try { once() } catch (first: Exception) {
             if (first is kotlinx.coroutines.CancellationException) throw first
+            // Nothing at that address (a track's page Last.fm does not have): not found, not a failure.
+            if (first is PageMissing) throw ProviderException("not found", code = 404)
             // Not loaded (a time limit, the site's limit, Android closing it): waited out and tried once more.
             slowDown(env, "$what page $page did not load out of sight (${first.message ?: first.javaClass.simpleName})")
             try { once() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
@@ -425,6 +534,7 @@ object LastFmWeb {
         if (s.cookies != null) h.cookies?.let { c -> (p as? LastFmProvider)?.keepCookies(env, LastFmWebSession.merge(s.cookies, setCookies(c))) }
         return try { parse(h.html) } catch (_: NotAList) {
             diagnose(env, p, "$what (out of sight)", page, Fetched(0, h.html, s.cookies != null), user)
+            hint?.let { f -> runCatching { env.log(p.id, "web: $what (out of sight) page structure: ${f(h.html)}") } }
             stop("is not the list out of sight either")
         }
     }
@@ -489,9 +599,12 @@ object LastFmWeb {
      * refusing this client, #2310) comes back as a page with code [BLOCKED], for the caller to ask it
      * out of sight.
      */
-    private suspend fun get(env: Env, path: String, user: String, s: Session, p: MusicProvider? = null, what: String = "profile"): Fetched {
-        val sent = headers(s, referer = if (path.startsWith(SEARCH_PATH)) "$SITE/" else null)
+    private suspend fun get(env: Env, path: String, user: String, s: Session, p: MusicProvider? = null, what: String = "profile", missingOk: Boolean = false): Fetched {
+        val sent = headers(s, referer = if (path.startsWith(SEARCH_PATH) || path.startsWith("/music/")) "$SITE/" else null)
         val r = Http.send("GET", SITE + path, sent, maxRateLimitRetries = 0, retryServerErrors = false)
+        if (r.code == BLOCKED) rateLimitedNow(env)
+        // A track's page the site does not have is the usual "not found": no line for it.
+        if (missingOk && r.code == 404) return Fetched(404, "", s.cookies != null)
         if (!r.ok) runCatching { env.log(LastFmProvider.SERVICE, failure("$what GET", r.code, r.body, r.headers, sent, user)) }
         if (s.cookies != null && p is LastFmProvider) {
             val renewed = r.headers.values("Set-Cookie")
@@ -525,6 +638,16 @@ object LastFmWeb {
     private val TRACK_HREF = Regex("""^/music/([^/?#]+)/_/([^/?#]+)""")
     private const val SEARCH_PATH = "/search/tracks"
     /** The search page's word for nothing found (its "no data" box, or the sentence). */
+    private val TRACK_PATH = Regex("""/music/([^/?#]+)/_/([^/?#]+)""")
+    private val ARTIST_PATH = Regex("""/music/[^/?#]+""")
+    private val CANONICAL = Regex("""<link\b[^>]*\brel\s*=\s*["']canonical["'][^>]*>""", RegexOption.IGNORE_CASE)
+    private val OG_URL = Regex("""<meta\b[^>]*\bproperty\s*=\s*["']og:url["'][^>]*>""", RegexOption.IGNORE_CASE)
+    private val H1_TITLE = Regex("""<h1\b[^>]*class="[^"]*\bheader-new-title\b[^"]*"[^>]*>(.*?)</h1>""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+    private val CRUMB = Regex("""<a\b([^>]*\bheader-new-crumb\b[^>]*)>(.*?)</a>""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+    /** The site's own header, menus, footer and scripts: never results. */
+    private val SITE_CHROME = Regex("""<(header|nav|footer|script)\b[^>]*>.*?</\1>""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+    private val CLASS_ATTR = Regex("""\bclass\s*=\s*["']([^"']*)["']""", RegexOption.IGNORE_CASE)
+    private val STRUCTURE_WORDS = Regex("result|track|chart|search", RegexOption.IGNORE_CASE)
     private val NO_RESULTS = Regex("""no-data-message|didn['’]t return any results|No results""", RegexOption.IGNORE_CASE)
     private val TITLE = Regex("""<title\b[^>]*>(.*?)</title>""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
     private val A_TAG = Regex("""<a\b[^>]*>""", RegexOption.IGNORE_CASE)

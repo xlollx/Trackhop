@@ -187,6 +187,7 @@ object LastFmHiddenPage {
         try {
             val failed = withTimeoutOrNull(LOAD_MS) { done.await() } ?: if (!done.isCompleted) "the page did not load in ${LOAD_MS / 1000}s" else null
             if (gone) throw LastFmWeb.PageGone()
+            if (failed == "the site answered 404") throw LastFmWeb.PageMissing()
             failed?.let { throw java.io.IOException(it) }
             return web
         } catch (e: Throwable) {
