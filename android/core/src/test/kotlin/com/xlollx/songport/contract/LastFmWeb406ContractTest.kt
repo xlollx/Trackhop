@@ -112,6 +112,7 @@ class LastFmWeb406ContractTest : ContractTest() {
         assertEquals(listOf("/user/fixtureuser/loved", "/user/fixtureuser/loved?page=2", "/user/fixtureuser/loved").map { LastFmWeb.SITE + it }, asked)
         // Later on, the app's own requests are tried again.
         LastFmWeb.clock = { LastFmWeb.BLOCK_REST_MS + 1 }
+        LastFmWeb.wallClock = { System.currentTimeMillis() + LastFmWeb.LIMITED_MEMORY_MS + 1 }
         html("loved-signed-in.html")
         assertEquals(2, lf.tracks(env, MusicProvider.LIKED_ID).size)
         next(); noMoreRequests()
@@ -136,11 +137,11 @@ class LastFmWeb406ContractTest : ContractTest() {
     /** A search refused with 406: asked out of sight; without a page there, a stop not retried. */
     @Test fun aSearchRefusedWith406() = runBlocking {
         signedIn()
-        blocked(); reader("search.html")
-        assertEquals(3, lf.search(env, wanted).size)
+        blocked(); reader("track-page.html")
+        assertEquals(listOf("The Downfall of Us All"), lf.search(env, wanted).map { it.title })
         val r = next()
-        assertEquals("/search/tracks", r.pathOnly())
-        assertTrue(asked.single().startsWith("https://www.last.fm/search/tracks?q="))
+        assertEquals("/music/A+Day+To+Remember/_/The+Downfall+Of+Us+All", r.pathOnly())
+        assertEquals("https://www.last.fm/music/A+Day+To+Remember/_/The+Downfall+Of+Us+All", asked.single())
         LastFmWeb.forgetRun(); LastFmWeb.pageReader = null
         blocked()
         val e = refused { lf.search(env, wanted) } as ProviderException
@@ -214,9 +215,10 @@ class LastFmWeb406ContractTest : ContractTest() {
     /** What goes out: a browser's navigation for pages (the search from the site's home), an XHR's for love. */
     @Test fun theHeadersOfABrowser() = runBlocking {
         signedIn()
-        html("search.html")
+        text("", 404); html("search.html")
         lf.search(env, wanted)
         val r = next()
+        assertEquals("/search/tracks", next().pathOnly())
         assertEquals("1", r.getHeader("Upgrade-Insecure-Requests"))
         assertEquals("navigate", r.getHeader("Sec-Fetch-Mode")); assertEquals("document", r.getHeader("Sec-Fetch-Dest"))
         assertEquals("same-origin", r.getHeader("Sec-Fetch-Site")); assertEquals("https://www.last.fm/", r.getHeader("Referer"))

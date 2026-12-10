@@ -58,6 +58,8 @@ object SelfUpdate {
     internal const val EXTRA_QUIET = "quiet"
     internal const val EXTRA_START = "start"
     private const val WORK = "self-update"
+    private const val PENDING = "pending_session"
+    private const val PENDING_AT = "pending_at"
     private const val MAX_BYTES = 300L * 1024 * 1024
     /** How long new syncs wait for the install (Android 14+ may hold it this long for a gentle moment). */
     private const val INSTALL_WINDOW_MS = 10L * 60 * 1000
@@ -279,6 +281,14 @@ object SelfUpdate {
             return@withContext Outcome.FAILED
         }
         if (!busy.compareAndSet(false, true)) return@withContext Outcome.NOTHING
+        // Single flight (#2311): an install already waiting on Android's installer (its confirmation on
+        // screen) is not handed again by a second tap, a resume or the notice: a second session made
+        // Android ask twice and fail the duplicate (status 5).
+        pendingSession(ctx)?.let { id ->
+            busy.set(false)
+            log(ctx, "${r.versionName}: already with Android's installer (session $id), not handed again")
+            return@withContext Outcome.HANDED
+        }
         val dir = updateDir(ctx)
         val file = apkFile(ctx)
         var keep = false
@@ -343,7 +353,24 @@ object SelfUpdate {
         }
     }
 
-    internal fun ended(ctx: Context, message: String, failed: Boolean) {
+    /** The install session handed to Android and not answered yet, when it is still there and recent; null otherwise. */
+    internal fun pendingSession(ctx: Context): Int? {
+        val p = prefs(ctx)
+        val id = p.getInt(PENDING, -1).takeIf { it >= 0 } ?: return null
+        val alive = System.currentTimeMillis() - p.getLong(PENDING_AT, 0) < INSTALL_WINDOW_MS &&
+            runCatching { ctx.packageManager.packageInstaller.getSessionInfo(id) != null }.getOrDefault(false)
+        if (!alive) p.edit().remove(PENDING).remove(PENDING_AT).apply()
+        return id.takeIf { alive }
+    }
+
+    private fun pending(ctx: Context, id: Int) = prefs(ctx).edit().putInt(PENDING, id).putLong(PENDING_AT, System.currentTimeMillis()).apply()
+
+    /** The answer of session [id] is another session's (an older duplicate): not the outcome of the install under way. */
+    internal fun stale(ctx: Context, id: Int): Boolean = id >= 0 && prefs(ctx).getInt(PENDING, -1).let { it >= 0 && it != id }
+
+    internal fun ended(ctx: Context, message: String, failed: Boolean, session: Int = -1) {
+        val p = prefs(ctx)
+        if (session < 0 || p.getInt(PENDING, -1) == session) p.edit().remove(PENDING).remove(PENDING_AT).apply()
         UpdateState.installingUntil = 0
         log(ctx, message)
         stepState.value = if (failed) Step.Failed(R.string.self_update_failed) else Step.Idle
@@ -435,6 +462,7 @@ object SelfUpdate {
             val answer = Intent(ctx, SelfUpdateReceiver::class.java).putExtra(EXTRA_QUIET, quiet)
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
             val sender = PendingIntent.getBroadcast(ctx, id, answer, flags).intentSender
+            pending(ctx, id)
             if (quiet && Build.VERSION.SDK_INT >= 34) {
                 installer.commitSessionAfterInstallConstraintsAreMet(id, sender, PackageInstaller.InstallConstraints.GENTLE_UPDATE, INSTALL_WINDOW_MS)
             } else {
@@ -452,20 +480,29 @@ object SelfUpdate {
 class SelfUpdateReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         val quiet = intent.getBooleanExtra(SelfUpdate.EXTRA_QUIET, false)
-        when (val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
+        val session = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
+        val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+        // An older duplicate's answer (#2311): its confirmation is not shown, its failure (most often 5,
+        // the conflict with the session under way) is not the update's outcome.
+        if (SelfUpdate.stale(ctx, session) && status != PackageInstaller.STATUS_SUCCESS) {
+            if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) runCatching { ctx.packageManager.packageInstaller.abandonSession(session) }
+            SelfUpdate.log(ctx, "a duplicate install session answered (status $status): ignored")
+            return
+        }
+        when (status) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 val confirm = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java)
                 if (quiet || confirm == null) {
                     // In the background nobody is there to tap: drop the session, the update notice stays.
                     val id = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
                     if (id >= 0) runCatching { ctx.packageManager.packageInstaller.abandonSession(id) }
-                    SelfUpdate.ended(ctx, "the update needs a tap: left for later", failed = false)
+                    SelfUpdate.ended(ctx, "the update needs a tap: left for later", failed = false, session)
                 } else runCatching { ctx.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             }
-            PackageInstaller.STATUS_SUCCESS -> SelfUpdate.ended(ctx, "update installed", failed = false)
-            PackageInstaller.STATUS_FAILURE_ABORTED -> SelfUpdate.ended(ctx, "update cancelled", failed = false)
+            PackageInstaller.STATUS_SUCCESS -> SelfUpdate.ended(ctx, "update installed", failed = false, session)
+            PackageInstaller.STATUS_FAILURE_ABORTED -> SelfUpdate.ended(ctx, "update cancelled", failed = false, session)
             // The status code only: the system's message stays out of the shareable log.
-            else -> SelfUpdate.ended(ctx, "update not installed (status $status)", failed = true)
+            else -> SelfUpdate.ended(ctx, "update not installed (status $status)", failed = true, session)
         }
     }
 }

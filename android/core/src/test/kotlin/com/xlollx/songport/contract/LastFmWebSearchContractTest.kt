@@ -32,6 +32,8 @@ class LastFmWebSearchContractTest : ContractTest() {
     private fun page(name: String) = javaClass.getResource("/lastfm/$name")!!.readText()
     private fun html(name: String) = text(page(name), 200, "text/html; charset=utf-8")
     private fun signedIn() = env.tokens.set("lastfm", Tokens("fixtureuser", userName = "fixtureuser", extra = mapOf(LastFmWebLove.COOKIES to cookies)))
+    /** The track's page the matching asks first: not on the site here, so the search page follows. */
+    private fun noTrackPage() = text("<html><title>Page not found</title></html>", 404)
     private fun ownKey() = env.store.updateSettings { it.copy(clientIds = it.clientIds + ("lastfm" to "MINE"), clientSecrets = it.clientSecrets + ("lastfm" to "S")) }
 
     private suspend fun refused(block: suspend () -> Unit): Exception =
@@ -60,27 +62,29 @@ class LastFmWebSearchContractTest : ContractTest() {
     @Test fun aRefusedKeySearchesOnTheWebsiteAndIsNotAskedAgain() = runBlocking {
         ownKey(); signedIn()
         json(proRefusal, 403)
-        html("search.html")
+        noTrackPage(); html("search.html")
         val found = lf.search(env, wanted)
         assertEquals(listOf("The Downfall of Us All", "The Downfall of Us All (Live)", "The Downfall of Us All & More"), found.map { it.title })
         // The id the loved list gives the same track: its page.
         assertEquals("https://www.last.fm/music/A+Day+to+Remember/_/The+Downfall+of+Us+All", found[0].id)
         assertEquals(listOf("A Day to Remember"), found[0].artists)
         assertEquals("ws.audioscrobbler.com", next().host())
+        // The track's page first (none here), then the search.
+        assertEquals("/music/A+Day+To+Remember/_/The+Downfall+Of+Us+All", next().pathOnly())
         val r = next()
         assertCall(r, "GET", "www.last.fm", "/search/tracks")
         assertEquals("A Day To Remember The Downfall Of Us All", r.query("q"))
         assertEquals(null, r.query("page"))
         assertEquals(cookies, r.getHeader("Cookie"))
         // The next searches go to the site at once: the refused key is not asked again.
-        html("search-empty.html")
+        noTrackPage(); html("search-empty.html")
         assertEquals(emptyList<Track>(), lf.search(env, Track("src2", "Nothing", listOf("Nobody"))))
-        assertEquals("www.last.fm", next().host())
+        assertEquals("www.last.fm", next().host()); assertEquals("www.last.fm", next().host())
         noMoreRequests()
         assertEquals(1, env.logs.count { it.contains("API key was refused") })
         assertTrue(env.logs.toString(), env.logs.any { it.contains("searching on the website instead") })
         // One search a second at most.
-        assertEquals(listOf(LastFmWeb.PAGE_GAP_MS), pauses)
+        assertEquals(List(3) { LastFmWeb.PAGE_GAP_MS }, pauses)
         // A new sign-in asks the key again.
         assertTrue(lf.keyKnownRefused(env))
         json("""{"user":{"name":"fixtureuser"}}""")
@@ -91,11 +95,11 @@ class LastFmWebSearchContractTest : ContractTest() {
     /** The track found is loved with the site's spelling of its names. */
     @Test fun aFoundTrackIsLovedAsTheSiteNamesIt() = runBlocking {
         signedIn()
-        html("search.html")
+        noTrackPage(); html("search.html")
         val hit = lf.search(env, wanted).first()
         json("""{"result": true}""")
         lf.addTracks(env, MusicProvider.LIKED_ID, listOf(hit))
-        assertEquals("/search/tracks", next().pathOnly())
+        next(); assertEquals("/search/tracks", next().pathOnly())
         val love = next()
         assertEquals("The Downfall of Us All", love.form()["track"]); assertEquals("A Day to Remember", love.form()["artist"])
     }
@@ -105,10 +109,11 @@ class LastFmWebSearchContractTest : ContractTest() {
         BuildDefaults.values = mapOf("LASTFM_API_KEY" to "LFKEY", "LASTFM_SHARED_SECRET" to "SECRET")
         env.tokens.set("lastfm", Tokens("fixtureuser", userName = "fixtureuser"))
         json("""{"error":10,"message":"Invalid API key"}""", 403)
-        html("search.html"); html("search.html")
+        noTrackPage(); html("search.html"); noTrackPage(); html("search.html")
         assertEquals(3, lf.search(env, wanted).size)
         assertEquals(3, lf.search(env, wanted).size)
-        assertEquals("ws.audioscrobbler.com", next().host()); assertEquals("www.last.fm", next().host()); assertEquals("www.last.fm", next().host())
+        assertEquals("ws.audioscrobbler.com", next().host())
+        repeat(4) { assertEquals("www.last.fm", next().host()) }
         noMoreRequests()
     }
 
@@ -125,9 +130,9 @@ class LastFmWebSearchContractTest : ContractTest() {
         noMoreRequests()
         // Rested long enough: the site is asked again.
         LastFmWeb.clock = { LastFmWeb.SEARCH_REST_MS + 1 }
-        html("search-empty.html")
+        noTrackPage(); html("search-empty.html")
         assertEquals(emptyList<Track>(), lf.search(env, wanted))
-        next(); noMoreRequests()
+        next(); next(); noMoreRequests()
     }
 
     @Test fun aForbiddenSearchStopsToo() = runBlocking {

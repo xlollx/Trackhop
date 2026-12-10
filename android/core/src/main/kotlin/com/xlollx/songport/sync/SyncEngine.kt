@@ -65,6 +65,8 @@ private const val RECENT_RUNS = 3
 private const val RESET_AFTER_CHUNKS = 15
 /** Punteggio fittizio di un "non trovato" preso dalla cache dei fallimenti, mai mostrato. */
 private const val MISS_SCORE = -1.0
+/** A song not searched because the service said to stop searching (see SyncEngine's searchMissing): left for the next run. */
+private const val UNSEARCHED_SCORE = -2.0
 /** Searches with a MusicBrainz id in hand and no tagged file among the candidates, after which a server's library counts as untagged. */
 private const val MBID_PROBE = 20
 /** New MusicBrainz lookups for the tracks a run did not find: at one a second, two minutes at most after a run. */
@@ -1413,6 +1415,11 @@ class SyncEngine(
         // How each track found its match, for one line of the log when the search ends or stops.
         val tally = MatchTally()
         fun logTally() { tally.line()?.let { env.log("engine", "${dst.displayName}: $it") } }
+        // The service said not to ask again ([com.xlollx.songport.model.NoRetry], #2311): no more searches
+        // in this run, but the songs matched before (saved matches, the same account) still go on, and
+        // the ones left unsearched wait for the next run (never "not found").
+        var stoppedBy: String? = null
+        var leftUnsearched = 0
         while (ci < chunks.size) {
             val chunk = chunks[ci]
             // The phone says the internet is gone (the system, not a guess): no more searches that could
@@ -1439,6 +1446,8 @@ class SyncEngine(
                         } else if (store.cachedMiss(src.id, s.id, dstKey, scannedAt)) {
                             // Cercato da poco senza esito: resta "non trovato" senza interrogare il servizio.
                             Result.success<Pair<Track?, Double?>>(null to MISS_SCORE)
+                        } else if (stoppedBy != null) {
+                            Result.success<Pair<Track?, Double?>>(null to UNSEARCHED_SCORE)
                         } else {
                             // Slot condivisi fra le sync in corso verso lo stesso servizio: due sync insieme
                             // non raddoppiano la pressione, se la dividono.
@@ -1453,7 +1462,8 @@ class SyncEngine(
             }
             // Il servizio chiede una pausa (403/429 dopo molte ricerche): e' un limite suo, non un
             // guasto. Si aspetta in modo visibile, sempre piu' a lungo, e si riprova lo stesso gruppo.
-            val throttled = results.firstNotNullOfOrNull { r -> (r.exceptionOrNull() as? ProviderException)?.takeIf { isThrottle(it.message) } }
+            val noRetry = results.firstNotNullOfOrNull { r -> (r.exceptionOrNull() as? ProviderException)?.takeIf { it.cause is com.xlollx.songport.model.NoRetry } }
+            val throttled = if (noRetry != null) null else results.firstNotNullOfOrNull { r -> (r.exceptionOrNull() as? ProviderException)?.takeIf { isThrottle(it.message) } }
             // Un blocco dichiarato dal servizio ("retry in N s") si rispetta alla lettera: e' l'unico
             // modo perche' scada. Le altre pause seguono la scala crescente.
             val asked = declaredWait(throttled?.message)
@@ -1465,14 +1475,10 @@ class SyncEngine(
             // say it is the service's limit; what was matched so far is kept.
             // A refusal the service said not to retry (Last.fm's website, #239): stopped at once with its
             // plain message, no wait and no second try; what was matched so far is kept.
-            val noRetry = results.firstNotNullOfOrNull { r -> (r.exceptionOrNull() as? ProviderException)?.takeIf { it.cause is com.xlollx.songport.model.NoRetry } }
-            if (noRetry != null) {
-                saveMisses()
-                logTally()
-                val msg = noRetry.message ?: ""
-                env.log("engine", "${dst.displayName}: search stopped after $searchedHere searches, not tried again: ${msg.take(200)}")
-                if (done <= 0) throw noRetry
-                return msg
+            if (noRetry != null && stoppedBy == null) {
+                val why = noRetry.message ?: ""
+                stoppedBy = why
+                env.log("engine", "${dst.displayName}: search stopped after $searchedHere searches, not tried again: ${why.take(200)}; the songs matched before still go on, the rest waits for the next run")
             }
             if (throttled != null && isLongBlock(throttled.message)) {
                 saveMisses()
@@ -1522,6 +1528,11 @@ class SyncEngine(
                 onProgress(Progress(Progress.Step.MATCHING, done, toSearch.size))
                 val r = results[i]
                 val e = r.exceptionOrNull()
+                // Not searched (the service said to stop): left for the next run, neither found nor missing.
+                if ((e as? ProviderException)?.cause is com.xlollx.songport.model.NoRetry || r.getOrNull()?.second == UNSEARCHED_SCORE) {
+                    leftUnsearched++
+                    return@forEachIndexed
+                }
                 if (e != null) {
                     if (e !is ProviderException) throw e
                     consecutiveErrors++
@@ -1572,6 +1583,10 @@ class SyncEngine(
         }
         saveMisses()
         logTally()
+        if (stoppedBy != null) {
+            env.log("engine", "${dst.displayName}: $leftUnsearched ${tracksWord(leftUnsearched)} not searched, left for the next run")
+            return stoppedBy
+        }
         if (takenAsIs > 0) env.log("engine", "${dst.displayName}: $takenAsIs ${tracksWord(takenAsIs)} taken as they are, no search")
         if (searched > 0) {
             val secs = (System.currentTimeMillis() - startedAt) / 1000

@@ -40,6 +40,8 @@ class NoRetryStopTest {
         Providers.testDoubles = listOf(src, dst)
         src.lists["p"] = (1..20).map { Track(id = "s$it", title = "Song $it", artists = listOf("Band"), durationMs = 200_000) }.toMutableList()
         dst.lists["t"] = ArrayList()
+        // Two songs matched before: they still go in, the search stopping or not.
+        env.store.putMatches(mapOf(com.xlollx.songport.data.FileStore.cacheKey("msrc", "s1", "mdst") to "d1", com.xlollx.songport.data.FileStore.cacheKey("msrc", "s2", "mdst") to "d2"))
         val job = SyncJob(id = "j", name = "j", source = PlaylistRef("msrc", "p", "p"), target = PlaylistRef("mdst", "t", "t")).also { env.store.upsertJob(it) }
         val outcome = withTimeout(8_000) { runCatching { SyncEngine(env).run(job) } }
         val said = outcome.exceptionOrNull()?.message ?: outcome.getOrNull()?.let { it.error + " " + it.notes } ?: ""
@@ -47,5 +49,10 @@ class NoRetryStopTest {
         assertEquals(1, searches)
         assertFalse(env.logs.toString(), env.logs.any { it.contains("is throttling") })
         assertTrue(env.logs.toString(), env.logs.any { it.contains("not tried again") })
+        // The sync is not a failure: the matched ones are added, the rest waits (never "not found").
+        assertEquals(null, outcome.getOrNull()?.error)
+        assertEquals(setOf("d1", "d2"), dst.lists["t"]!!.map { it.id }.toSet())
+        assertEquals(0, outcome.getOrNull()!!.unmatchedTracks.size)
+        assertTrue(env.logs.toString(), env.logs.any { it.contains("18 tracks not searched, left for the next run") })
     }
 }
