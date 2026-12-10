@@ -24,3 +24,5 @@
 # compilare e non arrivano a runtime: senza
 # di esse R8 si ferma su "Missing class". Sono solo annotazioni: si possono ignorare.
 -dontwarn com.google.errorprone.annotations.**
+
+-repackageclasses
