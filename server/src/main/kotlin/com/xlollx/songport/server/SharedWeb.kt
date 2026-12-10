@@ -63,7 +63,7 @@ internal fun Web.sharedPage(r: Web.Req) {
     val targets = (Providers.connectors() + LocalFilesProvider).distinctBy { it.id }.filter { it.canWrite && !it.linkOnly && (!it.requiresAuth || it.isConnected(env)) }
     body.append("""<form method="post" action="$back" class="card"><input type="hidden" name="action" value="join"><h3>Join with an invite link</h3>
 <label for="slink">Invite link</label><input type="url" id="slink" name="link" placeholder="https://trackhop.org/join#…" required>
-<label for="sname">Your name in the group</label><input type="text" id="sname" name="name" maxlength="40" placeholder="Anna">
+<label for="sname">Your name in the group</label><input type="text" id="sname" name="name" maxlength="40" placeholder="How the others will see you">
 <label>Keep it on</label><select name="service">${targets.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }}</select>
 <p class="muted">A new playlist there, named as the group.</p><p><button>Join</button></p></form>""")
     val groups = SharedServer.groups(env)
