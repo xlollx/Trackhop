@@ -34,3 +34,5 @@ runs on your phone or your computer.
 - The other way round: [Spotify to YouTube Music](spotify-to-youtube-music).
 
 [Getting started](getting-started) · [Troubleshooting](troubleshooting) · [All guide pages](./)
+
+{% include related-transfers.html %}

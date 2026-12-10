@@ -31,3 +31,5 @@ Spotify both publish the recording's ISRC code, so most tracks are matched **exa
 - To keep a copy outside both services, *Tools → Export a playlist* saves it as CSV or M3U.
 
 [Getting started](getting-started) · [Troubleshooting](troubleshooting) · [All guide pages](./)
+
+{% include related-transfers.html %}

@@ -32,3 +32,5 @@ source, on Android.
 - Tracks are matched by ISRC where both sides have it, then by title, artist and duration.
 
 [Getting started](getting-started) · [Troubleshooting](troubleshooting) · [All guide pages](./)
+
+{% include related-transfers.html %}

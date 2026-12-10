@@ -29,3 +29,5 @@ sync**. Free, open source, no account, no track limit.
 - The other way round: [Spotify to TIDAL](spotify-to-tidal).
 
 [Keep playlists in sync](sync-playlists) · [All guide pages](./)
+
+{% include related-transfers.html %}

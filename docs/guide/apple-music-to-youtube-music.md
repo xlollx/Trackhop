@@ -33,3 +33,5 @@ them in sync**. It runs on an Android phone: free, open source, no account and n
 - Apple Music is reached from the phone only.
 
 [Keep playlists in sync](sync-playlists) · [All guide pages](./)
+
+{% include related-transfers.html %}

@@ -30,3 +30,5 @@ playlists and liked songs there, and can **keep them in sync**. Free and open so
 - The other way round: [Amazon Music to Spotify](amazon-music-to-spotify).
 
 [Keep playlists in sync](sync-playlists) · [All guide pages](./)
+
+{% include related-transfers.html %}

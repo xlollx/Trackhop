@@ -53,3 +53,5 @@ account.
 It will not download songs from YouTube or any streaming service: that breaks the services' terms
 and, in most countries, copyright law, and it is not allowed on Google Play. For music you own,
 point Trackhop at your own server, and use [*Missing on my server*](self-hosted-playlist-sync#missing-on-my-server) to see what your library lacks.
+
+See also: [free playlist sync](free-playlist-sync), [new releases from your playlist's artists](new-releases) and [save Discover Weekly](save-discover-weekly).

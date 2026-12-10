@@ -39,3 +39,5 @@ Music or Apple Music.
 - Moving to Spotify instead: [Amazon Music to Spotify](amazon-music-to-spotify).
 
 [Getting started](getting-started) · [Troubleshooting](troubleshooting) · [All guide pages](./)
+
+{% include related-transfers.html %}

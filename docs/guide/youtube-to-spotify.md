@@ -45,3 +45,5 @@ guessing. Free and open source, no Trackhop account.
 - Going the other way, Spotify to YouTube, works the same: [Spotify to YouTube Music](spotify-to-youtube-music).
 
 [Getting started](getting-started) · [Troubleshooting](troubleshooting) · [All guide pages](./)
+
+{% include related-transfers.html %}

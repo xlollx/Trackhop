@@ -44,3 +44,5 @@ check there for the current plans.
 Every service Trackhop works with, and how: [trackhop.org/services](/services).
 
 [Getting started](getting-started) · [All guide pages](./)
+
+See also: [free playlist sync](free-playlist-sync), [keep playlists in sync](sync-playlists) and [Spotify's import vs Trackhop](spotify-import-alternative).

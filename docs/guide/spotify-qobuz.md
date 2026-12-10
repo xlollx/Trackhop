@@ -41,3 +41,5 @@ they are.
 - No Qobuz account? A **public Qobuz playlist link** can be the source of a sync to Spotify.
 
 [Getting started](getting-started) · [Two-way sync](two-way-sync) · [All guide pages](./)
+
+{% include related-transfers.html %}
