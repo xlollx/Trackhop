@@ -1,0 +1,1 @@
+Trackhop 2.3.14. "Mantieni l'ordine della sorgente" riordina la destinazione anche quando nella sorgente cambia solo l'ordine.

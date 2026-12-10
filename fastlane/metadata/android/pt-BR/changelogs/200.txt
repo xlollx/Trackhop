@@ -1,0 +1,1 @@
+Trackhop 2.3.14. "Manter a ordem da origem" reordena o destino também quando só a ordem da origem muda.

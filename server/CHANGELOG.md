@@ -5,6 +5,13 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.3.11
+
+- **Spotify (and other https-only sign-ins) on a home server**: register `https://trackhop.org/oauth-return` once; after the sign-in the browser is sent back to the address you opened Trackhop at, so a plain LAN address works and a wrong `SONGPORT_URL` no longer matters. The setup page says where the address comes from (#168).
+- **Keep source order**: a source whose order alone changed is aligned on the next run (#169).
+- **Tools**: a grid of compact tiles with line icons, a filter box, a Most used row and foldable groups (Move, Records & concerts, Stats, Discover, Make, Clean up…).
+- Shared playlists: a neutral hint in the name field.
+
 ## 2.3.10
 
 - **New look**: the pages wear the 2.3 identity (icon and wordmark in the header, new home-screen and tray icons); the Docker server is out of beta like Desktop.
