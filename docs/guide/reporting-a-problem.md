@@ -1,3 +1,7 @@
+---
+title: Reporting a problem with Trackhop
+description: "How to report a Trackhop problem with its sync log: what to include, how to export the log without GitHub, and what makes a report useful."
+---
 # Reporting a problem
 
 1. Reproduce it once if you can, so the log is fresh.

@@ -1,3 +1,7 @@
+---
+title: "Cards: compatibility score and playlist poster"
+description: "Share cards from the Discover tab: a How compatible are we? score for two playlists, a playlist poster and your Wrapped, as story or square images."
+---
 # Cards: "how compatible are we?" and the playlist poster
 
 Two cards of the Discover tab that end in an image to share, in the story format (1080×1920) or the

@@ -10,7 +10,7 @@ signing key). One of them is for Huawei's store:
 It follows the store rules of the Play build (`BuildConfig.STORE_BUILD`): official APIs only, web
 connectors only through the Bridge (which needs no Google services either), no link to external
 payments (no Ko-fi), the report flag on the Roast. Same listing texts, screenshots and privacy policy
-as Google Play ([play-store-listing.md](play-store-listing.md), `docs/store/play/`,
+as Google Play (play-store-listing.md, `docs/store/play/`,
 `docs/privacy-policy.md`).
 
 The app's own release `v<version>` keeps a single APK (the `full` one): Obtainium follows it and

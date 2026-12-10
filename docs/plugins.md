@@ -1,3 +1,7 @@
+---
+title: Connector plugins for Trackhop
+description: "How Trackhop connector plugins work: an Android app holds a service login and answers Trackhop's requests. Trackhop Bridge is the reference plugin."
+---
 # Connector plugins
 
 Trackhop talks to music services through their official APIs. Some services have no open API, or

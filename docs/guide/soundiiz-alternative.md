@@ -1,6 +1,6 @@
 ---
 title: A free, open-source Soundiiz alternative
-description: Trackhop moves playlists between Spotify, Apple Music, YouTube Music, TIDAL, Deezer, Navidrome, Jellyfin and Plex like Soundiiz, and keeps them in sync on a schedule, free, with no account and no track limits. Open source.
+description: "Free, open-source Soundiiz alternative with no track limit. Trackhop moves playlists between Spotify, Apple Music and YouTube Music and keeps them in sync."
 ---
 
 # A free, open-source Soundiiz alternative
