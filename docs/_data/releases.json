@@ -1,5 +1,25 @@
 [
  {
+  "id": "v2.3.13",
+  "kind": "app",
+  "version": "2.3.13",
+  "date": "2026-12-10",
+  "notes": {
+   "en": "Trackhop 2.3.13. The log can be exported before the first sync. The Desktop and Docker pages wear the new look, and the missing-songs folder is easier to set up, with a Lidarr list that fills in.",
+   "it": "Trackhop 2.3.13. Il log si può esportare anche prima della prima sync. Le pagine di Desktop e Docker hanno il nuovo aspetto, e la cartella dei brani mancanti è più semplice da impostare, con una lista per Lidarr che si riempie.",
+   "es": "Trackhop 2.3.13. El registro se puede exportar antes de la primera sincronización. Las páginas de Desktop y Docker tienen el nuevo aspecto, y la carpeta de canciones que faltan es más fácil de configurar, con una lista para Lidarr que se completa.",
+   "pt": "Trackhop 2.3.13. O registro pode ser exportado antes da primeira sincronização. As páginas do Desktop e do Docker ganharam o novo visual, e a pasta de músicas faltantes ficou mais fácil de configurar, com uma lista para o Lidarr que se completa.",
+   "fr": "Trackhop 2.3.13. Le journal peut être exporté avant la première synchronisation. Les pages de Desktop et Docker ont le nouveau look, et le dossier des titres manquants est plus simple à configurer, avec une liste Lidarr qui se remplit.",
+   "de": "Trackhop 2.3.13. Das Protokoll lässt sich schon vor der ersten Synchronisierung exportieren. Die Seiten von Desktop und Docker haben das neue Aussehen, und der Ordner für fehlende Titel ist einfacher einzurichten, mit einer Lidarr-Liste, die sich füllt.",
+   "pl": "Trackhop 2.3.13. Dziennik można wyeksportować jeszcze przed pierwszą synchronizacją. Strony Desktop i Docker mają nowy wygląd, a folder brakujących utworów łatwiej skonfigurować, z listą dla Lidarr, która się wypełnia.",
+   "ru": "Trackhop 2.3.13. Журнал можно экспортировать ещё до первой синхронизации. Страницы Desktop и Docker получили новый вид, папку недостающих треков проще настроить, а список для Lidarr теперь заполняется.",
+   "tr": "Trackhop 2.3.13. Günlük, ilk eşitlemeden önce de dışa aktarılabilir. Desktop ve Docker sayfaları yeni görünümde; eksik şarkılar klasörünü kurmak daha kolay ve Lidarr listesi doluyor.",
+   "ja": "Trackhop 2.3.13. 最初の同期の前でもログを書き出せます。DesktopとDockerのページが新しいデザインになり、足りない曲のフォルダー設定が簡単になり、Lidarr用リストも埋まるようになりました。",
+   "ko": "Trackhop 2.3.13. 첫 동기화 전에도 로그를 내보낼 수 있습니다. Desktop과 Docker 페이지가 새 디자인이 되었고, 빠진 곡 폴더 설정이 쉬워졌으며 Lidarr 목록이 채워집니다.",
+   "zh": "Trackhop 2.3.13. 首次同步前也可以导出日志。Desktop 和 Docker 页面换上了新外观，缺失歌曲文件夹更易设置，Lidarr 列表也会自动补全。"
+  }
+ },
+ {
   "id": "v2.3.12",
   "kind": "app",
   "version": "2.3.12",
