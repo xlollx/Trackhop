@@ -36,6 +36,10 @@ defaults:
       path: "deezer-redirect.html"
     values:
       sitemap: false
+  - scope:
+      path: "oauth-return.html"
+    values:
+      sitemap: false
 exclude:
   - play-store-listing.md
   - google-shared-client.md
