@@ -59,10 +59,9 @@ internal object WantedFolderServer {
     /** The folder inside the data folder that "Use Trackhop's data folder" picks. */
     fun dataFolder(dataDir: File): File = File(dataDir, "lists")
 
-    private fun inside(dir: File, root: File): Boolean = dir.absoluteFile.normalize().path.let { p ->
-        val r = root.absoluteFile.normalize().path
-        p == r || p.startsWith(r.trimEnd('/') + "/")
-    }
+    /** [dir] is [root] or under it, compared by path elements (Windows' "\\" and Unix's "/" alike). */
+    private fun inside(dir: File, root: File): Boolean =
+        dir.toPath().toAbsolutePath().normalize().startsWith(root.toPath().toAbsolutePath().normalize())
 
     private fun dockerHelp(folder: String) =
         "$folder is not a folder from your server: with Docker, files written there stay inside the container and are lost. " +
