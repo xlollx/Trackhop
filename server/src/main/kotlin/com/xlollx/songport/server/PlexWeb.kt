@@ -20,9 +20,10 @@ import kotlinx.serialization.json.put
 
 internal fun Web.plexAccounts(): List<PlexProvider> = Providers.connectors().filterIsInstance<PlexProvider>().filter { it.isConnected(env) }
 
-/** The tool's card under Discover, when a Plex server is connected. */
-internal fun Web.plexToolCard(): String = if (plexAccounts().isEmpty()) "" else
-    """<div class="card"><h3><a href="/tools/plex">Sounds like (Plex)</a></h3><p class="muted">Songs that sound like one you pick, or a journey from one song to another, from your Plex server's sonic analysis. Also: copy a playlist to a user of the server.</p></div>"""
+/** The tool's tile under Discover, when a Plex server is connected. */
+internal fun Web.plexTool(): Tool? = if (plexAccounts().isEmpty()) null else
+    Tool("/tools/plex", "Sounds like (Plex)", "Sonic mixes and journeys from your Plex server",
+        "Songs that sound like one you pick, or a journey from one song to another, from your Plex server's sonic analysis. Also: copy a playlist to a user of the server.", "wave")
 
 private fun line(t: Track) = "${h(t.artistLine)} — ${h(t.title)}"
 

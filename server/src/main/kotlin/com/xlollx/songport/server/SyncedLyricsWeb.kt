@@ -240,9 +240,11 @@ private fun Web.previewHtml(service: MusicProvider, found: List<SyncedLyrics.Pro
     return sb.append("</div>").toString()
 }
 
-/** The card under Tools › Clean up; empty while the release switch is off. */
-internal fun v2CleanUpCards(): String = if (!Features.v2) "" else
-    """<div class="card"><h3><a href="/tools/nolyrics">Synced lyrics</a></h3><p class="muted">The songs on your Navidrome, Jellyfin, Emby, Plex or Lyrion server without lyrics, looked up on LRCLIB and added where the server allows it.</p></div>"""
+/** The tile under Tools › Clean up; none while the release switch is off. */
+internal fun v2CleanUpTools(): List<Tool> = if (!Features.v2) emptyList() else listOf(
+    Tool("/tools/nolyrics", "Synced lyrics", "Find and add lyrics on your own server",
+        "The songs on your Navidrome, Jellyfin, Emby, Plex or Lyrion server without lyrics, looked up on LRCLIB and added where the server allows it.", "synced"),
+)
 
 // ------------------------------------------------------------------ the API
 
