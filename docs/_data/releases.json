@@ -80,6 +80,15 @@
   }
  },
  {
+  "id": "server-v2.3.11",
+  "kind": "server",
+  "version": "2.3.11",
+  "date": "2026-12-10",
+  "notes": {
+   "en": "- **Spotify (and other https-only sign-ins) on a home server**: register `https://trackhop.org/oauth-return` once; after the sign-in the browser is sent back to the address you opened Trackhop at, so a plain LAN address works and a wrong `SONGPORT_URL` no longer matters. The setup page says where the address comes from (#168).\n- **Keep source order**: a source whose order alone changed is aligned on the next run (#169).\n- **Tools**: a grid of compact tiles with line icons, a filter box, a Most used row and foldable groups (Move, Records & concerts, Stats, Discover, Make, Clean up…).\n- Shared playlists: a neutral hint in the name field."
+  }
+ },
+ {
   "id": "server-v2.3.9",
   "kind": "server",
   "version": "2.3.9",
