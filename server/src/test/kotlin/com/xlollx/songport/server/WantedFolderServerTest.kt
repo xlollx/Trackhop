@@ -18,6 +18,44 @@ import java.io.File
 class WantedFolderServerTest {
     @get:Rule val tmp = TemporaryFolder()
 
+    @org.junit.Before fun notDocker() { WantedFolderServer.dockerCheck = { false }; WantedFolderServer.lookupEnabled = false }
+    @org.junit.After fun resetDocker() { WantedFolderServer.dockerCheck = WantedFolderServer::isDocker; WantedFolderServer.lookupEnabled = true }
+
+    @Test fun lidarrPassAsksTheLookupWithTheListAndLogsOnce() {
+        val e = env(); fill(e, tmp.newFolder("l"))
+        var asked: List<com.xlollx.songport.sync.Wanted.Want>? = null
+        WantedFolderServer.lidarrPass(e) { _, w -> asked = w; com.xlollx.songport.sync.Wanted.LidarrList(kotlinx.serialization.json.JsonArray(emptyList()), 1) }
+        assertEquals(listOf("Hey Jude"), asked!!.map { it.title })
+        assertTrue(WantedFolderServer.lidarrIncomplete(e))
+        WantedFolderServer.run(e); assertNull(WantedFolderServer.problem(e))
+    }
+
+    @Test fun dockerFolderOutsideTheDataFolderMustBeMounted() {
+        val data = tmp.newFolder("data"); val ext = tmp.newFolder("ext")
+        val missing = File(tmp.root, "nope").path
+        val notMounted = WantedFolderServer.wantedProblem(missing, data, docker = true, mounted = { true })
+        assertTrue(notMounted.orEmpty().contains(":$missing") && notMounted.orEmpty().contains("docker compose up -d"))
+        assertTrue(WantedFolderServer.wantedProblem(ext.path, data, docker = true, mounted = { false }).orEmpty().contains("docker compose up -d"))
+        assertNull(WantedFolderServer.wantedProblem(ext.path, data, docker = true, mounted = { true }))
+        assertNull("inside the data folder needs no mount", WantedFolderServer.wantedProblem(File(data, "lists").also { it.mkdirs() }.path, data, docker = true, mounted = { false }))
+    }
+
+    @Test fun desktopFolderExistsOrCanBeMadeAndIsWritable() {
+        val data = tmp.newFolder("d2")
+        assertNull(WantedFolderServer.wantedProblem(File(tmp.root, "new/sub").path, data, docker = false))
+        val made = File(tmp.root, "made/sub")
+        assertNull(WantedFolderServer.wantedProblem(made.path, data, create = true, docker = false)); assertTrue(made.isDirectory)
+        assertTrue(WantedFolderServer.wantedProblem(tmp.newFile("afile").path, data, docker = false).orEmpty().contains("not a folder"))
+        assertTrue(WantedFolderServer.wantedProblem(File(tmp.newFile("blocker"), "x").path, data, docker = false).orEmpty().contains("cannot be created"))
+    }
+
+    @Test fun runInTheDataFolderWritesAndListsFiles() {
+        val e = env(); val dir = WantedFolderServer.dataFolder(e.dataDir); fill(e, dir)
+        WantedFolderServer.run(e)
+        assertNull(WantedFolderServer.problem(e))
+        assertEquals(listOf("trackhop-missing-lidarr.json", "trackhop-missing.csv"), WantedFolderServer.filesIn(dir.path))
+    }
+
     private fun env(permissions: Set<String>? = null) = ServerEnv(tmp.newFolder(), Strings(emptyMap()), "http://localhost:8080", permissions)
 
     private fun fill(e: ServerEnv, folder: File, formats: String = "csv,lidarr", extra: List<Track> = emptyList()) {
@@ -60,7 +98,7 @@ class WantedFolderServerTest {
     @Test fun aMissingFolderIsSaidClearly() {
         val e = env(); fill(e, File(tmp.root, "nope"))
         WantedFolderServer.run(e)
-        assertTrue(WantedFolderServer.problem(e).orEmpty().contains("not a folder"))
+        assertNull("off Docker a missing folder is made", WantedFolderServer.problem(e)); assertTrue(File(tmp.root, "nope").isDirectory)
         assertEquals("a file is no folder", null, WantedFolderServer.folderProblem(tmp.newFolder("ok").path))
         assertNotNull(WantedFolderServer.folderProblem(tmp.newFile("f").path))
     }

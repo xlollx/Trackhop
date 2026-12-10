@@ -624,7 +624,7 @@ leave the home-screen app and not come back to it.
 The page's **Tools** are the app's: Export a playlist, File playlists (upload any format, download
 CSV, M3U, XSPF, JSPF or text), **Full backup** (by hand, daily or weekly, optionally copied to a
 folder: mount one, for example `-v /mnt/nas/trackhop:/backups`, and enter `/backups`),
-**Duplicates**, **Unplayable tracks**, **MusicBrainz tags** (the songs on your Navidrome, Jellyfin, Emby or Plex server without them), **[Missing on my server](self-hosted-playlist-sync#missing-on-my-server)** (the tracks of your playlists your own server lacks, to tick and download, or kept up to date in a [folder](missing-on-my-server#save-the-list-to-a-folder-by-itself) you mount as a volume, such as `-v /srv/music-lists:/lists`), **AI playlists** and, on Docker only, **[Lyrics](#lyrics)**. Long runs go on in the background: their
+**Duplicates**, **Unplayable tracks**, **MusicBrainz tags** (the songs on your Navidrome, Jellyfin, Emby or Plex server without them), **[Missing on my server](self-hosted-playlist-sync#missing-on-my-server)** (the tracks of your playlists your own server lacks, to tick and download, or kept up to date in a [folder](missing-on-my-server#save-the-list-to-a-folder-by-itself): one click on **Use Trackhop's data folder** (files in `lists/` of your data volume), or a volume of your own, such as `-v /srv/music-lists:/lists`), **AI playlists** and, on Docker only, **[Lyrics](#lyrics)**. Long runs go on in the background: their
 page refreshes until the result, and you can leave it.
 
 Since 2.2 the app's other tools are here too: **To fix** (every song your syncs could not find or

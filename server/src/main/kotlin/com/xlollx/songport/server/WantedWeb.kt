@@ -42,8 +42,12 @@ internal fun Web.wantedToFilePlaylist(query: Map<String, String>, name: String?)
 /** Why [folder] cannot take the list's files (the page's and the API's checks), or null when it can. */
 internal fun Web.wantedFolderProblem(folder: String): String? {
     if (!env.may(Permissions.FOLDERS)) return "Folders on the server are not turned on for you: ask the admin."
-    return backupFolderProblem(folder) ?: WantedFolderServer.folderProblem(folder)
+    return WantedFolderServer.wantedProblem(folder, env.dataDir, docker = WantedFolderServer.dockerCheck()) ?: sharedRootProblem(folder)
 }
+
+/** [format]'s file now: Lidarr's list answers at once with the artists known, the rest being looked up in the background. */
+private fun Web.exportNow(format: Wanted.Format, list: List<Wanted.Want>): Wanted.Export =
+    if (format == Wanted.Format.LIDARR) WantedFolderServer.lidarrNow(env, list) else kotlinx.coroutines.runBlocking { format.export(env, list) }
 
 /** GET /api/v1/wanted (the list, in a format) and POST /api/v1/wanted/got (tick or untick entries). */
 internal fun Web.apiWanted(ex: HttpExchange, method: String, rest: List<String>, query: Map<String, String>, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
@@ -52,9 +56,9 @@ internal fun Web.apiWanted(ex: HttpExchange, method: String, rest: List<String>,
             val format = Wanted.Format.of(query["format"]) ?: return true.also { error(400, "\"format\" is json, csv, simple, m3u, text or lidarr.") }
             val list = runCatching { wantedList(query, query["all"] == "true") }.getOrElse { return true.also { _ -> error(400, it.message ?: "Wrong request.") } }
             if (format != Wanted.Format.JSON) return true.also {
-                val out = kotlinx.coroutines.runBlocking { format.export(env, list) }
+                val out = exportNow(format, list)
                 // Lidarr reads the body alone: how many artists stay out (no MusicBrainz id) is said beside it.
-                if (format == Wanted.Format.LIDARR) ex.responseHeaders.add("X-Artists-Left-Out", out.leftOut.toString())
+                if (format == Wanted.Format.LIDARR) ex.responseHeaders.add("X-Artists-Left-Out", out.leftOut.toString()).also { ex.responseHeaders.add("X-Artists-Looked-Up-In-Background", WantedFolderServer.lookingUp(env).toString()) }
                 send(ex, 200, out.text, format.mime)
             }
             json(200, buildJsonObject {
@@ -123,8 +127,8 @@ internal fun Web.wantedPage(r: Web.Req) {
     r.query["format"]?.let { f ->
         val format = Wanted.Format.of(f) ?: Wanted.Format.CSV
         val name = when (format) { Wanted.Format.LIDARR -> "missing-on-my-server-lidarr.json"; Wanted.Format.SIMPLE_CSV -> "missing-on-my-server-simple.csv"; else -> "missing-on-my-server.${format.ext}" }
-        val out = kotlinx.coroutines.runBlocking { format.export(env, list) }
-        if (format == Wanted.Format.LIDARR) r.ex.responseHeaders.add("X-Artists-Left-Out", out.leftOut.toString())
+        val out = exportNow(format, list)
+        if (format == Wanted.Format.LIDARR) r.ex.responseHeaders.add("X-Artists-Left-Out", out.leftOut.toString()).also { r.ex.responseHeaders.add("X-Artists-Looked-Up-In-Background", WantedFolderServer.lookingUp(env).toString()) }
         return attachment(r, name, out.text, format.mime)
     }
     val byAlbum = r.query["view"] == "albums"
@@ -236,8 +240,8 @@ internal fun Web.notFoundPage(r: Web.Req) {
     r.query["format"]?.let { f ->
         val format = Wanted.Format.of(f) ?: Wanted.Format.CSV
         val base = if (on.isEmpty()) "songs-not-found" else "songs-not-found-on-$on"
-        val out = kotlinx.coroutines.runBlocking { format.export(env, list) }
-        if (format == Wanted.Format.LIDARR) r.ex.responseHeaders.add("X-Artists-Left-Out", out.leftOut.toString())
+        val out = exportNow(format, list)
+        if (format == Wanted.Format.LIDARR) r.ex.responseHeaders.add("X-Artists-Left-Out", out.leftOut.toString()).also { r.ex.responseHeaders.add("X-Artists-Looked-Up-In-Background", WantedFolderServer.lookingUp(env).toString()) }
         return attachment(r, when (format) { Wanted.Format.LIDARR -> "$base-lidarr.json"; Wanted.Format.SIMPLE_CSV -> "$base-simple.csv"; else -> "$base.${format.ext}" }, out.text, format.mime)
     }
     val body = StringBuilder(notice(r))
@@ -272,11 +276,15 @@ private fun Web.wantedFolderCard(): String {
     val problem = WantedFolderServer.problem(env)
     return buildString {
         append("""<form method="post" action="/tools/wanted" class="card" id="folder"><input type="hidden" name="action" value="folder"><h3>Also save to a folder</h3>""")
-        append("""<p class="muted">After every sync that changes the list (and when Trackhop starts), the list is written to this folder of the server, to import it more easily: <code>trackhop-missing.csv</code>, <code>trackhop-missing-simple.csv</code>, <code>.m3u</code>, <code>.txt</code>, <code>.json</code> and <code>trackhop-missing-lidarr.json</code>. A file Trackhop did not make is never overwritten. ${if (edition == Html.Edition.DESKTOP) "" else "With Docker, mount a volume for it (<code>- /srv/music-lists:/lists</code>) and write <code>/lists</code> here. "}Leave it empty to stop.</p>""")
+        append("""<p class="muted">After every sync that changes the list (and when Trackhop starts), the list is written to this folder of the server, to import it more easily: <code>trackhop-missing.csv</code>, <code>trackhop-missing-simple.csv</code>, <code>.m3u</code>, <code>.txt</code>, <code>.json</code> and <code>trackhop-missing-lidarr.json</code>. A file Trackhop did not make is never overwritten. ${if (edition == Html.Edition.DESKTOP) "" else "With Docker, the easiest is Trackhop's data folder (button above): nothing to add. Or mount a volume for it (<code>- /srv/music-lists:/lists</code> under the trackhop service's volumes, then <code>docker compose up -d</code>) and write <code>/lists</code> here. "}Leave it empty to stop.</p>""")
         if (problem != null) append("""<p class="err" role="alert">${h(problem)}</p>""")
+        val own = WantedFolderServer.dataFolder(env.dataDir).path
+        append("""<p><button name="usedata" value="1" formaction="/tools/wanted" formnovalidate>Use Trackhop's data folder</button> <span class="muted">(<code>${h(own)}</code>; on the host: inside your Trackhop data folder, in <code>lists/</code>)</span></p>""")
         append("""<label>Folder</label><input type="text" name="folder" value="${h(s.wantedFolder)}" placeholder="/lists">""")
         append("<label>Formats</label>")
         WantedFolder.FORMATS.forEach { f -> append("""<label class="check inline"><input type="checkbox" name="format" value="${f.name.lowercase()}"${if (f in on) " checked" else ""}> ${h(FOLDER_LABELS.getValue(f))}</label>""") }
+        if (WantedFolderServer.lookingUp(env)) append("""<p class="muted">Artists are being looked up on MusicBrainz now: reload in a few minutes.</p>""")
+        append("""<p class="muted">The first time, artists are looked up on MusicBrainz in the background (about one a second), so the Lidarr list fills in over a few minutes.</p>""")
         append("""<label class="check"><input type="checkbox" name="persync"${if (s.wantedFolderPerSync) " checked" else ""}> One file per sync too (<code>trackhop-missing-sync-NAME.csv</code>…)</label>""")
         append("""<p><button>Save</button></p></form>""")
     }
@@ -285,13 +293,18 @@ private fun Web.wantedFolderCard(): String {
 /** Saves the "Also save to a folder" form, then writes the files once. */
 private fun Web.wantedFolderSave(r: Web.Req) {
     if (!env.may(Permissions.FOLDERS)) return send(r.ex, 403, page("Missing on my server", NOT_ALLOWED))
-    val folder = r.form["folder"].orEmpty().trim()
-    val formats = WantedFolder.formatsString(WantedFolder.parseFormats(r.rawForm.filter { it.first == "format" }.joinToString(",") { it.second }))
+    val useData = r.form["usedata"] != null
+    val folder = if (useData) WantedFolderServer.dataFolder(env.dataDir).path else r.form["folder"].orEmpty().trim()
+    val formats = if (useData && r.rawForm.none { it.first == "format" }) WantedFolder.formatsString(WantedFolder.parseFormats(env.store.data.settings.wantedFolderFormats.ifBlank { "csv" })) else WantedFolder.formatsString(WantedFolder.parseFormats(r.rawForm.filter { it.first == "format" }.joinToString(",") { it.second }))
     if (folder.isNotEmpty()) {
         wantedFolderProblem(folder)?.let { return redirect(r.ex, "/tools/wanted?err=${q(it)}#folder") }
         if (formats.isEmpty()) return redirect(r.ex, "/tools/wanted?err=${q("Tick at least one format.")}#folder")
     }
-    env.store.updateSettings { it.copy(wantedFolder = folder, wantedFolderFormats = formats.ifEmpty { it.wantedFolderFormats }, wantedFolderPerSync = r.form["persync"] != null) }
+    env.store.updateSettings { it.copy(wantedFolder = folder, wantedFolderFormats = formats.ifEmpty { it.wantedFolderFormats }, wantedFolderPerSync = if (useData) it.wantedFolderPerSync else r.form["persync"] != null) }
     WantedFolderServer.run(env)
-    redirect(r.ex, "/tools/wanted?ok=${q(if (folder.isEmpty()) "Saved: the list is no longer written to a folder." else "Saved: the list is written to $folder.")}#folder")
+    if (folder.isEmpty()) return redirect(r.ex, "/tools/wanted?ok=${q("Saved: the list is no longer written to a folder.")}#folder")
+    WantedFolderServer.problem(env)?.let { return redirect(r.ex, "/tools/wanted?err=${q(it)}#folder") }
+    val files = WantedFolderServer.filesIn(folder)
+    val host = if (useData) " On the host: inside your Trackhop data folder, in lists/." else ""
+    redirect(r.ex, "/tools/wanted?ok=${q("Saved. The files are in $folder.$host " + if (files.isEmpty()) "No file yet: the list is empty." else "Written: ${files.joinToString(", ")}.")}#folder")
 }
