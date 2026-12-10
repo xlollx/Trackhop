@@ -45,3 +45,5 @@ playlist still misses compared with a file of your set, [Compare two playlists](
 in your browser.
 
 [SoundCloud links](soundcloud) · [Getting started](getting-started) · [All guide pages](./)
+
+{% include related-transfers.html %}

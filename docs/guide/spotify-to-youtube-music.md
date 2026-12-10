@@ -50,3 +50,5 @@ The same steps work from YouTube Music to Spotify, or both ways at once: a **two
 the two playlists the same whichever side you edit.
 
 [Getting started](getting-started) · [Troubleshooting](troubleshooting) · [All guide pages](./)
+
+{% include related-transfers.html %}

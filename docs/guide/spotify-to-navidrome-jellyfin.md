@@ -47,3 +47,5 @@ scan it, and the next run adds it to the playlist by itself.
 - With Docker the syncs run on the server on a schedule, phone on or off.
 
 [Docker guide](docker) · [Getting started](getting-started) · [All guide pages](./)
+
+{% include related-transfers.html %}

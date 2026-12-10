@@ -118,3 +118,5 @@ TicketOne sees your phone's connection and keeps its own cookies in the app's we
 tap **Find concerts**. The artists' own sites are read for their dates (and, for an artist MusicBrainz
 lists no site for, the artist's name goes to Wikidata, www.wikidata.org, to find it).
 Nothing else: no account, no location, no playlist. See the [privacy policy](../privacy-policy).
+
+See also: [setlists](setlists) of the same artists, [records and merch](records), and [alerts for the artists you follow](artist-alerts).

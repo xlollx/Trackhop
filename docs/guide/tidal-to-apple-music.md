@@ -37,3 +37,5 @@ every song exactly, in the same version, and asks only about the few Apple Music
 - Leaving TIDAL for Spotify instead: [TIDAL to Spotify](tidal-to-spotify).
 
 [Getting started](getting-started) · [Troubleshooting](troubleshooting) · [All guide pages](./)
+
+{% include related-transfers.html %}

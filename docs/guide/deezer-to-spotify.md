@@ -36,3 +36,5 @@ Free and open source, no Trackhop account, no limit on the number of tracks.
   Plex.
 
 [Getting started](getting-started) · [Troubleshooting](troubleshooting) · [All guide pages](./)
+
+{% include related-transfers.html %}

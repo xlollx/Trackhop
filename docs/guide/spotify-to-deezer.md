@@ -29,3 +29,5 @@ Free and open source, no Trackhop account, no limit on the number of tracks.
 - The other way round: [Deezer to Spotify](deezer-to-spotify).
 
 [Keep playlists in sync](sync-playlists) · [All guide pages](./)
+
+{% include related-transfers.html %}

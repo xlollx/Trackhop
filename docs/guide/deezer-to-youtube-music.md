@@ -39,3 +39,5 @@ your playlist plays the album version and not a video with a long intro.
   from YouTube Music.
 
 [Getting started](getting-started) · [Troubleshooting](troubleshooting) · [All guide pages](./)
+
+{% include related-transfers.html %}

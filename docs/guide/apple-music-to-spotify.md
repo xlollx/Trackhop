@@ -39,3 +39,5 @@ Spotify to Apple Music works the same way, as do YouTube Music, TIDAL, Deezer, A
 own Navidrome, Jellyfin or Plex server: any source to any target.
 
 [Getting started](getting-started) · [Troubleshooting](troubleshooting) · [All guide pages](./)
+
+{% include related-transfers.html %}

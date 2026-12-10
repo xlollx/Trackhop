@@ -36,3 +36,5 @@ source, no Trackhop account and no limit on the number of tracks.
   not sign in to it.
 
 [Getting started](getting-started) · [Apple Music to Spotify](apple-music-to-spotify) · [All guide pages](./)
+
+{% include related-transfers.html %}
