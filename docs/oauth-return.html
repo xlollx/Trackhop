@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trackhop – back to your server</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<style>body{font-family:system-ui,sans-serif;margin:2rem;color:#222}a{color:#5B3FD9}</style>
+</head>
+<body>
+<h1>Trackhop</h1>
+<p id="msg">Returning to your Trackhop server…</p>
+<p id="fallback"></p>
+<noscript><p>JavaScript is off: open the address you started the sign-in from, followed by <code>/callback</code>, and add the parts of this page's address after the "?" (the "code" and "state").</p></noscript>
+<script>
+  // Spotify (and other services) only accept an https redirect, but a Trackhop server on a home
+  // network is plain http. The server puts its own callback address in the OAuth "state"
+  // (random "." base64url(address)); this page forwards the browser there with the query and
+  // fragment kept. It runs only in the visitor's browser: nothing is sent anywhere else, no analytics.
+  //
+  // Not an open redirect: the target must be an http(s) address whose path ends in /callback and
+  // that has no query, fragment or credentials, so it can only ever deliver a sign-in answer to a
+  // Trackhop callback; the server checks the random part of "state" and refuses what it did not start.
+  (function () {
+    var msg = document.getElementById('msg'), fb = document.getElementById('fallback');
+    function fail(t) { msg.textContent = t; }
+    try {
+      var state = new URLSearchParams(location.search).get('state') || '';
+      var enc = state.indexOf('.') >= 0 ? state.slice(state.indexOf('.') + 1) : '';
+      if (!enc) return fail('This page is only for the sign-in of a Trackhop server. Start the sign-in again from your server.');
+      var b64 = enc.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var bytes = Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); });
+      var target = new TextDecoder().decode(bytes);
+      var u = new URL(target);
+      if ((u.protocol !== 'http:' && u.protocol !== 'https:') || u.username || u.password || u.search || u.hash || !/\/callback$/.test(u.pathname))
+        return fail('This sign-in does not point to a Trackhop server. Start it again from your server.');
+      var dest = u.href + location.search + location.hash;
+      var a = document.createElement('a');
+      a.href = dest; a.textContent = 'If nothing happens, tap here.';
+      fb.appendChild(a);
+      location.replace(dest);
+    } catch (e) {
+      fail('This sign-in could not be read. Start it again from your server.');
+    }
+  })();
+</script>
+</body>
+</html>

@@ -205,7 +205,9 @@ class SyncEngine(
      * whose month is over are searched again, a deleted target is noticed).
      */
     private fun skippable(job: SyncJob, now: Long): Boolean =
-        job.versionsKey == runKey(job) && now - job.fullRunEpoch in 0 until FULL_RUN_MS
+        // #169: a service's version (a count, a timestamp) need not change when the tracks only change places,
+        // so a sync that keeps the source's order always reads the source: a reorder-only change is then aligned.
+        !job.keepOrder && job.versionsKey == runKey(job) && now - job.fullRunEpoch in 0 until FULL_RUN_MS
 
     /** The matching's revision and what of [job] changes a run's outcome: another one, and an unchanged source is read anyway. */
     internal fun runKey(job: SyncJob): Int = listOf(

@@ -23,15 +23,20 @@ internal fun Web.v2Tool(r: Web.Req, rest: List<String>): Boolean {
     return true
 }
 
-/** The Tools page's cards for them; empty when off. */
-internal fun v2ToolCards(): String = if (!Features.v2) "" else buildString {
-    fun tool(href: String, title: String, text: String) = append("""<div class="card"><h3><a href="$href">$title</a></h3><p class="muted">$text</p></div>""")
-    tool("/tools/matches", "Saved matches", "Everything Trackhop remembers across your syncs: the song chosen for each one on the other service, the songs not found, the ones ignored. Forget one and the next sync searches it again.")
-    append("<h2>Discover</h2>")
-    tool("/tools/wrapped", "Wrapped", "Your top artists and songs, your musical age and your decades, from what you really played on Last.fm, ListenBrainz, your own server, Spotify, Deezer, TIDAL or YouTube Music: any time, as a card to share.")
-    tool("/tools/poster", "Playlist poster", "A poster of a playlist: its artists and the songs you play most, in its cover's colours, to print or save as PDF.")
-    tool("/tools/alerts", "Followed artists", "Follow artists and be told of their new releases, concerts, merch and records, through your notification channels.")
-}
+/** The Tools page's tiles for them; none when off: Saved matches (under Clean up), then Discover's. */
+internal fun v2MatchesTools(): List<Tool> = if (!Features.v2) emptyList() else listOf(
+    Tool("/tools/matches", "Saved matches", "The matches Trackhop remembers across syncs",
+        "Everything Trackhop remembers across your syncs: the song chosen for each one on the other service, the songs not found, the ones ignored. Forget one and the next sync searches it again.", "bookmark"),
+)
+
+internal fun v2DiscoverTools(): List<Tool> = if (!Features.v2) emptyList() else listOf(
+    Tool("/tools/wrapped", "Wrapped", "Your top artists and songs, from real plays",
+        "Your top artists and songs, your musical age and your decades, from what you really played on Last.fm, ListenBrainz, your own server, Spotify, Deezer, TIDAL or YouTube Music: any time, as a card to share.", "gift"),
+    Tool("/tools/poster", "Playlist poster", "A printable poster in its cover's colours",
+        "A poster of a playlist: its artists and the songs you play most, in its cover's colours, to print or save as PDF.", "poster"),
+    Tool("/tools/alerts", "Followed artists", "New releases and concerts of artists you follow",
+        "Follow artists and be told of their new releases, concerts, merch and records, through your notification channels.", "bell"),
+)
 
 /** The API calls; false when [rest] is none of them (or the features are off). */
 internal fun Web.apiV2(ex: HttpExchange, method: String, rest: List<String>, query: Map<String, String>, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {

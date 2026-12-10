@@ -243,10 +243,17 @@ browser's.
 so on the server every service that needs a key needs yours. Each service page in Trackhop lists
 the steps and shows the exact redirect address to paste. The rules each service sets:
 
-- **Spotify** accepts `http` only on `127.0.0.1`, otherwise `https`: use
-  `SONGPORT_URL=http://127.0.0.1:8080` when you sign in from the server itself, or put Trackhop
-  behind a reverse proxy with https.
-- **Google (YouTube)**: create a *Web application* OAuth client, add `<SONGPORT_URL>/callback` as an
+- **Spotify** accepts `http` only on `127.0.0.1`, otherwise `https`. Nothing to set up for that: when
+  you open Trackhop at a LAN address (`http://192.168.x.x:8080`, a name), the service page shows
+  `https://trackhop.org/oauth-return` as the redirect address. Register that one. It is a static page
+  that only hands the sign-in's answer on to the address you opened Trackhop at, inside your own
+  browser (the server puts that address in the sign-in's `state`); nothing is stored or sent anywhere
+  else. The address comes from the page you opened, so a wrong `SONGPORT_URL` no longer matters.
+  Alternatives: open Trackhop at `http://127.0.0.1:8080` from the server itself (then
+  `<SONGPORT_URL>/callback` is accepted as it is), or put Trackhop behind a reverse proxy with https and
+  set `SONGPORT_URL` to it.
+- **Google (YouTube)**: create a *Web application* OAuth client, add the redirect address the service page shows (`https://trackhop.org/oauth-return`, or
+  `<SONGPORT_URL>/callback` on `127.0.0.1`/`localhost`/https) as an
   authorized redirect URI, add your Gmail as a **test user**, and paste both the client ID and the
   client secret. Google accepts `http` only for `127.0.0.1` and `localhost`. Every click and every
   error: [YouTube Music with your own Google key](youtube-google-key).
