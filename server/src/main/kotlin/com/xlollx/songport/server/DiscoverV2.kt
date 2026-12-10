@@ -23,8 +23,8 @@ internal fun Web.v2Tool(r: Web.Req, rest: List<String>): Boolean {
     return true
 }
 
-/** The Tools page's tiles for them; none when off: Saved matches (under Move), then Discover's. */
-internal fun v2MoveTools(): List<Tool> = if (!Features.v2) emptyList() else listOf(
+/** The Tools page's tiles for them; none when off: Saved matches (under Clean up), then Discover's. */
+internal fun v2MatchesTools(): List<Tool> = if (!Features.v2) emptyList() else listOf(
     Tool("/tools/matches", "Saved matches", "The matches Trackhop remembers across syncs",
         "Everything Trackhop remembers across your syncs: the song chosen for each one on the other service, the songs not found, the ones ignored. Forget one and the next sync searches it again.", "bookmark"),
 )

@@ -92,6 +92,10 @@ internal fun Web.toolsIndex(r: Web.Req) {
             "The tracks of your playlists that your Navidrome, Jellyfin, Emby, Plex, Lyrion or Mopidy server does not have, each once: by album, tick what you got, download the list (CSV, M3U, text, Lidarr).", "server"))
         add(Tool("/tools/devicelogs", "Device logs", "Logs your Trackhop app sent to this server",
             "The logs your Trackhop app sent to this server (Log › Send to my server), per phone, kept for a few days: read, download or delete them.", "phone"))
+        if (env.store.data.jobs.any { it.oneOff }) add(Tool("/tools/transfers", "Recent transfers", "Playlists sent once, and the songs to review",
+            "The playlists sent once to a service (a setlist, a pasted list): what each did, and the songs to review.", "transfer"))
+    }
+    group("Records & concerts").apply {
         if (Features.v2) add(Tool("/tools/records", "Records and merch", "CDs, vinyl and merch of a playlist's artists",
             "The CDs, vinyl and cassettes of a playlist's artists on Discogs, the merch in their own shops, their official sites and shops, and searches on shops: plain links.", "disc"))
         add(Tool("/tools/myrecords", "My records", "Your Discogs collection, its worth, your wantlist",
@@ -104,21 +108,18 @@ internal fun Web.toolsIndex(r: Web.Req) {
             "The concerts you went to, from setlist.fm: what you heard each night, as a playlist.", "book"))
         if (Features.v2) add(Tool("/tools/setlists", "Setlists", "Latest setlists of a playlist's artists",
             "The latest setlists of a playlist's artists, from setlist.fm: pick a concert and make it a playlist on any service.", "setlist"))
-        if (env.store.data.jobs.any { it.oneOff }) add(Tool("/tools/transfers", "Recent transfers", "Playlists sent once, and the songs to review",
-            "The playlists sent once to a service (a setlist, a pasted list): what each did, and the songs to review.", "transfer"))
-        add(Tool("/tools/vanished", "Vanished songs", "Songs that left your playlists, and when",
-            "The songs that left your playlists, from your backups' dated copies and what mirror syncs removed.", "vanished"))
-        add(Tool("/tools/overlap", "Two subscriptions", "How much two services overlap, and what they cost",
-            "How much of your music on two services is on both, what they cost, and whether one would do.", "overlap"))
-        add(Tool("/tools/compat", "Compatibility", "Your playlist and a friend's, side by side",
-            "Your playlist and a friend's side by side: a score, the songs and artists in common, and what each would enjoy from the other.", "heart"))
-        add(Tool("/tools/listened", "Mark as listened", "Send offline listens to Last.fm and ListenBrainz",
-            "An album, a playlist or a list you listened to away from your services, sent to Last.fm and ListenBrainz as listens.", "headphones"))
+    }
+    group("Stats").apply {
         add(Tool("/tools/lifetime", "All-time stats", "Your whole listening history, added up",
             "Your service's export of your listening history, added up: hours, songs, artists, year by year; sent to ListenBrainz if you like.", "calendar"))
         add(Tool("/tools/stats", "Your numbers", "What your syncs did: tracks moved, time saved",
             "What your syncs did: tracks moved, time saved, the busiest route, the most added artists.", "chart"))
-        addAll(v2MoveTools())
+        add(Tool("/tools/compat", "Compatibility", "Your playlist and a friend's, side by side",
+            "Your playlist and a friend's side by side: a score, the songs and artists in common, and what each would enjoy from the other.", "heart"))
+        add(Tool("/tools/overlap", "Two subscriptions", "How much two services overlap, and what they cost",
+            "How much of your music on two services is on both, what they cost, and whether one would do.", "overlap"))
+        add(Tool("/tools/listened", "Mark as listened", "Send offline listens to Last.fm and ListenBrainz",
+            "An album, a playlist or a list you listened to away from your services, sent to Last.fm and ListenBrainz as listens.", "headphones"))
     }
     group("Discover").apply { addAll(v2DiscoverTools()); plexTool()?.let(::add) }
     group("Make").apply {
@@ -140,6 +141,9 @@ internal fun Web.toolsIndex(r: Web.Req) {
             "The tracks a service still lists but no longer plays, replaced by a playable version.", "mute"))
         add(Tool("/tools/mbtags", "MusicBrainz tags", "Your server's songs without MusicBrainz tags",
             "The songs on your Navidrome, Jellyfin, Emby or Plex server without MusicBrainz tags: with them, a sync finds the exact recording.", "tag"))
+        add(Tool("/tools/vanished", "Vanished songs", "Songs that left your playlists, and when",
+            "The songs that left your playlists, from your backups' dated copies and what mirror syncs removed.", "vanished"))
+        addAll(v2MatchesTools())
         addAll(v2CleanUpTools())
     }
     if (edition == Html.Edition.SERVER && env.may(Permissions.ADMIN)) {
