@@ -1,0 +1,1 @@
+Trackhop 2.3.13. The log can be exported before the first sync. The Desktop and Docker pages wear the new look, and the missing-songs folder is easier to set up, with a Lidarr list that fills in.

@@ -1,0 +1,1 @@
+Trackhop 2.3.13. Günlük, ilk eşitlemeden önce de dışa aktarılabilir. Desktop ve Docker sayfaları yeni görünümde; eksik şarkılar klasörünü kurmak daha kolay ve Lidarr listesi doluyor.

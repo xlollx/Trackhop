@@ -1,0 +1,1 @@
+Trackhop 2.3.13. Il log si può esportare anche prima della prima sync. Le pagine di Desktop e Docker hanno il nuovo aspetto, e la cartella dei brani mancanti è più semplice da impostare, con una lista per Lidarr che si riempie.

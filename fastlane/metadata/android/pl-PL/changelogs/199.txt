@@ -1,0 +1,1 @@
+Trackhop 2.3.13. Dziennik można wyeksportować jeszcze przed pierwszą synchronizacją. Strony Desktop i Docker mają nowy wygląd, a folder brakujących utworów łatwiej skonfigurować, z listą dla Lidarr, która się wypełnia.

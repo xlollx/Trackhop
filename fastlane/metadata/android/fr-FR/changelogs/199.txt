@@ -1,0 +1,1 @@
+Trackhop 2.3.13. Le journal peut être exporté avant la première synchronisation. Les pages de Desktop et Docker ont le nouveau look, et le dossier des titres manquants est plus simple à configurer, avec une liste Lidarr qui se remplit.
