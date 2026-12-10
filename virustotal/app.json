@@ -1,28 +1,28 @@
 {
  "product": "app",
- "version": "2.3.11",
- "tag": "v2.3.11",
- "release": "https://github.com/xlollx/Trackhop/releases/tag/v2.3.11",
- "checked": "2026-12-10T07:01:47Z",
+ "version": "2.3.12",
+ "tag": "v2.3.12",
+ "release": "https://github.com/xlollx/Trackhop/releases/tag/v2.3.12",
+ "checked": "2026-12-10T09:21:57Z",
  "clean": true,
  "files": [
   {
-   "name": "Trackhop-v2.3.11-play.aab",
-   "sha256": "a9bda2ada2b2a5b05f303e8a21911380d1f4d16b1ea599101e51c3916095091d",
+   "name": "Trackhop-v2.3.12-play.aab",
+   "sha256": "db71ed462bc9c85a6fb6caf56ae03a140ce9f06b74c1b07d8d9f9697004c166f",
    "malicious": 0,
    "suspicious": 0,
-   "engines": 65,
+   "engines": 61,
    "flagged_by": {},
-   "link": "https://www.virustotal.com/gui/file/a9bda2ada2b2a5b05f303e8a21911380d1f4d16b1ea599101e51c3916095091d"
+   "link": "https://www.virustotal.com/gui/file/db71ed462bc9c85a6fb6caf56ae03a140ce9f06b74c1b07d8d9f9697004c166f"
   },
   {
-   "name": "Trackhop-v2.3.11.apk",
-   "sha256": "b307b0efd96480c21fee7fe5f5f41c665e0e0525a1c06b90a52cc25b3c992789",
+   "name": "Trackhop-v2.3.12.apk",
+   "sha256": "e20cd3dcea2bf811d5175449249963c51b977367e7bbcd9dbb5024f373d13968",
    "malicious": 0,
    "suspicious": 0,
-   "engines": 62,
+   "engines": 68,
    "flagged_by": {},
-   "link": "https://www.virustotal.com/gui/file/b307b0efd96480c21fee7fe5f5f41c665e0e0525a1c06b90a52cc25b3c992789"
+   "link": "https://www.virustotal.com/gui/file/e20cd3dcea2bf811d5175449249963c51b977367e7bbcd9dbb5024f373d13968"
   }
  ]
 }
