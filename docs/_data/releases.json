@@ -1,5 +1,25 @@
 [
  {
+  "id": "v2.3.12",
+  "kind": "app",
+  "version": "2.3.12",
+  "date": "2026-12-10",
+  "notes": {
+   "en": "Trackhop 2.3.12. Last.fm: the whole loved list is read (it stopped at 1,000), so tracks already loved are not sent again.",
+   "it": "Trackhop 2.3.12. Last.fm: viene letto tutto l'elenco dei preferiti (si fermava a 1.000), così i brani già preferiti non vengono rimandati.",
+   "es": "Trackhop 2.3.12. Last.fm: se lee toda la lista de favoritas (se detenía en 1.000), así las que ya lo son no se vuelven a enviar.",
+   "pt": "Trackhop 2.3.12. Last.fm: a lista inteira de favoritas é lida (parava em 1.000), então faixas já favoritas não são enviadas de novo.",
+   "fr": "Trackhop 2.3.12. Last.fm : toute la liste des favoris est lue (elle s'arrêtait à 1 000), les titres déjà favoris ne sont plus renvoyés.",
+   "de": "Trackhop 2.3.12. Last.fm: Die ganze Liste der Lieblingstitel wird gelesen (sie endete bei 1.000), bereits markierte Titel werden nicht erneut gesendet.",
+   "pl": "Trackhop 2.3.12. Last.fm: czytana jest cała lista ulubionych (zatrzymywała się na 1000), więc już dodane utwory nie są wysyłane ponownie.",
+   "ru": "Trackhop 2.3.12. Last.fm: читается весь список любимых треков (останавливался на 1000), уже отмеченные треки не отправляются снова.",
+   "tr": "Trackhop 2.3.12. Last.fm: sevilenler listesinin tamamı okunur (1.000'de duruyordu), böylece zaten sevilen parçalar yeniden gönderilmez.",
+   "ja": "Trackhop 2.3.12. Last.fm：お気に入りの一覧をすべて読み込むようになり（1,000件で止まっていました）、登録済みの曲を再送しません。",
+   "ko": "Trackhop 2.3.12. Last.fm: 좋아하는 곡 목록 전체를 읽어(1,000곡에서 멈췄음) 이미 등록된 곡을 다시 보내지 않습니다.",
+   "zh": "Trackhop 2.3.12. Last.fm：现在读取完整的喜爱列表（之前停在 1,000 首），已喜爱的曲目不会再重复发送。"
+  }
+ },
+ {
   "id": "v2.3.11",
   "kind": "app",
   "version": "2.3.11",
