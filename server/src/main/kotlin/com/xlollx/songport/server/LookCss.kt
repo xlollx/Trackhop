@@ -167,6 +167,10 @@ internal object LookCss {
 §vinyl body::before{content:"";position:fixed;z-index:-1;pointer-events:none;width:min(150vmin,1500px);height:min(150vmin,1500px);border-radius:50%;left:calc(100vw - min(75vmin,750px));top:calc(max(480px,60vh) - min(75vmin,750px));background:var(--vinylLabel) center/200px 200px no-repeat,repeating-radial-gradient(circle,transparent 0 3px,var(--grooveLine) 3px 4px);-webkit-mask:radial-gradient(circle,#000 0 40%,transparent 70%);mask:radial-gradient(circle,#000 0 40%,transparent 70%)}
 §vinyl[data-material=off] body::before{background:var(--vinylLabel) center/200px 200px no-repeat}
 §walnut .card{padding-left:28px;padding-right:28px}
+§walnut .card.tool{padding-left:20px;padding-right:16px}
+§walnut:not([data-material=off]) .card.tool{--flank-l:var(--wood-flat) left/6px 100% no-repeat;--flank-r:var(--wood-flat) right/6px 100% no-repeat}
+§§ .tools-find input[type=search]{border-radius:var(--field-r)}
+§§ .card.tool .ti{border-radius:calc(var(--chip-r) * .6)}
 §walnut .card[id^="sync-"],§walnut .card[id^="multi-"]{padding-right:44px}
 §walnut .card[id^="sync-"]::after,§walnut .card[id^="multi-"]::after{content:"";position:absolute;right:26px;top:18px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,color-mix(in srgb,var(--a,var(--line)) 55%,white),var(--a,var(--line)) 60%);box-shadow:0 0 0 3px color-mix(in srgb,var(--a,var(--line)) 20%,transparent),0 0 6px color-mix(in srgb,var(--a,var(--line)) 40%,transparent)}
 §walnut .stat{background:linear-gradient(180deg,var(--disp1),var(--disp2));box-shadow:inset 0 1px 3px rgba(0,0,0,.6),0 0 0 1px var(--edge2);color:var(--dispFg)}
