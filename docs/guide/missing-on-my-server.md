@@ -47,9 +47,12 @@ renamed), and only when their content changed.
   one file per sync, `trackhop-missing-sync-NAME.csv` and so on.
 - Trackhop **never overwrites a file it did not make**: if the folder already has one with such a name, it
   is left alone and the page says so. A file Trackhop made for a format you switch off is removed.
-- The folder must exist and be writable by Trackhop. On a server shared by several people, it is for
-  those allowed to use *Folders on the server* (Users page).
-- With Docker, mount a volume for it, for example in `docker-compose.yml`:
+- On a computer (Desktop), any local folder works: it is created if missing, and must be writable.
+  On a server shared by several people, it is for those allowed to use *Folders on the server* (Users page).
+- With Docker, first choice: click **Use Trackhop's data folder**. The files go to `lists/` inside the data
+  folder you already mount (for example `./trackhop-data/lists` on the host). Nothing to add.
+- Second choice, a folder of your own: mount a volume for it under the trackhop service in
+  `docker-compose.yml`, then run `docker compose up -d`:
 
   ```yaml
   volumes:
@@ -57,7 +60,7 @@ renamed), and only when their content changed.
     - /srv/music-lists:/lists   # the folder Lidarr or your importer reads
   ```
 
-  and write `/lists` in the folder field. The same setting is `wantedFolder`, `wantedFolderFormats` and
+  and write `/lists` in the folder field (Trackhop says so if the folder is not mounted). The same setting is `wantedFolder`, `wantedFolderFormats` and
   `wantedFolderPerSync` in the [API](docker#api) (`PATCH /api/v1/settings`), `trackhop settings set` and the
   MCP tool `change_setting`.
 - In the app, **Tools › Missing on my server › Save to a folder** does the same without a Trackhop server:

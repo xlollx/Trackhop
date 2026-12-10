@@ -5,6 +5,12 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.3.10
+
+- **New look**: the pages wear the 2.3 identity (icon and wordmark in the header, new home-screen and tray icons); the Docker server is out of beta like Desktop.
+- **Missing on my server › Also save to a folder**: one click uses Trackhop's data folder (no Docker volume to add); a folder Docker does not see says which compose line to add; after Save the page lists the files written.
+- **Lidarr list**: artists are looked up on MusicBrainz in the background, so the folder's `trackhop-missing-lidarr.json` and the download fill in over a few minutes instead of staying empty; the download answers at once with the artists known so far.
+
 ## 2.3.9
 
 - **Last.fm**: the loved list is read whole (up to 200 pages, 10,000 tracks; it stopped at 20 pages, so loves beyond the first 1,000 looked missing and were sent again) (#134).

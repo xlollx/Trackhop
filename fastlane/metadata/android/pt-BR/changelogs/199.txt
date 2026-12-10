@@ -1,0 +1,1 @@
+Trackhop 2.3.13. O registro pode ser exportado antes da primeira sincronização. As páginas do Desktop e do Docker ganharam o novo visual, e a pasta de músicas faltantes ficou mais fácil de configurar, com uma lista para o Lidarr que se completa.

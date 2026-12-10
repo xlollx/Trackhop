@@ -1,0 +1,1 @@
+Trackhop 2.3.13. Das Protokoll lässt sich schon vor der ersten Synchronisierung exportieren. Die Seiten von Desktop und Docker haben das neue Aussehen, und der Ordner für fehlende Titel ist einfacher einzurichten, mit einer Lidarr-Liste, die sich füllt.

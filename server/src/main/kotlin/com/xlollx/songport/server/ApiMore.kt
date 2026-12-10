@@ -533,6 +533,11 @@ internal fun Web.internalAddressProblem(c: Notify.Channel): String? =
 internal fun Web.backupFolderProblem(folder: String): String? {
     if (!java.io.File(folder).isDirectory) return "$folder is not a folder here."
     if (!env.may(Permissions.FOLDERS)) return "Folders on the server are not turned on for you: ask the admin."
+    return sharedRootProblem(folder)
+}
+
+/** On a server shared by several people, nobody uses the others' part of the data volume. */
+internal fun Web.sharedRootProblem(folder: String): String? {
     // On a server shared by several people, nobody copies files into the others' part of the data volume.
     if (sharedRoot != null) {
         val f = java.io.File(folder).canonicalFile
