@@ -1,0 +1,1 @@
+Trackhop 2.3.12. Last.fm : toute la liste des favoris est lue (elle s'arrêtait à 1 000), les titres déjà favoris ne sont plus renvoyés.

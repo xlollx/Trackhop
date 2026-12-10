@@ -1,0 +1,1 @@
+Trackhop 2.3.12. Last.fm: the whole loved list is read (it stopped at 1,000), so tracks already loved are not sent again.

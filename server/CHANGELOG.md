@@ -5,6 +5,10 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.3.9
+
+- **Last.fm**: the loved list is read whole (up to 200 pages, 10,000 tracks; it stopped at 20 pages, so loves beyond the first 1,000 looked missing and were sent again) (#134).
+
 ## 2.3.8
 
 - **Last.fm**: songs are matched from their own page (`/music/<artist>/_/<title>`, canonical link) before the search page; the search page is read from any track links; a failed search leaves the rest for the next run instead of failing the sync; a 406 makes the next 6 hours start in the hidden page (Android) (#134).
