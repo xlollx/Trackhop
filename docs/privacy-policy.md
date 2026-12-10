@@ -1,3 +1,7 @@
+---
+title: Trackhop Privacy Policy
+description: "How Trackhop handles your data: service tokens and server passwords are stored encrypted on your device only, never sent to the developer or third parties."
+---
 # Trackhop – Privacy Policy / Informativa sulla privacy
 
 _Last updated / Ultimo aggiornamento: 2026-11-15_

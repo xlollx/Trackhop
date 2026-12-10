@@ -1,4 +1,6 @@
 ---
+title: Trackhop on a server with Docker
+description: "Run Trackhop on a home server, NAS or VPS with Docker. Scheduled playlist syncs run there whether or not your phone is on. Free and open source."
 bridge: false
 ---
 # Trackhop on a server (Docker)

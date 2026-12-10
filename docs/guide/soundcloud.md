@@ -1,3 +1,7 @@
+---
+title: SoundCloud playlists and likes as a sync source
+description: "Use a public SoundCloud set, unlisted set or likes page as the source of a playlist sync to Spotify, Apple Music and other services. No account needed."
+---
 # SoundCloud: public links as a source
 
 SoundCloud has no public API for new apps. What does work is a **public link**: a set (playlist,

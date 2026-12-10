@@ -1,6 +1,6 @@
 ---
 title: A free, open-source TuneMyMusic alternative
-description: Trackhop transfers playlists between Spotify, Apple Music, YouTube Music, TIDAL, Deezer, Navidrome, Jellyfin and Plex like TuneMyMusic, and keeps them in sync on a schedule, free, with no track limit and no account. Open source.
+description: "Free and open source, with no track limit: Trackhop moves playlists between Spotify, Apple Music and YouTube Music, and keeps them in sync automatically."
 ---
 
 # A free, open-source TuneMyMusic alternative

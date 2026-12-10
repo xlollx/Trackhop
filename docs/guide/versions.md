@@ -1,3 +1,7 @@
+---
+title: Which Trackhop? Versions, plugins and community
+description: "Which Trackhop to use: the Android, desktop and Docker versions, what is new in each, and the connector plugins that add more services."
+---
 # Which Trackhop? Versions, plugins and community
 
 ## 2.3 (upcoming)

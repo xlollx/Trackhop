@@ -1,3 +1,7 @@
+---
+title: "Known AI artists: sources and licenses"
+description: "Where the Skip known AI artists list comes from, the sources and licenses behind it, and how to correct an entry. Community judgments, not proof."
+---
 # Known AI artists: sources and licenses
 
 The "Skip known AI artists" switch (Blocklist, in the app and on the server) uses a list of artists that

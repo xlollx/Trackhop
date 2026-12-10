@@ -1,3 +1,7 @@
+---
+title: "Troubleshooting: Spotify, Apple Music and sync errors"
+description: "Fixes for the errors Trackhop shows in its sync log, by service: Spotify, Apple Music and others, with the steps to get a sync working again."
+---
 # Troubleshooting
 
 Every error shown in the app is also in *Settings → Advanced → Sync log*. If what you see is not here, see

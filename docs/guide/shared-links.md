@@ -1,3 +1,7 @@
+---
+title: Share music links to Trackhop and add tracks
+description: "Share a Spotify, Apple Music, YouTube Music, Deezer or TIDAL track link to Trackhop. It is matched and added to one of your playlists after you confirm."
+---
 # Shared links
 
 Someone sends you a Spotify link and you are on YouTube Music, or on your own Navidrome. Share

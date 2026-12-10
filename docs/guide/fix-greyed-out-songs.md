@@ -1,6 +1,6 @@
 ---
 title: Fix greyed-out songs on Spotify, Apple Music, TIDAL, Deezer and YouTube Music
-description: Greyed-out, unavailable songs in your playlists? Find every unplayable track and swap in a version that plays, on Spotify, Apple Music, TIDAL, Deezer and YouTube Music. Free, with Undo.
+description: "Songs greyed out in your playlist? Find the unplayable tracks on Spotify, Apple Music, TIDAL, Deezer or YouTube Music and swap in a version that plays."
 i18n: greyed-out
 ---
 

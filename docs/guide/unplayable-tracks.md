@@ -1,3 +1,7 @@
+---
+title: "Unplayable tracks: check and replace them"
+description: "Find greyed-out tracks in your playlists and swap each one for a version that plays. Trackhop asks the service first, and you approve every change."
+---
 
 # Unplayable tracks
 
