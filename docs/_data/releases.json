@@ -1,5 +1,25 @@
 [
  {
+  "id": "v2.3.14",
+  "kind": "app",
+  "version": "2.3.14",
+  "date": "2026-12-10",
+  "notes": {
+   "en": "Trackhop 2.3.14. Keep source order also realigns the target when only the order of the source changes.",
+   "it": "Trackhop 2.3.14. \"Mantieni l'ordine della sorgente\" riordina la destinazione anche quando nella sorgente cambia solo l'ordine.",
+   "es": "Trackhop 2.3.14. «Mantener el orden de la fuente» reordena el destino también cuando en la fuente solo cambia el orden.",
+   "pt": "Trackhop 2.3.14. \"Manter a ordem da origem\" reordena o destino também quando só a ordem da origem muda.",
+   "fr": "Trackhop 2.3.14. « Garder l'ordre de la source » réordonne aussi la cible quand seul l'ordre de la source change.",
+   "de": "Trackhop 2.3.14. „Reihenfolge der Quelle beibehalten“ ordnet das Ziel auch dann neu, wenn sich in der Quelle nur die Reihenfolge ändert.",
+   "pl": "Trackhop 2.3.14. „Zachowaj kolejność źródła” porządkuje cel także wtedy, gdy w źródle zmienia się tylko kolejność.",
+   "ru": "Trackhop 2.3.14. «Сохранять порядок источника» переупорядочивает назначение, даже если в источнике изменился только порядок.",
+   "tr": "Trackhop 2.3.14. \"Kaynağın sırasını koru\", kaynakta yalnızca sıra değiştiğinde de hedefi yeniden sıralar.",
+   "ja": "Trackhop 2.3.14. 「ソースの順番を保つ」で、ソースの順番だけが変わったときも同期先を並べ替えます。",
+   "ko": "Trackhop 2.3.14. '소스 순서 유지'는 소스의 순서만 바뀐 경우에도 대상을 다시 정렬합니다.",
+   "zh": "Trackhop 2.3.14. “保持来源顺序”在来源只改变顺序时也会重新排列目标。"
+  }
+ },
+ {
   "id": "v2.3.13",
   "kind": "app",
   "version": "2.3.13",
