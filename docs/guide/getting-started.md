@@ -1,5 +1,5 @@
 ---
-title: "Trackhop for Android: APK, install and first sync"
+title: "Get started with Trackhop: install and first sync"
 description: "Trackhop syncs playlists between music services. Install the Android APK (GitHub, F-Droid), desktop or Docker, then set up a first sync."
 i18n: start
 ---
