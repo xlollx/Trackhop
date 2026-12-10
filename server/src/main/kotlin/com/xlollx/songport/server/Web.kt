@@ -782,7 +782,7 @@ $removals"""
                     env.log("auth", "${provider.id} connected")
                     return redirect(r.ex, "$back?ok=${q("Connected.")}")
                 }
-                val url = runCatching { auth.begin(provider) }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "")}") }
+                val url = runCatching { auth.begin(provider, r.ex.requestHeaders.getFirst("Host")) }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "")}") }
                     ?: return redirect(r.ex, "$back?err=${q("This service can't sign in from the server.")}")
                 redirect(r.ex, url)
             }
@@ -850,7 +850,7 @@ $removals"""
                     !done.signedOut -> redirect(r.ex, "$back?err=${q(done.message)}")
                     // A sign-in in the service's own page: there at once. A pasted session or a password: its form, on the service's page.
                     provider !is CookieConnector && provider !is CredentialsProvider ->
-                        runCatching { auth.begin(provider) }.getOrNull()?.let { redirect(r.ex, it) } ?: redirect(r.ex, "$back?err=${q(done.message)}")
+                        runCatching { auth.begin(provider, r.ex.requestHeaders.getFirst("Host")) }.getOrNull()?.let { redirect(r.ex, it) } ?: redirect(r.ex, "$back?err=${q(done.message)}")
                     else -> redirect(r.ex, "$back?err=${q(done.message)}")
                 }
             }
@@ -1057,7 +1057,7 @@ $removals"""
                 // OpenSubsonic: an API key in place of the user and password.
                 if (f.offersApiKey) body.append(apiKeyForm(p))
             }
-            p is OAuthProvider -> body.append(oauthSetup(p))
+            p is OAuthProvider -> body.append(oauthSetup(p, r.ex.requestHeaders.getFirst("Host")))
             else -> body.append("""<div class="card muted">This service can't sign in from the server.</div>""")
         }
         if (p is YtmServerProvider && p.isConnected(env)) body.append(ytmChannelCard(p))
@@ -1228,7 +1228,7 @@ $help</div>"""
         else Providers.services().firstOrNull { it.serviceId == SpotifyWebServerProvider.SERVICE }
 
     /** Your own key for an OAuth service: the setup steps of the app, with this server's redirect address. */
-    private fun oauthSetup(p: OAuthProvider): String {
+    private fun oauthSetup(p: OAuthProvider, host: String? = null): String {
         val guide = p.setupGuide
         val sb = StringBuilder("""<form method="post" action="/connectors/${q(p.id)}/settings" class="card">""")
         // Spotify without Premium gets no key: its first step names Spotify (web), where this server has it.
@@ -1251,8 +1251,18 @@ $help</div>"""
                 sb.append("</ol></details>")
             }
         }
-        val redirect = if (guide?.needsRedirectUrl == true) env.store.data.settings.deezerRedirectUrl.ifBlank { env.redirectUri } else env.redirectUri
+        val base = Auth.callbackBase(host, env.baseUrl)
+        val relay = guide?.needsRedirectUrl != true && Auth.needsRelay(base)
+        val redirect = if (guide?.needsRedirectUrl == true) env.store.data.settings.deezerRedirectUrl.ifBlank { env.redirectUri } else Auth.redirectFor(base)
         sb.append("""<p>Redirect address for this server: <code>${h(redirect)}</code></p>""")
+        if (relay) {
+            sb.append("""<p class="muted">The service only accepts https (or 127.0.0.1) as a redirect, so this is Trackhop's relay page on trackhop.org: it only passes the answer on to <code>${h(base)}/callback</code>, the address you opened this page with, in your own browser. Nothing is sent anywhere else.</p>""")
+        } else {
+            sb.append("""<p class="muted">This address comes from SONGPORT_URL (<code>${h(env.baseUrl)}</code>).</p>""")
+        }
+        if (base != env.baseUrl.trimEnd('/')) {
+            sb.append("""<p class="muted">You opened this page at <code>${h(base)}</code>, not at SONGPORT_URL (<code>${h(env.baseUrl)}</code>). Sign-ins come back to the address you opened this page with; set SONGPORT_URL to it if you want the direct address above.</p>""")
+        }
         val label = guide?.let { env.text(it.fieldLabelName) } ?: "Client ID"
         sb.append("""<label>${h(label)}</label><input type="text" name="clientId" value="${h(p.ownClientId(env).orEmpty())}" autocomplete="off">""")
         if (guide?.needsSecret == true) {
