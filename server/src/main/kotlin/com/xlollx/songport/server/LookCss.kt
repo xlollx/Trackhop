@@ -117,7 +117,7 @@ internal object LookCss {
 §§ .brand,§§ .top nav a{color:var(--top-ink)}
 §§ .top nav a:hover{background:var(--nav-hover)}
 §§ .top nav a.on{background:var(--nav-on);color:var(--nav-on-ink);box-shadow:var(--nav-on-sh)}
-§§ .tile{background:var(--tile-bg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+§§ .tile{background:none;box-shadow:0 0 0 1px rgba(128,128,128,.35)}
 §§ .card,§§ .card[style*="--job"]{background:var(--flank-l,none),var(--flank-r,none),var(--fillc,linear-gradient(transparent,transparent)),var(--card-tex);border-radius:var(--card-r);box-shadow:var(--card-sh);position:relative}
 §§ .card.ok{box-shadow:inset 4px 0 0 var(--ok),var(--card-sh)}
 §§ .card.err{box-shadow:inset 4px 0 0 var(--err),var(--card-sh)}
