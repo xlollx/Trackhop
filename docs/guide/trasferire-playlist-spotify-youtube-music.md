@@ -2,6 +2,7 @@
 title: Come trasferire playlist da Spotify a YouTube Music gratis
 description: Trasferisci playlist e brani che ti piacciono da Spotify a YouTube Music gratis e tienili sincronizzati. App open source per Android, Windows, macOS, Linux e Docker.
 lang: it
+i18n: spotify-ytm
 ---
 
 # Come trasferire le playlist da Spotify a YouTube Music, gratis
