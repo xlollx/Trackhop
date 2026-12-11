@@ -1,0 +1,72 @@
+---
+title: Eine kostenlose Open-Source-Alternative zu Soundiiz
+description: "Kostenlose Open-Source-Alternative zu Soundiiz ohne Titellimit. Trackhop überträgt Playlists zwischen Spotify, Apple Music und YouTube Music und hält sie synchron."
+lang: de
+i18n: soundiiz
+---
+
+# Eine kostenlose Open-Source-Alternative zu Soundiiz
+
+[Soundiiz](https://soundiiz.com) ist ein bekannter Webdienst zum Übertragen von Playlists zwischen
+Musikdiensten und macht seine Sache gut. Trackhop übernimmt dieselbe Übertragung und ist für das
+gemacht, was danach kommt: **Playlists dauerhaft identisch zu halten**, nach Zeitplan, ohne Konto,
+ohne Abo und ohne Begrenzung der Titel oder Playlists. Die App läuft auf deinem eigenen Handy oder
+Computer, sodass deine Zugänge zu den Musikdiensten niemals an Dritte weitergegeben werden.
+
+## Der direkte Vergleich
+
+| | Trackhop | Soundiiz |
+|---|---|---|
+| Preis | Kostenlos, mit allen Funktionen | Kostenloser Tarif mit Einschränkungen; mehr in den kostenpflichtigen Tarifen |
+| Playlists übertragen | Alle auf einmal oder einzeln, ohne Titellimit | Kostenloser Tarif: jeweils eine Playlist, mit begrenzter Anzahl auswählbarer Titel; Sammelübertragungen sind kostenpflichtig |
+| Playlists synchron halten | Bei jedem Sync nach Zeitplan (stündlich bis wöchentlich) werden neue Titel und auf Wunsch auch Entfernungen übernommen | Ein Sync im kostenlosen Tarif; mehr in den kostenpflichtigen Tarifen |
+| Konto | Keins | Ein Soundiiz-Konto |
+| Wo es läuft | Auf deinem Android-Handy, deinem Computer ([Windows, macOS, Linux](desktop)) oder deinem eigenen Server ([Docker](docker)) | Auf den Servern von Soundiiz, im Browser |
+| Wer deine Zugangsdaten für die Musikdienste hat | Nur dein Gerät, verschlüsselt | Der Dienst |
+| Dein eigener Musikserver | Navidrome und andere Subsonic-Server, Jellyfin, Plex | Nicht unter den aufgeführten Diensten |
+| Quellcode | Offen (AGPL-3.0) | Geschlossen |
+
+Die Spalte zu Soundiiz basiert auf dessen Preisseite, Stand Oktober 2026. Die aktuellen Details
+findest du dort.
+
+## Wann Soundiiz die bessere Wahl ist
+
+- Eine **einmalige Übertragung direkt im Browser**, ohne etwas zu installieren.
+- Wenn du einen Dienst nutzt, den Trackhop nicht unterstützt, etwa Beatport oder Pandora.
+
+## Wann Trackhop besser passt
+
+- Du nutzt **dauerhaft zwei Dienste** (Spotify zu Hause, YouTube Music im Auto, einen
+  Navidrome-Server für deine eigenen Dateien) und möchtest überall dieselben Playlists haben, die
+  sich von selbst aktuell halten.
+- Du hast **sehr große Playlists** oder viele davon und möchtest sie nicht Stück für Stück übertragen.
+- Du möchtest **deine Zugänge zu den Musikdiensten nicht an einen Onlinedienst weitergeben**.
+- Du möchtest deine Playlists nach Zeitplan als Dateien **sichern**.
+
+## Zu Trackhop wechseln
+
+1. Installiere [Trackhop](getting-started) auf Android oder [Trackhop Desktop](desktop) auf einem Computer.
+2. Verbinde die beiden Dienste unter **Konten**.
+3. **Syncs → Neuer Sync**: Wähle die Quell-Playlist und das Ziel und lege dann fest, wie oft der
+   Sync ausgeführt werden soll. Für eine ganze Bibliothek auf einmal: **Werkzeuge → Viele Playlists übertragen**.
+4. Prüfe in der **Trefferprüfung** die wenigen Titel, die der Zieldienst nicht hat: Trackhop
+   schlägt Alternativen vor und fügt niemals etwas wahllos hinzu.
+
+Schritt-für-Schritt-Anleitungen: [Spotify zu YouTube Music](spotify-to-youtube-music) ·
+[Apple Music zu Spotify](apple-music-to-spotify) · [Spotify zu TIDAL](spotify-to-tidal) ·
+[Spotify zu Navidrome, Jellyfin oder Plex](spotify-to-navidrome-jellyfin).
+
+## Häufige Fragen
+
+**Ist Trackhop wirklich kostenlos?** Ja: Trackhop ist freie Software unter der AGPL-3.0, ohne
+kostenpflichtige Tarife und ohne Funktionen hinter einer Bezahlschranke. Keine Version zeigt Werbung.
+
+**Funktioniert Trackhop auf dem iPhone?** Es gibt keine iPhone-App. Auf einem Computer erledigt
+[Trackhop Desktop](desktop) dasselbe wie die Handy-App, mit Ausnahme von Apple Music und Amazon
+Music. Auf einem Heimserver führt [Docker](docker) deine Syncs rund um die Uhr aus, und du kannst
+die Weboberfläche auf den Home-Bildschirm eines iPhones legen.
+
+**Kann ich Soundiiz trotzdem weiter nutzen?** Natürlich: Trackhop arbeitet direkt mit den Playlists,
+unabhängig davon, wie sie dorthin gekommen sind.
+
+[Alle Seiten im Guide](./) · [Eine Alternative zu TuneMyMusic](tunemymusic-alternative)
