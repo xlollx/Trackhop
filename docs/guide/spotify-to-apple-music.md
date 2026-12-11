@@ -1,6 +1,7 @@
 ---
 title: Transfer Spotify playlists to Apple Music
 description: Move Spotify playlists and liked songs to Apple Music for free, and keep them in sync, with an open-source Android app. No account, no limits, no Mac needed.
+i18n: spotify-apple
 ---
 
 # Transfer Spotify playlists to Apple Music
