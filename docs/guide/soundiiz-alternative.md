@@ -1,6 +1,7 @@
 ---
 title: A free, open-source Soundiiz alternative
 description: "Free, open-source Soundiiz alternative with no track limit. Trackhop moves playlists between Spotify, Apple Music and YouTube Music and keeps them in sync."
+i18n: soundiiz
 ---
 
 # A free, open-source Soundiiz alternative

@@ -2,6 +2,7 @@
 title: Alternativa gratuita a Soundiiz e TuneMyMusic
 description: Trackhop è un'alternativa gratuita e open source a Soundiiz e TuneMyMusic per trasferire e sincronizzare playlist tra Spotify, YouTube Music, Apple Music e altri. Senza account né limiti.
 lang: it
+i18n: soundiiz
 ---
 
 # Un'alternativa gratuita a Soundiiz e TuneMyMusic

@@ -2,6 +2,7 @@
 title: Soundiiz ve TuneMyMusic'e ücretsiz alternatif
 description: Soundiiz ve TuneMyMusic'e ücretsiz, açık kaynaklı bir alternatif. Çalma listelerini aktarın ve senkronize edin; hesap gerekmez, şarkı sınırı yok.
 lang: tr
+i18n: soundiiz
 ---
 
 # Soundiiz ve TuneMyMusic'e ücretsiz bir alternatif

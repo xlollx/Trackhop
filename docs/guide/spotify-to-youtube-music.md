@@ -1,6 +1,7 @@
 ---
 title: Sync Spotify playlists to YouTube Music
 description: Copy a Spotify playlist to YouTube Music and keep it in sync automatically, free and open source, on your Android phone. No account, no server.
+i18n: spotify-ytm
 ---
 
 # Sync Spotify playlists to YouTube Music
