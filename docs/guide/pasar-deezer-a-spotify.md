@@ -1,0 +1,42 @@
+---
+title: Transferir playlists de Deezer a Spotify
+description: Transfiere playlists y canciones favoritas de Deezer a Spotify gratis y mantenlas sincronizadas. Código abierto, en Android, Windows, macOS, Linux y Docker.
+lang: es
+i18n: deezer-spotify
+---
+
+# Transferir playlists de Deezer a Spotify
+
+Trackhop copia tus playlists y canciones favoritas de Deezer a Spotify y puede **mantenerlas sincronizadas**.
+Gratis y de código abierto, sin cuenta de Trackhop ni límite en el número de canciones.
+
+## Qué necesitas
+
+- [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) en Android 8.0 o posterior (también en
+  [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)), o [Trackhop Desktop](desktop) /
+  el [servidor Docker](docker).
+- Tu cuenta de Deezer y una cuenta de Spotify (gratuita o Premium).
+
+## Paso a paso
+
+1. **Conecta Deezer** (*Cuentas → Añadir conector → Deezer*) e inicia sesión en la página de Deezer. Trackhop no tiene una aplicación propia de Deezer, así que el inicio de sesión oficial de Deezer no se ofrece a los nuevos usuarios (la aplicación lo explica en *¿Por qué no aparece Deezer?*); este inicio de sesión está disponible en las versiones de GitHub, F-Droid, Desktop y Docker.
+2. **Conecta Spotify**.
+3. *Sincros → Nueva sincronización*: origen *Deezer* y una playlist (o *Canciones que te gustan*, tus canciones favoritas), destino *Spotify* y
+   *Crear una playlist nueva*. Para muchas playlists a la vez: *Herramientas → Transferir muchas playlists*.
+4. **Previsualiza**, ejecútala y comprueba la **revisión** para las canciones que necesiten que elijas una opción.
+
+## Conviene saber
+
+- En un plan Deezer Family, elige el perfil cuyas playlists quieres (la aplicación te lo pregunta después de
+  iniciar sesión; más adelante, en *Cuentas → ⋮ → Perfil de Deezer*).
+- A través de la API oficial de Deezer (solo para quienes ya tienen un id de aplicación: Trackhop no tiene uno propio y Deezer ya no
+  crea otros nuevos), las playlists no incluyen el código ISRC, por lo que las canciones se emparejan por título,
+  artista, álbum y duración; el inicio de sesión rápido también lee el ISRC. Las coincidencias dudosas pasan a
+  revisión y nunca se añaden haciendo suposiciones.
+- Puedes sincronizar una playlist pública de Deezer solo con su enlace, sin iniciar sesión en Deezer.
+- Lo mismo funciona hacia YouTube Music, Apple Music, TIDAL, Amazon Music, Navidrome, Jellyfin y
+  Plex.
+
+[Primeros pasos](primeros-pasos) · [Solución de problemas](troubleshooting) · [Todas las páginas de la guía](./)
+
+{% include related-transfers.html %}
