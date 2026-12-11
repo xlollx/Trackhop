@@ -2,6 +2,7 @@
 title: Come trasferire playlist da Spotify ad Apple Music gratis
 description: Trasferisci playlist e brani che ti piacciono da Spotify ad Apple Music gratis e tienili sincronizzati, con un'app Android open source. Senza account, senza limiti, senza Mac.
 lang: it
+i18n: spotify-apple
 ---
 
 # Come trasferire le playlist da Spotify ad Apple Music, gratis

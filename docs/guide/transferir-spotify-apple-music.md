@@ -1,0 +1,43 @@
+---
+title: Transferir playlists do Spotify para o Apple Music
+description: Transfira playlists e músicas curtidas do Spotify para o Apple Music gratuitamente e mantenha tudo sincronizado com um app Android de código aberto. Sem criar conta, sem limites e sem precisar de um Mac.
+lang: pt-BR
+i18n: spotify-apple
+---
+
+# Transferir playlists do Spotify para o Apple Music
+
+Vai mudar para o Apple Music ou usar os dois? O Trackhop copia suas playlists e músicas curtidas do Spotify para o Apple
+Music e, se você quiser, **mantém tudo sincronizado** depois. Ele funciona em um celular Android: é gratuito, de código
+aberto, não exige uma conta no Trackhop nem impõe limite ao número de faixas.
+
+## O que você precisa
+
+- [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) no Android 8.0 ou mais recente (também disponível no
+  [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)).
+- Uma assinatura do Apple Music e uma conta do Spotify (gratuita ou Premium).
+
+## Passo a passo
+
+1. **Conecte o Spotify** (*Contas → Adicionar conector → Spotify*).
+2. **Conecte o Apple Music**: entre com seu ID Apple na página da própria Apple, dentro do app.
+3. **Uma playlist:** *Sincronizações → Nova sincronização*, origem *Spotify* e a playlist (ou *Músicas curtidas*),
+   destino *Apple Music* e *Criar uma nova playlist*. **Várias de uma vez:** *Ferramentas → Transferir várias
+   playlists*.
+4. **Confira a prévia**, execute a sincronização e veja a **revisão** das poucas faixas que exigem uma escolha.
+
+## Bom saber
+
+- As faixas são associadas pelo código ISRC da gravação quando ele está disponível no Apple Music e, depois, pelo título,
+  artista e duração: nada é adicionado com base em suposições, e o que não for encontrado permanece na revisão, com
+  sugestões.
+- Com o login pelo ID Apple, uma sincronização para o Apple Music também remove as músicas que saíram da playlist do
+  Spotify. Com um token de desenvolvedor, isso não é possível: a API da Apple permite que apps adicionem músicas a uma
+  playlist, mas não as removam. Assim, a sincronização adiciona as novas músicas e informa no relatório quando alguma
+  música saiu.
+- O acesso ao Apple Music é feito apenas pelo celular: o [Trackhop Desktop](desktop) e o [Docker](docker) não fazem login
+  no serviço.
+
+[Primeiros passos](primeiros-passos) · [Do Apple Music para o Spotify](apple-music-to-spotify) · [Todas as páginas do guia](./)
+
+{% include related-transfers.html %}

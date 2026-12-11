@@ -1,0 +1,47 @@
+---
+title: Transférer des playlists Spotify vers Apple Music
+description: Transférez gratuitement vos playlists Spotify et vos titres likés vers Apple Music et gardez-les synchronisés avec une application Android open source. Sans compte, sans limite et sans Mac.
+lang: fr
+i18n: spotify-apple
+---
+
+# Transférer des playlists Spotify vers Apple Music
+
+Vous passez à Apple Music ou vous utilisez les deux ? Trackhop copie vos playlists Spotify et vos
+titres likés vers Apple Music et, si vous le souhaitez, **les garde synchronisés** par la suite.
+L’application fonctionne sur un téléphone Android : elle est gratuite, open source, sans compte
+Trackhop et sans limite du nombre de titres.
+
+## Ce qu’il vous faut
+
+- [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) sous Android 8.0 ou version
+  ultérieure (également sur [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)).
+- Un abonnement Apple Music et un compte Spotify (gratuit ou Premium).
+
+## Étape par étape
+
+1. **Connectez Spotify** (*Comptes → Ajouter un connecteur → Spotify*).
+2. **Connectez Apple Music** : connectez-vous avec votre identifiant Apple sur la page officielle
+   d’Apple, dans l’application.
+3. **Une playlist :** *Syncs → Nouvelle sync*, source *Spotify* et la playlist (ou *Titres likés*),
+   cible *Apple Music* et *Créer une nouvelle playlist*. **Plusieurs à la fois :** *Outils →
+   Transférer plusieurs playlists*.
+4. **Vérifiez l’aperçu**, lancez la synchronisation, puis consultez la **vérification** pour les
+   quelques titres qui demandent un choix.
+
+## Bon à savoir
+
+- Les titres sont associés grâce au code ISRC de l’enregistrement lorsqu’il est disponible sur Apple
+  Music, puis par titre, artiste et durée : rien n’est ajouté au hasard, et les titres introuvables
+  restent dans la vérification avec des suggestions.
+- Avec la connexion via l’identifiant Apple, une synchronisation vers Apple Music supprime également
+  les titres retirés de la playlist Spotify. Avec un jeton de développeur, ce n’est pas possible :
+  l’API d’Apple permet aux applications d’ajouter des titres à une playlist, mais pas d’en supprimer.
+  La synchronisation ajoute donc les nouveaux titres et le signale dans son rapport lorsqu’un titre
+  a été retiré.
+- Apple Music est accessible uniquement depuis le téléphone : [Trackhop Desktop](desktop) et
+  [Docker](docker) ne permettent pas de s’y connecter.
+
+[Premiers pas](getting-started) · [D’Apple Music vers Spotify](apple-music-to-spotify) · [Toutes les pages du guide](./)
+
+{% include related-transfers.html %}

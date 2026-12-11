@@ -165,3 +165,20 @@ tunemymusic:
   fr: /guide/alternative-gratuite-tunemymusic
   de: /guide/tunemymusic-alternative-kostenlos
   pl: /guide/darmowa-alternatywa-tunemymusic
+spotify-apple:
+  en: /guide/spotify-to-apple-music
+  it: /guide/trasferire-playlist-spotify-apple-music
+  es: /guide/pasar-spotify-a-apple-music
+  pt-BR: /guide/transferir-spotify-apple-music
+  ru: /guide/perenos-spotify-v-apple-music
+  fr: /guide/transferer-spotify-apple-music
+  de: /guide/spotify-zu-apple-music
+  pl: /guide/przenies-spotify-do-apple-music
+apple-spotify:
+  en: /guide/apple-music-to-spotify
+  es: /guide/pasar-apple-music-a-spotify
+  pt-BR: /guide/transferir-apple-music-spotify
+  ru: /guide/perenos-apple-music-v-spotify
+  fr: /guide/transferer-apple-music-spotify
+  de: /guide/apple-music-zu-spotify
+  pl: /guide/przenies-apple-music-do-spotify
