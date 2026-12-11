@@ -157,6 +157,10 @@ spotify-ytm:
   fr: /guide/transferer-spotify-youtube-music
   de: /guide/spotify-zu-youtube-music
   pl: /guide/przenies-spotify-do-youtube-music
+  tr: /guide/spotify-youtube-music-aktarma
+  ja: /guide/spotify-youtube-music-ja
+  ko: /guide/spotify-youtube-music-ko
+  zh: /guide/spotify-youtube-music-zh
 tunemymusic:
   en: /guide/tunemymusic-alternative
   es: /guide/alternativa-gratis-tunemymusic
@@ -174,6 +178,7 @@ spotify-apple:
   fr: /guide/transferer-spotify-apple-music
   de: /guide/spotify-zu-apple-music
   pl: /guide/przenies-spotify-do-apple-music
+  tr: /guide/spotify-apple-music-aktarma
 apple-spotify:
   en: /guide/apple-music-to-spotify
   es: /guide/pasar-apple-music-a-spotify
@@ -182,3 +187,4 @@ apple-spotify:
   fr: /guide/transferer-apple-music-spotify
   de: /guide/apple-music-zu-spotify
   pl: /guide/przenies-apple-music-do-spotify
+  tr: /guide/apple-music-spotify-aktarma
