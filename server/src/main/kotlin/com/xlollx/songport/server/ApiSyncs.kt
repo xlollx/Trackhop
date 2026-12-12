@@ -360,7 +360,8 @@ private fun Web.createSyncFromApi(b: JsonObject, json: (Int, JsonElement) -> Uni
     val chosen = runCatching {
         runBlocking {
             val linked = if (src.linkOnly || s.text("link") != null) {
-                val path = linkedPlaylist(src, s.text("link") ?: s.text("playlist").orEmpty()) ?: throw IllegalArgumentException("Not a link to a public playlist on ${src.label(env)}.")
+                val text = s.text("link") ?: s.text("playlist").orEmpty()
+                val path = linkedPlaylist(src, text) ?: throw IllegalArgumentException(wrongSourceHint(src, text) ?: "Not a link to a public playlist on ${src.label(env)}.")
                 src.playlistInfo(env, path)
             } else null
             val srcId = linked?.id ?: s.text("playlist") ?: throw IllegalArgumentException("\"source.playlist\" is needed: an id from GET /api/v1/services/${src.id}/playlists.")
