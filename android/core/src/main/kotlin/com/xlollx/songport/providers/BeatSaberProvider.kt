@@ -49,7 +49,12 @@ class BeatSaberProvider(override val slot: String = "") : CredentialsProvider() 
     )
 
     override suspend fun login(ctx: Env, url: String, user: String, secret: String) {
-        val id = playerId(user) ?: throw ProviderException(ctx.text("beatsaber_id_invalid"))
+        // A BeatLeader profile link usually ends in the player's alias (beatleader.com/u/nsgolova, #180):
+        // BeatLeader's API takes it in place of the id and answers with the id.
+        val id = playerId(user) ?: beatLeaderAlias(user)?.let { alias ->
+            runCatching { parseJson(fetch("$beatLeader/player/${Http.enc(alias)}"))["id"].str }.getOrNull()?.let(::playerId)
+                ?: throw ProviderException(ctx.text("beatsaber_player_not_found", alias))
+        } ?: throw ProviderException(ctx.text("beatsaber_id_invalid"))
         // The name comes from ScoreSaber's profile; BeatLeader alone is enough if ScoreSaber does not know the player.
         val name = runCatching { parseJson(fetch("$scoreSaber/api/player/$id/basic"))["name"].str }.getOrNull()
             ?: runCatching { parseJson(fetch("$beatLeader/player/$id"))["name"].str }.getOrNull()
@@ -133,13 +138,26 @@ class BeatSaberProvider(override val slot: String = "") : CredentialsProvider() 
         @Volatile internal var beatSaver = "https://api.beatsaver.com"
         @Volatile internal var pace = Pacer(400)
 
-        /** The id in what the user typed: a profile link of either site, or the id itself (digits only). */
+        /**
+         * The id in what the user typed: a profile link of either site (the part after /u/, whatever
+         * follows it), or the id itself (digits only).
+         */
         fun playerId(input: String): String? {
             val s = input.trim().trimEnd('/')
             if (s.isEmpty()) return null
-            val last = s.substringAfterLast('/').substringBefore('?').substringBefore('#')
-            return last.takeIf { it.length >= 5 && it.all(Char::isDigit) }
+            val part = PROFILE.find(s)?.groupValues?.get(1) ?: s.substringAfterLast('/').substringBefore('?').substringBefore('#')
+            return part.takeIf { it.length >= 5 && it.all(Char::isDigit) }
         }
+
+        /** The alias in a BeatLeader profile link (beatleader.com/u/nsgolova), where there is no id. */
+        fun beatLeaderAlias(input: String): String? {
+            val s = input.trim()
+            if (!s.contains("beatleader.", ignoreCase = true)) return null
+            return PROFILE.find(s)?.groupValues?.get(1)?.takeIf { it.isNotEmpty() && !it.all(Char::isDigit) && ALIAS.matches(it) }
+        }
+
+        private val PROFILE = Regex("""/u/([^/?#\s]+)""")
+        private val ALIAS = Regex("""[A-Za-z0-9_.-]{1,64}""")
 
         fun scoreSaberSongs(j: JsonElement): List<Song> = j["playerScores"].arr.mapNotNull { p ->
             val l = p["leaderboard"]

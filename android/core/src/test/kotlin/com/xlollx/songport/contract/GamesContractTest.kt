@@ -211,6 +211,19 @@ class BeatSaberContractTest : ContractTest() {
         assertEquals("76561198333869741", BeatSaberProvider.playerId("https://www.beatleader.xyz/u/76561198333869741/"))
         assertEquals("76561198333869741", BeatSaberProvider.playerId(" 76561198333869741 "))
         assertEquals(null, BeatSaberProvider.playerId("cerret"))
+        assertEquals("76561198333869741", BeatSaberProvider.playerId("https://beatleader.com/u/76561198333869741/scores?sort=top"))
+        assertEquals("nsgolova", BeatSaberProvider.beatLeaderAlias("https://beatleader.com/u/nsgolova"))
+        assertEquals(null, BeatSaberProvider.beatLeaderAlias("https://beatleader.com/u/76561198333869741"))
+        assertEquals(null, BeatSaberProvider.beatLeaderAlias("https://scoresaber.com/u/cerret"))
+    }
+
+    @Test fun aBeatLeaderAliasLinkIsTurnedIntoTheId() {
+        json("""{"id":"76561198059961776","name":"NSGolova","alias":"nsgolova"}""")
+        json("""{"id":"76561198059961776","name":"NSGolova"}""")
+        runBlocking { bs.login(env, "", "https://beatleader.com/u/nsgolova", "") }
+        assertCall(next(), "GET", "api.beatleader.xyz", "/player/nsgolova")
+        next()
+        assertEquals("NSGolova", bs.accountName(env))
     }
 
     @Test fun loginNamesThePlayerAndRefusesWhatIsNoId() {
