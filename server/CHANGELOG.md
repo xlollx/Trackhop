@@ -8,6 +8,7 @@ the Docker image carried the app's version.
 ## 2.3.12
 
 - **Beat Saber**: a BeatLeader profile link that ends in the player's alias (`beatleader.com/u/name`) connects; it was refused unless it ended in the numeric id (#180).
+- **A link pasted for the wrong source** (a SoundCloud link in "Playlist file (link)") says which source to pick, or that this edition can't read that service's links, instead of "Not a link to a public playlist" (#163).
 
 ## 2.3.11
 
