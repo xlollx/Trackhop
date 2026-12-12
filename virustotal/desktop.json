@@ -3,7 +3,7 @@
  "version": "2.3.12",
  "tag": "server-v2.3.12",
  "release": "https://github.com/xlollx/Trackhop/releases/tag/server-v2.3.12",
- "checked": "2026-12-12T01:46:41Z",
+ "checked": "2026-12-12T01:56:17Z",
  "clean": true,
  "files": [
   {
@@ -32,6 +32,15 @@
    "engines": 58,
    "flagged_by": {},
    "link": "https://www.virustotal.com/gui/file/937d0e3e7f29cd8277f0d10713120ced9ac037a4b7427d1e3ef9162e5edbc71a"
+  },
+  {
+   "name": "Trackhop-Desktop-v2.3.12-linux.flatpak",
+   "sha256": "323510e0c2c09466ffcbe11e02064d14ff52266972c684e1acf15a153c583f1d",
+   "malicious": 0,
+   "suspicious": 0,
+   "engines": 61,
+   "flagged_by": {},
+   "link": "https://www.virustotal.com/gui/file/323510e0c2c09466ffcbe11e02064d14ff52266972c684e1acf15a153c583f1d"
   },
   {
    "name": "Trackhop-Desktop-v2.3.12-linux.tar.gz",
