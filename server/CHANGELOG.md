@@ -5,6 +5,11 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.3.12
+
+- **Beat Saber**: a BeatLeader profile link that ends in the player's alias (`beatleader.com/u/name`) connects; it was refused unless it ended in the numeric id (#180).
+- **A link pasted for the wrong source** (a SoundCloud link in "Playlist file (link)") says which source to pick, or that this edition can't read that service's links, instead of "Not a link to a public playlist" (#163).
+
 ## 2.3.11
 
 - **Spotify (and other https-only sign-ins) on a home server**: register `https://trackhop.org/oauth-return` once; after the sign-in the browser is sent back to the address you opened Trackhop at, so a plain LAN address works and a wrong `SONGPORT_URL` no longer matters. The setup page says where the address comes from (#168).

@@ -1441,6 +1441,25 @@ if (location.hash.length > 1) {
             ?.takeIf { it.providerId == src.serviceId }?.playlistId
     }
 
+    /** When a link pasted for [src] belongs to another service: a sentence pointing to that service, or null. */
+    internal fun wrongSourceHint(src: MusicProvider, text: String): String? {
+        val other = com.xlollx.songport.sync.PlaylistLinks.parse(text)?.providerId ?: (if (Regex("""https?://(?:on\.soundcloud\.com|snd\.sc)/""").containsMatchIn(text)) "soundcloud" else null) ?: return null
+        if (other == src.serviceId) return null
+        val there = Providers.services().firstOrNull { it.serviceId == other }
+        val name = there?.label(env) ?: when (other) {
+            "soundcloud" -> "SoundCloud"
+            "netease" -> "NetEase Cloud Music"
+            "qqmusic" -> "QQ Music"
+            "anghami" -> "Anghami"
+            "jiosaavn" -> "JioSaavn"
+            "gaana" -> "Gaana"
+            "tunefind" -> "Tunefind"
+            "kkbox" -> "KKBOX"
+            else -> other.replaceFirstChar { it.uppercase() }
+        }
+        return if (there != null) "This is a $name link: pick $name as the source." else "This is a $name link, and this version of Trackhop can't read $name links."
+    }
+
     /** Synology Audio Station as a sync's destination: writing to it is experimental, so the form asks for an "I understand". */
     internal fun writesToSynology(dst: MusicProvider?): Boolean = dst?.serviceId == com.xlollx.songport.providers.SynologyProvider.SERVICE
 
@@ -1514,7 +1533,7 @@ ${changesFields(null)}${coverField(null, dst)}${ratingsField(null, src, dst)}${p
         // is the playlist, and reading its name now says at once whether it is public.
         val linked = if (src.linkOnly) {
             val path = runBlocking { linkedPlaylist(src, r.form["srcLink"].orEmpty()) }
-                ?: return redirect(r.ex, "$back&err=${q("Not a link to a public playlist on ${src.label(env)}.")}")
+                ?: return redirect(r.ex, "$back&err=${q(wrongSourceHint(src, r.form["srcLink"].orEmpty()) ?: "Not a link to a public playlist on ${src.label(env)}.")}")
             runCatching { runBlocking { src.playlistInfo(env, path) } }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }
         } else null
         val srcId = linked?.id ?: r.form["srcPlaylist"].orEmpty().ifBlank { return redirect(r.ex, "$back&err=${q("Pick a playlist.")}") }
