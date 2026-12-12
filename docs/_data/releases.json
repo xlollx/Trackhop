@@ -1,5 +1,34 @@
 [
  {
+  "id": "v2.3.15",
+  "kind": "app",
+  "version": "2.3.15",
+  "date": "2026-12-12",
+  "notes": {
+   "en": "Trackhop 2.3.15. Beat Saber: BeatLeader profile links that end in the player's name now connect, not only those with the number.",
+   "it": "Trackhop 2.3.15. Beat Saber: i link dei profili BeatLeader che finiscono con il nome del giocatore ora si collegano, non solo quelli con il numero.",
+   "es": "Trackhop 2.3.15. Beat Saber: los enlaces de perfil de BeatLeader que terminan con el nombre del jugador ahora se conectan, no solo los que llevan el número.",
+   "pt": "Trackhop 2.3.15. Beat Saber: links de perfil do BeatLeader que terminam com o nome do jogador agora se conectam, não só os que têm o número.",
+   "fr": "Trackhop 2.3.15. Beat Saber : les liens de profil BeatLeader qui se terminent par le nom du joueur se connectent désormais, pas seulement ceux avec le numéro.",
+   "de": "Trackhop 2.3.15. Beat Saber: BeatLeader-Profillinks, die mit dem Namen des Spielers enden, verbinden sich jetzt, nicht nur die mit der Nummer.",
+   "pl": "Trackhop 2.3.15. Beat Saber: linki do profilu BeatLeader kończące się nazwą gracza teraz się łączą, nie tylko te z numerem.",
+   "ru": "Trackhop 2.3.15. Beat Saber: ссылки на профиль BeatLeader, которые заканчиваются именем игрока, теперь подключаются, а не только ссылки с номером.",
+   "tr": "Trackhop 2.3.15. Beat Saber: oyuncu adıyla biten BeatLeader profil bağlantıları artık bağlanıyor, yalnızca numaralı olanlar değil.",
+   "ja": "Trackhop 2.3.15。Beat Saber：番号だけでなく、プレイヤー名で終わる BeatLeader のプロフィールリンクでも接続できるようになりました。",
+   "ko": "Trackhop 2.3.15. Beat Saber: 번호뿐 아니라 플레이어 이름으로 끝나는 BeatLeader 프로필 링크로도 연결됩니다.",
+   "zh": "Trackhop 2.3.15。Beat Saber：除了带编号的链接，以玩家名字结尾的 BeatLeader 个人资料链接现在也能连接。"
+  }
+ },
+ {
+  "id": "server-v2.3.12",
+  "kind": "server",
+  "version": "2.3.12",
+  "date": "2026-12-12",
+  "notes": {
+   "en": "- **Beat Saber**: a BeatLeader profile link that ends in the player's alias (`beatleader.com/u/name`) connects; it was refused unless it ended in the numeric id (#180).\n- **A link pasted for the wrong source** (a SoundCloud link in \"Playlist file (link)\") says which source to pick, or that this edition can't read that service's links, instead of \"Not a link to a public playlist\" (#163)."
+  }
+ },
+ {
   "id": "v2.3.14",
   "kind": "app",
   "version": "2.3.14",
