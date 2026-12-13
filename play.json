@@ -1,31 +1,31 @@
 {
- "checked": "2026-12-13T04:56:10Z",
+ "checked": "2026-12-13T22:20:34Z",
  "first_day": "2026-11-01",
- "last_day": "2026-12-08",
- "days": 38,
+ "last_day": "2026-12-09",
+ "days": 39,
  "totals": {
-  "Daily Device Installs": 1045,
+  "Daily Device Installs": 1083,
   "Daily Device Uninstalls": 0,
-  "Daily User Installs": 1018,
-  "Daily User Uninstalls": 700,
-  "Install events": 1084,
-  "Update events": 930,
-  "Uninstall events": 702
+  "Daily User Installs": 1061,
+  "Daily User Uninstalls": 731,
+  "Install events": 1125,
+  "Update events": 1014,
+  "Uninstall events": 732
  },
- "active_devices": 387,
+ "active_devices": 373,
  "total_user_installs": 0,
  "last": {
-  "Date": "2026-12-08",
+  "Date": "2026-12-09",
   "Package name": "com.xlollx.songport",
-  "Daily Device Installs": "40",
+  "Daily Device Installs": "38",
   "Daily Device Uninstalls": "0",
   "Daily Device Upgrades": "0",
   "Total User Installs": "0",
-  "Daily User Installs": "36",
+  "Daily User Installs": "43",
   "Daily User Uninstalls": "31",
-  "Active Device Installs": "387",
-  "Install events": "45",
-  "Update events": "13",
-  "Uninstall events": "33"
+  "Active Device Installs": "373",
+  "Install events": "41",
+  "Update events": "84",
+  "Uninstall events": "30"
  }
 }
