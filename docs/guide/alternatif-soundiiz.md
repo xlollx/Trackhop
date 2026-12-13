@@ -1,0 +1,74 @@
+---
+title: Alternatif Soundiiz gratis dan sumber terbuka
+description: "Alternatif Soundiiz gratis dan sumber terbuka tanpa batas jumlah lagu. Trackhop memindahkan playlist antara Spotify, Apple Music, dan YouTube Music serta menjaganya tetap sinkron."
+lang: id
+i18n: soundiiz
+---
+
+# Alternatif Soundiiz gratis dan sumber terbuka
+
+[Soundiiz](https://soundiiz.com) adalah layanan web terkenal untuk memindahkan playlist antar
+layanan musik, dan menjalankannya dengan baik. Trackhop juga memindahkan playlist, tetapi dibuat
+untuk kebutuhan setelahnya: **menjaga playlist tetap sama dari waktu ke waktu**, sesuai jadwal,
+tanpa akun, tanpa langganan, dan tanpa batas jumlah lagu maupun playlist. Aplikasinya berjalan di
+ponsel atau komputer Anda sendiri, sehingga akun musik Anda tidak pernah diserahkan kepada pihak
+ketiga.
+
+## Perbandingan langsung
+
+| | Trackhop | Soundiiz |
+|---|---|---|
+| Harga | Gratis, semua fitur tersedia | Paket gratis dengan batasan; lebih banyak di paket berbayar |
+| Memindahkan playlist | Semua sekaligus atau satu per satu, tanpa batas jumlah lagu | Paket gratis: satu playlist dalam satu waktu, dengan batas jumlah lagu yang dapat dipilih; transfer beberapa playlist sekaligus hanya tersedia di paket berbayar |
+| Menjaga playlist tetap sinkron | Setiap sinkronisasi berjalan sesuai jadwal (per jam hingga mingguan), menangani penambahan dan, jika Anda mau, penghapusan | Satu sinkronisasi di paket gratis; lebih banyak di paket berbayar |
+| Akun | Tidak perlu akun | Akun Soundiiz |
+| Tempat menjalankannya | Di ponsel Android, komputer ([Windows, macOS, Linux](desktop)), atau server Anda sendiri ([Docker](docker)) | Di server Soundiiz, melalui browser |
+| Siapa yang menyimpan login akun musik Anda | Hanya perangkat Anda, dalam keadaan terenkripsi | Layanan tersebut |
+| Server musik Anda sendiri | Navidrome dan server Subsonic lainnya, Jellyfin, Plex | Tidak termasuk dalam daftar layanannya |
+| Kode sumber | Terbuka (AGPL-3.0) | Tertutup |
+
+Kolom Soundiiz mengikuti halaman harga resminya per Oktober 2026; lihat halaman tersebut untuk
+detail terbaru.
+
+## Kapan Soundiiz menjadi pilihan yang lebih baik
+
+- **Pemindahan satu kali dari browser**, tanpa perlu memasang apa pun.
+- Layanan yang tidak dapat dihubungkan ke Trackhop, seperti Beatport atau Pandora.
+
+## Kapan Trackhop lebih cocok
+
+- Anda memakai **dua layanan secara bersamaan dalam jangka panjang** (Spotify di rumah, YouTube
+  Music di mobil, server Navidrome untuk file Anda sendiri) dan ingin playlist yang sama tersedia
+  di semuanya, selalu diperbarui secara otomatis.
+- Anda punya **playlist berisi banyak lagu** atau banyak playlist, dan tidak ingin memindahkannya
+  sedikit demi sedikit.
+- Anda lebih memilih untuk **tidak menyerahkan akun musik Anda ke layanan online**.
+- Anda ingin **mencadangkan** playlist sebagai file, sesuai jadwal.
+
+## Beralih ke Trackhop
+
+1. Pasang [Trackhop](getting-started) di Android, atau [Trackhop Desktop](desktop) di komputer.
+2. Hubungkan kedua layanan di **Accounts**.
+3. **Syncs → New sync**: pilih playlist sumber dan tujuan, lalu tentukan seberapa sering
+   sinkronisasi dijalankan. Untuk seluruh koleksi sekaligus: **Tools → Transfer many playlists**.
+4. Periksa **review** untuk melihat beberapa lagu yang tidak tersedia di layanan tujuan: Trackhop
+   menyarankan pengganti dan tidak pernah menambahkan lagu secara sembarangan.
+
+Panduan langkah demi langkah: [Spotify ke YouTube Music](spotify-to-youtube-music) ·
+[Apple Music ke Spotify](apple-music-to-spotify) · [Spotify ke TIDAL](spotify-to-tidal) ·
+[Spotify ke Navidrome, Jellyfin, atau Plex](spotify-to-navidrome-jellyfin).
+
+## Pertanyaan
+
+**Apakah Trackhop benar-benar gratis?** Ya: perangkat lunak gratis berlisensi AGPL-3.0, tanpa paket
+berbayar dan tanpa fitur yang dikunci di balik pembayaran. Semua versi Trackhop bebas iklan.
+
+**Apakah bisa digunakan di iPhone?** Tidak ada aplikasi untuk iPhone. Di komputer,
+[Trackhop Desktop](desktop) memiliki fungsi yang sama seperti aplikasi ponsel, kecuali untuk Apple
+Music dan Amazon Music; di server rumah, [Docker](docker) menjalankan sinkronisasi Anda sepanjang
+waktu dan halamannya dapat ditambahkan ke layar utama iPhone.
+
+**Bisakah saya tetap menggunakan Soundiiz juga?** Tentu saja: Trackhop bekerja pada playlist itu
+sendiri, apa pun yang memindahkannya ke sana.
+
+[Semua halaman panduan](./) · [Alternatif TuneMyMusic](tunemymusic-alternative)

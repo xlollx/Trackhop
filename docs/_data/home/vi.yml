@@ -1,0 +1,153 @@
+# The home page's text in English: every other language has a file like this one with the same keys
+# (_data/home/<lang>.yml), read by _includes/home.html. %DL% stands for the Desktop downloads'
+# address and %V% for its version: both are set once, in _includes/home.html.
+title: Trackhop
+description: Giữ cho các danh sách phát của bạn giống hệt nhau trên Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer và máy chủ nhạc của riêng bạn. Ngay trên điện thoại, không cần tài khoản, không cần máy chủ.
+h1: "Danh sách phát của bạn,<br>ở mọi nơi."
+lead: Trackhop giúp đồng bộ danh sách phát giữa các dịch vụ nhạc, thủ công hoặc theo lịch.
+sub: "Miễn phí và mã nguồn mở. Không cần tài khoản, máy chủ hay gói đăng ký: mọi thứ chạy trên điện thoại của bạn."
+tabs_label: Nơi cài đặt Trackhop
+tab_phone: Android
+tab_computer: Máy tính
+tab_server: Tự vận hành
+tab_cloud: 'Đám mây'
+play_alt: "Tải trên Google Play"
+play_note: 'Hiện đã có'
+appgallery_alt: "Khám phá trên Huawei AppGallery"
+appgallery_note: "Không cần các dịch vụ Google"
+store_bridge: '<b>Google Play hay AppGallery?</b> Hãy thêm Trackhop Bridge để dùng YouTube Music, Amazon Music và nhiều dịch vụ khác'
+fdroid_alt: Tải trên F-Droid
+fdroid_note: Biên dịch từ mã nguồn · phiên bản mới có sau vài ngày
+obtainium_alt: Tải trên Obtainium
+obtainium_note: Nhận ngay mọi bản phát hành, tự động cập nhật
+github_alt: Tải APK từ GitHub
+github_note: APK mới nhất, cài đặt thủ công
+phone_more: 'Android 8.0 trở lên · <a href="/guide/versions">Tôi cần phiên bản nào?</a>'
+windows_alt: Tải cho Windows
+msstore_alt: 'Tải từ Microsoft Store'
+msstore_note: 'Tự động cập nhật · chỉ các trình kết nối chính thức'
+windows_note: 'Trình cài đặt đầy đủ · <a href="/guide/desktop#package-managers-and-stores">Scoop, Chocolatey</a>'
+mac_alt: Tải cho macOS (Apple silicon)
+mac_note: 'Apple silicon · <a href="%DL%/Trackhop-Desktop-v%V%-macos-x64.dmg">dành cho Intel</a> · <a href="/guide/desktop#package-managers-and-stores">Homebrew</a>'
+linux_alt: Tải cho Linux
+linux_note: '.deb · hoặc <a href="https://snapcraft.io/trackhop">Snap</a> · <a href="%DL%/Trackhop-Desktop-v%V%-linux.flatpak">Flatpak</a>'
+computer_more: 'Trên Mac, hãy cho phép một lần trong Cài đặt hệ thống › Quyền riêng tư và bảo mật › Vẫn mở (<a href="/guide/desktop#macos">tại sao</a>) · <a href="#docker">Tất cả bản tải xuống</a>'
+docker_alt: Chạy trên Docker
+docker_note: 'ghcr.io hoặc <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> · <a href="/guide/playlist-sync-nas">trên NAS</a>'
+azure_title: "Chạy trong gói đăng ký Azure của riêng bạn (khoảng $5 mỗi tháng)"
+azure_alt: Triển khai trên Azure
+azure_note: 'Gói đăng ký của riêng bạn, khoảng &#36;5 mỗi tháng · <a href="/guide/docker#on-azure">chi tiết</a>'
+server_more: 'Một trang web, đồng bộ theo lịch, một API · <a href="/guide/docker#several-people-on-one-server">Mỗi người một tài khoản</a> cho cả nhà'
+umbrel_alt: 'Tải trên Umbrel'
+umbrel_note: 'Cửa hàng ứng dụng của chúng tôi dành cho umbrelOS'
+caprover_alt: 'Tải trên CapRover'
+caprover_note: 'Trong danh mục One-Click Apps'
+dokploy_alt: 'Tải trên Dokploy'
+dokploy_note: 'Trong danh mục mẫu'
+render_alt: 'Triển khai trên Render'
+render_note: 'Phí được tính vào tài khoản Render của bạn'
+railway_alt: 'Triển khai trên Railway'
+railway_note: 'Phí được tính vào tài khoản Railway của bạn'
+cloud_more: 'Không cần máy chủ tại nhà: Trackhop chạy trực tuyến trong tài khoản của riêng bạn, có địa chỉ HTTPS và đồng bộ theo lịch'
+virustotal: Mọi bản tải xuống đều được kiểm tra trên VirusTotal
+downloads: "{n} lượt tải xuống"
+demo_alt: "Tổng quan Trackhop: các lượt đồng bộ, tạo đồng bộ mới, tài khoản, tab Khám phá, bài hát được chia sẻ, thẻ tương thích và thẻ áp phích, các bài hát không phát được, cài đặt"
+what_title: Chức năng
+what_intro: Chọn nguồn và đích, rồi chọn tần suất. Trackhop tìm từng bài hát ở phía bên kia, cho bạn xem trước những thay đổi và giữ cho hai bên luôn khớp nhau.
+card1_title: Từ bất kỳ dịch vụ nào sang bất kỳ dịch vụ nào
+card1: "Danh sách phát, bài hát đã thích, album đã lưu và nghệ sĩ đã theo dõi. Hoặc dán liên kết của bất kỳ danh sách phát công khai nào. Mới trong 2.0: một danh sách phát được chia sẻ với bạn bè, mỗi người dùng dịch vụ của riêng mình. Mới trong 2.1: chia sẻ nhiều danh sách phát chỉ bằng một lời mời."
+card2_title: Theo lịch
+card2: "Hằng giờ, mỗi 6 giờ, hằng ngày hoặc hằng tuần. Chỉ thêm bài hát mới hoặc đồng bộ cả việc xóa, đồng thời giữ nguyên thứ tự của nguồn. Cũng hỗ trợ hai chiều, kể cả việc xóa."
+card3_title: Không tự ý đoán
+card3: "Luôn có bản xem trước trước mỗi lần đồng bộ. Các bài hát không tìm thấy sẽ được đưa vào phần xem lại: chọn đúng bài một lần, Trackhop sẽ ghi nhớ."
+card4_title: Tài khoản của bạn vẫn thuộc về bạn
+card4: Bạn đăng nhập trên trang của chính từng dịch vụ. Mã truy cập được mã hóa trên điện thoại và không bao giờ rời khỏi thiết bị.
+card5_title: Máy chủ nhạc của riêng bạn
+card5: "Navidrome và các máy chủ Subsonic khác, Jellyfin, Emby, Plex, Lyrion và Mopidy, bên cạnh các dịch vụ phát trực tuyến, kèm danh sách những bài hát mà máy chủ của bạn còn thiếu. Cả tệp nữa: CSV, M3U, XML, JSON. <a href='https://www.navidrome.org/apps/'>Có trong danh mục ứng dụng Navidrome.</a>"
+card6_title: Công cụ danh sách phát
+card6: "Sao lưu, xóa trùng lặp, hợp nhất, tách và sắp xếp, cùng trình tạo danh sách phát dùng khóa AI của riêng bạn. Mới trong 2.0: các bản phát hành mới, buổi hòa nhạc, setlist và đĩa nhạc của những nghệ sĩ trong danh sách phát của bạn. Mới trong 2.1: một danh sách bài hát cần sửa cho mỗi lượt đồng bộ và khả năng chỉnh sửa nhiều lượt đồng bộ cùng lúc."
+one_title: "Ngay cả khi chỉ dùng một dịch vụ"
+one_intro: "Không cần dịch vụ thứ hai. Nếu bạn chỉ dùng Spotify, Apple Music, YouTube Music hoặc bất kỳ dịch vụ nào khác, Trackhop vẫn giúp bạn quản lý danh sách phát."
+one1_title: "Lưu Discover Weekly"
+one1: "Discover Weekly, Release Radar hoặc daylist của bạn được sao chép vào một danh sách phát của bạn mỗi tuần, trước khi chúng thay đổi."
+one1_href: "/guide/save-discover-weekly"
+one2_title: "Sao lưu tự động"
+one2: "Mọi danh sách phát và bài hát đã thích của bạn được lưu thành các tệp có ghi ngày, hằng ngày hoặc hằng tuần, trong thư mục bạn chọn."
+one2_href: "/guide/backup-spotify-playlists"
+one3_title: "Xóa bài hát trùng lặp"
+one3: "Những bài hát xuất hiện hai lần, ngay cả khi thuộc một album khác, được tìm và xóa cùng lúc. Bản đầu tiên được giữ lại."
+one3_href: "/guide/remove-duplicates-spotify"
+one4_title: "Sửa bài hát bị chuyển xám"
+one4: "Những bài hát không còn phát được được thay bằng một phiên bản phát được, ngay tại vị trí cũ. Có thể hoàn tác."
+one4_href: "/guide/fix-greyed-out-songs"
+one5_title: "Wrapped của bạn, bất cứ lúc nào"
+one5: "Nghệ sĩ hàng đầu, thập niên và tuổi âm nhạc của bạn trên một thẻ để đăng lên tin, bất cứ khi nào bạn muốn, kèm cả lịch sử."
+one5_href: "/guide/wrapped-anytime"
+one6_title: "Shazam, radio, bảng xếp hạng"
+one6: "Bài hát bạn nhận diện bằng Shazam, bài đang phát trên một đài radio, bài trong một TikTok hoặc Top 100 của một quốc gia đều được đưa thẳng vào danh sách phát."
+one6_href: "/guide/shazam"
+one_more: "Cách hoạt động"
+shots_alt: Các lượt đồng bộ với số liệu, một lượt đồng bộ mới, tab Khám phá, một bài hát được chia sẻ đưa vào danh sách phát, mức độ tương thích giữa hai danh sách phát, các bài hát không phát được và bản thay thế
+works_title: Tương thích với
+works_intro: "Các dịch vụ được đánh dấu là bản xem trước vẫn hoạt động và tuân theo API có tài liệu của từng dịch vụ, nhưng chưa được dùng nhiều trong thực tế: rất hoan nghênh bạn báo cáo."
+group_streaming: Dịch vụ phát trực tuyến
+group_server: Máy chủ của riêng bạn
+group_sources: Nguồn và tệp
+read_only: chỉ đọc
+pasted_text: Văn bản đã dán
+why_title: Tại sao không dùng dịch vụ chuyển đổi trực tuyến?
+why_intro: 'Soundiiz, TuneMyMusic và FreeYourMusic phù hợp cho việc chuyển một lần. Trackhop giúp các danh sách phát luôn khớp nhau theo thời gian mà không phải giao tài khoản cho ai. So sánh trực tiếp: <a href="/guide/soundiiz-alternative">Trackhop và Soundiiz</a>, <a href="/guide/tunemymusic-alternative">Trackhop và TuneMyMusic</a>.'
+why_them: Dịch vụ chuyển đổi trực tuyến
+why_rows:
+  - [Nơi chạy, Trên điện thoại của bạn, Trên máy chủ của họ]
+  - [Ai giữ thông tin đăng nhập của bạn, "Chỉ điện thoại của bạn, đã mã hóa", Dịch vụ]
+  - ["Tài khoản, gói đăng ký", Không cần, "Tài khoản; giới hạn ở gói miễn phí"]
+  - ["Đồng bộ theo lịch, đồng bộ cả việc xóa", "Có", Chủ yếu ở các gói trả phí]
+  - [Máy chủ cá nhân, "Có", Hiếm khi]
+  - [Mã nguồn, "Mở, AGPL-3.0-only", Đóng]
+also_title: Có cả trên máy tính hoặc NAS
+also_intro: "Muốn dùng thử mà không cần điện thoại hoặc để quá trình đồng bộ chạy trên một máy luôn bật? Công cụ này cũng chạy trên máy tính và máy chủ của bạn, có trang web để kết nối dịch vụ và tạo đồng bộ."
+desktop_intro: '<strong>Trackhop Desktop</strong> dành cho Windows, macOS và Linux: cài đặt như mọi chương trình khác, không cần Docker hay Java, không cần quyền quản trị. Ứng dụng nằm cạnh đồng hồ và chạy các lượt đồng bộ theo lịch khi máy tính đang bật. Phiên bản %V% (<a href="https://github.com/xlollx/Trackhop/releases/tag/server-v%V%">có gì mới</a>).'
+dl_windows: Trình cài đặt Windows
+dl_windows_zip: Windows, không cần cài đặt (.zip)
+dl_mac_arm: macOS, Apple silicon
+dl_mac_intel: macOS, Intel
+dl_linux_deb: Linux (.deb)
+dl_linux_tar: Linux (.tar.gz)
+dl_linux_flatpak: Linux (Flatpak)
+package_manager: "Hoặc dùng trình quản lý gói:"
+pm_store: Windows, từ Microsoft Store
+pm_scoop: Windows, với Scoop
+pm_brew: macOS, với Homebrew
+desktop_links: '<a href="/guide/desktop">Cách cài đặt</a> · <a href="https://github.com/xlollx/Trackhop/releases?q=server-v&amp;expanded=true">Tất cả phiên bản</a> · <a href="https://apps.microsoft.com/detail/9PFX74Q2XN9P">Microsoft Store</a> · Dành cho <a href="/guide/playlist-sync-windows">Windows</a>, <a href="/guide/playlist-sync-mac">Mac</a>, <a href="/guide/playlist-sync-linux">Linux</a>'
+docker_intro: "<strong>Docker</strong>, dành cho máy chủ tại nhà, NAS hoặc Raspberry Pi:"
+docker_password: choose-one
+docker_after: 'Sau đó mở <code>http://127.0.0.1:8080</code>. Để cập nhật, hãy kéo image và khởi động lại container: dữ liệu đồng bộ vẫn nằm trong volume. Cài đặt, Docker Compose và các tính năng khả dụng: <a href="/guide/docker"><strong>hướng dẫn Docker</strong></a>. Cũng có trên <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> với tên <code>xlollx/trackhop</code>. Trên <a href="/guide/playlist-sync-nas">NAS (Synology, Unraid, TrueNAS)</a>, hoặc <a href="/guide/self-hosted-playlist-sync">cùng Navidrome, Jellyfin hoặc Plex</a>. Cho cả nhà, <a href="/guide/docker#several-people-on-one-server">mỗi người một tài khoản</a>: mọi người đều đăng nhập và có các dịch vụ và lượt đồng bộ riêng.'
+azure_before: "<strong>Trên Azure</strong>, không cần máy chủ tại nhà:"
+azure_after: 'tạo Trackhop trong gói đăng ký Azure của riêng bạn (Container Apps, HTTPS, dữ liệu trên Azure Files). Phí được tính vào gói đăng ký của bạn: khoảng &#36;5 mỗi tháng ở hầu hết khu vực khi ứng dụng nghỉ giữa các lượt đồng bộ, lên tới khoảng &#36;15 nếu hoạt động liên tục (ước tính theo giá niêm yết của Azure cho Container Apps sau phần miễn phí hằng tháng; chi phí lưu trữ chỉ vài xu). <a href="/guide/docker#on-azure">Xem thêm</a>.'
+both_have: "Cả hai đều có giao diện của ứng dụng, phần xem lại các bài hát không tìm thấy, danh sách phát từ tệp ở mọi định dạng và các công cụ của ứng dụng: xuất, sao lưu toàn bộ (cả theo lịch), xử lý trùng lặp, bài hát không phát được, danh sách phát AI và số liệu của bạn."
+data_title: Cách Trackhop sử dụng dữ liệu của bạn
+data1: "Trackhop kết nối với các dịch vụ nhạc mà bạn chọn (Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, máy chủ cá nhân) thông qua trang đăng nhập của chính từng dịch vụ. Ứng dụng đọc các danh sách phát và bài hát trong đó; khi bạn bắt đầu hoặc lên lịch đồng bộ, ứng dụng sẽ tạo danh sách phát và thêm hoặc xóa bài hát trong chính tài khoản của bạn. Với YouTube Music qua API của Google, điều này nghĩa là sử dụng YouTube Data API với quyền <code>youtube</code>, chỉ cho danh sách phát của bạn và chỉ trên thiết bị của bạn."
+data2: 'Mã truy cập được lưu dưới dạng mã hóa trên điện thoại và không bao giờ được gửi cho nhà phát triển Trackhop hoặc bất kỳ bên thứ ba nào. Không có máy chủ Trackhop. Chi tiết trong <a href="/privacy-policy">chính sách quyền riêng tư</a>.'
+start_title: Bắt đầu
+start_intro: 'Android 8.0 trở lên, bằng tiếng Anh, tiếng Ý, tiếng Pháp, tiếng Đức, tiếng Tây Ban Nha, tiếng Bồ Đào Nha, tiếng Ba Lan, tiếng Nga, tiếng Thổ Nhĩ Kỳ, tiếng Trung, tiếng Nhật và tiếng Hàn. Không chắc nên chọn bản nào? <a href="/guide/versions">Chọn Trackhop nào?</a> sẽ giúp bạn so sánh. <a href="/guide/">Hướng dẫn</a> chỉ cách thực hiện lần đồng bộ đầu tiên và xử lý các lỗi thường gặp; nếu có gì không hoạt động như mô tả, <em>Nhật ký → Báo cáo trên GitHub</em> sẽ mở một báo cáo với thông tin được điền sẵn.'
+start_apk: hoặc tệp APK từ GitHub
+step_by_step: 'Từng bước: <a href="/guide/spotify-to-youtube-music">Spotify sang YouTube Music</a> · <a href="/guide/apple-music-to-spotify">Apple Music sang Spotify</a> · <a href="/guide/spotify-to-tidal">Spotify sang TIDAL</a> · <a href="/guide/spotify-to-apple-music">Spotify sang Apple Music</a> · <a href="/guide/youtube-music-to-spotify">YouTube Music sang Spotify</a> · <a href="/guide/deezer-to-spotify">Deezer sang Spotify</a> · <a href="/guide/amazon-music-to-spotify">Amazon Music sang Spotify</a> · <a href="/guide/spotify-to-navidrome-jellyfin">Spotify sang Navidrome, Jellyfin hoặc Plex</a> · <a href="/guide/export-playlist-csv">một danh sách phát sang CSV hoặc M3U</a> · <a href="/guide/shazam">đưa bài hát từ Shazam vào danh sách phát</a>. Bằng tiếng Ý: <a href="/guide/trasferire-playlist">chuyển danh sách phát</a>.'
+no_phone: 'Không có điện thoại Android? <a href="#docker">Hãy thử Trackhop Desktop</a> trên Windows hoặc Linux, hoặc dùng phiên bản Docker.'
+play_bridge: 'Bạn đang dùng phiên bản Google Play hoặc AppGallery? <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest"><strong>Tải Trackhop Bridge</strong></a>, plugin bổ sung YouTube Music, Amazon Music, đồng thời cho phép dùng Spotify và Apple Music mà không cần khóa nhà phát triển (giao diện web không chính thức: hãy đọc ghi chú trước).'
+thanks_title: Cảm ơn
+thanks_how: 'những người giúp Trackhop luôn miễn phí. Muốn có tên ở đây? <a href="https://ko-fi.com/xlollx" target="_blank" rel="noopener">Ko-fi</a> (thẻ hoặc PayPal) hoặc <a href="https://github.com/sponsors/xlollx" target="_blank" rel="noopener">GitHub Sponsors</a>.'
+renamed: '<strong>Songport nay là Trackhop.</strong> Vẫn là ứng dụng, mã nguồn và bản cập nhật đó: chỉ thay đổi tên, vì một dịch vụ không liên quan có tên "SongPort" cũng hoạt động trong cùng lĩnh vực. Ứng dụng đã cài đặt của bạn vẫn cập nhật bình thường, giữ nguyên toàn bộ dữ liệu và các liên kết cũ vẫn hoạt động.'
+public_links: liên kết công khai
+radio_shazam: Radio Internet · Shazam
+charts: Bảng xếp hạng
+press_title: Báo chí nói về Trackhop
+press_intro: Các video và bài viết đề cập đến Trackhop. Bạn cũng có nội dung như vậy? Hãy báo cho tôi bằng cách mở một issue trên GitHub.
+social_title: 'Theo dõi Trackhop'
+social_note: 'Các phiên bản mới, mẹo và những gì sắp ra mắt, bằng tiếng Anh.'
+instagram_alt: 'Theo dõi Trackhop trên Instagram'
+say_title: 'Mọi người nói gì'
+say_intro: 'Bình luận dưới các video và bài viết về Trackhop, cùng tin nhắn từ những người ủng hộ. Tên và ảnh đã được ẩn.'
+say_alt: 'Bình luận của những người dùng Trackhop: "Track Hop thật sự tuyệt vời", "điều tuyệt vời nhất từng đến với tôi", "một trong những khám phá tuyệt nhất", cùng hai tin nhắn từ người ủng hộ khen ngợi tính năng đồng bộ tự động, cập nhật qua Obtainium và độ an toàn, và các bài đăng trên X gọi đây là "một bước ngoặt cho những người yêu nhạc dùng nhiều nền tảng"'
+gallery_title: "Hãy xem qua"
+other_stores: "Các cửa hàng khác"

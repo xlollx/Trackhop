@@ -16,6 +16,11 @@ start:
   it: /guide/iniziare
   es: /guide/primeros-pasos
   pt-BR: /guide/primeiros-passos
+  id: /guide/memulai
+  hi: /guide/shuruaat-karen
+  vi: /guide/bat-dau
+  uk: /guide/pochatok-roboty
+  th: /guide/roem-ton
 home:
   en: /
   it: /it/
@@ -29,6 +34,11 @@ home:
   ja: /ja/
   ko: /ko/
   zh: /zh/
+  id: /id/
+  hi: /hi/
+  vi: /vi/
+  uk: /uk/
+  th: /th/
 discover-weekly:
   en: /guide/save-discover-weekly
   it: /guide/salvare-discover-weekly
@@ -148,6 +158,11 @@ soundiiz:
   fr: /guide/alternative-gratuite-soundiiz
   de: /guide/soundiiz-alternative-kostenlos
   pl: /guide/darmowa-alternatywa-soundiiz
+  id: /guide/alternatif-soundiiz
+  hi: /guide/soundiiz-vikalp
+  vi: /guide/thay-the-soundiiz
+  uk: /guide/alternatyva-soundiiz
+  th: /guide/thang-lueak-soundiiz
 spotify-ytm:
   en: /guide/spotify-to-youtube-music
   it: /guide/trasferire-playlist-spotify-youtube-music
@@ -161,6 +176,11 @@ spotify-ytm:
   ja: /guide/spotify-youtube-music-ja
   ko: /guide/spotify-youtube-music-ko
   zh: /guide/spotify-youtube-music-zh
+  id: /guide/pindah-spotify-ke-youtube-music
+  hi: /guide/spotify-se-youtube-music
+  vi: /guide/chuyen-spotify-sang-youtube-music
+  uk: /guide/perenesennya-spotify-v-youtube-music
+  th: /guide/yai-spotify-pai-youtube-music
 tunemymusic:
   en: /guide/tunemymusic-alternative
   es: /guide/alternativa-gratis-tunemymusic

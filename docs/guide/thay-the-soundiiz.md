@@ -1,0 +1,73 @@
+---
+title: Giải pháp thay thế Soundiiz miễn phí, mã nguồn mở
+description: "Giải pháp thay thế Soundiiz miễn phí, mã nguồn mở, không giới hạn số bài hát. Trackhop chuyển danh sách phát giữa Spotify, Apple Music và YouTube Music, đồng thời giữ các danh sách phát luôn đồng bộ."
+lang: vi
+i18n: soundiiz
+---
+
+# Giải pháp thay thế Soundiiz miễn phí, mã nguồn mở
+
+[Soundiiz](https://soundiiz.com) là một dịch vụ web nổi tiếng giúp chuyển danh sách phát giữa các
+dịch vụ nhạc và thực hiện việc này rất tốt. Trackhop cũng chuyển danh sách phát tương tự, nhưng
+được xây dựng cho những gì diễn ra sau đó: **giữ các danh sách phát luôn giống nhau theo thời
+gian**, theo lịch, không cần tài khoản, không cần thuê bao và không giới hạn số bài hát hay danh
+sách phát. Trackhop chạy trên chính điện thoại hoặc máy tính của bạn, nên bạn không bao giờ phải
+giao tài khoản nhạc của mình cho bên thứ ba.
+
+## So sánh
+
+| | Trackhop | Soundiiz |
+|---|---|---|
+| Chi phí | Miễn phí, đầy đủ mọi tính năng | Gói miễn phí có giới hạn; các gói trả phí có nhiều tính năng hơn |
+| Chuyển danh sách phát | Toàn bộ cùng lúc hoặc từng danh sách, không giới hạn số bài hát | Gói miễn phí: mỗi lần một danh sách phát, có giới hạn số bài hát bạn có thể chọn; chuyển hàng loạt phải trả phí |
+| Giữ danh sách phát đồng bộ | Tự động đồng bộ theo lịch (từ hàng giờ đến hàng tuần), gồm cả bài được thêm và, nếu bạn muốn, bài đã xóa | Gói miễn phí: một lần đồng bộ; các gói trả phí: nhiều hơn |
+| Tài khoản | Không cần | Tài khoản Soundiiz |
+| Nơi chạy | Trên điện thoại Android, máy tính ([Windows, macOS, Linux](desktop)) hoặc máy chủ của riêng bạn ([Docker](docker)) | Trên máy chủ của Soundiiz, trong trình duyệt |
+| Ai giữ thông tin đăng nhập dịch vụ nhạc của bạn | Chỉ trên thiết bị của bạn, được mã hóa | Dịch vụ đó |
+| Máy chủ nhạc cá nhân | Navidrome và các máy chủ Subsonic khác, Jellyfin, Plex | Không có trong danh sách dịch vụ được hỗ trợ |
+| Mã nguồn | Mở (AGPL-3.0) | Đóng |
+
+Thông tin trong cột Soundiiz dựa trên trang giá của Soundiiz tính đến tháng 10 năm 2026; hãy xem
+trang đó để biết thông tin mới nhất.
+
+## Khi nào Soundiiz là lựa chọn tốt hơn
+
+- Khi bạn cần **chuyển một lần ngay trên trình duyệt**, không phải cài đặt gì.
+- Khi bạn dùng một dịch vụ mà Trackhop chưa hỗ trợ, chẳng hạn Beatport hoặc Pandora.
+
+## Khi nào Trackhop phù hợp hơn
+
+- Bạn dùng **hai dịch vụ lâu dài** (Spotify ở nhà, YouTube Music trên ô tô, một máy chủ Navidrome
+  cho các tệp của riêng bạn) và muốn mọi nơi đều có cùng danh sách phát, tự động được cập nhật.
+- Bạn có **những danh sách phát lớn** hoặc rất nhiều danh sách phát, và không muốn phải chia nhỏ
+  để chuyển.
+- Bạn không muốn **giao tài khoản nhạc của mình cho một dịch vụ trực tuyến**.
+- Bạn muốn **sao lưu** danh sách phát thành tệp theo lịch.
+
+## Chuyển sang Trackhop
+
+1. Cài đặt [Trackhop](getting-started) trên Android hoặc [Trackhop Desktop](desktop) trên máy tính.
+2. Kết nối hai dịch vụ trong **Accounts**.
+3. **Syncs → New sync**: chọn danh sách phát nguồn và đích, rồi chọn tần suất chạy. Để chuyển toàn
+   bộ thư viện cùng lúc: **Tools → Transfer many playlists**.
+4. Kiểm tra **review** để xem một số ít bài hát mà dịch vụ đích không có: Trackhop sẽ đề xuất bài
+   thay thế và không bao giờ tự ý thêm bài ngẫu nhiên.
+
+Hướng dẫn từng bước: [Chuyển Spotify sang YouTube Music](spotify-to-youtube-music) ·
+[Chuyển Apple Music sang Spotify](apple-music-to-spotify) · [Chuyển Spotify sang TIDAL](spotify-to-tidal) ·
+[Chuyển Spotify sang Navidrome, Jellyfin hoặc Plex](spotify-to-navidrome-jellyfin).
+
+## Câu hỏi thường gặp
+
+**Trackhop có thực sự miễn phí không?** Có: đây là phần mềm tự do theo giấy phép AGPL-3.0, không có
+gói trả phí và không có tính năng nào bị khóa sau tường phí. Không phiên bản nào có quảng cáo.
+
+**Trackhop có hoạt động trên iPhone không?** Không có ứng dụng dành cho iPhone. Trên máy tính,
+[Trackhop Desktop](desktop) có các chức năng của ứng dụng điện thoại, ngoại trừ Apple Music và Amazon Music;
+trên máy chủ tại nhà, [Docker](docker) giúp các lượt đồng bộ của bạn chạy suốt ngày đêm và trang của
+ứng dụng có thể được thêm vào màn hình chính của iPhone.
+
+**Tôi có thể tiếp tục dùng Soundiiz không?** Tất nhiên: Trackhop làm việc trực tiếp với chính các danh
+sách phát, bất kể chúng được chuyển đến đó bằng cách nào.
+
+[Tất cả trang hướng dẫn](./) · [Giải pháp thay thế TuneMyMusic](tunemymusic-alternative)

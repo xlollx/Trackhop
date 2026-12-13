@@ -63,7 +63,7 @@
        the sitemap, people through this. Add a new page here when it is made. -->
   <div class="drawer" id="allpages" hidden>
    <div class="drawer-panel">
-    <div class="drawer-head"><strong>All pages</strong><select class="lang" aria-label="Language of the pages"><option value="en">English</option><option value="it">Italiano</option><option value="es">Español</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pl">Polski</option><option value="ru">Русский</option><option value="tr">Türkçe</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="zh">中文</option></select><button class="close" type="button" aria-label="Close">×</button></div>
+    <div class="drawer-head"><strong>All pages</strong><select class="lang" aria-label="Language of the pages"><option value="en">English</option><option value="it">Italiano</option><option value="es">Español</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pl">Polski</option><option value="ru">Русский</option><option value="tr">Türkçe</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="zh">中文</option><option value="id">Bahasa Indonesia</option><option value="hi">हिन्दी</option><option value="vi">Tiếng Việt</option><option value="uk">Українська</option><option value="th">ไทย</option></select><button class="close" type="button" aria-label="Close">×</button></div>
     <nav class="drawer-nav">
       <div class="tools-strip" data-tools="en">
         <h4>Tools on this site, nothing to install</h4>
@@ -265,6 +265,36 @@
       <a href="{{ '/guide/youtube-music-alexa-zh' | relative_url }}">在 Echo 设备上使用 YouTube Music（Alexa）</a>
       <a href="{{ '/guide/help-add-a-service-zh' | relative_url }}">帮忙加入你所在国家的音乐服务</a>
       </div>
+      <div class="grp" data-lang="id">
+      <h4>Bahasa Indonesia</h4>
+      <a href="{{ '/guide/memulai' | relative_url }}">Mulai menggunakan Trackhop: instalasi dan sinkronisasi pertama</a>
+      <a href="{{ '/guide/alternatif-soundiiz' | relative_url }}">Alternatif Soundiiz gratis dan sumber terbuka</a>
+      <a href="{{ '/guide/pindah-spotify-ke-youtube-music' | relative_url }}">Sinkronkan playlist Spotify ke YouTube Music</a>
+      </div>
+      <div class="grp" data-lang="hi">
+      <h4>हिन्दी</h4>
+      <a href="{{ '/guide/shuruaat-karen' | relative_url }}">Trackhop के साथ शुरुआत करें: इंस्टॉल और पहला सिंक</a>
+      <a href="{{ '/guide/soundiiz-vikalp' | relative_url }}">Soundiiz का मुफ़्त, ओपन-सोर्स विकल्प</a>
+      <a href="{{ '/guide/spotify-se-youtube-music' | relative_url }}">Spotify प्लेलिस्ट को YouTube Music में सिंक करें</a>
+      </div>
+      <div class="grp" data-lang="vi">
+      <h4>Tiếng Việt</h4>
+      <a href="{{ '/guide/bat-dau' | relative_url }}">Bắt đầu với Trackhop: cài đặt và đồng bộ lần đầu</a>
+      <a href="{{ '/guide/thay-the-soundiiz' | relative_url }}">Giải pháp thay thế Soundiiz miễn phí, mã nguồn mở</a>
+      <a href="{{ '/guide/chuyen-spotify-sang-youtube-music' | relative_url }}">Đồng bộ danh sách phát Spotify sang YouTube Music</a>
+      </div>
+      <div class="grp" data-lang="uk">
+      <h4>Українська</h4>
+      <a href="{{ '/guide/pochatok-roboty' | relative_url }}">Початок роботи з Trackhop: встановлення й перша синхронізація</a>
+      <a href="{{ '/guide/alternatyva-soundiiz' | relative_url }}">Безплатна альтернатива Soundiiz з відкритим кодом</a>
+      <a href="{{ '/guide/perenesennya-spotify-v-youtube-music' | relative_url }}">Синхронізація плейлистів Spotify із YouTube Music</a>
+      </div>
+      <div class="grp" data-lang="th">
+      <h4>ไทย</h4>
+      <a href="{{ '/guide/roem-ton' | relative_url }}">เริ่มต้นใช้งาน Trackhop: ติดตั้งและซิงก์ครั้งแรก</a>
+      <a href="{{ '/guide/thang-lueak-soundiiz' | relative_url }}">ทางเลือกแทน Soundiiz แบบฟรีและโอเพนซอร์ส</a>
+      <a href="{{ '/guide/yai-spotify-pai-youtube-music' | relative_url }}">ซิงก์เพลย์ลิสต์ Spotify ไปยัง YouTube Music</a>
+      </div>
       <button type="button" class="more-en" hidden>More pages in English</button>
     </nav>
    </div>
@@ -280,7 +310,7 @@
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
       // Language of the menu: the one chosen here, else this page's, else the browser's; English otherwise.
       var sel = d.querySelector('select.lang'), more = d.querySelector('.more-en');
-      var known = ['en', 'it', 'es', 'pt', 'fr', 'de', 'pl', 'ru', 'tr', 'ja', 'ko', 'zh'], saved = null;
+      var known = ['en', 'it', 'es', 'pt', 'fr', 'de', 'pl', 'ru', 'tr', 'ja', 'ko', 'zh', 'id', 'hi', 'vi', 'uk', 'th'], saved = null;
       try { saved = localStorage.getItem('menuLang'); } catch (e) {}
       var page = (document.documentElement.lang || '').slice(0, 2), nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
       var lang = known.indexOf(saved) >= 0 ? saved : (page && page !== 'en' && known.indexOf(page) >= 0) ? page : known.indexOf(nav) >= 0 ? nav : 'en';
