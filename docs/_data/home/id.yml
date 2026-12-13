@@ -1,0 +1,153 @@
+# The home page's text in English: every other language has a file like this one with the same keys
+# (_data/home/<lang>.yml), read by _includes/home.html. %DL% stands for the Desktop downloads'
+# address and %V% for its version: both are set once, in _includes/home.html.
+title: Trackhop
+description: Jaga agar playlist Anda tetap sama di Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer, dan server musik Anda sendiri. Di ponsel Anda, tanpa akun, tanpa server.
+h1: "Playlist Anda,<br>di mana saja."
+lead: Trackhop menyinkronkan playlist di berbagai layanan musik, secara manual atau sesuai jadwal.
+sub: "Gratis dan sumber terbuka. Tanpa akun, tanpa server, tanpa langganan: semuanya berjalan di ponsel Anda."
+tabs_label: Tempat memasang Trackhop
+tab_phone: Android
+tab_computer: Desktop
+tab_server: Hosting sendiri
+tab_cloud: 'Cloud'
+play_alt: "Dapatkan di Google Play"
+play_note: 'Tersedia sekarang'
+appgallery_alt: "Jelajahi di Huawei AppGallery"
+appgallery_note: "Tidak memerlukan layanan Google"
+store_bridge: '<b>Google Play atau AppGallery?</b> Tambahkan Trackhop Bridge untuk YouTube Music, Amazon Music, dan lainnya'
+fdroid_alt: Dapatkan di F-Droid
+fdroid_note: Dibuat dari kode sumber · versi baru tersedia beberapa hari kemudian
+obtainium_alt: Dapatkan di Obtainium
+obtainium_note: Setiap rilis langsung tersedia, pembaruan otomatis
+github_alt: Unduh APK dari GitHub
+github_note: APK terbaru, untuk dipasang manual
+phone_more: 'Android 8.0 atau lebih baru · <a href="/guide/versions">Versi mana yang saya perlukan?</a>'
+windows_alt: Dapatkan untuk Windows
+msstore_alt: 'Dapatkan dari Microsoft Store'
+msstore_note: 'Pembaruan otomatis · hanya konektor resmi'
+windows_note: 'Penginstal lengkap · <a href="/guide/desktop#package-managers-and-stores">Scoop, Chocolatey</a>'
+mac_alt: Dapatkan untuk macOS (Apple silicon)
+mac_note: 'Apple silicon · <a href="%DL%/Trackhop-Desktop-v%V%-macos-x64.dmg">untuk Intel</a> · <a href="/guide/desktop#package-managers-and-stores">Homebrew</a>'
+linux_alt: Dapatkan untuk Linux
+linux_note: '.deb · atau <a href="https://snapcraft.io/trackhop">Snap</a> · <a href="%DL%/Trackhop-Desktop-v%V%-linux.flatpak">Flatpak</a>'
+computer_more: 'Di Mac, izinkan sekali di Pengaturan Sistem › Privasi & Keamanan › Buka Saja (<a href="/guide/desktop#macos">mengapa</a>) · <a href="#docker">Semua unduhan</a>'
+docker_alt: Jalankan di Docker
+docker_note: 'ghcr.io atau <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> · <a href="/guide/playlist-sync-nas">di NAS</a>'
+azure_title: "Berjalan di langganan Azure Anda sendiri (sekitar $5 per bulan)"
+azure_alt: Deploy di Azure
+azure_note: 'Langganan Anda sendiri, sekitar &#36;5 per bulan · <a href="/guide/docker#on-azure">detail</a>'
+server_more: 'Halaman web, sinkronisasi terjadwal, API · <a href="/guide/docker#several-people-on-one-server">Satu akun per orang</a> untuk seluruh anggota keluarga'
+umbrel_alt: 'Dapatkan di Umbrel'
+umbrel_note: 'Toko aplikasi kami untuk umbrelOS'
+caprover_alt: 'Dapatkan di CapRover'
+caprover_note: 'Di katalog One-Click Apps miliknya'
+dokploy_alt: 'Dapatkan di Dokploy'
+dokploy_note: 'Di templatnya'
+render_alt: 'Deploy di Render'
+render_note: 'Ditagihkan ke akun Render Anda'
+railway_alt: 'Deploy di Railway'
+railway_note: 'Ditagihkan ke akun Railway Anda'
+cloud_more: 'Tanpa server di rumah: Trackhop online di akun Anda sendiri, dengan alamat HTTPS dan sinkronisasi terjadwal'
+virustotal: Setiap unduhan diperiksa di VirusTotal
+downloads: "{n} unduhan"
+demo_alt: "Tur Trackhop: sinkronisasi, sinkronisasi baru, akun, tab Discover, lagu yang dibagikan, kartu kompatibilitas dan poster, lagu yang tidak dapat diputar, pengaturan"
+what_title: Apa yang dilakukannya
+what_intro: Pilih sumber dan tujuan, lalu tentukan frekuensinya. Trackhop menemukan setiap lagu di sisi lain, menunjukkan perubahan yang akan terjadi, dan menjaga keduanya tetap sinkron.
+card1_title: Dari layanan apa pun ke layanan apa pun
+card1: "Playlist, lagu yang disukai, album tersimpan, dan artis yang diikuti. Atau tempel tautan playlist publik mana pun. Baru di 2.0: satu playlist yang dibagikan dengan teman-teman yang masing-masing menggunakan layanannya sendiri. Baru di 2.1: beberapa playlist yang dibagikan dengan satu undangan."
+card2_title: Sesuai jadwal
+card2: "Setiap jam, setiap 6 jam, setiap hari, atau setiap minggu. Hanya penambahan, atau cerminkan juga penghapusan, dan pertahankan urutan sumber. Bisa juga dua arah, termasuk penghapusan."
+card3_title: Tanpa tebakan
+card3: "Pratinjau sebelum setiap sinkronisasi. Lagu yang tidak ditemukan masuk ke peninjauan: pilih yang benar sekali, Trackhop akan mengingatnya."
+card4_title: Akun Anda tetap milik Anda
+card4: Anda masuk melalui halaman resmi setiap layanan. Token akses dienkripsi di ponsel dan tidak pernah meninggalkannya.
+card5_title: Server musik Anda sendiri
+card5: "Navidrome dan server Subsonic lainnya, Jellyfin, Emby, Plex, Lyrion, dan Mopidy, bersama layanan streaming, dengan daftar lagu yang belum ada di server Anda. File juga: CSV, M3U, XML, JSON. <a href='https://www.navidrome.org/apps/'>Tercantum di katalog aplikasi Navidrome.</a>"
+card6_title: Alat playlist
+card6: "Pencadangan, penghapusan duplikat, penggabungan, pemisahan, dan pengurutan, serta pembuat playlist yang menggunakan kunci AI Anda sendiri. Baru di 2.0: rilis baru, konser, setlist, dan rekaman dari artis di playlist Anda. Baru di 2.1: satu daftar lagu yang perlu diperbaiki untuk setiap sinkronisasi, dan beberapa sinkronisasi dapat diedit sekaligus."
+one_title: "Bahkan dengan hanya satu layanan"
+one_intro: "Tidak perlu layanan kedua. Jika Anda hanya menggunakan Spotify, Apple Music, YouTube Music, atau layanan lainnya, Trackhop tetap menjaga playlist Anda."
+one1_title: "Simpan Discover Weekly"
+one1: "Discover Weekly, Release Radar, atau daylist Anda disalin ke salah satu playlist Anda setiap minggu, sebelum berubah."
+one1_href: "/guide/save-discover-weekly"
+one2_title: "Pencadangan otomatis"
+one2: "Setiap playlist dan lagu yang Anda sukai disimpan sebagai file bertanggal, setiap hari atau setiap minggu, di folder pilihan Anda."
+one2_href: "/guide/backup-spotify-playlists"
+one3_title: "Hapus duplikat"
+one3: "Lagu yang muncul dua kali, bahkan dari album lain, ditemukan dan dihapus sekaligus. Salinan pertama tetap ada."
+one3_href: "/guide/remove-duplicates-spotify"
+one4_title: "Perbaiki lagu berwarna abu-abu"
+one4: "Lagu yang sudah tidak dapat diputar diganti dengan versi yang dapat diputar, di posisi yang sama. Dengan fitur Urungkan."
+one4_href: "/guide/fix-greyed-out-songs"
+one5_title: "Wrapped Anda, kapan saja"
+one5: "Artis teratas, dekade, dan usia musik Anda dalam kartu untuk story Anda, kapan pun Anda mau, lengkap dengan riwayat."
+one5_href: "/guide/wrapped-anytime"
+one6_title: "Shazam, radio, tangga lagu"
+one6: "Hasil Shazam Anda, lagu yang diputar stasiun radio, lagu di TikTok, atau 100 lagu teratas di suatu negara, langsung masuk ke playlist."
+one6_href: "/guide/shazam"
+one_more: "Cara kerjanya"
+shots_alt: Sinkronisasi beserta jumlahnya, sinkronisasi baru, tab Discover, lagu yang dibagikan yang masuk ke playlist, tingkat kecocokan dua playlist, lagu yang tidak dapat diputar dan penggantinya
+works_title: Berfungsi dengan
+works_intro: "Layanan bertanda pratinjau berfungsi dan mengikuti API terdokumentasi masing-masing layanan, tetapi penggunaan di dunia nyata masih lebih sedikit: laporan sangat kami hargai."
+group_streaming: Layanan streaming
+group_server: Server Anda sendiri
+group_sources: Sumber dan file
+read_only: hanya baca
+pasted_text: Teks yang ditempel
+why_title: Mengapa tidak menggunakan layanan transfer online?
+why_intro: 'Soundiiz, TuneMyMusic, dan FreeYourMusic cocok untuk pemindahan satu kali. Trackhop untuk menjaga playlist tetap sinkron dari waktu ke waktu, tanpa menyerahkan akun Anda kepada siapa pun. Bandingkan: <a href="/guide/soundiiz-alternative">Trackhop dan Soundiiz</a>, <a href="/guide/tunemymusic-alternative">Trackhop dan TuneMyMusic</a>.'
+why_them: Layanan transfer online
+why_rows:
+  - [Tempat aplikasi berjalan, Di ponsel Anda, Di server mereka]
+  - [Pihak yang menyimpan data login Anda, "Hanya ponsel Anda, terenkripsi", Layanan tersebut]
+  - ["Akun, langganan", Tidak ada, "Akun; batasan pada paket gratis"]
+  - ["Sinkronisasi terjadwal, penghapusan ikut diterapkan", "Ya", Umumnya di paket berbayar]
+  - [Server pribadi, "Ya", Jarang]
+  - [Kode sumber, "Terbuka, AGPL-3.0-only", Tertutup]
+also_title: Juga di komputer atau NAS
+also_intro: "Ingin mencobanya tanpa ponsel, atau terus menjalankan sinkronisasi di perangkat yang selalu menyala? Mesin yang sama berjalan di komputer dan server Anda, dengan halaman web untuk menghubungkan layanan dan membuat sinkronisasi."
+desktop_intro: '<strong>Trackhop Desktop</strong> untuk Windows, macOS, dan Linux: pasang seperti program lainnya, tanpa Docker atau Java, tanpa hak administrator. Aplikasinya berada di samping jam dan menjalankan sinkronisasi terjadwal selama komputer menyala. Versi %V% (<a href="https://github.com/xlollx/Trackhop/releases/tag/server-v%V%">apa isinya</a>).'
+dl_windows: Penginstal Windows
+dl_windows_zip: Windows, tanpa instalasi (.zip)
+dl_mac_arm: macOS, Apple silicon
+dl_mac_intel: macOS, Intel
+dl_linux_deb: Linux (.deb)
+dl_linux_tar: Linux (.tar.gz)
+dl_linux_flatpak: Linux (Flatpak)
+package_manager: "Atau dengan pengelola paket:"
+pm_store: Windows, dari Microsoft Store
+pm_scoop: Windows, dengan Scoop
+pm_brew: macOS, dengan Homebrew
+desktop_links: '<a href="/guide/desktop">Cara memasangnya</a> · <a href="https://github.com/xlollx/Trackhop/releases?q=server-v&amp;expanded=true">Semua versi</a> · <a href="https://apps.microsoft.com/detail/9PFX74Q2XN9P">Microsoft Store</a> · Untuk <a href="/guide/playlist-sync-windows">Windows</a>, <a href="/guide/playlist-sync-mac">Mac</a>, <a href="/guide/playlist-sync-linux">Linux</a>'
+docker_intro: "<strong>Docker</strong>, untuk server rumah, NAS, atau Raspberry Pi:"
+docker_password: choose-one
+docker_after: 'Kemudian buka <code>http://127.0.0.1:8080</code>. Untuk memperbarui, tarik image dan jalankan kembali container: sinkronisasi Anda tetap tersimpan di volume. Pengaturan, Docker Compose, dan apa saja yang berfungsi di sana: <a href="/guide/docker"><strong>panduan Docker</strong></a>. Juga tersedia di <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> sebagai <code>xlollx/trackhop</code>. Di <a href="/guide/playlist-sync-nas">NAS (Synology, Unraid, TrueNAS)</a>, atau <a href="/guide/self-hosted-playlist-sync">di samping Navidrome, Jellyfin, atau Plex</a>. Untuk semua orang di rumah, <a href="/guide/docker#several-people-on-one-server">satu akun per orang</a>: setiap orang masuk dan memiliki layanan serta sinkronisasinya sendiri.'
+azure_before: "<strong>Di Azure</strong>, tanpa server di rumah:"
+azure_after: 'membuat Trackhop di langganan Azure Anda sendiri (Container Apps, HTTPS, data di Azure Files). Ditagihkan ke langganan Anda: sekitar &#36;5 per bulan di sebagian besar wilayah saat tidak aktif di antara sinkronisasi, hingga sekitar &#36;15 jika sibuk sepanjang waktu (perkiraan berdasarkan harga daftar Azure untuk Container Apps setelah kuota gratis bulanan; biaya penyimpanan hanya beberapa sen). <a href="/guide/docker#on-azure">Selengkapnya</a>.'
+both_have: "Keduanya memiliki tampilan aplikasi, peninjauan lagu yang tidak ditemukan, playlist file dalam setiap format, dan Alat aplikasi: ekspor, pencadangan penuh (juga sesuai jadwal), duplikat, lagu yang tidak dapat diputar, playlist AI, dan statistik Anda."
+data_title: Cara Trackhop menggunakan data Anda
+data1: "Trackhop terhubung ke layanan musik pilihan Anda (Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, server pribadi) melalui halaman login resmi masing-masing layanan. Trackhop membaca playlist dan lagu-lagunya, lalu saat Anda memulai atau menjadwalkan sinkronisasi, membuat playlist serta menambahkan atau menghapus lagu di akun Anda sendiri. Untuk YouTube Music melalui API Google, ini berarti menggunakan YouTube Data API dengan izin <code>youtube</code>, hanya untuk playlist Anda dan hanya di perangkat Anda."
+data2: 'Token akses disimpan dalam bentuk terenkripsi di ponsel dan tidak pernah dikirim ke pengembang Trackhop atau pihak ketiga mana pun. Tidak ada server Trackhop. Detailnya ada di <a href="/privacy-policy">kebijakan privasi</a>.'
+start_title: Memulai
+start_intro: 'Android 8.0 atau lebih baru, dalam bahasa Inggris, Italia, Prancis, Jerman, Spanyol, Portugis, Polandia, Rusia, Turki, Mandarin, Jepang, dan Korea. Tidak yakin versi mana yang harus dipilih? <a href="/guide/versions">Trackhop yang mana?</a> membandingkannya. <a href="/guide/">Panduan</a> menjelaskan sinkronisasi pertama dan error umum; jika ada yang tidak berfungsi sebagaimana dijelaskan, <em>Log → Laporkan di GitHub</em> membuka laporan dengan detail yang sudah terisi.'
+start_apk: atau APK dari GitHub
+step_by_step: 'Langkah demi langkah: <a href="/guide/spotify-to-youtube-music">Spotify ke YouTube Music</a> · <a href="/guide/apple-music-to-spotify">Apple Music ke Spotify</a> · <a href="/guide/spotify-to-tidal">Spotify ke TIDAL</a> · <a href="/guide/spotify-to-apple-music">Spotify ke Apple Music</a> · <a href="/guide/youtube-music-to-spotify">YouTube Music ke Spotify</a> · <a href="/guide/deezer-to-spotify">Deezer ke Spotify</a> · <a href="/guide/amazon-music-to-spotify">Amazon Music ke Spotify</a> · <a href="/guide/spotify-to-navidrome-jellyfin">Spotify ke Navidrome, Jellyfin, atau Plex</a> · <a href="/guide/export-playlist-csv">playlist ke CSV atau M3U</a> · <a href="/guide/shazam">hasil Shazam Anda dalam playlist</a>. Dalam bahasa Italia: <a href="/guide/trasferire-playlist">trasferire playlist</a>.'
+no_phone: 'Tidak ada ponsel Android? <a href="#docker">Coba Trackhop Desktop</a> di Windows atau Linux, atau versi Docker.'
+play_bridge: 'Menggunakan versi Google Play atau AppGallery? <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest"><strong>Unduh Trackhop Bridge</strong></a>, plugin yang menambahkan YouTube Music, Amazon Music, serta Spotify dan Apple Music tanpa kunci developer (antarmuka web tidak resmi: baca catatannya terlebih dahulu).'
+thanks_title: Terima kasih
+thanks_how: 'kepada semua orang yang membuat Trackhop tetap gratis. Ingin nama Anda tercantum di sini? <a href="https://ko-fi.com/xlollx" target="_blank" rel="noopener">Ko-fi</a> (kartu atau PayPal) atau <a href="https://github.com/sponsors/xlollx" target="_blank" rel="noopener">GitHub Sponsors</a>.'
+renamed: '<strong>Songport kini menjadi Trackhop.</strong> Aplikasi yang sama, kode yang sama, pembaruan yang sama: hanya namanya yang berubah, karena ada layanan lain yang tidak terkait bernama "SongPort" di bidang yang sama. Aplikasi yang sudah terpasang akan diperbarui seperti biasa dan menyimpan semua datanya, serta tautan lama tetap berfungsi.'
+public_links: tautan publik
+radio_shazam: Radio internet · Shazam
+charts: Tangga lagu
+press_title: Mereka membicarakan Trackhop
+press_intro: Video dan artikel yang menyebut Trackhop. Membuatnya? Beri tahu saya melalui issue di GitHub.
+social_title: 'Ikuti Trackhop'
+social_note: 'Versi baru, tips, dan perkembangan berikutnya, dalam bahasa Inggris.'
+instagram_alt: 'Ikuti Trackhop di Instagram'
+say_title: 'Apa kata mereka'
+say_intro: 'Komentar di bawah video dan postingan tentang Trackhop, serta pesan dari para pendukung. Nama dan foto disembunyikan.'
+say_alt: 'Komentar dari orang-orang yang menggunakan Trackhop: "Track Hop benar-benar luar biasa", "hal terhebat yang pernah terjadi pada saya", "salah satu penemuan terbaik", serta dua pesan dari pendukung yang memuji sinkronisasi otomatis, pembaruan Obtainium, dan keamanannya, juga postingan di X yang menyebutnya "terobosan besar bagi pecinta musik yang menggunakan banyak platform"'
+gallery_title: "Lihat sendiri"
+other_stores: "Toko lainnya"

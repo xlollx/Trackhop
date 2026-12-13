@@ -1,0 +1,153 @@
+# The home page's text in English: every other language has a file like this one with the same keys
+# (_data/home/<lang>.yml), read by _includes/home.html. %DL% stands for the Desktop downloads'
+# address and %V% for its version: both are set once, in _includes/home.html.
+title: Trackhop
+description: Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer और अपने म्यूज़िक सर्वर पर अपनी प्लेलिस्ट एक जैसी रखें। अपने फ़ोन पर, बिना अकाउंट और बिना सर्वर के।
+h1: "आपकी प्लेलिस्ट,<br>हर जगह।"
+lead: Trackhop म्यूज़िक सेवाओं के बीच प्लेलिस्ट सिंक करता है, मैन्युअली या तय समय पर।
+sub: "मुफ़्त और ओपन सोर्स। कोई अकाउंट नहीं, कोई सर्वर नहीं, कोई सब्सक्रिप्शन नहीं: सब कुछ आपके फ़ोन पर चलता है।"
+tabs_label: Trackhop कहाँ इंस्टॉल करें
+tab_phone: Android
+tab_computer: डेस्कटॉप
+tab_server: सेल्फ़-होस्टेड
+tab_cloud: 'क्लाउड'
+play_alt: "Google Play से पाएँ"
+play_note: 'अभी उपलब्ध'
+appgallery_alt: "Huawei AppGallery पर देखें"
+appgallery_note: "Google सेवाओं की ज़रूरत नहीं"
+store_bridge: '<b>Google Play या AppGallery?</b> YouTube Music, Amazon Music और अन्य सेवाओं के लिए Trackhop Bridge जोड़ें'
+fdroid_alt: F-Droid से पाएँ
+fdroid_note: सोर्स से बनाया गया · नए वर्ज़न कुछ दिन बाद आते हैं
+obtainium_alt: Obtainium से पाएँ
+obtainium_note: हर रिलीज़ तुरंत, अपडेट अपने आप
+github_alt: GitHub से APK डाउनलोड करें
+github_note: सबसे नया APK, मैन्युअली इंस्टॉल करने के लिए
+phone_more: 'Android 8.0 या नया · <a href="/guide/versions">मुझे कौन-सा वर्ज़न चाहिए?</a>'
+windows_alt: Windows के लिए पाएँ
+msstore_alt: 'Microsoft Store से पाएँ'
+msstore_note: 'अपने आप अपडेट · सिर्फ़ आधिकारिक कनेक्टर'
+windows_note: 'सब कुछ शामिल करने वाला इंस्टॉलर · <a href="/guide/desktop#package-managers-and-stores">Scoop, Chocolatey</a>'
+mac_alt: macOS (Apple silicon) के लिए पाएँ
+mac_note: 'Apple silicon · <a href="%DL%/Trackhop-Desktop-v%V%-macos-x64.dmg">Intel के लिए</a> · <a href="/guide/desktop#package-managers-and-stores">Homebrew</a>'
+linux_alt: Linux के लिए पाएँ
+linux_note: '.deb · या <a href="https://snapcraft.io/trackhop">Snap</a> · <a href="%DL%/Trackhop-Desktop-v%V%-linux.flatpak">Flatpak</a>'
+computer_more: 'Mac पर, System Settings › Privacy & Security › Open Anyway में इसे एक बार अनुमति दें (<a href="/guide/desktop#macos">क्यों</a>) · <a href="#docker">सभी डाउनलोड</a>'
+docker_alt: Docker पर चलाएँ
+docker_note: 'ghcr.io या <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> · <a href="/guide/playlist-sync-nas">NAS पर</a>'
+azure_title: "आपके अपने Azure सब्सक्रिप्शन में चलता है (लगभग $5 प्रति माह)"
+azure_alt: Azure पर डिप्लॉय करें
+azure_note: 'आपका अपना सब्सक्रिप्शन, लगभग &#36;5 प्रति माह · <a href="/guide/docker#on-azure">विवरण</a>'
+server_more: 'एक वेब पेज, शेड्यूल किए गए सिंक, एक API · पूरे घर के लिए <a href="/guide/docker#several-people-on-one-server">हर व्यक्ति का एक अकाउंट</a>'
+umbrel_alt: 'Umbrel पर पाएँ'
+umbrel_note: 'umbrelOS के लिए हमारा ऐप स्टोर'
+caprover_alt: 'CapRover पर पाएँ'
+caprover_note: 'इसके One-Click Apps कैटलॉग में'
+dokploy_alt: 'Dokploy पर पाएँ'
+dokploy_note: 'इसके टेम्पलेट में'
+render_alt: 'Render पर डिप्लॉय करें'
+render_note: 'आपके Render अकाउंट से बिलिंग'
+railway_alt: 'Railway पर डिप्लॉय करें'
+railway_note: 'आपके Railway अकाउंट से बिलिंग'
+cloud_more: 'घर पर कोई सर्वर नहीं: अपने अकाउंट में Trackhop ऑनलाइन, HTTPS पते और शेड्यूल किए गए सिंक के साथ'
+virustotal: VirusTotal पर हर डाउनलोड की जाँच
+downloads: "{n} डाउनलोड"
+demo_alt: "Trackhop का टूर: सिंक, नया सिंक, अकाउंट, Discover टैब, शेयर किया गया ट्रैक, संगतता और पोस्टर कार्ड, न चलने वाले ट्रैक, सेटिंग"
+what_title: यह क्या करता है
+what_intro: स्रोत और टारगेट चुनें, फिर तय करें कि कितनी बार सिंक करना है। Trackhop दूसरी तरफ़ का हर ट्रैक ढूँढता है, आपको दिखाता है कि क्या बदलेगा, और दोनों को सिंक रखता है।
+card1_title: किसी भी सेवा से किसी भी सेवा तक
+card1: "प्लेलिस्ट, पसंदीदा गाने, सेव किए गए एल्बम और फ़ॉलो किए गए कलाकार। या किसी भी सार्वजनिक प्लेलिस्ट का लिंक पेस्ट करें। 2.0 में नया: एक प्लेलिस्ट दोस्तों के साथ शेयर करें, जिनमें से हर कोई अपनी सेवा इस्तेमाल करता है। 2.1 में नया: एक इनवाइट से कई प्लेलिस्ट शेयर करें।"
+card2_title: तय समय पर
+card2: "हर घंटे, हर 6 घंटे, रोज़ या हफ़्ते में। केवल नए गाने जोड़ें या हटाए गए गानों को भी मिरर करें, और स्रोत का क्रम बनाए रखें। दो-तरफ़ा सिंक भी, हटाए गए गाने सहित।"
+card3_title: कोई अनुमान नहीं
+card3: "हर सिंक से पहले प्रीव्यू। जो ट्रैक नहीं मिलते वे रिव्यू में चले जाते हैं: एक बार सही ट्रैक चुनें, Trackhop उसे याद रख लेता है।"
+card4_title: आपके अकाउंट आपके ही रहते हैं
+card4: आप हर सेवा के अपने पेज पर साइन इन करते हैं। एक्सेस टोकन फ़ोन पर एन्क्रिप्ट रहते हैं और कभी फ़ोन से बाहर नहीं जाते।
+card5_title: आपका अपना म्यूज़िक सर्वर
+card5: "स्ट्रीमिंग सेवाओं के साथ-साथ Navidrome और अन्य Subsonic सर्वर, Jellyfin, Emby, Plex, Lyrion और Mopidy भी। साथ ही, उन गानों की सूची जो आपके सर्वर पर अभी नहीं हैं। फ़ाइलें भी: CSV, M3U, XML, JSON। <a href='https://www.navidrome.org/apps/'>Navidrome ऐप कैटलॉग में सूचीबद्ध।</a>"
+card6_title: प्लेलिस्ट टूल
+card6: "बैकअप, डुप्लिकेट हटाना, मर्ज, स्प्लिट और सॉर्ट, और आपकी अपनी AI कुंजी से चलने वाला प्लेलिस्ट जनरेटर। 2.0 में नया: आपकी प्लेलिस्ट के कलाकारों की नई रिलीज़, कॉन्सर्ट, सेटलिस्ट और रिकॉर्ड। 2.1 में नया: हर सिंक के लिए ठीक किए जाने वाले गानों की एक सूची, और कई सिंक एक साथ संपादित करें।"
+one_title: "सिर्फ़ एक सेवा के साथ भी"
+one_intro: "दूसरी सेवा की ज़रूरत नहीं। अगर आप सिर्फ़ Spotify, Apple Music, YouTube Music या कोई और सेवा इस्तेमाल करते हैं, तो भी Trackhop आपकी प्लेलिस्ट की देखभाल करता है।"
+one1_title: "Discover Weekly सेव करें"
+one1: "Discover Weekly, Release Radar या आपकी daylist हर हफ़्ते बदलने से पहले आपकी किसी प्लेलिस्ट में कॉपी हो जाती है।"
+one1_href: "/guide/save-discover-weekly"
+one2_title: "अपने आप बैकअप"
+one2: "हर प्लेलिस्ट और आपके पसंदीदा गाने रोज़ या हफ़्ते में, आपके चुने फ़ोल्डर में तारीख वाली फ़ाइलों के रूप में सेव होते हैं।"
+one2_href: "/guide/backup-spotify-playlists"
+one3_title: "डुप्लिकेट हटाएँ"
+one3: "दो बार आने वाले गाने, भले ही किसी दूसरे एल्बम से हों, एक साथ ढूँढकर हटा दिए जाते हैं। पहली कॉपी बनी रहती है।"
+one3_href: "/guide/remove-duplicates-spotify"
+one4_title: "ग्रे आउट हुए गाने ठीक करें"
+one4: "जो ट्रैक अब नहीं चलते, उन्हें उसी जगह चलने वाले वर्ज़न से बदल दिया जाता है। Undo की सुविधा के साथ।"
+one4_href: "/guide/fix-greyed-out-songs"
+one5_title: "आपका Wrapped, कभी भी"
+one5: "जब भी चाहें, अपनी स्टोरी के लिए टॉप कलाकारों, दशकों और अपनी म्यूज़िकल उम्र का कार्ड बनाएँ, पिछले रिकॉर्ड के साथ।"
+one5_href: "/guide/wrapped-anytime"
+one6_title: "Shazam, रेडियो, चार्ट"
+one6: "आपके Shazam, किसी रेडियो स्टेशन पर बज रहे गाने, किसी TikTok में बज रहा गाना या किसी देश के Top 100 गाने—सीधे प्लेलिस्ट में।"
+one6_href: "/guide/shazam"
+one_more: "यह कैसे काम करता है"
+shots_alt: अपनी संख्याओं के साथ सिंक, नया सिंक, Discover टैब, किसी प्लेलिस्ट में जुड़ता शेयर किया गया ट्रैक, दो प्लेलिस्ट की संगतता, न चलने वाले ट्रैक और उनके विकल्प
+works_title: इनके साथ काम करता है
+works_intro: "प्रीव्यू के रूप में चिह्नित सेवाएँ काम करती हैं और उनके दस्तावेज़ीकृत API का पालन करती हैं, लेकिन इन्हें असली इस्तेमाल में कम आज़माया गया है: रिपोर्ट का स्वागत है।"
+group_streaming: स्ट्रीमिंग सेवाएँ
+group_server: आपका अपना सर्वर
+group_sources: स्रोत और फ़ाइलें
+read_only: केवल पढ़ने के लिए
+pasted_text: पेस्ट किया गया टेक्स्ट
+why_title: ऑनलाइन ट्रांसफ़र सेवा क्यों नहीं?
+why_intro: 'Soundiiz, TuneMyMusic और FreeYourMusic एक बार का ट्रांसफ़र करने के लिए अच्छे हैं। Trackhop समय के साथ प्लेलिस्ट सिंक रखने के लिए है, बिना आपके अकाउंट किसी और को सौंपे। सीधी तुलना: <a href="/guide/soundiiz-alternative">Trackhop और Soundiiz</a>, <a href="/guide/tunemymusic-alternative">Trackhop और TuneMyMusic</a>।'
+why_them: ऑनलाइन ट्रांसफ़र सेवाएँ
+why_rows:
+  - [यह कहाँ चलता है, आपके फ़ोन पर, उनके सर्वरों पर]
+  - [आपके लॉगिन किसके पास रहते हैं, "सिर्फ़ आपका फ़ोन, एन्क्रिप्ट किया हुआ", सेवा]
+  - ["अकाउंट, सब्सक्रिप्शन", कोई नहीं, "अकाउंट; मुफ़्त प्लान में सीमाएँ"]
+  - ["शेड्यूल किया गया सिंक, हटाए गए गाने भी मिरर", "हाँ", ज़्यादातर पेड प्लान में]
+  - [व्यक्तिगत सर्वर, "हाँ", बहुत कम]
+  - [सोर्स कोड, "खुला स्रोत, AGPL-3.0-only", बंद]
+also_title: कंप्यूटर या NAS पर भी
+also_intro: "क्या आप इसे बिना फ़ोन के आज़माना चाहते हैं, या किसी हमेशा चालू रहने वाले कंप्यूटर पर सिंक चलाते रहना चाहते हैं? वही इंजन आपके कंप्यूटर और सर्वर पर भी चलता है, जहाँ सेवाएँ कनेक्ट करने और सिंक बनाने के लिए एक वेब पेज मिलता है।"
+desktop_intro: '<strong>Trackhop Desktop</strong> Windows, macOS और Linux के लिए: इसे किसी भी प्रोग्राम की तरह इंस्टॉल करें, न Docker या Java की ज़रूरत, न एडमिनिस्ट्रेटर अधिकारों की। यह घड़ी के पास रहता है और कंप्यूटर चालू होने पर शेड्यूल किए गए सिंक चलाता रहता है। वर्ज़न %V% (<a href="https://github.com/xlollx/Trackhop/releases/tag/server-v%V%">इसमें क्या है</a>)।'
+dl_windows: Windows इंस्टॉलर
+dl_windows_zip: Windows, बिना इंस्टॉल के (.zip)
+dl_mac_arm: macOS, Apple silicon
+dl_mac_intel: macOS, Intel
+dl_linux_deb: Linux (.deb)
+dl_linux_tar: Linux (.tar.gz)
+dl_linux_flatpak: Linux (Flatpak)
+package_manager: "या पैकेज मैनेजर से:"
+pm_store: Windows, Microsoft Store से
+pm_scoop: Windows, Scoop के साथ
+pm_brew: macOS, Homebrew के साथ
+desktop_links: '<a href="/guide/desktop">इसे कैसे इंस्टॉल करें</a> · <a href="https://github.com/xlollx/Trackhop/releases?q=server-v&amp;expanded=true">सभी वर्ज़न</a> · <a href="https://apps.microsoft.com/detail/9PFX74Q2XN9P">Microsoft Store</a> · <a href="/guide/playlist-sync-windows">Windows</a>, <a href="/guide/playlist-sync-mac">Mac</a>, <a href="/guide/playlist-sync-linux">Linux</a> के लिए'
+docker_intro: "<strong>Docker</strong>, घर के सर्वर, NAS या Raspberry Pi के लिए:"
+docker_password: choose-one
+docker_after: 'फिर <code>http://127.0.0.1:8080</code> खोलें। अपडेट करने के लिए इमेज पुल करें और कंटेनर फिर से शुरू करें: आपके सिंक वॉल्यूम में बने रहते हैं। सेटिंग, Docker Compose और वहाँ क्या काम करता है: <a href="/guide/docker"><strong>Docker गाइड</strong></a>। <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> पर भी <code>xlollx/trackhop</code> के रूप में। <a href="/guide/playlist-sync-nas">NAS (Synology, Unraid, TrueNAS)</a> पर, या <a href="/guide/self-hosted-playlist-sync">Navidrome, Jellyfin या Plex के साथ</a>। पूरे घर के लिए, <a href="/guide/docker#several-people-on-one-server">हर व्यक्ति का एक अकाउंट</a>: हर कोई साइन इन करता है और उसकी अपनी सेवाएँ और सिंक होते हैं।'
+azure_before: "<strong>Azure पर</strong>, घर पर कोई सर्वर नहीं:"
+azure_after: 'आपके अपने Azure सब्सक्रिप्शन में Trackhop सेट अप करता है (Container Apps, HTTPS, डेटा Azure Files पर)। बिल आपके सब्सक्रिप्शन पर आता है: ज़्यादातर क्षेत्रों में सिंक के बीच खाली रहने पर लगभग &#36;5 प्रति माह, लगातार इस्तेमाल होने पर लगभग &#36;15 तक (Container Apps के लिए Azure की सूचीबद्ध कीमतों से, मासिक मुफ़्त कोटा मिलने के बाद का अनुमान; स्टोरेज की लागत कुछ सेंट है)। <a href="/guide/docker#on-azure">और जानें</a>।'
+both_have: "दोनों में ऐप जैसी दिखावट, न मिले ट्रैक की समीक्षा, हर फ़ॉर्मैट में फ़ाइल प्लेलिस्ट और ऐप के टूल हैं: एक्सपोर्ट, पूरे बैकअप (शेड्यूल पर भी), डुप्लिकेट, न चलने वाले ट्रैक, AI प्लेलिस्ट और आपके आँकड़े।"
+data_title: Trackhop आपके डेटा का इस्तेमाल कैसे करता है
+data1: "Trackhop आपकी चुनी हुई म्यूज़िक सेवाओं (Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, व्यक्तिगत सर्वर) से हर सेवा के अपने साइन-इन के ज़रिए जुड़ता है। यह आपकी प्लेलिस्ट और उनके ट्रैक पढ़ता है, और जब आप सिंक शुरू करते हैं या शेड्यूल करते हैं, तो आपके अपने अकाउंट में प्लेलिस्ट बनाता है और ट्रैक जोड़ता या हटाता है। Google के API के ज़रिए YouTube Music के लिए, इसका मतलब <code>youtube</code> अनुमति वाला YouTube Data API है, जिसका इस्तेमाल केवल आपकी प्लेलिस्ट के लिए और केवल आपके डिवाइस पर होता है।"
+data2: 'एक्सेस टोकन फ़ोन पर एन्क्रिप्ट होकर स्टोर रहते हैं और उन्हें कभी Trackhop के डेवलपर या किसी तीसरे पक्ष को नहीं भेजा जाता। Trackhop का कोई सर्वर नहीं है। विवरण <a href="/privacy-policy">प्राइवेसी नीति</a> में है।'
+start_title: शुरू करें
+start_intro: 'Android 8.0 या नया, अंग्रेज़ी, इतालवी, फ़्रेंच, जर्मन, स्पेनिश, पुर्तगाली, पोलिश, रूसी, तुर्की, चीनी, जापानी और कोरियाई में। कौन-सा बिल्ड चुनें, समझ नहीं आ रहा? <a href="/guide/versions">कौन-सा Trackhop?</a> इनकी तुलना करता है। <a href="/guide/">गाइड</a> पहले सिंक और आम गलतियों के बारे में बताती है; अगर कुछ बताए अनुसार काम न करे, तो <em>लॉग → GitHub पर रिपोर्ट करें</em> विवरण पहले से भरी हुई रिपोर्ट खोलता है।'
+start_apk: या GitHub से APK
+step_by_step: 'चरण-दर-चरण: <a href="/guide/spotify-to-youtube-music">Spotify से YouTube Music</a> · <a href="/guide/apple-music-to-spotify">Apple Music से Spotify</a> · <a href="/guide/spotify-to-tidal">Spotify से TIDAL</a> · <a href="/guide/spotify-to-apple-music">Spotify से Apple Music</a> · <a href="/guide/youtube-music-to-spotify">YouTube Music से Spotify</a> · <a href="/guide/deezer-to-spotify">Deezer से Spotify</a> · <a href="/guide/amazon-music-to-spotify">Amazon Music से Spotify</a> · <a href="/guide/spotify-to-navidrome-jellyfin">Spotify से Navidrome, Jellyfin या Plex</a> · <a href="/guide/export-playlist-csv">प्लेलिस्ट को CSV या M3U में</a> · <a href="/guide/shazam">प्लेलिस्ट में आपके Shazam</a>। इतालवी में: <a href="/guide/trasferire-playlist">प्लेलिस्ट ट्रांसफ़र करें</a>।'
+no_phone: 'पास में Android फ़ोन नहीं है? Windows या Linux पर <a href="#docker">Trackhop Desktop आज़माएँ</a>, या Docker वर्ज़न इस्तेमाल करें।'
+play_bridge: 'Google Play या AppGallery वाला वर्ज़न इस्तेमाल कर रहे हैं? <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest"><strong>Trackhop Bridge डाउनलोड करें</strong></a>, यह प्लगइन YouTube Music, Amazon Music और बिना डेवलपर कुंजियों के Spotify व Apple Music जोड़ता है (अनौपचारिक वेब इंटरफ़ेस: पहले इसके नोट्स पढ़ें)।'
+thanks_title: धन्यवाद
+thanks_how: 'Trackhop को मुफ़्त रखने वाले लोगों का धन्यवाद। अपना नाम यहाँ चाहते हैं? <a href="https://ko-fi.com/xlollx" target="_blank" rel="noopener">Ko-fi</a> (कार्ड या PayPal) या <a href="https://github.com/sponsors/xlollx" target="_blank" rel="noopener">GitHub Sponsors</a>।'
+renamed: '<strong>Songport अब Trackhop है।</strong> वही ऐप, वही कोड, वही अपडेट: सिर्फ़ नाम बदला है, क्योंकि "SongPort" नाम की एक असंबंधित सेवा भी इसी क्षेत्र में काम करती है। आपका इंस्टॉल किया हुआ ऐप सामान्य रूप से अपडेट होता रहेगा और अपना सारा डेटा रखेगा, और पुराने लिंक भी काम करते रहेंगे।'
+public_links: सार्वजनिक लिंक
+radio_shazam: इंटरनेट रेडियो · Shazam
+charts: चार्ट
+press_title: Trackhop के बारे में चर्चा
+press_intro: Trackhop का ज़िक्र करने वाले वीडियो और लेख। आपने भी कोई बनाया है? GitHub पर किसी issue में मुझे बताएँ।
+social_title: 'Trackhop को फ़ॉलो करें'
+social_note: 'नए वर्ज़न, टिप्स और आगे क्या आने वाला है, अंग्रेज़ी में।'
+instagram_alt: 'Instagram पर Trackhop को फ़ॉलो करें'
+say_title: 'लोग क्या कहते हैं'
+say_intro: 'Trackhop के बारे में वीडियो और पोस्ट के नीचे आए कमेंट, और समर्थकों के संदेश। नाम और तस्वीरें छिपाई गई हैं।'
+say_alt: 'Trackhop इस्तेमाल करने वाले लोगों के कमेंट: "Track Hop बिल्कुल शानदार है", "मेरे साथ होने वाली सबसे अच्छी घटना", "सबसे बेहतरीन खोजों में से एक", और दो समर्थकों के संदेश जिनमें अपने आप सिंक, Obtainium अपडेट और इसकी सुरक्षा की प्रशंसा की गई है, साथ ही X पर पोस्ट जिनमें इसे "कई प्लेटफ़ॉर्म इस्तेमाल करने वाले संगीत प्रेमियों के लिए गेम चेंजर" कहा गया है'
+gallery_title: "एक नज़र देखें"
+other_stores: "अन्य स्टोर"

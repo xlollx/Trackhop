@@ -1,0 +1,153 @@
+# The home page's text in English: every other language has a file like this one with the same keys
+# (_data/home/<lang>.yml), read by _includes/home.html. %DL% stands for the Desktop downloads'
+# address and %V% for its version: both are set once, in _includes/home.html.
+title: Trackhop
+description: Синхронізуйте плейлисти між Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer та власним музичним сервером. На телефоні — без облікового запису й сервера.
+h1: "Ваші плейлисти —<br>скрізь."
+lead: Trackhop синхронізує плейлисти між музичними сервісами вручну або за розкладом.
+sub: "Безкоштовно та з відкритим кодом. Без облікового запису, сервера й підписки: усе працює на вашому телефоні."
+tabs_label: Де встановити Trackhop
+tab_phone: Android
+tab_computer: Комп’ютер
+tab_server: Власний сервер
+tab_cloud: 'Хмара'
+play_alt: "Отримати в Google Play"
+play_note: 'Уже доступно'
+appgallery_alt: "Завантажити з Huawei AppGallery"
+appgallery_note: "Сервіси Google не потрібні"
+store_bridge: '<b>Google Play чи AppGallery?</b> Додайте Trackhop Bridge для YouTube Music, Amazon Music та інших сервісів'
+fdroid_alt: Завантажити з F-Droid
+fdroid_note: Збірка з вихідного коду · нові версії з затримкою в кілька днів
+obtainium_alt: Завантажити через Obtainium
+obtainium_note: Кожен реліз одразу, автоматичні оновлення
+github_alt: Завантажити APK з GitHub
+github_note: Найновіший APK для встановлення вручну
+phone_more: 'Android 8.0 або новіша · <a href="/guide/versions">Яка версія мені потрібна?</a>'
+windows_alt: Завантажити для Windows
+msstore_alt: 'Отримати в Microsoft Store'
+msstore_note: 'Автоматичні оновлення · лише офіційні конектори'
+windows_note: 'Інсталятор з усім необхідним · <a href="/guide/desktop#package-managers-and-stores">Scoop, Chocolatey</a>'
+mac_alt: Завантажити для macOS (Apple silicon)
+mac_note: 'Apple silicon · <a href="%DL%/Trackhop-Desktop-v%V%-macos-x64.dmg">для Intel</a> · <a href="/guide/desktop#package-managers-and-stores">Homebrew</a>'
+linux_alt: Завантажити для Linux
+linux_note: '.deb · або <a href="https://snapcraft.io/trackhop">Snap</a> · <a href="%DL%/Trackhop-Desktop-v%V%-linux.flatpak">Flatpak</a>'
+computer_more: 'На Mac один раз дозвольте запуск у Системних параметрах › Конфіденційність і безпека › Усе одно відкрити (<a href="/guide/desktop#macos">чому</a>) · <a href="#docker">Усі завантаження</a>'
+docker_alt: Запустити в Docker
+docker_note: 'ghcr.io або <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> · <a href="/guide/playlist-sync-nas">на NAS</a>'
+azure_title: "Працює у вашій власній підписці Azure (близько $5 на місяць)"
+azure_alt: Розгорнути в Azure
+azure_note: 'Власна підписка, близько &#36;5 на місяць · <a href="/guide/docker#on-azure">докладніше</a>'
+server_more: 'Вебінтерфейс, синхронізація за розкладом, API · <a href="/guide/docker#several-people-on-one-server">Окремий обліковий запис</a> для кожного члена родини'
+umbrel_alt: 'Отримати в Umbrel'
+umbrel_note: 'Наш застосунок у магазині umbrelOS'
+caprover_alt: 'Отримати в CapRover'
+caprover_note: 'У каталозі One-Click Apps'
+dokploy_alt: 'Отримати в Dokploy'
+dokploy_note: 'У його шаблонах'
+render_alt: 'Розгорнути в Render'
+render_note: 'Оплата через ваш обліковий запис Render'
+railway_alt: 'Розгорнути в Railway'
+railway_note: 'Оплата через ваш обліковий запис Railway'
+cloud_more: 'Без домашнього сервера: Trackhop працює онлайн у вашому власному обліковому записі, з HTTPS-адресою та синхронізацією за розкладом'
+virustotal: Кожен файл для завантаження перевірено на VirusTotal
+downloads: "{n} завантажень"
+demo_alt: "Огляд Trackhop: синхронізації, нова синхронізація, облікові записи, вкладка Discover, трек, яким поділилися, картки сумісності та обкладинок, треки, які не відтворюються, налаштування"
+what_title: Що робить Trackhop
+what_intro: Виберіть джерело й призначення та вкажіть, як часто. Trackhop знаходить кожен трек в іншому сервісі, показує майбутні зміни й підтримує обидві сторони синхронними.
+card1_title: З будь-якого сервісу в будь-який
+card1: "Плейлисти, улюблені пісні, збережені альбоми та виконавці, на яких ви підписані. Або вставте посилання на будь-який публічний плейлист. Нове в 2.0: спільний плейлист для друзів, кожен із яких користується своїм сервісом. Нове в 2.1: кілька спільних плейлистів за одним запрошенням."
+card2_title: За розкладом
+card2: "Щогодини, кожні 6 годин, щодня або щотижня. Лише додавання або також синхронізація видалень, зі збереженням порядку треків у джерелі. Двостороння синхронізація теж доступна, включно з видаленнями."
+card3_title: Жодних здогадок
+card3: "Попередній перегляд перед кожною синхронізацією. Треки, яких не знайдено, потрапляють на перевірку: один раз виберіть правильний, і Trackhop запам’ятає ваш вибір."
+card4_title: Ваші облікові записи залишаються вашими
+card4: Ви входите на власній сторінці кожного сервісу. Токени доступу зашифровані на телефоні й ніколи не залишають його.
+card5_title: Ваш власний музичний сервер
+card5: "Navidrome та інші сервери Subsonic, Jellyfin, Emby, Plex, Lyrion і Mopidy поруч зі стримінговими сервісами, зі списком пісень, яких вашому серверу ще бракує. Файли теж: CSV, M3U, XML, JSON. <a href='https://www.navidrome.org/apps/'>Trackhop є в каталозі застосунків Navidrome.</a>"
+card6_title: Інструменти для плейлистів
+card6: "Резервні копії, видалення дублікатів, об’єднання, розділення й сортування, а також генератор плейлистів, що працює з вашим власним ключем ШІ. Нове в 2.0: нові релізи, концерти, сетлисти та платівки виконавців із ваших плейлистів. Нове в 2.1: єдиний список пісень, які потрібно виправити, для кожної синхронізації, та одночасне редагування кількох синхронізацій."
+one_title: "Навіть із одним сервісом"
+one_intro: "Другий сервіс не потрібен. Якщо ви користуєтеся лише Spotify, Apple Music, YouTube Music або будь-яким іншим, Trackhop все одно піклується про ваші плейлисти."
+one1_title: "Зберігайте Discover Weekly"
+one1: "Discover Weekly, Release Radar або ваш daylist щотижня копіюються в один із ваших плейлистів до того, як зміняться."
+one1_href: "/guide/save-discover-weekly"
+one2_title: "Автоматичні резервні копії"
+one2: "Кожен плейлист і ваші улюблені пісні зберігаються у файли з датою, щодня або щотижня, у вибрану вами теку."
+one2_href: "/guide/backup-spotify-playlists"
+one3_title: "Видаляйте дублікати"
+one3: "Пісні, що трапляються двічі, навіть з різних альбомів, можна знайти й видалити за один раз. Перша копія залишається."
+one3_href: "/guide/remove-duplicates-spotify"
+one4_title: "Виправляйте недоступні пісні"
+one4: "Треки, які більше не відтворюються, замінюються на робочу версію в тому самому місці. З функцією «Скасувати»."
+one4_href: "/guide/fix-greyed-out-songs"
+one5_title: "Ваш Wrapped у будь-який час"
+one5: "Топ виконавців, десятиліття й ваш музичний вік на картці для сторіз — коли завгодно, з історією."
+one5_href: "/guide/wrapped-anytime"
+one6_title: "Shazam, радіо, чарти"
+one6: "Треки, які ви розпізнали через Shazam, пісні, що звучать на радіо, музика з TikTok або Top 100 будь-якої країни — одразу в плейлист."
+one6_href: "/guide/shazam"
+one_more: "Як це працює"
+shots_alt: Синхронізації з їхніми показниками, нова синхронізація, вкладка Discover, трек, яким поділилися й який додається до плейлиста, сумісність двох плейлистів, треки, які не відтворюються, та їхні заміни
+works_title: Працює з
+works_intro: "Сервіси з позначкою preview працюють і використовують документований API кожного сервісу, але їх поки що менше перевірено в реальних умовах: будемо вдячні за відгуки."
+group_streaming: Стримінгові сервіси
+group_server: Ваш власний сервер
+group_sources: Джерела та файли
+read_only: лише читання
+pasted_text: Вставлений текст
+why_title: Чому не онлайн-сервіс перенесення?
+why_intro: 'Soundiiz, TuneMyMusic і FreeYourMusic добре підходять для одноразового перенесення. Trackhop створений для того, щоб плейлисти залишалися синхронізованими з часом, і вам не доводилося довіряти свої облікові записи комусь іншому. Порівняння: <a href="/guide/soundiiz-alternative">Trackhop і Soundiiz</a>, <a href="/guide/tunemymusic-alternative">Trackhop і TuneMyMusic</a>.'
+why_them: Онлайн-сервіси перенесення
+why_rows:
+  - [Де він працює, На вашому телефоні, На їхніх серверах]
+  - [Хто зберігає ваші дані для входу, "Лише ваш телефон, у зашифрованому вигляді", Сервіс]
+  - ["Обліковий запис, підписка", Немає, "Обліковий запис; обмеження в безкоштовному плані"]
+  - ["Синхронізація за розкладом, дзеркальне відображення видалень", "Так", Переважно в платних планах]
+  - [Особисті сервери, "Так", Рідко]
+  - [Вихідний код, "Відкритий, AGPL-3.0-only", Закритий]
+also_title: Також на комп’ютері або NAS
+also_intro: "Хочете спробувати без телефона або щоб синхронізації виконувалися на комп’ютері, який постійно увімкнено? Той самий рушій працює на комп’ютері та сервері, а підключати сервіси й створювати синхронізації можна через вебсторінку."
+desktop_intro: '<strong>Trackhop Desktop</strong> для Windows, macOS і Linux: встановлюється як будь-яка програма, без Docker або Java, без прав адміністратора. Він згортається в область біля годинника й виконує синхронізації за розкладом, поки комп’ютер увімкнено. Версія %V% (<a href="https://github.com/xlollx/Trackhop/releases/tag/server-v%V%">що в ній</a>).'
+dl_windows: Інсталятор Windows
+dl_windows_zip: Windows, без встановлення (.zip)
+dl_mac_arm: macOS, Apple silicon
+dl_mac_intel: macOS, Intel
+dl_linux_deb: Linux (.deb)
+dl_linux_tar: Linux (.tar.gz)
+dl_linux_flatpak: Linux (Flatpak)
+package_manager: "Або через менеджер пакетів:"
+pm_store: Windows, із Microsoft Store
+pm_scoop: Windows, через Scoop
+pm_brew: macOS, через Homebrew
+desktop_links: '<a href="/guide/desktop">Як встановити</a> · <a href="https://github.com/xlollx/Trackhop/releases?q=server-v&amp;expanded=true">Усі версії</a> · <a href="https://apps.microsoft.com/detail/9PFX74Q2XN9P">Microsoft Store</a> · Для <a href="/guide/playlist-sync-windows">Windows</a>, <a href="/guide/playlist-sync-mac">Mac</a>, <a href="/guide/playlist-sync-linux">Linux</a>'
+docker_intro: "<strong>Docker</strong> для домашнього сервера, NAS або Raspberry Pi:"
+docker_password: choose-one
+docker_after: 'Потім відкрийте <code>http://127.0.0.1:8080</code>. Щоб оновити, завантажте образ і знову запустіть контейнер: ваші синхронізації залишаться в тому. Налаштування, Docker Compose і доступні там функції: <a href="/guide/docker"><strong>посібник з Docker</strong></a>. Також на <a href="https://hub.docker.com/r/xlollx/trackhop">Docker Hub</a> як <code>xlollx/trackhop</code>. На <a href="/guide/playlist-sync-nas">NAS (Synology, Unraid, TrueNAS)</a> або <a href="/guide/self-hosted-playlist-sync">поруч із Navidrome, Jellyfin чи Plex</a>. Для всієї родини — <a href="/guide/docker#several-people-on-one-server">окремий обліковий запис для кожного</a>: кожен входить і має власні сервіси та синхронізації.'
+azure_before: "<strong>На Azure</strong>, без домашнього сервера:"
+azure_after: 'створює Trackhop у вашій власній підписці Azure (Container Apps, HTTPS, дані в Azure Files). Оплата стягується з вашої підписки: близько &#36;5 на місяць у більшості регіонів, коли сервіс простоює між синхронізаціями, і приблизно до &#36;15, якщо він зайнятий весь час (оцінка на основі прейскурантних цін Azure для Container Apps після щомісячного безкоштовного ліміту; сховище коштує кілька центів). <a href="/guide/docker#on-azure">Докладніше</a>.'
+both_have: "Обидва мають інтерфейс застосунку, перевірку треків, яких не знайдено, файлові плейлисти в усіх форматах та інструменти застосунку: експорт, повні резервні копії (також за розкладом), дублікати, треки, які не відтворюються, плейлисти зі ШІ та вашу статистику."
+data_title: Як Trackhop використовує ваші дані
+data1: "Trackhop підключається до вибраних вами музичних сервісів (Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, особистих серверів) через власну сторінку входу кожного сервісу. Він читає ваші плейлисти та їхні треки, а коли ви запускаєте синхронізацію або плануєте її, створює плейлисти та додає чи видаляє треки у вашому власному обліковому записі. Для YouTube Music через API Google це означає використання YouTube Data API з дозволом <code>youtube</code>, лише для ваших плейлистів і лише на вашому пристрої."
+data2: 'Токени доступу зберігаються в зашифрованому вигляді на телефоні й ніколи не надсилаються розробнику Trackhop або будь-якій третій стороні. Trackhop не має власного сервера. Докладніше в <a href="/privacy-policy">політиці конфіденційності</a>.'
+start_title: Початок роботи
+start_intro: 'Android 8.0 або новіша, з інтерфейсом англійською, італійською, французькою, німецькою, іспанською, португальською, польською, російською, турецькою, китайською, японською та корейською. Не знаєте, яку збірку вибрати? Сторінка <a href="/guide/versions">Який Trackhop?</a> допоможе їх порівняти. <a href="/guide/">Посібник</a> пояснює першу синхронізацію та поширені помилки; якщо щось працює не так, як описано, <em>Журнал → Повідомити на GitHub</em> відкриє звіт із уже заповненими відомостями.'
+start_apk: або APK з GitHub
+step_by_step: 'Крок за кроком: <a href="/guide/spotify-to-youtube-music">Зі Spotify до YouTube Music</a> · <a href="/guide/apple-music-to-spotify">З Apple Music до Spotify</a> · <a href="/guide/spotify-to-tidal">Зі Spotify до TIDAL</a> · <a href="/guide/spotify-to-apple-music">Зі Spotify до Apple Music</a> · <a href="/guide/youtube-music-to-spotify">З YouTube Music до Spotify</a> · <a href="/guide/deezer-to-spotify">З Deezer до Spotify</a> · <a href="/guide/amazon-music-to-spotify">З Amazon Music до Spotify</a> · <a href="/guide/spotify-to-navidrome-jellyfin">Зі Spotify до Navidrome, Jellyfin або Plex</a> · <a href="/guide/export-playlist-csv">плейлист у CSV або M3U</a> · <a href="/guide/shazam">треки з Shazam у плейлист</a>. Італійською: <a href="/guide/trasferire-playlist">перенесення плейлистів</a>.'
+no_phone: 'Немає під рукою телефона Android? <a href="#docker">Спробуйте Trackhop Desktop</a> на Windows або Linux чи версію Docker.'
+play_bridge: 'Користуєтеся версією з Google Play або AppGallery? <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest"><strong>Завантажте Trackhop Bridge</strong></a> — плагін, який додає YouTube Music, Amazon Music, а також Spotify й Apple Music без ключів розробника (неофіційні вебінтерфейси: спочатку прочитайте його примітки).'
+thanks_title: Дякуємо
+thanks_how: 'людям, які допомагають Trackhop залишатися безкоштовним. Хочете побачити тут своє ім’я? <a href="https://ko-fi.com/xlollx" target="_blank" rel="noopener">Ko-fi</a> (картка або PayPal) або <a href="https://github.com/sponsors/xlollx" target="_blank" rel="noopener">GitHub Sponsors</a>.'
+renamed: '<strong>Songport тепер Trackhop.</strong> Той самий застосунок, той самий код, ті самі оновлення: змінилася лише назва, оскільки непов’язаний із нами сервіс під назвою "SongPort" працює в тій самій сфері. Встановлений застосунок оновлюється як зазвичай і зберігає всі дані, а старі посилання продовжують працювати.'
+public_links: публічні посилання
+radio_shazam: Інтернет-радіо · Shazam
+charts: Чарти
+press_title: Про Trackhop говорять
+press_intro: Відео та статті, у яких згадується Trackhop. Створили щось таке? Повідомте мені в issue на GitHub.
+social_title: 'Слідкуйте за Trackhop'
+social_note: 'Нові версії, поради та майбутні нововведення — англійською.'
+instagram_alt: 'Слідкуйте за Trackhop в Instagram'
+say_title: 'Що кажуть користувачі'
+say_intro: 'Коментарі під відео й дописами про Trackhop, а також повідомлення від тих, хто підтримує проєкт. Імена та зображення приховано.'
+say_alt: 'Коментарі людей, які користуються Trackhop: "Track Hop — просто скарб", "найкраще, що будь-коли зі мною траплялося", "одне з найкращих відкриттів", а також два повідомлення від тих, хто підтримує проєкт, із похвалою автоматичній синхронізації, оновленням Obtainium і безпеці, та дописи в X, де його називають "проривом для любителів музики, які користуються кількома платформами"'
+gallery_title: "Погляньте"
+other_stores: "Інші магазини"
