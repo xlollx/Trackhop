@@ -26,6 +26,14 @@ start:
   vi: /guide/bat-dau
   uk: /guide/pochatok-roboty
   th: /guide/roem-ton
+  fr: /guide/premiers-pas
+  de: /guide/erste-schritte
+  pl: /guide/pierwsze-kroki
+  ru: /guide/nachalo-raboty
+  tr: /guide/baslarken
+  ja: /guide/getting-started-ja
+  ko: /guide/getting-started-ko
+  zh: /guide/getting-started-zh
 home:
   en: /
   it: /it/
@@ -168,6 +176,9 @@ soundiiz:
   vi: /guide/thay-the-soundiiz
   uk: /guide/alternatyva-soundiiz
   th: /guide/thang-lueak-soundiiz
+  ja: /guide/soundiiz-alternative-ja
+  ko: /guide/soundiiz-alternative-ko
+  zh: /guide/soundiiz-alternative-zh
 spotify-ytm:
   en: /guide/spotify-to-youtube-music
   it: /guide/trasferire-playlist-spotify-youtube-music
@@ -199,6 +210,11 @@ tunemymusic:
   vi: /guide/thay-the-tunemymusic
   uk: /guide/alternatyva-tunemymusic
   th: /guide/thang-lueak-tunemymusic
+  it: /guide/alternativa-tunemymusic
+  tr: /guide/tunemymusic-alternatifi
+  ja: /guide/tunemymusic-alternative-ja
+  ko: /guide/tunemymusic-alternative-ko
+  zh: /guide/tunemymusic-alternative-zh
 spotify-apple:
   en: /guide/spotify-to-apple-music
   it: /guide/trasferire-playlist-spotify-apple-music
@@ -214,6 +230,9 @@ spotify-apple:
   vi: /guide/chuyen-spotify-sang-apple-music
   uk: /guide/perenesennya-spotify-v-apple-music
   th: /guide/yai-spotify-pai-apple-music
+  ja: /guide/spotify-apple-music-ja
+  ko: /guide/spotify-apple-music-ko
+  zh: /guide/spotify-apple-music-zh
 apple-spotify:
   en: /guide/apple-music-to-spotify
   es: /guide/pasar-apple-music-a-spotify
@@ -228,6 +247,10 @@ apple-spotify:
   vi: /guide/chuyen-apple-music-sang-spotify
   uk: /guide/perenesennya-apple-music-v-spotify
   th: /guide/yai-apple-music-pai-spotify
+  it: /guide/trasferire-playlist-apple-music-spotify
+  ja: /guide/apple-music-spotify-ja
+  ko: /guide/apple-music-spotify-ko
+  zh: /guide/apple-music-spotify-zh
 ytm-spotify:
   en: /guide/youtube-music-to-spotify
   es: /guide/pasar-youtube-music-a-spotify
@@ -241,6 +264,11 @@ ytm-spotify:
   vi: /guide/chuyen-youtube-music-sang-spotify
   uk: /guide/perenesennya-youtube-music-v-spotify
   th: /guide/yai-youtube-music-pai-spotify
+  it: /guide/trasferire-playlist-youtube-music-spotify
+  tr: /guide/youtube-music-spotify-aktarma
+  ja: /guide/youtube-music-spotify-ja
+  ko: /guide/youtube-music-spotify-ko
+  zh: /guide/youtube-music-spotify-zh
 deezer-spotify:
   en: /guide/deezer-to-spotify
   es: /guide/pasar-deezer-a-spotify
@@ -254,6 +282,11 @@ deezer-spotify:
   vi: /guide/chuyen-deezer-sang-spotify
   uk: /guide/perenesennya-deezer-v-spotify
   th: /guide/yai-deezer-pai-spotify
+  it: /guide/trasferire-playlist-deezer-spotify
+  tr: /guide/deezer-spotify-aktarma
+  ja: /guide/deezer-spotify-ja
+  ko: /guide/deezer-spotify-ko
+  zh: /guide/deezer-spotify-zh
 jiosaavn:
   en: /guide/jiosaavn
   hi: /guide/jiosaavn-hindi

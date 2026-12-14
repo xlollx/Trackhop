@@ -1,0 +1,34 @@
+---
+title: Deezer のプレイリストを Spotify に移す
+description: Deezer のプレイリストとお気に入りの曲を無料で Spotify に移し、同期を維持できます。オープンソースで、Android、Windows、macOS、Linux、Docker に対応しています。
+lang: ja
+i18n: deezer-spotify
+---
+
+# Deezer のプレイリストを Spotify に移す
+
+Trackhop は Deezer のプレイリストとお気に入りの曲を Spotify にコピーし、必要に応じて**同期を維持**できます。
+無料のオープンソースで、Trackhop アカウントも曲数制限もありません。
+
+## 必要なもの
+
+- Android 8.0 以降で動作する [Trackhop](https://github.com/xlollx/Trackhop/releases/latest)（[F-Droid](https://f-droid.org/packages/com.xlollx.songport/) からも入手可能）、または [Trackhop Desktop](desktop) / [Docker サーバー](docker)。
+- Deezer アカウントと Spotify アカウント（無料または Premium）。
+
+## 手順
+
+1. **Deezer を接続**（*アカウント → コネクタを追加 → Deezer*）し、Deezer のページでサインインします。Trackhop には独自の Deezer アプリがないため、Deezer の公式サインインは新規ユーザーには提供されません（詳しくはアプリ内の*Deezer がないのはなぜ？*で説明しています）。こちらの接続方法は、GitHub、F-Droid、Desktop、Docker の各バージョンで利用できます。
+2. **Spotify を接続**。
+3. *同期 → 新しい同期* で、同期元に *Deezer* とプレイリスト（または*お気に入りの曲*。お気に入りに追加した曲）、同期先に *Spotify* と*新しいプレイリストを作成*を選びます。複数のプレイリストを一度に転送するには、*ツール → 複数のプレイリストを転送*を使います。
+4. **プレビュー**を確認して実行し、選択が必要な曲は**確認**画面で対応します。
+
+## 知っておくと便利なこと
+
+- Deezer の Family プランでは、目的のプレイリストがあるプロフィールを選びます。サインイン後にアプリが選択を求めます。あとから変更するには、*アカウント → ⋮ → Deezer のプロフィール*を使います。
+- Deezer の公式 API を使う場合（既にアプリ ID を持っている人のみ。Trackhop には独自のものがなく、Deezer は新規作成も受け付けていません）、プレイリストには ISRC コードが含まれないため、曲名、アーティスト、アルバム、長さで曲を照合します。かんたんな方法によるサインインでは ISRC も読み取ります。一致に確信が持てない曲は確認画面に送られ、推測で追加されることはありません。
+- 公開されている Deezer のプレイリストなら、リンクだけで同期できます。Deezer へのサインインは不要です。
+- 同じ方法で、YouTube Music、Apple Music、TIDAL、Amazon Music、Navidrome、Jellyfin、Plex へも転送できます。
+
+[はじめに](getting-started) · [トラブルシューティング](troubleshooting) · [すべてのガイド](./)
+
+{% include related-transfers.html %}

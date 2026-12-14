@@ -1,0 +1,39 @@
+---
+title: Spotify のプレイリストを Apple Music に移す
+description: オープンソースの Android アプリで、Spotify のプレイリストとお気に入りの曲を無料で Apple Music に移し、同期を維持できます。アカウント不要、制限なし、Mac も必要ありません。
+lang: ja
+i18n: spotify-apple
+---
+
+# Spotify のプレイリストを Apple Music に移す
+
+Apple Music に乗り換える場合も、Spotify と併用する場合も、Trackhop は Spotify のプレイリストとお気に入りの曲を
+Apple Music にコピーし、必要ならその後も**同期を維持**できます。Android スマートフォンで使える無料のオープンソースアプリで、
+Trackhop アカウントも曲数制限もありません。
+
+## 必要なもの
+
+- Android 8.0 以降で動作する [Trackhop](https://github.com/xlollx/Trackhop/releases/latest)（[F-Droid](https://f-droid.org/packages/com.xlollx.songport/) からも入手可能）。
+- Apple Music のサブスクリプションと、Spotify アカウント（無料または Premium）。
+
+## 手順
+
+1. **Spotify を接続**（*アカウント → コネクタを追加 → Spotify*）。
+2. **Apple Music を接続**：アプリ内に表示される Apple のページで、Apple ID を使ってサインインします。
+3. **1 つずつ転送：** *同期 → 新しい同期* で、同期元に *Spotify* とプレイリスト（または*お気に入りの曲*）、
+   同期先に *Apple Music* と*新しいプレイリストを作成*を選びます。**まとめて転送：** *ツール → 複数のプレイリストを転送*。
+4. **プレビューを確認**して実行し、判断が必要な曲は**確認**画面で対応してください。
+
+## 知っておくと便利なこと
+
+- Apple Music 側に ISRC コードがある場合は、まずそのコードで同じ録音を照合し、次に曲名、アーティスト、長さで照合します。
+  推測で曲が追加されることはなく、見つからなかった曲は候補とともに確認画面に残ります。
+- Apple ID でサインインした場合、Apple Music への同期では、Spotify のプレイリストから削除された曲も Apple Music 側から削除されます。
+  デベロッパートークンの場合は削除できません。Apple の API では、アプリからプレイリストへの曲の追加はできても削除はできないため、
+  同期では新しい曲を追加するだけで、Spotify 側から曲が削除されると、その旨がレポートに記載されます。
+- Apple Music への接続はスマートフォンからのみ行えます。[Trackhop Desktop](desktop) と [Docker](docker) では
+  サインインできません。
+
+[はじめに](getting-started) · [Apple Music から Spotify へ](apple-music-to-spotify) · [すべてのガイド](./)
+
+{% include related-transfers.html %}
