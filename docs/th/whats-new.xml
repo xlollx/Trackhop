@@ -1,0 +1,7 @@
+---
+layout: null
+sitemap: false
+permalink: /th/whats-new.xml
+lang: th
+---
+{% include whats-new-feed.xml %}

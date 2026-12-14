@@ -1,0 +1,102 @@
+# The texts of /compare, /duplicates and /button, one file per language (same keys in each).
+# "title" and "description" go into the pages' front matter (scripts/site_pages.py writes the pages).
+# "js" is handed to the page's script as it is; {name} and {n} are filled in there.
+kicker: Trackhop · Công cụ
+choose: Chọn một tệp
+noscript: Công cụ này chạy trong trình duyệt của bạn và cần JavaScript. Dù thế nào cũng không có gì được gửi đi bất cứ đâu.
+get: Tải Trackhop
+priv: "Chỉ đọc ngay trên trang này: không có gì được tải lên"
+formats: CSV, M3U, XSPF, JSPF, danh sách phát Apple Music hoặc iTunes, danh sách thuần văn bản và nhiều định dạng khác
+compare:
+  title: "So sánh hai danh sách phát: bài hát nào bị thiếu ở đâu"
+  description: "Kéo thả hai tệp danh sách phát (CSV, M3U, XSPF, JSPF, iTunes XML) để xem những bài hát chỉ có ở một danh sách và những bài có trong cả hai. Chạy trong trình duyệt của bạn: không có gì được tải lên. Miễn phí, không cần tài khoản."
+  h1: So sánh hai danh sách phát
+  lead: Chỉ cần hai tệp danh sách phát là biết mỗi danh sách còn thiếu bài gì. Tiện dụng sau khi chuyển danh sách phát, hoặc khi muốn xem hai danh sách phát có chung những bài hát nào.
+  a: Danh sách phát A
+  b: Danh sách phát B
+  drop: Thả tệp vào đây hoặc chọn một tệp
+  cta: Bạn có muốn bổ sung các bài hát còn thiếu và giữ cho hai danh sách phát luôn đồng bộ?
+  how_h: Cách khớp các bài hát
+  how: "Theo ISRC, mã định danh của bản ghi, khi cả hai tệp đều có mã này; nếu không thì theo tên bài hát và nghệ sĩ, không phân biệt chữ hoa chữ thường, dấu ký tự và các chi tiết như \"feat.\" hay \"Remastered\", nhưng thời lượng phải khớp nhau. Phiên bản trực tiếp, phiên bản acoustic hoặc bản phối lại được tính là một bài hát khác, giống như trong ứng dụng Trackhop."
+  stays_h: Điều gì xảy ra với các tệp của bạn
+  stays: "Trình duyệt của bạn đọc chúng ngay trên trang này. Các tệp không được gửi tới Trackhop hay bất kỳ ai khác; trang này không dùng tài khoản, cookie hay số liệu thống kê về người truy cập."
+  guide: 'Danh sách phát của bạn nằm trên một dịch vụ chứ không phải trong tệp? <a href="/convert">Convert</a> đọc được bản xuất từ hầu hết các dịch vụ, và <a href="/guide/export-playlist-csv">ứng dụng có thể xuất bất kỳ danh sách phát nào</a>.'
+duplicates:
+  title: "Tìm và xóa các bài hát trùng lặp trong tệp danh sách phát"
+  description: "Thả tệp danh sách phát vào đây (CSV, M3U, XSPF, JSPF, iTunes XML): các bài hát xuất hiện nhiều hơn một lần sẽ được nhóm lại, bạn chọn bản sao muốn giữ lại và nhận về tệp đã được dọn sạch. Xử lý trong trình duyệt của bạn, miễn phí, không cần tài khoản."
+  h1: Tìm và xóa bài hát trùng lặp
+  lead: Thả tệp danh sách phát vào đây. Các bài hát xuất hiện nhiều hơn một lần sẽ được nhóm lại; bạn chọn bản sao muốn giữ lại và nhận về tệp đã được dọn sạch.
+  drop: Thả tệp danh sách phát vào đây hoặc chọn tệp
+  cta: Danh sách phát của bạn ở trên Spotify, YouTube Music, TIDAL hay Deezer? Ứng dụng giúp bạn xóa các bài hát trùng lặp ngay trên dịch vụ đó.
+  what_h: Những trường hợp được tính là trùng lặp
+  what:
+    - "<strong>Cùng một bản ghi</strong>: cùng ISRC, ngay cả khi một bản sao thuộc album còn bản kia thuộc đĩa đơn hoặc album tổng hợp."
+    - "<strong>Cùng tên bài hát và cùng nghệ sĩ</strong>, bất kể chữ hoa chữ thường, dấu ký tự, \"feat.\" hay \"Remastered\", miễn thời lượng khớp nhau."
+    - "Không bao giờ coi <strong>một phiên bản khác</strong> là bản trùng lặp: bản trực tiếp, bản acoustic hoặc bản phối lại vẫn được giữ như một bài hát riêng."
+  stays_h: Điều gì xảy ra với tệp của bạn
+  stays: "Trình duyệt của bạn đọc tệp ngay trên trang này và tạo tệp đã dọn sạch tại đó. Trong mỗi nhóm, bản sao đầu tiên được giữ lại trừ khi bạn chọn bản khác, còn thứ tự danh sách phát không thay đổi. Không có gì được gửi tới Trackhop hay bất kỳ ai khác."
+  guide: 'Từng bước trong ứng dụng, ngay trên dịch vụ: <a href="/guide/remove-duplicates-spotify">Xóa bài hát trùng lặp</a> · <a href="/guide/merge-playlists-remove-duplicates">Gộp danh sách phát và xóa bài hát trùng lặp</a>.'
+button:
+  title: "Nút \"Nghe trên bất kỳ dịch vụ nào\" cho trang web hoặc blog của bạn"
+  description: "Dán liên kết của bài hát hoặc album để tạo nút đặt trên blog, bản tin hoặc trang web của bạn: người đọc có thể mở bài hát trên dịch vụ mình đang dùng. HTML thuần túy, không dùng script, không theo dõi. Miễn phí."
+  h1: Nút "Nghe trên bất kỳ dịch vụ nào"
+  lead: Dành cho blog, bản tin hoặc trang web của bạn. Người đọc có thể mở bài hát trên dịch vụ mình đang dùng, bất kể đó là dịch vụ nào.
+  label: Dán liên kết bài hát hoặc album (Spotify, Apple Music hoặc Deezer)
+  go: Tạo nút
+  style: Kiểu dáng
+  styles:
+    dark: Tối
+    light: Sáng
+    violet: Tím
+  brand: "Nhận diện"
+  brands:
+    name: "Logo và tên"
+    logo: "Chỉ logo (thu gọn)"
+  text: Chữ trên nút
+  default_text: Nghe trên bất kỳ dịch vụ nào
+  preview: Xem trước
+  code: Mã để dán
+  copy: Sao chép mã
+  copy_link: Chỉ sao chép liên kết
+  how_h: Nút này hoạt động thế nào
+  how: 'Khi nhấp vào nút, <a href="/link">Một liên kết cho mọi dịch vụ</a> sẽ mở ra cùng bài hát của bạn: người đọc chọn Spotify, Apple Music, YouTube Music, Deezer, TIDAL, Amazon Music hoặc dịch vụ khác, rồi bài hát sẽ mở tại đó.'
+  stays_h: Không theo dõi
+  stays: "Nút chỉ là HTML thuần túy: không có tập lệnh, hình ảnh hay phông chữ nào từ Trackhop, cũng không có cookie. Không có gì được gửi đến Trackhop cho đến khi người đọc nhấp vào nút; lúc đó chỉ liên kết của bài hát được gửi đi để tra cứu. Trackhop không lưu số lượt nhấp."
+js:
+  lang: vi
+  reading: "Đang đọc {name}… {pct}%"
+  cancel: Hủy
+  choose: Chọn một tệp
+  err_incomplete: "{name} bị thiếu phần cuối: quá trình tải xuống hoặc sao chép đã bị gián đoạn. Hãy lấy lại tệp rồi thả vào đây thêm một lần nữa."
+  err_unreadable: "Không thể đọc {name}: tệp bị hỏng hoặc không thuộc loại tệp mà trang này hỗ trợ."
+  err_empty: "Không tìm thấy bài hát nào trong {name}."
+  err_unsupported: "Trình duyệt này không thể mở tệp. Hãy sử dụng trình duyệt hiện đại."
+  err_toobig: "Tệp quá lớn."
+  songs_n: ["{n} bài hát", "{n} bài hát"]
+  another: Chọn tệp khác
+  download: Tải xuống
+  as: dưới dạng
+  outputs:
+    csv: CSV
+    m3u8: M3U8
+    xspf: XSPF
+    jspf: JSPF
+    text: Văn bản
+  compare:
+    only_a: Chỉ trong A
+    only_b: Chỉ trong B
+    both: Trong cả hai
+    nothing: Không có bài hát nào.
+    same: "Hai danh sách phát có cùng các bài hát."
+    both_note: "Hiển thị như trong danh sách phát A."
+  duplicates:
+    none: "Không có bài hát trùng lặp trong {name}: mỗi bài hát chỉ xuất hiện một lần."
+    found: ["{n} bài hát xuất hiện nhiều hơn một lần.", "{n} bài hát xuất hiện nhiều hơn một lần."]
+    keep: Giữ bản này
+    why_isrc: cùng bản ghi (ISRC)
+    why_same: cùng tên bài hát và cùng nghệ sĩ
+    download: Tải xuống bản đã loại bỏ trùng lặp
+    position: "Số {n}"
+  button:
+    err_link: "Đây không phải liên kết bài hát hoặc album từ Spotify, Apple Music hoặc Deezer. Mở bài hát trong ứng dụng hoặc trên web, chọn Chia sẻ › Sao chép liên kết rồi dán vào đây."
+    copied: Đã sao chép

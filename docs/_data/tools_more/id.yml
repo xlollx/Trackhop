@@ -1,0 +1,102 @@
+# The texts of /compare, /duplicates and /button, one file per language (same keys in each).
+# "title" and "description" go into the pages' front matter (scripts/site_pages.py writes the pages).
+# "js" is handed to the page's script as it is; {name} and {n} are filled in there.
+kicker: Trackhop · Alat
+choose: Pilih file
+noscript: Alat ini berjalan di browser Anda dan memerlukan JavaScript. Dengan atau tanpa JavaScript, tidak ada yang dikirim ke mana pun.
+get: Dapatkan Trackhop
+priv: "Dibaca hanya di halaman ini: tidak ada yang diunggah"
+formats: CSV, M3U, XSPF, JSPF, playlist Apple Music atau iTunes, daftar teks biasa, dan lainnya
+compare:
+  title: "Bandingkan dua playlist: apa saja yang tidak ada di masing-masing playlist"
+  description: "Letakkan dua file playlist (CSV, M3U, XSPF, JSPF, XML iTunes) dan lihat lagu mana yang hanya ada di salah satunya, serta mana yang ada di keduanya. Di browser Anda: tidak ada yang diunggah. Gratis, tanpa akun."
+  h1: Bandingkan dua playlist
+  lead: Masukkan dua file playlist, lalu lihat apa saja yang tidak ada di masing-masingnya. Praktis setelah memindahkan playlist, atau untuk melihat lagu yang sama di dua playlist.
+  a: Playlist A
+  b: Playlist B
+  drop: Letakkan file di sini, atau pilih file
+  cta: Ingin lagu yang belum ada ditambahkan untuk Anda, dan kedua playlist tetap sinkron?
+  how_h: Cara lagu dicocokkan
+  how: "Berdasarkan ISRC, kode rekaman, jika kedua file memilikinya; jika tidak, berdasarkan judul dan artis, tanpa memedulikan huruf besar-kecil, tanda aksen, \"feat.\", atau \"Remastered\", dengan durasi yang sesuai. Versi live, akustik, atau remix dianggap sebagai lagu yang berbeda, seperti di aplikasi Trackhop."
+  stays_h: Apa yang terjadi pada file Anda
+  stays: "Browser Anda membacanya di halaman ini. File tersebut tidak dikirim ke Trackhop atau siapa pun; tidak ada akun, cookie, maupun statistik tentang siapa yang menggunakan halaman ini."
+  guide: 'Playlist Anda ada di layanan, bukan dalam file? <a href="/convert">Konversi</a> membaca hasil ekspor dari sebagian besar layanan, dan <a href="/guide/export-playlist-csv">aplikasi dapat mengekspor playlist apa pun</a>.'
+duplicates:
+  title: "Temukan dan hapus duplikat dalam file playlist"
+  description: "Letakkan file playlist (CSV, M3U, XSPF, JSPF, XML iTunes): lagu yang muncul dua kali akan dikelompokkan, Anda memilih salinan yang dipertahankan, lalu mendapatkan kembali file yang sudah bersih. Di browser Anda, gratis, tanpa akun."
+  h1: Temukan dan hapus duplikat
+  lead: Letakkan file playlist. Lagu yang muncul lebih dari sekali akan dikelompokkan, Anda memilih salinan yang dipertahankan, lalu mendapatkan kembali file yang sudah bersih.
+  drop: Letakkan file playlist di sini, atau pilih file
+  cta: Playlist Anda ada di Spotify, YouTube Music, TIDAL, atau Deezer? Aplikasi Trackhop membersihkannya langsung di sana.
+  what_h: Yang dianggap duplikat
+  what:
+    - "<strong>Rekaman yang sama</strong>: ISRC yang sama, meskipun satu salinan berasal dari album dan salinan lainnya dari single atau kompilasi."
+    - "<strong>Judul dan artis yang sama</strong>, tanpa memedulikan huruf besar-kecil, tanda aksen, \"feat.\", atau \"Remastered\", dengan durasi yang sesuai."
+    - "Duplikat tidak pernah berarti <strong>versi lain</strong>: rekaman live, akustik, atau remix tetap menjadi lagu tersendiri."
+  stays_h: Apa yang terjadi pada file Anda
+  stays: "Browser Anda membacanya di halaman ini dan membuat file yang sudah bersih di sana. Di setiap grup, salinan pertama dipertahankan kecuali Anda memilih salinan lain, dan urutan playlist tidak berubah. Tidak ada yang dikirim ke Trackhop atau siapa pun."
+  guide: 'Langkah demi langkah di aplikasi, langsung pada layanannya: <a href="/guide/remove-duplicates-spotify">Hapus lagu duplikat</a> · <a href="/guide/merge-playlists-remove-duplicates">Gabungkan playlist, hapus duplikat</a>.'
+button:
+  title: "Tombol \"Dengarkan di layanan apa pun\" untuk situs atau blog Anda"
+  description: "Tempelkan tautan lagu atau album untuk mendapatkan tombol yang bisa dipasang di blog, newsletter, atau situs Anda: pembaca membuka lagu di layanan yang mereka gunakan. HTML biasa, tanpa skrip, tanpa pelacakan. Gratis."
+  h1: Tombol "Dengarkan di layanan apa pun"
+  lead: Untuk blog, newsletter, atau situs Anda. Pembaca membuka lagu di layanan yang mereka gunakan, apa pun layanannya.
+  label: Tempelkan tautan lagu atau album (Spotify, Apple Music, atau Deezer)
+  go: Buat tombol
+  style: Gaya
+  styles:
+    dark: Gelap
+    light: Terang
+    violet: Ungu
+  brand: "Tampilan"
+  brands:
+    name: "Logo dan nama"
+    logo: "Logo saja (ringkas)"
+  text: Teks pada tombol
+  default_text: Dengarkan di layanan apa pun
+  preview: Pratinjau
+  code: Kode untuk ditempelkan
+  copy: Salin kode
+  copy_link: Salin tautannya saja
+  how_h: Apa yang dilakukan tombol ini
+  how: 'Satu klik akan membuka <a href="/link">Satu tautan untuk semua layanan</a> untuk lagu Anda: pembaca memilih Spotify, Apple Music, YouTube Music, Deezer, TIDAL, Amazon Music, atau layanan lain, lalu lagu terbuka di sana.'
+  stays_h: Tanpa pelacakan
+  stays: "Tombol ini berupa HTML biasa: tidak ada skrip, gambar, atau font dari Trackhop, maupun cookie. Tidak ada yang dikirim ke Trackhop sampai pembaca mengekliknya, dan saat itu hanya tautan lagu yang dikirim untuk dicari. Trackhop tidak menyimpan hitungan klik."
+js:
+  lang: id
+  reading: "Membaca {name}… {pct}%"
+  cancel: Batal
+  choose: Pilih file
+  err_incomplete: "{name} berakhir sebelum seharusnya: proses pengunduhan atau penyalinan terpotong. Dapatkan kembali file tersebut, lalu letakkan di sini lagi."
+  err_unreadable: "{name} tidak dapat dibaca: file rusak, atau jenis filenya tidak dikenali oleh halaman ini."
+  err_empty: "Tidak ada lagu yang ditemukan di {name}."
+  err_unsupported: "Browser ini tidak dapat membuka file tersebut. Gunakan browser terbaru."
+  err_toobig: "Ukuran file terlalu besar."
+  songs_n: ["{n} lagu", "{n} lagu"]
+  another: Pilih file lain
+  download: Unduh
+  as: sebagai
+  outputs:
+    csv: CSV
+    m3u8: M3U8
+    xspf: XSPF
+    jspf: JSPF
+    text: Teks
+  compare:
+    only_a: Hanya di A
+    only_b: Hanya di B
+    both: Di keduanya
+    nothing: Tidak ada apa-apa di sini.
+    same: "Kedua playlist memiliki lagu yang sama."
+    both_note: "Ditampilkan sebagaimana adanya di playlist A."
+  duplicates:
+    none: "Tidak ada duplikat di {name}: setiap lagu hanya muncul satu kali."
+    found: ["{n} lagu muncul lebih dari sekali.", "{n} lagu muncul lebih dari sekali."]
+    keep: Pertahankan yang ini
+    why_isrc: rekaman yang sama (ISRC)
+    why_same: judul dan artis yang sama
+    download: Unduh tanpa duplikat
+    position: "No. {n}"
+  button:
+    err_link: "Itu bukan tautan lagu atau album dari Spotify, Apple Music, atau Deezer. Buka lagu di aplikasi atau di web, gunakan Bagikan › Salin tautan, lalu tempelkan di sini."
+    copied: Disalin

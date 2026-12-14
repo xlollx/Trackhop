@@ -60,3 +60,28 @@ zh:
   text: '添加 <b>Trackhop Bridge</b>：YouTube Music、Amazon Music、SoundCloud、LiveOne、Anghami，无需开发者密钥的 Spotify、Apple Music 和 Deezer，TikTok 视频里的歌曲等。'
   note: 'GitHub 版和 F-Droid 版已全部内置。'
   which: '我用的是哪个 Trackhop？'
+id:
+  title: "Menginstal Trackhop dari Google Play atau AppGallery?"
+  text: "Tambahkan <b>Trackhop Bridge</b>: YouTube Music, Amazon Music, SoundCloud, LiveOne, Anghami, Spotify, Apple Music dan Deezer tanpa kunci developer, lagu dari video TikTok, dan lainnya."
+  note: "Semua fitur itu sudah tersedia di versi GitHub dan F-Droid."
+  which: "Trackhop mana yang saya gunakan?"
+hi:
+  title: "क्या आपने Trackhop को Google Play या AppGallery से इंस्टॉल किया है?"
+  text: "<b>Trackhop Bridge</b> जोड़ें: YouTube Music, Amazon Music, SoundCloud, LiveOne, Anghami, Spotify, Apple Music और Deezer बिना डेवलपर कुंजियों के इस्तेमाल करें, TikTok वीडियो से गाने पाएँ और भी बहुत कुछ करें।"
+  note: "GitHub और F-Droid वर्शन में यह सब पहले से मौजूद है।"
+  which: "मेरे पास Trackhop का कौन-सा वर्शन है?"
+vi:
+  title: "Bạn đã cài Trackhop từ Google Play hoặc AppGallery?"
+  text: "Thêm <b>Trackhop Bridge</b> để dùng YouTube Music, Amazon Music, SoundCloud, LiveOne, Anghami, Spotify, Apple Music và Deezer mà không cần khóa dành cho nhà phát triển, lấy bài hát từ video TikTok và nhiều tính năng khác."
+  note: "Các phiên bản GitHub và F-Droid đã có sẵn tất cả những tính năng này."
+  which: "Tôi đang dùng phiên bản Trackhop nào?"
+uk:
+  title: "Встановили Trackhop із Google Play або AppGallery?"
+  text: "Додайте <b>Trackhop Bridge</b>: YouTube Music, Amazon Music, SoundCloud, LiveOne, Anghami, Spotify, Apple Music і Deezer без ключів розробника, пісні з відео TikTok та багато іншого."
+  note: "У версіях GitHub і F-Droid усе це вже є."
+  which: "Яка в мене версія Trackhop?"
+th:
+  title: "ติดตั้ง Trackhop จาก Google Play หรือ AppGallery แล้วใช่ไหม"
+  text: "เพิ่ม <b>Trackhop Bridge</b> เพื่อใช้ YouTube Music, Amazon Music, SoundCloud, LiveOne, Anghami, Spotify, Apple Music และ Deezer โดยไม่ต้องใช้คีย์สำหรับนักพัฒนา พร้อมดึงเพลงจากวิดีโอ TikTok และฟีเจอร์อื่น ๆ"
+  note: "เวอร์ชัน GitHub และ F-Droid มีทั้งหมดนี้อยู่แล้ว"
+  which: "ฉันใช้ Trackhop เวอร์ชันไหน"
