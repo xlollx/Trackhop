@@ -1,0 +1,24 @@
+Đồng bộ và chuyển danh sách phát giữa các dịch vụ âm nhạc. Chuyển danh sách phát từ Spotify sang YouTube Music, từ Apple Music sang Spotify và ngược lại, rồi duy trì đồng bộ sau đó mà không cần tạo lại thủ công.
+
+- Chọn một danh sách phát nguồn và một danh sách phát đích, hoặc để ứng dụng tạo danh sách đích với cùng tên
+- Chạy đồng bộ bất cứ khi nào bạn muốn, hoặc lên lịch: hằng giờ, mỗi 6 giờ, hằng ngày hoặc hằng tuần vào ngày bạn chọn
+- Chỉ thêm nội dung, đồng bộ cả thao tác xóa, hoặc đồng bộ hai chiều giữa hai danh sách phát; giữ thứ tự của danh sách nguồn khi dịch vụ cho phép
+- Dùng bài hát đã thích, album đã lưu, nghệ sĩ đã theo dõi và podcast làm nguồn
+- Hỗ trợ nhiều tài khoản trên cùng một dịch vụ, mỗi tài khoản đăng nhập riêng
+- Dán liên kết của danh sách phát công khai hoặc chia sẻ danh sách đó từ một ứng dụng khác, rồi đồng bộ vào thư viện của bạn
+- Xem trước mỗi lần đồng bộ: biết nội dung sẽ được thêm hoặc xóa, rồi xác nhận
+- Với những bài hát không tìm thấy, bạn có thể tìm trên dịch vụ đích và chọn đúng bài; ứng dụng sẽ ghi nhớ lựa chọn của bạn
+- Trình tạo danh sách phát: mô tả danh sách phát, AI của riêng bạn (OpenAI, Anthropic, Google Gemini, một máy chủ tương thích bất kỳ hoặc AI chạy trên thiết bị ở các điện thoại được hỗ trợ) đề xuất bài hát, còn ứng dụng kiểm tra xem các bài đó có tồn tại không trước khi tạo bất kỳ nội dung nào; mở rộng danh sách phát hiện có theo cách tương tự
+- Quản lý danh sách phát: đổi tên, xóa, chuyển công khai hoặc riêng tư, xóa bài hát theo tiêu đề, nghệ sĩ hoặc album, xóa các bài trùng lặp
+- Tệp: nhập và xuất CSV, M3U, Apple Music/iTunes XML và JSON; bản sao lưu có ghi ngày của mọi danh sách phát, cả vào thư mục do bạn chọn
+- Thẻ đồng bộ với màu sắc và phong cách của bạn, tiện ích trên màn hình chính và lối tắt
+- Kiểm tra kết nối của từng tài khoản và xem tổng kết từng lần đồng bộ
+
+Hoạt động với Spotify, Apple Music, YouTube Music, TIDAL, máy chủ cá nhân Navidrome/Subsonic, Jellyfin và Plex, Last.fm và ListenBrainz, cùng các tệp. Một số trình kết nối được đánh dấu là bản xem trước trong ứng dụng: chúng hoạt động được, nhưng chưa được sử dụng nhiều bằng các trình kết nối khác.
+
+Miễn phí, không gói thuê bao, không mua hàng trong ứng dụng, không quảng cáo.
+Không cần tạo tài khoản và không có máy chủ nào của chúng tôi: mọi thứ đều ở trên điện thoại của bạn, mã truy cập được mã hóa bằng Android Keystore và không bao giờ đi qua bất kỳ bên nào khác. Bạn đăng nhập trên trang của chính từng dịch vụ; với Spotify, YouTube Music và TIDAL, bạn tạo một khóa miễn phí dưới tên của mình trong khoảng hai phút và ứng dụng sẽ hướng dẫn bạn thực hiện.
+
+Các lần đồng bộ theo lịch chạy trên điện thoại của bạn, không cần máy chủ: nếu điện thoại tắt hoặc chế độ tiết kiệm pin chặn ứng dụng, chúng sẽ tiếp tục ngay khi có thể.
+
+Trackhop không liên kết với Spotify, Apple, Google/YouTube, TIDAL hoặc Deezer. Tên các dịch vụ là thương hiệu của chủ sở hữu tương ứng và chỉ được sử dụng để thể hiện khả năng tương thích.

@@ -1,0 +1,24 @@
+Sinkronisasi dan transfer playlist antar layanan musik. Pindahkan playlist dari Spotify ke YouTube Music, dari Apple Music ke Spotify dan sebaliknya, lalu jaga agar tetap tersinkronisasi, tanpa menyusunnya ulang secara manual.
+
+- Pilih playlist sumber dan playlist tujuan, atau biarkan aplikasi membuatnya dengan nama yang sama
+- Jalankan sinkronisasi kapan pun Anda mau, atau jadwalkan: setiap jam, setiap 6 jam, setiap hari, atau setiap minggu pada hari yang Anda pilih
+- Hanya penambahan, cerminkan juga penghapusan, atau sinkronisasi dua arah antara dua playlist; pertahankan urutan sumber jika layanan memungkinkan
+- Lagu yang disukai, album yang disimpan, artis yang diikuti, dan podcast sebagai sumber
+- Lebih dari satu akun pada layanan yang sama, masing-masing dengan proses masuk sendiri
+- Tempel tautan playlist publik, atau bagikan dari aplikasi lain, lalu sinkronkan ke koleksi Anda
+- Pratinjau sebelum setiap sinkronisasi: lihat apa yang akan ditambahkan atau dihapus, lalu konfirmasi
+- Anda dapat memperbaiki lagu yang tidak ditemukan: cari di layanan tujuan, pilih yang tepat, dan aplikasi akan mengingatnya
+- Generator playlist: deskripsikan playlist, lalu AI Anda sendiri (OpenAI, Anthropic, Google Gemini, server kompatibel apa pun, atau AI di perangkat pada ponsel yang didukung) akan mengusulkan lagu dan aplikasi akan memeriksa bahwa lagu tersebut tersedia sebelum membuat apa pun; perluas playlist yang sudah ada dengan cara yang sama
+- Kelola playlist Anda: ganti nama, hapus, jadikan publik atau pribadi, hapus lagu berdasarkan judul, artis, atau album, serta hapus duplikat
+- File: impor dan ekspor CSV, M3U, Apple Music/iTunes XML, dan JSON; pencadangan bertanggal untuk setiap playlist, juga ke folder pilihan Anda
+- Kartu sinkronisasi dengan warna dan gaya Anda, widget layar utama, dan pintasan
+- Uji koneksi untuk setiap akun, dan tinjauan untuk setiap sinkronisasi
+
+Berfungsi dengan Spotify, Apple Music, YouTube Music, TIDAL, server pribadi Navidrome/Subsonic, Jellyfin, dan Plex, Last.fm dan ListenBrainz, serta file. Beberapa konektor ditandai sebagai pratinjau di aplikasi: konektor tersebut berfungsi, tetapi penggunaannya belum sebanyak konektor lainnya.
+
+Gratis, tanpa langganan, tanpa pembelian dalam aplikasi, tanpa iklan.
+Tanpa akun yang perlu dibuat dan tanpa server dari kami: semuanya tetap di ponsel Anda, token akses dienkripsi dengan Android Keystore dan tidak pernah melewati pihak lain. Anda masuk melalui halaman masing-masing layanan; untuk Spotify, YouTube Music, dan TIDAL, Anda membuat kunci gratis atas nama Anda sendiri dalam waktu sekitar dua menit, dan aplikasi akan memandu Anda.
+
+Sinkronisasi terjadwal berjalan di ponsel Anda, tanpa server: jika ponsel mati atau penghemat baterai memblokir aplikasi, sinkronisasi akan dilanjutkan pada kesempatan pertama.
+
+Trackhop tidak berafiliasi dengan Spotify, Apple, Google/YouTube, TIDAL, atau Deezer. Nama layanan merupakan merek dagang dari pemiliknya masing-masing dan hanya digunakan untuk menunjukkan kompatibilitas.
