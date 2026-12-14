@@ -1,6 +1,7 @@
 ---
 title: JioSaavn playlists to Spotify, YouTube Music, Apple Music or any service
 description: Move a public JioSaavn playlist, album or song to Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL or your own server with Trackhop, from its link, with no JioSaavn account. Free and open source.
+i18n: jiosaavn
 ---
 
 # JioSaavn: public playlists as a source
