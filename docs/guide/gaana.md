@@ -1,6 +1,7 @@
 ---
 title: Gaana playlists to Spotify, YouTube Music, Apple Music or any service
 description: Move your Gaana playlists and favourite songs to Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL or your own server with Trackhop, and keep them in sync. Quick sign-in on Gaana's own page, or a public playlist link with no account. Free and open source.
+i18n: gaana
 ---
 
 # Gaana: your playlists, and public playlists as a source
