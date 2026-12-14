@@ -84,10 +84,17 @@ object SessionTransfer {
         return certs.any { it.uppercase() in allowed }
     }
 
-    /** The SHA-256 of [pkg]'s current signing certificates; null when they cannot be read. */
+    /**
+     * The SHA-256 of [pkg]'s signing certificates; null when they cannot be read. After a key rotation
+     * (Google Play's key upgrade) the earlier certificates Android has proof of count too: an install
+     * signed with the new key is still the same app.
+     */
     private fun signers(pm: PackageManager, pkg: String): Set<String>? = runCatching {
         val sigs = if (Build.VERSION.SDK_INT >= 28) {
-            pm.getPackageInfo(pkg, PackageManager.GET_SIGNING_CERTIFICATES).signingInfo?.apkContentsSigners
+            val info = pm.getPackageInfo(pkg, PackageManager.GET_SIGNING_CERTIFICATES).signingInfo
+            if (info == null) null
+            else if (info.hasMultipleSigners()) info.apkContentsSigners
+            else info.signingCertificateHistory
         } else {
             @Suppress("DEPRECATION")
             pm.getPackageInfo(pkg, PackageManager.GET_SIGNATURES).signatures
