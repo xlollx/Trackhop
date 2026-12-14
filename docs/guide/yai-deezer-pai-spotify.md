@@ -1,0 +1,39 @@
+---
+title: ย้ายเพลย์ลิสต์ Deezer ไป Spotify
+description: ย้ายเพลย์ลิสต์และเพลงโปรดจาก Deezer ไป Spotify ฟรี พร้อมซิงค์ให้ตรงกันอยู่เสมอ โอเพนซอร์ส ใช้ได้บน Android, Windows, macOS, Linux และ Docker
+lang: th
+i18n: deezer-spotify
+---
+
+# ย้ายเพลย์ลิสต์ Deezer ไป Spotify
+
+Trackhop คัดลอกเพลย์ลิสต์และเพลงโปรดของคุณจาก Deezer ไปยัง Spotify และยัง **ซิงค์ให้ตรงกันอยู่เสมอ** ได้
+ใช้ฟรีและเป็นโอเพนซอร์ส ไม่ต้องมีบัญชี Trackhop และไม่จำกัดจำนวนเพลง
+
+## สิ่งที่ต้องเตรียม
+
+- [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) บน Android 8.0 หรือใหม่กว่า (มีให้ดาวน์โหลดทาง
+  [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) ด้วย) หรือ [Trackhop Desktop](desktop) /
+  [เซิร์ฟเวอร์ Docker](docker)
+- บัญชี Deezer และบัญชี Spotify ของคุณ (แบบฟรีหรือ Premium)
+
+## ขั้นตอนทีละขั้น
+
+1. **Connect Deezer** (*Accounts → Add connector → Deezer*) แล้วลงชื่อเข้าใช้ในหน้าของ Deezer เนื่องจาก Trackhop ไม่มีแอป Deezer ของตัวเอง จึงไม่มีตัวเลือกลงชื่อเข้าใช้ Deezer แบบทางการสำหรับผู้ใช้ใหม่ (ดูคำอธิบายได้ที่ *Why is there no Deezer?* ในแอป) ส่วนวิธีลงชื่อเข้าใช้นี้มีในเวอร์ชัน GitHub, F-Droid, Desktop และ Docker
+2. **Connect Spotify**
+3. *Syncs → New sync*: เลือก *Deezer* เป็นต้นทางและเลือกเพลย์ลิสต์ (หรือ *Liked songs* ซึ่งเป็นเพลงโปรดของคุณ) จากนั้นเลือก *Spotify* เป็นปลายทางและเลือก
+   *create a new playlist* หากต้องการย้ายหลายเพลย์ลิสต์พร้อมกัน ให้ใช้ *Tools → Transfer many playlists*
+4. กด **Preview** แล้วเริ่มซิงค์ จากนั้นตรวจสอบ **review** สำหรับเพลงที่ต้องเลือกด้วยตัวเอง
+
+## ข้อควรรู้
+
+- หากใช้ Deezer Family ให้เลือกโปรไฟล์ที่มีเพลย์ลิสต์ที่คุณต้องการ (แอปจะถามหลังจากลงชื่อเข้าใช้ และภายหลังเปลี่ยนได้ที่
+  *Accounts → ⋮ → Deezer profile*)
+- เมื่อใช้ API อย่างเป็นทางการของ Deezer (เฉพาะผู้ที่มี app id อยู่แล้วเท่านั้น เนื่องจาก Trackhop ไม่มี app id ของตัวเอง และ Deezer ไม่สร้าง app id ใหม่อีกแล้ว) เพลย์ลิสต์จะไม่มีรหัส ISRC แนบมาด้วย ระบบจึงจับคู่เพลงจากชื่อเพลง ศิลปิน อัลบั้ม และความยาว ส่วนการลงชื่อเข้าใช้แบบรวดเร็วจะอ่าน ISRC ได้ด้วย รายการที่จับคู่ได้ไม่แน่นอนจะถูกส่งไปตรวจสอบ โดยระบบจะไม่เดาแล้วเพิ่มเพลงให้เอง
+- ซิงค์เพลย์ลิสต์ Deezer แบบสาธารณะได้ด้วยลิงก์เพียงอย่างเดียว โดยไม่ต้องลงชื่อเข้าใช้ Deezer
+- วิธีเดียวกันนี้ใช้ย้ายไปยัง YouTube Music, Apple Music, TIDAL, Amazon Music, Navidrome, Jellyfin และ
+  Plex ได้เช่นกัน
+
+[เริ่มต้นใช้งาน](getting-started) · [การแก้ไขปัญหา](troubleshooting) · [หน้าคู่มือทั้งหมด](./)
+
+{% include related-transfers.html %}
