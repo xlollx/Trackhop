@@ -1,0 +1,40 @@
+---
+title: ย้ายเพลย์ลิสต์ YouTube Music ไปยัง Spotify
+description: คัดลอกเพลย์ลิสต์และเพลงที่ถูกใจจาก YouTube Music ไปยัง Spotify ฟรี พร้อมซิงก์ให้ตรงกันอยู่เสมอ โอเพนซอร์ส ใช้งานได้บน Android, Windows, macOS, Linux และ Docker โดยไม่ต้องมีบัญชี
+lang: th
+i18n: ytm-spotify
+---
+
+# ย้ายเพลย์ลิสต์ YouTube Music ไปยัง Spotify
+
+Trackhop ย้ายเพลย์ลิสต์และเพลงที่ถูกใจของคุณจาก YouTube Music ไปยัง Spotify และสามารถ **ซิงก์ให้ตรงกันอยู่เสมอ**
+ได้ในภายหลัง ทั้งแบบด้วยตนเองหรือตามกำหนดเวลา ฟรีและโอเพนซอร์ส โดยไม่ต้องมีบัญชี Trackhop:
+ทุกอย่างทำงานบนโทรศัพท์หรือคอมพิวเตอร์ของคุณ
+
+## สิ่งที่คุณต้องมี
+
+- [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) สำหรับ Android 8.0 หรือใหม่กว่า (มีให้ดาวน์โหลดทาง
+  [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) ด้วย) หรือ [Trackhop Desktop](desktop) สำหรับ
+  Windows, macOS และ Linux หรือ [เซิร์ฟเวอร์ Docker](docker)
+- บัญชี Google ของคุณสำหรับ YouTube Music และบัญชี Spotify (ฟรีหรือ Premium)
+
+## ขั้นตอนทีละขั้น
+
+1. **เชื่อมต่อ YouTube Music** (*Accounts → Add connector → YouTube Music*): ลงชื่อเข้าใช้ในหน้าของ Google
+2. **เชื่อมต่อ Spotify**
+3. **หนึ่งเพลย์ลิสต์:** *Syncs → New sync* เลือกต้นทางเป็น *YouTube Music* และเพลย์ลิสต์ (หรือ *Liked songs*)
+   เลือกปลายทางเป็น *Spotify* และ *create a new playlist* **หลายเพลย์ลิสต์พร้อมกัน:** *Tools → Transfer many
+   playlists*
+4. ดู **Preview** แล้วเริ่มซิงก์ จากนั้นตรวจสอบ **review** เพื่อหารายการที่ Spotify ไม่มี
+
+## ข้อควรรู้
+
+- YouTube Music มีทั้งเพลงและวิดีโอปนกัน: ชื่อวิดีโอจะถูกอ่านเป็น "ศิลปิน - ชื่อเพลง" เพื่อค้นหา
+  เพลงดังกล่าวใน Spotify ส่วนรายการที่จับคู่ได้ไม่แน่ชัดจะถูกส่งไปที่ review แทนที่จะถูกเพิ่มเข้าไป
+- การซิงก์ตามกำหนดเวลาช่วยให้ Spotify ทันสมัยอยู่เสมอเมื่อเพลย์ลิสต์ YouTube Music มีเพลงเพิ่มขึ้น ส่วน **mirror removals**
+  จะซิงก์การลบเพลงด้วยเช่นกัน
+- ย้ายกลับทาง: [Spotify ไปยัง YouTube Music](spotify-to-youtube-music)
+
+[เริ่มต้นใช้งาน](getting-started) · [การแก้ไขปัญหา](troubleshooting) · [หน้าคู่มือทั้งหมด](./)
+
+{% include related-transfers.html %}

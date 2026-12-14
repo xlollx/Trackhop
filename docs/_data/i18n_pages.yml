@@ -11,6 +11,11 @@ transfer:
   ja: /guide/playlist-transfer-ja
   ko: /guide/playlist-transfer-ko
   zh: /guide/playlist-transfer-zh
+  id: /guide/sinkron-playlist-gratis
+  hi: /guide/muft-playlist-sync
+  vi: /guide/dong-bo-playlist-mien-phi
+  uk: /guide/bezkoshtovna-synkhronizatsiya-pleylystiv
+  th: /guide/sing-playlist-fri
 start:
   en: /guide/getting-started
   it: /guide/iniziare
@@ -189,6 +194,11 @@ tunemymusic:
   fr: /guide/alternative-gratuite-tunemymusic
   de: /guide/tunemymusic-alternative-kostenlos
   pl: /guide/darmowa-alternatywa-tunemymusic
+  id: /guide/alternatif-tunemymusic
+  hi: /guide/tunemymusic-vikalp
+  vi: /guide/thay-the-tunemymusic
+  uk: /guide/alternatyva-tunemymusic
+  th: /guide/thang-lueak-tunemymusic
 spotify-apple:
   en: /guide/spotify-to-apple-music
   it: /guide/trasferire-playlist-spotify-apple-music
@@ -199,6 +209,11 @@ spotify-apple:
   de: /guide/spotify-zu-apple-music
   pl: /guide/przenies-spotify-do-apple-music
   tr: /guide/spotify-apple-music-aktarma
+  id: /guide/pindah-spotify-ke-apple-music
+  hi: /guide/spotify-se-apple-music
+  vi: /guide/chuyen-spotify-sang-apple-music
+  uk: /guide/perenesennya-spotify-v-apple-music
+  th: /guide/yai-spotify-pai-apple-music
 apple-spotify:
   en: /guide/apple-music-to-spotify
   es: /guide/pasar-apple-music-a-spotify
@@ -208,6 +223,11 @@ apple-spotify:
   de: /guide/apple-music-zu-spotify
   pl: /guide/przenies-apple-music-do-spotify
   tr: /guide/apple-music-spotify-aktarma
+  id: /guide/pindah-apple-music-ke-spotify
+  hi: /guide/apple-music-se-spotify
+  vi: /guide/chuyen-apple-music-sang-spotify
+  uk: /guide/perenesennya-apple-music-v-spotify
+  th: /guide/yai-apple-music-pai-spotify
 ytm-spotify:
   en: /guide/youtube-music-to-spotify
   es: /guide/pasar-youtube-music-a-spotify
@@ -216,6 +236,11 @@ ytm-spotify:
   fr: /guide/transferer-youtube-music-spotify
   de: /guide/youtube-music-zu-spotify
   pl: /guide/przenies-youtube-music-do-spotify
+  id: /guide/pindah-youtube-music-ke-spotify
+  hi: /guide/youtube-music-se-spotify
+  vi: /guide/chuyen-youtube-music-sang-spotify
+  uk: /guide/perenesennya-youtube-music-v-spotify
+  th: /guide/yai-youtube-music-pai-spotify
 deezer-spotify:
   en: /guide/deezer-to-spotify
   es: /guide/pasar-deezer-a-spotify
@@ -224,3 +249,8 @@ deezer-spotify:
   fr: /guide/transferer-deezer-spotify
   de: /guide/deezer-zu-spotify
   pl: /guide/przenies-deezer-do-spotify
+  id: /guide/pindah-deezer-ke-spotify
+  hi: /guide/deezer-se-spotify
+  vi: /guide/chuyen-deezer-sang-spotify
+  uk: /guide/perenesennya-deezer-v-spotify
+  th: /guide/yai-deezer-pai-spotify
