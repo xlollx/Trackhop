@@ -25,6 +25,7 @@ object PluginSigning {
         "21EADF268C72F85565961A6045BF4BE5ABAF256D680D1E0D808D93ED22D35032", // release upload key (GitHub, F-Droid; Trackhop Bridge releases)
         "410826F07FFC9270445AF76FFCAAC642BBE2C76E19328C83832693423E6BBCC5", // Google Play App Signing, first key
         "4BB9931BDC4B899F15DEA1F312D7B1BB4421C3932C6209452BEB229784F056F6", // Google Play App Signing, upgraded key (Android 13+ installs since the key upgrade)
+        "B1754FEB4EDE09C658D46BCED122B786900946A9600F8E7AEA2460467B28A8C6", // Google Play App Signing, post-quantum certificate of the upgraded key
         CI_DEBUG, // CI debug key (test builds)
         // AppGallery serves our APK as uploaded, signed with the release key above (if Huawei App Signing is
         // ever enabled, its certificate must be added here and in TrackhopSigning.kt).
