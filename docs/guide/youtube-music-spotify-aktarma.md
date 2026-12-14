@@ -1,0 +1,39 @@
+---
+title: YouTube Music çalma listelerini Spotify'a aktarma
+description: YouTube Music çalma listelerinizi ve beğenilen şarkılarınızı ücretsiz olarak Spotify'a kopyalayın ve senkronize tutun. Açık kaynaklıdır; Android, Windows, macOS, Linux ve Docker'da çalışır, hesap gerekmez.
+lang: tr
+i18n: ytm-spotify
+---
+
+# YouTube Music çalma listelerini Spotify'a aktarma
+
+Trackhop, YouTube Music çalma listelerinizi ve beğenilen şarkılarınızı Spotify'a taşır ve ardından elle veya
+zamanlanmış çalıştırmalarla **senkronize halde tutabilir**. Ücretsiz ve açık kaynaklıdır, Trackhop hesabı
+gerekmez: her şey telefonunuzda veya bilgisayarınızda çalışır.
+
+## Gerekenler
+
+- Android 8.0 veya daha yeni bir sürümde [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) (ayrıca
+  [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)), Windows, macOS ve Linux için [Trackhop Desktop](desktop) ya da [Docker sunucusu](docker).
+- YouTube Music için Google hesabınız ve bir Spotify hesabı (ücretsiz veya Premium).
+
+## Adım adım
+
+1. **YouTube Music'i bağlayın** (*Hesaplar → Bağlayıcı ekle → YouTube Music*): Google'ın sayfasında oturum açın.
+2. **Spotify'ı bağlayın**.
+3. **Tek çalma listesi:** *Senkronizasyonlar → Yeni senkronizasyon*; kaynak olarak *YouTube Music*'i ve
+   çalma listesini (veya *Beğenilen şarkılar*'ı), hedef olarak *Spotify*'ı ve *Yeni çalma listesi oluştur*
+   seçeneğini belirleyin. **Aynı anda birden fazlası:** *Araçlar → Birden çok çalma listesi aktar*.
+4. **Önizleme**'yi açın, senkronizasyonu çalıştırın ve Spotify'da bulunmayan parçalar için **İncele** ekranını kontrol edin.
+
+## Faydalı bilgiler
+
+- YouTube Music'te şarkılar ve videolar bir arada bulunur: videonun başlığı, şarkıyı Spotify'da bulmak için
+  "sanatçı - parça adı" biçiminde okunur; şüpheli eşleşmeler eklenmek yerine incelemeye gönderilir.
+- YouTube Music çalma listesi büyüdükçe zamanlanmış bir senkronizasyon Spotify'ı güncel tutar; **Kaldırmaları yansıt**
+  seçeneği silinen parçaları da kaldırır.
+- Ters yönde aktarma: [Spotify'dan YouTube Music'e](spotify-to-youtube-music).
+
+[Başlarken](getting-started) · [Sorun giderme](troubleshooting) · [Tüm rehber sayfaları](./)
+
+{% include related-transfers.html %}
