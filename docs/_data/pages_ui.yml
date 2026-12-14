@@ -133,6 +133,61 @@ services:
     cols: [服务, 读取, 写入, 删除, 如何连接, 版本]
     quick: '“快速登录”通过服务自己的网页播放器完成：它不是官方接口，所以在 GitHub 和 F-Droid 版应用、Desktop 和 Docker 中提供；Google Play 和 AppGallery 版应用则通过 <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a> 插件使用。“所有版本”指 Google Play、GitHub 和 F-Droid 版应用、Trackhop Desktop 和 Docker。'
     more: '<a href="/guide/versions">我需要哪个版本？</a>（英文） · <a href="https://github.com/xlollx/Trackhop#supported-services-and-their-limits">各服务的密钥和限制</a>（英文）'
+  id:
+    title: "Layanan musik yang didukung Trackhop: apa yang dapat dilakukan di setiap layanan"
+    description: "Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, Qobuz, SoundCloud, Navidrome, Jellyfin, Plex, dan lainnya: apa yang dibaca dan ditulis Trackhop di setiap layanan, cara menghubungkannya, serta versi yang menyediakannya."
+    kicker: "Trackhop · Layanan"
+    h1: "Semua layanan musik yang didukung Trackhop"
+    lead: "Yang dapat dilakukan Trackhop di setiap layanan, cara menghubungkannya, dan versi Trackhop yang menyediakannya."
+    legend: "<b>Baca</b> = gunakan sebagai sumber · <b>Tulis</b> = buat playlist dan tambahkan lagu · <b>Hapus</b> = ikuti penghapusan"
+    jump: "Langsung ke:"
+    cols: ["Layanan", "Baca", "Tulis", "Hapus", "Cara menghubungkan", "Di mana"]
+    quick: "\"Login cepat\" menggunakan pemutar web milik layanan itu sendiri: ini bukan antarmuka resmi, jadi fitur ini tersedia di aplikasi GitHub dan F-Droid, Desktop dan Docker, sedangkan untuk aplikasi Google Play dan AppGallery tersedia dalam plugin <a href=\"https://github.com/xlollx/Trackhop-Bridge/releases/latest\">Trackhop Bridge</a>. \"Semua versi\" berarti aplikasi Google Play, GitHub dan F-Droid, Trackhop Desktop dan Docker."
+    more: "<a href=\"/guide/versions\">Versi mana yang saya perlukan?</a> · <a href=\"https://github.com/xlollx/Trackhop#supported-services-and-their-limits\">Kunci dan batasan setiap layanan</a>"
+  hi:
+    title: "Trackhop के साथ काम करने वाली म्यूज़िक सेवाएँ: हर सेवा पर यह क्या कर सकता है"
+    description: "Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, Qobuz, SoundCloud, Navidrome, Jellyfin, Plex और भी कई सेवाएँ: Trackhop हर सेवा से क्या पढ़ता है और उसमें क्या लिखता है, उसे कैसे कनेक्ट करें, और यह सुविधा किन वर्शन में उपलब्ध है।"
+    kicker: "Trackhop · सेवाएँ"
+    h1: "Trackhop के साथ काम करने वाली सभी म्यूज़िक सेवाएँ"
+    lead: "Trackhop हर सेवा पर क्या कर सकता है, सेवा को कैसे कनेक्ट करें, और यह सुविधा Trackhop के किन वर्शन में उपलब्ध है।"
+    legend: "<b>पढ़ना</b> = इसे स्रोत के रूप में इस्तेमाल करना · <b>लिखना</b> = प्लेलिस्ट बनाना और गाने जोड़ना · <b>हटाना</b> = हटाने की जानकारी सिंक करना"
+    jump: "सीधे जाएँ:"
+    cols: ["सेवा", "पढ़ना", "लिखना", "हटाना", "कैसे कनेक्ट करें", "कहाँ"]
+    quick: "\"क्विक साइन-इन\" सेवा के अपने वेब प्लेयर के ज़रिए होता है: यह कोई आधिकारिक इंटरफ़ेस नहीं है, इसलिए यह सुविधा GitHub और F-Droid ऐप, Desktop और Docker में मिलती है। Google Play और AppGallery ऐप के लिए यह <a href=\"https://github.com/xlollx/Trackhop-Bridge/releases/latest\">Trackhop Bridge</a> प्लगइन में उपलब्ध है। \"सभी वर्शन\" का मतलब Google Play, GitHub और F-Droid ऐप, Trackhop Desktop और Docker है।"
+    more: "<a href=\"/guide/versions\">मुझे कौन-सा वर्शन चाहिए?</a> · <a href=\"https://github.com/xlollx/Trackhop#supported-services-and-their-limits\">हर सेवा की कुंजियाँ और सीमाएँ</a>"
+  vi:
+    title: "Các dịch vụ nhạc mà Trackhop hỗ trợ: khả năng trên từng dịch vụ"
+    description: "Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, Qobuz, SoundCloud, Navidrome, Jellyfin, Plex và nhiều dịch vụ khác: Trackhop đọc và ghi những gì trên từng dịch vụ, cách kết nối và phiên bản nào hỗ trợ."
+    kicker: "Trackhop · Dịch vụ"
+    h1: "Mọi dịch vụ nhạc mà Trackhop hỗ trợ"
+    lead: "Trackhop có thể làm gì trên từng dịch vụ, cách kết nối và những phiên bản Trackhop nào hỗ trợ."
+    legend: "<b>Đọc</b> = dùng làm nguồn · <b>Ghi</b> = tạo danh sách phát và thêm bài hát · <b>Xóa</b> = đồng bộ các thao tác xóa"
+    jump: "Chuyển đến:"
+    cols: ["Dịch vụ", "Đọc", "Ghi", "Xóa", "Cách kết nối", "Nơi sử dụng"]
+    quick: "\"Đăng nhập nhanh\" hoạt động thông qua trình phát web của chính dịch vụ: đây không phải giao diện chính thức, nên tính năng này có trong các ứng dụng GitHub và F-Droid, Desktop và Docker; còn với các ứng dụng Google Play và AppGallery, tính năng nằm trong plugin <a href=\"https://github.com/xlollx/Trackhop-Bridge/releases/latest\">Trackhop Bridge</a>. \"Tất cả phiên bản\" nghĩa là các ứng dụng Google Play, GitHub và F-Droid, Trackhop Desktop và Docker."
+    more: "<a href=\"/guide/versions\">Tôi cần phiên bản nào?</a> · <a href=\"https://github.com/xlollx/Trackhop#supported-services-and-their-limits\">Khóa và giới hạn của từng dịch vụ</a>"
+  uk:
+    title: "Музичні сервіси, з якими працює Trackhop: що він вміє робити в кожному"
+    description: "Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, Qobuz, SoundCloud, Navidrome, Jellyfin, Plex та інші: що Trackhop читає й записує в кожному сервісі, як його підключити та в яких версіях це доступно."
+    kicker: "Trackhop · Сервіси"
+    h1: "Усі музичні сервіси, з якими працює Trackhop"
+    lead: "Що Trackhop вміє робити в кожному сервісі, як його підключити та в яких версіях Trackhop це доступно."
+    legend: "<b>Читання</b> = використання як джерела · <b>Запис</b> = створення плейлістів і додавання пісень · <b>Видалення</b> = синхронізація видалень"
+    jump: "Перейти до:"
+    cols: ["Сервіс", "Читання", "Запис", "Видалення", "Як підключити", "Де доступно"]
+    quick: "\"Швидкий вхід\" працює через власний вебплеєр сервісу: це не офіційний інтерфейс, тому він доступний у застосунках GitHub і F-Droid, Desktop і Docker, а для застосунків Google Play і AppGallery — у плагіні <a href=\"https://github.com/xlollx/Trackhop-Bridge/releases/latest\">Trackhop Bridge</a>. \"Усі версії\" означає застосунки Google Play, GitHub і F-Droid, Trackhop Desktop і Docker."
+    more: "<a href=\"/guide/versions\">Яка версія мені потрібна?</a> · <a href=\"https://github.com/xlollx/Trackhop#supported-services-and-their-limits\">Ключі та обмеження кожного сервісу</a>"
+  th:
+    title: "บริการเพลงที่ Trackhop รองรับ: ทำอะไรได้บ้างในแต่ละบริการ"
+    description: "Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, Qobuz, SoundCloud, Navidrome, Jellyfin, Plex และบริการอื่น ๆ: Trackhop อ่านและเขียนข้อมูลอะไรได้บ้างในแต่ละบริการ วิธีเชื่อมต่อ และเวอร์ชันใดที่รองรับ"
+    kicker: "Trackhop · บริการ"
+    h1: "บริการเพลงทั้งหมดที่ Trackhop รองรับ"
+    lead: "Trackhop ทำอะไรได้บ้างในแต่ละบริการ วิธีเชื่อมต่อ และเวอร์ชันใดของ Trackhop ที่รองรับ"
+    legend: "<b>อ่าน</b> = ใช้เป็นแหล่งข้อมูล · <b>เขียน</b> = สร้างเพลย์ลิสต์และเพิ่มเพลง · <b>ลบ</b> = ลบเพลงตามต้นฉบับ"
+    jump: "ไปที่:"
+    cols: ["บริการ", "อ่าน", "เขียน", "ลบ", "วิธีเชื่อมต่อ", "ใช้ได้ที่ไหน"]
+    quick: "“เข้าสู่ระบบด่วน” จะทำงานผ่านเว็บเพลเยอร์ของบริการนั้นโดยตรง ซึ่งไม่ใช่อินเทอร์เฟซอย่างเป็นทางการ จึงมีให้ใช้ในแอป GitHub และ F-Droid, Desktop และ Docker ส่วนแอป Google Play และ AppGallery จะอยู่ในปลั๊กอิน <a href=\"https://github.com/xlollx/Trackhop-Bridge/releases/latest\">Trackhop Bridge</a> “ทุกเวอร์ชัน” หมายถึงแอป Google Play, GitHub และ F-Droid, Trackhop Desktop และ Docker"
+    more: "<a href=\"/guide/versions\">ฉันต้องใช้เวอร์ชันไหน</a> · <a href=\"https://github.com/xlollx/Trackhop#supported-services-and-their-limits\">คีย์และข้อจำกัดของแต่ละบริการ</a>"
 whatsnew:
   en: {title: "What's new in Trackhop", description: "Every version of the Trackhop app and of Trackhop Desktop and Docker, with what changed. Follow it by RSS.", kicker: "Trackhop · What's new", h1: "What's new in Trackhop", lead: "Every version of the app and of Trackhop Desktop and Docker.", rss: Follow by RSS, app: Android app, server: Desktop and Docker, english: "", github: All releases on GitHub, download: Download}
   it: {title: "Novità di Trackhop", description: "Ogni versione dell'app Trackhop e di Trackhop Desktop e Docker, con cosa è cambiato. Seguile via RSS.", kicker: "Trackhop · Novità", h1: "Novità di Trackhop", lead: "Ogni versione dell'app e di Trackhop Desktop e Docker.", rss: Segui con RSS, app: App Android, server: Desktop e Docker, english: "Le note di Desktop e Docker sono in inglese.", github: Tutte le versioni su GitHub, download: Scarica}
@@ -146,3 +201,8 @@ whatsnew:
   ja: {title: "Trackhop の新機能", description: "Trackhop アプリと Trackhop Desktop・Docker の各バージョンと、その変更点。RSS でフォローできます。", kicker: "Trackhop · 新機能", h1: "Trackhop の新機能", lead: "アプリと Trackhop Desktop・Docker の各バージョン。", rss: RSS でフォロー, app: Android アプリ, server: Desktop と Docker, english: "Desktop と Docker の変更点は英語です。", github: GitHub のすべてのリリース, download: ダウンロード}
   ko: {title: "Trackhop 새 소식", description: "Trackhop 앱과 Trackhop Desktop, Docker의 모든 버전과 바뀐 점. RSS로 받아 보세요.", kicker: "Trackhop · 새 소식", h1: "Trackhop 새 소식", lead: "앱과 Trackhop Desktop, Docker의 모든 버전.", rss: RSS로 구독, app: Android 앱, server: Desktop과 Docker, english: "Desktop과 Docker 변경 사항은 영어로 되어 있어요.", github: GitHub의 모든 릴리스, download: 다운로드}
   zh: {title: "Trackhop 更新内容", description: "Trackhop 应用以及 Trackhop Desktop 和 Docker 的每个版本及其变化。可通过 RSS 关注。", kicker: "Trackhop · 更新内容", h1: "Trackhop 更新内容", lead: "应用以及 Trackhop Desktop 和 Docker 的每个版本。", rss: 通过 RSS 关注, app: Android 应用, server: Desktop 和 Docker, english: "Desktop 和 Docker 的更新说明为英文。", github: GitHub 上的所有版本, download: 下载}
+  id: {title: "Yang baru di Trackhop", description: "Setiap versi aplikasi Trackhop serta Trackhop Desktop dan Docker, lengkap dengan perubahannya. Ikuti melalui RSS.", kicker: "Trackhop · Yang baru", h1: "Yang baru di Trackhop", lead: "Setiap versi aplikasi serta Trackhop Desktop dan Docker.", rss: "Ikuti melalui RSS", app: "Aplikasi Android", server: "Desktop dan Docker", english: "Catatan rilis ditulis dalam bahasa Inggris.", github: "Semua rilis di GitHub", download: "Unduh"}
+  hi: {title: "Trackhop में नया क्या है", description: "Trackhop ऐप, Trackhop Desktop और Docker के हर वर्शन में हुए बदलाव देखें। RSS से अपडेट पाएँ।", kicker: "Trackhop · नया क्या है", h1: "Trackhop में नया क्या है", lead: "ऐप, Trackhop Desktop और Docker के हर वर्शन की जानकारी।", rss: "RSS से फ़ॉलो करें", app: "Android ऐप", server: "Desktop और Docker", english: "रिलीज़ नोट्स अंग्रेज़ी में हैं।", github: "GitHub पर सभी रिलीज़", download: "डाउनलोड करें"}
+  vi: {title: "Có gì mới trong Trackhop", description: "Mọi phiên bản của ứng dụng Trackhop, Trackhop Desktop và Docker, cùng những thay đổi. Theo dõi qua RSS.", kicker: "Trackhop · Có gì mới", h1: "Có gì mới trong Trackhop", lead: "Mọi phiên bản của ứng dụng, Trackhop Desktop và Docker.", rss: "Theo dõi qua RSS", app: "Ứng dụng Android", server: "Desktop và Docker", english: "Ghi chú phát hành bằng tiếng Anh.", github: "Tất cả bản phát hành trên GitHub", download: "Tải xuống"}
+  uk: {title: "Що нового в Trackhop", description: "Кожна версія застосунку Trackhop, Trackhop Desktop і Docker з описом змін. Стежте за оновленнями через RSS.", kicker: "Trackhop · Що нового", h1: "Що нового в Trackhop", lead: "Кожна версія застосунку, Trackhop Desktop і Docker.", rss: "Стежити через RSS", app: "Застосунок для Android", server: "Desktop і Docker", english: "Примітки до випусків англійською мовою.", github: "Усі випуски на GitHub", download: "Завантажити"}
+  th: {title: "มีอะไรใหม่ใน Trackhop", description: "ทุกเวอร์ชันของแอป Trackhop รวมถึง Trackhop Desktop และ Docker พร้อมรายละเอียดการเปลี่ยนแปลง ติดตามได้ทาง RSS", kicker: "Trackhop · มีอะไรใหม่", h1: "มีอะไรใหม่ใน Trackhop", lead: "ทุกเวอร์ชันของแอป รวมถึง Trackhop Desktop และ Docker", rss: "ติดตามทาง RSS", app: "แอป Android", server: "Desktop และ Docker", english: "บันทึกประจำรุ่นเป็นภาษาอังกฤษ", github: "รีลีสทั้งหมดบน GitHub", download: "ดาวน์โหลด"}

@@ -19,6 +19,11 @@ where:
     ja: GitHub, F-Droid, Desktop, Docker · プラグイン
     ko: GitHub, F-Droid, Desktop, Docker · 플러그인
     zh: GitHub, F-Droid, Desktop, Docker · 插件
+    id: "GitHub, F-Droid, Desktop, Docker · plugin"
+    hi: "GitHub, F-Droid, Desktop, Docker · प्लगइन"
+    vi: "GitHub, F-Droid, Desktop, Docker · plugin"
+    uk: "GitHub, F-Droid, Desktop, Docker · плагін"
+    th: "GitHub, F-Droid, Desktop, Docker · ปลั๊กอิน"
   unofficial_app:
     en: GitHub, F-Droid · plugin
     it: GitHub, F-Droid · plugin
@@ -32,6 +37,11 @@ where:
     ja: GitHub, F-Droid · プラグイン
     ko: GitHub, F-Droid · 플러그인
     zh: GitHub, F-Droid · 插件
+    id: "GitHub, F-Droid · plugin"
+    hi: "GitHub, F-Droid · प्लगइन"
+    vi: "GitHub, F-Droid · plugin"
+    uk: "GitHub, F-Droid · плагін"
+    th: "GitHub, F-Droid · ปลั๊กอิน"
   links:
     en: GitHub, F-Droid, Desktop, Docker
     it: GitHub, F-Droid, Desktop, Docker
@@ -45,6 +55,11 @@ where:
     ja: GitHub, F-Droid, Desktop, Docker
     ko: GitHub, F-Droid, Desktop, Docker
     zh: GitHub, F-Droid, Desktop, Docker
+    id: "GitHub, F-Droid, Desktop, Docker"
+    hi: "GitHub, F-Droid, Desktop, Docker"
+    vi: "GitHub, F-Droid, Desktop, Docker"
+    uk: "GitHub, F-Droid, Desktop, Docker"
+    th: "GitHub, F-Droid, Desktop, Docker"
   all:
     en: All builds
     it: Tutte le versioni
@@ -58,6 +73,11 @@ where:
     ja: すべての版
     ko: 모든 버전
     zh: 所有版本
+    id: "Semua build"
+    hi: "सभी बिल्ड"
+    vi: "Tất cả các bản dựng"
+    uk: "Усі збірки"
+    th: "ทุกเวอร์ชัน"
   apps:
     en: All apps (not Desktop or Docker)
     it: Tutte le app (non Desktop né Docker)
@@ -71,6 +91,11 @@ where:
     ja: すべてのアプリ（Desktop と Docker を除く）
     ko: 모든 앱 (Desktop, Docker 제외)
     zh: 所有应用（Desktop 和 Docker 除外）
+    id: "Semua aplikasi (kecuali Desktop dan Docker)"
+    hi: "सभी ऐप्स (Desktop या Docker को छोड़कर)"
+    vi: "Tất cả ứng dụng (trừ Desktop và Docker)"
+    uk: "Усі застосунки (крім Desktop і Docker)"
+    th: "ทุกแอป (ยกเว้น Desktop และ Docker)"
   deezer:
     en: 'All builds · quick sign-in: GitHub, F-Droid, Desktop, Docker, plugin'
     it: 'Tutte le versioni · accesso rapido: GitHub, F-Droid, Desktop, Docker, plugin'
@@ -84,6 +109,11 @@ where:
     ja: 'すべての版 · クイックサインイン: GitHub、F-Droid、Desktop、Docker、プラグイン'
     ko: '모든 버전 · 빠른 로그인: GitHub, F-Droid, Desktop, Docker, 플러그인'
     zh: 所有版本 · 快速登录：GitHub、F-Droid、Desktop、Docker、插件
+    id: "Semua build · login cepat: GitHub, F-Droid, Desktop, Docker, plugin"
+    hi: "सभी बिल्ड · त्वरित साइन-इन: GitHub, F-Droid, Desktop, Docker, प्लगइन"
+    vi: "Tất cả các bản dựng · đăng nhập nhanh: GitHub, F-Droid, Desktop, Docker, plugin"
+    uk: "Усі збірки · швидкий вхід: GitHub, F-Droid, Desktop, Docker, плагін"
+    th: "ทุกเวอร์ชัน · เข้าสู่ระบบอย่างรวดเร็ว: GitHub, F-Droid, Desktop, Docker, ปลั๊กอิน"
 marks:
   loved:
     en: ✓ (loved tracks)
@@ -98,6 +128,11 @@ marks:
     ja: ✓（Loved トラック）
     ko: ✓ (좋아요한 곡)
     zh: ✓（喜欢的歌曲）
+    id: "✓ (lagu yang disukai)"
+    hi: "✓ (पसंद किए गए ट्रैक)"
+    vi: "✓ (bản nhạc yêu thích)"
+    uk: "✓ (улюблені треки)"
+    th: "✓ (เพลงที่ชอบ)"
 groups:
   streaming:
     en: Streaming services
@@ -112,6 +147,11 @@ groups:
     ja: ストリーミングサービス
     ko: 스트리밍 서비스
     zh: 流媒体服务
+    id: "Layanan streaming"
+    hi: "स्ट्रीमिंग सेवाएँ"
+    vi: "Dịch vụ phát trực tuyến"
+    uk: "Стрімінгові сервіси"
+    th: "บริการสตรีมมิง"
   servers:
     en: Your own music server
     it: Il tuo server musicale
@@ -125,6 +165,11 @@ groups:
     ja: 自分の音楽サーバー
     ko: 내 음악 서버
     zh: 你自己的音乐服务器
+    id: "Server musik Anda sendiri"
+    hi: "आपका अपना म्यूज़िक सर्वर"
+    vi: "Máy chủ nhạc của riêng bạn"
+    uk: "Ваш власний музичний сервер"
+    th: "เซิร์ฟเวอร์เพลงของคุณเอง"
   listening:
     en: Listening history
     it: Cronologia di ascolto
@@ -138,6 +183,11 @@ groups:
     ja: 再生履歴
     ko: 감상 기록
     zh: 收听记录
+    id: "Riwayat mendengarkan"
+    hi: "सुनने का इतिहास"
+    vi: "Lịch sử nghe"
+    uk: "Історія прослуховувань"
+    th: "ประวัติการฟัง"
   more:
     en: Links, radio, charts and files
     it: Link, radio, classifiche e file
@@ -151,6 +201,11 @@ groups:
     ja: リンク、ラジオ、チャート、ファイル
     ko: 링크, 라디오, 차트, 파일
     zh: 链接、电台、排行榜和文件
+    id: "Tautan, radio, tangga lagu, dan file"
+    hi: "लिंक, रेडियो, चार्ट और फ़ाइलें"
+    vi: "Liên kết, radio, bảng xếp hạng và tệp"
+    uk: "Посилання, радіо, чарти та файли"
+    th: "ลิงก์ วิทยุ ชาร์ต และไฟล์"
 rows:
 - name: Spotify
   group: streaming
@@ -170,6 +225,11 @@ rows:
     ja: いつものアカウントでクイックサインイン、キー不要、Premium 不要
     ko: 평소 계정으로 빠른 로그인, 키 없이, Premium 없이
     zh: 用你平常的账号快速登录，无需密钥，无需 Premium
+    id: "Login cepat dengan akun yang biasa Anda gunakan, tanpa kunci, tanpa Premium"
+    hi: "अपने सामान्य खाते से त्वरित साइन-इन करें; न कोई कुंजी चाहिए, न Premium"
+    vi: "Đăng nhập nhanh bằng tài khoản thường dùng của bạn, không cần khóa API hay Premium"
+    uk: "Швидкий вхід через ваш звичайний обліковий запис, без ключа та Premium"
+    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชีที่คุณใช้อยู่ ไม่ต้องใช้คีย์ และไม่ต้องใช้ Premium"
   where: unofficial
 - name: ''
   group: streaming
@@ -189,6 +249,11 @@ rows:
     ja: '公式: 自分の無料デベロッパーキー（Spotify は Premium が必要）'
     ko: '공식: 무료 개발자 키 직접 발급 (Spotify는 Premium 필요)'
     zh: 官方：你自己的免费开发者密钥（Spotify 要求 Premium）
+    id: "Resmi: kunci pengembang gratis Anda sendiri (Spotify mewajibkan Premium untuk ini)"
+    hi: "आधिकारिक: आपकी अपनी मुफ़्त डेवलपर कुंजी (Spotify पर इसके लिए Premium ज़रूरी है)"
+    vi: "Chính thức: khóa nhà phát triển miễn phí của riêng bạn (Spotify yêu cầu gói Premium để dùng khóa này)"
+    uk: "Офіційно: ваш власний безкоштовний ключ розробника (Spotify вимагає Premium для його використання)"
+    th: "ทางการ: ใช้คีย์นักพัฒนาฟรีของคุณเอง (Spotify ต้องใช้ Premium สำหรับคีย์นี้)"
   where: all
 - name: YouTube Music
   group: streaming
@@ -208,6 +273,11 @@ rows:
     ja: Google アカウントでクイックサインイン
     ko: Google 계정으로 빠른 로그인
     zh: 用 Google 账号快速登录
+    id: "Login cepat dengan akun Google Anda"
+    hi: "अपने Google खाते से त्वरित साइन-इन करें"
+    vi: "Đăng nhập nhanh bằng tài khoản Google của bạn"
+    uk: "Швидкий вхід через ваш обліковий запис Google"
+    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชี Google ของคุณ"
   where: unofficial
 - name: ''
   group: streaming
@@ -227,6 +297,11 @@ rows:
     ja: '公式: 自分の Google API キー'
     ko: '공식: 내 Google API 키'
     zh: 官方：你自己的 Google API 密钥
+    id: "Resmi: kunci API Google Anda sendiri"
+    hi: "आधिकारिक: आपकी अपनी Google API कुंजी"
+    vi: "Chính thức: khóa API Google của riêng bạn"
+    uk: "Офіційно: ваш власний ключ Google API"
+    th: "ทางการ: ใช้คีย์ Google API ของคุณเอง"
   where: all
 - name: Apple Music
   group: streaming
@@ -246,6 +321,11 @@ rows:
     ja: Apple ID でクイックサインイン
     ko: Apple ID로 빠른 로그인
     zh: 用 Apple ID 快速登录
+    id: "Login cepat dengan Apple ID Anda"
+    hi: "अपनी Apple ID से त्वरित साइन-इन करें"
+    vi: "Đăng nhập nhanh bằng Apple ID của bạn"
+    uk: "Швидкий вхід через ваш Apple ID"
+    th: "เข้าสู่ระบบอย่างรวดเร็วด้วย Apple ID ของคุณ"
   where: unofficial_app
 - name: ''
   group: streaming
@@ -265,6 +345,11 @@ rows:
     ja: '公式: Apple デベロッパートークン（Apple の API は曲を削除できません）'
     ko: '공식: Apple 개발자 토큰 (Apple API는 곡을 삭제할 수 없음)'
     zh: 官方：Apple 开发者令牌（Apple 的 API 不能删除歌曲）
+    id: "Resmi: token pengembang Apple (API Apple tidak dapat menghapus lagu)"
+    hi: "आधिकारिक: Apple डेवलपर टोकन (Apple की API से ट्रैक हटाए नहीं जा सकते)"
+    vi: "Chính thức: token nhà phát triển Apple (API của Apple không thể xóa bản nhạc)"
+    uk: "Офіційно: токен розробника Apple (через API Apple не можна видаляти треки)"
+    th: "ทางการ: โทเคนนักพัฒนาของ Apple (API ของ Apple ไม่สามารถนำเพลงออกได้)"
   where: apps
 - name: Amazon Music
   group: streaming
@@ -284,6 +369,11 @@ rows:
     ja: Amazon アカウントでクイックサインイン（公開 API なし）
     ko: Amazon 계정으로 빠른 로그인 (공개 API 없음)
     zh: 用 Amazon 账号快速登录（没有公开 API）
+    id: "Login cepat dengan akun Amazon Anda (tidak ada API publik)"
+    hi: "अपने Amazon खाते से त्वरित साइन-इन करें (कोई सार्वजनिक API नहीं)"
+    vi: "Đăng nhập nhanh bằng tài khoản Amazon của bạn (không có API công khai)"
+    uk: "Швидкий вхід через ваш обліковий запис Amazon (публічного API немає)"
+    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชี Amazon ของคุณ (ไม่มี API สาธารณะ)"
   where: unofficial_app
 - name: TIDAL
   group: streaming
@@ -303,6 +393,11 @@ rows:
     ja: '公式: 自分の無料デベロッパーキー'
     ko: '공식: 무료 개발자 키 직접 발급'
     zh: 官方：你自己的免费开发者密钥
+    id: "Resmi: kunci pengembang gratis Anda sendiri"
+    hi: "आधिकारिक: आपकी अपनी मुफ़्त डेवलपर कुंजी"
+    vi: "Chính thức: khóa nhà phát triển miễn phí của riêng bạn"
+    uk: "Офіційно: ваш власний безкоштовний ключ розробника"
+    th: "ทางการ: ใช้คีย์นักพัฒนาฟรีของคุณเอง"
   where: all
 - name: Jamendo
   group: streaming
@@ -323,6 +418,11 @@ rows:
     ja: '公式: 自分の無料 Jamendo アプリ（クライアント ID とシークレット）。Creative Commons の音楽のみ、お気に入りを追加、プレイリストの書き込みなし'
     ko: '공식: 무료 Jamendo 앱 직접 등록(클라이언트 ID와 시크릿). Creative Commons 음악만, 즐겨찾기 추가, 플레이리스트 쓰기 없음'
     zh: 官方：你自己的免费 Jamendo 应用（client ID 和 secret）；仅限 Creative Commons 音乐，可添加收藏，不写入播放列表
+    id: "Resmi: aplikasi Jamendo gratis Anda sendiri (ID klien dan rahasia klien); hanya musik Creative Commons, menambahkan favorit, tidak dapat mengubah playlist"
+    hi: "आधिकारिक: आपका अपना मुफ़्त Jamendo ऐप (client ID और secret); केवल Creative Commons संगीत, पसंदीदा जोड़ता है, प्लेलिस्ट में बदलाव नहीं करता"
+    vi: "Chính thức: ứng dụng Jamendo miễn phí của riêng bạn (client ID và secret); chỉ nhạc Creative Commons, thêm được mục yêu thích, không ghi được danh sách phát"
+    uk: "Офіційно: ваш власний безкоштовний застосунок Jamendo (ID клієнта та секрет); лише музика Creative Commons, додає до обраного, без запису плейлістів"
+    th: "ทางการ: ใช้แอป Jamendo ฟรีของคุณเอง (client ID และ secret); รองรับเฉพาะเพลง Creative Commons เท่านั้น เพิ่มรายการโปรดได้ แต่เขียนเพลย์ลิสต์ไม่ได้"
   where: all
 - name: iBroadcast
   group: streaming
@@ -342,6 +442,11 @@ rows:
     ja: '公式（プレビュー版）: media.ibroadcast.com で作る自分の無料アプリ'
     ko: '공식(미리보기): media.ibroadcast.com에서 직접 만든 무료 앱'
     zh: 官方（预览版）：你在 media.ibroadcast.com 创建的免费应用
+    id: "Resmi (pratinjau): aplikasi gratis Anda sendiri, dibuat di media.ibroadcast.com"
+    hi: "आधिकारिक (प्रीव्यू): media.ibroadcast.com पर बनाया गया आपका अपना मुफ़्त ऐप"
+    vi: "Chính thức (bản xem trước): ứng dụng miễn phí của riêng bạn, được tạo trên media.ibroadcast.com"
+    uk: "Офіційно (попередня версія): ваш власний безкоштовний застосунок, створений на media.ibroadcast.com"
+    th: "ทางการ (ตัวอย่าง): ใช้แอปฟรีของคุณเองที่สร้างบน media.ibroadcast.com"
   where: all
 - name: Audius
   group: streaming
@@ -373,6 +478,11 @@ rows:
     ja: '公式: 自分の無料 API キーで「Log in with Audius」、シークレット不要'
     ko: '공식: 무료 API 키로 "Log in with Audius", 시크릿 없음'
     zh: 官方：用你自己的免费 API 密钥“Log in with Audius”，无需 secret
+    id: "Resmi: \"Log in with Audius\" dengan kunci API gratis Anda sendiri, tanpa kunci rahasia"
+    hi: "आधिकारिक: अपनी मुफ़्त API कुंजी के साथ \"Audius से लॉग इन करें\"; कोई सीक्रेट नहीं"
+    vi: "Chính thức: \"Đăng nhập bằng Audius\" với khóa API miễn phí của riêng bạn, không cần secret"
+    uk: "Офіційно: «Увійти через Audius» з вашим власним безкоштовним ключем API, без секретного ключа"
+    th: "ทางการ: \"Log in with Audius\" โดยใช้คีย์ API ฟรีของคุณเอง ไม่ต้องใช้ secret"
   where: all
 - name: Audiomack
   group: streaming
@@ -389,6 +499,11 @@ rows:
     ja: 試験的
     ko: 실험적
     zh: 实验性
+    id: "eksperimental"
+    hi: "प्रायोगिक"
+    vi: "thử nghiệm"
+    uk: "експериментальна версія"
+    th: "ทดลอง"
   read: 'yes'
   write: 'yes'
   remove: 'yes'
@@ -405,6 +520,11 @@ rows:
     ja: Audiomack アカウントでのクイックサインイン：自分のプレイリストとお気に入り（Audiomack には公開 API がありません）
     ko: 'Audiomack 계정으로 빠른 로그인: 내 플레이리스트와 즐겨찾기 (Audiomack에는 공개 API가 없음)'
     zh: 使用 Audiomack 账号快速登录：你的播放列表和收藏（Audiomack 没有公开 API）
+    id: "Login cepat dengan akun Audiomack Anda: playlist dan favorit Anda (Audiomack tidak memiliki API publik)"
+    hi: "अपने Audiomack खाते से त्वरित साइन-इन करें: आपकी प्लेलिस्ट और पसंदीदा (Audiomack की कोई सार्वजनिक API नहीं है)"
+    vi: "Đăng nhập nhanh bằng tài khoản Audiomack của bạn: danh sách phát và mục yêu thích của bạn (Audiomack không có API công khai)"
+    uk: "Швидкий вхід через ваш обліковий запис Audiomack: ваші плейлісти та обране (в Audiomack немає публічного API)"
+    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชี Audiomack ของคุณ: เพลย์ลิสต์และรายการโปรดของคุณ (Audiomack ไม่มี API สาธารณะ)"
   where: unofficial
 - name: Deezer
   group: streaming
@@ -424,6 +544,11 @@ rows:
     ja: Deezer アカウントでクイックサインイン。Family プランではプロフィールを選択
     ko: Deezer 계정으로 빠른 로그인. Family 요금제는 프로필 선택
     zh: 用 Deezer 账号快速登录；家庭套餐可选择个人资料
+    id: "Login cepat dengan akun Deezer Anda; paket Family akan memilih profilnya"
+    hi: "अपने Deezer खाते से त्वरित साइन-इन करें; Family प्लान में उसकी प्रोफ़ाइल चुनी जाती है"
+    vi: "Đăng nhập nhanh bằng tài khoản Deezer của bạn; gói Family sẽ chọn hồ sơ tương ứng"
+    uk: "Швидкий вхід через ваш обліковий запис Deezer; для сімейного плану виберіть профіль"
+    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชี Deezer ของคุณ แพ็กเกจ Family จะใช้โปรไฟล์ของแพ็กเกจนั้น"
   where: unofficial
 - name: ''
   group: streaming
@@ -443,6 +568,11 @@ rows:
     ja: '公式（プレビュー版）: すでにお持ちの app id でのみ。Trackhop 独自の Deezer アプリはなく、Deezer は新規発行を終了しています'
     ko: '공식(미리보기): 이미 가진 app id로만 가능. Trackhop에는 자체 Deezer 앱이 없고 Deezer는 더 이상 새로 발급하지 않음'
     zh: '官方（预览版）：仅限你已有的 app id；Trackhop 没有自己的 Deezer 应用，Deezer 也已不再发放新的'
+    id: "Resmi (pratinjau): hanya dengan ID aplikasi yang sudah Anda miliki; Trackhop tidak memiliki aplikasi Deezer sendiri dan Deezer tidak lagi membuat yang baru"
+    hi: "आधिकारिक (प्रीव्यू): केवल तभी, जब आपके पास पहले से ऐप ID हो; Trackhop का अपना कोई Deezer ऐप नहीं है और Deezer अब नए ऐप नहीं बनाता"
+    vi: "Chính thức (bản xem trước): chỉ dùng được với app id bạn đã có; Trackhop không có ứng dụng Deezer riêng và Deezer không còn tạo ứng dụng mới"
+    uk: "Офіційно (попередня версія): лише з наявним ID застосунку; Trackhop не має власного застосунку Deezer, а Deezer більше не створює нові"
+    th: "ทางการ (ตัวอย่าง): ใช้ได้เฉพาะเมื่อคุณมี app id อยู่แล้วเท่านั้น; Trackhop ไม่มีแอป Deezer ของตัวเอง และ Deezer ไม่สร้าง app id ใหม่อีกแล้ว"
   where: all
 - name: LiveOne
   group: streaming
@@ -462,6 +592,11 @@ rows:
     ja: クイックサインイン（お気に入りの曲のみ）
     ko: 빠른 로그인 (좋아요한 곡만)
     zh: 快速登录（仅喜欢的歌曲）
+    id: "Login cepat (hanya lagu yang disukai)"
+    hi: "त्वरित साइन-इन (केवल पसंद किए गए गाने)"
+    vi: "Đăng nhập nhanh (chỉ các bài hát đã thích)"
+    uk: "Швидкий вхід (лише вподобані пісні)"
+    th: "เข้าสู่ระบบอย่างรวดเร็ว (เฉพาะเพลงที่กดถูกใจ)"
   where: unofficial
 - name: KKBOX
   group: streaming
@@ -479,6 +614,11 @@ rows:
     ja: 'プレビュー版, カタログのみ'
     ko: '미리보기, 카탈로그만'
     zh: '预览版, 仅目录'
+    id: "pratinjau, hanya katalog"
+    hi: "प्रीव्यू, केवल कैटलॉग"
+    vi: "bản xem trước, chỉ danh mục"
+    uk: "попередня версія, лише каталог"
+    th: "ตัวอย่าง เฉพาะแคตตาล็อกเท่านั้น"
   read: 'yes'
   write: 'no'
   remove: 'no'
@@ -495,6 +635,11 @@ rows:
     ja: 公開プレイリストまたはチャートのリンクを貼り付け。自分の無料 Open API キー（クライアント ID とシークレット）
     ko: 공개 플레이리스트나 차트 링크 붙여넣기. 무료 Open API 키 직접 발급(클라이언트 ID와 시크릿)
     zh: 粘贴公开播放列表或排行榜链接；你自己的免费 Open API 密钥（Client ID 和 secret）
+    id: "Tempel tautan playlist atau tangga lagu publik; kunci Open API gratis Anda sendiri (ID klien dan rahasia klien)"
+    hi: "किसी सार्वजनिक प्लेलिस्ट या चार्ट का लिंक चिपकाएँ; आपकी अपनी मुफ़्त Open API कुंजी (Client ID और secret)"
+    vi: "Dán liên kết danh sách phát hoặc bảng xếp hạng công khai; khóa Open API miễn phí của riêng bạn (Client ID và secret)"
+    uk: "Вставте посилання на публічний плейліст або чарт; ваш власний безкоштовний ключ Open API (ID клієнта та секрет)"
+    th: "วางลิงก์เพลย์ลิสต์หรือชาร์ตสาธารณะ และใช้คีย์ Open API ฟรีของคุณเอง (Client ID และ secret)"
   where: all
 - name: Navidrome / Subsonic
   group: servers
@@ -514,6 +659,11 @@ rows:
     ja: サーバーのアドレスとログイン情報
     ko: 서버 주소와 로그인 정보
     zh: 你的服务器地址和登录信息
+    id: "Alamat server dan login Anda"
+    hi: "आपके सर्वर का पता और लॉगिन"
+    vi: "Địa chỉ máy chủ và thông tin đăng nhập của bạn"
+    uk: "Адреса вашого сервера та логін"
+    th: "ที่อยู่เซิร์ฟเวอร์และข้อมูลเข้าสู่ระบบของคุณ"
   where: all
   extra: Airsonic, Gonic, Ampache, LMS
 - name: Funkwhale
@@ -534,6 +684,11 @@ rows:
     ja: ポッドのアドレス、ユーザー名、Funkwhale の設定にある Subsonic パスワード
     ko: 팟 주소, 사용자 이름, Funkwhale 설정의 Subsonic 비밀번호
     zh: 节点地址、你的用户名和 Funkwhale 设置里的 Subsonic 密码
+    id: "Alamat pod Anda, nama pengguna Anda, dan kata sandi Subsonic dari pengaturan Funkwhale Anda"
+    hi: "आपके पॉड का पता, आपका उपयोगकर्ता नाम और Funkwhale सेटिंग्स में मिला Subsonic पासवर्ड"
+    vi: "Địa chỉ pod, tên người dùng và mật khẩu Subsonic trong cài đặt Funkwhale của bạn"
+    uk: "Адреса вашого пода, ім’я користувача та пароль Subsonic із налаштувань Funkwhale"
+    th: "ที่อยู่ pod ของคุณ ชื่อผู้ใช้ และรหัสผ่าน Subsonic จากการตั้งค่า Funkwhale ของคุณ"
   where: all
   extra:
     en: preview
@@ -548,6 +703,11 @@ rows:
     ja: プレビュー版
     ko: 미리보기
     zh: 预览版
+    id: "pratinjau"
+    hi: "प्रीव्यू"
+    vi: "bản xem trước"
+    uk: "попередня версія"
+    th: "ตัวอย่าง"
 - name: Jellyfin
   group: servers
   read: 'yes'
@@ -573,6 +733,11 @@ rows:
     ja: サーバーのアドレス、Koel のメールアドレス、Koel プロフィールの Subsonic API キー
     ko: 서버 주소, Koel 이메일, Koel 프로필의 Subsonic API 키
     zh: 服务器地址、你的 Koel 邮箱和 Koel 个人资料里的 Subsonic API 密钥
+    id: "Alamat server Anda, email Koel Anda, dan kunci API Subsonic dari profil Koel Anda"
+    hi: "आपके सर्वर का पता, आपका Koel ईमेल और आपकी Koel प्रोफ़ाइल की Subsonic API कुंजी"
+    vi: "Địa chỉ máy chủ, email Koel của bạn và khóa API Subsonic trong hồ sơ Koel của bạn"
+    uk: "Адреса вашого сервера, електронна адреса Koel і ключ Subsonic API з вашого профілю Koel"
+    th: "ที่อยู่เซิร์ฟเวอร์ของคุณ อีเมล Koel ของคุณ และคีย์ Subsonic API จากโปรไฟล์ Koel ของคุณ"
   where: all
   extra: &id002
     en: preview
@@ -587,6 +752,11 @@ rows:
     ja: プレビュー版
     ko: 미리보기
     zh: 预览版
+    id: "pratinjau"
+    hi: "प्रीव्यू"
+    vi: "bản xem trước"
+    uk: "попередня версія"
+    th: "ตัวอย่าง"
 - name: Synology Audio Station
   group: servers
   read: 'yes'
@@ -605,6 +775,11 @@ rows:
     ja: DSM ポート付きの NAS アドレス、DSM のユーザー名とパスワード（そのアカウントは 2 段階認証なし）
     ko: DSM 포트가 포함된 NAS 주소, DSM 사용자 이름과 비밀번호(해당 계정은 2단계 인증 없이)
     zh: 带 DSM 端口的 NAS 地址、DSM 用户名和密码（该账户不启用两步验证）
+    id: "Alamat NAS Anda beserta port DSM, nama pengguna dan kata sandi DSM Anda (verifikasi 2 langkah harus nonaktif pada akun tersebut)"
+    hi: "DSM पोर्ट सहित आपके NAS का पता, आपका DSM उपयोगकर्ता नाम और पासवर्ड (उस खाते पर दो-चरणीय सत्यापन बंद होना चाहिए)"
+    vi: "Địa chỉ NAS kèm cổng DSM, tên người dùng và mật khẩu DSM của bạn (không dùng xác minh 2 bước trên tài khoản đó)"
+    uk: "Адреса вашого NAS із портом DSM, ім’я користувача та пароль DSM (без двоетапної перевірки в цьому обліковому записі)"
+    th: "ที่อยู่ NAS พร้อมพอร์ต DSM ชื่อผู้ใช้และรหัสผ่าน DSM ของคุณ (บัญชีนั้นต้องไม่เปิดการยืนยันตัวตนแบบสองขั้นตอน)"
   where: all
   extra:
     en: experimental
@@ -619,6 +794,11 @@ rows:
     ja: 試験的
     ko: 실험적
     zh: 实验性
+    id: "eksperimental"
+    hi: "प्रायोगिक"
+    vi: "thử nghiệm"
+    uk: "експериментальна версія"
+    th: "ทดลอง"
 - name: Emby
   group: servers
   read: 'yes'
@@ -645,6 +825,11 @@ rows:
     ja: サーバーのアドレスとトークン
     ko: 서버 주소와 토큰
     zh: 你的服务器地址和令牌
+    id: "Alamat server dan token Anda"
+    hi: "आपके सर्वर का पता और टोकन"
+    vi: "Địa chỉ máy chủ và token của bạn"
+    uk: "Адреса вашого сервера та токен"
+    th: "ที่อยู่เซิร์ฟเวอร์และโทเคนของคุณ"
   where: all
 - name: Lyrion Music Server
   group: servers
@@ -664,6 +849,11 @@ rows:
     ja: サーバーのアドレス（保護されていればユーザーとパスワード）
     ko: 서버 주소 (보호된 경우 사용자와 비밀번호)
     zh: 你的服务器地址（如有保护，还要用户名和密码）
+    id: "Alamat server Anda (nama pengguna dan kata sandi jika dilindungi)"
+    hi: "आपके सर्वर का पता (सुरक्षित होने पर उपयोगकर्ता नाम और पासवर्ड भी)"
+    vi: "Địa chỉ máy chủ của bạn (tên người dùng và mật khẩu nếu máy chủ được bảo vệ)"
+    uk: "Адреса вашого сервера (ім’я користувача та пароль, якщо сервер захищений)"
+    th: "ที่อยู่เซิร์ฟเวอร์ของคุณ (ชื่อผู้ใช้และรหัสผ่าน หากเซิร์ฟเวอร์มีการป้องกัน)"
   where: all
   extra:
     en: Logitech Media Server, preview
@@ -678,6 +868,11 @@ rows:
     ja: Logitech Media Server, プレビュー版
     ko: Logitech Media Server, 미리보기
     zh: Logitech Media Server, 预览版
+    id: "Logitech Media Server, pratinjau"
+    hi: "Logitech Media Server, प्रीव्यू"
+    vi: "Logitech Media Server, bản xem trước"
+    uk: "Logitech Media Server, попередня версія"
+    th: "Logitech Media Server, ตัวอย่าง"
 - name: Mopidy
   group: servers
   read: 'yes'
@@ -696,6 +891,11 @@ rows:
     ja: サーバーのアドレス
     ko: 서버 주소
     zh: 你的服务器地址
+    id: "Alamat server Anda"
+    hi: "आपके सर्वर का पता"
+    vi: "Địa chỉ máy chủ của bạn"
+    uk: "Адреса вашого сервера"
+    th: "ที่อยู่เซิร์ฟเวอร์ของคุณ"
   where: all
   extra: *id002
 - name: Last.fm
@@ -716,6 +916,11 @@ rows:
     ja: ユーザー名（Loved トラック、Scrobble、トップトラック）。Loved を付けるにはパスワードも
     ko: 사용자 이름 (좋아요한 곡, 스크로블, 많이 들은 곡). 좋아요를 누르려면 비밀번호도
     zh: 你的用户名（喜欢的歌曲、Scrobble、最常听的歌曲）；要标记喜欢还需要密码
+    id: "Nama pengguna Anda (lagu yang disukai, scrobble, lagu teratas); kata sandi Anda juga diperlukan untuk menyukai lagu"
+    hi: "आपका उपयोगकर्ता नाम (पसंद किए गए ट्रैक, स्क्रॉबल, टॉप ट्रैक); ट्रैक पसंद करने के लिए आपका पासवर्ड भी"
+    vi: "Tên người dùng của bạn (bản nhạc yêu thích, scrobble, bản nhạc hàng đầu); cần cả mật khẩu để yêu thích bản nhạc"
+    uk: "Ваше ім’я користувача (улюблені треки, скроблінг, топ-треки); також ваш пароль, щоб відмічати треки як улюблені"
+    th: "ชื่อผู้ใช้ของคุณ (เพลงที่ชอบ ประวัติการฟัง และเพลงที่ฟังมากที่สุด); ต้องใช้รหัสผ่านด้วยสำหรับการกดถูกใจเพลง"
   where: all
 - name: Libre.fm
   group: listening
@@ -733,6 +938,11 @@ rows:
     ja: プレビュー版
     ko: 미리보기
     zh: 预览版
+    id: "pratinjau"
+    hi: "प्रीव्यू"
+    vi: "bản xem trước"
+    uk: "попередня версія"
+    th: "ตัวอย่าง"
   read: 'yes'
   write: loved
   remove: loved
@@ -749,6 +959,11 @@ rows:
     ja: ユーザー名（お気に入りの曲、スクロブル）。曲を「好き」にするにはパスワードも必要。キーは不要
     ko: '사용자 이름(좋아요 표시한 곡, 스크로블). 곡에 좋아요를 표시하려면 비밀번호도 필요. 키 불필요'
     zh: 你的用户名（喜爱的曲目、scrobble）；喜爱曲目还需密码。无需密钥
+    id: "Nama pengguna Anda (lagu yang disukai, scrobble); kata sandi Anda juga diperlukan untuk menyukai lagu. Tidak perlu kunci"
+    hi: "आपका उपयोगकर्ता नाम (पसंद किए गए ट्रैक, स्क्रॉबल); ट्रैक पसंद करने के लिए आपका पासवर्ड भी। किसी कुंजी की ज़रूरत नहीं"
+    vi: "Tên người dùng của bạn (bản nhạc yêu thích, scrobble); cần cả mật khẩu để yêu thích bản nhạc. Không cần khóa API"
+    uk: "Ваше ім’я користувача (улюблені треки, скроблінг); також ваш пароль, щоб відмічати треки як улюблені. Ключ не потрібен"
+    th: "ชื่อผู้ใช้ของคุณ (เพลงที่ชอบและประวัติการฟัง); ต้องใช้รหัสผ่านด้วยสำหรับการกดถูกใจเพลง ไม่ต้องใช้คีย์"
   where: all
 - name: Maloja
   group: listening
@@ -766,6 +981,11 @@ rows:
     ja: プレビュー版
     ko: 미리보기
     zh: 预览版
+    id: "pratinjau"
+    hi: "प्रीव्यू"
+    vi: "bản xem trước"
+    uk: "попередня версія"
+    th: "ตัวอย่าง"
   read: 'yes'
   write: 'no'
   remove: 'no'
@@ -782,6 +1002,11 @@ rows:
     ja: 自分のサーバーのアドレス（外出先用にもう1つ）。API キーは任意
     ko: 내 서버 주소(집 밖에서 쓸 두 번째 주소도 가능). API 키는 선택 사항
     zh: 你的服务器地址（外出时用的第二个地址）；API 密钥可选
+    id: "Alamat server Anda (dan alamat kedua untuk akses di luar rumah); kunci API bersifat opsional"
+    hi: "आपके सर्वर का पता (और घर से बाहर के लिए दूसरा पता); API कुंजी वैकल्पिक है"
+    vi: "Địa chỉ máy chủ của bạn (và địa chỉ thứ hai để dùng khi không ở nhà); khóa API là tùy chọn"
+    uk: "Адреса вашого сервера (і друга — для доступу поза домом); ключ API необов’язковий"
+    th: "ที่อยู่เซิร์ฟเวอร์ของคุณ (และอีกหนึ่งที่อยู่สำหรับใช้งานนอกบ้าน); คีย์ API เป็นตัวเลือก"
   where: all
 - name: ListenBrainz
   group: listening
@@ -801,6 +1026,11 @@ rows:
     ja: ユーザー名（プレイリスト、Loved トラック）。ユーザートークンがあれば書き込みも
     ko: 사용자 이름 (플레이리스트, 좋아요한 곡). 사용자 토큰이 있으면 쓰기도 가능
     zh: 你的用户名（歌单、喜欢的歌曲）；加上用户令牌也可写入
+    id: "Nama pengguna Anda (playlist, lagu yang disukai); dengan token pengguna Anda, Trackhop juga dapat menuliskannya"
+    hi: "आपका उपयोगकर्ता नाम (प्लेलिस्ट, पसंद किए गए ट्रैक); उपयोगकर्ता टोकन के साथ यह उन्हें अपडेट भी करता है"
+    vi: "Tên người dùng của bạn (danh sách phát, bản nhạc yêu thích); với token người dùng, Trackhop cũng có thể ghi các mục này"
+    uk: "Ваше ім’я користувача (плейлісти, улюблені треки); із вашим токеном користувача їх також можна записувати"
+    th: "ชื่อผู้ใช้ของคุณ (เพลย์ลิสต์และเพลงที่ชอบ); หากมีโทเคนผู้ใช้ของคุณ ระบบจะเขียนข้อมูลเหล่านั้นได้ด้วย"
   where: all
 - name: SoundCloud
   group: streaming
@@ -820,6 +1050,11 @@ rows:
     ja: 'SoundCloud アカウントでクイックサインイン: セットといいね（プレビュー版）'
     ko: 'SoundCloud 계정으로 빠른 로그인: 내 세트와 좋아요 (미리보기)'
     zh: 用 SoundCloud 账号快速登录：你的合辑和点赞（预览版）
+    id: "Login cepat dengan akun SoundCloud Anda: set dan lagu yang Anda sukai (pratinjau)"
+    hi: "अपने SoundCloud खाते से त्वरित साइन-इन करें: आपके सेट और लाइक किए गए गाने (प्रीव्यू)"
+    vi: "Đăng nhập nhanh bằng tài khoản SoundCloud của bạn: các set và lượt thích của bạn (bản xem trước)"
+    uk: "Швидкий вхід через ваш обліковий запис SoundCloud: ваші сети та вподобання (попередня версія)"
+    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชี SoundCloud ของคุณ: เซตและรายการที่ถูกใจของคุณ (ตัวอย่าง)"
   where: unofficial_app
 - name: ''
   group: streaming
@@ -839,6 +1074,11 @@ rows:
     ja: 公開セットやいいねのリンクを貼るだけ、アカウント不要
     ko: 공개 세트나 좋아요 링크 붙여넣기, 계정 불필요
     zh: 粘贴公开合辑或点赞的链接，无需账号
+    id: "Tempel tautan set atau halaman lagu yang disukai yang bersifat publik, tanpa akun"
+    hi: "किसी सार्वजनिक सेट या लाइक्स का लिंक चिपकाएँ; खाते की ज़रूरत नहीं"
+    vi: "Dán liên kết công khai của set hoặc các bản nhạc đã thích, không cần tài khoản"
+    uk: "Вставте посилання на публічний сет або вподобання, обліковий запис не потрібен"
+    th: "วางลิงก์สาธารณะของเซตหรือรายการที่ถูกใจ โดยไม่ต้องใช้บัญชี"
   where: links
 - name:
     en: NetEase Cloud Music, QQ Music
@@ -853,6 +1093,11 @@ rows:
     ja: NetEase Cloud Music、QQ Music
     ko: NetEase Cloud Music, QQ Music
     zh: 网易云音乐、QQ 音乐
+    id: "NetEase Cloud Music, QQ Music"
+    hi: "NetEase Cloud Music, QQ Music"
+    vi: "NetEase Cloud Music, QQ Music"
+    uk: "NetEase Cloud Music, QQ Music"
+    th: "NetEase Cloud Music, QQ Music"
   group: streaming
   read: 'yes'
   write: 'no'
@@ -870,6 +1115,11 @@ rows:
     ja: 公開プレイリストのリンクを貼る
     ko: 공개 플레이리스트 링크 붙여넣기
     zh: 粘贴公开歌单的链接
+    id: "Tempel tautan playlist publik"
+    hi: "किसी सार्वजनिक प्लेलिस्ट का लिंक चिपकाएँ"
+    vi: "Dán liên kết danh sách phát công khai"
+    uk: "Вставте посилання на публічний плейліст"
+    th: "วางลิงก์เพลย์ลิสต์สาธารณะ"
   where: unofficial
 - name: JioSaavn
   group: streaming
@@ -889,6 +1139,11 @@ rows:
     ja: 公開プレイリスト、アルバム、曲のリンクを貼る
     ko: 공개 플레이리스트, 앨범, 곡 링크 붙여넣기
     zh: 粘贴公开歌单、专辑或歌曲的链接
+    id: "Tempel tautan playlist, album, atau lagu publik"
+    hi: "किसी सार्वजनिक प्लेलिस्ट, एल्बम या गाने का लिंक चिपकाएँ"
+    vi: "Dán liên kết công khai của danh sách phát, album hoặc bài hát"
+    uk: "Вставте посилання на публічний плейліст, альбом або пісню"
+    th: "วางลิงก์สาธารณะของเพลย์ลิสต์ อัลบั้ม หรือเพลง"
   where: unofficial
 - name: Gaana
   group: streaming
@@ -908,6 +1163,11 @@ rows:
     ja: 'Gaana アカウントでクイックサインイン: プレイリストとお気に入りの曲（試験的）'
     ko: 'Gaana 계정으로 빠른 로그인: 내 플레이리스트와 즐겨찾는 곡 (실험적)'
     zh: 用 Gaana 账号快速登录：你的歌单和收藏的歌曲（实验性）
+    id: "Login cepat dengan akun Gaana Anda: playlist dan lagu favorit Anda (eksperimental)"
+    hi: "अपने Gaana खाते से त्वरित साइन-इन करें: आपकी प्लेलिस्ट और पसंदीदा गाने (प्रायोगिक)"
+    vi: "Đăng nhập nhanh bằng tài khoản Gaana của bạn: danh sách phát và bài hát yêu thích của bạn (thử nghiệm)"
+    uk: "Швидкий вхід через ваш обліковий запис Gaana: ваші плейлісти та улюблені пісні (експериментальна версія)"
+    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชี Gaana ของคุณ: เพลย์ลิสต์และเพลงโปรดของคุณ (ทดลอง)"
   where: unofficial
 - name: ''
   group: streaming
@@ -927,6 +1187,11 @@ rows:
     ja: 公開プレイリストのリンクを貼るだけ、アカウント不要
     ko: 공개 플레이리스트 링크 붙여넣기, 계정 불필요
     zh: 粘贴公开歌单的链接，无需账号
+    id: "Tempel tautan playlist publik, tanpa akun"
+    hi: "किसी सार्वजनिक प्लेलिस्ट का लिंक चिपकाएँ; खाते की ज़रूरत नहीं"
+    vi: "Dán liên kết danh sách phát công khai, không cần tài khoản"
+    uk: "Вставте посилання на публічний плейліст, обліковий запис не потрібен"
+    th: "วางลิงก์เพลย์ลิสต์สาธารณะ โดยไม่ต้องใช้บัญชี"
   where: unofficial
 - name: Anghami
   group: streaming
@@ -946,6 +1211,11 @@ rows:
     ja: 'Anghami アカウントでクイックサインイン: プレイリストといいね（プレビュー版）'
     ko: 'Anghami 계정으로 빠른 로그인: 내 플레이리스트와 좋아요 (미리보기)'
     zh: 用 Anghami 账号快速登录：你的歌单和点赞（预览版）
+    id: "Login cepat dengan akun Anghami Anda: playlist dan lagu yang Anda sukai (pratinjau)"
+    hi: "अपने Anghami खाते से त्वरित साइन-इन करें: आपकी प्लेलिस्ट और लाइक किए गए गाने (प्रीव्यू)"
+    vi: "Đăng nhập nhanh bằng tài khoản Anghami của bạn: danh sách phát và các lượt thích của bạn (bản xem trước)"
+    uk: "Швидкий вхід через ваш обліковий запис Anghami: ваші плейлісти та вподобання (попередня версія)"
+    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชี Anghami ของคุณ: เพลย์ลิสต์และรายการที่ถูกใจของคุณ (ตัวอย่าง)"
   where: unofficial
 - name: Qobuz
   group: streaming
@@ -965,6 +1235,11 @@ rows:
     ja: 'Qobuz アカウント（Google でも可）でクイックサインイン: プレイリストとお気に入りのトラック'
     ko: 'Qobuz 계정(Google도 가능)으로 빠른 로그인: 내 플레이리스트와 즐겨찾는 곡'
     zh: 用 Qobuz 账号（也可用 Google）快速登录：你的歌单和收藏的曲目
+    id: "Login cepat dengan akun Qobuz Anda (bisa juga dengan Google): playlist dan lagu favorit Anda"
+    hi: "अपने Qobuz खाते से त्वरित साइन-इन करें (Google से भी): आपकी प्लेलिस्ट और पसंदीदा ट्रैक"
+    vi: "Đăng nhập nhanh bằng tài khoản Qobuz của bạn (Google cũng được): danh sách phát và bản nhạc yêu thích của bạn"
+    uk: "Швидкий вхід через ваш обліковий запис Qobuz (можна й через Google): ваші плейлісти та улюблені треки"
+    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชี Qobuz ของคุณ (ใช้ Google ก็ได้): เพลย์ลิสต์และเพลงโปรดของคุณ"
   where: unofficial
 - name: ''
   group: streaming
@@ -992,6 +1267,11 @@ rows:
     ja: 番組・シーズン・エピソード・映画・ゲームのリンクを貼り付け。アカウント不要
     ko: '프로그램, 시즌, 에피소드, 영화 또는 게임 링크 붙여넣기. 계정 불필요'
     zh: 粘贴剧集、季、单集、电影或游戏的链接，无需账号
+    id: "Tempel tautan acara, musim, episode, film, atau game, tanpa akun"
+    hi: "किसी शो, सीज़न, एपिसोड, फ़िल्म या गेम का लिंक चिपकाएँ; खाते की ज़रूरत नहीं"
+    vi: "Dán liên kết của chương trình, mùa, tập, phim hoặc trò chơi, không cần tài khoản"
+    uk: "Вставте посилання на шоу, сезон, епізод, фільм або гру, обліковий запис не потрібен"
+    th: "วางลิงก์ของรายการ ซีซัน ตอน ภาพยนตร์ หรือเกม โดยไม่ต้องใช้บัญชี"
   where: unofficial
 - name: ''
   group: more
@@ -1011,6 +1291,11 @@ rows:
     ja: Tunefind アカウントでのクイックサインイン：お気に入りにした曲とフォロー中の作品の新曲（試験的）
     ko: 'Tunefind 계정으로 빠른 로그인: 즐겨찾기한 곡과 팔로우한 작품의 새 곡 (실험적)'
     zh: 使用 Tunefind 账号快速登录：你收藏的歌曲和你关注的作品中的新歌（实验性）
+    id: "Login cepat dengan akun Tunefind Anda: lagu yang Anda favoritkan dan lagu baru dari judul yang Anda ikuti (eksperimental)"
+    hi: "अपने Tunefind खाते से त्वरित साइन-इन करें: आपके पसंदीदा गाने और फ़ॉलो किए गए टाइटल के नए गाने (प्रायोगिक)"
+    vi: "Đăng nhập nhanh bằng tài khoản Tunefind của bạn: các bài hát bạn đã yêu thích và bài hát mới trong các tác phẩm bạn theo dõi (thử nghiệm)"
+    uk: "Швидкий вхід через ваш обліковий запис Tunefind: ваші обрані пісні та нові пісні з шоу, фільмів та ігор, які ви відстежуєте (експериментальна версія)"
+    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชี Tunefind ของคุณ: เพลงที่คุณเพิ่มในรายการโปรดและเพลงใหม่จากเรื่องที่คุณติดตาม (ทดลอง)"
   where: links
 - name: Spotify Charts
   group: more
@@ -1030,6 +1315,11 @@ rows:
     ja: Spotify 自身のチャート。Spotify のクイックサインインで読み取ります（Spotify の利用規約には「サービス」で一度だけ同意します）
     ko: Spotify 자체 차트. Spotify 빠른 로그인으로 읽습니다(Spotify 약관은 서비스에서 한 번만 동의)
     zh: Spotify 自己的排行榜，通过 Spotify 快速登录读取（在“服务”中一次性接受 Spotify 条款）
+    id: "Tangga lagu resmi Spotify, dibaca dengan login cepat Spotify Anda (Anda cukup menyetujui ketentuan Spotify satu kali, di Layanan)"
+    hi: "Spotify के अपने चार्ट, आपके Spotify त्वरित साइन-इन से पढ़े जाते हैं (सेवाओं में Spotify की शर्तें एक बार स्वीकार करनी होती हैं)"
+    vi: "Bảng xếp hạng riêng của Spotify, truy cập bằng tính năng đăng nhập nhanh Spotify (bạn chỉ cần chấp nhận điều khoản của Spotify một lần trong phần Dịch vụ)"
+    uk: "Власні чарти Spotify, доступні через швидкий вхід у Spotify (умови Spotify потрібно прийняти один раз у розділі «Сервіси»)"
+    th: "ชาร์ตของ Spotify เอง อ่านข้อมูลด้วยการเข้าสู่ระบบอย่างรวดเร็วผ่านบัญชี Spotify ของคุณ (คุณยอมรับข้อกำหนดของ Spotify เพียงครั้งเดียวใน Services)"
   where: links
 - name: 'osu!'
   group: more
@@ -1047,6 +1337,11 @@ rows:
     ja: プレビュー版
     ko: 미리보기
     zh: 预览版
+    id: "pratinjau"
+    hi: "प्रीव्यू"
+    vi: "bản xem trước"
+    uk: "попередня версія"
+    th: "ตัวอย่าง"
   read: 'yes'
   write: 'yes'
   remove: 'no'
@@ -1063,6 +1358,11 @@ rows:
     ja: '自分の無料 osu! アプリ（クライアント ID とシークレット）とユーザー名。宛先としては osu!stable 用のコレクションファイルを書き出します'
     ko: '무료 osu! 앱 직접 등록(클라이언트 ID와 시크릿)과 사용자 이름. 대상으로는 osu!stable용 컬렉션 파일을 씀'
     zh: '你自己的免费 osu! 应用（client ID 和 secret）和用户名；作为目标时会写出供 osu!stable 使用的收藏文件'
+    id: "Aplikasi osu! gratis Anda sendiri (ID klien dan rahasia klien) dan nama pengguna Anda; sebagai tujuan, Trackhop menulis file koleksi untuk osu!stable"
+    hi: "आपका अपना मुफ़्त osu! ऐप (client ID और secret) और आपका उपयोगकर्ता नाम; गंतव्य के रूप में यह osu!stable के लिए कलेक्शन फ़ाइल बनाता है"
+    vi: "Ứng dụng osu! miễn phí của riêng bạn (client ID và secret) cùng tên người dùng; khi dùng làm đích, Trackhop sẽ ghi tệp bộ sưu tập cho osu!stable"
+    uk: "Ваш власний безкоштовний застосунок osu! (ID клієнта та секрет) і ваше ім’я користувача; як місце призначення записує файл колекції для osu!stable"
+    th: "แอป osu! ฟรีของคุณเอง (client ID และ secret) และชื่อผู้ใช้ของคุณ; เมื่อใช้เป็นปลายทาง จะเขียนไฟล์คอลเลกชันสำหรับ osu!stable"
   where: all
 - name: Beat Saber
   group: more
@@ -1080,6 +1380,11 @@ rows:
     ja: プレビュー版
     ko: 미리보기
     zh: 预览版
+    id: "pratinjau"
+    hi: "प्रीव्यू"
+    vi: "bản xem trước"
+    uk: "попередня версія"
+    th: "ตัวอย่าง"
   read: 'yes'
   write: 'yes'
   remove: 'no'
@@ -1096,6 +1401,11 @@ rows:
     ja: ScoreSaber または BeatLeader のプロフィールリンク。アカウントもキーも不要。宛先としては .bplist プレイリストを書き出します
     ko: ScoreSaber 또는 BeatLeader 프로필 링크. 계정과 키 불필요. 대상으로는 .bplist 플레이리스트를 씀
     zh: 你的 ScoreSaber 或 BeatLeader 个人主页链接，无需账号或密钥；作为目标时会写出 .bplist 播放列表
+    id: "Tautan profil ScoreSaber atau BeatLeader Anda, tanpa akun atau kunci; sebagai tujuan, Trackhop menulis playlist .bplist"
+    hi: "आपकी ScoreSaber या BeatLeader प्रोफ़ाइल का लिंक; खाते या कुंजी की ज़रूरत नहीं; गंतव्य के रूप में यह .bplist प्लेलिस्ट बनाता है"
+    vi: "Liên kết hồ sơ ScoreSaber hoặc BeatLeader của bạn, không cần tài khoản hoặc khóa; khi dùng làm đích, Trackhop sẽ ghi danh sách phát .bplist"
+    uk: "Посилання на ваш профіль ScoreSaber або BeatLeader, без облікового запису та ключа; як місце призначення записує плейліст .bplist"
+    th: "ลิงก์โปรไฟล์ ScoreSaber หรือ BeatLeader ของคุณ ไม่ต้องใช้บัญชีหรือคีย์; เมื่อใช้เป็นปลายทาง จะเขียนเพลย์ลิสต์ .bplist"
   where: all
 - name: 'Clone Hero, YARG'
   group: more
@@ -1113,6 +1423,11 @@ rows:
     ja: プレビュー版
     ko: 미리보기
     zh: 预览版
+    id: "pratinjau"
+    hi: "प्रीव्यू"
+    vi: "bản xem trước"
+    uk: "попередня версія"
+    th: "ตัวอย่าง"
   read: 'yes'
   write: 'no'
   remove: 'no'
@@ -1129,6 +1444,11 @@ rows:
     ja: 曲のフォルダー：各 song.ini が1曲になり、セットリストのフォルダーごとに1つのプレイリスト。フォルダーは変更されません
     ko: '곡 폴더: 각 song.ini가 한 곡이 되고 셋리스트 폴더마다 플레이리스트 하나. 폴더는 절대 수정하지 않음'
     zh: 你的歌曲文件夹：每个 song.ini 是一首歌，每个 setlist 文件夹对应一个播放列表；绝不写入该文件夹
+    id: "Folder lagu Anda: setiap song.ini menjadi satu lagu, satu playlist untuk setiap folder setlist; Trackhop tidak pernah menulis ke folder tersebut"
+    hi: "आपके गानों का फ़ोल्डर: हर song.ini से एक गाना बनता है, हर सेटलिस्ट फ़ोल्डर के लिए एक प्लेलिस्ट; फ़ोल्डर में कभी कुछ नहीं लिखा जाता"
+    vi: "Thư mục bài hát của bạn: mỗi tệp song.ini trở thành một bài hát, mỗi thư mục setlist tạo thành một danh sách phát; Trackhop không bao giờ ghi vào thư mục này"
+    uk: "Ваша папка з піснями: кожен song.ini стає піснею, один плейліст на папку сетлиста; у папку нічого не записується"
+    th: "โฟลเดอร์เพลงของคุณ: ไฟล์ song.ini แต่ละไฟล์จะกลายเป็นหนึ่งเพลง และโฟลเดอร์เซตลิสต์แต่ละโฟลเดอร์จะเป็นหนึ่งเพลย์ลิสต์; ระบบจะไม่เขียนข้อมูลลงในโฟลเดอร์นั้น"
   where: all
 - name: TikTok
   group: more
@@ -1148,6 +1468,11 @@ rows:
     ja: '動画を共有: Trackhop が使われている曲を読み取るか、音から認識します'
     ko: '영상 공유: Trackhop이 사용된 곡을 읽거나 소리로 인식해요'
     zh: 分享一个视频：Trackhop 读取它用的歌曲，或者从音频识别
+    id: "Bagikan video: Trackhop membaca lagu yang digunakan, atau mengenalinya dari audio"
+    hi: "कोई वीडियो शेयर करें: Trackhop उसमें इस्तेमाल हुए गाने की जानकारी निकालता है, या ऑडियो से उसे पहचानता है"
+    vi: "Chia sẻ một video: Trackhop đọc bài hát được dùng trong video hoặc nhận diện bài hát từ âm thanh"
+    uk: "Поділіться відео: Trackhop знайде зазначену в ньому пісню або розпізнає її за звуком"
+    th: "แชร์วิดีโอ: Trackhop จะอ่านเพลงที่วิดีโอนั้นใช้ หรือจดจำเพลงจากเสียง"
   where: unofficial
 - name:
     en: Internet radio, Shazam
@@ -1162,6 +1487,11 @@ rows:
     ja: インターネットラジオ、Shazam
     ko: 인터넷 라디오, Shazam
     zh: 网络电台、Shazam
+    id: "Radio internet, Shazam"
+    hi: "इंटरनेट रेडियो, Shazam"
+    vi: "Radio Internet, Shazam"
+    uk: "Інтернет-радіо, Shazam"
+    th: "วิทยุอินเทอร์เน็ต, Shazam"
   group: more
   read: 'yes'
   write: 'no'
@@ -1179,6 +1509,11 @@ rows:
     ja: 局が流す曲、または Shazam した曲すべて
     ko: 방송국이 트는 곡, 또는 Shazam으로 찾은 모든 곡
     zh: 电台播放的歌曲，或你用 Shazam 识别的每首歌
+    id: "Lagu yang diputar suatu stasiun, atau setiap lagu yang Anda identifikasi dengan Shazam"
+    hi: "किसी स्टेशन पर चलने वाले गाने, या Shazam से पहचाने गए आपके सभी गाने"
+    vi: "Những gì một đài phát, hoặc mọi bài hát bạn nhận diện bằng Shazam"
+    uk: "Що грає радіостанція, або кожна пісня, яку ви розпізнаєте через Shazam"
+    th: "เพลงที่สถานีเปิด หรือทุกเพลงที่คุณใช้ Shazam ค้นหา"
   where: all
 - name:
     en: Charts
@@ -1193,6 +1528,11 @@ rows:
     ja: チャート
     ko: 차트
     zh: 排行榜
+    id: "Tangga lagu"
+    hi: "चार्ट"
+    vi: "Bảng xếp hạng"
+    uk: "Чарти"
+    th: "ชาร์ต"
   group: more
   read: 'yes'
   write: 'no'
@@ -1217,6 +1557,11 @@ rows:
     ja: 国ごとの Top 100（変わるたびに更新、アカウント不要）。Apple Music デベロッパートークン（ビルドのものか自分のもの）があれば、Apple の世界と各国の Daily Top 100、各都市の Top 25 も
     ko: 국가별 Top 100 (바뀔 때마다 갱신, 계정 불필요). Apple Music 개발자 토큰(버전에 포함된 것 또는 내 것)이 있으면 Apple의 세계·국가별 Daily Top 100과 도시별 Top 25도
     zh: 某个国家的 Top 100，变化时自动更新，无需账号；有 Apple Music 开发者令牌（版本自带的或你自己的）时，还有 Apple 全球和各国的 Daily Top 100 以及各城市的 Top 25
+    id: "100 lagu teratas suatu negara, diperbarui setiap kali berubah, tanpa akun; dengan token pengembang Apple Music (bawaan build atau milik Anda), tersedia juga 100 Teratas Harian Apple untuk dunia dan setiap negara, serta 25 Teratas"
+    hi: "किसी देश का Top 100, बदलावों के साथ अपडेट होता रहता है; खाते की ज़रूरत नहीं। Apple Music डेवलपर टोकन (बिल्ड का या आपका अपना) होने पर दुनिया और हर देश के लिए Apple के Daily Top 100 और Top 25 भी"
+    vi: "Top 100 của một quốc gia, được cập nhật khi thay đổi, không cần tài khoản; với token nhà phát triển Apple Music (của bản dựng hoặc của riêng bạn), còn có Daily Top 100 của Apple cho toàn thế giới và từng quốc gia, cùng Top 25"
+    uk: "Топ-100 країни, який оновлюється в міру змін, без облікового запису; із токеном розробника Apple Music (зі збірки або вашим власним) також доступні щоденні чарти Топ-100 Apple для світу та кожної країни і Топ-25"
+    th: "Top 100 ของแต่ละประเทศ อัปเดตทุกครั้งที่ชาร์ตเปลี่ยน ไม่ต้องใช้บัญชี; หากมีโทเคนนักพัฒนาของ Apple Music (ของบิลด์หรือของคุณเอง) จะได้ Daily Top 100 ของ Apple สำหรับทั่วโลกและแต่ละประเทศ รวมถึง Top 25 ด้วย"
   where: all
   extra: Apple Music, Deezer
 - name:
@@ -1232,6 +1577,11 @@ rows:
     ja: ファイル
     ko: 파일
     zh: 文件
+    id: "File"
+    hi: "फ़ाइलें"
+    vi: "Tệp"
+    uk: "Файли"
+    th: "ไฟล์"
   group: more
   read: 'yes'
   write: 'yes'
@@ -1249,6 +1599,11 @@ rows:
     ja: インポートとエクスポート
     ko: 가져오기와 내보내기
     zh: 导入和导出
+    id: "Impor dan ekspor"
+    hi: "आयात और निर्यात"
+    vi: "Nhập và xuất"
+    uk: "Імпорт і експорт"
+    th: "นำเข้าและส่งออก"
   where: all
   extra:
     en: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, text; rekordbox XML read only
@@ -1263,3 +1618,8 @@ rows:
     ja: CSV、M3U、XSPF、JSPF、WPL/ZPL、iTunes XML、JSON、テキスト。rekordbox XML は読み込みのみ
     ko: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, 텍스트. rekordbox XML은 읽기만
     zh: CSV、M3U、XSPF、JSPF、WPL/ZPL、iTunes XML、JSON、文本；rekordbox XML 仅读取
+    id: "CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, teks; rekordbox XML hanya untuk dibaca"
+    hi: "CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, टेक्स्ट; rekordbox XML केवल पढ़ने के लिए"
+    vi: "CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, văn bản; rekordbox XML chỉ đọc"
+    uk: "CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, текст; rekordbox XML лише для читання"
+    th: "CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, ข้อความ; rekordbox XML อ่านอย่างเดียว"

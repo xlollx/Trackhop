@@ -96,6 +96,11 @@ tool-compare:
   ja: /ja/compare
   ko: /ko/compare
   zh: /zh/compare
+  id: /id/compare
+  hi: /hi/compare
+  vi: /vi/compare
+  uk: /uk/compare
+  th: /th/compare
 tool-duplicates:
   en: /duplicates
   it: /it/duplicates
@@ -109,6 +114,11 @@ tool-duplicates:
   ja: /ja/duplicates
   ko: /ko/duplicates
   zh: /zh/duplicates
+  id: /id/duplicates
+  hi: /hi/duplicates
+  vi: /vi/duplicates
+  uk: /uk/duplicates
+  th: /th/duplicates
 tool-button:
   en: /button
   it: /it/button
@@ -122,6 +132,11 @@ tool-button:
   ja: /ja/button
   ko: /ko/button
   zh: /zh/button
+  id: /id/button
+  hi: /hi/button
+  vi: /vi/button
+  uk: /uk/button
+  th: /th/button
 services:
   en: /services
   it: /it/services
@@ -135,6 +150,11 @@ services:
   ja: /ja/services
   ko: /ko/services
   zh: /zh/services
+  id: /id/services
+  hi: /hi/services
+  vi: /vi/services
+  uk: /uk/services
+  th: /th/services
 whats-new:
   en: /whats-new
   it: /it/whats-new
@@ -148,6 +168,11 @@ whats-new:
   ja: /ja/whats-new
   ko: /ko/whats-new
   zh: /zh/whats-new
+  id: /id/whats-new
+  hi: /hi/whats-new
+  vi: /vi/whats-new
+  uk: /uk/whats-new
+  th: /th/whats-new
 alexa:
   en: /guide/youtube-music-on-alexa
   it: /guide/youtube-music-su-alexa

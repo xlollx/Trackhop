@@ -1,0 +1,7 @@
+---
+layout: null
+sitemap: false
+permalink: /uk/whats-new.xml
+lang: uk
+---
+{% include whats-new-feed.xml %}
