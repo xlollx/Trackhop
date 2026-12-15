@@ -182,7 +182,7 @@ object PlaylistFiles {
                 continue
             }
             val t = (pendingLabel?.let { NamePatterns.read(it, patterns) } ?: NamePatterns.read(line, patterns))?.track()
-                ?: pendingLabel?.let { label -> splitArtistTitle(label).let { (artist, title) -> Track(id = "", title = title, artists = artist) } }
+                ?: pendingLabel?.let(::named)
                 ?: fromPath(line)
             if (t.title.isNotBlank()) out += CsvCodec.withStableId(t.copy(durationMs = pendingSeconds * 1000, path = PathMatch.local(line)))
             pendingSeconds = 0
@@ -222,7 +222,7 @@ object PlaylistFiles {
 
     private fun plsTrack(e: Map<String, String>, patterns: List<NamePatterns.Pattern>): Track? {
         val t = (e["title"]?.takeIf { it.isNotBlank() }?.let { NamePatterns.read(it, patterns) } ?: e["file"]?.let { NamePatterns.read(it, patterns) })?.track()
-            ?: e["title"]?.takeIf { it.isNotBlank() }?.let { label -> splitArtistTitle(label).let { (artist, title) -> Track(id = "", title = title, artists = artist) } }
+            ?: e["title"]?.takeIf { it.isNotBlank() }?.let(::named)
             ?: e["file"]?.let { fromPath(it) } ?: return null
         val secs = e["length"]?.toLongOrNull()?.takeIf { it > 0 } ?: 0
         return t.takeIf { it.title.isNotBlank() }?.let { CsvCodec.withStableId(it.copy(durationMs = secs * 1000, path = e["file"]?.let(PathMatch::local))) }
@@ -293,15 +293,15 @@ object PlaylistFiles {
         val dashed = DASH.split(name)
         if (dashed.size >= 3 && artistFolder != null && (same(dashed[0], artistFolder) || same(dashed[1], albumFolder))) {
             val title = withoutTrackNumber(dashed.drop(2).joinToString(" - ")).ifBlank { dashed.drop(2).joinToString(" - ") }
-            return Track(id = "", title = title, artists = CsvCodec.splitArtists(dashed[0]), album = dashed[1].trim())
+            return CsvCodec.credited(Track(id = "", title = title, artists = CsvCodec.splitArtists(dashed[0]), album = dashed[1].trim()), dashed[0])
         }
-        val (artists, title) = splitArtistTitle(name)
-        if (artists.isNotEmpty()) {
-            val album = if (artistFolder != null && artists.any { same(it, artistFolder) }) albumFolder else ""
-            return Track(id = "", title = title, artists = artists, album = album)
+        val byName = named(name)
+        if (byName.artists.isNotEmpty()) {
+            val album = if (artistFolder != null && byName.artists.any { same(it, artistFolder) }) albumFolder else ""
+            return byName.copy(album = album)
         }
-        if (artistFolder == null || albumFolder.isEmpty()) return Track(id = "", title = title)
-        return Track(id = "", title = title, artists = listOf(artistFolder), album = albumFolder)
+        if (artistFolder == null || albumFolder.isEmpty()) return Track(id = "", title = byName.title)
+        return Track(id = "", title = byName.title, artists = listOf(artistFolder), album = albumFolder)
     }
 
     fun toM3u(tracks: List<Track>): String = buildString {
@@ -502,7 +502,7 @@ object PlaylistFiles {
                             album = f["album"].orEmpty(),
                             durationMs = f["duration"]?.toLongOrNull() ?: 0,
                             isrc = f["isrc"],
-                        )
+                        ).let { CsvCodec.credited(it, f["creator"].orEmpty()) }
                     )
                 }
             }
@@ -566,11 +566,11 @@ object PlaylistFiles {
         if (title.isEmpty()) return src.takeIf { it.isNotEmpty() }?.let { fromPath(it).copy(path = PathMatch.local(it)) }?.takeIf { it.title.isNotBlank() }?.let(CsvCodec::withStableId)
         val artist = a["trackartist"]?.trim().orEmpty().ifEmpty { a["albumartist"]?.trim().orEmpty() }
         return CsvCodec.withStableId(
-            Track(
+            CsvCodec.credited(Track(
                 id = "", title = title, artists = CsvCodec.splitArtists(artist), album = a["albumtitle"]?.trim().orEmpty(),
                 durationMs = a["duration"]?.trim()?.toLongOrNull()?.takeIf { it > 0 } ?: 0,
                 path = PathMatch.local(src),
-            )
+            ), artist)
         )
     }
 
@@ -628,14 +628,18 @@ object PlaylistFiles {
         val ms = if (jspf) pick(o, listOf("duration"))?.toDoubleOrNull()?.toLong() else null
         val jspfIsrc = (o["identifier"] as? JsonArray ?: (o["identifier"]?.let { JsonArray(listOf(it)) }))
             ?.firstNotNullOfOrNull { (it as? JsonPrimitive)?.content?.takeIf { c -> c.startsWith("isrc:", ignoreCase = true) }?.substring(5)?.trim() }
-        return Track(
+        // JSPF's "creator" is one credit line, kept whole; any other artist field is split, as a CSV's is.
+        val creator = jspf && "creator" in o
+        val artist = pick(o, if (creator) listOf("creator") else ARTIST_KEYS).orEmpty()
+        val t = Track(
             id = "",
             title = title,
-            artists = if (jspf && "creator" in o) listOf(pick(o, listOf("creator")).orEmpty()).filter { it.isNotBlank() } else CsvCodec.splitArtists(pick(o, ARTIST_KEYS).orEmpty()),
+            artists = if (creator) listOf(artist).filter { it.isNotBlank() } else CsvCodec.splitArtists(artist),
             album = pick(o, ALBUM_KEYS).orEmpty(),
             durationMs = ms ?: CsvCodec.parseDuration(pick(o, DURATION_KEYS).orEmpty()),
             isrc = (pick(o, ISRC_KEYS) ?: jspfIsrc)?.takeIf { it.isNotBlank() },
         )
+        return if (creator) t else CsvCodec.credited(t, artist)
     }
 
     /** One object of a list is parsed on its own, up to this size; a bigger one is not a track. */
@@ -757,7 +761,7 @@ object PlaylistFiles {
             if (line.isEmpty() || line.startsWith("#")) continue
             // JSON punctuation or a JSON object is not a track name.
             if (line.first() in "[]{}" || line == "```" || line.startsWith("```")) continue
-            val t = NamePatterns.read(line, patterns)?.track() ?: splitArtistTitle(line).let { (artists, title) -> Track(id = "", title = title, artists = artists) }
+            val t = NamePatterns.read(line, patterns)?.track() ?: named(line)
             if (t.title.isNotBlank()) out += CsvCodec.withStableId(t)
         }
         return out
@@ -773,5 +777,12 @@ object PlaylistFiles {
         } else {
             emptyList<String>() to label.trim()
         }
+    }
+
+    /** The track a name "Artist - Title" stands for (an #EXTINF, a PLS title, a line of text), its artist part kept as written. */
+    private fun named(label: String): Track {
+        val parts = DASH.split(label.trim(), 2)
+        if (parts.size != 2 || parts[0].isBlank() || parts[1].isBlank()) return Track(id = "", title = label.trim())
+        return CsvCodec.credited(Track(id = "", title = parts[1].trim(), artists = CsvCodec.splitArtists(parts[0])), parts[0])
     }
 }
