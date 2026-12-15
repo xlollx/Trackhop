@@ -17,7 +17,7 @@
 #
 # Only /health is asked meanwhile: a page asked would put the automatic update off (DesktopUpdater.quiet).
 # GRADLE (default: gradle) and GRADLE_ARGS (default: --no-daemon) for the builds; SKIP_BUILD=1 reuses
-# the builds of the last run.
+# the builds of the last run, ONLY_BUILD=1 stops once they are made.
 set -euo pipefail
 kind=${1:?usage: update-e2e.sh <targz|deb|msi|zip|dmg>}
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -122,6 +122,7 @@ mkdir -p "$logs"
 for v in "$v0" "$v1" "$v2"; do
   java server/desktop/UpdateKeys.java verify "$e2e/keys/public.txt" "$e2e/releases/server-v$v/SHA256SUMS"
 done
+[ "${ONLY_BUILD:-}" != 1 ] || exit 0
 
 # ---------------------------------------------------------------- the stand-in for GitHub
 
