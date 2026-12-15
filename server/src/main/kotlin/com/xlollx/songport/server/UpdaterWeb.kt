@@ -109,7 +109,7 @@ internal fun Web.updaterPanel(): String {
     return """<details id="updater"><summary>${h(summary)}</summary>
 <p class="muted">${h(UpdaterTexts.INTRO)} <a href="$GUIDE#update-with-one-click">How</a></p>
 <form method="post" action="/settings"><input type="hidden" name="action" value="updater">
-<label for="updater-url">${h(UpdaterTexts.ADDRESS)}</label><input id="updater-url" name="url" value="${h(s.url)}" placeholder="http://trackhop-updater:8080" autocomplete="off" spellcheck="false">
+<label for="updater-url">${h(UpdaterTexts.ADDRESS)}</label><input id="updater-url" name="url" type="text" inputmode="url" value="${h(s.url)}" placeholder="http://trackhop-updater:8080" autocomplete="off" spellcheck="false">
 <label for="updater-token">${h(UpdaterTexts.TOKEN)}</label><input id="updater-token" name="token" type="password" autocomplete="new-password" placeholder="${if (s.tokenSet) h(UpdaterTexts.TOKEN_KEPT) else ""}">
 <p class="actions"><button class="secondary">${h(UpdaterTexts.SAVE)}</button></p></form>
 ${if (s.url.isNotEmpty() || s.tokenSet) """<div class="actions">${Html.postButton("/settings", UpdaterTexts.REMOVE, "secondary", mapOf("action" to "updater-remove"))}</div>""" else ""}
