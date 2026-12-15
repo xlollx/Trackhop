@@ -1199,17 +1199,45 @@ single tracks). Lidarr cannot send a token, so Tools › Missing on my server sh
 its own `key=`: it opens that call and nothing else, and changes when you make a new token. In
 Lidarr: *Settings › Import Lists › + › Custom List*, List URL that address.
 
-**Prometheus and Grafana.** `/api/v1/metrics` speaks Prometheus' text format; a scrape job with the
-token is enough:
+**Prometheus and Grafana.** `/api/v1/metrics` speaks Prometheus' text format: the syncs, the runs that
+failed, the songs added and removed, the tracks not found, and when each sync and the last backup ran.
+The folder [`packaging/grafana`](https://github.com/xlollx/Trackhop/tree/main/packaging/grafana) has a
+Grafana dashboard for it, and a Compose file that starts Trackhop, Prometheus and Grafana together with
+the dashboard already in place:
+
+```sh
+git clone --depth 1 https://github.com/xlollx/Trackhop && cd Trackhop/packaging/grafana
+cp .env.example .env     # write two passwords in it: Trackhop's page and Grafana's admin user
+docker compose up -d     # Trackhop alone, for now
+```
+
+Make a token in **Tools › API** and save it as the file `secrets/trackhop-token` (in an editor, so that it
+stays out of your shell history). Then start the rest:
+
+```sh
+docker compose --profile monitoring up -d
+```
+
+Open `http://127.0.0.1:3000`, sign in as `admin` with the Grafana password from `.env`: the dashboard
+*Trackhop sync server* is the first page, and fills as the syncs run. A new token is only a new file:
+Prometheus reads it on every scrape. The folder's README also covers adding Prometheus and Grafana to a
+Trackhop you already run, and what to do when the *Server* tile says *Down*.
+
+With a Prometheus and a Grafana of your own, scrape the server with the token in a file, so that it is not
+in the configuration:
 
 ```yaml
 scrape_configs:
   - job_name: trackhop
     metrics_path: /api/v1/metrics
-    bearer_token: th_your_token
+    authorization:
+      credentials_file: /etc/prometheus/trackhop-token
     static_configs:
       - targets: ["trackhop:8080"]
 ```
+
+and in Grafana choose *Dashboards › New › Import*, upload `dashboards/trackhop-dashboard.json` from that
+folder and pick your Prometheus.
 
 **Playlists and tracks.** A Home Assistant button that adds the song playing in the kitchen to a
 playlist, or a script that collects the songs a radio played:

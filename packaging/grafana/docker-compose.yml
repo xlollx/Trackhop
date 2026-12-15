@@ -1,0 +1,98 @@
+# Trackhop with Prometheus and Grafana, and a dashboard that is ready the first time you open it.
+#
+#   docker compose up -d                        Trackhop alone
+#   docker compose --profile monitoring up -d   Trackhop, Prometheus and Grafana
+#
+# The steps (passwords, the API token) and how to use this next to a Trackhop you already run:
+# README.md in this folder.
+
+name: trackhop-monitoring
+
+services:
+  trackhop:
+    image: ghcr.io/xlollx/trackhop:2.3.12
+    container_name: trackhop
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - trackhop-data:/data
+    environment:
+      SONGPORT_URL: ${TRACKHOP_URL:-http://127.0.0.1:8080}
+      SONGPORT_PASSWORD: ${TRACKHOP_PASSWORD:?Set TRACKHOP_PASSWORD in .env (copy .env.example to .env)}
+      TZ: ${TZ:-UTC}
+    # Docker keeps what a container writes to its output: without a limit that file grows for months.
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  prometheus:
+    image: prom/prometheus:v3.13.7
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    depends_on:
+      - trackhop
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=90d
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+      # The folder with the API token (secrets/trackhop-token). A folder, not the file, so that a new
+      # token saved over it is seen without a restart; it must exist (the long form says so instead of
+      # letting Docker make an empty one owned by root).
+      - type: bind
+        source: ./secrets
+        target: /run/secrets
+        read_only: true
+        bind:
+          create_host_path: false
+    # Prometheus' own page (its targets, and why one is down) is not published. To look at it, remove
+    # the # of these two lines and open http://127.0.0.1:9090/targets
+    #ports:
+    #  - "127.0.0.1:9090:9090"
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  grafana:
+    image: grafana/grafana:13.3.3
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    ports:
+      - "3000:3000"
+    environment:
+      # The password of the "admin" user, read the first time Grafana starts (README.md: changing it later).
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env (copy .env.example to .env)}
+      # Nobody gets in without signing in, and nobody can sign themselves up.
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      # The Trackhop dashboard is the first page after signing in.
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/trackhop-dashboard.json
+      # No calls home: usage statistics, update checks, Gravatar, and no plugin downloads at the first
+      # start (the dashboard needs only the Prometheus data source that comes with Grafana).
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      # Only these two folders of provisioning/: Grafana's own empty ones stay for the rest.
+      - ./provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./dashboards:/etc/grafana/dashboards:ro
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  trackhop-data:
+  prometheus-data:
+  grafana-data:

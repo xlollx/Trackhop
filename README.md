@@ -624,8 +624,10 @@ full backup as `"event": "backup.finished"`. With a secret, the `X-Trackhop-Sign
 that the call came from your Trackhop. Example: a Home Assistant *Webhook* trigger that sends a
 notification when tracks were not found, and a `rest_command` that starts every sync.
 
-**Grafana.** Point Prometheus at `/api/v1/metrics` with the token as `bearer_token` to chart what
-every sync adds and misses, and alert when one fails.
+**Grafana.** [`packaging/grafana`](packaging/grafana) has a ready dashboard and a Compose file that
+starts Trackhop with Prometheus and Grafana. With a Prometheus of your own, scrape `/api/v1/metrics` with the
+token in a file (`authorization: credentials_file`) to chart what every sync adds and misses, and alert
+when one fails.
 
 Details and more examples: [Docker guide › API](https://trackhop.org/guide/docker#api).
 
