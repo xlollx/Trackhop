@@ -133,6 +133,10 @@ standin=$!
 health() { curl -sf -m 3 "$app_url/health" > /dev/null 2>&1; }
 prop() { sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1 | tr -d '\r'; }
 
+# Trackhop's port is fixed: another Trackhop answering on it would be taken for this one.
+if health; then kill "$standin"; echo "Something already answers on $app_url: stop it first" >&2; exit 1; fi
+started_app=
+
 finish() {
   local code=$?
   set +e
@@ -143,7 +147,8 @@ finish() {
   cp "$work"/install-*.log "$work/helper.log" "$logs/" 2>/dev/null
   echo "== state.properties"; cat "$state" 2>/dev/null
   echo "== started.properties"; cat "$started" 2>/dev/null
-  curl -sf -m 5 -X POST -H "Origin: $app_url" "$app_url/quit" > /dev/null 2>&1
+  # Only the Trackhop this run started.
+  [ -z "$started_app" ] || curl -sf -m 5 -X POST -H "Origin: $app_url" "$app_url/quit" > /dev/null 2>&1
   kill "$standin" 2>/dev/null
   exit "$code"
 }
@@ -176,6 +181,7 @@ printf 'auto=true\n' > "$state"
 
 start_app() {
   echo "== Starting Trackhop ($1)"
+  started_app=1
   SONGPORT_UPDATE_SOURCE="http://127.0.0.1:$port" "$launcher" --background > "$logs/app-$1.log" 2>&1 &
   for _ in $(seq 1 120); do health && return 0; sleep 1; done
   echo "Trackhop did not answer" >&2
@@ -196,12 +202,8 @@ wait_for() { # outcome version
   return 1
 }
 
-installed_version() {
-  case "$kind" in
-    deb) dpkg-query -W -f='${Version}' trackhop ;;
-    *) ls "$jars" | sed -n 's/^songport-server-\(.*\)\.jar$/\1/p' ;;
-  esac
-}
+# The version in the app's folder (the .deb's own version carries jpackage's release: 1.2.3-1).
+installed_version() { ls "$jars" | sed -n 's/^songport-server-\(.*\)\.jar$/\1/p'; }
 
 # ---------------------------------------------------------------- 3. a version that does not start
 
