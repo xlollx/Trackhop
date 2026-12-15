@@ -498,10 +498,13 @@ That is not done from here. Its uid (`trackhop-sync-server`) stays the same in l
 **Each release.** Bump the `trackhop` tag in `grafana/docker-compose.yml` to the new server version (like the
 Umbrel and Dokploy ones). Prometheus and Grafana only when wanted: both are pinned to a patch of a
 supported release. The tag must never be older than the release that
-counts the runs since the server started (`Api.countRun`): before it, `trackhop_sync_added_total`,
+has both of these. The counters since the server started (`Api.countRun`): before it, `trackhop_sync_added_total`,
 `_removed_total` and `_runs_failed_total` were summed from the stored runs (the last 200 of all the syncs), so they
 went down as old runs were forgotten, and the bars and totals of the dashboard were wrong once the history was
-full.
+full. And the last-run series read from the run history once the store has forgotten the run (`Api.lastRuns`):
+before it, `trackhop_sync_last_ok`, `_last_added`, `_last_removed`, `_last_not_found` and `_source_tracks` read 0
+for a sync whose last run was older than those 200, and the dashboard's *Last result* and *Failing now* would show
+a failure that did not happen.
 
 **Changing the dashboard.** Import it into a scratch Grafana (*Dashboards › New › Import*), change it there,
 then export it as JSON for use in another instance (this writes `__inputs` back) and replace the file; keep the

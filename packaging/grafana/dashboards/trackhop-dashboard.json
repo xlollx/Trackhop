@@ -64,7 +64,7 @@
       }
     ]
   },
-  "description": "The playlist syncs of a Trackhop server (Docker or Desktop): runs, failures, songs added and removed, tracks not found, how long ago each sync and the last backup ran. Needs Prometheus scraping the server's /api/v1/metrics with an API token.",
+  "description": "The playlist syncs of a Trackhop server (Docker or Desktop): which syncs fail, songs added and removed, tracks not found, how long ago each sync and the last backup ran. Needs Prometheus scraping the server's /api/v1/metrics with an API token.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
@@ -145,7 +145,7 @@
       },
       "gridPos": {
         "h": 3,
-        "w": 6,
+        "w": 8,
         "x": 0,
         "y": 1
       },
@@ -212,8 +212,8 @@
       },
       "gridPos": {
         "h": 3,
-        "w": 6,
-        "x": 6,
+        "w": 8,
+        "x": 8,
         "y": 1
       },
       "id": 3,
@@ -279,8 +279,8 @@
       },
       "gridPos": {
         "h": 3,
-        "w": 6,
-        "x": 12,
+        "w": 8,
+        "x": 16,
         "y": 1
       },
       "id": 4,
@@ -349,9 +349,9 @@
       },
       "gridPos": {
         "h": 3,
-        "w": 6,
-        "x": 18,
-        "y": 1
+        "w": 8,
+        "x": 0,
+        "y": 4
       },
       "id": 5,
       "options": {
@@ -392,6 +392,76 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
+      "description": "Syncs whose last run failed. A sync stays counted until one of its runs ends well (the table says which: Last result).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 8,
+        "x": 8,
+        "y": 4
+      },
+      "id": 6,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "expr": "count(trackhop_sync_last_ok{job=~\"$job\"} == 0) or vector(0)",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Failing now",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
       "description": "Runs that failed in the selected time range, all syncs.",
       "fieldConfig": {
         "defaults": {
@@ -419,11 +489,11 @@
       },
       "gridPos": {
         "h": 3,
-        "w": 6,
-        "x": 0,
+        "w": 8,
+        "x": 16,
         "y": 4
       },
-      "id": 6,
+      "id": 7,
       "options": {
         "colorMode": "background",
         "graphMode": "none",
@@ -508,11 +578,11 @@
       },
       "gridPos": {
         "h": 3,
-        "w": 6,
-        "x": 6,
-        "y": 4
+        "w": 8,
+        "x": 0,
+        "y": 7
       },
-      "id": 7,
+      "id": 8,
       "options": {
         "colorMode": "background",
         "graphMode": "none",
@@ -597,11 +667,11 @@
       },
       "gridPos": {
         "h": 3,
-        "w": 6,
-        "x": 12,
-        "y": 4
+        "w": 8,
+        "x": 8,
+        "y": 7
       },
-      "id": 8,
+      "id": 9,
       "options": {
         "colorMode": "background",
         "graphMode": "none",
@@ -640,7 +710,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Tracks the last runs could not find on their destination, all syncs.",
+      "description": "Tracks the last runs could not find on their destination, all syncs. A run with nothing to do counts 0.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -675,11 +745,11 @@
       },
       "gridPos": {
         "h": 3,
-        "w": 6,
-        "x": 18,
-        "y": 4
+        "w": 8,
+        "x": 16,
+        "y": 7
       },
-      "id": 9,
+      "id": 10,
       "options": {
         "colorMode": "value",
         "graphMode": "none",
@@ -703,7 +773,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "sum(trackhop_sync_last_not_found{job=~\"$job\"})",
+          "expr": "sum(trackhop_sync_last_not_found{job=~\"$job\"}) or vector(0)",
           "format": "time_series",
           "instant": true,
           "range": false,
@@ -719,9 +789,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 7
+        "y": 10
       },
-      "id": 10,
+      "id": 11,
       "panels": [],
       "title": "Syncs",
       "type": "row"
@@ -731,7 +801,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "One row per sync. Added, Removed and Failed runs are totals in the selected time range; Not found and Source tracks are from the last run; Last run is how long ago it was.",
+      "description": "One row per sync. Last run is how long ago it was and Last result how it ended. Added, Removed and Failed runs are totals in the selected time range. Not found and Source tracks are from the last run. A dash is a number Trackhop does not have: the sync never ran, its last run is no longer in its history, or (Source tracks) that run did not read its source.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -885,6 +955,71 @@
               {
                 "id": "custom.align",
                 "value": "right"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last result"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "failed",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "ok",
+                        "index": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "color": "text",
+                        "index": 9,
+                        "text": "-"
+                      }
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -1174,9 +1309,9 @@
         "h": 9,
         "w": 24,
         "x": 0,
-        "y": 8
+        "y": 11
       },
-      "id": 11,
+      "id": 12,
       "options": {
         "cellHeight": "sm",
         "footer": {
@@ -1226,7 +1361,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max by (id, name) (round(increase(trackhop_sync_added_total{job=~\"$job\", name=~\"$sync\"}[$__range])))",
+          "expr": "max by (id, name) (trackhop_sync_last_ok{job=~\"$job\", name=~\"$sync\"})",
           "format": "table",
           "instant": true,
           "range": false,
@@ -1238,7 +1373,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max by (id, name) (round(increase(trackhop_sync_removed_total{job=~\"$job\", name=~\"$sync\"}[$__range])))",
+          "expr": "max by (id, name) (round(increase(trackhop_sync_added_total{job=~\"$job\", name=~\"$sync\"}[$__range])))",
           "format": "table",
           "instant": true,
           "range": false,
@@ -1250,7 +1385,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max by (id, name) (round(increase(trackhop_sync_runs_failed_total{job=~\"$job\", name=~\"$sync\"}[$__range])))",
+          "expr": "max by (id, name) (round(increase(trackhop_sync_removed_total{job=~\"$job\", name=~\"$sync\"}[$__range])))",
           "format": "table",
           "instant": true,
           "range": false,
@@ -1262,7 +1397,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max by (id, name) (trackhop_sync_last_not_found{job=~\"$job\", name=~\"$sync\"})",
+          "expr": "max by (id, name) (round(increase(trackhop_sync_runs_failed_total{job=~\"$job\", name=~\"$sync\"}[$__range])))",
           "format": "table",
           "instant": true,
           "range": false,
@@ -1274,11 +1409,23 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max by (id, name) (trackhop_sync_source_tracks{job=~\"$job\", name=~\"$sync\"} > 0)",
+          "expr": "max by (id, name) (trackhop_sync_last_not_found{job=~\"$job\", name=~\"$sync\"})",
           "format": "table",
           "instant": true,
           "range": false,
           "refId": "G"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "expr": "max by (id, name) (trackhop_sync_source_tracks{job=~\"$job\", name=~\"$sync\"} > 0)",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "H"
         }
       ],
       "title": "Every sync",
@@ -1303,17 +1450,19 @@
               "Value #D": 4,
               "Value #E": 5,
               "Value #F": 6,
-              "Value #G": 7
+              "Value #G": 7,
+              "Value #H": 8
             },
             "renameByName": {
               "name": "Sync",
               "Value #A": "Running",
               "Value #B": "Last run",
-              "Value #C": "Added",
-              "Value #D": "Removed",
-              "Value #E": "Failed runs",
-              "Value #F": "Not found",
-              "Value #G": "Source tracks"
+              "Value #C": "Last result",
+              "Value #D": "Added",
+              "Value #E": "Removed",
+              "Value #F": "Failed runs",
+              "Value #G": "Not found",
+              "Value #H": "Source tracks"
             }
           }
         }
@@ -1325,9 +1474,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 17
+        "y": 20
       },
-      "id": 12,
+      "id": 13,
       "panels": [],
       "title": "Activity",
       "type": "row"
@@ -1395,9 +1544,9 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 18
+        "y": 21
       },
-      "id": 13,
+      "id": 14,
       "options": {
         "legend": {
           "calcs": [],
@@ -1492,9 +1641,9 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 18
+        "y": 21
       },
-      "id": 14,
+      "id": 15,
       "options": {
         "legend": {
           "calcs": [],
@@ -1532,9 +1681,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 26
+        "y": 29
       },
-      "id": 15,
+      "id": 16,
       "panels": [],
       "title": "Failures and freshness",
       "type": "row"
@@ -1603,9 +1752,9 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 27
+        "y": 30
       },
-      "id": 16,
+      "id": 17,
       "options": {
         "legend": {
           "calcs": [],
@@ -1677,9 +1826,9 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 27
+        "y": 30
       },
-      "id": 17,
+      "id": 18,
       "options": {
         "displayMode": "gradient",
         "maxVizHeight": 300,
@@ -1722,9 +1871,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 35
+        "y": 38
       },
-      "id": 18,
+      "id": 19,
       "panels": [],
       "title": "Not found and size",
       "type": "row"
@@ -1734,7 +1883,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Tracks the sync's last run could not find on its destination. Open the sync's run in Trackhop to review them.",
+      "description": "Tracks the sync's last run could not find on its destination (a run with nothing to do counts 0). Open the sync's run in Trackhop to review them. A sync that never ran, or whose last run is no longer in its history, is not listed.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1772,9 +1921,9 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 36
+        "y": 39
       },
-      "id": 19,
+      "id": 20,
       "options": {
         "displayMode": "gradient",
         "maxVizHeight": 300,
@@ -1816,7 +1965,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Tracks in each sync's source at its last run. A gap is a sync whose last run is no longer in the server's history.",
+      "description": "Tracks in each sync's source at its last run. A run with nothing to do, or one that failed before reading the source, shows nothing, and the line goes on over it.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1873,9 +2022,9 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 36
+        "y": 39
       },
-      "id": 20,
+      "id": 21,
       "options": {
         "legend": {
           "calcs": [

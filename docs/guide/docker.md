@@ -1201,8 +1201,8 @@ single tracks). Lidarr cannot send a token, so Tools › Missing on my server sh
 its own `key=`: it opens that call and nothing else, and changes when you make a new token. In
 Lidarr: *Settings › Import Lists › + › Custom List*, List URL that address.
 
-**Prometheus and Grafana.** `/api/v1/metrics` speaks Prometheus' text format: the syncs, the runs that
-failed, the songs added and removed, the tracks not found, and when each sync and the last backup ran.
+**Prometheus and Grafana.** `/api/v1/metrics` speaks Prometheus' text format: the syncs, whether each one's
+last run ended well, the runs that failed, the songs added and removed, the tracks not found, and when each sync and the last backup ran.
 The folder [`packaging/grafana`](https://github.com/xlollx/Trackhop/tree/main/packaging/grafana) has a
 Grafana dashboard for it, and a Compose file that starts Trackhop, Prometheus and Grafana together with
 the dashboard already in place:

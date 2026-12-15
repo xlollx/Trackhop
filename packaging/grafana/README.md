@@ -1,12 +1,12 @@
 # Trackhop in Grafana
 
-A ready dashboard for the metrics of a Trackhop server: how many syncs there are, which runs failed, the songs added and removed, the tracks not found, and how long ago each sync and the last backup ran. This folder also has a Docker Compose file that starts Trackhop, Prometheus and Grafana together, with the data source and the dashboard already in place.
+A ready dashboard for the metrics of a Trackhop server: how many syncs there are, which of them failed on their last run, the runs that failed, the songs added and removed, the tracks not found, and how long ago each sync and the last backup ran. This folder also has a Docker Compose file that starts Trackhop, Prometheus and Grafana together, with the data source and the dashboard already in place.
 
 Guide: <https://trackhop.org/guide/docker#api>.
 
 The Compose file starts its own Trackhop. If you already run one, read *With the Trackhop you already run* below first.
 
-![The Trackhop dashboard in Grafana: tiles for the server, a table with every sync, and graphs of the songs added and removed, the failed runs, when each sync ran, the tracks not found and the size of each source](dashboard.png)
+![The Trackhop dashboard in Grafana: tiles for the server and its syncs, a table with every sync and how its last run ended, and graphs of the songs added and removed, the failed runs, when each sync ran, the tracks not found and the size of each source](dashboard.png)
 
 ## Start it with Docker Compose
 
@@ -79,6 +79,8 @@ scrape_configs:
 
 **Grafana** (10.4 or newer). *Dashboards › New › Import*, upload `dashboards/trackhop-dashboard.json`, choose your Prometheus data source. The two lists at the top (*Job*, *Sync*) fill themselves from Prometheus.
 
+**Trackhop.** The dashboard needs the Trackhop version in this folder's `docker-compose.yml`, or a newer one. An older one counts the runs from the last 200 it still has, so the bars and totals go wrong once that history is full, and for a sync whose last run is older than those 200 it gives a 0, which *Last result* and *Failing now* take for a failure.
+
 ## With the Trackhop you already run
 
 This Compose file starts its own Trackhop (port 8080, the container name `trackhop`), so it cannot run next to one that is already there.
@@ -134,10 +136,11 @@ The metrics are those of `GET /api/v1/metrics`. The dashboard uses these:
 | `trackhop_backup_last_run_timestamp_seconds` | | When the last full backup ended (Unix time; 0 if never). |
 | `trackhop_sync_last_run_timestamp_seconds` | `id`, `name` | When the sync last ran (0 if never). |
 | `trackhop_sync_running` | `id`, `name` | 1 while it runs. |
-| `trackhop_sync_last_added`, `…_last_removed`, `…_last_not_found`, `…_source_tracks` | `id`, `name` | What its last run found, from Trackhop's history of runs. The history keeps the last 200 runs of all the syncs together: for a sync whose last run is older, these read 0 (the dashboard leaves out a *Source tracks* of 0). `trackhop_sync_last_ok` reads 0 then too, so the dashboard does not use it: failed runs are counted by `…_runs_failed_total`. |
+| `trackhop_sync_last_ok`, `…_last_added`, `…_last_removed`, `…_last_not_found`, `…_source_tracks` | `id`, `name` | What the sync's last run did: whether it ended well (1 or 0), the tracks it added, removed and could not find, and the tracks in its source. Trackhop reads them from the report of that run and, once the 200 reports it keeps (all the syncs together) no longer include it, from its history of runs (`run-history.json` in its data folder, up to a year), so a sync that runs rarely keeps its numbers, and a restart does not lose them. A sync that never ran, or whose last run is in neither, has no line in them: it is left out, never shown as 0. After a run with nothing to do, or one that failed before reading its source, the last two read 0 (the dashboard leaves out a *Source tracks* of 0). |
 | `trackhop_sync_added_total`, `…_removed_total`, `…_runs_failed_total` | `id`, `name` | Counters since the server started (a restart starts them at 0, which Prometheus handles): use `increase()` or `rate()`, as the dashboard does. |
 
 Prometheus adds `job` and `instance`.
 
 - **Bars** (*Songs added*, *Songs removed*, *Failed runs*): how much the counter went up in each bar, which is 5 minutes or longer depending on the time range. A bar appears when its time is over, so the newest minutes are not on it yet. A sync's very first bar is an estimate, and so can be a bar that holds a restart of the server.
-- **Tiles and table**: the *Failed runs* tile and the *Added*, *Removed* and *Failed runs* columns are Prometheus' `increase()` over the time range chosen at the top right. It estimates a little at the edges of the range: for a few hours or less, or for a sync that is new, a total can be off by a song or two.
+- **Tiles and table**: the *Failed runs* tile and the *Added*, *Removed* and *Failed runs* columns are Prometheus' `increase()` over the time range chosen at the top right. It estimates a little at the edges of the range: for a few hours or less, or for a sync that is new, a total can be off by a song or two. *Failing now* and the *Last result*, *Not found* and *Source tracks* columns are not totals: they are what each sync's last run was. *Failing now* counts the syncs whose last run failed, until one of their runs ends well.
+- **Dashes**: in the table, a dash is a number Trackhop does not have. The sync never ran, or its last run is in neither its reports nor its history of runs; for *Source tracks*, also a last run that did not read its source.
