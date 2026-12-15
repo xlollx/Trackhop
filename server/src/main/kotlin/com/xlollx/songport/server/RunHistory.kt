@@ -40,11 +40,12 @@ internal data class RunNumbers(
     val skipped: Boolean,
 ) {
     companion object {
-        /** No run: what the metrics give for a sync that has not run yet. */
-        val NONE = RunNumbers(ok = false, added = 0, removed = 0, notFound = 0, toReview = 0, sourceTracks = 0, skipped = false)
+        fun of(r: SyncReport): RunNumbers =
+            RunNumbers(r.ok, r.added, r.removed, r.unmatched.size, r.reviewTracks.size, r.sourceCount, r.skipped)
 
-        fun of(r: SyncReport?): RunNumbers =
-            if (r == null) NONE else RunNumbers(r.ok, r.added, r.removed, r.unmatched.size, r.reviewTracks.size, r.sourceCount, r.skipped)
+        /** The numbers of a run from its line of the history ([RunHistory.Entry.of] is the way in): the same as [of] gave for its report. */
+        fun of(e: RunHistory.Entry): RunNumbers =
+            RunNumbers(e.ok, e.added, e.removed, e.notFound, e.toReview, e.sourceTracks, e.skipped)
     }
 }
 
