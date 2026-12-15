@@ -220,6 +220,10 @@
     <string name="editor_source_ai_desc">Utwory zaproponowane przez AI są przechowywane w pliku „%1$s”. Aby dodać kolejne, użyj „Rozszerz z AI” w menu synchronizacji.</string>
     <string name="link_not_connected">Najpierw połącz %1$s, aby odczytać ten link.</string>
     <string name="link_resolving">Odczytywanie playlisty…</string>
+    <!-- A link pasted where another service's was meant (#163): pick that service, or this version cannot read its links. -->
+    <string name="wrong_source_pick">To jest link do %1$s: wybierz %1$s jako źródło.</string>
+    <string name="wrong_source_unreadable">To jest link do %1$s, a ta wersja Trackhop nie potrafi odczytywać linków do %1$s.</string>
+    <string name="wrong_source_use">Użyj %1$s</string>
     <string name="note_no_removals">%1$s nie pozwala usuwać utworów z playlisty przez swoje API: pozostawiono %2$d utworów.</string>
     <string name="note_removals_deferred">Usunięcia odłożone: wyszukiwanie nie zostało ukończone, więc %1$d utworów w celu, które jeszcze do niczego nie pasowały, pozostawiono na miejscu. Zostaną sprawdzone, gdy jakieś uruchomienie się zakończy.</string>
     <string name="note_removals_capped">Usunięcia wstrzymane: to uruchomienie usunęłoby %1$d z %2$d utworów w celu. Stuknij status synchronizacji, aby otworzyć podgląd i je zobaczyć; jeśli naprawdę mają zniknąć, zaznacz tam „Usuń te utwory” i uruchom. Jeśli źródło naprawdę ich nie straciło, serwis podał niepełną listę i nic nie powinno zniknąć.</string>

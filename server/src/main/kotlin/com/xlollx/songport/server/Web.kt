@@ -25,6 +25,7 @@ import com.xlollx.songport.sync.SoundCloudPublic
 import com.xlollx.songport.sync.Labels
 import com.xlollx.songport.sync.SyncFilter
 import com.xlollx.songport.sync.SyncState
+import com.xlollx.songport.sync.WrongSource
 import kotlinx.coroutines.runBlocking
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -1441,23 +1442,13 @@ if (location.hash.length > 1) {
             ?.takeIf { it.providerId == src.serviceId }?.playlistId
     }
 
-    /** When a link pasted for [src] belongs to another service: a sentence pointing to that service, or null. */
+    /**
+     * When a link pasted for [src] belongs to another service: a sentence pointing to that service, or null.
+     * Which service and what to call it is [WrongSource]'s, which the app words in its own strings.
+     */
     internal fun wrongSourceHint(src: MusicProvider, text: String): String? {
-        val other = com.xlollx.songport.sync.PlaylistLinks.parse(text)?.providerId ?: (if (Regex("""https?://(?:on\.soundcloud\.com|snd\.sc)/""").containsMatchIn(text)) "soundcloud" else null) ?: return null
-        if (other == src.serviceId) return null
-        val there = Providers.services().firstOrNull { it.serviceId == other }
-        val name = there?.label(env) ?: when (other) {
-            "soundcloud" -> "SoundCloud"
-            "netease" -> "NetEase Cloud Music"
-            "qqmusic" -> "QQ Music"
-            "anghami" -> "Anghami"
-            "jiosaavn" -> "JioSaavn"
-            "gaana" -> "Gaana"
-            "tunefind" -> "Tunefind"
-            "kkbox" -> "KKBOX"
-            else -> other.replaceFirstChar { it.uppercase() }
-        }
-        return if (there != null) "This is a $name link: pick $name as the source." else "This is a $name link, and this version of Trackhop can't read $name links."
+        val h = WrongSource.hint(text, src.serviceId) { id -> Providers.services().firstOrNull { it.serviceId == id }?.label(env) } ?: return null
+        return if (h.available) "This is a ${h.name} link: pick ${h.name} as the source." else "This is a ${h.name} link, and this version of Trackhop can't read ${h.name} links."
     }
 
     /** Synology Audio Station as a sync's destination: writing to it is experimental, so the form asks for an "I understand". */

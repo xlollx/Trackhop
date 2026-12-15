@@ -220,6 +220,10 @@
     <string name="editor_source_ai_desc">Yapay zekanın önerdiği parçalar “%1$s” dosyasında tutulur. Daha fazlasını eklemek için senkronizasyon menüsündeki “Yapay zeka ile genişlet” seçeneğini kullanın.</string>
     <string name="link_not_connected">Bu bağlantıyı okumak için önce %1$s hesabınızı bağla.</string>
     <string name="link_resolving">Çalma listesi okunuyor…</string>
+    <!-- A link pasted where another service's was meant (#163): pick that service, or this version cannot read its links. -->
+    <string name="wrong_source_pick">Bu bir %1$s bağlantısı: kaynak olarak %1$s seçin.</string>
+    <string name="wrong_source_unreadable">Bu bir %1$s bağlantısı ve Trackhop’un bu sürümü %1$s bağlantılarını okuyamıyor.</string>
+    <string name="wrong_source_use">%1$s kullan</string>
     <string name="note_no_removals">%1$s, API\'si üzerinden çalma listesinden parça kaldırmaya izin vermiyor: %2$d parça yerinde bırakıldı.</string>
     <string name="note_removals_deferred">Kaldırmalar ertelendi: arama tamamlanmadığından, hedefte henüz hiçbir şeyle eşleşmeyen %1$d parça yerinde bırakıldı. Bir çalıştırma tamamlandığında yeniden değerlendirilecek.</string>
     <string name="note_removals_capped">Kaldırmalar bekletildi: bu çalıştırma hedefteki %1$d parçayı kaldıracaktı (toplam %2$d). Önizlemeyi açıp görmek için senkronizasyonun durumuna dokunun; gerçekten kaldırılmaları gerekiyorsa orada “Bu parçaları kaldır” seçeneğini işaretleyip çalıştırın. Kaynak bunları gerçekten kaybetmediyse servis listeyi eksik vermiştir ve hiçbir şey kaldırılmamalıdır.</string>

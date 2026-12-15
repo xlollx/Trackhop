@@ -220,6 +220,10 @@
     <string name="editor_source_ai_desc">AI가 제안한 곡은 “%1$s” 파일에 보관돼요. 더 추가하려면 동기화 메뉴의 “AI로 확장”을 사용하세요.</string>
     <string name="link_not_connected">이 링크를 읽으려면 먼저 %1$s 연결이 필요해요.</string>
     <string name="link_resolving">플레이리스트 읽는 중…</string>
+    <!-- A link pasted where another service's was meant (#163): pick that service, or this version cannot read its links. -->
+    <string name="wrong_source_pick">%1$s 링크예요. %1$s을(를) 원본으로 선택하세요.</string>
+    <string name="wrong_source_unreadable">%1$s 링크예요. 이 버전의 Trackhop은 %1$s 링크를 읽을 수 없어요.</string>
+    <string name="wrong_source_use">%1$s 사용</string>
     <string name="note_no_removals">%1$s API로는 플레이리스트에서 곡을 삭제할 수 없어요. %2$d곡을 그대로 두었습니다.</string>
     <string name="note_removals_deferred">삭제를 미뤘어요. 검색이 끝나지 않아, 아직 아무것과도 일치하지 않은 대상의 %1$d곡을 그대로 두었습니다. 실행이 완료되면 다시 검토해요.</string>
     <string name="note_removals_capped">삭제를 보류했어요. 이번 실행은 대상에서 %1$d곡을 삭제하게 돼요(대상 전체는 %2$d곡). 동기화 상태를 탭해 미리보기를 열고 확인하세요. 정말 삭제해야 한다면 거기서 ‘이 곡들 삭제’에 체크한 뒤 실행하세요. 원본에서 정말 사라진 게 아니라면 서비스가 목록을 불완전하게 보낸 것이니 아무것도 삭제하면 안 돼요.</string>

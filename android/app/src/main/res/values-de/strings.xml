@@ -220,6 +220,10 @@
     <string name="editor_source_ai_desc">Die von der KI vorgeschlagenen Titel liegen in der Datei „%1$s“. Mehr davon gibt „Mit KI verlängern“ im Menü der Synchronisation.</string>
     <string name="link_not_connected">Verbinde zuerst %1$s, um diesen Link zu lesen.</string>
     <string name="link_resolving">Playlist wird gelesen…</string>
+    <!-- A link pasted where another service's was meant (#163): pick that service, or this version cannot read its links. -->
+    <string name="wrong_source_pick">Das ist ein Link von %1$s: Wähle %1$s als Quelle.</string>
+    <string name="wrong_source_unreadable">Das ist ein Link von %1$s, und diese Version von Trackhop kann Links von %1$s nicht lesen.</string>
+    <string name="wrong_source_use">%1$s verwenden</string>
     <string name="note_no_removals">%1$s erlaubt über seine API kein Entfernen von Titeln aus einer Playlist: %2$d Titel wurden belassen.</string>
     <string name="note_removals_deferred">Entfernungen verschoben: Die Suche wurde nicht abgeschlossen, daher bleiben %1$d Titel im Ziel ohne Entsprechung vorerst stehen. Sie werden geprüft, wenn ein Lauf ganz durchläuft.</string>
     <string name="note_removals_capped">Entfernungen zurückgehalten: dieser Lauf würde %1$d der %2$d Titel im Ziel entfernen. Tippe auf den Status des Syncs, um die Vorschau zu öffnen und sie zu sehen; sollen sie wirklich weg, hake dort „Diese Titel entfernen“ an und starte ihn. Hat die Quelle sie nicht wirklich verloren, hat der Dienst sie unvollständig gelesen und nichts darf weg.</string>

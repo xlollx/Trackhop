@@ -2488,6 +2488,8 @@ fun SyncEditorScreen(
     // A pasted link is a source of its own: the field stays, the service's playlist list does not.
     var linkMode by rememberSaveable { mutableStateOf(job.source.link != null) }
     var linkText by rememberSaveable { mutableStateOf(job.source.link ?: "") }
+    // A link typed in a service's search is another service's (#163): the link's field takes it and reads it at once.
+    val linkNow = remember { mutableStateOf(false) }
     // Every song the user Shazams: the source is the playlist the Shazam app fills on Spotify or
     // Apple Music, looked up among the connected accounts instead of picked from a list.
     var shazamMode by rememberSaveable { mutableStateOf(job.shazam) }
@@ -2949,7 +2951,7 @@ fun SyncEditorScreen(
                             })
                             shazamMode -> ({})
                             linkMode -> ({
-                                LinkImportField(initial = linkText, keep = true) { providerId, playlist, text ->
+                                LinkImportField(initial = linkText, keep = true, resolveNow = linkNow) { providerId, playlist, text ->
                                     srcProvider = providerId
                                     srcPlaylist = playlist
                                     linkText = text
@@ -2966,6 +2968,12 @@ fun SyncEditorScreen(
                             onSignIn = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) ({ pickSrcFolder() }) else ({ srcSheet = false; onConnectService() }),
                             signInLabel = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) R.string.clonehero_folder_choose else R.string.sign_in_again,
                             networkError = (srcLists as? Loaded.Failed)?.network == true,
+                            // A link of another service typed in the search: pick that service as the source (#163), the link in the link's field.
+                            pasted = PastedLink(srcObj?.serviceId) { pastedLink ->
+                                linkMode = true; shazamMode = false; radioMode = false; srcPlaylist = null
+                                linkText = pastedLink
+                                linkNow.value = true
+                            },
                             header = {
                                 // The radio stations and Shazam are accounts like the others (2.2): picked, they make a radio or Shazam sync.
                                 ProviderPicker(srcProviders, when { linkMode -> ""; shazamMode -> com.xlollx.songport.sync.RadioConnectors.SHAZAM; radioMode -> radioVia.orEmpty(); else -> srcProvider }, link = true, linkSelected = linkMode,
@@ -3475,15 +3483,64 @@ private fun NewPlaylistThumb(size: androidx.compose.ui.unit.Dp) {
     ) { Icon(Icons.Filled.Add, null, tint = Color.White, modifier = Modifier.size(size * 0.5f)) }
 }
 
-/** Campo per incollare il link di una playlist pubblica e usarla come origine. */
+/**
+ * Campo per incollare il link di una playlist pubblica e usarla come origine. [resolveNow]: another place
+ * (the source's search) handed the link over, to be read at once as if "Use link" were tapped (#163).
+ */
 @Composable
-private fun LinkImportField(initial: String = "", keep: Boolean = false, onResolved: (String, Playlist, String) -> Unit) {
+private fun LinkImportField(initial: String = "", keep: Boolean = false, resolveNow: androidx.compose.runtime.MutableState<Boolean>? = null, onResolved: (String, Playlist, String) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     // A link pasted and not looked up yet is still there after a rotation.
     var text by rememberSaveable { mutableStateOf(initial) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    // A link of a service this build cannot read says so as it is pasted, before "Use link" has nothing to say but "not recognised" (#163).
+    val unreadable = rememberUnreadableLink(text)
+
+    fun use() {
+        error = null
+        busy = true
+        scope.launch {
+            // Short share links (open.spotify.com/s/…) are followed to the playlist first.
+            val ref = com.xlollx.songport.sync.LinkResolver.resolve(ctx, text)
+            // A Spotify link opens with whichever Spotify route is connected, web or official.
+            val provider = ref?.let { r ->
+                val named = com.xlollx.songport.providers.linkProvider(ctx, r.providerId)
+                named?.takeIf { it.canRead(ctx, r.playlistId) }
+                    ?: Providers.connectors().firstOrNull { it.familyName == named?.familyName && it.canRead(ctx, r.playlistId) }
+                    ?: named
+            }
+            if (ref == null || provider == null) {
+                // A service this build cannot read is named, not "not recognised".
+                error = unreadableLinkSentence(ctx, text, ref) ?: ctx.getString(R.string.link_invalid)
+            } else if (!provider.canRead(ctx, ref.playlistId)) {
+                error = ctx.getString(R.string.link_not_connected, provider.displayName)
+            } else {
+                // No name when the service will not say yet: the run fills it in. A
+                // link-only source has nothing else to go on: its error (a private set) shows here.
+                val got = runCatching { provider.playlistInfo(ctx, ref.playlistId) }
+                val failed = got.exceptionOrNull()?.takeIf { provider.reportsLinkErrors(ref.playlistId) && it !is kotlinx.coroutines.CancellationException }
+                if (failed != null) {
+                    error = failed.message ?: ctx.getString(R.string.error_generic)
+                } else {
+                    val info = got.getOrElse { Playlist(ref.playlistId, "", ownedByMe = false) }
+                    val pasted = text.trim()
+                    if (!keep) text = ""
+                    onResolved(provider.id, info, pasted)
+                }
+            }
+            busy = false
+        }
+    }
+    LaunchedEffect(Unit) {
+        if (resolveNow != null && resolveNow.value) {
+            resolveNow.value = false
+            // The field may come back with what it held the last time the sheet showed it: the link handed over is the one to read.
+            text = initial
+            if (text.isNotBlank()) use()
+        }
+    }
 
     Column(Modifier.fillMaxWidth()) {
         OutlinedTextField(
@@ -3495,46 +3552,10 @@ private fun LinkImportField(initial: String = "", keep: Boolean = false, onResol
             modifier = Modifier.fillMaxWidth(),
         )
         Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-            TextButton(
-                enabled = !busy && text.isNotBlank(),
-                onClick = {
-                    error = null
-                    busy = true
-                    scope.launch {
-                        // Short share links (open.spotify.com/s/…) are followed to the playlist first.
-                        val ref = com.xlollx.songport.sync.LinkResolver.resolve(ctx, text)
-                        // A Spotify link opens with whichever Spotify route is connected, web or official.
-                        val provider = ref?.let { r ->
-                            val named = com.xlollx.songport.providers.linkProvider(ctx, r.providerId)
-                            named?.takeIf { it.canRead(ctx, r.playlistId) }
-                                ?: Providers.connectors().firstOrNull { it.familyName == named?.familyName && it.canRead(ctx, r.playlistId) }
-                                ?: named
-                        }
-                        if (ref == null || provider == null) {
-                            error = ctx.getString(R.string.link_invalid)
-                        } else if (!provider.canRead(ctx, ref.playlistId)) {
-                            error = ctx.getString(R.string.link_not_connected, provider.displayName)
-                        } else {
-                            // No name when the service will not say yet: the run fills it in. A
-                            // link-only source has nothing else to go on: its error (a private set) shows here.
-                            val got = runCatching { provider.playlistInfo(ctx, ref.playlistId) }
-                            val failed = got.exceptionOrNull()?.takeIf { provider.reportsLinkErrors(ref.playlistId) && it !is kotlinx.coroutines.CancellationException }
-                            if (failed != null) {
-                                error = failed.message ?: ctx.getString(R.string.error_generic)
-                            } else {
-                                val info = got.getOrElse { Playlist(ref.playlistId, "", ownedByMe = false) }
-                                val pasted = text.trim()
-                                if (!keep) text = ""
-                                onResolved(provider.id, info, pasted)
-                            }
-                        }
-                        busy = false
-                    }
-                },
-            ) { Text(stringResource(R.string.link_use)) }
+            TextButton(enabled = !busy && text.isNotBlank(), onClick = { use() }) { Text(stringResource(R.string.link_use)) }
         }
         if (busy) Text(stringResource(R.string.link_resolving), style = MaterialTheme.typography.bodySmall)
-        error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+        (error ?: unreadable)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
     }
 }
 

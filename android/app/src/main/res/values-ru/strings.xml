@@ -220,6 +220,10 @@
     <string name="editor_source_ai_desc">Треки, предложенные ИИ, хранятся в файле «%1$s». Чтобы добавить ещё, используйте «Дополнить с помощью ИИ» в меню синхронизации.</string>
     <string name="link_not_connected">Сначала подключите %1$s, чтобы прочитать эту ссылку.</string>
     <string name="link_resolving">Чтение плейлиста…</string>
+    <!-- A link pasted where another service's was meant (#163): pick that service, or this version cannot read its links. -->
+    <string name="wrong_source_pick">Это ссылка на %1$s: выберите %1$s в качестве источника.</string>
+    <string name="wrong_source_unreadable">Это ссылка на %1$s, а эта версия Trackhop не умеет читать ссылки на %1$s.</string>
+    <string name="wrong_source_use">Использовать %1$s</string>
     <string name="note_no_removals">%1$s не позволяет удалять треки из плейлиста через свой API: %2$d треков оставлено на месте.</string>
     <string name="note_removals_deferred">Удаления отложены: поиск не был завершён, поэтому %1$d треков в цели, пока ничему не соответствующих, оставлены на месте. Они будут проверены, когда запуск завершится.</string>
     <string name="note_removals_capped">Удаления сдержаны: этот запуск удалил бы %1$d из %2$d треков в цели. Нажмите на статус синхронизации, чтобы открыть предпросмотр и увидеть их; если их действительно нужно удалить, отметьте там «Удалить эти треки» и запустите. Если источник на самом деле их не терял, сервис выдал неполный список, и удалять ничего не нужно.</string>

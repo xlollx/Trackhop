@@ -220,6 +220,10 @@
     <string name="editor_source_ai_desc">Las canciones propuestas por la IA se guardan en el archivo «%1$s». Para añadir más, usa «Alargar con IA» en el menú de la sincronización.</string>
     <string name="link_not_connected">Conecta primero %1$s para leer este enlace.</string>
     <string name="link_resolving">Leyendo la playlist…</string>
+    <!-- A link pasted where another service's was meant (#163): pick that service, or this version cannot read its links. -->
+    <string name="wrong_source_pick">Este es un enlace de %1$s: elige %1$s como origen.</string>
+    <string name="wrong_source_unreadable">Este es un enlace de %1$s, y esta versión de Trackhop no puede leer enlaces de %1$s.</string>
+    <string name="wrong_source_use">Usar %1$s</string>
     <string name="note_no_removals">%1$s no permite quitar canciones de una playlist a través de su API: %2$d canciones se quedaron donde estaban.</string>
     <string name="note_removals_deferred">Eliminaciones aplazadas: la búsqueda no se completó, así que %1$d canciones del destino que aún no coincidían con nada se dejaron donde estaban. Se revisarán cuando una ejecución termine por completo.</string>
     <string name="note_removals_capped">Eliminaciones retenidas: esta ejecución quitaría %1$d de las %2$d pistas del destino. Toca el estado de la sincronización para abrir la vista previa y verlas; si de verdad sobran, marca allí “Quitar estas pistas” y ejecútala. Si el origen no las ha perdido de verdad, el servicio lo leyó a medias y no debe quitarse nada.</string>
