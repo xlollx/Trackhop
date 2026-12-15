@@ -28,6 +28,8 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.time.Duration
 import java.util.Base64
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.LongAdder
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
@@ -279,8 +281,29 @@ object Api {
     // ------------------------------------------------------------------ metrics
 
     /**
+     * What the runs that ended in this process added, removed and failed, per sync: the totals of
+     * [metrics]. Counted as each run ends ([countRun]), not summed from the stored runs: the store keeps
+     * only the last [com.xlollx.songport.data.FileStore.MAX_REPORTS] runs of all the syncs together, so
+     * such a sum goes down as old runs fall out of it and then stays flat, and Prometheus' increase() and
+     * rate() would read false jumps and no activity at all. A restart starts them again at 0, which
+     * Prometheus reads as the counter reset it is.
+     */
+    private class RunCounts { val added = LongAdder(); val removed = LongAdder(); val failed = LongAdder() }
+    private val runCounts = ConcurrentHashMap<String, RunCounts>()
+    private fun counts(env: ServerEnv, syncId: String) = runCounts.computeIfAbsent(env.owner + "\u0000" + syncId) { RunCounts() }
+
+    /** A run ended (the report is its final one): its tracks, and its failure if it failed, join the totals of [metrics]. */
+    fun countRun(env: ServerEnv, syncId: String, report: SyncReport) {
+        val c = counts(env, syncId)
+        c.added.add(report.added.toLong())
+        c.removed.add(report.removed.toLong())
+        if (!report.ok) c.failed.increment()
+    }
+
+    /**
      * The syncs as Prometheus metrics (text format 0.0.4), for Grafana and the like: one series per
-     * sync, labelled with its id and name, from its last run.
+     * sync, labelled with its id and name. The `_last_` and `_source_` series are from its last run;
+     * the three `_total` series are counters of the runs since the server started ([RunCounts]).
      */
     fun metrics(env: ServerEnv, running: Set<String>): String = buildString {
         fun esc(v: String) = v.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ")
@@ -299,12 +322,10 @@ object Api {
             Triple("trackhop_sync_source_tracks", "Tracks in the source at the last run") { _: SyncJob, r: SyncReport? -> r?.sourceCount ?: 0 },
             Triple("trackhop_sync_running", "1 while the sync runs") { j: SyncJob, _: SyncReport? -> if (j.id in running) 1 else 0 },
         )
-        // Totals from the stored runs (the history the store keeps), so they survive a restart.
-        val reports = env.store.data.reports
         val totals = listOf(
-            Triple("trackhop_sync_runs_failed_total", "Stored runs that failed") { id: String -> reports.count { it.jobId == id && !it.ok } },
-            Triple("trackhop_sync_added_total", "Tracks added by the stored runs") { id: String -> reports.filter { it.jobId == id }.sumOf { it.added } },
-            Triple("trackhop_sync_removed_total", "Tracks removed by the stored runs") { id: String -> reports.filter { it.jobId == id }.sumOf { it.removed } },
+            Triple("trackhop_sync_runs_failed_total", "Runs that failed since the server started") { id: String -> counts(env, id).failed.sum() },
+            Triple("trackhop_sync_added_total", "Tracks added by the runs since the server started") { id: String -> counts(env, id).added.sum() },
+            Triple("trackhop_sync_removed_total", "Tracks removed by the runs since the server started") { id: String -> counts(env, id).removed.sum() },
         )
         for ((name, help, value) in totals) {
             append("# HELP $name $help\n# TYPE $name counter\n")

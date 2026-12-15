@@ -102,6 +102,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                 "end ${job.name}: +${report.added} -${report.removed} nf=${report.unmatched.size} src=${report.sourceCount} dst=${report.targetCount}" +
                     (report.error?.let { " ERR $it" } ?: ""),
             )
+            Api.countRun(env, job.id, report)
             Api.notify(env, job, report)
             Api.notifyWanted(env, job, engine.wantedAdded)
             // The list saved to its folder, when one is set: after the sync's own end, never part of its outcome.
