@@ -75,8 +75,24 @@ GitHub's public API which version is the latest, nothing else. Turn it off there
 
 The image is `ghcr.io/xlollx/trackhop:latest`, or a version (`:1.3.0`): Docker and Trackhop Desktop
 have their own version, separate from the app's, listed in the
-[Desktop & Server releases](https://github.com/xlollx/Trackhop/releases?q=server-v&expanded=true). To
-update, pull the image and start the container again; everything is in the volume, so nothing is lost:
+[Desktop & Server releases](https://github.com/xlollx/Trackhop/releases?q=server-v&expanded=true).
+`latest` moves with every release; a version tag never changes. Everything is in the volume, so no way
+of updating loses anything. There are three:
+
+| | You do | It needs |
+|---|---|---|
+| [By hand](#update-by-hand) | Two commands, when the page says a new version is out. | Nothing more. |
+| [Automatically](#update-automatically) | Nothing: an updater beside Trackhop installs it at night. | The updater, which gets the Docker socket. |
+| [With one click](#update-with-one-click) | Press **Update now** in Settings › Updates. | The same updater, and its address and token in Trackhop. |
+
+Trackhop never updates itself, and it never gets the Docker socket (that is root on your machine):
+the last two use an updater that you run beside it, off until you start it. If your NAS or home-server
+system has its own way to update apps, [use that](#if-your-system-updates-apps-itself). If you do not
+want a new version to arrive until you say so, [stay on a version](#stay-on-a-version).
+
+### Update by hand
+
+Pull the image and start the container again:
 
 ```sh
 docker pull ghcr.io/xlollx/trackhop:latest
@@ -84,8 +100,239 @@ docker rm -f trackhop
 docker run -d --name trackhop … ghcr.io/xlollx/trackhop:latest   # the same command as the first time
 ```
 
-With Docker Compose: `docker compose pull && docker compose up -d`. The page's footer shows the
-version running, and the app version whose engine it uses.
+With Docker Compose, in the folder of your compose file: `docker compose pull && docker compose up -d`.
+The page's footer shows the version running, and the app version whose engine it uses.
+
+### Update automatically
+
+An **updater** is a second container, beside Trackhop. Every night it looks for a new Trackhop image:
+if there is one, it pulls it, starts Trackhop again with the same settings and the same data volume, and
+deletes the old image. It is off until you start it, and it looks at Trackhop only: the other
+containers on your machine are not touched.
+
+**Why a second container.** Replacing a container needs the Docker socket (`/var/run/docker.sock`),
+and whatever holds the socket is root on your machine, in effect: it can start any container with
+access to everything. So Trackhop does not get it, and nothing in Trackhop can use it. The updater
+does: a small public program, pinned to a version, that publishes no port and answers only to its
+token. If that is not a risk you want, skip this section: update by hand, or stay on a version.
+
+**Which updater.** [Watchtower](https://github.com/containrrr/watchtower) was the usual one. Its owner
+archived it in December 2025, and its last release (1.7.1, from 2023) fails with Docker Engine 29
+(*client version 1.25 is too old*). Several forks carry it on, none of them endorsed by the original
+authors; this guide uses [nicholas-fedor/watchtower](https://watchtower.nickfedor.com/), pinned to a
+version and its digest, so that it changes only when you change it. If you would rather only be told,
+[Diun](https://crazymax.dev/diun/) sends a notice and updates nothing: Trackhop's own notice in
+Settings › Updates does the same, with no second container.
+
+With Docker Compose, in the folder of your compose file:
+
+1. Make the token, a long random text that only Trackhop and the updater will know, and keep the file
+   out of git:
+
+   ```sh
+   mkdir -p secrets && openssl rand -hex 32 > secrets/updater-token && chmod 600 secrets/updater-token
+   ```
+
+   (Without `openssl`: `tr -dc A-Za-z0-9 </dev/urandom | head -c 48 > secrets/updater-token`.)
+
+2. Add the two labels to your Trackhop service, and the updater service and the secret. Only a
+   container that has both labels is ever updated. This is the file of [Start it](#start-it) with
+   those additions:
+
+   ```yaml
+   services:
+     trackhop:
+       image: ghcr.io/xlollx/trackhop:latest
+       container_name: trackhop
+       restart: unless-stopped
+       ports:
+         - "8080:8080"
+       volumes:
+         - ./trackhop-data:/data
+       environment:
+         SONGPORT_URL: http://127.0.0.1:8080
+         SONGPORT_PASSWORD: choose-one
+         TZ: Europe/Rome
+       labels:
+         # The updater touches a container only if it has both of these labels.
+         com.centurylinklabs.watchtower.enable: "true"
+         com.centurylinklabs.watchtower.scope: trackhop
+       logging:
+         options:
+           max-size: "10m"
+           max-file: "3"
+
+     trackhop-updater:
+       image: ghcr.io/nicholas-fedor/watchtower:1.25.0@sha256:319ead263bd498962c50c15fa7ba829cbbda002ca59a059847e72b3668c7f907
+       container_name: trackhop-updater
+       profiles: ["autoupdate"]
+       restart: unless-stopped
+       volumes:
+         # The Docker socket: how it replaces a container. Given to this container only, never to Trackhop's.
+         # The long form, so that a missing socket is an error and not an empty folder made in its place.
+         - type: bind
+           source: /var/run/docker.sock
+           target: /var/run/docker.sock
+           bind:
+             create_host_path: false
+       environment:
+         TZ: Europe/Rome                               # the time zone of the schedule below
+         WATCHTOWER_LABEL_ENABLE: "true"               # only the containers with the labels above
+         WATCHTOWER_SCOPE: trackhop
+         WATCHTOWER_CLEANUP: "true"                    # delete the old image
+         WATCHTOWER_SCHEDULE: "0 30 4 * * *"           # second minute hour day month weekday: every night at 04:30
+         WATCHTOWER_HTTP_API_ENDPOINTS: update         # lets Trackhop ask for an update (Update with one click)
+         WATCHTOWER_HTTP_API_PERIODIC_POLLS: "true"    # keep the schedule too; "false": only when asked
+         WATCHTOWER_HTTP_API_TOKEN: /run/secrets/updater-token
+       secrets:
+         - updater-token
+       logging:
+         options:
+           max-size: "10m"
+           max-file: "3"
+
+   secrets:
+     updater-token:
+       file: ./secrets/updater-token
+   ```
+
+3. Start both:
+
+   ```sh
+   docker compose --profile autoupdate up -d
+   ```
+
+   Without `--profile autoupdate` the updater does not start: that is the switch. (`COMPOSE_PROFILES=autoupdate`
+   in the `.env` file next to the compose file does the same for every `docker compose` command.)
+
+4. Look at what the updater says: `docker logs trackhop-updater`. It tells that it looks at the scope
+   `trackhop`, when it runs next, and that its HTTP API is enabled. After each run it says how many
+   containers it looked at and how many it updated.
+
+All of this as a folder that is ready to start, with a `.env` file for the password, the time zone and
+the schedule, and a `secrets/` folder for the token:
+[packaging/autoupdate](https://github.com/xlollx/Trackhop/tree/main/packaging/autoupdate).
+
+**Started with `docker run`?** The updater and Trackhop find each other by name, which the default network
+does not do, so both go in a network of their own, and Trackhop gets the two labels. Replace your Trackhop
+container with the one below (keep your own `-v` and `-e` lines): its data stays in the volume.
+
+```sh
+openssl rand -hex 32 > updater-token && chmod 600 updater-token
+docker network create trackhop-net
+
+docker rm -f trackhop
+docker run -d --name trackhop --restart unless-stopped \
+  --network trackhop-net \
+  --label com.centurylinklabs.watchtower.enable=true \
+  --label com.centurylinklabs.watchtower.scope=trackhop \
+  -p 8080:8080 \
+  -v trackhop-data:/data \
+  -e SONGPORT_URL=http://127.0.0.1:8080 \
+  -e SONGPORT_PASSWORD=choose-one \
+  -e TZ=Europe/Rome \
+  ghcr.io/xlollx/trackhop:latest
+
+docker run -d --name trackhop-updater --restart unless-stopped \
+  --network trackhop-net \
+  --mount type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock \
+  -v "$PWD/updater-token:/run/secrets/updater-token:ro" \
+  -e TZ=Europe/Rome \
+  -e WATCHTOWER_LABEL_ENABLE=true \
+  -e WATCHTOWER_SCOPE=trackhop \
+  -e WATCHTOWER_CLEANUP=true \
+  -e "WATCHTOWER_SCHEDULE=0 30 4 * * *" \
+  -e WATCHTOWER_HTTP_API_ENDPOINTS=update \
+  -e WATCHTOWER_HTTP_API_PERIODIC_POLLS=true \
+  -e WATCHTOWER_HTTP_API_TOKEN=/run/secrets/updater-token \
+  ghcr.io/nicholas-fedor/watchtower:1.25.0@sha256:319ead263bd498962c50c15fa7ba829cbbda002ca59a059847e72b3668c7f907
+```
+
+From then on:
+
+- **At night**: every day at 04:30 (in the time zone `TZ`) the updater compares Trackhop's image with the
+  registry's. If there is a new one, Trackhop is stopped (it has up to 30 seconds), and started again
+  from the new image: it is away for a short while, the download comes first. A sync that is running
+  then stops with it: one you started by hand is marked as interrupted when Trackhop is back, a
+  scheduled one runs again at its next time. Nothing already added is removed.
+- **Another time**: change `WATCHTOWER_SCHEDULE`: six fields, the second first (`0 30 4 * * 0` is
+  Sundays at 04:30). A minute other than 0 is kinder to the registry. The ready-made folder has it in its
+  `.env` file.
+- **Only when you ask**: `WATCHTOWER_HTTP_API_PERIODIC_POLLS: "false"` turns the night schedule off; the
+  updater then installs a new version only when asked (below).
+- **Which version**: the updater follows the tag you wrote in the image. With `:latest` it installs
+  each release; with a version tag (`:2.3.12`) it finds nothing new, ever.
+- **Turn it off**: `docker compose rm -sf trackhop-updater`, and delete its block. Trackhop and its data are
+  not touched.
+- **The updater itself** stays on the version you pinned. To take a newer one, read its
+  [releases](https://github.com/nicholas-fedor/watchtower/releases), get the digest of the version
+  (`docker buildx imagetools inspect ghcr.io/nicholas-fedor/watchtower:<version>`, the `Digest:` line), put
+  `<version>@sha256:<digest>` in its `image:` line and run `docker compose --profile autoupdate up -d`.
+
+A new release reaches Trackhop without you looking at it: keep a recent copy (**Tools › Full backup**, daily
+if you like, optionally copied to a folder of the server), and read *What's new* in Settings › Updates when it
+matters to you.
+
+### Update with one click
+
+With the updater running, Trackhop can ask it to update right now, from **Settings › Updates**. Trackhop
+only sends the request: it still never touches Docker.
+
+1. Open **Settings › Updates › Set up one-click update**. Write the updater's address,
+   `http://trackhop-updater:8080` (its name and its port inside Docker's network: the updater publishes
+   nothing on your machine), and its token (the text of `secrets/updater-token`), and **Save**. The token
+   is kept in the data volume, in a file only Trackhop can read: it is never shown again, and it is not in
+   the API, a backup, the log or the diagnostics.
+2. When a new version is out, the card says that the updater can install it, with **Update now**. Press
+   it and confirm: Trackhop asks the updater, which pulls the new image and starts Trackhop again.
+   The card says *Update asked at …*, and the page comes back by itself when Trackhop does. A sync that
+   is running stops, as above.
+3. Without a new version known, or without the updater set up, the card shows the commands for updating
+   by hand instead.
+
+This is the admin's (on a server for [several people](#several-people-on-one-server), the admin only), and only on
+Trackhop in Docker; the button also needs *Tell me when a new version is out* to be on.
+The same without the page: `docker exec trackhop trackhop update --now` (and `trackhop update` says what is
+out and whether one click can install it), or `POST /api/v1/updates/now` for a script ([API](#api)). The
+updater itself decides what is new: pressing the button when nothing is new changes nothing.
+
+If it does not work, Trackhop says why:
+
+| Trackhop says | It means |
+|---|---|
+| *cannot reach the updater at …* | The updater is not running (`docker ps`), or it is in another Docker network than Trackhop (the same Compose project, or the same `--network`), or the address is not its name and port. |
+| *The updater refused the token (HTTP 401)* | The token in Settings is not the one the updater was started with. It reads its token file when it starts: after changing the file, `docker compose --profile autoupdate up -d --force-recreate trackhop-updater`. |
+| *has no update call at this address (HTTP 404)* | The updater runs without `WATCHTOWER_HTTP_API_ENDPOINTS: update`, or the address is another program's. |
+| *did not answer in time* | The update may still have started: look at `docker logs trackhop-updater`, and at this page once Trackhop is back. |
+| *is busy with another update* | It is pulling or restarting already (or the button was pressed twice): try again in about 30 seconds. |
+| *Update asked at …*, then *Trackhop has not restarted* | The updater took the request but found no new image, or could not pull it: `docker logs trackhop-updater` says which. |
+
+### If your system updates apps itself
+
+Use its own update, and do not add the updater beside it: two programs that replace the same container
+get in each other's way. The notice in Settings › Updates still says when to do it, and the commands
+of [Update by hand](#update-by-hand) work everywhere. Names of menus change between versions.
+
+- **Unraid**: the *Docker* tab shows *apply update* on a container whose image has a newer version. The
+  *Auto Update Applications* plugin of Community Applications can do it on a schedule.
+- **TrueNAS**: *Apps › Installed*, the *Update* button of the app. A Custom App on `latest` may not show
+  one: set its tag to the new version and save, or update it by hand.
+- **Umbrel**: *App Store › Updates*. Umbrel never updates apps by itself, and its store pins a version of
+  Trackhop, so the notice here can come a little before the store has the new one.
+- **CasaOS**: the app's *Update* follows its app store entry, which may not notice a new `latest`: a
+  terminal, in the app's folder, does it ([the CasaOS wiki](https://wiki.casaos.io/en/guides/manually-update-compose-app-with-latest-tag)).
+- **Synology** (Container Manager): the *Image* list marks a `latest` image that has a newer one, which
+  can take some hours to notice; for a Project, stop it and *Build* it again.
+- **Portainer**, **Dockge**: the stack's *Update* (pull and redeploy), or Portainer's *Recreate* with
+  *Re-pull image* on the container.
+
+### Stay on a version
+
+`latest` moves with every release. To choose when, pin the version you run (it is in Settings › Updates
+and in the page's footer): `image: ghcr.io/xlollx/trackhop:2.3.12` in the Compose file, or the same tag in
+`docker run`. A version tag never changes, so nothing, an updater included, replaces it: the notice in
+Settings › Updates still says when a newer one is out, and you change the number when you choose, then
+`docker compose pull && docker compose up -d`.
 
 ## Remove it
 
@@ -1062,6 +1309,15 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 |---|---|
 | `GET /api/v1/settings` | The settings the page offers. |
 | `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, wantedFolder, wantedFolderFormats, wantedFolderPerSync, updatesCheck. |
+
+**Updates**
+
+| Call | What it does |
+|---|---|
+| `GET /api/v1/updates` | Whether a new version is out and whether [one click](#update-with-one-click) can install it (the admin's): `version`, `docker` (this server runs in Docker), `check` (the twice-a-day check is on), `checkedAt`, `latest` and `url` (null when there is none), `updatedBy`, and `updater`: `url`, `tokenSet` (the token is never given back), `ready` (one click can update) and `askedAt`. |
+| `PUT /api/v1/updates/updater` | Set the updater you run beside Trackhop (Docker only): body `{"url": "http://trackhop-updater:8080", "token": "…"}`; a token left out keeps the one saved. Answers as `GET /api/v1/updates`. |
+| `DELETE /api/v1/updates/updater` | Forget the updater's address and token. |
+| `POST /api/v1/updates/now` | Ask the updater to update Trackhop now (Docker only): 202 as soon as it has taken the request, and Trackhop restarts in a moment. 409: this is not Docker, no updater is set up, or it is busy; 502: it cannot be reached, refuses the token or has no update call; 504: it did not answer in time. |
 
 **Notifications**
 

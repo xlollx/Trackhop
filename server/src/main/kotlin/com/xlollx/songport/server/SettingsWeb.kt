@@ -76,6 +76,11 @@ internal fun Web.settingsPage(r: Web.Req) {
                 Updates.setEnabled(r.form["check"] == "on")
                 return redirect(r.ex, "/settings?ok=${q("Saved.")}#updates")
             }
+            // The one-click update of a Docker server (UpdaterWeb.kt).
+            "updater", "updater-remove", "update-now" -> {
+                if (!seesUpdates()) return send(r.ex, 403, page("Settings", NOT_ALLOWED))
+                return updaterAction(r)
+            }
             "isrc" -> {
                 env.store.updateSettings { it.copy(isrcLookup = r.form["isrc"] == "on") }
                 return redirect(r.ex, "/settings?ok=${q("Saved.")}#isrc")
@@ -160,7 +165,7 @@ internal fun Web.settingsPage(r: Web.Req) {
         }.</p></div>""",
     )
     if (edition == Html.Edition.DESKTOP && mayReset()) body.append(resetCard())
-    send(r.ex, 200, page("Settings", body.toString()))
+    send(r.ex, 200, page("Settings", body.toString(), updateRefresh()))
 }
 
 private fun Web.updatesCard(): String = buildString {
@@ -172,9 +177,11 @@ private fun Web.updatesCard(): String = buildString {
     }
     val a = Updates.available()
     when {
-        a != null -> append("""<p><strong>${h(a.version)} is out.</strong> <a href="${h(a.url)}">What's new</a></p>${howToUpdate(a.version)}""")
+        a != null -> append("""<p><strong>${h(a.version)} is out.</strong> <a href="${h(a.url)}">What's new</a></p>${if (inDocker()) dockerUpdate(a.version) else howToUpdate(a.version)}""")
         Updates.enabled && Updates.checkedAt > 0 -> append("""<p class="muted">The latest version. Last checked ${h(Html.date(Updates.checkedAt))}.</p>""")
     }
+    // A Docker server: what the updater was asked, and its address and token (UpdaterWeb.kt).
+    if (inDocker()) append(updaterStatus() + updaterPanel())
     if (Updates.lockedOff) {
         append("""<p class="muted">The check is off: <code>SONGPORT_UPDATE_CHECK</code> is set to false.</p>""")
     } else {
@@ -190,14 +197,17 @@ private fun Web.updatesCard(): String = buildString {
 }
 
 /** What to do for [version], where this Trackhop runs. */
-private fun Web.howToUpdate(version: String): String =
+internal fun Web.howToUpdate(version: String): String =
     if (edition == Html.Edition.DESKTOP) {
         """<p>Download it and install it over this one: your syncs and sign-ins stay.</p>
 <p class="actions"><a class="button" href="${h(Updates.RELEASES)}/tag/server-v${h(version)}">Download ${h(version)}</a> <a href="https://trackhop.org/guide/desktop#install">All the ways to install</a></p>"""
     } else {
-        """<p>Pull the new image and start the container again: the data volume stays.</p>
+        """<p>Pull the new image and start Trackhop again: the data volume stays.</p>
+<p class="muted">With Docker Compose, in the folder of your compose file:</p>
+<pre>docker compose pull &amp;&amp; docker compose up -d</pre>
+<p class="muted">With <code>docker run</code>:</p>
 <pre>docker pull ghcr.io/xlollx/trackhop:latest
 docker stop trackhop &amp;&amp; docker rm trackhop
 docker run … ghcr.io/xlollx/trackhop:latest   # the same command as the first time</pre>
-<p class="muted">With Docker Compose: <code>docker compose pull &amp;&amp; docker compose up -d</code>. <a href="https://trackhop.org/guide/docker#update">More</a></p>"""
+<p class="muted">Pinned to a version (<code>trackhop:${h(Updates.version)}</code>)? Change the tag to <code>${h(version)}</code> first. <a href="https://trackhop.org/guide/docker#update">More</a></p>"""
     }
