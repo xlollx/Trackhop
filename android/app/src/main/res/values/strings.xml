@@ -2882,7 +2882,7 @@
     <string name="web_stats_legend_removed">Removed</string>
     <string name="web_stats_aria_tracks">Tracks in the period: %1$d added, %2$d removed. The numbers are also in the table below.</string>
     <string name="web_stats_chart_not_found">Not found</string>
-    <string name="web_stats_not_found_desc">The share of your playlists' tracks the syncs could not find, as it stood each day: for each sync, its latest run that read the source.</string>
+    <string name="web_stats_not_found_desc">The share of your playlists\' tracks the syncs could not find, as it stood each day: for each sync, its latest run that read the source.</string>
     <string name="web_stats_aria_not_found">The share of tracks not found in the period, %1$s now. The numbers are also in the table below.</string>
     <string name="web_stats_tip_runs">%1$s: %2$d ended well (%3$d with nothing to do), %4$d failed</string>
     <string name="web_stats_tip_tracks">%1$s: %2$d added, %3$d removed</string>
