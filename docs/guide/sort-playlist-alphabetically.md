@@ -1,6 +1,7 @@
 ---
 title: Sort a playlist alphabetically, by artist or by date added
 description: Put a playlist in A to Z order by song title or artist, oldest or newest first, or shuffle it. With the app on Spotify, YouTube Music, Apple Music and more, or from a playlist file in your browser. Free and open source.
+i18n: sort-alpha
 ---
 
 # Sort a playlist alphabetically
