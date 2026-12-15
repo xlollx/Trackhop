@@ -1,6 +1,6 @@
 ---
 title: Jamendo with Trackhop, with your own Jamendo app
-description: Connect Jamendo to Trackhop through Jamendo's official API with a developer app of your own (client ID and secret): read your playlists and favourites, add favourites, step by step. Free and open source.
+description: 'Connect Jamendo to Trackhop through Jamendo''s official API with a developer app of your own (client ID and secret): read your playlists and favourites, add favourites, step by step. Free and open source.'
 ---
 
 # Jamendo: official API, your own free app
