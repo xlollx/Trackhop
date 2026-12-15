@@ -6,7 +6,8 @@
 // exact name; namesakes told apart by an album of theirs, or left out (a wrong artist in Lidarr is worse than a missing one).
 // At most one request a second. No header is added: the API's CORS answer to a request with a custom header is a 503, and a
 // browser may not set User-Agent; the page's origin goes along as the Referer.
-import { normalizeArtist, normalizeTitle } from './match.js';
+import { normalizeTitle } from './match.js';
+import { artistKey, regroup } from './acts.js';
 
 export const MB_BASE = 'https://musicbrainz.org/ws/2';
 export const PACE_MS = 1100;
@@ -36,8 +37,7 @@ export function isrcNorm(s) {
 /** Text for the inside of a quoted phrase of a MusicBrainz (Lucene) search: its special characters escaped. */
 export const escapeLucene = (s) => String(s).replace(LUCENE, '\\$1');
 
-/** An artist's name to compare by: capitals, accents, "&" and "and", "the", punctuation aside. */
-export const artistKey = (s) => normalizeArtist(s).split(' ').filter((w) => w && w !== 'and').join(' ');
+export { artistKey };
 
 const ALBUM_EDITION = /\s*(?:[(\[][^)\]]*\b(?:expanded|reissue|re-issue|special|collector'?s?|legacy|platinum|super|complete|japan(?:ese)?|international|tour|bonus|deluxe|remaster\w*|edition|anniversary|version|\d{4})\b[^)\]]*[)\]]|\s[-–—:]\s*[^-–—:]*\b(?:edition|deluxe|expanded|remaster\w*|reissue|version)\b.*$)/gi;
 /** An album's title without its edition: "Abbey Road (Super Deluxe Edition)" as "Abbey Road". */
@@ -48,31 +48,20 @@ export function albumTitle(s) {
 /** An album's title to compare by. */
 export const albumKey = (s) => normalizeTitle(albumTitle(s));
 
-// Names that read as two but are one act (the list of Matcher.kt's oneAct, by artistKey).
-const ONE_ACT = new Set([
-  'Simon & Garfunkel', 'Earth, Wind & Fire', 'Hall & Oates', 'Daryl Hall & John Oates', 'Crosby, Stills & Nash',
-  'Crosby, Stills, Nash & Young', 'Emerson, Lake & Palmer', 'Blood, Sweat & Tears', 'Peter, Paul & Mary',
-  'Mumford & Sons', 'Belle & Sebastian', 'Iron & Wine', 'Chase & Status', 'Above & Beyond', 'Years & Years',
-  'Angus & Julia Stone', 'Brooks & Dunn', 'Big & Rich', 'Dan + Shay', 'Sam & Dave', 'Ike & Tina Turner',
-  'Ashford & Simpson', 'Peaches & Herb', 'Womack & Womack', 'Of Monsters and Men', 'Coheed and Cambria',
-  'Seals and Crofts', 'Loggins & Messina', 'Captain & Tennille', 'She & Him', 'Matt & Kim', 'Love and Rockets',
-  'Jorge & Mateus', 'Henrique & Juliano', 'Chitãozinho & Xororó', 'Zé Neto & Cristiano', 'Maiara & Maraisa',
-  'Simone & Simaria', 'Matheus & Kauan', 'Bruno & Marrone', 'Zezé Di Camargo & Luciano', 'Victor & Leo',
-  'Of Mice & Men', 'Dimitri Vegas & Like Mike', 'Tegan and Sara', 'Axwell & Ingrosso', 'W&W', 'Macklemore & Ryan Lewis',
-  'For King & Country', 'Nina & Frederik', 'Zager and Evans', 'Jan & Dean', 'Chad & Jeremy', 'Flatt & Scruggs',
-].map(artistKey));
 
 // ---------------------------------------------------------------- what to look up
 
 /**
  * The names to ask MusicBrainz for, for the credits of a song ([artists], as the file reader split them): the first
  * credit. Where the reader split one act in two ("Simon" "Garfunkel", "Nick Cave" "The Bad Seeds") the whole name comes first
- * and the first credit after it: "Nick Cave & The Bad Seeds" before "Nick Cave".
+ * and the first credit after it: "Nick Cave & The Bad Seeds" before "Nick Cave". A known act is asked for as it is spelled
+ * ("Earth, Wind & Fire"), and it is the first act that counts when the song has others ("Simon" "Garfunkel" "Paul McCartney").
  */
 export function namesToAsk(artists) {
   const c = (artists || []).map((a) => String(a ?? '').trim()).filter(Boolean);
   if (!c.length) return [];
-  if (c.length >= 2 && ONE_ACT.has(artistKey(c.join(' ')))) return [c.join(' & '), c[0]];
+  const [act] = regroup(c);
+  if (act !== c[0]) return [act, c[0]];
   if (c.length >= 2 && /^the\s/i.test(c[1])) return [`${c[0]} & ${c[1]}`, c[0]];
   return [c[0]];
 }

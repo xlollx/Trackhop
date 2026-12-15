@@ -73,7 +73,11 @@ test('lidarr: the names to ask for: the first credit, the whole name first for o
   assert.deepEqual(namesToAsk(['Radiohead']), ['Radiohead']);
   assert.deepEqual(namesToAsk(['Drake', 'Rihanna']), ['Drake']);
   assert.deepEqual(namesToAsk(['Simon', 'Garfunkel']), ['Simon & Garfunkel', 'Simon']);
-  assert.deepEqual(namesToAsk(['Earth', 'Wind', 'Fire']), ['Earth & Wind & Fire', 'Earth']);
+  assert.deepEqual(namesToAsk(['Earth', 'Wind', 'Fire']), ['Earth, Wind & Fire', 'Earth']);
+  assert.deepEqual(namesToAsk(['AC', 'DC']), ['AC/DC', 'AC']);
+  // the first act of a song that has others, and not a name cut out of the middle of one
+  assert.deepEqual(namesToAsk(['Simon', 'Garfunkel', 'Paul McCartney']), ['Simon & Garfunkel', 'Simon']);
+  assert.deepEqual(namesToAsk(['Paul McCartney', 'Simon', 'Garfunkel']), ['Paul McCartney']);
   assert.deepEqual(namesToAsk(['Nick Cave', 'The Bad Seeds']), ['Nick Cave & The Bad Seeds', 'Nick Cave']);
   assert.deepEqual(namesToAsk(['Simon & Garfunkel']), ['Simon & Garfunkel']);
   assert.deepEqual(namesToAsk([' ', '']), []);

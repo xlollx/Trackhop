@@ -2,6 +2,7 @@
 // years and decades its songs are from (where the file says), its longest and shortest songs. Pure:
 // stats-ui.js shows it and draws the card (card.js).
 import { normalizeArtist, normalizeTitle } from './match.js';
+import { regroup } from './acts.js';
 
 /** 1994 as 1990. */
 export const decadeOf = (year) => Math.floor(year / 10) * 10;
@@ -24,8 +25,9 @@ export function parts(ms) {
  * The figures of a list of songs:
  *   songs, artists (how many), albums (how many);
  *   totalMs and timed (the songs that have a length: a file without lengths gives none), averageMs;
- *   topArtists  [{ name, songs, ms }]: every credited artist counts once for each song they are on,
- *               most songs first, then most time; the first [top];
+ *   topArtists  [{ name, songs, ms }]: every credited artist counts once for each song they are on (an act that
+ *               the file readers split, such as Simon & Garfunkel, is one artist), most songs first, then most time;
+ *               the first [top];
  *   years [{ year, songs }] and decades [{ decade, songs }] in order, dated (how many songs have a year),
  *               oldest and newest year; empty where the file has no years;
  *   longest and shortest  [{ title, artist, durationMs }], [extremes] of each, songs with a length only.
@@ -37,7 +39,8 @@ export function playlistStats(tracks, { top = 5, extremes = 3 } = {}) {
     const ms = t.durationMs > 0 ? t.durationMs : 0;
     if (ms) { totalMs += ms; timed++; }
     const seen = new Set();
-    for (const name of t.artists || []) {
+    const credits = regroup(t.artists);
+    for (const name of credits) {
       const key = normalizeArtist(name);
       if (!key || seen.has(key)) continue;
       seen.add(key);
@@ -50,7 +53,7 @@ export function playlistStats(tracks, { top = 5, extremes = 3 } = {}) {
     }
     // One album under its edition names ("Currents", "Currents (Deluxe Edition)"), told apart by the artist.
     const album = normalizeTitle(t.album || '');
-    if (album) albums.add(album + '|' + normalizeArtist((t.artists || [])[0] || ''));
+    if (album) albums.add(album + '|' + normalizeArtist(credits[0] || ''));
     if (t.year != null) { dated++; years.set(t.year, (years.get(t.year) || 0) + 1); }
   }
   const named = (a) => {
@@ -66,7 +69,7 @@ export function playlistStats(tracks, { top = 5, extremes = 3 } = {}) {
   const yearList = [...years].map(([year, songs]) => ({ year, songs })).sort((a, b) => a.year - b.year);
   const decades = new Map();
   for (const y of yearList) decades.set(decadeOf(y.year), (decades.get(decadeOf(y.year)) || 0) + y.songs);
-  const lengths = tracks.filter((t) => t.durationMs > 0).map((t, i) => ({ title: t.title, artist: (t.artists || []).join(', '), durationMs: t.durationMs, i }));
+  const lengths = tracks.filter((t) => t.durationMs > 0).map((t, i) => ({ title: t.title, artist: regroup(t.artists).join(', '), durationMs: t.durationMs, i }));
   const longest = lengths.slice().sort((a, b) => b.durationMs - a.durationMs || a.i - b.i);
   const shortest = lengths.slice().sort((a, b) => a.durationMs - b.durationMs || a.i - b.i);
   const strip = ({ title, artist, durationMs }) => ({ title, artist, durationMs });

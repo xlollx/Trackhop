@@ -5,6 +5,7 @@ import { playlistStats, clock, parts, decadeOf } from './stats.js';
 import { track, parseText } from './playlist.js';
 
 const t = (artists, title, ms = 0, extra = {}) => Object.assign(track(title, [].concat(artists), '', ms), extra);
+const withAlbum = (artists, title, album) => track(title, [].concat(artists), album, 0);
 
 test('clock and parts: lengths and totals as they are read out', () => {
   assert.equal(clock(221000), '3:41');
@@ -46,6 +47,31 @@ test('top artists: once per song for each artist credited, whatever the spelling
   // Ties on the songs: the one with more time first, then by name.
   const tied = playlistStats([t('B', 'x', 1000), t('A', 'y', 1000), t('C', 'z', 5000)]).topArtists.map((a) => a.name);
   assert.deepEqual(tied, ['C', 'A', 'B']);
+});
+
+test('top artists: an act the readers split is one artist ("Simon" "Garfunkel"), a pair of names that is not an act stays two', () => {
+  const list = [
+    t(['Simon', 'Garfunkel'], 'The Boxer', 308000),
+    t('Simon & Garfunkel', 'America', 215000),
+    t(['Simon', 'Garfunkel', 'Paul McCartney'], 'Duet', 200000),
+    t(['AC', 'DC'], 'Thunderstruck', 292000),
+    t(['Drake', 'The Weeknd'], 'Crew Love', 209000),
+    t('Drake', 'One Dance', 173000),
+  ];
+  const s = playlistStats(list, { top: 10 });
+  assert.deepEqual(s.topArtists.map((a) => [a.name, a.songs]), [
+    ['Simon & Garfunkel', 3], ['Drake', 2], ['AC/DC', 1], ['The Weeknd', 1], ['Paul McCartney', 1],
+  ]);
+  assert.equal(s.artists, 5);
+  // the song lists name the act as one, too
+  const long = playlistStats([t(['Earth', 'Wind', 'Fire'], 'September', 215000), t('Daft Punk', 'Around the World', 429000)], { extremes: 2 });
+  assert.deepEqual(long.shortest.map((x) => x.artist), ['Earth, Wind & Fire', 'Daft Punk']);
+  // one album by an act that is written two ways is one album
+  const albums = playlistStats([
+    withAlbum(['Simon', 'Garfunkel'], 'The Boxer', 'Bridge over Troubled Water'),
+    withAlbum('Simon & Garfunkel', 'Cecilia', 'Bridge over Troubled Water'),
+  ]);
+  assert.equal(albums.albums, 1);
 });
 
 test('the spelling most songs use is the one shown', () => {
