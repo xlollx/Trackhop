@@ -273,6 +273,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "backup", "dedupe", "unplayable", "mbtags" -> toolPage(r, rest[0])
         "ai" -> aiTool(r)
         "stats" -> statsPage(r)
+        "statistics" -> statisticsPage(r)
         "api" -> if (rest.getOrNull(1) == "recipes") apiRecipesPage(r) else apiPage(r)
         "config" -> configPage(r)
         "lyrics" -> lyricsPage(r)

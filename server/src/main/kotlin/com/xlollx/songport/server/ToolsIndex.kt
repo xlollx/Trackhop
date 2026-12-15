@@ -114,6 +114,7 @@ internal fun Web.toolsIndex(r: Web.Req) {
             "Your service's export of your listening history, added up: hours, songs, artists, year by year; sent to ListenBrainz if you like.", "calendar"))
         add(Tool("/tools/stats", "Your numbers", "What your syncs did: tracks moved, time saved",
             "What your syncs did: tracks moved, time saved, the busiest route, the most added artists.", "chart"))
+        add(Tool("/tools/statistics", env.text("web_stats_title"), env.text("web_stats_tool_line"), env.text("web_stats_tool_about"), "chart"))
         add(Tool("/tools/compat", "Compatibility", "Your playlist and a friend's, side by side",
             "Your playlist and a friend's side by side: a score, the songs and artists in common, and what each would enjoy from the other.", "heart"))
         add(Tool("/tools/overlap", "Two subscriptions", "How much two services overlap, and what they cost",

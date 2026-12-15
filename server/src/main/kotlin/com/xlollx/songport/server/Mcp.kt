@@ -281,6 +281,11 @@ object Mcp {
             Call("patterns", listOf("try", a.text("sample")), multi = mapOf("pattern" to a.strings("patterns")).filterValues { it.isNotEmpty() })
         },
         Tool("get_stats", "Read the numbers", "What the syncs did: tracks moved, time saved, busiest route, biggest playlist, top artists.", emptyList(), readOnly = true) { Call("stats") },
+        Tool("get_sync_statistics", "Read the sync statistics", "The syncs over time, from the run history this server keeps (up to a year): each day's runs (each week's beyond 92 days) that ended well, failed or had nothing to do, the tracks added and removed, the share of tracks not found as of each day; each sync's runs, failures, last error and what it does not find now; the syncs that fail most (failing) and the last backup. For \"which of my syncs failed most this month?\" or \"is the not-found rate going down?\".",
+            listOf(
+                Param("days", "integer", "How many days back: 7, 30 (the default), 90, 365, or any up to 366.", required = false),
+                SYNC.copy(required = false, description = "Only this sync (its name or id)."),
+            ), readOnly = true) { a -> Call("statistics", values = a.values("days", "sync")) },
         Tool("get_settings", "Read the settings", "The settings Trackhop's page offers.", emptyList(), readOnly = true) { Call("settings") },
         Tool("change_setting", "Change a setting", "Changes one setting: theme (system, light, dark), backupSchedule (manual, daily, weekly), backupFolder, wantedFolder (a folder of the server where the missing-on-my-server list is kept up to date; empty stops it), wantedFolderFormats (csv, m3u, text, json, lidarr, split by commas), wantedFolderPerSync (true, false), gamesFolder (a folder of the server for the osu! and Beat Saber playlists; empty stops it), updatesCheck (true, false).",
             listOf(Param("key", "string", "The setting's name."), Param("value", "string", "Its new value.")), readOnly = false) { a ->

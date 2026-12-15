@@ -12,6 +12,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -83,6 +84,7 @@ internal class CliCommands(
         "webhook" -> webhook(p, o)
         "settings" -> settings(p)
         "stats" -> stats()
+        "statistics" -> if (p.firstOrNull() == "runs") historyRuns(p.drop(1).joinToString(" ").takeIf { it.isNotEmpty() }, o) else statistics(o)
         "tasks" -> tasks()
         "task" -> task(one(p, "task <id>"))
         "log" -> log(o)
@@ -1178,6 +1180,62 @@ internal class CliCommands(
         if (top.isNotEmpty()) out.println("Most added: ${top.joinToString(", ") { "${it.s("name")} (${it.n("tracks")})" }}")
         return 0
     }
+
+    /** Tools › Statistics in words: the period's runs and tracks, what is not found now, the syncs that fail most, each sync. */
+    private fun statistics(o: Cli.Opts): Int {
+        val q = listOfNotNull(o.value("days")?.let { "days=${enc(it)}" }, o.value("sync")?.let { "sync=${enc(sync(it).s("id"))}" }).joinToString("&")
+        val r = api.get("statistics" + if (q.isNotEmpty()) "?$q" else "").jsonObject
+        if (asJson) return print(r).let { 0 }
+        val t = r["totals"]?.jsonObject ?: JsonObject(emptyMap())
+        val per = if (r.s("step") == "week") "week" else "day"
+        out.println("${r.s("from")} to ${r.s("to")}: ${t.n("runs")} runs, ${t.n("failed")} failed, ${t.n("skipped")} with nothing to do; +${t.n("added")} -${t.n("removed")} tracks")
+        if (t.n("runs") == 0) out.println("No run in these days.")
+        t.rate("successRate")?.let { out.println("Ended well: $it") }
+        t.rate("notFoundRate")?.let { out.println("Not found now: ${t.n("notFound")} of ${t.n("sourceTracks")} tracks ($it)") }
+        val b = r["backup"]?.jsonObject
+        if (b != null) out.println("Last backup: ${if ((b.l("lastRun") ?: 0) > 0) whenAt(b.l("lastRun")) else "never"} (${b.s("schedule")}${if (b.b("overdue")) ", overdue" else ""})")
+        val syncs = r["syncs"]?.jsonArray.orEmpty().map { it.jsonObject }
+        val failing = r["failing"]?.jsonArray.orEmpty().mapNotNull { id -> syncs.firstOrNull { it.s("id") == id.str() } }
+        if (failing.isNotEmpty()) {
+            out.println("Fail most often:")
+            failing.forEach { l ->
+                out.println("  ${l.s("name")}: ${l.n("failed")} of ${l.n("runs")} runs failed" + (if (l.n("failingRuns") > 0) ", the last ${l.n("failingRuns")} in a row" else ""))
+                l["lastError"].str()?.let { out.println("    last error: $it") }
+            }
+        }
+        if (syncs.isNotEmpty()) out.println("Each sync (runs, failed, added, removed, not found now, last run):")
+        syncs.forEach { l ->
+            val nf = if (l.n("sourceTracks") > 0) "${l.n("notFound")}/${l.n("sourceTracks")}" else "-"
+            out.println("  ${l.s("name")}${if (!l.b("exists")) " (deleted)" else ""}  ${l.n("runs")}  ${l.n("failed")}  +${l.n("added")}  -${l.n("removed")}  $nf  ${if ((l.l("lastRun") ?: 0) > 0) whenAt(l.l("lastRun")) else "never"}")
+        }
+        out.println("Runs per $per: ${r["buckets"]?.jsonArray.orEmpty().joinToString(" ") { it.jsonObject.n("runs").toString() }}")
+        return 0
+    }
+
+    /** The run history itself (statistics runs), newest first. */
+    private fun historyRuns(ask: String?, o: Cli.Opts): Int {
+        val q = listOfNotNull(
+            ask?.let { "sync=${enc(sync(it).s("id"))}" },
+            o.value("since")?.let { "since=${enc(it)}" }, o.value("limit")?.let { "limit=${enc(it)}" }, o.value("offset")?.let { "offset=${enc(it)}" },
+        ).joinToString("&")
+        val r = api.get("statistics/runs" + if (q.isNotEmpty()) "?$q" else "").jsonObject
+        if (asJson) return print(r).let { 0 }
+        val list = r["runs"]?.jsonArray.orEmpty().map { it.jsonObject }
+        if (list.isEmpty()) out.println("No runs kept yet.")
+        list.forEach { e ->
+            val what = when {
+                !e.b("ok") -> "FAILED: ${e["error"].str().orEmpty()}"
+                e.b("skipped") -> "nothing to do" + (if (e.n("runs") > 1) " (${e.n("runs")} runs)" else "")
+                else -> "+${e.n("added")} -${e.n("removed")}, ${e.n("notFound")} not found of ${e.n("sourceTracks")}"
+            }
+            out.println("${whenAt(e.l("started"))}  ${e.s("name")}  $what")
+        }
+        if (r.n("total") > r.n("offset") + list.size) out.println("(${r.n("total")} in all: --offset ${r.n("offset") + list.size} for the next)")
+        return 0
+    }
+
+    /** A share in the API's JSON (0.0425) as "4.3%", or null. */
+    private fun JsonObject.rate(k: String): String? = (this[k] as? JsonPrimitive)?.doubleOrNull?.let { String.format(java.util.Locale.ROOT, "%.1f%%", it * 100) }
 
     private fun tasks(): Int {
         val list = api.get("tasks").jsonArray.map { it.jsonObject }

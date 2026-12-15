@@ -834,6 +834,8 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `GET /api/v1/status` | Version, how many syncs, which are running, the last run. |
 | `GET /api/v1/metrics` | The syncs as Prometheus metrics (text). |
 | `GET /api/v1/stats` | Your numbers: tracks moved, time saved, busiest route, top artists. |
+| `GET /api/v1/statistics` | Tools › Statistics' numbers, from the run history this server keeps (up to a year): each day's runs (each week's beyond 92 days) that ended well, failed or were skipped, the tracks added and removed, and how many tracks were not found as of that day; each sync's numbers, the syncs that fail most, the last backup. `?days=30` (1 to 366), `?sync=<id>`. |
+| `GET /api/v1/statistics/runs` | The run history itself, newest first: one line per run (skipped runs of a sync in a row on one day share one), with the numbers of `/metrics`. `?sync=<id>`, `?since=7d` (or a date), `?limit=100` (up to 1000), `?offset=`. |
 | `GET /api/v1/tasks` | The background tasks (backups, duplicates, lyrics), running or ended in the last hour. |
 | `GET /api/v1/tasks/{task}` | One background task: its progress, whether it is done, its error. |
 | `GET /api/v1/log` | The server's last log lines (admin only). |
@@ -1210,6 +1212,14 @@ scrape_configs:
     static_configs:
       - targets: ["trackhop:8080"]
 ```
+
+**Statistics without Grafana.** Tools › Statistics charts your runs over time (ended well or
+failed), the tracks added and removed, the share not found, the syncs that fail most and the last
+backup. It reads the run history Trackhop keeps for this: `run-history.json` in the data folder
+(each person's own on a shared server), a year at most, never sent anywhere. A run's numbers there
+are the metrics' own: `added`, `removed`, `notFound` and `sourceTracks` are what
+`trackhop_sync_last_added`, `_last_removed`, `_last_not_found` and `_source_tracks` give after it.
+The same numbers: `GET /api/v1/statistics`, `trackhop statistics`, or the MCP tool `get_sync_statistics`.
 
 **Playlists and tracks.** A Home Assistant button that adds the song playing in the kitchen to a
 playlist, or a script that collects the songs a radio played:
