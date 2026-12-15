@@ -901,7 +901,7 @@ multi sync whole.
 |---|---|
 | `GET /api/v1/syncs/{sync}/runs` | A sync's runs, newest first. |
 | `GET /api/v1/runs` | Every run, newest first; sync= for one sync's. |
-| `GET /api/v1/runs/{run}` | One run with its tracks (added, removed, not found, to check) and its notes. |
+| `GET /api/v1/runs/{run}` | One run with its tracks (added, removed, not found, to check) and its notes. `rejected` counts the songs found that the destination refused when added, never among `notFound`; `rejectedTracks` gives each with the service's answer (they are in `notFoundTracks` too, to fix in the review). |
 | `GET /api/v1/runs/{run}/review` | A run's review: not found, to check, removed. |
 | `POST /api/v1/runs/{run}/review` | Review a run: ignore, keep, discard, pick, replace or restore. |
 | `GET /api/v1/tofix` | To fix: every song the last run of every sync left not found or matched loosely, once per pair of services (`key`, `kind` `not_found` or `to_check`, `track`, `suggestion` with its `score` in %, `on`, `syncs`); `?by=service` groups them by the service they are missing on; `later` lists those set aside. |

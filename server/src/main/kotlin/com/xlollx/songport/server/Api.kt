@@ -253,6 +253,8 @@ object Api {
         put("added", r.added)
         put("removed", r.removed)
         put("notFound", r.unmatched.size)
+        // Found, and refused by the destination's service when added, with its answer: never among the not found.
+        put("rejected", r.rejected.size)
         put("toCheck", r.reviewTracks.size)
         put("targetTracks", r.targetCount)
         put("partial", r.partial)
@@ -268,6 +270,7 @@ object Api {
         if (tracks) {
             put("noVersionTracks", buildJsonArray { r.noVersion.forEach { add(trackRef(it)) } })
             put("notFoundTracks", buildJsonArray { r.unmatchedTracks.forEach { add(trackRef(it)) } })
+            put("rejectedTracks", buildJsonArray { r.unmatchedTracks.filter { it.id in r.rejected }.forEach { t -> add(buildJsonObject { put("track", trackRef(t)); put("reason", r.rejected[t.id].orEmpty()) }) } })
             put("addedTracks", buildJsonArray { r.addedTracks.forEach { add(trackRef(it)) } })
             put("removedTracks", buildJsonArray { r.removedTracks.forEach { add(trackRef(it)) } })
             put("toCheckTracks", buildJsonArray { r.reviewTracks.forEach { m -> add(buildJsonObject { put("source", trackRef(m.source)); put("match", trackRef(m.chosen)); put("score", m.score) }) } })

@@ -469,6 +469,12 @@ data class SyncReport(
      * only in the other version, so not added. Not among the not found: searched again next run.
      */
     val noVersion: List<Track> = emptyList(),
+    /**
+     * Songs found on the target that its service refused when this run added them, with its answer
+     * ("rejected by <service>: <answer>"), by the source track's id. Each is in [unmatchedTracks], to
+     * fix in the review like a track not found, and never counted among the not found ([unmatched]).
+     */
+    val rejected: Map<String, String> = emptyMap(),
 ) {
     val ok: Boolean get() = error == null
     /**
