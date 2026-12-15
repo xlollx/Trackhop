@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Check
 import com.xlollx.songport.shared.NwayHistory
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.xlollx.songport.platform.env
+import com.xlollx.songport.sync.EditorReturn
 import com.xlollx.songport.sync.Freshness
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import android.text.format.DateUtils
@@ -2465,9 +2466,16 @@ private val PolicySaver = androidx.compose.runtime.saveable.Saver<com.xlollx.son
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun SyncEditorScreen(
-    job: SyncJob, onCancel: () -> Unit, onConnectService: () -> Unit = {}, twinName: String? = null,
+    job: SyncJob, onCancel: () -> Unit,
+    /**
+     * To Accounts to connect a service, for the [EditorReturn.Side] the user was choosing (null: asked from the page). What the
+     * editor holds goes with it and it is shown again, as left, once the service is signed in (MainActivity, EditorReturn).
+     */
+    onConnectService: (EditorReturn.Side?) -> Unit = {}, twinName: String? = null,
     /** A service picked in "Which service?" (the Connect tile): Accounts takes it from there, to name and sign in. */
-    onAddService: (MusicProvider) -> Unit = { onConnectService() },
+    onAddService: (MusicProvider, EditorReturn.Side) -> Unit = { _, side -> onConnectService(side) },
+    /** Back from that trip: the service signed in meanwhile, to pick up once ([onArrivalTaken] says it was). */
+    arrival: EditorReturn.Arrival? = null, onArrivalTaken: () -> Unit = {},
     /**
      * New sync › Multi sync (one playlist on several services, 1.18): set when it is offered. From
      * 2.1.1 "New sync" asks which kind first; here it stays as a second way, with the source chosen
@@ -2706,13 +2714,45 @@ fun SyncEditorScreen(
             // "Your accounts": what this sync can use now; one that cannot be a target stays, greyed, saying so.
             accounts = (available + listOfNotNull(Providers.byId(LocalFilesProvider.id))).distinctBy { it.id },
             onDismiss = { chooserFor = null },
-            onPick = { chooserFor = null; onAddService(it) },
+            onPick = { chooserFor = null; onAddService(it, if (role == ServiceCatalog.Role.TARGET) EditorReturn.Side.TARGET else EditorReturn.Side.SOURCE) },
             onAccount = { p ->
                 chooserFor = null
                 if (role == ServiceCatalog.Role.TARGET) { dstProvider = p.id; dstPlaylist = null; dstSheet = true }
                 else pickSource(p.id, sheet = true)
             },
         )
+    }
+    // Back from connecting a service: it is picked for the end of the sync the user was choosing, or for the one still
+    // empty; what they had chosen stays as it was left. With nothing to put it on, it is simply among the accounts now.
+    LaunchedEffect(arrival) {
+        val a = arrival ?: return@LaunchedEffect
+        onArrivalTaken()
+        val p = a.id?.let { Providers.byId(it) } ?: return@LaunchedEffect
+        val place = EditorReturn.place(
+            a.side, p.canWrite,
+            EditorReturn.Choices(
+                sourceChosen = srcProvider.isNotEmpty() || linkMode || shazamMode || radioMode,
+                targetFree = EditorReturn.targetFree(
+                    dstProvider, connected = signedIn.any { it.id == dstProvider }, playlistChosen = dstPlaylist != null,
+                    createNew = createNew, nameTyped = newName.isNotBlank(),
+                ),
+            ),
+        )
+        // From a picker, as picking an account in it does: its sheet opens on the new service's playlists.
+        val fromPicker = a.side != null
+        filling {
+            when (place) {
+                EditorReturn.Place.SOURCE ->
+                    // The service of the source asked to sign in again: its playlist stays, and the sheet shows the list again.
+                    if (p.id == srcProvider && srcPlaylist != null) srcSheet = true else pickSource(p.id, sheet = fromPicker)
+                EditorReturn.Place.TARGET ->
+                    if (p.id == dstProvider && !createNew) dstSheet = true
+                    else { dstProvider = p.id; dstPlaylist = null; createNew = true; dstSheet = fromPicker }
+                EditorReturn.Place.NONE -> {}
+            }
+            // As a new editor does where there is nothing to choose: the File beside a single service is the target.
+            if (dstProvider.isEmpty() && onlyTarget.isNotEmpty()) dstProvider = onlyTarget
+        }
     }
     // Looks for Shazam's playlist on every connected Spotify and Apple Music account, the source's own first.
     LaunchedEffect(shazamMode, shazamTry) {
@@ -2892,9 +2932,9 @@ fun SyncEditorScreen(
             }
             // Nothing to sync from yet, or only one service to sync between: say so, with the way to connect one.
             if (loginServices == 0) {
-                ConnectServiceCard(stringResource(R.string.no_connected_providers), onConnectService)
+                ConnectServiceCard(stringResource(R.string.no_connected_providers), { onConnectService(null) })
             } else if (loginServices == 1) {
-                ConnectServiceCard(stringResource(R.string.editor_one_service_hint), onConnectService, help = Helps.oneService)
+                ConnectServiceCard(stringResource(R.string.editor_one_service_hint), { onConnectService(null) }, help = Helps.oneService)
             }
             EditorStep(1, stringResource(R.string.editor_source), Modifier.tourTarget(TourTarget.EDITOR_SOURCE), help = { HelpButton(Helps.library, Helps.link, label = stringResource(R.string.editor_source)) }) {
                 if (aiSource) {
@@ -2971,7 +3011,7 @@ fun SyncEditorScreen(
                             onPick = { srcPlaylist = it; srcSheet = false },
                             recentIds = remember(srcProvider) { recentPlaylistIds(ctx, srcProvider) },
                             onRetry = { srcReload++ },
-                            onSignIn = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) ({ pickSrcFolder() }) else ({ srcSheet = false; onConnectService() }),
+                            onSignIn = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) ({ pickSrcFolder() }) else ({ srcSheet = false; onConnectService(EditorReturn.Side.SOURCE) }),
                             signInLabel = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) R.string.clonehero_folder_choose else R.string.sign_in_again,
                             networkError = (srcLists as? Loaded.Failed)?.network == true,
                             header = {
@@ -2995,7 +3035,7 @@ fun SyncEditorScreen(
                         ShazamSource(
                             shazamLookup, srcProvider, srcPlaylist,
                             onRetry = { shazamTry++ },
-                            onConnect = onConnectService,
+                            onConnect = { onConnectService(null) },
                         )
                     } else if (linkMode) {
                         // The link is pasted in the sheet; the playlist it leads to is in the field above.
@@ -3013,7 +3053,7 @@ fun SyncEditorScreen(
                         )
                         // Spotify's own playlists through the official connection: empty by Spotify's rule, said plainly.
                         if (Providers.byId(srcProvider)?.serviceId == "spotify" && com.xlollx.songport.sync.ChangingPlaylists.madeBySpotify(srcPlaylist?.name)) {
-                            SpotifyOwnPlaylistNote(quickRoute = com.xlollx.songport.providers.BridgePlugin.installed(ctx), onConnect = onConnectService)
+                            SpotifyOwnPlaylistNote(quickRoute = com.xlollx.songport.providers.BridgePlugin.installed(ctx), onConnect = { onConnectService(EditorReturn.Side.SOURCE) })
                         }
                         // The playlist Shazam fills on Spotify or Apple Music: one tap makes this a Shazam sync.
                         val shazam = (srcLists as? Loaded.Ok)?.items?.takeIf { ShazamLibrary.canHost(Providers.byId(srcProvider)?.serviceId.orEmpty()) }?.let { ShazamLibrary.find(it) }
@@ -3050,7 +3090,7 @@ fun SyncEditorScreen(
                         dstPlaylist?.id.takeIf { !createNew },
                         onPick = { createNew = false; dstPlaylist = it; dstSheet = false },
                         recentIds = remember(dstProvider) { recentPlaylistIds(ctx, dstProvider) },
-                        onRetry = { dstReload++ }, onSignIn = { dstSheet = false; onConnectService() },
+                        onRetry = { dstReload++ }, onSignIn = { dstSheet = false; onConnectService(EditorReturn.Side.TARGET) },
                         networkError = (dstLists as? Loaded.Failed)?.network == true,
                         first = if (canCreate) ({
                             item("new") {
