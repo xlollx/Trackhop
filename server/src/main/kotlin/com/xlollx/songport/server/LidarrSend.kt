@@ -15,9 +15,11 @@ import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.sync.MusicBrainz
 import com.xlollx.songport.sync.Wanted
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -26,6 +28,9 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
@@ -37,14 +42,29 @@ fun interface LidarrHttp {
     suspend fun request(method: String, url: String, headers: Map<String, String>, body: String?): LidarrHttpResponse
 
     companion object {
+        /**
+         * Trackhop's own client, with no redirect followed. OkHttp would follow one with every header but
+         * Authorization (the API key would go to whatever host the address leads to), turn a POST or a PUT into
+         * a GET (a list as the answer to "add this artist", read as done) and reach addresses the saved one never
+         * was (the server's own, which a shared server keeps for its admin). A redirect is an error instead, and
+         * says where it leads ([LidarrClient]).
+         */
+        private val direct: OkHttpClient by lazy { Http.client.newBuilder().followRedirects(false).followSslRedirects(false).build() }
+
         val Default = LidarrHttp { method, url, headers, body ->
-            val r = Http.send(method, url, headers, body?.let { Http.jsonBody(it) })
-            LidarrHttpResponse(r.code, r.body)
+            withContext(Dispatchers.IO) {
+                val request = Request.Builder().url(url).apply {
+                    headers.forEach { (k, v) -> header(k, v) }
+                    method(method, body?.let { Http.jsonBody(it) } ?: if (method == "POST" || method == "PUT" || method == "PATCH") ByteArray(0).toRequestBody(null) else null)
+                }.build()
+                direct.newCall(request).execute().use { r -> LidarrHttpResponse(r.code, r.body?.string().orEmpty(), r.header("Location")) }
+            }
         }
     }
 }
 
-data class LidarrHttpResponse(val code: Int, val body: String) {
+/** [location]: where a 3xx answer points (it is never followed). */
+data class LidarrHttpResponse(val code: Int, val body: String, val location: String? = null) {
     val ok: Boolean get() = code in 200..299
 }
 
@@ -131,6 +151,17 @@ class LidarrClient(
         return ": " + redact(message)
     }
 
+    /**
+     * A redirect is never followed (see [LidarrHttp.Default]): the address saved is the one the key goes to. Where it
+     * leads is said, without its query (a login page's can hold a token), so the right address can be saved instead.
+     */
+    private fun redirected(r: LidarrHttpResponse): LidarrException {
+        val to = r.location?.substringBefore('#')?.substringBefore('?')?.replace(Regex("//[^/@]*@"), "//")?.trim()?.take(200)
+            ?.takeIf { it.isNotEmpty() }?.let { redact(it) }
+        return LidarrException("Lidarr's address redirects" + (to?.let { " to $it" } ?: "") + " (HTTP ${r.code}): save the address it leads to instead " +
+            "(often https:// for http://, or Lidarr's URL base). Trackhop does not follow redirects: the API key only goes to the address you saved.")
+    }
+
     private suspend fun request(method: String, path: String, body: JsonElement? = null): JsonElement {
         val r = try {
             http.request(
@@ -144,6 +175,7 @@ class LidarrClient(
             throw connectionFailure(e)
         }
         when {
+            r.code in 300..399 -> throw redirected(r)
             r.code == 401 -> throw LidarrException("Lidarr: wrong API key.")
             r.code == 403 -> throw LidarrException("Lidarr refused the request (HTTP 403): check the API key and any login in front of Lidarr.")
             r.code == 404 && path.startsWith("/api/v1/system") ->

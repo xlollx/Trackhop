@@ -619,6 +619,39 @@ class LidarrSendTest {
         assertTrue(third.songs.isEmpty())
     }
 
+    @Test fun aRedirectIsAnErrorThatSaysWhereItLeadsAndNeverAnAnswer() = runBlocking {
+        // The address itself redirects (http to https at a proxy, a login page): said, with where it leads, without its query, its user name or the key.
+        val moved = FakeHttp { LidarrHttpResponse(301, "", "https://user:pw@music.example.org/lidarr/api/v1/system/status?rd=secret-token#x") }
+        val failure = try { client(moved).testConnection(); null } catch (e: LidarrException) { e }
+        val said = failure!!.message!!
+        assertTrue(said, "redirects to https://music.example.org/lidarr/api/v1/system/status (HTTP 301)" in said)
+        assertFalse(said, "secret-token" in said || "user:pw" in said || key in said)
+        assertEquals(1, moved.calls.size)
+
+        // A write that was redirected did not happen: a search that did not start, never one that was "searched".
+        val e = env()
+        val lidarr = lidarr().apply {
+            add(7, artistMbid, true, "Artist", FakeLidarr.Alb(11, "single"))
+            intercept = { call -> if (call.method == "POST" && call.path == "/api/v1/command") LidarrHttpResponse(302, "", "https://login.example.org/sso?rd=1") else null }
+        }
+        val result = LidarrSend.send(e, listOf(want()), client(lidarr), log = {}, lookup = find(group("single", "Single", "Song")))
+        assertTrue(result.albumsSearched.isEmpty())
+        assertEquals(LidarrSend.Status.MONITORED, result.songs.single().status)
+        assertTrue(result.songs.single().message!!.contains("did not start"))
+        assertTrue(result.errors.toString(), result.errors.any { "redirects to https://login.example.org/sso (HTTP 302)" in it.message })
+        assertEquals("11:search", e.keyValues("lidarr_sent_albums")["w1"])
+
+        // An artist whose adding was redirected is not added: the song failed.
+        val adding = lidarr().apply {
+            catalog[artistMbid] = listOf("single")
+            intercept = { call -> if (call.method == "POST" && call.path == "/api/v1/artist") LidarrHttpResponse(307, "", "http://elsewhere/") else null }
+        }
+        val failed = LidarrSend.send(env(), listOf(want()), client(adding), log = {}, lookup = find(group("single", "Single", "Song")))
+        assertEquals(LidarrSend.Status.FAILED, failed.songs.single().status)
+        assertTrue(failed.addedArtists.isEmpty())
+        assertTrue(failed.songs.single().message!!, failed.songs.single().message!!.contains("redirects to http://elsewhere/ (HTTP 307)"))
+    }
+
     @Test fun allArtistsShareOneMonitorRequestAndOneAlbumSearch() = runBlocking {
         val lidarr = lidarr().apply {
             add(1, artistMbid, true, "One", FakeLidarr.Alb(11, "single-1"))

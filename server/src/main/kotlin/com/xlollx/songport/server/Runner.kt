@@ -106,6 +106,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             Api.notifyWanted(env, job, engine.wantedAdded)
             // The list saved to its folder, when one is set: after the sync's own end, never part of its outcome.
             WantedFolderServer.run(env)
+            // Send to Lidarr, when the person turned it on: the songs that just became missing, in the background (LidarrWeb.kt).
+            LidarrAuto.afterSync(env, engine.wantedAdded)
             // The channels the person set up (core's Notify): in the background, never failing the run.
             val told = env.may(Permissions.API) && Notify.afterRun(env, job, report)
             // A scheduled run that went ahead without the copy of its destination (it could not be made):

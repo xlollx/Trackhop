@@ -207,6 +207,10 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             gFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
             val updates = b.flag("updatesCheck")
             if (updates != null && !seesUpdates()) return true.also { error(403, "The update check is the admin's.") }
+            // "Send to Lidarr" (LidarrWeb.kt): the address is checked like the webhook's; the key is only ever written here, never shown.
+            val lidarr = LidarrSettings.change(LidarrSettings.read(env), b)
+            lidarr.problem?.let { return true.also { _ -> error(lidarr.status, it) } }
+            if (b.containsKey("lidarrUrl")) internalAddressProblem(lidarr.config?.url)?.let { return true.also { _ -> error(403, it) } }
             b.text("theme")?.let { Theme.set(env, it) }
             if (b.containsKey("style") || b.containsKey("texture") || b.containsKey("fillCards"))
                 Look.set(env, b.text("style") ?: Look.style(env), b.flag("texture") ?: Look.texture(env), b.flag("fillCards") ?: Look.fill(env))
@@ -220,6 +224,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             }
             if (touchesWanted) WantedFolderServer.run(env)
             updates?.let { Updates.setEnabled(it) }
+            lidarr.config?.let { LidarrSettings.save(env, it) }
             json(200, settingsJson())
         }
         // ---------------------------------------------------------------- services
@@ -508,6 +513,8 @@ private fun Web.settingsJson() = buildJsonObject {
     put("fileNamePatterns", buildJsonArray { s.fileNamePatterns.forEach { add(it) } })
     if (seesUpdates()) put("updatesCheck", Updates.enabled)
     put("isrcLookup", s.isrcLookup)
+    // Send to Lidarr: the address and the choices, and only whether the API key is set (never the key).
+    LidarrSettings.putInto(env, this)
 }
 
 /**
