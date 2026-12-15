@@ -1,7 +1,7 @@
 // node --test docs/assets/tools/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseText, readFile, detect, encode, encodeCsv, dedupe, parseDuration, fromPath, splitArtists, safeName, reader, CsvRows } from './playlist.js';
+import { parseText, readFile, detect, encode, encodeCsv, dedupe, parseDuration, parseWhen, parseYear, fromPath, splitArtists, safeName, reader, CsvRows } from './playlist.js';
 import { ToolError } from './io.js';
 
 const names = (tracks) => tracks.map((t) => (t.artists.length ? t.artists.join(', ') + ' - ' : '') + t.title);
@@ -419,4 +419,56 @@ test('outputs: WPL and ZPL as the app writes them, and read back; rekordbox XML 
     const back = parseText(name, encode(out, 'Mix', tracks)).tracks;
     assert.deepEqual(back.map((t) => [t.title, t.artists]), [['Hello, World', ['A', 'B']], ["Solo <&> 'x'", []], ['Hello, World', ['A', 'B']]], out);
   }
+});
+
+test('date added and year: read where a file gives them, absent otherwise', () => {
+  assert.equal(parseWhen('2021-03-14T10:22:33Z'), Date.UTC(2021, 2, 14, 10, 22, 33));
+  assert.equal(parseWhen('2021-03-14'), Date.UTC(2021, 2, 14));
+  assert.equal(parseWhen('2021-03-14 10:22:33'), Date.UTC(2021, 2, 14, 10, 22, 33));
+  assert.equal(parseWhen('2021-03-14T10:22:33+0100'), Date.UTC(2021, 2, 14, 9, 22, 33));
+  assert.equal(parseWhen('2021-03-14T10:22:33.250-05:00'), Date.UTC(2021, 2, 14, 15, 22, 33, 250));
+  assert.equal(parseWhen('1615717353'), 1615717353000);
+  assert.equal(parseWhen('1615717353000'), 1615717353000);
+  for (const bad of ['', null, undefined, 'yesterday', '14/03/2021', '2021-13-45', '12', '0000-00-00']) assert.equal(parseWhen(bad), null, String(bad));
+  assert.equal(parseYear('2013'), 2013);
+  assert.equal(parseYear('2013-05-17'), 2013);
+  assert.equal(parseYear('17/05/2013'), 2013);
+  assert.equal(parseYear('May 17, 1999'), 1999);
+  for (const bad of ['', null, undefined, '1899', '3021', '20130517', 'n/a']) assert.equal(parseYear(bad), null, String(bad));
+});
+
+test('CSV: Exportify\'s Added At and Release Date become addedAt and year', () => {
+  const r = parseText('Liked.csv', '"Track URI","Track Name","Album Name","Artist Name(s)","Release Date","Duration (ms)","Added At"\n' +
+    'spotify:track:1,"Nihilist","For Those That Wish to Exist","Architects","2021-02-26",230000,"2021-03-14T10:22:33Z"\n' +
+    'spotify:track:2,"Old","Old","Someone","1999",1000,""\n');
+  assert.deepEqual(r.tracks.map((t) => [t.addedAt, t.year]), [[Date.UTC(2021, 2, 14, 10, 22, 33), 2021], [undefined, 1999]]);
+  // A song without them has no such property at all (the other tests compare whole songs).
+  assert.ok(!('addedAt' in r.tracks[1]));
+  assert.ok(!('addedAt' in parseText('a.csv', 'title,artist\nOne,A\n').tracks[0]));
+  // Shazam: the time it was tagged is when it came into the list.
+  const sh = parseText('shazamlibrary.csv', 'Shazam Library\nIndex,TagTime,Title,Artist,URL,TrackKey\n1,2024-01-01,Starburster,Fontaines D.C.,https://x,1\n');
+  assert.equal(sh.tracks[0].addedAt, Date.UTC(2024, 0, 1));
+  // No header: no dates, even when a fifth cell looks like one.
+  assert.ok(!('addedAt' in parseText('a.csv', 'Chaise Longue,Wet Leg,Wet Leg,197,\n').tracks[0]));
+});
+
+test('JSON: added_at and release_date, in the shapes exports use', () => {
+  const r = parseText('a.json', JSON.stringify([
+    { name: 'One', artists: [{ name: 'A' }], added_at: '2022-01-02T03:04:05Z', release_date: '2019-05-17' },
+    { title: 'Two', artist: 'B', dateAdded: 1615717353, year: 1984 },
+    { title: 'Three', artist: 'C' },
+  ]));
+  assert.deepEqual(r.tracks.map((t) => [t.addedAt, t.year]), [[Date.UTC(2022, 0, 2, 3, 4, 5), 2019], [1615717353000, 1984], [undefined, undefined]]);
+});
+
+test('iTunes library and rekordbox: Date Added and Year reach the songs', () => {
+  const lib = '<?xml version="1.0"?>\n<plist version="1.0"><dict><key>Tracks</key><dict>' +
+    '<key>1</key><dict><key>Track ID</key><integer>1</integer><key>Name</key><string>Nihilist</string><key>Artist</key><string>Architects</string><key>Year</key><integer>2021</integer><key>Date Added</key><date>2021-03-14T10:22:33Z</date></dict>' +
+    '<key>2</key><dict><key>Track ID</key><integer>2</integer><key>Name</key><string>Plain</string></dict>' +
+    '</dict><key>Playlists</key><array><dict><key>Name</key><string>Mix</string><key>Playlist ID</key><integer>9</integer><key>Playlist Items</key><array><dict><key>Track ID</key><integer>2</integer></dict><dict><key>Track ID</key><integer>1</integer></dict></array></dict></array></dict></plist>\n';
+  const tracks = parseText('Library.xml', lib).library.asOneList();
+  assert.deepEqual(tracks.map((t) => [t.title, t.addedAt, t.year]), [['Plain', undefined, undefined], ['Nihilist', Date.UTC(2021, 2, 14, 10, 22, 33), 2021]]);
+  const rb = '<?xml version="1.0" encoding="UTF-8"?>\n<DJ_PLAYLISTS Version="1.0.0"><COLLECTION Entries="1"><TRACK TrackID="7" Name="Blue Monday" Artist="New Order" TotalTime="448" Year="1983" DateAdded="2020-05-01"/></COLLECTION><PLAYLISTS><NODE Type="0" Name="ROOT" Count="0"/></PLAYLISTS></DJ_PLAYLISTS>\n';
+  const [song] = parseText('rb.xml', rb).library.asOneList();
+  assert.deepEqual([song.title, song.addedAt, song.year], ['Blue Monday', Date.UTC(2020, 4, 1), 1983]);
 });

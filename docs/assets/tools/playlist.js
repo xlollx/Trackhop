@@ -18,6 +18,36 @@ export function toLong(s) {
   return /^[+-]?\d+$/.test(String(s)) ? Number(s) : null;
 }
 
+const WHEN = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?))?\s*(Z|[+-]\d{2}(?::?\d{2})?)?$/i;
+/**
+ * When a file says a song was added: an ISO date or date and time ("2021-03-14", "2021-03-14T10:22:33Z",
+ * "2021-03-14 10:22:33"; without an offset it is UTC), or a Unix time in seconds or milliseconds. As
+ * milliseconds since 1970, or null when it is none of those.
+ */
+export function parseWhen(s) {
+  const v = String(s == null ? '' : s).trim();
+  if (!v) return null;
+  let ms = NaN;
+  const m = WHEN.exec(v);
+  if (m) {
+    const zone = m[3] ? (m[3].length === 3 ? m[3] + ':00' : m[3].replace(/^([+-]\d{2})(\d{2})$/, '$1:$2')) : 'Z';
+    ms = Date.parse(m[1] + 'T' + (m[2] || '00:00:00') + zone.toUpperCase());
+  } else if (/^\d{9,10}$/.test(v)) ms = Number(v) * 1000;
+  else if (/^\d{12,13}$/.test(v)) ms = Number(v);
+  return Number.isFinite(ms) && ms >= Date.UTC(1900, 0, 1) && ms < Date.UTC(2200, 0, 1) ? ms : null;
+}
+
+/** The year in a "Year" or "Release Date" field ("2013", "2013-05-17", "17/05/2013"), 1900 to 2099; null when there is none. */
+export function parseYear(s) {
+  const m = /(?:^|\D)((?:19|20)\d{2})(?:\D|$)/.exec(String(s == null ? '' : s).trim());
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * A song: title, artists, album, length in ms, ISRC (and the feed and Apple id of a podcast show).
+ * Where a file also says when the song was added to the list, or its year, the readers set `addedAt`
+ * (ms since 1970, UTC) and `year` on it after this; a song without them has neither property.
+ */
 export function track(title, artists = [], album = '', durationMs = 0, isrc = null) {
   return { title: own(title), artists: artists.map(own), album: own(album), durationMs, isrc: isrc == null ? null : own(isrc), feedUrl: null, itunesId: null };
 }
@@ -121,6 +151,9 @@ const CSV_KEYS = {
   album: new Set(['album', 'albumname', 'albumtitle']),
   duration: new Set(['durationms', 'duration', 'length', 'time', 'durata']),
   isrc: new Set(['isrc']),
+  // When a song was added to the list (Exportify's "Added At", Apple's "Date Added", Shazam's "TagTime"), and its year.
+  added: new Set(['addedat', 'dateadded', 'addeddate', 'addedon', 'added', 'tagtime']),
+  year: new Set(['year', 'releaseyear', 'releasedate', 'albumreleasedate', 'albumyear']),
   // Only these exact columns (Trackhop's own): a file of songs from elsewhere is read as it always was.
   feed: new Set(['feedurl']),
   itunes: new Set(['itunesid']),
@@ -257,12 +290,13 @@ class CsvReader {
     const c = {
       title: col(CSV_KEYS.title), artist: col(CSV_KEYS.artist), album: col(CSV_KEYS.album), dur: col(CSV_KEYS.duration),
       isrc: col(CSV_KEYS.isrc), feed: col(CSV_KEYS.feed), itunes: col(CSV_KEYS.itunes),
+      added: col(CSV_KEYS.added), year: col(CSV_KEYS.year),
     };
     // "duration_ms" (ours, Exportify's "Duration (ms)") is milliseconds whatever the size.
     c.inMs = c.dur >= 0 && header[c.dur].endsWith('ms');
     // Without a header we know: title,artist,album,duration,isrc.
     c.hasHeader = c.title >= 0;
-    if (!c.hasHeader) Object.assign(c, { title: 0, artist: 1, album: 2, dur: 3, isrc: 4, feed: -1, itunes: -1 });
+    if (!c.hasHeader) Object.assign(c, { title: 0, artist: 1, album: 2, dur: 3, isrc: 4, feed: -1, itunes: -1, added: -1, year: -1 });
     else if (!this.source && header.includes('trackuri') && header.includes('trackname')) this.source = 'exportify';
     this.cols = c;
     for (const r of c.hasHeader ? rows.slice(1) : rows) this.add(r);
@@ -280,6 +314,11 @@ class CsvReader {
     const t = track(title, splitArtists(at(c.artist)), at(c.album), dur, at(c.isrc) || null);
     t.feedUrl = own(at(c.feed)) || null;
     t.itunesId = own(at(c.itunes)) || null;
+    // Only where the file gives them: a song without them has no such property at all.
+    const added = c.added >= 0 ? parseWhen(at(c.added)) : null;
+    if (added != null) t.addedAt = added;
+    const year = c.year >= 0 ? parseYear(at(c.year)) : null;
+    if (year != null) t.year = year;
     this.tracks.push(t);
   }
 }
@@ -609,6 +648,8 @@ const JSON_KEYS = {
   album: ['album', 'albumname', 'albumtitle'],
   duration: ['durationms', 'duration', 'length', 'time', 'totaltime', 'durata'],
   isrc: ['isrc'],
+  added: ['addedat', 'dateadded', 'addeddate', 'addedon', 'added'],
+  year: ['year', 'releaseyear', 'releasedate', 'albumreleasedate'],
 };
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -648,8 +689,13 @@ function trackOfJson(o) {
     const m = /\bisrc:([A-Za-z0-9]+)/i.exec(flatten(n.get('identifier')) || '');
     if (m) isrc = m[1];
   }
-  return track(title, splitArtists(pick(n, JSON_KEYS.artist) || ''), pick(n, JSON_KEYS.album) || '',
+  const t = track(title, splitArtists(pick(n, JSON_KEYS.artist) || ''), pick(n, JSON_KEYS.album) || '',
     parseDuration(pick(n, JSON_KEYS.duration) || ''), isrc);
+  const added = parseWhen(pick(n, JSON_KEYS.added));
+  if (added != null) t.addedAt = added;
+  const year = parseYear(pick(n, JSON_KEYS.year));
+  if (year != null) t.year = year;
+  return t;
 }
 
 /**
@@ -798,7 +844,12 @@ export class ItunesLibrary {
     if (c.length === 1 && !this.isLibrary && c[0].trackIds.length > 0) return this.tracksOf(c[0]);
     return [...this.tracks.values()].map(ItunesLibrary.track);
   }
-  static track(i) { return track(i.title, splitArtists(i.artist), i.album, i.durationMs); }
+  static track(i) {
+    const t = track(i.title, splitArtists(i.artist), i.album, i.durationMs);
+    if (i.addedAt != null) t.addedAt = i.addedAt;
+    if (i.year != null) t.year = i.year;
+    return t;
+  }
 }
 
 class ItunesReader {
@@ -862,6 +913,8 @@ class ItunesReader {
       artist: own((f.Artist != null ? f.Artist : f['Album Artist'] || '').trim()),
       album: own((f.Album || '').trim()),
       durationMs: time ?? 0,
+      addedAt: parseWhen(f['Date Added']),
+      year: parseYear(f.Year != null ? f.Year : f['Release Date']),
     });
   }
   addPlaylist(f) {
@@ -986,6 +1039,7 @@ class RekordboxReader {
       this.tracks.set(id, {
         title: own(title), artist: own((a.Artist || '').trim()), album: own((a.Album || '').trim()),
         durationMs: secs != null && secs > 0 && secs < 1e7 ? Math.trunc(secs * 1000) : 0,
+        addedAt: parseWhen(a.DateAdded), year: parseYear(a.Year),
       });
     } else if (this.inPlaylists && name === 'NODE') {
       const a = tagAttrs(attrs);
