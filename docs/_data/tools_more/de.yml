@@ -68,7 +68,7 @@ reorder:
     - "<strong>Mischen</strong>: eine zufällige Reihenfolge, so oft du willst."
   stays_h: "Was mit deiner Datei passiert"
   stays: "Dein Browser liest die Datei auf dieser Seite und schreibt dort die neue. Nur die Reihenfolge ändert sich: Jeder Song behält Titel, Interpreten und Album und seine Länge, wo das neue Format Platz dafür hat. Nichts geht an Trackhop oder an sonst jemanden."
-  guide: "Schritt für Schritt: <a href=\"/guide/sort-playlist-alphabetically\">Playlist alphabetisch sortieren</a>."
+  guide: "Schritt für Schritt: <a href=\"/guide/playlist-alphabetisch-sortieren\">Playlist alphabetisch sortieren</a>."
 text:
   title: "Text zu Playlist: eine Songliste in eine Playlist-Datei verwandeln"
   description: "Füge eine Liste von Songs ein (Interpret - Titel, Titel by Interpret, nummerierte Listen) und erhalte eine Playlist-Datei: CSV, M3U, XSPF und mehr. Prüfe vor dem Download, wie jede Zeile gelesen wurde. In deinem Browser: nichts wird hochgeladen. Kostenlos."
@@ -91,7 +91,7 @@ text:
     - "Eine Zeile mit Titel und ohne Interpret wird markiert, damit du den Interpreten ergänzen kannst, bevor du herunterlädst."
   stays_h: "Was mit deiner Liste passiert"
   stays: "Dein Browser liest den Text auf dieser Seite und schreibt dort die Datei. Er geht weder an Trackhop noch an sonst jemanden und wird nicht gespeichert, wenn du die Seite verlässt."
-  guide: "Schritt für Schritt: <a href=\"/guide/text-list-to-playlist\">Eine Textliste in eine Playlist verwandeln</a>."
+  guide: "Schritt für Schritt: <a href=\"/guide/textliste-zu-playlist\">Eine Textliste in eine Playlist verwandeln</a>."
 lidarr:
   title: "Lidarr-Liste aus einer Playlist-Datei: Interpreten nach MusicBrainz-ID"
   description: "Zieh eine Playlist-Datei herein und erhalte eine Custom List für Lidarr: die Interpreten ihrer Songs oder ihrer Alben als JSON mit ihren MusicBrainz-IDs. Abgefragt von deinem Browser aus, eine Anfrage pro Sekunde. Kostenlos, ohne Konto."

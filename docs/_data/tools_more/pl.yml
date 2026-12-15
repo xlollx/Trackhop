@@ -68,7 +68,7 @@ reorder:
     - "<strong>Losowo</strong>: kolejność losowa, tyle razy, ile chcesz."
   stays_h: "Co dzieje się z twoim plikiem"
   stays: "Przeglądarka czyta plik na tej stronie i tam zapisuje nowy. Zmienia się tylko kolejność: każdy utwór zachowuje tytuł, wykonawców i album, a także długość, o ile nowy format ma na nią miejsce. Nic nie trafia do Trackhop ani do nikogo innego."
-  guide: "Krok po kroku: <a href=\"/guide/sort-playlist-alphabetically\">Sortowanie playlisty alfabetycznie</a>."
+  guide: "Krok po kroku: <a href=\"/guide/sortowanie-playlisty-alfabetycznie\">Sortowanie playlisty alfabetycznie</a>."
 text:
   title: "Tekst na playlistę: zamień listę utworów w plik playlisty"
   description: "Wklej listę utworów (Wykonawca - Tytuł, Tytuł by Wykonawca, listy numerowane) i dostań plik playlisty: CSV, M3U, XSPF i inne. Przed pobraniem sprawdź, jak odczytano każdy wiersz. W przeglądarce: nic nie jest wysyłane. Za darmo."
@@ -91,7 +91,7 @@ text:
     - "Wiersz z tytułem, ale bez wykonawcy jest oznaczany, aby można było dodać wykonawcę przed pobraniem."
   stays_h: "Co dzieje się z twoją listą"
   stays: "Przeglądarka czyta tekst na tej stronie i tam zapisuje plik. Nie trafia on do Trackhop ani do nikogo innego i nie jest zachowywany po opuszczeniu strony."
-  guide: "Krok po kroku: <a href=\"/guide/text-list-to-playlist\">Zamiana listy tekstowej na playlistę</a>."
+  guide: "Krok po kroku: <a href=\"/guide/lista-tekstowa-na-playliste\">Zamiana listy tekstowej na playlistę</a>."
 lidarr:
   title: "Lista dla Lidarr z pliku playlisty: wykonawcy według identyfikatorów MusicBrainz"
   description: "Upuść plik playlisty i dostań Custom List dla Lidarr: wykonawców jej utworów lub albumów jako JSON z ich identyfikatorami MusicBrainz. Wyszukiwani z przeglądarki, jedno zapytanie na sekundę. Za darmo, bez konta."

@@ -68,7 +68,7 @@ reorder:
     - "<strong>随机</strong>：随机顺序，想打乱几次都行。"
   stays_h: "你的文件会怎样"
   stays: "你的浏览器在本页面读取文件，并在这里生成新文件。只有顺序会变：每首歌保留标题、艺人和专辑，新格式里有位置的话时长也会保留。不会向 Trackhop 或任何人发送任何内容。"
-  guide: "分步说明：<a href=\"/guide/sort-playlist-alphabetically\">按字母顺序排序歌单</a>。"
+  guide: "分步说明：<a href=\"/guide/sort-playlist-alphabetically-zh\">按字母顺序排序歌单</a>。"
 text:
   title: "文本转歌单：把歌曲列表变成歌单文件"
   description: "粘贴一份歌曲列表（艺人 - 标题、标题 by 艺人、带编号的列表），就能得到歌单文件：CSV、M3U、XSPF 等。下载之前可以检查每一行是怎么被识别的。在你的浏览器中处理：不会上传任何内容。免费。"
@@ -91,7 +91,7 @@ text:
     - "有标题但没有艺人的行会被标出来，这样你可以在下载之前补上艺人。"
   stays_h: "你的列表会怎样"
   stays: "你的浏览器在本页面读取文本，并在这里生成文件。不会发送给 Trackhop 或任何人，离开页面后也不会保留。"
-  guide: "分步说明：<a href=\"/guide/text-list-to-playlist\">把文本列表变成歌单</a>。"
+  guide: "分步说明：<a href=\"/guide/text-list-to-playlist-zh\">把文本列表变成歌单</a>。"
 lidarr:
   title: "用歌单文件生成 Lidarr 列表：带 MusicBrainz ID 的艺人"
   description: "拖入一个歌单文件，就能得到 Lidarr 的 Custom List：其中歌曲或专辑的艺人，附带 MusicBrainz ID，格式为 JSON。通过你的浏览器查询，每秒一个请求。免费，无需账号。"

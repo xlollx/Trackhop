@@ -68,7 +68,7 @@ reorder:
     - "<strong>Aléatoire</strong> : un ordre tiré au hasard, aussi souvent que vous voulez."
   stays_h: "Ce que devient votre fichier"
   stays: "Votre navigateur lit le fichier sur cette page et y écrit le nouveau. Seul l’ordre change : chaque titre garde son nom, ses artistes et son album, et sa durée là où le nouveau format a une place pour elle. Rien n’est envoyé à Trackhop ni à personne."
-  guide: "Pas à pas : <a href=\"/guide/sort-playlist-alphabetically\">Trier une playlist par ordre alphabétique</a>."
+  guide: "Pas à pas : <a href=\"/guide/trier-playlist-ordre-alphabetique\">Trier une playlist par ordre alphabétique</a>."
 text:
   title: "Texte en playlist : transformer une liste de titres en fichier de playlist"
   description: "Collez une liste de titres (Artiste - Titre, Titre by Artiste, listes numérotées) et obtenez un fichier de playlist : CSV, M3U, XSPF et plus. Vérifiez comment chaque ligne a été lue avant de télécharger. Dans votre navigateur : rien n’est envoyé. Gratuit."
@@ -91,7 +91,7 @@ text:
     - "Une ligne avec un titre et sans artiste est signalée, pour que vous ajoutiez l’artiste avant de télécharger."
   stays_h: "Ce que devient votre liste"
   stays: "Votre navigateur lit le texte sur cette page et y écrit le fichier. Il n’est envoyé ni à Trackhop ni à personne, et il n’est pas conservé quand vous quittez la page."
-  guide: "Pas à pas : <a href=\"/guide/text-list-to-playlist\">Transformer une liste de texte en playlist</a>."
+  guide: "Pas à pas : <a href=\"/guide/liste-texte-en-playlist\">Transformer une liste de texte en playlist</a>."
 lidarr:
   title: "Liste pour Lidarr à partir d’un fichier de playlist : les artistes par id MusicBrainz"
   description: "Déposez un fichier de playlist et obtenez une Custom List pour Lidarr : les artistes de ses titres, ou de ses albums, en JSON avec leur id MusicBrainz. Recherchés depuis votre navigateur, une requête par seconde. Gratuit, sans compte."

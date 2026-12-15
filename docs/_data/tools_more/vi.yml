@@ -76,7 +76,7 @@ reorder:
     - "<strong>Trộn ngẫu nhiên</strong>: một thứ tự ngẫu nhiên, trộn bao nhiêu lần tùy bạn."
   stays_h: "Điều gì xảy ra với tệp của bạn"
   stays: "Trình duyệt của bạn đọc tệp ngay trên trang này và tạo tệp mới tại đó. Chỉ thứ tự thay đổi: mỗi bài hát giữ nguyên tên, nghệ sĩ và album, cùng thời lượng nếu định dạng mới có chỗ cho thông tin này. Không có gì được gửi tới Trackhop hay bất kỳ ai khác."
-  guide: "Từng bước: <a href=\"/guide/sort-playlist-alphabetically\">Sắp xếp danh sách phát theo thứ tự bảng chữ cái</a>."
+  guide: "Từng bước: <a href=\"/guide/sap-xep-playlist-theo-abc\">Sắp xếp danh sách phát theo thứ tự bảng chữ cái</a>."
 text:
   title: "Văn bản thành danh sách phát: biến danh sách bài hát thành tệp danh sách phát"
   description: "Dán danh sách bài hát (Nghệ sĩ - Tên bài hát, Tên bài hát by Nghệ sĩ, danh sách có đánh số) và nhận tệp danh sách phát: CSV, M3U, XSPF và nhiều định dạng khác. Kiểm tra cách từng dòng được đọc trước khi tải xuống. Chạy trong trình duyệt của bạn: không có gì được tải lên. Miễn phí."
@@ -99,7 +99,7 @@ text:
     - "Dòng có tên bài hát nhưng không có nghệ sĩ sẽ được đánh dấu, để bạn thêm nghệ sĩ trước khi tải xuống."
   stays_h: "Điều gì xảy ra với danh sách của bạn"
   stays: "Trình duyệt của bạn đọc văn bản ngay trên trang này và tạo tệp tại đó. Văn bản không được gửi tới Trackhop hay bất kỳ ai khác, và không được lưu lại khi bạn rời trang."
-  guide: "Từng bước: <a href=\"/guide/text-list-to-playlist\">Biến danh sách văn bản thành danh sách phát</a>."
+  guide: "Từng bước: <a href=\"/guide/danh-sach-van-ban-thanh-playlist\">Biến danh sách văn bản thành danh sách phát</a>."
 lidarr:
   title: "Danh sách Lidarr từ tệp danh sách phát: nghệ sĩ theo ID MusicBrainz"
   description: "Thả tệp danh sách phát và nhận Custom List cho Lidarr: các nghệ sĩ của bài hát hoặc album trong đó, dưới dạng JSON kèm ID MusicBrainz. Tra cứu từ trình duyệt của bạn, mỗi giây một yêu cầu. Miễn phí, không cần tài khoản."

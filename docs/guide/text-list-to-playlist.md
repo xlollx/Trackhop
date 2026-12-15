@@ -43,8 +43,8 @@ The text is read on the page and is not uploaded.
 
 ## In the app, on a service
 
-The app does the last step for you. Share the text to Trackhop, or open *Services › File › Paste a
-list*: the "Artist - Title" lines become a **File playlist**, and *Send to a service* makes a
+The app does the last step for you. Share the text to Trackhop, or open *Accounts › File › Paste a
+list* (on Desktop and Docker, *Services › File*): the "Artist - Title" lines become a **File playlist**, and *Send to a service* makes a
 playlist of it on a service you have connected (Spotify, YouTube Music, Apple Music, TIDAL, Deezer
 and the others), each song found the way a sync finds songs. More about files and lists in
 [Export a playlist to CSV or M3U](export-playlist-csv#and-back-in).

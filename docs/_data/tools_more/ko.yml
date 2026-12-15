@@ -68,7 +68,7 @@ reorder:
     - "<strong>섞기</strong>: 무작위 순서로, 원하는 만큼 다시 섞을 수 있어요."
   stays_h: "파일은 어떻게 되나요"
   stays: "브라우저가 이 페이지에서 파일을 읽고 새 파일도 여기서 만들어요. 바뀌는 건 순서뿐이에요. 각 곡의 제목, 아티스트, 앨범은 그대로이고, 새 형식에 길이를 담을 자리가 있으면 길이도 그대로예요. Trackhop이나 다른 누구에게도 아무것도 보내지 않아요."
-  guide: "단계별 안내: <a href=\"/guide/sort-playlist-alphabetically\">플레이리스트를 알파벳순으로 정렬하기</a>."
+  guide: "단계별 안내: <a href=\"/guide/sort-playlist-alphabetically-ko\">플레이리스트를 알파벳순으로 정렬하기</a>."
 text:
   title: "텍스트를 플레이리스트로: 곡 목록을 플레이리스트 파일로 바꾸기"
   description: "곡 목록(아티스트 - 제목, 제목 by 아티스트, 번호 목록)을 붙여 넣으면 CSV, M3U, XSPF 등 플레이리스트 파일을 만들어 줘요. 다운로드하기 전에 각 줄을 어떻게 읽었는지 확인할 수 있어요. 브라우저에서 처리: 아무것도 업로드되지 않아요. 무료."
@@ -91,7 +91,7 @@ text:
     - "제목만 있고 아티스트가 없는 줄은 표시돼서, 다운로드하기 전에 아티스트를 추가할 수 있어요."
   stays_h: "목록은 어떻게 되나요"
   stays: "브라우저가 이 페이지에서 텍스트를 읽고 파일도 여기서 만들어요. Trackhop이나 다른 누구에게도 보내지 않고, 페이지를 떠나면 남지 않아요."
-  guide: "단계별 안내: <a href=\"/guide/text-list-to-playlist\">텍스트 목록을 플레이리스트로 만들기</a>."
+  guide: "단계별 안내: <a href=\"/guide/text-list-to-playlist-ko\">텍스트 목록을 플레이리스트로 만들기</a>."
 lidarr:
   title: "플레이리스트 파일로 Lidarr 목록 만들기: MusicBrainz ID가 있는 아티스트"
   description: "플레이리스트 파일을 놓으면 Lidarr의 Custom List용으로 곡이나 앨범의 아티스트를 MusicBrainz ID와 함께 JSON으로 만들어 줘요. 조회는 브라우저에서, 초당 요청 1건. 무료, 계정 불필요."

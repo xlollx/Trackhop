@@ -68,7 +68,7 @@ reorder:
     - "<strong>Karışık</strong>: rastgele bir sıra, istediğiniz kadar."
   stays_h: "Dosyanıza ne olur"
   stays: "Tarayıcınız dosyayı bu sayfada okur ve yenisini orada yazar. Yalnızca sıra değişir: her şarkı başlığını, sanatçılarını ve albümünü, yeni biçimde yeri varsa süresini de korur. Ne Trackhop'a ne de başka birine bir şey gönderilir."
-  guide: "Adım adım: <a href=\"/guide/sort-playlist-alphabetically\">Bir çalma listesini alfabetik sıralama</a>."
+  guide: "Adım adım: <a href=\"/guide/calma-listesi-alfabetik-siralama\">Bir çalma listesini alfabetik sıralama</a>."
 text:
   title: "Metinden çalma listesine: bir şarkı listesini çalma listesi dosyasına çevirin"
   description: "Bir şarkı listesi yapıştırın (Sanatçı - Başlık, Başlık by Sanatçı, numaralı listeler) ve bir çalma listesi dosyası alın: CSV, M3U, XSPF ve daha fazlası. İndirmeden önce her satırın nasıl okunduğunu kontrol edin. Tarayıcınızda: hiçbir şey yüklenmez. Ücretsiz."
@@ -91,7 +91,7 @@ text:
     - "Başlığı olup sanatçısı olmayan bir satır işaretlenir, böylece indirmeden önce sanatçıyı ekleyebilirsiniz."
   stays_h: "Listenize ne olur"
   stays: "Tarayıcınız metni bu sayfada okur ve dosyayı orada yazar. Ne Trackhop'a ne de başka birine gönderilir; sayfadan ayrıldığınızda da saklanmaz."
-  guide: "Adım adım: <a href=\"/guide/text-list-to-playlist\">Bir metin listesini çalma listesine çevirme</a>."
+  guide: "Adım adım: <a href=\"/guide/metin-listesinden-calma-listesi\">Bir metin listesini çalma listesine çevirme</a>."
 lidarr:
   title: "Çalma listesi dosyasından Lidarr listesi: sanatçılar MusicBrainz kimliğiyle"
   description: "Bir çalma listesi dosyası bırakın ve Lidarr için bir Custom List alın: şarkılarının ya da albümlerinin sanatçıları, MusicBrainz kimlikleriyle JSON olarak. Tarayıcınızdan sorgulanır, saniyede bir istek. Ücretsiz, hesap gerekmez."

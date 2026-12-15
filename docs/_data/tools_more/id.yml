@@ -76,7 +76,7 @@ reorder:
     - "<strong>Acak</strong>: urutan acak, sesering yang Anda mau."
   stays_h: "Apa yang terjadi pada file Anda"
   stays: "Browser Anda membaca file di halaman ini dan membuat file yang baru di sana. Hanya urutannya yang berubah: setiap lagu tetap memiliki judul, artis, dan albumnya, serta durasinya jika format baru menyediakan tempat untuk itu. Tidak ada yang dikirim ke Trackhop atau siapa pun."
-  guide: "Langkah demi langkah: <a href=\"/guide/sort-playlist-alphabetically\">Urutkan playlist secara alfabetis</a>."
+  guide: "Langkah demi langkah: <a href=\"/guide/urutkan-playlist-abjad\">Urutkan playlist secara alfabetis</a>."
 text:
   title: "Teks ke playlist: ubah daftar lagu menjadi file playlist"
   description: "Tempelkan daftar lagu (Artis - Judul, Judul by Artis, daftar bernomor) dan dapatkan file playlist: CSV, M3U, XSPF, dan lainnya. Periksa cara setiap baris dibaca sebelum mengunduh. Di browser Anda: tidak ada yang diunggah. Gratis."
@@ -99,7 +99,7 @@ text:
     - "Baris yang memiliki judul tetapi tanpa artis ditandai, sehingga Anda bisa menambahkan artisnya sebelum mengunduh."
   stays_h: "Apa yang terjadi pada daftar Anda"
   stays: "Browser Anda membaca teks di halaman ini dan membuat file di sana. Teks tidak dikirim ke Trackhop atau siapa pun, dan tidak disimpan saat Anda meninggalkan halaman."
-  guide: "Langkah demi langkah: <a href=\"/guide/text-list-to-playlist\">Ubah daftar teks menjadi playlist</a>."
+  guide: "Langkah demi langkah: <a href=\"/guide/daftar-teks-jadi-playlist\">Ubah daftar teks menjadi playlist</a>."
 lidarr:
   title: "Daftar Lidarr dari file playlist: artis menurut ID MusicBrainz"
   description: "Letakkan file playlist dan dapatkan Custom List untuk Lidarr: artis dari lagu-lagunya, atau dari albumnya, sebagai JSON dengan ID MusicBrainz mereka. Dicari dari browser Anda, satu permintaan per detik. Gratis, tanpa akun."
