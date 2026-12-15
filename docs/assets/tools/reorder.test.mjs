@@ -80,3 +80,15 @@ test('from a file and back: a CSV with Exportify dates, newest first, written as
   assert.equal(encode('m3u8', 'Liked', out), '#EXTM3U\r\n#EXTINF:-1,B - New\r\nB - New\r\n#EXTINF:-1,C - Mid\r\nC - Mid\r\n#EXTINF:-1,A - Old\r\nA - Old\r\n');
   assert.equal(encode('csv', 'Liked', out), 'title,artist,album,duration_ms,isrc\r\nNew,B,,,\r\nMid,C,,,\r\nOld,A,,,\r\n');
 });
+
+test('from a file and back: the artists are written as the file had them ("AC/DC", "Simon & Garfunkel", "Drake & Future")', () => {
+  const csv = 'title,artist\nThe Boxer,Simon & Garfunkel\nEARFQUAKE,"Tyler, The Creator"\nThunderstruck,AC/DC\nSeptember,"Earth, Wind & Fire"\n' +
+    'Jumbotron,Drake & Future\nCabriolet,"Guè, ANNA, Sfera Ebbasta"\n';
+  const out = reorder(parseText('Mix.csv', csv).tracks, 'artist-az');
+  assert.deepEqual(names(out), ['AC/DC - Thunderstruck', 'Drake & Future - Jumbotron', 'Earth, Wind & Fire - September',
+    'Guè, ANNA, Sfera Ebbasta - Cabriolet', 'Simon & Garfunkel - The Boxer', 'Tyler, The Creator - EARFQUAKE']);
+  assert.equal(encode('csv', 'Mix', out), 'title,artist,album,duration_ms,isrc\r\nThunderstruck,AC/DC,,,\r\nJumbotron,Drake & Future,,,\r\n' +
+    'September,"Earth, Wind & Fire",,,\r\nCabriolet,"Guè, ANNA, Sfera Ebbasta",,,\r\nThe Boxer,Simon & Garfunkel,,,\r\nEARFQUAKE,"Tyler, The Creator",,,\r\n');
+  assert.equal(encode('text', 'Mix', out.slice(0, 2)), 'AC/DC - Thunderstruck\nDrake & Future - Jumbotron\n');
+  assert.deepEqual(out.map((x) => x.artists.length), [1, 2, 1, 3, 1, 1]);
+});

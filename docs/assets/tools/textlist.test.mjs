@@ -1,8 +1,8 @@
 // node --test docs/assets/tools/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseLine, parseList, creditsOf, unquote, statusOf, rowTracks } from './textlist.js';
-import { encode, parseText } from './playlist.js';
+import { parseLine, parseList, creditsOf, artistsOf, unquote, statusOf, rowTracks } from './textlist.js';
+import { encode, parseText, reader, artistLine, OUTPUTS } from './playlist.js';
 
 const pair = (r) => (r ? [r.artists, r.title] : null);
 
@@ -136,4 +136,35 @@ test('text list: the rows as songs and as the files the page writes', () => {
   // and what the page writes reads back as the same songs through the file reader
   const again = parseText('list.csv', encode('csv', 'x', rowTracks(parseList('Daft Punk - Around the World\nBjörk - Army of Me').rows))).tracks;
   assert.deepEqual(again.map((t) => [t.artists, t.title]), [[['Daft Punk'], 'Around the World'], [['Björk'], 'Army of Me']]);
+});
+
+test('text list: an artist is written as it was typed, in every format the page writes', () => {
+  const typed = [
+    ['AC/DC', 'Thunderstruck', ['AC/DC']],
+    ['Simon & Garfunkel', 'The Boxer', ['Simon & Garfunkel']],
+    ['Earth, Wind & Fire', 'September', ['Earth, Wind & Fire']],
+    ['Tyler, The Creator', 'EARFQUAKE', ['Tyler, The Creator']],
+    ['Drake feat. Rihanna', 'Take Care', ['Drake', 'Rihanna']],
+    ['Calvin Harris; Rihanna', 'This Is What You Came For', ['Calvin Harris', 'Rihanna']],
+    ['Guè, ANNA, Sfera Ebbasta', 'Cabriolet', ['Guè, ANNA, Sfera Ebbasta']],
+  ];
+  const rows = parseList(typed.map(([a, title]) => a + ' - ' + title).join('\n')).rows;
+  assert.deepEqual(rows.map((r) => r.artists), typed.map(([, , names]) => names));
+  assert.deepEqual(rows.map((r) => r.artistCredit), [undefined, undefined, undefined, undefined, 'Drake feat. Rihanna', 'Calvin Harris; Rihanna', undefined]);
+  const songs = rowTracks(rows);
+  assert.deepEqual(songs.map(artistLine), typed.map(([a]) => a));
+  for (const out of Object.keys(OUTPUTS)) {
+    const text = encode(out, 'x', songs);
+    let back;
+    if (out === 'text') { const r = reader('text'); r.push(text); back = r.end().tracks; } else back = parseText('x.' + OUTPUTS[out], text).tracks;
+    assert.deepEqual(back.map(artistLine), typed.map(([a]) => a), out);
+    assert.deepEqual(back.map((t) => t.title), typed.map(([, title]) => title), out);
+  }
+  assert.equal(encode('csv', 'x', songs.slice(4, 6)), 'title,artist,album,duration_ms,isrc\r\nTake Care,Drake feat. Rihanna,,,\r\nThis Is What You Came For,"Calvin Harris; Rihanna",,,\r\n');
+  // what the visitor types instead is what is written; names changed some other way are written as names
+  assert.deepEqual(artistsOf('Drake; Future'), { artists: ['Drake', 'Future'], artistCredit: 'Drake; Future' });
+  assert.deepEqual(artistsOf(' "AC/DC" '), { artists: ['AC/DC'] });
+  assert.deepEqual(artistsOf(''), { artists: [] });
+  assert.equal(artistLine({ ...songs[4], artists: ['Drake'] }), 'Drake');
+  assert.deepEqual(rowTracks([{ title: 'Song', artists: [], artistCredit: 'Gone', album: '' }]).map(artistLine), ['']);
 });

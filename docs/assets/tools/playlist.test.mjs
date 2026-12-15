@@ -1,7 +1,8 @@
 // node --test docs/assets/tools/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseText, readFile, detect, encode, encodeCsv, dedupe, parseDuration, parseWhen, parseYear, fromPath, splitArtists, safeName, reader, CsvRows } from './playlist.js';
+import { parseText, readFile, detect, encode, encodeCsv, dedupe, parseDuration, parseWhen, parseYear, fromPath, splitArtists, safeName, reader, CsvRows, OUTPUTS, track, artistLine } from './playlist.js';
+import { artistSet, compare } from './match.js';
 import { ToolError } from './io.js';
 
 const names = (tracks) => tracks.map((t) => (t.artists.length ? t.artists.join(', ') + ' - ' : '') + t.title);
@@ -28,7 +29,7 @@ test('detect: by name and by content, as the app does', () => {
 
 test('CSV: our own columns, quotes and a field over two lines', () => {
   const r = parseText('a.csv', 'title,artist,album,duration_ms,isrc\r\n"Hello, ""World""",A & B,"Al\nbum",8000,GBUM71029604\r\n,nobody,,,\r\n');
-  assert.deepEqual(r.tracks, [{ title: 'Hello, "World"', artists: ['A', 'B'], album: 'Al\nbum', durationMs: 8000, isrc: 'GBUM71029604', feedUrl: null, itunesId: null }]);
+  assert.deepEqual(r.tracks, [{ title: 'Hello, "World"', artists: ['A', 'B'], artistCredit: 'A & B', album: 'Al\nbum', durationMs: 8000, isrc: 'GBUM71029604', feedUrl: null, itunesId: null }]);
 });
 
 test('CSV: Exportify header, semicolons, tabs, no header', () => {
@@ -187,7 +188,7 @@ test('iTunes library: songs, playlists and their kinds', () => {
   assert.deepEqual(library.choices.map((p) => p.name), ['Road Trip', 'Most Played', 'Empty']);
   // In the playlist's order; the item whose song is not in the file is skipped.
   assert.deepEqual(names(library.tracksOf(library.choices[0])), ['Wet Leg - Chaise Longue', 'Architects - Nihilist']);
-  assert.deepEqual(library.tracksOf(library.choices[1])[0], { title: 'Tom & Jerry <live>', artists: ['Simon', 'Garfunkel'], album: '', durationMs: 0, isrc: null, feedUrl: null, itunesId: null });
+  assert.deepEqual(library.tracksOf(library.choices[1])[0], { title: 'Tom & Jerry <live>', artists: ['Simon & Garfunkel'], album: '', durationMs: 0, isrc: null, feedUrl: null, itunesId: null });
   assert.equal(library.asOneList().length, 3);
 });
 
@@ -241,14 +242,18 @@ test('readFile: a Blob in small pieces, UTF-16 and Windows-1252', async () => {
 
 test('outputs: the columns and shapes the app writes', () => {
   const tracks = parseText('a.csv', 'title,artist,album,duration_ms,isrc\n"Hello, World",A; B,Alb,215999,gbum71029604\nSolo <&>,,,,\n').tracks;
-  assert.equal(encode('csv', 'Mix', tracks), 'title,artist,album,duration_ms,isrc\r\n"Hello, World","A, B",Alb,215999,gbum71029604\r\nSolo <&>,,,,\r\n');
-  assert.equal(encode('m3u8', 'Mix', tracks), '#EXTM3U\r\n#EXTINF:215,A, B - Hello, World\r\nA, B - Hello, World\r\n#EXTINF:-1,Solo <&>\r\nSolo <&>\r\n');
-  assert.equal(encode('text', 'Mix', tracks), 'A, B - Hello, World\nSolo <&>\n');
+  assert.equal(encode('csv', 'Mix', tracks), 'title,artist,album,duration_ms,isrc\r\n"Hello, World","A; B",Alb,215999,gbum71029604\r\nSolo <&>,,,,\r\n');
+  assert.equal(encode('m3u8', 'Mix', tracks), '#EXTM3U\r\n#EXTINF:215,A; B - Hello, World\r\nA; B - Hello, World\r\n#EXTINF:-1,Solo <&>\r\nSolo <&>\r\n');
+  assert.equal(encode('text', 'Mix', tracks), 'A; B - Hello, World\nSolo <&>\n');
   assert.equal(encode('xspf', 'M & M', tracks), '<?xml version="1.0" encoding="UTF-8"?>\n<playlist version="1" xmlns="http://xspf.org/ns/0/">\n  <title>M &amp; M</title>\n  <trackList>\n' +
-    '    <track><title>Hello, World</title><creator>A, B</creator><album>Alb</album><duration>215999</duration><identifier>isrc:GBUM71029604</identifier></track>\n' +
+    '    <track><title>Hello, World</title><creator>A; B</creator><album>Alb</album><duration>215999</duration><identifier>isrc:GBUM71029604</identifier></track>\n' +
     '    <track><title>Solo &lt;&amp;&gt;</title></track>\n  </trackList>\n</playlist>\n');
   assert.deepEqual(JSON.parse(encode('jspf', 'Mix', tracks)), { playlist: { title: 'Mix', track: [
-    { title: 'Hello, World', creator: 'A, B', album: 'Alb', duration: 215999, identifier: ['isrc:GBUM71029604'] }, { title: 'Solo <&>' }] } });
+    { title: 'Hello, World', creator: 'A; B', album: 'Alb', duration: 215999, identifier: ['isrc:GBUM71029604'] }, { title: 'Solo <&>' }] } });
+  // the artist field is written as the file had it ("A; B"); names that come from no file are joined with ", "
+  const made = [track('Hello', ['A', 'B'])];
+  assert.equal(encode('csv', 'Mix', made), 'title,artist,album,duration_ms,isrc\r\nHello,"A, B",,,\r\n');
+  assert.equal(encode('text', 'Mix', made), 'A, B - Hello\n');
 });
 
 test('outputs: every one reads back to the same songs', () => {
@@ -409,9 +414,9 @@ test('WPL and ZPL: paths from Windows Media Player, fields from Zune', () => {
 test('outputs: WPL and ZPL as the app writes them, and read back; rekordbox XML is not written', () => {
   const tracks = parseText('a.csv', 'title,artist,album,duration_ms,isrc\n"Hello, World",A; B,Alb,215999,\nSolo <&> \'x\',,,,\n"Hello, World",A; B,Alb,215999,\n').tracks;
   assert.equal(encode('wpl', 'M & M', tracks), '<?wpl version="1.0"?>\r\n<smil>\r\n  <head>\r\n    <meta name="Generator" content="Trackhop"/>\r\n    <meta name="ItemCount" content="3"/>\r\n    <title>M &amp; M</title>\r\n  </head>\r\n  <body>\r\n    <seq>\r\n' +
-    '      <media src="A, B - Hello, World" trackTitle="Hello, World" trackArtist="A, B" albumTitle="Alb" duration="215999"/>\r\n' +
+    '      <media src="A; B - Hello, World" trackTitle="Hello, World" trackArtist="A; B" albumTitle="Alb" duration="215999"/>\r\n' +
     '      <media src="Solo &lt;&amp;&gt; \'x\'" trackTitle="Solo &lt;&amp;&gt; \'x\'"/>\r\n' +
-    '      <media src="A, B - Hello, World" trackTitle="Hello, World" trackArtist="A, B" albumTitle="Alb" duration="215999"/>\r\n    </seq>\r\n  </body>\r\n</smil>\r\n');
+    '      <media src="A; B - Hello, World" trackTitle="Hello, World" trackArtist="A; B" albumTitle="Alb" duration="215999"/>\r\n    </seq>\r\n  </body>\r\n</smil>\r\n');
   assert.ok(encode('zpl', 'Mix', tracks).startsWith('<?zpl version="2.0"?>\r\n<smil>'));
   // rekordbox XML is read only: a written one would have no file for rekordbox to load.
   assert.throws(() => encode('rekordbox', 'Mix', tracks));
@@ -471,4 +476,118 @@ test('iTunes library and rekordbox: Date Added and Year reach the songs', () => 
   const rb = '<?xml version="1.0" encoding="UTF-8"?>\n<DJ_PLAYLISTS Version="1.0.0"><COLLECTION Entries="1"><TRACK TrackID="7" Name="Blue Monday" Artist="New Order" TotalTime="448" Year="1983" DateAdded="2020-05-01"/></COLLECTION><PLAYLISTS><NODE Type="0" Name="ROOT" Count="0"/></PLAYLISTS></DJ_PLAYLISTS>\n';
   const [song] = parseText('rb.xml', rb).library.asOneList();
   assert.deepEqual([song.title, song.addedAt, song.year], ['Blue Monday', Date.UTC(2020, 4, 1), 1983]);
+});
+
+// ---------------------------------------------------------------- artist credits
+// An artist field is written back, and shown, as the file had it: "AC/DC" was written "AC, DC" and a file's
+// "Drake & Future" came back as "Drake, Future". The names in it are still split where they are several, for matching.
+// The same cases as the app's ArtistCreditTest.kt.
+
+const CREDITS = [
+  ['AC/DC', ['AC/DC']],
+  ['Simon & Garfunkel', ['Simon & Garfunkel']],
+  ['Earth, Wind & Fire', ['Earth, Wind & Fire']],
+  ['Tyler, The Creator', ['Tyler, The Creator']],
+  ['Nick Cave & The Bad Seeds', ['Nick Cave & The Bad Seeds']],
+  ['M/A/R/R/S', ['M/A/R/R/S']],
+  ['Drake, Future', ['Drake', 'Future']],
+  ['Drake & Future', ['Drake', 'Future']],
+  ['Guè, ANNA, Sfera Ebbasta', ['Guè', 'ANNA', 'Sfera Ebbasta']],
+  ['Daft Punk; Pharrell Williams', ['Daft Punk', 'Pharrell Williams']],
+  ['Elton John/Kiki Dee', ['Elton John', 'Kiki Dee']],
+  ['Queen / David Bowie', ['Queen', 'David Bowie']],
+  ['周杰伦/费玉清', ['周杰伦', '费玉清']],
+  ['Simon & Garfunkel, Paul McCartney', ['Simon & Garfunkel', 'Paul McCartney']],
+  ['A feat. B', ['A feat. B']],
+  ['Calvin Harris feat. Dua Lipa', ['Calvin Harris feat. Dua Lipa']],
+];
+const quoteCsv = (v) => (/[,"\n\r;]/.test(v) ? '"' + v.replaceAll('"', '""') + '"' : v);
+/** Trackhop's own CSV with a song for each credit. */
+const CREDITS_CSV = 'title,artist,album,duration_ms,isrc\r\n' +
+  CREDITS.map(([credit], i) => `Song ${i},${quoteCsv(credit)},Album ${i},${200000 + i * 1000},\r\n`).join('');
+/** What the old reader made of the acts, and of a credit written as "&". */
+const MANGLED = ['AC, DC', 'Simon, Garfunkel', 'Earth, Wind, Fire', 'Nick Cave, The Bad Seeds', 'M, A, R, R, S', 'Drake, Future - Song 7'];
+/** [text] read back as the format [out] wrote it (a text file whose first lines have a comma reads as a CSV by its name alone). */
+function readBack(out, text) {
+  if (out !== 'text') return parseText('mix.' + OUTPUTS[out], text).tracks;
+  const r = reader('text');
+  r.push(text);
+  return r.end().tracks;
+}
+
+test('credits: an act stays one name, several artists are still several', () => {
+  for (const [credit, names] of CREDITS) assert.deepEqual(splitArtists(credit), names, credit);
+  // A "/" with no space around it is part of a name next to one or two characters, a separator otherwise.
+  assert.deepEqual(splitArtists('+/-'), ['+/-']);
+  assert.deepEqual(splitArtists('AC/DC, Ozzy Osbourne'), ['AC/DC', 'Ozzy Osbourne']);
+  assert.deepEqual(splitArtists('Wham!/George Michael'), ['Wham!', 'George Michael']);
+  assert.deepEqual(splitArtists('Mahmood & Blanco'), ['Mahmood', 'Blanco']);
+  assert.deepEqual(splitArtists(''), []);
+  // Matching splits the names again, as before: one act or several artists, the same on both sides.
+  assert.deepEqual([...artistSet(track('Song', ['Calvin Harris feat. Dua Lipa']))], ['calvin harris']);
+  assert.deepEqual([...artistSet(track('Song', splitArtists('Guè, ANNA, Sfera Ebbasta')))], ['gue', 'anna', 'sfera ebbasta']);
+  assert.deepEqual([...artistSet(track('Song', splitArtists('Drake & Future')))], [...artistSet(track('Song', splitArtists('Drake, Future')))]);
+});
+
+test('credits: a file is read with its credits, kept only where the names joined with ", " would read otherwise', () => {
+  const read = parseText('mix.csv', CREDITS_CSV).tracks;
+  assert.deepEqual(read.map((t) => t.artists), CREDITS.map(([, names]) => names));
+  assert.deepEqual(read.map(artistLine), CREDITS.map(([credit]) => credit));
+  assert.ok(!('artistCredit' in read[0]));
+  assert.ok(!('artistCredit' in read[6]));
+  assert.equal(read[7].artistCredit, 'Drake & Future');
+  assert.equal(read[9].artistCredit, 'Daft Punk; Pharrell Williams');
+});
+
+test('credits: every format the tools write gives the credit back as the file had it, and reads back to the same names', () => {
+  const read = parseText('mix.csv', CREDITS_CSV).tracks;
+  for (const out of Object.keys(OUTPUTS)) {
+    const text = encode(out, 'Mix', read);
+    const back = readBack(out, text);
+    assert.deepEqual(back.map((t) => t.artists), CREDITS.map(([, names]) => names), out);
+    assert.deepEqual(back.map(artistLine), CREDITS.map(([credit]) => credit), out);
+    assert.equal(encode(out, 'Mix', back), text, out + ' written again');
+    for (const bad of MANGLED) assert.ok(!text.includes(bad), out + ': ' + bad);
+  }
+  assert.equal(encode('csv', 'Mix', read), CREDITS_CSV, 'the CSV, byte for byte');
+  assert.match(encode('m3u8', 'Mix', read), /#EXTINF:200,AC\/DC - Song 0\r\nAC\/DC - Song 0\r\n#EXTINF:201,Simon & Garfunkel - Song 1\r\n/);
+  assert.match(encode('xspf', 'Mix', read), /<creator>Simon &amp; Garfunkel<\/creator>[\s\S]*<creator>Drake &amp; Future<\/creator>/);
+  assert.deepEqual(JSON.parse(encode('jspf', 'Mix', read)).playlist.track.slice(0, 4).map((t) => t.creator), ['AC/DC', 'Simon & Garfunkel', 'Earth, Wind & Fire', 'Tyler, The Creator']);
+  assert.match(encode('wpl', 'Mix', read), /<media src="Drake &amp; Future - Song 7" trackTitle="Song 7" trackArtist="Drake &amp; Future" albumTitle="Album 7" duration="207000"\/>/);
+  assert.match(encode('zpl', 'Mix', read), /trackArtist="Earth, Wind &amp; Fire"/);
+  assert.match(encode('text', 'Mix', read), /^AC\/DC - Song 0\nSimon & Garfunkel - Song 1\nEarth, Wind & Fire - Song 2\nTyler, The Creator - Song 3\n/);
+});
+
+test('credits: names, paths, libraries and JSON keep their credits too', () => {
+  const m3u = parseText('a.m3u8', '#EXTM3U\n#EXTINF:292,AC/DC - Thunderstruck\nx.mp3\n#EXTINF:180,Drake & Future - Jumbotron\ny.mp3\n').tracks;
+  assert.deepEqual(m3u.map((t) => [t.artists, artistLine(t)]), [[['AC/DC'], 'AC/DC'], [['Drake', 'Future'], 'Drake & Future']]);
+  const pls = parseText('a.pls', '[playlist]\nFile1=x.mp3\nTitle1=Simon & Garfunkel - The Boxer\nFile2=y.mp3\nTitle2=Elton John/Kiki Dee - Don\'t Go Breaking My Heart\nNumberOfEntries=2\n').tracks;
+  assert.deepEqual(pls.map((t) => [t.artists, artistLine(t)]), [[['Simon & Garfunkel'], 'Simon & Garfunkel'], [['Elton John', 'Kiki Dee'], 'Elton John/Kiki Dee']]);
+  const r = reader('text');
+  r.push('Earth, Wind & Fire - September\nDaft Punk; Pharrell Williams - Get Lucky\n');
+  assert.deepEqual(r.end().tracks.map((t) => [t.artists, artistLine(t)]), [[['Earth, Wind & Fire'], 'Earth, Wind & Fire'], [['Daft Punk', 'Pharrell Williams'], 'Daft Punk; Pharrell Williams']]);
+  const path = fromPath('Music/Drake/What a Time to Be Alive/03 Drake & Future - Diamonds Dancing.mp3');
+  assert.deepEqual([path.artists, artistLine(path), path.title, path.album], [['Drake', 'Future'], 'Drake & Future', 'Diamonds Dancing', 'What a Time to Be Alive']);
+  const lib = '<?xml version="1.0"?>\n<plist version="1.0">' + dict({ Tracks: '<dict>' + [
+    [1, { 'Track ID': 1, Name: str('Thunderstruck'), Artist: str('AC/DC') }],
+    [2, { 'Track ID': 2, Name: str('Jumbotron'), Artist: str('Drake &amp; Future') }],
+  ].map(([id, t]) => `<key>${id}</key>` + dict(t)).join('') + '</dict>' }) + '</plist>\n';
+  assert.deepEqual(parseText('Library.xml', lib).library.asOneList().map((t) => [t.artists, artistLine(t)]), [[['AC/DC'], 'AC/DC'], [['Drake', 'Future'], 'Drake & Future']]);
+  const rb = '<?xml version="1.0" encoding="UTF-8"?>\n<DJ_PLAYLISTS Version="1.0.0"><COLLECTION Entries="1"><TRACK TrackID="7" Name="Mrs. Robinson" Artist="Simon &amp; Garfunkel" TotalTime="244"/></COLLECTION><PLAYLISTS><NODE Type="0" Name="ROOT" Count="0"/></PLAYLISTS></DJ_PLAYLISTS>\n';
+  assert.deepEqual(parseText('rb.xml', rb).library.asOneList().map((t) => [t.artists, artistLine(t)]), [[['Simon & Garfunkel'], 'Simon & Garfunkel']]);
+  const json = parseText('a.json', JSON.stringify([{ title: 'Jumbotron', artist: 'Drake & Future' }, { title: 'Thunderstruck', artist: 'AC/DC' }])).tracks;
+  assert.deepEqual(json.map((t) => [t.artists, artistLine(t)]), [[['Drake', 'Future'], 'Drake & Future'], [['AC/DC'], 'AC/DC']]);
+});
+
+test('credits: names that are no longer the credit\'s are written as names; the same song is still the same song', () => {
+  const [song] = parseText('a.csv', 'title,artist\nJumbotron,Drake & Future\n').tracks;
+  assert.equal(artistLine(song), 'Drake & Future');
+  assert.equal(artistLine({ ...song, artists: ['Drake'] }), 'Drake');
+  assert.equal(artistLine({ ...song, artists: ['Future', 'Drake'] }), 'Future, Drake');
+  assert.equal(artistLine({ ...song, artists: ['Drake', 'Future', 'Travis Scott'] }), 'Drake, Future, Travis Scott');
+  assert.equal(artistLine(track('Song', ['A', 'B'])), 'A, B');
+  // Dedupe and matching go by the names: a credit written two ways is one song.
+  const two = parseText('a.csv', 'title,artist\nJumbotron,Drake & Future\nJumbotron,"Drake, Future"\n').tracks;
+  assert.equal(dedupe(two).length, 1);
+  assert.equal(compare(two.slice(0, 1), two.slice(1)).onlyA.length, 0);
 });

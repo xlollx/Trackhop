@@ -5,7 +5,6 @@ import { playlistStats, clock, parts, decadeOf } from './stats.js';
 import { track, parseText } from './playlist.js';
 
 const t = (artists, title, ms = 0, extra = {}) => Object.assign(track(title, [].concat(artists), '', ms), extra);
-const withAlbum = (artists, title, album) => track(title, [].concat(artists), album, 0);
 
 test('clock and parts: lengths and totals as they are read out', () => {
   assert.equal(clock(221000), '3:41');
@@ -49,29 +48,29 @@ test('top artists: once per song for each artist credited, whatever the spelling
   assert.deepEqual(tied, ['C', 'A', 'B']);
 });
 
-test('top artists: an act the readers split is one artist ("Simon" "Garfunkel"), a pair of names that is not an act stays two', () => {
-  const list = [
-    t(['Simon', 'Garfunkel'], 'The Boxer', 308000),
-    t('Simon & Garfunkel', 'America', 215000),
-    t(['Simon', 'Garfunkel', 'Paul McCartney'], 'Duet', 200000),
-    t(['AC', 'DC'], 'Thunderstruck', 292000),
-    t(['Drake', 'The Weeknd'], 'Crew Love', 209000),
-    t('Drake', 'One Dance', 173000),
-  ];
-  const s = playlistStats(list, { top: 10 });
+test('top artists: an act read from a file is one artist, as the file spells it; several artists are still several', () => {
+  const csv = 'title,artist,album,duration_ms\n' +
+    'The Boxer,Simon & Garfunkel,Bridge over Troubled Water,308000\n' +
+    'Cecilia,Simon and Garfunkel,Bridge over Troubled Water,175000\n' +
+    'Duet,"Simon & Garfunkel, Paul McCartney",,200000\n' +
+    'Thunderstruck,AC/DC,The Razors Edge,292000\n' +
+    'Crew Love,"Drake, The Weeknd",Take Care,209000\n' +
+    'One Dance,Drake,Views,173000\n' +
+    'Jumbotron,"Drake, Future",,180000\n' +
+    'September,"Earth, Wind & Fire",,215000\n' +
+    'Cabriolet,"Guè, ANNA, Sfera Ebbasta",,190000\n';
+  const s = playlistStats(parseText('Mix.csv', csv).tracks, { top: 10 });
   assert.deepEqual(s.topArtists.map((a) => [a.name, a.songs]), [
-    ['Simon & Garfunkel', 3], ['Drake', 2], ['AC/DC', 1], ['The Weeknd', 1], ['Paul McCartney', 1],
+    ['Simon & Garfunkel', 3], ['Drake', 3], ['AC/DC', 1], ['Earth, Wind & Fire', 1], ['The Weeknd', 1], ['Paul McCartney', 1],
+    ['ANNA', 1], ['Guè', 1], ['Sfera Ebbasta', 1], ['Future', 1],
   ]);
-  assert.equal(s.artists, 5);
-  // the song lists name the act as one, too
-  const long = playlistStats([t(['Earth', 'Wind', 'Fire'], 'September', 215000), t('Daft Punk', 'Around the World', 429000)], { extremes: 2 });
-  assert.deepEqual(long.shortest.map((x) => x.artist), ['Earth, Wind & Fire', 'Daft Punk']);
-  // one album by an act that is written two ways is one album
-  const albums = playlistStats([
-    withAlbum(['Simon', 'Garfunkel'], 'The Boxer', 'Bridge over Troubled Water'),
-    withAlbum('Simon & Garfunkel', 'Cecilia', 'Bridge over Troubled Water'),
-  ]);
-  assert.equal(albums.albums, 1);
+  assert.equal(s.artists, 10);
+  // one album by an act written two ways is one album (Bridge over Troubled Water), the songs without one are none
+  assert.equal(s.albums, 4);
+  // the song lists name the artists as the file did
+  const short = playlistStats(parseText('Mix.csv', csv).tracks, { extremes: 9 }).shortest.map((x) => x.artist);
+  assert.deepEqual(short, ['Drake', 'Simon and Garfunkel', 'Drake, Future', 'Guè, ANNA, Sfera Ebbasta', 'Simon & Garfunkel, Paul McCartney',
+    'Drake, The Weeknd', 'Earth, Wind & Fire', 'AC/DC', 'Simon & Garfunkel']);
 });
 
 test('the spelling most songs use is the one shown', () => {

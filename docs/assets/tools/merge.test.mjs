@@ -49,3 +49,13 @@ test('merge: files of different kinds, read as the other tools read them, and wr
   assert.equal(r.dropped.length, 1);
   assert.equal(encode('text', 'Merged', r.tracks), 'Wet Leg - Chaise Longue\nArchitects - Nihilist\nIdles - Gift Horse\n');
 });
+
+test('merge: the artists are written as the files had them, and a song whose artists are written two ways is one song', () => {
+  const csv = parseText('a.csv', 'title,artist,duration_ms\nThunderstruck,AC/DC,292000\nJumbotron,Drake & Future,180000\n').tracks;
+  const m3u = parseText('b.m3u8', '#EXTM3U\n#EXTINF:180,Drake, Future - Jumbotron\nx.mp3\n#EXTINF:308,Simon & Garfunkel - The Boxer\ny.mp3\n' +
+    '#EXTINF:215,Earth, Wind & Fire - September\nz.mp3\n').tracks;
+  const r = mergeLists([{ name: 'A', tracks: csv }, { name: 'B', tracks: m3u }]);
+  assert.deepEqual(r.dropped.map((d) => [d.track.title, d.from, d.of.from]), [['Jumbotron', 1, 0]]);
+  assert.equal(encode('text', 'Merged', r.tracks), 'AC/DC - Thunderstruck\nDrake & Future - Jumbotron\nSimon & Garfunkel - The Boxer\nEarth, Wind & Fire - September\n');
+  assert.match(encode('xspf', 'Merged', r.tracks), /<creator>AC\/DC<\/creator>[\s\S]*<creator>Drake &amp; Future<\/creator>[\s\S]*<creator>Simon &amp; Garfunkel<\/creator>/);
+});

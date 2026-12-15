@@ -2,7 +2,8 @@
 // (any dash, or a TAB between two spreadsheet columns), "Title by Artist", with or without numbers,
 // bullets or quotes. It has a reader of its own and does not go through playlist.js' file readers:
 // a pasted line like "Tyler, The Creator - EARFQUAKE" has a comma and would be taken for a CSV there, and
-// their artist splitting (at every "," "&" and "/") would make "AC/DC" two artists, which is not what was typed.
+// their artist splitting (at "," "&" and "/") would cut a name that was typed as one. The artist is written to the
+// file as it was typed ("Drake feat. Rihanna"), its names split only at ";" and "feat." for the rest.
 import { track } from './playlist.js';
 
 const DASH = /\s+[-–—]\s+/;
@@ -35,6 +36,16 @@ export function creditsOf(s) {
   return String(s).split(CREDITS).map(unquote).filter((a) => a);
 }
 
+/**
+ * What was typed as the artist: { artists } (creditsOf), and the credit as it was typed, `artistCredit`, where the names
+ * joined with ", " would read otherwise ("Drake feat. Rihanna", "Calvin Harris; Rihanna"): the file is written with it.
+ */
+export function artistsOf(s) {
+  const artists = creditsOf(s);
+  const credit = unquote(String(s).trim());
+  return artists.length && credit && credit !== artists.join(', ') ? { artists, artistCredit: credit } : { artists };
+}
+
 /** What a line says once the bullet, the number and the markdown around it are off; null for a line with nothing in it. */
 function clean(raw, dashNumbered) {
   let s = String(raw).replace(/[   ​﻿]/g, ' ').trim();
@@ -55,7 +66,8 @@ function splitBy(s) {
 }
 
 /**
- * How one line reads: { title, artists, album, how, status } or null where the line has nothing in it.
+ * How one line reads: { title, artists, album, how, status } or null where the line has nothing in it, and
+ * `artistCredit` where the artist was typed as several names (artistsOf).
  *   how     'dash' ("Artist - Title"), 'tab' (two columns), 'by' ("Title by Artist"), 'title' (no artist at all);
  *   status  'ok' (an artist and a title, split at a dash or a tab), 'guess' ("by": a title with "by" in it may
  *           have fooled it, so the page asks to have a look), 'fix' (a title and no artist: the page asks for one).
@@ -84,11 +96,11 @@ export function parseLine(raw, { order = 'artist-title', dashNumbered = false } 
     [title, a] = by;
     how = 'by';
   }
-  const artists = creditsOf(a);
+  const who = artistsOf(a);
   title = unquote(title);
   if (!title) return null;
-  if (!artists.length) return { title, artists: [], album, how: 'title', status: 'fix' };
-  return { title, artists, album, how, status: how === 'by' ? 'guess' : 'ok' };
+  if (!who.artists.length) return { title, artists: [], album, how: 'title', status: 'fix' };
+  return { title, ...who, album, how, status: how === 'by' ? 'guess' : 'ok' };
 }
 
 /**
@@ -122,7 +134,11 @@ export function statusOf(row) {
   return row.how === 'by' && !row.edited ? 'guess' : 'ok';
 }
 
-/** The songs of [rows] (the ones the visitor kept), in order, as the file readers make them. */
+/** The songs of [rows] (the ones the visitor kept), in order, as the file readers make them, each artist as it was typed. */
 export function rowTracks(rows) {
-  return rows.filter((r) => !blank(r.title)).map((r) => track(r.title.trim(), r.artists, r.album || ''));
+  return rows.filter((r) => !blank(r.title)).map((r) => {
+    const t = track(r.title.trim(), r.artists, r.album || '');
+    if (r.artistCredit && r.artists.length) t.artistCredit = r.artistCredit;
+    return t;
+  });
 }

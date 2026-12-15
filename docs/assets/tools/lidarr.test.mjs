@@ -6,7 +6,7 @@ import {
   MusicBrainz, MusicBrainzDown, VARIOUS_ARTISTS, UNKNOWN_ARTIST, albumKey, albumTitle, artistKey, escapeLucene, estimateSeconds,
   isrcNorm, lidarrJson, lidarrText, lookUp, mbid, namesToAsk, sleepFor, tally, wantedAlbums, wantedArtists,
 } from './lidarr.js';
-import { track } from './playlist.js';
+import { track, parseText } from './playlist.js';
 
 const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711';
 const NIRVANA_US = '5b11f4ce-a62d-471e-81fc-a69a8278c7da';
@@ -69,19 +69,28 @@ test('lidarr: names compare without capitals, accents, "the" and "&"', () => {
   assert.equal(albumKey('OK Computer (Collector\'s Edition)'), albumKey('OK Computer'));
 });
 
-test('lidarr: the names to ask for: the first credit, the whole name first for one act the file split', () => {
+test('lidarr: the names to ask for: the first credit, the whole name first for a band cut before its "The"', () => {
   assert.deepEqual(namesToAsk(['Radiohead']), ['Radiohead']);
   assert.deepEqual(namesToAsk(['Drake', 'Rihanna']), ['Drake']);
-  assert.deepEqual(namesToAsk(['Simon', 'Garfunkel']), ['Simon & Garfunkel', 'Simon']);
-  assert.deepEqual(namesToAsk(['Earth', 'Wind', 'Fire']), ['Earth, Wind & Fire', 'Earth']);
-  assert.deepEqual(namesToAsk(['AC', 'DC']), ['AC/DC', 'AC']);
-  // the first act of a song that has others, and not a name cut out of the middle of one
-  assert.deepEqual(namesToAsk(['Simon', 'Garfunkel', 'Paul McCartney']), ['Simon & Garfunkel', 'Simon']);
-  assert.deepEqual(namesToAsk(['Paul McCartney', 'Simon', 'Garfunkel']), ['Paul McCartney']);
-  assert.deepEqual(namesToAsk(['Nick Cave', 'The Bad Seeds']), ['Nick Cave & The Bad Seeds', 'Nick Cave']);
   assert.deepEqual(namesToAsk(['Simon & Garfunkel']), ['Simon & Garfunkel']);
+  assert.deepEqual(namesToAsk(['Simon & Garfunkel', 'Paul McCartney']), ['Simon & Garfunkel']);
+  assert.deepEqual(namesToAsk(['Nick Cave', 'The Bad Seeds']), ['Nick Cave & The Bad Seeds', 'Nick Cave']);
   assert.deepEqual(namesToAsk([' ', '']), []);
   assert.deepEqual(namesToAsk([]), []);
+});
+
+test('lidarr: an act read from a file is asked for whole, as the file spells it; several artists are still several', () => {
+  const csv = 'title,artist\nThe Boxer,Simon & Garfunkel\nSeptember,"Earth, Wind & Fire"\nThunderstruck,AC/DC\n' +
+    'EARFQUAKE,"Tyler, The Creator"\nRed Right Hand,Nick Cave & The Bad Seeds\nJumbotron,"Drake, Future"\nNo Stylist,Drake & Future\n' +
+    'Cabriolet,"Guè, ANNA, Sfera Ebbasta"\n';
+  const tracks = parseText('list.csv', csv).tracks;
+  assert.deepEqual(tracks.map((t) => namesToAsk(t.artists)), [
+    ['Simon & Garfunkel'], ['Earth, Wind & Fire'], ['AC/DC'], ['Tyler, The Creator'], ['Nick Cave & The Bad Seeds'],
+    ['Drake'], ['Drake'], ['Guè'],
+  ]);
+  assert.deepEqual(wantedArtists(tracks).map((w) => [w.key, w.songs]), [
+    ['simon garfunkel', 1], ['earth wind fire', 1], ['ac dc', 1], ['tyler the creator', 1], ['nick cave the bad seeds', 1], ['drake', 2], ['gue', 1],
+  ]);
 });
 
 test('lidarr: the artists of a playlist, each once, with their albums and ISRCs', () => {
@@ -91,13 +100,13 @@ test('lidarr: the artists of a playlist, each once, with their albums and ISRCs'
     song(['Radiohead'], 'Airbag', 'OK Computer', 'GBAYE9700027'),
     song(['Various Artists'], 'Hits', 'Now 1'),
     song([], 'No artist'),
-    song(['Simon', 'Garfunkel'], 'The Boxer', 'Bridge over Troubled Water'),
+    song(['Simon & Garfunkel'], 'The Boxer', 'Bridge over Troubled Water'),
     song(['Björk'], 'Army of Me', '', 'not an isrc'),
   ];
   const w = wantedArtists(tracks);
   assert.deepEqual(w.map((x) => [x.key, x.names, x.songs]), [
     ['radiohead', ['Radiohead'], 3],
-    ['simon garfunkel', ['Simon & Garfunkel', 'Simon'], 1],
+    ['simon garfunkel', ['Simon & Garfunkel'], 1],
     ['bjork', ['Björk'], 1],
   ]);
   assert.deepEqual(w[0].albums, ['Pablo Honey', 'OK Computer (Collector\'s Edition)']);
@@ -335,12 +344,17 @@ test('lidarr: an album nobody has, another artist\'s, or one only "Various Artis
   assert.deepEqual(await down.mb.resolveAlbum(honey), { status: 'failed' });
 });
 
-test('lidarr: an album by an act the file split is asked for the whole name, then the first credit', async () => {
+test('lidarr: an album by a band the list cut before its "The" is asked for the whole name, then the first credit', async () => {
   const w = world(() => ({ body: { 'release-groups': [] } }));
-  const [album] = wantedAlbums([song(['Simon', 'Garfunkel'], 'The Boxer', 'Bridge over Troubled Water')]);
+  const [album] = wantedAlbums([song(['Nick Cave', 'The Bad Seeds'], 'Red Right Hand', 'Let Love In')]);
   assert.deepEqual(await w.mb.resolveAlbum(album), { status: 'none' });
   assert.deepEqual(w.calls.map((c) => search(c.url)), [
-    'releasegroup:"Bridge over Troubled Water" AND artist:"Simon & Garfunkel"',
-    'releasegroup:"Bridge over Troubled Water" AND artist:"Simon"',
+    'releasegroup:"Let Love In" AND artist:"Nick Cave & The Bad Seeds"',
+    'releasegroup:"Let Love In" AND artist:"Nick Cave"',
   ]);
+  // an act the file had whole is asked for once, by its name
+  const once = world(() => ({ body: { 'release-groups': [] } }));
+  const [boxer] = wantedAlbums(parseText('list.csv', 'title,artist,album\nThe Boxer,Simon & Garfunkel,Bridge over Troubled Water\n').tracks);
+  assert.deepEqual(await once.mb.resolveAlbum(boxer), { status: 'none' });
+  assert.deepEqual(once.calls.map((c) => search(c.url)), ['releasegroup:"Bridge over Troubled Water" AND artist:"Simon & Garfunkel"']);
 });

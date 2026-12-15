@@ -6,8 +6,7 @@
 // exact name; namesakes told apart by an album of theirs, or left out (a wrong artist in Lidarr is worse than a missing one).
 // At most one request a second. No header is added: the API's CORS answer to a request with a custom header is a 503, and a
 // browser may not set User-Agent; the page's origin goes along as the Referer.
-import { normalizeTitle } from './match.js';
-import { artistKey, regroup } from './acts.js';
+import { normalizeArtist, normalizeTitle } from './match.js';
 
 export const MB_BASE = 'https://musicbrainz.org/ws/2';
 export const PACE_MS = 1100;
@@ -37,7 +36,8 @@ export function isrcNorm(s) {
 /** Text for the inside of a quoted phrase of a MusicBrainz (Lucene) search: its special characters escaped. */
 export const escapeLucene = (s) => String(s).replace(LUCENE, '\\$1');
 
-export { artistKey };
+/** An artist's name to compare by: capitals, accents, "&" and "and", "the", punctuation aside. */
+export const artistKey = (s) => normalizeArtist(s).split(' ').filter((w) => w && w !== 'and').join(' ');
 
 const ALBUM_EDITION = /\s*(?:[(\[][^)\]]*\b(?:expanded|reissue|re-issue|special|collector'?s?|legacy|platinum|super|complete|japan(?:ese)?|international|tour|bonus|deluxe|remaster\w*|edition|anniversary|version|\d{4})\b[^)\]]*[)\]]|\s[-–—:]\s*[^-–—:]*\b(?:edition|deluxe|expanded|remaster\w*|reissue|version)\b.*$)/gi;
 /** An album's title without its edition: "Abbey Road (Super Deluxe Edition)" as "Abbey Road". */
@@ -53,15 +53,13 @@ export const albumKey = (s) => normalizeTitle(albumTitle(s));
 
 /**
  * The names to ask MusicBrainz for, for the credits of a song ([artists], as the file reader split them): the first
- * credit. Where the reader split one act in two ("Simon" "Garfunkel", "Nick Cave" "The Bad Seeds") the whole name comes first
- * and the first credit after it: "Nick Cave & The Bad Seeds" before "Nick Cave". A known act is asked for as it is spelled
- * ("Earth, Wind & Fire"), and it is the first act that counts when the song has others ("Simon" "Garfunkel" "Paul McCartney").
+ * credit. The readers keep an act whole ("Simon & Garfunkel", "Earth, Wind & Fire", "Nick Cave & The Bad Seeds"); where
+ * a list still has one cut before its "The" ("Nick Cave" "The Bad Seeds") the whole name comes first and the first credit
+ * after it: "Nick Cave & The Bad Seeds" before "Nick Cave".
  */
 export function namesToAsk(artists) {
   const c = (artists || []).map((a) => String(a ?? '').trim()).filter(Boolean);
   if (!c.length) return [];
-  const [act] = regroup(c);
-  if (act !== c[0]) return [act, c[0]];
   if (c.length >= 2 && /^the\s/i.test(c[1])) return [`${c[0]} & ${c[1]}`, c[0]];
   return [c[0]];
 }

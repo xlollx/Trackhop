@@ -1,6 +1,6 @@
 // /text-to-playlist: a list typed or pasted as text, read line by line (textlist.js) into rows the visitor can
 // correct, and written as a playlist file. This script makes no request and stores nothing.
-import { parseList, creditsOf, statusOf, rowTracks } from './textlist.js';
+import { parseList, artistsOf, statusOf, rowTracks } from './textlist.js';
 import { strings, fmt, num, el } from './ui.js';
 import { saveRow, count, icon } from './list-ui.js';
 
@@ -24,7 +24,7 @@ function parse() {
     return { ...row, key: row.line + '\u0000' + k };
   }).filter((row) => !removed.has(row.key)).map((row) => {
     const e = edits.get(row.key);
-    return e ? { ...row, title: e.title, artists: e.artists, edited: true } : row;
+    return e ? { ...row, title: e.title, artists: e.artists, artistCredit: e.artistCredit, edited: true } : row;
   });
   all = false;
   draw();
@@ -62,12 +62,13 @@ function rowEl(r) {
   };
   const changed = () => {
     r.edited = true;
-    edits.set(r.key, { title: r.title, artists: r.artists });
+    edits.set(r.key, { title: r.title, artists: r.artists, artistCredit: r.artistCredit });
     paint();
     summary();
   };
-  const artist = el('input', { class: 'tx-artist', value: r.artists.join('; '), placeholder: T.artist, 'aria-label': fmt(T.artist_of, { n: num(r.n) }),
-    oninput: (e) => { r.artists = creditsOf(e.target.value); changed(); } });
+  // The artist as it was typed ("Drake feat. Rihanna"): what the file gets.
+  const artist = el('input', { class: 'tx-artist', value: r.artistCredit || r.artists.join('; '), placeholder: T.artist, 'aria-label': fmt(T.artist_of, { n: num(r.n) }),
+    oninput: (e) => { const who = artistsOf(e.target.value); r.artists = who.artists; r.artistCredit = who.artistCredit; changed(); } });
   const title = el('input', { class: 'tx-title', value: r.title, placeholder: T.title, 'aria-label': fmt(T.title_of, { n: num(r.n) }),
     oninput: (e) => { r.title = e.target.value; changed(); } });
   const remove = el('button', { type: 'button', class: 'mg-btn', 'aria-label': fmt(T.remove, { n: num(r.n) }), title: fmt(T.remove, { n: num(r.n) }),
