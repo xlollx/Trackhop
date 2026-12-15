@@ -219,6 +219,14 @@ jobs:
           name: Trackhop-Flatpak
           path: flatpak
 
+      - name: Checksums, signed for Desktop's own updates
+        # SHA256SUMS of the packages and its Ed25519 signature (server/desktop/sign-release.sh), which an
+        # installed Trackhop Desktop checks before it installs this release by itself (DesktopUpdater.kt).
+        # Without the secret: SHA256SUMS only, and Desktop leaves the release to be installed by hand.
+        env:
+          DESKTOP_UPDATE_SIGNING_KEY: ${{ secrets.DESKTOP_UPDATE_SIGNING_KEY }}
+        run: bash server/desktop/sign-release.sh dist
+
       - name: Release
         id: release
         env:

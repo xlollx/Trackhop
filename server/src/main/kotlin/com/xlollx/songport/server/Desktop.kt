@@ -238,6 +238,11 @@ object CommandLinePath {
 }
 
 fun main(args: Array<String>) {
+    // A copy of Trackhop installing an update for the one that just quit (DesktopUpdater): only that.
+    if (args.size == 2 && args[0] == "--update-helper") {
+        System.setProperty("java.awt.headless", "true")
+        exitProcess(DesktopUpdateHelper.main(args[1]))
+    }
     val background = "--background" in args
     val config = DesktopApp.config(System.getenv())
     // Already running (a second click on the icon): show it and leave.
@@ -266,10 +271,13 @@ fun main(args: Array<String>) {
     val show = { window?.showLater() ?: DesktopApp.openBrowser(LocalOwner.openUrl(config.baseUrl)) }
     // The Microsoft Store's package offers only the official connections, as the app's Play build does.
     val store = Autostart.storePackage(System.getProperty("jpackage.app-path").orEmpty())
-    Updates.configure(
-        config.dataDir, serverVersion(), Html.Edition.DESKTOP, System.getenv(),
-        Updates.desktopUpdater(System.getProperty("jpackage.app-path").orEmpty(), System.getProperty("java.home").orEmpty(), System.getenv(), store),
-    )
+    // How Trackhop was installed here: updated by itself (DesktopUpdater), or by a store or package manager.
+    val install = DesktopInstalls.detect(store)
+    Updates.configure(config.dataDir, serverVersion(), Html.Edition.DESKTOP, System.getenv(), install.managedBy)
+    Log.init(config.dataDir)
+    DesktopUpdater.configure(install, config.dataDir, DesktopUpdater.workDir(System.getenv(), install.os, System.getProperty("user.home")), serverVersion(), System.getenv())
+    // "Update automatically": an update made ready earlier is installed now, instead of this start.
+    if (DesktopUpdater.atStart(background)) exitProcess(0)
     val app = launch(config, Html.Edition.DESKTOP, onQuit = quit, onShow = show, officialOnly = store)
     try {
         app.web.start(config.port, loopbackOnly = true)
@@ -283,6 +291,10 @@ fun main(args: Array<String>) {
         exitProcess(1)
     }
     app.started(warnNoPassword = false)
+    // Its sign of life for an update's helper, then the updates' minute (DesktopUpdater).
+    DesktopUpdater.quit = quit
+    DesktopUpdater.shown = { window?.visible() == true }
+    DesktopUpdater.watch(config.baseUrl)
     // Its own window where the package carries SWT and the system has a web engine; else the browser.
     if (DesktopApp.swtAvailable && !GraphicsEnvironment.isHeadless()) {
         val w = runCatching { DesktopWindow(config.baseUrl) }.onFailure { Log.add("desktop", "no window: ${it.message}") }.getOrNull()

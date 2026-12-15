@@ -81,7 +81,8 @@ jobs:
 
       - name: The release's files
         if: ${{ env.VT_API_KEY != '' }}
-        run: gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D files
+        # Not the checksums and their signature (Desktop's updates): text, nothing to scan.
+        run: gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D files && rm -f files/SHA256SUMS files/SHA256SUMS.sig
 
       - name: Check them
         id: scan

@@ -1,0 +1,81 @@
+name: Desktop update
+
+# Trackhop Desktop updating itself, for real, on each system (server/desktop/update-e2e.sh): a build of
+# this version installed as people install it (the .tar.gz and the .deb on Linux, the .msi and the .zip
+# on Windows, the app from the .dmg on macOS), then offered by a stand-in for GitHub a newer build that
+# does not start (Trackhop must go back to this version) and one that does (Trackhop must end up on it,
+# started). The builds trust a throwaway key made in the job, never the release key
+# (DESKTOP_UPDATE_SIGNING_KEY is not used here). By hand, and on pull requests that change the updater.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'server/src/main/kotlin/com/xlollx/songport/server/DesktopInstall.kt'
+      - 'server/src/main/kotlin/com/xlollx/songport/server/DesktopUpdate*.kt'
+      - 'server/desktop/update-e2e*'
+      - 'server/desktop/UpdateKeys.java'
+      - 'server/desktop/package.sh'
+      - '.github/workflows/desktop-update.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-update-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update:
+    name: ${{ matrix.kind }} on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, kind: targz }
+          - { os: ubuntu-22.04, kind: deb }
+          - { os: windows-latest, kind: msi }
+          - { os: windows-latest, kind: zip }
+          - { os: macos-latest, kind: dmg }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup JDK 21 (jpackage)
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.14.3'
+
+      - name: WiX 3 (MSI)
+        if: runner.os == 'Windows'
+        run: |
+          choco install wixtoolset --no-progress -y
+          echo "C:\\Program Files (x86)\\WiX Toolset v3.14\\bin" >> "$GITHUB_PATH"
+
+      - name: fakeroot (deb)
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y -q fakeroot
+
+      - name: Install, update to a broken version and back, update
+        run: bash server/desktop/update-e2e.sh ${{ matrix.kind }}
+
+      - name: Logs
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-update-${{ matrix.kind }}
+          path: server/build/update-e2e/logs
+          if-no-files-found: ignore
+          retention-days: 7

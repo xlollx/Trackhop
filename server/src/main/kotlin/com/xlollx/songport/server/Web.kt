@@ -197,6 +197,8 @@ class Web(
         // pages still answer, but nothing scheduled would run until a restart.
         if (path == listOf("health")) return if (runner.schedulerHealthy()) send(ex, 200, "ok", "text/plain")
             else send(ex, 503, "scheduler stalled: no turn of the minute loop since ${runner.lastTick?.let { java.time.Instant.ofEpochMilli(it) }}", "text/plain")
+        // Desktop's automatic update waits until nothing has asked for a page for a while (DesktopUpdater).
+        PageActivity.seen()
         // The installable app's manifest, icons and service worker (Pwa.kt): nothing private, and the
         // browser fetches them on its own, without the password.
         if (path.size == 1 && path[0] in Pwa.files && ex.requestMethod.uppercase() == "GET") {

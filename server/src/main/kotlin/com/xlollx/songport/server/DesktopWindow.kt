@@ -103,6 +103,13 @@ class DesktopWindow(private val url: String) {
         return true
     }
 
+    /** True while the window is on screen (not only in the tray, not minimised): asked from another thread. */
+    fun visible(): Boolean = runCatching {
+        var v = false
+        display.syncExec { v = shell?.let { !it.isDisposed && it.isVisible && !it.minimized } == true }
+        v
+    }.getOrDefault(false)
+
     /** [show] from any thread (a second start asking the running one). */
     fun showLater() = display.asyncExec { if (!show()) DesktopApp.openBrowser(LocalOwner.openUrl(url)) }
 

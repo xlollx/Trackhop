@@ -114,6 +114,20 @@ def versionFile = tasks.register('versionFile') {
 sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/version'))
 tasks.named('processResources') { dependsOn versionFile }
 
+// desktop-update.yml only: one more public key the Desktop updater trusts (DesktopUpdateKeys), the
+// CI's throwaway one, so its test builds install updates it signed: -PdesktopUpdateTestKey=<base64>.
+// Never set for a release; without it the file is empty and no key is added.
+def desktopUpdateTestKey = (findProperty('desktopUpdateTestKey') ?: '').toString().trim()
+if (desktopUpdateTestKey && !(desktopUpdateTestKey ==~ /[A-Za-z0-9+\/=]{40,200}/)) throw new GradleException('desktopUpdateTestKey: the base64 of a public key, as openssl pkey -pubout prints it')
+def desktopUpdateTestKeyFile = tasks.register('desktopUpdateTestKey') {
+    def dir = layout.buildDirectory.dir('generated/desktopUpdateTestKey')
+    inputs.property('key', desktopUpdateTestKey)
+    outputs.dir(dir)
+    doLast { dir.get().file('desktop-update-test-key.txt').asFile.text = desktopUpdateTestKey }
+}
+sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/desktopUpdateTestKey'))
+tasks.named('processResources') { dependsOn desktopUpdateTestKeyFile }
+
 tasks.register('printVersion') { doLast { println serverVersion } }
 
 test {

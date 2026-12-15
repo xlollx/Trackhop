@@ -58,6 +58,14 @@ then replaces them only at the next restart. Trackhop says when a new version is
 (**Settings › Updates**, where it can be turned off); installed from a store or a package manager,
 that updates it instead (Chocolatey and Scoop ask a running Trackhop to quit first).
 
+When the notice has **Update now** (installed from the release's `.msi`, `.zip`, `.dmg`, `.deb` or
+`.tar.gz`), Trackhop does it itself: it downloads the file for your system, checks that it is the
+release's own (its SHA-256 in the release's list, signed with Trackhop's key), closes, installs it and
+opens again. If the new version does not start, it puts the one you had back and does not try that
+version again by itself. The `.deb` asks for your password to install. **Update automatically**
+(Settings › Updates, off until you turn it on) does the same a day after a release, when Trackhop is
+idle (no sync running) or at its next start. Each step is in the log (**Log**, "update").
+
 ### macOS
 
 From 0.5.4, each release has two disk images: `-macos-arm64.dmg` for Apple silicon (M1 and later)
@@ -89,8 +97,9 @@ targets*), are here too, as in the app: one card each, run as one on their sched
 
 **Settings** (the last tab): a light or dark look, the home page's side column (the last two weeks,
 the numbers, the latest runs; on the left, on the right or hidden), and the notice when a new
-version is out. Installed from a store (Microsoft Store, Flathub, Snap Store, Homebrew, Scoop,
-Chocolatey), that store updates Trackhop and the notice stays off.
+version is out, with *Update automatically*. Installed from a store or a package manager
+(Microsoft Store, Flathub, Snap Store, Homebrew, Scoop, Chocolatey, winget, the AUR, Pi-Apps, Nix),
+that one updates Trackhop and the notice stays off.
 
 The icon next to the clock has **Open Trackhop**, **Open in the browser**, **Start with the
 computer** (it then starts hidden when you sign in, and scheduled syncs keep running) and **Quit**.

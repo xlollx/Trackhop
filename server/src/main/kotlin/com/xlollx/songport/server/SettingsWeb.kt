@@ -52,6 +52,7 @@ internal fun Web.storageBanner(): String =
 internal fun Web.updateBanner(): String {
     if (!seesUpdates()) return ""
     val a = Updates.available() ?: return ""
+    desktopUpdateBanner(a)?.let { return it }
     return """<p class="update-note">${h(productName)} ${h(a.version)} is out. <a href="${h(a.url)}">What's new</a> · <a href="/settings#updates">How to update</a></p>"""
 }
 
@@ -102,6 +103,8 @@ internal fun Web.settingsPage(r: Web.Req) {
                 }
                 return redirect(r.ex, "/settings?$msg#updates")
             }
+            // Desktop installing its own update (DesktopUpdateWeb.kt).
+            "desktop-update", "desktop-update-auto" -> return desktopUpdatePost(r)
         }
         return redirect(r.ex, "/settings")
     }
@@ -186,13 +189,14 @@ private fun Web.updatesCard(): String = buildString {
         )
         if (Updates.enabled) append(Html.postButton("/settings", "Check now", "secondary", mapOf("action" to "check")))
     }
+    append(desktopUpdateOptions())
     append("</div>")
 }
 
 /** What to do for [version], where this Trackhop runs. */
 private fun Web.howToUpdate(version: String): String =
     if (edition == Html.Edition.DESKTOP) {
-        """<p>Download it and install it over this one: your syncs and sign-ins stay.</p>
+        desktopUpdateOffer(version) ?: """<p>Download it and install it over this one: your syncs and sign-ins stay.</p>
 <p class="actions"><a class="button" href="${h(Updates.RELEASES)}/tag/server-v${h(version)}">Download ${h(version)}</a> <a href="https://trackhop.org/guide/desktop#install">All the ways to install</a></p>"""
     } else {
         """<p>Pull the new image and start the container again: the data volume stays.</p>
