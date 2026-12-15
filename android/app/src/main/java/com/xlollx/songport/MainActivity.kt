@@ -1252,7 +1252,9 @@ private fun MainScreen(
                         store.deleteJob(j.id); Scheduler.cancel(ctx, j.id)
                         j.linkedJobId?.let { l -> store.deleteJob(l); Scheduler.cancel(ctx, l) }
                     },
-                    onGoToAccounts = { tab = MainActivity.TAB_ACCOUNTS },
+                    // Only the empty tab's "Connect a service" (nothing is connected then): the same few services as "New sync"
+                    // and the end of the welcome pages offer, not the whole catalogue of Accounts (which is "See all services" there).
+                    onGoToAccounts = { firstSheet = true },
                     onReview = { unmatchedReport = it },
                     onOpenTarget = { targetJob = it },
                     onStats = { statsOpen = true },
