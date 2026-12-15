@@ -220,7 +220,7 @@ class DeezerProvider(override val slot: String = "") : OAuthProvider() {
         }
         if (playlistId == MusicProvider.LIKED_ID) {
             likedRead = total?.let { LikedCount(it, skipped) }
-            if (skipped.isNotEmpty()) ctx.log(id, "Liked songs: ${skipped.size} entries without an id, not readable on Deezer: " +
+            if (skipped.isNotEmpty()) ctx.log(id, "Liked songs: ${skipped.size} ${if (skipped.size == 1) "entry" else "entries"} without an id, not readable on Deezer: " +
                 skipped.take(10).joinToString("; ") { t -> if (t.title.isNotBlank()) t.toString() else t.artists.firstOrNull()?.let { "an entry without a title by $it" } ?: "an entry without a title" } +
                 if (skipped.size > 10) "; …" else "")
         }
@@ -240,7 +240,14 @@ class DeezerProvider(override val slot: String = "") : OAuthProvider() {
      * nothing: an error.
      */
     override suspend fun offer(ctx: Env, trackId: String): Offer? {
-        val j = dz(ctx, "GET", "/track/$trackId", allowNoData = true)
+        val j = try {
+            dz(ctx, "GET", "/track/$trackId", allowNoData = true)
+        } catch (e: ProviderException) {
+            // With its status, for the sync (see SyncEngine.goneLikes): Deezer down, or its quota, ends the lookups of a run.
+            val status = Regex("^Deezer API (\\d{3})").find(e.message.orEmpty())?.groupValues?.get(1)?.toInt()
+                ?: if (e.message?.contains("Quota limit exceeded", ignoreCase = true) == true) 429 else 0
+            throw if (status != 0 && e.code == 0) ProviderException(e.message ?: "Deezer API $status", e, status) else e
+        }
         if (j is JsonNull) return Offer.UNAVAILABLE
         if (j["id"].long == null) throw ProviderException("Deezer: no track in the answer for $trackId")
         return when (j["readable"].bool) {

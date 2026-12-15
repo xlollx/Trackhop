@@ -43,8 +43,10 @@ class GoneLikesTest {
         val withdrawn = HashSet<String>()
         /** Found, with no word on whether it plays. */
         val unsure = HashSet<String>()
-        /** Every lookup fails with this (the network, a limit). */
+        /** Every lookup fails with this, as the service down does (HTTP 503). */
         var lookupFailure: String? = null
+        /** The lookup of these ids fails with their answer, every time: about that song alone. */
+        val failing = HashMap<String, String>()
         val lookedUp = ArrayList<String>()
 
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = super.tracks(ctx, playlistId).filter { it.id !in unreadable }
@@ -58,7 +60,8 @@ class GoneLikesTest {
         override suspend fun offer(ctx: Env, trackId: String): Offer? {
             if (!looksUp) return null
             lookedUp += trackId
-            lookupFailure?.let { throw ProviderException(it) }
+            lookupFailure?.let { throw ProviderException(it, code = 503) }
+            failing[trackId]?.let { throw ProviderException(it) }
             return when {
                 trackId in withdrawn || catalogue.none { it.id == trackId } -> Offer.UNAVAILABLE
                 trackId in unsure -> Offer.UNKNOWN
@@ -172,6 +175,29 @@ class GoneLikesTest {
         y.lookupFailure = null
         assertEquals(2, both().second.removed)
         assertFalse(listA.any { it.id == "a-2" || it.id == "a-4" })
+    }
+
+    @Test fun aSongWhoseLookupKeepsFailingHoldsBackNoOtherUnlike() = runBlocking {
+        pair(20)
+        unlike(2, 4)
+        // Song 2's lookup fails on every run with an answer about that song alone; song 4 was unliked.
+        y.failing["y-2"] = "my: no track in the answer for y-2"
+        val ba = both().second
+        assertEquals("song 4 goes in the same run", 1, ba.removed)
+        assertEquals(listOf("y-2", "y-4"), y.lookedUp)
+        assertTrue(listA.any { it.id == "a-2" })
+        assertFalse(listA.any { it.id == "a-4" })
+        assertTrue(env.logs.toString(), env.logs.any {
+            "1 track gone from my's Liked songs could not be looked up, not unliked on ma before the next run: Band – Song 2 (my: no track in the answer for y-2)" in it
+        })
+        assertTrue(env.logs.toString(), env.logs.any { "2 songs gone from my's Liked songs looked up: 1 unliked, 0 no longer available, 1 waiting" in it })
+        // Run after run it waits, its link kept; once the service answers, it goes.
+        assertEquals(0, both().second.removed)
+        assertTrue(listA.any { it.id == "a-2" })
+        assertEquals(19, state().links.size)
+        y.failing.clear()
+        assertEquals(1, both().second.removed)
+        assertFalse(listA.any { it.id == "a-2" })
     }
 
     @Test fun pastTheLookupsOfARunTheOthersWaitForTheNext() = runBlocking {

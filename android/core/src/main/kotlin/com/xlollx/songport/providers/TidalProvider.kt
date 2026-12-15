@@ -374,10 +374,16 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
     private suspend fun likedTracks(ctx: Env): List<Track> {
         val order = ArrayList<Pair<String, Long>>()
         val included = LinkedHashMap<String, JsonElement>()
+        // Entries of another type (a video): no song to sync, part of what TIDAL counts all the same.
+        val others = ArrayList<Track>()
         var url: String? = "$likedItems?include=items"
         while (url != null) {
             val j = api(ctx, "GET", url)
-            for (d in j["data"].arr) if (d["type"].str == "tracks") order += (d["id"].str ?: continue) to Durations.parseInstant(d["meta"]["addedAt"].str)
+            for (d in j["data"].arr) {
+                val did = d["id"].str ?: continue
+                if (d["type"].str == "tracks") order += did to Durations.parseInstant(d["meta"]["addedAt"].str)
+                else others += Track(id = "${d["type"].str}:$did", title = "")
+            }
             for (inc in j["included"].arr) if (inc["type"].str == "tracks") included[inc["id"].str ?: continue] = inc
             url = nextUrl(j)
         }
@@ -386,13 +392,13 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
         // Likes TIDAL lists by id alone, with no track it still sends: liked all the same (see likedCount).
         val read = tracks.mapTo(HashSet()) { it.id }
         val skipped = order.filter { it.first !in read }.map { (tid, at) -> Track(id = tid, title = "", addedAt = at) }
-        likedSkipped = skipped
-        if (skipped.isNotEmpty()) ctx.log(id, "Liked songs: ${skipped.size} likes listed with no track TIDAL still sends, not readable (ids " +
+        likedSkipped = skipped + others
+        if (skipped.isNotEmpty()) ctx.log(id, "Liked songs: ${skipped.size} ${if (skipped.size == 1) "like" else "likes"} listed with no track TIDAL still sends, not readable (ids " +
             skipped.take(10).joinToString(", ") { it.id } + (if (skipped.size > 10) ", …" else "") + ")")
         return tracks
     }
 
-    /** The likes the last listing of Liked songs gave by id alone ([likedTracks]); null before one. */
+    /** The likes the last listing of Liked songs gave by id alone, and its entries of another type ([likedTracks]); null before one. */
     @Volatile private var likedSkipped: List<Track>? = null
 
     /**

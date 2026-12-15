@@ -520,10 +520,10 @@ class SyncEngine(
      * [goneLookupsPerRun] a run, spaced as its searches: one there and playing was unliked, confirmed
      * where [src] also counted its list ([counted]); one no longer offered (not found, withdrawn,
      * blocked in the country) is no unlike: it stays on both sides, its link in the pair's state, and
-     * is not looked up again for a month ([FileStore.putKeptOnRemoval]). A lookup that fails (the
-     * network, a limit) ends the lookups of this run: that song and the ones not looked up wait for
-     * the next run. Where [src] has no lookup, or does not say whether a song plays, the songs go on
-     * as they are, unconfirmed.
+     * is not looked up again for a month ([FileStore.putKeptOnRemoval]). A lookup that fails waits for
+     * the next run: alone, or with every song after it when the failure would repeat ([endsLookups]:
+     * the network, the session, a limit, the service down). Where [src] has no lookup, or does not say
+     * whether a song plays, the songs go on as they are, unconfirmed.
      */
     private suspend fun goneLikes(
         job: SyncJob, src: MusicProvider, dst: MusicProvider, listedId: String, extra: List<Track>,
@@ -533,7 +533,10 @@ class SyncEngine(
         var unconfirmed = 0
         val unreadable = ArrayList<Track>()
         val unavailable = ArrayList<Track>()
+        // Not looked up in this run: the lookups ended, or their bound was reached.
         val waiting = ArrayList<Track>()
+        // Their own lookup failed (an answer about that song alone): they wait, the next songs are looked up.
+        val refused = ArrayList<Pair<Track, String>>()
         var lookups = 0
         var noLookup = false
         var failed: String? = null
@@ -542,7 +545,8 @@ class SyncEngine(
             if (ids.any { it in skipped }) { unreadable += d; continue }
             if (noLookup) { unlikes += d; unconfirmed++; continue }
             if (failed != null || lookups + ids.size > goneLookupsPerRun) { waiting += d; continue }
-            var verdict: com.xlollx.songport.providers.Offer? = com.xlollx.songport.providers.Offer.PLAYABLE
+            var verdict: Offer? = Offer.PLAYABLE
+            var error: String? = null
             for (id in ids) {
                 if (lookups > 0 && src.searchSpacingMs > 0) kotlinx.coroutines.delay(src.searchSpacingMs)
                 lookups++
@@ -551,18 +555,20 @@ class SyncEngine(
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    failed = describe(e)
+                    error = describe(e)
+                    if (endsLookups(e)) failed = error
                     break
                 }
                 if (o == null) { noLookup = true; break }
-                if (o == com.xlollx.songport.providers.Offer.UNAVAILABLE) { verdict = o; break }
-                if (o == com.xlollx.songport.providers.Offer.UNKNOWN) verdict = o
+                if (o == Offer.UNAVAILABLE) { verdict = o; break }
+                if (o == Offer.UNKNOWN) verdict = o
             }
             when {
                 noLookup -> { unlikes += d; unconfirmed++ }
                 failed != null -> waiting += d
-                verdict == com.xlollx.songport.providers.Offer.UNAVAILABLE -> unavailable += d
-                verdict == com.xlollx.songport.providers.Offer.PLAYABLE && counted -> unlikes += d
+                error != null -> refused += d to error
+                verdict == Offer.UNAVAILABLE -> unavailable += d
+                verdict == Offer.PLAYABLE && counted -> unlikes += d
                 else -> { unlikes += d; unconfirmed++ }
             }
         }
@@ -571,11 +577,24 @@ class SyncEngine(
             store.putKeptOnRemoval(dst.id, listedId, unavailable.map { it.id })
             env.log("engine", "${job.name}: ${unavailable.size} liked ${tracksWord(unavailable.size)} no longer available on ${src.displayName} (gone from its list, not unliked), kept on ${dst.displayName}: ${named(unavailable)}")
         }
+        if (refused.isNotEmpty()) env.log("engine", "${job.name}: ${refused.size} ${tracksWord(refused.size)} gone from ${src.displayName}'s Liked songs could not be looked up, " +
+            "not unliked on ${dst.displayName} before the next run: " + refused.take(10).joinToString("; ") { (t, why) -> "$t ($why)" } + if (refused.size > 10) "; …" else "")
         if (waiting.isNotEmpty()) env.log("engine", "${job.name}: ${waiting.size} ${tracksWord(waiting.size)} gone from ${src.displayName}'s Liked songs not checked yet " +
             "(${failed?.let { "the lookup failed: $it" } ?: "more than $goneLookupsPerRun lookups in a run"}), not unliked on ${dst.displayName} before the next run: ${named(waiting)}")
         if (lookups > 0 && !noLookup) env.log("engine", "${job.name}: $lookups ${if (lookups == 1) "song" else "songs"} gone from ${src.displayName}'s Liked songs looked up: " +
-            "${unlikes.size - unconfirmed} unliked, ${unavailable.size} no longer available, ${waiting.size} waiting" + if (unconfirmed > 0) ", $unconfirmed not confirmed" else "")
+            "${unlikes.size - unconfirmed} unliked, ${unavailable.size} no longer available, ${waiting.size + refused.size} waiting" + if (unconfirmed > 0) ", $unconfirmed not confirmed" else "")
         return unlikes to unconfirmed
+    }
+
+    /**
+     * A failed lookup after which the next ones would fail as well: the network, the session (401), a
+     * limit (429), the service itself (5xx), or a service not to be asked again in this run. Any other
+     * failure is about that song alone.
+     */
+    private fun endsLookups(e: Exception): Boolean {
+        val code = (e as? ProviderException)?.code ?: 0
+        return code == 401 || code == 429 || code >= 500 || e.cause is com.xlollx.songport.model.NoRetry ||
+            NetError.isNetwork(e) || isTransientNetwork(e.message)
     }
 
     /**
