@@ -480,6 +480,15 @@ fun SettingsScreen(
             )
         }
 
+        // ---------------------------------------------------------------- Web plugins (2.4)
+        // Every build: web plugins are data only (Trackhop reads their answers, never runs their code).
+        // The store builds list only their own list's (official, listed for them): see AppPlugins.
+        PrefSection(stringResource(R.string.plugins24_title), accent = JobColor.PINK, description = stringResource(R.string.plugins24_section_desc)) {
+            var webPluginsOpen by rememberSaveable { mutableStateOf(false) }
+            PrefRow(Icons.Filled.Extension, stringResource(R.string.plugins24_open), stringResource(R.string.plugins24_open_desc)) { webPluginsOpen = true }
+            if (webPluginsOpen) PluginsDialog { webPluginsOpen = false }
+        }
+
         // ---------------------------------------------------------------- Plugins
         // Play build only: the GitHub/F-Droid build carries the connectors inside. Neutral on
         // purpose: what a plugin is and which ones are installed, never a name, a link or a hint.

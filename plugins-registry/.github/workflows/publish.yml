@@ -1,0 +1,62 @@
+# Publishes index.json, index-play.json, trust.json and their signatures on GitHub Pages.
+# Needs the repository secret REGISTRY_SIGNING_KEY (an Ed25519 private key, PEM; see README) and
+# Pages set to "GitHub Actions" in the repository settings.
+name: Publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install "jsonschema>=4.18,<5"
+      - name: Build
+        # "generated" is the time of the commit: the same commit always gives the same files, and the
+        # apps refuse a file older than the one they have.
+        run: SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" python -I tools/build_index.py --out dist
+      - name: Sign
+        env:
+          REGISTRY_SIGNING_KEY: ${{ secrets.REGISTRY_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$RUNNER_TEMP/registry-key.pem"
+          trap 'rm -f "$key" "$RUNNER_TEMP/registry-pub.pem" "$RUNNER_TEMP/sig.bin"' EXIT
+          [ -n "$REGISTRY_SIGNING_KEY" ] || { echo "The secret REGISTRY_SIGNING_KEY is missing"; exit 1; }
+          printf '%s\n' "$REGISTRY_SIGNING_KEY" > "$key"
+          openssl pkey -in "$key" -pubout -out "$RUNNER_TEMP/registry-pub.pem"
+          for f in index.json index-play.json trust.json; do
+            openssl pkeyutl -sign -inkey "$key" -rawin -in "dist/$f" | base64 -w0 > "dist/$f.sig"
+            base64 -d "dist/$f.sig" > "$RUNNER_TEMP/sig.bin"
+            openssl pkeyutl -verify -pubin -inkey "$RUNNER_TEMP/registry-pub.pem" -rawin -in "dist/$f" -sigfile "$RUNNER_TEMP/sig.bin"
+          done
+          echo "Public key (must be in PluginRegistry.KEYS):"
+          openssl pkey -pubin -in "$RUNNER_TEMP/registry-pub.pem" -outform DER | tail -c 32 | base64
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

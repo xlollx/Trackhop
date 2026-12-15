@@ -565,7 +565,7 @@ first sign-in, in the Bridge and in the built-in connectors alike. Passwords are
 services' own pages and are never seen or stored; the session cookies stay encrypted on the phone,
 and the sync engine gets only data or short-lived tokens.
 
-User-facing page: [trackhop.org/plugins](https://trackhop.org/plugins).
+User-facing page: [trackhop.org/plugin-interface](https://trackhop.org/plugin-interface); the plugin list: [trackhop.org/plugins](https://trackhop.org/plugins).
 
 ### Store builds and direct downloads
 

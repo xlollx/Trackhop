@@ -7,4 +7,15 @@
     <string name="setlists_browse">Browse setlist.fm</string>
     <string name="setlists_browse_hint">setlist.fm’s own site. Open a concert, then make a playlist of it.</string>
     <string name="setlists_browse_unread">No songs on this page yet. Wait for it to load, or open a concert that has its setlist.</string>
+    <!-- Web plugins (2.4), GitHub and F-Droid builds only: the plugin apps of the plugin list and the ones installed here. -->
+    <string name="plugins24_err_app">This is an app: install it from its own page.</string>
+    <string name="plugins24_apps">Plugin apps on this phone</string>
+    <string name="plugins24_app_section">Plugin apps</string>
+    <string name="plugins24_app_note">An app you install yourself. Trackhop checks who signed it before using it.</string>
+    <string name="plugins24_app_get">Open its page</string>
+    <string name="plugins24_app_verified">Signature checked</string>
+    <string name="plugins24_app_not_listed">Not in the plugin list: not used</string>
+    <string name="plugins24_app_other_signature">Signed by someone else: not used</string>
+    <string name="plugins24_app_too_old">Needs an update: not used</string>
+    <string name="plugins24_app_unknown">Cannot be checked right now</string>
 </resources>

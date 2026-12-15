@@ -1,0 +1,169 @@
+package com.xlollx.songport.server
+
+import com.sun.net.httpserver.HttpServer
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.PrintStream
+import java.net.InetSocketAddress
+import java.net.URI
+import java.net.URLEncoder
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.util.Base64
+
+/** Web plugins on Desktop and Docker: the API, the page and the CLI over one engine, with a plugin on this computer. */
+class PluginsWebTest {
+    @get:Rule val tmp = TemporaryFolder()
+    private lateinit var server: HttpServer
+    private lateinit var plugin: HttpServer
+    private lateinit var base: String
+    private lateinit var pluginBase: String
+    private lateinit var env: ServerEnv
+    private lateinit var token: String
+    private val client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()
+    private val basic = "Basic " + Base64.getEncoder().encodeToString("any:sekret".toByteArray())
+
+    private val manifest = """
+        {"manifest": 1, "id": "org.example.home", "kind": "web", "name": "Home music", "version": "1.0.0",
+         "description": "Playlists from a server at home.", "author": "Tests", "license": "MIT",
+         "source": "https://github.com/example/home", "official": false, "notice": "Made for the tests.",
+         "minAppVersion": {"desktop": "2.4.0", "docker": "2.4.0"},
+         "capabilities": {"playlists": true, "search": true, "write": true},
+         "auth": {"type": "key", "label": "API key", "header": "X-Api-Key"}, "web": {"selfHosted": true}}
+    """.trimIndent()
+
+    @Before fun start() {
+        val data = tmp.newFolder("data")
+        installServerConnectors()
+        env = ServerEnv(data, Strings(emptyMap()), "https://songport.example.org")
+        server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
+        base = "http://127.0.0.1:${server.address.port}"
+        token = Api.newToken(env)
+        plugin = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+            createContext("/") { ex ->
+                val (code, body) = when (ex.requestURI.path) {
+                    "/home/manifest.json" -> 200 to manifest
+                    "/home/playlists.json" -> if (ex.requestHeaders.getFirst("X-Api-Key") == "k3y") 200 to """{"playlists": [{"id": "a", "name": "At home"}]}""" else 401 to "{}"
+                    else -> 404 to "{}"
+                }
+                val bytes = body.toByteArray()
+                ex.sendResponseHeaders(code, bytes.size.toLong())
+                ex.responseBody.use { it.write(bytes) }
+            }
+            start()
+        }
+        pluginBase = "http://127.0.0.1:${plugin.address.port}/home"
+    }
+
+    @After fun stop() {
+        server.stop(0)
+        plugin.stop(0)
+        ServerPlugins.storeRules = false
+    }
+
+    private fun api(method: String, path: String, body: String? = null): Pair<Int, JsonObject> {
+        val res = client.send(
+            HttpRequest.newBuilder(URI("$base/api/v1/$path")).header("Authorization", "Bearer $token").header("Content-Type", "application/json")
+                .method(method, body?.let { HttpRequest.BodyPublishers.ofString(it) } ?: HttpRequest.BodyPublishers.noBody()).build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        return res.statusCode() to Json.parseToJsonElement(res.body()).jsonObject
+    }
+
+    private fun JsonObject.s(k: String) = this[k]?.jsonPrimitive?.content
+
+    @Test fun findAllowUseAndRemoveThroughTheApi() {
+        val (code, empty) = api("GET", "plugins")
+        assertEquals(200, code)
+        assertTrue(empty["installed"]!!.jsonArray.isEmpty())
+        assertEquals("true", empty.s("addAnyAddress"))
+
+        val found = api("POST", "plugins/find", """{"address": "$pluginBase/manifest.json"}""").second
+        assertEquals("web", found.s("found"))
+        assertEquals("false", found.s("listed"))
+        assertEquals("true", found["plugin"]!!.jsonObject.s("needsKey"))
+        val t = found.s("token")!!
+        // A capability it does not declare, or no key: nothing installed.
+        assertEquals(400, api("POST", "plugins/install", """{"token": "$t", "allow": ["links"], "key": "k3y"}""").first)
+        assertEquals(400, api("POST", "plugins/install", """{"token": "$t", "allow": ["playlists"]}""").first)
+        val (made, p) = api("POST", "plugins/install", """{"token": "$t", "allow": ["playlists", "search"], "key": "k3y"}""")
+        assertEquals(201, made)
+        assertEquals("org.example.home", p.s("id"))
+        assertEquals(pluginBase, p.s("address"))
+        assertEquals(listOf("playlists", "search"), p["allowed"]!!.jsonArray.map { it.jsonPrimitive.content })
+        // The token served once.
+        assertEquals(400, api("POST", "plugins/install", """{"token": "$t", "allow": ["playlists"], "key": "k3y"}""").first)
+
+        // The key is in the token vault, never in the plugins file nor in an answer; the engine calls the plugin with it.
+        assertFalse(File(env.dataDir, "plugins/installed.json").readText().contains("k3y"))
+        assertFalse(api("GET", "plugins").second.toString().contains("k3y"))
+        val lists = kotlinx.coroutines.runBlocking { ServerPlugins.clients(env).client("org.example.home").playlists() }
+        assertEquals("At home", lists.single().name)
+
+        val off = api("POST", "plugins/org.example.home", """{"enabled": false, "allow": ["playlists", "write", "links"]}""").second
+        assertEquals("false", off.s("enabled"))
+        assertEquals("never more than it declares", listOf("playlists", "write"), off["allowed"]!!.jsonArray.map { it.jsonPrimitive.content })
+        assertEquals(200, api("DELETE", "plugins/org.example.home").first)
+        assertTrue(api("GET", "plugins").second["installed"]!!.jsonArray.isEmpty())
+        assertFalse(File(env.dataDir, "plugins/installed.json").readText().contains("org.example.home"))
+        assertEquals(404, api("DELETE", "plugins/org.example.home").first)
+    }
+
+    @Test fun theMicrosoftStorePackageAddsPluginsOfItsListOnly() {
+        ServerPlugins.storeRules = true
+        assertEquals("false", api("GET", "plugins").second.s("addAnyAddress"))
+        val refused = api("POST", "plugins/find", """{"address": "$pluginBase"}""").second
+        assertEquals("refused", refused.s("found"))
+        assertEquals("not_listed", refused.s("reason"))
+    }
+
+    @Test fun thePageAsksBeforeAnything() {
+        fun post(vararg fields: Pair<String, String>) = client.send(
+            HttpRequest.newBuilder(URI("$base/settings/plugins")).header("Authorization", basic).header("Content-Type", "application/x-www-form-urlencoded").header("Origin", base)
+                .POST(HttpRequest.BodyPublishers.ofString(fields.joinToString("&") { (k, v) -> "${URLEncoder.encode(k, Charsets.UTF_8)}=${URLEncoder.encode(v, Charsets.UTF_8)}" })).build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        fun get(path: String) = client.send(HttpRequest.newBuilder(URI("$base$path")).header("Authorization", basic).GET().build(), HttpResponse.BodyHandlers.ofString())
+        assertTrue(get("/settings").body().contains("/settings/plugins"))
+        val found = post("action" to "find", "address" to pluginBase)
+        assertTrue(found.statusCode() in 300..399)
+        val consent = found.headers().firstValue("Location").get()
+        assertTrue(consent, consent.contains("consent="))
+        val sheet = get(consent).body()
+        assertTrue(sheet.contains("Allow Home music?"))
+        assertTrue("unlisted is said", sheet.contains("Not in the Trackhop plugin list"))
+        assertTrue("unofficial is said", sheet.contains("Made for the tests."))
+        val t = consent.substringAfter("consent=")
+        val done = post("action" to "allow", "token" to t, "cap" to "playlists", "key" to "k3y")
+        assertTrue(done.headers().firstValue("Location").get(), done.headers().firstValue("Location").get().contains("ok="))
+        assertTrue(get("/settings/plugins").body().contains("Home music"))
+        post("action" to "remove", "id" to "org.example.home")
+        assertFalse(get("/settings/plugins").body().contains("Home music"))
+    }
+
+    @Test fun theCommandLine() {
+        val out = ByteArrayOutputStream()
+        val err = ByteArrayOutputStream()
+        val code = Cli.run(listOf("--url", base, "--token", token, "plugins", "add", pluginBase), emptyMap(), PrintStream(out), PrintStream(err)) { tmp.root }
+        assertEquals(err.toString(), 0, code)
+        assertTrue(out.toString(), out.toString().contains("Home music 1.0.0"))
+        assertTrue(out.toString(), out.toString().contains("trackhop plugins allow "))
+        val list = ByteArrayOutputStream()
+        assertEquals(0, Cli.run(listOf("--url", base, "--token", token, "plugins"), emptyMap(), PrintStream(list), PrintStream(err)) { tmp.root })
+        assertTrue(list.toString(), list.toString().contains("No plugin installed"))
+    }
+}

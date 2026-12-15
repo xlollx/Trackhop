@@ -18,7 +18,7 @@ sign-in for all of them: you sign in on the service's own page, as in a browser,
 The quick sign-in uses the same web interfaces the services' own web players use, not their official
 APIs. That is against those services' terms of use, it can stop working when a service changes
 something, and in the worst case a service could restrict the account you sign in with. Your password
-is typed only on the service's page and never stored. Details: [Connector plugins](../plugins).
+is typed only on the service's page and never stored. Details: [Connector plugins](../plugin-interface).
 
 ## 1. Download
 

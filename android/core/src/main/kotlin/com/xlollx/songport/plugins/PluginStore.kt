@@ -1,0 +1,202 @@
+package com.xlollx.songport.plugins
+
+import com.xlollx.songport.data.AtomicFiles
+import com.xlollx.songport.data.TokenVault
+import com.xlollx.songport.data.Tokens
+import kotlinx.serialization.Serializable
+import java.io.File
+
+/**
+ * One installed web plugin, as kept in `<data>/plugins/installed.json`.
+ *
+ * [manifest] is the manifest the user allowed (for a listed plugin, the registry's copy, never what
+ * its address serves), [base] where its calls go: the manifest's fixed address, or the self-hosted
+ * address the user typed followed by the manifest's path.
+ */
+@Serializable
+data class InstalledPlugin(
+    val id: String,
+    val manifest: String,
+    val base: String,
+    /** From the Trackhop plugin list, or added by its address (then nobody checked it). */
+    val listed: Boolean,
+    /** The capabilities the user allowed ([Capability.key]). */
+    val granted: Set<String>,
+    val enabled: Boolean = true,
+    /** Taken out of the list since: no call until it is listed again or removed. */
+    val delisted: Boolean = false,
+    /** A newer manifest from the list that waits for the user (new address, no longer official, needs a key). */
+    val pending: String? = null,
+    val installedAt: Long = 0,
+) {
+    /** The manifest, read again (null only if this file was edited by hand into something invalid). */
+    val parsed: PluginManifest? by lazy { (PluginManifests.parse(manifest) as? PluginManifests.Parsed.Ok)?.manifest }
+
+    val pendingParsed: PluginManifest? by lazy { pending?.let { (PluginManifests.parse(it) as? PluginManifests.Parsed.Ok)?.manifest } }
+
+    /** Whether a call that needs [c] may go out now. */
+    fun allows(c: Capability): Boolean = enabled && !delisted && c.key in granted && parsed?.has(c) == true
+
+    fun grantedCapabilities(): Set<Capability> = granted.mapNotNull { Capability.of(it) }.toSet()
+}
+
+/**
+ * The web plugins installed here, each with its own state: an entry in `installed.json`, its key
+ * (when it needs one) in the token vault under `plugin:<id>`, and its own folder `<dir>/<id>/` for
+ * whatever it keeps. Removing a plugin wipes the three.
+ *
+ * Nothing here is shared between plugins, and nothing a plugin answers decides what it may do: the
+ * granted capabilities, the address and the key are set only by the user (and the list, for updates
+ * that change nothing the user agreed to).
+ */
+class PluginStore(val dir: File, private val vault: TokenVault, private val clock: () -> Long = System::currentTimeMillis) {
+    @Serializable
+    private data class Saved(val format: Int = 1, val plugins: List<InstalledPlugin> = emptyList())
+
+    private val file = File(dir, "installed.json")
+    private val lock = Any()
+
+    fun all(): List<InstalledPlugin> = synchronized(lock) { load() }
+
+    fun get(id: String): InstalledPlugin? = all().firstOrNull { it.id == id }
+
+    /**
+     * Installs [candidate] with the capabilities the user allowed ([granted], at most those it
+     * declares) and, for a plugin that needs one, the user's [key]. An earlier install of the same
+     * id is wiped first: a new install starts clean.
+     */
+    fun install(candidate: PluginInstaller.Candidate, granted: Set<Capability>, key: String? = null): InstalledPlugin {
+        val m = candidate.manifest
+        val base = requireNotNull(candidate.base) { "the plugin's address is still missing" }
+        require(m.kind == PluginKind.WEB) { "only web plugins are installed by Trackhop" }
+        require(granted.all { m.has(it) }) { "a capability the plugin does not declare" }
+        require(granted.isNotEmpty()) { "at least one capability" }
+        if (m.auth is PluginAuth.Key) require(key != null && validKey(key)) { "the plugin needs its key" }
+        synchronized(lock) {
+            wipe(m.id)
+            val p = InstalledPlugin(m.id, m.toJson(), base, candidate.listed, granted.map { it.key }.toSet(), installedAt = clock())
+            save(load().filter { it.id != m.id } + p)
+            if (m.auth is PluginAuth.Key) vault.set(vaultId(m.id), Tokens(accessToken = key!!.trim()))
+            return p
+        }
+    }
+
+    fun setEnabled(id: String, enabled: Boolean) = update(id) { it.copy(enabled = enabled) }
+
+    /** The user changed what the plugin may do; never more than it declares. */
+    fun setGranted(id: String, granted: Set<Capability>) = update(id) { p ->
+        val m = p.parsed ?: return@update p
+        p.copy(granted = granted.filter { m.has(it) }.map { it.key }.toSet())
+    }
+
+    fun setKey(id: String, key: String) {
+        require(validKey(key)) { "not a usable key" }
+        requireNotNull(get(id)) { "not installed" }
+        vault.set(vaultId(id), Tokens(accessToken = key.trim()))
+    }
+
+    /** The plugin's key, only for its own calls. */
+    internal fun key(id: String): String? = vault.get(vaultId(id))?.accessToken?.takeIf { it.isNotEmpty() }
+
+    fun hasKey(id: String): Boolean = key(id) != null
+
+    /** The plugin's own folder (created on first use). */
+    fun dirOf(id: String): File {
+        require(PluginManifests.validId(id)) { "not a plugin id" }
+        return File(dir, id).also { it.mkdirs() }
+    }
+
+    /** Removes the plugin and everything it had here. */
+    fun remove(id: String) = synchronized(lock) {
+        save(load().filter { it.id != id })
+        wipe(id)
+    }
+
+    /** The user accepted the update that waited ([InstalledPlugin.pending]). */
+    fun approve(id: String) = update(id) { p ->
+        val next = p.pendingParsed ?: return@update p.copy(pending = null)
+        applied(p, next).copy(pending = null)
+    }
+
+    /**
+     * Brings the listed plugins in line with the list's latest copy [snapshot]: a plugin taken out
+     * of the list stops (until it is back), an update that changes nothing the user agreed to is
+     * applied (a capability it adds is not allowed until the user allows it), any other update
+     * waits for the user. Plugins added by their address are left as they are. Nothing happens
+     * without a good copy of the list. Returns the ids whose state changed.
+     */
+    fun reconcile(snapshot: PluginCatalog.Snapshot): Set<String> {
+        if (snapshot.checkedAt == null || snapshot.problem == RegistryProblem.NOT_CONFIGURED || snapshot.problem == RegistryProblem.BAD_FILE) return emptySet()
+        val unreadable = snapshot.skipped.map { it.substringBefore(": ") }.toSet()
+        val changed = HashSet<String>()
+        synchronized(lock) {
+            val next = load().map { p ->
+                if (!p.listed) return@map p
+                val entry = snapshot.byId(p.id)
+                val updated = when {
+                    entry == null && p.id in unreadable -> p
+                    entry == null -> p.copy(delisted = true)
+                    entry.needs != null -> p.copy(delisted = false)
+                    entry.manifest.toJson() == p.manifest -> p.copy(delisted = false, pending = null)
+                    needsApproval(p, entry.manifest) -> p.copy(delisted = false, pending = entry.manifest.toJson())
+                    else -> applied(p, entry.manifest).copy(delisted = false, pending = null)
+                }
+                if (updated != p) changed += p.id
+                updated
+            }
+            if (changed.isNotEmpty()) save(next)
+        }
+        return changed
+    }
+
+    private fun update(id: String, change: (InstalledPlugin) -> InstalledPlugin) = synchronized(lock) {
+        val list = load()
+        require(list.any { it.id == id }) { "not installed" }
+        save(list.map { if (it.id == id) change(it) else it })
+    }
+
+    private fun load(): List<InstalledPlugin> {
+        if (!file.isFile) return emptyList()
+        val saved = runCatching { json.decodeFromString(Saved.serializer(), file.readText()) }.getOrNull() ?: return emptyList()
+        return saved.plugins.filter { PluginManifests.validId(it.id) && it.parsed?.id == it.id }
+    }
+
+    private fun save(list: List<InstalledPlugin>) = AtomicFiles.write(file, json.encodeToString(Saved.serializer(), Saved(plugins = list.sortedBy { it.id })))
+
+    private fun wipe(id: String) {
+        vault.clear(vaultId(id))
+        if (PluginManifests.validId(id)) File(dir, id).deleteRecursively()
+    }
+
+    companion object {
+        private val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+        /** The token vault entry of a plugin's key. */
+        fun vaultId(id: String) = "plugin:$id"
+
+        /** A key the user pasted: printable ASCII, no line breaks (it goes into one header). */
+        fun validKey(key: String): Boolean = key.trim().let { k -> k.length in 1..4096 && k.all { it in ' '..'~' } }
+
+        /** Whether moving [p] to [next] changes something the user agreed to. */
+        internal fun needsApproval(p: InstalledPlugin, next: PluginManifest): Boolean {
+            val now = p.parsed ?: return true
+            val w0 = now.web
+            val w1 = next.web ?: return true
+            return next.kind != now.kind ||
+                w0?.selfHosted != w1.selfHosted || w0?.base != w1.base || w0?.path != w1.path ||
+                (now.official && !next.official) ||
+                next.auth::class != now.auth::class ||
+                (next.auth as? PluginAuth.Key)?.header != (now.auth as? PluginAuth.Key)?.header
+        }
+
+        /** [p] moved to [next]: the user's choices kept, never widened. */
+        internal fun applied(p: InstalledPlugin, next: PluginManifest): InstalledPlugin {
+            val now = p.parsed
+            val base = when {
+                next.web?.selfHosted == true -> p.base.removeSuffix(now?.web?.path.orEmpty()) + next.web?.path.orEmpty()
+                else -> next.web?.base ?: p.base
+            }
+            return p.copy(manifest = next.toJson(), base = base, granted = p.granted.filter { k -> Capability.of(k)?.let(next::has) == true }.toSet())
+        }
+    }
+}

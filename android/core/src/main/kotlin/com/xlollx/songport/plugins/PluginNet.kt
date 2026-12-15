@@ -1,0 +1,172 @@
+package com.xlollx.songport.plugins
+
+import com.xlollx.songport.net.Http
+import com.xlollx.songport.net.ServerAddresses
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.Dns
+import okhttp3.Headers
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.IOException
+import java.io.InterruptedIOException
+import java.net.Inet4Address
+import java.net.Inet6Address
+import java.net.InetAddress
+import java.net.UnknownHostException
+import java.util.concurrent.TimeUnit
+
+/**
+ * The only way plugin code reaches the network: the registry's files and the web plugins' calls.
+ * Not [Http.client]: nothing of the user's own servers (their extra headers, their two addresses)
+ * and no cookies ever go with these requests.
+ *
+ * - [Reach.PUBLIC] (the registry, a plugin at a fixed address): https only, a domain name, and a name
+ *   that resolves to a private, loopback or link-local address is refused at connect time, so a
+ *   manifest cannot point Trackhop (Docker especially) at the user's home network.
+ * - [Reach.HOME] (a self-hosted plugin at the address the user typed): https, or plain http when the
+ *   host is a home-network or VPN address ([ServerAddresses.isLocal]).
+ * - No redirects (a 3xx is a failure), answers read up to a limit and no further, one timeout for
+ *   the whole call.
+ */
+class PluginNet internal constructor(private val testing: Boolean) {
+    /** Which addresses a request may go to. */
+    enum class Reach { PUBLIC, HOME }
+
+    class Answer(val code: Int, val text: String, val headers: Headers) {
+        val ok: Boolean get() = code in 200..299
+    }
+
+    /** Why a request did not get an answer, in words a person can act on ([kind]). */
+    class Failure(val kind: Kind, message: String) : IOException(message)
+
+    enum class Kind { ADDRESS, TOO_LARGE, REDIRECT, TIMEOUT, UNREACHABLE }
+
+    private val client: OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(10, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .writeTimeout(30, TimeUnit.SECONDS)
+        .followRedirects(false)
+        .followSslRedirects(false)
+        .retryOnConnectionFailure(false)
+        .addInterceptor { chain -> Http.onRequest(chain.request().url.host); chain.proceed(chain.request()) }
+        .build()
+
+    // Fixed addresses: every address the name resolves to must be on the internet.
+    private val publicClient: OkHttpClient = client.newBuilder().dns(if (testing) Dns.SYSTEM else PublicDns).build()
+
+    /** Why [url] may not be asked with [reach], or null. */
+    fun refusal(url: String, reach: Reach): String? {
+        val u = url.toHttpUrlOrNull() ?: return "not a web address"
+        if (u.username.isNotEmpty() || u.password.isNotEmpty()) return "no user or password in the address"
+        if (testing && (u.host == "localhost" || u.host == "127.0.0.1")) return null
+        return when (reach) {
+            Reach.PUBLIC -> when {
+                !u.isHttps -> "https only"
+                !PluginManifests.isPublicName(u.host) -> "a domain name on the internet only"
+                else -> null
+            }
+            Reach.HOME -> if (u.isHttps || ServerAddresses.isLocal(u.host)) null else "plain http only on the home network: use https"
+        }
+    }
+
+    suspend fun get(url: String, reach: Reach, headers: Map<String, String> = emptyMap(), maxBytes: Long, timeoutMs: Long): Answer =
+        send(Request.Builder().url(url).get(), url, reach, headers, maxBytes, timeoutMs)
+
+    suspend fun post(url: String, reach: Reach, json: String, headers: Map<String, String> = emptyMap(), maxBytes: Long, timeoutMs: Long): Answer =
+        send(Request.Builder().url(url).post(json.toRequestBody(JSON)), url, reach, headers, maxBytes, timeoutMs)
+
+    private suspend fun send(builder: Request.Builder, url: String, reach: Reach, headers: Map<String, String>, maxBytes: Long, timeoutMs: Long): Answer =
+        withContext(Dispatchers.IO) {
+            refusal(url, reach)?.let { throw Failure(Kind.ADDRESS, it) }
+            builder.header("User-Agent", userAgent).header("Accept", "application/json")
+            headers.forEach { (k, v) -> builder.header(k, v) }
+            val call = (if (reach == Reach.PUBLIC) publicClient else client).newCall(builder.build())
+            call.timeout().timeout(timeoutMs, TimeUnit.MILLISECONDS)
+            val response = try {
+                call.execute()
+            } catch (e: Failure) {
+                throw e
+            } catch (e: InterruptedIOException) {
+                throw Failure(Kind.TIMEOUT, "no answer within ${timeoutMs / 1000} s")
+            } catch (e: UnknownHostException) {
+                throw Failure(if (e.message?.startsWith(PRIVATE) == true) Kind.ADDRESS else Kind.UNREACHABLE, e.message ?: "unknown host")
+            } catch (e: IOException) {
+                throw Failure(Kind.UNREACHABLE, e.message ?: e.javaClass.simpleName)
+            }
+            response.use { r ->
+                if (r.code in 300..399 && r.code != 304) throw Failure(Kind.REDIRECT, "redirected (HTTP ${r.code}): plugins answer at their own address")
+                val declared = r.body?.contentLength() ?: -1L
+                if (declared > maxBytes) throw Failure(Kind.TOO_LARGE, "answer larger than ${maxBytes / 1024} KB")
+                val text = try {
+                    readCapped(r.body?.source(), maxBytes)
+                } catch (e: Failure) {
+                    throw e
+                } catch (e: InterruptedIOException) {
+                    throw Failure(Kind.TIMEOUT, "no answer within ${timeoutMs / 1000} s")
+                } catch (e: IOException) {
+                    throw Failure(Kind.UNREACHABLE, e.message ?: e.javaClass.simpleName)
+                }
+                Answer(r.code, text, r.headers)
+            }
+        }
+
+    /** The body as text, refusing it as soon as it passes [maxBytes] (after decompression: what is read is what counts). */
+    private fun readCapped(source: okio.BufferedSource?, maxBytes: Long): String {
+        source ?: return ""
+        val buffer = okio.Buffer()
+        while (true) {
+            val read = source.read(buffer, 8_192)
+            if (read == -1L) break
+            if (buffer.size > maxBytes) throw Failure(Kind.TOO_LARGE, "answer larger than ${maxBytes / 1024} KB")
+        }
+        return buffer.readUtf8()
+    }
+
+    companion object {
+        private val JSON = "application/json; charset=utf-8".toMediaType()
+        private const val PRIVATE = "not on the internet:"
+
+        /** What plugins see of Trackhop: its version and the plugin API level (set by the app and the server at start). */
+        @Volatile var userAgent: String = "Trackhop (plugin API 1)"
+
+        /** The one used by the app and the server. */
+        val shared: PluginNet by lazy { PluginNet(testing = false) }
+
+        /** Tests only: also reaches the local mock server at http://localhost. */
+        internal fun forTests(): PluginNet = PluginNet(testing = true)
+
+        /** Whether [a] is an address on the internet: not loopback, private, link-local, CGNAT, unique-local, multicast or unspecified. */
+        fun isPublicAddress(a: InetAddress): Boolean {
+            if (a.isAnyLocalAddress || a.isLoopbackAddress || a.isLinkLocalAddress || a.isSiteLocalAddress || a.isMulticastAddress) return false
+            val b = a.address
+            return when (a) {
+                is Inet4Address -> {
+                    val x = b[0].toInt() and 0xff
+                    val y = b[1].toInt() and 0xff
+                    !(x == 0 || x == 100 && y in 64..127 || x == 192 && y == 0 && (b[2].toInt() and 0xff) == 0 || x == 198 && y in 18..19 || x >= 240)
+                }
+                is Inet6Address -> {
+                    val first = b[0].toInt() and 0xff
+                    // fc00::/7 (unique local), IPv4-mapped (::ffff:a.b.c.d) checked as the IPv4 address it carries.
+                    if (first and 0xfe == 0xfc) return false
+                    val mapped = (0 until 10).all { b[it].toInt() == 0 } && (b[10].toInt() and 0xff) == 0xff && (b[11].toInt() and 0xff) == 0xff
+                    if (mapped) isPublicAddress(InetAddress.getByAddress(b.copyOfRange(12, 16))) else true
+                }
+                else -> false
+            }
+        }
+
+        /** Resolves as the system does, then refuses the name when any of its addresses is not on the internet. */
+        private object PublicDns : Dns {
+            override fun lookup(hostname: String): List<InetAddress> {
+                val all = Dns.SYSTEM.lookup(hostname)
+                if (all.any { !isPublicAddress(it) }) throw UnknownHostException("$PRIVATE $hostname resolves to a private or local address")
+                return all
+            }
+        }
+    }
+}

@@ -96,27 +96,34 @@ android {
     //  appgallery  Huawei AppGallery: as play, without Google Play's update library and without ML Kit
     //              (Huawei phones have no Google services).
     // STORE_BUILD: the store rules (play, appgallery): no web connectors, no external payments.
+    // PLUGINS_ANY_WEB_URL: Settings › Web plugins adds any valid web plugin by its address. Off in the store
+    // builds, which then add by address only the plugins of their own list (official, listed for them); a
+    // build constant, never a user setting (docs-dev/plugins-phase1.md).
     productFlavors {
         play {
             dimension "dist"
             buildConfigField "boolean", "PLUGIN_LINKS", "false"
             buildConfigField "boolean", "STORE_BUILD", "true"
+            buildConfigField "boolean", "PLUGINS_ANY_WEB_URL", "false"
         }
         appgallery {
             dimension "dist"
             buildConfigField "boolean", "PLUGIN_LINKS", "false"
             buildConfigField "boolean", "STORE_BUILD", "true"
+            buildConfigField "boolean", "PLUGINS_ANY_WEB_URL", "false"
         }
         full {
             dimension "dist"
             isDefault = true
             buildConfigField "boolean", "PLUGIN_LINKS", "true"
             buildConfigField "boolean", "STORE_BUILD", "false"
+            buildConfigField "boolean", "PLUGINS_ANY_WEB_URL", "true"
         }
         fdroid {
             dimension "dist"
             buildConfigField "boolean", "PLUGIN_LINKS", "true"
             buildConfigField "boolean", "STORE_BUILD", "false"
+            buildConfigField "boolean", "PLUGINS_ANY_WEB_URL", "true"
         }
     }
 

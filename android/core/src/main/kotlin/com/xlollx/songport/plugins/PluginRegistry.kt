@@ -1,0 +1,143 @@
+package com.xlollx.songport.plugins
+
+import com.xlollx.songport.data.AtomicFiles
+import com.xlollx.songport.shared.Ed25519
+import kotlinx.serialization.Serializable
+import java.io.File
+import java.util.Base64
+
+/**
+ * The plugin registry (`xlollx/trackhop-plugins`, published on GitHub Pages): where its files are,
+ * and the key they must be signed with. Every file Trackhop reads from it ([PluginCatalog],
+ * [PluginTrust]) comes with a detached Ed25519 signature (`<file>.sig`, base64) made by the registry's
+ * publishing workflow; a file whose signature does not check against [KEYS] is not used, nor is any
+ * file while [KEYS] is empty.
+ */
+object PluginRegistry {
+    /** Placeholder until the repository exists: where its Pages site will be. */
+    const val BASE = "https://xlollx.github.io/trackhop-plugins"
+
+    /**
+     * The registry's Ed25519 public keys, base64 of the raw 32 bytes (`openssl pkey -pubout -outform
+     * DER | tail -c 32 | base64`). More than one during a key change. Empty until the maintainer
+     * creates the key (plugins-registry/README.md, "Signing key"): no catalog is used until then.
+     */
+    val KEYS: List<String> = emptyList()
+
+    /** [KEYS] (or [encoded]) as usable public keys; malformed or weak ones are dropped. */
+    fun keys(encoded: List<String> = KEYS): List<ByteArray> = encoded.mapNotNull { k ->
+        runCatching { Base64.getDecoder().decode(k.trim()) }.getOrNull()?.takeIf { it.size == 32 && Ed25519.usableKey(it) }
+    }
+
+    /** The largest index Trackhop reads. */
+    const val MAX_INDEX_BYTES = 1_000_000L
+
+    /** Checked once a day; earlier only when the user asks. */
+    const val MAX_AGE_MS = 24 * 60 * 60 * 1000L
+}
+
+/** Why the registry's latest file is not in use (the last good copy, if any, still is). */
+enum class RegistryProblem {
+    /** No registry key in this build yet ([PluginRegistry.KEYS]): nothing from the registry is used. */
+    NOT_CONFIGURED,
+    /** No connection, or no answer in time. */
+    OFFLINE,
+    /** The registry answered with an error, or could not be reached for another reason. */
+    UNAVAILABLE,
+    /** The file is not signed with the registry's key. */
+    BAD_SIGNATURE,
+    /** Signed, but not a file this Trackhop can read. */
+    BAD_FILE,
+    /** Older than the copy already here. */
+    ROLLBACK,
+    /** Written in a newer format: this Trackhop needs an update to read it. */
+    NEEDS_NEWER_APP,
+}
+
+/**
+ * One signed file of the registry, cached in [dir]: the last good copy is kept and used when the
+ * network is not there. A copy is good when its signature checks; a newer download replaces it only
+ * when it is good too and not older ([generatedOf]: the time the registry wrote it), so an old
+ * file served again cannot bring back a plugin the registry has taken out.
+ */
+internal class SignedFile(
+    private val dir: File,
+    private val name: String,
+    private val base: String,
+    private val keys: List<ByteArray>,
+    private val net: PluginNet,
+    private val clock: () -> Long,
+    private val maxBytes: Long,
+    private val generatedOf: (String) -> Long?,
+    /** Why a signed file cannot be read by this Trackhop (a newer format...): it then never replaces the copy. */
+    private val unreadable: (String) -> RegistryProblem? = { null },
+) {
+    class Loaded(val text: String, val checkedAt: Long)
+
+    class Outcome(val loaded: Loaded?, val problem: RegistryProblem?, val detail: String? = null)
+
+    @Serializable
+    private data class Meta(val etag: String? = null, val checkedAt: Long = 0, val generated: Long = 0, val url: String = "")
+
+    private val body = File(dir, name)
+    private val sig = File(dir, "$name.sig")
+    private val metaFile = File(dir, "$name.meta.json")
+    private val url = "${base.trimEnd('/')}/$name"
+
+    private fun meta(): Meta? = runCatching { PluginManifests.strict.decodeFromString(Meta.serializer(), metaFile.readText()) }.getOrNull()?.takeIf { it.url == url }
+
+    private fun verified(text: ByteArray, signature: String): Boolean {
+        val s = runCatching { Base64.getDecoder().decode(signature.trim()) }.getOrNull() ?: return false
+        return s.size == 64 && keys.any { k -> runCatching { Ed25519.verify(k, text, s) }.getOrDefault(false) }
+    }
+
+    /** The cached copy, checked again (never used unsigned), or null. */
+    fun cached(): Loaded? {
+        if (keys.isEmpty()) return null
+        val m = meta() ?: return null
+        val bytes = runCatching { body.readBytes() }.getOrNull() ?: return null
+        val s = runCatching { sig.readText() }.getOrNull() ?: return null
+        if (!verified(bytes, s)) return null
+        return Loaded(String(bytes, Charsets.UTF_8), m.checkedAt)
+    }
+
+    /** Downloads the file when the copy is older than [maxAgeMs] (or always when [force]); the copy otherwise. */
+    suspend fun refresh(force: Boolean, maxAgeMs: Long): Outcome {
+        if (keys.isEmpty()) return Outcome(null, RegistryProblem.NOT_CONFIGURED)
+        val old = cached()
+        val meta = if (old != null) meta() else null
+        if (old != null && !force && clock() - old.checkedAt in 0 until maxAgeMs) return Outcome(old, null)
+        val headers = if (old != null && meta?.etag != null) mapOf("If-None-Match" to meta.etag) else emptyMap()
+        val answer = try {
+            net.get(url, PluginNet.Reach.PUBLIC, headers, maxBytes, 30_000)
+        } catch (e: PluginNet.Failure) {
+            return Outcome(old, if (e.kind == PluginNet.Kind.UNREACHABLE || e.kind == PluginNet.Kind.TIMEOUT) RegistryProblem.OFFLINE else RegistryProblem.UNAVAILABLE, e.message)
+        }
+        if (answer.code == 304 && old != null && meta != null) {
+            saveMeta(meta.copy(checkedAt = clock()))
+            return Outcome(Loaded(old.text, clock()), null)
+        }
+        if (!answer.ok) return Outcome(old, RegistryProblem.UNAVAILABLE, "HTTP ${answer.code}")
+        val signature = try {
+            net.get("$url.sig", PluginNet.Reach.PUBLIC, emptyMap(), 1_024, 30_000)
+        } catch (e: PluginNet.Failure) {
+            return Outcome(old, RegistryProblem.OFFLINE, e.message)
+        }
+        if (!signature.ok) return Outcome(old, RegistryProblem.UNAVAILABLE, "signature: HTTP ${signature.code}")
+        val bytes = answer.text.toByteArray(Charsets.UTF_8)
+        if (!verified(bytes, signature.text)) return Outcome(old, RegistryProblem.BAD_SIGNATURE)
+        unreadable(answer.text)?.let { return Outcome(old, it) }
+        val generated = generatedOf(answer.text) ?: return Outcome(old, RegistryProblem.BAD_FILE, "no \"generated\" time")
+        if (old != null && meta != null && generated < meta.generated) return Outcome(old, RegistryProblem.ROLLBACK)
+        dir.mkdirs()
+        AtomicFiles.write(body, bytes)
+        AtomicFiles.write(sig, signature.text.trim())
+        saveMeta(Meta(answer.headers["ETag"], clock(), generated, url))
+        return Outcome(Loaded(answer.text, clock()), null)
+    }
+
+    private fun saveMeta(m: Meta) = AtomicFiles.write(metaFile, PluginManifests.strict.encodeToString(Meta.serializer(), m))
+
+    /** Forgets the copy (tests, "reset"). */
+    fun clear() { body.delete(); sig.delete(); metaFile.delete() }
+}

@@ -55,6 +55,8 @@ fun installServerConnectors(officialOnly: Boolean = false) {
     if (!officialOnly) com.xlollx.songport.sync.TikTokShare.recognizer = ServerAudio.recognizer
     // Spotify's own charts in the Charts source (the Spotify (web) session; unofficial, so not in the Microsoft Store's package).
     com.xlollx.songport.providers.SpotifyCharts.reader = com.xlollx.songport.providers.SpotifyCharts.readerFor(!officialOnly) { SpotifyChartsServer }
+    // Web plugins: the Microsoft Store's package reads the store list and adds only its plugins, like the app's Play build.
+    ServerPlugins.storeRules = officialOnly
     installServerConnectorsOnly(officialOnly)
 }
 

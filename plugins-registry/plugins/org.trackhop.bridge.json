@@ -1,0 +1,41 @@
+{
+  "manifest": 1,
+  "id": "org.trackhop.bridge",
+  "kind": "app",
+  "name": "Trackhop Bridge",
+  "version": "1.11.0",
+  "description": "Adds YouTube Music, Amazon Music, SoundCloud and quick sign-ins with no developer keys to the store versions of Trackhop.",
+  "author": "Trackhop",
+  "license": "GPL-3.0-only",
+  "source": "https://github.com/xlollx/Trackhop-Bridge",
+  "homepage": "https://trackhop.org/plugins",
+  "official": false,
+  "notice": "Uses the services' own web players, not official APIs: that is against their terms, it can stop working at any time, and a service could restrict the account you sign in with.",
+  "minAppVersion": {
+    "android": "2.3.0"
+  },
+  "capabilities": {
+    "playlists": true,
+    "links": true,
+    "search": true,
+    "write": true,
+    "signIn": true
+  },
+  "urlPatterns": [
+    "https://music.youtube.com/playlist*",
+    "https://music.amazon.com/playlists/*",
+    "https://soundcloud.com/*/sets/*"
+  ],
+  "auth": {
+    "type": "app"
+  },
+  "app": {
+    "android": {
+      "package": "com.xlollx.songport.ytmbridge",
+      "certificates": [
+        "21EADF268C72F85565961A6045BF4BE5ABAF256D680D1E0D808D93ED22D35032"
+      ],
+      "minVersionCode": 34
+    }
+  }
+}

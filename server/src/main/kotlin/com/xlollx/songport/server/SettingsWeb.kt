@@ -143,6 +143,8 @@ internal fun Web.settingsPage(r: Web.Req) {
     }
     // Artists and songs never added anywhere (BlocklistWeb.kt).
     body.append(blocklistCard())
+    // Web plugins: the plugin list, adding by address, consent, on/off (PluginsWeb.kt).
+    body.append(pluginsCard())
     if (env.may(Permissions.API)) {
         val n = Notify.channels(env).count { it.enabled }
         body.append("""<div class="card"><h3><a href="/settings/notifications">Notifications</a></h3><p class="muted">Telegram, ntfy, Gotify, Discord, Slack, Matrix, Pushover or Apprise, when a sync changes something, fails or waits for you. ${if (n == 0) "None set up." else "$n ${if (n == 1) "channel" else "channels"} on."}</p></div>""")

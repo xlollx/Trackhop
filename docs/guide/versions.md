@@ -128,7 +128,7 @@ Trackhop has an open connector interface: a separate app can hold the sign-in to
 answer Trackhop's requests for playlists and tracks. The store builds list the plugins installed on
 the phone in Settings › Plugins and offer their services in Accounts; they never name, link or
 download one. How the interface works, and the plugins known so far, are on the
-[connector plugins](../plugins) page.
+[connector plugins](../plugin-interface) page; the Trackhop plugin list is on the [plugins](../plugins) page.
 
 The reference plugin is **[Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest)**, by the
 same author: it gives the store builds the same web connectors the GitHub build carries inside. It is
@@ -141,8 +141,9 @@ APIs, they are against the services' terms, and they can stop working without no
   The diagnostic report in the app makes a report useful; see
   [Reporting a problem](reporting-a-problem).
 - **Bridge problems:** [Trackhop Bridge issues](https://github.com/xlollx/Trackhop-Bridge/issues/new/choose).
-- **Writing a plugin:** the [connector plugins](../plugins) page documents the interface; open an
-  issue to have yours listed there.
+- **Writing a plugin:** the [connector plugins](../plugin-interface) page documents the app interface,
+  and the [Trackhop plugin list](https://github.com/xlollx/trackhop-plugins) the web one; a plugin is
+  listed there through a pull request.
 - **Translations:** corrections to any of the twelve languages are welcome as issues or pull requests.
 
 [Back to the guide](./)
