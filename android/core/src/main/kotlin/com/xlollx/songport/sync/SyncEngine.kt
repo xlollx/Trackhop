@@ -819,6 +819,7 @@ class SyncEngine(
             newCache.remove(key); unsure.remove(key); checked.remove(key)
             presentLinks.remove(t.id); addingLinks.remove(t.id)
             liveSuspects.removeAll { it.source.id == t.id }; uncertain.removeAll { it.source.id == t.id }
+            relinked.removeAll { it.first.id == t.id }
         }
         /** [s] takes the target's [song]; false when another song of the source keeps it ([s] is then [contested]). */
         fun claim(s: Track, song: Track): Boolean {
