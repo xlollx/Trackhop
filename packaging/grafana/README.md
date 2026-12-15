@@ -79,7 +79,7 @@ scrape_configs:
 
 **Grafana** (10.4 or newer). *Dashboards › New › Import*, upload `dashboards/trackhop-dashboard.json`, choose your Prometheus data source. The two lists at the top (*Job*, *Sync*) fill themselves from Prometheus.
 
-**Trackhop.** The dashboard needs the Trackhop version in this folder's `docker-compose.yml`, or a newer one. An older one counts the runs from the last 200 it still has, so the bars and totals go wrong once that history is full, and for a sync whose last run is older than those 200 it gives a 0, which *Last result* and *Failing now* take for a failure.
+**Trackhop.** The dashboard needs the Trackhop version in this folder's `docker-compose.yml`, or a newer one. An older one counts the runs from the last 200 it still has, so the bars and totals go wrong once that history is full, and for a sync that never ran, or whose last run is older than those 200, it gives a 0, which *Last result* and *Failing now* take for a failure.
 
 ## With the Trackhop you already run
 

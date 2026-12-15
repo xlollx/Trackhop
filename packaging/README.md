@@ -503,8 +503,8 @@ has both of these. The counters since the server started (`Api.countRun`): befor
 went down as old runs were forgotten, and the bars and totals of the dashboard were wrong once the history was
 full. And the last-run series read from the run history once the store has forgotten the run (`Api.lastRuns`):
 before it, `trackhop_sync_last_ok`, `_last_added`, `_last_removed`, `_last_not_found` and `_source_tracks` read 0
-for a sync whose last run was older than those 200, and the dashboard's *Last result* and *Failing now* would show
-a failure that did not happen.
+for a sync that never ran and for one whose last run was older than those 200 (2.3.12 and before), and the
+dashboard's *Last result* and *Failing now* would show a failure that did not happen.
 
 **Changing the dashboard.** Import it into a scratch Grafana (*Dashboards › New › Import*), change it there,
 then export it as JSON for use in another instance (this writes `__inputs` back) and replace the file; keep the
