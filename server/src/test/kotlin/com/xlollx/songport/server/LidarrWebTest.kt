@@ -617,6 +617,8 @@ class LidarrWebTest {
         missing()
         val before = page("/tools/wanted").body()
         assertTrue(before, before.contains("""id="lidarr"""") && before.contains("Send to Lidarr"))
+        // While it is new, the card says so: the pill the services in preview have, and a line asking to check the result.
+        assertTrue(before, before.contains("""<h3>Send to Lidarr <span class="badge">preview</span></h3>""") && before.contains("This is new: please check the result in Lidarr and"))
         assertTrue(before.contains("""name="url"""") && before.contains("""type="password"""") && before.contains("""name="key""""))
         assertTrue(before.contains("""value="lidarr-test"""") && before.contains("""value="lidarr-preview"""") && before.contains("""value="lidarr-send""""))
         assertTrue("Send waits for the address and the key", Regex("""<button name="action" value="lidarr-send" disabled""").containsMatchIn(before))
@@ -767,5 +769,27 @@ class LidarrWebTest {
         for (k in listOf("dryRun", "research", "sync")) assertTrue(k, send.body!!.contains(k))
         val open = call("GET", "openapi.json", auth = false).text
         assertTrue(open.contains("/wanted/lidarr/send") && open.contains("/wanted/lidarr/test"))
+    }
+
+    /** It is new, so every place that offers it says "preview": the two API calls (in the description and in openapi.json) and the guides. */
+    @Test fun theNewFeatureIsMarkedAsAPreviewEverywhere() {
+        for (p in listOf("/wanted/lidarr/send", "/wanted/lidarr/test")) assertTrue(p, ApiDocs.CALLS.first { it.path == p }.summary.startsWith("Preview: "))
+        val open = call("GET", "openapi.json", auth = false).text
+        assertTrue(open.contains("Preview: send to Lidarr") && open.contains("Preview: test the connection to Lidarr"))
+        // The guides (found when the tests run from the repository, as ApiCallsTest does for the API guide).
+        fun guide(name: String) = listOf(File("../docs/guide/$name"), File("docs/guide/$name")).firstOrNull { it.isFile }?.readText()
+        guide("docker.md")?.let { docker ->
+            assertTrue(docker.contains("**Send to Lidarr (preview).** This is new: please check the result in Lidarr and"))
+            for (p in listOf("send", "test")) assertTrue(p, docker.lines().first { it.startsWith("| `POST /api/v1/wanted/lidarr/$p`") }.contains("| Preview: "))
+        }
+        guide("cli.md")?.let { cli ->
+            for (c in listOf("trackhop wanted lidarr-send", "send_missing_to_lidarr")) {
+                val row = cli.lines().first { it.startsWith("| `$c") }
+                assertTrue(row, row.contains("(preview)") && row.contains("This is new: please check the result in Lidarr and"))
+            }
+        }
+        guide("missing-on-my-server.md")?.let { page ->
+            assertTrue(page.contains("## Send the missing songs to your own Lidarr (preview)\n\nThis is new: please check the result in Lidarr and"))
+        }
     }
 }

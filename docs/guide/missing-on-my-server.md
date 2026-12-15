@@ -76,7 +76,9 @@ renamed), and only when their content changed.
   replaces the app's previous one, so a song you got leaves the list. If the server can't be reached, the sync
   is not affected: the log has one line.
 
-## Send the missing songs to your own Lidarr
+## Send the missing songs to your own Lidarr (preview)
+
+This is new: please check the result in Lidarr and [report any problem](https://github.com/xlollx/Trackhop/issues/new/choose).
 
 On [Desktop](desktop) and [Docker](docker) (never in the app), **Tools › Missing on my server › Send to
 Lidarr** can tell your own [Lidarr](https://lidarr.audio/) to look for the missing songs, without taking
@@ -91,7 +93,7 @@ and API key, then press **Save and test the connection**.
   and changes nothing (Lidarr is not asked). **Send** does it and says what was monitored and searched,
   what was monitored already, and what was not found or failed. A song already sent is not sent again
   (tick **Search again** to send it again).
-- **Trackhop downloads nothing.** Lidarr does, with the indexers and download clients you set up there.
+- **Lidarr does the rest.** Trackhop only passes the request on to your own Lidarr; what it does next is set up in Lidarr.
 - **Singles.** Lidarr's default *Standard* metadata profile leaves out Singles and EPs, so a song whose
   single Lidarr does not have is sent as its album. To get the single itself, choose a metadata profile
   that allows them. The quality profile, the metadata profile and the root folder are optional: left

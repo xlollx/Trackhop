@@ -146,9 +146,10 @@ object Cli {
                 "--sync and --service narrow it (a sync's name or id; a source or target service), --since 7d, 24h or 2026-11-01 only the newer ones.\n" +
                 "--everywhere lists the tracks not found by all your syncs, on any service; --missing-on SERVICE only those missing there (spotify, tidal…).\n" +
                 "--save-as NAME saves the list as a new File playlist instead of printing it, to sync it on to any other service.\n" +
-                "lidarr-send tells your own Lidarr (set up on the page, Tools > Missing on my server > Send to Lidarr, or with \"settings set lidarrUrl ...\" and\n" +
-                "lidarrApiKey) to look for the single or album that holds each missing song, and nothing else: --dry-run only lists what would be sent (nothing\n" +
-                "changes, Lidarr is not called), --research searches again the albums already monitored and the songs sent before, --sync narrows it to one sync.\n" +
+                "lidarr-send (a preview: it is new, please check the result in Lidarr and report any problem) tells your own Lidarr (set up on the page,\n" +
+                "Tools > Missing on my server > Send to Lidarr, or with \"settings set lidarrUrl ...\" and lidarrApiKey) to look for the single or album that\n" +
+                "holds each missing song, and nothing else: --dry-run only lists what would be sent (nothing changes, Lidarr is not called), --research\n" +
+                "searches again the albums already monitored and the songs sent before, --sync narrows it to one sync.\n" +
                 "A run asks MusicBrainz for about 45 seconds at most: what is left says so, and the same command again goes on.",
             subs = listOf("lidarr-send")),
         Cmd("export", "Services and playlists", listOf("export <service> <playlist> [<file>] [--format csv|m3u|xspf|jspf|wpl|zpl|txt|json|opml]"), "a playlist as a file (to stdout without <file>)"),

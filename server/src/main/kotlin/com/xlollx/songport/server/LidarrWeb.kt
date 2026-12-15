@@ -276,13 +276,18 @@ internal fun Web.apiLidarr(ex: HttpExchange, method: String, rest: List<String>,
 
 // ------------------------------------------------------------------ the page
 
-/** The "Send to Lidarr" card of Tools › Missing on my server: the settings, and Preview and Send for what the page lists. */
+/**
+ * The "Send to Lidarr" card of Tools › Missing on my server: the settings, and Preview and Send for what the page lists.
+ * It carries a "preview" badge (the same `.badge` pill the services in preview have) and a note while the feature is new; the
+ * docs, the API's summaries, the CLI help and the MCP tool say "preview" too. The card's Preview button is the dry run, a different thing.
+ */
 internal fun Web.lidarrCard(sync: String): String {
     if (!env.may(Permissions.API)) return ""
     val c = LidarrSettings.read(env)
     return buildString {
-        append("""<div class="card" id="lidarr"><h3>Send to Lidarr</h3>""")
-        append("""<p class="muted">Tell your own Lidarr to look for the albums (or singles) that hold the songs missing on your server, and nothing else: never an artist's whole discography. Each song is looked up on MusicBrainz, its single if it has one, else its album. An artist Lidarr does not have is added with none of its albums; an artist it has is left exactly as it is, and only that album is monitored and searched, once. Trackhop downloads nothing: Lidarr does, with the indexers and download clients you set up there. Off until you fill this in.</p>""")
+        append("""<div class="card" id="lidarr"><h3>Send to Lidarr <span class="badge">preview</span></h3>""")
+        append("""<p>This is new: please check the result in Lidarr and <a href="https://github.com/xlollx/Trackhop/issues/new/choose" target="_blank" rel="noopener noreferrer">report any problem</a>.</p>""")
+        append("""<p class="muted">Tell your own Lidarr to look for the albums (or singles) that hold the songs missing on your server, and nothing else: never an artist's whole discography. Each song is looked up on MusicBrainz, its single if it has one, else its album. An artist Lidarr does not have is added with none of its albums; an artist it has is left exactly as it is, and only that album is monitored and searched, once. Trackhop only passes the request on to your own Lidarr: what it does next is set up in Lidarr. Off until you fill this in.</p>""")
         append("""<form method="post" action="/tools/wanted">""")
         append("""<label>Lidarr address</label><input type="text" name="url" value="${h(c.url)}" placeholder="http://lidarr:8686" autocomplete="off">""")
         append("""<label>API key</label><input type="password" name="key" autocomplete="new-password" placeholder="${if (c.apiKey.isNotEmpty()) "Saved: leave empty to keep it" else "Lidarr › Settings › General › API Key"}">""")

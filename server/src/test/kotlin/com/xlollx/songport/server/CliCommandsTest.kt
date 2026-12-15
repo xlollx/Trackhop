@@ -309,6 +309,7 @@ class CliCommandsTest {
         }
         // It is listed with the command, and the new switch is known.
         assertTrue(cli("help", "wanted").out.contains("wanted lidarr-send [--dry-run] [--research] [--sync S]"))
+        assertTrue("the help says it is a preview", cli("help", "wanted").out.contains("lidarr-send (a preview: it is new, please check the result in Lidarr"))
         assertTrue("--research" in Cli.OPTIONS)
         // A preview needs no Lidarr and changes nothing.
         val dry = cli("wanted", "lidarr-send", "--dry-run")
@@ -477,6 +478,10 @@ class CliCommandsTest {
         // Sending to Lidarr changes the user's Lidarr (it adds and monitors, never deletes): not read-only, not destructive.
         assertEquals("false", hint("send_missing_to_lidarr", "readOnlyHint"))
         assertEquals("false", hint("send_missing_to_lidarr", "destructiveHint"))
+        // It is new: the tool's title and description say "preview", and tell the assistant to ask the user to check the result.
+        val sendTool = tools.first { it["name"]!!.jsonPrimitive.content == "send_missing_to_lidarr" }
+        assertTrue(sendTool["title"]!!.jsonPrimitive.content.endsWith("(preview)"))
+        assertTrue(sendTool["description"]!!.jsonPrimitive.content.startsWith("Preview, new: tell the user to check the result in Lidarr"))
         // And they run the commands.
         val api = Cli.connect(null, null) { data }
         fun call(tool: String, args: String): Pair<Boolean, String> = Mcp.run(api, Mcp.callFor(tool, Json.parseToJsonElement(args).jsonObject))
