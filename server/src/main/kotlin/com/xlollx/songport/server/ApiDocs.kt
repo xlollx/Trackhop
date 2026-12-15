@@ -22,6 +22,8 @@ internal object ApiDocs {
         Call("GET", "/status", "General", "Version, how many syncs, which are running, the last run."),
         Call("GET", "/metrics", "General", "The syncs as Prometheus metrics (text)."),
         Call("GET", "/stats", "General", "Your numbers: tracks moved, time saved, busiest route, top artists."),
+        Call("GET", "/statistics", "General", "Tools › Statistics' numbers, from the run history this server keeps (up to a year): each day's runs (each week's beyond 92 days) that ended well, failed or were skipped (nothing to do), the tracks added and removed, and notFound of sourceTracks (notFoundRate) as of that day's end, from each sync's latest run that read its source; each sync's numbers, the syncs that fail most (failing), the last backup (backup) and how much is kept (kept). The numbers of a run are those of /metrics. days=30 (1 to 366), sync=<id>.", listOf("days", "sync")),
+        Call("GET", "/statistics/runs", "General", "The run history itself, newest first: one line per run (skipped runs of a sync in a row on one day share a line, runs) with id, sync, name, started, ended, ok, added, removed, notFound, toReview, sourceTracks, skipped, error, network. sync=<id>, since=7d (or a date, or epoch ms), limit=100 (up to 1000), offset.", listOf("sync", "since", "limit", "offset")),
         Call("GET", "/tasks", "General", "The background tasks (backups, duplicates, lyrics), running or ended in the last hour."),
         Call("GET", "/tasks/{task}", "General", "One background task: its progress, whether it is done, its error."),
         Call("GET", "/log", "General", "The server's last log lines (admin only).", listOf("lines")),

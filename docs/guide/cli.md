@@ -197,6 +197,7 @@ shows); a `<playlist>` its name or id.
 |---|---|
 | `trackhop status` | Version, syncs, what is running. |
 | `trackhop stats` | Your numbers: tracks moved, time saved, busiest route, top artists. |
+| `trackhop statistics` | Your syncs over time, as Tools › Statistics: runs that ended well or failed, tracks added and removed, the share not found now, the syncs that fail most, each sync, the last backup. `--days N` (30 unless said, up to 366), `--sync S`. `trackhop statistics runs [<sync>]` lists the run history itself (`--since 7d`, `--limit N`, `--offset N`). |
 | `trackhop settings`, `settings set <key> <value>` | The settings: `theme` (`system`, `light`, `dark`), `backupSchedule` (`manual`, `daily`, `weekly`), `backupFolder`, `wantedFolder`, `wantedFolderFormats` (`csv,simple_csv,m3u,text,json,lidarr`), `wantedFolderPerSync`, `updatesCheck`. |
 | `trackhop tasks`, `trackhop task <id>` | The background tasks (backups, duplicates) and one of them. |
 | `trackhop log` | The server's last log lines (`--lines N`); the admin's only on a shared server. |
@@ -253,6 +254,7 @@ tools allow:
 | Tool | What it does |
 |---|---|
 | `status`, `get_stats` | Version, syncs, what is running; your numbers |
+| `get_sync_statistics` | Your syncs over time: runs that ended well or failed, tracks added and removed, the share not found, the syncs that fail most, the last backup ("which of my syncs failed most this month?") |
 | `list_syncs`, `get_sync` | The syncs, their schedule, labels and tags, and their last results; `list_syncs` can list only those with a tag, a label or a star |
 | `run_sync`, `run_all_syncs`, `run_syncs_by_tag` | Run one, all those turned on, or a group: "sync the playlists tagged gym" (by tag, label or star; optionally waiting for the result). `run_sync` can confirm the removals a run held back (`confirm_removals`) |
 | `create_sync`, `edit_sync`, `move_sync` | Make a sync, change it (name, timing, removals, colour, label, tags, star, two-way), move it in the list |

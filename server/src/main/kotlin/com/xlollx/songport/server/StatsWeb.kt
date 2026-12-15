@@ -32,5 +32,6 @@ internal fun Web.statsPage(r: Web.Req) {
         s.topArtists.forEach { body.append("<li>${h(it.name)} <span class=\"muted\">${it.tracks} tracks</span></li>") }
         body.append("</ol></div>")
     }
+    body.append("""<p class="muted"><a href="/tools/statistics">${h(env.text("web_stats_title"))} ›</a> ${h(env.text("web_stats_tool_line"))}</p>""")
     send(r.ex, 200, page("Your numbers", body.toString()))
 }

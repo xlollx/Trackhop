@@ -313,14 +313,15 @@ object Api {
         gauge("trackhop_syncs_enabled", "Syncs enabled", jobs.count { it.enabled })
         gauge("trackhop_syncs_running", "Syncs running now", running.size)
         gauge("trackhop_backup_last_run_timestamp_seconds", "Last full backup", Backups.lastRun(env) / 1000)
+        // A run's numbers as the run history keeps them (RunNumbers): Tools › Statistics says the same.
         val series = listOf(
-            Triple("trackhop_sync_last_run_timestamp_seconds", "When the sync last ran") { j: SyncJob, _: SyncReport? -> j.lastRunEpoch / 1000 },
-            Triple("trackhop_sync_last_ok", "1 if the last run succeeded") { _: SyncJob, r: SyncReport? -> if (r?.ok == true) 1 else 0 },
-            Triple("trackhop_sync_last_added", "Tracks added by the last run") { _: SyncJob, r: SyncReport? -> r?.added ?: 0 },
-            Triple("trackhop_sync_last_removed", "Tracks removed by the last run") { _: SyncJob, r: SyncReport? -> r?.removed ?: 0 },
-            Triple("trackhop_sync_last_not_found", "Tracks not found by the last run") { _: SyncJob, r: SyncReport? -> r?.unmatched?.size ?: 0 },
-            Triple("trackhop_sync_source_tracks", "Tracks in the source at the last run") { _: SyncJob, r: SyncReport? -> r?.sourceCount ?: 0 },
-            Triple("trackhop_sync_running", "1 while the sync runs") { j: SyncJob, _: SyncReport? -> if (j.id in running) 1 else 0 },
+            Triple("trackhop_sync_last_run_timestamp_seconds", "When the sync last ran") { j: SyncJob, _: RunNumbers -> j.lastRunEpoch / 1000 },
+            Triple("trackhop_sync_last_ok", "1 if the last run succeeded") { _: SyncJob, n: RunNumbers -> if (n.ok) 1 else 0 },
+            Triple("trackhop_sync_last_added", "Tracks added by the last run") { _: SyncJob, n: RunNumbers -> n.added },
+            Triple("trackhop_sync_last_removed", "Tracks removed by the last run") { _: SyncJob, n: RunNumbers -> n.removed },
+            Triple("trackhop_sync_last_not_found", "Tracks not found by the last run") { _: SyncJob, n: RunNumbers -> n.notFound },
+            Triple("trackhop_sync_source_tracks", "Tracks in the source at the last run") { _: SyncJob, n: RunNumbers -> n.sourceTracks },
+            Triple("trackhop_sync_running", "1 while the sync runs") { j: SyncJob, _: RunNumbers -> if (j.id in running) 1 else 0 },
         )
         val totals = listOf(
             Triple("trackhop_sync_runs_failed_total", "Runs that failed since the server started") { id: String -> counts(env, id).failed.sum() },
@@ -334,8 +335,8 @@ object Api {
         for ((name, help, value) in series) {
             append("# HELP $name $help\n# TYPE $name gauge\n")
             for (j in jobs) {
-                val r = j.lastReportId?.let { env.store.report(it) }
-                append("$name{id=\"${esc(j.id)}\",name=\"${esc(j.name)}\"} ${value(j, r)}\n")
+                val n = RunNumbers.of(j.lastReportId?.let { env.store.report(it) })
+                append("$name{id=\"${esc(j.id)}\",name=\"${esc(j.name)}\"} ${value(j, n)}\n")
             }
         }
     }
@@ -445,6 +446,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
     if (apiMore(ex, method, rest, query, ::json, ::error)) return
     if (apiPlex(ex, method, rest, query, ::json, ::error)) return
     if (apiWanted(ex, method, rest, query, ::json, ::error)) return
+    // The run history behind Tools › Statistics (StatisticsWeb.kt).
+    if (apiStatistics(method, rest, query, ::json, ::error)) return
     // The app's logs sent to this server (DeviceLogsWeb.kt).
     if (apiDeviceLogs(ex, method, rest, query, ::json, ::error)) return
     if (apiConcerts(method, rest, query, ::json, ::error)) return
