@@ -1207,7 +1207,7 @@ the dashboard already in place:
 
 ```sh
 git clone --depth 1 https://github.com/xlollx/Trackhop && cd Trackhop/packaging/grafana
-cp .env.example .env     # write two passwords in it: Trackhop's page and Grafana's admin user
+cp .env.example .env     # write two passwords in it (Trackhop's page, Grafana's admin user) and set TZ
 docker compose up -d     # Trackhop alone, for now
 ```
 

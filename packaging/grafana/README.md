@@ -19,7 +19,7 @@ You need Docker with Compose, and about 2 GB of disk for the images (Grafana is 
    cd Trackhop/packaging/grafana
    ```
 
-2. Copy `.env.example` to `.env` and write two passwords in it: one for Trackhop's page, one for Grafana's `admin` user.
+2. Copy `.env.example` to `.env` and write two passwords in it: one for Trackhop's page, one for Grafana's `admin` user. Scheduled syncs run at the time of your time zone: remove the `#` of `TZ` in the file and set it (the default is UTC).
 
    ```sh
    cp .env.example .env
@@ -96,7 +96,7 @@ This Compose file starts its own Trackhop (port 8080, the container name `trackh
      grafana-data:
    ```
 
-3. In the same file, put the version you run in the `image:` line of `trackhop` (the one there may be older than yours). `TRACKHOP_PASSWORD` in `.env` is the password of the page: use your old one to keep it.
+3. In the same file, put the version you run in the `image:` line of `trackhop` (the one there may be older than yours). In `.env`, `TRACKHOP_PASSWORD` is the password of the page (use your old one to keep it); remove the `#` of `TZ` and `TRACKHOP_URL` and set them as in your old `docker run` command (`-e TZ=…`, `-e SONGPORT_URL=…`), or your scheduled syncs would run in UTC.
 4. Follow steps 2 to 5 above. Your syncs are there as they were; for the token, see the note in step 3.
 
 **In your own Compose file.** Copy the `prometheus` and `grafana` services, the volumes `prometheus-data` and `grafana-data`, and the folders `prometheus/`, `provisioning/`, `dashboards/` and `secrets/` next to your compose file; remove the two `profiles` lines to start them with Trackhop. Prometheus finds Trackhop by its service name: if yours is not `trackhop`, change the target in `prometheus/prometheus.yml` and the `depends_on` of `prometheus`.
