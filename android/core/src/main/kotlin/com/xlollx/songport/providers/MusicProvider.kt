@@ -391,6 +391,23 @@ interface MusicProvider {
      */
     suspend fun track(ctx: Env, trackId: String): Track? = null
 
+    /**
+     * Liked songs as the service counted them when [tracks] last listed them ([LIKED_ID]) in this
+     * process: the total it gives, and the entries of that listing the connector could not read
+     * ([LikedCount]). Null where it gives no total, or they were not listed yet. A two-way sync takes
+     * a song gone from that list for an unlike only when the songs listed and the skipped entries make
+     * the total: a shorter listing left a page out (see SyncEngine).
+     */
+    suspend fun likedCount(ctx: Env): LikedCount? = null
+
+    /**
+     * What the service says now of the song [trackId], asked by its own single-track lookup ([Offer]);
+     * null where it has none. Throws when it could not be asked (the network, a limit): nothing follows
+     * from that. A song gone from Liked songs is taken for an unlike only when the service still offers
+     * it: one it no longer offers may simply have left the list (see SyncEngine).
+     */
+    suspend fun offer(ctx: Env, trackId: String): Offer? = null
+
     /** Nome (e conteggio) di una playlist di cui si conosce solo l'id, es. da un link incollato. */
     suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = Playlist(playlistId, playlistId)
 
@@ -661,4 +678,25 @@ object Providers {
     fun services(): List<MusicProvider> = cached.filter { it.slot.isEmpty() }
     /** Tutte le istanze (account) di un servizio. */
     fun accountsOf(serviceId: String): List<MusicProvider> = cached.filter { it.serviceId == serviceId }
+}
+
+/**
+ * Liked songs as a service counted them ([MusicProvider.likedCount]): [total], the songs it counts;
+ * [skipped], the entries its listing gave that the connector could not read (no id or no title, a
+ * track the service no longer sends), each with its id where it had one and whatever name came with
+ * it. Those are liked all the same: never taken for unlikes.
+ */
+data class LikedCount(val total: Int, val skipped: List<Track> = emptyList()) {
+    /** The [listed] songs and the skipped entries make the total: no page was left out. */
+    fun whole(listed: Int): Boolean = listed + skipped.size >= total
+}
+
+/** A song as a service's own lookup finds it ([MusicProvider.offer]). */
+enum class Offer {
+    /** There, and it plays: gone from Liked songs, it was unliked. */
+    PLAYABLE,
+    /** Not found, withdrawn, or blocked in the account's country: gone from Liked songs, it is no unlike. */
+    UNAVAILABLE,
+    /** There, but the service does not say whether it plays. */
+    UNKNOWN,
 }

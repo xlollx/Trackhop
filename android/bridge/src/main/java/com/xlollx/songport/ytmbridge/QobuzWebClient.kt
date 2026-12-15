@@ -117,19 +117,29 @@ class QobuzWebClient(private val host: WebHost) {
     }
 
     /** Every item of a paged listing ({limit, offset, total, items}), the listing found by [section] in each answer. */
-    private fun all(path: String, params: Map<String, String>, section: (JsonElement) -> JsonElement?, first: JsonElement? = null): List<JsonElement> {
+    private fun all(path: String, params: Map<String, String>, section: (JsonElement) -> JsonElement?, first: JsonElement? = null): List<JsonElement> =
+        counted(path, params, section, first).first
+
+    /**
+     * [all], with the total the last page gave (null when none did). Each page starts where the items
+     * read so far end, whatever it held: a short page does not end the listing while the total says
+     * more; an empty one does, as does a page with no total (then only the first is read).
+     */
+    private fun counted(path: String, params: Map<String, String>, section: (JsonElement) -> JsonElement?, first: JsonElement? = null): Pair<List<JsonElement>, Int?> {
         val out = ArrayList<JsonElement>()
         var page = first ?: get(path, params + mapOf("offset" to "0", "limit" to "$PAGE"))
         var n = 0
+        var said: Int? = null
         while (true) {
             val s = section(page)
             val items = s["items"].arr
             out += items
+            said = s["total"].num?.toInt() ?: said
             val total = s["total"].num?.toInt() ?: out.size
             if (items.isEmpty() || out.size >= total || ++n >= MAX_PAGES) break
             page = get(path, params + mapOf("offset" to "${out.size}", "limit" to "$PAGE"))
         }
-        return out
+        return out to said
     }
 
     // ---- reading
@@ -176,8 +186,23 @@ class QobuzWebClient(private val host: WebHost) {
         return out
     }
 
-    fun liked(): List<TrackDto> =
-        all("favorite/getUserFavorites", mapOf("type" to "tracks"), { it["tracks"] }).mapNotNull { parseTrack(it) }
+    fun liked(): List<TrackDto> = favourites().tracks
+
+    /**
+     * The favourite tracks, Trackhop's liked songs, with what Qobuz counts ([Favourites.total],
+     * `tracks.total`) and the entries it gave that cannot be read ([Favourites.skipped]): no id or no
+     * title. A whole listing is the tracks and the skipped entries together.
+     */
+    fun favourites(): Favourites {
+        val (items, total) = counted("favorite/getUserFavorites", mapOf("type" to "tracks"), { it["tracks"] })
+        val tracks = ArrayList<TrackDto>()
+        val skipped = ArrayList<TrackDto>()
+        for (item in items) parseTrack(item)?.let { tracks += it } ?: run { skipped += unreadable(item) }
+        return Favourites(tracks, total, skipped)
+    }
+
+    /** See [favourites]. */
+    class Favourites(val tracks: List<TrackDto>, val total: Int?, val skipped: List<TrackDto>)
 
     /**
      * The catalogue's tracks: by ISRC first when there is one (the search takes the code as its text;
@@ -373,6 +398,13 @@ class QobuzWebClient(private val host: WebHost) {
                 isrc = j["isrc"].str?.trim()?.takeIf { it.isNotEmpty() },
             )
         }
+
+        /** An entry [parseTrack] cannot read (no id or no title), with what it has: to be named, never synced. */
+        fun unreadable(j: JsonElement?): TrackDto = TrackDto(
+            id = j["id"].str?.trim().orEmpty(), title = j["title"].str?.trim().orEmpty(),
+            artists = listOfNotNull((j["performer"]["name"].str ?: j["album"]["artist"]["name"].str)?.trim()?.takeIf { it.isNotEmpty() }),
+            album = j["album"]["title"].str?.trim().orEmpty(),
+        )
 
         fun parseSearch(j: JsonElement?): List<TrackDto> = j["tracks"]["items"].arr.mapNotNull { parseTrack(it) }
 

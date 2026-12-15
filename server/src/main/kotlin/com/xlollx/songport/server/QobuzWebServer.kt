@@ -8,6 +8,7 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.AuthMode
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.platform.KeyValues
+import com.xlollx.songport.providers.LikedCount
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.ytmbridge.BridgeException
@@ -83,8 +84,27 @@ class QobuzWebServerProvider(override val slot: String = "") : CookieConnector {
     override suspend fun playlists(ctx: Env): List<Playlist> =
         io(ctx) { c -> c.playlists().map { Playlist(it.id, it.name, it.count, ownedByMe = it.owned, description = it.description, imageUrl = it.image) } }.logged(ctx, this, "playlists")
 
-    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> =
-        io(ctx) { c -> (if (playlistId == MusicProvider.LIKED_ID) c.liked() else c.tracks(playlistId)).map { toTrack(it) } }
+    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = io(ctx) { c ->
+        if (playlistId != MusicProvider.LIKED_ID) return@io c.tracks(playlistId).map { toTrack(it) }
+        val f = c.favourites()
+        val skipped = f.skipped.map { toTrack(it) }
+        likedRead = f.total?.let { LikedCount(it, skipped) }
+        if (skipped.isNotEmpty()) ctx.log(id, "Liked songs: ${skipped.size} ${if (skipped.size == 1) "favourite" else "favourites"} not readable on Qobuz " +
+            "(no id or no title), left out: " + skipped.take(10).joinToString("; ") { unreadableName(it) } + if (skipped.size > 10) "; …" else "")
+        f.tracks.map { toTrack(it) }
+    }
+
+    /** A favourite [QobuzWebClient.parseTrack] could not read, named with what it came with. */
+    private fun unreadableName(t: Track): String {
+        if (t.title.isNotBlank()) return "$t (no id)"
+        val known = listOfNotNull(t.artists.firstOrNull()?.let { "by $it" }, t.album.takeIf { it.isNotBlank() }?.let { "from $it" }, t.id.takeIf { it.isNotBlank() }?.let { "id $it" })
+        return if (known.isEmpty()) "an entry with nothing to name it" else "an entry without a title " + known.joinToString(", ")
+    }
+
+    /** What the last listing of the favourites counted ([tracks]); null before one, or when Qobuz gave no total. */
+    @Volatile private var likedRead: LikedCount? = null
+
+    override suspend fun likedCount(ctx: Env): LikedCount? = likedRead
 
     /** Reads only until the tracks turn up, from the end of the playlist where a sync adds them. */
     override suspend fun findEntries(ctx: Env, playlistId: String, tracks: List<Track>, seen: (List<Track>) -> Unit): List<Track> {
