@@ -26,6 +26,9 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.filled.Add
@@ -197,6 +200,7 @@ import androidx.compose.material.icons.outlined.Delete
 import com.xlollx.songport.R
 import com.xlollx.songport.data.StoreData
 import androidx.compose.material.icons.filled.Favorite
+import com.xlollx.songport.sync.ScheduleOffer
 import com.xlollx.songport.sync.SupportPrompt
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.BuildConfig
@@ -426,9 +430,12 @@ fun SyncsScreen(
         val check = scope.launch { FreshnessChecks.refresh(ctx.env, toCheck) }
         onPauseOrDispose { check.cancel() }
     }
-    val support = SupportPrompt.pending(Store.get(ctx))
+    // After a sync's first good run by hand: "Keep it up to date on its own?" (ScheduleOffer). One card of this kind at a
+    // time, so the contribution cards wait until it is answered: the first of them is armed in the store and comes right after.
+    val offer = ScheduleOffer.open(data)
+    val support = if (offer != null) null else SupportPrompt.pending(Store.get(ctx))
     // One open in ten: a small card that goes away by itself at the next open.
-    val nudge = support == null && data.settings.appOpens > 0 && SupportPrompt.nudge(Store.get(ctx))
+    val nudge = offer == null && support == null && data.settings.appOpens > 0 && SupportPrompt.nudge(Store.get(ctx))
     // Also with fewer syncs while the crowded-schedule card's "Show them" is on: its bar turns it off.
     // The search works from one sync on; the chips from FIND_MIN_SYNCS (or while "Show them" is on).
     val finder = data.syncs.isNotEmpty() || filter.ids.isNotEmpty()
@@ -483,7 +490,7 @@ fun SyncsScreen(
     // crowded-schedule card when there are any. With the filter cleared, its line is not there.
     // The collections' cards come before the syncs', with the whole list only (a search is among the syncs).
     val collectionCards = if (effective.isActive) emptyList() else collections
-    val firstCardUnfiltered = (if (runAllRow) 2 else 1) + (if (support != null || nudge) 1 else 0) + collectionCards.size
+    val firstCardUnfiltered = (if (runAllRow) 2 else 1) + (if (offer != null || support != null || nudge) 1 else 0) + collectionCards.size
     var pillHeight by remember { mutableIntStateOf(0) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     // Pinned once the list has scrolled past its place: the cards are then passing beneath it.
@@ -643,7 +650,8 @@ fun SyncsScreen(
             // With a filter on: how many cards are shown, and a way to clear it all. Under the row, with the list.
             if (filterLine) item(key = "filterline", span = wholeRow) { SyncFinderSummary(listedCount, shown.size) { filter = SyncFilter() } }
             // Una volta sola, dopo la prima sync grande: il momento in cui si vede quanto tempo ha fatto risparmiare.
-            if (support != null) item(key = "support", span = wholeRow) { SupportCard(support) }
+            if (offer != null) item(key = "schedule-offer", span = wholeRow) { ScheduleOfferCard(offer, onMessage) }
+            else if (support != null) item(key = "support", span = wholeRow) { SupportCard(support) }
             else if (nudge) item(key = "nudge", span = wholeRow) { CoffeeCard() }
             // Many syncs reaching one service at once (issue #56): said once, until the group changes.
             crowd?.let { c ->
@@ -3646,6 +3654,51 @@ private fun SpreadDialog(jobs: List<com.xlollx.songport.model.SyncJob>, crowd: c
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/**
+ * "Keep it up to date on its own?", under a sync's first good run by hand (sync/ScheduleOffer): one tap
+ * on Every day or Every week schedules it, "No thanks" closes it for good. A card in the list, not a
+ * dialog: nothing waits on it and the rest of the screen works as it did.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun ScheduleOfferCard(job: SyncJob, onMessage: (String) -> Unit) {
+    val ctx = LocalContext.current
+    val store = remember { Store.get(ctx) }
+    val weekday = java.time.LocalDate.now().dayOfWeek.value
+    // What each choice makes of the sync, worked out by the very change a tap makes: its timing in words, for the confirmation.
+    val daily = timingLabel(remember(job) { ScheduleOffer.accepted(StoreData(jobs = listOf(job)), job.id, ScheduleOffer.DAILY, weekday).jobs.first() })
+    val weekly = timingLabel(remember(job, weekday) { ScheduleOffer.accepted(StoreData(jobs = listOf(job)), job.id, ScheduleOffer.WEEKLY, weekday).jobs.first() })
+    fun accept(every: Int, timing: String) {
+        val outcome = ManyChange.apply(ctx) { ScheduleOffer.accepted(it, job.id, every, weekday) }
+        onMessage(ManyChange.problem(ctx, outcome) ?: ctx.getString(R.string.schedule_offer_done, timing))
+    }
+    // A neutral card, the choices as filled buttons: a tonal button would be the card's own colour on a tinted one.
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Schedule, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(8.dp))
+                // Read out when it appears, without taking the focus.
+                Text(
+                    stringResource(R.string.schedule_offer_title), style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
+                )
+            }
+            Text(
+                stringResource(R.string.schedule_offer_body, job.name.ifBlank { job.source.playlistName }),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = { store.update { ScheduleOffer.answered(it, job.id) } }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.schedule_offer_no))
+                }
+                Button(onClick = { accept(ScheduleOffer.DAILY, daily) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.alerts_daily)) }
+                Button(onClick = { accept(ScheduleOffer.WEEKLY, weekly) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.alerts_weekly)) }
+            }
+        }
+    }
 }
 
 @Composable

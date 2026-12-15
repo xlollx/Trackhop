@@ -4147,4 +4147,8 @@
     <plurals name="group_not_found_count">
         <item quantity="other">%1$d 曲が見つかりません</item>
     </plurals>
+    <string name="schedule_offer_title">自動で最新の状態に保ちますか？</string>
+    <string name="schedule_offer_body">Trackhop は同期「%1$s」をバックグラウンドで再実行できます。アプリを開かなくても新しい曲が反映されます。変更や停止はいつでもできます。</string>
+    <string name="schedule_offer_no">しない</string>
+    <string name="schedule_offer_done">スケジュールを設定しました：%1$s</string>
 </resources>

@@ -4147,4 +4147,8 @@
     <plurals name="group_not_found_count">
         <item quantity="other">%1$d 首未找到</item>
     </plurals>
+    <string name="schedule_offer_title">让它自动保持更新吗？</string>
+    <string name="schedule_offer_body">Trackhop 可以在后台再次运行同步“%1$s”，这样新歌无需打开应用就会跟上。你可以随时更改或停止。</string>
+    <string name="schedule_offer_no">不用了</string>
+    <string name="schedule_offer_done">已设置计划：%1$s</string>
 </resources>

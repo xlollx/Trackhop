@@ -4285,4 +4285,8 @@
         <item quantity="one">%1$d introuvable</item>
         <item quantity="other">%1$d introuvables</item>
     </plurals>
+    <string name="schedule_offer_title">La garder à jour automatiquement ?</string>
+    <string name="schedule_offer_body">Trackhop peut relancer la sync « %1$s » en arrière-plan : les nouveaux titres suivent sans que tu aies à ouvrir l\'app. Tu peux la modifier ou l\'arrêter quand tu veux.</string>
+    <string name="schedule_offer_no">Non merci</string>
+    <string name="schedule_offer_done">Planification définie : %1$s</string>
 </resources>

@@ -4274,4 +4274,8 @@
         <item quantity="one">%1$d bulunamadı</item>
         <item quantity="other">%1$d bulunamadı</item>
     </plurals>
+    <string name="schedule_offer_title">Otomatik olarak güncel tutulsun mu?</string>
+    <string name="schedule_offer_body">Trackhop, “%1$s” senkronizasyonunu arka planda yeniden çalıştırabilir; böylece yeni şarkılar sen uygulamayı açmadan gelir. Bunu istediğin zaman değiştirebilir veya durdurabilirsin.</string>
+    <string name="schedule_offer_no">Hayır, teşekkürler</string>
+    <string name="schedule_offer_done">Zamanlama ayarlandı: %1$s</string>
 </resources>
