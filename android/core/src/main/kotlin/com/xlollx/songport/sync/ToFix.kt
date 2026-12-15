@@ -156,8 +156,12 @@ object ToFix {
                 kept -> ReviewDecision(DecisionKind.KEEP, chosenId, now, Named.of(item.track), Named.of(chosen))
                 else -> ReviewDecision(DecisionKind.MATCH, chosenId, now, Named.of(item.track), Named.of(chosen))
             }
+            // A match chosen counts as used today: never the first saved one to go past the bound.
+            val (cache, used) = if (chosenId == null) (d.matchCache - keys) to (d.matchUsed - keys)
+                else FileStore.leastUsedOut(d.matchCache - keys + (item.key to chosenId), FileStore.markedUsed(d.matchUsed - keys, listOf(item.key), FileStore.day(now)))
             d.copy(
-                matchCache = if (chosenId == null) d.matchCache - keys else d.matchCache - keys + (item.key to chosenId),
+                matchCache = cache,
+                matchUsed = used,
                 missCache = d.missCache - keys,
                 ignoredTracks = if (chosenId == null) d.ignoredTracks - keys + item.key else d.ignoredTracks - keys,
                 reviewDecisions = ReviewDecisions.bounded(d.reviewDecisions - keys + (item.key to decision)),
