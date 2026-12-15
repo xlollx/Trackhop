@@ -1219,7 +1219,8 @@ backup. It reads the run history Trackhop keeps for this: `run-history.json` in 
 (each person's own on a shared server), a year at most, never sent anywhere. A run's numbers there
 are the metrics' own: `added`, `removed`, `notFound` and `sourceTracks` are what
 `trackhop_sync_last_added`, `_last_removed`, `_last_not_found` and `_source_tracks` give after it.
-The same numbers: `GET /api/v1/statistics`, `trackhop statistics`, or the MCP tool `get_sync_statistics`.
+After a run with nothing to do, or one that failed before reading its source, those last two read 0,
+while the page's "not found now" keeps each sync's latest run that did read it. The same numbers: `GET /api/v1/statistics`, `trackhop statistics`, or the MCP tool `get_sync_statistics`.
 
 **Playlists and tracks.** A Home Assistant button that adds the song playing in the kitchen to a
 playlist, or a script that collects the songs a radio played:
