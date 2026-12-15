@@ -24,6 +24,7 @@ import java.util.concurrent.TimeUnit
  * - GET playlist/get (extra=tracks): a playlist's tracks, each with its `playlist_track_id`;
  * - GET favorite/getUserFavorites (type=tracks): the favourite tracks, Trackhop's liked songs;
  * - GET catalog/search: tracks (and albums) for a text, an ISRC included;
+ * - GET track/get: one track by id ([offer]; seen in the open-source clients, not in that session);
  * - GET album/get (extra=track_ids): an album's tracks;
  * - POST playlist/create, addTracks, deleteTracks, update, delete; favorite/create, delete.
  * The POST bodies were not recorded: their fields are in [Form], in one place.
@@ -35,7 +36,7 @@ class QobuzWebClient(private val host: WebHost) {
 
     private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).withHook().build()
 
-    private fun token(): String = host.get(TOKEN) ?: throw BridgeException("not connected")
+    private fun token(): String = host.get(TOKEN) ?: throw Failed("not connected", 401)
 
     /** The app id the player was seen with; the one it had on 04/11/2026 until then. */
     private fun appId(): String = host.get(APP_ID)?.takeIf { it.isNotBlank() } ?: DEFAULT_APP_ID
@@ -57,6 +58,14 @@ class QobuzWebClient(private val host: WebHost) {
     private class SessionRefused : Exception(EXPIRED)
 
     /**
+     * A call Qobuz did not answer, in its words where it gave some (the message, as always), with
+     * [status]: the HTTP status, or the API's own `code` when a 200 says it failed; 401 for a session
+     * ended. A lookup tells a track not found by it ([offer]); a sync ends its lookups on a session
+     * ended, a limit (429) or Qobuz down (5xx).
+     */
+    class Failed(message: String, val status: Int) : BridgeException(message)
+
+    /**
      * [make]'s request, read. A refused session (401) is renewed once without the person
      * ([WebHost.renewSession]: the player's own session, read again in a hidden page) and the call
      * made again with the new one; refused again, or not renewed, it is [EXPIRED]: sign in again.
@@ -67,13 +76,13 @@ class QobuzWebClient(private val host: WebHost) {
         try {
             return read(make())
         } catch (e: SessionRefused) {
-            if (sent == null || !host.renewSession(sent)) throw BridgeException(EXPIRED)
+            if (sent == null || !host.renewSession(sent)) throw Failed(EXPIRED, 401)
         }
         return try {
             read(make()).also { BridgeNet.log("qobuz", "session refused (401); access renewed and the call made again: ok") }
         } catch (e: SessionRefused) {
             BridgeNet.log("qobuz", "session refused (401); access renewed and the call made again: refused again")
-            throw BridgeException(EXPIRED)
+            throw Failed(EXPIRED, 401)
         }
     }
 
@@ -81,7 +90,7 @@ class QobuzWebClient(private val host: WebHost) {
         pace()
         val (code, body, server) = http.newCall(req).execute().use { Triple(it.code, it.body?.string().orEmpty(), it.header("Server")) }
         if (code == 401) throw SessionRefused()
-        if (code == 429) throw BridgeException("Qobuz asks to slow down (429): try again in a few minutes")
+        if (code == 429) throw Failed("Qobuz asks to slow down (429): try again in a few minutes", 429)
         val j = runCatching { parseJson(body) }.getOrNull()
         // The API's own word for a refused session, whatever the HTTP status it came with.
         if (problemIn(j) == EXPIRED) throw SessionRefused()
@@ -90,9 +99,9 @@ class QobuzWebClient(private val host: WebHost) {
             val page = body.replace(Regex("<[^>]*>"), " ").replace(Regex("\\s+"), " ").trim().take(80)
             throw Refused("Qobuz HTTP 403 (" + listOfNotNull(server?.let { "server $it" }, page.takeIf { it.isNotEmpty() }).joinToString(": ").ifEmpty { "empty answer" } + ")")
         }
-        if (code !in 200..299) throw BridgeException(problemIn(j) ?: "Qobuz HTTP $code")
+        if (code !in 200..299) throw Failed(problemIn(j) ?: "Qobuz HTTP $code", code)
         if (j == null) throw BridgeException("Qobuz answered something that is not JSON")
-        problemIn(j)?.let { throw BridgeException(it) }
+        problemIn(j)?.let { throw Failed(it, j["code"].num?.toInt() ?: 0) }
         return j
     }
 
@@ -220,6 +229,29 @@ class QobuzWebClient(private val host: WebHost) {
     private fun searchTracks(query: String, max: Int): List<TrackDto> =
         parseSearch(get("catalog/search", mapOf("query" to query, "offset" to "0", "limit" to "$max"), signed = false)).take(max)
 
+    /**
+     * Qobuz's word now on the track [trackId], by its own lookup of one track (GET track/get, not
+     * signed: the session and the app id go along, as with every read here), for a sync that finds a
+     * favourite gone from the list: see [offerIn]. Not found ([GONE]: 404, or 410 and 451 should
+     * Qobuz ever say them) is [Offered.UNAVAILABLE]. Asked once: the site turning the call away (a 403
+     * that is not the API's, which a listing asks again after a wait, see [get]) fails at once, as
+     * Qobuz unavailable for now (503), and the sync looks the track up on its next run.
+     */
+    fun offer(trackId: String): Offered {
+        val j = try {
+            exchange { request("track/get", mapOf("track_id" to trackId)).get().build() }
+        } catch (e: Refused) {
+            throw Failed("${e.message}: Qobuz's site refused the lookup, the next sync looks again", 503)
+        } catch (e: Failed) {
+            if (e.status in GONE) return Offered.UNAVAILABLE
+            throw e
+        }
+        return offerIn(j) ?: throw BridgeException("Qobuz: no track in the answer for $trackId")
+    }
+
+    /** A track as Qobuz's lookup finds it ([offer]). */
+    enum class Offered { PLAYABLE, UNAVAILABLE, UNKNOWN }
+
     /** An album's tracks, with the album's title and artist where the tracks leave them out. */
     fun album(albumId: String): List<TrackDto> = parseAlbum(get("album/get", mapOf("album_id" to albumId, "extra" to "track_ids")))
 
@@ -305,6 +337,8 @@ class QobuzWebClient(private val host: WebHost) {
         private const val FIND_PAGE = 50
         private const val CHUNK = 50
         private const val MAX_PAGES = 100
+        /** The statuses of a track that is not there ([offer]). */
+        private val GONE = setOf(404, 410, 451)
         const val TOKEN = "userAuthToken"; const val APP_ID = "appId"
         const val EXPIRED = "the Qobuz session has ended: sign in again"
 
@@ -407,6 +441,24 @@ class QobuzWebClient(private val host: WebHost) {
         )
 
         fun parseSearch(j: JsonElement?): List<TrackDto> = j["tracks"]["items"].arr.mapNotNull { parseTrack(it) }
+
+        /**
+         * What a track/get answer [j] says of its track: [Offered.UNAVAILABLE] where Qobuz no longer
+         * shows it (`displayable` false) or does not stream it (`streamable` false); [Offered.PLAYABLE]
+         * where it streams it; [Offered.UNKNOWN] where the answer does not say (`streamable` missing or
+         * not a yes or no). Buying it (`purchasable`) or its sample (`previewable`, `sampleable`) is not
+         * playing it. Null when [j] is no track (no id). The flags are those of the catalogue's tracks
+         * in its listings ([parseTrack] reads `streamable` too); this answer was not recorded.
+         */
+        fun offerIn(j: JsonElement?): Offered? {
+            if (j["id"].str.isNullOrBlank()) return null
+            if (j["displayable"].bool == false) return Offered.UNAVAILABLE
+            return when (j["streamable"].bool) {
+                true -> Offered.PLAYABLE
+                false -> Offered.UNAVAILABLE
+                null -> Offered.UNKNOWN
+            }
+        }
 
         fun parseAlbum(j: JsonElement?): List<TrackDto> {
             val year = j["release_date_original"].str?.take(4)?.toIntOrNull()

@@ -192,9 +192,21 @@ object BridgePlugin {
     const val EXTRA_FRESH = "fresh"
 
     /** The extras of a `tracks` page from [offset]; [fresh]: the first page drops the listing kept for it ([MusicProvider.FreshRead]). */
-    fun page(offset: Int, fresh: Boolean = false): Bundle = Bundle().apply {
-        putInt("offset", offset)
-        if (fresh && offset == 0) putBoolean(EXTRA_FRESH, true)
+    fun page(offset: Int, fresh: Boolean = false): Bundle = bundleOf(pageValues(offset, fresh))
+
+    /** [page]'s extras as plain values, for a connector that makes its calls' Bundles itself ([bundleOf]). */
+    fun pageValues(offset: Int, fresh: Boolean = false): Map<String, Any> =
+        if (fresh && offset == 0) mapOf("offset" to offset, EXTRA_FRESH to true) else mapOf("offset" to offset)
+
+    /** [values] as the connectors read them in a call's extras: Int, Boolean, String and string array values. */
+    fun bundleOf(values: Map<String, Any>): Bundle = Bundle().apply {
+        for ((key, v) in values) when (v) {
+            is Int -> putInt(key, v)
+            is Boolean -> putBoolean(key, v)
+            is String -> putString(key, v)
+            is Array<*> -> putStringArray(key, Array(v.size) { v[it] as String })
+            else -> throw IllegalArgumentException("$key: not a value the connectors read (${v.javaClass.simpleName})")
+        }
     }
 
     /** The extra carrying a playlist's picture (a JPEG) to the connectors' `setCover` methods. */

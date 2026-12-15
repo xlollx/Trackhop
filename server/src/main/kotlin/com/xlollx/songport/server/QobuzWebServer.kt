@@ -10,6 +10,7 @@ import com.xlollx.songport.platform.Env
 import com.xlollx.songport.platform.KeyValues
 import com.xlollx.songport.providers.LikedCount
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.Offer
 import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.ytmbridge.BridgeException
 import com.xlollx.songport.ytmbridge.QobuzWebClient
@@ -90,21 +91,32 @@ class QobuzWebServerProvider(override val slot: String = "") : CookieConnector {
         val skipped = f.skipped.map { toTrack(it) }
         likedRead = f.total?.let { LikedCount(it, skipped) }
         if (skipped.isNotEmpty()) ctx.log(id, "Liked songs: ${skipped.size} ${if (skipped.size == 1) "favourite" else "favourites"} not readable on Qobuz " +
-            "(no id or no title), left out: " + skipped.take(10).joinToString("; ") { unreadableName(it) } + if (skipped.size > 10) "; …" else "")
+            "(no id or no title), left out: " + skipped.take(10).joinToString("; ") { LikedCount.named(it) } + if (skipped.size > 10) "; …" else "")
         f.tracks.map { toTrack(it) }
-    }
-
-    /** A favourite [QobuzWebClient.parseTrack] could not read, named with what it came with. */
-    private fun unreadableName(t: Track): String {
-        if (t.title.isNotBlank()) return "$t (no id)"
-        val known = listOfNotNull(t.artists.firstOrNull()?.let { "by $it" }, t.album.takeIf { it.isNotBlank() }?.let { "from $it" }, t.id.takeIf { it.isNotBlank() }?.let { "id $it" })
-        return if (known.isEmpty()) "an entry with nothing to name it" else "an entry without a title " + known.joinToString(", ")
     }
 
     /** What the last listing of the favourites counted ([tracks]); null before one, or when Qobuz gave no total. */
     @Volatile private var likedRead: LikedCount? = null
 
     override suspend fun likedCount(ctx: Env): LikedCount? = likedRead
+
+    /**
+     * Qobuz's word now on a favourite gone from the list, by its own lookup ([QobuzWebClient.offer]):
+     * still streamed, it was unliked; no longer streamed or found, it is no unlike. A failure carries
+     * Qobuz's HTTP status as its code: a session ended, a limit or Qobuz down ends a sync's lookups.
+     */
+    override suspend fun offer(ctx: Env, trackId: String): Offer? = io(ctx) { c ->
+        val o = try {
+            c.offer(trackId)
+        } catch (e: QobuzWebClient.Failed) {
+            throw ProviderException("$displayName: ${e.message}", e, e.status)
+        }
+        when (o) {
+            QobuzWebClient.Offered.PLAYABLE -> Offer.PLAYABLE
+            QobuzWebClient.Offered.UNAVAILABLE -> Offer.UNAVAILABLE
+            QobuzWebClient.Offered.UNKNOWN -> Offer.UNKNOWN
+        }
+    }
 
     /** Reads only until the tracks turn up, from the end of the playlist where a sync adds them. */
     override suspend fun findEntries(ctx: Env, playlistId: String, tracks: List<Track>, seen: (List<Track>) -> Unit): List<Track> {

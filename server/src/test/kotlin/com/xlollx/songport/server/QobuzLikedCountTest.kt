@@ -32,8 +32,11 @@ import java.util.Collections
  * Qobuz's favourite tracks (Liked songs) as a two-way pair counts them: `tracks.total` beside the
  * items of favorite/getUserFavorites. The listing must make that total, the entries the connector
  * leaves out on purpose (no id, no title) counted with it, or the pair removes nothing on that run.
+ * A favourite gone from the list is looked up by id (track/get): still streamed, it was unliked, and
+ * any number go; no longer streamed or found, it is no unlike; no word on it, not confirmed (at
+ * most five such go in a run, as where Qobuz cannot be asked).
  * Every request goes to a local stub through the client's own hook, never to Qobuz; the answers
- * are made up, in the shape the web player gets.
+ * are made up, in the shape the web player gets (track/get's was not recorded).
  */
 class QobuzLikedCountTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -47,6 +50,8 @@ class QobuzLikedCountTest {
     @Volatile private var favourites: List<String> = emptyList()
     @Volatile private var total: Int? = null
     @Volatile private var pageHolds = 500
+    /** track/get's answers by track id, (HTTP status, body); any other track is there and streams. */
+    private val lookups: MutableMap<String, Pair<Int, String>> = java.util.concurrent.ConcurrentHashMap()
 
     private val token = "tok" + "a1B2".repeat(12)
     private val liked = MusicProvider.LIKED_ID
@@ -124,6 +129,8 @@ class QobuzLikedCountTest {
             200 to """{"user":{"id":"7"},"tracks":{"offset":$offset,"limit":${s.query["limit"]},$counted"items":[${page.joinToString(",")}]}}"""
         }
         s.method == "POST" && (s.path.endsWith("/favorite/create") || s.path.endsWith("/favorite/delete")) -> 200 to """{"status":"success"}"""
+        s.path.endsWith("/track/get") -> lookups[s.query["track_id"]]
+            ?: (200 to """{"id":${s.query["track_id"]},"title":"Song","streamable":true,"purchasable":true,"displayable":true}""")
         else -> 404 to """{"status":"error","code":404,"message":"not stubbed"}"""
     }
 
@@ -141,16 +148,17 @@ class QobuzLikedCountTest {
     private fun run(id: String): SyncReport = runBlocking { SyncEngine(env).run(env.store.job(id)!!) }
     private fun both(): Pair<SyncReport, SyncReport> = run("ab") to run("ba")
     private fun favouriteWrites() = seen.filter { it.method == "POST" }
+    private fun lookedUp() = seen.filter { it.path.endsWith("/track/get") }.map { it.query["track_id"] }
 
-    /** Playlist "pa" ↔ Liked songs on Qobuz, run once: both hold songs 1 to 3. "ba" reads Qobuz's favourites. */
-    private fun pair() {
-        mem.list += (1..3).map { song(it) }
-        favourites = (1..3).map { item(it) }
-        total = 3
+    /** Playlist "pa" ↔ Liked songs on Qobuz, run once: both hold songs 1 to [n]. "ba" reads Qobuz's favourites. */
+    private fun pair(n: Int = 3) {
+        mem.list += (1..n).map { song(it) }
+        favourites = (1..n).map { item(it) }
+        total = n
         env.store.upsertJob(SyncJob(id = "ab", name = "likes", source = PlaylistRef("mem", "pa", "pa"), target = PlaylistRef(qobuz.id, liked, "Liked songs"), linkedJobId = "ba", twoWayRemovals = true))
         env.store.upsertJob(SyncJob(id = "ba", name = "likes ↔", source = PlaylistRef(qobuz.id, liked, "Liked songs"), target = PlaylistRef("mem", "pa", "pa"), linkedJobId = "ab", twoWayRemovals = true, twin = true))
         both()
-        assertEquals(3, env.store.pairState(env.store.job("ab")!!)!!.links.size)
+        assertEquals(n, env.store.pairState(env.store.job("ab")!!)!!.links.size)
         assertTrue(favouriteWrites().isEmpty())
         seen.clear()
         Log.reset()
@@ -176,7 +184,7 @@ class QobuzLikedCountTest {
 
     @Test fun aListingThatMakesItsTotalLetsAnUnlikeThrough() {
         pair()
-        // Song 3 unliked on Qobuz: two listed, two counted.
+        // Song 3 unliked on Qobuz: two listed, two counted, and Qobuz still streams it.
         favourites = (1..2).map { item(it) }
         total = 2
         val (ab, ba) = both()
@@ -185,6 +193,72 @@ class QobuzLikedCountTest {
         assertTrue(ba.notes.toString(), ba.notes.none { "tracks it counts" in it })
         assertEquals(listOf("a-1", "a-2"), mem.list.map { it.id })
         assertTrue(favouriteWrites().isEmpty())
+        assertEquals(listOf("103"), lookedUp())
+    }
+
+    @Test fun unlikesQobuzConfirmsGoPastTheFiveThatNeedNoConfirmation() {
+        pair(40)
+        // Six unliked on Qobuz, each still streamed: counted and looked up, all six go.
+        favourites = (1..34).map { item(it) }
+        total = 34
+        val ba = both().second
+        assertEquals(6, ba.removed)
+        assertEquals(0, ba.heldBack)
+        assertEquals((35..40).map { "${100 + it}" }, lookedUp())
+        assertEquals((1..34).map { "a-$it" }, mem.list.map { it.id })
+        assertTrue(favouriteWrites().isEmpty())
+    }
+
+    @Test fun aFavouriteQobuzNoLongerStreamsOrFindsIsNoUnlike() {
+        pair(4)
+        // Songs 3 and 4 gone from the favourites: Qobuz no longer streams the one and no longer finds the other.
+        favourites = (1..2).map { item(it) }
+        total = 2
+        lookups["103"] = 200 to """{"id":103,"title":"Song 3","streamable":false,"purchasable":true,"previewable":true}"""
+        lookups["104"] = 404 to """{"status":"error","code":404,"message":"No result matching given argument"}"""
+        val (ab, ba) = both()
+        assertEquals("not liked again either", 0, ab.added)
+        assertEquals(0, ba.removed)
+        assertEquals((1..4).map { "a-$it" }, mem.list.map { it.id })
+        val log = Log.recent()
+        assertTrue(log.toString(), log.any { "2 liked tracks no longer available on Qobuz (web) (gone from its list, not unliked), kept on Mem: Band – Song 3; Band – Song 4" in it })
+        assertTrue(favouriteWrites().isEmpty())
+    }
+
+    @Test fun aFavouriteQobuzSaysNothingOfIsNotConfirmed() {
+        pair(40)
+        // Six unliked on Qobuz, its answers silent on whether they stream (no `streamable`): none is
+        // confirmed, so the bound of five without a confirmation holds them all back.
+        (35..40).forEach { lookups["${100 + it}"] = 200 to """{"id":${100 + it},"title":"Song $it","purchasable":true}""" }
+        favourites = (1..34).map { item(it) }
+        total = 34
+        val held = both().second
+        assertEquals(0, held.removed)
+        assertEquals(6, held.heldBack)
+        assertEquals((35..40).map { "${100 + it}" }, lookedUp())
+        assertTrue(Log.recent().toString(), Log.recent().any { "6 songs gone from Qobuz (web)'s Liked songs looked up: 0 unliked, 0 no longer available, 0 waiting, 6 not confirmed" in it })
+        assertEquals((1..40).map { "a-$it" }, mem.list.map { it.id })
+        // Qobuz now says four of them stream: two unconfirmed are within the five, and all six go.
+        (37..40).forEach { lookups.remove("${100 + it}") }
+        Log.reset()
+        val ba = both().second
+        assertEquals(6, ba.removed)
+        assertEquals(0, ba.heldBack)
+        assertTrue(Log.recent().toString(), Log.recent().any { "6 songs gone from Qobuz (web)'s Liked songs looked up: 4 unliked, 0 no longer available, 0 waiting, 2 not confirmed" in it })
+        assertEquals((1..34).map { "a-$it" }, mem.list.map { it.id })
+        assertTrue(favouriteWrites().isEmpty())
+    }
+
+    @Test fun aLimitEndsTheLookupsOfTheRun() {
+        pair(8)
+        favourites = (1..6).map { item(it) }
+        total = 6
+        lookups["107"] = 429 to ""
+        val ba = both().second
+        assertEquals(0, ba.removed)
+        assertEquals("the first refusal ends them", listOf("107"), lookedUp())
+        assertTrue(Log.recent().toString(), Log.recent().any { "2 tracks gone from Qobuz (web)'s Liked songs not checked yet (the lookup failed: " in it && "(429)" in it })
+        assertEquals((1..8).map { "a-$it" }, mem.list.map { it.id })
     }
 
     @Test fun aListingShortOfItsTotalRemovesNothing() {
@@ -217,6 +291,7 @@ class QobuzLikedCountTest {
             "Liked songs: 2 favourites not readable on Qobuz (no id or no title), left out: an entry without a title by Band, from Album, id 103; Band – Lost Song (no id)" in it
         })
         assertTrue(log.toString(), log.any { "1 liked track Qobuz (web) lists but cannot read, not unliked on Mem: Band – Song 3" in it })
+        assertTrue("nothing to look up", lookedUp().isEmpty())
         assertFalse(log.toString(), log.any { "two-way removals wait for a whole listing" in it })
         val count = runBlocking { qobuz.likedCount(env) }!!
         assertEquals(4, count.total)

@@ -689,6 +689,15 @@ object Providers {
 data class LikedCount(val total: Int, val skipped: List<Track> = emptyList()) {
     /** The [listed] songs and the skipped entries make the total: no page was left out. */
     fun whole(listed: Int): Boolean = listed + skipped.size >= total
+
+    companion object {
+        /** A [skipped] entry named with what it came with, for the log: "Artist – Title (no id)", "an entry without a title by…, from…, id…". */
+        fun named(t: Track): String {
+            if (t.title.isNotBlank()) return "$t (no id)"
+            val known = listOfNotNull(t.artists.firstOrNull()?.let { "by $it" }, t.album.takeIf { it.isNotBlank() }?.let { "from $it" }, t.id.takeIf { it.isNotBlank() }?.let { "id $it" })
+            return if (known.isEmpty()) "an entry with nothing to name it" else "an entry without a title " + known.joinToString(", ")
+        }
+    }
 }
 
 /** A song as a service's own lookup finds it ([MusicProvider.offer]). */
