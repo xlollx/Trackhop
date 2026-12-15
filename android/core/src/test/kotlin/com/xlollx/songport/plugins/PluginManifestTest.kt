@@ -1,0 +1,136 @@
+package com.xlollx.songport.plugins
+
+import com.xlollx.songport.plugins.PluginManifests.Parsed
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+import java.io.File
+
+/** The registry skeleton (plugins-registry/ in this repository): its fixtures are checked by the registry's CI too. */
+internal object RegistryFiles {
+    val root: File? = listOf("../../plugins-registry", "../plugins-registry", "plugins-registry").map(::File)
+        .firstOrNull { File(it, "schema/manifest.schema.json").isFile }
+
+    fun fixtures(kind: String): List<File> {
+        val dir = File(root ?: return emptyList(), "tests/fixtures/$kind")
+        return dir.listFiles { f -> f.name.endsWith(".json") }.orEmpty().sortedBy { it.name }
+    }
+}
+
+/**
+ * A manifest is read field by field and refused whole on any problem: the same valid and invalid
+ * files the registry's own checks (JSON Schema + tools/validate.py) run on, plus the details only
+ * the app needs (what each field becomes).
+ */
+class PluginManifestTest {
+    private fun parse(text: String) = PluginManifests.parse(text)
+    private fun ok(text: String): PluginManifest = when (val p = parse(text)) {
+        is Parsed.Ok -> p.manifest
+        is Parsed.Invalid -> throw AssertionError("expected valid, got ${p.problems}")
+    }
+
+    private val demo: String get() = File(RegistryFiles.root, "tests/fixtures/valid/web-demo.json").readText()
+
+    @Test fun everyValidFixtureIsAccepted() {
+        val files = RegistryFiles.fixtures("valid")
+        assumeTrue("registry skeleton present", files.isNotEmpty())
+        files.forEach { f -> assertTrue("${f.name}: ${(parse(f.readText()) as? Parsed.Invalid)?.problems}", parse(f.readText()) is Parsed.Ok) }
+    }
+
+    @Test fun everyInvalidFixtureIsRefused() {
+        val files = RegistryFiles.fixtures("invalid")
+        assumeTrue("registry skeleton present", files.size > 40)
+        files.forEach { f -> assertTrue("${f.name} should be refused", parse(f.readText()) is Parsed.Invalid) }
+    }
+
+    @Test fun aWebPluginReadsAsWritten() {
+        assumeTrue(RegistryFiles.root != null)
+        val m = ok(demo)
+        assertEquals("org.trackhop.demo", m.id)
+        assertEquals(PluginKind.WEB, m.kind)
+        assertEquals("1.0.0", m.version.toString())
+        assertTrue(m.official && m.play)
+        assertEquals(setOf(Capability.PLAYLISTS, Capability.LINKS, Capability.SEARCH), m.capabilities)
+        assertEquals(PluginAuth.None, m.auth)
+        assertEquals(WebSpec("https://demo.trackhop.org/plugin/v1", selfHosted = false, path = ""), m.web)
+        assertEquals(setOf(PluginPlatform.ANDROID, PluginPlatform.DESKTOP, PluginPlatform.DOCKER), m.minAppVersion.keys)
+        assertNull(m.android)
+        // Kept whole, and read back the same.
+        assertEquals(m, ok(m.toJson()))
+    }
+
+    @Test fun anAppPluginsCertificatesAreNormalised() {
+        assumeTrue(RegistryFiles.root != null)
+        val m = ok(File(RegistryFiles.root, "tests/fixtures/valid/app-connector.json").readText())
+        assertEquals(PluginKind.APP, m.kind)
+        assertEquals(PluginAuth.App, m.auth)
+        val a = m.android!!
+        assertEquals("org.example.connector", a.packageName)
+        assertEquals(setOf("AB".repeat(32), "CD".repeat(32)), a.certificates)
+        assertEquals(3L, a.minVersionCode)
+        assertFalse(m.official)
+        assertNotNull(m.notice)
+    }
+
+    @Test fun aSelfHostedPluginHasNoFixedAddressAndAKey() {
+        assumeTrue(RegistryFiles.root != null)
+        val m = ok(File(RegistryFiles.root, "tests/fixtures/valid/web-selfhosted.json").readText())
+        assertEquals(WebSpec(null, selfHosted = true, path = "/api/v1/plugin"), m.web)
+        val key = m.auth as PluginAuth.Key
+        assertEquals("Authorization", key.header)
+        assertEquals("Bearer", key.scheme)
+    }
+
+    @Test fun unknownCapabilitiesAndFieldsAreSkippedNotRefused() {
+        assumeTrue(RegistryFiles.root != null)
+        val m = ok(File(RegistryFiles.root, "tests/fixtures/valid/web-unknown-fields.json").readText())
+        assertEquals(setOf(Capability.PLAYLISTS), m.capabilities)
+        assertTrue("kept for later versions", "somethingNew" in m.raw)
+    }
+
+    @Test fun aNewerFormatNeedsANewerAppAndSaysSo() {
+        val p = parse("""{"manifest": 2, "id": "org.example.x"}""") as Parsed.Invalid
+        assertTrue(p.newer)
+        assertTrue(p.problems.single().contains("newer Trackhop"))
+        assertFalse((parse("""{"manifest": 1}""") as Parsed.Invalid).newer)
+    }
+
+    @Test fun everyProblemIsListedNotOnlyTheFirst() {
+        val p = parse("""{"manifest": 1, "id": "X", "kind": "web", "version": "1"}""") as Parsed.Invalid
+        assertTrue(p.problems.toString(), p.problems.size >= 5)
+        assertTrue(p.problems.any { it.startsWith("id:") })
+        assertTrue(p.problems.any { it.startsWith("version:") })
+        assertTrue(p.problems.any { it.startsWith("name:") })
+    }
+
+    @Test fun lenientJsonAndHugeTextsAreRefusedUnread() {
+        assertTrue(parse("""{manifest: 1}""") is Parsed.Invalid)
+        assertTrue(parse("""{"manifest": 1, "id": 'org.x.y'}""") is Parsed.Invalid)
+        assertTrue(parse("""{"manifest": 1} // comment""") is Parsed.Invalid)
+        assertTrue(parse(" ".repeat(PluginManifests.MAX_CHARS + 1)) is Parsed.Invalid)
+        assertTrue(parse("""{"manifest": 1.0}""") is Parsed.Invalid)
+    }
+
+    @Test fun textsThatReorderOrHideCharactersAreRefused() {
+        assertTrue(PluginManifests.unsafe('‮'))
+        assertTrue(PluginManifests.unsafe('⁧'))
+        assertTrue(PluginManifests.unsafe('\u0085'))
+        assertTrue(PluginManifests.unsafe('\n'))
+        assertFalse(PluginManifests.unsafe('é'))
+        assertFalse(PluginManifests.unsafe('音'))
+    }
+
+    @Test fun publicNamesOnlyForFixedAddresses() {
+        assertTrue(PluginManifests.isPublicName("demo.trackhop.org"))
+        assertFalse(PluginManifests.isPublicName("localhost"))
+        assertFalse(PluginManifests.isPublicName("192.168.1.10"))
+        assertFalse(PluginManifests.isPublicName("nas.local"))
+        assertFalse(PluginManifests.isPublicName("10.0.0.1"))
+        assertFalse(PluginManifests.isPublicName("printer"))
+        assertFalse(PluginManifests.isPublicName("1.2.3.4"))
+    }
+}

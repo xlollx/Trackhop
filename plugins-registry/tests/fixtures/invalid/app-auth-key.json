@@ -1,0 +1,37 @@
+{
+  "manifest": 1,
+  "id": "org.example.bridgelike",
+  "kind": "app",
+  "name": "Example connector app",
+  "version": "1.12.0",
+  "description": "An Android app that signs in to a service on its own screen and answers Trackhop.",
+  "author": "Example",
+  "license": "GPL-3.0-only",
+  "source": "https://github.com/example/connector",
+  "official": false,
+  "notice": "Uses the service's own web interface, not an official API: it can stop working at any time.",
+  "minAppVersion": {
+    "android": "2.4.0"
+  },
+  "capabilities": {
+    "playlists": true,
+    "write": true,
+    "search": true,
+    "signIn": true
+  },
+  "auth": {
+    "type": "key",
+    "label": "Key",
+    "header": "Authorization"
+  },
+  "app": {
+    "android": {
+      "package": "org.example.connector",
+      "certificates": [
+        "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+        "cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd:cd"
+      ],
+      "minVersionCode": 3
+    }
+  }
+}

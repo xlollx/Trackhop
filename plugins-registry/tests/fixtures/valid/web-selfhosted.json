@@ -1,0 +1,30 @@
+{
+  "manifest": 1,
+  "id": "org.trackhop.server",
+  "kind": "web",
+  "name": "My Trackhop server",
+  "version": "1.0.0",
+  "description": "The playlists of your own Trackhop Desktop or Docker, on this device.",
+  "author": "Trackhop",
+  "license": "AGPL-3.0-only",
+  "source": "https://github.com/xlollx/Trackhop",
+  "official": true,
+  "play": true,
+  "minAppVersion": {
+    "android": "2.4.0"
+  },
+  "capabilities": {
+    "playlists": true
+  },
+  "auth": {
+    "type": "key",
+    "label": "API token",
+    "header": "Authorization",
+    "scheme": "Bearer",
+    "help": "https://trackhop.org/guide/docker"
+  },
+  "web": {
+    "selfHosted": true,
+    "path": "/api/v1/plugin"
+  }
+}
