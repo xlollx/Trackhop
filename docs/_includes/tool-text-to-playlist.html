@@ -1,0 +1,44 @@
+{%- comment -%}
+  /text-to-playlist: a pasted list of songs in, a playlist file out (assets/tools/text-ui.js).
+  The texts are in _data/tools_more/<lang>.yml, English for a language that has none. No request leaves this page.
+{%- endcomment -%}
+{%- assign lang = page.lang | default: 'en' | slice: 0, 2 -%}
+{%- assign en = site.data.tools_more.en -%}
+{%- assign s = site.data.tools_more[lang] | default: en -%}
+{%- assign d = s.text -%}
+{%- unless d -%}{%- assign s = en -%}{%- assign d = en.text -%}{%- endunless -%}
+<div class="tool" id="text-tool">
+  <p class="tool-kicker">{{ s.kicker }}</p>
+  <h1>{{ d.h1 }}</h1>
+  <p class="tool-lead">{{ d.lead }}</p>
+  <noscript><p class="tool-error">{{ s.noscript }}</p></noscript>
+  <div class="card tx-input">
+    <label class="tx-label" for="tx-text">{{ d.label }}</label>
+    <textarea id="tx-text" class="tx-text" rows="9" spellcheck="false" autocomplete="off"></textarea>
+    <fieldset class="tx-order">
+      <legend>{{ d.order_h }}</legend>
+      <label class="tx-radio"><input type="radio" name="tx-order" value="artist-title" checked><span>{{ d.artist_first }}</span></label>
+      <label class="tx-radio"><input type="radio" name="tx-order" value="title-artist"><span>{{ d.title_first }}</span></label>
+    </fieldset>
+    <span class="tool-priv"><span aria-hidden="true">●</span> {{ s.priv }}</span>
+  </div>
+  <div class="card tx-result" hidden>
+    <p class="tx-summary" role="status"></p>
+    <p class="tool-muted tx-skipped"></p>
+    <label class="tool-chk lone tx-only-label" hidden><input type="checkbox" class="tx-only"><span class="t">{{ d.only }}</span></label>
+    <div class="tx-rows"></div>
+    <div class="tool-sel"><button type="button" class="tool-btn ghost small tx-more" hidden></button></div>
+    <label class="tx-name"><span>{{ d.name }}</span><input class="tx-name-in" type="text" autocomplete="off"></label>
+    <div class="tool-sel tx-save"></div>
+  </div>
+  <div class="tool-cta"><span>{{ d.cta }}</span><a class="tool-btn" href="{% if lang == 'en' %}/{% else %}/{{ lang }}/{% endif %}">{{ s.get }}</a></div>
+  <h2>{{ d.what_h }}</h2>
+  <ul>{% for item in d.what %}
+    <li>{{ item }}</li>{% endfor %}
+  </ul>
+  <h2>{{ d.stays_h }}</h2>
+  <p>{{ d.stays }}</p>
+  <p>{{ d.guide }}</p>
+</div>
+<script type="application/json" id="tool-strings">{{ s.js | jsonify }}</script>
+<script type="module" src="{{ '/assets/tools/text-ui.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

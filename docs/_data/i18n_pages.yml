@@ -137,6 +137,16 @@ tool-button:
   vi: /vi/button
   uk: /uk/button
   th: /th/button
+tool-reorder:
+  en: /reorder
+tool-text-to-playlist:
+  en: /text-to-playlist
+tool-lidarr-list:
+  en: /lidarr-list
+tool-merge:
+  en: /merge
+tool-stats:
+  en: /stats
 services:
   en: /services
   it: /it/services
