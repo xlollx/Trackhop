@@ -1,6 +1,7 @@
 ---
 title: Turn a text list of songs into a playlist
 description: Paste lines such as Artist - Title from a note, a chat or a web page and get a playlist file (CSV, M3U or XSPF), or a playlist on Spotify, YouTube Music, Apple Music and more with the app. Free and open source.
+i18n: text-list
 ---
 
 # Turn a text list into a playlist

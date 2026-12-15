@@ -408,3 +408,39 @@ jiosaavn:
 gaana:
   en: /guide/gaana
   hi: /guide/gaana-hindi
+sort-alpha:
+  en: /guide/sort-playlist-alphabetically
+  it: /guide/ordinare-playlist-alfabetico
+  es: /guide/ordenar-playlist-alfabeticamente
+  pt-BR: /guide/ordenar-playlist-ordem-alfabetica
+  fr: /guide/trier-playlist-ordre-alphabetique
+  de: /guide/playlist-alphabetisch-sortieren
+  pl: /guide/sortowanie-playlisty-alfabetycznie
+  ru: /guide/sortirovka-pleylista-po-alfavitu
+  tr: /guide/calma-listesi-alfabetik-siralama
+  ja: /guide/sort-playlist-alphabetically-ja
+  ko: /guide/sort-playlist-alphabetically-ko
+  zh: /guide/sort-playlist-alphabetically-zh
+  id: /guide/urutkan-playlist-abjad
+  hi: /guide/sort-playlist-alphabetically-hi
+  vi: /guide/sap-xep-playlist-theo-abc
+  uk: /guide/sortuvannia-pleilysta-za-abetkoiu
+  th: /guide/sort-playlist-alphabetically-th
+text-list:
+  en: /guide/text-list-to-playlist
+  it: /guide/da-testo-a-playlist
+  es: /guide/lista-de-texto-a-playlist
+  pt-BR: /guide/lista-de-texto-para-playlist
+  fr: /guide/liste-texte-en-playlist
+  de: /guide/textliste-zu-playlist
+  pl: /guide/lista-tekstowa-na-playliste
+  ru: /guide/spisok-tekstom-v-pleylist
+  tr: /guide/metin-listesinden-calma-listesi
+  ja: /guide/text-list-to-playlist-ja
+  ko: /guide/text-list-to-playlist-ko
+  zh: /guide/text-list-to-playlist-zh
+  id: /guide/daftar-teks-jadi-playlist
+  hi: /guide/text-list-to-playlist-hi
+  vi: /guide/danh-sach-van-ban-thanh-playlist
+  uk: /guide/spysok-tekstom-u-pleilyst
+  th: /guide/text-list-to-playlist-th
