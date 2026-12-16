@@ -75,26 +75,39 @@ internal fun listeningSources(ctx: Context): List<Pair<Listening.Source, MusicPr
     if (!com.xlollx.songport.Features.v2) return emptyList()
     val connected = Connections.connected(ctx.env, Providers.connectors().filter { it.requiresAuth })
     return Listening.Source.entries.mapNotNull { s ->
-        connected.firstOrNull { p ->
-            p.serviceId == s.serviceId && when (s) {
-                Listening.Source.LASTFM -> p is LastFmProvider
-                Listening.Source.LISTENBRAINZ -> p is ListenBrainzProvider
-                Listening.Source.SPOTIFY -> p is SpotifyProvider
-                // The web player's top songs: only where the connectors are the full ones (GitHub, F-Droid).
-                Listening.Source.SPOTIFY_WEB -> p is SpotifyBridgeProvider && BridgePlugin.full
-                Listening.Source.DEEZER -> p is DeezerProvider
-                // The top artists of TIDAL's "My activity", asked with the Open API sign-in's token.
-                Listening.Source.TIDAL -> p is TidalProvider
-                // A personal server's own play counts.
-                Listening.Source.SUBSONIC, Listening.Source.JELLYFIN, Listening.Source.EMBY,
-                Listening.Source.PLEX, Listening.Source.LYRION -> p is PlayCounts
-                // The recent plays: only where the connector reads them (the full build's).
-                Listening.Source.YTM -> p.supportsRecent
-                // The official Apple Music sign-in: its recent plays and Replay.
-                Listening.Source.APPLE -> p is AppleMusicProvider && p.supportsRecent
-            }
-        }?.let { s to it }
+        connected.firstOrNull { p -> p.serviceId == s.serviceId && listeningOffered(s, p) }?.let { s to it }
     }
+}
+
+/**
+ * Whether [p] reads [s] in this build. [builtIn]: the connectors are inside the app (the GitHub and
+ * F-Droid build); [full]: they are, or an installed Bridge plugin has all of them. The store builds
+ * (Google Play, AppGallery) use official APIs only: a source read through an undocumented route
+ * from inside the app is the GitHub and F-Droid build's alone.
+ */
+internal fun listeningOffered(
+    s: Listening.Source, p: MusicProvider,
+    builtIn: Boolean = BridgePlugin.builtIn, full: Boolean = BridgePlugin.full,
+): Boolean = when (s) {
+    Listening.Source.LASTFM -> p is LastFmProvider
+    Listening.Source.LISTENBRAINZ -> p is ListenBrainzProvider
+    Listening.Source.SPOTIFY -> p is SpotifyProvider
+    // The web player's top songs: only where the connectors are the full ones (built in, or the Bridge
+    // plugin's, which makes the web call itself, outside this app).
+    Listening.Source.SPOTIFY_WEB -> p is SpotifyBridgeProvider && full
+    Listening.Source.DEEZER -> p is DeezerProvider
+    // The top artists of TIDAL's "My activity", asked with the Open API sign-in's token from this app,
+    // on api.tidal.com/v2/my-activity: not in TIDAL's documented API, so only where the connectors are
+    // built in (GitHub, F-Droid). Not on [full]: a store build with the Bridge plugin would still make
+    // the call itself.
+    Listening.Source.TIDAL -> p is TidalProvider && builtIn
+    // A personal server's own play counts.
+    Listening.Source.SUBSONIC, Listening.Source.JELLYFIN, Listening.Source.EMBY,
+    Listening.Source.PLEX, Listening.Source.LYRION -> p is PlayCounts
+    // The recent plays: only where the connector reads them (the full build's).
+    Listening.Source.YTM -> p.supportsRecent
+    // The official Apple Music sign-in: its recent plays and Replay.
+    Listening.Source.APPLE -> p is AppleMusicProvider && p.supportsRecent
 }
 
 /**
