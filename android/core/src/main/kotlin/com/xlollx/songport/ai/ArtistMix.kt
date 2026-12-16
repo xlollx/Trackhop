@@ -46,7 +46,7 @@ object ArtistMix {
     data class Artist(val mbid: String, val name: String, val score: Double = 0.0)
 
     /** An artist and their recordings, most played first. */
-    data class Pool(val artist: Artist, val tracks: List<Track>)
+    data class Pool(val artist: Artist, val tracks: List<Track>, /** The seed artist the user likes that brought this one in; blank for a seed itself. */ val because: String = "")
 
     /** The lengths offered in the pickers; any other number works as well. */
     val LENGTHS = listOf(25, 50, 100)
@@ -215,15 +215,17 @@ object ArtistMix {
 
     /** How many similar artists to fetch for [count] tracks, with a margin for those without data. */
     fun similarNeeded(count: Int, seeds: Int, leaning: Leaning): Int {
-        val fromSeeds = minOf(seeds * leaning.seedCap, (count * leaning.seedShare).toInt())
-        return ceil((count - fromSeeds).coerceAtLeast(0) * 1.25 / leaning.similarCap).toInt() + 2
+        // The variety rule takes at most two of each while there are enough artists: count on no more.
+        val fromSeeds = minOf(seeds * minOf(leaning.seedCap, Diversity.MAX_PER_ARTIST), (count * leaning.seedShare).toInt())
+        return ceil((count - fromSeeds).coerceAtLeast(0) * 1.25 / minOf(leaning.similarCap, Diversity.MAX_PER_ARTIST)).toInt() + 2
     }
 
     // ---------------------------------------------------------------- mix
 
     /**
      * Up to [count] tracks out of the [seeds]' and the [similar] artists' pools: a share from the
-     * seed artists (as [leaning] says), the rest a few per similar artist, never twice the same song
+     * seed artists (as [leaning] says), the rest a few per similar artist (at most [Diversity.MAX_PER_ARTIST] each while
+     * there are enough artists for [count]), never twice the same song
      * and nothing [exclude] holds (by artist and title, like [AiMatch.key]). The order spreads every
      * artist over the whole list, so any first part of it keeps the mix, and two tracks of the same
      * artist are never next to each other while another artist can go between.
@@ -231,6 +233,9 @@ object ArtistMix {
     fun mix(seeds: List<Pool>, similar: List<Pool>, count: Int, leaning: Leaning, random: Random, exclude: Collection<Track> = emptyList()): List<Track> {
         if (count <= 0) return emptyList()
         val taken = exclude.mapTo(HashSet()) { AiMatch.key(it) }
+        // The variety rule's cap: two songs per artist, more only when there are too few artists for [count].
+        val supply = (seeds + similar).associate { p -> p.artist.mbid to p.tracks.count { AiMatch.key(it) !in taken } }
+        val per = Diversity.capFor(count, supply.values)
         val picks = LinkedHashMap<String, MutableList<Track>>()
         var total = 0
 
@@ -245,9 +250,9 @@ object ArtistMix {
             val mine = picks.getOrPut(p.artist.mbid) { ArrayList() }
             var added = 0
             for (t in from) {
-                if (mine.size >= cap || added >= budget || total >= count) break
+                if (mine.size >= minOf(cap, per) || added >= budget || total >= count) break
                 if (!taken.add(AiMatch.key(t))) continue
-                mine += t; added++; total++
+                mine += t.copy(reason = Diversity.likeReason(p.because.ifEmpty { p.artist.name })); added++; total++
             }
             return added
         }
@@ -263,7 +268,7 @@ object ArtistMix {
         }
         // The similar artists, a few each; when they run short, a few more each, then deeper picks.
         var cap = leaning.similarCap
-        while (total < count && cap <= leaning.similarCap + 4) {
+        while (total < count && cap <= maxOf(leaning.similarCap + 4, per)) {
             for (p in similar) take(p, cap, count, windowOf(p))
             if (total < count) {
                 for (p in similar) take(p, cap, count, p.tracks)
@@ -271,7 +276,7 @@ object ArtistMix {
             }
             cap++
         }
-        return spread(picks.values.filter { it.isNotEmpty() }, random)
+        return Diversity.diversify(spread(picks.values.filter { it.isNotEmpty() }, random), target = count)
     }
 
     /**

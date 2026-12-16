@@ -1834,6 +1834,7 @@
     <string name="lb_step_tracks">Most played songs… %1$d/%2$d artists</string>
     <string name="lb_seed_needed">Type at least one artist.</string>
     <string name="lb_artist_not_found">MusicBrainz knows no artist called %1$s.</string>
+    <string name="suggest_reason_like">Because you like %1$s</string>
     <string name="lb_nothing">No tracks came back for these artists. Try again in a minute, or with other artists.</string>
     <string name="lb_unknown_some">Not found on MusicBrainz, left out: %1$s</string>
     <string name="lb_default_name">Like %1$s</string>
