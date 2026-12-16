@@ -13,7 +13,7 @@ const fs = require('fs');
   await p.waitForLoadState('load');
   const n = fps * secs;
   for (let i = 0; i < n; i++) {
-    await p.evaluate(t => setT(t), i / fps);
+    await p.evaluate(t => setT(t), i / fps + 0.45);
     await p.screenshot({ path: path.join(out, `f${String(i).padStart(4, '0')}.png`) });
   }
   await b.close();

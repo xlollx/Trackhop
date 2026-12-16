@@ -74,7 +74,7 @@ THE ICON · Michel Henke · Pisqui❤️ · BjörnH. · Bougtib · Anonymous Mix
 <br><a href="https://ko-fi.com/xlollx"><img src="docs/assets/badges/kofi.svg" height="28" alt="Support me on Ko-fi"></a>
 <br><sub>Want your name here? <a href="https://ko-fi.com/xlollx">Ko-fi</a> (card or PayPal) or <a href="https://github.com/sponsors/xlollx">GitHub Sponsors</a>.</sub></p>
 
-<p align="center"><img src="docs/assets/readme/demo.gif" width="720" alt="Trackhop in 36 seconds: your playlists on every service, setting up a sync, picking a service, finding the exact version of a song, reviewing the doubtful matches, and the free apps for phone, Desktop and Docker"></p>
+<p align="center"><img src="docs/assets/readme/demo.gif" width="720" alt="Trackhop in 36 seconds, on a spinning record: your playlists on every service, setting up a sync, picking a service, finding the exact version of a song, reviewing the doubtful matches, and the apps for phone, Desktop and Docker"></p>
 
 <p align="center"><i>Playlists kept identical on every service, in 36 seconds. Full quality: <a href="docs/assets/readme/demo.mp4">demo.mp4</a>.</i></p>
 
