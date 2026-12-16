@@ -229,7 +229,7 @@ private const val SPLIT_STYLE = """<style>.mk-split{border:0;padding:0;margin:4p
 .mk-split:has(input[name=splitby][value=artist]:checked) .mk-artist,.mk-split:has(input[name=splitby][value=album]:checked) .mk-album,
 .mk-split:has(input[name=splitby][value=songs]:checked) .mk-songs,.mk-split:has(input[name=splitby][value=size]:checked) .mk-size{display:block}
 .mk-split:has(input[name=splitby][value=size]:checked) .mk-rest{display:none}.mk:has(input[name=op][value=split]:not(:checked)) .mk-split{display:none}
-@supports not selector(:has(a)){.mk-sec{display:block}}.mk>label.check{flex-wrap:wrap}</style>"""
+@supports not selector(:has(a)){.mk-sec{display:block}}.mk>label.check:has(select){flex-wrap:wrap}</style>"""
 
 /** The live summary and the cap: counts from the ticks (an artist's or album's songs are on its box), nothing read again. */
 private const val SPLIT_SCRIPT = """<script>(function(){var S=document.querySelector('.mk-split');if(!S)return;var f=S.closest('form'),d=S.dataset,N='987654',total=+d.total,cap=+d.cap;
