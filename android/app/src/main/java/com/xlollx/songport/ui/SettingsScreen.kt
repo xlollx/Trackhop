@@ -349,13 +349,14 @@ fun SettingsScreen(
                         signatureRemoveOpen = false
                         signatureRemoving = 0 to 0
                         scope.launch {
+                            // Not cut short by leaving Settings: the switch is already off, and half of the playlists would keep the line.
                             val done = runCatching {
-                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO) {
                                     com.xlollx.songport.sync.Signature.removeAll(ctx.env) { d, n -> signatureRemoving = d to n }
                                 }
                             }
                             signatureRemoving = null
-                            done.getOrNull()?.let { snackbar.showSnackbar(signatureRemovalText(ctx, it)) }
+                            snackbar.showSnackbar(done.getOrNull()?.let { signatureRemovalText(ctx, it) } ?: ctx.getString(R.string.error_generic))
                         }
                     }) { Text(stringResource(R.string.remove)) }
                 },
