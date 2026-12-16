@@ -68,7 +68,7 @@ internal object ApiDocs {
         Call("GET", "/syncs/{sync}/runs", "Runs", "A sync's runs, newest first.", listOf("limit", "offset")),
         Call("GET", "/runs", "Runs", "Every run, newest first; sync= for one sync's.", listOf("sync", "limit", "offset")),
         Call("GET", "/runs/{run}", "Runs", "One run with its tracks (added, removed, not found, to check) and its notes."),
-        Call("GET", "/runs/{run}/review", "Runs", "A run's review: not found, to check, removed."),
+        Call("GET", "/runs/{run}/review", "Runs", "A run's review: not found, to check, removed. Among the not found, rejectedTracks are the songs the target found and refused when they were added, each with the service's answer (reason); rejectedBy names that service."),
         Call("POST", "/runs/{run}/review", "Runs", "Review a run: ignore, keep, discard, pick, replace or restore.", body = "{\"action\", \"tracks\": [source ids] | \"all\", \"choice\"?: track}"),
         Call("GET", "/services", "Services", "The services added, and whether each is connected and unofficial (web). q= finds them by name or account, kind= all, official, web or connected (the Services page's chips).", listOf("q", "kind")),
         Call("GET", "/catalog", "Services", "Every service this server can add, as in \"Which service?\": its category (streaming, server, games, radio, podcasts, listening, regional, files), other names, and each way in with the value POST /connectors/add takes. q searches every name, category narrows.", listOf("q", "category")),

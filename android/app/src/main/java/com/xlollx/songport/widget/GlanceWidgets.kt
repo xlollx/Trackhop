@@ -163,12 +163,12 @@ object Widgets {
                 }
             }
             return Row(job.id, group.name.ifBlank { job.name }, CardLook.of(job, data.settings.cardAccent, widgetStyleKey(data.settings)), text ?: status, text == null && last != null && !last.ok, run != null,
-                (last?.reviewTracks?.size ?: 0) + (last?.unmatched?.size ?: 0), members.joinToString(" → ") { service(it.playlist.provider) }, to,
+                (last?.reviewTracks?.size ?: 0) + (last?.unmatched?.size ?: 0) + (last?.refusedTracks?.size ?: 0), members.joinToString(" → ") { service(it.playlist.provider) }, to,
                 members.firstOrNull()?.playlist?.provider ?: job.target.provider, members.getOrNull(1)?.playlist?.provider ?: job.target.provider, group.id,
                 run?.let { groupPercent(it.place, it.total) })
         }
         return Row(job.id, job.name, CardLook.of(job, data.settings.cardAccent, widgetStyleKey(data.settings)), status, last != null && !last.ok && job.id !in running, job.id in running,
-            (last?.reviewTracks?.size ?: 0) + (last?.unmatched?.size ?: 0), "$from → $to", to,
+            (last?.reviewTracks?.size ?: 0) + (last?.unmatched?.size ?: 0) + (last?.refusedTracks?.size ?: 0), "$from → $to", to,
             job.source.provider, job.target.provider, null,
             if (job.id in running) SyncState.running.value[job.id]?.percent else null)
     }

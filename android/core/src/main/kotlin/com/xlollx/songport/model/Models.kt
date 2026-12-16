@@ -491,6 +491,13 @@ data class SyncReport(
 ) {
     val ok: Boolean get() = error == null
     /**
+     * Among [unmatchedTracks], the songs the target's service found and refused when this run added
+     * them ([rejected], with its answer): to fix like the not found, and never said to be "not found".
+     */
+    val refusedTracks: List<Track> get() = if (rejected.isEmpty()) emptyList() else unmatchedTracks.filter { it.id in rejected }
+    /** [unmatchedTracks] without the [refusedTracks]: the songs the target's service did not have. */
+    val notFoundTracks: List<Track> get() = if (rejected.isEmpty()) unmatchedTracks else unmatchedTracks.filter { it.id !in rejected }
+    /**
      * A run that read nothing and wrote nothing: skipped as unchanged, or because another device was
      * writing there. Its lists are empty because nothing was looked at, not because all is settled:
      * "To fix" and "Search again" keep reading the run before it (FileStore.listedReport).

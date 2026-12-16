@@ -1312,7 +1312,7 @@ private fun NotFoundBreakdown(members: List<NwayStatus.Member>, onDismiss: () ->
     val ctx = LocalContext.current
     FitDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.pill_not_found, members.sumOf { it.notFound })) },
+        title = { Text(toFixText(members.sumOf { it.notFound }, members.sumOf { it.refused }, null)) },
         text = {
             Column {
                 members.forEach { m ->
@@ -1322,7 +1322,7 @@ private fun NotFoundBreakdown(members: List<NwayStatus.Member>, onDismiss: () ->
                     ) {
                         ServiceLogo(Providers.byId(m.provider), 28.dp)
                         Text(Providers.byId(m.provider)?.label(ctx) ?: m.provider, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(stringResource(R.string.pill_not_found, m.notFound), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
+                        Text(toFixText(m.notFound, m.refused, nwayService(m.provider)), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -1375,7 +1375,8 @@ private fun statusInfo(
         CardStatus.HELD_BACK -> CardStatusInfo(stringResource(R.string.pill_held_back), Tone.Warning, Icons.Filled.Warning) { onPreview(job) }
         CardStatus.INCOMPLETE -> CardStatusInfo(stringResource(R.string.pill_incomplete), Tone.Warning, Icons.Filled.Warning, onClick = onOpenLog)
         CardStatus.NOT_ADDED -> CardStatusInfo(stringResource(R.string.pill_not_added, report!!.notAdded.size), Tone.Warning, Icons.Filled.Warning, onClick = onOpenLog)
-        CardStatus.NOT_FOUND -> CardStatusInfo(stringResource(R.string.pill_not_found, report!!.unmatchedTracks.size), Tone.Warning, Icons.Filled.Warning) { onReview(report.id) }
+        // The songs not found, and apart from them those the target found and refused when added.
+        CardStatus.NOT_FOUND -> CardStatusInfo(toFixText(report!!.unmatchedTracks.size, report.refusedTracks.size, nwayService(job.target.provider)), Tone.Warning, Icons.Filled.Warning) { onReview(report.id) }
         CardStatus.TO_CHECK -> CardStatusInfo(toCheckText(report!!.reviewTracks.size), Tone.Warning, Icons.Filled.Warning) { onReview(report.id) }
         CardStatus.EMPTY_SOURCE -> CardStatusInfo(stringResource(R.string.pill_source_empty), Tone.Warning, Icons.Filled.Info)
         // Up to date only once checked: the source seen unchanged since the last run. Changed:
@@ -1696,7 +1697,7 @@ private fun JobCard(
                 ) {
                     Icon(Icons.Filled.Build, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(reviewLabel(mine?.unmatchedTracks?.size ?: 0, mine?.reviewTracks?.size ?: 0))
+                    Text(reviewLabel(mine?.notFoundTracks?.size ?: 0, mine?.reviewTracks?.size ?: 0, mine?.refusedTracks?.size ?: 0))
                 }
             }
             if (handed != null && run == null) ServerCardStatus(handed.serverId, small)
@@ -1836,8 +1837,8 @@ private fun GroupTargets(group: GroupCard, ink: Color?, onOpenTarget: (SyncJob) 
             val fraction = if (now) group.run?.fraction else null
             val words = when {
                 now -> name
-                m.notFound > 0 && m.status in RESTING_OK -> name + " · " + stringResource(R.string.pill_not_found, m.notFound)
-                m.count > 0 && m.status == CardStatus.NOT_FOUND -> name + " · " + stringResource(R.string.pill_not_found, m.count)
+                m.notFound > 0 && m.status in RESTING_OK -> name + " · " + toFixText(m.notFound, m.refused, name)
+                m.count > 0 && m.status == CardStatus.NOT_FOUND -> name + " · " + toFixText(m.count, m.refusedCount, name)
                 m.status == CardStatus.OK -> name + " · " + stringResource(R.string.status_all_ok)
                 else -> name
             }
@@ -1884,13 +1885,14 @@ private fun ServerCardStatus(serverId: String, small: Boolean) {
         color = if (last.ok) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
         maxLines = 2, overflow = TextOverflow.Ellipsis,
     )
-    val toFix = last.notFound + last.toCheck
+    // The server counts the songs its target refused when added apart from the not found (an older one: none).
+    val toFix = last.notFound + last.rejected + last.toCheck
     if (toFix > 0) {
         Spacer(Modifier.height(6.dp))
         FilledTonalButton(onClick = { reviewing = last.id }, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Filled.Build, null, Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
-            Text(reviewLabel(last.notFound, last.toCheck))
+            Text(reviewLabel(last.notFound, last.toCheck, last.rejected))
         }
     }
 }
@@ -1899,11 +1901,14 @@ private fun ServerCardStatus(serverId: String, small: Boolean) {
 @Composable
 internal fun toCheckText(n: Int): String = pluralStringResource(R.plurals.widget_to_check, n, n)
 
-/** The review button: both counts when there are both, so it adds up with the card's "not found". */
+/**
+ * The review button: both counts when there are both, so it adds up with the card's "not found"; with
+ * songs the target refused when added ([refused], not among [notFound]) the whole to fix.
+ */
 @Composable
-internal fun reviewLabel(notFound: Int, toCheck: Int): String =
-    if (notFound > 0 && toCheck > 0) stringResource(R.string.review_summary, notFound, toCheck)
-    else stringResource(R.string.review_now, notFound + toCheck)
+internal fun reviewLabel(notFound: Int, toCheck: Int, refused: Int = 0): String =
+    if (notFound > 0 && toCheck > 0 && refused == 0) stringResource(R.string.review_summary, notFound, toCheck)
+    else stringResource(R.string.review_now, notFound + toCheck + refused)
 
 /** The small marks before a sync's name: written by an AI, every Shazam, a radio, starred. */
 @Composable
@@ -2287,7 +2292,7 @@ private fun LiveSheet2(job: SyncJob, onReview: (String) -> Unit, onRun: (SyncJob
                 val report = data.reports.firstOrNull { it.jobId == job.id && !it.partial }
                 if (report == null) Text(stringResource(R.string.live_empty), style = MaterialTheme.typography.bodyMedium)
                 else LiveSummary(job, report, onReview = { onDismiss(); onReview(report.id) }, onRetry = {
-                    store.forgetMisses(job, report.unmatchedTracks.map { it.id })
+                    store.forgetMisses(job, report.notFoundTracks.map { it.id })
                     onDismiss(); onRun(job)
                 })
             }
@@ -2398,26 +2403,41 @@ private fun LiveSummary(job: SyncJob, r: SyncReport, onReview: () -> Unit, onRet
         }
     }
     r.error?.let { Text(com.xlollx.songport.notify.Notify.errorText(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+    // The songs the target refused when added are no "not found": listed apart, with its answer.
+    val notFound = r.notFoundTracks
+    val refused = r.refusedTracks
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf(
             "+${r.added}" to R.string.nf_added, "${r.reviewTracks.size}" to R.string.nf_review,
-            "${r.unmatchedTracks.size}" to R.string.nf_unmatched, "−${r.removed}" to R.string.nf_removed,
+            "${notFound.size}" to R.string.nf_unmatched, "−${r.removed}" to R.string.nf_removed,
         ).forEach { (n, label) -> Stat(n, stringResource(label), Modifier.weight(1f)) }
     }
     if (r.ratingsSet > 0) Text(pluralStringResource(R.plurals.ratings_set, r.ratingsSet, r.ratingsSet), style = MaterialTheme.typography.bodySmall, color = muted)
-    if (r.unmatchedTracks.isNotEmpty()) {
+    if (notFound.isNotEmpty()) {
         Text(stringResource(R.string.nf_unmatched), style = MaterialTheme.typography.labelSmall, color = muted)
         Column {
-            r.unmatchedTracks.take(8).forEach { t ->
+            notFound.take(8).forEach { t ->
                 LiveRow(SyncState.LiveItem(listOfNotNull(t.artists.firstOrNull(), t.title).joinToString(" – "), null, SyncState.Outcome.NOT_FOUND, t), LiveFilter.NOT_FOUND)
             }
-            if (r.unmatchedTracks.size > 8) Text(stringResource(R.string.nf_and_more, r.unmatchedTracks.size - 8), style = MaterialTheme.typography.bodySmall, color = muted)
+            if (notFound.size > 8) Text(stringResource(R.string.nf_and_more, notFound.size - 8), style = MaterialTheme.typography.bodySmall, color = muted)
+        }
+    }
+    if (refused.isNotEmpty()) {
+        val service = nwayService(job.target.provider)
+        Text(stringResource(R.string.review_section_refused, service, refused.size), style = MaterialTheme.typography.labelSmall, color = muted)
+        Column {
+            refused.take(8).forEach { t ->
+                Text(listOfNotNull(t.artists.firstOrNull(), t.title).joinToString(" – "), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.review_refused_reason, service, r.rejected[t.id].orEmpty()), style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            if (refused.size > 8) Text(stringResource(R.string.nf_and_more, refused.size - 8), style = MaterialTheme.typography.bodySmall, color = muted)
         }
     }
     val toReview = r.reviewTracks.size + r.unmatchedTracks.size
     if (toReview > 0) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (r.unmatchedTracks.isNotEmpty()) OutlinedButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
-            Text(stringResource(R.string.live_retry_n, r.unmatchedTracks.size), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // Searched again: the songs not found; one the target refused was found, and is added again by any run.
+        if (notFound.isNotEmpty()) OutlinedButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.live_retry_n, notFound.size), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Button(onClick = onReview, modifier = Modifier.weight(1f)) {
             Text(stringResource(R.string.live_review_n, toReview), maxLines = 1, overflow = TextOverflow.Ellipsis)

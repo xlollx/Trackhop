@@ -321,7 +321,7 @@ internal fun Web.apiSyncs(ex: HttpExchange, method: String, rest: List<String>, 
             val report = env.store.data.reports.firstOrNull { it.id == rest[1] } ?: return true.also { error(404, "No run with that id.") }
             val job = env.store.job(report.jobId) ?: return true.also { error(404, "The sync of that run is gone.") }
             when (method) {
-                "GET" -> json(200, reviewOf(report))
+                "GET" -> json(200, reviewOf(report, job))
                 "POST" -> {
                     val b = apiJson(ex) ?: return true.also { error(400, "Send JSON: {\"action\": \"ignore\", \"tracks\": [\"<id>\"]}.") }
                     reviewAction(job, report, b, json, error)
@@ -430,9 +430,13 @@ private fun Web.runsPage(sync: String?, query: Map<String, String>, json: (Int, 
     })
 }
 
-private fun reviewOf(r: SyncReport) = buildJsonObject {
+private fun Web.reviewOf(r: SyncReport, job: SyncJob) = buildJsonObject {
     put("runId", r.id); put("syncId", r.jobId); put("started", r.startedEpoch)
     put("notFound", buildJsonArray { r.unmatchedTracks.forEach { add(trackRef(it)) } })
+    // Among notFound (as before, for the clients that read only that), the songs the target found and refused
+    // when they were added, each with the service's answer, and the service that refused them.
+    put("rejectedTracks", buildJsonArray { r.refusedTracks.forEach { t -> add(buildJsonObject { put("track", trackRef(t)); put("reason", r.rejected[t.id].orEmpty()) }) } })
+    put("rejectedBy", label(job.target.provider))
     put("toCheck", buildJsonArray { r.reviewTracks.forEach { add(review(it)) } })
     put("removed", buildJsonArray { r.removedTracks.forEach { add(trackRef(it)) } })
 }
@@ -492,7 +496,7 @@ private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, js
     done.fold(
         onSuccess = { msg ->
             val now = env.store.data.reports.firstOrNull { it.id == report.id } ?: report
-            json(200, buildJsonObject { put("done", msg); put("review", reviewOf(now)) })
+            json(200, buildJsonObject { put("done", msg); put("review", reviewOf(now, job)) })
         },
         onFailure = { if (it is IllegalArgumentException) error(400, it.message ?: "Wrong request.") else error(502, it.message ?: it.javaClass.simpleName) },
     )

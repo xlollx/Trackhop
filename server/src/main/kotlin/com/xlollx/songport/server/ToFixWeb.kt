@@ -84,6 +84,8 @@ internal fun Web.toFixJson(by: String?): JsonObject {
         put("suggestion", i.suggestion?.let { trackRef(it) } ?: JsonNull)
         put("score", if (i.suggestion != null) JsonPrimitive(Math.round(i.score * 100)) else JsonNull)
         put("absent", i.absent)
+        // Found, and refused by the target's service when it was added: its answer (null: not refused).
+        put("rejected", i.rejected?.let { JsonPrimitive(it) } ?: JsonNull)
         put("on", familyName(i.targetService))
         put("syncs", buildJsonArray { i.places.forEach { p -> add(buildJsonObject { put("id", p.jobId); put("name", p.jobName); put("run", p.reportId) }) } })
     }
@@ -177,6 +179,7 @@ internal fun Web.toFixPage(r: Web.Req) {
 private fun Web.toFixRow(i: ToFix.Item, by: String): String {
     val what = when {
         i.suggestion != null -> """Suggested: ${h(i.suggestion!!.artistLine)} – ${h(i.suggestion!!.title)}${i.suggestion!!.album.takeIf { it.isNotBlank() }?.let { " <span class=\"muted\">(${h(it)})</span>" } ?: ""} · ${Math.round(i.score * 100)}%"""
+        i.rejected != null -> "Rejected by ${h(familyName(i.targetService))} when added: ${h(i.rejected.orEmpty())}"
         i.absent -> "${h(familyName(i.targetService))} returned nothing"
         else -> "Not found on ${h(familyName(i.targetService))}"
     }

@@ -161,7 +161,7 @@ private fun ServerSyncCard(
             }
             if (s.timing.isNotBlank()) Text(s.timing, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             lastRunText(s)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = if (s.last?.ok == false) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface) }
-            val toFix = s.last?.let { it.notFound + it.toCheck } ?: 0
+            val toFix = s.last?.let { it.notFound + it.rejected + it.toCheck } ?: 0
             if (toFix > 0) FilledTonalButton(onClick = onReview, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.Build, null, Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
@@ -214,10 +214,24 @@ fun ServerReviewSheet(runId: String, onDismiss: () -> Unit) {
             if (r == null && error == null) CircularProgressIndicator(Modifier.size(28.dp))
             if (r != null) {
                 if (r.notFound.isEmpty() && r.toCheck.isEmpty()) Text(stringResource(R.string.unmatched_none), style = MaterialTheme.typography.bodyMedium)
-                if (r.notFound.isNotEmpty()) {
-                    Text(stringResource(R.string.review_section_unmatched, r.notFound.size), style = MaterialTheme.typography.titleSmall)
-                    r.notFound.forEach { t ->
+                // The songs the target found and refused when added are no "not found": apart, with its answer.
+                val notFound = r.notFound.filter { it.id !in r.rejected }
+                val refused = r.notFound.filter { it.id in r.rejected }
+                if (notFound.isNotEmpty()) {
+                    Text(stringResource(R.string.review_section_unmatched, notFound.size), style = MaterialTheme.typography.titleSmall)
+                    notFound.forEach { t ->
                         ReviewRow("${t.artist} - ${t.title}", null) { TextButton(enabled = !busy, onClick = { act(true, t.id) }) { Text(stringResource(R.string.unmatched_ignore)) } }
+                    }
+                }
+                val by = r.rejectedBy
+                if (refused.isNotEmpty() && by != null) {
+                    if (notFound.isNotEmpty()) HorizontalDivider()
+                    Text(stringResource(R.string.review_section_refused, by, refused.size), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.review_refused_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    refused.forEach { t ->
+                        ReviewRow("${t.artist} - ${t.title}", stringResource(R.string.review_refused_reason, by, r.rejected[t.id].orEmpty())) {
+                            TextButton(enabled = !busy, onClick = { act(true, t.id) }) { Text(stringResource(R.string.unmatched_ignore)) }
+                        }
                     }
                 }
                 if (r.toCheck.isNotEmpty()) {

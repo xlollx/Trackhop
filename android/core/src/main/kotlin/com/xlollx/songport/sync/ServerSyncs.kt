@@ -184,6 +184,8 @@ class ServerSyncs(address: String, private val token: String) {
     data class Run(
         val id: String, val started: Long, val ok: Boolean, val error: String?,
         val added: Int, val removed: Int, val notFound: Int, val toCheck: Int,
+        /** Songs the target found and refused when they were added: not among [notFound], to fix all the same. */
+        val rejected: Int = 0,
     )
 
     /** A sync of the server, as its list says. */
@@ -198,7 +200,14 @@ class ServerSyncs(address: String, private val token: String) {
 
     data class ReviewTrack(val id: String, val artist: String, val title: String)
     data class ReviewMatch(val source: ReviewTrack, val match: ReviewTrack)
-    data class Review(val notFound: List<ReviewTrack>, val toCheck: List<ReviewMatch>)
+    /**
+     * A run's review. Among [notFound], [rejected] are the songs [rejectedBy] (the target's service) found
+     * and refused when they were added, by id with its answer; a server older than that says none.
+     */
+    data class Review(
+        val notFound: List<ReviewTrack>, val toCheck: List<ReviewMatch>,
+        val rejected: Map<String, String> = emptyMap(), val rejectedBy: String? = null,
+    )
 
     companion object {
         private val JSON = "application/json".toMediaType()
@@ -238,7 +247,7 @@ class ServerSyncs(address: String, private val token: String) {
         private fun run(e: JsonElement?): Run? {
             val o = e as? JsonObject ?: return null
             val id = o.idOrNull("id") ?: return null
-            return Run(id, o.time("started") ?: 0, o.flag("ok"), o.textOrNull("error"), o.count("added"), o.count("removed"), o.count("notFound"), o.count("toCheck"))
+            return Run(id, o.time("started") ?: 0, o.flag("ok"), o.textOrNull("error"), o.count("added"), o.count("removed"), o.count("notFound"), o.count("toCheck"), o.count("rejected"))
         }
 
         /** The server's GET /syncs, the entries that are not a sync left out. */
@@ -272,9 +281,15 @@ class ServerSyncs(address: String, private val token: String) {
 
         fun parseReview(e: JsonElement?): Review {
             val o = e as? JsonObject ?: throw Failure(Failure.Kind.ODD, "not a review")
+            // The songs refused when added, with the service's answer: only with the service that refused them.
+            val by = o.textOrNull("rejectedBy")?.takeIf { it.isNotBlank() }
+            val rejected = if (by == null) emptyMap() else (o["rejectedTracks"] as? JsonArray).orEmpty().mapNotNull { r ->
+                track((r as? JsonObject)?.get("track"))?.let { t -> t.id to r.textOrNull("reason").orEmpty() }
+            }.toMap()
             return Review(
                 (o["notFound"] as? JsonArray).orEmpty().mapNotNull { track(it) },
                 (o["toCheck"] as? JsonArray).orEmpty().mapNotNull { m -> (m as? JsonObject)?.let { mo -> track(mo["source"])?.let { s -> track(mo["match"])?.let { ReviewMatch(s, it) } } } },
+                rejected, by.takeIf { rejected.isNotEmpty() },
             )
         }
     }

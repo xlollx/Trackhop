@@ -7,8 +7,10 @@ import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.providers.Providers
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -773,6 +775,39 @@ class ApiCallsTest {
         assertTrue("b" in env.store.job("r")!!.ignoredSourceIds)
         assertEquals(400, call("POST", "runs/r1/review", """{"action":"keep","tracks":["c"]}""").code)
         assertEquals(400, call("POST", "runs/r1/review", """{"action":"dance"}""").code)
+    }
+
+    /** Songs the target found and refused when added: among notFound, as before, and apart with the service's answer. */
+    @Test fun aReviewSaysWhichSongsTheTargetRefusedAndWhy() {
+        Features.v2 = true
+        env.store.upsertJob(SyncJob("j", "Rej", PlaylistRef("csv", "In", "In"), PlaylistRef("csv", "Out", "Out")))
+        val a = Track(id = "a", title = "Alpha", artists = listOf("One"))
+        val b = Track(id = "b", title = "Beta", artists = listOf("Two"))
+        env.store.addReport(
+            SyncReport(
+                id = "j1", jobId = "j", jobName = "Rej", startedEpoch = 2, durationMs = 1,
+                unmatched = listOf(a.toString()), unmatchedTracks = listOf(a, b), rejected = mapOf("b" to "Item not found in library"),
+            ),
+        )
+        val review = call("GET", "runs/j1/review").obj
+        assertEquals(listOf("a", "b"), review["notFound"]!!.jsonArray.map { it.jsonObject.s("id") })
+        val refused = review["rejectedTracks"]!!.jsonArray.single().jsonObject
+        assertEquals("b", refused["track"]!!.jsonObject.s("id"))
+        assertEquals("Item not found in library", refused.s("reason"))
+        assertEquals(Providers.byId("csv")?.label(env) ?: "csv", review.s("rejectedBy"))
+        // A run with none: an empty list.
+        env.store.addReport(SyncReport(id = "j2", jobId = "j", jobName = "Rej", startedEpoch = 3, durationMs = 1, unmatched = listOf(a.toString()), unmatchedTracks = listOf(a)))
+        assertTrue(call("GET", "runs/j2/review").obj["rejectedTracks"]!!.jsonArray.isEmpty())
+        // To fix says it of the last run, apart from "not found".
+        env.store.addReport(
+            SyncReport(
+                id = "j3", jobId = "j", jobName = "Rej", startedEpoch = 4, durationMs = 1,
+                unmatched = listOf(a.toString()), unmatchedTracks = listOf(a, b), rejected = mapOf("b" to "Item not found in library"),
+            ),
+        )
+        val items = call("GET", "tofix").also { assertEquals(it.text, 200, it.code) }.obj["groups"]!!.jsonArray.flatMap { it.jsonObject["items"]!!.jsonArray }.map { it.jsonObject }
+        assertEquals("Item not found in library", items.single { it["track"]!!.jsonObject.s("id") == "b" }.s("rejected"))
+        assertTrue(items.single { it["track"]!!.jsonObject.s("id") == "a" }["rejected"] is JsonNull)
     }
 
     /** The phone sends its review choices for a sync it handed over; the server takes the newer ones in and answers all of its own. */

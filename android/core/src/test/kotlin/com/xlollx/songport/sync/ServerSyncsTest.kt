@@ -169,6 +169,25 @@ class ServerSyncsTest {
         assertEquals(listOf(false, true, false), list.map { it.twin })
     }
 
+    @Test fun aReviewSaysTheSongsTheTargetRefusedApartWithItsAnswer() {
+        val r = ServerSyncs.parseReview(parseJson("""{"notFound":[{"id":"x","artist":"A","title":"T"},{"id":"z","artist":"C","title":"V"}],"toCheck":[],
+            "rejectedTracks":[{"track":{"id":"z","artist":"C","title":"V"},"reason":"Item not found in library"}],"rejectedBy":"Jellyfin"}"""))
+        assertEquals(listOf("x", "z"), r.notFound.map { it.id })
+        assertEquals(mapOf("z" to "Item not found in library"), r.rejected)
+        assertEquals("Jellyfin", r.rejectedBy)
+        // A server older than that says none: every song is not found, as it was.
+        val old = ServerSyncs.parseReview(parseJson("""{"notFound":[{"id":"x","artist":"A","title":"T"}],"toCheck":[]}"""))
+        assertTrue(old.rejected.isEmpty())
+        assertEquals(null, old.rejectedBy)
+        // Without the service that refused them they are not said to be refused.
+        assertTrue(ServerSyncs.parseReview(parseJson("""{"notFound":[],"toCheck":[],"rejectedTracks":[{"track":{"id":"z"},"reason":"no"}]}""")).rejected.isEmpty())
+        // A run counts them apart from the not found.
+        val run = ServerSyncs.parseSyncs(parseJson("""[{"id":"s1","source":{"service":"spotify"},"target":{"service":"jellyfin"},
+            "lastResult":{"id":"r9","ok":true,"added":3,"removed":0,"notFound":1,"rejected":2,"toCheck":0}}]""")).single().last!!
+        assertEquals(1, run.notFound)
+        assertEquals(2, run.rejected)
+    }
+
     @Test fun theServersSyncsAreReadAndCheckedEntryByEntry() {
         val list = ServerSyncs.parseSyncs(parseJson("""[
             {"id":"s1","name":"Gym","source":{"service":"spotify","serviceName":"Spotify","playlistId":"37i","playlist":"Gym mix"},
