@@ -506,18 +506,17 @@ private fun MainScreen(
             if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) queued.forEach { com.xlollx.songport.sync.OfflineQueue.cancel(ctx, it) }
         }
     }
-    // Google Play build only: when the syncs running with the app open have all ended well, Google Play may
-    // show its review prompt, rarely (update/ReviewPolicy.kt). The other builds' StoreReview does nothing.
+    // Google Play build only (the other builds' StoreReview never asks): when the syncs running with the app open
+    // have all ended, the review prompt is armed. It is asked later, at a calm moment (below; update/ReviewPolicy.kt).
     val syncsRunning = com.xlollx.songport.sync.SyncState.running.collectAsState().value.isNotEmpty()
     var syncsWereRunning by remember { mutableStateOf(false) }
+    var reviewArmed by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(syncsRunning) {
         if (syncsRunning) syncsWereRunning = true
         else if (syncsWereRunning) {
             syncsWereRunning = false
-            val activity = ctx as? androidx.activity.ComponentActivity
-            if (activity != null && activity.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
-                com.xlollx.songport.update.StoreReview.afterSyncs(activity, Store.get(ctx).data.reports)
-            }
+            // Not while the welcome is on: a run that ends meanwhile arms nothing.
+            if (com.xlollx.songport.update.StoreReview.enabled && store.data.settings.onboardingDone) reviewArmed = true
         }
     }
     // "Back online", once, when the connection returns while the app is open.
@@ -953,6 +952,28 @@ private fun MainScreen(
         if (com.xlollx.songport.ui.WhatsNew.compareVersions(store.data.settings.whatsNewSeen, newest) < 0) {
             store.updateSettings { it.copy(whatsNewSeen = newest) }
         }
+    }
+    // The review prompt (Google Play build), when armed above: asked only at a calm moment (ReviewPolicy.calm), back on
+    // the Syncs tab with no page, sheet, dialog or first-run step over it, nothing running, nobody ticking syncs, and the
+    // screen still for a few seconds. Coming back to the app counts (resumes). Whether it is due is checked as it is asked.
+    val windowFocused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
+    val reviewCalm = com.xlollx.songport.update.ReviewPolicy.calm(com.xlollx.songport.update.ReviewPolicy.Moment(
+        onSyncsTab = tab == MainActivity.TAB_SYNCS,
+        pageOpen = overlay != null,
+        sheetOpen = whatsNew.isNotEmpty() || newSyncChooser || alexaShortcut || sharedLink != null || sharedTrack != null,
+        covered = !windowFocused,
+        syncRunning = syncsRunning,
+        firstRun = tourStep != null || firstSheet || connectNow != null || firstSyncFor != null || firstSyncReady != null,
+        selecting = syncSelecting.value || syncSelection.value.isNotEmpty(),
+    ))
+    val reviewCalmNow = androidx.compose.runtime.rememberUpdatedState(reviewCalm)
+    LaunchedEffect(reviewArmed, reviewCalm, resumes) {
+        if (!reviewArmed || !reviewCalm) return@LaunchedEffect
+        kotlinx.coroutines.delay(com.xlollx.songport.update.ReviewPolicy.SETTLE_MS)
+        val activity = ctx as? androidx.activity.ComponentActivity ?: return@LaunchedEffect
+        if (!activity.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return@LaunchedEffect
+        reviewArmed = false
+        com.xlollx.songport.update.StoreReview.afterSyncs(activity, store.data) { reviewCalmNow.value && activity.hasWindowFocus() }
     }
     if (overlay != null) {
         // The tabs' Scaffold (and its snackbar host) is not composed under a full-screen page: its
