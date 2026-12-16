@@ -4389,4 +4389,16 @@
     <string name="schedule_offer_body">Trackhop peut relancer la sync « %1$s » en arrière-plan : les nouveaux titres suivent sans que tu aies à ouvrir l\'app. Tu peux la modifier ou l\'arrêter quand tu veux.</string>
     <string name="schedule_offer_no">Non merci</string>
     <string name="schedule_offer_done">Planification définie : %1$s</string>
+    <string name="filters_title">Filtres</string>
+    <string name="filters_desc">Choisissez ce que cette synchronisation laisse de côté.</string>
+    <string name="filter_blocklist">Liste de blocage</string>
+    <string name="filter_ai">Ignorer les artistes IA connus</string>
+    <string name="filter_follow">Suivre les réglages</string>
+    <string name="filter_always">Toujours</string>
+    <string name="filter_never">Jamais</string>
+    <string name="filter_follow_blocklist_off">Réglages : désactivée (la liste est vide)</string>
+    <string name="filter_follow_blocklist_on">Réglages : activée, %1$d dans la liste</string>
+    <string name="filter_follow_ai_off">Réglages : désactivé</string>
+    <string name="filter_follow_ai_on">Réglages : activé</string>
+    <string name="filter_blocklist_empty_link">La liste de blocage est vide. Ouvrez Réglages › Liste de blocage</string>
 </resources>

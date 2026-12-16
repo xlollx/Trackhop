@@ -102,6 +102,17 @@ internal fun changed(job: SyncJob, b: JsonObject): SyncJob {
     return job.copy(mirrorRemovals = mode == "mirror", followsChanges = mode == "mirror" && (follows ?: job.followsChanges), archive = mode == "archive")
 }
 
+/** A sync's own choice for a filter ("blocklist", "aiFilter"): follow (Settings'), always or never; null when not given. */
+internal fun filterMode(b: JsonObject, key: String): com.xlollx.songport.model.FilterMode? {
+    val t = b.text(key)?.lowercase() ?: return null
+    return when (t) {
+        "follow", "settings" -> com.xlollx.songport.model.FilterMode.FOLLOW
+        "always", "on" -> com.xlollx.songport.model.FilterMode.ON
+        "never", "off" -> com.xlollx.songport.model.FilterMode.OFF
+        else -> throw IllegalArgumentException("\"$key\" is follow (as Settings has it), always or never.")
+    }
+}
+
 /**
  * [job] with the matching choices in [b] (the editor's "Matching"): "policy" {strictness: lenient,
  * normal or strict (or -1, 0, 1); explicit: clean, either or explicit (or -1, 0, 1); sameAlbum;
@@ -110,6 +121,8 @@ internal fun changed(job: SyncJob, b: JsonObject): SyncJob {
 internal fun matching(job: SyncJob, b: JsonObject): SyncJob {
     var j = job
     b.flag("keepOrder")?.let { j = j.copy(keepOrder = it) }
+    filterMode(b, "blocklist")?.let { j = j.copy(blocklistMode = it) }
+    filterMode(b, "aiFilter")?.let { j = j.copy(aiFilterMode = it) }
     val p = b["policy"] ?: return j
     if (p !is JsonObject) throw IllegalArgumentException("\"policy\" is an object: {\"strictness\": \"strict\", \"explicit\": \"clean\", \"sameAlbum\": true, \"studioOnly\": true}.")
     fun level(k: String, words: List<String>): Int? {

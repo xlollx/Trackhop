@@ -4380,4 +4380,16 @@
     <string name="schedule_offer_body">Trackhop kann den Sync „%1$s“ im Hintergrund erneut ausführen, damit neue Songs nachkommen, ohne dass du die App öffnest. Du kannst das jederzeit ändern oder beenden.</string>
     <string name="schedule_offer_no">Nein danke</string>
     <string name="schedule_offer_done">Zeitplan festgelegt: %1$s</string>
+    <string name="filters_title">Filter</string>
+    <string name="filters_desc">Lege fest, was diese Synchronisierung auslässt.</string>
+    <string name="filter_blocklist">Sperrliste</string>
+    <string name="filter_ai">Bekannte KI-Künstler überspringen</string>
+    <string name="filter_follow">Wie in den Einstellungen</string>
+    <string name="filter_always">Immer</string>
+    <string name="filter_never">Nie</string>
+    <string name="filter_follow_blocklist_off">Einstellungen: aus (die Liste ist leer)</string>
+    <string name="filter_follow_blocklist_on">Einstellungen: an, %1$d auf der Liste</string>
+    <string name="filter_follow_ai_off">Einstellungen: aus</string>
+    <string name="filter_follow_ai_on">Einstellungen: an</string>
+    <string name="filter_blocklist_empty_link">Die Sperrliste ist leer. Öffne Einstellungen › Sperrliste</string>
 </resources>

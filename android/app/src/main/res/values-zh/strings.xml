@@ -4249,4 +4249,16 @@
     <string name="schedule_offer_body">Trackhop 可以在后台再次运行同步“%1$s”，这样新歌无需打开应用就会跟上。你可以随时更改或停止。</string>
     <string name="schedule_offer_no">不用了</string>
     <string name="schedule_offer_done">已设置计划：%1$s</string>
+    <string name="filters_title">过滤器</string>
+    <string name="filters_desc">选择此同步要排除的内容。</string>
+    <string name="filter_blocklist">屏蔽列表</string>
+    <string name="filter_ai">跳过已知的 AI 艺术家</string>
+    <string name="filter_follow">跟随设置</string>
+    <string name="filter_always">始终</string>
+    <string name="filter_never">从不</string>
+    <string name="filter_follow_blocklist_off">设置：关闭（列表为空）</string>
+    <string name="filter_follow_blocklist_on">设置：开启，列表中有 %1$d 项</string>
+    <string name="filter_follow_ai_off">设置：关闭</string>
+    <string name="filter_follow_ai_on">设置：开启</string>
+    <string name="filter_blocklist_empty_link">屏蔽列表为空。打开 设置 › 屏蔽列表</string>
 </resources>

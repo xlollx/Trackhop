@@ -4248,4 +4248,16 @@
     <string name="schedule_offer_body">Trackhop이 “%1$s” 동기화를 백그라운드에서 다시 실행할 수 있어요. 앱을 열지 않아도 새 곡이 따라와요. 언제든 바꾸거나 멈출 수 있어요.</string>
     <string name="schedule_offer_no">아니요</string>
     <string name="schedule_offer_done">일정을 설정했어요: %1$s</string>
+    <string name="filters_title">필터</string>
+    <string name="filters_desc">이 동기화에서 제외할 항목을 선택하세요.</string>
+    <string name="filter_blocklist">차단 목록</string>
+    <string name="filter_ai">알려진 AI 아티스트 건너뛰기</string>
+    <string name="filter_follow">설정에 따름</string>
+    <string name="filter_always">항상</string>
+    <string name="filter_never">안 함</string>
+    <string name="filter_follow_blocklist_off">설정: 꺼짐(목록이 비어 있음)</string>
+    <string name="filter_follow_blocklist_on">설정: 켜짐, 목록에 %1$d개</string>
+    <string name="filter_follow_ai_off">설정: 꺼짐</string>
+    <string name="filter_follow_ai_on">설정: 켜짐</string>
+    <string name="filter_blocklist_empty_link">차단 목록이 비어 있습니다. 설정 › 차단 목록 열기</string>
 </resources>

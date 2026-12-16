@@ -4644,4 +4644,16 @@
     <string name="schedule_offer_body">Trackhop może uruchamiać synchronizację „%1$s” ponownie w tle, więc nowe utwory pojawiają się bez otwierania aplikacji. Możesz to zmienić lub zatrzymać w każdej chwili.</string>
     <string name="schedule_offer_no">Nie, dziękuję</string>
     <string name="schedule_offer_done">Ustawiono harmonogram: %1$s</string>
+    <string name="filters_title">Filtry</string>
+    <string name="filters_desc">Wybierz, co ta synchronizacja pomija.</string>
+    <string name="filter_blocklist">Lista blokad</string>
+    <string name="filter_ai">Pomijaj znanych artystów AI</string>
+    <string name="filter_follow">Jak w ustawieniach</string>
+    <string name="filter_always">Zawsze</string>
+    <string name="filter_never">Nigdy</string>
+    <string name="filter_follow_blocklist_off">Ustawienia: wyłączona (lista jest pusta)</string>
+    <string name="filter_follow_blocklist_on">Ustawienia: włączona, %1$d na liście</string>
+    <string name="filter_follow_ai_off">Ustawienia: wyłączone</string>
+    <string name="filter_follow_ai_on">Ustawienia: włączone</string>
+    <string name="filter_blocklist_empty_link">Lista blokad jest pusta. Otwórz Ustawienia › Lista blokad</string>
 </resources>

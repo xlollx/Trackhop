@@ -4389,4 +4389,16 @@
     <string name="schedule_offer_body">O Trackhop pode executar a sincronização “%1$s” de novo em segundo plano, e as músicas novas chegam sem você abrir o app. Você pode mudar ou parar quando quiser.</string>
     <string name="schedule_offer_no">Não, obrigado</string>
     <string name="schedule_offer_done">Agendamento definido: %1$s</string>
+    <string name="filters_title">Filtros</string>
+    <string name="filters_desc">Escolha o que esta sincronização deixa de fora.</string>
+    <string name="filter_blocklist">Lista de bloqueio</string>
+    <string name="filter_ai">Pular artistas de IA conhecidos</string>
+    <string name="filter_follow">Seguir as configurações</string>
+    <string name="filter_always">Sempre</string>
+    <string name="filter_never">Nunca</string>
+    <string name="filter_follow_blocklist_off">Configurações: desativada (a lista está vazia)</string>
+    <string name="filter_follow_blocklist_on">Configurações: ativada, %1$d na lista</string>
+    <string name="filter_follow_ai_off">Configurações: desativado</string>
+    <string name="filter_follow_ai_on">Configurações: ativado</string>
+    <string name="filter_blocklist_empty_link">A lista de bloqueio está vazia. Abra Configurações › Lista de bloqueio</string>
 </resources>

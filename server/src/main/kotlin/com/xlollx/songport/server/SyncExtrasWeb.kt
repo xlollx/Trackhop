@@ -31,7 +31,21 @@ ${radio("explicit", 1, p.explicit, "Prefer the explicit version")}
 <label class="check"><input type="checkbox" name="sameAlbum"${if (p.sameAlbum) " checked" else ""}> Same album: a song from another album counts much less</label>
 <label class="check"><input type="checkbox" name="studioOnly"${if (p.studioOnly) " checked" else ""}> Studio versions only: never a live, remix, acoustic or karaoke version in place of one that is not</label>
 <label class="check"><input type="checkbox" name="artistNamesCanDiffer"${if (p.artistsMayDiffer) " checked" else ""}> Artist names can differ: the same title, length and album is enough (as for 周杰倫 and Jay Chou); without an album, to review</label>
-<label class="check"><input type="checkbox" name="keepOrder"${if (job?.keepOrder == true) " checked" else ""}> Keep the source's order in the destination (a little slower on some services)</label></fieldset>"""
+<label class="check"><input type="checkbox" name="keepOrder"${if (job?.keepOrder == true) " checked" else ""}> Keep the source's order in the destination (a little slower on some services)</label></fieldset>
+<fieldset style="border:0;padding:0;margin:12px 0 0"><legend style="font-weight:600;font-size:14px">Filters</legend>
+<label>Blocklist${blocklistNow(this)}</label>
+${filterRadios("blocklist", job?.blocklistMode)}
+<label>Skip known AI artists</label>
+${filterRadios("aiFilter", job?.aiFilterMode)}</fieldset>"""
+}
+
+private fun blocklistNow(w: Web): String = w.env.store.data.settings.blocklist.let { if (it.isEmpty()) " (Settings: off, the list is empty)" else " (Settings: on, ${it.size} on the list)" }
+
+private fun filterRadios(name: String, now: com.xlollx.songport.model.FilterMode?): String {
+    val cur = now ?: com.xlollx.songport.model.FilterMode.FOLLOW
+    fun r(m: com.xlollx.songport.model.FilterMode, text: String) =
+        """<label class="check"><input type="radio" name="$name" value="${m.name}"${if (m == cur) " checked" else ""}> $text</label>"""
+    return r(com.xlollx.songport.model.FilterMode.FOLLOW, "Follow settings") + r(com.xlollx.songport.model.FilterMode.ON, "Always") + r(com.xlollx.songport.model.FilterMode.OFF, "Never")
 }
 
 /** [job] with the choices of [matchingFields], when its form had them. */
@@ -46,7 +60,8 @@ internal fun withMatching(job: SyncJob, form: Map<String, String>): SyncJob {
         artistsMayDiffer = form["artistNamesCanDiffer"] == "on",
         explicitOnly = form["explicitOnly"] == "on",
     )
-    return job.copy(policy = p, keepOrder = form["keepOrder"] == "on")
+    fun mode(k: String, now: com.xlollx.songport.model.FilterMode) = form[k]?.let { v -> com.xlollx.songport.model.FilterMode.values().firstOrNull { it.name == v } } ?: now
+    return job.copy(policy = p, keepOrder = form["keepOrder"] == "on", blocklistMode = mode("blocklist", job.blocklistMode), aiFilterMode = mode("aiFilter", job.aiFilterMode))
 }
 
 /** Preview on a sync's page: what a run would do now, read in the background (both playlists are read), shown on the task's page. */

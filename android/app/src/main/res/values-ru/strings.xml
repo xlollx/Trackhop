@@ -4642,4 +4642,16 @@
     <string name="schedule_offer_body">Trackhop может запускать синхронизацию «%1$s» снова в фоне, и новые треки появятся без открытия приложения. Это можно изменить или остановить в любой момент.</string>
     <string name="schedule_offer_no">Нет, спасибо</string>
     <string name="schedule_offer_done">Расписание задано: %1$s</string>
+    <string name="filters_title">Фильтры</string>
+    <string name="filters_desc">Выберите, что эта синхронизация пропускает.</string>
+    <string name="filter_blocklist">Чёрный список</string>
+    <string name="filter_ai">Пропускать известных ИИ-исполнителей</string>
+    <string name="filter_follow">Как в настройках</string>
+    <string name="filter_always">Всегда</string>
+    <string name="filter_never">Никогда</string>
+    <string name="filter_follow_blocklist_off">Настройки: выключен (список пуст)</string>
+    <string name="filter_follow_blocklist_on">Настройки: включён, в списке: %1$d</string>
+    <string name="filter_follow_ai_off">Настройки: выключено</string>
+    <string name="filter_follow_ai_on">Настройки: включено</string>
+    <string name="filter_blocklist_empty_link">Чёрный список пуст. Откройте Настройки › Чёрный список</string>
 </resources>

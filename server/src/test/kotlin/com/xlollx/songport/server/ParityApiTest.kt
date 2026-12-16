@@ -86,6 +86,24 @@ class ParityApiTest {
         assertTrue(env.store.job(id)!!.policy.explicit == -1)
     }
 
+    @Test fun theFilterChoicesAreSetShownAndFollowSettingsByDefault() {
+        val plain = newSync()
+        assertEquals("follow", plain.s("blocklist"))
+        assertEquals("follow", plain.s("aiFilter"))
+        val made = newSync(""","blocklist":"never","aiFilter":"always"""")
+        assertEquals("never", made.s("blocklist"))
+        assertEquals("always", made.s("aiFilter"))
+        val id = made.s("id")!!
+        assertEquals(com.xlollx.songport.model.FilterMode.OFF, env.store.job(id)!!.blocklistMode)
+        assertEquals(com.xlollx.songport.model.FilterMode.ON, env.store.job(id)!!.aiFilterMode)
+        // Only what is named changes.
+        val edited = call("PATCH", "syncs/$id", """{"blocklist":"follow"}""").obj
+        assertEquals("follow", edited.s("blocklist"))
+        assertEquals("always", edited.s("aiFilter"))
+        assertEquals(400, call("PATCH", "syncs/$id", """{"aiFilter":"sometimes"}""").code)
+        assertEquals(com.xlollx.songport.model.FilterMode.ON, env.store.job(id)!!.aiFilterMode)
+    }
+
     @Test fun theServicesListFindsAndFilters() {
         env.store.updateSettings { it.copy(connectors = listOf("csv", "jellyfin", "deezer_bridge")) }
         val all = call("GET", "services").arr.map { it.jsonObject.s("id") }
