@@ -55,7 +55,7 @@ en:
       - "<strong>ListenBrainz</strong>: no file at all. Choose <em>ListenBrainz</em> and type your username: this page asks ListenBrainz for your public listens and counts them as plays. This year and last come first; tick <em>Older years too</em> for the rest (the latest 100,000 listens at most)."
     stays_h: What happens to your file
     stays: "Your browser opens it on this page and reads it there, a piece at a time, so a large history works too. It is not sent to Trackhop or to anyone else. With a ListenBrainz username, your browser asks ListenBrainz for your public listens directly: the name goes to ListenBrainz, nothing goes to Trackhop. The page has no account, no cookies and no statistics about who uses it; the card is drawn here and saved by you. Close the tab and nothing is left."
-    guide: 'The Trackhop app makes a card like this from your playlists, on any service: <a href="/guide/hopback">Hopback, whenever you want</a>.'
+    guide: 'The Trackhop app for Android makes your Hopback from what you play or from your playlists, on any service: <a href="/guide/hopback">Hopback, whenever you want</a>.'
   convert:
     h1: Convert a playlist file
     lead: CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, JSON, an Apple Music/iTunes library, a rekordbox collection, a Shazam export or a plain list. Any size.
@@ -443,7 +443,7 @@ it:
       - "<strong>ListenBrainz</strong>: nessun file. Scegli <em>ListenBrainz</em> e scrivi il tuo nome utente: questa pagina chiede a ListenBrainz i tuoi ascolti pubblici e conta quante volte hai ascoltato ogni brano, non i minuti. Prima arrivano quest'anno e l'anno scorso; spunta <em>Anche gli anni precedenti</em> per il resto (al massimo gli ultimi 100.000 ascolti)."
     stays_h: Cosa succede al tuo file
     stays: "Lo apre il tuo browser in questa pagina e lo legge lì, un pezzo alla volta, così funziona anche una cronologia grande. Non viene inviato a Trackhop né a nessun altro. Con un nome utente ListenBrainz è il tuo browser a chiedere direttamente a ListenBrainz i tuoi ascolti pubblici: il nome va a ListenBrainz, a Trackhop non arriva niente. La pagina non ha account, cookie o statistiche su chi la usa; la scheda è disegnata qui e la salvi tu. Chiudi la scheda del browser e non resta niente."
-    guide: 'L''app Trackhop crea una scheda così dalle tue playlist, su qualsiasi servizio: <a href="/guide/hopback-quando-vuoi">Hopback, quando vuoi</a>.'
+    guide: 'L''app Trackhop per Android crea il tuo Hopback da quello che ascolti o dalle tue playlist, su qualsiasi servizio: <a href="/guide/hopback-quando-vuoi">Hopback, quando vuoi</a>.'
   convert:
     h1: Convertire un file di playlist
     lead: CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, JSON, una libreria di Apple Music/iTunes, una collezione di rekordbox, un'esportazione di Shazam o un elenco semplice. Di qualsiasi dimensione.

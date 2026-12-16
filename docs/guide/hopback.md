@@ -1,53 +1,65 @@
 ---
 title: Hopback, your year in review any time, from Spotify, Apple Music, YouTube Music or any service
-description: 'Make a year-in-review card whenever you want, not just in December: top artists, decades, your musical age and hours of music, from Spotify, Apple Music, YouTube Music, TIDAL or Deezer. With history, free.'
+description: 'Your year in review whenever you want, not just in December: a story of cards with your No. 1, top songs, decades and musical age, and a record label to share as a picture or a video. From Spotify, Apple Music, YouTube Music, TIDAL or Deezer. Free.'
 i18n: hopback
 ---
 
 # Hopback: your year in review, whenever you want
 
-A year-end recap comes once, in December, and only on some services. **Hopback**, in Trackhop,
-makes a year-in-review card **any day you like**, from any service you use: Spotify, Apple Music, YouTube
+A year-end recap comes once, in December, and only on some services. **Hopback** (Year Rewind),
+in Trackhop, makes your year in review **any day you like**, from any service you use: Spotify, Apple Music, YouTube
 Music, Amazon Music, TIDAL, Deezer, Qobuz, or your own Navidrome, Jellyfin or Plex. Make one now,
-another in three months, and compare them. It is free, open source, and nothing is uploaded: the
-card is made on your phone.
+another in three months, and compare them. It is free, open source, and nothing is uploaded: your
+Hopback is made on your phone.
 
-## What's on the card?
+## What's in it?
 
-- **Top artists**: the artists that fill your playlists the most.
-- **Decades**: how your music splits across the 60s, 70s, 80s and on, as percentages.
-- **Your musical age**: "you listen like someone born in…", worked out from when your songs came
-  out.
-- **The numbers**: songs in your playlists, artists, and hours (or minutes) of music.
-- **Oldest song** and **latest addition**.
-- **Services**: which of your services the card was made from.
+**Play your Hopback** shows it as a story, one card at a time, as if pressed onto records:
 
-It comes in two sizes, a tall one for **stories** and a **square** one for posts, ready to share.
+- **Guess your No. 1**: three records, your top three artists shuffled; tap the one you think it is
+  (or skip the guess).
+- **Your No. 1**, and the song of theirs you played most.
+- **Your top songs** and your **most played artists**. Made from playlists and liked songs instead
+  of plays, it shows your **most present artists**.
+- **How much music**: the different songs and artists, only where the service really counts them.
+- **Your decades**: how your music splits across the 60s, 70s, 80s and on.
+- **Record speed**: your musical age ("you listen like someone born in…") as a turntable says it,
+  33⅓, 45 or 78 rpm.
+- **Side A and side B**: the songs you kept spinning, and the new or oldest ones.
+- **The label**: a record label with your top five, to keep.
+
+The label is shared as a tall picture for **stories**, a **square** one for posts, or a short
+**video** of the record turning. Choose its look first: a light or dark background and one of six
+label colours. Below the story the page keeps every figure: top artists, decades, the numbers, the
+oldest song and the latest addition.
 
 ## How is it different from a service's year-end recap?
 
 A streaming service's year-end recap counts what you **played** during the year, from its own
-listening data. Hopback made from your playlists reads **what you keep**, your liked songs and the playlists you made, and makes the card
-from that. So it is not a replacement for the year-end recap; it is a portrait of your library,
+listening data. Hopback made from your playlists reads **what you keep**, your liked songs and the playlists you made, and makes your
+Hopback from that. So it is not a replacement for the year-end recap; it is a portrait of your library,
 available whenever you want and on any service. The upside is that it works the same on services
-that have no year-end recap at all, and it can mix several of them into one card if you use more than one.
+that have no year-end recap at all, and it can mix several of them into one Hopback if you use more than one.
 
-## How do I make my Hopback card?
+## How do I make my Hopback?
 
 1. **Install Trackhop** on Android ([download](/)).
 2. **Connect your service**: *Accounts → Add connector*, signing in on the service's own page.
    One service is enough.
 3. Open the **Discover** tab and tap **Hopback**.
-4. Under **Services to include**, tick the services to read (your choice is remembered for next
-   time).
-5. Tap **Make my card**. Trackhop reads your liked songs and playlists, counts, and shows the card.
-6. Share it as a story or a square image, or just keep it.
+4. Under **Take your plays from**, pick a service that knows what you play, and the period; or pick
+   **Playlists** and, under **Services to include**, tick the services to read (your choice is
+   remembered for next time).
+5. Tap **Make my card** (**Make a new one** the next time). Trackhop reads, counts, and makes your
+   Hopback.
+6. Tap **Play your Hopback** to watch the story, and share the label on the last card as a story,
+   a square picture or a video, or just keep it.
 
 A big library takes a little while to read; the page shows how many songs it has found so far.
 
 ## From what you really play
 
-Since Trackhop 2.0 the card is made from what you really **play**, when a connected service knows it.
+Since Trackhop 2.0 your Hopback is made from what you really **play**, when a connected service knows it.
 Trackhop picks the best one you have:
 
 1. **Last.fm** or **ListenBrainz**: every play counted (scrobbles), for the **last month**, **6
@@ -62,21 +74,28 @@ Trackhop picks the best one you have:
    no counts.
 6. **Apple Music**: your recent plays and Replay.
 
-The card then adds your **top songs** of the period with their covers, and, with Last.fm, the
+Your Hopback then adds your **top songs** of the period with their covers, and, with Last.fm, the
 **discovery of the period**: the artist you played most who was not in your previous period. Under
-**Based on** you pick where to read from and the period; **Playlists** keeps today's card, made from
-what you keep. The card always says which it is.
+**Take your plays from** you pick where to read from and the period: each service makes its own
+Hopback. **Playlists** makes it from what you keep instead. Your Hopback always says which it is.
 
-## Does it keep my old cards?
+## Does it keep my old ones?
 
-Yes. Every card you make goes into the **History** under it, with the date it was **Made on**. Tap
+Yes. Every Hopback you make goes into the **History** under it, with the date it was **Made on**. Tap
 an older one to see it again, or **Delete this Hopback** to drop it (with Undo). **Make a new one**
 whenever your playlists have changed: after a summer of new music, the musical age and the decades
 often move more than you would expect.
 
+## No Android phone?
+
+On an iPhone or a computer, [trackhop.org/hopback](/hopback) makes the same story in your browser,
+from the data export of Spotify, Apple Music or YouTube Music, or straight from your ListenBrainz
+username. Nothing is uploaded there either. On an iPhone a card you share opens on a sheet: press and
+hold it to save it to Photos.
+
 ## Is my data sent anywhere?
 
-No. The card is computed on your phone from what your services already return to Trackhop.
+No. Your Hopback is computed on your phone from what your services already return to Trackhop.
 Trackhop has no server; nothing leaves the phone unless you share the image yourself. When the
 service does not say when songs came out, their titles are looked up anonymously in Deezer's
 public catalogue.
