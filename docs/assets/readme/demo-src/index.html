@@ -93,8 +93,8 @@ nodes($('nodes'),SERVICES.map((_,i)=>[720+(i%4)*118,480+Math.floor(i/4)*110]));
 nodes($('n2'),SERVICES.map((_,i)=>[1040+(i%3)*80,120+Math.floor(i/3)*90]).slice(0,8));
 const CX=300,CY=340;
 function setLabel(i){
-  const L=$('lab');
-  L.innerHTML=i===0?`<img src="logo.png"><div class="e">SIDE A</div>`:`<div class="e">${LAB[i][0]} · SIDE A</div><div class="t">${LAB[i][1]}</div>`;
+  /* the same printed label as the record behind trackhop.org, in the Vinyl crimson */
+  const L=$('lab');if(!L.dataset.on){L.dataset.on=1;L.innerHTML=`<svg viewBox="0 0 200 200" width="250" height="250"><defs><path id="lt" d="M 100 100 m -76 0 a 76 76 0 1 1 152 0"/><path id="lb" d="M 100 100 m -84 0 a 84 84 0 0 0 168 0"/></defs><g fill="none" stroke="#f6e3e7" stroke-opacity=".45"><circle cx="100" cy="100" r="96" stroke-width="1.4"/><circle cx="100" cy="100" r="28" stroke-width=".9"/></g><g fill="#f6e3e7" font-family="Helvetica, Arial, sans-serif" text-anchor="middle"><text font-size="12.5" font-weight="700" letter-spacing="3.2"><textPath href="#lt" startOffset="50%">TRACKHOP RECORDS</textPath></text><text font-size="6.4" letter-spacing="1.4" fill-opacity=".8"><textPath href="#lb" startOffset="50%">℗ 2026 TRACKHOP · FREE AND OPEN SOURCE · AGPL-3.0</textPath></text><text x="48" y="96" font-size="7" font-weight="700" letter-spacing="1">SIDE</text><text x="48" y="112" font-size="15" font-weight="700">A</text><text x="152" y="96" font-size="7" font-weight="700" letter-spacing="1">33⅓</text><text x="152" y="108" font-size="7" letter-spacing="1">RPM</text><text x="100" y="62" font-size="6.5" letter-spacing="2" fill-opacity=".8">STEREO</text><text x="100" y="144" font-size="10" font-style="italic">Playlist sync, free</text><text x="100" y="158" font-size="6" letter-spacing="1.6" fill-opacity=".8">TH-230 · LP</text></g><circle cx="100" cy="100" r="4.5" fill="#16120e"/></svg>`}
 }
 function setTL(i,t){
   const tl=$('tl');if(tl.dataset.i!=i){tl.dataset.i=i;tl.innerHTML=TL[i].map((s,k)=>`<div><b>${i?'A'+i+'.'+(k+1):'A0'}</b>${s}</div>`).join('')}
