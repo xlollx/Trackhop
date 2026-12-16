@@ -4464,4 +4464,19 @@
     <string name="filter_follow_ai_off">设置：关闭</string>
     <string name="filter_follow_ai_on">设置：开启</string>
     <string name="filter_blocklist_empty_link">屏蔽列表为空。打开 设置 › 屏蔽列表</string>
+    <string name="provider_note_kodi">你的 Kodi。会读取已保存的音乐播放列表；喜欢的歌曲是评分在 8 分以上（满分 10）的歌曲，喜欢一首歌会把它的评分设为 10。Kodi 无法通过远程 API 修改播放列表文件，因此在这里创建的播放列表会以 .m3u 文件写入 Kodi 的播放列表文件夹（在下方选择）。</string>
+    <string name="login_hint_kodi">输入你的 Kodi 的地址（例如 http://192.168.1.10:8080）。在 Kodi 中打开 设置 › 服务 › 控制，开启“允许通过 HTTP 远程控制”。只有在那里设置了用户名和密码时才需要填写。</string>
+    <string name="error_kodi_not_found">该地址没有 Kodi 响应。请检查地址和端口（通常是 8080），以及 Kodi 中是否已开启 HTTP 远程控制。</string>
+    <string name="error_kodi_password">Kodi 需要用户名和密码。请检查后重试。</string>
+    <string name="error_kodi_playlist_read_only">此播放列表属于 Kodi：Trackhop 只读取它，只会修改自己创建的播放列表。</string>
+    <string name="kodi_folder_missing">未设置 Kodi 播放列表文件夹，或已无法访问。请在 Kodi 账户页面选择。</string>
+    <string name="kodi_folder_title">Kodi 播放列表文件夹</string>
+    <string name="kodi_folder_desc">为 Kodi 创建的播放列表会以包含歌曲路径的 .m3u 文件写入这里。不是 Trackhop 创建的文件永远不会被覆盖。</string>
+    <string name="kodi_folder_hint">选择与此设备共享的 Kodi userdata/playlists/music 文件夹（SMB、Syncthing、已挂载的卷）。Kodi 会立即列出新文件。</string>
+    <string name="kodi_folder_stop">不再使用此文件夹</string>
+    <string name="provider_note_albums1001">你的 1001 Albums Generator 项目，只读：到目前为止它给你的专辑。无需登录，无需密钥。</string>
+    <string name="login_hint_albums1001">输入你的项目名称（页面地址的末尾，1001albumsgenerator.com/你的名称），或粘贴链接。</string>
+    <string name="albums1001_name_invalid">这不是项目名称，也不是 1001 Albums Generator 页面的链接。</string>
+    <string name="albums1001_not_found">1001 Albums Generator 上没有名为 %1$s 的项目。</string>
+    <string name="albums1001_so_far">目前为止的专辑</string>
 </resources>

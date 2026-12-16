@@ -4606,4 +4606,19 @@
     <string name="filter_follow_ai_off">Réglages : désactivé</string>
     <string name="filter_follow_ai_on">Réglages : activé</string>
     <string name="filter_blocklist_empty_link">La liste de blocage est vide. Ouvrez Réglages › Liste de blocage</string>
+    <string name="provider_note_kodi">Votre Kodi. Les listes de lecture musicales enregistrées sont lues ; les titres aimés sont ceux notés 8 ou plus sur 10, et aimer un titre met sa note à 10. Kodi ne peut pas modifier un fichier de liste via son API distante : une liste créée ici est donc écrite en fichier .m3u dans le dossier des listes de Kodi (choisi ci-dessous).</string>
+    <string name="login_hint_kodi">Saisissez l\'adresse de votre Kodi (par exemple http://192.168.1.10:8080). Dans Kodi, ouvrez Paramètres › Services › Contrôle et activez « Autoriser le contrôle à distance via HTTP ». Nom d\'utilisateur et mot de passe seulement si vous en avez défini.</string>
+    <string name="error_kodi_not_found">Aucun Kodi n\'a répondu à cette adresse. Vérifiez l\'adresse et le port (souvent 8080) et que le contrôle à distance via HTTP est activé dans Kodi.</string>
+    <string name="error_kodi_password">Kodi demande un nom d\'utilisateur et un mot de passe. Vérifiez-les et réessayez.</string>
+    <string name="error_kodi_playlist_read_only">Cette liste appartient à Kodi : Trackhop la lit mais ne modifie que les listes qu\'il a créées lui-même.</string>
+    <string name="kodi_folder_missing">Aucun dossier de listes Kodi n\'est défini, ou il n\'est plus accessible. Choisissez-le sur la page du compte Kodi.</string>
+    <string name="kodi_folder_title">Dossier des listes Kodi</string>
+    <string name="kodi_folder_desc">Les listes créées pour Kodi sont écrites ici en fichiers .m3u avec les chemins des titres. Un fichier que Trackhop n\'a pas créé n\'est jamais écrasé.</string>
+    <string name="kodi_folder_hint">Choisissez le dossier userdata/playlists/music de Kodi, partagé avec cet appareil (SMB, Syncthing, un volume monté). Kodi affiche aussitôt les nouveaux fichiers.</string>
+    <string name="kodi_folder_stop">Ne plus utiliser ce dossier</string>
+    <string name="provider_note_albums1001">Votre projet 1001 Albums Generator, en lecture seule : les albums qu\'il vous a proposés jusqu\'ici. Sans connexion ni clé.</string>
+    <string name="login_hint_albums1001">Saisissez le nom de votre projet (la fin de l\'adresse de votre page, 1001albumsgenerator.com/votrenom) ou collez le lien.</string>
+    <string name="albums1001_name_invalid">Ce n\'est ni un nom de projet ni un lien vers une page de 1001 Albums Generator.</string>
+    <string name="albums1001_not_found">Aucun projet nommé %1$s sur 1001 Albums Generator.</string>
+    <string name="albums1001_so_far">Albums jusqu\'ici</string>
 </resources>

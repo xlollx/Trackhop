@@ -25,6 +25,11 @@ internal object GameOutput {
     /** A file for the folder. */
     class OutFile(val name: String, val mime: String, val bytes: ByteArray)
 
+    /** Kodi's playlists go to the folder of its own setting; the games to the games folder. */
+    private fun sinkOf(ctx: Env, service: String) =
+        if (service == "kodi") ctx.kodiSink() ?: throw ProviderException(ctx.text("kodi_folder_missing"))
+        else ctx.gamesSink() ?: throw ProviderException(ctx.text("games_folder_missing"))
+
     private fun kv(ctx: Env, service: String) = ctx.keyValues("games_$service")
     private fun ids(ctx: Env, service: String): List<String> =
         kv(ctx, service)["list"]?.let { runCatching { json.decodeFromString(ListSerializer(String.serializer()), it) }.getOrNull() }.orEmpty()
@@ -40,7 +45,7 @@ internal object GameOutput {
 
     /** A new, empty playlist; fails up front when no folder is chosen, instead of after the searching. */
     fun create(ctx: Env, service: String, name: String, taken: (String) -> List<String>): Playlist {
-        val sink = ctx.gamesSink() ?: throw ProviderException(ctx.text("games_folder_missing"))
+        val sink = sinkOf(ctx, service)
         val there = sink.names()
         val known = ids(ctx, service)
         val base = CsvCodec.safeName(name)
@@ -57,7 +62,7 @@ internal object GameOutput {
     /** [tracks] as the playlist's songs (added to, or with the removed ones taken out), then the files again. */
     fun update(ctx: Env, service: String, id: String, files: (base: String, name: String, tracks: List<Track>) -> List<OutFile>, change: (List<Track>) -> List<Track>) {
         val old = saved(ctx, service, id) ?: throw ProviderException("$service: unknown playlist $id")
-        val sink = ctx.gamesSink() ?: throw ProviderException(ctx.text("games_folder_missing"))
+        val sink = sinkOf(ctx, service)
         val now = Saved(old.name, change(old.tracks))
         sink.names()
         files(id.removePrefix(PREFIX), now.name, now.tracks).forEach { sink.write(it.name, it.mime, it.bytes) }

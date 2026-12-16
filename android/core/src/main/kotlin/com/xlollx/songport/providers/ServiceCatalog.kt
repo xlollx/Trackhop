@@ -88,6 +88,7 @@ object ServiceCatalog {
         "plex" to Info(Category.SERVER, listOf("Plexamp")),
         "lyrion" to Info(Category.SERVER, listOf("Logitech Media Server", "Squeezebox", "Squeezelite")),
         "mopidy" to Info(Category.SERVER, listOf("Iris")),
+        "kodi" to Info(Category.SERVER, listOf("XBMC", "LibreELEC", "OSMC", "CoreELEC", "Home theater")),
 
         "charts" to Info(Category.RADIO, listOf("Top 100", "Billboard")),
         "radio" to Info(Category.RADIO, listOf("FM", "Internet radio", "Station", "Icecast", "Shoutcast")),
@@ -97,6 +98,7 @@ object ServiceCatalog {
 
         "lastfm" to Info(Category.LISTENING, listOf("Scrobbles")),
         "librefm" to Info(Category.LISTENING, listOf("GNU FM", "Scrobbles")),
+        "albums1001" to Info(Category.LISTENING, listOf("1001 Albums You Must Hear Before You Die", "Album of the day", "Albums")),
         "maloja" to Info(Category.LISTENING, listOf("Scrobbles", "Scrobble server")),
         "listenbrainz" to Info(Category.LISTENING, listOf("MusicBrainz", "Scrobbles")),
 

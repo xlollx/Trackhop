@@ -53,6 +53,11 @@ class AndroidEnv private constructor(val context: Context) : Env {
         store.data.settings.gamesFolder.takeIf { it.isNotBlank() && com.xlollx.songport.sync.WantedFolderExport.problem(context, it) == null }
             ?.let { com.xlollx.songport.sync.WantedFolderExport.sink(context, Uri.parse(it)) }
 
+    /** Kodi's playlists folder (Account card of Kodi): the system picker's folder, when it can still be written. */
+    override fun kodiSink(): com.xlollx.songport.sync.WantedFolder.Sink? =
+        store.data.settings.kodiFolder.takeIf { it.isNotBlank() && com.xlollx.songport.sync.WantedFolderExport.problem(context, it) == null }
+            ?.let { com.xlollx.songport.sync.WantedFolderExport.sink(context, Uri.parse(it)) }
+
     /** The Clone Hero / YARG songs folder (Account card of Clone Hero): the picker's tree, read only. */
     override fun songsSource(): com.xlollx.songport.providers.CloneHeroProvider.Source? =
         store.data.settings.cloneHeroFolder.takeIf { it.isNotBlank() }?.let { Uri.parse(it) }

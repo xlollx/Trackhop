@@ -527,6 +527,43 @@ class AccountsTest {
         assertNotNull(env.tokens.get("jellyfin"))
     }
 
+    @Test fun kodiConnectsFromThePageAndTakesAFolderForItsPlaylists() {
+        val box = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+            createContext("/jsonrpc") { ex ->
+                ex.requestBody.readBytes()
+                val bytes = """{"jsonrpc":"2.0","id":1,"result":{"version":{"major":13,"minor":5,"patch":0}}}""".toByteArray()
+                ex.sendResponseHeaders(200, bytes.size.toLong())
+                ex.responseBody.use { it.write(bytes) }
+            }
+            start()
+        }
+        try {
+            val url = "http://127.0.0.1:${box.address.port}"
+            post("/connectors/add", mapOf("service" to "kodi"))
+            val page = get("/connectors/kodi").body()
+            // The address, and a user and password that may stay empty.
+            assertTrue(page.contains("""name="url" required"""))
+            assertTrue(page.contains("""name="user" autocomplete="off">"""))
+            assertTrue(page.contains("beta") || page.contains("preview"))
+            assertTrue(post("/connectors/kodi/connect", mapOf("url" to url, "user" to "", "secret" to "")).location().contains("?ok="))
+            assertEquals(url, env.tokens.get("kodi")?.extra?.get("url"))
+            // Where its playlists are written, besides the sign-in.
+            assertTrue(get("/connectors/kodi").body().contains("/connectors/kodi/kodi-folder"))
+            val dir = java.nio.file.Files.createTempDirectory("kodi-playlists").toFile()
+            assertTrue(post("/connectors/kodi/kodi-folder", mapOf("folder" to dir.path)).location().contains("?ok="))
+            assertEquals(dir.path, env.store.data.settings.kodiFolder)
+            assertNotNull(env.kodiSink())
+        } finally { box.stop(0) }
+    }
+
+    @Test fun albumsGeneratorConnectsWithTheProjectNameAlone() {
+        post("/connectors/add", mapOf("service" to "albums1001"))
+        val page = get("/connectors/albums1001").body()
+        assertTrue(page.contains("""name="user""""))
+        assertFalse(page.contains("""name="url""""))
+        assertFalse(page.contains("""name="secret""""))
+    }
+
     @Test fun slotsAreNumberedAsInTheApp() {
         assertEquals("2", Accounts.nextSlot(emptyList()))
         assertEquals("3", Accounts.nextSlot(listOf("2")))

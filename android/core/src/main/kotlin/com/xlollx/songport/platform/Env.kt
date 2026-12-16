@@ -54,6 +54,12 @@ interface Env {
      */
     fun gamesSink(): com.xlollx.songport.sync.WantedFolder.Sink? = null
 
+    /**
+     * Where Kodi's playlists are written as .m3u files ([com.xlollx.songport.data.Settings.kodiFolder]: Kodi's
+     * playlists/music folder, shared with this device); null when none is chosen or it cannot be written.
+     */
+    fun kodiSink(): com.xlollx.songport.sync.WantedFolder.Sink? = null
+
     /** The Clone Hero / YARG songs folder of the settings, read only; null when none is chosen or it cannot be read. */
     fun songsSource(): com.xlollx.songport.providers.CloneHeroProvider.Source? = null
 

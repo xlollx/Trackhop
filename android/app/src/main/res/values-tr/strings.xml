@@ -4595,4 +4595,19 @@
     <string name="filter_follow_ai_off">Ayarlar: kapalı</string>
     <string name="filter_follow_ai_on">Ayarlar: açık</string>
     <string name="filter_blocklist_empty_link">Engel listesi boş. Ayarlar › Engel listesi\'ni aç</string>
+    <string name="provider_note_kodi">Kodi\'niz. Kayıtlı müzik çalma listeleri okunur; beğenilen şarkılar 10 üzerinden 8 veya daha yüksek puanlı olanlardır ve bir şarkıyı beğenmek puanını 10 yapar. Kodi, uzaktan API\'siyle bir çalma listesi dosyasını değiştirmeye izin vermez; bu yüzden burada oluşturulan çalma listesi, Kodi\'nin çalma listeleri klasörüne (aşağıdan seçilir) .m3u dosyası olarak yazılır.</string>
+    <string name="login_hint_kodi">Kodi\'nizin adresini girin (örneğin http://192.168.1.10:8080). Kodi\'de Ayarlar › Hizmetler › Kontrol bölümünü açıp “HTTP üzerinden uzaktan kontrole izin ver” seçeneğini etkinleştirin. Kullanıcı adı ve parola yalnızca orada belirlediyseniz gerekir.</string>
+    <string name="error_kodi_not_found">Bu adreste hiçbir Kodi yanıt vermedi. Adresi ve bağlantı noktasını (genellikle 8080) ve Kodi\'de HTTP üzerinden uzaktan kontrolün açık olduğunu kontrol edin.</string>
+    <string name="error_kodi_password">Kodi bir kullanıcı adı ve parola istiyor. Bunları kontrol edip tekrar deneyin.</string>
+    <string name="error_kodi_playlist_read_only">Bu çalma listesi Kodi\'ye ait: Trackhop onu okur ama yalnızca kendi oluşturduğu çalma listelerini değiştirir.</string>
+    <string name="kodi_folder_missing">Kodi çalma listeleri klasörü ayarlanmamış ya da artık erişilemiyor. Kodi hesap sayfasından seçin.</string>
+    <string name="kodi_folder_title">Kodi çalma listeleri klasörü</string>
+    <string name="kodi_folder_desc">Kodi için oluşturulan çalma listeleri buraya, şarkı yollarını içeren .m3u dosyaları olarak yazılır. Trackhop\'un oluşturmadığı bir dosyanın üzerine asla yazılmaz.</string>
+    <string name="kodi_folder_hint">Bu cihazla paylaşılan Kodi userdata/playlists/music klasörünü seçin (SMB, Syncthing, bağlanmış bir birim). Kodi yeni dosyaları hemen listeler.</string>
+    <string name="kodi_folder_stop">Bu klasörü kullanmayı bırak</string>
+    <string name="provider_note_albums1001">1001 Albums Generator projeniz, salt okunur: şimdiye kadar size verdiği albümler. Oturum açma yok, anahtar yok.</string>
+    <string name="login_hint_albums1001">Proje adınızı girin (sayfa adresinizin sonu, 1001albumsgenerator.com/adiniz) ya da bağlantıyı yapıştırın.</string>
+    <string name="albums1001_name_invalid">Bu bir proje adı ya da 1001 Albums Generator sayfasına bağlantı değil.</string>
+    <string name="albums1001_not_found">1001 Albums Generator\'da %1$s adlı bir proje yok.</string>
+    <string name="albums1001_so_far">Şimdiye kadarki albümler</string>
 </resources>
