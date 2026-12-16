@@ -93,7 +93,10 @@ jobs:
         if: env.CHANNELS_TOKEN != ''
         run: |
           app=trackhop-server/umbrel-app.yml
-          ours=$(sed -nE 's/^version: "([0-9.]+)"/\1/p' "packaging/umbrel/$app")
+          # The app's version, with or without quotes ('x', "x", x).
+          ver() { sed -nE "s/^version:[[:space:]]*[\"']?([0-9]+\\.[0-9]+\\.[0-9]+)[\"']?[[:space:]]*(#.*)?\$/\\1/p" "$1" | head -1; }
+          ours=$(ver "packaging/umbrel/$app")
+          [ -n "$ours" ] || { echo "::error::packaging/umbrel/$app: no version found."; exit 1; }
           # The image these files name (main may already be on a later release than $VERSION).
           tag=$(sed -nE 's#^ *image: *ghcr\.io/xlollx/trackhop:([0-9.]+).*#\1#p' packaging/umbrel/trackhop-server/docker-compose.yml)
           token=$(curl -fsS "https://ghcr.io/token?scope=repository:xlollx/trackhop:pull" | jq -r .token)
@@ -103,7 +106,12 @@ jobs:
             || { echo "::error::packaging/umbrel names ghcr.io/xlollx/trackhop:$tag, which is not there: the store is left as it is."; exit 1; }
           git clone -q "https://x-access-token:${CHANNELS_TOKEN}@github.com/xlollx/umbrel-apps.git" umbrel-apps
           # Never a step back: a newer version already in the store stays.
-          store=$(sed -nE 's/^version: "([0-9.]+)"/\1/p' "umbrel-apps/$app" 2>/dev/null || true)
+          # A store without the app yet takes it; one whose version cannot be read is left alone.
+          store=
+          if [ -e "umbrel-apps/$app" ]; then
+            store=$(ver "umbrel-apps/$app")
+            [ -n "$store" ] || { echo "::error::xlollx/umbrel-apps $app: no version found, the store is left as it is."; exit 1; }
+          fi
           if [ -n "$store" ] && [ "$store" != "$ours" ] && [ "$(printf '%s\n' "$store" "$ours" | sort -V | tail -1)" = "$store" ]; then
             echo "::notice::The Umbrel store is on $store, newer than $ours here: left as it is."; exit 0
           fi
