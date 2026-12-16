@@ -1,7 +1,9 @@
 package com.xlollx.songport.flows
 
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -20,7 +22,7 @@ import org.junit.runner.RunWith
  * the same chooser opened from the sync editor.
  */
 @RunWith(AndroidJUnit4::class)
-class ServiceChooserFlowTest : FlowTest() {
+class ServiceChooserFlowTest : EditorConnectFlowTest() {
     override val connectedAtStart = listOf("spotify")
 
     private val searchField get() = compose.onNode(hasSetTextAction() and hasAnyAncestor(isDialog()))
@@ -107,5 +109,31 @@ class ServiceChooserFlowTest : FlowTest() {
         click(s(R.string.ok))
         waitFor("Jellyfin added") { "jellyfin" in store.data.settings.connectors }
         assertEquals(listOf("spotify", "jellyfin"), store.data.settings.connectors)
+    }
+
+    @Test
+    fun theSyncEditorIsBackOnceTheServiceIsConnectedAndTakesItAsTheTarget() {
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        newSync()
+        waitText(s(R.string.editor_title_new))
+        typeName("Evening mix")
+        openTargetPicker()
+        clickTile(s(R.string.connect))
+        waitText(s(R.string.connector_pick_title))
+        click("Deezer")
+        // Accounts takes it from there: its name, the connector, then its card signs in.
+        waitText(s(R.string.connector_name_label))
+        click(s(R.string.ok))
+        waitFor("Deezer added") { "deezer" in store.data.settings.connectors }
+        click(s(R.string.connect))
+        click(s(R.string.connect_continue_browser))
+        waitFor("Deezer signed in") { "deezer" in FakeWorld.connected }
+
+        // The editor is back, what was typed in it kept, and its target's picker open on the new service as the user left it.
+        waitText(s(R.string.editor_title_new))
+        waitText("Evening mix")
+        waitFor("Deezer selected among the targets") {
+            compose.onAllNodes(hasClickAction() and hasText("Deezer") and androidx.compose.ui.test.isSelected()).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 }

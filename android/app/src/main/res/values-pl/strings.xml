@@ -4625,4 +4625,8 @@
         <item quantity="few">%1$d nie znaleziono</item>
         <item quantity="many">%1$d nie znaleziono</item>
     </plurals>
+    <string name="schedule_offer_title">Aktualizować automatycznie?</string>
+    <string name="schedule_offer_body">Trackhop może uruchamiać synchronizację „%1$s” ponownie w tle, więc nowe utwory pojawiają się bez otwierania aplikacji. Możesz to zmienić lub zatrzymać w każdej chwili.</string>
+    <string name="schedule_offer_no">Nie, dziękuję</string>
+    <string name="schedule_offer_done">Ustawiono harmonogram: %1$s</string>
 </resources>

@@ -4623,4 +4623,8 @@
         <item quantity="few">%1$d не найдено</item>
         <item quantity="many">%1$d не найдено</item>
     </plurals>
+    <string name="schedule_offer_title">Обновлять автоматически?</string>
+    <string name="schedule_offer_body">Trackhop может запускать синхронизацию «%1$s» снова в фоне, и новые треки появятся без открытия приложения. Это можно изменить или остановить в любой момент.</string>
+    <string name="schedule_offer_no">Нет, спасибо</string>
+    <string name="schedule_offer_done">Расписание задано: %1$s</string>
 </resources>

@@ -4362,4 +4362,8 @@
         <item quantity="one">%1$d non trovato</item>
         <item quantity="other">%1$d non trovati</item>
     </plurals>
+    <string name="schedule_offer_title">Tenerla aggiornata in automatico?</string>
+    <string name="schedule_offer_body">Trackhop può rieseguire la sync «%1$s» in background, così i brani nuovi arrivano senza aprire l\'app. Puoi cambiarla o fermarla quando vuoi.</string>
+    <string name="schedule_offer_no">No, grazie</string>
+    <string name="schedule_offer_done">Frequenza impostata: %1$s</string>
 </resources>

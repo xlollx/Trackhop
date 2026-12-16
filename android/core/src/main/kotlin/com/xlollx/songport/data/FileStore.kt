@@ -295,6 +295,14 @@ data class StoreData(
      * (see sync/LostMatches), by connector id: checked again a day later, not on every run.
      */
     val idChecks: Map<String, Long> = emptyMap(),
+    /**
+     * The open offer to keep a sync up to date on its own (the app's ScheduleOffer): the id of the
+     * report of the first clean run by hand it was made after, shown as a card on the Syncs list until
+     * it is answered. Stays on the device: a configuration file leaves it out.
+     */
+    val scheduleOffer: String? = null,
+    /** The syncs that were offered that, by job id: each is asked once, never twice. Stays on the device too. */
+    val scheduleOffered: Set<String> = emptySet(),
 ) {
     /** The user's syncs: [jobs] without the one-off transfers ([SyncJob.oneOff]), which never show or run as syncs. */
     val syncs: List<SyncJob> get() = jobs.filterNot { it.oneOff }
@@ -1001,6 +1009,9 @@ open class FileStore(val dir: File) {
                 // Handed over: the card goes, the sync stays on the server (deleted there on its page).
                 handedOver = d.handedOver - id,
                 serverPairs = d.serverPairs - id,
+                // The offer to schedule it goes with it, open or answered.
+                scheduleOffer = d.scheduleOffer?.takeIf { r -> d.reports.firstOrNull { it.id == r }?.jobId != id },
+                scheduleOffered = d.scheduleOffered - id,
             )
 
         /** Key of [StoreData.pairStates]: the two halves' ids, the same whichever half asks. */

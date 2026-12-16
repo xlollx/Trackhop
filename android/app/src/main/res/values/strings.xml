@@ -4369,4 +4369,8 @@
         <item quantity="one">%1$d not found</item>
         <item quantity="other">%1$d not found</item>
     </plurals>
+    <string name="schedule_offer_title">Keep it up to date on its own?</string>
+    <string name="schedule_offer_body">Trackhop can run “%1$s” again in the background, so new songs follow without you opening the app. You can change or stop it any time.</string>
+    <string name="schedule_offer_no">No thanks</string>
+    <string name="schedule_offer_done">Schedule set: %1$s</string>
 </resources>

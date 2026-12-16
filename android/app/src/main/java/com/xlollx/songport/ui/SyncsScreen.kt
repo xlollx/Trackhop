@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Check
 import com.xlollx.songport.shared.NwayHistory
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.xlollx.songport.platform.env
+import com.xlollx.songport.sync.EditorReturn
 import com.xlollx.songport.sync.Freshness
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import android.text.format.DateUtils
@@ -26,6 +27,9 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.filled.Add
@@ -197,6 +201,7 @@ import androidx.compose.material.icons.outlined.Delete
 import com.xlollx.songport.R
 import com.xlollx.songport.data.StoreData
 import androidx.compose.material.icons.filled.Favorite
+import com.xlollx.songport.sync.ScheduleOffer
 import com.xlollx.songport.sync.SupportPrompt
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.BuildConfig
@@ -426,9 +431,12 @@ fun SyncsScreen(
         val check = scope.launch { FreshnessChecks.refresh(ctx.env, toCheck) }
         onPauseOrDispose { check.cancel() }
     }
-    val support = SupportPrompt.pending(Store.get(ctx))
+    // After a sync's first good run by hand: "Keep it up to date on its own?" (ScheduleOffer). One card of this kind at a
+    // time, so the contribution cards wait until it is answered: the first of them is armed in the store and comes right after.
+    val offer = ScheduleOffer.open(data)
+    val support = if (offer != null) null else SupportPrompt.pending(Store.get(ctx))
     // One open in ten: a small card that goes away by itself at the next open.
-    val nudge = support == null && data.settings.appOpens > 0 && SupportPrompt.nudge(Store.get(ctx))
+    val nudge = offer == null && support == null && data.settings.appOpens > 0 && SupportPrompt.nudge(Store.get(ctx))
     // Also with fewer syncs while the crowded-schedule card's "Show them" is on: its bar turns it off.
     // The search works from one sync on; the chips from FIND_MIN_SYNCS (or while "Show them" is on).
     val finder = data.syncs.isNotEmpty() || filter.ids.isNotEmpty()
@@ -483,7 +491,7 @@ fun SyncsScreen(
     // crowded-schedule card when there are any. With the filter cleared, its line is not there.
     // The collections' cards come before the syncs', with the whole list only (a search is among the syncs).
     val collectionCards = if (effective.isActive) emptyList() else collections
-    val firstCardUnfiltered = (if (runAllRow) 2 else 1) + (if (support != null || nudge) 1 else 0) + collectionCards.size
+    val firstCardUnfiltered = (if (runAllRow) 2 else 1) + (if (offer != null || support != null || nudge) 1 else 0) + collectionCards.size
     var pillHeight by remember { mutableIntStateOf(0) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     // Pinned once the list has scrolled past its place: the cards are then passing beneath it.
@@ -643,7 +651,8 @@ fun SyncsScreen(
             // With a filter on: how many cards are shown, and a way to clear it all. Under the row, with the list.
             if (filterLine) item(key = "filterline", span = wholeRow) { SyncFinderSummary(listedCount, shown.size) { filter = SyncFilter() } }
             // Una volta sola, dopo la prima sync grande: il momento in cui si vede quanto tempo ha fatto risparmiare.
-            if (support != null) item(key = "support", span = wholeRow) { SupportCard(support) }
+            if (offer != null) item(key = "schedule-offer", span = wholeRow) { ScheduleOfferCard(offer, onMessage) }
+            else if (support != null) item(key = "support", span = wholeRow) { SupportCard(support) }
             else if (nudge) item(key = "nudge", span = wholeRow) { CoffeeCard() }
             // Many syncs reaching one service at once (issue #56): said once, until the group changes.
             crowd?.let { c ->
@@ -2457,9 +2466,16 @@ private val PolicySaver = androidx.compose.runtime.saveable.Saver<com.xlollx.son
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun SyncEditorScreen(
-    job: SyncJob, onCancel: () -> Unit, onConnectService: () -> Unit = {}, twinName: String? = null,
+    job: SyncJob, onCancel: () -> Unit,
+    /**
+     * To Accounts to connect a service, for the [EditorReturn.Side] the user was choosing (null: asked from the page). What the
+     * editor holds goes with it and it is shown again, as left, once the service is signed in (MainActivity, EditorReturn).
+     */
+    onConnectService: (EditorReturn.Side?) -> Unit = {}, twinName: String? = null,
     /** A service picked in "Which service?" (the Connect tile): Accounts takes it from there, to name and sign in. */
-    onAddService: (MusicProvider) -> Unit = { onConnectService() },
+    onAddService: (MusicProvider, EditorReturn.Side) -> Unit = { _, side -> onConnectService(side) },
+    /** Back from that trip: the service signed in meanwhile, to pick up once ([onArrivalTaken] says it was). */
+    arrival: EditorReturn.Arrival? = null, onArrivalTaken: () -> Unit = {},
     /**
      * New sync › Multi sync (one playlist on several services, 1.18): set when it is offered. From
      * 2.1.1 "New sync" asks which kind first; here it stays as a second way, with the source chosen
@@ -2700,13 +2716,45 @@ fun SyncEditorScreen(
             // "Your accounts": what this sync can use now; one that cannot be a target stays, greyed, saying so.
             accounts = (available + listOfNotNull(Providers.byId(LocalFilesProvider.id))).distinctBy { it.id },
             onDismiss = { chooserFor = null },
-            onPick = { chooserFor = null; onAddService(it) },
+            onPick = { chooserFor = null; onAddService(it, if (role == ServiceCatalog.Role.TARGET) EditorReturn.Side.TARGET else EditorReturn.Side.SOURCE) },
             onAccount = { p ->
                 chooserFor = null
                 if (role == ServiceCatalog.Role.TARGET) { dstProvider = p.id; dstPlaylist = null; dstSheet = true }
                 else pickSource(p.id, sheet = true)
             },
         )
+    }
+    // Back from connecting a service: it is picked for the end of the sync the user was choosing, or for the one still
+    // empty; what they had chosen stays as it was left. With nothing to put it on, it is simply among the accounts now.
+    LaunchedEffect(arrival) {
+        val a = arrival ?: return@LaunchedEffect
+        onArrivalTaken()
+        val p = a.id?.let { Providers.byId(it) } ?: return@LaunchedEffect
+        val place = EditorReturn.place(
+            a.side, p.canWrite,
+            EditorReturn.Choices(
+                sourceChosen = srcProvider.isNotEmpty() || linkMode || shazamMode || radioMode,
+                targetFree = EditorReturn.targetFree(
+                    dstProvider, connected = signedIn.any { it.id == dstProvider }, playlistChosen = dstPlaylist != null,
+                    createNew = createNew, nameTyped = newName.isNotBlank(),
+                ),
+            ),
+        )
+        // From a picker, as picking an account in it does: its sheet opens on the new service's playlists.
+        val fromPicker = a.side != null
+        filling {
+            when (place) {
+                EditorReturn.Place.SOURCE ->
+                    // The service of the source asked to sign in again: its playlist stays, and the sheet shows the list again.
+                    if (p.id == srcProvider && srcPlaylist != null) srcSheet = true else pickSource(p.id, sheet = fromPicker)
+                EditorReturn.Place.TARGET ->
+                    if (p.id == dstProvider && !createNew) dstSheet = true
+                    else { dstProvider = p.id; dstPlaylist = null; createNew = true; dstSheet = fromPicker }
+                EditorReturn.Place.NONE -> {}
+            }
+            // As a new editor does where there is nothing to choose: the File beside a single service is the target.
+            if (dstProvider.isEmpty() && onlyTarget.isNotEmpty()) dstProvider = onlyTarget
+        }
     }
     // Looks for Shazam's playlist on every connected Spotify and Apple Music account, the source's own first.
     LaunchedEffect(shazamMode, shazamTry) {
@@ -2886,9 +2934,9 @@ fun SyncEditorScreen(
             }
             // Nothing to sync from yet, or only one service to sync between: say so, with the way to connect one.
             if (loginServices == 0) {
-                ConnectServiceCard(stringResource(R.string.no_connected_providers), onConnectService)
+                ConnectServiceCard(stringResource(R.string.no_connected_providers), { onConnectService(null) })
             } else if (loginServices == 1) {
-                ConnectServiceCard(stringResource(R.string.editor_one_service_hint), onConnectService, help = Helps.oneService)
+                ConnectServiceCard(stringResource(R.string.editor_one_service_hint), { onConnectService(null) }, help = Helps.oneService)
             }
             EditorStep(1, stringResource(R.string.editor_source), Modifier.tourTarget(TourTarget.EDITOR_SOURCE), help = { HelpButton(Helps.library, Helps.link, label = stringResource(R.string.editor_source)) }) {
                 if (aiSource) {
@@ -2965,7 +3013,7 @@ fun SyncEditorScreen(
                             onPick = { srcPlaylist = it; srcSheet = false },
                             recentIds = remember(srcProvider) { recentPlaylistIds(ctx, srcProvider) },
                             onRetry = { srcReload++ },
-                            onSignIn = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) ({ pickSrcFolder() }) else ({ srcSheet = false; onConnectService() }),
+                            onSignIn = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) ({ pickSrcFolder() }) else ({ srcSheet = false; onConnectService(EditorReturn.Side.SOURCE) }),
                             signInLabel = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) R.string.clonehero_folder_choose else R.string.sign_in_again,
                             networkError = (srcLists as? Loaded.Failed)?.network == true,
                             // A link of another service typed in the search: pick that service as the source (#163), the link in the link's field.
@@ -2995,7 +3043,7 @@ fun SyncEditorScreen(
                         ShazamSource(
                             shazamLookup, srcProvider, srcPlaylist,
                             onRetry = { shazamTry++ },
-                            onConnect = onConnectService,
+                            onConnect = { onConnectService(null) },
                         )
                     } else if (linkMode) {
                         // The link is pasted in the sheet; the playlist it leads to is in the field above.
@@ -3013,7 +3061,7 @@ fun SyncEditorScreen(
                         )
                         // Spotify's own playlists through the official connection: empty by Spotify's rule, said plainly.
                         if (Providers.byId(srcProvider)?.serviceId == "spotify" && com.xlollx.songport.sync.ChangingPlaylists.madeBySpotify(srcPlaylist?.name)) {
-                            SpotifyOwnPlaylistNote(quickRoute = com.xlollx.songport.providers.BridgePlugin.installed(ctx), onConnect = onConnectService)
+                            SpotifyOwnPlaylistNote(quickRoute = com.xlollx.songport.providers.BridgePlugin.installed(ctx), onConnect = { onConnectService(EditorReturn.Side.SOURCE) })
                         }
                         // The playlist Shazam fills on Spotify or Apple Music: one tap makes this a Shazam sync.
                         val shazam = (srcLists as? Loaded.Ok)?.items?.takeIf { ShazamLibrary.canHost(Providers.byId(srcProvider)?.serviceId.orEmpty()) }?.let { ShazamLibrary.find(it) }
@@ -3050,7 +3098,7 @@ fun SyncEditorScreen(
                         dstPlaylist?.id.takeIf { !createNew },
                         onPick = { createNew = false; dstPlaylist = it; dstSheet = false },
                         recentIds = remember(dstProvider) { recentPlaylistIds(ctx, dstProvider) },
-                        onRetry = { dstReload++ }, onSignIn = { dstSheet = false; onConnectService() },
+                        onRetry = { dstReload++ }, onSignIn = { dstSheet = false; onConnectService(EditorReturn.Side.TARGET) },
                         networkError = (dstLists as? Loaded.Failed)?.network == true,
                         first = if (canCreate) ({
                             item("new") {
@@ -3667,6 +3715,51 @@ private fun SpreadDialog(jobs: List<com.xlollx.songport.model.SyncJob>, crowd: c
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/**
+ * "Keep it up to date on its own?", under a sync's first good run by hand (sync/ScheduleOffer): one tap
+ * on Every day or Every week schedules it, "No thanks" closes it for good. A card in the list, not a
+ * dialog: nothing waits on it and the rest of the screen works as it did.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun ScheduleOfferCard(job: SyncJob, onMessage: (String) -> Unit) {
+    val ctx = LocalContext.current
+    val store = remember { Store.get(ctx) }
+    val weekday = java.time.LocalDate.now().dayOfWeek.value
+    // What each choice makes of the sync, worked out by the very change a tap makes: its timing in words, for the confirmation.
+    val daily = timingLabel(remember(job) { ScheduleOffer.accepted(StoreData(jobs = listOf(job)), job.id, ScheduleOffer.DAILY, weekday).jobs.first() })
+    val weekly = timingLabel(remember(job, weekday) { ScheduleOffer.accepted(StoreData(jobs = listOf(job)), job.id, ScheduleOffer.WEEKLY, weekday).jobs.first() })
+    fun accept(every: Int, timing: String) {
+        val outcome = ManyChange.apply(ctx) { ScheduleOffer.accepted(it, job.id, every, weekday) }
+        onMessage(ManyChange.problem(ctx, outcome) ?: ctx.getString(R.string.schedule_offer_done, timing))
+    }
+    // A neutral card, the choices as filled buttons: a tonal button would be the card's own colour on a tinted one.
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Schedule, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(8.dp))
+                // Read out when it appears, without taking the focus.
+                Text(
+                    stringResource(R.string.schedule_offer_title), style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
+                )
+            }
+            Text(
+                stringResource(R.string.schedule_offer_body, job.name.ifBlank { job.source.playlistName }),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = { store.update { ScheduleOffer.answered(it, job.id) } }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.schedule_offer_no))
+                }
+                Button(onClick = { accept(ScheduleOffer.DAILY, daily) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.alerts_daily)) }
+                Button(onClick = { accept(ScheduleOffer.WEEKLY, weekly) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.alerts_weekly)) }
+            }
+        }
+    }
 }
 
 @Composable

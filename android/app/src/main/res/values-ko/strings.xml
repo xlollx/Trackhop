@@ -4229,4 +4229,8 @@
     <plurals name="group_not_found_count">
         <item quantity="other">%1$d곡을 찾지 못함</item>
     </plurals>
+    <string name="schedule_offer_title">자동으로 최신 상태로 유지할까요?</string>
+    <string name="schedule_offer_body">Trackhop이 “%1$s” 동기화를 백그라운드에서 다시 실행할 수 있어요. 앱을 열지 않아도 새 곡이 따라와요. 언제든 바꾸거나 멈출 수 있어요.</string>
+    <string name="schedule_offer_no">아니요</string>
+    <string name="schedule_offer_done">일정을 설정했어요: %1$s</string>
 </resources>
