@@ -4520,9 +4520,9 @@
     <string name="hopback_card_rewind_lead_playlists">あなたのプレイリストを、レコードにプレスしました。タップで1面ずつ進みます。</string>
     <string name="hopback_card_rewind_next">タップして針を落とす</string>
     <string name="hopback_card_needle_eyebrow">答え合わせの前に</string>
-    <string name="hopback_card_needle_title">針を落とそう</string>
-    <string name="hopback_card_needle_sub_listening">いちばん聴いたのは誰? レコードを1枚選んで、自分の耳を試してみよう。</string>
-    <string name="hopback_card_needle_sub_library">ライブラリでいちばん多いのは誰? レコードを1枚選んで、自分を試してみよう。</string>
+    <string name="hopback_card_needle_title">あなたの1位は?</string>
+    <string name="hopback_card_needle_sub_listening">いちばん聴いたのは誰? 下の3枚のレコードから1枚タップしよう。</string>
+    <string name="hopback_card_needle_sub_library">ライブラリでいちばん多いのは誰? 下の3枚のレコードから1枚タップしよう。</string>
     <string name="hopback_card_needle_hint">トップ3のアーティストをシャッフルしました。</string>
     <string name="hopback_card_needle_right">正解: %1$sです。</string>
     <string name="hopback_card_needle_wrong">惜しい: 正解は%1$sでした。</string>

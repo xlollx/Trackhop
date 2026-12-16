@@ -4936,9 +4936,9 @@
     <string name="hopback_card_rewind_lead_playlists">Twoje playlisty, wytłoczone na płytach. Stukaj, by przejść dalej, strona po stronie.</string>
     <string name="hopback_card_rewind_next">Stuknij, by opuścić igłę</string>
     <string name="hopback_card_needle_eyebrow">Zanim zdradzimy</string>
-    <string name="hopback_card_needle_title">Opuść igłę</string>
-    <string name="hopback_card_needle_sub_listening">Kogo słuchałeś najczęściej? Wybierz płytę i sprawdź, czy twoje uszy cię znają.</string>
-    <string name="hopback_card_needle_sub_library">Kto najbardziej wypełnia twoją bibliotekę? Wybierz płytę i sprawdź, czy się znasz.</string>
+    <string name="hopback_card_needle_title">Zgadnij swój nr 1</string>
+    <string name="hopback_card_needle_sub_listening">Kogo słuchałeś najczęściej? Dotknij jednej z trzech płyt poniżej.</string>
+    <string name="hopback_card_needle_sub_library">Kto najbardziej wypełnia twoją bibliotekę? Dotknij jednej z trzech płyt poniżej.</string>
     <string name="hopback_card_needle_hint">Twoi trzej najważniejsi artyści, przetasowani.</string>
     <string name="hopback_card_needle_right">Trafiony: to %1$s.</string>
     <string name="hopback_card_needle_wrong">Nie do końca: to był %1$s.</string>

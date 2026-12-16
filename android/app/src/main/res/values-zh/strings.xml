@@ -4520,9 +4520,9 @@
     <string name="hopback_card_rewind_lead_playlists">你的歌单，压成了唱片。轻点翻看，一次一面。</string>
     <string name="hopback_card_rewind_next">轻点放下唱针</string>
     <string name="hopback_card_needle_eyebrow">揭晓之前</string>
-    <string name="hopback_card_needle_title">放下唱针</string>
-    <string name="hopback_card_needle_sub_listening">你听得最多的是谁？选一张唱片，看看你的耳朵是否了解你。</string>
-    <string name="hopback_card_needle_sub_library">谁占满了你的音乐库？选一张唱片，看看你是否了解自己。</string>
+    <string name="hopback_card_needle_title">猜猜你的第一名</string>
+    <string name="hopback_card_needle_sub_listening">你听得最多的是谁？点一下下面三张唱片中的一张。</string>
+    <string name="hopback_card_needle_sub_library">谁占满了你的音乐库？点一下下面三张唱片中的一张。</string>
     <string name="hopback_card_needle_hint">你的前三名艺人，已打乱顺序。</string>
     <string name="hopback_card_needle_right">猜中了：就是 %1$s。</string>
     <string name="hopback_card_needle_wrong">差一点：是 %1$s。</string>

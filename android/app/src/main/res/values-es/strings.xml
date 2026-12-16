@@ -4667,9 +4667,9 @@
     <string name="hopback_card_rewind_lead_playlists">Tus listas, prensadas en discos. Toca para avanzar, una cara cada vez.</string>
     <string name="hopback_card_rewind_next">Toca para poner la aguja</string>
     <string name="hopback_card_needle_eyebrow">Antes de desvelarlo</string>
-    <string name="hopback_card_needle_title">Pon la aguja</string>
-    <string name="hopback_card_needle_sub_listening">¿A quién escuchaste más? Elige un disco y descubre si tus oídos te conocen.</string>
-    <string name="hopback_card_needle_sub_library">¿Quién llena más tu biblioteca? Elige un disco y descubre si te conoces.</string>
+    <string name="hopback_card_needle_title">Adivina tu n.º 1</string>
+    <string name="hopback_card_needle_sub_listening">¿A quién escuchaste más? Toca uno de los tres discos de abajo.</string>
+    <string name="hopback_card_needle_sub_library">¿Quién llena más tu biblioteca? Toca uno de los tres discos de abajo.</string>
     <string name="hopback_card_needle_hint">Tus tres artistas principales, mezclados.</string>
     <string name="hopback_card_needle_right">Exacto: es %1$s.</string>
     <string name="hopback_card_needle_wrong">Casi: era %1$s.</string>

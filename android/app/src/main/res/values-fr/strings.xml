@@ -4667,9 +4667,9 @@
     <string name="hopback_card_rewind_lead_playlists">Tes playlists, pressées sur des disques. Touche pour avancer, une face à la fois.</string>
     <string name="hopback_card_rewind_next">Touche pour poser le diamant</string>
     <string name="hopback_card_needle_eyebrow">Avant la révélation</string>
-    <string name="hopback_card_needle_title">Pose le diamant</string>
-    <string name="hopback_card_needle_sub_listening">Qui as-tu le plus écouté ? Choisis un disque et vois si tes oreilles te connaissent.</string>
-    <string name="hopback_card_needle_sub_library">Qui occupe le plus ta bibliothèque ? Choisis un disque et vois si tu te connais.</string>
+    <string name="hopback_card_needle_title">Devine ton n° 1</string>
+    <string name="hopback_card_needle_sub_listening">Qui as-tu le plus écouté ? Touche l\'un des trois disques ci-dessous.</string>
+    <string name="hopback_card_needle_sub_library">Qui occupe le plus ta bibliothèque ? Touche l\'un des trois disques ci-dessous.</string>
     <string name="hopback_card_needle_hint">Tes trois artistes phares, mélangés.</string>
     <string name="hopback_card_needle_right">Dans le mille : c\'est %1$s.</string>
     <string name="hopback_card_needle_wrong">Pas tout à fait : c\'était %1$s.</string>

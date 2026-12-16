@@ -4519,9 +4519,9 @@
     <string name="hopback_card_rewind_lead_playlists">플레이리스트를 레코드로 찍었어요. 탭해서 한 면씩 넘겨 보세요.</string>
     <string name="hopback_card_rewind_next">탭해서 바늘 올리기</string>
     <string name="hopback_card_needle_eyebrow">공개하기 전에</string>
-    <string name="hopback_card_needle_title">바늘을 올려요</string>
-    <string name="hopback_card_needle_sub_listening">가장 많이 들은 아티스트는? 레코드를 골라 내 귀를 시험해 보세요.</string>
-    <string name="hopback_card_needle_sub_library">내 라이브러리를 가장 많이 채운 아티스트는? 레코드를 골라 맞혀 보세요.</string>
+    <string name="hopback_card_needle_title">나의 1위를 맞혀 보세요</string>
+    <string name="hopback_card_needle_sub_listening">가장 많이 들은 아티스트는? 아래 레코드 세 장 중 하나를 탭하세요.</string>
+    <string name="hopback_card_needle_sub_library">내 라이브러리를 가장 많이 채운 아티스트는? 아래 레코드 세 장 중 하나를 탭하세요.</string>
     <string name="hopback_card_needle_hint">상위 아티스트 셋을 섞었어요.</string>
     <string name="hopback_card_needle_right">정답: %1$s예요.</string>
     <string name="hopback_card_needle_wrong">아쉬워요: %1$s였어요.</string>

@@ -4666,9 +4666,9 @@
     <string name="hopback_card_rewind_lead_playlists">Your playlists, pressed onto records. Tap through, one side at a time.</string>
     <string name="hopback_card_rewind_next">Tap to drop the needle</string>
     <string name="hopback_card_needle_eyebrow">Before the reveal</string>
-    <string name="hopback_card_needle_title">Drop the needle</string>
-    <string name="hopback_card_needle_sub_listening">Who did you play most? Pick a record and see if your ears know you.</string>
-    <string name="hopback_card_needle_sub_library">Who fills your library most? Pick a record and see if you know yourself.</string>
+    <string name="hopback_card_needle_title">Guess your No. 1</string>
+    <string name="hopback_card_needle_sub_listening">Who did you play most? Tap one of the three records below.</string>
+    <string name="hopback_card_needle_sub_library">Who fills your library most? Tap one of the three records below.</string>
     <string name="hopback_card_needle_hint">Your top three artists, shuffled.</string>
     <string name="hopback_card_needle_right">Spot on: %1$s it is.</string>
     <string name="hopback_card_needle_wrong">Not quite: it was %1$s.</string>

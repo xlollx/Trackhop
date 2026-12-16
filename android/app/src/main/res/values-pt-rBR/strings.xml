@@ -4667,9 +4667,9 @@
     <string name="hopback_card_rewind_lead_playlists">Suas playlists, prensadas em discos. Toque para avançar, um lado de cada vez.</string>
     <string name="hopback_card_rewind_next">Toque para baixar a agulha</string>
     <string name="hopback_card_needle_eyebrow">Antes da revelação</string>
-    <string name="hopback_card_needle_title">Baixe a agulha</string>
-    <string name="hopback_card_needle_sub_listening">Quem você mais ouviu? Escolha um disco e veja se seus ouvidos te conhecem.</string>
-    <string name="hopback_card_needle_sub_library">Quem mais enche sua biblioteca? Escolha um disco e veja se você se conhece.</string>
+    <string name="hopback_card_needle_title">Adivinhe seu nº 1</string>
+    <string name="hopback_card_needle_sub_listening">Quem você mais ouviu? Toque em um dos três discos abaixo.</string>
+    <string name="hopback_card_needle_sub_library">Quem mais enche sua biblioteca? Toque em um dos três discos abaixo.</string>
     <string name="hopback_card_needle_hint">Seus três principais artistas, embaralhados.</string>
     <string name="hopback_card_needle_right">Acertou: é %1$s.</string>
     <string name="hopback_card_needle_wrong">Quase: era %1$s.</string>

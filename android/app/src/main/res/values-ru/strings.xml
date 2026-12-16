@@ -4934,9 +4934,9 @@
     <string name="hopback_card_rewind_lead_playlists">Твои плейлисты, отпечатанные на пластинках. Нажимай, чтобы листать, сторона за стороной.</string>
     <string name="hopback_card_rewind_next">Нажми, чтобы опустить иглу</string>
     <string name="hopback_card_needle_eyebrow">Перед разгадкой</string>
-    <string name="hopback_card_needle_title">Опусти иглу</string>
-    <string name="hopback_card_needle_sub_listening">Кого ты слушал больше всех? Выбери пластинку и проверь, знают ли тебя твои уши.</string>
-    <string name="hopback_card_needle_sub_library">Кого больше всего в твоей медиатеке? Выбери пластинку и проверь, знаешь ли ты себя.</string>
+    <string name="hopback_card_needle_title">Угадай свой № 1</string>
+    <string name="hopback_card_needle_sub_listening">Кого ты слушал больше всех? Нажми на одну из трёх пластинок ниже.</string>
+    <string name="hopback_card_needle_sub_library">Кого больше всего в твоей медиатеке? Нажми на одну из трёх пластинок ниже.</string>
     <string name="hopback_card_needle_hint">Три твоих главных артиста, вперемешку.</string>
     <string name="hopback_card_needle_right">В точку: это %1$s.</string>
     <string name="hopback_card_needle_wrong">Не совсем: это был %1$s.</string>

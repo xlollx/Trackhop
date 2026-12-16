@@ -4659,9 +4659,9 @@
     <string name="hopback_card_rewind_lead_playlists">Le tue playlist, stampate su vinile. Tocca per andare avanti, un lato alla volta.</string>
     <string name="hopback_card_rewind_next">Tocca per mettere la puntina</string>
     <string name="hopback_card_needle_eyebrow">Prima della rivelazione</string>
-    <string name="hopback_card_needle_title">Metti la puntina</string>
-    <string name="hopback_card_needle_sub_listening">Chi hai ascoltato di più? Scegli un disco e scopri se le tue orecchie ti conoscono.</string>
-    <string name="hopback_card_needle_sub_library">Chi riempie di più la tua libreria? Scegli un disco e scopri se ti conosci.</string>
+    <string name="hopback_card_needle_title">Indovina il tuo n. 1</string>
+    <string name="hopback_card_needle_sub_listening">Chi hai ascoltato di più? Tocca uno dei tre dischi qui sotto.</string>
+    <string name="hopback_card_needle_sub_library">Chi riempie di più la tua libreria? Tocca uno dei tre dischi qui sotto.</string>
     <string name="hopback_card_needle_hint">I tuoi tre artisti principali, mescolati.</string>
     <string name="hopback_card_needle_right">Esatto: è %1$s.</string>
     <string name="hopback_card_needle_wrong">Non proprio: era %1$s.</string>

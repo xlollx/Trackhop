@@ -4656,9 +4656,9 @@
     <string name="hopback_card_rewind_lead_playlists">Çalma listelerin plaklara basıldı. Dokunarak ilerle, her seferinde bir yüz.</string>
     <string name="hopback_card_rewind_next">İğneyi indirmek için dokun</string>
     <string name="hopback_card_needle_eyebrow">Açıklamadan önce</string>
-    <string name="hopback_card_needle_title">İğneyi indir</string>
-    <string name="hopback_card_needle_sub_listening">En çok kimi dinledin? Bir plak seç, kulakların seni tanıyor mu gör.</string>
-    <string name="hopback_card_needle_sub_library">Kitaplığını en çok kim dolduruyor? Bir plak seç, kendini tanıyor musun gör.</string>
+    <string name="hopback_card_needle_title">1 numaranı tahmin et</string>
+    <string name="hopback_card_needle_sub_listening">En çok kimi dinledin? Aşağıdaki üç plaktan birine dokun.</string>
+    <string name="hopback_card_needle_sub_library">Kitaplığını en çok kim dolduruyor? Aşağıdaki üç plaktan birine dokun.</string>
     <string name="hopback_card_needle_hint">En sevdiğin üç sanatçı, karıştırılmış.</string>
     <string name="hopback_card_needle_right">Tam isabet: %1$s.</string>
     <string name="hopback_card_needle_wrong">Pek değil: %1$s idi.</string>

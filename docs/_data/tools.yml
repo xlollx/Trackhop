@@ -626,9 +626,9 @@ it:
           lead: ["{what}, inciso su un disco. Tocca per andare avanti.", "{what}, inciso su {n} dischi. Tocca per andare avanti, un lato alla volta."]
           tap: Tocca per calare la puntina
           needle_eb: Prima della rivelazione
-          needle_t: Cala la puntina
-          needle_sub: Chi hai ascoltato di più? Scegli un disco e scopri se le tue orecchie ti conoscono.
-          needle_sub_lib: Chi ha più brani qui? Scegli un disco e scopri se lo sai.
+          needle_t: Indovina il tuo n. 1
+          needle_sub: Chi hai ascoltato di più? Tocca uno dei tre dischi qui sotto.
+          needle_sub_lib: Chi ha più brani qui? Tocca uno dei tre dischi qui sotto.
           needle_hint: I tuoi primi tre, in ordine sparso. Scegline uno.
           needle_right: "Dritto nel solco. <b>{name}</b>, {count}."
           needle_wrong: "Quasi, ma no: al primo posto c'è <b>{name}</b> ({count})."
