@@ -74,7 +74,7 @@ Spotify erlaubt der offiziellen Verbindung (deinem eigenen Entwicklerschlüssel)
 
 ## Darstellung
 
-Unter Einstellungen › Darstellung findest du das Design (System, Hell oder Dunkel) und **Dynamische Farben**: Auf Android 12 und neuer kann die App die Farben deines Hintergrundbilds (Material You) statt ihrer eigenen Indigo- und Magenta-Farben verwenden. Standardmäßig ist die Funktion aus; der Titelbereich behält in jedem Fall die Markenfarben. Die App folgt der Schriftgröße des Systems; bei mehr als 130 % zeigt die untere Leiste nur den Namen des ausgewählten Tabs. **Kartenstil** bündelt das Aussehen der Sync-Karten: Farben, Status, frühere Läufe, **Kartengröße** (Groß, Mittel, Klein) und **Minimale Ansicht** (kleine Kacheln im Raster), damit mehr Syncs auf den Bildschirm passen. Auf einem Tablet oder einem quer gehaltenen Handy wandern die Tabs in eine seitliche Leiste und die Karten stehen in Spalten.
+Unter Einstellungen › Darstellung findest du das Design (System, Hell oder Dunkel) und den **Stil**: standardmäßig Vinyl, sonst Classic, Satiniertes Aluminium oder Nussbaum. **Akzente vom Hintergrundbild** (Android 12 und neuer, standardmäßig aus) gibt Schaltflächen, Auswahl und Links die Farben deines Hintergrundbilds (Material You); der Rest bleibt im Stil. Die App folgt der Schriftgröße des Systems; bei mehr als 130 % zeigt die untere Leiste nur den Namen des ausgewählten Tabs. **Kartenstil** bündelt das Aussehen der Sync-Karten: Farben, Status, frühere Läufe, **Kartengröße** (Groß, Mittel, Klein) und **Minimale Ansicht** (kleine Kacheln im Raster), damit mehr Syncs auf den Bildschirm passen. Auf einem Tablet oder einem quer gehaltenen Handy wandern die Tabs in eine seitliche Leiste und die Karten stehen in Spalten.
 
 ## Reihenfolge und Farben
 
