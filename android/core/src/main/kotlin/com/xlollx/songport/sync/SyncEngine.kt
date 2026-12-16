@@ -127,6 +127,8 @@ private const val SHRINK_MIN = 20
 internal var rereadAfterMs = 120_000L
 /** The pause before reading a suspect target again. */
 internal var shrinkRereadMs = 3_000L
+/** Songs gone from Liked songs looked up by id in one run at most (see SyncEngine.goneLikes); the others wait for the next. */
+internal var goneLookupsPerRun = 30
 
 /**
  * Whether a source that counts [declared] tracks and listed [listed] answered short. Services count
@@ -311,8 +313,11 @@ class SyncEngine(
             val plan = plan(job, onProgress, createTarget = !job.starsOnly, unattended = unattended).let { p ->
                 copyDestination(job, p, unattended, onProgress)?.let { (note, missed) -> if (missed) copyWarning = note; p.copy(notes = p.notes + note) } ?: p
             }
+            // The first few of what was not found and of what to review, by name: a count alone says nothing of which.
             env.log("engine", "${job.name}: plan ready in ${(System.currentTimeMillis() - started) / 1000}s: source ${plan.sourceCount}, " +
-                "not found ${plan.unmatched.size}, to review ${plan.uncertain.size}, removals held back ${plan.heldBackRemovals}" +
+                "not found ${plan.unmatched.size}${few(plan.unmatched.map { it.toString() })}, " +
+                "to review ${plan.uncertain.size}${few(plan.uncertain.map { "${it.source} → ${it.chosen} ${Math.round(it.score * 100)}%" })}, " +
+                "removals held back ${plan.heldBackRemovals}" +
                 if (plan.searchInterrupted) ", search interrupted" else "")
             // La ricerca e' finita: i brani non trovati e gli abbinamenti incerti si possono gia'
             // sistemare mentre l'aggiunta procede. Un report provvisorio li rende raggiungibili.
@@ -477,8 +482,120 @@ class SyncEngine(
 
     private fun tracksWord(n: Int) = if (n == 1) "track" else "tracks"
 
+    /** The first [max] of [names] for a log line, each cut at [chars]: " (a; b; …)", nothing when there are none. */
+    private fun few(names: List<String>, max: Int = 5, chars: Int = 100): String =
+        if (names.isEmpty()) "" else names.take(max).joinToString("; ", " (", if (names.size > max) "; …)" else ")") {
+            val name = it.ifBlank { "an entry listed without a title" }
+            if (name.length > chars) name.take(chars - 1) + "…" else name
+        }
+
     /** Below this many removals a scheduled run proceeds whatever the share of the target they are. */
     private val REMOVAL_CAP_MIN = 10
+
+    /**
+     * Two-way from Liked songs: past this many songs gone from the list since the last run and not
+     * confirmed as unlikes, their removal on the other side waits for a confirmation, whatever their
+     * share. A service can stop listing a liked song it no longer offers. Where it gives both a count
+     * of its Liked songs (a listing that left a page out is caught) and a lookup of a song by id (one
+     * no longer offered is told from one unliked: see [goneLikes]), every gone song is confirmed or
+     * kept, and only the quarter of the pair's state still asks; elsewhere, this bound.
+     */
+    private val LIKES_GONE_CAP = 5
+
+    /** [p]'s count of its Liked songs ([MusicProvider.likedCount]); null where it has none or could not give it. */
+    private suspend fun likedCount(p: MusicProvider): com.xlollx.songport.providers.LikedCount? = try {
+        p.likedCount(env)
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        env.log("engine", "${p.displayName}: Liked songs not counted (${describe(e)})")
+        null
+    }
+
+    /**
+     * Two-way from Liked songs: of [extra] (the target's songs whose like left [src]'s list since the
+     * last run, [gone] giving the ids that left), the ones to unlike, and how many of those are not
+     * confirmed (see [LIKES_GONE_CAP]). A like the listing gave and could not read ([skipped]) is no
+     * unlike. The others are looked up on [src] by the id that left ([MusicProvider.offer]), at most
+     * [goneLookupsPerRun] a run, spaced as its searches: one there and playing was unliked, confirmed
+     * where [src] also counted its list ([counted]); one no longer offered (not found, withdrawn,
+     * blocked in the country) is no unlike: it stays on both sides, its link in the pair's state, and
+     * is not looked up again for a month ([FileStore.putKeptOnRemoval]). A lookup that fails waits for
+     * the next run: alone, or with every song after it when the failure would repeat ([endsLookups]:
+     * the network, the session, a limit, the service down). Where [src] has no lookup, or does not say
+     * whether a song plays, the songs go on as they are, unconfirmed.
+     */
+    private suspend fun goneLikes(
+        job: SyncJob, src: MusicProvider, dst: MusicProvider, listedId: String, extra: List<Track>,
+        gone: (Track) -> List<String>, skipped: Set<String>, counted: Boolean,
+    ): Pair<List<Track>, Int> {
+        val unlikes = ArrayList<Track>()
+        var unconfirmed = 0
+        val unreadable = ArrayList<Track>()
+        val unavailable = ArrayList<Track>()
+        // Not looked up in this run: the lookups ended, or their bound was reached.
+        val waiting = ArrayList<Track>()
+        // Their own lookup failed (an answer about that song alone): they wait, the next songs are looked up.
+        val refused = ArrayList<Pair<Track, String>>()
+        var lookups = 0
+        var noLookup = false
+        var failed: String? = null
+        for (d in extra) {
+            val ids = gone(d)
+            if (ids.any { it in skipped }) { unreadable += d; continue }
+            if (noLookup) { unlikes += d; unconfirmed++; continue }
+            if (failed != null || lookups + ids.size > goneLookupsPerRun) { waiting += d; continue }
+            var verdict: Offer? = Offer.PLAYABLE
+            var error: String? = null
+            for (id in ids) {
+                if (lookups > 0 && src.searchSpacingMs > 0) kotlinx.coroutines.delay(src.searchSpacingMs)
+                lookups++
+                val o = try {
+                    src.offer(env, id)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    error = describe(e)
+                    if (endsLookups(e)) failed = error
+                    break
+                }
+                if (o == null) { noLookup = true; break }
+                if (o == Offer.UNAVAILABLE) { verdict = o; break }
+                if (o == Offer.UNKNOWN) verdict = o
+            }
+            when {
+                noLookup -> { unlikes += d; unconfirmed++ }
+                failed != null -> waiting += d
+                error != null -> refused += d to error
+                verdict == Offer.UNAVAILABLE -> unavailable += d
+                verdict == Offer.PLAYABLE && counted -> unlikes += d
+                else -> { unlikes += d; unconfirmed++ }
+            }
+        }
+        if (unreadable.isNotEmpty()) env.log("engine", "${job.name}: ${unreadable.size} liked ${tracksWord(unreadable.size)} ${src.displayName} lists but cannot read, not unliked on ${dst.displayName}: ${named(unreadable)}")
+        if (unavailable.isNotEmpty()) {
+            store.putKeptOnRemoval(dst.id, listedId, unavailable.map { it.id })
+            env.log("engine", "${job.name}: ${unavailable.size} liked ${tracksWord(unavailable.size)} no longer available on ${src.displayName} (gone from its list, not unliked), kept on ${dst.displayName}: ${named(unavailable)}")
+        }
+        if (refused.isNotEmpty()) env.log("engine", "${job.name}: ${refused.size} ${tracksWord(refused.size)} gone from ${src.displayName}'s Liked songs could not be looked up, " +
+            "not unliked on ${dst.displayName} before the next run: " + refused.take(10).joinToString("; ") { (t, why) -> "$t ($why)" } + if (refused.size > 10) "; …" else "")
+        if (waiting.isNotEmpty()) env.log("engine", "${job.name}: ${waiting.size} ${tracksWord(waiting.size)} gone from ${src.displayName}'s Liked songs not checked yet " +
+            "(${failed?.let { "the lookup failed: $it" } ?: "more than $goneLookupsPerRun lookups in a run"}), not unliked on ${dst.displayName} before the next run: ${named(waiting)}")
+        if (lookups > 0 && !noLookup) env.log("engine", "${job.name}: $lookups ${if (lookups == 1) "song" else "songs"} gone from ${src.displayName}'s Liked songs looked up: " +
+            "${unlikes.size - unconfirmed} unliked, ${unavailable.size} no longer available, ${waiting.size + refused.size} waiting" + if (unconfirmed > 0) ", $unconfirmed not confirmed" else "")
+        return unlikes to unconfirmed
+    }
+
+    /**
+     * A failed lookup after which the next ones would fail as well: the network, the session (401), a
+     * limit (429), the service itself (5xx), or a service not to be asked again in this run. Any other
+     * failure is about that song alone.
+     */
+    private fun endsLookups(e: Exception): Boolean {
+        val code = (e as? ProviderException)?.code ?: 0
+        return code == 401 || code == 429 || code >= 500 || e.cause is com.xlollx.songport.model.NoRetry ||
+            NetError.isNetwork(e) || isTransientNetwork(e.message)
+    }
 
     /**
      * Source and target are the same connector (the same account): a source track's id is valid on
@@ -734,10 +851,17 @@ class SyncEngine(
         // A listing shorter than the service's own count hides entries (a page not sent, tracks it no
         // longer plays and leaves out): which ones cannot be told, so nothing is removed on this run.
         var listedShort: String? = null
+        // Liked songs, where the service counts them ([MusicProvider.likedCount]): the count, and the
+        // entries its listing gave and could not read. Those are liked all the same: part of the count,
+        // present on a target, and never an unlike on a source.
+        val srcLikes = if (pairOn && srcPlaylistId == MusicProvider.LIKED_ID) likedCount(src) else null
+        val dstLikes = if (pairOn && targetId == MusicProvider.LIKED_ID) likedCount(dst) else null
+        val srcSkipped = srcLikes?.skipped?.mapNotNullTo(HashSet()) { it.id.takeIf(String::isNotBlank) }.orEmpty()
+        val dstSkipped = dstLikes?.skipped?.mapNotNullTo(HashSet()) { it.id.takeIf(String::isNotBlank) }.orEmpty()
         if (pairOn) {
             val counts = listOf(
-                Triple(src, declaredCount(src, srcPlaylistId, srcDeclared), allSource.size),
-                Triple(dst, declaredCount(dst, targetId, dstDeclared), dstTracks.size),
+                srcLikes?.let { Triple(src, it.total, allSource.size + it.skipped.size) } ?: Triple(src, declaredCount(src, srcPlaylistId, srcDeclared), allSource.size),
+                dstLikes?.let { Triple(dst, it.total, dstTracks.size + it.skipped.size) } ?: Triple(dst, declaredCount(dst, targetId, dstDeclared), dstTracks.size),
             )
             counts.firstOrNull { (_, declared, listed) -> declared > listed }?.let { (p, declared, listed) ->
                 listedShort = str("note_two_way_listed_short", p.displayName, listed, declared)
@@ -790,13 +914,19 @@ class SyncEngine(
         val holders = HashMap<String, Track>()
         val contested = ArrayList<Pair<Track, Track>>()
         fun sameSong(a: Track, b: Track) = a.id == b.id || (a.isrcNorm != null && a.isrcNorm == b.isrcNorm && Matcher.idTrusted(a, b)) || Wanted.titleKey(a) == Wanted.titleKey(b)
-        fun chosen(t: Track) = store.hasDecision(src.id, t.id, dstKey)
+        // Source tracks matched to the song the target already holds for them, where the search was
+        // unsure or found nothing (see relinkFor), each with that song; and the review's choices made
+        // for an old id that follow the song to its new one (see decidedRelink), by cache key.
+        val relinked = ArrayList<Pair<Track, Track>>()
+        val carried = LinkedHashMap<String, ReviewDecision>()
+        fun chosen(t: Track) = store.hasDecision(src.id, t.id, dstKey) || FileStore.cacheKey(src.id, t.id, dstKey) in carried
         /** What [t] was given so far, taken back: another source track holds its song now. */
         fun release(t: Track) {
             val key = FileStore.cacheKey(src.id, t.id, dstKey)
             newCache.remove(key); unsure.remove(key); checked.remove(key)
             presentLinks.remove(t.id); addingLinks.remove(t.id)
             liveSuspects.removeAll { it.source.id == t.id }; uncertain.removeAll { it.source.id == t.id }
+            relinked.removeAll { it.first.id == t.id }
         }
         /** [s] takes the target's [song]; false when another song of the source keeps it ([s] is then [contested]). */
         fun claim(s: Track, song: Track): Boolean {
@@ -810,6 +940,83 @@ class SyncEngine(
             holders[song.id] = s
             return true
         }
+        // A source track back under another id (a re-release, an id its service or a multi sync's list
+        // changed: the owner's log, 12/12) finds no saved match. Its song, still on the target, was then
+        // asked about again, or not found and taken off by Mirror. The target entries matched before
+        // to source tracks no longer listed tell where it is; all of it read only when a track needs it.
+        val formerSources: Map<String, Set<String>> by lazy {
+            val out = HashMap<String, MutableSet<String>>()
+            // The keys as [FileStore.cacheKey] writes them, and as they were before they were per family.
+            val shapes = listOf(FileStore.family(src.id) + ":" to ">" + FileStore.family(dstKey), src.id + ":" to ">" + dstKey)
+            for ((k, v) in store.data.matchCache) {
+                if (v !in dstById) continue
+                val (p, x) = shapes.firstOrNull { (p, x) -> k.length > p.length + x.length && k.startsWith(p) && k.endsWith(x) } ?: continue
+                out.getOrPut(v) { HashSet() } += k.substring(p.length, k.length - x.length)
+            }
+            for ((d, ids) in linkedFromDst) if (d in dstById) out.getOrPut(d) { HashSet() } += ids
+            out
+        }
+        /** [d] was matched before (here, by the way back, or a pair's link), and to none of the tracks the source lists now. */
+        fun gone(d: Track): Boolean {
+            val before = formerSources[d.id].orEmpty() + listOfNotNull(store.cachedMatch(dst.id, d.id, FileStore.matchTarget(src.id, srcPlaylistId)))
+            return before.isNotEmpty() && before.none { it in allSourceIds }
+        }
+        /** Target entries the user chose in the review for a source track no longer listed, each with that choice. */
+        val decidedGone: List<Pair<Track, ReviewDecision>> by lazy {
+            formerSources.mapNotNull { (id, before) ->
+                val d = dstById[id]?.takeIf { it.title.isNotBlank() && it.kind.isEmpty() && gone(it) } ?: return@mapNotNull null
+                before.firstNotNullOfOrNull { o ->
+                    store.data.reviewDecisions[FileStore.cacheKey(src.id, o, dstKey)]?.takeIf { it.kind != DecisionKind.IGNORE && it.track == d.id && it.source != null }
+                }?.let { d to it }
+            }
+        }
+        /**
+         * The song the user chose in the review for a source track that is now [s] under another id (the
+         * choice was made for the very same artist, title and version): that song, with the choice, which
+         * is [s]'s from now on. Null for none, or when [s] has a choice of its own.
+         */
+        fun decidedRelink(s: Track): Track? {
+            if (direct || s.kind.isNotEmpty() || s.title.isBlank() || decidedGone.isEmpty() || chosen(s)) return null
+            val key = Wanted.titleKey(Track(s.id, s.title, listOf(s.artistLine)))
+            val (d, choice) = decidedGone.firstOrNull { (d, c) -> d.id !in matchedDstIds && Wanted.titleKey(c.source!!.track(s.id)) == key } ?: return null
+            carried[FileStore.cacheKey(src.id, s.id, dstKey)] = choice.copy(track = d.id, source = Named.of(s), chosen = choice.chosen ?: Named.of(d))
+            relinked += s to d
+            return d
+        }
+        // Each track's names folded once, by the track itself (a source id may be a target id of another service).
+        val norms = java.util.IdentityHashMap<Track, Matcher.Norm>()
+        val titleWords = java.util.IdentityHashMap<Track, Set<String>>()
+        fun normOf(t: Track): Matcher.Norm = norms.getOrPut(t) { Matcher.norm(t) }
+        fun words(t: Track): Set<String> = titleWords.getOrPut(t) { normOf(t).title.split(' ').filterTo(HashSet()) { it.length > 1 } }
+        val byTitleKey by lazy { dstTracks.filter { it.title.isNotBlank() && it.kind.isEmpty() }.groupBy { Wanted.titleKey(it) } }
+        val byIsrc by lazy { dstTracks.filter { it.isrcNorm != null && it.kind.isEmpty() }.groupBy { it.isrcNorm!! } }
+        val goneEntries by lazy { formerSources.keys.mapNotNull { dstById[it] }.filter { it.title.isNotBlank() && it.kind.isEmpty() && gone(it) }.associateWith { words(it) } }
+        /** The very song: one ISRC (one to trust), or the same artist, title and version, of the same length. */
+        fun sameSongAs(s: Track, d: Track) = (s.isrcNorm != null && s.isrcNorm == d.isrcNorm && Matcher.idTrusted(s, d)) ||
+            (Wanted.titleKey(s) == Wanted.titleKey(d) && Matcher.closeLength(s.durationMs, d.durationMs))
+        /**
+         * The target entry that is [s], for a source track the search found only unsure (at [score]) or
+         * not at all (null), that no other source track holds: the very same song ([sameSongAs]), or one
+         * matched before to a source track no longer listed ([gone]) that [s] matches at least as well as
+         * what the search found, and well enough for a match. Null: none, and the search's answer stands.
+         */
+        fun relinkFor(s: Track, score: Double?): Track? {
+            if (direct || s.kind.isNotEmpty() || s.title.isBlank() || dstTracks.isEmpty()) return null
+            val mine = words(s)
+            val pool = LinkedHashSet<Track>()
+            byTitleKey[Wanted.titleKey(s)]?.let { pool += it }
+            s.isrcNorm?.let { byIsrc[it] }?.let { pool += it }
+            for ((d, w) in goneEntries) if (w.any { it in mine }) pool += d
+            val bar = maxOf(job.policy.acceptThreshold, score ?: 0.0)
+            var best: Track? = null
+            var bestScore = -1.0
+            for (d in pool) {
+                if (d.id in matchedDstIds) continue
+                val sc = Matcher.scoreN(normOf(s), normOf(d), matchPolicy)
+                if (sc > bestScore && (sameSongAs(s, d) || (sc >= bar && gone(d)))) { best = d; bestScore = sc }
+            }
+            return best
+        }
         // 1) brani gia' presenti nella destinazione
         for (s in srcTracks) {
             val key = FileStore.cacheKey(src.id, s.id, dstKey)
@@ -818,16 +1025,20 @@ class SyncEngine(
             // again by a search, and a mirror would then unsave it. A song id is never in an album listing.
             val cachedId = store.cachedMatch(src.id, s.id, dstKey)
                 ?: (if (dstKey != dst.id) store.cachedMatch(src.id, s.id, dst.id)?.takeIf { it in dstById } else null)
-            if (cachedId != null && cachedId !in dstById && unlistedPresent(cachedId)) {
+                // The user's own choice for it, when its saved match is gone (the oldest saved matches
+                // make room past a bound, the choices are kept apart) and the target still lists it.
+                ?: store.data.reviewDecisions[key]?.takeIf { it.kind != DecisionKind.IGNORE }?.track?.takeIf { it in dstById }
+            if (cachedId != null && cachedId !in dstById && (unlistedPresent(cachedId) || cachedId in dstSkipped)) {
                 matchedDstIds += cachedId
                 newCache[key] = cachedId
                 presentLinks[s.id] = cachedId
                 continue
             }
             // On the same account a source track is already a target track: its own id, if the target has it.
-            val found = cachedId?.let { dstById[it] } ?: (if (direct) dstById[s.id] else null) ?: index.best(s, policy = matchPolicy)
+            // The song the user chose for the same names under an old id comes before what the names find alone.
+            val found = cachedId?.let { dstById[it] } ?: (if (direct) dstById[s.id] else null) ?: decidedRelink(s) ?: index.best(s, policy = matchPolicy)
             // The other half of the pair matched these two and the target still lists its one: present.
-            val linked = if (found == null) linkedFromSrc[s.id]?.firstOrNull { it in dstById } else null
+            val linked = if (found == null) linkedFromSrc[s.id]?.let { l -> l.firstOrNull { it in dstById } ?: l.firstOrNull { it in dstSkipped } } else null
             if (found != null && !claim(s, found)) continue
             if (found != null) {
                 matchedDstIds += found.id
@@ -852,7 +1063,11 @@ class SyncEngine(
             } else if (queued.add(s.id)) toSearch += s
         }
         if (awaitingRemoval.isNotEmpty()) {
-            env.log("engine", "${job.name}: ${awaitingRemoval.size} ${tracksWord(awaitingRemoval.size)} removed on ${dst.displayName} since the last run, not added again: ${named(awaitingRemoval)}")
+            // The other half of the pair found these no longer offered on the target's service (see goneLikes): not unlikes.
+            val unavailable = if (targetId != MusicProvider.LIKED_ID) emptyList() else awaitingRemoval.filter { store.isKeptOnRemoval(src.id, srcPlaylistId, it.id) }
+            val removed = awaitingRemoval.filter { it !in unavailable }
+            if (removed.isNotEmpty()) env.log("engine", "${job.name}: ${removed.size} ${tracksWord(removed.size)} removed on ${dst.displayName} since the last run, not added again: ${named(removed)}")
+            if (unavailable.isNotEmpty()) env.log("engine", "${job.name}: ${unavailable.size} ${tracksWord(unavailable.size)} no longer available on ${dst.displayName}, kept here and not added again: ${named(unavailable)}")
         }
         store.markChecked(checked)
 
@@ -896,6 +1111,15 @@ class SyncEngine(
          * other video a song takes because another song holds the first, #94).
          */
         fun take(s: Track, found: Track?, score: Double?, contest: Boolean = true, alike: Boolean = true) {
+            // Unsure, or not found: the song the target already holds for it, when it is there (see
+            // relinkFor). Not asked about, not added a second time, and not taken off by Mirror.
+            if (contest && (found == null || (score != null && score < job.policy.reviewThreshold))) {
+                relinkFor(s, if (found == null) null else score)?.let { d ->
+                    relinked += s to d
+                    take(s, d, null, alike = false)
+                    return
+                }
+            }
             if (found != null) {
                 // The target may hold the same recording under another id (a remaster, the single
                 // edition): by ISRC or by name it counts as present, and nothing is added twice.
@@ -947,21 +1171,25 @@ class SyncEngine(
         toSearch.forEach { otherVersionOnly.remove(versionKey(dst, it)) }
         val interrupted = searchMissing(src, dst, targetId, toSearch, job.policy, onProgress, direct) { s, found, score ->
             searched++
+            val before = relinked.size
+            take(s, found, score)
+            // Matched to the song the target holds for it: shown as that song, sure.
+            val held = relinked.takeIf { it.size > before }?.last()?.second
             SyncState.item(
                 job.id,
                 SyncState.LiveItem(
                     source = listOfNotNull(s.artists.firstOrNull(), s.title).joinToString(" – "),
-                    result = found?.let { listOfNotNull(it.artists.firstOrNull(), it.title).joinToString(" – ") },
+                    result = (held ?: found)?.let { listOfNotNull(it.artists.firstOrNull(), it.title).joinToString(" – ") },
                     outcome = when {
+                        held != null -> SyncState.Outcome.FOUND
                         found == null -> SyncState.Outcome.NOT_FOUND
                         score == null -> SyncState.Outcome.CACHED
                         else -> SyncState.Outcome.FOUND
                     },
                     track = s,
-                    uncertain = found != null && score != null && score < job.policy.reviewThreshold,
+                    uncertain = held == null && found != null && score != null && score < job.policy.reviewThreshold,
                 ),
             )
-            take(s, found, score)
         }
         // #94: a song of the source whose match another one holds: the next best song nobody holds,
         // searched once; none (or a search that stopped), it keeps that match as before and is asked
@@ -989,6 +1217,12 @@ class SyncEngine(
                 if (interactive) unsure += key
                 env.log("engine", "${job.name}: \"$s\" found only the song \"${holders[song.id] ?: "another track"}\" holds on ${dst.displayName}: to review")
             }
+        }
+        if (relinked.isNotEmpty()) {
+            env.log("engine", "${job.name}: ${relinked.size} ${tracksWord(relinked.size)} of the source back under another id (or found unsure), " +
+                "matched to the song ${dst.displayName} already holds for them, nothing asked or added: " +
+                relinked.take(10).joinToString("; ") { (s, d) -> "$s → $d" } + (if (relinked.size > 10) "; …" else "") +
+                if (carried.isEmpty()) "" else "; the choice made in the review kept for ${carried.size}")
         }
         // #94: two songs of the source that end as one song of the target leave it one shorter than the
         // source ("42 of 50"): said, not left to be found out. (Different songs never share one, see above.)
@@ -1047,11 +1281,72 @@ class SyncEngine(
                 env.log("engine", "${job.name}: ${dst.displayName} keeps ${back.size} ${tracksWord(back.size)} that removing does not take away: ${named(back)}")
             }
             val stays = keptBefore + back.map { it.id }
-            val extra = unmatchedOnTarget.filter { it.id !in stays }
+            // A target song like a source track this run did not find, or is unsure of (the same song
+            // under another id, an edition the search no longer gives: the owner's log, 12/12), is not
+            // taken off for it. One not found is asked about in the review as that track's match (OK
+            // there, and it is not asked again); one unsure stays while the review asks about it.
+            // Only where this run could remove at all, songs only.
+            val lookalikes = LinkedHashMap<String, Track>()
+            val removable = unmatchedOnTarget.filter { it.id !in stays && it.title.isNotBlank() && it.kind.isEmpty() }
+            val doubtful = (unmatched + uncertain.map { it.source }).filter { it.kind.isEmpty() && it.title.isNotBlank() }.distinctBy { it.id }
+            if (doubtful.isNotEmpty() && removable.isNotEmpty() && !direct && kind == null && dst.canRemoveTracks && sharing.isEmpty() &&
+                !(paired && !pairOn) && !(pairOn && MusicProvider.hidesLikes(src, srcPlaylistId))) {
+                val keys = removable.associate { it.id to Wanted.titleKey(it) }
+                val alike = ArrayList<Triple<Track, Track, Double>>()
+                for (s in doubtful) {
+                    val key = Wanted.titleKey(s)
+                    val mine = words(s)
+                    for (d in removable) {
+                        val sameIsrc = s.isrcNorm != null && s.isrcNorm == d.isrcNorm && Matcher.idTrusted(s, d)
+                        val sameName = keys[d.id] == key
+                        if (!sameIsrc && !sameName && words(d).none { it in mine }) continue
+                        val sc = Matcher.scoreN(normOf(s), normOf(d), matchPolicy)
+                        if (sameIsrc || sameName || sc >= job.policy.acceptThreshold) alike += Triple(s, d, sc)
+                    }
+                }
+                // One song for each source track, the closest first.
+                val taken = HashSet<String>()
+                for ((s, d, sc) in alike.sortedByDescending { it.third }) {
+                    if (d.id in lookalikes || s.id in taken) continue
+                    taken += s.id
+                    lookalikes[d.id] = s
+                    if (unmatched.removeAll { it.id == s.id }) {
+                        val key = FileStore.cacheKey(src.id, s.id, dstKey)
+                        holders[d.id] = s
+                        matchedDstIds += d.id
+                        presentLinks[s.id] = d.id
+                        newCache[key] = d.id
+                        if (interactive) unsure += key
+                        uncertain += MatchReview(s, d, minOf(sc, job.policy.reviewThreshold - 0.01))
+                    }
+                }
+            }
+            if (lookalikes.isNotEmpty()) {
+                notes += str("note_removals_kept_lookalike", lookalikes.size, dst.displayName)
+                env.log("engine", "${job.name}: ${lookalikes.size} ${tracksWord(lookalikes.size)} not removed from ${dst.displayName}, each like a source track " +
+                    "not found or unsure in this run (the same song under another id?), to review: " +
+                    lookalikes.entries.take(10).joinToString("; ") { (d, s) -> "${dstById[d] ?: d} for $s" } + if (lookalikes.size > 10) "; …" else "")
+            }
+            var extra = unmatchedOnTarget.filter { it.id !in stays && it.id !in lookalikes }
+            // Two-way from Liked songs: a song gone from the list is an unlike only when the service
+            // still offers it (see goneLikes). Only where this run could remove at all.
+            var unconfirmed = extra.size
+            if (pairOn && srcPlaylistId == MusicProvider.LIKED_ID && extra.isNotEmpty() && listedShort == null && interrupted == null &&
+                dst.canRemoveTracks && sharing.isEmpty() && !MusicProvider.hidesLikes(src, srcPlaylistId) && srcTracks.isNotEmpty()) {
+                // An entry counted with no id could be any of the gone songs: then none is confirmed.
+                val counted = srcLikes != null && srcLikes.skipped.none { it.id.isBlank() }
+                val checked = goneLikes(job, src, dst, listedId, extra, { d -> linkedFromDst[d.id].orEmpty().filter { it !in allSourceIds } }, srcSkipped, counted)
+                extra = checked.first
+                unconfirmed = checked.second
+            }
             // Un quarto o piu' della destinazione (playlist svuotata per sbaglio, account cambiato, o un
             // elenco letto a meta' dal servizio): solo una persona puo' dire se va tolto davvero.
-            // Two-way: a quarter or more of what the two sides had in common, whatever the size.
-            val large = if (pairOn) extra.size > 1 && extra.size * 4 >= links.size else extra.size > REMOVAL_CAP_MIN && extra.size * 4 > dstTracks.size
+            // Two-way: a quarter or more of what the two sides had in common, whatever the size. From
+            // Liked songs, more than a few unconfirmed ones too: a service may stop listing songs it no
+            // longer offers (TIDAL leaves out a like whose track it no longer sends), and where it cannot
+            // be asked (or its listing cannot be counted) those look like unlikes.
+            val large = if (pairOn) extra.size > 1 && (extra.size * 4 >= links.size || (srcPlaylistId == MusicProvider.LIKED_ID && unconfirmed > LIKES_GONE_CAP))
+                else extra.size > REMOVAL_CAP_MIN && extra.size * 4 > dstTracks.size
             when {
                 pairOn && extra.isEmpty() -> {}
                 // A half of a pair that reads Liked songs where the service leaves some likes out (YouTube
@@ -1134,6 +1429,8 @@ class SyncEngine(
         // Gli abbinamenti sono fatti, non intenzioni: salvarli ora evita di ripetere le ricerche
         // (e la quota YouTube) se l'utente esegue dopo l'anteprima.
         store.putMatches(newCache - unsure, auto = true)
+        // The review's choices that followed a song to its new id: kept as the user's, as the review keeps them.
+        store.recordDecisions(carried.filterKeys { it !in unsure && newCache[it] == carried.getValue(it).track })
         // A service that saves one track at a time to keep the order (Spotify's liked songs): a big
         // first sync takes a while, and the person should know it's expected.
         val spacing = if (job.keepOrder) dst.addSpacingMs(targetId) else 0

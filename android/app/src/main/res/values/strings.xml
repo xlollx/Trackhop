@@ -230,6 +230,7 @@
     <string name="link_not_connected">Connect %1$s first to read this link.</string>
     <string name="link_resolving">Reading the playlist…</string>
     <string name="note_no_removals">%1$s does not allow removing tracks from a playlist via its API: %2$d tracks were left in place.</string>
+    <string name="note_removals_kept_lookalike">%1$d tracks were not removed from %2$s: each looks like a song of the source that this run did not find, or is not sure of (the same song may be back under another id). Check them in Review: confirm the match, or pick another.</string>
     <string name="note_removals_deferred">Removals postponed: the search was not completed, so %1$d tracks in the target that matched nothing yet were left in place. They will be reviewed when a run completes.</string>
     <string name="note_removals_capped">Removals held back: this run would remove %1$d of the %2$d tracks in the target. Tap the sync\'s status to open the preview and see them; if they really should go, tick “Remove these tracks” there and run it. If the source has not really lost them, the service listed it incompletely and nothing should go.</string>
     <string name="error_target_shrunk">%1$s lists only %2$d tracks, but the last run left %3$d there: probably an incomplete answer. Nothing was changed. Try again later; if the playlist really is that small now, sync it anyway from the preview.</string>

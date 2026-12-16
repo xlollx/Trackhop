@@ -190,6 +190,50 @@ class NwayTest {
         assertEquals(listOf(1, 2, 3, 4, 5), songs(b))
     }
 
+    /**
+     * One member's song comes back under another id (a re-release: another album, 12 s longer, its
+     * own ISRC), so the group's song takes another key. The others keep the song they hold: asked
+     * about nowhere, removed nowhere, added nowhere a second time (the owner's log, 12/12).
+     */
+    @Test fun aSongBackUnderAnotherIdOnOneMemberIsNeitherAskedAboutNorRemovedElsewhere() {
+        create()
+        // c an exact copy: Mirror's removals are on there.
+        Nway.setKeepMine(env, Nway.members(env, group)[2], false)
+        sync()
+        val bBefore = b.lists["mix"]!!.map { it.id }
+        val cBefore = c.lists["mix"]!!.map { it.id }
+        val reissued = Track("a3r", "Song 3", listOf("Band"), "Other Album", 212_000, isrc = "QZABC2699903")
+        a.catalogue += reissued
+        a.lists["mix"]!!.replaceAll { if (it.title == "Song 3") reissued else it }
+        val runs = sync() + sync()
+        for (r in runs) assertTrue("${r.jobName}: ${r.reviewTracks}", r.reviewTracks.isEmpty())
+        for (r in runs) assertTrue("${r.jobName}: ${r.unmatchedTracks}", r.unmatchedTracks.isEmpty())
+        assertEquals(bBefore, b.lists["mix"]!!.map { it.id })
+        assertEquals(cBefore, c.lists["mix"]!!.map { it.id })
+        assertEquals(listOf("a1", "a2", "a3r", "a4", "a5"), a.lists["mix"]!!.map { it.id })
+    }
+
+    /** The same, where an exact copy's service no longer finds the song at all: Mirror keeps the one it holds. */
+    @Test fun aSongBackUnderAnotherIdThatAMemberCannotFindStaysThere() {
+        create()
+        Nway.setKeepMine(env, Nway.members(env, group)[2], false)
+        sync()
+        val cBefore = c.lists["mix"]!!.map { it.id }
+        // Pulled from c's catalogue: its search finds nothing for the song now.
+        c.catalogue.removeAll { it.title == "Song 3" }
+        val reissued = Track("a3r", "Song 3", listOf("Band"), "Other Album", 212_000, isrc = "QZABC2699903")
+        a.catalogue += reissued
+        a.lists["mix"]!!.replaceAll { if (it.title == "Song 3") reissued else it }
+        val runs = sync() + sync()
+        val cDown = Nway.members(env, group)[2].down.id
+        for (r in runs.filter { it.jobId == cDown }) {
+            assertEquals(0, r.removed)
+            assertTrue(r.unmatchedTracks.toString(), r.unmatchedTracks.isEmpty())
+            assertTrue(r.reviewTracks.toString(), r.reviewTracks.isEmpty())
+        }
+        assertEquals(cBefore, c.lists["mix"]!!.map { it.id })
+    }
+
     @Test fun aFollowerMadeMainSendsItsChanges() {
         create()
         Nway.setMain(env, group, Nway.members(env, group)[2], true)

@@ -201,21 +201,60 @@ class DeezerProvider(override val slot: String = "") : OAuthProvider() {
             MusicProvider.PODCASTS_ID -> "$API/user/me/podcasts?limit=100"
             else -> "$API/playlist/$playlistId/tracks?limit=100"
         }
+        // Liked songs: the total Deezer counts, and the entries it gave without an id (see likedCount).
+        var total: Int? = null
+        val skipped = ArrayList<Track>()
         while (url != null) {
             val j = dz(ctx, "GET", url)
+            if (total == null) total = j["total"].int
             j["data"].arr.forEach { t ->
                 when (playlistId) {
                     MusicProvider.ALBUMS_ID -> toAlbum(t)
                     MusicProvider.ARTISTS_ID -> toArtist(t)
                     MusicProvider.PODCASTS_ID -> toPodcast(t)
                     else -> toTrack(t)?.copy(addedAt = (t["time_add"].long ?: 0) * 1000)
+                        .also { if (it == null) skipped += Track(id = "", title = t["title"].str ?: "", artists = listOfNotNull(t["artist"]["name"].str)) }
                 }?.let { out += it }
             }
             url = j["next"].str
         }
+        if (playlistId == MusicProvider.LIKED_ID) {
+            likedRead = total?.let { LikedCount(it, skipped) }
+            if (skipped.isNotEmpty()) ctx.log(id, "Liked songs: ${skipped.size} ${if (skipped.size == 1) "entry" else "entries"} without an id, not readable on Deezer: " +
+                skipped.take(10).joinToString("; ") { t -> if (t.title.isNotBlank()) t.toString() else t.artists.firstOrNull()?.let { "an entry without a title by $it" } ?: "an entry without a title" } +
+                if (skipped.size > 10) "; …" else "")
+        }
         // Liked songs newest first, as the sync saves them (SyncEngine): the API lists them oldest first,
         // so reversed before the sort and the ones liked in the same second stay newest first.
         return if (playlistId == MusicProvider.LIKED_ID) out.asReversed().sortedByDescending { it.addedAt } else out
+    }
+
+    /** What the last listing of Liked songs counted ([tracks]); null before one, or when Deezer gave no total. */
+    @Volatile private var likedRead: LikedCount? = null
+
+    override suspend fun likedCount(ctx: Env): LikedCount? = likedRead
+
+    /**
+     * The track as Deezer has it: "no data" (error 800), no longer there; not readable by the account
+     * (`readable`, the country or the rights), no longer offered. An answer without the track tells
+     * nothing: an error.
+     */
+    override suspend fun offer(ctx: Env, trackId: String): Offer? {
+        val j = try {
+            dz(ctx, "GET", "/track/$trackId", allowNoData = true)
+        } catch (e: ProviderException) {
+            // With its status, for the sync (see SyncEngine.goneLikes): Deezer down, or its quota, ends the lookups of a run.
+            val status = Regex("^Deezer API (\\d{3})").find(e.message.orEmpty())?.groupValues?.get(1)?.toInt()
+                ?: if (e.message?.contains("Quota limit exceeded", ignoreCase = true) == true) 429 else 0
+            throw if (status != 0 && e.code == 0) ProviderException(e.message ?: "Deezer API $status", e, status) else e
+        }
+        if (j is JsonNull) return Offer.UNAVAILABLE
+        if (j["id"].long == null) throw ProviderException("Deezer: no track in the answer for $trackId")
+        return when (j["readable"].bool) {
+            true -> Offer.PLAYABLE
+            false -> Offer.UNAVAILABLE
+            null -> Offer.UNKNOWN
+        }
     }
 
     /** A playlist's entries by offset, the last pages first: the tracks a sync just added are there. */

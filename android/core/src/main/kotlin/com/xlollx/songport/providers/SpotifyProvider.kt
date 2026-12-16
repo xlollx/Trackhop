@@ -195,13 +195,34 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
         if (playlistId == MusicProvider.ARTISTS_ID) return followedArtists(ctx)
         if (playlistId == MusicProvider.PODCASTS_ID) return savedShows(ctx)
         val out = ArrayList<Track>()
-        var url: String? = if (playlistId == MusicProvider.LIKED_ID) "$API/me/tracks?limit=50" else itemsUrl(playlistId, 0)
+        val liked = playlistId == MusicProvider.LIKED_ID
+        // Liked songs: the total Spotify counts, and the entries left out as unreadable (see likedCount).
+        var total: Int? = null
+        val skipped = ArrayList<Track>()
+        var url: String? = if (liked) "$API/me/tracks?limit=50" else itemsUrl(playlistId, 0)
         while (url != null) {
             val j = itemsPage(ctx, url)
             out += entriesOf(j)
+            if (liked) {
+                if (total == null) total = j["total"].int
+                skipped += skippedOf(j)
+            }
             url = j["next"].str
         }
+        if (liked) likedRead = total?.let { LikedCount(it, skipped) }
         return out
+    }
+
+    /** What the last listing of Liked songs counted ([tracks]); null before one, or when Spotify gave no total. */
+    @Volatile private var likedRead: LikedCount? = null
+
+    override suspend fun likedCount(ctx: Env): LikedCount? = likedRead
+
+    /** The entries of a page [entriesOf] leaves out (a local file, an entry without a track id), named as well as they come. */
+    private fun skippedOf(j: JsonElement): List<Track> = j["items"].arr.mapNotNull { item ->
+        val t = item["item"].takeUnless { it.isNullish } ?: item["track"]
+        if (!t.isNullish && t["is_local"].bool != true && t["id"].str != null) null
+        else Track(id = t["id"].str ?: "", title = t["name"].str ?: "", artists = t["artists"].arr.mapNotNull { it["name"].str })
     }
 
     /** One page of a playlist's entries, a hundred from [offset]. */

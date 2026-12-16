@@ -221,6 +221,14 @@ data class StoreData(
      * the user has none, nor has one saved before 2.2: both stay as they are.
      */
     val autoMatches: Map<String, String> = emptyMap(),
+    /**
+     * When each match of [matchCache] was last used by a plan, same key -> the day ([FileStore.day]):
+     * past [FileStore.MAX_MATCHES] the least recently used go first ([FileStore.leastUsedOut]), so the
+     * matches every run needs stay however many others come after them. A match with no mark (saved
+     * before the marks were kept, or brought by a configuration file) counts as the least recently
+     * used, the oldest saved first among those. Stays on the device: a configuration file leaves it out.
+     */
+    val matchUsed: Map<String, Int> = emptyMap(),
     /** Ricerche senza esito, stessa chiave -> quando (epoch ms): non si ripetono per un mese ([FileStore.MISS_TTL_MS]). */
     val missCache: Map<String, Long> = emptyMap(),
     /** The [Matcher.REVISION] the misses were found under: another one searches them again. */
@@ -485,6 +493,9 @@ open class FileStore(val dir: File) {
             // file, a backup, an older form of the API): sync/RadioConnectors.
             next = if (scheduled.jobs !== before.jobs || scheduled.settings.radioStations !== before.settings.radioStations) com.xlollx.songport.sync.RadioConnectors.normalized(scheduled) else scheduled
             _state.value = next
+            // Nothing changed (given an equal state, the flow keeps the one it had): nothing to write, as
+            // when a run puts again the matches it used the same day. A write that failed is tried again.
+            if (_state.value === before && writeError == null) return
         }
         Providers.configure(next.settings.extraAccounts, next.settings.connectorNames, next.settings.connectors)
         scheduleWrite()
@@ -709,17 +720,20 @@ open class FileStore(val dir: File) {
      * Remembers matches. [auto]: found by the engine itself, noted with the matching's revision (a
      * match it only found again, unchanged, keeps what it was: a choice of the user stays theirs).
      * Otherwise chosen by the user: never checked again by a later matching.
+     * Each one is marked as used on the day of [now] ([StoreData.matchUsed]): a plan puts again every
+     * match it used, so past [MAX_MATCHES] the ones no run needs any more go first ([leastUsedOut]).
+     * Put again unchanged on the same day, they change nothing, and nothing is written.
      */
-    fun putMatches(entries: Map<String, String>, auto: Boolean = false) {
+    fun putMatches(entries: Map<String, String>, auto: Boolean = false, now: Long = System.currentTimeMillis()) {
         if (entries.isEmpty()) return
         update { d ->
-            var cache = d.matchCache + entries
-            if (cache.size > MAX_CACHE) cache = cache.entries.drop(cache.size - MAX_CACHE).associate { it.key to it.value }
+            val merged = d.matchCache + entries
+            val (cache, used) = leastUsedOut(merged, markedUsed(d.matchUsed, entries.keys, day(now)))
             var autos = if (auto) d.autoMatches + entries.filter { (k, v) -> d.matchCache[k] != v }.mapValues { (_, v) -> "${Matcher.REVISION}|$v" }
                 else d.autoMatches - entries.keys
-            if (autos.size > cache.size) autos = autos.filterKeys { it in cache }
+            if (autos.size > cache.size || cache !== merged) autos = autos.filterKeys { it in cache }
             // Un abbinamento trovato (o scelto a mano) cancella il ricordo della ricerca fallita.
-            d.copy(matchCache = cache, autoMatches = autos, missCache = d.missCache - entries.keys)
+            d.copy(matchCache = cache, autoMatches = autos, matchUsed = used, missCache = d.missCache - entries.keys)
         }
     }
 
@@ -850,7 +864,7 @@ open class FileStore(val dir: File) {
             gone = keys.size
             if (keys.isEmpty() && decisions.isEmpty() && (lostIds != null || d.missCache.keys.none(::to))) return@update d
             d.copy(
-                matchCache = d.matchCache - keys, autoMatches = d.autoMatches - keys, reviewDecisions = d.reviewDecisions - decisions,
+                matchCache = d.matchCache - keys, autoMatches = d.autoMatches - keys, matchUsed = d.matchUsed - keys, reviewDecisions = d.reviewDecisions - decisions,
                 missCache = if (lostIds == null) d.missCache.filterKeys { !to(it) } else d.missCache,
                 idChecks = if (lostIds == null) d.idChecks.filterKeys { family(it) != service } else d.idChecks,
             )
@@ -899,7 +913,60 @@ open class FileStore(val dir: File) {
         /** How long a track a service said it holds, though unlisted, counts as present without asking again. */
         private const val PRESENT_TTL_MS = 30L * 24 * 3_600_000
         private const val WRITE_DELAY_MS = 500L
+        /** The bound of the misses and of the other memories of tracks (not of the matches: [MAX_MATCHES]). */
         private const val MAX_CACHE = 20_000
+        /**
+         * Saved matches kept at most ([StoreData.matchCache]): past it the least recently used go
+         * ([leastUsedOut]). Every sync needs one per song of its source, a two-way pair one per song
+         * of each side and a multi sync two per song of each member (to the shared playlist and back),
+         * all used again on each run; a weekly or monthly sync's look unused in between. With all those
+         * past the bound, each run would push out matches another run needs and search them again. At
+         * 50,000 the state is about 8 MB (matches, the engine's notes and the marks), written only
+         * when something changed.
+         */
+        const val MAX_MATCHES = 50_000
+
+        /** The day of [now] (epoch ms) as [StoreData.matchUsed] keeps it: days since 1 January 1970, UTC. */
+        fun day(now: Long): Int = Math.floorDiv(now, DAY_MS).toInt()
+        private const val DAY_MS = 24L * 3_600_000
+
+        /** [used] with [keys] marked as used on [day]; the same map when none moves, so a run the same day changes nothing. */
+        fun markedUsed(used: Map<String, Int>, keys: Collection<String>, day: Int): Map<String, Int> {
+            var out: HashMap<String, Int>? = null
+            for (k in keys) if (used[k] != day) {
+                if (out == null) out = HashMap(used)
+                out[k] = day
+            }
+            return out ?: used
+        }
+
+        /**
+         * [cache] within [max] matches, with its marks [used] ([StoreData.matchUsed]): past it the least
+         * recently used go, a match without a mark before any marked one, the oldest saved first among
+         * those of the same day. The order of the others stays (the saved matches list the newest
+         * first), and so do the maps themselves when nothing goes; the marks of matches no longer
+         * saved go with them.
+         */
+        fun leastUsedOut(cache: Map<String, String>, used: Map<String, Int>, max: Int = MAX_MATCHES): Pair<Map<String, String>, Map<String, Int>> {
+            if (cache.size <= max) return cache to (if (used.size > cache.size) used.filterKeys { it in cache } else used)
+            // How many go of each day, the oldest day first: all of the days before [cut], the first [left] saved of the day [cut].
+            val perDay = java.util.TreeMap<Int, Int>()
+            for (k in cache.keys) perDay.merge(used[k] ?: Int.MIN_VALUE, 1) { a, b -> a + b }
+            var left = cache.size - max
+            var cut = Int.MIN_VALUE
+            for ((d, n) in perDay) {
+                cut = d
+                if (left <= n) break
+                left -= n
+            }
+            val kept = LinkedHashMap<String, String>(max * 4 / 3 + 1)
+            for ((k, v) in cache) {
+                val d = used[k] ?: Int.MIN_VALUE
+                if (d < cut || (d == cut && left-- > 0)) continue
+                kept[k] = v
+            }
+            return kept to used.filterKeys { it in kept }
+        }
         /** Una ricerca fallita si ripete dopo una settimana: i cataloghi cambiano, ma non ogni giorno. */
         /** A track not found is searched again after a month, or at once when the matching changes ([Matcher.REVISION]). */
         const val MISS_TTL_MS = 30L * 24 * 3_600_000
