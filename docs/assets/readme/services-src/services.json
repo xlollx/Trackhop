@@ -7,9 +7,9 @@
 ["Gaana","E72C30","t:G"],["NetEase Cloud Music","C20C0C","g:netease"],["QQ Music","31C27C","t:Q"]]},
 {"title":"Your server","items":[
 ["Navidrome / Subsonic","2E7D32","i:dns"],["Jellyfin","00A4DC","g:jellyfin"],["Emby","52B54B","g:emby"],["Plex","E5A00D","g:plex"],
-["Lyrion","3F6FB5","t:L"],["Koel","FF7D2E","i:dns"],["Funkwhale","009FE3","i:dns"],["Synology Audio Station","0086E5","i:dns"],["Mopidy","00897B","t:M"]]},
+["Lyrion","3F6FB5","t:L"],["Koel","FF7D2E","i:dns"],["Funkwhale","009FE3","i:dns"],["Synology Audio Station","0086E5","i:dns"],["Mopidy","00897B","t:M"],["Kodi","17B2E7","t:K"]]},
 {"title":"Scrobbling & stats","items":[
-["Last.fm","D51007","g:lastfm"],["ListenBrainz","EB743B","t:L"],["Libre.fm","4C9A2A","t:L"],["Maloja","6F42C1","t:M"]]},
+["Last.fm","D51007","g:lastfm"],["ListenBrainz","EB743B","t:L"],["Libre.fm","4C9A2A","t:L"],["Maloja","6F42C1","t:M"],["1001 Albums Generator","2B2B2B","t:1"]]},
 {"title":"Files & more","items":[
 ["Files (M3U, CSV…)","607D8B","i:folder"],["Internet radio","D84315","i:radio"],["Shazam","0088FF","g:shazam"],["Charts","FF7043","i:chart"],
 ["Spotify Charts","1DB954","g:spotify"],["Tunefind","1DB6A8","t:T"],["TikTok","010101","t:T"],
