@@ -117,11 +117,18 @@ const R={
  s4(t){rise($('d4'),t,.2,60,0);rise($('p4'),t,.5,60,0);$('s4').style.transform=`scale(${1+.04*seg(t,1,5)})`;$('s4').style.transformOrigin='940px 360px'},
  s5(t){rise($('d5'),t,.2,60,0);rise($('p5'),t,.5,60,0);rise($('url'),t,1.4)}
 };
+const ARM={px:600,py:56,L:350};
+function headAngle(rr){let best=0,bd=1e9;for(let a=Math.PI*.4;a<Math.PI*.6;a+=.0005){const hx=ARM.px+ARM.L*Math.cos(a),hy=ARM.py+ARM.L*Math.sin(a);const d=Math.abs(Math.hypot(hx-CX,hy-CY)-rr);if(d<bd){bd=d;best=a}}return best}
+const dist=a=>Math.hypot(ARM.px+ARM.L*Math.cos(a)-CX,ARM.py+ARM.L*Math.sin(a)-CY);
+const A_OUT=headAngle(238);let A_IN=A_OUT;while(dist(A_IN)>214)A_IN+=.0005; // same branch: the head only crawls inwards
+const A_REST=A_OUT+(dist(A_OUT+.3)>dist(A_OUT-.3)?.3:-.3);
+// ONE global timeline: f = seconds since the first frame (0..36), f=36 equals f=0 so the loop is seamless
 function arm(T){
-  // head moves from outer groove to inner over the 36 s
-  const px=600,py=56,L=350,rr=lerp(238,140,T/36);
-  let best=0,bd=1e9;for(let a=Math.PI*.55;a<Math.PI*1.05;a+=.002){const hx=px+L*Math.cos(a),hy=py+L*Math.sin(a);const d=Math.abs(Math.hypot(hx-CX,hy-CY)-rr);if(d<bd){bd=d;best=a}}
-  $('arm').setAttribute('transform',`translate(${px} ${py}) rotate(${best*180/Math.PI-180})`);
+  const f=(((T-.45)%36)+36)%36;let a,lift=0;
+  if(f<1){const p=ez(f);a=lerp(A_REST,A_OUT,p);lift=Math.sin(Math.PI*cl(f))*.5+(1-p)*.5}
+  else if(f<35){a=lerp(A_OUT,A_IN,(f-1)/34)}
+  else{const p=ez(f-35);a=lerp(A_IN,A_REST,p);lift=Math.sin(Math.PI*p)*.5+p*.5}
+  $('arm').setAttribute('transform',`translate(${ARM.px} ${ARM.py}) rotate(${a*180/Math.PI-180}) scale(${1+.06*lift})`);
 }
 function bnd(T){ // overlay radius
   let r=0;[5,11,16,24,30,36,0].forEach(b=>{let x=T;if(b===0&&T>18)x=T-36;
