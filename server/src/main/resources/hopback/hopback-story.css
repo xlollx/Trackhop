@@ -1,0 +1,302 @@
+/* Hopback's story cards (hopback-cards.js, hopback-story.js): the site's /hopback and the page of Trackhop Desktop and
+   Docker. The server keeps a copy in server/src/main/resources/hopback/ (the same bytes). Every card is drawn at
+   360 × 640 and scaled (--k); every animation needs .hb.hb-go on the story (set only when motion is welcome), so a
+   card saved as an image, or seen with reduced motion, is its last frame. */
+@font-face { font-family: 'Hopback Outfit'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(hopback-outfit.woff2) format('woff2'); }
+
+.hb {
+  --hb-ink: #F5F2EC; --hb-muted: rgba(245,242,236,.78); --hb-crimson: #a3263f; --hb-cream: #f6e3e7; --hb-gold: #E9C27A;
+  --hb-disp: 'Hopback Outfit', 'Outfit', system-ui, sans-serif;
+  --hb-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --k: 1;
+  position: relative;
+}
+.hb *, .hb *::before, .hb *::after { box-sizing: border-box; }
+.hb .hb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ------------------------------------------------------------ the page around the cards */
+/* Buttons as .hb.hb button.x: stronger than the server styles' html[data-style][data-style] button. */
+.hb .hb-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin: 0 0 12px; }
+.hb.hb button.hb-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px; border-radius: 999px; font: 600 14px/1.2 var(--hb-body);
+  border: 1px solid rgba(127,127,127,.45); background: transparent; color: inherit; cursor: pointer; text-decoration: none; box-shadow: none; filter: none; letter-spacing: normal; text-transform: none; }
+.hb.hb button.hb-btn:hover { background: rgba(127,127,127,.12); }
+.hb.hb button.hb-btn:focus-visible, .hb.hb button.hb-nav:focus-visible { outline: 3px solid #7aa7ff; outline-offset: 2px; }
+.hb.hb button.hb-btn.hb-main { background: #a3263f; border-color: #a3263f; color: #fff; }
+.hb.hb button.hb-btn.hb-main:hover { background: #8d1f36; }
+.hb.hb button.hb-btn svg { width: 18px; height: 18px; flex: none; }
+.hb.hb button.hb-btn[disabled] { opacity: .55; cursor: progress; }
+.hb .hb-msg { text-align: center; font: 400 13px/1.4 var(--hb-body); margin: 8px auto 0; max-width: 360px; }
+.hb .hb-msg:empty { display: none; }
+
+.hb .hb-view { position: relative; margin: 0 auto; width: calc(360px * var(--k)); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.hb .hb-frame { position: relative; width: calc(360px * var(--k)); height: calc(640px * var(--k)); }
+.hb .hb-frame.hb-square { height: calc(360px * var(--k)); }
+.hb .hb-frame > .hb-c, .hb .hb-frame > canvas { position: absolute; left: 0; top: 0; transform: scale(var(--k)); transform-origin: 0 0; }
+.hb .hb-slot-acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+
+/* The story: one card at a time, the others out of the page (shown again, a card plays again). */
+.hb.is-story .hb-slot:not(.hb-cur), .hb.is-story .hb-slot.hb-extra { display: none; }
+.hb.is-story .hb-deck { display: block; }
+.hb.hb button.hb-nav { position: absolute; top: calc(320px * var(--k) - 22px); width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer;
+  background: rgba(10,10,12,.55); color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.25); z-index: 6; }
+.hb.hb button.hb-nav svg { width: 22px; height: 22px; }
+.hb.hb button.hb-nav.hb-prev { left: -56px; } .hb.hb button.hb-nav.hb-next { right: -56px; }
+.hb.hb button.hb-nav[hidden] { display: none; }
+@media (max-width: 520px) { .hb.hb button.hb-nav { display: none; } }
+.hb:not(.is-story) button.hb-nav, .hb:not(.is-story) .hb-prog { display: none; }
+
+/* The progress: a segment per card, and a small record that hops onto the one being shown. */
+.hb .hb-prog { position: absolute; left: 0; top: 0; width: 360px; height: 40px; transform: scale(var(--k)); transform-origin: 0 0; z-index: 5; pointer-events: none; }
+.hb .hb-segs { position: absolute; top: 14px; left: 16px; right: 16px; height: 3px; display: flex; gap: 4px; }
+.hb .hb-segs i { flex: 1; border-radius: 2px; background: rgba(255,255,255,.26); }
+.hb .hb-segs i.on { background: rgba(255,255,255,.9); }
+.hb.on-label .hb-segs i { background: rgba(23,22,26,.2); }
+.hb.on-label .hb-segs i.on { background: rgba(23,22,26,.75); }
+.hb .hb-hopx { position: absolute; top: 4px; width: 13px; height: 13px; margin-left: -6.5px; }
+.hb .hb-hopy { display: block; width: 13px; height: 13px; border-radius: 50%;
+  background: radial-gradient(circle,#0a0a0b 0 1.1px,var(--hb-crimson) 1.3px 3.4px,#141416 3.6px 4.6px,#2c2c31 4.7px 5.1px,#141416 5.2px);
+  box-shadow: 0 0 0 1.5px rgba(255,255,255,.92), 0 2px 5px rgba(0,0,0,.5); }
+
+/* See all: every card side by side, each with its own buttons. */
+.hb:not(.is-story) .hb-deck { display: grid; grid-template-columns: repeat(auto-fill, calc(360px * var(--k))); gap: 28px 20px; justify-content: center; }
+.hb:not(.is-story) .hb-view { width: auto; }
+.hb .hb-slot { margin: 0; }
+
+/* ------------------------------------------------------------ a card */
+.hb .hb-c { width: 360px; height: 640px; border-radius: 28px; overflow: hidden; color: var(--hb-ink); font: 400 15px/1.5 var(--hb-body); isolation: isolate;
+  -webkit-font-smoothing: antialiased; text-align: left; letter-spacing: normal;
+  background: radial-gradient(90% 50% at 85% 6%, color-mix(in srgb, var(--ac, #888) 22%, transparent), transparent 65%), linear-gradient(180deg, var(--g1, #222), var(--g2, #000));
+  box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 18px 44px rgba(0,0,0,.35); }
+.hb .hb-c h2, .hb .hb-c p, .hb .hb-c ol { margin: 0; padding: 0; }
+.hb .hb-c h2 { border: 0; color: inherit; }
+/* Pages style their own headings (a serif in one server look): a card's are its own. */
+.hb .hb-c h2[class], .hb .hb-c p[class] { font-family: var(--hb-disp); }
+.hb .hb-c p.hb-sub, .hb .hb-c p.hb-lead, .hb .hb-c p.hb-line, .hb .hb-c p.hb-note, .hb .hb-c p.hb-rule, .hb .hb-c p.hb-answer { font-family: var(--hb-body); }
+.hb .hb-c b { font-weight: 600; }
+.hb .hb-in { position: absolute; inset: 0; padding: 42px 24px 24px; display: flex; flex-direction: column; }
+.hb .hb-eb { display: flex; align-items: center; gap: 8px; font: 500 13px/1.2 var(--hb-disp); color: var(--hb-muted); letter-spacing: .01em; min-height: 16px; }
+.hb .hb-eb span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb .hb-svc { width: 16px; height: 16px; border-radius: 50%; flex: none; display: grid; place-items: center; font: 700 8.5px/1 var(--hb-disp); color: #fff; overflow: hidden; }
+.hb .hb-t { font: 700 30px/1.08 var(--hb-disp); letter-spacing: -.015em; margin: 10px 0 6px !important; }
+.hb .hb-sub { font: 400 14.5px/1.45 var(--hb-body); color: var(--hb-muted); }
+.hb .hb-ft { margin-top: auto; display: flex; align-items: center; justify-content: space-between; font: 500 12px var(--hb-disp); color: var(--hb-muted); gap: 12px; }
+.hb .hb-ft .hb-wm { height: 13px; color: var(--hb-ink); opacity: .9; }
+.hb .hb-wm { display: inline-block; }
+.hb .hb-wm svg { height: 100%; width: auto; display: block; overflow: visible; }
+.hb .hb-wm-h, .hb .hb-wm-o, .hb .hb-wm-p { transform-box: fill-box; }
+.hb .hb-num { font-family: var(--hb-disp); font-variant-numeric: tabular-nums; }
+.hb .hb-svgd { font-family: var(--hb-disp); }
+
+/* Covers: the picture over the name's initials (seen when there is no picture, or it does not load). */
+.hb .hb-cv { position: relative; display: block; overflow: hidden; background: radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--cc) 70%, transparent) 0 34%, transparent 35%), linear-gradient(150deg, var(--ca), var(--cb)); }
+/* The sleeve's tiles without a picture: patterns, not letters. */
+.hb .hb-pat .hb-ini { display: none; }
+/* On a record's label the spindle hole sits where initials would: the name's colours alone (its name is beside it). */
+.hb .hb-disc .hb-ini { display: none; }
+.hb .hb-sleeve .hb-pat:nth-child(3n+1) { background: repeating-linear-gradient(180deg, transparent 0 7px, rgba(0,0,0,.22) 7px 9px), radial-gradient(circle at 50% 58%, var(--cc) 0 22%, transparent 23%), linear-gradient(180deg, var(--ca), var(--cb)); }
+.hb .hb-sleeve .hb-pat:nth-child(3n+2) { background: radial-gradient(circle, var(--cc) 0 16%, transparent 17%) 0 0 / 33.4% 33.4%, var(--cb); }
+.hb .hb-sleeve .hb-pat:nth-child(3n) { background: radial-gradient(circle at 72% 26%, #FFF3D6 0 9%, transparent 9.6%), linear-gradient(135deg, var(--ca) 0 56%, var(--cb) 56%); }
+.hb .hb-cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.hb .hb-ini { position: absolute; inset: 0; display: grid; place-items: center; font: 700 clamp(9px, 34cqw, 40px)/1 var(--hb-disp); color: rgba(255,255,255,.92); container-type: size; letter-spacing: .02em; }
+.hb .hb-cv { container-type: size; }
+.hb .hb-sq { border-radius: 6px; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 6px 14px rgba(0,0,0,.35); }
+.hb .hb-duo img { filter: grayscale(1) contrast(1.1); mix-blend-mode: luminosity; }
+.hb .hb-duo { background: linear-gradient(150deg, var(--ac, #F2A08A), var(--g1, #222)); }
+
+/* Records. */
+.hb .hb-disc { position: absolute; border-radius: 50%; display: block; }
+.hb .hb-spin { position: absolute; inset: 0; border-radius: 50%; display: block;
+  background: repeating-radial-gradient(circle at 50% 50%, #0b0b0d 0 1.1px, #17171a 1.2px 2.5px);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 16px 40px rgba(0,0,0,.5); }
+.hb .hb-spin::before { content: ""; position: absolute; inset: 3.5%; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255,255,255,.05); }
+.hb .hb-lbl { position: absolute; inset: 26%; border-radius: 50%; overflow: hidden; display: block; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.hb .hb-lbl > .hb-cv { position: absolute; inset: 0; }
+.hb .hb-crimson .hb-lbl { background: var(--hb-crimson); }
+.hb .hb-lblsvg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hb .hb-sheen { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; display: block;
+  background: conic-gradient(from 25deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,.13) 28deg, rgba(255,255,255,0) 62deg, rgba(255,255,255,0) 180deg, rgba(255,255,255,.09) 208deg, rgba(255,255,255,0) 242deg); }
+.hb .hb-hole { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: #0a0a0b; box-shadow: 0 0 0 1.5px rgba(255,255,255,.35); display: block; }
+
+/* 01 Rewind */
+.hb .hb-c-rewind .hb-stage { position: relative; height: 236px; margin: 18px 0 6px; }
+.hb .hb-sleeve { position: absolute; left: 4px; top: 18px; width: 196px; height: 196px; border-radius: 6px; overflow: hidden; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+  transform: rotate(-5deg); box-shadow: 0 18px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.1); z-index: 2; }
+.hb .hb-sleeve .hb-cv { width: 100%; height: 100%; }
+.hb .hb-sleeve .hb-ini { font-size: 18px; }
+.hb .hb-c-rewind .hb-disc { left: 112px; top: 22px; width: 188px; height: 188px; z-index: 1; }
+.hb .hb-big-wm { margin: 4px 0 0 !important; line-height: 0; }
+.hb .hb-wmbig { height: 78px; color: var(--hb-ink); }
+.hb .hb-rw { font: 500 21px/1.2 var(--hb-disp); margin: 14px 0 10px !important; }
+.hb .hb-rw span { color: var(--ac); }
+.hb .hb-lead { font: 400 15px/1.5 var(--hb-body); color: var(--hb-muted); max-width: 300px; }
+.hb .hb-tapnext { display: inline-flex; align-items: center; gap: 8px; font: 600 13px var(--hb-disp); color: var(--hb-ink); }
+.hb .hb-tapnext svg { width: 18px; height: 18px; }
+
+/* 02 Drop the needle */
+.hb .hb-c-needle .hb-t { color: var(--hb-gold); }
+.hb .hb-plinth { position: relative; height: 208px; margin: 18px 4px 0; border-radius: 18px; background: linear-gradient(180deg, #1e1e22, #141417); box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 10px 26px rgba(0,0,0,.45); flex: none; }
+.hb .hb-mat { position: absolute; left: 22px; top: 16px; width: 176px; height: 176px; border-radius: 50%; background: repeating-radial-gradient(circle, #202024 0 6px, #1b1b1f 6px 12px); box-shadow: inset 0 0 0 2px #2c2c31, 0 0 0 6px #0e0e10; }
+.hb .hb-mat .hb-disc { inset: 0; opacity: 0; transform: scale(.92); transition: opacity .4s, transform .4s; }
+.hb .hb-played .hb-mat .hb-disc { opacity: 1; transform: none; }
+.hb .hb-onmat { position: absolute; inset: 0; display: block; }
+.hb .hb-onmat > .hb-cv { position: absolute; inset: 0; }
+.hb .hb-spindle { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #d9d6cf, #6f6c66); }
+.hb .hb-plinth .hb-arm { position: absolute; right: 6px; top: 6px; width: 120px; height: 196px; transform-origin: 88px 26px; transform: rotate(-14deg); transition: transform .9s cubic-bezier(.3,.1,.2,1); }
+.hb .hb-played .hb-plinth .hb-arm { transform: rotate(6deg); }
+.hb .hb-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+.hb.hb button.hb-pick { appearance: none; background: none; border: 0; padding: 0; box-shadow: none; border-radius: 12px; filter: none; color: inherit; cursor: pointer; text-align: center; font: inherit; min-width: 0; }
+.hb.hb button.hb-pick .hb-ring { position: relative; display: block; width: 88px; height: 88px; margin: 0 auto; transition: transform .25s; }
+.hb.hb button.hb-pick .hb-disc { inset: 0; }
+.hb.hb button.hb-pick:hover .hb-ring, .hb.hb button.hb-pick:focus-visible .hb-ring { transform: translateY(-4px); }
+.hb.hb button.hb-pick:focus-visible { outline: 2px solid var(--hb-gold); outline-offset: 6px; border-radius: 12px; }
+.hb.hb button.hb-pick b { display: block; font: 600 13.5px/1.25 var(--hb-disp); margin-top: 10px; overflow-wrap: anywhere; }
+.hb.hb button.hb-pick[aria-pressed="true"] b { color: var(--hb-gold); }
+.hb .hb-answer { min-height: 40px; margin-top: 14px !important; font: 500 14px/1.4 var(--hb-body); color: var(--hb-muted); }
+.hb .hb-answer b { color: var(--hb-gold); }
+
+/* 03 Heavy rotation */
+.hb .hb-turn { position: relative; height: 300px; margin-top: 8px; flex: none; }
+.hb .hb-turn .hb-disc { left: 8px; top: 14px; width: 280px; height: 280px; }
+.hb .hb-sticker { position: absolute; left: 148px; top: 154px; width: 90px; height: 90px; margin: -45px; border-radius: 50%; background: var(--g2); box-shadow: 0 0 0 2px var(--ac), 0 0 0 5px rgba(0,0,0,.6);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 2; }
+.hb .hb-sticker .hb-n { font: 700 24px/1 var(--hb-disp); letter-spacing: -.01em; }
+.hb .hb-sticker .hb-u { font: 600 8.5px/1 var(--hb-disp); letter-spacing: .16em; color: var(--ac); margin-top: 6px; }
+.hb .hb-turn .hb-arm { position: absolute; right: -6px; top: 0; width: 140px; height: 290px; transform-origin: 110px 24px; z-index: 3; }
+.hb .hb-who { font: 700 34px/1.05 var(--hb-disp); letter-spacing: -.02em; margin: 8px 0 !important; overflow-wrap: anywhere; }
+.hb .hb-who.hb-long { font-size: 26px; }
+.hb .hb-line { font: 400 15px/1.45 var(--hb-body); color: var(--hb-muted); }
+.hb .hb-line b { color: var(--ac); }
+.hb .hb-mini { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 10px 14px 10px 10px; border-radius: 14px; background: rgba(0,0,0,.22); box-shadow: inset 0 0 0 1px rgba(245,242,236,.1); }
+.hb .hb-mini > .hb-cv { width: 44px; height: 44px; flex: none; }
+.hb .hb-mini .hb-ini { font-size: 15px; }
+.hb .hb-mini div { flex: 1; min-width: 0; }
+.hb .hb-mini small { display: block; font: 400 12px/1.3 var(--hb-body); color: var(--hb-muted); }
+.hb .hb-mini b { display: block; font: 600 16px/1.25 var(--hb-disp); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb .hb-mini .hb-num { font: 600 17px var(--hb-disp); white-space: nowrap; }
+.hb .hb-mini .hb-num small { display: inline; font: 400 12px var(--hb-body); }
+
+/* 04 Lists */
+.hb .hb-rows { list-style: none; margin: 16px 0 0 !important; display: flex; flex-direction: column; gap: 12px; }
+.hb .hb-rows li { display: flex; align-items: center; gap: 12px; min-height: 56px; margin: 0; }
+.hb .hb-ix { width: 18px; text-align: center; font: 600 15px var(--hb-disp); color: var(--hb-muted); flex: none; }
+.hb .hb-sl { position: relative; width: 62px; height: 52px; flex: none; display: block; }
+.hb .hb-sl .hb-peek { left: 14px; top: 2px; width: 48px; height: 48px; }
+.hb .hb-sl .hb-peek .hb-spin { box-shadow: 0 0 0 1px rgba(255,255,255,.06); }
+.hb .hb-sl > .hb-cv { position: absolute; left: 0; top: 0; width: 52px; height: 52px; z-index: 1; }
+.hb .hb-sl .hb-ini, .hb .hb-av .hb-ini { font-size: 17px; }
+.hb .hb-av { width: 52px; height: 52px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px rgba(255,255,255,.12); }
+.hb .hb-tx { flex: 1; min-width: 0; display: block; }
+.hb .hb-tx b { display: block; font: 600 16px/1.25 var(--hb-disp); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb .hb-tx small { display: block; font: 400 13px/1.35 var(--hb-body); color: var(--hb-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb .hb-ct { text-align: right; flex: none; }
+.hb .hb-ct b { display: block; font: 600 17px/1.1 var(--hb-disp); }
+.hb .hb-ct small { display: block; font: 400 11.5px/1.3 var(--hb-body); color: var(--hb-muted); }
+.hb .hb-bar { display: block; height: 3px; border-radius: 2px; background: rgba(245,242,236,.14); margin-top: 6px; overflow: hidden; }
+.hb .hb-bar i { display: block; height: 100%; background: var(--ac); border-radius: 2px; }
+
+/* 05 The counter */
+.hb .hb-odo { display: inline-flex; align-items: stretch; gap: 3px; padding: 6px; border-radius: 12px; background: #0a0a0b; flex: none;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.1), 0 1px 0 rgba(255,255,255,.08); }
+.hb .hb-dg { position: relative; width: var(--w); height: var(--h); overflow: hidden; border-radius: 4px; background: #F4F0E8; display: block; }
+.hb .hb-strip { display: flex; flex-direction: column; transform: translateY(calc(var(--pos) * var(--h) * -1)); }
+.hb .hb-strip span { height: var(--h); display: flex; align-items: center; justify-content: center; font: 600 var(--fs)/1 var(--hb-disp); color: #151417; font-variant-numeric: tabular-nums; }
+.hb .hb-dg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,0) 26%, rgba(0,0,0,0) 74%, rgba(0,0,0,.42)); pointer-events: none; }
+.hb .hb-sep { width: 6px; display: flex; align-items: flex-end; justify-content: center; color: var(--hb-ink); font: 700 18px/1 var(--hb-disp); padding-bottom: 3px; }
+.hb .hb-cnt { display: flex; align-items: center; gap: 14px; margin-top: 24px; }
+.hb .hb-cnt.hb-first { margin-top: 30px; }
+.hb .hb-lb { font: 600 18px/1.15 var(--hb-disp); min-width: 0; overflow-wrap: normal; word-break: normal; hyphens: none; }
+.hb .hb-first .hb-lb { font-size: 22px; }
+.hb .hb-lb small { display: block; font: 400 13px/1.35 var(--hb-body); color: var(--hb-muted); margin-top: 2px; }
+.hb .hb-note { margin: 30px 0 0 !important; font: 400 14.5px/1.5 var(--hb-body); color: var(--hb-muted); }
+.hb .hb-note b { color: var(--ac); }
+
+/* 06 Your grooves */
+.hb .hb-gr { display: block; margin: 14px auto 0; width: 270px; height: 270px; flex: none; }
+.hb .hb-leg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin-top: 14px; }
+.hb .hb-leg div { display: flex; align-items: center; gap: 9px; font: 600 15px var(--hb-disp); }
+.hb .hb-leg i { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.hb .hb-leg small { font: 400 13px var(--hb-body); color: var(--hb-muted); margin-left: auto; }
+.hb .hb-leg .hb-other { grid-column: 1 / -1; font: 400 12.5px var(--hb-body); color: var(--hb-muted); }
+
+/* 07 Record speed */
+.hb .hb-speeds { display: flex; gap: 10px; margin-top: 18px; }
+.hb .hb-speeds span { flex: 1; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 17px var(--hb-disp); color: var(--hb-muted);
+  background: linear-gradient(180deg, #26252d, #1a1a20); box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 3px 0 #0b0b0e; }
+.hb .hb-speeds span i { width: 7px; height: 7px; border-radius: 50%; background: var(--hb-crimson); box-shadow: 0 0 6px #ff6a7f; }
+.hb .hb-speeds span.hb-on { color: #16151a; background: linear-gradient(180deg, #F6D891, #E2B867); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 1px 0 #6b5220, 0 0 24px rgba(233,194,122,.35); transform: translateY(2px); }
+.hb .hb-rpm { display: flex; align-items: baseline; gap: 10px; margin-top: 20px !important; }
+.hb .hb-rpm b { font: 700 92px/.9 var(--hb-disp) !important; letter-spacing: -.04em; color: var(--hb-gold); }
+.hb .hb-rpm span { font: 600 22px var(--hb-disp); }
+.hb .hb-age { font: 600 22px/1.2 var(--hb-disp); margin: 14px 0 4px !important; }
+.hb .hb-rule { font: 400 12.5px/1.45 var(--hb-body); color: var(--hb-muted); margin: 10px 0 0 !important; }
+.hb .hb-rule b { color: var(--hb-ink); font-weight: 500; }
+.hb .hb-platter { position: absolute; left: 50%; top: 452px; width: 560px; height: 560px; margin-left: -280px; border-radius: 50%; z-index: 0;
+  background: radial-gradient(circle, #1b1b20 0 72%, #232229 72.5% 100%); box-shadow: 0 -1px 0 rgba(255,255,255,.12), 0 -20px 50px rgba(0,0,0,.5); }
+.hb .hb-platter svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hb .hb-c-speed .hb-in { z-index: 1; }
+
+/* 08 Side A / Side B */
+.hb .hb-c-sides .hb-in { padding: 0; }
+.hb .hb-a { position: absolute; left: 0; right: 0; top: 0; height: 322px; background: linear-gradient(180deg, var(--g1), color-mix(in srgb, var(--g1) 70%, var(--g2))); }
+.hb .hb-a.hb-only { height: 100%; background: linear-gradient(180deg, var(--g1), var(--g2)); }
+.hb .hb-a.hb-only .hb-ft { position: absolute; left: 24px; right: 24px; bottom: 24px; }
+.hb .hb-b { position: absolute; left: 0; right: 0; top: 322px; bottom: 0; background: linear-gradient(180deg, var(--b1), var(--b2)); }
+.hb .hb-seam { position: absolute; left: 0; right: 0; top: 314px; height: 16px; z-index: 3; background: repeating-linear-gradient(180deg, #0b0b0d 0 1px, #19191c 1px 2.5px); box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
+.hb .hb-flip { position: absolute; right: 22px; top: 300px; width: 44px; height: 44px; border-radius: 50%; z-index: 4; background: #0d0d0f; box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 6px 16px rgba(0,0,0,.5); display: grid; place-items: center; }
+.hb .hb-flip svg { width: 22px; height: 22px; }
+.hb .hb-side { position: absolute; left: 24px; right: 24px; top: 42px; }
+.hb .hb-b .hb-side { top: 30px; }
+.hb .hb-h3 { display: flex; align-items: center; gap: 10px; font: 700 26px/1 var(--hb-disp); margin: 8px 0 4px !important; letter-spacing: -.01em; }
+.hb .hb-badge { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--hb-disp); color: var(--hb-cream); background: var(--hb-crimson); box-shadow: 0 0 0 3px rgba(0,0,0,.35); flex: none; }
+.hb .hb-badge.hb-b2 { background: #E7A6B9; color: #3a0b19; }
+.hb .hb-tl { list-style: none; margin: 12px 0 0 !important; }
+.hb .hb-tl li { display: flex; align-items: baseline; gap: 10px; font: 500 15.5px/1.25 var(--hb-disp); padding: 6px 0; margin: 0; border-bottom: 1px solid rgba(245,242,236,.1); }
+.hb .hb-tl li:last-child { border-bottom: 0; }
+.hb .hb-k { width: 24px; flex: none; font: 600 12px var(--hb-disp); color: var(--hb-muted); letter-spacing: .04em; }
+.hb .hb-nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb .hb-v { font: 500 13px var(--hb-body); color: var(--hb-muted); white-space: nowrap; }
+.hb .hb-b .hb-ft { position: absolute; left: 24px; right: 24px; bottom: 24px; }
+
+/* 09 / 10 The label: drawn on a canvas (the same picture is saved). */
+.hb .hb-c-label { background: #F3EFE7; }
+.hb .hb-c-label .hb-in { padding: 0; }
+.hb canvas.hb-label { width: 360px; height: 640px; display: block; }
+.hb .hb-square canvas { width: 360px; height: 360px; display: block; border-radius: 28px; box-shadow: 0 18px 44px rgba(0,0,0,.35); }
+
+/* The list without scripts (the server's page): the same figures, plainly. */
+.hb .hb-static ol { padding-left: 1.4em; }
+
+/* ------------------------------------------------------------ motion: only on a story that wants it */
+.hb @media (prefers-reduced-motion: no-preference) {
+  .hb.hb-go .hb-cur .hb-rv { animation: hb-rv .55s cubic-bezier(.2,0,0,1) backwards; animation-delay: calc(var(--i,0) * 90ms + 250ms); }
+  @keyframes hb-rv { from { opacity: 0; transform: translateY(10px); } }
+  .hb.hb-go .hb-hopx.hb-hop { animation: hb-hx .7s cubic-bezier(.3,0,.3,1) backwards; }
+  .hb.hb-go .hb-hopx.hb-hop .hb-hopy { animation: hb-hy .7s cubic-bezier(.3,0,.3,1) backwards; }
+  @keyframes hb-hx { from { transform: translateX(var(--from, 0px)); } }
+  @keyframes hb-hy { 0% { transform: translateY(0); } 45% { transform: translateY(-11px); } 100% { transform: translateY(0); } }
+  @keyframes hb-spin { to { transform: rotate(360deg); } }
+  .hb.hb-go .hb-cur .hb-spinning .hb-spin, .hb.hb-go .hb-played .hb-mat .hb-spin { animation: hb-spin 1.8s linear infinite; }
+  .hb.hb-go .hb-cur .hb-c-rewind .hb-disc { animation: hb-slide 1.4s cubic-bezier(.2,0,0,1) .3s backwards; }
+  @keyframes hb-slide { from { transform: translateX(-90px); } }
+  .hb.hb-go .hb-cur .hb-c-rewind .hb-wm-h { animation: hb-hh 3.2s cubic-bezier(.3,0,.3,1) 1s infinite; transform-origin: 50% 100%; }
+  .hb.hb-go .hb-cur .hb-c-rewind .hb-wm-o { animation: hb-ho 3.2s cubic-bezier(.3,0,.3,1) 1.12s infinite; transform-origin: 50% 100%; }
+  .hb.hb-go .hb-cur .hb-c-rewind .hb-wm-p { animation: hb-hp 3.2s cubic-bezier(.3,0,.3,1) 1.24s infinite; transform-origin: 50% 100%; }
+  @keyframes hb-hh { 0%, 24%, 100% { transform: none; } 10% { transform: translateY(-10%) rotate(-4deg); } }
+  @keyframes hb-ho { 0%, 30%, 100% { transform: none; } 12% { transform: translateY(-26%); } 22% { transform: translateY(2%) scale(1.05,.95); } }
+  @keyframes hb-hp { 0%, 24%, 100% { transform: none; } 10% { transform: translateY(-8%); } }
+  .hb.hb-go .hb-cur .hb-turn .hb-spin { animation: hb-spinstop 3.4s cubic-bezier(.15,.4,.25,1) .5s backwards; }
+  @keyframes hb-spinstop { from { transform: rotate(-1080deg); } }
+  .hb.hb-go .hb-cur .hb-turn .hb-arm { animation: hb-armin 1.1s cubic-bezier(.3,.1,.2,1) .2s backwards; }
+  @keyframes hb-armin { from { transform: rotate(-22deg); } }
+  .hb.hb-go .hb-cur .hb-sticker .hb-n, .hb.hb-go .hb-cur .hb-sticker .hb-u { animation: hb-rv .5s ease-out 3.6s backwards; }
+  .hb.hb-go .hb-cur .hb-strip { animation: hb-roll var(--dur) cubic-bezier(.25,.05,.15,1) var(--del) backwards; }
+  @keyframes hb-roll { from { transform: translateY(0); } }
+  .hb.hb-go .hb-cur .hb-gring { animation: hb-ringin .9s cubic-bezier(.2,0,0,1) backwards; animation-delay: calc(var(--i) * 160ms + 300ms); }
+  @keyframes hb-ringin { from { stroke-dashoffset: var(--len); } }
+  .hb.hb-go .hb-cur .hb-strobe { animation: hb-spin 22s linear infinite; transform-origin: 50% 50%; transform-box: view-box; }
+  .hb.hb-go .hb-cur .hb-b { animation: hb-flipin .9s cubic-bezier(.2,0,0,1) .5s backwards; transform-origin: 50% 0; }
+  @keyframes hb-flipin { from { transform: perspective(900px) rotateX(-80deg); opacity: .2; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hb .hb-mat .hb-disc, .hb .hb-plinth .hb-arm, .hb.hb button.hb-pick .hb-ring { transition: none; }
+}

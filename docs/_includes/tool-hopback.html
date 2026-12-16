@@ -6,8 +6,6 @@
 {%- assign s = site.data.tools[lang] -%}
 {%- assign w = s.hopback -%}
 {%- capture lock -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{%- endcapture -%}
-{%- capture down -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>{%- endcapture -%}
-{%- capture tick -%}<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{%- endcapture -%}
 <div class="tool wr" id="hopback-tool">
   <div class="wr-intro">
     <p class="tool-kicker">{{ s.kicker }}</p>
@@ -50,6 +48,13 @@
   <div class="tool-tabs" role="tablist" aria-label="{{ w.years }}" data-tabs="year" hidden></div>
 
   <div class="wr-story" hidden>
+    <section class="wr-cards" aria-labelledby="wr-c-story">
+      <div class="wr-head">
+        <h2 id="wr-c-story">{{ w.story_h }}</h2>
+        <p class="tool-muted">{{ w.story_note }}</p>
+      </div>
+      <div data-t="story-box"></div>
+    </section>
     <section class="wr-chapter" data-ch="artist" aria-labelledby="wr-c-artist">
       <div class="wr-hero">
         <p class="wr-eyebrow wr-rise" id="wr-c-artist" data-t="hero-eyebrow"></p>
@@ -152,36 +157,6 @@
       </div>
     </section>
 
-    <section class="wr-chapter" data-ch="card" aria-labelledby="wr-c-card">
-      <div class="wr-head">
-        <p class="wr-eyebrow">{{ w.card_eyebrow }}</p>
-        <h2 id="wr-c-card">{{ w.card_h }}</h2>
-      </div>
-      <div class="wr-share">
-        <div class="wr-share-side wr-rise">
-          <fieldset class="wr-themes">
-            <legend>{{ w.look }}</legend>
-            {%- assign looks = "beam,violet,paper,night" | split: "," -%}
-            {%- for look in looks %}
-            <label class="wr-theme"><input type="radio" name="wr-look" value="{{ look }}"{% if forloop.first %} checked{% endif %}><span class="wr-sw {{ look }}"></span>{{ w.looks[look] }}{{ tick }}</label>
-            {%- endfor %}
-          </fieldset>
-          <p class="tool-muted">{{ w.card_note }}</p>
-        </div>
-        <div class="wr-canvases wr-rise" style="--i:1">
-          <figure>
-            <canvas class="wr-story-c" data-card="story" width="1080" height="1920" role="img"></canvas>
-            <button class="tool-btn" type="button" data-save="story" disabled>{{ down }}{{ w.save_story }}</button>
-            <figcaption>1080 × 1920, PNG</figcaption>
-          </figure>
-          <figure>
-            <canvas class="wr-square-c" data-card="square" width="1080" height="1080" role="img"></canvas>
-            <button class="tool-btn ghost" type="button" data-save="square" disabled>{{ down }}{{ w.save_square }}</button>
-            <figcaption>1080 × 1080, PNG</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
   </div>
 
   <div class="tool-cta"><span>{{ w.cta }}</span><a class="tool-btn" href="{{ s.home | relative_url }}">{{ s.get }}</a></div>
@@ -197,4 +172,5 @@
   </div>
 </div>
 <script type="application/json" id="tool-strings">{{ s.js | jsonify }}</script>
+<link rel="stylesheet" href="{{ '/assets/tools/hopback-story.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <script type="module" src="{{ '/assets/tools/hopback-ui.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

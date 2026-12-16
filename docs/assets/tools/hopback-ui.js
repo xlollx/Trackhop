@@ -1,8 +1,10 @@
 // /hopback (Hopback, once /wrapped): the page around listening.js. The export is read here, in the browser; this script
-// makes no request and stores nothing but the tab and the look last chosen (localStorage, on this device).
+// makes no request and stores nothing but the tab last chosen (localStorage, on this device). The story cards at the
+// top are hopback-story.js's, the same the Trackhop server shows.
 import { readExport, PARTS } from './listening.js';
-import { strings, fmt, num, el, message, tabs, dropArea, progress, save } from './ui.js';
-import { drawCard, cardBlob, LOOKS } from './card.js';
+import { strings, num, el, message, tabs, dropArea, progress } from './ui.js';
+import { mount } from './hopback-story.js';
+import { fromSummary } from './hopback-cards.js';
 
 const T = strings.hopback;
 const root = document.getElementById('hopback-tool');
@@ -11,12 +13,11 @@ const part = (name) => $('[data-t="' + name + '"]');
 const empty = $('.wr-empty'), drop = $('.tool-drop'), error = $('.tool-error');
 const loaded = $('.wr-loaded'), story = $('.wr-story'), another = $('[data-act="another"]');
 const bar = progress($('.tool-progress'));
-const cards = { story: $('[data-card="story"]'), square: $('[data-card="square"]') };
 const ACCEPT = { spotify: '.zip,.json,application/zip,application/json', apple: '.csv,.zip,text/csv,application/zip', youtube: '.json,.zip,application/json,application/zip' };
 const DAY_MS = 24 * 3600 * 1000;
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let source = 'spotify', stats = null, shown = null, busy = false, look = 'beam', counting = 0;
+let source = 'spotify', stats = null, shown = null, busy = false, counting = 0, shownFrom = 'spotify';
 
 // ---------------------------------------------------------------- words, numbers, dates
 
@@ -339,58 +340,13 @@ function momentsChapter(s) {
   visible.forEach((m, i) => m.classList.toggle('wide', n === 5 ? i < 2 : n !== 3));
 }
 
-// ---------------------------------------------------------------- the cards
+// ---------------------------------------------------------------- the story cards
 
-function drawCards() {
-  const s = shown;
-  if (!s) return;
-  const total = s.durations ? s.minutes : s.plays;
-  const a = s.topArtist;
-  const t = {
-    label: s.year == null ? T.card_all : say(T.card_year, { year: String(s.year) }),
-    big: num(total),
-    unit: s.durations ? T.card_minutes : say(T.card_plays, { n: total }),
-    topArtist: T.card_top_artist,
-    together: a ? say(T.card_together, { amount: s.durations ? minutesText(a.minutes) : playsText(a.plays) }) : '',
-    artists: T.card_top_artists,
-    songs: T.card_top_songs,
-    hour: s.loudestHour >= 0 ? hourText(s.loudestHour) : '',
-    loudest: T.loudest,
-    type: s.topPart >= 0 ? T.types[s.topPart] : '',
-    tail: [say(T.songs_n, { n: s.songs }), s.artists ? say(T.artists_n, { n: s.artists }) : ''].filter(Boolean).join(' · '),
-    streak: s.streak && s.streak.days > 1 ? say(T.card_streak, { n: s.streak.days }) : '',
-  };
-  const alt = [
-    t.label, t.big + ' ' + t.unit,
-    a ? T.card_top_artist + ': ' + a.name : '',
-    s.topArtists.length ? T.card_top_artists + ': ' + s.topArtists.map((x) => x.name).join(', ') : '',
-    s.topSongs.length ? T.card_top_songs + ': ' + s.topSongs.map((x) => x.title).join(', ') : '',
-    t.hour ? say(T.card_alt_clock, { hour: t.hour }) : '',
-  ].filter(Boolean).join('. ') + '.';
-  drawCard(cards.story, s, t, look, false);
-  drawCard(cards.square, s, t, look, true);
-  cards.story.setAttribute('aria-label', say(T.card_alt_story, { text: alt }));
-  cards.square.setAttribute('aria-label', say(T.card_alt_square, { text: alt }));
-  for (const b of root.querySelectorAll('[data-save]')) b.disabled = false;
+const storyBox = part('story-box');
+function showStory() {
+  if (!shown) return;
+  mount(storyBox, fromSummary(shown, T.sources[shownFrom].name, shownFrom, T.story), { strings: T.story.cards || {}, lang: strings.lang, num });
 }
-
-for (const b of root.querySelectorAll('[data-save]')) {
-  b.addEventListener('click', async () => {
-    if (!shown) return;
-    const kind = b.dataset.save, name = String(shown.year == null ? 'all' : shown.year);
-    save(await cardBlob(cards[kind]), fmt(kind === 'story' ? T.file_story : T.file_square, { label: name }));
-  });
-}
-const looks = $('.wr-themes');
-if (LOOKS[stored('toolsWrappedLook')]) {
-  look = stored('toolsWrappedLook');
-  looks.querySelector('input[value="' + look + '"]').checked = true;
-}
-looks.addEventListener('change', () => {
-  look = looks.querySelector('input:checked').value;
-  try { localStorage.setItem('toolsWrappedLook', look); } catch (e) { /* private window */ }
-  drawCards();
-});
 
 // ---------------------------------------------------------------- motion: once per chapter
 
@@ -437,7 +393,7 @@ function show(year) {
   topChapter(s);
   clockChapter(s);
   momentsChapter(s);
-  drawCards();
+  showStory();
 }
 
 function showYears(fileName, from) {
@@ -474,6 +430,7 @@ async function read(files) {
     const result = await readExport(from, files, { signal, onProgress: (done, total) => bar.update(done, total) });
     // Everything was read: only now does the page change.
     stats = result;
+    shownFrom = from;
     for (const ch of root.querySelectorAll('.wr-chapter')) { ch.classList.remove('in', 'seen'); if (watcher) watcher.unobserve(ch); }
     openDrop(false);
     loaded.hidden = false; yearTabs.hidden = false; story.hidden = false;

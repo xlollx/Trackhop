@@ -45,9 +45,6 @@ import javax.imageio.ImageIO
 internal object ServerWrapped {
     /** Hopback: the feature's name, a brand (never translated). Its page, its task, its card. */
     const val NAME = "Hopback"
-
-    /** "Make a new one" on top of a Hopback shown, as the app pins it: the card runs long, the form is on the Hopback page. */
-    const val AGAIN = """<p><a class="button" href="/tools/hopback">Make a new one</a></p>"""
     const val TITLE = NAME
     const val NO_SOURCE = "Connect a listening service first (Last.fm, ListenBrainz, your Navidrome, Jellyfin, Emby, Plex or Lyrion server, Spotify, Deezer, TIDAL or YouTube Music), or any music service, in Services: your Hopback is made from what you played there, or from that service's playlists and liked songs."
 
@@ -363,8 +360,11 @@ internal object ServerWrapped {
         return text(g, name, x + 64f, y, width - 64f - rightWidth, Font(Font.SANS_SERIF, Font.BOLD, size), ink)
     }
 
-    /** The same card as HTML, with the covers kept with the Wrapped (loaded by the browser from the services' own addresses). */
-    fun html(w: Wrapped.Saved, png: String?): String {
+    /**
+     * The same figures as plain HTML: the page without scripts (with them, the story of HopbackStory), with the
+     * covers through this server ([coverBase], the Hopback's page address + "cover/<n>") or none.
+     */
+    fun html(w: Wrapped.Saved, png: String?, coverBase: String? = null): String {
         val t = PosterPalette.tones(IntArray(0), w.topArtist ?: w.id, PosterPalette.Layout.CLASSIC)
         fun hex(c: Int) = "#%06X".format(c and 0xFFFFFF)
         val ink = hex(t.ink); val accent = hex(t.accent)
@@ -373,9 +373,13 @@ internal object ServerWrapped {
             append("""<div style="color:$accent;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.85em">${h(eyebrow(w))}</div>""")
             append("""<h2 style="color:$ink;margin:.3em 0 .2em;font-size:2em">${h(headline(w))}</h2>""")
             w.bornIn?.let { append("""<p style="opacity:.75;margin:0 0 1em">You listen like someone born in $it</p>""") }
-            if (w.covers.isNotEmpty()) {
+            val urls = HopbackStory.coverUrls(w)
+            if (coverBase != null && w.covers.isNotEmpty()) {
                 append("""<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0">""")
-                w.covers.take(Wrapped.MAX_COVERS).forEach { append("""<img src="${h(it)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px">""") }
+                w.covers.take(Wrapped.MAX_COVERS).forEach { c ->
+                    val n = urls.indexOf(c)
+                    if (n >= 0) append("""<img src="${h(coverBase)}cover/$n" alt="" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px">""")
+                }
                 append("</div>")
             }
             if (w.topArtists.isNotEmpty()) {
@@ -389,7 +393,7 @@ internal object ServerWrapped {
                 append("</ol>")
             }
             if (w.decades.isNotEmpty()) append("""<p style="opacity:.8;margin-top:1em">${w.decades.joinToString(" · ") { "${it.decade}s ${it.percent}%" }}</p>""")
-            val facts = listOfNotNull(w.plays.takeIf { it > 0 }?.let { plays(it) }, w.artistCount.takeIf { it > 0 }?.let { "$it artists" }, w.discovery?.let { "Discovery: ${h(it)}" })
+            val facts = listOfNotNull(w.plays.takeIf { it > 0 }?.let { plays(it) }, w.artistCount.takeIf { it > 0 }?.let { "$it artists" }, w.allDiscoveries.takeIf { it.isNotEmpty() }?.let { (if (it.size == 1) "Discovery: " else "Discoveries: ") + h(it.joinToString(", ")) })
             if (facts.isNotEmpty()) append("""<p style="opacity:.8">${facts.joinToString(" · ")}</p>""")
             append("""<p style="opacity:.7;margin-bottom:0">${h(sourceLine(w))} · Trackhop</p></div>""")
             if (png != null) append("""<p><a class="button" href="${h(png)}" download="hopback-${h(w.id)}.png">Download the card (PNG)</a></p>""")
@@ -406,11 +410,28 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
     val sub = """<p class="muted"><b>${h(env.text("hopback_subtitle"))}</b></p>"""
     rest.firstOrNull()?.let { id ->
         val w = ServerWrapped.find(env, id) ?: return send(r.ex, 404, page(title, """<div class="card">No such Hopback. <a href="/tools/hopback">Hopback</a></div>"""))
-        if (rest.getOrNull(1) == "card.png") {
-            val png = ServerWrapped.png(w, ServerWrapped.subtitle(env)) ?: return send(r.ex, 503, page(title, """<div class="card err">The card cannot be drawn on this system (no fonts): the page shows it instead.</div>"""))
-            return sendBytes(r.ex, 200, png, "image/png")
+        val at = "/tools/hopback/${q(w.id)}/"
+        when {
+            rest.getOrNull(1) == "card.png" -> {
+                val png = ServerWrapped.png(w, ServerWrapped.subtitle(env)) ?: return send(r.ex, 503, page(title, """<div class="card err">The card cannot be drawn on this system (no fonts): the page shows it instead.</div>"""))
+                return sendBytes(r.ex, 200, png, "image/png")
+            }
+            // A cover of this Hopback, by its number (HopbackStory.coverUrls): fetched here, so the page can read it.
+            rest.size == 3 && rest[1] == "cover" -> {
+                val p = rest[2].toIntOrNull()?.let { HopbackStory.cover(w, it) } ?: return send(r.ex, 404, "No such picture", "text/plain")
+                return HopbackStory.sendPicture(r.ex, p)
+            }
+            rest.size == 2 && rest[1] == "delete" && r.method == "POST" -> {
+                env.store.update { d -> d.copy(wrapped = d.wrapped.filterNot { it.id == w.id }) }
+                env.log("hopback", "deleted ${w.id}")
+                return redirect(r.ex, "/tools/hopback?ok=${q("Hopback deleted.")}")
+            }
+            rest.size > 1 -> return send(r.ex, 404, errorPage(404))
         }
-        return send(r.ex, 200, page(title, sub + ServerWrapped.AGAIN + notice(r) + ServerWrapped.html(w, "/tools/hopback/${q(w.id)}/card.png") + """<p><a href="/tools/hopback">Back</a></p>""", heading = HopbackMark.svg()))
+        val subtitle = env.text("hopback_subtitle")
+        val delete = Html.postButton("${at}delete", "Delete this Hopback", "secondary", confirm = "Delete this Hopback? This cannot be undone.")
+        val list = ServerWrapped.html(w, "${at}card.png", at)
+        return send(r.ex, 200, page(title, sub + notice(r) + HopbackStory.page(w, subtitle, list, """<p class="muted" style="text-align:center">$delete</p>"""), wide = true, heading = HopbackMark.svg()))
     }
     if (r.method == "POST") {
         val period = runCatching { ServerWrapped.period(r.form["period"]) }.getOrNull()
@@ -418,8 +439,9 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
         if (Tasks.all(env.owner).any { it.title == ServerWrapped.TITLE && !it.done }) return redirect(r.ex, "/tools/hopback?err=${q("A Hopback is already being made.")}")
         val task = Tasks.start(ServerWrapped.TITLE, "/tools/hopback", { env.log("hopback", it) }, env.owner, env.marks) { t ->
             val w = try { ServerWrapped.make(env, source, period) { t.progress = it } } catch (e: ServerWrapped.Refused) { throw IllegalStateException(e.message) }
-            // Above the card just made too.
-            ServerWrapped.AGAIN + ServerWrapped.html(w, "/tools/hopback/${q(w.id)}/card.png")
+            // Done: straight to its story (the link for a browser without scripts).
+            """<div class="card ok"><p>Your Hopback is ready.</p><p><a class="button" id="hb-open" href="/tools/hopback/${q(w.id)}">Open your Hopback</a></p></div>""" +
+                """<script>location.replace(document.getElementById('hb-open').href)</script>"""
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
@@ -441,7 +463,7 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
             "\n<p class=\"muted\">A service that doesn't share your plays makes its Hopback from your playlists and liked songs there, that service alone.</p>"
         val periods = listOf(Listening.Period.MONTH, Listening.Period.HALF_YEAR, Listening.Period.YEAR)
             .joinToString("") { p -> """<option value="${p.key}"${if (p == Listening.Period.HALF_YEAR) " selected" else ""}>${h(ServerWrapped.periodLabel(p))}</option>""" }
-        body.append("""<form method="post" action="/tools/hopback" class="card"><label>Take your plays from</label><select name="source">$opts</select>
+        body.append("""<form method="post" action="/tools/hopback" class="card" id="make"><label>Take your plays from</label><select name="source">$opts</select>
 <label>Period</label><select name="period">$periods</select>
 <p class="muted">Each service tells only some periods: a personal server counts all time, Deezer does not say, YouTube Music knows the latest plays; the nearest one is used.</p>$libraryNote
 <p><button>Make my Hopback</button></p></form>""")
@@ -450,7 +472,8 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
     if (history.isNotEmpty()) {
         body.append("""<h2>Made before</h2><div class="card"><ul>""")
         history.forEach { w ->
-            body.append("""<li><a href="/tools/hopback/${q(w.id)}">${h(ServerWrapped.eyebrow(w))}</a> <span class="muted">${h(Html.date(w.madeAt))} · ${h(w.services.firstOrNull()?.name ?: "playlists")}${w.topArtist?.let { " · " + h(it) } ?: ""}</span></li>""")
+            body.append("""<li><a href="/tools/hopback/${q(w.id)}">${h(ServerWrapped.eyebrow(w))}</a> <span class="muted">${h(Html.date(w.madeAt))} · ${h(w.services.firstOrNull()?.name ?: "playlists")}${w.topArtist?.let { " · " + h(it) } ?: ""}</span> """ +
+                Html.postButton("/tools/hopback/${q(w.id)}/delete", "Delete", "secondary", confirm = "Delete this Hopback? This cannot be undone.") + "</li>")
         }
         body.append("</ul></div>")
     }
@@ -460,7 +483,7 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
 // ------------------------------------------------------------------ the API
 
 /**
- * GET /api/v1/hopback, POST /api/v1/hopback, GET /api/v1/hopback/{hopback}, GET /api/v1/hopback/{hopback}/card.
+ * GET /api/v1/hopback, POST /api/v1/hopback, GET and DELETE /api/v1/hopback/{hopback}, GET /api/v1/hopback/{hopback}/card.
  * /api/v1/wrapped (and its "wrapped" list) is the same call under its old name: deprecated, kept one release.
  */
 internal fun Web.apiWrapped(method: String, rest: List<String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit, bytes: (ByteArray, String) -> Unit): Boolean {
@@ -482,6 +505,11 @@ internal fun Web.apiWrapped(method: String, rest: List<String>, body: () -> Json
                 return true.also { error(e.code, e.message ?: "Refused.") }
             }
             json(200, ServerWrapped.json(w))
+        }
+        rest.size == 2 && method == "DELETE" -> {
+            val w = ServerWrapped.find(env, rest[1]) ?: return true.also { error(404, "No Hopback with that id: see GET /api/v1/hopback.") }
+            env.store.update { d -> d.copy(wrapped = d.wrapped.filterNot { it.id == w.id }) }
+            json(200, buildJsonObject { put("deleted", w.id) })
         }
         rest.size == 2 && method == "GET" -> {
             val w = ServerWrapped.find(env, rest[1]) ?: return true.also { error(404, "No Hopback with that id: see GET /api/v1/hopback.") }

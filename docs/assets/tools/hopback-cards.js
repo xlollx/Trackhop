@@ -1,0 +1,538 @@
+// Hopback's story cards: which cards a Hopback has, their colours and their markup. Shared by the site's /hopback
+// (from a data export, in the browser) and by the page of Trackhop Desktop and Docker (from a Hopback kept there):
+// the server keeps a copy of this file in server/src/main/resources/hopback/, the same bytes (a test checks it).
+// Nothing here touches the page: hopback-story.js puts the cards on it. Every value put in the markup is escaped.
+import { WORDMARK, WM_BOX } from './hopback-wordmark.js';
+
+// ---------------------------------------------------------------- record speed (musical age)
+
+/** The rule of "Record speed": 78 up to 25, 45 from 26 to 40, 33⅓ from 41. Ours, in one place. */
+export const SPEEDS = [{ upTo: 25, rpm: '78' }, { upTo: 40, rpm: '45' }, { upTo: Infinity, rpm: '33⅓' }];
+export const rpm = (age) => (age == null || !Number.isFinite(age) ? null : SPEEDS.find((s) => age <= s.upTo).rpm);
+
+// ---------------------------------------------------------------- colour (the app's CoverArt and PosterPalette)
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+export const hex = (c) => '#' + (c & 0xffffff).toString(16).padStart(6, '0').toUpperCase();
+const rgb = (r, g, b) => (clamp(r, 0, 255) << 16) | (clamp(g, 0, 255) << 8) | clamp(b, 0, 255);
+
+/** CoverArt.hsl: hue in degrees, saturation and lightness 0..1. Channels are cut, not rounded, as there. */
+export function hsl(h, s, l) {
+  const hh = ((h % 360) + 360) % 360;
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((hh / 60) % 2 - 1)), m = l - c / 2;
+  const [r, g, b] = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][Math.min(5, Math.floor(hh / 60))];
+  return rgb(Math.trunc((r + m) * 255), Math.trunc((g + m) * 255), Math.trunc((b + m) * 255));
+}
+export function toHsl(c) {
+  const r = (c >> 16 & 255) / 255, g = (c >> 8 & 255) / 255, b = (c & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  if (mx === mn) return [0, 0, l];
+  const d = mx - mn, s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+  const h = (mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60;
+  return [h, s, l];
+}
+export function luminance(c) {
+  const ch = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+  return 0.2126 * ch(c >> 16 & 255) + 0.7152 * ch(c >> 8 & 255) + 0.0722 * ch(c & 255);
+}
+export function contrast(a, b) {
+  const x = luminance(a), y = luminance(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+const WHITE = 0xffffff;
+function deepen(c, ratio = 4.6) {
+  const [h, s, l0] = toHsl(c);
+  let l = l0, out = c;
+  while (contrast(WHITE, out) < ratio && l > 0.02) { l -= 0.02; out = hsl(h, s, l); }
+  return out;
+}
+/** PosterPalette.standOut: [c] made lighter or darker, same hue, until it reaches [ratio] against [against]. */
+export function standOut(c, against, ratio) {
+  const [h, s, l0] = toHsl(c);
+  const up = luminance(against) < 0.18;
+  let l = l0, out = c;
+  while (contrast(out, against) < ratio && (up ? l < 0.97 : l > 0.03)) { l += up ? 0.02 : -0.02; out = hsl(h, s, l); }
+  return out;
+}
+
+// CoverArt.seed (64-bit FNV-1a of the name) and java.util.Random, so a name gets the app's colours.
+const M64 = (1n << 64n) - 1n, M48 = (1n << 48n) - 1n;
+export function seed(name) {
+  let h = 0xcbf29ce484222325n;
+  for (const ch of name.trim().toLowerCase()) for (let i = 0; i < ch.length; i++) { h ^= BigInt(ch.charCodeAt(i)); h = (h * 0x100000001b3n) & M64; }
+  return h;
+}
+function javaRandom(s) {
+  let state = (s ^ 0x5deece66dn) & M48;
+  const next = (bits) => { state = (state * 0x5deece66dn + 0xbn) & M48; return Number(state >> BigInt(48 - bits)); };
+  return {
+    nextInt(bound) {
+      if ((bound & -bound) === bound) return Number((BigInt(bound) * BigInt(next(31))) >> 31n);
+      let bits, val;
+      do { bits = next(31); val = bits % bound; } while (bits - val + (bound - 1) > 0x7fffffff);
+      return val;
+    },
+  };
+}
+/** CoverArt.namePalette: five colours from a name alone (when there is no cover to read). */
+export function namePalette(name) {
+  const rnd = javaRandom(seed(name));
+  const h = rnd.nextInt(360), spread = 25 + rnd.nextInt(30);
+  return [deepen(hsl(h, 0.62, 0.34)), hsl(h + spread, 0.70, 0.50), hsl(h - spread, 0.66, 0.44), hsl(h + 180 + rnd.nextInt(40) - 20, 0.75, 0.58), hsl(h, 0.55, 0.14)];
+}
+
+/**
+ * PosterPalette.tones, Classic: a dark ground in the hue of the cover's main colour (saturation at most 42 %,
+ * lightness 17 % down to 7 %), white ink, and the cover's most colourful colour pushed to 4.5:1 against the
+ * ground. [colours] are a cover's main colours, most present first; none: the colours of [name].
+ */
+export function tones(colours, name) {
+  const cs = colours && colours.length ? colours : (() => { const p = namePalette(name || ''); return [p[0], p[3]]; })();
+  const base = toHsl(cs[0]);
+  const score = (c) => { const [, s, l] = toHsl(c); return s * (1 - Math.abs(l - 0.55)); };
+  const hv = toHsl(cs.reduce((a, c) => (score(c) > score(a) ? c : a), cs[0]));
+  const vivid = hv[1] < 0.15 ? hsl(40, 0.3, 0.86) : hsl(hv[0], Math.max(hv[1], 0.5), clamp(hv[2], 0.45, 0.65));
+  const ground = hsl(base[0], Math.min(base[1], 0.42), 0.17);
+  return { ground: hex(ground), groundEnd: hex(hsl(base[0], Math.min(base[1], 0.38), 0.07)), ink: hex(WHITE), accent: hex(standOut(vivid, ground, 4.5)) };
+}
+
+/** CoverArt.dominant: the main colours of a picture's pixels (RGBA bytes, as getImageData gives), most present first. */
+export function dominant(px, k = 5) {
+  const weight = new Float64Array(4096), sr = new Float64Array(4096), sg = new Float64Array(4096), sb = new Float64Array(4096), n = new Uint32Array(4096);
+  for (let i = 0; i + 3 < px.length; i += 4) {
+    if (px[i + 3] < 128) continue;
+    const r = px[i], g = px[i + 1], b = px[i + 2], box = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+    weight[box] += 0.35 + toHsl(rgb(r, g, b))[1];
+    sr[box] += r; sg[box] += g; sb[box] += b; n[box]++;
+  }
+  const boxes = [];
+  for (let i = 0; i < 4096; i++) if (n[i]) boxes.push(i);
+  boxes.sort((a, b) => weight[b] - weight[a]);
+  const out = [];
+  for (const box of boxes) {
+    const c = rgb(Math.trunc(sr[box] / n[box]), Math.trunc(sg[box] / n[box]), Math.trunc(sb[box] / n[box]));
+    // Colours close to one already kept are the same colour.
+    if (out.some((o) => Math.abs((o >> 16 & 255) - (c >> 16 & 255)) + Math.abs((o >> 8 & 255) - (c >> 8 & 255)) + Math.abs((o & 255) - (c & 255)) < 48)) continue;
+    out.push(c);
+    if (out.length >= k) break;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- texts
+
+/**
+ * The cards' words in English. A page passes its own language's in their place (the site from tools.yml);
+ * a pair is one and many. {name} is filled in; <b>…</b> is the one markup a text may hold (values are escaped).
+ */
+export const EN = {
+  subtitle: 'Year Rewind',
+  lead: ['{what}, pressed onto one record. Tap through.', '{what}, pressed onto {n} records. Tap through, one side at a time.'],
+  tap: 'Tap to drop the needle',
+  needle_eb: 'Before the reveal',
+  needle_t: 'Drop the needle',
+  needle_sub: 'Who did you play most? Pick a record and see if your ears know you.',
+  needle_sub_lib: 'Who has the most songs here? Pick a record and see if you know.',
+  needle_hint: 'Your top three, shuffled. Pick one.',
+  needle_right: 'Right on the groove. <b>{name}</b>, {count}.',
+  needle_wrong: 'Close, but no: <b>{name}</b> came first ({count}).',
+  needle_right_rank: 'Right on the groove: <b>{name}</b>.',
+  needle_wrong_rank: 'Close, but no: <b>{name}</b> came first.',
+  heavy_eb: 'Heavy rotation · your No. 1',
+  heavy_share: '<b>{count}</b>, about 1 in every {n} things you played.',
+  heavy_share_min: '<b>{count}</b>: about one minute in every {n} you listened.',
+  heavy_most: '<b>{count}</b>, more than anyone else.',
+  heavy_rank: 'First on your {service} list.',
+  heavy_no1: 'No. 1',
+  heavy_song: 'Their song you played most',
+  songs_t: 'Most played songs',
+  songs_sub: 'The ones you went back to.',
+  artists_t: 'Most played artists',
+  artists_sub: 'The ones you went back to.',
+  present_t: 'Most present artists',
+  present_sub: 'Counted by songs in your playlists and liked songs, not by plays.',
+  counter_t: 'The counter',
+  counter_sub: 'Your Hopback on the tape counter.',
+  c_plays: 'plays', c_songs: 'songs', c_artists: 'artists', c_minutes: 'minutes', c_hours: 'hours',
+  c_songs_small: 'played at least once',
+  c_songs_lib: 'in your playlists and liked songs',
+  c_minutes_small: 'of listening',
+  c_hours_small: 'of music saved',
+  day_plays: ['That is about <b>1 play a day</b>.', 'That is about <b>{n} plays a day</b>.'],
+  day_minutes: ['That is about <b>1 minute a day</b>.', 'That is about <b>{n} minutes a day</b>.'],
+  grooves_eb: 'When your music is from',
+  grooves_t: 'Your grooves',
+  grooves_sub: 'One ring per decade, played from the outside in.',
+  grooves_other: 'Other decades together: {n}%',
+  decade: '{d}s',
+  speed_eb: 'Your musical age, as a turntable says it',
+  speed_t: 'Record speed',
+  speed_age: 'Musical age {age}',
+  speed_born: 'You listen like someone born in {year}.',
+  speed_rule: '<b>78</b> up to 25 · <b>45</b> from 26 to 40 · <b>33⅓</b> from 41: the older your ears, the slower and longer the play.',
+  side_a: 'Side A',
+  side_a_sub: 'The ones you kept spinning.',
+  side_b: 'Side B',
+  side_b_sub: 'New to you this time.',
+  side_b_lib: 'The newest and the oldest.',
+  discovery: 'discovery',
+  newest: 'latest added',
+  oldest: 'oldest · {year}',
+  label_records: 'TRACKHOP RECORDS',
+  label_side: 'SIDE',
+  label_rpm: 'RPM',
+  label_age: 'Musical age {age}',
+  label_decade: 'mostly the {d}s',
+  units: { plays: ['play', 'plays'], songs: ['song', 'songs'], minutes: ['minute', 'minutes'] },
+  // The page around the cards.
+  see_all: 'See all',
+  story: 'Story',
+  save: 'Save image',
+  share: 'Share',
+  save_story: 'Save 9:16',
+  save_square: 'Save 1:1',
+  prev: 'Previous card',
+  next: 'Next card',
+  pos: 'Card {i} of {n}',
+  making: 'Making the image…',
+  failed: 'This browser could not make this image. The label (the last card) can still be saved.',
+  label_alt: 'Your Hopback as a record label: {text}',
+  file: 'hopback-{year}-{card}.png',
+};
+
+/** A text with its values: a pair picks by n; numbers are written by [num]; values never carry markup. */
+export function say(text, values = {}, num = String) {
+  if (Array.isArray(text)) text = values.n === 1 ? text[0] : text[1];
+  return String(text).replace(/\{(\w+)\}/g, (m, k) => (values[k] == null ? m : typeof values[k] === 'number' ? num(values[k]) : String(values[k])));
+}
+export const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/** [text] as markup: escaped, with its own <b>…</b> kept. */
+function rich(text, values, num) {
+  return esc(say(text, values, num)).replace(/&lt;b&gt;/g, '<b>').replace(/&lt;\/b&gt;/g, '</b>');
+}
+const initials = (name) => {
+  const words = String(name || '?').replace(/^the\s+/i, '').split(/[\s\-_/&+.]+/).filter(Boolean);
+  const pick = words.length > 1 ? words[0][0] + words[1][0] : (words[0] || '?').slice(0, 2);
+  return pick.toLocaleUpperCase();
+};
+
+// ---------------------------------------------------------------- which cards
+
+/**
+ * The cards of a Hopback, in order, from what it has. [m] is the page's model (see README of hopback-story.js):
+ * a card whose figures are missing is left out (no ages: no Record speed; no decades: no grooves).
+ */
+export function plan(m) {
+  const a = m.topArtists || [];
+  const out = ['rewind'];
+  if (a.length >= 3) out.push('needle');
+  if (a.length) out.push('heavy');
+  if (m.listening && (m.topSongs || []).length) out.push('songs');
+  else if (!m.listening && a.length && a.some((x) => x.unit === 'songs')) out.push('present');
+  else if (a.length >= 2) out.push('artists');
+  if (counters(m).length) out.push('counter');
+  if ((m.decades || []).length) out.push('grooves');
+  if (rpm(m.age)) out.push('speed');
+  if (a.length >= 2) out.push('sides');
+  out.push('label');
+  return out;
+}
+
+/** The counter's rows: value, unit word, small line; the first is the big one. */
+function counters(m) {
+  const rows = [];
+  if (m.minutes > 0) rows.push({ v: m.minutes, k: 'c_minutes', s: 'c_minutes_small' });
+  else if (m.plays > 0) rows.push({ v: m.plays, k: 'c_plays' });
+  if (m.songs > 0) rows.push({ v: m.songs, k: 'c_songs', s: m.listening ? 'c_songs_small' : 'c_songs_lib' });
+  if (m.artists > 0) rows.push({ v: m.artists, k: 'c_artists' });
+  if (!m.listening && m.hours > 0) rows.push({ v: m.hours, k: 'c_hours', s: 'c_hours_small' });
+  return rows.slice(0, 3);
+}
+
+// ---------------------------------------------------------------- pieces
+
+function wordmark(kind = 'd', cls = '') {
+  const p = WORDMARK[kind];
+  return '<span class="hb-wm ' + cls + '" aria-hidden="true"><svg viewBox="0 0 ' + WM_BOX.w + ' ' + WM_BOX.h + '" fill="currentColor" fill-rule="evenodd">' +
+    '<g class="hb-wm-hop"><path class="hb-wm-h" d="' + p.h + '"/><path class="hb-wm-o" d="' + p.o + '"/><path class="hb-wm-p" d="' + p.p + '"/></g>' +
+    '<path d="' + p.back + '"/></svg></span>';
+}
+
+/** A cover: the picture when there is one, over its initials on the name's own colours (shown if it does not load). */
+function cover(url, name, cls = '') {
+  const p = namePalette(name || '');
+  return '<span class="hb-cv ' + cls + '" style="--ca:' + hex(p[1]) + ';--cb:' + hex(p[4]) + ';--cc:' + hex(p[3]) + '"><span class="hb-ini">' + esc(initials(name)) + '</span>' +
+    (url ? '<img src="' + esc(url) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') + '</span>';
+}
+function disc(inner, cls = '', labelInset = '') {
+  return '<span class="hb-disc ' + cls + '"><span class="hb-spin">' + (inner ? '<span class="hb-lbl"' + (labelInset ? ' style="inset:' + labelInset + '"' : '') + '>' + inner + '</span>' : '') + '</span><span class="hb-sheen"></span><span class="hb-hole"></span></span>';
+}
+function source(m) {
+  const s = m.source || {};
+  return s.name ? '<span class="hb-svc" style="background:' + esc(s.color || '#55525a') + '" aria-hidden="true">' + esc(s.mark || s.name.slice(0, 2).toLowerCase()) + '</span>' : '';
+}
+function eyebrow(m, text, withSource = true) {
+  return '<p class="hb-eb">' + (withSource ? source(m) : '') + '<span>' + esc(text) + '</span></p>';
+}
+function foot(i, n, left = 'wm') {
+  return '<div class="hb-ft">' + (left === 'wm' ? wordmark('d') : left) + '<span>' + i + ' / ' + n + '</span></div>';
+}
+function countText(S, num, a) {
+  return a.count > 0 && a.unit ? num(a.count) + ' ' + say(S.units[a.unit], { n: a.count }) : '';
+}
+
+const ARM_SMALL = '<svg class="hb-arm" viewBox="0 0 120 196" aria-hidden="true"><rect x="78" y="2" width="20" height="14" rx="4" fill="#8f8b84"/><circle cx="88" cy="26" r="13" fill="#2b2b30" stroke="#d9d4ca" stroke-width="2.5"/><circle cx="88" cy="26" r="4.5" fill="#d9d4ca"/><path d="M88 26 L90 130 L52 172" fill="none" stroke="#d9d4ca" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="40" y="164" width="22" height="14" rx="3" fill="#d9d4ca" transform="rotate(-45 51 171)"/></svg>';
+const ARM_BIG = '<svg class="hb-arm" viewBox="0 0 140 290" aria-hidden="true"><rect x="98" y="0" width="24" height="16" rx="4" fill="#9d978d"/><circle cx="110" cy="24" r="15" fill="rgba(0,0,0,.45)" stroke="#ece6da" stroke-width="3"/><circle cx="110" cy="24" r="5.5" fill="#ece6da"/><path d="M110 24 L113 168 L70 236" fill="none" stroke="#ece6da" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="56" y="228" width="28" height="17" rx="4" fill="#ece6da" transform="rotate(-58 70 236)"/></svg>';
+
+function odometer(n, big, num) {
+  const s = String(Math.max(0, Math.round(n))), digits = s.split('');
+  // The thousands separator of the page's language (4,444 in English, 4.444 in Italian).
+  const sep = (String(num(1000000)).match(/[^0-9]/) || [','])[0];
+  const w = big ? 50 : 36, h = big ? 76 : 54, fs = big ? 54 : 37;
+  // Long numbers get narrower wheels so the row still fits the card.
+  const k = Math.min(1, (big ? 190 : 180) / ((w + 3) * digits.length + 6 * Math.floor((digits.length - 1) / 3)));
+  let out = '<span class="hb-odo" role="img" aria-label="' + esc(num(Number(s))) + '" style="--w:' + (w * k).toFixed(1) + 'px;--h:' + (h * k).toFixed(1) + 'px;--fs:' + (fs * k).toFixed(1) + 'px">';
+  digits.forEach((d, i) => {
+    const fromEnd = digits.length - 1 - i;
+    if (i > 0 && fromEnd % 3 === 2) out += '<span class="hb-sep" aria-hidden="true">' + esc(sep) + '</span>';
+    // The last wheel turns three times round, the others twice; the further left, the later and shorter.
+    const pos = (fromEnd === 0 ? 3 : 2) * 10 + Number(d);
+    let strip = '';
+    for (let j = 0; j <= pos; j++) strip += '<span>' + (j % 10) + '</span>';
+    out += '<span class="hb-dg" aria-hidden="true" style="--pos:' + pos + ';--dur:' + (1.7 - fromEnd * 0.15).toFixed(2) + 's;--del:' + (0.3 + i * 0.08).toFixed(2) + 's"><span class="hb-strip">' + strip + '</span></span>';
+  });
+  return out + '</span>';
+}
+
+const DECADE_COLOURS = ['#EE8E6E', '#E9B47E', '#D47D8C', '#A98FB8', '#8FB5A8'];
+function grooves(m, S, num) {
+  const ds = (m.decades || []).slice(0, 4);
+  const sum = ds.reduce((a, d) => a + d.percent, 0), other = Math.max(0, 100 - sum);
+  const total = Math.max(1, sum + other);
+  const C = 150, R0 = 146, RL = 46, gap = 2.2, band = R0 - RL - gap * ds.length;
+  let r = R0, out = '<circle cx="150" cy="150" r="148" fill="#0c0b0c"/>';
+  ds.forEach((d, i) => {
+    const w = band * d.percent / total, mid = r - w / 2, len = 2 * Math.PI * mid;
+    out += '<circle class="hb-gring" style="--i:' + i + ';--len:' + len.toFixed(1) + '" cx="150" cy="150" r="' + mid.toFixed(2) + '" fill="none" stroke="' + DECADE_COLOURS[i] + '" stroke-width="' + w.toFixed(2) + '" stroke-dasharray="' + len.toFixed(1) + '" transform="rotate(-90 150 150)"/>';
+    r -= w + gap;
+  });
+  for (let k = R0; k > RL; k -= 2.6) out += '<circle cx="150" cy="150" r="' + k.toFixed(1) + '" fill="none" stroke="rgba(0,0,0,.2)" stroke-width=".6"/>';
+  const top = ds[0];
+  out += '<circle cx="150" cy="150" r="' + RL + '" fill="#F6EEE3"/><circle cx="150" cy="150" r="' + (RL - 4) + '" fill="none" stroke="#a3263f" stroke-width="1"/>';
+  const centre = say(S.decade, { d: top.decade });
+  out += '<text x="150" y="146" text-anchor="middle" class="hb-svgd" font-weight="700" font-size="' + (centre.length > 6 ? 14 : 19) + '" fill="#1b1416">' + esc(centre) + '</text>';
+  out += '<text x="150" y="163" text-anchor="middle" class="hb-svgd" font-weight="600" font-size="11" letter-spacing="1" fill="#8f2036">' + top.percent + '%</text>';
+  out += '<circle cx="150" cy="150" r="2.6" fill="#0c0b0c"/><path d="M150 4 A146 146 0 0 1 270 66" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="3" stroke-linecap="round"/>';
+  const label = ds.map((d) => say(S.decade, { d: d.decade }) + ' ' + d.percent + '%').join(', ');
+  const legend = ds.map((d, i) => '<div><i style="background:' + DECADE_COLOURS[i] + '"></i>' + esc(say(S.decade, { d: d.decade })) + '<small>' + d.percent + '%</small></div>').join('') +
+    (other > 0 ? '<div class="hb-other">' + esc(say(S.grooves_other, { n: other }, num)) + '</div>' : '');
+  return '<svg class="hb-gr" viewBox="0 0 300 300" role="img" aria-label="' + esc(label) + '">' + out + '</svg><div class="hb-leg">' + legend + '</div>';
+}
+
+function strobe() {
+  let s = '';
+  [[268, 180, 5], [258, 162, 4.6], [248, 135, 4.2], [238, 108, 3.8]].forEach(([r, n, w], row) => {
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * 2 * Math.PI, x = 280 + r * Math.cos(a), y = 280 + r * Math.sin(a);
+      s += '<rect x="' + (x - w / 2).toFixed(1) + '" y="' + (y - 2.2).toFixed(1) + '" width="' + w + '" height="4.4" rx="1" fill="' + (row === 1 ? '#E9C27A' : 'rgba(235,230,220,.55)') + '" transform="rotate(' + (a * 180 / Math.PI + 90).toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"/>';
+    }
+  });
+  return '<div class="hb-platter" aria-hidden="true"><svg viewBox="0 0 560 560"><g class="hb-strobe">' + s + '<circle cx="280" cy="280" r="226" fill="none" stroke="rgba(255,255,255,.06)"/><circle cx="280" cy="280" r="30" fill="#2a2930"/><circle cx="280" cy="280" r="6" fill="#bdb8ae"/></g></svg></div>';
+}
+
+// ---------------------------------------------------------------- the cards
+
+/** Each card's own colours: from its cover's colours when the page could read them ([colours] by name), else from its name. */
+function paint(name, colours) {
+  const t = tones(colours && colours[name], name);
+  return '--g1:' + t.ground + ';--g2:' + t.groundEnd + ';--ac:' + t.accent;
+}
+
+/**
+ * The cards of [m], as markup: one <section class="hb-c"> each, 360 × 640 (the label is drawn on a canvas by
+ * hopback-story.js; its section here holds the canvas). [S] are the words, [num] writes a number, [colours]
+ * the main colours read from covers so far (by artist or song name).
+ */
+export function cards(m, S = EN, num = (n) => n.toLocaleString('en'), colours = {}) {
+  const kinds = plan(m), n = kinds.length;
+  const a = m.topArtists || [], songs = m.topSongs || [];
+  const one = a[0];
+  const out = [];
+  const year = m.year != null ? String(m.year) : '';
+  kinds.forEach((kind, idx) => {
+    const i = idx + 1;
+    let body = '', style = '', title = '', after = '';
+    switch (kind) {
+      case 'rewind': {
+        const sleeve = (m.covers && m.covers.length ? m.covers : a.map((x) => x.cover)).slice(0, 9);
+        const names = a.map((x) => x.name);
+        const tiles = Array.from({ length: 9 }, (_, k) => cover(sleeve[k] || null, (names[k % Math.max(1, names.length)] || m.source?.name || 'hopback') + (k >= names.length ? ' ' + k : ''), sleeve[k] ? '' : 'hb-pat'));
+        style = paint(one ? one.name : (m.source?.name || 'hopback'), colours);
+        title = S.subtitle + (year ? ' · ' + year : '');
+        body = eyebrow(m, m.from || '') +
+          '<div class="hb-stage"><div class="hb-sleeve">' + tiles.join('') + '</div>' +
+          disc('<svg class="hb-lblsvg" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="hb-i-top" d="M50 50 m-38 0 a38 38 0 1 1 76 0"/></defs><text class="hb-svgd" font-weight="600" font-size="10.5" letter-spacing="1.6" fill="#f6e3e7" text-anchor="middle"><textPath href="#hb-i-top" startOffset="50%">HOPBACK' + (year ? ' · ' + esc(year) : '') + '</textPath></text><text x="50" y="76" class="hb-svgd" font-weight="600" font-size="9" letter-spacing="1" fill="#f6e3e7" text-anchor="middle">' + esc(S.label_side) + ' A</text></svg>', 'hb-spinning hb-crimson', '31%') + '</div>' +
+          '<h2 class="hb-big-wm">' + wordmark('d', 'hb-wmbig') + '<span class="hb-sr">hopback</span></h2>' +
+          '<p class="hb-rw">' + esc(S.subtitle) + (year ? ' · <span>' + esc(year) + '</span>' : '') + '</p>' +
+          '<p class="hb-lead">' + rich(S.lead, { what: m.what || '', n: n - 1 }, num) + '</p>' +
+          foot(i, n, '<span class="hb-tapnext">' + esc(S.tap) + ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>');
+        break;
+      }
+      case 'needle': {
+        // Three of the top artists, in an order of their own (the same each time for the same Hopback).
+        const three = a.slice(0, 3).map((x, k) => ({ x, k }));
+        const order = [[1, 0, 2], [2, 1, 0], [0, 2, 1]][Number(seed(three.map((t) => t.x.name).join('|')) % 3n)];
+        const picks = order.map((k) => three[k]);
+        title = S.needle_t;
+        const right = (x) => x.count > 0 ? say(S.needle_right, { name: x.name, count: countText(S, num, x) }) : say(S.needle_right_rank, { name: x.name });
+        const wrong = (x) => x.count > 0 ? say(S.needle_wrong, { name: x.name, count: countText(S, num, x) }) : say(S.needle_wrong_rank, { name: x.name });
+        body = eyebrow(m, S.needle_eb, false) +
+          '<h2 class="hb-t">' + esc(S.needle_t) + '</h2><p class="hb-sub">' + esc(m.listening ? S.needle_sub : S.needle_sub_lib) + '</p>' +
+          '<div class="hb-plinth"><div class="hb-mat">' + disc('<span class="hb-onmat"></span>', '', '30%') + '<span class="hb-spindle"></span></div>' + ARM_SMALL + '</div>' +
+          '<div class="hb-picks">' + picks.map(({ x, k }) => '<button class="hb-pick" type="button" data-ok="' + (k === 0 ? 1 : 0) + '">' +
+            '<span class="hb-ring">' + disc(cover(x.cover, x.name), '', '24%') + '</span><b>' + esc(x.name) + '</b></button>').join('') + '</div>' +
+          '<p class="hb-answer" aria-live="polite" data-right="' + esc(rich(right(one), {})) + '" data-wrong="' + esc(rich(wrong(one), {})) + '">' + esc(S.needle_hint) + '</p>' +
+          foot(i, n, '<span>' + esc(S.needle_skip) + '</span>');
+        style = '--g1:#151517;--g2:#09090A;--ac:#E9C27A';
+        break;
+      }
+      case 'heavy': {
+        style = paint(one.name, colours);
+        title = one.name;
+        const count = countText(S, num, one);
+        const unitWord = one.unit ? say(S.units[one.unit], { n: one.count }).toUpperCase() : '';
+        let line;
+        if (!(one.count > 0)) line = esc(say(S.heavy_rank, { service: m.source?.name || '' }));
+        else if (m.share > 0 && m.share <= 0.5) line = rich(one.unit === 'minutes' ? S.heavy_share_min : S.heavy_share, { count, n: Math.max(2, Math.round(1 / m.share)) }, num);
+        else line = rich(S.heavy_most, { count }, num);
+        const song = songs.find((s) => s.artist && s.artist.toLowerCase() === one.name.toLowerCase()) || one.song;
+        body = eyebrow(m, S.heavy_eb) +
+          '<div class="hb-stage hb-turn">' + disc(cover(one.cover, one.name, 'hb-duo'), '', '26%') +
+          '<span class="hb-sticker"><span class="hb-n">' + (one.count > 0 ? esc(num(one.count)) : esc(S.heavy_no1)) + '</span>' + (one.count > 0 ? '<span class="hb-u">' + esc(unitWord) + '</span>' : '') + '</span>' + ARM_BIG + '</div>' +
+          '<h2 class="hb-who' + (one.name.length > 18 ? ' hb-long' : '') + '">' + esc(one.name) + '</h2><p class="hb-line">' + line + '</p>' +
+          (song ? '<div class="hb-mini">' + cover(song.cover, song.title, 'hb-sq') + '<div><small>' + esc(S.heavy_song) + '</small><b>' + esc(song.title) + '</b></div>' +
+            (song.plays > 0 ? '<span class="hb-num">' + esc(num(song.plays)) + ' <small>' + esc(say(S.units.plays, { n: song.plays })) + '</small></span>' : '') + '</div>' : '') +
+          foot(i, n);
+        break;
+      }
+      case 'songs':
+      case 'artists':
+      case 'present': {
+        const isSongs = kind === 'songs';
+        const rows = isSongs ? songs.slice(0, 5).map((s) => ({ name: s.title, sub: s.artist, count: s.plays, unit: 'plays', cover: s.cover }))
+          : a.slice(0, 5).map((x) => ({ name: x.name, count: x.count, unit: x.unit, cover: x.cover }));
+        const max = Math.max(1, ...rows.map((r) => r.count || 0));
+        style = paint(rows[0].sub ? rows[0].name : rows[0].name, colours);
+        title = S[kind + '_t'];
+        body = eyebrow(m, m.periodLine || m.source?.name || '') +
+          '<h2 class="hb-t">' + esc(S[kind + '_t']) + '</h2><p class="hb-sub">' + esc(S[kind + '_sub']) + '</p>' +
+          '<ol class="hb-rows">' + rows.map((r, k) => '<li class="hb-rv" style="--i:' + k + '"><span class="hb-ix">' + (k + 1) + '</span>' +
+            (isSongs ? '<span class="hb-sl">' + cover(r.cover, r.name, 'hb-sq') + disc('', 'hb-peek') + '</span>' : cover(r.cover, r.name, 'hb-av')) +
+            '<span class="hb-tx"><b>' + esc(r.name) + '</b>' + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') +
+            (r.count > 0 ? '<span class="hb-bar"><i style="width:' + Math.max(4, Math.round(r.count * 100 / max)) + '%"></i></span>' : '') + '</span>' +
+            (r.count > 0 ? '<span class="hb-ct"><b class="hb-num">' + esc(num(r.count)) + '</b><small>' + esc(say(S.units[r.unit], { n: r.count })) + '</small></span>' : '') + '</li>').join('') + '</ol>' +
+          foot(i, n);
+        break;
+      }
+      case 'counter': {
+        const rows = counters(m);
+        style = paint((a[1] || a[0] || {}).name || 'counter', colours);
+        title = S.counter_t;
+        const first = rows[0];
+        const perDay = m.days > 1 && (first.k === 'c_plays' || first.k === 'c_minutes') ? Math.round(first.v / m.days) : 0;
+        body = eyebrow(m, m.periodLine || m.source?.name || '') +
+          '<h2 class="hb-t">' + esc(S.counter_t) + '</h2><p class="hb-sub">' + esc(S.counter_sub) + '</p>' +
+          rows.map((r, k) => '<div class="hb-cnt' + (k === 0 ? ' hb-first' : '') + '">' + odometer(r.v, k === 0, num) + '<div class="hb-lb">' + esc(S[r.k]) + (r.s ? '<small>' + esc(S[r.s]) + '</small>' : '') + '</div></div>').join('') +
+          (perDay >= 1 ? '<p class="hb-note">' + rich(first.k === 'c_plays' ? S.day_plays : S.day_minutes, { n: perDay }, num) + '</p>' : '') +
+          foot(i, n);
+        break;
+      }
+      case 'grooves': {
+        style = paint((a[2] || a[0] || {}).name || 'grooves', colours);
+        title = S.grooves_t;
+        body = eyebrow(m, S.grooves_eb) + '<h2 class="hb-t">' + esc(S.grooves_t) + '</h2><p class="hb-sub">' + esc(S.grooves_sub) + '</p>' + grooves(m, S, num) + foot(i, n);
+        break;
+      }
+      case 'speed': {
+        const r = rpm(m.age);
+        style = paint((a[3] || a[0] || {}).name || 'speed', colours);
+        title = S.speed_t;
+        body = eyebrow(m, S.speed_eb) + '<h2 class="hb-t">' + esc(S.speed_t) + '</h2>' +
+          '<div class="hb-speeds" aria-hidden="true">' + ['33⅓', '45', '78'].map((s) => '<span' + (s === r ? ' class="hb-on"><i></i>' : '>') + s + '</span>').join('') + '</div>' +
+          '<p class="hb-rpm"><b class="hb-num">' + r + '</b><span>rpm</span></p>' +
+          '<p class="hb-age">' + esc(say(S.speed_age, { age: m.age }, num)) + '</p>' +
+          (m.bornIn ? '<p class="hb-sub">' + esc(say(S.speed_born, { year: String(m.bornIn) })) + '</p>' : '') +
+          '<p class="hb-rule">' + rich(S.speed_rule, {}, num) + '</p>' + foot(i, n);
+        after = strobe();
+        break;
+      }
+      case 'sides': {
+        const bRows = m.listening || m.discoveries?.length
+          ? (m.discoveries || []).slice(0, 3).map((d) => ({ name: d, v: S.discovery }))
+          : [m.newest && { name: m.newest.title + (m.newest.artist ? ' · ' + m.newest.artist : ''), v: S.newest }, m.oldest && { name: m.oldest.title + (m.oldest.artist ? ' · ' + m.oldest.artist : ''), v: say(S.oldest, { year: String(m.oldest.year || '') }) }].filter(Boolean);
+        const aTones = tones(colours[one.name], one.name), bName = (bRows[0] && bRows[0].name) || (a[1] || one).name, bTones = tones(colours[bName], bName + ' b');
+        style = '--g1:' + aTones.ground + ';--g2:' + aTones.groundEnd + ';--ac:' + aTones.accent + ';--b1:' + bTones.ground + ';--b2:' + bTones.groundEnd;
+        title = S.side_a + (bRows.length ? ' / ' + S.side_b : '');
+        body = '<div class="hb-a' + (bRows.length ? '' : ' hb-only') + '"><div class="hb-side">' + eyebrow(m, m.periodLine || m.source?.name || '') +
+          '<h2 class="hb-h3"><span class="hb-badge">A</span>' + esc(S.side_a) + '</h2><p class="hb-sub">' + esc(S.side_a_sub) + '</p>' +
+          '<ol class="hb-tl">' + a.slice(0, 5).map((x, k) => '<li class="hb-rv" style="--i:' + k + '"><span class="hb-k">A' + (k + 1) + '</span><span class="hb-nm">' + esc(x.name) + '</span><span class="hb-v">' + esc(countText(S, num, x)) + '</span></li>').join('') + '</ol></div>' +
+          (bRows.length ? '' : foot(i, n)) + '</div>' +
+          (bRows.length ? '<div class="hb-seam" aria-hidden="true"></div><span class="hb-flip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#F5F2EC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg></span>' +
+            '<div class="hb-b"><div class="hb-side"><h2 class="hb-h3"><span class="hb-badge hb-b2">B</span>' + esc(S.side_b) + '</h2><p class="hb-sub">' + esc(m.listening || m.discoveries?.length ? S.side_b_sub : S.side_b_lib) + '</p>' +
+            '<ol class="hb-tl">' + bRows.map((r, k) => '<li><span class="hb-k">B' + (k + 1) + '</span><span class="hb-nm">' + esc(r.name) + '</span><span class="hb-v">' + esc(r.v) + '</span></li>').join('') + '</ol></div>' + foot(i, n) + '</div>' : '');
+        break;
+      }
+      case 'label': {
+        title = S.subtitle + (year ? ' · ' + year : '');
+        body = '<canvas class="hb-label" width="1080" height="1920" role="img" aria-label="' + esc(say(S.label_alt, { text: labelLines(m, S, num).join('. ') })) + '"></canvas>';
+        break;
+      }
+    }
+    out.push({ kind, title, html: '<section class="hb-c hb-c-' + kind + '" data-kind="' + kind + '" style="' + style + '" role="group" aria-roledescription="card" aria-label="' + esc(say(S.pos, { i, n }) + ': ' + title) + '"><div class="hb-in">' + body + '</div>' + after + '</section>' });
+  });
+  return out;
+}
+
+/** The label's lines under the record: the figures, then the age and the decade, as the 9:16 card prints them. */
+export function labelLines(m, S, num = (n) => n.toLocaleString('en')) {
+  const figs = [m.minutes > 0 ? [m.minutes, 'minutes'] : null, m.plays > 0 ? [m.plays, 'plays'] : null, m.songs > 0 ? [m.songs, 'songs'] : null]
+    .filter(Boolean).slice(0, 2).map(([v, u]) => num(v) + ' ' + say(S.units[u], { n: v }));
+  if (m.artists > 0) figs.push(num(m.artists) + ' ' + S.c_artists);
+  const second = [m.age != null ? say(S.label_age, { age: m.age }, num) : null, m.decades && m.decades[0] ? say(S.label_decade, { d: m.decades[0].decade }) : null].filter(Boolean);
+  return [figs.join(' · '), second.join(' · ')].filter(Boolean);
+}
+
+// ---------------------------------------------------------------- the site's model (from a data export)
+
+const SOURCE_MARKS = { spotify: { mark: 'S', color: '#1DB954' }, apple: { mark: '♪', color: '#FA2D48' }, youtube: { mark: '▶', color: '#FF0000' } };
+
+/**
+ * A year (or all years: year null) of the site's listening.js as the story's model: what an export has (minutes,
+ * plays, the top five, discoveries against the years before), nothing it has not (no covers, decades or ages).
+ * [w] are the site's words for the source lines (tools.yml, js.hopback.story).
+ */
+export function fromSummary(s, name, key, w) {
+  const all = s.year == null, byTime = !!s.durations, a0 = s.topArtist;
+  const v = { year: String(s.year), source: name };
+  return {
+    year: all ? null : s.year,
+    listening: true,
+    what: say(all ? w.what_all : w.what_year, v),
+    from: say(w.from, v),
+    periodLine: say(all ? w.period_all : w.period_year, v),
+    source: { name, ...(SOURCE_MARKS[key] || {}) },
+    plays: s.plays || 0,
+    minutes: byTime ? s.minutes || 0 : 0,
+    songs: s.songs || 0,
+    artists: s.artists || 0,
+    days: s.range ? s.range.days : 0,
+    share: a0 && a0.share > 0 ? a0.share : 0,
+    topArtists: (s.topArtists || []).map((a, i) => ({
+      name: a.name, count: byTime ? a.minutes : a.plays, unit: byTime ? 'minutes' : 'plays',
+      song: i === 0 && a0 && a0.song ? { title: a0.song } : null,
+    })),
+    topSongs: (s.topSongs || []).map((t) => ({ title: t.title, artist: t.artist, plays: t.plays })),
+    decades: [],
+    discoveries: s.discoveries || [],
+  };
+}
