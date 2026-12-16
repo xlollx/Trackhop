@@ -175,6 +175,41 @@ interface MusicProvider {
     val canSetVisibility: Boolean get() = false
 
     /**
+     * Reading and changing the description of a playlist that already exists: [playlistDescription]
+     * and [setDescription] both work. Only these services get "Synced with Trackhop" added to a
+     * playlist the sync did not make (see [com.xlollx.songport.sync.Signature]): Spotify, YouTube,
+     * TIDAL, Deezer, Plex. The others take a description only when the playlist is made, or not at all.
+     */
+    val canSetDescription: Boolean get() = false
+
+    /** The longest description the service takes, in characters; 300 where it does not say (Spotify's own limit, and the safe one). */
+    val descriptionLimit: Int get() = 300
+
+    /**
+     * Whether [text] is a description the service takes whole. A text that does not fit is never
+     * shortened: the sentence is not added instead (see [com.xlollx.songport.sync.Signature]).
+     */
+    fun takesDescription(text: String): Boolean = text.length <= descriptionLimit
+
+    /**
+     * The description [playlistId] has now, as the service gives it; null when it cannot be told (the
+     * playlist could not be read, the answer was not the playlist's): never "", which is a playlist
+     * with none. A description is only ever written over one that was read.
+     */
+    suspend fun playlistDescription(ctx: Env, playlistId: String): String? = null
+
+    /**
+     * [raw], as [playlistDescription] gave it, as the text the person wrote, to put back whole with a
+     * line after it; null where it cannot be told apart from markup (the playlist is then left as it is).
+     */
+    fun writableDescription(raw: String): String? = raw
+
+    /** Replaces the description of [playlistId] with [description] ("" takes it away). Failures throw. */
+    suspend fun setDescription(ctx: Env, playlistId: String, description: String) {
+        throw com.xlollx.songport.model.ProviderException(ctx.text("error_manage_unsupported", displayName))
+    }
+
+    /**
      * Istruzioni per far usare all'utente le proprie credenziali. Null = non applicabile
      * (il ponte a file non ha nulla da configurare).
      */

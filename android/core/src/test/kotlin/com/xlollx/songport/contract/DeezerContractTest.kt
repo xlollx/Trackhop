@@ -148,7 +148,7 @@ class DeezerContractTest : ContractTest() {
 
     @Test fun createRenameVisibilityReorderDelete() = runBlocking {
         json("""{"id":908622995}""")
-        repeat(4) { json("true") }
+        repeat(5) { json("true") }
         assertEquals("908622995", dz.createPlaylist(env, UNICODE, "d").id)
         dz.renamePlaylist(env, "908622995", LONG)
         dz.setPlaylistVisibility(env, "908622995", true)
@@ -157,6 +157,10 @@ class DeezerContractTest : ContractTest() {
         val c = next()
         assertCall(c, "POST", api, "/user/me/playlists")
         assertEquals(UNICODE, c.query("title"))
+        // Making a playlist takes the title only: the description is a second call.
+        val d = next()
+        assertCall(d, "POST", api, "/playlist/908622995")
+        assertEquals("d", d.query("description"))
         assertEquals(LONG, next().query("title"))
         assertEquals("true", next().query("public"))
         val o = next()
