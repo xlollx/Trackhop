@@ -22,8 +22,9 @@ html,body{width:1280px;height:720px;overflow:hidden;background:var(--cream);font
 #tl b{color:var(--crim);font-weight:800;margin-right:14px;font-variant-numeric:tabular-nums}
 /* devices */
 .sc{position:absolute;inset:0;opacity:0;visibility:hidden}
-.D{position:absolute;width:520px;height:325px;border-radius:14px;overflow:hidden;border:2px solid rgba(22,18,14,.25);box-shadow:0 10px 0 rgba(40,25,10,.12);background:#fff}
-.D img{width:100%;height:100%;display:block}
+.D{position:absolute;width:520px;height:296px;border-radius:14px;overflow:hidden;border:2px solid rgba(22,18,14,.25);box-shadow:0 10px 0 rgba(40,25,10,.12);background:#fff}
+/* top bar (old server logo) cropped: 56px of 1000px = 29px at 520px wide. Remove margin-top and restore height 325px once the server logo is updated. */
+.D img{width:100%;height:auto;display:block;margin-top:-29px}
 .P{position:absolute;border-radius:34px;border:7px solid #060606;overflow:hidden;background:#000;box-shadow:0 10px 0 rgba(40,25,10,.18)}
 .P img{width:100%;height:100%;display:block}
 .pulse{position:absolute;border:4px solid var(--crim);border-radius:14px;opacity:0}
@@ -52,11 +53,11 @@ html,body{width:1280px;height:720px;overflow:hidden;background:var(--cream);font
  </div>
  <div class="sc" id="s1"><div class="D" id="d1" style="left:640px;top:150px"><img src="desk-syncs.jpg"></div>
   <div class="P" id="p1" style="left:1010px;top:125px;width:224px;height:490px"><img src="phone-syncs.jpg"></div>
-  <div class="pulse" id="h1" style="left:793px;top:360px;width:352px;height:55px"></div>
+  <div class="pulse" id="h1" style="left:793px;top:331px;width:352px;height:55px"></div>
   <div class="pulse" id="h1b" style="left:1111px;top:366px;width:73px;height:28px;border-radius:20px"></div>
   <div class="cap" style="left:640px;top:100px">DESKTOP + DOCKER</div><div class="cap" style="left:1010px;top:80px">APP</div></div>
  <div class="sc" id="s2"><div class="P" id="p2" style="left:690px;top:70px;width:270px;height:600px"><img src="phone-service.jpg"></div>
-  <div id="n2"></div><div class="abs" id="big" style="left:1010px;top:470px;width:240px"><div style="font-size:120px;font-weight:800;line-height:1;color:var(--crim);letter-spacing:-.03em">16</div><div style="font-size:30px;font-weight:700;margin-top:4px">services, one list</div></div></div>
+  <div id="n2"></div><div class="abs" id="big" style="left:1010px;top:470px;width:240px"><div style="font-size:44px;font-weight:800;line-height:1.1;color:var(--crim);letter-spacing:-.02em">Every service,<br>one list</div></div></div>
  <div class="sc" id="s3">
   <div class="card" id="ca" style="left:690px;top:120px;border-color:#2a6b47"><div class="t">Studio version</div><div class="s">3:38 · same ISRC · same album</div><div class="badge" style="background:var(--green);color:#fff">Matched</div></div>
   <div class="card" id="cb" style="left:690px;top:290px;border-color:#a3263f"><div class="t">Live version</div><div class="s">7:12 · different ISRC</div><div class="badge" style="background:var(--crim);color:#fff">Rejected</div></div>
