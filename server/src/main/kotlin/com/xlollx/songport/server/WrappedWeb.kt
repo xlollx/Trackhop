@@ -7,6 +7,7 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.CoverArt
 import com.xlollx.songport.sync.DeezerCatalog
+import com.xlollx.songport.sync.HopbackDeck
 import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.PosterPalette
 import com.xlollx.songport.sync.Wrapped
@@ -236,7 +237,7 @@ internal object ServerWrapped {
      * Rewind"); null where it cannot be drawn (a system without fonts).
      */
     fun png(w: Wrapped.Saved, subtitle: String? = null): ByteArray? = try {
-        draw(w, subtitle)
+        draw(HopbackDeck.tidy(w), subtitle)
     } catch (e: Throwable) {
         if (e is VirtualMachineError) throw e
         null
@@ -303,7 +304,7 @@ internal object ServerWrapped {
             }
             val facts = listOfNotNull(
                 w.plays.takeIf { it > 0 }?.let { plays(it) },
-                w.artistCount.takeIf { it > 0 }?.let { "$it artists" },
+                w.artistCount.takeIf { it > 0 && HopbackDeck.countsReal(w) }?.let { "$it different artists" },
                 w.discovery?.let { "Discovery: $it" },
             ).joinToString("  ·  ")
             if (facts.isNotEmpty()) text(g, facts, M, H - M - 70f, width, Font(Font.SANS_SERIF, Font.PLAIN, 30), soft)
@@ -364,7 +365,9 @@ internal object ServerWrapped {
      * The same figures as plain HTML: the page without scripts (with them, the story of HopbackStory), with the
      * covers through this server ([coverBase], the Hopback's page address + "cover/<n>") or none.
      */
-    fun html(w: Wrapped.Saved, png: String?, coverBase: String? = null): String {
+    fun html(saved: Wrapped.Saved, png: String?, coverBase: String? = null): String {
+        // Video titles made plain, as the cards say them.
+        val w = HopbackDeck.tidy(saved)
         val t = PosterPalette.tones(IntArray(0), w.topArtist ?: w.id, PosterPalette.Layout.CLASSIC)
         fun hex(c: Int) = "#%06X".format(c and 0xFFFFFF)
         val ink = hex(t.ink); val accent = hex(t.accent)
@@ -393,7 +396,7 @@ internal object ServerWrapped {
                 append("</ol>")
             }
             if (w.decades.isNotEmpty()) append("""<p style="opacity:.8;margin-top:1em">${w.decades.joinToString(" · ") { "${it.decade}s ${it.percent}%" }}</p>""")
-            val facts = listOfNotNull(w.plays.takeIf { it > 0 }?.let { plays(it) }, w.artistCount.takeIf { it > 0 }?.let { "$it artists" }, w.allDiscoveries.takeIf { it.isNotEmpty() }?.let { (if (it.size == 1) "Discovery: " else "Discoveries: ") + h(it.joinToString(", ")) })
+            val facts = listOfNotNull(w.plays.takeIf { it > 0 }?.let { plays(it) }, w.artistCount.takeIf { it > 0 && HopbackDeck.countsReal(w) }?.let { "$it different artists" }, w.allDiscoveries.takeIf { it.isNotEmpty() }?.let { (if (it.size == 1) "Discovery: " else "Discoveries: ") + h(it.joinToString(", ")) })
             if (facts.isNotEmpty()) append("""<p style="opacity:.8">${facts.joinToString(" · ")}</p>""")
             append("""<p style="opacity:.7;margin-bottom:0">${h(sourceLine(w))} · Trackhop</p></div>""")
             if (png != null) append("""<p><a class="button" href="${h(png)}" download="hopback-${h(w.id)}.png">Download the card (PNG)</a></p>""")

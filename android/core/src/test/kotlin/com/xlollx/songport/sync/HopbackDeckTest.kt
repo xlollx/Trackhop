@@ -29,7 +29,7 @@ class HopbackDeckTest {
         ),
         totalTracks = 60, totalArtists = 25, totalPlays = 800,
         before = setOf(Matcher.normalizeArtist("Alpha"), Matcher.normalizeArtist("Gamma")),
-        playsExact = exact,
+        playsExact = exact, countsExact = exact,
     )
 
     // ------------------------------------------------------------ the data
@@ -172,5 +172,57 @@ class HopbackDeckTest {
         assertEquals(setOf("Alpha", "Beta", "Gamma"), picks.map { it.name }.toSet())
         assertEquals(picks, HopbackDeck.needlePicks(w))
         assertTrue(picks.first().name != "Alpha")
+    }
+
+    // ------------------------------------------------------------ counts that are counts
+
+    @Test fun aRankingsLengthIsNoCount() {
+        // Spotify: its top 50 songs and artists, no totals: no "50 songs", no counter.
+        val spotify = Listening.Report(report().tracks, report().artists)
+        val w = Wrapped.fromListening(spotify, Wrapped.Service("spotify", "Spotify"), Period.YEAR, 2026, madeAt = 1)
+        assertEquals(6, w.trackCount)
+        assertFalse(HopbackDeck.countsReal(w))
+        assertFalse(Card.COUNTER in HopbackDeck.cards(w))
+        assertEquals(8, HopbackDeck.cards(w).size)
+        // Last.fm's API totals are counts; so are a server's own and the recent plays read.
+        assertTrue(HopbackDeck.countsReal(Wrapped.fromListening(report(), lastFm, Period.YEAR, 2026, madeAt = 1)))
+        assertTrue(Listening.fromCounts(report().tracks).countsExact)
+        assertTrue(Listening.fromHistory(report().tracks.map { it.track }).countsExact)
+        // A library's songs and artists are always counted; a Hopback kept before the flag: real where the plays were.
+        assertTrue(HopbackDeck.countsReal(Wrapped.Saved(id = "l", madeAt = 1, year = 2026, trackCount = 50)))
+        val old = Wrapped.Saved(id = "o", madeAt = 1, year = 2026, trackCount = 50, artistCount = 50, period = "year")
+        assertFalse(HopbackDeck.countsReal(old))
+        assertTrue(HopbackDeck.countsReal(old.copy(plays = 900, playsExact = true)))
+        // Plays alone still make the counter.
+        assertTrue(Card.COUNTER in HopbackDeck.cards(old.copy(plays = 900)))
+    }
+
+    // ------------------------------------------------------------ video titles
+
+    @Test fun videoTitlesAreMadePlain() {
+        val known = listOf("My Chemical Romance", "Bring Me The Horizon")
+        assertEquals("Sing" to "My Chemical Romance", HopbackDeck.cleanSong("My Chemical Romance - \"Sing\" (Official Video)", "My Chemical Romance Music", known))
+        assertEquals("Drown" to "Bring Me The Horizon", HopbackDeck.cleanSong("Drown [Official Audio]", "Bring Me The Horizon - Topic"))
+        assertEquals("Teenagers" to "My Chemical Romance", HopbackDeck.cleanSong("Teenagers (Lyric Video)", "MyChemicalRomanceVEVO", known))
+        assertEquals("Can You Feel My Heart" to "Bring Me The Horizon", HopbackDeck.cleanSong("Can You Feel My Heart (Visualizer)", "Bring Me The Horizon Official", known))
+        // What is not a video's tag or a repeated name stays: a live take, a title with a dash, a name ending in Music.
+        assertEquals("Helena (Live)" to "My Chemical Romance", HopbackDeck.cleanSong("Helena (Live)", "My Chemical Romance"))
+        assertEquals("Love - Hate" to "Band", HopbackDeck.cleanSong("Love - Hate", "Band"))
+        assertEquals("Song" to "Pop Music", HopbackDeck.cleanSong("Song", "Pop Music", known))
+        assertEquals("\"Heroes\" (Remastered)" to "David Bowie", HopbackDeck.cleanSong("\"Heroes\" (Remastered)", "David Bowie"))
+        // Never emptied.
+        assertEquals("(Official Video)" to "X", HopbackDeck.cleanSong("(Official Video)", "X"))
+    }
+
+    @Test fun aTidyHopbackFindsTheNumberOnesSong() {
+        val w = Wrapped.Saved(
+            id = "y", madeAt = 1, year = 2026, trackCount = 3, period = "recent",
+            topArtists = listOf(Wrapped.Artist("Bring Me The Horizon - Topic", 3), Wrapped.Artist("My Chemical Romance", 2)),
+            topTracks = listOf(Wrapped.Song("My Chemical Romance - \"Sing\" (Official Video)", "My Chemical Romance Music"), Wrapped.Song("Drown", "Bring Me The Horizon - Topic")),
+        )
+        val t = HopbackDeck.tidy(w)
+        assertEquals("Bring Me The Horizon", t.topArtists.first().name)
+        assertEquals("Drown", HopbackDeck.topSongOf(t, t.topArtists.first())?.title)
+        assertEquals(Wrapped.Song("Sing", "My Chemical Romance"), t.topTracks.first())
     }
 }

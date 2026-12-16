@@ -88,7 +88,10 @@ object Listening {
      * totals it gives (0 when it does not), and the artists of the period before ([before],
      * normalized; null when the service cannot tell), for the discovery of the period.
      * [playsExact]: [totalPlays] is every play of the period as the service counted it (Last.fm's
-     * API), not the plays of the songs read added up ([fromCounts]).
+     * API), not the plays of the songs read added up ([fromCounts]). [countsExact]: [totalTracks] and
+     * [totalArtists] are every different song and artist of the period (Last.fm's and ListenBrainz's totals, a
+     * server's own counts, the recent plays read), not the length of a ranking capped at [TOP] (Spotify,
+     * Deezer, Apple Music's Replay, Last.fm's web pages).
      */
     data class Report(
         val tracks: List<Play>,
@@ -98,6 +101,7 @@ object Listening {
         val totalPlays: Int = 0,
         val before: Set<String>? = null,
         val playsExact: Boolean = false,
+        val countsExact: Boolean = false,
     )
 
     /** Spotify refused the top items: the sign-in predates the permission (user-top-read). Only a new sign-in grants it. */
@@ -357,7 +361,7 @@ object Listening {
             counts[k] = (counts[k]?.first ?: a.trim()) to ((counts[k]?.second ?: 0) + p.plays)
         }
         val artists = counts.values.sortedByDescending { it.second }.map { ArtistPlays(it.first, it.second) }
-        return Report(songs, artists, totalTracks = songs.size, totalArtists = counts.size, totalPlays = songs.sumOf { it.plays })
+        return Report(songs, artists, totalTracks = songs.size, totalArtists = counts.size, totalPlays = songs.sumOf { it.plays }, countsExact = true)
     }
 
     // ------------------------------------------------------------------ recent plays
@@ -375,7 +379,7 @@ object Listening {
             counts[k] = (counts[k]?.first ?: a.trim()) to ((counts[k]?.second ?: 0) + 1)
         }
         val artists = counts.values.sortedByDescending { it.second }.map { ArtistPlays(it.first) }
-        return Report(songs.map { Play(it) }, artists, totalTracks = songs.size, totalArtists = counts.size)
+        return Report(songs.map { Play(it) }, artists, totalTracks = songs.size, totalArtists = counts.size, countsExact = true)
     }
 
     // ------------------------------------------------------------------ Apple Music

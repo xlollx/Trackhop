@@ -2,6 +2,7 @@ package com.xlollx.songport.ui
 
 import android.content.Context
 import android.graphics.Bitmap
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -316,6 +317,79 @@ internal fun SpotifyScopeNote(onSignIn: () -> Unit) {
             Text(stringResource(R.string.discover_wrapped_spotify_scope), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
             androidx.compose.material3.FilledTonalButton(onClick = onSignIn, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.discover_wrapped_spotify_signin))
+            }
+        }
+    }
+}
+
+/**
+ * One thing a new Hopback can be made from: a listening [source] read with [provider], one service's own [library],
+ * or (neither) the playlists of the services ticked on the page.
+ */
+internal data class HopbackOption(val source: Listening.Source? = null, val provider: MusicProvider? = null, val library: MusicProvider? = null) {
+    val playlists: Boolean get() = source == null && library == null
+    fun same(other: HopbackOption): Boolean = source == other.source && library?.id == other.library?.id
+}
+
+/**
+ * What "Make a new one" offers: the listening services first (as the page's chips: the best first), then each
+ * other service's library, then the playlists (when there are services to read), the one used last on top.
+ */
+internal fun hopbackOptions(
+    listening: List<Pair<Listening.Source, MusicProvider>>, libraries: List<MusicProvider>, playlists: Boolean, current: HopbackOption,
+): List<HopbackOption> {
+    val all = listening.map { (s, p) -> HopbackOption(s, p) } + libraries.map { HopbackOption(library = it) } + listOfNotNull(HopbackOption().takeIf { playlists })
+    val first = all.firstOrNull { it.same(current) }
+    return listOfNotNull(first) + all.filter { it !== first }
+}
+
+/**
+ * "Make a new one" from the page's bar: which source to make it from (the one used last on top, ticked), and the
+ * period for the services that tell one; picking a source starts it at once. The page's own picker still chooses
+ * the same, further down.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun HopbackSourceSheet(
+    options: List<HopbackOption>, current: HopbackOption, period: Listening.Period,
+    onPick: (HopbackOption, Listening.Period) -> Unit, onDismiss: () -> Unit,
+) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var chosen by remember { mutableStateOf(period) }
+    // The periods any of the sources can tell (a month, six months, a year), for one choice above the list.
+    val periods = options.mapNotNull { it.source }.flatMap { it.periods }.filter { it.days > 0 }.distinct().sortedBy { it.days }
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+            Text(
+                stringResource(R.string.hopback_new_sheet_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(horizontal = 24.dp).padding(bottom = 12.dp),
+            )
+            if (periods.size > 1) ToolSegmented(
+                periods.map { periodLabel(ctx, it) }, periods.indexOf(chosen).coerceAtLeast(0), Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 12.dp),
+            ) { chosen = periods[it] }
+            options.forEach { o ->
+                val on = o.same(current)
+                val name = o.provider?.brand ?: o.library?.brand ?: stringResource(R.string.discover_wrapped_playlists)
+                val sub = when {
+                    o.source != null -> periodLabel(ctx, Listening.period(o.source, chosen))
+                    o.library != null -> stringResource(R.string.hopback_new_from_library)
+                    else -> null
+                }
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                        .clickable(onClickLabel = name) { onPick(o, chosen) }
+                        .padding(horizontal = 24.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val p = o.provider ?: o.library
+                    if (p != null) ServiceLogo(p, size = 32.dp) else Icon(Icons.AutoMirrored.Filled.QueueMusic, null, Modifier.size(32.dp))
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (on) Icon(Icons.Filled.CheckCircle, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                }
             }
         }
     }

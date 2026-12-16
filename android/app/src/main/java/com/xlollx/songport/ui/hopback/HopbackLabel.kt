@@ -25,9 +25,9 @@ import kotlin.math.PI
 import kotlin.math.min
 
 /**
- * "The label": the Hopback printed as a record label, the picture that is shared. The 9:16 cut is light
- * (cream paper, white vinyl, the crimson label with the top five as its tracklist), the 1:1 cut dark
- * (black vinyl, the tracklist beside it). Drawn with android.graphics on a sheet of [STORY_W] × [STORY_H]
+ * "The label": the Hopback printed as a record label, the picture that is shared. The 9:16 cut has the label
+ * with the top five as its tracklist, the 1:1 cut the tracklist beside the record. Its [Look] is the user's:
+ * light (cream paper, white vinyl) or dark (black vinyl), and the label's colour, one of [INKS]. Drawn with android.graphics on a sheet of [STORY_W] × [STORY_H]
  * (or [SQUARE] × [SQUARE]) units, so the same drawing makes the story card on screen (its record turning)
  * and the PNG ([story], [square]: 1080 px wide, still). The 9:16 cut keeps its content between 90 and 515
  * units, clear of a story app's own bars (the top 13 % and the bottom 18 %).
@@ -37,6 +37,20 @@ internal object HopbackLabel {
     const val STORY_H = 640f
     const val SQUARE = 360f
     private const val PX = 3f
+
+    /** A label's colour: [key] is what is kept (the site's story uses the same keys and colours). */
+    class Ink(val key: String, val color: Int)
+
+    /** The label's colours: each keeps the cream print at 4.5:1 or better. The first is the press's own crimson. */
+    val INKS = listOf(
+        Ink("crimson", 0xFFA3263F.toInt()), Ink("cobalt", 0xFF2E4FA0.toInt()), Ink("teal", 0xFF146B66.toInt()),
+        Ink("forest", 0xFF2F6A3F.toInt()), Ink("plum", 0xFF6A3486.toInt()), Ink("amber", 0xFF9A4A12.toInt()),
+    )
+
+    /** How the label is printed: on a dark ground or a light one, in [ink]'s colour. */
+    data class Look(val dark: Boolean = false, val ink: String = INKS.first().key) {
+        val color: Int get() = (INKS.firstOrNull { it.key == ink } ?: INKS.first()).color
+    }
 
     /** What the label prints, in the phone's language. */
     class Content(
@@ -59,8 +73,10 @@ internal object HopbackLabel {
         val nf = NumberFormat.getIntegerInstance(locale)
         val stats = buildList {
             if (w.plays > 0) add(res.getQuantityString(R.plurals.hopback_card_n_plays, w.plays, nf.format(w.plays)))
-            if (w.trackCount > 0) add(res.getQuantityString(R.plurals.hopback_card_n_songs, w.trackCount, nf.format(w.trackCount)))
-            if (w.artistCount > 0) add(res.getQuantityString(R.plurals.hopback_card_n_artists, w.artistCount, nf.format(w.artistCount)))
+            // The different songs and artists only when counted, never a ranking's length (HopbackDeck.countsReal).
+            val counted = HopbackDeck.countsReal(w)
+            if (counted && w.trackCount > 0) add(res.getQuantityString(R.plurals.hopback_card_n_songs, w.trackCount, nf.format(w.trackCount)))
+            if (counted && w.artistCount > 0) add(res.getQuantityString(R.plurals.hopback_card_n_artists, w.artistCount, nf.format(w.artistCount)))
         }.joinToString(" · ")
         val detail = listOfNotNull(
             w.age?.let { ctx.getString(R.string.hopback_card_speed_age, it) },
@@ -119,16 +135,32 @@ internal object HopbackLabel {
         icon ?: runCatching { ctx.applicationContext.packageManager.getApplicationIcon(ctx.applicationInfo) }.getOrNull()?.also { icon = it }
     }
 
+    /** The icon, rounded, as a picture of [ICON_PX] pixels: drawn once, sharp at any size the label is drawn at. */
+    private var iconPicture: Bitmap? = null
+    private const val ICON_PX = 288
+
+    private fun iconBitmap(ctx: Context): Bitmap? = synchronized(faces) {
+        iconPicture ?: icon(ctx)?.let { d ->
+            Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888).also { b ->
+                val c = Canvas(b)
+                val side = ICON_PX.toFloat()
+                c.clipPath(Path().apply { addRoundRect(RectF(0f, 0f, side, side), side * 0.27f, side * 0.27f, Path.Direction.CW) })
+                // An adaptive icon's layers reach past its mask: drawn a little larger, as the launcher shows it.
+                val m = (side * 0.18f).toInt()
+                d.setBounds(-m, -m, ICON_PX + m, ICON_PX + m)
+                d.draw(c)
+                iconPicture = b
+            }
+        }
+    }
+
+    /**
+     * The app's icon, [side] units wide, at ([x], [y]). Drawn from [iconBitmap], not from the drawable itself: a
+     * drawable draws at its bounds' size in units, then the sheet's scale blows it up (a blurry icon).
+     */
     private fun appIcon(ctx: Context, c: Canvas, x: Float, y: Float, side: Float) {
-        val d = icon(ctx) ?: return
-        c.save()
-        val r = RectF(x, y, x + side, y + side)
-        c.clipPath(Path().apply { addRoundRect(r, side * 0.27f, side * 0.27f, Path.Direction.CW) })
-        // An adaptive icon's layers reach past its mask: drawn a little larger, as the launcher shows it.
-        val m = side * 0.18f
-        d.setBounds((x - m).toInt(), (y - m).toInt(), (x + side + m).toInt(), (y + side + m).toInt())
-        d.draw(c)
-        c.restore()
+        val b = iconBitmap(ctx) ?: return
+        c.drawBitmap(b, null, RectF(x, y, x + side, y + side), Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
     }
 
     /** Text along the label's rim, centred at its top ([top]) or its bottom. */
@@ -162,11 +194,11 @@ internal object HopbackLabel {
         c.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = sheen })
     }
 
-    /** The crimson label, [lr] around the centre, turned by [rotation]: the press's name on the rim, the year, side and speed, the tracklist. */
-    private fun label(ctx: Context, c: Canvas, k: Content, cx: Float, cy: Float, lr: Float, rotation: Float, tracklist: Boolean) {
+    /** The label in [ink], [lr] around the centre, turned by [rotation]: the press's name on the rim, the year, side and speed, the tracklist. */
+    private fun label(ctx: Context, c: Canvas, k: Content, cx: Float, cy: Float, lr: Float, rotation: Float, tracklist: Boolean, ink: Int = crimson) {
         c.save()
         c.rotate(rotation, cx, cy)
-        c.drawCircle(cx, cy, lr, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = crimson })
+        c.drawCircle(cx, cy, lr, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink })
         c.drawCircle(cx, cy, lr * 0.93f, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = lr * 0.008f; color = (cream and 0x00FFFFFF) or 0x80000000.toInt() })
         rim(c, "TRACKHOP RECORDS", cx, cy, lr * 0.80f, paint(ctx, cream, lr * 0.11f, spacing = 0.2f), top = true)
         val center = Paint.Align.CENTER
@@ -179,15 +211,18 @@ internal object HopbackLabel {
                 c.drawText(k.speed, cx + lr * 0.64f, cy - lr * 0.04f, paint(ctx, cream, lr * 0.075f, align = center))
                 c.drawText(k.rpm, cx + lr * 0.64f, cy + lr * 0.11f, paint(ctx, cream, lr * 0.066f, spacing = 0.18f, align = center))
             }
-            val num = paint(ctx, cream, lr * 0.095f, align = Paint.Align.RIGHT)
-            val name = paint(ctx, cream, lr * 0.095f, R.font.outfit_medium)
-            val lines = k.artists.take(5)
-            val widest = lines.maxOfOrNull { name.measureText(cut(it, name, lr * 1.0f)) } ?: 0f
-            val left = cx - (widest + lr * 0.12f) / 2
-            lines.forEachIndexed { i, a ->
-                val y = cy + lr * 0.30f + i * lr * 0.118f
-                c.drawText("${i + 1}", left + lr * 0.06f, y, num)
-                c.drawText(cut(a, name, lr * 1.0f), left + lr * 0.12f, y, name)
+            // The tracklist: each line centred, inside the label's safe circle at its height (clear of the rim's
+            // print), its type made smaller down to a floor, then cut: the same wherever the label has turned.
+            val num = paint(ctx, cream, lr * 0.088f)
+            val name = paint(ctx, cream, lr * 0.088f, R.font.outfit_medium)
+            for (line in trackLines(k.artists, lr) { text, size -> name.textSize = size; num.textSize = size; num.measureText(text.substringBefore(' ')) + name.measureText(" " + text.substringAfter(' ')) }) {
+                name.textSize = line.size; num.textSize = line.size
+                val n = line.text.substringBefore(' ')
+                val rest = " " + line.text.substringAfter(' ')
+                val w = num.measureText(n) + name.measureText(rest)
+                val x = cx - w / 2
+                c.drawText(n, x, cy + line.y, num)
+                c.drawText(rest, x + num.measureText(n), cy + line.y, name)
             }
             rim(c, "℗ ${k.year} · TRACKHOP.ORG", cx, cy, lr * 0.88f, paint(ctx, cream, lr * 0.07f, spacing = 0.16f), top = false)
         } else {
@@ -200,22 +235,65 @@ internal object HopbackLabel {
         c.drawCircle(cx, cy, lr * 0.035f + 1.2f, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.2f; color = cream })
     }
 
+    /** A line of the label's tracklist: its text ("1 Name", cut to fit), its baseline below the centre, its type size. */
+    class TrackLine(val text: String, val y: Float, val size: Float)
+
+    /**
+     * The label's tracklist for a label [lr] round: up to five lines from 0.27 to 0.66 of the radius below the centre
+     * (the year, side and speed above it; the rim's print, from 0.8, below it), each no wider than the chord of a
+     * circle of 0.74 of the radius at its height. A line too wide is set smaller, down to 0.068 of the radius, then cut
+     * with an ellipsis. [measure] gives a line's width at a type size. Pure, so its bounds are tested.
+     */
+    fun trackLines(names: List<String>, lr: Float, measure: (String, Float) -> Float): List<TrackLine> {
+        val lines = names.take(5)
+        val step = lr * 0.098f
+        val top = lr * 0.27f
+        return lines.mapIndexed { i, a ->
+            val y = top + i * step
+            // The line's top and bottom, both inside the safe circle: the narrower of the two chords.
+            val far = (y + lr * 0.02f) / lr
+            val half = kotlin.math.sqrt((0.74f * 0.74f - far * far).coerceAtLeast(0f)) * lr
+            val room = 2 * half
+            var size = lr * 0.088f
+            var text = "${i + 1} $a"
+            while (measure(text, size) > room && size > lr * 0.068f) size = (size - lr * 0.004f).coerceAtLeast(lr * 0.068f)
+            if (measure(text, size) > room) {
+                var keep = a.length
+                while (keep > 1 && measure("${i + 1} ${a.take(keep).trimEnd()}…", size) > room) keep--
+                text = "${i + 1} ${a.take(keep).trimEnd()}…"
+            }
+            TrackLine(text, y, size)
+        }
+    }
+
     // ------------------------------------------------------------------ the two cuts
 
+    /** The ground of a cut: the paper (light) or the night (dark), with its soft light from above. */
+    private fun ground(c: Canvas, w: Float, h: Float, dark: Boolean, glowX: Float, glowY: Float, glowR: Float) {
+        if (dark) {
+            c.drawRect(0f, 0f, w, h, Paint().apply { shader = LinearGradient(0f, 0f, 0f, h, 0xFF151517.toInt(), 0xFF09090A.toInt(), Shader.TileMode.CLAMP) })
+            c.drawRect(0f, 0f, w, h, Paint().apply {
+                shader = RadialGradient(glowX, glowY, glowR, intArrayOf(0xFF1D1B1C.toInt(), 0x001D1B1C), floatArrayOf(0f, 0.7f), Shader.TileMode.CLAMP)
+            })
+        } else {
+            c.drawRect(0f, 0f, w, h, Paint().apply { color = Vinyl.paper.toArgb() })
+            c.drawRect(0f, 0f, w, h, Paint().apply {
+                shader = RadialGradient(glowX, glowY, glowR, intArrayOf(0xFFFBF8F2.toInt(), 0x00FBF8F2), floatArrayOf(0f, 0.7f), Shader.TileMode.CLAMP)
+            })
+        }
+    }
+
     /** The 9:16 label on a sheet of [STORY_W] × [STORY_H] units; [rotation]: the record's turn (0 on the picture). */
-    fun drawStory(ctx: Context, c: Canvas, k: Content, rotation: Float = 0f) {
-        val ink = Vinyl.paperInk.toArgb()
-        val muted = Vinyl.paperMuted.toArgb()
-        c.drawRect(0f, 0f, STORY_W, STORY_H, Paint().apply { color = Vinyl.paper.toArgb() })
-        c.drawRect(0f, 0f, STORY_W, STORY_H, Paint().apply {
-            shader = RadialGradient(STORY_W / 2, 0f, STORY_W * 1.1f, intArrayOf(0xFFFBF8F2.toInt(), 0x00FBF8F2), floatArrayOf(0f, 0.7f), Shader.TileMode.CLAMP)
-        })
-        wordmark(c, 24f, 103f - 13f, 26f, ink, onDark = false)
+    fun drawStory(ctx: Context, c: Canvas, k: Content, rotation: Float = 0f, look: Look = Look()) {
+        val ink = (if (look.dark) Vinyl.ink else Vinyl.paperInk).toArgb()
+        val muted = (if (look.dark) Vinyl.muted else Vinyl.paperMuted).toArgb()
+        ground(c, STORY_W, STORY_H, look.dark, STORY_W / 2, 0f, STORY_W * 1.1f)
+        wordmark(c, 24f, 103f - 13f, 26f, ink, onDark = look.dark)
         c.drawText(k.heading, STORY_W - 24f, 108f, paint(ctx, muted, 15f, align = Paint.Align.RIGHT))
         val cx = 32f + 148f
         val cy = 134f + 148f
-        disc(c, cx, cy, 148f, white = true)
-        label(ctx, c, k, cx, cy, 148f * 0.72f, rotation, tracklist = true)
+        disc(c, cx, cy, 148f, white = !look.dark)
+        label(ctx, c, k, cx, cy, 148f * 0.72f, rotation, tracklist = true, ink = look.color)
         var y = 460f
         if (k.stats.isNotEmpty()) { c.drawText(cut(k.stats, paint(ctx, ink, 15.5f), STORY_W - 40f), STORY_W / 2, y, paint(ctx, ink, 15.5f, align = Paint.Align.CENTER)); y += 22f }
         if (k.detail.isNotEmpty()) { c.drawText(cut(k.detail, bodyPaint(muted, 13.5f), STORY_W - 40f), STORY_W / 2, y, bodyPaint(muted, 13.5f)); y += 14f }
@@ -226,25 +304,22 @@ internal object HopbackLabel {
         c.drawText(k.site, x + 30f, y + 20f, site)
     }
 
-    /** The 1:1 label on a sheet of [SQUARE] units: dark, the record on the left, the tracklist beside it. */
-    fun drawSquare(ctx: Context, c: Canvas, k: Content, rotation: Float = 0f) {
-        val ink = Vinyl.ink.toArgb()
-        val muted = Vinyl.muted.toArgb()
-        c.drawRect(0f, 0f, SQUARE, SQUARE, Paint().apply { shader = LinearGradient(0f, 0f, 0f, SQUARE, 0xFF151517.toInt(), 0xFF09090A.toInt(), Shader.TileMode.CLAMP) })
-        c.drawRect(0f, 0f, SQUARE, SQUARE, Paint().apply {
-            shader = RadialGradient(SQUARE * 0.2f, SQUARE * 0.3f, SQUARE * 0.85f, intArrayOf(0xFF1D1B1C.toInt(), 0x001D1B1C), floatArrayOf(0f, 0.7f), Shader.TileMode.CLAMP)
-        })
-        wordmark(c, 22f, 20f, 20f, ink, onDark = true)
+    /** The 1:1 label on a sheet of [SQUARE] units: the record on the left, the tracklist beside it. */
+    fun drawSquare(ctx: Context, c: Canvas, k: Content, rotation: Float = 0f, look: Look = Look()) {
+        val ink = (if (look.dark) Vinyl.ink else Vinyl.paperInk).toArgb()
+        val muted = (if (look.dark) Vinyl.muted else Vinyl.paperMuted).toArgb()
+        ground(c, SQUARE, SQUARE, look.dark, SQUARE * 0.2f, SQUARE * 0.3f, SQUARE * 0.85f)
+        wordmark(c, 22f, 20f, 20f, ink, onDark = look.dark)
         c.drawText(k.heading, SQUARE - 22f, 35f, paint(ctx, muted, 13f, align = Paint.Align.RIGHT))
         val cx = 16f + 98f
         val cy = 70f + 98f
-        disc(c, cx, cy, 98f, white = false)
-        label(ctx, c, k, cx, cy, 98f * 0.52f, rotation, tracklist = false)
+        disc(c, cx, cy, 98f, white = !look.dark)
+        label(ctx, c, k, cx, cy, 98f * 0.52f, rotation, tracklist = false, ink = look.color)
         val left = 226f
         val width = SQUARE - 18f - left
-        val num = paint(ctx, Vinyl.gold.toArgb(), 13.5f)
+        val num = paint(ctx, (if (look.dark) Vinyl.gold.toArgb() else look.color), 13.5f)
         val name = paint(ctx, ink, 13.5f, R.font.outfit_medium)
-        val rule = Paint().apply { color = 0x1AF5F2EC; strokeWidth = 0.8f }
+        val rule = Paint().apply { color = if (look.dark) 0x1AF5F2EC else 0x1A17161A; strokeWidth = 0.8f }
         k.artists.take(5).forEachIndexed { i, a ->
             val top = 84f + i * 26f
             val n = "${i + 1}"
@@ -261,14 +336,14 @@ internal object HopbackLabel {
     }
 
     /** The 9:16 picture, 1080 × 1920. */
-    fun story(ctx: Context, k: Content): Bitmap =
+    fun story(ctx: Context, k: Content, look: Look = Look()): Bitmap =
         Bitmap.createBitmap((STORY_W * PX).toInt(), (STORY_H * PX).toInt(), Bitmap.Config.ARGB_8888).also { b ->
-            val c = Canvas(b); c.scale(PX, PX); drawStory(ctx, c, k)
+            val c = Canvas(b); c.scale(PX, PX); drawStory(ctx, c, k, look = look)
         }
 
     /** The 1:1 picture, 1080 × 1080. */
-    fun square(ctx: Context, k: Content): Bitmap =
+    fun square(ctx: Context, k: Content, look: Look = Look()): Bitmap =
         Bitmap.createBitmap((SQUARE * PX).toInt(), (SQUARE * PX).toInt(), Bitmap.Config.ARGB_8888).also { b ->
-            val c = Canvas(b); c.scale(PX, PX); drawSquare(ctx, c, k)
+            val c = Canvas(b); c.scale(PX, PX); drawSquare(ctx, c, k, look = look)
         }
 }

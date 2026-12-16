@@ -1,6 +1,7 @@
 // Hopback's story on a page: the cards of hopback-cards.js one at a time (tap, arrow keys, swipe), a progress
 // line with a small record hopping along it, "See all" side by side, and each card saved or shared as a PNG.
-// The label (the last card) is drawn here on a canvas, 9:16 light and 1:1 dark: what is seen is what is saved.
+// The label (the last card) is drawn here on a canvas, 9:16 and 1:1, light or dark in a colour chosen under it:
+// what is seen is what is saved.
 // Shared by the site's /hopback and the page of Trackhop Desktop and Docker (a copy, the same bytes, in
 // server/src/main/resources/hopback/). It makes no request but for the cover pictures already on the page.
 //
@@ -12,7 +13,7 @@
 //   oldest {title, artist, year}, covers [urls].
 // options: strings (in place of EN's), lang, num (writes a number), sample (read the covers' colours: only
 // for pictures of the page's own address), onMode (told "story" or "all").
-import { cards, EN, say, labelLines, rpm, dominant } from './hopback-cards.js';
+import { cards, EN, say, labelLines, rpm, dominant, look, inkColour, INKS, trackLines, tidy } from './hopback-cards.js';
 import { WORDMARK, WM_BOX } from './hopback-wordmark.js';
 
 const ICONS = {
@@ -22,6 +23,8 @@ const ICONS = {
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>',
   grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
   story: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 };
 const DISP = '"Hopback Outfit", Outfit, system-ui, sans-serif';
@@ -97,32 +100,52 @@ function appIcon() {
   return iconImage;
 }
 
+/** [hex] darkened by [k] (0..1) towards black. */
+function shade(hex, k) {
+  const v = parseInt(hex.slice(1), 16), f = (x) => Math.round(x * (1 - k)).toString(16).padStart(2, '0');
+  return '#' + f(v >> 16) + f((v >> 8) & 255) + f(v & 255);
+}
+/** The ground of a cut: the paper (light) or the night (dark), with its soft light at (gx, gy). */
+function ground(c, W, H, dark, gx, gy, gr) {
+  if (dark) {
+    const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#151517'); bg.addColorStop(1, '#09090A');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  } else { c.fillStyle = '#F3EFE7'; c.fillRect(0, 0, W, H); }
+  const g = c.createRadialGradient(gx, gy, 0, gx, gy, gr);
+  g.addColorStop(0, dark ? '#1d1b1c' : '#FBF8F2'); g.addColorStop(0.7, dark ? 'rgba(29,27,28,0)' : 'rgba(251,248,242,0)');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+}
+
 /**
- * The label: the year printed as a record label, the top five as its tracklist. 1080 × 1920 (light, with the
- * story apps' own bars kept free at the top and the bottom) or 1080 × 1080 (dark).
+ * The label: the year printed as a record label, the top five as its tracklist. 1080 × 1920 (with the story apps'
+ * own bars kept free at the top and the bottom) or 1080 × 1080; on a light ground (white vinyl) or a dark one (black
+ * vinyl), the label in one of INKS ([lk], as look() makes it): the same picture is shown and saved.
  */
-export async function drawLabel(canvas, m, S = EN, num = (n) => n.toLocaleString('en'), square = false) {
+export async function drawLabel(canvas, m, S = EN, num = (n) => n.toLocaleString('en'), square = false, lk = look()) {
   const W = 1080, H = square ? 1080 : 1920;
   canvas.width = W; canvas.height = H;
   const c = canvas.getContext('2d');
+  const dark = !!lk.dark, label = inkColour(lk.ink);
+  const ink = dark ? '#F5F2EC' : '#17161A', muted = dark ? 'rgba(245,242,236,.78)' : '#55524C';
   const year = m.year != null ? String(m.year) : '';
   const speed = rpm(m.age);
   const names = (m.topArtists || []).slice(0, 5).map((a) => a.name);
   const lines = labelLines(m, S, num);
   const head = S.subtitle + (year ? ' · ' + year : '');
   const icon = await appIcon();
+  const hole = (cx, cy) => {
+    c.beginPath(); c.arc(cx, cy, 10.5, 0, 2 * Math.PI); c.fillStyle = dark ? '#0a0a0b' : '#F3EFE7'; c.fill();
+    c.lineWidth = 4.5; c.strokeStyle = dark ? 'rgba(255,255,255,.35)' : shade(label, 0.25); c.stroke();
+  };
   c.textBaseline = 'alphabetic';
   if (!square) {
-    c.fillStyle = '#F3EFE7'; c.fillRect(0, 0, W, H);
-    const g = c.createRadialGradient(W / 2, 0, 0, W / 2, 0, H * 0.6);
-    g.addColorStop(0, '#FBF8F2'); g.addColorStop(1, 'rgba(251,248,242,0)');
-    c.fillStyle = g; c.fillRect(0, 0, W, H);
-    wordmarkOn(c, 'l', 72, 270, 78, '#17161A');
-    font(c, 600, 45); c.fillStyle = '#55524C'; c.textAlign = 'right'; c.fillText(head, W - 72, 328); c.textAlign = 'left';
+    ground(c, W, H, dark, W / 2, 0, H * 0.6 / 0.7);
+    wordmarkOn(c, dark ? 'd' : 'l', 72, 270, 78, ink);
+    font(c, 600, 45); c.fillStyle = muted; c.textAlign = 'right'; c.fillText(head, W - 72, 328); c.textAlign = 'left';
     const cx = 540, cy = 846, r = 444;
-    record(c, cx, cy, r, true);
+    record(c, cx, cy, r, !dark);
     const lr = r * 0.72, k = (2 * lr) / 220;
-    c.beginPath(); c.arc(cx, cy, lr, 0, 2 * Math.PI); c.fillStyle = '#a3263f'; c.fill();
+    c.beginPath(); c.arc(cx, cy, lr, 0, 2 * Math.PI); c.fillStyle = label; c.fill();
     c.save(); c.translate(cx - 110 * k, cy - 110 * k); c.scale(k, k);
     c.fillStyle = '#f6e3e7'; c.strokeStyle = 'rgba(246,227,231,.5)'; c.lineWidth = 0.8;
     c.beginPath(); c.arc(110, 110, 104, 0, 2 * Math.PI); c.stroke();
@@ -133,55 +156,59 @@ export async function drawLabel(canvas, m, S = EN, num = (n) => n.toLocaleString
     font(c, 700, 23); c.fillText(year || 'hopback', 110, 80);
     font(c, 700, 7.5); spaced(c, S.label_side, 40, 106, 1.2); font(c, 700, 16); c.fillText('A', 40, 123);
     if (speed) { font(c, 700, 7.5); spaced(c, speed, 180, 106, 1.2); font(c, 500, 7.5); spaced(c, S.label_rpm, 180, 118, 1.2); }
+    // The tracklist inside the label's safe circle, clear of the rim's print and the hole (trackLines).
     c.textAlign = 'left';
-    names.forEach((name, i) => {
-      const y = 132 + i * 13;
-      font(c, 700, 10.6); c.fillText(String(i + 1), 70, y);
-      font(c, 500, 10.6); c.fillText(fit(c, name, 92 - Math.max(0, i - 2) * 8), 79, y);
-    });
+    const width = (text, size) => {
+      const sp = text.indexOf(' ');
+      font(c, 700, size); const a = c.measureText(text.slice(0, sp)).width;
+      font(c, 500, size); return a + c.measureText(text.slice(sp)).width;
+    };
+    for (const t of trackLines(names, 110, width)) {
+      const sp = t.text.indexOf(' '), x = 110 - width(t.text, t.size) / 2, y = 110 + t.y;
+      font(c, 700, t.size); c.fillText(t.text.slice(0, sp), x, y);
+      const nw = c.measureText(t.text.slice(0, sp)).width;
+      font(c, 500, t.size); c.fillText(t.text.slice(sp), x + nw, y);
+    }
     c.restore();
-    c.beginPath(); c.arc(cx, cy, 10.5, 0, 2 * Math.PI); c.fillStyle = '#F3EFE7'; c.fill(); c.lineWidth = 4.5; c.strokeStyle = '#7d1c30'; c.stroke();
+    hole(cx, cy);
     c.textAlign = 'center';
     let y = 1376;
-    if (lines[0]) { font(c, 600, 46.5); c.fillStyle = '#17161A'; c.fillText(fit(c, lines[0], W - 144), W / 2, y); y += 54; }
-    if (lines[1]) { c.font = '400 40.5px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; c.fillStyle = '#55524C'; c.fillText(fit(c, lines[1], W - 144), W / 2, y); y += 50; }
-    font(c, 600, 39); c.fillStyle = '#17161A';
+    if (lines[0]) { font(c, 600, 46.5); c.fillStyle = ink; c.fillText(fit(c, lines[0], W - 144), W / 2, y); y += 54; }
+    if (lines[1]) { c.font = '400 40.5px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; c.fillStyle = muted; c.fillText(fit(c, lines[1], W - 144), W / 2, y); y += 50; }
+    font(c, 600, 39); c.fillStyle = ink;
     const site = 'trackhop.org', sw = c.measureText(site).width, iw = 66, total = iw + 24 + sw;
     if (icon) c.drawImage(icon, W / 2 - total / 2, y - 18, iw, iw);
     c.textAlign = 'left'; c.fillText(site, W / 2 - total / 2 + iw + 24, y + 28);
     return;
   }
-  // 1:1, the dark pressing.
-  const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#151517'); bg.addColorStop(1, '#09090A');
-  c.fillStyle = bg; c.fillRect(0, 0, W, H);
-  const glow = c.createRadialGradient(216, 324, 0, 216, 324, 760); glow.addColorStop(0, '#1d1b1c'); glow.addColorStop(1, 'rgba(29,27,28,0)');
-  c.fillStyle = glow; c.fillRect(0, 0, W, H);
-  wordmarkOn(c, 'd', 66, 60, 60, '#F5F2EC');
-  font(c, 600, 39); c.fillStyle = 'rgba(245,242,236,.78)'; c.textAlign = 'right'; c.fillText(head, W - 66, 108); c.textAlign = 'left';
+  // 1:1: the record on the left, the top five beside it.
+  ground(c, W, H, dark, 216, 324, 760 / 0.7);
+  wordmarkOn(c, dark ? 'd' : 'l', 66, 60, 60, ink);
+  font(c, 600, 39); c.fillStyle = muted; c.textAlign = 'right'; c.fillText(head, W - 66, 108); c.textAlign = 'left';
   const cx = 342, cy = 504, r = 294;
-  record(c, cx, cy, r, false);
+  record(c, cx, cy, r, !dark);
   const lr = r * 0.52, k = (2 * lr) / 100;
-  c.beginPath(); c.arc(cx, cy, lr, 0, 2 * Math.PI); c.fillStyle = '#a3263f'; c.fill();
+  c.beginPath(); c.arc(cx, cy, lr, 0, 2 * Math.PI); c.fillStyle = label; c.fill();
   c.save(); c.translate(cx - 50 * k, cy - 50 * k); c.scale(k, k); c.fillStyle = '#f6e3e7';
   font(c, 700, 8.6); arcText(c, S.label_records, 50, 50, 37, true, 1.4);
   c.textAlign = 'center'; font(c, 700, 15); c.fillText(year || 'hopback', 50, 72);
   font(c, 600, 7.2); spaced(c, S.label_side + ' A' + (speed ? ' · ' + speed : ''), 50, 84, 1.2);
   c.restore();
-  c.beginPath(); c.arc(cx, cy, 10.5, 0, 2 * Math.PI); c.fillStyle = '#0a0a0b'; c.fill(); c.lineWidth = 4.5; c.strokeStyle = 'rgba(255,255,255,.35)'; c.stroke();
+  hole(cx, cy);
   c.textAlign = 'left';
   names.forEach((name, i) => {
     const y = 252 + i * 72, x = 678, w = W - 54 - x;
-    font(c, 600, 40.5); c.fillStyle = '#E9C27A'; c.fillText(String(i + 1), x, y + 48);
-    font(c, 500, 40.5); c.fillStyle = '#F5F2EC'; c.fillText(fit(c, name, w - 44), x + 44, y + 48);
-    if (i < names.length - 1) { c.fillStyle = 'rgba(245,242,236,.1)'; c.fillRect(x, y + 71, w, 3); }
+    font(c, 600, 40.5); c.fillStyle = dark ? '#E9C27A' : label; c.fillText(String(i + 1), x, y + 48);
+    font(c, 500, 40.5); c.fillStyle = ink; c.fillText(fit(c, name, w - 44), x + 44, y + 48);
+    if (i < names.length - 1) { c.fillStyle = dark ? 'rgba(245,242,236,.1)' : 'rgba(23,22,26,.1)'; c.fillRect(x, y + 71, w, 3); }
   });
-  font(c, 600, 40.5); c.fillStyle = '#F5F2EC';
+  font(c, 600, 40.5); c.fillStyle = ink;
   if (lines[0]) c.fillText(fit(c, lines[0], W - 132 - 120), 66, H - 120);
-  c.font = '400 36px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; c.fillStyle = 'rgba(245,242,236,.78)';
+  c.font = '400 36px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; c.fillStyle = muted;
   const second = [lines[1], m.source && m.source.name].filter(Boolean).join(' · ');
   if (second) c.fillText(fit(c, second, W - 132 - 120), 66, H - 66);
   if (icon) c.drawImage(icon, W - 66 - 90, H - 60 - 90, 90, 90);
-  font(c, 600, 30); c.fillStyle = 'rgba(245,242,236,.78)'; c.textAlign = 'right'; c.fillText('trackhop.org', W - 66, H - 60 - 90 - 24); c.textAlign = 'left';
+  font(c, 600, 30); c.fillStyle = muted; c.textAlign = 'right'; c.fillText('trackhop.org', W - 66, H - 60 - 90 - 24); c.textAlign = 'left';
 }
 
 // ---------------------------------------------------------------- a card as a PNG
@@ -252,7 +279,9 @@ function canShareFiles() {
 // ---------------------------------------------------------------- the story
 
 /** Puts the story of [m] in [box] (its content is replaced). Returns { go(i), mode(name), index() }. */
-export function mount(box, m, options = {}) {
+export function mount(box, model, options = {}) {
+  // Video titles and channel names made plain once, for the cards, the label and both saved cuts alike.
+  const m = tidy(model);
   const S = { ...EN, ...(options.strings || {}), units: { ...EN.units, ...((options.strings || {}).units || {}) } };
   const num = options.num || ((n) => new Intl.NumberFormat(options.lang || 'en').format(n));
   const motion = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -261,8 +290,14 @@ export function mount(box, m, options = {}) {
   const n = list.length;
   const sharing = canShareFiles();
   const btn = (act, label, icon, main) => '<button type="button" class="hb-btn' + (main ? ' hb-main' : '') + '" data-act="' + act + '">' + ICONS[icon] + '<span>' + escAttr(label) + '</span></button>';
+  // The label's look, kept in this browser (as the app keeps it in its settings): light or dark, and its colour.
+  const LOOK_KEY = 'trackhop.hopback.label';
+  let lk = look();
+  try { lk = look(JSON.parse(localStorage.getItem(LOOK_KEY) || 'null')); } catch (e) { /* none kept, or no storage */ }
+  const lookControls = '<span class="hb-look"><button type="button" class="hb-theme"></button><span class="hb-inks" role="radiogroup" aria-label="' + escAttr(S.label_inks) + '">' +
+    INKS.map(([key, hex], i) => '<button type="button" class="hb-ink" role="radio" data-ink="' + key + '" style="--ink:' + hex + '" aria-label="' + escAttr(say(S.label_ink, { i: i + 1, n: INKS.length })) + '"></button>').join('') + '</span></span>';
   const acts = (kind) => kind === 'label'
-    ? btn('save-story', S.save_story, 'save', true) + btn('save-square', S.save_square, 'save') + (sharing ? btn('share-label', S.share, 'share') : '')
+    ? lookControls + btn('save-story', S.save_story, 'save', true) + btn('save-square', S.save_square, 'save') + (sharing ? btn('share-label', S.share, 'share') : '')
     : btn('save', S.save, 'save') + (sharing ? btn('share', S.share, 'share') : '');
   const slots = list.map((card, i) => '<figure class="hb-slot" data-i="' + i + '"><div class="hb-frame">' + card.html + '</div><figcaption class="hb-slot-acts">' + acts(card.kind) + '</figcaption></figure>').join('');
   const square = '<figure class="hb-slot hb-extra"><div class="hb-frame hb-square"><canvas class="hb-label-sq" width="1080" height="1080" role="img" aria-label="' + escAttr(say(S.label_alt, { text: labelLines(m, S, num).join('. ') })) + '"></canvas></div>' +
@@ -289,13 +324,40 @@ export function mount(box, m, options = {}) {
   // The labels, once the font is in.
   const labels = () => {
     const draw = () => {
-      for (const cv of root.querySelectorAll('canvas.hb-label')) drawLabel(cv, m, S, num, false);
-      drawLabel(root.querySelector('canvas.hb-label-sq'), m, S, num, true);
+      for (const cv of root.querySelectorAll('canvas.hb-label')) drawLabel(cv, m, S, num, false, lk);
+      drawLabel(root.querySelector('canvas.hb-label-sq'), m, S, num, true, lk);
     };
     draw();
     if (document.fonts && document.fonts.load) document.fonts.load('700 40px "Hopback Outfit"').then(draw, () => {});
   };
   labels();
+
+  // The look's controls say what is chosen; a change is drawn at once, and kept.
+  function showLook() {
+    root.classList.toggle('label-dark', lk.dark);
+    for (const sec of root.querySelectorAll('.hb-c-label')) sec.classList.toggle('hb-dark', lk.dark);
+    for (const t of root.querySelectorAll('.hb-theme')) { t.innerHTML = lk.dark ? ICONS.sun : ICONS.moon; t.setAttribute('aria-label', lk.dark ? S.label_light : S.label_dark); }
+    for (const b of root.querySelectorAll('.hb-ink')) { const on = b.dataset.ink === lk.ink; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }
+  }
+  function setLook(v) {
+    lk = look(v);
+    try { localStorage.setItem(LOOK_KEY, JSON.stringify(lk)); } catch (e) { /* kept for this page only */ }
+    showLook(); labels();
+  }
+  showLook();
+  root.addEventListener('click', (e) => {
+    if (e.target.closest('.hb-theme')) return setLook({ ...lk, dark: !lk.dark });
+    const ink = e.target.closest('.hb-ink');
+    if (ink) setLook({ ...lk, ink: ink.dataset.ink });
+  });
+  root.addEventListener('keydown', (e) => {
+    const ink = e.target.closest && e.target.closest('.hb-ink');
+    if (!ink || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault(); e.stopPropagation();
+    const all = [...ink.parentNode.querySelectorAll('.hb-ink')], k = all.indexOf(ink) + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1);
+    const next = all[(k + all.length) % all.length];
+    setLook({ ...lk, ink: next.dataset.ink }); next.focus();
+  });
 
   function scale() {
     const wide = Math.max(240, root.clientWidth || box.clientWidth || 360);
@@ -380,7 +442,7 @@ export function mount(box, m, options = {}) {
     if (act === 'save-square') { await labelsReady(); return { blob: await canvasBlob(root.querySelector('canvas.hb-label-sq')), name: say(S.file, { year: yearName, card: 'label-square' }) }; }
     return { blob: await cardPng(slot.querySelector('.hb-c')), name: say(S.file, { year: yearName, card: kind }) };
   }
-  const labelsReady = () => (document.fonts && document.fonts.ready ? document.fonts.ready.then(() => Promise.all([...root.querySelectorAll('canvas.hb-label')].map((cv) => drawLabel(cv, m, S, num, false)).concat(drawLabel(root.querySelector('canvas.hb-label-sq'), m, S, num, true)))) : Promise.resolve());
+  const labelsReady = () => (document.fonts && document.fonts.ready ? document.fonts.ready.then(() => Promise.all([...root.querySelectorAll('canvas.hb-label')].map((cv) => drawLabel(cv, m, S, num, false, lk)).concat(drawLabel(root.querySelector('canvas.hb-label-sq'), m, S, num, true, lk)))) : Promise.resolve());
   const shareFile = (blob, name) => navigator.share({ files: [new File([blob], name, { type: 'image/png' })], title: 'Hopback' });
   /**
    * The picture made, on a sheet over the page: pressed and held, it goes to Photos on an iPhone; Share and Download

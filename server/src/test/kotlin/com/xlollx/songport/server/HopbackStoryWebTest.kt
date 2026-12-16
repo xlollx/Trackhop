@@ -7,6 +7,7 @@ import com.xlollx.songport.providers.LastFmProvider
 import com.xlollx.songport.sync.HopbackDeck
 import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.Wrapped
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.double
@@ -242,5 +243,25 @@ class HopbackStoryWebTest {
         for (i in 0 until 50) { html = page(task); if (html.contains("hb-open")) break; Thread.sleep(100) }
         val id = env.store.data.wrapped.first().id
         assertTrue(html, html.contains("""id="hb-open" href="/tools/hopback/$id""""))
+    }
+
+    @Test
+    fun theModelTellsOnlyRealCountsAndPlainTitles() {
+        // A ranking (Spotify's top 50): its length is no count of different songs or artists.
+        val ranking = Wrapped.Saved(
+            id = "r", madeAt = 1, year = 2026, trackCount = 50, artistCount = 50, period = "year", countsExact = false,
+            topArtists = listOf(Wrapped.Artist("Band A", 0)),
+            topTracks = listOf(Wrapped.Song("Band A - \"Hit\" (Official Video)", "Band A - Topic")),
+        )
+        val m = HopbackStory.model(ranking, "Year Rewind")
+        assertEquals(0, m["songs"]!!.jsonPrimitive.int)
+        assertEquals(0, m["artists"]!!.jsonPrimitive.int)
+        val song = m["topSongs"]!!.jsonArray[0].jsonObject
+        assertEquals("Hit", song["title"]!!.jsonPrimitive.content)
+        assertEquals("Band A", song["artist"]!!.jsonPrimitive.content)
+        // Counted by the service: said as they are.
+        val counted = HopbackStory.model(ranking.copy(countsExact = true, trackCount = 1906, artistCount = 538), "Year Rewind")
+        assertEquals(1906, counted["songs"]!!.jsonPrimitive.int)
+        assertEquals(538, counted["artists"]!!.jsonPrimitive.int)
     }
 }

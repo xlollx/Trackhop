@@ -728,10 +728,17 @@ private fun PageDots(state: LazyListState, total: Int) {
     val pages by remember(state, total) {
         derivedStateOf {
             val info = state.layoutInfo
-            val whole = info.visibleItemsInfo.count { it.offset >= 0 && it.offset + it.size <= info.viewportEndOffset - info.afterContentPadding }.coerceAtLeast(1)
-            val n = ((total + whole - 1) / whole).coerceAtMost(8)
-            val at = if (!state.canScrollForward) n - 1 else (state.firstVisibleItemIndex / whole).coerceIn(0, (n - 1).coerceAtLeast(0))
-            n to at
+            val first = info.visibleItemsInfo.firstOrNull()
+            // Every tile is as wide as the others: the row's length and the viewport give the pages, and how far it
+            // has scrolled (a continuous count of pixels) which one is on show. Nothing here depends on which tiles
+            // happen to be wholly in view, which changes at every step of a swipe.
+            if (first == null) 1 to 0
+            else recentDots(
+                total = total, tile = first.size.toFloat(), gap = info.mainAxisItemSpacing.toFloat(),
+                viewport = (info.viewportEndOffset - info.viewportStartOffset).toFloat(),
+                padding = (info.beforeContentPadding + info.afterContentPadding).toFloat(),
+                scrolled = state.firstVisibleItemIndex * (first.size + info.mainAxisItemSpacing).toFloat() + state.firstVisibleItemScrollOffset,
+            )
         }
     }
     val (n, at) = pages
@@ -743,6 +750,23 @@ private fun PageDots(state: LazyListState, total: Int) {
             )
         }
     }
+}
+
+/**
+ * The dots under a row of [total] tiles [tile] wide, [gap] apart, seen through a [viewport] (with [padding] at its two
+ * ends together), scrolled by [scrolled] pixels: how many (a page is the whole tiles that fit; at most [max]) and which
+ * one is lit (the share of the scroll done, rounded: the first at the start, the last at the end). Steady while a
+ * swipe goes: it only moves forward as the row does.
+ */
+internal fun recentDots(total: Int, tile: Float, gap: Float, viewport: Float, padding: Float, scrolled: Float, max: Int = 8): Pair<Int, Int> {
+    if (total <= 0 || tile <= 0f) return 1 to 0
+    val perPage = ((viewport - padding + gap) / (tile + gap)).toInt().coerceAtLeast(1)
+    val n = ((total + perPage - 1) / perPage).coerceIn(1, max)
+    val length = total * tile + (total - 1) * gap + padding
+    val range = (length - viewport).coerceAtLeast(0f)
+    if (n == 1 || range <= 0f) return 1 to 0
+    val f = (scrolled / range).coerceIn(0f, 1f)
+    return n to kotlin.math.round(f * (n - 1)).toInt()
 }
 
 /** An account at hand: its logo with the colour the user gave it, the service, and which account. */

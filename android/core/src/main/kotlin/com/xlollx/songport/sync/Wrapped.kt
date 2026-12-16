@@ -128,6 +128,11 @@ object Wrapped {
          * Hopback made before it was kept.
          */
         val playsExact: Boolean = false,
+        /**
+         * [trackCount] and [artistCount] are every different song and artist of the period ([Listening.Report.countsExact]),
+         * not the length of a capped ranking. Null in a Hopback made before it was kept ([HopbackDeck.countsReal] then guesses).
+         */
+        val countsExact: Boolean? = null,
     ) {
         val topArtist: String? get() = topArtists.firstOrNull()?.name
         val listening: Boolean get() = period.isNotEmpty()
@@ -248,7 +253,7 @@ object Wrapped {
             oldest = dated.minByOrNull { it.track.year }?.let(::song),
             services = listOf(source),
             covers = covers(plays.map { it.cover }),
-            period = period.key, plays = r.totalPlays, playsExact = r.playsExact && r.totalPlays > 0,
+            period = period.key, plays = r.totalPlays, playsExact = r.playsExact && r.totalPlays > 0, countsExact = r.countsExact,
             topTracks = plays.take(TOP_TRACKS).map(::song),
             discovery = Listening.discovery(r),
             discoveries = Listening.discoveries(r),

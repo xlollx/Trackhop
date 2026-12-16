@@ -641,21 +641,21 @@ it:
           heavy_rank: "Al primo posto della tua classifica di {service}."
           heavy_no1: N. 1
           heavy_song: Il suo brano che hai ascoltato di più
+          heavy_top_song: Il brano che hai messo più spesso
           songs_t: Brani più ascoltati
-          songs_sub: Quelli che hai rimesso più spesso.
+          songs_sub: Quelli che hai messo più spesso.
           artists_t: Artisti più ascoltati
-          artists_sub: Quelli che hai rimesso più spesso.
+          artists_sub: Quelli che hai ascoltato di più.
           present_t: Artisti più presenti
           present_sub: Contati per brani nelle tue playlist e tra i brani che ti piacciono, non per ascolti.
-          counter_t: Il contatore
-          counter_sub: Il tuo Hopback sul contatore del nastro.
+          counter_t: Quanta musica
+          counter_sub: Brani e artisti diversi che hai ascoltato in questo periodo.
+          counter_sub_lib: Brani e artisti diversi nelle tue playlist e tra i brani che ti piacciono.
           c_plays: ascolti
           c_songs: brani
           c_artists: artisti
           c_minutes: minuti
           c_hours: ore
-          c_songs_small: ascoltati almeno una volta
-          c_songs_lib: nelle tue playlist e tra i brani che ti piacciono
           c_minutes_small: di ascolto
           c_hours_small: di musica salvata
           day_plays: ["Circa <b>1 ascolto al giorno</b>.", "Circa <b>{n} ascolti al giorno</b>."]
@@ -671,21 +671,28 @@ it:
           speed_born: "Ascolti come chi è nato nel {year}."
           speed_decade: "Il {p} dei tuoi brani viene da lì."
           speed_no_age: I tuoi servizi non dicono quando sono usciti i brani, quindi stavolta niente età musicale.
-          speed_rule: "<b>78</b> fino a 25 · <b>45</b> da 26 a 40 · <b>33⅓</b> da 41: più le orecchie sono mature, più il disco gira lento e suona a lungo."
+          speed_78: "Musica giovane: il tuo disco gira a tutta velocità."
+          speed_45: "Il passo dei singoli: né troppo veloce né troppo lento."
+          speed_33: "Il passo degli album: gira piano e suona a lungo."
           side_a: Lato A
           side_a_sub: Quelli che hai fatto girare di più.
+          side_a_lib: Quelli più presenti nelle tue playlist.
           side_b: Lato B
           side_b_sub: Le novità di questa volta.
           side_b_lib: Il più recente e il più vecchio.
-          side_b_played: Il pezzo più antico che hai ascoltato.
+          side_b_played: Il brano uscito da più tempo tra quelli che hai ascoltato.
           discovery: scoperta
-          newest: ultimo aggiunto
-          oldest: "il più vecchio · {year}"
+          added_last: aggiunto per ultimo
+          released: "uscito nel {year}"
           label_records: TRACKHOP RECORDS
           label_side: LATO
           label_rpm: GIRI
           label_age: "Età musicale {age}"
           label_decade: "soprattutto anni {d}"
+          label_dark: Sfondo scuro
+          label_light: Sfondo chiaro
+          label_ink: "Colore dell'etichetta {i} di {n}"
+          label_inks: Colore dell'etichetta
           units:
             plays: ["ascolto", "ascolti"]
             songs: ["brano", "brani"]
