@@ -87,6 +87,7 @@ one6_title: "Shazam, radio, tangga lagu"
 one6: "Hasil Shazam Anda, lagu yang diputar stasiun radio, lagu di TikTok, atau 100 lagu teratas di suatu negara, langsung masuk ke playlist."
 one6_href: "/guide/shazam"
 one_more: "Cara kerjanya"
+demo_label: "Trackhop beraksi: sinkronisasi di ponsel, peninjauan lagu yang tidak ditemukan, semua layanan dalam satu daftar, dan halaman web di Desktop dan Docker"
 shots_alt: Sinkronisasi beserta jumlahnya, sinkronisasi baru, tab Discover, lagu yang dibagikan yang masuk ke playlist, tingkat kecocokan dua playlist, lagu yang tidak dapat diputar dan penggantinya
 works_title: Berfungsi dengan
 works_intro: "Layanan bertanda pratinjau berfungsi dan mengikuti API terdokumentasi masing-masing layanan, tetapi penggunaan di dunia nyata masih lebih sedikit: laporan sangat kami hargai."

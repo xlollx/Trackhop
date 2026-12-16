@@ -85,6 +85,7 @@ one6_title: "Shazam、电台、排行榜"
 one6: "你的 Shazam 记录、电台播放的歌、TikTok 里的歌，或某个国家的 Top 100，直接进歌单。"
 one6_href: "/guide/shazam"
 one_more: "了解用法"
+demo_label: "Trackhop 实际演示:手机上的同步、未匹配歌曲的检查、所有服务汇于一个列表,以及 Desktop 和 Docker 的网页"
 shots_alt: 带数据的同步列表、新建同步、把分享的歌曲加入歌单、两个歌单的契合度、歌单海报、无法播放的歌曲及其替代
 works_title: 支持的服务
 works_intro: "标有预览版的服务可以正常使用，并遵循各服务公开的 API，但实际使用还不多：欢迎反馈。"
