@@ -678,7 +678,7 @@ fun SettingsScreen(
                 // Installed by F-Droid, Obtainium…: that app tells about updates, so no arrow; said here.
                 val updater = remember { com.xlollx.songport.update.AppUpdates.updatedBy(ctx) }
                 PrefSwitch(
-                    Icons.Filled.Upgrade, stringResource(R.string.settings_update_check),
+                    Icons.Filled.Schedule, stringResource(R.string.settings_update_check),
                     if (updater != null) stringResource(R.string.settings_update_check_elsewhere, updater) else stringResource(R.string.settings_update_check_summary),
                     updates && updater == null, enabled = updater == null,
                 ) { v ->
