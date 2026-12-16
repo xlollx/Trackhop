@@ -129,7 +129,10 @@ class ListeningTest {
 
     @Test fun mapsPeriodsPerSource() {
         assertEquals(listOf("1month", "6month", "12month"), listOf(Period.MONTH, Period.HALF_YEAR, Period.YEAR).map { Listening.lastFmPeriod(it) })
-        assertEquals(listOf("month", "half_yearly", "year"), listOf(Period.MONTH, Period.HALF_YEAR, Period.YEAR).map { Listening.listenBrainzRange(it) })
+        // ListenBrainz's "year" is the previous calendar year: the 12 months are this year's (this_year).
+        assertEquals(listOf("month", "half_yearly", "this_year"), listOf(Period.MONTH, Period.HALF_YEAR, Period.YEAR).map { Listening.listenBrainzRange(it) })
+        assertNull(Listening.listenBrainzRange(Period.RECENT))
+        assertNull(Listening.listenBrainzRange(Period.ALL))
         assertEquals(listOf("short_term", "medium_term", "long_term"), listOf(Period.MONTH, Period.HALF_YEAR, Period.YEAR).map { Listening.spotifyRange(it) })
         assertNull(Listening.lastFmPeriod(Period.RECENT))
         // A period the source cannot tell gives way to the one it can.
@@ -300,5 +303,12 @@ class ListeningTest {
         assertNull(Listening.spotifyRange(Period.ALL))
         assertNull(Listening.lastFmPeriod(Period.ALL))
         assertEquals(Period.ALL, Period.of("all"))
+    }
+
+    /** The Wrapped offers every source but Spotify's (its Developer Policy, III.13): Spotify users import their data download. */
+    @Test fun theWrappedOffersNoSpotifySource() {
+        assertFalse(Source.SPOTIFY.inWrapped)
+        assertFalse(Source.SPOTIFY_WEB.inWrapped)
+        assertEquals(Source.entries - Source.SPOTIFY - Source.SPOTIFY_WEB, Source.entries.filter { it.inWrapped })
     }
 }

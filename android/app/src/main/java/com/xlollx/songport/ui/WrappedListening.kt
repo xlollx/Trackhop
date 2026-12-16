@@ -75,26 +75,39 @@ internal fun listeningSources(ctx: Context): List<Pair<Listening.Source, MusicPr
     if (!com.xlollx.songport.Features.v2) return emptyList()
     val connected = Connections.connected(ctx.env, Providers.connectors().filter { it.requiresAuth })
     return Listening.Source.entries.mapNotNull { s ->
-        connected.firstOrNull { p ->
-            p.serviceId == s.serviceId && when (s) {
-                Listening.Source.LASTFM -> p is LastFmProvider
-                Listening.Source.LISTENBRAINZ -> p is ListenBrainzProvider
-                Listening.Source.SPOTIFY -> p is SpotifyProvider
-                // The web player's top songs: only where the connectors are the full ones (GitHub, F-Droid).
-                Listening.Source.SPOTIFY_WEB -> p is SpotifyBridgeProvider && BridgePlugin.full
-                Listening.Source.DEEZER -> p is DeezerProvider
-                // The top artists of TIDAL's "My activity", asked with the Open API sign-in's token.
-                Listening.Source.TIDAL -> p is TidalProvider
-                // A personal server's own play counts.
-                Listening.Source.SUBSONIC, Listening.Source.JELLYFIN, Listening.Source.EMBY,
-                Listening.Source.PLEX, Listening.Source.LYRION -> p is PlayCounts
-                // The recent plays: only where the connector reads them (the full build's).
-                Listening.Source.YTM -> p.supportsRecent
-                // The official Apple Music sign-in: its recent plays and Replay.
-                Listening.Source.APPLE -> p is AppleMusicProvider && p.supportsRecent
-            }
-        }?.let { s to it }
+        connected.firstOrNull { p -> p.serviceId == s.serviceId && listeningOffered(s, p) }?.let { s to it }
     }
+}
+
+/**
+ * Whether [p] reads [s] in this build. [builtIn]: the connectors are inside the app (the GitHub and
+ * F-Droid build); [full]: they are, or an installed Bridge plugin has all of them. The store builds
+ * (Google Play, AppGallery) use official APIs only: a source read through an undocumented route
+ * from inside the app is the GitHub and F-Droid build's alone.
+ */
+internal fun listeningOffered(
+    s: Listening.Source, p: MusicProvider,
+    builtIn: Boolean = BridgePlugin.builtIn, full: Boolean = BridgePlugin.full,
+): Boolean = when (s) {
+    Listening.Source.LASTFM -> p is LastFmProvider
+    Listening.Source.LISTENBRAINZ -> p is ListenBrainzProvider
+    Listening.Source.SPOTIFY -> p is SpotifyProvider
+    // The web player's top songs: only where the connectors are the full ones (built in, or the Bridge
+    // plugin's, which makes the web call itself, outside this app).
+    Listening.Source.SPOTIFY_WEB -> p is SpotifyBridgeProvider && full
+    Listening.Source.DEEZER -> p is DeezerProvider
+    // The top artists of TIDAL's "My activity", asked with the Open API sign-in's token from this app,
+    // on api.tidal.com/v2/my-activity: not in TIDAL's documented API, so only where the connectors are
+    // built in (GitHub, F-Droid). Not on [full]: a store build with the Bridge plugin would still make
+    // the call itself.
+    Listening.Source.TIDAL -> p is TidalProvider && builtIn
+    // A personal server's own play counts.
+    Listening.Source.SUBSONIC, Listening.Source.JELLYFIN, Listening.Source.EMBY,
+    Listening.Source.PLEX, Listening.Source.LYRION -> p is PlayCounts
+    // The recent plays: only where the connector reads them (the full build's).
+    Listening.Source.YTM -> p.supportsRecent
+    // The official Apple Music sign-in: its recent plays and Replay.
+    Listening.Source.APPLE -> p is AppleMusicProvider && p.supportsRecent
 }
 
 /**
@@ -128,9 +141,15 @@ internal suspend fun readListening(ctx: Context, s: Listening.Source, p: MusicPr
 private fun spotifyWeb(ctx: Context): SpotifyBridgeProvider? =
     if (!BridgePlugin.full) null else Providers.connectors().firstOrNull { it is SpotifyBridgeProvider && it.isConnected(ctx) } as SpotifyBridgeProvider?
 
-/** The choices on the Wrapped page: one Spotify, the official one standing for both when both are connected. */
+/**
+ * The choices on the Wrapped page: every listening source but Spotify's ([Listening.Source.inWrapped]:
+ * Spotify's rules forbid statistics made from its data), whose users import their data download instead.
+ */
 internal fun wrappedChoices(all: List<Pair<Listening.Source, MusicProvider>>): List<Pair<Listening.Source, MusicProvider>> =
-    if (all.any { it.first == Listening.Source.SPOTIFY }) all.filterNot { it.first == Listening.Source.SPOTIFY_WEB } else all
+    all.filter { it.first.inWrapped }
+
+/** A Spotify sign-in among the listening sources, which the Wrapped does not offer: the page points to the data download. */
+internal fun spotifyLeftOut(all: List<Pair<Listening.Source, MusicProvider>>): Boolean = all.any { !it.first.inWrapped }
 
 internal fun periodLabel(ctx: Context, p: Listening.Period): String = ctx.getString(when (p) {
     Listening.Period.MONTH -> R.string.discover_wrapped_period_month
@@ -241,6 +260,23 @@ private fun SongCover(s: Wrapped.Song, side: Int) {
         b.asImageBitmap(), null, contentScale = ContentScale.Crop,
         modifier = Modifier.size(side.dp).clip(RoundedCornerShape(8.dp)),
     )
+}
+
+/**
+ * Spotify is connected but not offered for the Wrapped (its rules forbid statistics made from its
+ * data): said plainly, with a button to Lifetime stats, where the user's own Spotify data download
+ * (Extended streaming history) is read on the phone.
+ */
+@Composable
+internal fun SpotifyExportNote(onOpen: () -> Unit) {
+    androidx.compose.material3.Surface(Modifier.fillMaxWidth(), shape = ToolCardShape, color = MaterialTheme.colorScheme.secondaryContainer) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.discover_wrapped_spotify_export), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            androidx.compose.material3.FilledTonalButton(onClick = onOpen, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.discover_wrapped_spotify_export_button))
+            }
+        }
+    }
 }
 
 /**

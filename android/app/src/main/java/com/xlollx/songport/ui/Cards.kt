@@ -110,8 +110,9 @@ object Cards {
     suspend fun bitmap(url: String, side: Int = 512): Bitmap? = withContext(Dispatchers.IO) {
         synchronized(coverCache) { if (coverCache.containsKey(url)) return@withContext coverCache[url] }
         val bmp = runCatching {
-            // A picture on the user's own server goes signed (CoverAuth), every other as it is.
-            Http.client.newCall(com.xlollx.songport.net.CoverAuth.request(url)).execute().use { r ->
+            // A picture on the user's own server goes signed (CoverAuth), every other as it is; a redirect
+            // to another address goes without the signature (Http.open).
+            Http.open(com.xlollx.songport.net.CoverAuth.request(url)).use { r ->
                 if (!r.isSuccessful) return@use null
                 val bytes = r.body?.bytes() ?: return@use null
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }

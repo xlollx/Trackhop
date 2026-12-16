@@ -71,6 +71,15 @@ object Listening {
         /** It tells the artists played most and no song (TIDAL): the songs come from elsewhere. */
         val artistsOnly: Boolean get() = this == TIDAL
 
+        /**
+         * Offered for the Wrapped (the year in review), in the app and on the server: every source
+         * but Spotify's (the official API's top songs and artists, the web player's top content).
+         * Spotify's Developer Policy (III.13, from 7 January 2027) forbids deriving usage statistics
+         * from Spotify data: a Spotify user imports their own data download instead ([ListeningExport],
+         * Lifetime stats). The other readers of these sources (the poster) are not changed here.
+         */
+        val inWrapped: Boolean get() = this != SPOTIFY && this != SPOTIFY_WEB
+
         companion object {
             fun of(serviceId: String?): Source? = entries.firstOrNull { it.serviceId == serviceId }
         }
@@ -117,9 +126,17 @@ object Listening {
         Period.MONTH -> "1month"; Period.HALF_YEAR -> "6month"; Period.YEAR -> "12month"; Period.RECENT, Period.ALL -> null
     }
 
-    /** ListenBrainz's statistics ranges (/1/stats/user/…?range=). */
+    /**
+     * ListenBrainz's statistics ranges (/1/stats/user/…?range=). Its plain names are the previous
+     * calendar period, complete (`week`, `month`, `quarter`, `half_yearly`, `year`), the `this_`
+     * ones the current period so far (`this_week`, `this_month`, `this_year`); there is no rolling
+     * span. [Period.MONTH]: the previous month, as "Last month" says. [Period.HALF_YEAR]: the
+     * previous half year (January to June, or July to December), the only half-year range there is.
+     * [Period.YEAR]: this year so far (`this_year`), never `year`, which is the previous calendar
+     * year: a Wrapped made in December 2026 would show 2025.
+     */
     fun listenBrainzRange(p: Period): String? = when (p) {
-        Period.MONTH -> "month"; Period.HALF_YEAR -> "half_yearly"; Period.YEAR -> "year"; Period.RECENT, Period.ALL -> null
+        Period.MONTH -> "month"; Period.HALF_YEAR -> "half_yearly"; Period.YEAR -> "this_year"; Period.RECENT, Period.ALL -> null
     }
 
     /** Spotify's time ranges (/v1/me/top/…?time_range=): about four weeks, six months, a year. */
