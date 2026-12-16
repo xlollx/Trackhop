@@ -4480,4 +4480,82 @@
     <string name="albums1001_name_invalid">プロジェクト名でも、1001 Albums Generatorのページへのリンクでもありません。</string>
     <string name="albums1001_not_found">1001 Albums Generatorに%1$sというプロジェクトはありません。</string>
     <string name="albums1001_so_far">これまでのアルバム</string>
+    <!-- Hopback story cards (ui/hopback) -->
+    <string name="hopback_card_play">Hopbackを再生</string>
+    <string name="hopback_card_close">閉じる</string>
+    <string name="hopback_card_share">共有</string>
+    <string name="hopback_card_share_square">正方形</string>
+    <string name="hopback_card_progress">カード %1$d / %2$d</string>
+    <string name="hopback_card_rewind_lead_listening">%1$sでの再生を、レコードにプレスしました。タップで1面ずつ進みます。</string>
+    <string name="hopback_card_rewind_lead_library">%1$sのプレイリストとお気に入りの曲を、レコードにプレスしました。タップで1面ずつ進みます。</string>
+    <string name="hopback_card_rewind_lead_playlists">あなたのプレイリストを、レコードにプレスしました。タップで1面ずつ進みます。</string>
+    <string name="hopback_card_rewind_next">タップして針を落とす</string>
+    <string name="hopback_card_needle_eyebrow">答え合わせの前に</string>
+    <string name="hopback_card_needle_title">針を落とそう</string>
+    <string name="hopback_card_needle_sub_listening">いちばん聴いたのは誰? レコードを1枚選んで、自分の耳を試してみよう。</string>
+    <string name="hopback_card_needle_sub_library">ライブラリでいちばん多いのは誰? レコードを1枚選んで、自分を試してみよう。</string>
+    <string name="hopback_card_needle_hint">トップ3のアーティストをシャッフルしました。</string>
+    <string name="hopback_card_needle_right">正解: %1$sです。</string>
+    <string name="hopback_card_needle_wrong">惜しい: 正解は%1$sでした。</string>
+    <string name="hopback_card_needle_skip">当てずに進む</string>
+    <string name="hopback_card_rotation_eyebrow">ヘビーローテーション · あなたの1位</string>
+    <string name="hopback_card_no1">1位</string>
+    <string name="hopback_card_rotation_one_in">%1$s。再生したもののおよそ%2$s回に1回です。</string>
+    <string name="hopback_card_rotation_library">ライブラリに%1$s。</string>
+    <string name="hopback_card_rotation_ranked">%1$sのランキングで1位。</string>
+    <string name="hopback_card_rotation_song">いちばん聴いた曲</string>
+    <string name="hopback_card_top_songs_title">よく聴いた曲</string>
+    <string name="hopback_card_top_songs_sub">何度も戻ってきた曲。</string>
+    <string name="hopback_card_top_artists_present">多く入っているアーティスト</string>
+    <string name="hopback_card_top_artists_present_sub">再生回数ではなく、プレイリストとお気に入りの曲数で数えています。</string>
+    <string name="hopback_card_top_artists_played">よく聴いたアーティスト</string>
+    <string name="hopback_card_top_artists_played_sub">何度も戻ってきたアーティスト。</string>
+    <string name="hopback_card_counter_title">カウンター</string>
+    <string name="hopback_card_counter_sub">テープカウンターに刻んだあなたの数字。</string>
+    <string name="hopback_card_counter_songs_played">1回以上再生</string>
+    <string name="hopback_card_counter_songs_library">プレイリストとお気に入りの曲に</string>
+    <string name="hopback_card_counter_hours_note">保存した音楽</string>
+    <string name="hopback_card_counter_per_day">期間中、毎日およそ%1$sです。</string>
+    <string name="hopback_card_grooves_eyebrow">あなたの音楽の年代</string>
+    <string name="hopback_card_grooves_title">あなたの溝</string>
+    <string name="hopback_card_grooves_sub">年代ごとに1本のリング。外側から内側へ再生します。</string>
+    <string name="hopback_card_grooves_other">その他の年代の合計: %1$d%%</string>
+    <string name="hopback_card_speed_eyebrow">ターンテーブルが語る、あなたの音楽年齢</string>
+    <string name="hopback_card_speed_title">レコードの回転数</string>
+    <string name="hopback_card_speed_rpm">回転</string>
+    <string name="hopback_card_speed_age">音楽年齢 %1$d</string>
+    <string name="hopback_card_speed_born">%1$d年生まれの人のように聴いています。</string>
+    <string name="hopback_card_speed_rule">%1$dまでは78 · %2$d〜%3$dは45 · %4$dからは33⅓: 耳が大人になるほど、ゆっくり長く回ります。</string>
+    <string name="hopback_card_speed_decade">曲の%1$sがこの年代です。</string>
+    <string name="hopback_card_sides_a">A面</string>
+    <string name="hopback_card_sides_a_sub">回し続けたアーティスト。</string>
+    <string name="hopback_card_sides_b">B面</string>
+    <string name="hopback_card_sides_b_new">今回はじめて聴いたアーティスト。</string>
+    <string name="hopback_card_sides_b_ends">ライブラリの両端。</string>
+    <string name="hopback_card_sides_b_played">聴いた中でいちばん古い曲。</string>
+    <string name="hopback_card_sides_discovery">新発見</string>
+    <string name="hopback_card_label_side">Side</string>
+    <string name="hopback_card_label_decade">主に%1$s</string>
+    <string name="hopback_card_label_title">レーベル</string>
+    <plurals name="hopback_card_n_plays">
+        <item quantity="other">%1$s回再生</item>
+    </plurals>
+    <plurals name="hopback_card_n_songs">
+        <item quantity="other">%1$s曲</item>
+    </plurals>
+    <plurals name="hopback_card_n_artists">
+        <item quantity="other">%1$s組のアーティスト</item>
+    </plurals>
+    <plurals name="hopback_card_unit_plays">
+        <item quantity="other">回再生</item>
+    </plurals>
+    <plurals name="hopback_card_unit_songs">
+        <item quantity="other">曲</item>
+    </plurals>
+    <plurals name="hopback_card_unit_artists">
+        <item quantity="other">組のアーティスト</item>
+    </plurals>
+    <plurals name="hopback_card_unit_hours">
+        <item quantity="other">時間</item>
+    </plurals>
 </resources>

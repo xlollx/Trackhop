@@ -4480,4 +4480,82 @@
     <string name="albums1001_name_invalid">这不是项目名称，也不是 1001 Albums Generator 页面的链接。</string>
     <string name="albums1001_not_found">1001 Albums Generator 上没有名为 %1$s 的项目。</string>
     <string name="albums1001_so_far">目前为止的专辑</string>
+    <!-- Hopback story cards (ui/hopback) -->
+    <string name="hopback_card_play">播放你的 Hopback</string>
+    <string name="hopback_card_close">关闭</string>
+    <string name="hopback_card_share">分享</string>
+    <string name="hopback_card_share_square">方形</string>
+    <string name="hopback_card_progress">第 %1$d 张，共 %2$d 张</string>
+    <string name="hopback_card_rewind_lead_listening">你在 %1$s 上的播放，压成了唱片。轻点翻看，一次一面。</string>
+    <string name="hopback_card_rewind_lead_library">你在 %1$s 上的歌单和喜欢的歌曲，压成了唱片。轻点翻看，一次一面。</string>
+    <string name="hopback_card_rewind_lead_playlists">你的歌单，压成了唱片。轻点翻看，一次一面。</string>
+    <string name="hopback_card_rewind_next">轻点放下唱针</string>
+    <string name="hopback_card_needle_eyebrow">揭晓之前</string>
+    <string name="hopback_card_needle_title">放下唱针</string>
+    <string name="hopback_card_needle_sub_listening">你听得最多的是谁？选一张唱片，看看你的耳朵是否了解你。</string>
+    <string name="hopback_card_needle_sub_library">谁占满了你的音乐库？选一张唱片，看看你是否了解自己。</string>
+    <string name="hopback_card_needle_hint">你的前三名艺人，已打乱顺序。</string>
+    <string name="hopback_card_needle_right">猜中了：就是 %1$s。</string>
+    <string name="hopback_card_needle_wrong">差一点：是 %1$s。</string>
+    <string name="hopback_card_needle_skip">跳过竞猜</string>
+    <string name="hopback_card_rotation_eyebrow">单曲循环 · 你的第一名</string>
+    <string name="hopback_card_no1">第 1</string>
+    <string name="hopback_card_rotation_one_in">%1$s，大约每 %2$s 次播放就有 1 次。</string>
+    <string name="hopback_card_rotation_library">音乐库中有 %1$s。</string>
+    <string name="hopback_card_rotation_ranked">按 %1$s 的排名，你的第一名。</string>
+    <string name="hopback_card_rotation_song">你最常听的歌</string>
+    <string name="hopback_card_top_songs_title">最常播放的歌曲</string>
+    <string name="hopback_card_top_songs_sub">你反复回听的歌。</string>
+    <string name="hopback_card_top_artists_present">收藏最多的艺人</string>
+    <string name="hopback_card_top_artists_present_sub">按歌单和喜欢的歌曲数量统计，而不是播放次数。</string>
+    <string name="hopback_card_top_artists_played">最常播放的艺人</string>
+    <string name="hopback_card_top_artists_played_sub">你反复回听的艺人。</string>
+    <string name="hopback_card_counter_title">计数器</string>
+    <string name="hopback_card_counter_sub">磁带计数器上的你的数字。</string>
+    <string name="hopback_card_counter_songs_played">至少播放过一次</string>
+    <string name="hopback_card_counter_songs_library">在你的歌单和喜欢的歌曲中</string>
+    <string name="hopback_card_counter_hours_note">已保存的音乐</string>
+    <string name="hopback_card_counter_per_day">相当于这段时间每天约 %1$s。</string>
+    <string name="hopback_card_grooves_eyebrow">你的音乐来自哪个年代</string>
+    <string name="hopback_card_grooves_title">你的音轨</string>
+    <string name="hopback_card_grooves_sub">每个年代一圈，从外向内播放。</string>
+    <string name="hopback_card_grooves_other">其他年代合计：%1$d%%</string>
+    <string name="hopback_card_speed_eyebrow">唱机眼中的你的音乐年龄</string>
+    <string name="hopback_card_speed_title">唱片转速</string>
+    <string name="hopback_card_speed_rpm">转</string>
+    <string name="hopback_card_speed_age">音乐年龄 %1$d</string>
+    <string name="hopback_card_speed_born">你听歌像是 %1$d 年出生的人。</string>
+    <string name="hopback_card_speed_rule">%1$d 岁及以下 78 · %2$d–%3$d 岁 45 · %4$d 岁起 33⅓：耳朵越老，唱片转得越慢、放得越久。</string>
+    <string name="hopback_card_speed_decade">你的歌曲有 %1$s 来自这个年代。</string>
+    <string name="hopback_card_sides_a">A 面</string>
+    <string name="hopback_card_sides_a_sub">你一直在放的那些。</string>
+    <string name="hopback_card_sides_b">B 面</string>
+    <string name="hopback_card_sides_b_new">这次的新发现。</string>
+    <string name="hopback_card_sides_b_ends">你音乐库的两端。</string>
+    <string name="hopback_card_sides_b_played">你听过的最老的歌。</string>
+    <string name="hopback_card_sides_discovery">新发现</string>
+    <string name="hopback_card_label_side">Side</string>
+    <string name="hopback_card_label_decade">多为%1$s</string>
+    <string name="hopback_card_label_title">唱片标签</string>
+    <plurals name="hopback_card_n_plays">
+        <item quantity="other">%1$s 次播放</item>
+    </plurals>
+    <plurals name="hopback_card_n_songs">
+        <item quantity="other">%1$s 首歌</item>
+    </plurals>
+    <plurals name="hopback_card_n_artists">
+        <item quantity="other">%1$s 位艺人</item>
+    </plurals>
+    <plurals name="hopback_card_unit_plays">
+        <item quantity="other">次播放</item>
+    </plurals>
+    <plurals name="hopback_card_unit_songs">
+        <item quantity="other">首歌</item>
+    </plurals>
+    <plurals name="hopback_card_unit_artists">
+        <item quantity="other">位艺人</item>
+    </plurals>
+    <plurals name="hopback_card_unit_hours">
+        <item quantity="other">小时</item>
+    </plurals>
 </resources>

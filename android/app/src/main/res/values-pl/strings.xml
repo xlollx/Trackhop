@@ -4881,4 +4881,103 @@
     <string name="albums1001_name_invalid">To nie jest nazwa projektu ani link do strony 1001 Albums Generator.</string>
     <string name="albums1001_not_found">Nie ma projektu o nazwie %1$s w 1001 Albums Generator.</string>
     <string name="albums1001_so_far">Albumy do tej pory</string>
+    <!-- Hopback story cards (ui/hopback) -->
+    <string name="hopback_card_play">Odtwórz swój Hopback</string>
+    <string name="hopback_card_close">Zamknij</string>
+    <string name="hopback_card_share">Udostępnij</string>
+    <string name="hopback_card_share_square">Kwadrat</string>
+    <string name="hopback_card_progress">Karta %1$d z %2$d</string>
+    <string name="hopback_card_rewind_lead_listening">Twoje odtworzenia w %1$s, wytłoczone na płytach. Stukaj, by przejść dalej, strona po stronie.</string>
+    <string name="hopback_card_rewind_lead_library">Twoje playlisty i polubione utwory w %1$s, wytłoczone na płytach. Stukaj, by przejść dalej, strona po stronie.</string>
+    <string name="hopback_card_rewind_lead_playlists">Twoje playlisty, wytłoczone na płytach. Stukaj, by przejść dalej, strona po stronie.</string>
+    <string name="hopback_card_rewind_next">Stuknij, by opuścić igłę</string>
+    <string name="hopback_card_needle_eyebrow">Zanim zdradzimy</string>
+    <string name="hopback_card_needle_title">Opuść igłę</string>
+    <string name="hopback_card_needle_sub_listening">Kogo słuchałeś najczęściej? Wybierz płytę i sprawdź, czy twoje uszy cię znają.</string>
+    <string name="hopback_card_needle_sub_library">Kto najbardziej wypełnia twoją bibliotekę? Wybierz płytę i sprawdź, czy się znasz.</string>
+    <string name="hopback_card_needle_hint">Twoi trzej najważniejsi artyści, przetasowani.</string>
+    <string name="hopback_card_needle_right">Trafiony: to %1$s.</string>
+    <string name="hopback_card_needle_wrong">Nie do końca: to był %1$s.</string>
+    <string name="hopback_card_needle_skip">Pomiń zgadywanie</string>
+    <string name="hopback_card_rotation_eyebrow">Ciągle na talerzu · twój nr 1</string>
+    <string name="hopback_card_no1">Nr 1</string>
+    <string name="hopback_card_rotation_one_in">%1$s, mniej więcej 1 na %2$s twoich odtworzeń.</string>
+    <string name="hopback_card_rotation_library">%1$s w twojej bibliotece.</string>
+    <string name="hopback_card_rotation_ranked">Twój nr 1 według rankingu %1$s.</string>
+    <string name="hopback_card_rotation_song">Ich utwór, którego słuchałeś najczęściej</string>
+    <string name="hopback_card_top_songs_title">Najczęściej słuchane utwory</string>
+    <string name="hopback_card_top_songs_sub">Utwory, do których wracałeś.</string>
+    <string name="hopback_card_top_artists_present">Najczęściej obecni artyści</string>
+    <string name="hopback_card_top_artists_present_sub">Liczeni według utworów w playlistach i polubionych, nie według odtworzeń.</string>
+    <string name="hopback_card_top_artists_played">Najczęściej słuchani artyści</string>
+    <string name="hopback_card_top_artists_played_sub">Artyści, do których wracałeś.</string>
+    <string name="hopback_card_counter_title">Licznik</string>
+    <string name="hopback_card_counter_sub">Twoje liczby na liczniku taśmy.</string>
+    <string name="hopback_card_counter_songs_played">odtworzone co najmniej raz</string>
+    <string name="hopback_card_counter_songs_library">w twoich playlistach i polubionych</string>
+    <string name="hopback_card_counter_hours_note">zapisanej muzyki</string>
+    <string name="hopback_card_counter_per_day">To około %1$s dziennie, każdego dnia tego okresu.</string>
+    <string name="hopback_card_grooves_eyebrow">Z jakich lat jest twoja muzyka</string>
+    <string name="hopback_card_grooves_title">Twoje rowki</string>
+    <string name="hopback_card_grooves_sub">Jeden pierścień na dekadę, grany od zewnątrz do środka.</string>
+    <string name="hopback_card_grooves_other">Pozostałe dekady razem: %1$d%%</string>
+    <string name="hopback_card_speed_eyebrow">Twój muzyczny wiek według gramofonu</string>
+    <string name="hopback_card_speed_title">Prędkość płyty</string>
+    <string name="hopback_card_speed_rpm">obr./min</string>
+    <string name="hopback_card_speed_age">Muzyczny wiek %1$d</string>
+    <string name="hopback_card_speed_born">Słuchasz jak ktoś urodzony w %1$d.</string>
+    <string name="hopback_card_speed_rule">78 do %1$d · 45 od %2$d do %3$d · 33⅓ od %4$d: im starsze uszy, tym wolniej i dłużej gra płyta.</string>
+    <string name="hopback_card_speed_decade">%1$s twoich utworów pochodzi stąd.</string>
+    <string name="hopback_card_sides_a">Strona A</string>
+    <string name="hopback_card_sides_a_sub">Ci, których kręciłeś bez przerwy.</string>
+    <string name="hopback_card_sides_b">Strona B</string>
+    <string name="hopback_card_sides_b_new">Tym razem nowi dla ciebie.</string>
+    <string name="hopback_card_sides_b_ends">Dwa końce twojej biblioteki.</string>
+    <string name="hopback_card_sides_b_played">Najstarszy utwór, jakiego słuchałeś.</string>
+    <string name="hopback_card_sides_discovery">odkrycie</string>
+    <string name="hopback_card_label_side">Strona</string>
+    <string name="hopback_card_label_decade">głównie %1$s</string>
+    <string name="hopback_card_label_title">Etykieta</string>
+    <plurals name="hopback_card_n_plays">
+        <item quantity="one">%1$s odtworzenie</item>
+        <item quantity="few">%1$s odtworzenia</item>
+        <item quantity="many">%1$s odtworzeń</item>
+        <item quantity="other">%1$s odtworzenia</item>
+    </plurals>
+    <plurals name="hopback_card_n_songs">
+        <item quantity="one">%1$s utwór</item>
+        <item quantity="few">%1$s utwory</item>
+        <item quantity="many">%1$s utworów</item>
+        <item quantity="other">%1$s utworu</item>
+    </plurals>
+    <plurals name="hopback_card_n_artists">
+        <item quantity="one">%1$s artysta</item>
+        <item quantity="few">%1$s artystów</item>
+        <item quantity="many">%1$s artystów</item>
+        <item quantity="other">%1$s artysty</item>
+    </plurals>
+    <plurals name="hopback_card_unit_plays">
+        <item quantity="one">odtworzenie</item>
+        <item quantity="few">odtworzenia</item>
+        <item quantity="many">odtworzeń</item>
+        <item quantity="other">odtworzenia</item>
+    </plurals>
+    <plurals name="hopback_card_unit_songs">
+        <item quantity="one">utwór</item>
+        <item quantity="few">utwory</item>
+        <item quantity="many">utworów</item>
+        <item quantity="other">utworu</item>
+    </plurals>
+    <plurals name="hopback_card_unit_artists">
+        <item quantity="one">artysta</item>
+        <item quantity="few">artystów</item>
+        <item quantity="many">artystów</item>
+        <item quantity="other">artysty</item>
+    </plurals>
+    <plurals name="hopback_card_unit_hours">
+        <item quantity="one">godzina</item>
+        <item quantity="few">godziny</item>
+        <item quantity="many">godzin</item>
+        <item quantity="other">godziny</item>
+    </plurals>
 </resources>

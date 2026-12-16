@@ -155,18 +155,22 @@ object Cards {
      * was read from), looked up in their order, four at a time, as [distinctCovers] picks them.
      * What was found so far goes to [found] as it comes, so a caller that stops waiting keeps it.
      */
-    suspend fun distinctCoverUrls(candidates: List<Pair<Track, String>>, want: Int, found: MutableList<String> = ArrayList()): List<String> {
-        pickDistinct(candidates, want) { synchronized(found) { found += it } }
+    suspend fun distinctCoverUrls(
+        candidates: List<Pair<Track, String>>, want: Int, found: MutableList<String> = ArrayList(),
+        /** Each cover kept, with the song it was found for (the Hopback gives its top artists theirs). */
+        onSong: (Track, String) -> Unit = { _, _ -> },
+    ): List<String> {
+        pickDistinct(candidates, want) { t, url -> synchronized(found) { found += url }; onSong(t, url) }
         return synchronized(found) { found.toList() }
     }
 
-    private suspend fun pickDistinct(candidates: List<Pair<Track, String>>, want: Int, onPick: (String) -> Unit = {}): List<Pair<String, Bitmap>> {
+    private suspend fun pickDistinct(candidates: List<Pair<Track, String>>, want: Int, onPick: (Track, String) -> Unit = { _, _ -> }): List<Pair<String, Bitmap>> {
         val picked = ArrayList<Pair<String, Bitmap>>()
         for (batch in candidates.chunked(4)) {
             val got = kotlinx.coroutines.coroutineScope { batch.map { (t, sid) -> async { foundCover(t, sid) } }.map { it.await() } }
-            for (f in got) {
+            for ((i, f) in got.withIndex()) {
                 if (f == null || picked.any { (_, b) -> b === f.second || b.sameAs(f.second) }) continue
-                picked += f; onPick(f.first)
+                picked += f; onPick(batch[i].first, f.first)
                 if (picked.size == want) return picked
             }
         }
