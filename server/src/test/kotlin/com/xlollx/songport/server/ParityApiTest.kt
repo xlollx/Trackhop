@@ -232,7 +232,7 @@ class ParityApiTest {
         val r = call("GET", "transfers/t2").also { assertEquals(it.text, 200, it.code) }.obj.o("result")
         assertEquals("1", r.s("alreadyThere"))
         assertEquals("1", r.s("notFound"))
-        assertEquals("1", r.s("refused"))
+        assertEquals("1", r.s("rejected"))
         assertEquals("2", r.s("toReview"))
     }
 
