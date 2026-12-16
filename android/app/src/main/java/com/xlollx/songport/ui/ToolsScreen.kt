@@ -755,7 +755,7 @@ private fun RecentTransfersPage(onReview: (String) -> Unit) {
                 else {
                     val sum = com.xlollx.songport.sync.Setlists.summary(report)
                     report.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                    Text(stringResource(R.string.setlists_summary, sum.added, sum.alreadyThere, sum.notFound), style = MaterialTheme.typography.bodySmall)
+                    Text(setlistsSummaryText(sum, where), style = MaterialTheme.typography.bodySmall)
                 }
                 Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                     val toFix = report?.let { com.xlollx.songport.sync.OneOffs.toReview(it) } ?: 0

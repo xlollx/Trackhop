@@ -1,5 +1,6 @@
 package com.xlollx.songport.model
 
+import com.xlollx.songport.sync.Setlists
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
@@ -44,6 +45,14 @@ class RefusedTracksTest {
         val r = report(listOf(a), mapOf("gone" to "refused"))
         assertTrue(r.refusedTracks.isEmpty())
         assertEquals(listOf(a), r.notFoundTracks)
+    }
+
+    @Test fun aTransferSummaryCountsTheRefusedApartNotAsAlreadyThere() {
+        // Five songs: one added, one not found, one found and refused when added, two already there.
+        val r = report(listOf(a, b), mapOf("b" to "Item not found in library")).copy(sourceCount = 5, added = 1)
+        assertEquals(Setlists.Summary(added = 1, alreadyThere = 2, notFound = 1, refused = 1), Setlists.summary(r))
+        // Fixed in the review (another version, taken out of the list): there, like a song not found once fixed.
+        assertEquals(Setlists.Summary(added = 1, alreadyThere = 3, notFound = 1, refused = 0), Setlists.summary(r.copy(unmatchedTracks = listOf(a))))
     }
 
     @Test fun theTwoListsAreNotSaved() {

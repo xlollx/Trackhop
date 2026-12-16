@@ -2502,6 +2502,7 @@
     <string name="setlists_add_go">Add the songs</string>
     <string name="setlists_adding">Adding the songs on %1$s…</string>
     <string name="setlists_summary">Added %1$d · already there %2$d · not found %3$d</string>
+    <string name="setlists_summary_refused">refused by %1$s %2$d</string>
     <string name="discover_records_title">Records &amp; merch</string>
     <string name="discover_records_desc">CDs, vinyl and merch of a playlist\'s artists</string>
     <string name="records_intro">Pick a playlist: Trackhop finds its artists\' CDs, vinyl and cassettes on Discogs, the merch in their own shops (official shop, Bandcamp), and their official sites. Only links: you buy on their sites.</string>

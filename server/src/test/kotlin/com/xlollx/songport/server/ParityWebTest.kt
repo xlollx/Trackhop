@@ -189,6 +189,17 @@ class ParityWebTest {
         assertEquals("10:00", env.store.job("s1")!!.at)
     }
 
+    @Test fun aRecentTransferSaysTheSongsTheServiceRefused() {
+        env.store.upsertJob(com.xlollx.songport.sync.Setlists.job("t2", "Muse at Wembley", "In", PlaylistRef("csv", null, "")))
+        val lost = com.xlollx.songport.model.Track("x", "Lost", listOf("Nobody"))
+        val kept = com.xlollx.songport.model.Track("y", "Kept", listOf("Somebody"))
+        env.store.addReport(com.xlollx.songport.model.SyncReport("rt2", "t2", "Muse at Wembley", System.currentTimeMillis(), 10, sourceCount = 5, added = 2,
+            unmatched = listOf(lost.toString()), unmatchedTracks = listOf(lost, kept), rejected = mapOf("y" to "Item not found in library")))
+        val page = get("/tools/transfers").body()
+        // Refused, not "already there".
+        assertTrue(page, page.contains("· 1 already there · 1 not found · 1 refused by "))
+    }
+
     @Test fun recentTransfersAndASetlistLink() {
         assertTrue(get("/tools/transfers").body().contains("No transfers"))
         env.store.upsertJob(com.xlollx.songport.sync.Setlists.job("t1", "Muse at Forum", "In", PlaylistRef("csv", null, "")))

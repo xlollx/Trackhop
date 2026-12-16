@@ -363,7 +363,7 @@ private fun SentSummary(onReview: (String) -> Unit) {
             } else {
                 val sum = Setlists.summary(report)
                 report.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                Text(stringResource(R.string.setlists_summary, sum.added, sum.alreadyThere, sum.notFound), style = MaterialTheme.typography.bodySmall)
+                Text(setlistsSummaryText(sum, where), style = MaterialTheme.typography.bodySmall)
                 val toFix = report.unmatchedTracks.size + report.reviewTracks.size
                 Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                     if (toFix > 0) TextButton(onClick = { onReview(report.id) }) { Text(reviewLabel(report.notFoundTracks.size, report.reviewTracks.size, report.refusedTracks.size)) }
@@ -373,6 +373,12 @@ private fun SentSummary(onReview: (String) -> Unit) {
         }
     }
 }
+
+/** A transfer's result in one line: added, already there, not found, and the songs [where] refused when added. */
+@Composable
+internal fun setlistsSummaryText(sum: Setlists.Summary, where: String): String =
+    stringResource(R.string.setlists_summary, sum.added, sum.alreadyThere, sum.notFound) +
+        if (sum.refused > 0) " · " + stringResource(R.string.setlists_summary_refused, where, sum.refused) else ""
 
 /** The user's own setlist.fm key: optional where the build has one, needed where it has none. */
 @Composable

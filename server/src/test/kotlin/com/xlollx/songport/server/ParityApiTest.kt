@@ -222,6 +222,20 @@ class ParityApiTest {
         assertEquals(404, call("GET", "transfers/t1").code)
     }
 
+    @Test fun aTransferCountsTheSongsTheServiceRefusedApartFromThoseAlreadyThere() {
+        env.store.upsertJob(com.xlollx.songport.sync.Setlists.job("t2", "Muse at Wembley", "In", com.xlollx.songport.model.PlaylistRef("csv", null, "")))
+        val lost = com.xlollx.songport.model.Track("x", "Lost", listOf("Nobody"))
+        val kept = com.xlollx.songport.model.Track("y", "Kept", listOf("Somebody"))
+        // Five songs: two added, one not found, one found and refused when added, one already there.
+        env.store.addReport(com.xlollx.songport.model.SyncReport("rt2", "t2", "Muse at Wembley", System.currentTimeMillis(), 10, sourceCount = 5, added = 2,
+            unmatched = listOf(lost.toString()), unmatchedTracks = listOf(lost, kept), rejected = mapOf("y" to "Item not found in library")))
+        val r = call("GET", "transfers/t2").also { assertEquals(it.text, 200, it.code) }.obj.o("result")
+        assertEquals("1", r.s("alreadyThere"))
+        assertEquals("1", r.s("notFound"))
+        assertEquals("1", r.s("refused"))
+        assertEquals("2", r.s("toReview"))
+    }
+
     @Test fun extendingWithAiNeedsTheAiAndAPlaylist() {
         assertTrue(call("POST", "tools/ai/extend", """{"service":"csv","playlist":"In"}""").let { it.code == 400 && it.text.contains("Set up your AI") })
         com.xlollx.songport.ai.AiClient.save(env, com.xlollx.songport.ai.AiClient.Config(com.xlollx.songport.ai.AiClient.Vendor.OPENROUTER, "k", "m", ""))
