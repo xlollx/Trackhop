@@ -369,7 +369,7 @@
     <string name="opml_feeds_missing">Gotowe. Podcasty bez adresu kanału w katalogu Apple: %1$d. Są zapisane tylko z nazwą.</string>
     <string name="tools_export_save">Zapisz jako…</string>
     <string name="tools_make_title">Nowa playlista z…</string>
-    <string name="tools_make_desc">Kopiuj, łącz, dziel, sortuj lub tasuj playlisty. Wynikiem jest zawsze nowa playlista w tym serwisie; oryginały pozostają nietknięte.</string>
+    <string name="tools_make_desc">Kopiuj, łącz, dziel, sortuj, grupuj lub tasuj playlisty, z podglądem wyniku przed utworzeniem. Wynikiem jest zawsze nowa playlista w tym serwisie; oryginały pozostają nietknięte.</string>
     <string name="tools_make_copy">Kopiuj</string>
     <string name="tools_make_merge">Połącz</string>
     <string name="tools_make_split">Podziel</string>
@@ -1408,7 +1408,7 @@
     <string name="help_files_body">Listy przechowywane w Trackhop: zaimportowane pliki, wklejone listy, kopie zapasowe i playlisty, które synchronizacja zapisała do File. Każda kopia dodaje wersję z datą; zachowywanych jest 5 ostatnich, zwiniętych pod najnowszą. Przytrzymaj listę, aby zaznaczyć kilka, a potem wyeksportuj je do folderu lub usuń. Wyślij do serwisu w menu listy robi z niej źródło nowej synchronizacji.</string>
     <string name="help_export_title">Formaty eksportu</string>
     <string name="help_export_body">CSV otworzysz w arkuszach kalkulacyjnych, M3U w większości odtwarzaczy, XSPF i JSPF w odtwarzaczach, które je obsługują, a Tekst ma jeden utwór w wierszu.</string>
-    <string name="help_make_body">Tworzy nową playlistę w tym samym serwisie na podstawie istniejących. To nie synchronizacja: wynik nie będzie później aktualizowany.</string>
+    <string name="help_make_body">Tworzy nową playlistę w tym samym serwisie na podstawie istniejących. Dzielenie tnie co N utworów albo na 2–5 nazwanych części według wykonawcy, albumu lub wybranych utworów; Grupowanie zbiera razem utwory jednego wykonawcy lub albumu; Podgląd pokazuje listę taką, jaka jest, obok wyniku, zanim cokolwiek zostanie utworzone. To nie synchronizacja: wynik nie będzie później aktualizowany.</string>
     <string name="help_make_example">Połącz dwie playlisty w jedną albo podziel długą na części po 50.</string>
     <string name="help_transfer_body">Każda tworzy nową playlistę w celu i tylko dodaje; playlista, która ma już synchronizację, używa jej ponownie. Wszystkie dostają harmonogram wybrany tutaj. Zanim cokolwiek powstanie, podsumowanie poprosi o potwierdzenie; możesz też je utworzyć bez uruchamiania.</string>
     <string name="help_transfer_example">Przeniesienie 20 playlist z opcją Codziennie tworzy 20 codziennych synchronizacji.</string>

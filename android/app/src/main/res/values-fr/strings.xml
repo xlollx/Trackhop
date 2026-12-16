@@ -365,7 +365,7 @@
     <string name="opml_feeds_missing">C\'est fait. Podcasts sans adresse de flux dans l\'annuaire d\'Apple : %1$d. Ils sont listés par leur nom seulement.</string>
     <string name="tools_export_save">Enregistrer sous…</string>
     <string name="tools_make_title">Nouvelle playlist à partir de…</string>
-    <string name="tools_make_desc">Copie, fusionne, divise, trie ou mélange des playlists. Le résultat est toujours une nouvelle playlist sur ce service ; les originales ne sont pas modifiées.</string>
+    <string name="tools_make_desc">Copie, fusionne, divise, trie, regroupe ou mélange des playlists, avec un aperçu du résultat avant de le créer. Le résultat est toujours une nouvelle playlist sur ce service ; les originales ne sont pas modifiées.</string>
     <string name="tools_make_copy">Copier</string>
     <string name="tools_make_merge">Fusionner</string>
     <string name="tools_make_split">Diviser</string>
@@ -1353,7 +1353,7 @@
     <string name="help_files_body">Des listes conservées dans Trackhop : fichiers importés, listes collées, sauvegardes et playlists qu\'une sync a écrites dans File. Chaque sauvegarde ajoute une version datée ; les 5 dernières sont gardées, repliées sous la plus récente. Maintiens une liste appuyée pour en sélectionner plusieurs, puis exporte-les dans un dossier ou supprime-les. Envoyer vers un service, dans le menu d\'une liste, en fait la source d\'une nouvelle synchro.</string>
     <string name="help_export_title">Formats d\'export</string>
     <string name="help_export_body">CSV s\'ouvre dans les tableurs, M3U dans la plupart des lecteurs, XSPF et JSPF dans les lecteurs qui les gèrent, et Texte met un titre par ligne.</string>
-    <string name="help_make_body">Crée une nouvelle playlist sur le même service à partir de playlists existantes. Ce n\'est pas une sync : le résultat ne sera pas mis à jour ensuite.</string>
+    <string name="help_make_body">Crée une nouvelle playlist sur le même service à partir de playlists existantes. Diviser coupe tous les N titres ou en 2 à 5 parties nommées par artiste, album ou titres choisis ; Regrouper rassemble les titres d\'un même artiste ou album ; Aperçu montre la liste telle qu\'elle est à côté du résultat avant de créer quoi que ce soit. Ce n\'est pas une sync : le résultat ne sera pas mis à jour ensuite.</string>
     <string name="help_make_example">Fusionner deux playlists en une, ou découper une longue playlist en parties de 50.</string>
     <string name="help_transfer_body">Chacune crée une nouvelle playlist sur la cible et ne fait qu\'ajouter ; une playlist qui a déjà une sync la réutilise. Toutes gardent la planification choisie ici. Avant toute création, un récapitulatif te demande de confirmer, et tu peux aussi les créer sans les lancer.</string>
     <string name="help_transfer_example">Transférer 20 playlists avec Chaque jour crée 20 syncs quotidiennes.</string>

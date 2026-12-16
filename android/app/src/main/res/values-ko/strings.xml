@@ -363,7 +363,7 @@
     <string name="opml_feeds_missing">완료. Apple 팟캐스트 디렉터리에 피드 주소가 없는 팟캐스트: %1$d개. 이름만 적어 두었습니다.</string>
     <string name="tools_export_save">다른 이름으로 저장…</string>
     <string name="tools_make_title">새 플레이리스트 만들기…</string>
-    <string name="tools_make_desc">플레이리스트를 복사, 병합, 분할, 정렬하거나 섞어요. 결과는 항상 이 서비스의 새 플레이리스트이고 원본은 건드리지 않아요.</string>
+    <string name="tools_make_desc">플레이리스트를 복사, 병합, 분할, 정렬, 그룹화하거나 섞고, 만들기 전에 결과를 미리 볼 수 있어요. 결과는 항상 이 서비스의 새 플레이리스트이고 원본은 건드리지 않아요.</string>
     <string name="tools_make_copy">복사</string>
     <string name="tools_make_merge">병합</string>
     <string name="tools_make_split">분할</string>
@@ -1315,7 +1315,7 @@
     <string name="help_files_body">Trackhop 안에 보관된 목록이에요. 가져온 파일, 붙여 넣은 목록, 백업, 동기화가 File에 쓴 플레이리스트가 있어요. 백업할 때마다 날짜가 붙은 버전이 추가되고, 최신 버전 아래에 최근 5개가 묶여 보관돼요. 목록을 길게 눌러 여러 개를 선택한 뒤 폴더로 내보내거나 삭제할 수 있습니다. 목록 메뉴의 서비스로 보내기는 그 목록을 새 동기화의 원본으로 만듭니다.</string>
     <string name="help_export_title">내보내기 형식</string>
     <string name="help_export_body">CSV는 스프레드시트에서, M3U는 대부분의 음악 플레이어에서, XSPF와 JSPF는 이를 지원하는 플레이어에서 열려요. 텍스트는 한 줄에 한 곡이에요.</string>
-    <string name="help_make_body">기존 플레이리스트로 같은 서비스에 새 플레이리스트를 만들어요. 동기화가 아니므로 나중에 업데이트되지 않아요.</string>
+    <string name="help_make_body">기존 플레이리스트로 같은 서비스에 새 플레이리스트를 만들어요. 분할은 N곡마다, 또는 아티스트·앨범·선택한 곡별로 이름 있는 2~5개 파트로 나눠요. 그룹화는 같은 아티스트나 앨범의 곡을 한데 모아요. 미리보기는 무엇이든 만들기 전에 지금 목록과 결과를 나란히 보여줘요. 동기화가 아니므로 나중에 업데이트되지 않아요.</string>
     <string name="help_make_example">두 플레이리스트를 하나로 합치거나 긴 플레이리스트를 50곡씩 나눠요.</string>
     <string name="help_transfer_body">각각 대상에 새 플레이리스트를 만들고 곡을 추가하기만 해요. 이미 동기화가 있는 플레이리스트는 그 동기화를 다시 써요. 모두 여기서 고른 예약을 따라요. 만들기 전에 요약을 보여 주고 확인을 받아요. 시작하지 않고 만들기만 할 수도 있어요.</string>
     <string name="help_transfer_example">플레이리스트 20개를 매일로 전송하면 매일 실행되는 동기화 20개가 만들어져요.</string>

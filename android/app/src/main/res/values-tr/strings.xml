@@ -365,7 +365,7 @@
     <string name="opml_feeds_missing">Tamam. Apple\'ın podcast dizininde akış adresi olmayan podcast\'ler: %1$d. Yalnızca adlarıyla listelendi.</string>
     <string name="tools_export_save">Farklı kaydet…</string>
     <string name="tools_make_title">Yeni çalma listesi oluştur…</string>
-    <string name="tools_make_desc">Çalma listelerini kopyalayın, birleştirin, bölün, sıralayın veya karıştırın. Sonuç her zaman bu serviste yeni bir çalma listesidir; orijinallere dokunulmaz.</string>
+    <string name="tools_make_desc">Çalma listelerini kopyalayın, birleştirin, bölün, sıralayın, gruplayın veya karıştırın; sonucu oluşturmadan önce önizleyin. Sonuç her zaman bu serviste yeni bir çalma listesidir; orijinallere dokunulmaz.</string>
     <string name="tools_make_copy">Kopyala</string>
     <string name="tools_make_merge">Birleştir</string>
     <string name="tools_make_split">Böl</string>
@@ -1344,7 +1344,7 @@
     <string name="help_files_body">Trackhop içinde tutulan listeler: içe aktarılan dosyalar, yapıştırılan listeler, yedekler ve bir senkronizasyonun File\'a yazdığı çalma listeleri. Her yedek tarihli bir sürüm ekler; en yenisinin altında toplanan son 5 sürüm saklanır. Birkaç tanesini seçmek için bir listeye basılı tutun, sonra bunları bir klasöre dışa aktarın ya da silin. Bir listenin menüsündeki Bir hizmete gönder, onu yeni bir senkronizasyonun kaynağı yapar.</string>
     <string name="help_export_title">Dışa aktarma biçimleri</string>
     <string name="help_export_body">CSV elektronik tablolarda, M3U çoğu müzik çalarda, XSPF ve JSPF bunları destekleyen çalarlarda açılır; Metin ise her satırda bir parça içerir.</string>
-    <string name="help_make_body">Mevcut çalma listelerinden aynı serviste yeni bir çalma listesi oluşturur. Bu bir senkronizasyon değildir: sonuç daha sonra güncellenmez.</string>
+    <string name="help_make_body">Mevcut çalma listelerinden aynı serviste yeni bir çalma listesi oluşturur. Böl, her N parçada bir ya da sanatçıya, albüme veya seçilen parçalara göre adlandırılmış 2-5 bölüme ayırır; Grupla, aynı sanatçının veya albümün parçalarını bir araya getirir; Önizleme, hiçbir şey oluşturulmadan önce listenin şimdiki hâlini sonucun yanında gösterir. Bu bir senkronizasyon değildir: sonuç daha sonra güncellenmez.</string>
     <string name="help_make_example">İki çalma listesini birleştirin ya da uzun bir listeyi 50\'şerlik parçalara bölün.</string>
     <string name="help_transfer_body">Her biri hedefte yeni bir çalma listesi oluşturur ve yalnızca ekler; zaten senkronizasyonu olan bir çalma listesi onu yeniden kullanır. Hepsi burada seçtiğin zamanlamayı alır. Bir şey oluşturulmadan önce bir özet onay ister; ayrıca başlatmadan da oluşturabilirsin.</string>
     <string name="help_transfer_example">20 çalma listesini Her gün ile aktarmak 20 günlük senkronizasyon oluşturur.</string>

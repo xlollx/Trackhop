@@ -365,7 +365,7 @@
     <string name="opml_feeds_missing">Fatto. Podcast senza indirizzo del feed nella directory di Apple: %1$d. Sono elencati solo per nome.</string>
     <string name="tools_export_save">Salva come…</string>
     <string name="tools_make_title">Nuova playlist da…</string>
-    <string name="tools_make_desc">Copia, unisci, dividi, ordina o mescola le playlist. Il risultato è sempre una playlist nuova su questo servizio; le originali non vengono toccate.</string>
+    <string name="tools_make_desc">Copia, unisci, dividi, ordina, raggruppa o mescola le playlist, con l\'anteprima del risultato prima di crearlo. Il risultato è sempre una playlist nuova su questo servizio; le originali non vengono toccate.</string>
     <string name="tools_make_copy">Copia</string>
     <string name="tools_make_merge">Unisci</string>
     <string name="tools_make_split">Dividi</string>
@@ -1346,7 +1346,7 @@
     <string name="help_files_body">Elenchi tenuti dentro Trackhop: file importati, elenchi incollati, backup e playlist che una sync ha scritto su File. Ogni backup aggiunge una versione datata; si tengono le ultime 5, raccolte sotto la più recente. Tieni premuto un elenco per selezionarne più d\'uno, poi esportali in una cartella o eliminali. Invia a un servizio, nel menu di un elenco, lo usa come sorgente di una nuova sync.</string>
     <string name="help_export_title">Formati di esportazione</string>
     <string name="help_export_body">CSV si apre nei fogli di calcolo, M3U nella maggior parte dei lettori musicali, XSPF e JSPF nei lettori che li supportano, e Testo ha un brano per riga.</string>
-    <string name="help_make_body">Crea una nuova playlist sullo stesso servizio a partire da quelle esistenti. Non è una sync: il risultato non si aggiornerà più.</string>
+    <string name="help_make_body">Crea una nuova playlist sullo stesso servizio a partire da quelle esistenti. Dividi taglia ogni N brani o in 2-5 parti con nome per artista, album o brani scelti; Raggruppa mette insieme i brani di uno stesso artista o album; Anteprima mostra la lista com\'è accanto al risultato prima di creare qualcosa. Non è una sync: il risultato non si aggiornerà più.</string>
     <string name="help_make_example">Unisci due playlist in una, o dividine una lunga in parti da 50.</string>
     <string name="help_transfer_body">Ognuna crea una nuova playlist sulla destinazione e aggiunge soltanto; una playlist che ha già una sync la riusa. Tutte tengono la pianificazione che scegli qui. Prima di creare qualcosa, un riepilogo chiede conferma, e puoi anche crearle senza avviarle.</string>
     <string name="help_transfer_example">Trasferire 20 playlist con Ogni giorno crea 20 sync giornaliere.</string>

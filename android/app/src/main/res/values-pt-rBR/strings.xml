@@ -365,7 +365,7 @@
     <string name="opml_feeds_missing">Pronto. Podcasts sem endereço de feed no diretório da Apple: %1$d. Aparecem só pelo nome.</string>
     <string name="tools_export_save">Salvar como…</string>
     <string name="tools_make_title">Nova playlist a partir de…</string>
-    <string name="tools_make_desc">Copie, junte, divida, ordene ou embaralhe playlists. O resultado é sempre uma nova playlist neste serviço; as originais não são alteradas.</string>
+    <string name="tools_make_desc">Copie, junte, divida, ordene, agrupe ou embaralhe playlists, com uma prévia do resultado antes de criar. O resultado é sempre uma nova playlist neste serviço; as originais não são alteradas.</string>
     <string name="tools_make_copy">Copiar</string>
     <string name="tools_make_merge">Juntar</string>
     <string name="tools_make_split">Dividir</string>
@@ -1353,7 +1353,7 @@
     <string name="help_files_body">Listas guardadas dentro do Trackhop: arquivos importados, listas coladas, backups e playlists que uma sincronização gravou em File. Cada backup adiciona uma versão com data; as últimas 5 ficam guardadas, recolhidas sob a mais recente. Toque e segure uma lista para selecionar várias e depois exporte-as para uma pasta ou exclua-as. Enviar para um serviço, no menu de uma lista, a usa como origem de uma nova sincronização.</string>
     <string name="help_export_title">Formatos de exportação</string>
     <string name="help_export_body">CSV abre em planilhas, M3U na maioria dos players, XSPF e JSPF nos players que aceitam esses formatos, e Texto tem uma faixa por linha.</string>
-    <string name="help_make_body">Cria uma playlist nova no mesmo serviço a partir de playlists existentes. Não é uma sincronização: o resultado não será atualizado depois.</string>
+    <string name="help_make_body">Cria uma playlist nova no mesmo serviço a partir de playlists existentes. Dividir corta a cada N faixas ou em 2 a 5 partes com nome por artista, álbum ou faixas escolhidas; Agrupar junta as faixas de um mesmo artista ou álbum; Prévia mostra a lista como está ao lado do resultado antes de criar qualquer coisa. Não é uma sincronização: o resultado não será atualizado depois.</string>
     <string name="help_make_example">Junte duas playlists em uma, ou divida uma longa em partes de 50.</string>
     <string name="help_transfer_body">Cada uma cria uma playlist nova no destino e só adiciona; uma playlist que já tem sincronização reaproveita essa. Todas ficam com o agendamento que você escolher aqui. Antes de criar qualquer coisa, um resumo pede sua confirmação, e você também pode criá-las sem iniciar.</string>
     <string name="help_transfer_example">Transferir 20 playlists com Diariamente cria 20 sincronizações diárias.</string>

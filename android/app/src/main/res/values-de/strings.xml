@@ -365,7 +365,7 @@
     <string name="opml_feeds_missing">Fertig. Podcasts ohne Feed-Adresse in Apples Podcast-Verzeichnis: %1$d. Sie stehen nur mit ihrem Namen in der Datei.</string>
     <string name="tools_export_save">Speichern als…</string>
     <string name="tools_make_title">Neue Playlist aus…</string>
-    <string name="tools_make_desc">Playlists kopieren, zusammenführen, teilen, sortieren oder mischen. Das Ergebnis ist immer eine neue Playlist auf diesem Dienst; die Originale bleiben unberührt.</string>
+    <string name="tools_make_desc">Playlists kopieren, zusammenführen, teilen, sortieren, gruppieren oder mischen, mit einer Vorschau des Ergebnisses vor dem Erstellen. Das Ergebnis ist immer eine neue Playlist auf diesem Dienst; die Originale bleiben unberührt.</string>
     <string name="tools_make_copy">Kopieren</string>
     <string name="tools_make_merge">Zusammenführen</string>
     <string name="tools_make_split">Teilen</string>
@@ -1346,7 +1346,7 @@
     <string name="help_files_body">Listen innerhalb von Trackhop: importierte Dateien, eingefügte Listen, Backups und Playlists, die ein Sync in „File“ geschrieben hat. Jedes Backup fügt eine datierte Version hinzu; die letzten 5 bleiben erhalten, unter der neuesten eingeklappt. Halte eine Liste gedrückt, um mehrere auszuwählen, und exportiere sie dann in einen Ordner oder lösche sie. An einen Dienst senden im Menü einer Liste macht sie zur Quelle einer neuen Synchronisierung.</string>
     <string name="help_export_title">Exportformate</string>
     <string name="help_export_body">CSV öffnet sich in Tabellenprogrammen, M3U in den meisten Musikplayern, XSPF und JSPF in Playern, die sie unterstützen, und Text hat einen Titel pro Zeile.</string>
-    <string name="help_make_body">Erstellt aus bestehenden Playlists eine neue Playlist beim selben Dienst. Das ist kein Sync: Das Ergebnis wird später nicht aktualisiert.</string>
+    <string name="help_make_body">Erstellt aus bestehenden Playlists eine neue Playlist beim selben Dienst. Teilen schneidet alle N Titel oder in 2 bis 5 benannte Teile nach Künstler, Album oder gewählten Titeln; Gruppieren bringt die Titel eines Künstlers oder Albums zusammen; die Vorschau zeigt die Liste, wie sie ist, neben dem Ergebnis, bevor etwas erstellt wird. Das ist kein Sync: Das Ergebnis wird später nicht aktualisiert.</string>
     <string name="help_make_example">Zwei Playlists zu einer zusammenführen oder eine lange in Teile zu 50 aufteilen.</string>
     <string name="help_transfer_body">Jeder legt eine neue Playlist im Ziel an und fügt nur hinzu; eine Playlist, die schon einen Sync hat, nutzt diesen. Alle übernehmen den Zeitplan, den du hier wählst. Bevor etwas erstellt wird, fragt eine Zusammenfassung nach deiner Bestätigung; du kannst sie auch erstellen, ohne sie zu starten.</string>
     <string name="help_transfer_example">20 Playlists mit „Täglich“ zu übertragen, erstellt 20 tägliche Syncs.</string>
