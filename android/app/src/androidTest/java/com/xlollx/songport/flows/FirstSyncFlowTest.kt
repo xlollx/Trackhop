@@ -104,7 +104,7 @@ abstract class EditorConnectFlowTest : FlowTest() {
 
     /** From the service grid: Deezer, a first account of it (no name asked), signed in by the fakes at once. */
     protected fun connectDeezerFromTheGrid() {
-        click("Deezer")
+        pickService(s(R.string.services_group_streaming), "Deezer")
         waitText(s(R.string.connect_title, "Deezer"))
         click(s(R.string.connect_continue_browser))
         waitFor("Deezer signed in") { "deezer" in FakeWorld.connected }

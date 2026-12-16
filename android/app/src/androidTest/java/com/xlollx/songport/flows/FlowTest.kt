@@ -357,6 +357,27 @@ abstract class FlowTest {
     protected fun clickInDialog(text: String) =
         tap(compose.onAllNodes(hasClickAction() and hasText(text) and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.isDialog())).onFirst(), text)
 
+    /**
+     * "Which service?" (two steps): the card of [kind] (a category's name, or "All, A to Z"), then [name]
+     * in its list, brought into view first. Never the search field, which may hold the same word.
+     */
+    protected fun pickService(kind: String, name: String) {
+        clickInDialog(kind)
+        openServiceRow(name)
+    }
+
+    /** On a step of "Which service?" already open: the row of [name], brought into view and tapped. */
+    protected fun openServiceRow(name: String) {
+        val inDialog = androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.isDialog())
+        val row = hasClickAction() and hasText(name) and !hasSetTextAction() and inDialog
+        val lists = androidx.compose.ui.test.hasScrollToNodeAction() and inDialog
+        waitFor("a list in the chooser") { compose.onAllNodes(lists).fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodes(lists).fetchSemanticsNodes().indices.forEach { i -> runCatching { compose.onAllNodes(lists)[i].performScrollToNode(row) } }
+        compose.waitForIdle()
+        waitFor("\"$name\" in the chooser") { compose.onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
+        tap(compose.onAllNodes(row).onFirst(), name)
+    }
+
     protected fun clickDesc(desc: String, index: Int = 0) =
         tap(compose.onAllNodes(hasClickAction() and hasContentDescription(desc))[index], desc)
 

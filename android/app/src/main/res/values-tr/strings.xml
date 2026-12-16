@@ -3924,6 +3924,22 @@
         <item quantity="one">%1$d hizmette ara</item>
         <item quantity="other">%1$d hizmette ara</item>
     </plurals>
+    <string name="chooser_for_add">Eşitlemek için bir hesap bağla</string>
+    <string name="chooser_for_source">Eşitlemenin kopyaladığı yer</string>
+    <string name="chooser_for_target">Eşitlemenin kopyalayacağı yer</string>
+    <string name="chooser_recent">Son kullanılanlar</string>
+    <plurals name="chooser_accounts">
+        <item quantity="one">%d hesap</item>
+        <item quantity="other">%d hesap</item>
+    </plurals>
+    <string name="chooser_add_new">Yeni ekle</string>
+    <string name="chooser_all_az">Tümü, A\'dan Z\'ye</string>
+    <plurals name="chooser_connected_count">
+        <item quantity="one">%d bağlı</item>
+        <item quantity="other">%d bağlı</item>
+    </plurals>
+    <string name="chooser_not_connected">Henüz bağlı değil</string>
+    <string name="chooser_add_another">bir tane daha ekle</string>
     <string name="format_soundiiz">JSON (Soundiiz)</string>
     <string name="playlisturl_label">Çalma listesi dosyası (bağlantı)</string>
     <string name="provider_note_playlisturl">Çevrimiçi tutulan bir çalma listesi dosyası: bir .xspf, .m3u, .m3u8, .jspf veya .pls dosyasının bağlantısını eşitlemenin kaynağı olarak yapıştırın. Trackhop her çalıştırmada onu yeniden okur.</string>

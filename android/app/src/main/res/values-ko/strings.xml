@@ -3797,6 +3797,20 @@
     <plurals name="chooser_search">
         <item quantity="other">서비스 %1$d개 검색</item>
     </plurals>
+    <string name="chooser_for_add">동기화할 계정을 연결하세요</string>
+    <string name="chooser_for_source">동기화가 복사해 오는 곳</string>
+    <string name="chooser_for_target">동기화가 복사해 넣는 곳</string>
+    <string name="chooser_recent">최근</string>
+    <plurals name="chooser_accounts">
+        <item quantity="other">계정 %d개</item>
+    </plurals>
+    <string name="chooser_add_new">새로 추가</string>
+    <string name="chooser_all_az">전체, A–Z</string>
+    <plurals name="chooser_connected_count">
+        <item quantity="other">%d개 연결됨</item>
+    </plurals>
+    <string name="chooser_not_connected">아직 연결 안 됨</string>
+    <string name="chooser_add_another">하나 더 추가</string>
     <string name="format_soundiiz">JSON (Soundiiz)</string>
     <string name="playlisturl_label">플레이리스트 파일(링크)</string>
     <string name="provider_note_playlisturl">온라인에 있는 플레이리스트 파일: .xspf, .m3u, .m3u8, .jspf 또는 .pls 파일의 링크를 동기화의 원본으로 붙여 넣으세요. Trackhop이 실행할 때마다 다시 읽어요.</string>

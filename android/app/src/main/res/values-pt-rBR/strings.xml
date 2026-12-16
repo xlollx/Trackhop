@@ -3934,6 +3934,22 @@
         <item quantity="one">Buscar em %1$d serviço</item>
         <item quantity="other">Buscar em %1$d serviços</item>
     </plurals>
+    <string name="chooser_for_add">Conecte uma conta para sincronizar</string>
+    <string name="chooser_for_source">De onde a sincronização copia</string>
+    <string name="chooser_for_target">Para onde a sincronização copia</string>
+    <string name="chooser_recent">Recentes</string>
+    <plurals name="chooser_accounts">
+        <item quantity="one">%d conta</item>
+        <item quantity="other">%d contas</item>
+    </plurals>
+    <string name="chooser_add_new">Adicionar um novo</string>
+    <string name="chooser_all_az">Todos, de A a Z</string>
+    <plurals name="chooser_connected_count">
+        <item quantity="one">%d conectado</item>
+        <item quantity="other">%d conectados</item>
+    </plurals>
+    <string name="chooser_not_connected">Ainda não conectados</string>
+    <string name="chooser_add_another">adicionar outra</string>
     <string name="format_soundiiz">JSON (Soundiiz)</string>
     <string name="playlisturl_label">Arquivo de playlist (link)</string>
     <string name="provider_note_playlisturl">Um arquivo de playlist publicado online: cole o link de um arquivo .xspf, .m3u, .m3u8, .jspf ou .pls como origem de uma sincronização. O Trackhop o lê de novo a cada execução.</string>

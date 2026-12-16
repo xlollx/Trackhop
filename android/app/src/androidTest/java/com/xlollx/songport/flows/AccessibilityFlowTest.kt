@@ -97,7 +97,7 @@ class AccessibilityFlowTest : FlowTest() {
         click(s(R.string.connector_add))
         waitText(s(R.string.connector_pick_title))
         audit("Add connector dialog")
-        click(s(R.string.cancel))
+        click(s(R.string.ai_done_close))
 
         click(s(R.string.tab_discover))
         waitText(s(R.string.discover_wrapped_title))
