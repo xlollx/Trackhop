@@ -4661,6 +4661,9 @@
     <string name="hopback_card_close">Cerrar</string>
     <string name="hopback_card_share">Compartir</string>
     <string name="hopback_card_share_square">Cuadrada</string>
+    <string name="hopback_card_video">Vídeo</string>
+    <string name="hopback_card_video_making">Creando el vídeo…</string>
+    <string name="hopback_card_video_failed">No se pudo crear el vídeo en este teléfono: se comparte la imagen.</string>
     <string name="hopback_card_progress">Tarjeta %1$d de %2$d</string>
     <string name="hopback_card_rewind_lead_listening">Tus reproducciones en %1$s, prensadas en discos. Toca para avanzar, una cara cada vez.</string>
     <string name="hopback_card_rewind_lead_library">Tus listas y canciones que te gustan en %1$s, prensadas en discos. Toca para avanzar, una cara cada vez.</string>
@@ -4693,9 +4696,14 @@
     <string name="hopback_card_counter_hours_note">de música guardada</string>
     <string name="hopback_card_counter_per_day">Son unas %1$s al día, cada día del periodo.</string>
     <string name="hopback_card_grooves_eyebrow">De cuándo es tu música</string>
-    <string name="hopback_card_grooves_title">Tus surcos</string>
-    <string name="hopback_card_grooves_sub">Un anillo por década, de fuera hacia dentro.</string>
-    <string name="hopback_card_grooves_other">Otras décadas juntas: %1$d %%</string>
+    <string name="hopback_card_grooves_title">Tus décadas</string>
+    <string name="hopback_card_grooves_sub">Cuánta de la música que escuchaste salió en cada década.</string>
+    <string name="hopback_card_grooves_sub_library">Cuántas de las canciones de tus listas salieron en cada década.</string>
+    <string name="hopback_card_grooves_other">otras %1$s</string>
+    <string name="hopback_card_grooves_now">Escuchas sobre todo música de esta década.</string>
+    <string name="hopback_card_grooves_now_library">En tus listas hay sobre todo música de esta década.</string>
+    <string name="hopback_card_grooves_mostly">Escuchas sobre todo música de los %1$s.</string>
+    <string name="hopback_card_grooves_mostly_library">En tus listas hay sobre todo música de los %1$s.</string>
     <string name="hopback_card_speed_eyebrow">Tu edad musical, contada por un tocadiscos</string>
     <string name="hopback_card_speed_title">Velocidad del disco</string>
     <string name="hopback_card_speed_rpm">rpm</string>

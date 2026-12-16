@@ -1,7 +1,7 @@
 // node --test docs/assets/tools/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { needleOrder, javaHash, rpm, SPEEDS, namePalette, tones, hex, contrast, dominant, plan, cards, labelLines, fromSummary, EN, esc, cleanSong, cleanArtist, tidy, trackLines, armPose, NEEDLE, TURN, look, INKS, inkColour } from './hopback-cards.js';
+import { needleOrder, javaHash, rpm, SPEEDS, namePalette, tones, hex, contrast, dominant, plan, cards, labelLines, fromSummary, EN, esc, cleanSong, cleanArtist, tidy, trackLines, armPose, NEEDLE, TURN, look, INKS, inkColour, decadeBar, decadeColour, decadeInk, decadeShort, DECADE_RAMP, DECADE_OTHER, VIDEO, VIDEO_TYPES, videoFrames, videoAngle, videoAt, videoType, recordable, videoName } from './hopback-cards.js';
 import { Listening } from './listening.js';
 
 const int = (h) => parseInt(h.slice(1), 16);
@@ -289,4 +289,81 @@ test('tidy is idempotent, and a channel name reaches the label plain', () => {
   const names = trackLines(once.topArtists.map((a) => a.name), 110, (t, size) => t.length * size * 0.5).map((l) => l.text);
   assert.equal(names[0], '1 Band A');
   assert.deepEqual([once.topSongs[0].title, once.topSongs[0].artist], ['Hit', 'Band A']);
+});
+
+test('your decades: a block per decade in the order of time, the small ones together at the left (HopbackDeck.decadeBar)', () => {
+  const d = (decade, percent) => ({ decade, percent });
+  const yt = decadeBar([d(2020, 43), d(2010, 39), d(2000, 17), d(1990, 1)]);
+  assert.deepEqual(yt.map((b) => [b.decade, b.percent, b.rank]), [[0, 1, -1], [2000, 17, 2], [2010, 39, 1], [2020, 43, 0]]);
+  assert.ok(yt[0].other);
+  assert.deepEqual(decadeBar([d(2020, 56), d(2010, 44)]).map((b) => b.decade), [2010, 2020]);
+  assert.deepEqual(decadeBar([d(1990, 100)]).map((b) => [b.decade, b.rank]), [[1990, 0]]);
+  // 101 in all: no others block.
+  assert.equal(decadeBar([d(2000, 34), d(1990, 34), d(1980, 33)]).length, 3);
+  // The top decade keeps the gold where it is in time, even unsorted.
+  assert.deepEqual(decadeBar([d(2000, 20), d(1990, 50), d(2010, 30)]).map((b) => [b.decade, b.rank]), [[1990, 0], [2000, 2], [2010, 1]]);
+  assert.deepEqual(decadeBar([d(1960, 2)]).map((b) => [b.decade, b.percent]), [[0, 98], [1960, 2]]);
+  assert.deepEqual(decadeBar([]), []);
+  assert.deepEqual([1910, 1920, 1990, 2000, 2010].map(decadeShort), [1910, 20, 90, 2000, 2010]);
+});
+
+test('your decades: every figure reads on its block at 4.5:1, the top one gold', () => {
+  for (const c of [...DECADE_RAMP, DECADE_OTHER]) assert.ok(contrast(parseInt(c.slice(1), 16), parseInt(decadeInk(c).slice(1), 16)) >= 4.5, c);
+  assert.equal(decadeColour({ rank: 0 }), '#E9C27A');
+  assert.equal(decadeColour({ rank: -1 }), DECADE_OTHER);
+  assert.equal(decadeInk('#E9C27A'), '#17150F');
+  assert.equal(decadeInk(DECADE_OTHER), '#F5F2EC');
+});
+
+test('your decades: the card says the top share, its decade, and one plain sentence', () => {
+  const base = { year: 2026, listening: true, topArtists: [{ name: 'A' }], decades: [{ decade: 2020, percent: 43 }, { decade: 2010, percent: 39 }, { decade: 2000, percent: 17 }, { decade: 1990, percent: 1 }] };
+  const html = cards(base, EN).find((c) => c.kind === 'grooves').html;
+  assert.ok(html.includes('>43%<') && html.includes('2020s'));
+  assert.ok(html.includes('this decade'));
+  assert.ok(html.includes('others 1%'));
+  // The figure only on a block wide enough: not on the 1 % one.
+  assert.equal((html.match(/<span class="hb-dblk[^>]*><b>/g) || []).length, 3);
+  const old = cards({ ...base, decades: [{ decade: 1990, percent: 56 }, { decade: 2000, percent: 44 }] }, EN).find((c) => c.kind === 'grooves').html;
+  assert.ok(old.includes('from the 90s.'), old);
+  assert.ok(!old.includes('others'));
+  const lib = cards({ ...base, listening: false }, EN).find((c) => c.kind === 'grooves').html;
+  assert.ok(lib.includes('Your playlists are mostly') && lib.includes('songs in your playlists'));
+});
+
+test('the label video: whole turns over 6 s at 30 fps, so the last frame runs into the first', () => {
+  assert.equal(videoFrames(), 180);
+  assert.equal(VIDEO.width, 1080); assert.equal(VIDEO.height, 1920);
+  assert.equal(videoAngle(0), 0);
+  assert.equal(videoAngle(videoFrames()), videoAngle(0));
+  const step = 360 * VIDEO.turns / videoFrames();
+  for (let i = 1; i < videoFrames(); i++) assert.ok(Math.abs(videoAngle(i) - videoAngle(i - 1) - step) < 1e-9);
+  assert.ok(Math.abs(videoAngle(videoFrames() - 1) + step - 360 * VIDEO.turns) < 1e-9);
+  assert.equal(videoAt(30), 1000);
+  assert.equal(videoAt(videoFrames()), 6000);
+});
+
+test('the label video: MP4 where the browser records it, else WebM, else no button', () => {
+  // Safari, recent Chrome: H.264 in MP4.
+  assert.deepEqual(videoType((t) => t.startsWith('video/mp4')), { mime: 'video/mp4;codecs=avc1.42E01E', type: 'video/mp4', ext: 'mp4' });
+  // Only the plain MP4.
+  assert.deepEqual(videoType((t) => t === 'video/mp4'), { mime: 'video/mp4', type: 'video/mp4', ext: 'mp4' });
+  // Firefox, Chromium: WebM.
+  assert.deepEqual(videoType((t) => t.startsWith('video/webm')), { mime: 'video/webm;codecs=vp9', type: 'video/webm', ext: 'webm' });
+  assert.equal(videoType(() => false), null);
+  // A check that throws is a no.
+  assert.equal(videoType(() => { throw new Error('x'); }), null);
+  assert.equal(VIDEO_TYPES[VIDEO_TYPES.length - 1], 'video/webm');
+  // No MediaRecorder, or a canvas that cannot be captured: no video.
+  const Canvas = function () {}; Canvas.prototype.captureStream = function () {};
+  const Rec = { isTypeSupported: (t) => t === 'video/webm' };
+  assert.equal(recordable({}), null);
+  assert.equal(recordable({ MediaRecorder: Rec }), null);
+  assert.equal(recordable({ MediaRecorder: Rec, HTMLCanvasElement: function () {} }), null);
+  assert.deepEqual(recordable({ MediaRecorder: Rec, HTMLCanvasElement: Canvas }), { mime: 'video/webm', type: 'video/webm', ext: 'webm' });
+  assert.equal(recordable({ MediaRecorder: { isTypeSupported: () => false }, HTMLCanvasElement: Canvas }), null);
+});
+
+test('the label video is named as the pictures', () => {
+  assert.equal(videoName(EN, 2026, 'mp4'), 'hopback-2026-label.mp4');
+  assert.equal(videoName(EN, null, 'webm'), 'hopback-hopback-label.webm');
 });

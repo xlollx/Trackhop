@@ -283,17 +283,23 @@ internal object HopbackLabel {
         }
     }
 
-    /** The 9:16 label on a sheet of [STORY_W] × [STORY_H] units; [rotation]: the record's turn (0 on the picture). */
-    fun drawStory(ctx: Context, c: Canvas, k: Content, rotation: Float = 0f, look: Look = Look()) {
+    /** The record's centre and radius on the 9:16 cut. */
+    private const val STORY_CX = 32f + 148f
+    private const val STORY_CY = 134f + 148f
+    private const val STORY_R = 148f
+
+    /**
+     * The 9:16 label on a sheet of [STORY_W] × [STORY_H] units; [rotation]: the record's turn (0 on the picture). Without
+     * [withLabel], the cut with its record bare: the ground the video's frames draw [drawStoryLabel] on.
+     */
+    fun drawStory(ctx: Context, c: Canvas, k: Content, rotation: Float = 0f, look: Look = Look(), withLabel: Boolean = true) {
         val ink = (if (look.dark) Vinyl.ink else Vinyl.paperInk).toArgb()
         val muted = (if (look.dark) Vinyl.muted else Vinyl.paperMuted).toArgb()
         ground(c, STORY_W, STORY_H, look.dark, STORY_W / 2, 0f, STORY_W * 1.1f)
         wordmark(c, 24f, 103f - 13f, 26f, ink, onDark = look.dark)
         c.drawText(k.heading, STORY_W - 24f, 108f, paint(ctx, muted, 15f, align = Paint.Align.RIGHT))
-        val cx = 32f + 148f
-        val cy = 134f + 148f
-        disc(c, cx, cy, 148f, white = !look.dark)
-        label(ctx, c, k, cx, cy, 148f * 0.72f, rotation, tracklist = true, ink = look.color)
+        disc(c, STORY_CX, STORY_CY, STORY_R, white = !look.dark)
+        if (withLabel) drawStoryLabel(ctx, c, k, rotation, look)
         var y = 460f
         if (k.stats.isNotEmpty()) { c.drawText(cut(k.stats, paint(ctx, ink, 15.5f), STORY_W - 40f), STORY_W / 2, y, paint(ctx, ink, 15.5f, align = Paint.Align.CENTER)); y += 22f }
         if (k.detail.isNotEmpty()) { c.drawText(cut(k.detail, bodyPaint(muted, 13.5f), STORY_W - 40f), STORY_W / 2, y, bodyPaint(muted, 13.5f)); y += 14f }
@@ -303,6 +309,10 @@ internal object HopbackLabel {
         appIcon(ctx, c, x, y + 4f, 22f)
         c.drawText(k.site, x + 30f, y + 20f, site)
     }
+
+    /** The 9:16 cut's label alone, turned by [rotation], where [drawStory] puts it. */
+    fun drawStoryLabel(ctx: Context, c: Canvas, k: Content, rotation: Float, look: Look = Look()) =
+        label(ctx, c, k, STORY_CX, STORY_CY, STORY_R * 0.72f, rotation, tracklist = true, ink = look.color)
 
     /** The 1:1 label on a sheet of [SQUARE] units: the record on the left, the tracklist beside it. */
     fun drawSquare(ctx: Context, c: Canvas, k: Content, rotation: Float = 0f, look: Look = Look()) {

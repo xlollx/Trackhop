@@ -158,6 +158,43 @@ object HopbackDeck {
     /** The share of the dated songs in decades past the ones kept ("Other decades together"), in whole percent; 0 when none. */
     fun otherDecades(w: Wrapped.Saved): Int = (100 - w.decades.sumOf { it.percent }).coerceAtLeast(0)
 
+    /** A decade under this share (in percent) is not a block of its own on "Your decades": it goes into "others". */
+    const val DECADE_FOLD = 3
+
+    /** The most decades "Your decades" shows as blocks of their own (the others together make one more). */
+    const val DECADE_BLOCKS = 5
+
+    /**
+     * A block of the bar of "Your decades": [decade] (0: the others together), its [percent], and its [rank] by share
+     * (0: the top decade, the gold one; 1 the next; -1: the others). Its width is its [percent] of the bar's [total].
+     */
+    data class DecadeBlock(val decade: Int, val percent: Int, val rank: Int) {
+        val other: Boolean get() = decade == 0
+    }
+
+    /**
+     * The bar of "Your decades": one block per decade in the order of time, the oldest on the left, the others (decades
+     * not kept, and the ones under [DECADE_FOLD] %) together in one block at the left end. The top decade is always a
+     * block of its own. Empty with no decades.
+     */
+    fun decadeBar(w: Wrapped.Saved): List<DecadeBlock> {
+        if (w.decades.isEmpty()) return emptyList()
+        // Wrapped keeps them by share, the biggest first: the rank is the place there.
+        val kept = w.decades.filterIndexed { i, d -> i == 0 || d.percent >= DECADE_FOLD }.take(DECADE_BLOCKS)
+        val other = (100 - kept.sumOf { it.percent }).coerceAtLeast(0)
+        val blocks = kept.mapIndexed { rank, d -> DecadeBlock(d.decade, d.percent, rank) }.sortedBy { it.decade }
+        return if (other > 0) listOf(DecadeBlock(0, other, -1)) + blocks else blocks
+    }
+
+    /** What the bar's blocks add up to (rounded shares can make 99 or 101): a block is [DecadeBlock.percent] of it wide. */
+    fun decadeTotal(bar: List<DecadeBlock>): Int = bar.sumOf { it.percent }.coerceAtLeast(1)
+
+    /** The top decade is the Hopback's own ("this decade"), not one gone by. */
+    fun decadeIsNow(w: Wrapped.Saved): Boolean = w.decades.firstOrNull()?.decade == w.year / 10 * 10
+
+    /** A decade as a sentence says it: the 1920s to the 1990s by their last two digits (the 90s), the others whole. */
+    fun decadeShort(decade: Int): Int = if (decade in 1920..1990) decade - 1900 else decade
+
     /**
      * The three picks of "Drop the needle": the first [NEEDLE_PICKS] top artists in an order that depends on the
      * Hopback alone ([Wrapped.Saved.id]), so it stays the same each time it is shown, and seldom puts the answer first.

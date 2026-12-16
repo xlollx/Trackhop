@@ -4928,6 +4928,9 @@
     <string name="hopback_card_close">Закрыть</string>
     <string name="hopback_card_share">Поделиться</string>
     <string name="hopback_card_share_square">Квадрат</string>
+    <string name="hopback_card_video">Видео</string>
+    <string name="hopback_card_video_making">Создаю видео…</string>
+    <string name="hopback_card_video_failed">Не удалось создать видео на этом телефоне: отправляю картинку.</string>
     <string name="hopback_card_progress">Карточка %1$d из %2$d</string>
     <string name="hopback_card_rewind_lead_listening">Твои прослушивания в %1$s, отпечатанные на пластинках. Нажимай, чтобы листать, сторона за стороной.</string>
     <string name="hopback_card_rewind_lead_library">Твои плейлисты и любимые треки в %1$s, отпечатанные на пластинках. Нажимай, чтобы листать, сторона за стороной.</string>
@@ -4960,9 +4963,14 @@
     <string name="hopback_card_counter_hours_note">сохранённой музыки</string>
     <string name="hopback_card_counter_per_day">Это примерно %1$s в день, каждый день периода.</string>
     <string name="hopback_card_grooves_eyebrow">Из каких лет твоя музыка</string>
-    <string name="hopback_card_grooves_title">Твои дорожки</string>
-    <string name="hopback_card_grooves_sub">Одно кольцо на десятилетие, от края к центру.</string>
-    <string name="hopback_card_grooves_other">Остальные десятилетия вместе: %1$d%%</string>
+    <string name="hopback_card_grooves_title">Твои десятилетия</string>
+    <string name="hopback_card_grooves_sub">Какая доля твоей музыки вышла в каждом десятилетии.</string>
+    <string name="hopback_card_grooves_sub_library">Какая доля треков из твоих плейлистов вышла в каждом десятилетии.</string>
+    <string name="hopback_card_grooves_other">другие %1$s</string>
+    <string name="hopback_card_grooves_now">Ты слушаешь в основном музыку этого десятилетия.</string>
+    <string name="hopback_card_grooves_now_library">В твоих плейлистах в основном музыка этого десятилетия.</string>
+    <string name="hopback_card_grooves_mostly">Твоя музыка — это в основном %1$s.</string>
+    <string name="hopback_card_grooves_mostly_library">Твои плейлисты — это в основном %1$s.</string>
     <string name="hopback_card_speed_eyebrow">Твой музыкальный возраст глазами проигрывателя</string>
     <string name="hopback_card_speed_title">Скорость пластинки</string>
     <string name="hopback_card_speed_rpm">об/мин</string>

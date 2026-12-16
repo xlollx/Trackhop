@@ -166,6 +166,38 @@ class HopbackDeckTest {
         assertEquals(30, HopbackDeck.otherDecades(noAge.copy(decades = listOf(Wrapped.Decade(1990, 3, 50), Wrapped.Decade(2000, 1, 20)))))
     }
 
+    @Test fun theDecadesBarIsInTheOrderOfTimeWithTheSmallOnesTogether() {
+        val d = { decade: Int, p: Int -> Wrapped.Decade(decade, 1, p) }
+        val base = Wrapped.Saved(id = "d", madeAt = 1, year = 2026, trackCount = 10)
+        fun bar(vararg ds: Wrapped.Decade) = HopbackDeck.decadeBar(base.copy(decades = ds.toList()))
+        // As Wrapped keeps them (by share): 43 / 39 / 17 / 1. The 1 % goes into the others, at the left; ranks by share.
+        val yt = bar(d(2020, 43), d(2010, 39), d(2000, 17), d(1990, 1))
+        assertEquals(listOf(0, 2000, 2010, 2020), yt.map { it.decade })
+        assertEquals(listOf(1, 17, 39, 43), yt.map { it.percent })
+        assertEquals(listOf(-1, 2, 1, 0), yt.map { it.rank })
+        assertTrue(yt.first().other)
+        assertEquals(100, HopbackDeck.decadeTotal(yt))
+        // Two decades, nothing else: no others block.
+        assertEquals(listOf(2010 to 44, 2020 to 56), bar(d(2020, 56), d(2010, 44)).map { it.decade to it.percent })
+        // One decade only.
+        assertEquals(listOf(HopbackDeck.DecadeBlock(1990, 100, 0)), bar(d(1990, 100)))
+        // Rounded shares adding up to 101: no others, and the widths are of 101.
+        val over = bar(d(2000, 34), d(1990, 34), d(1980, 33))
+        assertEquals(3, over.size)
+        assertEquals(101, HopbackDeck.decadeTotal(over))
+        // A top decade that is not the newest keeps the gold (rank 0) where it is in time.
+        val old = bar(d(1990, 50), d(2010, 30), d(2000, 20))
+        assertEquals(listOf(1990 to 0, 2000 to 2, 2010 to 1), old.map { it.decade to it.rank })
+        // Decades past the ones kept are the others too; a top decade under the fold still has its block.
+        assertEquals(listOf(0 to 70, 1970 to 30), bar(d(1970, 30)).map { it.decade to it.percent })
+        assertEquals(listOf(0 to 98, 1960 to 2), bar(d(1960, 2)).map { it.decade to it.percent })
+        assertTrue(HopbackDeck.decadeBar(base).isEmpty())
+        // This decade, or one gone by; a sentence says the 90s, the 2000s whole.
+        assertTrue(HopbackDeck.decadeIsNow(base.copy(decades = listOf(d(2020, 60)))))
+        assertFalse(HopbackDeck.decadeIsNow(base.copy(year = 2019, decades = listOf(d(2020, 60)))))
+        assertEquals(listOf(1910, 20, 90, 2000, 2010), listOf(1910, 1920, 1990, 2000, 2010).map(HopbackDeck::decadeShort))
+    }
+
     @Test fun theNeedlePicksAreTheTopThreeInAStableOrder() {
         val w = Wrapped.fromListening(report(), lastFm, Period.YEAR, 2026, madeAt = 1)
         val picks = HopbackDeck.needlePicks(w)

@@ -4513,6 +4513,9 @@
     <string name="hopback_card_close">닫기</string>
     <string name="hopback_card_share">공유</string>
     <string name="hopback_card_share_square">정사각형</string>
+    <string name="hopback_card_video">동영상</string>
+    <string name="hopback_card_video_making">동영상 만드는 중…</string>
+    <string name="hopback_card_video_failed">이 휴대폰에서 동영상을 만들지 못했어요. 대신 이미지를 공유해요.</string>
     <string name="hopback_card_progress">카드 %1$d / %2$d</string>
     <string name="hopback_card_rewind_lead_listening">%1$s에서 들은 음악을 레코드로 찍었어요. 탭해서 한 면씩 넘겨 보세요.</string>
     <string name="hopback_card_rewind_lead_library">%1$s의 플레이리스트와 좋아요한 곡을 레코드로 찍었어요. 탭해서 한 면씩 넘겨 보세요.</string>
@@ -4545,9 +4548,14 @@
     <string name="hopback_card_counter_hours_note">저장한 음악</string>
     <string name="hopback_card_counter_per_day">기간 동안 매일 약 %1$s이에요.</string>
     <string name="hopback_card_grooves_eyebrow">내 음악의 시대</string>
-    <string name="hopback_card_grooves_title">나의 그루브</string>
-    <string name="hopback_card_grooves_sub">10년마다 한 줄, 바깥에서 안쪽으로 재생돼요.</string>
-    <string name="hopback_card_grooves_other">그 밖의 시대 합계: %1$d%%</string>
+    <string name="hopback_card_grooves_title">나의 연대</string>
+    <string name="hopback_card_grooves_sub">들은 음악이 각 연대에 얼마나 발표됐는지 보여 줘요.</string>
+    <string name="hopback_card_grooves_sub_library">플레이리스트의 곡이 각 연대에 얼마나 발표됐는지 보여 줘요.</string>
+    <string name="hopback_card_grooves_other">기타 %1$s</string>
+    <string name="hopback_card_grooves_now">주로 이번 연대의 음악을 들어요.</string>
+    <string name="hopback_card_grooves_now_library">플레이리스트에는 주로 이번 연대의 음악이 있어요.</string>
+    <string name="hopback_card_grooves_mostly">주로 %1$s 음악을 들어요.</string>
+    <string name="hopback_card_grooves_mostly_library">플레이리스트에는 주로 %1$s 음악이 있어요.</string>
     <string name="hopback_card_speed_eyebrow">턴테이블이 말하는 나의 음악 나이</string>
     <string name="hopback_card_speed_title">레코드 속도</string>
     <string name="hopback_card_speed_rpm">RPM</string>

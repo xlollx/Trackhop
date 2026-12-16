@@ -1614,14 +1614,24 @@ object Cards {
 
     // ------------------------------------------------------------------ out of the app
 
-    /** Writes the PNG in the cache and opens the system share sheet on it. */
-    fun share(ctx: Context, bmp: Bitmap, name: String) {
+    /** The cache folder the shared files go in (the only one the provider shares), files over an hour old swept away. */
+    fun shareDir(ctx: Context): File {
         val dir = File(ctx.cacheDir, "cards").apply { mkdirs() }
         dir.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 3_600_000 }?.forEach { it.delete() }
-        val file = File(dir, name.replace(Regex("""[^A-Za-z0-9._-]+"""), "_").take(60) + ".png")
+        return dir
+    }
+
+    /** Writes the PNG in the cache and opens the system share sheet on it. */
+    fun share(ctx: Context, bmp: Bitmap, name: String) {
+        val file = File(shareDir(ctx), name.replace(Regex("""[^A-Za-z0-9._-]+"""), "_").take(60) + ".png")
         FileOutputStream(file).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        shareFile(ctx, file, "image/png")
+    }
+
+    /** Opens the system share sheet on [file] (in [shareDir]) as [mime]. */
+    fun shareFile(ctx: Context, file: File, mime: String) {
         val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".cards", file)
-        val send = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val send = Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         runCatching { ctx.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 

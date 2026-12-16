@@ -1,7 +1,8 @@
 // Hopback's story on a page: the cards of hopback-cards.js one at a time (tap, arrow keys, swipe), a progress
 // line with a small record hopping along it, "See all" side by side, and each card saved or shared as a PNG.
 // The label (the last card) is drawn here on a canvas, 9:16 and 1:1, light or dark in a colour chosen under it:
-// what is seen is what is saved.
+// what is seen is what is saved. The 9:16 label is also made as a short looping video of its record turning
+// (MediaRecorder: MP4 where the browser records it, else WebM), where the browser can record a canvas.
 // Shared by the site's /hopback and the page of Trackhop Desktop and Docker (a copy, the same bytes, in
 // server/src/main/resources/hopback/). It makes no request but for the cover pictures already on the page.
 //
@@ -13,7 +14,7 @@
 //   oldest {title, artist, year}, covers [urls].
 // options: strings (in place of EN's), lang, num (writes a number), sample (read the covers' colours: only
 // for pictures of the page's own address), onMode (told "story" or "all").
-import { cards, EN, say, labelLines, rpm, dominant, look, inkColour, INKS, trackLines, tidy } from './hopback-cards.js';
+import { cards, EN, say, labelLines, rpm, dominant, look, inkColour, INKS, trackLines, tidy, VIDEO, videoFrames, videoAngle, videoAt, recordable, videoName } from './hopback-cards.js';
 import { WORDMARK, WM_BOX } from './hopback-wordmark.js';
 
 const ICONS = {
@@ -25,6 +26,7 @@ const ICONS = {
   story: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg>',
   sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+  video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3"/></svg>',
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 };
 const DISP = '"Hopback Outfit", Outfit, system-ui, sans-serif';
@@ -122,8 +124,17 @@ function ground(c, W, H, dark, gx, gy, gr) {
  * vinyl), the label in one of INKS ([lk], as look() makes it): the same picture is shown and saved.
  */
 export async function drawLabel(canvas, m, S = EN, num = (n) => n.toLocaleString('en'), square = false, lk = look()) {
+  const icon = await appIcon();
+  paintLabel(canvas, m, S, num, square, lk, icon);
+}
+
+/**
+ * The label drawn now ([icon] loaded). [part]: 'all'; 'ground', the 9:16 cut with its record bare (no label); 'label',
+ * the 9:16 label alone, turned by [rotation] degrees, drawn over what the canvas holds (a video's frame on its ground).
+ */
+function paintLabel(canvas, m, S, num, square, lk, icon, part = 'all', rotation = 0) {
   const W = 1080, H = square ? 1080 : 1920;
-  canvas.width = W; canvas.height = H;
+  if (part !== 'label') { canvas.width = W; canvas.height = H; }
   const c = canvas.getContext('2d');
   const dark = !!lk.dark, label = inkColour(lk.ink);
   const ink = dark ? '#F5F2EC' : '#17161A', muted = dark ? 'rgba(245,242,236,.78)' : '#55524C';
@@ -132,18 +143,36 @@ export async function drawLabel(canvas, m, S = EN, num = (n) => n.toLocaleString
   const names = (m.topArtists || []).slice(0, 5).map((a) => a.name);
   const lines = labelLines(m, S, num);
   const head = S.subtitle + (year ? ' · ' + year : '');
-  const icon = await appIcon();
   const hole = (cx, cy) => {
     c.beginPath(); c.arc(cx, cy, 10.5, 0, 2 * Math.PI); c.fillStyle = dark ? '#0a0a0b' : '#F3EFE7'; c.fill();
     c.lineWidth = 4.5; c.strokeStyle = dark ? 'rgba(255,255,255,.35)' : shade(label, 0.25); c.stroke();
   };
   c.textBaseline = 'alphabetic';
   if (!square) {
-    ground(c, W, H, dark, W / 2, 0, H * 0.6 / 0.7);
-    wordmarkOn(c, dark ? 'd' : 'l', 72, 270, 78, ink);
-    font(c, 600, 45); c.fillStyle = muted; c.textAlign = 'right'; c.fillText(head, W - 72, 328); c.textAlign = 'left';
     const cx = 540, cy = 846, r = 444;
-    record(c, cx, cy, r, !dark);
+    if (part !== 'label') {
+      ground(c, W, H, dark, W / 2, 0, H * 0.6 / 0.7);
+      wordmarkOn(c, dark ? 'd' : 'l', 72, 270, 78, ink);
+      font(c, 600, 45); c.fillStyle = muted; c.textAlign = 'right'; c.fillText(head, W - 72, 328); c.textAlign = 'left';
+      record(c, cx, cy, r, !dark);
+    }
+    if (part !== 'ground') storyLabel(cx, cy, r);
+    if (part === 'label') return;
+    c.textAlign = 'center';
+    let y = 1376;
+    if (lines[0]) { font(c, 600, 46.5); c.fillStyle = ink; c.fillText(fit(c, lines[0], W - 144), W / 2, y); y += 54; }
+    if (lines[1]) { c.font = '400 40.5px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; c.fillStyle = muted; c.fillText(fit(c, lines[1], W - 144), W / 2, y); y += 50; }
+    font(c, 600, 39); c.fillStyle = ink;
+    const site = 'trackhop.org', sw = c.measureText(site).width, iw = 66, total = iw + 24 + sw;
+    if (icon) c.drawImage(icon, W / 2 - total / 2, y - 18, iw, iw);
+    c.textAlign = 'left'; c.fillText(site, W / 2 - total / 2 + iw + 24, y + 28);
+    return;
+  }
+  /** The 9:16 label on the record ([r] round [cx], [cy]), turned by [rotation], and the spindle hole. */
+  function storyLabel(cx, cy, r) {
+    c.save();
+    if (rotation) { c.translate(cx, cy); c.rotate(rotation * Math.PI / 180); c.translate(-cx, -cy); }
+    c.textBaseline = 'alphabetic';
     const lr = r * 0.72, k = (2 * lr) / 220;
     c.beginPath(); c.arc(cx, cy, lr, 0, 2 * Math.PI); c.fillStyle = label; c.fill();
     c.save(); c.translate(cx - 110 * k, cy - 110 * k); c.scale(k, k);
@@ -170,16 +199,8 @@ export async function drawLabel(canvas, m, S = EN, num = (n) => n.toLocaleString
       font(c, 500, t.size); c.fillText(t.text.slice(sp), x + nw, y);
     }
     c.restore();
+    c.restore();
     hole(cx, cy);
-    c.textAlign = 'center';
-    let y = 1376;
-    if (lines[0]) { font(c, 600, 46.5); c.fillStyle = ink; c.fillText(fit(c, lines[0], W - 144), W / 2, y); y += 54; }
-    if (lines[1]) { c.font = '400 40.5px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; c.fillStyle = muted; c.fillText(fit(c, lines[1], W - 144), W / 2, y); y += 50; }
-    font(c, 600, 39); c.fillStyle = ink;
-    const site = 'trackhop.org', sw = c.measureText(site).width, iw = 66, total = iw + 24 + sw;
-    if (icon) c.drawImage(icon, W / 2 - total / 2, y - 18, iw, iw);
-    c.textAlign = 'left'; c.fillText(site, W / 2 - total / 2 + iw + 24, y + 28);
-    return;
   }
   // 1:1: the record on the left, the top five beside it.
   ground(c, W, H, dark, 216, 324, 760 / 0.7);
@@ -209,6 +230,56 @@ export async function drawLabel(canvas, m, S = EN, num = (n) => n.toLocaleString
   if (second) c.fillText(fit(c, second, W - 132 - 120), 66, H - 66);
   if (icon) c.drawImage(icon, W - 66 - 90, H - 60 - 90, 90, 90);
   font(c, 600, 30); c.fillStyle = muted; c.textAlign = 'right'; c.fillText('trackhop.org', W - 66, H - 60 - 90 - 24); c.textAlign = 'left';
+}
+
+// ---------------------------------------------------------------- the label as a video
+
+/**
+ * The 9:16 label as a short video (VIDEO): its ground drawn once, then each frame that and the label turned by
+ * videoAngle(i), drawn on a canvas off the page at the pace of the video (MediaRecorder stamps frames as they come) and
+ * recorded as [type] (videoType). [progress] is told 0..1; [signal] stops it (an AbortError). Resolves to the Blob.
+ */
+export async function labelVideo(m, S, num, lk, type, { progress = () => {}, signal } = {}) {
+  if (document.fonts && document.fonts.load) { try { await document.fonts.load('700 40px "Hopback Outfit"'); } catch (e) { /* the system's font */ } }
+  const icon = await appIcon();
+  const bg = document.createElement('canvas');
+  paintLabel(bg, m, S, num, false, lk, icon, 'ground');
+  const cv = document.createElement('canvas');
+  cv.width = VIDEO.width; cv.height = VIDEO.height;
+  // On the page, out of sight: some browsers record a canvas only while it is in the document.
+  cv.setAttribute('aria-hidden', 'true');
+  cv.style.cssText = 'position:fixed;left:-30000px;top:0;width:16px;height:28px;pointer-events:none;';
+  document.body.append(cv);
+  const c = cv.getContext('2d');
+  const frame = (i) => { c.drawImage(bg, 0, 0); paintLabel(cv, m, S, num, false, lk, icon, 'label', videoAngle(i)); };
+  frame(0);
+  let stream = cv.captureStream(0), track = stream.getVideoTracks()[0];
+  const manual = track && typeof track.requestFrame === 'function';
+  if (!manual) { stream.getTracks().forEach((t) => t.stop()); stream = cv.captureStream(VIDEO.fps); track = stream.getVideoTracks()[0]; }
+  const chunks = [];
+  const rec = new MediaRecorder(stream, { mimeType: type.mime, videoBitsPerSecond: VIDEO.bits });
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  const stopped = new Promise((resolve, reject) => { rec.onstop = resolve; rec.onerror = (e) => reject(e.error || new Error('recorder')); });
+  try {
+    rec.start(1000);
+    const n = videoFrames(), t0 = performance.now();
+    for (let i = 0; i < n; i++) {
+      if (signal && signal.aborted) break;
+      if (i) frame(i);
+      if (manual) track.requestFrame();
+      progress((i + 1) / n);
+      const wait = t0 + videoAt(i + 1) - performance.now();
+      await new Promise((r) => setTimeout(r, Math.max(0, wait)));
+    }
+    if (rec.state !== 'inactive') rec.stop();
+    await stopped;
+  } finally {
+    stream.getTracks().forEach((t) => t.stop());
+    cv.remove();
+  }
+  if (signal && signal.aborted) throw new DOMException('cancelled', 'AbortError');
+  if (!chunks.length) throw new Error('no video');
+  return new Blob(chunks, { type: type.type });
 }
 
 // ---------------------------------------------------------------- a card as a PNG
@@ -272,8 +343,8 @@ function apple() {
   return /iP(hone|od|ad)/.test(n.userAgent || '') || (n.platform === 'MacIntel' && n.maxTouchPoints > 1);
 }
 const blobData = (blob) => new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(blob); });
-function canShareFiles() {
-  try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [new File([new Blob([''], { type: 'image/png' })], 'h.png', { type: 'image/png' })] })); } catch (e) { return false; }
+function canShareFiles(type = 'image/png', name = 'h.png') {
+  try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [new File([new Blob([''], { type })], name, { type })] })); } catch (e) { return false; }
 }
 
 // ---------------------------------------------------------------- the story
@@ -296,8 +367,10 @@ export function mount(box, model, options = {}) {
   try { lk = look(JSON.parse(localStorage.getItem(LOOK_KEY) || 'null')); } catch (e) { /* none kept, or no storage */ }
   const lookControls = '<span class="hb-look"><button type="button" class="hb-theme"></button><span class="hb-inks" role="radiogroup" aria-label="' + escAttr(S.label_inks) + '">' +
     INKS.map(([key, hex], i) => '<button type="button" class="hb-ink" role="radio" data-ink="' + key + '" style="--ink:' + hex + '" aria-label="' + escAttr(say(S.label_ink, { i: i + 1, n: INKS.length })) + '"></button>').join('') + '</span></span>';
+  // The label as a video too, where this browser can record a canvas (MP4 where it can, else WebM).
+  const vtype = recordable(window);
   const acts = (kind) => kind === 'label'
-    ? lookControls + btn('save-story', S.save_story, 'save', true) + btn('save-square', S.save_square, 'save') + (sharing ? btn('share-label', S.share, 'share') : '')
+    ? lookControls + btn('save-story', S.save_story, 'save', true) + btn('save-square', S.save_square, 'save') + (vtype ? btn('video', S.video, 'video') : '') + (sharing ? btn('share-label', S.share, 'share') : '')
     : btn('save', S.save, 'save') + (sharing ? btn('share', S.share, 'share') : '');
   const slots = list.map((card, i) => '<figure class="hb-slot" data-i="' + i + '"><div class="hb-frame">' + card.html + '</div><figcaption class="hb-slot-acts">' + acts(card.kind) + '</figcaption></figure>').join('');
   const square = '<figure class="hb-slot hb-extra"><div class="hb-frame hb-square"><canvas class="hb-label-sq" width="1080" height="1080" role="img" aria-label="' + escAttr(say(S.label_alt, { text: labelLines(m, S, num).join('. ') })) + '"></canvas></div>' +
@@ -443,21 +516,26 @@ export function mount(box, model, options = {}) {
     return { blob: await cardPng(slot.querySelector('.hb-c')), name: say(S.file, { year: yearName, card: kind }) };
   }
   const labelsReady = () => (document.fonts && document.fonts.ready ? document.fonts.ready.then(() => Promise.all([...root.querySelectorAll('canvas.hb-label')].map((cv) => drawLabel(cv, m, S, num, false, lk)).concat(drawLabel(root.querySelector('canvas.hb-label-sq'), m, S, num, true, lk)))) : Promise.resolve());
-  const shareFile = (blob, name) => navigator.share({ files: [new File([blob], name, { type: 'image/png' })], title: 'Hopback' });
+  const shareFile = (blob, name) => navigator.share({ files: [new File([blob], name, { type: blob.type || 'image/png' })], title: 'Hopback' });
   /**
    * The picture made, on a sheet over the page: pressed and held, it goes to Photos on an iPhone; Share and Download
    * beside it. Shown where a download would end up in Files, and where Share was refused (the tap that asked for it
    * is too long ago once the picture is made: a second tap here shares at once).
    */
   async function sheet(blob, name, from) {
+    // A video plays in it (looping, muted); a picture is pressed and held into Photos.
+    const video = /^video\//.test(blob.type || '');
+    const can = video ? canShareFiles(blob.type, name) : sharing;
     let src;
-    try { src = await blobData(blob); } catch (e) { src = URL.createObjectURL(blob); }
+    if (video) src = URL.createObjectURL(blob);
+    else try { src = await blobData(blob); } catch (e) { src = URL.createObjectURL(blob); }
     for (const old of root.querySelectorAll('.hb-sheet')) old.remove();
     const box = document.createElement('div');
     box.className = 'hb-sheet';
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', name);
-    box.innerHTML = '<div class="hb-sheet-in"><img alt="" src="' + escAttr(src) + '"><p>' + escAttr(S.hold) + '</p><div class="hb-sheet-acts">' +
-      (sharing ? btn('sheet-share', S.share, 'share', true) : '') + btn('sheet-save', S.download, 'save', !sharing) + btn('sheet-close', S.close, 'close') + '</div></div>';
+    box.innerHTML = '<div class="hb-sheet-in">' + (video ? '<video src="' + escAttr(src) + '" autoplay loop muted playsinline controls></video>' : '<img alt="" src="' + escAttr(src) + '">') +
+      '<p>' + escAttr(video ? S.video_hold : S.hold) + '</p><div class="hb-sheet-acts">' +
+      (can ? btn('sheet-share', S.share, 'share', true) : '') + btn('sheet-save', S.download, 'save', !can) + btn('sheet-close', S.close, 'close') + '</div></div>';
     root.append(box);
     const close = () => {
       box.remove();
@@ -475,9 +553,29 @@ export function mount(box, model, options = {}) {
     });
     box.querySelector('[data-act="sheet-close"]').focus();
   }
+  // The label's video: the button turns into Cancel while it is made; then the sheet (Share, Download) where a file
+  // can be shared or a download would land in Files (iPhone), else a download. A WebM says so (some apps take MP4 only).
+  let making = null;
+  async function makeVideo(b) {
+    if (making) { making.abort(); return; }
+    making = new AbortController();
+    const label = b.querySelector('span'), was = label.textContent;
+    label.textContent = S.cancel;
+    msg.textContent = S.video_making;
+    try {
+      const blob = await labelVideo(m, S, num, lk, vtype, { signal: making.signal, progress: (p) => { msg.textContent = S.video_making + ' ' + Math.round(p * 100) + '%'; } });
+      msg.textContent = vtype.ext === 'webm' ? S.video_webm : '';
+      const name = videoName(S, m.year, vtype.ext);
+      if (canShareFiles(blob.type, name) || apple()) await sheet(blob, name, b);
+      else download(blob, name);
+    } catch (err) {
+      msg.textContent = err && err.name === 'AbortError' ? '' : S.video_failed;
+    } finally { making = null; label.textContent = was; }
+  }
   deck.addEventListener('click', async (e) => {
     const b = e.target.closest('.hb-slot-acts .hb-btn');
     if (!b) return;
+    if (b.dataset.act === 'video') return makeVideo(b);
     const act = b.dataset.act, slot = b.closest('.hb-slot');
     b.disabled = true; msg.textContent = S.making;
     try {

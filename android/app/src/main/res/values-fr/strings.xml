@@ -4661,6 +4661,9 @@
     <string name="hopback_card_close">Fermer</string>
     <string name="hopback_card_share">Partager</string>
     <string name="hopback_card_share_square">Carrée</string>
+    <string name="hopback_card_video">Vidéo</string>
+    <string name="hopback_card_video_making">Création de la vidéo…</string>
+    <string name="hopback_card_video_failed">Impossible de créer la vidéo sur ce téléphone : l\'image est partagée à la place.</string>
     <string name="hopback_card_progress">Carte %1$d sur %2$d</string>
     <string name="hopback_card_rewind_lead_listening">Tes écoutes sur %1$s, pressées sur des disques. Touche pour avancer, une face à la fois.</string>
     <string name="hopback_card_rewind_lead_library">Tes playlists et titres aimés sur %1$s, pressés sur des disques. Touche pour avancer, une face à la fois.</string>
@@ -4693,9 +4696,14 @@
     <string name="hopback_card_counter_hours_note">de musique enregistrée</string>
     <string name="hopback_card_counter_per_day">Soit environ %1$s par jour, chaque jour de la période.</string>
     <string name="hopback_card_grooves_eyebrow">De quand date ta musique</string>
-    <string name="hopback_card_grooves_title">Tes sillons</string>
-    <string name="hopback_card_grooves_sub">Un anneau par décennie, joué de l\'extérieur vers le centre.</string>
-    <string name="hopback_card_grooves_other">Autres décennies ensemble : %1$d %%</string>
+    <string name="hopback_card_grooves_title">Tes décennies</string>
+    <string name="hopback_card_grooves_sub">La part de la musique que tu as écoutée sortie dans chaque décennie.</string>
+    <string name="hopback_card_grooves_sub_library">La part des titres de tes playlists sortis dans chaque décennie.</string>
+    <string name="hopback_card_grooves_other">autres %1$s</string>
+    <string name="hopback_card_grooves_now">Tu écoutes surtout de la musique de cette décennie.</string>
+    <string name="hopback_card_grooves_now_library">Tes playlists contiennent surtout de la musique de cette décennie.</string>
+    <string name="hopback_card_grooves_mostly">Tu écoutes surtout de la musique des %1$s.</string>
+    <string name="hopback_card_grooves_mostly_library">Tes playlists contiennent surtout de la musique des %1$s.</string>
     <string name="hopback_card_speed_eyebrow">Ton âge musical, dit par une platine</string>
     <string name="hopback_card_speed_title">Vitesse du disque</string>
     <string name="hopback_card_speed_rpm">tours</string>

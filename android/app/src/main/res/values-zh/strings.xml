@@ -4514,6 +4514,9 @@
     <string name="hopback_card_close">关闭</string>
     <string name="hopback_card_share">分享</string>
     <string name="hopback_card_share_square">方形</string>
+    <string name="hopback_card_video">视频</string>
+    <string name="hopback_card_video_making">正在制作视频…</string>
+    <string name="hopback_card_video_failed">无法在这台手机上制作视频，改为分享图片。</string>
     <string name="hopback_card_progress">第 %1$d 张，共 %2$d 张</string>
     <string name="hopback_card_rewind_lead_listening">你在 %1$s 上的播放，压成了唱片。轻点翻看，一次一面。</string>
     <string name="hopback_card_rewind_lead_library">你在 %1$s 上的歌单和喜欢的歌曲，压成了唱片。轻点翻看，一次一面。</string>
@@ -4546,9 +4549,14 @@
     <string name="hopback_card_counter_hours_note">已保存的音乐</string>
     <string name="hopback_card_counter_per_day">相当于这段时间每天约 %1$s。</string>
     <string name="hopback_card_grooves_eyebrow">你的音乐来自哪个年代</string>
-    <string name="hopback_card_grooves_title">你的音轨</string>
-    <string name="hopback_card_grooves_sub">每个年代一圈，从外向内播放。</string>
-    <string name="hopback_card_grooves_other">其他年代合计：%1$d%%</string>
+    <string name="hopback_card_grooves_title">你的年代</string>
+    <string name="hopback_card_grooves_sub">你听过的音乐中，各个年代发行的各占多少。</string>
+    <string name="hopback_card_grooves_sub_library">你的歌单里，各个年代发行的歌曲各占多少。</string>
+    <string name="hopback_card_grooves_other">其他 %1$s</string>
+    <string name="hopback_card_grooves_now">你听的主要是这个年代的音乐。</string>
+    <string name="hopback_card_grooves_now_library">你的歌单里主要是这个年代的音乐。</string>
+    <string name="hopback_card_grooves_mostly">你听的主要是%1$s的音乐。</string>
+    <string name="hopback_card_grooves_mostly_library">你的歌单里主要是%1$s的音乐。</string>
     <string name="hopback_card_speed_eyebrow">唱机眼中的你的音乐年龄</string>
     <string name="hopback_card_speed_title">唱片转速</string>
     <string name="hopback_card_speed_rpm">转</string>

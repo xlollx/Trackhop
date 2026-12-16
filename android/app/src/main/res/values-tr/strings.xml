@@ -4650,6 +4650,9 @@
     <string name="hopback_card_close">Kapat</string>
     <string name="hopback_card_share">Paylaş</string>
     <string name="hopback_card_share_square">Kare</string>
+    <string name="hopback_card_video">Video</string>
+    <string name="hopback_card_video_making">Video hazırlanıyor…</string>
+    <string name="hopback_card_video_failed">Bu telefonda video oluşturulamadı: bunun yerine görsel paylaşılıyor.</string>
     <string name="hopback_card_progress">Kart %1$d / %2$d</string>
     <string name="hopback_card_rewind_lead_listening">%1$s dinlemelerin plaklara basıldı. Dokunarak ilerle, her seferinde bir yüz.</string>
     <string name="hopback_card_rewind_lead_library">%1$s çalma listelerin ve beğendiğin şarkılar plaklara basıldı. Dokunarak ilerle, her seferinde bir yüz.</string>
@@ -4682,9 +4685,14 @@
     <string name="hopback_card_counter_hours_note">kayıtlı müzik</string>
     <string name="hopback_card_counter_per_day">Bu, dönem boyunca her gün yaklaşık %1$s demek.</string>
     <string name="hopback_card_grooves_eyebrow">Müziğin hangi yıllardan</string>
-    <string name="hopback_card_grooves_title">Senin oyukların</string>
-    <string name="hopback_card_grooves_sub">Her on yıl için bir halka, dıştan içe çalınır.</string>
-    <string name="hopback_card_grooves_other">Diğer on yıllar toplamı: %%%1$d</string>
+    <string name="hopback_card_grooves_title">On yılların</string>
+    <string name="hopback_card_grooves_sub">Dinlediğin müziğin ne kadarı hangi on yılda çıktı.</string>
+    <string name="hopback_card_grooves_sub_library">Çalma listelerindeki şarkıların ne kadarı hangi on yılda çıktı.</string>
+    <string name="hopback_card_grooves_other">diğer %1$s</string>
+    <string name="hopback_card_grooves_now">Çoğunlukla bu on yılın müziğini dinliyorsun.</string>
+    <string name="hopback_card_grooves_now_library">Çalma listelerinde çoğunlukla bu on yılın müziği var.</string>
+    <string name="hopback_card_grooves_mostly">Dinlediğin müziğin çoğu %1$sndan.</string>
+    <string name="hopback_card_grooves_mostly_library">Çalma listelerindeki müziğin çoğu %1$sndan.</string>
     <string name="hopback_card_speed_eyebrow">Bir pikabın gözünden müzik yaşın</string>
     <string name="hopback_card_speed_title">Plak hızı</string>
     <string name="hopback_card_speed_rpm">devir</string>
