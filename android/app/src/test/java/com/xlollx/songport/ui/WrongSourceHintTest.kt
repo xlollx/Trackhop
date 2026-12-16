@@ -115,6 +115,10 @@ class WrongSourceHintTest {
         assertEquals("SoundCloud", unreadableLinkName("https://snd.sc/AbCdEf", null, none))
         assertEquals("NetEase Cloud Music", unreadableLinkName(netease, null, none))
         assertEquals("Anghami", unreadableLinkName(anghami, null, none))
+        // By the services' own names, not their ids capitalised ("Tidal", "Youtube", "Apple").
+        assertEquals("TIDAL", unreadableLinkName(tidal, null, none))
+        assertEquals("YouTube", unreadableLinkName(youtube, null, none))
+        assertEquals("Apple Music", unreadableLinkName(apple, null, none))
     }
 
     @Test fun aLinkTheBuildCanReadIsNoNewsOfThatKind() {

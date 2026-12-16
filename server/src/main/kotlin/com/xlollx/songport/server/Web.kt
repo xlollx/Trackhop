@@ -18,6 +18,7 @@ import com.xlollx.songport.providers.OAuthProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.YouTubeProvider
 import com.xlollx.songport.providers.RatingWriter
+import com.xlollx.songport.providers.brand
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.JobConflicts
 import com.xlollx.songport.sync.PlaylistLinks
@@ -1444,11 +1445,17 @@ if (location.hash.length > 1) {
 
     /**
      * When a link pasted for [src] belongs to another service: a sentence pointing to that service, or null.
-     * Which service and what to call it is [WrongSource]'s, which the app words in its own strings.
+     * Which service and what to call it is [WrongSource]'s, which the app words in its own strings (the same
+     * sentences: wrong_source_pick, wrong_source_unreadable). A connector answers to its links' id
+     * ([WrongSource.linkId]: YouTube Music's "ytm" to "youtube", a web route's "spotify_bridge" to "spotify"),
+     * so its own links are never another service's; and a service is called by its plain name ([brand]:
+     * "SoundCloud", not the connector's "SoundCloud (public links, unofficial)").
      */
     internal fun wrongSourceHint(src: MusicProvider, text: String): String? {
-        val h = WrongSource.hint(text, src.serviceId) { id -> Providers.services().firstOrNull { it.serviceId == id }?.label(env) } ?: return null
-        return if (h.available) "This is a ${h.name} link: pick ${h.name} as the source." else "This is a ${h.name} link, and this version of Trackhop can't read ${h.name} links."
+        val h = WrongSource.hint(text, WrongSource.linkId(src.serviceId)) { id ->
+            Providers.services().firstOrNull { WrongSource.linkId(it.serviceId) == id }?.brand
+        } ?: return null
+        return if (h.available) "This is a link to ${h.name}: pick ${h.name} as the source." else "This is a link to ${h.name}, and this version of Trackhop can't read ${h.name} links."
     }
 
     /** Synology Audio Station as a sync's destination: writing to it is experimental, so the form asks for an "I understand". */

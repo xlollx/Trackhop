@@ -84,10 +84,25 @@ class WrongSourceTest {
         assertEquals("Gaana", WrongSource.hint("https://gaana.com/playlist/gaana-dj-bollywood-top-50-1", "spotify", none)?.name)
         assertEquals("KKBOX", WrongSource.hint("https://www.kkbox.com/tw/tc/playlist/4nUZM-TY2aVxZ2xaA-", "spotify", none)?.name)
         assertEquals("Tunefind", WrongSource.hint("https://www.tunefind.com/show/4242", "spotify", none)?.name)
-        // A service the table does not know is named by its id, capitalised.
+        // The services' own names, never their ids capitalised ("Tidal", "Youtube", "Apple").
         assertEquals("Deezer", WrongSource.hint(deezer, "spotify", none)?.name)
-        assertEquals("Tidal", WrongSource.hint(tidal, "spotify", none)?.name)
+        assertEquals("TIDAL", WrongSource.hint(tidal, "spotify", none)?.name)
+        assertEquals("YouTube", WrongSource.hint(youtube, "spotify", none)?.name)
+        assertEquals("Apple Music", WrongSource.hint(apple, "spotify", none)?.name)
+        assertEquals("Spotify", WrongSource.hint(spotify, "youtube", none)?.name)
+        assertEquals("Playlist file", WrongSource.hint("https://example.org/lists/road%20trip.xspf", "spotify", none)?.name)
         assertFalse(WrongSource.hint(deezer, "spotify", none)!!.available)
+    }
+
+    @Test fun everyServiceWhoseLinksAreReadHasItsOwnName() {
+        val unnamed = PlaylistLinks.serviceIds - WrongSource.NAMES.keys
+        assertTrue("no name for $unnamed", unnamed.isEmpty())
+        // SoundCloud's short links are read apart (serviceIn), and named the same.
+        assertEquals("SoundCloud", WrongSource.fallbackName(SoundCloudPublic.SERVICE))
+    }
+
+    @Test fun onlyAServiceNoTableKnowsIsNamedByItsId() {
+        assertEquals("Someservice", WrongSource.fallbackName("someservice"))
     }
 
     @Test fun theLinkOfTheServiceAlreadyChosenIsNoNews() {

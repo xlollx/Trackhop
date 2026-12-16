@@ -23,18 +23,29 @@ object WrongSource {
     fun serviceIn(text: String): String? =
         PlaylistLinks.parse(text)?.providerId ?: (if (SOUNDCLOUD_SHORT.containsMatchIn(text)) SoundCloudPublic.SERVICE else null)
 
-    /** What to call [serviceId] where this build has no connector to name it. */
-    fun fallbackName(serviceId: String): String = when (serviceId) {
-        "soundcloud" -> "SoundCloud"
-        "netease" -> "NetEase Cloud Music"
-        "qqmusic" -> "QQ Music"
-        "anghami" -> "Anghami"
-        "jiosaavn" -> "JioSaavn"
-        "gaana" -> "Gaana"
-        "tunefind" -> "Tunefind"
-        "kkbox" -> "KKBOX"
-        else -> serviceId.replaceFirstChar { it.uppercase() }
-    }
+    /**
+     * The services' own names, by the id [PlaylistLinks] gives their links: every one it reads has one
+     * (WrongSourceTest checks it), so a link is never said to be "a Youtube" or "a Tidal" one.
+     */
+    internal val NAMES: Map<String, String> = mapOf(
+        "spotify" to "Spotify",
+        "apple" to "Apple Music",
+        "youtube" to "YouTube",
+        "deezer" to "Deezer",
+        "tidal" to "TIDAL",
+        "soundcloud" to "SoundCloud",
+        "netease" to "NetEase Cloud Music",
+        "qqmusic" to "QQ Music",
+        "anghami" to "Anghami",
+        "jiosaavn" to "JioSaavn",
+        "gaana" to "Gaana",
+        "kkbox" to "KKBOX",
+        "tunefind" to "Tunefind",
+        "playlisturl" to "Playlist file",
+    )
+
+    /** What to call [serviceId] where this build has no connector to name it: its own name ([NAMES]); the id itself only for one it does not know. */
+    fun fallbackName(serviceId: String): String = NAMES[serviceId] ?: serviceId.replaceFirstChar { it.uppercase() }
 
     /**
      * The id [PlaylistLinks] gives the links of the service connector [serviceId] reads: a connector with
