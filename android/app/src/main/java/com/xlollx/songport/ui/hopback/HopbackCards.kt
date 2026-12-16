@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -294,13 +295,15 @@ internal fun NeedleCard(s: StoryScope, clock: CardClock, onSkip: () -> Unit) {
         CardTitle(stringResource(R.string.hopback_card_needle_title), Vinyl.gold)
         CardSub(stringResource(if (s.w.listening) R.string.hopback_card_needle_sub_listening else R.string.hopback_card_needle_sub_library), t.muted)
         // The plinth: the mat with its spindle, the record dropped on it once picked, the arm.
-        Box(Modifier.padding(top = 18.dp, start = 4.dp, end = 4.dp).fillMaxWidth().height(208.dp).clip(RoundedCornerShape(18.dp))
+        // It gives way on short screens (scaled down, never cut), so the foot below always has its room.
+        BoxWithConstraints(Modifier.padding(top = 18.dp, start = 4.dp, end = 4.dp).fillMaxWidth().weight(20f), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.fillMaxWidth().height(minOf(208.dp, maxHeight)).clip(RoundedCornerShape(18.dp))
             .background(Brush.verticalGradient(listOf(Color(0xFF1E1E22), Color(0xFF141417)))).clearAndSetSemantics { }) {
             val land = if (picked == null) 0f else if (!clock.motion) 1f else EaseOutQuick.transform(((clock.now - pickedAt) / 400f).coerceIn(0f, 1f))
             val arm = if (picked == null) 0f else if (!clock.motion) 1f else EaseArm.transform(((clock.now - pickedAt - 150) / 900f).coerceIn(0f, 1f))
             val pickedImage = picked?.let { s.image(it.cover) }
             Canvas(Modifier.fillMaxSize()) {
-                val u = density
+                val u = size.height / 208f
                 val mc = Offset(22 * u + 88 * u, 16 * u + 88 * u)
                 drawCircle(Color(0xFF0E0E10), 94 * u, mc)
                 for (i in 0 until 8) drawCircle(if (i % 2 == 0) Color(0xFF202024) else Color(0xFF1B1B1F), 88 * u - i * 11 * u, mc)
@@ -315,6 +318,7 @@ internal fun NeedleCard(s: StoryScope, clock: CardClock, onSkip: () -> Unit) {
                 // The arm: lifted off to the right until a record is picked, then down on its outer grooves.
                 tonearm(needleArm(u, arm))
             }
+        }
         }
         Row(Modifier.fillMaxWidth().padding(top = 22.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             picks.forEachIndexed { i, a ->
