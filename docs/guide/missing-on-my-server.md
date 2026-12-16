@@ -76,6 +76,41 @@ renamed), and only when their content changed.
   replaces the app's previous one, so a song you got leaves the list. If the server can't be reached, the sync
   is not affected: the log has one line.
 
+## Send the missing songs to your own Lidarr (preview)
+
+This is new: please check the result in Lidarr and [report any problem](https://github.com/xlollx/Trackhop/issues/new/choose).
+
+On [Desktop](desktop) and [Docker](docker) (never in the app), **Tools › Missing on my server › Send to
+Lidarr** can tell your own [Lidarr](https://lidarr.audio/) to look for the missing songs, without taking
+whole discographies. It is **off until you connect it**: save Lidarr's address (`http://lidarr:8686`)
+and API key, then press **Save and test the connection**.
+
+- **Only what the songs need.** Each song is looked up on MusicBrainz (about one a second; the
+  answers are kept) and Lidarr is told to look for the single that holds it, else its album. An artist
+  Lidarr does not have is added with **none of its albums**; an artist it has is left exactly as it
+  is. Only the album or single of the song is monitored and searched, once.
+- **Preview first.** **Preview** lists, for each song, the artist and the album or single it would send,
+  and changes nothing (Lidarr is not asked). **Send** does it and says what was monitored and searched,
+  what was monitored already, and what was not found or failed. A song already sent is not sent again
+  (tick **Search again** to send it again).
+- **Lidarr does the rest.** Trackhop only passes the request on to your own Lidarr; what it does next is set up in Lidarr.
+- **Singles.** Lidarr's default *Standard* metadata profile leaves out Singles and EPs, so a song whose
+  single Lidarr does not have is sent as its album. To get the single itself, choose a metadata profile
+  that allows them. The quality profile, the metadata profile and the root folder are optional: left
+  empty, Lidarr's first is used.
+- **Automatic.** **Send automatically after each sync that adds new missing songs** sends, in the
+  background, only the songs a sync has just added to the list; the ones already missing are sent with the
+  button.
+- **Your key stays yours.** It is kept on the server with your other sign-ins, never shown again, and only
+  sent to the address it was saved with (change the address and enter the key again). A redirect is not
+  followed either: if Lidarr's address redirects (say from http to https), Trackhop says where it leads and
+  you save that address.
+
+The same from the [API](docker#api) (`POST /api/v1/wanted/lidarr/send` and `/test`; the settings
+`lidarrUrl`, `lidarrApiKey`, `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and
+`lidarrAutoSend` in `PATCH /api/v1/settings`), the [command line](cli) (`trackhop wanted lidarr-send
+--dry-run`) and the MCP tool `send_missing_to_lidarr`.
+
 ## Match more of what you have
 
 If your files carry **MusicBrainz tags** (written by MusicBrainz Picard or beets), Trackhop matches

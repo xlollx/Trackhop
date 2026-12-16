@@ -89,7 +89,7 @@ internal fun Web.toolsIndex(r: Web.Req) {
         add(Tool("/tools/notfound", "Songs not found", "What your syncs could not find, ready to download",
             "The songs your syncs could not find, on every service, each once: download them (CSV, M3U, text, JSON, Lidarr) or save them as a File playlist to sync anywhere.", "notfound"))
         add(Tool("/tools/wanted", "Missing on my server", "Playlist tracks your own server does not have",
-            "The tracks of your playlists that your Navidrome, Jellyfin, Emby, Plex, Lyrion or Mopidy server does not have, each once: by album, tick what you got, download the list (CSV, M3U, text, Lidarr).", "server"))
+            "The tracks of your playlists that your Navidrome, Jellyfin, Emby, Plex, Lyrion or Mopidy server does not have, each once: by album, tick what you got, download the list (CSV, M3U, text, Lidarr), or send their albums to your own Lidarr (a preview, off until you connect it).", "server"))
         add(Tool("/tools/devicelogs", "Device logs", "Logs your Trackhop app sent to this server",
             "The logs your Trackhop app sent to this server (Log › Send to my server), per phone, kept for a few days: read, download or delete them.", "phone"))
         if (env.store.data.jobs.any { it.oneOff }) add(Tool("/tools/transfers", "Recent transfers", "Playlists sent once, and the songs to review",

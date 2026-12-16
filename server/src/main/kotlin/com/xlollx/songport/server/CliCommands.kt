@@ -64,7 +64,7 @@ internal class CliCommands(
         "duplicates" -> { need(p, 2, "duplicates <service> <playlist> [--remove]"); duplicates(p[0], p[1], o) }
         "mbtags" -> mbTags(p.joinToString(" ").takeIf { it.isNotEmpty() })
         "releases" -> { need(p, 2, "releases <service> <playlist> [--days 7|30|90] [--upcoming]"); releases(p[0], p.drop(1).joinToString(" "), o) }
-        "wanted" -> wanted(o)
+        "wanted" -> if (p.firstOrNull() == "lidarr-send") lidarrSend(o) else wanted(o)
         "records" -> { need(p, 2, "records <service> <playlist> [--currency EUR] [--kind all|records|merch]"); records(p[0], p.drop(1).joinToString(" "), o) }
         "concerts" -> { need(p, 2, "concerts <service> <playlist> [--country IT]"); concerts(p[0], p.drop(1).joinToString(" "), o) }
         "setlists" -> { need(p, 2, "setlists <service> <playlist>"); setlists(p[0], p.drop(1).joinToString(" "), o.value("artists")) }
@@ -992,6 +992,44 @@ internal class CliCommands(
         }
         r["tracks"]?.jsonArray?.forEach { out.println(line(it.jsonObject, album = true)) }
         return 0
+    }
+
+    /**
+     * "wanted lidarr-send": tells the person's own Lidarr to look for the album or single of each missing
+     * song (Send to Lidarr, LidarrWeb.kt); --dry-run only lists what would be sent. Exit 1 when Lidarr could
+     * not be reached or a song failed, so a script notices.
+     */
+    private fun lidarrSend(o: Cli.Opts): Int {
+        val dry = o.has("dry-run")
+        val r = api.post("wanted/lidarr/send", buildJsonObject {
+            if (dry) put("dryRun", true)
+            if (o.has("research")) put("research", true)
+            o.value("sync")?.let { put("sync", sync(it).s("id")) }
+        }).jsonObject
+        val songs = r["songs"]?.jsonArray.orEmpty().map { it.jsonObject }
+        val errors = r["errors"]?.jsonArray.orEmpty().map { it.jsonObject }
+        val trouble = if (songs.any { it.s("status") == "failed" } || errors.any { it.s("subject") == "lidarr" }) 1 else 0
+        if (asJson) return print(r).let { trouble }
+        val counts = r["counts"] as? JsonObject ?: JsonObject(emptyMap())
+        if (songs.isEmpty()) {
+            out.println("Nothing to send: every missing song was sent before (--research sends them again), or none is missing.")
+        } else {
+            out.println(if (dry) "Preview, nothing was sent: ${songs.size} songs." else "Sent to Lidarr: ${songs.size} songs.")
+            val status = mapOf(
+                "planned" to "would send", "monitored" to "monitored and searched", "already" to "already monitored",
+                "unavailable" to "not in Lidarr", "unmatched" to "not found on MusicBrainz", "deferred" to "not done yet", "failed" to "failed",
+            )
+            songs.forEach { s ->
+                val album = (s["album"] as? JsonObject)?.let { a -> a.s("title") + listOf(a.s("type"), a.s("date").take(4)).filter { it.isNotEmpty() }.joinToString(", ").let { if (it.isEmpty()) "" else " ($it)" } }
+                out.println("  ${s.s("artist")} - ${s.s("title")}  ${status[s.s("status")] ?: s.s("status")}" + (album?.let { ": $it" } ?: "") + (s.s("message").takeIf { it.isNotEmpty() }?.let { "  [$it]" } ?: ""))
+            }
+            val tally = status.keys.mapNotNull { k -> counts.n(k).takeIf { it > 0 }?.let { "$it ${status.getValue(k)}" } }
+            if (tally.isNotEmpty()) out.println(tally.joinToString(", ") + ".")
+            if (!dry && counts.n("artistsAdded") > 0) out.println("${counts.n("artistsAdded")} artists added to Lidarr, with none of their albums: " + r["addedArtists"]?.jsonArray.orEmpty().joinToString(", ") { it.jsonObject.s("name") } + ".")
+        }
+        errors.forEach { out.println("Problem: ${it.s("subject")}: ${it.s("message")}") }
+        r["notes"]?.jsonArray.orEmpty().forEach { out.println("Note: ${it.str()}") }
+        return trouble
     }
 
     private fun export(serviceAsk: String, playlistAsk: String, file: String?, o: Cli.Opts): Int {

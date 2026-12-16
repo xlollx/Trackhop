@@ -950,6 +950,8 @@ multi sync whole.
 | `POST /api/v1/wanted/file-playlist` | Saves the same list (`{"name": "Not found on Spotify", "scope": "all", "on": "spotify"}`, plus `sync`, `service`, `since`) as a new File playlist, to sync on to any service. |
 | `POST /api/v1/wanted/got` | Tick entries as got (`{"ids": ["…"]}`; `"got": false` puts them back). |
 | `POST /api/v1/wanted/import` | The app's own missing list (`{"tracks": [{"title", "artists", "album"?, "durationMs"?, "isrc"?}], "device"?}`, up to 5000 tracks, 2 MB): joins the list, tagged `app`; each send replaces that device's previous one. |
+| `POST /api/v1/wanted/lidarr/send` | Preview: send to Lidarr, your own (off until `lidarrUrl` and `lidarrApiKey` are saved: `PATCH /api/v1/settings`, or the page): each song of the list is looked up on MusicBrainz and Lidarr is told to look for the single or album that holds it, nothing else (`{"dryRun"?: true, "research"?: true, "sync"?: "name or id"}`). An artist Lidarr does not have is added with none of its albums; an artist it has is left as it is; only that album is monitored and searched, once. `dryRun` lists what would be sent and changes nothing (Lidarr is not called). Answers `counts`, one entry per `songs` (`status`: `planned`, `monitored`, `already`, `unavailable`, `unmatched`, `deferred`, `failed`, with the `album` chosen), `addedArtists`, `errors` and `notes`. A call asks MusicBrainz for about 45 seconds at most: what is left says `deferred`, and the same call again goes on. `409` when Lidarr is not set up. |
+| `POST /api/v1/wanted/lidarr/test` | Preview: tests the connection to Lidarr: the saved address and key, or `{"url", "apiKey"}` given (a saved key is only ever sent to the address it was saved with, so another address needs its own key). Answers `ok` with Lidarr's `version`, the `qualityProfile`, `metadataProfile` (and `metadataAllowsSingles`) and `rootFolder` a new artist would get, or `ok: false` with `error` (an address that redirects says where it leads: redirects are never followed). `400` for an address that is not `http://` or `https://`. |
 | `POST /api/v1/device-logs` | The app's own log (`{"device": "a1b2c3d4", "name"?, "trigger"?: "manual" or "failed-sync", "log": "…"}`, up to 1 MB), already cleaned of tokens, e-mails and addresses: kept per device (the last 20, for the days chosen on Tools › Device logs, 14 by default), never sent anywhere. |
 | `GET /api/v1/device-logs` | The devices that sent logs: `device`, `name`, `last` (epoch ms), `count`, `bytes`; and `days` kept. |
 | `GET /api/v1/device-logs/{device}` | One device's logs (`at`, `trigger`, `size`); `?at=<time>` gives that log as text. |
@@ -1062,8 +1064,8 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 
 | Call | What it does |
 |---|---|
-| `GET /api/v1/settings` | The settings the page offers. |
-| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, wantedFolder, wantedFolderFormats, wantedFolderPerSync, updatesCheck. |
+| `GET /api/v1/settings` | The settings the page offers. Send to Lidarr's address and choices are there too, and `lidarrApiKeySet` (whether its API key is saved: the key itself is never shown). |
+| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, wantedFolder, wantedFolderFormats, wantedFolderPerSync, updatesCheck, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
 
 **Notifications**
 
@@ -1200,6 +1202,23 @@ of the list whose MusicBrainz id is known (Lidarr reads `MusicBrainzId` only, an
 single tracks). Lidarr cannot send a token, so Tools › Missing on my server shows a list URL with
 its own `key=`: it opens that call and nothing else, and changes when you make a new token. In
 Lidarr: *Settings › Import Lists › + › Custom List*, List URL that address.
+
+**Send to Lidarr (preview).** This is new: please check the result in Lidarr and [report any problem](https://github.com/xlollx/Trackhop/issues/new/choose).
+Instead of whole artists, Trackhop can tell your own Lidarr to look for just the
+album or single that holds each missing song: Tools › Missing on my server › *Send to Lidarr*, the same
+from `POST /api/v1/wanted/lidarr/send`, `trackhop wanted lidarr-send` and the MCP tool
+`send_missing_to_lidarr`. It is off until you save Lidarr's address and API key (the key is kept on
+this server like your other sign-ins, travels only in an encrypted backup, is never shown again and is
+only sent to the address it was saved with: a redirect is not followed, so an address that redirects, say
+from http to https, is refused with where it leads, and you save that one). Each song is looked up on MusicBrainz (about one a
+second, the answers kept); an artist Lidarr does not have is added with none of its albums, an artist
+it has is left exactly as it is, and only the album of the song is monitored and searched, once.
+Trackhop only passes the request on to your own Lidarr: what it does next is set up in Lidarr.
+*Preview* (`dryRun`) lists, per song, what would be sent and changes nothing. With Lidarr's default
+*Standard* metadata profile, which leaves out Singles and EPs, a song whose single Lidarr does not
+have is sent as its album; choose a profile that allows singles to get the single itself. *Send
+automatically after each sync* sends only the songs a sync has just added to the list, in the
+background; the ones already missing are sent with the button.
 
 **Prometheus and Grafana.** `/api/v1/metrics` speaks Prometheus' text format: the syncs, whether each one's
 last run ended well, the runs that failed, the songs added and removed, the tracks not found, and when each sync and the last backup ran.
