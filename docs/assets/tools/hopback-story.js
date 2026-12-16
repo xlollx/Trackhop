@@ -1,0 +1,419 @@
+// Hopback's story on a page: the cards of hopback-cards.js one at a time (tap, arrow keys, swipe), a progress
+// line with a small record hopping along it, "See all" side by side, and each card saved or shared as a PNG.
+// The label (the last card) is drawn here on a canvas, 9:16 light and 1:1 dark: what is seen is what is saved.
+// Shared by the site's /hopback and the page of Trackhop Desktop and Docker (a copy, the same bytes, in
+// server/src/main/resources/hopback/). It makes no request but for the cover pictures already on the page.
+//
+// mount(box, model, options) takes the Hopback as a model:
+//   year, listening (plays, not a library), what ("The last 12 months of your plays on Last.fm"), from (the
+//   eyebrow), periodLine ("Last.fm · last 12 months"), source {name, mark, color}, plays, minutes, songs,
+//   artists, hours, days, share (of the No. 1), age, bornIn, topArtists [{name, count, unit, cover, song}],
+//   topSongs [{title, artist, plays, cover}], decades [{decade, percent}], discoveries [names], newest and
+//   oldest {title, artist, year}, covers [urls].
+// options: strings (in place of EN's), lang, num (writes a number), sample (read the covers' colours: only
+// for pictures of the page's own address), onMode (told "story" or "all").
+import { cards, EN, say, labelLines, rpm, dominant } from './hopback-cards.js';
+import { WORDMARK, WM_BOX } from './hopback-wordmark.js';
+
+const ICONS = {
+  prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>',
+  grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
+  story: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg>',
+};
+const DISP = '"Hopback Outfit", Outfit, system-ui, sans-serif';
+const escAttr = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------------------------------------------------------------- the label, on a canvas
+
+function wordmarkOn(c, kind, x, y, height, color) {
+  const p = WORDMARK[kind], k = height / WM_BOX.h;
+  c.save();
+  c.translate(x, y); c.scale(k, k); c.translate(-WM_BOX.x, -WM_BOX.y);
+  c.fillStyle = color;
+  for (const d of [p.h, p.o, p.p]) c.fill(new Path2D(d), 'evenodd');
+  c.save(); c.translate(121, 243.12); c.scale(1, -1); c.fill(new Path2D(p.b), 'evenodd'); c.restore();
+  c.save(); c.translate(826, 0); c.fill(new Path2D(p.ack), 'evenodd'); c.restore();
+  c.restore();
+  return WM_BOX.w * k;
+}
+function font(c, weight, size) { c.font = weight + ' ' + size + 'px ' + DISP; }
+/** [t] cut with an ellipsis to [width]. */
+function fit(c, t, width) {
+  if (c.measureText(t).width <= width) return t;
+  let lo = 0, hi = t.length;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (c.measureText(t.slice(0, mid).trimEnd() + '…').width <= width) lo = mid; else hi = mid - 1; }
+  return t.slice(0, lo).trimEnd() + '…';
+}
+function spaced(c, t, x, y, spacing) {
+  if ('letterSpacing' in c) { c.letterSpacing = spacing + 'px'; c.fillText(t, x, y); c.letterSpacing = '0px'; return; }
+  c.fillText(t.split('').join(' '), x, y);
+}
+/** Text along a circle of radius [r] round (cx, cy): over the top ([top]) or under the bottom. */
+function arcText(c, t, cx, cy, r, top, spacing) {
+  const widths = [...t].map((ch) => c.measureText(ch).width + spacing);
+  const total = widths.reduce((a, b) => a + b, 0) - spacing;
+  let a = (top ? -Math.PI / 2 : Math.PI / 2) + (top ? -1 : 1) * total / 2 / r;
+  c.save(); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  [...t].forEach((ch, i) => {
+    const w = widths[i] - spacing, mid = a + (top ? 1 : -1) * w / 2 / r;
+    c.save();
+    c.translate(cx + r * Math.cos(mid), cy + r * Math.sin(mid));
+    c.rotate(mid + (top ? Math.PI / 2 : -Math.PI / 2));
+    c.fillText(ch, 0, top ? 0 : c.measureText('M').width * 0.72);
+    c.restore();
+    a += (top ? 1 : -1) * widths[i] / r;
+  });
+  c.restore();
+}
+function record(c, cx, cy, r, light) {
+  c.save();
+  c.shadowColor = light ? 'rgba(60,40,20,.22)' : 'rgba(0,0,0,.55)'; c.shadowBlur = r * 0.12; c.shadowOffsetY = r * 0.05;
+  c.beginPath(); c.arc(cx, cy, r, 0, 2 * Math.PI); c.fillStyle = light ? '#F3F3F1' : '#17171a'; c.fill();
+  c.restore();
+  const step = r / 59.2;
+  c.lineWidth = step * 0.47; c.strokeStyle = light ? '#E3E2DD' : '#0b0b0d';
+  for (let k = r - step; k > r * 0.3; k -= step) { c.beginPath(); c.arc(cx, cy, k, 0, 2 * Math.PI); c.stroke(); }
+  c.lineWidth = Math.max(1, r / 300); c.strokeStyle = light ? 'rgba(20,20,22,.08)' : 'rgba(255,255,255,.07)';
+  c.beginPath(); c.arc(cx, cy, r, 0, 2 * Math.PI); c.stroke();
+  if (c.createConicGradient) {
+    const g = c.createConicGradient(-Math.PI / 2 + 25 * Math.PI / 180, cx, cy);
+    const hi = light ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.13)', hi2 = light ? 'rgba(255,255,255,.7)' : 'rgba(255,255,255,.09)', z = 'rgba(255,255,255,0)';
+    [[0, z], [28 / 360, hi], [62 / 360, z], [180 / 360, z], [208 / 360, hi2], [242 / 360, z], [1, z]].forEach(([o, col]) => g.addColorStop(o, col));
+    c.beginPath(); c.arc(cx, cy, r, 0, 2 * Math.PI); c.fillStyle = g; c.fill();
+  }
+}
+
+let iconImage = null;
+function appIcon() {
+  if (iconImage) return iconImage;
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="ib" gradientUnits="userSpaceOnUse" x1="128" y1="256" x2="128" y2="0" gradientTransform="rotate(12 128 128)"><stop offset=".42" stop-color="#000"/><stop offset=".74" stop-color="#400000"/><stop offset=".765" stop-color="#421aff"/><stop offset=".82" stop-color="#59ffff"/><stop offset="1" stop-color="#fff"/></linearGradient><clipPath id="ic"><rect width="256" height="256" rx="61"/></clipPath></defs><g clip-path="url(#ic)"><rect x="-40" y="-40" width="336" height="336" fill="url(#ib)"/><circle cx="112" cy="136" r="80" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.55)" stroke-width="2.5"/><circle cx="112" cy="136" r="31" fill="rgba(255,255,255,.20)"/><path d="M 112.00 86.00 A 50 50 0 1 1 63.94 122.22" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M 51.85 120.83 L 68.62 105.88 L 74.92 127.45 Z" fill="#fff"/><circle cx="204" cy="44" r="17" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="4"/><path d="M 204 44 L 204 113.6 L 153.0 164.7" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><rect x="141.0" y="156.7" width="24" height="16" rx="4" transform="rotate(-45 153.0 164.7)" fill="#fff"/><ellipse cx="108" cy="147" rx="13.5" ry="11" transform="rotate(-20 108 147)" fill="#fff"/><rect x="116.0" y="114" width="6.4" height="33" rx="3.2" fill="#fff"/><path d="M 116.0 115 C 127.2 117 136.2 126 132.2 140 C 130.2 133 124.2 129 116.0 128 Z" fill="#fff"/></g></svg>';
+  iconImage = new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img); img.onerror = () => resolve(null);
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+  return iconImage;
+}
+
+/**
+ * The label: the year printed as a record label, the top five as its tracklist. 1080 × 1920 (light, with the
+ * story apps' own bars kept free at the top and the bottom) or 1080 × 1080 (dark).
+ */
+export async function drawLabel(canvas, m, S = EN, num = (n) => n.toLocaleString('en'), square = false) {
+  const W = 1080, H = square ? 1080 : 1920;
+  canvas.width = W; canvas.height = H;
+  const c = canvas.getContext('2d');
+  const year = m.year != null ? String(m.year) : '';
+  const speed = rpm(m.age);
+  const names = (m.topArtists || []).slice(0, 5).map((a) => a.name);
+  const lines = labelLines(m, S, num);
+  const head = S.subtitle + (year ? ' · ' + year : '');
+  const icon = await appIcon();
+  c.textBaseline = 'alphabetic';
+  if (!square) {
+    c.fillStyle = '#F3EFE7'; c.fillRect(0, 0, W, H);
+    const g = c.createRadialGradient(W / 2, 0, 0, W / 2, 0, H * 0.6);
+    g.addColorStop(0, '#FBF8F2'); g.addColorStop(1, 'rgba(251,248,242,0)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    wordmarkOn(c, 'l', 72, 270, 78, '#17161A');
+    font(c, 600, 45); c.fillStyle = '#55524C'; c.textAlign = 'right'; c.fillText(head, W - 72, 328); c.textAlign = 'left';
+    const cx = 540, cy = 846, r = 444;
+    record(c, cx, cy, r, true);
+    const lr = r * 0.72, k = (2 * lr) / 220;
+    c.beginPath(); c.arc(cx, cy, lr, 0, 2 * Math.PI); c.fillStyle = '#a3263f'; c.fill();
+    c.save(); c.translate(cx - 110 * k, cy - 110 * k); c.scale(k, k);
+    c.fillStyle = '#f6e3e7'; c.strokeStyle = 'rgba(246,227,231,.5)'; c.lineWidth = 0.8;
+    c.beginPath(); c.arc(110, 110, 104, 0, 2 * Math.PI); c.stroke();
+    font(c, 700, 10.5); arcText(c, S.label_records, 110, 110, 88, true, 2.6);
+    font(c, 500, 7.4); arcText(c, '℗ ' + (year || new Date().getFullYear()) + ' · TRACKHOP.ORG', 110, 110, 97, false, 1.3);
+    c.textAlign = 'center';
+    font(c, 500, 9); spaced(c, 'HOPBACK', 110, 56, 2);
+    font(c, 700, 23); c.fillText(year || 'hopback', 110, 80);
+    font(c, 700, 7.5); spaced(c, S.label_side, 40, 106, 1.2); font(c, 700, 16); c.fillText('A', 40, 123);
+    if (speed) { font(c, 700, 7.5); spaced(c, speed, 180, 106, 1.2); font(c, 500, 7.5); spaced(c, S.label_rpm, 180, 118, 1.2); }
+    c.textAlign = 'left';
+    names.forEach((name, i) => {
+      const y = 132 + i * 13;
+      font(c, 700, 10.6); c.fillText(String(i + 1), 70, y);
+      font(c, 500, 10.6); c.fillText(fit(c, name, 92 - Math.max(0, i - 2) * 8), 79, y);
+    });
+    c.restore();
+    c.beginPath(); c.arc(cx, cy, 10.5, 0, 2 * Math.PI); c.fillStyle = '#F3EFE7'; c.fill(); c.lineWidth = 4.5; c.strokeStyle = '#7d1c30'; c.stroke();
+    c.textAlign = 'center';
+    let y = 1376;
+    if (lines[0]) { font(c, 600, 46.5); c.fillStyle = '#17161A'; c.fillText(fit(c, lines[0], W - 144), W / 2, y); y += 54; }
+    if (lines[1]) { c.font = '400 40.5px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; c.fillStyle = '#55524C'; c.fillText(fit(c, lines[1], W - 144), W / 2, y); y += 50; }
+    font(c, 600, 39); c.fillStyle = '#17161A';
+    const site = 'trackhop.org', sw = c.measureText(site).width, iw = 66, total = iw + 24 + sw;
+    if (icon) c.drawImage(icon, W / 2 - total / 2, y - 18, iw, iw);
+    c.textAlign = 'left'; c.fillText(site, W / 2 - total / 2 + iw + 24, y + 28);
+    return;
+  }
+  // 1:1, the dark pressing.
+  const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#151517'); bg.addColorStop(1, '#09090A');
+  c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  const glow = c.createRadialGradient(216, 324, 0, 216, 324, 760); glow.addColorStop(0, '#1d1b1c'); glow.addColorStop(1, 'rgba(29,27,28,0)');
+  c.fillStyle = glow; c.fillRect(0, 0, W, H);
+  wordmarkOn(c, 'd', 66, 60, 60, '#F5F2EC');
+  font(c, 600, 39); c.fillStyle = 'rgba(245,242,236,.78)'; c.textAlign = 'right'; c.fillText(head, W - 66, 108); c.textAlign = 'left';
+  const cx = 342, cy = 504, r = 294;
+  record(c, cx, cy, r, false);
+  const lr = r * 0.52, k = (2 * lr) / 100;
+  c.beginPath(); c.arc(cx, cy, lr, 0, 2 * Math.PI); c.fillStyle = '#a3263f'; c.fill();
+  c.save(); c.translate(cx - 50 * k, cy - 50 * k); c.scale(k, k); c.fillStyle = '#f6e3e7';
+  font(c, 700, 8.6); arcText(c, S.label_records, 50, 50, 37, true, 1.4);
+  c.textAlign = 'center'; font(c, 700, 15); c.fillText(year || 'hopback', 50, 72);
+  font(c, 600, 7.2); spaced(c, S.label_side + ' A' + (speed ? ' · ' + speed : ''), 50, 84, 1.2);
+  c.restore();
+  c.beginPath(); c.arc(cx, cy, 10.5, 0, 2 * Math.PI); c.fillStyle = '#0a0a0b'; c.fill(); c.lineWidth = 4.5; c.strokeStyle = 'rgba(255,255,255,.35)'; c.stroke();
+  c.textAlign = 'left';
+  names.forEach((name, i) => {
+    const y = 252 + i * 72, x = 678, w = W - 54 - x;
+    font(c, 600, 40.5); c.fillStyle = '#E9C27A'; c.fillText(String(i + 1), x, y + 48);
+    font(c, 500, 40.5); c.fillStyle = '#F5F2EC'; c.fillText(fit(c, name, w - 44), x + 44, y + 48);
+    if (i < names.length - 1) { c.fillStyle = 'rgba(245,242,236,.1)'; c.fillRect(x, y + 71, w, 3); }
+  });
+  font(c, 600, 40.5); c.fillStyle = '#F5F2EC';
+  if (lines[0]) c.fillText(fit(c, lines[0], W - 132 - 120), 66, H - 120);
+  c.font = '400 36px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; c.fillStyle = 'rgba(245,242,236,.78)';
+  const second = [lines[1], m.source && m.source.name].filter(Boolean).join(' · ');
+  if (second) c.fillText(fit(c, second, W - 132 - 120), 66, H - 66);
+  if (icon) c.drawImage(icon, W - 66 - 90, H - 60 - 90, 90, 90);
+}
+
+// ---------------------------------------------------------------- a card as a PNG
+
+let cssCache = null;
+async function dataUrl(url) {
+  const res = await fetch(url, { credentials: 'same-origin' });
+  if (!res.ok) throw new Error(String(res.status));
+  const blob = await res.blob();
+  return new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(blob); });
+}
+/** The story's stylesheet with its font inside, for a card drawn away from the page. */
+function storyCss() {
+  if (!cssCache) {
+    cssCache = (async () => {
+      const css = await (await fetch(new URL('hopback-story.css', import.meta.url))).text();
+      let font = '';
+      try { font = await dataUrl(new URL('hopback-outfit.woff2', import.meta.url)); } catch (e) { /* the system's font then */ }
+      return (font ? css.replace('url(hopback-outfit.woff2)', 'url(' + font + ')') : css).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    })();
+    cssCache.catch(() => { cssCache = null; });
+  }
+  return cssCache;
+}
+const loadImage = (src) => new Promise((resolve, reject) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = () => reject(new Error('image')); img.src = src; });
+const canvasBlob = (canvas) => new Promise((resolve, reject) => {
+  try { canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('canvas'))), 'image/png'); } catch (e) { reject(e); }
+});
+
+/** [section] (a card on the page) as a 1080 × 1920 PNG, at its last frame. Throws where the browser will not. */
+export async function cardPng(section) {
+  const clone = section.cloneNode(true);
+  for (const img of [...clone.querySelectorAll('img')]) {
+    try { img.setAttribute('src', await dataUrl(img.src)); img.removeAttribute('loading'); } catch (e) { img.remove(); }
+  }
+  const css = await storyCss();
+  const xml = new XMLSerializer().serializeToString(clone);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 360 640"><foreignObject x="0" y="0" width="360" height="640">' +
+    '<div xmlns="http://www.w3.org/1999/xhtml" class="hb" style="width:360px;height:640px;margin:0"><style>' + css + '</style>' + xml + '</div></foreignObject></svg>';
+  const img = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080; canvas.height = 1920;
+  const c = canvas.getContext('2d');
+  c.drawImage(img, 0, 0, 1080, 1920);
+  // Some browsers draw the pictures inside only from the second time.
+  await new Promise((r) => setTimeout(r, 60));
+  c.clearRect(0, 0, 1080, 1920); c.drawImage(img, 0, 0, 1080, 1920);
+  return canvasBlob(canvas);
+}
+
+function download(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+function canShareFiles() {
+  try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [new File([new Blob([''], { type: 'image/png' })], 'h.png', { type: 'image/png' })] })); } catch (e) { return false; }
+}
+
+// ---------------------------------------------------------------- the story
+
+/** Puts the story of [m] in [box] (its content is replaced). Returns { go(i), mode(name), index() }. */
+export function mount(box, m, options = {}) {
+  const S = { ...EN, ...(options.strings || {}), units: { ...EN.units, ...((options.strings || {}).units || {}) } };
+  const num = options.num || ((n) => new Intl.NumberFormat(options.lang || 'en').format(n));
+  const motion = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let colours = {};
+  const list = cards(m, S, num, colours);
+  const n = list.length;
+  const sharing = canShareFiles();
+  const btn = (act, label, icon, main) => '<button type="button" class="hb-btn' + (main ? ' hb-main' : '') + '" data-act="' + act + '">' + ICONS[icon] + '<span>' + escAttr(label) + '</span></button>';
+  const acts = (kind) => kind === 'label'
+    ? btn('save-story', S.save_story, 'save', true) + btn('save-square', S.save_square, 'save') + (sharing ? btn('share-label', S.share, 'share') : '')
+    : btn('save', S.save, 'save') + (sharing ? btn('share', S.share, 'share') : '');
+  const slots = list.map((card, i) => '<figure class="hb-slot" data-i="' + i + '"><div class="hb-frame">' + card.html + '</div><figcaption class="hb-slot-acts">' + acts(card.kind) + '</figcaption></figure>').join('');
+  const square = '<figure class="hb-slot hb-extra"><div class="hb-frame hb-square"><canvas class="hb-label-sq" width="1080" height="1080" role="img" aria-label="' + escAttr(say(S.label_alt, { text: labelLines(m, S, num).join('. ') })) + '"></canvas></div>' +
+    '<figcaption class="hb-slot-acts">' + btn('save-square', S.save_square, 'save') + '</figcaption></figure>';
+  box.innerHTML = '<div class="hb is-story' + (motion ? ' hb-go' : '') + '">' +
+    '<div class="hb-top">' + btn('mode', S.see_all, 'grid') + '</div>' +
+    '<div class="hb-view" aria-roledescription="carousel" aria-label="Hopback">' +
+    '<div class="hb-deck">' + slots + square + '</div>' +
+    '<div class="hb-prog" aria-hidden="true"><div class="hb-segs">' + '<i></i>'.repeat(n) + '</div><span class="hb-hopx"><span class="hb-hopy"></span></span></div>' +
+    '<button type="button" class="hb-nav hb-prev" aria-label="' + escAttr(S.prev) + '">' + ICONS.prev + '</button>' +
+    '<button type="button" class="hb-nav hb-next" aria-label="' + escAttr(S.next) + '">' + ICONS.next + '</button></div>' +
+    '<p class="hb-msg" role="status" aria-live="polite"></p><p class="hb-sr" aria-live="polite" data-say></p></div>';
+  const root = box.querySelector('.hb');
+  const view = root.querySelector('.hb-view'), deck = root.querySelector('.hb-deck');
+  const slotEls = [...deck.querySelectorAll('.hb-slot:not(.hb-extra)')];
+  const segs = [...root.querySelectorAll('.hb-segs i')], hop = root.querySelector('.hb-hopx');
+  const msg = root.querySelector('.hb-msg'), told = root.querySelector('[data-say]');
+  const modeBtn = root.querySelector('[data-act="mode"]');
+  let cur = 0, story = true;
+
+  // A cover that does not load leaves its initials.
+  root.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+
+  // The labels, once the font is in.
+  const labels = () => {
+    const draw = () => {
+      for (const cv of root.querySelectorAll('canvas.hb-label')) drawLabel(cv, m, S, num, false);
+      drawLabel(root.querySelector('canvas.hb-label-sq'), m, S, num, true);
+    };
+    draw();
+    if (document.fonts && document.fonts.load) document.fonts.load('700 40px "Hopback Outfit"').then(draw, () => {});
+  };
+  labels();
+
+  function scale() {
+    const wide = Math.max(240, root.clientWidth || box.clientWidth || 360);
+    let k;
+    if (story) {
+      const room = (window.innerHeight || 800) - 150;
+      k = Math.min(1.3, Math.max(0.6, Math.min(room / 640, (wide - (wide > 520 ? 130 : 0)) / 360)));
+    } else k = Math.min(0.8, (wide - 8) / 360);
+    root.style.setProperty('--k', k.toFixed(3));
+  }
+  scale();
+  window.addEventListener('resize', scale);
+
+  const segX = (i) => { const seg = (328 - 4 * (n - 1)) / n; return 16 + i * (seg + 4) + seg; };
+  function go(i, quiet) {
+    i = Math.max(0, Math.min(n - 1, i));
+    const from = cur;
+    cur = i;
+    slotEls.forEach((s, k) => s.classList.toggle('hb-cur', k === i));
+    segs.forEach((s, k) => s.classList.toggle('on', k <= i));
+    root.classList.toggle('on-label', list[i].kind === 'label');
+    root.querySelector('.hb-prev').hidden = i === 0;
+    root.querySelector('.hb-next').hidden = i === n - 1;
+    hop.style.left = segX(i).toFixed(1) + 'px';
+    hop.style.setProperty('--from', (segX(from) - segX(i)).toFixed(1) + 'px');
+    hop.classList.remove('hb-hop'); void hop.offsetWidth; if (from !== i) hop.classList.add('hb-hop');
+    msg.textContent = '';
+    if (!quiet) told.textContent = say(S.pos, { i: i + 1, n }) + ': ' + list[i].title;
+  }
+  function mode(name) {
+    story = name !== 'all';
+    root.classList.toggle('is-story', story);
+    modeBtn.innerHTML = story ? ICONS.grid + '<span>' + escAttr(S.see_all) + '</span>' : ICONS.story + '<span>' + escAttr(S.story) + '</span>';
+    scale();
+    if (options.onMode) options.onMode(story ? 'story' : 'all');
+  }
+  go(0, true);
+
+  // Tap: the left third goes back, the rest forward. Swipe: either way. Keys: the arrows.
+  let swiped = false, sx = 0, sy = 0, down = false;
+  view.addEventListener('pointerdown', (e) => { down = true; sx = e.clientX; sy = e.clientY; swiped = false; });
+  view.addEventListener('pointerup', (e) => {
+    if (!down || !story) return;
+    down = false;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = true; go(cur + (dx < 0 ? 1 : -1)); }
+  });
+  view.addEventListener('click', (e) => {
+    const t = e.target;
+    if (t.closest('.hb-prev')) return go(cur - 1);
+    if (t.closest('.hb-next')) return go(cur + 1);
+    if (t.closest('.hb-pick')) return pick(t.closest('.hb-pick'));
+    if (!story || swiped || t.closest('button, a, input, select, textarea, .hb-slot-acts')) { swiped = false; return; }
+    const r = slotEls[cur].querySelector('.hb-frame').getBoundingClientRect();
+    if (e.clientY > r.bottom) return;
+    go(cur + (e.clientX - r.left < r.width / 3 ? -1 : 1));
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!story || !root.isConnected || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest && e.target.closest('input, select, textarea, [contenteditable]')) return;
+    const r = view.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > (window.innerHeight || 0)) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+  });
+
+  // Drop the needle: the record picked goes on the platter, the arm drops, the answer is said.
+  function pick(b) {
+    const card = b.closest('.hb-c');
+    card.querySelector('.hb-onmat').replaceChildren(b.querySelector('.hb-cv').cloneNode(true));
+    card.classList.add('hb-played');
+    for (const p of card.querySelectorAll('.hb-pick')) p.setAttribute('aria-pressed', String(p === b));
+    const ans = card.querySelector('.hb-answer');
+    ans.innerHTML = b.dataset.ok === '1' ? ans.dataset.right : ans.dataset.wrong;
+  }
+
+  // Saving and sharing.
+  const yearName = m.year != null ? String(m.year) : 'hopback';
+  async function image(act, slot) {
+    const kind = slot.querySelector('.hb-c')?.dataset.kind || 'label';
+    if (act === 'save-story' || act === 'share-label') { await labelsReady(); return { blob: await canvasBlob(slot.querySelector('canvas.hb-label')), name: say(S.file, { year: yearName, card: 'label' }) }; }
+    if (act === 'save-square') { await labelsReady(); return { blob: await canvasBlob(root.querySelector('canvas.hb-label-sq')), name: say(S.file, { year: yearName, card: 'label-square' }) }; }
+    return { blob: await cardPng(slot.querySelector('.hb-c')), name: say(S.file, { year: yearName, card: kind }) };
+  }
+  const labelsReady = () => (document.fonts && document.fonts.ready ? document.fonts.ready.then(() => Promise.all([...root.querySelectorAll('canvas.hb-label')].map((cv) => drawLabel(cv, m, S, num, false)).concat(drawLabel(root.querySelector('canvas.hb-label-sq'), m, S, num, true)))) : Promise.resolve());
+  deck.addEventListener('click', async (e) => {
+    const b = e.target.closest('.hb-slot-acts .hb-btn');
+    if (!b) return;
+    const act = b.dataset.act, slot = b.closest('.hb-slot');
+    b.disabled = true; msg.textContent = S.making;
+    try {
+      const { blob, name } = await image(act, slot);
+      if (act.startsWith('share')) {
+        try { await navigator.share({ files: [new File([blob], name, { type: 'image/png' })], title: 'Hopback' }); } catch (err) { if (err && err.name !== 'AbortError') download(blob, name); }
+      } else download(blob, name);
+      msg.textContent = '';
+    } catch (err) {
+      msg.textContent = S.failed;
+    } finally { b.disabled = false; }
+  });
+  modeBtn.addEventListener('click', () => mode(story ? 'all' : 'story'));
+
+  // The covers' own colours, read from pictures of this page's address (the server's copies of them).
+  if (options.sample) sampleColours();
+  async function sampleColours() {
+    const wanted = [];
+    for (const a of m.topArtists || []) if (a.cover) wanted.push([a.name, a.cover]);
+    for (const s of m.topSongs || []) if (s.cover) wanted.push([s.title, s.cover]);
+    const found = {};
+    await Promise.all(wanted.map(async ([name, url]) => {
+      try {
+        const img = await loadImage(url);
+        const cv = document.createElement('canvas'); cv.width = cv.height = 32;
+        const c = cv.getContext('2d', { willReadFrequently: true });
+        c.drawImage(img, 0, 0, 32, 32);
+        const px = dominant(c.getImageData(0, 0, 32, 32).data);
+        if (px.length) found[name] = px;
+      } catch (e) { /* not readable: the name's colours stay */ }
+    }));
+    if (!Object.keys(found).length) return;
+    colours = found;
+    const again = cards(m, S, num, colours);
+    slotEls.forEach((s, i) => { const sec = s.querySelector('.hb-c'); if (sec && again[i]) sec.setAttribute('style', /style="([^"]*)"/.exec(again[i].html)[1]); });
+  }
+
+  return { go, mode, index: () => cur, root };
+}

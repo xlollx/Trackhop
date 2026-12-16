@@ -246,6 +246,8 @@ class Web(
         when {
             path.isEmpty() -> home(r)
             path == listOf("style.css") -> send(ex, 200, Html.CSS, "text/css")
+            // Hopback's story: its script, style and font (HopbackStory).
+            path.size == 2 && path[0] == "hopback" && method == "GET" -> HopbackStory.sendAsset(this, ex, path[1])
             path == listOf("log") -> log(r)
             path == listOf("callback") -> callback(r)
             path == listOf("quit") && onQuit != null && method == "POST" -> quit(r, onQuit)

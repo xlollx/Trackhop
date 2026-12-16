@@ -22,7 +22,7 @@ en:
       - Your listening clock
       - First song of the year
       - Longest streak
-      - A card to share
+      - Cards to share, as a story
     top_eyebrow: The ones you kept coming back to
     top_h: Your top five
     top_artists: Top artists
@@ -34,17 +34,8 @@ en:
     weekday_h: By day of the week
     numbers: See the hours as numbers
     mom_eyebrow: Days that stood out
-    card_eyebrow: Take it with you
-    card_h: Your card
-    look: Pick a look
-    looks:
-      beam: Beam
-      violet: Violet
-      paper: Paper
-      night: Night
-    card_note: "Both images are drawn on this page and saved by you. They show only what you see here: your total, top artists, top songs and listening clock."
-    save_story: Save for stories
-    save_square: Save square for posts
+    story_h: Your Hopback, card by card
+    story_note: "Tap, swipe or use the arrow keys. Every card is made on this page and saved by you, as a picture: nothing is uploaded."
     cta: Trackhop keeps your playlists in step on every service, by themselves.
     where_h: Where the file comes from
     where:
@@ -204,20 +195,13 @@ en:
       days_d: "You pressed play on about {n} days out of 10."
       days_every: Not one day without music.
       days_all_d: "Out of the {total} days between your first play here and your last."
-      card_year: "My {year} in music"
-      card_all: "My music, all time"
-      card_minutes: minutes listened
-      card_plays: ["play", "plays"]
-      card_top_artist: Top artist
-      card_together: "{amount} together"
-      card_top_artists: Top artists
-      card_top_songs: Top songs
-      card_streak: "{n} days in a row, my longest streak"
-      card_alt_story: "Story card: {text}"
-      card_alt_square: "Square card: {text}"
-      card_alt_clock: "the listening clock with its peak at {hour}"
-      file_story: "trackhop-hopback-{label}-story.png"
-      file_square: "trackhop-hopback-{label}-square.png"
+      story:
+        what_year: "Your {year} on {source}"
+        what_all: "All your years on {source}"
+        from: "From your {source} data"
+        period_year: "{source} · {year}"
+        period_all: "{source} · all time"
+        # The cards' own words are in English in assets/tools/hopback-cards.js (EN): another language puts its own under "cards".
     convert:
       formats:
         csv: CSV
@@ -394,7 +378,7 @@ it:
       - Il tuo orologio degli ascolti
       - Il primo brano dell'anno
       - La serie più lunga
-      - Una scheda da condividere
+      - Schede da condividere, come una storia
     top_eyebrow: Quelli a cui torni sempre
     top_h: I tuoi primi cinque
     top_artists: Artisti più ascoltati
@@ -406,17 +390,8 @@ it:
     weekday_h: Per giorno della settimana
     numbers: Vedi le ore in numeri
     mom_eyebrow: Giorni che hanno lasciato il segno
-    card_eyebrow: Portala con te
-    card_h: La tua scheda
-    look: Scegli uno stile
-    looks:
-      beam: Raggio
-      violet: Viola
-      paper: Carta
-      night: Notte
-    card_note: "Le due immagini sono disegnate in questa pagina e le salvi tu. Mostrano solo quello che vedi qui: il tuo totale, gli artisti e i brani più ascoltati e l'orologio degli ascolti."
-    save_story: Salva per le storie
-    save_square: Salva quadrata per i post
+    story_h: Il tuo Hopback, scheda per scheda
+    story_note: "Tocca, scorri o usa le frecce. Ogni scheda è fatta in questa pagina e la salvi tu, come immagine: non viene caricato niente."
     cta: Trackhop tiene le tue playlist allineate su ogni servizio, da sole.
     where_h: Da dove si prende il file
     where:
@@ -576,20 +551,91 @@ it:
       days_d: "Hai fatto partire la musica circa {n} giorni su 10."
       days_every: Nemmeno un giorno senza musica.
       days_all_d: "Sui {total} giorni tra il tuo primo ascolto qui e l'ultimo."
-      card_year: "Il mio {year} in musica"
-      card_all: "La mia musica, da sempre"
-      card_minutes: minuti di ascolto
-      card_plays: ["ascolto", "ascolti"]
-      card_top_artist: Al primo posto
-      card_together: "{amount} insieme"
-      card_top_artists: Artisti
-      card_top_songs: Brani
-      card_streak: "{n} giorni di fila, la mia serie più lunga"
-      card_alt_story: "Scheda per le storie: {text}"
-      card_alt_square: "Scheda quadrata: {text}"
-      card_alt_clock: "l'orologio degli ascolti, con il massimo alle {hour}"
-      file_story: "trackhop-hopback-{label}-storia.png"
-      file_square: "trackhop-hopback-{label}-quadrata.png"
+      story:
+        what_year: "Il tuo {year} su {source}"
+        what_all: "Tutti i tuoi anni su {source}"
+        from: "Dai tuoi dati di {source}"
+        period_year: "{source} · {year}"
+        period_all: "{source} · da sempre"
+        cards:
+          subtitle: "Riavvolgi l'anno"
+          lead: ["{what}, inciso su un disco. Tocca per andare avanti.", "{what}, inciso su {n} dischi. Tocca per andare avanti, un lato alla volta."]
+          tap: Tocca per calare la puntina
+          needle_eb: Prima della rivelazione
+          needle_t: Cala la puntina
+          needle_sub: Chi hai ascoltato di più? Scegli un disco e scopri se le tue orecchie ti conoscono.
+          needle_sub_lib: Chi ha più brani qui? Scegli un disco e scopri se lo sai.
+          needle_hint: I tuoi primi tre, in ordine sparso. Scegline uno.
+          needle_right: "Dritto nel solco. <b>{name}</b>, {count}."
+          needle_wrong: "Quasi, ma no: al primo posto c'è <b>{name}</b> ({count})."
+          needle_right_rank: "Dritto nel solco: <b>{name}</b>."
+          needle_wrong_rank: "Quasi, ma no: al primo posto c'è <b>{name}</b>."
+          heavy_eb: Heavy rotation · il tuo numero 1
+          heavy_share: "<b>{count}</b>, circa un ascolto ogni {n}."
+          heavy_share_min: "<b>{count}</b>: circa un minuto ogni {n} di ascolto."
+          heavy_most: "<b>{count}</b>, più di chiunque altro."
+          heavy_rank: "Al primo posto della tua classifica di {service}."
+          heavy_no1: N. 1
+          heavy_song: Il suo brano che hai ascoltato di più
+          songs_t: Brani più ascoltati
+          songs_sub: Quelli che hai rimesso più spesso.
+          artists_t: Artisti più ascoltati
+          artists_sub: Quelli che hai rimesso più spesso.
+          present_t: Artisti più presenti
+          present_sub: Contati per brani nelle tue playlist e tra i brani che ti piacciono, non per ascolti.
+          counter_t: Il contatore
+          counter_sub: Il tuo Hopback sul contatore del nastro.
+          c_plays: ascolti
+          c_songs: brani
+          c_artists: artisti
+          c_minutes: minuti
+          c_hours: ore
+          c_songs_small: ascoltati almeno una volta
+          c_songs_lib: nelle tue playlist e tra i brani che ti piacciono
+          c_minutes_small: di ascolto
+          c_hours_small: di musica salvata
+          day_plays: ["Circa <b>1 ascolto al giorno</b>.", "Circa <b>{n} ascolti al giorno</b>."]
+          day_minutes: ["Circa <b>1 minuto al giorno</b>.", "Circa <b>{n} minuti al giorno</b>."]
+          grooves_eb: Da quando arriva la tua musica
+          grooves_t: I tuoi solchi
+          grooves_sub: Un anello per decennio, letti dall'esterno verso il centro.
+          grooves_other: "Gli altri decenni insieme: {n}%"
+          decade: "anni {d}"
+          speed_eb: La tua età musicale, detta da un giradischi
+          speed_t: Velocità del disco
+          speed_age: "Età musicale {age}"
+          speed_born: "Ascolti come chi è nato nel {year}."
+          speed_rule: "<b>78</b> fino a 25 · <b>45</b> da 26 a 40 · <b>33⅓</b> da 41: più le orecchie sono mature, più il disco gira lento e suona a lungo."
+          side_a: Lato A
+          side_a_sub: Quelli che hai fatto girare di più.
+          side_b: Lato B
+          side_b_sub: Le novità di questa volta.
+          side_b_lib: Il più recente e il più vecchio.
+          discovery: scoperta
+          newest: ultimo aggiunto
+          oldest: "il più vecchio · {year}"
+          label_records: TRACKHOP RECORDS
+          label_side: LATO
+          label_rpm: GIRI
+          label_age: "Età musicale {age}"
+          label_decade: "soprattutto anni {d}"
+          units:
+            plays: ["ascolto", "ascolti"]
+            songs: ["brano", "brani"]
+            minutes: ["minuto", "minuti"]
+          see_all: Vedi tutte
+          story: Storia
+          save: Salva immagine
+          share: Condividi
+          save_story: Salva 9:16
+          save_square: Salva 1:1
+          prev: Scheda precedente
+          next: Scheda successiva
+          pos: "Scheda {i} di {n}"
+          making: Preparo l'immagine…
+          failed: Questo browser non riesce a creare questa immagine. L'etichetta (l'ultima scheda) si può comunque salvare.
+          label_alt: "Il tuo Hopback come etichetta di un disco: {text}"
+          file: "hopback-{year}-{card}.png"
     convert:
       formats:
         csv: CSV
