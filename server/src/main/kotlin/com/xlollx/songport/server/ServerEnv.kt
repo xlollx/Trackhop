@@ -89,6 +89,11 @@ class ServerEnv(
         store.data.settings.gamesFolder.trim().takeIf { it.isNotEmpty() && may(Permissions.FOLDERS) && WantedFolderServer.folderProblem(it) == null }
             ?.let { WantedFolderServer.DirSink(java.io.File(it)) }
 
+    /** Kodi's playlists folder: a folder of the server (with Docker, a mounted volume), where folders are allowed to this user. */
+    override fun kodiSink(): com.xlollx.songport.sync.WantedFolder.Sink? =
+        store.data.settings.kodiFolder.trim().takeIf { it.isNotEmpty() && may(Permissions.FOLDERS) && WantedFolderServer.folderProblem(it) == null }
+            ?.let { WantedFolderServer.DirSink(java.io.File(it)) }
+
     /** The Clone Hero / YARG songs folder: a folder of the server, read only, where folders are allowed to this user. */
     override fun songsSource(): com.xlollx.songport.providers.CloneHeroProvider.Source? =
         store.data.settings.cloneHeroFolder.trim().takeIf { it.isNotEmpty() && may(Permissions.FOLDERS) && java.io.File(it).isDirectory }

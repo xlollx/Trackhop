@@ -807,6 +807,15 @@ $removals"""
                 store.updateSettings { it.copy(gamesFolder = folder) }
                 redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) "Saved: no folder." else "Saved: the playlists are written to $folder.")}")
             }
+            // Kodi: the folder of the server its playlists (.m3u) are written to: Kodi's playlists/music folder.
+            "kodi-folder" -> {
+                if (provider !is com.xlollx.songport.providers.KodiProvider) return redirect(r.ex, back)
+                val folder = r.form["folder"].orEmpty().trim()
+                if (folder.isNotEmpty()) wantedFolderProblem(folder)?.let { return redirect(r.ex, "$back?err=${q(it)}") }
+                if (!env.may(Permissions.FOLDERS)) return send(r.ex, 403, page("Not allowed", NOT_ALLOWED))
+                store.updateSettings { it.copy(kodiFolder = folder) }
+                redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) "Saved: no folder." else "Saved: the playlists are written to $folder.")}")
+            }
             // Clone Hero / YARG: the folder of the server the songs are read from.
             "clonehero-folder" -> {
                 if (provider !is com.xlollx.songport.providers.CloneHeroProvider) return redirect(r.ex, back)
@@ -1001,6 +1010,12 @@ $removals"""
             """<p class="muted">${h(env.text("games_folder_desc"))} ${if (edition == Html.Edition.DESKTOP) "" else "With Docker, mount a volume for it and write its path here. "}Leave it empty to stop.</p>""" +
             """<label>Folder</label><input type="text" name="folder" value="${h(env.store.data.settings.gamesFolder)}" placeholder="/lists"><p><button>Save</button></p></form>"""
 
+    /** Where Kodi's playlists are written as .m3u: its playlists/music folder, as a folder of the server (with Docker, a mounted volume). */
+    private fun kodiFolderCard(p: MusicProvider): String =
+        """<form method="post" action="/connectors/${q(p.id)}/kodi-folder" class="card"><h3>${h(env.text("kodi_folder_title"))}</h3>""" +
+            """<p class="muted">${h(env.text("kodi_folder_desc"))} ${if (edition == Html.Edition.DESKTOP) "" else "With Docker, mount a volume for it and write its path here. "}Leave it empty to stop.</p>""" +
+            """<label>Folder</label><input type="text" name="folder" value="${h(env.store.data.settings.kodiFolder)}" placeholder="/kodi/playlists/music"><p><button>Save</button></p></form>"""
+
     /** Where the Clone Hero / YARG songs are read from: a folder of the server (with Docker, a mounted volume). */
     private fun cloneHeroFolderCard(p: MusicProvider): String =
         """<form method="post" action="/connectors/${q(p.id)}/clonehero-folder" class="card"><h3>${h(env.text("clonehero_folder_title"))}</h3>""" +
@@ -1017,6 +1032,7 @@ $removals"""
             else if (p.beta) body.append("""<p><span class="badge">preview</span></p>""")
             body.append("</div>")
             if (p is com.xlollx.songport.providers.CloneHeroProvider) { if (env.may(Permissions.FOLDERS)) body.append(cloneHeroFolderCard(p)) }
+            else if (p is com.xlollx.songport.providers.KodiProvider) { if (env.may(Permissions.FOLDERS)) body.append(kodiFolderCard(p)) }
             else if ((p.category == com.xlollx.songport.providers.ServiceCatalog.Category.GAMES || p is com.xlollx.songport.providers.RadioProvider) && env.may(Permissions.FOLDERS)) body.append(gamesFolderCard(p))
             if (p is com.xlollx.songport.providers.RadioProvider && env.may(Permissions.FOLDERS)) body.append(
                 """<form method="post" action="/connectors/${q(p.id)}/truck-radio" class="card"><h3>${h(env.text("truck_radio_title"))}</h3><p class="muted">${h(env.text("truck_radio_desc"))}</p><p><button>${h(env.text("truck_radio_button"))}</button></p></form>""")

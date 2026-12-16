@@ -4401,4 +4401,14 @@
     <string name="schedule_offer_body">Trackhop kann den Sync „%1$s“ im Hintergrund erneut ausführen, damit neue Songs nachkommen, ohne dass du die App öffnest. Du kannst das jederzeit ändern oder beenden.</string>
     <string name="schedule_offer_no">Nein danke</string>
     <string name="schedule_offer_done">Zeitplan festgelegt: %1$s</string>
+    <string name="provider_note_kodi">Dein Kodi. Die gespeicherten Musik-Playlists werden gelesen; Lieblingssongs sind Songs mit einer Bewertung von 8 oder mehr von 10, und ein Like setzt die Bewertung auf 10. Kodi kann eine Playlist-Datei über die Fernsteuerungs-API nicht ändern, daher wird eine hier erstellte Playlist als .m3u-Datei in Kodis Playlist-Ordner geschrieben (unten gewählt).</string>
+    <string name="login_hint_kodi">Gib die Adresse deines Kodi ein (zum Beispiel http://192.168.1.10:8080). Öffne in Kodi Einstellungen › Dienste › Steuerung und aktiviere „Fernsteuerung über HTTP zulassen“. Benutzername und Passwort nur, wenn du sie dort festgelegt hast.</string>
+    <string name="error_kodi_not_found">Unter dieser Adresse hat kein Kodi geantwortet. Prüfe Adresse und Port (meist 8080) und ob die Fernsteuerung über HTTP in Kodi aktiv ist.</string>
+    <string name="error_kodi_password">Kodi verlangt einen Benutzernamen und ein Passwort. Prüfe sie und versuche es erneut.</string>
+    <string name="error_kodi_playlist_read_only">Diese Playlist gehört Kodi: Trackhop liest sie, ändert aber nur Playlists, die es selbst erstellt hat.</string>
+    <string name="kodi_folder_missing">Kein Kodi-Playlist-Ordner festgelegt, oder er ist nicht mehr erreichbar. Wähle ihn auf der Kodi-Kontoseite.</string>
+    <string name="kodi_folder_title">Kodi-Playlist-Ordner</string>
+    <string name="kodi_folder_desc">Die für Kodi erstellten Playlists werden hier als .m3u-Dateien mit den Pfaden der Songs gespeichert. Eine Datei, die Trackhop nicht erstellt hat, wird nie überschrieben.</string>
+    <string name="kodi_folder_hint">Wähle Kodis Ordner userdata/playlists/music, der mit diesem Gerät geteilt ist (SMB, Syncthing, ein eingebundenes Volume). Kodi zeigt neue Dateien sofort an.</string>
+    <string name="kodi_folder_stop">Diesen Ordner nicht mehr verwenden</string>
 </resources>

@@ -4267,4 +4267,14 @@
     <string name="schedule_offer_body">Trackhop이 “%1$s” 동기화를 백그라운드에서 다시 실행할 수 있어요. 앱을 열지 않아도 새 곡이 따라와요. 언제든 바꾸거나 멈출 수 있어요.</string>
     <string name="schedule_offer_no">아니요</string>
     <string name="schedule_offer_done">일정을 설정했어요: %1$s</string>
+    <string name="provider_note_kodi">내 Kodi입니다. 저장된 음악 재생목록을 읽어 옵니다. 좋아하는 곡은 10점 만점에 8점 이상인 곡이며, 곡에 좋아요를 누르면 평점이 10이 됩니다. Kodi는 원격 API로 재생목록 파일을 변경할 수 없으므로, 여기서 만든 재생목록은 Kodi의 재생목록 폴더(아래에서 선택)에 .m3u 파일로 저장됩니다.</string>
+    <string name="login_hint_kodi">Kodi의 주소를 입력하세요(예: http://192.168.1.10:8080). Kodi에서 설정 › 서비스 › 제어를 열어 ‘HTTP를 통한 원격 제어 허용’을 켜세요. 사용자 이름과 비밀번호는 그곳에서 설정한 경우에만 필요합니다.</string>
+    <string name="error_kodi_not_found">이 주소에서 응답한 Kodi가 없습니다. 주소와 포트(보통 8080), 그리고 Kodi에서 HTTP 원격 제어가 켜져 있는지 확인하세요.</string>
+    <string name="error_kodi_password">Kodi가 사용자 이름과 비밀번호를 요구합니다. 확인한 뒤 다시 시도하세요.</string>
+    <string name="error_kodi_playlist_read_only">이 재생목록은 Kodi의 것입니다. Trackhop은 읽기만 하고, 직접 만든 재생목록만 변경합니다.</string>
+    <string name="kodi_folder_missing">Kodi 재생목록 폴더가 설정되지 않았거나 더 이상 접근할 수 없습니다. Kodi 계정 페이지에서 선택하세요.</string>
+    <string name="kodi_folder_title">Kodi 재생목록 폴더</string>
+    <string name="kodi_folder_desc">Kodi용으로 만든 재생목록은 곡 경로가 담긴 .m3u 파일로 여기에 저장됩니다. Trackhop이 만들지 않은 파일은 덮어쓰지 않습니다.</string>
+    <string name="kodi_folder_hint">이 기기와 공유된 Kodi의 userdata/playlists/music 폴더(SMB, Syncthing, 마운트한 볼륨)를 선택하세요. Kodi가 새 파일을 바로 표시합니다.</string>
+    <string name="kodi_folder_stop">이 폴더 사용 중지</string>
 </resources>

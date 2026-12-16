@@ -4409,4 +4409,14 @@
     <string name="schedule_offer_body">Trackhop can run “%1$s” again in the background, so new songs follow without you opening the app. You can change or stop it any time.</string>
     <string name="schedule_offer_no">No thanks</string>
     <string name="schedule_offer_done">Schedule set: %1$s</string>
+    <string name="provider_note_kodi">Your Kodi. The saved music playlists are read; liked songs are the songs rated 8 or more out of 10, and liking a song sets its rating to 10. Kodi cannot change a playlist file through its remote API, so a playlist made here is written as an .m3u file to Kodi\'s playlists folder (chosen below).</string>
+    <string name="login_hint_kodi">Enter the address of your Kodi (for example http://192.168.1.10:8080). In Kodi, open Settings › Services › Control and turn on “Allow remote control via HTTP”. Username and password only if you set them there.</string>
+    <string name="error_kodi_not_found">No Kodi answered at this address. Check the address and the port (usually 8080) and that remote control via HTTP is on in Kodi.</string>
+    <string name="error_kodi_password">Kodi asks for a username and password. Check them and try again.</string>
+    <string name="error_kodi_playlist_read_only">This playlist belongs to Kodi: Trackhop reads it but only changes the playlists it made itself.</string>
+    <string name="kodi_folder_missing">No Kodi playlists folder is set, or it can no longer be reached. Choose it on the Kodi account page.</string>
+    <string name="kodi_folder_title">Kodi playlists folder</string>
+    <string name="kodi_folder_desc">The playlists made for Kodi are written here as .m3u files with the songs\' paths. A file Trackhop did not make is never overwritten.</string>
+    <string name="kodi_folder_hint">Choose Kodi\'s userdata/playlists/music folder, shared with this device (SMB, Syncthing, a mounted volume). Kodi lists new files at once.</string>
+    <string name="kodi_folder_stop">Stop using this folder</string>
 </resources>

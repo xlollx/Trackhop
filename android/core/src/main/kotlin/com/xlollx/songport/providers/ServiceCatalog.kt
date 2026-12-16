@@ -88,6 +88,7 @@ object ServiceCatalog {
         "plex" to Info(Category.SERVER, listOf("Plexamp")),
         "lyrion" to Info(Category.SERVER, listOf("Logitech Media Server", "Squeezebox", "Squeezelite")),
         "mopidy" to Info(Category.SERVER, listOf("Iris")),
+        "kodi" to Info(Category.SERVER, listOf("XBMC", "LibreELEC", "OSMC", "CoreELEC", "Home theater")),
 
         "charts" to Info(Category.RADIO, listOf("Top 100", "Billboard")),
         "radio" to Info(Category.RADIO, listOf("FM", "Internet radio", "Station", "Icecast", "Shoutcast")),

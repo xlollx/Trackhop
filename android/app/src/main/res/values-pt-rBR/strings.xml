@@ -4410,4 +4410,14 @@
     <string name="schedule_offer_body">O Trackhop pode executar a sincronização “%1$s” de novo em segundo plano, e as músicas novas chegam sem você abrir o app. Você pode mudar ou parar quando quiser.</string>
     <string name="schedule_offer_no">Não, obrigado</string>
     <string name="schedule_offer_done">Agendamento definido: %1$s</string>
+    <string name="provider_note_kodi">Seu Kodi. As playlists de música salvas são lidas; as músicas curtidas são as avaliadas com 8 ou mais de 10, e curtir uma música define a nota dela como 10. O Kodi não permite alterar um arquivo de playlist pela API remota, então uma playlist criada aqui é gravada como arquivo .m3u na pasta de playlists do Kodi (escolhida abaixo).</string>
+    <string name="login_hint_kodi">Digite o endereço do seu Kodi (por exemplo http://192.168.1.10:8080). No Kodi, abra Configurações › Serviços › Controle e ative “Permitir controle remoto via HTTP”. Usuário e senha só se você os definiu lá.</string>
+    <string name="error_kodi_not_found">Nenhum Kodi respondeu neste endereço. Confira o endereço e a porta (geralmente 8080) e se o controle remoto via HTTP está ativado no Kodi.</string>
+    <string name="error_kodi_password">O Kodi pede um usuário e uma senha. Confira-os e tente de novo.</string>
+    <string name="error_kodi_playlist_read_only">Esta playlist é do Kodi: o Trackhop a lê, mas só altera as playlists que ele mesmo criou.</string>
+    <string name="kodi_folder_missing">Nenhuma pasta de playlists do Kodi foi definida, ou ela não pode mais ser acessada. Escolha-a na página da conta do Kodi.</string>
+    <string name="kodi_folder_title">Pasta de playlists do Kodi</string>
+    <string name="kodi_folder_desc">As playlists criadas para o Kodi são gravadas aqui como arquivos .m3u com os caminhos das músicas. Um arquivo que o Trackhop não criou nunca é sobrescrito.</string>
+    <string name="kodi_folder_hint">Escolha a pasta userdata/playlists/music do Kodi, compartilhada com este dispositivo (SMB, Syncthing, um volume montado). O Kodi mostra os novos arquivos na hora.</string>
+    <string name="kodi_folder_stop">Parar de usar esta pasta</string>
 </resources>

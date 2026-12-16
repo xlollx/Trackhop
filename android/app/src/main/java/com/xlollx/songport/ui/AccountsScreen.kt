@@ -659,6 +659,7 @@ private fun ProviderCard(
             }
             if (p is com.xlollx.songport.providers.CloneHeroProvider) CloneHeroFolderSection()
             else if (p.category == com.xlollx.songport.providers.ServiceCatalog.Category.GAMES) GamesFolderSection()
+            else if (p is com.xlollx.songport.providers.KodiProvider) KodiFolderSection()
             if (p is com.xlollx.songport.providers.RadioProvider) TruckRadioSection()
             if (p.usesOwnCredentials(ctx)) {
                 Spacer(Modifier.height(8.dp))
@@ -1168,6 +1169,34 @@ private fun GamesFolderSection() {
     Text(stringResource(R.string.games_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
     if (folder.isNotBlank()) TextButton(onClick = { store.updateSettings { it.copy(gamesFolder = "") } }) { Text(stringResource(R.string.games_folder_stop)) }
+}
+
+/** Kodi's playlists/music folder, where the playlists made here are written as .m3u, picked once with the system's picker and kept across restarts. */
+@Composable
+private fun KodiFolderSection() {
+    val ctx = LocalContext.current
+    val store = remember { com.xlollx.songport.data.Store.get(ctx) }
+    val folder = store.state.collectAsState().value.settings.kodiFolder
+    val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
+            store.updateSettings { it.copy(kodiFolder = uri.toString()) }
+        }
+    }
+    val lost = remember(folder) { com.xlollx.songport.sync.WantedFolderExport.problem(ctx, folder) }
+    Spacer(Modifier.height(8.dp))
+    Text(stringResource(R.string.kodi_folder_title), style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.kodi_folder_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            if (folder.isBlank()) stringResource(R.string.wanted_folder_none) else com.xlollx.songport.sync.BackupExport.folderLabel(folder),
+            style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = { pick.launch(null) }) { Text(stringResource(R.string.wanted_folder_pick)) }
+    }
+    Text(stringResource(R.string.kodi_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+    if (folder.isNotBlank()) TextButton(onClick = { store.updateSettings { it.copy(kodiFolder = "") } }) { Text(stringResource(R.string.kodi_folder_stop)) }
 }
 
 /** On the Clone Hero card: the chosen folder's name with Change folder, or Choose folder while none is set. */

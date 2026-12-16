@@ -4667,4 +4667,14 @@
     <string name="schedule_offer_body">Trackhop может запускать синхронизацию «%1$s» снова в фоне, и новые треки появятся без открытия приложения. Это можно изменить или остановить в любой момент.</string>
     <string name="schedule_offer_no">Нет, спасибо</string>
     <string name="schedule_offer_done">Расписание задано: %1$s</string>
+    <string name="provider_note_kodi">Ваш Kodi. Сохранённые музыкальные плейлисты читаются; любимые треки — это треки с оценкой 8 и выше из 10, а отметка «нравится» ставит оценку 10. Kodi не позволяет изменить файл плейлиста через удалённый API, поэтому созданный здесь плейлист записывается файлом .m3u в папку плейлистов Kodi (её выбирают ниже).</string>
+    <string name="login_hint_kodi">Введите адрес вашего Kodi (например, http://192.168.1.10:8080). В Kodi откройте Настройки › Сервисы › Управление и включите «Разрешить удалённое управление по HTTP». Имя пользователя и пароль нужны, только если вы задали их там.</string>
+    <string name="error_kodi_not_found">По этому адресу не ответил ни один Kodi. Проверьте адрес и порт (обычно 8080) и что удалённое управление по HTTP включено в Kodi.</string>
+    <string name="error_kodi_password">Kodi запрашивает имя пользователя и пароль. Проверьте их и попробуйте снова.</string>
+    <string name="error_kodi_playlist_read_only">Этот плейлист принадлежит Kodi: Trackhop читает его, но изменяет только созданные им самим плейлисты.</string>
+    <string name="kodi_folder_missing">Папка плейлистов Kodi не задана или больше недоступна. Выберите её на странице аккаунта Kodi.</string>
+    <string name="kodi_folder_title">Папка плейлистов Kodi</string>
+    <string name="kodi_folder_desc">Плейлисты, созданные для Kodi, записываются сюда файлами .m3u с путями к трекам. Файл, который создал не Trackhop, никогда не перезаписывается.</string>
+    <string name="kodi_folder_hint">Выберите папку Kodi userdata/playlists/music, к которой открыт доступ с этого устройства (SMB, Syncthing, смонтированный том). Kodi сразу показывает новые файлы.</string>
+    <string name="kodi_folder_stop">Больше не использовать эту папку</string>
 </resources>
