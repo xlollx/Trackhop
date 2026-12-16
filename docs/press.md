@@ -31,7 +31,7 @@ with no account, no subscription and no server in between: everything runs on yo
 - **Everywhere you are.** An Android app, Trackhop Desktop for Windows, macOS and Linux, and a Docker
   image with a web page for a NAS or home server.
 - **Extras around your playlists**: a review of the songs that were not found with one-tap
-  suggestions, backups, duplicate removal, a "Wrapped" of your library at any time, playlist
+  suggestions, backups, duplicate removal, a year in review of your library at any time (Hopback), playlist
   compatibility between two people, and twelve languages.
 
 ## Facts
@@ -94,7 +94,7 @@ Trackhop Desktop (1440 × 810):
 <div class="press-row desk">
   <a href="/store/desktop/1-syncs.jpg"><img src="/store/desktop/1-syncs.jpg" alt="Trackhop Desktop: syncs" loading="lazy"></a>
   <a href="/store/desktop/2-sync-detail.jpg"><img src="/store/desktop/2-sync-detail.jpg" alt="Trackhop Desktop: a sync in detail" loading="lazy"></a>
-  <a href="/store/desktop/3-wrapped.jpg"><img src="/store/desktop/3-wrapped.jpg" alt="Trackhop Desktop: your Wrapped from what you really play" loading="lazy"></a>
+  <a href="/store/desktop/3-wrapped.jpg"><img src="/store/desktop/3-wrapped.jpg" alt="Trackhop Desktop: Hopback from what you really play" loading="lazy"></a>
 </div>
 
 All screenshots are in the [press kit](/assets/press/Trackhop-press-kit.zip).

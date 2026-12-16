@@ -39,7 +39,7 @@ destinazione e decidi ogni quanto deve girare.
 - **Quello che riconosci con Shazam**, in una playlist. [Come](shazam)
 - **Scalette**: quello che un artista ha suonato dal vivo, come playlist. [Come](setlists)
 - **Una playlist AI** da poche parole, con la tua chiave AI o un'AI sul telefono. [Come](cards)
-- **Il tuo Wrapped**, da Last.fm o ListenBrainz se registri lì i tuoi ascolti. [Come](wrapped-quando-vuoi)
+- **Hopback**, da Last.fm o ListenBrainz se registri lì i tuoi ascolti. [Come](hopback-quando-vuoi)
 
 ## Tienila quando cambi servizio
 

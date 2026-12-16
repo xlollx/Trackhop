@@ -14,7 +14,7 @@
   --yes: #2a6b47;
   --hero-bg: #17181b;
   /* The brand beam (the icon's background, scripts/store_graphics.sh) now lives in the icon and the
-     turntable only; the Wrapped tool's hero still draws it. */
+     turntable only; the Hopback tool's hero still draws it. */
   --beam-angle: 12deg;
   --beam-edge: 80%;
   --beam: linear-gradient(var(--beam-angle), #000 calc(var(--beam-edge) - 230px), #400000 calc(var(--beam-edge) - 4px), #421aff calc(var(--beam-edge) + 4px), #59ffff calc(var(--beam-edge) + 40px), #fff calc(var(--beam-edge) + 305px));

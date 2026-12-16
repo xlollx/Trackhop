@@ -237,7 +237,12 @@ fun DiscoverScreen(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
                 ThemedTopAppBar(
-                    title = { Text(stringResource(current.titleRes)) },
+                    title = {
+                        if (current == DiscoverCard.WRAPPED) Column {
+                            Text(stringResource(current.titleRes))
+                            Text(stringResource(R.string.hopback_subtitle), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        } else Text(stringResource(current.titleRes))
+                    },
                     navigationIcon = { IconButton(onClick = { close() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
                     actions = {
                         if (current == DiscoverCard.FOLLOWED) IconButton(onClick = { followedSettings = true }) {
@@ -391,6 +396,8 @@ private fun WrappedHero(onOpen: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(stringResource(R.string.discover_wrapped_title), color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+        // Hopback's subtitle ("Year Rewind"): one string, said here, in the page's header and on the card.
+        Text(stringResource(R.string.hopback_subtitle), color = Color.White, style = MaterialTheme.typography.titleSmall)
         Text(stringResource(R.string.discover_wrapped_desc), color = Color.White.copy(alpha = 0.92f), style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(8.dp))
         Button(

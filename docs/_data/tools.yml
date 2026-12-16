@@ -1,4 +1,4 @@
-# The texts of the tools that run in the browser (/wrapped, /convert, /link), per language.
+# The texts of the tools that run in the browser (/hopback, /convert, /link), per language.
 # "js" is handed to the page's script as it is; {name} is filled in there.
 en:
   home: /
@@ -7,8 +7,8 @@ en:
   cancel: Cancel
   noscript: This tool runs in your browser and needs JavaScript. Nothing is sent anywhere either way.
   get: Get Trackhop
-  wrapped:
-    h1: Your Wrapped, any time
+  hopback:
+    h1: Hopback, any time
     lead: "Your year in music, from your own data export: who you played most, when you listen, and the days that stood out."
     tabs: Where your export comes from
     years: Year
@@ -53,7 +53,7 @@ en:
       - "<strong>YouTube Music</strong>: on takeout.google.com, choose <em>YouTube and YouTube Music</em>, keep only <em>history</em> and set its format to <em>JSON</em> (it is HTML unless you change it). Drop <code>watch-history.json</code> or the Takeout .zip. Google gives the plays, not how long each lasted: this page counts plays there, not minutes."
     stays_h: What happens to your file
     stays: "Your browser opens it on this page and reads it there, a piece at a time, so a large history works too. It is not sent to Trackhop or to anyone else. The page has no account, no cookies and no statistics about who uses it; the card is drawn here and saved by you. Close the tab and nothing is left."
-    guide: 'The Trackhop app makes a card like this from your playlists, on any service: <a href="/guide/wrapped-anytime">Your Wrapped, whenever you want</a>.'
+    guide: 'The Trackhop app makes a card like this from your playlists, on any service: <a href="/guide/hopback">Hopback, whenever you want</a>.'
   convert:
     h1: Convert a playlist file
     lead: CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, JSON, an Apple Music/iTunes library, a rekordbox collection, a Shazam export or a plain list. Any size.
@@ -110,7 +110,7 @@ en:
     err_empty: "No songs were found in {name}."
     err_unsupported: "This browser cannot open a .zip by itself. Unzip the archive and drop the files inside it, or use a current browser."
     err_toobig: "The result is too large for one .zip. Take fewer playlists at a time."
-    wrapped:
+    hopback:
       sources:
         spotify:
           name: Spotify
@@ -216,8 +216,8 @@ en:
       card_alt_story: "Story card: {text}"
       card_alt_square: "Square card: {text}"
       card_alt_clock: "the listening clock with its peak at {hour}"
-      file_story: "trackhop-wrapped-{label}-story.png"
-      file_square: "trackhop-wrapped-{label}-square.png"
+      file_story: "trackhop-hopback-{label}-story.png"
+      file_square: "trackhop-hopback-{label}-square.png"
     convert:
       formats:
         csv: CSV
@@ -379,8 +379,8 @@ it:
   cancel: Annulla
   noscript: Questo strumento gira nel tuo browser e ha bisogno di JavaScript. In ogni caso non viene inviato niente.
   get: Scarica Trackhop
-  wrapped:
-    h1: Il tuo Wrapped, quando vuoi
+  hopback:
+    h1: Hopback, quando vuoi
     lead: "Il tuo anno in musica, dall'esportazione dei tuoi dati: chi hai ascoltato di più, quando ascolti e i giorni che hanno lasciato il segno."
     tabs: Da dove viene l'esportazione
     years: Anno
@@ -425,7 +425,7 @@ it:
       - "<strong>YouTube Music</strong>: su takeout.google.com scegli <em>YouTube e YouTube Music</em>, tieni solo la <em>cronologia</em> e imposta il formato <em>JSON</em> (è HTML se non lo cambi). Trascina <code>watch-history.json</code> o lo .zip di Takeout. Google dà gli ascolti, non la loro durata: qui la pagina conta gli ascolti, non i minuti."
     stays_h: Cosa succede al tuo file
     stays: "Lo apre il tuo browser in questa pagina e lo legge lì, un pezzo alla volta, così funziona anche una cronologia grande. Non viene inviato a Trackhop né a nessun altro. La pagina non ha account, cookie o statistiche su chi la usa; la scheda è disegnata qui e la salvi tu. Chiudi la scheda del browser e non resta niente."
-    guide: 'L''app Trackhop crea una scheda così dalle tue playlist, su qualsiasi servizio: <a href="/guide/wrapped-quando-vuoi">Il tuo Wrapped, quando vuoi</a>.'
+    guide: 'L''app Trackhop crea una scheda così dalle tue playlist, su qualsiasi servizio: <a href="/guide/hopback-quando-vuoi">Hopback, quando vuoi</a>.'
   convert:
     h1: Convertire un file di playlist
     lead: CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, JSON, una libreria di Apple Music/iTunes, una collezione di rekordbox, un'esportazione di Shazam o un elenco semplice. Di qualsiasi dimensione.
@@ -482,7 +482,7 @@ it:
     err_empty: "In {name} non è stato trovato nessun brano."
     err_unsupported: "Questo browser non apre da solo gli .zip. Decomprimi l'archivio e trascina i file che contiene, oppure usa un browser aggiornato."
     err_toobig: "Il risultato è troppo grande per un solo .zip. Prendi meno playlist alla volta."
-    wrapped:
+    hopback:
       sources:
         spotify:
           name: Spotify
@@ -588,8 +588,8 @@ it:
       card_alt_story: "Scheda per le storie: {text}"
       card_alt_square: "Scheda quadrata: {text}"
       card_alt_clock: "l'orologio degli ascolti, con il massimo alle {hour}"
-      file_story: "trackhop-wrapped-{label}-storia.png"
-      file_square: "trackhop-wrapped-{label}-quadrata.png"
+      file_story: "trackhop-hopback-{label}-storia.png"
+      file_square: "trackhop-hopback-{label}-quadrata.png"
     convert:
       formats:
         csv: CSV

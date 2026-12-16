@@ -1,13 +1,13 @@
 ---
-title: Your Wrapped any time of the year, from Spotify, Apple Music, YouTube Music or any service
-description: 'Make a Wrapped-style card whenever you want, not just in December: top artists, decades, your musical age and hours of music, from Spotify, Apple Music, YouTube Music, TIDAL or Deezer. With history, free.'
-i18n: wrapped
+title: Hopback, your year in review any time, from Spotify, Apple Music, YouTube Music or any service
+description: 'Make a year-in-review card whenever you want, not just in December: top artists, decades, your musical age and hours of music, from Spotify, Apple Music, YouTube Music, TIDAL or Deezer. With history, free.'
+i18n: hopback
 ---
 
-# Your Wrapped, whenever you want
+# Hopback: your year in review, whenever you want
 
-The yearly Wrapped comes once, in December, and only on some services. **Trackhop** makes a card
-in the same spirit **any day you like**, from any service you use: Spotify, Apple Music, YouTube
+A year-end recap comes once, in December, and only on some services. **Hopback**, in Trackhop,
+makes a year-in-review card **any day you like**, from any service you use: Spotify, Apple Music, YouTube
 Music, Amazon Music, TIDAL, Deezer, Qobuz, or your own Navidrome, Jellyfin or Plex. Make one now,
 another in three months, and compare them. It is free, open source, and nothing is uploaded: the
 card is made on your phone.
@@ -24,20 +24,20 @@ card is made on your phone.
 
 It comes in two sizes, a tall one for **stories** and a **square** one for posts, ready to share.
 
-## How is it different from Spotify Wrapped?
+## How is it different from a service's year-end recap?
 
-Spotify Wrapped counts what you **played** during the year, from Spotify's own listening data.
-Trackhop reads **what you keep**, your liked songs and the playlists you made, and makes the card
+A streaming service's year-end recap counts what you **played** during the year, from its own
+listening data. Hopback made from your playlists reads **what you keep**, your liked songs and the playlists you made, and makes the card
 from that. So it is not a replacement for the year-end recap; it is a portrait of your library,
 available whenever you want and on any service. The upside is that it works the same on services
-that have no Wrapped at all, and it can mix several of them into one card if you use more than one.
+that have no year-end recap at all, and it can mix several of them into one card if you use more than one.
 
-## How do I make my Wrapped card?
+## How do I make my Hopback card?
 
 1. **Install Trackhop** on Android ([download](/)).
 2. **Connect your service**: *Accounts → Add connector*, signing in on the service's own page.
    One service is enough.
-3. Open the **Discover** tab and tap **Your Wrapped, whenever you want**.
+3. Open the **Discover** tab and tap **Hopback**.
 4. Under **Services to include**, tick the services to read (your choice is remembered for next
    time).
 5. Tap **Make my card**. Trackhop reads your liked songs and playlists, counts, and shows the card.
@@ -70,7 +70,7 @@ what you keep. The card always says which it is.
 ## Does it keep my old cards?
 
 Yes. Every card you make goes into the **History** under it, with the date it was **Made on**. Tap
-an older one to see it again, or **Delete this Wrapped** to drop it (with Undo). **Make a new one**
+an older one to see it again, or **Delete this Hopback** to drop it (with Undo). **Make a new one**
 whenever your playlists have changed: after a summer of new music, the musical age and the decades
 often move more than you would expect.
 

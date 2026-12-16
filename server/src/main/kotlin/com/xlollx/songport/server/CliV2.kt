@@ -19,24 +19,24 @@ import java.net.URLEncoder
 /**
  * The commands of the next release's features (Features.v2), as the others ([CliCommands]): calls
  * to the API, plain text for people, the API's JSON with --json (and for the MCP tools).
- * `wrapped`, `poster`, `followed`, `follow`, `unfollow`.
+ * `hopback` (once `wrapped`), `poster`, `followed`, `follow`, `unfollow`.
  */
 internal class CliV2(private val c: CliCommands) {
     companion object {
         /** Their help lines; none when the features are off. */
         val commands: List<Cli.Cmd>
             get() = if (!Features.v2) emptyList() else listOf(
-                Cli.Cmd("wrapped", "Discover", listOf(
-                    "wrapped",
-                    "wrapped new [--source lastfm] [--period month|half_year|year]",
-                    "wrapped list",
-                    "wrapped show <wrapped>",
-                    "wrapped card <file.png> [<wrapped>]",
-                ), "your Wrapped from what you really played: top artists and songs, musical age, as a card",
+                Cli.Cmd("hopback", "Discover", listOf(
+                    "hopback",
+                    "hopback new [--source lastfm] [--period month|half_year|year]",
+                    "hopback list",
+                    "hopback show <hopback>",
+                    "hopback card <file.png> [<hopback>]",
+                ), "your Hopback from what you really played: top artists and songs, musical age, as a card",
                     "Made from a listening service connected here: Last.fm, ListenBrainz, your Navidrome, Jellyfin, Emby, Plex or Lyrion server's\n" +
-                        "play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music's recent plays. --source picks one (as trackhop wrapped\n" +
-                        "lists them; the best one without it), --period the span (the nearest one the service can tell). Each Wrapped is kept:\n" +
-                        "list and show read them back (<wrapped> is its id, or latest), card saves its card as a PNG image.",
+                        "play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music's recent plays. --source picks one (as trackhop hopback\n" +
+                        "lists them; the best one without it), --period the span (the nearest one the service can tell). Each Hopback is kept:\n" +
+                        "list and show read them back (<hopback> is its id, or latest), card saves its card as a PNG image.",
                     listOf("new", "list", "show", "card")),
                 Cli.Cmd("poster", "Discover", listOf("poster <service> <playlist> [--layout classic|minimal|bold]"), "a playlist poster's songs (those you play most first), artists and colours",
                     "The songs you play most come from the playlist's own server, else the first listening service connected. The page draws the\n" +
@@ -60,6 +60,9 @@ internal class CliV2(private val c: CliCommands) {
                         "use the page (Tools, Synced lyrics): you see what was found before anything is written."),
             )
 
+        /** Old names still understood, left out of the help's list: `wrapped` is `hopback`'s old name (deprecated, kept one release). */
+        val aliases: Map<String, String> get() = if (!Features.v2) emptyMap() else mapOf("wrapped" to "hopback")
+
         /** Their options that take a value. */
         val valued: Set<String> get() = setOf("source", "period", "layout", "kinds")
 
@@ -80,7 +83,7 @@ internal class CliV2(private val c: CliCommands) {
     fun run(command: String, p: List<String>, o: Cli.Opts): Int? {
         if (!Features.v2) return null
         return when (command) {
-            "wrapped" -> wrapped(p, o)
+            "hopback", "wrapped" -> hopback(p, o)
             "poster" -> {
                 if (p.size < 2) throw Cli.Failure(2, "usage: trackhop poster <service> <playlist> [--layout classic|minimal|bold]")
                 poster(p[0], p.drop(1).joinToString(" "), o)
@@ -113,54 +116,54 @@ internal class CliV2(private val c: CliCommands) {
         return 0
     }
 
-    // ------------------------------------------------------------------ wrapped
+    // ------------------------------------------------------------------ hopback
 
-    private fun wrapped(p: List<String>, o: Cli.Opts): Int = when (p.firstOrNull()) {
+    private fun hopback(p: List<String>, o: Cli.Opts): Int = when (p.firstOrNull()) {
         null -> {
-            val r = api.get("wrapped").jsonObject
+            val r = api.get("hopback").jsonObject
             if (c.asJson) print(r).let { 0 } else {
                 val sources = r.list("sources")
                 if (sources.isEmpty()) out.println("No listening service connected: connect Last.fm, ListenBrainz, your own server, Spotify, Deezer, TIDAL or YouTube Music in Services.")
                 else out.println("Listening services: " + sources.joinToString(", ") { "${it.s("service")} (${it.s("source")}: ${(it["periods"] as? JsonArray).orEmpty().joinToString("/") { e -> e.str().orEmpty() }})" })
-                val made = r.list("wrapped")
-                if (made.isEmpty()) out.println("No Wrapped made yet: trackhop wrapped new")
+                val made = r.list("hopback")
+                if (made.isEmpty()) out.println("No Hopback made yet: trackhop hopback new")
                 else {
                     out.println()
                     summary(made.first())
-                    if (made.size > 1) out.println("${made.size - 1} more made before: trackhop wrapped list")
+                    if (made.size > 1) out.println("${made.size - 1} more made before: trackhop hopback list")
                 }
                 0
             }
         }
         "new" -> {
             if (!c.asJson) out.println("Reading what you played and looking up the songs' years and covers (this can take a minute)...")
-            val w = api.post("wrapped", buildJsonObject { o.value("source")?.let { put("source", it) }; o.value("period")?.let { put("period", it) } }).jsonObject
+            val w = api.post("hopback", buildJsonObject { o.value("source")?.let { put("source", it) }; o.value("period")?.let { put("period", it) } }).jsonObject
             if (c.asJson) print(w) else summary(w)
             0
         }
         "list" -> {
-            val made = api.get("wrapped").jsonObject.list("wrapped")
+            val made = api.get("hopback").jsonObject.list("hopback")
             if (c.asJson) print(JsonArray(made)) else {
-                if (made.isEmpty()) out.println("No Wrapped made yet: trackhop wrapped new")
+                if (made.isEmpty()) out.println("No Hopback made yet: trackhop hopback new")
                 made.forEach { w -> out.println("${w.s("id")}  ${w.s("eyebrow")}  ${w.list("services").firstOrNull()?.s("name") ?: "playlists"}${w.list("topArtists").firstOrNull()?.let { "  top: ${it.s("name")}" } ?: ""}") }
             }
             0
         }
         "show" -> {
             val id = p.getOrNull(1) ?: "latest"
-            val w = api.get("wrapped/${enc(id)}").jsonObject
+            val w = api.get("hopback/${enc(id)}").jsonObject
             if (c.asJson) print(w) else summary(w)
             0
         }
         "card" -> {
-            val file = p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop wrapped card <file.png> [<wrapped>]")
+            val file = p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop hopback card <file.png> [<hopback>]")
             val id = p.getOrNull(2) ?: "latest"
-            val bytes = api.bytes("GET", "wrapped/${enc(id)}/card")
+            val bytes = api.bytes("GET", "hopback/${enc(id)}/card")
             CliFiles.save(file, bytes)
             if (c.asJson) print(buildJsonObject { put("file", file); put("bytes", bytes.size) }) else out.println("Saved the card to $file.")
             0
         }
-        else -> throw Cli.Failure(2, "usage: trackhop wrapped [new|list|show|card]. See: trackhop help wrapped")
+        else -> throw Cli.Failure(2, "usage: trackhop hopback [new|list|show|card]. See: trackhop help hopback")
     }
 
     private fun plays(n: Int) = if (n == 1) "1 play" else "$n plays"
@@ -183,7 +186,7 @@ internal class CliV2(private val c: CliCommands) {
         listOfNotNull(
             w.n("plays").takeIf { it > 0 }?.let { plays(it) }, w.n("artistCount").takeIf { it > 0 }?.let { "$it artists" }, w["discovery"].str()?.let { "discovery: $it" },
         ).takeIf { it.isNotEmpty() }?.let { out.println(it.joinToString(", ")) }
-        out.println("The card: trackhop wrapped card wrapped.png ${w.s("id")}")
+        out.println("The card: trackhop hopback card hopback.png ${w.s("id")}")
     }
 
     // ------------------------------------------------------------------ poster

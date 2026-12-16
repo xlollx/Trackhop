@@ -99,7 +99,7 @@ thông báo sau lần đăng nhập đầu tiên) sẽ đưa ra những ý tư�
 - **Liked songs as a playlist you can share**, trên cùng dịch vụ và luôn được cập nhật.
 - **Your country's chart in your library**: Top 100 của Apple Music tại quốc gia bạn (hoặc bảng xếp hạng
   toàn cầu của Deezer) dưới dạng danh sách phát trên dịch vụ của bạn, với phiên bản mới nhất mỗi ngày.
-- **Clean up duplicates** (Tools) và **your Wrapped** (Discover).
+- **Clean up duplicates** (Tools) và **Hopback** (Discover).
 
 Đồng bộ giữa hai danh sách phát trên cùng tài khoản sẽ thêm chính các bài từ nguồn, không cần tìm kiếm. Một thẻ
 *Ideas* nhỏ vẫn nằm trên tab Syncs khi bạn chỉ có một dịch vụ và ít lần đồng bộ; đóng thẻ bằng ×.

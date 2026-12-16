@@ -87,6 +87,6 @@ page in the **Discover** tab can tell you which ones left and when, as long as y
 - [Remove duplicate songs](remove-duplicates-spotify), the other half of *Clean up*
 - [Back up all your playlists](backup-spotify-playlists)
 - [Save Discover Weekly before it changes](save-discover-weekly)
-- [Your Wrapped, whenever you want](wrapped-anytime)
+- [Hopback, whenever you want](hopback)
 
 [Download Trackhop](/) · [Getting started](getting-started) · [All guide pages](./)

@@ -1,5 +1,5 @@
 // /stats: a playlist file read in the browser, what it holds worked out (stats.js) and a card to share
-// drawn on a canvas (card.js, as /wrapped does). This script makes no request and stores nothing.
+// drawn on a canvas (card.js, as /hopback does). This script makes no request and stores nothing.
 import { safeName } from './playlist.js';
 import { playlistStats, clock } from './stats.js';
 import { drawCard, cardBlob, LOOKS } from './card.js';

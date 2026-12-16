@@ -122,29 +122,29 @@ class DiscoverV2Test {
         }
     }
 
-    // ------------------------------------------------------------------ Wrapped
+    // ------------------------------------------------------------------ Hopback (once Wrapped)
 
     @Test fun withoutAListeningServiceTheWrappedSaysWhatToConnect() {
-        val r = api("GET", "wrapped")
+        val r = api("GET", "hopback")
         assertEquals(r.text, 200, r.code)
         assertEquals(0, r.obj["sources"]!!.jsonArray.size)
-        assertEquals(0, r.obj["wrapped"]!!.jsonArray.size)
-        val made = api("POST", "wrapped", "{}")
+        assertEquals(0, r.obj["hopback"]!!.jsonArray.size)
+        val made = api("POST", "hopback", "{}")
         assertEquals(409, made.code)
         assertTrue(made.text, made.text.contains("Connect a listening service"))
-        assertEquals(404, api("GET", "wrapped/latest").code)
-        assertTrue(page("/tools/wrapped").body().contains("Connect a listening service"))
-        val (code, text) = cli("wrapped")
+        assertEquals(404, api("GET", "hopback/latest").code)
+        assertTrue(page("/tools/hopback").body().contains("Connect a listening service"))
+        val (code, text) = cli("hopback")
         assertEquals(text, 0, code)
         assertTrue(text, text.contains("No listening service connected"))
     }
 
     @Test fun aWrappedIsMadeFromThePlaysKeptAndDrawnAsACard() {
         lastFm((1..8).map { play("Song $it", if (it % 2 == 0) "Band A" else "Band B", 100 - it, 1990 + it) })
-        assertEquals("lastfm", api("GET", "wrapped").obj["sources"]!!.jsonArray.single().jsonObject.s("source"))
-        assertEquals(400, api("POST", "wrapped", """{"period":"decade"}""").code)
-        assertEquals(400, api("POST", "wrapped", """{"source":"tidal"}""").code)
-        val r = api("POST", "wrapped", """{"source":"lastfm","period":"half_year"}""")
+        assertEquals("lastfm", api("GET", "hopback").obj["sources"]!!.jsonArray.single().jsonObject.s("source"))
+        assertEquals(400, api("POST", "hopback", """{"period":"decade"}""").code)
+        assertEquals(400, api("POST", "hopback", """{"source":"tidal"}""").code)
+        val r = api("POST", "hopback", """{"source":"lastfm","period":"half_year"}""")
         assertEquals(r.text, 200, r.code)
         val w = r.obj
         assertEquals("half_year", w.s("period"))
@@ -154,39 +154,72 @@ class DiscoverV2Test {
         assertEquals("Band B", w["topArtists"]!!.jsonArray[0].jsonObject.s("name"))
         assertNotNull(w.s("age"))
         val id = w.s("id")!!
-        assertEquals(id, api("GET", "wrapped/latest").obj.s("id"))
-        assertEquals(id, api("GET", "wrapped").obj["wrapped"]!!.jsonArray.single().jsonObject.s("id"))
+        assertEquals(id, api("GET", "hopback/latest").obj.s("id"))
+        assertEquals(id, api("GET", "hopback").obj["hopback"]!!.jsonArray.single().jsonObject.s("id"))
         // The card: a PNG.
-        val card = api("GET", "wrapped/$id/card")
+        val card = api("GET", "hopback/$id/card")
         assertEquals(200, card.code)
         assertTrue(card.bytes.size > 1000 && card.bytes[1] == 'P'.code.toByte() && card.bytes[2] == 'N'.code.toByte())
-        assertEquals(404, api("GET", "wrapped/nope/card").code)
-        // The page: the form, the history, one Wrapped with its card.
-        assertTrue(page("/tools/wrapped").body().contains("Make my Wrapped"))
-        val one = page("/tools/wrapped/$id").body()
+        assertEquals(404, api("GET", "hopback/nope/card").code)
+        // The page: the form, the history, one Hopback with its card.
+        assertTrue(page("/tools/hopback").body().contains("Make my Hopback"))
+        val one = page("/tools/hopback/$id").body()
         assertTrue(one.contains("Band B") && one.contains("card.png"))
-        assertEquals(200, page("/tools/wrapped/$id/card.png").statusCode())
+        assertEquals(200, page("/tools/hopback/$id/card.png").statusCode())
         // Kept in the user's own store, as the app keeps it.
         assertEquals(id, env.store.data.wrapped.first().id)
     }
 
     @Test fun theCommandLineAndTheAssistantMakeAndReadTheWrapped() {
         lastFm(listOf(play("Hit", "Band A", 40), play("Other", "Band B", 10)))
-        val (code, text) = cli("wrapped", "new", "--period", "month")
+        val (code, text) = cli("hopback", "new", "--period", "month")
         assertEquals(text, 0, code)
         assertTrue(text, text.contains("My last month") && text.contains("Band A - Hit") && text.contains("40 plays"))
         val file = File(tmp.root, "card.png")
-        val (c2, t2) = cli("wrapped", "card", file.path)
+        val (c2, t2) = cli("hopback", "card", file.path)
         assertEquals(t2, 0, c2)
         assertTrue(file.length() > 1000)
-        assertEquals(0, cli("wrapped", "list").first)
-        assertTrue(cli("help", "wrapped").second.contains("wrapped card <file.png>"))
-        assertTrue("get_wrapped" in Mcp.toolNames && "make_wrapped" in Mcp.toolNames)
-        val (ok, json) = mcp("get_wrapped", buildJsonObject { put("wrapped", "latest") })
+        assertEquals(0, cli("hopback", "list").first)
+        assertTrue(cli("help", "hopback").second.contains("hopback card <file.png>"))
+        assertTrue("get_hopback" in Mcp.toolNames && "make_hopback" in Mcp.toolNames)
+        val (ok, json) = mcp("get_hopback", buildJsonObject { put("hopback", "latest") })
         assertTrue(json, ok && json.contains("\"Hit\""))
-        val (made, _) = mcp("make_wrapped", buildJsonObject { put("source", "lastfm") })
+        val (made, _) = mcp("make_hopback", buildJsonObject { put("source", "lastfm") })
         assertTrue(made)
         assertEquals(2, env.store.data.wrapped.size)
+    }
+
+    /** Hopback's old names (Wrapped) answer for one release: the API and its list, the page (moved for good), the command, the MCP tools; none is listed. */
+    @Test fun theOldWrappedNamesStillAnswerUnlisted() {
+        lastFm(listOf(play("Hit", "Band A", 40)))
+        val made = api("POST", "wrapped", """{"source":"lastfm","period":"month"}""")
+        assertEquals(made.text, 200, made.code)
+        val id = made.obj.s("id")!!
+        assertEquals("/api/v1/hopback/$id/card", made.obj.s("card"))
+        val list = api("GET", "wrapped").obj
+        assertEquals(id, list["hopback"]!!.jsonArray.single().jsonObject.s("id"))
+        assertEquals(id, list["wrapped"]!!.jsonArray.single().jsonObject.s("id"))
+        assertEquals(id, api("GET", "wrapped/latest").obj.s("id"))
+        assertEquals(200, api("GET", "wrapped/$id/card").code)
+        // openapi.json marks the old calls deprecated, the new ones not.
+        val paths = api("GET", "openapi.json").obj["paths"]!!.jsonObject
+        assertEquals("true", paths["/wrapped"]!!.jsonObject["get"]!!.jsonObject["deprecated"].toString())
+        assertNull(paths["/hopback"]!!.jsonObject["get"]!!.jsonObject["deprecated"])
+        // The page: moved for good, its address kept below it and its query.
+        val old = page("/tools/wrapped/$id?ok=1")
+        assertEquals(301, old.statusCode())
+        assertEquals("/tools/hopback/$id?ok=1", old.headers().firstValue("Location").get())
+        assertEquals(301, page("/tools/wrapped").statusCode())
+        assertFalse(page("/tools").body().contains("/tools/wrapped"))
+        // The command: still runs, its help is found, never listed.
+        assertEquals(0, cli("wrapped", "list").first)
+        assertTrue(cli("help", "wrapped").second.contains("hopback card <file.png>"))
+        assertFalse(cli("help").second.contains("wrapped"))
+        assertFalse(Cli.COMMANDS.any { it.name == "wrapped" })
+        // MCP: the old tools are answered, not listed.
+        assertFalse(Mcp.toolNames.any { "wrapped" in it })
+        val answer = Mcp.handleAny("""{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"get_wrapped","arguments":{"wrapped":"latest"}}}""", "test") { Cli.Client(base, token) }.toString()
+        assertTrue(answer, answer.contains("Hit") && !answer.contains("Unknown tool"))
     }
 
     @Test fun tidalTellsTheArtistsAndAnotherServiceTheSongs() {
@@ -330,9 +363,9 @@ class DiscoverV2Test {
     // ------------------------------------------------------------------ the switch
 
     /** 1.18's pages, calls, commands and tools: there with the switch on, gone with it off. */
-    private val v2Pages = listOf("/tools/wrapped", "/tools/poster", "/tools/alerts", "/tools/releases", "/tools/concerts", "/tools/setlists", "/tools/records")
-    private val v2Docs = listOf("/wrapped", "/followed", "/releases", "/concerts", "/setlists", "/records", "/groups")
-    private val v2Mcp = listOf("get_wrapped", "find_new_releases", "find_concerts", "find_setlists", "find_records")
+    private val v2Pages = listOf("/tools/hopback", "/tools/poster", "/tools/alerts", "/tools/releases", "/tools/concerts", "/tools/setlists", "/tools/records")
+    private val v2Docs = listOf("/hopback", "/wrapped", "/followed", "/releases", "/concerts", "/setlists", "/records", "/groups")
+    private val v2Mcp = listOf("get_hopback", "find_new_releases", "find_concerts", "find_setlists", "find_records")
 
     @Test fun withTheSwitchOnEveryWayInIsThere() {
         val tools = page("/tools").body()
@@ -346,17 +379,20 @@ class DiscoverV2Test {
     }
 
     @Test fun withTheSwitchOffNothingOfItIsThere() {
-        assertTrue(api("GET", "openapi.json").text.contains("/wrapped"))
-        assertTrue(page("/tools").body().contains("/tools/wrapped"))
+        assertTrue(api("GET", "openapi.json").text.contains("/hopback"))
+        assertTrue(page("/tools").body().contains("/tools/hopback"))
         Features.v2 = false
         assertFalse(com.xlollx.songport.Features.v2)
+        assertTrue(api("GET", "hopback").text.contains("Unknown call"))
         assertTrue(api("GET", "wrapped").text.contains("Unknown call"))
         assertTrue(api("GET", "followed").text.contains("Unknown call"))
         val docs = api("GET", "openapi.json").text
         v2Docs.forEach { assertFalse(it, docs.contains("\"$it")) }
         val tools = page("/tools").body()
         v2Pages.forEach { assertFalse(it, tools.contains(it)); assertEquals(it, 404, page(it).statusCode()) }
+        assertEquals(2, cli("hopback").first)
         assertEquals(2, cli("wrapped").first)
+        assertEquals(404, page("/tools/wrapped").statusCode())
         v2Mcp.forEach { assertFalse(it, it in Mcp.toolNames) }
         assertFalse(Cli.COMMANDS.any { it.name in setOf("releases", "concerts", "setlists", "records") })
         assertFalse(ServerAlerts.isDue(env.also { ServerAlerts.follow(it, "Muse") }, Long.MAX_VALUE))

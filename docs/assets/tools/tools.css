@@ -1,4 +1,4 @@
-/* The tools that run in the browser (/wrapped, /convert, /link, /compare, /duplicates, /button, /reorder, /text-to-playlist, /lidarr-list, /merge, /stats). Built on the tokens of site.css. */
+/* The tools that run in the browser (/hopback, /convert, /link, /compare, /duplicates, /button, /reorder, /text-to-playlist, /lidarr-list, /merge, /stats). Built on the tokens of site.css. */
 :root { --ok: #17713f; --okbg: #e3f5ea; --bad: #a3261d; --badbg: #fde8e6; --chart: #a3263f; --chart-dim: #c98a95; --track: #dde0e4; --note: #5c3d00; --notebg: #fff0cc; --noteline: #ecd08a; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --ok: #8fd6a4; --okbg: #1f3a29; --bad: #ffb4ab; --badbg: #44201c; --chart: #e8788b; --chart-dim: #8f4b58; --track: #2d3036; --note: #ffdf9e; --notebg: #3a2c0e; --noteline: #6b5320; }
@@ -82,7 +82,7 @@
 @media (max-width: 560px) {
 }
 
-/* ---------------------------------------------------------------- /wrapped
+/* ---------------------------------------------------------------- /hopback
    One story column of chapters. The single loud element is the top-artist panel on the brand
    beam; everything around it is quiet surfaces and big system type. */
 main.tool-wide { max-width: 1072px; }
@@ -488,7 +488,7 @@ main.tool-wide { max-width: 1072px; }
 .btn-code { font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; width: 100%; box-sizing: border-box; resize: vertical; }
 .btn-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
-/* ---- /reorder, /merge, /text-to-playlist, /lidarr-list: playlist files in and out. (/stats borrows the wr- parts of /wrapped.) */
+/* ---- /reorder, /merge, /text-to-playlist, /lidarr-list: playlist files in and out. (/stats borrows the wr- parts of /hopback.) */
 .tool .ro-file { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
 .ro-file b { overflow-wrap: anywhere; }
 .ro-orders { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 8px; border: 0; margin: 0; padding: 0; min-width: 0; }
@@ -558,5 +558,5 @@ main.tool-wide { max-width: 1072px; }
 .tool .ld-albums { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .tool .ld-albums p { margin: 0; }
 
-/* /stats: the big figure is a time, not a count, so it is smaller than the minutes of /wrapped. */
+/* /stats: the big figure is a time, not a count, so it is smaller than the minutes of /hopback. */
 .st .wr-big.long { font-size: clamp(36px, 6.4vw, 72px); line-height: 1.15; }

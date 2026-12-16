@@ -106,7 +106,7 @@ save:
 - **Liked songs as a playlist you can share**, on the same service, kept up to date.
 - **Your country's chart in your library**: Apple Music's Top 100 of your country (or Deezer's
   worldwide chart) as a playlist on your service, the latest version every day.
-- **Clean up duplicates** (Tools) and **your Wrapped** (Discover).
+- **Clean up duplicates** (Tools) and **Hopback** (Discover).
 
 A sync between two playlists of the same account adds the source's own tracks, with no search. A
 small *Ideas* card stays on the Syncs tab while you have only one service and a few syncs; close it

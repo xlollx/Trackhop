@@ -64,7 +64,7 @@ Trackhop ist auch mit nur einem Dienst nützlich. Ist einer verbunden, zeigt der
 - **Alle Playlists sichern**, nach Zeitplan (auf der Backup-Seite).
 - **Lieblingssongs als Playlist zum Teilen**, auf demselben Dienst und stets aktuell.
 - **Die Charts deines Landes oder deiner Region in deiner Bibliothek**: Die Top 100 von Apple Music für dein Land (oder die weltweiten Charts von Deezer) als Playlist auf deinem Dienst, jeden Tag in der neuesten Version.
-- **Duplikate aufräumen** (Werkzeuge) und **dein Wrapped** (Entdecken).
+- **Duplikate aufräumen** (Werkzeuge) und **Hopback** (Entdecken).
 
 Ein Sync zwischen zwei Playlists desselben Kontos übernimmt die Titel der Quelle direkt, ohne Suche. Eine kleine Karte *Ideen* bleibt im Tab „Syncs“ sichtbar, solange du nur einen Dienst und wenige Syncs hast; schließe sie mit ×.
 

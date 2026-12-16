@@ -107,7 +107,7 @@ simpan:
 - **Liked songs as a playlist you can share**, di layanan yang sama, dan selalu diperbarui.
 - **Your country's chart in your library**: Top 100 Apple Music untuk negara Anda (atau tangga lagu dunia Deezer)
   sebagai playlist di layanan Anda, diperbarui ke versi terbaru setiap hari.
-- **Clean up duplicates** (Tools) dan **your Wrapped** (Discover).
+- **Clean up duplicates** (Tools) dan **Hopback** (Discover).
 
 Sinkronisasi antara dua playlist pada akun yang sama akan menambahkan lagu-lagu asli dari sumber, tanpa pencarian. Kartu
 *Ideas* kecil tetap tampil di tab Syncs saat Anda hanya memiliki satu layanan dan beberapa sinkronisasi; tutup dengan ×.

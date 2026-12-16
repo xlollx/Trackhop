@@ -60,7 +60,7 @@ internal object ToolIcons {
 }
 
 /** The tools pinned at the top, in this order, when they are there. */
-private val MOST_USED = listOf("/playlists", "/tools/export", "/tools/notfound", "/tools/wanted", "/tools/wrapped")
+private val MOST_USED = listOf("/playlists", "/tools/export", "/tools/notfound", "/tools/wanted", "/tools/hopback")
 
 /**
  * GET /tools: a filter box, the most used tools, then each group as a grid of small tiles (an icon,

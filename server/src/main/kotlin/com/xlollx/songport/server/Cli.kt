@@ -237,7 +237,7 @@ object Cli {
     }
 
     private fun helpFor(name: String): String? {
-        val c = COMMANDS.firstOrNull { it.name == name } ?: return null
+        val c = COMMANDS.firstOrNull { it.name == (CliV2.aliases[name] ?: name) } ?: return null
         return buildString {
             c.usage.forEach { append("trackhop ").append(it).append('\n') }
             append('\n').append(c.summary.replaceFirstChar { it.uppercase() }).append(".\n")

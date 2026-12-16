@@ -1,14 +1,14 @@
 ---
-title: Il tuo Wrapped in qualsiasi momento dell'anno, da Spotify, Apple Music, YouTube Music o altri
-description: 'Crea una scheda in stile Wrapped quando vuoi, non solo a dicembre: artisti preferiti, decenni, la tua età musicale e le ore di musica, da Spotify, Apple Music, YouTube Music, TIDAL o Deezer. Con cronologia, gratis.'
+title: Hopback, il riepilogo del tuo anno quando vuoi, da Spotify, Apple Music, YouTube Music o altri
+description: 'Crea una scheda col riepilogo del tuo anno quando vuoi, non solo a dicembre: artisti preferiti, decenni, la tua età musicale e le ore di musica, da Spotify, Apple Music, YouTube Music, TIDAL o Deezer. Con cronologia, gratis.'
 lang: it
-i18n: wrapped
+i18n: hopback
 ---
 
-# Il tuo Wrapped, quando vuoi
+# Hopback: il riepilogo del tuo anno, quando vuoi
 
-Il Wrapped annuale arriva una volta sola, a dicembre, e solo su alcuni servizi. **Trackhop** crea
-una scheda con lo stesso spirito **nel giorno che vuoi**, da qualsiasi servizio usi: Spotify, Apple
+Il riepilogo di fine anno arriva una volta sola, a dicembre, e solo su alcuni servizi. **Hopback**,
+in Trackhop, crea una scheda col riepilogo del tuo anno **nel giorno che vuoi**, da qualsiasi servizio usi: Spotify, Apple
 Music, YouTube Music, Amazon Music, TIDAL, Deezer, Qobuz, o il tuo Navidrome, Jellyfin o Plex.
 Creane una adesso, un'altra fra tre mesi, e confrontale. È gratis, open source e non viene caricato
 niente: la scheda nasce sul tuo telefono.
@@ -26,21 +26,21 @@ niente: la scheda nasce sul tuo telefono.
 Arriva in due formati, uno verticale per le **storie** e uno **quadrato** per i post, pronta da
 condividere.
 
-## In cosa è diverso dallo Spotify Wrapped?
+## In cosa è diverso dal riepilogo di fine anno di un servizio?
 
-Lo Spotify Wrapped conta quello che hai **ascoltato** durante l'anno, dai dati di ascolto di Spotify.
-Trackhop legge **quello che tieni**, i brani che ti piacciono e le playlist che hai creato, e fa la
+Il riepilogo di fine anno di un servizio di streaming conta quello che hai **ascoltato** durante
+l'anno, dai suoi dati di ascolto. Hopback fatto dalle tue playlist legge **quello che tieni**, i brani che ti piacciono e le playlist che hai creato, e fa la
 scheda da lì. Quindi non sostituisce il riepilogo di fine anno: è un ritratto della tua libreria,
 disponibile quando vuoi e su qualsiasi servizio. Il vantaggio è che funziona allo stesso modo sui
-servizi che un Wrapped non ce l'hanno, e se ne usi più di uno può metterli insieme in un'unica
+servizi che un riepilogo di fine anno non ce l'hanno, e se ne usi più di uno può metterli insieme in un'unica
 scheda.
 
-## Come creo la mia scheda Wrapped?
+## Come creo la mia scheda Hopback?
 
 1. **Installa Trackhop** su Android ([download](/it/)).
 2. **Collega il tuo servizio**: *Account → Aggiungi connettore*, accedendo sulla pagina del
    servizio. Ne basta uno.
-3. Apri la scheda **Scopri** e tocca **Il tuo Wrapped, quando vuoi**.
+3. Apri la scheda **Scopri** e tocca **Hopback**.
 4. In **Servizi da includere** spunta i servizi da leggere (la scelta viene ricordata per la volta
    dopo).
 5. Tocca **Crea la mia scheda**. Trackhop legge i brani preferiti e le playlist, conta e ti mostra
@@ -73,7 +73,7 @@ oggi, fatta da quello che tieni. La scheda dice sempre da dove viene.
 ## Tiene le schede vecchie?
 
 Sì. Ogni scheda che crei finisce nella **Cronologia** qui sotto, con la data in cui è stata
-**creata**. Tocca una scheda più vecchia per rivederla, oppure **Elimina questo Wrapped** per
+**creata**. Tocca una scheda più vecchia per rivederla, oppure **Elimina questo Hopback** per
 toglierla (con Annulla). **Creane uno nuovo** quando le tue playlist sono cambiate: dopo un'estate
 di musica nuova, età musicale e decenni si spostano spesso più di quanto pensi.
 

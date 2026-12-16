@@ -198,14 +198,21 @@ object Cards {
         c.drawRoundRect(r, radius, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = PANEL_LINE; style = Paint.Style.STROKE; strokeWidth = 2f })
     }
 
-    /** The app's name (the build's own: Trackhop on Google Play) and the site, along the bottom edge. */
-    private fun footer(ctx: Context, c: Canvas, w: Int, h: Int) {
+    /**
+     * The app's name (the build's own: Trackhop on Google Play) and the site, along the bottom edge;
+     * with [feature], the feature's name first ("Hopback · Year Rewind  ·  Trackhop"), the site left
+     * out when the line would not fit.
+     */
+    private fun footer(ctx: Context, c: Canvas, w: Int, h: Int, feature: String? = null) {
         val name = ctx.getString(R.string.app_name)
         val p = paint(Color.WHITE, 30f, alpha = 200)
         val brand = paint(Color.WHITE, 30f, bold = true, alpha = 230)
-        val text = "  ·  $SITE"
-        val total = brand.measureText(name) + p.measureText(text)
-        val x = (w - total) / 2
+        val lead = feature?.let { "$it  ·  " }.orEmpty()
+        val site = "  ·  $SITE"
+        val text = if (lead.isEmpty() || p.measureText(lead) + brand.measureText(name) + p.measureText(site) <= w - 144f) site else ""
+        val total = p.measureText(lead) + brand.measureText(name) + p.measureText(text)
+        var x = (w - total) / 2
+        if (lead.isNotEmpty()) { c.drawText(lead, x, h - 56f, p); x += p.measureText(lead) }
         c.drawText(name, x, h - 56f, brand)
         c.drawText(text, x + brand.measureText(name), h - 56f, p)
     }
@@ -918,6 +925,8 @@ object Cards {
         val facts: List<Pair<String, String>>,
         val servicesTitle: String,
         val services: List<Mark>,
+        /** The feature's name on the footer, before the app's ("Hopback · Year Rewind"); none for the cards drawn like it. */
+        val feature: String? = null,
     )
 
     /** A part of a card laid out top to bottom: its height, and how to draw it with its top at a given y. */
@@ -1218,7 +1227,7 @@ object Cards {
         c.save(); c.clipRect(0f, 0f, w.toFloat(), bottom + 20f)
         for (b in blocks) { b.draw(c, y); y += b.height + gap }
         c.restore()
-        footer(ctx, c, w, h)
+        footer(ctx, c, w, h, card.feature)
         return bmp
     }
 

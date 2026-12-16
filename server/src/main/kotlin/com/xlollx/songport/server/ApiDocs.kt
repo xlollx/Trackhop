@@ -13,7 +13,8 @@ import kotlinx.serialization.json.putJsonObject
  * from [CALLS], one line per call, so a new call is one more line here; the guide lists the same.
  */
 internal object ApiDocs {
-    class Call(val method: String, val path: String, val tag: String, val summary: String, val query: List<String> = emptyList(), val body: String? = null)
+    /** [deprecated]: an old name kept for the clients written for it, marked so in openapi.json and the guide; it goes in a later release. */
+    class Call(val method: String, val path: String, val tag: String, val summary: String, val query: List<String> = emptyList(), val body: String? = null, val deprecated: Boolean = false)
 
     /** Every call: these, and the next release's (Features.v2, DiscoverV2.kt). */
     val CALLS: List<Call> get() = BASE_CALLS.filterNot { Features.hidesDoc(it.path) } + V2_CALLS + PARITY_CALLS.filterNot { Features.hidesDoc(it.path) } + BLOCKLIST_CALLS + UPDATER_CALLS
@@ -178,6 +179,7 @@ internal object ApiDocs {
                     calls.forEach { c ->
                         putJsonObject(c.method.lowercase()) {
                             put("summary", c.summary)
+                            if (c.deprecated) put("deprecated", true)
                             putJsonArray("tags") { add(c.tag) }
                             put("operationId", operationId(c))
                             putJsonArray("parameters") {

@@ -107,7 +107,7 @@ Trackhop ก็มีประโยชน์แม้ใช้บริกา�
 - **Liked songs as a playlist you can share** บนบริการเดียวกัน พร้อมอัปเดตอยู่เสมอ
 - **Your country's chart in your library**: ชาร์ต Top 100 ประจำประเทศของคุณจาก Apple Music (หรือ
   ชาร์ตระดับโลกของ Deezer) เป็นเพลย์ลิสต์บนบริการของคุณ โดยอัปเดตเป็นเวอร์ชันล่าสุดทุกวัน
-- **Clean up duplicates** (Tools) และ **your Wrapped** (Discover)
+- **Clean up duplicates** (Tools) และ **Hopback** (Discover)
 
 การซิงก์ระหว่างสองเพลย์ลิสต์ในบัญชีเดียวกันจะเพิ่มเพลงจากต้นทางโดยตรง โดยไม่ต้องค้นหา
 การ์ด *Ideas* ขนาดเล็กจะอยู่บนแท็บ Syncs ขณะที่คุณมีเพียงบริการเดียวและมีการซิงก์ไม่กี่รายการ ปิดได้ด้วย ×

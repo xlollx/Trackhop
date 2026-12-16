@@ -107,7 +107,7 @@ Trackhop корисний навіть із одним сервісом. Кол�
 - **Liked songs as a playlist you can share**, у тому самому сервісі, з регулярним оновленням.
 - **Your country's chart in your library**: Top 100 вашої країни з Apple Music (або світовий чарт
   Deezer) як плейлист у вашому сервісі, з найновішою версією щодня.
-- **Clean up duplicates** (Tools) і **your Wrapped** (Discover).
+- **Clean up duplicates** (Tools) і **Hopback** (Discover).
 
 Синхронізація між двома плейлистами одного облікового запису додає треки безпосередньо з джерела, без пошуку.
 Невелика картка *Ideas* залишається на вкладці Syncs, доки у вас лише один сервіс і кілька синхронізацій; закрийте

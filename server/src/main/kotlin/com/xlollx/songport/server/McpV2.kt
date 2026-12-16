@@ -19,17 +19,20 @@ internal object McpV2 {
     private val PLAYLIST = Mcp.Param("playlist", "string", "The playlist's name or id, as list_playlists shows them.")
     private val ARTIST = Mcp.Param("artist", "string", "The artist's name, as the user says it or list_followed_artists shows it.")
 
+    /** Old tool names still answered, never listed: Hopback's tools were get_wrapped and make_wrapped (deprecated, kept one release). */
+    val aliases: Map<String, String> get() = if (!Features.v2) emptyMap() else mapOf("get_wrapped" to "get_hopback", "make_wrapped" to "make_hopback")
+
     val tools: List<Mcp.Tool>
         get() = if (!Features.v2) emptyList() else listOf(
-            Mcp.Tool("get_wrapped", "Read the user's Wrapped", "The user's Wrapped made from what they really played: the listening services connected (and the periods each can tell) and the Wrapped made so far, newest first, each with its top artists and songs (with plays where the service counts them), musical age, decades, period and service. With wrapped: only that one (its id, or latest).",
-                listOf(Mcp.Param("wrapped", "string", "One Wrapped: its id, or latest.", required = false)), readOnly = true) { a ->
-                a.opt("wrapped")?.let { Mcp.Call("wrapped", listOf("show", it)) } ?: Mcp.Call("wrapped")
+            Mcp.Tool("get_hopback", "Read the user's Hopback", "The user's Hopback (their year in review, any time) made from what they really played: the listening services connected (and the periods each can tell) and the Hopback made so far, newest first, each with its top artists and songs (with plays where the service counts them), musical age, decades, period and service. With hopback: only that one (its id, or latest).",
+                listOf(Mcp.Param("hopback", "string", "One Hopback: its id, or latest.", required = false)), readOnly = true) { a ->
+                (a.opt("hopback") ?: a.opt("wrapped"))?.let { Mcp.Call("hopback", listOf("show", it)) } ?: Mcp.Call("hopback")
             },
-            Mcp.Tool("make_wrapped", "Make a Wrapped", "Makes a new Wrapped from what the user played on a listening service (Last.fm, ListenBrainz, their own server's play counts, Spotify, Deezer, TIDAL or YouTube Music) over a period, and keeps it in their history. Can take a minute. Its card is a PNG at the API's /wrapped/{id}/card, or Tools › Wrapped on Trackhop's page.",
+            Mcp.Tool("make_hopback", "Make a Hopback", "Makes a new Hopback (a year in review, for any period) from what the user played on a listening service (Last.fm, ListenBrainz, their own server's play counts, Spotify, Deezer, TIDAL or YouTube Music) over a period, and keeps it in their history. Can take a minute. Its card is a PNG at the API's /hopback/{id}/card, or Tools › Hopback on Trackhop's page.",
                 listOf(
-                    Mcp.Param("source", "string", "The listening service, as get_wrapped lists them (lastfm, listenbrainz, spotify, jellyfin…); left out, the best one connected.", required = false),
+                    Mcp.Param("source", "string", "The listening service, as get_hopback lists them (lastfm, listenbrainz, spotify, jellyfin…); left out, the best one connected.", required = false),
                     Mcp.Param("period", "string", "month, half_year or year (the nearest one the service can tell is used).", required = false),
-                ), readOnly = false) { a -> Mcp.Call("wrapped", listOf("new"), values = a.values("source", "period")) },
+                ), readOnly = false) { a -> Mcp.Call("hopback", listOf("new"), values = a.values("source", "period")) },
             Mcp.Tool("get_playlist_poster", "A playlist poster's contents", "What a poster of a playlist shows: the songs it lists (those the user plays most first, from the playlist's own server or a listening service, marked fromPlays), the lineup of its most present artists, the colours from its cover (ground, groundEnd, ink, accent), its header, a note on where the plays came from and the words for an image AI. Nothing is changed. Trackhop's page draws the poster (Tools › Playlist poster).",
                 listOf(SERVICE, PLAYLIST, Mcp.Param("layout", "string", "classic (default), minimal or bold.", required = false)), readOnly = true) { a ->
                 Mcp.Call("poster", listOf(a.need("service"), a.need("playlist")), values = a.values("layout"))

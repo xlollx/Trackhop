@@ -1614,7 +1614,8 @@
     <string name="note_slow_ordered_adds">%1$s는 순서를 유지하기 위해 좋아요 표시한 곡을 한 곡씩 저장합니다. %2$d곡을 추가하는 데 약 %3$d분이 걸립니다. 정상이며, 처음 하는 큰 동기화만 이렇게 느립니다. Trackhop을 백그라운드에 두어도 됩니다.</string>
     <string name="tab_discover">발견</string>
     <string name="discover_subtitle">내 음악으로 놀고 공유하세요. 직접 공유하지 않으면 아무것도 휴대폰 밖으로 나가지 않습니다.</string>
-    <string name="discover_wrapped_title">나만의 Wrapped, 원할 때 언제든</string>
+    <string name="discover_wrapped_title">Hopback</string>
+    <string name="hopback_subtitle">한 해 되감기</string>
     <string name="discover_wrapped_desc">아티스트, 시대, 그리고 나의 ‘음악 나이’를 스토리용 카드에.</string>
     <string name="discover_wrapped_button">내 카드 만들기</string>
     <string name="discover_link_title">유니버설 링크</string>
@@ -1764,10 +1765,10 @@
     <string name="discover_wrapped_keep_one">서비스를 하나 이상 남겨 두세요.</string>
     <string name="discover_wrapped_new">새로 만들기</string>
     <string name="discover_wrapped_history">기록</string>
-    <string name="discover_wrapped_delete">이 Wrapped 삭제</string>
-    <string name="discover_wrapped_deleted">Wrapped를 삭제했습니다</string>
+    <string name="discover_wrapped_delete">이 Hopback 삭제</string>
+    <string name="discover_wrapped_deleted">Hopback을 삭제했습니다</string>
     <string name="onboarding_discover_title">발견</string>
-    <string name="onboarding_discover_wrapped_title">원할 때 보는 Wrapped</string>
+    <string name="onboarding_discover_wrapped_title">원할 때 보는 Hopback</string>
     <string name="onboarding_discover_wrapped_desc">좋아하는 아티스트, 연대, 음악 나이를 스토리용 카드로.</string>
     <string name="onboarding_discover_link_title">모두를 위한 링크</string>
     <string name="onboarding_discover_link_desc">친구의 서비스에서 열리는 플레이리스트를 공유하고 궁합도 확인하세요.</string>
@@ -1827,7 +1828,7 @@
     <string name="idea_chart_desc">%1$s을(를) %2$s 플레이리스트로, 매일 최신 버전으로.</string>
     <string name="idea_dedupe_title">중복 정리</string>
     <string name="idea_dedupe_desc">플레이리스트에 두 번 들어 있는 곡을 찾아 남는 사본을 삭제합니다.</string>
-    <string name="idea_wrapped_title">나만의 Wrapped, 원할 때 언제든</string>
+    <string name="idea_wrapped_title">나만의 Hopback, 원할 때 언제든</string>
     <string name="idea_wrapped_desc">인기 아티스트, 연대, 음악 나이를 공유할 수 있는 카드로.</string>
     <string name="spotify_own_playlists_note">Spotify는 공식 연결로 Spotify가 직접 만든 플레이리스트(Discover Weekly, Release Radar, daylist)를 읽지 못하게 합니다. 비어 있거나 보이지 않습니다. 이는 Trackhop 오류가 아니라 Spotify의 규칙입니다.</string>
     <string name="spotify_own_playlists_quick">읽으려면 Spotify를 간편 경로로 연결하세요.</string>

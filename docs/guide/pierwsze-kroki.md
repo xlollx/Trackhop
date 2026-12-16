@@ -107,7 +107,7 @@ i zapisania:
 - **Polubione utwory jako playlista do udostępnienia**, w tym samym serwisie, zawsze aktualna.
 - **Lista przebojów Twojego kraju lub regionu w Twojej bibliotece**: Top 100 Apple Music dla Twojego kraju (lub
   światowa lista Deezera) jako playlista w Twoim serwisie, codziennie w najnowszej wersji.
-- **Usuń duplikaty** (Narzędzia) i **Twój Wrapped, kiedy chcesz** (Odkrywaj).
+- **Usuń duplikaty** (Narzędzia) i **Hopback, kiedy chcesz** (Odkrywaj).
 
 Synchronizacja między dwiema playlistami na tym samym koncie kopiuje własne utwory źródła bez wyszukiwania.
 Mała karta *Pomysły* pozostaje w zakładce Synchronizacje, dopóki masz tylko jeden serwis i kilka synchronizacji;

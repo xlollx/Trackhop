@@ -90,6 +90,6 @@ il [backup delle playlist](backup-playlist-spotify).
 - [Rimuovere i brani doppi](rimuovere-duplicati-playlist), l'altra metà di *Pulizia*
 - [Backup automatico di tutte le playlist](backup-playlist-spotify)
 - [Salvare Discover Weekly prima che cambi](salvare-discover-weekly)
-- [Il tuo Wrapped, quando vuoi](wrapped-quando-vuoi)
+- [Hopback, quando vuoi](hopback-quando-vuoi)
 
 [Scarica Trackhop](/it/) · [Primi passi](iniziare) · [Tutte le pagine della guida](./)

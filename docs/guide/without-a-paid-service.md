@@ -39,7 +39,7 @@ destination, and pick how often it runs.
 - **What you Shazam**, as a playlist. [How](shazam)
 - **Setlists**: what an artist played live, as a playlist. [How](setlists)
 - **An AI playlist** from a few words, with your own AI key or an AI on your phone. [How](cards)
-- **Your Wrapped**, from Last.fm or ListenBrainz if you scrobble there. [How](wrapped-anytime)
+- **Hopback**, from Last.fm or ListenBrainz if you scrobble there. [How](hopback)
 
 ## Keep it when you change service
 

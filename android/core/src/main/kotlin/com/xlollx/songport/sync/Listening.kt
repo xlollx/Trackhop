@@ -406,13 +406,13 @@ object Listening {
      */
     suspend fun logged(env: com.xlollx.songport.platform.Env, source: Source, period: Period, read: suspend () -> Report): Report = try {
         read().also { r ->
-            env.log("wrapped", "source ${source.name.lowercase()}, ${period.key}: ${r.tracks.size} songs, ${r.artists.size} artists" +
+            env.log("hopback", "source ${source.name.lowercase()}, ${period.key}: ${r.tracks.size} songs, ${r.artists.size} artists" +
                 (if (r.totalPlays > 0) ", ${r.totalPlays} plays" else "") + (if (r.before != null) ", the period before known" else ""))
         }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        env.log("wrapped", "source ${source.name.lowercase()}, ${period.key}: " + when (e) {
+        env.log("hopback", "source ${source.name.lowercase()}, ${period.key}: " + when (e) {
             is MissingScope -> "the sign-in lacks the permission for the top songs"
             else -> (e.message ?: e.javaClass.simpleName).take(160)
         })

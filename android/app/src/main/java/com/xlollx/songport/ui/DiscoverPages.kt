@@ -226,6 +226,7 @@ internal fun wrappedCard(ctx: Context, w: Wrapped.Saved): Cards.WrappedCard {
         facts = facts,
         servicesTitle = wrappedSourceLine(ctx, w),
         services = w.services.map { Cards.Mark(it.name, it.color.toInt(), it.serviceId) },
+        feature = ctx.getString(R.string.hopback_name) + " · " + ctx.getString(R.string.hopback_subtitle),
     )
 }
 
@@ -326,7 +327,7 @@ internal fun WrappedPage(snackbar: SnackbarHostState, onGoToAccounts: () -> Unit
         else if (shown != null && card != null) {
             WrappedStory(card, shown, covers.orEmpty(), stringResource(R.string.discover_wrapped_made_on, df.format(Date(shown.madeAt))) + " · " + wrappedSourceLine(ctx, shown))
             ToolShare(
-                bitmaps, "trackhop-wrapped", listOf(card.headline, card.subline.orEmpty()).joinToString(". "),
+                bitmaps, "trackhop-hopback", listOf(card.headline, card.subline.orEmpty()).joinToString(". "),
                 busy = bitmaps == null || rendering, formats = listOf(Cards.Format.STORY, Cards.Format.SQUARE),
             ) {
                 // The card's art, as the poster's drawn covers.
@@ -1341,7 +1342,7 @@ internal object WrappedRun {
             if (s.artistsOnly) continue
             val wanted = Listening.period(s, period)
             val r = try { report(ctx, s, o, wanted) } catch (e: CancellationException) { throw e } catch (e: Exception) {
-                ctx.env.log("wrapped", "${o.displayName}: songs not read: ${e.message ?: e.javaClass.simpleName}"); null
+                ctx.env.log("hopback", "${o.displayName}: songs not read: ${e.message ?: e.javaClass.simpleName}"); null
             }
             if (r != null && r.tracks.isNotEmpty()) return listened(ctx, s, o, if (by != null) period else wanted, onDone, r, artists, by)
         }

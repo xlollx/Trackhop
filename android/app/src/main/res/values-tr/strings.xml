@@ -1644,7 +1644,8 @@
     <string name="note_slow_ordered_adds">%1$s, sıralarını korumak için beğenilen şarkıları tek tek kaydeder: %2$d şarkı eklemek yaklaşık %3$d dakika sürer. Bu normaldir ve yalnızca büyük bir ilk eşitleme bu kadar yavaştır: Trackhop\'u arka planda bırakabilirsiniz.</string>
     <string name="tab_discover">Keşfet</string>
     <string name="discover_subtitle">Müziğinle oyna ve paylaş. Sen paylaşmadıkça hiçbir şey telefonundan çıkmaz.</string>
-    <string name="discover_wrapped_title">Wrapped\'in, istediğin zaman</string>
+    <string name="discover_wrapped_title">Hopback</string>
+    <string name="hopback_subtitle">Yılı geri sar</string>
     <string name="discover_wrapped_desc">Sanatçılar, on yıllar ve “müzik yaşın”, hikâyeler için bir kartta.</string>
     <string name="discover_wrapped_button">Kartımı oluştur</string>
     <string name="discover_link_title">Evrensel bağlantı</string>
@@ -1794,10 +1795,10 @@
     <string name="discover_wrapped_keep_one">En az bir servis bırak.</string>
     <string name="discover_wrapped_new">Yenisini oluştur</string>
     <string name="discover_wrapped_history">Geçmiş</string>
-    <string name="discover_wrapped_delete">Bu Wrapped\'i sil</string>
-    <string name="discover_wrapped_deleted">Wrapped silindi</string>
+    <string name="discover_wrapped_delete">Bu Hopback\'i sil</string>
+    <string name="discover_wrapped_deleted">Hopback silindi</string>
     <string name="onboarding_discover_title">Keşfet</string>
-    <string name="onboarding_discover_wrapped_title">İstediğin zaman Wrapped</string>
+    <string name="onboarding_discover_wrapped_title">İstediğin zaman Hopback</string>
     <string name="onboarding_discover_wrapped_desc">Favori sanatçılar, on yıllar ve müzik yaşın, hikâyelerin için bir kartta.</string>
     <string name="onboarding_discover_link_title">Herkes için bağlantılar</string>
     <string name="onboarding_discover_link_desc">Arkadaşının servisinde açılan bir liste paylaş ve ne kadar uyumlu olduğunuzu gör.</string>
@@ -1857,7 +1858,7 @@
     <string name="idea_chart_desc">%1$s, %2$s üzerinde bir çalma listesi olarak, her gün en son sürümüyle.</string>
     <string name="idea_dedupe_title">Kopyaları temizle</string>
     <string name="idea_dedupe_desc">Bir çalma listesinde iki kez geçen şarkıları bulur ve fazla kopyaları kaldırır.</string>
-    <string name="idea_wrapped_title">Wrapped\'in, istediğin zaman</string>
+    <string name="idea_wrapped_title">Hopback\'in, istediğin zaman</string>
     <string name="idea_wrapped_desc">En sevdiğin sanatçılar, on yıllar ve müzik yaşın, paylaşılacak bir kartta.</string>
     <string name="spotify_own_playlists_note">Spotify, resmi bağlantının Spotify\'ın kendi oluşturduğu çalma listelerini (Haftalık Keşif, Release Radar, daylist) okumasına izin vermiyor: boş ya da eksik görünürler. Bu Spotify\'ın kuralı, Trackhop hatası değil.</string>
     <string name="spotify_own_playlists_quick">Bunları okumak için Spotify\'ı hızlı yolla bağla.</string>

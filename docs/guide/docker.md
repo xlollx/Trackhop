@@ -1242,10 +1242,14 @@ multi sync whole.
 
 | Call | What it does |
 |---|---|
-| `GET /api/v1/wrapped` | Wrapped from real listening: the listening services connected (`source`, `service`, the `periods` each can tell, `countsPlays`) and every Wrapped made, newest first: top artists and songs (with their plays where the service counts them), musical age, decades, covers, period, `from` and `card`. |
-| `POST /api/v1/wrapped` | Make a Wrapped from what you played on Last.fm, ListenBrainz, your own server's play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music: `{"source": "lastfm", "period": "month"}` (`half_year`, `year`; the nearest one the service can tell). Without `source`, the best service connected. Kept in your history, as in the app; it can take a minute (the songs' years and covers are looked up). |
-| `GET /api/v1/wrapped/{wrapped}` | One Wrapped, by its id or `latest`. |
-| `GET /api/v1/wrapped/{wrapped}/card` | Its card as a PNG image: a plainer card than the app's, with the same figures. |
+| `GET /api/v1/hopback` | Hopback from real listening: the listening services connected (`source`, `service`, the `periods` each can tell, `countsPlays`) and every Hopback made (`hopback`), newest first: top artists and songs (with their plays where the service counts them), musical age, decades, covers, period, `from` and `card`. |
+| `POST /api/v1/hopback` | Make a Hopback from what you played on Last.fm, ListenBrainz, your own server's play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music: `{"source": "lastfm", "period": "month"}` (`half_year`, `year`; the nearest one the service can tell). Without `source`, the best service connected. Kept in your history, as in the app; it can take a minute (the songs' years and covers are looked up). |
+| `GET /api/v1/hopback/{hopback}` | One Hopback, by its id or `latest`. |
+| `GET /api/v1/hopback/{hopback}/card` | Its card as a PNG image: a plainer card than the app's, with the same figures. |
+| `GET /api/v1/wrapped` | **Deprecated**: `GET /api/v1/hopback` under its old name (its list also comes as `wrapped`). Kept for one release: use `/hopback`. |
+| `POST /api/v1/wrapped` | **Deprecated**: `POST /api/v1/hopback` under its old name. Kept for one release. |
+| `GET /api/v1/wrapped/{wrapped}` | **Deprecated**: `GET /api/v1/hopback/{hopback}` under its old name. Kept for one release. |
+| `GET /api/v1/wrapped/{wrapped}/card` | **Deprecated**: `GET /api/v1/hopback/{hopback}/card` under its old name. Kept for one release. |
 | `GET /api/v1/poster` | A playlist poster's contents: `?service=spotify&playlist=<id or name>&layout=classic` (`minimal`, `bold`). The songs it lists, those you play most first (from the playlist's own server, else the first listening service connected; `fromPlays` marks them), the `lineup` of its most present artists, the `palette` from its cover (`ground`, `groundEnd`, `ink`, `accent`), its header, a `note` on where the plays came from and `coverPrompt`, the words for an image AI. The page draws the poster: **Tools › Playlist poster**. |
 | `GET /api/v1/followed` | The artists you follow, what each is checked for (`releases`, `concerts`, `merch`, `records`) and whether `muted`; whether the look runs on a schedule (`enabled`, `every` day or week), the concerts' `country`, how many notification `channels` take the news, and the `latest` news. |
 | `PATCH /api/v1/followed` | Turn the scheduled look on or off, every day or week: `{"enabled": true, "every": "week"}`. |

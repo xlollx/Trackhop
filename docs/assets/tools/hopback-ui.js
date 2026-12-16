@@ -1,11 +1,11 @@
-// /wrapped: the page around listening.js. The export is read here, in the browser; this script
+// /hopback (Hopback, once /wrapped): the page around listening.js. The export is read here, in the browser; this script
 // makes no request and stores nothing but the tab and the look last chosen (localStorage, on this device).
 import { readExport, PARTS } from './listening.js';
 import { strings, fmt, num, el, message, tabs, dropArea, progress, save } from './ui.js';
 import { drawCard, cardBlob, LOOKS } from './card.js';
 
-const T = strings.wrapped;
-const root = document.getElementById('wrapped-tool');
+const T = strings.hopback;
+const root = document.getElementById('hopback-tool');
 const $ = (sel) => root.querySelector(sel);
 const part = (name) => $('[data-t="' + name + '"]');
 const empty = $('.wr-empty'), drop = $('.tool-drop'), error = $('.tool-error');
@@ -450,7 +450,7 @@ function showYears(fileName, from) {
     ...years.map((y) => el('button', { type: 'button', role: 'tab', class: 'tool-tab', 'data-value': y, 'aria-selected': 'false', tabindex: '-1', text: String(y) })),
     years.length > 1 ? el('button', { type: 'button', role: 'tab', class: 'tool-tab', 'data-value': 'all', 'aria-selected': 'false', tabindex: '-1', text: T.all }) : null,
   );
-  // The last year opens first: it is the one a Wrapped is about.
+  // The last year opens first: it is the one a Hopback is about.
   yearTabs.querySelector('[data-value="' + years[years.length - 1] + '"]').click();
 }
 

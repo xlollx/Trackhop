@@ -1615,7 +1615,8 @@
     <string name="note_slow_ordered_adds">%1$s は順序を保つため、お気に入りの曲を1曲ずつ保存します。%2$d 曲の追加には約 %3$d 分かかります。これは正常で、時間がかかるのは大きな最初の同期だけです。Trackhop はバックグラウンドのままで大丈夫です。</string>
     <string name="tab_discover">発見</string>
     <string name="discover_subtitle">音楽で遊んで、シェアしよう。あなたがシェアしない限り、何もスマホの外に出ません。</string>
-    <string name="discover_wrapped_title">あなたの Wrapped を、いつでも</string>
+    <string name="discover_wrapped_title">Hopback</string>
+    <string name="hopback_subtitle">1年を巻き戻す</string>
     <string name="discover_wrapped_desc">アーティスト、年代、そしてあなたの「音楽年齢」を、ストーリー用のカードに。</string>
     <string name="discover_wrapped_button">カードを作る</string>
     <string name="discover_link_title">ユニバーサルリンク</string>
@@ -1765,10 +1766,10 @@
     <string name="discover_wrapped_keep_one">サービスを1つ以上選んでください。</string>
     <string name="discover_wrapped_new">新しく作る</string>
     <string name="discover_wrapped_history">履歴</string>
-    <string name="discover_wrapped_delete">この Wrapped を削除</string>
-    <string name="discover_wrapped_deleted">Wrapped を削除しました</string>
+    <string name="discover_wrapped_delete">この Hopback を削除</string>
+    <string name="discover_wrapped_deleted">Hopback を削除しました</string>
     <string name="onboarding_discover_title">発見</string>
-    <string name="onboarding_discover_wrapped_title">好きなときにWrapped</string>
+    <string name="onboarding_discover_wrapped_title">好きなときにHopback</string>
     <string name="onboarding_discover_wrapped_desc">よく聴くアーティスト、年代、音楽年齢をストーリー用のカードに。</string>
     <string name="onboarding_discover_link_title">みんなに届くリンク</string>
     <string name="onboarding_discover_link_desc">友だちのサービスで開くプレイリストを共有して、相性もチェック。</string>
@@ -1828,7 +1829,7 @@
     <string name="idea_chart_desc">%1$s を %2$s のプレイリストに。毎日最新バージョンに更新します。</string>
     <string name="idea_dedupe_title">重複を整理</string>
     <string name="idea_dedupe_desc">プレイリスト内で 2 回出てくる曲を見つけて、余分なコピーを削除します。</string>
-    <string name="idea_wrapped_title">あなたの Wrapped を、いつでも</string>
+    <string name="idea_wrapped_title">あなたの Hopback を、いつでも</string>
     <string name="idea_wrapped_desc">トップアーティスト、年代、音楽年齢を、シェアできるカードに。</string>
     <string name="spotify_own_playlists_note">Spotify は、公式接続で Spotify 自身が作るプレイリスト（Discover Weekly、Release Radar、daylist）を読ませません。空に見えるか、表示されません。これは Spotify のルールで、Trackhop のエラーではありません。</string>
     <string name="spotify_own_playlists_quick">読み込むには、Spotify をかんたんな方法で接続してください。</string>

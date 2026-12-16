@@ -40,7 +40,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Recipes: scripts for common jobs](api-recipes): ready-to-copy bash and PowerShell for the API and the command (run every sync, star ratings on many syncs, saved matches, the Wanted list for Lidarr, backups).
 
 **Tools on this site, nothing to install**
-- [Your Wrapped, any time](../wrapped): top artists, songs and hours, year by year, from the data export of Spotify, Apple Music or YouTube Music. The file is read in your browser and is not uploaded ([Italiano](../it/wrapped)).
+- [Hopback, any time](../hopback): top artists, songs and hours, year by year, from the data export of Spotify, Apple Music or YouTube Music. The file is read in your browser and is not uploaded ([Italiano](../it/hopback)).
 - [Convert a playlist file](../convert): CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, JSON, an Apple Music/iTunes library, a rekordbox collection or a plain list into another format, in your browser ([Italiano](../it/convert)).
 - [A link for every service](../link): paste a song or album link from Apple Music, Deezer or Spotify and open the same song on the service you use. The lookup runs in your browser and nothing is stored ([Italiano](../it/link)).
 - [Reorder a playlist](../reorder): a playlist file sorted A to Z by title or artist, oldest or newest first, or shuffled, and saved in the same formats. Read in your browser, not uploaded.
@@ -96,7 +96,7 @@ description (architecture, matching, services and their limits) stays in the
 - In your browser, from files: [compare two playlists](/compare), [find and remove duplicates](/duplicates), [merge playlists](/merge), [reorder a playlist](/reorder), [turn a text list into a playlist](/text-to-playlist), [playlist stats](/stats), a [list for Lidarr](/lidarr-list), a ["Listen on any service" button](/button) for your site.
 - [Every music service Trackhop works with](/services) · [What's new](/whats-new).
 - [Fix greyed-out songs](fix-greyed-out-songs): unplayable tracks swapped for versions that play.
-- [Your Wrapped, whenever you want](wrapped-anytime), from any service, with history.
+- [Hopback, whenever you want](hopback), from any service, with history.
 - [Without a paid service](without-a-paid-service): new music every week on free YouTube Music, Spotify, Deezer or SoundCloud accounts.
 
 **New in 2.1**
@@ -106,7 +106,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Gaana](gaana): your playlists and favourite songs (experimental), and public playlists from their link.
 
 **New in 2.0**
-- [Your Wrapped from what you really play](wrapped-anytime#from-what-you-really-play): Last.fm, ListenBrainz, your own server and more.
+- [Hopback from what you really play](hopback#from-what-you-really-play): Last.fm, ListenBrainz, your own server and more.
 - [Your phone and your Trackhop server](phone-and-server): take turns on each playlist, hand a sync over to the server and bring it back.
 - [A playlist shared by a group](shared-playlists): one playlist for friends who each use their own service.
 - [New releases from your playlist's artists](new-releases), in a playlist on any service, now or every week.
@@ -136,8 +136,8 @@ description (architecture, matching, services and their limits) stays in the
 - [Trasferire playlist tra Spotify, YouTube Music, Apple Music e Amazon Music](trasferire-playlist), gratis e sincronizzate.
 - [Alternativa gratuita a Soundiiz e TuneMyMusic](alternativa-soundiiz): niente account, niente limiti.
 - [Da Spotify ad Apple Music](trasferire-playlist-spotify-apple-music) e [da Spotify a YouTube Music](trasferire-playlist-spotify-youtube-music), gratis.
-- [Salvare Discover Weekly prima che cambi](salvare-discover-weekly) · [Backup automatico delle playlist](backup-playlist-spotify) · [Rimuovere i brani doppi](rimuovere-duplicati-playlist) · [Sistemare i brani in grigio](brani-non-riproducibili) · [Il tuo Wrapped, quando vuoi](wrapped-quando-vuoi) · [Senza abbonamento](senza-abbonamento).
-- Sul sito, senza installare niente: [il tuo Wrapped dai dati che il servizio ti dà](../it/wrapped), [convertire un file di playlist](../it/convert) e [un link per ogni servizio](../it/link), per aprire un brano sul servizio che usi tu.
+- [Salvare Discover Weekly prima che cambi](salvare-discover-weekly) · [Backup automatico delle playlist](backup-playlist-spotify) · [Rimuovere i brani doppi](rimuovere-duplicati-playlist) · [Sistemare i brani in grigio](brani-non-riproducibili) · [Hopback, quando vuoi](hopback-quando-vuoi) · [Senza abbonamento](senza-abbonamento).
+- Sul sito, senza installare niente: [Hopback dai dati che il servizio ti dà](../it/hopback), [convertire un file di playlist](../it/convert) e [un link per ogni servizio](../it/link), per aprire un brano sul servizio che usi tu.
 
 **Maintaining it**
 - [Release process](release-process): version, changelogs, what CI does, F-Droid and Obtainium.

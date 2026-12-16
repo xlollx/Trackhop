@@ -1654,7 +1654,8 @@
     <string name="note_slow_ordered_adds">%1$s guarda las canciones que te gustan una a una para mantener su orden: añadir %2$d canciones lleva unos %3$d minutos. Es normal, y solo una primera sincronización grande es tan lenta: puedes dejar Trackhop en segundo plano.</string>
     <string name="tab_discover">Descubrir</string>
     <string name="discover_subtitle">Juega con tu música y compártela. Nada sale de tu teléfono si no lo compartes tú.</string>
-    <string name="discover_wrapped_title">Tu Wrapped, cuando quieras</string>
+    <string name="discover_wrapped_title">Hopback</string>
+    <string name="hopback_subtitle">Rebobina tu año</string>
     <string name="discover_wrapped_desc">Artistas, décadas y tu «edad musical», en una tarjeta para tus historias.</string>
     <string name="discover_wrapped_button">Crear mi tarjeta</string>
     <string name="discover_link_title">Enlace universal</string>
@@ -1804,10 +1805,10 @@
     <string name="discover_wrapped_keep_one">Deja al menos un servicio.</string>
     <string name="discover_wrapped_new">Crear uno nuevo</string>
     <string name="discover_wrapped_history">Historial</string>
-    <string name="discover_wrapped_delete">Eliminar este Wrapped</string>
-    <string name="discover_wrapped_deleted">Wrapped eliminado</string>
+    <string name="discover_wrapped_delete">Eliminar este Hopback</string>
+    <string name="discover_wrapped_deleted">Hopback eliminado</string>
     <string name="onboarding_discover_title">Descubrir</string>
-    <string name="onboarding_discover_wrapped_title">Tu Wrapped, cuando quieras</string>
+    <string name="onboarding_discover_wrapped_title">Tu Hopback, cuando quieras</string>
     <string name="onboarding_discover_wrapped_desc">Artistas favoritos, décadas y tu edad musical, en una tarjeta para tus historias.</string>
     <string name="onboarding_discover_link_title">Enlaces para todos</string>
     <string name="onboarding_discover_link_desc">Comparte una playlist que se abre en el servicio de tus amigos y mira lo compatibles que sois.</string>
@@ -1867,7 +1868,7 @@
     <string name="idea_chart_desc">%1$s como playlist en %2$s, la última versión cada día.</string>
     <string name="idea_dedupe_title">Limpiar duplicados</string>
     <string name="idea_dedupe_desc">Encuentra las canciones que aparecen dos veces en una playlist y quita las copias de más.</string>
-    <string name="idea_wrapped_title">Tu Wrapped, cuando quieras</string>
+    <string name="idea_wrapped_title">Tu Hopback, cuando quieras</string>
     <string name="idea_wrapped_desc">Artistas favoritos, décadas y tu edad musical, en una tarjeta para compartir.</string>
     <string name="spotify_own_playlists_note">Spotify no deja que la conexión oficial lea las playlists que crea el propio Spotify (Discover Weekly, Release Radar, daylist): parecen vacías o no aparecen. Es una norma de Spotify, no un error de Trackhop.</string>
     <string name="spotify_own_playlists_quick">Conecta Spotify por la vía rápida para leerlas.</string>

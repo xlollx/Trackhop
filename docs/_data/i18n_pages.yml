@@ -64,12 +64,12 @@ duplicates:
 greyed-out:
   en: /guide/fix-greyed-out-songs
   it: /guide/brani-non-riproducibili
-wrapped:
-  en: /guide/wrapped-anytime
-  it: /guide/wrapped-quando-vuoi
-tool-wrapped:
-  en: /wrapped
-  it: /it/wrapped
+hopback:
+  en: /guide/hopback
+  it: /guide/hopback-quando-vuoi
+tool-hopback:
+  en: /hopback
+  it: /it/hopback
 tool-convert:
   en: /convert
   it: /it/convert

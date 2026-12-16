@@ -43,8 +43,10 @@ import javax.imageio.ImageIO
  * figures; the page also shows it as HTML, with the covers.
  */
 internal object ServerWrapped {
-    const val TITLE = "Wrapped"
-    const val NO_SOURCE = "Connect a listening service first (Last.fm, ListenBrainz, your Navidrome, Jellyfin, Emby, Plex or Lyrion server, Spotify, Deezer, TIDAL or YouTube Music) in Services: the Wrapped is made from what you played there."
+    /** Hopback: the feature's name, a brand (never translated). Its page, its task, its card. */
+    const val NAME = "Hopback"
+    const val TITLE = NAME
+    const val NO_SOURCE = "Connect a listening service first (Last.fm, ListenBrainz, your Navidrome, Jellyfin, Emby, Plex or Lyrion server, Spotify, Deezer, TIDAL or YouTube Music) in Services: your Hopback is made from what you played there."
 
     /** Said to the person: the source, the period or the service refused. */
     class Refused(message: String, val code: Int = 400) : Exception(message)
@@ -91,7 +93,7 @@ internal object ServerWrapped {
             throw Refused("${p.label(env)}: ${e.message ?: e.javaClass.simpleName}", 502)
         }
         env.store.update { d -> d.copy(wrapped = Wrapped.remember(d.wrapped, saved)) }
-        env.log("wrapped", "made from ${p.displayName} (${per.key}): ${saved.topTracks.size} songs, ${saved.topArtists.size} artists")
+        env.log("hopback", "made from ${p.displayName} (${per.key}): ${saved.topTracks.size} songs, ${saved.topArtists.size} artists")
         return saved
     }
 
@@ -122,7 +124,7 @@ internal object ServerWrapped {
             if (o.artistsOnly) continue
             val wanted = Listening.period(o, period)
             val r = try { read(env, o, op, wanted) } catch (e: CancellationException) { throw e } catch (e: Exception) {
-                env.log("wrapped", "${op.displayName}: songs not read: ${e.message ?: e.javaClass.simpleName}"); null
+                env.log("hopback", "${op.displayName}: songs not read: ${e.message ?: e.javaClass.simpleName}"); null
             }
             if (r != null && r.tracks.isNotEmpty()) return listened(env, o, op, if (by != null) period else wanted, r, progress, artists, by)
         }
@@ -155,7 +157,7 @@ internal object ServerWrapped {
         coreJson.encodeToJsonElement(Wrapped.Saved.serializer(), w).jsonObject.forEach { (k, v) -> put(k, v) }
         put("eyebrow", eyebrow(w))
         put("from", sourceLine(w))
-        put("card", "/api/v1/wrapped/${w.id}/card")
+        put("card", "/api/v1/hopback/${w.id}/card")
     }
 
     fun sourcesJson(list: List<Pair<Listening.Source, MusicProvider>>): JsonArray = JsonArray(list.map { (s, p) ->
@@ -167,9 +169,12 @@ internal object ServerWrapped {
 
     // ------------------------------------------------------------------ the card
 
+    /** Hopback's name and subtitle ("Hopback · Year Rewind"): the subtitle is the app's one string (hopback_subtitle). */
+    fun feature(env: ServerEnv): String = "$NAME · " + env.text("hopback_subtitle")
+
     /** The card as a PNG, drawn with Java's 2D drawing; null where it cannot be drawn (a system without fonts). */
-    fun png(w: Wrapped.Saved): ByteArray? = try {
-        draw(w)
+    fun png(w: Wrapped.Saved, feature: String? = null): ByteArray? = try {
+        draw(w, feature)
     } catch (e: Throwable) {
         if (e is VirtualMachineError) throw e
         null
@@ -181,7 +186,7 @@ internal object ServerWrapped {
 
     private fun color(c: Int, alpha: Int = 255) = Color((c shr 16) and 0xFF, (c shr 8) and 0xFF, c and 0xFF, alpha)
 
-    private fun draw(w: Wrapped.Saved): ByteArray {
+    private fun draw(w: Wrapped.Saved, feature: String?): ByteArray {
         val tones = PosterPalette.tones(IntArray(0), w.topArtist ?: w.id, PosterPalette.Layout.CLASSIC)
         val img = BufferedImage(W, H, BufferedImage.TYPE_INT_RGB)
         val g = img.createGraphics()
@@ -195,6 +200,7 @@ internal object ServerWrapped {
             val accent = color(tones.accent)
             val width = W - 2 * M
             var y = M + 40f
+            if (feature != null) y = text(g, feature, M, y - 24f, width, Font(Font.SANS_SERIF, Font.PLAIN, 28), soft) + 14f
             y = text(g, eyebrow(w).uppercase(), M, y, width, Font(Font.SANS_SERIF, Font.BOLD, 36), accent) + 30f
             val headFont = Font(Font.SANS_SERIF, Font.BOLD, 92)
             g.font = headFont
@@ -293,7 +299,7 @@ internal object ServerWrapped {
             val facts = listOfNotNull(w.plays.takeIf { it > 0 }?.let { plays(it) }, w.artistCount.takeIf { it > 0 }?.let { "$it artists" }, w.discovery?.let { "Discovery: ${h(it)}" })
             if (facts.isNotEmpty()) append("""<p style="opacity:.8">${facts.joinToString(" · ")}</p>""")
             append("""<p style="opacity:.7;margin-bottom:0">${h(sourceLine(w))} · Trackhop</p></div>""")
-            if (png != null) append("""<p><a class="button" href="${h(png)}" download="wrapped-${h(w.id)}.png">Download the card (PNG)</a></p>""")
+            if (png != null) append("""<p><a class="button" href="${h(png)}" download="hopback-${h(w.id)}.png">Download the card (PNG)</a></p>""")
         }
     }
 }
@@ -302,26 +308,28 @@ internal object ServerWrapped {
 
 /** Tools › Wrapped: the source and the period, the Wrapped made as a task, the history, one Wrapped and its card. */
 internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
-    val title = "Wrapped"
+    val title = ServerWrapped.NAME
+    // The subtitle under the page's title (the app's string, so it changes in one place).
+    val sub = """<p class="muted"><b>${h(env.text("hopback_subtitle"))}</b></p>"""
     rest.firstOrNull()?.let { id ->
-        val w = ServerWrapped.find(env, id) ?: return send(r.ex, 404, page(title, """<div class="card">No such Wrapped. <a href="/tools/wrapped">Wrapped</a></div>"""))
+        val w = ServerWrapped.find(env, id) ?: return send(r.ex, 404, page(title, """<div class="card">No such Hopback. <a href="/tools/hopback">Hopback</a></div>"""))
         if (rest.getOrNull(1) == "card.png") {
-            val png = ServerWrapped.png(w) ?: return send(r.ex, 503, page(title, """<div class="card err">The card cannot be drawn on this system (no fonts): the page shows it instead.</div>"""))
+            val png = ServerWrapped.png(w, ServerWrapped.feature(env)) ?: return send(r.ex, 503, page(title, """<div class="card err">The card cannot be drawn on this system (no fonts): the page shows it instead.</div>"""))
             return sendBytes(r.ex, 200, png, "image/png")
         }
-        return send(r.ex, 200, page(title, notice(r) + ServerWrapped.html(w, "/tools/wrapped/${q(w.id)}/card.png") + """<p><a href="/tools/wrapped">Back</a></p>"""))
+        return send(r.ex, 200, page(title, sub + notice(r) + ServerWrapped.html(w, "/tools/hopback/${q(w.id)}/card.png") + """<p><a href="/tools/hopback">Back</a></p>"""))
     }
     if (r.method == "POST") {
         val period = runCatching { ServerWrapped.period(r.form["period"]) }.getOrNull()
         val source = r.form["source"]?.takeIf { it.isNotBlank() }
-        if (Tasks.all(env.owner).any { it.title == ServerWrapped.TITLE && !it.done }) return redirect(r.ex, "/tools/wrapped?err=${q("A Wrapped is already being made.")}")
-        val task = Tasks.start(ServerWrapped.TITLE, "/tools/wrapped", { env.log("wrapped", it) }, env.owner, env.marks) { t ->
+        if (Tasks.all(env.owner).any { it.title == ServerWrapped.TITLE && !it.done }) return redirect(r.ex, "/tools/hopback?err=${q("A Hopback is already being made.")}")
+        val task = Tasks.start(ServerWrapped.TITLE, "/tools/hopback", { env.log("hopback", it) }, env.owner, env.marks) { t ->
             val w = try { ServerWrapped.make(env, source, period) { t.progress = it } } catch (e: ServerWrapped.Refused) { throw IllegalStateException(e.message) }
-            ServerWrapped.html(w, "/tools/wrapped/${q(w.id)}/card.png")
+            ServerWrapped.html(w, "/tools/hopback/${q(w.id)}/card.png")
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
-    val body = StringBuilder(notice(r))
+    val body = StringBuilder(sub).append(notice(r))
     val sources = ServerWrapped.sources(env)
     body.append("""<p class="muted">Your top artists and songs, your musical age and your decades, from what you really played on a listening service: any time, not only in December.</p>""")
     if (sources.isEmpty()) body.append("""<div class="card">${h(ServerWrapped.NO_SOURCE)} <a href="/connectors">Services</a></div>""")
@@ -333,16 +341,16 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
         }
         val periods = listOf(Listening.Period.MONTH, Listening.Period.HALF_YEAR, Listening.Period.YEAR)
             .joinToString("") { p -> """<option value="${p.key}"${if (p == Listening.Period.HALF_YEAR) " selected" else ""}>${h(ServerWrapped.periodLabel(p))}</option>""" }
-        body.append("""<form method="post" action="/tools/wrapped" class="card"><label>From</label><select name="source">$opts</select>
+        body.append("""<form method="post" action="/tools/hopback" class="card"><label>From</label><select name="source">$opts</select>
 <label>Period</label><select name="period">$periods</select>
 <p class="muted">Each service tells only some periods: a personal server counts all time, Deezer does not say, YouTube Music knows the latest plays; the nearest one is used.</p>
-<p><button>Make my Wrapped</button></p></form>""")
+<p><button>Make my Hopback</button></p></form>""")
     }
     val history = ServerWrapped.history(env)
     if (history.isNotEmpty()) {
         body.append("""<h2>Made before</h2><div class="card"><ul>""")
         history.forEach { w ->
-            body.append("""<li><a href="/tools/wrapped/${q(w.id)}">${h(ServerWrapped.eyebrow(w))}</a> <span class="muted">${h(Html.date(w.madeAt))} · ${h(w.services.firstOrNull()?.name ?: "playlists")}${w.topArtist?.let { " · " + h(it) } ?: ""}</span></li>""")
+            body.append("""<li><a href="/tools/hopback/${q(w.id)}">${h(ServerWrapped.eyebrow(w))}</a> <span class="muted">${h(Html.date(w.madeAt))} · ${h(w.services.firstOrNull()?.name ?: "playlists")}${w.topArtist?.let { " · " + h(it) } ?: ""}</span></li>""")
         }
         body.append("</ul></div>")
     }
@@ -351,13 +359,19 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
 
 // ------------------------------------------------------------------ the API
 
-/** GET /api/v1/wrapped, POST /api/v1/wrapped, GET /api/v1/wrapped/{wrapped}, GET /api/v1/wrapped/{wrapped}/card. */
+/**
+ * GET /api/v1/hopback, POST /api/v1/hopback, GET /api/v1/hopback/{hopback}, GET /api/v1/hopback/{hopback}/card.
+ * /api/v1/wrapped (and its "wrapped" list) is the same call under its old name: deprecated, kept one release.
+ */
 internal fun Web.apiWrapped(method: String, rest: List<String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit, bytes: (ByteArray, String) -> Unit): Boolean {
-    if (rest.firstOrNull() != "wrapped") return false
+    if (rest.firstOrNull() != "hopback" && rest.firstOrNull() != DEPRECATED_API) return false
     when {
         rest.size == 1 && method == "GET" -> json(200, buildJsonObject {
+            val made = JsonArray(ServerWrapped.history(env).map { ServerWrapped.json(it) })
             put("sources", ServerWrapped.sourcesJson(ServerWrapped.sources(env)))
-            put("wrapped", JsonArray(ServerWrapped.history(env).map { ServerWrapped.json(it) }))
+            put("hopback", made)
+            // Deprecated: the same list under its old name, for the clients written then (one release).
+            put(DEPRECATED_API, made)
         })
         rest.size == 1 && method == "POST" -> {
             val b = body() ?: JsonObject(emptyMap())
@@ -370,15 +384,18 @@ internal fun Web.apiWrapped(method: String, rest: List<String>, body: () -> Json
             json(200, ServerWrapped.json(w))
         }
         rest.size == 2 && method == "GET" -> {
-            val w = ServerWrapped.find(env, rest[1]) ?: return true.also { error(404, "No Wrapped with that id: see GET /api/v1/wrapped.") }
+            val w = ServerWrapped.find(env, rest[1]) ?: return true.also { error(404, "No Hopback with that id: see GET /api/v1/hopback.") }
             json(200, ServerWrapped.json(w))
         }
         rest.size == 3 && rest[2] == "card" && method == "GET" -> {
-            val w = ServerWrapped.find(env, rest[1]) ?: return true.also { error(404, "No Wrapped with that id: see GET /api/v1/wrapped.") }
-            val png = ServerWrapped.png(w) ?: return true.also { error(503, "The card cannot be drawn on this system (no fonts): GET /api/v1/wrapped/${w.id} has its figures.") }
+            val w = ServerWrapped.find(env, rest[1]) ?: return true.also { error(404, "No Hopback with that id: see GET /api/v1/hopback.") }
+            val png = ServerWrapped.png(w, ServerWrapped.feature(env)) ?: return true.also { error(503, "The card cannot be drawn on this system (no fonts): GET /api/v1/hopback/${w.id} has its figures.") }
             bytes(png, "image/png")
         }
         else -> return false
     }
     return true
 }
+
+/** Hopback's old first word in the API (/api/v1/wrapped): an alias of /api/v1/hopback, deprecated, kept one release. */
+internal const val DEPRECATED_API = "wrapped"

@@ -1708,7 +1708,8 @@
     <string name="note_slow_ordered_adds">%1$s сохраняет любимые треки по одному, чтобы сохранить их порядок: добавление %2$d треков займёт около %3$d мин. Это нормально, так медленно идёт только большая первая синхронизация: можно оставить Trackhop в фоне.</string>
     <string name="tab_discover">Открытия</string>
     <string name="discover_subtitle">Играйте со своей музыкой и делитесь ею. Ничего не покидает телефон, пока вы сами этим не поделитесь.</string>
-    <string name="discover_wrapped_title">Ваш Wrapped, когда захотите</string>
+    <string name="discover_wrapped_title">Hopback</string>
+    <string name="hopback_subtitle">Перемотка года</string>
     <string name="discover_wrapped_desc">Исполнители, десятилетия и ваш «музыкальный возраст» на карточке для историй.</string>
     <string name="discover_wrapped_button">Создать карточку</string>
     <string name="discover_link_title">Универсальная ссылка</string>
@@ -1858,10 +1859,10 @@
     <string name="discover_wrapped_keep_one">Оставьте хотя бы один сервис.</string>
     <string name="discover_wrapped_new">Сделать новый</string>
     <string name="discover_wrapped_history">История</string>
-    <string name="discover_wrapped_delete">Удалить этот Wrapped</string>
-    <string name="discover_wrapped_deleted">Wrapped удалён</string>
+    <string name="discover_wrapped_delete">Удалить этот Hopback</string>
+    <string name="discover_wrapped_deleted">Hopback удалён</string>
     <string name="onboarding_discover_title">Открытия</string>
-    <string name="onboarding_discover_wrapped_title">Ваш Wrapped в любое время</string>
+    <string name="onboarding_discover_wrapped_title">Ваш Hopback в любое время</string>
     <string name="onboarding_discover_wrapped_desc">Любимые исполнители, десятилетия и музыкальный возраст на карточке для историй.</string>
     <string name="onboarding_discover_link_title">Ссылки для всех</string>
     <string name="onboarding_discover_link_desc">Поделитесь плейлистом, который откроется в сервисе друга, и узнайте, насколько вы совместимы.</string>
@@ -1921,7 +1922,7 @@
     <string name="idea_chart_desc">%1$s как плейлист в %2$s, каждый день последняя версия.</string>
     <string name="idea_dedupe_title">Убрать дубликаты</string>
     <string name="idea_dedupe_desc">Находит треки, которые встречаются в плейлисте дважды, и удаляет лишние копии.</string>
-    <string name="idea_wrapped_title">Ваш Wrapped, когда захотите</string>
+    <string name="idea_wrapped_title">Ваш Hopback, когда захотите</string>
     <string name="idea_wrapped_desc">Любимые исполнители, десятилетия и ваш музыкальный возраст на карточке, которой можно поделиться.</string>
     <string name="spotify_own_playlists_note">Spotify не позволяет официальному подключению читать плейлисты, которые создаёт сам Spotify (Discover Weekly, Release Radar, daylist): они выглядят пустыми или отсутствуют. Это правило Spotify, а не ошибка Trackhop.</string>
     <string name="spotify_own_playlists_quick">Подключите Spotify быстрым путём, чтобы читать их.</string>

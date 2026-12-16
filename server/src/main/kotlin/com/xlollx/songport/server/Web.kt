@@ -336,9 +336,9 @@ class Web(
         ex.responseBody.use { it.write(bytes) }
     }
 
-    internal fun redirect(ex: HttpExchange, to: String) {
+    internal fun redirect(ex: HttpExchange, to: String, code: Int = 303) {
         ex.responseHeaders.set("Location", if (to.startsWith("/") && !to.startsWith("//")) urlPrefix + to else to)
-        ex.sendResponseHeaders(303, -1)
+        ex.sendResponseHeaders(code, -1)
     }
 
     /** The path of SONGPORT_URL ("/trackhop"), or "" when Trackhop is at the root of its address. */
