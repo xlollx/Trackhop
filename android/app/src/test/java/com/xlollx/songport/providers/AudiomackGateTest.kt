@@ -46,8 +46,8 @@ class AudiomackGateTest {
     }
 
     @Test fun theFullBuildCarriesTheConnectorsInside() {
-        // Flavour "full" (this test's): built in. The store builds' BuiltIn says false and gives no sign-in screen.
-        assertTrue(BridgePlugin.builtIn)
+        // Flavour "full": built in. The store builds' (play, appgallery) BuiltIn says false and gives no sign-in screen.
+        assertEquals(!com.xlollx.songport.BuildConfig.STORE_BUILD, BridgePlugin.builtIn)
     }
 
     @Test fun itsSessionIsKeptAliveLikeEveryWebConnectorsWithItsAccounts() {

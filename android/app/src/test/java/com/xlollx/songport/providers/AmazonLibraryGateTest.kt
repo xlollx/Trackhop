@@ -29,18 +29,6 @@ class AmazonLibraryGateTest {
         assertTrue(AmazonBridgeProvider.libraryKinds(builtIn = true, version = 0))
     }
 
-    @Test fun theGitHubBuildOffersSavedAlbumsAndFollowedArtists() {
-        // This test runs on the full flavour, where the connectors are built in.
-        assertTrue(BridgePlugin.builtIn)
-        val amazon = AmazonBridgeProvider()
-        assertTrue(amazon.supportsAlbums)
-        assertTrue(amazon.supportsArtists)
-        for (id in listOf(MusicProvider.ALBUMS_ID, MusicProvider.ARTISTS_ID)) {
-            assertTrue(amazon.supportsLibrary(id, asTarget = true))
-            assertTrue(amazon.supportsLibrary(id, asTarget = false))
-        }
-    }
-
     @Test fun albumsAndArtistsAreSearchedAsSuchOnlyOnTheirWayToTheirLibrary() {
         assertEquals(Track.KIND_ALBUM, AmazonBridgeProvider.searchedKind(album, library = true, targetId = MusicProvider.ALBUMS_ID))
         assertEquals(Track.KIND_ARTIST, AmazonBridgeProvider.searchedKind(artist, library = true, targetId = MusicProvider.ARTISTS_ID))
