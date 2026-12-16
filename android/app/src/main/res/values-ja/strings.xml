@@ -871,11 +871,11 @@
     <string name="pill_last_run">%1$sに実行</string>
     <string name="pill_just_ran">たった今実行</string>
     <string name="update_pill_desc">Trackhop の新しいバージョンがあります。タップして更新</string>
-    <string name="settings_update_check">アップデートを確認</string>
-    <string name="settings_update_check_summary">1 日 2 回、GitHub に新しい Trackhop があるかを確認し、上部に矢印を表示し、新しいバージョンごとに 1 回通知します。タップでダウンロードします。F-Droid や Obtainium でインストールした場合は確認しません（それらが更新します）。</string>
+    <string name="settings_update_check">アップデートを自動で確認</string>
+    <string name="settings_update_check_summary">1 日 2 回、新しい Trackhop がないか GitHub を自動で確認します。見つかると上部に矢印と通知が表示され、タップでダウンロードできます。F-Droid や Obtainium でインストールした場合は不要です（それらのアプリが更新します）。</string>
     <string name="settings_update_check_elsewhere">Trackhop は %1$s でインストールされ、%1$s が更新と新しいバージョンの通知を行います。ここに矢印は表示されません。</string>
-    <string name="settings_update_now">今すぐ確認</string>
-    <string name="settings_update_now_summary">最新バージョンを今すぐ GitHub に問い合わせます。</string>
+    <string name="settings_update_now">アップデートを確認</string>
+    <string name="settings_update_now_summary">新しいバージョンがないか、今すぐ GitHub を確認します。</string>
     <string name="settings_update_latest">最新バージョンです</string>
     <string name="settings_update_failed">アップデートを確認できませんでした。後でもう一度お試しください。</string>
     <string name="settings_update_from">%1$s からアップデート</string>

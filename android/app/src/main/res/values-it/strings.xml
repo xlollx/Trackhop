@@ -884,11 +884,11 @@
     <string name="pill_last_run">Eseguita %1$s</string>
     <string name="pill_just_ran">Appena eseguita</string>
     <string name="update_pill_desc">È disponibile una nuova versione di Trackhop: tocca per aggiornare</string>
-    <string name="settings_update_check">Controlla aggiornamenti</string>
-    <string name="settings_update_check_summary">Due volte al giorno chiede a GitHub se esiste un Trackhop più recente e mostra una freccia in alto, più una notifica per ogni nuova versione; un tocco lo scarica. Non succede se l\'app è stata installata da F-Droid o Obtainium: la aggiornano loro.</string>
+    <string name="settings_update_check">Controllo automatico</string>
+    <string name="settings_update_check_summary">Due volte al giorno cerca da solo su GitHub una versione più recente: se c\'è, vedi una freccia in alto e una notifica, e un tocco la scarica. Non serve se l\'app è stata installata da F-Droid o Obtainium: la aggiornano loro.</string>
     <string name="settings_update_check_elsewhere">Trackhop è stato installato da %1$s, che lo tiene aggiornato e ti avvisa delle nuove versioni: qui niente freccia.</string>
-    <string name="settings_update_now">Controlla ora</string>
-    <string name="settings_update_now_summary">Chiede subito a GitHub l\'ultima versione.</string>
+    <string name="settings_update_now">Controlla aggiornamenti</string>
+    <string name="settings_update_now_summary">Cerca subito su GitHub se c\'è una versione più recente.</string>
     <string name="settings_update_latest">Hai l\'ultima versione</string>
     <string name="settings_update_failed">Impossibile controllare gli aggiornamenti. Riprova più tardi.</string>
     <string name="settings_update_from">Aggiorna da %1$s</string>

@@ -883,11 +883,11 @@
     <string name="pill_last_run">%1$s çalıştı</string>
     <string name="pill_just_ran">Az önce çalıştı</string>
     <string name="update_pill_desc">Trackhop\'un yeni sürümü var: güncellemek için dokunun</string>
-    <string name="settings_update_check">Güncellemeleri denetle</string>
-    <string name="settings_update_check_summary">Günde iki kez GitHub\'a daha yeni bir Trackhop olup olmadığını sorar ve üstte bir ok gösterir, her yeni sürüm için bir kez de bildirim gönderir; dokunmak onu indirir. Uygulamayı F-Droid veya Obtainium yüklediyse yapılmaz: onlar kendileri günceller.</string>
+    <string name="settings_update_check">Otomatik güncelleme denetimi</string>
+    <string name="settings_update_check_summary">Günde iki kez GitHub\'da daha yeni bir Trackhop olup olmadığına kendisi bakar: varsa üstte bir ok ve bir bildirim görürsün, dokununca indirilir. Uygulamayı F-Droid veya Obtainium yüklediyse gerekmez: onlar kendileri günceller.</string>
     <string name="settings_update_check_elsewhere">Trackhop %1$s ile yüklendi; onu güncel tutan ve yeni sürümleri bildiren odur: burada ok yok.</string>
-    <string name="settings_update_now">Şimdi denetle</string>
-    <string name="settings_update_now_summary">GitHub\'a en son sürümü hemen sorar.</string>
+    <string name="settings_update_now">Güncellemeleri denetle</string>
+    <string name="settings_update_now_summary">GitHub\'da daha yeni bir sürüm olup olmadığına hemen bakar.</string>
     <string name="settings_update_latest">En son sürüme sahipsin</string>
     <string name="settings_update_failed">Güncellemeler denetlenemedi. Daha sonra tekrar dene.</string>
     <string name="settings_update_from">%1$s ile güncelle</string>

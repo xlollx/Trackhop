@@ -911,11 +911,11 @@
     <string name="pill_last_run">Запуск: %1$s</string>
     <string name="pill_just_ran">Только что</string>
     <string name="update_pill_desc">Доступна новая версия Trackhop: нажмите, чтобы обновить</string>
-    <string name="settings_update_check">Проверять обновления</string>
-    <string name="settings_update_check_summary">Дважды в день спрашивает GitHub, есть ли новый Trackhop, и показывает стрелку вверху и уведомление один раз на каждую новую версию; нажатие скачивает его. Не выполняется, если приложение установлено через F-Droid или Obtainium: они обновляют его сами.</string>
+    <string name="settings_update_check">Автопроверка обновлений</string>
+    <string name="settings_update_check_summary">Дважды в день сам проверяет на GitHub, есть ли новый Trackhop: если есть, вверху появится стрелка и уведомление, а нажатие скачает его. Не нужно, если приложение установил F-Droid или Obtainium: они обновляют его сами.</string>
     <string name="settings_update_check_elsewhere">Trackhop установлен через %1$s: он обновляет приложение и сообщает о новых версиях, поэтому стрелки здесь нет.</string>
-    <string name="settings_update_now">Проверить сейчас</string>
-    <string name="settings_update_now_summary">Сразу спрашивает у GitHub последнюю версию.</string>
+    <string name="settings_update_now">Проверить обновления</string>
+    <string name="settings_update_now_summary">Сразу проверяет на GitHub, есть ли новая версия.</string>
     <string name="settings_update_latest">У вас последняя версия</string>
     <string name="settings_update_failed">Не удалось проверить обновления. Попробуйте позже.</string>
     <string name="settings_update_from">Обновить через %1$s</string>

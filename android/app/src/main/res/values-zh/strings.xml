@@ -871,11 +871,11 @@
     <string name="pill_last_run">%1$s运行</string>
     <string name="pill_just_ran">刚刚运行</string>
     <string name="update_pill_desc">Trackhop 有新版本：点按即可更新</string>
-    <string name="settings_update_check">检查更新</string>
-    <string name="settings_update_check_summary">每天两次向 GitHub 查询是否有更新的 Trackhop，在顶部显示箭头，并为每个新版本发送一次通知；点按即可下载。如果应用由 F-Droid 或 Obtainium 安装则不检查：它们会自行更新。</string>
+    <string name="settings_update_check">自动检查更新</string>
+    <string name="settings_update_check_summary">每天两次自动在 GitHub 上查找更新的 Trackhop：有新版本时，顶部会显示箭头并发送通知，点按即可下载。如果应用由 F-Droid 或 Obtainium 安装则无需开启：它们会自行更新。</string>
     <string name="settings_update_check_elsewhere">Trackhop 由 %1$s 安装，并由它负责更新和提醒新版本，因此这里不显示箭头。</string>
-    <string name="settings_update_now">立即检查</string>
-    <string name="settings_update_now_summary">立即向 GitHub 查询最新版本。</string>
+    <string name="settings_update_now">检查更新</string>
+    <string name="settings_update_now_summary">立即在 GitHub 上查找是否有更新的版本。</string>
     <string name="settings_update_latest">你使用的已是最新版本</string>
     <string name="settings_update_failed">无法检查更新，请稍后再试。</string>
     <string name="settings_update_from">通过 %1$s 更新</string>

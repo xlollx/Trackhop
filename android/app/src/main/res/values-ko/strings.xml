@@ -870,11 +870,11 @@
     <string name="pill_last_run">%1$s 실행</string>
     <string name="pill_just_ran">방금 실행</string>
     <string name="update_pill_desc">Trackhop 새 버전이 있어요. 눌러서 업데이트하세요</string>
-    <string name="settings_update_check">업데이트 확인</string>
-    <string name="settings_update_check_summary">하루 두 번 GitHub에 더 새로운 Trackhop이 있는지 확인하고 위쪽에 화살표를 보여 주고 새 버전마다 한 번 알림을 보내요. 누르면 내려받아요. F-Droid나 Obtainium으로 설치했다면 확인하지 않아요. 그 앱들이 직접 업데이트해요.</string>
+    <string name="settings_update_check">업데이트 자동 확인</string>
+    <string name="settings_update_check_summary">하루 두 번 GitHub에서 더 새로운 Trackhop이 있는지 알아서 확인해요. 있으면 위쪽에 화살표와 알림이 보이고, 누르면 내려받아요. F-Droid나 Obtainium으로 설치했다면 필요 없어요. 그 앱들이 직접 업데이트해요.</string>
     <string name="settings_update_check_elsewhere">Trackhop은 %1$s(으)로 설치되어 %1$s이(가) 업데이트와 새 버전 알림을 맡아요. 여기에는 화살표가 표시되지 않아요.</string>
-    <string name="settings_update_now">지금 확인</string>
-    <string name="settings_update_now_summary">최신 버전을 GitHub에 바로 확인합니다.</string>
+    <string name="settings_update_now">업데이트 확인</string>
+    <string name="settings_update_now_summary">지금 바로 GitHub에서 새 버전이 있는지 확인해요.</string>
     <string name="settings_update_latest">최신 버전을 사용 중이에요</string>
     <string name="settings_update_failed">업데이트를 확인하지 못했어요. 나중에 다시 시도해 주세요.</string>
     <string name="settings_update_from">%1$s에서 업데이트</string>
