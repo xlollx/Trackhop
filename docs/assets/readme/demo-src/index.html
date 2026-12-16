@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Trackhop README demo</title>
+<style>
+:root{--cream:#f1e9da;--ink:#16120e;--gold:#e9c27a;--gold-d:#b98a2e;--crim:#a3263f;--green:#2a6b47}
+*{box-sizing:border-box;margin:0}
+html,body{width:1280px;height:720px;overflow:hidden;background:var(--cream);font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+#stage{position:relative;width:1280px;height:720px;background:#f1e9da;overflow:hidden}
+.abs{position:absolute}
+/* record */
+#rec{position:absolute;left:50px;top:90px;width:500px;height:500px;border-radius:50%;background:
+ repeating-radial-gradient(circle at 50% 50%,#0c0c0d 0 2px,#19191b 2px 3px,#0c0c0d 3px 5px);box-shadow:0 0 0 2px #000}
+#sheen{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 8%,rgba(255,255,255,.1) 12%,transparent 18% 50%,rgba(255,255,255,.1) 62%,transparent 68% 100%)}
+#lab{position:absolute;left:125px;top:125px;width:250px;height:250px;border-radius:50%;background:var(--crim);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#f6e3e7;box-shadow:inset 0 0 0 3px rgba(246,227,231,.35)}
+#lab .e{font-size:17px;font-weight:700;letter-spacing:.22em;opacity:.8}
+#lab .t{font-size:30px;font-weight:800;line-height:1.08;margin-top:6px;padding:0 26px;letter-spacing:-.01em}
+#lab img{width:86px;border-radius:20px;margin-bottom:8px}
+#hole{position:absolute;left:241px;top:241px;width:18px;height:18px;border-radius:50%;background:var(--cream);box-shadow:inset 0 0 0 2px rgba(0,0,0,.4)}
+.ringm{position:absolute;border-radius:50%;opacity:0;pointer-events:none}
+/* tracklist */
+#tl{position:absolute;left:62px;top:612px;width:560px}
+#tl div{font-size:26px;line-height:1.3;margin-top:6px;opacity:0;font-weight:500}
+#tl b{color:var(--crim);font-weight:800;margin-right:14px;font-variant-numeric:tabular-nums}
+/* devices */
+.sc{position:absolute;inset:0;opacity:0;visibility:hidden}
+.D{position:absolute;width:520px;height:296px;border-radius:14px;overflow:hidden;border:2px solid rgba(22,18,14,.25);box-shadow:0 10px 0 rgba(40,25,10,.12);background:#fff}
+/* top bar (old server logo) cropped: 56px of 1000px = 29px at 520px wide. Remove margin-top and restore height 325px once the server logo is updated. */
+.D img{width:100%;height:auto;display:block;margin-top:-29px}
+.P{position:absolute;border-radius:34px;border:7px solid #060606;overflow:hidden;background:#000;box-shadow:0 10px 0 rgba(40,25,10,.18)}
+.P img{width:100%;height:100%;display:block}
+.pulse{position:absolute;border:3px solid var(--gold);border-radius:14px;opacity:0;box-shadow:0 0 14px rgba(233,194,122,.7)}
+.cap{position:absolute;font-size:22px;font-weight:700;letter-spacing:.14em;color:#6b5a44}
+.card{position:absolute;width:540px;background:#fcf9f2;border-radius:22px;padding:22px 28px;box-shadow:0 18px 40px rgba(40,25,10,.18);border:3px solid #d8cdb8}
+.card .t{font-size:32px;font-weight:800}.card .s{font-size:25px;color:#5a4d3c;margin-top:4px}
+.badge{position:absolute;right:24px;top:22px;font-size:22px;font-weight:800;padding:6px 16px;border-radius:999px}
+.chip{display:inline-block;font-size:24px;font-weight:700;padding:7px 16px;border-radius:999px;background:#e3efe7;color:var(--green);margin:0 10px 10px 0;opacity:0}
+.node{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(40,25,10,.25)}
+.node svg{width:42px;height:42px}
+#ov{position:absolute;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,#0c0c0d 0 2px,#1b1b1d 2px 3px,#0c0c0d 3px 5px);display:none;z-index:20}
+#ov i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 8%,rgba(255,255,255,.14) 12%,transparent 18% 50%,rgba(255,255,255,.14) 62%,transparent 68%)}
+#ov u{position:absolute;left:50%;top:50%;width:250px;height:250px;margin:-125px;border-radius:50%;background:var(--crim)}
+</style></head><body>
+<div id="stage">
+ <div id="rec"><div id="sheen"></div>
+  <div class="ringm" id="r1" style="left:-20px;top:-20px;width:540px;height:540px;border:5px dashed #a3263f"></div>
+  <div class="ringm" id="r2" style="left:50px;top:50px;width:400px;height:400px;border:7px solid #e9c27a"></div>
+  <div id="lab"></div></div>
+ <svg class="abs" width="1280" height="720" style="left:0;top:0"><g id="arm"><line x1="0" y1="0" x2="-360" y2="0" stroke="#2b2622" stroke-width="12" stroke-linecap="round"/><rect x="-396" y="-16" width="46" height="32" rx="7" fill="#2b2622"/><circle r="26" fill="#3a342d" stroke="#16120e" stroke-width="4"/></g><g id="mline"></g></svg>
+ <div id="tl"></div>
+
+ <div class="sc" id="s0">
+  <div class="abs" style="left:670px;top:130px;width:580px"><div style="display:flex;align-items:center;gap:26px"><img src="logo.png" style="width:120px;border-radius:28px;box-shadow:0 16px 36px rgba(40,25,10,.3)" id="i0"><img src="wordmark.svg" style="height:56px;filter:invert(1) brightness(.12)" id="i1"></div><div id="i2" style="font-size:50px;font-weight:800;margin-top:34px;line-height:1.1;letter-spacing:-.01em">Your playlists.<br><span style="color:var(--crim)">Every service.</span></div></div>
+  <div id="nodes"></div>
+ </div>
+ <div class="sc" id="s1"><div class="D" id="d1" style="left:640px;top:150px"><img src="desk-syncs.jpg"></div>
+  <div class="P" id="p1" style="left:1010px;top:125px;width:224px;height:490px"><img src="phone-syncs.jpg"></div>
+  <div class="pulse" id="h1b" style="left:1111px;top:366px;width:73px;height:28px;border-radius:20px"></div>
+  <div class="cap" style="left:640px;top:100px">DESKTOP + DOCKER</div><div class="cap" style="left:1010px;top:80px">APP</div></div>
+ <div class="sc" id="s2"><div class="P" id="p2" style="left:690px;top:70px;width:270px;height:600px"><img src="phone-service.jpg"></div>
+  <div id="n2"></div><div class="abs" id="big" style="left:1010px;top:470px;width:240px"><div style="font-size:44px;font-weight:800;line-height:1.1;color:var(--crim);letter-spacing:-.02em">Every service,<br>one list</div></div></div>
+ <div class="sc" id="s3">
+  <div class="card" id="ca" style="left:690px;top:120px;border-color:#2a6b47"><div class="t">Studio version</div><div class="s">3:38 · same ISRC · same album</div><div class="badge" style="background:var(--green);color:#fff">Matched</div></div>
+  <div class="card" id="cb" style="left:690px;top:290px;border-color:#a3263f"><div class="t">Live version</div><div class="s">7:12 · different ISRC</div><div class="badge" style="background:var(--crim);color:#fff">Rejected</div></div>
+  <div class="abs" id="chips" style="left:690px;top:470px;width:540px"><span class="chip">&#10003; Title</span><span class="chip">&#10003; Artist</span><span class="chip">&#10003; Length</span><span class="chip">&#10003; Version</span><span class="chip">&#10003; ISRC</span></div>
+ </div>
+ <div class="sc" id="s4"><div class="D" id="d4" style="left:640px;top:150px"><img src="desk-review.jpg"></div>
+  <div class="P" id="p4" style="left:1010px;top:125px;width:224px;height:490px"><img src="phone-review.jpg"></div>
+  <div class="cap" style="left:640px;top:100px">DESKTOP + DOCKER</div><div class="cap" style="left:1010px;top:80px">APP</div></div>
+ <div class="sc" id="s5"><div class="D" id="d5" style="left:640px;top:150px"><img src="desk-services.jpg"></div>
+  <div class="P" id="p5" style="left:1010px;top:125px;width:224px;height:490px"><img src="phone-syncs.jpg"></div>
+  <div class="abs" id="url" style="left:640px;top:540px;font-size:44px;font-weight:800;color:var(--crim)">trackhop.org</div>
+  <div class="cap" style="left:640px;top:100px">DESKTOP + DOCKER</div><div class="cap" style="left:1010px;top:80px">APP</div></div>
+ <div id="ov"><i></i><u></u></div>
+</div>
+<script src="services.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ez=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const seg=(t,a,b)=>ez((t-a)/(b-a));
+const SC=[[0,5],[5,11],[11,16],[16,24],[24,30],[30,36]];
+const LAB=[null,['A1','Set up a sync once.'],['A2','Pick a service.'],['A3','Finds the exact version.'],['A4','Nothing goes missing quietly.'],['A5','Free. No ads.']];
+const TL=[
+ ['Playlists kept identical on every service'],
+ ['Pick a source, pick where it goes','Then it keeps itself up to date'],
+ ['Sign in with your own account','Your tokens stay on your device'],
+ ['Title, artist, length, version, ISRC','Doubtful ones wait for your review'],
+ ['Review the doubtful ones','Export the songs not found'],
+ ['Phone, Desktop and Docker','No Trackhop account needed']];
+/* service nodes: intro (row, right) and services scene (grid) */
+function nodes(host,pos){host.innerHTML=SERVICES.map((s,i)=>`<div class="node" id="${host.id}${i}" style="left:${pos[i][0]}px;top:${pos[i][1]}px;background:${s.c};border:3px solid rgba(255,255,255,.55)"><svg viewBox="0 0 24 24"><path fill="#fff" d="${s.p}"/></svg></div>`).join('')}
+nodes($('nodes'),SERVICES.map((_,i)=>[720+(i%4)*118,480+Math.floor(i/4)*110]));
+nodes($('n2'),SERVICES.map((_,i)=>[1040+(i%3)*80,120+Math.floor(i/3)*90]).slice(0,8));
+const CX=300,CY=340;
+function setLabel(i){
+  /* the same printed label as the record behind trackhop.org, in the Vinyl crimson */
+  const L=$('lab');if(!L.dataset.on){L.dataset.on=1;L.innerHTML=`<svg viewBox="0 0 200 200" width="250" height="250"><defs><path id="lt" d="M 100 100 m -76 0 a 76 76 0 1 1 152 0"/><path id="lb" d="M 100 100 m -84 0 a 84 84 0 0 0 168 0"/></defs><g fill="none" stroke="#f6e3e7" stroke-opacity=".45"><circle cx="100" cy="100" r="96" stroke-width="1.4"/><circle cx="100" cy="100" r="28" stroke-width=".9"/></g><g fill="#f6e3e7" font-family="Helvetica, Arial, sans-serif" text-anchor="middle"><text font-size="12.5" font-weight="700" letter-spacing="3.2"><textPath href="#lt" startOffset="50%">TRACKHOP RECORDS</textPath></text><text font-size="6.4" letter-spacing="1.4" fill-opacity=".8"><textPath href="#lb" startOffset="50%">℗ 2026 TRACKHOP · FREE AND OPEN SOURCE · AGPL-3.0</textPath></text><text x="48" y="96" font-size="7" font-weight="700" letter-spacing="1">SIDE</text><text x="48" y="112" font-size="15" font-weight="700">A</text><text x="152" y="96" font-size="7" font-weight="700" letter-spacing="1">33⅓</text><text x="152" y="108" font-size="7" letter-spacing="1">RPM</text><text x="100" y="62" font-size="6.5" letter-spacing="2" fill-opacity=".8">STEREO</text><text x="100" y="144" font-size="10" font-style="italic">Playlist sync, free</text><text x="100" y="158" font-size="6" letter-spacing="1.6" fill-opacity=".8">TH-230 · LP</text></g><circle cx="100" cy="100" r="4.5" fill="#16120e"/></svg>`}
+}
+function setTL(i,t){
+  const tl=$('tl');if(tl.dataset.i!=i){tl.dataset.i=i;tl.innerHTML=TL[i].map((s,k)=>`<div><b>${i?'A'+i+'.'+(k+1):'A0'}</b>${s}</div>`).join('')}
+  [...tl.children].forEach((d,k)=>{const p=seg(t,.5+k*.3,1.0+k*.3);d.style.opacity=p;d.style.transform=`translateY(${(1-p)*14}px)`});
+}
+function rise(el,t,d,dx=0,dy=22){const p=seg(t,d,d+.55);el.style.opacity=p;el.style.transform=`translate(${(1-p)*dx}px,${(1-p)*dy}px)`;}
+const R={
+ s0(t){rise($('i0'),t,.2);rise($('i1'),t,.5);rise($('i2'),t,.8);SERVICES.forEach((_,i)=>{const e=$('nodes'+i);const p=seg(t,1.6+i*.15,2.1+i*.15);e.style.opacity=p;e.style.transform=`scale(${.5+.5*p})`})},
+ s1(t){rise($('d1'),t,.2,60,0);rise($('p1'),t,.5,60,0);const z=1+.04*seg(t,1,5);$('s1').style.transform=`scale(${z})`;$('s1').style.transformOrigin='940px 360px';
+   $('h1b').style.opacity=Math.sin(Math.PI*cl((t-2.6)/2.2))},
+ s2(t){rise($('p2'),t,.2,0,40);rise($('big'),t,1.2);SERVICES.forEach((_,i)=>{const e=$('n2'+i);const p=seg(t,.6+i*.14,1.1+i*.14);e.style.opacity=p;e.style.transform=`scale(${.5+.5*p})`})},
+ s3(t){
+   const a=seg(t,.3,1);$('r1').style.opacity=a;$('r2').style.opacity=a;
+   rise($('ca'),t,1.6,50,0);rise($('cb'),t,2.0,50,0);
+   $('mline').innerHTML=`<path d="M${CX+270} ${CY-0} C ${CX+330} ${CY} 520 190 690 190" fill="none" stroke="#e9c27a" stroke-width="5" stroke-dasharray="1" pathLength="1" stroke-dashoffset="${1-seg(t,1.2,2)}"/><path d="M${CX+200} ${CY+40} C ${CX+280} ${CY+80} 520 360 690 360" fill="none" stroke="#a3263f" stroke-width="5" stroke-dasharray="1" pathLength="1" stroke-dashoffset="${1-seg(t,1.4,2.2)}"/>`;
+   [...$('chips').children].forEach((c,i)=>{const p=seg(t,3.2+i*.3,3.6+i*.3);c.style.opacity=p;c.style.transform=`translateY(${(1-p)*10}px)`});
+   const b=seg(t,5.2,5.8);$('ca').style.boxShadow=`0 0 ${50*b}px rgba(233,194,122,${.9*b}),0 18px 40px rgba(40,25,10,.18)`;
+   $('cb').style.opacity*=1-.4*seg(t,4.4,5);},
+ s4(t){rise($('d4'),t,.2,60,0);rise($('p4'),t,.5,60,0);$('s4').style.transform=`scale(${1+.04*seg(t,1,5)})`;$('s4').style.transformOrigin='940px 360px'},
+ s5(t){rise($('d5'),t,.2,60,0);rise($('p5'),t,.5,60,0);rise($('url'),t,1.4)}
+};
+const ARM={px:600,py:56,L:350};
+function headAngle(rr){let best=0,bd=1e9;for(let a=Math.PI*.4;a<Math.PI*.6;a+=.0005){const hx=ARM.px+ARM.L*Math.cos(a),hy=ARM.py+ARM.L*Math.sin(a);const d=Math.abs(Math.hypot(hx-CX,hy-CY)-rr);if(d<bd){bd=d;best=a}}return best}
+const dist=a=>Math.hypot(ARM.px+ARM.L*Math.cos(a)-CX,ARM.py+ARM.L*Math.sin(a)-CY);
+const A_OUT=headAngle(238);let A_IN=A_OUT;while(dist(A_IN)>214)A_IN+=.0005; // same branch: the head only crawls inwards
+const A_REST=A_OUT+(dist(A_OUT+.3)>dist(A_OUT-.3)?.3:-.3);
+// ONE global timeline: f = seconds since the first frame (0..36), f=36 equals f=0 so the loop is seamless
+function arm(T){
+  const f=(((T-.45)%36)+36)%36;let a,lift=0;
+  if(f<1){const p=ez(f);a=lerp(A_REST,A_OUT,p);lift=Math.sin(Math.PI*cl(f))*.5+(1-p)*.5}
+  else if(f<35){a=lerp(A_OUT,A_IN,(f-1)/34)}
+  else{const p=ez(f-35);a=lerp(A_IN,A_REST,p);lift=Math.sin(Math.PI*p)*.5+p*.5}
+  $('arm').setAttribute('transform',`translate(${ARM.px} ${ARM.py}) rotate(${a*180/Math.PI-180}) scale(${1+.06*lift})`);
+}
+function bnd(T){ // overlay radius
+  let r=0;[5,11,16,24,30,36,0].forEach(b=>{let x=T;if(b===0&&T>18)x=T-36;
+    const D=.45;if(x>=b-D&&x<=b)r=Math.max(r,1100*ez((x-(b-D))/D));else if(x>b&&x<=b+D)r=Math.max(r,1100*(1-ez((x-b)/D)))});
+  return r;
+}
+let cur=-1;
+window.setT=function(T){
+  T=((T%36)+36)%36;
+  let i=SC.findIndex(([a,b])=>T>=a&&T<b);
+  SC.forEach((_,k)=>{$('s'+k).style.visibility=k===i?'visible':'hidden';$('s'+k).style.opacity=k===i?1:0});
+  setLabel(i);
+  const t=T-SC[i][0];
+  setTL(i,t);R['s'+i](t);
+  if(i!==1)$('s1').style.transform='';if(i!==4)$('s4').style.transform='';
+  $('r1').style.display=$('r2').style.display=i===3?'block':'none';
+  $('mline').style.display=i===3?'block':'none';
+  
+  
+  arm(T);
+  const r=bnd(T),ov=$('ov');ov.style.display=r>1?'block':'none';ov.style.left=(CX-r)+'px';ov.style.top=(CY-r)+'px';ov.style.width=ov.style.height=2*r+'px';
+  ov.lastChild.style.transform=`scale(${Math.min(1,r/400)})`;
+};
+setT(0);
+</script></body></html>
