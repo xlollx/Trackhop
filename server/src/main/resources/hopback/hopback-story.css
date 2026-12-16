@@ -15,15 +15,16 @@
 .hb .hb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ------------------------------------------------------------ the page around the cards */
+/* Buttons as .hb.hb button.x: stronger than the server styles' html[data-style][data-style] button. */
 .hb .hb-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin: 0 0 12px; }
-.hb button.hb-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px; border-radius: 999px; font: 600 14px/1.2 var(--hb-body);
+.hb.hb button.hb-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px; border-radius: 999px; font: 600 14px/1.2 var(--hb-body);
   border: 1px solid rgba(127,127,127,.45); background: transparent; color: inherit; cursor: pointer; text-decoration: none; box-shadow: none; filter: none; letter-spacing: normal; text-transform: none; }
-.hb button.hb-btn:hover { background: rgba(127,127,127,.12); }
-.hb button.hb-btn:focus-visible, .hb button.hb-nav:focus-visible { outline: 3px solid #7aa7ff; outline-offset: 2px; }
-.hb button.hb-btn.hb-main { background: #a3263f; border-color: #a3263f; color: #fff; }
-.hb button.hb-btn.hb-main:hover { background: #8d1f36; }
-.hb button.hb-btn svg { width: 18px; height: 18px; flex: none; }
-.hb button.hb-btn[disabled] { opacity: .55; cursor: progress; }
+.hb.hb button.hb-btn:hover { background: rgba(127,127,127,.12); }
+.hb.hb button.hb-btn:focus-visible, .hb.hb button.hb-nav:focus-visible { outline: 3px solid #7aa7ff; outline-offset: 2px; }
+.hb.hb button.hb-btn.hb-main { background: #a3263f; border-color: #a3263f; color: #fff; }
+.hb.hb button.hb-btn.hb-main:hover { background: #8d1f36; }
+.hb.hb button.hb-btn svg { width: 18px; height: 18px; flex: none; }
+.hb.hb button.hb-btn[disabled] { opacity: .55; cursor: progress; }
 .hb .hb-msg { text-align: center; font: 400 13px/1.4 var(--hb-body); margin: 8px auto 0; max-width: 360px; }
 .hb .hb-msg:empty { display: none; }
 
@@ -36,12 +37,12 @@
 /* The story: one card at a time, the others out of the page (shown again, a card plays again). */
 .hb.is-story .hb-slot:not(.hb-cur), .hb.is-story .hb-slot.hb-extra { display: none; }
 .hb.is-story .hb-deck { display: block; }
-.hb button.hb-nav { position: absolute; top: calc(320px * var(--k) - 22px); width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer;
+.hb.hb button.hb-nav { position: absolute; top: calc(320px * var(--k) - 22px); width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer;
   background: rgba(10,10,12,.55); color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.25); z-index: 6; }
-.hb button.hb-nav svg { width: 22px; height: 22px; }
-.hb button.hb-nav.hb-prev { left: -56px; } .hb button.hb-nav.hb-next { right: -56px; }
-.hb button.hb-nav[hidden] { display: none; }
-@media (max-width: 520px) { .hb button.hb-nav { display: none; } }
+.hb.hb button.hb-nav svg { width: 22px; height: 22px; }
+.hb.hb button.hb-nav.hb-prev { left: -56px; } .hb.hb button.hb-nav.hb-next { right: -56px; }
+.hb.hb button.hb-nav[hidden] { display: none; }
+@media (max-width: 520px) { .hb.hb button.hb-nav { display: none; } }
 .hb:not(.is-story) button.hb-nav, .hb:not(.is-story) .hb-prog { display: none; }
 
 /* The progress: a segment per card, and a small record that hops onto the one being shown. */
@@ -141,13 +142,13 @@
 .hb .hb-plinth .hb-arm { position: absolute; right: 6px; top: 6px; width: 120px; height: 196px; transform-origin: 88px 26px; transform: rotate(-14deg); transition: transform .9s cubic-bezier(.3,.1,.2,1); }
 .hb .hb-played .hb-plinth .hb-arm { transform: rotate(6deg); }
 .hb .hb-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
-.hb button.hb-pick { appearance: none; background: none; border: 0; padding: 0; box-shadow: none; border-radius: 12px; filter: none; color: inherit; cursor: pointer; text-align: center; font: inherit; min-width: 0; }
-.hb button.hb-pick .hb-ring { position: relative; display: block; width: 88px; height: 88px; margin: 0 auto; transition: transform .25s; }
-.hb button.hb-pick .hb-disc { inset: 0; }
-.hb button.hb-pick:hover .hb-ring, .hb button.hb-pick:focus-visible .hb-ring { transform: translateY(-4px); }
-.hb button.hb-pick:focus-visible { outline: 2px solid var(--hb-gold); outline-offset: 6px; border-radius: 12px; }
-.hb button.hb-pick b { display: block; font: 600 13.5px/1.25 var(--hb-disp); margin-top: 10px; overflow-wrap: anywhere; }
-.hb button.hb-pick[aria-pressed="true"] b { color: var(--hb-gold); }
+.hb.hb button.hb-pick { appearance: none; background: none; border: 0; padding: 0; box-shadow: none; border-radius: 12px; filter: none; color: inherit; cursor: pointer; text-align: center; font: inherit; min-width: 0; }
+.hb.hb button.hb-pick .hb-ring { position: relative; display: block; width: 88px; height: 88px; margin: 0 auto; transition: transform .25s; }
+.hb.hb button.hb-pick .hb-disc { inset: 0; }
+.hb.hb button.hb-pick:hover .hb-ring, .hb.hb button.hb-pick:focus-visible .hb-ring { transform: translateY(-4px); }
+.hb.hb button.hb-pick:focus-visible { outline: 2px solid var(--hb-gold); outline-offset: 6px; border-radius: 12px; }
+.hb.hb button.hb-pick b { display: block; font: 600 13.5px/1.25 var(--hb-disp); margin-top: 10px; overflow-wrap: anywhere; }
+.hb.hb button.hb-pick[aria-pressed="true"] b { color: var(--hb-gold); }
 .hb .hb-answer { min-height: 40px; margin-top: 14px !important; font: 500 14px/1.4 var(--hb-body); color: var(--hb-muted); }
 .hb .hb-answer b { color: var(--hb-gold); }
 
@@ -295,5 +296,5 @@
   @keyframes hb-flipin { from { transform: perspective(900px) rotateX(-80deg); opacity: .2; } }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hb .hb-mat .hb-disc, .hb .hb-plinth .hb-arm, .hb button.hb-pick .hb-ring { transition: none; }
+  .hb .hb-mat .hb-disc, .hb .hb-plinth .hb-arm, .hb.hb button.hb-pick .hb-ring { transition: none; }
 }

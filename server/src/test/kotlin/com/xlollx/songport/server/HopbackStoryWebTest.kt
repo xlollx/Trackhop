@@ -117,7 +117,7 @@ class HopbackStoryWebTest {
         val list = html.substringAfter("""<div id="hb-list">""").substringBefore("""<script""")
         assertTrue(list, list.contains("Band B") && list.contains("TOP SONGS") && list.contains("card.png"))
         // "Make a new one" pinned at the top, Delete below.
-        assertTrue(html.indexOf("Make a new one") < html.indexOf("hb-story"))
+        assertTrue(html.indexOf("Make a new one") < html.indexOf("""<div id="hb-story"""))
         assertTrue(html.contains("""action="/tools/hopback/$id/delete""""))
         // The model: listening, plays per artist, the songs, the covers as this server's own addresses.
         val m = model(html)
@@ -135,7 +135,7 @@ class HopbackStoryWebTest {
         val songs = m["topSongs"]!!.jsonArray.map { it.jsonObject }
         assertEquals(songs.first { it["artist"]!!.jsonPrimitive.content == "Band B" }["cover"], top["cover"])
         assertTrue(top["cover"]!!.jsonPrimitive.content.matches(Regex("cover/\\d+")))
-        assertEquals("Year Rewind", m["strings"]!!.jsonObject["subtitle"]!!.jsonPrimitive.content)
+        assertEquals(env.text("hopback_subtitle"), m["strings"]!!.jsonObject["subtitle"]!!.jsonPrimitive.content)
     }
 
     @Test fun exactPlaysTellTheShareAndTheDayAndTheDiscoveriesAreKept() {
