@@ -257,15 +257,15 @@ class DiscoverV2Test {
     }
 
     /**
-     * Spotify is never a Hopback source (its Developer Policy, III.13: no statistics made from its
-     * data): not listed, refused when asked for, never read, not even for TIDAL's songs. The page,
-     * the API and the CLI point to its data download (Lifetime stats).
+     * Spotify is a Hopback source again (the user's choice): listed, made from when asked for under
+     * each of its names (the official one, the web player's key and service id, its connector's id),
+     * by the API, its deprecated wrapped alias, the command line under both names and MCP; and TIDAL's
+     * songs may come from it. The page offers it and says nothing about a data download.
      */
-    @Test fun spotifyIsNotAHopbackSourceAndItsDataDownloadIs() {
+    @Test fun spotifyIsAHopbackSourceAgain() {
         val asked = java.util.Collections.synchronizedList(ArrayList<Listening.Source>())
         val spotify = com.xlollx.songport.providers.SpotifyProvider()
         val web = SpotifyWebServerProvider()
-        // Spotify first, as a service before the others: left out all the same.
         ServerWrapped.fake = ServerWrapped.Fake(listOf(
             Listening.Source.SPOTIFY to spotify, Listening.Source.SPOTIFY_WEB to web, Listening.Source.TIDAL to TidalProvider(),
             Listening.Source.LASTFM to LastFmProvider(),
@@ -277,36 +277,55 @@ class DiscoverV2Test {
                 else -> Listening.fromCounts(listOf(play("From Spotify", "Band S", 40)))
             }
         }
-        assertEquals(listOf("tidal", "lastfm"), api("GET", "hopback").obj["sources"]!!.jsonArray.map { it.jsonObject.s("source") })
+        assertEquals(listOf("spotify", "spotify_web", "tidal", "lastfm"), api("GET", "hopback").obj["sources"]!!.jsonArray.map { it.jsonObject.s("source") })
         for (source in listOf("spotify", "spotify_web", "spotify_bridge", web.id)) {
-            val r = api("POST", "hopback", """{"source":"$source"}""")
-            assertEquals("$source: ${r.text}", 400, r.code)
-            assertTrue(r.text, r.text.contains("Spotify data download") && r.text.contains("/tools/lifetime"))
+            for (path in listOf("hopback", "wrapped")) {
+                val r = api("POST", path, """{"source":"$source"}""")
+                assertEquals("$path $source: ${r.text}", 200, r.code)
+                assertEquals(r.text, "From Spotify", r.obj["topTracks"]!!.jsonArray[0].jsonObject.s("title"))
+            }
         }
-        // TIDAL tells the artists; the songs come from Last.fm, Spotify is not asked for them.
+        // TIDAL tells the artists; the songs come from the next service that has some: Spotify, as before.
         val w = api("POST", "hopback", """{"source":"tidal"}""").obj
         assertEquals("Band T", w["topArtists"]!!.jsonArray[0].jsonObject.s("name"))
-        assertEquals("Hit", w["topTracks"]!!.jsonArray[0].jsonObject.s("title"))
-        // Without a source: the best one that is not Spotify's.
+        assertEquals("From Spotify", w["topTracks"]!!.jsonArray[0].jsonObject.s("title"))
+        // Without a source: the best one connected, Spotify's.
         val best = api("POST", "hopback", "{}")
         assertEquals(best.text, 200, best.code)
-        assertEquals(listOf(Listening.Source.TIDAL, Listening.Source.LASTFM), asked.distinct())
+        assertEquals(Listening.Source.SPOTIFY, asked.last())
         val page = page("/tools/hopback").body()
-        assertTrue(page.contains("href=\"/tools/lifetime\">import your Spotify data download</a>"))
-        assertFalse(page.contains("<option value=\"spotify"))
-        val (code, text) = cli("hopback", "new", "--source", "spotify")
-        assertTrue(text, code != 0 && text.contains("Lifetime stats"))
+        assertTrue(page.contains("<option value=\"spotify\""))
+        assertFalse(page.contains("data download"))
+        for (cmd in listOf("hopback", "wrapped")) {
+            val (code, text) = cli(cmd, "new", "--source", "spotify")
+            assertEquals(text, 0, code)
+            assertFalse(text, text.contains("Lifetime stats"))
+        }
+        for (tool in listOf("make_hopback", "make_wrapped")) {
+            val (ok, text) = mcp(tool, buildJsonObject { put("source", "spotify_bridge") })
+            assertTrue("$tool: $text", ok)
+        }
     }
 
-    @Test fun withSpotifyAloneHopbackPointsToItsDataDownload() {
+    /** Both Spotify sign-ins connected: one Spotify is offered, the official one standing for both (as the app). */
+    @Test fun oneSpotifyIsOfferedWhenBothSignInsAreConnected() {
+        val all = listOf(
+            Listening.Source.LASTFM to LastFmProvider(), Listening.Source.SPOTIFY to com.xlollx.songport.providers.SpotifyProvider(),
+            Listening.Source.SPOTIFY_WEB to SpotifyWebServerProvider(),
+        )
+        assertEquals(listOf(Listening.Source.LASTFM, Listening.Source.SPOTIFY), ServerListening.choices(all).map { it.first })
+        assertEquals(listOf(Listening.Source.SPOTIFY_WEB), ServerListening.choices(all.takeLast(1)).map { it.first })
+    }
+
+    @Test fun withSpotifyAloneHopbackIsMadeFromIt() {
         ServerWrapped.fake = ServerWrapped.Fake(listOf(Listening.Source.SPOTIFY to com.xlollx.songport.providers.SpotifyProvider())) { _, _ ->
-            throw AssertionError("Spotify read for a Hopback")
+            Listening.fromCounts(listOf(play("From Spotify", "Band S", 40)))
         }
-        assertEquals(0, api("GET", "hopback").obj["sources"]!!.jsonArray.size)
+        assertEquals(listOf("spotify"), api("GET", "hopback").obj["sources"]!!.jsonArray.map { it.jsonObject.s("source") })
         val made = api("POST", "hopback", "{}")
-        assertEquals(made.text, 409, made.code)
-        assertTrue(made.text, made.text.contains("Connect a listening service") && made.text.contains("Spotify data download"))
-        assertTrue(page("/tools/hopback").body().contains("import your Spotify data download"))
+        assertEquals(made.text, 200, made.code)
+        assertTrue(ServerWrapped.NO_SOURCE.contains("Spotify"))
+        assertFalse(page("/tools/hopback").body().contains("data download"))
     }
 
     // ------------------------------------------------------------------ poster

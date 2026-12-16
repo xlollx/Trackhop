@@ -237,7 +237,7 @@ internal fun wrappedCard(ctx: Context, w: Wrapped.Saved): Cards.WrappedCard {
  * or delete.
  */
 @Composable
-internal fun WrappedPage(snackbar: SnackbarHostState, onGoToAccounts: () -> Unit, onOpenLifetime: () -> Unit = {}) {
+internal fun WrappedPage(snackbar: SnackbarHostState, onGoToAccounts: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val store = remember { Store.get(ctx) }
@@ -248,11 +248,7 @@ internal fun WrappedPage(snackbar: SnackbarHostState, onGoToAccounts: () -> Unit
     val skipped = data.settings.wrappedSkipped
     val chosenIds = Wrapped.chosen(services.map { it.id }, skipped).toSet()
     // What it is made from: the best listening service connected (or the one chosen), else the playlists.
-    // Spotify is not among them (its rules forbid statistics made from its data): when it is connected, the
-    // page points to its data download instead (Lifetime stats).
-    val connectedListeners = remember { listeningSources(ctx) }
-    val listeners = remember(connectedListeners) { wrappedChoices(connectedListeners) }
-    val spotifyLeftOut = remember(connectedListeners) { spotifyLeftOut(connectedListeners) }
+    val listeners = remember { wrappedChoices(listeningSources(ctx)) }
     val source = if (data.settings.wrappedSource == WRAPPED_FROM_PLAYLISTS) null
         else Listening.choose(listeners.map { it.first }, Listening.Source.of(data.settings.wrappedSource))
     val period = source?.let { Listening.period(it, Listening.Period.of(data.settings.wrappedPeriod)) }
@@ -357,7 +353,6 @@ internal fun WrappedPage(snackbar: SnackbarHostState, onGoToAccounts: () -> Unit
             onSource = { s -> store.updateSettings { it.copy(wrappedSource = s?.serviceId ?: WRAPPED_FROM_PLAYLISTS) } },
             onPeriod = { p -> store.updateSettings { it.copy(wrappedPeriod = p.key) } },
         )
-        if (spotifyLeftOut) SpotifyExportNote(onOpenLifetime)
         if (source == null && services.isEmpty()) NoServices(stringResource(R.string.discover_no_services), onGoToAccounts)
         else {
             if (source == null) ToolSection(stringResource(R.string.discover_wrapped_pick), hint = stringResource(R.string.discover_wrapped_pick_hint)) {

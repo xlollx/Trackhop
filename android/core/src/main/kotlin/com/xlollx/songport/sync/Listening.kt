@@ -71,15 +71,6 @@ object Listening {
         /** It tells the artists played most and no song (TIDAL): the songs come from elsewhere. */
         val artistsOnly: Boolean get() = this == TIDAL
 
-        /**
-         * Offered for the Wrapped (the year in review), in the app and on the server: every source
-         * but Spotify's (the official API's top songs and artists, the web player's top content).
-         * Spotify's Developer Policy (III.13, from 7 January 2027) forbids deriving usage statistics
-         * from Spotify data: a Spotify user imports their own data download instead ([ListeningExport],
-         * Lifetime stats). The other readers of these sources (the poster) are not changed here.
-         */
-        val inWrapped: Boolean get() = this != SPOTIFY && this != SPOTIFY_WEB
-
         companion object {
             fun of(serviceId: String?): Source? = entries.firstOrNull { it.serviceId == serviceId }
         }

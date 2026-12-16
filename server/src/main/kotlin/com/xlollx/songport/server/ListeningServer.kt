@@ -43,13 +43,9 @@ internal object ServerListening {
         }
     }
 
-    /**
-     * The choices offered for a Wrapped among [all]: every listening source but Spotify's
-     * ([Listening.Source.inWrapped]: Spotify's rules forbid statistics made from its data), whose
-     * users import their data download instead (Lifetime stats). As the app's wrappedChoices.
-     */
+    /** The choices offered for a Hopback among [all]: one Spotify, the official sign-in standing for both when both are connected. As the app's wrappedChoices. */
     fun choices(all: List<Pair<Listening.Source, MusicProvider>>): List<Pair<Listening.Source, MusicProvider>> =
-        all.filter { it.first.inWrapped }
+        if (all.any { it.first == Listening.Source.SPOTIFY }) all.filterNot { it.first == Listening.Source.SPOTIFY_WEB } else all
 
     /** A service's name as people know it: "Spotify (web)" is Spotify. */
     fun brand(p: MusicProvider): String = com.xlollx.songport.sync.Wrapped.brandName(p.familyName)

@@ -29,13 +29,11 @@ class ListeningOfferedTest {
         assertTrue(listeningOffered(Listening.Source.TIDAL, TidalProvider()) != store)
     }
 
-    /** The Wrapped offers no Spotify source (its rules forbid statistics made from its data) and says so when Spotify is connected. */
-    @Test fun theWrappedLeavesSpotifyOut() {
+    /** Hopback offers Spotify again: one Spotify, the official sign-in standing for both when both are connected. */
+    @Test fun hopbackOffersSpotify() {
         val p = LastFmProvider()
         val all = listOf(Listening.Source.LASTFM to p, Listening.Source.SPOTIFY to p, Listening.Source.SPOTIFY_WEB to p, Listening.Source.DEEZER to p)
-        assertEquals(listOf(Listening.Source.LASTFM, Listening.Source.DEEZER), wrappedChoices(all).map { it.first })
-        assertTrue(spotifyLeftOut(all))
-        assertFalse(spotifyLeftOut(listOf(Listening.Source.LASTFM to p)))
-        assertTrue(wrappedChoices(listOf(Listening.Source.SPOTIFY_WEB to p)).isEmpty())
+        assertEquals(listOf(Listening.Source.LASTFM, Listening.Source.SPOTIFY, Listening.Source.DEEZER), wrappedChoices(all).map { it.first })
+        assertEquals(listOf(Listening.Source.SPOTIFY_WEB), wrappedChoices(listOf(Listening.Source.SPOTIFY_WEB to p)).map { it.first })
     }
 }

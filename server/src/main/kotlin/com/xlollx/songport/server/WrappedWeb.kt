@@ -33,8 +33,7 @@ import javax.imageio.ImageIO
 /**
  * "Your Wrapped, whenever you want", from what was really listened to (Features.v2), on the
  * server as in the app: a listening service connected here (Last.fm, ListenBrainz, a personal
- * server's play counts, Deezer, TIDAL, YouTube Music's recent plays; not Spotify, whose rules forbid
- * statistics made from its data: its users import their data download in Lifetime stats), a
+ * server's play counts, Spotify, Spotify (web), Deezer, TIDAL, YouTube Music's recent plays), a
  * period, and the top artists and songs, the musical age and the decades, made by :core's
  * [Wrapped.fromListening]. Kept in the user's own history (the app's, [Wrapped.remember]).
  *
@@ -47,11 +46,7 @@ internal object ServerWrapped {
     /** Hopback: the feature's name, a brand (never translated). Its page, its task, its card. */
     const val NAME = "Hopback"
     const val TITLE = NAME
-    const val NO_SOURCE = "Connect a listening service first (Last.fm, ListenBrainz, your Navidrome, Jellyfin, Emby, Plex or Lyrion server, Deezer, TIDAL or YouTube Music) in Services: your Hopback is made from what you played there."
-
-    /** Spotify is not a Hopback source (its Developer Policy forbids statistics made from its data): its own data download is. */
-    const val SPOTIFY_EXPORT = "Spotify isn't offered for Hopback: its rules don't allow listening statistics made from Spotify data. " +
-        "Import your Spotify data download instead (its \"Extended streaming history\") in Lifetime stats: /tools/lifetime."
+    const val NO_SOURCE = "Connect a listening service first (Last.fm, ListenBrainz, your Navidrome, Jellyfin, Emby, Plex or Lyrion server, Spotify, Deezer, TIDAL or YouTube Music) in Services: your Hopback is made from what you played there."
 
     /** Said to the person: the source, the period or the service refused. */
     class Refused(message: String, val code: Int = 400) : Exception(message)
@@ -63,21 +58,8 @@ internal object ServerWrapped {
     /** The year and cover of a song the service did not date (DeezerCatalog, as the app); tests replace it. */
     @Volatile internal var details: suspend (Track) -> Listening.Details? = { DeezerCatalog.details(it) }
 
-    /** Every listening source connected, Spotify's too (the poster reads them all). */
-    private fun connected(env: Env): List<Pair<Listening.Source, MusicProvider>> = fake?.sources ?: ServerListening.sources(env)
-
-    /** The listening sources a Wrapped can be made from: not Spotify's ([Listening.Source.inWrapped]). */
-    fun sources(env: Env): List<Pair<Listening.Source, MusicProvider>> = ServerListening.choices(connected(env))
-
-    /** Spotify is connected as a listening source, which the Wrapped leaves out: the page and the refusals point to its data download. */
-    fun spotifyLeftOut(env: Env): Boolean = connected(env).any { !it.first.inWrapped }
-
-    /** [asked] names Spotify (a source's key or service id, or a Spotify connector's id). */
-    private fun asksSpotify(env: Env, asked: String): Boolean {
-        val k = asked.trim().lowercase()
-        return Listening.Source.entries.filter { !it.inWrapped }.any { s -> ServerListening.key(s) == k || s.serviceId == k } ||
-            connected(env).any { (s, p) -> !s.inWrapped && p.id.lowercase() == k }
-    }
+    /** The listening sources a Hopback can be made from: every one connected, one Spotify ([ServerListening.choices]). */
+    fun sources(env: Env): List<Pair<Listening.Source, MusicProvider>> = fake?.sources ?: ServerListening.choices(ServerListening.sources(env))
 
     private suspend fun read(env: Env, s: Listening.Source, p: MusicProvider, period: Listening.Period): Listening.Report =
         fake?.report?.invoke(s, period) ?: ServerListening.read(env, s, p, period)
@@ -98,9 +80,8 @@ internal object ServerWrapped {
      * history. Throws [Refused] with words for the person.
      */
     suspend fun make(env: ServerEnv, asked: String?, period: Listening.Period?, progress: (String) -> Unit = {}): Wrapped.Saved {
-        if (!asked.isNullOrBlank() && asksSpotify(env, asked)) throw Refused(SPOTIFY_EXPORT, 400)
         val all = sources(env)
-        if (all.isEmpty()) throw Refused(if (spotifyLeftOut(env)) "$NO_SOURCE $SPOTIFY_EXPORT" else NO_SOURCE, 409)
+        if (all.isEmpty()) throw Refused(NO_SOURCE, 409)
         val (s, p) = if (asked.isNullOrBlank()) all.first() else all.firstOrNull { (s, p) -> sourceMatches(s, p, asked) }
             ?: throw Refused("\"$asked\" is not a listening service connected here: ${all.joinToString(", ") { ServerListening.key(it.first) }}.")
         val per = Listening.period(s, period)
@@ -353,8 +334,6 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
     val body = StringBuilder(sub).append(notice(r))
     val sources = ServerWrapped.sources(env)
     body.append("""<p class="muted">Your top artists and songs, your musical age and your decades, from what you really played on a listening service: any time, not only in December.</p>""")
-    if (ServerWrapped.spotifyLeftOut(env)) body.append("""<div class="card">Spotify isn't offered for Hopback: its rules don't allow listening statistics made from Spotify data. """ +
-        """Ask Spotify for your own data instead (its "Extended streaming history") and <a href="/tools/lifetime">import your Spotify data download</a> in Lifetime stats.</div>""")
     if (sources.isEmpty()) body.append("""<div class="card">${h(ServerWrapped.NO_SOURCE)} <a href="/connectors">Services</a></div>""")
     else {
         val chosen = env.store.data.settings.wrappedSource

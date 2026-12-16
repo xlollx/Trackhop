@@ -1923,8 +1923,6 @@
     <string name="discover_wrapped_oldest_played">La più vecchia che hai ascoltato</string>
     <string name="discover_wrapped_spotify_scope">Per leggere i tuoi brani più ascoltati, Spotify chiede un permesso in più. Accedi di nuovo a Spotify per darlo.</string>
     <string name="discover_wrapped_spotify_signin">Accedi di nuovo a Spotify</string>
-    <string name="discover_wrapped_spotify_export">Spotify non è disponibile qui: le sue regole non consentono statistiche di ascolto ricavate dai dati Spotify. Chiedi a Spotify i tuoi dati (la sua \"Cronologia estesa\") e aprili in Statistiche di sempre: vengono letti sul telefono e non vanno da nessuna parte.</string>
-    <string name="discover_wrapped_spotify_export_button">Importa il file dei tuoi dati Spotify</string>
     <string name="discover_wrapped_no_plays">%1$s non ha ancora ascolti per questo periodo.</string>
     <plurals name="discover_wrapped_plays">
         <item quantity="one">%1$d ascolto</item>

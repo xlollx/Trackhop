@@ -44,7 +44,7 @@ internal fun v2MatchesTools(): List<Tool> = if (!Features.v2) emptyList() else l
 
 internal fun v2DiscoverTools(): List<Tool> = if (!Features.v2) emptyList() else listOf(
     Tool("/tools/hopback", "Hopback", "Your top artists and songs, from real plays",
-        "Your top artists and songs, your musical age and your decades, from what you really played on Last.fm, ListenBrainz, your own server, Deezer, TIDAL or YouTube Music (not Spotify: its data download goes to Lifetime stats): any time, as a card to share.", "gift"),
+        "Your top artists and songs, your musical age and your decades, from what you really played on Last.fm, ListenBrainz, your own server, Spotify, Deezer, TIDAL or YouTube Music: any time, as a card to share.", "gift"),
     Tool("/tools/poster", "Playlist poster", "A printable poster in its cover's colours",
         "A poster of a playlist: its artists and the songs you play most, in its cover's colours, to print or save as PDF.", "poster"),
     Tool("/tools/alerts", "Followed artists", "Releases and gigs of artists you follow",
@@ -65,7 +65,7 @@ internal fun Web.apiV2(ex: HttpExchange, method: String, rest: List<String>, que
 internal val V2_CALLS: List<ApiDocs.Call>
     get() = if (!Features.v2) emptyList() else listOf(
         ApiDocs.Call("GET", "/hopback", "Discover", "Hopback from real listening: the listening services connected (source, service, the periods each can tell, whether it counts plays) and every Hopback made (hopback), newest first (top artists and songs with their plays, musical age, decades, covers, period, from, card)."),
-        ApiDocs.Call("POST", "/hopback", "Discover", "Make a Hopback from what you played on a listening service (Last.fm, ListenBrainz, a personal server's play counts, Deezer, TIDAL, YouTube Music; not Spotify, whose rules forbid statistics made from its data: PUT /tools/lifetime reads its data download) over a period (month, half_year, year; the nearest one the service can tell); the best service connected when source is left out. Kept in your history; can take a minute (the years and covers are looked up).", body = "{\"source\"?: \"lastfm\", \"period\"?: \"month\" | \"half_year\" | \"year\"}"),
+        ApiDocs.Call("POST", "/hopback", "Discover", "Make a Hopback from what you played on a listening service (Last.fm, ListenBrainz, a personal server's play counts, Spotify official or web, Deezer, TIDAL, YouTube Music) over a period (month, half_year, year; the nearest one the service can tell); the best service connected when source is left out. Kept in your history; can take a minute (the years and covers are looked up).", body = "{\"source\"?: \"lastfm\", \"period\"?: \"month\" | \"half_year\" | \"year\"}"),
         ApiDocs.Call("GET", "/hopback/{hopback}", "Discover", "One Hopback, by its id or latest."),
         ApiDocs.Call("GET", "/hopback/{hopback}/card", "Discover", "A Hopback's card as a PNG image (a plainer card than the app's, the same figures); a refusal where the system cannot draw it."),
         // Hopback's calls under their old name: deprecated, kept one release for the clients written then.

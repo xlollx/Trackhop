@@ -1989,8 +1989,6 @@
     <string name="discover_wrapped_oldest_played">Самая старая из прослушанных</string>
     <string name="discover_wrapped_spotify_scope">Чтобы прочитать ваши топ-треки, Spotify нужно ещё одно разрешение. Войдите в Spotify снова, чтобы его дать.</string>
     <string name="discover_wrapped_spotify_signin">Войти в Spotify снова</string>
-    <string name="discover_wrapped_spotify_export">Spotify здесь не предлагается: его правила не позволяют строить статистику прослушивания по данным Spotify. Запросите у Spotify свои данные («Расширенная история стриминга») и откройте их в разделе «Статистика за всё время»: они читаются на вашем телефоне и никуда не передаются.</string>
-    <string name="discover_wrapped_spotify_export_button">Импорт архива с данными Spotify</string>
     <string name="discover_wrapped_no_plays">В %1$s пока нет прослушиваний за этот период.</string>
     <plurals name="discover_wrapped_plays">
         <item quantity="one">%1$d прослушивание</item>

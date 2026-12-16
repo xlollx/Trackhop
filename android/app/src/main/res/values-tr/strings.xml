@@ -1921,8 +1921,6 @@
     <string name="discover_wrapped_oldest_played">Dinlediğin en eski şarkı</string>
     <string name="discover_wrapped_spotify_scope">En çok dinlediğin şarkıları okumak için Spotify bir izin daha istiyor. Vermek için Spotify\'a yeniden giriş yap.</string>
     <string name="discover_wrapped_spotify_signin">Spotify\'a yeniden giriş yap</string>
-    <string name="discover_wrapped_spotify_export">Spotify burada sunulmuyor: kuralları, Spotify verilerinden yapılan dinleme istatistiklerine izin vermiyor. Spotify\'dan kendi verilerini iste (\"Genişletilmiş dinleme geçmişi\") ve Tüm zamanların istatistikleri bölümünde aç: telefonunda okunur ve hiçbir yere gitmez.</string>
-    <string name="discover_wrapped_spotify_export_button">Spotify veri indirmeni içe aktar</string>
     <string name="discover_wrapped_no_plays">%1$s içinde bu dönem için henüz dinlenme yok.</string>
     <plurals name="discover_wrapped_plays">
         <item quantity="one">%1$d dinlenme</item>

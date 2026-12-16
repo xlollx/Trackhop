@@ -1890,8 +1890,6 @@
     <string name="discover_wrapped_oldest_played">你听过的最老的歌</string>
     <string name="discover_wrapped_spotify_scope">要读取你最常听的歌曲，Spotify 还需要一项权限。请重新登录 Spotify 以允许。</string>
     <string name="discover_wrapped_spotify_signin">重新登录 Spotify</string>
-    <string name="discover_wrapped_spotify_export">这里不提供 Spotify：其规则不允许基于 Spotify 数据生成收听统计。请向 Spotify 索取你自己的数据（其“扩展流媒体历史记录”），然后在“历年统计”中打开：数据只在你的手机上读取，不会外传。</string>
-    <string name="discover_wrapped_spotify_export_button">导入你的 Spotify 数据下载文件</string>
     <string name="discover_wrapped_no_plays">%1$s 在这段时间还没有播放记录。</string>
     <plurals name="discover_wrapped_plays">
         <item quantity="other">%1$d 次播放</item>

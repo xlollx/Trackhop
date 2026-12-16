@@ -1991,8 +1991,6 @@
     <string name="discover_wrapped_oldest_played">Najstarsza, której słuchałeś</string>
     <string name="discover_wrapped_spotify_scope">Aby odczytać Twoje najczęściej słuchane utwory, Spotify potrzebuje jeszcze jednej zgody. Zaloguj się ponownie do Spotify, aby ją dać.</string>
     <string name="discover_wrapped_spotify_signin">Zaloguj się ponownie do Spotify</string>
-    <string name="discover_wrapped_spotify_export">Spotify nie jest tu oferowany: jego zasady nie pozwalają na statystyki słuchania oparte na danych ze Spotify. Poproś Spotify o własne dane (\"Rozszerzona historia streamowania\") i otwórz je w Statystykach wszech czasów: są odczytywane w telefonie i nigdzie nie trafiają.</string>
-    <string name="discover_wrapped_spotify_export_button">Zaimportuj pobrane dane ze Spotify</string>
     <string name="discover_wrapped_no_plays">%1$s nie ma jeszcze odtworzeń z tego okresu.</string>
     <plurals name="discover_wrapped_plays">
         <item quantity="one">%1$d odtworzenie</item>

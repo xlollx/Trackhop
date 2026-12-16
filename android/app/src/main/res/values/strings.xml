@@ -1942,8 +1942,6 @@
     <string name="discover_wrapped_oldest_played">Oldest song you played</string>
     <string name="discover_wrapped_spotify_scope">To read your top songs, Spotify needs one more permission. Sign in to Spotify again to allow it.</string>
     <string name="discover_wrapped_spotify_signin">Sign in to Spotify again</string>
-    <string name="discover_wrapped_spotify_export">Spotify isn\'t offered here: its rules don\'t allow listening statistics made from Spotify data. Ask Spotify for your own data instead (its \"Extended streaming history\") and open it in Lifetime stats: it is read on your phone and goes nowhere.</string>
-    <string name="discover_wrapped_spotify_export_button">Import your Spotify data download</string>
     <string name="discover_wrapped_no_plays">%1$s has no plays for this period yet.</string>
     <plurals name="discover_wrapped_plays">
         <item quantity="one">%1$d play</item>

@@ -1931,8 +1931,6 @@
     <string name="discover_wrapped_oldest_played">La más antigua que escuchaste</string>
     <string name="discover_wrapped_spotify_scope">Para leer tus canciones top, Spotify necesita un permiso más. Vuelve a iniciar sesión en Spotify para darlo.</string>
     <string name="discover_wrapped_spotify_signin">Volver a iniciar sesión en Spotify</string>
-    <string name="discover_wrapped_spotify_export">Spotify no está disponible aquí: sus normas no permiten estadísticas de escucha hechas con datos de Spotify. Pide a Spotify tus propios datos (su \"Historial de streaming ampliado\") y ábrelos en Estadísticas de siempre: se leen en tu teléfono y no van a ningún sitio.</string>
-    <string name="discover_wrapped_spotify_export_button">Importa tu descarga de datos de Spotify</string>
     <string name="discover_wrapped_no_plays">%1$s aún no tiene reproducciones de este periodo.</string>
     <plurals name="discover_wrapped_plays">
         <item quantity="one">%1$d reproducción</item>

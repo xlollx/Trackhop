@@ -1923,8 +1923,6 @@
     <string name="discover_wrapped_oldest_played">Der älteste Song, den du gehört hast</string>
     <string name="discover_wrapped_spotify_scope">Um deine Top-Songs zu lesen, braucht Spotify eine weitere Erlaubnis. Melde dich erneut bei Spotify an, um sie zu erteilen.</string>
     <string name="discover_wrapped_spotify_signin">Erneut bei Spotify anmelden</string>
-    <string name="discover_wrapped_spotify_export">Spotify wird hier nicht angeboten: Seine Regeln erlauben keine Hörstatistiken aus Spotify-Daten. Frag Spotify stattdessen nach deinen eigenen Daten (\"Erweiterter Streaming-Verlauf\") und öffne sie unter Statistiken aller Zeiten: Sie werden auf deinem Telefon gelesen und gehen nirgendwohin.</string>
-    <string name="discover_wrapped_spotify_export_button">Deinen Spotify-Datenexport importieren</string>
     <string name="discover_wrapped_no_plays">%1$s hat für diesen Zeitraum noch keine Wiedergaben.</string>
     <plurals name="discover_wrapped_plays">
         <item quantity="one">%1$d Wiedergabe</item>

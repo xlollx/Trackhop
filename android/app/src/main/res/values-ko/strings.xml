@@ -1889,8 +1889,6 @@
     <string name="discover_wrapped_oldest_played">들은 곡 중 가장 오래된 곡</string>
     <string name="discover_wrapped_spotify_scope">많이 들은 곡을 읽으려면 Spotify 권한이 하나 더 필요해요. Spotify에 다시 로그인해서 허용해 주세요.</string>
     <string name="discover_wrapped_spotify_signin">Spotify에 다시 로그인</string>
-    <string name="discover_wrapped_spotify_export">여기서는 Spotify를 제공하지 않아요. Spotify의 규정상 Spotify 데이터로 만든 청취 통계는 허용되지 않기 때문이에요. 대신 Spotify에 본인 데이터(\"확장된 스트리밍 기록\")를 요청해서 전체 기간 통계에서 여세요. 파일은 휴대폰에서만 읽히고 어디로도 전송되지 않아요.</string>
-    <string name="discover_wrapped_spotify_export_button">Spotify 데이터 다운로드 파일 가져오기</string>
     <string name="discover_wrapped_no_plays">%1$s에 이 기간의 재생 기록이 아직 없어요.</string>
     <plurals name="discover_wrapped_plays">
         <item quantity="other">%1$d회 재생</item>

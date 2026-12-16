@@ -153,7 +153,7 @@ shows); a `<playlist>` its name or id.
 | Command | What it does |
 |---|---|
 | `trackhop hopback` | The listening services connected and your latest Hopback: top artists and songs, musical age, decades. `hopback list` lists the ones made before, `hopback show <id>` reads one. `trackhop wrapped` still works for one release (deprecated, the old name). |
-| `trackhop hopback new [--source lastfm] [--period month\|half_year\|year]` | Makes a Hopback from what you played on Last.fm, ListenBrainz, your own server's play counts, Deezer, TIDAL or YouTube Music (the best one connected without `--source`); kept in your history. Not Spotify, whose rules forbid statistics made from its data: import your Spotify data download in Lifetime stats instead. |
+| `trackhop hopback new [--source lastfm] [--period month\|half_year\|year]` | Makes a Hopback from what you played on Last.fm, ListenBrainz, your own server's play counts, Spotify, Deezer, TIDAL or YouTube Music (the best one connected without `--source`); kept in your history. |
 | `trackhop hopback card <file.png> [<hopback>]` | Saves a Hopback's card (the latest without `<hopback>`) as a PNG image. |
 | `trackhop poster <service> <playlist> [--layout classic\|minimal\|bold]` | What a poster of the playlist shows: the songs you play most first (marked `*`), its lineup and its colours; `--json` for everything needed to draw it. The page draws it: **Tools › Playlist poster**. |
 | `trackhop followed` | The artists you follow, what each is checked for, the schedule and the latest news. `followed check [--wait]` looks them up now; `followed mute <artist>`, `unmute`; `followed on`, `off`, `daily`, `weekly` set the scheduled look. |
