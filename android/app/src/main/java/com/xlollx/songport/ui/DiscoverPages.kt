@@ -239,7 +239,11 @@ internal fun wrappedCard(ctx: Context, w: Wrapped.Saved): Cards.WrappedCard {
  * or delete.
  */
 @Composable
-internal fun WrappedPage(snackbar: SnackbarHostState, onGoToAccounts: () -> Unit) {
+internal fun WrappedPage(
+    snackbar: SnackbarHostState, onGoToAccounts: () -> Unit,
+    /** Taps on "Make a new one" in the page's bar, counted: each one more makes a new Hopback. */
+    newRequests: Int = 0,
+) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val store = remember { Store.get(ctx) }
@@ -319,6 +323,18 @@ internal fun WrappedPage(snackbar: SnackbarHostState, onGoToAccounts: () -> Unit
             val r = snackbar.showSnackbar(ctx.getString(R.string.discover_wrapped_deleted), actionLabel = ctx.getString(R.string.unplayable_undo), duration = SnackbarDuration.Long)
             if (r == SnackbarResult.ActionPerformed) store.update { d -> d.copy(wrapped = Wrapped.remember(d.wrapped, w)) }
         }
+    }
+
+    // "Make a new one" in the bar: only the taps made while the page is open (the count it opens on is
+    // already answered), then the page goes back up, where the reading and any error are shown.
+    val toolScroll = LocalToolScroll.current
+    var answered by remember { mutableStateOf(newRequests) }
+    LaunchedEffect(newRequests) {
+        if (newRequests <= answered) return@LaunchedEffect
+        answered = newRequests
+        if (WrappedRun.busy) return@LaunchedEffect
+        run()
+        toolScroll?.animateScrollTo(0)
     }
 
     val id = LocalToolIdentity.current

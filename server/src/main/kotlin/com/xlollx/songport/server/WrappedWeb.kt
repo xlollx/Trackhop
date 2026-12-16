@@ -392,7 +392,9 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
             val png = ServerWrapped.png(w, ServerWrapped.feature(env)) ?: return send(r.ex, 503, page(title, """<div class="card err">The card cannot be drawn on this system (no fonts): the page shows it instead.</div>"""))
             return sendBytes(r.ex, 200, png, "image/png")
         }
-        return send(r.ex, 200, page(title, sub + notice(r) + ServerWrapped.html(w, "/tools/hopback/${q(w.id)}/card.png") + """<p><a href="/tools/hopback">Back</a></p>"""))
+        // "Make a new one" on top, as the app pins it: the card runs long, the form is on the Hopback page.
+        val again = """<p><a class="button" href="/tools/hopback">Make a new one</a></p>"""
+        return send(r.ex, 200, page(title, sub + again + notice(r) + ServerWrapped.html(w, "/tools/hopback/${q(w.id)}/card.png") + """<p><a href="/tools/hopback">Back</a></p>"""))
     }
     if (r.method == "POST") {
         val period = runCatching { ServerWrapped.period(r.form["period"]) }.getOrNull()
