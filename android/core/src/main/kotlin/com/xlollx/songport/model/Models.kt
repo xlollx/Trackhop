@@ -98,8 +98,18 @@ data class Track(
     @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
     val composer: String = "",
+    /**
+     * The artist field as a playlist file wrote it, where [artists] joined with ", " would read otherwise
+     * ("Drake & Future", "Daft Punk; Pharrell Williams"): [artistLine] shows it, and the exporters write it,
+     * as long as [artists] are still the names it holds. Only the file readers set it
+     * ([com.xlollx.songport.sync.CsvCodec.credited]); [artists] stay what matching compares. Saved only when set.
+     */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val artistCredit: String? = null,
 ) {
-    val artistLine: String get() = artists.joinToString(", ")
+    /** The artists as one line: the file's own [artistCredit] while it names [artists], otherwise their names joined with ", ". */
+    val artistLine: String get() = artistCredit?.takeIf { lettersOf(it) == artists.joinToString("") { a -> lettersOf(a) } } ?: artists.joinToString(", ")
     val isrcNorm: String? get() = isrc?.trim()?.uppercase()?.takeIf { it.length >= 10 }
     override fun toString(): String = if (artists.isEmpty() || kind == KIND_ARTIST) title else "$artistLine – $title"
 
@@ -108,6 +118,9 @@ data class Track(
         const val KIND_ARTIST = "artist"
         /** Un podcast seguito (title = nome dello show, artists = editore). */
         const val KIND_PODCAST = "podcast"
+
+        /** The letters and digits of [s], in order: a credit and the names it holds have the same, whatever joins them. */
+        private fun lettersOf(s: String): String = s.filter { it.isLetterOrDigit() }
     }
 }
 

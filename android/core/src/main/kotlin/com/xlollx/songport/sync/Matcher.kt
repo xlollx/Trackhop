@@ -531,7 +531,8 @@ object Matcher {
     /**
      * Bands whose name reads as several people. Most are told by their "the" ("Bob Marley & The
      * Wailers", "Tyler, The Creator": a name after the first one that starts with "the" keeps the
-     * field whole) or by a short tail (", Jr."); these by name.
+     * field whole) or by a short tail (", Jr."); these by name. "Tyler, The Creator" and "AC/DC" are
+     * here too, for the splits that go by separators alone (a file's artist column, Apple's credits).
      */
     private val BANDS = setOf(
         "simon and garfunkel", "earth wind and fire", "hall and oates", "daryl hall and john oates", "crosby stills and nash",
@@ -544,6 +545,7 @@ object Matcher {
         "simone and simaria", "matheus and kauan", "bruno and marrone", "zeze di camargo and luciano", "victor and leo",
         "of mice and men", "dimitri vegas and like mike", "tegan and sara", "axwell and ingrosso", "w and w", "macklemore and ryan lewis",
         "for king and country", "nina and frederik", "zager and evans", "jan and dean", "chad and jeremy", "flatt and scruggs",
+        "tyler the creator", "ac dc",
     )
 
     /**

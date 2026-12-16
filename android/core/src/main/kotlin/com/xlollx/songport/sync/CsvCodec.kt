@@ -112,12 +112,12 @@ object CsvCodec {
             val feed = if (hasHeader) at(iFeed).ifEmpty { null } else null
             val itunes = if (hasHeader) at(iItunes).ifEmpty { null } else null
             fun stars(i: Int?) = at(i).toIntOrNull()?.takeIf { it in 1..5 } ?: 0
-            return withStableId(Track(
+            return withStableId(credited(Track(
                 id = "", title = title, artists = splitArtists(artist), album = album, durationMs = dur, isrc = isrc, feedUrl = feed, itunesId = itunes,
                 rating = stars(iRating), albumRating = stars(iAlbumRating), path = at(iPath).ifEmpty { null },
                 computedRating = stars(iComputed), year = at(iYear).toIntOrNull()?.takeIf { it in 1..9999 } ?: 0,
                 genre = at(iGenre), composer = at(iComposer),
-            ))
+            ), artist))
         }
     }
 
@@ -148,10 +148,26 @@ object CsvCodec {
         }
     }
 
-    /** The names of an artist column: "A, B", "A; B", "A / B", "A & B"; a band such as "Of Mice & Men" stays whole. */
+    /**
+     * The names of an artist column: "A, B", "A; B", "A / B", "A/B", "A & B". One act stays whole: a band such as "Of Mice
+     * & Men", "Earth, Wind & Fire" or "Tyler, The Creator" ([Matcher.oneAct]), one told by its "& The …", and a name whose
+     * "/" has no space around it and one or two characters on a side ("AC/DC", "M/A/R/R/S", "+/-"). "Elton John/Kiki Dee"
+     * and "周杰伦/费玉清" (an ID3v2.3 tag, NetEase's lists) are still two names.
+     */
     fun splitArtists(s: String): List<String> = Matcher.splitArtists(s, ARTIST_SEPARATORS)
 
-    private val ARTIST_SEPARATORS = Regex("""\s*[,;/]\s*|\s+&\s+""")
+    /** One or two characters (not a space, nor a separator) by a "/": the "AC" and "DC" of "AC/DC". */
+    private const val SHORT = """[!-+\-.0-:<-~]{1,2}"""
+    private val ARTIST_SEPARATORS = Regex("""\s*[,;]\s*|\s+&\s+|\s+/\s*|/\s+|(?<!(?:^|[\s,;/])$SHORT)/(?!$SHORT(?:$|[\s,;/]))""")
+
+    /**
+     * [t], read from the artist [field] of a file, with [field] as its [Track.artistCredit] where its names joined
+     * with ", " would read otherwise ("Drake & Future", "A; B"): it is shown, and written back, as the file had it.
+     */
+    fun credited(t: Track, field: String): Track {
+        val f = field.trim()
+        return if (t.artists.isEmpty() || f.isEmpty() || f == t.artists.joinToString(", ")) t else t.copy(artistCredit = f)
+    }
 
     fun parseDuration(s: String): Long {
         if (s.isBlank()) return 0
