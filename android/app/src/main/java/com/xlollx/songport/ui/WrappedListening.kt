@@ -141,9 +141,15 @@ internal suspend fun readListening(ctx: Context, s: Listening.Source, p: MusicPr
 private fun spotifyWeb(ctx: Context): SpotifyBridgeProvider? =
     if (!BridgePlugin.full) null else Providers.connectors().firstOrNull { it is SpotifyBridgeProvider && it.isConnected(ctx) } as SpotifyBridgeProvider?
 
-/** The choices on the Wrapped page: one Spotify, the official one standing for both when both are connected. */
+/**
+ * The choices on the Wrapped page: every listening source but Spotify's ([Listening.Source.inWrapped]:
+ * Spotify's rules forbid statistics made from its data), whose users import their data download instead.
+ */
 internal fun wrappedChoices(all: List<Pair<Listening.Source, MusicProvider>>): List<Pair<Listening.Source, MusicProvider>> =
-    if (all.any { it.first == Listening.Source.SPOTIFY }) all.filterNot { it.first == Listening.Source.SPOTIFY_WEB } else all
+    all.filter { it.first.inWrapped }
+
+/** A Spotify sign-in among the listening sources, which the Wrapped does not offer: the page points to the data download. */
+internal fun spotifyLeftOut(all: List<Pair<Listening.Source, MusicProvider>>): Boolean = all.any { !it.first.inWrapped }
 
 internal fun periodLabel(ctx: Context, p: Listening.Period): String = ctx.getString(when (p) {
     Listening.Period.MONTH -> R.string.discover_wrapped_period_month
@@ -254,6 +260,23 @@ private fun SongCover(s: Wrapped.Song, side: Int) {
         b.asImageBitmap(), null, contentScale = ContentScale.Crop,
         modifier = Modifier.size(side.dp).clip(RoundedCornerShape(8.dp)),
     )
+}
+
+/**
+ * Spotify is connected but not offered for the Wrapped (its rules forbid statistics made from its
+ * data): said plainly, with a button to Lifetime stats, where the user's own Spotify data download
+ * (Extended streaming history) is read on the phone.
+ */
+@Composable
+internal fun SpotifyExportNote(onOpen: () -> Unit) {
+    androidx.compose.material3.Surface(Modifier.fillMaxWidth(), shape = ToolCardShape, color = MaterialTheme.colorScheme.secondaryContainer) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.discover_wrapped_spotify_export), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            androidx.compose.material3.FilledTonalButton(onClick = onOpen, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.discover_wrapped_spotify_export_button))
+            }
+        }
+    }
 }
 
 /**

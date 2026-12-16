@@ -25,9 +25,9 @@ internal object McpV2 {
                 listOf(Mcp.Param("wrapped", "string", "One Wrapped: its id, or latest.", required = false)), readOnly = true) { a ->
                 a.opt("wrapped")?.let { Mcp.Call("wrapped", listOf("show", it)) } ?: Mcp.Call("wrapped")
             },
-            Mcp.Tool("make_wrapped", "Make a Wrapped", "Makes a new Wrapped from what the user played on a listening service (Last.fm, ListenBrainz, their own server's play counts, Spotify, Deezer, TIDAL or YouTube Music) over a period, and keeps it in their history. Can take a minute. Its card is a PNG at the API's /wrapped/{id}/card, or Tools › Wrapped on Trackhop's page.",
+            Mcp.Tool("make_wrapped", "Make a Wrapped", "Makes a new Wrapped from what the user played on a listening service (Last.fm, ListenBrainz, their own server's play counts, Deezer, TIDAL or YouTube Music; not Spotify, whose rules forbid statistics made from its data: its data download goes to Lifetime stats) over a period, and keeps it in their history. Can take a minute. Its card is a PNG at the API's /wrapped/{id}/card, or Tools › Wrapped on Trackhop's page.",
                 listOf(
-                    Mcp.Param("source", "string", "The listening service, as get_wrapped lists them (lastfm, listenbrainz, spotify, jellyfin…); left out, the best one connected.", required = false),
+                    Mcp.Param("source", "string", "The listening service, as get_wrapped lists them (lastfm, listenbrainz, jellyfin…); left out, the best one connected.", required = false),
                     Mcp.Param("period", "string", "month, half_year or year (the nearest one the service can tell is used).", required = false),
                 ), readOnly = false) { a -> Mcp.Call("wrapped", listOf("new"), values = a.values("source", "period")) },
             Mcp.Tool("get_playlist_poster", "A playlist poster's contents", "What a poster of a playlist shows: the songs it lists (those the user plays most first, from the playlist's own server or a listening service, marked fromPlays), the lineup of its most present artists, the colours from its cover (ground, groundEnd, ink, accent), its header, a note on where the plays came from and the words for an image AI. Nothing is changed. Trackhop's page draws the poster (Tools › Playlist poster).",

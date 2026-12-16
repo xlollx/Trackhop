@@ -199,6 +199,59 @@ class DiscoverV2Test {
         assertEquals("Hit", w["topTracks"]!!.jsonArray[0].jsonObject.s("title"))
     }
 
+    /**
+     * Spotify is never a Wrapped source (its Developer Policy, III.13: no statistics made from its
+     * data): not listed, refused when asked for, never read, not even for TIDAL's songs. The page,
+     * the API and the CLI point to its data download (Lifetime stats).
+     */
+    @Test fun spotifyIsNotAWrappedSourceAndItsDataDownloadIs() {
+        val asked = java.util.Collections.synchronizedList(ArrayList<Listening.Source>())
+        val spotify = com.xlollx.songport.providers.SpotifyProvider()
+        val web = SpotifyWebServerProvider()
+        // Spotify first, as a service before the others: left out all the same.
+        ServerWrapped.fake = ServerWrapped.Fake(listOf(
+            Listening.Source.SPOTIFY to spotify, Listening.Source.SPOTIFY_WEB to web, Listening.Source.TIDAL to TidalProvider(),
+            Listening.Source.LASTFM to LastFmProvider(),
+        )) { s, _ ->
+            asked += s
+            when (s) {
+                Listening.Source.TIDAL -> Listening.Report(emptyList(), listOf(Listening.ArtistPlays("Band T", 500)))
+                Listening.Source.LASTFM -> Listening.fromCounts(listOf(play("Hit", "Band A", 40)))
+                else -> Listening.fromCounts(listOf(play("From Spotify", "Band S", 40)))
+            }
+        }
+        assertEquals(listOf("tidal", "lastfm"), api("GET", "wrapped").obj["sources"]!!.jsonArray.map { it.jsonObject.s("source") })
+        for (source in listOf("spotify", "spotify_web", "spotify_bridge", web.id)) {
+            val r = api("POST", "wrapped", """{"source":"$source"}""")
+            assertEquals("$source: ${r.text}", 400, r.code)
+            assertTrue(r.text, r.text.contains("Spotify data download") && r.text.contains("/tools/lifetime"))
+        }
+        // TIDAL tells the artists; the songs come from Last.fm, Spotify is not asked for them.
+        val w = api("POST", "wrapped", """{"source":"tidal"}""").obj
+        assertEquals("Band T", w["topArtists"]!!.jsonArray[0].jsonObject.s("name"))
+        assertEquals("Hit", w["topTracks"]!!.jsonArray[0].jsonObject.s("title"))
+        // Without a source: the best one that is not Spotify's.
+        val best = api("POST", "wrapped", "{}")
+        assertEquals(best.text, 200, best.code)
+        assertEquals(listOf(Listening.Source.TIDAL, Listening.Source.LASTFM), asked.distinct())
+        val page = page("/tools/wrapped").body()
+        assertTrue(page.contains("href=\"/tools/lifetime\">import your Spotify data download</a>"))
+        assertFalse(page.contains("<option value=\"spotify"))
+        val (code, text) = cli("wrapped", "new", "--source", "spotify")
+        assertTrue(text, code != 0 && text.contains("Lifetime stats"))
+    }
+
+    @Test fun withSpotifyAloneTheWrappedPointsToItsDataDownload() {
+        ServerWrapped.fake = ServerWrapped.Fake(listOf(Listening.Source.SPOTIFY to com.xlollx.songport.providers.SpotifyProvider())) { _, _ ->
+            throw AssertionError("Spotify read for a Wrapped")
+        }
+        assertEquals(0, api("GET", "wrapped").obj["sources"]!!.jsonArray.size)
+        val made = api("POST", "wrapped", "{}")
+        assertEquals(made.text, 409, made.code)
+        assertTrue(made.text, made.text.contains("Connect a listening service") && made.text.contains("Spotify data download"))
+        assertTrue(page("/tools/wrapped").body().contains("import your Spotify data download"))
+    }
+
     // ------------------------------------------------------------------ poster
 
     @Test fun thePosterListsTheMostPresentArtistsWithoutPlays() {

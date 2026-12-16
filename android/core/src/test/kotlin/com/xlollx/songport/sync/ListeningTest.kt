@@ -304,4 +304,11 @@ class ListeningTest {
         assertNull(Listening.lastFmPeriod(Period.ALL))
         assertEquals(Period.ALL, Period.of("all"))
     }
+
+    /** The Wrapped offers every source but Spotify's (its Developer Policy, III.13): Spotify users import their data download. */
+    @Test fun theWrappedOffersNoSpotifySource() {
+        assertFalse(Source.SPOTIFY.inWrapped)
+        assertFalse(Source.SPOTIFY_WEB.inWrapped)
+        assertEquals(Source.entries - Source.SPOTIFY - Source.SPOTIFY_WEB, Source.entries.filter { it.inWrapped })
+    }
 }

@@ -3,6 +3,7 @@ package com.xlollx.songport.ui
 import com.xlollx.songport.providers.LastFmProvider
 import com.xlollx.songport.providers.TidalProvider
 import com.xlollx.songport.sync.Listening
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -26,5 +27,15 @@ class ListeningOfferedTest {
     @Test fun thisBuild() {
         val store = com.xlollx.songport.BuildConfig.STORE_BUILD
         assertTrue(listeningOffered(Listening.Source.TIDAL, TidalProvider()) != store)
+    }
+
+    /** The Wrapped offers no Spotify source (its rules forbid statistics made from its data) and says so when Spotify is connected. */
+    @Test fun theWrappedLeavesSpotifyOut() {
+        val p = LastFmProvider()
+        val all = listOf(Listening.Source.LASTFM to p, Listening.Source.SPOTIFY to p, Listening.Source.SPOTIFY_WEB to p, Listening.Source.DEEZER to p)
+        assertEquals(listOf(Listening.Source.LASTFM, Listening.Source.DEEZER), wrappedChoices(all).map { it.first })
+        assertTrue(spotifyLeftOut(all))
+        assertFalse(spotifyLeftOut(listOf(Listening.Source.LASTFM to p)))
+        assertTrue(wrappedChoices(listOf(Listening.Source.SPOTIFY_WEB to p)).isEmpty())
     }
 }
