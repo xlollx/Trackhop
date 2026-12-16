@@ -652,7 +652,7 @@ class UpdaterTest {
     }
 
     @Test fun theComposeKitUpdatesOnlyTrackhopAndKeepsTheSocketAndTheTokenOutOfTrackhop() {
-        val compose = repoFile("packaging/autoupdate/docker-compose.yml")?.readText() ?: return
+        val compose = repoFile("packaging/autoupdate/docker-compose.yml")?.readText()?.replace("\r\n", "\n") ?: return
         val trackhop = service(compose, "trackhop")
         val updater = service(compose, "trackhop-updater")
         // The Docker socket goes to the updater only: never into Trackhop's container.
@@ -680,7 +680,7 @@ class UpdaterTest {
         // Pinned, by version and by digest: and the guide shows the same image.
         val image = Regex("""image: (ghcr\.io/nicholas-fedor/watchtower:\d+\.\d+\.\d+@sha256:[0-9a-f]{64})""").find(updater)?.groupValues?.get(1)
         assertNotNull("the updater is pinned by version and by digest", image)
-        val guide = repoFile("docs/guide/docker.md")?.readText()
+        val guide = repoFile("docs/guide/docker.md")?.readText()?.replace("\r\n", "\n")
         if (guide != null) assertTrue("the guide does not show the kit's updater image", guide.contains(image!!))
         // No secret in any file of the kit.
         val kit = File(repoFile("packaging/autoupdate/docker-compose.yml")!!.parentFile.path)
@@ -692,8 +692,8 @@ class UpdaterTest {
     }
 
     @Test fun theGuideShowsTheSameUpdaterAsTheKitAndKeepsTheSocketAwayFromTrackhop() {
-        val compose = repoFile("packaging/autoupdate/docker-compose.yml")?.readText() ?: return
-        val guide = repoFile("docs/guide/docker.md")?.readText() ?: return
+        val compose = repoFile("packaging/autoupdate/docker-compose.yml")?.readText()?.replace("\r\n", "\n") ?: return
+        val guide = repoFile("docs/guide/docker.md")?.readText()?.replace("\r\n", "\n") ?: return
         assertTrue("the guide has no Update section", guide.contains("\n## Update\n"))
         for (anchor in listOf("### Update by hand", "### Update automatically", "### Update with one click", "### If your system updates apps itself", "### Stay on a version")) {
             assertTrue("the guide lacks $anchor", guide.contains("\n$anchor\n"))
@@ -735,7 +735,7 @@ class UpdaterTest {
     }
 
     @Test fun theGuideNamesTheTextsTheServerSays() {
-        val guide = repoFile("docs/guide/docker.md")?.readText() ?: return
+        val guide = repoFile("docs/guide/docker.md")?.readText()?.replace("\r\n", "\n") ?: return
         val one = guide.substringAfter("\n### Update with one click\n").substringBefore("\n### If your system updates apps itself\n")
         // The page, the card and the guide agree on the names of what is pressed and where.
         assertTrue(one.contains(UpdaterTexts.UPDATE_NOW) && one.contains(UpdaterTexts.SUMMARY_NEW))

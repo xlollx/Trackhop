@@ -841,7 +841,7 @@ class LidarrWebTest {
         val open = call("GET", "openapi.json", auth = false).text
         assertTrue(open.contains("Preview: send to Lidarr") && open.contains("Preview: test the connection to Lidarr"))
         // The guides (found when the tests run from the repository, as ApiCallsTest does for the API guide).
-        fun guide(name: String) = listOf(File("../docs/guide/$name"), File("docs/guide/$name")).firstOrNull { it.isFile }?.readText()
+        fun guide(name: String) = listOf(File("../docs/guide/$name"), File("docs/guide/$name")).firstOrNull { it.isFile }?.readText()?.replace("\r\n", "\n")
         guide("docker.md")?.let { docker ->
             assertTrue(docker.contains("**Send to Lidarr (preview).** This is new: please check the result in Lidarr and"))
             for (p in listOf("send", "test")) assertTrue(p, docker.lines().first { it.startsWith("| `POST /api/v1/wanted/lidarr/$p`") }.contains("| Preview: "))
