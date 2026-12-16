@@ -1,3 +1,8 @@
+---
+title: Amazon Music capture
+description: 'For maintainers: what to do when Amazon changes its web player again. The signs, capturing the player''s calls in the app, and updating the Amazon Music connector.'
+bridge: false
+---
 # Amazon Music capture
 
 Amazon has no open API for independent apps (its Web API is a closed beta for approved partners;

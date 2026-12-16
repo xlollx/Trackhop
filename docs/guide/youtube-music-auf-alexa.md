@@ -1,6 +1,6 @@
 ---
 bridge: false
-title: YouTube Music auf Echo-Geräten: so hörst du es mit Alexa
+title: 'YouTube Music auf Echo-Geräten: so hörst du es mit Alexa'
 description: 'Alexa spielt YouTube Music nicht ab. Der einfache Weg: dieselbe Playlist bei Spotify, Amazon Music, Apple Music oder Deezer, mit Trackhop. Oder Bluetooth vom Handy. Was funktioniert und was du meiden solltest.'
 lang: de
 i18n: alexa

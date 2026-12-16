@@ -137,6 +137,96 @@ tool-button:
   vi: /vi/button
   uk: /uk/button
   th: /th/button
+tool-reorder:
+  en: /reorder
+  it: /it/reorder
+  es: /es/reorder
+  pt-BR: /pt/reorder
+  fr: /fr/reorder
+  de: /de/reorder
+  pl: /pl/reorder
+  ru: /ru/reorder
+  tr: /tr/reorder
+  ja: /ja/reorder
+  ko: /ko/reorder
+  zh: /zh/reorder
+  id: /id/reorder
+  hi: /hi/reorder
+  vi: /vi/reorder
+  uk: /uk/reorder
+  th: /th/reorder
+tool-text-to-playlist:
+  en: /text-to-playlist
+  it: /it/text-to-playlist
+  es: /es/text-to-playlist
+  pt-BR: /pt/text-to-playlist
+  fr: /fr/text-to-playlist
+  de: /de/text-to-playlist
+  pl: /pl/text-to-playlist
+  ru: /ru/text-to-playlist
+  tr: /tr/text-to-playlist
+  ja: /ja/text-to-playlist
+  ko: /ko/text-to-playlist
+  zh: /zh/text-to-playlist
+  id: /id/text-to-playlist
+  hi: /hi/text-to-playlist
+  vi: /vi/text-to-playlist
+  uk: /uk/text-to-playlist
+  th: /th/text-to-playlist
+tool-lidarr-list:
+  en: /lidarr-list
+  it: /it/lidarr-list
+  es: /es/lidarr-list
+  pt-BR: /pt/lidarr-list
+  fr: /fr/lidarr-list
+  de: /de/lidarr-list
+  pl: /pl/lidarr-list
+  ru: /ru/lidarr-list
+  tr: /tr/lidarr-list
+  ja: /ja/lidarr-list
+  ko: /ko/lidarr-list
+  zh: /zh/lidarr-list
+  id: /id/lidarr-list
+  hi: /hi/lidarr-list
+  vi: /vi/lidarr-list
+  uk: /uk/lidarr-list
+  th: /th/lidarr-list
+tool-merge:
+  en: /merge
+  it: /it/merge
+  es: /es/merge
+  pt-BR: /pt/merge
+  fr: /fr/merge
+  de: /de/merge
+  pl: /pl/merge
+  ru: /ru/merge
+  tr: /tr/merge
+  ja: /ja/merge
+  ko: /ko/merge
+  zh: /zh/merge
+  id: /id/merge
+  hi: /hi/merge
+  vi: /vi/merge
+  uk: /uk/merge
+  th: /th/merge
+tool-stats:
+  en: /stats
+  it: /it/stats
+  es: /es/stats
+  pt-BR: /pt/stats
+  fr: /fr/stats
+  de: /de/stats
+  pl: /pl/stats
+  ru: /ru/stats
+  tr: /tr/stats
+  ja: /ja/stats
+  ko: /ko/stats
+  zh: /zh/stats
+  id: /id/stats
+  hi: /hi/stats
+  vi: /vi/stats
+  uk: /uk/stats
+  th: /th/stats
 services:
   en: /services
   it: /it/services
@@ -318,3 +408,39 @@ jiosaavn:
 gaana:
   en: /guide/gaana
   hi: /guide/gaana-hindi
+sort-alpha:
+  en: /guide/sort-playlist-alphabetically
+  it: /guide/ordinare-playlist-alfabetico
+  es: /guide/ordenar-playlist-alfabeticamente
+  pt-BR: /guide/ordenar-playlist-ordem-alfabetica
+  fr: /guide/trier-playlist-ordre-alphabetique
+  de: /guide/playlist-alphabetisch-sortieren
+  pl: /guide/sortowanie-playlisty-alfabetycznie
+  ru: /guide/sortirovka-pleylista-po-alfavitu
+  tr: /guide/calma-listesi-alfabetik-siralama
+  ja: /guide/sort-playlist-alphabetically-ja
+  ko: /guide/sort-playlist-alphabetically-ko
+  zh: /guide/sort-playlist-alphabetically-zh
+  id: /guide/urutkan-playlist-abjad
+  hi: /guide/sort-playlist-alphabetically-hi
+  vi: /guide/sap-xep-playlist-theo-abc
+  uk: /guide/sortuvannia-pleilysta-za-abetkoiu
+  th: /guide/sort-playlist-alphabetically-th
+text-list:
+  en: /guide/text-list-to-playlist
+  it: /guide/da-testo-a-playlist
+  es: /guide/lista-de-texto-a-playlist
+  pt-BR: /guide/lista-de-texto-para-playlist
+  fr: /guide/liste-texte-en-playlist
+  de: /guide/textliste-zu-playlist
+  pl: /guide/lista-tekstowa-na-playliste
+  ru: /guide/spisok-tekstom-v-pleylist
+  tr: /guide/metin-listesinden-calma-listesi
+  ja: /guide/text-list-to-playlist-ja
+  ko: /guide/text-list-to-playlist-ko
+  zh: /guide/text-list-to-playlist-zh
+  id: /guide/daftar-teks-jadi-playlist
+  hi: /guide/text-list-to-playlist-hi
+  vi: /guide/danh-sach-van-ban-thanh-playlist
+  uk: /guide/spysok-tekstom-u-pleilyst
+  th: /guide/text-list-to-playlist-th

@@ -1,4 +1,4 @@
-/* The tools that run in the browser (/wrapped, /convert, /link). Built on the tokens of site.css. */
+/* The tools that run in the browser (/wrapped, /convert, /link, /compare, /duplicates, /button, /reorder, /text-to-playlist, /lidarr-list, /merge, /stats). Built on the tokens of site.css. */
 :root { --ok: #17713f; --okbg: #e3f5ea; --bad: #a3261d; --badbg: #fde8e6; --chart: #a3263f; --chart-dim: #c98a95; --track: #dde0e4; --note: #5c3d00; --notebg: #fff0cc; --noteline: #ecd08a; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --ok: #8fd6a4; --okbg: #1f3a29; --bad: #ffb4ab; --badbg: #44201c; --chart: #e8788b; --chart-dim: #8f4b58; --track: #2d3036; --note: #ffdf9e; --notebg: #3a2c0e; --noteline: #6b5320; }
@@ -475,3 +475,76 @@ main.tool-wide { max-width: 1072px; }
 .btn-preview { padding: 18px; border-radius: 12px; background: var(--surface-2); }
 .btn-code { font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; width: 100%; box-sizing: border-box; resize: vertical; }
 .btn-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* ---- /reorder, /merge, /text-to-playlist, /lidarr-list: playlist files in and out. (/stats borrows the wr- parts of /wrapped.) */
+.tool .ro-file { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
+.ro-file b { overflow-wrap: anywhere; }
+.ro-orders { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 8px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.ro-orders legend { grid-column: 1 / -1; padding: 0; margin-bottom: 2px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.ro-order { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); font-size: 15px; font-weight: 600; cursor: pointer; min-width: 0; }
+.ro-order input { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+.ro-order:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.ro-order:has(input:disabled) { opacity: .5; cursor: default; }
+.ro-order:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tool .ro-note, .tool .ro-first, .tool .ld-plan, .tool .ld-summary, .tool .ld-picked, .tool .ld-sends, .tool .mg-summary, .tool .tx-summary, .tool .tx-skipped { margin: 0; }
+.tool .ro-note:empty, .tool .ro-first:empty, .tool .tx-skipped:empty { display: none; }
+.ro-list { max-height: 420px; }
+.ro-list .t small { color: var(--ink-3); }
+.ro-list .n { margin-left: 8px; color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tool .ld-plan, .tool .ld-summary, .tool .mg-summary, .tool .tx-summary { font-weight: 600; }
+.tx-name { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600; }
+.tx-name input, .tx-text, .tx-row input { font: inherit; font-size: 15px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); min-width: 0; }
+.tx-name input { max-width: 420px; font-weight: 400; }
+
+/* /merge: the files, in the order they are joined, and what was left out. */
+.tool .mg-files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.mg-file { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); min-width: 0; }
+.mg-file:first-child { border-top: 0; }
+.mg-file .n { flex: none; width: 22px; color: var(--ink-3); font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; }
+.mg-file .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mg-file small, .mg-dropped small { color: var(--ink-3); }
+.mg-btns { display: flex; flex: none; gap: 2px; }
+.mg-btn { display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer; }
+.mg-btn:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
+.mg-btn:disabled { opacity: .35; cursor: default; }
+.mg-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mg-dropped summary { cursor: pointer; width: fit-content; font-weight: 600; color: var(--link); border-radius: 6px; }
+.tool .mg-dropped-list { margin: 8px 0 0; padding-left: 28px; max-height: 360px; overflow: auto; font-size: 15px; }
+.mg-dropped-list li { padding: 3px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+
+/* /text-to-playlist: the box, and one row for each line that was read. */
+.tx-input { gap: 12px; }
+.tx-label { font-size: 17px; font-weight: 700; }
+.tx-text { width: 100%; box-sizing: border-box; min-height: 190px; padding: 12px; resize: vertical; font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.tx-order { display: flex; flex-wrap: wrap; gap: 6px 18px; border: 0; margin: 0; padding: 0; }
+.tx-order legend { padding: 0; margin-bottom: 4px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.tx-radio { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; cursor: pointer; }
+.tx-radio input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+.tx-rows { display: flex; flex-direction: column; max-height: 560px; overflow: auto; }
+.tx-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) minmax(0, 1.3fr) 112px 34px; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); }
+.tx-row:first-child { border-top: 0; }
+.tx-row .n { color: var(--ink-3); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+.tx-row input { width: 100%; box-sizing: border-box; padding: 7px 10px; }
+.tx-status { padding: 3px 9px; border-radius: 8px; font-size: 12.5px; font-weight: 700; text-align: center; white-space: nowrap; background: var(--surface-2); color: var(--ink-2); }
+.tx-status.ok { background: var(--okbg); color: var(--ok); }
+.tx-status.guess { background: var(--notebg); color: var(--note); }
+.tx-status.fix { background: var(--badbg); color: var(--bad); }
+@media (max-width: 640px) {
+  .tx-row { grid-template-columns: 30px minmax(0, 1fr) 34px; }
+  .tx-row .tx-artist, .tx-row .tx-title, .tx-row .tx-status { grid-column: 2; }
+  .tx-row .tx-status { justify-self: start; }
+  .tx-row .mg-btn { grid-column: 3; grid-row: 1; }
+}
+
+/* /lidarr-list: what is asked, what was found, and what was left out. */
+.tool .ld-list, .tool .ld-rest ul { list-style: none; margin: 0; padding: 0; }
+.tool .ld-list { max-height: 420px; overflow: auto; }
+.ld-list li:first-child .tool-chk { border-top: 0; }
+.ld-list a, .ld-rest a { color: var(--link); }
+.ld-rest summary { cursor: pointer; width: fit-content; font-weight: 600; color: var(--link); border-radius: 6px; }
+.ld-rest li { padding: 3px 0; overflow-wrap: anywhere; }
+.tool .ld-albums { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.tool .ld-albums p { margin: 0; }
+
+/* /stats: the big figure is a time, not a count, so it is smaller than the minutes of /wrapped. */
+.st .wr-big.long { font-size: clamp(36px, 6.4vw, 72px); line-height: 1.15; }
