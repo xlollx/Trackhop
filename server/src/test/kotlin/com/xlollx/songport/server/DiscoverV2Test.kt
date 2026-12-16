@@ -353,10 +353,11 @@ class DiscoverV2Test {
             assertEquals(text, 0, code)
             assertFalse(text, text.contains("Lifetime stats"))
         }
-        for (tool in listOf("make_hopback", "make_wrapped")) {
-            val (ok, text) = mcp(tool, buildJsonObject { put("source", "spotify_bridge") })
-            assertTrue("$tool: $text", ok)
-        }
+        val (ok, text) = mcp("make_hopback", buildJsonObject { put("source", "spotify_bridge") })
+        assertTrue(text, ok)
+        // The old tool name, answered though not listed.
+        val answer = Mcp.handleAny("""{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"make_wrapped","arguments":{"source":"spotify"}}}""", "test") { Cli.Client(base, token) }.toString()
+        assertTrue(answer, answer.contains("From Spotify") && !answer.contains("Unknown tool"))
     }
 
     /** Both Spotify sign-ins connected: one Spotify is offered, the official one standing for both (as the app). */
