@@ -10,7 +10,7 @@ name: trackhop-monitoring
 
 services:
   trackhop:
-    image: ghcr.io/xlollx/trackhop:2.3.12
+    image: ghcr.io/xlollx/trackhop:2.4.0
     container_name: trackhop
     restart: unless-stopped
     ports:
