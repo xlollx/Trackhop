@@ -74,11 +74,9 @@ THE ICON · Michel Henke · Pisqui❤️ · BjörnH. · Bougtib · Anonymous Mix
 <br><a href="https://ko-fi.com/xlollx"><img src="docs/assets/badges/kofi.svg" height="28" alt="Support me on Ko-fi"></a>
 <br><sub>Want your name here? <a href="https://ko-fi.com/xlollx">Ko-fi</a> (card or PayPal) or <a href="https://github.com/sponsors/xlollx">GitHub Sponsors</a>.</sub></p>
 
-<p align="center"><img src="docs/store/demo.gif" width="200" alt="A tour of Trackhop: syncs, Which service?, a new sync, a playlist on several services, Why wasn't it matched?, exporting the songs not found, the notification bell, the Discover tab, radio and Shazam as accounts, the welcome screen"></p>
+<p align="center"><img src="docs/assets/readme/demo.gif" width="720" alt="Trackhop in 36 seconds, on a spinning record: your playlists on every service, setting up a sync, picking a service, finding the exact version of a song, reviewing the doubtful matches, and the apps for phone, Desktop and Docker"></p>
 
-<p align="center"><img src="docs/store/screenshots.png" width="100%" alt="Syncs with their numbers, Which service?, a playlist on several services, Why wasn't it matched?, the notification bell, the Discover tab"></p>
-
-<p align="center"><sub>More pictures: <a href="#gallery">Gallery</a>.</sub></p>
+<p align="center"><i>Playlists kept identical on every service, in 36 seconds. Full quality: <a href="docs/assets/readme/demo.mp4">demo.mp4</a>.</i></p>
 
 Trackhop keeps playlists identical across Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL,
 Deezer, SoundCloud, LiveOne, Subsonic/Navidrome, Koel, Funkwhale, Jellyfin, Emby, Plex, Lyrion Music Server and Mopidy, with Last.fm, ListenBrainz and public NetEase
@@ -88,6 +86,44 @@ setlists, records and merch. New in 2.1: several playlists shared behind one inv
 several syncs edited at once, and big libraries read a piece at a time. New in 2.2: a "Which service?" chooser, matching that copes with guests, remixes and editions, and Desktop and Docker that do almost everything the app does. Everything runs
 on the phone: there is no Trackhop server, and access tokens never leave the device. Free, no ads in
 any build: development lives on voluntary donations. Listed in the [Navidrome app catalog](https://www.navidrome.org/apps/).
+
+## Works with
+
+<p align="center"><a href="https://trackhop.org/services"><img src="docs/assets/readme/services.webp" width="100%" alt="Logos of every service and app Trackhop connects to: streaming, your own server, scrobbling and stats, files and more"></a></p>
+<p align="center">Every service and app Trackhop connects to. <sub>Rebuild the picture with <code>node docs/assets/readme/services-src/build.mjs</code>.</sub></p>
+
+## Screenshots
+
+### Phone
+
+| **Syncs** | **Which service?** | **New sync** |
+|:-:|:-:|:-:|
+| <img src="docs/assets/readme/phone-syncs.webp" alt="Trackhop Syncs screen listing playlists with matched and not found counts"> | <img src="docs/assets/readme/phone-which-service.webp" alt="Service picker listing accounts, streaming services and your own server"> | <img src="docs/assets/readme/phone-new-sync.webp" alt="New sync form with a source playlist and a target on another service"> |
+| Every playlist with its numbers. | Pick a service, with or without keys. | One playlist on several services. |
+
+| **Why wasn't it matched?** | **Notifications** | **Export the songs not found** |
+|:-:|:-:|:-:|
+| <img src="docs/assets/readme/phone-review.webp" alt="Review screen with a not found song and the score for title, artist, length, version and album"> | <img src="docs/assets/readme/phone-notifications.webp" alt="Notification list with the results of recent syncs"> | <img src="docs/assets/readme/phone-export.webp" alt="Tools screen with the export sheet for songs not found"> |
+| The reasons behind each doubtful match. | What each run added, removed or could not find. | Take the missing songs as CSV or text. |
+
+### Desktop and Docker
+
+| **Syncs** | **Review** |
+|:-:|:-:|
+| <img src="docs/assets/readme/desktop-syncs.webp" alt="Desktop Syncs page with a stats card and the list of syncs"> | <img src="docs/assets/readme/desktop-review.webp" alt="Desktop review page with songs not found and matches to check"> |
+| The same list on your computer or server. | Check the songs not found and the doubtful matches. |
+
+| **Radio sync** | **Your numbers** |
+|:-:|:-:|
+| <img src="docs/assets/readme/desktop-radio.webp" alt="Desktop page of a radio sync with days and hours"> | <img src="docs/assets/readme/desktop-stats.webp" alt="Desktop page with tracks moved, time saved and most added artists"> |
+| Keep a station's songs in a playlist, at set hours. | Your listening at a glance. |
+
+| **Services** | **Tools** |
+|:-:|:-:|
+| <img src="docs/assets/readme/desktop-services.webp" alt="Desktop list of connected services"> | <img src="docs/assets/readme/desktop-tools.webp" alt="Desktop Tools page with export, file playlists and missing songs"> |
+| Every service you can connect. | Move, export and clean up playlists. |
+
+More pictures: [Gallery](#gallery).
 
 ### Music services at a glance
 
@@ -124,10 +160,12 @@ F-Droid builds, Desktop and Docker (and, for the store apps on Google Play and A
 | **Plex** | ✓ | ✓ | ✓ | Your server's address and token | All builds |
 | **Lyrion Music Server** (Logitech Media Server, preview) | ✓ | ✓ | ✓ | Your server's address (user and password if protected) | All builds |
 | **Mopidy** (preview) | ✓ | ✓ | ✓ | Your server's address | All builds |
+| [**Kodi**](https://trackhop.org/guide/kodi) (preview) | ✓ | ✓ | ✓ | Your Kodi's address (user and password if you set them); playlists are written as .m3u files to a folder you share | All builds |
 | **Last.fm** | ✓ | ✓ (loved tracks) | ✓ (loved tracks) | Your username (loved tracks, scrobbles, top tracks); your password too to love tracks | All builds |
 | [**Libre.fm**](https://trackhop.org/guide/libre-fm) (preview) | ✓ | ✓ (loved tracks) | ✓ (loved tracks) | Your username (loved tracks, scrobbles); your password too to love tracks. No key needed | All builds |
 | [**Maloja**](https://trackhop.org/guide/maloja) (preview) | ✓ | — | — | Your server's address (and a second one for away from home); an API key is optional | All builds |
 | **ListenBrainz** | ✓ | ✓ | — | Your username (playlists, loved tracks); with your user token, it writes them too | All builds |
+| **1001 Albums Generator** (preview) | ✓ | — | — | Your project name, no account or key; the albums it has given you so far, read only | All builds |
 | **SoundCloud** | ✓ | ✓ | ✓ | Quick sign-in with your SoundCloud account: your sets and likes (preview) | GitHub, F-Droid · plugin |
 | | ✓ | — | — | Paste a public set or likes link, no account | GitHub, F-Droid, Desktop, Docker |
 | **NetEase Cloud Music, QQ Music** | ✓ | — | — | Paste a public playlist link | GitHub, F-Droid, Desktop, Docker · plugin |
@@ -302,6 +340,7 @@ reports are what make it better: if something does not work as it should, say so
 ---
 
 ## Contents
+- [Screenshots](#screenshots)
 - [Music services at a glance](#music-services-at-a-glance)
 - [They talk about Trackhop](#they-talk-about-trackhop)
 - [What people say](#what-people-say)
@@ -340,7 +379,7 @@ reports are what make it better: if something does not work as it should, say so
 | | Scheduled: hourly, every 6 hours, daily, weekly | WorkManager, survives reboots; "Wi-Fi only" option. |
 | | Additions only (default) or mirror removals | Removals are skipped when the source comes back empty. |
 | | Keep every track (archive) | For playlists that change by themselves (Discover Weekly, Release Radar, daylist, charts): nothing is ever removed from the target, new tracks are added at the end. The editor offers "Copy the latest version (replace)" or "Keep every track (archive)" right under such a source. Also on Desktop and Docker (web page, API, command line). |
-| | Ideas for one service | With a single service connected, ready-made syncs and tools a tap away: the weekly playlist kept whole, backup, liked songs as a shareable playlist, the country's chart, duplicates, Wrapped. Syncs between two playlists of the same account need no search. |
+| | Ideas for one service | With a single service connected, ready-made syncs and tools a tap away: the weekly playlist kept whole, backup, liked songs as a shareable playlist, the country's chart, duplicates, Hopback. Syncs between two playlists of the same account need no search. |
 | | Bidirectional | One switch creates the reverse twin sync; with "Removals too" a track removed on one side is removed on the other as well (from the run after the next, large removals held for confirmation). The two share timing, colour, label, tags and star, and are deleted together. [Guide](https://trackhop.org/guide/two-way-sync). |
 | | Favourites, colour labels and tags | Star a sync (starred ones stay on top unless "Favourites always on top" is off), name a colour as a label, add key/value tags such as `genre = metal`; search and filter by them. On Desktop and Docker a group runs by tag, label or star from the page, the API, the command line or MCP. [Guide](https://trackhop.org/guide/organise-syncs). |
 | | One sync, one device | A set-up restored on another phone keeps its scheduled syncs off there until turned on. |
@@ -383,7 +422,7 @@ reports are what make it better: if something does not work as it should, say so
 | Notifications | Notification channels | A message on Telegram, ntfy, Gotify, Discord, Slack, Matrix, Pushover or Apprise when a sync changes something or fails, has tracks to review or removals to confirm; events per channel, Send test, keys encrypted and never exported. [Guide](https://trackhop.org/guide/notification-channels). |
 | Diagnostics | "Share technical details" in the log | Version, device, services, last runs, error log; no tokens. |
 | | "Test the connection" per account | Account, playlist list and one search, with the service's answer on failure. |
-| Appearance | Theme and Material You | Settings › Appearance: system, light or dark; "Dynamic colours" takes the phone's wallpaper palette (Android 12+) instead of the brand's, off by default. |
+| Appearance | Theme, style and Material You | Settings › Appearance: system, light or dark; the style, Vinyl by default (or Classic, Satin aluminium, Walnut); "Accents from your wallpaper" puts the phone's wallpaper colours on buttons, selections and links (Android 12+), off by default. |
 | | Card size, minimal view, tablets | Large, Medium or Small cards, how a card wears its colour, a minimal view of tiles in a grid (drag to reorder); on a tablet or a phone on its side the tabs move to a rail and the cards sit in columns. |
 | Help | How to, with search | Short guides built into the app (offline, 12 languages), with a search at the top that filters them by title and text, case and accents aside. |
 | Security | Connections log | Settings › Developer options lists every host the app has contacted and how often, so "no Trackhop server" is something to check, not to believe. |
@@ -458,7 +497,7 @@ Switched on in Trackhop 2.0, in the app and in Desktop and Docker 2.0.0.
 | | Records & merch | CDs, vinyl and cassettes from Discogs (a personal token adds copies for sale and the lowest price), official sites and shops, shop searches; links only. [Guide](https://trackhop.org/guide/records). |
 | | Followed artists | Tap the bell next to an artist and hear once a day about their new releases, concerts near you, merch and records. [Guide](https://trackhop.org/guide/artist-alerts). |
 | | Pictures | Pictures from Ticketmaster and Discogs in Concerts and Records & merch, that can be turned off or kept to Wi‑Fi. |
-| | Wrapped from what you really play | Last.fm, ListenBrainz, your own server's play counts, Spotify, Deezer, TIDAL, YouTube Music and Apple Music's recent plays, for the month, the half year or the year. Without one, the Wrapped reads your playlists as before. |
+| | Hopback from what you really play | Last.fm, ListenBrainz, your own server's play counts, Spotify, Deezer, TIDAL, YouTube Music and Apple Music's recent plays, for the month, the half year or the year. Without one, Hopback reads your playlists as before. |
 | | Playlist poster | The songs you play most first, and the drawn cover put on your own playlist where the service takes covers. |
 | Tools | Synced lyrics | The songs on your Navidrome, Jellyfin, Emby, Plex or Lyrion server without lyrics, looked up on LRCLIB; on Jellyfin they are added after you see what was found. Lyrics already there are never changed. |
 | Backup | Encrypted full backup | Backup & restore can include the sign-ins, client secrets, web sign-ins and scheduled syncs in the `.trackhop` file, locked with a password of yours (AES-256-GCM); restoring asks whether this device replaces the other one. The same file moves between the app, Desktop and Docker. |
@@ -466,7 +505,7 @@ Switched on in Trackhop 2.0, in the app and in Desktop and Docker 2.0.0.
 
 ## Gallery
 
-<p align="center"><img src="docs/assets/gallery/01.jpg" width="150" alt="Trackhop: keep your playlists identical across music services"> <img src="docs/assets/gallery/02.jpg" width="150" alt="Your playlists, in sync everywhere"> <img src="docs/assets/gallery/03.jpg" width="150" alt="See every change before it happens"> <img src="docs/assets/gallery/04.jpg" width="150" alt="Nothing goes missing quietly: the review"> <img src="docs/assets/gallery/05.jpg" width="150" alt="Discover, from your own music"> <img src="docs/assets/gallery/06.jpg" width="150" alt="Your Wrapped, whenever you want"> <img src="docs/assets/gallery/07.jpg" width="150" alt="Concerts of your artists"> <img src="docs/assets/gallery/08.jpg" width="150" alt="Vinyl, CDs and merch"> <img src="docs/assets/gallery/09.jpg" width="150" alt="Follow your favourite artists"> <img src="docs/assets/gallery/10.jpg" width="150" alt="How compatible are we?"> <img src="docs/assets/gallery/11.jpg" width="150" alt="Make it yours: five looks, card sizes, colours, labels and favourites"> <img src="docs/assets/gallery/12.jpg" width="150" alt="Get Trackhop"> <img src="docs/assets/gallery/13.jpg" width="150" alt="Desktop and Docker: the web page"> <img src="docs/assets/gallery/14.jpg" width="150" alt="Desktop and Docker: the trackhop command"> <img src="docs/assets/gallery/15.jpg" width="150" alt="Desktop and Docker: the HTTP API"> <img src="docs/assets/gallery/16.jpg" width="150" alt="Desktop and Docker: MCP for AI assistants"> <img src="docs/assets/gallery/17.jpg" width="150" alt="Desktop and Docker: webhooks"> <img src="docs/assets/gallery/18.jpg" width="150" alt="Desktop and Docker: what your server is missing"></p>
+<p align="center"><img src="docs/assets/gallery/01.jpg" width="150" alt="Trackhop: keep your playlists identical across music services"> <img src="docs/assets/gallery/02.jpg" width="150" alt="Your playlists, in sync everywhere"> <img src="docs/assets/gallery/03.jpg" width="150" alt="See every change before it happens"> <img src="docs/assets/gallery/04.jpg" width="150" alt="Nothing goes missing quietly: the review"> <img src="docs/assets/gallery/05.jpg" width="150" alt="Discover, from your own music"> <img src="docs/assets/gallery/06.jpg" width="150" alt="Hopback, whenever you want"> <img src="docs/assets/gallery/07.jpg" width="150" alt="Concerts of your artists"> <img src="docs/assets/gallery/08.jpg" width="150" alt="Vinyl, CDs and merch"> <img src="docs/assets/gallery/09.jpg" width="150" alt="Follow your favourite artists"> <img src="docs/assets/gallery/10.jpg" width="150" alt="How compatible are we?"> <img src="docs/assets/gallery/11.jpg" width="150" alt="Make it yours: five looks, card sizes, colours, labels and favourites"> <img src="docs/assets/gallery/12.jpg" width="150" alt="Get Trackhop"> <img src="docs/assets/gallery/13.jpg" width="150" alt="Desktop and Docker: the web page"> <img src="docs/assets/gallery/14.jpg" width="150" alt="Desktop and Docker: the trackhop command"> <img src="docs/assets/gallery/15.jpg" width="150" alt="Desktop and Docker: the HTTP API"> <img src="docs/assets/gallery/16.jpg" width="150" alt="Desktop and Docker: MCP for AI assistants"> <img src="docs/assets/gallery/17.jpg" width="150" alt="Desktop and Docker: webhooks"> <img src="docs/assets/gallery/18.jpg" width="150" alt="Desktop and Docker: what your server is missing"></p>
 
 ## Supported services and their limits
 
@@ -496,6 +535,8 @@ The technical side of each connector (for a quick overview, see [Music services 
 | Plex | complete | server URL and X-Plex-Token | nothing | Music playlists only. A new playlist is created empty on the server's library, then filled (checked on Plex 1.43). |
 | Lyrion Music Server | preview | server URL; user and password only with password protection (HTTP Basic) | nothing | The documented CLI commands as JSON-RPC on `/jsonrpc.js`: `playlists`, `playlists tracks`, `titles search:`, `playlists new/edit/rename/delete`. Tracks are added by url and removed by position; a playlist keeps a track once and names are unique (a taken name is refused, never overwritten). No favourites, no ISRC. Not yet tried on a real server. |
 | Mopidy | preview | server URL (Mopidy has no sign-in) | nothing | The documented core API as JSON-RPC on `/mopidy/rpc`: `core.playlists.as_list/lookup/create/save/delete`, `core.library.lookup/search`. A playlist is read, changed and saved whole; no rename (the uri would change); a taken name is refused, since the M3U backend would replace the file. No favourites, no ISRC. Not yet tried on a real server. |
+| Kodi | preview | server URL; user and password only if set in Kodi (HTTP Basic) | nothing | The documented JSON-RPC on `/jsonrpc`: `Files.GetDirectory` on `special://musicplaylists/` (saved .m3u/.pls/.xsp playlists, read), `AudioLibrary.GetSongs` (search; liked = `userrating` 8 or more of 10) and `AudioLibrary.SetSongDetails` (`userrating` 10 / 0). Kodi has no call that writes a playlist file: a playlist made here is an .m3u of the songs' paths written to the folder chosen on the account page (Kodi's `userdata/playlists/music`, shared with the device); a playlist Kodi already had is never rewritten. |
+| 1001 Albums Generator | preview, read-only | project name (or its page link) | nothing | The project's public JSON, `GET /api/v1/projects/<name>`: the `history` albums, oldest first, as the one source "Albums so far" (album entries, like saved albums). Nothing is written. |
 | Last.fm | read; loves with a session | username (+ password once, for a session) | `LASTFM_API_KEY` + `LASTFM_SHARED_SECRET`, or a key and secret entered by the user | Loved tracks, recent scrobbles and the month's most played as sources; Loved tracks as a target (track.love / track.unlove) once signed in with the password, which is used once for `auth.getMobileSession` and not kept. |
 | ListenBrainz | read-only, preview | username | nothing | Playlists and loved tracks, source only. |
 | Libre.fm | read; loves with a session, preview | username (+ password once, for a session) | nothing: GNU FM takes any 32 character API key, a placeholder is sent | The Audioscrobbler 2.0 API of GNU FM at `libre.fm/2.0/`, through the Last.fm code (`AudioscrobblerProvider`): `user.getlovedtracks`, `user.getrecenttracks`, `track.love/unlove`; the session by `auth.getMobileSession` with the `authToken` (md5 of the user and the md5 of the password), never the password. |
@@ -624,8 +665,10 @@ full backup as `"event": "backup.finished"`. With a secret, the `X-Trackhop-Sign
 that the call came from your Trackhop. Example: a Home Assistant *Webhook* trigger that sends a
 notification when tracks were not found, and a `rest_command` that starts every sync.
 
-**Grafana.** Point Prometheus at `/api/v1/metrics` with the token as `bearer_token` to chart what
-every sync adds and misses, and alert when one fails.
+**Grafana.** [`packaging/grafana`](packaging/grafana) has a ready dashboard and a Compose file that
+starts Trackhop with Prometheus and Grafana. With a Prometheus of your own, scrape `/api/v1/metrics` with the
+token in a file (`authorization: credentials_file`) to chart what every sync adds and misses, and alert
+when one fails.
 
 Details and more examples: [Docker guide › API](https://trackhop.org/guide/docker#api).
 
@@ -682,6 +725,7 @@ Trackhop/
 │   ├── privacy-policy.md          # privacy policy (EN + IT) to publish and link in the Play listing
 │   ├── play-store-listing.md      # store texts, Data safety answers, release checklist
 │   ├── deezer-redirect.html       # https page → songport://callback
+│   ├── .well-known/               # assetlinks.json: the App Links proof (trackhop.org/join opens in the app)
 │   ├── google-shared-client.md    # shipping a shared Google client: verification and quota
 │   ├── guide/                     # the guide on the site (getting started, troubleshooting, Docker…)
 │   └── store/                     # 512×512 icon and 1024×500 feature graphic (en/it)

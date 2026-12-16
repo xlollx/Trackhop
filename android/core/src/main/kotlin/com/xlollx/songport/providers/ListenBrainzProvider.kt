@@ -74,7 +74,7 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
         val user = Http.enc(creds(ctx).userName)
         val (tracks, totalTracks) = Listening.listenBrainzTracks(api(ctx, "/1/stats/user/$user/recordings?range=$range&count=${Listening.TOP}"))
         val (artists, totalArtists) = Listening.listenBrainzArtists(api(ctx, "/1/stats/user/$user/artists?range=$range&count=${Listening.TOP}"))
-        return Listening.Report(tracks, artists, totalTracks, totalArtists)
+        return Listening.Report(tracks, artists, totalTracks, totalArtists, countsExact = totalTracks > 0 && totalArtists > 0)
     }
 
     private fun token(ctx: Env): String? = creds(ctx).extra["token"]?.takeIf { it.isNotBlank() }

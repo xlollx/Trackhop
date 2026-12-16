@@ -100,6 +100,6 @@ same thing you would do by hand, once a week.
 - [Back up all your playlists automatically](backup-spotify-playlists)
 - [Remove duplicate songs from a playlist](remove-duplicates-spotify)
 - [Fix greyed-out songs](fix-greyed-out-songs)
-- [Your Wrapped, whenever you want](wrapped-anytime)
+- [Hopback, whenever you want](hopback)
 
 [Download Trackhop](/) · [Getting started](getting-started) · [All guide pages](./)

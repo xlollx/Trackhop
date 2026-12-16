@@ -103,6 +103,16 @@ class ToFixTest {
         assertFalse(shared.absent)
     }
 
+    @Test fun aSongTheTargetRefusedWhenAddedSaysSoWithItsAnswer() {
+        env.store.update { d ->
+            d.copy(jobs = listOf(night), reports = listOf(report(night, unmatched = listOf(low, sodium)).copy(rejected = mapOf("low" to "Item not found in library"))))
+        }
+        // Found and refused: to fix like a song not found (another version, or none), with the service's answer.
+        assertEquals("Item not found in library", item("low").rejected)
+        assertEquals(ToFix.Kind.NOT_FOUND, item("low").kind)
+        assertNull(item("sodium").rejected)
+    }
+
     @Test fun groupsBySyncAndByServiceHoldEveryRowOnce() {
         seed()
         val bySync = ToFix.bySync(items())

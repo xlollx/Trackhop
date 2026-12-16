@@ -9,7 +9,8 @@ import com.xlollx.songport.providers.MusicProvider
  * before is then an id the server answers "not found" for, or, Navidrome, takes into a playlist as
  * an entry that leads nowhere (the playlist counts it and shows nothing). A run checks the saved
  * matches it is about to add before adding them, a few ids, once a day per account; more only when
- * one of those is gone.
+ * one of those is gone. Every one of them when the server scanned its library since the sync last
+ * looked, and the ids of an addition the server refused ([lostAmong]).
  */
 internal object LostMatches {
     /** The saved ids asked about first. */
@@ -20,6 +21,8 @@ internal object LostMatches {
     const val CHECK_EVERY_MS = 24L * 3_600_000
     /** The most ids one run checks one by one after a sample found some gone (the rest are checked by later runs). */
     const val MAX_CHECKED = 2_000
+    /** Between two blocks of ids asked in [lostAmong]: a server asked one id at a time (Subsonic) is not hammered. */
+    const val PACE_MS = 200L
 
     /** What a check found: the ids gone, and whether the library looks imported anew. */
     data class Found(val lost: Set<String>, val reimported: Boolean, val checked: Int)
@@ -47,12 +50,27 @@ internal object LostMatches {
         return Found(lost, false, sample.size + rest.size)
     }
 
+    /**
+     * Of [ids], the ones [dst] no longer has, each one asked (the first [MAX_CHECKED], in blocks a
+     * moment apart): no sample, and all of them gone is never taken for a library imported anew.
+     * For the ids of an addition the server refused (one from before a rescan: Jellyfin answers
+     * 404), and for every saved match after a scan of its library. Null when the server cannot tell
+     * or the check failed: nothing is then known lost.
+     */
+    suspend fun lostAmong(env: Env, dst: MusicProvider, ids: Collection<String>): Set<String>? {
+        if (!dst.losesIds || ids.isEmpty()) return null
+        return ask(env, dst, ids.distinct().take(MAX_CHECKED), paced = true)
+    }
+
     /** [dst.lostIds][MusicProvider.lostIds], a failure only logged: a check never fails a run. */
-    private suspend fun ask(env: Env, dst: MusicProvider, ids: List<String>): Set<String>? {
+    private suspend fun ask(env: Env, dst: MusicProvider, ids: List<String>, paced: Boolean = false): Set<String>? {
         if (ids.isEmpty()) return emptySet()
         return try {
             val out = LinkedHashSet<String>()
-            for (chunk in ids.chunked(50)) out += dst.lostIds(env, chunk) ?: return null
+            for ((i, chunk) in ids.chunked(50).withIndex()) {
+                if (paced && i > 0) kotlinx.coroutines.delay(PACE_MS)
+                out += dst.lostIds(env, chunk) ?: return null
+            }
             out
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e

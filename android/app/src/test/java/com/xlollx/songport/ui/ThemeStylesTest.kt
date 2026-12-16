@@ -2,6 +2,7 @@ package com.xlollx.songport.ui
 
 import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -30,18 +31,26 @@ class ThemeStylesTest {
         }
     }
 
-    /** The default's status text no longer falls below AA (yellow was 3.77:1, teal 4.49:1). */
-    @Test fun theDefaultFixesItsStatusText() {
-        val look = ThemeLook(ThemeStyle.Default, dark = false, texture = true, fillCards = true)
+    /** Vinyl, the default, keeps its status text at AA on a filled card (yellow and teal were the hard ones). */
+    @Test fun theDefaultKeepsItsStatusText() {
+        val look = ThemeLook(ThemeStyle.Vinyl, dark = false, texture = true, fillCards = true)
         for (c in listOf(JobColor.YELLOW, JobColor.TEAL)) {
-            val t = jobTones(look, c.light, ThemeStyle.Default.lightTokens.card)
+            val t = jobTones(look, c.light, ThemeStyle.Vinyl.lightTokens.card)
             assertTrue(c.key, contrast(t.ink, t.fill) >= 4.5f)
         }
     }
 
-    @Test fun anUnknownKeyIsTheDefault() {
-        assertEquals(ThemeStyle.Default, ThemeStyle.of("no-such-style"))
-        assertEquals(ThemeStyle.Walnut, ThemeStyle.of("walnut"))
-        assertEquals(5, ThemeStyle.all.map { it.key }.toSet().size)
+    /** Vinyl is the default: first in the picker, and what the old default's key, an empty or an unknown one mean. */
+    @Test fun vinylIsTheDefault() {
+        assertSame(ThemeStyle.Vinyl, ThemeStyle.default)
+        assertSame(ThemeStyle.Vinyl, ThemeStyle.all.first())
+        for (old in listOf("default", "", null, "no-such-style", "Default")) assertSame("$old", ThemeStyle.Vinyl, ThemeStyle.of(old))
+        assertSame(ThemeStyle.Vinyl, ThemeStyle.of("vinyl"))
+        assertSame(ThemeStyle.Classic, ThemeStyle.of("classic"))
+        assertSame(ThemeStyle.Satin, ThemeStyle.of("satin"))
+        assertSame(ThemeStyle.Walnut, ThemeStyle.of("walnut"))
+        assertEquals(listOf("vinyl", "classic", "satin", "walnut"), ThemeStyle.all.map { it.key })
+        // The store's keys (core Looks) are the app's styles.
+        assertEquals(com.xlollx.songport.data.Looks.KEYS, ThemeStyle.all.map { it.key })
     }
 }

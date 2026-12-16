@@ -247,6 +247,14 @@ object Mcp {
                 Param("everywhere", "boolean", "The tracks not found by every sync, on any service, not only the user's own server.", required = false),
                 Param("on", "string", "Only the tracks missing on this target service (its id, e.g. spotify or tidal).", required = false),
             ), readOnly = true) { a -> Call("wanted", values = a.values("sync", "service", "since", "format") + listOfNotNull(a.opt("on")?.let { "missing-on" to it }), flags = setOfNotNull("albums".takeIf { a.flag("albums") }, "everywhere".takeIf { a.flag("everywhere") })) },
+        Tool("send_missing_to_lidarr", "Send missing songs to Lidarr (preview)", "Preview, new: tell the user to check the result in Lidarr and to report any problem. Tells the user's OWN Lidarr to look for the single or album that holds each song missing on their server (list_missing_on_server), and nothing else: never an artist's whole discography. Each song is looked up on MusicBrainz; an artist Lidarr does not have is added with none of its albums, an artist it has is left as it is, and only that album is monitored and searched, once. Trackhop only passes the request on to the user's own Lidarr; what it does next is set up in Lidarr. It works only after the user saved Lidarr's address and API key on the Trackhop page (Tools > Missing on my server > Send to Lidarr). It changes the user's Lidarr: call it first with dryRun true, show the user what would be sent (artist, song and the album or single chosen), and send for real only if they agree. A call asks MusicBrainz for about 45 seconds at most and waits for Lidarr to set up new artists: songs left undone say so (deferred), and the same call again goes on. A song already sent is not sent again unless research is true. Answers the counts, one entry per song with its status (planned, monitored, already, unavailable, unmatched, deferred, failed) and the problems.",
+            listOf(
+                Param("dryRun", "boolean", "true: only list what would be sent; nothing changes and Lidarr is not asked. Default false: sends.", required = false),
+                Param("research", "boolean", "true: search again the albums Lidarr already has monitored and the songs sent before.", required = false),
+                SYNC.copy(required = false, description = "Only the songs this sync misses (its name or id)."),
+            ), readOnly = false) { a ->
+            Call("wanted", listOf("lidarr-send"), values = a.values("sync"), flags = setOfNotNull("dry-run".takeIf { a.flag("dryRun") || a.flag("dry_run") }, "research".takeIf { a.flag("research") }))
+        },
         Tool("find_concerts", "Concerts of a playlist's artists", "The upcoming concerts of the artists of a playlist in one country: date, city, venue and a link, from Ticketmaster and MusicBrainz, plus search links for the artists with no date found. Looked up only now (cached a day); can take a minute. Show the attribution line with the dates.",
             listOf(SERVICE, PLAYLIST, Param("country", "string", "Two-letter country code, e.g. IT or US (default: the server's).", required = false)), readOnly = true) { a ->
             Call("concerts", listOf(a.text("service"), a.text("playlist")), values = a.values("country"))
@@ -281,9 +289,16 @@ object Mcp {
             Call("patterns", listOf("try", a.text("sample")), multi = mapOf("pattern" to a.strings("patterns")).filterValues { it.isNotEmpty() })
         },
         Tool("get_stats", "Read the numbers", "What the syncs did: tracks moved, time saved, busiest route, biggest playlist, top artists.", emptyList(), readOnly = true) { Call("stats") },
+        Tool("get_sync_statistics", "Read the sync statistics", "The syncs over time, from the run history this server keeps (up to a year): each day's runs (each week's beyond 92 days) that ended well, failed or had nothing to do, the tracks added and removed, the share of tracks not found as of each day; each sync's runs, failures, last error and what it does not find now; the syncs that fail most (failing) and the last backup. For \"which of my syncs failed most this month?\" or \"is the not-found rate going down?\".",
+            listOf(
+                Param("days", "integer", "How many days back: 7, 30 (the default), 90, 365, or any up to 366.", required = false),
+                SYNC.copy(required = false, description = "Only this sync (its name or id)."),
+            ), readOnly = true) { a -> Call("statistics", values = a.values("days", "sync")) },
         Tool("get_settings", "Read the settings", "The settings Trackhop's page offers.", emptyList(), readOnly = true) { Call("settings") },
-        Tool("change_setting", "Change a setting", "Changes one setting: theme (system, light, dark), backupSchedule (manual, daily, weekly), backupFolder, wantedFolder (a folder of the server where the missing-on-my-server list is kept up to date; empty stops it), wantedFolderFormats (csv, m3u, text, json, lidarr, split by commas), wantedFolderPerSync (true, false), gamesFolder (a folder of the server for the osu! and Beat Saber playlists; empty stops it), updatesCheck (true, false).",
+        Tool("change_setting", "Change a setting", "Changes one setting: theme (system, light, dark), backupSchedule (manual, daily, weekly), backupFolder, wantedFolder (a folder of the server where the missing-on-my-server list is kept up to date; empty stops it), wantedFolderFormats (csv, m3u, text, json, lidarr, split by commas), wantedFolderPerSync (true, false), gamesFolder (a folder of the server for the osu! and Beat Saber playlists; empty stops it), updatesCheck (true, false), lidarrUrl (the address of the user's own Lidarr; changing it removes the saved API key), lidarrQualityProfile, lidarrMetadataProfile and lidarrRootFolder (names or a path of Lidarr; empty: Lidarr's first), lidarrAutoSend (true, false: send new missing songs to Lidarr after each sync; needs the address and the API key saved on the page).",
             listOf(Param("key", "string", "The setting's name."), Param("value", "string", "Its new value.")), readOnly = false) { a ->
+            // Lidarr's API key is a secret the user types on the page (or the command line): it never goes through an assistant.
+            if (a.text("key").equals("lidarrApiKey", ignoreCase = true)) throw Cli.Failure(2, "The Lidarr API key is not set through an assistant: the user saves it on the Trackhop page (Tools > Missing on my server > Send to Lidarr) or with \"trackhop settings set lidarrApiKey ...\".")
             Call("settings", listOf("set", a.text("key"), a.text("value")))
         },
         Tool("list_notification_channels", "List notification channels", "The channels Trackhop tells about syncs (their tokens masked).", emptyList(), readOnly = true) { Call("notify") },
@@ -409,7 +424,7 @@ object Mcp {
             "tools/list" -> reply(id, toolList())
             "tools/call" -> {
                 val name = params["name"]?.jsonPrimitive?.contentOrNull ?: return error(id, -32602, "Missing tool name")
-                val tool = TOOLS.firstOrNull { it.name == name } ?: return error(id, -32602, "Unknown tool: $name")
+                val tool = TOOLS.firstOrNull { it.name == (McpV2.aliases[name] ?: name) } ?: return error(id, -32602, "Unknown tool: $name")
                 val args = params["arguments"] as? JsonObject ?: JsonObject(emptyMap())
                 val call = try { tool.command(args) } catch (f: Cli.Failure) { return reply(id, result(false, f.message ?: "wrong arguments")) }
                 val (ok, text) = try { run(api(), call) } catch (f: Cli.Failure) { false to (f.message ?: "failed") }

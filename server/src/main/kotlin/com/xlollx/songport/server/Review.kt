@@ -111,7 +111,11 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
         body.append("""<div class="card">Nothing left to review in this run.</div>""")
     }
     if (report.unmatchedTracks.isNotEmpty()) {
-        body.append("""<h2>Not found (${report.unmatchedTracks.size})</h2><p class="muted">Pick the right one once: Trackhop remembers it for the next syncs. Or ignore the track.</p>""")
+        // Found, and refused by the target's service when added (#95): listed here to fix the same way, said apart.
+        val rejected = report.unmatchedTracks.count { it.id in report.rejected }
+        val heading = if (rejected == 0) "Not found (${report.unmatchedTracks.size})"
+            else "Not found (${report.unmatchedTracks.size - rejected}) · rejected by ${h(label(job.target.provider))} ($rejected)"
+        body.append("""<h2>$heading</h2><p class="muted">Pick the right one once: Trackhop remembers it for the next syncs. Or ignore the track.</p>""")
         retryNotFoundButton(job, report, runner.isRunning(job.id)).takeIf { it.isNotEmpty() }?.let { body.append("""<div class="actions">$it<span class="muted">After your server scanned its library: a song not found is otherwise not searched again for a month.</span></div>""") }
         if (report.unmatchedTracks.size > 1) {
             body.append(bulkBar("bulk-u", "$base/ignore-many", listOf("""<button class="secondary">Ignore the ticked</button>""")))
@@ -120,6 +124,7 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
             val sug = report.suggestions[t.id]
             body.append("""<div class="card"><div class="row">${tick("bulk-u", t.id, report.unmatchedTracks.size)}<div style="flex:1"><b>${h(t.title)}</b><br><span class="muted">${h(t.artistLine)}${if (t.album.isNotBlank()) " · " + h(t.album) else ""}</span>""")
             if (t.id in report.absent) body.append("""<br><span class="muted">${h(label(job.target.provider))} had no result at all.</span>""")
+            report.rejected[t.id]?.let { body.append("""<br><span class="muted">Rejected by ${h(label(job.target.provider))} when added: ${h(it)}</span>""") }
             if (sug != null) body.append("""<br>Closest: ${h(sug.artistLine)} — ${h(sug.title)}""")
             body.append("</div><div class=\"actions\">")
             if (canWrite && sug != null) body.append(Html.postButton("$base/resolve", "Use it", fields = mapOf("track" to t.id, "chosen" to encode(sug))))
@@ -203,8 +208,10 @@ private fun Web.whyPage(r: Web.Req, job: SyncJob, report: SyncReport, base: Stri
 /** The closest candidates for [source] on [job]'s target, explained (the pages, the API and the CLI). */
 internal suspend fun Web.whyRows(job: SyncJob, source: Track): List<MatchExplain.Explained> {
     val query = listOf(source.artistLine, source.title).filter { it.isNotBlank() }.joinToString(" - ")
-    val found = SyncEngine(env).searchOnTarget(job, query, source)
-    return MatchExplain.explainAll(source, found.hits.map { it.track }, job.policy)
+    val engine = SyncEngine(env)
+    val found = engine.searchOnTarget(job, query, source)
+    // Scored as the sync's runs score on this target (a personal server's file names), never otherwise.
+    return MatchExplain.explainAll(source, found.hits.map { it.track }, engine.matchPolicy(job))
 }
 
 private fun pct(v: Double) = Math.round(v.coerceIn(0.0, 1.0) * 100)

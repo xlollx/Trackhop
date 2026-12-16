@@ -86,8 +86,11 @@ class AddsLimitedTest {
         // An error to fix (sign in again), not songs to add next run.
         assertTrue(r.error.toString(), r.error?.contains("session has expired") == true)
         assertEquals(50, r.added)
-        // The 20 refused one by one are listed as before; those never asked are left over.
-        assertEquals(20, r.unmatched.size)
+        // The 20 refused one by one are rejected, with the service's answer (never "not found", #95);
+        // those never asked are left over.
+        assertEquals(20, r.rejected.size)
+        assertTrue(r.rejected.values.toString(), r.rejected.values.all { it.contains("session has expired") })
+        assertEquals(emptyList<String>(), r.unmatched)
         assertEquals(50, r.notAdded.size)
         // The block, then 20 one by one, then nothing more.
         assertEquals(2 + 20, dst.addCalls)

@@ -88,6 +88,7 @@ object ServiceCatalog {
         "plex" to Info(Category.SERVER, listOf("Plexamp")),
         "lyrion" to Info(Category.SERVER, listOf("Logitech Media Server", "Squeezebox", "Squeezelite")),
         "mopidy" to Info(Category.SERVER, listOf("Iris")),
+        "kodi" to Info(Category.SERVER, listOf("XBMC", "LibreELEC", "OSMC", "CoreELEC", "Home theater")),
 
         "charts" to Info(Category.RADIO, listOf("Top 100", "Billboard")),
         "radio" to Info(Category.RADIO, listOf("FM", "Internet radio", "Station", "Icecast", "Shoutcast")),
@@ -97,6 +98,7 @@ object ServiceCatalog {
 
         "lastfm" to Info(Category.LISTENING, listOf("Scrobbles")),
         "librefm" to Info(Category.LISTENING, listOf("GNU FM", "Scrobbles")),
+        "albums1001" to Info(Category.LISTENING, listOf("1001 Albums You Must Hear Before You Die", "Album of the day", "Albums")),
         "maloja" to Info(Category.LISTENING, listOf("Scrobbles", "Scrobble server")),
         "listenbrainz" to Info(Category.LISTENING, listOf("MusicBrainz", "Scrobbles")),
 
@@ -197,6 +199,50 @@ object ServiceCatalog {
 
     /** How many rows a category shows in All before "Show all". */
     const val PREVIEW = 4
+
+    // The app's chooser in two steps: what kind of service first (a card per category), then that kind's whole list.
+
+    /** The categories drawn as large cards on the first step, where most people go; the others are small cards. */
+    val LARGE: List<Category> = listOf(Category.STREAMING, Category.SERVER)
+
+    /** How many rows each category holds, in chip order; a category with none is left out. */
+    fun counts(families: List<Family>): Map<Category, Int> {
+        val byCat = families.groupingBy { it.category }.eachCount()
+        return categories(families).associateWith { byCat[it] ?: 0 }
+    }
+
+    /** A category's rows in display order, or, for null ("All, A to Z"), every row sorted by name with [order]. */
+    fun rows(families: List<Family>, category: Category?, order: Comparator<String> = nameOrder()): List<Family> =
+        if (category == null) families.sortedWith(compareBy(order) { it.name }) else families.filter { it.category == category }
+
+    /** Names compared as a reader expects: the phone's language, case and accents aside. */
+    fun nameOrder(locale: java.util.Locale = java.util.Locale.getDefault()): Comparator<String> =
+        java.text.Collator.getInstance(locale).apply { strength = java.text.Collator.SECONDARY }.let { c -> Comparator { a, b -> c.compare(a, b) } }
+
+    /** True when one of the family's ways in has an account here ([connectedServiceIds]: the accounts' service ids). */
+    fun isConnected(f: Family, connectedServiceIds: Set<String>): Boolean = f.members.any { it.serviceId in connectedServiceIds }
+
+    /** [rows] split into the ones with an account ([isConnected]) and the others, each keeping its order. */
+    fun splitConnected(rows: List<Family>, connectedServiceIds: Set<String>): Pair<List<Family>, List<Family>> =
+        rows.partition { isConnected(it, connectedServiceIds) }
+
+    /** [search] limited to one category (null: every row, A to Z when nothing is typed). */
+    fun searchIn(families: List<Family>, category: Category?, query: String, order: Comparator<String> = nameOrder()): List<Family> =
+        search(rows(families, category, order), query)
+
+    /** When each account (by id) was last used: the latest run of a sync it is the source or the target of. */
+    fun lastUsed(jobs: List<com.xlollx.songport.model.SyncJob>): Map<String, Long> {
+        val out = HashMap<String, Long>()
+        jobs.forEach { j ->
+            if (j.lastRunEpoch <= 0) return@forEach
+            listOf(j.source.provider, j.target.provider).forEach { id -> if (j.lastRunEpoch > (out[id] ?: 0L)) out[id] = j.lastRunEpoch }
+        }
+        return out
+    }
+
+    /** [items], the most recently used first ([lastUsed] by [id]); those never used keep their order, after them. */
+    fun <T> recent(items: List<T>, lastUsed: Map<String, Long>, id: (T) -> String): List<T> =
+        items.withIndex().sortedWith(compareByDescending<IndexedValue<T>> { lastUsed[id(it.value)] ?: 0L }.thenBy { it.index }).map { it.value }
 
     /** What the chooser is opened for: adding an account, or picking a sync's source or target. */
     enum class Role { ADD, SOURCE, TARGET }

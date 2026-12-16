@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DoNotDisturbOn
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.MoreVert
@@ -511,6 +512,12 @@ private fun ToFixRow(
                             }
                             Spacer(Modifier.width(8.dp))
                             StatusPill(stringResource(R.string.review_score, (item.score * 100).toInt()), Tone.Warning)
+                        }
+                    } else if (item.rejected != null) {
+                        // "Refused by X": X had the song and refused it when it was added; its answer under it.
+                        Column(Modifier.padding(top = 6.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            StatusPill(stringResource(R.string.to_fix_refused_by, targetName), Tone.Warning, Icons.Filled.DoNotDisturbOn)
+                            Text(item.rejected.orEmpty(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
                         }
                     } else {
                         // "Not found on X": X was asked and its results were not it; "X returned nothing": not one result at all.

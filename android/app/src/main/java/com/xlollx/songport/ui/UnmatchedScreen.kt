@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.DoNotDisturbOn
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.Sync
@@ -154,12 +155,23 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                     // The list as text, to keep or send: what was not found and what was matched loosely.
                     if (report != null && (report.unmatchedTracks.isNotEmpty() || report.reviewTracks.isNotEmpty())) {
                         IconButton(onClick = {
+                            val notFound = report.notFoundTracks
+                            val refused = report.refusedTracks
+                            val refusedBy = job?.let { Providers.byId(it.target.provider)?.displayName ?: it.target.provider }.orEmpty()
                             val text = buildString {
                                 append(ctx.getString(R.string.review_title, report.jobName)).append('\n')
-                                append(ctx.getString(R.string.review_summary, report.unmatchedTracks.size, report.reviewTracks.size)).append("\n\n")
-                                if (report.unmatchedTracks.isNotEmpty()) {
-                                    append(ctx.getString(R.string.review_section_unmatched, report.unmatchedTracks.size)).append('\n')
-                                    report.unmatchedTracks.forEach { t -> append("- ").append(t.toString()); if (t.album.isNotBlank()) append(" · ").append(t.album); append('\n') }
+                                append(ctx.getString(R.string.review_summary, notFound.size, report.reviewTracks.size))
+                                if (refused.isNotEmpty()) append(" · ").append(ctx.getString(R.string.review_summary_refused, refused.size, refusedBy))
+                                append("\n\n")
+                                if (notFound.isNotEmpty()) {
+                                    append(ctx.getString(R.string.review_section_unmatched, notFound.size)).append('\n')
+                                    notFound.forEach { t -> append("- ").append(t.toString()); if (t.album.isNotBlank()) append(" · ").append(t.album); append('\n') }
+                                    append('\n')
+                                }
+                                // Found, and refused when added: each with the service's answer.
+                                if (refused.isNotEmpty()) {
+                                    append(ctx.getString(R.string.review_section_refused, refusedBy, refused.size)).append('\n')
+                                    refused.forEach { t -> append("- ").append(t.toString()); if (t.album.isNotBlank()) append(" · ").append(t.album); append(": ").append(report.rejected[t.id].orEmpty()); append('\n') }
                                     append('\n')
                                 }
                                 if (report.reviewTracks.isNotEmpty()) {
@@ -204,8 +216,10 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
         // Once each: a report saved before 1.6.1 can hold the same song twice, and two rows with one
         // key close the app (issue #24).
         val reviews = report?.reviewTracks.orEmpty().distinctBy { it.source.id }
-        val tracks = report?.unmatchedTracks.orEmpty().distinctBy { it.id }
-        if (report == null || job == null || (tracks.isEmpty() && reviews.isEmpty())) {
+        // The songs not found, and apart from them those the target found and refused when added (with its answer).
+        val tracks = report?.notFoundTracks.orEmpty().distinctBy { it.id }
+        val refused = report?.refusedTracks.orEmpty().distinctBy { it.id }
+        if (report == null || job == null || (tracks.isEmpty() && refused.isEmpty() && reviews.isEmpty())) {
             Column(Modifier.fillMaxSize().padding(padding).padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 StatusMark(Icons.Filled.Check, Tone.Ok, size = 72.dp)
                 Spacer(Modifier.height(16.dp))
@@ -283,14 +297,16 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                             }
                         }
                         val summary: @Composable (Modifier) -> Unit = { m ->
-                            Text(stringResource(R.string.review_summary, tracks.size, reviews.size), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = m.semantics { heading() })
+                            val words = stringResource(R.string.review_summary, tracks.size, reviews.size) +
+                                (if (refused.isNotEmpty()) " · " + stringResource(R.string.review_summary_refused, refused.size, dstName) else "")
+                            Text(words, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = m.semantics { heading() })
                         }
                         // Side by side, or the marks over the words where those would be left a column of three lines
                         // (a narrow phone, a large font).
                         if (LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale < 300f) { route(); summary(Modifier) }
                         else Row(verticalAlignment = Alignment.CenterVertically) { route(); Spacer(Modifier.width(12.dp)); summary(Modifier.weight(1f)) }
                         Text(stringResource(R.string.review_tap_hint, dstName), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (reviews.size + tracks.size > 1) PageNote(stringResource(R.string.review_select_hint), icon = Icons.Filled.TouchApp)
+                        if (reviews.size + tracks.size + refused.size > 1) PageNote(stringResource(R.string.review_select_hint), icon = Icons.Filled.TouchApp)
                         if (report.partial) PageNote(stringResource(R.string.review_partial_banner), tone = Tone.Accent, icon = Icons.Filled.Sync)
                         // The same list for every sync at once (2.1): Saved matches › To fix.
                         val everywhere = remember(data.jobs, data.reports, data.toFixLater) { com.xlollx.songport.sync.ToFix.count(data) }
@@ -333,6 +349,31 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                         expanded = !selecting && expanded == "u-" + track.id, onToggle = { tap("u-" + track.id) },
                         selected = ("u-" + track.id in selection).takeIf { selecting }, onLongPress = { pick("u-" + track.id) },
                         search = { q -> engine.searchOnTarget(job, q, track) },
+                        // The run's own policy on this target: the explanation scores as the sync does.
+                        policy = engine.matchPolicy(job),
+                        webSearchUrl = webSearch, openTrack = openTrack, askAi = askFor(track),
+                        onPick = { c -> engine.resolveManually(job, reportId, track, c) },
+                        onIgnore = { engine.ignore(job, reportId, track) },
+                        onError = ::fail,
+                    )
+                }
+            }
+            // Found, and refused by the target when added: not "not found". Fixed the same way, another
+            // version or none, each with the service's answer (as the server's review says them).
+            if (refused.isNotEmpty()) {
+                item(key = "h-refused") {
+                    Column {
+                        SectionTitle(stringResource(R.string.review_section_refused, dstName, refused.size), JobColor.PINK, onSelectAll = { picked = selection + refused.map { "u-" + it.id } }.takeIf { refused.size > 1 })
+                        Text(stringResource(R.string.review_refused_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                items(refused, key = { "u-" + it.id }) { track ->
+                    UnmatchedRow(
+                        track = track, dstName = dstName, suggestion = report.suggestions[track.id],
+                        refused = stringResource(R.string.review_refused_reason, dstName, report.rejected[track.id].orEmpty()),
+                        expanded = !selecting && expanded == "u-" + track.id, onToggle = { tap("u-" + track.id) },
+                        selected = ("u-" + track.id in selection).takeIf { selecting }, onLongPress = { pick("u-" + track.id) },
+                        search = { q -> engine.searchOnTarget(job, q, track) },
                         policy = job.policy,
                         webSearchUrl = webSearch, openTrack = openTrack, askAi = askFor(track),
                         onPick = { c -> engine.resolveManually(job, reportId, track, c) },
@@ -361,6 +402,8 @@ private fun SectionTitle(text: String, accent: JobColor, onSelectAll: (() -> Uni
 @OptIn(ExperimentalFoundationApi::class)
 fun CollapsibleRow(
     track: Track, expanded: Boolean, onToggle: () -> Unit, absent: Boolean = false,
+    /** A line under the title, in the row's warning colour: why the song is to fix (a service's refusal). */
+    note: String? = null,
     trailing: @Composable () -> Unit = {}, below: (@Composable () -> Unit)? = null,
     /** Picked or not while rows are being selected; null when they are not. */
     selected: Boolean? = null, onLongPress: (() -> Unit)? = null,
@@ -388,6 +431,7 @@ fun CollapsibleRow(
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     if (absent) Text(stringResource(R.string.review_absent), style = MaterialTheme.typography.labelMedium, color = if (selected == true) LocalContentColor.current else MaterialTheme.colorScheme.tertiary)
+                    if (note != null) Text(note, style = MaterialTheme.typography.labelMedium, color = if (selected == true) LocalContentColor.current else MaterialTheme.colorScheme.tertiary, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
                 Spacer(Modifier.width(8.dp))
                 trailing()
@@ -484,6 +528,8 @@ private fun UnmatchedRow(
     dstName: String,
     suggestion: Track?,
     absent: Boolean = false,
+    /** Found, and refused by the target when added: the line saying so, with the service's answer. */
+    refused: String? = null,
     expanded: Boolean,
     onToggle: () -> Unit,
     search: suspend (String) -> TargetSearch,
@@ -523,8 +569,13 @@ private fun UnmatchedRow(
         }
     } else null
     CollapsibleRow(
-        track = track, expanded = expanded, onToggle = onToggle, absent = absent, below = proposal, selected = selected, onLongPress = onLongPress,
-        leading = { StatusMark(if (absent) Icons.Filled.Block else Icons.Filled.SearchOff, if (absent) Tone.Warning else Tone.Neutral) },
+        track = track, expanded = expanded, onToggle = onToggle, absent = absent, note = refused, below = proposal, selected = selected, onLongPress = onLongPress,
+        leading = {
+            when {
+                refused != null -> StatusMark(Icons.Filled.DoNotDisturbOn, Tone.Warning)
+                else -> StatusMark(if (absent) Icons.Filled.Block else Icons.Filled.SearchOff, if (absent) Tone.Warning else Tone.Neutral)
+            }
+        },
     ) {
         MatchSearch(
             initialQuery = query,

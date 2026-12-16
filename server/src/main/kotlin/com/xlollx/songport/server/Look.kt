@@ -6,36 +6,45 @@ import kotlin.math.min
 import kotlin.math.pow
 
 /**
- * The page's style, next to its light/dark [Theme]: Default, Classic, Satin aluminium, Vinyl or Walnut,
- * the same five as the app. Kept like the theme (keyValues "ui"), applied as data attributes on <html>:
- * data-style (absent for Default), data-material="off" (flat colours, no textures), data-fill="on|off"
- * (sync cards filled with the sync's colour; absent for Default with the fill on, as it always was).
+ * The page's style, next to its light/dark [Theme]: Vinyl (the default), Classic, Satin aluminium or
+ * Walnut, the same as the app. Kept like the theme (keyValues "ui"), applied as data attributes on
+ * <html>: data-style, data-material="off" (flat colours, no textures), data-fill="on|off" (sync cards
+ * filled with the sync's colour). The old default style ("default"), gone, and any key this version
+ * does not know read as Vinyl, here and in the API.
  */
 internal object Look {
-    const val DEFAULT = "default"
-    val STYLES = listOf(DEFAULT to "Default", "classic" to "Classic", "satin" to "Satin aluminium", "vinyl" to "Vinyl", "walnut" to "Walnut")
+    const val DEFAULT = "vinyl"
+    /** The old default style's key: still taken, as Vinyl, from older clients and scripts. */
+    const val OLD_DEFAULT = "default"
+    val STYLES = listOf(DEFAULT to "Vinyl (default)", "classic" to "Classic", "satin" to "Satin aluminium", "walnut" to "Walnut")
+
+    /** The attributes of a page drawn before anyone's look is known (sign-in, invitations): the default style's. */
+    const val DEFAULT_ATTRS = " data-style=\"$DEFAULT\""
 
     /** The style of the request being answered, for [Html.jobStyle] (the page is built on the request's thread). */
     val current = ThreadLocal<String>()
 
-    fun style(env: ServerEnv): String = env.keyValues("ui")["style"]?.takeIf { s -> STYLES.any { it.first == s } } ?: DEFAULT
+    /** The style a stored or sent key means: itself if known, else Vinyl. */
+    fun key(s: String?): String = s?.takeIf { k -> STYLES.any { it.first == k } } ?: DEFAULT
+    /** Whether the API takes [s] as a style: one of [STYLES], or the old default's key. */
+    fun accepts(s: String): Boolean = s == OLD_DEFAULT || STYLES.any { it.first == s }
+
+    fun style(env: ServerEnv): String = key(env.keyValues("ui")["style"])
     fun texture(env: ServerEnv): Boolean = env.keyValues("ui")["texture"] != "off"
-    /** Filled cards: on by default only for Default, as before; the other styles keep their material and show the colour as an accent. */
-    fun fill(env: ServerEnv): Boolean = env.keyValues("ui")["fill"]?.let { it == "on" } ?: (style(env) == DEFAULT)
+    /** Filled cards: off unless turned on; the styles keep their material and show the colour as an accent. */
+    fun fill(env: ServerEnv): Boolean = env.keyValues("ui")["fill"] == "on"
 
     fun set(env: ServerEnv, style: String, texture: Boolean, fill: Boolean) {
-        if (STYLES.none { it.first == style }) return
+        if (!accepts(style)) return
         val ui = env.keyValues("ui")
-        ui["style"] = style; ui["texture"] = if (texture) "on" else "off"; ui["fill"] = if (fill) "on" else "off"
+        ui["style"] = key(style); ui["texture"] = if (texture) "on" else "off"; ui["fill"] = if (fill) "on" else "off"
     }
 
-    /** The attributes for the <html> tag, with a leading space (or ""). */
+    /** The attributes for the <html> tag, with a leading space. */
     fun attrs(env: ServerEnv): String {
-        val s = style(env)
-        val sb = StringBuilder()
-        if (s != DEFAULT) sb.append(" data-style=\"$s\"")
-        if (s != DEFAULT && !texture(env)) sb.append(" data-material=\"off\"")
-        if (s != DEFAULT || !fill(env)) sb.append(" data-fill=\"${if (fill(env)) "on" else "off"}\"")
+        val sb = StringBuilder(" data-style=\"${style(env)}\"")
+        if (!texture(env)) sb.append(" data-material=\"off\"")
+        sb.append(" data-fill=\"${if (fill(env)) "on" else "off"}\"")
         return sb.toString()
     }
 }
@@ -51,9 +60,9 @@ internal object Tones {
     private fun rule(style: String, dark: Boolean): Rule = when (style) {
         "classic" -> if (dark) Rule(1.0, .85, .62, 0x1C1C1E, true) else Rule(1.0, .85, .50, 0xFFFFFF, false)
         "satin" -> if (dark) Rule(.75, .55, .62, 0x2E3136, true) else Rule(.80, .60, .46, 0xE6E9EC, false)
-        "vinyl" -> if (dark) Rule(.90, .72, .58, 0x151517, true) else Rule(.90, .72, .45, 0xFCFBF8, false)
         "walnut" -> if (dark) Rule(.60, .50, .60, 0x2B241E, true) else Rule(.55, .45, .45, 0xEEE6D7, false)
-        else -> if (dark) Rule(1.0, .85, .68, 0x1D1B20, true) else Rule(1.0, .85, .45, 0xF6F2FC, false)
+        // Vinyl, the default.
+        else -> if (dark) Rule(.90, .72, .58, 0x151517, true) else Rule(.90, .72, .45, 0xFCFBF8, false)
     }
 
     private fun lin(v: Int): Double = (v / 255.0).let { if (it <= 0.03928) it / 12.92 else ((it + 0.055) / 1.055).pow(2.4) }

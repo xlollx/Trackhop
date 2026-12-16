@@ -1,5 +1,7 @@
-# The texts of /compare, /duplicates and /button, one file per language (same keys in each).
-# "title" and "description" go into the pages' front matter (scripts/site_pages.py writes the pages).
+# The texts of /compare, /duplicates, /button, /reorder, /text-to-playlist, /lidarr-list, /merge and /stats, one file per language
+# (same keys in each). /reorder, /text-to-playlist, /lidarr-list, /merge and /stats are in English only for now: their keys are
+# "reorder", "text", "lidarr", "merge" and "stats" here and under "js".
+# "title" and "description" are the pages' front matter.
 # "js" is handed to the page's script as it is; {name} and {n} are filled in there.
 kicker: Trackhop · Tools
 choose: Choose a file
@@ -62,6 +64,122 @@ button:
   how: 'A click opens <a href="/link">A link for every service</a> with your song: the reader picks Spotify, Apple Music, YouTube Music, Deezer, TIDAL, Amazon Music or another service, and the song opens there.'
   stays_h: No tracking
   stays: "The button is plain HTML: no script, no image and no font from Trackhop, no cookie. Nothing reaches Trackhop until a reader clicks it, and then only the song's link, to look it up. Trackhop keeps no count of the clicks."
+reorder:
+  title: "Reorder a playlist: sort A to Z, by artist, by date or shuffle"
+  description: "Drop a playlist file (CSV, M3U, XSPF, JSPF, iTunes XML) and put its songs in another order: by title or artist, A to Z or Z to A, by the date they were added, or shuffled. In your browser, nothing is uploaded. Free, no account."
+  h1: Reorder a playlist
+  lead: Drop a playlist file, pick an order, and get the same playlist back with its songs in that order.
+  drop: Drop a playlist file here, or choose one
+  cta: Want the playlist on Spotify, Apple Music or YouTube Music instead of a file?
+  what_h: The orders
+  what:
+    - "<strong>Title or artist</strong>, A to Z or Z to A. Capitals and accents do not count, and numbers sort as numbers: Track 2 comes before Track 10."
+    - "<strong>Date added</strong>, oldest or newest first, when the file says when each song was added (an Exportify CSV, an iTunes or Apple Music library, a rekordbox export and some JSON files do). Songs with no date go last."
+    - "<strong>Shuffle</strong>: a random order, as often as you like."
+  stays_h: What happens to your file
+  stays: "Your browser reads the file on this page and writes the new one there. Only the order changes: each song keeps its title, artists and album, and its length where the new format has a place for it. Nothing is sent to Trackhop or to anyone else."
+  guide: 'Step by step: <a href="/guide/sort-playlist-alphabetically">Sort a playlist alphabetically</a>.'
+text:
+  title: "Text to playlist: turn a list of songs into a playlist file"
+  description: "Paste a list of songs (Artist - Title, Title by Artist, numbered lists) and get a playlist file: CSV, M3U, XSPF and more. Check how each line was read before you download. In your browser, nothing is uploaded. Free."
+  h1: Text to playlist
+  lead: Paste a list of songs, one to a line. Check how each line was read, fix the ones that need it, and download a playlist file.
+  label: Your list
+  placeholder: "Daft Punk - Around the World\nBjörk – Army of Me\nCreep by Radiohead\n3. Portishead - Glory Box"
+  order_h: When a line has a dash or a tab
+  only: Show only the rows to check
+  artist_first: The artist comes first (Artist - Title)
+  title_first: The title comes first (Title - Artist)
+  name: Name of the playlist
+  cta: Want the playlist on Spotify, Apple Music or YouTube Music instead of a file?
+  what_h: What it understands
+  what:
+    - "<strong>Artist - Title</strong>, with a hyphen, an en dash or an em dash, and two columns pasted from a spreadsheet (artist, title, and the album if you have it)."
+    - "<strong>Title by Artist</strong>, also when the title has a \"by\" in it: Stand by Me by Ben E. King."
+    - "<strong>Numbered and bulleted lists</strong>: the numbers (1. 2) #3), the bullets, the quotes and the bold marks around a line are left out."
+    - "<strong>Several artists</strong>: write feat. or put a semicolon between them. A name such as Simon & Garfunkel, AC/DC or Earth, Wind & Fire stays as you typed it."
+    - "A line with a title and no artist is marked, so you can add the artist before you download."
+  stays_h: What happens to your list
+  stays: "Your browser reads the text on this page and writes the file there. It is not sent to Trackhop or to anyone else, and it is not kept when you leave the page."
+  guide: 'Step by step: <a href="/guide/text-list-to-playlist">Turn a text list into a playlist</a>.'
+lidarr:
+  title: "Lidarr list from a playlist file: artists by MusicBrainz id"
+  description: "Drop a playlist file and get a Custom List for Lidarr: the artists of its songs, or of its albums, as JSON with their MusicBrainz ids. Looked up from your browser, one request a second. Free, no account."
+  h1: Lidarr list from a playlist file
+  lead: "Drop a playlist file and get the artists of its songs, or of its albums, as the JSON list that Lidarr's Custom List reads."
+  drop: Drop a playlist file here, or choose one
+  priv: "The file is read on this page and is not uploaded. Only what you ask MusicBrainz for is sent, and only when you press the button."
+  mode_h: What to list
+  mode_artists: The artists of the songs
+  mode_albums: The albums of the songs
+  sends_h: What is sent, and to whom
+  sends_short: "Artist names, album titles and ISRCs from your file go to musicbrainz.org, one question a second, when you press the button. Nothing goes to Trackhop."
+  sends: "To find the ids, this page asks musicbrainz.org, from your browser, about each artist (or album) in the file: the artist's name, an album title and an ISRC of theirs. That is all it sends, one question a second, and only after you press the button. Nothing goes to Trackhop. MusicBrainz sees your address and that the page is trackhop.org, as any site you visit would."
+  albums_note: "Lidarr's Custom List takes artists, not albums, so the file has the artists of the albums that are ticked. The albums are listed here with their MusicBrainz links."
+  copy_albums: Copy the list of albums
+  save: Download the list for Lidarr
+  copy: Copy the list
+  cta: "Trackhop's server can also serve a list like this to Lidarr, made from the songs your playlists want and your library lacks."
+  how_h: How Lidarr reads the list
+  how:
+    - "Lidarr's Custom List (Settings, Import Lists) reads a web address that answers with a JSON list of artists, and takes the MusicBrainz id of each. Put the file where Lidarr can open it by address, on a web server of yours for example, and give that address to the list."
+    - "It takes artists: not single songs, and not albums. For a list of albums this page gives the artists of those albums, and shows the albums with their MusicBrainz links, so you can find them in Lidarr."
+    - "An artist is on the list when MusicBrainz knows one by exactly that name, or when an album of theirs tells namesakes apart. A wrong artist in Lidarr is worse than a missing one, so the others are listed as left out."
+  stays_h: What happens to your file
+  stays: "Your browser reads the file on this page. Only the names, album titles and ISRCs described above are sent, and only to musicbrainz.org. The file itself, its name and the rest of what is in it are not sent anywhere. The answers are kept in memory while the page is open and are gone when you close it."
+merge:
+  title: "Merge playlists into one, without duplicates"
+  description: "Drop several playlist files (CSV, M3U, XSPF, JSPF, iTunes XML) and get one playlist with every song once, in order. See which songs were left out. In your browser, nothing is uploaded. Free, no account."
+  h1: Merge playlists
+  lead: Drop two or more playlist files and get one playlist with each song once, in the order the files and the songs came.
+  drop: Drop playlist files here, or choose them
+  choose: Choose files
+  files_h: Files, in the order they are joined
+  name: Name of the merged playlist
+  start_over: Start over
+  cta: Want the merged playlist on Spotify, Apple Music or YouTube Music instead of a file?
+  what_h: How the files are joined
+  what:
+    - "The songs of the first file, then those of the second, and so on. The order inside each file does not change, and you can move the files up and down."
+    - "A song that is in the list already is left out, and you see which one and why: <strong>the same recording</strong> (the same ISRC), or <strong>the same title and artists</strong>, whatever the capitals, accents, \"feat.\" or \"Remastered\", with a length that agrees."
+    - "Never <strong>another version</strong>: a live, acoustic or remixed take stays a song of its own."
+  stays_h: What happens to your files
+  stays: "Your browser reads the files on this page and writes the merged one there. Nothing is sent to Trackhop or to anyone else."
+  guide: 'In the app, on the services themselves: <a href="/guide/merge-playlists-remove-duplicates">Merge playlists, remove duplicates</a>.'
+stats:
+  title: "Playlist stats: playing time, top artists, decades and a card to share"
+  description: "Drop a playlist file and see its total playing time, the artists in it most, which decades its songs are from, and its longest and shortest songs. Save a card to share. In your browser, nothing is uploaded. Free."
+  h1: Playlist stats
+  lead: "Drop a playlist file and see what is in it: how long it plays, who is in it most, and which years its songs are from."
+  drop: Drop a playlist file here, or choose one
+  playing_eyebrow: Playing time
+  artists_h: Most songs by
+  years_eyebrow: Years
+  years_h: When the songs are from
+  lengths_eyebrow: Lengths
+  lengths_h: Longest and shortest
+  longest_h: Longest songs
+  shortest_h: Shortest songs
+  card_eyebrow: Take it with you
+  card_h: Your card
+  look: Pick a look
+  looks:
+    beam: Beam
+    violet: Violet
+    paper: Paper
+    night: Night
+  card_note: "Both images are drawn on this page and saved by you. They show only what you see here: the name of the file, the number of songs and the playing time, the artists, and the decades (or the longest songs, when the file has no years)."
+  save_story: Save for stories
+  save_square: Save as a square
+  cta: Trackhop keeps your playlists in step on every service, by themselves.
+  what_h: What it works out
+  what:
+    - "<strong>Playing time</strong>, from the lengths the file has, with the average song and how many artists and albums there are."
+    - "<strong>The artists in it most</strong>: every credited artist counts once for each song they are on."
+    - "<strong>Years and decades</strong>, when the file says the year of each song. Many files do not, and then this part stays out."
+    - "<strong>The longest and the shortest songs</strong>."
+  stays_h: What happens to your file
+  stays: "Your browser reads the file on this page and draws the cards there. Nothing is sent to Trackhop or to anyone else."
 js:
   lang: en
   reading: "Reading {name}… {pct}%"
@@ -81,6 +199,8 @@ js:
     m3u8: M3U8
     xspf: XSPF
     jspf: JSPF
+    wpl: WPL (Windows Media Player)
+    zpl: ZPL (Zune)
     text: Text
   compare:
     only_a: Only in A
@@ -100,3 +220,113 @@ js:
   button:
     err_link: "That is not a song or album link from Spotify, Apple Music or Deezer. Open the song in the app or on the web, use Share › Copy link, and paste it here."
     copied: Copied
+  reorder:
+    order: Order
+    orders:
+      title-az: Title, A to Z
+      title-za: Title, Z to A
+      artist-az: Artist, A to Z
+      artist-za: Artist, Z to A
+      added-old: Date added, oldest first
+      added-new: Date added, newest first
+      shuffle: Shuffle
+    no_date: no date
+    no_dates: "This file does not say when its songs were added, so the date orders are not available."
+    some_undated: ["{n} song has no date added: it goes last.", "{n} songs have no date added: they go last."]
+    shuffle_again: Shuffle again
+    first_n: "The first {n} of {total} songs"
+    download: Download the reordered playlist
+    suffix: reordered
+  text:
+    placeholder: "Daft Punk - Around the World\nBjörk – Army of Me\nCreep by Radiohead\n3. Portishead - Glory Box"
+    none: "No song was found in this text yet."
+    to_check: ["{n} to check", "{n} to check"]
+    to_fix: ["{n} needs an artist", "{n} need an artist"]
+    skipped: ["{n} line was left out (a heading or a rule).", "{n} lines were left out (headings or rules)."]
+    status:
+      ok: Looks right
+      guess: Check
+      fix: Add an artist
+    artist: Artist
+    title: Title
+    artist_of: "Artist, line {n}"
+    title_of: "Title, line {n}"
+    remove: "Remove line {n}"
+    show_all: "Show all {n} rows"
+    download: Download the playlist
+    default_name: My playlist
+  lidarr:
+    under_minute: under a minute
+    about: "about {m} min"
+    about_range: "{a} to {b} min"
+    plan_artists: "{n} artists to look up on MusicBrainz, {time} at one request a second."
+    plan_albums: "{n} albums to look up on MusicBrainz, {time} at one request a second."
+    no_artists: "No artist to look up: the songs of this file name none."
+    no_albums: "No album to look up: the songs of this file name none."
+    go: Look up on MusicBrainz
+    go_again: Look up again
+    progress: "Looking up {done} of {total}: {name}"
+    err_lookup: "The lookup stopped because of an error in this page. Try again."
+    found_artists: "{found} of {n} artists found."
+    found_albums: "{found} of {n} albums found."
+    left: ["{n} left to look up.", "{n} left to look up."]
+    down: "MusicBrainz is not answering, so the lookup stopped."
+    by:
+      isrc: by ISRC
+      name: by name
+      album: by name and album
+    on_mb: MusicBrainz
+    picked: ["{n} artist goes in the list.", "{n} artists go in the list."]
+    none_picked: "No artist is ticked."
+    rest_h: "Not in the list ({n})"
+    why:
+      none: not found on MusicBrainz
+      several: several artists share the name, and no album tells them apart
+      failed: MusicBrainz did not answer
+    file: "{name} - artists for Lidarr.json"
+    copied: Copied
+    copy_failed: "Could not copy"
+  merge:
+    up: Move up
+    down: Move down
+    remove: "Remove {name}"
+    file_meta: "{songs}, {kept} kept, {left} left out"
+    total: ["The merged playlist has {n} song.", "The merged playlist has {n} songs."]
+    dropped_n: ["{n} song was left out because it is in the list already.", "{n} songs were left out because they are in the list already."]
+    none: "No song is in two of these files, so none was left out."
+    none_one: "No song is in this file twice."
+    dropped_h: What was left out
+    position: "No. {n} of {file}"
+    same_as: "same as {place}"
+    why_isrc: same recording (ISRC)
+    why_same: same title and artists
+    more: "...and {n} more, not shown here."
+    default_name: Merged playlist
+    download: Download the merged playlist
+  stats:
+    hm: "{h} h {m} min"
+    min: "{m} min"
+    of_music: of music
+    songs: songs
+    artists: artists
+    albums: albums
+    average: average song
+    no_lengths: "This file has no song lengths, so there is no playing time to add up."
+    some_lengths: "The file gives the length of {timed} of its {songs} songs: the total counts those."
+    artist_songs: ["{n} song", "{n} songs"]
+    decade: "{d}s"
+    most: "{text}, the most"
+    span: "From {oldest} to {newest}."
+    some_years: "{dated} of the {songs} songs have a year."
+    artists_n: ["{n} artist", "{n} artists"]
+    card_unit_time: "songs · {time}"
+    card_top_artist: Most songs by
+    card_together: ["{n} song together", "{n} songs together"]
+    card_top_artists: Top artists
+    card_top_decades: Top decades
+    card_longest: Longest songs
+    card_type: "Mostly {d}s"
+    card_alt_story: "Story card: {text}"
+    card_alt_square: "Square card: {text}"
+    file_story: "trackhop-stats-{name}-story.png"
+    file_square: "trackhop-stats-{name}-square.png"

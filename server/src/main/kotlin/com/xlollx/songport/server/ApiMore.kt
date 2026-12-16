@@ -182,7 +182,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
         rest == listOf("settings") && (method == "PATCH" || method == "PUT") -> {
             val b = body() ?: return true.also { badJson() }
             b.text("theme")?.let { t -> if (Theme.ALL.none { it.first == t }) return true.also { error(400, "\"theme\" is one of ${Theme.ALL.joinToString(", ") { it.first }}.") } }
-            b.text("style")?.let { t -> if (Look.STYLES.none { it.first == t }) return true.also { error(400, "\"style\" is one of ${Look.STYLES.joinToString(", ") { it.first }}.") } }
+            b.text("style")?.let { t -> if (!Look.accepts(t)) return true.also { error(400, "\"style\" is one of ${Look.STYLES.joinToString(", ") { it.first }}.") } }
             val schedule = b.text("backupSchedule")?.uppercase()?.let { s ->
                 Schedule.entries.firstOrNull { it.name == s && it in listOf(Schedule.MANUAL, Schedule.DAILY, Schedule.WEEKLY) }
                     ?: return true.also { error(400, "\"backupSchedule\" is manual, daily or weekly.") }
@@ -207,20 +207,42 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             gFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
             val updates = b.flag("updatesCheck")
             if (updates != null && !seesUpdates()) return true.also { error(403, "The update check is the admin's.") }
+            // "Send to Lidarr" (LidarrWeb.kt): the address is checked like the webhook's; the key is only ever written here, never shown.
+            val lidarr = LidarrSettings.change(LidarrSettings.read(env), b)
+            lidarr.problem?.let { return true.also { _ -> error(lidarr.status, it) } }
+            if (b.containsKey("lidarrUrl")) internalAddressProblem(lidarr.config?.url)?.let { return true.also { _ -> error(403, it) } }
             b.text("theme")?.let { Theme.set(env, it) }
             if (b.containsKey("style") || b.containsKey("texture") || b.containsKey("fillCards"))
                 Look.set(env, b.text("style") ?: Look.style(env), b.flag("texture") ?: Look.texture(env), b.flag("fillCards") ?: Look.fill(env))
             val isrc = b.flag("isrcLookup")
+            val signature = b.flag("descriptionSignature")
             env.store.updateSettings { s ->
                 s.copy(
                     backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder,
                     wantedFolder = wFolder ?: s.wantedFolder, gamesFolder = gFolder ?: s.gamesFolder, wantedFolderFormats = wFormats ?: s.wantedFolderFormats, wantedFolderPerSync = wPerSync ?: s.wantedFolderPerSync,
-                    isrcLookup = isrc ?: s.isrcLookup,
+                    isrcLookup = isrc ?: s.isrcLookup, descriptionSignature = signature ?: s.descriptionSignature,
                 )
             }
             if (touchesWanted) WantedFolderServer.run(env)
             updates?.let { Updates.setEnabled(it) }
+            lidarr.config?.let { LidarrSettings.save(env, it) }
             json(200, settingsJson())
+        }
+        // "Remove the sentence from my playlists" (Settings): "Synced with Trackhop" taken off the end of the descriptions it was added to, as a task; the setting is turned off too.
+        rest == listOf("settings", "descriptionSignature", "remove") && method == "POST" -> {
+            val task = SignatureServer.startRemoval(env) ?: return true.also { error(409, "The line is already being taken off: see GET /api/v1/tasks.") }
+            json(202, buildJsonObject { put("task", task.id) })
+        }
+        // "Check now" (Settings › Updates): asks GitHub at once, as the page's button does; the admin's, and only while the check is on.
+        rest == listOf("updates", "check") && method == "POST" -> {
+            if (!seesUpdates()) return true.also { error(403, "The update check is the admin's.") }
+            if (!Updates.enabled) return true.also { error(409, "The update check is off: turn it on first (PATCH /api/v1/settings with updatesCheck: true; not possible when SONGPORT_UPDATE_CHECK=false).") }
+            val answered = runBlocking { Updates.check() }
+            val a = Updates.available()
+            json(200, buildJsonObject {
+                put("answered", answered); put("version", Updates.version)
+                put("checkedAt", Updates.checkedAt.takeIf { it > 0 }); put("latest", a?.version); put("url", a?.url)
+            })
         }
         // ---------------------------------------------------------------- services
         rest.size == 2 && rest[0] == "services" && method == "GET" -> {
@@ -507,7 +529,10 @@ private fun Web.settingsJson() = buildJsonObject {
     put("fileNameLayout", PlaylistFiles.NameLayout.of(s.fileNameLayout).name)
     put("fileNamePatterns", buildJsonArray { s.fileNamePatterns.forEach { add(it) } })
     if (seesUpdates()) put("updatesCheck", Updates.enabled)
+    put("descriptionSignature", s.descriptionSignature)
     put("isrcLookup", s.isrcLookup)
+    // Send to Lidarr: the address and the choices, and only whether the API key is set (never the key).
+    LidarrSettings.putInto(env, this)
 }
 
 /**

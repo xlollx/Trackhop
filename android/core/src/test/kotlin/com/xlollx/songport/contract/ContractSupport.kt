@@ -154,6 +154,15 @@ class ContractEnv : Env {
             override fun delete(name: String) { files.remove(name) }
         }
     }
+    /** Kodi's playlists folder: the files written to it, by name; null = none chosen. */
+    var kodiFiles: MutableMap<String, ByteArray>? = null
+    override fun kodiSink(): com.xlollx.songport.sync.WantedFolder.Sink? = kodiFiles?.let { files ->
+        object : com.xlollx.songport.sync.WantedFolder.Sink {
+            override fun names() = files.keys.toSet()
+            override fun write(name: String, mime: String, bytes: ByteArray) { files[name] = bytes }
+            override fun delete(name: String) { files.remove(name) }
+        }
+    }
     /** The Clone Hero songs folder; null = none chosen. */
     var songs: com.xlollx.songport.providers.CloneHeroProvider.Source? = null
     override fun songsSource() = songs

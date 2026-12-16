@@ -129,7 +129,10 @@ class ListeningTest {
 
     @Test fun mapsPeriodsPerSource() {
         assertEquals(listOf("1month", "6month", "12month"), listOf(Period.MONTH, Period.HALF_YEAR, Period.YEAR).map { Listening.lastFmPeriod(it) })
-        assertEquals(listOf("month", "half_yearly", "year"), listOf(Period.MONTH, Period.HALF_YEAR, Period.YEAR).map { Listening.listenBrainzRange(it) })
+        // ListenBrainz's "year" is the previous calendar year: the 12 months are this year's (this_year).
+        assertEquals(listOf("month", "half_yearly", "this_year"), listOf(Period.MONTH, Period.HALF_YEAR, Period.YEAR).map { Listening.listenBrainzRange(it) })
+        assertNull(Listening.listenBrainzRange(Period.RECENT))
+        assertNull(Listening.listenBrainzRange(Period.ALL))
         assertEquals(listOf("short_term", "medium_term", "long_term"), listOf(Period.MONTH, Period.HALF_YEAR, Period.YEAR).map { Listening.spotifyRange(it) })
         assertNull(Listening.lastFmPeriod(Period.RECENT))
         // A period the source cannot tell gives way to the one it can.
@@ -181,6 +184,31 @@ class ListeningTest {
         // Queen was heard the month before: the discovery is the next artist.
         assertEquals("Artist 1", w.discovery)
         assertEquals(listOf("https://c/1", "https://c/2", "https://c/3", "https://c/4", "https://c/5"), w.covers)
+    }
+
+    @Test fun hopbackLibrariesLeaveOutTheGameConnectors() {
+        fun svc(id: String, cat: com.xlollx.songport.providers.ServiceCatalog.Category? = null) =
+            object : com.xlollx.songport.providers.MusicProvider by com.xlollx.songport.providers.LocalFilesProvider {
+                override val id = id
+                override val serviceId = id
+                override val displayName = id
+                override val familyName = id
+                override val category get() = cat ?: com.xlollx.songport.providers.ServiceCatalog.info(id).category
+            }
+        val games = com.xlollx.songport.providers.ServiceCatalog.Category.GAMES
+        val qobuz = svc("qobuz"); val osu = svc("osu", games); val beat = svc("beatsaber", games)
+        assertEquals(listOf(qobuz.id), Listening.libraryServices(listOf(qobuz, osu, beat), emptyList()).map { it.id })
+    }
+
+    @Test fun anArtistsOnlyHopbackNeedsArtistsAndTellsNoSongs() {
+        val tidal = Wrapped.Service("tidal", "TIDAL")
+        assertNull(Wrapped.fromArtistsOnly(emptyList(), tidal, Period.YEAR, 2026, 1))
+        val w = Wrapped.fromArtistsOnly(listOf(Listening.ArtistPlays("B", 5), Listening.ArtistPlays("A", 9)), tidal, Period.YEAR, 2026, 1)!!
+        assertEquals(0, w.trackCount)
+        assertTrue(w.topTracks.isEmpty())
+        assertTrue(w.listening)
+        assertEquals("B", w.topArtist)
+        assertEquals(listOf(tidal), w.services)
     }
 
     @Test fun fewDatedSongsGiveNoAgeAndUnknownBeforeNoDiscovery() {
@@ -300,5 +328,12 @@ class ListeningTest {
         assertNull(Listening.spotifyRange(Period.ALL))
         assertNull(Listening.lastFmPeriod(Period.ALL))
         assertEquals(Period.ALL, Period.of("all"))
+    }
+
+    /** Spotify is a Hopback source again, as any other: chosen when asked for, and when it is the only one connected. */
+    @Test fun spotifyIsAHopbackSource() {
+        assertEquals(Source.SPOTIFY, Listening.choose(listOf(Source.LASTFM, Source.SPOTIFY), Source.SPOTIFY))
+        assertEquals(Source.SPOTIFY_WEB, Listening.choose(listOf(Source.SPOTIFY_WEB), null))
+        assertEquals(Source.SPOTIFY, Listening.choose(listOf(Source.SPOTIFY, Source.DEEZER), null))
     }
 }

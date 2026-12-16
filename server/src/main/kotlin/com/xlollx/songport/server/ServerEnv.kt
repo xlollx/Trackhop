@@ -41,6 +41,7 @@ class ServerEnv(
     override val tokens: TokenVault = JsonTokenVault(File(dataDir, "tokens.json"))
 
     init {
+        Texts.source = strings
         store.damagedCopy?.let { Log.add("storage", "store.json (the syncs, their history and the settings) could not be read, so Trackhop started empty; the unreadable file is kept as ${it.name}") }
         store.readLenientlyCopy?.let { Log.add("storage", "store.json was written by a newer Trackhop: read with what this version does not know left at its defaults. The file as it was is kept as ${it.name}; to get it all back, go back to the newer version") }
     }
@@ -87,6 +88,11 @@ class ServerEnv(
     /** The games folder (osu!, Beat Saber as targets): a folder of the server, where folders are allowed to this user. */
     override fun gamesSink(): com.xlollx.songport.sync.WantedFolder.Sink? =
         store.data.settings.gamesFolder.trim().takeIf { it.isNotEmpty() && may(Permissions.FOLDERS) && WantedFolderServer.folderProblem(it) == null }
+            ?.let { WantedFolderServer.DirSink(java.io.File(it)) }
+
+    /** Kodi's playlists folder: a folder of the server (with Docker, a mounted volume), where folders are allowed to this user. */
+    override fun kodiSink(): com.xlollx.songport.sync.WantedFolder.Sink? =
+        store.data.settings.kodiFolder.trim().takeIf { it.isNotEmpty() && may(Permissions.FOLDERS) && WantedFolderServer.folderProblem(it) == null }
             ?.let { WantedFolderServer.DirSink(java.io.File(it)) }
 
     /** The Clone Hero / YARG songs folder: a folder of the server, read only, where folders are allowed to this user. */

@@ -517,13 +517,34 @@ object BridgeCore {
                 "qobuz.playlists" -> ok(json.encodeToString(QobuzWebClient(ctx, slot).playlists()))
                 "qobuz.tracks" -> {
                     val id = arg ?: return err("missing playlist id")
-                    val all = qobuzCache.get(ck(slot, id)) { val c = QobuzWebClient(ctx, slot); if (id == LIKED) c.liked() else c.tracks(id) }
-                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all.size, extras?.getInt("offset") ?: 0)
+                    val offset = extras?.getInt("offset") ?: 0
+                    val all = qobuzCache.get(ck(slot, id)) { val c = QobuzWebClient(ctx, slot); if (id == LIKED) CountedLikes(c.favourites()) else c.tracks(id) }
+                    paged(json.encodeToString(all.drop(offset).take(PAGE)), all.size, offset).apply {
+                        // The favourites as Qobuz counts them, with their first page, for a two-way pair's Liked
+                        // songs: its total and the entries it gave that cannot be read. In keys of their own
+                        // ("total" stays the entries listed): an older Trackhop ignores them.
+                        val read = (all as? CountedLikes)?.read
+                        if (read != null && offset == 0) {
+                            read.total?.let { putInt("likedTotal", it) }
+                            if (read.skipped.isNotEmpty()) putString("likedSkipped", json.encodeToString(read.skipped))
+                        }
+                    }
+                }
+                // A favourite gone from the list, looked up by id (track/get): "offer" is "playable",
+                // "unavailable" or "unknown"; a failure says Qobuz's HTTP status as "status" where it has one.
+                // A Bridge from before answers "unknown method": Trackhop then has no lookup and keeps its bound.
+                "qobuz.offer" -> {
+                    val id = arg ?: return err("missing track id")
+                    try {
+                        Bundle().apply { putString("offer", QobuzWebClient(ctx, slot).offer(id).name.lowercase()) }
+                    } catch (e: QobuzWebClient.Failed) {
+                        err(NetWords.of(e)).apply { if (e.status != 0) putInt("status", e.status) }
+                    }
                 }
                 "qobuz.find" -> {
                     val id = arg ?: return err("missing playlist id")
                     val ids = extras?.getStringArray("ids")?.toSet() ?: emptySet()
-                    val listed = qobuzCache.peek(ck(slot, id)) ?: if (id == LIKED) qobuzCache.get(ck(slot, id)) { QobuzWebClient(ctx, slot).liked() } else null
+                    val listed = qobuzCache.peek(ck(slot, id)) ?: if (id == LIKED) qobuzCache.get(ck(slot, id)) { CountedLikes(QobuzWebClient(ctx, slot).favourites()) } else null
                     ok(json.encodeToString(listed?.filter { it.id in ids } ?: QobuzWebClient(ctx, slot).findEntries(id, ids)))
                 }
                 "qobuz.search" -> ok(json.encodeToString(QobuzWebClient(ctx, slot).search(arg ?: "", extras?.getString("isrc"))))
@@ -780,6 +801,13 @@ object BridgeCore {
     private val audiomackCache = ListCache<TrackDto>()
     private val tunefindCache = ListCache<TrackDto>()
     private val soundCloudCache = ListCache<kotlinx.serialization.json.JsonObject>()
+
+    /**
+     * Qobuz's favourite tracks as [qobuzCache] keeps them, with what Qobuz counted of that very
+     * listing ([QobuzWebClient.favourites]), which the first page of `qobuz.tracks` gives: a page
+     * served later never pairs one listing with another's count.
+     */
+    private class CountedLikes(val read: QobuzWebClient.Favourites) : List<TrackDto> by read.tracks
 
     /** One page of a listing, as the `tracks` methods answer: the page, the total, and where the next one starts. */
     private fun paged(pageJson: String, total: Int, offset: Int) = Bundle().apply {

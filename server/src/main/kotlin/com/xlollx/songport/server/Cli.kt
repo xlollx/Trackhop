@@ -67,7 +67,7 @@ object Cli {
     class Cmd(val name: String, val group: String, val usage: List<String>, val summary: String, val more: String = "", val subs: List<String> = emptyList())
 
     /** Every command: these, and the next release's (Features.v2, CliV2.kt). */
-    val COMMANDS: List<Cmd> get() = BASE_COMMANDS.filter { Features.v2 || it.name !in Features.V2_TOOLS } + CliConn.commands + CliRadio.commands + CliV2.commands + CliParity.commands + CliNotifications.commands + CliBlocklist.commands
+    val COMMANDS: List<Cmd> get() = BASE_COMMANDS.filter { Features.v2 || it.name !in Features.V2_TOOLS } + CliConn.commands + CliRadio.commands + CliV2.commands + CliParity.commands + CliNotifications.commands + CliBlocklist.commands + CliUpdater.commands
 
     private val BASE_COMMANDS = listOf(
         Cmd("syncs", "Syncs", listOf("syncs [--tag KEY=VALUE] [--label NAME] [--favorite]", "list [...]"), "list the syncs, with their last result",
@@ -76,7 +76,7 @@ object Cli {
         Cmd("run", "Syncs", listOf("run <sync>... | --all | --tag KEY=VALUE [--wait] [--anyway] [--confirm-removals] [--retry-not-found]"), "start syncs (--wait: until they end, with the result)",
             "--tag genre=metal, --label NAME and --favorite start a group: the syncs with that tag, wearing that label, or starred (those turned on).\n--anyway runs a sync that stopped because its destination looked much smaller than it was: you say the smaller one is right.\n--confirm-removals (with syncs you name) makes the removals a run held back, this once: see them first with trackhop preview <sync>.\n--retry-not-found (with syncs you name) searches again the tracks the last run did not find, which are otherwise not searched again for a month: after your server rescanned its library."),
         Cmd("new", "Syncs", listOf("new <service> <playlist> <service> [<playlist>] [options]", "new <radio or shazam> <service> [<playlist>] [--days mon,fri --from HH:MM --to HH:MM]"), "make a sync: from a playlist (or a link) to a playlist, a new one when left out",
-            "A radio station listens on --days from --from to --to (every day 08:00 to 10:00 when not given); Shazam brings every song you Shazam, every hour.\nOptions: --name NAME, --schedule manual|hourly|every_6h|daily|weekly or --every MINUTES, --at HH:MM, --days mon,fri (or 1,5),\n--changes add|mirror|archive (mirror also removes what leaves the source; archive keeps every track ever seen), --follows, --color NAME|#RRGGBB,\n--label NAME (a label's name or id: the card takes its colour), --tag KEY=VALUE (or --tag KEY; as many as wanted), --favorite,\n--two-way (also makes the reverse sync, marked <->, between two existing playlists of yours), --two-way-removals (with it: a track removed on one side is removed on the other).\nMatching: --strictness lenient|normal|strict, --explicit clean|either|explicit (--explicit-only: only that version, never the other;\n--no-explicit-only), --same-album (or --any-album), --studio-only (never a live,\nremix or acoustic version; --any-version undoes it), --keep-order (the destination keeps the source's order; --no-keep-order).\nCover: the source's cover goes to the target where it takes one (--copy-cover, the default; --no-copy-cover).\nStars (a playlist file towards a server that takes them): --copy-ratings copies the stars set in iTunes (--no-copy-ratings),\n--copy-computed-ratings those iTunes derived from the album too, for songs never rated (--no-copy-computed-ratings).\n--use-schedule NAME follows a saved schedule (trackhop schedules; none: the sync's own timing again)."),
+            "A radio station listens on --days from --from to --to (every day 08:00 to 10:00 when not given); Shazam brings every song you Shazam, every hour.\nOptions: --name NAME, --schedule manual|hourly|every_6h|daily|weekly or --every MINUTES, --at HH:MM, --days mon,fri (or 1,5),\n--changes add|mirror|archive (mirror also removes what leaves the source; archive keeps every track ever seen), --follows, --color NAME|#RRGGBB,\n--label NAME (a label's name or id: the card takes its colour), --tag KEY=VALUE (or --tag KEY; as many as wanted), --favorite,\n--two-way (also makes the reverse sync, marked <->, between two existing playlists of yours), --two-way-removals (with it: a track removed on one side is removed on the other).\nMatching: --strictness lenient|normal|strict, --explicit clean|either|explicit (--explicit-only: only that version, never the other;\n--no-explicit-only), --same-album (or --any-album), --studio-only (never a live,\nremix or acoustic version; --any-version undoes it), --keep-order (the destination keeps the source's order; --no-keep-order).\nFilters: --blocklist follow|always|never and --ai-filter follow|always|never (follow, the default, is as Settings has them).\nCover: the source's cover goes to the target where it takes one (--copy-cover, the default; --no-copy-cover).\nStars (a playlist file towards a server that takes them): --copy-ratings copies the stars set in iTunes (--no-copy-ratings),\n--copy-computed-ratings those iTunes derived from the album too, for songs never rated (--no-copy-computed-ratings).\n--use-schedule NAME follows a saved schedule (trackhop schedules; none: the sync's own timing again)."),
         Cmd("edit", "Syncs", listOf("edit <sync> [options]"), "change a sync: the same options as new", "Only what you name changes. --color none takes the colour off, --label none the label; --tag KEY=VALUE adds or changes a tag,\n--untag KEY takes one off; --favorite stars the sync, --unfavorite takes the star off.\n--two-way makes the reverse sync, --one-way deletes it (the playlists stay); --two-way-removals and --no-two-way-removals say whether a pair's removals travel too."),
         Cmd("enable", "Syncs", listOf("enable <sync> | disable <sync>"), "turn a sync's schedule on or off"),
         Cmd("disable", "Syncs", listOf("disable <sync>"), "turn a sync's schedule off"),
@@ -138,13 +138,20 @@ object Cli {
         Cmd("wanted", "Services and playlists", listOf(
             "wanted [--format json|csv|simple|m3u|text|lidarr] [--albums] [--all] [--sync S] [--service S] [--since 7d]",
             "wanted --everywhere [--missing-on SERVICE] [--format F] [--save-as NAME]",
+            "wanted lidarr-send [--dry-run] [--research] [--sync S]",
         ),
             "the tracks of your playlists missing on your own server (Navidrome, Jellyfin, Emby, Plex, Lyrion, Mopidy), each once",
             "What your syncs to your own server could not find, without doubles. --format prints the list as a file (to save with > file);\n" +
                 "lidarr is Lidarr's Custom List (artists with a known MusicBrainz id). --albums groups by album, --all shows the ticked ones too,\n" +
                 "--sync and --service narrow it (a sync's name or id; a source or target service), --since 7d, 24h or 2026-11-01 only the newer ones.\n" +
                 "--everywhere lists the tracks not found by all your syncs, on any service; --missing-on SERVICE only those missing there (spotify, tidal…).\n" +
-                "--save-as NAME saves the list as a new File playlist instead of printing it, to sync it on to any other service."),
+                "--save-as NAME saves the list as a new File playlist instead of printing it, to sync it on to any other service.\n" +
+                "lidarr-send (a preview: it is new, please check the result in Lidarr and report any problem) tells your own Lidarr (set up on the page,\n" +
+                "Tools > Missing on my server > Send to Lidarr, or with \"settings set lidarrUrl ...\" and lidarrApiKey) to look for the single or album that\n" +
+                "holds each missing song, and nothing else: --dry-run only lists what would be sent (nothing changes, Lidarr is not called), --research\n" +
+                "searches again the albums already monitored and the songs sent before, --sync narrows it to one sync.\n" +
+                "A run asks MusicBrainz for about 45 seconds at most: what is left says so, and the same command again goes on.",
+            subs = listOf("lidarr-send")),
         Cmd("export", "Services and playlists", listOf("export <service> <playlist> [<file>] [--format csv|m3u|xspf|jspf|wpl|zpl|txt|json|opml]"), "a playlist as a file (to stdout without <file>)"),
         Cmd("files", "Files and backups", listOf(
             "files",
@@ -178,13 +185,21 @@ object Cli {
             listOf("kinds", "add", "edit", "on", "off", "rm", "test")),
         Cmd("webhook", "Notifications", listOf("webhook", "webhook set <url> [--secret S] [--events sync.started,sync.finished,sync.failed,backup.finished,wanted.added,multi.finished]", "webhook off"),
             "the address Trackhop POSTs its events to", subs = listOf("set", "off")),
-        Cmd("settings", "Other", listOf("settings", "settings set <key> <value>"), "the settings: theme, backupSchedule, backupFolder, wantedFolder, wantedFolderFormats, wantedFolderPerSync, gamesFolder, updatesCheck", subs = listOf("set")),
+        Cmd("settings", "Other", listOf("settings", "settings set <key> <value>"), "the settings: theme, backupSchedule, backupFolder, wantedFolder, wantedFolderFormats, wantedFolderPerSync, gamesFolder, updatesCheck, lidarrUrl, lidarrApiKey (never shown again: lidarrApiKeySet tells whether it is saved), lidarrQualityProfile, lidarrMetadataProfile, lidarrRootFolder, lidarrAutoSend", subs = listOf("set")),
         Cmd("stats", "Other", listOf("stats"), "your numbers: tracks moved, time saved, busiest route, top artists"),
+        Cmd("statistics", "Other", listOf("statistics [--days N] [--sync S]", "statistics runs [<sync>] [--since 7d] [--limit N] [--offset N]"),
+            "your syncs over time: runs that ended well or failed, tracks added and removed, not found, the last backup",
+            "From the run history this server keeps (a year at most). --days: how many days back, 30 unless said (up to 366;\nbeyond 92 they are counted week by week). statistics runs: the history itself, newest first.", subs = listOf("runs")),
         Cmd("tasks", "Other", listOf("tasks", "task <id>"), "the background tasks (backups, duplicates), and one of them"),
         Cmd("task", "Other", listOf("task <id>"), "one background task"),
         Cmd("log", "Other", listOf("log [--lines N]"), "the server's last log lines (the admin's)"),
         Cmd("diagnostics", "Other", listOf("diagnostics [--since 24h] [--names] [--out <file>]"), "a report for asking for help: version, system, services, syncs, runs and log, without secrets",
             "--since: how far back (90m, 24h, 7d, 2w). Names of syncs, playlists and tracks are left out unless --names. The admin's."),
+        Cmd("signature", "Other", listOf("signature", "signature on|off", "signature remove [--wait]"),
+            "the line \"Synced with Trackhop\" at the end of the descriptions of the playlists Trackhop writes to: whether it is on, turn it on or off, take it off",
+            "On unless turned off (the same as settings set descriptionSignature true|false). It goes after the text already there, once, and is left out where it would not fit.\n" +
+                "remove takes the line off the end of the descriptions it was added to (the rest of each stays) and turns it off; it runs in the background, --wait follows it.",
+            listOf("on", "off", "remove")),
         Cmd("status", "Other", listOf("status"), "version, syncs, what is running"),
         Cmd("mcp", "Other", listOf("mcp"), "serve Trackhop's tools to an AI assistant (MCP, over stdin/stdout)"),
         Cmd("completion", "Other", listOf("completion bash|zsh|fish"), "the shell's completion for trackhop",
@@ -194,7 +209,7 @@ object Cli {
     )
 
     /** The switches with no value, and the options that take one (--name NAME or --name=NAME). */
-    private val FLAGS = setOf("artist-names-differ", "no-artist-names-differ", "no-same-album", "no-studio-only", "no-follows", "json", "wait", "all", "albums", "anyway", "dry-run", "remove", "follows", "favorite", "unfavorite", "confirm-removals", "two-way", "one-way", "two-way-removals", "no-two-way-removals", "apply", "names", "upcoming", "encrypted", "replaces-device", "replace-sign-ins", "same-album", "any-album", "studio-only", "any-version", "keep-order", "no-keep-order", "everywhere", "copy-ratings", "no-copy-ratings", "copy-cover", "no-copy-cover", "copy-computed-ratings", "no-copy-computed-ratings", "retry-not-found", "preview", "yes", "explicit-only", "no-explicit-only") + CliParity.flags
+    private val FLAGS = setOf("artist-names-differ", "no-artist-names-differ", "no-same-album", "no-studio-only", "no-follows", "json", "wait", "all", "albums", "anyway", "dry-run", "research", "remove", "follows", "favorite", "unfavorite", "confirm-removals", "two-way", "one-way", "two-way-removals", "no-two-way-removals", "apply", "names", "upcoming", "encrypted", "replaces-device", "replace-sign-ins", "same-album", "any-album", "studio-only", "any-version", "keep-order", "no-keep-order", "everywhere", "copy-ratings", "no-copy-ratings", "copy-cover", "no-copy-cover", "copy-computed-ratings", "no-copy-computed-ratings", "retry-not-found", "preview", "yes", "explicit-only", "no-explicit-only") + CliParity.flags + CliUpdater.flags
     private val VALUED = setOf("url", "token", "user", "name", "schedule", "every", "at", "days", "changes", "color", "format", "limit", "offset", "run", "secret", "events", "set", "lines", "pattern", "tag", "untag", "label", "sync", "service", "since", "out", "title", "description", "country", "currency", "playlists", "genre", "year", "rating", "most-played", "played-at-least", "added-months", "artist", "bpm", "way", "strictness", "explicit", "kind", "category", "missing-on", "save-as", "backup") + CliV2.valued + CliConn.valued + CliRadio.valued + CliParity.valued
     val OPTIONS: List<String> get() = (FLAGS + VALUED).sorted().map { "--$it" }
 
@@ -227,7 +242,7 @@ object Cli {
     }
 
     private fun helpFor(name: String): String? {
-        val c = COMMANDS.firstOrNull { it.name == name } ?: return null
+        val c = COMMANDS.firstOrNull { it.name == (CliV2.aliases[name] ?: name) } ?: return null
         return buildString {
             c.usage.forEach { append("trackhop ").append(it).append('\n') }
             append('\n').append(c.summary.replaceFirstChar { it.uppercase() }).append(".\n")

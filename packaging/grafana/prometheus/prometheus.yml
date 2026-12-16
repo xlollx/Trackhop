@@ -1,0 +1,13 @@
+# Prometheus for Trackhop: one scrape job, every 30 seconds.
+global:
+  scrape_interval: 30s
+
+scrape_configs:
+  - job_name: trackhop
+    metrics_path: /api/v1/metrics
+    # The API token, read from this file on every scrape (the folder ./secrets of this set-up is
+    # mounted at /run/secrets). A new token: replace the file's content, no restart.
+    authorization:
+      credentials_file: /run/secrets/trackhop-token
+    static_configs:
+      - targets: ["trackhop:8080"]

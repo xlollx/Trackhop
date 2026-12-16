@@ -66,6 +66,21 @@ object Blocklist {
     fun checker(settings: Settings): Checker =
         Checker(settings.blocklist, if (settings.skipAiArtists) AiArtists.current else null, settings.aiNotAi.toSet())
 
+    /** The entries [job] applies: Settings' list unless the sync says never; [FilterMode.ON] applies it as it is (empty: nothing to block). */
+    fun entriesFor(settings: Settings, job: com.xlollx.songport.model.SyncJob): List<Entry> =
+        if (job.blocklistMode == com.xlollx.songport.model.FilterMode.OFF) emptyList() else settings.blocklist
+
+    /** Whether [job] skips known AI artists: Settings' switch, unless the sync says always or never. */
+    fun aiFor(settings: Settings, job: com.xlollx.songport.model.SyncJob): Boolean = when (job.aiFilterMode) {
+        com.xlollx.songport.model.FilterMode.ON -> true
+        com.xlollx.songport.model.FilterMode.OFF -> false
+        com.xlollx.songport.model.FilterMode.FOLLOW -> settings.skipAiArtists
+    }
+
+    /** The checker of one sync: its own choice over Settings' (see [entriesFor], [aiFor]). With both on follow it is [checker] of [settings]. */
+    fun checker(settings: Settings, job: com.xlollx.songport.model.SyncJob): Checker =
+        Checker(entriesFor(settings, job), if (aiFor(settings, job)) AiArtists.current else null, settings.aiNotAi.toSet())
+
     /**
      * One line of a list as typed: "Artist" blocks the artist, "Artist - Title" (also " – ", " — ")
      * one song. Null for a blank line. The first spaced dash splits, so "Jay-Z" stays one name.

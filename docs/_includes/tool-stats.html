@@ -1,0 +1,121 @@
+{%- comment -%}
+  /stats: what a playlist file holds, and a card to share, worked out in the browser (assets/tools/stats-ui.js).
+  The look is the one of /hopback (the wr- parts of tools.css). The texts are in _data/tools_more/<lang>.yml,
+  English for a language that has none. No request leaves this page.
+{%- endcomment -%}
+{%- assign lang = page.lang | default: 'en' | slice: 0, 2 -%}
+{%- assign en = site.data.tools_more.en -%}
+{%- assign s = site.data.tools_more[lang] | default: en -%}
+{%- assign d = s.stats -%}
+{%- unless d -%}{%- assign s = en -%}{%- assign d = en.stats -%}{%- endunless -%}
+{%- capture down -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>{%- endcapture -%}
+{%- capture tick -%}<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{%- endcapture -%}
+<div class="tool wr st" id="stats-tool">
+  <div class="wr-intro">
+    <p class="tool-kicker">{{ s.kicker }}</p>
+    <h1>{{ d.h1 }}</h1>
+    <p class="tool-lead">{{ d.lead }}</p>
+  </div>
+  <div class="tool-drop">
+    <strong class="tool-drop-title">{{ d.drop }}</strong>
+    <label class="tool-btn ghost tool-file"><input type="file"><span>{{ s.choose }}</span></label>
+    <span class="tool-muted">{{ s.formats }}</span>
+    <span class="tool-priv"><span aria-hidden="true">●</span> {{ s.priv }}</span>
+  </div>
+  <noscript><p class="tool-error">{{ s.noscript }}</p></noscript>
+  <div class="tool-progress" hidden>
+    <div class="tool-progress-row"><span class="tool-progress-text" role="status"></span><button type="button" class="tool-btn ghost small tool-cancel">{{ s.js.cancel }}</button></div>
+    <progress max="1" value="0"></progress>
+  </div>
+  <div class="tool-errors" role="alert"></div>
+
+  <div class="wr-story" hidden>
+    <section class="wr-chapter" data-ch="totals" aria-labelledby="st-c-totals">
+      <div class="wr-minutes">
+        <div>
+          <p class="wr-eyebrow" id="st-c-totals"><span class="wr-sr">{{ d.playing_eyebrow }}: </span><span data-t="file"></span></p>
+          <p class="wr-big" data-t="big"></p>
+          <p class="wr-unit" data-t="unit"></p>
+          <p class="wr-as" data-t="as"></p>
+          <dl class="wr-trio" data-t="trio"></dl>
+        </div>
+        <div class="wr-panel" data-t="artists-panel">
+          <h3>{{ d.artists_h }}</h3>
+          <ol class="wr-rank" data-t="artists"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="wr-chapter" data-ch="years" aria-labelledby="st-c-years" hidden>
+      <div class="wr-head">
+        <p class="wr-eyebrow">{{ d.years_eyebrow }}</p>
+        <h2 id="st-c-years">{{ d.years_h }}</h2>
+      </div>
+      <div class="wr-panel">
+        <ol class="wr-cols" data-t="years"></ol>
+        <p class="wr-cap" data-t="years-cap"></p>
+      </div>
+    </section>
+
+    <section class="wr-chapter" data-ch="lengths" aria-labelledby="st-c-lengths" hidden>
+      <div class="wr-head">
+        <p class="wr-eyebrow">{{ d.lengths_eyebrow }}</p>
+        <h2 id="st-c-lengths">{{ d.lengths_h }}</h2>
+      </div>
+      <div class="wr-two">
+        <div class="wr-panel">
+          <h3>{{ d.longest_h }}</h3>
+          <ol class="wr-rank" data-t="longest"></ol>
+        </div>
+        <div class="wr-panel">
+          <h3>{{ d.shortest_h }}</h3>
+          <ol class="wr-rank" data-t="shortest"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="wr-chapter" data-ch="card" aria-labelledby="st-c-card">
+      <div class="wr-head">
+        <p class="wr-eyebrow">{{ d.card_eyebrow }}</p>
+        <h2 id="st-c-card">{{ d.card_h }}</h2>
+      </div>
+      <div class="wr-share">
+        <div class="wr-share-side">
+          <fieldset class="wr-themes">
+            <legend>{{ d.look }}</legend>
+            {%- assign looks = "beam,violet,paper,night" | split: "," -%}
+            {%- for look in looks %}
+            <label class="wr-theme"><input type="radio" name="st-look" value="{{ look }}"{% if forloop.first %} checked{% endif %}><span class="wr-sw {{ look }}"></span>{{ d.looks[look] }}{{ tick }}</label>
+            {%- endfor %}
+          </fieldset>
+          <p class="tool-muted">{{ d.card_note }}</p>
+        </div>
+        <div class="wr-canvases">
+          <figure>
+            <canvas class="wr-story-c" data-card="story" width="1080" height="1920" role="img"></canvas>
+            <button class="tool-btn" type="button" data-save="story" disabled>{{ down }}{{ d.save_story }}</button>
+            <figcaption>1080 × 1920, PNG</figcaption>
+          </figure>
+          <figure>
+            <canvas class="wr-square-c" data-card="square" width="1080" height="1080" role="img"></canvas>
+            <button class="tool-btn ghost" type="button" data-save="square" disabled>{{ down }}{{ d.save_square }}</button>
+            <figcaption>1080 × 1080, PNG</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="tool-cta"><span>{{ d.cta }}</span><a class="tool-btn" href="{% if lang == 'en' %}/{% else %}/{{ lang }}/{% endif %}">{{ s.get }}</a></div>
+
+  <div class="wr-about">
+    <h2>{{ d.what_h }}</h2>
+    <ul>{% for item in d.what %}
+      <li>{{ item }}</li>{% endfor %}
+    </ul>
+    <h2>{{ d.stays_h }}</h2>
+    <p>{{ d.stays }}</p>
+  </div>
+</div>
+<script type="application/json" id="tool-strings">{{ s.js | jsonify }}</script>
+<script type="module" src="{{ '/assets/tools/stats-ui.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

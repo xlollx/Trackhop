@@ -141,8 +141,9 @@ private fun Web.myRecordsWrite(r: Web.Req, here: String, wants: Boolean) {
             "bought" -> {
                 val id = release ?: return back("No record picked.", true)
                 val item = Discogs.keptWantlist(env)?.items?.firstOrNull { it.id == id } ?: runBlocking { Discogs.release(env, id) }
-                runBlocking { Discogs.bought(env, item) }
-                back("${item.title} moved to your collection.")
+                val b = runBlocking { Discogs.bought(env, item) }
+                // Discogs asked to slow down before it came off the wantlist: the next open of the wantlist does it.
+                back(if (b.wantlistPending) "${item.title} moved to your collection; I'll remove it from the wantlist as soon as Discogs allows." else "${item.title} moved to your collection.")
             }
             "remove-ask", "remove" -> {
                 // Only what was ticked, as the lists as last read name it; never more than MAX_REMOVE.
@@ -200,7 +201,9 @@ internal fun Web.apiMyRecordsWrite(method: String, rest: List<String>, query: Ma
                 "bought" -> {
                     val id = b.text("release")?.toLongOrNull() ?: throw BadCall("\"release\": the Discogs release number.")
                     val item = Discogs.keptWantlist(env)?.items?.firstOrNull { it.id == id } ?: Discogs.release(env, id)
-                    itemJson(Discogs.bought(env, item))
+                    val bought = Discogs.bought(env, item)
+                    // "wantlistPending": in the collection, off the wantlist once Discogs allows (the next read of the wantlist).
+                    JsonObject(itemJson(bought.item) + ("wantlistPending" to JsonPrimitive(bought.wantlistPending)))
                 }
                 else -> {
                     if (b.flag("confirm") != true) throw BadCall("Removing needs \"confirm\": true. Nothing was removed.")

@@ -102,6 +102,17 @@ internal fun changed(job: SyncJob, b: JsonObject): SyncJob {
     return job.copy(mirrorRemovals = mode == "mirror", followsChanges = mode == "mirror" && (follows ?: job.followsChanges), archive = mode == "archive")
 }
 
+/** A sync's own choice for a filter ("blocklist", "aiFilter"): follow (Settings'), always or never; null when not given. */
+internal fun filterMode(b: JsonObject, key: String): com.xlollx.songport.model.FilterMode? {
+    val t = b.text(key)?.lowercase() ?: return null
+    return when (t) {
+        "follow", "settings" -> com.xlollx.songport.model.FilterMode.FOLLOW
+        "always", "on" -> com.xlollx.songport.model.FilterMode.ON
+        "never", "off" -> com.xlollx.songport.model.FilterMode.OFF
+        else -> throw IllegalArgumentException("\"$key\" is follow (as Settings has it), always or never.")
+    }
+}
+
 /**
  * [job] with the matching choices in [b] (the editor's "Matching"): "policy" {strictness: lenient,
  * normal or strict (or -1, 0, 1); explicit: clean, either or explicit (or -1, 0, 1); sameAlbum;
@@ -110,6 +121,8 @@ internal fun changed(job: SyncJob, b: JsonObject): SyncJob {
 internal fun matching(job: SyncJob, b: JsonObject): SyncJob {
     var j = job
     b.flag("keepOrder")?.let { j = j.copy(keepOrder = it) }
+    filterMode(b, "blocklist")?.let { j = j.copy(blocklistMode = it) }
+    filterMode(b, "aiFilter")?.let { j = j.copy(aiFilterMode = it) }
     val p = b["policy"] ?: return j
     if (p !is JsonObject) throw IllegalArgumentException("\"policy\" is an object: {\"strictness\": \"strict\", \"explicit\": \"clean\", \"sameAlbum\": true, \"studioOnly\": true}.")
     fun level(k: String, words: List<String>): Int? {
@@ -321,7 +334,7 @@ internal fun Web.apiSyncs(ex: HttpExchange, method: String, rest: List<String>, 
             val report = env.store.data.reports.firstOrNull { it.id == rest[1] } ?: return true.also { error(404, "No run with that id.") }
             val job = env.store.job(report.jobId) ?: return true.also { error(404, "The sync of that run is gone.") }
             when (method) {
-                "GET" -> json(200, reviewOf(report))
+                "GET" -> json(200, reviewOf(report, job))
                 "POST" -> {
                     val b = apiJson(ex) ?: return true.also { error(400, "Send JSON: {\"action\": \"ignore\", \"tracks\": [\"<id>\"]}.") }
                     reviewAction(job, report, b, json, error)
@@ -430,9 +443,13 @@ private fun Web.runsPage(sync: String?, query: Map<String, String>, json: (Int, 
     })
 }
 
-private fun reviewOf(r: SyncReport) = buildJsonObject {
+private fun Web.reviewOf(r: SyncReport, job: SyncJob) = buildJsonObject {
     put("runId", r.id); put("syncId", r.jobId); put("started", r.startedEpoch)
     put("notFound", buildJsonArray { r.unmatchedTracks.forEach { add(trackRef(it)) } })
+    // Among notFound (as before, for the clients that read only that), the songs the target found and refused
+    // when they were added, each with the service's answer, and the service that refused them.
+    put("rejectedTracks", buildJsonArray { r.refusedTracks.forEach { t -> add(buildJsonObject { put("track", trackRef(t)); put("reason", r.rejected[t.id].orEmpty()) }) } })
+    put("rejectedBy", label(job.target.provider))
     put("toCheck", buildJsonArray { r.reviewTracks.forEach { add(review(it)) } })
     put("removed", buildJsonArray { r.removedTracks.forEach { add(trackRef(it)) } })
 }
@@ -492,7 +509,7 @@ private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, js
     done.fold(
         onSuccess = { msg ->
             val now = env.store.data.reports.firstOrNull { it.id == report.id } ?: report
-            json(200, buildJsonObject { put("done", msg); put("review", reviewOf(now)) })
+            json(200, buildJsonObject { put("done", msg); put("review", reviewOf(now, job)) })
         },
         onFailure = { if (it is IllegalArgumentException) error(400, it.message ?: "Wrong request.") else error(502, it.message ?: it.javaClass.simpleName) },
     )

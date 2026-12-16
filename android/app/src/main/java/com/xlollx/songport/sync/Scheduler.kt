@@ -123,6 +123,8 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                     val requeued = !scheduled && report.offline && OfflineQueue.requeueAfterLoss(ctx, job.id)
                     if (!report.offline && report.netError == null) OfflineQueue.settled(ctx, job.id)
                     SupportPrompt.offer(store, report)
+                    // "Keep it up to date on its own?" on the Syncs list: after the first run that went well, of one sync started by the user.
+                    ScheduleOffer.offer(store, report, byHand = !scheduled && batch == null && jobId != ALL)
                     // "Missing on my server" also saved to its folder, when one is chosen: never part of the sync's outcome.
                     if (Wanted.isServer(job.target.provider)) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { WantedFolderExport.run(ctx) }
                     // The same list to the Trackhop server, when "Send to my Trackhop server" is on: a failure is one log line.

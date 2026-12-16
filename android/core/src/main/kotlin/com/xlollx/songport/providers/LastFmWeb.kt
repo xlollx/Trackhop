@@ -200,8 +200,11 @@ object LastFmWeb {
     /** One row of a chart list: a track (or, on the artists page, an artist in [title] with [artist] empty). */
     data class Row(val title: String, val artist: String, val url: String, val plays: Int = 0)
 
-    /** One page as read: its rows, the rows left out, and the last page the pagination names (1 when none). */
-    data class Page(val rows: List<Row>, val unreadable: Int, val lastPage: Int)
+    /**
+     * One page as read: its rows, the rows left out, and the last page the pagination names (1 when
+     * none); [shape] the first row left out as the log may say it (classes and attribute names only).
+     */
+    data class Page(val rows: List<Row>, val unreadable: Int, val lastPage: Int, val shape: String? = null)
 
     /** The page was not the list: a browser check, a sign-in, another layout. */
     class NotAList : Exception("not a list page")
@@ -487,6 +490,12 @@ object LastFmWeb {
             }
             out += parsed.rows
             unreadable += parsed.unreadable
+            // Rows found against rows read (16/12: "0 listed, 49 unreadable" said nothing of why): the
+            // first page always, any page that left rows out with the shape of the first one left out.
+            val found = parsed.rows.size + parsed.unreadable
+            if (found > 0 && (page == 1 || parsed.unreadable > 0)) runCatching {
+                env.log(p.id, "web $what page $page: $found rows found, ${parsed.rows.size} read" + (parsed.shape?.let { "; first row left out: $it" } ?: ""))
+            }
             last = maxOf(last, parsed.lastPage)
             if (parsed.rows.isEmpty() || out.size >= limit || page >= last || page >= maxPages) break
             page++
@@ -636,6 +645,14 @@ object LastFmWeb {
     private val LINK = Regex("""<a\b([^>]*)>(.*?)</a>""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
     private val COUNT = Regex("""chartlist-count-bar-value[^>]*>\s*([\d.,\s  ]+)""", RegexOption.IGNORE_CASE)
     private val TAG = Regex("<[^>]+>")
+    /** An opening tag with the track's data in it (the row's own, its play link's). */
+    private val DATA_ATTR = Regex("""<[a-z]+\b[^>]*\bdata-(?:track|artist)-[a-z]+\s*=[^>]*>""", RegexOption.IGNORE_CASE)
+    /** The user's library's way to a track's page: `/user/<name>/library/music/…` is `/music/…`. */
+    private val LIBRARY_PREFIX = Regex("""^/user/[^/]+/library(?=/music/)""")
+    private val CELL_CLASS = Regex("""<td\b[^>]*\bclass\s*=\s*["']([^"']*)["']""", RegexOption.IGNORE_CASE)
+    private val OPEN_TAG = Regex("""<[a-z][a-z0-9]*\b([^>]*)>""", RegexOption.IGNORE_CASE)
+    private val QUOTED = Regex(""""[^"]*"|'[^']*'""")
+    private val ATTR_NAME = Regex("""([a-zA-Z_:][-\w:.]*)\s*=""")
     private val PAGE = Regex("""href="[^"]*[?&](?:amp;)?page=(\d+)""", RegexOption.IGNORE_CASE)
     private val TRACK_HREF = Regex("""^/music/([^/?#]+)/_/([^/?#]+)""")
     private const val SEARCH_PATH = "/search/tracks"
@@ -679,14 +696,27 @@ object LastFmWeb {
     /** The rows of the chart list(s) of [html], the one playing now skipped, and the last page named. */
     private fun chart(html: String): Page {
         var bad = 0
+        var shape: String? = null
         val rows = ROW.findAll(html).mapNotNull { m ->
-            if (NOW.containsMatchIn(m.value.substringBefore('>') + ">")) return@mapNotNull null
-            // A row with no name cell is no track (an ad's or a spacer's): skipped, not unreadable.
-            if (!NAME.containsMatchIn(m.groupValues[1])) return@mapNotNull null
-            row(m.groupValues[1]) ?: run { bad++; null }
+            val open = m.value.substringBefore('>') + ">"
+            if (NOW.containsMatchIn(open)) return@mapNotNull null
+            // A row with no name cell and no track's name is no track (an ad's or a spacer's): skipped, not unreadable.
+            if (!NAME.containsMatchIn(m.groupValues[1]) && !m.value.contains("data-track-name", ignoreCase = true)) return@mapNotNull null
+            row(open, m.groupValues[1]) ?: run { bad++; if (shape == null) shape = shape(m.value); null }
         }.toList()
         val last = PAGE.findAll(html).mapNotNull { it.groupValues[1].toIntOrNull() }.maxOrNull() ?: 1
-        return Page(rows, bad, last)
+        return Page(rows, bad, last, shape)
+    }
+
+    /**
+     * What a row left out is made of, for the log: its cells' classes and the names of the attributes
+     * in it (`data-track-name`, `title`...), never a value (no name, no address).
+     */
+    internal fun shape(tr: String): String {
+        val cells = CELL_CLASS.findAll(tr).map { it.groupValues[1].trim().split(Regex("\\s+")).first() }.distinct().toList()
+        // The values out first: only the names are said.
+        val attrs = OPEN_TAG.findAll(tr).flatMap { ATTR_NAME.findAll(QUOTED.replace(it.groupValues[1], " ")).map { a -> a.groupValues[1].lowercase() } }.distinct().sorted().toList()
+        return "cells: ${cells.ifEmpty { listOf("none") }.joinToString(" ")}; attributes: ${attrs.ifEmpty { listOf("none") }.joinToString(" ")}"
     }
 
     /**
@@ -700,22 +730,57 @@ object LastFmWeb {
             A_TAG.findAll(html).any { m -> !OWN_NAV.containsMatchIn(m.value) && href.containsMatchIn(m.value) }
     }
 
-    private fun row(tr: String): Row? {
-        val nameLink = NAME.find(tr)?.groupValues?.get(1)?.let { LINK.find(it) } ?: return null
-        val attrs = XmlTokens.attributes(nameLink.groupValues[1])
-        val href = attrs["href"].orEmpty()
-        val title = (attrs["title"] ?: text(nameLink.groupValues[2])).trim().ifEmpty { return null }
-        val fromHref = TRACK_HREF.find(href)
-        val artist = ARTIST.find(tr)?.groupValues?.get(1)?.let { LINK.find(it) }?.let { a -> (XmlTokens.attributes(a.groupValues[1])["title"] ?: text(a.groupValues[2])).trim() }
-            ?: fromHref?.groupValues?.get(1)?.let(::pathName)
+    /**
+     * One row ([open] its `<tr …>` tag, [tr] what it holds), read by what says the most and changes the
+     * least (16/12: the name cell's first link came to carry no name, and every row was left out). The
+     * title: the track's own data attribute (`data-track-name`, on the row or its play link, as every
+     * chart list has had it), else the name cell's first link that names something (its title, else its
+     * text), else the row's first link to the track's page, else the name in that page's address. The
+     * artist: its cell's link, else `data-artist-name`, else the track's address. The address is the
+     * track's page on the site (`/music/<artist>/_/<track>`, the user's library's `/user/<name>/library/music/…`
+     * taken back to it: the id the loved list gives too); the name link's own on the artists' list.
+     * Null when nothing names it (a row with no link and no data: left out, counted).
+     */
+    private fun row(open: String, tr: String): Row? {
+        val whole = open + tr
+        fun data(name: String) = DATA_ATTR.findAll(whole).firstNotNullOfOrNull { m ->
+            XmlTokens.attributes(m.value)[name]?.trim()?.takeIf { it.isNotEmpty() }
+        }
+        val links = LINK.findAll(tr).map { XmlTokens.attributes(it.groupValues[1]) to it.groupValues[2] }.toList()
+        fun named(attrs: Map<String, String>, inner: String) = attrs["title"]?.trim()?.takeIf { it.isNotEmpty() } ?: text(inner).trim().takeIf { it.isNotEmpty() }
+        val nameCell = NAME.find(tr)?.groupValues?.get(1)
+        val nameLinks = nameCell?.let { c -> LINK.findAll(c).map { XmlTokens.attributes(it.groupValues[1]) to it.groupValues[2] }.toList() }.orEmpty()
+        val nameLink = nameLinks.firstOrNull { (a, inner) -> named(a, inner) != null }
+        // The track's page (the user's library's address taken back to the site's): the name cell's link
+        // to it as before (the same ids), else the row's first link to it, else its data.
+        val trackLink = links.firstOrNull { (a, _) -> trackPath(a["href"]) != null }
+        val path = nameLinks.firstNotNullOfOrNull { (a, _) -> trackPath(a["href"]) } ?: trackPath(trackLink?.first?.get("href")) ?: trackPath(data("data-track-url"))
+        val title = data("data-track-name")
+            ?: nameLink?.let { (a, inner) -> named(a, inner) }
+            ?: trackLink?.let { (a, inner) -> named(a, inner) }
+            ?: path?.let { TRACK_PATH.matchEntire(it)?.groupValues?.get(2)?.let(::pathName) }
+            ?: return null
+        val artist = ARTIST.find(tr)?.groupValues?.get(1)?.let { LINK.find(it) }?.let { a -> named(XmlTokens.attributes(a.groupValues[1]), a.groupValues[2]) }
+            ?: data("data-artist-name")
+            ?: path?.let { TRACK_PATH.matchEntire(it)?.groupValues?.get(1)?.let(::pathName) }
             ?: ""
+        // No track's page (the artists' list): the name link's own address, as before.
+        val href = nameLink?.first?.get("href") ?: nameLinks.firstOrNull()?.first?.get("href") ?: ""
         val url = when {
+            path != null -> SITE + path
             href.startsWith("/") -> SITE + href
             href.startsWith("https://") -> href
             else -> ""
         }
         val plays = COUNT.find(tr)?.groupValues?.get(1)?.filter { it.isDigit() }?.toIntOrNull() ?: 0
         return Row(title, artist, url, plays)
+    }
+
+    /** `/music/<artist>/_/<track>` from a link to a track's page, the site's or the user's library's; null for any other. */
+    private fun trackPath(href: String?): String? {
+        val h = XmlTokens.unescape(href ?: return null).removePrefix(SITE).substringBefore('?').substringBefore('#')
+            .replace(LIBRARY_PREFIX, "")
+        return TRACK_PATH.matchEntire(h)?.value
     }
 
     private fun text(html: String) = XmlTokens.unescape(TAG.replace(html, "")).replace(Regex("\\s+"), " ")

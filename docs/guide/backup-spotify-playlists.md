@@ -93,6 +93,6 @@ schedule: handy on a computer or NAS that is always on.
 - [Save Discover Weekly before it changes](save-discover-weekly)
 - [Remove duplicate songs from a playlist](remove-duplicates-spotify)
 - [Fix greyed-out songs](fix-greyed-out-songs)
-- [Your Wrapped, whenever you want](wrapped-anytime)
+- [Hopback, whenever you want](hopback)
 
 [Download Trackhop](/) · [Getting started](getting-started) · [All guide pages](./)

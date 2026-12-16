@@ -82,7 +82,7 @@ plugin whose status answers carry no `slots`, since it would serve the first acc
 | `soundcloud.` | `status`, `disconnect`, `playlists`, `playlistInfo`, `version`, `tracks`, `search`, `create`, `add`, `remove`, `reorder`, `rename`, `visibility`, `delete` |
 | `liveone.` | `status`, `disconnect`, `presets`, `search`, `add` |
 | `anghami.` | `status`, `disconnect`, `playlists`, `tracks`, `search`, `create`, `add`, `remove`, `rename`, `delete` |
-| `qobuz.` | `status`, `disconnect`, `playlists`, `tracks`, `search`, `create`, `add`, `remove`, `rename`, `visibility`, `delete` |
+| `qobuz.` | `status`, `disconnect`, `playlists`, `tracks`, `search`, `create`, `add`, `remove`, `rename`, `visibility`, `delete`, `offer` |
 | `net.` | `status`, `fetch`, `chunk`: the public pages of the link sources and TikTok, for the store builds |
 | `audio.` | `recognize`: the song in a TikTok video's sound |
 
@@ -145,6 +145,22 @@ with `ids` removes each one and answers `kept`, the ones Amazon still names as s
 `amazon.search` with the extra `kind` `album` or `artist` finds albums or artists. Trackhop asks for
 them only of a plugin whose status reports `version` 58 or more; an older one would read `__albums__`
 or `__artists__` as a playlist id.
+
+### Qobuz Liked songs in a two-way pair (`qobuz.tracks` with `__liked__`, `qobuz.offer`)
+
+The favourite tracks are Trackhop's Liked songs on Qobuz. The first page (`offset` 0) of
+`qobuz.tracks` with `arg` `__liked__` also answers `likedTotal`, the favourites Qobuz counts (its
+`tracks.total`), and `likedSkipped`, JSON: the entries Qobuz gave that cannot be read (no id or no
+title), each with what it had. `total` stays the entries listed, and later pages and other playlists
+carry neither key. Trackhop takes a song gone from the favourites for an unlike only when the tracks
+listed and the skipped entries make that count. `qobuz.offer` with `arg` a track id looks the track
+up (Qobuz's `track/get`) and answers `offer`: `playable` (Qobuz streams it: it was unliked),
+`unavailable` (not found, not shown or not streamed: no unlike) or `unknown` (the answer does not
+say: not confirmed, as without the lookup). A failed lookup answers `error` and, where it has one,
+`status`: Qobuz's HTTP status (401 for a session ended, 429 for a limit, 503 when the site turned the
+lookup away). A plugin without them gives no count and answers `error` ("unknown method") to
+`qobuz.offer`: Trackhop then removes at most five songs gone from the favourites without a
+confirmation, as before.
 
 ### TicketOne pages for Concerts (`ticketone.read`)
 

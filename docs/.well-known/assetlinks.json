@@ -1,0 +1,17 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.xlollx.songport",
+      "sha256_cert_fingerprints": [
+        "21:EA:DF:26:8C:72:F8:55:65:96:1A:60:45:BF:4B:E5:AB:AF:25:6D:68:0D:1E:0D:80:8D:93:ED:22:D3:50:32",
+        "41:08:26:F0:7F:FC:92:70:44:5A:F7:6F:FC:AA:C6:42:BB:E2:C7:6E:19:32:8C:83:83:26:93:42:3E:6B:BC:C5",
+        "4B:B9:93:1B:DC:4B:89:9F:15:DE:A1:F3:12:D7:B1:BB:44:21:C3:93:2C:62:09:45:2B:EB:22:97:84:F0:56:F6",
+        "B1:75:4F:EB:4E:DE:09:C6:58:D4:6B:CE:D1:22:B7:86:90:09:46:A9:60:0F:8E:7A:EA:24:60:46:7B:28:A8:C6"
+      ]
+    }
+  }
+]

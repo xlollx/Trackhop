@@ -1,6 +1,7 @@
 package com.xlollx.songport.sync
 
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.net.arr
 import com.xlollx.songport.net.get
 import com.xlollx.songport.net.long
@@ -86,6 +87,11 @@ object Listening {
      * What a service said about a period: the songs and the artists, the most played first, the
      * totals it gives (0 when it does not), and the artists of the period before ([before],
      * normalized; null when the service cannot tell), for the discovery of the period.
+     * [playsExact]: [totalPlays] is every play of the period as the service counted it (Last.fm's
+     * API), not the plays of the songs read added up ([fromCounts]). [countsExact]: [totalTracks] and
+     * [totalArtists] are every different song and artist of the period (Last.fm's and ListenBrainz's totals, a
+     * server's own counts, the recent plays read), not the length of a ranking capped at [TOP] (Spotify,
+     * Deezer, Apple Music's Replay, Last.fm's web pages).
      */
     data class Report(
         val tracks: List<Play>,
@@ -94,6 +100,8 @@ object Listening {
         val totalArtists: Int = 0,
         val totalPlays: Int = 0,
         val before: Set<String>? = null,
+        val playsExact: Boolean = false,
+        val countsExact: Boolean = false,
     )
 
     /** Spotify refused the top items: the sign-in predates the permission (user-top-read). Only a new sign-in grants it. */
@@ -109,6 +117,22 @@ object Listening {
     fun choose(available: Collection<Source>, wanted: Source?): Source? =
         wanted?.takeIf { it in available } ?: available.filter { it != Source.APPLE }.minByOrNull { it.ordinal }
 
+    /**
+     * The services whose Hopback is made from their own library (playlists and liked songs), among the
+     * music services connected ([services]): every one that has no listening source among [listening]
+     * (the sources offered, before one Spotify is kept), by connector, by service or by brand (Deezer's
+     * web connector is Deezer, whose plays are read). Each makes its own Hopback: picking one reads
+     * that service and no other. Game connectors (the games category) are left out.
+     */
+    fun libraryServices(services: List<MusicProvider>, listening: List<Pair<Source, MusicProvider>>): List<MusicProvider> {
+        val brands = listening.map { Wrapped.brandName(it.second.familyName).lowercase() }.toSet()
+        return services.filter { p ->
+            // Game connectors (osu!, Beat Saber) have no library to make a Hopback from.
+            p.category != com.xlollx.songport.providers.ServiceCatalog.Category.GAMES &&
+            listening.none { (_, l) -> l.id == p.id || l.serviceId == p.serviceId } && Wrapped.brandName(p.familyName).lowercase() !in brands
+        }
+    }
+
     /** The period to read from [source]: [wanted] when the source can tell it, else its first. */
     fun period(source: Source, wanted: Period?): Period = wanted?.takeIf { it in source.periods } ?: source.periods.first()
 
@@ -117,9 +141,17 @@ object Listening {
         Period.MONTH -> "1month"; Period.HALF_YEAR -> "6month"; Period.YEAR -> "12month"; Period.RECENT, Period.ALL -> null
     }
 
-    /** ListenBrainz's statistics ranges (/1/stats/user/…?range=). */
+    /**
+     * ListenBrainz's statistics ranges (/1/stats/user/…?range=). Its plain names are the previous
+     * calendar period, complete (`week`, `month`, `quarter`, `half_yearly`, `year`), the `this_`
+     * ones the current period so far (`this_week`, `this_month`, `this_year`); there is no rolling
+     * span. [Period.MONTH]: the previous month, as "Last month" says. [Period.HALF_YEAR]: the
+     * previous half year (January to June, or July to December), the only half-year range there is.
+     * [Period.YEAR]: this year so far (`this_year`), never `year`, which is the previous calendar
+     * year: a Wrapped made in December 2026 would show 2025.
+     */
     fun listenBrainzRange(p: Period): String? = when (p) {
-        Period.MONTH -> "month"; Period.HALF_YEAR -> "half_yearly"; Period.YEAR -> "year"; Period.RECENT, Period.ALL -> null
+        Period.MONTH -> "month"; Period.HALF_YEAR -> "half_yearly"; Period.YEAR -> "this_year"; Period.RECENT, Period.ALL -> null
     }
 
     /** Spotify's time ranges (/v1/me/top/…?time_range=): about four weeks, six months, a year. */
@@ -329,7 +361,7 @@ object Listening {
             counts[k] = (counts[k]?.first ?: a.trim()) to ((counts[k]?.second ?: 0) + p.plays)
         }
         val artists = counts.values.sortedByDescending { it.second }.map { ArtistPlays(it.first, it.second) }
-        return Report(songs, artists, totalTracks = songs.size, totalArtists = counts.size, totalPlays = songs.sumOf { it.plays })
+        return Report(songs, artists, totalTracks = songs.size, totalArtists = counts.size, totalPlays = songs.sumOf { it.plays }, countsExact = true)
     }
 
     // ------------------------------------------------------------------ recent plays
@@ -347,7 +379,7 @@ object Listening {
             counts[k] = (counts[k]?.first ?: a.trim()) to ((counts[k]?.second ?: 0) + 1)
         }
         val artists = counts.values.sortedByDescending { it.second }.map { ArtistPlays(it.first) }
-        return Report(songs.map { Play(it) }, artists, totalTracks = songs.size, totalArtists = counts.size)
+        return Report(songs.map { Play(it) }, artists, totalTracks = songs.size, totalArtists = counts.size, countsExact = true)
     }
 
     // ------------------------------------------------------------------ Apple Music
@@ -406,13 +438,13 @@ object Listening {
      */
     suspend fun logged(env: com.xlollx.songport.platform.Env, source: Source, period: Period, read: suspend () -> Report): Report = try {
         read().also { r ->
-            env.log("wrapped", "source ${source.name.lowercase()}, ${period.key}: ${r.tracks.size} songs, ${r.artists.size} artists" +
+            env.log("hopback", "source ${source.name.lowercase()}, ${period.key}: ${r.tracks.size} songs, ${r.artists.size} artists" +
                 (if (r.totalPlays > 0) ", ${r.totalPlays} plays" else "") + (if (r.before != null) ", the period before known" else ""))
         }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        env.log("wrapped", "source ${source.name.lowercase()}, ${period.key}: " + when (e) {
+        env.log("hopback", "source ${source.name.lowercase()}, ${period.key}: " + when (e) {
             is MissingScope -> "the sign-in lacks the permission for the top songs"
             else -> (e.message ?: e.javaClass.simpleName).take(160)
         })
@@ -440,8 +472,15 @@ object Listening {
     }
 
     /** The first artist of the period not heard in the one before; null when the service cannot tell, or nothing was heard before. */
-    fun discovery(r: Report): String? {
-        val before = r.before?.takeIf { it.isNotEmpty() } ?: return null
-        return r.artists.firstOrNull { val k = Matcher.normalizeArtist(it.name); k.isNotEmpty() && k !in before }?.name
+    fun discovery(r: Report): String? = discoveries(r, 1).firstOrNull()
+
+    /**
+     * The first [max] artists of the period (the most played first) not heard in the one before, each once;
+     * empty when the service cannot tell, or nothing was heard before.
+     */
+    fun discoveries(r: Report, max: Int = Wrapped.TOP_DISCOVERIES): List<String> {
+        val before = r.before?.takeIf { it.isNotEmpty() } ?: return emptyList()
+        return r.artists.filter { val k = Matcher.normalizeArtist(it.name); k.isNotEmpty() && k !in before }
+            .distinctBy { Matcher.normalizeArtist(it.name) }.take(max).map { it.name }
     }
 }

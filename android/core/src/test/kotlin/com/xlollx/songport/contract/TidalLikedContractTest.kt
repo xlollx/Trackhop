@@ -1,12 +1,14 @@
 package com.xlollx.songport.contract
 
 import com.xlollx.songport.data.Tokens
+import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.net.arr
 import com.xlollx.songport.net.get
 import com.xlollx.songport.net.str
 import com.xlollx.songport.platform.BuildDefaults
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.Offer
 import com.xlollx.songport.providers.TidalProvider
 import com.xlollx.songport.sync.Reorder
 import kotlinx.coroutines.runBlocking
@@ -76,6 +78,66 @@ class TidalLikedContractTest : ContractTest() {
         json("""{"data":{"id":"u1","type":"userCollectionTracks","attributes":{"numberOfItems":12,"lastModifiedAt":"2026-11-01T00:00:00Z"}},"links":{"self":"x"}}""")
         assertEquals("12|2026-11-01T00:00:00Z", td.playlistVersion(env, MusicProvider.LIKED_ID))
         assertCall(next(), "GET", api, "/v2/userCollectionTracks/me")
+    }
+
+    // ---- what a two-way sync asks of Liked songs (SyncEngine.goneLikes)
+
+    @Test fun likedCountIsTidalsWithTheLikesTheListingCouldNotRead() = runBlocking {
+        // Nothing to go by before a listing.
+        assertNull(td.likedCount(env))
+        noMoreRequests()
+        // Like 103 is listed by id alone (no track TIDAL still sends), v9 is a video: both counted, neither synced.
+        json("""{"data":[{"id":"101","type":"tracks","meta":{"addedAt":"2026-01-02T03:04:05Z"}},{"id":"103","type":"tracks","meta":{"addedAt":"2026-01-01T00:00:00Z"}},
+            {"id":"v9","type":"videos","meta":{"addedAt":"2025-01-01T00:00:00Z"}}],"included":[${inc(1)}],"links":{"self":"x"}}""")
+        json("""{"data":[{"id":"7","type":"artists","attributes":{"name":"Band"}}]}""")
+        assertEquals(listOf("101"), td.tracks(env, MusicProvider.LIKED_ID).map { it.id })
+        assertTrue(env.logs.toString(), env.logs.any { "Liked songs: 1 like listed with no track TIDAL still sends, not readable (ids 103)" in it })
+        assertCall(next(), "GET", api, liked)
+        assertCall(next(), "GET", api, "/v2/artists")
+        // The count is TIDAL's own, asked after the listing.
+        json("""{"data":{"id":"u1","type":"userCollectionTracks","attributes":{"numberOfItems":3,"lastModifiedAt":"2026-11-01T00:00:00Z"}},"links":{"self":"x"}}""")
+        val count = td.likedCount(env)!!
+        assertCall(next(), "GET", api, "/v2/userCollectionTracks/me")
+        assertEquals(3, count.total)
+        assertEquals(listOf("103", "videos:v9"), count.skipped.map { it.id })
+        assertTrue("one listed and two skipped make the three", count.whole(1))
+        // TIDAL counts one more than it gave: a page left out.
+        json("""{"data":{"id":"u1","type":"userCollectionTracks","attributes":{"numberOfItems":4,"lastModifiedAt":"2026-11-01T00:00:00Z"}},"links":{"self":"x"}}""")
+        assertTrue(!td.likedCount(env)!!.whole(1))
+        // Not answered: no count.
+        json("""{"errors":[{"status":"500","detail":"boom"}]}""", 500)
+        assertNull(td.likedCount(env))
+    }
+
+    @Test fun aSongIsOfferedWhenTidalStreamsItInTheAccountsCountry() = runBlocking {
+        fun track(availability: String?) = """{"data":{"id":"5","type":"tracks","attributes":{"title":"Song 5","duration":"PT3M0S"${availability?.let { ",\"availability\":$it" } ?: ""}},
+            "relationships":{"artists":{"data":[{"id":"7","type":"artists"}]}}},"links":{"self":"x"}}"""
+        json(track("""["STREAM","DJ"]"""))
+        json("""{"data":[{"id":"7","type":"artists","attributes":{"name":"Band"}}]}""")
+        assertEquals(Offer.PLAYABLE, td.offer(env, "5"))
+        val r = next()
+        assertCall(r, "GET", api, "/v2/tracks/5")
+        assertEquals("IT", r.query("countryCode"))
+        assertCall(next(), "GET", api, "/v2/artists")
+        // Listed, but without the right to stream it: no longer offered.
+        json(track("""["DJ"]"""))
+        assertEquals(Offer.UNAVAILABLE, td.offer(env, "5"))
+        // No word on it: unknown.
+        json(track(null))
+        assertEquals(Offer.UNKNOWN, td.offer(env, "5"))
+        // Not in the catalogue, or not in the account's country.
+        for (status in listOf(404, 410, 451)) {
+            json("""{"errors":[{"status":"$status","detail":"gone"}]}""", status)
+            assertEquals("HTTP $status", Offer.UNAVAILABLE, td.offer(env, "5"))
+        }
+        // Any other refusal is an error with its status (the sync then holds that song), and so is an answer without the track.
+        json("""{"errors":[{"status":"400","detail":"bad"}]}""", 400)
+        val refused = runCatching { td.offer(env, "5") }.exceptionOrNull()
+        assertTrue("$refused", refused is ProviderException && refused.code == 400)
+        json("""{"data":null,"links":{"self":"x"}}""")
+        assertTrue(runCatching { td.offer(env, "5") }.exceptionOrNull() is ProviderException)
+        json("""{"errors":[{"status":"500","detail":"boom"}]}""", 500)
+        assertEquals(500, (runCatching { td.offer(env, "5") }.exceptionOrNull() as ProviderException).code)
     }
 
     @Test fun likedVersionNotAnsweredIsUnknown() = runBlocking {

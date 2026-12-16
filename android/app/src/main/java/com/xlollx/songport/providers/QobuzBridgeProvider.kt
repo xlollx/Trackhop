@@ -2,7 +2,6 @@ package com.xlollx.songport.providers
 
 import com.xlollx.songport.providers.ConnectorLog.logged
 import android.net.Uri
-import android.os.Bundle
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.Track
@@ -52,12 +51,49 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
     /** The connectors list one Qobuz playlist at a time. */
     override val readGate: String get() = SERVICE
 
+    /** One answer of the connectors, read by key: their Bundle, or a test's. */
+    internal interface Answer {
+        fun has(key: String): Boolean
+        fun string(key: String): String?
+        /** Null when the answer has no [key]. */
+        fun int(key: String): Int?
+        /** Null when the answer has no [key]. */
+        fun bool(key: String): Boolean?
+    }
+
+    /** How this provider reaches the connectors: a call with plain values in (Int, Boolean, String, string array), its answer read by key. */
+    internal interface Connectors {
+        fun installed(ctx: Env): Boolean
+        /** [method] for the account [slot]: its answer, null when none came. */
+        fun call(ctx: Env, method: String, arg: String?, extras: Map<String, Any>, slot: String): Answer?
+    }
+
+    /**
+     * The connectors, built into the app or the plugin's ([BridgePlugin]); the tests answer in their
+     * place (an app unit test has no real Bundle).
+     */
+    internal var connectors: Connectors = object : Connectors {
+        override fun installed(ctx: Env): Boolean = BridgePlugin.installed(ctx)
+
+        override fun call(ctx: Env, method: String, arg: String?, extras: Map<String, Any>, slot: String): Answer? {
+            val b = BridgePlugin.call(ctx, method, arg, if (extras.isEmpty()) null else BridgePlugin.bundleOf(extras), slot) ?: return null
+            // A session gone for good is told once ("sign in again"); a signed-in listing that answers ends that.
+            com.xlollx.songport.sync.SessionKeepAlive.noticeAnswer(ctx, id, familyName, method, b)
+            return object : Answer {
+                override fun has(key: String) = b.containsKey(key)
+                override fun string(key: String): String? = b.getString(key)
+                override fun int(key: String): Int? = if (b.containsKey(key)) b.getInt(key) else null
+                override fun bool(key: String): Boolean? = if (b.containsKey(key)) b.getBoolean(key) else null
+            }
+        }
+    }
+
     /** Built in (GitHub, F-Droid), or through a connector plugin that knows it (Google Play). */
     override fun isConfigured(ctx: Env): Boolean =
-        BridgePlugin.installed(ctx) && runCatching { call(ctx, "qobuz.status").containsKey("connected") }.getOrDefault(false)
+        connectors.installed(ctx) && runCatching { call(ctx, "qobuz.status").has("connected") }.getOrDefault(false)
     override fun isConnected(ctx: Env): Boolean =
-        BridgePlugin.installed(ctx) && runCatching { call(ctx, "qobuz.status").getBoolean("connected", false) }.getOrDefault(false)
-    override fun accountName(ctx: Env): String? = runCatching { call(ctx, "qobuz.status").getString("account") }.getOrNull()
+        connectors.installed(ctx) && runCatching { call(ctx, "qobuz.status").bool("connected") ?: false }.getOrDefault(false)
+    override fun accountName(ctx: Env): String? = runCatching { call(ctx, "qobuz.status").string("account") }.getOrNull()
 
     override fun startAuth(ctx: Env) = BridgePlugin.startLogin(ctx, LOGIN_ACTION, slot)
     override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) { /* the sign-in screen keeps the session itself */ }
@@ -72,15 +108,53 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
     }
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = withContext(Dispatchers.IO) {
-        val id = if (playlistId == MusicProvider.LIKED_ID) LIKED else playlistId
+        val liked = playlistId == MusicProvider.LIKED_ID
+        val id = if (liked) LIKED else playlistId
         val out = ArrayList<Track>()
         var offset: Int? = 0
         while (offset != null) {
-            val b = call(ctx, "qobuz.tracks", id, BridgePlugin.page(offset!!, MusicProvider.readsFresh()))
-            out += parseJson(b.getString("json") ?: "[]").arr.mapNotNull { toTrack(it) }
-            offset = if (b.containsKey("next")) b.getInt("next") else null
+            val a = call(ctx, "qobuz.tracks", id, BridgePlugin.pageValues(offset!!, MusicProvider.readsFresh()))
+            // Each listing of the favourites says anew what Qobuz counts: nothing, from a Bridge before the count.
+            if (liked && offset == 0) likedRead = countIn(ctx, a)
+            out += parseJson(a.string("json") ?: "[]").arr.mapNotNull { toTrack(it) }
+            offset = a.int("next")
         }
         out
+    }
+
+    /**
+     * The favourites as Qobuz counts them, from the first page of their listing: its total
+     * (`likedTotal`) and the entries the connectors could not read (`likedSkipped`), those logged as
+     * the server's connector does. Null where the connectors give no total (a Bridge before the count,
+     * or Qobuz did not say).
+     */
+    private fun countIn(ctx: Env, a: Answer): LikedCount? {
+        val skipped = parseJson(a.string("likedSkipped") ?: "[]").arr.map { unreadable(it) }
+        if (skipped.isNotEmpty()) ctx.log(id, "Liked songs: ${skipped.size} ${if (skipped.size == 1) "favourite" else "favourites"} not readable on Qobuz " +
+            "(no id or no title), left out: " + skipped.take(10).joinToString("; ") { LikedCount.named(it) } + if (skipped.size > 10) "; …" else "")
+        return a.int("likedTotal")?.let { LikedCount(it, skipped) }
+    }
+
+    /** What the last listing of the favourites counted ([tracks]); null before one, or where it gave no count. */
+    @Volatile private var likedRead: LikedCount? = null
+
+    override suspend fun likedCount(ctx: Env): LikedCount? = likedRead
+
+    /**
+     * Qobuz's word now on a favourite gone from the list, by its own lookup through the connectors'
+     * `qobuz.offer`: "playable", "unavailable", or "unknown" (as is a word this app does not know).
+     * A Bridge from before the lookup answers "unknown method": no lookup, the sync keeps its bound
+     * ([BridgePlugin.knows]). A failure carries Qobuz's HTTP status as its code where the connectors
+     * gave one: a session ended, a limit or Qobuz down ends a sync's lookups.
+     */
+    override suspend fun offer(ctx: Env, trackId: String): Offer? = withContext(Dispatchers.IO) {
+        if (!BridgePlugin.knows(OFFER)) return@withContext null
+        val a = answer(ctx, OFFER, trackId)
+        a.string("error")?.let { e ->
+            if (BridgePlugin.refusedAsUnknown(OFFER, e)) return@withContext null
+            throw ProviderException("$displayName: $e", code = a.int("status") ?: 0)
+        }
+        offerOf(a.string("offer"))
     }
 
     /** Through the Bridge's `qobuz.find`, which reads only until the tracks turn up; an older Bridge reads the whole playlist. */
@@ -88,8 +162,8 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
         if (MusicProvider.isLibrary(playlistId)) return super.findEntries(ctx, playlistId, tracks, seen)
         return MusicProvider.entriesOrWhole(ctx, id, {
             withContext(Dispatchers.IO) {
-                val b = call(ctx, "qobuz.find", playlistId, Bundle().apply { putStringArray("ids", tracks.map { it.id }.distinct().toTypedArray()) })
-                parseJson(b.getString("json") ?: "[]").arr.mapNotNull { toTrack(it) }
+                val a = call(ctx, "qobuz.find", playlistId, mapOf("ids" to tracks.map { it.id }.distinct().toTypedArray()))
+                parseJson(a.string("json") ?: "[]").arr.mapNotNull { toTrack(it) }
             }.also(seen)
         }) { super.findEntries(ctx, playlistId, tracks, seen) }
     }
@@ -99,22 +173,22 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
     override suspend fun search(ctx: Env, track: Track): List<Track> {
         if (track.kind.isNotEmpty()) return emptyList()
         val q = listOfNotNull(track.artists.firstOrNull()?.let { Matcher.searchArtist(it) }, Matcher.searchTitle(track.title)).joinToString(" ")
-        val r = io(ctx, "qobuz.search", q, Bundle().apply { putString("isrc", track.isrcNorm) }) { j -> j.arr.mapNotNull { toTrack(it) } }
+        val r = io(ctx, "qobuz.search", q, listOfNotNull(track.isrcNorm?.let { "isrc" to it }).toMap()) { j -> j.arr.mapNotNull { toTrack(it) } }
         if (r.isNotEmpty()) return r
         return io(ctx, "qobuz.search", Matcher.searchTitle(track.title)) { j -> j.arr.mapNotNull { toTrack(it) } }
     }
 
     override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist =
-        io(ctx, "qobuz.create", null, Bundle().apply { putString("name", name); putString("description", description) }) { j ->
+        io(ctx, "qobuz.create", null, mapOf("name" to name, "description" to description)) { j ->
             j["id"].str?.let { Playlist(it, name, 0, description = description) } ?: throw ProviderException("Qobuz: playlist not created")
         }
 
     override suspend fun renamePlaylist(ctx: Env, playlistId: String, name: String) {
-        withContext(Dispatchers.IO) { call(ctx, "qobuz.rename", playlistId, Bundle().apply { putString("name", name) }) }
+        withContext(Dispatchers.IO) { call(ctx, "qobuz.rename", playlistId, mapOf("name" to name)) }
     }
 
     override suspend fun setPlaylistVisibility(ctx: Env, playlistId: String, public: Boolean) {
-        withContext(Dispatchers.IO) { call(ctx, "qobuz.visibility", playlistId, Bundle().apply { putBoolean("public", public) }) }
+        withContext(Dispatchers.IO) { call(ctx, "qobuz.visibility", playlistId, mapOf("public" to public)) }
     }
 
     override suspend fun deletePlaylist(ctx: Env, playlistId: String) {
@@ -135,10 +209,10 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
         val id = if (playlistId == MusicProvider.LIKED_ID) LIKED else playlistId
         withContext(Dispatchers.IO) {
             tracks.chunked(50).forEach { chunk ->
-                call(ctx, method, id, Bundle().apply {
-                    putStringArray("ids", chunk.map { it.id }.toTypedArray())
-                    putStringArray("items", chunk.map { it.itemId.orEmpty() }.toTypedArray())
-                })
+                call(ctx, method, id, mapOf(
+                    "ids" to chunk.map { it.id }.toTypedArray(),
+                    "items" to chunk.map { it.itemId.orEmpty() }.toTypedArray(),
+                ))
             }
         }
     }
@@ -159,20 +233,27 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
         )
     }
 
-    private suspend fun <T> io(ctx: Env, method: String, arg: String? = null, extras: Bundle? = null, map: (JsonElement?) -> T): T =
-        withContext(Dispatchers.IO) { map(parseJson(call(ctx, method, arg, extras).getString("json") ?: "")) }
+    /** An entry the connectors listed and could not read (no id or no title), with what it came with: counted, never synced. */
+    private fun unreadable(j: JsonElement?): Track = Track(
+        id = j["id"].str.orEmpty(), title = j["title"].str.orEmpty(),
+        artists = j["artists"].arr.mapNotNull { it.str }, album = j["album"].str.orEmpty(),
+    )
 
-    private fun call(ctx: Env, method: String, arg: String? = null, extras: Bundle? = null): Bundle {
-        if (!BridgePlugin.installed(ctx)) throw ProviderException(ctx.text("error_not_connected", displayName))
-        val b = try {
-            BridgePlugin.call(ctx, method, arg, extras, slot)
+    private suspend fun <T> io(ctx: Env, method: String, arg: String? = null, extras: Map<String, Any> = emptyMap(), map: (JsonElement?) -> T): T =
+        withContext(Dispatchers.IO) { map(parseJson(call(ctx, method, arg, extras).string("json") ?: "")) }
+
+    /** [method]'s answer, its error thrown. */
+    private fun call(ctx: Env, method: String, arg: String? = null, extras: Map<String, Any> = emptyMap()): Answer =
+        answer(ctx, method, arg, extras).also { a -> a.string("error")?.let { throw ProviderException("$displayName: $it") } }
+
+    /** [method]'s answer as it came, an error in it included ([offer] reads that). */
+    private fun answer(ctx: Env, method: String, arg: String? = null, extras: Map<String, Any> = emptyMap()): Answer {
+        if (!connectors.installed(ctx)) throw ProviderException(ctx.text("error_not_connected", displayName))
+        return try {
+            connectors.call(ctx, method, arg, extras, slot)
         } catch (e: Exception) {
             throw ProviderException("$displayName: ${e.message ?: e.javaClass.simpleName}")
         } ?: throw ProviderException("$displayName: no answer")
-        // A session gone for good is told once ("sign in again"); a signed-in listing that answers ends that.
-        com.xlollx.songport.sync.SessionKeepAlive.noticeAnswer(ctx, id, familyName, method, b)
-        b.getString("error")?.let { throw ProviderException("$displayName: $it") }
-        return b
     }
 
     companion object {
@@ -184,5 +265,14 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
         const val BRAND = 0xFF141414
         /** The liked songs as the connectors name them. */
         private const val LIKED = "__liked__"
+        /** A track looked up by id (track/get): a Bridge from before it answers "unknown method". */
+        const val OFFER = "qobuz.offer"
+
+        /** The connectors' word for a track's lookup ([offer]); one this app does not know says nothing: unknown. */
+        internal fun offerOf(word: String?): Offer = when (word) {
+            "playable" -> Offer.PLAYABLE
+            "unavailable" -> Offer.UNAVAILABLE
+            else -> Offer.UNKNOWN
+        }
     }
 }

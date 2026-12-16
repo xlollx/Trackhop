@@ -56,6 +56,9 @@ object Html {
         val color = brandColor?.let { "#%06X".format(it and 0xFFFFFF) } ?: "#6E6878"
         val glyph = com.xlollx.songport.providers.ServiceMarks.pathData(serviceId)?.let { """<svg viewBox="0 0 24 24"><path fill="#fff" d="$it"/></svg>""" }
             ?: when (serviceId) {
+                // Line-style marks, as the app's Outlined icons: Kodi (a screen) and 1001 Albums Generator (a record).
+                "kodi" -> """<svg viewBox="0 0 24 24"><path fill="#fff" d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>"""
+                "albums1001" -> """<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-12.5c-2.49 0-4.5 2.01-4.5 4.5s2.01 4.5 4.5 4.5 4.5-2.01 4.5-4.5-2.01-4.5-4.5-4.5zm0 5.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></svg>"""
                 "csv" -> """<svg viewBox="0 0 24 24"><path fill="#fff" d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>"""
                 "ibroadcast" -> """<svg viewBox="0 0 24 24"><path fill="#fff" d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>"""
                 "subsonic", "koel", "funkwhale", "synology" -> """<svg viewBox="0 0 24 24"><path fill="#fff" d="M20 13H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1zM7 19c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM20 3H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1zM7 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>"""
@@ -78,7 +81,7 @@ object Html {
         "purple" to ("#8E4EC6" to "#B98AF0"), "pink" to ("#D6409F" to "#F57CC6"),
     )
 
-    /** The style attribute that gives a card a sync's colour, or "" for the default look. */
+    /** The style attribute that gives a card a sync's colour, or "" for a sync with none. */
     fun jobStyle(key: String?): String = (JOB_COLORS[key] ?: customColor(key)?.let { it to forDark(it) })
         ?.let { (light, dark) ->
             // --ja/--ji: the style's accent and text colour (Tones), light and dark; --job: the colour itself.
@@ -144,12 +147,14 @@ object Html {
         banner: String = "",
         /** The home page's two columns: a wider page on a wide screen. */
         wide: Boolean = false,
-        /** The style's attributes (Look.attrs), or "". */
-        look: String = "",
+        /** The style's attributes (Look.attrs); the default style's on a page drawn before anyone's look is known. */
+        look: String = Look.DEFAULT_ATTRS,
+        /** The heading's own markup in place of [title] in words (a feature's wordmark: Hopback's), or null. */
+        heading: String? = null,
     ): String = """<!doctype html>
 <html lang="en"${if (theme == "light" || theme == "dark") " data-theme=\"$theme\"" else ""}$look><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#141218">
+<meta name="theme-color" content="#09090A">
 ${refreshSeconds?.let { """<noscript><meta http-equiv="refresh" content="$it"></noscript>""" } ?: ""}
 <title>${h(title)} · Trackhop</title>
 <link rel="stylesheet" href="/style.css">
@@ -160,7 +165,7 @@ ${if (showNav) "<nav>${nav(path, account)}</nav>" else ""}${supportMenu()}</head
 $banner${if (edition.stage.isEmpty()) "" else """<p class="alpha-note">${if (edition.stage == "beta") "<strong>Beta.</strong> ${h(edition.product)} works for everyday use but is still young: things can change between releases." else "<strong>Alpha.</strong> ${h(edition.product)} is an early test version: things can break or change between releases."} Keep a copy of the data folder and <a href="https://trackhop.org/guide/reporting-a-problem">report what goes wrong</a>.</p>"""}
 <main${if (wide) " class=\"wide\"" else ""}>
 ${backTo(path)?.let { """<a class="back" href="${h(it)}">‹ Back</a>""" } ?: ""}
-<h1>${h(title)}</h1>
+<h1>${heading ?: h(title)}</h1>
 $body
 </main>
 <footer>${supportMenu()}<br>
@@ -210,7 +215,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-app
 a{color:var(--link)}
 .top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:12px 16px;color:#fff;
  background:linear-gradient(12deg,#000 0%,#1a0000 45%,#400000 80%,#2a10a0 100%),#000;position:relative;overflow:hidden}
-.top::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000,#660000);mix-blend-mode:screen;pointer-events:none}
 .top>*{position:relative;z-index:1}
 .brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:#fff;text-decoration:none}
 .tile{display:inline-flex;width:36px;height:36px;border-radius:22%;box-shadow:0 0 0 1px rgba(255,255,255,.28)}
@@ -227,13 +231,8 @@ h1{font-size:26px;margin:8px 0 16px;letter-spacing:-.01em}
 h2{font-size:18px;margin:24px 0 8px}
 h3{margin:0 0 4px;font-size:16px}
 .card{background:var(--surface);border-radius:var(--radius);padding:16px 18px;margin:0 0 12px}
-.card[style*="--job"]{background:color-mix(in srgb,var(--ja,var(--job)) 12%,var(--surface));box-shadow:inset 4px 0 0 var(--ja,var(--job))}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card[style*="--job"]{background:color-mix(in srgb,var(--jad,var(--job-dark)) 12%,var(--surface));box-shadow:inset 4px 0 0 var(--jad,var(--job-dark))}}
-:root[data-theme=dark] .card[style*="--job"]{background:color-mix(in srgb,var(--jad,var(--job-dark)) 12%,var(--surface));box-shadow:inset 4px 0 0 var(--jad,var(--job-dark))}
-html:not([data-style])[data-fill=off] .card[style*="--job"]{background:var(--surface)}
 .hero{border-radius:28px;padding:20px 22px;margin:0 0 16px;color:#fff;position:relative;overflow:hidden;
  background:linear-gradient(12deg,#000 0%,#2a0000 50%,#400000 66%,#421aff 70%,#59ffff 80%,#fff 100%)}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000,#990000);mix-blend-mode:screen;pointer-events:none}
 .hero>*{position:relative;z-index:1}
 .hero h2{margin:0 0 4px;font-size:22px}
 .hero .muted{color:rgba(255,255,255,.85)}
@@ -314,30 +313,57 @@ svg.activity .bar{fill:var(--accent)}
 svg.activity .col:hover .bar{fill:var(--link);filter:brightness(1.15)}
 svg.activity .axis{stroke:var(--line);stroke-width:1}
 svg.activity .tick{fill:var(--ink-3);font-size:10px}
+:root{--viz-1:#5b3fd9;--viz-2:#c0560f;--viz-fail:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--viz-1:#9887ef;--viz-2:#e76624;--viz-fail:#eb6263}}
+:root[data-theme=dark]{--viz-1:#9887ef;--viz-2:#e76624;--viz-fail:#eb6263}
+svg.viz{width:100%;height:auto;display:block;margin:6px 0 0}
+svg.viz .s-ok,svg.viz .s-add{fill:var(--viz-1)}svg.viz .s-fail{fill:var(--viz-fail)}svg.viz .s-rem{fill:var(--viz-2)}
+svg.viz .s-line{fill:none;stroke:var(--viz-1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+svg.viz .pt{fill:var(--viz-1);stroke:var(--surface);stroke-width:2;opacity:0}
+svg.viz .pt.last,svg.viz .col:hover .pt{opacity:1}
+svg.viz .hit{fill:transparent}svg.viz .col:hover .hit{fill:var(--ink);fill-opacity:.06}
+svg.viz .axis{stroke:var(--ink-3);stroke-width:1}svg.viz .grid{stroke:var(--line);stroke-width:1}
+svg.viz .tick{fill:var(--ink-3);font-size:11px}
+@media (max-width:760px){svg.viz{min-width:560px}svg.viz .tick{font-size:15px}}
+.viz-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 0;font-size:13px;color:var(--ink-2)}
+.viz-key{display:inline-flex;align-items:center;gap:6px}
+.viz-sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.viz-sw.s-ok,.viz-sw.s-add{background:var(--viz-1)}.viz-sw.s-fail{background:var(--viz-fail)}.viz-sw.s-rem{background:var(--viz-2)}
+.viz-tip{position:fixed;z-index:40;pointer-events:none;max-width:280px;padding:6px 10px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.viz-scroll{overflow-x:auto}
+.stats.viz-tiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.viz-api code{white-space:nowrap}
+table.viz-table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0 0;overflow-wrap:normal}
+table.viz-table th,table.viz-table td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.viz-table th:first-child{text-align:left;white-space:normal;font-weight:600;min-width:7em}
+table.viz-table thead th{font-size:12px;color:var(--ink-3);font-weight:600}
+.viz-meter{display:inline-block;width:40px;height:6px;border-radius:3px;background:var(--surface-2);vertical-align:middle;margin:0 6px 0 0;overflow:hidden}
+.viz-meter i{display:block;height:100%;background:var(--viz-fail);border-radius:3px}
+.viz-failing{list-style:none;margin:6px 0 0;padding:0}.viz-failing li{padding:8px 0;border-top:1px solid var(--line)}.viz-failing li:first-child{border-top:0}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .tools-find{position:relative;margin:0 0 4px}
 .tools-find .ti-q{position:absolute;left:13px;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--ink-3);pointer-events:none}
-.tools-find input[type=search]{width:100%;font:inherit;padding:10px 14px 10px 40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
-.tools-find input[type=search]:focus-visible{outline:3px solid var(--link);outline-offset:1px}
-.tools{list-style:none;margin:0 0 6px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(236px,100%),1fr));gap:10px}
+.tools-find input[type=search]{width:100%;min-height:44px;font:inherit;padding:10px 14px 10px 40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.tools-find input[type=search]:focus-visible{outline:3px solid var(--link);outline-offset:1px}.tools-find input::placeholder{color:var(--ink-3);opacity:1}
+.tools{list-style:none;margin:0 0 6px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:10px}
 .tools li{margin:0;display:flex;min-width:0}.tools li[hidden]{display:none}
 .card.tool{display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;row-gap:1px;align-content:center;width:100%;margin:0;padding:12px 14px;color:var(--ink);text-decoration:none;transition:transform .12s}
 .card.tool .ti{grid-row:1/3;align-self:center;width:36px;height:36px;padding:8px;border-radius:11px;background:var(--accent-2);color:var(--accent-2-ink)}
 .card.tool .tn{font-weight:600;font-size:15px;line-height:1.3;align-self:end}
-.card.tool .td{color:var(--ink-3);font-size:13px;line-height:1.35;align-self:start;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.card.tool .td{color:var(--ink-3);font-size:13px;line-height:1.35;align-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.tool:hover{transform:translateY(-1px)}.card.tool:hover .tn{color:var(--link)}
 .card.tool:focus-visible{outline:3px solid var(--link);outline-offset:2px}
 .tools-pin h2{margin-top:16px}
-details.tgroup{margin:14px 0 0}details.tgroup[hidden]{display:none}
-details.tgroup>summary{list-style:none;display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:4px 6px 4px 0;border-radius:10px;width:fit-content}
-details.tgroup>summary::-webkit-details-marker{display:none}
-details.tgroup>summary::before{content:"";flex:none;width:7px;height:7px;margin:0 6px 0 4px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(-45deg);transition:transform .15s}
-details.tgroup[open]>summary::before{transform:rotate(45deg) translate(-2px,-2px)}
-details.tgroup>summary h2{margin:0}
-details.tgroup>summary:focus-visible{outline:3px solid var(--link);outline-offset:2px}
-details.tgroup .count{font-size:12px;font-weight:600;min-width:24px;text-align:center;padding:1px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+.tgroup{margin:10px 0 0}.tgroup[hidden],.tg-list[hidden]{display:none}
+.tgroup>h2{margin:0 0 6px}
+#tool-list .tg-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:4px 10px 4px 0;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--ink);font:inherit;text-align:left;cursor:default;filter:none}
+#tool-list.js .tg-btn{cursor:pointer}#tool-list.js .tg-btn:hover{color:var(--link)}
+#tool-list.js .tg-btn::before{content:"";flex:none;width:7px;height:7px;margin:0 6px 0 4px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(-45deg);transition:transform .15s}
+#tool-list.js .tg-btn[aria-expanded=true]::before{transform:rotate(45deg) translate(-2px,-2px)}
+#tool-list .tg-btn:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.tgroup .count{font-size:12px;font-weight:600;min-width:24px;text-align:center;padding:1px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
 @media (max-width:560px){.tools{gap:8px}.card.tool{padding:10px 12px}}
-@media (prefers-reduced-motion:reduce){.card.tool,details.tgroup>summary::before{transition:none}.card.tool:hover{transform:none}}
+@media (max-width:389px){.card.tool .td{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}}
+@media (prefers-reduced-motion:reduce){.card.tool,#tool-list.js .tg-btn::before{transition:none}.card.tool:hover{transform:none}}
 @media (max-width:560px){h1{font-size:22px}.top{padding:10px 12px}.top>.support{position:absolute;top:14px;right:12px}}
 """
 

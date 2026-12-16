@@ -42,10 +42,12 @@ fun installConnectors() = Providers.install(
         Factory(PlexProvider.SERVICE) { PlexProvider(it) },
         Factory(LyrionProvider.SERVICE) { LyrionProvider(it) },
         Factory(MopidyProvider.SERVICE) { MopidyProvider(it) },
+        Factory(KodiProvider.SERVICE) { KodiProvider(it) },
         Factory(MalojaProvider.SERVICE) { MalojaProvider(it) },
         Factory(LastFmProvider.SERVICE) { LastFmProvider(it) },
         Factory(LibreFmProvider.SERVICE) { LibreFmProvider(it) },
         Factory(ListenBrainzProvider.SERVICE) { ListenBrainzProvider(it) },
+        Factory(AlbumsGeneratorProvider.SERVICE) { AlbumsGeneratorProvider(it) },
         // Games (2.3): osu!'s official API and the public ScoreSaber/BeatLeader APIs, so in every build.
         Factory(OsuProvider.SERVICE) { OsuProvider(it) },
         Factory(BeatSaberProvider.SERVICE) { BeatSaberProvider(it) },

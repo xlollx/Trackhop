@@ -18,6 +18,11 @@ internal object NwayStatus {
         val count: Int = 0,
         /** Songs its own last runs did not find, whatever its state says first, and the run that left most of them. */
         val notFound: Int = 0, val notFoundReport: SyncReport? = null,
+        /**
+         * Among [notFound], and among [count] with [CardStatus.NOT_FOUND] ([refusedCount]), the songs its service
+         * found and refused when they were added (SyncReport.rejected): to fix all the same, said apart.
+         */
+        val refused: Int = 0, val refusedCount: Int = 0,
     ) {
         val provider: String get() = member.playlist.provider
     }
@@ -31,6 +36,8 @@ internal object NwayStatus {
         val last: Long, val paused: Boolean,
         /** Otherwise up to date, only some targets left songs not found ("Updated · 1 not found (Amazon Music)"). */
         val updatedButNotFound: Boolean = false,
+        /** Among [count] of songs not found, those the services refused when they were added ([Member.refused]). */
+        val refused: Int = 0,
     ) {
         /** The one service the state is about, when it is one. */
         val provider: String? get() = about.map { it.provider }.distinct().singleOrNull()
@@ -69,7 +76,8 @@ internal object NwayStatus {
         // Counted as the card counts them: the structured list, else the names (older or plain reports).
         fun nfOf(x: SyncReport) = maxOf(x.unmatchedTracks.size, x.unmatched.size)
         val nf = listOfNotNull(report(d, m.down), m.up?.let { report(d, it) }).filter { nfOf(it) > 0 }
-        return Member(m, status, job, r, count, nf.sumOf { nfOf(it) }, nf.maxByOrNull { nfOf(it) })
+        val refusedCount = if (status == CardStatus.NOT_FOUND) r?.refusedTracks?.size ?: 0 else 0
+        return Member(m, status, job, r, count, nf.sumOf { nfOf(it) }, nf.maxByOrNull { nfOf(it) }, nf.sumOf { it.refusedTracks.size }, refusedCount)
     }
 
     fun group(d: StoreData, members: List<Nway.Member>): Group {
@@ -86,9 +94,11 @@ internal object NwayStatus {
         }
         // At rest and otherwise fine, but a target's own runs left songs not found: the group says so, and where.
         val lacking = all.filter { it.notFound > 0 }
-        if (status == CardStatus.OK && lacking.isNotEmpty()) return Group(CardStatus.NOT_FOUND, lacking, lacking.sumOf { it.notFound }, all, last, paused, updatedButNotFound = true)
+        if (status == CardStatus.OK && lacking.isNotEmpty()) {
+            return Group(CardStatus.NOT_FOUND, lacking, lacking.sumOf { it.notFound }, all, last, paused, updatedButNotFound = true, refused = lacking.sumOf { it.refused })
+        }
         val about = if (status in SERIOUS) all.filter { it.status == status } else emptyList()
-        return Group(status, about, about.sumOf { it.count }, all, last, paused)
+        return Group(status, about, about.sumOf { it.count }, all, last, paused, refused = about.sumOf { it.refusedCount })
     }
 
     /** The services that failed: the group's page lists them first, each leading to its fix. */

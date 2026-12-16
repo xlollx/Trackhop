@@ -37,6 +37,24 @@ class NwayStatusTest {
     private fun ok(service: String) = report("d-$service").let { down(service, it) to it }
     private fun with(service: String, r: SyncReport) = down(service, r) to r
 
+    @Test fun songsATargetRefusedWhenAddedAreCountedApart() {
+        // Jellyfin found 3 and refused 2 of them when they were added: 3 to fix, 2 of them refused, never "not found".
+        val tracks = (1..3).map { Track(id = "n$it", title = "Song $it") }
+        val refused = SyncReport(id = "d-jellyfin", jobId = "d-jellyfin", jobName = "j", startedEpoch = 0, durationMs = 0,
+            unmatched = listOf(tracks[0].toString()), unmatchedTracks = tracks, rejected = mapOf("n2" to "refused", "n3" to "refused"))
+        val g = group(ok("spotify"), with("jellyfin", refused))
+        assertEquals(CardStatus.NOT_FOUND, g.status)
+        assertEquals(3, g.count)
+        assertEquals(2, g.refused)
+        val m = g.members.single { it.provider == "jellyfin" }
+        assertEquals(3, m.count); assertEquals(2, m.refusedCount)
+        assertEquals(3, m.notFound); assertEquals(2, m.refused)
+        // Nothing refused: as before.
+        val plain = group(ok("spotify"), with("tidal", report("d-tidal", notFound = 2)))
+        assertEquals(0, plain.refused)
+        assertEquals(0, plain.members.single { it.provider == "tidal" }.refused)
+    }
+
     @Test fun allFineIsUpToDateAndNamesNoService() {
         val g = group(ok("spotify"), ok("tidal"))
         assertEquals(CardStatus.OK, g.status)

@@ -3,6 +3,7 @@
 // paths. Every reader takes its text a piece at a time, so a library of any size can be read.
 import { ToolError, Lines, blobBytes, headText, streamText, own } from './io.js';
 import { JsonStream } from './json-stream.js';
+import { isOneAct } from './acts.js';
 
 export const FORMATS = ['csv', 'm3u', 'pls', 'itunes', 'rekordbox', 'wpl', 'xspf', 'opml', 'json', 'text'];
 export const OUTPUTS = { csv: 'csv', m3u8: 'm3u8', xspf: 'xspf', jspf: 'jspf', wpl: 'wpl', zpl: 'zpl', text: 'txt' };
@@ -18,17 +19,102 @@ export function toLong(s) {
   return /^[+-]?\d+$/.test(String(s)) ? Number(s) : null;
 }
 
+const WHEN = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?))?\s*(Z|[+-]\d{2}(?::?\d{2})?)?$/i;
+/**
+ * When a file says a song was added: an ISO date or date and time ("2021-03-14", "2021-03-14T10:22:33Z",
+ * "2021-03-14 10:22:33"; without an offset it is UTC), or a Unix time in seconds or milliseconds. As
+ * milliseconds since 1970, or null when it is none of those.
+ */
+export function parseWhen(s) {
+  const v = String(s == null ? '' : s).trim();
+  if (!v) return null;
+  let ms = NaN;
+  const m = WHEN.exec(v);
+  if (m) {
+    const zone = m[3] ? (m[3].length === 3 ? m[3] + ':00' : m[3].replace(/^([+-]\d{2})(\d{2})$/, '$1:$2')) : 'Z';
+    ms = Date.parse(m[1] + 'T' + (m[2] || '00:00:00') + zone.toUpperCase());
+  } else if (/^\d{9,10}$/.test(v)) ms = Number(v) * 1000;
+  else if (/^\d{12,13}$/.test(v)) ms = Number(v);
+  return Number.isFinite(ms) && ms >= Date.UTC(1900, 0, 1) && ms < Date.UTC(2200, 0, 1) ? ms : null;
+}
+
+/** The year in a "Year" or "Release Date" field ("2013", "2013-05-17", "17/05/2013"), 1900 to 2099; null when there is none. */
+export function parseYear(s) {
+  const m = /(?:^|\D)((?:19|20)\d{2})(?:\D|$)/.exec(String(s == null ? '' : s).trim());
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * A song: title, artists, album, length in ms, ISRC (and the feed and Apple id of a podcast show).
+ * Where a file also says when the song was added to the list, or its year, the readers set `addedAt`
+ * (ms since 1970, UTC) and `year` on it after this; a song without them has neither property. So with
+ * `artistCredit`, the artist field as the file wrote it, where it is not the names joined with ", " (credited).
+ */
 export function track(title, artists = [], album = '', durationMs = 0, isrc = null) {
   return { title: own(title), artists: artists.map(own), album: own(album), durationMs, isrc: isrc == null ? null : own(isrc), feedUrl: null, itunesId: null };
 }
-export const artistLine = (t) => t.artists.join(', ');
+
+/** The letters and digits of [s], in order, "feat." aside: a credit and the names it holds have the same, whatever joins them. */
+const lettersOf = (s) => String(s).replace(/\b(?:feat|ft|featuring)\b/giu, '').replace(/[^\p{L}\p{N}]+/gu, '');
+
+/**
+ * The artists of a song as one line: the artist field as the file wrote it (`artistCredit`: "Simon & Garfunkel",
+ * "Drake & Future") as long as the song's artists are still the names it holds, otherwise their names joined with ", ".
+ * Every writer and every page shows this; matching goes by the names (`artists`).
+ */
+export const artistLine = (t) => {
+  const credit = t.artistCredit;
+  return credit && lettersOf(credit) === lettersOf(t.artists.join(' ')) ? credit : t.artists.join(', ');
+};
+
+/** [t] with [field], its artist field, kept as the file wrote it where its names joined with ", " would read otherwise. */
+export function credited(t, field) {
+  const f = String(field ?? '').trim();
+  if (t.artists.length && f && f !== t.artists.join(', ')) t.artistCredit = own(f);
+  return t;
+}
+
 const isrcNorm = (t) => {
   const s = t.isrc ? t.isrc.trim().toUpperCase() : '';
   return s.length >= 10 ? s : null;
 };
 
+/** One or two characters (not a space, nor a separator) by a "/": the "AC" and "DC" of "AC/DC". */
+const SHORT = String.raw`[!-+\-.0-:<-~]{1,2}`;
+const ARTIST_SEPARATORS = new RegExp(String.raw`\s*[,;]\s*|\s+&\s+|\s+\/\s*|\/\s+|(?<!(?:^|[\s,;/])${SHORT})\/(?!${SHORT}(?:$|[\s,;/]))`, 'g');
+/** An "&" before a name that starts with "the": a band ("Bob Marley & The Wailers"). */
+const BAND_JOIN = /^\s*(?:&|\+|and)\s*$/i;
+/** No act on the list has more than four names in it ("Crosby, Stills, Nash & Young"). */
+const MOST_PARTS = 6;
+
+/**
+ * The names of an artist field, as the app's reader splits them (CsvCodec.kt): "A, B", "A; B", "A / B", "A/B", "A & B".
+ * One act stays whole: a band such as "Of Mice & Men", "Earth, Wind & Fire" or "Tyler, The Creator" (acts.js), one told
+ * by its "& The …" ("Nick Cave & The Bad Seeds"), and a name whose "/" has no space around it and one or two characters
+ * on a side ("AC/DC", "M/A/R/R/S", "+/-"). "Elton John/Kiki Dee" and "周杰伦/费玉清" (an ID3v2.3 tag, NetEase's lists) are
+ * still two names.
+ */
 export function splitArtists(s) {
-  return s.split(/\s*[,;/]\s*|\s+&\s+/).map((a) => a.trim()).filter((a) => a.length);
+  const field = String(s ?? '');
+  const pieces = [], seps = [];
+  let from = 0;
+  for (const m of field.matchAll(ARTIST_SEPARATORS)) {
+    if (!m[0].length) continue;
+    pieces.push([from, m.index]);
+    seps.push(m[0]);
+    from = m.index + m[0].length;
+  }
+  pieces.push([from, field.length]);
+  const span = (i, j) => field.slice(pieces[i][0], pieces[j][1]);
+  const out = [];
+  for (let i = 0; i < pieces.length;) {
+    let j = Math.min(pieces.length - 1, i + MOST_PARTS - 1);
+    while (j > i && !isOneAct(span(i, j))) j--;
+    while (j + 1 < pieces.length && BAND_JOIN.test(seps[j]) && span(j + 1, j + 1).trimStart().toLowerCase().startsWith('the ')) j++;
+    out.push(span(i, j).trim());
+    i = j + 1;
+  }
+  return out.filter((a) => a.length);
 }
 
 const ISO_DURATION = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?$/;
@@ -65,6 +151,13 @@ export function splitArtistTitle(label) {
   return parts.length === 2 && !blank(parts[0]) && !blank(parts[1])
     ? [splitArtists(parts[0]), parts[1].trim()]
     : [[], label.trim()];
+}
+
+/** The song a name "Artist - Title" stands for (an #EXTINF, a PLS title, a line of text, a file name), its artist part kept as written. */
+function named(label) {
+  const parts = dash2(label.trim());
+  if (parts.length !== 2 || blank(parts[0]) || blank(parts[1])) return track(label.trim());
+  return credited(track(parts[1].trim(), splitArtists(parts[0])), parts[0]);
 }
 
 export function safeName(name) {
@@ -121,6 +214,9 @@ const CSV_KEYS = {
   album: new Set(['album', 'albumname', 'albumtitle']),
   duration: new Set(['durationms', 'duration', 'length', 'time', 'durata']),
   isrc: new Set(['isrc']),
+  // When a song was added to the list (Exportify's "Added At", Apple's "Date Added", Shazam's "TagTime"), and its year.
+  added: new Set(['addedat', 'dateadded', 'addeddate', 'addedon', 'added', 'tagtime']),
+  year: new Set(['year', 'releaseyear', 'releasedate', 'albumreleasedate', 'albumyear']),
   // Only these exact columns (Trackhop's own): a file of songs from elsewhere is read as it always was.
   feed: new Set(['feedurl']),
   itunes: new Set(['itunesid']),
@@ -257,12 +353,13 @@ class CsvReader {
     const c = {
       title: col(CSV_KEYS.title), artist: col(CSV_KEYS.artist), album: col(CSV_KEYS.album), dur: col(CSV_KEYS.duration),
       isrc: col(CSV_KEYS.isrc), feed: col(CSV_KEYS.feed), itunes: col(CSV_KEYS.itunes),
+      added: col(CSV_KEYS.added), year: col(CSV_KEYS.year),
     };
     // "duration_ms" (ours, Exportify's "Duration (ms)") is milliseconds whatever the size.
     c.inMs = c.dur >= 0 && header[c.dur].endsWith('ms');
     // Without a header we know: title,artist,album,duration,isrc.
     c.hasHeader = c.title >= 0;
-    if (!c.hasHeader) Object.assign(c, { title: 0, artist: 1, album: 2, dur: 3, isrc: 4, feed: -1, itunes: -1 });
+    if (!c.hasHeader) Object.assign(c, { title: 0, artist: 1, album: 2, dur: 3, isrc: 4, feed: -1, itunes: -1, added: -1, year: -1 });
     else if (!this.source && header.includes('trackuri') && header.includes('trackname')) this.source = 'exportify';
     this.cols = c;
     for (const r of c.hasHeader ? rows.slice(1) : rows) this.add(r);
@@ -277,9 +374,14 @@ class CsvReader {
     const rawDur = at(c.dur);
     let dur;
     if (c.inMs) { const d = toDouble(rawDur); dur = d != null ? Math.trunc(d) : parseDuration(rawDur); } else dur = parseDuration(rawDur);
-    const t = track(title, splitArtists(at(c.artist)), at(c.album), dur, at(c.isrc) || null);
+    const t = credited(track(title, splitArtists(at(c.artist)), at(c.album), dur, at(c.isrc) || null), at(c.artist));
     t.feedUrl = own(at(c.feed)) || null;
     t.itunesId = own(at(c.itunes)) || null;
+    // Only where the file gives them: a song without them has no such property at all.
+    const added = c.added >= 0 ? parseWhen(at(c.added)) : null;
+    if (added != null) t.addedAt = added;
+    const year = c.year >= 0 ? parseYear(at(c.year)) : null;
+    if (year != null) t.year = year;
     this.tracks.push(t);
   }
 }
@@ -357,19 +459,15 @@ export function fromPath(path) {
   if (dashed.length >= 3 && artistFolder != null && (same(dashed[0], artistFolder) || same(dashed[1], albumFolder))) {
     const rest = dashed.slice(2).join(' - ');
     const title = withoutTrackNumber(rest);
-    return track(blank(title) ? rest : title, splitArtists(dashed[0]), dashed[1].trim());
+    return credited(track(blank(title) ? rest : title, splitArtists(dashed[0]), dashed[1].trim()), dashed[0]);
   }
-  const [artists, title] = splitArtistTitle(name);
-  if (artists.length) {
-    return track(title, artists, artistFolder != null && artists.some((a) => same(a, artistFolder)) ? albumFolder : '');
+  const byName = named(name);
+  if (byName.artists.length) {
+    if (artistFolder != null && byName.artists.some((a) => same(a, artistFolder))) byName.album = own(albumFolder);
+    return byName;
   }
-  if (artistFolder == null || !albumFolder) return track(title);
-  return track(title, [artistFolder], albumFolder);
-}
-
-function fromLabel(label) {
-  const [artists, title] = splitArtistTitle(label);
-  return track(title, artists);
+  if (artistFolder == null || !albumFolder) return track(byName.title);
+  return track(byName.title, [artistFolder], albumFolder);
 }
 
 /**
@@ -416,7 +514,7 @@ class M3uReader {
       this.label = blank(m[2]) ? null : m[2].trim();
       return;
     }
-    const t = this.label != null ? fromLabel(this.label) : fromPath(line);
+    const t = this.label != null ? named(this.label) : fromPath(line);
     if (!blank(t.title)) { t.durationMs = this.seconds * 1000; this.tracks.push(t); }
     this.seconds = 0;
     this.label = null;
@@ -443,7 +541,7 @@ class PlsReader {
     const tracks = [];
     for (const n of [...this.entries.keys()].sort((a, b) => a - b)) {
       const e = this.entries.get(n);
-      const t = !blank(e.title) ? fromLabel(e.title) : e.file != null ? fromPath(e.file) : null;
+      const t = !blank(e.title) ? named(e.title) : e.file != null ? fromPath(e.file) : null;
       if (!t || blank(t.title)) continue;
       const secs = e.length != null ? toLong(e.length) : null;
       t.durationMs = (secs != null && secs > 0 ? secs : 0) * 1000;
@@ -464,7 +562,7 @@ class TextReader {
       if (!line || line.startsWith('#')) return;
       // JSON punctuation or a JSON object is not a track name.
       if ('[]{}'.includes(line[0]) || line.startsWith('```')) return;
-      const t = fromLabel(line);
+      const t = named(line);
       if (!blank(t.title)) this.tracks.push(t);
     });
   }
@@ -509,8 +607,9 @@ class XspfReader {
     if (title == null) return;
     const isrc = /<identifier>\s*isrc:([A-Za-z0-9]+)\s*<\/identifier>/.exec(body);
     const dur = xspfField(body, 'duration');
-    this.tracks.push(track(title, splitArtists(xspfField(body, 'creator') || ''), xspfField(body, 'album') || '',
-      (dur != null ? toLong(dur) : null) ?? 0, isrc ? isrc[1] : null));
+    const creator = xspfField(body, 'creator') || '';
+    this.tracks.push(credited(track(title, splitArtists(creator), xspfField(body, 'album') || '',
+      (dur != null ? toLong(dur) : null) ?? 0, isrc ? isrc[1] : null), creator));
   }
   end() {
     if (this.buf.includes('<track>') || (this.opened && !this.closed)) throw new ToolError('incomplete', 'xspf');
@@ -609,6 +708,8 @@ const JSON_KEYS = {
   album: ['album', 'albumname', 'albumtitle'],
   duration: ['durationms', 'duration', 'length', 'time', 'totaltime', 'durata'],
   isrc: ['isrc'],
+  added: ['addedat', 'dateadded', 'addeddate', 'addedon', 'added'],
+  year: ['year', 'releaseyear', 'releasedate', 'albumreleasedate'],
 };
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -648,8 +749,14 @@ function trackOfJson(o) {
     const m = /\bisrc:([A-Za-z0-9]+)/i.exec(flatten(n.get('identifier')) || '');
     if (m) isrc = m[1];
   }
-  return track(title, splitArtists(pick(n, JSON_KEYS.artist) || ''), pick(n, JSON_KEYS.album) || '',
-    parseDuration(pick(n, JSON_KEYS.duration) || ''), isrc);
+  const artist = pick(n, JSON_KEYS.artist) || '';
+  const t = credited(track(title, splitArtists(artist), pick(n, JSON_KEYS.album) || '',
+    parseDuration(pick(n, JSON_KEYS.duration) || ''), isrc), artist);
+  const added = parseWhen(pick(n, JSON_KEYS.added));
+  if (added != null) t.addedAt = added;
+  const year = parseYear(pick(n, JSON_KEYS.year));
+  if (year != null) t.year = year;
+  return t;
 }
 
 /**
@@ -798,7 +905,12 @@ export class ItunesLibrary {
     if (c.length === 1 && !this.isLibrary && c[0].trackIds.length > 0) return this.tracksOf(c[0]);
     return [...this.tracks.values()].map(ItunesLibrary.track);
   }
-  static track(i) { return track(i.title, splitArtists(i.artist), i.album, i.durationMs); }
+  static track(i) {
+    const t = credited(track(i.title, splitArtists(i.artist), i.album, i.durationMs), i.artist);
+    if (i.addedAt != null) t.addedAt = i.addedAt;
+    if (i.year != null) t.year = i.year;
+    return t;
+  }
 }
 
 class ItunesReader {
@@ -862,6 +974,8 @@ class ItunesReader {
       artist: own((f.Artist != null ? f.Artist : f['Album Artist'] || '').trim()),
       album: own((f.Album || '').trim()),
       durationMs: time ?? 0,
+      addedAt: parseWhen(f['Date Added']),
+      year: parseYear(f.Year != null ? f.Year : f['Release Date']),
     });
   }
   addPlaylist(f) {
@@ -986,6 +1100,7 @@ class RekordboxReader {
       this.tracks.set(id, {
         title: own(title), artist: own((a.Artist || '').trim()), album: own((a.Album || '').trim()),
         durationMs: secs != null && secs > 0 && secs < 1e7 ? Math.trunc(secs * 1000) : 0,
+        addedAt: parseWhen(a.DateAdded), year: parseYear(a.Year),
       });
     } else if (this.inPlaylists && name === 'NODE') {
       const a = tagAttrs(attrs);
@@ -1041,7 +1156,7 @@ class WplReader {
     }
     const artist = (a.trackartist || '').trim() || (a.albumartist || '').trim();
     const dur = a.duration != null ? toLong(a.duration.trim()) : null;
-    this.tracks.push(track(own(title), splitArtists(artist), own((a.albumtitle || '').trim()), dur != null && dur > 0 ? dur : 0));
+    this.tracks.push(credited(track(own(title), splitArtists(artist), own((a.albumtitle || '').trim()), dur != null && dur > 0 ? dur : 0), artist));
   }
   close(name) { if (name.toLowerCase() === 'seq' && this.inSeq > 0) this.inSeq--; }
   end() { this.xml.end(); return { tracks: this.tracks }; }
@@ -1086,7 +1201,8 @@ export async function readFile(file, { signal, onProgress, chunk } = {}) {
 export function dedupe(tracks) {
   const seen = new Set();
   return tracks.filter((t) => {
-    const key = (t.title + '\u0001' + artistLine(t)).toLowerCase().replace(/\s+/g, '');
+    // By the names, not the credit: "Drake & Future" and "Drake, Future" are the same two artists.
+    const key = (t.title + '\u0001' + t.artists.join(', ')).toLowerCase().replace(/\s+/g, '');
     if (seen.has(key)) return false;
     seen.add(key);
     return true;

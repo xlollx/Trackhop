@@ -35,8 +35,10 @@ object Matcher {
      * 1 with 2.2.7: titles taken from file names ("06 In the End"), see [fileTitles].
      * 2 with the match by file path (#103, see [PathMatch]) and "x" as an empty field ([placeholder]).
      * 3 with the match by the file's name alone where the server's folders differ ([byFileName]).
+     * 4 with titles in spaced letters ("p a r a d 0 x 1 c" is "Parad0x1c", [spacedLetters]), searched
+     *   and scored as one word: a song a server missed so is searched once more.
      */
-    const val SERVER_REVISION = 3
+    const val SERVER_REVISION = 4
 
     /**
      * The same file found by its name alone ([byFileName]): sure, though a little under the very path
@@ -253,7 +255,33 @@ object Matcher {
      */
     fun titleTerms(title: String): List<String> {
         val bare = bareTitle(title)
-        return listOfNotNull(searchTitle(title), plainTitle(title), bare?.let { searchTitle(it) }, bare)
+        // A title in spaced letters ("p a r a d 0 x 1 c"): its letters joined, last, for a library
+        // that names the file "Parad0x1c" (a search by names finds no spaced form in it).
+        return listOfNotNull(searchTitle(title), plainTitle(title), bare?.let { searchTitle(it) }, bare, spacedLetters(title))
+    }
+
+    /**
+     * A title written in single letters and digits, one by one ("p a r a d 0 x 1 c", "P.A.R.A.D.0.X.1.C",
+     * at least [SPACED_MIN] of them): its letters joined ("parad0x1c"); null for any other title.
+     * Only for the search and to tell the two writings apart from another title: "A B C" stays three words.
+     */
+    fun spacedLetters(title: String): String? {
+        val words = NON_ALNUM.replace(stripDiacritics(plainTitle(title)).lowercase(), " ").split(' ').filter { it.isNotEmpty() }
+        return words.takeIf { it.size >= SPACED_MIN && it.all { w -> w.length == 1 } }?.joinToString("")
+    }
+
+    private const val SPACED_MIN = 4
+
+    /** Two normalised titles that are one written in spaced letters and the other joined ("p a r a d 0 x 1 c", "parad0x1c"). */
+    private fun spacedSame(a: String, b: String): Boolean {
+        fun spaced(t: String) = t.split(' ').count { it.length == 1 } >= SPACED_MIN
+        return (spaced(a) || spaced(b)) && a.replace(" ", "") == b.replace(" ", "")
+    }
+
+    /** How alike two titles are as the matcher reads them: [similarity] of the normalised ones, spaced letters as one word. */
+    fun titleSimilarity(a: String, b: String): Double {
+        val na = normalizeTitle(a); val nb = normalizeTitle(b)
+        return if (na.isNotEmpty() && na != nb && spacedSame(na, nb)) 1.0 else similarity(na, nb)
     }
 
     /**
@@ -531,7 +559,8 @@ object Matcher {
     /**
      * Bands whose name reads as several people. Most are told by their "the" ("Bob Marley & The
      * Wailers", "Tyler, The Creator": a name after the first one that starts with "the" keeps the
-     * field whole) or by a short tail (", Jr."); these by name.
+     * field whole) or by a short tail (", Jr."); these by name. "Tyler, The Creator" and "AC/DC" are
+     * here too, for the splits that go by separators alone (a file's artist column, Apple's credits).
      */
     private val BANDS = setOf(
         "simon and garfunkel", "earth wind and fire", "hall and oates", "daryl hall and john oates", "crosby stills and nash",
@@ -544,6 +573,7 @@ object Matcher {
         "simone and simaria", "matheus and kauan", "bruno and marrone", "zeze di camargo and luciano", "victor and leo",
         "of mice and men", "dimitri vegas and like mike", "tegan and sara", "axwell and ingrosso", "w and w", "macklemore and ryan lewis",
         "for king and country", "nina and frederik", "zager and evans", "jan and dean", "chad and jeremy", "flatt and scruggs",
+        "tyler the creator", "ac dc",
     )
 
     /**
@@ -660,6 +690,8 @@ object Matcher {
         var title = if (partOf(st) != null && partOf(ct) != null && !(sb.isEmpty() && cb.isEmpty())) similarity(sb, cb).let { bare ->
             if (bare >= 1.0 && partOf(st) == partOf(ct)) similarity(st, ct) else minOf(similarity(st, ct), bare)
         } else similarity(st, ct)
+        // "p a r a d 0 x 1 c" and "Parad0x1c": one title, written in spaced letters on one side.
+        if (title < 1.0 && st.isNotEmpty() && spacedSame(st, ct)) title = 1.0
         var artist = artistScoreN(s.artists, c.artists)
         val artistKnown = s.artists.isNotEmpty() && c.artists.isNotEmpty()
         // One side in another writing system ("Кино — Группа крови" for "Kino — Gruppa krovi"): compared

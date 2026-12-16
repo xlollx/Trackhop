@@ -898,6 +898,32 @@ rows:
     th: "ที่อยู่เซิร์ฟเวอร์ของคุณ"
   where: all
   extra: *id002
+- name: Kodi
+  group: servers
+  guide: kodi
+  read: 'yes'
+  write: 'yes'
+  remove: 'yes'
+  how:
+    en: Your Kodi's address (user and password if you set them); playlists are written as .m3u files to a folder you share
+    it: L'indirizzo del tuo Kodi (utente e password se li hai impostati); le playlist si scrivono come file .m3u in una cartella condivisa
+    es: La dirección de tu Kodi (usuario y contraseña si los has puesto); las listas se escriben como archivos .m3u en una carpeta compartida
+    pt: O endereço do seu Kodi (usuário e senha, se definidos); as playlists são gravadas como arquivos .m3u em uma pasta compartilhada
+    fr: L’adresse de votre Kodi (utilisateur et mot de passe si vous en avez défini) ; les listes sont écrites en fichiers .m3u dans un dossier partagé
+    de: Adresse deines Kodi (Benutzer und Passwort, falls festgelegt); Playlists werden als .m3u-Dateien in einen freigegebenen Ordner geschrieben
+    pl: Adres twojego Kodi (użytkownik i hasło, jeśli je ustawiono); playlisty są zapisywane jako pliki .m3u w udostępnionym folderze
+    ru: Адрес вашего Kodi (логин и пароль, если заданы); плейлисты записываются файлами .m3u в общую папку
+    tr: Kodi’nizin adresi (belirlediyseniz kullanıcı ve parola); çalma listeleri paylaşılan bir klasöre .m3u dosyası olarak yazılır
+    ja: Kodiのアドレス（設定していればユーザーとパスワード）。プレイリストは共有フォルダに.m3uファイルとして書き込み
+    ko: Kodi 주소 (설정한 경우 사용자와 비밀번호). 재생목록은 공유 폴더에 .m3u 파일로 기록
+    zh: 你的 Kodi 地址（如已设置，还要用户名和密码）；播放列表以 .m3u 文件写入共享文件夹
+    id: "Alamat Kodi Anda (pengguna dan kata sandi jika diatur); playlist ditulis sebagai file .m3u ke folder yang dibagikan"
+    hi: "आपके Kodi का पता (सेट किया हो तो उपयोगकर्ता और पासवर्ड); प्लेलिस्ट साझा फ़ोल्डर में .m3u फ़ाइलों के रूप में लिखी जाती हैं"
+    vi: "Địa chỉ Kodi của bạn (người dùng và mật khẩu nếu đã đặt); danh sách phát được ghi thành tệp .m3u vào thư mục chia sẻ"
+    uk: "Адреса вашого Kodi (користувач і пароль, якщо задані); плейлісти записуються файлами .m3u у спільну теку"
+    th: "ที่อยู่ Kodi ของคุณ (ชื่อผู้ใช้และรหัสผ่าน หากตั้งไว้); เพลย์ลิสต์จะถูกเขียนเป็นไฟล์ .m3u ลงในโฟลเดอร์ที่แชร์"
+  where: all
+  extra: *id002
 - name: Last.fm
   group: listening
   read: 'yes'
@@ -1032,6 +1058,31 @@ rows:
     uk: "Ваше ім’я користувача (плейлісти, улюблені треки); із вашим токеном користувача їх також можна записувати"
     th: "ชื่อผู้ใช้ของคุณ (เพลย์ลิสต์และเพลงที่ชอบ); หากมีโทเคนผู้ใช้ของคุณ ระบบจะเขียนข้อมูลเหล่านั้นได้ด้วย"
   where: all
+- name: 1001 Albums Generator
+  group: listening
+  read: 'yes'
+  write: 'no'
+  remove: 'no'
+  how:
+    en: Your project name, no account or key; the albums it has given you so far, read only
+    it: Il nome del tuo progetto, senza account né chiave; gli album che ti ha proposto finora, in sola lettura
+    es: El nombre de tu proyecto, sin cuenta ni clave; los álbumes que te ha propuesto hasta ahora, solo lectura
+    pt: O nome do seu projeto, sem conta nem chave; os álbuns que ele já indicou a você, somente leitura
+    fr: Le nom de votre projet, sans compte ni clé ; les albums proposés jusqu’ici, en lecture seule
+    de: Der Name deines Projekts, ohne Konto und Schlüssel; die bisher vorgeschlagenen Alben, nur lesend
+    pl: Nazwa twojego projektu, bez konta i klucza; albumy przydzielone do tej pory, tylko do odczytu
+    ru: Название вашего проекта, без аккаунта и ключа; выданные до сих пор альбомы, только чтение
+    tr: Proje adınız, hesap veya anahtar gerekmez; şimdiye kadar verilen albümler, salt okunur
+    ja: プロジェクト名のみ（アカウントもキーも不要）。これまでに出されたアルバムを読み取り専用で
+    ko: 프로젝트 이름만 필요(계정·키 불필요). 지금까지 받은 앨범, 읽기 전용
+    zh: 只需项目名称，无需账户或密钥；到目前为止给你的专辑，只读
+    id: "Nama proyek Anda, tanpa akun atau kunci; album yang sudah diberikan sejauh ini, hanya baca"
+    hi: "आपके प्रोजेक्ट का नाम, बिना खाते या कुंजी के; अब तक दिए गए एल्बम, केवल पढ़ने के लिए"
+    vi: "Tên dự án của bạn, không cần tài khoản hay khóa; các album đã được đề xuất đến nay, chỉ đọc"
+    uk: "Назва вашого проєкту, без облікового запису й ключа; альбоми, видані досі, лише читання"
+    th: "ชื่อโปรเจกต์ของคุณ ไม่ต้องมีบัญชีหรือคีย์; อัลบั้มที่ได้รับมาแล้ว อ่านอย่างเดียว"
+  where: all
+  extra: *id002
 - name: SoundCloud
   group: streaming
   read: 'yes'

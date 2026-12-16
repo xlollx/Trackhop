@@ -107,7 +107,7 @@ simpan:
 - **Liked songs as a playlist you can share**, di layanan yang sama, dan selalu diperbarui.
 - **Your country's chart in your library**: Top 100 Apple Music untuk negara Anda (atau tangga lagu dunia Deezer)
   sebagai playlist di layanan Anda, diperbarui ke versi terbaru setiap hari.
-- **Clean up duplicates** (Tools) dan **your Wrapped** (Discover).
+- **Clean up duplicates** (Tools) dan **Hopback** (Discover).
 
 Sinkronisasi antara dua playlist pada akun yang sama akan menambahkan lagu-lagu asli dari sumber, tanpa pencarian. Kartu
 *Ideas* kecil tetap tampil di tab Syncs saat Anda hanya memiliki satu layanan dan beberapa sinkronisasi; tutup dengan ×.
@@ -120,9 +120,9 @@ bukan kesalahan; jalur cepat dapat membacanya. Lihat [Pemecahan masalah](trouble
 
 ## Tampilan
 
-Settings › Appearance menyediakan tema (mengikuti sistem, terang, atau gelap) dan **Dynamic colours**: di Android 12 dan
-yang lebih baru, aplikasi dapat menggunakan warna wallpaper Anda (Material You), bukan warna indigo dan magenta khas aplikasi. Fitur ini nonaktif
-secara default; banner judul tetap menggunakan warna merek dalam kedua keadaan. Aplikasi mengikuti ukuran font sistem, dan di atas
+Settings › Appearance menyediakan tema (mengikuti sistem, terang, atau gelap) dan **Style**: Vinyl secara default, atau Classic,
+Satin aluminium, dan Walnut. **Accents from your wallpaper** (Android 12 dan yang lebih baru, nonaktif secara default) memberi tombol, pilihan, dan tautan
+warna wallpaper Anda (Material You); sisanya tetap mengikuti gaya. Aplikasi mengikuti ukuran font sistem, dan di atas
 130% bilah bawah hanya menampilkan nama tab yang dipilih. **Card style** mengelompokkan pengaturan tampilan kartu sinkronisasi:
 warna, status, riwayat sinkronisasi, **Card size** (Large, Medium, Small), dan **Minimal view** (ubin kecil dalam grid), yang
 memuat lebih banyak sinkronisasi di layar. Di tablet atau ponsel dalam posisi horizontal, tab berpindah ke bilah samping dan kartu tersusun dalam kolom.

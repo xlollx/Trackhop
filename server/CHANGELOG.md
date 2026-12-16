@@ -5,6 +5,25 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.4.0
+
+Released with the app's 2.4.0.
+
+- **Hopback** (once Wrapped; Year Rewind): Tools › Hopback plays it as a story of cards, as the app does: guess your No. 1, your No. 1 and their most played song, top songs, how much music (true counts only), your decades, record speed and musical age, side A and side B, and a record label with your top five. The label is shared as a 9:16 or 1:1 picture, or as a short video of the record turning (MP4 where the browser records it, else WebM), in the look you choose and keep (light or dark, six colours). Each service makes its own Hopback; one without plays shows "Most present artists". `/tools/wrapped` redirects, and `/api/v1/wrapped`, `trackhop wrapped` and the MCP tools `get_wrapped` and `make_wrapped` still answer for this release as deprecated aliases.
+- **Vinyl is the default style**: the old default look is gone, and a page or a script that asks for it gets Vinyl; Classic, Satin aluminium and Walnut stay in Settings.
+- **Split** in New playlist from…: by artist, album or songs you pick into two to five named parts (the rest in one more part, or left in the original), or a new playlist every N songs, with a live summary and a before/after preview. Sort takes a second key, and Group brings an artist's or an album's songs together. The same in the API (`op: "split"`, `parts`, `rest`, `then`, `group`, `preview`) and the CLI.
+- **Statistics** (Tools › Statistics): your syncs over 7, 30, 90 or 365 days (runs, ended well, songs added and removed, not found), from a run history kept in the data folder (`run-history.json`); also in the API, the CLI and MCP. `/api/v1/metrics` uses the same numbers.
+- **Grafana**: `packaging/grafana` has a ready dashboard for `/api/v1/metrics` and a Compose file with Prometheus and Grafana.
+- **Docker updates with one click**: an optional updater beside Trackhop (`packaging/autoupdate`; the Docker socket never goes into Trackhop's container) installs a new version at night, or when you press Settings › Updates › Update now; also `POST /api/v1/updates/now` and the CLI.
+- **Send to Lidarr** (preview): Missing on my server can add the albums of the missing songs to your own Lidarr, by hand or after each sync, with "Show what would be sent" first; songs found only in Spotify playlists are left out. Off until you save your Lidarr's address and API key; also in the API, the CLI and MCP.
+- **Tools page** in six groups, one line per tile, the group headings as buttons.
+- **Playlist descriptions**: Settings can add "Synced with Trackhop" to the descriptions of the playlists a sync writes, and remove the sentence from your playlists again (`descriptionSignature` in the API, `trackhop signature`). "Check now" in Settings › Updates is also `POST /api/v1/updates/check`.
+- **Blocklist and AI-music filter per sync**: each sync follows the settings, always filters or never does.
+- **Kodi** and **1001 Albums Generator** (preview): two new connectors.
+- **AI playlists** keep at most two songs per artist and never put the same artist twice in a row.
+- **Refused songs**: songs a service refused when added are counted as rejected, apart from not found and "already there".
+- **Fixes**: two-way Liked songs (a lookup failing for one song holds back only that song; a song the service stops listing is not unliked); Last.fm without Pro reads the library's top tracks again; a Discogs record bought while Discogs asks to slow down still comes off the wantlist; Qobuz liked songs; your own server's songs whose ids change after a rescan, and a song matched before stays matched when its source id changes; artist credits are written back as the file had them ("AC/DC", "Simon & Garfunkel"); a redirect to another address never carries your credentials, while http to https on the same host keeps them (Jellyfin and Emby with Require HTTPS).
+
 ## 2.3.12
 
 - **Beat Saber**: a BeatLeader profile link that ends in the player's alias (`beatleader.com/u/name`) connects; it was refused unless it ended in the numeric id (#180).

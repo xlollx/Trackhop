@@ -65,7 +65,7 @@ Trackhop est aussi utile avec un seul service. Lorsqu’un seul est connecté, l
 - **Sauvegarde toutes tes playlists**, selon un planning (page Sauvegarde).
 - **Tes titres likés en playlist à partager**, sur le même service, tenue à jour.
 - **Le classement de ton pays dans ta bibliothèque** : le Top 100 Apple Music de ton pays (ou le classement mondial de Deezer) sous forme de playlist sur ton service, avec la dernière version chaque jour.
-- **Nettoyer les doublons** (Outils) et **ton Wrapped** (Découvrir).
+- **Nettoyer les doublons** (Outils) et **Hopback** (Découvrir).
 
 Une synchronisation entre deux playlists d’un même compte copie directement les titres de la source, sans recherche. Une petite carte *Idées* reste sur l’onglet Syncs tant que tu n’as qu’un service et quelques synchronisations ; ferme-la avec ×.
 
@@ -75,7 +75,7 @@ Spotify ne permet pas à la connexion officielle (ta propre clé de développeur
 
 ## Apparence
 
-Réglages › Apparence propose le thème (suivre le système, clair ou sombre) et les **Couleurs dynamiques** : sur Android 12 et versions ultérieures, l’application peut utiliser les couleurs de ton fond d’écran (Material You) au lieu de son indigo et de son magenta habituels. L’option est désactivée par défaut ; le bandeau du titre conserve les couleurs de la marque dans tous les cas. L’application suit la taille de police définie par le système et, au-delà de 130 %, la barre inférieure n’affiche le nom que de l’onglet sélectionné. **Style des cartes** regroupe l’apparence des cartes de synchronisation : couleurs, état, exécutions passées, **Taille des cartes** (Grande, Moyenne, Petite) et **Vue minimale** (petites tuiles dans une grille), pour afficher davantage de synchronisations à l’écran. Sur une tablette ou un téléphone à l’horizontale, les onglets se déplacent dans une barre latérale et les cartes s’organisent en colonnes.
+Réglages › Apparence propose le thème (suivre le système, clair ou sombre) et le **Style** : Vinyle par défaut, ou Classic, Aluminium satiné et Noyer. **Accents du fond d’écran** (Android 12 et versions ultérieures, désactivé par défaut) donne aux boutons, aux sélections et aux liens les couleurs de ton fond d’écran (Material You) ; le reste suit le style. L’application suit la taille de police définie par le système et, au-delà de 130 %, la barre inférieure n’affiche le nom que de l’onglet sélectionné. **Style des cartes** regroupe l’apparence des cartes de synchronisation : couleurs, état, exécutions passées, **Taille des cartes** (Grande, Moyenne, Petite) et **Vue minimale** (petites tuiles dans une grille), pour afficher davantage de synchronisations à l’écran. Sur une tablette ou un téléphone à l’horizontale, les onglets se déplacent dans une barre latérale et les cartes s’organisent en colonnes.
 
 ## Ordre et couleurs
 

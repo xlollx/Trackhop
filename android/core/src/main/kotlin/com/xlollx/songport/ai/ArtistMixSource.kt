@@ -179,7 +179,7 @@ object ArtistMixSource {
             onProgress(Step.TRACKS, i, everyone.size)
             val tracks = runCatching { popular(a, token) }.getOrElse { if (it is CancellationException) throw it; ctx.log("mix", "top ${a.name}: ${it.message}"); emptyList() }
             if (tracks.isEmpty()) skipped++
-            ArtistMix.Pool(a, tracks)
+            ArtistMix.Pool(a, tracks, because = if (i < seeds.size) "" else closestSeed(a, seeds, lists))
         }
         onProgress(Step.TRACKS, everyone.size, everyone.size)
         if (skipped > 0) ctx.log("mix", "no popular recordings for $skipped of ${everyone.size} artists${if (token == null) " (anonymous)" else ""}")
@@ -189,6 +189,10 @@ object ArtistMixSource {
         if (tracks.isEmpty()) throw ProviderException(ctx.text("lb_nothing"))
         return Result(tracks, unknown, seeds)
     }
+
+    /** The seed whose similar artists list [a] highest: the one the artist is suggested because of. */
+    private fun closestSeed(a: ArtistMix.Artist, seeds: List<ArtistMix.Artist>, lists: List<List<ArtistMix.Artist>>): String =
+        seeds.indices.maxByOrNull { i -> lists.getOrNull(i)?.firstOrNull { it.mbid == a.mbid }?.score ?: -1.0 }?.let { seeds[it].name }.orEmpty()
 
     /**
      * The first [count] of [candidates] that [provider] has, as its own tracks, through the same
@@ -215,6 +219,9 @@ object ArtistMixSource {
             blocked += r.blocked
         }
         onProgress(found.size, count)
-        return AiMatch.Result(found, missing, alreadyThere, blocked)
+        // The service's own tracks keep why they were suggested, and the artist rules hold for what is left.
+        val why = candidates.filter { it.reason.isNotEmpty() }.associate { AiMatch.key(it) to it.reason }
+        val kept = Diversity.diversify(found.map { t -> why[AiMatch.key(t)]?.let { t.copy(reason = it) } ?: t }, target = count)
+        return AiMatch.Result(kept, missing, alreadyThere, blocked)
     }
 }

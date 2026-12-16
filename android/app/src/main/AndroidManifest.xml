@@ -73,6 +73,23 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="songport" android:host="join" />
             </intent-filter>
+            <!-- The same invite as a verified App Link: https://trackhop.org/join#… opens here, with no chooser,
+                 once Android has matched this package's signing certificate with the one in
+                 trackhop.org/.well-known/assetlinks.json (docs/.well-known in the repo). A filter of its own,
+                 https only; the path is exactly /join (the invite travels after the "#", and the site serves no
+                 /join/). Read by AppLinks. Android 11 and lower verify all the hosts of a manifest or none, and
+                 the music-links alias below lists hosts Trackhop cannot prove: there the link gets a chooser, not
+                 a direct open (Android 12+ verifies each autoVerify filter on its own). /open (Discover's
+                 universal links) is not claimed: nothing in the app reads those yet, so it stays the web page
+                 that lists the songs. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="trackhop.org" />
+                <data android:path="/join" />
+            </intent-filter>
         </activity>
 
         <!-- "Open with Trackhop" for track and playlist links: off until the user turns it on in Settings

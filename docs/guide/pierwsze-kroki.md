@@ -107,7 +107,7 @@ i zapisania:
 - **Polubione utwory jako playlista do udostępnienia**, w tym samym serwisie, zawsze aktualna.
 - **Lista przebojów Twojego kraju lub regionu w Twojej bibliotece**: Top 100 Apple Music dla Twojego kraju (lub
   światowa lista Deezera) jako playlista w Twoim serwisie, codziennie w najnowszej wersji.
-- **Usuń duplikaty** (Narzędzia) i **Twój Wrapped, kiedy chcesz** (Odkrywaj).
+- **Usuń duplikaty** (Narzędzia) i **Hopback, kiedy chcesz** (Odkrywaj).
 
 Synchronizacja między dwiema playlistami na tym samym koncie kopiuje własne utwory źródła bez wyszukiwania.
 Mała karta *Pomysły* pozostaje w zakładce Synchronizacje, dopóki masz tylko jeden serwis i kilka synchronizacji;
@@ -121,9 +121,9 @@ szybka ścieżka je odczyta. Zobacz [Rozwiązywanie problemów](troubleshooting#
 
 ## Wygląd
 
-W sekcji Ustawienia › Wygląd znajdziesz motyw (Systemowy, Jasny lub Ciemny) i **Dynamiczne kolory**: na Androidzie 12 i
-nowszych aplikacja może używać kolorów Twojej tapety (Material You) zamiast własnych kolorów indygo i magenta. Opcja jest domyślnie
-wyłączona; baner tytułowy zachowuje kolory marki w obu przypadkach. Aplikacja stosuje systemowy rozmiar czcionki, a przy skali powyżej
+W sekcji Ustawienia › Wygląd znajdziesz motyw (Systemowy, Jasny lub Ciemny) i **Styl**: domyślnie Winyl, a także Classic,
+Satynowe aluminium i Orzech. **Akcenty z tapety** (Android 12 i nowszy, domyślnie wyłączone) nadają przyciskom, zaznaczeniom i linkom
+kolory Twojej tapety (Material You); reszta zostaje w stylu. Aplikacja stosuje systemowy rozmiar czcionki, a przy skali powyżej
 130% dolny pasek pokazuje nazwę tylko wybranej zakładki. **Styl kart** grupuje ustawienia wyglądu kart synchronizacji:
 kolory, stan, poprzednie uruchomienia, **Rozmiar kart** (Duże, Średnie, Małe) i **Widok minimalny** (małe kafelki w siatce),
 dzięki którym na ekranie mieści się więcej synchronizacji. Na tablecie lub telefonie ustawionym poziomo zakładki przechodzą na pasek boczny, a karty układają się w kolumny.

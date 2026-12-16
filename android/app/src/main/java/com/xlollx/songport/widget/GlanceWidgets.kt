@@ -163,12 +163,12 @@ object Widgets {
                 }
             }
             return Row(job.id, group.name.ifBlank { job.name }, CardLook.of(job, data.settings.cardAccent, widgetStyleKey(data.settings)), text ?: status, text == null && last != null && !last.ok, run != null,
-                (last?.reviewTracks?.size ?: 0) + (last?.unmatched?.size ?: 0), members.joinToString(" → ") { service(it.playlist.provider) }, to,
+                (last?.reviewTracks?.size ?: 0) + (last?.unmatched?.size ?: 0) + (last?.refusedTracks?.size ?: 0), members.joinToString(" → ") { service(it.playlist.provider) }, to,
                 members.firstOrNull()?.playlist?.provider ?: job.target.provider, members.getOrNull(1)?.playlist?.provider ?: job.target.provider, group.id,
                 run?.let { groupPercent(it.place, it.total) })
         }
         return Row(job.id, job.name, CardLook.of(job, data.settings.cardAccent, widgetStyleKey(data.settings)), status, last != null && !last.ok && job.id !in running, job.id in running,
-            (last?.reviewTracks?.size ?: 0) + (last?.unmatched?.size ?: 0), "$from → $to", to,
+            (last?.reviewTracks?.size ?: 0) + (last?.unmatched?.size ?: 0) + (last?.refusedTracks?.size ?: 0), "$from → $to", to,
             job.source.provider, job.target.provider, null,
             if (job.id in running) SyncState.running.value[job.id]?.percent else null)
     }
@@ -283,7 +283,7 @@ class SyncListWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val rows = Widgets.rows(context)
-        provideContent { GlanceTheme(colors = widgetColors(context) ?: GlanceTheme.colors) { SyncList(rows) } }
+        provideContent { GlanceTheme(colors = widgetColors(context)) { SyncList(rows) } }
     }
 
     @Composable
@@ -336,7 +336,7 @@ class OneSyncWidget : GlanceAppWidget() {
         provideContent {
             val chosen = currentState<Preferences>()[Widgets.CHOSEN]
             val job = chosen?.let { Store.get(context).job(it) }
-            GlanceTheme(colors = widgetColors(context) ?: GlanceTheme.colors) { One(job?.let { Widgets.row(context, it) }, job) }
+            GlanceTheme(colors = widgetColors(context)) { One(job?.let { Widgets.row(context, it) }, job) }
         }
     }
 
@@ -387,7 +387,7 @@ class SyncAllWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(DpSize(48.dp, 48.dp), DpSize(110.dp, 48.dp)))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        provideContent { GlanceTheme(colors = widgetColors(context) ?: GlanceTheme.colors) { Tile() } }
+        provideContent { GlanceTheme(colors = widgetColors(context)) { Tile() } }
     }
 
     @Composable
@@ -417,22 +417,30 @@ class SyncAllWidgetReceiver : GlanceAppWidgetReceiver() {
 
 /**
  * The widgets' colours in the style chosen for them (Settings: the app's style, or the one "Apply to: Widgets"
- * gave them), light and dark; the phone's own (Material You) for the default style.
+ * gave them; Vinyl's while [WIDGETS_FOLLOW_STYLE] is off), light and dark, with the wallpaper's accents
+ * where Settings has them on ([com.xlollx.songport.ui.WallpaperAccents]).
  */
-internal fun widgetColors(ctx: Context): androidx.glance.color.ColorProviders? =
-    widgetSpec(com.xlollx.songport.data.Store.get(ctx).data.settings).takeIf { it !== com.xlollx.songport.ui.ThemeStyle.Default }
-        ?.let { androidx.glance.material3.ColorProviders(light = it.light, dark = it.dark) }
+internal fun widgetColors(ctx: Context): androidx.glance.color.ColorProviders {
+    val settings = com.xlollx.songport.data.Store.get(ctx).data.settings
+    val spec = widgetSpec(settings)
+    if (!settings.wallpaperAccents || !com.xlollx.songport.ui.dynamicColorAvailable) return androidx.glance.material3.ColorProviders(light = spec.light, dark = spec.dark)
+    fun accented(dark: Boolean) = com.xlollx.songport.ui.WallpaperAccents.apply(
+        spec.scheme(dark), spec.tokens(dark),
+        if (dark) androidx.compose.material3.dynamicDarkColorScheme(ctx) else androidx.compose.material3.dynamicLightColorScheme(ctx), dark,
+    ).scheme
+    return androidx.glance.material3.ColorProviders(light = accented(false), dark = accented(true))
+}
 
 /**
- * Off for 2.3: the widgets don't wear the styles well yet, so they keep the default look and the
+ * Off for 2.3: the widgets don't wear the styles well yet, so they keep Vinyl's colours and the
  * "Use <style>?" dialog offers no Widgets choice. TODO(next window): finish the styled widgets and
  * turn this on (the dialog's chips, widgetSpec and widgetStyleKey follow it).
  */
 const val WIDGETS_FOLLOW_STYLE = false
 
-/** The style key the widgets wear: the one applied to them, else the app's (Default while [WIDGETS_FOLLOW_STYLE] is off). */
+/** The style key the widgets wear: the one applied to them, else the app's (Vinyl, the default, while [WIDGETS_FOLLOW_STYLE] is off). */
 internal fun widgetStyleKey(settings: com.xlollx.songport.data.Settings): String =
-    if (WIDGETS_FOLLOW_STYLE) settings.widgetStyle ?: settings.themeStyle else com.xlollx.songport.ui.ThemeStyle.Default.key
+    if (WIDGETS_FOLLOW_STYLE) com.xlollx.songport.data.Looks.key(settings.widgetStyle ?: settings.themeStyle) else com.xlollx.songport.data.Looks.VINYL
 
 /** The style the widgets wear ([widgetStyleKey]). */
 internal fun widgetSpec(settings: com.xlollx.songport.data.Settings): com.xlollx.songport.ui.ThemeSpec =

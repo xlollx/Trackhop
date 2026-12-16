@@ -133,12 +133,9 @@ object CustomColor {
 /** The user's colour behind a key: a ready colour's own value, or a "#RRGGBB" of their own; null for no colour. */
 fun jobBaseColor(key: String?): Color? = JobColor.of(key)?.light ?: CustomColor.parse(key)
 
-/** The card a sync's colour is checked against in the current style (the scheme's for Default, which may be the wallpaper's). */
+/** The card a sync's colour is checked against in the current style. */
 @Composable
-fun themeCardColor(): Color {
-    val look = LocalThemeLook.current
-    return if (look.isDefault) MaterialTheme.colorScheme.surfaceContainerLow else look.tokens.card
-}
+fun themeCardColor(): Color = LocalThemeLook.current.tokens.card
 
 /** The sync's colour as the current style wears it (see [AccentRule]), or null for a sync with none. */
 @Composable
@@ -367,13 +364,3 @@ internal fun Swatch(color: Color, name: String, chosen: Boolean, onClick: () -> 
 
 private fun Color.luminanceIsDark(): Boolean = (0.299f * red + 0.587f * green + 0.114f * blue) < 0.6f
 
-/** The picker on its own, from a card's menu. */
-@Composable
-fun JobColorDialog(selected: String?, onDismiss: () -> Unit, onSelect: (String?) -> Unit) {
-    FitDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.job_color)) },
-        text = { JobColorPicker(selected) { onSelect(it); onDismiss() } },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
-}

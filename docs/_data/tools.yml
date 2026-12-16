@@ -1,4 +1,4 @@
-# The texts of the tools that run in the browser (/wrapped, /convert, /link), per language.
+# The texts of the tools that run in the browser (/hopback, /convert, /link), per language.
 # "js" is handed to the page's script as it is; {name} is filled in there.
 en:
   home: /
@@ -7,13 +7,17 @@ en:
   cancel: Cancel
   noscript: This tool runs in your browser and needs JavaScript. Nothing is sent anywhere either way.
   get: Get Trackhop
-  wrapped:
-    h1: Your Wrapped, any time
+  hopback:
+    h1: Hopback, any time
     lead: "Your year in music, from your own data export: who you played most, when you listen, and the days that stood out."
     tabs: Where your export comes from
     years: Year
     priv: "Read on this page only: nothing is uploaded"
-    another: Choose another file
+    another: Use another file or name
+    user_go: Show my Hopback
+    user_older: Older years too (slower)
+    no_export: No export yet? It takes days to arrive.
+    no_export_btn: Use your ListenBrainz username instead
     gets_label: What you will see
     gets:
       - Your top artist
@@ -22,7 +26,7 @@ en:
       - Your listening clock
       - First song of the year
       - Longest streak
-      - A card to share
+      - Cards to share, as a story
     top_eyebrow: The ones you kept coming back to
     top_h: Your top five
     top_artists: Top artists
@@ -34,26 +38,24 @@ en:
     weekday_h: By day of the week
     numbers: See the hours as numbers
     mom_eyebrow: Days that stood out
-    card_eyebrow: Take it with you
-    card_h: Your card
-    look: Pick a look
-    looks:
-      beam: Beam
-      violet: Violet
-      paper: Paper
-      night: Night
-    card_note: "Both images are drawn on this page and saved by you. They show only what you see here: your total, top artists, top songs and listening clock."
-    save_story: Save for stories
-    save_square: Save square for posts
-    cta: Trackhop keeps your playlists in step on every service, by themselves.
+    story_h: Your Hopback, card by card
+    story_note: "Tap, swipe or use the arrow keys. Every card is made on this page and saved by you, as a picture: nothing is uploaded."
+    invite_mini: "Hopback is part of Trackhop: your playlists, the same on every service."
+    invite_mini_link: See the app
+    invite_h: Want Hopback for all your services, and your playlists everywhere?
+    invite_p: "Trackhop makes a Hopback from the playlists you keep on the services you use, Spotify, Apple Music, YouTube Music, TIDAL, your own music server, whenever you like. And it keeps those playlists the same everywhere, by themselves."
+    invite_play: Get it on Google Play
+    invite_all: Windows, macOS, Linux and more
+    invite_note: Free and open source, no account.
     where_h: Where the file comes from
     where:
       - "<strong>Spotify</strong>: on spotify.com, <em>Account › Privacy › Download your data</em>, tick <em>Extended streaming history</em>. A link to <code>my_spotify_data.zip</code> arrives by e-mail in a few days. Drop the .zip as it is, or the <code>Streaming_History_Audio_….json</code> files inside it."
       - "<strong>Apple Music</strong>: on privacy.apple.com, <em>Request a copy of your data › Apple Media Services information</em>. In the archive, open <em>Apple Music Activity</em> and drop <code>Apple Music Play Activity.csv</code> (the .zip it comes in works too)."
       - "<strong>YouTube Music</strong>: on takeout.google.com, choose <em>YouTube and YouTube Music</em>, keep only <em>history</em> and set its format to <em>JSON</em> (it is HTML unless you change it). Drop <code>watch-history.json</code> or the Takeout .zip. Google gives the plays, not how long each lasted: this page counts plays there, not minutes."
+      - "<strong>ListenBrainz</strong>: no file at all. Choose <em>ListenBrainz</em> and type your username: this page asks ListenBrainz for your public listens and counts them as plays. This year and last come first; tick <em>Older years too</em> for the rest (the latest 100,000 listens at most)."
     stays_h: What happens to your file
-    stays: "Your browser opens it on this page and reads it there, a piece at a time, so a large history works too. It is not sent to Trackhop or to anyone else. The page has no account, no cookies and no statistics about who uses it; the card is drawn here and saved by you. Close the tab and nothing is left."
-    guide: 'The Trackhop app makes a card like this from your playlists, on any service: <a href="/guide/wrapped-anytime">Your Wrapped, whenever you want</a>.'
+    stays: "Your browser opens it on this page and reads it there, a piece at a time, so a large history works too. It is not sent to Trackhop or to anyone else. With a ListenBrainz username, your browser asks ListenBrainz for your public listens directly: the name goes to ListenBrainz, nothing goes to Trackhop. The page has no account, no cookies and no statistics about who uses it; the card is drawn here and saved by you. Close the tab and nothing is left."
+    guide: 'The Trackhop app for Android makes your Hopback from what you play or from your playlists, on any service: <a href="/guide/hopback">Hopback, whenever you want</a>.'
   convert:
     h1: Convert a playlist file
     lead: CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, JSON, an Apple Music/iTunes library, a rekordbox collection, a Shazam export or a plain list. Any size.
@@ -110,7 +112,7 @@ en:
     err_empty: "No songs were found in {name}."
     err_unsupported: "This browser cannot open a .zip by itself. Unzip the archive and drop the files inside it, or use a current browser."
     err_toobig: "The result is too large for one .zip. Take fewer playlists at a time."
-    wrapped:
+    hopback:
       sources:
         spotify:
           name: Spotify
@@ -127,6 +129,27 @@ en:
           drop: Drop watch-history.json here
           how: "takeout.google.com › YouTube and YouTube Music › history, format JSON. Takeout gives plays, not their length: plays are counted, not minutes"
           wrong: "{name} is not a YouTube watch history in JSON. In Takeout, set the format of history to JSON and drop watch-history.json."
+        listenbrainz:
+          name: ListenBrainz
+          drop: Your ListenBrainz username
+          how: "Your public listens, asked for by this page straight from ListenBrainz. No export to wait for, no password. ListenBrainz keeps plays, not their length: plays are counted, not minutes"
+          label: ListenBrainz username
+        lastfm:
+          name: Last.fm
+          drop: Your Last.fm username
+          how: "Your scrobbles, asked for by this page straight from Last.fm. No export to wait for, no password. Last.fm keeps plays, not their length: plays are counted, not minutes"
+          label: Last.fm username
+      user_priv: "Only your username is sent, and only to {source}"
+      remote_priv: "Straight from {source} to this page: nothing goes to Trackhop"
+      fetching: ["Asking {source} for your listens… one so far", "Asking {source} for your listens… {n} so far"]
+      capped: "the latest {n} listens"
+      user_err:
+        blank: "Type your {source} username first."
+        no-user: "{source} has no user called “{name}”. Check the spelling, or paste the address of your profile."
+        private: "“{name}” keeps their listening private on {source}, so this page cannot see it."
+        empty: "“{name}” has no listens on {source} for these years. Tick “Older years too” to look further back."
+        busy: "{source} is busy right now. Wait a minute and try again."
+        no-answer: "{source} did not answer. Check your connection and try again."
       all: All time
       and: and
       loaded_one: "{source} · {year}"
@@ -204,20 +227,13 @@ en:
       days_d: "You pressed play on about {n} days out of 10."
       days_every: Not one day without music.
       days_all_d: "Out of the {total} days between your first play here and your last."
-      card_year: "My {year} in music"
-      card_all: "My music, all time"
-      card_minutes: minutes listened
-      card_plays: ["play", "plays"]
-      card_top_artist: Top artist
-      card_together: "{amount} together"
-      card_top_artists: Top artists
-      card_top_songs: Top songs
-      card_streak: "{n} days in a row, my longest streak"
-      card_alt_story: "Story card: {text}"
-      card_alt_square: "Square card: {text}"
-      card_alt_clock: "the listening clock with its peak at {hour}"
-      file_story: "trackhop-wrapped-{label}-story.png"
-      file_square: "trackhop-wrapped-{label}-square.png"
+      story:
+        what_year: "Your {year} on {source}"
+        what_all: "All your years on {source}"
+        from: "From your {source} data"
+        period_year: "{source} · {year}"
+        period_all: "{source} · all time"
+        # The cards' own words are in English in assets/tools/hopback-cards.js (EN): another language puts its own under "cards".
     convert:
       formats:
         csv: CSV
@@ -379,13 +395,17 @@ it:
   cancel: Annulla
   noscript: Questo strumento gira nel tuo browser e ha bisogno di JavaScript. In ogni caso non viene inviato niente.
   get: Scarica Trackhop
-  wrapped:
-    h1: Il tuo Wrapped, quando vuoi
+  hopback:
+    h1: Hopback, quando vuoi
     lead: "Il tuo anno in musica, dall'esportazione dei tuoi dati: chi hai ascoltato di più, quando ascolti e i giorni che hanno lasciato il segno."
     tabs: Da dove viene l'esportazione
     years: Anno
     priv: "Letto solo in questa pagina: non viene caricato niente"
-    another: Scegli un altro file
+    another: Usa un altro file o nome
+    user_go: Mostra il mio Hopback
+    user_older: Anche gli anni precedenti (più lento)
+    no_export: Non hai ancora l'esportazione? Ci vogliono giorni perché arrivi.
+    no_export_btn: Usa il tuo nome utente ListenBrainz
     gets_label: Cosa vedrai
     gets:
       - Il tuo artista dell'anno
@@ -394,7 +414,7 @@ it:
       - Il tuo orologio degli ascolti
       - Il primo brano dell'anno
       - La serie più lunga
-      - Una scheda da condividere
+      - Schede da condividere, come una storia
     top_eyebrow: Quelli a cui torni sempre
     top_h: I tuoi primi cinque
     top_artists: Artisti più ascoltati
@@ -406,26 +426,24 @@ it:
     weekday_h: Per giorno della settimana
     numbers: Vedi le ore in numeri
     mom_eyebrow: Giorni che hanno lasciato il segno
-    card_eyebrow: Portala con te
-    card_h: La tua scheda
-    look: Scegli uno stile
-    looks:
-      beam: Raggio
-      violet: Viola
-      paper: Carta
-      night: Notte
-    card_note: "Le due immagini sono disegnate in questa pagina e le salvi tu. Mostrano solo quello che vedi qui: il tuo totale, gli artisti e i brani più ascoltati e l'orologio degli ascolti."
-    save_story: Salva per le storie
-    save_square: Salva quadrata per i post
-    cta: Trackhop tiene le tue playlist allineate su ogni servizio, da sole.
+    story_h: Il tuo Hopback, scheda per scheda
+    story_note: "Tocca, scorri o usa le frecce. Ogni scheda è fatta in questa pagina e la salvi tu, come immagine: non viene caricato niente."
+    invite_mini: "Hopback fa parte di Trackhop: le tue playlist, uguali su ogni servizio."
+    invite_mini_link: Scopri l'app
+    invite_h: Vuoi Hopback per tutti i tuoi servizi, e le tue playlist ovunque?
+    invite_p: "Trackhop crea un Hopback dalle playlist che tieni sui servizi che usi, Spotify, Apple Music, YouTube Music, TIDAL, il tuo server musicale, quando vuoi. E tiene quelle playlist uguali ovunque, da sole."
+    invite_play: Scarica da Google Play
+    invite_all: Windows, macOS, Linux e altro
+    invite_note: Gratis e open source, senza account.
     where_h: Da dove si prende il file
     where:
       - "<strong>Spotify</strong>: su spotify.com, <em>Account › Privacy › Scarica i tuoi dati</em>, spunta <em>Cronologia di streaming estesa</em>. In qualche giorno arriva per e-mail il link a <code>my_spotify_data.zip</code>. Trascina lo .zip così com'è, oppure i file <code>Streaming_History_Audio_….json</code> che contiene."
       - "<strong>Apple Music</strong>: su privacy.apple.com, <em>Richiedi una copia dei tuoi dati › Informazioni sui servizi multimediali Apple</em>. Nell'archivio apri <em>Apple Music Activity</em> e trascina <code>Apple Music Play Activity.csv</code> (va bene anche lo .zip in cui arriva)."
       - "<strong>YouTube Music</strong>: su takeout.google.com scegli <em>YouTube e YouTube Music</em>, tieni solo la <em>cronologia</em> e imposta il formato <em>JSON</em> (è HTML se non lo cambi). Trascina <code>watch-history.json</code> o lo .zip di Takeout. Google dà gli ascolti, non la loro durata: qui la pagina conta gli ascolti, non i minuti."
+      - "<strong>ListenBrainz</strong>: nessun file. Scegli <em>ListenBrainz</em> e scrivi il tuo nome utente: questa pagina chiede a ListenBrainz i tuoi ascolti pubblici e conta quante volte hai ascoltato ogni brano, non i minuti. Prima arrivano quest'anno e l'anno scorso; spunta <em>Anche gli anni precedenti</em> per il resto (al massimo gli ultimi 100.000 ascolti)."
     stays_h: Cosa succede al tuo file
-    stays: "Lo apre il tuo browser in questa pagina e lo legge lì, un pezzo alla volta, così funziona anche una cronologia grande. Non viene inviato a Trackhop né a nessun altro. La pagina non ha account, cookie o statistiche su chi la usa; la scheda è disegnata qui e la salvi tu. Chiudi la scheda del browser e non resta niente."
-    guide: 'L''app Trackhop crea una scheda così dalle tue playlist, su qualsiasi servizio: <a href="/guide/wrapped-quando-vuoi">Il tuo Wrapped, quando vuoi</a>.'
+    stays: "Lo apre il tuo browser in questa pagina e lo legge lì, un pezzo alla volta, così funziona anche una cronologia grande. Non viene inviato a Trackhop né a nessun altro. Con un nome utente ListenBrainz è il tuo browser a chiedere direttamente a ListenBrainz i tuoi ascolti pubblici: il nome va a ListenBrainz, a Trackhop non arriva niente. La pagina non ha account, cookie o statistiche su chi la usa; la scheda è disegnata qui e la salvi tu. Chiudi la scheda del browser e non resta niente."
+    guide: 'L''app Trackhop per Android crea il tuo Hopback da quello che ascolti o dalle tue playlist, su qualsiasi servizio: <a href="/guide/hopback-quando-vuoi">Hopback, quando vuoi</a>.'
   convert:
     h1: Convertire un file di playlist
     lead: CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, JSON, una libreria di Apple Music/iTunes, una collezione di rekordbox, un'esportazione di Shazam o un elenco semplice. Di qualsiasi dimensione.
@@ -482,7 +500,7 @@ it:
     err_empty: "In {name} non è stato trovato nessun brano."
     err_unsupported: "Questo browser non apre da solo gli .zip. Decomprimi l'archivio e trascina i file che contiene, oppure usa un browser aggiornato."
     err_toobig: "Il risultato è troppo grande per un solo .zip. Prendi meno playlist alla volta."
-    wrapped:
+    hopback:
       sources:
         spotify:
           name: Spotify
@@ -499,6 +517,27 @@ it:
           drop: Trascina qui watch-history.json
           how: "takeout.google.com › YouTube e YouTube Music › cronologia, formato JSON. Takeout dà gli ascolti, non la loro durata: si contano gli ascolti, non i minuti"
           wrong: "{name} non è una cronologia di YouTube in JSON. In Takeout imposta JSON come formato della cronologia e trascina watch-history.json."
+        listenbrainz:
+          name: ListenBrainz
+          drop: Il tuo nome utente ListenBrainz
+          how: "I tuoi ascolti pubblici, chiesti da questa pagina direttamente a ListenBrainz. Nessuna esportazione da aspettare, nessuna password. ListenBrainz tiene gli ascolti, non la loro durata: si contano gli ascolti, non i minuti"
+          label: Nome utente ListenBrainz
+        lastfm:
+          name: Last.fm
+          drop: Il tuo nome utente Last.fm
+          how: "I tuoi scrobble, chiesti da questa pagina direttamente a Last.fm. Nessuna esportazione da aspettare, nessuna password. Last.fm tiene gli ascolti, non la loro durata: si contano gli ascolti, non i minuti"
+          label: Nome utente Last.fm
+      user_priv: "Viene inviato solo il tuo nome utente, e solo a {source}"
+      remote_priv: "Da {source} direttamente a questa pagina: a Trackhop non arriva niente"
+      fetching: ["Chiedo a {source} i tuoi ascolti… uno finora", "Chiedo a {source} i tuoi ascolti… {n} finora"]
+      capped: "gli ultimi {n} ascolti"
+      user_err:
+        blank: "Prima scrivi il tuo nome utente {source}."
+        no-user: "Su {source} non c'è nessun utente “{name}”. Controlla come è scritto, oppure incolla l'indirizzo del tuo profilo."
+        private: "“{name}” tiene privati i suoi ascolti su {source}, quindi questa pagina non può vederli."
+        empty: "“{name}” non ha ascolti su {source} in questi anni. Spunta “Anche gli anni precedenti” per guardare più indietro."
+        busy: "{source} è occupato in questo momento. Aspetta un minuto e riprova."
+        no-answer: "{source} non ha risposto. Controlla la connessione e riprova."
       all: Da sempre
       and: e
       loaded_one: "{source} · {year}"
@@ -576,20 +615,117 @@ it:
       days_d: "Hai fatto partire la musica circa {n} giorni su 10."
       days_every: Nemmeno un giorno senza musica.
       days_all_d: "Sui {total} giorni tra il tuo primo ascolto qui e l'ultimo."
-      card_year: "Il mio {year} in musica"
-      card_all: "La mia musica, da sempre"
-      card_minutes: minuti di ascolto
-      card_plays: ["ascolto", "ascolti"]
-      card_top_artist: Al primo posto
-      card_together: "{amount} insieme"
-      card_top_artists: Artisti
-      card_top_songs: Brani
-      card_streak: "{n} giorni di fila, la mia serie più lunga"
-      card_alt_story: "Scheda per le storie: {text}"
-      card_alt_square: "Scheda quadrata: {text}"
-      card_alt_clock: "l'orologio degli ascolti, con il massimo alle {hour}"
-      file_story: "trackhop-wrapped-{label}-storia.png"
-      file_square: "trackhop-wrapped-{label}-quadrata.png"
+      story:
+        what_year: "Il tuo {year} su {source}"
+        what_all: "Tutti i tuoi anni su {source}"
+        from: "Dai tuoi dati di {source}"
+        period_year: "{source} · {year}"
+        period_all: "{source} · da sempre"
+        cards:
+          subtitle: "Riavvolgi l'anno"
+          lead: ["{what}, inciso su un disco. Tocca per andare avanti.", "{what}, inciso su {n} dischi. Tocca per andare avanti, un lato alla volta."]
+          tap: Tocca per calare la puntina
+          needle_eb: Prima della rivelazione
+          needle_t: Indovina il tuo n. 1
+          needle_sub: Chi hai ascoltato di più? Tocca uno dei tre dischi qui sotto.
+          needle_sub_lib: Chi ha più brani qui? Tocca uno dei tre dischi qui sotto.
+          needle_hint: I tuoi primi tre, in ordine sparso. Scegline uno.
+          needle_right: "Dritto nel solco. <b>{name}</b>, {count}."
+          needle_wrong: "Quasi, ma no: al primo posto c'è <b>{name}</b> ({count})."
+          needle_right_rank: "Dritto nel solco: <b>{name}</b>."
+          needle_wrong_rank: "Quasi, ma no: al primo posto c'è <b>{name}</b>."
+          heavy_eb: Heavy rotation · il tuo numero 1
+          heavy_share: "<b>{count}</b>, circa un ascolto ogni {n}."
+          heavy_share_min: "<b>{count}</b>: circa un minuto ogni {n} di ascolto."
+          heavy_most: "<b>{count}</b>, più di chiunque altro."
+          heavy_rank: "Al primo posto della tua classifica di {service}."
+          heavy_no1: N. 1
+          heavy_song: Il suo brano che hai ascoltato di più
+          heavy_top_song: Il brano che hai messo più spesso
+          songs_t: Brani più ascoltati
+          songs_sub: Quelli che hai messo più spesso.
+          artists_t: Artisti più ascoltati
+          artists_sub: Quelli che hai ascoltato di più.
+          present_t: Artisti più presenti
+          present_sub: Contati per brani nelle tue playlist e tra i brani che ti piacciono, non per ascolti.
+          counter_t: Quanta musica
+          counter_sub: Brani e artisti diversi che hai ascoltato in questo periodo.
+          counter_sub_lib: Brani e artisti diversi nelle tue playlist e tra i brani che ti piacciono.
+          c_plays: ascolti
+          c_songs: brani
+          c_artists: artisti
+          c_minutes: minuti
+          c_hours: ore
+          c_minutes_small: di ascolto
+          c_hours_small: di musica salvata
+          day_plays: ["Circa <b>1 ascolto al giorno</b>.", "Circa <b>{n} ascolti al giorno</b>."]
+          day_minutes: ["Circa <b>1 minuto al giorno</b>.", "Circa <b>{n} minuti al giorno</b>."]
+          grooves_eb: Di che anni è la tua musica
+          grooves_t: I tuoi decenni
+          grooves_sub: Quanta della musica che hai ascoltato è uscita in ogni decennio.
+          grooves_sub_lib: Quanti dei brani nelle tue playlist sono usciti in ogni decennio.
+          grooves_other: "altri {p}"
+          grooves_now: Ascolti soprattutto musica di questo decennio.
+          grooves_now_lib: Nelle tue playlist c'è soprattutto musica di questo decennio.
+          grooves_mostly: "Ascolti soprattutto musica degli {d}."
+          grooves_mostly_lib: "Nelle tue playlist c'è soprattutto musica degli {d}."
+          pct: "{n}%"
+          decade: "anni {d}"
+          speed_eb: La tua età musicale, detta da un giradischi
+          speed_t: Velocità del disco
+          speed_age: "Età musicale {age}"
+          speed_born: "Ascolti come chi è nato nel {year}."
+          speed_decade: "Il {p} dei tuoi brani viene da lì."
+          speed_no_age: I tuoi servizi non dicono quando sono usciti i brani, quindi stavolta niente età musicale.
+          speed_78: "Musica giovane: il tuo disco gira a tutta velocità."
+          speed_45: "Il passo dei singoli: né troppo veloce né troppo lento."
+          speed_33: "Il passo degli album: gira piano e suona a lungo."
+          side_a: Lato A
+          side_a_sub: Quelli che hai fatto girare di più.
+          side_a_lib: Quelli più presenti nelle tue playlist.
+          side_b: Lato B
+          side_b_sub: Le novità di questa volta.
+          side_b_lib: Il più recente e il più vecchio.
+          side_b_played: Il brano uscito da più tempo tra quelli che hai ascoltato.
+          discovery: scoperta
+          added_last: aggiunto per ultimo
+          released: "uscito nel {year}"
+          label_records: TRACKHOP RECORDS
+          label_side: LATO
+          label_rpm: GIRI
+          label_age: "Età musicale {age}"
+          label_decade: "soprattutto anni {d}"
+          label_dark: Sfondo scuro
+          label_light: Sfondo chiaro
+          label_ink: "Colore dell'etichetta {i} di {n}"
+          label_inks: Colore dell'etichetta
+          units:
+            plays: ["ascolto", "ascolti"]
+            songs: ["brano", "brani"]
+            minutes: ["minuto", "minuti"]
+          see_all: Vedi tutte
+          story: Storia
+          save: Salva immagine
+          share: Condividi
+          save_story: Salva 9:16
+          save_square: Salva 1:1
+          prev: Scheda precedente
+          next: Scheda successiva
+          pos: "Scheda {i} di {n}"
+          making: Preparo l'immagine…
+          failed: Questo browser non riesce a creare questa immagine. L'etichetta (l'ultima scheda) si può comunque salvare.
+          label_alt: "Il tuo Hopback come etichetta di un disco: {text}"
+          file: "hopback-{year}-{card}.png"
+          hold: Tieni premuto sull'immagine per salvarla nelle foto.
+          close: Chiudi
+          download: Scarica
+          video: Video
+          video_making: Creo il video…
+          cancel: Annulla
+          video_webm: "Alcune app accettano solo MP4: su iPhone e Chrome recenti esce MP4."
+          video_failed: Questo browser non è riuscito a creare il video. L'immagine si può comunque salvare.
+          video_hold: "Condividi lo manda a un'app; Scarica lo salva."
+          video_file: "hopback-{year}-label.{ext}"
     convert:
       formats:
         csv: CSV

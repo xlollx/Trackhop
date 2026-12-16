@@ -31,7 +31,7 @@ object NamePatterns {
 
     /** What a pattern read from a name; blank fields (0 for [year]) were not in the pattern. */
     data class Reading(val artist: String, val album: String, val title: String, val composer: String = "", val genre: String = "", val year: Int = 0) {
-        fun track() = com.xlollx.songport.model.Track(id = "", title = title, artists = CsvCodec.splitArtists(artist), album = album, composer = composer, genre = genre, year = year)
+        fun track() = CsvCodec.credited(com.xlollx.songport.model.Track(id = "", title = title, artists = CsvCodec.splitArtists(artist), album = album, composer = composer, genre = genre, year = year), artist)
     }
 
     private val READ = setOf("artist", "album", "title", "albumartist", "composer", "genre")

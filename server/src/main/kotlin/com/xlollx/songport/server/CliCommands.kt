@@ -12,6 +12,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -63,7 +64,7 @@ internal class CliCommands(
         "duplicates" -> { need(p, 2, "duplicates <service> <playlist> [--remove]"); duplicates(p[0], p[1], o) }
         "mbtags" -> mbTags(p.joinToString(" ").takeIf { it.isNotEmpty() })
         "releases" -> { need(p, 2, "releases <service> <playlist> [--days 7|30|90] [--upcoming]"); releases(p[0], p.drop(1).joinToString(" "), o) }
-        "wanted" -> wanted(o)
+        "wanted" -> if (p.firstOrNull() == "lidarr-send") lidarrSend(o) else wanted(o)
         "records" -> { need(p, 2, "records <service> <playlist> [--currency EUR] [--kind all|records|merch]"); records(p[0], p.drop(1).joinToString(" "), o) }
         "concerts" -> { need(p, 2, "concerts <service> <playlist> [--country IT]"); concerts(p[0], p.drop(1).joinToString(" "), o) }
         "setlists" -> { need(p, 2, "setlists <service> <playlist>"); setlists(p[0], p.drop(1).joinToString(" "), o.value("artists")) }
@@ -83,14 +84,16 @@ internal class CliCommands(
         "webhook" -> webhook(p, o)
         "settings" -> settings(p)
         "stats" -> stats()
+        "statistics" -> if (p.firstOrNull() == "runs") historyRuns(p.drop(1).joinToString(" ").takeIf { it.isNotEmpty() }, o) else statistics(o)
         "tasks" -> tasks()
         "task" -> task(one(p, "task <id>"))
         "log" -> log(o)
         "diagnostics" -> diagnostics(o)
+        "signature" -> signature(p, o)
         "crowded" -> crowded()
         "spread" -> spread(o.has("apply"))
         "multi" -> CliMulti(this).run(p, o)
-        else -> CliConn(this).run(command, p, o) ?: CliRadio(this).run(command, p, o) ?: CliV2(this).run(command, p, o) ?: CliParity(this).run(command, p, o) ?: CliNotifications(this).run(command, p, o) ?: CliBlocklist(this).run(command, p, o) ?: throw Cli.Failure(2, "unknown command \"$command\". See: trackhop help")
+        else -> CliConn(this).run(command, p, o) ?: CliRadio(this).run(command, p, o) ?: CliV2(this).run(command, p, o) ?: CliParity(this).run(command, p, o) ?: CliNotifications(this).run(command, p, o) ?: CliBlocklist(this).run(command, p, o) ?: CliUpdater(this).run(command, p, o) ?: throw Cli.Failure(2, "unknown command \"$command\". See: trackhop help")
     }
 
     private fun need(p: List<String>, n: Int, form: String) { if (p.size < n) throw Cli.Failure(2, "usage: trackhop $form") }
@@ -594,6 +597,9 @@ internal class CliCommands(
         o.value("use-schedule")?.let { put("savedSchedule", if (it == "none") kotlinx.serialization.json.JsonNull else JsonPrimitive(it)) }
         if (o.has("keep-order")) put("keepOrder", true)
         if (o.has("no-keep-order")) put("keepOrder", false)
+        // This sync's own choice for the blocklist and for known AI artists: follow Settings (the default), always or never.
+        o.value("blocklist")?.let { put("blocklist", it) }
+        o.value("ai-filter")?.let { put("aiFilter", it) }
         if (o.has("copy-cover") && o.has("no-copy-cover")) throw Cli.Failure(2, "--copy-cover or --no-copy-cover, not both")
         if (o.has("copy-cover")) put("copyCover", true)
         if (o.has("no-copy-cover")) put("copyCover", false)
@@ -652,7 +658,7 @@ internal class CliCommands(
     private fun editSync(p: List<String>, o: Cli.Opts): Int {
         val target = sync(one(p, "edit <sync> [options]"))
         val body = buildJsonObject { syncFields(o); tagsField(o, target["tags"] as? JsonObject)?.let { put("tags", it) } }
-        if (body.isEmpty()) throw Cli.Failure(2, "say what to change: --name, --schedule or --every, --at, --days, --changes, --follows, --color, --label, --tag, --untag, --favorite, --two-way, --strictness, --explicit, --studio-only, --keep-order, --copy-ratings (trackhop help edit)")
+        if (body.isEmpty()) throw Cli.Failure(2, "say what to change: --name, --schedule or --every, --at, --days, --changes, --follows, --color, --label, --tag, --untag, --favorite, --two-way, --strictness, --explicit, --studio-only, --keep-order, --blocklist, --ai-filter, --copy-ratings (trackhop help edit)")
         val r = api.send("PATCH", "syncs/${enc(target.s("id"))}", body).jsonObject
         if (asJson) return print(r).let { 0 }
         out.println("${r.s("name")}: ${route(r)}, ${r.s("timing")}${if (r.b("archive")) ", archive" else if (r.b("mirrorRemovals")) ", mirrors removals" else ""}${pair(r)}${groups(r).let { if (it.isEmpty()) "" else ", $it" }}")
@@ -992,6 +998,45 @@ internal class CliCommands(
         return 0
     }
 
+    /**
+     * "wanted lidarr-send": tells the person's own Lidarr to look for the album or single of each missing
+     * song (Send to Lidarr, LidarrWeb.kt); --dry-run only lists what would be sent. Exit 1 when Lidarr could
+     * not be reached or a song failed, so a script notices.
+     */
+    private fun lidarrSend(o: Cli.Opts): Int {
+        val dry = o.has("dry-run")
+        val r = api.post("wanted/lidarr/send", buildJsonObject {
+            if (dry) put("dryRun", true)
+            if (o.has("research")) put("research", true)
+            o.value("sync")?.let { put("sync", sync(it).s("id")) }
+        }).jsonObject
+        val songs = r["songs"]?.jsonArray.orEmpty().map { it.jsonObject }
+        val errors = r["errors"]?.jsonArray.orEmpty().map { it.jsonObject }
+        val trouble = if (songs.any { it.s("status") == "failed" } || errors.any { it.s("subject") == "lidarr" }) 1 else 0
+        if (asJson) return print(r).let { trouble }
+        val counts = r["counts"] as? JsonObject ?: JsonObject(emptyMap())
+        if (songs.isEmpty()) {
+            out.println(if (counts.n("leftOut") > 0) "Nothing to send: every other missing song was sent before (--research sends them again), or none is left."
+                else "Nothing to send: every missing song was sent before (--research sends them again), or none is missing.")
+        } else {
+            out.println(if (dry) "Preview, nothing was sent: ${songs.size} songs." else "Sent to Lidarr: ${songs.size} songs.")
+            val status = mapOf(
+                "planned" to "would send", "monitored" to "monitored and searched", "already" to "already monitored",
+                "unavailable" to "not in Lidarr", "unmatched" to "not found on MusicBrainz", "deferred" to "not done yet", "failed" to "failed",
+            )
+            songs.forEach { s ->
+                val album = (s["album"] as? JsonObject)?.let { a -> a.s("title") + listOf(a.s("type"), a.s("date").take(4)).filter { it.isNotEmpty() }.joinToString(", ").let { if (it.isEmpty()) "" else " ($it)" } }
+                out.println("  ${s.s("artist")} - ${s.s("title")}  ${status[s.s("status")] ?: s.s("status")}" + (album?.let { ": $it" } ?: "") + (s.s("message").takeIf { it.isNotEmpty() }?.let { "  [$it]" } ?: ""))
+            }
+            val tally = status.keys.mapNotNull { k -> counts.n(k).takeIf { it > 0 }?.let { "$it ${status.getValue(k)}" } }
+            if (tally.isNotEmpty()) out.println(tally.joinToString(", ") + ".")
+            if (!dry && counts.n("artistsAdded") > 0) out.println("${counts.n("artistsAdded")} artists added to Lidarr, with none of their albums: " + r["addedArtists"]?.jsonArray.orEmpty().joinToString(", ") { it.jsonObject.s("name") } + ".")
+        }
+        errors.forEach { out.println("Problem: ${it.s("subject")}: ${it.s("message")}") }
+        r["notes"]?.jsonArray.orEmpty().forEach { out.println("Note: ${it.str()}") }
+        return trouble
+    }
+
     private fun export(serviceAsk: String, playlistAsk: String, file: String?, o: Cli.Opts): Int {
         val s = service(serviceAsk)
         val pl = playlist(s.s("id"), playlistAsk)
@@ -1165,6 +1210,21 @@ internal class CliCommands(
         return 0
     }
 
+    /** `trackhop signature [on | off | remove [--wait]]`: "Synced with Trackhop" at the end of the descriptions of the playlists Trackhop writes to. */
+    private fun signature(p: List<String>, o: Cli.Opts): Int {
+        when (p.firstOrNull()) {
+            null, "show" -> {}
+            "on", "off" -> api.send("PATCH", "settings", buildJsonObject { put("descriptionSignature", p[0] == "on") })
+            // A background task: --wait follows it to its end.
+            "remove" -> return followTask(api.post("settings/descriptionSignature/remove").jsonObject.s("task"), o.has("wait"), "Taking \"Synced with Trackhop\" off the playlists")
+            else -> throw Cli.Failure(2, "usage: trackhop signature [on | off | remove [--wait]]")
+        }
+        val on = api.get("settings").jsonObject.b("descriptionSignature")
+        if (asJson) return print(buildJsonObject { put("descriptionSignature", on) }).let { 0 }
+        out.println("\"Synced with Trackhop\" on the playlists Trackhop writes to: ${if (on) "on" else "off"}.")
+        return 0
+    }
+
     private fun stats(): Int {
         val r = api.get("stats").jsonObject
         if (asJson) return print(r).let { 0 }
@@ -1178,6 +1238,62 @@ internal class CliCommands(
         if (top.isNotEmpty()) out.println("Most added: ${top.joinToString(", ") { "${it.s("name")} (${it.n("tracks")})" }}")
         return 0
     }
+
+    /** Tools › Statistics in words: the period's runs and tracks, what is not found now, the syncs that fail most, each sync. */
+    private fun statistics(o: Cli.Opts): Int {
+        val q = listOfNotNull(o.value("days")?.let { "days=${enc(it)}" }, o.value("sync")?.let { "sync=${enc(sync(it).s("id"))}" }).joinToString("&")
+        val r = api.get("statistics" + if (q.isNotEmpty()) "?$q" else "").jsonObject
+        if (asJson) return print(r).let { 0 }
+        val t = r["totals"]?.jsonObject ?: JsonObject(emptyMap())
+        val per = if (r.s("step") == "week") "week" else "day"
+        out.println("${r.s("from")} to ${r.s("to")}: ${t.n("runs")} runs, ${t.n("failed")} failed, ${t.n("skipped")} with nothing to do; +${t.n("added")} -${t.n("removed")} tracks")
+        if (t.n("runs") == 0) out.println("No run in these days.")
+        t.rate("successRate")?.let { out.println("Ended well: $it") }
+        t.rate("notFoundRate")?.let { out.println("Not found now: ${t.n("notFound")} of ${t.n("sourceTracks")} tracks ($it)") }
+        val b = r["backup"]?.jsonObject
+        if (b != null) out.println("Last backup: ${if ((b.l("lastRun") ?: 0) > 0) whenAt(b.l("lastRun")) else "never"} (${b.s("schedule")}${if (b.b("overdue")) ", overdue" else ""})")
+        val syncs = r["syncs"]?.jsonArray.orEmpty().map { it.jsonObject }
+        val failing = r["failing"]?.jsonArray.orEmpty().mapNotNull { id -> syncs.firstOrNull { it.s("id") == id.str() } }
+        if (failing.isNotEmpty()) {
+            out.println("Fail most often:")
+            failing.forEach { l ->
+                out.println("  ${l.s("name")}: ${l.n("failed")} of ${l.n("runs")} runs failed" + (if (l.n("failingRuns") > 0) ", the last ${l.n("failingRuns")} in a row" else ""))
+                l["lastError"].str()?.let { out.println("    last error: $it") }
+            }
+        }
+        if (syncs.isNotEmpty()) out.println("Each sync (runs, failed, added, removed, not found now, last run):")
+        syncs.forEach { l ->
+            val nf = if (l.n("sourceTracks") > 0) "${l.n("notFound")}/${l.n("sourceTracks")}" else "-"
+            out.println("  ${l.s("name")}${if (!l.b("exists")) " (deleted)" else ""}  ${l.n("runs")}  ${l.n("failed")}  +${l.n("added")}  -${l.n("removed")}  $nf  ${if ((l.l("lastRun") ?: 0) > 0) whenAt(l.l("lastRun")) else "never"}")
+        }
+        out.println("Runs per $per: ${r["buckets"]?.jsonArray.orEmpty().joinToString(" ") { it.jsonObject.n("runs").toString() }}")
+        return 0
+    }
+
+    /** The run history itself (statistics runs), newest first. */
+    private fun historyRuns(ask: String?, o: Cli.Opts): Int {
+        val q = listOfNotNull(
+            ask?.let { "sync=${enc(sync(it).s("id"))}" },
+            o.value("since")?.let { "since=${enc(it)}" }, o.value("limit")?.let { "limit=${enc(it)}" }, o.value("offset")?.let { "offset=${enc(it)}" },
+        ).joinToString("&")
+        val r = api.get("statistics/runs" + if (q.isNotEmpty()) "?$q" else "").jsonObject
+        if (asJson) return print(r).let { 0 }
+        val list = r["runs"]?.jsonArray.orEmpty().map { it.jsonObject }
+        if (list.isEmpty()) out.println("No runs kept yet.")
+        list.forEach { e ->
+            val what = when {
+                !e.b("ok") -> "FAILED: ${e["error"].str().orEmpty()}"
+                e.b("skipped") -> "nothing to do" + (if (e.n("runs") > 1) " (${e.n("runs")} runs)" else "")
+                else -> "+${e.n("added")} -${e.n("removed")}, ${e.n("notFound")} not found of ${e.n("sourceTracks")}"
+            }
+            out.println("${whenAt(e.l("started"))}  ${e.s("name")}  $what")
+        }
+        if (r.n("total") > r.n("offset") + list.size) out.println("(${r.n("total")} in all: --offset ${r.n("offset") + list.size} for the next)")
+        return 0
+    }
+
+    /** A share in the API's JSON (0.0425) as "4.3%", or null. */
+    private fun JsonObject.rate(k: String): String? = (this[k] as? JsonPrimitive)?.doubleOrNull?.let { String.format(java.util.Locale.ROOT, "%.1f%%", it * 100) }
 
     private fun tasks(): Int {
         val list = api.get("tasks").jsonArray.map { it.jsonObject }
