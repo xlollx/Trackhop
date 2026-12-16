@@ -141,6 +141,24 @@ class ServiceChooserFlowTest : EditorConnectFlowTest() {
     }
 
     @Test
+    fun aConnectedServiceInTheEditorsListIsUsedNotAddedAgain() {
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        newSync()
+        waitText(s(R.string.editor_title_new))
+        openTargetPicker()
+        clickTile(s(R.string.connect))
+        waitText(s(R.string.connector_pick_title))
+        // Spotify, signed in, under Connected: its one account is taken as the target and the chooser closes.
+        clickInDialog(s(R.string.services_group_streaming))
+        waitText(s(R.string.connected))
+        assertTrue("adding another is the row's own action", exists(s(R.string.account_add)) || compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(s(R.string.account_add))).fetchSemanticsNodes().isNotEmpty())
+        openServiceRow("Spotify")
+        waitGone(s(R.string.connector_pick_title))
+        assertFalse("no name asked: nothing added", exists(s(R.string.connector_name_label)))
+        assertEquals(listOf("spotify"), store.data.settings.connectors)
+    }
+
+    @Test
     fun theSyncEditorIsBackOnceTheServiceIsConnectedAndTakesItAsTheTarget() {
         launch(tabIntent(MainActivity.TAB_SYNCS))
         newSync()
