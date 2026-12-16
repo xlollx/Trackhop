@@ -195,7 +195,7 @@ fun SettingsScreen(
             val style = ThemeStyle.of(settings.themeStyle)
             var styleOpen by rememberSaveable { mutableStateOf(false) }
             var styleAsked by rememberSaveable { mutableStateOf<String?>(null) }
-            PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_theme_style), stringResource(style.label)) { styleOpen = true }
+            PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_theme_style), styleName(style)) { styleOpen = true }
             if (styleOpen) FitDialog(
                 onDismissRequest = { styleOpen = false },
                 title = { Text(stringResource(R.string.settings_theme_style)) },
@@ -219,49 +219,25 @@ fun SettingsScreen(
                     com.xlollx.songport.widget.Widgets.refresh(ctx)
                 }
             }
-            // The style's material, and how the sync colours are worn: Default fills its cards, the others wear an accent.
+            // The style's material, and how the sync colours are worn: an accent, or the whole card filled.
             if (style.material != Material.NONE) PrefSwitch(Icons.Filled.Texture, stringResource(R.string.settings_theme_texture), stringResource(R.string.settings_theme_texture_summary), settings.themeTexture) { v ->
                 store.updateSettings { it.copy(themeTexture = v) }
             }
-            PrefSwitch(Icons.Filled.FormatColorFill, stringResource(R.string.settings_theme_fill), stringResource(R.string.settings_theme_fill_summary), settings.themeFillCards ?: style.fillCardsByDefault) { v ->
+            PrefSwitch(Icons.Filled.FormatColorFill, stringResource(R.string.settings_theme_fill), stringResource(R.string.settings_theme_fill_summary), settings.themeFillCards ?: false) { v ->
                 store.updateSettings { it.copy(themeFillCards = v) }
             }
+            // Material You on the style's accents only (WallpaperAccents): the style keeps its surfaces and material.
             PrefSwitch(
                 Icons.Filled.Wallpaper,
-                stringResource(R.string.settings_dynamic_color),
-                // The wallpaper's colours are the default style's: a named style keeps its own palette, and says so here.
-                if (style !== ThemeStyle.Default) stringResource(R.string.card_option_by_style, stringResource(style.label))
-                else stringResource(if (dynamicColorAvailable) R.string.settings_dynamic_color_summary else R.string.settings_dynamic_color_unavailable),
-                settings.dynamicColor && dynamicColorAvailable && style === ThemeStyle.Default, enabled = dynamicColorAvailable && style === ThemeStyle.Default,
-            ) { v -> store.updateSettings { it.copy(dynamicColor = v) } }
+                stringResource(R.string.settings_wallpaper_accents),
+                stringResource(if (dynamicColorAvailable) R.string.settings_wallpaper_accents_summary else R.string.settings_dynamic_color_unavailable),
+                settings.wallpaperAccents && dynamicColorAvailable, enabled = dynamicColorAvailable,
+            ) { v -> store.updateSettings { it.copy(wallpaperAccents = v) } }
             // Everything about how the sync cards look, in one row that opens: the list stays short.
             var cardStyleOpen by rememberSaveable { mutableStateOf(false) }
             PrefRow(Icons.Filled.Style, stringResource(R.string.settings_card_style), stringResource(R.string.settings_card_style_summary), trailing = { ExpandMark(cardStyleOpen) }) { cardStyleOpen = !cardStyleOpen }
             if (cardStyleOpen) {
-            // How coloured sync cards wear their colour, and how their last runs show.
-            val accentChoices = CardAccent.entries.map { it.key to stringResource(it.label) }
-            var accentOpen by rememberSaveable { mutableStateOf(false) }
-            // Only the default style wears the colour as the chosen accent: the others have their own (Satin's strip,
-            // Vinyl's record, Classic's square, Walnut's lamp), so the choice waits, saying why.
-            val ownStyle = ThemeStyle.of(settings.themeStyle).takeIf { it !== ThemeStyle.Default }
-            val byStyle = ownStyle?.let { stringResource(R.string.card_option_by_style, stringResource(it.label)) }
-            if (ownStyle == null) PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_card_accent), accentChoices.firstOrNull { it.first == settings.cardAccent }?.second ?: accentChoices.first().second) { accentOpen = true }
-            if (accentOpen) ChoiceDialog(stringResource(R.string.settings_card_accent), accentChoices, settings.cardAccent, onDismiss = { accentOpen = false },
-                note = stringResource(R.string.card_accent_note), trailing = { AccentPreview(CardAccent.entries.firstOrNull { a -> a.key == it } ?: CardAccent.CLASSIC) }) { k ->
-                accentOpen = false
-                store.updateSettings { it.copy(cardAccent = k) }
-            }
-            // The glow of the two services' colours: which cards wear it (each card can choose otherwise in its Style).
-            val glowChoices = listOf(
-                "plain" to stringResource(R.string.route_glow_plain), "all" to stringResource(R.string.route_glow_all), "off" to stringResource(R.string.route_glow_off),
-            )
-            var glowOpen by rememberSaveable { mutableStateOf(false) }
-            if (ownStyle == null) PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_route_glow), glowChoices.firstOrNull { it.first == settings.routeGlowMode }?.second ?: glowChoices.first().second) { glowOpen = true }
-            if (glowOpen) ChoiceDialog(stringResource(R.string.settings_route_glow), glowChoices, settings.routeGlowMode, onDismiss = { glowOpen = false },
-                note = stringResource(R.string.route_glow_note), trailing = { RouteGlowPreview(it) }) { k ->
-                glowOpen = false
-                store.updateSettings { it.copy(routeGlowMode = k) }
-            }
+            // How the sync cards show their status and their last runs.
             val placeChoices = listOf("footer" to stringResource(R.string.status_place_footer), "badge" to stringResource(R.string.status_place_badge))
             var placeOpen by rememberSaveable { mutableStateOf(false) }
             PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_status_place), placeChoices.firstOrNull { it.first == settings.cardStatusPlace }?.second ?: placeChoices.first().second) { placeOpen = true }

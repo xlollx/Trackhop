@@ -935,8 +935,6 @@
     <string name="settings_theme_system">跟随系统</string>
     <string name="settings_theme_light">浅色</string>
     <string name="settings_theme_dark">深色</string>
-    <string name="settings_dynamic_color">动态颜色（Material You）</string>
-    <string name="settings_dynamic_color_desc">使用壁纸的颜色，而不是 Trackhop 自己的颜色。标题横幅保留品牌颜色。</string>
     <string name="settings_dynamic_color_unavailable">需要 Android 12 或更高版本。</string>
 
     <!-- Unplayable tracks tool -->
@@ -1200,7 +1198,6 @@
     <string name="tools_row_poster">一张带封面和二维码的分享卡片。</string>
     <string name="tools_row_unplayable">找出变灰的歌曲，换成可以播放的版本。</string>
     <string name="settings_battery_summary">部分手机会停止后台应用：请将 Trackhop 排除在电池优化之外。</string>
-    <string name="settings_dynamic_color_summary">使用壁纸的颜色，而不是 Trackhop 的颜色。</string>
     <string name="settings_notifications_summary">计划同步更改了歌曲，或有同步失败时。</string>
     <string name="settings_developer_summary">连接日志、技术报告、流量捕获。</string>
     <string name="settings_new_look_summary">显示数字和近期运行记录的同步卡片。</string>
@@ -2120,26 +2117,9 @@
         <item quantity="other">已添加到全部 %1$d 处</item>
     </plurals>
     <string name="settings_card_style">卡片样式</string>
-    <string name="settings_card_style_summary">颜色、状态、运行记录、大小和视图</string>
-    <string name="settings_card_accent">彩色同步卡片</string>
-    <string name="card_accent_note">有自己颜色的同步如何显示这种颜色。颜色在同步的菜单 › 样式中选择。</string>
-    <string name="route_glow_note">在卡片角落以两个服务的颜色柔和发光。每个同步都可以在自己的样式中另选。</string>
+    <string name="settings_card_style_summary">状态、运行记录、大小和视图</string>
     <string name="status_place_note">卡片在哪里显示上次运行的结果。</string>
     <string name="run_history_note">卡片如何显示最近的运行：有更改、没有新内容或失败。</string>
-    <string name="settings_route_glow">卡片显示服务颜色</string>
-    <string name="route_glow_plain">无颜色的卡片</string>
-    <string name="route_glow_all">所有卡片</string>
-    <string name="job_route_glow">服务颜色</string>
-    <string name="route_glow_on">开</string>
-    <string name="route_glow_off">关</string>
-    <string name="accent_classic">经典色条</string>
-    <string name="accent_fade">渐隐色条</string>
-    <string name="accent_outline">细边框</string>
-    <string name="accent_crescent">弯月</string>
-    <string name="accent_pill">悬浮条</string>
-    <string name="accent_wash">渐变</string>
-    <string name="accent_default">与设置相同</string>
-    <string name="job_accent_style">卡片显示颜色的方式</string>
     <string name="settings_run_history">卡片上的历史运行</string>
     <string name="history_bars">条形</string>
     <string name="history_chart">迷你图表</string>
@@ -4206,13 +4186,14 @@
     <string name="truck_radio_done">已写入：%1$s</string>
     <string name="truck_radio_none">没有可写入的电台：请先添加电台。</string>
     <string name="settings_theme_style">样式</string>
-    <string name="settings_theme_style_default">默认</string>
     <string name="settings_theme_style_classic">经典</string>
-    <string name="theme_style_default_desc">靛蓝，Trackhop 的配色</string>
     <string name="theme_style_classic_desc">分组列表，系统蓝</string>
     <string name="settings_theme_style_satin">缎面铝</string>
     <string name="theme_style_satin_desc">拉丝金属与石墨</string>
     <string name="settings_theme_style_vinyl">黑胶</string>
+    <string name="settings_wallpaper_accents">壁纸强调色</string>
+    <string name="settings_wallpaper_accents_summary">按钮、选中项和链接采用壁纸颜色；其余保持风格不变</string>
+    <string name="style_default_name">%1$s（默认）</string>
     <string name="theme_style_vinyl_desc">印有标签的唱片</string>
     <string name="settings_theme_style_walnut">胡桃木</string>
     <string name="theme_style_walnut_desc">胡桃木外壳的 70 年代收音机</string>
@@ -4225,8 +4206,6 @@
     <string name="nway_open_group">打开分组</string>
     <string name="style_confirm_title">使用“%1$s”？</string>
     <string name="style_confirm_text">所有界面和小组件都会换上新外观。同步颜色保持原有色相。</string>
-    <string name="style_confirm_default_title">恢复默认？</string>
-    <string name="style_confirm_default_text">所有界面和小组件都会恢复为靛蓝。</string>
     <string name="style_scope_app">应用</string>
     <string name="style_scope_widgets">小组件</string>
     <string name="style_apply">应用</string>
@@ -4281,7 +4260,6 @@
     <plurals name="status_syncs">
         <item quantity="other">%d 个同步</item>
     </plurals>
-    <string name="card_option_by_style">在“%1$s”中，同步的颜色由样式本身呈现</string>
     <!-- A multi sync up to date but for some targets' songs not found: "Updated · 1 not found (Amazon Music)". -->
     <plurals name="group_not_found_count">
         <item quantity="other">%1$d 首未找到</item>

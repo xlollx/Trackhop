@@ -973,8 +973,6 @@
     <string name="settings_theme_system">Systemowy</string>
     <string name="settings_theme_light">Jasny</string>
     <string name="settings_theme_dark">Ciemny</string>
-    <string name="settings_dynamic_color">Dynamiczne kolory (Material You)</string>
-    <string name="settings_dynamic_color_desc">Kolory tapety zamiast kolorów Trackhop. Baner tytułowy zachowuje kolory marki.</string>
     <string name="settings_dynamic_color_unavailable">Wymaga Androida 12 lub nowszego.</string>
 
     <!-- Unplayable tracks tool -->
@@ -1292,7 +1290,6 @@
     <string name="tools_row_poster">Karta do udostępnienia z okładkami i kodem QR.</string>
     <string name="tools_row_unplayable">Znajdź wyszarzone utwory i zamień je na wersje, które grają.</string>
     <string name="settings_battery_summary">Niektóre telefony zatrzymują aplikacje w tle: wyłącz optymalizację baterii dla Trackhop.</string>
-    <string name="settings_dynamic_color_summary">Kolory Twojej tapety zamiast kolorów Trackhop.</string>
     <string name="settings_notifications_summary">Gdy zaplanowana synchronizacja zmienia utwory lub któraś się nie uda.</string>
     <string name="settings_developer_summary">Dziennik połączeń, raport techniczny, przechwytywanie ruchu.</string>
     <string name="settings_new_look_summary">Karty synchronizacji z liczbami i historią ostatnich uruchomień.</string>
@@ -2254,26 +2251,9 @@
         <item quantity="other">dodano do wszystkich %1$d</item>
     </plurals>
     <string name="settings_card_style">Styl kart</string>
-    <string name="settings_card_style_summary">Kolory, stan, uruchomienia, rozmiar i widok</string>
-    <string name="settings_card_accent">Kolorowe karty synchronizacji</string>
-    <string name="card_accent_note">Jak synchronizacja z własnym kolorem go pokazuje. Kolor wybierasz w jej menu › Styl.</string>
-    <string name="route_glow_note">Delikatna poświata w kolorach obu serwisów w rogach karty. Każda synchronizacja może wybrać inaczej w swoim Stylu.</string>
+    <string name="settings_card_style_summary">Stan, uruchomienia, rozmiar i widok</string>
     <string name="status_place_note">Gdzie karta pokazuje, jak poszło ostatnie uruchomienie.</string>
     <string name="run_history_note">Jak karta pokazuje ostatnie uruchomienia: ze zmianami, bez nowości lub nieudane.</string>
-    <string name="settings_route_glow">Kolory usług na kartach</string>
-    <string name="route_glow_plain">Karty bez koloru</string>
-    <string name="route_glow_all">Wszystkie karty</string>
-    <string name="job_route_glow">Kolory usług</string>
-    <string name="route_glow_on">Wł.</string>
-    <string name="route_glow_off">Wył.</string>
-    <string name="accent_classic">Klasyczny pasek</string>
-    <string name="accent_fade">Zanikający pasek</string>
-    <string name="accent_outline">Cienka ramka</string>
-    <string name="accent_crescent">Półksiężyc</string>
-    <string name="accent_pill">Pływający pasek</string>
-    <string name="accent_wash">Gradient</string>
-    <string name="accent_default">Jak w ustawieniach</string>
-    <string name="job_accent_style">Jak karta pokazuje kolor</string>
     <string name="settings_run_history">Poprzednie uruchomienia na kartach</string>
     <string name="history_bars">Paski</string>
     <string name="history_chart">Mini wykres</string>
@@ -4601,13 +4581,14 @@
     <string name="truck_radio_done">Zapisano: %1$s</string>
     <string name="truck_radio_none">Brak stacji do zapisania: najpierw dodaj radio.</string>
     <string name="settings_theme_style">Styl</string>
-    <string name="settings_theme_style_default">Domyślny</string>
     <string name="settings_theme_style_classic">Klasyczny</string>
-    <string name="theme_style_default_desc">Indygo, kolory Trackhop</string>
     <string name="theme_style_classic_desc">Zgrupowane listy, systemowy niebieski</string>
     <string name="settings_theme_style_satin">Satynowe aluminium</string>
     <string name="theme_style_satin_desc">Szczotkowany metal i grafit</string>
     <string name="settings_theme_style_vinyl">Winyl</string>
+    <string name="settings_wallpaper_accents">Akcenty z tapety</string>
+    <string name="settings_wallpaper_accents_summary">Przyciski, zaznaczenia i linki w kolorach tapety; reszta zostaje w stylu</string>
+    <string name="style_default_name">%1$s (domyślny)</string>
     <string name="theme_style_vinyl_desc">Płyty z nadrukowanymi etykietami</string>
     <string name="settings_theme_style_walnut">Orzech</string>
     <string name="theme_style_walnut_desc">Amplituner z lat 70. w orzechu</string>
@@ -4620,8 +4601,6 @@
     <string name="nway_open_group">Otwórz grupę</string>
     <string name="style_confirm_title">Użyć stylu %1$s?</string>
     <string name="style_confirm_text">Wszystkie ekrany i widżety zmienią wygląd. Kolory synchronizacji zachowają swój odcień.</string>
-    <string name="style_confirm_default_title">Wrócić do domyślnego?</string>
-    <string name="style_confirm_default_text">Wszystkie ekrany i widżety wrócą do indygo.</string>
     <string name="style_scope_app">Aplikacja</string>
     <string name="style_scope_widgets">Widżety</string>
     <string name="style_apply">Zastosuj</string>
@@ -4679,7 +4658,6 @@
         <item quantity="many">%d synchronizacji</item>
         <item quantity="other">%d synchronizacji</item>
     </plurals>
-    <string name="card_option_by_style">W stylu %1$s kolor synchronizacji pokazuje sam styl</string>
     <!-- A multi sync up to date but for some targets' songs not found: "Updated · 1 not found (Amazon Music)". -->
     <plurals name="group_not_found_count">
         <item quantity="one">%1$d nie znaleziono</item>

@@ -1,16 +1,13 @@
 package com.xlollx.songport.ui
 
 import com.xlollx.songport.providers.*
+import com.xlollx.songport.data.Looks
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
@@ -28,12 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/**
- * Palette del brand: indaco/viola come colore principale, magenta come accento.
- * Stessa identita' dell'icona, in chiaro e in scuro. E' il tema di default, cosi' l'app e'
- * riconoscibile su ogni telefono; chi vuole i colori del proprio sfondo attiva "Colori dinamici"
- * nelle impostazioni (Android 12+).
- */
+/** Palette del brand: indaco/viola e magenta, come l'icona, le grafiche dello store e il sito. */
 object Brand {
     val Indigo = Color(0xFF4338CA)
     val Violet = Color(0xFF7C3AED)
@@ -108,81 +100,6 @@ fun paintBeam(c: android.graphics.Canvas, w: Int, h: Int, edgeY: Float) {
     c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), sweep)
 }
 
-internal val LightScheme = lightColorScheme(
-    primary = Color(0xFF5B3FD9),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFE6DEFF),
-    onPrimaryContainer = Color(0xFF1B0062),
-    secondary = Color(0xFF615B71),
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE8DEF8),
-    onSecondaryContainer = Color(0xFF1D192B),
-    tertiary = Color(0xFFB4206A),
-    onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFFFD8E8),
-    onTertiaryContainer = Color(0xFF3E0021),
-    background = Color(0xFFFBF8FF),
-    onBackground = Color(0xFF1C1B22),
-    surface = Color(0xFFFBF8FF),
-    onSurface = Color(0xFF1C1B22),
-    surfaceVariant = Color(0xFFE7E0EE),
-    onSurfaceVariant = Color(0xFF49454F),
-    surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFF6F2FC),
-    surfaceContainer = Color(0xFFF0ECF7),
-    surfaceContainerHigh = Color(0xFFEAE6F1),
-    surfaceContainerHighest = Color(0xFFE4E0EB),
-    outline = Color(0xFF7A757F),
-    outlineVariant = Color(0xFFCBC4D1),
-    // The snackbar (temi-token.md): dark on the light page, its action in the dark primary.
-    inverseSurface = Color(0xFF313033),
-    inverseOnSurface = Color(0xFFF4EFF4),
-    inversePrimary = Color(0xFFC8BFFF),
-)
-
-internal val DarkScheme = darkColorScheme(
-    primary = Color(0xFFC8BFFF),
-    onPrimary = Color(0xFF2B0A9A),
-    primaryContainer = Color(0xFF4327C0),
-    onPrimaryContainer = Color(0xFFE6DEFF),
-    secondary = Color(0xFFCBC3DB),
-    onSecondary = Color(0xFF332D41),
-    secondaryContainer = Color(0xFF494458),
-    onSecondaryContainer = Color(0xFFE8DEF8),
-    tertiary = Color(0xFFFFB0D0),
-    onTertiary = Color(0xFF5F1139),
-    tertiaryContainer = Color(0xFF8E1B55),
-    onTertiaryContainer = Color(0xFFFFD8E8),
-    background = Color(0xFF141218),
-    onBackground = Color(0xFFE6E1EA),
-    surface = Color(0xFF141218),
-    onSurface = Color(0xFFE6E1EA),
-    surfaceVariant = Color(0xFF49454F),
-    onSurfaceVariant = Color(0xFFCAC4D0),
-    surfaceContainerLowest = Color(0xFF0F0D13),
-    surfaceContainerLow = Color(0xFF1D1B20),
-    surfaceContainer = Color(0xFF211F26),
-    surfaceContainerHigh = Color(0xFF2B2930),
-    surfaceContainerHighest = Color(0xFF36343B),
-    outline = Color(0xFF948F99),
-    outlineVariant = Color(0xFF49454F),
-    inverseSurface = Color(0xFFE6E1EA),
-    inverseOnSurface = Color(0xFF313033),
-    inversePrimary = Color(0xFF5B3FD9),
-)
-
-/**
- * Forme: le schede principali sono ampie e morbide (large), gli elementi dentro una scheda medi,
- * chip e pillole restano tonde. Una regola sola, cosi' i raggi non cambiano da una schermata all'altra.
- */
-internal val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(32.dp),
-)
-
 /**
  * Scala tipografica propria, sul font di sistema: titoli e numeri in grassetto e un po' piu'
  * stretti, cosi' si vede subito cosa conta ("3 syncs", "+12") e il resto resta leggibile. Niente
@@ -239,7 +156,9 @@ val dynamicColorAvailable: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSIO
 
 @Composable
 fun AppTheme(
-    mode: ThemeMode = ThemeMode.SYSTEM, dynamicColor: Boolean = false, style: String = ThemeStyle.DEFAULT,
+    mode: ThemeMode = ThemeMode.SYSTEM, style: String = Looks.VINYL,
+    /** Settings › Appearance: the wallpaper's colours on the style's accents (Android 12+), [WallpaperAccents]. */
+    wallpaperAccents: Boolean = false,
     /** Settings › Appearance: the style's material drawn, and the sync colour over whole cards (null: the style's way). */
     texture: Boolean = true, fillCards: Boolean? = null,
     content: @Composable () -> Unit,
@@ -251,12 +170,15 @@ fun AppTheme(
     }
     val ctx = LocalContext.current
     val spec = ThemeStyle.of(style)
-    // The wallpaper's colours are the default style's option; a named style keeps its own.
-    val scheme = if (spec === ThemeStyle.Default && dynamicColor && dynamicColorAvailable) {
-        if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
-    } else spec.scheme(dark)
-    val look = androidx.compose.runtime.remember(spec, dark, texture, fillCards) { ThemeLook(spec, dark, texture, fillCards ?: spec.fillCardsByDefault) }
+    // The wallpaper's colours go on the accents only: the style keeps its surfaces, text and material.
+    val wallpaper = if (wallpaperAccents && dynamicColorAvailable) (if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)) else null
+    val look = androidx.compose.runtime.remember(spec, dark, texture, fillCards, wallpaper) {
+        val base = ThemeLook(spec, dark, texture, fillCards ?: false)
+        if (wallpaper == null) base else WallpaperAccents.apply(base.scheme, base.tokens, wallpaper, dark).let { a ->
+            ThemeLook(spec, dark, texture, fillCards ?: false, scheme = a.scheme, tokens = a.tokens, wallpaper = a.scheme.primary)
+        }
+    }
     CompositionLocalProvider(LocalAppDark provides dark, LocalThemeLook provides look) {
-        MaterialTheme(colorScheme = scheme, shapes = spec.shapes, typography = spec.typography, content = content)
+        MaterialTheme(colorScheme = look.scheme, shapes = spec.shapes, typography = spec.typography, content = content)
     }
 }

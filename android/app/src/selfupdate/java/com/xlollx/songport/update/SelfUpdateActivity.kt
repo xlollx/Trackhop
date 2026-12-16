@@ -91,7 +91,7 @@ class SelfUpdateActivity : ComponentActivity() {
         meteredOk.value = savedInstanceState?.getBoolean(KEY_METERED_OK) ?: false
         val s = Store.get(this).data.settings
         setContent {
-            AppTheme(ThemeMode.of(s.themeMode), dynamicColor = s.dynamicColor, style = s.themeStyle, texture = s.themeTexture, fillCards = s.themeFillCards) {
+            AppTheme(ThemeMode.of(s.themeMode), style = s.themeStyle, wallpaperAccents = s.wallpaperAccents, texture = s.themeTexture, fillCards = s.themeFillCards) {
                 Surface(Modifier.fillMaxSize()) { UpdateScreen(release, resumed.intValue, asked, meteredOk) }
             }
         }

@@ -37,8 +37,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -49,9 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 
@@ -101,32 +97,24 @@ fun PrefSection(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
         )
-        // The card stands off the page: white with a soft shadow in light mode, a raised surface in
-        // dark mode (where shadows do not show), tinted with the section's colour when it has one.
+        // The card in the style's own surface (its material drawn by themeCard); the section's colour is on its icons.
         val look = LocalThemeLook.current
-        val base = if (!look.isDefault) look.tokens.card else if (dark) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLowest
+        val base = look.tokens.card
         val hairlines = look.tokens.hairline != Color.Transparent
         Card(
             Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
             // The text colour named: a clear container has no colour of its own to take it from.
             colors = CardDefaults.cardColors(
-                containerColor = if (!look.isDefault) themedContainer(base) else color?.let { lerp(base, it, if (dark) 0.10f else 0.05f) } ?: base,
+                containerColor = themedContainer(base),
                 contentColor = MaterialTheme.colorScheme.onSurface,
             ),
             // No shadow under a clear card (the style's material): it would show through as a dark frame.
             elevation = CardDefaults.cardElevation(defaultElevation = if (dark || look.spec.material != Material.NONE) 0.dp else 1.dp),
         ) {
             CompositionLocalProvider(LocalPrefAccent provides color) {
-                val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                 Column(
-                    Modifier.themeCard().drawBehind {
-                        // In light mode the colour also runs as a band along the leading edge, as on the sync cards.
-                        if (color != null && !dark && look.isDefault) {
-                            val w = 6.dp.toPx()
-                            drawRect(color, topLeft = Offset(if (rtl) size.width - w else 0f, 0f), size = Size(w, size.height))
-                        }
-                    }.then(
+                    Modifier.themeCard().then(
                         // Grouped lists: each row draws a hairline above it; the first one's is covered here.
                         if (hairlines) Modifier.drawWithContent { drawContent(); drawRect(base, size = Size(size.width, 7.dp.toPx())) } else Modifier,
                     ).padding(vertical = 6.dp),

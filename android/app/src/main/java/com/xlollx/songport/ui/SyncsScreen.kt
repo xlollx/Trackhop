@@ -1149,7 +1149,6 @@ private fun JobMenuHost(
     val ctx = LocalContext.current
     // Open across a turn of the phone, with what was being chosen (the dialogs keep theirs too).
     var colorOpen by rememberSaveable { mutableStateOf(false) }
-    var colorOnlyOpen by rememberSaveable { mutableStateOf(false) }
     var moveToOpen by rememberSaveable { mutableStateOf(false) }
     if (moveToOpen) {
         val total = data.syncs.size
@@ -1185,21 +1184,10 @@ private fun JobMenuHost(
     }
     // A two-way sync is one sync to the user: both halves take the colour, its style and the star.
     val halves = { d: com.xlollx.songport.data.StoreData -> d.jobs.filter { it.id == job.id || it.id == job.linkedJobId || it.linkedJobId == job.id }.mapTo(HashSet()) { it.id } }
-    if (colorOnlyOpen) JobColorDialog(job.label ?: job.color, onDismiss = { colorOnlyOpen = false }) { pick ->
-        Store.get(ctx).update { d ->
-            val ids = halves(d)
-            com.xlollx.songport.sync.Labels.styled(d, ids, pick, com.xlollx.songport.sync.Labels.name(job, d.settings.labels))
-        }
-    }
     if (colorOpen) JobStyleDialog(
-        group?.group?.name ?: job.name.ifBlank { job.source.playlistName }, job.label ?: job.color, job.accentStyle, data.settings.cardAccent, data.settings.labels, onDismiss = { colorOpen = false },
-        routeGlow = job.routeGlow, settingsGlow = data.settings.routeGlowMode,
-        sourceBrand = Providers.byId(group?.sourceProvider ?: job.via ?: job.source.provider)?.brandColor, targetBrand = Providers.byId(group?.targetProvider ?: job.target.provider)?.brandColor,
-    ) { pick, st, labelName, recolor, glow ->
-        Store.get(ctx).update { d ->
-            val ids = halves(d)
-            com.xlollx.songport.sync.Labels.styled(d, ids, pick, labelName, recolor).let { n -> n.copy(jobs = n.jobs.map { if (it.id in ids) it.copy(accentStyle = st, routeGlow = glow) else it }) }
-        }
+        group?.group?.name ?: job.name.ifBlank { job.source.playlistName }, job.label ?: job.color, data.settings.labels, onDismiss = { colorOpen = false },
+    ) { pick, labelName, recolor ->
+        Store.get(ctx).update { d -> com.xlollx.songport.sync.Labels.styled(d, halves(d), pick, labelName, recolor) }
     }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var extendOpen by rememberSaveable { mutableStateOf(false) }
@@ -1247,9 +1235,8 @@ private fun JobMenuHost(
                 { Store.get(ctx).update { d -> halves(d).let { ids -> d.copy(jobs = d.jobs.map { if (it.id in ids) it.copy(favorite = !job.favorite) else it }) } } },
                 icon = if (job.favorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
             ),
-            // Default: the card's whole style (colour, accent, glow); the other styles have a look of their own, the colour alone.
-            if (LocalThemeLook.current.isDefault) MenuAction(stringResource(R.string.job_style), { colorOpen = true }, icon = Icons.Outlined.Palette)
-            else MenuAction(stringResource(R.string.job_color), { colorOnlyOpen = true }, icon = Icons.Outlined.Palette),
+            // The card's colour and its label's name; each style wears the colour in a way of its own.
+            MenuAction(stringResource(R.string.job_style), { colorOpen = true }, icon = Icons.Outlined.Palette),
             // The order is the list's, Sync all's and the widgets': cards are dragged (held), or put
             // at a position typed as a number.
             // Many syncs: a position typed as a number, quicker than many taps on the arrows.
@@ -1471,22 +1458,18 @@ private fun JobCard(
         // A coloured sync wears its colour on its controls too, as a gradient.
         val controls = jobControlBrush(job.color)
         val ink = jobInk(job.color)
-        val accentStyle = CardAccent.resolve(job.accentStyle, Store.get(ctx).state.collectAsState().value.settings.cardAccent)
         // Walnut's wood ends take 10dp on each side.
         val side = (if (large) 20.dp else 16.dp) + (if (LocalThemeStyle.cardDeco == CardDeco.WOOD) 4.dp else 0.dp)
         // On a low window (a phone on its side) a small card keeps the tighter spacing, so two still fit one above the other.
         val low = LocalWindowLayout.current.short
         val vertical = when (size) { CardSize.LARGE -> 20.dp; CardSize.MEDIUM -> 16.dp; CardSize.SMALL -> if (low) 12.dp else 14.dp }
-        // The style decides how the colour is worn: Default as the user chose, Satin as its anodised strip,
-        // the others on their picture (the record's label, Classic's tile, Walnut's lamp), not as a band.
+        // The style decides how the colour is worn: Satin as its anodised strip, the others on their
+        // picture (the record's label, Classic's tile, Walnut's lamp), not as a band.
         val deco = LocalThemeStyle.cardDeco
-        val glow = deco == CardDeco.TINT && routeGlowOn(job.routeGlow, accent == null, Store.get(ctx).state.collectAsState().value.settings.routeGlowMode)
-        val bandStyle = if (deco == CardDeco.SATIN) CardAccent.CLASSIC else accentStyle
-        val band = accent.takeIf { deco == CardDeco.TINT || deco == CardDeco.SATIN }
+        val bandStyle = CardAccent.CLASSIC
+        val band = accent.takeIf { deco == CardDeco.SATIN }
         Column(
-            // No colour of its own: the route's two brand colours, one in each corner (Settings can turn it off).
             Modifier.syncSurface(job.color, plate = true)
-                .then(if (glow) Modifier.routeGlow(src?.brandColor, dst?.brandColor, LocalAppDark.current) else Modifier)
                 .cardAccent(bandStyle, band)
                 .padding(start = bandStyle.startPadding(side, band), end = side, top = vertical, bottom = vertical),
         ) {
@@ -1550,8 +1533,6 @@ private fun JobCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // Walnut: the sync's colour is a lit pilot lamp before its name.
                         if (deco == CardDeco.WOOD && accent != null) { PilotLamp(accent); Spacer(Modifier.width(6.dp)) }
-                        // Default: a dot in the sync's colour before its name.
-                        if (deco == CardDeco.TINT && accent != null) { Box(Modifier.size(8.dp).clip(CircleShape).background(accent)); Spacer(Modifier.width(8.dp)) }
                         JobMarks(job, ink, shared = group == null)
                         val nameStyle = when {
                             deco == CardDeco.TILE -> MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 22.sp)
@@ -1980,21 +1961,18 @@ private fun JobTile(
             shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(containerColor = jobContainer(job.color)),
         ) {
-            // A multi sync's glow: its source's colour and its first target's.
+            // A multi sync: its source and its first target.
             val src = Providers.byId(group?.sourceProvider ?: job.via ?: job.source.provider)
             val dst = Providers.byId(group?.targetProvider ?: job.target.provider)
             val accent = jobAccent(job.color)
-            val accentStyle = CardAccent.resolve(job.accentStyle, data.settings.cardAccent)
             val deco = LocalThemeStyle.cardDeco
-            val bandStyle = if (deco == CardDeco.SATIN) CardAccent.CLASSIC else accentStyle
-            val band = accent.takeIf { deco == CardDeco.TINT || deco == CardDeco.SATIN }
+            val bandStyle = CardAccent.CLASSIC
+            val band = accent.takeIf { deco == CardDeco.SATIN }
             // Three fixed bands, at the same height on every tile: the services and the run button on top,
             // the name (two lines kept, so a short one leaves the space under it, never above), then the status
             // and the next run. The text keeps clear of the edge and of the colour's band.
             Column(
-                // No colour of its own: the route's two brand colours, one in each corner (Settings can turn it off).
                 Modifier.syncSurface(job.color, plate = true)
-                    .then(if (deco == CardDeco.TINT && routeGlowOn(job.routeGlow, accent == null, data.settings.routeGlowMode)) Modifier.routeGlow(src?.brandColor, dst?.brandColor, LocalAppDark.current) else Modifier)
                     .cardAccent(bandStyle, band, tile = true)
                     .padding(start = bandStyle.startPadding(18.dp, band), end = 12.dp, top = 12.dp, bottom = 16.dp),
             ) {

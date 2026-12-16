@@ -29,15 +29,16 @@ class OnboardingFlowTest : FlowTest() {
         compose.onNodeWithContentDescription(s(R.string.onboarding_page, 1, 4)).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.onboarding_skip)).assertIsDisplayed()
 
-        // Page 2: the style, Default chosen already, so Next goes on without a choice; a tap applies one at once.
+        // Page 2: the style, Vinyl (the default) chosen already, so Next goes on without a choice; a tap applies one at once.
         click(s(R.string.onboarding_next))
         waitNode("page 2 of 4", hasContentDescription(s(R.string.onboarding_page, 2, 4)))
         waitText(s(R.string.onboarding_style_title))
-        compose.onAllNodes(hasText(s(R.string.settings_theme_style_default)) and androidx.compose.ui.test.isSelectable()).onFirst().assertIsSelected()
-        click(s(R.string.settings_theme_style_vinyl))
-        waitFor("vinyl chosen") { store.data.settings.themeStyle == "vinyl" }
-        click(s(R.string.settings_theme_style_default))
-        waitFor("default again") { store.data.settings.themeStyle == "default" }
+        val vinyl = s(R.string.style_default_name, s(R.string.settings_theme_style_vinyl))
+        compose.onAllNodes(hasText(vinyl) and androidx.compose.ui.test.isSelectable()).onFirst().assertIsSelected()
+        click(s(R.string.settings_theme_style_walnut))
+        waitFor("walnut chosen") { store.data.settings.themeStyle == "walnut" }
+        click(vinyl)
+        waitFor("vinyl again") { store.data.settings.themeStyle == "vinyl" }
 
         click(s(R.string.onboarding_next))
         waitNode("page 3 of 4", hasContentDescription(s(R.string.onboarding_page, 3, 4)))

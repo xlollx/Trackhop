@@ -25,25 +25,25 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Settings: Material You on and off, the "new look" of the sync cards, the theme, and the in-app language. */
+/** Settings: the wallpaper's accents on and off, the "new look" of the sync cards, the theme, and the in-app language. */
 @RunWith(AndroidJUnit4::class)
 class SettingsFlowTest : FlowTest() {
 
     private fun switchRow(title: String) = compose.onNode(isToggleable() and hasText(title)).also { it.performScrollTo(); clearOfBottomBar(it) }
 
     @Test
-    fun materialYouTurnsOnAndOff() {
+    fun wallpaperAccentsTurnOnAndOff() {
         assumeTrue("Material You needs Android 12", Build.VERSION.SDK_INT >= 31)
         launch(tabIntent(MainActivity.TAB_SETTINGS))
-        waitText(s(R.string.settings_dynamic_color))
-        switchRow(s(R.string.settings_dynamic_color)).assertIsOff().performClick()
-        waitFor("dynamic colour on") { store.data.settings.dynamicColor }
-        switchRow(s(R.string.settings_dynamic_color)).assertIsOn()
-        // The whole screen is recoloured, nothing lost: the section is still there.
+        waitText(s(R.string.settings_wallpaper_accents))
+        switchRow(s(R.string.settings_wallpaper_accents)).assertIsOff().performClick()
+        waitFor("accents on") { store.data.settings.wallpaperAccents }
+        switchRow(s(R.string.settings_wallpaper_accents)).assertIsOn()
+        // The accents are recoloured, nothing lost: the section is still there.
         waitText(s(R.string.settings_section_appearance))
-        switchRow(s(R.string.settings_dynamic_color)).performClick()
-        waitFor("dynamic colour off") { !store.data.settings.dynamicColor }
-        switchRow(s(R.string.settings_dynamic_color)).assertIsOff()
+        switchRow(s(R.string.settings_wallpaper_accents)).performClick()
+        waitFor("accents off") { !store.data.settings.wallpaperAccents }
+        switchRow(s(R.string.settings_wallpaper_accents)).assertIsOff()
     }
 
     @Test
@@ -112,13 +112,14 @@ class SettingsFlowTest : FlowTest() {
         compose.waitForIdle()
         snapshot("theme-classic-dark-settings")
         click(s(R.string.settings_theme_style))
-        click(s(R.string.settings_theme_style_default))
-        // Back to Default for the app only: the widgets keep Classic (once the dialog offers the Widgets choice).
+        val vinyl = s(R.string.settings_theme_style_vinyl)
+        click(s(R.string.style_default_name, vinyl))
+        // Back to Vinyl for the app only: the widgets keep Classic (once the dialog offers the Widgets choice).
         if (!com.xlollx.songport.widget.WIDGETS_FOLLOW_STYLE) return
-        waitText(s(R.string.style_confirm_default_title))
+        waitText(s(R.string.style_confirm_title, vinyl))
         clickInDialog(s(R.string.style_scope_widgets))
         clickInDialog(s(R.string.style_apply))
-        waitFor("default style back, the widgets kept") { store.data.settings.themeStyle == "default" && store.data.settings.widgetStyle == "classic" }
+        waitFor("vinyl back, the widgets kept") { store.data.settings.themeStyle == "vinyl" && store.data.settings.widgetStyle == "classic" }
     }
 
     @Test
