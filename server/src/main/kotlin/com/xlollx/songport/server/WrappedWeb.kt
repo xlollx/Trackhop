@@ -45,6 +45,9 @@ import javax.imageio.ImageIO
 internal object ServerWrapped {
     /** Hopback: the feature's name, a brand (never translated). Its page, its task, its card. */
     const val NAME = "Hopback"
+
+    /** "Make a new one" on top of a Hopback shown, as the app pins it: the card runs long, the form is on the Hopback page. */
+    const val AGAIN = """<p><a class="button" href="/tools/hopback">Make a new one</a></p>"""
     const val TITLE = NAME
     const val NO_SOURCE = "Connect a listening service first (Last.fm, ListenBrainz, your Navidrome, Jellyfin, Emby, Plex or Lyrion server, Spotify, Deezer, TIDAL or YouTube Music), or any music service, in Services: your Hopback is made from what you played there, or from that service's playlists and liked songs."
 
@@ -407,9 +410,7 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
             val png = ServerWrapped.png(w, ServerWrapped.subtitle(env)) ?: return send(r.ex, 503, page(title, """<div class="card err">The card cannot be drawn on this system (no fonts): the page shows it instead.</div>"""))
             return sendBytes(r.ex, 200, png, "image/png")
         }
-        // "Make a new one" on top, as the app pins it: the card runs long, the form is on the Hopback page.
-        val again = """<p><a class="button" href="/tools/hopback">Make a new one</a></p>"""
-        return send(r.ex, 200, page(title, sub + again + notice(r) + ServerWrapped.html(w, "/tools/hopback/${q(w.id)}/card.png") + """<p><a href="/tools/hopback">Back</a></p>""", heading = HopbackMark.svg()))
+        return send(r.ex, 200, page(title, sub + ServerWrapped.AGAIN + notice(r) + ServerWrapped.html(w, "/tools/hopback/${q(w.id)}/card.png") + """<p><a href="/tools/hopback">Back</a></p>""", heading = HopbackMark.svg()))
     }
     if (r.method == "POST") {
         val period = runCatching { ServerWrapped.period(r.form["period"]) }.getOrNull()
@@ -417,7 +418,8 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
         if (Tasks.all(env.owner).any { it.title == ServerWrapped.TITLE && !it.done }) return redirect(r.ex, "/tools/hopback?err=${q("A Hopback is already being made.")}")
         val task = Tasks.start(ServerWrapped.TITLE, "/tools/hopback", { env.log("hopback", it) }, env.owner, env.marks) { t ->
             val w = try { ServerWrapped.make(env, source, period) { t.progress = it } } catch (e: ServerWrapped.Refused) { throw IllegalStateException(e.message) }
-            ServerWrapped.html(w, "/tools/hopback/${q(w.id)}/card.png")
+            // Above the card just made too.
+            ServerWrapped.AGAIN + ServerWrapped.html(w, "/tools/hopback/${q(w.id)}/card.png")
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }

@@ -335,6 +335,8 @@ internal fun WrappedPage(
         if (newRequests <= answered) return@LaunchedEffect
         answered = newRequests
         if (WrappedRun.busy) return@LaunchedEffect
+        // Nothing to read (the form says so, with the way to Accounts): no empty Hopback started.
+        if (source == null && library == null && services.isEmpty()) return@LaunchedEffect
         run()
         toolScroll?.animateScrollTo(0)
     }
