@@ -223,7 +223,8 @@ object ArtistMix {
 
     /**
      * Up to [count] tracks out of the [seeds]' and the [similar] artists' pools: a share from the
-     * seed artists (as [leaning] says), the rest a few per similar artist, never twice the same song
+     * seed artists (as [leaning] says), the rest a few per similar artist (at most [Diversity.MAX_PER_ARTIST] each while
+     * there are enough artists for [count]), never twice the same song
      * and nothing [exclude] holds (by artist and title, like [AiMatch.key]). The order spreads every
      * artist over the whole list, so any first part of it keeps the mix, and two tracks of the same
      * artist are never next to each other while another artist can go between.
@@ -231,6 +232,9 @@ object ArtistMix {
     fun mix(seeds: List<Pool>, similar: List<Pool>, count: Int, leaning: Leaning, random: Random, exclude: Collection<Track> = emptyList()): List<Track> {
         if (count <= 0) return emptyList()
         val taken = exclude.mapTo(HashSet()) { AiMatch.key(it) }
+        // The variety rule's cap: two songs per artist, more only when there are too few artists for [count].
+        val supply = (seeds + similar).associate { p -> p.artist.mbid to p.tracks.count { AiMatch.key(it) !in taken } }
+        val per = Diversity.capFor(count, supply.values)
         val picks = LinkedHashMap<String, MutableList<Track>>()
         var total = 0
 
@@ -245,7 +249,7 @@ object ArtistMix {
             val mine = picks.getOrPut(p.artist.mbid) { ArrayList() }
             var added = 0
             for (t in from) {
-                if (mine.size >= cap || added >= budget || total >= count) break
+                if (mine.size >= minOf(cap, per) || added >= budget || total >= count) break
                 if (!taken.add(AiMatch.key(t))) continue
                 mine += t.copy(reason = Diversity.likeReason(p.because.ifEmpty { p.artist.name })); added++; total++
             }
@@ -263,7 +267,7 @@ object ArtistMix {
         }
         // The similar artists, a few each; when they run short, a few more each, then deeper picks.
         var cap = leaning.similarCap
-        while (total < count && cap <= leaning.similarCap + 4) {
+        while (total < count && cap <= maxOf(leaning.similarCap + 4, per)) {
             for (p in similar) take(p, cap, count, windowOf(p))
             if (total < count) {
                 for (p in similar) take(p, cap, count, p.tracks)
@@ -271,7 +275,7 @@ object ArtistMix {
             }
             cap++
         }
-        return Diversity.diversify(spread(picks.values.filter { it.isNotEmpty() }, random))
+        return Diversity.diversify(spread(picks.values.filter { it.isNotEmpty() }, random), target = count)
     }
 
     /**

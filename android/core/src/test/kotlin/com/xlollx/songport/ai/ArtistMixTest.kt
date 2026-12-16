@@ -121,6 +121,28 @@ class ArtistMixTest {
         assertTrue(discovery.none { it.id.endsWith("-1") || it.id.endsWith("-2") })
     }
 
+    @Test fun plentyOfArtistsMeansAtMostTwoEachAndNoNeighbours() {
+        val seeds = listOf(pool("Seed1", 30), pool("Seed2", 30))
+        val similar = (1..40).map { pool("Sim$it", 20) }
+        for (leaning in Leaning.entries) {
+            val out = ArtistMix.mix(seeds, similar, 50, leaning, Random(5))
+            assertEquals(leaning.name, 50, out.size)
+            assertTrue(leaning.name, out.groupingBy { it.artists.first() }.eachCount().values.all { it <= Diversity.MAX_PER_ARTIST })
+            assertFalse(leaning.name, out.zipWithNext().any { (a, b) -> a.artists == b.artists })
+        }
+    }
+
+    @Test fun aMixOfFewArtistsReachesItsSize() {
+        // Two seeds and nobody similar: 25 songs from two artists, never one of them twice in a row.
+        val out = ArtistMix.mix(listOf(pool("A", 30), pool("B", 30)), emptyList(), 25, Leaning.BALANCED, Random(2))
+        assertEquals(25, out.size)
+        assertFalse(out.zipWithNext().any { (a, b) -> a.artists == b.artists })
+        // One seed and two similar artists asked for 50: more than the usual few each, still 50.
+        val few = ArtistMix.mix(listOf(pool("S", 30)), listOf(pool("X", 30), pool("Y", 30)), 50, Leaning.BALANCED, Random(2))
+        assertEquals(50, few.size)
+        assertFalse(few.zipWithNext().any { (a, b) -> a.artists == b.artists })
+    }
+
     @Test fun fewArtistsGetMoreTracksEachAndNothingRepeatsWhatIsExcluded() {
         val seed = pool("Seed", 10)
         val similar = listOf(pool("A", 15), pool("B", 15))

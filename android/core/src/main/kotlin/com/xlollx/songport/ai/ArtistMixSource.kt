@@ -221,7 +221,7 @@ object ArtistMixSource {
         onProgress(found.size, count)
         // The service's own tracks keep why they were suggested, and the artist rules hold for what is left.
         val why = candidates.filter { it.reason.isNotEmpty() }.associate { AiMatch.key(it) to it.reason }
-        val kept = Diversity.diversify(found.map { t -> why[AiMatch.key(t)]?.let { t.copy(reason = it) } ?: t })
+        val kept = Diversity.diversify(found.map { t -> why[AiMatch.key(t)]?.let { t.copy(reason = it) } ?: t }, target = count)
         return AiMatch.Result(kept, missing, alreadyThere, blocked)
     }
 }
