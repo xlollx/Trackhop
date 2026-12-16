@@ -220,6 +220,10 @@
     <string name="editor_source_ai_desc">As faixas propostas pela AI ficam no arquivo “%1$s”. Para adicionar mais, use “Ampliar com AI” no menu da sincronização.</string>
     <string name="link_not_connected">Conecte %1$s primeiro para ler este link.</string>
     <string name="link_resolving">Lendo a playlist…</string>
+    <!-- A link pasted where another service's was meant (#163): pick that service, or this version cannot read its links. -->
+    <string name="wrong_source_pick">Este é um link de %1$s: escolha %1$s como origem.</string>
+    <string name="wrong_source_unreadable">Este é um link de %1$s, e esta versão do Trackhop não consegue ler links de %1$s.</string>
+    <string name="wrong_source_use">Usar %1$s</string>
     <string name="note_no_removals">%1$s não permite remover faixas de uma playlist pela API: %2$d faixas foram deixadas no lugar.</string>
     <string name="note_removals_deferred">Remoções adiadas: a busca não foi concluída, então %1$d faixas do destino que ainda não corresponderam a nada foram deixadas no lugar. Serão revistas quando uma execução terminar.</string>
     <string name="note_removals_capped">Remoções retidas: esta execução removeria %1$d das %2$d faixas do destino. Toque no status da sincronização para abrir a prévia e vê-las; se devem mesmo sair, marque lá “Remover estas faixas” e execute. Se a origem não as perdeu de verdade, o serviço a listou de forma incompleta e nada deve sair.</string>

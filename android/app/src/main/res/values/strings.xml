@@ -229,6 +229,10 @@
     <string name="editor_source_ai_desc">The tracks the AI proposed are kept in the file “%1$s”. To add more, use “Extend with AI” in the sync’s menu.</string>
     <string name="link_not_connected">Connect %1$s first to read this link.</string>
     <string name="link_resolving">Reading the playlist…</string>
+    <!-- A link pasted where another service's was meant (#163): pick that service, or this version cannot read its links. -->
+    <string name="wrong_source_pick">This is a link to %1$s: pick %1$s as the source.</string>
+    <string name="wrong_source_unreadable">This is a link to %1$s, and this version of Trackhop can\'t read %1$s links.</string>
+    <string name="wrong_source_use">Use %1$s</string>
     <string name="note_no_removals">%1$s does not allow removing tracks from a playlist via its API: %2$d tracks were left in place.</string>
     <string name="note_removals_kept_lookalike">%1$d tracks were not removed from %2$s: each looks like a song of the source that this run did not find, or is not sure of (the same song may be back under another id). Check them in Review: confirm the match, or pick another.</string>
     <string name="note_removals_deferred">Removals postponed: the search was not completed, so %1$d tracks in the target that matched nothing yet were left in place. They will be reviewed when a run completes.</string>

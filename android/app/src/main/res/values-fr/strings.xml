@@ -220,6 +220,10 @@
     <string name="editor_source_ai_desc">Les titres proposés par l\'IA sont conservés dans le fichier « %1$s ». Pour en ajouter, utilise « Prolonger avec l\'IA » dans le menu de la synchro.</string>
     <string name="link_not_connected">Connecte d\'abord %1$s pour lire ce lien.</string>
     <string name="link_resolving">Lecture de la playlist…</string>
+    <!-- A link pasted where another service's was meant (#163): pick that service, or this version cannot read its links. -->
+    <string name="wrong_source_pick">C\'est un lien %1$s : choisis %1$s comme source.</string>
+    <string name="wrong_source_unreadable">C\'est un lien %1$s, et cette version de Trackhop ne peut pas lire les liens %1$s.</string>
+    <string name="wrong_source_use">Utiliser %1$s</string>
     <string name="note_no_removals">%1$s ne permet pas de retirer des titres d\'une playlist via son API : %2$d titres ont été laissés en place.</string>
     <string name="note_removals_deferred">Suppressions reportées : la recherche n\'a pas été terminée, donc %1$d titres de la destination sans correspondance pour l\'instant restent en place. Ils seront réexaminés quand une exécution ira jusqu\'au bout.</string>
     <string name="note_removals_capped">Suppressions retenues : cette exécution retirerait %1$d des %2$d titres de la destination. Touche l\'état de la sync pour ouvrir l\'aperçu et les voir ; s\'ils doivent vraiment partir, coches-y « Retirer ces titres » et lance-la. Si la source ne les a pas vraiment perdus, le service l\'a lue à moitié et rien ne doit partir.</string>

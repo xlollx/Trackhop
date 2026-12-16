@@ -220,6 +220,10 @@
     <string name="editor_source_ai_desc">AI 推荐的曲目保存在文件“%1$s”中。要添加更多，请在同步的菜单中使用“用 AI 扩展”。</string>
     <string name="link_not_connected">请先连接 %1$s 才能读取此链接。</string>
     <string name="link_resolving">正在读取歌单…</string>
+    <!-- A link pasted where another service's was meant (#163): pick that service, or this version cannot read its links. -->
+    <string name="wrong_source_pick">这是 %1$s 的链接：请选择 %1$s 作为来源。</string>
+    <string name="wrong_source_unreadable">这是 %1$s 的链接，而此版本的 Trackhop 无法读取 %1$s 的链接。</string>
+    <string name="wrong_source_use">使用 %1$s</string>
     <string name="note_no_removals">%1$s 的 API 不允许从歌单中移除歌曲：已保留 %2$d 首歌曲。</string>
     <string name="note_removals_deferred">移除已推迟：搜索尚未完成，因此目标中暂未匹配的 %1$d 首歌曲已保留。完整运行一次后会重新检查它们。</string>
     <string name="note_removals_capped">已暂缓删除：本次运行将从目标中移除 %2$d 首中的 %1$d 首。点按同步的状态打开预览查看；如果确实应当移除，请在那里勾选“移除这些歌曲”再运行。如果来源并未真的失去这些歌曲，说明服务只读取了一部分，不应移除任何内容。</string>
