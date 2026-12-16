@@ -85,6 +85,11 @@ several syncs edited at once, and big libraries read a piece at a time. New in 2
 on the phone: there is no Trackhop server, and access tokens never leave the device. Free, no ads in
 any build: development lives on voluntary donations. Listed in the [Navidrome app catalog](https://www.navidrome.org/apps/).
 
+## Works with
+
+<p align="center"><a href="https://trackhop.org/services"><img src="docs/assets/readme/services.webp" width="100%" alt="Logos of every service and app Trackhop connects to: streaming, your own server, scrobbling and stats, files and more"></a></p>
+<p align="center">Every service and app Trackhop connects to. <sub>Rebuild the picture with <code>node docs/assets/readme/services-src/build.mjs</code>.</sub></p>
+
 ## Screenshots
 
 ### Phone

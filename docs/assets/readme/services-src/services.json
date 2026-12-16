@@ -1,0 +1,17 @@
+{"groups":[
+{"title":"Streaming","items":[
+["Spotify","1DB954","g:spotify"],["YouTube Music","FF0000","g:ytm"],["Apple Music","FA243C","g:apple"],["Amazon Music","1AB0D6","t:A"],
+["TIDAL","111111","g:tidal"],["Deezer","A238FF","g:deezer"],["SoundCloud","FF5500","g:soundcloud"],["Qobuz","141414","t:Q"],
+["Anghami","8D3DEB","t:A"],["Audiomack","FFA200","t:A"],["Audius","CC0FE0","t:A"],["Jamendo","FF2D55","t:J"],
+["KKBOX","1FB8E0","t:K"],["iBroadcast","1E88E5","i:cloud"],["LiveOne","E4002B","t:L"],["JioSaavn","2BC5B4","t:J"],
+["Gaana","E72C30","t:G"],["NetEase Cloud Music","C20C0C","g:netease"],["QQ Music","31C27C","t:Q"]]},
+{"title":"Your server","items":[
+["Navidrome / Subsonic","2E7D32","i:dns"],["Jellyfin","00A4DC","g:jellyfin"],["Emby","52B54B","g:emby"],["Plex","E5A00D","g:plex"],
+["Lyrion","3F6FB5","t:L"],["Koel","FF7D2E","i:dns"],["Funkwhale","009FE3","i:dns"],["Synology Audio Station","0086E5","i:dns"],["Mopidy","00897B","t:M"]]},
+{"title":"Scrobbling & stats","items":[
+["Last.fm","D51007","g:lastfm"],["ListenBrainz","EB743B","t:L"],["Libre.fm","4C9A2A","t:L"],["Maloja","6F42C1","t:M"]]},
+{"title":"Files & more","items":[
+["Files (M3U, CSV…)","607D8B","i:folder"],["Internet radio","D84315","i:radio"],["Shazam","0088FF","g:shazam"],["Charts","FF7043","i:chart"],
+["Spotify Charts","1DB954","g:spotify"],["Tunefind","1DB6A8","t:T"],["TikTok","010101","t:T"],
+["osu!","FF66AA","t:o"],["Beat Saber","E5254F","t:B"],["Clone Hero, YARG","E8A317","t:C"]]}
+]}
