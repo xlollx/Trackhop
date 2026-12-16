@@ -65,6 +65,8 @@ private const val RECENT_RUNS = 3
 private const val RESET_AFTER_CHUNKS = 15
 /** Punteggio fittizio di un "non trovato" preso dalla cache dei fallimenti, mai mostrato. */
 private const val MISS_SCORE = -1.0
+/** [com.xlollx.songport.platform.KeyValues]: by sync and target, the server's last library scan the sync saw (#95). */
+internal const val LIBRARY_SCANS = "library_scans"
 /** A song not searched because the service said to stop searching (see SyncEngine's searchMissing): left for the next run. */
 private const val UNSEARCHED_SCORE = -2.0
 /** Searches with a MusicBrainz id in hand and no tagged file among the candidates, after which a server's library counts as untagged. */
@@ -481,6 +483,9 @@ class SyncEngine(
         tracks.take(max).joinToString("; ") { it.toString().ifBlank { "an entry listed without a title" } } + if (tracks.size > max) "; …" else ""
 
     private fun tracksWord(n: Int) = if (n == 1) "track" else "tracks"
+
+    /** A service's answer to an addition it refused, on one line, as the report and the log give it. */
+    private fun answer(e: Exception): String = describe(e).replace(Regex("\\s+"), " ").trim().take(160)
 
     /** The first [max] of [names] for a log line, each cut at [chars]: " (a; b; …)", nothing when there are none. */
     private fun few(names: List<String>, max: Int = 5, chars: Int = 100): String =
@@ -1074,15 +1079,39 @@ class SyncEngine(
         // #95: a personal server whose library was scanned anew gives its songs new ids. Entries it
         // counts and no longer lists lead to no song (Navidrome keeps them: the playlist shows nothing),
         // and the saved matches about to be added may point to songs it no longer has: checked
-        // before use (a few once a day, every one when the target has such entries), the lost ones
-        // forgotten and searched again in this run, and the target written anew with what it lists.
+        // before use (a few once a day; every one when the target has such entries, or when the server
+        // scanned its library since this sync last looked), the lost ones forgotten and searched again
+        // in this run, and the target written anew with what it lists.
         val unlisted = if (!targetCreated && dst.losesIds && !MusicProvider.isLibrary(targetId) && dstDeclared > dstTracks.size) dstDeclared - dstTracks.size else 0
         val lostSaved = HashSet<String>()
+        // The server's last scan of its library, when read here: searchMissing asks no second time.
+        var scanned: Long? = null
         if (!direct && dst.losesIds) {
-            val saved = toSearch.mapNotNull { s -> store.cachedMatch(src.id, s.id, dstKey)?.let { s.id to it } }
-            LostMatches.check(env, dst, saved.map { it.second }, force = unlisted > 0)?.let { found ->
+            val saved = toSearch.mapNotNull { s -> store.cachedMatch(src.id, s.id, dstKey)?.let { s to it } }
+            val scans = if (saved.isEmpty()) null else runCatching { env.keyValues(LIBRARY_SCANS) }.getOrNull()
+            val scanKey = "${job.id}>$dstKey"
+            val seen = scans?.get(scanKey)?.toLongOrNull() ?: 0L
+            val scan = if (scans == null) 0L else lastScan(dst).also { scanned = it }
+            val found = if (scan > 0 && seen > 0 && scan != seen) {
+                env.log("engine", "${job.name}: ${dst.displayName} scanned its library since this sync last looked: the ${saved.size} saved " +
+                    "${if (saved.size == 1) "match" else "matches"} about to be added checked one by one")
+                LostMatches.lostAmong(env, dst, saved.map { it.second })?.let { lost ->
+                    if (lost.isEmpty()) store.putIdCheck(dst.id)
+                    LostMatches.Found(lost, false, minOf(saved.size, LostMatches.MAX_CHECKED))
+                }.also { if (it != null) scans?.set(scanKey, scan.toString()) }
+            } else {
+                // The first look at this server's scans: noted, the next scan then counts.
+                if (scan > 0 && seen == 0L) scans?.set(scanKey, scan.toString())
+                LostMatches.check(env, dst, saved.map { it.second }, force = unlisted > 0)
+            }
+            if (found != null && found.lost.isNotEmpty()) {
+                val gone = saved.filter { found.reimported || it.second in found.lost }
+                // The user's choices in the review for those songs, read before they are forgotten with
+                // them: each follows its song to the id the server gives it now ([carryChoices]).
+                val choices = gone.mapNotNull { (s, id) -> choiceFor(job, src, dst, s)?.let { Triple(s, it, id) } }
                 LostMatches.forget(env, dst, found)
-                saved.filter { found.reimported || it.second in found.lost }.mapTo(lostSaved) { it.first }
+                gone.mapTo(lostSaved) { it.first.id }
+                carryChoices(job, src, dst, targetId, choices, dstTracks, found.lost, matchPolicy)
             }
         }
         if (lostSaved.isNotEmpty()) notes += str("note_lost_matches", dst.displayName, lostSaved.size)
@@ -1169,7 +1198,7 @@ class SyncEngine(
             }
         }
         toSearch.forEach { otherVersionOnly.remove(versionKey(dst, it)) }
-        val interrupted = searchMissing(src, dst, targetId, toSearch, job.policy, onProgress, direct) { s, found, score ->
+        val interrupted = searchMissing(src, dst, targetId, toSearch, job.policy, onProgress, direct, scanned) { s, found, score ->
             searched++
             val before = relinked.size
             take(s, found, score)
@@ -1683,6 +1712,8 @@ class SyncEngine(
         onProgress: (Progress) -> Unit,
         /** Source and target on the same account ([sameAccount]): each track is its own match. */
         direct: Boolean = false,
+        /** The server's last library scan ([lastScan]) when the caller read it already: not asked again. */
+        scanned: Long? = null,
         onResult: (Track, Track?, Double?) -> Unit,
     ): String? {
         val parallel = dst.searchParallelism.coerceIn(1, 8)
@@ -1710,7 +1741,7 @@ class SyncEngine(
         fun saveMisses() { store.putMisses(misses); misses.clear() }
         // A personal server that scanned its library since a song was missed there may have it now
         // (#103): asked once, only when something was missed before; a failure keeps the misses.
-        val scannedAt = if (!direct && Wanted.isServer(dst.id) && toSearch.any { store.cachedMiss(src.id, it.id, dstKey) }) lastScan(dst) else 0L
+        val scannedAt = if (!direct && Wanted.isServer(dst.id) && toSearch.any { store.cachedMiss(src.id, it.id, dstKey) }) scanned ?: lastScan(dst) else 0L
         // How each track found its match, for one line of the log when the search ends or stops.
         val tally = MatchTally()
         fun logTally() { tally.line()?.let { env.log("engine", "${dst.displayName}: $it") } }
@@ -2240,10 +2271,19 @@ class SyncEngine(
         val (src, dst) = providers(job)
         val targetId = plan.targetPlaylistId.ifEmpty { throw ProviderException("No target playlist") }
         val unmatched = ArrayList(plan.unmatched)
-        val failed = ArrayList<String>()
-        // The same tracks, structured: what the service refused at write time is a song to fix too
-        // (To fix, "Da rivedere", the export), not only a line in the count.
-        val refusedTracks = ArrayList<Track>()
+        // What the service refused at write time, each track tried with the service's answer: a song to
+        // fix too (To fix, "Da rivedere", the export, as its source track), said as rejected by the
+        // service, never as not found (the report's rejected).
+        val rejected = LinkedHashMap<Track, String>()
+        // The source track of each target track tried: the plan's, and those found again in this run (#95).
+        val sources = HashMap(plan.addSources)
+        // #95: ids the target's server refused and no longer has (saved before a scan of its library),
+        // the matches found again in their place (cache key -> new id), the songs found so but unsure
+        // (asked about in the review) and the source tracks not found again.
+        val lostAtWrite = LinkedHashSet<String>()
+        val foundAgain = LinkedHashMap<String, String>()
+        val unsureAgain = ArrayList<MatchReview>()
+        val notFoundAgain = ArrayList<Track>()
         val notes = ArrayList(plan.notes)
 
         var added = 0
@@ -2287,6 +2327,54 @@ class SyncEngine(
                         }
                     }
             }
+        }
+        // #95: [missing], tracks of a block the target's server failed ([listed]: the target as read just
+        // after). The ids it no longer has (matches saved before a scan of its library) are not songs it
+        // refused: each is forgotten and its source track searched again ([searchLostAgain]), the song
+        // found tried in its place, or left where the target lists it already. Answers what to try one
+        // by one: the rest as they were, the songs found in place of the lost ones.
+        suspend fun againAtWrite(missing: List<Track>, listed: List<Track>): List<Track> {
+            val lost = LostMatches.lostAmong(env, dst, missing.map { it.id })?.takeIf { it.isNotEmpty() } ?: return missing
+            lostAtWrite += lost
+            val bySource = LinkedHashMap<String, Track>()
+            for (id in lost) sources[id]?.let { bySource[id] = it }
+            // An id no source track of this run leads to: forgotten, its song planned again by the next run.
+            val orphans = missing.filter { it.id in lost && it.id !in bySource }
+            if (orphans.isNotEmpty()) { store.forgetMatchesTo(dst.id, orphans.mapTo(HashSet()) { it.id }); notAdded += orphans }
+            val outcomes = if (bySource.isEmpty()) emptyList() else searchLostAgain(job, src, dst, targetId, bySource, listed)
+            val there = listed.mapTo(HashSet()) { it.id } + toAdd.map { it.id }
+            val instead = HashMap<String, Track>()
+            val present = ArrayList<Track>()
+            val notFound = ArrayList<Track>()
+            val unsearched = ArrayList<Track>()
+            for (a in outcomes) {
+                val t = a.found
+                when {
+                    a.failed != null -> { unsearched += a.source; notAdded += a.source }
+                    t == null -> {
+                        notFound += a.source
+                        notFoundAgain += a.source
+                        SyncState.item(job.id, SyncState.LiveItem(a.source.live(), null, SyncState.Outcome.NOT_FOUND, track = a.source))
+                    }
+                    else -> {
+                        foundAgain[FileStore.cacheKey(src.id, a.source.id, side(dst.id, job))] = t.id
+                        sources.putIfAbsent(t.id, a.source)
+                        if (a.score != null && a.score < job.policy.reviewThreshold) unsureAgain += MatchReview(a.source, t, a.score)
+                        // Listed already (or added by this run in another block): there, not added again.
+                        if (t.id in there) {
+                            present += t
+                            SyncState.item(job.id, SyncState.LiveItem(a.source.live(), t.live(), SyncState.Outcome.CACHED, track = a.source))
+                        } else instead[a.lostId] = t
+                    }
+                }
+            }
+            env.log("engine", "${job.name}: ${dst.displayName} no longer has ${lost.size} of the ${missing.size} ${tracksWord(missing.size)} it did not take " +
+                "(ids from before a scan of its library), searched again: ${instead.size} found under a new id${few(instead.values.map { it.toString() })}" +
+                (if (present.isEmpty()) "" else ", ${present.size} there already${few(present.map { it.toString() })}") +
+                (if (notFound.isEmpty()) "" else ", ${notFound.size} not found${few(notFound.map { it.toString() })}") +
+                (if (unsearched.isEmpty()) "" else ", ${unsearched.size} not searched (${outcomes.first { it.failed != null }.failed?.take(120)}), left for the next run${few(unsearched.map { it.toString() })}") +
+                if (orphans.isEmpty()) "" else ", ${orphans.size} left for the next run${few(orphans.map { it.toString() })}")
+            return missing.mapNotNull { t -> if (t.id in lost) instead[t.id] else t }.distinctBy { it.id }
         }
         if (toAdd.isNotEmpty()) {
             onProgress(Progress(Progress.Step.ADDING, 0, toAdd.size))
@@ -2336,8 +2424,7 @@ class SyncEngine(
                         there.forEach { SyncState.item(job.id, SyncState.LiveItem(it.live(), it.live(), SyncState.Outcome.CACHED)) }
                         refused.forEach { t ->
                             val why = e.refused[t.id].orEmpty()
-                            failed += "$t ($why)"
-                            refusedTracks += t
+                            rejected[t] = why
                             SyncState.item(job.id, SyncState.LiveItem(t.live(), why.take(80), SyncState.Outcome.ADD_FAILED))
                         }
                         env.log("engine", "${job.name}: ${dst.displayName} refused ${refused.size} of ${chunk.size} tracks and took the rest")
@@ -2384,8 +2471,10 @@ class SyncEngine(
                         // TIDAL by 20, a timeout or a 5xx after the write): the target is read first and only
                         // what it does not hold is tried. Not read: nothing is tried, the block waits for the
                         // next run, which reads the target anyway.
-                        val retry = try {
+                        var listedNow: List<Track> = emptyList()
+                        val missing = try {
                             val fresh = patient(onProgress, dst) { dst.tracks(env, targetId) }
+                            listedNow = fresh
                             val ids = fresh.mapTo(HashSet()) { it.id }
                             val index = Matcher.TrackIndex(fresh)
                             val (took, missing) = chunk.partition { it.id in ids || index.best(it) != null }
@@ -2403,6 +2492,13 @@ class SyncEngine(
                             if (NetError.isOffline(e2)) offline = true else notAdded += chunk
                             break
                         }
+                        // #95: a server whose ids change. An id of the block it no longer has (a match saved
+                        // before a scan of its library: Jellyfin answers 404 and the block fails with it) is
+                        // not a song it refused: it is searched again in this run, and what is found is tried
+                        // in its place. The rest go one by one as ever, no longer taken down with it. The
+                        // server's answer about the ids decides, never the 404 alone (a playlist deleted
+                        // meanwhile answers that too).
+                        val retry = if (dst.losesIds && missing.isNotEmpty()) againAtWrite(missing, listedNow) else missing
                         for ((i, t) in retry.withIndex()) {
                             if (addStopped != null || offline) break
                             if (limitedWhy != null) { notAdded += retry.subList(i, retry.size); break }
@@ -2428,8 +2524,7 @@ class SyncEngine(
                                     limitedWhy = (e2 as? com.xlollx.songport.model.AddsLimited)?.why ?: e2.message ?: e2.javaClass.simpleName
                                     break
                                 }
-                                failed += "$t (${e2.message})"
-                                refusedTracks += t
+                                rejected[t] = answer(e2)
                                 SyncState.item(job.id, SyncState.LiveItem(t.live(), e2.message?.take(80), SyncState.Outcome.ADD_FAILED))
                                 singleFails++
                                 if (singleFails >= SYSTEMIC_ADD_FAILURES && added == 0 && alreadyThere.isEmpty()) {
@@ -2454,19 +2549,34 @@ class SyncEngine(
         }
         // #95: what this run added and the target does not show is an id its server no longer has (a
         // saved match from before a rescan, taken by the server as an entry that leads nowhere).
-        var newMatches = plan.newMatches
+        // The ids found lost while adding are no match to save again (the plan's matches name them),
+        // the songs found in their place are.
+        var newMatches = plan.newMatches.filterValues { it !in lostAtWrite } + foundAgain
+        var lostSeen = lostAtWrite.size
         if (dst.losesIds && addedList.isNotEmpty() && !offline && !MusicProvider.isLibrary(targetId)) {
-            val checked = checkAdded(job, src, dst, targetId, addedList, plan.addSources, notes, onProgress)
+            val checked = checkAdded(job, src, dst, targetId, addedList, sources, onProgress)
             if (checked != null) {
-                val (lost, refound) = checked
+                val (lost, refound, present) = checked
                 addedList.removeAll { it.id in lost }
                 addedList += refound.values
                 added += refound.size - lost.size
+                lostSeen += lost.size
                 val lostKeys = newMatches.filterValues { it in lost }.keys
-                newMatches = newMatches - lostKeys + refound.map { (s, t) -> FileStore.cacheKey(src.id, s.id, side(dst.id, job)) to t.id }
-                val foundFor = refound.keys.mapTo(HashSet()) { it.id }
-                unmatched += plan.addSources.filterKeys { it in lost }.values.filter { it.id !in foundFor }.distinctBy { it.id }
+                newMatches = newMatches - lostKeys + (refound + present).map { (s, t) -> FileStore.cacheKey(src.id, s.id, side(dst.id, job)) to t.id }
+                val foundFor = (refound.keys + present.keys).mapTo(HashSet()) { it.id }
+                unmatched += sources.filterKeys { it in lost }.values.filter { it.id !in foundFor }.distinctBy { it.id }
             }
+        }
+        if (lostSeen > 0) notes += str("note_lost_matches", dst.displayName, lostSeen)
+        // Not found again in place of an id lost while adding: not found, like any other (#95).
+        unmatched += notFoundAgain.filter { s -> unmatched.none { it.id == s.id } }
+        // What the service refused, with its answer: one line per answer, each song named, and a note.
+        val refused = rejected.entries.map { (t, why) -> (sources[t.id] ?: t) to why.ifBlank { "no reason given" } }.distinctBy { it.first.id }
+        if (refused.isNotEmpty()) {
+            for ((why, songs) in refused.groupBy({ it.second }, { it.first })) {
+                env.log("engine", "${job.name}: ${dst.displayName} rejected ${songs.size} ${tracksWord(songs.size)} when added (\"$why\"): ${named(songs)}")
+            }
+            notes += str("note_rejected_adds", refused.size, dst.displayName, refused.take(3).joinToString("; ") { (s, why) -> "$s: $why" } + if (refused.size > 3) "; …" else "")
         }
         if (limitedWhy != null) {
             env.log("engine", "${job.name}: adding stopped, ${dst.displayName} limited the requests: ${limitedWhy?.take(300)}; " +
@@ -2554,7 +2664,10 @@ class SyncEngine(
         val provisional = store.report(reportId)?.takeIf { it.partial }
         if (provisional != null) {
             val stillOpen = provisional.unmatchedTracks.map { it.id }.toHashSet()
-            unmatched.retainAll { it.id in stillOpen }
+            // Only what the provisional report listed can have been fixed from it: a song found missing
+            // while adding (#95) came after it, and stays.
+            val listedThen = plan.unmatched.mapTo(HashSet()) { it.id }
+            unmatched.retainAll { it.id in stillOpen || it.id !in listedThen }
         }
         // The source's star ratings, on the tracks now on the target: never a reason to fail the run.
         val writer = RatingWriter.of(dst)
@@ -2569,15 +2682,20 @@ class SyncEngine(
         if (!offline && (plan.rebuild || job.keepOrder && !job.archive) && com.xlollx.songport.Features.reorderOn(dst) && !MusicProvider.isLibrary(targetId) && plan.sourceOrder.isNotEmpty()) {
             alignOrder(src, dst, targetId, plan.sourceOrder, notes, onProgress)
         }
-        val reviews = provisional?.reviewTracks ?: plan.uncertain
+        // Found unsure in place of an id lost while adding (#95): asked about in the review like the plan's.
+        val reviews = (provisional?.reviewTracks ?: plan.uncertain).let { base ->
+            base + unsureAgain.filter { u -> base.none { it.source.id == u.source.id } }
+        }
         return SyncReport(
             id = reportId, jobId = job.id, jobName = job.name, startedEpoch = started,
             durationMs = System.currentTimeMillis() - started,
             sourceCount = plan.sourceCount, targetCount = plan.targetCount, targetId = plan.targetPlaylistId, added = added, removed = removed,
-            // Songs the service refused one by one stay listed here, as they always were; those it
-            // limited, or never asked once adding stopped, have their own list (notAdded).
-            unmatched = unmatched.map { it.toString() } + failed,
-            unmatchedTracks = (unmatched + refusedTracks).distinctBy { it.id },
+            // Not found only: a song the service refused when added was found (rejected, with its
+            // answer); one it limited, or never asked once adding stopped, is not added (notAdded).
+            unmatched = unmatched.map { it.toString() },
+            // The refused too, as their source tracks: to fix in the review (another version) like the not found.
+            unmatchedTracks = (unmatched + refused.map { it.first }).distinctBy { it.id },
+            rejected = refused.associate { (s, why) -> s.id to why },
             ignored = plan.ignored,
             reviewTracks = reviews,
             reviewAsked = reviews.map { it.source.id }.filter { it in plan.reviewAsked },
@@ -2616,17 +2734,21 @@ class SyncEngine(
         }
     }
 
+    /** What [checkAdded] found: the ids lost, and by source track the songs written in their place and those the target already lists. */
+    private data class Checked(val lost: Set<String>, val refound: Map<Track, Track>, val present: Map<Track, Track>)
+
     /**
      * The target read again after adding (#95): an added id it does not list is a song its server no
-     * longer has. Each such id is forgotten and its source track searched once more; what is found is
-     * written with the target's listing in one go (the entries that lead nowhere go), where the
-     * server can, else added. Null when every addition is listed; otherwise the lost ids and the
-     * tracks found again, by source track. Never a reason to fail the run.
+     * longer has. Each such id is forgotten and its source track searched once more (one the user
+     * chose in the review by that song's own names, see [chosenAgain]); what is found is written
+     * with the target's listing in one go (the entries that lead nowhere go), where the server can,
+     * else added; one the target lists already is there. Null when every addition is listed.
+     * Never a reason to fail the run.
      */
     private suspend fun checkAdded(
         job: SyncJob, src: MusicProvider, dst: MusicProvider, targetId: String, added: List<Track>, sources: Map<String, Track>,
-        notes: MutableList<String>, onProgress: (Progress) -> Unit,
-    ): Pair<Set<String>, Map<Track, Track>>? {
+        onProgress: (Progress) -> Unit,
+    ): Checked? {
         try {
             onProgress(Progress(Progress.Step.FETCH_TARGET))
             val listed = patient(onProgress, dst) { dst.tracks(env, targetId) }
@@ -2634,30 +2756,133 @@ class SyncEngine(
             val unlisted = added.map { it.id }.filterTo(LinkedHashSet()) { it !in ids }
             if (unlisted.isEmpty()) return null
             // Each searched once more: found again under the same id, the song is there (a listing behind
-            // the write), not lost; under another id, that one replaces it.
+            // the write), not lost; under another id, that one replaces it. The user's choices are read
+            // before the lost matches are forgotten (their choices with them), to follow their songs.
+            val choices = unlisted.mapNotNull { id -> sources[id]?.let { s -> choiceFor(job, src, dst, s)?.let { s.id to it } } }.toMap()
             val lost = LinkedHashSet<String>()
             val refound = LinkedHashMap<Track, Track>()
+            val present = LinkedHashMap<Track, Track>()
+            val unsearched = LinkedHashMap<Track, String>()
             for (id in unlisted) {
                 val s = sources[id]
-                val found = if (s == null) null else runCatching { searchScored(dst, targetId, s, job.policy)?.track }
-                    .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()
+                val choice = s?.let { choices[it.id] }
+                val found = if (s == null) null else try {
+                    if (choice?.chosen != null) chosenAgain(dst, targetId, s, choice, listed, emptySet(), job.policy)
+                    else searchScored(dst, targetId, s, job.policy)?.track
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { unsearched[s] = id; null }
                 if (found?.id == id) continue
                 lost += id
-                if (s != null && found != null && found.id !in unlisted && found.id !in ids) refound[s] = found
+                if (s != null && found != null && found.id !in unlisted) { if (found.id in ids) present[s] = found else refound[s] = found }
             }
             if (lost.isEmpty()) return null
             env.log("engine", "${job.name}: ${dst.displayName} does not show ${lost.size} of the ${added.size} tracks just added: ids it no longer has (its library was rescanned); searched again")
             store.forgetMatchesTo(dst.id, lost)
+            for ((s, t) in refound + present) choices[s.id]?.let { keepChoice(job, src, dst, s, it, t) }
+            for ((s, id) in unsearched) choices[s.id]?.let { keepChoice(job, src, dst, s, it, null, id) }
             val wrote = refound.isNotEmpty() && (dst.replaceTracks(env, targetId, listed + refound.values) ||
                 run { dst.addTracks(env, targetId, refound.values.toList()); true })
             if (wrote) keepEntries(dst, targetId, listed + refound.values)
-            notes += str("note_lost_matches", dst.displayName, lost.size)
-            env.log("engine", "${job.name}: ${refound.size} of the ${lost.size} found again on ${dst.displayName}" + if (wrote) ", the target written anew" else "")
-            return lost to refound
+            env.log("engine", "${job.name}: ${refound.size} of the ${lost.size} found again on ${dst.displayName}" + (if (wrote) ", the target written anew" else "") +
+                if (present.isEmpty()) "" else ", ${present.size} already there under a new id${few(present.values.map { it.toString() })}")
+            return Checked(lost, refound, present)
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
             env.log("engine", "${job.name}: additions not checked on ${dst.displayName}: ${e.message?.take(160)}")
             return null
         }
+    }
+
+    /** The user's own choice in the review for [s] on [job]'s target (a song chosen, or a match kept); null when none, or "Ignore". */
+    private fun choiceFor(job: SyncJob, src: MusicProvider, dst: MusicProvider, s: Track): ReviewDecision? =
+        store.data.reviewDecisions[FileStore.cacheKey(src.id, s.id, side(dst.id, job))]?.takeIf { it.kind != DecisionKind.IGNORE }
+
+    /**
+     * #95: the song the user chose in the review for [s] ([choice]), after its id was lost (the
+     * server scanned its library anew and gave it another): in [listed] (the target as read) first,
+     * else by a search for that song's own names. Only that very song (the same artist, title and
+     * version), the closest to [s] where the library holds it more than once, never one of [gone]. A
+     * search by the source's names may well miss it: that is why it was chosen by hand ("s!r!").
+     * Null when the choice names no song, or the server holds none so. A search that fails throws.
+     */
+    private suspend fun chosenAgain(
+        dst: MusicProvider, targetId: String?, s: Track, choice: ReviewDecision, listed: Collection<Track>, gone: Set<String>, policy: MatchPolicy,
+    ): Track? {
+        val named = choice.chosen?.takeIf { it.title.isNotBlank() } ?: return null
+        val wanted = named.track("").copy(kind = s.kind)
+        val key = Wanted.titleKey(wanted)
+        fun pick(found: Collection<Track>) = found
+            .filter { it.id !in gone && it.kind == s.kind && Wanted.titleKey(Track(it.id, it.title, listOf(it.artistLine))) == key }
+            .maxByOrNull { Matcher.score(s, it, policy) }
+        return pick(listed) ?: pick(dst.searchFor(env, wanted, targetId))
+    }
+
+    /**
+     * The user's [choice] for [s] follows its song to [now], the id the server gives it after a scan
+     * of its library: the saved match and the choice, both still the user's (when it was made too).
+     * [now] null: the song could not be searched again ([lostId] stays, with the choice, for the next
+     * run to try again: forgotten, the choice would be lost, and the track searched by its own names).
+     */
+    private fun keepChoice(job: SyncJob, src: MusicProvider, dst: MusicProvider, s: Track, choice: ReviewDecision, now: Track?, lostId: String? = null) {
+        val key = FileStore.cacheKey(src.id, s.id, side(dst.id, job))
+        val id = now?.id ?: lostId ?: return
+        store.putMatches(mapOf(key to id))
+        store.recordDecisions(mapOf(key to if (now == null) choice else choice.copy(track = now.id, chosen = Named.of(now) ?: choice.chosen)))
+    }
+
+    /**
+     * #95, before the search: the user's [choices] in the review (each source track with its choice
+     * and the id lost) for saved matches the server no longer has follow their songs, each to the one
+     * the target lists or the server holds by that song's own names ([chosenAgain]): the saved match
+     * and the choice point there, so the run finds it on the target or adds it. One the server holds
+     * no more goes, its track searched by its own names; one not searched (an error) stays as it was.
+     */
+    private suspend fun carryChoices(
+        job: SyncJob, src: MusicProvider, dst: MusicProvider, targetId: String?, choices: List<Triple<Track, ReviewDecision, String>>,
+        listed: Collection<Track>, gone: Set<String>, policy: MatchPolicy,
+    ) {
+        if (choices.isEmpty()) return
+        val found = ArrayList<Track>()
+        for ((s, choice, lostId) in choices) {
+            try {
+                val now = chosenAgain(dst, targetId, s, choice, listed, gone, policy) ?: continue
+                keepChoice(job, src, dst, s, choice, now)
+                found += now
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                keepChoice(job, src, dst, s, choice, null, lostId)
+            }
+        }
+        env.log("engine", "${job.name}: ${found.size} of the ${choices.size} songs chosen in the review among them found again on ${dst.displayName} under a new id${few(found.map { it.toString() })}")
+    }
+
+    /** A source track whose match on the target is an id its server no longer has, searched again at write time ([searchLostAgain]). */
+    private class Again(val lostId: String, val source: Track, val found: Track?, val score: Double?, val failed: String?)
+
+    /**
+     * #95, at write time: [lost], ids the target's server refused and no longer has, each with its
+     * source track. Each track is searched again: one the user settled in the review only as the song
+     * they chose ([chosenAgain]; their choice follows it), any other as a search finds it. The lost
+     * matches are forgotten. [listed]: the target as read now. Answers each one's outcome, in order
+     * ([Again.score] null: the user's own song; [Again.failed]: the search's error).
+     */
+    private suspend fun searchLostAgain(
+        job: SyncJob, src: MusicProvider, dst: MusicProvider, targetId: String, lost: Map<String, Track>, listed: Collection<Track>,
+    ): List<Again> {
+        val choices = lost.values.mapNotNull { s -> choiceFor(job, src, dst, s)?.let { s.id to it } }.toMap()
+        val out = lost.map { (id, s) ->
+            val choice = choices[s.id]
+            try {
+                if (choice?.chosen != null) Again(id, s, chosenAgain(dst, targetId, s, choice, listed, lost.keys, job.policy), null, null)
+                else searchScored(dst, targetId, s, job.policy, exclude = lost.keys).let { Again(id, s, it?.track, it?.score, null) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Again(id, s, null, null, describe(e))
+            }
+        }
+        store.forgetMatchesTo(dst.id, lost.keys)
+        for (a in out) choices[a.source.id]?.let { keepChoice(job, src, dst, a.source, it, a.found, a.lostId.takeIf { a.failed != null }) }
+        return out
     }
 
     /**

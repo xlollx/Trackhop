@@ -1613,9 +1613,12 @@ ${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${cove
             body.append("""<div class="card"><div class="row"><b>${Html.date(rep.startedEpoch)}</b><span class="muted">${rep.durationMs / 1000} s · source ${rep.sourceCount} · destination ${rep.targetCount}</span></div>""")
             body.append(if (rep.error != null) """<p class="${if (rep.netError != null) "net" else "err"}">${h(rep.error)}</p>""" else """<p class="ok">+${rep.added} added · −${rep.removed} removed${if (rep.ratingsSet > 0) " · ★ ${rep.ratingsSet} ${if (rep.ratingsSet == 1) "rating" else "ratings"} set" else ""}</p>""")
             rep.notes.forEach { body.append("""<p class="muted">${h(it)}</p>""") }
+            // Found and refused by the target's service when added (#95): said apart from the not found.
+            val refused = rep.unmatchedTracks.filter { it.id in rep.rejected }
             if (rep.hasReview()) {
                 val what = listOfNotNull(
-                    rep.unmatchedTracks.size.takeIf { it > 0 }?.let { "$it not found" },
+                    (rep.unmatchedTracks.size - refused.size).takeIf { it > 0 }?.let { "$it not found" },
+                    refused.size.takeIf { it > 0 }?.let { "$it rejected" },
                     rep.reviewTracks.size.takeIf { it > 0 }?.let { "$it to check" },
                     rep.removedTracks.size.takeIf { it > 0 }?.let { "$it removed" },
                 ).joinToString(", ")
@@ -1625,9 +1628,14 @@ ${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${cove
                 body.append("""<details><summary>${rep.unmatched.size} not found</summary>""")
                 if (com.xlollx.songport.sync.Wanted.isServer(job.target.provider)) body.append("""<p><a href="/tools/wanted?sync=${q(job.id)}">Open them in Missing on my server</a></p>""")
                 body.append("<ul>")
-                rep.unmatchedTracks.forEach { t -> body.append("<li>${h(t.artistLine)} — ${h(t.title)}</li>") }
-                // After the tracks not found, the ones the destination refused (with its error).
+                rep.unmatchedTracks.forEach { t -> if (t.id !in rep.rejected) body.append("<li>${h(t.artistLine)} — ${h(t.title)}</li>") }
+                // A run of before listed the ones the destination refused here too, after the tracks (with its error).
                 rep.unmatched.drop(rep.unmatchedTracks.size).forEach { body.append("<li>${h(it)}</li>") }
+                body.append("</ul></details>")
+            }
+            if (refused.isNotEmpty()) {
+                body.append("""<details><summary>${refused.size} rejected by ${h(label(job.target.provider))}</summary><p class="muted">Found, and refused when added: pick another version in the review, or ignore them.</p><ul>""")
+                refused.forEach { t -> body.append("""<li>${h(t.artistLine)} — ${h(t.title)}: <span class="muted">${h(rep.rejected[t.id].orEmpty())}</span></li>""") }
                 body.append("</ul></details>")
             }
             body.append("</div>")

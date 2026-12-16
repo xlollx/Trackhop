@@ -102,6 +102,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             env.log(
                 "sync",
                 "end ${job.name}: +${report.added} -${report.removed} nf=${report.unmatched.size} src=${report.sourceCount} dst=${report.targetCount}" +
+                    (if (report.rejected.isNotEmpty()) " rejected=${report.rejected.size}" else "") +
                     (report.error?.let { " ERR $it" } ?: ""),
             )
             Api.countRun(env, job.id, report)
