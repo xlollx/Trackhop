@@ -87,8 +87,10 @@ internal fun reducedMotion(): Boolean {
  * of it, so a long press stops them all at once ([paused]) and they start over when the card comes
  * back. With [motion] off it stands at [END]: every card shows its last frame, and nothing spins.
  */
-internal class CardClock(val ms: State<Long>, val motion: Boolean) {
-    val now: Long get() = ms.value
+internal class CardClock(val ms: State<Long>, val motion: Boolean, private val ended: State<Boolean>? = null) {
+    /** Held at [END] for a moment (the card being shared): every animation shows its last frame. */
+    val forced: Boolean get() = ended?.value == true
+    val now: Long get() = if (forced) END else ms.value
 
     /** 0 → 1 between [start] and [start] + [duration] ms. */
     fun progress(start: Long, duration: Long): Float = ((now - start).toFloat() / duration).coerceIn(0f, 1f)
@@ -102,7 +104,7 @@ internal class CardClock(val ms: State<Long>, val motion: Boolean) {
 }
 
 @Composable
-internal fun rememberCardClock(active: Boolean, paused: Boolean, motion: Boolean): CardClock {
+internal fun rememberCardClock(active: Boolean, paused: Boolean, motion: Boolean, ended: State<Boolean>? = null): CardClock {
     val ms = remember { mutableLongStateOf(if (motion) 0L else CardClock.END) }
     LaunchedEffect(active, paused, motion) {
         if (!motion) { ms.longValue = CardClock.END; return@LaunchedEffect }
@@ -115,7 +117,7 @@ internal fun rememberCardClock(active: Boolean, paused: Boolean, motion: Boolean
             last = f
         }
     }
-    return remember(motion) { CardClock(ms, motion) }
+    return remember(motion, ended) { CardClock(ms, motion, ended) }
 }
 
 internal val LocalCardClock = staticCompositionLocalOf<CardClock?> { null }

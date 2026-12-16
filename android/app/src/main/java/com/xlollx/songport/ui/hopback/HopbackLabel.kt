@@ -112,8 +112,15 @@ internal object HopbackLabel {
     }
 
     /** The app's icon, [side] wide, rounded, at ([x], [y]). */
+    private var icon: android.graphics.drawable.Drawable? = null
+
+    /** The app's icon, read once (the label on screen is drawn every frame while its record turns). */
+    private fun icon(ctx: Context): android.graphics.drawable.Drawable? = synchronized(faces) {
+        icon ?: runCatching { ctx.applicationContext.packageManager.getApplicationIcon(ctx.applicationInfo) }.getOrNull()?.also { icon = it }
+    }
+
     private fun appIcon(ctx: Context, c: Canvas, x: Float, y: Float, side: Float) {
-        val d = runCatching { ctx.packageManager.getApplicationIcon(ctx.applicationInfo) }.getOrNull() ?: return
+        val d = icon(ctx) ?: return
         c.save()
         val r = RectF(x, y, x + side, y + side)
         c.clipPath(Path().apply { addRoundRect(r, side * 0.27f, side * 0.27f, Path.Direction.CW) })

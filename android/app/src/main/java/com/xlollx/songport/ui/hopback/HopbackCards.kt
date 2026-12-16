@@ -600,7 +600,8 @@ private fun Odometer(text: String, clock: CardClock, start: Long, big: Boolean, 
         var told = 0
         while (told < ends.size) {
             val now = clock.now
-            while (told < ends.size && now >= ends[told]) { onSettle(); told++ }
+            // Held at its end to be shared: the wheels stop without a tick each.
+            while (told < ends.size && now >= ends[told]) { if (!clock.forced) onSettle(); told++ }
             kotlinx.coroutines.delay(16)
         }
     }

@@ -126,6 +126,8 @@ internal fun HopbackStory(w: Wrapped.Saved, onClose: () -> Unit) {
     val motion = !reducedMotion()
     val layers = remember { HashMap<Int, GraphicsLayer>() }
     var sharing by remember { mutableStateOf(false) }
+    // The card being shared, held at its last frame while its picture is taken.
+    val ended = remember { mutableStateOf(-1) }
     fun go(to: Int) {
         if (to in cards.indices) scope.launch { if (motion) pager.animateScrollToPage(to) else pager.scrollToPage(to) }
         else if (to >= cards.size) onClose()
@@ -138,9 +140,15 @@ internal fun HopbackStory(w: Wrapped.Saved, onClose: () -> Unit) {
             try {
                 val bmp = if (cards[page] == Card.LABEL) withContext(Dispatchers.Default) {
                     if (square) HopbackLabel.square(ctx, label) else HopbackLabel.story(ctx, label)
-                } else layers[page]?.let { picture(it) }
+                } else layers[page]?.let { layer ->
+                    // Its last frame, not one in the middle of a roll or a flip: drawn again before it is taken.
+                    ended.value = page
+                    androidx.compose.runtime.withFrameNanos { }
+                    androidx.compose.runtime.withFrameNanos { }
+                    picture(layer)
+                }
                 if (bmp != null) Cards.share(ctx, bmp, "trackhop-hopback-" + cards[page].name.lowercase() + if (square) "-square" else "")
-            } finally { sharing = false }
+            } finally { sharing = false; ended.value = -1 }
         }
     }
 
@@ -153,7 +161,8 @@ internal fun HopbackStory(w: Wrapped.Saved, onClose: () -> Unit) {
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 Box(Modifier.size(cardW, cardH).clip(RoundedCornerShape(28.dp * k))) {
                     HorizontalPager(pager, Modifier.fillMaxSize(), key = { cards[it] }) { page ->
-                        val clock = rememberCardClock(active = pager.settledPage == page, paused = paused, motion = motion)
+                        val atEnd = remember(page) { androidx.compose.runtime.derivedStateOf { ended.value == page } }
+                        val clock = rememberCardClock(active = pager.settledPage == page, paused = paused, motion = motion, ended = atEnd)
                         val layer = rememberGraphicsLayer()
                         layers[page] = layer
                         Box(
