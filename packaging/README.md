@@ -488,9 +488,12 @@ instance; billed to the user's account, like Azure.
 - copies `umbrel/` to `xlollx/umbrel-apps` and pushes it to its main (the store users add). This needs
   the secret **`CHANNELS_TOKEN`**: a fine-grained personal access token of `xlollx`, *Only select
   repositories* `xlollx/umbrel-apps`, permission *Contents: Read and write*, nothing else. Without it
-  that step says so and stops;
+  that step says so and stops. It never takes the store back to an older version, and stops if the
+  image these files name is not on ghcr.io;
 - opens (or updates) one issue, *Self-hosted channels: Trackhop <version> to submit*, with the diff
   of each pull request to make by hand: CapRover, Dokploy and, until its pull request is merged,
-  Pi-Apps. It never pushes to, forks or opens pull requests on those repositories.
+  Pi-Apps. It never pushes to, forks or opens pull requests on those repositories. It touches only
+  the issue it opened itself, leaves the issue of a newer version alone when an older one is sent
+  again, and changes nothing when an upstream file cannot be read.
 
 Unraid (`unraid/`), Railway, Render and Azure use `latest`: nothing to do on a release.

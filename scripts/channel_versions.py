@@ -11,7 +11,8 @@ This rewrites those places, and only those, to the version given.
 PATH is a folder or a file (default: packaging/umbrel, packaging/dokploy, packaging/caprover,
 packaging/pi-apps); a clone of xlollx/umbrel-apps or an upstream file works the same. A version
 newer than X.Y.Z is left as it is (never a step back). --check writes nothing and exits 1 when a
-file is behind. Run by the Channels workflow (.github/workflows/channels.yml) after each release.
+file is behind. A file whose version place is not found (its format changed) is an error, exit 2:
+nothing can be said of it. Run by the Channels workflow (.github/workflows/channels.yml) after each release.
 
 Unraid, Railway, Render and Azure use the image's `latest`: nothing to move. The AUR, Chocolatey and
 winget files are rewritten by stores.yml at release time.
@@ -70,12 +71,15 @@ def main():
     if not args or not re.fullmatch(V, args[0]):
         sys.exit(__doc__)
     v, paths = args[0], args[1:] or [str(ROOT / d) for d in DEFAULT]
-    behind = []
+    behind, unknown = [], []
     for f in files(paths):
         rules = RULES.get(f.name)
         if not rules:
             continue
         old = f.read_text(encoding="utf-8")
+        if any(not rule.search(old) for rule, _ in rules):
+            unknown.append(f)
+            continue
         new = bump(old, rules, v)
         if new != old:
             behind.append(f)
@@ -83,6 +87,10 @@ def main():
                 f.write_text(new, encoding="utf-8")
     for f in behind:
         print(f"{f}: {'behind ' if check else 'moved to '}{v}")
+    for f in unknown:
+        print(f"{f}: no version found where it should be (has the file's format changed?)", file=sys.stderr)
+    if unknown:
+        sys.exit(2)
     if not behind:
         print(f"Every channel file is on {v} or newer.")
     sys.exit(1 if check and behind else 0)

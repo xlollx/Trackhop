@@ -92,14 +92,28 @@ jobs:
         # the two never drift apart.
         if: env.CHANNELS_TOKEN != ''
         run: |
+          app=trackhop-server/umbrel-app.yml
+          ours=$(sed -nE 's/^version: "([0-9.]+)"/\1/p' "packaging/umbrel/$app")
+          # The image these files name (main may already be on a later release than $VERSION).
+          tag=$(sed -nE 's#^ *image: *ghcr\.io/xlollx/trackhop:([0-9.]+).*#\1#p' packaging/umbrel/trackhop-server/docker-compose.yml)
+          token=$(curl -fsS "https://ghcr.io/token?scope=repository:xlollx/trackhop:pull" | jq -r .token)
+          curl -fsS -o /dev/null -H "Authorization: Bearer $token" \
+              -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' \
+              "https://ghcr.io/v2/xlollx/trackhop/manifests/$tag" \
+            || { echo "::error::packaging/umbrel names ghcr.io/xlollx/trackhop:$tag, which is not there: the store is left as it is."; exit 1; }
           git clone -q "https://x-access-token:${CHANNELS_TOKEN}@github.com/xlollx/umbrel-apps.git" umbrel-apps
+          # Never a step back: a newer version already in the store stays.
+          store=$(sed -nE 's/^version: "([0-9.]+)"/\1/p' "umbrel-apps/$app" 2>/dev/null || true)
+          if [ -n "$store" ] && [ "$store" != "$ours" ] && [ "$(printf '%s\n' "$store" "$ours" | sort -V | tail -1)" = "$store" ]; then
+            echo "::notice::The Umbrel store is on $store, newer than $ours here: left as it is."; exit 0
+          fi
           cp -a packaging/umbrel/. umbrel-apps/
           cd umbrel-apps
           git add -A
-          if git diff --cached --quiet; then echo "The Umbrel store is on $VERSION already."; exit 0; fi
-          git -c user.name=xlollx -c user.email=72248161+xlollx@users.noreply.github.com commit -q -m "Trackhop $VERSION"
+          if git diff --cached --quiet; then echo "The Umbrel store is on $ours already."; exit 0; fi
+          git -c user.name=xlollx -c user.email=72248161+xlollx@users.noreply.github.com commit -q -m "Trackhop $ours"
           git push -q origin HEAD:main
-          echo "::notice::Umbrel store moved to $VERSION."
+          echo "::notice::Umbrel store moved to $ours."
 
   third-party:
     # The pull requests to make by hand: upstream's current file, moved to the version by the same
@@ -119,15 +133,18 @@ jobs:
         run: |
           raw=https://raw.githubusercontent.com
           : > body.md
-          # $1 title, $2 repository and branch, $3 how to submit, then the files' paths in it
+          # $1 title, $2 repository and branch, $3 how to submit, then the files' paths in it.
+          # A file that cannot be read, or whose version is not found, stops here: the issue is left
+          # as it is rather than saying a channel is current when that is not known.
           section() {
             local title=$1 src=$2 how=$3; shift 3
             local patch=
             for path in "$@"; do
               mkdir -p "old/$(dirname "$path")" "new/$(dirname "$path")"
-              curl -fsSL "$raw/$src/$path" -o "old/$path" || { echo "::warning::$src/$path not found"; return; }
+              curl -fsSL "$raw/$src/$path" -o "old/$path" || { echo "::error::$src/$path could not be read: the issue is left as it is."; exit 1; }
               cp "old/$path" "new/$path"
-              python3 scripts/channel_versions.py "$VERSION" "new/$path" > /dev/null
+              python3 scripts/channel_versions.py "$VERSION" "new/$path" > /dev/null \
+                || { echo "::error::$src/$path: no version found, the issue is left as it is."; exit 1; }
               patch+=$(diff -u --label "a/$path" --label "b/$path" "old/$path" "new/$path")$'\n' || true
             done
             rm -rf old new
@@ -153,8 +170,15 @@ jobs:
         run: |
           prefix="Self-hosted channels:"
           title="$prefix Trackhop $VERSION to submit"
-          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$prefix\" in:title" --json number,title \
-            --jq "map(select(.title | startswith(\"$prefix\"))) | first | .number // empty")
+          # Only this workflow's own issue (opened by github-actions[bot]), never someone else's.
+          issue=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
+            --jq "[.[] | select(.pull_request == null) | select(.title | startswith(\"$prefix\"))] | first // empty | \"\\(.number) \\(.title)\"")
+          open=${issue%% *}
+          target=$(grep -oE 'Trackhop [0-9]+\.[0-9]+\.[0-9]+' <<< "$issue" | cut -d' ' -f2 || true)
+          # A run for an older release (sent again by hand) leaves the issue of a newer one as it is.
+          if [ -n "$target" ] && [ "$target" != "$VERSION" ] && [ "$(printf '%s\n' "$target" "$VERSION" | sort -V | tail -1)" = "$target" ]; then
+            echo "::notice::Issue #$open is for $target, newer than $VERSION: left as it is."; exit 0
+          fi
           if [ ! -s body.md ]; then
             echo "Every third-party channel is on $VERSION."
             [ -z "$open" ] || gh issue close "$open" --repo "$GITHUB_REPOSITORY" --comment "All on $VERSION."
