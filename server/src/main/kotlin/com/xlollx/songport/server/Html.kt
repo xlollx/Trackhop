@@ -81,7 +81,7 @@ object Html {
         "purple" to ("#8E4EC6" to "#B98AF0"), "pink" to ("#D6409F" to "#F57CC6"),
     )
 
-    /** The style attribute that gives a card a sync's colour, or "" for the default look. */
+    /** The style attribute that gives a card a sync's colour, or "" for a sync with none. */
     fun jobStyle(key: String?): String = (JOB_COLORS[key] ?: customColor(key)?.let { it to forDark(it) })
         ?.let { (light, dark) ->
             // --ja/--ji: the style's accent and text colour (Tones), light and dark; --job: the colour itself.
@@ -147,12 +147,12 @@ object Html {
         banner: String = "",
         /** The home page's two columns: a wider page on a wide screen. */
         wide: Boolean = false,
-        /** The style's attributes (Look.attrs), or "". */
-        look: String = "",
+        /** The style's attributes (Look.attrs); the default style's on a page drawn before anyone's look is known. */
+        look: String = Look.DEFAULT_ATTRS,
     ): String = """<!doctype html>
 <html lang="en"${if (theme == "light" || theme == "dark") " data-theme=\"$theme\"" else ""}$look><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#141218">
+<meta name="theme-color" content="#09090A">
 ${refreshSeconds?.let { """<noscript><meta http-equiv="refresh" content="$it"></noscript>""" } ?: ""}
 <title>${h(title)} · Trackhop</title>
 <link rel="stylesheet" href="/style.css">
@@ -213,7 +213,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-app
 a{color:var(--link)}
 .top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:12px 16px;color:#fff;
  background:linear-gradient(12deg,#000 0%,#1a0000 45%,#400000 80%,#2a10a0 100%),#000;position:relative;overflow:hidden}
-.top::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000,#660000);mix-blend-mode:screen;pointer-events:none}
 .top>*{position:relative;z-index:1}
 .brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:#fff;text-decoration:none}
 .tile{display:inline-flex;width:36px;height:36px;border-radius:22%;box-shadow:0 0 0 1px rgba(255,255,255,.28)}
@@ -230,13 +229,8 @@ h1{font-size:26px;margin:8px 0 16px;letter-spacing:-.01em}
 h2{font-size:18px;margin:24px 0 8px}
 h3{margin:0 0 4px;font-size:16px}
 .card{background:var(--surface);border-radius:var(--radius);padding:16px 18px;margin:0 0 12px}
-.card[style*="--job"]{background:color-mix(in srgb,var(--ja,var(--job)) 12%,var(--surface));box-shadow:inset 4px 0 0 var(--ja,var(--job))}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card[style*="--job"]{background:color-mix(in srgb,var(--jad,var(--job-dark)) 12%,var(--surface));box-shadow:inset 4px 0 0 var(--jad,var(--job-dark))}}
-:root[data-theme=dark] .card[style*="--job"]{background:color-mix(in srgb,var(--jad,var(--job-dark)) 12%,var(--surface));box-shadow:inset 4px 0 0 var(--jad,var(--job-dark))}
-html:not([data-style])[data-fill=off] .card[style*="--job"]{background:var(--surface)}
 .hero{border-radius:28px;padding:20px 22px;margin:0 0 16px;color:#fff;position:relative;overflow:hidden;
  background:linear-gradient(12deg,#000 0%,#2a0000 50%,#400000 66%,#421aff 70%,#59ffff 80%,#fff 100%)}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000,#990000);mix-blend-mode:screen;pointer-events:none}
 .hero>*{position:relative;z-index:1}
 .hero h2{margin:0 0 4px;font-size:22px}
 .hero .muted{color:rgba(255,255,255,.85)}

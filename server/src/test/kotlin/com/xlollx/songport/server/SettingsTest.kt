@@ -111,13 +111,16 @@ class SettingsTest {
             assertTrue(get("/settings").contains("docker pull ghcr.io/xlollx/trackhop:latest"))
 
             assertEquals(303, post("action=theme&theme=dark").statusCode())
-            assertTrue(get("/").contains("""<html lang="en" data-theme="dark">"""))
+            assertTrue(get("/").contains("""<html lang="en" data-theme="dark" data-style="vinyl" data-fill="off">"""))
             post("action=theme&theme=nonsense")
             assertTrue(get("/").contains("""data-theme="dark""""))
             post("action=theme&theme=system")
             assertFalse(get("/").contains("data-theme"))
 
-            // The style: Default wears nothing; the others a data-style on <html>, kept, with the options.
+            // The style: Vinyl, the default, until another is chosen; a data-style on <html>, kept, with the options.
+            assertTrue(get("/").contains("""<html lang="en" data-style="vinyl" data-fill="off">"""))
+            assertTrue(get("/settings").contains("""value="vinyl" checked> Vinyl (default)"""))
+            assertFalse(get("/settings").contains("""value="default""""))
             fun style(form: String) = post("action=style&$form")
             assertEquals(303, style("style=satin&texture=on").statusCode())
             assertTrue(get("/").contains("""<html lang="en" data-style="satin" data-fill="off">"""))
@@ -131,12 +134,12 @@ class SettingsTest {
                 assertTrue(s, css.contains("html[data-style=$s][data-style]{"))
                 assertTrue(s, css.contains("html[data-style=$s][data-style][data-theme=dark]{"))
             }
+            // The old default's key, from an older page or script: Vinyl.
             style("style=default&texture=on&fill=on")
-            assertFalse(get("/").contains("data-style"))
-            assertFalse(get("/").contains("data-fill"))
-            style("style=default&texture=on")
-            assertTrue(get("/").contains("""data-fill="off""""))
-            style("style=default&texture=on&fill=on")
+            assertTrue(get("/").contains("""<html lang="en" data-style="vinyl" data-fill="on">"""))
+            style("style=vinyl&texture=on")
+            assertTrue(get("/").contains("""data-style="vinyl" data-fill="off""""))
+            style("style=vinyl&texture=on&fill=on")
 
             // The home page's column: left by default, on the right, only some cards, or none.
             assertTrue(get("/").contains("""<div class="dash"><div class="dash-main">"""))
