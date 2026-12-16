@@ -4227,6 +4227,26 @@
         <item quantity="many">Искать среди %1$d сервисов</item>
         <item quantity="other">Искать среди %1$d сервиса</item>
     </plurals>
+    <string name="chooser_for_add">Подключите аккаунт для синхронизации</string>
+    <string name="chooser_for_source">Откуда синхронизация копирует</string>
+    <string name="chooser_for_target">Куда синхронизация копирует</string>
+    <string name="chooser_recent">Недавние</string>
+    <plurals name="chooser_accounts">
+        <item quantity="one">%d аккаунт</item>
+        <item quantity="few">%d аккаунта</item>
+        <item quantity="many">%d аккаунтов</item>
+        <item quantity="other">%d аккаунта</item>
+    </plurals>
+    <string name="chooser_add_new">Добавить новый</string>
+    <string name="chooser_all_az">Все, от А до Я</string>
+    <plurals name="chooser_connected_count">
+        <item quantity="one">%d подключён</item>
+        <item quantity="few">%d подключено</item>
+        <item quantity="many">%d подключено</item>
+        <item quantity="other">%d подключено</item>
+    </plurals>
+    <string name="chooser_not_connected">Ещё не подключены</string>
+    <string name="chooser_add_another">добавить ещё</string>
     <string name="format_soundiiz">JSON (Soundiiz)</string>
     <string name="playlisturl_label">Файл плейлиста (ссылка)</string>
     <string name="provider_note_playlisturl">Файл плейлиста, размещённый в интернете: вставьте ссылку на файл .xspf, .m3u, .m3u8, .jspf или .pls как источник синхронизации. Trackhop читает его заново при каждом запуске.</string>

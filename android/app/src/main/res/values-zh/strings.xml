@@ -3834,6 +3834,20 @@
     <plurals name="chooser_search">
         <item quantity="other">搜索 %1$d 个服务</item>
     </plurals>
+    <string name="chooser_for_add">连接一个要同步的账号</string>
+    <string name="chooser_for_source">同步从哪里复制</string>
+    <string name="chooser_for_target">同步复制到哪里</string>
+    <string name="chooser_recent">最近</string>
+    <plurals name="chooser_accounts">
+        <item quantity="other">%d 个账号</item>
+    </plurals>
+    <string name="chooser_add_new">添加新的</string>
+    <string name="chooser_all_az">全部，A 到 Z</string>
+    <plurals name="chooser_connected_count">
+        <item quantity="other">已连接 %d 个</item>
+    </plurals>
+    <string name="chooser_not_connected">尚未连接</string>
+    <string name="chooser_add_another">再添加一个</string>
     <string name="format_soundiiz">JSON（Soundiiz）</string>
     <string name="playlisturl_label">歌单文件（链接）</string>
     <string name="provider_note_playlisturl">放在网上的歌单文件：把 .xspf、.m3u、.m3u8、.jspf 或 .pls 文件的链接粘贴为同步的来源。Trackhop 每次运行都会重新读取。</string>

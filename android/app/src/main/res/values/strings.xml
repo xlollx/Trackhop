@@ -3987,6 +3987,22 @@
         <item quantity="one">Search %1$d service</item>
         <item quantity="other">Search %1$d services</item>
     </plurals>
+    <string name="chooser_for_add">Connect an account to sync with</string>
+    <string name="chooser_for_source">Where the sync copies from</string>
+    <string name="chooser_for_target">Where the sync copies to</string>
+    <string name="chooser_recent">Recent</string>
+    <plurals name="chooser_accounts">
+        <item quantity="one">%d account</item>
+        <item quantity="other">%d accounts</item>
+    </plurals>
+    <string name="chooser_add_new">Add a new one</string>
+    <string name="chooser_all_az">All, A to Z</string>
+    <plurals name="chooser_connected_count">
+        <item quantity="one">%d connected</item>
+        <item quantity="other">%d connected</item>
+    </plurals>
+    <string name="chooser_not_connected">Not connected yet</string>
+    <string name="chooser_add_another">add another</string>
     <string name="format_soundiiz">JSON (Soundiiz)</string>
     <string name="playlisturl_label">Playlist file (link)</string>
     <string name="provider_note_playlisturl">A playlist file kept online: paste the link to an .xspf, .m3u, .m3u8, .jspf or .pls file as the source of a sync. Trackhop reads it again at every run.</string>

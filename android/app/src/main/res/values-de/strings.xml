@@ -3965,6 +3965,22 @@
         <item quantity="one">%1$d Dienst durchsuchen</item>
         <item quantity="other">%1$d Dienste durchsuchen</item>
     </plurals>
+    <string name="chooser_for_add">Verbinde ein Konto zum Synchronisieren</string>
+    <string name="chooser_for_source">Woher die Synchronisierung kopiert</string>
+    <string name="chooser_for_target">Wohin die Synchronisierung kopiert</string>
+    <string name="chooser_recent">Zuletzt</string>
+    <plurals name="chooser_accounts">
+        <item quantity="one">%d Konto</item>
+        <item quantity="other">%d Konten</item>
+    </plurals>
+    <string name="chooser_add_new">Neu hinzufügen</string>
+    <string name="chooser_all_az">Alle, A bis Z</string>
+    <plurals name="chooser_connected_count">
+        <item quantity="one">%d verbunden</item>
+        <item quantity="other">%d verbunden</item>
+    </plurals>
+    <string name="chooser_not_connected">Noch nicht verbunden</string>
+    <string name="chooser_add_another">weiteres hinzufügen</string>
     <string name="format_soundiiz">JSON (Soundiiz)</string>
     <string name="playlisturl_label">Playlist-Datei (Link)</string>
     <string name="provider_note_playlisturl">Eine online abgelegte Playlist-Datei: füge den Link zu einer .xspf-, .m3u-, .m3u8-, .jspf- oder .pls-Datei als Quelle einer Synchronisierung ein. Trackhop liest sie bei jedem Lauf neu.</string>

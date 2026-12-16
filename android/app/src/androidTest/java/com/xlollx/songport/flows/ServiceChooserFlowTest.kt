@@ -17,9 +17,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * "Which service?" (2.2): the accounts connected on top, the category chips (an empty one is not
- * shown), search on other names, what is typed and the chip kept when the activity is remade, and
- * the same chooser opened from the sync editor.
+ * "Which service?" (2.2, two steps since 2.x): the accounts connected on a "Recent" strip, a card per kind
+ * of service (an empty one has none), search on other names from the first step, a search of its own in
+ * each kind, what is typed and the step kept when the activity is remade, and the same chooser opened
+ * from the sync editor.
  */
 @RunWith(AndroidJUnit4::class)
 class ServiceChooserFlowTest : EditorConnectFlowTest() {
@@ -35,22 +36,41 @@ class ServiceChooserFlowTest : EditorConnectFlowTest() {
     }
 
     @Test
-    fun yourAccountsComeFirstThenTheCategories() {
+    fun recentAccountsComeFirstThenTheKinds() {
         store.updateSettings { it.copy(connectorColors = mapOf("spotify" to "teal")) }
         openChooser()
-        waitText(s(R.string.chooser_your_accounts))
+        waitText(s(R.string.chooser_recent))
+        // Opened from Accounts: what the choice is for.
+        assertTrue(exists(s(R.string.chooser_for_add)))
         // Spotify, YouTube Music (two routes, one row), Deezer, Jellyfin, Radio, Shazam (2.2: connectors of their own), File.
         assertTrue("seven services in the search's hint", exists(plural(R.plurals.chooser_search, 7, 7)))
-        // The chips: All and the categories with something in them (Radio & charts: the radio and Shazam); Games waits for its first member.
-        listOf(R.string.chooser_all, R.string.services_group_streaming, R.string.services_group_servers, R.string.chooser_cat_radio, R.string.chooser_cat_files).forEach { assertTrue(s(it), exists(s(it))) }
+        // The cards: the kinds with something in them (Radio & charts: the radio and Shazam), and every service A to Z; Games waits for its first member.
+        listOf(R.string.services_group_streaming, R.string.services_group_servers, R.string.chooser_cat_radio, R.string.chooser_cat_files, R.string.chooser_all_az)
+            .forEach { waitListed(s(it)) }
         assertFalse(exists(s(R.string.chooser_cat_games)))
         assertFalse(exists(s(R.string.chooser_cat_podcasts)))
-        // A chip shows that category alone.
+        // A card shows that kind alone, whole.
         clickInDialog(s(R.string.services_group_servers))
         waitText("Jellyfin")
         assertFalse(exists("Deezer"))
-        clickInDialog(s(R.string.chooser_all))
-        waitText("Deezer")
+        // Back is the first step again; Streaming: Spotify, connected, first, the others under their own title.
+        back()
+        waitText(s(R.string.chooser_recent))
+        clickInDialog(s(R.string.services_group_streaming))
+        waitText(s(R.string.connected))
+        waitText(s(R.string.chooser_not_connected))
+        waitListed("Deezer")
+        assertFalse(exists("Jellyfin"))
+        back()
+        // All, A to Z: everything.
+        clickInDialog(s(R.string.chooser_all_az))
+        waitListed("Deezer")
+        waitListed("Jellyfin")
+        // Back from the first step closes the chooser.
+        back()
+        waitText(s(R.string.chooser_recent))
+        androidx.test.espresso.Espresso.pressBack()
+        waitGone(s(R.string.connector_pick_title))
     }
 
     @Test
@@ -60,26 +80,33 @@ class ServiceChooserFlowTest : EditorConnectFlowTest() {
         searchField.performTextInput("finamp")
         waitText("Jellyfin")
         assertFalse(exists("Deezer"))
-        // A result says its category; the chips and the accounts step aside while typing.
+        // A result says its kind; the cards and the accounts step aside while typing.
         assertTrue(exists(s(R.string.services_group_servers)))
-        assertFalse(exists(s(R.string.chooser_your_accounts)))
+        assertFalse(exists(s(R.string.chooser_recent)))
         searchField.performTextReplacement("zzzz")
         waitText(s(R.string.chooser_no_results, "zzzz"))
         clickDesc(s(R.string.chooser_clear_search))
-        waitText(s(R.string.chooser_your_accounts))
+        waitText(s(R.string.chooser_recent))
+        // Inside a kind, the search stays in it.
+        clickInDialog(s(R.string.services_group_streaming))
+        waitText("Spotify")
+        searchField.performTextInput("finamp")
+        waitText(s(R.string.chooser_no_results, "finamp"))
+        searchField.performTextReplacement("dee")
+        waitText("Deezer")
     }
 
     @Test
-    fun whatIsTypedAndTheChipSurviveTheActivityBeingRemade() {
+    fun whatIsTypedAndTheStepSurviveTheActivityBeingRemade() {
         openChooser()
         clickInDialog(s(R.string.services_group_servers))
         waitText("Jellyfin")
         remade()
-        waitText(s(R.string.connector_pick_title))
         waitText("Jellyfin")
-        assertFalse("still on the chip", exists("Deezer"))
+        assertFalse("still on the step", exists("Deezer"))
 
-        clickInDialog(s(R.string.chooser_all))
+        back()
+        waitText(s(R.string.connector_pick_title))
         searchField.performTextInput("dee")
         waitText("Deezer")
         remade()
@@ -87,7 +114,7 @@ class ServiceChooserFlowTest : EditorConnectFlowTest() {
         waitText("Deezer")
         assertFalse("the search is still typed", exists("Jellyfin"))
         // And the pick goes on: the first account of a service needs no name, straight to its sign-in.
-        click("Deezer")
+        openServiceRow("Deezer")
         waitText(s(R.string.connect_title, "Deezer"))
         assertFalse("no name asked for a first account", exists(s(R.string.connector_name_label)))
         waitFor("Deezer added") { "deezer" in store.data.settings.connectors }
@@ -102,8 +129,10 @@ class ServiceChooserFlowTest : EditorConnectFlowTest() {
         // The way to another service: the same "Which service?", with the accounts at hand on top.
         clickTile(s(R.string.connect))
         waitText(s(R.string.connector_pick_title))
-        waitText(s(R.string.chooser_your_accounts))
-        click("Jellyfin")
+        waitText(s(R.string.chooser_recent))
+        // Opened for the target: what the choice is for.
+        assertTrue(exists(s(R.string.chooser_for_target)))
+        pickService(s(R.string.services_group_servers), "Jellyfin")
         // Accounts takes it from there: its name, then the connector.
         waitText(s(R.string.connector_name_label))
         click(s(R.string.ok))
@@ -120,7 +149,7 @@ class ServiceChooserFlowTest : EditorConnectFlowTest() {
         openTargetPicker()
         clickTile(s(R.string.connect))
         waitText(s(R.string.connector_pick_title))
-        click("Deezer")
+        pickService(s(R.string.services_group_streaming), "Deezer")
         // Accounts takes it from there: its name, the connector, then its card signs in.
         waitText(s(R.string.connector_name_label))
         click(s(R.string.ok))

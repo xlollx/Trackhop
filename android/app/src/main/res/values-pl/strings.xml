@@ -4229,6 +4229,26 @@
         <item quantity="many">Szukaj w %1$d usługach</item>
         <item quantity="other">Szukaj w %1$d usługach</item>
     </plurals>
+    <string name="chooser_for_add">Połącz konto do synchronizacji</string>
+    <string name="chooser_for_source">Skąd synchronizacja kopiuje</string>
+    <string name="chooser_for_target">Dokąd synchronizacja kopiuje</string>
+    <string name="chooser_recent">Ostatnie</string>
+    <plurals name="chooser_accounts">
+        <item quantity="one">%d konto</item>
+        <item quantity="few">%d konta</item>
+        <item quantity="many">%d kont</item>
+        <item quantity="other">%d konta</item>
+    </plurals>
+    <string name="chooser_add_new">Dodaj nową</string>
+    <string name="chooser_all_az">Wszystkie, od A do Z</string>
+    <plurals name="chooser_connected_count">
+        <item quantity="one">%d połączona</item>
+        <item quantity="few">%d połączone</item>
+        <item quantity="many">%d połączonych</item>
+        <item quantity="other">%d połączonej</item>
+    </plurals>
+    <string name="chooser_not_connected">Jeszcze niepołączone</string>
+    <string name="chooser_add_another">dodaj kolejne</string>
     <string name="format_soundiiz">JSON (Soundiiz)</string>
     <string name="playlisturl_label">Plik playlisty (link)</string>
     <string name="provider_note_playlisturl">Plik playlisty umieszczony w sieci: wklej link do pliku .xspf, .m3u, .m3u8, .jspf lub .pls jako źródło synchronizacji. Trackhop czyta go od nowa przy każdym uruchomieniu.</string>
