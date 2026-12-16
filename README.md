@@ -684,6 +684,7 @@ Trackhop/
 │   ├── privacy-policy.md          # privacy policy (EN + IT) to publish and link in the Play listing
 │   ├── play-store-listing.md      # store texts, Data safety answers, release checklist
 │   ├── deezer-redirect.html       # https page → songport://callback
+│   ├── .well-known/               # assetlinks.json: the App Links proof (trackhop.org/join opens in the app)
 │   ├── google-shared-client.md    # shipping a shared Google client: verification and quota
 │   ├── guide/                     # the guide on the site (getting started, troubleshooting, Docker…)
 │   └── store/                     # 512×512 icon and 1024×500 feature graphic (en/it)

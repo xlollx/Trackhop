@@ -40,6 +40,11 @@ defaults:
       path: "oauth-return.html"
     values:
       sitemap: false
+# Jekyll skips folders that start with a dot: this one is published on purpose. It holds
+# .well-known/assetlinks.json, which Android reads (no redirect, no front matter) to verify that
+# trackhop.org/join opens in the app (the intent filter in android/app/src/main/AndroidManifest.xml).
+include:
+  - .well-known
 exclude:
   - play-store-listing.md
   - google-shared-client.md

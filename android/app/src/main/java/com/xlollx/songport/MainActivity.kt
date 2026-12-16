@@ -350,10 +350,16 @@ class MainActivity : ComponentActivity() {
         // in Settings): the address is handled like a shared one. The app's own callback links stay apart.
         if (i?.action == Intent.ACTION_VIEW) {
             val url = i.dataString
-            // An invite opened from trackhop.org/join (or its QR code): the join form.
-            if (url != null && com.xlollx.songport.shared.Invite.parse(url) != null) {
+            // An invite opened from trackhop.org/join (the verified App Link, or its QR code) or songport://join: the
+            // join form. Trackhop's own addresses are read as that and nothing else (AppLinks): a damaged one
+            // says so, it is never taken for a music link.
+            val own = AppLinks.of(url)
+            if (own != null) {
                 // Shared playlists are 1.18's (Features): before it, the invite only opens the app.
-                if (com.xlollx.songport.Features.v2) com.xlollx.songport.ui.SharedUi.request.value = com.xlollx.songport.ui.SharedUi.Request.Join(url)
+                if (com.xlollx.songport.Features.v2) when (own) {
+                    is AppLinks.Link.Join -> com.xlollx.songport.ui.SharedUi.request.value = com.xlollx.songport.ui.SharedUi.Request.Join(own.text)
+                    AppLinks.Link.Damaged -> if (!restored) messages.value = getString(R.string.shared_link_invalid)
+                }
                 i.action = null
                 return
             }
