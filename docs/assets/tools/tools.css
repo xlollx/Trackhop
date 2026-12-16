@@ -164,6 +164,18 @@ main.tool-wide { max-width: 1072px; }
 .wr-cols .lab { font-size: 11.5px; color: var(--ink-3); line-height: 1; white-space: nowrap; }
 .wr-cols .pk .lab { color: var(--ink); font-weight: 700; }
 .wr-cols.short { height: 104px; }
+/* Phones (360-390 px): the names under a year chart's columns never run into each other. With six columns
+   or more (the decades of a long playlist, the years of one decade) each stands upright under its bar,
+   reading upwards, in room kept under the chart, so the bars keep their proportions; fewer have room to
+   stay level, five decades in Japanese, Chinese or Korean ("1980年代") a little smaller to keep a gap. */
+@media (max-width: 480px) {
+  .wr-cols[data-t="years"]:has(> li:nth-child(6)) { height: 196px; padding-bottom: 54px; }
+  .wr-cols[data-t="years"]:has(> li:nth-child(6)) .lab {
+    position: absolute; top: 100%; left: 50%; margin-top: 6px;
+    writing-mode: vertical-rl; text-orientation: sideways; transform: translateX(-50%) rotate(180deg);
+  }
+  .wr-cols[data-t="years"]:is(:lang(ja), :lang(zh), :lang(ko)):has(> li:nth-child(5):last-child) .lab { font-size: 10.5px; }
+}
 
 /* 3. Top lists */
 .wr-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
