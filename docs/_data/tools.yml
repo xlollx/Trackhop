@@ -43,7 +43,7 @@ en:
     invite_mini: "Hopback is part of Trackhop: your playlists, the same on every service."
     invite_mini_link: See the app
     invite_h: Want Hopback for all your services, and your playlists everywhere?
-    invite_p: "Trackhop makes a Hopback from the playlists you keep on any service, Spotify, Apple Music, YouTube Music, TIDAL, Deezer and more, whenever you like. And it keeps those playlists the same everywhere, by themselves."
+    invite_p: "Trackhop makes a Hopback from the playlists you keep on the services you use, Spotify, Apple Music, YouTube Music, TIDAL, your own music server, whenever you like. And it keeps those playlists the same everywhere, by themselves."
     invite_play: Get it on Google Play
     invite_all: Windows, macOS, Linux and more
     invite_note: Free and open source, no account.
@@ -431,7 +431,7 @@ it:
     invite_mini: "Hopback fa parte di Trackhop: le tue playlist, uguali su ogni servizio."
     invite_mini_link: Scopri l'app
     invite_h: Vuoi Hopback per tutti i tuoi servizi, e le tue playlist ovunque?
-    invite_p: "Trackhop crea un Hopback dalle playlist che tieni su qualsiasi servizio, Spotify, Apple Music, YouTube Music, TIDAL, Deezer e altri, quando vuoi. E tiene quelle playlist uguali ovunque, da sole."
+    invite_p: "Trackhop crea un Hopback dalle playlist che tieni sui servizi che usi, Spotify, Apple Music, YouTube Music, TIDAL, il tuo server musicale, quando vuoi. E tiene quelle playlist uguali ovunque, da sole."
     invite_play: Scarica da Google Play
     invite_all: Windows, macOS, Linux e altro
     invite_note: Gratis e open source, senza account.
