@@ -270,6 +270,20 @@ jobs:
       version: ${{ needs.release.outputs.version }}
     secrets: inherit
 
+  channels:
+    # The new version to the self-hosted channels (channels.yml): packaging/ and our Umbrel store
+    # (once CHANNELS_TOKEN exists), and an issue with the pull requests to make for CapRover, Dokploy
+    # and Pi-Apps. Its own job, not in stores.yml: the issue needs issues: write.
+    needs: release
+    permissions:
+      contents: read
+      issues: write
+    if: ${{ !cancelled() && needs.release.result == 'success' && needs.release.outputs.version != '' }}
+    uses: ./.github/workflows/channels.yml
+    with:
+      version: ${{ needs.release.outputs.version }}
+    secrets: inherit
+
   sourceforge:
     # The new release's files as SourceForge's default downloads (sourceforge.yml), once SourceForge's
     # webhook has copied them. Skipped until SOURCEFORGE_API_KEY exists.
