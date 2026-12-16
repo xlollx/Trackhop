@@ -6,6 +6,7 @@ import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -228,6 +229,27 @@ class ParityWebTest {
         assertTrue(location(made).startsWith("/tools/task/"))
         taskPage(location(made))
         assertTrue(File(data, "csv/Mixed.csv").isFile)
+    }
+
+    @Test fun splitByPartsWithAPreviewOnThePlaylistPage() {
+        env.store.updateSettings { it.copy(connectors = listOf("csv")) }
+        val page = get("/playlists/csv/In").body()
+        assertTrue(page.contains("value=\"1:a:Band\"") && page.contains("name=\"preview\""))
+        // Preview: before and after on one page, nothing made; its form makes the same.
+        val pv = post("/playlists/csv/In", "action" to "make", "op" to "splitby", "part1" to "Bands", "pick" to "1:a:Band", "pick" to "", "rest" to "on", "preview" to "1")
+        assertEquals(200, pv.statusCode())
+        val body = pv.body()
+        assertTrue(body, body.contains("Before") && body.contains("After") && body.contains("Bands") && body.contains("In (rest)"))
+        assertFalse(File(data, "csv/Bands.csv").exists())
+        assertTrue(body.contains("name=\"pick\" value=\"1:a:Band\""))
+        val made = post("/playlists/csv/In", "action" to "make", "op" to "splitby", "part1" to "Bands", "pick" to "1:a:Band", "rest" to "on")
+        assertTrue(location(made), location(made).startsWith("/tools/task/"))
+        taskPage(location(made))
+        assertTrue(File(data, "csv/Bands.csv").readText().contains("Song"))
+        assertTrue(File(data, "csv/In (rest).csv").readText().contains("Other Song"))
+        assertTrue(location(post("/playlists/csv/In", "action" to "make", "op" to "splitby")).contains("err="))
+        val grouped = post("/playlists/csv/In", "action" to "make", "op" to "sort", "by" to "artist", "then" to "title", "preview" to "1")
+        assertEquals(200, grouped.statusCode())
     }
 
     @Test fun aScanPageSavesItsOwnScanNotALaterOne() {

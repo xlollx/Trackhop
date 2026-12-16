@@ -266,6 +266,32 @@ class ParityApiTest {
         assertEquals(404, call("POST", "services/csv/playlists/Nope/new", """{"op":"copy"}""").code)
     }
 
+    @Test fun splitByArtistAlbumOrSongGroupTwoLevelSortAndPreview() {
+        File(data, "csv/Mix.csv").writeText("title,artist,album\nA1,Queen,Jazz\nB1,Abba,Gold\nA2,Queen,Opera\nC1,Toto,IV\nB2,Abba,Arrival\nA3,Queen,Jazz\n")
+        // Preview: nothing made, before and after answered at once.
+        val pv = call("POST", "services/csv/playlists/Mix/new", """{"op":"split","parts":[{"name":"Q","artists":["queen"]},{"name":"Gold","albums":["Gold"],"songs":["C1"]}],"rest":"part","name":"Mix","preview":true}""")
+        assertEquals(pv.text, 200, pv.code)
+        val after = pv.obj["after"]!!.jsonArray.map { it.jsonObject }
+        assertEquals(listOf("Q", "Gold", "Mix (rest)"), after.map { it.s("name") })
+        assertEquals(listOf(3, 2, 1), after.map { it["tracks"]!!.jsonArray.size })
+        assertEquals(6, pv.obj["before"]!!.jsonArray[0].jsonObject["tracks"]!!.jsonArray.size)
+        assertTrue(!File(data, "csv/Q.csv").exists())
+        waitTask(call("POST", "services/csv/playlists/Mix/new", """{"op":"split","parts":[{"name":"Q","artists":["Queen"]},{"name":"Picked","positions":[2]}]}""").also { assertEquals(it.text, 202, it.code) }.obj.s("task")!!)
+        assertEquals(3, File(data, "csv/Q.csv").readLines().drop(1).size)
+        assertTrue(File(data, "csv/Picked.csv").readText().contains("B1"))
+        assertTrue(!File(data, "csv/Mix (rest).csv").exists())
+        waitTask(call("POST", "services/csv/playlists/Mix/new", """{"op":"group","by":"artist","name":"Grouped"}""").obj.s("task")!!)
+        assertEquals(listOf("A1", "A2", "A3", "B1", "B2", "C1"), File(data, "csv/Grouped.csv").readLines().drop(1).map { l -> Regex("\\b[ABC][123]\\b").find(l)!!.value })
+        waitTask(call("POST", "services/csv/playlists/Mix/new", """{"op":"sort","by":"artist","then":"album","name":"Two"}""").obj.s("task")!!)
+        assertEquals(listOf("B2", "B1", "A1", "A3", "A2", "C1"), File(data, "csv/Two.csv").readLines().drop(1).map { l -> Regex("\\b[ABC][123]\\b").find(l)!!.value })
+        // One part alone, six parts, a reverse second level, a group by title: refused.
+        assertEquals(400, call("POST", "services/csv/playlists/Mix/new", """{"op":"split","parts":[{"artists":["Queen"]}]}""").code)
+        assertEquals(400, call("POST", "services/csv/playlists/Mix/new", """{"op":"split","rest":"part","parts":[{"artists":["a"]},{"artists":["b"]},{"artists":["c"]},{"artists":["d"]},{"artists":["e"]}]}""").code)
+        assertEquals(400, call("POST", "services/csv/playlists/Mix/new", """{"op":"sort","by":"artist","then":"reverse"}""").code)
+        assertEquals(400, call("POST", "services/csv/playlists/Mix/new", """{"op":"group","by":"title"}""").code)
+        assertEquals(400, call("POST", "services/csv/playlists/Mix/new", """{"op":"split"}""").code)
+    }
+
     @Test fun aLibraryScanFindsSongsInSeveralPlaylists() {
         File(data, "csv/B.csv").writeText("title,artist\nZed,Alpha\nSong,Band\n")
         val r = call("GET", "services/csv/scan").also { assertEquals(it.text, 200, it.code) }.obj
