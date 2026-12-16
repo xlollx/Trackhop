@@ -53,6 +53,8 @@ internal object ToolIcons {
         "code" to """<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>""",
         "shield" to """<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>""",
         "search" to """<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>""",
+        "person" to """<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>""",
+        "cut" to """<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/>""",
     )
 
     fun svg(name: String, cls: String = "ti"): String =
