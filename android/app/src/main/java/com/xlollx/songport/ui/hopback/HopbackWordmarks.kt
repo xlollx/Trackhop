@@ -8,7 +8,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -27,10 +26,7 @@ internal class HopPaths(val h: Path, val o: Path, val p: Path, val back: Path) {
         private fun path(d: String) = PathParser().parsePathString(d).toPath().apply { fillType = PathFillType.EvenOdd }
 
         fun of(l: HopbackLetters.Letters): HopPaths {
-            val b = path(l.b).apply { transform(Matrix().apply { translate(HopbackLetters.B_SHIFT, HopbackLetters.B_FLIP); scale(1f, -1f) }) }
-            val ack = path(l.ack).apply { translate(Offset(HopbackLetters.ACK_SHIFT, 0f)) }
-            val back = Path().apply { addPath(b); addPath(ack); fillType = PathFillType.EvenOdd }
-            return HopPaths(path(l.h), path(l.o), path(l.p), back)
+            return HopPaths(path(l.h), path(l.o), path(l.p), path(l.back))
         }
 
         val onDark by lazy { of(HopbackLetters.ON_DARK) }
