@@ -187,6 +187,7 @@ import com.xlollx.songport.Notifications
 import com.xlollx.songport.sync.ShazamLibrary
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.PauseCircle
@@ -205,6 +206,7 @@ import com.xlollx.songport.sync.ScheduleOffer
 import com.xlollx.songport.sync.SupportPrompt
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.BuildConfig
+import com.xlollx.songport.model.FilterMode
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.Progress
@@ -2602,6 +2604,10 @@ fun SyncEditorScreen(
     var copyComputed by rememberSaveable { mutableStateOf(job.copyComputedRatings) }
     var policy by rememberSaveable(stateSaver = PolicySaver) { mutableStateOf(job.policy) }
     var matchingOpen by rememberSaveable { mutableStateOf(job.policy != com.xlollx.songport.model.MatchPolicy()) }
+    // Filters: this sync's own choice for the blocklist and "Skip known AI artists" (FOLLOW = as Settings has them).
+    var blocklistMode by rememberSaveable { mutableStateOf(job.blocklistMode) }
+    var aiFilterMode by rememberSaveable { mutableStateOf(job.aiFilterMode) }
+    var blocklistDialog by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
     // Everything the user can change, as one line: back or the arrow with a line other than the one
@@ -2610,7 +2616,7 @@ fun SyncEditorScreen(
     fun shape() = listOf(
         name, srcProvider, srcPlaylist?.id, linkMode, linkText, shazamMode, radioMode, radioStation, radioStream, radioHome, radioDays,
         radioStart, radioEnd, dstProvider, createNew, dstPlaylist?.id, newName, schedule, everyM, atStr, daysCsv, scheduleId.takeIf { scheduleSaved }, mirror, keepOrder, follows,
-        archive, wifiOnly, enabled, color, tagDraft.all, accentStyle, bidirectional, twoWayRemovals, policy, copyRatings, copyComputed, copyCover,
+        archive, wifiOnly, enabled, color, tagDraft.all, accentStyle, bidirectional, twoWayRemovals, policy, copyRatings, copyComputed, copyCover, blocklistMode, aiFilterMode,
     ).joinToString("\u0001")
     var opened by rememberSaveable { mutableStateOf(shape()) }
     /** Runs [fill] (the editor filling something in) without counting it as the user's change. */
@@ -2870,6 +2876,7 @@ fun SyncEditorScreen(
             target = target,
             schedule = schedule, mirrorRemovals = mirror && !archive, wifiOnly = wifiOnly, enabled = enabled, policy = policy,
             keepOrder = keepOrder && !archive, color = pickedColor(color, storeNow.settings.labels), label = pickedLabel(color), tags = tagDraft.all, accentStyle = accentStyle, followsChanges = mirror && follows && !archive,
+            blocklistMode = blocklistMode, aiFilterMode = aiFilterMode,
             archive = archive, shazam = shazamMode && !linkMode,
             copyCover = copyCover,
             copyRatings = copyRatings && !linkMode && RatingWriter.offered(Providers.byId(srcProvider), Providers.byId(dstProvider)),
@@ -3335,6 +3342,32 @@ fun SyncEditorScreen(
                         modifier = Modifier.testTag("policy_artists_differ"),
                     ) { policy = policy.copy(artistsMayDiffer = it) }
                 }
+
+                // Filters: what this sync leaves out, over Settings' own (the blocklist, known AI artists).
+                val settingsNow by Store.get(ctx).state.collectAsState()
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Outlined.FilterAlt, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Column {
+                        Text(stringResource(R.string.filters_title), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.filters_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                FilterModeRow(
+                    stringResource(R.string.filter_blocklist), blocklistMode, "editor_filter_blocklist",
+                    if (settingsNow.settings.blocklist.isEmpty()) stringResource(R.string.filter_follow_blocklist_off)
+                    else stringResource(R.string.filter_follow_blocklist_on, settingsNow.settings.blocklist.size),
+                ) { blocklistMode = it }
+                if (blocklistMode == FilterMode.ON && settingsNow.settings.blocklist.isEmpty()) {
+                    TextButton(onClick = { blocklistDialog = true }, modifier = Modifier.testTag("editor_filter_blocklist_link")) {
+                        Text(stringResource(R.string.filter_blocklist_empty_link))
+                    }
+                }
+                if (blocklistDialog) BlocklistDialog(Store.get(ctx), settingsNow.settings.blocklist) { blocklistDialog = false }
+                FilterModeRow(
+                    stringResource(R.string.filter_ai), aiFilterMode, "editor_filter_ai",
+                    stringResource(if (settingsNow.settings.skipAiArtists) R.string.filter_follow_ai_on else R.string.filter_follow_ai_off),
+                ) { aiFilterMode = it }
+                if (aiFilterMode == FilterMode.ON) LaunchedEffect(Unit) { runCatching { com.xlollx.songport.sync.AiArtists.ensure(Store.get(ctx)) } }
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -4191,4 +4224,23 @@ private fun SyncsListMenu(canSelect: Boolean, viewToggle: Boolean, minimal: Bool
         }
     }
     if (helpOpen) HelpSheet(helpName, CARD_HELP.toList()) { helpOpen = false }
+}
+
+
+/** One filter's three-way choice in the sync editor: follow Settings (with what it says now), always, never. */
+@Composable
+private fun FilterModeRow(title: String, mode: FilterMode, tag: String, followNow: String, onPick: (FilterMode) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, style = MaterialTheme.typography.bodyLarge)
+        val items = listOf(FilterMode.FOLLOW to R.string.filter_follow, FilterMode.ON to R.string.filter_always, FilterMode.OFF to R.string.filter_never)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag(tag)) {
+            items.forEachIndexed { i, (m, res) ->
+                SegmentedButton(
+                    selected = mode == m, onClick = { onPick(m) }, shape = SegmentedButtonDefaults.itemShape(i, items.size),
+                    modifier = Modifier.testTag("${tag}_${m.name.lowercase()}"),
+                ) { Text(stringResource(res), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            }
+        }
+        if (mode == FilterMode.FOLLOW) Text(followNow, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }

@@ -4573,4 +4573,16 @@
     <string name="wanted_where_after_sync">Envoyer la liste après chaque synchro</string>
     <string name="wanted_where_send_now">Envoyer maintenant</string>
     <string name="wanted_server_admin_only">Seul l\'administrateur du serveur peut les modifier.</string>
+    <string name="filters_title">Filtres</string>
+    <string name="filters_desc">Choisissez ce que cette synchronisation laisse de côté.</string>
+    <string name="filter_blocklist">Liste de blocage</string>
+    <string name="filter_ai">Ignorer les artistes IA connus</string>
+    <string name="filter_follow">Suivre les réglages</string>
+    <string name="filter_always">Toujours</string>
+    <string name="filter_never">Jamais</string>
+    <string name="filter_follow_blocklist_off">Réglages : désactivée (la liste est vide)</string>
+    <string name="filter_follow_blocklist_on">Réglages : activée, %1$d dans la liste</string>
+    <string name="filter_follow_ai_off">Réglages : désactivé</string>
+    <string name="filter_follow_ai_on">Réglages : activé</string>
+    <string name="filter_blocklist_empty_link">La liste de blocage est vide. Ouvrez Réglages › Liste de blocage</string>
 </resources>

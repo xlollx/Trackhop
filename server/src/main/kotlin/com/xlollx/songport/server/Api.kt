@@ -124,6 +124,7 @@ object Api {
 
     /** The matching rules' values as the API names them. */
     val STRICTNESS = mapOf(-1 to "loose", 0 to "normal", 1 to "strict")
+    val FILTER_WORDS = mapOf(com.xlollx.songport.model.FilterMode.FOLLOW to "follow", com.xlollx.songport.model.FilterMode.ON to "always", com.xlollx.songport.model.FilterMode.OFF to "never")
     val EXPLICIT = mapOf(0 to "either", 1 to "explicit", -1 to "clean")
 
     fun job(env: ServerEnv, j: SyncJob, running: Boolean): JsonObject = buildJsonObject {
@@ -159,6 +160,9 @@ object Api {
         // How close a match must be, and the rest of the editor's matching choices (MatchPolicy); the source's order kept.
         put("policy", policyJson(j.policy))
         put("keepOrder", j.keepOrder)
+        // This sync's own choice for the blocklist and "Skip known AI artists": follow (Settings'), always or never.
+        put("blocklist", FILTER_WORDS.getValue(j.blocklistMode))
+        put("aiFilter", FILTER_WORDS.getValue(j.aiFilterMode))
         // Half of a two-way pair: the other half's id, whether this is the "↔" half, and whether removals travel too.
         val other = j.linkedJobId?.let { env.store.job(it) }
         put("twoWay", other != null)

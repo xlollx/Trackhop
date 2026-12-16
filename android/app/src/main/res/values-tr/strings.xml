@@ -4562,4 +4562,16 @@
     <string name="wanted_where_after_sync">Her eşitlemeden sonra listeyi gönder</string>
     <string name="wanted_where_send_now">Şimdi gönder</string>
     <string name="wanted_server_admin_only">Bunları yalnızca sunucunun yöneticisi değiştirebilir.</string>
+    <string name="filters_title">Filtreler</string>
+    <string name="filters_desc">Bu eşitlemenin neleri dışarıda bırakacağını seç.</string>
+    <string name="filter_blocklist">Engel listesi</string>
+    <string name="filter_ai">Bilinen yapay zekâ sanatçılarını atla</string>
+    <string name="filter_follow">Ayarları izle</string>
+    <string name="filter_always">Her zaman</string>
+    <string name="filter_never">Hiçbir zaman</string>
+    <string name="filter_follow_blocklist_off">Ayarlar: kapalı (liste boş)</string>
+    <string name="filter_follow_blocklist_on">Ayarlar: açık, listede %1$d kayıt var</string>
+    <string name="filter_follow_ai_off">Ayarlar: kapalı</string>
+    <string name="filter_follow_ai_on">Ayarlar: açık</string>
+    <string name="filter_blocklist_empty_link">Engel listesi boş. Ayarlar › Engel listesi\'ni aç</string>
 </resources>

@@ -4431,4 +4431,16 @@
     <string name="wanted_where_after_sync">同期のたびにリストを送信</string>
     <string name="wanted_where_send_now">今すぐ送信</string>
     <string name="wanted_server_admin_only">変更できるのはサーバーの管理者だけです。</string>
+    <string name="filters_title">フィルター</string>
+    <string name="filters_desc">この同期で除外するものを選びます。</string>
+    <string name="filter_blocklist">ブロックリスト</string>
+    <string name="filter_ai">既知のAIアーティストをスキップ</string>
+    <string name="filter_follow">設定に従う</string>
+    <string name="filter_always">常に使う</string>
+    <string name="filter_never">使わない</string>
+    <string name="filter_follow_blocklist_off">設定：オフ（リストは空です）</string>
+    <string name="filter_follow_blocklist_on">設定：オン、リストに%1$d件</string>
+    <string name="filter_follow_ai_off">設定：オフ</string>
+    <string name="filter_follow_ai_on">設定：オン</string>
+    <string name="filter_blocklist_empty_link">ブロックリストは空です。設定 › ブロックリストを開く</string>
 </resources>

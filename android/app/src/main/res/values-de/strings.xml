@@ -4564,4 +4564,16 @@
     <string name="wanted_where_after_sync">Liste nach jedem Sync senden</string>
     <string name="wanted_where_send_now">Jetzt senden</string>
     <string name="wanted_server_admin_only">Nur der Admin des Servers kann das ändern.</string>
+    <string name="filters_title">Filter</string>
+    <string name="filters_desc">Lege fest, was diese Synchronisierung auslässt.</string>
+    <string name="filter_blocklist">Sperrliste</string>
+    <string name="filter_ai">Bekannte KI-Künstler überspringen</string>
+    <string name="filter_follow">Wie in den Einstellungen</string>
+    <string name="filter_always">Immer</string>
+    <string name="filter_never">Nie</string>
+    <string name="filter_follow_blocklist_off">Einstellungen: aus (die Liste ist leer)</string>
+    <string name="filter_follow_blocklist_on">Einstellungen: an, %1$d auf der Liste</string>
+    <string name="filter_follow_ai_off">Einstellungen: aus</string>
+    <string name="filter_follow_ai_on">Einstellungen: an</string>
+    <string name="filter_blocklist_empty_link">Die Sperrliste ist leer. Öffne Einstellungen › Sperrliste</string>
 </resources>

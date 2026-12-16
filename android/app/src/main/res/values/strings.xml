@@ -4572,4 +4572,16 @@
     <string name="wanted_where_after_sync">Send the list after every sync</string>
     <string name="wanted_where_send_now">Send now</string>
     <string name="wanted_server_admin_only">Only the server\'s admin can change these.</string>
+    <string name="filters_title">Filters</string>
+    <string name="filters_desc">Choose what this sync leaves out.</string>
+    <string name="filter_blocklist">Blocklist</string>
+    <string name="filter_ai">Skip known AI artists</string>
+    <string name="filter_follow">Follow settings</string>
+    <string name="filter_always">Always</string>
+    <string name="filter_never">Never</string>
+    <string name="filter_follow_blocklist_off">Settings: off (the list is empty)</string>
+    <string name="filter_follow_blocklist_on">Settings: on, %1$d on the list</string>
+    <string name="filter_follow_ai_off">Settings: off</string>
+    <string name="filter_follow_ai_on">Settings: on</string>
+    <string name="filter_blocklist_empty_link">The blocklist is empty. Open Settings › Blocklist</string>
 </resources>

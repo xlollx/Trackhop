@@ -152,6 +152,10 @@ data class PlaylistRef(
     val link: String? = null,
 )
 
+/** A sync's own choice for a filter that Settings also holds (the blocklist, "Skip known AI artists"): follow Settings, or always, or never. */
+@Serializable
+enum class FilterMode { FOLLOW, ON, OFF }
+
 @Serializable
 data class SyncJob(
     val id: String,
@@ -232,6 +236,10 @@ data class SyncJob(
     val policy: MatchPolicy = MatchPolicy(),
     /** After adding, put the target in the source's order (where the target service can move tracks). */
     val keepOrder: Boolean = false,
+    /** This sync's blocklist (Settings › Blocklist): FOLLOW = as Settings has it, ON = always applied, OFF = never. */
+    val blocklistMode: FilterMode = FilterMode.FOLLOW,
+    /** This sync's "Skip known AI artists" (Settings): FOLLOW = as Settings has it, ON = always, OFF = never. */
+    val aiFilterMode: FilterMode = FilterMode.FOLLOW,
     /** The card's colour, chosen by the user to tell syncs apart at a glance (a key like "teal"); null = the default look. */
     val color: String? = null,
     /** How the card wears [color] (a CardAccent key in the app); null = the style chosen in Settings. */

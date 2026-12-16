@@ -4565,4 +4565,16 @@
     <string name="wanted_where_after_sync">Invia l\'elenco dopo ogni sync</string>
     <string name="wanted_where_send_now">Invia ora</string>
     <string name="wanted_server_admin_only">Solo l\'admin del server può modificarle.</string>
+    <string name="filters_title">Filtri</string>
+    <string name="filters_desc">Scegli cosa questa sync lascia fuori.</string>
+    <string name="filter_blocklist">Blacklist</string>
+    <string name="filter_ai">Salta gli artisti AI noti</string>
+    <string name="filter_follow">Come nelle impostazioni</string>
+    <string name="filter_always">Sempre</string>
+    <string name="filter_never">Mai</string>
+    <string name="filter_follow_blocklist_off">Impostazioni: disattivata (l\'elenco è vuoto)</string>
+    <string name="filter_follow_blocklist_on">Impostazioni: attiva, %1$d nell\'elenco</string>
+    <string name="filter_follow_ai_off">Impostazioni: disattivato</string>
+    <string name="filter_follow_ai_on">Impostazioni: attivo</string>
+    <string name="filter_blocklist_empty_link">La blacklist è vuota. Apri Impostazioni › Blacklist</string>
 </resources>

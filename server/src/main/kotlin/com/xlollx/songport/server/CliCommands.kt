@@ -597,6 +597,9 @@ internal class CliCommands(
         o.value("use-schedule")?.let { put("savedSchedule", if (it == "none") kotlinx.serialization.json.JsonNull else JsonPrimitive(it)) }
         if (o.has("keep-order")) put("keepOrder", true)
         if (o.has("no-keep-order")) put("keepOrder", false)
+        // This sync's own choice for the blocklist and for known AI artists: follow Settings (the default), always or never.
+        o.value("blocklist")?.let { put("blocklist", it) }
+        o.value("ai-filter")?.let { put("aiFilter", it) }
         if (o.has("copy-cover") && o.has("no-copy-cover")) throw Cli.Failure(2, "--copy-cover or --no-copy-cover, not both")
         if (o.has("copy-cover")) put("copyCover", true)
         if (o.has("no-copy-cover")) put("copyCover", false)
@@ -655,7 +658,7 @@ internal class CliCommands(
     private fun editSync(p: List<String>, o: Cli.Opts): Int {
         val target = sync(one(p, "edit <sync> [options]"))
         val body = buildJsonObject { syncFields(o); tagsField(o, target["tags"] as? JsonObject)?.let { put("tags", it) } }
-        if (body.isEmpty()) throw Cli.Failure(2, "say what to change: --name, --schedule or --every, --at, --days, --changes, --follows, --color, --label, --tag, --untag, --favorite, --two-way, --strictness, --explicit, --studio-only, --keep-order, --copy-ratings (trackhop help edit)")
+        if (body.isEmpty()) throw Cli.Failure(2, "say what to change: --name, --schedule or --every, --at, --days, --changes, --follows, --color, --label, --tag, --untag, --favorite, --two-way, --strictness, --explicit, --studio-only, --keep-order, --blocklist, --ai-filter, --copy-ratings (trackhop help edit)")
         val r = api.send("PATCH", "syncs/${enc(target.s("id"))}", body).jsonObject
         if (asJson) return print(r).let { 0 }
         out.println("${r.s("name")}: ${route(r)}, ${r.s("timing")}${if (r.b("archive")) ", archive" else if (r.b("mirrorRemovals")) ", mirrors removals" else ""}${pair(r)}${groups(r).let { if (it.isEmpty()) "" else ", $it" }}")

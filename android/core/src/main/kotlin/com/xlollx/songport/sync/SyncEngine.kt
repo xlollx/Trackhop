@@ -221,8 +221,8 @@ class SyncEngine(
         .let { if (job.starsOnly) it + "starsOnly" else it }
         // Added only when on, so the key of every other sync stays what it was.
         .let { if (job.policy.explicitOnly) it + "explicitOnly" else it }
-        .let { k -> Blocklist.signature(store.data.settings.blocklist).let { b -> if (b != 0) k + "blocklist:$b" else k } }
-        .let { k -> store.data.settings.let { if (it.skipAiArtists) k + "aiArtists:${AiArtists.current.updated}:${it.aiNotAi.hashCode()}" else k } }
+        .let { k -> Blocklist.signature(Blocklist.entriesFor(store.data.settings, job)).let { b -> if (b != 0) k + "blocklist:$b" else k } }
+        .let { k -> store.data.settings.let { if (Blocklist.aiFor(it, job)) k + "aiArtists:${AiArtists.current.updated}:${it.aiNotAi.hashCode()}" else k } }
         .hashCode().let { if (it == 0) 1 else it }
 
     /**
@@ -779,7 +779,7 @@ class SyncEngine(
             .map { if (kind != null && it.kind.isEmpty()) it.copy(kind = kind) else it }
         val ignored = allSource.size - srcTracks.size
         // Settings › Blocklist: never added here, whatever the source holds (one already on the target stays).
-        val block = Blocklist.checker(store.data.settings)
+        val block = Blocklist.checker(store.data.settings, job)
         versionLooked -= dst.id; versionMarked -= dst.id
 
         var targetId = job.target.playlistId
