@@ -1,7 +1,10 @@
-// /hopback (Hopback, once /wrapped): the page around listening.js. The export is read here, in the browser; this script
-// makes no request and stores nothing but the tab last chosen (localStorage, on this device). The story cards at the
-// top are hopback-story.js's, the same the Trackhop server shows.
+// /hopback (Hopback, once /wrapped): the page around listening.js. The export is read here, in the browser, and sent
+// nowhere. With a user name instead (ListenBrainz; Last.fm once the site has a key), the browser asks that service for
+// the public listens (listens-api.js) and nothing else; nothing goes to Trackhop. It stores nothing but the tab last
+// chosen (localStorage, on this device). The story cards at the top are hopback-story.js's, the same the Trackhop
+// server shows.
 import { readExport, PARTS } from './listening.js';
+import { REMOTE, userName } from './listens-api.js';
 import { strings, num, el, message, tabs, dropArea, progress } from './ui.js';
 import { mount } from './hopback-story.js';
 import { fromSummary } from './hopback-cards.js';
@@ -15,6 +18,10 @@ const loaded = $('.wr-loaded'), story = $('.wr-story'), another = $('[data-act="
 const bar = progress($('.tool-progress'));
 const ACCEPT = { spotify: '.zip,.json,application/zip,application/json', apple: '.csv,.zip,text/csv,application/zip', youtube: '.json,.zip,application/json,application/zip' };
 const DAY_MS = 24 * 3600 * 1000;
+/** The services asked by user name: their badge on the cards (the exports' are in hopback-cards.js). */
+const MARKS = { listenbrainz: { mark: 'LB', color: '#E36F2B' }, lastfm: { mark: 'fm', color: '#D51007' } };
+const userForm = $('.wr-user'), userInput = userForm.querySelector('input[name="user"]'), olderBox = userForm.querySelector('input[name="older"]');
+const alt = part('alt'), invite = $('.wr-invite');
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let source = 'spotify', stats = null, shown = null, busy = false, counting = 0, shownFrom = 'spotify';
@@ -78,17 +85,36 @@ const perDay = (minutes) => (minutes >= 60 ? say(T.hm, { h: Math.floor(minutes /
 
 // ---------------------------------------------------------------- where the file comes from
 
+// A service asked by user name is offered only when it can be asked (Last.fm needs the site's key): otherwise its tab goes.
+for (const key of Object.keys(REMOTE)) {
+  const tab = $('[data-tabs="source"] [data-value="' + key + '"]');
+  if (!tab) continue;
+  if (REMOTE[key].ready() && T.sources[key]) tab.hidden = false; else tab.remove();
+}
+const offered = (key) => !!(T.sources[key] && $('[data-tabs="source"] [data-value="' + key + '"]'));
+const remote = (key) => !!REMOTE[key];
+
 function setSource(value) {
   source = value;
-  $('.tool-drop-title').textContent = T.sources[source].drop;
-  $('.tool-drop-how').textContent = T.sources[source].how;
-  drop.querySelector('input').accept = ACCEPT[source];
+  const byName = remote(source), t = T.sources[source];
+  drop.hidden = byName; userForm.hidden = !byName; alt.hidden = byName;
+  if (byName) {
+    part('user-title').textContent = t.drop;
+    part('user-how').textContent = t.how;
+    part('user-label').textContent = t.label;
+    part('user-priv').textContent = say(T.user_priv, { source: t.name });
+  } else {
+    $('.tool-drop-title').textContent = t.drop;
+    $('.tool-drop-how').textContent = t.how;
+    drop.querySelector('input').accept = ACCEPT[source];
+  }
   try { localStorage.setItem('toolsWrappedSource', source); } catch (e) { /* private window */ }
 }
 const stored = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };
 
 const sourceTabs = tabs($('[data-tabs="source"]'), setSource);
-if (T.sources[stored('toolsWrappedSource')]) sourceTabs.choose(stored('toolsWrappedSource')); else setSource('spotify');
+if (offered(stored('toolsWrappedSource'))) sourceTabs.choose(stored('toolsWrappedSource')); else setSource('spotify');
+$('[data-act="to-user"]').addEventListener('click', () => { sourceTabs.choose('listenbrainz'); userInput.focus(); });
 
 const yearTabs = $('[data-tabs="year"]');
 tabs(yearTabs, (value) => show(value === 'all' ? null : Number(value)));
@@ -345,7 +371,9 @@ function momentsChapter(s) {
 const storyBox = part('story-box');
 function showStory() {
   if (!shown) return;
-  mount(storyBox, fromSummary(shown, T.sources[shownFrom].name, shownFrom, T.story), { strings: T.story.cards || {}, lang: strings.lang, num });
+  const model = fromSummary(shown, T.sources[shownFrom].name, shownFrom, T.story);
+  if (MARKS[shownFrom]) Object.assign(model.source, MARKS[shownFrom]);
+  mount(storyBox, model, { strings: T.story.cards || {}, lang: strings.lang, num });
 }
 
 // ---------------------------------------------------------------- motion: once per chapter
@@ -396,12 +424,16 @@ function show(year) {
   showStory();
 }
 
-function showYears(fileName, from) {
+function showYears(fileName, from, got) {
   const years = stats.yearList();
   part('file').textContent = fileName;
-  part('file-sub').textContent = years.length > 1
+  part('file-sub').textContent = (years.length > 1
     ? say(T.loaded_range, { source: T.sources[from].name, from: String(years[0]), to: String(years[years.length - 1]) })
-    : say(T.loaded_one, { source: T.sources[from].name, year: String(years[0]) });
+    : say(T.loaded_one, { source: T.sources[from].name, year: String(years[0]) }))
+    + (got.capped ? ' · ' + say(T.capped, { n: got.listens }) : '');
+  const byName = remote(from);
+  $('[data-ic="file"]').hidden = byName; $('[data-ic="user"]').hidden = !byName;
+  part('loaded-priv').textContent = byName ? say(T.remote_priv, { source: T.sources[from].name }) : $('.wr-empty .tool-priv').textContent;
   yearTabs.replaceChildren(
     ...years.map((y) => el('button', { type: 'button', role: 'tab', class: 'tool-tab', 'data-value': y, 'aria-selected': 'false', tabindex: '-1', text: String(y) })),
     years.length > 1 ? el('button', { type: 'button', role: 'tab', class: 'tool-tab', 'data-value': 'all', 'aria-selected': 'false', tabindex: '-1', text: T.all }) : null,
@@ -419,27 +451,27 @@ another.addEventListener('click', () => {
   if (!empty.hidden) drop.querySelector('input').focus();
 });
 
-async function read(files) {
+/**
+ * A history onto the page, from a file or a user name: [get](signal) gives { stats, listens, capped }. Only once all of
+ * it is in does the page change; until then, and after an error or Cancel, what was there stays as it was.
+ */
+async function load(name, from, get, explain) {
   if (busy) return;
   busy = true;
   error.hidden = true;
-  const name = files.length === 1 ? files[0].name : files[0].name + ' +' + (files.length - 1);
   const signal = bar.start(name);
-  const from = source;
   try {
-    const result = await readExport(from, files, { signal, onProgress: (done, total) => bar.update(done, total) });
-    // Everything was read: only now does the page change.
-    stats = result;
+    const got = await get(signal);
+    stats = got.stats;
     shownFrom = from;
     for (const ch of root.querySelectorAll('.wr-chapter')) { ch.classList.remove('in', 'seen'); if (watcher) watcher.unobserve(ch); }
     openDrop(false);
-    loaded.hidden = false; yearTabs.hidden = false; story.hidden = false;
-    showYears(name, from);
+    loaded.hidden = false; yearTabs.hidden = false; story.hidden = false; invite.hidden = false;
+    showYears(name, from, got);
     if (watcher) for (const ch of root.querySelectorAll('.wr-chapter')) watcher.observe(ch);
     loaded.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
   } catch (e) {
-    // Nothing half-read is shown: what was on the page before stays as it was.
-    const text = message(e, name, T.sources[from].wrong);
+    const text = explain(e);
     if (text) { error.textContent = text; error.hidden = false; }
   } finally {
     bar.stop();
@@ -447,4 +479,36 @@ async function read(files) {
   }
 }
 
+function read(files) {
+  const name = files.length === 1 ? files[0].name : files[0].name + ' +' + (files.length - 1);
+  const from = source;
+  return load(name, from,
+    async (signal) => ({ stats: await readExport(from, files, { signal, onProgress: (done, total) => bar.update(done, total) }) }),
+    (e) => message(e, name, T.sources[from].wrong));
+}
+
 dropArea(drop, read);
+
+/** The listens of a user name, asked for from its service: this year and last, or every year up to the cap. */
+userForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const from = source, service = T.sources[from].name, user = userName(userInput.value);
+  if (!remote(from)) return;
+  if (!user) {
+    error.textContent = say(T.user_err.blank, { source: service }); error.hidden = false;
+    userInput.focus();
+    return;
+  }
+  userInput.value = user;
+  const since = olderBox.checked ? 0 : new Date(new Date().getFullYear() - 1, 0, 1).getTime() / 1000;
+  load(user, from,
+    (signal) => REMOTE[from].get(user, {
+      signal, since,
+      onProgress: (p) => { bar.update(p.done * 1000, 1000); bar.note(say(T.fetching, { source: service, n: p.listens })); },
+    }),
+    (err) => {
+      if (err && err.code === 'cancelled') return null;
+      if (!(err && T.user_err[err.code])) console.error(err);
+      return say(T.user_err[err && err.code] || T.user_err['no-answer'], { source: service, name: user });
+    });
+});

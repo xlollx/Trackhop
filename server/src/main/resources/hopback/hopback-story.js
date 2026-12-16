@@ -22,6 +22,7 @@ const ICONS = {
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>',
   grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
   story: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 };
 const DISP = '"Hopback Outfit", Outfit, system-ui, sans-serif';
 const escAttr = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -180,6 +181,7 @@ export async function drawLabel(canvas, m, S = EN, num = (n) => n.toLocaleString
   const second = [lines[1], m.source && m.source.name].filter(Boolean).join(' · ');
   if (second) c.fillText(fit(c, second, W - 132 - 120), 66, H - 66);
   if (icon) c.drawImage(icon, W - 66 - 90, H - 60 - 90, 90, 90);
+  font(c, 600, 30); c.fillStyle = 'rgba(245,242,236,.78)'; c.textAlign = 'right'; c.fillText('trackhop.org', W - 66, H - 60 - 90 - 24); c.textAlign = 'left';
 }
 
 // ---------------------------------------------------------------- a card as a PNG
@@ -237,6 +239,12 @@ function download(blob, name) {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
+/** iPhone and iPad: a file "downloaded" goes to Files, so the picture is shown to be pressed and held into Photos. */
+function apple() {
+  const n = globalThis.navigator || {};
+  return /iP(hone|od|ad)/.test(n.userAgent || '') || (n.platform === 'MacIntel' && n.maxTouchPoints > 1);
+}
+const blobData = (blob) => new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(blob); });
 function canShareFiles() {
   try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [new File([new Blob([''], { type: 'image/png' })], 'h.png', { type: 'image/png' })] })); } catch (e) { return false; }
 }
@@ -346,7 +354,7 @@ export function mount(box, m, options = {}) {
     go(cur + (e.clientX - r.left < r.width / 3 ? -1 : 1));
   });
   document.addEventListener('keydown', (e) => {
-    if (!story || !root.isConnected || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!story || !root.isConnected || e.altKey || e.ctrlKey || e.metaKey || root.querySelector('.hb-sheet')) return;
     if (e.target.closest && e.target.closest('input, select, textarea, [contenteditable]')) return;
     const r = view.getBoundingClientRect();
     if (r.bottom < 0 || r.top > (window.innerHeight || 0)) return;
@@ -373,6 +381,38 @@ export function mount(box, m, options = {}) {
     return { blob: await cardPng(slot.querySelector('.hb-c')), name: say(S.file, { year: yearName, card: kind }) };
   }
   const labelsReady = () => (document.fonts && document.fonts.ready ? document.fonts.ready.then(() => Promise.all([...root.querySelectorAll('canvas.hb-label')].map((cv) => drawLabel(cv, m, S, num, false)).concat(drawLabel(root.querySelector('canvas.hb-label-sq'), m, S, num, true)))) : Promise.resolve());
+  const shareFile = (blob, name) => navigator.share({ files: [new File([blob], name, { type: 'image/png' })], title: 'Hopback' });
+  /**
+   * The picture made, on a sheet over the page: pressed and held, it goes to Photos on an iPhone; Share and Download
+   * beside it. Shown where a download would end up in Files, and where Share was refused (the tap that asked for it
+   * is too long ago once the picture is made: a second tap here shares at once).
+   */
+  async function sheet(blob, name, from) {
+    let src;
+    try { src = await blobData(blob); } catch (e) { src = URL.createObjectURL(blob); }
+    for (const old of root.querySelectorAll('.hb-sheet')) old.remove();
+    const box = document.createElement('div');
+    box.className = 'hb-sheet';
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', name);
+    box.innerHTML = '<div class="hb-sheet-in"><img alt="" src="' + escAttr(src) + '"><p>' + escAttr(S.hold) + '</p><div class="hb-sheet-acts">' +
+      (sharing ? btn('sheet-share', S.share, 'share', true) : '') + btn('sheet-save', S.download, 'save', !sharing) + btn('sheet-close', S.close, 'close') + '</div></div>';
+    root.append(box);
+    const close = () => {
+      box.remove();
+      document.removeEventListener('keydown', esc, true);
+      if (src.startsWith('blob:')) URL.revokeObjectURL(src);
+      if (from && from.isConnected) from.focus();
+    };
+    const esc = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+    document.addEventListener('keydown', esc, true);
+    box.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (e.target === box || (b && b.dataset.act === 'sheet-close')) return close();
+      if (b && b.dataset.act === 'sheet-share') shareFile(blob, name).catch(() => {});
+      if (b && b.dataset.act === 'sheet-save') download(blob, name);
+    });
+    box.querySelector('[data-act="sheet-close"]').focus();
+  }
   deck.addEventListener('click', async (e) => {
     const b = e.target.closest('.hb-slot-acts .hb-btn');
     if (!b) return;
@@ -380,10 +420,11 @@ export function mount(box, m, options = {}) {
     b.disabled = true; msg.textContent = S.making;
     try {
       const { blob, name } = await image(act, slot);
-      if (act.startsWith('share')) {
-        try { await navigator.share({ files: [new File([blob], name, { type: 'image/png' })], title: 'Hopback' }); } catch (err) { if (err && err.name !== 'AbortError') download(blob, name); }
-      } else download(blob, name);
       msg.textContent = '';
+      if (act.startsWith('share')) {
+        try { await shareFile(blob, name); } catch (err) { if (!err || err.name !== 'AbortError') await sheet(blob, name, b); }
+      } else if (apple()) await sheet(blob, name, b);
+      else download(blob, name);
     } catch (err) {
       msg.textContent = S.failed;
     } finally { b.disabled = false; }

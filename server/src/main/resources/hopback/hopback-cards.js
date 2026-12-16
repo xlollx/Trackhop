@@ -220,6 +220,9 @@ export const EN = {
   failed: 'This browser could not make this image. The label (the last card) can still be saved.',
   label_alt: 'Your Hopback as a record label: {text}',
   file: 'hopback-{year}-{card}.png',
+  hold: 'Press and hold the picture to save it to your photos.',
+  close: 'Close',
+  download: 'Download',
 };
 
 /** A text with its values: a pair picks by n; numbers are written by [num]; values never carry markup. */
