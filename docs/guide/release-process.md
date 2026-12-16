@@ -59,9 +59,11 @@ and `docs/play-testers.md`.
 
 ## Store graphics
 
-`scripts/store_graphics.sh` (ImageMagick) redraws the icon PNGs and the EN/IT feature graphics
-from the same geometry as the icon's vector drawables, and prints the contrast of every line of
-text; `scripts/store_graphics.sh preview DIR` also writes icon previews for review.
+The store pictures of the 2.3 identity (`docs/store/icon512.png`, `feature_*.png`,
+`social_preview.png`, `square_*.png` and their fastlane copies) are the turntable icon, wordmark and
+record, made by hand in #149: change them the same way. `scripts/store_graphics.sh` still draws the
+identity from before 2.3 (the beam and the glass tile), so it stops unless `STORE_GRAPHICS_OLD_BRAND=1`
+is set, and its output is not to be committed.
 
 ## Checks before pushing
 
