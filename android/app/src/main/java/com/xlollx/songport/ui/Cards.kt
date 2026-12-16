@@ -202,17 +202,34 @@ object Cards {
     /**
      * The app's name (the build's own: Trackhop on Google Play) and the site, along the bottom edge;
      * with [feature], the feature's name first ("Hopback · Year Rewind  ·  Trackhop"), the site left
-     * out when the line would not fit.
+     * out when the line would not fit. [mark], a wordmark drawable (white), stands first for the
+     * feature's name, on the line's baseline ("[hopback] · Year Rewind  ·  Trackhop").
      */
-    private fun footer(ctx: Context, c: Canvas, w: Int, h: Int, feature: String? = null) {
+    private fun footer(ctx: Context, c: Canvas, w: Int, h: Int, feature: String? = null, mark: Int? = null) {
         val name = ctx.getString(R.string.app_name)
         val p = paint(Color.WHITE, 30f, alpha = 200)
         val brand = paint(Color.WHITE, 30f, bold = true, alpha = 230)
-        val lead = feature?.let { "$it  ·  " }.orEmpty()
+        val drawn = mark?.let { ContextCompat.getDrawable(ctx, it)?.mutate() }
+        // The wordmark's letters as tall as the text's: its baseline at 0.8 of its height (the p's tail under it).
+        val markH = 34f
+        val markW = drawn?.let { markH * it.intrinsicWidth / it.intrinsicHeight.coerceAtLeast(1) } ?: 0f
+        val lead = when {
+            drawn != null && feature != null -> " · $feature  ·  "
+            drawn != null -> "  ·  "
+            else -> feature?.let { "$it  ·  " }.orEmpty()
+        }
+        val leadW = markW + p.measureText(lead)
         val site = "  ·  $SITE"
-        val text = if (lead.isEmpty() || p.measureText(lead) + brand.measureText(name) + p.measureText(site) <= w - 144f) site else ""
-        val total = p.measureText(lead) + brand.measureText(name) + p.measureText(text)
+        val text = if (leadW == 0f || leadW + brand.measureText(name) + p.measureText(site) <= w - 144f) site else ""
+        val total = leadW + brand.measureText(name) + p.measureText(text)
         var x = (w - total) / 2
+        if (drawn != null) {
+            val top = h - 56f - markH * (171.56f / 213.74f)
+            drawn.setBounds(x.toInt(), top.toInt(), (x + markW).toInt(), (top + markH).toInt())
+            drawn.setTint(Color.argb(230, 255, 255, 255))
+            drawn.draw(c)
+            x += markW
+        }
         if (lead.isNotEmpty()) { c.drawText(lead, x, h - 56f, p); x += p.measureText(lead) }
         c.drawText(name, x, h - 56f, brand)
         c.drawText(text, x + brand.measureText(name), h - 56f, p)
@@ -928,6 +945,8 @@ object Cards {
         val services: List<Mark>,
         /** The feature's name on the footer, before the app's ("Hopback · Year Rewind"); none for the cards drawn like it. */
         val feature: String? = null,
+        /** A wordmark drawn before [feature] for the feature's name (Hopback's: [feature] is then its subtitle alone). */
+        val featureMark: Int? = null,
     )
 
     /** A part of a card laid out top to bottom: its height, and how to draw it with its top at a given y. */
@@ -1228,7 +1247,7 @@ object Cards {
         c.save(); c.clipRect(0f, 0f, w.toFloat(), bottom + 20f)
         for (b in blocks) { b.draw(c, y); y += b.height + gap }
         c.restore()
-        footer(ctx, c, w, h, card.feature)
+        footer(ctx, c, w, h, card.feature, card.featureMark)
         return bmp
     }
 

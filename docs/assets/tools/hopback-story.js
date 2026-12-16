@@ -31,11 +31,9 @@ const escAttr = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<':
 function wordmarkOn(c, kind, x, y, height, color) {
   const p = WORDMARK[kind], k = height / WM_BOX.h;
   c.save();
-  c.translate(x, y); c.scale(k, k); c.translate(-WM_BOX.x, -WM_BOX.y);
+  c.translate(x, y); c.scale(k, k);
   c.fillStyle = color;
-  for (const d of [p.h, p.o, p.p]) c.fill(new Path2D(d), 'evenodd');
-  c.save(); c.translate(121, 243.12); c.scale(1, -1); c.fill(new Path2D(p.b), 'evenodd'); c.restore();
-  c.save(); c.translate(826, 0); c.fill(new Path2D(p.ack), 'evenodd'); c.restore();
+  for (const d of [p.h, p.o, p.p, p.back]) c.fill(new Path2D(d), 'evenodd');
   c.restore();
   return WM_BOX.w * k;
 }

@@ -302,8 +302,15 @@ class DiscoverV2Test {
         val html = page("/tools/hopback/$id").body()
         assertTrue(html, html.contains("2 songs"))
         assertFalse(html, html.contains("plays<"))
+        // No plays to rank by: the artists with most songs there, as the app's card says it.
+        assertTrue(html, html.contains("MOST PRESENT ARTISTS"))
+        assertFalse(html, html.contains("TOP ARTISTS"))
+        // A new one is in reach above the card, not under it.
+        assertTrue(html, html.indexOf("Make a new one") in 0 until html.indexOf("MOST PRESENT ARTISTS"))
         val pageHtml = page("/tools/hopback").body()
         assertTrue(pageHtml.contains("(playlists and liked songs)</option>"))
+        // The page's title is Hopback's wordmark, read "Hopback".
+        assertTrue(pageHtml.contains("<h1><svg class=\"hopback-wm\" role=\"img\" aria-label=\"Hopback\""))
         // The page's own list keeps the listening services first.
         assertTrue(pageHtml.indexOf("<option value=\"lastfm\"") < pageHtml.indexOf("(playlists and liked songs)</option>"))
     }

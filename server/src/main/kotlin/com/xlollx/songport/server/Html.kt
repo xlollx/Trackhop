@@ -149,6 +149,8 @@ object Html {
         wide: Boolean = false,
         /** The style's attributes (Look.attrs), or "". */
         look: String = "",
+        /** The heading's own markup in place of [title] in words (a feature's wordmark: Hopback's), or null. */
+        heading: String? = null,
     ): String = """<!doctype html>
 <html lang="en"${if (theme == "light" || theme == "dark") " data-theme=\"$theme\"" else ""}$look><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -163,7 +165,7 @@ ${if (showNav) "<nav>${nav(path, account)}</nav>" else ""}${supportMenu()}</head
 $banner${if (edition.stage.isEmpty()) "" else """<p class="alpha-note">${if (edition.stage == "beta") "<strong>Beta.</strong> ${h(edition.product)} works for everyday use but is still young: things can change between releases." else "<strong>Alpha.</strong> ${h(edition.product)} is an early test version: things can break or change between releases."} Keep a copy of the data folder and <a href="https://trackhop.org/guide/reporting-a-problem">report what goes wrong</a>.</p>"""}
 <main${if (wide) " class=\"wide\"" else ""}>
 ${backTo(path)?.let { """<a class="back" href="${h(it)}">‹ Back</a>""" } ?: ""}
-<h1>${h(title)}</h1>
+<h1>${heading ?: h(title)}</h1>
 $body
 </main>
 <footer>${supportMenu()}<br>

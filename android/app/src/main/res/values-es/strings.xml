@@ -1844,6 +1844,7 @@
     <string name="discover_wrapped_found">Canciones encontradas: %1$d</string>
     <string name="discover_wrapped_made_on">Creado el %1$s</string>
     <string name="discover_wrapped_top_artists">Artistas principales</string>
+    <string name="discover_wrapped_top_artists_library">Artistas más presentes</string>
     <string name="discover_wrapped_decades">Décadas</string>
     <string name="discover_wrapped_decade_label">años %1$d</string>
     <string name="discover_wrapped_artists">Artistas</string>

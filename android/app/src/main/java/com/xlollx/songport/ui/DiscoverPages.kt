@@ -213,7 +213,8 @@ internal fun wrappedCard(ctx: Context, w: Wrapped.Saved): Cards.WrappedCard {
         eyebrow = wrappedEyebrow(ctx, w),
         headline = wrappedHeadline(ctx, w),
         subline = w.bornIn?.let { ctx.getString(R.string.discover_wrapped_born, it) },
-        artistsTitle = ctx.getString(R.string.discover_wrapped_top_artists),
+        // No plays to tell (a service's playlists and liked songs): the artists with most songs there, each with how many.
+        artistsTitle = ctx.getString(if (w.artistsBySongs) R.string.discover_wrapped_top_artists_library else R.string.discover_wrapped_top_artists),
         artists = w.topArtists.map {
             it.name to when {
                 it.plays > 0 -> res.getQuantityString(R.plurals.discover_wrapped_plays, it.plays, it.plays)
@@ -227,7 +228,9 @@ internal fun wrappedCard(ctx: Context, w: Wrapped.Saved): Cards.WrappedCard {
         facts = facts,
         servicesTitle = wrappedSourceLine(ctx, w),
         services = w.services.map { Cards.Mark(it.name, it.color.toInt(), it.serviceId) },
-        feature = ctx.getString(R.string.hopback_name) + " · " + ctx.getString(R.string.hopback_subtitle),
+        // Hopback's wordmark on the footer, its subtitle after it in words.
+        feature = ctx.getString(R.string.hopback_subtitle),
+        featureMark = R.drawable.ic_hopback_wordmark_reversed,
     )
 }
 
@@ -238,7 +241,11 @@ internal fun wrappedCard(ctx: Context, w: Wrapped.Saved): Cards.WrappedCard {
  * or delete.
  */
 @Composable
-internal fun WrappedPage(snackbar: SnackbarHostState, onGoToAccounts: () -> Unit) {
+internal fun WrappedPage(
+    snackbar: SnackbarHostState, onGoToAccounts: () -> Unit,
+    /** Taps on "Make a new one" in the page's bar, counted: each one more makes a new Hopback. */
+    newRequests: Int = 0,
+) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val store = remember { Store.get(ctx) }
@@ -318,6 +325,20 @@ internal fun WrappedPage(snackbar: SnackbarHostState, onGoToAccounts: () -> Unit
             val r = snackbar.showSnackbar(ctx.getString(R.string.discover_wrapped_deleted), actionLabel = ctx.getString(R.string.unplayable_undo), duration = SnackbarDuration.Long)
             if (r == SnackbarResult.ActionPerformed) store.update { d -> d.copy(wrapped = Wrapped.remember(d.wrapped, w)) }
         }
+    }
+
+    // "Make a new one" in the bar: only the taps made while the page is open (the count it opens on is
+    // already answered), then the page goes back up, where the reading and any error are shown.
+    val toolScroll = LocalToolScroll.current
+    var answered by remember { mutableStateOf(newRequests) }
+    LaunchedEffect(newRequests) {
+        if (newRequests <= answered) return@LaunchedEffect
+        answered = newRequests
+        if (WrappedRun.busy) return@LaunchedEffect
+        // Nothing to read (the form says so, with the way to Accounts): no empty Hopback started.
+        if (source == null && library == null && services.isEmpty()) return@LaunchedEffect
+        run()
+        toolScroll?.animateScrollTo(0)
     }
 
     val id = LocalToolIdentity.current

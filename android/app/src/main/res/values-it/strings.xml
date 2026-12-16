@@ -1836,6 +1836,7 @@
     <string name="discover_wrapped_found">Brani trovati finora: %1$d</string>
     <string name="discover_wrapped_made_on">Creato il %1$s</string>
     <string name="discover_wrapped_top_artists">Artisti più ascoltati</string>
+    <string name="discover_wrapped_top_artists_library">Artisti più presenti</string>
     <string name="discover_wrapped_decades">Decenni</string>
     <string name="discover_wrapped_decade_label">anni %1$d</string>
     <string name="discover_wrapped_artists">Artisti</string>

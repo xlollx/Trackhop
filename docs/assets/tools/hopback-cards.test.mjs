@@ -140,3 +140,14 @@ test('the site: a year of an export as the story, with the artists new that year
   yt.at('Song', 'Band', null, at(2026, 1, 1));
   assert.equal(fromSummary(yt.summary(2026), 'YouTube Music', 'youtube', words).topArtists[0].unit, 'plays');
 });
+
+test("the wordmark: the site's SVG outlines, split into the letters that hop", async () => {
+  const { readFileSync } = await import('node:fs');
+  const { WORDMARK } = await import('./hopback-wordmark.js');
+  const subs = (d) => d.match(/M[^M]*/g).sort();
+  for (const [kind, file] of [['l', 'hopback-wordmark.svg'], ['d', 'hopback-wordmark-reversed.svg']]) {
+    const d = readFileSync(new URL('../' + file, import.meta.url), 'utf8').match(/ d="([^"]+)"/)[1];
+    const p = WORDMARK[kind];
+    assert.deepEqual(subs(p.h + p.o + p.p + p.back), subs(d), file);
+  }
+});

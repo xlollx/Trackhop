@@ -253,9 +253,9 @@ function counters(m) {
 
 function wordmark(kind = 'd', cls = '') {
   const p = WORDMARK[kind];
-  return '<span class="hb-wm ' + cls + '" aria-hidden="true"><svg viewBox="' + WM_BOX.x + ' ' + WM_BOX.y + ' ' + WM_BOX.w + ' ' + WM_BOX.h + '" fill="currentColor" fill-rule="evenodd">' +
+  return '<span class="hb-wm ' + cls + '" aria-hidden="true"><svg viewBox="0 0 ' + WM_BOX.w + ' ' + WM_BOX.h + '" fill="currentColor" fill-rule="evenodd">' +
     '<g class="hb-wm-hop"><path class="hb-wm-h" d="' + p.h + '"/><path class="hb-wm-o" d="' + p.o + '"/><path class="hb-wm-p" d="' + p.p + '"/></g>' +
-    '<path d="' + p.b + '" transform="' + WM_BOX.b + '"/><path d="' + p.ack + '" transform="' + WM_BOX.ack + '"/></svg></span>';
+    '<path d="' + p.back + '"/></svg></span>';
 }
 
 /** A cover: the picture when there is one, over its initials on the name's own colours (shown if it does not load). */
