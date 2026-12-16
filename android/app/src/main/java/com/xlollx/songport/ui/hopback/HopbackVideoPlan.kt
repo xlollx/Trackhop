@@ -33,11 +33,14 @@ internal object VideoPlan {
     fun fileName(year: Int): String = "trackhop-hopback-label-$year.mp4"
 }
 
-/** ARGB pixels to YUV 4:2:0 (BT.601, limited range, as video encoders take it). Pure, so it is tested. */
+/**
+ * ARGB pixels to YUV 4:2:0, BT.709 in limited range: what players take an HD video to be (the encoder is told so too),
+ * so the label's inks keep their colour. Pure, so it is tested.
+ */
 internal object Yuv {
-    fun luma(r: Int, g: Int, b: Int): Int = ((66 * r + 129 * g + 25 * b + 128) shr 8) + 16
-    fun cb(r: Int, g: Int, b: Int): Int = ((-38 * r - 74 * g + 112 * b + 128) shr 8) + 128
-    fun cr(r: Int, g: Int, b: Int): Int = ((112 * r - 94 * g - 18 * b + 128) shr 8) + 128
+    fun luma(r: Int, g: Int, b: Int): Int = ((47 * r + 157 * g + 16 * b + 128) shr 8) + 16
+    fun cb(r: Int, g: Int, b: Int): Int = ((-26 * r - 87 * g + 112 * b + 128) shr 8) + 128
+    fun cr(r: Int, g: Int, b: Int): Int = ((112 * r - 102 * g - 10 * b + 128) shr 8) + 128
 
     /**
      * [px] ([w] × [h], even sizes) as three planes: [y] of w × h, [u] and [v] of w/2 × h/2, each chroma sample the mean

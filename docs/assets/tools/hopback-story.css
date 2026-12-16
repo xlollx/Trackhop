@@ -217,7 +217,7 @@
 .hb .hb-note b { color: var(--ac); }
 
 /* 06 Your decades (HopbackDeck.decadeBar): the top share in gold, a bar of a block per decade, the legend, a sentence. */
-.hb .hb-dhero { display: flex; align-items: baseline; gap: 12px; margin: 22px 0 0 !important; white-space: nowrap; }
+.hb .hb-dhero { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 22px 0 0 !important; white-space: nowrap; }
 .hb .hb-dhero b { font: 700 76px/.95 var(--hb-disp) !important; letter-spacing: -.03em; color: var(--hb-gold); }
 .hb .hb-dhero span { font: 700 26px/1.1 var(--hb-disp); overflow: hidden; text-overflow: ellipsis; }
 .hb .hb-dbar { display: flex; gap: 3px; height: 120px; margin-top: 20px; flex: none; }

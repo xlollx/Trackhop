@@ -47,6 +47,10 @@ internal object HopbackVideo {
             setInteger(MediaFormat.KEY_BIT_RATE, VideoPlan.bitrate(w))
             setInteger(MediaFormat.KEY_FRAME_RATE, VideoPlan.FPS)
             setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
+            // The frames' colour, as Yuv makes it: BT.709, limited range.
+            setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
+            setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
+            setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO)
         }
         // The cut without its label, once; then each frame: that, and the label turned.
         val scale = w / HopbackLabel.STORY_W
@@ -112,13 +116,14 @@ internal object HopbackVideo {
                 frame.getPixels(px, 0, w, 0, 0, w, h)
                 Yuv.convert(px, w, h, y, u, v)
                 val i = input()
+                // The size handed back is the whole buffer: with padded rows a frame takes more than w × h × 1.5.
                 val capacity = codec.getInputBuffer(i)?.capacity() ?: (w * h * 3 / 2)
                 val image = codec.getInputImage(i) ?: throw Failed("no input image")
                 val planes = image.planes
                 Yuv.writePlane(planes[0].buffer, planes[0].rowStride, planes[0].pixelStride, y, w, h)
                 Yuv.writePlane(planes[1].buffer, planes[1].rowStride, planes[1].pixelStride, u, w / 2, h / 2)
                 Yuv.writePlane(planes[2].buffer, planes[2].rowStride, planes[2].pixelStride, v, w / 2, h / 2)
-                codec.queueInputBuffer(i, 0, minOf(capacity, w * h * 3 / 2), VideoPlan.ptsUs(f), 0)
+                codec.queueInputBuffer(i, 0, capacity, VideoPlan.ptsUs(f), 0)
                 drain(false)
                 progress((f + 1f) / VideoPlan.FRAMES)
             }

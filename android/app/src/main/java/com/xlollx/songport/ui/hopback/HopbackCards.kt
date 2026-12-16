@@ -733,11 +733,20 @@ internal fun GroovesCard(s: StoryScope, clock: CardClock) {
         Eyebrow(stringResource(R.string.hopback_card_grooves_eyebrow), t.muted, s.service)
         CardTitle(stringResource(R.string.hopback_card_grooves_title), t.ink)
         CardSub(stringResource(if (w.listening) R.string.hopback_card_grooves_sub else R.string.hopback_card_grooves_sub_library), t.muted)
-        // The top decade: its share in gold, its name beside it.
-        Row(Modifier.padding(top = 22.dp).semantics(mergeDescendants = true) { }) {
-            Text(percent(top.percent), style = disp(76.sp, FontWeight.Bold, 76.sp, (-0.03).em), color = Vinyl.gold, maxLines = 1, modifier = Modifier.alignByBaseline())
-            Spacer(Modifier.width(12.dp))
-            Text(label(top.decade), style = disp(26.sp, FontWeight.Bold, 28.sp), color = t.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alignByBaseline())
+        // The top decade: its share in gold, its name beside it (under it where both do not fit: "100 %", "années 2020").
+        val heroFigure = disp(76.sp, FontWeight.Bold, 76.sp, (-0.03).em)
+        val heroName = disp(26.sp, FontWeight.Bold, 28.sp)
+        BoxWithConstraints(Modifier.padding(top = 22.dp).fillMaxWidth().semantics(mergeDescendants = true) { }) {
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            val side = with(density) { measurer.measure(percent(top.percent), heroFigure).size.width + measurer.measure(label(top.decade), heroName).size.width + 12.dp.roundToPx() <= maxWidth.roundToPx() }
+            if (side) Row {
+                Text(percent(top.percent), style = heroFigure, color = Vinyl.gold, maxLines = 1, modifier = Modifier.alignByBaseline())
+                Spacer(Modifier.width(12.dp))
+                Text(label(top.decade), style = heroName, color = t.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alignByBaseline())
+            } else Column {
+                Text(percent(top.percent), style = heroFigure, color = Vinyl.gold, maxLines = 1)
+                Text(label(top.decade), style = heroName, color = t.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+            }
         }
         // The bar: a block per decade, the figure on it where it fits.
         val described = bar.joinToString(", ") { b -> if (b.other) name(b) else label(b.decade) + " " + percent(b.percent) }

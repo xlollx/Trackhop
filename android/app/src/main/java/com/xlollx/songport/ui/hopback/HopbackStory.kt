@@ -232,8 +232,9 @@ internal fun HopbackStory(saved: Wrapped.Saved, onClose: () -> Unit) {
                     }
                     Sheet(cardW) { Progress(pager, cards.size, motion) }
                 }
-                // The bar under the card: at least 344 wide (a 360 screen's), so the label's three actions fit on one line.
-                Row(Modifier.width(barW).height(bar).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                // The bar under the card; under the label at least 344 wide (a 360 screen's), so its three actions fit.
+                val wide = cards.getOrNull(pager.currentPage) == Card.LABEL || video != null
+                Row(Modifier.width(if (wide) barW else cardW).height(bar).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(R.string.hopback_card_close), tint = Color.White) }
                     val making = video
                     if (making != null) {
