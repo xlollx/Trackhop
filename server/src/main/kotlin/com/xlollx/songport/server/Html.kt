@@ -363,6 +363,7 @@ table.viz-table thead th{font-size:12px;color:var(--ink-3);font-weight:600}
 #tool-list .tg-btn:focus-visible{outline:3px solid var(--link);outline-offset:2px}
 .tgroup .count{font-size:12px;font-weight:600;min-width:24px;text-align:center;padding:1px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
 @media (max-width:560px){.tools{gap:8px}.card.tool{padding:10px 12px}}
+@media (max-width:389px){.card.tool .td{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}}
 @media (prefers-reduced-motion:reduce){.card.tool,#tool-list.js .tg-btn::before{transition:none}.card.tool:hover{transform:none}}
 @media (max-width:560px){h1{font-size:22px}.top{padding:10px 12px}.top>.support{position:absolute;top:14px;right:12px}}
 """
