@@ -22,6 +22,16 @@ object Diversity {
     private fun artistOf(t: Track): String? = AiMatch.key(t).substringBefore('|').takeIf { it.isNotEmpty() }
 
     /**
+     * [incoming] split in two, in its order: the songs that fit next to [kept] with at most
+     * [maxPerArtist] of each artist, and the rest (worth keeping aside, in case too few artists come).
+     */
+    fun fitting(kept: List<Track>, incoming: List<Track>, maxPerArtist: Int = MAX_PER_ARTIST): Pair<List<Track>, List<Track>> {
+        val count = HashMap<String, Int>()
+        for (t in kept) artistOf(t)?.let { count.merge(it, 1, Int::plus) }
+        return incoming.partition { t -> val a = artistOf(t); a == null || (count.merge(a, 1, Int::plus) ?: 1) <= maxPerArtist }
+    }
+
+    /**
      * The most songs one artist may have so that a list of [target] songs can still be filled from
      * artists with [supply] songs each: [floor] (the variety rule) when there are enough artists,
      * otherwise the smallest number that reaches [target], so a list made from few artists is not

@@ -215,8 +215,9 @@ object ArtistMix {
 
     /** How many similar artists to fetch for [count] tracks, with a margin for those without data. */
     fun similarNeeded(count: Int, seeds: Int, leaning: Leaning): Int {
-        val fromSeeds = minOf(seeds * leaning.seedCap, (count * leaning.seedShare).toInt())
-        return ceil((count - fromSeeds).coerceAtLeast(0) * 1.25 / leaning.similarCap).toInt() + 2
+        // The variety rule takes at most two of each while there are enough artists: count on no more.
+        val fromSeeds = minOf(seeds * minOf(leaning.seedCap, Diversity.MAX_PER_ARTIST), (count * leaning.seedShare).toInt())
+        return ceil((count - fromSeeds).coerceAtLeast(0) * 1.25 / minOf(leaning.similarCap, Diversity.MAX_PER_ARTIST)).toInt() + 2
     }
 
     // ---------------------------------------------------------------- mix

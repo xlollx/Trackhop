@@ -88,6 +88,25 @@ class DiversityTest {
         }
     }
 
+    @Test fun songsBeyondTwoWaitAsideAndFillOnlyWhenArtistsAreFew() {
+        // An AI answer with ten songs of A among fifteen other artists: two of A fit, eight wait aside.
+        val answer = (1..10).map { t("A", it) } + (1..15).map { t("O$it", 1) }
+        val (fit, over) = Diversity.fitting(emptyList(), answer)
+        assertEquals(17, fit.size)
+        assertEquals(8, over.size)
+        assertEquals(0, Diversity.fitting(fit, listOf(t("A", 11))).first.size)
+        // The next round brought eight more artists: A keeps two.
+        val more = (1..8).map { t("N$it", 1) }
+        val full = Diversity.diversify(fit + more + over, target = 25)
+        assertEquals(25, full.size)
+        assertEquals(2, artists(full).count { it == "A" })
+        // It brought nothing new: A fills the list, still never twice in a row.
+        val short = Diversity.diversify(fit + over, target = 25)
+        assertEquals(25, short.size)
+        assertEquals(10, artists(short).count { it == "A" })
+        assertTrue(noNeighbours(short))
+    }
+
     @Test fun emptyAndReasons() {
         assertTrue(Diversity.diversify(emptyList()).isEmpty())
         assertEquals("Radiohead", Diversity.likedArtist(Diversity.likeReason("Radiohead")))

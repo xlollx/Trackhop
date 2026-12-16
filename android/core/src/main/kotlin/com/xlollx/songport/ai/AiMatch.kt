@@ -37,7 +37,10 @@ object AiMatch {
         onProgress: (found: Int, wanted: Int) -> Unit = { _, _ -> },
     ): Result {
         val want = prompt.count
+        // Up to two songs per artist; the AI's further songs of an artist wait aside, and fill the list
+        // only if the rounds do not bring enough other artists (the request is about a few of them).
         val found = ArrayList<Track>()
+        val over = ArrayList<Track>()
         val missing = ArrayList<Track>()
         var alreadyThere = 0
         var blocked = 0
@@ -48,20 +51,24 @@ object AiMatch {
             onProgress(found.size, want)
             val ask = prompt.copy(
                 count = minOf(need, size),
-                existing = (prompt.existing + found.map { it.toString() }).distinct().take(300),
+                existing = (prompt.existing + (found + over).map { it.toString() }).distinct().take(300),
                 unavailable = missing.map { it.toString() }.distinct().take(100),
             )
-            val proposals = fresh(AiClient.generate(c, ask), existing + found + missing)
+            val proposals = fresh(AiClient.generate(c, ask), existing + found + over + missing)
             if (proposals.isEmpty()) break
-            val r = match(ctx, provider, proposals, existing + found) { done, _ -> onProgress(found.size + done.coerceAtMost(need), want) }
-            found += r.found.take(need)
+            val r = match(ctx, provider, proposals, existing + found + over) { done, _ -> onProgress(found.size + done.coerceAtMost(need), want) }
+            val (fit, extra) = Diversity.fitting(found, r.found)
+            found += fit.take(need)
+            over += extra
             missing += r.missing
             alreadyThere += r.alreadyThere
             blocked += r.blocked
             if (r.found.isEmpty()) break
+            // A round that brought no new artist, with enough songs aside: asking again would bring the same ones.
+            if (fit.isEmpty() && found.size + over.size >= want) break
         }
-        onProgress(found.size, want)
-        return Result(Diversity.diversify(found, target = want), missing, alreadyThere, blocked)
+        onProgress(minOf(found.size + over.size, want), want)
+        return Result(Diversity.diversify(found + over, target = want), missing, alreadyThere, blocked)
     }
 
     suspend fun match(ctx: Env, provider: MusicProvider, proposals: List<Track>, existing: List<Track> = emptyList(), onProgress: (Int, Int) -> Unit = { _, _ -> }): Result {

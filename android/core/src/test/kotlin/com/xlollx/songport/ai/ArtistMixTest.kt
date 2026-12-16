@@ -164,6 +164,9 @@ class ArtistMixTest {
     @Test fun fetchesEnoughArtists() {
         assertTrue(ArtistMix.similarNeeded(75, 1, Leaning.BALANCED) * Leaning.BALANCED.similarCap >= 75 - 15)
         assertTrue(ArtistMix.similarNeeded(38, 2, Leaning.FAMILIAR) >= 10)
+        // Enough artists for two songs each, whatever the leaning: the mix needs no more of anyone.
+        for (leaning in Leaning.entries) for (seeds in 1..ArtistMix.MAX_SEEDS) for (want in listOf(38, 75, 150))
+            assertTrue("$leaning $seeds $want", (seeds + ArtistMix.similarNeeded(want, seeds, leaning)) * Diversity.MAX_PER_ARTIST >= want)
     }
 
     @Test fun searchTermsAreEscaped() {
