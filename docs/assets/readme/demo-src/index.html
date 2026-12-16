@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Trackhop README demo</title>
+<style>
+:root{--bg:#101113;--surface:#1e2024;--surface2:#272a30;--line:#353840;--ink:#e8eaed;--ink2:#c3c7cd;--ink3:#959aa3;--pink:#e8788b;--green:#8cc7a5;--violet:#b8a6ff;--red:#e0626f}
+*{box-sizing:border-box;margin:0}
+html,body{width:1280px;height:720px;overflow:hidden;background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+#stage{position:relative;width:1280px;height:720px;background:radial-gradient(900px 500px at 78% 40%,#1a1c20 0,#101113 70%)}
+.scene{position:absolute;inset:0;opacity:0}
+.copy{position:absolute;left:84px;top:0;bottom:0;width:520px;display:flex;flex-direction:column;justify-content:center}
+.eyebrow{font-size:22px;font-weight:700;letter-spacing:.16em;color:var(--ink3);margin-bottom:22px}
+h1{font-size:68px;line-height:1.06;font-weight:800;letter-spacing:-.02em}
+h1 span{display:block}
+.bul{margin-top:34px;font-size:27px;line-height:1.35;color:var(--ink2);list-style:none;padding:0}
+.bul li{margin-top:12px;padding-left:30px;position:relative}
+.bul li:before{content:"";position:absolute;left:0;top:.5em;width:12px;height:12px;border-radius:50%;background:var(--c)}
+.rise{opacity:0;transform:translateY(26px)}
+.dev{position:absolute;left:640px;top:170px;width:640px;height:360px;transform-style:preserve-3d}
+.box{position:absolute;inset:0;overflow:hidden;border-radius:16px;border:1px solid #454953;box-shadow:0 30px 80px rgba(0,0,0,.6);background:#fff}
+.box img.shot{position:absolute;left:0;top:0;width:1440px;height:810px;transform-origin:0 0}
+.fade{position:absolute;right:0;top:0;bottom:0;width:70px;background:linear-gradient(90deg,transparent,var(--bg));z-index:5;pointer-events:none}
+.cur{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(232,120,139,.35);border:3px solid var(--pink);z-index:4;transform-origin:center}
+.ring{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:4px solid var(--pink);opacity:0;z-index:4}
+.hl{position:absolute;border:4px solid var(--pink);border-radius:18px;opacity:0;z-index:3;box-shadow:0 0 0 6px rgba(232,120,139,.2)}
+svg{position:absolute;left:0;top:0;overflow:visible}
+.node{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:36px;background:var(--surface2);border:3px solid var(--line);color:var(--ink)}
+.hub{position:absolute;left:640px;top:360px;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:44px;background:#16171a;border:3px solid #454953;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;box-shadow:0 0 80px rgba(232,120,139,.25)}
+.hub img{width:84px}.hub b{font-size:30px}
+.card{position:absolute;background:var(--surface);border:3px solid var(--line);border-radius:22px;padding:20px 26px}
+.card .t{font-size:30px;font-weight:700}.card .s{font-size:24px;color:var(--ink2);margin-top:4px}
+.chip{position:relative;font-size:23px;font-weight:700;padding:7px 16px;border-radius:999px;background:rgba(140,199,165,.16);color:var(--green);opacity:0}
+.badge{position:absolute;font-size:24px;font-weight:800;padding:8px 18px;border-radius:999px;opacity:0}
+.url{position:absolute;left:84px;bottom:70px;font-size:30px;font-weight:700;color:var(--pink)}
+</style></head><body>
+<div id="stage">
+<!-- 0 intro -->
+<div class="scene" id="s0">
+ <svg id="lines" width="1280" height="720"></svg>
+ <div id="nodes"></div>
+ <div class="hub"><img src="mark.svg" alt=""><b>Trackhop</b></div>
+ <div style="position:absolute;left:0;right:0;top:56px;text-align:center" class="rise" id="i-t"><div class="eyebrow" style="margin:0 0 10px">ONE LIST, KEPT IDENTICAL</div><h1 style="font-size:62px">Your playlists. <span style="display:inline;color:var(--pink)">Every service.</span></h1></div>
+</div>
+<!-- 1 syncs -->
+<div class="scene" id="s1"></div>
+<div class="scene" id="s2"></div>
+<!-- 3 matching -->
+<div class="scene" id="s3">
+ <div class="copy" id="c3"></div>
+ <svg width="1280" height="720" id="mlines"><path id="pA" d="M890 360 C 940 360 940 250 990 250" fill="none" stroke="#8cc7a5" stroke-width="6" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><path id="pB" d="M890 360 C 940 360 940 480 990 480" fill="none" stroke="#e0626f" stroke-width="6" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+ <div class="card" id="src" style="left:600px;top:315px;width:290px;padding:16px 20px"><div class="t" style="font-size:26px">Go Your Own Way</div><div class="s" style="font-size:22px">Fleetwood Mac</div><div class="s" style="font-size:22px">3:38</div></div>
+ <div class="card" id="ca" style="left:990px;top:178px;width:270px;border-color:var(--green)"><div class="t" style="font-size:26px">Studio version</div><div class="s" style="font-size:22px">3:38 · same ISRC</div></div>
+ <div class="card" id="cb" style="left:990px;top:408px;width:270px;border-color:var(--red)"><div class="t" style="font-size:26px">Live version</div><div class="s" style="font-size:22px">7:12 · other ISRC</div></div>
+ <div class="badge" id="bA" style="left:1100px;top:136px;background:var(--green);color:#10201a">Matched</div>
+ <div class="badge" id="bB" style="left:1100px;top:366px;background:var(--red);color:#2a0c10">Rejected</div>
+ <div style="position:absolute;left:600px;top:468px;width:340px;display:flex;flex-wrap:wrap;gap:12px"><div class="chip" id="k0">Title</div><div class="chip" id="k1">Artist</div><div class="chip" id="k2">Length</div><div class="chip" id="k3">Version</div><div class="chip" id="k4">ISRC</div></div>
+</div>
+<!-- 4 review -->
+<div class="scene" id="s4"></div>
+<!-- 5 outro -->
+<div class="scene" id="s5"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ez=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const seg=(t,a,b)=>ez((t-a)/(b-a));
+const SC=[[0,4],[4,10],[10,16],[16,24],[24,30],[30,36]];
+function copy(el,eyebrow,l1,l2,col,bul){
+  el.classList.add('copy');
+  el.innerHTML=`<div class="eyebrow rise">${eyebrow}</div><h1><span class="rise">${l1}</span><span class="rise" style="color:${col}">${l2}</span></h1><ul class="bul" style="--c:${col}">${bul.map(b=>`<li class="rise">${b}</li>`).join('')}</ul>`;
+}
+function reveal(el,t){ // t local seconds
+  const r=el.querySelectorAll('.rise');const d=[0,.15,.35,.8,1.1];
+  r.forEach((n,i)=>{const p=seg(t,d[i]||1.1,(d[i]||1.1)+.5);n.style.opacity=p;n.style.transform=`translateY(${(1-p)*26}px)`});
+}
+/* device scenes */
+const dev={};
+function mkDev(sc,cfg){
+  const root=$(sc);const c=document.createElement('div');root.appendChild(c);copy(c,cfg.eb,cfg.l1,cfg.l2,cfg.col,cfg.bul);
+  const d=document.createElement('div');d.className='dev';
+  d.innerHTML=`<div class="box"><img class="shot" src="${cfg.img}"><div class="hl"></div><div class="ring"></div><div class="cur"></div></div><div class="fade"></div>`;
+  root.appendChild(d);dev[sc]={cfg,copy:c,d,box:d.firstChild,img:d.querySelector('.shot'),cur:d.querySelector('.cur'),ring:d.querySelector('.ring'),hl:d.querySelector('.hl')};
+}
+mkDev('s1',{img:'1-syncs.jpg',eb:'STEP 01 · SYNC',l1:'Set up a sync',l2:'once.',col:'var(--violet)',bul:['Pick a source, pick where it goes','Then it keeps itself up to date'],
+  fx:890,fy:535,zs:0.82,path:[[0,720,300],[1.6,507,343],[2.0,507,343],[3.4,1204,569],[4.2,1204,569]],click:[2.0,4.0],hl:[890-440,468,880,136]});
+mkDev('s2',{img:'5-services.jpg',eb:'STEP 02 · SERVICES',l1:'Pick a service.',l2:'Run it.',col:'var(--green)',bul:['16 services, one list','Your numbers stay on your device'],
+  fx:720,fy:300,zs:0.82,path:[[0,900,200],[1.5,450,343],[2.2,450,343],[4.0,372,255],[5.0,372,255]],click:[2.2],hl:[276,318,888,76]});
+mkDev('s4',{img:'2-sync-review.jpg',eb:'REVIEW',l1:'Nothing goes',l2:'missing quietly.',col:'var(--pink)',bul:['Review the doubtful ones','Export the rest'],
+  fx:720,fy:400,zs:0.82,path:[[0,1000,250],[1.5,933,418],[2.0,933,418],[3.5,919,714],[5,919,714]],click:[2.0,3.6],hl:[276,368,888,100]});
+function renderDev(k,t,tilt){
+  const D=dev[k],c=D.cfg;reveal(D.copy,t);
+  const len=SC[+k[1]][1]-SC[+k[1]][0];
+  const s0=640/1440,z=seg(t,1.0,2.4);
+  const s=lerp(s0,c.zs,z);
+  // focal point mapped to box centre when zoomed, to image-centre when whole
+  const cx=lerp(720,c.fx,z),cy=lerp(405,c.fy,z);
+  D.img.style.transform=`translate(${320-cx*s}px,${180-cy*s}px) scale(${s})`;
+  const rot=lerp(tilt,6,z),rx=lerp(8,2,z);
+  const ent=seg(t,0,1.0);
+  D.d.style.transform=`perspective(1500px) translateX(${(1-ent)*80}px) rotateY(${-rot*(1)}deg) rotateX(${rx}deg) rotateZ(${-1.5*(1-z)}deg)`;
+  // cursor
+  const P=c.path;let x=P[0][1],y=P[0][2];
+  for(let i=0;i<P.length-1;i++){if(t>=P[i][0]&&t<=P[i+1][0]){const p=ez((t-P[i][0])/(P[i+1][0]-P[i][0]));x=lerp(P[i][1],P[i+1][1],p);y=lerp(P[i][2],P[i+1][2],p)}else if(t>P[i+1][0]){x=P[i+1][1];y=P[i+1][2]}}
+  const px=x*s+320-cx*s,py=y*s+180-cy*s;
+  D.cur.style.left=px+'px';D.cur.style.top=py+'px';D.cur.style.opacity=seg(t,.6,1.2);
+  let rg=0;c.click.forEach(ct=>{const q=(t-ct)/.5;if(q>0&&q<1)rg=Math.max(rg,q)});
+  D.ring.style.left=px+'px';D.ring.style.top=py+'px';
+  D.ring.style.opacity=rg?(1-rg):0;D.ring.style.transform=`scale(${1+rg*2.4})`;
+  // highlight rect
+  const h=c.hl,hp=seg(t,2.4,3.0);
+  D.hl.style.left=(h[0]*s+320-cx*s)+'px';D.hl.style.top=(h[1]*s+180-cy*s)+'px';D.hl.style.width=h[2]*s+'px';D.hl.style.height=h[3]*s+'px';D.hl.style.opacity=hp*.9;
+}
+/* intro */
+const NS=[['Sp',-1],['Am',-1],['Yt',-1],['Ti',-1],['De',-1],['Pl',-1],['Nd',-1],['Jf',-1]];
+(function(){
+  const n=NS.length,cx=640,cy=400,rx=430,ry=190;let h='',p='';
+  NS.forEach((s,i)=>{const a=-Math.PI/2+ (i+.5)*2*Math.PI/n;const x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a);s.x=x;s.y=y;
+    h+=`<div class="node" id="n${i}" style="left:${x}px;top:${y}px">${s[0]}</div>`;
+    p+=`<path id="l${i}" d="M${x} ${y} Q ${(x+cx)/2} ${(y+cy)/2+(i%2?-50:50)} ${cx} ${cy}" fill="none" stroke="${['#e8788b','#b8a6ff','#8cc7a5'][i%3]}" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`;});
+  $('nodes').innerHTML=h;$('lines').innerHTML=p;
+})();
+function renderIntro(t){
+  const p=seg(t,.2,1.0);$('i-t').style.opacity=p;$('i-t').style.transform=`translateY(${(1-p)*20}px)`;
+  NS.forEach((s,i)=>{const a=seg(t,.5+i*.12,.9+i*.12);const n=$('n'+i);n.style.opacity=a;n.style.transform=`scale(${.6+.4*a})`;
+    $('l'+i).setAttribute('stroke-dashoffset',1-seg(t,1.2+i*.1,2.2+i*.1));});
+}
+/* matching */
+copy($('c3'),'MATCHING','Finds the','exact version.','var(--green)',['Title, artist, length, version, ISRC','Doubtful ones wait for your review']);
+function renderMatch(t){
+  reveal($('c3'),t);
+  const o=seg(t,.3,1);$('src').style.opacity=o;$('src').style.transform=`translateX(${(1-o)*-30}px)`;
+  $('pA').setAttribute('stroke-dashoffset',1-seg(t,1.4,2.4));$('pB').setAttribute('stroke-dashoffset',1-seg(t,1.4,2.4));
+  const a=seg(t,2.2,3.0);['ca','cb'].forEach(id=>{$(id).style.opacity=a;$(id).style.transform=`translateX(${(1-a)*40}px)`});
+  for(let i=0;i<5;i++){const e=$('k'+i);const q=seg(t,2.8+i*.35,3.2+i*.35);e.style.opacity=q;e.style.transform=`translateY(${(1-q)*10}px)`;e.textContent='✓ '+e.textContent.replace('✓ ','')}
+  const bA=seg(t,5.0,5.5),bB=seg(t,4.2,4.7);
+  $('bA').style.opacity=bA;$('bB').style.opacity=bB;
+  $('cb').style.opacity=a*(1-.45*bB);$('cb').style.transform=`translateX(${(1-a)*40+bB*6}px) scale(${1-.04*bB})`;
+  $('ca').style.boxShadow=`0 0 ${60*bA}px rgba(140,199,165,${.35*bA})`;
+}
+/* outro */
+(function(){
+  const r=$('s5');const c=document.createElement('div');r.appendChild(c);copy(c,'PHONE · DESKTOP · DOCKER','Everywhere.','Free, no ads.','var(--pink)',['Phone, Desktop and Docker','No account needed']);
+  const d=document.createElement('div');d.className='dev';d.id='o-dev';d.innerHTML='<div class="box"><img class="shot" src="server-syncs.jpg" style="width:640px;height:400px;top:-20px"></div><div class="fade"></div>';r.appendChild(d);
+  const u=document.createElement('div');u.className='url rise';u.textContent='trackhop.org';r.appendChild(u);
+})();
+function renderOutro(t){
+  const c=$('s5').firstChild;reveal(c,t);const u=$('s5').querySelector('.url');const p=seg(t,1.8,2.4);u.style.opacity=p;u.style.transform=`translateY(${(1-p)*20}px)`;
+  const d=$('o-dev');const e=seg(t,0,1);const z=seg(t,1.5,5);
+  d.style.transform=`perspective(1500px) translateX(${(1-e)*80}px) rotateY(${-lerp(20,12,z)}deg) rotateX(${lerp(8,3,z)}deg) scale(${lerp(1,1.04,z)})`;
+}
+const renders={s0:renderIntro,s1:t=>renderDev('s1',t,20),s2:t=>renderDev('s2',t,20),s3:renderMatch,s4:t=>renderDev('s4',t,20),s5:renderOutro};
+window.setT=function(T){
+  T=((T%36)+36)%36;const F=.5;
+  SC.forEach(([a,b],i)=>{
+    const el=$('s'+i);
+    let TT=T;if(i===0&&T>36-F)TT=T-36;
+    const op=cl((TT-a)/F+.5)*cl((b-TT)/F+.5);
+    el.style.opacity=op;el.style.visibility=op>0?'visible':'hidden';
+    if(op>0)renders['s'+i](Math.max(0,TT-a));
+  });
+};
+setT(0);
+</script></body></html>
