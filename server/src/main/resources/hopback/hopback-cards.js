@@ -570,7 +570,7 @@ export function cards(model, S = EN, num = (n) => n.toLocaleString('en'), colour
           '<div class="hb-picks">' + picks.map(({ x, k }) => '<button class="hb-pick" type="button" data-ok="' + (k === 0 ? 1 : 0) + '">' +
             '<span class="hb-ring">' + disc(cover(x.cover, x.name), '', '24%') + '</span><b>' + esc(x.name) + '</b></button>').join('') + '</div>' +
           '<p class="hb-answer" aria-live="polite" data-right="' + esc(rich(right(one), {})) + '" data-wrong="' + esc(rich(wrong(one), {})) + '">' + esc(S.needle_hint) + '</p>' +
-          foot(i, n, '<span>' + esc(S.needle_skip) + '</span>');
+          foot(i, n);
         style = '--g1:#151517;--g2:#09090A;--ac:#E9C27A';
         break;
       }
