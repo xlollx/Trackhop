@@ -464,8 +464,7 @@ object LidarrSend {
     /** The line that says [n] songs were left out ([onlyFromSpotify]); null for none. */
     fun leftOutLine(n: Int): String? = when {
         n <= 0 -> null
-        n == 1 -> "1 song only found in Spotify playlists was left out."
-        else -> "$n songs only found in Spotify playlists were left out."
+        else -> Texts.plural("web_lidarr_left_out", n, n)
     }
 
     private fun sameRecording(want: Wanted.Want, recording: Recording): Boolean {
@@ -605,11 +604,11 @@ object LidarrSend {
             } catch (e: Exception) {
                 failures++
                 deferred += want
-                errors += Issue(want.toString(), e.message ?: "MusicBrainz lookup failed.")
+                errors += Issue(want.toString(), e.message ?: Texts.t("web_lidarr_mb_failed"))
             }
         }
         if (deferred.isNotEmpty()) {
-            errors += Issue("musicbrainz", "${deferred.size} songs were not looked up yet: MusicBrainz was slow or did not answer. Run it again later.")
+            errors += Issue("musicbrainz", Texts.t("web_lidarr_not_looked_up", deferred.size))
         }
         return Plan(songs, unmatched, deferred, errors)
     }
@@ -691,8 +690,8 @@ object LidarrSend {
         val todo = sendable.filter { research || memory.get(it.id) !is Sent.Done }
         val plan = plan(env, todo, budgetMs, now, lookup)
         val results = ArrayList<SongResult>()
-        plan.unmatched.forEach { results += SongResult(it, Status.UNMATCHED, message = "MusicBrainz knows no album or single with this song.") }
-        plan.deferred.forEach { results += SongResult(it, Status.DEFERRED, message = "Not looked up yet: run it again later.") }
+        plan.unmatched.forEach { results += SongResult(it, Status.UNMATCHED, message = Texts.t("web_lidarr_mb_no_album")) }
+        plan.deferred.forEach { results += SongResult(it, Status.DEFERRED, message = Texts.t("web_lidarr_not_yet")) }
 
         fun finish(sent: Result): Result {
             val result = sent.copy(leftOut = spotifyOnly.size)
@@ -795,7 +794,7 @@ object LidarrSend {
         for (t in targets) {
             val name = t.artist.name.ifBlank { t.artist.foreignArtistId }
             if (t.artist.id in waiting && t.artist.id !in ready) {
-                skip(t.songs, Status.DEFERRED, "Lidarr is still setting up $name: run it again in a few minutes.")
+                skip(t.songs, Status.DEFERRED, Texts.t("web_lidarr_setting_up", name))
                 continue
             }
             val albums = try {
@@ -807,7 +806,7 @@ object LidarrSend {
                 continue
             }
             if (albums.isEmpty()) {
-                skip(t.songs, Status.DEFERRED, "Lidarr has no albums for $name yet: run it again later.")
+                skip(t.songs, Status.DEFERRED, Texts.t("web_lidarr_no_albums", name))
                 continue
             }
             val mine = ArrayList<Int>()
@@ -817,7 +816,7 @@ object LidarrSend {
                 }
                 if (pick == null) {
                     out.results += SongResult(song.want, Status.UNAVAILABLE, song.artistMbid, song.releaseGroup,
-                        message = "Lidarr does not have it: its metadata profile may leave out Singles and EPs, or Lidarr has not refreshed $name yet.")
+                        message = Texts.t("web_lidarr_not_there", name))
                 } else {
                     matches += Match(song, pick.first, pick.second, t.fresh)
                     mine += pick.second.id
@@ -827,7 +826,7 @@ object LidarrSend {
             // monitorNewItems, would have monitored all of them: those are not ours to leave monitored.
             if (t.fresh) albums.filter { it.monitored && it.id !in mine }.forEach { unwanted += it.id }
             if (!t.fresh && !t.artist.monitored) {
-                out.notes += "$name is not monitored in Lidarr, and was left that way: the albums are searched now, but Lidarr will not look for them again later."
+                out.notes += Texts.t("web_lidarr_left_unmonitored", name)
             }
         }
 
@@ -852,7 +851,7 @@ object LidarrSend {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                out.issues += Issue("lidarr", "Could not unmonitor the other albums of the new artists: " + client.safeMessage(e))
+                out.issues += Issue("lidarr", Texts.t("web_lidarr_unmonitor_failed", client.safeMessage(e)))
             }
         }
         fun record(m: Match, status: Status, message: String? = null) {
@@ -882,7 +881,7 @@ object LidarrSend {
                 out.issues += Issue("lidarr", message)
                 matches.forEach {
                     when {
-                        it.album.id in monitor -> record(it, Status.MONITORED, "Monitored, but the search did not start: the next run searches it.")
+                        it.album.id in monitor -> record(it, Status.MONITORED, Texts.t("web_lidarr_search_not_started"))
                         it.album.id in search -> record(it, Status.FAILED, message)
                         else -> record(it, Status.ALREADY)
                     }
@@ -895,7 +894,7 @@ object LidarrSend {
             memory.done(m.song.want.id, m.album.id)
             when {
                 m.album.id in monitor -> record(m, Status.MONITORED)
-                m.album.id in search && !m.fresh -> record(m, Status.ALREADY, "Already monitored: searched again.")
+                m.album.id in search && !m.fresh -> record(m, Status.ALREADY, Texts.t("web_lidarr_searched_again"))
                 m.album.id in search -> record(m, Status.MONITORED)
                 else -> record(m, Status.ALREADY)
             }

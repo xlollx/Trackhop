@@ -14,51 +14,56 @@ import kotlinx.serialization.json.putJsonObject
  * Updating a Docker server with one click (Settings › Updates), through the updater the user runs
  * beside Trackhop ([Updater]): the Settings card and its forms, `/api/v1/updates` and, through it,
  * `trackhop update`. Only on a Docker server, only for the admin, and only once the admin has given
- * the updater's address and token. The texts are English for now (the pages are).
+ * the updater's address and token. The texts are the app's ([Texts]), in the language the server speaks.
  */
 internal object UpdaterTexts {
+    private fun t(key: String, vararg args: Any) = Texts.t("web_updater_$key", *args)
+
     // The one call and what came of it: said by the page, the API and the command line.
-    const val STARTED = "The updater took it. Trackhop restarts in a moment, once the new version is ready."
-    const val NOT_DOCKER = "One-click update is for Trackhop in Docker."
-    const val NOT_SET_UP = "No updater is set up: add its address and token in Settings › Updates."
-    const val NOT_HERE = "Updates are not set up on this server."
-    const val ADMIN_ONLY = "The update is the admin's."
-    fun refused(code: Int) = "The updater refused the token (HTTP $code): use the one it was started with (WATCHTOWER_HTTP_API_TOKEN)."
-    fun noApi(code: Int) = "The updater has no update call at this address (HTTP $code): check the address, and that it runs with WATCHTOWER_HTTP_API_ENDPOINTS=update."
-    const val TIMEOUT = "The updater did not answer in time. The update may still have started: this page shows the new version once Trackhop is back."
-    const val TLS = "Trackhop does not trust the updater's certificate. Inside the Docker network use http://, or give the updater a certificate Trackhop trusts."
-    const val CUT = "The updater closed the connection without an answer."
-    const val ADDRESS_UNUSABLE = "The saved updater address cannot be used: save it again in Settings › Updates."
-    const val TOKEN_UNSENDABLE = "The saved token cannot be sent: save it again in Settings › Updates."
-    fun unreachable(address: String) = "Trackhop cannot reach the updater at $address: is it running, in the same Docker network as Trackhop?"
-    fun busy(seconds: Int?) = "The updater is busy with another update: try again ${if (seconds != null) "in $seconds seconds" else "in a minute"}."
-    fun answered(code: Int, reason: String?) = "The updater answered HTTP $code${if (reason != null) ": $reason" else ""}."
+    val STARTED get() = t("started")
+    val NOT_DOCKER get() = t("not_docker")
+    val NOT_SET_UP get() = t("not_set_up")
+    val NOT_HERE get() = t("not_here")
+    val ADMIN_ONLY get() = t("admin_only")
+    fun refused(code: Int) = t("refused", code.toString())
+    fun noApi(code: Int) = t("no_api", code.toString())
+    val TIMEOUT get() = t("timeout")
+    val TLS get() = t("tls")
+    val CUT get() = t("cut")
+    val ADDRESS_UNUSABLE get() = t("address_unusable")
+    val TOKEN_UNSENDABLE get() = t("token_unsendable")
+    fun unreachable(address: String) = t("unreachable", address)
+    fun busy(seconds: Int?) = if (seconds != null) t("busy_seconds", seconds.toString()) else t("busy_minute")
+    fun answered(code: Int, reason: String?) = if (reason != null) t("answered_reason", code.toString(), reason) else t("answered", code.toString())
 
     // The settings form.
-    const val URL_EMPTY = "Write the updater's address, for example http://trackhop-updater:8080."
-    const val URL_LONG = "That address is too long."
-    const val URL_BAD = "That is not an address Trackhop can use: write it like http://trackhop-updater:8080."
-    const val URL_USERINFO = "Leave the token out of the address: it has its own field."
-    const val TOKEN_MISSING = "Write the token the updater was started with."
-    const val TOKEN_LONG = "That token is too long."
-    const val TOKEN_BAD = "A token holds letters, digits and symbols only, with no spaces."
-    const val SAVED = "Updater saved."
-    const val REMOVED = "Updater removed."
+    val URL_EMPTY get() = t("url_empty")
+    val URL_LONG get() = t("url_long")
+    val URL_BAD get() = t("url_bad")
+    val URL_USERINFO get() = t("url_userinfo")
+    val TOKEN_MISSING get() = t("token_missing")
+    val TOKEN_LONG get() = t("token_long")
+    val TOKEN_BAD get() = t("token_bad")
+    val SAVED get() = t("saved")
+    val REMOVED get() = t("removed")
 
     // The Updates card.
-    const val SUMMARY_NEW = "Set up one-click update"
-    const val SUMMARY_SET = "One-click update is set up"
-    const val INTRO = "Run an updater beside Trackhop (the guide shows how), then give its address and token here. Trackhop never touches Docker itself: it only asks the updater to update."
-    const val ADDRESS = "Updater address"
-    const val TOKEN = "Token"
-    const val TOKEN_KEPT = "saved: leave empty to keep it"
-    const val SAVE = "Save"
-    const val REMOVE = "Remove"
-    const val UPDATE_NOW = "Update now"
-    const val CONFIRM = "Update Trackhop now? It restarts in a moment, and a sync that is running stops."
-    const val READY = "The updater beside Trackhop can install it now. Trackhop restarts for a moment, and a sync that is running stops: run it again afterwards."
-    fun asked(time: String) = "Update asked at $time. The updater is pulling the new version: Trackhop restarts in a moment, and this page comes back by itself."
-    fun stillOld(time: String) = "The updater was asked at $time, but Trackhop has not restarted. Look at the updater's log (docker logs trackhop-updater)."
+    val SUMMARY_NEW get() = t("summary_new")
+    val SUMMARY_SET get() = t("summary_set")
+    val INTRO get() = t("intro")
+    val ADDRESS get() = t("address")
+    val TOKEN get() = t("token")
+    val TOKEN_KEPT get() = t("token_kept")
+    val SAVE get() = t("save")
+    val REMOVE get() = t("remove")
+    val UPDATE_NOW get() = t("update_now")
+    val CONFIRM get() = t("confirm")
+    val READY get() = t("ready")
+    val BY_HAND get() = t("by_hand")
+    val MORE get() = t("more")
+    val HOW get() = t("how")
+    fun asked(time: String) = t("asked", time)
+    fun stillOld(time: String) = t("still_old", time)
 }
 
 private const val GUIDE = "https://trackhop.org/guide/docker"
@@ -87,7 +92,7 @@ internal fun Web.dockerUpdate(version: String): String = when {
     Updater.waiting() -> ""
     Updater.state().ready -> """<p>${h(UpdaterTexts.READY)}</p>
 <div class="actions">${Html.postButton("/settings", UpdaterTexts.UPDATE_NOW, "", mapOf("action" to "update-now"), confirm = UpdaterTexts.CONFIRM)}</div>
-<p class="muted">By hand instead: <code>docker compose pull &amp;&amp; docker compose up -d</code>. <a href="$GUIDE#update">More</a></p>"""
+<p class="muted">${h(UpdaterTexts.BY_HAND)} <code>docker compose pull &amp;&amp; docker compose up -d</code>. <a href="$GUIDE#update">${h(UpdaterTexts.MORE)}</a></p>"""
     else -> howToUpdate(version)
 }
 
@@ -107,7 +112,7 @@ internal fun Web.updaterPanel(): String {
     val s = Updater.state()
     val summary = if (s.ready) UpdaterTexts.SUMMARY_SET else UpdaterTexts.SUMMARY_NEW
     return """<details id="updater"><summary>${h(summary)}</summary>
-<p class="muted">${h(UpdaterTexts.INTRO)} <a href="$GUIDE#update-with-one-click">How</a></p>
+<p class="muted">${h(UpdaterTexts.INTRO)} <a href="$GUIDE#update-with-one-click">${h(UpdaterTexts.HOW)}</a></p>
 <form method="post" action="/settings"><input type="hidden" name="action" value="updater">
 <label for="updater-url">${h(UpdaterTexts.ADDRESS)}</label><input id="updater-url" name="url" type="text" inputmode="url" value="${h(s.url)}" placeholder="http://trackhop-updater:8080" autocomplete="off" spellcheck="false">
 <label for="updater-token">${h(UpdaterTexts.TOKEN)}</label><input id="updater-token" name="token" type="password" autocomplete="new-password" placeholder="${if (s.tokenSet) h(UpdaterTexts.TOKEN_KEPT) else ""}">

@@ -74,7 +74,7 @@ internal fun Web.transfersPage(r: Web.Req) {
         val state = when {
             job.id in running || report == null -> """<span class="muted">Sending…</span>"""
             report.error != null -> """<span class="err">${h(report.error)}</span>"""
-            else -> Setlists.summary(report).let { s -> """<span class="ok">+${s.added}</span> <span class="muted">· ${s.alreadyThere} already there · ${s.notFound} not found${if (s.refused > 0) " · ${s.refused} rejected by ${h(where)}" else ""}</span>""" }
+            else -> Setlists.summary(report).let { s -> """<span class="ok">+${s.added}</span> <span class="muted">· ${s.alreadyThere} already there · ${s.notFound} not found${if (s.refused > 0) " · " + h(Texts.t("web_transfers_rejected", s.refused, where)) else ""}</span>""" }
         }
         val toReview = report?.let { OneOffs.toReview(it) } ?: 0
         val review = if (toReview > 0) """<a class="button" href="/syncs/${q(job.id)}/review/${q(report!!.id)}">Review ($toReview)</a> """ else ""
