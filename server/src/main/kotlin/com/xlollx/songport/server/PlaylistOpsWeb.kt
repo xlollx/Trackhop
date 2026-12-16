@@ -6,6 +6,7 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.LibraryTools
 import com.xlollx.songport.sync.PlaylistOps
+import com.xlollx.songport.sync.Signature
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -59,7 +60,7 @@ internal fun Web.startMake(p: MusicProvider, first: Playlist, op: String, with: 
         val parts = PlaylistMake.parts(op, finalName, sources, size, sort, dropDuplicates)
         val made = parts.map { (n, tracks) ->
             t.progress = "Creating “$n”…"
-            LibraryTools.createWith(env, p, n, MusicProvider.description("Trackhop"), tracks) { x -> t.progress = "“$n”: adding ${x.done}/${x.total}" }
+            LibraryTools.createWith(env, p, n, Signature.forNew(env), tracks) { x -> t.progress = "“$n”: adding ${x.done}/${x.total}" }
         }
         env.log("playlists", "${p.label(env)}: ${made.size} playlists made from ${first.name} ($op)")
         made.joinToString("") { m ->
