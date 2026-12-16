@@ -1873,6 +1873,8 @@
     <string name="discover_wrapped_recent_hint">%1$s은(는) 재생 횟수를 세지 않아요. 최근에 들은 곡으로 카드를 만들어요.</string>
     <string name="discover_wrapped_from_listening">%1$s 감상 기록 기준</string>
     <string name="discover_wrapped_from_playlists">내 플레이리스트 기준</string>
+    <string name="discover_wrapped_from_library">%1$s의 플레이리스트와 좋아요한 곡에서</string>
+    <string name="discover_wrapped_library_hint">%1$s의 플레이리스트와 좋아요한 곡으로 만들어요. %1$s은(는) 재생 기록을 공유하지 않아요.</string>
     <string name="discover_wrapped_eyebrow_month">나의 지난 1개월</string>
     <string name="discover_wrapped_eyebrow_half">나의 지난 6개월</string>
     <string name="discover_wrapped_eyebrow_year">나의 지난 12개월</string>

@@ -1915,6 +1915,8 @@
     <string name="discover_wrapped_recent_hint">%1$s no cuenta las reproducciones: la tarjeta se hace con lo último que escuchaste.</string>
     <string name="discover_wrapped_from_listening">De lo que escuchas en %1$s</string>
     <string name="discover_wrapped_from_playlists">De tus playlists</string>
+    <string name="discover_wrapped_from_library">De tus playlists y canciones que te gustan en %1$s</string>
+    <string name="discover_wrapped_library_hint">Hecho con tus playlists y canciones que te gustan en %1$s: %1$s no comparte tus escuchas.</string>
     <string name="discover_wrapped_eyebrow_month">Mi último mes</string>
     <string name="discover_wrapped_eyebrow_half">Mis últimos 6 meses</string>
     <string name="discover_wrapped_eyebrow_year">Mis últimos 12 meses</string>

@@ -1926,6 +1926,8 @@
     <string name="discover_wrapped_recent_hint">%1$s does not count plays: the card is made from your latest plays.</string>
     <string name="discover_wrapped_from_listening">From your listening on %1$s</string>
     <string name="discover_wrapped_from_playlists">From your playlists</string>
+    <string name="discover_wrapped_from_library">From your playlists and liked songs on %1$s</string>
+    <string name="discover_wrapped_library_hint">Made from your playlists and liked songs on %1$s: %1$s doesn\'t share your plays.</string>
     <string name="discover_wrapped_eyebrow_month">My last month</string>
     <string name="discover_wrapped_eyebrow_half">My last 6 months</string>
     <string name="discover_wrapped_eyebrow_year">My last 12 months</string>

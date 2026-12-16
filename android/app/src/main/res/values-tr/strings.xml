@@ -1905,6 +1905,8 @@
     <string name="discover_wrapped_recent_hint">%1$s dinlenme sayısı tutmaz: kart son dinlediklerinden yapılır.</string>
     <string name="discover_wrapped_from_listening">%1$s dinlemelerinden</string>
     <string name="discover_wrapped_from_playlists">Çalma listelerinden</string>
+    <string name="discover_wrapped_from_library">%1$s üzerindeki çalma listelerinden ve beğendiğin şarkılardan</string>
+    <string name="discover_wrapped_library_hint">%1$s üzerindeki çalma listelerinden ve beğendiğin şarkılardan yapılır: %1$s dinlemelerini paylaşmaz.</string>
     <string name="discover_wrapped_eyebrow_month">Son ayım</string>
     <string name="discover_wrapped_eyebrow_half">Son 6 ayım</string>
     <string name="discover_wrapped_eyebrow_year">Son 12 ayım</string>

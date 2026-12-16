@@ -1874,6 +1874,8 @@
     <string name="discover_wrapped_recent_hint">%1$s 不统计播放次数：卡片根据你最近播放的歌曲生成。</string>
     <string name="discover_wrapped_from_listening">来自你在 %1$s 的收听记录</string>
     <string name="discover_wrapped_from_playlists">来自你的歌单</string>
+    <string name="discover_wrapped_from_library">来自你在 %1$s 的歌单和喜欢的歌曲</string>
+    <string name="discover_wrapped_library_hint">根据你在 %1$s 的歌单和喜欢的歌曲制作：%1$s 不提供播放记录。</string>
     <string name="discover_wrapped_eyebrow_month">我的近一个月</string>
     <string name="discover_wrapped_eyebrow_half">我的近半年</string>
     <string name="discover_wrapped_eyebrow_year">我的近一年</string>

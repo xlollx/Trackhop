@@ -1915,6 +1915,8 @@
     <string name="discover_wrapped_recent_hint">O %1$s não conta reproduções: o cartão é feito com o que você ouviu por último.</string>
     <string name="discover_wrapped_from_listening">Do que você ouve no %1$s</string>
     <string name="discover_wrapped_from_playlists">Das suas playlists</string>
+    <string name="discover_wrapped_from_library">Das suas playlists e músicas curtidas em %1$s</string>
+    <string name="discover_wrapped_library_hint">Feito com suas playlists e músicas curtidas em %1$s: %1$s não compartilha o que você ouve.</string>
     <string name="discover_wrapped_eyebrow_month">Meu último mês</string>
     <string name="discover_wrapped_eyebrow_half">Meus últimos 6 meses</string>
     <string name="discover_wrapped_eyebrow_year">Meus últimos 12 meses</string>

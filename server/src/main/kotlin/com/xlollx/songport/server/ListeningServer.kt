@@ -43,6 +43,15 @@ internal object ServerListening {
         }
     }
 
+    /**
+     * The music services connected whose Hopback is made from their own library (playlists and liked
+     * songs): every one without a listening source among [listening] ([Listening.libraryServices]).
+     */
+    fun libraries(env: Env, listening: List<Pair<Listening.Source, MusicProvider>>): List<MusicProvider> = Listening.libraryServices(
+        Providers.connectors().filter { it.requiresAuth && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING && it.isConnected(env) },
+        listening,
+    )
+
     /** The choices offered for a Hopback among [all]: one Spotify, the official sign-in standing for both when both are connected. As the app's wrappedChoices. */
     fun choices(all: List<Pair<Listening.Source, MusicProvider>>): List<Pair<Listening.Source, MusicProvider>> =
         if (all.any { it.first == Listening.Source.SPOTIFY }) all.filterNot { it.first == Listening.Source.SPOTIFY_WEB } else all

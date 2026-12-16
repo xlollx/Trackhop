@@ -1,6 +1,7 @@
 package com.xlollx.songport.sync
 
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.net.arr
 import com.xlollx.songport.net.get
 import com.xlollx.songport.net.long
@@ -108,6 +109,20 @@ object Listening {
      */
     fun choose(available: Collection<Source>, wanted: Source?): Source? =
         wanted?.takeIf { it in available } ?: available.filter { it != Source.APPLE }.minByOrNull { it.ordinal }
+
+    /**
+     * The services whose Hopback is made from their own library (playlists and liked songs), among the
+     * music services connected ([services]): every one that has no listening source among [listening]
+     * (the sources offered, before one Spotify is kept), by connector, by service or by brand (Deezer's
+     * web connector is Deezer, whose plays are read). Each makes its own Hopback: picking one reads
+     * that service and no other.
+     */
+    fun libraryServices(services: List<MusicProvider>, listening: List<Pair<Source, MusicProvider>>): List<MusicProvider> {
+        val brands = listening.map { Wrapped.brandName(it.second.familyName).lowercase() }.toSet()
+        return services.filter { p ->
+            listening.none { (_, l) -> l.id == p.id || l.serviceId == p.serviceId } && Wrapped.brandName(p.familyName).lowercase() !in brands
+        }
+    }
 
     /** The period to read from [source]: [wanted] when the source can tell it, else its first. */
     fun period(source: Source, wanted: Period?): Period = wanted?.takeIf { it in source.periods } ?: source.periods.first()

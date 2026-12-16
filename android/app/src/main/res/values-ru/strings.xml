@@ -1973,6 +1973,8 @@
     <string name="discover_wrapped_recent_hint">%1$s не считает прослушивания: карточка делается по последним прослушанным трекам.</string>
     <string name="discover_wrapped_from_listening">По вашим прослушиваниям в %1$s</string>
     <string name="discover_wrapped_from_playlists">По вашим плейлистам</string>
+    <string name="discover_wrapped_from_library">Из ваших плейлистов и любимых треков в %1$s</string>
+    <string name="discover_wrapped_library_hint">Из ваших плейлистов и любимых треков в %1$s: %1$s не делится прослушиваниями.</string>
     <string name="discover_wrapped_eyebrow_month">Мой последний месяц</string>
     <string name="discover_wrapped_eyebrow_half">Мои последние 6 месяцев</string>
     <string name="discover_wrapped_eyebrow_year">Мои последние 12 месяцев</string>

@@ -1874,6 +1874,8 @@
     <string name="discover_wrapped_recent_hint">%1$s は再生回数を数えないため、最近再生した曲からカードを作ります。</string>
     <string name="discover_wrapped_from_listening">%1$s での再生履歴から</string>
     <string name="discover_wrapped_from_playlists">あなたのプレイリストから</string>
+    <string name="discover_wrapped_from_library">%1$s のプレイリストとお気に入りの曲から</string>
+    <string name="discover_wrapped_library_hint">%1$s のプレイリストとお気に入りの曲から作ります。%1$s は再生履歴を共有しません。</string>
     <string name="discover_wrapped_eyebrow_month">この1か月</string>
     <string name="discover_wrapped_eyebrow_half">この6か月</string>
     <string name="discover_wrapped_eyebrow_year">この12か月</string>

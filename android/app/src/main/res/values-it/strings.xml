@@ -1907,6 +1907,8 @@
     <string name="discover_wrapped_recent_hint">%1$s non conta gli ascolti: la scheda nasce dai tuoi ascolti più recenti.</string>
     <string name="discover_wrapped_from_listening">Dai tuoi ascolti su %1$s</string>
     <string name="discover_wrapped_from_playlists">Dalle tue playlist</string>
+    <string name="discover_wrapped_from_library">Dalle tue playlist e dai brani che ti piacciono su %1$s</string>
+    <string name="discover_wrapped_library_hint">Fatto dalle tue playlist e dai brani che ti piacciono su %1$s: %1$s non condivide gli ascolti.</string>
     <string name="discover_wrapped_eyebrow_month">Il mio ultimo mese</string>
     <string name="discover_wrapped_eyebrow_half">I miei ultimi 6 mesi</string>
     <string name="discover_wrapped_eyebrow_year">I miei ultimi 12 mesi</string>

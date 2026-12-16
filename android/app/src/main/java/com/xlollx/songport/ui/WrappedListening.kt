@@ -69,14 +69,46 @@ import kotlinx.coroutines.CancellationException
 /** The value of [com.xlollx.songport.data.Settings.wrappedSource] that asks for the playlists. */
 internal const val WRAPPED_FROM_PLAYLISTS = "playlists"
 
+/**
+ * The start of [com.xlollx.songport.data.Settings.wrappedSource] for the Hopback of one service's own
+ * library (its playlists and liked songs), the connector's id after it: never read as a listening source.
+ */
+internal const val WRAPPED_FROM_LIBRARY = "library:"
+
 /** The listening services connected, the best first, each with the connector that reads it (the first connected one). */
 internal fun listeningSources(ctx: Context): List<Pair<Listening.Source, MusicProvider>> {
     // The Wrapped and the poster from real listening are 1.18's (Features): before it, both read the playlists, as in 1.16.
     if (!com.xlollx.songport.Features.v2) return emptyList()
-    val connected = Connections.connected(ctx.env, Providers.connectors().filter { it.requiresAuth })
-    return Listening.Source.entries.mapNotNull { s ->
-        connected.firstOrNull { p -> p.serviceId == s.serviceId && listeningOffered(s, p) }?.let { s to it }
-    }
+    return listeningOf(Connections.connected(ctx.env, Providers.connectors().filter { it.requiresAuth }))
+}
+
+/** The listening sources among the [connected] connectors, the best first, each with the first connector that reads it in this build. */
+internal fun listeningOf(
+    connected: List<MusicProvider>, builtIn: Boolean = BridgePlugin.builtIn, full: Boolean = BridgePlugin.full,
+): List<Pair<Listening.Source, MusicProvider>> = Listening.Source.entries.mapNotNull { s ->
+    connected.firstOrNull { p -> p.serviceId == s.serviceId && listeningOffered(s, p, builtIn, full) }?.let { s to it }
+}
+
+/** This device's [hopbackChoices]: none before 1.18 (Features), whose Hopback reads the playlists only. */
+internal fun hopbackChoices(ctx: Context, services: List<MusicProvider>): HopbackChoices =
+    if (!com.xlollx.songport.Features.v2) HopbackChoices(emptyList(), emptyList())
+    else hopbackChoices(Connections.connected(ctx.env, Providers.connectors().filter { it.requiresAuth }), services)
+
+/** Hopback's chips: the listening sources first (one Spotify), then the library of each other music service. */
+internal class HopbackChoices(val listening: List<Pair<Listening.Source, MusicProvider>>, val libraries: List<MusicProvider>)
+
+/**
+ * What a Hopback can be made from, among the [connected] connectors and the music services connected
+ * ([services], those whose playlists are read): each service makes its own. One with a listening
+ * source offered in this build ([listeningOffered]: TIDAL's only where the connectors are built in)
+ * reads its plays; every other one its playlists and liked songs ([Listening.libraryServices]).
+ */
+internal fun hopbackChoices(
+    connected: List<MusicProvider>, services: List<MusicProvider>,
+    builtIn: Boolean = BridgePlugin.builtIn, full: Boolean = BridgePlugin.full,
+): HopbackChoices {
+    val listening = listeningOf(connected, builtIn, full)
+    return HopbackChoices(wrappedChoices(listening), Listening.libraryServices(services, listening))
 }
 
 /**
@@ -166,6 +198,8 @@ internal fun wrappedEyebrow(ctx: Context, w: Wrapped.Saved): String = when (List
 /** Where a Wrapped comes from, said plainly with the service's own name: "From your listening on Last.fm", "From your playlists". */
 internal fun wrappedSourceLine(ctx: Context, w: Wrapped.Saved): String =
     w.services.firstOrNull()?.takeIf { w.listening }?.let { ctx.getString(R.string.discover_wrapped_from_listening, it.name) }
+        // One service's own library: named, as its card's mark shows it.
+        ?: w.services.singleOrNull()?.let { ctx.getString(R.string.discover_wrapped_from_library, it.name) }
         ?: ctx.getString(R.string.discover_wrapped_from_playlists)
 
 /**
@@ -182,12 +216,15 @@ internal fun WrappedSourcePicker(
     enabled: Boolean,
     onSource: (Listening.Source?) -> Unit,
     onPeriod: (Listening.Period) -> Unit,
+    libraries: List<MusicProvider> = emptyList(),
+    chosenLibrary: MusicProvider? = null,
+    onLibrary: (MusicProvider) -> Unit = {},
 ) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     ToolSection(stringResource(R.string.discover_wrapped_source), hint = stringResource(R.string.discover_wrapped_source_hint)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             sources.forEach { (s, p) ->
-                val on = s == chosen
+                val on = s == chosen && chosenLibrary == null
                 FilterChip(
                     selected = on, enabled = enabled, onClick = { onSource(s) },
                     label = { Text(p.brand) },
@@ -195,7 +232,17 @@ internal fun WrappedSourcePicker(
                     trailingIcon = if (on) ({ Icon(Icons.Filled.CheckCircle, null, Modifier.size(18.dp)) }) else null,
                 )
             }
-            val on = chosen == null
+            // Every other music service: its own playlists and liked songs, that service alone.
+            libraries.forEach { p ->
+                val on = p.id == chosenLibrary?.id
+                FilterChip(
+                    selected = on, enabled = enabled, onClick = { onLibrary(p) },
+                    label = { Text(p.brand) },
+                    leadingIcon = { ServiceLogo(p, size = 20.dp) },
+                    trailingIcon = if (on) ({ Icon(Icons.Filled.CheckCircle, null, Modifier.size(18.dp)) }) else null,
+                )
+            }
+            val on = chosen == null && chosenLibrary == null
             FilterChip(
                 selected = on, enabled = enabled, onClick = { onSource(null) },
                 label = { Text(stringResource(R.string.discover_wrapped_playlists)) },
@@ -203,7 +250,9 @@ internal fun WrappedSourcePicker(
                 trailingIcon = if (on) ({ Icon(Icons.Filled.CheckCircle, null, Modifier.size(18.dp)) }) else null,
             )
         }
-        if (chosen != null && chosen.periods.size > 1) {
+        if (chosenLibrary != null) {
+            Text(stringResource(R.string.discover_wrapped_library_hint, chosenLibrary.brand), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else if (chosen != null && chosen.periods.size > 1) {
             ToolSegmented(chosen.periods.map { periodLabel(ctx, it) }, chosen.periods.indexOf(period).coerceAtLeast(0), Modifier.fillMaxWidth(), enabled = enabled) { onPeriod(chosen.periods[it]) }
         } else if (chosen != null) {
             val name = sources.firstOrNull { it.first == chosen }?.second?.brand.orEmpty()

@@ -34,7 +34,8 @@ internal class CliV2(private val c: CliCommands) {
                     "hopback card <file.png> [<hopback>]",
                 ), "your Hopback from what you really played: top artists and songs, musical age, as a card",
                     "Made from a listening service connected here: Last.fm, ListenBrainz, your Navidrome, Jellyfin, Emby, Plex or Lyrion server's\n" +
-                        "play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music's recent plays. --source picks one (as trackhop hopback\n" +
+                        "play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music's recent plays; any other music service connected\n" +
+                        "makes its own from its playlists and liked songs (--source qobuz). --source picks one (as trackhop hopback\n" +
                         "lists them; the best one without it), --period the span (the nearest one the service can tell). Each Hopback is kept:\n" +
                         "list and show read them back (<hopback> is its id, or latest), card saves its card as a PNG image.",
                     listOf("new", "list", "show", "card")),
@@ -123,8 +124,11 @@ internal class CliV2(private val c: CliCommands) {
             val r = api.get("hopback").jsonObject
             if (c.asJson) print(r).let { 0 } else {
                 val sources = r.list("sources")
-                if (sources.isEmpty()) out.println("No listening service connected: connect Last.fm, ListenBrainz, your own server, Spotify, Deezer, TIDAL or YouTube Music in Services.")
-                else out.println("Listening services: " + sources.joinToString(", ") { "${it.s("service")} (${it.s("source")}: ${(it["periods"] as? JsonArray).orEmpty().joinToString("/") { e -> e.str().orEmpty() }})" })
+                if (sources.isEmpty()) out.println("No listening service connected: connect Last.fm, ListenBrainz, your own server, Spotify, Deezer, TIDAL or YouTube Music, or any music service, in Services.")
+                else out.println("Services: " + sources.joinToString(", ") {
+                    val periods = (it["periods"] as? JsonArray).orEmpty().joinToString("/") { e -> e.str().orEmpty() }
+                    "${it.s("service")} (${it.s("source")}: ${periods.ifEmpty { "playlists and liked songs" }})"
+                })
                 val made = r.list("hopback")
                 if (made.isEmpty()) out.println("No Hopback made yet: trackhop hopback new")
                 else {

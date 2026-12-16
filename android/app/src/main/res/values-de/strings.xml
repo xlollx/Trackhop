@@ -1907,6 +1907,8 @@
     <string name="discover_wrapped_recent_hint">%1$s zählt keine Wiedergaben: Die Karte entsteht aus deinen letzten Wiedergaben.</string>
     <string name="discover_wrapped_from_listening">Aus deinem Hörverlauf bei %1$s</string>
     <string name="discover_wrapped_from_playlists">Aus deinen Playlists</string>
+    <string name="discover_wrapped_from_library">Aus deinen Playlists und Lieblingssongs auf %1$s</string>
+    <string name="discover_wrapped_library_hint">Aus deinen Playlists und Lieblingssongs auf %1$s: %1$s teilt deine Wiedergaben nicht.</string>
     <string name="discover_wrapped_eyebrow_month">Mein letzter Monat</string>
     <string name="discover_wrapped_eyebrow_half">Meine letzten 6 Monate</string>
     <string name="discover_wrapped_eyebrow_year">Meine letzten 12 Monate</string>

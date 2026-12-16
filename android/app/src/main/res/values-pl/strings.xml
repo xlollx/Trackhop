@@ -1975,6 +1975,8 @@
     <string name="discover_wrapped_recent_hint">%1$s nie liczy odtworzeń: karta powstaje z Twoich ostatnich odsłuchań.</string>
     <string name="discover_wrapped_from_listening">Z Twoich odsłuchań w %1$s</string>
     <string name="discover_wrapped_from_playlists">Z Twoich playlist</string>
+    <string name="discover_wrapped_from_library">Z Twoich playlist i polubionych utworów w %1$s</string>
+    <string name="discover_wrapped_library_hint">Z Twoich playlist i polubionych utworów w %1$s: %1$s nie udostępnia odtworzeń.</string>
     <string name="discover_wrapped_eyebrow_month">Mój ostatni miesiąc</string>
     <string name="discover_wrapped_eyebrow_half">Moje ostatnie 6 miesięcy</string>
     <string name="discover_wrapped_eyebrow_year">Moje ostatnie 12 miesięcy</string>

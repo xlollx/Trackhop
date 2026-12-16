@@ -246,21 +246,73 @@ class DiscoverV2Test {
         assertEquals(0, r.obj["topTracks"]?.jsonArray?.size ?: 0)
     }
 
-    @Test fun tidalTellsTheArtistsAndAnotherServiceTheSongs() {
-        ServerWrapped.fake = ServerWrapped.Fake(listOf(Listening.Source.LASTFM to LastFmProvider(), Listening.Source.TIDAL to TidalProvider())) { s, _ ->
+    /**
+     * A TIDAL Hopback is TIDAL's alone: the artists from its activity, the songs from its own playlists
+     * and liked songs; Last.fm, connected too, is never read, and the card names TIDAL only.
+     */
+    @Test fun aTidalHopbackNeverReadsAnotherService() {
+        val asked = java.util.Collections.synchronizedList(ArrayList<Listening.Source>())
+        val read = java.util.Collections.synchronizedList(ArrayList<String>())
+        val tidal = TidalProvider()
+        ServerWrapped.fake = ServerWrapped.Fake(
+            listOf(Listening.Source.LASTFM to LastFmProvider(), Listening.Source.TIDAL to tidal),
+            library = { p -> read += p.id; if (p.id == tidal.id) listOf(Track("t1", "Tidal Song", listOf("Band T")), Track("t2", "Other", listOf("Band V"))) else emptyList() },
+        ) { s, _ ->
+            asked += s
             if (s == Listening.Source.TIDAL) Listening.Report(emptyList(), listOf(Listening.ArtistPlays("Band T", 500)))
             else Listening.fromCounts(listOf(play("Hit", "Band A", 40)))
         }
-        val w = api("POST", "hopback", """{"source":"tidal"}""").obj
+        val r = api("POST", "hopback", """{"source":"tidal"}""")
+        assertEquals(r.text, 200, r.code)
+        val w = r.obj
         assertEquals("Band T", w["topArtists"]!!.jsonArray[0].jsonObject.s("name"))
-        assertEquals("Hit", w["topTracks"]!!.jsonArray[0].jsonObject.s("title"))
+        assertFalse(r.text, r.text.contains("Hit") || r.text.contains("Band A"))
+        assertEquals(listOf(Listening.Source.TIDAL), asked.distinct())
+        assertEquals(listOf(tidal.id), read.distinct())
+        assertEquals(listOf("TIDAL"), w["services"]!!.jsonArray.map { it.jsonObject.s("name") })
+    }
+
+    /**
+     * Every other music service connected makes its own Hopback from its playlists and liked songs:
+     * listed after the listening ones, chosen by its service or connector id, reading that service
+     * alone; each artist's number is its songs there, not plays.
+     */
+    @Test fun aServiceWithoutPlaysMakesItsOwnHopbackFromItsLibrary() {
+        val kkbox = com.xlollx.songport.providers.KkboxProvider()
+        val other = com.xlollx.songport.providers.KkboxProvider("2")
+        val read = java.util.Collections.synchronizedList(ArrayList<String>())
+        ServerWrapped.fake = ServerWrapped.Fake(
+            listOf(Listening.Source.LASTFM to LastFmProvider()), libraries = listOf(kkbox, other),
+            library = { p -> read += p.id; if (p.id == kkbox.id) listOf(Track("a", "One", listOf("Band K")), Track("b", "Two", listOf("Band K")), Track("c", "Three", listOf("Band L"))) else listOf(Track("z", "Elsewhere", listOf("Band Z"))) },
+        ) { _, _ -> Listening.fromCounts(listOf(play("Hit", "Band A", 40))) }
+        val sources = api("GET", "hopback").obj["sources"]!!.jsonArray.map { it.jsonObject }
+        assertEquals(listOf("lastfm", kkbox.serviceId, other.serviceId), sources.map { it.s("source") })
+        assertEquals("true", sources[1].s("library"))
+        for (asked in listOf(kkbox.serviceId, kkbox.id)) {
+            read.clear()
+            val r = api("POST", "hopback", """{"source":"$asked"}""")
+            assertEquals(r.text, 200, r.code)
+            assertEquals(listOf(kkbox.id), read.distinct())
+            val w = r.obj
+            assertEquals("Band K", w["topArtists"]!!.jsonArray[0].jsonObject.s("name"))
+            assertEquals(1, w["services"]!!.jsonArray.size)
+            assertFalse(r.text, r.text.contains("Band A") || r.text.contains("Band Z"))
+        }
+        val id = api("GET", "hopback/latest").obj.s("id")!!
+        val html = page("/tools/hopback/$id").body()
+        assertTrue(html, html.contains("2 songs"))
+        assertFalse(html, html.contains("plays<"))
+        val pageHtml = page("/tools/hopback").body()
+        assertTrue(pageHtml.contains("(playlists and liked songs)</option>"))
+        // The page's own list keeps the listening services first.
+        assertTrue(pageHtml.indexOf("<option value=\"lastfm\"") < pageHtml.indexOf("(playlists and liked songs)</option>"))
     }
 
     /**
      * Spotify is a Hopback source again (the user's choice): listed, made from when asked for under
      * each of its names (the official one, the web player's key and service id, its connector's id),
-     * by the API, its deprecated wrapped alias, the command line under both names and MCP; and TIDAL's
-     * songs may come from it. The page offers it and says nothing about a data download.
+     * by the API, its deprecated wrapped alias, the command line under both names and MCP. The page
+     * offers it and says nothing about a data download.
      */
     @Test fun spotifyIsAHopbackSourceAgain() {
         val asked = java.util.Collections.synchronizedList(ArrayList<Listening.Source>())
@@ -285,10 +337,10 @@ class DiscoverV2Test {
                 assertEquals(r.text, "From Spotify", r.obj["topTracks"]!!.jsonArray[0].jsonObject.s("title"))
             }
         }
-        // TIDAL tells the artists; the songs come from the next service that has some: Spotify, as before.
+        // TIDAL is TIDAL's alone: its artists, no song from Spotify.
         val w = api("POST", "hopback", """{"source":"tidal"}""").obj
         assertEquals("Band T", w["topArtists"]!!.jsonArray[0].jsonObject.s("name"))
-        assertEquals("From Spotify", w["topTracks"]!!.jsonArray[0].jsonObject.s("title"))
+        assertEquals(0, w["topTracks"]?.jsonArray?.size ?: 0)
         // Without a source: the best one connected, Spotify's.
         val best = api("POST", "hopback", "{}")
         assertEquals(best.text, 200, best.code)
