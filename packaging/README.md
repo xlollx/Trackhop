@@ -27,6 +27,7 @@ note off each one once its channel is live.
 | CapRover | `caprover/` | **Live** (merged 21/11, One-Click Apps) | A pull request to `caprover/one-click-apps` (`public/v4/apps/trackhop.yml`, logo in `public/v4/logos/`) | Users pick the version; the default bumped by pull request |
 | Railway | `railway/README.md` | **Live** ([template](https://railway.com/deploy/NC9rYj), README button) | The template made in Railway's dashboard, its link in the README | Follows `latest` |
 | Render | `render.yaml` (repository root) | **Live** (README button) | Nothing: the README's button reads `render.yaml` | Follows `latest` |
+| Grafana dashboard (and a Compose kit with Prometheus) | `grafana/` | Ready, not on grafana.com yet | The dashboard uploaded at grafana.com (account, *Dashboards*), with `grafana/dashboard.png` | The image versions in `grafana/docker-compose.yml` bumped (Trackhop's after its release); the dashboard uploaded again when it changes |
 
 Secrets and variables go in GitHub: *Settings › Secrets and variables › Actions*, in the
 *Secrets* or *Variables* tab, *New repository secret/variable*.
@@ -476,3 +477,37 @@ through the dashboard's *One-Click Apps › TEMPLATE*, open the pull request.
 **Railway.** `railway/README.md`. **Render.** `render.yaml` at the repository root; the button is
 `https://render.com/deploy?repo=https://github.com/xlollx/Trackhop`. A Render disk needs a paid
 instance; billed to the user's account, like Azure.
+
+---
+
+## Grafana dashboard (and a Compose kit with Prometheus)
+
+**In the repository.** `grafana/`: `dashboards/trackhop-dashboard.json` (Grafana 10.4 or newer, a
+Prometheus data source; `__inputs` with `DS_PROMETHEUS`, so it imports from grafana.com or the Import page, and
+a hidden data source variable of the same name so that Grafana's file provisioning resolves it too) and a
+Compose file that starts Trackhop, Prometheus and Grafana with the data source and the dashboard in place
+(`docker compose --profile monitoring up -d`; the steps are in `grafana/README.md`, summarised in
+`docs/guide/docker.md`, section API). It reads what `GET /api/v1/metrics` gives (`Api.metrics()`). Image
+versions are pinned on purpose (Trackhop, Prometheus, Grafana); the Grafana admin password and the API token
+come from `.env` and `secrets/`, which are git-ignored.
+
+**Once (the owner).** Upload `grafana/dashboards/trackhop-dashboard.json` at grafana.com (a free account,
+*Dashboards*, upload), with `grafana/dashboard.png` as its picture and the JSON's `description` as the text.
+That is not done from here. Its uid (`trackhop-sync-server`) stays the same in later versions.
+
+**Each release.** Bump the `trackhop` tag in `grafana/docker-compose.yml` to the new server version (like the
+Umbrel and Dokploy ones). Prometheus and Grafana only when wanted: both are pinned to a patch of a
+supported release. The tag must never be older than the release that
+has both of these. The counters since the server started (`Api.countRun`): before it, `trackhop_sync_added_total`,
+`_removed_total` and `_runs_failed_total` were summed from the stored runs (the last 200 of all the syncs), so they
+went down as old runs were forgotten, and the bars and totals of the dashboard were wrong once the history was
+full. And the last-run series read from the run history once the store has forgotten the run (`Api.lastRuns`):
+before it, `trackhop_sync_last_ok`, `_last_added`, `_last_removed`, `_last_not_found` and `_source_tracks` read 0
+for a sync that never ran and for one whose last run was older than those 200 (2.3.12 and before), and the
+dashboard's *Last result* and *Failing now* would show a failure that did not happen.
+
+**Changing the dashboard.** Import it into a scratch Grafana (*Dashboards › New › Import*), change it there,
+then export it as JSON for use in another instance (this writes `__inputs` back) and replace the file; keep the
+`uid`, and put the hidden `DS_PROMETHEUS` variable of `templating.list` back if the export dropped it. Open the
+result in a plain Grafana (Import) and in the Compose kit (file provisioning): both must show data and no panel
+errors.

@@ -28,6 +28,8 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.time.Duration
 import java.util.Base64
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.LongAdder
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
@@ -279,10 +281,54 @@ object Api {
     // ------------------------------------------------------------------ metrics
 
     /**
-     * The syncs as Prometheus metrics (text format 0.0.4), for Grafana and the like: one series per
-     * sync, labelled with its id and name, from its last run.
+     * What the runs that ended in this process added, removed and failed, per sync: the totals of
+     * [metrics]. Counted as each run ends ([countRun]), not summed from the stored runs: the store keeps
+     * only the last [com.xlollx.songport.data.FileStore.MAX_REPORTS] runs of all the syncs together, so
+     * such a sum goes down as old runs fall out of it and then stays flat, and Prometheus' increase() and
+     * rate() would read false jumps and no activity at all. A restart starts them again at 0, which
+     * Prometheus reads as the counter reset it is.
      */
-    fun metrics(env: ServerEnv, running: Set<String>): String = buildString {
+    private class RunCounts { val added = LongAdder(); val removed = LongAdder(); val failed = LongAdder() }
+    private val runCounts = ConcurrentHashMap<String, RunCounts>()
+    private fun counts(env: ServerEnv, syncId: String) = runCounts.computeIfAbsent(env.owner + "\u0000" + syncId) { RunCounts() }
+
+    /** A run ended (the report is its final one): its tracks, and its failure if it failed, join the totals of [metrics]. */
+    fun countRun(env: ServerEnv, syncId: String, report: SyncReport) {
+        val c = counts(env, syncId)
+        c.added.add(report.added.toLong())
+        c.removed.add(report.removed.toLong())
+        if (!report.ok) c.failed.increment()
+    }
+
+    /**
+     * Each sync's last run in the numbers of [RunNumbers], by the sync's id: its report in the store or,
+     * when the store has let that go (it keeps the last [com.xlollx.songport.data.FileStore.MAX_REPORTS]
+     * runs of all the syncs together), its line in the run history ([history], the lines of [RunHistory]),
+     * the one with the report's id. A sync that never ran, or whose last run is in neither, is not in the
+     * map: nothing is made up for it, least of all a 0.
+     */
+    internal fun lastRuns(env: ServerEnv, jobs: List<SyncJob>, history: () -> List<RunHistory.Entry> = { RunHistory.of(env).entries() }): Map<String, RunNumbers> {
+        val out = HashMap<String, RunNumbers>()
+        // The history is read once, and only when a report is missing from the store.
+        var lines: Map<String, RunHistory.Entry>? = null
+        for (j in jobs) {
+            val id = j.lastReportId ?: continue
+            val report = env.store.report(id)
+            if (report != null) { out[j.id] = RunNumbers.of(report); continue }
+            val byId = lines ?: runCatching { history() }.getOrElse { emptyList() }.associateBy { it.id }.also { lines = it }
+            byId[id]?.takeIf { it.sync == j.id }?.let { out[j.id] = RunNumbers.of(it) }
+        }
+        return out
+    }
+
+    /**
+     * The syncs as Prometheus metrics (text format 0.0.4), for Grafana and the like: one series per
+     * sync, labelled with its id and name. The `_last_` and `_source_` series are from its last run
+     * ([lastRuns]: the store's report, or the run history's line once the store has forgotten it); a
+     * sync whose last run neither has leaves them out, it never shows a 0 it does not know. The three
+     * `_total` series are counters of the runs since the server started ([RunCounts]).
+     */
+    fun metrics(env: ServerEnv, running: Set<String>, history: () -> List<RunHistory.Entry> = { RunHistory.of(env).entries() }): String = buildString {
         fun esc(v: String) = v.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ")
         val jobs = env.store.data.jobs
         fun gauge(name: String, help: String, value: Number) { append("# HELP $name $help\n# TYPE $name gauge\n$name $value\n") }
@@ -291,21 +337,21 @@ object Api {
         gauge("trackhop_syncs_running", "Syncs running now", running.size)
         gauge("trackhop_backup_last_run_timestamp_seconds", "Last full backup", Backups.lastRun(env) / 1000)
         // A run's numbers as the run history keeps them (RunNumbers): Tools › Statistics says the same.
-        val series = listOf(
-            Triple("trackhop_sync_last_run_timestamp_seconds", "When the sync last ran") { j: SyncJob, _: RunNumbers -> j.lastRunEpoch / 1000 },
-            Triple("trackhop_sync_last_ok", "1 if the last run succeeded") { _: SyncJob, n: RunNumbers -> if (n.ok) 1 else 0 },
-            Triple("trackhop_sync_last_added", "Tracks added by the last run") { _: SyncJob, n: RunNumbers -> n.added },
-            Triple("trackhop_sync_last_removed", "Tracks removed by the last run") { _: SyncJob, n: RunNumbers -> n.removed },
-            Triple("trackhop_sync_last_not_found", "Tracks not found by the last run") { _: SyncJob, n: RunNumbers -> n.notFound },
-            Triple("trackhop_sync_source_tracks", "Tracks in the source at the last run") { _: SyncJob, n: RunNumbers -> n.sourceTracks },
-            Triple("trackhop_sync_running", "1 while the sync runs") { j: SyncJob, _: RunNumbers -> if (j.id in running) 1 else 0 },
+        // A null leaves the sync out of that series (its last run is not known).
+        val last = lastRuns(env, jobs, history)
+        val series: List<Triple<String, String, (SyncJob, RunNumbers?) -> Number?>> = listOf(
+            Triple("trackhop_sync_last_run_timestamp_seconds", "When the sync last ran") { j: SyncJob, _: RunNumbers? -> j.lastRunEpoch / 1000 },
+            Triple("trackhop_sync_last_ok", "1 if the last run succeeded") { _: SyncJob, n: RunNumbers? -> n?.let { if (it.ok) 1 else 0 } },
+            Triple("trackhop_sync_last_added", "Tracks added by the last run") { _: SyncJob, n: RunNumbers? -> n?.added },
+            Triple("trackhop_sync_last_removed", "Tracks removed by the last run") { _: SyncJob, n: RunNumbers? -> n?.removed },
+            Triple("trackhop_sync_last_not_found", "Tracks not found by the last run") { _: SyncJob, n: RunNumbers? -> n?.notFound },
+            Triple("trackhop_sync_source_tracks", "Tracks in the source at the last run") { _: SyncJob, n: RunNumbers? -> n?.sourceTracks },
+            Triple("trackhop_sync_running", "1 while the sync runs") { j: SyncJob, _: RunNumbers? -> if (j.id in running) 1 else 0 },
         )
-        // Totals from the stored runs (the history the store keeps), so they survive a restart.
-        val reports = env.store.data.reports
         val totals = listOf(
-            Triple("trackhop_sync_runs_failed_total", "Stored runs that failed") { id: String -> reports.count { it.jobId == id && !RunNumbers.of(it).ok } },
-            Triple("trackhop_sync_added_total", "Tracks added by the stored runs") { id: String -> reports.filter { it.jobId == id }.sumOf { RunNumbers.of(it).added } },
-            Triple("trackhop_sync_removed_total", "Tracks removed by the stored runs") { id: String -> reports.filter { it.jobId == id }.sumOf { RunNumbers.of(it).removed } },
+            Triple("trackhop_sync_runs_failed_total", "Runs that failed since the server started") { id: String -> counts(env, id).failed.sum() },
+            Triple("trackhop_sync_added_total", "Tracks added by the runs since the server started") { id: String -> counts(env, id).added.sum() },
+            Triple("trackhop_sync_removed_total", "Tracks removed by the runs since the server started") { id: String -> counts(env, id).removed.sum() },
         )
         for ((name, help, value) in totals) {
             append("# HELP $name $help\n# TYPE $name counter\n")
@@ -314,8 +360,8 @@ object Api {
         for ((name, help, value) in series) {
             append("# HELP $name $help\n# TYPE $name gauge\n")
             for (j in jobs) {
-                val n = RunNumbers.of(j.lastReportId?.let { env.store.report(it) })
-                append("$name{id=\"${esc(j.id)}\",name=\"${esc(j.name)}\"} ${value(j, n)}\n")
+                val v = value(j, last[j.id]) ?: continue
+                append("$name{id=\"${esc(j.id)}\",name=\"${esc(j.name)}\"} $v\n")
             }
         }
     }
