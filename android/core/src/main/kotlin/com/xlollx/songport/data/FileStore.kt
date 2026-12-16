@@ -175,6 +175,10 @@ data class Settings(
     val wrappedSource: String = "",
     /** The period last chosen for a Wrapped of listening ([com.xlollx.songport.sync.Listening.Period.key]); "" = a month. */
     val wrappedPeriod: String = "",
+    /** Hopback's label (the picture shared) on a dark ground, not the paper. */
+    val hopbackLabelDark: Boolean = false,
+    /** The colour of Hopback's label, by its key (the app's HopbackLabel.INKS); "" = the press's crimson. */
+    val hopbackLabelInk: String = "",
     /** The "Did you know?" pill on Syncs (widgets, shortcuts, automation) was closed or opened: not shown again. */
     val tipsPillDismissed: Boolean = false,
     /**

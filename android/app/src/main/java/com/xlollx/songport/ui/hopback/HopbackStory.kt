@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -104,8 +105,14 @@ internal fun HopbackStoryDialog(w: Wrapped.Saved, onClose: () -> Unit) {
 }
 
 @Composable
-internal fun HopbackStory(w: Wrapped.Saved, onClose: () -> Unit) {
+internal fun HopbackStory(saved: Wrapped.Saved, onClose: () -> Unit) {
     val ctx = LocalContext.current
+    // Its songs and artists as the cards say them: a video's title made plain ("Artist - "Song" (Official Video)").
+    val w = remember(saved) { HopbackDeck.tidy(saved) }
+    // The label's look, the user's: kept with the settings, so the page's share and the next story use it too.
+    val store = remember { com.xlollx.songport.data.Store.get(ctx) }
+    val data by store.state.collectAsState()
+    val look = labelLook(data.settings)
     val locale = remember { ctx.resources.configuration.locales[0] }
     val cards = remember(w) { HopbackDeck.cards(w) }
     var images by remember(w.id) { mutableStateOf<Map<String, ImageBitmap>>(emptyMap()) }
@@ -139,7 +146,7 @@ internal fun HopbackStory(w: Wrapped.Saved, onClose: () -> Unit) {
         scope.launch {
             try {
                 val bmp = if (cards[page] == Card.LABEL) withContext(Dispatchers.Default) {
-                    if (square) HopbackLabel.square(ctx, label) else HopbackLabel.story(ctx, label)
+                    if (square) HopbackLabel.square(ctx, label, look) else HopbackLabel.story(ctx, label, look)
                 } else layers[page]?.let { layer ->
                     // Its last frame, not one in the middle of a roll or a flip: drawn again before it is taken.
                     ended.value = page
@@ -181,7 +188,11 @@ internal fun HopbackStory(w: Wrapped.Saved, onClose: () -> Unit) {
                                     )
                                 },
                         ) {
-                            Sheet(cardW) { HopbackCard(cards[page], story, clock, label, onSkip = { go(page + 1) }) }
+                            Sheet(cardW) {
+                                HopbackCard(cards[page], story, clock, label, look, onLook = { l ->
+                                    store.updateSettings { it.copy(hopbackLabelDark = l.dark, hopbackLabelInk = l.ink) }
+                                }, onSkip = { go(page + 1) })
+                            }
                         }
                     }
                     Sheet(cardW) { Progress(pager, cards.size, motion) }
@@ -260,8 +271,12 @@ private fun Progress(pager: PagerState, count: Int, motion: Boolean) {
     }
 }
 
-/** The picture shared from the Hopback's page: the label, 9:16 and 1:1. */
-internal suspend fun labelPictures(ctx: Context, w: Wrapped.Saved): Map<Cards.Format, Bitmap> = withContext(Dispatchers.Default) {
-    val k = HopbackLabel.content(ctx, w)
-    mapOf(Cards.Format.STORY to HopbackLabel.story(ctx, k), Cards.Format.SQUARE to HopbackLabel.square(ctx, k))
+/** The label's look the user chose ([com.xlollx.songport.data.Settings]): dark or light, and its colour. */
+internal fun labelLook(s: com.xlollx.songport.data.Settings): HopbackLabel.Look =
+    HopbackLabel.Look(s.hopbackLabelDark, HopbackLabel.INKS.firstOrNull { it.key == s.hopbackLabelInk }?.key ?: HopbackLabel.INKS.first().key)
+
+/** The picture shared from the Hopback's page: the label, 9:16 and 1:1, in the [look] chosen on the story. */
+internal suspend fun labelPictures(ctx: Context, w: Wrapped.Saved, look: HopbackLabel.Look = HopbackLabel.Look()): Map<Cards.Format, Bitmap> = withContext(Dispatchers.Default) {
+    val k = HopbackLabel.content(ctx, HopbackDeck.tidy(w))
+    mapOf(Cards.Format.STORY to HopbackLabel.story(ctx, k, look), Cards.Format.SQUARE to HopbackLabel.square(ctx, k, look))
 }

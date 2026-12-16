@@ -4,9 +4,17 @@ import androidx.compose.runtime.mutableLongStateOf
 import com.xlollx.songport.sync.HopbackDeck
 import com.xlollx.songport.sync.Wrapped
 import com.xlollx.songport.ui.hopback.CardClock
+import com.xlollx.songport.ui.hopback.HopbackLabel
+import com.xlollx.songport.ui.hopback.NEEDLE_CENTER
+import com.xlollx.songport.ui.hopback.NEEDLE_R
+import com.xlollx.songport.ui.hopback.ROTATION_CENTER
+import com.xlollx.songport.ui.hopback.ROTATION_R
+import com.xlollx.songport.ui.hopback.needleArm
+import com.xlollx.songport.ui.hopback.rotationArm
 import com.xlollx.songport.ui.hopback.keyframes
 import com.xlollx.songport.ui.hopback.storyImages
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -54,5 +62,60 @@ class HopbackStoryTest {
             listOf(HopbackDeck.Card.REWIND, HopbackDeck.Card.ROTATION, HopbackDeck.Card.COUNTER, HopbackDeck.Card.SIDES, HopbackDeck.Card.LABEL),
             HopbackDeck.cards(lib),
         )
+    }
+
+    @Test fun aRankingTellsItsStoryWithoutTheCounter() {
+        // Spotify's top lists: 50 songs and 50 artists are the list's length, not counts. No counter, eight cards.
+        val spotify = listening.copy(trackCount = 50, artistCount = 50, plays = 0, playsExact = false, countsExact = false)
+        assertFalse(HopbackDeck.Card.COUNTER in HopbackDeck.cards(spotify))
+        assertEquals(8, HopbackDeck.cards(spotify).size)
+    }
+
+    @Test fun theNeedleLandsOnTheRecordAndLiftsOffIt() {
+        for (u in listOf(1f, 2.75f, 3.5f)) {
+            val c = NEEDLE_CENTER * u
+            val r = NEEDLE_R * u
+            val down = needleArm(u, 1f)
+            val dist = (down.stylus - c).getDistance()
+            // On the outer grooves: inside the record, outside its label (0.4 of it).
+            assertTrue(dist < 0.92f * r && dist > 0.6f * r)
+            // The tube stays off the record (and its mat, 6 wider): only the headshell reaches onto it.
+            assertTrue((down.bend - c).getDistance() > r + 6 * u)
+            // Lifted: the stylus well off the record, still on the plinth (304 × 208).
+            val up = needleArm(u, 0f)
+            assertTrue((up.stylus - c).getDistance() > r + 6 * u)
+            assertTrue(up.stylus.x < 304 * u && up.stylus.y < 208 * u)
+            // The pivot at the top right.
+            assertTrue(down.pivot.x > c.x + r && down.pivot.y < c.y - r / 2)
+        }
+    }
+
+    @Test fun heavyRotationsArmLandsOnTheRecordFromInsideTheCard() {
+        val down = rotationArm(1f, 0f)
+        val dist = (down.stylus - ROTATION_CENTER).getDistance()
+        assertTrue(dist < 0.92f * ROTATION_R && dist > 0.5f * ROTATION_R)
+        // Swung in from -22°: its stylus stays on the card (the stage is 312 wide, 24 in from the card's edges).
+        val start = rotationArm(1f, -22f)
+        assertTrue(start.stylus.x < 312f + 24f - 4f)
+    }
+
+    @Test fun theLabelsTracklistStaysInsideTheLabel() {
+        val lr = 106.56f
+        // About half an em a character, as Outfit sets Latin type.
+        val measure = { t: String, size: Float -> t.length * size * 0.55f }
+        val names = listOf("Bring Me The Horizon", "My Chemical Romance", "Salmo", "Gemitaiz", "Marracash featuring Guè and Sfera Ebbasta")
+        val lines = HopbackLabel.trackLines(names, lr, measure)
+        assertEquals(5, lines.size)
+        for (l in lines) {
+            val half = measure(l.text, l.size) / 2
+            // Its far corners inside 0.74 of the radius: clear of the rim's print (0.8 and out), at any turn.
+            val corner = kotlin.math.sqrt(half * half + (l.y + 0.02f * lr) * (l.y + 0.02f * lr))
+            assertTrue(l.text, corner <= 0.745f * lr)
+            assertTrue(l.size >= 0.068f * lr - 0.001f)
+            // Under the year and side, clear of the spindle hole.
+            assertTrue(l.y - l.size > 0.1f * lr)
+        }
+        assertTrue(lines.last().text.endsWith("…"))
+        assertEquals("3 Salmo", lines[2].text)
     }
 }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Autorenew
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -309,8 +312,8 @@ internal fun NeedleCard(s: StoryScope, clock: CardClock, onSkip: () -> Unit) {
                     if (land < 1f) drawCircle(Color(0xFF151517).copy(alpha = 1 - land), r + 1, mc)
                 }
                 drawCircle(Brush.radialGradient(listOf(Color(0xFFD9D6CF), Color(0xFF6F6C66)), mc, 5 * u), 5 * u, mc)
-                // The arm: resting off the record (-14°) until a record is picked, then down on it (6°).
-                tonearm(Offset(size.width - 38 * u, 30 * u), 170 * u, -14f + 20f * arm)
+                // The arm: lifted off to the right until a record is picked, then down on its outer grooves.
+                tonearm(needleArm(u, arm))
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 22.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -348,6 +351,18 @@ internal fun NeedleCard(s: StoryScope, clock: CardClock, onSkip: () -> Unit) {
         }
     }
 }
+
+/**
+ * "Drop the needle"'s arm, in the plinth's own units ([u] a unit): pivot at its top right, the stylus on the
+ * record's outer grooves (0.86 of its radius, a little below the right) when [down] is 1, lifted 22° off it at 0.
+ */
+internal fun needleArm(u: Float, down: Float): ArmPose =
+    ArmPose.of(Offset(266 * u, 30 * u), NEEDLE_CENTER * u + Offset(cos(NEEDLE_AT), sin(NEEDLE_AT)) * (0.86f * NEEDLE_R * u), -22f * (1 - down))
+
+/** The record on "Drop the needle"'s plinth: its centre and radius in the plinth's units, where the stylus lands on it (radians). */
+internal val NEEDLE_CENTER = Offset(110f, 104f)
+internal const val NEEDLE_R = 88f
+private const val NEEDLE_AT = 0.49f
 
 private fun SemanticsPropertyReceiver.liveRegionPolite() {
     liveRegion = LiveRegionMode.Polite
@@ -387,15 +402,19 @@ internal fun RotationCard(s: StoryScope, clock: CardClock) {
                 drawCircle(accent, 45 * u, center, style = Stroke(2 * u))
                 drawCircle(t.ink.copy(alpha = 0.6f * shown), 5 * u, center, style = Stroke(1.5f * u))
             }
-            Column(
-                Modifier.offset(x = 8.dp, y = 14.dp).size(280.dp).graphicsLayer { alpha = shown },
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-            ) {
-                Text(figure, style = disp(if (figure.length > 5) 20.sp else 26.sp, FontWeight.Bold), color = t.ink, modifier = Modifier.offset(y = (-8).dp))
-                if (unit.isNotEmpty()) Text(unit.uppercase(s.locale), style = disp(8.5.sp, FontWeight.SemiBold, spacing = 0.16.em), color = accent, modifier = Modifier.offset(y = 10.dp))
+            // The figure above the spindle hole, its unit under it: each centred on the label, clear of the hole.
+            Box(Modifier.offset(x = 8.dp, y = 14.dp).size(280.dp).graphicsLayer { alpha = shown }) {
+                Text(
+                    figure, style = disp(if (figure.length > 5) 20.sp else 26.sp, FontWeight.Bold, lineHeight = 28.sp), color = t.ink, textAlign = TextAlign.Center, maxLines = 1,
+                    modifier = Modifier.align(Alignment.Center).offset(y = (-21).dp),
+                )
+                if (unit.isNotEmpty()) Text(
+                    unit.uppercase(s.locale), style = disp(8.5.sp, FontWeight.SemiBold, lineHeight = 11.sp, spacing = 0.16.em), color = accent, textAlign = TextAlign.Center, maxLines = 1,
+                    modifier = Modifier.align(Alignment.Center).offset(y = 18.dp),
+                )
             }
             Canvas(Modifier.fillMaxSize()) {
-                tonearm(Offset(size.width - 24 * density, 34 * density), 230 * density, arm)
+                tonearm(rotationArm(density, arm))
             }
         }
         Text(top.name, style = disp(34.sp, FontWeight.Bold, 35.7.sp, (-0.02).em), color = t.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp, bottom = 8.dp))
@@ -412,7 +431,9 @@ internal fun RotationCard(s: StoryScope, clock: CardClock) {
             else -> AnnotatedString(stringResource(R.string.hopback_card_rotation_ranked, s.service?.name.orEmpty()))
         }
         Text(line, style = body(15.sp, 21.75.sp), color = t.muted)
-        HopbackDeck.topSongOf(w, top)?.let { song ->
+        // The No. 1's own song played most; else (a ranking that names no songs of theirs) the song played most of all.
+        val own = HopbackDeck.topSongOf(w, top)
+        (own ?: w.topTracks.firstOrNull())?.let { song ->
             Row(
                 Modifier.padding(top = 18.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.Black.copy(alpha = 0.22f))
                     .border(1.dp, t.ink.copy(alpha = 0.1f), RoundedCornerShape(14.dp)).padding(start = 10.dp, top = 10.dp, bottom = 10.dp, end = 14.dp)
@@ -422,8 +443,9 @@ internal fun RotationCard(s: StoryScope, clock: CardClock) {
                 CoverTile(s.image(song.cover), nameColour(song.title), 44.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.hopback_card_rotation_song), style = body(12.sp, 15.6.sp), color = t.muted)
+                    Text(stringResource(if (own != null) R.string.hopback_card_rotation_song else R.string.hopback_card_rotation_top_song), style = body(12.sp, 15.6.sp), color = t.muted)
                     Text(song.title, style = disp(16.sp, lineHeight = 20.sp), color = t.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (own == null && song.artist.isNotBlank()) Text(song.artist, style = body(12.sp, 15.6.sp), color = t.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (song.plays > 0) Text(
                     accented(res.getQuantityString(R.plurals.hopback_card_n_plays, song.plays, s.format(song.plays)), s.format(song.plays), t.ink),
@@ -434,6 +456,16 @@ internal fun RotationCard(s: StoryScope, clock: CardClock) {
         CardFoot(s, Card.ROTATION, t.ink, t.muted)
     }
 }
+
+/**
+ * Heavy rotation's arm, in its stage's units ([u] a unit; the record 280 wide at (8, 14)): the stylus on the
+ * outer grooves, lower right, at [lift] 0; swung in from -22° as the card comes.
+ */
+internal fun rotationArm(u: Float, lift: Float): ArmPose =
+    ArmPose.of(Offset(288 * u, 34 * u), ROTATION_CENTER * u + Offset(cos(0.61f), sin(0.61f)) * (0.84f * ROTATION_R * u), lift)
+
+internal val ROTATION_CENTER = Offset(148f, 154f)
+internal const val ROTATION_R = 140f
 
 // ---------------------------------------------------------------------------------------- 04 lists
 
@@ -543,21 +575,22 @@ internal fun CounterCard(s: StoryScope, clock: CardClock) {
     val t = rememberTones(s.cover(1), (w.topArtists.getOrNull(1)?.name ?: w.id) + "counter")
     val view = LocalView.current
     val res = ctx.resources
-    // The rows: the plays (the biggest, first), the songs, the artists; a library's hours of music.
+    // The rows: the plays (the biggest, first), the different songs and artists (only when counted: never a ranking's
+    // length, HopbackDeck.countsReal); a library's hours of music.
     class Line(val value: Long, val unit: String, val note: String?)
     val hours = w.durationMs / 3_600_000
+    val counted = HopbackDeck.countsReal(w)
     val lines = buildList {
         if (w.plays > 0) add(Line(w.plays.toLong(), res.getQuantityString(R.plurals.hopback_card_unit_plays, w.plays), null))
-        if (w.trackCount > 0) add(Line(w.trackCount.toLong(), res.getQuantityString(R.plurals.hopback_card_unit_songs, w.trackCount),
-            ctx.getString(if (w.listening) R.string.hopback_card_counter_songs_played else R.string.hopback_card_counter_songs_library)))
-        if (w.artistCount > 0) add(Line(w.artistCount.toLong(), res.getQuantityString(R.plurals.hopback_card_unit_artists, w.artistCount), null))
+        if (counted && w.trackCount > 0) add(Line(w.trackCount.toLong(), res.getQuantityString(R.plurals.hopback_card_unit_songs, w.trackCount), null))
+        if (counted && w.artistCount > 0) add(Line(w.artistCount.toLong(), res.getQuantityString(R.plurals.hopback_card_unit_artists, w.artistCount), null))
         if (!w.listening && hours >= 1) add(Line(hours, res.getQuantityString(R.plurals.hopback_card_unit_hours, hours.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()),
             ctx.getString(R.string.hopback_card_counter_hours_note)))
     }.take(3)
     CardSheet(Brush.verticalGradient(listOf(t.top, t.bottom))) {
         Eyebrow(listOfNotNull(s.service?.name, Listening.Period.of(w.period)?.let { periodLabel(ctx, it).lowercase(s.locale) }).joinToString(" · "), t.muted, s.service)
         CardTitle(stringResource(R.string.hopback_card_counter_title), t.ink)
-        CardSub(stringResource(R.string.hopback_card_counter_sub), t.muted)
+        CardSub(stringResource(if (w.listening) R.string.hopback_card_counter_sub else R.string.hopback_card_counter_sub_library), t.muted)
         var start = 300L
         lines.forEachIndexed { i, line ->
             val big = i == 0
@@ -773,8 +806,11 @@ internal fun SpeedCard(s: StoryScope, clock: CardClock) {
                 }
                 Text(stringResource(R.string.hopback_card_speed_age, age), style = disp(22.sp, lineHeight = 26.sp), color = t.ink, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))
                 w.bornIn?.let { Text(stringResource(R.string.hopback_card_speed_born, it), style = body(14.5.sp, 20.sp), color = t.muted) }
-                val (a78, a45) = HopbackDeck.SPEED_AGES
-                Text(stringResource(R.string.hopback_card_speed_rule, a78, a78 + 1, a45, a45 + 1), style = body(12.5.sp, 18.sp), color = t.muted, modifier = Modifier.padding(top = 10.dp))
+                // What the speed says, in a line.
+                Text(
+                    stringResource(when (speed) { HopbackDeck.Speed.RPM_78 -> R.string.hopback_card_speed_78; HopbackDeck.Speed.RPM_45 -> R.string.hopback_card_speed_45; HopbackDeck.Speed.RPM_33 -> R.string.hopback_card_speed_33 }),
+                    style = body(14.5.sp, 20.sp), color = t.ink, modifier = Modifier.padding(top = 12.dp),
+                )
             } else {
                 // No musical age: the decade most of the songs are from.
                 w.decades.firstOrNull()?.let { d ->
@@ -809,7 +845,7 @@ internal fun SidesCard(s: StoryScope, clock: CardClock) {
         Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 42.dp)) {
             Eyebrow(wrappedSourceLine(ctx, w), a.muted, s.service)
             SideHead("A", stringResource(R.string.hopback_card_sides_a), Vinyl.crimson, Vinyl.cream, a.ink)
-            Text(stringResource(R.string.hopback_card_sides_a_sub), style = body(14.5.sp, 21.sp), color = a.muted)
+            Text(stringResource(if (w.listening) R.string.hopback_card_sides_a_sub else R.string.hopback_card_sides_a_sub_library), style = body(14.5.sp, 21.sp), color = a.muted)
             Column(Modifier.padding(top = 12.dp)) {
                 w.topArtists.take(Wrapped.TOP_ARTISTS).forEachIndexed { i, ar ->
                     val v = when {
@@ -845,13 +881,14 @@ internal fun SidesCard(s: StoryScope, clock: CardClock) {
                         else -> {
                             Text(stringResource(if (w.listening) R.string.hopback_card_sides_b_played else R.string.hopback_card_sides_b_ends), style = body(14.5.sp, 21.sp), color = b.muted)
                             Column(Modifier.padding(top = 12.dp)) {
+                                // Each song with what makes it one of the ends: added last, or out the longest ("released in 2011").
                                 val rows = buildList {
                                     if (!w.listening) w.newest?.takeIf { n -> w.oldest?.let { it.title == n.title && it.artist == n.artist } != true }
-                                        ?.let { add(ctx.getString(R.string.discover_wrapped_newest) to it) }
-                                    w.oldest?.let { add(ctx.getString(if (w.listening) R.string.discover_wrapped_oldest_played else R.string.discover_wrapped_oldest) to it) }
+                                        ?.let { add(it to ctx.getString(R.string.hopback_card_sides_added_last)) }
+                                    w.oldest?.let { add(it to (if (it.year > 0) ctx.getString(R.string.hopback_card_sides_released, it.year) else "")) }
                                 }
-                                rows.forEachIndexed { i, (label, song) ->
-                                    SongRow("B${i + 1}", label, song, b, last = i == rows.size - 1, modifier = Modifier.staggered(clock, i, 900))
+                                rows.forEachIndexed { i, (song, why) ->
+                                    SongRow("B${i + 1}", song, why, b, last = i == rows.size - 1, modifier = Modifier.staggered(clock, i, 900))
                                 }
                             }
                         }
@@ -905,14 +942,13 @@ private fun SideRow(key: String, name: String, value: String, t: CardTones, last
 }
 
 @Composable
-private fun SongRow(key: String, label: String, song: Wrapped.Song, t: CardTones, last: Boolean, modifier: Modifier = Modifier) {
+private fun SongRow(key: String, song: Wrapped.Song, why: String, t: CardTones, last: Boolean, modifier: Modifier = Modifier) {
     Column(modifier.semantics(mergeDescendants = true) { }) {
         Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(key, style = disp(12.sp, spacing = 0.04.em), color = t.muted, modifier = Modifier.width(30.dp))
             Column(Modifier.weight(1f)) {
-                Text(label, style = body(12.sp, 15.sp), color = t.muted)
                 Text(song.title, style = disp(15.5.sp, FontWeight.Medium, 19.sp), color = t.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                val by = listOfNotNull(song.artist.takeIf { it.isNotBlank() }, song.year.takeIf { it > 0 }?.toString()).joinToString(" · ")
+                val by = listOfNotNull(song.artist.takeIf { it.isNotBlank() }, why.takeIf { it.isNotBlank() }).joinToString(" · ")
                 if (by.isNotEmpty()) Text(by, style = body(13.sp, 17.sp), color = t.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -922,30 +958,62 @@ private fun SongRow(key: String, label: String, song: Wrapped.Song, t: CardTones
 
 // ---------------------------------------------------------------------------------------- 09 The label
 
-/** The label card on screen: the share picture's own drawing ([HopbackLabel]), its record turning slowly. */
+/**
+ * The label card on screen: the share picture's own drawing ([HopbackLabel]) in the user's [look], its record turning
+ * slowly; under it, in the space a story app keeps for its own bars, the look's controls: light or dark, and the
+ * label's colour. They are not on the picture shared.
+ */
 @Composable
-internal fun LabelCard(s: StoryScope, clock: CardClock, label: HopbackLabel.Content) {
+internal fun LabelCard(s: StoryScope, clock: CardClock, label: HopbackLabel.Content, look: HopbackLabel.Look, onLook: (HopbackLabel.Look) -> Unit) {
     val ctx = LocalContext.current
     val title = stringResource(R.string.hopback_card_label_title)
-    Box(Modifier.fillMaxSize().background(Vinyl.paper).semantics { contentDescription = title + ". " + label.describe(ctx) }) {
-        Canvas(Modifier.fillMaxSize()) {
+    val ink = if (look.dark) Vinyl.ink else Vinyl.paperInk
+    val muted = if (look.dark) Vinyl.muted else Vinyl.paperMuted
+    Box(Modifier.fillMaxSize().background(if (look.dark) Vinyl.night else Vinyl.paper)) {
+        Canvas(Modifier.fillMaxSize().semantics { contentDescription = title + ". " + label.describe(ctx) }) {
             drawContext.canvas.nativeCanvas.let { c: android.graphics.Canvas ->
                 val k = size.width / HopbackLabel.STORY_W
                 c.save(); c.scale(k, k)
-                HopbackLabel.drawStory(ctx, c, label, clock.turn(60f / 6f))
+                HopbackLabel.drawStory(ctx, c, label, clock.turn(60f / 6f), look)
                 c.restore()
             }
         }
         Row(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
-            horizontalArrangement = Arrangement.End,
-        ) { Text("${s.number(Card.LABEL)} / ${s.count}", style = disp(12.sp, FontWeight.Medium), color = Vinyl.paperMuted, modifier = Modifier.clearAndSetSemantics { }) }
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 20.dp, end = 24.dp, bottom = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // Light or dark: one outlined button that says what it turns the label to.
+            val themeLabel = stringResource(if (look.dark) R.string.hopback_card_label_light else R.string.hopback_card_label_dark)
+            Box(
+                Modifier.size(36.dp).clip(CircleShape).border(1.dp, ink.copy(alpha = 0.35f), CircleShape)
+                    .clickable(onClickLabel = themeLabel) { onLook(look.copy(dark = !look.dark)) }
+                    .semantics { contentDescription = themeLabel },
+                contentAlignment = Alignment.Center,
+            ) { Icon(if (look.dark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, null, tint = ink, modifier = Modifier.size(18.dp)) }
+            Spacer(Modifier.width(10.dp))
+            HopbackLabel.INKS.forEachIndexed { i, c ->
+                val on = c.key == look.ink
+                val desc = stringResource(R.string.hopback_card_label_colour, i + 1, HopbackLabel.INKS.size)
+                Box(
+                    Modifier.size(36.dp).clip(CircleShape)
+                        .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton) { onLook(look.copy(ink = c.key)) }
+                        .semantics { contentDescription = desc },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(Modifier.size(if (on) 26.dp else 22.dp).border(if (on) 2.dp else 1.dp, if (on) ink else ink.copy(alpha = 0.25f), CircleShape).padding(if (on) 3.dp else 0.dp).clip(CircleShape).background(Color(c.color)))
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            Text("${s.number(Card.LABEL)} / ${s.count}", style = disp(12.sp, FontWeight.Medium), color = muted, modifier = Modifier.clearAndSetSemantics { })
+        }
     }
 }
 
 /** The card for [c]. */
 @Composable
-internal fun HopbackCard(c: Card, s: StoryScope, clock: CardClock, label: HopbackLabel.Content, onSkip: () -> Unit) {
+internal fun HopbackCard(
+    c: Card, s: StoryScope, clock: CardClock, label: HopbackLabel.Content, look: HopbackLabel.Look, onLook: (HopbackLabel.Look) -> Unit, onSkip: () -> Unit,
+) {
     when (c) {
         Card.REWIND -> RewindCard(s, clock)
         Card.NEEDLE -> NeedleCard(s, clock, onSkip)
@@ -956,6 +1024,6 @@ internal fun HopbackCard(c: Card, s: StoryScope, clock: CardClock, label: Hopbac
         Card.GROOVES -> GroovesCard(s, clock)
         Card.SPEED -> SpeedCard(s, clock)
         Card.SIDES -> SidesCard(s, clock)
-        Card.LABEL -> LabelCard(s, clock, label)
+        Card.LABEL -> LabelCard(s, clock, label, look, onLook)
     }
 }

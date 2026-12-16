@@ -95,21 +95,53 @@ internal fun DrawScope.record(
 }
 
 /**
- * A tone arm, its pivot at [pivot] (a round base), turned by [angle] degrees (0: resting on the record
- * it was drawn for): a straight tube [length] long going down, bent near its end to the head.
+ * Where a tone arm is, drawn from [pivot] so that its stylus (the end of its headshell) rests on [stylus] when
+ * [lift] is 0; [lift] degrees turn it about the pivot (negative: anticlockwise as seen, off a record on its left).
+ * The arm is a straight tube down from the pivot, bent at [bend] towards the stylus: the same shape at any size,
+ * its length the distance from the pivot to the stylus.
  */
-internal fun DrawScope.tonearm(pivot: Offset, length: Float, angle: Float, color: Color = Color(0xFFEDE7DD), base: Color = Color(0xFFB9B3AA)) {
-    val u = density
-    drawRoundRect(base, Offset(pivot.x - 12 * u, pivot.y - 24 * u), Size(24 * u, 18 * u), androidx.compose.ui.geometry.CornerRadius(3 * u))
-    rotate(angle, pivot) {
-        val bend = Offset(pivot.x, pivot.y + length * 0.74f)
-        val tip = Offset(pivot.x - length * 0.27f, pivot.y + length * 0.95f)
-        drawLine(color, pivot, bend, strokeWidth = 5 * u, cap = StrokeCap.Round)
-        drawLine(color, bend, tip, strokeWidth = 5 * u, cap = StrokeCap.Round)
-        rotate(33f, tip) { drawRoundRect(color, Offset(tip.x - 9 * u, tip.y - 6 * u), Size(18 * u, 30 * u), androidx.compose.ui.geometry.CornerRadius(3 * u)) }
-        drawCircle(color, 15 * u, pivot, style = Stroke(4 * u))
-        drawCircle(color, 6 * u, pivot)
+internal class ArmPose(val pivot: Offset, val bend: Offset, val stylus: Offset) {
+    companion object {
+        // The arm with a reach of 1, pivot at the origin: down to the bend, then in to the stylus.
+        private const val BEND_Y = 0.76f
+        private const val TIP_X = -0.24f
+        private const val TIP_Y = 0.97f
+
+        fun of(pivot: Offset, stylus: Offset, lift: Float = 0f): ArmPose {
+            val reach = (stylus - pivot).getDistance()
+            val tipLen = kotlin.math.sqrt(TIP_X * TIP_X + TIP_Y * TIP_Y)
+            // The turn that takes the arm's own tip direction onto the stylus, then the lift.
+            val a = kotlin.math.atan2((stylus - pivot).y, (stylus - pivot).x) - kotlin.math.atan2(TIP_Y, TIP_X) + lift * PI_F / 180f
+            val c = kotlin.math.cos(a); val s = kotlin.math.sin(a)
+            fun at(x: Float, y: Float): Offset { val k = reach / tipLen; return pivot + Offset((x * c - y * s) * k, (x * s + y * c) * k) }
+            return ArmPose(pivot, at(0f, BEND_Y), at(TIP_X, TIP_Y))
+        }
+
+        private const val PI_F = kotlin.math.PI.toFloat()
     }
+}
+
+/**
+ * A tone arm at [pose] ([ArmPose.of]): its round base at the pivot, the tube, and the headshell ending on the
+ * stylus, so the stylus is where the record is played and nothing reaches past it.
+ */
+internal fun DrawScope.tonearm(pose: ArmPose, color: Color = Color(0xFFEDE7DD), base: Color = Color(0xFFB9B3AA)) {
+    val u = density
+    val p = pose.pivot
+    drawRoundRect(base, Offset(p.x - 12 * u, p.y - 24 * u), Size(24 * u, 18 * u), androidx.compose.ui.geometry.CornerRadius(3 * u))
+    drawLine(color, p, pose.bend, strokeWidth = 5 * u, cap = StrokeCap.Round)
+    drawLine(color, pose.bend, pose.stylus, strokeWidth = 5 * u, cap = StrokeCap.Round)
+    // The headshell: a short block along the last stretch of the arm, ending on the stylus.
+    val d = pose.stylus - pose.bend
+    val len = d.getDistance().coerceAtLeast(1f)
+    val head = (24 * u).coerceAtMost(len)
+    val deg = kotlin.math.atan2(d.y, d.x) * 180f / kotlin.math.PI.toFloat()
+    rotate(deg, pose.stylus) {
+        drawRoundRect(color, Offset(pose.stylus.x - head, pose.stylus.y - 7 * u), Size(head, 14 * u), androidx.compose.ui.geometry.CornerRadius(3 * u))
+        drawCircle(Color(0xFF2B2B30), 2.2f * u, Offset(pose.stylus.x - 3 * u, pose.stylus.y))
+    }
+    drawCircle(color, 15 * u, p, style = Stroke(4 * u))
+    drawCircle(color, 6 * u, p)
 }
 
 /** A small record, [size] wide, its label a cover (in two inks with [filter]) or a colour. */

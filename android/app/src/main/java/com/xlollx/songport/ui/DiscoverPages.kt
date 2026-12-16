@@ -179,18 +179,24 @@ private fun songLine(s: Wrapped.Song, withYear: Boolean) = buildString {
 /** The headline of [w]: the musical age, or the songs when the services did not say when they came out. */
 private fun wrappedHeadline(ctx: Context, w: Wrapped.Saved): String =
     w.age?.let { ctx.getString(R.string.discover_wrapped_age, it) }
-        ?: w.topArtist?.takeIf { w.trackCount == 0 }
+        // "50 songs" only when it is a count, not a ranking's length: else the No. 1.
+        ?: w.topArtist?.takeIf { w.trackCount == 0 || !com.xlollx.songport.sync.HopbackDeck.countsReal(w) }
         ?: ctx.resources.getQuantityString(R.plurals.card_tracks, w.trackCount, w.trackCount)
             .replace(w.trackCount.toString(), NumberFormat.getIntegerInstance(locale(ctx)).format(w.trackCount))
 
 /** [w] as the card and the page show it, in the phone's language. */
-internal fun wrappedCard(ctx: Context, w: Wrapped.Saved): Cards.WrappedCard {
+internal fun wrappedCard(ctx: Context, saved: Wrapped.Saved): Cards.WrappedCard {
+    // A video service's titles made plain, as the story says them.
+    val w = com.xlollx.songport.sync.HopbackDeck.tidy(saved)
     val nf = NumberFormat.getIntegerInstance(locale(ctx))
     val res = ctx.resources
     val tiles = if (w.listening) buildList {
         if (w.plays > 0) add(nf.format(w.plays) to ctx.getString(R.string.discover_wrapped_plays_label))
-        if (w.trackCount > 0) add(nf.format(w.trackCount) to ctx.getString(R.string.discover_wrapped_songs_played))
-        if (w.artistCount > 0) add(nf.format(w.artistCount) to ctx.getString(R.string.discover_wrapped_artists))
+        // The different songs and artists only when the service counted them: never a ranking's length (Spotify's 50).
+        if (com.xlollx.songport.sync.HopbackDeck.countsReal(w)) {
+            if (w.trackCount > 0) add(nf.format(w.trackCount) to ctx.getString(R.string.discover_wrapped_songs_distinct))
+            if (w.artistCount > 0) add(nf.format(w.artistCount) to ctx.getString(R.string.discover_wrapped_artists_distinct))
+        }
     } else buildList {
         add(nf.format(w.trackCount) to ctx.getString(R.string.discover_wrapped_tracks))
         if (w.artistCount > 0) add(nf.format(w.artistCount) to ctx.getString(R.string.discover_wrapped_artists))
@@ -290,29 +296,32 @@ internal fun WrappedPage(
         val urls = shown?.covers ?: return@LaunchedEffect
         covers = kotlinx.coroutines.coroutineScope { urls.map { async { Cards.bitmap(it, 400) } }.mapNotNull { it.await() } }
     }
-    LaunchedEffect(shown) {
-        // The picture shared: the Hopback's label (the story's last card), 9:16 and 1:1.
+    val labelLook = com.xlollx.songport.ui.hopback.labelLook(data.settings)
+    LaunchedEffect(shown, labelLook) {
+        // The picture shared: the Hopback's label (the story's last card), 9:16 and 1:1, in the look chosen on the story.
         bitmaps = null
         val w = shown ?: return@LaunchedEffect
         rendering = true
-        bitmaps = com.xlollx.songport.ui.hopback.labelPictures(ctx, w)
+        bitmaps = com.xlollx.songport.ui.hopback.labelPictures(ctx, w, labelLook)
         rendering = false
     }
     // The story of the Hopback on show: opened when a new one is made, and from its page.
     var playing by rememberSaveable { mutableStateOf(false) }
 
-    fun run() {
+    // [src], [lib] and [per]: what to read, the page's choice unless "Make a new one"'s sheet named another
+    // (it is kept in the settings too, but read back only on the next composition).
+    fun run(src: Listening.Source? = source, lib: MusicProvider? = library, per: Listening.Period? = period) {
         WrappedRun.error = null; WrappedRun.empty = false; WrappedRun.missingScope = null
         val onDone = { saved: Wrapped.Saved ->
             store.update { d -> d.copy(wrapped = Wrapped.remember(d.wrapped, saved)) }
             shownId = saved.id
             playing = true
         }
-        val reader = listeners.firstOrNull { it.first == source }?.second
+        val reader = listeners.firstOrNull { it.first == src }?.second
         // Each service makes its own Hopback: a library one reads that service alone; TIDAL, which tells
         // artists only, takes the songs from its own playlists and liked songs, never another service.
-        if (library != null) WrappedRun.start(ctx.applicationContext, listOf(library), onDone)
-        else if (source != null && period != null && reader != null) WrappedRun.startListening(ctx.applicationContext, source, reader, period, onDone)
+        if (lib != null) WrappedRun.start(ctx.applicationContext, listOf(lib), onDone)
+        else if (src != null && per != null && reader != null) WrappedRun.startListening(ctx.applicationContext, src, reader, per, onDone)
         else WrappedRun.start(ctx.applicationContext, services.filter { it.id in chosenIds }, onDone)
     }
 
@@ -326,18 +335,37 @@ internal fun WrappedPage(
     }
 
     // "Make a new one" in the bar: only the taps made while the page is open (the count it opens on is
-    // already answered), then the page goes back up, where the reading and any error are shown.
+    // already answered). It asks first what to make it from (the one used last on top), unless there is one
+    // thing only; then the page goes back up, where the reading and any error are shown.
     val toolScroll = LocalToolScroll.current
     var answered by remember { mutableStateOf(newRequests) }
+    var asking by remember { mutableStateOf(false) }
+    val currentOption = HopbackOption(source.takeIf { library == null }, listeners.firstOrNull { it.first == source && library == null }?.second, library)
+    val options = hopbackOptions(listeners, libraries, services.isNotEmpty(), currentOption)
+    fun start(o: HopbackOption, p: Listening.Period) {
+        asking = false
+        store.updateSettings { st ->
+            st.copy(
+                wrappedSource = when { o.library != null -> WRAPPED_FROM_LIBRARY + o.library.id; o.source != null -> o.source.serviceId; else -> WRAPPED_FROM_PLAYLISTS },
+                wrappedPeriod = if (o.source != null && p in o.source.periods) p.key else st.wrappedPeriod,
+            )
+        }
+        run(o.source, o.library, o.source?.let { Listening.period(it, p) })
+        scope.launch { toolScroll?.animateScrollTo(0) }
+    }
     LaunchedEffect(newRequests) {
         if (newRequests <= answered) return@LaunchedEffect
         answered = newRequests
         if (WrappedRun.busy) return@LaunchedEffect
         // Nothing to read (the form says so, with the way to Accounts): no empty Hopback started.
         if (source == null && library == null && services.isEmpty()) return@LaunchedEffect
-        run()
-        toolScroll?.animateScrollTo(0)
+        if (options.size > 1) asking = true
+        else { run(); toolScroll?.animateScrollTo(0) }
     }
+    if (asking) HopbackSourceSheet(
+        options, currentOption, period ?: Listening.Period.of(data.settings.wrappedPeriod) ?: Listening.Period.MONTH,
+        onPick = { o, p -> start(o, p) }, onDismiss = { asking = false },
+    )
 
     val id = LocalToolIdentity.current
     // Before 1.18 (Features) the Wrapped reads the playlists only, as the intro then says.
