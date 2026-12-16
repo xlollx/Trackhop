@@ -75,10 +75,9 @@ internal fun Web.toolsIndex(r: Web.Req) {
 
     val groups = linkedMapOf<String, MutableList<Tool>>()
     fun group(name: String) = groups.getOrPut(name) { mutableListOf() }
-    fun Tool.into(name: String) = group(name).add(this)
 
     group("Move").apply {
-        add(Tool("/playlists", "Playlists and transfer", "Browse, edit and copy playlists between services",
+        add(Tool("/playlists", "Playlists and transfer", "Browse, edit and copy between services",
             "See a service's playlists and their tracks, rename, delete, take tracks out; or copy several to another service at once.", "playlists"))
         add(Tool("/tools/export", "Export a playlist", "CSV, M3U, XSPF, JSPF and more, or into File",
             "Any playlist of a connected service as CSV, M3U, XSPF, JSPF, WPL/ZPL or plain text${if (Features.v2) ", followed podcasts as OPML" else ""}, or saved into File.", "export"))
@@ -86,19 +85,29 @@ internal fun Web.toolsIndex(r: Web.Req) {
             "A song's link from any music app (a friend's Spotify link, a YouTube video) into one of your playlists on any service.", "link"))
         add(Tool("/connectors/csv", "File playlists", "Upload a playlist file, or download saved ones",
             "Upload a playlist file to sync it anywhere; download the ones Trackhop saved.", "file"))
-        add(Tool("/tools/notfound", "Songs not found", "What your syncs could not find, ready to download",
+        add(Tool("/tools/notfound", "Songs not found", "What syncs could not find, to download",
             "The songs your syncs could not find, on every service, each once: download them (CSV, M3U, text, JSON, Lidarr) or save them as a File playlist to sync anywhere.", "notfound"))
         add(Tool("/tools/wanted", "Missing on my server", "Playlist tracks your own server does not have",
             "The tracks of your playlists that your Navidrome, Jellyfin, Emby, Plex, Lyrion or Mopidy server does not have, each once: by album, tick what you got, download the list (CSV, M3U, text, Lidarr), or send their albums to your own Lidarr (a preview, off until you connect it).", "server"))
-        add(Tool("/tools/devicelogs", "Device logs", "Logs your Trackhop app sent to this server",
-            "The logs your Trackhop app sent to this server (Log › Send to my server), per phone, kept for a few days: read, download or delete them.", "phone"))
         if (env.store.data.jobs.any { it.oneOff }) add(Tool("/tools/transfers", "Recent transfers", "Playlists sent once, and the songs to review",
             "The playlists sent once to a service (a setlist, a pasted list): what each did, and the songs to review.", "transfer"))
+        add(Tool("/tools/shared", "Shared playlists", "Join a playlist shared with friends",
+            "Join a playlist shared with friends from its invite link: songs added on either side reach the others.", "users"))
+    }
+    group("Discover").apply {
+        addAll(v2DiscoverTools())
+        plexTool()?.let(::add)
+        if (Features.v2) add(Tool("/tools/releases", "New releases", "New albums and singles of a playlist's artists",
+            "The new albums, EPs and singles of a playlist's artists (Deezer and MusicBrainz, no account): as a playlist on any service, now or every week.", "sparkle"))
+        add(Tool("/tools/roast", "Roast my playlist", "Your own AI teases one of your playlists",
+            "Your own AI teases one of your playlists: gently, spicy or savage.", "flame"))
+        add(Tool("/tools/ai", "Playlist generator", "A playlist from artists you like, or from your AI",
+            "From artists you like, with no key (MusicBrainz and ListenBrainz data); or describe a playlist and your own AI writes it (free tiers and local models work). Trackhop creates it on a service.", "wand"))
     }
     group("Records & concerts").apply {
         if (Features.v2) add(Tool("/tools/records", "Records and merch", "CDs, vinyl and merch of a playlist's artists",
             "The CDs, vinyl and cassettes of a playlist's artists on Discogs, the merch in their own shops, their official sites and shops, and searches on shops: plain links.", "disc"))
-        add(Tool("/tools/myrecords", "My records", "Your Discogs collection, its worth, your wantlist",
+        add(Tool("/tools/myrecords", "My records", "Your Discogs collection and wantlist",
             "Your Discogs collection, with what it is worth, and your wantlist, with the copies for sale; the collection's songs as a playlist.", "crate"))
         if (Features.v2) add(Tool("/tools/concerts", "Concerts", "Upcoming concerts of a playlist's artists",
             "The upcoming concerts of a playlist's artists in a country, from Ticketmaster and MusicBrainz, with links to the tickets.", "ticket"))
@@ -112,24 +121,15 @@ internal fun Web.toolsIndex(r: Web.Req) {
     group("Stats").apply {
         add(Tool("/tools/lifetime", "All-time stats", "Your whole listening history, added up",
             "Your service's export of your listening history, added up: hours, songs, artists, year by year; sent to ListenBrainz if you like.", "calendar"))
-        add(Tool("/tools/stats", "Your numbers", "What your syncs did: tracks moved, time saved",
+        add(Tool("/tools/stats", "Your numbers", "Tracks your syncs moved, time saved",
             "What your syncs did: tracks moved, time saved, the busiest route, the most added artists.", "chart"))
         add(Tool("/tools/statistics", env.text("web_stats_title"), env.text("web_stats_tool_line"), env.text("web_stats_tool_about"), "chart"))
         add(Tool("/tools/compat", "Compatibility", "Your playlist and a friend's, side by side",
             "Your playlist and a friend's side by side: a score, the songs and artists in common, and what each would enjoy from the other.", "heart"))
-        add(Tool("/tools/overlap", "Two subscriptions", "How much two services overlap, and what they cost",
+        add(Tool("/tools/overlap", "Two subscriptions", "Overlap and cost of two services",
             "How much of your music on two services is on both, what they cost, and whether one would do.", "overlap"))
-        add(Tool("/tools/listened", "Mark as listened", "Send offline listens to Last.fm and ListenBrainz",
+        add(Tool("/tools/listened", "Mark as listened", "Scrobble what you played offline",
             "An album, a playlist or a list you listened to away from your services, sent to Last.fm and ListenBrainz as listens.", "headphones"))
-    }
-    group("Discover").apply { addAll(v2DiscoverTools()); plexTool()?.let(::add) }
-    group("Make").apply {
-        if (Features.v2) add(Tool("/tools/releases", "New releases", "New albums and singles of a playlist's artists",
-            "The new albums, EPs and singles of a playlist's artists (Deezer and MusicBrainz, no account): as a playlist on any service, now or every week.", "sparkle"))
-        add(Tool("/tools/roast", "Roast my playlist", "Your own AI teases one of your playlists",
-            "Your own AI teases one of your playlists: gently, spicy or savage.", "flame"))
-        add(Tool("/tools/ai", "Playlist generator", "A playlist from artists you like, or from your AI",
-            "From artists you like, with no key (MusicBrainz and ListenBrainz data); or describe a playlist and your own AI writes it (free tiers and local models work). Trackhop creates it on a service.", "wand"))
     }
     group("Clean up").apply {
         add(Tool("/tools/scan", "Library scan", "Songs in several playlists, liked songs in none",
@@ -146,19 +146,17 @@ internal fun Web.toolsIndex(r: Web.Req) {
             "The songs that left your playlists, from your backups' dated copies and what mirror syncs removed.", "vanished"))
         addAll(v2MatchesTools())
         addAll(v2CleanUpTools())
+        if (edition == Html.Edition.SERVER && env.may(Permissions.ADMIN)) add(Tool("/tools/lyrics", "Lyrics", "Lyrics saved next to your server's music files",
+            "Lyrics for the music files of your server, saved next to them, where Navidrome, Jellyfin and Plex show them.", "mic"))
     }
-    if (edition == Html.Edition.SERVER && env.may(Permissions.ADMIN)) {
-        Tool("/tools/lyrics", "Lyrics", "Lyrics saved next to your server's music files",
-            "Lyrics for the music files of your server, saved next to them, where Navidrome, Jellyfin and Plex show them.", "mic").into("Your library")
-    }
-    group("Connect").apply {
-        add(Tool("/tools/shared", "Shared playlists", "Join a playlist shared with friends",
-            "Join a playlist shared with friends from its invite link: songs added on either side reach the others.", "users"))
+    group("Backup & automation").apply {
+        add(Tool("/tools/backup", "Backup & restore", "Set-up and playlists in a file",
+            "Your set-up (syncs, settings, chosen matches) in one file to keep or move between the app, Docker and Desktop; your playlists as dated files, now or on a schedule, copied to a folder.", "shield"))
         add(Tool("/tools/api", "API and webhook", "Start syncs from scripts; hear when runs end",
             "Let Home Assistant, n8n or a script start syncs and read how they went; be told when a run ends.", "code"))
+        add(Tool("/tools/devicelogs", "Device logs", "Logs your Trackhop app sent to this server",
+            "The logs your Trackhop app sent to this server (Log › Send to my server), per phone, kept for a few days: read, download or delete them.", "phone"))
     }
-    group("Safety").add(Tool("/tools/backup", "Backup & restore", "Your set-up and playlists in a file, on a schedule",
-        "Your set-up (syncs, settings, chosen matches) in one file to keep or move between the app, Docker and Desktop; your playlists as dated files, now or on a schedule, copied to a folder.", "shield"))
 
     // The most used go to the top, once.
     val all = groups.values.flatten()
@@ -166,7 +164,7 @@ internal fun Web.toolsIndex(r: Web.Req) {
     groups.values.forEach { it.removeAll(pinned) }
 
     body.append(toolsPage(pinned, groups.filterValues { it.isNotEmpty() }))
-    send(r.ex, 200, page("Tools", body.toString()))
+    send(r.ex, 200, page("Tools", body.toString(), wide = true))
 }
 
 private fun tile(t: Tool) =
@@ -183,22 +181,31 @@ internal fun toolsPage(pinned: List<Tool>, groups: Map<String, List<Tool>>): Str
     if (pinned.isNotEmpty()) append("""<section class="tools-pin" aria-labelledby="tg-pinned"><h2 id="tg-pinned">Most used</h2>${tiles(pinned)}</section>""")
     for ((name, list) in groups) {
         val id = slug(name)
-        append("""<details class="tgroup" data-g="$id" open><summary><h2 id="tg-$id">${h(name)}</h2> <span class="count">${list.size}<span class="sr"> tools</span></span></summary>${tiles(list)}</details>""")
+        // A heading with a button in it (not a summary): the button says whether its group is open
+        // (aria-expanded). Without scripts every group stays open and the buttons do nothing.
+        append("""<section class="tgroup" data-g="$id" aria-labelledby="tg-$id"><h2 id="tg-$id"><button type="button" class="tg-btn" aria-expanded="true" aria-controls="tgl-$id">""")
+        append("""${h(name)} <span class="count">${list.size}<span class="sr"> tools</span></span></button></h2><div class="tg-list" id="tgl-$id">${tiles(list)}</div></section>""")
     }
     append("""<p class="muted" id="tool-none" role="status" hidden>No tool matches.</p></div>""")
     append(TOOLS_SCRIPT)
 }
 
-/** The filter as you type, and each group's folding remembered in this browser (nothing if storage is off). */
-private const val TOOLS_SCRIPT = """<script>(function(){var q=document.getElementById('tool-q');if(!q)return;q.parentNode.hidden=false;
-var K='trackhop.tools.closed',closed=[],gs=[].slice.call(document.querySelectorAll('details.tgroup')),was=null;
-try{closed=JSON.parse(localStorage.getItem(K)||'[]')||[]}catch(e){}
-gs.forEach(function(d){if(closed.indexOf(d.getAttribute('data-g'))>=0)d.open=false;
-d.addEventListener('toggle',function(){if(was)return;var c=gs.filter(function(x){return !x.open}).map(function(x){return x.getAttribute('data-g')});try{localStorage.setItem(K,JSON.stringify(c))}catch(e){}})});
+/**
+ * The filter as you type, and each group's folding remembered in this browser (nothing if storage is
+ * off). While a filter is typed every group with a match shows open; clearing it puts back how they were.
+ */
+private const val TOOLS_SCRIPT = """<script>(function(){var q=document.getElementById('tool-q'),L=document.getElementById('tool-list');if(!q||!L)return;q.parentNode.hidden=false;L.className+=' js';
+var K='trackhop.tools.closed',closed=[],gs=[].slice.call(L.querySelectorAll('.tgroup')),was=null;
+function b(g){return g.querySelector('.tg-btn')}
+function isOpen(g){return b(g).getAttribute('aria-expanded')==='true'}
+function setOpen(g,o){b(g).setAttribute('aria-expanded',o?'true':'false');document.getElementById(b(g).getAttribute('aria-controls')).hidden=!o}
+function save(){var c=gs.filter(function(x){return !isOpen(x)}).map(function(x){return x.getAttribute('data-g')});try{localStorage.setItem(K,JSON.stringify(c))}catch(e){}}
+try{closed=JSON.parse(localStorage.getItem(K)||'[]');if(!Array.isArray(closed))closed=[]}catch(e){closed=[]}
+gs.forEach(function(g){if(closed.indexOf(g.getAttribute('data-g'))>=0)setOpen(g,false);
+b(g).addEventListener('click',function(){setOpen(g,!isOpen(g));if(was){var i=gs.indexOf(g);was[i]=isOpen(g)}else save()})});
 q.addEventListener('input',function(){var t=q.value.trim().toLowerCase(),n=0;
-if(t&&!was)was=gs.map(function(d){return d.open});
-[].forEach.call(document.querySelectorAll('#tool-list li'),function(li){var a=li.firstChild,hit=!t||(a.textContent+' '+a.title).toLowerCase().indexOf(t)>=0;li.hidden=!hit;if(hit)n++});
-[].forEach.call(document.querySelectorAll('#tool-list .tgroup,#tool-list .tools-pin'),function(s){var v=s.querySelectorAll('li:not([hidden])').length,c=s.querySelector('.count');s.hidden=!v;if(c)c.firstChild.nodeValue=v});
-if(t)gs.forEach(function(d){d.open=true});
-else if(was){var w=was;gs.forEach(function(d,i){d.open=w[i]});setTimeout(function(){was=null},0)}
+if(t&&!was){was=gs.map(isOpen);gs.forEach(function(g){setOpen(g,true)})}
+[].forEach.call(L.querySelectorAll('li'),function(li){var a=li.firstChild,hit=!t||(a.textContent+' '+a.title).toLowerCase().indexOf(t)>=0;li.hidden=!hit;if(hit)n++});
+[].forEach.call(L.querySelectorAll('.tgroup,.tools-pin'),function(s){var v=s.querySelectorAll('li:not([hidden])').length,c=s.querySelector('.count');s.hidden=!v;if(c)c.firstChild.nodeValue=v});
+if(!t&&was){var w=was;was=null;gs.forEach(function(g,i){setOpen(g,w[i])});save()}
 document.getElementById('tool-none').hidden=n>0})})()</script>"""
