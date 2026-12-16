@@ -186,6 +186,31 @@ class ListeningTest {
         assertEquals(listOf("https://c/1", "https://c/2", "https://c/3", "https://c/4", "https://c/5"), w.covers)
     }
 
+    @Test fun hopbackLibrariesLeaveOutTheGameConnectors() {
+        fun svc(id: String, cat: com.xlollx.songport.providers.ServiceCatalog.Category? = null) =
+            object : com.xlollx.songport.providers.MusicProvider by com.xlollx.songport.providers.LocalFilesProvider {
+                override val id = id
+                override val serviceId = id
+                override val displayName = id
+                override val familyName = id
+                override val category get() = cat ?: com.xlollx.songport.providers.ServiceCatalog.info(id).category
+            }
+        val games = com.xlollx.songport.providers.ServiceCatalog.Category.GAMES
+        val qobuz = svc("qobuz"); val osu = svc("osu", games); val beat = svc("beatsaber", games)
+        assertEquals(listOf(qobuz.id), Listening.libraryServices(listOf(qobuz, osu, beat), emptyList()).map { it.id })
+    }
+
+    @Test fun anArtistsOnlyHopbackNeedsArtistsAndTellsNoSongs() {
+        val tidal = Wrapped.Service("tidal", "TIDAL")
+        assertNull(Wrapped.fromArtistsOnly(emptyList(), tidal, Period.YEAR, 2026, 1))
+        val w = Wrapped.fromArtistsOnly(listOf(Listening.ArtistPlays("B", 5), Listening.ArtistPlays("A", 9)), tidal, Period.YEAR, 2026, 1)!!
+        assertEquals(0, w.trackCount)
+        assertTrue(w.topTracks.isEmpty())
+        assertTrue(w.listening)
+        assertEquals("B", w.topArtist)
+        assertEquals(listOf(tidal), w.services)
+    }
+
     @Test fun fewDatedSongsGiveNoAgeAndUnknownBeforeNoDiscovery() {
         val r = Listening.Report(listOf(play("A", "X", 1990, 0), play("B", "Y", 0, 0)), listOf(Listening.ArtistPlays("X")))
         val w = Wrapped.fromListening(r, Wrapped.Service("spotify", "Spotify"), Period.YEAR, 2026, madeAt = 1)

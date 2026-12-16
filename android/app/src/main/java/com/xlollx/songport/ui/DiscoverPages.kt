@@ -178,6 +178,7 @@ private fun songLine(s: Wrapped.Song, withYear: Boolean) = buildString {
 /** The headline of [w]: the musical age, or the songs when the services did not say when they came out. */
 private fun wrappedHeadline(ctx: Context, w: Wrapped.Saved): String =
     w.age?.let { ctx.getString(R.string.discover_wrapped_age, it) }
+        ?: w.topArtist?.takeIf { w.trackCount == 0 }
         ?: ctx.resources.getQuantityString(R.plurals.card_tracks, w.trackCount, w.trackCount)
             .replace(w.trackCount.toString(), NumberFormat.getIntegerInstance(locale(ctx)).format(w.trackCount))
 
@@ -187,7 +188,7 @@ internal fun wrappedCard(ctx: Context, w: Wrapped.Saved): Cards.WrappedCard {
     val res = ctx.resources
     val tiles = if (w.listening) buildList {
         if (w.plays > 0) add(nf.format(w.plays) to ctx.getString(R.string.discover_wrapped_plays_label))
-        add(nf.format(w.trackCount) to ctx.getString(R.string.discover_wrapped_songs_played))
+        if (w.trackCount > 0) add(nf.format(w.trackCount) to ctx.getString(R.string.discover_wrapped_songs_played))
         if (w.artistCount > 0) add(nf.format(w.artistCount) to ctx.getString(R.string.discover_wrapped_artists))
     } else buildList {
         add(nf.format(w.trackCount) to ctx.getString(R.string.discover_wrapped_tracks))
@@ -1241,7 +1242,7 @@ internal object WrappedRun {
      */
     private suspend fun fromPlaylists(
         ctx: Context, read: List<MusicProvider>, onDone: (Wrapped.Saved) -> Unit,
-        artists: List<Listening.ArtistPlays> = emptyList(), from: MusicProvider? = null,
+        artists: List<Listening.ArtistPlays> = emptyList(), from: MusicProvider? = null, period: Listening.Period? = null,
     ) {
         reading = emptyMap(); current = null; coverSearch = false; readingFrom = read; readsPlaylists = true
         try {
@@ -1260,8 +1261,17 @@ internal object WrappedRun {
             current = null
             val year = Calendar.getInstance().get(Calendar.YEAR)
             val s = withContext(Dispatchers.Default) { Wrapped.compute(all, year) }
-            if (s.trackCount == 0) empty = true
-            else {
+            if (s.trackCount == 0) {
+                // TIDAL's artists with no songs of its own: a Hopback of the artists alone, as the server makes it.
+                val only = if (from != null && period != null)
+                    Wrapped.fromArtistsOnly(artists, Wrapped.services(listOf(connector(from))).first(), period, year, System.currentTimeMillis())
+                else null
+                if (only == null) empty = true
+                else {
+                    Store.get(ctx).update { d -> d.copy(wrapped = Wrapped.remember(d.wrapped, only)) }
+                    runCatching { onDone(only) }
+                }
+            } else {
                 // A few covers of the top artists, for the card's art and colours: best effort and
                 // short, a Wrapped without them is drawn from its title's colours.
                 val covers = ArrayList<String>()
@@ -1344,6 +1354,6 @@ internal object WrappedRun {
         ctx: Context, source: Listening.Source, p: MusicProvider, period: Listening.Period, onDone: (Wrapped.Saved) -> Unit,
     ) {
         val artists = try { readListening(ctx, source, p, period).artists } catch (e: CancellationException) { throw e } catch (_: Listening.Unavailable) { emptyList() }
-        fromPlaylists(ctx, listOf(p), onDone, artists, p.takeIf { artists.isNotEmpty() })
+        fromPlaylists(ctx, listOf(p), onDone, artists, p.takeIf { artists.isNotEmpty() }, period)
     }
 }

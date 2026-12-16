@@ -115,11 +115,13 @@ object Listening {
      * music services connected ([services]): every one that has no listening source among [listening]
      * (the sources offered, before one Spotify is kept), by connector, by service or by brand (Deezer's
      * web connector is Deezer, whose plays are read). Each makes its own Hopback: picking one reads
-     * that service and no other.
+     * that service and no other. Game connectors (the games category) are left out.
      */
     fun libraryServices(services: List<MusicProvider>, listening: List<Pair<Source, MusicProvider>>): List<MusicProvider> {
         val brands = listening.map { Wrapped.brandName(it.second.familyName).lowercase() }.toSet()
         return services.filter { p ->
+            // Game connectors (osu!, Beat Saber) have no library to make a Hopback from.
+            p.category != com.xlollx.songport.providers.ServiceCatalog.Category.GAMES &&
             listening.none { (_, l) -> l.id == p.id || l.serviceId == p.serviceId } && Wrapped.brandName(p.familyName).lowercase() !in brands
         }
     }

@@ -218,6 +218,14 @@ object Wrapped {
     }
 
     /**
+     * The Hopback of a service that tells artists and no songs (TIDAL, [from]) with no songs of its own
+     * to count: the top artists alone, as the server makes it. Null with no artists: nothing to tell.
+     */
+    fun fromArtistsOnly(artists: List<Listening.ArtistPlays>, from: Service, period: Listening.Period, currentYear: Int, madeAt: Long): Saved? =
+        if (artists.isEmpty()) null
+        else fromListening(Listening.Report(emptyList(), artists), from, period, currentYear, madeAt)
+
+    /**
      * [w] with its top artists from [artists] (a service that counts artists and tells no songs:
      * TIDAL, [from]), the most played first with their plays; [from] goes first among the services.
      * The discovery, made from the other service's artists, is dropped.
