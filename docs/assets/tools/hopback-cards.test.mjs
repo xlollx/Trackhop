@@ -1,7 +1,7 @@
 // node --test docs/assets/tools/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { needleOrder, javaHash, rpm, SPEEDS, namePalette, tones, hex, contrast, dominant, plan, cards, labelLines, fromSummary, EN, esc } from './hopback-cards.js';
+import { needleOrder, javaHash, rpm, SPEEDS, namePalette, tones, hex, contrast, dominant, plan, cards, labelLines, fromSummary, EN, esc, cleanSong, cleanArtist, tidy, trackLines, armPose, NEEDLE, TURN, look, INKS, inkColour } from './hopback-cards.js';
 import { Listening } from './listening.js';
 
 const int = (h) => parseInt(h.slice(1), 16);
@@ -90,7 +90,7 @@ test('the cards: one section each, values escaped, a library never says plays', 
   // No count of plays anywhere (a number or a label of plays), though the words may say "not by plays".
   assert.ok(!/(\d|>)\s*plays?\b/i.test(lib.replace(/data-[a-z]+="[^"]*"/g, '')), 'a library Hopback has no plays');
   assert.ok(/(\d|>)\s*plays?\b/i.test(cards(listening).map((c) => c.html).join('')));
-  assert.ok(lib.includes('Fresh') && lib.includes('oldest · 1961'));
+  assert.ok(lib.includes('Fresh') && lib.includes('released in 1961'));
   // The share of the No. 1 is said only when it is known and not more than half.
   const heavy = (m) => cards(m).find((c) => c.kind === 'heavy').html;
   assert.ok(heavy({ ...listening, share: 0.05 }).includes('1 in every 20'));
@@ -183,15 +183,99 @@ test('side B and the speed card as the deck tells them', () => {
   // A listening Hopback without discoveries: the oldest song played on side B.
   const old = { ...listening, discoveries: [], oldest: { title: 'Very Old', artist: 'Band Q', year: 1958 } };
   const b = kind(old, 'sides');
-  assert.ok(b.includes(EN.side_b_played) && b.includes('Very Old · Band Q') && b.includes('oldest · 1958'));
-  assert.ok(!b.includes(EN.newest));
+  // Under the title, its artist and when it came out; no label beside it.
+  assert.ok(b.includes(EN.side_b_played) && b.includes('Very Old<small>Band Q · released in 1958</small>'));
+  assert.ok(!b.includes(EN.added_last));
   // Nothing to tell: side A alone.
   assert.ok(!kind({ ...old, oldest: null }, 'sides').includes('hb-b2'));
   // A library: its latest addition and its oldest song.
   const lib = kind(library, 'sides');
-  assert.ok(lib.includes('Fresh · Band A') && lib.includes('Old · Band Z') && lib.includes(EN.side_b_lib));
+  assert.ok(lib.includes('Fresh<small>Band A · added last</small>') && lib.includes('Old<small>Band Z · released in') && lib.includes(EN.side_b_lib));
+  // Side A of a library says where the artists are, not how they were played.
+  assert.ok(lib.includes(EN.side_a_lib) && !lib.includes(EN.side_a_sub));
+  // The speed card says its speed in one sentence, no age bands.
+  const at = (age) => kind({ ...listening, age }, 'speed');
+  assert.ok(at(22).includes(EN.speed_78) && at(30).includes(EN.speed_45) && at(50).includes(EN.speed_33));
+  assert.ok(!at(22).includes('up to 25'));
   // No age: the top decade.
   const sp = kind({ ...listening, age: null }, 'speed');
   assert.ok(sp.includes('hb-dec') && sp.includes(EN.speed_no_age) && !sp.includes('hb-on'));
   assert.ok(sp.includes(listening.decades[0].decade + 's'));
+});
+
+test('the counter tells only real counts: none from a ranking (songs and artists 0), titled plainly', () => {
+  const ranking = { ...listening, plays: 0, minutes: 0, songs: 0, artists: 0 };
+  assert.ok(!plan(ranking).includes('counter'));
+  const out = cards(ranking);
+  assert.equal(out.length, plan(ranking).length);
+  assert.ok(out.every((c, i) => c.html.includes('Card ' + (i + 1) + ' of ' + out.length)));
+  const counted = cards({ ...listening, plays: 0, minutes: 0 }).find((c) => c.kind === 'counter').html;
+  assert.ok(counted.includes(EN.counter_t) && counted.includes(EN.counter_sub) && !/contagiri|odometer/i.test(EN.counter_t + EN.counter_sub));
+  const lib = cards(library).find((c) => c.kind === 'counter');
+  if (lib) assert.ok(lib.html.includes(EN.counter_sub_lib));
+});
+
+test("video titles made plain (HopbackDeck.cleanSong's cases)", () => {
+  assert.deepEqual(cleanSong('Band A - "Song" (Official Video)', 'Band A'), ['Song', 'Band A']);
+  assert.deepEqual(cleanSong('Song [Official Audio]', 'Band A - Topic'), ['Song', 'Band A']);
+  assert.deepEqual(cleanSong('Song (Lyric Video) (Official Music Video)', 'Band A'), ['Song', 'Band A']);
+  assert.deepEqual(cleanSong('Band A - Song (Visualizer)', 'BandAVEVO', ['Band A']), ['Song', 'Band A']);
+  assert.deepEqual(cleanSong('Band A - Song', 'Band A Music'), ['Song', 'Band A']);
+  // A dash that is part of the title stays; an artist whose name ends in "Music" stays whole.
+  assert.deepEqual(cleanSong('Love - Live at Wembley', 'Queen'), ['Love - Live at Wembley', 'Queen']);
+  assert.equal(cleanArtist('Massive Music'), 'Massive Music');
+  assert.equal(cleanArtist('Band A Official', ['Band A']), 'Band A');
+  // Nothing is left empty.
+  assert.deepEqual(cleanSong('(Official Video)', 'X'), ['(Official Video)', 'X']);
+  const m = tidy({ topArtists: [{ name: 'Band A' }], topSongs: [{ title: 'Band A - Hit (Official Video)', artist: 'Band A - Topic', plays: 3 }], oldest: { title: '"Old" [Audio]', artist: 'Band A', year: 1970 }, discoveries: ['Band AVEVO'] });
+  assert.deepEqual([m.topSongs[0].title, m.topSongs[0].artist, m.oldest.title, m.discoveries[0]], ['Hit', 'Band A', 'Old', 'Band A']);
+});
+
+test("heavy rotation: the No. 1's own song, else the song played most of all with its artist", () => {
+  const heavy = (m) => cards(m).find((c) => c.kind === 'heavy').html;
+  const own = { ...listening, topSongs: [{ title: 'Other Hit', artist: 'Someone Else', plays: 9 }, { title: 'Mine', artist: listening.topArtists[0].name, plays: 4 }] };
+  assert.ok(heavy(own).includes('Mine') && heavy(own).includes(EN.heavy_song));
+  const none = { ...listening, topArtists: listening.topArtists.map(({ song, ...a }) => a), topSongs: [{ title: 'Other Hit', artist: 'Someone Else', plays: 9 }] };
+  assert.ok(heavy(none).includes('Other Hit') && heavy(none).includes(EN.heavy_top_song) && heavy(none).includes('Someone Else'));
+});
+
+test('the arms land on their records, from inside their stages', () => {
+  for (const [g, w, h] of [[NEEDLE, 304, 208], [TURN, 312, 300]]) {
+    const target = [g.c[0] + Math.cos(g.at) * g.on * g.r, g.c[1] + Math.sin(g.at) * g.on * g.r];
+    const p = armPose(g.pivot, target);
+    assert.ok(Math.hypot(p.stylus[0] - target[0], p.stylus[1] - target[1]) < 1e-6);
+    // On the record, on its outer grooves (not the label, not off the edge).
+    const d = Math.hypot(p.stylus[0] - g.c[0], p.stylus[1] - g.c[1]);
+    assert.ok(d > g.r * 0.6 && d < g.r, String(d));
+    for (const [x, y] of [p.pivot, p.bend, p.stylus]) assert.ok(x >= 0 && x <= w && y >= 0 && y <= h, x + ',' + y);
+    // Lifted (-22°) the stylus is off the record, to its right.
+    const up = armPose(g.pivot, target, -22);
+    assert.ok(Math.hypot(up.stylus[0] - g.c[0], up.stylus[1] - g.c[1]) > g.r && up.stylus[0] > p.stylus[0]);
+  }
+});
+
+test("the label's tracklist stays inside the label, smaller then cut when long", () => {
+  const measure = (t, size) => t.length * size * 0.55;
+  const lr = 110;
+  const long = ['A very very long artist name that goes on and on', 'Short', 'Another quite long name of a band', 'X', 'The Last One With A Long Name'];
+  const lines = trackLines(long, lr, measure);
+  assert.equal(lines.length, 5);
+  for (const l of lines) {
+    const far = (l.y + lr * 0.02) / lr, room = 2 * Math.sqrt(0.74 * 0.74 - far * far) * lr;
+    assert.ok(measure(l.text, l.size) <= room + 1e-9, l.text);
+    assert.ok(l.size >= lr * 0.068 - 1e-9 && l.size <= lr * 0.088 + 1e-9);
+    // Above the rim's print (from 0.8 of the radius), below the hole.
+    assert.ok(l.y > lr * 0.1 && l.y + l.size * 0.25 < lr * 0.8);
+  }
+  assert.ok(lines[0].text.endsWith('…') && lines[1].text === '2 Short');
+});
+
+test("the label's look: light and crimson unless kept otherwise, the app's colours", () => {
+  assert.deepEqual(look(), { dark: false, ink: 'crimson' });
+  assert.deepEqual(look({ dark: true, ink: 'teal' }), { dark: true, ink: 'teal' });
+  assert.deepEqual(look({ dark: 'yes', ink: 'gold' }), { dark: false, ink: 'crimson' });
+  assert.equal(INKS.length, 6);
+  assert.equal(inkColour('crimson'), '#A3263F');
+  // Each keeps the cream print readable (4.5:1).
+  for (const [, c] of INKS) assert.ok(contrast(int(c), 0xF6E3E7) >= 4.5, c);
 });

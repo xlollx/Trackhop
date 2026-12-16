@@ -110,7 +110,9 @@ internal object HopbackStory {
     }
 
     /** The story's model (see hopback-story.js): covers as addresses under this Hopback's page ("cover/3"). */
-    fun model(w: Wrapped.Saved, subtitle: String): JsonObject {
+    fun model(saved: Wrapped.Saved, subtitle: String): JsonObject {
+        // Its songs and artists as the cards say them: video titles made plain (HopbackDeck.tidy).
+        val w = HopbackDeck.tidy(saved)
         val urls = coverUrls(w)
         fun ref(url: String?): JsonElement = url?.let { u -> urls.indexOf(u).takeIf { it >= 0 } }?.let { JsonPrimitive("cover/$it") } ?: JsonPrimitive(null as String?)
         val service = w.services.firstOrNull()
@@ -130,8 +132,9 @@ internal object HopbackStory {
                 put("color", service?.let { hex(it.color) } ?: "#55525A")
             })
             put("plays", w.plays)
-            put("songs", w.trackCount)
-            put("artists", w.artistCount)
+            // The different songs and artists only when they are counts, never a ranking's length (HopbackDeck.countsReal).
+            put("songs", if (HopbackDeck.countsReal(w)) w.trackCount else 0)
+            put("artists", if (HopbackDeck.countsReal(w)) w.artistCount else 0)
             put("hours", if (w.listening) 0 else Math.round(w.durationMs / 3_600_000.0).toInt())
             // Plays a day, and the No. 1's share, only when the plays are every play of the period (HopbackDeck's guard).
             put("days", if (HopbackDeck.perDay(w) != null) days(w) else 0)
