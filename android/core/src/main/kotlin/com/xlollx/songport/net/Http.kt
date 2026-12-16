@@ -84,13 +84,14 @@ object Http {
 
     /**
      * [to] is the same address as [from] for credentials: the same scheme, host and port, or the
-     * same host moving from http on port 80 to https on 443 (a server behind a proxy that upgrades).
-     * Never the other way: https to http sends nothing.
+     * same host moving from http to https on any port (a proxy that upgrades, 80 to 443, or
+     * Jellyfin's and Emby's "Require HTTPS", 8096 to 8920): the first request already sent the
+     * credentials to that host in clear text. Never the other way: https to http sends nothing.
      */
     fun sameOrigin(from: HttpUrl, to: HttpUrl): Boolean {
         if (!from.host.equals(to.host, ignoreCase = true)) return false
         if (from.scheme == to.scheme) return from.port == to.port
-        return from.scheme == "http" && to.scheme == "https" && from.port == 80 && to.port == 443
+        return from.scheme == "http" && to.scheme == "https"
     }
 
     /**

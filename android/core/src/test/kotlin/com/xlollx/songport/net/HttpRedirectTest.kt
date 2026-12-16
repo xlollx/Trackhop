@@ -152,10 +152,48 @@ class HttpRedirectTest {
         // A proxy that moves http to https on the same host.
         assertTrue(same("http://music.example.org/a", "https://music.example.org/a"))
         assertFalse(same("https://music.example.org/a", "http://music.example.org/a"))
-        assertFalse(same("http://music.example.org:8096/a", "https://music.example.org:8920/a"))
+        // Jellyfin's and Emby's "Require HTTPS" (8096 to 8920), a proxy on the same port: an upgrade on the same host, whatever the ports.
+        assertTrue(same("http://music.example.org:8096/a", "https://music.example.org:8920/a"))
+        assertTrue(same("http://music.example.org:32400/a", "https://music.example.org:32400/a"))
+        assertTrue(same("http://music.example.org:4533/a", "https://Music.Example.org:4443/a"))
+        // Never down to http, on any port, nor to another host.
+        assertFalse(same("https://music.example.org:8920/a", "http://music.example.org:8096/a"))
+        assertFalse(same("https://music.example.org:8920/a", "http://music.example.org:8920/a"))
+        assertFalse(same("http://music.example.org:8096/a", "https://other.example.org:8920/a"))
+        assertFalse(same("http://music.example.org:8096/a", "http://music.example.org:8920/a"))
         assertFalse(same("https://music.example.org/a", "https://music.example.org:444/a"))
         assertFalse(same("https://music.example.org/a", "https://evil.example.org/a"))
         assertFalse(same("https://music.example.org/a", "https://music.example.org.evil.net/a"))
+    }
+
+    /**
+     * Jellyfin or Emby with "Require HTTPS" answer http://host:8096 with https://host:8920 (a Subsonic
+     * proxy can do the same): the same host upgraded, so the token header and Subsonic's u, t and s go along.
+     */
+    @Test fun anUpgradeToHttpsOnAnotherPortOfTheSameHostKeepsTheCredentials() {
+        val from = "http://music.example.org:8096/rest/ping.view?$query"
+        val first = Request.Builder().url(from).apply { (credentials + harmless).forEach { (k, v) -> header(k, v) } }.build()
+        val (next, trusted) = Http.redirect(first, first, 302, "https://music.example.org:8920/rest/ping.view?$query", trusted = true)!!
+        assertTrue(trusted)
+        assertEquals("https://music.example.org:8920/rest/ping.view?$query", next.url.toString())
+        assertEquals("emby-secret", next.header("X-Emby-Token"))
+        credentials.forEach { (k, v) -> assertEquals(k, v, next.header(k)) }
+        assertEquals("alice", next.url.queryParameter("u"))
+        assertEquals("26719a1196d2a940705a59634eb18eab", next.url.queryParameter("t"))
+        assertEquals("c19b2d", next.url.queryParameter("s"))
+        // A Location without the query: the address moves, the headers stay.
+        val (bare, _) = Http.redirect(first, first, 302, "https://music.example.org:8920/rest/ping.view", trusted = true)!!
+        assertEquals("emby-secret", bare.header("X-Emby-Token"))
+        // Back down to http from there, or on to another host: nothing goes.
+        val upgraded = first.newBuilder().url(next.url).build()
+        val (down, downTrusted) = Http.redirect(upgraded, upgraded, 302, "http://music.example.org:8096/rest/ping.view?$query", trusted = true)!!
+        assertFalse(downTrusted)
+        assertNull(down.header("X-Emby-Token"))
+        assertNull(down.url.queryParameter("t"))
+        val (away, _) = Http.redirect(first, first, 302, "https://other.example.org:8920/rest/ping.view?$query", trusted = true)!!
+        assertNull(away.header("X-Emby-Token"))
+        assertNull(away.url.queryParameter("u"))
+        assertNull(away.url.queryParameter("s"))
     }
 
     /** The pictures on the user's own server (CoverAuth's headers) go through [Http.open]: the same rule. */
