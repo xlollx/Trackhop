@@ -309,6 +309,8 @@ class DiscoverV2Test {
         assertTrue(html, html.indexOf("Make a new one") in 0 until html.indexOf("MOST PRESENT ARTISTS"))
         val pageHtml = page("/tools/hopback").body()
         assertTrue(pageHtml.contains("(playlists and liked songs)</option>"))
+        // The page's title is Hopback's wordmark, read "Hopback".
+        assertTrue(pageHtml.contains("<h1><svg class=\"hopback-wm\" role=\"img\" aria-label=\"Hopback\""))
         // The page's own list keeps the listening services first.
         assertTrue(pageHtml.indexOf("<option value=\"lastfm\"") < pageHtml.indexOf("(playlists and liked songs)</option>"))
     }

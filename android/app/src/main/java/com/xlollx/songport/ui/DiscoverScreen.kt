@@ -243,8 +243,9 @@ fun DiscoverScreen(
             topBar = {
                 ThemedTopAppBar(
                     title = {
-                        if (current == DiscoverCard.WRAPPED) Column {
-                            Text(stringResource(current.titleRes))
+                        if (current == DiscoverCard.WRAPPED) Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
+                            // Hopback's name as its wordmark, the subtitle under it in words.
+                            HopbackWordmark(height = 26.dp, color = androidx.compose.material3.LocalContentColor.current)
                             Text(stringResource(R.string.hopback_subtitle), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         } else Text(stringResource(current.titleRes))
                     },
@@ -412,7 +413,8 @@ private fun WrappedHero(onOpen: () -> Unit) {
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(stringResource(R.string.discover_wrapped_title), color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+        // Hopback's name as its wordmark (read "Hopback"), in white on the card's colours.
+        HopbackWordmark(height = 30.dp, color = Color.White, modifier = Modifier.semantics { heading() })
         // Hopback's subtitle ("Year Rewind"): one string, said here, in the page's header and on the card.
         Text(stringResource(R.string.hopback_subtitle), color = Color.White, style = MaterialTheme.typography.titleSmall)
         Text(stringResource(R.string.discover_wrapped_desc), color = Color.White.copy(alpha = 0.92f), style = MaterialTheme.typography.bodyMedium)

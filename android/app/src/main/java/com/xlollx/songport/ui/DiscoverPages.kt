@@ -228,7 +228,9 @@ internal fun wrappedCard(ctx: Context, w: Wrapped.Saved): Cards.WrappedCard {
         facts = facts,
         servicesTitle = wrappedSourceLine(ctx, w),
         services = w.services.map { Cards.Mark(it.name, it.color.toInt(), it.serviceId) },
-        feature = ctx.getString(R.string.hopback_name) + " · " + ctx.getString(R.string.hopback_subtitle),
+        // Hopback's wordmark on the footer, its subtitle after it in words.
+        feature = ctx.getString(R.string.hopback_subtitle),
+        featureMark = R.drawable.ic_hopback_wordmark_reversed,
     )
 }
 
