@@ -58,4 +58,53 @@ class PlaylistOpsTest {
         assertEquals(listOf("2", "1", "3"), PlaylistOps.sort(list, PlaylistOps.SortKey.ADDED).map { it.id })
         assertEquals(listOf("3", "1", "2"), PlaylistOps.sort(list, PlaylistOps.SortKey.DURATION).map { it.id })
     }
+
+    @Test fun groupBringsScatteredSongsTogetherKeepingFirstPlaces() {
+        val list = listOf(
+            t("1", "a", "Queen", "Jazz"), t("2", "b", "Abba", "Gold"), t("3", "c", "queen ", "Opera"),
+            t("4", "d", "", ""), t("5", "e", "Abba", "Arrival"), t("6", "f", "Queen", "Jazz"),
+        )
+        // Queen's three songs where the first was, in their order; Abba next; the song with no artist keeps its slot among the groups.
+        assertEquals(listOf("1", "3", "6", "2", "5", "4"), PlaylistOps.group(list, PlaylistOps.GroupKey.ARTIST).map { it.id })
+        assertEquals(listOf("1", "6", "2", "3", "4", "5"), PlaylistOps.group(list, PlaylistOps.GroupKey.ALBUM).map { it.id })
+        assertEquals(emptyList<Track>(), PlaylistOps.group(emptyList(), PlaylistOps.GroupKey.ALBUM))
+        assertEquals(listOf("Queen" to 3, "Abba" to 2), PlaylistOps.valuesOf(list, PlaylistOps.GroupKey.ARTIST))
+    }
+
+    @Test fun sortsOnTwoLevelsKeepingTheListOrderOnTies() {
+        val list = listOf(
+            t("1", "Zeta", "B", "Two"), t("2", "Alpha", "A", "Two"), t("3", "Mid", "B", "One"),
+            t("4", "Beta", "A", "One"), t("5", "Last", "A", "One"),
+        )
+        assertEquals(listOf("4", "5", "2", "3", "1"), PlaylistOps.sort(list, PlaylistOps.SortKey.ARTIST, PlaylistOps.SortKey.ALBUM, Locale.ENGLISH).map { it.id })
+        // Album, then the list order: the songs of one album stay as they were added.
+        assertEquals(listOf("3", "4", "5", "1", "2"), PlaylistOps.sort(list, PlaylistOps.SortKey.ALBUM, null, Locale.ENGLISH).map { it.id })
+        assertEquals(listOf("4", "5", "3", "2", "1"), PlaylistOps.sort(list, PlaylistOps.SortKey.ALBUM, PlaylistOps.SortKey.ARTIST, Locale.ENGLISH).map { it.id })
+        assertEquals(listOf("2", "4", "5", "3", "1"), PlaylistOps.sort(list, PlaylistOps.SortKey.ARTIST, PlaylistOps.SortKey.TITLE, Locale.ENGLISH).map { it.id })
+        assertTrue(runCatching { PlaylistOps.sort(list, PlaylistOps.SortKey.ARTIST, PlaylistOps.SortKey.REVERSE) }.isFailure)
+    }
+
+    @Test fun splitIntoNamedPartsGivesEachSongToOnePart() {
+        val list = listOf(
+            t("1", "a", "Queen", "Jazz"), t("2", "b", "Abba", "Gold"), t("3", "c", "Queen", "Opera"),
+            t("4", "d", "Toto", "IV"), t("5", "e", "abba", "Arrival"),
+        )
+        val split = PlaylistOps.splitInto(
+            list,
+            listOf(
+                PlaylistOps.Part("Rock", artists = setOf("queen", "Abba")),
+                PlaylistOps.Part("Albums", albums = setOf("Jazz", "Gold ")), // the album wins over the artist picked before it
+                PlaylistOps.Part("Picked", artists = setOf("Abba"), songs = setOf(4)), // the song wins over everything
+            ),
+        )
+        assertEquals(listOf("Rock", "Albums", "Picked"), split.parts.map { it.first })
+        assertEquals(listOf(listOf("3"), listOf("1", "2"), listOf("5")), split.parts.map { p -> p.second.map { it.id } })
+        assertEquals(listOf("4"), split.rest.map { it.id })
+        val withRest = PlaylistOps.splitInto(list, listOf(PlaylistOps.Part("Queen", artists = setOf("Queen"))), restName = "The rest")
+        assertEquals(listOf("Queen" to 2, "The rest" to 3), withRest.parts.map { it.first to it.second.size })
+        // An empty part is not made.
+        assertEquals(listOf("Queen"), PlaylistOps.splitInto(list, listOf(PlaylistOps.Part("Queen", artists = setOf("Queen")), PlaylistOps.Part("None", artists = setOf("Nobody")))).parts.map { it.first })
+        assertTrue(runCatching { PlaylistOps.splitInto(list, listOf(PlaylistOps.Part("One"))) }.isFailure)
+        assertTrue(runCatching { PlaylistOps.splitInto(list, (1..5).map { PlaylistOps.Part("P$it") }, restName = "Rest") }.isFailure)
+    }
 }

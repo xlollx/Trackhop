@@ -75,9 +75,14 @@ internal class CliParity(private val c: CliCommands) {
                 "more songs in a playlist's spirit from your own AI, added at its end (or into a new playlist)",
                 "Your AI is the one set up on the page (Tools, Playlist generator). The names of the songs already there go to it with --describe;\n" +
                     "what it proposes is searched on the service and only the songs found are added. --into-new makes a new playlist instead."),
-            Cli.Cmd("newfrom", "Services and playlists", listOf("newfrom <service> <playlist> copy|merge|split|sort|shuffle [--with PLAYLIST] [--size N] [--by artist|title|album|year|added|duration|reverse] [--name NAME] [--wait]"),
-                "a new playlist on the same service from one: a copy, merged with others, split into parts, sorted or shuffled",
-                "The original never changes, and nothing is searched: the songs are the service's own. --with (merge) can be given more than once."),
+            Cli.Cmd("newfrom", "Services and playlists", listOf("newfrom <service> <playlist> copy|merge|split|sort|group|shuffle [--with PLAYLIST] [--size N] [--part \"NAME=artist:A;album:B;song:C\"]... [--rest] [--by KEY] [--then KEY] [--name NAME] [--preview] [--wait]"),
+                "a new playlist on the same service from one: a copy, merged with others, split into parts, sorted, grouped or shuffled",
+                "The original never changes, and nothing is searched: the songs are the service's own. --with (merge) can be given more than once.\n" +
+                    "split: --size N (every N songs) or 2 to 5 named parts, one --part each: \"Rock=artist:Queen;album:Jazz;song:Bohemian Rhapsody\" (song: its title or id).\n" +
+                    "A song goes in one part only (its song pick first, then its album, then its artist); --rest makes the songs in no part one more part.\n" +
+                    "sort: --by artist|title|album|year|added|duration|reverse, --then a second key (songs equal on both keep their order).\n" +
+                    "group: --by artist|album brings the songs of one artist or album together where the first one is, in their order.\n" +
+                    "--preview prints the list as it is and the result, and makes nothing."),
             Cli.Cmd("scan", "Services and playlists", listOf("scan <service>"), "a service's whole library: songs in several of your playlists, liked songs in none",
                 "Read only. It reads every playlist once (on YouTube, as much quota as a full backup)."),
             Cli.Cmd("twins", "Services and playlists", listOf("twins <service>", "twins <service> keep <group> <copy> [--no-add]"),
@@ -119,8 +124,8 @@ internal class CliParity(private val c: CliCommands) {
                     "does not offer an option is left as it is."),
         )
 
-        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit")
-        val flags: Set<String> = setOf("on", "off", "no-add", "explicit-words", "started", "refresh", "nights")
+        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part")
+        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights")
 
         private val pretty = Json { prettyPrint = true }
     }
@@ -409,17 +414,47 @@ internal class CliParity(private val c: CliCommands) {
     // ------------------------------------------------------------------ newfrom
 
     private fun newFrom(p: List<String>, o: Cli.Opts): Int {
-        if (p.size < 3 || p.last() !in PlaylistMake.OPS) throw Cli.Failure(2, "usage: trackhop newfrom <service> <playlist> copy|merge|split|sort|shuffle [options]")
+        if (p.size < 3 || p.last() !in PlaylistMake.OPS) throw Cli.Failure(2, "usage: trackhop newfrom <service> <playlist> copy|merge|split|sort|group|shuffle [options]")
         val s = c.service(p[0]).s("id")
         val pl = c.playlist(s, p.drop(1).dropLast(1).joinToString(" ")).s("id")
-        val task = api.post("services/${enc(s)}/playlists/${enc(pl)}/new", buildJsonObject {
+        val body = buildJsonObject {
             put("op", p.last())
             val with = o.all("with").map { c.playlist(s, it).s("id") }
             if (with.isNotEmpty()) put("with", JsonArray(with.map { JsonPrimitive(it) }))
             o.value("size")?.let { put("size", it.toIntOrNull() ?: throw Cli.Failure(2, "--size takes a number")) }
             o.value("by")?.let { put("by", it) }
+            o.value("then")?.let { put("then", it) }
             o.value("name")?.let { put("name", it) }
-        }).jsonObject.s("task")
+            val parts = o.all("part").map { spec ->
+                val name = spec.substringBefore('=', "").trim()
+                val picks = spec.substringAfter('=').split(';').map { it.trim() }.filter { it.isNotEmpty() }
+                buildJsonObject {
+                    if (name.isNotEmpty()) put("name", name)
+                    for ((key, kind) in listOf("artists" to "artist", "albums" to "album", "songs" to "song")) {
+                        put(key, JsonArray(picks.filter { it.substringBefore(':').trim().equals(kind, true) }.map { JsonPrimitive(it.substringAfter(':').trim()) }))
+                    }
+                    picks.firstOrNull { it.substringBefore(':').trim().lowercase() !in setOf("artist", "album", "song") || ':' !in it }
+                        ?.let { throw Cli.Failure(2, "--part takes \"NAME=artist:A;album:B;song:C\", not \"$it\"") }
+                }
+            }
+            if (parts.isNotEmpty()) put("parts", JsonArray(parts))
+            if (o.has("rest")) put("rest", "part")
+            if (o.has("preview")) put("preview", true)
+        }
+        if (o.has("preview")) {
+            val r = api.post("services/${enc(s)}/playlists/${enc(pl)}/new", body).jsonObject
+            if (c.asJson) return print(r).let { 0 }
+            for (side in listOf("before", "after")) {
+                out.println(if (side == "before") "Before:" else "After:")
+                for (g in r.list(side)) {
+                    val tracks = g.list("tracks")
+                    out.println("  ${g.s("name")} (${tracks.size} songs)")
+                    tracks.forEachIndexed { i, t -> out.println("    ${i + 1}. ${t.s("artist")} - ${t.s("title")}") }
+                }
+            }
+            return 0
+        }
+        val task = api.post("services/${enc(s)}/playlists/${enc(pl)}/new", body).jsonObject.s("task")
         if (o.has("wait")) return waitTask(task, "Making the playlist")
         if (c.asJson) print(buildJsonObject { put("task", task) }) else out.println("Making it: trackhop task $task")
         return 0
