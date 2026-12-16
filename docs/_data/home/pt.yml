@@ -87,6 +87,7 @@ one6_title: "Shazam, rádio, paradas"
 one6: "Seus Shazams, o que toca numa rádio, a música de um TikTok ou o Top 100 de um país, direto numa playlist."
 one6_href: "/guide/shazam"
 one_more: "Como funciona"
+demo_label: "Trackhop em ação: as sincronizações no celular, a revisão de uma música não encontrada, todos os serviços em uma lista e a página web no Desktop e no Docker"
 shots_alt: Sincronizações com seus números, uma nova sincronização, uma faixa compartilhada entrando em uma playlist, o quanto duas playlists são compatíveis, um pôster de playlist, faixas que não tocam e suas substitutas
 works_title: Funciona com
 works_intro: "Os serviços marcados como prévia funcionam e seguem a API documentada de cada serviço, mas foram menos usados na prática: relatos são bem-vindos."

@@ -85,6 +85,7 @@ one6_title: "Shazam, radyo, listeler"
 one6: "Shazam’ların, bir radyonun çaldıkları, bir TikTok’taki şarkı ya da bir ülkenin Top 100’ü, doğrudan bir çalma listesine."
 one6_href: "/guide/shazam"
 one_more: "Nasıl çalışır"
+demo_label: "Trackhop iş başında: telefondaki senkronlar, eşleşmeyen bir şarkının incelenmesi, tek listede tüm servisler ve Desktop ile Docker'daki web sayfası"
 shots_alt: Sayılarıyla senkronizasyonlar, yeni bir senkronizasyon, bir çalma listesine eklenen paylaşılmış bir parça, iki çalma listesinin ne kadar uyumlu olduğu, bir çalma listesi posteri, çalınamayan parçalar ve yerlerine gelenler
 works_title: Desteklenenler
 works_intro: "Önizleme olarak işaretlenen servisler çalışır ve her servisin belgelenmiş API'sini izler, ancak gerçek kullanımda daha az denenmiştir: geri bildirimlere açığız."

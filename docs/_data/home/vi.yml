@@ -87,6 +87,7 @@ one6_title: "Shazam, radio, bảng xếp hạng"
 one6: "Bài hát bạn nhận diện bằng Shazam, bài đang phát trên một đài radio, bài trong một TikTok hoặc Top 100 của một quốc gia đều được đưa thẳng vào danh sách phát."
 one6_href: "/guide/shazam"
 one_more: "Cách hoạt động"
+demo_label: "Trackhop hoạt động: đồng bộ trên điện thoại, xem lại một bài không khớp, mọi dịch vụ trong một danh sách và trang web trên Desktop và Docker"
 shots_alt: Các lượt đồng bộ với số liệu, một lượt đồng bộ mới, tab Khám phá, một bài hát được chia sẻ đưa vào danh sách phát, mức độ tương thích giữa hai danh sách phát, các bài hát không phát được và bản thay thế
 works_title: Tương thích với
 works_intro: "Các dịch vụ được đánh dấu là bản xem trước vẫn hoạt động và tuân theo API có tài liệu của từng dịch vụ, nhưng chưa được dùng nhiều trong thực tế: rất hoan nghênh bạn báo cáo."

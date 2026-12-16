@@ -224,11 +224,10 @@ The Desktop version is set here, once, for every language.
 
 <section class="section shots">
   <div class="wrap">
-    <video class="demo" autoplay muted loop playsinline preload="metadata" poster="/assets/demo/poster.webp" width="1280" height="720" aria-label="{{ h.demo_label | default: en.demo_label }}">
+    <video class="demo" autoplay muted loop playsinline controls preload="metadata" poster="/assets/demo/poster.webp" width="1280" height="720" aria-label="{{ h.demo_label | default: en.demo_label }}">
       <source src="/assets/demo/trackhop-demo.mp4" type="video/mp4">
-      <img src="/store/screenshots.png" alt="{{ h.shots_alt | default: en.shots_alt }}">
     </video>
-    <script>(function(){var v=document.querySelector('.shots video.demo');if(v&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause();v.controls=true;}})();</script>
+    <script>(function(){var v=document.querySelector('.shots video.demo');if(v&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause();}})();</script>
   </div>
 </section>
 
