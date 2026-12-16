@@ -30,8 +30,8 @@ internal object Pwa {
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#141218",
-  "theme_color": "#141218",
+  "background_color": "#09090A",
+  "theme_color": "#09090A",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
@@ -47,9 +47,9 @@ self.addEventListener('fetch', function (e) {
   if (e.request.mode !== 'navigate') return;
   e.respondWith(fetch(e.request).catch(function () {
     return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Trackhop</title>' +
-      '<body style="font-family:system-ui,sans-serif;background:#141218;color:#e6e0e9;padding:24px">' +
+      '<body style="font-family:system-ui,sans-serif;background:#09090A;color:#EEEBE5;padding:24px">' +
       '<h1>Trackhop is out of reach</h1><p>The server does not answer: check that it is running and that this device is on its network, then try again.</p>' +
-      '<p><a href="/" style="color:#d0bcff">Try again</a></p></body>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      '<p><a href="/" style="color:#E9C27A">Try again</a></p></body>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   }));
 });
 """

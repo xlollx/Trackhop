@@ -171,7 +171,12 @@ fun AppTheme(
     val ctx = LocalContext.current
     val spec = ThemeStyle.of(style)
     // The wallpaper's colours go on the accents only: the style keeps its surfaces, text and material.
-    val wallpaper = if (wallpaperAccents && dynamicColorAvailable) (if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)) else null
+    // Remembered: a ColorScheme has no equality of its own, and a new one each time would make a new look
+    // (and recompose everything under it) at every recomposition. A new configuration may bring new colours.
+    val config = androidx.compose.ui.platform.LocalConfiguration.current
+    val wallpaper = androidx.compose.runtime.remember(wallpaperAccents, dark, config) {
+        if (wallpaperAccents && dynamicColorAvailable) (if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)) else null
+    }
     val look = androidx.compose.runtime.remember(spec, dark, texture, fillCards, wallpaper) {
         val base = ThemeLook(spec, dark, texture, fillCards ?: false)
         if (wallpaper == null) base else WallpaperAccents.apply(base.scheme, base.tokens, wallpaper, dark).let { a ->
