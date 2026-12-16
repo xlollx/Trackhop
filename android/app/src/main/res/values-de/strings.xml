@@ -4750,4 +4750,12 @@
         <item quantity="one">Stunde</item>
         <item quantity="other">Stunden</item>
     </plurals>
+    <string name="whats_new_24_hopback_title">Hopback: Dein Jahr, zurückgespult</string>
+    <string name="whats_new_24_hopback_body">Was du hörst, als Story aus Karten: rate deine Nr. 1, deine meistgehörten Songs, deine Jahrzehnte und am Ende ein Plattenlabel zum Teilen als Bild oder kurzes Video. Unter Entdecken › Hopback.</string>
+    <string name="whats_new_24_vinyl_title">Vinyl ist der Standardstil</string>
+    <string name="whats_new_24_vinyl_body">Schallplatten mit bedruckten Etiketten, hell und dunkel. Klassisch, Satiniertes Aluminium und Nussbaum gibt es weiter unter Einstellungen › Darstellung › Stil, und die Akzente können vom Hintergrundbild kommen (ab Android 12).</string>
+    <string name="whats_new_24_split_title">Playlist teilen</string>
+    <string name="whats_new_24_split_body">Werkzeuge › Neue Playlist aus… › Teilen: eine Playlist pro Künstler oder Album, Titel nach Wahl oder gleiche Teile, mit Vorschau, bevor etwas erstellt wird.</string>
+    <string name="whats_new_24_chooser_title">Neue Dienstauswahl</string>
+    <string name="whats_new_24_chooser_body">Erst die Art des Dienstes, dann der Dienst. In einem Sync wird ein schon verbundenes Konto verwendet, nicht noch einmal hinzugefügt.</string>
 </resources>

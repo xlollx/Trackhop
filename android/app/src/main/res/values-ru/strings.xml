@@ -5040,4 +5040,12 @@
         <item quantity="many">часов</item>
         <item quantity="other">часа</item>
     </plurals>
+    <string name="whats_new_24_hopback_title">Hopback: Перемотка года</string>
+    <string name="whats_new_24_hopback_body">То, что вы слушаете, в виде истории из карточек: угадайте свой № 1, самые слушаемые треки, ваши десятилетия, а в конце этикетка пластинки, которой можно поделиться картинкой или коротким видео. В разделе Открытия › Hopback.</string>
+    <string name="whats_new_24_vinyl_title">Винил — стиль по умолчанию</string>
+    <string name="whats_new_24_vinyl_body">Пластинки с печатными этикетками, светлые и тёмные. Классический, Сатинированный алюминий и Орех остались в Настройки › Внешний вид › Стиль, а акценты могут браться из обоев (Android 12 и новее).</string>
+    <string name="whats_new_24_split_title">Разделите плейлист</string>
+    <string name="whats_new_24_split_body">Инструменты › Новый плейлист из… › Разделить: по плейлисту на исполнителя или альбом, выбранные треки или равные части, с предпросмотром до создания.</string>
+    <string name="whats_new_24_chooser_title">Новый выбор сервиса</string>
+    <string name="whats_new_24_chooser_body">Сначала тип сервиса, потом сам сервис. В синхронизации уже подключённый аккаунт используется, а не добавляется заново.</string>
 </resources>

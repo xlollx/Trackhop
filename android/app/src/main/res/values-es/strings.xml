@@ -4759,4 +4759,12 @@
         <item quantity="one">hora</item>
         <item quantity="other">horas</item>
     </plurals>
+    <string name="whats_new_24_hopback_title">Hopback: Rebobina tu año</string>
+    <string name="whats_new_24_hopback_body">Lo que escuchas como una historia en tarjetas: adivina tu n.º 1, tus canciones más escuchadas, tus décadas y, al final, una etiqueta de disco para compartir como imagen o vídeo corto. En Descubrir › Hopback.</string>
+    <string name="whats_new_24_vinyl_title">Vinilo es el estilo predeterminado</string>
+    <string name="whats_new_24_vinyl_body">Discos con etiquetas impresas, en claro y oscuro. Clásico, Aluminio satinado y Nogal siguen en Ajustes › Apariencia › Estilo, y los acentos pueden venir del fondo de pantalla (Android 12 y posteriores).</string>
+    <string name="whats_new_24_split_title">Divide una playlist</string>
+    <string name="whats_new_24_split_body">Herramientas › Nueva playlist a partir de… › Dividir: una playlist por artista o álbum, canciones que eliges o partes iguales, con vista previa antes de crear nada.</string>
+    <string name="whats_new_24_chooser_title">Nuevo selector de servicio</string>
+    <string name="whats_new_24_chooser_body">Primero el tipo de servicio, luego el servicio. En una sincronización, una cuenta ya conectada se usa, no se vuelve a añadir.</string>
 </resources>

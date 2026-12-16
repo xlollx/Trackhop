@@ -4605,4 +4605,12 @@
     <plurals name="hopback_card_unit_hours">
         <item quantity="other">小时</item>
     </plurals>
+    <string name="whats_new_24_hopback_title">Hopback：年度回放</string>
+    <string name="whats_new_24_hopback_body">把你听的音乐做成一组卡片故事：猜你的第一名、最常听的歌、你的年代，最后是一张唱片标签，可作为图片或短视频分享。在发现 › Hopback。</string>
+    <string name="whats_new_24_vinyl_title">黑胶成为默认风格</string>
+    <string name="whats_new_24_vinyl_body">印有标签的唱片，浅色和深色都有。经典、缎面铝和胡桃木仍在设置 › 外观 › 样式中，强调色也可以取自壁纸（Android 12 及更高版本）。</string>
+    <string name="whats_new_24_split_title">拆分歌单</string>
+    <string name="whats_new_24_split_body">工具 › 从…新建歌单 › 拆分：按艺人或专辑、自选歌曲或等分拆成多个歌单，创建前可以预览。</string>
+    <string name="whats_new_24_chooser_title">全新的服务选择</string>
+    <string name="whats_new_24_chooser_body">先选服务类型，再选服务。在同步中，已连接的账号会直接使用，不会再次添加。</string>
 </resources>

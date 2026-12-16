@@ -4604,4 +4604,12 @@
     <plurals name="hopback_card_unit_hours">
         <item quantity="other">시간</item>
     </plurals>
+    <string name="whats_new_24_hopback_title">Hopback: 한 해 되감기</string>
+    <string name="whats_new_24_hopback_body">내가 들은 음악을 카드 스토리로. 나의 1위 맞히기, 가장 많이 들은 곡, 나의 연대, 마지막엔 레코드 라벨이 되어 이미지나 짧은 동영상으로 공유할 수 있어요. 발견 › Hopback에서.</string>
+    <string name="whats_new_24_vinyl_title">바이닐이 기본 스타일</string>
+    <string name="whats_new_24_vinyl_body">라벨이 인쇄된 레코드, 라이트와 다크. 클래식, 새틴 알루미늄, 월넛은 설정 › 모양 › 스타일에 그대로 있고, 강조 색상을 배경화면에서 가져올 수도 있어요(Android 12 이상).</string>
+    <string name="whats_new_24_split_title">플레이리스트 분할</string>
+    <string name="whats_new_24_split_body">도구 › 새 플레이리스트 만들기… › 분할: 아티스트나 앨범별, 직접 고른 곡, 같은 크기로 나누고, 만들기 전에 미리 볼 수 있어요.</string>
+    <string name="whats_new_24_chooser_title">새로운 서비스 선택</string>
+    <string name="whats_new_24_chooser_body">먼저 서비스 종류, 그다음 서비스. 동기화에서는 이미 연결된 계정을 다시 추가하지 않고 그대로 사용해요.</string>
 </resources>

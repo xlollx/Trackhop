@@ -19,7 +19,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.FastRewind
 import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.TabletAndroid
 import androidx.compose.material.icons.filled.Star
@@ -140,6 +143,17 @@ object WhatsNew {
      */
     val releases: List<Release> by lazy {
         listOf(
+            // 2.4: Hopback first (the Year Rewind story, shared as a picture or a video), then Vinyl as the default
+            // style, Split into named parts, and the two-step service chooser. All four in every build.
+            Release(
+                "2.4",
+                listOf(
+                    Item(Icons.Filled.FastRewind, JobColor.RED, R.string.whats_new_24_hopback_title, R.string.whats_new_24_hopback_body),
+                    Item(Icons.Filled.Album, JobColor.PURPLE, R.string.whats_new_24_vinyl_title, R.string.whats_new_24_vinyl_body),
+                    Item(Icons.AutoMirrored.Filled.CallSplit, JobColor.GREEN, R.string.whats_new_24_split_title, R.string.whats_new_24_split_body),
+                    Item(Icons.Filled.Category, JobColor.BLUE, R.string.whats_new_24_chooser_title, R.string.whats_new_24_chooser_body),
+                ),
+            ),
             // 2.3: five looks (Default, Classic, Satin, Vinyl, Walnut, light and dark), the new icon and opening, See
             // matches, the whole library's stars, the Blacklist, more playlist covers, universal links, games,
             // target chips with each service's own state, and self-update (only the GitHub build has it).

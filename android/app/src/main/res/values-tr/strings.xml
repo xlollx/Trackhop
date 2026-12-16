@@ -4748,4 +4748,12 @@
         <item quantity="one">saat</item>
         <item quantity="other">saat</item>
     </plurals>
+    <string name="whats_new_24_hopback_title">Hopback: Yılı geri sar</string>
+    <string name="whats_new_24_hopback_body">Dinlediklerin kartlardan bir hikâye olarak: 1 numaranı tahmin et, en çok dinlediğin parçalar, on yılların ve sonunda resim ya da kısa video olarak paylaşabileceğin bir plak etiketi. Keşfet › Hopback\'te.</string>
+    <string name="whats_new_24_vinyl_title">Plak artık varsayılan stil</string>
+    <string name="whats_new_24_vinyl_body">Etiketleri basılı plaklar, açık ve koyu. Klasik, Saten alüminyum ve Ceviz Ayarlar › Görünüm › Stil bölümünde duruyor; vurgular duvar kâğıdından da gelebilir (Android 12 ve sonrası).</string>
+    <string name="whats_new_24_split_title">Çalma listesini böl</string>
+    <string name="whats_new_24_split_body">Araçlar › Yeni çalma listesi oluştur… › Böl: sanatçı ya da albüm başına bir liste, seçtiğin parçalar ya da eşit bölümler; bir şey oluşturulmadan önce önizlemeyle.</string>
+    <string name="whats_new_24_chooser_title">Yeni servis seçimi</string>
+    <string name="whats_new_24_chooser_body">Önce servis türü, sonra servis. Bir eşitlemede zaten bağlı bir hesap kullanılır, yeniden eklenmez.</string>
 </resources>

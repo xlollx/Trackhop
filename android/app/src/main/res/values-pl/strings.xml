@@ -5042,4 +5042,12 @@
         <item quantity="many">godzin</item>
         <item quantity="other">godziny</item>
     </plurals>
+    <string name="whats_new_24_hopback_title">Hopback: Przewiń swój rok</string>
+    <string name="whats_new_24_hopback_body">To, czego słuchasz, jako historia z kart: zgadnij swój nr 1, najczęściej słuchane utwory, twoje dekady, a na końcu etykieta płyty do udostępnienia jako obraz lub krótkie wideo. W Odkrywaj › Hopback.</string>
+    <string name="whats_new_24_vinyl_title">Winyl to styl domyślny</string>
+    <string name="whats_new_24_vinyl_body">Płyty z nadrukowanymi etykietami, jasne i ciemne. Klasyczny, Satynowe aluminium i Orzech nadal są w Ustawienia › Wygląd › Styl, a akcenty mogą pochodzić z tapety (Android 12 i nowsze).</string>
+    <string name="whats_new_24_split_title">Podziel playlistę</string>
+    <string name="whats_new_24_split_body">Narzędzia › Nowa playlista z… › Podziel: playlista na wykonawcę lub album, wybrane utwory albo równe części, z podglądem, zanim cokolwiek powstanie.</string>
+    <string name="whats_new_24_chooser_title">Nowy wybór serwisu</string>
+    <string name="whats_new_24_chooser_body">Najpierw rodzaj serwisu, potem serwis. W synchronizacji już połączone konto jest używane, a nie dodawane ponownie.</string>
 </resources>

@@ -4605,4 +4605,12 @@
     <plurals name="hopback_card_unit_hours">
         <item quantity="other">時間</item>
     </plurals>
+    <string name="whats_new_24_hopback_title">Hopback：1年を巻き戻す</string>
+    <string name="whats_new_24_hopback_body">聴いた音楽をカードのストーリーに。あなたの1位当て、よく聴いた曲、あなたの年代、最後はレコードのラベルになり、画像や短い動画で共有できます。発見 › Hopback から。</string>
+    <string name="whats_new_24_vinyl_title">ビニールが標準スタイルに</string>
+    <string name="whats_new_24_vinyl_body">ラベルを印刷したレコード、ライトとダーク。クラシック、サテンアルミニウム、ウォルナットは引き続き 設定 › 外観 › スタイル にあり、アクセントは壁紙の色にもできます（Android 12 以降）。</string>
+    <string name="whats_new_24_split_title">プレイリストを分割</string>
+    <string name="whats_new_24_split_body">ツール › 新しいプレイリストを作成… › 分割：アーティストやアルバムごと、選んだ曲、同じ曲数で分けられ、作成前にプレビューできます。</string>
+    <string name="whats_new_24_chooser_title">新しいサービス選択</string>
+    <string name="whats_new_24_chooser_body">まずサービスの種類、次にサービスを選びます。同期では、接続済みのアカウントが再追加されずにそのまま使われます。</string>
 </resources>

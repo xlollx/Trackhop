@@ -4758,4 +4758,12 @@
         <item quantity="one">hour</item>
         <item quantity="other">hours</item>
     </plurals>
+    <string name="whats_new_24_hopback_title">Hopback: Year Rewind</string>
+    <string name="whats_new_24_hopback_body">Your listening as a story of cards: guess your No. 1, your top songs, your decades, and at the end a record label to share as a picture or a short video. In Discover › Hopback.</string>
+    <string name="whats_new_24_vinyl_title">Vinyl is the default style</string>
+    <string name="whats_new_24_vinyl_body">Records with printed labels, in light and dark. Classic, Satin aluminium and Walnut are still in Settings › Appearance › Style, and the accents can come from your wallpaper (Android 12 and later).</string>
+    <string name="whats_new_24_split_title">Split a playlist</string>
+    <string name="whats_new_24_split_body">Tools › New playlist from… › Split: one playlist per artist or album, songs you pick, or equal parts, with a preview before anything is made.</string>
+    <string name="whats_new_24_chooser_title">A new service chooser</string>
+    <string name="whats_new_24_chooser_body">First the kind of service, then the service. In a sync, an account you already connected is used, not added again.</string>
 </resources>

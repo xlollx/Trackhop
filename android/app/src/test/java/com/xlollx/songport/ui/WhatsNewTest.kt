@@ -54,7 +54,7 @@ class WhatsNewTest {
     @Test fun theAppsOwnListIsNewestFirstAndDueOnlyAfterAnUpdate() {
         val versions = WhatsNew.releases.map { it.version }
         assertEquals(versions, versions.sortedWith { a, b -> WhatsNew.compareVersions(b, a) })
-        assertEquals("2.3", WhatsNew.newestVersion)
+        assertEquals("2.4", WhatsNew.newestVersion)
         assertTrue(WhatsNew.releases.all { it.items.isNotEmpty() })
         assertEquals(listOf(WhatsNew.newestVersion), WhatsNew.due(Settings(onboardingDone = true)).map { it.version }.take(1))
         assertTrue(WhatsNew.due(Settings(onboardingDone = false)).isEmpty())
@@ -70,25 +70,38 @@ class WhatsNewTest {
         assertTrue(two.items.any { it.title == com.xlollx.songport.R.string.whats_new_117_look_title })
         assertTrue(two.items.any { it.title == com.xlollx.songport.R.string.whats_new_119_shared_title })
         // Someone coming from 1.16.3 sees the newest three.
-        assertEquals(listOf("2.3", "2.2", "2.1"), WhatsNew.versionsToShow(versions, seen = "1.16.3", onboardingDone = true))
-        assertEquals(listOf("2.3", "2.2", "2.1"), WhatsNew.versionsToShow(versions, seen = "", onboardingDone = true))
+        assertEquals(listOf("2.4", "2.3", "2.2"), WhatsNew.versionsToShow(versions, seen = "1.16.3", onboardingDone = true))
+        assertEquals(listOf("2.4", "2.3", "2.2"), WhatsNew.versionsToShow(versions, seen = "", onboardingDone = true))
     }
 
     @Test fun twoPointOneComesAfterTwoPointZero() {
         val versions = WhatsNew.releases.map { it.version }
-        assertEquals(listOf("2.3", "2.2", "2.1", "2.0"), versions.take(4))
+        assertEquals(listOf("2.4", "2.3", "2.2", "2.1", "2.0"), versions.take(5))
         val one = WhatsNew.releases.first { it.version == "2.1" }
         assertEquals(com.xlollx.songport.R.string.whats_new_21_collections_title, one.items.first().title)
         assertTrue(one.items.any { it.title == com.xlollx.songport.R.string.whats_new_21_tofix_title })
-        // Someone on 2.0.0 sees 2.1 and what followed.
-        assertEquals(listOf("2.3", "2.2", "2.1"), WhatsNew.versionsToShow(versions, seen = "2.0.0", onboardingDone = true))
+        // Someone on 2.0.0 sees the newest three of what followed.
+        assertEquals(listOf("2.4", "2.3", "2.2"), WhatsNew.versionsToShow(versions, seen = "2.0.0", onboardingDone = true))
     }
 
-    @Test fun twoPointThreeIsTheNewest() {
-        val three = WhatsNew.releases.first()
-        assertEquals("2.3", three.version)
+    @Test fun twoPointFourIsTheNewestAndOpensWithHopback() {
+        val four = WhatsNew.releases.first()
+        assertEquals("2.4", four.version)
+        assertEquals(com.xlollx.songport.R.string.whats_new_24_hopback_title, four.items.first().title)
+        assertEquals(
+            listOf(
+                com.xlollx.songport.R.string.whats_new_24_hopback_title, com.xlollx.songport.R.string.whats_new_24_vinyl_title,
+                com.xlollx.songport.R.string.whats_new_24_split_title, com.xlollx.songport.R.string.whats_new_24_chooser_title,
+            ),
+            four.items.map { it.title },
+        )
+        assertEquals(listOf("2.4"), WhatsNew.versionsToShow(WhatsNew.releases.map { it.version }, seen = "2.3.15", onboardingDone = true))
+    }
+
+    @Test fun twoPointThreeComesBeforeTwoPointFour() {
+        val three = WhatsNew.releases.first { it.version == "2.3" }
         assertEquals(com.xlollx.songport.R.string.whats_new_23_looks_title, three.items.first().title)
-        assertEquals(listOf("2.3"), WhatsNew.versionsToShow(WhatsNew.releases.map { it.version }, seen = "2.2.7", onboardingDone = true))
+        assertEquals(listOf("2.4", "2.3"), WhatsNew.versionsToShow(WhatsNew.releases.map { it.version }, seen = "2.2.7", onboardingDone = true))
     }
 
     @Test fun twoPointTwoComesBeforeTwoPointOne() {
@@ -96,6 +109,6 @@ class WhatsNewTest {
         assertEquals(com.xlollx.songport.R.string.whats_new_22_chooser_title, two.items.first().title)
         // Radio stations and Shazam as accounts, in every build.
         assertTrue(two.items.any { it.title == com.xlollx.songport.R.string.whats_new_22_radio_title })
-        assertEquals(listOf("2.3", "2.2"), WhatsNew.versionsToShow(WhatsNew.releases.map { it.version }, seen = "2.1.6", onboardingDone = true))
+        assertEquals(listOf("2.4", "2.3", "2.2"), WhatsNew.versionsToShow(WhatsNew.releases.map { it.version }, seen = "2.1.6", onboardingDone = true))
     }
 }
