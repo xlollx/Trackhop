@@ -30,13 +30,20 @@ object Wrapped {
     /** Wrapped kept in the history. */
     const val MAX_HISTORY = 20
 
+    /** Discoveries kept in a Hopback of listening (side B of its cards). */
+    const val TOP_DISCOVERIES = 3
+
     /** Covers kept with a Wrapped (a 3×3 mosaic), and the songs looked up at most to find them. */
     const val MAX_COVERS = 9
     const val COVER_LOOKUPS = 24
 
-    /** An artist and the different songs of theirs in the playlists; in a Wrapped of listening, [plays] (0: not counted). */
+    /**
+     * An artist and the different songs of theirs in the playlists; in a Wrapped of listening, [plays] (0: not counted).
+     * [cover]: the address of a cover of one of their songs, for the cards' records ([artistCovers]); null when none was found
+     * (and in every Hopback made before it was kept).
+     */
     @Serializable
-    data class Artist(val name: String, val tracks: Int, val plays: Int = 0)
+    data class Artist(val name: String, val tracks: Int, val plays: Int = 0, val cover: String? = null)
 
     /** A decade (its first year, 1990), its songs and their share of the dated songs, in whole percent. */
     @Serializable
@@ -110,9 +117,22 @@ object Wrapped {
         val topTracks: List<Song> = emptyList(),
         /** The artist played most that was not heard in the period before, when the service can tell. */
         val discovery: String? = null,
+        /**
+         * The artists played most that were not heard in the period before, up to [TOP_DISCOVERIES], the first
+         * being [discovery]; empty in a Hopback made before the list was kept ([allDiscoveries] then falls back to [discovery]).
+         */
+        val discoveries: List<String> = emptyList(),
+        /**
+         * [plays] is every play of the period, as the service counted it (Last.fm's API), not a sum of the songs read (a
+         * personal server's top songs): only then is an artist's share of the plays ("1 in every 20") told. False in a
+         * Hopback made before it was kept.
+         */
+        val playsExact: Boolean = false,
     ) {
         val topArtist: String? get() = topArtists.firstOrNull()?.name
         val listening: Boolean get() = period.isNotEmpty()
+        /** The discoveries, [discovery] alone for a Hopback made before the list was kept. */
+        val allDiscoveries: List<String> get() = discoveries.ifEmpty { listOfNotNull(discovery) }
     }
 
     /** The year one "is born in" and the age it gives in [currentYear]. */
@@ -167,10 +187,17 @@ object Wrapped {
         )
     }
 
-    /** [s] as it is kept, made at [madeAt] from [services], with the [covers] found for it ([covers] keeps the first [MAX_COVERS] different ones). */
-    fun save(s: Summary, services: List<Service>, year: Int, madeAt: Long, id: String = madeAt.toString(36), covers: List<String?> = emptyList()): Saved = Saved(
+    /**
+     * [s] as it is kept, made at [madeAt] from [services], with the [covers] found for it ([covers] keeps the first
+     * [MAX_COVERS] different ones); [songCovers]: the same covers with the artists of the song each was found for,
+     * which give the top artists theirs ([artistCovers]).
+     */
+    fun save(
+        s: Summary, services: List<Service>, year: Int, madeAt: Long, id: String = madeAt.toString(36), covers: List<String?> = emptyList(),
+        songCovers: List<Pair<List<String>, String?>> = emptyList(),
+    ): Saved = Saved(
         id = id, madeAt = madeAt, year = year, trackCount = s.trackCount, age = s.age, bornIn = s.bornIn,
-        topArtists = s.topArtists, decades = s.decades, artistCount = s.artistCount, durationMs = s.durationMs,
+        topArtists = artistCovers(s.topArtists, songCovers), decades = s.decades, artistCount = s.artistCount, durationMs = s.durationMs,
         oldest = s.oldest, newest = s.newest, services = services, covers = covers(covers),
     )
 
@@ -205,15 +232,16 @@ object Wrapped {
             id = id, madeAt = madeAt, year = currentYear,
             trackCount = r.totalTracks.takeIf { it > 0 } ?: plays.size,
             age = age?.second, bornIn = age?.first,
-            topArtists = r.artists.take(TOP_ARTISTS).map { Artist(it.name, 0, it.plays) },
+            topArtists = artistCovers(r.artists.take(TOP_ARTISTS).map { Artist(it.name, 0, it.plays) }, plays.map { it.track.artists to it.cover }),
             decades = decades,
             artistCount = r.totalArtists.takeIf { it > 0 } ?: r.artists.size,
             oldest = dated.minByOrNull { it.track.year }?.let(::song),
             services = listOf(source),
             covers = covers(plays.map { it.cover }),
-            period = period.key, plays = r.totalPlays,
+            period = period.key, plays = r.totalPlays, playsExact = r.playsExact && r.totalPlays > 0,
             topTracks = plays.take(TOP_TRACKS).map(::song),
             discovery = Listening.discovery(r),
+            discoveries = Listening.discoveries(r),
         )
     }
 
@@ -228,14 +256,17 @@ object Wrapped {
     /**
      * [w] with its top artists from [artists] (a service that counts artists and tells no songs:
      * TIDAL, [from]), the most played first with their plays; [from] goes first among the services.
-     * The discovery, made from the other service's artists, is dropped.
+     * The discoveries, made from the other service's artists, are dropped, and so is the plays' total
+     * being exact: [from]'s streams are not shares of the other service's plays. A cover of the
+     * other service's songs stays with an artist found among [w]'s.
      */
     fun withArtists(w: Saved, artists: List<Listening.ArtistPlays>, from: Service): Saved {
         if (artists.isEmpty()) return w
+        val covers = w.topArtists.filter { it.cover != null }.associate { Matcher.normalizeArtist(it.name) to it.cover }
         return w.copy(
-            topArtists = artists.sortedByDescending { it.plays }.take(TOP_ARTISTS).map { Artist(it.name, 0, it.plays) },
+            topArtists = artists.sortedByDescending { it.plays }.take(TOP_ARTISTS).map { Artist(it.name, 0, it.plays, covers[Matcher.normalizeArtist(it.name)]) },
             services = (listOf(from) + w.services).distinctBy { it.serviceId },
-            discovery = null,
+            discovery = null, discoveries = emptyList(), playsExact = false,
         )
     }
 
@@ -262,6 +293,21 @@ object Wrapped {
     fun coverCandidates(tracks: List<Track>, max: Int = COVER_LOOKUPS): List<Track> {
         val songs = tracks.filter { it.kind.isEmpty() && it.title.isNotBlank() }.distinctBy { key(it) }
         return CoverPicks.order(songs).take(max)
+    }
+
+    /**
+     * [artists], each with a cover ([Artist.cover]) where one of [found] is theirs: [found] holds the
+     * covers found (a song's artists, its cover's address), best first; an artist takes the first one
+     * whose song is theirs (by normalized name, any of the song's artists). An artist with a cover
+     * keeps it; one with none found stays without.
+     */
+    fun artistCovers(artists: List<Artist>, found: List<Pair<List<String>, String?>>): List<Artist> {
+        val byArtist = HashMap<String, String>()
+        for ((names, url) in found) {
+            val u = url?.trim()?.takeIf { it.isNotEmpty() } ?: continue
+            for (n in names) Matcher.normalizeArtist(n).takeIf { it.isNotEmpty() }?.let { byArtist.putIfAbsent(it, u) }
+        }
+        return artists.map { a -> if (a.cover != null) a else a.copy(cover = byArtist[Matcher.normalizeArtist(a.name)]) }
     }
 
     /** The cover addresses found, in order: blank ones and repeats left out, at most [max]. */
