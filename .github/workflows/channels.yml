@@ -1,0 +1,200 @@
+name: Channels
+
+# A Trackhop Desktop & Server release (server-v<version>) to the self-hosted channels that name the
+# version (packaging/README.md, "Self-hosted app stores"). Called by desktop.yml after a new release;
+# by hand (Actions › Channels › Run workflow) to send a release again.
+#
+# - packaging/umbrel, dokploy, caprover and pi-apps here moved to the version
+#   (scripts/channel_versions.py), pushed to main with BOT_DEPLOY_KEY as site-data.yml does.
+# - Our Umbrel store, xlollx/umbrel-apps: packaging/umbrel copied there and pushed to its main.
+#   Needs CHANNELS_TOKEN (a fine-grained token of xlollx, only xlollx/umbrel-apps, Contents: read and
+#   write); without it, it says so and stops.
+# - CapRover, Dokploy, Pi-Apps belong to others: one issue here with the diff of each pull request,
+#   to make by hand. Nothing here pushes to, forks or opens pull requests on those repositories.
+#
+# Unraid, Railway, Render and Azure use the image's `latest`: nothing to do.
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version already released as server-v<version>, e.g. 2.3.12'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: channels
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  image:
+    # server.yml pushes ghcr.io/xlollx/trackhop:<version> on its own: wait for it (up to an hour), so
+    # that no channel names an image that is not there yet.
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - name: The image of this version
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Not a version: $VERSION"; exit 1; }
+          for i in $(seq 60); do
+            token=$(curl -fsS "https://ghcr.io/token?scope=repository:xlollx/trackhop:pull" | jq -r .token) || token=
+            if [ -n "$token" ] && curl -fsS -o /dev/null -H "Authorization: Bearer $token" \
+                -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' \
+                "https://ghcr.io/v2/xlollx/trackhop/manifests/$VERSION"; then
+              echo "ghcr.io/xlollx/trackhop:$VERSION is there."; exit 0
+            fi
+            sleep 60
+          done
+          echo "::error::ghcr.io/xlollx/trackhop:$VERSION did not appear in an hour (server.yml)."; exit 1
+
+  ours:
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CHANNELS_TOKEN: ${{ secrets.CHANNELS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          # main takes pushes only through a pull request or from the ruleset's bypass list, where
+          # BOT_DEPLOY_KEY is (site-data.yml).
+          ssh-key: ${{ secrets.BOT_DEPLOY_KEY }}
+
+      - name: packaging/ on the version
+        run: |
+          python3 scripts/channel_versions.py "$VERSION"
+          if git diff --quiet -- packaging; then echo "packaging/ is on $VERSION already."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packaging
+          git commit -q -m "Packaging: self-hosted channels on $VERSION [skip ci]"
+          pushed=0
+          for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && { pushed=1; break; }; sleep 5; done
+          [ "$pushed" = 1 ] || { echo "::error::packaging/ could not be pushed to main after 3 tries."; exit 1; }
+
+      - name: No CHANNELS_TOKEN
+        if: env.CHANNELS_TOKEN == ''
+        run: 'echo "::notice::Umbrel store skipped, no CHANNELS_TOKEN secret yet (packaging/README.md)"'
+
+      - name: Umbrel store (xlollx/umbrel-apps)
+        # The store is packaging/umbrel at the repository's root (its LICENSE stays): copied whole, so
+        # the two never drift apart.
+        if: env.CHANNELS_TOKEN != ''
+        run: |
+          app=trackhop-server/umbrel-app.yml
+          # The app's version, with or without quotes ('x', "x", x).
+          ver() { sed -nE "s/^version:[[:space:]]*[\"']?([0-9]+\\.[0-9]+\\.[0-9]+)[\"']?[[:space:]]*(#.*)?\$/\\1/p" "$1" | head -1; }
+          ours=$(ver "packaging/umbrel/$app")
+          [ -n "$ours" ] || { echo "::error::packaging/umbrel/$app: no version found."; exit 1; }
+          # The image these files name (main may already be on a later release than $VERSION).
+          tag=$(sed -nE 's#^ *image: *ghcr\.io/xlollx/trackhop:([0-9.]+).*#\1#p' packaging/umbrel/trackhop-server/docker-compose.yml)
+          token=$(curl -fsS "https://ghcr.io/token?scope=repository:xlollx/trackhop:pull" | jq -r .token)
+          curl -fsS -o /dev/null -H "Authorization: Bearer $token" \
+              -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' \
+              "https://ghcr.io/v2/xlollx/trackhop/manifests/$tag" \
+            || { echo "::error::packaging/umbrel names ghcr.io/xlollx/trackhop:$tag, which is not there: the store is left as it is."; exit 1; }
+          git clone -q "https://x-access-token:${CHANNELS_TOKEN}@github.com/xlollx/umbrel-apps.git" umbrel-apps
+          # Never a step back: a newer version already in the store stays.
+          # A store without the app yet takes it; one whose version cannot be read is left alone.
+          store=
+          if [ -e "umbrel-apps/$app" ]; then
+            store=$(ver "umbrel-apps/$app")
+            [ -n "$store" ] || { echo "::error::xlollx/umbrel-apps $app: no version found, the store is left as it is."; exit 1; }
+          fi
+          if [ -n "$store" ] && [ "$store" != "$ours" ] && [ "$(printf '%s\n' "$store" "$ours" | sort -V | tail -1)" = "$store" ]; then
+            echo "::notice::The Umbrel store is on $store, newer than $ours here: left as it is."; exit 0
+          fi
+          cp -a packaging/umbrel/. umbrel-apps/
+          cd umbrel-apps
+          git add -A
+          if git diff --cached --quiet; then echo "The Umbrel store is on $ours already."; exit 0; fi
+          git -c user.name=xlollx -c user.email=72248161+xlollx@users.noreply.github.com commit -q -m "Trackhop $ours"
+          git push -q origin HEAD:main
+          echo "::notice::Umbrel store moved to $ours."
+
+  third-party:
+    # The pull requests to make by hand: upstream's current file, moved to the version by the same
+    # script, as a diff that `git apply` takes in a clone of that repository.
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Diffs
+        run: |
+          raw=https://raw.githubusercontent.com
+          : > body.md
+          # $1 title, $2 repository and branch, $3 how to submit, then the files' paths in it.
+          # A file that cannot be read, or whose version is not found, stops here: the issue is left
+          # as it is rather than saying a channel is current when that is not known.
+          section() {
+            local title=$1 src=$2 how=$3; shift 3
+            local patch=
+            for path in "$@"; do
+              mkdir -p "old/$(dirname "$path")" "new/$(dirname "$path")"
+              curl -fsSL "$raw/$src/$path" -o "old/$path" || { echo "::error::$src/$path could not be read: the issue is left as it is."; exit 1; }
+              cp "old/$path" "new/$path"
+              python3 scripts/channel_versions.py "$VERSION" "new/$path" > /dev/null \
+                || { echo "::error::$src/$path: no version found, the issue is left as it is."; exit 1; }
+              patch+=$(diff -u --label "a/$path" --label "b/$path" "old/$path" "new/$path")$'\n' || true
+            done
+            rm -rf old new
+            if [ -z "${patch//$'\n'/}" ]; then echo "$title: on $VERSION already."; return; fi
+            printf '### %s\n\n%s\n\n```diff\n%s```\n\n' "$title" "$how" "$patch" >> body.md
+          }
+          section "CapRover" "caprover/one-click-apps/master" \
+            "A pull request to \`caprover/one-click-apps\` (\`master\`) from a fork; its checklist asks for \`npm ci && npm run validate_apps && npm run formatter\` and a try in a CapRover dashboard." \
+            public/v5/apps/trackhop.yml
+          section "Dokploy" "Dokploy/templates/canary" \
+            "A pull request to \`Dokploy/templates\` (\`canary\`) from the fork \`xlollx/templates\`: \`node build-scripts/generate-meta.js --check\`, then test the PR's preview (untested PRs are closed)." \
+            blueprints/trackhop/docker-compose.yml blueprints/trackhop/meta.json
+          # Once Trackhop is in Pi-Apps, its own updater follows the server-v releases.
+          if curl -fsI "$raw/Botspot/pi-apps/master/apps/Trackhop/install-64" > /dev/null; then
+            echo "Pi-Apps: in Pi-Apps, its updater does it."
+          else
+            section "Pi-Apps" "xlollx/pi-apps/add-trackhop" \
+              "Not merged yet: a commit on \`xlollx/pi-apps\` \`add-trackhop\`, the branch of the open pull request Botspot/pi-apps#3083." \
+              apps/Trackhop/install-64
+          fi
+
+      - name: Issue
+        run: |
+          prefix="Self-hosted channels:"
+          title="$prefix Trackhop $VERSION to submit"
+          # Only this workflow's own issue (opened by github-actions[bot]), never someone else's.
+          issue=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
+            --jq "[.[] | select(.pull_request == null) | select(.title | startswith(\"$prefix\"))] | first // empty | \"\\(.number) \\(.title)\"")
+          open=${issue%% *}
+          target=$(grep -oE 'Trackhop [0-9]+\.[0-9]+\.[0-9]+' <<< "$issue" | cut -d' ' -f2 || true)
+          # A run for an older release (sent again by hand) leaves the issue of a newer one as it is.
+          if [ -n "$target" ] && [ "$target" != "$VERSION" ] && [ "$(printf '%s\n' "$target" "$VERSION" | sort -V | tail -1)" = "$target" ]; then
+            echo "::notice::Issue #$open is for $target, newer than $VERSION: left as it is."; exit 0
+          fi
+          if [ ! -s body.md ]; then
+            echo "Every third-party channel is on $VERSION."
+            [ -z "$open" ] || gh issue close "$open" --repo "$GITHUB_REPOSITORY" --comment "All on $VERSION."
+            exit 0
+          fi
+          { echo "Trackhop **$VERSION** is out (\`ghcr.io/xlollx/trackhop:$VERSION\`). These channels belong to others: each needs a pull request by hand, with the diff below (\`git apply\` in a clone of that repository). Written by the Channels workflow; close it once they are all sent."; echo; cat body.md; } > issue.md
+          if [ -n "$open" ]; then
+            gh issue edit "$open" --repo "$GITHUB_REPOSITORY" --title "$title" --body-file issue.md
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file issue.md --assignee "$GITHUB_REPOSITORY_OWNER"
+          fi

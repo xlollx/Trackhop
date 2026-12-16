@@ -85,6 +85,7 @@ one6_title: "Shazam, 라디오, 차트"
 one6: "Shazam한 곡, 라디오에서 나온 곡, TikTok 속 노래, 나라별 Top 100을 바로 플레이리스트로."
 one6_href: "/guide/shazam"
 one_more: "사용 방법"
+demo_label: "Trackhop 실제 화면: 휴대폰의 동기화, 찾지 못한 곡 검토, 한 목록에 모인 모든 서비스, Desktop과 Docker의 웹 페이지"
 shots_alt: 숫자와 함께 보는 동기화 목록, 새 동기화, 공유된 곡을 플레이리스트에 추가, 두 플레이리스트의 호환성, 플레이리스트 포스터, 재생할 수 없는 곡과 대체 곡
 works_title: 지원 서비스
 works_intro: "미리보기로 표시된 서비스도 잘 동작하고 각 서비스의 공식 API 문서를 따르지만, 실사용 경험은 아직 적어요. 제보를 환영해요."
