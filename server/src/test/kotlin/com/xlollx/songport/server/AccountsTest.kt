@@ -556,6 +556,14 @@ class AccountsTest {
         } finally { box.stop(0) }
     }
 
+    @Test fun albumsGeneratorConnectsWithTheProjectNameAlone() {
+        post("/connectors/add", mapOf("service" to "albums1001"))
+        val page = get("/connectors/albums1001").body()
+        assertTrue(page.contains("""name="user""""))
+        assertFalse(page.contains("""name="url""""))
+        assertFalse(page.contains("""name="secret""""))
+    }
+
     @Test fun slotsAreNumberedAsInTheApp() {
         assertEquals("2", Accounts.nextSlot(emptyList()))
         assertEquals("3", Accounts.nextSlot(listOf("2")))

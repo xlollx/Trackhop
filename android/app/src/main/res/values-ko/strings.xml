@@ -4277,4 +4277,9 @@
     <string name="kodi_folder_desc">Kodi용으로 만든 재생목록은 곡 경로가 담긴 .m3u 파일로 여기에 저장됩니다. Trackhop이 만들지 않은 파일은 덮어쓰지 않습니다.</string>
     <string name="kodi_folder_hint">이 기기와 공유된 Kodi의 userdata/playlists/music 폴더(SMB, Syncthing, 마운트한 볼륨)를 선택하세요. Kodi가 새 파일을 바로 표시합니다.</string>
     <string name="kodi_folder_stop">이 폴더 사용 중지</string>
+    <string name="provider_note_albums1001">내 1001 Albums Generator 프로젝트(읽기 전용): 지금까지 받은 앨범입니다. 로그인도 키도 필요 없습니다.</string>
+    <string name="login_hint_albums1001">프로젝트 이름(페이지 주소의 끝, 1001albumsgenerator.com/내이름)을 입력하거나 링크를 붙여넣으세요.</string>
+    <string name="albums1001_name_invalid">프로젝트 이름도, 1001 Albums Generator 페이지 링크도 아닙니다.</string>
+    <string name="albums1001_not_found">1001 Albums Generator에 %1$s라는 프로젝트가 없습니다.</string>
+    <string name="albums1001_so_far">지금까지의 앨범</string>
 </resources>

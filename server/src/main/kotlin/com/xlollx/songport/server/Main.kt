@@ -16,6 +16,7 @@ import com.xlollx.songport.providers.MalojaProvider
 import com.xlollx.songport.providers.LyrionProvider
 import com.xlollx.songport.providers.MopidyProvider
 import com.xlollx.songport.providers.KodiProvider
+import com.xlollx.songport.providers.AlbumsGeneratorProvider
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.AnghamiProvider
 import com.xlollx.songport.providers.GaanaProvider
@@ -91,6 +92,7 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         Factory(LastFmProvider.SERVICE) { LastFmProvider(it) },
         Factory(LibreFmProvider.SERVICE) { LibreFmProvider(it) },
         Factory(ListenBrainzProvider.SERVICE) { ListenBrainzProvider(it) },
+        Factory(AlbumsGeneratorProvider.SERVICE) { AlbumsGeneratorProvider(it) },
         Factory(com.xlollx.songport.providers.OsuProvider.SERVICE) { com.xlollx.songport.providers.OsuProvider(it) },
         Factory(com.xlollx.songport.providers.BeatSaberProvider.SERVICE) { com.xlollx.songport.providers.BeatSaberProvider(it) },
         Factory(com.xlollx.songport.providers.CloneHeroProvider.SERVICE) { com.xlollx.songport.providers.CloneHeroProvider(it) },

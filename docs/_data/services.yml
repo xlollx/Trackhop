@@ -1058,6 +1058,31 @@ rows:
     uk: "Ваше ім’я користувача (плейлісти, улюблені треки); із вашим токеном користувача їх також можна записувати"
     th: "ชื่อผู้ใช้ของคุณ (เพลย์ลิสต์และเพลงที่ชอบ); หากมีโทเคนผู้ใช้ของคุณ ระบบจะเขียนข้อมูลเหล่านั้นได้ด้วย"
   where: all
+- name: 1001 Albums Generator
+  group: listening
+  read: 'yes'
+  write: 'no'
+  remove: 'no'
+  how:
+    en: Your project name, no account or key; the albums it has given you so far, read only
+    it: Il nome del tuo progetto, senza account né chiave; gli album che ti ha proposto finora, in sola lettura
+    es: El nombre de tu proyecto, sin cuenta ni clave; los álbumes que te ha propuesto hasta ahora, solo lectura
+    pt: O nome do seu projeto, sem conta nem chave; os álbuns que ele já indicou a você, somente leitura
+    fr: Le nom de votre projet, sans compte ni clé ; les albums proposés jusqu’ici, en lecture seule
+    de: Der Name deines Projekts, ohne Konto und Schlüssel; die bisher vorgeschlagenen Alben, nur lesend
+    pl: Nazwa twojego projektu, bez konta i klucza; albumy przydzielone do tej pory, tylko do odczytu
+    ru: Название вашего проекта, без аккаунта и ключа; выданные до сих пор альбомы, только чтение
+    tr: Proje adınız, hesap veya anahtar gerekmez; şimdiye kadar verilen albümler, salt okunur
+    ja: プロジェクト名のみ（アカウントもキーも不要）。これまでに出されたアルバムを読み取り専用で
+    ko: 프로젝트 이름만 필요(계정·키 불필요). 지금까지 받은 앨범, 읽기 전용
+    zh: 只需项目名称，无需账户或密钥；到目前为止给你的专辑，只读
+    id: "Nama proyek Anda, tanpa akun atau kunci; album yang sudah diberikan sejauh ini, hanya baca"
+    hi: "आपके प्रोजेक्ट का नाम, बिना खाते या कुंजी के; अब तक दिए गए एल्बम, केवल पढ़ने के लिए"
+    vi: "Tên dự án của bạn, không cần tài khoản hay khóa; các album đã được đề xuất đến nay, chỉ đọc"
+    uk: "Назва вашого проєкту, без облікового запису й ключа; альбоми, видані досі, лише читання"
+    th: "ชื่อโปรเจกต์ของคุณ ไม่ต้องมีบัญชีหรือคีย์; อัลบั้มที่ได้รับมาแล้ว อ่านอย่างเดียว"
+  where: all
+  extra: *id002
 - name: SoundCloud
   group: streaming
   read: 'yes'

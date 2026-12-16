@@ -4278,4 +4278,9 @@
     <string name="kodi_folder_desc">Kodi用に作成したプレイリストは、曲のパスを含む.m3uファイルとしてここに書き込まれます。Trackhopが作成していないファイルは上書きされません。</string>
     <string name="kodi_folder_hint">このデバイスと共有されているKodiのuserdata/playlists/musicフォルダ（SMB、Syncthing、マウントしたボリュームなど）を選んでください。Kodiは新しいファイルをすぐに表示します。</string>
     <string name="kodi_folder_stop">このフォルダの使用をやめる</string>
+    <string name="provider_note_albums1001">あなたの1001 Albums Generatorプロジェクト（読み取り専用）：これまでに出されたアルバム。ログインもキーも不要です。</string>
+    <string name="login_hint_albums1001">プロジェクト名（ページアドレスの末尾、1001albumsgenerator.com/あなたの名前）を入力するか、リンクを貼り付けてください。</string>
+    <string name="albums1001_name_invalid">プロジェクト名でも、1001 Albums Generatorのページへのリンクでもありません。</string>
+    <string name="albums1001_not_found">1001 Albums Generatorに%1$sというプロジェクトはありません。</string>
+    <string name="albums1001_so_far">これまでのアルバム</string>
 </resources>

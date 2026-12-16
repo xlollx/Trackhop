@@ -4409,4 +4409,9 @@
     <string name="kodi_folder_desc">Kodi için oluşturulan çalma listeleri buraya, şarkı yollarını içeren .m3u dosyaları olarak yazılır. Trackhop\'un oluşturmadığı bir dosyanın üzerine asla yazılmaz.</string>
     <string name="kodi_folder_hint">Bu cihazla paylaşılan Kodi userdata/playlists/music klasörünü seçin (SMB, Syncthing, bağlanmış bir birim). Kodi yeni dosyaları hemen listeler.</string>
     <string name="kodi_folder_stop">Bu klasörü kullanmayı bırak</string>
+    <string name="provider_note_albums1001">1001 Albums Generator projeniz, salt okunur: şimdiye kadar size verdiği albümler. Oturum açma yok, anahtar yok.</string>
+    <string name="login_hint_albums1001">Proje adınızı girin (sayfa adresinizin sonu, 1001albumsgenerator.com/adiniz) ya da bağlantıyı yapıştırın.</string>
+    <string name="albums1001_name_invalid">Bu bir proje adı ya da 1001 Albums Generator sayfasına bağlantı değil.</string>
+    <string name="albums1001_not_found">1001 Albums Generator\'da %1$s adlı bir proje yok.</string>
+    <string name="albums1001_so_far">Şimdiye kadarki albümler</string>
 </resources>

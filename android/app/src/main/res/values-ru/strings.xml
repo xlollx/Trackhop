@@ -4677,4 +4677,9 @@
     <string name="kodi_folder_desc">Плейлисты, созданные для Kodi, записываются сюда файлами .m3u с путями к трекам. Файл, который создал не Trackhop, никогда не перезаписывается.</string>
     <string name="kodi_folder_hint">Выберите папку Kodi userdata/playlists/music, к которой открыт доступ с этого устройства (SMB, Syncthing, смонтированный том). Kodi сразу показывает новые файлы.</string>
     <string name="kodi_folder_stop">Больше не использовать эту папку</string>
+    <string name="provider_note_albums1001">Ваш проект в 1001 Albums Generator, только чтение: альбомы, которые он уже вам выдал. Без входа и без ключа.</string>
+    <string name="login_hint_albums1001">Введите название проекта (конец адреса вашей страницы, 1001albumsgenerator.com/вашеимя) или вставьте ссылку.</string>
+    <string name="albums1001_name_invalid">Это не название проекта и не ссылка на страницу 1001 Albums Generator.</string>
+    <string name="albums1001_not_found">Проект с названием %1$s в 1001 Albums Generator не найден.</string>
+    <string name="albums1001_so_far">Альбомы на данный момент</string>
 </resources>

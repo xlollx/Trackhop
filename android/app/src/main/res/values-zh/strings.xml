@@ -4278,4 +4278,9 @@
     <string name="kodi_folder_desc">为 Kodi 创建的播放列表会以包含歌曲路径的 .m3u 文件写入这里。不是 Trackhop 创建的文件永远不会被覆盖。</string>
     <string name="kodi_folder_hint">选择与此设备共享的 Kodi userdata/playlists/music 文件夹（SMB、Syncthing、已挂载的卷）。Kodi 会立即列出新文件。</string>
     <string name="kodi_folder_stop">不再使用此文件夹</string>
+    <string name="provider_note_albums1001">你的 1001 Albums Generator 项目，只读：到目前为止它给你的专辑。无需登录，无需密钥。</string>
+    <string name="login_hint_albums1001">输入你的项目名称（页面地址的末尾，1001albumsgenerator.com/你的名称），或粘贴链接。</string>
+    <string name="albums1001_name_invalid">这不是项目名称，也不是 1001 Albums Generator 页面的链接。</string>
+    <string name="albums1001_not_found">1001 Albums Generator 上没有名为 %1$s 的项目。</string>
+    <string name="albums1001_so_far">目前为止的专辑</string>
 </resources>

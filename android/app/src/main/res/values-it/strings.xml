@@ -4412,4 +4412,9 @@
     <string name="kodi_folder_desc">Le playlist create per Kodi vengono scritte qui come file .m3u con i percorsi dei brani. Un file che Trackhop non ha creato non viene mai sovrascritto.</string>
     <string name="kodi_folder_hint">Scegli la cartella userdata/playlists/music di Kodi, condivisa con questo dispositivo (SMB, Syncthing, un volume montato). Kodi mostra subito i nuovi file.</string>
     <string name="kodi_folder_stop">Smetti di usare questa cartella</string>
+    <string name="provider_note_albums1001">Il tuo progetto di 1001 Albums Generator, in sola lettura: gli album che ti ha proposto finora. Nessun accesso, nessuna chiave.</string>
+    <string name="login_hint_albums1001">Inserisci il nome del tuo progetto (la fine dell\'indirizzo della tua pagina, 1001albumsgenerator.com/tuonome) oppure incolla il link.</string>
+    <string name="albums1001_name_invalid">Non è un nome di progetto né il link a una pagina di 1001 Albums Generator.</string>
+    <string name="albums1001_not_found">Nessun progetto chiamato %1$s su 1001 Albums Generator.</string>
+    <string name="albums1001_so_far">Album finora</string>
 </resources>
