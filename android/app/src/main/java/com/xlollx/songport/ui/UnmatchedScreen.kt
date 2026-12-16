@@ -333,7 +333,8 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                         expanded = !selecting && expanded == "u-" + track.id, onToggle = { tap("u-" + track.id) },
                         selected = ("u-" + track.id in selection).takeIf { selecting }, onLongPress = { pick("u-" + track.id) },
                         search = { q -> engine.searchOnTarget(job, q, track) },
-                        policy = job.policy,
+                        // The run's own policy on this target: the explanation scores as the sync does.
+                        policy = engine.matchPolicy(job),
                         webSearchUrl = webSearch, openTrack = openTrack, askAi = askFor(track),
                         onPick = { c -> engine.resolveManually(job, reportId, track, c) },
                         onIgnore = { engine.ignore(job, reportId, track) },

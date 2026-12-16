@@ -1734,6 +1734,9 @@ class SyncEngine(
             val album = Matcher.normalizeAlbum(s.album).takeIf { it.isNotBlank() && s.kind.isEmpty() && Features.v2 && !dst.searchesTitleOnly && (Translit.foreign(s.title) || s.artists.any { Translit.foreign(it) }) }
             val variants = listOfNotNull(
                 s.copy(title = title, artists = listOfNotNull(first), isrc = null),
+                // "p a r a d 0 x 1 c": its letters joined, for a catalogue that writes it so ("Parad0x1c").
+                // A server that searches by title alone asked it already (Matcher.titleTerms).
+                Matcher.spacedLetters(s.title)?.takeIf { !dst.searchesTitleOnly }?.let { s.copy(title = it, artists = listOfNotNull(first), isrc = null) },
                 primary?.let { s.copy(title = title, artists = listOf(it), isrc = null) },
                 alias?.let { s.copy(title = title, artists = listOf(Matcher.searchArtist(it)), isrc = null) },
                 s.copy(title = title, artists = emptyList(), isrc = null),
@@ -2715,13 +2718,32 @@ class SyncEngine(
      * si interroga solo se i brani non hanno dato nulla di convincente. Le edizioni ripetute di uno
      * stesso brano compaiono una volta sola.
      */
+    /**
+     * The policy [job]'s runs match with on its target ([on]): what "Why wasn't it matched?" scores
+     * with too, so the explanation and the run never disagree (a personal server's file names).
+     */
+    fun matchPolicy(job: SyncJob): MatchPolicy = Providers.byId(job.target.provider)?.let { job.policy.on(it) } ?: job.policy
+
     suspend fun searchOnTarget(job: SyncJob, query: String, source: Track? = null): TargetSearch {
         val (_, dst) = providers(job)
-        return searchOn(dst, job.target.playlistId, job.policy, query, source)
+        val found = searchOn(dst, job.target.playlistId, job.policy, query, source)
+        // Found here above the run's threshold: a miss the runs keep for a month (a song that reached
+        // the library after it, with no newer scan to tell) is forgotten, so the next run searches
+        // again and agrees with what was just shown ("Why wasn't it matched?", 05/12).
+        if (source != null && source.id.isNotBlank() && found.hits.any { it.score >= matchPolicy(job).acceptThreshold } &&
+            store.cachedMiss(job.source.provider, source.id, side(dst.id, job))) {
+            store.forgetMisses(job, listOf(source.id))
+            env.log("engine", "${job.name}: a song missed before is found on ${dst.displayName} now: searched again on the next run")
+        }
+        return found
     }
 
-    /** The same search on any service [dst], for a playlist [playlistId] (its kind decides what is searched) under [policy]. */
-    suspend fun searchOn(dst: MusicProvider, playlistId: String?, policy: MatchPolicy, query: String, source: Track? = null): TargetSearch {
+    /**
+     * The same search on any service [dst], for a playlist [playlistId] (its kind decides what is
+     * searched) under [given], scored as a run scores on [dst] (a personal server's file names).
+     */
+    suspend fun searchOn(dst: MusicProvider, playlistId: String?, given: MatchPolicy, query: String, source: Track? = null): TargetSearch {
+        val policy = given.on(dst)
         fun hit(t: Track, kind: TargetSearch.Kind) = TargetSearch.Hit(t, if (source != null) Matcher.score(source, t, policy) else 0.0, kind)
         // A Shazam share names the song but lives on no service: search for what it names.
         if (ShazamShare.isShazam(query)) ShazamShare.track(query)?.let { return searchOn(dst, playlistId, policy, ShazamShare.query(it), source) }

@@ -203,8 +203,10 @@ private fun Web.whyPage(r: Web.Req, job: SyncJob, report: SyncReport, base: Stri
 /** The closest candidates for [source] on [job]'s target, explained (the pages, the API and the CLI). */
 internal suspend fun Web.whyRows(job: SyncJob, source: Track): List<MatchExplain.Explained> {
     val query = listOf(source.artistLine, source.title).filter { it.isNotBlank() }.joinToString(" - ")
-    val found = SyncEngine(env).searchOnTarget(job, query, source)
-    return MatchExplain.explainAll(source, found.hits.map { it.track }, job.policy)
+    val engine = SyncEngine(env)
+    val found = engine.searchOnTarget(job, query, source)
+    // Scored as the sync's runs score on this target (a personal server's file names), never otherwise.
+    return MatchExplain.explainAll(source, found.hits.map { it.track }, engine.matchPolicy(job))
 }
 
 private fun pct(v: Double) = Math.round(v.coerceIn(0.0, 1.0) * 100)
