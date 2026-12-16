@@ -1,9 +1,14 @@
 # Trackhop server
 
-Trackhop keeps your playlists in sync between music services: Spotify, YouTube, TIDAL, Navidrome
-and other Subsonic servers, Jellyfin, Plex, with Last.fm, ListenBrainz, SoundCloud links and
-playlist files as sources. This image is its sync engine behind a small web page, for a home
-server, a NAS or a VPS: scheduled syncs run there whether or not your phone is on.
+Trackhop keeps your playlists and liked songs in sync between music services: Spotify, YouTube
+Music, TIDAL, Deezer, SoundCloud and more, your own Navidrome or other Subsonic server, Jellyfin,
+Emby, Plex or Kodi, with Last.fm, ListenBrainz, charts, radio and playlist files as sources
+([every service](https://trackhop.org/services)). This image is its sync engine behind a web page,
+for a home server, a NAS or a VPS: scheduled syncs run there whether or not your phone is on.
+
+![Trackhop's web page: the syncs, each with its services, schedule and last run](https://trackhop.org/assets/readme/desktop-syncs.webp)
+
+Free and open source, no ads, no account with us.
 
 ## Run it
 
@@ -13,15 +18,43 @@ docker run -d --name trackhop \
   -v trackhop-data:/data \
   -e SONGPORT_URL=http://127.0.0.1:8080 \
   -e SONGPORT_PASSWORD=choose-one \
+  -e TZ=Europe/Rome \
   xlollx/trackhop:latest
 ```
 
 Then open `http://127.0.0.1:8080` (any user name, the password you chose). Everything is kept in
-the `/data` volume. The image runs on `amd64` and `arm64`.
+the `/data` volume. `TZ` is your time zone, so a sync set for 07:30 runs at 07:30 where you are.
+The image runs on `amd64` and `arm64`.
 
-For the whole household, add `-e SONGPORT_MULTIUSER=true`: you sign in as `admin` (or `SONGPORT_USER`) with the password,
-invite the others from **Users** with a link, and each person has their own services and syncs
-([how](https://trackhop.org/guide/docker#several-people-on-one-server)).
+With Docker Compose:
+
+```yaml
+services:
+  trackhop:
+    image: xlollx/trackhop:latest
+    container_name: trackhop
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./trackhop-data:/data
+    environment:
+      SONGPORT_URL: http://127.0.0.1:8080
+      SONGPORT_PASSWORD: choose-one
+      TZ: Europe/Rome
+```
+
+For the whole household, add `SONGPORT_MULTIUSER=true`: you sign in as `admin` (or `SONGPORT_USER`)
+with the password, invite the others from **Users** with a link, and each person has their own
+services and syncs ([how](https://trackhop.org/guide/docker#several-people-on-one-server)).
+
+## Update
+
+The page says when a new version is out (**Settings › Updates**). Pull the image and start the
+container again (`docker compose pull && docker compose up -d`); everything stays in the volume.
+Trackhop never gets the Docker socket: to have new versions installed at night, or with one click from
+that page, run the small updater beside it
+([how](https://trackhop.org/guide/docker#update-automatically)).
 
 ## Keep the "missing on my server" list in a folder
 
@@ -33,7 +66,7 @@ path in that field:
 services:
   trackhop:
     volumes:
-      - trackhop-data:/data
+      - ./trackhop-data:/data
       - /srv/music-lists:/lists   # then enter /lists in Trackhop
 ```
 
@@ -43,14 +76,15 @@ With `docker run`, add `-v /srv/music-lists:/lists`. Files made by Trackhop are 
 ## Tags
 
 - `latest`: the newest release.
-- `0.5.1` and so on: a given release of Trackhop Desktop & Server
+- `2.3.12` and so on: a given release of Trackhop Desktop & Server, which never changes
   ([releases](https://github.com/xlollx/Trackhop/releases?q=server-v&expanded=true)).
 
 The same image is on the GitHub Container Registry as `ghcr.io/xlollx/trackhop`.
 
 ## More
 
-- [The Docker guide](https://trackhop.org/guide/docker): Docker Compose, settings,
-  services, reverse proxy, API.
+- [trackhop.org](https://trackhop.org): the Android app and Desktop (Windows, macOS, Linux) too.
+- [The Docker guide](https://trackhop.org/guide/docker): settings, services, reverse proxy,
+  notifications, API.
 - [Source code](https://github.com/xlollx/Trackhop) (AGPL-3.0-only) and
   [issues](https://github.com/xlollx/Trackhop/issues).
