@@ -229,6 +229,12 @@ object BridgePlugin {
     }
 
     /**
+     * Forgets the methods a plugin said it does not know ([refusedAsUnknown]): for tests, which share
+     * this memory in one process and each start from a plugin that knows them all.
+     */
+    internal fun forgetUnknownMethods() = unknownMethods.clear()
+
+    /**
      * A playlist's picture through the connectors' [method] (`setCover`, `spotify.setCover`,
      * `soundcloud.setCover`), with [call] the connector's own call. A plugin from before the
      * method answers "unknown method": no cover, and the method is not asked again ([knows]).

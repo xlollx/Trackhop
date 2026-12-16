@@ -7,10 +7,12 @@ import com.xlollx.songport.platform.AuthMode
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.platform.KeyValues
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
+import org.junit.Before
 import org.junit.Test
 import java.io.File
 
@@ -61,6 +63,10 @@ class QobuzBridgeLikedTest {
     private val bridge = Fake()
     private val qobuz = QobuzBridgeProvider().apply { connectors = bridge }
     private val liked = MusicProvider.LIKED_ID
+
+    // A Bridge app's "unknown method" is remembered for the whole process (BridgePlugin.knows): in the
+    // store builds, where the connectors are a plugin, one test's older Bridge must not be the next one's.
+    @Before @After fun forgetTheOlderBridge() = BridgePlugin.forgetUnknownMethods()
 
     private fun track(n: Int) = """{"id":"${100 + n}","title":"Song $n","artists":["Band"],"album":"Album","durationMs":200000}"""
 
@@ -121,6 +127,9 @@ class QobuzBridgeLikedTest {
     @Test fun aBridgeBeforeTheLookupHasNone() = runBlocking {
         // Not in the fake: "unknown method qobuz.offer", as an older Bridge answers.
         assertNull(qobuz.offer(env, "101"))
+        // The Bridge app (store builds) is not asked again until it reports another version; built in, it always is.
+        assertNull(qobuz.offer(env, "102"))
+        assertEquals(if (BridgePlugin.builtIn) 2 else 1, bridge.calls.count { it.method == "qobuz.offer" })
     }
 
     @Test fun aFailedLookupCarriesQobuzsStatus() = runBlocking {
