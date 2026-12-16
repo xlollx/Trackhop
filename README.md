@@ -76,10 +76,6 @@ THE ICON · Michel Henke · Pisqui❤️ · BjörnH. · Bougtib · Anonymous Mix
 
 <p align="center"><img src="docs/store/demo.gif" width="200" alt="A tour of Trackhop: syncs, Which service?, a new sync, a playlist on several services, Why wasn't it matched?, exporting the songs not found, the notification bell, the Discover tab, radio and Shazam as accounts, the welcome screen"></p>
 
-<p align="center"><img src="docs/store/screenshots.png" width="100%" alt="Syncs with their numbers, Which service?, a playlist on several services, Why wasn't it matched?, the notification bell, the Discover tab"></p>
-
-<p align="center"><sub>More pictures: <a href="#gallery">Gallery</a>.</sub></p>
-
 Trackhop keeps playlists identical across Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL,
 Deezer, SoundCloud, LiveOne, Subsonic/Navidrome, Koel, Funkwhale, Jellyfin, Emby, Plex, Lyrion Music Server and Mopidy, with Last.fm, ListenBrainz and public NetEase
 Cloud Music, QQ Music and JioSaavn links as sources and playlist files (CSV, TSV, M3U, iTunes XML, JSON, pasted text) as a bridge to everything else. New in 2.0:
@@ -88,6 +84,44 @@ setlists, records and merch. New in 2.1: several playlists shared behind one inv
 several syncs edited at once, and big libraries read a piece at a time. New in 2.2: a "Which service?" chooser, matching that copes with guests, remixes and editions, and Desktop and Docker that do almost everything the app does. Everything runs
 on the phone: there is no Trackhop server, and access tokens never leave the device. Free, no ads in
 any build: development lives on voluntary donations. Listed in the [Navidrome app catalog](https://www.navidrome.org/apps/).
+
+## Works with
+
+<p align="center"><a href="https://trackhop.org/services"><img src="docs/assets/readme/services.webp" width="100%" alt="Logos of every service and app Trackhop connects to: streaming, your own server, scrobbling and stats, files and more"></a></p>
+<p align="center">Every service and app Trackhop connects to. <sub>Rebuild the picture with <code>node docs/assets/readme/services-src/build.mjs</code>.</sub></p>
+
+## Screenshots
+
+### Phone
+
+| **Syncs** | **Which service?** | **New sync** |
+|:-:|:-:|:-:|
+| <img src="docs/assets/readme/phone-syncs.webp" alt="Trackhop Syncs screen listing playlists with matched and not found counts"> | <img src="docs/assets/readme/phone-which-service.webp" alt="Service picker listing accounts, streaming services and your own server"> | <img src="docs/assets/readme/phone-new-sync.webp" alt="New sync form with a source playlist and a target on another service"> |
+| Every playlist with its numbers. | Pick a service, with or without keys. | One playlist on several services. |
+
+| **Why wasn't it matched?** | **Notifications** | **Export the songs not found** |
+|:-:|:-:|:-:|
+| <img src="docs/assets/readme/phone-review.webp" alt="Review screen with a not found song and the score for title, artist, length, version and album"> | <img src="docs/assets/readme/phone-notifications.webp" alt="Notification list with the results of recent syncs"> | <img src="docs/assets/readme/phone-export.webp" alt="Tools screen with the export sheet for songs not found"> |
+| The reasons behind each doubtful match. | What each run added, removed or could not find. | Take the missing songs as CSV or text. |
+
+### Desktop and Docker
+
+| **Syncs** | **Review** |
+|:-:|:-:|
+| <img src="docs/assets/readme/desktop-syncs.webp" alt="Desktop Syncs page with a stats card and the list of syncs"> | <img src="docs/assets/readme/desktop-review.webp" alt="Desktop review page with songs not found and matches to check"> |
+| The same list on your computer or server. | Check the songs not found and the doubtful matches. |
+
+| **Radio sync** | **Your numbers** |
+|:-:|:-:|
+| <img src="docs/assets/readme/desktop-radio.webp" alt="Desktop page of a radio sync with days and hours"> | <img src="docs/assets/readme/desktop-stats.webp" alt="Desktop page with tracks moved, time saved and most added artists"> |
+| Keep a station's songs in a playlist, at set hours. | Your listening at a glance. |
+
+| **Services** | **Tools** |
+|:-:|:-:|
+| <img src="docs/assets/readme/desktop-services.webp" alt="Desktop list of connected services"> | <img src="docs/assets/readme/desktop-tools.webp" alt="Desktop Tools page with export, file playlists and missing songs"> |
+| Every service you can connect. | Move, export and clean up playlists. |
+
+More pictures: [Gallery](#gallery).
 
 ### Music services at a glance
 
@@ -302,6 +336,7 @@ reports are what make it better: if something does not work as it should, say so
 ---
 
 ## Contents
+- [Screenshots](#screenshots)
 - [Music services at a glance](#music-services-at-a-glance)
 - [They talk about Trackhop](#they-talk-about-trackhop)
 - [What people say](#what-people-say)
