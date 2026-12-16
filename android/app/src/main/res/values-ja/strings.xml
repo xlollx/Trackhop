@@ -1803,6 +1803,7 @@
     <string name="discover_wrapped_found">見つかった曲：%1$d</string>
     <string name="discover_wrapped_made_on">%1$s に作成</string>
     <string name="discover_wrapped_top_artists">トップアーティスト</string>
+    <string name="discover_wrapped_top_artists_library">曲数の多いアーティスト</string>
     <string name="discover_wrapped_decades">年代</string>
     <string name="discover_wrapped_decade_label">%1$d年代</string>
     <string name="discover_wrapped_artists">アーティスト</string>

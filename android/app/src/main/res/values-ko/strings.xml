@@ -1802,6 +1802,7 @@
     <string name="discover_wrapped_found">지금까지 찾은 곡: %1$d</string>
     <string name="discover_wrapped_made_on">%1$s에 만듦</string>
     <string name="discover_wrapped_top_artists">최애 아티스트</string>
+    <string name="discover_wrapped_top_artists_library">곡이 가장 많은 아티스트</string>
     <string name="discover_wrapped_decades">연대</string>
     <string name="discover_wrapped_decade_label">%1$d년대</string>
     <string name="discover_wrapped_artists">아티스트</string>

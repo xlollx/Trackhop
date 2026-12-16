@@ -302,6 +302,9 @@ class DiscoverV2Test {
         val html = page("/tools/hopback/$id").body()
         assertTrue(html, html.contains("2 songs"))
         assertFalse(html, html.contains("plays<"))
+        // No plays to rank by: the artists with most songs there, as the app's card says it.
+        assertTrue(html, html.contains("MOST PRESENT ARTISTS"))
+        assertFalse(html, html.contains("TOP ARTISTS"))
         val pageHtml = page("/tools/hopback").body()
         assertTrue(pageHtml.contains("(playlists and liked songs)</option>"))
         // The page's own list keeps the listening services first.

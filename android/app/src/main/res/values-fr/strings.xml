@@ -1844,6 +1844,7 @@
     <string name="discover_wrapped_found">Titres trouvés jusqu\'ici : %1$d</string>
     <string name="discover_wrapped_made_on">Créé le %1$s</string>
     <string name="discover_wrapped_top_artists">Artistes favoris</string>
+    <string name="discover_wrapped_top_artists_library">Artistes les plus présents</string>
     <string name="discover_wrapped_decades">Décennies</string>
     <string name="discover_wrapped_decade_label">années %1$d</string>
     <string name="discover_wrapped_artists">Artistes</string>

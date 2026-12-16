@@ -271,7 +271,7 @@ internal object ServerWrapped {
             g.color = color(tones.ink, 60); g.stroke = BasicStroke(2f); g.drawLine(M.toInt(), y.toInt(), (W - M).toInt(), y.toInt())
             y += 56f
             if (w.topArtists.isNotEmpty()) {
-                y = text(g, "TOP ARTISTS", M, y, width, Font(Font.SANS_SERIF, Font.BOLD, 30), accent) + 16f
+                y = text(g, artistsTitle(w).uppercase(), M, y, width, Font(Font.SANS_SERIF, Font.BOLD, 30), accent) + 16f
                 w.topArtists.take(5).forEachIndexed { i, a ->
                     y = row(g, "${i + 1}", a.name, artistCount(w, a), M, y, width, 44, ink, soft) + 10f
                 }
@@ -306,6 +306,12 @@ internal object ServerWrapped {
     }
 
     private fun plays(n: Int) = if (n == 1) "1 play" else "$n plays"
+
+    /**
+     * The top artists' title, as the app's card says it: by plays ("Top artists"), or, where no plays
+     * were told (a service's playlists and liked songs), by how many of their songs are there.
+     */
+    internal fun artistsTitle(w: Wrapped.Saved): String = if (w.artistsBySongs) "Most present artists" else "Top artists"
 
     /**
      * An artist's number, as the app's card says it: its plays where the service counted them; in a
@@ -355,7 +361,7 @@ internal object ServerWrapped {
                 append("</div>")
             }
             if (w.topArtists.isNotEmpty()) {
-                append("""<div style="color:$accent;font-weight:700;margin-top:1em">TOP ARTISTS</div><ol style="margin:.4em 0 0;padding-left:1.4em">""")
+                append("""<div style="color:$accent;font-weight:700;margin-top:1em">${h(artistsTitle(w).uppercase())}</div><ol style="margin:.4em 0 0;padding-left:1.4em">""")
                 w.topArtists.forEach { a -> append("<li><b>${h(a.name)}</b>${artistCount(w, a)?.let { """ <span style="opacity:.7">$it</span>""" } ?: ""}</li>") }
                 append("</ol>")
             }

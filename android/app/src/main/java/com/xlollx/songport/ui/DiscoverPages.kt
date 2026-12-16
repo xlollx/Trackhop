@@ -213,7 +213,8 @@ internal fun wrappedCard(ctx: Context, w: Wrapped.Saved): Cards.WrappedCard {
         eyebrow = wrappedEyebrow(ctx, w),
         headline = wrappedHeadline(ctx, w),
         subline = w.bornIn?.let { ctx.getString(R.string.discover_wrapped_born, it) },
-        artistsTitle = ctx.getString(R.string.discover_wrapped_top_artists),
+        // No plays to tell (a service's playlists and liked songs): the artists with most songs there, each with how many.
+        artistsTitle = ctx.getString(if (w.artistsBySongs) R.string.discover_wrapped_top_artists_library else R.string.discover_wrapped_top_artists),
         artists = w.topArtists.map {
             it.name to when {
                 it.plays > 0 -> res.getQuantityString(R.plurals.discover_wrapped_plays, it.plays, it.plays)
