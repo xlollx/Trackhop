@@ -27,7 +27,7 @@ html,body{width:1280px;height:720px;overflow:hidden;background:var(--cream);font
 .D img{width:100%;height:auto;display:block;margin-top:-29px}
 .P{position:absolute;border-radius:34px;border:7px solid #060606;overflow:hidden;background:#000;box-shadow:0 10px 0 rgba(40,25,10,.18)}
 .P img{width:100%;height:100%;display:block}
-.pulse{position:absolute;border:4px solid var(--crim);border-radius:14px;opacity:0}
+.pulse{position:absolute;border:3px solid var(--gold);border-radius:14px;opacity:0;box-shadow:0 0 14px rgba(233,194,122,.7)}
 .cap{position:absolute;font-size:22px;font-weight:700;letter-spacing:.14em;color:#6b5a44}
 .card{position:absolute;width:540px;background:#fcf9f2;border-radius:22px;padding:22px 28px;box-shadow:0 18px 40px rgba(40,25,10,.18);border:3px solid #d8cdb8}
 .card .t{font-size:32px;font-weight:800}.card .s{font-size:25px;color:#5a4d3c;margin-top:4px}
@@ -53,7 +53,6 @@ html,body{width:1280px;height:720px;overflow:hidden;background:var(--cream);font
  </div>
  <div class="sc" id="s1"><div class="D" id="d1" style="left:640px;top:150px"><img src="desk-syncs.jpg"></div>
   <div class="P" id="p1" style="left:1010px;top:125px;width:224px;height:490px"><img src="phone-syncs.jpg"></div>
-  <div class="pulse" id="h1" style="left:793px;top:331px;width:352px;height:55px"></div>
   <div class="pulse" id="h1b" style="left:1111px;top:366px;width:73px;height:28px;border-radius:20px"></div>
   <div class="cap" style="left:640px;top:100px">DESKTOP + DOCKER</div><div class="cap" style="left:1010px;top:80px">APP</div></div>
  <div class="sc" id="s2"><div class="P" id="p2" style="left:690px;top:70px;width:270px;height:600px"><img src="phone-service.jpg"></div>
@@ -105,7 +104,7 @@ function rise(el,t,d,dx=0,dy=22){const p=seg(t,d,d+.55);el.style.opacity=p;el.st
 const R={
  s0(t){rise($('i0'),t,.2);rise($('i1'),t,.5);rise($('i2'),t,.8);SERVICES.forEach((_,i)=>{const e=$('nodes'+i);const p=seg(t,1.6+i*.15,2.1+i*.15);e.style.opacity=p;e.style.transform=`scale(${.5+.5*p})`})},
  s1(t){rise($('d1'),t,.2,60,0);rise($('p1'),t,.5,60,0);const z=1+.04*seg(t,1,5);$('s1').style.transform=`scale(${z})`;$('s1').style.transformOrigin='940px 360px';
-   const q=.5+.5*Math.sin(t*5);$('h1').style.opacity=seg(t,2,2.4)*q;$('h1b').style.opacity=seg(t,3,3.4)*q},
+   $('h1b').style.opacity=Math.sin(Math.PI*cl((t-2.6)/2.2))},
  s2(t){rise($('p2'),t,.2,0,40);rise($('big'),t,1.2);SERVICES.forEach((_,i)=>{const e=$('n2'+i);const p=seg(t,.6+i*.14,1.1+i*.14);e.style.opacity=p;e.style.transform=`scale(${.5+.5*p})`})},
  s3(t){
    const a=seg(t,.3,1);$('r1').style.opacity=a;$('r2').style.opacity=a;
