@@ -418,12 +418,12 @@ fun NwayCreateScreen(onClose: () -> Unit, onDone: () -> Unit) {
     if (pickSchedule) SchedulePicker(schedule, { pickSchedule = false }) { schedule = it; pickSchedule = false }
     val env = ctx.env
     if (firstRun) NwayFirstRunSheet(name.trim(), members, onDismiss = { firstRun = false }, onDone = { firstRun = false; onDone() }) {
-        val description = MusicProvider.description(ctx.getString(R.string.app_name))
+        val description = com.xlollx.songport.sync.Signature.forNew(env)
         val g = withContext(Dispatchers.IO) {
             val refs = members.map { m ->
                 val p = Providers.byId(m.provider) ?: throw IllegalStateException(m.provider)
                 if (m.playlistId != null) PlaylistRef(p.id, m.playlistId, m.name)
-                else p.createPlaylist(env, name.trim(), description).let { PlaylistRef(p.id, it.id, it.name) }
+                else p.createPlaylist(env, name.trim(), description).also { com.xlollx.songport.sync.Signature.noteCreated(env, p, it.id, description) }.let { PlaylistRef(p.id, it.id, it.name) }
             }
             val group = Nway.create(env, name.trim(), refs.zip(members.map { it.main }), schedule)
             // An exact copy is a follower's other mode: the group makes followers that keep their additions.

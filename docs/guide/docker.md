@@ -1300,6 +1300,18 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 | `PUT /api/v1/files/settings` | Set the layout (AUTO, ARTIST_TITLE, ARTIST_ALBUM_TITLE, CUSTOM) and the patterns. |
 | `POST /api/v1/files/try` | Try patterns on a line from a file, without saving them. |
 
+**Playlist descriptions**
+
+| Call | What it does |
+|---|---|
+| `POST /api/v1/settings/descriptionSignature/remove` | Take "Synced with Trackhop" off the end of the descriptions of the playlists Trackhop wrote to (a background task, 202; the rest of each description stays) and turn the switch off. The switch itself is `descriptionSignature` in `PATCH /api/v1/settings` (`true` or `false`, shown by `GET /api/v1/settings`): on by default, the line goes after the text a description already has, once, and never where it would not fit. 409 while one still runs. |
+
+**Check for updates now**
+
+| Call | What it does |
+|---|---|
+| `POST /api/v1/updates/check` | Ask GitHub for the latest version now (the admin's), as Settings › Updates › Check now does: `answered`, `version`, `checkedAt`, and `latest` and `url` (null when there is no newer one). 409 while the check is off. |
+
 **Backups**
 
 | Call | What it does |

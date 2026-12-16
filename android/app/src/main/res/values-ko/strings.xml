@@ -817,6 +817,12 @@
     <string name="settings_update_check">업데이트 확인</string>
     <string name="settings_update_check_summary">하루 두 번 GitHub에 더 새로운 Trackhop이 있는지 확인하고 위쪽에 화살표를 보여 주고 새 버전마다 한 번 알림을 보내요. 누르면 내려받아요. F-Droid나 Obtainium으로 설치했다면 확인하지 않아요. 그 앱들이 직접 업데이트해요.</string>
     <string name="settings_update_check_elsewhere">Trackhop은 %1$s(으)로 설치되어 %1$s이(가) 업데이트와 새 버전 알림을 맡아요. 여기에는 화살표가 표시되지 않아요.</string>
+    <string name="settings_update_now">지금 확인</string>
+    <string name="settings_update_now_summary">최신 버전을 GitHub에 바로 확인합니다.</string>
+    <string name="settings_update_latest">최신 버전을 사용 중이에요</string>
+    <string name="settings_update_failed">업데이트를 확인하지 못했어요. 나중에 다시 시도해 주세요.</string>
+    <string name="settings_update_from">%1$s에서 업데이트</string>
+    <string name="settings_update_from_summary">%1$s이(가) Trackhop을 최신 상태로 유지해요. 열어서 새 버전을 확인하세요.</string>
     <string name="pill_error">확인 필요</string>
     <string name="pill_never">아직 실행 안 함</string>
     <string name="pill_running">동기화 중</string>
@@ -1126,6 +1132,19 @@
     <string name="settings_section_backups">백업</string>
     <string name="settings_section_advanced">고급</string>
     <string name="settings_isrc_summary">누락된 ISRC 코드를 Deezer에서 찾아 정확히 일치시킵니다.</string>
+    <string name="settings_signature">플레이리스트 설명에 “Synced with Trackhop” 추가</string>
+    <string name="settings_signature_summary">Trackhop이 쓰는 플레이리스트의 설명 맨 끝에 한 줄을 추가합니다. 직접 쓴 내용은 바꾸지 않습니다.</string>
+    <string name="settings_signature_remove">내 플레이리스트에서 문구 삭제</string>
+    <string name="settings_signature_remove_summary">추가했던 설명에서 이 줄을 지우고 이 설정을 끕니다.</string>
+    <string name="settings_signature_remove_confirm">Trackhop이 쓴 플레이리스트 중 지원하는 서비스의 설명 끝에서 “Synced with Trackhop” 줄을 지우고 더 이상 추가하지 않습니다. 설명의 나머지는 그대로 둡니다.</string>
+    <string name="settings_signature_removing">삭제 중… %1$d / %2$d</string>
+    <plurals name="settings_signature_removed">
+        <item quantity="other">플레이리스트 %1$d개에서 삭제했어요</item>
+    </plurals>
+    <string name="settings_signature_removed_none">이 줄이 있는 플레이리스트가 없어요.</string>
+    <plurals name="settings_signature_failed">
+        <item quantity="other">플레이리스트 %1$d개는 바꾸지 못했어요</item>
+    </plurals>
     <string name="settings_music_links_summary">음악 링크를 Trackhop에서 열어 곡을 플레이리스트에 추가합니다.</string>
     <string name="settings_unplayable_summary">재생되지 않게 된 곡을 알려 줍니다. 아무것도 바꾸지 않습니다.</string>
     <string name="settings_notifications_system">시스템 알림 설정</string>

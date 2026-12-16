@@ -301,6 +301,17 @@ class SyncEngine(
         return report
     }
 
+    /**
+     * After a run that went through: "Synced with Trackhop" on the target's description (see [Signature]),
+     * where the target is one this sync writes to and the service lets a client change it. Of the
+     * stored job, which knows the target a run that made one has just made. Never fails the run.
+     */
+    private suspend fun signTarget(job: SyncJob) {
+        val latest = store.job(job.id) ?: job
+        val dst = Providers.byId(latest.target.provider) ?: return
+        Signature.signTarget(env, latest, dst)
+    }
+
     /** The run itself, with its failure as the report's error. */
     private suspend fun runChecked(job: SyncJob, unattended: Boolean, onProgress: (Progress) -> Unit, started: Long, reportId: String): SyncReport =
         try {
@@ -337,6 +348,7 @@ class SyncEngine(
             (if (job.starsOnly) applyStars(job, plan, started, reportId, onProgress) else apply(job, plan, started, reportId, onProgress))
                 .let { r -> copyWarning?.let { r.copy(copyWarning = it) } ?: r }
                 .also { if (it.error == null) lookUpUnmatched(job, it.unmatchedTracks) }
+                .also { if (it.error == null && !job.starsOnly) signTarget(job) }
         } catch (e: kotlinx.coroutines.CancellationException) {
             // Il sistema ha fermato il worker (cambio di rete, limiti): non e' un esito della sync e
             // WorkManager la fara' ripartire; gli abbinamenti fatti finora sono gia' in cache.
@@ -784,8 +796,10 @@ class SyncEngine(
             // No name given for the new playlist: the shared one's own name, read now (a link pasted
             // without a name resolves here), then whatever the sync is called.
             val name = job.target.playlistName.ifBlank { info?.name?.takeIf { it.isNotBlank() } ?: srcName.ifBlank { job.name } }
-            val description = MusicProvider.plainDescription(info?.description)
-            val created = createOnce(dst, name, description.ifBlank { MusicProvider.description(str("app_name")) }, onProgress)
+            // The source's text, without a sentence of ours it carries, and "Synced with Trackhop" after it (see Signature).
+            val description = Signature.forNewTarget(env, dst, info?.description)
+            val created = createOnce(dst, name, description, onProgress)
+            Signature.noteCreated(env, dst, created.id, description)
             targetId = created.id
             targetCreated = true
             // From the stored job, not the one this run started with: whatever was changed meanwhile

@@ -827,6 +827,12 @@
     <string name="settings_update_check">Güncellemeleri denetle</string>
     <string name="settings_update_check_summary">Günde iki kez GitHub\'a daha yeni bir Trackhop olup olmadığını sorar ve üstte bir ok gösterir, her yeni sürüm için bir kez de bildirim gönderir; dokunmak onu indirir. Uygulamayı F-Droid veya Obtainium yüklediyse yapılmaz: onlar kendileri günceller.</string>
     <string name="settings_update_check_elsewhere">Trackhop %1$s ile yüklendi; onu güncel tutan ve yeni sürümleri bildiren odur: burada ok yok.</string>
+    <string name="settings_update_now">Şimdi denetle</string>
+    <string name="settings_update_now_summary">GitHub\'a en son sürümü hemen sorar.</string>
+    <string name="settings_update_latest">En son sürüme sahipsin</string>
+    <string name="settings_update_failed">Güncellemeler denetlenemedi. Daha sonra tekrar dene.</string>
+    <string name="settings_update_from">%1$s ile güncelle</string>
+    <string name="settings_update_from_summary">Trackhop\'u %1$s güncel tutar. Yeni sürüm var mı diye bakmak için aç.</string>
     <string name="pill_error">İlgilenilmeli</string>
     <string name="pill_never">Henüz çalışmadı</string>
     <string name="pill_running">Senkronize ediliyor</string>
@@ -1153,6 +1159,21 @@
     <string name="settings_section_backups">Yedekler</string>
     <string name="settings_section_advanced">Gelişmiş</string>
     <string name="settings_isrc_summary">Eksik ISRC kodlarını Deezer\'da arar, tam eşleşmeler için.</string>
+    <string name="settings_signature">Çalma listesi açıklamalarına “Synced with Trackhop” ekle</string>
+    <string name="settings_signature_summary">Trackhop\'un yazdığı çalma listelerinde, senin metninden sonra son bir satır; metnine asla dokunulmaz.</string>
+    <string name="settings_signature_remove">Cümleyi çalma listelerimden kaldır</string>
+    <string name="settings_signature_remove_summary">Satırı eklendiği açıklamalardan kaldırır ve bu ayarı kapatır.</string>
+    <string name="settings_signature_remove_confirm">Trackhop, yazdığı çalma listelerinin açıklamalarının sonundan, buna izin veren hizmetlerde “Synced with Trackhop” satırını kaldırır ve bir daha eklemez. Açıklamaların geri kalanı olduğu gibi kalır.</string>
+    <string name="settings_signature_removing">Kaldırılıyor… %1$d / %2$d</string>
+    <plurals name="settings_signature_removed">
+        <item quantity="one">%1$d çalma listesinden kaldırıldı</item>
+        <item quantity="other">%1$d çalma listesinden kaldırıldı</item>
+    </plurals>
+    <string name="settings_signature_removed_none">Satır hiçbir çalma listesinde yoktu.</string>
+    <plurals name="settings_signature_failed">
+        <item quantity="one">%1$d çalma listesi değiştirilemedi</item>
+        <item quantity="other">%1$d çalma listesi değiştirilemedi</item>
+    </plurals>
     <string name="settings_music_links_summary">Şarkıyı bir çalma listesine eklemek için müzik bağlantılarını Trackhop\'ta aç.</string>
     <string name="settings_unplayable_summary">Çalmayı bırakan şarkıları bildirir. Hiçbir şeyi değiştirmez.</string>
     <string name="settings_notifications_system">Sistem bildirim ayarları</string>

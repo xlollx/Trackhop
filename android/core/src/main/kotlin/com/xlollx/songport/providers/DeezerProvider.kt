@@ -336,11 +336,35 @@ class DeezerProvider(override val slot: String = "") : OAuthProvider() {
 
     override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist {
         val j = dz(ctx, "POST", "/user/me/playlists", mapOf("title" to name))
-        return Playlist(j["id"].long?.toString() ?: throw ProviderException("Deezer: playlist not created"), name, 0)
+        val id = j["id"].long?.toString() ?: throw ProviderException("Deezer: playlist not created")
+        // Making a playlist takes the title only: the description is a second call, and a nicety (the playlist is made without it).
+        if (description.isNotBlank()) {
+            try {
+                dz(ctx, "POST", "/playlist/$id", mapOf("description" to description))
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ctx.log(this.id, "Deezer: description not set on the new playlist: ${e.message?.take(120)}")
+            }
+        }
+        return Playlist(id, name, 0)
     }
 
     override suspend fun renamePlaylist(ctx: Env, playlistId: String, name: String) {
         dz(ctx, "POST", "/playlist/$playlistId", mapOf("title" to name))
+    }
+
+    override val canSetDescription: Boolean get() = canWrite
+
+    /** A reply with no title is not the playlist's: no description to go by (null). */
+    override suspend fun playlistDescription(ctx: Env, playlistId: String): String? {
+        val j = dz(ctx, "GET", "/playlist/$playlistId")
+        if (j["title"].str == null) return null
+        return j["description"].str.orEmpty()
+    }
+
+    override suspend fun setDescription(ctx: Env, playlistId: String, description: String) {
+        dz(ctx, "POST", "/playlist/$playlistId", mapOf("description" to description))
     }
 
     /** Deezer takes the whole order in one call. */

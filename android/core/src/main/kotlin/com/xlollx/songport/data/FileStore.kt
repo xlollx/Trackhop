@@ -28,6 +28,11 @@ data class Settings(
     val captureUnlocked: Boolean = false,
     /** Chiedere al catalogo Deezer l'ISRC dei brani che non lo portano (vedi IsrcOracle). */
     val isrcLookup: Boolean = true,
+    /**
+     * "Synced with Trackhop" on the last line of the description of the playlists a sync writes to,
+     * never over what is written there (see sync/Signature). On unless turned off.
+     */
+    val descriptionSignature: Boolean = true,
     /** Pictures in Discover (Ticketmaster's concert images, Discogs' record covers); [discoverImagesWifiOnly]: only off mobile data. */
     val discoverImages: Boolean = true,
     val discoverImagesWifiOnly: Boolean = false,
@@ -284,6 +289,13 @@ data class StoreData(
     val groups: List<com.xlollx.songport.shared.SharedGroup> = emptyList(),
     /** The collections of shared playlists this device takes part in (see shared/Collections): each one's playlists are [groups]. */
     val collections: List<com.xlollx.songport.shared.SharedCollection> = emptyList(),
+    /**
+     * The playlists whose description the sentence (see sync/Signature) was dealt with in, by
+     * [FileStore.signedKey]: a positive figure is when it was settled, for good (added, already there,
+     * or taken away by hand: never added again); a negative one is a failed try, minus the time (epoch
+     * ms) it may be made again. The device's own memory: a configuration file leaves it out.
+     */
+    val signed: Map<String, Long> = emptyMap(),
     /**
      * "Later" in the To fix list (sync/ToFix): report id -> the source tracks set aside in it. A run
      * writes a new report, so a track comes back at the next run of its sync; reports no sync ends
@@ -883,6 +895,18 @@ open class FileStore(val dir: File) {
     /** The saved matches to [providerId] were found good now: the next check waits a day (see sync/LostMatches). */
     fun putIdCheck(providerId: String, at: Long = System.currentTimeMillis()) = update { d -> d.copy(idChecks = d.idChecks + (providerId to at)) }
 
+    /** What [StoreData.signed] says of [playlistId] on [providerId]: 0 = nothing yet, > 0 settled, < 0 a failed try (at the figure's absolute value). */
+    fun signedState(providerId: String, playlistId: String): Long = data.signed[signedKey(providerId, playlistId)] ?: 0L
+
+    /** Notes the outcome for [playlistId] on [providerId] in [StoreData.signed]; [at] negative for a failed try. */
+    fun putSigned(providerId: String, playlistId: String, at: Long) = update { d -> d.copy(signed = d.signed + (signedKey(providerId, playlistId) to at)) }
+
+    /** Takes the notes of [keys] away (the sentence was removed on purpose: they are fair game again if it is turned back on). */
+    fun forgetSigned(keys: Collection<String>) {
+        if (keys.none { it in data.signed }) return
+        update { d -> d.copy(signed = d.signed - keys.toSet()) }
+    }
+
     fun lastWrites(jobId: String): LastWrites? = data.lastWrites[jobId]
 
     /** Replaces what [jobId] wrote last; entries of syncs that no longer exist go. */
@@ -1019,6 +1043,9 @@ open class FileStore(val dir: File) {
 
         /** A side of a pair in [PairState]: the connector and its playlist. */
         fun sideKey(provider: String, playlistId: String?) = "$provider|${playlistId.orEmpty()}"
+
+        /** Key of [StoreData.signed]: the connector and its playlist. */
+        fun signedKey(providerId: String, playlistId: String) = "$providerId|$playlistId"
 
         /** Key of [StoreData.presentUnlisted]: the service, the playlist and the track there. */
         fun presentKey(dstProvider: String, playlistId: String, trackId: String) = "${family(dstProvider)}:$playlistId>$trackId"

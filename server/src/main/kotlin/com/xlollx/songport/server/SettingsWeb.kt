@@ -85,6 +85,15 @@ internal fun Web.settingsPage(r: Web.Req) {
                 env.store.updateSettings { it.copy(isrcLookup = r.form["isrc"] == "on") }
                 return redirect(r.ex, "/settings?ok=${q("Saved.")}#isrc")
             }
+            // "Synced with Trackhop" in the descriptions of the playlists it writes to (SignatureWeb.kt).
+            "signature" -> {
+                env.store.updateSettings { it.copy(descriptionSignature = r.form["signature"] == "on") }
+                return redirect(r.ex, "/settings?ok=${q("Saved.")}#signature")
+            }
+            "signature-remove" -> {
+                val task = SignatureServer.startRemoval(env) ?: return redirect(r.ex, "/settings?err=${q("The line is already being taken off.")}#signature")
+                return redirect(r.ex, "/tools/task/${q(task.id)}")
+            }
             "ticketmaster" -> {
                 saveTicketmasterKey(r.form)
                 return redirect(r.ex, "/settings?ok=${q("Saved.")}#ticketmaster")
@@ -142,6 +151,8 @@ internal fun Web.settingsPage(r: Web.Req) {
     body.append("""<form method="post" action="/settings" class="card" id="isrc"><input type="hidden" name="action" value="isrc"><h3>${h(env.text("settings_isrc"))}</h3>
 <label class="check"><input type="checkbox" name="isrc"${if (env.store.data.settings.isrcLookup) " checked" else ""}> ${h(env.text("settings_isrc_summary"))}</label>
 <p class="muted">${h(env.text("settings_isrc_desc"))}</p><p><button>Save</button></p></form>""")
+    // "Synced with Trackhop" at the end of the descriptions Trackhop writes (SignatureWeb.kt).
+    body.append(signatureCard())
     // Saved schedules (SchedulesWeb.kt): a timing kept once for many syncs.
     env.store.data.settings.savedSchedules.size.let { n ->
         body.append("""<div class="card"><h3><a href="/settings/schedules">Schedules</a></h3><p class="muted">A timing kept once, with a name, for many syncs: change it and they all follow. ${if (n == 0) "None saved." else "$n saved."}</p></div>""")

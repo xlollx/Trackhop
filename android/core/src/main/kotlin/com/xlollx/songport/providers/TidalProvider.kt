@@ -590,6 +590,20 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
             jsonObj("data" to mapOf("type" to "playlists", "id" to playlistId, "attributes" to mapOf("name" to name))))
     }
 
+    override val canSetDescription: Boolean get() = canWrite
+
+    /** A reply with no name is not the playlist's: no description to go by (null). */
+    override suspend fun playlistDescription(ctx: Env, playlistId: String): String? {
+        val a = api(ctx, "GET", "$API/playlists/$playlistId?countryCode=${cc(ctx)}")["data"]["attributes"]
+        if (a["name"].str == null) return null
+        return a["description"].str.orEmpty()
+    }
+
+    override suspend fun setDescription(ctx: Env, playlistId: String, description: String) {
+        api(ctx, "PATCH", "$API/playlists/$playlistId?countryCode=${cc(ctx)}",
+            jsonObj("data" to mapOf("type" to "playlists", "id" to playlistId, "attributes" to mapOf("description" to description))))
+    }
+
     override val canSetVisibility: Boolean get() = true
     override suspend fun setPlaylistVisibility(ctx: Env, playlistId: String, public: Boolean) {
         api(ctx, "PATCH", "$API/playlists/$playlistId?countryCode=${cc(ctx)}",

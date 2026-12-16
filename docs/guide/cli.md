@@ -203,6 +203,8 @@ shows); a `<playlist>` its name or id.
 | `trackhop update` | Whether a new version is out and whether [one click](docker#update-with-one-click) can install it (Docker, the admin's). `--now` asks the updater beside Trackhop to install it: Trackhop restarts in a moment, and a sync that is running stops. |
 | `trackhop tasks`, `trackhop task <id>` | The background tasks (backups, duplicates) and one of them. |
 | `trackhop log` | The server's last log lines (`--lines N`); the admin's only on a shared server. |
+| `trackhop signature`, `signature on`, `signature off` | Whether "Synced with Trackhop" is added as the last line of the description of the playlists Trackhop writes to, and turns it on or off (the same as `settings set descriptionSignature true\|false`). On by default; the line goes after the text already there, once, and never where it would not fit. |
+| `trackhop signature remove` | Takes that line off the end of the descriptions it was added to (the rest of each stays) and turns it off. A background task: `--wait` follows it. |
 | `trackhop diagnostics` | A report for asking for help: version, system, services, syncs, the last runs and the log, without secrets. `--since 24h` (or `90m`, `7d`, `2w`), `--names` keeps the names of syncs, playlists and tracks, `--out <file>` saves it. The admin's. |
 | `trackhop report` | A GitHub issue made ready from that report (`--title`, `--description`, `--since`, `--names`) and the link that opens it prefilled. Nothing is sent. If the same error is already reported, it says where to comment instead, or to update. (`trackhop report <run>` is one run's result.) |
 | `trackhop help [<command>]` | Every command, or all about one (`trackhop review --help` too). |

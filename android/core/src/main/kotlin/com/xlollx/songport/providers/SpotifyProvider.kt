@@ -491,6 +491,21 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
         api(ctx, "PUT", "$API/playlists/$playlistId", jsonObj("name" to name))
     }
 
+    override val canSetDescription: Boolean get() = canWrite
+
+    /** Only the playlist's own name and description: a reply that does not name the playlist is not its description (null). */
+    override suspend fun playlistDescription(ctx: Env, playlistId: String): String? {
+        val j = api(ctx, "GET", "$API/playlists/$playlistId?fields=name,description")
+        if (j["name"].str == null) return null
+        return j["description"].str.orEmpty()
+    }
+
+    override fun writableDescription(raw: String): String? = plainText(raw)
+
+    override suspend fun setDescription(ctx: Env, playlistId: String, description: String) {
+        api(ctx, "PUT", "$API/playlists/$playlistId", jsonObj("description" to description))
+    }
+
     /**
      * Every entry of the playlist in its position: the id of the ones [tracks] lists, null for the
      * ones it skips (local files, entries the catalogue lost). Spotify's positions count them all.
@@ -619,6 +634,32 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
     companion object {
         /** A Spotify track id: 22 base-62 characters. */
         private val SPOTIFY_ID = Regex("[0-9A-Za-z]{22}")
+        private val ENTITY = Regex("&(#[xX][0-9a-fA-F]{1,6}|#[0-9]{1,7}|amp|lt|gt|quot|apos|nbsp);")
+
+        /**
+         * A description as Spotify returns it, back to the text that was written: it answers with HTML
+         * escapes (an apostrophe as &#x27;, a slash as &#x2F;, "&" as &amp;), and a text sent back as it
+         * came would be escaped a second time. Each escape is read once, so "&amp;lt;" is "&lt;". Null
+         * when the text has a tag (a "<"): that is markup, not what a person typed, and is not written back.
+         */
+        internal fun plainText(raw: String): String? {
+            if (raw.contains('<')) return null
+            return ENTITY.replace(raw) { m ->
+                val e = m.groupValues[1]
+                when {
+                    e == "amp" -> "&"
+                    e == "lt" -> "<"
+                    e == "gt" -> ">"
+                    e == "quot" -> "\""
+                    e == "apos" -> "'"
+                    e == "nbsp" -> " "
+                    else -> {
+                        val code = if (e[1] == 'x' || e[1] == 'X') e.substring(2).toIntOrNull(16) else e.substring(1).toIntOrNull()
+                        if (code != null && Character.isValidCodePoint(code) && code != 0) String(Character.toChars(code)) else m.value
+                    }
+                }
+            }
+        }
         /**
          * Searches spaced out, about three a second across every sync of the process: Spotify blocks
          * an app for half an hour after a burst of them (issue #30), and a steady pace never gets

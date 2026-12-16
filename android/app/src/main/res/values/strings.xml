@@ -844,6 +844,12 @@
     <string name="settings_update_check">Check for updates</string>
     <string name="settings_update_check_summary">Twice a day, asks GitHub whether a newer Trackhop exists and shows an arrow at the top, plus a notification once per new version; a tap downloads it. Not done when F-Droid or Obtainium installed the app: they update it themselves.</string>
     <string name="settings_update_check_elsewhere">%1$s installed Trackhop and keeps it up to date, so it tells you about new versions: no arrow here.</string>
+    <string name="settings_update_now">Check now</string>
+    <string name="settings_update_now_summary">Asks GitHub for the latest version, at once.</string>
+    <string name="settings_update_latest">You have the latest version</string>
+    <string name="settings_update_failed">Could not check for updates. Try again later.</string>
+    <string name="settings_update_from">Update from %1$s</string>
+    <string name="settings_update_from_summary">%1$s keeps Trackhop up to date. Open it to look for a new version.</string>
     <string name="pill_error">Needs attention</string>
     <string name="pill_never">Not run yet</string>
     <string name="pill_running">Syncing</string>
@@ -1171,6 +1177,21 @@
     <string name="settings_section_backups">Backups</string>
     <string name="settings_section_advanced">Advanced</string>
     <string name="settings_isrc_summary">Look up missing ISRC codes on Deezer, for exact matches.</string>
+    <string name="settings_signature">Add \'Synced with Trackhop\' to playlist descriptions</string>
+    <string name="settings_signature_summary">A last line on the playlists Trackhop writes to, after your own text, which is never changed.</string>
+    <string name="settings_signature_remove">Remove the sentence from my playlists</string>
+    <string name="settings_signature_remove_summary">Takes the line off the descriptions it was added to, and turns this setting off.</string>
+    <string name="settings_signature_remove_confirm">Trackhop takes the line \'Synced with Trackhop\' off the end of the descriptions of the playlists it wrote to, on the services that let it, and stops adding it. The rest of each description stays as it is.</string>
+    <string name="settings_signature_removing">Removing… %1$d of %2$d</string>
+    <plurals name="settings_signature_removed">
+        <item quantity="one">Removed from %1$d playlist</item>
+        <item quantity="other">Removed from %1$d playlists</item>
+    </plurals>
+    <string name="settings_signature_removed_none">The line was not on any playlist.</string>
+    <plurals name="settings_signature_failed">
+        <item quantity="one">%1$d playlist could not be changed</item>
+        <item quantity="other">%1$d playlists could not be changed</item>
+    </plurals>
     <string name="settings_music_links_summary">Open music links in Trackhop to add the track to a playlist.</string>
     <string name="settings_unplayable_summary">Tells you about tracks that stop playing. Changes nothing.</string>
     <string name="settings_notifications_system">System notification settings</string>

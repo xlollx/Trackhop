@@ -228,7 +228,7 @@ fun NwayEditorScreen(
      * syncs are written as one change. Not cut short by the screen going away.
      */
     suspend fun save() {
-        val description = MusicProvider.description(ctx.getString(R.string.app_name))
+        val description = com.xlollx.songport.sync.Signature.forNew(env)
         val app = ctx.applicationContext
         withContext(NonCancellable + Dispatchers.IO) {
             // Checked again at the moment of saving: a run may have started since the button was tapped.
@@ -238,7 +238,7 @@ fun NwayEditorScreen(
             var ready = draft
             for ((i, t) in ready.targets.withIndex()) if (t.playlistId == null) {
                 val p = Providers.byId(t.provider) ?: throw IllegalStateException(t.provider)
-                val made = p.createPlaylist(env, ready.name, description)
+                val made = p.createPlaylist(env, ready.name, description).also { com.xlollx.songport.sync.Signature.noteCreated(env, p, it.id, description) }
                 val item = t.copy(playlistId = made.id, name = made.name, count = 0)
                 ready = ready.copy(targets = ready.targets.toMutableList().also { it[i] = item })
                 onMain { targets = targets.toMutableList().also { l -> if (l.getOrNull(i) == t) l[i] = item } }

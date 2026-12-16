@@ -195,6 +195,11 @@ object Cli {
         Cmd("log", "Other", listOf("log [--lines N]"), "the server's last log lines (the admin's)"),
         Cmd("diagnostics", "Other", listOf("diagnostics [--since 24h] [--names] [--out <file>]"), "a report for asking for help: version, system, services, syncs, runs and log, without secrets",
             "--since: how far back (90m, 24h, 7d, 2w). Names of syncs, playlists and tracks are left out unless --names. The admin's."),
+        Cmd("signature", "Other", listOf("signature", "signature on|off", "signature remove [--wait]"),
+            "the line \"Synced with Trackhop\" at the end of the descriptions of the playlists Trackhop writes to: whether it is on, turn it on or off, take it off",
+            "On unless turned off (the same as settings set descriptionSignature true|false). It goes after the text already there, once, and is left out where it would not fit.\n" +
+                "remove takes the line off the end of the descriptions it was added to (the rest of each stays) and turns it off; it runs in the background, --wait follows it.",
+            listOf("on", "off", "remove")),
         Cmd("status", "Other", listOf("status"), "version, syncs, what is running"),
         Cmd("mcp", "Other", listOf("mcp"), "serve Trackhop's tools to an AI assistant (MCP, over stdin/stdout)"),
         Cmd("completion", "Other", listOf("completion bash|zsh|fish"), "the shell's completion for trackhop",

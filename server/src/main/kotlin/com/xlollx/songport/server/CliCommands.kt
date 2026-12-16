@@ -89,6 +89,7 @@ internal class CliCommands(
         "task" -> task(one(p, "task <id>"))
         "log" -> log(o)
         "diagnostics" -> diagnostics(o)
+        "signature" -> signature(p, o)
         "crowded" -> crowded()
         "spread" -> spread(o.has("apply"))
         "multi" -> CliMulti(this).run(p, o)
@@ -1203,6 +1204,21 @@ internal class CliCommands(
         }
         if (asJson) return print(r).let { 0 }
         r.forEach { (k, v) -> out.println("$k: ${(v as? JsonArray)?.mapNotNull { it.str() }?.joinToString(" | ") ?: v.str().orEmpty()}") }
+        return 0
+    }
+
+    /** `trackhop signature [on | off | remove [--wait]]`: "Synced with Trackhop" at the end of the descriptions of the playlists Trackhop writes to. */
+    private fun signature(p: List<String>, o: Cli.Opts): Int {
+        when (p.firstOrNull()) {
+            null, "show" -> {}
+            "on", "off" -> api.send("PATCH", "settings", buildJsonObject { put("descriptionSignature", p[0] == "on") })
+            // A background task: --wait follows it to its end.
+            "remove" -> return followTask(api.post("settings/descriptionSignature/remove").jsonObject.s("task"), o.has("wait"), "Taking \"Synced with Trackhop\" off the playlists")
+            else -> throw Cli.Failure(2, "usage: trackhop signature [on | off | remove [--wait]]")
+        }
+        val on = api.get("settings").jsonObject.b("descriptionSignature")
+        if (asJson) return print(buildJsonObject { put("descriptionSignature", on) }).let { 0 }
+        out.println("\"Synced with Trackhop\" on the playlists Trackhop writes to: ${if (on) "on" else "off"}.")
         return 0
     }
 
