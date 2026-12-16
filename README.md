@@ -74,16 +74,17 @@ THE ICON · Michel Henke · Pisqui❤️ · BjörnH. · Bougtib · Anonymous Mix
 <br><a href="https://ko-fi.com/xlollx"><img src="docs/assets/badges/kofi.svg" height="28" alt="Support me on Ko-fi"></a>
 <br><sub>Want your name here? <a href="https://ko-fi.com/xlollx">Ko-fi</a> (card or PayPal) or <a href="https://github.com/sponsors/xlollx">GitHub Sponsors</a>.</sub></p>
 
-<p align="center"><img src="docs/assets/readme/demo.gif" width="720" alt="Trackhop in 36 seconds, on a spinning record: your playlists on every service, setting up a sync, picking a service, finding the exact version of a song, reviewing the doubtful matches, and the apps for phone, Desktop and Docker"></p>
+<p align="center"><img src="docs/assets/readme/demo.gif" width="720" alt="Trackhop in 41 seconds, on a spinning record: your playlists on every service, setting up a sync, picking a service, finding the exact version of a song, reviewing the doubtful matches, your Hopback pressed onto a record label, and the apps for phone, Desktop and Docker"></p>
 
-<p align="center"><i>Playlists kept identical on every service, in 36 seconds. Full quality: <a href="docs/assets/readme/demo.mp4">demo.mp4</a>.</i></p>
+<p align="center"><i>Playlists kept identical on every service, in 41 seconds. Full quality: <a href="docs/assets/readme/demo.mp4">demo.mp4</a>.</i></p>
 
 Trackhop keeps playlists identical across Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL,
 Deezer, SoundCloud, LiveOne, Subsonic/Navidrome, Koel, Funkwhale, Jellyfin, Emby, Plex, Lyrion Music Server and Mopidy, with Last.fm, ListenBrainz and public NetEase
 Cloud Music, QQ Music and JioSaavn links as sources and playlist files (CSV, TSV, M3U, iTunes XML, JSON, pasted text) as a bridge to everything else. New in 2.0:
 playlists shared by a group whose members each use their own service, and Discover pages that follow a playlist's artists: new releases, concerts,
 setlists, records and merch. New in 2.1: several playlists shared behind one invite, one list of songs to fix for every sync,
-several syncs edited at once, and big libraries read a piece at a time. New in 2.2: a "Which service?" chooser, matching that copes with guests, remixes and editions, and Desktop and Docker that do almost everything the app does. Everything runs
+several syncs edited at once, and big libraries read a piece at a time. New in 2.2: a "Which service?" chooser, matching that copes with guests, remixes and editions, and Desktop and Docker that do almost everything the app does. New in 2.4:
+[Hopback](#new-in-24), your Year Rewind as a story of cards that ends on a record label to share, Vinyl as the default look, Split a playlist and a two-step service chooser. Everything runs
 on the phone: there is no Trackhop server, and access tokens never leave the device. Free, no ads in
 any build: development lives on voluntary donations. Listed in the [Navidrome app catalog](https://www.navidrome.org/apps/).
 
@@ -98,8 +99,8 @@ any build: development lives on voluntary donations. Listed in the [Navidrome ap
 
 | **Syncs** | **Which service?** | **New sync** |
 |:-:|:-:|:-:|
-| <img src="docs/assets/readme/phone-syncs.webp" alt="Trackhop Syncs screen listing playlists with matched and not found counts"> | <img src="docs/assets/readme/phone-which-service.webp" alt="Service picker listing accounts, streaming services and your own server"> | <img src="docs/assets/readme/phone-new-sync.webp" alt="New sync form with a source playlist and a target on another service"> |
-| Every playlist with its numbers. | Pick a service, with or without keys. | One playlist on several services. |
+| <img src="docs/assets/readme/phone-syncs.webp" alt="Trackhop Syncs screen listing playlists with matched and not found counts"> | <img src="docs/assets/readme/phone-which-service.webp" alt="Service chooser: your recent accounts, then the kinds of service, streaming, your own server, radio and charts, listening and files"> | <img src="docs/assets/readme/phone-new-sync.webp" alt="New sync form with a source playlist and a target on another service"> |
+| Every playlist with its numbers. | First the kind, then the service. | One playlist on several services. |
 
 | **Why wasn't it matched?** | **Notifications** | **Export the songs not found** |
 |:-:|:-:|:-:|
@@ -347,6 +348,7 @@ reports are what make it better: if something does not work as it should, say so
 - [Follow Trackhop](#follow-trackhop)
 - [Feedback](#feedback)
 - [Features](#features)
+- [New in 2.4](#new-in-24)
 - [New in 2.2](#new-in-22)
 - [New in 2.1](#new-in-21)
 - [New in 2.0](#new-in-20)
@@ -427,6 +429,18 @@ reports are what make it better: if something does not work as it should, say so
 | Help | How to, with search | Short guides built into the app (offline, 12 languages), with a search at the top that filters them by title and text, case and accents aside. |
 | Security | Connections log | Settings › Developer options lists every host the app has contacted and how often, so "no Trackhop server" is something to check, not to believe. |
 | | Info sheet before every login, encrypted tokens, fingerprint or PIN lock | See [How logins are protected](#how-logins-are-protected). |
+
+## New in 2.4
+
+In Trackhop 2.4, in the app and in Desktop and Docker.
+
+| Area | Feature | Notes |
+|------|---------|-------|
+| Discover | Hopback, Year Rewind | What you play (or your playlists and liked songs) as a story of cards, one tap at a time: guess your No. 1, your top songs and artists, your decades, your musical age as a record speed. It ends on a record label printed with your year, light or dark and in the colour you pick, to share as a picture (story or square) or as a short video. In Discover › Hopback. No Android phone? Make yours in the browser at [trackhop.org/hopback](https://trackhop.org/hopback). |
+| Appearance | Vinyl by default | Records with printed labels, in light and dark, are the default look. Classic, Satin aluminium and Walnut stay in Settings › Appearance › Style. |
+| Tools | Split a playlist | Tools › New playlist from… › Split: one playlist per artist or per album, the songs you pick, or equal parts, with a preview of each part before anything is made. The original is untouched. |
+| Services | A two-step chooser | First the kind of service (streaming, your own server, radio and more), then the service. In a sync, an account you already connected is used, not added again. |
+| Desktop and Docker | Hopback, Split, Statistics, one-click update | Hopback and Split on the web page too; Tools › Statistics shows your syncs over time (runs, songs added and removed, what is still not found); Docker updates itself with **Update now** in Settings › Updates ([guide](https://trackhop.org/guide/docker#update-with-one-click)). |
 
 ## New in 2.2
 
