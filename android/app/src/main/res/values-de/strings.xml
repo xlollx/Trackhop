@@ -1898,8 +1898,8 @@
     <string name="whats_new_113_covers_title">Cover, auf dem Handy gezeichnet</string>
     <string name="whats_new_113_covers_body">Fünf Cover-Stile für das Poster, ohne KI und ohne etwas zu senden, und Cover von den Künstlern, die wirklich in der Playlist sind.</string>
     <string name="discover_wrapped_covers">Suche die Cover…</string>
-    <string name="discover_wrapped_source">Basierend auf</string>
-    <string name="discover_wrapped_source_hint">Was du wirklich hörst, sagt mehr als deine Playlists.</string>
+    <string name="discover_wrapped_source">Wiedergaben holen von</string>
+    <string name="discover_wrapped_source_hint">Trackhop liest, was du dort gehört hast, und macht daraus deinen Hopback. Was du wirklich hörst, sagt mehr als deine Playlists.</string>
     <string name="discover_wrapped_playlists">Playlists</string>
     <string name="discover_wrapped_period_month">Letzter Monat</string>
     <string name="discover_wrapped_period_half">6 Monate</string>

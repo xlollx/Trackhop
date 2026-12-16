@@ -1865,8 +1865,8 @@
     <string name="whats_new_113_covers_title">スマホで描くカバー</string>
     <string name="whats_new_113_covers_body">ポスター用の5つのカバースタイル。AI不要で何も送信しません。カバーはプレイリストに多いアーティストから選びます。</string>
     <string name="discover_wrapped_covers">ジャケットを探しています…</string>
-    <string name="discover_wrapped_source">元にするデータ</string>
-    <string name="discover_wrapped_source_hint">実際に聴いた曲は、プレイリストよりもあなたを語ります。</string>
+    <string name="discover_wrapped_source">再生履歴の取得元</string>
+    <string name="discover_wrapped_source_hint">Trackhop はそこで聴いた曲を読み取って、あなたの Hopback を作ります。実際に聴いた曲は、プレイリストよりもあなたを語ります。</string>
     <string name="discover_wrapped_playlists">プレイリスト</string>
     <string name="discover_wrapped_period_month">1か月</string>
     <string name="discover_wrapped_period_half">6か月</string>

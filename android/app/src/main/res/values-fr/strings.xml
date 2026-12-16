@@ -1906,8 +1906,8 @@
     <string name="whats_new_113_covers_title">Des pochettes dessinées sur ton téléphone</string>
     <string name="whats_new_113_covers_body">Cinq styles de pochette pour l\'affiche, sans IA et sans rien envoyer, et des pochettes choisies parmi les artistes vraiment présents dans la playlist.</string>
     <string name="discover_wrapped_covers">Je cherche les pochettes…</string>
-    <string name="discover_wrapped_source">Basé sur</string>
-    <string name="discover_wrapped_source_hint">Ce que tu écoutes vraiment en dit plus que tes playlists.</string>
+    <string name="discover_wrapped_source">Prendre tes écoutes sur</string>
+    <string name="discover_wrapped_source_hint">Trackhop lit ce que tu as écouté là-bas et en fait ton Hopback. Ce que tu écoutes vraiment en dit plus que tes playlists.</string>
     <string name="discover_wrapped_playlists">Playlists</string>
     <string name="discover_wrapped_period_month">Dernier mois</string>
     <string name="discover_wrapped_period_half">6 mois</string>

@@ -1964,8 +1964,8 @@
     <string name="whats_new_113_covers_title">Обложки, нарисованные на телефоне</string>
     <string name="whats_new_113_covers_body">Пять стилей обложки для постера, без ИИ и без отправки данных, а обложки выбираются из исполнителей, которых в плейлисте больше всего.</string>
     <string name="discover_wrapped_covers">Ищу обложки…</string>
-    <string name="discover_wrapped_source">На основе</string>
-    <string name="discover_wrapped_source_hint">То, что вы на самом деле слушаете, говорит о вас больше, чем плейлисты.</string>
+    <string name="discover_wrapped_source">Брать прослушивания из</string>
+    <string name="discover_wrapped_source_hint">Trackhop читает, что вы там слушали, и делает из этого ваш Hopback. То, что вы на самом деле слушаете, говорит о вас больше, чем плейлисты.</string>
     <string name="discover_wrapped_playlists">Плейлисты</string>
     <string name="discover_wrapped_period_month">Месяц</string>
     <string name="discover_wrapped_period_half">6 месяцев</string>

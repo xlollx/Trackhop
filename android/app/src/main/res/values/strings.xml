@@ -1917,8 +1917,8 @@
     <string name="whats_new_113_covers_title">Covers drawn on your phone</string>
     <string name="whats_new_113_covers_body">Five cover styles for the poster, with no AI and nothing sent anywhere, and covers picked from the artists your playlist really has.</string>
     <string name="discover_wrapped_covers">Looking for the covers…</string>
-    <string name="discover_wrapped_source">Based on</string>
-    <string name="discover_wrapped_source_hint">What you actually listen to tells more than your playlists.</string>
+    <string name="discover_wrapped_source">Take your plays from</string>
+    <string name="discover_wrapped_source_hint">Trackhop reads what you played there and makes your Hopback from it. What you actually listen to tells more than your playlists.</string>
     <string name="discover_wrapped_playlists">Playlists</string>
     <string name="discover_wrapped_period_month">Last month</string>
     <string name="discover_wrapped_period_half">6 months</string>

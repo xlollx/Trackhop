@@ -1864,8 +1864,8 @@
     <string name="whats_new_113_covers_title">휴대폰에서 그리는 커버</string>
     <string name="whats_new_113_covers_body">포스터용 커버 스타일 5가지, AI 없이 아무것도 보내지 않습니다. 커버는 플레이리스트에 실제로 많은 아티스트에서 고릅니다.</string>
     <string name="discover_wrapped_covers">커버를 찾는 중…</string>
-    <string name="discover_wrapped_source">기준</string>
-    <string name="discover_wrapped_source_hint">실제로 들은 음악이 플레이리스트보다 더 많은 걸 말해 줘요.</string>
+    <string name="discover_wrapped_source">재생 기록을 가져올 서비스</string>
+    <string name="discover_wrapped_source_hint">Trackhop이 그곳에서 들은 음악을 읽어 Hopback을 만들어요. 실제로 들은 음악이 플레이리스트보다 더 많은 걸 말해 줘요.</string>
     <string name="discover_wrapped_playlists">플레이리스트</string>
     <string name="discover_wrapped_period_month">1개월</string>
     <string name="discover_wrapped_period_half">6개월</string>

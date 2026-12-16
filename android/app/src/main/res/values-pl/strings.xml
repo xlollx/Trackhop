@@ -1966,8 +1966,8 @@
     <string name="whats_new_113_covers_title">Okładki rysowane na telefonie</string>
     <string name="whats_new_113_covers_body">Pięć stylów okładki do plakatu, bez AI i bez wysyłania czegokolwiek, oraz okładki wybrane spośród artystów, których playlista naprawdę ma.</string>
     <string name="discover_wrapped_covers">Szukam okładek…</string>
-    <string name="discover_wrapped_source">Na podstawie</string>
-    <string name="discover_wrapped_source_hint">To, czego naprawdę słuchasz, mówi więcej niż Twoje playlisty.</string>
+    <string name="discover_wrapped_source">Weź odtworzenia z</string>
+    <string name="discover_wrapped_source_hint">Trackhop odczytuje, czego tam słuchasz, i robi z tego Twój Hopback. To, czego naprawdę słuchasz, mówi więcej niż Twoje playlisty.</string>
     <string name="discover_wrapped_playlists">Playlisty</string>
     <string name="discover_wrapped_period_month">Ostatni miesiąc</string>
     <string name="discover_wrapped_period_half">6 miesięcy</string>

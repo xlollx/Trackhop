@@ -364,7 +364,7 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
         }
         val periods = listOf(Listening.Period.MONTH, Listening.Period.HALF_YEAR, Listening.Period.YEAR)
             .joinToString("") { p -> """<option value="${p.key}"${if (p == Listening.Period.HALF_YEAR) " selected" else ""}>${h(ServerWrapped.periodLabel(p))}</option>""" }
-        body.append("""<form method="post" action="/tools/hopback" class="card"><label>From</label><select name="source">$opts</select>
+        body.append("""<form method="post" action="/tools/hopback" class="card"><label>Take your plays from</label><select name="source">$opts</select>
 <label>Period</label><select name="period">$periods</select>
 <p class="muted">Each service tells only some periods: a personal server counts all time, Deezer does not say, YouTube Music knows the latest plays; the nearest one is used.</p>
 <p><button>Make my Hopback</button></p></form>""")

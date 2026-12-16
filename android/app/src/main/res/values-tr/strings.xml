@@ -1896,8 +1896,8 @@
     <string name="whats_new_113_covers_title">Telefonda çizilen kapaklar</string>
     <string name="whats_new_113_covers_body">Poster için beş kapak stili, yapay zekâsız ve hiçbir şey göndermeden; kapaklar listede gerçekten olan sanatçılardan seçilir.</string>
     <string name="discover_wrapped_covers">Kapaklar aranıyor…</string>
-    <string name="discover_wrapped_source">Kaynak</string>
-    <string name="discover_wrapped_source_hint">Gerçekten dinlediklerin, çalma listelerinden daha çok şey anlatır.</string>
+    <string name="discover_wrapped_source">Dinlemeleri şuradan al</string>
+    <string name="discover_wrapped_source_hint">Trackhop orada dinlediklerini okur ve Hopback\'ini bundan yapar. Gerçekten dinlediklerin, çalma listelerinden daha çok şey anlatır.</string>
     <string name="discover_wrapped_playlists">Çalma listeleri</string>
     <string name="discover_wrapped_period_month">Son ay</string>
     <string name="discover_wrapped_period_half">6 ay</string>

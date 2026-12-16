@@ -1865,8 +1865,8 @@
     <string name="whats_new_113_covers_title">在手机上绘制的封面</string>
     <string name="whats_new_113_covers_body">海报有五种封面样式，无需 AI，不发送任何数据；封面从歌单里真正常见的艺人中挑选。</string>
     <string name="discover_wrapped_covers">正在查找封面…</string>
-    <string name="discover_wrapped_source">数据来源</string>
-    <string name="discover_wrapped_source_hint">你真正听过的歌，比歌单更能说明你。</string>
+    <string name="discover_wrapped_source">播放记录取自</string>
+    <string name="discover_wrapped_source_hint">Trackhop 读取你在那里听过的歌，用它们做成你的 Hopback。你真正听过的歌，比歌单更能说明你。</string>
     <string name="discover_wrapped_playlists">歌单</string>
     <string name="discover_wrapped_period_month">近一个月</string>
     <string name="discover_wrapped_period_half">近半年</string>

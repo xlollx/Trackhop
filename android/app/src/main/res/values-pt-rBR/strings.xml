@@ -1906,8 +1906,8 @@
     <string name="whats_new_113_covers_title">Capas desenhadas no seu celular</string>
     <string name="whats_new_113_covers_body">Cinco estilos de capa para o pôster, sem IA e sem enviar nada, e capas escolhidas entre os artistas que a playlist realmente tem.</string>
     <string name="discover_wrapped_covers">Procurando as capas…</string>
-    <string name="discover_wrapped_source">Baseado em</string>
-    <string name="discover_wrapped_source_hint">O que você realmente ouve diz mais que as suas playlists.</string>
+    <string name="discover_wrapped_source">Pegue o que você ouviu em</string>
+    <string name="discover_wrapped_source_hint">O Trackhop lê o que você ouviu lá e faz o seu Hopback com isso. O que você realmente ouve diz mais que as suas playlists.</string>
     <string name="discover_wrapped_playlists">Playlists</string>
     <string name="discover_wrapped_period_month">Último mês</string>
     <string name="discover_wrapped_period_half">6 meses</string>

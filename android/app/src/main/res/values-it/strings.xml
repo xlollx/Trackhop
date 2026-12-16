@@ -1898,8 +1898,8 @@
     <string name="whats_new_113_covers_title">Copertine disegnate sul telefono</string>
     <string name="whats_new_113_covers_body">Cinque stili di copertina per il poster, senza AI e senza mandare niente a nessuno, e copertine scelte tra gli artisti che la playlist ha davvero.</string>
     <string name="discover_wrapped_covers">Cerco le copertine…</string>
-    <string name="discover_wrapped_source">Basato su</string>
-    <string name="discover_wrapped_source_hint">Quello che ascolti davvero dice di più delle tue playlist.</string>
+    <string name="discover_wrapped_source">Prendi gli ascolti da</string>
+    <string name="discover_wrapped_source_hint">Trackhop legge cosa hai ascoltato lì e ci fa il tuo Hopback. Quello che ascolti davvero dice di più delle tue playlist.</string>
     <string name="discover_wrapped_playlists">Playlist</string>
     <string name="discover_wrapped_period_month">Ultimo mese</string>
     <string name="discover_wrapped_period_half">6 mesi</string>
