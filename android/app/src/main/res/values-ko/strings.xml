@@ -1760,6 +1760,7 @@
     <string name="lb_step_tracks">가장 많이 재생된 곡… 아티스트 %1$d/%2$d</string>
     <string name="lb_seed_needed">아티스트를 한 명 이상 입력하세요.</string>
     <string name="lb_artist_not_found">MusicBrainz에 %1$s(이)라는 아티스트가 없습니다.</string>
+    <string name="suggest_reason_like">%1$s 아티스트를 좋아하셔서</string>
     <string name="lb_nothing">이 아티스트들의 곡을 받지 못했습니다. 1분 후에 또는 다른 아티스트로 다시 시도하세요.</string>
     <string name="lb_unknown_some">MusicBrainz에서 찾지 못해 제외됨: %1$s</string>
     <string name="lb_default_name">%1$s 스타일</string>

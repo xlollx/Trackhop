@@ -1802,6 +1802,7 @@
     <string name="lb_step_tracks">Músicas mais tocadas… %1$d/%2$d artistas</string>
     <string name="lb_seed_needed">Digite pelo menos um artista.</string>
     <string name="lb_artist_not_found">O MusicBrainz não conhece nenhum artista chamado %1$s.</string>
+    <string name="suggest_reason_like">Porque você gosta de %1$s</string>
     <string name="lb_nothing">Nenhuma música veio para esses artistas. Tente de novo daqui a um minuto, ou com outros artistas.</string>
     <string name="lb_unknown_some">Não encontrados no MusicBrainz, deixados de fora: %1$s</string>
     <string name="lb_default_name">Como %1$s</string>

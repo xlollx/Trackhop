@@ -61,7 +61,7 @@ object AiMatch {
             if (r.found.isEmpty()) break
         }
         onProgress(found.size, want)
-        return Result(found, missing, alreadyThere, blocked)
+        return Result(Diversity.diversify(found), missing, alreadyThere, blocked)
     }
 
     suspend fun match(ctx: Env, provider: MusicProvider, proposals: List<Track>, existing: List<Track> = emptyList(), onProgress: (Int, Int) -> Unit = { _, _ -> }): Result {

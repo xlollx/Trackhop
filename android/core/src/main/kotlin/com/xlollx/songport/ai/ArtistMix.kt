@@ -46,7 +46,7 @@ object ArtistMix {
     data class Artist(val mbid: String, val name: String, val score: Double = 0.0)
 
     /** An artist and their recordings, most played first. */
-    data class Pool(val artist: Artist, val tracks: List<Track>)
+    data class Pool(val artist: Artist, val tracks: List<Track>, /** The seed artist the user likes that brought this one in; blank for a seed itself. */ val because: String = "")
 
     /** The lengths offered in the pickers; any other number works as well. */
     val LENGTHS = listOf(25, 50, 100)
@@ -247,7 +247,7 @@ object ArtistMix {
             for (t in from) {
                 if (mine.size >= cap || added >= budget || total >= count) break
                 if (!taken.add(AiMatch.key(t))) continue
-                mine += t; added++; total++
+                mine += t.copy(reason = Diversity.likeReason(p.because.ifEmpty { p.artist.name })); added++; total++
             }
             return added
         }
@@ -271,7 +271,7 @@ object ArtistMix {
             }
             cap++
         }
-        return spread(picks.values.filter { it.isNotEmpty() }, random)
+        return Diversity.diversify(spread(picks.values.filter { it.isNotEmpty() }, random))
     }
 
     /**

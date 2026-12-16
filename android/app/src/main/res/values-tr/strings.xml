@@ -1792,6 +1792,7 @@
     <string name="lb_step_tracks">En çok dinlenen şarkılar… %1$d/%2$d sanatçı</string>
     <string name="lb_seed_needed">En az bir sanatçı yaz.</string>
     <string name="lb_artist_not_found">MusicBrainz %1$s adında bir sanatçı tanımıyor.</string>
+    <string name="suggest_reason_like">%1$s sanatçısını sevdiğin için</string>
     <string name="lb_nothing">Bu sanatçılar için hiç şarkı gelmedi. Bir dakika sonra ya da başka sanatçılarla tekrar dene.</string>
     <string name="lb_unknown_some">MusicBrainz\'de bulunamadı, dışarıda bırakıldı: %1$s</string>
     <string name="lb_default_name">%1$s gibi</string>

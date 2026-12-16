@@ -1794,6 +1794,7 @@
     <string name="lb_step_tracks">Meistgehörte Songs… %1$d/%2$d Künstler</string>
     <string name="lb_seed_needed">Gib mindestens einen Künstler ein.</string>
     <string name="lb_artist_not_found">MusicBrainz kennt keinen Künstler namens %1$s.</string>
+    <string name="suggest_reason_like">Weil dir %1$s gefällt</string>
     <string name="lb_nothing">Für diese Künstler kamen keine Titel zurück. Versuche es in einer Minute erneut oder mit anderen Künstlern.</string>
     <string name="lb_unknown_some">Nicht auf MusicBrainz gefunden, weggelassen: %1$s</string>
     <string name="lb_default_name">Wie %1$s</string>

@@ -1862,6 +1862,7 @@
     <string name="lb_step_tracks">Najczęściej słuchane utwory… %1$d/%2$d artystów</string>
     <string name="lb_seed_needed">Wpisz co najmniej jednego artystę.</string>
     <string name="lb_artist_not_found">MusicBrainz nie zna artysty o nazwie %1$s.</string>
+    <string name="suggest_reason_like">Bo lubisz %1$s</string>
     <string name="lb_nothing">Dla tych artystów nie przyszedł żaden utwór. Spróbuj ponownie za minutę albo z innymi artystami.</string>
     <string name="lb_unknown_some">Nie znaleziono w MusicBrainz, pominięto: %1$s</string>
     <string name="lb_default_name">Jak %1$s</string>

@@ -107,6 +107,11 @@ data class Track(
     @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
     val artistCredit: String? = null,
+    /**
+     * Why a generator suggests the song, as a code ([com.xlollx.songport.ai.Diversity.likeReason]:
+     * "like:<artist>"); the screens turn it into a short line under the song. Only lives during a run: never saved.
+     */
+    @kotlinx.serialization.Transient val reason: String = "",
 ) {
     /** The artists as one line: the file's own [artistCredit] while it names [artists], otherwise their names joined with ", ". */
     val artistLine: String get() = artistCredit?.takeIf { lettersOf(it) == artists.joinToString("") { a -> lettersOf(a) } } ?: artists.joinToString(", ")
