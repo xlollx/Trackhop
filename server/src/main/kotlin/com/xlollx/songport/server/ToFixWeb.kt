@@ -179,7 +179,7 @@ internal fun Web.toFixPage(r: Web.Req) {
 private fun Web.toFixRow(i: ToFix.Item, by: String): String {
     val what = when {
         i.suggestion != null -> """Suggested: ${h(i.suggestion!!.artistLine)} – ${h(i.suggestion!!.title)}${i.suggestion!!.album.takeIf { it.isNotBlank() }?.let { " <span class=\"muted\">(${h(it)})</span>" } ?: ""} · ${Math.round(i.score * 100)}%"""
-        i.rejected != null -> "Rejected by ${h(familyName(i.targetService))} when added: ${h(i.rejected.orEmpty())}"
+        i.rejected != null -> Texts.t("web_tofix_rejected", h(familyName(i.targetService)), h(i.rejected.orEmpty()))
         i.absent -> "${h(familyName(i.targetService))} returned nothing"
         else -> "Not found on ${h(familyName(i.targetService))}"
     }

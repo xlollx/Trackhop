@@ -4,6 +4,8 @@ import com.sun.net.httpserver.HttpExchange
 import com.xlollx.songport.data.Tokens
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.server.Texts.plural
+import com.xlollx.songport.server.Texts.t
 import com.xlollx.songport.sync.Wanted
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonElement
@@ -63,14 +65,14 @@ internal object LidarrSettings {
     /** Why [raw] cannot be Lidarr's address, or null: http or https, a host, and no password or query in it. */
     fun urlProblem(raw: String): String? {
         val s = raw.trim()
-        if (!s.startsWith("http://", true) && !s.startsWith("https://", true)) return "The address starts with http:// or https://."
-        if (s.any { it.isWhitespace() }) return "The address has a space in it."
+        if (!s.startsWith("http://", true) && !s.startsWith("https://", true)) return t("web_lidarr_url_scheme")
+        if (s.any { it.isWhitespace() }) return t("web_lidarr_url_space")
         val rest = s.substringAfter("://")
         val authority = rest.takeWhile { it != '/' && it != '?' && it != '#' }
-        if ('@' in authority) return "Leave the user name and password out of the address: Lidarr's API key goes in its own field."
+        if ('@' in authority) return t("web_lidarr_url_userinfo")
         val host = if (authority.startsWith("[")) authority.substringBefore(']') + "]" else authority.substringBefore(':')
-        if (host.isBlank() || host == "[]") return "The address needs a host name, such as http://lidarr:8686."
-        if ('?' in rest || '#' in rest) return "The address is Lidarr's own, with no ? or # part (a URL base such as /lidarr is fine)."
+        if (host.isBlank() || host == "[]") return t("web_lidarr_url_host")
+        if ('?' in rest || '#' in rest) return t("web_lidarr_url_query")
         return null
     }
 
@@ -165,43 +167,41 @@ internal fun lidarrResultJson(r: LidarrSend.Result): JsonObject = buildJsonObjec
     put("notes", buildJsonArray { r.leftOutLine?.let { add(it) }; r.notes.forEach { add(it) } })
 }
 
-private fun plural(n: Int, one: String, many: String) = "$n ${if (n == 1) one else many}"
-
 /** The send's answer as the page's result card (the task page shows it); [listed] is how many songs the list held. */
 internal fun lidarrResultHtml(r: LidarrSend.Result, listed: Int): String {
     val by = LidarrSend.Status.entries.associateWith { s -> r.songs.filter { it.status == s } }
     fun n(s: LidarrSend.Status) = by.getValue(s).size
     val summary = buildList {
         if (r.dryRun) {
-            if (n(LidarrSend.Status.PLANNED) > 0) add("${plural(n(LidarrSend.Status.PLANNED), "song", "songs")} would be sent")
+            if (n(LidarrSend.Status.PLANNED) > 0) add(plural("web_lidarr_would_send", n(LidarrSend.Status.PLANNED), n(LidarrSend.Status.PLANNED)))
         } else {
-            if (r.addedArtists.isNotEmpty()) add("${plural(r.addedArtists.size, "artist", "artists")} added")
-            if (n(LidarrSend.Status.MONITORED) > 0) add("${plural(n(LidarrSend.Status.MONITORED), "song", "songs")} monitored and searched")
-            if (n(LidarrSend.Status.ALREADY) > 0) add("${n(LidarrSend.Status.ALREADY)} already monitored")
-            if (n(LidarrSend.Status.UNAVAILABLE) > 0) add("${n(LidarrSend.Status.UNAVAILABLE)} not in Lidarr")
+            if (r.addedArtists.isNotEmpty()) add(plural("web_lidarr_artists_added", r.addedArtists.size, r.addedArtists.size))
+            if (n(LidarrSend.Status.MONITORED) > 0) add(plural("web_lidarr_monitored_searched", n(LidarrSend.Status.MONITORED), n(LidarrSend.Status.MONITORED)))
+            if (n(LidarrSend.Status.ALREADY) > 0) add(t("web_lidarr_n_already", n(LidarrSend.Status.ALREADY)))
+            if (n(LidarrSend.Status.UNAVAILABLE) > 0) add(t("web_lidarr_n_unavailable", n(LidarrSend.Status.UNAVAILABLE)))
         }
-        if (n(LidarrSend.Status.UNMATCHED) > 0) add("${n(LidarrSend.Status.UNMATCHED)} not found on MusicBrainz")
-        if (n(LidarrSend.Status.DEFERRED) > 0) add("${n(LidarrSend.Status.DEFERRED)} to try later")
-        if (n(LidarrSend.Status.FAILED) > 0) add("${n(LidarrSend.Status.FAILED)} failed")
+        if (n(LidarrSend.Status.UNMATCHED) > 0) add(t("web_lidarr_n_unmatched", n(LidarrSend.Status.UNMATCHED)))
+        if (n(LidarrSend.Status.DEFERRED) > 0) add(t("web_lidarr_n_deferred", n(LidarrSend.Status.DEFERRED)))
+        if (n(LidarrSend.Status.FAILED) > 0) add(t("web_lidarr_n_failed", n(LidarrSend.Status.FAILED)))
     }
     val bad = n(LidarrSend.Status.FAILED) > 0 || r.errors.any { it.subject == "lidarr" }
     val head = when {
-        r.songs.isEmpty() && listed == 0 -> "No song is missing on your server: nothing to send."
-        r.songs.isEmpty() && listed <= r.leftOut -> "Nothing to send."
-        r.songs.isEmpty() -> "Nothing new to send: every ${if (r.leftOut > 0) "other " else ""}missing song was sent before. (Tick Search again to send them again.)"
-        r.dryRun -> "Preview, nothing was sent: " + summary.joinToString(", ") + "."
-        else -> "Sent to Lidarr: " + summary.joinToString(", ") + "."
+        r.songs.isEmpty() && listed == 0 -> t("web_lidarr_head_none")
+        r.songs.isEmpty() && listed <= r.leftOut -> t("web_lidarr_head_nothing")
+        r.songs.isEmpty() -> t(if (r.leftOut > 0) "web_lidarr_head_all_sent_other" else "web_lidarr_head_all_sent")
+        r.dryRun -> t("web_lidarr_head_preview", summary.joinToString(", "))
+        else -> t("web_lidarr_head_sent", summary.joinToString(", "))
     }
     return buildString {
         append("""<div class="card ${if (bad) "err" else "ok"}"><p><b>${h(head)}</b></p>""")
         r.leftOutLine?.let { append("""<p class="muted">${h(it)}</p>""") }
-        if (r.addedArtists.isNotEmpty()) append("""<p class="muted">Added to Lidarr, with none of their albums: ${h(r.addedArtists.joinToString(", ") { it.name })}.</p>""")
+        if (r.addedArtists.isNotEmpty()) append("""<p class="muted">${h(t("web_lidarr_added_artists", r.addedArtists.joinToString(", ") { it.name }))}</p>""")
         append("</div>")
         val sections = listOf(
-            LidarrSend.Status.PLANNED to "Would be sent", LidarrSend.Status.MONITORED to "Monitored and searched",
-            LidarrSend.Status.ALREADY to "Already monitored in Lidarr", LidarrSend.Status.UNAVAILABLE to "Not in Lidarr",
-            LidarrSend.Status.UNMATCHED to "No album or single found on MusicBrainz", LidarrSend.Status.DEFERRED to "Not done yet: run it again later",
-            LidarrSend.Status.FAILED to "Failed",
+            LidarrSend.Status.PLANNED to t("web_lidarr_sec_planned"), LidarrSend.Status.MONITORED to t("web_lidarr_sec_monitored"),
+            LidarrSend.Status.ALREADY to t("web_lidarr_sec_already"), LidarrSend.Status.UNAVAILABLE to t("web_lidarr_sec_unavailable"),
+            LidarrSend.Status.UNMATCHED to t("web_lidarr_sec_unmatched"), LidarrSend.Status.DEFERRED to t("web_lidarr_sec_deferred"),
+            LidarrSend.Status.FAILED to t("web_lidarr_sec_failed"),
         )
         for ((status, title) in sections) {
             val songs = by.getValue(status)
@@ -212,11 +212,11 @@ internal fun lidarrResultHtml(r: LidarrSend.Result, listed: Int): String {
                 val album = g?.let { "→ ${h(it.title)} <span class=\"muted\">· ${h(listOfNotNull(it.primaryType.takeIf { t -> t.isNotBlank() }, it.firstReleaseDate.take(4).takeIf { y -> y.isNotBlank() }).joinToString(" · "))}</span>" }
                 append("""<li><b>${h(s.want.artistLine)}</b> — ${h(s.want.title)}${album?.let { "<br>$it" } ?: ""}${s.message?.let { """<br><span class="muted">${h(it)}</span>""" } ?: ""}</li>""")
             }
-            if (songs.size > 300) append("""<li class="muted">… and ${songs.size - 300} more</li>""")
+            if (songs.size > 300) append("""<li class="muted">${h(t("web_lidarr_and_more", songs.size - 300))}</li>""")
             append("</ul></div>")
         }
-        if (r.errors.isNotEmpty()) append("""<div class="card err"><h3>Problems</h3><ul>${r.errors.joinToString("") { "<li>${h(it.subject)}: ${h(it.message)}</li>" }}</ul></div>""")
-        if (r.notes.isNotEmpty()) append("""<div class="card"><h3>Good to know</h3><ul>${r.notes.joinToString("") { "<li>${h(it)}</li>" }}</ul></div>""")
+        if (r.errors.isNotEmpty()) append("""<div class="card err"><h3>${h(t("web_lidarr_problems"))}</h3><ul>${r.errors.joinToString("") { "<li>${h(it.subject)}: ${h(it.message)}</li>" }}</ul></div>""")
+        if (r.notes.isNotEmpty()) append("""<div class="card"><h3>${h(t("web_lidarr_good_to_know"))}</h3><ul>${r.notes.joinToString("") { "<li>${h(it)}</li>" }}</ul></div>""")
     }
 }
 
@@ -290,31 +290,31 @@ internal fun Web.lidarrCard(sync: String): String {
     if (!env.may(Permissions.API)) return ""
     val c = LidarrSettings.read(env)
     return buildString {
-        append("""<div class="card" id="lidarr"><h3>Send to Lidarr <span class="badge">preview</span></h3>""")
-        append("""<p>This is new: please check the result in Lidarr and <a href="https://github.com/xlollx/Trackhop/issues/new/choose" target="_blank" rel="noopener noreferrer">report any problem</a>.</p>""")
-        append("""<p class="muted">Tell your own Lidarr to look for the albums (or singles) that hold the songs missing on your server, and nothing else: never an artist's whole discography. Each song is looked up on MusicBrainz, its single if it has one, else its album. An artist Lidarr does not have is added with none of its albums; an artist it has is left exactly as it is, and only that album is monitored and searched, once. Trackhop only passes the request on to your own Lidarr: what it does next is set up in Lidarr. Off until you fill this in.</p>""")
+        append("""<div class="card" id="lidarr"><h3>${t("web_lidarr_title")} <span class="badge">${t("web_lidarr_badge")}</span></h3>""")
+        append("""<p>${t("web_lidarr_new", """<a href="https://github.com/xlollx/Trackhop/issues/new/choose" target="_blank" rel="noopener noreferrer">${t("web_lidarr_report")}</a>""")}</p>""")
+        append("""<p class="muted">${t("web_lidarr_intro")}</p>""")
         append("""<form method="post" action="/tools/wanted">""")
-        append("""<label>Lidarr address</label><input type="text" name="url" value="${h(c.url)}" placeholder="http://lidarr:8686" autocomplete="off">""")
-        append("""<label>API key</label><input type="password" name="key" autocomplete="new-password" placeholder="${if (c.apiKey.isNotEmpty()) "Saved: leave empty to keep it" else "Lidarr › Settings › General › API Key"}">""")
-        if (c.apiKey.isNotEmpty()) append("""<label class="check inline"><input type="checkbox" name="clearkey"> Remove the saved key</label>""")
-        append("""<p class="muted">The key is kept on this server and never shown again. A saved key is only sent to the address it was saved with: change the address and enter the key again.</p>""")
-        append("""<label>Quality profile <span class="muted">(optional, a name; empty: Lidarr's first)</span></label><input type="text" name="quality" value="${h(c.qualityProfile)}">""")
-        append("""<label>Metadata profile <span class="muted">(optional, a name; empty: Lidarr's first)</span></label><input type="text" name="metadata" value="${h(c.metadataProfile)}">""")
-        append("""<p class="muted">Lidarr's default metadata profile (Standard) leaves out Singles and EPs: a song whose single Lidarr does not have is then sent as its album. To get the single itself, use a profile that allows them.</p>""")
-        append("""<label>Root folder <span class="muted">(optional, a path of Lidarr; empty: Lidarr's first)</span></label><input type="text" name="root" value="${h(c.rootFolder)}">""")
-        append("""<label class="check"><input type="checkbox" name="auto"${if (c.auto) " checked" else ""}> <span>Send automatically after each sync that adds new missing songs<br><span class="muted">Only the new songs, in the background; the ones already missing are sent with the button below.</span></span></label>""")
-        append("""<p><button name="action" value="lidarr-save">Save</button> <button class="secondary" name="action" value="lidarr-test">Save and test the connection</button></p></form>""")
+        append("""<label>${t("web_lidarr_address")}</label><input type="text" name="url" value="${h(c.url)}" placeholder="http://lidarr:8686" autocomplete="off">""")
+        append("""<label>${t("web_lidarr_key")}</label><input type="password" name="key" autocomplete="new-password" placeholder="${t(if (c.apiKey.isNotEmpty()) "web_lidarr_key_saved" else "web_lidarr_key_hint")}">""")
+        if (c.apiKey.isNotEmpty()) append("""<label class="check inline"><input type="checkbox" name="clearkey"> ${t("web_lidarr_key_remove")}</label>""")
+        append("""<p class="muted">${t("web_lidarr_key_note")}</p>""")
+        append("""<label>${t("web_lidarr_quality")} <span class="muted">${t("web_lidarr_profile_hint")}</span></label><input type="text" name="quality" value="${h(c.qualityProfile)}">""")
+        append("""<label>${t("web_lidarr_metadata")} <span class="muted">${t("web_lidarr_profile_hint")}</span></label><input type="text" name="metadata" value="${h(c.metadataProfile)}">""")
+        append("""<p class="muted">${t("web_lidarr_metadata_note")}</p>""")
+        append("""<label>${t("web_lidarr_root")} <span class="muted">${t("web_lidarr_root_hint")}</span></label><input type="text" name="root" value="${h(c.rootFolder)}">""")
+        append("""<label class="check"><input type="checkbox" name="auto"${if (c.auto) " checked" else ""}> <span>${t("web_lidarr_auto")}<br><span class="muted">${t("web_lidarr_auto_hint")}</span></span></label>""")
+        append("""<p><button name="action" value="lidarr-save">${t("web_lidarr_save")}</button> <button class="secondary" name="action" value="lidarr-test">${t("web_lidarr_save_test")}</button></p></form>""")
         append("""<form method="post" action="/tools/wanted">""")
         if (sync.isNotEmpty()) append("""<input type="hidden" name="sync" value="${h(sync)}">""")
-        append("""<p><b>Show what would be sent</b> lists, for each song, the single or album it would send; nothing is changed, and Lidarr is not asked. <b>Send</b> does it${if (sync.isNotEmpty()) " for the songs of the sync chosen above" else " for the songs on this list that were not sent before"}.</p>""")
-        append("""<label class="check"><input type="checkbox" name="research"> Search again the albums Lidarr already has monitored, and the songs sent before</label>""")
-        append("""<p><button class="secondary" name="action" value="lidarr-preview">Show what would be sent</button> <button name="action" value="lidarr-send"${if (c.configured) "" else " disabled title=\"Save the address and the API key first\""}>Send</button></p></form></div>""")
+        append("""<p>${t(if (sync.isNotEmpty()) "web_lidarr_help_sync" else "web_lidarr_help_list", "<b>${t("web_lidarr_preview")}</b>", "<b>${t("web_lidarr_send")}</b>")}</p>""")
+        append("""<label class="check"><input type="checkbox" name="research"> ${t("web_lidarr_research")}</label>""")
+        append("""<p><button class="secondary" name="action" value="lidarr-preview">${t("web_lidarr_preview")}</button> <button name="action" value="lidarr-send"${if (c.configured) "" else " disabled title=\"${t("web_lidarr_send_disabled")}\""}>${t("web_lidarr_send")}</button></p></form></div>""")
     }
 }
 
 /** The card's buttons: save, save and test, show what would be sent (the dry run, "lidarr-preview"), send. */
 internal fun Web.lidarrAction(r: Web.Req) {
-    val title = "Missing on my server"
+    val title = t("web_lidarr_page_title")
     if (!env.may(Permissions.API)) return send(r.ex, 403, page(title, NOT_ALLOWED))
     fun back(note: String, text: String, sync: String = "") =
         redirect(r.ex, "/tools/wanted?" + (if (sync.isNotEmpty()) "sync=${q(sync)}&" else "") + "$note=${q(text)}#lidarr")
@@ -334,19 +334,18 @@ internal fun Web.lidarrAction(r: Web.Req) {
                 else -> ""
             }
             val auto = r.form["auto"] != null
-            if (auto && (url.isEmpty() || key.isEmpty())) return back("err", "Fill in Lidarr's address and API key before turning the automatic send on.")
+            if (auto && (url.isEmpty() || key.isEmpty())) return back("err", t("web_lidarr_need_auto"))
             val saved = LidarrSettings.Config(url, key, r.form["quality"].orEmpty().trim(), r.form["metadata"].orEmpty().trim(), r.form["root"].orEmpty().trim(), auto)
             LidarrSettings.save(env, saved)
             env.log("lidarr", "settings saved" + if (saved.configured) "" else " (not complete: nothing is sent)")
             if (action == "lidarr-save") {
-                val note = if (url.isNotEmpty() && key.isEmpty()) " Enter the API key too: it is asked again when the address changes." else ""
-                return back("ok", "Saved.$note")
+                return back("ok", t(if (url.isNotEmpty() && key.isEmpty()) "web_lidarr_saved_key" else "web_lidarr_saved"))
             }
-            if (!saved.configured) return back("err", "Saved. Fill in Lidarr's address and API key to test the connection.")
+            if (!saved.configured) return back("err", t("web_lidarr_saved_incomplete"))
             try {
                 val c = runBlocking { LidarrSettings.client(saved).check() }
-                back("ok", "Connected to Lidarr ${c.version}. New artists would get the quality profile \"${c.qualityProfile}\", the metadata profile \"${c.metadataProfile}\" and the root folder ${c.rootFolder}." +
-                    if (c.metadataAllowsSingles == false) " That metadata profile leaves out Singles and EPs: a song whose single Lidarr does not have is sent as its album." else "")
+                back("ok", t("web_lidarr_connected", c.version, c.qualityProfile, c.metadataProfile, c.rootFolder) +
+                    if (c.metadataAllowsSingles == false) " " + t("web_lidarr_no_singles") else "")
             } catch (e: LidarrException) {
                 back("err", e.message.orEmpty())
             }
@@ -355,15 +354,15 @@ internal fun Web.lidarrAction(r: Web.Req) {
             val dry = action == "lidarr-preview"
             val saved = LidarrSettings.read(env)
             val sync = r.form["sync"].orEmpty()
-            if (!dry && !saved.configured) return back("err", "Save Lidarr's address and API key first.", sync)
+            if (!dry && !saved.configured) return back("err", t("web_lidarr_save_first"), sync)
             val wants = runCatching { wantedList(if (sync.isEmpty()) emptyMap() else mapOf("sync" to sync), withGot = false) }
-                .getOrElse { return back("err", it.message ?: "Wrong request.", sync) }
+                .getOrElse { return back("err", it.message ?: t("web_lidarr_wrong_request"), sync) }
             val research = r.form["research"] != null
             val here = "/tools/wanted" + (if (sync.isNotEmpty()) "?sync=${q(sync)}" else "") + "#lidarr"
-            val task = Tasks.startOnce(if (dry) "Preview for Lidarr" else "Send to Lidarr", here, { env.log("lidarr", it) }, env.owner, env.marks) { t ->
-                t.progress = "Looking the songs up on MusicBrainz (about one a second)…"
+            val task = Tasks.startOnce(t(if (dry) "web_lidarr_task_preview" else "web_lidarr_title"), here, { env.log("lidarr", it) }, env.owner, env.marks) { t ->
+                t.progress = t("web_lidarr_progress")
                 lidarrResultHtml(LidarrSend.send(env, wants, LidarrSettings.client(saved, patient = true), dryRun = dry, research = research, budgetMs = LidarrSettings.PAGE_BUDGET_MS), wants.size)
-            } ?: return back("err", "That is already running: its page is under Tools, background tasks.", sync)
+            } ?: return back("err", t("web_lidarr_running"), sync)
             redirect(r.ex, "/tools/task/${q(task.id)}")
         }
         else -> redirect(r.ex, "/tools/wanted")

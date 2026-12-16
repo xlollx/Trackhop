@@ -1455,7 +1455,7 @@ if (location.hash.length > 1) {
         val h = WrongSource.hint(text, WrongSource.linkId(src.serviceId)) { id ->
             Providers.services().firstOrNull { WrongSource.linkId(it.serviceId) == id }?.brand
         } ?: return null
-        return if (h.available) "This is a link to ${h.name}: pick ${h.name} as the source." else "This is a link to ${h.name}, and this version of Trackhop can't read ${h.name} links."
+        return Texts.t(if (h.available) "wrong_source_pick" else "wrong_source_unreadable", h.name)
     }
 
     /** Synology Audio Station as a sync's destination: writing to it is experimental, so the form asks for an "I understand". */
