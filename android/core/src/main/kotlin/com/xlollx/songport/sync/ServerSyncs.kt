@@ -52,6 +52,8 @@ class ServerSyncs(address: String, private val token: String) {
             OLD,
             /** Refused, in the server's words ([detail]). */
             REFUSED,
+            /** Not allowed for this token (403): the admin's to change. */
+            FORBIDDEN,
             /** Not found there (a sync deleted on the server). */
             GONE,
             /** An answer that is not what the API gives. */
@@ -85,6 +87,7 @@ class ServerSyncs(address: String, private val token: String) {
         val said = ((r.body as? JsonObject)?.get("error") as? JsonPrimitive)?.contentOrNull?.take(300).orEmpty()
         throw when (r.code) {
             401 -> Failure(Failure.Kind.TOKEN, said)
+            403 -> Failure(Failure.Kind.FORBIDDEN, said)
             404 -> if (said.startsWith("Unknown call")) Failure(Failure.Kind.OLD, said) else Failure(Failure.Kind.GONE, said)
             else -> Failure(Failure.Kind.REFUSED, said.ifEmpty { "HTTP ${r.code}" })
         }
@@ -92,6 +95,12 @@ class ServerSyncs(address: String, private val token: String) {
 
     /** The server's services: which are connected there. */
     suspend fun services(): List<Service> = parseServices(call("GET", "services"))
+
+    /** The server's settings, as it answers (see [WantedServerSettings.parse]). */
+    suspend fun settings(): JsonElement = call("GET", "settings")
+
+    /** Changes the server's settings with [body] (PATCH /settings); the admin's, 403 otherwise. */
+    suspend fun changeSettings(body: JsonObject) { call("PATCH", "settings", body) }
 
     /** Every sync of the server, with its last result. */
     suspend fun syncs(): List<Sync> = parseSyncs(call("GET", "syncs"))
