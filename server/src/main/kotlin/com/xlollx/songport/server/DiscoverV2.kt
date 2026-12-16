@@ -28,16 +28,16 @@ internal fun Web.v2Tool(r: Web.Req, rest: List<String>): Boolean {
 
 /** The Tools page's tiles for them; none when off: Saved matches (under Clean up), then Discover's. */
 internal fun v2MatchesTools(): List<Tool> = if (!Features.v2) emptyList() else listOf(
-    Tool("/tools/matches", "Saved matches", "The matches Trackhop remembers across syncs",
+    Tool("/tools/matches", "Saved matches", "Matches Trackhop remembers across syncs",
         "Everything Trackhop remembers across your syncs: the song chosen for each one on the other service, the songs not found, the ones ignored. Forget one and the next sync searches it again.", "bookmark"),
 )
 
 internal fun v2DiscoverTools(): List<Tool> = if (!Features.v2) emptyList() else listOf(
     Tool("/tools/hopback", "Hopback", "Your top artists and songs, from real plays",
-        "Your top artists and songs, your musical age and your decades, from what you really played on Last.fm, ListenBrainz, your own server, Spotify, Deezer, TIDAL or YouTube Music: any time, as a card to share.", "gift"),
+        "Your top artists and songs, your musical age and your decades, from what you really played on Last.fm, ListenBrainz, your own server, Deezer, TIDAL or YouTube Music (not Spotify: its data download goes to Lifetime stats): any time, as a card to share.", "gift"),
     Tool("/tools/poster", "Playlist poster", "A printable poster in its cover's colours",
         "A poster of a playlist: its artists and the songs you play most, in its cover's colours, to print or save as PDF.", "poster"),
-    Tool("/tools/alerts", "Followed artists", "New releases and concerts of artists you follow",
+    Tool("/tools/alerts", "Followed artists", "Releases and gigs of artists you follow",
         "Follow artists and be told of their new releases, concerts, merch and records, through your notification channels.", "bell"),
 )
 
