@@ -1838,6 +1838,7 @@
     <string name="discover_wrapped_found">目前找到的歌曲：%1$d</string>
     <string name="discover_wrapped_made_on">创建于 %1$s</string>
     <string name="discover_wrapped_top_artists">最爱艺人</string>
+    <string name="discover_wrapped_top_artists_library">歌曲最多的艺人</string>
     <string name="discover_wrapped_decades">年代</string>
     <string name="discover_wrapped_decade_label">%1$d年代</string>
     <string name="discover_wrapped_artists">艺人</string>

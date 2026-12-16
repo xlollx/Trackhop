@@ -1946,6 +1946,7 @@
     <string name="discover_wrapped_found">Найдено треков: %1$d</string>
     <string name="discover_wrapped_made_on">Создано %1$s</string>
     <string name="discover_wrapped_top_artists">Любимые исполнители</string>
+    <string name="discover_wrapped_top_artists_library">Самые частые исполнители</string>
     <string name="discover_wrapped_decades">Десятилетия</string>
     <string name="discover_wrapped_decade_label">%1$d-е</string>
     <string name="discover_wrapped_artists">Исполнители</string>

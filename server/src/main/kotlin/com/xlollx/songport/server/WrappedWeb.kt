@@ -45,6 +45,9 @@ import javax.imageio.ImageIO
 internal object ServerWrapped {
     /** Hopback: the feature's name, a brand (never translated). Its page, its task, its card. */
     const val NAME = "Hopback"
+
+    /** "Make a new one" on top of a Hopback shown, as the app pins it: the card runs long, the form is on the Hopback page. */
+    const val AGAIN = """<p><a class="button" href="/tools/hopback">Make a new one</a></p>"""
     const val TITLE = NAME
     const val NO_SOURCE = "Connect a listening service first (Last.fm, ListenBrainz, your Navidrome, Jellyfin, Emby, Plex or Lyrion server, Spotify, Deezer, TIDAL or YouTube Music), or any music service, in Services: your Hopback is made from what you played there, or from that service's playlists and liked songs."
 
@@ -228,12 +231,15 @@ internal object ServerWrapped {
 
     // ------------------------------------------------------------------ the card
 
-    /** Hopback's name and subtitle ("Hopback · Year Rewind"): the subtitle is the app's one string (hopback_subtitle). */
-    fun feature(env: ServerEnv): String = "$NAME · " + env.text("hopback_subtitle")
+    /** Hopback's subtitle ("Year Rewind"), the app's one string (hopback_subtitle): the card's top line, after the wordmark. */
+    fun subtitle(env: ServerEnv): String = env.text("hopback_subtitle")
 
-    /** The card as a PNG, drawn with Java's 2D drawing; null where it cannot be drawn (a system without fonts). */
-    fun png(w: Wrapped.Saved, feature: String? = null): ByteArray? = try {
-        draw(w, feature)
+    /**
+     * The card as a PNG, drawn with Java's 2D drawing, Hopback's wordmark and [subtitle] on top ("[hopback] · Year
+     * Rewind"); null where it cannot be drawn (a system without fonts).
+     */
+    fun png(w: Wrapped.Saved, subtitle: String? = null): ByteArray? = try {
+        draw(w, subtitle)
     } catch (e: Throwable) {
         if (e is VirtualMachineError) throw e
         null
@@ -245,7 +251,7 @@ internal object ServerWrapped {
 
     private fun color(c: Int, alpha: Int = 255) = Color((c shr 16) and 0xFF, (c shr 8) and 0xFF, c and 0xFF, alpha)
 
-    private fun draw(w: Wrapped.Saved, feature: String?): ByteArray {
+    private fun draw(w: Wrapped.Saved, subtitle: String?): ByteArray {
         val tones = PosterPalette.tones(IntArray(0), w.topArtist ?: w.id, PosterPalette.Layout.CLASSIC)
         val img = BufferedImage(W, H, BufferedImage.TYPE_INT_RGB)
         val g = img.createGraphics()
@@ -259,7 +265,19 @@ internal object ServerWrapped {
             val accent = color(tones.accent)
             val width = W - 2 * M
             var y = M + 40f
-            if (feature != null) y = text(g, feature, M, y - 24f, width, Font(Font.SANS_SERIF, Font.PLAIN, 28), soft) + 14f
+            if (subtitle != null) {
+                // Hopback's wordmark, 40 px tall (its baseline at 0.8 of it), then " · Year Rewind" on that baseline.
+                val markH = 40f
+                val top = y - 30f
+                val at = java.awt.geom.AffineTransform(markH / HopbackMark.HEIGHT, 0f, 0f, markH / HopbackMark.HEIGHT, M, top)
+                g.color = ink
+                g.fill(at.createTransformedShape(HopbackMark.path()))
+                val font = Font(Font.SANS_SERIF, Font.PLAIN, 28)
+                g.font = font; g.color = soft
+                val baseline = top + markH * (171.56f / HopbackMark.HEIGHT)
+                g.drawString(" · $subtitle", M + markH * HopbackMark.WIDTH / HopbackMark.HEIGHT + 4f, baseline)
+                y = top + markH + 14f
+            }
             y = text(g, eyebrow(w).uppercase(), M, y, width, Font(Font.SANS_SERIF, Font.BOLD, 36), accent) + 30f
             val headFont = Font(Font.SANS_SERIF, Font.BOLD, 92)
             g.font = headFont
@@ -271,7 +289,7 @@ internal object ServerWrapped {
             g.color = color(tones.ink, 60); g.stroke = BasicStroke(2f); g.drawLine(M.toInt(), y.toInt(), (W - M).toInt(), y.toInt())
             y += 56f
             if (w.topArtists.isNotEmpty()) {
-                y = text(g, "TOP ARTISTS", M, y, width, Font(Font.SANS_SERIF, Font.BOLD, 30), accent) + 16f
+                y = text(g, artistsTitle(w).uppercase(), M, y, width, Font(Font.SANS_SERIF, Font.BOLD, 30), accent) + 16f
                 w.topArtists.take(5).forEachIndexed { i, a ->
                     y = row(g, "${i + 1}", a.name, artistCount(w, a), M, y, width, 44, ink, soft) + 10f
                 }
@@ -306,6 +324,12 @@ internal object ServerWrapped {
     }
 
     private fun plays(n: Int) = if (n == 1) "1 play" else "$n plays"
+
+    /**
+     * The top artists' title, as the app's card says it: by plays ("Top artists"), or, where no plays
+     * were told (a service's playlists and liked songs), by how many of their songs are there.
+     */
+    internal fun artistsTitle(w: Wrapped.Saved): String = if (w.artistsBySongs) "Most present artists" else "Top artists"
 
     /**
      * An artist's number, as the app's card says it: its plays where the service counted them; in a
@@ -355,7 +379,7 @@ internal object ServerWrapped {
                 append("</div>")
             }
             if (w.topArtists.isNotEmpty()) {
-                append("""<div style="color:$accent;font-weight:700;margin-top:1em">TOP ARTISTS</div><ol style="margin:.4em 0 0;padding-left:1.4em">""")
+                append("""<div style="color:$accent;font-weight:700;margin-top:1em">${h(artistsTitle(w).uppercase())}</div><ol style="margin:.4em 0 0;padding-left:1.4em">""")
                 w.topArtists.forEach { a -> append("<li><b>${h(a.name)}</b>${artistCount(w, a)?.let { """ <span style="opacity:.7">$it</span>""" } ?: ""}</li>") }
                 append("</ol>")
             }
@@ -383,10 +407,10 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
     rest.firstOrNull()?.let { id ->
         val w = ServerWrapped.find(env, id) ?: return send(r.ex, 404, page(title, """<div class="card">No such Hopback. <a href="/tools/hopback">Hopback</a></div>"""))
         if (rest.getOrNull(1) == "card.png") {
-            val png = ServerWrapped.png(w, ServerWrapped.feature(env)) ?: return send(r.ex, 503, page(title, """<div class="card err">The card cannot be drawn on this system (no fonts): the page shows it instead.</div>"""))
+            val png = ServerWrapped.png(w, ServerWrapped.subtitle(env)) ?: return send(r.ex, 503, page(title, """<div class="card err">The card cannot be drawn on this system (no fonts): the page shows it instead.</div>"""))
             return sendBytes(r.ex, 200, png, "image/png")
         }
-        return send(r.ex, 200, page(title, sub + notice(r) + ServerWrapped.html(w, "/tools/hopback/${q(w.id)}/card.png") + """<p><a href="/tools/hopback">Back</a></p>"""))
+        return send(r.ex, 200, page(title, sub + ServerWrapped.AGAIN + notice(r) + ServerWrapped.html(w, "/tools/hopback/${q(w.id)}/card.png") + """<p><a href="/tools/hopback">Back</a></p>""", heading = HopbackMark.svg()))
     }
     if (r.method == "POST") {
         val period = runCatching { ServerWrapped.period(r.form["period"]) }.getOrNull()
@@ -394,7 +418,8 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
         if (Tasks.all(env.owner).any { it.title == ServerWrapped.TITLE && !it.done }) return redirect(r.ex, "/tools/hopback?err=${q("A Hopback is already being made.")}")
         val task = Tasks.start(ServerWrapped.TITLE, "/tools/hopback", { env.log("hopback", it) }, env.owner, env.marks) { t ->
             val w = try { ServerWrapped.make(env, source, period) { t.progress = it } } catch (e: ServerWrapped.Refused) { throw IllegalStateException(e.message) }
-            ServerWrapped.html(w, "/tools/hopback/${q(w.id)}/card.png")
+            // Above the card just made too.
+            ServerWrapped.AGAIN + ServerWrapped.html(w, "/tools/hopback/${q(w.id)}/card.png")
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
@@ -429,7 +454,7 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
         }
         body.append("</ul></div>")
     }
-    send(r.ex, 200, page(title, body.toString()))
+    send(r.ex, 200, page(title, body.toString(), heading = HopbackMark.svg()))
 }
 
 // ------------------------------------------------------------------ the API
@@ -464,7 +489,7 @@ internal fun Web.apiWrapped(method: String, rest: List<String>, body: () -> Json
         }
         rest.size == 3 && rest[2] == "card" && method == "GET" -> {
             val w = ServerWrapped.find(env, rest[1]) ?: return true.also { error(404, "No Hopback with that id: see GET /api/v1/hopback.") }
-            val png = ServerWrapped.png(w, ServerWrapped.feature(env)) ?: return true.also { error(503, "The card cannot be drawn on this system (no fonts): GET /api/v1/hopback/${w.id} has its figures.") }
+            val png = ServerWrapped.png(w, ServerWrapped.subtitle(env)) ?: return true.also { error(503, "The card cannot be drawn on this system (no fonts): GET /api/v1/hopback/${w.id} has its figures.") }
             bytes(png, "image/png")
         }
         else -> return false

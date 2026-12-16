@@ -1948,6 +1948,7 @@
     <string name="discover_wrapped_found">Znalezione utwory: %1$d</string>
     <string name="discover_wrapped_made_on">Utworzono %1$s</string>
     <string name="discover_wrapped_top_artists">Najczęściej słuchani wykonawcy</string>
+    <string name="discover_wrapped_top_artists_library">Najliczniej reprezentowani wykonawcy</string>
     <string name="discover_wrapped_decades">Dekady</string>
     <string name="discover_wrapped_decade_label">lata %1$d.</string>
     <string name="discover_wrapped_artists">Wykonawcy</string>

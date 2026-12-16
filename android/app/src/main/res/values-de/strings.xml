@@ -1874,6 +1874,7 @@
     <string name="discover_wrapped_found">Bisher gefundene Songs: %1$d</string>
     <string name="discover_wrapped_made_on">Erstellt am %1$s</string>
     <string name="discover_wrapped_top_artists">Top-Künstler</string>
+    <string name="discover_wrapped_top_artists_library">Am stärksten vertretene Künstler</string>
     <string name="discover_wrapped_decades">Jahrzehnte</string>
     <string name="discover_wrapped_decade_label">%1$der</string>
     <string name="discover_wrapped_artists">Künstler</string>

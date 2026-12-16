@@ -1872,6 +1872,7 @@
     <string name="discover_wrapped_found">Şimdiye kadar bulunan şarkı: %1$d</string>
     <string name="discover_wrapped_made_on">%1$s tarihinde oluşturuldu</string>
     <string name="discover_wrapped_top_artists">En çok dinlenen sanatçılar</string>
+    <string name="discover_wrapped_top_artists_library">En çok yer alan sanatçılar</string>
     <string name="discover_wrapped_decades">On yıllar</string>
     <string name="discover_wrapped_decade_label">%1$d yılları</string>
     <string name="discover_wrapped_artists">Sanatçılar</string>

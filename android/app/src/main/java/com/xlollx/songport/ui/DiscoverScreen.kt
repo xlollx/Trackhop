@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -61,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.outlined.Album
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.ConfirmationNumber
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.NewReleases
@@ -206,6 +208,9 @@ fun DiscoverScreen(
 ) {
     val ctx = LocalContext.current
     var open by rememberSaveable { mutableStateOf<DiscoverCard?>(null) }
+    // Hopback's "Make a new one", pinned in the bar: each tap asks the page for a new one.
+    var wrappedNew by remember { mutableStateOf(0) }
+    val wrappedMade = Store.get(ctx).state.collectAsState().value.wrapped.isNotEmpty()
     LaunchedEffect(openWrapped) { if (openWrapped) { open = DiscoverCard.WRAPPED; onWrappedOpened() } }
     LaunchedEffect(openFollowed) { if (openFollowed) { open = DiscoverCard.FOLLOWED; onFollowedOpened() } }
     // A setlist made on setlist.fm's own site in the app: shown on the Setlists page.
@@ -238,8 +243,9 @@ fun DiscoverScreen(
             topBar = {
                 ThemedTopAppBar(
                     title = {
-                        if (current == DiscoverCard.WRAPPED) Column {
-                            Text(stringResource(current.titleRes))
+                        if (current == DiscoverCard.WRAPPED) Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
+                            // Hopback's name as its wordmark, the subtitle under it in words.
+                            HopbackWordmark(height = 26.dp, color = androidx.compose.material3.LocalContentColor.current)
                             Text(stringResource(R.string.hopback_subtitle), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         } else Text(stringResource(current.titleRes))
                     },
@@ -247,6 +253,18 @@ fun DiscoverScreen(
                     actions = {
                         if (current == DiscoverCard.FOLLOWED) IconButton(onClick = { followedSettings = true }) {
                             Icon(Icons.Filled.Settings, stringResource(R.string.alerts_settings))
+                        }
+                        // Once there is a Hopback, a new one is made from the bar: always in reach, above
+                        // the story, which runs long (the source chosen below is the one read).
+                        if (current == DiscoverCard.WRAPPED && wrappedMade) androidx.compose.material3.FilledTonalButton(
+                            onClick = { wrappedNew++ }, enabled = !WrappedRun.busy,
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp),
+                            modifier = Modifier.padding(end = 8.dp).heightIn(min = 40.dp),
+                        ) {
+                            if (WrappedRun.busy) androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                            else Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.discover_wrapped_new), maxLines = 1)
                         }
                     },
                     windowInsets = WindowInsets(0, 0, 0, 0),
@@ -262,7 +280,7 @@ fun DiscoverScreen(
                 val wide = current in setOf(DiscoverCard.RELEASES, DiscoverCard.CONCERTS, DiscoverCard.SETLISTS, DiscoverCard.RECORDS, DiscoverCard.FOLLOWED)
                 DiscoverToolScaffold(current.identity, stringResource(current.descRes), maxWidth = if (wide) WindowLayout.WIDE_CONTENT else 840.dp) {
                     when (current) {
-                        DiscoverCard.WRAPPED -> WrappedPage(local, onGoToAccounts)
+                        DiscoverCard.WRAPPED -> WrappedPage(local, onGoToAccounts, newRequests = wrappedNew)
                         DiscoverCard.RELEASES -> ReleasesPage(local, onNewSync)
                         DiscoverCard.LINK -> UniversalLinkPage(local)
                         DiscoverCard.COMPAT -> CompatibilityCard(local, compareLinks) { name, tracks ->
@@ -395,7 +413,8 @@ private fun WrappedHero(onOpen: () -> Unit) {
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(stringResource(R.string.discover_wrapped_title), color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+        // Hopback's name as its wordmark (read "Hopback"), in white on the card's colours.
+        HopbackWordmark(height = 30.dp, color = Color.White, modifier = Modifier.semantics { heading() })
         // Hopback's subtitle ("Year Rewind"): one string, said here, in the page's header and on the card.
         Text(stringResource(R.string.hopback_subtitle), color = Color.White, style = MaterialTheme.typography.titleSmall)
         Text(stringResource(R.string.discover_wrapped_desc), color = Color.White.copy(alpha = 0.92f), style = MaterialTheme.typography.bodyMedium)

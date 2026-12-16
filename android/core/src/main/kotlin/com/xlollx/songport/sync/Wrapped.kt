@@ -113,6 +113,15 @@ object Wrapped {
     ) {
         val topArtist: String? get() = topArtists.firstOrNull()?.name
         val listening: Boolean get() = period.isNotEmpty()
+
+        /**
+         * The top artists are those with most songs in the playlists and liked songs read (a Hopback
+         * of the playlists, or of a service that tells no plays), each with how many: "Most present
+         * artists", not "Top artists". False where any artist comes with plays (listening, or TIDAL's
+         * artists put in) or without a count.
+         */
+        val artistsBySongs: Boolean
+            get() = !listening && topArtists.isNotEmpty() && topArtists.all { it.plays == 0 && it.tracks > 0 }
     }
 
     /** The year one "is born in" and the age it gives in [currentYear]. */
