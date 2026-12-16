@@ -351,7 +351,8 @@ fun MakePlaylistCard(provider: MusicProvider, snackbar: SnackbarHostState) {
                         }
                         HorizontalDivider(Modifier.padding(vertical = 4.dp))
                         // The songs no part took: said in so many words, with how many they are.
-                        if (restCount == 0) Text(stringResource(R.string.tools_make_rest_none), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        // (With the rest left out, the choice stays in view, so it can always be taken back.)
+                        if (restCount == 0 && restAsPart) Text(stringResource(R.string.tools_make_rest_none), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         else {
                             Text(stringResource(R.string.tools_make_rest_title, restCount), style = MaterialTheme.typography.titleSmall)
                             RadioRow(stringResource(R.string.tools_make_rest_keep), restAsPart) { restAsPart = true }
