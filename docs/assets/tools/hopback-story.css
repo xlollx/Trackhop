@@ -91,6 +91,8 @@
 .hb .hb-cv { position: relative; display: block; overflow: hidden; background: radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--cc) 70%, transparent) 0 34%, transparent 35%), linear-gradient(150deg, var(--ca), var(--cb)); }
 /* The sleeve's tiles without a picture: patterns, not letters. */
 .hb .hb-pat .hb-ini { display: none; }
+/* On a record's label the spindle hole sits where initials would: the name's colours alone (its name is beside it). */
+.hb .hb-disc .hb-ini { display: none; }
 .hb .hb-sleeve .hb-pat:nth-child(3n+1) { background: repeating-linear-gradient(180deg, transparent 0 7px, rgba(0,0,0,.22) 7px 9px), radial-gradient(circle at 50% 58%, var(--cc) 0 22%, transparent 23%), linear-gradient(180deg, var(--ca), var(--cb)); }
 .hb .hb-sleeve .hb-pat:nth-child(3n+2) { background: radial-gradient(circle, var(--cc) 0 16%, transparent 17%) 0 0 / 33.4% 33.4%, var(--cb); }
 .hb .hb-sleeve .hb-pat:nth-child(3n) { background: radial-gradient(circle at 72% 26%, #FFF3D6 0 9%, transparent 9.6%), linear-gradient(135deg, var(--ca) 0 56%, var(--cb) 56%); }
