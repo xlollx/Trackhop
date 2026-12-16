@@ -97,6 +97,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                 if (p.isWait) SyncState.stopCheck(env, job.id) else SyncState.checkpoint(env, job.id)
             }
             ended = report
+            // Its numbers in the run history (Tools › Statistics): never failing the run.
+            runCatching { RunHistory.of(env).record(report) }.onFailure { env.log("history", "${job.name}: run not kept in ${RunHistory.FILE}: ${it.message}") }
             env.log(
                 "sync",
                 "end ${job.name}: +${report.added} -${report.removed} nf=${report.unmatched.size} src=${report.sourceCount} dst=${report.targetCount}" +
