@@ -107,4 +107,39 @@ class PlaylistOpsTest {
         assertTrue(runCatching { PlaylistOps.splitInto(list, listOf(PlaylistOps.Part("One"))) }.isFailure)
         assertTrue(runCatching { PlaylistOps.splitInto(list, (1..5).map { PlaylistOps.Part("P$it") }, restName = "Rest") }.isFailure)
     }
+
+    @Test fun rankedPutsTheBiggestFirstAndKeepsTiesInOrder() {
+        val list = listOf(
+            t("1", "a", "Abba", "Gold"), t("2", "b", "Queen", "Jazz"), t("3", "c", "Toto", "IV"),
+            t("4", "d", "queen ", "Jazz"), t("5", "e", "Toto", "IV"), t("6", "f", "Queen", "Opera"), t("7", "g", "", ""),
+        )
+        assertEquals(listOf("Queen" to 3, "Toto" to 2, "Abba" to 1), PlaylistOps.ranked(list, PlaylistOps.GroupKey.ARTIST))
+        assertEquals(listOf("Jazz" to 2, "IV" to 2, "Gold" to 1, "Opera" to 1), PlaylistOps.ranked(list, PlaylistOps.GroupKey.ALBUM))
+        assertEquals(emptyList<Pair<String, Int>>(), PlaylistOps.ranked(emptyList(), PlaylistOps.GroupKey.ARTIST))
+    }
+
+    @Test fun defaultPicksAndTheCapCountTheRest() {
+        val ranked = listOf("A" to 9, "B" to 5, "C" to 4, "D" to 1)
+        assertEquals(listOf("A", "B", "C"), PlaylistOps.defaultPicks(ranked, restAsPart = true))
+        assertEquals(listOf("A", "B"), PlaylistOps.defaultPicks(ranked.take(2), restAsPart = false))
+        assertEquals(listOf("A", "B", "C", "D"), PlaylistOps.defaultPicks(ranked, restAsPart = true, wanted = 9))
+        assertEquals(4, PlaylistOps.maxPicks(restAsPart = true))
+        assertEquals(5, PlaylistOps.maxPicks(restAsPart = false))
+        assertTrue(PlaylistOps.canSplit(1, restAsPart = true))
+        assertTrue(!PlaylistOps.canSplit(1, restAsPart = false))
+        assertTrue(!PlaylistOps.canSplit(0, restAsPart = true))
+        assertTrue(PlaylistOps.canSplit(5, restAsPart = false))
+        assertTrue(!PlaylistOps.canSplit(5, restAsPart = true))
+    }
+
+    @Test fun placeOfCountsEveryPartEvenAnEmptyOne() {
+        val list = listOf(t("1", "a", "Queen", "Jazz"), t("2", "b", "Abba", "Gold"), t("3", "c", "Queen", "Opera"), t("4", "d", "Toto", "IV"))
+        val parts = listOf(
+            PlaylistOps.Part("Q", artists = setOf("queen")), PlaylistOps.Part("Nobody", artists = setOf("Nobody")),
+            PlaylistOps.Part("Picked", songs = setOf(0)), PlaylistOps.Part("Gold", albums = setOf(" GOLD")),
+        )
+        // Song 0 is picked by itself, so it goes to "Picked" even though Queen came first.
+        assertEquals(listOf(2, 3, 0, -1), PlaylistOps.placeOf(list, parts).toList())
+        assertEquals(listOf(-1, -1, -1, -1), PlaylistOps.placeOf(list, emptyList()).toList())
+    }
 }

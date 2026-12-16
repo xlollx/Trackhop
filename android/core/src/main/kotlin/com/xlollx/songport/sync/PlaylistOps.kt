@@ -65,6 +65,28 @@ object PlaylistOps {
         return seen.values.toList()
     }
 
+    /**
+     * [valuesOf], the most songs first (equal counts keep their order of first appearance): the
+     * artists or albums a split offers to tick, the biggest on top.
+     */
+    fun ranked(tracks: List<Track>, by: GroupKey): List<Pair<String, Int>> = valuesOf(tracks, by).sortedByDescending { it.second }
+
+    /** The most playlists one split by artist, album or songs makes, the rest's included. */
+    const val MAX_PARTS = 5
+
+    /** How many parts can be picked: [MAX_PARTS], less one when the songs in no part become one more playlist. */
+    fun maxPicks(restAsPart: Boolean): Int = MAX_PARTS - if (restAsPart) 1 else 0
+
+    /** Whether [picked] parts, plus the rest when [restAsPart], is a split [splitInto] takes (2 to [MAX_PARTS] in all). */
+    fun canSplit(picked: Int, restAsPart: Boolean): Boolean = picked >= 1 && picked + (if (restAsPart) 1 else 0) in 2..MAX_PARTS
+
+    /**
+     * The ones ticked before the user touches anything: the biggest [ranked] values, three at most
+     * (fewer when the cap of [maxPicks] is lower), so the first result is already a sensible split.
+     */
+    fun defaultPicks(ranked: List<Pair<String, Int>>, restAsPart: Boolean, wanted: Int = 3): List<String> =
+        ranked.take(minOf(wanted, maxPicks(restAsPart))).map { it.first }
+
     /** One part of [splitInto]: its name and what goes in it (artists and albums by name, songs by position in the list). */
     data class Part(val name: String, val artists: Set<String> = emptySet(), val albums: Set<String> = emptySet(), val songs: Set<Int> = emptySet())
 
@@ -80,22 +102,32 @@ object PlaylistOps {
      */
     fun splitInto(tracks: List<Track>, parts: List<Part>, restName: String? = null): Split {
         val total = parts.size + if (restName != null) 1 else 0
-        require(total in 2..5) { "Between 2 and 5 parts." }
+        require(total in 2..MAX_PARTS) { "Between 2 and $MAX_PARTS parts." }
+        val out = parts.map { ArrayList<Track>() }
+        val rest = ArrayList<Track>()
+        placeOf(tracks, parts).forEachIndexed { i, at -> if (at >= 0) out[at] += tracks[i] else rest += tracks[i] }
+        val made = parts.mapIndexed { i, p -> p.name to out[i].toList() } + listOfNotNull(restName?.let { it to rest.toList() })
+        return Split(made.filter { it.second.isNotEmpty() }, rest)
+    }
+
+    /**
+     * Where each song of [tracks] goes among [parts]: the part's index, or -1 for none. The rule of
+     * [splitInto] (own pick, then album, then artist), with no limit on how many parts: the live
+     * counts of a split being chosen, empty parts included.
+     */
+    fun placeOf(tracks: List<Track>, parts: List<Part>): IntArray {
         fun norm(s: Set<String>) = s.map { it.trim().lowercase(Locale.ROOT) }.filter { it.isNotEmpty() }.toSet()
         val artists = parts.map { norm(it.artists) }
         val albums = parts.map { norm(it.albums) }
-        val out = parts.map { ArrayList<Track>() }
-        val rest = ArrayList<Track>()
-        tracks.forEachIndexed { i, t ->
+        return IntArray(tracks.size) { i ->
+            val t = tracks[i]
             val album = keyOf(t, GroupKey.ALBUM)
             val artist = keyOf(t, GroupKey.ARTIST)
-            val at = parts.indices.firstOrNull { i in parts[it].songs }
+            parts.indices.firstOrNull { i in parts[it].songs }
                 ?: parts.indices.firstOrNull { album.isNotEmpty() && album in albums[it] }
                 ?: parts.indices.firstOrNull { artist.isNotEmpty() && artist in artists[it] }
-            if (at != null) out[at] += t else rest += t
+                ?: -1
         }
-        val made = parts.mapIndexed { i, p -> p.name to out[i].toList() } + listOfNotNull(restName?.let { it to rest.toList() })
-        return Split(made.filter { it.second.isNotEmpty() }, rest)
     }
 
     /**
