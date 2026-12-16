@@ -3123,6 +3123,7 @@
     <string name="myrecords_added_want">%1$s 已在你的心愿单中</string>
     <string name="myrecords_added_collection">%1$s 已在你的收藏中</string>
     <string name="myrecords_bought_done">%1$s 已移到你的收藏</string>
+    <string name="myrecords_bought_pending">%1$s 已移到你的收藏；Discogs 允许后我会把它从心愿单中移除</string>
     <string name="myrecords_write_failed">Discogs 拒绝了 %1$s（错误 %2$d）。请刷新列表后重试。</string>
     <plurals name="myrecords_remove_n">
         <item quantity="other">移除 %d 张</item>

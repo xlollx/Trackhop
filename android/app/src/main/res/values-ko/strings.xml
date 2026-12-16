@@ -3122,6 +3122,7 @@
     <string name="myrecords_added_want">%1$s을(를) 원트리스트에 추가했습니다</string>
     <string name="myrecords_added_collection">%1$s을(를) 컬렉션에 추가했습니다</string>
     <string name="myrecords_bought_done">%1$s을(를) 컬렉션으로 옮겼습니다</string>
+    <string name="myrecords_bought_pending">%1$s을(를) 컬렉션으로 옮겼습니다. Discogs가 허용하는 대로 원트리스트에서 뺄게요</string>
     <string name="myrecords_write_failed">Discogs가 %1$s을(를) 거부했습니다(오류 %2$d). 목록을 새로고침하고 다시 시도하세요.</string>
     <plurals name="myrecords_remove_n">
         <item quantity="other">%d장 삭제</item>

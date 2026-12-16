@@ -3209,6 +3209,7 @@
     <string name="myrecords_added_want">%1$s está na sua wantlist</string>
     <string name="myrecords_added_collection">%1$s está na sua coleção</string>
     <string name="myrecords_bought_done">%1$s movido para a sua coleção</string>
+    <string name="myrecords_bought_pending">%1$s movido para a sua coleção; vou tirá-lo da wantlist assim que o Discogs permitir</string>
     <string name="myrecords_write_failed">O Discogs recusou %1$s (erro %2$d). Atualize a lista e tente de novo.</string>
     <plurals name="myrecords_remove_n">
         <item quantity="one">Remover %d disco</item>
