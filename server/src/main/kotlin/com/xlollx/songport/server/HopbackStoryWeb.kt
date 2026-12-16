@@ -116,7 +116,10 @@ internal object HopbackStory {
         val service = w.services.firstOrNull()
         val norm = { s: String -> Matcher.normalizeArtist(s) }
         return buildJsonObject {
+            put("id", w.id)
             put("year", w.year)
+            // "Drop the needle"'s picks in the deck's order (HopbackDeck.needlePicks), as indexes of the top artists.
+            put("needle", JsonArray(HopbackDeck.needlePicks(w).map { p -> JsonPrimitive(w.topArtists.indexOfFirst { it === p }) }))
             put("listening", w.listening)
             put("what", what(w))
             put("from", if (w.listening) "From your listening on ${service?.name ?: "your services"}" else "From your library on ${service?.name ?: "your services"}")

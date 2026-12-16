@@ -62,7 +62,7 @@ export function seed(name) {
   for (const ch of name.trim().toLowerCase()) for (let i = 0; i < ch.length; i++) { h ^= BigInt(ch.charCodeAt(i)); h = (h * 0x100000001b3n) & M64; }
   return h;
 }
-function javaRandom(s) {
+export function javaRandom(s) {
   let state = (s ^ 0x5deece66dn) & M48;
   const next = (bits) => { state = (state * 0x5deece66dn + 0xbn) & M48; return Number(state >> BigInt(48 - bits)); };
   return {
@@ -74,6 +74,25 @@ function javaRandom(s) {
     },
   };
 }
+/** Java's String.hashCode, as a signed 32-bit number. */
+export function javaHash(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (Math.imul(h, 31) + str.charCodeAt(i)) | 0;
+  return h;
+}
+
+/**
+ * HopbackDeck.needlePicks: the first three top artists (their indexes), shuffled by java.util.Random seeded with the
+ * Hopback's id (Collections.shuffle), the No. 1 moved to the end when it comes first.
+ */
+export function needleOrder(id, count) {
+  const top = [...Array(Math.min(3, count)).keys()];
+  if (top.length < 2) return top;
+  const r = javaRandom(BigInt(javaHash(String(id))));
+  for (let i = top.length; i > 1; i--) { const j = r.nextInt(i); [top[i - 1], top[j]] = [top[j], top[i - 1]]; }
+  return top[0] === 0 ? [...top.slice(1), 0] : top;
+}
+
 /** CoverArt.namePalette: five colours from a name alone (when there is no cover to read). */
 export function namePalette(name) {
   const rnd = javaRandom(seed(name));
@@ -169,12 +188,15 @@ export const EN = {
   speed_t: 'Record speed',
   speed_age: 'Musical age {age}',
   speed_born: 'You listen like someone born in {year}.',
+  speed_decade: '{p} of your songs come from it.',
+  speed_no_age: 'Your services did not say when your songs came out, so no musical age this time.',
   speed_rule: '<b>78</b> up to 25 · <b>45</b> from 26 to 40 · <b>33⅓</b> from 41: the older your ears, the slower and longer the play.',
   side_a: 'Side A',
   side_a_sub: 'The ones you kept spinning.',
   side_b: 'Side B',
   side_b_sub: 'New to you this time.',
   side_b_lib: 'The newest and the oldest.',
+  side_b_played: 'The deepest cut you played.',
   discovery: 'discovery',
   newest: 'latest added',
   oldest: 'oldest · {year}',
@@ -227,13 +249,14 @@ export function plan(m) {
   const out = ['rewind'];
   if (a.length >= 3) out.push('needle');
   if (a.length) out.push('heavy');
-  if (m.listening && (m.topSongs || []).length) out.push('songs');
-  else if (!m.listening && a.length && a.some((x) => x.unit === 'songs')) out.push('present');
-  else if (a.length >= 2) out.push('artists');
+  // As HopbackDeck.cards: the songs played most; else the artists (most present in a library), when more than the No. 1.
+  if ((m.topSongs || []).length) out.push('songs');
+  else if (a.length >= 2) out.push(m.listening ? 'artists' : 'present');
   if (counters(m).length) out.push('counter');
   if ((m.decades || []).length) out.push('grooves');
-  if (rpm(m.age)) out.push('speed');
-  if (a.length >= 2) out.push('sides');
+  // No musical age: the speed card tells the top decade instead.
+  if (rpm(m.age) || (m.decades || []).length) out.push('speed');
+  if (a.length) out.push('sides');
   out.push('label');
   return out;
 }
@@ -379,10 +402,10 @@ export function cards(m, S = EN, num = (n) => n.toLocaleString('en'), colours = 
         break;
       }
       case 'needle': {
-        // Three of the top artists, in an order of their own (the same each time for the same Hopback).
+        // Three of the top artists in HopbackDeck.needlePicks' order: the server's (m.needle), else the same from the id.
         const three = a.slice(0, 3).map((x, k) => ({ x, k }));
-        const order = [[1, 0, 2], [2, 1, 0], [0, 2, 1]][Number(seed(three.map((t) => t.x.name).join('|')) % 3n)];
-        const picks = order.map((k) => three[k]);
+        const given = Array.isArray(m.needle) && m.needle.length === three.length && [...m.needle].sort().every((k, j) => k === j) ? m.needle : null;
+        const picks = (given || needleOrder(m.id || three.map((t) => t.x.name).join('|'), three.length)).map((k) => three[k]);
         title = S.needle_t;
         const right = (x) => x.count > 0 ? say(S.needle_right, { name: x.name, count: countText(S, num, x) }) : say(S.needle_right_rank, { name: x.name });
         const wrong = (x) => x.count > 0 ? say(S.needle_wrong, { name: x.name, count: countText(S, num, x) }) : say(S.needle_wrong_rank, { name: x.name });
@@ -457,19 +480,29 @@ export function cards(m, S = EN, num = (n) => n.toLocaleString('en'), colours = 
         const r = rpm(m.age);
         style = paint((a[3] || a[0] || {}).name || 'speed', colours);
         title = S.speed_t;
+        const top = (m.decades || [])[0];
         body = eyebrow(m, S.speed_eb) + '<h2 class="hb-t">' + esc(S.speed_t) + '</h2>' +
           '<div class="hb-speeds" aria-hidden="true">' + ['33⅓', '45', '78'].map((s) => '<span' + (s === r ? ' class="hb-on"><i></i>' : '>') + s + '</span>').join('') + '</div>' +
-          '<p class="hb-rpm"><b class="hb-num">' + r + '</b><span>rpm</span></p>' +
-          '<p class="hb-age">' + esc(say(S.speed_age, { age: m.age }, num)) + '</p>' +
-          (m.bornIn ? '<p class="hb-sub">' + esc(say(S.speed_born, { year: String(m.bornIn) })) + '</p>' : '') +
-          '<p class="hb-rule">' + rich(S.speed_rule, {}, num) + '</p>' + foot(i, n);
+          (r
+            ? '<p class="hb-rpm"><b class="hb-num">' + r + '</b><span>rpm</span></p>' +
+              '<p class="hb-age">' + esc(say(S.speed_age, { age: m.age }, num)) + '</p>' +
+              (m.bornIn ? '<p class="hb-sub">' + esc(say(S.speed_born, { year: String(m.bornIn) })) + '</p>' : '') +
+              '<p class="hb-rule">' + rich(S.speed_rule, {}, num) + '</p>'
+            // No musical age (HopbackDeck.speedTellsDecade): the decade most of the songs are from.
+            : '<p class="hb-rpm"><b class="hb-num hb-dec">' + esc(say(S.decade, { d: String(top.decade) })) + '</b></p>' +
+              '<p class="hb-age">' + esc(say(S.speed_decade, { p: top.percent + '%' })) + '</p>' +
+              '<p class="hb-rule">' + esc(S.speed_no_age) + '</p>') + foot(i, n);
         after = strobe();
         break;
       }
       case 'sides': {
-        const bRows = m.listening || m.discoveries?.length
-          ? (m.discoveries || []).slice(0, 3).map((d) => ({ name: d, v: S.discovery }))
-          : [m.newest && { name: m.newest.title + (m.newest.artist ? ' · ' + m.newest.artist : ''), v: S.newest }, m.oldest && { name: m.oldest.title + (m.oldest.artist ? ' · ' + m.oldest.artist : ''), v: say(S.oldest, { year: String(m.oldest.year || '') }) }].filter(Boolean);
+        // Side B as HopbackDeck.sideB: a listening Hopback's discoveries; else the songs at the ends (the oldest played; a library's latest addition too).
+        const found = m.listening ? (m.discoveries || []).slice(0, 3) : [];
+        const song = (x) => x.title + (x.artist ? ' · ' + x.artist : '');
+        const same = m.newest && m.oldest && m.newest.title === m.oldest.title && m.newest.artist === m.oldest.artist;
+        const bRows = found.length
+          ? found.map((d) => ({ name: d, v: S.discovery }))
+          : [!m.listening && m.newest && !same && { name: song(m.newest), v: S.newest }, m.oldest && { name: song(m.oldest), v: say(S.oldest, { year: String(m.oldest.year || '') }) }].filter(Boolean);
         const aTones = tones(colours[one.name], one.name), bName = (bRows[0] && bRows[0].name) || (a[1] || one).name, bTones = tones(colours[bName], bName + ' b');
         style = '--g1:' + aTones.ground + ';--g2:' + aTones.groundEnd + ';--ac:' + aTones.accent + ';--b1:' + bTones.ground + ';--b2:' + bTones.groundEnd;
         title = S.side_a + (bRows.length ? ' / ' + S.side_b : '');
@@ -478,7 +511,7 @@ export function cards(m, S = EN, num = (n) => n.toLocaleString('en'), colours = 
           '<ol class="hb-tl">' + a.slice(0, 5).map((x, k) => '<li class="hb-rv" style="--i:' + k + '"><span class="hb-k">A' + (k + 1) + '</span><span class="hb-nm">' + esc(x.name) + '</span><span class="hb-v">' + esc(countText(S, num, x)) + '</span></li>').join('') + '</ol></div>' +
           (bRows.length ? '' : foot(i, n)) + '</div>' +
           (bRows.length ? '<div class="hb-seam" aria-hidden="true"></div><span class="hb-flip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#F5F2EC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg></span>' +
-            '<div class="hb-b"><div class="hb-side"><h2 class="hb-h3"><span class="hb-badge hb-b2">B</span>' + esc(S.side_b) + '</h2><p class="hb-sub">' + esc(m.listening || m.discoveries?.length ? S.side_b_sub : S.side_b_lib) + '</p>' +
+            '<div class="hb-b"><div class="hb-side"><h2 class="hb-h3"><span class="hb-badge hb-b2">B</span>' + esc(S.side_b) + '</h2><p class="hb-sub">' + esc(found.length ? S.side_b_sub : m.listening ? S.side_b_played : S.side_b_lib) + '</p>' +
             '<ol class="hb-tl">' + bRows.map((r, k) => '<li><span class="hb-k">B' + (k + 1) + '</span><span class="hb-nm">' + esc(r.name) + '</span><span class="hb-v">' + esc(r.v) + '</span></li>').join('') + '</ol></div>' + foot(i, n) + '</div>' : '');
         break;
       }
@@ -515,6 +548,8 @@ export function fromSummary(s, name, key, w) {
   const all = s.year == null, byTime = !!s.durations, a0 = s.topArtist;
   const v = { year: String(s.year), source: name };
   return {
+    // A stable id for the needle's order: the same export, year and service give the same order.
+    id: key + '-' + (all ? 'all' : s.year),
     year: all ? null : s.year,
     listening: true,
     what: say(all ? w.what_all : w.what_year, v),

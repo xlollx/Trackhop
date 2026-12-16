@@ -1,7 +1,7 @@
 // node --test docs/assets/tools/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpm, SPEEDS, namePalette, tones, hex, contrast, dominant, plan, cards, labelLines, fromSummary, EN, esc } from './hopback-cards.js';
+import { needleOrder, javaHash, rpm, SPEEDS, namePalette, tones, hex, contrast, dominant, plan, cards, labelLines, fromSummary, EN, esc } from './hopback-cards.js';
 import { Listening } from './listening.js';
 
 const int = (h) => parseInt(h.slice(1), 16);
@@ -70,9 +70,11 @@ test('which cards: the ones whose figures are there', () => {
   assert.deepEqual(plan({ ...listening, age: null, decades: [] }), ['rewind', 'needle', 'heavy', 'songs', 'counter', 'sides', 'label']);
   // A listening Hopback without songs (TIDAL's artists alone): its artists, in order.
   assert.ok(plan({ ...listening, topSongs: [] }).includes('artists'));
-  // Two artists: no guess; one: no sides either; none: the cover, the counter and the label.
+  // Two artists: no guess; one: still its side A (HopbackDeck.cards); none: the cover, the counter and the label.
   assert.ok(!plan({ ...listening, topArtists: listening.topArtists.slice(0, 2) }).includes('needle'));
-  assert.ok(!plan({ ...listening, topArtists: listening.topArtists.slice(0, 1) }).includes('sides'));
+  assert.ok(plan({ ...listening, topArtists: listening.topArtists.slice(0, 1) }).includes('sides'));
+  // No musical age but decades: the speed card stays, telling the top decade.
+  assert.ok(plan({ ...listening, age: null }).includes('speed'));
   assert.deepEqual(plan({ ...listening, topArtists: [], topSongs: [], decades: [], age: null }), ['rewind', 'counter', 'label']);
 });
 
@@ -150,4 +152,46 @@ test("the wordmark: the site's SVG outlines, split into the letters that hop", a
     const p = WORDMARK[kind];
     assert.deepEqual(subs(p.h + p.o + p.p + p.back), subs(d), file);
   }
+});
+
+// From the JVM (jshell): Collections.shuffle([0, 1, 2], new Random(id.hashCode())), the No. 1 moved to the end when first.
+const REF = { lx3k9q2: [2, 1, 0], m0abcdef: [2, 0, 1], 'spotify-2026': [1, 0, 2] };
+
+test("the needle's order is HopbackDeck.needlePicks', the No. 1 never first", () => {
+  // Java's String.hashCode.
+  assert.equal(javaHash('abc'), 96354);
+  assert.equal(javaHash('hopback-2026'), -601114625);
+  // The Kotlin reference (java.util.Random(id.hashCode().toLong()), Collections.shuffle, No. 1 moved to the end).
+  assert.deepEqual(needleOrder('lx3k9q2', 3), REF['lx3k9q2']);
+  assert.deepEqual(needleOrder('m0abcdef', 3), REF['m0abcdef']);
+  assert.deepEqual(needleOrder('spotify-2026', 3), REF['spotify-2026']);
+  for (let i = 0; i < 200; i++) {
+    const o = needleOrder('id' + i, 3);
+    assert.notEqual(o[0], 0);
+    assert.deepEqual([...o].sort(), [0, 1, 2]);
+    assert.deepEqual(needleOrder('id' + i, 3), o);
+  }
+  assert.deepEqual(needleOrder('x', 1), [0]);
+  // The server's order wins.
+  const html = cards({ ...listening, needle: [2, 0, 1] }).find((c) => c.kind === 'needle').html;
+  const names = [...html.matchAll(/<b>([^<]+)<\/b><\/button>/g)].map((x) => x[1]);
+  assert.deepEqual(names, [2, 0, 1].map((k) => esc(listening.topArtists[k].name)));
+});
+
+test('side B and the speed card as the deck tells them', () => {
+  const kind = (m, k) => cards(m).find((c) => c.kind === k).html;
+  // A listening Hopback without discoveries: the oldest song played on side B.
+  const old = { ...listening, discoveries: [], oldest: { title: 'Very Old', artist: 'Band Q', year: 1958 } };
+  const b = kind(old, 'sides');
+  assert.ok(b.includes(EN.side_b_played) && b.includes('Very Old · Band Q') && b.includes('oldest · 1958'));
+  assert.ok(!b.includes(EN.newest));
+  // Nothing to tell: side A alone.
+  assert.ok(!kind({ ...old, oldest: null }, 'sides').includes('hb-b2'));
+  // A library: its latest addition and its oldest song.
+  const lib = kind(library, 'sides');
+  assert.ok(lib.includes('Fresh · Band A') && lib.includes('Old · Band Z') && lib.includes(EN.side_b_lib));
+  // No age: the top decade.
+  const sp = kind({ ...listening, age: null }, 'speed');
+  assert.ok(sp.includes('hb-dec') && sp.includes(EN.speed_no_age) && !sp.includes('hb-on'));
+  assert.ok(sp.includes(listening.decades[0].decade + 's'));
 });
