@@ -177,6 +177,17 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Docker Hub page text
+        # The example version tag ("2.3.12 and so on") becomes the one being published.
+        if: env.PUBLISH == 'true' && env.DOCKERHUB == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          sed -E "s/^- \`[0-9]+\.[0-9]+\.[0-9]+\` and so on/- \`$VERSION\` and so on/" \
+            packaging/dockerhub/README.md > "$RUNNER_TEMP/dockerhub-README.md"
+          grep -q "^- \`$VERSION\` and so on" "$RUNNER_TEMP/dockerhub-README.md" \
+            || { echo "::error::packaging/dockerhub/README.md: the tags line was not found"; exit 1; }
+
       - name: Docker Hub page
         # The repository's description on hub.docker.com, from packaging/dockerhub/README.md.
         if: env.PUBLISH == 'true' && env.DOCKERHUB == 'true'
@@ -186,4 +197,4 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ env.DOCKERHUB_REPOSITORY }}
           short-description: Keeps playlists in sync between music services, on your own server
-          readme-filepath: packaging/dockerhub/README.md
+          readme-filepath: ${{ runner.temp }}/dockerhub-README.md

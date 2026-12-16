@@ -31,7 +31,8 @@ people; the app's version does not move for it, nor theirs for an app-only chang
 - After a new release, `stores.yml` opens the winget pull request and pushes the Chocolatey package,
   and the Microsoft Store gets the `.msix` by hand in Partner Center (`msstore.yml` would do it, but
   needs secrets a personal account does not have); Docker Hub
-  follows `server.yml`; `snap.yml` follows a Desktop release to the Snap Store; Scoop's bucket
+  follows `server.yml` (its page is `packaging/dockerhub/README.md`, with the tag example set to the
+  version being published: read it again at each release for new services and features); `snap.yml` follows a Desktop release to the Snap Store; Scoop's bucket
   updates itself; Flathub needs a step by hand. All of it is in
   [packaging/README.md](https://github.com/xlollx/Trackhop/blob/main/packaging/README.md).
 - The direct download links (README, the site's "Also on a computer" section, the Desktop guide)
