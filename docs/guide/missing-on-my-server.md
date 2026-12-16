@@ -89,7 +89,7 @@ and API key, then press **Save and test the connection**.
   answers are kept) and Lidarr is told to look for the single that holds it, else its album. An artist
   Lidarr does not have is added with **none of its albums**; an artist it has is left exactly as it
   is. Only the album or single of the song is monitored and searched, once.
-- **Preview first.** **Preview** lists, for each song, the artist and the album or single it would send,
+- **Look first.** **Show what would be sent** lists, for each song, the artist and the album or single it would send,
   and changes nothing (Lidarr is not asked). **Send** does it and says what was monitored and searched,
   what was monitored already, and what was not found or failed. A song already sent is not sent again
   (tick **Search again** to send it again).

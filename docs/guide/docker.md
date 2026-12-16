@@ -1470,7 +1470,7 @@ from http to https, is refused with where it leads, and you save that one). Each
 second, the answers kept); an artist Lidarr does not have is added with none of its albums, an artist
 it has is left exactly as it is, and only the album of the song is monitored and searched, once.
 Trackhop only passes the request on to your own Lidarr: what it does next is set up in Lidarr.
-*Preview* (`dryRun`) lists, per song, what would be sent and changes nothing. With Lidarr's default
+*Show what would be sent* (`dryRun`) lists, per song, the album or single it would send, and changes nothing. With Lidarr's default
 *Standard* metadata profile, which leaves out Singles and EPs, a song whose single Lidarr does not
 have is sent as its album; choose a profile that allows singles to get the single itself. *Send
 automatically after each sync* sends only the songs a sync has just added to the list, in the

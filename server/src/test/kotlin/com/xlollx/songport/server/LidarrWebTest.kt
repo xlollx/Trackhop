@@ -621,6 +621,10 @@ class LidarrWebTest {
         assertTrue(before, before.contains("""<h3>Send to Lidarr <span class="badge">preview</span></h3>""") && before.contains("This is new: please check the result in Lidarr and"))
         assertTrue(before.contains("""name="url"""") && before.contains("""type="password"""") && before.contains("""name="key""""))
         assertTrue(before.contains("""value="lidarr-test"""") && before.contains("""value="lidarr-preview"""") && before.contains("""value="lidarr-send""""))
+        // The dry run's button is not called "Preview" next to the "preview" badge: it says what it does, and so does the line above it.
+        assertTrue(before, before.contains("""<button class="secondary" name="action" value="lidarr-preview">Show what would be sent</button>"""))
+        assertTrue(before, before.contains("<b>Show what would be sent</b> lists, for each song, the single or album it would send"))
+        assertFalse(before, before.contains(">Preview</button>") || before.contains("<b>Preview</b>"))
         assertTrue("Send waits for the address and the key", Regex("""<button name="action" value="lidarr-send" disabled""").containsMatchIn(before))
         assertFalse(before.contains("Remove the saved key"))
         connect(auto = true, "lidarrQualityProfile" to "Any")
@@ -781,6 +785,8 @@ class LidarrWebTest {
         guide("docker.md")?.let { docker ->
             assertTrue(docker.contains("**Send to Lidarr (preview).** This is new: please check the result in Lidarr and"))
             for (p in listOf("send", "test")) assertTrue(p, docker.lines().first { it.startsWith("| `POST /api/v1/wanted/lidarr/$p`") }.contains("| Preview: "))
+            // The dry run is named as the card's button says it, never "Preview" (that is the feature's badge).
+            assertTrue(docker.contains("*Show what would be sent* (`dryRun`)") && !docker.contains("*Preview* (`dryRun`)"))
         }
         guide("cli.md")?.let { cli ->
             for (c in listOf("trackhop wanted lidarr-send", "send_missing_to_lidarr")) {
@@ -790,6 +796,7 @@ class LidarrWebTest {
         }
         guide("missing-on-my-server.md")?.let { page ->
             assertTrue(page.contains("## Send the missing songs to your own Lidarr (preview)\n\nThis is new: please check the result in Lidarr and"))
+            assertTrue(page.contains("**Show what would be sent** lists, for each song") && !page.contains("**Preview** lists"))
         }
     }
 }

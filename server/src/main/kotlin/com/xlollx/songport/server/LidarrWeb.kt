@@ -277,9 +277,10 @@ internal fun Web.apiLidarr(ex: HttpExchange, method: String, rest: List<String>,
 // ------------------------------------------------------------------ the page
 
 /**
- * The "Send to Lidarr" card of Tools › Missing on my server: the settings, and Preview and Send for what the page lists.
+ * The "Send to Lidarr" card of Tools › Missing on my server: the settings, and "Show what would be sent" and Send for what the page lists.
  * It carries a "preview" badge (the same `.badge` pill the services in preview have) and a note while the feature is new; the
- * docs, the API's summaries, the CLI help and the MCP tool say "preview" too. The card's Preview button is the dry run, a different thing.
+ * docs, the API's summaries, the CLI help and the MCP tool say "preview" too. The dry run's button is a different thing, so it is
+ * not called "Preview" next to that badge.
  */
 internal fun Web.lidarrCard(sync: String): String {
     if (!env.may(Permissions.API)) return ""
@@ -301,13 +302,13 @@ internal fun Web.lidarrCard(sync: String): String {
         append("""<p><button name="action" value="lidarr-save">Save</button> <button class="secondary" name="action" value="lidarr-test">Save and test the connection</button></p></form>""")
         append("""<form method="post" action="/tools/wanted">""")
         if (sync.isNotEmpty()) append("""<input type="hidden" name="sync" value="${h(sync)}">""")
-        append("""<p><b>Preview</b> lists, for each song, the single or album it would send; nothing is changed, and Lidarr is not asked. <b>Send</b> does it${if (sync.isNotEmpty()) " for the songs of the sync chosen above" else " for the songs on this list that were not sent before"}.</p>""")
+        append("""<p><b>Show what would be sent</b> lists, for each song, the single or album it would send; nothing is changed, and Lidarr is not asked. <b>Send</b> does it${if (sync.isNotEmpty()) " for the songs of the sync chosen above" else " for the songs on this list that were not sent before"}.</p>""")
         append("""<label class="check"><input type="checkbox" name="research"> Search again the albums Lidarr already has monitored, and the songs sent before</label>""")
-        append("""<p><button class="secondary" name="action" value="lidarr-preview">Preview</button> <button name="action" value="lidarr-send"${if (c.configured) "" else " disabled title=\"Save the address and the API key first\""}>Send</button></p></form></div>""")
+        append("""<p><button class="secondary" name="action" value="lidarr-preview">Show what would be sent</button> <button name="action" value="lidarr-send"${if (c.configured) "" else " disabled title=\"Save the address and the API key first\""}>Send</button></p></form></div>""")
     }
 }
 
-/** The card's buttons: save, save and test, preview, send. */
+/** The card's buttons: save, save and test, show what would be sent (the dry run, "lidarr-preview"), send. */
 internal fun Web.lidarrAction(r: Web.Req) {
     val title = "Missing on my server"
     if (!env.may(Permissions.API)) return send(r.ex, 403, page(title, NOT_ALLOWED))
