@@ -213,12 +213,12 @@ class LidarrWebTest {
         assertEquals(saved.toString(), 200, saved.code)
     }
 
-    /** Two songs missing on the person's Jellyfin, and what MusicBrainz said of them: asked here once, never by the code under test. */
+    /** Two songs missing on the person's Jellyfin (a Deezer playlist's), and what MusicBrainz said of them: asked here once, never by the code under test. */
     private fun missing() {
         fun t(id: String, title: String, artist: String, album: String) = Track(id, title, listOf(artist), album = album, durationMs = 180_000)
         env.store.update { d ->
             d.copy(
-                jobs = listOf(SyncJob("a", "To Jellyfin", PlaylistRef("spotify", "p", "P"), PlaylistRef("jellyfin", "t", "T"))),
+                jobs = listOf(SyncJob("a", "To Jellyfin", PlaylistRef("deezer", "p", "P"), PlaylistRef("jellyfin", "t", "T"))),
                 reports = listOf(SyncReport("ra", "a", "To Jellyfin", 1_780_000_000_000, 10, sourceCount = 5,
                     unmatchedTracks = listOf(t("1", "Hey Jude", "The Beatles", "Hey Jude"), t("2", "Paranoid", "Black Sabbath", "Paranoid")))),
             )
@@ -505,6 +505,66 @@ class LidarrWebTest {
         assertEquals(0, lidarr.writes().count { it.path == "/api/v1/album/monitor" })
         assertEquals(1, lidarr.count("POST", "/api/v1/command"))
         assertTheKeyIsOnlyInTheVault()
+    }
+
+    /**
+     * A Spotify playlist's sync to Jellyfin as well: War Pigs only it misses, Paranoid the Deezer one misses too.
+     * War Pigs is never looked up or sent (by the API, the page or after a sync) and each answer says so; Paranoid is.
+     */
+    @Test fun theSongsOnlyInSpotifyPlaylistsAreNeverSent() {
+        missing()
+        fun t(id: String, title: String) = Track(id, title, listOf("Black Sabbath"), album = "Paranoid", durationMs = 180_000)
+        env.store.update { d ->
+            d.copy(
+                jobs = d.jobs + SyncJob("s", "Spotify to Jellyfin", PlaylistRef("spotify_bridge@2", "q", "Q"), PlaylistRef("jellyfin", "u", "U")),
+                reports = d.reports + SyncReport("rs", "s", "Spotify to Jellyfin", 1_780_000_000_000, 10, sourceCount = 4, unmatchedTracks = listOf(t("3", "War Pigs"), t("2", "Paranoid"))),
+            )
+        }
+        val all = wants()
+        assertEquals(all.toString(), 3, all.size)
+        val warPigs = all.filter { it.title == "War Pigs" }
+        assertTrue(LidarrSend.onlyFromSpotify(warPigs.single()))
+        assertFalse(LidarrSend.onlyFromSpotify(all.single { it.title == "Paranoid" }))
+        val line = "1 song only found in Spotify playlists was left out."
+
+        // The preview: the API, its count and its note.
+        val preview = call("POST", "wanted/lidarr/send", """{"dryRun":true}""")
+        assertEquals(preview.toString(), 200, preview.code)
+        assertEquals(2, preview.obj.counts().n("songs"))
+        assertEquals(1, preview.obj.counts().n("leftOut"))
+        assertEquals(line, preview.obj["notes"]!!.jsonArray.first().jsonPrimitive.content)
+        assertFalse(preview.text, preview.text.contains("War Pigs"))
+        val onlySpotify = call("POST", "wanted/lidarr/send", """{"dryRun":true,"sync":"Spotify to Jellyfin"}""").obj
+        assertEquals("Paranoid is in a Deezer playlist too", listOf("Paranoid"), onlySpotify["songs"]!!.jsonArray.map { it.jsonObject.s("title") })
+        assertEquals(1, onlySpotify.counts().n("leftOut"))
+
+        // The page: the same line under the preview's and the send's heading.
+        connect()
+        lidarr.clear()
+        val shown = taskPage(form("/tools/wanted", "action" to "lidarr-preview").location())
+        assertTrue(shown, shown.contains("Preview, nothing was sent: 2 songs would be sent"))
+        assertTrue(shown, shown.contains(line))
+        assertFalse(shown, shown.contains("War Pigs"))
+        val done = taskPage(form("/tools/wanted", "action" to "lidarr-send").location())
+        assertTrue(done, done.contains("Sent to Lidarr: 1 artist added, 2 songs monitored and searched"))
+        assertTrue(done, done.contains(line))
+        assertFalse(done, done.contains("War Pigs"))
+        val again = taskPage(form("/tools/wanted", "action" to "lidarr-send").location())
+        assertTrue(again, again.contains("Nothing new to send: every other missing song was sent before") && again.contains(line))
+
+        // After a sync: a new song only a Spotify playlist has starts nothing.
+        connect(auto = true)
+        lidarr.clear()
+        assertNull(LidarrAuto.afterSync(env, warPigs))
+        assertTrue(lidarr.seen.isEmpty())
+        assertNull(env.keyValues("lidarr_sent_albums")[warPigs.single().id])
+        assertTheKeyIsOnlyInTheVault()
+
+        // Everything left out: said as such, never "sent before".
+        val nothing = lidarrResultHtml(LidarrSend.Result(LidarrSend.Plan(), leftOut = 3), 3)
+        assertTrue(nothing, nothing.contains("Nothing to send.") && nothing.contains("3 songs only found in Spotify playlists were left out."))
+        assertFalse(nothing, nothing.contains("sent before"))
+        assertFalse(lidarrResultHtml(LidarrSend.Result(LidarrSend.Plan()), 0).contains("Spotify"))
     }
 
     @Test fun aWrongKeyIsReportedAndNothingIsSent() {

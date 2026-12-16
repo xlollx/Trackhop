@@ -138,6 +138,7 @@ internal fun lidarrResultJson(r: LidarrSend.Result): JsonObject = buildJsonObjec
         put("albumsMonitored", r.albumsMonitored.size)
         put("albumsAlreadyMonitored", r.albumsAlreadyMonitored.size)
         put("albumsSearched", r.albumsSearched.size)
+        put("leftOut", r.leftOut)
     })
     put("addedArtists", buildJsonArray { r.addedArtists.forEach { a -> add(buildJsonObject { put("name", a.name); put("musicBrainzId", a.mbid) }) } })
     put("songs", buildJsonArray {
@@ -160,7 +161,8 @@ internal fun lidarrResultJson(r: LidarrSend.Result): JsonObject = buildJsonObjec
         }
     })
     put("errors", buildJsonArray { r.errors.forEach { e -> add(buildJsonObject { put("subject", e.subject); put("message", e.message) }) } })
-    put("notes", buildJsonArray { r.notes.forEach { add(it) } })
+    // The songs left out come first, in the notes the command line and the assistants show.
+    put("notes", buildJsonArray { r.leftOutLine?.let { add(it) }; r.notes.forEach { add(it) } })
 }
 
 private fun plural(n: Int, one: String, many: String) = "$n ${if (n == 1) one else many}"
@@ -185,12 +187,14 @@ internal fun lidarrResultHtml(r: LidarrSend.Result, listed: Int): String {
     val bad = n(LidarrSend.Status.FAILED) > 0 || r.errors.any { it.subject == "lidarr" }
     val head = when {
         r.songs.isEmpty() && listed == 0 -> "No song is missing on your server: nothing to send."
-        r.songs.isEmpty() -> "Nothing new to send: every missing song was sent before. (Tick Search again to send them again.)"
+        r.songs.isEmpty() && listed <= r.leftOut -> "Nothing to send."
+        r.songs.isEmpty() -> "Nothing new to send: every ${if (r.leftOut > 0) "other " else ""}missing song was sent before. (Tick Search again to send them again.)"
         r.dryRun -> "Preview, nothing was sent: " + summary.joinToString(", ") + "."
         else -> "Sent to Lidarr: " + summary.joinToString(", ") + "."
     }
     return buildString {
         append("""<div class="card ${if (bad) "err" else "ok"}"><p><b>${h(head)}</b></p>""")
+        r.leftOutLine?.let { append("""<p class="muted">${h(it)}</p>""") }
         if (r.addedArtists.isNotEmpty()) append("""<p class="muted">Added to Lidarr, with none of their albums: ${h(r.addedArtists.joinToString(", ") { it.name })}.</p>""")
         append("</div>")
         val sections = listOf(
@@ -372,14 +376,16 @@ internal fun Web.lidarrAction(r: Web.Req) {
 internal object LidarrAuto {
     /** The thread that sends, or null when there is nothing to do (nothing new, or the person did not turn it on). */
     fun afterSync(env: ServerEnv, added: List<Wanted.Want>): Thread? {
-        if (added.isEmpty()) return null
+        // The songs only Spotify playlists have are never sent (LidarrSend.onlyFromSpotify): none left, nothing to do.
+        val sendable = added.filterNot(LidarrSend::onlyFromSpotify)
+        if (sendable.isEmpty()) return null
         // Never part of the sync's outcome: whatever goes wrong here is logged, not raised.
         val c = runCatching { LidarrSettings.read(env) }.getOrNull() ?: return null
         if (!c.auto || !c.configured || !env.may(Permissions.API)) return null
         return Thread({
             try {
                 // It waits its turn behind a send the person started: one at a time.
-                runBlocking { LidarrSend.send(env, added, LidarrSettings.client(c, patient = true), budgetMs = LidarrSettings.PAGE_BUDGET_MS) }
+                runBlocking { LidarrSend.send(env, sendable, LidarrSettings.client(c, patient = true), budgetMs = LidarrSettings.PAGE_BUDGET_MS) }
             } catch (e: Exception) {
                 env.log("lidarr", "automatic send stopped: " + (e.message ?: e.javaClass.simpleName).replace(c.apiKey, "[redacted]"))
             }

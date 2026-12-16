@@ -432,7 +432,11 @@ object LidarrSend {
         /** Things worth knowing that are not errors. */
         val notes: List<String> = emptyList(),
         val dryRun: Boolean = false,
+        /** The songs left out because only Spotify playlists have them ([onlyFromSpotify]): never looked up, never sent. */
+        val leftOut: Int = 0,
     ) {
+        /** What [leftOut] says, one line; null when none was left out. */
+        val leftOutLine: String? get() = leftOutLine(leftOut)
         private fun wantsWith(status: Status) = songs.filter { it.status == status }.map { it.want }
         val unmatched: List<Wanted.Want> get() = wantsWith(Status.UNMATCHED)
         val unavailable: List<Wanted.Want> get() = wantsWith(Status.UNAVAILABLE)
@@ -445,6 +449,24 @@ object LidarrSend {
     private const val POSITIVE_TTL = 180L * 24 * 3_600_000
     private const val NEGATIVE_TTL = 30L * 24 * 3_600_000
     private const val MAX_CACHE = 20_000
+
+    /** Spotify's routes (its API, its web sign-in, the Bridge), as a sync names its source (provider id, maybe "@2"). */
+    private val SPOTIFY = setOf("spotify", "spotify_web", "spotify_bridge")
+
+    /**
+     * Whether only Spotify playlists have [want]: every sync that misses it reads a Spotify playlist. Such a
+     * song is never sent to Lidarr, by hand or after a sync: Spotify's data does not drive getting music
+     * elsewhere. A song another source has too is sent as any other.
+     */
+    fun onlyFromSpotify(want: Wanted.Want): Boolean =
+        want.syncs.isNotEmpty() && want.syncs.all { it.source.substringBefore('@').trim().lowercase() in SPOTIFY }
+
+    /** The line that says [n] songs were left out ([onlyFromSpotify]); null for none. */
+    fun leftOutLine(n: Int): String? = when {
+        n <= 0 -> null
+        n == 1 -> "1 song only found in Spotify playlists was left out."
+        else -> "$n songs only found in Spotify playlists were left out."
+    }
 
     private fun sameRecording(want: Wanted.Want, recording: Recording): Boolean {
         if (recording.exact) return true
@@ -640,7 +662,8 @@ object LidarrSend {
     private class Match(val song: SongPlan, val release: ReleaseGroup, val album: LidarrAlbum, val fresh: Boolean)
 
     /**
-     * Sends only new wants unless [research] is set. One monitor request and one AlbumSearch cover the whole
+     * Sends only new wants unless [research] is set, and never the ones only Spotify playlists have
+     * ([onlyFromSpotify]: counted in [Result.leftOut], not looked up). One monitor request and one AlbumSearch cover the whole
      * run. An artist is added only when Lidarr does not have it, and then with none of its albums; an
      * artist that is there is never changed, only its albums. A dry run asks MusicBrainz (and remembers it)
      * and touches nothing, in Lidarr or in the memory of what was sent.
@@ -664,18 +687,22 @@ object LidarrSend {
         budgetMs: Long, now: () -> Long, log: (String) -> Unit, lookup: suspend (Wanted.Want) -> List<Recording>,
     ): Result {
         val memory = Memory(env.keyValues(SENT), client.instance, write = !dryRun)
-        val todo = wants.filter { research || memory.get(it.id) !is Sent.Done }
+        val (spotifyOnly, sendable) = wants.partition(::onlyFromSpotify)
+        val todo = sendable.filter { research || memory.get(it.id) !is Sent.Done }
         val plan = plan(env, todo, budgetMs, now, lookup)
         val results = ArrayList<SongResult>()
         plan.unmatched.forEach { results += SongResult(it, Status.UNMATCHED, message = "MusicBrainz knows no album or single with this song.") }
         plan.deferred.forEach { results += SongResult(it, Status.DEFERRED, message = "Not looked up yet: run it again later.") }
 
-        fun finish(result: Result): Result {
+        fun finish(sent: Result): Result {
+            val result = sent.copy(leftOut = spotifyOnly.size)
             result.errors.forEach { log(client.redact("${it.subject}: ${it.message}")) }
             val count = { s: Status -> result.songs.count { it.status == s } }
             log("planned ${result.plan.songs.size} songs; added ${result.addedArtists.size} artists; " +
                 "monitored ${result.albumsMonitored.size} albums; searched ${result.albumsSearched.size} albums; " +
-                "${count(Status.UNMATCHED) + count(Status.UNAVAILABLE) + count(Status.DEFERRED) + count(Status.FAILED)} songs left${if (dryRun) " (dry run)" else ""}")
+                "${count(Status.UNMATCHED) + count(Status.UNAVAILABLE) + count(Status.DEFERRED) + count(Status.FAILED)} songs left" +
+                (if (result.leftOut > 0) "; ${result.leftOut} only in Spotify playlists, left out" else "") +
+                if (dryRun) " (dry run)" else "")
             return result
         }
         if (dryRun) {

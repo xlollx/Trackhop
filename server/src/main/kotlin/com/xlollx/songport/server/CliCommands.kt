@@ -1012,7 +1012,8 @@ internal class CliCommands(
         if (asJson) return print(r).let { trouble }
         val counts = r["counts"] as? JsonObject ?: JsonObject(emptyMap())
         if (songs.isEmpty()) {
-            out.println("Nothing to send: every missing song was sent before (--research sends them again), or none is missing.")
+            out.println(if (counts.n("leftOut") > 0) "Nothing to send: every other missing song was sent before (--research sends them again), or none is left."
+                else "Nothing to send: every missing song was sent before (--research sends them again), or none is missing.")
         } else {
             out.println(if (dry) "Preview, nothing was sent: ${songs.size} songs." else "Sent to Lidarr: ${songs.size} songs.")
             val status = mapOf(

@@ -290,12 +290,32 @@ class CliCommandsTest {
         assertTrue(tool.second, tool.first && tool.second.contains("Black Sabbath - Paranoid"))
     }
 
+    /** The songs only Spotify playlists have are never sent to Lidarr: the command line says how many were left out. */
+    @Test fun theSongsOnlyInSpotifyPlaylistsAreLeftOutOfTheLidarrSend() {
+        val t = { id: String, title: String, artist: String -> com.xlollx.songport.model.Track(id, title, listOf(artist)) }
+        env.store.update { d ->
+            d.copy(
+                jobs = listOf(com.xlollx.songport.model.SyncJob("s", "Spotify to Navidrome", com.xlollx.songport.model.PlaylistRef("spotify_bridge@2", "p", "P"), com.xlollx.songport.model.PlaylistRef("subsonic", "t", "T"))),
+                reports = listOf(com.xlollx.songport.model.SyncReport("rs", "s", "Spotify to Navidrome", 1_780_000_000_000, 10, sourceCount = 2,
+                    unmatchedTracks = listOf(t("1", "War Pigs", "Black Sabbath"), t("2", "N.I.B.", "Black Sabbath")))) + d.reports,
+            )
+        }
+        val dry = cli("wanted", "lidarr-send", "--dry-run")
+        assertEquals(dry.toString(), 0, dry.code)
+        assertTrue(dry.out, dry.out.contains("Nothing to send"))
+        assertTrue(dry.out, dry.out.contains("Note: 2 songs only found in Spotify playlists were left out."))
+        assertFalse(dry.out, dry.out.contains("War Pigs"))
+        val json = cli("wanted", "lidarr-send", "--dry-run", "--json")
+        assertTrue(json.out, Regex(""""leftOut": 2""").containsMatchIn(json.out))
+        assertTrue(json.out, Regex(""""songs": 0""").containsMatchIn(json.out))
+    }
+
     /** Send to Lidarr from the command line and the MCP tool: a preview needs no Lidarr, a send needs it, and the key is never shown. */
     @Test fun theMissingSongsAreSentToLidarrFromTheCommandLineAndMcp() {
         val t = { id: String, title: String, artist: String, album: String -> com.xlollx.songport.model.Track(id, title, listOf(artist), album = album) }
         env.store.update { d ->
             d.copy(
-                jobs = listOf(com.xlollx.songport.model.SyncJob("w", "To Jellyfin", com.xlollx.songport.model.PlaylistRef("spotify", "p", "P"), com.xlollx.songport.model.PlaylistRef("jellyfin", "t", "T"))),
+                jobs = listOf(com.xlollx.songport.model.SyncJob("w", "To Jellyfin", com.xlollx.songport.model.PlaylistRef("deezer", "p", "P"), com.xlollx.songport.model.PlaylistRef("jellyfin", "t", "T"))),
                 reports = listOf(com.xlollx.songport.model.SyncReport("rw", "w", "To Jellyfin", 1_780_000_000_000, 10, sourceCount = 3,
                     unmatchedTracks = listOf(t("1", "Paranoid", "Black Sabbath", "Paranoid"), t("2", "Iron Man", "Black Sabbath", "Paranoid")))) + d.reports,
             )

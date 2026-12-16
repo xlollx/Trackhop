@@ -164,9 +164,10 @@ class LidarrSendTest {
     private fun ok(body: String = "{}") = LidarrHttpResponse(200, body)
     private fun env() = ServerEnv(tmp.newFolder(), Strings(emptyMap()), "http://localhost")
 
-    private fun want(id: String = "w1", title: String = "Song", album: String = "Album") = Wanted.Want(
+    private fun want(id: String = "w1", title: String = "Song", album: String = "Album", vararg sources: String) = Wanted.Want(
         id = id, title = title, artists = listOf("Artist"), album = album, durationMs = 180_000,
-        isrc = null, recordingMbid = null, artistMbids = listOf(artistMbid), syncs = emptyList(), firstSeen = 1, got = false,
+        isrc = null, recordingMbid = null, artistMbids = listOf(artistMbid),
+        syncs = sources.mapIndexed { i, s -> Wanted.From("sync$i", "Sync $i", s, "jellyfin") }, firstSeen = 1, got = false,
     )
 
     private fun group(
@@ -361,6 +362,63 @@ class LidarrSendTest {
         val second = LidarrSend.plan(env(), listOf(want("w1")), lookup = { again++; emptyList() })
         assertEquals(1, again)
         assertEquals(1, second.unmatched.size)
+    }
+
+    // ------------------------------------------------------------------ Spotify's songs
+
+    @Test fun aSongOnlySpotifyPlaylistsHaveIsOnlyFromSpotify() {
+        for (s in listOf("spotify", "spotify_web", "spotify_bridge", "spotify@2", "spotify_web@3", "spotify_bridge@2", "Spotify")) {
+            assertTrue(s, LidarrSend.onlyFromSpotify(want("w", "Song", "Album", s)))
+        }
+        assertTrue(LidarrSend.onlyFromSpotify(want("w", "Song", "Album", "spotify", "spotify_bridge@2")))
+        // Another source has it too, or none is known: sent as any other.
+        assertFalse(LidarrSend.onlyFromSpotify(want("w", "Song", "Album", "spotify", "deezer")))
+        assertFalse(LidarrSend.onlyFromSpotify(want("w", "Song", "Album", "tidal")))
+        assertFalse(LidarrSend.onlyFromSpotify(want("w", "Song", "Album", "app")))
+        assertFalse(LidarrSend.onlyFromSpotify(want("w", "Song", "Album", "spotifyish")))
+        assertFalse(LidarrSend.onlyFromSpotify(want()))
+        assertNull(LidarrSend.leftOutLine(0))
+        assertEquals("1 song only found in Spotify playlists was left out.", LidarrSend.leftOutLine(1))
+        assertEquals("3 songs only found in Spotify playlists were left out.", LidarrSend.leftOutLine(3))
+    }
+
+    @Test fun theSongsOnlySpotifyPlaylistsHaveAreNeitherLookedUpNorSent() = runBlocking {
+        val spotify = want("s1", "Spotify song", "Album", "spotify")
+        val bridge = want("s2", "Bridge song", "Album", "spotify_bridge@2", "spotify_web")
+        val both = want("b1", "Song", "Album", "spotify", "deezer")
+        val looked = ArrayList<String>()
+        val lookup: suspend (Wanted.Want) -> List<LidarrSend.Recording> = { looked += it.id; find(group("single", "Single", "Song"))(it) }
+        val logs = ArrayList<String>()
+
+        // Only Spotify's: nothing asked, of MusicBrainz or of Lidarr, and said so.
+        val none = lidarr()
+        val alone = LidarrSend.send(env(), listOf(spotify, bridge), client(none), log = logs::add, lookup = lookup)
+        assertTrue(looked.isEmpty())
+        assertTrue(none.calls.isEmpty())
+        assertTrue(alone.songs.isEmpty())
+        assertEquals(2, alone.leftOut)
+        assertEquals("2 songs only found in Spotify playlists were left out.", alone.leftOutLine)
+        assertTrue(logs.last(), logs.last().contains("2 only in Spotify playlists, left out"))
+
+        // The preview says the same, and keeps the song another source has too.
+        val preview = LidarrSend.send(env(), listOf(spotify, both, bridge), client(lidarr()), dryRun = true, lookup = lookup)
+        assertEquals(listOf("b1"), preview.songs.map { it.want.id })
+        assertEquals(LidarrSend.Status.PLANNED, preview.songs.single().status)
+        assertEquals(2, preview.leftOut)
+
+        // Sent: only that song, its album monitored and searched.
+        val lidarr = lidarr().apply { add(7, artistMbid, true, "Artist", FakeLidarr.Alb(11, "single")) }
+        val result = LidarrSend.send(env(), listOf(spotify, both, bridge), client(lidarr), lookup = lookup)
+        assertEquals(listOf("b1"), result.songs.map { it.want.id })
+        assertEquals(LidarrSend.Status.MONITORED, result.songs.single().status)
+        assertEquals(listOf(11), result.albumsMonitored)
+        assertEquals(2, result.leftOut)
+        assertEquals(setOf("b1"), looked.toSet())
+
+        // Nothing left out: no line.
+        val plain = LidarrSend.send(env(), listOf(want()), client(lidarr()), dryRun = true, lookup = lookup)
+        assertEquals(0, plain.leftOut)
+        assertNull(plain.leftOutLine)
     }
 
     // ------------------------------------------------------------------ sending
