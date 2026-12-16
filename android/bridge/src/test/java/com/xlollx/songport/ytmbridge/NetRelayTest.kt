@@ -67,6 +67,25 @@ class NetRelayTest {
         assertEquals("https://www.tiktok.com/@a/video/1", b.getString("finalUrl"))
         assertEquals(2, BridgeMock.calls.size)
         assertEquals("www.tiktok.com", BridgeMock.calls[1].getHeader(BridgeMock.ORIGINAL_HOST))
+        // The same service: Trackhop's cookie goes on.
+        assertEquals("x=1", BridgeMock.calls[1].getHeader("Cookie"))
+    }
+
+    /** A redirect to another of the services: followed, without Trackhop's cookie or token for the first one. */
+    @Test fun aRedirectToAnotherServiceLeavesTheCredentialsBehind() {
+        BridgeMock.answer("", 302, "Location" to "https://www.anghami.com/song/1")
+        BridgeMock.answer("page")
+        val b = NetRelay.fetch("https://vm.tiktok.com/abc/", android.os.Bundle().apply {
+            putStringArray("headers", arrayOf("Cookie\nx=1", "Authorization\nBearer t", "X-Token\nsecret", "User-Agent\nTrackhop", "Accept\ntext/html"))
+        })
+        assertEquals("page", b.getString("chunk"))
+        val r = BridgeMock.calls[1]
+        assertEquals("www.anghami.com", r.getHeader(BridgeMock.ORIGINAL_HOST))
+        assertNull(r.getHeader("Cookie"))
+        assertNull(r.getHeader("Authorization"))
+        assertNull(r.getHeader("X-Token"))
+        assertEquals("Trackhop", r.getHeader("User-Agent"))
+        assertEquals("text/html", r.getHeader("Accept"))
     }
 
     @Test fun aRedirectOffTheServicesIsNeverAsked() {

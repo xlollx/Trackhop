@@ -68,13 +68,25 @@ object NetRelay {
         }
     }
 
-    /** The request a redirect ([code]) to [next] asks, as OkHttp would make it (303 and the like turn a POST into a GET). */
+    /**
+     * The request a redirect ([code]) to [next] asks, as OkHttp would make it (303 and the like turn a
+     * POST into a GET). To another host Authorization stays behind; to another of the services (from
+     * TikTok to Anghami, say) every header of Trackhop's but the harmless ones does too: a cookie or a
+     * token is for the service it was given for.
+     */
     private fun follow(req: Request, code: Int, next: okhttp3.HttpUrl): Request = req.newBuilder().url(next).apply {
         if (code != 307 && code != 308 && req.method != "GET" && req.method != "HEAD") {
             method("GET", null); removeHeader("Content-Type"); removeHeader("Content-Length"); removeHeader("Transfer-Encoding")
         }
         if (next.host != req.url.host) removeHeader("Authorization")
+        if (service(next.host) != service(req.url.host)) req.headers.names().filter { it.lowercase() !in HARMLESS }.forEach { removeHeader(it) }
     }.build()
+
+    /** The service of [HOSTS] that [host] belongs to; null for none. */
+    private fun service(host: String): String? = host.lowercase().let { h -> HOSTS.firstOrNull { h == it || h.endsWith(".$it") } }
+
+    /** Headers that go on to another service: none that can carry a credential. */
+    private val HARMLESS = setOf("user-agent", "accept", "accept-language")
 
     private fun answer(r: okhttp3.Response, finalUrl: String, read: Boolean): Bundle {
         val text = if (!read) "" else r.body?.let { b ->
