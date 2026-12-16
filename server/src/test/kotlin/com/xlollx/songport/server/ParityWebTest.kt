@@ -234,8 +234,25 @@ class ParityWebTest {
     @Test fun splitByPartsWithAPreviewOnThePlaylistPage() {
         env.store.updateSettings { it.copy(connectors = listOf("csv")) }
         val page = get("/playlists/csv/In").body()
-        assertTrue(page.contains("value=\"1:a:Band\"") && page.contains("name=\"preview\""))
-        // Preview: before and after on one page, nothing made; its form makes the same.
+        // "Split by" asks one thing: artist, album, songs or every N, each saying what it makes.
+        assertTrue(page.contains("name=\"splitby\" value=\"artist\"") && page.contains("name=\"splitby\" value=\"songs\"") && page.contains("name=\"preview\""))
+        assertTrue(page, page.contains("One playlist per artist") && page.contains("In · Band"))
+        // The artists with their songs, the biggest ticked; each song a row of part buttons; the rest kept by default.
+        assertTrue(page.contains("name=\"artist\" value=\"Band\" data-n=\"1\" checked") && page.contains("name=\"song1\" value=\"2\""))
+        assertTrue(page.contains("name=\"rest\" value=\"part\" checked"))
+        val byArtist = post("/playlists/csv/In", "action" to "make", "op" to "split", "splitby" to "artist", "artist" to "Band", "rest" to "part", "preview" to "1")
+        assertEquals(200, byArtist.statusCode())
+        assertTrue(byArtist.body(), byArtist.body().contains("This will create 2 playlists") && byArtist.body().contains("In · Band") && byArtist.body().contains("In · the rest") && byArtist.body().contains("Create 2 playlists"))
+        val bySongs = post("/playlists/csv/In", "action" to "make", "op" to "split", "splitby" to "songs", "song0" to "", "song1" to "2", "part2" to "Second", "rest" to "part")
+        taskPage(location(bySongs))
+        assertTrue(File(data, "csv/Second.csv").readText().contains("Other Song") && File(data, "csv/In · the rest.csv").readText().contains("Song"))
+        // Nothing ticked, no answer to "Split by", one part and nothing else: said in words, nothing made.
+        assertTrue(location(post("/playlists/csv/In", "action" to "make", "op" to "split", "splitby" to "album", "rest" to "part")).contains("err="))
+        assertTrue(location(post("/playlists/csv/In", "action" to "make", "op" to "split", "rest" to "part")).contains("err="))
+        assertTrue(location(post("/playlists/csv/In", "action" to "make", "op" to "split", "splitby" to "artist", "artist" to "Band", "rest" to "drop")).contains("err="))
+        val every = post("/playlists/csv/In", "action" to "make", "op" to "split", "splitby" to "size", "size" to "1", "name" to "Each", "preview" to "1")
+        assertTrue(every.body(), every.body().contains("Each · part 2"))
+        // The form before "Split by" still works: preview, before and after on one page, nothing made; its form makes the same.
         val pv = post("/playlists/csv/In", "action" to "make", "op" to "splitby", "part1" to "Bands", "pick" to "1:a:Band", "pick" to "", "rest" to "on", "preview" to "1")
         assertEquals(200, pv.statusCode())
         val body = pv.body()

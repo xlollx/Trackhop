@@ -41,6 +41,10 @@ internal object PlaylistMake {
         val parts: List<PartSpec> = emptyList(),
         /** With [parts]: the songs no part took become one more part (else they stay only in the original). */
         val restAsPart: Boolean = false,
+        /** That part's name; null: "<name> (rest)", as the API and the command line make it. */
+        val restName: String? = null,
+        /** The name of the Nth part (from 1) of a split every [size] songs; null: "<name> (part N)". */
+        val sizePartName: ((Int) -> String)? = null,
     )
 
     /** Checks the options of [op] before anything is read: the error in words. */
@@ -60,14 +64,14 @@ internal object PlaylistMake {
         return when (op) {
             "copy" -> listOf(name to first)
             "merge" -> { require(sources.size >= 2) { "Pick at least one more playlist to merge with." }; listOf(name to PlaylistOps.merge(sources, o.dropDuplicates)) }
-            "split" -> if (o.parts.isEmpty()) PlaylistOps.split(first, o.size!!).mapIndexed { i, part -> "$name (part ${i + 1})" to part }
+            "split" -> if (o.parts.isEmpty()) PlaylistOps.split(first, o.size!!).mapIndexed { i, part -> (o.sizePartName?.invoke(i + 1) ?: "$name (part ${i + 1})") to part }
             else {
                 val picks = o.parts.mapIndexed { i, sp ->
                     val wanted = sp.songs.map { it.trim().lowercase() }.toSet()
                     val songs = first.indices.filter { j -> j in sp.positions || first[j].id.lowercase() in wanted || first[j].title.trim().lowercase() in wanted }.toSet()
                     PlaylistOps.Part(sp.name?.trim()?.takeIf { it.isNotEmpty() } ?: "$name (part ${i + 1})", sp.artists, sp.albums, songs)
                 }
-                PlaylistOps.splitInto(first, picks, if (o.restAsPart) "$name (rest)" else null).parts
+                PlaylistOps.splitInto(first, picks, if (o.restAsPart) o.restName ?: "$name (rest)" else null).parts
             }
             "sort" -> listOf(name to if (o.then == null) PlaylistOps.sort(first, o.sort) else PlaylistOps.sort(first, o.sort, o.then))
             "group" -> listOf(name to PlaylistOps.group(first, o.group))
@@ -143,24 +147,12 @@ internal fun Web.makeCard(p: MusicProvider, playlist: Playlist, back: String, tr
     val sorts = PlaylistMake.SORTS.keys.joinToString("") { """<option value="$it">${sortName(it)}</option>""" }
     val thens = """<option value="">nothing else</option>""" + PlaylistMake.SORTS.keys.filter { it != "reverse" }.joinToString("") { """<option value="$it">${sortName(it)}</option>""" }
     fun op(v: String, text: String, checked: Boolean = false) = """<label class="check"><input type="radio" name="op" value="$v"${if (checked) " checked" else ""}> $text</label>"""
-    // Split by artist, album or songs: each value gets a menu of the parts, so a song can only go in one (no JavaScript needed).
-    fun partMenu(kind: Char, value: String, label: String) = """<tr><td>${h(label)}</td><td><select name="pick" aria-label="The part for ${h(label)}" style="width:auto"><option value="">-</option>${(1..5).joinToString("") { """<option value="$it:$kind:${h(value)}">Part $it</option>""" }}</select></td></tr>"""
-    fun pickTable(title: String, rows: String, count: Int) = if (count == 0) "" else """<details><summary>$title ($count)</summary><table>$rows</table></details>"""
-    val artists = PlaylistOps.valuesOf(tracks, PlaylistOps.GroupKey.ARTIST)
-    val albums = PlaylistOps.valuesOf(tracks, PlaylistOps.GroupKey.ALBUM)
-    val byPicks = if (tracks.isEmpty()) "" else """${op("splitby", "Split into named parts by artist, album or song")}
-<div style="margin-left:1.6em"><p class="muted">Give each artist, album or song a part: a song goes in one part only (a song picked by itself first, then its album, then its artist).</p>
-${(1..5).joinToString("") { """<input type="text" name="part$it" placeholder="Part $it name" aria-label="Part $it name" style="width:12em;display:inline-block;margin:2px">""" }}
-${pickTable("Artists", artists.joinToString("") { (a, n) -> partMenu('a', a, "$a ($n)") }, artists.size)}
-${pickTable("Albums", albums.joinToString("") { (a, n) -> partMenu('l', a, "$a ($n)") }, albums.size)}
-${pickTable("Songs", tracks.withIndex().joinToString("") { (i, t) -> partMenu('s', "$i", "${i + 1}. ${t.artists.firstOrNull().orEmpty()} - ${t.title}") }, tracks.size)}
-<label class="check"><input type="checkbox" name="rest"> The songs in no part become one more part (otherwise they stay only here)</label></div>"""
-    return """<details class="card"><summary><b>New playlist from this one</b></summary><form method="post" action="$back"><input type="hidden" name="action" value="make">
+    return """<details class="card"><summary><b>New playlist from this one</b></summary><form method="post" action="$back" class="mk"><input type="hidden" name="action" value="make">
 <p class="muted">Always a new playlist on ${h(p.label(env))}: this one stays as it is. Preview shows the list as it is next to the result, before anything is made.</p>
 ${op("copy", "Copy", true)}
 ${if (others.isNotEmpty()) op("merge", """Merge with <select name="with" multiple size="3" style="width:auto;vertical-align:top" aria-label="The playlists to merge with">$otherOpts</select> <label class="check inline"><input type="checkbox" name="dedupe" checked> without doubles</label>""") else ""}
-${op("split", """Split every <input type="text" name="size" value="50" inputmode="numeric" style="width:5em" aria-label="Songs in each part"> songs""")}
-$byPicks
+${op("split", h(Texts.t("tools_make_split")))}
+${splitBox(playlist, tracks)}
 ${op("sort", """Sort by <select name="by" style="width:auto" aria-label="Sort by">$sorts</select>, then by <select name="then" style="width:auto" aria-label="Then by">$thens</select>""")}
 ${op("group", """Group by <select name="group" style="width:auto" aria-label="Group by"><option value="artist">Artist</option><option value="album">Album</option></select> (the songs of one artist or album brought together where the first is, in their order)""")}
 ${op("shuffle", "Shuffle (never two songs of the same artist in a row, where it can)")}
@@ -168,39 +160,158 @@ ${op("shuffle", "Shuffle (never two songs of the same artist in a row, where it 
 <p><button name="preview" value="1" class="secondary">Preview</button> <button>Make it</button></p></form></details>"""
 }
 
+/** The songs a split by hand lists, at most: a page of thousands of rows of buttons would be slow to use (the API takes any). */
+private const val SONG_ROWS = 1000
+
+/** A number no playlist has: put in a text in place of a count, so a script can put the real count there. */
+private const val N = 987654
+
+/**
+ * Split, as the app asks it: "Split by" with four answers, each saying what it makes; then only that
+ * answer's part: the artists or albums to tick (the biggest first, the top ones ticked), the songs
+ * to share out among parts (a column each), or every N songs; then what becomes of the songs in no
+ * part. The parts show and hide with CSS alone; a small script adds the live "This will create…".
+ */
+private fun Web.splitBox(playlist: Playlist, tracks: List<Track>): String {
+    fun t(k: String, vararg a: Any) = h(Texts.t(k, *a))
+    fun songs(n: Int) = h(Texts.plural("tools_make_n_songs", n, n))
+    val base = playlist.name
+    val artists = PlaylistOps.ranked(tracks, PlaylistOps.GroupKey.ARTIST)
+    val albums = PlaylistOps.ranked(tracks, PlaylistOps.GroupKey.ALBUM)
+    fun choice(v: String, icon: String, title: String, desc: String, eg: String?) =
+        """<label class="mk-choice"><input type="radio" name="splitby" value="$v">${ToolIcons.svg(icon, "mk-ic")}<span><b>${h(title)}</b><span class="muted">${h(desc)}</span>${if (eg != null) """<span class="mk-eg">${h(Texts.t("tools_make_split_eg", eg))}</span>""" else ""}</span></label>"""
+    fun ticks(kind: String, title: String, values: List<Pair<String, Int>>): String {
+        if (values.isEmpty()) return ""
+        val on = PlaylistOps.defaultPicks(values, restAsPart = true).toSet()
+        fun row(v: String, n: Int) = """<label class="check mk-row"><input type="checkbox" name="$kind" value="${h(v)}" data-n="$n"${if (v in on) " checked" else ""}> <span class="mk-v">${h(v)}</span> <span class="muted">${songs(n)}</span></label>"""
+        val few = 8
+        val more = values.drop(few)
+        return """<div class="mk-sec mk-$kind"><h4>${h(title)}</h4><p class="muted">${t("tools_make_pick_cap", PlaylistOps.maxPicks(true))}</p>
+${values.take(few).joinToString("") { (v, n) -> row(v, n) }}${if (more.isNotEmpty()) """<details><summary>${t("tools_make_show_all", values.size)}</summary>${more.joinToString("") { (v, n) -> row(v, n) }}</details>""" else ""}</div>"""
+    }
+    // By songs: a column per part, so where each song goes reads across its row.
+    val cols = PlaylistOps.MAX_PARTS
+    val songGrid = if (tracks.isEmpty()) "" else """<div class="mk-sec mk-songs"><div class="mk-names">${(1..cols).joinToString("") { n ->
+        """<label>${t("tools_make_part_chip", n, 0).substringBefore(" ·")}<input type="text" name="part$n" placeholder="${t("tools_make_part_name", base, n)}"></label>"""
+    }}</div><div class="mk-grid-wrap"><table class="mk-grid"><thead><tr><th></th><th>-</th>${(1..cols).joinToString("") { "<th>$it</th>" }}</tr></thead><tbody>${tracks.withIndex().take(SONG_ROWS).joinToString("") { (i, s) ->
+        val label = "${i + 1}. ${s.title} · ${s.artists.firstOrNull().orEmpty()}"
+        """<tr><td>${h(label)}</td><td><input type="radio" name="song$i" value="" checked aria-label="${h(label)}: -"></td>${(1..cols).joinToString("") { n -> """<td><input type="radio" name="song$i" value="$n" aria-label="${h(label)}: $n"></td>""" }}</tr>"""
+    }}</tbody></table></div>${if (tracks.size > SONG_ROWS) """<p class="muted">${t("tools_make_more", tracks.size - SONG_ROWS)}</p>""" else ""}</div>"""
+    val restTitle = Texts.t("tools_make_rest_title", N).let { h(it).replace("$N", """<span id="mk-restn"></span>""") }
+    val picks = if (tracks.isEmpty()) "" else """
+${ticks("artist", Texts.t("tools_make_pick_artists"), artists)}
+${ticks("album", Texts.t("tools_make_pick_albums"), albums)}
+$songGrid"""
+    val choices = (if (tracks.isEmpty()) "" else
+        choice("artist", "person", Texts.t("tools_make_split_artist"), Texts.t("tools_make_split_artist_desc"), artists.firstOrNull()?.let { Texts.t("tools_make_part_named", base, it.first) }) +
+        choice("album", "disc", Texts.t("tools_make_split_album"), Texts.t("tools_make_split_album_desc"), albums.firstOrNull()?.let { Texts.t("tools_make_part_named", base, it.first) }) +
+        choice("songs", "setlist", Texts.t("tools_make_split_songs"), Texts.t("tools_make_split_songs_desc"), null)) +
+        choice("size", "cut", Texts.t("tools_make_split_size_title"), Texts.t("tools_make_split_size_desc"), null)
+    return """<fieldset class="mk-split" data-total="${tracks.size}" data-base="${h(base)}" data-named="${t("tools_make_part_named", "{b}", "{v}")}" data-part="${t("tools_make_part_name", "{b}", N)}" data-rest="${t("tools_make_rest_name", "{b}")}"
+ data-one="${h(Texts.plural("tools_make_will_create", 1, 1))}" data-many="${h(Texts.plural("tools_make_will_create", 2, N))}" data-song="${h(Texts.plural("tools_make_n_songs", 1, 1))}" data-songs="${h(Texts.plural("tools_make_n_songs", 2, N))}" data-cap="${PlaylistOps.MAX_PARTS}">
+<legend>${t("tools_make_split_by")}</legend><div class="mk-choices">$choices</div>$picks
+<div class="mk-sec mk-size"><label>${t("tools_make_split_size")}</label><input type="text" name="size" value="50" inputmode="numeric" style="width:6em"></div>
+${if (tracks.isEmpty()) "" else """<div class="mk-rest"><h4>$restTitle</h4><label class="check"><input type="radio" name="rest" value="part" checked> ${t("tools_make_rest_keep")}</label><label class="check"><input type="radio" name="rest" value="drop"> ${t("tools_make_rest_drop", base)}</label></div>"""}
+<div class="mk-sum" id="mk-sum" aria-live="polite"></div></fieldset>$SPLIT_STYLE$SPLIT_SCRIPT"""
+}
+
+private const val SPLIT_STYLE = """<style>.mk-split{border:0;padding:0;margin:4px 0 12px 1.6em}.mk-split legend{font-weight:600;padding:0;margin-bottom:6px}
+.mk-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.mk-choice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:2px solid transparent;cursor:pointer;font-weight:400}
+.mk-choice:has(input:checked){border-color:var(--accent);background:var(--accent-2);color:var(--accent-2-ink)}.mk-choice input{margin-top:3px}
+.mk-choice>span{display:flex;flex-direction:column;gap:2px}.mk-choice .mk-eg{font-size:13px;opacity:.85}.mk-ic{width:22px;height:22px;flex:none;margin-top:1px}
+.mk-sec,.mk-rest{margin-top:12px}.mk-sec h4,.mk-rest h4{margin:0 0 2px}.mk-row{padding:2px 0}.mk-row .mk-v{flex:1}
+.mk-names{display:flex;flex-wrap:wrap;gap:8px}.mk-names label{display:flex;flex-direction:column;font-size:13px;width:12em}
+.mk-grid-wrap{max-height:28em;overflow:auto;margin-top:8px}.mk-grid{border-collapse:collapse;width:100%}.mk-grid th{position:sticky;top:0;background:var(--surface);text-align:center}
+.mk-grid td{padding:2px 4px;border-top:1px solid var(--line)}.mk-grid td:not(:first-child){text-align:center;width:2.4em}
+.mk-sum{margin-top:12px}.mk-sum:empty{display:none}.mk-sum b{display:block}.mk-sum ul{margin:4px 0 0;padding-left:1.4em}
+.mk-sec{display:none}.mk-split:not(:has(input[name=splitby]:checked)) .mk-rest{display:none}
+.mk-split:has(input[name=splitby][value=artist]:checked) .mk-artist,.mk-split:has(input[name=splitby][value=album]:checked) .mk-album,
+.mk-split:has(input[name=splitby][value=songs]:checked) .mk-songs,.mk-split:has(input[name=splitby][value=size]:checked) .mk-size{display:block}
+.mk-split:has(input[name=splitby][value=size]:checked) .mk-rest{display:none}.mk:has(input[name=op][value=split]:not(:checked)) .mk-split{display:none}
+@supports not selector(:has(a)){.mk-sec{display:block}}.mk>label.check{flex-wrap:wrap}</style>"""
+
+/** The live summary and the cap: counts from the ticks (an artist's or album's songs are on its box), nothing read again. */
+private const val SPLIT_SCRIPT = """<script>(function(){var S=document.querySelector('.mk-split');if(!S)return;var f=S.closest('form'),d=S.dataset,N='987654',total=+d.total,cap=+d.cap;
+function songs(n){return n==1?d.song:d.songs.replace(N,n)}
+function esc(s){var e=document.createElement('i');e.textContent=s;return e.innerHTML}
+function upd(){var by=(f.querySelector('input[name=splitby]:checked')||{}).value,keep=(f.querySelector('input[name=rest]:checked')||{}).value!=='drop';
+var base=(f.elements.name&&f.elements.name.value.trim())||d.base,rows=[],used=0;
+if(by==='artist'||by==='album'){var bs=[].slice.call(S.querySelectorAll('input[name='+by+']')),on=bs.filter(function(b){return b.checked}),max=cap-(keep?1:0);
+bs.forEach(function(b){b.disabled=!b.checked&&on.length>=max});on.forEach(function(b){rows.push([d.named.replace('{b}',base).replace('{v}',b.value),+b.dataset.n])})}
+else if(by==='songs'){var c={};[].slice.call(S.querySelectorAll('.mk-grid input:checked')).forEach(function(r){if(r.value)c[r.value]=(c[r.value]||0)+1});
+Object.keys(c).sort().forEach(function(k){var nm=f.elements['part'+k];rows.push([(nm&&nm.value.trim())||d.part.replace('{b}',base).replace(N,k),c[k]])})}
+else if(by==='size'){var n=parseInt(f.elements.size.value,10)||0;if(n>0)for(var i=0,k=1;i<total;i+=n,k++)rows.push([d.part.replace('{b}',base).replace(N,k),Math.min(n,total-i)])}
+rows.forEach(function(r){used+=r[1]});var rn=document.getElementById('mk-restn');
+if(by&&by!=='size'){if(rn)rn.textContent=total-used;if(keep&&total-used>0)rows.push([d.rest.replace('{b}',base),total-used])}
+var sum=document.getElementById('mk-sum');if(!by||!rows.length){sum.innerHTML='';return}
+sum.innerHTML='<b>'+esc(rows.length==1?d.one:d.many.replace(N,rows.length))+'</b><ul>'+rows.map(function(r){return '<li>'+esc(r[0])+' <span class="muted">· '+esc(songs(r[1]))+'</span></li>'}).join('')+'</ul>'}
+f.addEventListener('input',upd);f.addEventListener('change',upd);upd()})()</script>"""
+
 /** The options of the playlist page's form; the op as the API knows it. */
-private fun makeOptions(r: Web.Req): Pair<String, PlaylistMake.Options> {
+private fun Web.makeOptions(r: Web.Req, playlist: Playlist): Pair<String, PlaylistMake.Options> {
     val formOp = r.form["op"].orEmpty()
-    val parts = if (formOp != "splitby") emptyList() else {
-        val picks = r.rawForm.filter { it.first == "pick" && it.second.isNotEmpty() }.mapNotNull { (_, v) -> v.split(':', limit = 3).takeIf { it.size == 3 } }
-        val used = picks.mapNotNull { it[0].toIntOrNull() }.filter { it in 1..5 }.toSet()
-        used.sorted().map { n ->
-            val mine = picks.filter { it[0] == "$n" }
-            PlaylistMake.PartSpec(
-                r.form["part$n"], artists = mine.filter { it[1] == "a" }.map { it[2] }.toSet(), albums = mine.filter { it[1] == "l" }.map { it[2] }.toSet(),
-                positions = mine.filter { it[1] == "s" }.mapNotNull { it[2].toIntOrNull() }.toSet(),
-            )
-        }.ifEmpty { throw IllegalArgumentException("Give some artists, albums or songs a part.") }
+    val base = r.form["name"]?.trim()?.takeIf { it.isNotEmpty() } ?: playlist.name
+    val splitBy = r.form["splitby"]?.trim().orEmpty()
+    // The songs in no part: one more playlist ("part", and the old form's "on") or left out.
+    val restAsPart = r.form["rest"] == "on" || r.form["rest"] == "part"
+    val parts = when {
+        // The form before "Split by": a part per number, picked by "N:a|l|s:value".
+        formOp == "splitby" -> {
+            val picks = r.rawForm.filter { it.first == "pick" && it.second.isNotEmpty() }.mapNotNull { (_, v) -> v.split(':', limit = 3).takeIf { it.size == 3 } }
+            val used = picks.mapNotNull { it[0].toIntOrNull() }.filter { it in 1..5 }.toSet()
+            used.sorted().map { n ->
+                val mine = picks.filter { it[0] == "$n" }
+                PlaylistMake.PartSpec(
+                    r.form["part$n"], artists = mine.filter { it[1] == "a" }.map { it[2] }.toSet(), albums = mine.filter { it[1] == "l" }.map { it[2] }.toSet(),
+                    positions = mine.filter { it[1] == "s" }.mapNotNull { it[2].toIntOrNull() }.toSet(),
+                )
+            }.ifEmpty { throw IllegalArgumentException("Give some artists, albums or songs a part.") }
+        }
+        formOp != "split" -> emptyList()
+        splitBy == "" -> throw IllegalArgumentException(Texts.t("tools_make_split_by") + ": " + listOf("tools_make_split_artist", "tools_make_split_album", "tools_make_split_songs", "tools_make_split_size_title").joinToString(" / ") { Texts.t(it) } + "?")
+        splitBy == "size" -> emptyList()
+        // One playlist per ticked artist or album, named after it.
+        splitBy == "artist" || splitBy == "album" -> r.rawForm.filter { it.first == splitBy && it.second.isNotBlank() }.map { it.second }.distinct().map { v ->
+            PlaylistMake.PartSpec(Texts.t("tools_make_part_named", base, v), artists = if (splitBy == "artist") setOf(v) else emptySet(), albums = if (splitBy == "album") setOf(v) else emptySet())
+        }.ifEmpty { throw IllegalArgumentException(Texts.t("tools_make_need_one")) }
+        // The songs shared out by hand: "song<position>" = the part's number.
+        splitBy == "songs" -> {
+            val at = r.rawForm.mapNotNull { (k, v) -> k.removePrefix("song").takeIf { k.startsWith("song") }?.toIntOrNull()?.let { it to v.toIntOrNull() } }.filter { it.second != null }
+            at.mapNotNull { it.second }.distinct().sorted().map { n ->
+                PlaylistMake.PartSpec(r.form["part$n"]?.trim()?.takeIf { it.isNotEmpty() } ?: Texts.t("tools_make_part_name", base, n), positions = at.filter { it.second == n }.map { it.first }.toSet())
+            }.ifEmpty { throw IllegalArgumentException(Texts.t("tools_make_need_one")) }
+        }
+        else -> throw IllegalArgumentException("\"splitby\" is one of artist, album, songs, size.")
+    }
+    if (parts.isNotEmpty() && formOp == "split") {
+        if (parts.size + (if (restAsPart) 1 else 0) > PlaylistOps.MAX_PARTS) throw IllegalArgumentException(Texts.t("tools_make_too_many", PlaylistOps.MAX_PARTS))
+        if (!PlaylistOps.canSplit(parts.size, restAsPart)) throw IllegalArgumentException(Texts.t("tools_make_need_two"))
     }
     val by = PlaylistMake.sortKey(r.form["by"]) ?: PlaylistOps.SortKey.ARTIST
     val op = if (formOp == "splitby") "split" else formOp
     return op to PlaylistMake.Options(
-        size = if (formOp == "split") r.form["size"]?.trim()?.toIntOrNull() else null, sort = by,
+        size = if (formOp == "split" && splitBy == "size") r.form["size"]?.trim()?.toIntOrNull() else null, sort = by,
         then = PlaylistMake.sortKey(r.form["then"], "then")?.takeIf { op == "sort" }, group = PlaylistMake.groupKey(r.form["group"]) ?: PlaylistOps.GroupKey.ARTIST,
-        dropDuplicates = r.form["dedupe"] == "on", parts = parts, restAsPart = r.form["rest"] == "on",
+        dropDuplicates = r.form["dedupe"] == "on", parts = parts, restAsPart = restAsPart,
+        restName = if (formOp == "split") Texts.t("tools_make_rest_name", base) else null,
+        sizePartName = if (formOp == "split") { n -> Texts.t("tools_make_part_name", base, n) } else null,
     )
 }
 
 internal fun Web.makePost(r: Web.Req, p: MusicProvider, playlist: Playlist, back: String) {
     val with = r.rawForm.filter { it.first == "with" }.map { it.second }
-    val opts = runCatching { makeOptions(r) }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
+    val opts = runCatching { makeOptions(r, playlist) }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
     if (r.form["preview"] == "1") {
         val res = previewMake(p, playlist, opts.first, with, opts.second, r.form["name"])
         return res.fold({ (before, after) ->
             // The same form again, every field kept, to make what was shown.
             val again = r.rawForm.filter { it.first != "preview" }.joinToString("") { (k, v) -> """<input type="hidden" name="${h(k)}" value="${h(v)}">""" }
-            send(r.ex, 200, page("Preview: ${playlist.name}", previewHtml(before, after) +
-                """<form method="post" action="$back" class="card">$again<p><button>Make it</button> <a class="button secondary" href="$back">Back</a></p></form>""", wide = true))
+            // First the result in plain words: what will be created, each with its songs; then the lists.
+            val result = """<div class="card"><h2>${h(Texts.plural("tools_make_will_create", after.size, after.size))}</h2><ul>${after.joinToString("") { (n, t) -> """<li><b>${h(n)}</b> <span class="muted">· ${h(Texts.plural("tools_make_n_songs", t.size, t.size))}</span></li>""" }}</ul></div>"""
+            val make = if (after.size > 1) Texts.plural("tools_make_run_n", after.size, after.size) else "Make it"
+            send(r.ex, 200, page("Preview: ${playlist.name}", result + previewHtml(before, after) +
+                """<form method="post" action="$back" class="card">$again<p><button>${h(make)}</button> <a class="button secondary" href="$back">Back</a></p></form>""", wide = true))
         }, { redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") })
     }
     startMake(p, playlist, opts.first, with, opts.second, r.form["name"])
