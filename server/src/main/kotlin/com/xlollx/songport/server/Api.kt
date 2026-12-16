@@ -464,6 +464,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
     // Before the channels' calls: "history" is not a channel's id.
     if (apiNotifyHistory(method, rest, { apiJson(ex) }, ::json, ::error)) return
     if (apiDiag(ex, method, rest, query, ::json, ::error)) return
+    // The one-click update of a Docker server (UpdaterWeb.kt).
+    if (apiUpdater(ex, method, rest, ::json, ::error)) return
     // Multi syncs: one source kept on several targets (ApiMulti.kt).
     if (apiMulti(ex, method, rest, ::json, ::error)) return
     // Radio stations and Shazam as connectors (ApiRadio.kt), before the services' and the syncs' own calls.

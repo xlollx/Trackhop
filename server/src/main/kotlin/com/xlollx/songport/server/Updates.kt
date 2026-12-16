@@ -40,6 +40,9 @@ object Updates {
     /** True once [configure] ran: in the engine that may check (not another person's, on a shared server). */
     val configured: Boolean get() = file != null
 
+    /** The server's data folder once [configure] ran: where the one-click updater's address and token are kept ([Updater]). */
+    internal val dataDir: File? get() = file?.parentFile
+
     fun configure(dataDir: File, version: String, edition: Html.Edition, env: Map<String, String>, updatedBy: String? = null) {
         file = File(dataDir, "updates.properties")
         current = version.substringBefore(' ').trim()
