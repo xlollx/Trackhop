@@ -121,9 +121,9 @@ Bu bir hata değil, Spotify'ın kuralıdır; hızlı yol bunları okuyabilir. [S
 
 ## Görünüm
 
-Ayarlar › Görünüm bölümünde tema (sistemi izle, açık veya koyu) ve **Dinamik renkler** bulunur: Android 12 ve
-daha yeni sürümlerde uygulama, kendi çivit mavisi ve macenta renkleri yerine duvar kâğıdınızın renklerini (Material You) kullanabilir.
-Varsayılan olarak kapalıdır; başlık alanı her iki durumda da marka renklerini korur. Uygulama sistem yazı tipi boyutunu izler;
+Ayarlar › Görünüm bölümünde tema (sistemi izle, açık veya koyu) ve **Stil** bulunur: varsayılan olarak Plak, ya da Classic,
+Saten alüminyum ve Ceviz. **Duvar kâğıdından vurgular** (Android 12 ve üzeri, varsayılan olarak kapalı) düğmelere, seçimlere ve bağlantılara
+duvar kâğıdınızın renklerini (Material You) verir; gerisi stilde kalır. Uygulama sistem yazı tipi boyutunu izler;
 %130'un üzerinde alt çubuk yalnızca seçili sekmenin adını gösterir. **Kart stili**, senkronizasyon kartlarının görünümüyle ilgili ayarları bir araya getirir:
 renkler, durum, geçmiş çalıştırmalar, **Kart boyutu** (Büyük, Orta, Küçük) ve **Minimal görünüm** (ızgarada küçük kutucuklar);
 böylece ekrana daha fazla senkronizasyon sığar. Tablet veya yan tutulan telefonda sekmeler yan çubuğa geçer ve kartlar sütunlara dizilir.

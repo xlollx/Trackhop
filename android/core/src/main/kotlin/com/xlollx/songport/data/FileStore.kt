@@ -112,15 +112,23 @@ data class Settings(
     val shareTarget: String = "",
     /** Light or dark: "SYSTEM" (follow the phone), "LIGHT" or "DARK". */
     val themeMode: String = "SYSTEM",
-    /** Material You: the phone's own colours instead of the brand palette (Android 12+). */
+    /**
+     * The old brand theme's Material You switch, read only to carry it over ([Looks.migrated]): on there,
+     * it becomes [wallpaperAccents]. Always false once the settings are loaded.
+     */
     val dynamicColor: Boolean = false,
-    /** The look beside light/dark: "default" (the brand theme) or a named style ("classic"). A style wins over [dynamicColor]. */
-    val themeStyle: String = "default",
+    /** The wallpaper's colours (Material You, Android 12+) on the style's accents: buttons, selections, links, Vinyl's record. */
+    val wallpaperAccents: Boolean = false,
+    /**
+     * The look beside light/dark: a [Looks] key, Vinyl unless another style is chosen. Absent (a state
+     * from before the styles), the old default's key, which [Looks.migrated] turns into Vinyl.
+     */
+    val themeStyle: String = Looks.OLD_DEFAULT,
     /** The style's material (brushed metal, grooves, wood grain) drawn; off: its flat colours only. */
     val themeTexture: Boolean = true,
     /** The style the home-screen widgets' colours follow, when not the app's ([themeStyle]): chosen in the style's "Apply to" dialog. */
     val widgetStyle: String? = null,
-    /** A sync's colour washes its whole card; null: the style's own way (Default fills, the others wear it as an accent). */
+    /** A sync's colour washes its whole card; null: the style's own way (an accent). */
     val themeFillCards: Boolean? = null,
     /** How coloured sync cards wear their colour (CardAccent key) unless a sync chooses its own. */
     val cardAccent: String = "classic",
@@ -437,7 +445,7 @@ open class FileStore(val dir: File) {
      * beside it (`store.json.before-restore`). False, and nothing changed, when the copy cannot be read or saved.
      */
     fun restoreGoodCopy(): Boolean {
-        val restored = runCatching { com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(json.decodeFromString<StoreData>(goodCopy.readText())))) }.getOrNull() ?: return false
+        val restored = runCatching { Looks.normalized(com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(json.decodeFromString<StoreData>(goodCopy.readText()))))) }.getOrNull() ?: return false
         flush()
         runCatching { if (file.exists()) AtomicFiles.copy(file, File(file.parentFile, BEFORE_RESTORE)) }
         val before = synchronized(lock) { _state.value.also { _state.value = restored } }
@@ -470,17 +478,17 @@ open class FileStore(val dir: File) {
     }
 
     private fun load(): StoreData {
-        if (!file.exists()) return StoreData()
+        if (!file.exists()) return Looks.normalized(StoreData())
         var text: String? = null
         return try {
             text = file.readText()
             // Radio and Shazam syncs from before their connectors are brought to them (sync/RadioConnectors).
-            com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(json.decodeFromString<StoreData>(text)))).also { keepGoodCopy(text) }
+            Looks.normalized(com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(json.decodeFromString<StoreData>(text))))).also { keepGoodCopy(text) }
         } catch (e: Exception) {
             // Fallback, after the usual read: a newer version's state (the person went back a version)
             // read with what this one does not know left at its defaults, rather than an empty start.
             // The file as it was is kept aside first, never written over.
-            val lenientRead = text?.let { t -> runCatching { com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(lenient.decodeFromString<StoreData>(t)))) }.getOrNull() }
+            val lenientRead = text?.let { t -> runCatching { Looks.normalized(com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(lenient.decodeFromString<StoreData>(t))))) }.getOrNull() }
             val aside = lenientRead?.let { runCatching { File(file.parentFile, "$NEWER_PREFIX${System.currentTimeMillis()}").also { file.copyTo(it, overwrite = true) } }.getOrNull() }
             if (lenientRead != null && aside != null) {
                 readLenientlyCopy = aside
@@ -513,7 +521,9 @@ open class FileStore(val dir: File) {
             val scheduled = if (labelled.jobs !== before.jobs || labelled.settings.savedSchedules !== before.settings.savedSchedules) com.xlollx.songport.sync.Schedules.normalized(before, labelled) else labelled
             // And a radio or Shazam sync is on its connector, however it was written (a configuration
             // file, a backup, an older form of the API): sync/RadioConnectors.
-            next = if (scheduled.jobs !== before.jobs || scheduled.settings.radioStations !== before.settings.radioStations) com.xlollx.songport.sync.RadioConnectors.normalized(scheduled) else scheduled
+            val radio = if (scheduled.jobs !== before.jobs || scheduled.settings.radioStations !== before.settings.radioStations) com.xlollx.songport.sync.RadioConnectors.normalized(scheduled) else scheduled
+            // And the style keys are this version's, whatever wrote them (a backup from before Vinyl was the default): Looks.
+            next = if (radio.settings !== before.settings) Looks.normalized(radio) else radio
             _state.value = next
             // Nothing changed (given an equal state, the flow keeps the one it had): nothing to write, as
             // when a run puts again the matches it used the same day. A write that failed is tried again.

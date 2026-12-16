@@ -110,7 +110,6 @@ import com.xlollx.songport.ui.Helps
 import com.xlollx.songport.ui.tourTarget
 import com.xlollx.songport.ui.AddTrackDialog
 import com.xlollx.songport.ui.AppTopBar
-import com.xlollx.songport.ui.pageBackdrop
 import com.xlollx.songport.ui.themePage
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -222,7 +221,7 @@ class MainActivity : ComponentActivity() {
                 )
                 onDispose {}
             }
-            AppTheme(mode = themeMode, dynamicColor = settings.settings.dynamicColor, style = settings.settings.themeStyle, texture = settings.settings.themeTexture, fillCards = settings.settings.themeFillCards) {
+            AppTheme(mode = themeMode, style = settings.settings.themeStyle, wallpaperAccents = settings.settings.wallpaperAccents, texture = settings.settings.themeTexture, fillCards = settings.settings.themeFillCards) {
                 val isLocked by locked.collectAsState()
                 // The window's shape (phone, phone on its side, tablet), worked out here once for every screen.
                 val config = androidx.compose.ui.platform.LocalConfiguration.current
@@ -1295,13 +1294,8 @@ private fun MainScreen(
             // With the keyboard open the tab ends above it, so the field being typed in scrolls into view.
             // Not the sync list: its search field is at the top, and the cards go on under the keyboard
             // as they do under the glass bar (the list pads its own end to clear it).
-            // The tab's glow, behind the bar and the page; not under an open tool, which has a bar of its own.
-            // A style with a material of its own draws its page instead (brushed metal, grooves, the face).
-            val themed = !com.xlollx.songport.ui.LocalThemeLook.current.isDefault
-            val backdrop = if (themed || (tab == MainActivity.TAB_TOOLS && toolSubpage) || (tab == MainActivity.TAB_DISCOVER && discoverSubpage)) null else com.xlollx.songport.ui.PageBackdrop.of(tab)
-            // One modifier per glow: recomposing this page does not paint it again.
-            val glow = remember(backdrop) { Modifier.pageBackdrop(backdrop) }
-            Box(Modifier.fillMaxSize().themePage().then(glow).hazeSource(state = haze).padding(top = padding.calculateTopPadding()).then(if (tab == MainActivity.TAB_SYNCS) Modifier else Modifier.imePadding())) {
+            // The style's page behind the bar and the content (brushed metal, grooves, the face).
+            Box(Modifier.fillMaxSize().themePage().hazeSource(state = haze).padding(top = padding.calculateTopPadding()).then(if (tab == MainActivity.TAB_SYNCS) Modifier else Modifier.imePadding())) {
             // A readable column in the middle of a wide window; the sync cards get room for two columns.
             Column(Modifier.fillMaxSize()) {
             // No internet: a slim line at the top of the other tabs (the Syncs tab says it in its status line).

@@ -207,7 +207,7 @@ class StoreScreenshots {
         store.updateSettings {
             it.copy(
                 connectors = listOf("spotify", yt, fourth, "deezer", "jellyfin"), connectorsInit = true,
-                onboardingDone = true, tourDone = true, themeMode = "DARK", dynamicColor = false, newLook = true,
+                onboardingDone = true, tourDone = true, themeMode = "DARK", wallpaperAccents = false, newLook = true,
                 // Store pictures in the Vinyl style, dark (user 09/12: "lo stile vinile nero che attrae").
                 themeStyle = "vinyl",
                 supportPromptDone = true, appOpens = 1, supportNudgeSeen = 0, shareTarget = yt,
@@ -1240,12 +1240,12 @@ class StoreScreenshots {
             open(tab(MainActivity.TAB_SYNCS), "tab syncs update") { waitText(firstJob) }
             snap("00_tab_${t}_syncs_update")
             app.getSharedPreferences("app_updates", 0).edit().clear().commit()
-            store.updateSettings { it.copy(dynamicColor = true) }; store.flush()
+            store.updateSettings { it.copy(wallpaperAccents = true) }; store.flush()
             open(tab(MainActivity.TAB_SYNCS), "tab syncs dynamic") { waitText(firstJob) }
             snap("00_tab_${t}_syncs_dynamic")
             open(tab(MainActivity.TAB_TOOLS), "tab tools dynamic") { Thread.sleep(1000) }
             snap("00_tab_${t}_tools_dynamic")
-            store.updateSettings { it.copy(dynamicColor = false) }; store.flush()
+            store.updateSettings { it.copy(wallpaperAccents = false) }; store.flush()
             step("sideways") { shell("settings put system accelerometer_rotation 0"); shell("settings put system user_rotation 1"); Thread.sleep(3000) }
             tabsFromTop("${t}_land")
             step("upright") { shell("settings put system user_rotation 0"); Thread.sleep(2000) }

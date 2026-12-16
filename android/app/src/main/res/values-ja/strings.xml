@@ -970,8 +970,6 @@
     <string name="settings_theme_system">システム</string>
     <string name="settings_theme_light">ライト</string>
     <string name="settings_theme_dark">ダーク</string>
-    <string name="settings_dynamic_color">ダイナミックカラー（Material You）</string>
-    <string name="settings_dynamic_color_desc">Trackhop の配色ではなく、壁紙の色を使います。タイトルのバナーはブランドカラーのままです。</string>
     <string name="settings_dynamic_color_unavailable">Android 12 以降が必要です。</string>
 
     <!-- Unplayable tracks tool -->
@@ -1235,7 +1233,6 @@
     <string name="tools_row_poster">ジャケットと QR コード入りの共有カード。</string>
     <string name="tools_row_unplayable">グレー表示の曲を見つけ、再生できるバージョンに置き換え。</string>
     <string name="settings_battery_summary">一部の端末はバックグラウンドのアプリを停止します。Trackhop を電池の最適化から除外してください。</string>
-    <string name="settings_dynamic_color_summary">Trackhop の色の代わりに壁紙の色を使います。</string>
     <string name="settings_notifications_summary">スケジュールした同期で曲が変わったときや、同期が失敗したとき。</string>
     <string name="settings_developer_summary">接続ログ、技術レポート、通信のキャプチャ。</string>
     <string name="settings_new_look_summary">数値と最近の実行履歴を表示する同期カード。</string>
@@ -2156,26 +2153,9 @@
         <item quantity="other">全%1$dか所に追加</item>
     </plurals>
     <string name="settings_card_style">カードのスタイル</string>
-    <string name="settings_card_style_summary">色、状態、実行履歴、サイズ、表示</string>
-    <string name="settings_card_accent">色付きの同期カード</string>
-    <string name="card_accent_note">色を持つ同期がその色をどう表示するか。色は同期のメニュー › スタイルで選びます。</string>
-    <string name="route_glow_note">カードの角に2つのサービスの色をやわらかく光らせます。各同期のスタイルで個別に変更できます。</string>
+    <string name="settings_card_style_summary">状態、実行履歴、サイズ、表示</string>
     <string name="status_place_note">前回の実行結果をカードのどこに表示するか。</string>
     <string name="run_history_note">カードで最近の実行をどう表示するか：変更あり、変化なし、失敗。</string>
-    <string name="settings_route_glow">カードにサービスの色</string>
-    <string name="route_glow_plain">色のないカード</string>
-    <string name="route_glow_all">すべてのカード</string>
-    <string name="job_route_glow">サービスの色</string>
-    <string name="route_glow_on">オン</string>
-    <string name="route_glow_off">オフ</string>
-    <string name="accent_classic">クラシックな帯</string>
-    <string name="accent_fade">フェードする帯</string>
-    <string name="accent_outline">細い枠線</string>
-    <string name="accent_crescent">三日月</string>
-    <string name="accent_pill">浮いたバー</string>
-    <string name="accent_wash">グラデーション</string>
-    <string name="accent_default">設定と同じ</string>
-    <string name="job_accent_style">カードでの色の見せ方</string>
     <string name="settings_run_history">カードの過去の実行</string>
     <string name="history_bars">バー</string>
     <string name="history_chart">ミニグラフ</string>
@@ -4256,13 +4236,14 @@
     <string name="truck_radio_done">書き出しました：%1$s</string>
     <string name="truck_radio_none">書き出すラジオ局がありません。先にラジオを追加してください。</string>
     <string name="settings_theme_style">スタイル</string>
-    <string name="settings_theme_style_default">デフォルト</string>
     <string name="settings_theme_style_classic">クラシック</string>
-    <string name="theme_style_default_desc">インディゴ、Trackhop の色</string>
     <string name="theme_style_classic_desc">グループ化されたリスト、システムブルー</string>
     <string name="settings_theme_style_satin">サテンアルミニウム</string>
     <string name="theme_style_satin_desc">ヘアライン仕上げの金属とグラファイト</string>
     <string name="settings_theme_style_vinyl">ビニール</string>
+    <string name="settings_wallpaper_accents">壁紙のアクセント</string>
+    <string name="settings_wallpaper_accents_summary">ボタン、選択、リンクを壁紙の色に。その他はスタイルのまま</string>
+    <string name="style_default_name">%1$s（デフォルト）</string>
     <string name="theme_style_vinyl_desc">ラベルを印刷したレコード</string>
     <string name="settings_theme_style_walnut">ウォルナット</string>
     <string name="theme_style_walnut_desc">ウォルナットの70年代のレシーバー</string>
@@ -4275,8 +4256,6 @@
     <string name="nway_open_group">グループを開く</string>
     <string name="style_confirm_title">%1$s を使いますか?</string>
     <string name="style_confirm_text">すべての画面とウィジェットの見た目が変わります。同期の色は色相を保ちます。</string>
-    <string name="style_confirm_default_title">デフォルトに戻しますか?</string>
-    <string name="style_confirm_default_text">すべての画面とウィジェットがインディゴに戻ります。</string>
     <string name="style_scope_app">アプリ</string>
     <string name="style_scope_widgets">ウィジェット</string>
     <string name="style_apply">適用</string>
@@ -4331,7 +4310,6 @@
     <plurals name="status_syncs">
         <item quantity="other">%d 件の同期</item>
     </plurals>
-    <string name="card_option_by_style">%1$s では同期の色はスタイル自体が表します</string>
     <!-- A multi sync up to date but for some targets' songs not found: "Updated · 1 not found (Amazon Music)". -->
     <plurals name="group_not_found_count">
         <item quantity="other">%1$d 曲が見つかりません</item>

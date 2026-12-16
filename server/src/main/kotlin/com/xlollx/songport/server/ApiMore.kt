@@ -182,7 +182,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
         rest == listOf("settings") && (method == "PATCH" || method == "PUT") -> {
             val b = body() ?: return true.also { badJson() }
             b.text("theme")?.let { t -> if (Theme.ALL.none { it.first == t }) return true.also { error(400, "\"theme\" is one of ${Theme.ALL.joinToString(", ") { it.first }}.") } }
-            b.text("style")?.let { t -> if (Look.STYLES.none { it.first == t }) return true.also { error(400, "\"style\" is one of ${Look.STYLES.joinToString(", ") { it.first }}.") } }
+            b.text("style")?.let { t -> if (!Look.accepts(t)) return true.also { error(400, "\"style\" is one of ${Look.STYLES.joinToString(", ") { it.first }}.") } }
             val schedule = b.text("backupSchedule")?.uppercase()?.let { s ->
                 Schedule.entries.firstOrNull { it.name == s && it in listOf(Schedule.MANUAL, Schedule.DAILY, Schedule.WEEKLY) }
                     ?: return true.also { error(400, "\"backupSchedule\" is manual, daily or weekly.") }

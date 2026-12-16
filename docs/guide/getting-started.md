@@ -120,9 +120,9 @@ rule, not an error; the quick route reads them. See [Troubleshooting](troublesho
 
 ## Appearance
 
-Settings › Appearance has the theme (follow the system, light or dark) and **Dynamic colours**: on Android 12 and
-newer the app can take the colours of your wallpaper (Material You) instead of its own indigo and magenta. It is off
-by default; the title banner keeps the brand colours either way. The app follows the system font size, and above
+Settings › Appearance has the theme (follow the system, light or dark) and the **Style**: Vinyl by default, or Classic,
+Satin aluminium and Walnut. **Accents from your wallpaper** (Android 12 and newer, off by default) gives the buttons,
+selections and links your wallpaper's colours (Material You); the style keeps the rest. The app follows the system font size, and above
 130% the bottom bar shows the name of the selected tab only. **Card style** groups how the sync cards look:
 colours, status, past runs, **Card size** (Large, Medium, Small) and **Minimal view** (small tiles in a grid), which
 fit more syncs on the screen. On a tablet or a phone on its side the tabs move to a rail and the cards sit in columns.

@@ -985,8 +985,6 @@
     <string name="settings_theme_system">Sistema</string>
     <string name="settings_theme_light">Claro</string>
     <string name="settings_theme_dark">Escuro</string>
-    <string name="settings_dynamic_color">Cores dinâmicas (Material You)</string>
-    <string name="settings_dynamic_color_desc">As cores do seu papel de parede no lugar das do Trackhop. O painel do título mantém as cores da marca.</string>
     <string name="settings_dynamic_color_unavailable">Requer Android 12 ou mais recente.</string>
 
     <!-- Unplayable tracks tool -->
@@ -1275,7 +1273,6 @@
     <string name="tools_row_poster">Um cartão para compartilhar com capas e um código QR.</string>
     <string name="tools_row_unplayable">Encontre faixas em cinza e troque por versões que tocam.</string>
     <string name="settings_battery_summary">Alguns celulares param apps em segundo plano: tire o Trackhop da otimização de bateria.</string>
-    <string name="settings_dynamic_color_summary">As cores do seu papel de parede em vez das do Trackhop.</string>
     <string name="settings_notifications_summary">Quando uma sincronização agendada muda faixas, ou alguma falha.</string>
     <string name="settings_developer_summary">Registro de conexões, relatório técnico, captura de tráfego.</string>
     <string name="settings_new_look_summary">Cartões de sincronização com números e histórico recente.</string>
@@ -2211,26 +2208,9 @@
         <item quantity="other">adicionada a todos os %1$d</item>
     </plurals>
     <string name="settings_card_style">Estilo dos cartões</string>
-    <string name="settings_card_style_summary">Cores, status, execuções, tamanho e visualização</string>
-    <string name="settings_card_accent">Cartões de sync coloridos</string>
-    <string name="card_accent_note">Como uma sincronização com cor própria a mostra. A cor é escolhida no menu dela › Estilo.</string>
-    <string name="route_glow_note">Um brilho suave nas cores dos dois serviços nos cantos do cartão. Cada sincronização pode escolher diferente no seu Estilo.</string>
+    <string name="settings_card_style_summary">Status, execuções, tamanho e visualização</string>
     <string name="status_place_note">Onde o cartão diz como foi a última execução.</string>
     <string name="run_history_note">Como o cartão mostra as últimas execuções: com mudanças, nada novo ou com falha.</string>
-    <string name="settings_route_glow">Cores dos serviços nos cartões</string>
-    <string name="route_glow_plain">Cartões sem cor</string>
-    <string name="route_glow_all">Todos os cartões</string>
-    <string name="job_route_glow">Cores dos serviços</string>
-    <string name="route_glow_on">Sim</string>
-    <string name="route_glow_off">Não</string>
-    <string name="accent_classic">Faixa clássica</string>
-    <string name="accent_fade">Faixa que esmaece</string>
-    <string name="accent_outline">Contorno fino</string>
-    <string name="accent_crescent">Meia-lua</string>
-    <string name="accent_pill">Barra flutuante</string>
-    <string name="accent_wash">Degradê</string>
-    <string name="accent_default">Como nas Configurações</string>
-    <string name="job_accent_style">Como o cartão mostra a cor</string>
     <string name="settings_run_history">Execuções anteriores nos cartões</string>
     <string name="history_bars">Barras</string>
     <string name="history_chart">Minigráfico</string>
@@ -4400,13 +4380,14 @@
     <string name="truck_radio_done">Gravado: %1$s</string>
     <string name="truck_radio_none">Nenhuma estação para gravar: adicione uma rádio primeiro.</string>
     <string name="settings_theme_style">Estilo</string>
-    <string name="settings_theme_style_default">Padrão</string>
     <string name="settings_theme_style_classic">Clássico</string>
-    <string name="theme_style_default_desc">Índigo, as cores do Trackhop</string>
     <string name="theme_style_classic_desc">Listas agrupadas, azul do sistema</string>
     <string name="settings_theme_style_satin">Alumínio acetinado</string>
     <string name="theme_style_satin_desc">Metal escovado e grafite</string>
     <string name="settings_theme_style_vinyl">Vinil</string>
+    <string name="settings_wallpaper_accents">Destaques do papel de parede</string>
+    <string name="settings_wallpaper_accents_summary">Botões, seleções e links nas cores do seu papel de parede; o resto segue o estilo</string>
+    <string name="style_default_name">%1$s (padrão)</string>
     <string name="theme_style_vinyl_desc">Discos com rótulos impressos</string>
     <string name="settings_theme_style_walnut">Nogueira</string>
     <string name="theme_style_walnut_desc">Um receiver dos anos 70 em nogueira</string>
@@ -4419,8 +4400,6 @@
     <string name="nway_open_group">Abrir grupo</string>
     <string name="style_confirm_title">Usar %1$s?</string>
     <string name="style_confirm_text">Todas as telas e os widgets mudam de visual. As cores das syncs mantêm o tom.</string>
-    <string name="style_confirm_default_title">Voltar ao Padrão?</string>
-    <string name="style_confirm_default_text">Todas as telas e os widgets voltam ao índigo.</string>
     <string name="style_scope_app">App</string>
     <string name="style_scope_widgets">Widgets</string>
     <string name="style_apply">Aplicar</string>
@@ -4477,7 +4456,6 @@
         <item quantity="many">%d syncs</item>
         <item quantity="other">%d syncs</item>
     </plurals>
-    <string name="card_option_by_style">Em %1$s o próprio estilo mostra a cor da sync</string>
     <!-- A multi sync up to date but for some targets' songs not found: "Updated · 1 not found (Amazon Music)". -->
     <plurals name="group_not_found_count">
         <item quantity="one">%1$d não encontrada</item>

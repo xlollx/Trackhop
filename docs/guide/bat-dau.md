@@ -112,9 +112,9 @@ Spotify, không phải lỗi; kết nối nhanh đọc được chúng. Xem [Kh�
 
 ## Giao diện
 
-Settings › Appearance có phần giao diện (theo hệ thống, sáng hoặc tối) và **Dynamic colours**: trên Android 12
-trở lên, ứng dụng có thể lấy màu từ hình nền (Material You) thay vì màu chàm và đỏ tía riêng. Tính năng này tắt
-theo mặc định; dải tiêu đề vẫn giữ màu thương hiệu trong cả hai trường hợp. Ứng dụng dùng cỡ chữ của hệ thống, và khi cỡ chữ trên
+Settings › Appearance có phần giao diện (theo hệ thống, sáng hoặc tối) và **Style**: mặc định là Vinyl, hoặc Classic,
+Satin aluminium và Walnut. **Accents from your wallpaper** (Android 12 trở lên, tắt theo mặc định) cho nút, lựa chọn và liên kết
+lấy màu từ hình nền (Material You); phần còn lại vẫn theo phong cách. Ứng dụng dùng cỡ chữ của hệ thống, và khi cỡ chữ trên
 130%, thanh dưới chỉ hiển thị tên tab đang chọn. **Card style** gom các tùy chọn về giao diện thẻ đồng bộ:
 màu sắc, trạng thái, các lần chạy trước, **Card size** (Large, Medium, Small) và **Minimal view** (các ô nhỏ
 xếp dạng lưới), giúp hiển thị nhiều lần đồng bộ hơn trên màn hình. Trên máy tính bảng hoặc điện thoại xoay ngang,

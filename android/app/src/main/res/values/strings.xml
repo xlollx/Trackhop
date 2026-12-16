@@ -1001,8 +1001,6 @@
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
-    <string name="settings_dynamic_color">Dynamic colours (Material You)</string>
-    <string name="settings_dynamic_color_desc">The colours of your wallpaper instead of Trackhop\'s own. The title banner keeps the brand colours.</string>
     <string name="settings_dynamic_color_unavailable">Needs Android 12 or newer.</string>
 
     <!-- Unplayable tracks tool -->
@@ -1284,7 +1282,6 @@
     <string name="tools_row_poster">A shareable card with covers and a QR code.</string>
     <string name="tools_row_unplayable">Find greyed-out tracks and swap in versions that play.</string>
     <string name="settings_battery_summary">Some phones stop background apps: exclude Trackhop from battery optimisation.</string>
-    <string name="settings_dynamic_color_summary">Your wallpaper\'s colours instead of Trackhop\'s.</string>
     <string name="settings_notifications_summary">When a scheduled sync changes tracks, or any sync fails.</string>
     <string name="settings_developer_summary">Connections log, technical report, traffic capture.</string>
     <string name="settings_new_look_summary">Sync cards with run numbers and recent history.</string>
@@ -2222,26 +2219,9 @@
         <item quantity="other">added to all %1$d</item>
     </plurals>
     <string name="settings_card_style">Card style</string>
-    <string name="settings_card_style_summary">Colours, status, past runs, size and view</string>
-    <string name="settings_card_accent">Coloured sync cards</string>
-    <string name="card_accent_note">How a sync with its own colour shows it. A sync\'s colour is chosen in its menu › Style.</string>
-    <string name="route_glow_note">A soft glow of the two services\' colours in the card\'s corners. Each sync can choose otherwise in its Style.</string>
+    <string name="settings_card_style_summary">Status, past runs, size and view</string>
     <string name="status_place_note">Where a card says how its last run went.</string>
     <string name="run_history_note">How a card shows its last runs: with changes, nothing new, or failed.</string>
-    <string name="settings_route_glow">Service colours on cards</string>
-    <string name="route_glow_plain">Cards without a colour</string>
-    <string name="route_glow_all">All cards</string>
-    <string name="job_route_glow">Service colours</string>
-    <string name="route_glow_on">On</string>
-    <string name="route_glow_off">Off</string>
-    <string name="accent_classic">Classic band</string>
-    <string name="accent_fade">Fading band</string>
-    <string name="accent_outline">Thin outline</string>
-    <string name="accent_crescent">Crescent</string>
-    <string name="accent_pill">Floating bar</string>
-    <string name="accent_wash">Colour wash</string>
-    <string name="accent_default">As in Settings</string>
-    <string name="job_accent_style">How the card wears its colour</string>
     <string name="settings_run_history">Past runs on cards</string>
     <string name="history_bars">Bars</string>
     <string name="history_chart">Mini chart</string>
@@ -4400,13 +4380,14 @@
     <string name="truck_radio_done">Written: %1$s</string>
     <string name="truck_radio_none">No radio station to write: add a radio first.</string>
     <string name="settings_theme_style">Style</string>
-    <string name="settings_theme_style_default">Default</string>
     <string name="settings_theme_style_classic">Classic</string>
-    <string name="theme_style_default_desc">Indigo, the Trackhop colours</string>
     <string name="theme_style_classic_desc">Grouped lists, system blue</string>
     <string name="settings_theme_style_satin">Satin aluminium</string>
     <string name="theme_style_satin_desc">Brushed metal and graphite</string>
     <string name="settings_theme_style_vinyl">Vinyl</string>
+    <string name="settings_wallpaper_accents">Accents from your wallpaper</string>
+    <string name="settings_wallpaper_accents_summary">Buttons, selections and links in your wallpaper\'s colours; the style keeps the rest</string>
+    <string name="style_default_name">%1$s (default)</string>
     <string name="theme_style_vinyl_desc">Records with printed labels</string>
     <string name="settings_theme_style_walnut">Walnut</string>
     <string name="theme_style_walnut_desc">A 70s receiver in walnut</string>
@@ -4419,8 +4400,6 @@
     <string name="nway_open_group">Open group</string>
     <string name="style_confirm_title">Use %1$s?</string>
     <string name="style_confirm_text">Every screen and the widgets change look. Sync colours keep their hue.</string>
-    <string name="style_confirm_default_title">Back to Default?</string>
-    <string name="style_confirm_default_text">Every screen and the widgets go back to indigo.</string>
     <string name="style_scope_app">App</string>
     <string name="style_scope_widgets">Widgets</string>
     <string name="style_apply">Apply</string>
@@ -4476,7 +4455,6 @@
     <string name="status_next_run">next run %1$s</string>
     <string name="syncs_menu">List options</string>
     <string name="filter_all">All</string>
-    <string name="card_option_by_style">In %1$s the sync\'s colour is worn by the style itself</string>
     <!-- A multi sync up to date but for some targets' songs not found: "Updated · 1 not found (Amazon Music)". -->
     <plurals name="group_not_found_count">
         <item quantity="one">%1$d not found</item>

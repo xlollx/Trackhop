@@ -1015,8 +1015,6 @@
     <string name="settings_theme_system">Как в системе</string>
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Тёмная</string>
-    <string name="settings_dynamic_color">Динамические цвета (Material You)</string>
-    <string name="settings_dynamic_color_desc">Цвета ваших обоев вместо цветов Trackhop. Заголовок сохраняет фирменные цвета.</string>
     <string name="settings_dynamic_color_unavailable">Нужен Android 12 или новее.</string>
 
     <!-- Unplayable tracks tool -->
@@ -1334,7 +1332,6 @@
     <string name="tools_row_poster">Карточка с обложками и QR-кодом, чтобы поделиться.</string>
     <string name="tools_row_unplayable">Найдите серые треки и замените их версиями, которые играют.</string>
     <string name="settings_battery_summary">Некоторые телефоны останавливают фоновые приложения: исключите Trackhop из оптимизации батареи.</string>
-    <string name="settings_dynamic_color_summary">Цвета ваших обоев вместо цветов Trackhop.</string>
     <string name="settings_notifications_summary">Когда синхронизация по расписанию меняет треки или любая завершается ошибкой.</string>
     <string name="settings_developer_summary">Журнал подключений, технический отчёт, запись трафика.</string>
     <string name="settings_new_look_summary">Карточки синхронизаций с цифрами и недавней историей.</string>
@@ -2297,26 +2294,9 @@
         <item quantity="other">добавлено во все %1$d</item>
     </plurals>
     <string name="settings_card_style">Стиль карточек</string>
-    <string name="settings_card_style_summary">Цвета, статус, запуски, размер и вид</string>
-    <string name="settings_card_accent">Цветные карточки синхронизаций</string>
-    <string name="card_accent_note">Как синхронизация со своим цветом его показывает. Цвет выбирается в её меню › Стиль.</string>
-    <string name="route_glow_note">Мягкое свечение в цветах двух сервисов в углах карточки. Каждая синхронизация может выбрать иначе в своём Стиле.</string>
+    <string name="settings_card_style_summary">Статус, запуски, размер и вид</string>
     <string name="status_place_note">Где карточка показывает, как прошёл последний запуск.</string>
     <string name="run_history_note">Как карточка показывает последние запуски: с изменениями, без нового или с ошибкой.</string>
-    <string name="settings_route_glow">Цвета сервисов на карточках</string>
-    <string name="route_glow_plain">Карточки без цвета</string>
-    <string name="route_glow_all">Все карточки</string>
-    <string name="job_route_glow">Цвета сервисов</string>
-    <string name="route_glow_on">Вкл.</string>
-    <string name="route_glow_off">Выкл.</string>
-    <string name="accent_classic">Классическая полоса</string>
-    <string name="accent_fade">Затухающая полоса</string>
-    <string name="accent_outline">Тонкая рамка</string>
-    <string name="accent_crescent">Полумесяц</string>
-    <string name="accent_pill">Плавающая полоска</string>
-    <string name="accent_wash">Градиент</string>
-    <string name="accent_default">Как в настройках</string>
-    <string name="job_accent_style">Как карточка показывает цвет</string>
     <string name="settings_run_history">Прошлые запуски на карточках</string>
     <string name="history_bars">Полоски</string>
     <string name="history_chart">Мини-график</string>
@@ -4664,13 +4644,14 @@
     <string name="truck_radio_done">Записано: %1$s</string>
     <string name="truck_radio_none">Нет станций для записи: сначала добавьте радио.</string>
     <string name="settings_theme_style">Стиль</string>
-    <string name="settings_theme_style_default">По умолчанию</string>
     <string name="settings_theme_style_classic">Классический</string>
-    <string name="theme_style_default_desc">Индиго, цвета Trackhop</string>
     <string name="theme_style_classic_desc">Сгруппированные списки, системный синий</string>
     <string name="settings_theme_style_satin">Сатинированный алюминий</string>
     <string name="theme_style_satin_desc">Шлифованный металл и графит</string>
     <string name="settings_theme_style_vinyl">Винил</string>
+    <string name="settings_wallpaper_accents">Акценты из обоев</string>
+    <string name="settings_wallpaper_accents_summary">Кнопки, выделение и ссылки в цветах обоев; остальное остаётся в стиле</string>
+    <string name="style_default_name">%1$s (по умолчанию)</string>
     <string name="theme_style_vinyl_desc">Пластинки с печатными этикетками</string>
     <string name="settings_theme_style_walnut">Орех</string>
     <string name="theme_style_walnut_desc">Ресивер 70-х в орехе</string>
@@ -4683,8 +4664,6 @@
     <string name="nway_open_group">Открыть группу</string>
     <string name="style_confirm_title">Использовать «%1$s»?</string>
     <string name="style_confirm_text">Все экраны и виджеты сменят вид. Цвета синхронизаций сохранят свой оттенок.</string>
-    <string name="style_confirm_default_title">Вернуть стиль по умолчанию?</string>
-    <string name="style_confirm_default_text">Все экраны и виджеты вернутся к индиго.</string>
     <string name="style_scope_app">Приложение</string>
     <string name="style_scope_widgets">Виджеты</string>
     <string name="style_apply">Применить</string>
@@ -4742,7 +4721,6 @@
         <item quantity="many">%d синхронизаций</item>
         <item quantity="other">%d синхронизации</item>
     </plurals>
-    <string name="card_option_by_style">В стиле «%1$s» цвет синхронизации показывает сам стиль</string>
     <!-- A multi sync up to date but for some targets' songs not found: "Updated · 1 not found (Amazon Music)". -->
     <plurals name="group_not_found_count">
         <item quantity="one">%1$d не найдена</item>

@@ -983,8 +983,6 @@
     <string name="settings_theme_system">Sistem</string>
     <string name="settings_theme_light">Açık</string>
     <string name="settings_theme_dark">Koyu</string>
-    <string name="settings_dynamic_color">Dinamik renkler (Material You)</string>
-    <string name="settings_dynamic_color_desc">Trackhop\'un renkleri yerine duvar kağıdının renkleri. Başlık alanı marka renklerini korur.</string>
     <string name="settings_dynamic_color_unavailable">Android 12 veya daha yenisi gerekir.</string>
 
     <!-- Unplayable tracks tool -->
@@ -1266,7 +1264,6 @@
     <string name="tools_row_poster">Kapaklar ve QR kodlu, paylaşılabilir bir kart.</string>
     <string name="tools_row_unplayable">Gri görünen şarkıları bul, çalınabilen sürümlerle değiştir.</string>
     <string name="settings_battery_summary">Bazı telefonlar arka plandaki uygulamaları durdurur: Trackhop\'u pil optimizasyonundan çıkarın.</string>
-    <string name="settings_dynamic_color_summary">Trackhop\'un renkleri yerine duvar kağıdının renkleri.</string>
     <string name="settings_notifications_summary">Zamanlanmış bir senkronizasyon şarkıları değiştirdiğinde veya biri başarısız olduğunda.</string>
     <string name="settings_developer_summary">Bağlantı günlüğü, teknik rapor, trafik kaydı.</string>
     <string name="settings_new_look_summary">Sayılar ve son çalıştırma geçmişiyle senkronizasyon kartları.</string>
@@ -2201,26 +2198,9 @@
         <item quantity="other">%1$d hizmetin tümüne eklendi</item>
     </plurals>
     <string name="settings_card_style">Kart stili</string>
-    <string name="settings_card_style_summary">Renkler, durum, çalıştırmalar, boyut ve görünüm</string>
-    <string name="settings_card_accent">Renkli eşitleme kartları</string>
-    <string name="card_accent_note">Kendi rengi olan bir eşitlemenin bu rengi nasıl gösterdiği. Renk, eşitlemenin menüsü › Stil\'den seçilir.</string>
-    <string name="route_glow_note">Kartın köşelerinde iki hizmetin renklerinde hafif bir parıltı. Her eşitleme kendi Stil\'inde farklı seçebilir.</string>
+    <string name="settings_card_style_summary">Durum, çalıştırmalar, boyut ve görünüm</string>
     <string name="status_place_note">Kartın son çalıştırmanın nasıl geçtiğini gösterdiği yer.</string>
     <string name="run_history_note">Kartın son çalıştırmaları nasıl gösterdiği: değişiklikli, yeni bir şey yok veya başarısız.</string>
-    <string name="settings_route_glow">Kartlarda hizmet renkleri</string>
-    <string name="route_glow_plain">Renksiz kartlar</string>
-    <string name="route_glow_all">Tüm kartlar</string>
-    <string name="job_route_glow">Hizmet renkleri</string>
-    <string name="route_glow_on">Açık</string>
-    <string name="route_glow_off">Kapalı</string>
-    <string name="accent_classic">Klasik şerit</string>
-    <string name="accent_fade">Solan şerit</string>
-    <string name="accent_outline">İnce çerçeve</string>
-    <string name="accent_crescent">Hilal</string>
-    <string name="accent_pill">Yüzen çubuk</string>
-    <string name="accent_wash">Renk geçişi</string>
-    <string name="accent_default">Ayarlardaki gibi</string>
-    <string name="job_accent_style">Kartın rengini gösterme biçimi</string>
     <string name="settings_run_history">Kartlarda geçmiş çalıştırmalar</string>
     <string name="history_bars">Çubuklar</string>
     <string name="history_chart">Mini grafik</string>
@@ -4390,13 +4370,14 @@
     <string name="truck_radio_done">Yazıldı: %1$s</string>
     <string name="truck_radio_none">Yazılacak radyo istasyonu yok: önce bir radyo ekle.</string>
     <string name="settings_theme_style">Stil</string>
-    <string name="settings_theme_style_default">Varsayılan</string>
     <string name="settings_theme_style_classic">Klasik</string>
-    <string name="theme_style_default_desc">Çivit mavisi, Trackhop renkleri</string>
     <string name="theme_style_classic_desc">Gruplanmış listeler, sistem mavisi</string>
     <string name="settings_theme_style_satin">Saten alüminyum</string>
     <string name="theme_style_satin_desc">Fırçalanmış metal ve grafit</string>
     <string name="settings_theme_style_vinyl">Plak</string>
+    <string name="settings_wallpaper_accents">Duvar kâğıdından vurgular</string>
+    <string name="settings_wallpaper_accents_summary">Düğmeler, seçimler ve bağlantılar duvar kâğıdının renklerinde; gerisi stilde kalır</string>
+    <string name="style_default_name">%1$s (varsayılan)</string>
     <string name="theme_style_vinyl_desc">Etiketleri basılı plaklar</string>
     <string name="settings_theme_style_walnut">Ceviz</string>
     <string name="theme_style_walnut_desc">Ceviz kaplı bir 70\'ler amfisi</string>
@@ -4409,8 +4390,6 @@
     <string name="nway_open_group">Grubu aç</string>
     <string name="style_confirm_title">%1$s kullanılsın mı?</string>
     <string name="style_confirm_text">Tüm ekranların ve widget\'ların görünümü değişir. Eşitleme renkleri tonlarını korur.</string>
-    <string name="style_confirm_default_title">Varsayılana dönülsün mü?</string>
-    <string name="style_confirm_default_text">Tüm ekranlar ve widget\'lar çivit mavisine döner.</string>
     <string name="style_scope_app">Uygulama</string>
     <string name="style_scope_widgets">Widget\'lar</string>
     <string name="style_apply">Uygula</string>
@@ -4466,7 +4445,6 @@
         <item quantity="one">%d eşitleme</item>
         <item quantity="other">%d eşitleme</item>
     </plurals>
-    <string name="card_option_by_style">%1$s stilinde eşitlemenin rengini stilin kendisi taşır</string>
     <!-- A multi sync up to date but for some targets' songs not found: "Updated · 1 not found (Amazon Music)". -->
     <plurals name="group_not_found_count">
         <item quantity="one">%1$d bulunamadı</item>

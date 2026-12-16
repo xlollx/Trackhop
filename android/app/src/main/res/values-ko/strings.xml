@@ -969,8 +969,6 @@
     <string name="settings_theme_system">시스템</string>
     <string name="settings_theme_light">밝게</string>
     <string name="settings_theme_dark">어둡게</string>
-    <string name="settings_dynamic_color">다이내믹 색상(Material You)</string>
-    <string name="settings_dynamic_color_desc">Trackhop의 색상 대신 배경화면의 색상을 사용합니다. 제목 배너는 브랜드 색상을 유지합니다.</string>
     <string name="settings_dynamic_color_unavailable">Android 12 이상이 필요합니다.</string>
 
     <!-- Unplayable tracks tool -->
@@ -1234,7 +1232,6 @@
     <string name="tools_row_poster">커버와 QR 코드가 담긴 공유용 카드.</string>
     <string name="tools_row_unplayable">회색으로 표시된 곡을 찾아 재생되는 버전으로 교체.</string>
     <string name="settings_battery_summary">일부 휴대폰은 백그라운드 앱을 중지합니다: Trackhop을 배터리 최적화에서 제외하세요.</string>
-    <string name="settings_dynamic_color_summary">Trackhop 색상 대신 배경화면 색상을 사용합니다.</string>
     <string name="settings_notifications_summary">예약 동기화가 곡을 바꾸거나 동기화가 실패했을 때.</string>
     <string name="settings_developer_summary">연결 기록, 기술 보고서, 트래픽 캡처.</string>
     <string name="settings_new_look_summary">숫자와 최근 실행 기록이 있는 동기화 카드.</string>
@@ -2155,26 +2152,9 @@
         <item quantity="other">%1$d곳 모두에 추가</item>
     </plurals>
     <string name="settings_card_style">카드 스타일</string>
-    <string name="settings_card_style_summary">색상, 상태, 실행 기록, 크기, 보기</string>
-    <string name="settings_card_accent">색상 동기화 카드</string>
-    <string name="card_accent_note">색이 있는 동기화가 그 색을 표시하는 방식. 색은 동기화 메뉴 › 스타일에서 고릅니다.</string>
-    <string name="route_glow_note">카드 모서리에 두 서비스의 색이 은은하게 빛납니다. 각 동기화의 스타일에서 다르게 고를 수 있습니다.</string>
+    <string name="settings_card_style_summary">상태, 실행 기록, 크기, 보기</string>
     <string name="status_place_note">카드에서 마지막 실행 결과를 보여 주는 위치.</string>
     <string name="run_history_note">카드에서 최근 실행을 보여 주는 방식: 변경 있음, 새로운 것 없음, 실패.</string>
-    <string name="settings_route_glow">카드에 서비스 색</string>
-    <string name="route_glow_plain">색 없는 카드</string>
-    <string name="route_glow_all">모든 카드</string>
-    <string name="job_route_glow">서비스 색</string>
-    <string name="route_glow_on">켜기</string>
-    <string name="route_glow_off">끄기</string>
-    <string name="accent_classic">클래식 띠</string>
-    <string name="accent_fade">흐려지는 띠</string>
-    <string name="accent_outline">얇은 테두리</string>
-    <string name="accent_crescent">초승달</string>
-    <string name="accent_pill">떠 있는 막대</string>
-    <string name="accent_wash">그라데이션</string>
-    <string name="accent_default">설정과 동일</string>
-    <string name="job_accent_style">카드에 색을 표시하는 방식</string>
     <string name="settings_run_history">카드의 지난 실행</string>
     <string name="history_bars">막대</string>
     <string name="history_chart">미니 차트</string>
@@ -4255,13 +4235,14 @@
     <string name="truck_radio_done">작성됨: %1$s</string>
     <string name="truck_radio_none">쓸 라디오 방송국이 없습니다. 먼저 라디오를 추가하세요.</string>
     <string name="settings_theme_style">스타일</string>
-    <string name="settings_theme_style_default">기본</string>
     <string name="settings_theme_style_classic">클래식</string>
-    <string name="theme_style_default_desc">인디고, Trackhop의 색</string>
     <string name="theme_style_classic_desc">그룹 목록, 시스템 블루</string>
     <string name="settings_theme_style_satin">새틴 알루미늄</string>
     <string name="theme_style_satin_desc">브러시드 메탈과 그라파이트</string>
     <string name="settings_theme_style_vinyl">바이닐</string>
+    <string name="settings_wallpaper_accents">배경화면 강조 색상</string>
+    <string name="settings_wallpaper_accents_summary">버튼, 선택 항목, 링크를 배경화면 색상으로. 나머지는 스타일 그대로</string>
+    <string name="style_default_name">%1$s(기본)</string>
     <string name="theme_style_vinyl_desc">라벨이 인쇄된 레코드</string>
     <string name="settings_theme_style_walnut">월넛</string>
     <string name="theme_style_walnut_desc">월넛으로 된 70년대 리시버</string>
@@ -4274,8 +4255,6 @@
     <string name="nway_open_group">그룹 열기</string>
     <string name="style_confirm_title">%1$s 스타일을 사용할까요?</string>
     <string name="style_confirm_text">모든 화면과 위젯의 모양이 바뀝니다. 동기화 색은 색조를 유지합니다.</string>
-    <string name="style_confirm_default_title">기본으로 되돌릴까요?</string>
-    <string name="style_confirm_default_text">모든 화면과 위젯이 인디고로 돌아갑니다.</string>
     <string name="style_scope_app">앱</string>
     <string name="style_scope_widgets">위젯</string>
     <string name="style_apply">적용</string>
@@ -4330,7 +4309,6 @@
     <plurals name="status_syncs">
         <item quantity="other">동기화 %d개</item>
     </plurals>
-    <string name="card_option_by_style">%1$s에서는 동기화 색을 스타일이 직접 표시합니다</string>
     <!-- A multi sync up to date but for some targets' songs not found: "Updated · 1 not found (Amazon Music)". -->
     <plurals name="group_not_found_count">
         <item quantity="other">%1$d곡을 찾지 못함</item>
