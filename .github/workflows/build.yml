@@ -143,6 +143,7 @@ jobs:
     needs: check
     if: ${{ needs.check.outputs.tag != '' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 40   # a healthy build takes ~15 min; a hung Kotlin compile must not hold the runner for 6 h
     defaults:
       run:
         working-directory: android
@@ -199,6 +200,7 @@ jobs:
     needs: check
     if: ${{ needs.check.outputs.tag != '' || (github.event_name == 'workflow_dispatch' && inputs.signed && needs.check.outputs.key == 'true') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 40   # a healthy build takes ~15 min; a hung Kotlin compile must not hold the runner for 6 h
     defaults:
       run:
         working-directory: android
