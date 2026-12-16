@@ -4655,4 +4655,89 @@
     <string name="albums1001_name_invalid">Eso no es un nombre de proyecto ni un enlace a una página de 1001 Albums Generator.</string>
     <string name="albums1001_not_found">No hay ningún proyecto llamado %1$s en 1001 Albums Generator.</string>
     <string name="albums1001_so_far">Álbumes hasta ahora</string>
+    <!-- Hopback story cards (ui/hopback) -->
+    <string name="hopback_card_play">Reproduce tu Hopback</string>
+    <string name="hopback_card_close">Cerrar</string>
+    <string name="hopback_card_share">Compartir</string>
+    <string name="hopback_card_share_square">Cuadrada</string>
+    <string name="hopback_card_progress">Tarjeta %1$d de %2$d</string>
+    <string name="hopback_card_rewind_lead_listening">Tus reproducciones en %1$s, prensadas en discos. Toca para avanzar, una cara cada vez.</string>
+    <string name="hopback_card_rewind_lead_library">Tus listas y canciones que te gustan en %1$s, prensadas en discos. Toca para avanzar, una cara cada vez.</string>
+    <string name="hopback_card_rewind_lead_playlists">Tus listas, prensadas en discos. Toca para avanzar, una cara cada vez.</string>
+    <string name="hopback_card_rewind_next">Toca para poner la aguja</string>
+    <string name="hopback_card_needle_eyebrow">Antes de desvelarlo</string>
+    <string name="hopback_card_needle_title">Pon la aguja</string>
+    <string name="hopback_card_needle_sub_listening">¿A quién escuchaste más? Elige un disco y descubre si tus oídos te conocen.</string>
+    <string name="hopback_card_needle_sub_library">¿Quién llena más tu biblioteca? Elige un disco y descubre si te conoces.</string>
+    <string name="hopback_card_needle_hint">Tus tres artistas principales, mezclados.</string>
+    <string name="hopback_card_needle_right">Exacto: es %1$s.</string>
+    <string name="hopback_card_needle_wrong">Casi: era %1$s.</string>
+    <string name="hopback_card_needle_skip">Saltar la adivinanza</string>
+    <string name="hopback_card_rotation_eyebrow">En bucle · tu n.º 1</string>
+    <string name="hopback_card_no1">N.º 1</string>
+    <string name="hopback_card_rotation_one_in">%1$s, más o menos 1 de cada %2$s cosas que escuchaste.</string>
+    <string name="hopback_card_rotation_library">%1$s en tu biblioteca.</string>
+    <string name="hopback_card_rotation_ranked">Tu n.º 1, según la clasificación de %1$s.</string>
+    <string name="hopback_card_rotation_song">Su canción que más escuchaste</string>
+    <string name="hopback_card_top_songs_title">Canciones más escuchadas</string>
+    <string name="hopback_card_top_songs_sub">Las canciones a las que volviste.</string>
+    <string name="hopback_card_top_artists_present">Artistas más presentes</string>
+    <string name="hopback_card_top_artists_present_sub">Contados por canciones en tus listas y canciones que te gustan, no por reproducciones.</string>
+    <string name="hopback_card_top_artists_played">Artistas más escuchados</string>
+    <string name="hopback_card_top_artists_played_sub">Los artistas a los que volviste.</string>
+    <string name="hopback_card_counter_title">El contador</string>
+    <string name="hopback_card_counter_sub">Tus números en el contador de cinta.</string>
+    <string name="hopback_card_counter_songs_played">escuchadas al menos una vez</string>
+    <string name="hopback_card_counter_songs_library">en tus listas y canciones que te gustan</string>
+    <string name="hopback_card_counter_hours_note">de música guardada</string>
+    <string name="hopback_card_counter_per_day">Son unas %1$s al día, cada día del periodo.</string>
+    <string name="hopback_card_grooves_eyebrow">De cuándo es tu música</string>
+    <string name="hopback_card_grooves_title">Tus surcos</string>
+    <string name="hopback_card_grooves_sub">Un anillo por década, de fuera hacia dentro.</string>
+    <string name="hopback_card_grooves_other">Otras décadas juntas: %1$d %%</string>
+    <string name="hopback_card_speed_eyebrow">Tu edad musical, contada por un tocadiscos</string>
+    <string name="hopback_card_speed_title">Velocidad del disco</string>
+    <string name="hopback_card_speed_rpm">rpm</string>
+    <string name="hopback_card_speed_age">Edad musical %1$d</string>
+    <string name="hopback_card_speed_born">Escuchas como alguien nacido en %1$d.</string>
+    <string name="hopback_card_speed_rule">78 hasta %1$d · 45 de %2$d a %3$d · 33⅓ desde %4$d: cuanto mayores tus oídos, más lento y largo suena.</string>
+    <string name="hopback_card_speed_decade">El %1$s de tus canciones son de entonces.</string>
+    <string name="hopback_card_sides_a">Cara A</string>
+    <string name="hopback_card_sides_a_sub">Los que no paraste de poner.</string>
+    <string name="hopback_card_sides_b">Cara B</string>
+    <string name="hopback_card_sides_b_new">Nuevos para ti esta vez.</string>
+    <string name="hopback_card_sides_b_ends">Los dos extremos de tu biblioteca.</string>
+    <string name="hopback_card_sides_b_played">La canción más antigua que escuchaste.</string>
+    <string name="hopback_card_sides_discovery">descubrimiento</string>
+    <string name="hopback_card_label_side">Cara</string>
+    <string name="hopback_card_label_decade">sobre todo %1$s</string>
+    <string name="hopback_card_label_title">La etiqueta</string>
+    <plurals name="hopback_card_n_plays">
+        <item quantity="one">%1$s reproducción</item>
+        <item quantity="other">%1$s reproducciones</item>
+    </plurals>
+    <plurals name="hopback_card_n_songs">
+        <item quantity="one">%1$s canción</item>
+        <item quantity="other">%1$s canciones</item>
+    </plurals>
+    <plurals name="hopback_card_n_artists">
+        <item quantity="one">%1$s artista</item>
+        <item quantity="other">%1$s artistas</item>
+    </plurals>
+    <plurals name="hopback_card_unit_plays">
+        <item quantity="one">reproducción</item>
+        <item quantity="other">reproducciones</item>
+    </plurals>
+    <plurals name="hopback_card_unit_songs">
+        <item quantity="one">canción</item>
+        <item quantity="other">canciones</item>
+    </plurals>
+    <plurals name="hopback_card_unit_artists">
+        <item quantity="one">artista</item>
+        <item quantity="other">artistas</item>
+    </plurals>
+    <plurals name="hopback_card_unit_hours">
+        <item quantity="one">hora</item>
+        <item quantity="other">horas</item>
+    </plurals>
 </resources>

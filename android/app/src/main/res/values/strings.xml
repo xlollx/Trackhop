@@ -4654,4 +4654,89 @@
     <string name="albums1001_name_invalid">That is not a project name or a link to a 1001 Albums Generator page.</string>
     <string name="albums1001_not_found">No project named %1$s on 1001 Albums Generator.</string>
     <string name="albums1001_so_far">Albums so far</string>
+    <!-- Hopback story cards (ui/hopback) -->
+    <string name="hopback_card_play">Play your Hopback</string>
+    <string name="hopback_card_close">Close</string>
+    <string name="hopback_card_share">Share</string>
+    <string name="hopback_card_share_square">Square</string>
+    <string name="hopback_card_progress">Card %1$d of %2$d</string>
+    <string name="hopback_card_rewind_lead_listening">Your plays on %1$s, pressed onto records. Tap through, one side at a time.</string>
+    <string name="hopback_card_rewind_lead_library">Your playlists and liked songs on %1$s, pressed onto records. Tap through, one side at a time.</string>
+    <string name="hopback_card_rewind_lead_playlists">Your playlists, pressed onto records. Tap through, one side at a time.</string>
+    <string name="hopback_card_rewind_next">Tap to drop the needle</string>
+    <string name="hopback_card_needle_eyebrow">Before the reveal</string>
+    <string name="hopback_card_needle_title">Drop the needle</string>
+    <string name="hopback_card_needle_sub_listening">Who did you play most? Pick a record and see if your ears know you.</string>
+    <string name="hopback_card_needle_sub_library">Who fills your library most? Pick a record and see if you know yourself.</string>
+    <string name="hopback_card_needle_hint">Your top three artists, shuffled.</string>
+    <string name="hopback_card_needle_right">Spot on: %1$s it is.</string>
+    <string name="hopback_card_needle_wrong">Not quite: it was %1$s.</string>
+    <string name="hopback_card_needle_skip">Skip the guess</string>
+    <string name="hopback_card_rotation_eyebrow">Heavy rotation · your No. 1</string>
+    <string name="hopback_card_no1">No. 1</string>
+    <string name="hopback_card_rotation_one_in">%1$s, about 1 in every %2$s things you played.</string>
+    <string name="hopback_card_rotation_library">%1$s in your library.</string>
+    <string name="hopback_card_rotation_ranked">Your No. 1, as %1$s ranks it.</string>
+    <string name="hopback_card_rotation_song">Their song you played most</string>
+    <string name="hopback_card_top_songs_title">Most played songs</string>
+    <string name="hopback_card_top_songs_sub">The songs you went back to.</string>
+    <string name="hopback_card_top_artists_present">Most present artists</string>
+    <string name="hopback_card_top_artists_present_sub">Counted by songs in your playlists and liked songs, not by plays.</string>
+    <string name="hopback_card_top_artists_played">Most played artists</string>
+    <string name="hopback_card_top_artists_played_sub">The artists you went back to.</string>
+    <string name="hopback_card_counter_title">The counter</string>
+    <string name="hopback_card_counter_sub">Your numbers on the tape counter.</string>
+    <string name="hopback_card_counter_songs_played">played at least once</string>
+    <string name="hopback_card_counter_songs_library">in your playlists and liked songs</string>
+    <string name="hopback_card_counter_hours_note">of music saved</string>
+    <string name="hopback_card_counter_per_day">That is about %1$s a day, every day of the period.</string>
+    <string name="hopback_card_grooves_eyebrow">When your music is from</string>
+    <string name="hopback_card_grooves_title">Your grooves</string>
+    <string name="hopback_card_grooves_sub">One ring per decade, played from the outside in.</string>
+    <string name="hopback_card_grooves_other">Other decades together: %1$d%%</string>
+    <string name="hopback_card_speed_eyebrow">Your musical age, as a turntable says it</string>
+    <string name="hopback_card_speed_title">Record speed</string>
+    <string name="hopback_card_speed_rpm">rpm</string>
+    <string name="hopback_card_speed_age">Musical age %1$d</string>
+    <string name="hopback_card_speed_born">You listen like someone born in %1$d.</string>
+    <string name="hopback_card_speed_rule">78 up to %1$d · 45 from %2$d to %3$d · 33⅓ from %4$d: the older your ears, the slower and longer the play.</string>
+    <string name="hopback_card_speed_decade">%1$s of your songs come from it.</string>
+    <string name="hopback_card_sides_a">Side A</string>
+    <string name="hopback_card_sides_a_sub">The ones you kept spinning.</string>
+    <string name="hopback_card_sides_b">Side B</string>
+    <string name="hopback_card_sides_b_new">New to you this time.</string>
+    <string name="hopback_card_sides_b_ends">Both ends of your library.</string>
+    <string name="hopback_card_sides_b_played">The deepest cut you played.</string>
+    <string name="hopback_card_sides_discovery">discovery</string>
+    <string name="hopback_card_label_side">Side</string>
+    <string name="hopback_card_label_decade">mostly the %1$s</string>
+    <string name="hopback_card_label_title">The label</string>
+    <plurals name="hopback_card_n_plays">
+        <item quantity="one">%1$s play</item>
+        <item quantity="other">%1$s plays</item>
+    </plurals>
+    <plurals name="hopback_card_n_songs">
+        <item quantity="one">%1$s song</item>
+        <item quantity="other">%1$s songs</item>
+    </plurals>
+    <plurals name="hopback_card_n_artists">
+        <item quantity="one">%1$s artist</item>
+        <item quantity="other">%1$s artists</item>
+    </plurals>
+    <plurals name="hopback_card_unit_plays">
+        <item quantity="one">play</item>
+        <item quantity="other">plays</item>
+    </plurals>
+    <plurals name="hopback_card_unit_songs">
+        <item quantity="one">song</item>
+        <item quantity="other">songs</item>
+    </plurals>
+    <plurals name="hopback_card_unit_artists">
+        <item quantity="one">artist</item>
+        <item quantity="other">artists</item>
+    </plurals>
+    <plurals name="hopback_card_unit_hours">
+        <item quantity="one">hour</item>
+        <item quantity="other">hours</item>
+    </plurals>
 </resources>

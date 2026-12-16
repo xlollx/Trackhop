@@ -87,6 +87,8 @@ object Listening {
      * What a service said about a period: the songs and the artists, the most played first, the
      * totals it gives (0 when it does not), and the artists of the period before ([before],
      * normalized; null when the service cannot tell), for the discovery of the period.
+     * [playsExact]: [totalPlays] is every play of the period as the service counted it (Last.fm's
+     * API), not the plays of the songs read added up ([fromCounts]).
      */
     data class Report(
         val tracks: List<Play>,
@@ -95,6 +97,7 @@ object Listening {
         val totalArtists: Int = 0,
         val totalPlays: Int = 0,
         val before: Set<String>? = null,
+        val playsExact: Boolean = false,
     )
 
     /** Spotify refused the top items: the sign-in predates the permission (user-top-read). Only a new sign-in grants it. */
@@ -465,8 +468,15 @@ object Listening {
     }
 
     /** The first artist of the period not heard in the one before; null when the service cannot tell, or nothing was heard before. */
-    fun discovery(r: Report): String? {
-        val before = r.before?.takeIf { it.isNotEmpty() } ?: return null
-        return r.artists.firstOrNull { val k = Matcher.normalizeArtist(it.name); k.isNotEmpty() && k !in before }?.name
+    fun discovery(r: Report): String? = discoveries(r, 1).firstOrNull()
+
+    /**
+     * The first [max] artists of the period (the most played first) not heard in the one before, each once;
+     * empty when the service cannot tell, or nothing was heard before.
+     */
+    fun discoveries(r: Report, max: Int = Wrapped.TOP_DISCOVERIES): List<String> {
+        val before = r.before?.takeIf { it.isNotEmpty() } ?: return emptyList()
+        return r.artists.filter { val k = Matcher.normalizeArtist(it.name); k.isNotEmpty() && k !in before }
+            .distinctBy { Matcher.normalizeArtist(it.name) }.take(max).map { it.name }
     }
 }

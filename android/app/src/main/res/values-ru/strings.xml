@@ -4922,4 +4922,103 @@
     <string name="albums1001_name_invalid">Это не название проекта и не ссылка на страницу 1001 Albums Generator.</string>
     <string name="albums1001_not_found">Проект с названием %1$s в 1001 Albums Generator не найден.</string>
     <string name="albums1001_so_far">Альбомы на данный момент</string>
+    <!-- Hopback story cards (ui/hopback) -->
+    <string name="hopback_card_play">Запустить Hopback</string>
+    <string name="hopback_card_close">Закрыть</string>
+    <string name="hopback_card_share">Поделиться</string>
+    <string name="hopback_card_share_square">Квадрат</string>
+    <string name="hopback_card_progress">Карточка %1$d из %2$d</string>
+    <string name="hopback_card_rewind_lead_listening">Твои прослушивания в %1$s, отпечатанные на пластинках. Нажимай, чтобы листать, сторона за стороной.</string>
+    <string name="hopback_card_rewind_lead_library">Твои плейлисты и любимые треки в %1$s, отпечатанные на пластинках. Нажимай, чтобы листать, сторона за стороной.</string>
+    <string name="hopback_card_rewind_lead_playlists">Твои плейлисты, отпечатанные на пластинках. Нажимай, чтобы листать, сторона за стороной.</string>
+    <string name="hopback_card_rewind_next">Нажми, чтобы опустить иглу</string>
+    <string name="hopback_card_needle_eyebrow">Перед разгадкой</string>
+    <string name="hopback_card_needle_title">Опусти иглу</string>
+    <string name="hopback_card_needle_sub_listening">Кого ты слушал больше всех? Выбери пластинку и проверь, знают ли тебя твои уши.</string>
+    <string name="hopback_card_needle_sub_library">Кого больше всего в твоей медиатеке? Выбери пластинку и проверь, знаешь ли ты себя.</string>
+    <string name="hopback_card_needle_hint">Три твоих главных артиста, вперемешку.</string>
+    <string name="hopback_card_needle_right">В точку: это %1$s.</string>
+    <string name="hopback_card_needle_wrong">Не совсем: это был %1$s.</string>
+    <string name="hopback_card_needle_skip">Пропустить угадайку</string>
+    <string name="hopback_card_rotation_eyebrow">На повторе · твой № 1</string>
+    <string name="hopback_card_no1">№ 1</string>
+    <string name="hopback_card_rotation_one_in">%1$s, примерно каждое %2$s-е прослушивание.</string>
+    <string name="hopback_card_rotation_library">%1$s в твоей медиатеке.</string>
+    <string name="hopback_card_rotation_ranked">Твой № 1 по рейтингу %1$s.</string>
+    <string name="hopback_card_rotation_song">Их трек, который ты слушал чаще всего</string>
+    <string name="hopback_card_top_songs_title">Самые прослушиваемые треки</string>
+    <string name="hopback_card_top_songs_sub">Треки, к которым ты возвращался.</string>
+    <string name="hopback_card_top_artists_present">Самые частые артисты</string>
+    <string name="hopback_card_top_artists_present_sub">Посчитаны по трекам в плейлистах и любимых, а не по прослушиваниям.</string>
+    <string name="hopback_card_top_artists_played">Самые прослушиваемые артисты</string>
+    <string name="hopback_card_top_artists_played_sub">Артисты, к которым ты возвращался.</string>
+    <string name="hopback_card_counter_title">Счётчик</string>
+    <string name="hopback_card_counter_sub">Твои цифры на счётчике плёнки.</string>
+    <string name="hopback_card_counter_songs_played">прослушаны хотя бы раз</string>
+    <string name="hopback_card_counter_songs_library">в твоих плейлистах и любимых</string>
+    <string name="hopback_card_counter_hours_note">сохранённой музыки</string>
+    <string name="hopback_card_counter_per_day">Это примерно %1$s в день, каждый день периода.</string>
+    <string name="hopback_card_grooves_eyebrow">Из каких лет твоя музыка</string>
+    <string name="hopback_card_grooves_title">Твои дорожки</string>
+    <string name="hopback_card_grooves_sub">Одно кольцо на десятилетие, от края к центру.</string>
+    <string name="hopback_card_grooves_other">Остальные десятилетия вместе: %1$d%%</string>
+    <string name="hopback_card_speed_eyebrow">Твой музыкальный возраст глазами проигрывателя</string>
+    <string name="hopback_card_speed_title">Скорость пластинки</string>
+    <string name="hopback_card_speed_rpm">об/мин</string>
+    <string name="hopback_card_speed_age">Музыкальный возраст %1$d</string>
+    <string name="hopback_card_speed_born">Ты слушаешь как человек %1$d года рождения.</string>
+    <string name="hopback_card_speed_rule">78 до %1$d · 45 с %2$d до %3$d · 33⅓ с %4$d: чем старше уши, тем медленнее и дольше играет пластинка.</string>
+    <string name="hopback_card_speed_decade">%1$s твоих треков оттуда.</string>
+    <string name="hopback_card_sides_a">Сторона A</string>
+    <string name="hopback_card_sides_a_sub">Те, кого ты крутил без остановки.</string>
+    <string name="hopback_card_sides_b">Сторона B</string>
+    <string name="hopback_card_sides_b_new">Новые для тебя в этот раз.</string>
+    <string name="hopback_card_sides_b_ends">Два края твоей медиатеки.</string>
+    <string name="hopback_card_sides_b_played">Самый старый трек, который ты слушал.</string>
+    <string name="hopback_card_sides_discovery">открытие</string>
+    <string name="hopback_card_label_side">Сторона</string>
+    <string name="hopback_card_label_decade">больше всего %1$s</string>
+    <string name="hopback_card_label_title">Этикетка</string>
+    <plurals name="hopback_card_n_plays">
+        <item quantity="one">%1$s прослушивание</item>
+        <item quantity="few">%1$s прослушивания</item>
+        <item quantity="many">%1$s прослушиваний</item>
+        <item quantity="other">%1$s прослушивания</item>
+    </plurals>
+    <plurals name="hopback_card_n_songs">
+        <item quantity="one">%1$s трек</item>
+        <item quantity="few">%1$s трека</item>
+        <item quantity="many">%1$s треков</item>
+        <item quantity="other">%1$s трека</item>
+    </plurals>
+    <plurals name="hopback_card_n_artists">
+        <item quantity="one">%1$s артист</item>
+        <item quantity="few">%1$s артиста</item>
+        <item quantity="many">%1$s артистов</item>
+        <item quantity="other">%1$s артиста</item>
+    </plurals>
+    <plurals name="hopback_card_unit_plays">
+        <item quantity="one">прослушивание</item>
+        <item quantity="few">прослушивания</item>
+        <item quantity="many">прослушиваний</item>
+        <item quantity="other">прослушивания</item>
+    </plurals>
+    <plurals name="hopback_card_unit_songs">
+        <item quantity="one">трек</item>
+        <item quantity="few">трека</item>
+        <item quantity="many">треков</item>
+        <item quantity="other">трека</item>
+    </plurals>
+    <plurals name="hopback_card_unit_artists">
+        <item quantity="one">артист</item>
+        <item quantity="few">артиста</item>
+        <item quantity="many">артистов</item>
+        <item quantity="other">артиста</item>
+    </plurals>
+    <plurals name="hopback_card_unit_hours">
+        <item quantity="one">час</item>
+        <item quantity="few">часа</item>
+        <item quantity="many">часов</item>
+        <item quantity="other">часа</item>
+    </plurals>
 </resources>

@@ -52,6 +52,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -281,34 +282,31 @@ internal fun WrappedPage(
     val shown = history.firstOrNull { it.id == shownId } ?: history.firstOrNull()
     val card = remember(shown) { shown?.let { wrappedCard(ctx, it) } }
     var bitmaps by remember { mutableStateOf<Map<Cards.Format, Bitmap>?>(null) }
-    // The card's art: a cover drawn on the phone from the Wrapped's covers (loaded again from their
-    // addresses), in the style chosen; null until the user picks one = mosaic with four covers or
-    // more, else the gradient. "Another version" turns the variant.
+    // The Wrapped's covers (loaded again from their addresses), for the fan on its page.
     var covers by remember { mutableStateOf<List<Bitmap>?>(null) }
-    var style by remember(shown?.id) { mutableStateOf<GeneratedCovers.Style?>(null) }
-    var variant by remember(shown?.id) { mutableStateOf(0) }
     var rendering by remember { mutableStateOf(false) }
     LaunchedEffect(shown?.id) {
-        bitmaps = null; covers = null
+        covers = null
         val urls = shown?.covers ?: return@LaunchedEffect
         covers = kotlinx.coroutines.coroutineScope { urls.map { async { Cards.bitmap(it, 400) } }.mapNotNull { it.await() } }
     }
-    val artStyle = style ?: if ((covers?.size ?: 0) >= 4) GeneratedCovers.Style.MOSAIC else GeneratedCovers.Style.GRADIENT
-    LaunchedEffect(card, covers, artStyle, variant) {
-        val c = card ?: return@LaunchedEffect
+    LaunchedEffect(shown) {
+        // The picture shared: the Hopback's label (the story's last card), 9:16 and 1:1.
+        bitmaps = null
         val w = shown ?: return@LaunchedEffect
-        val got = covers ?: return@LaunchedEffect
         rendering = true
-        val art = Cards.WrappedArt(artStyle, GeneratedCovers.Input(c.eyebrow, w.topArtists.map { it.name }, got), variant)
-        bitmaps = withContext(Dispatchers.Default) { Cards.Format.entries.associateWith { Cards.wrapped(ctx, c, it, art) } }
+        bitmaps = com.xlollx.songport.ui.hopback.labelPictures(ctx, w)
         rendering = false
     }
+    // The story of the Hopback on show: opened when a new one is made, and from its page.
+    var playing by rememberSaveable { mutableStateOf(false) }
 
     fun run() {
         WrappedRun.error = null; WrappedRun.empty = false; WrappedRun.missingScope = null
         val onDone = { saved: Wrapped.Saved ->
             store.update { d -> d.copy(wrapped = Wrapped.remember(d.wrapped, saved)) }
             shownId = saved.id
+            playing = true
         }
         val reader = listeners.firstOrNull { it.first == source }?.second
         // Each service makes its own Hopback: a library one reads that service alone; TIDAL, which tells
@@ -351,23 +349,14 @@ internal fun WrappedPage(
     val result: @Composable () -> Unit = {
         if (busy) WrappedLoading(readingFrom, reading, current, WrappedRun.coverSearch, WrappedRun.readsPlaylists)
         else if (shown != null && card != null) {
+            // The story first (card after card, full screen); the page below it keeps every figure.
+            ToolPrimaryButton(stringResource(R.string.hopback_card_play), onClick = { playing = true }, icon = Icons.Filled.PlayArrow)
+            if (playing) com.xlollx.songport.ui.hopback.HopbackStoryDialog(shown) { playing = false }
             WrappedStory(card, shown, covers.orEmpty(), stringResource(R.string.discover_wrapped_made_on, df.format(Date(shown.madeAt))) + " · " + wrappedSourceLine(ctx, shown))
             ToolShare(
                 bitmaps, "trackhop-hopback", listOf(card.headline, card.subline.orEmpty()).joinToString(". "),
                 busy = bitmaps == null || rendering, formats = listOf(Cards.Format.STORY, Cards.Format.SQUARE),
-            ) {
-                // The card's art, as the poster's drawn covers.
-                Text(stringResource(R.string.card_cover_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    PosterArt.entries.forEach { a ->
-                        val st = a.style ?: return@forEach
-                        FilterChip(selected = st == artStyle, enabled = covers != null, onClick = { style = st }, label = { Text(stringResource(a.label)) })
-                    }
-                }
-                // Always there (greyed while the card is drawn): appearing late, it pushed what is below it down
-                // under a finger already on its way.
-                OutlinedButton(enabled = bitmaps != null && !rendering, onClick = { variant++ }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.card_cover_another)) }
-            }
+            )
         }
     }
 
@@ -1296,13 +1285,20 @@ internal object WrappedRun {
                 // A few covers of the top artists, for the card's art and colours: best effort and
                 // short, a Wrapped without them is drawn from its title's colours.
                 val covers = ArrayList<String>()
+                // The same covers with the artists of their songs: the top artists' records on the Hopback's cards.
+                val songCovers = ArrayList<Pair<List<String>, String?>>()
                 coverSearch = true
                 try {
                     kotlinx.coroutines.withTimeoutOrNull(COVER_WAIT_MS) {
-                        Cards.distinctCoverUrls(Wrapped.coverCandidates(all).map { it to (origin[it] ?: "") }, Wrapped.MAX_COVERS, covers)
+                        Cards.distinctCoverUrls(Wrapped.coverCandidates(all).map { it to (origin[it] ?: "") }, Wrapped.MAX_COVERS, covers) { t, url ->
+                            synchronized(songCovers) { songCovers += t.artists to url }
+                        }
                     }
                 } catch (e: CancellationException) { throw e } catch (_: Exception) { } finally { coverSearch = false }
-                val saved = Wrapped.save(s, Wrapped.services(used.map(::connector)), year, System.currentTimeMillis(), covers = synchronized(covers) { covers.toList() })
+                val saved = Wrapped.save(
+                    s, Wrapped.services(used.map(::connector)), year, System.currentTimeMillis(), covers = synchronized(covers) { covers.toList() },
+                    songCovers = synchronized(songCovers) { songCovers.toList() },
+                )
                     .let { w -> if (from != null && artists.isNotEmpty()) Wrapped.withArtists(w, artists, Wrapped.services(listOf(connector(from))).first()) else w }
                 // Kept even if the page is gone: the store is the app's, not the page's.
                 Store.get(ctx).update { d -> d.copy(wrapped = Wrapped.remember(d.wrapped, saved)) }

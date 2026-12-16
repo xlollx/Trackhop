@@ -4507,4 +4507,82 @@
     <string name="albums1001_name_invalid">프로젝트 이름도, 1001 Albums Generator 페이지 링크도 아닙니다.</string>
     <string name="albums1001_not_found">1001 Albums Generator에 %1$s라는 프로젝트가 없습니다.</string>
     <string name="albums1001_so_far">지금까지의 앨범</string>
+    <!-- Hopback story cards (ui/hopback) -->
+    <string name="hopback_card_play">Hopback 재생</string>
+    <string name="hopback_card_close">닫기</string>
+    <string name="hopback_card_share">공유</string>
+    <string name="hopback_card_share_square">정사각형</string>
+    <string name="hopback_card_progress">카드 %1$d / %2$d</string>
+    <string name="hopback_card_rewind_lead_listening">%1$s에서 들은 음악을 레코드로 찍었어요. 탭해서 한 면씩 넘겨 보세요.</string>
+    <string name="hopback_card_rewind_lead_library">%1$s의 플레이리스트와 좋아요한 곡을 레코드로 찍었어요. 탭해서 한 면씩 넘겨 보세요.</string>
+    <string name="hopback_card_rewind_lead_playlists">플레이리스트를 레코드로 찍었어요. 탭해서 한 면씩 넘겨 보세요.</string>
+    <string name="hopback_card_rewind_next">탭해서 바늘 올리기</string>
+    <string name="hopback_card_needle_eyebrow">공개하기 전에</string>
+    <string name="hopback_card_needle_title">바늘을 올려요</string>
+    <string name="hopback_card_needle_sub_listening">가장 많이 들은 아티스트는? 레코드를 골라 내 귀를 시험해 보세요.</string>
+    <string name="hopback_card_needle_sub_library">내 라이브러리를 가장 많이 채운 아티스트는? 레코드를 골라 맞혀 보세요.</string>
+    <string name="hopback_card_needle_hint">상위 아티스트 셋을 섞었어요.</string>
+    <string name="hopback_card_needle_right">정답: %1$s예요.</string>
+    <string name="hopback_card_needle_wrong">아쉬워요: %1$s였어요.</string>
+    <string name="hopback_card_needle_skip">건너뛰기</string>
+    <string name="hopback_card_rotation_eyebrow">무한 반복 · 나의 1위</string>
+    <string name="hopback_card_no1">1위</string>
+    <string name="hopback_card_rotation_one_in">%1$s, 들은 것 %2$s개 중 약 1개꼴이에요.</string>
+    <string name="hopback_card_rotation_library">라이브러리에 %1$s.</string>
+    <string name="hopback_card_rotation_ranked">%1$s 순위 기준 나의 1위.</string>
+    <string name="hopback_card_rotation_song">가장 많이 들은 곡</string>
+    <string name="hopback_card_top_songs_title">가장 많이 들은 곡</string>
+    <string name="hopback_card_top_songs_sub">자꾸 다시 찾은 곡들.</string>
+    <string name="hopback_card_top_artists_present">가장 많이 담긴 아티스트</string>
+    <string name="hopback_card_top_artists_present_sub">재생 수가 아니라 플레이리스트와 좋아요한 곡 수로 셌어요.</string>
+    <string name="hopback_card_top_artists_played">가장 많이 들은 아티스트</string>
+    <string name="hopback_card_top_artists_played_sub">자꾸 다시 찾은 아티스트들.</string>
+    <string name="hopback_card_counter_title">카운터</string>
+    <string name="hopback_card_counter_sub">테이프 카운터에 찍힌 나의 숫자들.</string>
+    <string name="hopback_card_counter_songs_played">한 번 이상 재생</string>
+    <string name="hopback_card_counter_songs_library">플레이리스트와 좋아요한 곡에</string>
+    <string name="hopback_card_counter_hours_note">저장한 음악</string>
+    <string name="hopback_card_counter_per_day">기간 동안 매일 약 %1$s이에요.</string>
+    <string name="hopback_card_grooves_eyebrow">내 음악의 시대</string>
+    <string name="hopback_card_grooves_title">나의 그루브</string>
+    <string name="hopback_card_grooves_sub">10년마다 한 줄, 바깥에서 안쪽으로 재생돼요.</string>
+    <string name="hopback_card_grooves_other">그 밖의 시대 합계: %1$d%%</string>
+    <string name="hopback_card_speed_eyebrow">턴테이블이 말하는 나의 음악 나이</string>
+    <string name="hopback_card_speed_title">레코드 속도</string>
+    <string name="hopback_card_speed_rpm">RPM</string>
+    <string name="hopback_card_speed_age">음악 나이 %1$d</string>
+    <string name="hopback_card_speed_born">%1$d년생처럼 음악을 들어요.</string>
+    <string name="hopback_card_speed_rule">%1$d세까지 78 · %2$d~%3$d세 45 · %4$d세부터 33⅓: 귀가 나이 들수록 더 느리고 길게 돌아요.</string>
+    <string name="hopback_card_speed_decade">곡의 %1$s가 이 시대예요.</string>
+    <string name="hopback_card_sides_a">A면</string>
+    <string name="hopback_card_sides_a_sub">계속 돌려 들은 아티스트.</string>
+    <string name="hopback_card_sides_b">B면</string>
+    <string name="hopback_card_sides_b_new">이번에 새로 알게 된 아티스트.</string>
+    <string name="hopback_card_sides_b_ends">라이브러리의 양 끝.</string>
+    <string name="hopback_card_sides_b_played">들은 곡 중 가장 오래된 곡.</string>
+    <string name="hopback_card_sides_discovery">새 발견</string>
+    <string name="hopback_card_label_side">Side</string>
+    <string name="hopback_card_label_decade">주로 %1$s</string>
+    <string name="hopback_card_label_title">레이블</string>
+    <plurals name="hopback_card_n_plays">
+        <item quantity="other">%1$s회 재생</item>
+    </plurals>
+    <plurals name="hopback_card_n_songs">
+        <item quantity="other">%1$s곡</item>
+    </plurals>
+    <plurals name="hopback_card_n_artists">
+        <item quantity="other">아티스트 %1$s명</item>
+    </plurals>
+    <plurals name="hopback_card_unit_plays">
+        <item quantity="other">회 재생</item>
+    </plurals>
+    <plurals name="hopback_card_unit_songs">
+        <item quantity="other">곡</item>
+    </plurals>
+    <plurals name="hopback_card_unit_artists">
+        <item quantity="other">명의 아티스트</item>
+    </plurals>
+    <plurals name="hopback_card_unit_hours">
+        <item quantity="other">시간</item>
+    </plurals>
 </resources>

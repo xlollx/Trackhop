@@ -4644,4 +4644,89 @@
     <string name="albums1001_name_invalid">Bu bir proje adı ya da 1001 Albums Generator sayfasına bağlantı değil.</string>
     <string name="albums1001_not_found">1001 Albums Generator\'da %1$s adlı bir proje yok.</string>
     <string name="albums1001_so_far">Şimdiye kadarki albümler</string>
+    <!-- Hopback story cards (ui/hopback) -->
+    <string name="hopback_card_play">Hopback\'ini oynat</string>
+    <string name="hopback_card_close">Kapat</string>
+    <string name="hopback_card_share">Paylaş</string>
+    <string name="hopback_card_share_square">Kare</string>
+    <string name="hopback_card_progress">Kart %1$d / %2$d</string>
+    <string name="hopback_card_rewind_lead_listening">%1$s dinlemelerin plaklara basıldı. Dokunarak ilerle, her seferinde bir yüz.</string>
+    <string name="hopback_card_rewind_lead_library">%1$s çalma listelerin ve beğendiğin şarkılar plaklara basıldı. Dokunarak ilerle, her seferinde bir yüz.</string>
+    <string name="hopback_card_rewind_lead_playlists">Çalma listelerin plaklara basıldı. Dokunarak ilerle, her seferinde bir yüz.</string>
+    <string name="hopback_card_rewind_next">İğneyi indirmek için dokun</string>
+    <string name="hopback_card_needle_eyebrow">Açıklamadan önce</string>
+    <string name="hopback_card_needle_title">İğneyi indir</string>
+    <string name="hopback_card_needle_sub_listening">En çok kimi dinledin? Bir plak seç, kulakların seni tanıyor mu gör.</string>
+    <string name="hopback_card_needle_sub_library">Kitaplığını en çok kim dolduruyor? Bir plak seç, kendini tanıyor musun gör.</string>
+    <string name="hopback_card_needle_hint">En sevdiğin üç sanatçı, karıştırılmış.</string>
+    <string name="hopback_card_needle_right">Tam isabet: %1$s.</string>
+    <string name="hopback_card_needle_wrong">Pek değil: %1$s idi.</string>
+    <string name="hopback_card_needle_skip">Tahmini geç</string>
+    <string name="hopback_card_rotation_eyebrow">Sürekli çalanlar · 1 numaran</string>
+    <string name="hopback_card_no1">1 numara</string>
+    <string name="hopback_card_rotation_one_in">%1$s, dinlediklerinin yaklaşık %2$s\'de 1\'i.</string>
+    <string name="hopback_card_rotation_library">Kitaplığında %1$s.</string>
+    <string name="hopback_card_rotation_ranked">%1$s sıralamasına göre 1 numaran.</string>
+    <string name="hopback_card_rotation_song">En çok dinlediğin şarkısı</string>
+    <string name="hopback_card_top_songs_title">En çok dinlenen şarkılar</string>
+    <string name="hopback_card_top_songs_sub">Tekrar tekrar döndüğün şarkılar.</string>
+    <string name="hopback_card_top_artists_present">En çok yer alan sanatçılar</string>
+    <string name="hopback_card_top_artists_present_sub">Dinlenmeye göre değil, çalma listelerindeki ve beğendiğin şarkı sayısına göre.</string>
+    <string name="hopback_card_top_artists_played">En çok dinlenen sanatçılar</string>
+    <string name="hopback_card_top_artists_played_sub">Tekrar tekrar döndüğün sanatçılar.</string>
+    <string name="hopback_card_counter_title">Sayaç</string>
+    <string name="hopback_card_counter_sub">Teyp sayacındaki sayıların.</string>
+    <string name="hopback_card_counter_songs_played">en az bir kez çalındı</string>
+    <string name="hopback_card_counter_songs_library">çalma listelerinde ve beğendiklerinde</string>
+    <string name="hopback_card_counter_hours_note">kayıtlı müzik</string>
+    <string name="hopback_card_counter_per_day">Bu, dönem boyunca her gün yaklaşık %1$s demek.</string>
+    <string name="hopback_card_grooves_eyebrow">Müziğin hangi yıllardan</string>
+    <string name="hopback_card_grooves_title">Senin oyukların</string>
+    <string name="hopback_card_grooves_sub">Her on yıl için bir halka, dıştan içe çalınır.</string>
+    <string name="hopback_card_grooves_other">Diğer on yıllar toplamı: %%%1$d</string>
+    <string name="hopback_card_speed_eyebrow">Bir pikabın gözünden müzik yaşın</string>
+    <string name="hopback_card_speed_title">Plak hızı</string>
+    <string name="hopback_card_speed_rpm">devir</string>
+    <string name="hopback_card_speed_age">Müzik yaşı %1$d</string>
+    <string name="hopback_card_speed_born">%1$d doğumlu biri gibi dinliyorsun.</string>
+    <string name="hopback_card_speed_rule">%1$d yaşa kadar 78 · %2$d–%3$d arası 45 · %4$d ve üstü 33⅓: kulakların yaşlandıkça plak daha yavaş ve uzun döner.</string>
+    <string name="hopback_card_speed_decade">Şarkılarının %1$s\'i bu dönemden.</string>
+    <string name="hopback_card_sides_a">A yüzü</string>
+    <string name="hopback_card_sides_a_sub">Durmadan döndürdüklerin.</string>
+    <string name="hopback_card_sides_b">B yüzü</string>
+    <string name="hopback_card_sides_b_new">Bu sefer senin için yeni.</string>
+    <string name="hopback_card_sides_b_ends">Kitaplığının iki ucu.</string>
+    <string name="hopback_card_sides_b_played">Dinlediğin en eski şarkı.</string>
+    <string name="hopback_card_sides_discovery">keşif</string>
+    <string name="hopback_card_label_side">Yüz</string>
+    <string name="hopback_card_label_decade">çoğunlukla %1$s</string>
+    <string name="hopback_card_label_title">Etiket</string>
+    <plurals name="hopback_card_n_plays">
+        <item quantity="one">%1$s dinlenme</item>
+        <item quantity="other">%1$s dinlenme</item>
+    </plurals>
+    <plurals name="hopback_card_n_songs">
+        <item quantity="one">%1$s şarkı</item>
+        <item quantity="other">%1$s şarkı</item>
+    </plurals>
+    <plurals name="hopback_card_n_artists">
+        <item quantity="one">%1$s sanatçı</item>
+        <item quantity="other">%1$s sanatçı</item>
+    </plurals>
+    <plurals name="hopback_card_unit_plays">
+        <item quantity="one">dinlenme</item>
+        <item quantity="other">dinlenme</item>
+    </plurals>
+    <plurals name="hopback_card_unit_songs">
+        <item quantity="one">şarkı</item>
+        <item quantity="other">şarkı</item>
+    </plurals>
+    <plurals name="hopback_card_unit_artists">
+        <item quantity="one">sanatçı</item>
+        <item quantity="other">sanatçı</item>
+    </plurals>
+    <plurals name="hopback_card_unit_hours">
+        <item quantity="one">saat</item>
+        <item quantity="other">saat</item>
+    </plurals>
 </resources>
