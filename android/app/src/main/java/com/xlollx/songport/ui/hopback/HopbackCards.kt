@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
@@ -682,75 +683,106 @@ private fun Wheel(pos: Float, width: androidx.compose.ui.unit.Dp, height: androi
     }
 }
 
-// ---------------------------------------------------------------------------------------- 06 Your grooves
+// ---------------------------------------------------------------------------------------- 06 Your decades
 
-/** The decades' colours, as the grooves and the legend print them. */
-internal val GrooveColours = listOf(Color(0xFFF2A08A), Color(0xFFE9B97A), Color(0xFFD88FA8), Color(0xFFA99BDB))
+/** The decades' blocks by rank (0: the top decade, in gold), then muted: one warm ramp. The others' block is [DecadeOther]. */
+internal val DecadeRamp = listOf(Color(0xFFE9C27A), Color(0xFFBFAE86), Color(0xFF8E8571), Color(0xFF736C5B), Color(0xFF6B6454))
+internal val DecadeOther = Color(0xFF5A5446)
 
+/** The dark ink of a block's figure (the light one is [Vinyl.ink]). */
+internal val DecadeInkDark = Color(0xFF17150F)
+
+internal fun decadeColour(b: HopbackDeck.DecadeBlock): Color = if (b.other) DecadeOther else DecadeRamp[b.rank.coerceIn(0, DecadeRamp.lastIndex)]
+
+/** WCAG contrast of two opaque colours. */
+internal fun contrast(a: Color, b: Color): Float {
+    val x = a.luminance(); val y = b.luminance()
+    return (maxOf(x, y) + 0.05f) / (minOf(x, y) + 0.05f)
+}
+
+/** The ink of the figure on a block of [colour]: the dark one or the light one, whichever reads better. */
+internal fun decadeInk(colour: Color): Color = if (contrast(colour, DecadeInkDark) >= contrast(colour, Vinyl.ink)) DecadeInkDark else Vinyl.ink
+
+/**
+ * "Your decades": the share of the top decade in big gold figures; under it a bar, one block per decade in the order
+ * of time (as wide as its share, the top one gold, the others more muted; the small ones together at the left), each
+ * with its share on it where it fits; the legend; one plain sentence.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun GroovesCard(s: StoryScope, clock: CardClock) {
     val ctx = LocalContext.current
     val w = s.w
     val t = rememberTones(s.cover(2), (w.topArtists.getOrNull(2)?.name ?: w.id) + "grooves")
-    val decades = w.decades.take(Wrapped.TOP_DECADES)
-    val other = HopbackDeck.otherDecades(w)
+    val bar = remember(w) { HopbackDeck.decadeBar(w) }
+    val total = HopbackDeck.decadeTotal(bar)
+    val top = w.decades.first()
+    val pf = remember(s.locale) { NumberFormat.getPercentInstance(s.locale) }
+    val percent = { p: Int -> pf.format(p / 100.0) }
     val label = { d: Int -> ctx.getString(R.string.discover_wrapped_decade_label, d) }
+    val name = { b: HopbackDeck.DecadeBlock -> if (b.other) ctx.getString(R.string.hopback_card_grooves_other, percent(b.percent)) else label(b.decade) }
+    // "The 90s" in a sentence; Turkish says its decades whole ("1990 yılları"), its suffixes follow the number's sound.
+    val said = label(if (s.locale.language == "tr") top.decade else HopbackDeck.decadeShort(top.decade))
+    val sentence = when {
+        HopbackDeck.decadeIsNow(w) -> stringResource(if (w.listening) R.string.hopback_card_grooves_now else R.string.hopback_card_grooves_now_library)
+        else -> stringResource(if (w.listening) R.string.hopback_card_grooves_mostly else R.string.hopback_card_grooves_mostly_library, said)
+    }
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val figure = disp(16.sp, FontWeight.Bold)
     CardSheet(t.ground) {
         Eyebrow(stringResource(R.string.hopback_card_grooves_eyebrow), t.muted, s.service)
         CardTitle(stringResource(R.string.hopback_card_grooves_title), t.ink)
-        CardSub(stringResource(R.string.hopback_card_grooves_sub), t.muted)
-        Box(Modifier.padding(top = 14.dp).size(288.dp).align(Alignment.CenterHorizontally).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxSize()) {
-                val u = density
-                val outer = size.minDimension / 2
-                val inner = 40 * u
-                drawCircle(Color(0xFF0B0B0D), outer, center)
-                // Each decade a band as wide as its share, from the rim inwards; a thin gap between them (the silent track).
-                val total = (decades.sumOf { it.percent } + other).coerceAtLeast(1)
-                var r = outer - 3 * u
-                val room = outer - inner - 3 * u
-                decades.forEachIndexed { i, d ->
-                    val width = room * d.percent / total
-                    val p = EaseOutQuick.transform(clock.progress(300L + i * 160L, 900))
-                    val colour = GrooveColours[i % GrooveColours.size]
-                    var g = r
-                    while (g > r - width + 2.2f * u) {
-                        drawArc(colour, -90f, 360f * p, false, topLeft = Offset(center.x - g, center.y - g), size = Size(2 * g, 2 * g), style = Stroke(1.3f * u))
-                        g -= 2.6f * u
+        CardSub(stringResource(if (w.listening) R.string.hopback_card_grooves_sub else R.string.hopback_card_grooves_sub_library), t.muted)
+        // The top decade: its share in gold, its name beside it.
+        Row(Modifier.padding(top = 22.dp).semantics(mergeDescendants = true) { }) {
+            Text(percent(top.percent), style = disp(76.sp, FontWeight.Bold, 76.sp, (-0.03).em), color = Vinyl.gold, maxLines = 1, modifier = Modifier.alignByBaseline())
+            Spacer(Modifier.width(12.dp))
+            Text(label(top.decade), style = disp(26.sp, FontWeight.Bold, 28.sp), color = t.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alignByBaseline())
+        }
+        // The bar: a block per decade, the figure on it where it fits.
+        val described = bar.joinToString(", ") { b -> if (b.other) name(b) else label(b.decade) + " " + percent(b.percent) }
+        BoxWithConstraints(Modifier.padding(top = 20.dp).fillMaxWidth().height(120.dp).semantics { contentDescription = described }) {
+            val gap = 3.dp
+            // As wide as its share, but never a sliver: a block under 6 takes 6, the others share what is left.
+            val minW = 6.dp
+            val full = maxWidth - gap * (bar.size - 1).coerceAtLeast(0)
+            val thin = bar.filter { full * (it.percent.toFloat() / total) < minW }
+            val room = full - minW * thin.size
+            val rest = (total - thin.sumOf { it.percent }).coerceAtLeast(1)
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            Row(Modifier.fillMaxSize().clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(gap)) {
+                bar.forEachIndexed { i, b ->
+                    val colour = decadeColour(b)
+                    val width = if (b in thin) minW else room * (b.percent.toFloat() / rest)
+                    val text = percent(b.percent)
+                    val fits = with(density) { measurer.measure(text, figure).size.width + 18.dp.roundToPx() <= width.roundToPx() }
+                    Box(
+                        Modifier.width(width).fillMaxHeight().graphicsLayer {
+                            val p = EaseOutQuick.transform(clock.progress(300L + i * 110L, 700))
+                            scaleY = p; alpha = p.coerceAtLeast(0.001f)
+                            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+                        }.clip(RoundedCornerShape(10.dp)).background(colour),
+                        contentAlignment = Alignment.BottomStart,
+                    ) {
+                        if (fits) Text(text, style = figure, color = decadeInk(colour), maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 9.dp, bottom = 9.dp))
                     }
-                    r -= width
-                    drawCircle(Color(0xFF0B0B0D), r, center, style = Stroke(2 * u))
-                }
-                // The other decades: plain grooves.
-                var g = r - 2 * u
-                while (g > inner + 2 * u) { drawCircle(Color(0xFF26262B), g, center, style = Stroke(1f * u)); g -= 2.6f * u }
-                drawCircle(Color(0xFFF6EFE6), inner, center)
-                drawCircle(GrooveColours[0], inner - 4 * u, center, style = Stroke(1.5f * u))
-            }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                decades.firstOrNull()?.let { d ->
-                    Text(label(d.decade), style = disp(15.sp, FontWeight.Bold), color = Color(0xFF17161A))
-                    Text("${d.percent}%", style = disp(9.sp, FontWeight.SemiBold), color = Vinyl.crimson)
                 }
             }
         }
-        Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            decades.chunked(2).forEachIndexed { row, pair ->
-                Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    pair.forEachIndexed { k, d ->
-                        val i = row * 2 + k
-                        Row(Modifier.weight(1f).semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(12.dp).clip(CircleShape).background(GrooveColours[i % GrooveColours.size]))
-                            Spacer(Modifier.width(9.dp))
-                            Text(label(d.decade), style = disp(15.sp), color = t.ink, modifier = Modifier.weight(1f))
-                            Text("${d.percent}%", style = body(13.sp), color = t.muted)
-                        }
-                    }
-                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+        // The legend: a swatch and the decade, the others last.
+        androidx.compose.foundation.layout.FlowRow(
+            Modifier.padding(top = 14.dp).fillMaxWidth().clearAndSetSemantics { },
+            horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            (bar.filterNot { it.other } + bar.filter { it.other }).forEach { b ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(11.dp).clip(RoundedCornerShape(3.dp)).background(decadeColour(b)))
+                    Spacer(Modifier.width(7.dp))
+                    Text(name(b), style = disp(14.sp, FontWeight.Medium), color = t.ink, maxLines = 1)
                 }
             }
-            if (other > 0) Text(stringResource(R.string.hopback_card_grooves_other, other), style = body(13.sp), color = t.muted)
         }
+        Text(sentence, style = body(16.sp, 22.sp), color = t.ink, modifier = Modifier.padding(top = 20.dp))
         CardFoot(s, Card.GROOVES, t.ink, t.muted)
     }
 }

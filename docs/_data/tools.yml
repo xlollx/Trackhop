@@ -660,10 +660,16 @@ it:
           c_hours_small: di musica salvata
           day_plays: ["Circa <b>1 ascolto al giorno</b>.", "Circa <b>{n} ascolti al giorno</b>."]
           day_minutes: ["Circa <b>1 minuto al giorno</b>.", "Circa <b>{n} minuti al giorno</b>."]
-          grooves_eb: Da quando arriva la tua musica
-          grooves_t: I tuoi solchi
-          grooves_sub: Un anello per decennio, letti dall'esterno verso il centro.
-          grooves_other: "Gli altri decenni insieme: {n}%"
+          grooves_eb: Di che anni è la tua musica
+          grooves_t: I tuoi decenni
+          grooves_sub: Quanta della musica che hai ascoltato è uscita in ogni decennio.
+          grooves_sub_lib: Quanti dei brani nelle tue playlist sono usciti in ogni decennio.
+          grooves_other: "altri {p}"
+          grooves_now: Ascolti soprattutto musica di questo decennio.
+          grooves_now_lib: Nelle tue playlist c'è soprattutto musica di questo decennio.
+          grooves_mostly: "Ascolti soprattutto musica degli {d}."
+          grooves_mostly_lib: "Nelle tue playlist c'è soprattutto musica degli {d}."
+          pct: "{n}%"
           decade: "anni {d}"
           speed_eb: La tua età musicale, detta da un giradischi
           speed_t: Velocità del disco

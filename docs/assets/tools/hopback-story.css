@@ -216,13 +216,17 @@
 .hb .hb-note { margin: 30px 0 0 !important; font: 400 14.5px/1.5 var(--hb-body); color: var(--hb-muted); }
 .hb .hb-note b { color: var(--ac); }
 
-/* 06 Your grooves */
-.hb .hb-gr { display: block; margin: 14px auto 0; width: 270px; height: 270px; flex: none; }
-.hb .hb-leg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin-top: 14px; }
-.hb .hb-leg div { display: flex; align-items: center; gap: 9px; font: 600 15px var(--hb-disp); }
-.hb .hb-leg i { width: 12px; height: 12px; border-radius: 50%; flex: none; }
-.hb .hb-leg small { font: 400 13px var(--hb-body); color: var(--hb-muted); margin-left: auto; }
-.hb .hb-leg .hb-other { grid-column: 1 / -1; font: 400 12.5px var(--hb-body); color: var(--hb-muted); }
+/* 06 Your decades (HopbackDeck.decadeBar): the top share in gold, a bar of a block per decade, the legend, a sentence. */
+.hb .hb-dhero { display: flex; align-items: baseline; gap: 12px; margin: 22px 0 0 !important; white-space: nowrap; }
+.hb .hb-dhero b { font: 700 76px/.95 var(--hb-disp) !important; letter-spacing: -.03em; color: var(--hb-gold); }
+.hb .hb-dhero span { font: 700 26px/1.1 var(--hb-disp); overflow: hidden; text-overflow: ellipsis; }
+.hb .hb-dbar { display: flex; gap: 3px; height: 120px; margin-top: 20px; flex: none; }
+.hb .hb-dblk { position: relative; min-width: 6px; border-radius: 10px; transform-origin: 50% 100%; }
+.hb .hb-dblk b { position: absolute; left: 9px; bottom: 9px; font: 700 16px/1 var(--hb-disp); white-space: nowrap; }
+.hb .hb-dleg { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; }
+.hb .hb-dleg span { display: inline-flex; align-items: center; gap: 7px; font: 500 14px/1.3 var(--hb-disp); white-space: nowrap; }
+.hb .hb-dleg i { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+.hb .hb-dsay { font: 400 16px/1.375 var(--hb-body); margin: 20px 0 0 !important; }
 
 /* 07 Record speed */
 .hb .hb-speeds { display: flex; gap: 10px; margin-top: 18px; }
@@ -308,8 +312,8 @@
   .hb.hb-go .hb-cur .hb-sticker .hb-n, .hb.hb-go .hb-cur .hb-sticker .hb-u { animation: hb-rv .5s ease-out 3.6s backwards; }
   .hb.hb-go .hb-cur .hb-strip { animation: hb-roll var(--dur) cubic-bezier(.25,.05,.15,1) var(--del) backwards; }
   @keyframes hb-roll { from { transform: translateY(0); } }
-  .hb.hb-go .hb-cur .hb-gring { animation: hb-ringin .9s cubic-bezier(.2,0,0,1) backwards; animation-delay: calc(var(--i) * 160ms + 300ms); }
-  @keyframes hb-ringin { from { stroke-dashoffset: var(--len); } }
+  .hb.hb-go .hb-cur .hb-dblk { animation: hb-dgrow .7s cubic-bezier(.2,0,0,1) backwards; animation-delay: calc(var(--i) * 110ms + 300ms); }
+  @keyframes hb-dgrow { from { transform: scaleY(0); opacity: 0; } }
   .hb.hb-go .hb-cur .hb-strobe { animation: hb-spin 22s linear infinite; transform-origin: 50% 50%; transform-box: view-box; }
   .hb.hb-go .hb-cur .hb-b { animation: hb-flipin .9s cubic-bezier(.2,0,0,1) .5s backwards; transform-origin: 50% 0; }
   @keyframes hb-flipin { from { transform: perspective(900px) rotateX(-80deg); opacity: .2; } }

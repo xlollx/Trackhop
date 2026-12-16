@@ -4546,9 +4546,14 @@
     <string name="hopback_card_counter_hours_note">保存した音楽</string>
     <string name="hopback_card_counter_per_day">期間中、毎日およそ%1$sです。</string>
     <string name="hopback_card_grooves_eyebrow">あなたの音楽の年代</string>
-    <string name="hopback_card_grooves_title">あなたの溝</string>
-    <string name="hopback_card_grooves_sub">年代ごとに1本のリング。外側から内側へ再生します。</string>
-    <string name="hopback_card_grooves_other">その他の年代の合計: %1$d%%</string>
+    <string name="hopback_card_grooves_title">あなたの年代</string>
+    <string name="hopback_card_grooves_sub">聴いた音楽が、それぞれの年代にどれだけ発表されたか。</string>
+    <string name="hopback_card_grooves_sub_library">プレイリストの曲が、それぞれの年代にどれだけ発表されたか。</string>
+    <string name="hopback_card_grooves_other">その他 %1$s</string>
+    <string name="hopback_card_grooves_now">主にこの年代の音楽を聴いています。</string>
+    <string name="hopback_card_grooves_now_library">プレイリストには主にこの年代の音楽が入っています。</string>
+    <string name="hopback_card_grooves_mostly">主に%1$sの音楽を聴いています。</string>
+    <string name="hopback_card_grooves_mostly_library">プレイリストには主に%1$sの音楽が入っています。</string>
     <string name="hopback_card_speed_eyebrow">ターンテーブルが語る、あなたの音楽年齢</string>
     <string name="hopback_card_speed_title">レコードの回転数</string>
     <string name="hopback_card_speed_rpm">回転</string>

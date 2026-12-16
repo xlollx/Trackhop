@@ -180,9 +180,15 @@ export const EN = {
   day_plays: ['That is about <b>1 play a day</b>.', 'That is about <b>{n} plays a day</b>.'],
   day_minutes: ['That is about <b>1 minute a day</b>.', 'That is about <b>{n} minutes a day</b>.'],
   grooves_eb: 'When your music is from',
-  grooves_t: 'Your grooves',
-  grooves_sub: 'One ring per decade, played from the outside in.',
-  grooves_other: 'Other decades together: {n}%',
+  grooves_t: 'Your decades',
+  grooves_sub: 'How much of the music you played came out in each decade.',
+  grooves_sub_lib: 'How many of the songs in your playlists came out in each decade.',
+  grooves_other: 'others {p}',
+  grooves_now: 'You mostly listen to music from this decade.',
+  grooves_now_lib: 'Your playlists are mostly music from this decade.',
+  grooves_mostly: 'You mostly listen to music from the {d}.',
+  grooves_mostly_lib: 'Your playlists are mostly music from the {d}.',
+  pct: '{n}%',
   decade: '{d}s',
   speed_eb: 'Your musical age, as a turntable says it',
   speed_t: 'Record speed',
@@ -440,29 +446,57 @@ function odometer(n, big, num) {
   return out + '</span>';
 }
 
-const DECADE_COLOURS = ['#EE8E6E', '#E9B47E', '#D47D8C', '#A98FB8', '#8FB5A8'];
+// ---------------------------------------------------------------- your decades (HopbackDeck.decadeBar)
+
+/** A decade under this share (%) goes into "others"; at most this many decades have a block of their own. */
+export const DECADE_FOLD = 3, DECADE_BLOCKS = 5;
+/** The blocks' colours by rank (0: the top decade, gold), then muted: one warm ramp; the others' block; the dark ink. */
+export const DECADE_RAMP = ['#E9C27A', '#BFAE86', '#8E8571', '#736C5B', '#6B6454'], DECADE_OTHER = '#5A5446', DECADE_INK = '#17150F';
+
+/**
+ * HopbackDeck.decadeBar: the bar of "Your decades", a block per decade in the order of time ({decade, percent, rank}:
+ * rank 0 is the top decade), the others (decades not kept, and the ones under DECADE_FOLD %) together in one block at
+ * the left end ({decade: 0, rank: -1, other: true}). The top decade always has its own block.
+ */
+export function decadeBar(decades) {
+  const ds = [...(decades || [])].sort((x, y) => y.percent - x.percent);
+  if (!ds.length) return [];
+  const kept = ds.filter((d, i) => i === 0 || d.percent >= DECADE_FOLD).slice(0, DECADE_BLOCKS);
+  const other = Math.max(0, 100 - kept.reduce((t, d) => t + d.percent, 0));
+  const blocks = kept.map((d, rank) => ({ decade: d.decade, percent: d.percent, rank })).sort((x, y) => x.decade - y.decade);
+  return other > 0 ? [{ decade: 0, percent: other, rank: -1, other: true }, ...blocks] : blocks;
+}
+export const decadeColour = (b) => (b.rank < 0 ? DECADE_OTHER : DECADE_RAMP[Math.min(b.rank, DECADE_RAMP.length - 1)]);
+/** The ink of the figure on a block of [colour]: the dark one or the light one, whichever reads better. */
+export function decadeInk(colour) {
+  const c = parseInt(colour.slice(1), 16);
+  return contrast(c, 0x17150f) >= contrast(c, 0xf5f2ec) ? DECADE_INK : '#F5F2EC';
+}
+/** A decade as a sentence says it: the 1920s to the 1990s by their last two digits (the 90s), the others whole. */
+export const decadeShort = (d) => (d >= 1920 && d <= 1990 ? d - 1900 : d);
+
 function grooves(m, S, num) {
-  const ds = (m.decades || []).slice(0, 4);
-  const sum = ds.reduce((a, d) => a + d.percent, 0), other = Math.max(0, 100 - sum);
-  const total = Math.max(1, sum + other);
-  const C = 150, R0 = 146, RL = 46, gap = 2.2, band = R0 - RL - gap * ds.length;
-  let r = R0, out = '<circle cx="150" cy="150" r="148" fill="#0c0b0c"/>';
-  ds.forEach((d, i) => {
-    const w = band * d.percent / total, mid = r - w / 2, len = 2 * Math.PI * mid;
-    out += '<circle class="hb-gring" style="--i:' + i + ';--len:' + len.toFixed(1) + '" cx="150" cy="150" r="' + mid.toFixed(2) + '" fill="none" stroke="' + DECADE_COLOURS[i] + '" stroke-width="' + w.toFixed(2) + '" stroke-dasharray="' + len.toFixed(1) + '" transform="rotate(-90 150 150)"/>';
-    r -= w + gap;
-  });
-  for (let k = R0; k > RL; k -= 2.6) out += '<circle cx="150" cy="150" r="' + k.toFixed(1) + '" fill="none" stroke="rgba(0,0,0,.2)" stroke-width=".6"/>';
-  const top = ds[0];
-  out += '<circle cx="150" cy="150" r="' + RL + '" fill="#F6EEE3"/><circle cx="150" cy="150" r="' + (RL - 4) + '" fill="none" stroke="#a3263f" stroke-width="1"/>';
-  const centre = say(S.decade, { d: top.decade });
-  out += '<text x="150" y="146" text-anchor="middle" class="hb-svgd" font-weight="700" font-size="' + (centre.length > 6 ? 14 : 19) + '" fill="#1b1416">' + esc(centre) + '</text>';
-  out += '<text x="150" y="163" text-anchor="middle" class="hb-svgd" font-weight="600" font-size="11" letter-spacing="1" fill="#8f2036">' + top.percent + '%</text>';
-  out += '<circle cx="150" cy="150" r="2.6" fill="#0c0b0c"/><path d="M150 4 A146 146 0 0 1 270 66" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="3" stroke-linecap="round"/>';
-  const label = ds.map((d) => say(S.decade, { d: d.decade }) + ' ' + d.percent + '%').join(', ');
-  const legend = ds.map((d, i) => '<div><i style="background:' + DECADE_COLOURS[i] + '"></i>' + esc(say(S.decade, { d: d.decade })) + '<small>' + d.percent + '%</small></div>').join('') +
-    (other > 0 ? '<div class="hb-other">' + esc(say(S.grooves_other, { n: other }, num)) + '</div>' : '');
-  return '<svg class="hb-gr" viewBox="0 0 300 300" role="img" aria-label="' + esc(label) + '">' + out + '</svg><div class="hb-leg">' + legend + '</div>';
+  const bar = decadeBar(m.decades), total = Math.max(1, bar.reduce((t, b) => t + b.percent, 0));
+  const top = [...m.decades].sort((x, y) => y.percent - x.percent)[0];
+  const pct = (p) => say(S.pct, { n: p }, num);
+  const name = (b) => (b.other ? say(S.grooves_other, { p: pct(b.percent) }) : say(S.decade, { d: b.decade }));
+  // The card's year (else this one): is the top decade this one, or one gone by?
+  const year = m.year != null ? Number(m.year) : new Date().getFullYear();
+  const now = Math.floor(year / 10) * 10 === top.decade;
+  const sentence = now ? (m.listening ? S.grooves_now : S.grooves_now_lib)
+    : say(m.listening ? S.grooves_mostly : S.grooves_mostly_lib, { d: say(S.decade, { d: decadeShort(top.decade) }) });
+  // The bar is 312 wide (the 360 sheet less its sides), less 3 between blocks; a figure only where it fits (16px Outfit).
+  const room = 312 - 3 * (bar.length - 1);
+  const blocks = bar.map((b, i) => {
+    const colour = decadeColour(b), text = pct(b.percent), fits = room * b.percent / total >= text.length * 9.6 + 18;
+    return '<span class="hb-dblk" style="--i:' + i + ';flex:' + b.percent + ' 1 0;background:' + colour + ';color:' + decadeInk(colour) + '">' + (fits ? '<b>' + esc(text) + '</b>' : '') + '</span>';
+  }).join('');
+  const label = bar.map((b) => (b.other ? name(b) : name(b) + ' ' + pct(b.percent))).join(', ');
+  const legend = [...bar.filter((b) => !b.other), ...bar.filter((b) => b.other)]
+    .map((b) => '<span><i style="background:' + decadeColour(b) + '"></i>' + esc(name(b)) + '</span>').join('');
+  return '<p class="hb-dhero"><b class="hb-num">' + esc(pct(top.percent)) + '</b><span>' + esc(say(S.decade, { d: top.decade })) + '</span></p>' +
+    '<div class="hb-dbar" role="img" aria-label="' + esc(label) + '">' + blocks + '</div>' +
+    '<div class="hb-dleg" aria-hidden="true">' + legend + '</div><p class="hb-dsay">' + esc(sentence) + '</p>';
 }
 
 function strobe() {
@@ -591,7 +625,7 @@ export function cards(model, S = EN, num = (n) => n.toLocaleString('en'), colour
       case 'grooves': {
         style = paint((a[2] || a[0] || {}).name || 'grooves', colours);
         title = S.grooves_t;
-        body = eyebrow(m, S.grooves_eb) + '<h2 class="hb-t">' + esc(S.grooves_t) + '</h2><p class="hb-sub">' + esc(S.grooves_sub) + '</p>' + grooves(m, S, num) + foot(i, n);
+        body = eyebrow(m, S.grooves_eb) + '<h2 class="hb-t">' + esc(S.grooves_t) + '</h2><p class="hb-sub">' + esc(m.listening ? S.grooves_sub : S.grooves_sub_lib) + '</p>' + grooves(m, S, num) + foot(i, n);
         break;
       }
       case 'speed': {

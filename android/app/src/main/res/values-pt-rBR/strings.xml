@@ -4693,9 +4693,14 @@
     <string name="hopback_card_counter_hours_note">de música salva</string>
     <string name="hopback_card_counter_per_day">São cerca de %1$s por dia, todos os dias do período.</string>
     <string name="hopback_card_grooves_eyebrow">De quando é sua música</string>
-    <string name="hopback_card_grooves_title">Seus sulcos</string>
-    <string name="hopback_card_grooves_sub">Um anel por década, tocado de fora para dentro.</string>
-    <string name="hopback_card_grooves_other">Outras décadas juntas: %1$d%%</string>
+    <string name="hopback_card_grooves_title">Suas décadas</string>
+    <string name="hopback_card_grooves_sub">Quanto da música que você ouviu saiu em cada década.</string>
+    <string name="hopback_card_grooves_sub_library">Quantas das músicas das suas playlists saíram em cada década.</string>
+    <string name="hopback_card_grooves_other">outras %1$s</string>
+    <string name="hopback_card_grooves_now">Você ouve principalmente música desta década.</string>
+    <string name="hopback_card_grooves_now_library">Suas playlists têm principalmente música desta década.</string>
+    <string name="hopback_card_grooves_mostly">Você ouve principalmente música dos %1$s.</string>
+    <string name="hopback_card_grooves_mostly_library">Suas playlists têm principalmente música dos %1$s.</string>
     <string name="hopback_card_speed_eyebrow">Sua idade musical, segundo um toca-discos</string>
     <string name="hopback_card_speed_title">Velocidade do disco</string>
     <string name="hopback_card_speed_rpm">rpm</string>

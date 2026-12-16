@@ -4962,9 +4962,14 @@
     <string name="hopback_card_counter_hours_note">zapisanej muzyki</string>
     <string name="hopback_card_counter_per_day">To około %1$s dziennie, każdego dnia tego okresu.</string>
     <string name="hopback_card_grooves_eyebrow">Z jakich lat jest twoja muzyka</string>
-    <string name="hopback_card_grooves_title">Twoje rowki</string>
-    <string name="hopback_card_grooves_sub">Jeden pierścień na dekadę, grany od zewnątrz do środka.</string>
-    <string name="hopback_card_grooves_other">Pozostałe dekady razem: %1$d%%</string>
+    <string name="hopback_card_grooves_title">Twoje dekady</string>
+    <string name="hopback_card_grooves_sub">Ile słuchanej przez ciebie muzyki wyszło w każdej dekadzie.</string>
+    <string name="hopback_card_grooves_sub_library">Ile utworów z twoich playlist wyszło w każdej dekadzie.</string>
+    <string name="hopback_card_grooves_other">inne %1$s</string>
+    <string name="hopback_card_grooves_now">Słuchasz głównie muzyki z tej dekady.</string>
+    <string name="hopback_card_grooves_now_library">W twoich playlistach jest głównie muzyka z tej dekady.</string>
+    <string name="hopback_card_grooves_mostly">Twoja muzyka to głównie %1$s</string>
+    <string name="hopback_card_grooves_mostly_library">Muzyka w twoich playlistach to głównie %1$s</string>
     <string name="hopback_card_speed_eyebrow">Twój muzyczny wiek według gramofonu</string>
     <string name="hopback_card_speed_title">Prędkość płyty</string>
     <string name="hopback_card_speed_rpm">obr./min</string>

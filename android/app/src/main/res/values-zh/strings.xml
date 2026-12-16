@@ -4546,9 +4546,14 @@
     <string name="hopback_card_counter_hours_note">已保存的音乐</string>
     <string name="hopback_card_counter_per_day">相当于这段时间每天约 %1$s。</string>
     <string name="hopback_card_grooves_eyebrow">你的音乐来自哪个年代</string>
-    <string name="hopback_card_grooves_title">你的音轨</string>
-    <string name="hopback_card_grooves_sub">每个年代一圈，从外向内播放。</string>
-    <string name="hopback_card_grooves_other">其他年代合计：%1$d%%</string>
+    <string name="hopback_card_grooves_title">你的年代</string>
+    <string name="hopback_card_grooves_sub">你听过的音乐中，各个年代发行的各占多少。</string>
+    <string name="hopback_card_grooves_sub_library">你的歌单里，各个年代发行的歌曲各占多少。</string>
+    <string name="hopback_card_grooves_other">其他 %1$s</string>
+    <string name="hopback_card_grooves_now">你听的主要是这个年代的音乐。</string>
+    <string name="hopback_card_grooves_now_library">你的歌单里主要是这个年代的音乐。</string>
+    <string name="hopback_card_grooves_mostly">你听的主要是%1$s的音乐。</string>
+    <string name="hopback_card_grooves_mostly_library">你的歌单里主要是%1$s的音乐。</string>
     <string name="hopback_card_speed_eyebrow">唱机眼中的你的音乐年龄</string>
     <string name="hopback_card_speed_title">唱片转速</string>
     <string name="hopback_card_speed_rpm">转</string>

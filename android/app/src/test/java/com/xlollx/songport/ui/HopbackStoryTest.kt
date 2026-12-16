@@ -13,6 +13,11 @@ import com.xlollx.songport.ui.hopback.needleArm
 import com.xlollx.songport.ui.hopback.rotationArm
 import com.xlollx.songport.ui.hopback.keyframes
 import com.xlollx.songport.ui.hopback.storyImages
+import com.xlollx.songport.ui.hopback.DecadeOther
+import com.xlollx.songport.ui.hopback.DecadeRamp
+import com.xlollx.songport.ui.hopback.contrast
+import com.xlollx.songport.ui.hopback.decadeColour
+import com.xlollx.songport.ui.hopback.decadeInk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -117,5 +122,14 @@ class HopbackStoryTest {
         }
         assertTrue(lines.last().text.endsWith("…"))
         assertEquals("3 Salmo", lines[2].text)
+    }
+
+    @Test fun theDecadesFiguresReadOnEveryBlock() {
+        // Every colour a block can take, with the ink its figure gets: 4.5:1 or better.
+        for (c in DecadeRamp + DecadeOther) assertTrue("$c", contrast(c, decadeInk(c)) >= 4.5f)
+        // The top decade is the gold one, the others' block the darkest.
+        assertEquals(DecadeRamp[0], decadeColour(HopbackDeck.DecadeBlock(2020, 43, 0)))
+        assertEquals(DecadeOther, decadeColour(HopbackDeck.DecadeBlock(0, 1, -1)))
+        assertEquals(DecadeRamp.last(), decadeColour(HopbackDeck.DecadeBlock(1980, 3, 9)))
     }
 }
