@@ -840,6 +840,12 @@
     <string name="settings_update_check">Sprawdzaj aktualizacje</string>
     <string name="settings_update_check_summary">Dwa razy dziennie pyta GitHub, czy jest nowszy Trackhop, i pokazuje strzałkę u góry oraz powiadomienie raz na każdą nową wersję; dotknięcie go pobiera. Nie dzieje się, gdy aplikację zainstalował F-Droid lub Obtainium: one same ją aktualizują.</string>
     <string name="settings_update_check_elsewhere">Trackhop zainstalowano przez %1$s, który go aktualizuje i informuje o nowych wersjach: tutaj bez strzałki.</string>
+    <string name="settings_update_now">Sprawdź teraz</string>
+    <string name="settings_update_now_summary">Od razu pyta GitHub o najnowszą wersję.</string>
+    <string name="settings_update_latest">Masz najnowszą wersję</string>
+    <string name="settings_update_failed">Nie udało się sprawdzić aktualizacji. Spróbuj ponownie później.</string>
+    <string name="settings_update_from">Aktualizuj przez %1$s</string>
+    <string name="settings_update_from_summary">%1$s aktualizuje Trackhop. Otwórz go, by sprawdzić, czy jest nowa wersja.</string>
     <string name="pill_error">Wymaga uwagi</string>
     <string name="pill_never">Jeszcze nie uruchomiona</string>
     <string name="pill_running">Synchronizowanie</string>
@@ -1203,6 +1209,25 @@
     <string name="settings_section_backups">Kopie zapasowe</string>
     <string name="settings_section_advanced">Zaawansowane</string>
     <string name="settings_isrc_summary">Szuka w Deezerze brakujących kodów ISRC, dla dokładnych dopasowań.</string>
+    <string name="settings_signature">Dodawaj „Synced with Trackhop” do opisów playlist</string>
+    <string name="settings_signature_summary">Ostatni wiersz w playlistach, do których zapisuje Trackhop, po Twoim tekście, który nigdy nie jest zmieniany.</string>
+    <string name="settings_signature_remove">Usuń to zdanie z moich playlist</string>
+    <string name="settings_signature_remove_summary">Usuwa ten wiersz z opisów, do których go dodano, i wyłącza to ustawienie.</string>
+    <string name="settings_signature_remove_confirm">Trackhop usunie wiersz „Synced with Trackhop” z końca opisów playlist, do których zapisywał, w serwisach, które na to pozwalają, i przestanie go dodawać. Reszta każdego opisu pozostanie bez zmian.</string>
+    <string name="settings_signature_removing">Usuwanie… %1$d z %2$d</string>
+    <plurals name="settings_signature_removed">
+        <item quantity="one">Usunięto z %1$d playlisty</item>
+        <item quantity="few">Usunięto z %1$d playlist</item>
+        <item quantity="many">Usunięto z %1$d playlist</item>
+        <item quantity="other">Usunięto z %1$d playlisty</item>
+    </plurals>
+    <string name="settings_signature_removed_none">Tego wiersza nie było w żadnej playliście.</string>
+    <plurals name="settings_signature_failed">
+        <item quantity="one">Nie udało się zmienić %1$d playlisty</item>
+        <item quantity="few">Nie udało się zmienić %1$d playlist</item>
+        <item quantity="many">Nie udało się zmienić %1$d playlist</item>
+        <item quantity="other">Nie udało się zmienić %1$d playlisty</item>
+    </plurals>
     <string name="settings_music_links_summary">Otwieraj linki muzyczne w Trackhop, by dodać utwór do playlisty.</string>
     <string name="settings_unplayable_summary">Informuje o utworach, które przestały grać. Niczego nie zmienia.</string>
     <string name="settings_notifications_system">Systemowe ustawienia powiadomień</string>

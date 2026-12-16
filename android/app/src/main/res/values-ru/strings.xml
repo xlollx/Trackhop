@@ -839,6 +839,12 @@
     <string name="settings_update_check">Проверять обновления</string>
     <string name="settings_update_check_summary">Дважды в день спрашивает GitHub, есть ли новый Trackhop, и показывает стрелку вверху и уведомление один раз на каждую новую версию; нажатие скачивает его. Не выполняется, если приложение установлено через F-Droid или Obtainium: они обновляют его сами.</string>
     <string name="settings_update_check_elsewhere">Trackhop установлен через %1$s: он обновляет приложение и сообщает о новых версиях, поэтому стрелки здесь нет.</string>
+    <string name="settings_update_now">Проверить сейчас</string>
+    <string name="settings_update_now_summary">Сразу спрашивает у GitHub последнюю версию.</string>
+    <string name="settings_update_latest">У вас последняя версия</string>
+    <string name="settings_update_failed">Не удалось проверить обновления. Попробуйте позже.</string>
+    <string name="settings_update_from">Обновить через %1$s</string>
+    <string name="settings_update_from_summary">%1$s обновляет Trackhop. Откройте его, чтобы проверить наличие новой версии.</string>
     <string name="pill_error">Требует внимания</string>
     <string name="pill_never">Ещё не запускалась</string>
     <string name="pill_running">Синхронизация</string>
@@ -1201,6 +1207,25 @@
     <string name="settings_section_backups">Резервные копии</string>
     <string name="settings_section_advanced">Дополнительно</string>
     <string name="settings_isrc_summary">Ищет недостающие коды ISRC в Deezer для точных совпадений.</string>
+    <string name="settings_signature">Добавлять «Synced with Trackhop» в описания плейлистов</string>
+    <string name="settings_signature_summary">Последняя строка в плейлистах, в которые пишет Trackhop, после вашего текста, который никогда не меняется.</string>
+    <string name="settings_signature_remove">Удалить фразу из моих плейлистов</string>
+    <string name="settings_signature_remove_summary">Убирает строку из описаний, куда она была добавлена, и выключает эту настройку.</string>
+    <string name="settings_signature_remove_confirm">Trackhop уберёт строку «Synced with Trackhop» из конца описаний плейлистов, в которые он писал, в сервисах, где это разрешено, и перестанет её добавлять. Остальной текст описаний останется без изменений.</string>
+    <string name="settings_signature_removing">Удаление… %1$d из %2$d</string>
+    <plurals name="settings_signature_removed">
+        <item quantity="one">Удалено из %1$d плейлиста</item>
+        <item quantity="few">Удалено из %1$d плейлистов</item>
+        <item quantity="many">Удалено из %1$d плейлистов</item>
+        <item quantity="other">Удалено из %1$d плейлиста</item>
+    </plurals>
+    <string name="settings_signature_removed_none">Этой строки нет ни в одном плейлисте.</string>
+    <plurals name="settings_signature_failed">
+        <item quantity="one">Не удалось изменить %1$d плейлист</item>
+        <item quantity="few">Не удалось изменить %1$d плейлиста</item>
+        <item quantity="many">Не удалось изменить %1$d плейлистов</item>
+        <item quantity="other">Не удалось изменить %1$d плейлиста</item>
+    </plurals>
     <string name="settings_music_links_summary">Открывайте музыкальные ссылки в Trackhop, чтобы добавить трек в плейлист.</string>
     <string name="settings_unplayable_summary">Сообщает о треках, которые перестали играть. Ничего не меняет.</string>
     <string name="settings_notifications_system">Системные настройки уведомлений</string>

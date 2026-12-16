@@ -30,6 +30,26 @@ object UpdateState {
 
     fun set(value: Available?) { state.value = value }
 
+    /** What "Check now" (Settings › About) came to. */
+    enum class CheckResult {
+        /** A newer version is there: the update screen opens. */
+        UPDATE,
+        /** The source answered, and there is no newer one. */
+        LATEST,
+        /** The source did not answer (no connection, GitHub's rate limit): nothing is known, and that is not said to be "up to date". */
+        FAILED,
+    }
+
+    /**
+     * What a check that asked the source ([answered]: it replied) and then held [available] means. A
+     * version already known counts even when this try got no answer; silence alone is never "latest".
+     */
+    fun resultOf(answered: Boolean, available: Available?): CheckResult = when {
+        available != null -> CheckResult.UPDATE
+        answered -> CheckResult.LATEST
+        else -> CheckResult.FAILED
+    }
+
     /** True when [candidate] ("1.5.4", "v1.5.4") is a later version than [current] ("1.5.3"), part by part as numbers. */
     fun newer(candidate: String, current: String): Boolean {
         fun parts(v: String) = v.trim().removePrefix("v").split('.', '-').map { it.toIntOrNull() ?: 0 }
