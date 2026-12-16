@@ -25,6 +25,7 @@
     <string name="last_run_at">Последний запуск: %1$s</string>
     <string name="result_added_removed">Добавлено: %1$d, удалено: %2$d</string>
     <string name="result_unmatched">Не найдено: %1$d</string>
+    <string name="result_refused">Отклонено: %1$d</string>
     <string name="result_not_added">Добавить в следующий раз: %1$d</string>
     <string name="result_error">Ошибка: %1$s</string>
     <string name="result_ok">Актуально</string>
@@ -225,6 +226,7 @@
     <string name="wrong_source_unreadable">Это ссылка на %1$s, а эта версия Trackhop не умеет читать ссылки на %1$s.</string>
     <string name="wrong_source_use">Использовать %1$s</string>
     <string name="note_no_removals">%1$s не позволяет удалять треки из плейлиста через свой API: %2$d треков оставлено на месте.</string>
+    <string name="note_removals_kept_lookalike">Не удалено из %2$s: %1$d. Каждый похож на трек источника, который этот запуск не нашёл, или в котором нет уверенности (тот же трек может вернуться под другим id). Проверьте их: подтвердите совпадение или выберите другое.</string>
     <string name="note_removals_deferred">Удаления отложены: поиск не был завершён, поэтому %1$d треков в цели, пока ничему не соответствующих, оставлены на месте. Они будут проверены, когда запуск завершится.</string>
     <string name="note_removals_capped">Удаления сдержаны: этот запуск удалил бы %1$d из %2$d треков в цели. Нажмите на статус синхронизации, чтобы открыть предпросмотр и увидеть их; если их действительно нужно удалить, отметьте там «Удалить эти треки» и запустите. Если источник на самом деле их не терял, сервис выдал неполный список, и удалять ничего не нужно.</string>
     <string name="error_target_shrunk">%1$s показывает только %2$d треков, а после прошлого запуска их было %3$d: скорее всего, неполный ответ. Ничего не изменено. Попробуйте позже; если плейлист действительно стал таким, синхронизируйте его из предпросмотра.</string>
@@ -736,6 +738,10 @@
     <string name="review_open">Проверить</string>
     <string name="review_section_uncertain">Сомнительные совпадения (%1$d)</string>
     <string name="review_section_unmatched">Не найдено (%1$d)</string>
+    <string name="review_section_refused">%1$s отклонил (%2$d)</string>
+    <string name="review_refused_reason">%1$s отклонил при добавлении: %2$s</string>
+    <string name="review_refused_hint">Найдено, но при добавлении отклонено: выберите другую версию или проигнорируйте их.</string>
+    <string name="review_summary_refused">%2$s отклонил: %1$d</string>
     <string name="review_keep">Верно</string>
     <string name="review_change">Изменить</string>
     <string name="review_use_this">Использовать</string>
@@ -1267,6 +1273,8 @@
     <string name="editor_wifi_only_desc">Запуски по расписанию ждут безлимитную сеть, обычно Wi‑Fi. «Запустить» и «Синхронизировать всё» это не учитывают.</string>
     <string name="pill_held_back">Удаления ждут</string>
     <string name="pill_not_found">Не найдено: %1$d</string>
+    <string name="pill_refused">%1$s отклонил: %2$d</string>
+    <string name="pill_refused_count">Отклонено при добавлении: %1$d</string>
     <string name="pill_incomplete">Не завершено</string>
     <string name="pill_not_added">Добавить в следующий раз: %1$d</string>
     <string name="onboarding_docs_title">Документация и код</string>
@@ -1956,6 +1964,8 @@
     <string name="discover_wrapped_oldest_played">Самая старая из прослушанных</string>
     <string name="discover_wrapped_spotify_scope">Чтобы прочитать ваши топ-треки, Spotify нужно ещё одно разрешение. Войдите в Spotify снова, чтобы его дать.</string>
     <string name="discover_wrapped_spotify_signin">Войти в Spotify снова</string>
+    <string name="discover_wrapped_spotify_export">Spotify здесь не предлагается: его правила не позволяют строить статистику прослушивания по данным Spotify. Запросите у Spotify свои данные («Расширенная история стриминга») и откройте их в разделе «Статистика за всё время»: они читаются на вашем телефоне и никуда не передаются.</string>
+    <string name="discover_wrapped_spotify_export_button">Импорт архива с данными Spotify</string>
     <string name="discover_wrapped_no_plays">В %1$s пока нет прослушиваний за этот период.</string>
     <plurals name="discover_wrapped_plays">
         <item quantity="one">%1$d прослушивание</item>
@@ -2303,6 +2313,7 @@
     <string name="backup_device_other">другом устройстве</string>
     <string name="note_duplicates_repaired">Дубликаты удалены из цели: %1$d. Каждый из этих треков был там дважды, а в источнике он один.</string>
     <string name="note_lost_matches">%1$s больше не знает %2$d сохранённых совпадений (библиотеку пересканировали): найдены заново.</string>
+    <string name="note_rejected_adds">%2$s отклонил при добавлении: %1$d (%3$s). Они найдены, поэтому не считаются ненайденными: выберите другую версию в «Проверить» или проигнорируйте их.</string>
     <string name="note_shared_songs">%1$d трек(ов) источника — та же песня, что и другой (две версии или два альбома): %2$s хранит каждую песню один раз, поэтому в нём на %1$d меньше.</string>
     <string name="note_unlisted_repaired">Исправлено: %1$d записей этого плейлиста в %2$s не вели ни к одному треку (id до повторного сканирования) и удалены.</string>
     <string name="note_not_added_limited">На этот раз не добавлено треков: %1$d (%2$s ограничил запросы): следующий запуск добавит остальное.</string>
@@ -2586,6 +2597,7 @@
     <string name="setlists_add_go">Добавить песни</string>
     <string name="setlists_adding">Добавляю песни в %1$s…</string>
     <string name="setlists_summary">Добавлено %1$d · уже были %2$d · не найдено %3$d</string>
+    <string name="setlists_summary_refused">%1$s отклонил %2$d</string>
     <string name="discover_records_title">Пластинки и мерч</string>
     <string name="discover_records_desc">CD, винил и мерч артистов плейлиста</string>
     <string name="records_intro">Выберите плейлист: Trackhop найдёт на Discogs CD, винил и кассеты его артистов, мерч в их собственных магазинах (официальный магазин, Bandcamp) и их официальные сайты. Только ссылки: покупаете вы на их сайтах.</string>
@@ -2947,7 +2959,7 @@
     <string name="web_err_details">Технические подробности</string>
     <!-- Desktop/Docker: Tools › Statistics (server/StatisticsWeb.kt) -->
     <string name="web_stats_title">Статистика</string>
-    <string name="web_stats_tool_line">Динамика запусков, сбои, добавленные и ненайденные треки</string>
+    <string name="web_stats_tool_line">Динамика запусков, сбои, добавленные треки</string>
     <string name="web_stats_tool_about">Ваши синхронизации в динамике: успешные и неудачные запуски, добавленные и удалённые треки, доля ненайденных, синхронизации с наибольшим числом сбоев и последняя резервная копия.</string>
     <string name="web_stats_intro">Ваши синхронизации в динамике: сколько запусков завершилось успешно или с ошибкой, какие треки они добавили и удалили и сколько треков найти не удалось. Наведите указатель на столбец, чтобы увидеть данные за этот день.</string>
     <string name="web_stats_period">Период</string>
@@ -3161,6 +3173,7 @@
     <string name="to_fix_by_service">По сервису</string>
     <string name="to_fix_suggested_on">Предложение в %1$s</string>
     <string name="to_fix_not_found_on">Не найден в %1$s</string>
+    <string name="to_fix_refused_by">%1$s отклонил</string>
     <string name="to_fix_search_by_hand">Искать вручную</string>
     <string name="to_fix_later">Позже</string>
     <string name="to_fix_accept">Принять</string>

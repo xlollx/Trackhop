@@ -25,6 +25,7 @@
     <string name="last_run_at">Ostatnie uruchomienie: %1$s</string>
     <string name="result_added_removed">Dodano: %1$d, usunięto: %2$d</string>
     <string name="result_unmatched">Nie znaleziono: %1$d</string>
+    <string name="result_refused">%1$d odrzuconych</string>
     <string name="result_not_added">Do dodania następnym razem: %1$d</string>
     <string name="result_error">Błąd: %1$s</string>
     <string name="result_ok">Aktualna</string>
@@ -225,6 +226,7 @@
     <string name="wrong_source_unreadable">To jest link do %1$s, a ta wersja Trackhop nie potrafi odczytywać linków do %1$s.</string>
     <string name="wrong_source_use">Użyj %1$s</string>
     <string name="note_no_removals">%1$s nie pozwala usuwać utworów z playlisty przez swoje API: pozostawiono %2$d utworów.</string>
+    <string name="note_removals_kept_lookalike">Nie usunięto z %2$s: %1$d. Każdy wygląda na utwór ze źródła, którego ten przebieg nie znalazł, albo co do którego nie ma pewności (ten sam utwór może wrócić pod innym id). Sprawdź je: potwierdź dopasowanie albo wybierz inne.</string>
     <string name="note_removals_deferred">Usunięcia odłożone: wyszukiwanie nie zostało ukończone, więc %1$d utworów w celu, które jeszcze do niczego nie pasowały, pozostawiono na miejscu. Zostaną sprawdzone, gdy jakieś uruchomienie się zakończy.</string>
     <string name="note_removals_capped">Usunięcia wstrzymane: to uruchomienie usunęłoby %1$d z %2$d utworów w celu. Stuknij status synchronizacji, aby otworzyć podgląd i je zobaczyć; jeśli naprawdę mają zniknąć, zaznacz tam „Usuń te utwory” i uruchom. Jeśli źródło naprawdę ich nie straciło, serwis podał niepełną listę i nic nie powinno zniknąć.</string>
     <string name="error_target_shrunk">%1$s pokazuje tylko %2$d utworów, a ostatnie uruchomienie zostawiło ich %3$d: prawdopodobnie niepełna odpowiedź. Nic nie zostało zmienione. Spróbuj później; jeśli playlista naprawdę jest teraz tak mała, zsynchronizuj ją mimo to z podglądu.</string>
@@ -736,6 +738,10 @@
     <string name="review_open">Sprawdź</string>
     <string name="review_section_uncertain">Niepewne dopasowania (%1$d)</string>
     <string name="review_section_unmatched">Nie znaleziono (%1$d)</string>
+    <string name="review_section_refused">Odrzucone przez %1$s (%2$d)</string>
+    <string name="review_refused_reason">Odrzucone przez %1$s przy dodawaniu: %2$s</string>
+    <string name="review_refused_hint">Znalezione, ale odrzucone przy dodawaniu: wybierz inną wersję albo je zignoruj.</string>
+    <string name="review_summary_refused">%1$d odrzuconych przez %2$s</string>
     <string name="review_keep">Wygląda dobrze</string>
     <string name="review_change">Zmień</string>
     <string name="review_use_this">Użyj tego</string>
@@ -1269,6 +1275,8 @@
     <string name="editor_wifi_only_desc">Zaplanowane uruchomienia czekają na sieć bez limitu danych, zwykle Wi‑Fi. Uruchom teraz i Synchronizuj wszystko to ignorują.</string>
     <string name="pill_held_back">Usunięcia czekają</string>
     <string name="pill_not_found">Nieznalezione: %1$d</string>
+    <string name="pill_refused">Odrzucone przez %1$s: %2$d</string>
+    <string name="pill_refused_count">Odrzucone przy dodawaniu: %1$d</string>
     <string name="pill_incomplete">Niedokończona</string>
     <string name="pill_not_added">Do dodania przy następnym razie: %1$d</string>
     <string name="onboarding_docs_title">Dokumentacja i kod</string>
@@ -1958,6 +1966,8 @@
     <string name="discover_wrapped_oldest_played">Najstarsza, której słuchałeś</string>
     <string name="discover_wrapped_spotify_scope">Aby odczytać Twoje najczęściej słuchane utwory, Spotify potrzebuje jeszcze jednej zgody. Zaloguj się ponownie do Spotify, aby ją dać.</string>
     <string name="discover_wrapped_spotify_signin">Zaloguj się ponownie do Spotify</string>
+    <string name="discover_wrapped_spotify_export">Spotify nie jest tu oferowany: jego zasady nie pozwalają na statystyki słuchania oparte na danych ze Spotify. Poproś Spotify o własne dane (\"Rozszerzona historia streamowania\") i otwórz je w Statystykach wszech czasów: są odczytywane w telefonie i nigdzie nie trafiają.</string>
+    <string name="discover_wrapped_spotify_export_button">Zaimportuj pobrane dane ze Spotify</string>
     <string name="discover_wrapped_no_plays">%1$s nie ma jeszcze odtworzeń z tego okresu.</string>
     <plurals name="discover_wrapped_plays">
         <item quantity="one">%1$d odtworzenie</item>
@@ -2305,6 +2315,7 @@
     <string name="backup_device_other">drugim urządzeniu</string>
     <string name="note_duplicates_repaired">Duplikaty usunięte z celu: %1$d. Każdy z tych utworów był tam dwa razy, a w źródle jest raz.</string>
     <string name="note_lost_matches">%1$s nie miał już %2$d zapisanych dopasowań (biblioteka została ponownie przeskanowana): wyszukano je ponownie.</string>
+    <string name="note_rejected_adds">%2$s odrzucił przy dodawaniu: %1$d (%3$s). Zostały znalezione, więc nie są liczone jako nieznalezione: wybierz w Sprawdź inną wersję albo je zignoruj.</string>
     <string name="note_shared_songs">%1$d utworów źródła to ta sama piosenka co inny (dwie wersje lub dwa albumy): %2$s trzyma każdą piosenkę raz, więc ma o %1$d mniej.</string>
     <string name="note_unlisted_repaired">Naprawiono: %1$d pozycji tej playlisty w %2$s nie prowadziło do żadnego utworu (identyfikatory sprzed ponownego skanowania) i zostały usunięte.</string>
     <string name="note_not_added_limited">Tym razem nie dodano %1$d utworów (%2$s ograniczył zapytania): następne uruchomienie doda resztę.</string>
@@ -2588,6 +2599,7 @@
     <string name="setlists_add_go">Dodaj utwory</string>
     <string name="setlists_adding">Dodawanie utworów w %1$s…</string>
     <string name="setlists_summary">Dodane %1$d · już były %2$d · nie znaleziono %3$d</string>
+    <string name="setlists_summary_refused">odrzucone przez %1$s %2$d</string>
     <string name="discover_records_title">Płyty i merch</string>
     <string name="discover_records_desc">CD, winyle i merch artystów z playlisty</string>
     <string name="records_intro">Wybierz playlistę: Trackhop znajdzie na Discogs płyty CD, winyle i kasety jej artystów, merch z ich własnych sklepów (oficjalny sklep, Bandcamp) oraz ich oficjalne strony. Tylko linki: kupujesz na ich stronach.</string>
@@ -2949,7 +2961,7 @@
     <string name="web_err_details">Szczegóły techniczne</string>
     <!-- Desktop/Docker: Tools › Statistics (server/StatisticsWeb.kt) -->
     <string name="web_stats_title">Statystyki</string>
-    <string name="web_stats_tool_line">Uruchomienia w czasie, błędy, dodane i nieznalezione utwory</string>
+    <string name="web_stats_tool_line">Uruchomienia w czasie, błędy, dodane utwory</string>
     <string name="web_stats_tool_about">Twoje synchronizacje w czasie: uruchomienia udane i nieudane, dodane i usunięte utwory, odsetek nieznalezionych utworów, synchronizacje z największą liczbą błędów i Twoja ostatnia kopia zapasowa.</string>
     <string name="web_stats_intro">Twoje synchronizacje w czasie: ile uruchomień się udało, a ile nie, jakie utwory dodały i usunęły oraz ile utworów nie udało się znaleźć. Wskaż słupek, aby zobaczyć dane z tego dnia.</string>
     <string name="web_stats_period">Okres</string>
@@ -3163,6 +3175,7 @@
     <string name="to_fix_by_service">Wg serwisu</string>
     <string name="to_fix_suggested_on">Propozycja w %1$s</string>
     <string name="to_fix_not_found_on">Nie znaleziono w %1$s</string>
+    <string name="to_fix_refused_by">Odrzucone przez %1$s</string>
     <string name="to_fix_search_by_hand">Szukaj ręcznie</string>
     <string name="to_fix_later">Później</string>
     <string name="to_fix_accept">Akceptuj</string>

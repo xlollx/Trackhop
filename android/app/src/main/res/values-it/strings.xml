@@ -25,6 +25,7 @@
     <string name="last_run_at">Ultima esecuzione: %1$s</string>
     <string name="result_added_removed">%1$d aggiunti, %2$d rimossi</string>
     <string name="result_unmatched">%1$d non trovati</string>
+    <string name="result_refused">%1$d rifiutati</string>
     <string name="result_not_added">%1$d da aggiungere al prossimo giro</string>
     <string name="result_error">Errore: %1$s</string>
     <string name="result_ok">Aggiornata</string>
@@ -225,6 +226,7 @@
     <string name="wrong_source_unreadable">Questo è un link di %1$s, e questa versione di Trackhop non può leggere i link di %1$s.</string>
     <string name="wrong_source_use">Usa %1$s</string>
     <string name="note_no_removals">%1$s non permette di togliere brani da una playlist tramite API: %2$d brani sono rimasti al loro posto.</string>
+    <string name="note_removals_kept_lookalike">%1$d brani non sono stati rimossi da %2$s: ciascuno somiglia a un brano della sorgente che questa esecuzione non ha trovato, oppure non ne siamo sicuri (lo stesso brano potrebbe essere tornato con un altro id). Controllali in Rivedi: conferma la corrispondenza oppure scegline un\'altra.</string>
     <string name="note_removals_deferred">Rimozioni rinviate: la ricerca non è stata completata, quindi %1$d brani della destinazione senza corrispondenza per ora restano al loro posto. Verranno rivalutati quando un giro arriva in fondo.</string>
     <string name="note_removals_capped">Rimozioni trattenute: questa esecuzione toglierebbe %1$d dei %2$d brani della destinazione. Tocca lo stato della sync per aprire l\'anteprima e vederli; se vanno tolti davvero, spunta lì “Rimuovi questi brani” ed esegui. Se l\'origine non li ha davvero persi, il servizio l\'ha letta a metà e non va tolto nulla.</string>
     <string name="error_target_shrunk">%1$s elenca solo %2$d brani, ma l’ultima esecuzione ne aveva lasciati %3$d: probabilmente una risposta incompleta. Non è stato cambiato niente. Riprova più tardi; se la playlist ora è davvero così piccola, sincronizzala comunque dall’anteprima.</string>
@@ -718,6 +720,10 @@
     <string name="review_open">Rivedi</string>
     <string name="review_section_uncertain">Abbinamenti incerti (%1$d)</string>
     <string name="review_section_unmatched">Non trovati (%1$d)</string>
+    <string name="review_section_refused">Rifiutati da %1$s (%2$d)</string>
+    <string name="review_refused_reason">Rifiutato da %1$s all\'aggiunta: %2$s</string>
+    <string name="review_refused_hint">Trovati, ma rifiutati all\'aggiunta: scegli un\'altra versione oppure ignorali.</string>
+    <string name="review_summary_refused">%1$d rifiutati da %2$s</string>
     <string name="review_keep">Va bene</string>
     <string name="review_change">Cambia</string>
     <string name="review_use_this">Usa questo</string>
@@ -1211,6 +1217,8 @@
     <string name="editor_wifi_only_desc">Le esecuzioni pianificate aspettano una rete non a consumo, di solito il Wi‑Fi. Esegui ora e Sincronizza tutto non ne tengono conto.</string>
     <string name="pill_held_back">Rimozioni in attesa</string>
     <string name="pill_not_found">Non trovati: %1$d</string>
+    <string name="pill_refused">Rifiutato da %1$s: %2$d</string>
+    <string name="pill_refused_count">Rifiutati all\'aggiunta: %1$d</string>
     <string name="pill_incomplete">Non finita</string>
     <string name="pill_not_added">Da aggiungere al prossimo giro: %1$d</string>
     <string name="onboarding_docs_title">Documentazione e codice</string>
@@ -1894,6 +1902,8 @@
     <string name="discover_wrapped_oldest_played">La più vecchia che hai ascoltato</string>
     <string name="discover_wrapped_spotify_scope">Per leggere i tuoi brani più ascoltati, Spotify chiede un permesso in più. Accedi di nuovo a Spotify per darlo.</string>
     <string name="discover_wrapped_spotify_signin">Accedi di nuovo a Spotify</string>
+    <string name="discover_wrapped_spotify_export">Spotify non è disponibile qui: le sue regole non consentono statistiche di ascolto ricavate dai dati Spotify. Chiedi a Spotify i tuoi dati (la sua \"Cronologia estesa\") e aprili in Statistiche di sempre: vengono letti sul telefono e non vanno da nessuna parte.</string>
+    <string name="discover_wrapped_spotify_export_button">Importa il file dei tuoi dati Spotify</string>
     <string name="discover_wrapped_no_plays">%1$s non ha ancora ascolti per questo periodo.</string>
     <plurals name="discover_wrapped_plays">
         <item quantity="one">%1$d ascolto</item>
@@ -2219,6 +2229,7 @@
     <string name="backup_device_other">l\'altro dispositivo</string>
     <string name="note_duplicates_repaired">Doppioni tolti dalla destinazione: %1$d. Ognuno di questi brani c\'era due volte, e nell\'origine c\'è una volta sola.</string>
     <string name="note_lost_matches">%1$s non aveva più %2$d abbinamenti salvati (la sua libreria è stata scansionata di nuovo): cercati di nuovo.</string>
+    <string name="note_rejected_adds">%2$s ha rifiutato %1$d brani all\'aggiunta (%3$s). Sono stati trovati, quindi non sono contati come non trovati: scegli un\'altra versione in Rivedi, oppure ignorali.</string>
     <string name="note_shared_songs">%1$d brani dell\'origine sono la stessa canzone di un altro (due versioni o due album): %2$s tiene ogni canzone una volta sola, quindi ne ha %1$d in meno.</string>
     <string name="note_unlisted_repaired">Riparata: %1$d voci di questa playlist su %2$s non portavano a nessun brano (id di prima di una nuova scansione) e sono state tolte.</string>
     <string name="note_not_added_limited">%1$d brani non aggiunti questa volta (%2$s ha limitato le richieste): il prossimo giro aggiunge il resto.</string>
@@ -2476,6 +2487,7 @@
     <string name="setlists_add_go">Aggiungi i brani</string>
     <string name="setlists_adding">Aggiungo i brani su %1$s…</string>
     <string name="setlists_summary">Aggiunti %1$d · già presenti %2$d · non trovati %3$d</string>
+    <string name="setlists_summary_refused">rifiutati da %1$s %2$d</string>
     <string name="discover_records_title">Dischi e merch</string>
     <string name="discover_records_desc">CD, vinili e merch degli artisti di una playlist</string>
     <string name="records_intro">Scegli una playlist: Trackhop trova CD, vinili e cassette dei suoi artisti su Discogs, il merch nei loro negozi (negozio ufficiale, Bandcamp) e i loro siti ufficiali. Solo link: compri sui loro siti.</string>
@@ -2829,7 +2841,7 @@
     <string name="web_err_details">Dettagli tecnici</string>
     <!-- Desktop/Docker: Tools › Statistics (server/StatisticsWeb.kt) -->
     <string name="web_stats_title">Statistiche</string>
-    <string name="web_stats_tool_line">Esecuzioni nel tempo, errori, brani aggiunti e non trovati</string>
+    <string name="web_stats_tool_line">Esecuzioni nel tempo, errori, brani aggiunti</string>
     <string name="web_stats_tool_about">Le tue sync nel tempo: le esecuzioni riuscite o fallite, i brani aggiunti e rimossi, la quota di brani non trovati, le sync che falliscono più spesso e il tuo ultimo backup.</string>
     <string name="web_stats_intro">Le tue sync nel tempo: quante esecuzioni sono riuscite o fallite, i brani che hanno aggiunto e rimosso e quanti non hanno trovato. Punta una barra per vedere i dati di quel giorno.</string>
     <string name="web_stats_period">Periodo</string>
@@ -3037,6 +3049,7 @@
     <string name="to_fix_by_service">Per servizio</string>
     <string name="to_fix_suggested_on">Proposta su %1$s</string>
     <string name="to_fix_not_found_on">Non trovato su %1$s</string>
+    <string name="to_fix_refused_by">Rifiutato da %1$s</string>
     <string name="to_fix_search_by_hand">Cerca a mano</string>
     <string name="to_fix_later">Più tardi</string>
     <string name="to_fix_accept">Accetta</string>

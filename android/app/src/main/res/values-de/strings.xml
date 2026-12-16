@@ -25,6 +25,7 @@
     <string name="last_run_at">Letzter Lauf: %1$s</string>
     <string name="result_added_removed">%1$d hinzugefügt, %2$d entfernt</string>
     <string name="result_unmatched">%1$d nicht gefunden</string>
+    <string name="result_refused">%1$d abgelehnt</string>
     <string name="result_not_added">%1$d beim nächsten Lauf hinzuzufügen</string>
     <string name="result_error">Fehler: %1$s</string>
     <string name="result_ok">Aktuell</string>
@@ -225,6 +226,7 @@
     <string name="wrong_source_unreadable">Das ist ein Link von %1$s, und diese Version von Trackhop kann Links von %1$s nicht lesen.</string>
     <string name="wrong_source_use">%1$s verwenden</string>
     <string name="note_no_removals">%1$s erlaubt über seine API kein Entfernen von Titeln aus einer Playlist: %2$d Titel wurden belassen.</string>
+    <string name="note_removals_kept_lookalike">%1$d Titel wurden nicht aus %2$s entfernt: Jeder ähnelt einem Quelltitel, den dieser Lauf nicht gefunden hat, oder wir sind unsicher (derselbe Titel könnte unter einer anderen ID zurückgekehrt sein). Prüfe sie: Bestätige die Zuordnung oder wähle eine andere.</string>
     <string name="note_removals_deferred">Entfernungen verschoben: Die Suche wurde nicht abgeschlossen, daher bleiben %1$d Titel im Ziel ohne Entsprechung vorerst stehen. Sie werden geprüft, wenn ein Lauf ganz durchläuft.</string>
     <string name="note_removals_capped">Entfernungen zurückgehalten: dieser Lauf würde %1$d der %2$d Titel im Ziel entfernen. Tippe auf den Status des Syncs, um die Vorschau zu öffnen und sie zu sehen; sollen sie wirklich weg, hake dort „Diese Titel entfernen“ an und starte ihn. Hat die Quelle sie nicht wirklich verloren, hat der Dienst sie unvollständig gelesen und nichts darf weg.</string>
     <string name="error_target_shrunk">%1$s listet nur %2$d Titel, der letzte Lauf hat aber %3$d dort gelassen: wahrscheinlich eine unvollständige Antwort. Es wurde nichts geändert. Versuch es später erneut; ist die Playlist jetzt wirklich so klein, synchronisiere sie trotzdem aus der Vorschau.</string>
@@ -718,6 +720,10 @@
     <string name="review_open">Prüfen</string>
     <string name="review_section_uncertain">Unsichere Treffer (%1$d)</string>
     <string name="review_section_unmatched">Nicht gefunden (%1$d)</string>
+    <string name="review_section_refused">Abgelehnt von %1$s (%2$d)</string>
+    <string name="review_refused_reason">Beim Hinzufügen von %1$s abgelehnt: %2$s</string>
+    <string name="review_refused_hint">Gefunden, beim Hinzufügen aber abgelehnt: wähle eine andere Version oder ignoriere sie.</string>
+    <string name="review_summary_refused">%1$d von %2$s abgelehnt</string>
     <string name="review_keep">Passt</string>
     <string name="review_change">Ändern</string>
     <string name="review_use_this">Diesen nehmen</string>
@@ -1211,6 +1217,8 @@
     <string name="editor_wifi_only_desc">Geplante Läufe warten auf ein Netz ohne Volumenbegrenzung, meist WLAN. „Jetzt ausführen“ und „Alle jetzt synchronisieren“ ignorieren das.</string>
     <string name="pill_held_back">Entfernungen warten</string>
     <string name="pill_not_found">Nicht gefunden: %1$d</string>
+    <string name="pill_refused">Abgelehnt von %1$s: %2$d</string>
+    <string name="pill_refused_count">Beim Hinzufügen abgelehnt: %1$d</string>
     <string name="pill_incomplete">Nicht fertig</string>
     <string name="pill_not_added">Beim nächsten Lauf hinzuzufügen: %1$d</string>
     <string name="onboarding_docs_title">Dokumentation und Code</string>
@@ -1894,6 +1902,8 @@
     <string name="discover_wrapped_oldest_played">Der älteste Song, den du gehört hast</string>
     <string name="discover_wrapped_spotify_scope">Um deine Top-Songs zu lesen, braucht Spotify eine weitere Erlaubnis. Melde dich erneut bei Spotify an, um sie zu erteilen.</string>
     <string name="discover_wrapped_spotify_signin">Erneut bei Spotify anmelden</string>
+    <string name="discover_wrapped_spotify_export">Spotify wird hier nicht angeboten: Seine Regeln erlauben keine Hörstatistiken aus Spotify-Daten. Frag Spotify stattdessen nach deinen eigenen Daten (\"Erweiterter Streaming-Verlauf\") und öffne sie unter Statistiken aller Zeiten: Sie werden auf deinem Telefon gelesen und gehen nirgendwohin.</string>
+    <string name="discover_wrapped_spotify_export_button">Deinen Spotify-Datenexport importieren</string>
     <string name="discover_wrapped_no_plays">%1$s hat für diesen Zeitraum noch keine Wiedergaben.</string>
     <plurals name="discover_wrapped_plays">
         <item quantity="one">%1$d Wiedergabe</item>
@@ -2219,6 +2229,7 @@
     <string name="backup_device_other">dem anderen Gerät</string>
     <string name="note_duplicates_repaired">Duplikate aus dem Ziel entfernt: %1$d. Jeder dieser Titel war dort doppelt und ist in der Quelle einmal.</string>
     <string name="note_lost_matches">%1$s kannte %2$d gespeicherte Zuordnungen nicht mehr (die Bibliothek wurde neu eingelesen): erneut gesucht.</string>
+    <string name="note_rejected_adds">%2$s hat %1$d Titel beim Hinzufügen abgelehnt (%3$s). Sie wurden gefunden und daher nicht als nicht gefunden gezählt: wähle unter Prüfen eine andere Version oder ignoriere sie.</string>
     <string name="note_shared_songs">%1$d Titel der Quelle sind derselbe Song wie ein anderer (zwei Versionen oder zwei Alben): %2$s hält jeden Song nur einmal, daher hat es %1$d weniger.</string>
     <string name="note_unlisted_repaired">Repariert: %1$d Einträge dieser Playlist auf %2$s führten zu keinem Titel (IDs von vor einem neuen Bibliotheksscan) und wurden entfernt.</string>
     <string name="note_not_added_limited">%1$d Titel diesmal nicht hinzugefügt (%2$s hat die Anfragen begrenzt): Der nächste Lauf fügt den Rest hinzu.</string>
@@ -2476,6 +2487,7 @@
     <string name="setlists_add_go">Songs hinzufügen</string>
     <string name="setlists_adding">Songs werden auf %1$s hinzugefügt…</string>
     <string name="setlists_summary">Hinzugefügt %1$d · schon da %2$d · nicht gefunden %3$d</string>
+    <string name="setlists_summary_refused">von %1$s abgelehnt %2$d</string>
     <string name="discover_records_title">Platten &amp; Merch</string>
     <string name="discover_records_desc">CDs, Vinyl und Merch der Künstler einer Playlist</string>
     <string name="records_intro">Wähle eine Playlist: Trackhop findet CDs, Vinyl und Kassetten ihrer Künstler auf Discogs, das Merch in ihren eigenen Shops (offizieller Shop, Bandcamp) und ihre offiziellen Seiten. Nur Links: Du kaufst auf deren Seiten.</string>
@@ -2829,7 +2841,7 @@
     <string name="web_err_details">Technische Details</string>
     <!-- Desktop/Docker: Tools › Statistics (server/StatisticsWeb.kt) -->
     <string name="web_stats_title">Statistiken</string>
-    <string name="web_stats_tool_line">Läufe im Zeitverlauf, Fehlschläge, hinzugefügte und nicht gefundene Titel</string>
+    <string name="web_stats_tool_line">Läufe im Zeitverlauf, Fehlschläge, hinzugefügte Titel</string>
     <string name="web_stats_tool_about">Deine Syncs im Zeitverlauf: die erfolgreichen und fehlgeschlagenen Läufe, die hinzugefügten und entfernten Titel, der Anteil nicht gefundener Titel, die Syncs mit den meisten Fehlschlägen und deine letzte Sicherung.</string>
     <string name="web_stats_intro">Deine Syncs im Zeitverlauf: wie viele Läufe erfolgreich waren oder fehlgeschlagen sind, welche Titel sie hinzugefügt und entfernt haben und wie viele sie nicht finden konnten. Zeige auf einen Balken, um die Zahlen des Tages zu sehen.</string>
     <string name="web_stats_period">Zeitraum</string>
@@ -3037,6 +3049,7 @@
     <string name="to_fix_by_service">Nach Dienst</string>
     <string name="to_fix_suggested_on">Vorschlag auf %1$s</string>
     <string name="to_fix_not_found_on">Auf %1$s nicht gefunden</string>
+    <string name="to_fix_refused_by">Abgelehnt von %1$s</string>
     <string name="to_fix_search_by_hand">Von Hand suchen</string>
     <string name="to_fix_later">Später</string>
     <string name="to_fix_accept">Annehmen</string>

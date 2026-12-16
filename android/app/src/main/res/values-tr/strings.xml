@@ -25,6 +25,7 @@
     <string name="last_run_at">Son çalıştırma: %1$s</string>
     <string name="result_added_removed">%1$d eklendi, %2$d kaldırıldı</string>
     <string name="result_unmatched">%1$d bulunamadı</string>
+    <string name="result_refused">%1$d reddedildi</string>
     <string name="result_not_added">Sonraki çalıştırmada %1$d eklenecek</string>
     <string name="result_error">Hata: %1$s</string>
     <string name="result_ok">Güncel</string>
@@ -225,6 +226,7 @@
     <string name="wrong_source_unreadable">Bu bir %1$s bağlantısı ve Trackhop’un bu sürümü %1$s bağlantılarını okuyamıyor.</string>
     <string name="wrong_source_use">%1$s kullan</string>
     <string name="note_no_removals">%1$s, API\'si üzerinden çalma listesinden parça kaldırmaya izin vermiyor: %2$d parça yerinde bırakıldı.</string>
+    <string name="note_removals_kept_lookalike">%2$s üzerinden %1$d parça kaldırılmadı: her biri, bu çalıştırmanın bulamadığı bir kaynak şarkıya benziyor ya da bu konuda emin değiliz (aynı şarkı başka bir kimlikle geri gelmiş olabilir). Bunları İncele bölümünde kontrol et: eşleşmeyi onayla ya da başka birini seç.</string>
     <string name="note_removals_deferred">Kaldırmalar ertelendi: arama tamamlanmadığından, hedefte henüz hiçbir şeyle eşleşmeyen %1$d parça yerinde bırakıldı. Bir çalıştırma tamamlandığında yeniden değerlendirilecek.</string>
     <string name="note_removals_capped">Kaldırmalar bekletildi: bu çalıştırma hedefteki %1$d parçayı kaldıracaktı (toplam %2$d). Önizlemeyi açıp görmek için senkronizasyonun durumuna dokunun; gerçekten kaldırılmaları gerekiyorsa orada “Bu parçaları kaldır” seçeneğini işaretleyip çalıştırın. Kaynak bunları gerçekten kaybetmediyse servis listeyi eksik vermiştir ve hiçbir şey kaldırılmamalıdır.</string>
     <string name="error_target_shrunk">%1$s yalnızca %2$d parça gösteriyor, ama son çalıştırma orada %3$d parça bırakmıştı: büyük olasılıkla eksik bir yanıt. Hiçbir şey değiştirilmedi. Daha sonra tekrar dene; çalma listesi gerçekten bu kadar küçüldüyse önizlemeden yine de eşitle.</string>
@@ -718,6 +720,10 @@
     <string name="review_open">İncele</string>
     <string name="review_section_uncertain">Belirsiz eşleşmeler (%1$d)</string>
     <string name="review_section_unmatched">Bulunamadı (%1$d)</string>
+    <string name="review_section_refused">%1$s tarafından reddedildi (%2$d)</string>
+    <string name="review_refused_reason">Eklenirken %1$s tarafından reddedildi: %2$s</string>
+    <string name="review_refused_hint">Bulundu ama eklenirken reddedildi: başka bir sürüm seç ya da yok say.</string>
+    <string name="review_summary_refused">%2$s tarafından %1$d reddedildi</string>
     <string name="review_keep">Doğru görünüyor</string>
     <string name="review_change">Değiştir</string>
     <string name="review_use_this">Bunu kullan</string>
@@ -1209,6 +1215,8 @@
     <string name="editor_wifi_only_desc">Zamanlanmış çalıştırmalar sınırsız bir ağı, genellikle Wi‑Fi\'ı bekler. Şimdi çalıştır ve Tümünü senkronize et bunu dikkate almaz.</string>
     <string name="pill_held_back">Kaldırmalar bekliyor</string>
     <string name="pill_not_found">Bulunamadı: %1$d</string>
+    <string name="pill_refused">%1$s tarafından reddedildi: %2$d</string>
+    <string name="pill_refused_count">Eklenirken reddedilen: %1$d</string>
     <string name="pill_incomplete">Tamamlanmadı</string>
     <string name="pill_not_added">Sonraki çalıştırmada eklenecek: %1$d</string>
     <string name="onboarding_docs_title">Belgeler ve kod</string>
@@ -1892,6 +1900,8 @@
     <string name="discover_wrapped_oldest_played">Dinlediğin en eski şarkı</string>
     <string name="discover_wrapped_spotify_scope">En çok dinlediğin şarkıları okumak için Spotify bir izin daha istiyor. Vermek için Spotify\'a yeniden giriş yap.</string>
     <string name="discover_wrapped_spotify_signin">Spotify\'a yeniden giriş yap</string>
+    <string name="discover_wrapped_spotify_export">Spotify burada sunulmuyor: kuralları, Spotify verilerinden yapılan dinleme istatistiklerine izin vermiyor. Spotify\'dan kendi verilerini iste (\"Genişletilmiş dinleme geçmişi\") ve Tüm zamanların istatistikleri bölümünde aç: telefonunda okunur ve hiçbir yere gitmez.</string>
+    <string name="discover_wrapped_spotify_export_button">Spotify veri indirmeni içe aktar</string>
     <string name="discover_wrapped_no_plays">%1$s içinde bu dönem için henüz dinlenme yok.</string>
     <plurals name="discover_wrapped_plays">
         <item quantity="one">%1$d dinlenme</item>
@@ -2217,6 +2227,7 @@
     <string name="backup_device_other">diğer cihaz</string>
     <string name="note_duplicates_repaired">Hedeften kaldırılan yinelenenler: %1$d. Bu parçaların her biri orada iki kez vardı, kaynakta ise bir kez var.</string>
     <string name="note_lost_matches">%1$s, kayıtlı %2$d eşleşmeyi artık tanımıyordu (kitaplığı yeniden tarandı): yeniden arandı.</string>
+    <string name="note_rejected_adds">%2$s, eklenirken %1$d parçayı reddetti (%3$s). Bunlar bulundu, bu yüzden bulunamayanlar arasında sayılmadı: İncele bölümünde başka bir sürüm seç ya da yok say.</string>
     <string name="note_shared_songs">Kaynaktaki %1$d parça başka bir parçayla aynı şarkı (iki sürüm veya iki albüm): %2$s her şarkıyı yalnızca bir kez tutar, bu yüzden %1$d eksik olur.</string>
     <string name="note_unlisted_repaired">Onarıldı: %2$s üzerindeki bu çalma listesinin %1$d girişi hiçbir parçaya götürmüyordu (yeniden taramadan önceki kimlikler) ve kaldırıldı.</string>
     <string name="note_not_added_limited">Bu sefer %1$d şarkı eklenmedi (%2$s istekleri sınırladı): sonraki çalıştırma kalanları ekler.</string>
@@ -2474,6 +2485,7 @@
     <string name="setlists_add_go">Şarkıları ekle</string>
     <string name="setlists_adding">Şarkılar %1$s üzerine ekleniyor…</string>
     <string name="setlists_summary">Eklenen %1$d · zaten vardı %2$d · bulunamayan %3$d</string>
+    <string name="setlists_summary_refused">%1$s tarafından reddedilen %2$d</string>
     <string name="discover_records_title">Plaklar ve merch</string>
     <string name="discover_records_desc">Bir çalma listesindeki sanatçıların CD, plak ve ürünleri</string>
     <string name="records_intro">Bir çalma listesi seç: Trackhop sanatçılarının CD, plak ve kasetlerini Discogs\'ta, kendi mağazalarındaki ürünleri (resmi mağaza, Bandcamp) ve resmi sitelerini bulur. Yalnızca bağlantılar: satın alma onların sitesinde.</string>
@@ -2827,7 +2839,7 @@
     <string name="web_err_details">Teknik ayrıntılar</string>
     <!-- Desktop/Docker: Tools › Statistics (server/StatisticsWeb.kt) -->
     <string name="web_stats_title">İstatistikler</string>
-    <string name="web_stats_tool_line">Zaman içinde çalıştırmalar, hatalar, eklenen ve bulunamayan şarkılar</string>
+    <string name="web_stats_tool_line">Zaman içinde çalıştırmalar, hatalar, eklenen şarkılar</string>
     <string name="web_stats_tool_about">Eşitlemeleriniz zaman içinde: başarılı ve başarısız çalıştırmalar, eklenen ve kaldırılan şarkılar, bulunamayanların oranı, en sık başarısız olan eşitlemeler ve son yedeğiniz.</string>
     <string name="web_stats_intro">Eşitlemeleriniz zaman içinde: kaç çalıştırmanın başarılı ya da başarısız olduğu, eklenen ve kaldırılan şarkılar ve kaç şarkının bulunamadığı. O günün ayrıntılarını görmek için bir çubuğun üzerine gelin.</string>
     <string name="web_stats_period">Dönem</string>
@@ -3035,6 +3047,7 @@
     <string name="to_fix_by_service">Hizmete göre</string>
     <string name="to_fix_suggested_on">%1$s üzerinde öneri</string>
     <string name="to_fix_not_found_on">%1$s üzerinde bulunamadı</string>
+    <string name="to_fix_refused_by">%1$s tarafından reddedildi</string>
     <string name="to_fix_search_by_hand">Elle ara</string>
     <string name="to_fix_later">Sonra</string>
     <string name="to_fix_accept">Kabul et</string>

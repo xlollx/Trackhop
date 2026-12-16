@@ -25,6 +25,7 @@
     <string name="last_run_at">上次运行：%1$s</string>
     <string name="result_added_removed">添加 %1$d 首，移除 %2$d 首</string>
     <string name="result_unmatched">%1$d 首未找到</string>
+    <string name="result_refused">%1$d 首被拒绝</string>
     <string name="result_not_added">%1$d 首下次运行时添加</string>
     <string name="result_error">错误：%1$s</string>
     <string name="result_ok">已是最新</string>
@@ -225,6 +226,7 @@
     <string name="wrong_source_unreadable">这是 %1$s 的链接，而此版本的 Trackhop 无法读取 %1$s 的链接。</string>
     <string name="wrong_source_use">使用 %1$s</string>
     <string name="note_no_removals">%1$s 的 API 不允许从歌单中移除歌曲：已保留 %2$d 首歌曲。</string>
+    <string name="note_removals_kept_lookalike">%2$s 中有 %1$d 首歌曲未被移除：每首都像是本次运行未找到的源歌曲，或无法确定（同一首歌可能以另一个 ID 回来了）。请在“检查”中确认匹配，或选择其他。</string>
     <string name="note_removals_deferred">移除已推迟：搜索尚未完成，因此目标中暂未匹配的 %1$d 首歌曲已保留。完整运行一次后会重新检查它们。</string>
     <string name="note_removals_capped">已暂缓删除：本次运行将从目标中移除 %2$d 首中的 %1$d 首。点按同步的状态打开预览查看；如果确实应当移除，请在那里勾选“移除这些歌曲”再运行。如果来源并未真的失去这些歌曲，说明服务只读取了一部分，不应移除任何内容。</string>
     <string name="error_target_shrunk">%1$s 只列出 %2$d 首曲目，但上次运行后有 %3$d 首：很可能是不完整的响应。没有做任何更改。请稍后再试；如果播放列表现在确实这么少，请在预览中仍然同步。</string>
@@ -710,6 +712,10 @@
     <string name="review_open">检查</string>
     <string name="review_section_uncertain">不确定的匹配（%1$d）</string>
     <string name="review_section_unmatched">未找到（%1$d）</string>
+    <string name="review_section_refused">被 %1$s 拒绝（%2$d）</string>
+    <string name="review_refused_reason">添加时被 %1$s 拒绝：%2$s</string>
+    <string name="review_refused_hint">已找到，但添加时被拒绝：请选择其他版本，或忽略它们。</string>
+    <string name="review_summary_refused">%2$s 拒绝了 %1$d 首</string>
     <string name="review_keep">看起来没问题</string>
     <string name="review_change">更改</string>
     <string name="review_use_this">使用这首</string>
@@ -1183,6 +1189,8 @@
     <string name="editor_wifi_only_desc">计划运行会等待不按流量计费的网络，通常是 Wi‑Fi。“立即运行”和“全部同步”不受此限制。</string>
     <string name="pill_held_back">删除待确认</string>
     <string name="pill_not_found">未找到：%1$d</string>
+    <string name="pill_refused">%1$s 拒绝：%2$d</string>
+    <string name="pill_refused_count">添加时被拒绝：%1$d</string>
     <string name="pill_incomplete">未完成</string>
     <string name="pill_not_added">下次运行时添加：%1$d</string>
     <string name="onboarding_docs_title">文档和代码</string>
@@ -1863,6 +1871,8 @@
     <string name="discover_wrapped_oldest_played">你听过的最老的歌</string>
     <string name="discover_wrapped_spotify_scope">要读取你最常听的歌曲，Spotify 还需要一项权限。请重新登录 Spotify 以允许。</string>
     <string name="discover_wrapped_spotify_signin">重新登录 Spotify</string>
+    <string name="discover_wrapped_spotify_export">这里不提供 Spotify：其规则不允许基于 Spotify 数据生成收听统计。请向 Spotify 索取你自己的数据（其“扩展流媒体历史记录”），然后在“历年统计”中打开：数据只在你的手机上读取，不会外传。</string>
+    <string name="discover_wrapped_spotify_export_button">导入你的 Spotify 数据下载文件</string>
     <string name="discover_wrapped_no_plays">%1$s 在这段时间还没有播放记录。</string>
     <plurals name="discover_wrapped_plays">
         <item quantity="other">%1$d 次播放</item>
@@ -2177,6 +2187,7 @@
     <string name="backup_device_other">另一台设备</string>
     <string name="note_duplicates_repaired">已从目标中移除重复项：%1$d 个。这些歌曲在目标中各出现两次，而来源中只有一次。</string>
     <string name="note_lost_matches">%1$s 已不再有 %2$d 个已保存的匹配（其曲库已重新扫描）：已重新搜索。</string>
+    <string name="note_rejected_adds">%2$s 在添加时拒绝了 %1$d 首歌曲（%3$s）。这些歌曲已找到，因此不计为未找到：请在“检查”中选择其他版本，或忽略它们。</string>
     <string name="note_shared_songs">来源中有 %1$d 首与另一首是同一首歌（不同版本或不同专辑）：%2$s 每首歌只保留一次，因此少了 %1$d 首。</string>
     <string name="note_unlisted_repaired">已修复：%2$s 上此播放列表有 %1$d 个条目不指向任何歌曲（重新扫描前的 ID），已移除。</string>
     <string name="note_not_added_limited">本次有 %1$d 首歌曲未添加（%2$s 限制了请求）：下次运行会添加剩下的。</string>
@@ -2421,6 +2432,7 @@
     <string name="setlists_add_go">添加歌曲</string>
     <string name="setlists_adding">正在 %1$s 上添加歌曲…</string>
     <string name="setlists_summary">已添加 %1$d · 已存在 %2$d · 未找到 %3$d</string>
+    <string name="setlists_summary_refused">%1$s 拒绝 %2$d</string>
     <string name="discover_records_title">唱片与周边</string>
     <string name="discover_records_desc">播放列表艺人的 CD、黑胶和周边</string>
     <string name="records_intro">选择一个播放列表：Trackhop 会在 Discogs 上查找其艺人的 CD、黑胶和磁带，列出他们自己商店（官方商店、Bandcamp）里的周边，以及他们的官网。只提供链接，购买在对方网站上完成。</string>
@@ -2770,7 +2782,7 @@
     <string name="web_err_details">技术详情</string>
     <!-- Desktop/Docker: Tools › Statistics (server/StatisticsWeb.kt) -->
     <string name="web_stats_title">统计</string>
-    <string name="web_stats_tool_line">运行趋势、失败，以及已添加和未找到的歌曲</string>
+    <string name="web_stats_tool_line">运行趋势、失败，以及已添加的歌曲</string>
     <string name="web_stats_tool_about">你的同步随时间的变化：成功和失败的运行、已添加和已移除的歌曲、未找到歌曲的比例、失败最多的同步，以及上次备份。</string>
     <string name="web_stats_intro">你的同步随时间的变化：有多少次运行成功或失败、它们添加和移除了哪些歌曲，以及有多少歌曲没有找到。把指针移到某根柱子上，即可查看当天的数据。</string>
     <string name="web_stats_period">时间范围</string>
@@ -2975,6 +2987,7 @@
     <string name="to_fix_by_service">按服务</string>
     <string name="to_fix_suggested_on">%1$s 上的建议</string>
     <string name="to_fix_not_found_on">在 %1$s 上未找到</string>
+    <string name="to_fix_refused_by">被 %1$s 拒绝</string>
     <string name="to_fix_search_by_hand">手动搜索</string>
     <string name="to_fix_later">稍后</string>
     <string name="to_fix_accept">接受</string>

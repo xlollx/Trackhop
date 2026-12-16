@@ -25,6 +25,7 @@
     <string name="last_run_at">前回の実行：%1$s</string>
     <string name="result_added_removed">%1$d 曲追加、%2$d 曲削除</string>
     <string name="result_unmatched">%1$d 曲が見つかりません</string>
+    <string name="result_refused">%1$d 件拒否</string>
     <string name="result_not_added">次回追加 %1$d 曲</string>
     <string name="result_error">エラー：%1$s</string>
     <string name="result_ok">最新の状態</string>
@@ -225,6 +226,7 @@
     <string name="wrong_source_unreadable">これは %1$s のリンクです。このバージョンの Trackhop では %1$s のリンクを読み取れません。</string>
     <string name="wrong_source_use">%1$s を使用</string>
     <string name="note_no_removals">%1$s は API によるプレイリストからの曲の削除に対応していないため、%2$d 曲はそのまま残しました。</string>
+    <string name="note_removals_kept_lookalike">%2$s から %1$d 曲は削除されませんでした。どの曲も、今回の実行で見つからなかった元の曲に似ているか、確信が持てないものです（同じ曲が別の ID で戻ってきている可能性があります）。「確認」で確かめてください：一致を確定するか、別の候補を選んでください。</string>
     <string name="note_removals_deferred">削除を延期しました：検索が完了しなかったため、同期先でまだどの曲とも一致していない %1$d 曲はそのまま残しました。実行が最後まで完了したときに確認されます。</string>
     <string name="note_removals_capped">削除を保留しました：この実行では移動先の %2$d 曲のうち %1$d 曲が削除されます。同期のステータスをタップしてプレビューを開き、確認してください。本当に削除してよい場合は、そこで「これらの曲を削除」にチェックを入れて実行します。移動元が本当に失ったのでなければ、サービスが一覧を途中までしか読めなかったということで、何も削除してはいけません。</string>
     <string name="error_target_shrunk">%1$s には %2$d 曲しか表示されませんが、前回の実行後は %3$d 曲ありました。不完全な応答の可能性があります。何も変更していません。後でもう一度お試しください。本当にこの曲数になった場合は、プレビューから同期してください。</string>
@@ -710,6 +712,10 @@
     <string name="review_open">確認</string>
     <string name="review_section_uncertain">不確かな一致（%1$d）</string>
     <string name="review_section_unmatched">見つからない曲（%1$d）</string>
+    <string name="review_section_refused">%1$s が拒否 (%2$d)</string>
+    <string name="review_refused_reason">追加時に %1$s が拒否: %2$s</string>
+    <string name="review_refused_hint">見つかりましたが、追加時に拒否されました。別のバージョンを選ぶか、無視してください。</string>
+    <string name="review_summary_refused">%2$s が %1$d 件拒否</string>
     <string name="review_keep">これで正しい</string>
     <string name="review_change">変更</string>
     <string name="review_use_this">これを使う</string>
@@ -1183,6 +1189,8 @@
     <string name="editor_wifi_only_desc">スケジュール実行は従量制でないネットワーク（通常は Wi‑Fi）を待ちます。「今すぐ実行」と「すべて同期」には適用されません。</string>
     <string name="pill_held_back">削除が保留中</string>
     <string name="pill_not_found">見つからず：%1$d</string>
+    <string name="pill_refused">%1$s が拒否: %2$d</string>
+    <string name="pill_refused_count">追加時に拒否: %1$d</string>
     <string name="pill_incomplete">未完了</string>
     <string name="pill_not_added">次回追加：%1$d</string>
     <string name="onboarding_docs_title">ドキュメントとコード</string>
@@ -1863,6 +1871,8 @@
     <string name="discover_wrapped_oldest_played">聴いた中でいちばん古い曲</string>
     <string name="discover_wrapped_spotify_scope">トップソングを読み込むには、Spotify の追加の許可が必要です。Spotify にもう一度ログインして許可してください。</string>
     <string name="discover_wrapped_spotify_signin">Spotify に再ログイン</string>
+    <string name="discover_wrapped_spotify_export">ここでは Spotify を提供していません。Spotify のルールでは、Spotify のデータから作る再生統計は許可されていないためです。代わりに Spotify に自分のデータ（「長期間のストリーミング履歴」）を請求し、「これまでの統計」で開いてください。ファイルは端末上でのみ読み込まれ、どこにも送信されません。</string>
+    <string name="discover_wrapped_spotify_export_button">Spotify のデータダウンロードを読み込む</string>
     <string name="discover_wrapped_no_plays">%1$s にはこの期間の再生がまだありません。</string>
     <plurals name="discover_wrapped_plays">
         <item quantity="other">%1$d 回再生</item>
@@ -2177,6 +2187,7 @@
     <string name="backup_device_other">もう一方の端末</string>
     <string name="note_duplicates_repaired">同期先から重複を削除しました：%1$d 件。どの曲も同期先に 2 回あり、移動元には 1 回だけです。</string>
     <string name="note_lost_matches">%1$s に保存済みの一致 %2$d 件がなくなっていました（ライブラリが再スキャンされました）：もう一度検索しました。</string>
+    <string name="note_rejected_adds">%2$s は追加時に %1$d 曲を拒否しました（%3$s）。これらは見つかっているため、見つからなかった曲には数えていません。「確認」で別のバージョンを選ぶか、無視してください。</string>
     <string name="note_shared_songs">元の曲のうち %1$d 曲は別の曲と同じ曲です（別バージョンや別アルバム）：%2$s は同じ曲を1回だけ保持するため、%1$d 曲少なくなります。</string>
     <string name="note_unlisted_repaired">修復しました：%2$s のこのプレイリストの %1$d 件の項目はどの曲にもつながっていませんでした（再スキャン前の ID）。削除しました。</string>
     <string name="note_not_added_limited">今回は %1$d 曲を追加できませんでした（%2$s がリクエストを制限しました）。残りは次回の同期で追加します。</string>
@@ -2421,6 +2432,7 @@
     <string name="setlists_add_go">曲を追加</string>
     <string name="setlists_adding">%1$s に曲を追加中…</string>
     <string name="setlists_summary">追加 %1$d · 既存 %2$d · 見つからない %3$d</string>
+    <string name="setlists_summary_refused">%1$s が拒否 %2$d</string>
     <string name="discover_records_title">レコードとグッズ</string>
     <string name="discover_records_desc">プレイリストのアーティストのCD・レコード・グッズ</string>
     <string name="records_intro">プレイリストを選ぶと、Trackhop がそのアーティストの CD・レコード・カセットを Discogs で探し、公式ショップや Bandcamp のグッズと公式サイトも表示します。リンクのみで、購入は各サイトで行います。</string>
@@ -2770,7 +2782,7 @@
     <string name="web_err_details">技術的な詳細</string>
     <!-- Desktop/Docker: Tools › Statistics (server/StatisticsWeb.kt) -->
     <string name="web_stats_title">統計</string>
-    <string name="web_stats_tool_line">実行の推移、失敗、追加された曲と見つからなかった曲</string>
+    <string name="web_stats_tool_line">実行の推移、失敗、追加された曲</string>
     <string name="web_stats_tool_about">同期の推移：正常に終わった実行と失敗した実行、追加・削除された曲、見つからなかった曲の割合、失敗が多い同期、前回のバックアップ。</string>
     <string name="web_stats_intro">同期の推移：正常に終わった実行と失敗した実行の数、追加・削除された曲、見つからなかった曲の数を表示します。棒にポインターを合わせると、その日の数字を確認できます。</string>
     <string name="web_stats_period">期間</string>
@@ -2975,6 +2987,7 @@
     <string name="to_fix_by_service">サービスごと</string>
     <string name="to_fix_suggested_on">%1$s での候補</string>
     <string name="to_fix_not_found_on">%1$s で見つかりません</string>
+    <string name="to_fix_refused_by">%1$s が拒否</string>
     <string name="to_fix_search_by_hand">手動で検索</string>
     <string name="to_fix_later">後で</string>
     <string name="to_fix_accept">承認</string>

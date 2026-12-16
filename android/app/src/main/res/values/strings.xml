@@ -2863,7 +2863,7 @@
     <string name="web_err_details">Technical details</string>
     <!-- Desktop/Docker: Tools › Statistics (server/StatisticsWeb.kt) -->
     <string name="web_stats_title">Statistics</string>
-    <string name="web_stats_tool_line">Runs over time, failures, tracks added and not found</string>
+    <string name="web_stats_tool_line">Runs over time, failures, tracks added</string>
     <string name="web_stats_tool_about">Your syncs over time: the runs that ended well or failed, the tracks added and removed, the share not found, the syncs that fail most and your last backup.</string>
     <string name="web_stats_intro">Your syncs over time: how many runs ended well or failed, the tracks they added and removed, and how many they could not find. Point at a bar to see its day.</string>
     <string name="web_stats_period">Period</string>

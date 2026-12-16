@@ -25,6 +25,7 @@
     <string name="last_run_at">마지막 실행: %1$s</string>
     <string name="result_added_removed">%1$d곡 추가, %2$d곡 삭제</string>
     <string name="result_unmatched">%1$d곡 찾지 못함</string>
+    <string name="result_refused">%1$d곡 거부</string>
     <string name="result_not_added">다음 실행에 %1$d곡 추가</string>
     <string name="result_error">오류: %1$s</string>
     <string name="result_ok">최신 상태</string>
@@ -225,6 +226,7 @@
     <string name="wrong_source_unreadable">%1$s 링크예요. 이 버전의 Trackhop은 %1$s 링크를 읽을 수 없어요.</string>
     <string name="wrong_source_use">%1$s 사용</string>
     <string name="note_no_removals">%1$s API로는 플레이리스트에서 곡을 삭제할 수 없어요. %2$d곡을 그대로 두었습니다.</string>
+    <string name="note_removals_kept_lookalike">%2$s에서 %1$d곡을 삭제하지 않았어요. 각 곡은 이번 실행이 찾지 못한 원본 곡과 비슷하거나, 확실하지 않은 곡이에요(같은 곡이 다른 ID로 돌아왔을 수 있어요). 검토에서 확인하세요: 일치를 확인하거나 다른 곡을 고르세요.</string>
     <string name="note_removals_deferred">삭제를 미뤘어요. 검색이 끝나지 않아, 아직 아무것과도 일치하지 않은 대상의 %1$d곡을 그대로 두었습니다. 실행이 완료되면 다시 검토해요.</string>
     <string name="note_removals_capped">삭제를 보류했어요. 이번 실행은 대상에서 %1$d곡을 삭제하게 돼요(대상 전체는 %2$d곡). 동기화 상태를 탭해 미리보기를 열고 확인하세요. 정말 삭제해야 한다면 거기서 ‘이 곡들 삭제’에 체크한 뒤 실행하세요. 원본에서 정말 사라진 게 아니라면 서비스가 목록을 불완전하게 보낸 것이니 아무것도 삭제하면 안 돼요.</string>
     <string name="error_target_shrunk">%1$s에 %2$d곡만 보이지만 마지막 실행 후에는 %3$d곡이 있었어요. 응답이 불완전했을 가능성이 커요. 아무것도 바꾸지 않았어요. 나중에 다시 시도하고, 재생목록이 정말 이만큼 줄었다면 미리보기에서 동기화하세요.</string>
@@ -709,6 +711,10 @@
     <string name="review_open">검토</string>
     <string name="review_section_uncertain">불확실한 매칭 (%1$d)</string>
     <string name="review_section_unmatched">찾지 못함 (%1$d)</string>
+    <string name="review_section_refused">%1$s에서 거부 (%2$d)</string>
+    <string name="review_refused_reason">추가할 때 %1$s에서 거부: %2$s</string>
+    <string name="review_refused_hint">찾았지만 추가할 때 거부됐어요. 다른 버전을 고르거나 무시하세요.</string>
+    <string name="review_summary_refused">%2$s에서 %1$d곡 거부</string>
     <string name="review_keep">맞아요</string>
     <string name="review_change">변경</string>
     <string name="review_use_this">이 곡 사용</string>
@@ -1182,6 +1188,8 @@
     <string name="editor_wifi_only_desc">예약 실행은 데이터 무제한 네트워크(보통 Wi‑Fi)를 기다려요. 지금 실행과 모두 동기화에는 적용되지 않아요.</string>
     <string name="pill_held_back">삭제 대기 중</string>
     <string name="pill_not_found">찾지 못함: %1$d</string>
+    <string name="pill_refused">%1$s에서 거부: %2$d</string>
+    <string name="pill_refused_count">추가할 때 거부: %1$d</string>
     <string name="pill_incomplete">완료되지 않음</string>
     <string name="pill_not_added">다음 실행에 추가: %1$d</string>
     <string name="onboarding_docs_title">문서와 코드</string>
@@ -1862,6 +1870,8 @@
     <string name="discover_wrapped_oldest_played">들은 곡 중 가장 오래된 곡</string>
     <string name="discover_wrapped_spotify_scope">많이 들은 곡을 읽으려면 Spotify 권한이 하나 더 필요해요. Spotify에 다시 로그인해서 허용해 주세요.</string>
     <string name="discover_wrapped_spotify_signin">Spotify에 다시 로그인</string>
+    <string name="discover_wrapped_spotify_export">여기서는 Spotify를 제공하지 않아요. Spotify의 규정상 Spotify 데이터로 만든 청취 통계는 허용되지 않기 때문이에요. 대신 Spotify에 본인 데이터(\"확장된 스트리밍 기록\")를 요청해서 전체 기간 통계에서 여세요. 파일은 휴대폰에서만 읽히고 어디로도 전송되지 않아요.</string>
+    <string name="discover_wrapped_spotify_export_button">Spotify 데이터 다운로드 파일 가져오기</string>
     <string name="discover_wrapped_no_plays">%1$s에 이 기간의 재생 기록이 아직 없어요.</string>
     <plurals name="discover_wrapped_plays">
         <item quantity="other">%1$d회 재생</item>
@@ -2176,6 +2186,7 @@
     <string name="backup_device_other">다른 기기</string>
     <string name="note_duplicates_repaired">대상에서 중복을 삭제했어요: %1$d개. 이 곡들은 대상에 두 번 있었고 원본에는 한 번만 있어요.</string>
     <string name="note_lost_matches">%1$s에 저장된 매칭 %2$d개가 더 이상 없었어요(라이브러리를 다시 스캔했어요): 다시 검색했어요.</string>
+    <string name="note_rejected_adds">%2$s에서 추가할 때 %1$d곡을 거부했어요(%3$s). 찾은 곡이라 찾지 못한 곡으로 세지 않았어요. 검토에서 다른 버전을 고르거나 무시하세요.</string>
     <string name="note_shared_songs">원본의 %1$d곡은 다른 곡과 같은 곡입니다(다른 버전 또는 다른 앨범): %2$s은(는) 같은 곡을 한 번만 담으므로 %1$d곡 적게 됩니다.</string>
     <string name="note_unlisted_repaired">복구했어요: %2$s의 이 플레이리스트에서 %1$d개 항목이 어떤 곡으로도 이어지지 않아(다시 스캔하기 전의 ID) 삭제했어요.</string>
     <string name="note_not_added_limited">이번에는 %1$d곡을 추가하지 못했어요(%2$s에서 요청을 제한했어요). 나머지는 다음 실행에서 추가해요.</string>
@@ -2420,6 +2431,7 @@
     <string name="setlists_add_go">곡 추가</string>
     <string name="setlists_adding">%1$s에 곡 추가 중…</string>
     <string name="setlists_summary">추가 %1$d · 이미 있음 %2$d · 못 찾음 %3$d</string>
+    <string name="setlists_summary_refused">%1$s에서 거부 %2$d</string>
     <string name="discover_records_title">음반과 굿즈</string>
     <string name="discover_records_desc">플레이리스트 아티스트의 CD, LP, 굿즈</string>
     <string name="records_intro">플레이리스트를 고르면 Trackhop이 Discogs에서 아티스트의 CD, LP, 카세트를 찾고, 공식 쇼핑몰과 Bandcamp의 굿즈, 공식 사이트도 보여 줍니다. 링크만 제공하며 구매는 해당 사이트에서 합니다.</string>
@@ -2769,7 +2781,7 @@
     <string name="web_err_details">기술적 세부 정보</string>
     <!-- Desktop/Docker: Tools › Statistics (server/StatisticsWeb.kt) -->
     <string name="web_stats_title">통계</string>
-    <string name="web_stats_tool_line">시간에 따른 실행 추이, 실패, 추가된 곡과 찾지 못한 곡</string>
+    <string name="web_stats_tool_line">시간에 따른 실행 추이, 실패, 추가된 곡</string>
     <string name="web_stats_tool_about">시간에 따른 동기화 현황: 정상 종료된 실행과 실패한 실행, 추가·삭제된 곡, 찾지 못한 곡의 비율, 가장 자주 실패하는 동기화, 마지막 백업.</string>
     <string name="web_stats_intro">시간에 따른 동기화 현황: 정상 종료되거나 실패한 실행 수, 추가·삭제된 곡 수, 찾지 못한 곡 수를 보여 줍니다. 막대를 가리키면 그날의 숫자를 볼 수 있습니다.</string>
     <string name="web_stats_period">기간</string>
@@ -2974,6 +2986,7 @@
     <string name="to_fix_by_service">서비스별</string>
     <string name="to_fix_suggested_on">%1$s의 제안</string>
     <string name="to_fix_not_found_on">%1$s에서 찾지 못함</string>
+    <string name="to_fix_refused_by">%1$s에서 거부</string>
     <string name="to_fix_search_by_hand">직접 검색</string>
     <string name="to_fix_later">나중에</string>
     <string name="to_fix_accept">수락</string>
