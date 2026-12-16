@@ -393,8 +393,8 @@ internal fun Web.apiWrapped(method: String, rest: List<String>, body: () -> Json
             val made = JsonArray(ServerWrapped.history(env).map { ServerWrapped.json(it) })
             put("sources", ServerWrapped.sourcesJson(ServerWrapped.sources(env)))
             put("hopback", made)
-            // Deprecated: the same list under its old name, for the clients written then (one release).
-            put(DEPRECATED_API, made)
+            // Deprecated: the old call (/api/v1/wrapped) also says the list under its old name, for the clients written then (one release).
+            if (rest.first() == DEPRECATED_API) put(DEPRECATED_API, made)
         })
         rest.size == 1 && method == "POST" -> {
             val b = body() ?: JsonObject(emptyMap())

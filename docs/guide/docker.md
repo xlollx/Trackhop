@@ -1246,7 +1246,7 @@ multi sync whole.
 | `POST /api/v1/hopback` | Make a Hopback from what you played on Last.fm, ListenBrainz, your own server's play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music: `{"source": "lastfm", "period": "month"}` (`half_year`, `year`; the nearest one the service can tell). Without `source`, the best service connected. Kept in your history, as in the app; it can take a minute (the songs' years and covers are looked up). |
 | `GET /api/v1/hopback/{hopback}` | One Hopback, by its id or `latest`. |
 | `GET /api/v1/hopback/{hopback}/card` | Its card as a PNG image: a plainer card than the app's, with the same figures. |
-| `GET /api/v1/wrapped` | **Deprecated**: `GET /api/v1/hopback` under its old name (its list also comes as `wrapped`). Kept for one release: use `/hopback`. |
+| `GET /api/v1/wrapped` | **Deprecated**: `GET /api/v1/hopback` under its old name (there its list also comes as `wrapped`). Kept for one release: use `/hopback`. |
 | `POST /api/v1/wrapped` | **Deprecated**: `POST /api/v1/hopback` under its old name. Kept for one release. |
 | `GET /api/v1/wrapped/{wrapped}` | **Deprecated**: `GET /api/v1/hopback/{hopback}` under its old name. Kept for one release. |
 | `GET /api/v1/wrapped/{wrapped}/card` | **Deprecated**: `GET /api/v1/hopback/{hopback}/card` under its old name. Kept for one release. |

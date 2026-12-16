@@ -163,6 +163,10 @@ class DiscoverV2Test {
         assertEquals(404, api("GET", "hopback/nope/card").code)
         // The page: the form, the history, one Hopback with its card.
         assertTrue(page("/tools/hopback").body().contains("Make my Hopback"))
+        // Its subtitle: the app's one string (hopback_subtitle), in the server's language.
+        assertTrue(page("/tools/hopback").body().contains(env.text("hopback_subtitle")))
+        assertEquals("Year Rewind", Strings.load(null).text("hopback_subtitle"))
+        assertEquals("Riavvolgi l'anno", Strings.load("it").text("hopback_subtitle"))
         val one = page("/tools/hopback/$id").body()
         assertTrue(one.contains("Band B") && one.contains("card.png"))
         assertEquals(200, page("/tools/hopback/$id/card.png").statusCode())
@@ -199,6 +203,8 @@ class DiscoverV2Test {
         val list = api("GET", "wrapped").obj
         assertEquals(id, list["hopback"]!!.jsonArray.single().jsonObject.s("id"))
         assertEquals(id, list["wrapped"]!!.jsonArray.single().jsonObject.s("id"))
+        // The new call says it only as hopback.
+        assertNull(api("GET", "hopback").obj["wrapped"])
         assertEquals(id, api("GET", "wrapped/latest").obj.s("id"))
         assertEquals(200, api("GET", "wrapped/$id/card").code)
         // openapi.json marks the old calls deprecated, the new ones not.

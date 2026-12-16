@@ -59,7 +59,7 @@ internal val V2_CALLS: List<ApiDocs.Call>
         ApiDocs.Call("GET", "/hopback/{hopback}", "Discover", "One Hopback, by its id or latest."),
         ApiDocs.Call("GET", "/hopback/{hopback}/card", "Discover", "A Hopback's card as a PNG image (a plainer card than the app's, the same figures); a refusal where the system cannot draw it."),
         // Hopback's calls under their old name: deprecated, kept one release for the clients written then.
-        ApiDocs.Call("GET", "/wrapped", "Discover", "Deprecated: GET /hopback under its old name (the list also comes as wrapped). Kept for one release.", deprecated = true),
+        ApiDocs.Call("GET", "/wrapped", "Discover", "Deprecated: GET /hopback under its old name (its list also comes as wrapped there). Kept for one release.", deprecated = true),
         ApiDocs.Call("POST", "/wrapped", "Discover", "Deprecated: POST /hopback under its old name. Kept for one release.", body = "{\"source\"?: \"lastfm\", \"period\"?: \"month\" | \"half_year\" | \"year\"}", deprecated = true),
         ApiDocs.Call("GET", "/wrapped/{wrapped}", "Discover", "Deprecated: GET /hopback/{hopback} under its old name. Kept for one release.", deprecated = true),
         ApiDocs.Call("GET", "/wrapped/{wrapped}/card", "Discover", "Deprecated: GET /hopback/{hopback}/card under its old name. Kept for one release.", deprecated = true),
