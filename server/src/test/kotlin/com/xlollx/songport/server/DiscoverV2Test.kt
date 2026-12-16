@@ -216,6 +216,13 @@ class DiscoverV2Test {
         assertEquals(301, old.statusCode())
         assertEquals("/tools/hopback/$id?ok=1", old.headers().firstValue("Location").get())
         assertEquals(301, page("/tools/wrapped").statusCode())
+        assertEquals("/tools/hopback", page("/tools/wrapped").headers().firstValue("Location").get())
+        // The address as it was sent: an encoded piece stays encoded and one piece ("%2F" is no "/"), the query untouched.
+        val encoded = page("/tools/wrapped/a%20b%2Fc/d%3Fe?x=1%262&y=%20")
+        assertEquals(301, encoded.statusCode())
+        assertEquals("/tools/hopback/a%20b%2Fc/d%3Fe?x=1%262&y=%20", encoded.headers().firstValue("Location").get())
+        assertEquals("/tools/hopback/a%20b?ok=1", hopbackAddress("/trackhop/tools/wrapped/a%20b/", 1, "ok=1"))
+        assertEquals("/tools/hopback", hopbackAddress("/tools/wrapped", 0, null))
         assertFalse(page("/tools").body().contains("/tools/wrapped"))
         // The command: still runs, its help is found, never listed.
         assertEquals(0, cli("wrapped", "list").first)

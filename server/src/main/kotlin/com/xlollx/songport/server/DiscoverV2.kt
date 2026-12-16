@@ -15,8 +15,7 @@ internal fun Web.v2Tool(r: Web.Req, rest: List<String>): Boolean {
     when (rest.firstOrNull()) {
         "hopback" -> wrappedPage(r, rest.drop(1))
         // Hopback's old address (Tools › Wrapped), kept one release: moved for good, a form sent there still made.
-        "wrapped" -> if (r.method == "POST") wrappedPage(r, rest.drop(1))
-            else redirect(r.ex, (listOf("/tools/hopback") + rest.drop(1)).joinToString("/") + (r.ex.requestURI.rawQuery?.let { "?$it" } ?: ""), 301)
+        "wrapped" -> if (r.method == "POST") wrappedPage(r, rest.drop(1)) else redirect(r.ex, hopbackAddress(r.ex.requestURI.rawPath, rest.size - 1, r.ex.requestURI.rawQuery), 301)
         "poster" -> if (rest.size == 1) posterPage(r) else return false
         "alerts" -> if (rest.size == 1) alertsPage(r) else return false
         "nolyrics" -> if (rest.size == 1) syncedLyricsPage(r) else return false
@@ -24,6 +23,17 @@ internal fun Web.v2Tool(r: Web.Req, rest: List<String>): Boolean {
         else -> return false
     }
     return true
+}
+
+/**
+ * Where /tools/wrapped/... moved: /tools/hopback and the [below] last pieces of the address as sent ([rawPath],
+ * never decoded: "a%20b%2Fc" stays one piece, written as it came), and its query as sent. The pieces are the
+ * ones [Web] split the address in before decoding each, so a sub-path in front (SONGPORT_URL) is left out:
+ * [Web.redirect] puts it back.
+ */
+internal fun hopbackAddress(rawPath: String, below: Int, rawQuery: String?): String {
+    val pieces = rawPath.trim('/').split('/').filter { it.isNotEmpty() }.takeLast(below.coerceAtLeast(0))
+    return "/tools/hopback" + pieces.joinToString("") { "/$it" } + (rawQuery?.let { "?$it" } ?: "")
 }
 
 /** The Tools page's tiles for them; none when off: Saved matches (under Clean up), then Discover's. */
