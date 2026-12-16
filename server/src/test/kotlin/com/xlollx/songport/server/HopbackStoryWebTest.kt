@@ -4,6 +4,7 @@ import com.sun.net.httpserver.HttpServer
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.BuildDefaults
 import com.xlollx.songport.providers.LastFmProvider
+import com.xlollx.songport.sync.HopbackDeck
 import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.Matcher
 import kotlinx.serialization.json.Json
@@ -144,8 +145,16 @@ class HopbackStoryWebTest {
             // Last.fm's own count of every play, and the artists of the year before: A and B were heard then.
             Listening.fromCounts(plays).copy(totalPlays = 3_650, before = setOf(Matcher.normalizeArtist("Band A"), Matcher.normalizeArtist("Band B")), playsExact = true)
         }
-        val m = model(page("/tools/hopback/${make()}"))
+        val id = make()
+        val m = model(page("/tools/hopback/$id"))
         assertEquals(365, m["days"]!!.jsonPrimitive.int)
+        // The needle's picks in the deck's order, No. 1 never first, as the app shows them.
+        val w = ServerWrapped.find(env, id)!!
+        val needle = m["needle"]!!.jsonArray.map { it.jsonPrimitive.int }
+        assertEquals(HopbackDeck.needlePicks(w).map { p -> w.topArtists.indexOf(p) }, needle)
+        assertEquals(listOf(0, 1, 2), needle.sorted())
+        assertTrue(needle.toString(), needle[0] != 0)
+        assertEquals(id, m["id"]!!.jsonPrimitive.content)
         // Band A's 99 plays out of 3,650: about 1 in every 37.
         assertEquals(37, Math.round(1 / m["share"]!!.jsonPrimitive.double).toInt())
         assertEquals(listOf("Band C", "Band D", "Band E"), m["discoveries"]!!.jsonArray.map { it.jsonPrimitive.content })

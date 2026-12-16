@@ -605,12 +605,15 @@ it:
           speed_t: Velocità del disco
           speed_age: "Età musicale {age}"
           speed_born: "Ascolti come chi è nato nel {year}."
+          speed_decade: "Il {p} dei tuoi brani viene da lì."
+          speed_no_age: I tuoi servizi non dicono quando sono usciti i brani, quindi stavolta niente età musicale.
           speed_rule: "<b>78</b> fino a 25 · <b>45</b> da 26 a 40 · <b>33⅓</b> da 41: più le orecchie sono mature, più il disco gira lento e suona a lungo."
           side_a: Lato A
           side_a_sub: Quelli che hai fatto girare di più.
           side_b: Lato B
           side_b_sub: Le novità di questa volta.
           side_b_lib: Il più recente e il più vecchio.
+          side_b_played: Il pezzo più antico che hai ascoltato.
           discovery: scoperta
           newest: ultimo aggiunto
           oldest: "il più vecchio · {year}"
