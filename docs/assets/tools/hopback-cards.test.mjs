@@ -1,7 +1,7 @@
 // node --test docs/assets/tools/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { needleOrder, javaHash, rpm, SPEEDS, namePalette, tones, hex, contrast, dominant, plan, cards, labelLines, fromSummary, EN, esc, cleanSong, cleanArtist, tidy, trackLines, armPose, NEEDLE, TURN, look, INKS, inkColour, decadeBar, decadeColour, decadeInk, decadeShort, DECADE_RAMP, DECADE_OTHER } from './hopback-cards.js';
+import { needleOrder, javaHash, rpm, SPEEDS, namePalette, tones, hex, contrast, dominant, plan, cards, labelLines, fromSummary, EN, esc, cleanSong, cleanArtist, tidy, trackLines, armPose, NEEDLE, TURN, look, INKS, inkColour, decadeBar, decadeColour, decadeInk, decadeShort, DECADE_RAMP, DECADE_OTHER, VIDEO, VIDEO_TYPES, videoFrames, videoAngle, videoAt, videoType, recordable, videoName } from './hopback-cards.js';
 import { Listening } from './listening.js';
 
 const int = (h) => parseInt(h.slice(1), 16);
@@ -328,4 +328,42 @@ test('your decades: the card says the top share, its decade, and one plain sente
   assert.ok(!old.includes('others'));
   const lib = cards({ ...base, listening: false }, EN).find((c) => c.kind === 'grooves').html;
   assert.ok(lib.includes('Your playlists are mostly') && lib.includes('songs in your playlists'));
+});
+
+test('the label video: whole turns over 6 s at 30 fps, so the last frame runs into the first', () => {
+  assert.equal(videoFrames(), 180);
+  assert.equal(VIDEO.width, 1080); assert.equal(VIDEO.height, 1920);
+  assert.equal(videoAngle(0), 0);
+  assert.equal(videoAngle(videoFrames()), videoAngle(0));
+  const step = 360 * VIDEO.turns / videoFrames();
+  for (let i = 1; i < videoFrames(); i++) assert.ok(Math.abs(videoAngle(i) - videoAngle(i - 1) - step) < 1e-9);
+  assert.ok(Math.abs(videoAngle(videoFrames() - 1) + step - 360 * VIDEO.turns) < 1e-9);
+  assert.equal(videoAt(30), 1000);
+  assert.equal(videoAt(videoFrames()), 6000);
+});
+
+test('the label video: MP4 where the browser records it, else WebM, else no button', () => {
+  // Safari, recent Chrome: H.264 in MP4.
+  assert.deepEqual(videoType((t) => t.startsWith('video/mp4')), { mime: 'video/mp4;codecs=avc1.42E01E', type: 'video/mp4', ext: 'mp4' });
+  // Only the plain MP4.
+  assert.deepEqual(videoType((t) => t === 'video/mp4'), { mime: 'video/mp4', type: 'video/mp4', ext: 'mp4' });
+  // Firefox, Chromium: WebM.
+  assert.deepEqual(videoType((t) => t.startsWith('video/webm')), { mime: 'video/webm;codecs=vp9', type: 'video/webm', ext: 'webm' });
+  assert.equal(videoType(() => false), null);
+  // A check that throws is a no.
+  assert.equal(videoType(() => { throw new Error('x'); }), null);
+  assert.equal(VIDEO_TYPES[VIDEO_TYPES.length - 1], 'video/webm');
+  // No MediaRecorder, or a canvas that cannot be captured: no video.
+  const Canvas = function () {}; Canvas.prototype.captureStream = function () {};
+  const Rec = { isTypeSupported: (t) => t === 'video/webm' };
+  assert.equal(recordable({}), null);
+  assert.equal(recordable({ MediaRecorder: Rec }), null);
+  assert.equal(recordable({ MediaRecorder: Rec, HTMLCanvasElement: function () {} }), null);
+  assert.deepEqual(recordable({ MediaRecorder: Rec, HTMLCanvasElement: Canvas }), { mime: 'video/webm', type: 'video/webm', ext: 'webm' });
+  assert.equal(recordable({ MediaRecorder: { isTypeSupported: () => false }, HTMLCanvasElement: Canvas }), null);
+});
+
+test('the label video is named as the pictures', () => {
+  assert.equal(videoName(EN, 2026, 'mp4'), 'hopback-2026-label.mp4');
+  assert.equal(videoName(EN, null, 'webm'), 'hopback-hopback-label.webm');
 });

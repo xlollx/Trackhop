@@ -4930,6 +4930,9 @@
     <string name="hopback_card_close">Zamknij</string>
     <string name="hopback_card_share">Udostępnij</string>
     <string name="hopback_card_share_square">Kwadrat</string>
+    <string name="hopback_card_video">Wideo</string>
+    <string name="hopback_card_video_making">Tworzę wideo…</string>
+    <string name="hopback_card_video_failed">Nie udało się utworzyć wideo na tym telefonie: udostępniam obraz.</string>
     <string name="hopback_card_progress">Karta %1$d z %2$d</string>
     <string name="hopback_card_rewind_lead_listening">Twoje odtworzenia w %1$s, wytłoczone na płytach. Stukaj, by przejść dalej, strona po stronie.</string>
     <string name="hopback_card_rewind_lead_library">Twoje playlisty i polubione utwory w %1$s, wytłoczone na płytach. Stukaj, by przejść dalej, strona po stronie.</string>

@@ -4661,6 +4661,9 @@
     <string name="hopback_card_close">Cerrar</string>
     <string name="hopback_card_share">Compartir</string>
     <string name="hopback_card_share_square">Cuadrada</string>
+    <string name="hopback_card_video">Vídeo</string>
+    <string name="hopback_card_video_making">Creando el vídeo…</string>
+    <string name="hopback_card_video_failed">No se pudo crear el vídeo en este teléfono: se comparte la imagen.</string>
     <string name="hopback_card_progress">Tarjeta %1$d de %2$d</string>
     <string name="hopback_card_rewind_lead_listening">Tus reproducciones en %1$s, prensadas en discos. Toca para avanzar, una cara cada vez.</string>
     <string name="hopback_card_rewind_lead_library">Tus listas y canciones que te gustan en %1$s, prensadas en discos. Toca para avanzar, una cara cada vez.</string>

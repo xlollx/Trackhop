@@ -27,10 +27,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.CropSquare
+import androidx.compose.material.icons.outlined.Videocam
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -139,6 +146,33 @@ internal fun HopbackStory(saved: Wrapped.Saved, onClose: () -> Unit) {
         if (to in cards.indices) scope.launch { if (motion) pager.animateScrollToPage(to) else pager.scrollToPage(to) }
         else if (to >= cards.size) onClose()
     }
+    // The label as a video: made off the main thread, its progress shown in place of the buttons, cancellable.
+    var video by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    val videoDone = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    fun makeVideo() {
+        if (sharing || video != null) return
+        videoDone.floatValue = 0f
+        video = scope.launch {
+            val dir = Cards.shareDir(ctx)
+            val out = java.io.File(dir, VideoPlan.fileName(w.year))
+            val part = java.io.File(dir, "making-" + out.name)
+            try {
+                withContext(Dispatchers.Default) { HopbackVideo.make(ctx, label, look, part) { videoDone.floatValue = it } }
+                out.delete()
+                if (!part.renameTo(out)) throw HopbackVideo.Failed("rename")
+                Cards.shareFile(ctx, out, VideoPlan.MIME)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                part.delete(); throw e
+            } catch (e: Exception) {
+                // No video on this phone: said, and the picture shared in its place.
+                part.delete()
+                android.util.Log.w("HopbackVideo", "video failed", e)
+                android.widget.Toast.makeText(ctx, R.string.hopback_card_video_failed, android.widget.Toast.LENGTH_LONG).show()
+                val bmp = withContext(Dispatchers.Default) { HopbackLabel.story(ctx, label, look) }
+                Cards.share(ctx, bmp, "trackhop-hopback-label")
+            } finally { video = null }
+        }
+    }
     fun share(square: Boolean = false) {
         if (sharing) return
         sharing = true
@@ -165,6 +199,7 @@ internal fun HopbackStory(saved: Wrapped.Saved, onClose: () -> Unit) {
             val cardW = min(maxWidth, (maxHeight - bar - 8.dp) * (SHEET_W / SHEET_H))
             val cardH = cardW * (SHEET_H / SHEET_W)
             val k = cardW.value / SHEET_W
+            val barW = maxOf(cardW, minOf(maxWidth, 344.dp))
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 Box(Modifier.size(cardW, cardH).clip(RoundedCornerShape(28.dp * k))) {
                     HorizontalPager(pager, Modifier.fillMaxSize(), key = { cards[it] }) { page ->
@@ -197,21 +232,48 @@ internal fun HopbackStory(saved: Wrapped.Saved, onClose: () -> Unit) {
                     }
                     Sheet(cardW) { Progress(pager, cards.size, motion) }
                 }
-                Row(Modifier.width(cardW).height(bar).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                // The bar under the card: at least 344 wide (a 360 screen's), so the label's three actions fit on one line.
+                Row(Modifier.width(barW).height(bar).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(R.string.hopback_card_close), tint = Color.White) }
-                    Spacer(Modifier.weight(1f))
-                    if (cards.getOrNull(pager.currentPage) == Card.LABEL) {
-                        OutlinedButton(onClick = { share(square = true) }, enabled = !sharing, modifier = Modifier.padding(end = 8.dp)) {
-                            Text(stringResource(R.string.hopback_card_share_square), color = Color.White)
+                    val making = video
+                    if (making != null) {
+                        // Making the video: how far, and a way out.
+                        Column(Modifier.weight(1f).padding(start = 4.dp, end = 8.dp)) {
+                            Text(stringResource(R.string.hopback_card_video_making), color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Spacer(Modifier.height(6.dp))
+                            LinearProgressIndicator(progress = { videoDone.floatValue }, modifier = Modifier.fillMaxWidth(), color = Color.White, trackColor = Color.White.copy(alpha = 0.25f))
                         }
-                    }
-                    FilledTonalButton(onClick = { share() }, enabled = !sharing) {
-                        Icon(Icons.Filled.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.hopback_card_share))
+                        TextButton(onClick = { making.cancel() }) { Text(stringResource(R.string.cancel), color = Color.White) }
+                    } else {
+                        Spacer(Modifier.weight(1f))
+                        if (cards.getOrNull(pager.currentPage) == Card.LABEL) {
+                            BarAction(Icons.Outlined.CropSquare, stringResource(R.string.hopback_card_share_square), enabled = !sharing) { share(square = true) }
+                            BarAction(Icons.Outlined.Videocam, stringResource(R.string.hopback_card_video), enabled = !sharing) { makeVideo() }
+                            Spacer(Modifier.width(6.dp))
+                        }
+                        FilledTonalButton(onClick = { share() }, enabled = !sharing, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+                            Icon(Icons.Filled.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.hopback_card_share), maxLines = 1)
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+/** A small action of the bar: a line icon over its name, 72 wide (the label's Square and Video beside Share). */
+@Composable
+private fun BarAction(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, enabled: Boolean, onClick: () -> Unit) {
+    Column(
+        Modifier.width(72.dp).height(48.dp).clip(RoundedCornerShape(12.dp))
+            .clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        val tint = Color.White.copy(alpha = if (enabled) 1f else 0.5f)
+        Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.height(2.dp))
+        Text(text, color = tint, fontSize = 11.5.sp, lineHeight = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

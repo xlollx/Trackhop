@@ -4513,6 +4513,9 @@
     <string name="hopback_card_close">닫기</string>
     <string name="hopback_card_share">공유</string>
     <string name="hopback_card_share_square">정사각형</string>
+    <string name="hopback_card_video">동영상</string>
+    <string name="hopback_card_video_making">동영상 만드는 중…</string>
+    <string name="hopback_card_video_failed">이 휴대폰에서 동영상을 만들지 못했어요. 대신 이미지를 공유해요.</string>
     <string name="hopback_card_progress">카드 %1$d / %2$d</string>
     <string name="hopback_card_rewind_lead_listening">%1$s에서 들은 음악을 레코드로 찍었어요. 탭해서 한 면씩 넘겨 보세요.</string>
     <string name="hopback_card_rewind_lead_library">%1$s의 플레이리스트와 좋아요한 곡을 레코드로 찍었어요. 탭해서 한 면씩 넘겨 보세요.</string>

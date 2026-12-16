@@ -4514,6 +4514,9 @@
     <string name="hopback_card_close">閉じる</string>
     <string name="hopback_card_share">共有</string>
     <string name="hopback_card_share_square">正方形</string>
+    <string name="hopback_card_video">動画</string>
+    <string name="hopback_card_video_making">動画を作成中…</string>
+    <string name="hopback_card_video_failed">この端末では動画を作成できませんでした。代わりに画像を共有します。</string>
     <string name="hopback_card_progress">カード %1$d / %2$d</string>
     <string name="hopback_card_rewind_lead_listening">%1$sでの再生を、レコードにプレスしました。タップで1面ずつ進みます。</string>
     <string name="hopback_card_rewind_lead_library">%1$sのプレイリストとお気に入りの曲を、レコードにプレスしました。タップで1面ずつ進みます。</string>

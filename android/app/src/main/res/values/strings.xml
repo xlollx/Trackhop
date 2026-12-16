@@ -4660,6 +4660,9 @@
     <string name="hopback_card_close">Close</string>
     <string name="hopback_card_share">Share</string>
     <string name="hopback_card_share_square">Square</string>
+    <string name="hopback_card_video">Video</string>
+    <string name="hopback_card_video_making">Making the video…</string>
+    <string name="hopback_card_video_failed">Couldn\'t make the video on this phone: sharing the picture instead.</string>
     <string name="hopback_card_progress">Card %1$d of %2$d</string>
     <string name="hopback_card_rewind_lead_listening">Your plays on %1$s, pressed onto records. Tap through, one side at a time.</string>
     <string name="hopback_card_rewind_lead_library">Your playlists and liked songs on %1$s, pressed onto records. Tap through, one side at a time.</string>

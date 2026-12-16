@@ -719,6 +719,13 @@ it:
           hold: Tieni premuto sull'immagine per salvarla nelle foto.
           close: Chiudi
           download: Scarica
+          video: Video
+          video_making: Creo il video…
+          cancel: Annulla
+          video_webm: "Alcune app accettano solo MP4: su iPhone e Chrome recenti esce MP4."
+          video_failed: Questo browser non è riuscito a creare il video. L'immagine si può comunque salvare.
+          video_hold: "Condividi lo manda a un'app; Scarica lo salva."
+          video_file: "hopback-{year}-label.{ext}"
     convert:
       formats:
         csv: CSV

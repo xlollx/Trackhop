@@ -236,6 +236,13 @@ export const EN = {
   hold: 'Press and hold the picture to save it to your photos.',
   close: 'Close',
   download: 'Download',
+  video: 'Video',
+  video_making: 'Making the video…',
+  cancel: 'Cancel',
+  video_webm: 'Some apps only take MP4: on iPhone and in recent Chrome the video comes out as MP4.',
+  video_failed: 'This browser could not make the video. The image can still be saved.',
+  video_hold: 'Share sends the video to an app; Download keeps it.',
+  video_file: 'hopback-{year}-label.{ext}',
 };
 
 /** A text with its values: a pair picks by n; numbers are written by [num]; values never carry markup. */
@@ -687,6 +694,39 @@ export function labelLines(m, S, num = (n) => n.toLocaleString('en')) {
   const second = [m.age != null ? say(S.label_age, { age: m.age }, num) : null, m.decades && m.decades[0] ? say(S.label_decade, { d: m.decades[0].decade }) : null].filter(Boolean);
   return [figs.join(' · '), second.join(' · ')].filter(Boolean);
 }
+
+// ---------------------------------------------------------------- the label as a video
+
+/**
+ * The label's video (as the app's VideoPlan): 6 seconds at 30 frames a second, 1080 × 1920, the record turning whole
+ * turns (one: the 10 rpm of the label on screen), so its last frame runs into its first and it loops without a jump.
+ */
+export const VIDEO = { fps: 30, seconds: 6, turns: 1, width: 1080, height: 1920, bits: 8000000 };
+export const videoFrames = () => VIDEO.fps * VIDEO.seconds;
+/** The record's turn on frame [i], in degrees. */
+export const videoAngle = (i) => (360 * VIDEO.turns * (i % videoFrames())) / videoFrames();
+/** When frame [i] is due, in ms from the start. */
+export const videoAt = (i) => (i * 1000) / VIDEO.fps;
+
+/** What MediaRecorder is asked for, best first: MP4 (H.264) where the browser makes it, else WebM. */
+export const VIDEO_TYPES = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+/** The first of VIDEO_TYPES [supported] takes (MediaRecorder.isTypeSupported): {mime, type, ext}; null with none. */
+export function videoType(supported) {
+  for (const mime of VIDEO_TYPES) {
+    let ok = false;
+    try { ok = !!supported(mime); } catch (e) { /* taken as no */ }
+    if (ok) { const type = mime.split(';')[0]; return { mime, type, ext: type === 'video/mp4' ? 'mp4' : 'webm' }; }
+  }
+  return null;
+}
+/** The video's type in [g] (a window): null where a canvas cannot be recorded (no MediaRecorder, no captureStream). */
+export function recordable(g = globalThis) {
+  const R = g.MediaRecorder, C = g.HTMLCanvasElement;
+  if (!R || typeof R.isTypeSupported !== 'function' || !C || typeof C.prototype.captureStream !== 'function') return null;
+  return videoType((t) => R.isTypeSupported(t));
+}
+/** The video's file name ("hopback-2026-label.mp4"). */
+export const videoName = (S, year, ext) => say(S.video_file, { year: year != null ? String(year) : 'hopback', ext });
 
 // ---------------------------------------------------------------- the site's model (from a data export)
 

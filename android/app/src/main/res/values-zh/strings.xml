@@ -4514,6 +4514,9 @@
     <string name="hopback_card_close">关闭</string>
     <string name="hopback_card_share">分享</string>
     <string name="hopback_card_share_square">方形</string>
+    <string name="hopback_card_video">视频</string>
+    <string name="hopback_card_video_making">正在制作视频…</string>
+    <string name="hopback_card_video_failed">无法在这台手机上制作视频，改为分享图片。</string>
     <string name="hopback_card_progress">第 %1$d 张，共 %2$d 张</string>
     <string name="hopback_card_rewind_lead_listening">你在 %1$s 上的播放，压成了唱片。轻点翻看，一次一面。</string>
     <string name="hopback_card_rewind_lead_library">你在 %1$s 上的歌单和喜欢的歌曲，压成了唱片。轻点翻看，一次一面。</string>

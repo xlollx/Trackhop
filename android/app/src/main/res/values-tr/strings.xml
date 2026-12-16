@@ -4650,6 +4650,9 @@
     <string name="hopback_card_close">Kapat</string>
     <string name="hopback_card_share">Paylaş</string>
     <string name="hopback_card_share_square">Kare</string>
+    <string name="hopback_card_video">Video</string>
+    <string name="hopback_card_video_making">Video hazırlanıyor…</string>
+    <string name="hopback_card_video_failed">Bu telefonda video oluşturulamadı: bunun yerine görsel paylaşılıyor.</string>
     <string name="hopback_card_progress">Kart %1$d / %2$d</string>
     <string name="hopback_card_rewind_lead_listening">%1$s dinlemelerin plaklara basıldı. Dokunarak ilerle, her seferinde bir yüz.</string>
     <string name="hopback_card_rewind_lead_library">%1$s çalma listelerin ve beğendiğin şarkılar plaklara basıldı. Dokunarak ilerle, her seferinde bir yüz.</string>
