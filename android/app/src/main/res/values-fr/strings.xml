@@ -3294,6 +3294,7 @@
     <string name="myrecords_added_want">%1$s est dans ta wantlist</string>
     <string name="myrecords_added_collection">%1$s est dans ta collection</string>
     <string name="myrecords_bought_done">%1$s déplacé dans ta collection</string>
+    <string name="myrecords_bought_pending">%1$s déplacé dans ta collection ; je le retire de la wantlist dès que Discogs le permet</string>
     <string name="myrecords_write_failed">Discogs a refusé %1$s (erreur %2$d). Actualise la liste et réessaie.</string>
     <plurals name="myrecords_remove_n">
         <item quantity="one">Retirer %d disque</item>

@@ -3448,6 +3448,7 @@
     <string name="myrecords_added_want">%1$s jest na twojej wantliście</string>
     <string name="myrecords_added_collection">%1$s jest w twojej kolekcji</string>
     <string name="myrecords_bought_done">%1$s przeniesiono do twojej kolekcji</string>
+    <string name="myrecords_bought_pending">%1$s przeniesiono do twojej kolekcji; usunę go z wantlisty, gdy tylko Discogs pozwoli</string>
     <string name="myrecords_write_failed">Discogs odrzucił %1$s (błąd %2$d). Odśwież listę i spróbuj ponownie.</string>
     <plurals name="myrecords_remove_n">
         <item quantity="one">Usuń %d płytę</item>

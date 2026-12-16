@@ -3286,6 +3286,7 @@
     <string name="myrecords_added_want">%1$s ist in deiner Wantlist</string>
     <string name="myrecords_added_collection">%1$s ist in deiner Sammlung</string>
     <string name="myrecords_bought_done">%1$s in deine Sammlung verschoben</string>
+    <string name="myrecords_bought_pending">%1$s in deine Sammlung verschoben; ich entferne es von der Wantlist, sobald Discogs es zulässt</string>
     <string name="myrecords_write_failed">Discogs hat %1$s abgelehnt (Fehler %2$d). Aktualisiere die Liste und versuche es erneut.</string>
     <plurals name="myrecords_remove_n">
         <item quantity="one">%d Platte entfernen</item>
