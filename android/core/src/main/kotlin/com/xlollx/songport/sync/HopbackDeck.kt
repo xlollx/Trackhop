@@ -45,13 +45,22 @@ object HopbackDeck {
         if (w.topArtists.isNotEmpty()) add(Card.ROTATION)
         // The songs played most (listening); else the artists, played most or most present (a library), when there are more than the No. 1.
         if (w.topTracks.isNotEmpty()) add(Card.TOP_SONGS) else if (w.topArtists.size >= 2) add(Card.TOP_ARTISTS)
-        if (w.trackCount > 0 || w.plays > 0 || w.artistCount > 0) add(Card.COUNTER)
+        // The plays, or the different songs and artists when they are real counts, not a ranking's length ([countsReal]).
+        if (w.plays > 0 || (countsReal(w) && (w.trackCount > 0 || w.artistCount > 0))) add(Card.COUNTER)
         if (w.decades.isNotEmpty()) add(Card.GROOVES)
         // No musical age (fewer than Wrapped.MIN_DATED dated songs): the speed card tells the top decade instead.
         if (w.age != null || w.decades.isNotEmpty()) add(Card.SPEED)
         if (w.topArtists.isNotEmpty()) add(Card.SIDES)
         add(Card.LABEL)
     }
+
+    /**
+     * [w]'s [Wrapped.Saved.trackCount] and [Wrapped.Saved.artistCount] are the different songs and artists of the
+     * period, to be said as such: a library's always; listening only when the service counted them
+     * ([Wrapped.Saved.countsExact]), never the length of a ranking (Spotify's top 50). A Hopback made before the
+     * flag was kept: real where its plays were every play (Last.fm's API, which also gives the totals).
+     */
+    fun countsReal(w: Wrapped.Saved): Boolean = !w.listening || (w.countsExact ?: w.playsExact)
 
     /** The speed card tells the top decade, not the age: there is no age. */
     fun speedTellsDecade(w: Wrapped.Saved): Boolean = w.age == null
@@ -76,10 +85,74 @@ object HopbackDeck {
         return (w.plays.toDouble() / days).roundToInt().takeIf { it >= 1 }
     }
 
-    /** The No. 1 artist's song played most: the first of the top songs that is theirs; null when none is. */
+    /** The No. 1 artist's song played most: the first of the top songs that is theirs; null when none is. Asked of a [tidy] Hopback. */
     fun topSongOf(w: Wrapped.Saved, artist: Wrapped.Artist): Wrapped.Song? {
         val k = Matcher.normalizeArtist(artist.name)
         return w.topTracks.firstOrNull { Matcher.normalizeArtist(it.artist) == k }
+    }
+
+    // ------------------------------------------------------------------ video titles
+
+    /** A video's own tag after its title: "(Official Video)", "[Official Audio]", "(Lyric Video)", "(Visualizer)"… */
+    private val VIDEO_TAG = Regex(
+        "\\s*[(\\[]\\s*(?:official\\s+)?(?:hd\\s+|4k\\s+)?(?:music\\s+video|lyrics?\\s+video|video\\s+oficial|video|audio|visuali[sz]er|lyrics?)(?:\\s+(?:hd|4k))?\\s*[)\\]]\\s*$",
+        RegexOption.IGNORE_CASE,
+    )
+    private val DASH = Regex("\\s+[-–—]\\s+")
+    private val TOPIC = Regex("\\s+-\\s+topic$", RegexOption.IGNORE_CASE)
+    private val CHANNEL = Regex("^(.+?)\\s*(?:music|official|official channel)$", RegexOption.IGNORE_CASE)
+    private val QUOTES = listOf('"' to '"', '“' to '”', '„' to '“', '«' to '»', '\'' to '\'', '‘' to '’')
+
+    private fun squash(s: String) = Matcher.normalizeArtist(s).replace(" ", "")
+
+    /**
+     * An artist name as a video service shows it, made plain: "X - Topic" is X; "XVEVO", "X Music", "X Official"
+     * are X only when X is one of [known] (an artist met elsewhere in the same Hopback), so a real name ending in
+     * "Music" stays whole. The spelling is then [known]'s.
+     */
+    fun cleanArtist(artist: String, known: Collection<String> = emptyList()): String {
+        val a = artist.trim().replace(TOPIC, "").trim()
+        fun match(x: String): String? = squash(x).takeIf { it.isNotEmpty() }?.let { k -> known.firstOrNull { squash(it) == k } }
+        if (a.length > 4 && a.endsWith("vevo", ignoreCase = true)) match(a.dropLast(4))?.let { return it.trim() }
+        CHANNEL.matchEntire(a)?.let { m -> match(m.groupValues[1])?.let { return it.trim() } }
+        return a.ifEmpty { artist.trim() }
+    }
+
+    /**
+     * A song as a video service titles it, made plain: the video's tags dropped ("(Official Video)"), a leading
+     * "Artist - " that repeats the artist dropped, wrapping quotes taken off; the artist through [cleanArtist]
+     * ([known], with the name before " - " in the title, which tells whose channel it is). Nothing is left empty:
+     * a title that would be stays as it was.
+     */
+    fun cleanSong(title: String, artist: String, known: Collection<String> = emptyList()): Pair<String, String> {
+        fun untag(t: String): String {
+            var x = t.trim()
+            while (true) { val y = VIDEO_TAG.replace(x, "").trim(); if (y == x || y.isEmpty()) return x; x = y }
+        }
+        var t = untag(title)
+        val parts = t.split(DASH, limit = 2)
+        val prefix = parts.takeIf { it.size == 2 }?.get(0)?.trim()
+        val a = cleanArtist(artist, known + listOfNotNull(prefix))
+        if (prefix != null && squash(prefix).isNotEmpty() && (squash(prefix) == squash(a) || squash(prefix) == squash(artist))) t = untag(parts[1])
+        for ((open, close) in QUOTES) {
+            if (t.length > 2 && t.first() == open && t.last() == close && t.count { it == close } <= 2) { t = t.substring(1, t.length - 1).trim(); break }
+        }
+        return t.ifBlank { title.trim() } to a
+    }
+
+    /**
+     * [w] with its songs' titles and artists made plain ([cleanSong]), its artists' channel names too: the names the
+     * cards show and match on (a video service may call a song `Artist - "Song" (Official Video)` by "Artist Music").
+     */
+    fun tidy(w: Wrapped.Saved): Wrapped.Saved {
+        val known = w.topArtists.map { it.name.trim().replace(TOPIC, "") }
+        fun song(s: Wrapped.Song): Wrapped.Song =
+            cleanSong(s.title, s.artist, known).let { (t, a) -> if (t == s.title && a == s.artist) s else s.copy(title = t, artist = a) }
+        return w.copy(
+            topArtists = w.topArtists.map { a -> cleanArtist(a.name, known - a.name.trim()).let { if (it == a.name) a else a.copy(name = it) } },
+            topTracks = w.topTracks.map(::song), oldest = w.oldest?.let(::song), newest = w.newest?.let(::song),
+            discovery = w.discovery?.let { cleanArtist(it, known) }, discoveries = w.discoveries.map { cleanArtist(it, known) },
+        )
     }
 
     /** The share of the dated songs in decades past the ones kept ("Other decades together"), in whole percent; 0 when none. */
