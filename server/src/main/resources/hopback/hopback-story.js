@@ -13,7 +13,7 @@
 //   oldest {title, artist, year}, covers [urls].
 // options: strings (in place of EN's), lang, num (writes a number), sample (read the covers' colours: only
 // for pictures of the page's own address), onMode (told "story" or "all").
-import { cards, EN, say, labelLines, rpm, dominant, look, inkColour, INKS, trackLines } from './hopback-cards.js';
+import { cards, EN, say, labelLines, rpm, dominant, look, inkColour, INKS, trackLines, tidy } from './hopback-cards.js';
 import { WORDMARK, WM_BOX } from './hopback-wordmark.js';
 
 const ICONS = {
@@ -279,7 +279,9 @@ function canShareFiles() {
 // ---------------------------------------------------------------- the story
 
 /** Puts the story of [m] in [box] (its content is replaced). Returns { go(i), mode(name), index() }. */
-export function mount(box, m, options = {}) {
+export function mount(box, model, options = {}) {
+  // Video titles and channel names made plain once, for the cards, the label and both saved cuts alike.
+  const m = tidy(model);
   const S = { ...EN, ...(options.strings || {}), units: { ...EN.units, ...((options.strings || {}).units || {}) } };
   const num = options.num || ((n) => new Intl.NumberFormat(options.lang || 'en').format(n));
   const motion = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);

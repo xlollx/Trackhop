@@ -279,3 +279,14 @@ test("the label's look: light and crimson unless kept otherwise, the app's colou
   // Each keeps the cream print readable (4.5:1).
   for (const [, c] of INKS) assert.ok(contrast(int(c), 0xF6E3E7) >= 4.5, c);
 });
+
+test('tidy is idempotent, and a channel name reaches the label plain', () => {
+  const raw = { ...listening, topArtists: [{ name: 'Band A - Topic', count: 0 }, { name: 'Band AVEVO', count: 0 }, ...listening.topArtists.slice(1)], topSongs: [{ title: 'Band A - Hit (Official Video)', artist: 'Band A Music', plays: 2 }] };
+  const once = tidy(raw);
+  assert.deepEqual(tidy(once), once);
+  assert.equal(once.topArtists[0].name, 'Band A');
+  assert.equal(once.topArtists[1].name, 'Band A');
+  const names = trackLines(once.topArtists.map((a) => a.name), 110, (t, size) => t.length * size * 0.5).map((l) => l.text);
+  assert.equal(names[0], '1 Band A');
+  assert.deepEqual([once.topSongs[0].title, once.topSongs[0].artist], ['Hit', 'Band A']);
+});
