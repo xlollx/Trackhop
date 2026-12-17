@@ -176,7 +176,7 @@ class HopbackStoryWebTest {
         // The same bytes as the site's (docs/assets/tools/): one story, two places. Run from server/.
         val site = File("../docs/assets/tools")
         assumeTrue(site.isDirectory)
-        for (name in HopbackStory.ASSETS.keys - "hopback-server.js") {
+        for (name in HopbackStory.ASSETS.keys - setOf("hopback-server.js", "hopback-make.js")) {
             assertArrayEquals("$name differs from docs/assets/tools/$name: copy it over", File(site, name).readBytes(), HopbackStory.asset(name))
         }
     }

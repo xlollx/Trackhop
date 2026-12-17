@@ -28,15 +28,17 @@ internal class CliV2(private val c: CliCommands) {
             get() = if (!Features.v2) emptyList() else listOf(
                 Cli.Cmd("hopback", "Discover", listOf(
                     "hopback",
-                    "hopback new [--source lastfm] [--period month|half_year|year]",
+                    "hopback new [--source lastfm | --source spotify,ytmusic] [--period month|half_year|year]",
                     "hopback list",
                     "hopback show <hopback>",
                     "hopback card <file.png> [<hopback>]",
                 ), "your Hopback from what you really played: top artists and songs, musical age, as a card",
                     "Made from a listening service connected here: Last.fm, ListenBrainz, your Navidrome, Jellyfin, Emby, Plex or Lyrion server's\n" +
                         "play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music's recent plays; any other music service connected\n" +
-                        "makes its own from its playlists and liked songs (--source qobuz). --source picks one (as trackhop hopback\n" +
-                        "lists them; the best one without it), --period the span (the nearest one the service can tell). Each Hopback is kept:\n" +
+                        "makes one from its playlists and liked songs (--source qobuz), several together split by commas (--source\n" +
+                        "library:spotify,ytmusic: the same song on two counts once; library: before a service whose plays are a source too).\n" +
+                        "--source picks (as trackhop hopback lists them; the best one without it), --period the span (the nearest one the\n" +
+                        "service can tell); the page picks playlists one by one. Each Hopback is kept:\n" +
                         "list and show read them back (<hopback> is its id, or latest), card saves its card as a PNG image.",
                     listOf("new", "list", "show", "card")),
                 Cli.Cmd("poster", "Discover", listOf("poster <service> <playlist> [--layout classic|minimal|bold]"), "a playlist poster's songs (those you play most first), artists and colours",
@@ -149,7 +151,7 @@ internal class CliV2(private val c: CliCommands) {
             val made = api.get("hopback").jsonObject.list("hopback")
             if (c.asJson) print(JsonArray(made)) else {
                 if (made.isEmpty()) out.println("No Hopback made yet: trackhop hopback new")
-                made.forEach { w -> out.println("${w.s("id")}  ${w.s("eyebrow")}  ${w.list("services").firstOrNull()?.s("name") ?: "playlists"}${w.list("topArtists").firstOrNull()?.let { "  top: ${it.s("name")}" } ?: ""}") }
+                made.forEach { w -> out.println("${w.s("id")}  ${w.s("eyebrow")}  ${w.list("services").joinToString(" + ") { it.s("name").orEmpty() }.ifEmpty { "playlists" }}${w.list("topArtists").firstOrNull()?.let { "  top: ${it.s("name")}" } ?: ""}") }
             }
             0
         }
