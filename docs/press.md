@@ -9,8 +9,8 @@ Writing about Trackhop or showing it in a video? Everything you need is on this 
 Questions, a test setup or an interview: **[xlollx@trackhop.org](mailto:xlollx@trackhop.org)**.
 News and posts on Instagram, **[@trackhop.app](https://www.instagram.com/trackhop.app/)**, and Telegram, **[t.me/trackhop_app](https://t.me/trackhop_app)**.
 
-<p><a class="press-dl" href="/assets/press/Trackhop-press-kit.zip" download>Download the press kit (.zip, 2.4 MB)</a><br>
-<small>Logo, banners (wide and square), 10 phone and 5 desktop screenshots</small></p>
+<p><a class="press-dl" href="/assets/press/Trackhop-press-kit.zip" download>Download the press kit (.zip, 6.4 MB)</a><br>
+<small>Trackhop 2.4: icon and wordmark, banners (wide and square), 10 phone and 5 desktop screenshots, and a Hopback folder (wordmark, cards, record labels and a short clip)</small></p>
 
 ## In three lines
 
@@ -31,8 +31,22 @@ with no account, no subscription and no server in between: everything runs on yo
 - **Everywhere you are.** An Android app, Trackhop Desktop for Windows, macOS and Linux, and a Docker
   image with a web page for a NAS or home server.
 - **Extras around your playlists**: a review of the songs that were not found with one-tap
-  suggestions, backups, duplicate removal, a year in review of your library at any time (Hopback), playlist
-  compatibility between two people, and twelve languages.
+  suggestions, backups, duplicate removal, splitting a playlist by artist, album or in equal parts,
+  playlist compatibility between two people, and twelve languages.
+
+## New in 2.4: Hopback
+
+**Hopback** is Trackhop's Year Rewind, ready whenever you want it, not once a year. It turns what you
+play (or your playlists and liked songs) into a story of cards, one tap at a time: guess your No. 1,
+your top songs and artists, your decades, your musical age as a record speed. It ends on a record
+label printed with your year, light or dark and in the colour you pick, to share as a picture or a
+short video. It is in the app under Discover, in Desktop and Docker, and in the browser at
+[trackhop.org/hopback](https://trackhop.org/hopback), with nothing to install.
+
+Also in 2.4: Vinyl, records with printed labels, as the default look (Classic, Satin and Walnut stay
+in Settings); Split, one playlist per artist or album, the songs you pick, or equal parts; a two-step
+service chooser; and, in Desktop and Docker, statistics of your syncs over time and one-click updates
+for Docker.
 
 ## Facts
 
@@ -40,6 +54,7 @@ with no account, no subscription and no server in between: everything runs on yo
 |---|---|
 | Developer | xlollx, independent Italian developer |
 | First release | September 2026 |
+| Latest version | 2.4.0 (December 2026) |
 | Price | Free, no in-app purchases, no ads |
 | License | AGPL-3.0-only |
 | Platforms | Android 8.0+, Windows, macOS, Linux, Docker |
@@ -62,7 +77,8 @@ compatibility.
 
 <div class="press-row">
   <figure><img src="/store/icon512.png" alt="Trackhop app icon" width="160" height="160"><figcaption><a href="/store/icon512.png" download>Icon, PNG 512 px</a></figcaption></figure>
-  <figure><img src="/assets/mark.svg" alt="Trackhop mark" width="160" height="160" class="press-mark"><figcaption><a href="/assets/mark.svg" download>Mark, SVG</a></figcaption></figure>
+  <figure><img src="/assets/logo-icon.svg" alt="Trackhop icon, SVG" width="160" height="160"><figcaption><a href="/assets/logo-icon.svg" download>Icon, SVG</a></figcaption></figure>
+  <figure><img src="/assets/wordmark.svg" alt="Trackhop wordmark" width="240" height="59" style="background:#fff;padding:16px;box-sizing:content-box"><figcaption><a href="/assets/wordmark.svg" download>Wordmark, SVG</a> · <a href="/assets/wordmark-reversed.svg" download>for dark grounds</a></figcaption></figure>
 </div>
 
 Please keep the icon as it is: no recolouring, stretching or added effects.
@@ -95,6 +111,13 @@ Trackhop Desktop (1440 × 810):
   <a href="/store/desktop/1-syncs.jpg"><img src="/store/desktop/1-syncs.jpg" alt="Trackhop Desktop: syncs" loading="lazy"></a>
   <a href="/store/desktop/2-sync-detail.jpg"><img src="/store/desktop/2-sync-detail.jpg" alt="Trackhop Desktop: a sync in detail" loading="lazy"></a>
   <a href="/store/desktop/3-wrapped.jpg"><img src="/store/desktop/3-wrapped.jpg" alt="Trackhop Desktop: Hopback from what you really play" loading="lazy"></a>
+</div>
+
+Hopback, the label to share (the press kit has more cards, a square and a story label, and a short clip):
+
+<div class="press-row">
+  <figure><a href="/assets/press/hopback-label-square.jpg"><img src="/assets/press/hopback-label-square.jpg" alt="Hopback: a record label printed with the year and the top five artists" width="240" height="240" loading="lazy"></a><figcaption>Record label, square</figcaption></figure>
+  <figure><img src="/assets/hopback-wordmark.svg" alt="Hopback wordmark" width="240" height="64" style="background:#fff;padding:16px;box-sizing:content-box"><figcaption><a href="/assets/hopback-wordmark.svg" download>Hopback wordmark, SVG</a> · <a href="/assets/hopback-wordmark-reversed.svg" download>for dark grounds</a></figcaption></figure>
 </div>
 
 All screenshots are in the [press kit](/assets/press/Trackhop-press-kit.zip).
