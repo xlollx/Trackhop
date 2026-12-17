@@ -67,6 +67,21 @@ greyed-out:
 hopback:
   en: /guide/hopback
   it: /guide/hopback-quando-vuoi
+  es: /guide/hopback-resumen-musical
+  pt-BR: /guide/hopback-retrospectiva-musical
+  fr: /guide/hopback-bilan-musical
+  de: /guide/hopback-jahresrueckblick
+  pl: /guide/hopback-podsumowanie-roku
+  ru: /guide/hopback-itogi-goda
+  tr: /guide/hopback-yil-ozeti
+  ja: /guide/hopback-ja
+  ko: /guide/hopback-ko
+  zh: /guide/hopback-zh
+  id: /guide/hopback-rekap-musik
+  hi: /guide/hopback-saal-ka-sangeet
+  vi: /guide/hopback-tong-ket-nam
+  uk: /guide/hopback-pidsumky-roku
+  th: /guide/hopback-sarup-pi
 tool-hopback:
   en: /hopback
   it: /it/hopback

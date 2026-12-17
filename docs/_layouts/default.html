@@ -11,7 +11,14 @@
   <meta name="google-site-verification" content="BFi_JpLAvuRexLcPs0tC42Hhqyj6FJvkpE_ab8DbguI">
   <meta property="og:title" content="{{ t }}">
   <meta property="og:description" content="{{ page.description | default: site.description }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:site_name" content="Trackhop">
+  {%- if page.og_image %}
+  <meta property="og:image" content="{{ page.og_image | absolute_url }}">
+  <meta property="og:image:alt" content="{{ page.og_image_alt | default: t | escape }}">
+  {%- else %}
   <meta property="og:image" content="{{ '/assets/og-image.png' | absolute_url }}?v=2312">
+  {%- endif %}
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -31,7 +38,11 @@
    "author":{"@type":"Person","name":"xlollx","url":"https://github.com/xlollx"},
    "sameAs":["https://github.com/xlollx/Trackhop","https://f-droid.org/packages/com.xlollx.songport/","https://apps.microsoft.com/detail/9PFX74Q2XN9P","https://snapcraft.io/trackhop","https://hub.docker.com/r/xlollx/trackhop","https://www.instagram.com/trackhop.app/","https://t.me/trackhop_app"]}
   </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebSite","@id":"https://trackhop.org/#website","name":"Trackhop","url":"https://trackhop.org/"}
+  </script>
   {%- endif %}
+  {%- if page.hopback_ld %}{% include hopback-ld.html %}{% endif %}
   <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   {%- if page.css %}
   <link rel="stylesheet" href="{{ page.css | relative_url }}?v={{ site.time | date: '%s' }}">
@@ -213,12 +224,14 @@
       <div class="grp" data-lang="es">
       <h4>En español</h4>
       <a href="{{ '/guide/primeros-pasos' | relative_url }}">Primeros pasos</a>
+      <a href="{{ '/guide/hopback-resumen-musical' | relative_url }}">Hopback: tu año en música, cuando quieras</a>
       <a href="{{ '/guide/transferir-playlists' | relative_url }}">Transferir playlists</a>
       <a href="{{ '/guide/youtube-music-en-alexa' | relative_url }}">YouTube Music en los Echo (Alexa)</a>
       </div>
       <div class="grp" data-lang="pt">
       <h4>Em português</h4>
       <a href="{{ '/guide/primeiros-passos' | relative_url }}">Primeiros passos</a>
+      <a href="{{ '/guide/hopback-retrospectiva-musical' | relative_url }}">Hopback: sua retrospectiva musical, quando quiser</a>
       <a href="{{ '/guide/transferir-playlist' | relative_url }}">Transferir playlists</a>
       <a href="{{ '/guide/youtube-music-na-alexa' | relative_url }}">YouTube Music nos Echo (Alexa)</a>
       </div>
@@ -245,24 +258,28 @@
       <div class="grp" data-lang="fr">
       <h4>En français</h4>
       <a href="{{ '/guide/premiers-pas' | relative_url }}">Premiers pas</a>
+      <a href="{{ '/guide/hopback-bilan-musical' | relative_url }}">Hopback : ton année en musique, quand tu veux</a>
       <a href="{{ '/guide/transferer-playlists' | relative_url }}">Transférer des playlists</a>
       <a href="{{ '/guide/youtube-music-sur-alexa' | relative_url }}">YouTube Music sur les Echo (Alexa)</a>
       </div>
       <div class="grp" data-lang="de">
       <h4>Auf Deutsch</h4>
       <a href="{{ '/guide/erste-schritte' | relative_url }}">Erste Schritte</a>
+      <a href="{{ '/guide/hopback-jahresrueckblick' | relative_url }}">Hopback: dein Musikjahr, wann du willst</a>
       <a href="{{ '/guide/playlists-uebertragen' | relative_url }}">Playlists übertragen</a>
       <a href="{{ '/guide/youtube-music-auf-alexa' | relative_url }}">YouTube Music auf Echo-Geräten (Alexa)</a>
       </div>
       <div class="grp" data-lang="pl">
       <h4>Po polsku</h4>
       <a href="{{ '/guide/pierwsze-kroki' | relative_url }}">Pierwsze kroki</a>
+      <a href="{{ '/guide/hopback-podsumowanie-roku' | relative_url }}">Hopback: twój rok w muzyce, kiedy chcesz</a>
       <a href="{{ '/guide/przenoszenie-playlist' | relative_url }}">Przenoszenie playlist</a>
       <a href="{{ '/guide/youtube-music-na-alexa-pl' | relative_url }}">YouTube Music na urządzeniach Echo (Alexa)</a>
       </div>
       <div class="grp" data-lang="ru">
       <h4>По-русски</h4>
       <a href="{{ '/guide/nachalo-raboty' | relative_url }}">Начало работы</a>
+      <a href="{{ '/guide/hopback-itogi-goda' | relative_url }}">Hopback: ваш год в музыке, когда захотите</a>
       <a href="{{ '/guide/perenos-pleylistov' | relative_url }}">Перенос плейлистов</a>
       <a href="{{ '/guide/youtube-music-na-alexa-ru' | relative_url }}">YouTube Music на устройствах Echo (Alexa)</a>
       <a href="{{ '/guide/help-add-a-service-ru' | relative_url }}">Помогите добавить сервис</a>
@@ -270,24 +287,28 @@
       <div class="grp" data-lang="tr">
       <h4>Türkçe</h4>
       <a href="{{ '/guide/baslarken' | relative_url }}">Başlarken</a>
+      <a href="{{ '/guide/hopback-yil-ozeti' | relative_url }}">Hopback: müzik yılının özeti, istediğin zaman</a>
       <a href="{{ '/guide/calma-listesi-aktarma' | relative_url }}">Çalma listesi aktarma</a>
       <a href="{{ '/guide/youtube-music-alexa-tr' | relative_url }}">Echo cihazlarında YouTube Music (Alexa)</a>
       </div>
       <div class="grp" data-lang="ja">
       <h4>日本語</h4>
       <a href="{{ '/guide/getting-started-ja' | relative_url }}">はじめに</a>
+      <a href="{{ '/guide/hopback-ja' | relative_url }}">Hopback：音楽の1年をいつでも振り返る</a>
       <a href="{{ '/guide/playlist-transfer-ja' | relative_url }}">プレイリストの移行</a>
       <a href="{{ '/guide/youtube-music-alexa-ja' | relative_url }}">EchoでYouTube Music（Alexa）</a>
       </div>
       <div class="grp" data-lang="ko">
       <h4>한국어</h4>
       <a href="{{ '/guide/getting-started-ko' | relative_url }}">시작하기</a>
+      <a href="{{ '/guide/hopback-ko' | relative_url }}">Hopback: 나의 음악 1년, 언제든지</a>
       <a href="{{ '/guide/playlist-transfer-ko' | relative_url }}">플레이리스트 옮기기</a>
       <a href="{{ '/guide/youtube-music-alexa-ko' | relative_url }}">Echo에서 YouTube Music (Alexa)</a>
       </div>
       <div class="grp" data-lang="zh">
       <h4>中文</h4>
       <a href="{{ '/guide/getting-started-zh' | relative_url }}">入门指南</a>
+      <a href="{{ '/guide/hopback-zh' | relative_url }}">Hopback：随时回顾你的音乐年度</a>
       <a href="{{ '/guide/netease-qq-music-zh' | relative_url }}">网易云音乐和 QQ 音乐歌单</a>
       <a href="{{ '/guide/playlist-transfer-zh' | relative_url }}">迁移歌单</a>
       <a href="{{ '/guide/youtube-music-alexa-zh' | relative_url }}">在 Echo 设备上使用 YouTube Music（Alexa）</a>
@@ -296,6 +317,7 @@
       <div class="grp" data-lang="id">
       <h4>Bahasa Indonesia</h4>
       <a href="{{ '/guide/memulai' | relative_url }}">Mulai menggunakan Trackhop: instalasi dan sinkronisasi pertama</a>
+      <a href="{{ '/guide/hopback-rekap-musik' | relative_url }}">Hopback: rekap musik tahunan Anda, kapan saja</a>
       <a href="{{ '/guide/alternatif-soundiiz' | relative_url }}">Alternatif Soundiiz gratis dan sumber terbuka</a>
       <a href="{{ '/guide/pindah-spotify-ke-youtube-music' | relative_url }}">Sinkronkan playlist Spotify ke YouTube Music</a>
       <a href="{{ '/guide/sinkron-playlist-gratis' | relative_url }}">Sinkronisasi playlist gratis antara Spotify, YouTube Music, Apple Music, dan lainnya</a>
@@ -308,6 +330,7 @@
       <div class="grp" data-lang="hi">
       <h4>हिन्दी</h4>
       <a href="{{ '/guide/jiosaavn-hindi' | relative_url }}">JioSaavn प्लेलिस्ट</a>
+      <a href="{{ '/guide/hopback-saal-ka-sangeet' | relative_url }}">Hopback: आपके साल का संगीत, कभी भी</a>
       <a href="{{ '/guide/gaana-hindi' | relative_url }}">Gaana प्लेलिस्ट</a>
       <a href="{{ '/guide/shuruaat-karen' | relative_url }}">Trackhop के साथ शुरुआत करें: इंस्टॉल और पहला सिंक</a>
       <a href="{{ '/guide/soundiiz-vikalp' | relative_url }}">Soundiiz का मुफ़्त, ओपन-सोर्स विकल्प</a>
@@ -322,6 +345,7 @@
       <div class="grp" data-lang="vi">
       <h4>Tiếng Việt</h4>
       <a href="{{ '/guide/bat-dau' | relative_url }}">Bắt đầu với Trackhop: cài đặt và đồng bộ lần đầu</a>
+      <a href="{{ '/guide/hopback-tong-ket-nam' | relative_url }}">Hopback: năm âm nhạc của bạn, bất cứ lúc nào</a>
       <a href="{{ '/guide/thay-the-soundiiz' | relative_url }}">Giải pháp thay thế Soundiiz miễn phí, mã nguồn mở</a>
       <a href="{{ '/guide/chuyen-spotify-sang-youtube-music' | relative_url }}">Đồng bộ danh sách phát Spotify sang YouTube Music</a>
       <a href="{{ '/guide/dong-bo-playlist-mien-phi' | relative_url }}">Đồng bộ playlist miễn phí giữa Spotify, YouTube Music, Apple Music và nhiều dịch vụ khác</a>
@@ -334,6 +358,7 @@
       <div class="grp" data-lang="uk">
       <h4>Українська</h4>
       <a href="{{ '/guide/pochatok-roboty' | relative_url }}">Початок роботи з Trackhop: встановлення й перша синхронізація</a>
+      <a href="{{ '/guide/hopback-pidsumky-roku' | relative_url }}">Hopback: ваш рік у музиці, коли завгодно</a>
       <a href="{{ '/guide/alternatyva-soundiiz' | relative_url }}">Безплатна альтернатива Soundiiz з відкритим кодом</a>
       <a href="{{ '/guide/perenesennya-spotify-v-youtube-music' | relative_url }}">Синхронізація плейлистів Spotify із YouTube Music</a>
       <a href="{{ '/guide/bezkoshtovna-synkhronizatsiya-pleylystiv' | relative_url }}">Безплатна синхронізація плейлистів між Spotify, YouTube Music, Apple Music та іншими сервісами</a>
@@ -346,6 +371,7 @@
       <div class="grp" data-lang="th">
       <h4>ไทย</h4>
       <a href="{{ '/guide/roem-ton' | relative_url }}">เริ่มต้นใช้งาน Trackhop: ติดตั้งและซิงก์ครั้งแรก</a>
+      <a href="{{ '/guide/hopback-sarup-pi' | relative_url }}">Hopback: สรุปเพลงประจำปีของคุณ ได้ทุกเมื่อ</a>
       <a href="{{ '/guide/thang-lueak-soundiiz' | relative_url }}">ทางเลือกแทน Soundiiz แบบฟรีและโอเพนซอร์ส</a>
       <a href="{{ '/guide/yai-spotify-pai-youtube-music' | relative_url }}">ซิงก์เพลย์ลิสต์ Spotify ไปยัง YouTube Music</a>
       <a href="{{ '/guide/sing-playlist-fri' | relative_url }}">ซิงก์เพลย์ลิสต์ฟรีระหว่าง Spotify, YouTube Music, Apple Music และบริการอื่น ๆ</a>

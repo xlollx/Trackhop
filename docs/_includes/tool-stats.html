@@ -115,6 +115,8 @@
     </ul>
     <h2>{{ d.stays_h }}</h2>
     <p>{{ d.stays }}</p>
+    {%- assign hbs = site.data.hopback[lang] %}{% if hbs %}
+    <p>{{ hbs.stats }}</p>{% endif %}
   </div>
 </div>
 <script type="application/json" id="tool-strings">{{ s.js | jsonify }}</script>

@@ -65,7 +65,7 @@ Trackhop est aussi utile avec un seul service. Lorsqu’un seul est connecté, l
 - **Sauvegarde toutes tes playlists**, selon un planning (page Sauvegarde).
 - **Tes titres likés en playlist à partager**, sur le même service, tenue à jour.
 - **Le classement de ton pays dans ta bibliothèque** : le Top 100 Apple Music de ton pays (ou le classement mondial de Deezer) sous forme de playlist sur ton service, avec la dernière version chaque jour.
-- **Nettoyer les doublons** (Outils) et **Hopback** (Découvrir).
+- **Nettoyer les doublons** (Outils) et [**Hopback**](hopback-bilan-musical) (Découvrir).
 
 Une synchronisation entre deux playlists d’un même compte copie directement les titres de la source, sans recherche. Une petite carte *Idées* reste sur l’onglet Syncs tant que tu n’as qu’un service et quelques synchronisations ; ferme-la avec ×.
 

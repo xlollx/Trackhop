@@ -2,7 +2,10 @@
 title: Hopback, il riepilogo del tuo anno quando vuoi, da Spotify, Apple Music, YouTube Music o altri
 description: 'Il riepilogo del tuo anno quando vuoi, non solo a dicembre: una storia a schede con il tuo n. 1, i brani più ascoltati, i decenni e la tua età musicale, e un''etichetta da condividere come immagine o video. Da Spotify, Apple Music, YouTube Music, TIDAL o Deezer. Gratis.'
 lang: it
+full_title: "Hopback nell'app: il tuo anno in musica · Trackhop"
 i18n: hopback
+og_image: /assets/og/hopback.png
+og_image_alt: "Hopback di Trackhop: il tuo anno in musica, quando vuoi"
 ---
 
 # Hopback: il riepilogo del tuo anno, quando vuoi

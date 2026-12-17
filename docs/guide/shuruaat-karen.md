@@ -105,7 +105,7 @@ Trackhop सिर्फ़ एक सेवा के साथ भी का�
 - **Liked songs as a playlist you can share**, उसी सेवा पर, और यह लगातार अपडेट रहती है।
 - **Your country's chart in your library**: आपके देश के लिए Apple Music का Top 100 (या Deezer का
   विश्वव्यापी चार्ट), आपकी सेवा पर एक प्लेलिस्ट के रूप में, जिसमें हर दिन नवीनतम वर्ज़न होता है।
-- **Clean up duplicates** (Tools) और **Hopback** (Discover)।
+- **Clean up duplicates** (Tools) और [**Hopback**](hopback-saal-ka-sangeet) (Discover)।
 
 एक ही अकाउंट की दो प्लेलिस्ट के बीच सिंक करने पर स्रोत के ट्रैक सीधे जोड़ दिए जाते हैं, बिना किसी खोज के।
 जब तक आपके पास सिर्फ़ एक सेवा और कुछ ही सिंक हैं, Syncs टैब पर एक छोटा *Ideas* कार्ड बना रहता है;

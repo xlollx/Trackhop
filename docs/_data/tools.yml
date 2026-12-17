@@ -8,8 +8,8 @@ en:
   noscript: This tool runs in your browser and needs JavaScript. Nothing is sent anywhere either way.
   get: Get Trackhop
   hopback:
-    h1: Hopback, any time
-    lead: "Your year in music, from your own data export: who you played most, when you listen, and the days that stood out."
+    h1: "Hopback: your year in music, any time"
+    lead: "Your year in music: who you played most, when you listen, and the days that stood out. Best in the Trackhop app; a lighter version works here, from your data export."
     tabs: Where your export comes from
     years: Year
     priv: "Read on this page only: nothing is uploaded"
@@ -42,6 +42,15 @@ en:
     story_note: "Tap, swipe or use the arrow keys. Every card is made on this page and saved by you, as a picture: nothing is uploaded."
     invite_mini: "Hopback is part of Trackhop: your playlists, the same on every service."
     invite_mini_link: See the app
+    app_kicker: Recommended
+    app_h: The full Hopback is in the Trackhop app
+    app_p: "The app makes your Hopback straight from the services you use, Spotify, Apple Music, YouTube Music, TIDAL, Deezer or your own music server, from what you play or from your playlists. No export to request, no days to wait, and a new one whenever you like. It is on Android, and on Windows, macOS, Linux and Docker."
+    app_or: "Or, right here in your browser, from your data export:"
+    app_android: Android
+    app_full: "Full version · GitHub"
+    app_full_note: Every service, the APK to install by hand
+    app_play: Google Play
+    app_play_note: Installs and updates from the store
     invite_h: Want Hopback for all your services, and your playlists everywhere?
     invite_p: "Trackhop makes a Hopback from the playlists you keep on the services you use, Spotify, Apple Music, YouTube Music, TIDAL, your own music server, whenever you like. And it keeps those playlists the same everywhere, by themselves."
     invite_play: Get it on Google Play
@@ -396,8 +405,8 @@ it:
   noscript: Questo strumento gira nel tuo browser e ha bisogno di JavaScript. In ogni caso non viene inviato niente.
   get: Scarica Trackhop
   hopback:
-    h1: Hopback, quando vuoi
-    lead: "Il tuo anno in musica, dall'esportazione dei tuoi dati: chi hai ascoltato di più, quando ascolti e i giorni che hanno lasciato il segno."
+    h1: "Hopback: il tuo anno in musica, quando vuoi"
+    lead: "Il tuo anno in musica: chi hai ascoltato di più, quando ascolti e i giorni che hanno lasciato il segno. Al meglio nell'app Trackhop; qui ne trovi una versione più leggera, dall'esportazione dei tuoi dati."
     tabs: Da dove viene l'esportazione
     years: Anno
     priv: "Letto solo in questa pagina: non viene caricato niente"
@@ -430,6 +439,15 @@ it:
     story_note: "Tocca, scorri o usa le frecce. Ogni scheda è fatta in questa pagina e la salvi tu, come immagine: non viene caricato niente."
     invite_mini: "Hopback fa parte di Trackhop: le tue playlist, uguali su ogni servizio."
     invite_mini_link: Scopri l'app
+    app_kicker: Consigliato
+    app_h: L'Hopback completo è nell'app Trackhop
+    app_p: "L'app crea il tuo Hopback direttamente dai servizi che usi, Spotify, Apple Music, YouTube Music, TIDAL, Deezer o il tuo server musicale, da quello che ascolti o dalle tue playlist. Nessuna esportazione da chiedere, nessun giorno di attesa, e uno nuovo quando vuoi. È su Android, e su Windows, macOS, Linux e Docker."
+    app_or: "Oppure, qui nel browser, dalla tua esportazione dei dati:"
+    app_android: Android
+    app_full: "Versione completa · GitHub"
+    app_full_note: Tutti i servizi, l'APK da installare a mano
+    app_play: Google Play
+    app_play_note: Si installa e si aggiorna dallo store
     invite_h: Vuoi Hopback per tutti i tuoi servizi, e le tue playlist ovunque?
     invite_p: "Trackhop crea un Hopback dalle playlist che tieni sui servizi che usi, Spotify, Apple Music, YouTube Music, TIDAL, il tuo server musicale, quando vuoi. E tiene quelle playlist uguali ovunque, da sole."
     invite_play: Scarica da Google Play

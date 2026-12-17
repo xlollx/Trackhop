@@ -130,6 +130,43 @@ main.tool-wide { max-width: 1072px; }
 }
 
 /* After the results: what the app adds. Line icons, no numbers. */
+/* The app first: the full Hopback is in the app, this page is the lighter one. A box that folds away. */
+.wr-app { border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); margin-bottom: 22px; }
+.wr-app-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 18px 22px; cursor: pointer; list-style: none; border-radius: var(--radius); }
+.wr-app-head::-webkit-details-marker { display: none; }
+.wr-app-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wr-app-ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+.wr-app-ic svg { width: 24px; height: 24px; }
+.wr-app-titles { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wr-app-kicker { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.wr-app-h { font-size: clamp(18px, 2.6vw, 22px); line-height: 1.25; text-wrap: balance; }
+.wr-app-chev { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: var(--ink-2); transition: transform .2s; }
+.wr-app-chev svg { width: 20px; height: 20px; }
+.wr-app[open] .wr-app-chev { transform: rotate(180deg); }
+.wr-app-body { display: flex; flex-direction: column; gap: 10px; padding: 0 22px 20px 86px; min-width: 0; }
+.wr .wr-app p { margin: 0; max-width: 64ch; }
+.wr-app-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; align-items: flex-start; }
+.wr-app-acts .tool-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; }
+.wr-app-acts .tool-btn svg { width: 18px; height: 18px; vertical-align: 0; }
+.wr-get { position: relative; }
+.wr-get > summary { list-style: none; cursor: pointer; }
+.wr-get > summary::-webkit-details-marker { display: none; }
+.wr-get .wr-get-chev { width: 16px; height: 16px; margin-left: 2px; transition: transform .2s; }
+.wr-get[open] .wr-get-chev { transform: rotate(180deg); }
+.wr-get-menu { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; min-width: 280px; display: flex; flex-direction: column; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.prose .wr-get-menu a { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; color: inherit; text-decoration: none; }
+.wr-get-menu a:hover, .wr-get-menu a:focus-visible { background: var(--surface-2); }
+.wr-get-menu a span { font-size: 13px; color: var(--ink-2); }
+.wr .wr-or { margin: 0 0 12px; font-weight: 600; color: var(--ink-2); }
+@media (max-width: 560px) {
+  .wr-app-head { padding: 14px 16px; gap: 12px; }
+  .wr-app-ic { width: 40px; height: 40px; border-radius: 12px; }
+  .wr-app-ic svg { width: 20px; height: 20px; }
+  .wr-app-body { padding: 0 16px 16px; }
+  .wr-get, .wr-app-acts > .tool-btn { flex: 1 1 100%; }
+  .wr-get > summary { width: 100%; }
+  .wr-get-menu { position: static; margin-top: 6px; min-width: 0; box-shadow: none; }
+}
 .wr-invite { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); margin-top: 24px; }
 .wr-invite-ic { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
 .wr-invite-ic svg { width: 28px; height: 28px; }

@@ -36,7 +36,7 @@ with no account, no subscription and no server in between: everything runs on yo
 
 ## New in 2.4: Hopback
 
-**Hopback** is Trackhop's Year Rewind, ready whenever you want it, not once a year. It turns what you
+**[Hopback](/hopback)** is Trackhop's Year Rewind, ready whenever you want it, not once a year. It turns what you
 play (or your playlists and liked songs) into a story of cards, one tap at a time: guess your No. 1,
 your top songs and artists, your decades, your musical age as a record speed. It ends on a record
 label printed with your year, light or dark and in the colour you pick, to share as a picture or a
