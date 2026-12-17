@@ -65,7 +65,9 @@ html,body{width:1280px;height:720px;overflow:hidden;background:var(--cream);font
  <div class="sc" id="s4"><div class="D" id="d4" style="left:640px;top:150px"><img src="desk-review.jpg"></div>
   <div class="P" id="p4" style="left:1010px;top:125px;width:224px;height:490px"><img src="phone-review.jpg"></div>
   <div class="cap" style="left:640px;top:100px">DESKTOP + DOCKER</div><div class="cap" style="left:1010px;top:80px">APP</div></div>
- <div class="sc" id="s5"><div class="D" id="d5" style="left:640px;top:150px"><img src="desk-services.jpg"></div>
+ <div class="sc" id="s5"><div class="P" id="p6" style="left:690px;top:70px;width:270px;height:600px"><img src="phone-hopback.jpg"></div>
+  <div class="abs" id="hb" style="left:1000px;top:250px;width:260px"><div style="font-size:22px;font-weight:700;letter-spacing:.14em;color:#6b5a44">NEW IN 2.4</div><div style="font-size:44px;font-weight:800;line-height:1.1;color:var(--crim);letter-spacing:-.02em;margin-top:10px">Hopback,<br>your year<br>on a record</div></div></div>
+ <div class="sc" id="s6"><div class="D" id="d5" style="left:640px;top:150px"><img src="desk-services.jpg"></div>
   <div class="P" id="p5" style="left:1010px;top:125px;width:224px;height:490px"><img src="phone-syncs.jpg"></div>
   <div class="abs" id="url" style="left:640px;top:540px;font-size:44px;font-weight:800;color:var(--crim)">trackhop.org</div>
   <div class="cap" style="left:640px;top:100px">DESKTOP + DOCKER</div><div class="cap" style="left:1010px;top:80px">APP</div></div>
@@ -78,14 +80,16 @@ const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const ez=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
 const lerp=(a,b,t)=>a+(b-a)*t;
 const seg=(t,a,b)=>ez((t-a)/(b-a));
-const SC=[[0,5],[5,11],[11,16],[16,24],[24,30],[30,36]];
-const LAB=[null,['A1','Set up a sync once.'],['A2','Pick a service.'],['A3','Finds the exact version.'],['A4','Nothing goes missing quietly.'],['A5','Free. No ads.']];
+const TOTAL=41;
+const SC=[[0,5],[5,11],[11,16],[16,24],[24,30],[30,35],[35,41]];
+const LAB=[null,['A1','Set up a sync once.'],['A2','Pick a service.'],['A3','Finds the exact version.'],['A4','Nothing goes missing quietly.'],['A5','Your year, on a record.'],['A6','Free. No ads.']];
 const TL=[
  ['Playlists kept identical on every service'],
  ['Pick a source, pick where it goes','Then it keeps itself up to date'],
  ['Sign in with your own account','Your tokens stay on your device'],
  ['Title, artist, length, version, ISRC','Doubtful ones wait for your review'],
  ['Review the doubtful ones','Export the songs not found'],
+ ['Hopback: your year, card by card','It ends on a record label to share'],
  ['Phone, Desktop and Docker','No Trackhop account needed']];
 /* service nodes: intro (row, right) and services scene (grid) */
 function nodes(host,pos){host.innerHTML=SERVICES.map((s,i)=>`<div class="node" id="${host.id}${i}" style="left:${pos[i][0]}px;top:${pos[i][1]}px;background:${s.c};border:3px solid rgba(255,255,255,.55)"><svg viewBox="0 0 24 24"><path fill="#fff" d="${s.p}"/></svg></div>`).join('')}
@@ -114,29 +118,30 @@ const R={
    const b=seg(t,5.2,5.8);$('ca').style.boxShadow=`0 0 ${50*b}px rgba(233,194,122,${.9*b}),0 18px 40px rgba(40,25,10,.18)`;
    $('cb').style.opacity*=1-.4*seg(t,4.4,5);},
  s4(t){rise($('d4'),t,.2,60,0);rise($('p4'),t,.5,60,0);$('s4').style.transform=`scale(${1+.04*seg(t,1,5)})`;$('s4').style.transformOrigin='940px 360px'},
- s5(t){rise($('d5'),t,.2,60,0);rise($('p5'),t,.5,60,0);rise($('url'),t,1.4)}
+ s5(t){rise($('p6'),t,.2,0,40);rise($('hb'),t,.9)},
+ s6(t){rise($('d5'),t,.2,60,0);rise($('p5'),t,.5,60,0);rise($('url'),t,1.4)}
 };
 const ARM={px:600,py:56,L:350};
 function headAngle(rr){let best=0,bd=1e9;for(let a=Math.PI*.4;a<Math.PI*.6;a+=.0005){const hx=ARM.px+ARM.L*Math.cos(a),hy=ARM.py+ARM.L*Math.sin(a);const d=Math.abs(Math.hypot(hx-CX,hy-CY)-rr);if(d<bd){bd=d;best=a}}return best}
 const dist=a=>Math.hypot(ARM.px+ARM.L*Math.cos(a)-CX,ARM.py+ARM.L*Math.sin(a)-CY);
 const A_OUT=headAngle(238);let A_IN=A_OUT;while(dist(A_IN)>214)A_IN+=.0005; // same branch: the head only crawls inwards
 const A_REST=A_OUT+(dist(A_OUT+.3)>dist(A_OUT-.3)?.3:-.3);
-// ONE global timeline: f = seconds since the first frame (0..36), f=36 equals f=0 so the loop is seamless
+// ONE global timeline: f = seconds since the first frame (0..TOTAL), f=TOTAL equals f=0 so the loop is seamless
 function arm(T){
-  const f=(((T-.45)%36)+36)%36;let a,lift=0;
+  const f=(((T-.45)%TOTAL)+TOTAL)%TOTAL;let a,lift=0;
   if(f<1){const p=ez(f);a=lerp(A_REST,A_OUT,p);lift=Math.sin(Math.PI*cl(f))*.5+(1-p)*.5}
-  else if(f<35){a=lerp(A_OUT,A_IN,(f-1)/34)}
-  else{const p=ez(f-35);a=lerp(A_IN,A_REST,p);lift=Math.sin(Math.PI*p)*.5+p*.5}
+  else if(f<TOTAL-1){a=lerp(A_OUT,A_IN,(f-1)/(TOTAL-2))}
+  else{const p=ez(f-(TOTAL-1));a=lerp(A_IN,A_REST,p);lift=Math.sin(Math.PI*p)*.5+p*.5}
   $('arm').setAttribute('transform',`translate(${ARM.px} ${ARM.py}) rotate(${a*180/Math.PI-180}) scale(${1+.06*lift})`);
 }
 function bnd(T){ // overlay radius
-  let r=0;[5,11,16,24,30,36,0].forEach(b=>{let x=T;if(b===0&&T>18)x=T-36;
+  let r=0;[...SC.map(s=>s[1]),0].forEach(b=>{let x=T;if(b===0&&T>TOTAL/2)x=T-TOTAL;
     const D=.45;if(x>=b-D&&x<=b)r=Math.max(r,1100*ez((x-(b-D))/D));else if(x>b&&x<=b+D)r=Math.max(r,1100*(1-ez((x-b)/D)))});
   return r;
 }
 let cur=-1;
 window.setT=function(T){
-  T=((T%36)+36)%36;
+  T=((T%TOTAL)+TOTAL)%TOTAL;
   let i=SC.findIndex(([a,b])=>T>=a&&T<b);
   SC.forEach((_,k)=>{$('s'+k).style.visibility=k===i?'visible':'hidden';$('s'+k).style.opacity=k===i?1:0});
   setLabel(i);

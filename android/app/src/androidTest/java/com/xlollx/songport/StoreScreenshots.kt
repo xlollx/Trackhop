@@ -127,6 +127,7 @@ class StoreScreenshots {
         }
         val only = InstrumentationRegistry.getArguments().getString("locales")?.split(',')?.map { it.trim() }?.toSet()
         demo22()
+        hopbackDemo()
         for ((tag, folder) in locales) {
             if (only != null && tag !in only) continue
             setLanguage(tag)
@@ -415,8 +416,40 @@ class StoreScreenshots {
             }
             snap()
         }
-        // 8 Discover (the stores show the first eight).
-        open(main().putExtra(MainActivity.EXTRA_TAB, MainActivity.TAB_DISCOVER)) { waitText(s(R.string.discover_wrapped_title)); snap() }
+        // 8 Hopback (2.4, the stores show the first eight): its story played to the last card, the record
+        // label to share, printed dark. On the way, Discover with Hopback on top, kept apart for the gallery
+        // (shots/en-US/extra/, which the workflow uploads but does not commit).
+        open(main().putExtra(MainActivity.EXTRA_TAB, MainActivity.TAB_DISCOVER)) {
+            step("shot $n") {
+                carouselPictures()
+                // Hopback's name is its wordmark (an icon), so its button is looked for.
+                waitText(s(R.string.discover_wrapped_button))
+                if (folder == "en-US" && !play) {
+                    demoBar(); compose.waitForIdle(); Thread.sleep(1500)
+                    instr.uiAutomation.takeScreenshot()?.let { bmp ->
+                        val extra = File(dir, "extra").apply { mkdirs() }
+                        File(extra, "discover.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    }
+                }
+                click(s(R.string.discover_wrapped_button))
+                waitText(s(R.string.hopback_card_play), 20_000)
+                Thread.sleep(800)
+                // It opens a dialog: a real tap.
+                realTap(s(R.string.hopback_card_play))
+                compose.waitUntil(15_000) { bounds(s(R.string.hopback_card_share)) != null }
+                // Card after card with real taps on the card's right half (the story moves on a tap, not a
+                // semantics click), until the label's own Video action shows under it.
+                val width = app.resources.displayMetrics.widthPixels
+                val cards = com.xlollx.songport.sync.HopbackDeck.cards(storeHopback!!).size
+                for (k in 0 until cards + 3) {
+                    if (bounds(s(R.string.hopback_card_video)) != null) break
+                    shell("input tap ${(width * 0.72f).toInt()} ${(height * 0.42f).toInt()}")
+                    Thread.sleep(1200); compose.waitForIdle()
+                }
+                android.util.Log.i("StoreScreenshots", "hopback label shown=${bounds(s(R.string.hopback_card_video)) != null}")
+            }
+            snap(2500)
+        }
         // 9 Accounts: radio stations and Shazam as accounts, next to the services.
         open(main().putExtra(MainActivity.EXTRA_TAB, MainActivity.TAB_ACCOUNTS)) {
             step("shot $n") {
@@ -504,6 +537,29 @@ class StoreScreenshots {
                 com.xlollx.songport.sync.RadioConnectors.addShazam(s2)
             }
         }
+        store.flush()
+    }
+
+    /** The Hopback the store pictures play (2.4): the carousel's, with this build's YouTube. */
+    private var storeHopback: Wrapped.Saved? = null
+
+    /** A Hopback made an hour ago, its covers in place, its label printed dark (Vinyl dark, as the other pictures). */
+    private fun hopbackDemo() = step("hopback") {
+        val palettes = listOf(
+            intArrayOf(0xFF1B1B3A.toInt(), 0xFFE63946.toInt()), intArrayOf(0xFF0F2027.toInt(), 0xFF2C5364.toInt()),
+            intArrayOf(0xFF3A1C71.toInt(), 0xFFFFAF7B.toInt()), intArrayOf(0xFF000000.toInt(), 0xFF8E9EAB.toInt()),
+            intArrayOf(0xFF42275A.toInt(), 0xFF734B6D.toInt()), intArrayOf(0xFF141E30.toInt(), 0xFFF7971E.toInt()),
+            intArrayOf(0xFF232526.toInt(), 0xFFB31217.toInt()), intArrayOf(0xFF1D2B64.toInt(), 0xFFF8CDDA.toInt()),
+            intArrayOf(0xFF0B486B.toInt(), 0xFFF56217.toInt()),
+        )
+        for (i in 0 until 9) carouselImages[img("wrapped", i)] = cover(palettes[i], i)
+        val w = carouselWrapped(System.currentTimeMillis()).let { c ->
+            c.copy(id = "store", services = listOf(Wrapped.Service("spotify", "Spotify", 0xFF1DB954), Wrapped.Service(yt, "YouTube Music", 0xFFFF0000)))
+        }
+        storeHopback = w
+        val store = Store.get(app)
+        store.update { d -> d.copy(wrapped = listOf(w)) }
+        store.updateSettings { it.copy(hopbackLabelDark = true, hopbackLabelInk = "crimson") }
         store.flush()
     }
 
