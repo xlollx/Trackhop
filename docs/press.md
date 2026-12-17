@@ -9,8 +9,8 @@ Writing about Trackhop or showing it in a video? Everything you need is on this 
 Questions, a test setup or an interview: **[xlollx@trackhop.org](mailto:xlollx@trackhop.org)**.
 News and posts on Instagram, **[@trackhop.app](https://www.instagram.com/trackhop.app/)**, and Telegram, **[t.me/trackhop_app](https://t.me/trackhop_app)**.
 
-<p><a class="press-dl" href="/assets/press/Trackhop-press-kit.zip" download>Download the press kit (.zip, 6.4 MB)</a><br>
-<small>Trackhop 2.4: icon and wordmark, banners (wide and square), 10 phone and 5 desktop screenshots, and a Hopback folder (wordmark, cards, record labels and a short clip)</small></p>
+<p><a class="press-dl" href="/assets/press/Trackhop-press-kit.zip" download>Download the press kit (.zip, 5.5 MB)</a><br>
+<small>Trackhop 2.4: icon and wordmark, banners (wide and square), 10 phone and 5 desktop screenshots, and a Hopback folder (wordmark, record labels and a short clip)</small></p>
 
 ## In three lines
 
@@ -113,7 +113,7 @@ Trackhop Desktop (1440 × 810):
   <a href="/store/desktop/3-wrapped.jpg"><img src="/store/desktop/3-wrapped.jpg" alt="Trackhop Desktop: Hopback from what you really play" loading="lazy"></a>
 </div>
 
-Hopback, the label to share (the press kit has more cards, a square and a story label, and a short clip):
+Hopback, the label to share (the press kit also has the story-size label and a short clip):
 
 <div class="press-row">
   <figure><a href="/assets/press/hopback-label-square.jpg"><img src="/assets/press/hopback-label-square.jpg" alt="Hopback: a record label printed with the year and the top five artists" width="240" height="240" loading="lazy"></a><figcaption>Record label, square</figcaption></figure>
