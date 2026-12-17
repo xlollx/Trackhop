@@ -179,6 +179,10 @@ data class Settings(
     val hopbackLabelDark: Boolean = false,
     /** The colour of Hopback's label, by its key (the app's HopbackLabel.INKS); "" = the press's crimson. */
     val hopbackLabelInk: String = "",
+    /** Hopback's last picture shows the top songs as a cassette, not the record of the top artists (when it has 3 songs or more). */
+    val hopbackLabelSongs: Boolean = false,
+    /** The cassette's style, by its key (the app's HopbackCassette.Style); "" = the clear cassette. */
+    val hopbackLabelTape: String = "",
     /** The "Did you know?" pill on Syncs (widgets, shortcuts, automation) was closed or opened: not shown again. */
     val tipsPillDismissed: Boolean = false,
     /**

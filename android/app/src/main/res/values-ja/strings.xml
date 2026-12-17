@@ -4581,6 +4581,14 @@
     <string name="hopback_card_label_dark">暗い背景</string>
     <string name="hopback_card_label_light">明るい背景</string>
     <string name="hopback_card_label_colour">レーベルの色 %1$d/%2$d</string>
+    <string name="hopback_card_pick_label">画像に表示する内容</string>
+    <string name="hopback_card_pick_artists">アーティスト</string>
+    <string name="hopback_card_pick_songs">曲</string>
+    <string name="hopback_card_tape_styles">カセットのスタイル</string>
+    <string name="hopback_card_tape_cassette">カセット</string>
+    <string name="hopback_card_tape_case">ケース</string>
+    <string name="hopback_card_tape_player">プレーヤー</string>
+    <string name="hopback_card_tape_type">タイプI</string>
     <string name="hopback_new_sheet_title">新しい Hopback を作るもと</string>
     <string name="hopback_new_from_library">プレイリストとお気に入りの曲</string>
     <plurals name="hopback_card_n_plays">

@@ -4580,6 +4580,14 @@
     <string name="hopback_card_label_dark">어두운 배경</string>
     <string name="hopback_card_label_light">밝은 배경</string>
     <string name="hopback_card_label_colour">라벨 색 %1$d/%2$d</string>
+    <string name="hopback_card_pick_label">이미지에 표시할 내용</string>
+    <string name="hopback_card_pick_artists">아티스트</string>
+    <string name="hopback_card_pick_songs">곡</string>
+    <string name="hopback_card_tape_styles">카세트 스타일</string>
+    <string name="hopback_card_tape_cassette">카세트</string>
+    <string name="hopback_card_tape_case">케이스</string>
+    <string name="hopback_card_tape_player">플레이어</string>
+    <string name="hopback_card_tape_type">타입 I</string>
     <string name="hopback_new_sheet_title">새 Hopback 만들 곳</string>
     <string name="hopback_new_from_library">플레이리스트와 좋아요한 곡</string>
     <plurals name="hopback_card_n_plays">

@@ -4717,6 +4717,14 @@
     <string name="hopback_card_label_dark">Koyu arka plan</string>
     <string name="hopback_card_label_light">Açık arka plan</string>
     <string name="hopback_card_label_colour">Etiket rengi %1$d / %2$d</string>
+    <string name="hopback_card_pick_label">Görselde ne gösterilsin</string>
+    <string name="hopback_card_pick_artists">Sanatçılar</string>
+    <string name="hopback_card_pick_songs">Şarkılar</string>
+    <string name="hopback_card_tape_styles">Kaset stili</string>
+    <string name="hopback_card_tape_cassette">Kaset</string>
+    <string name="hopback_card_tape_case">Kutu</string>
+    <string name="hopback_card_tape_player">Çalar</string>
+    <string name="hopback_card_tape_type">Tip I</string>
     <string name="hopback_new_sheet_title">Yeni Hopback\'i şuradan yap</string>
     <string name="hopback_new_from_library">Çalma listeleri ve beğenilenler</string>
     <plurals name="hopback_card_n_plays">

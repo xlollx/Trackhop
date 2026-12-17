@@ -4728,6 +4728,14 @@
     <string name="hopback_card_label_dark">Fond sombre</string>
     <string name="hopback_card_label_light">Fond clair</string>
     <string name="hopback_card_label_colour">Couleur de l\'étiquette %1$d sur %2$d</string>
+    <string name="hopback_card_pick_label">Ce que montre l\'image</string>
+    <string name="hopback_card_pick_artists">Artistes</string>
+    <string name="hopback_card_pick_songs">Titres</string>
+    <string name="hopback_card_tape_styles">Style de cassette</string>
+    <string name="hopback_card_tape_cassette">Cassette</string>
+    <string name="hopback_card_tape_case">Boîtier</string>
+    <string name="hopback_card_tape_player">Baladeur</string>
+    <string name="hopback_card_tape_type">Type I</string>
     <string name="hopback_new_sheet_title">Créer un nouveau Hopback depuis</string>
     <string name="hopback_new_from_library">Playlists et titres aimés</string>
     <plurals name="hopback_card_n_plays">

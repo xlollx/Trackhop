@@ -4728,6 +4728,14 @@
     <string name="hopback_card_label_dark">Fundo escuro</string>
     <string name="hopback_card_label_light">Fundo claro</string>
     <string name="hopback_card_label_colour">Cor do selo %1$d de %2$d</string>
+    <string name="hopback_card_pick_label">O que a imagem mostra</string>
+    <string name="hopback_card_pick_artists">Artistas</string>
+    <string name="hopback_card_pick_songs">Músicas</string>
+    <string name="hopback_card_tape_styles">Estilo da fita</string>
+    <string name="hopback_card_tape_cassette">Fita</string>
+    <string name="hopback_card_tape_case">Estojo</string>
+    <string name="hopback_card_tape_player">Toca-fitas</string>
+    <string name="hopback_card_tape_type">Tipo I</string>
     <string name="hopback_new_sheet_title">Criar um novo Hopback com</string>
     <string name="hopback_new_from_library">Playlists e curtidas</string>
     <plurals name="hopback_card_n_plays">

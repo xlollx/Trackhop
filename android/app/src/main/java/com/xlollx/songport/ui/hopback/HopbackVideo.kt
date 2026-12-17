@@ -38,8 +38,22 @@ internal object HopbackVideo {
         return null
     }
 
-    /** Writes the video of [k] in [look] to [out], telling [progress] (0..1) after each frame. Throws [Failed]. */
+    /**
+     * Writes the video of [k] in [look] to [out], telling [progress] (0..1) after each frame. Throws [Failed]. The record:
+     * its ground once, its label turned on each frame; the cassette ([HopbackLabel.Look.tape]): drawn whole on each
+     * frame, its reels turned ([Tape.reels]).
+     */
     suspend fun make(ctx: Context, k: HopbackLabel.Content, look: HopbackLabel.Look, out: File, progress: (Float) -> Unit) {
+        val tape = look.tape(k)
+        if (tape != null) make(out, progress, still = null) { c, f -> HopbackCassette.drawStory(ctx, c, k, tape, look, Tape.reels(f)) }
+        else make(out, progress, still = { c -> HopbackLabel.drawStory(ctx, c, k, 0f, look, withLabel = false) }) { c, f -> HopbackLabel.drawStoryLabel(ctx, c, k, VideoPlan.angle(f), look) }
+    }
+
+    /**
+     * Writes a video of the 9:16 sheet to [out]: each frame [still] (drawn once, on the sheet's units) and [moving]
+     * for that frame drawn over it (without [still], [moving] draws the whole frame).
+     */
+    private suspend fun make(out: File, progress: (Float) -> Unit, still: ((Canvas) -> Unit)?, moving: (Canvas, Int) -> Unit) {
         val (info, size) = encoder() ?: throw Failed("no H.264 encoder")
         val (w, h) = size
         val format = MediaFormat.createVideoFormat(AVC, w, h).apply {
@@ -52,10 +66,9 @@ internal object HopbackVideo {
             setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
             setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO)
         }
-        // The cut without its label, once; then each frame: that, and the label turned.
+        // What does not move, once; then each frame: that, and what moves.
         val scale = w / HopbackLabel.STORY_W
-        val ground = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        Canvas(ground).apply { scale(scale, scale); HopbackLabel.drawStory(ctx, this, k, 0f, look, withLabel = false) }
+        val ground = still?.let { draw -> Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { Canvas(it).apply { scale(scale, scale); draw(this) } } }
         val frame = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(frame)
         val px = IntArray(w * h)
@@ -109,9 +122,9 @@ internal object HopbackVideo {
             } catch (e: Exception) { throw Failed("encoder setup", e) }
             for (f in 0 until VideoPlan.FRAMES) {
                 currentCoroutineContext().ensureActive()
-                canvas.drawBitmap(ground, 0f, 0f, null)
+                if (ground != null) canvas.drawBitmap(ground, 0f, 0f, null)
                 canvas.save(); canvas.scale(scale, scale)
-                HopbackLabel.drawStoryLabel(ctx, canvas, k, VideoPlan.angle(f), look)
+                moving(canvas, f)
                 canvas.restore()
                 frame.getPixels(px, 0, w, 0, 0, w, h)
                 Yuv.convert(px, w, h, y, u, v)
@@ -142,7 +155,7 @@ internal object HopbackVideo {
             runCatching { codec.stop() }
             runCatching { codec.release() }
             runCatching { muxer?.release() }
-            ground.recycle(); frame.recycle()
+            ground?.recycle(); frame.recycle()
         }
     }
 }

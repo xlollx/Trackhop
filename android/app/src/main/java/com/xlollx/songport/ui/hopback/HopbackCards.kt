@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -1039,8 +1040,9 @@ private fun SongRow(key: String, song: Wrapped.Song, why: String, t: CardTones, 
 
 /**
  * The label card on screen: the share picture's own drawing ([HopbackLabel]) in the user's [look], its record turning
- * slowly; under it, in the space a story app keeps for its own bars, the look's controls: light or dark, and the
- * label's colour. They are not on the picture shared.
+ * slowly, or the top songs' cassette ([HopbackCassette]), its reels turning; under it, in the space a story app keeps
+ * for its own bars, the controls: the record (Artists) or the cassette (Songs, with three top songs or more) and the
+ * cassette's style, then light or dark and the label's colour. They are not on the picture shared.
  */
 @Composable
 internal fun LabelCard(s: StoryScope, clock: CardClock, label: HopbackLabel.Content, look: HopbackLabel.Look, onLook: (HopbackLabel.Look) -> Unit) {
@@ -1048,17 +1050,24 @@ internal fun LabelCard(s: StoryScope, clock: CardClock, label: HopbackLabel.Cont
     val title = stringResource(R.string.hopback_card_label_title)
     val ink = if (look.dark) Vinyl.ink else Vinyl.paperInk
     val muted = if (look.dark) Vinyl.muted else Vinyl.paperMuted
+    val tape = look.tape(label)
     Box(Modifier.fillMaxSize().background(if (look.dark) Vinyl.night else Vinyl.paper)) {
-        Canvas(Modifier.fillMaxSize().semantics { contentDescription = title + ". " + label.describe(ctx) }) {
+        Canvas(Modifier.fillMaxSize().semantics { contentDescription = title + ". " + if (tape != null) label.describeTape() else label.describe(ctx) }) {
             drawContext.canvas.nativeCanvas.let { c: android.graphics.Canvas ->
                 val k = size.width / HopbackLabel.STORY_W
                 c.save(); c.scale(k, k)
-                HopbackLabel.drawStory(ctx, c, label, clock.turn(60f / 6f), look)
+                if (tape != null) HopbackCassette.drawStory(ctx, c, label, tape, look, if (clock.motion) Tape.reelsAt(clock.now) else 0f to 0f)
+                else HopbackLabel.drawStory(ctx, c, label, clock.turn(60f / 6f), look)
                 c.restore()
             }
         }
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (label.songs.size >= com.xlollx.songport.sync.HopbackDeck.TAPE_MIN) {
+            TapePicker(look, ink, onLook)
+            Spacer(Modifier.height(4.dp))
+        }
         Row(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 20.dp, end = 24.dp, bottom = 18.dp),
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 24.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Light or dark: one outlined button that says what it turns the label to.
@@ -1084,6 +1093,86 @@ internal fun LabelCard(s: StoryScope, clock: CardClock, label: HopbackLabel.Cont
             }
             Spacer(Modifier.weight(1f))
             Text("${s.number(Card.LABEL)} / ${s.count}", style = disp(12.sp, FontWeight.Medium), color = muted, modifier = Modifier.clearAndSetSemantics { })
+        }
+        }
+    }
+}
+
+/**
+ * The record (Artists) or the cassette (Songs): two halves of one outlined pill, each with its line icon; with Songs,
+ * the cassette's three styles under it. Kept with the look ([HopbackLabel.Look.songs], [HopbackLabel.Look.tape]).
+ */
+@Composable
+private fun TapePicker(look: HopbackLabel.Look, ink: Color, onLook: (HopbackLabel.Look) -> Unit) {
+    val pill = RoundedCornerShape(15.dp)
+    val group = stringResource(R.string.hopback_card_pick_label)
+    Row(
+        Modifier.height(30.dp).clip(pill).border(1.dp, ink.copy(alpha = 0.35f), pill)
+            .semantics { contentDescription = group }.selectableGroup(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        listOf(false, true).forEachIndexed { i, songs ->
+            val on = look.songs == songs
+            if (i > 0) Box(Modifier.width(1.dp).fillMaxHeight().background(ink.copy(alpha = 0.35f)))
+            Row(
+                Modifier.fillMaxHeight().background(if (on) Vinyl.gold.copy(alpha = 0.22f) else Color.Transparent)
+                    .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton) { onLook(look.copy(songs = songs)) }
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PickIcon(songs, ink)
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    stringResource(if (songs) R.string.hopback_card_pick_songs else R.string.hopback_card_pick_artists),
+                    style = disp(13.sp, if (on) FontWeight.SemiBold else FontWeight.Medium), color = ink, maxLines = 1,
+                )
+            }
+        }
+    }
+    if (look.songs) {
+        Spacer(Modifier.height(4.dp))
+        val styles = stringResource(R.string.hopback_card_tape_styles)
+        Row(Modifier.height(24.dp).semantics { contentDescription = styles }.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Tape.Style.entries.forEach { st ->
+                val on = Tape.Style.of(look.tape) == st
+                val name = stringResource(
+                    when (st) {
+                        Tape.Style.CASSETTE -> R.string.hopback_card_tape_cassette
+                        Tape.Style.CASE -> R.string.hopback_card_tape_case
+                        Tape.Style.PLAYER -> R.string.hopback_card_tape_player
+                    },
+                )
+                Box(
+                    Modifier.fillMaxHeight().clip(RoundedCornerShape(12.dp))
+                        .border(1.dp, if (on) ink else Color.Transparent, RoundedCornerShape(12.dp))
+                        .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton) { onLook(look.copy(songs = true, tape = st.key)) }
+                        .padding(horizontal = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(name, style = disp(12.sp, if (on) FontWeight.SemiBold else FontWeight.Medium), color = if (on) ink else ink.copy(alpha = 0.8f), maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+/** The picker's line icons, 16 wide: a record (Artists), a cassette (Songs). */
+@Composable
+private fun PickIcon(tape: Boolean, ink: Color) {
+    Canvas(Modifier.size(16.dp)) {
+        val u = size.width / 24f
+        val line = Stroke(1.8f * u, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+        if (!tape) {
+            drawCircle(ink, 9f * u, Offset(12f * u, 12f * u), style = line)
+            drawCircle(ink, 3f * u, Offset(12f * u, 12f * u), style = line)
+            drawArc(ink, -90f, 60f, false, Offset(6.2f * u, 6.2f * u), Size(11.6f * u, 11.6f * u), style = line)
+        } else {
+            drawRoundRect(ink, Offset(2.5f * u, 5f * u), Size(19f * u, 14f * u), androidx.compose.ui.geometry.CornerRadius(2f * u), style = line)
+            drawCircle(ink, 2f * u, Offset(8.5f * u, 11f * u), style = line)
+            drawCircle(ink, 2f * u, Offset(15.5f * u, 11f * u), style = line)
+            drawLine(ink, Offset(10.5f * u, 11f * u), Offset(13.5f * u, 11f * u), 1.8f * u)
+            val p = androidx.compose.ui.graphics.Path().apply { moveTo(7f * u, 19f * u); lineTo(8.5f * u, 16f * u); lineTo(15.5f * u, 16f * u); lineTo(17f * u, 19f * u) }
+            drawPath(p, ink, style = line)
         }
     }
 }

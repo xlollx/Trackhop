@@ -258,4 +258,12 @@ class HopbackDeckTest {
         assertEquals("Drown", HopbackDeck.topSongOf(t, t.topArtists.first())?.title)
         assertEquals(Wrapped.Song("Sing", "My Chemical Romance"), t.topTracks.first())
     }
+
+    @Test fun theCassetteNeedsThreeTopSongsAndHoldsFive() {
+        fun with(n: Int) = Wrapped.Saved(id = "t", madeAt = 1, year = 2026, trackCount = n, topTracks = (1..n).map { Wrapped.Song("S$it", "A$it") })
+        assertEquals(3, HopbackDeck.TAPE_MIN)
+        assertEquals(listOf(false, false, false, true, true, true), listOf(0, 1, 2, 3, 5, 9).map { HopbackDeck.offersTape(with(it)) })
+        assertEquals(listOf("S1", "S2", "S3", "S4", "S5"), HopbackDeck.tapeSongs(with(9)).map { it.title })
+        assertEquals(3, HopbackDeck.tapeSongs(with(3)).size)
+    }
 }

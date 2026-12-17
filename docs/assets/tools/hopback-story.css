@@ -3,6 +3,8 @@
    360 × 640 and scaled (--k); every animation needs .hb.hb-go on the story (set only when motion is welcome), so a
    card saved as an image, or seen with reduced motion, is its last frame. */
 @font-face { font-family: 'Hopback Outfit'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(hopback-outfit.woff2) format('woff2'); }
+/* The cassette's hand (Caveat SemiBold, hopback-caveat-OFL.txt): one weight, for any weight asked, so none is made up. */
+@font-face { font-family: 'Hopback Caveat'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(hopback-caveat.woff2) format('woff2'); }
 
 .hb {
   --hb-ink: #F5F2EC; --hb-muted: rgba(245,242,236,.78); --hb-crimson: #a3263f; --hb-cream: #f6e3e7; --hb-gold: #E9C27A;
@@ -289,6 +291,18 @@
 .hb.hb button.hb-ink { width: 28px; height: 28px; padding: 0; border-radius: 50%; cursor: pointer; color: inherit; border: 2px solid transparent; background: var(--ink); background-clip: content-box; box-shadow: none; }
 .hb.hb button.hb-ink[aria-checked="true"] { border-color: currentColor; padding: 2px; }
 .hb.hb button.hb-theme:focus-visible, .hb.hb button.hb-ink:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+/* Above it, with three top songs or more: the record (Artists) or a cassette (Songs), and the cassette's style. */
+.hb .hb-pickrow { display: flex; flex-direction: column; align-items: center; gap: 8px; flex-basis: 100%; margin: 0 0 6px; }
+.hb .hb-what { display: inline-flex; border: 1px solid currentColor; border-radius: 999px; overflow: hidden; }
+.hb.hb button.hb-whatb { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 18px; margin: 0; border: 0; border-radius: 0; cursor: pointer; background: transparent; color: inherit; font: 500 14px/1 var(--hb-body); box-shadow: none; }
+.hb.hb button.hb-whatb + button.hb-whatb { border-left: 1px solid currentColor; }
+.hb.hb button.hb-whatb svg { width: 18px; height: 18px; flex: none; }
+.hb.hb button.hb-whatb[aria-checked="true"] { background: rgba(233,194,122,.24); font-weight: 600; }
+.hb .hb-tapes { display: inline-flex; gap: 6px; }
+.hb .hb-tapes[hidden] { display: none; }
+.hb.hb button.hb-tapeb { min-height: 32px; padding: 0 12px; margin: 0; border: 1px solid transparent; border-radius: 999px; cursor: pointer; background: transparent; color: inherit; font: 500 13px/1 var(--hb-body); box-shadow: none; opacity: .8; }
+.hb.hb button.hb-tapeb[aria-checked="true"] { border-color: currentColor; opacity: 1; font-weight: 600; }
+.hb.hb button.hb-whatb:focus-visible, .hb.hb button.hb-tapeb:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 /* The list without scripts (the server's page): the same figures, plainly. */
 .hb .hb-static ol { padding-left: 1.4em; }

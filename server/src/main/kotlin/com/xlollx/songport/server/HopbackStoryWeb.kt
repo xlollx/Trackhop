@@ -37,6 +37,9 @@ internal object HopbackStory {
         "hopback-server.js" to "text/javascript; charset=utf-8",
         "hopback-outfit.woff2" to "font/woff2",
         "hopback-outfit-OFL.txt" to "text/plain; charset=utf-8",
+        // The cassette's hand-written card (Caveat).
+        "hopback-caveat.woff2" to "font/woff2",
+        "hopback-caveat-OFL.txt" to "text/plain; charset=utf-8",
     )
 
     fun asset(name: String): ByteArray? =

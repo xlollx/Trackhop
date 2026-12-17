@@ -47,9 +47,15 @@ internal object HopbackLabel {
         Ink("forest", 0xFF2F6A3F.toInt()), Ink("plum", 0xFF6A3486.toInt()), Ink("amber", 0xFF9A4A12.toInt()),
     )
 
-    /** How the label is printed: on a dark ground or a light one, in [ink]'s colour. */
-    data class Look(val dark: Boolean = false, val ink: String = INKS.first().key) {
+    /**
+     * How the label is printed: on a dark ground or a light one, in [ink]'s colour. With [songs], the top songs as a
+     * cassette in [tape]'s style ([Tape.Style]) in place of the record, when the Hopback has enough of them ([tape]).
+     */
+    data class Look(val dark: Boolean = false, val ink: String = INKS.first().key, val songs: Boolean = false, val tape: String = Tape.Style.CASSETTE.key) {
         val color: Int get() = (INKS.firstOrNull { it.key == ink } ?: INKS.first()).color
+
+        /** The cassette's style shown for [k], or null: the record (not chosen, or too few songs). */
+        fun tape(k: Content): Tape.Style? = if (songs && k.songs.size >= HopbackDeck.TAPE_MIN) Tape.Style.of(tape) else null
     }
 
     /** What the label prints, in the phone's language. */
@@ -64,8 +70,23 @@ internal object HopbackLabel {
         val rpm: String,
         val name: String,
         val site: String,
+        /** The cassette's songs (title, artist), up to five. */
+        val songs: List<Pair<String, String>> = emptyList(),
+        /** "Side A", the cassette's heading written by hand. */
+        val sideA: String = "Side A",
+        /** "Most played songs", under the cassette's title. */
+        val songsTitle: String = "",
+        /** "TYPE I", after C60 on the clear cassette. */
+        val tapeType: String = "TYPE I",
     ) {
         fun describe(ctx: Context): String = listOf(heading, artists.joinToString(", "), stats, detail).filter { it.isNotBlank() }.joinToString(". ")
+
+        /** The cassette as words: the heading, then "1 Title – Artist" for each song, the figures. */
+        fun describeTape(): String = listOf(
+            heading,
+            songs.mapIndexed { i, (t, a) -> "${i + 1} $t" + if (a.isNotBlank()) " – $a" else "" }.joinToString(", "),
+            stats, detail,
+        ).filter { it.isNotBlank() }.joinToString(". ")
     }
 
     fun content(ctx: Context, w: Wrapped.Saved, locale: Locale = ctx.resources.configuration.locales[0]): Content {
@@ -92,6 +113,10 @@ internal object HopbackLabel {
             rpm = ctx.getString(R.string.hopback_card_speed_rpm).uppercase(locale),
             name = ctx.getString(R.string.hopback_name).uppercase(locale),
             site = HOPBACK_SITE,
+            songs = HopbackDeck.tapeSongs(w).map { it.title to it.artist },
+            sideA = ctx.getString(R.string.hopback_card_sides_a),
+            songsTitle = ctx.getString(R.string.hopback_card_top_songs_title),
+            tapeType = ctx.getString(R.string.hopback_card_tape_type).uppercase(locale),
         )
     }
 
@@ -99,17 +124,17 @@ internal object HopbackLabel {
 
     private val faces = HashMap<Int, Typeface>()
 
-    private fun face(ctx: Context, font: Int): Typeface = synchronized(faces) {
+    internal fun face(ctx: Context, font: Int): Typeface = synchronized(faces) {
         faces.getOrPut(font) { runCatching { ResourcesCompat.getFont(ctx, font) }.getOrNull() ?: Typeface.DEFAULT_BOLD }
     }
 
-    private fun paint(ctx: Context, color: Int, size: Float, font: Int = R.font.outfit_semibold, spacing: Float = 0f, align: Paint.Align = Paint.Align.LEFT) =
+    internal fun paint(ctx: Context, color: Int, size: Float, font: Int = R.font.outfit_semibold, spacing: Float = 0f, align: Paint.Align = Paint.Align.LEFT) =
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; textSize = size; typeface = face(ctx, font); letterSpacing = spacing; textAlign = align }
 
-    private fun bodyPaint(color: Int, size: Float, align: Paint.Align = Paint.Align.CENTER) =
+    internal fun bodyPaint(color: Int, size: Float, align: Paint.Align = Paint.Align.CENTER) =
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; textSize = size; typeface = Typeface.DEFAULT; textAlign = align }
 
-    private fun cut(text: String, p: TextPaint, width: Float): String = TextUtils.ellipsize(text, p, width, TextUtils.TruncateAt.END).toString()
+    internal fun cut(text: String, p: TextPaint, width: Float): String = TextUtils.ellipsize(text, p, width, TextUtils.TruncateAt.END).toString()
 
     private val crimson = Vinyl.crimson.toArgb()
     private val cream = Vinyl.cream.toArgb()
@@ -117,7 +142,7 @@ internal object HopbackLabel {
     // ------------------------------------------------------------------ pieces
 
     /** The "hopback" wordmark, [h] tall, its left edge at [x], its top at [top]. */
-    private fun wordmark(c: Canvas, x: Float, top: Float, h: Float, color: Int, onDark: Boolean) {
+    internal fun wordmark(c: Canvas, x: Float, top: Float, h: Float, color: Int, onDark: Boolean) {
         val paths = if (onDark) HopPaths.onDark else HopPaths.onLight
         val k = h / HopbackLetters.HEIGHT
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
@@ -158,7 +183,7 @@ internal object HopbackLabel {
      * The app's icon, [side] units wide, at ([x], [y]). Drawn from [iconBitmap], not from the drawable itself: a
      * drawable draws at its bounds' size in units, then the sheet's scale blows it up (a blurry icon).
      */
-    private fun appIcon(ctx: Context, c: Canvas, x: Float, y: Float, side: Float) {
+    internal fun appIcon(ctx: Context, c: Canvas, x: Float, y: Float, side: Float) {
         val b = iconBitmap(ctx) ?: return
         c.drawBitmap(b, null, RectF(x, y, x + side, y + side), Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
     }
@@ -269,7 +294,7 @@ internal object HopbackLabel {
     // ------------------------------------------------------------------ the two cuts
 
     /** The ground of a cut: the paper (light) or the night (dark), with its soft light from above. */
-    private fun ground(c: Canvas, w: Float, h: Float, dark: Boolean, glowX: Float, glowY: Float, glowR: Float) {
+    internal fun ground(c: Canvas, w: Float, h: Float, dark: Boolean, glowX: Float, glowY: Float, glowR: Float) {
         if (dark) {
             c.drawRect(0f, 0f, w, h, Paint().apply { shader = LinearGradient(0f, 0f, 0f, h, 0xFF151517.toInt(), 0xFF09090A.toInt(), Shader.TileMode.CLAMP) })
             c.drawRect(0f, 0f, w, h, Paint().apply {
@@ -293,13 +318,25 @@ internal object HopbackLabel {
      * [withLabel], the cut with its record bare: the ground the video's frames draw [drawStoryLabel] on.
      */
     fun drawStory(ctx: Context, c: Canvas, k: Content, rotation: Float = 0f, look: Look = Look(), withLabel: Boolean = true) {
+        storyHead(ctx, c, k, look)
+        disc(c, STORY_CX, STORY_CY, STORY_R, white = !look.dark)
+        if (withLabel) drawStoryLabel(ctx, c, k, rotation, look)
+        storyFoot(ctx, c, k, look)
+    }
+
+    /** The 9:16 cut's ground, wordmark and heading (the label's and the cassette's). */
+    internal fun storyHead(ctx: Context, c: Canvas, k: Content, look: Look) {
         val ink = (if (look.dark) Vinyl.ink else Vinyl.paperInk).toArgb()
         val muted = (if (look.dark) Vinyl.muted else Vinyl.paperMuted).toArgb()
         ground(c, STORY_W, STORY_H, look.dark, STORY_W / 2, 0f, STORY_W * 1.1f)
         wordmark(c, 24f, 103f - 13f, 26f, ink, onDark = look.dark)
         c.drawText(k.heading, STORY_W - 24f, 108f, paint(ctx, muted, 15f, align = Paint.Align.RIGHT))
-        disc(c, STORY_CX, STORY_CY, STORY_R, white = !look.dark)
-        if (withLabel) drawStoryLabel(ctx, c, k, rotation, look)
+    }
+
+    /** The 9:16 cut's foot: the figures, the age and decade, the icon and trackhop.org (the label's and the cassette's). */
+    internal fun storyFoot(ctx: Context, c: Canvas, k: Content, look: Look) {
+        val ink = (if (look.dark) Vinyl.ink else Vinyl.paperInk).toArgb()
+        val muted = (if (look.dark) Vinyl.muted else Vinyl.paperMuted).toArgb()
         var y = 460f
         if (k.stats.isNotEmpty()) { c.drawText(cut(k.stats, paint(ctx, ink, 15.5f), STORY_W - 40f), STORY_W / 2, y, paint(ctx, ink, 15.5f, align = Paint.Align.CENTER)); y += 22f }
         if (k.detail.isNotEmpty()) { c.drawText(cut(k.detail, bodyPaint(muted, 13.5f), STORY_W - 40f), STORY_W / 2, y, bodyPaint(muted, 13.5f)); y += 14f }
@@ -317,10 +354,7 @@ internal object HopbackLabel {
     /** The 1:1 label on a sheet of [SQUARE] units: the record on the left, the tracklist beside it. */
     fun drawSquare(ctx: Context, c: Canvas, k: Content, rotation: Float = 0f, look: Look = Look()) {
         val ink = (if (look.dark) Vinyl.ink else Vinyl.paperInk).toArgb()
-        val muted = (if (look.dark) Vinyl.muted else Vinyl.paperMuted).toArgb()
-        ground(c, SQUARE, SQUARE, look.dark, SQUARE * 0.2f, SQUARE * 0.3f, SQUARE * 0.85f)
-        wordmark(c, 22f, 20f, 20f, ink, onDark = look.dark)
-        c.drawText(k.heading, SQUARE - 22f, 35f, paint(ctx, muted, 13f, align = Paint.Align.RIGHT))
+        squareHead(ctx, c, k, look)
         val cx = 16f + 98f
         val cy = 70f + 98f
         disc(c, cx, cy, 98f, white = !look.dark)
@@ -338,6 +372,22 @@ internal object HopbackLabel {
             c.drawText(cut(a, name, left + width - nx), nx, top + 17f, name)
             if (i < min(5, k.artists.size) - 1) c.drawLine(left, top + 25.5f, left + width, top + 25.5f, rule)
         }
+        squareFoot(ctx, c, k, look)
+    }
+
+    /** The 1:1 cut's ground, wordmark and heading (the label's and the cassette's). */
+    internal fun squareHead(ctx: Context, c: Canvas, k: Content, look: Look) {
+        val ink = (if (look.dark) Vinyl.ink else Vinyl.paperInk).toArgb()
+        val muted = (if (look.dark) Vinyl.muted else Vinyl.paperMuted).toArgb()
+        ground(c, SQUARE, SQUARE, look.dark, SQUARE * 0.2f, SQUARE * 0.3f, SQUARE * 0.85f)
+        wordmark(c, 22f, 20f, 20f, ink, onDark = look.dark)
+        c.drawText(k.heading, SQUARE - 22f, 35f, paint(ctx, muted, 13f, align = Paint.Align.RIGHT))
+    }
+
+    /** The 1:1 cut's foot: the figures, the age and decade, the icon (the label's and the cassette's). */
+    internal fun squareFoot(ctx: Context, c: Canvas, k: Content, look: Look) {
+        val ink = (if (look.dark) Vinyl.ink else Vinyl.paperInk).toArgb()
+        val muted = (if (look.dark) Vinyl.muted else Vinyl.paperMuted).toArgb()
         val bottom = SQUARE - 20f
         appIcon(ctx, c, SQUARE - 22f - 30f, bottom - 30f, 30f)
         val textW = SQUARE - 44f - 40f
@@ -345,15 +395,19 @@ internal object HopbackLabel {
         if (k.detail.isNotEmpty()) c.drawText(cut(k.detail, bodyPaint(muted, 12f, Paint.Align.LEFT), textW), 22f, bottom - 2f, bodyPaint(muted, 12f, Paint.Align.LEFT))
     }
 
-    /** The 9:16 picture, 1080 × 1920. */
+    /** The 9:16 picture, 1080 × 1920: the record, or the cassette the [look] chose ([Look.tape]). */
     fun story(ctx: Context, k: Content, look: Look = Look()): Bitmap =
         Bitmap.createBitmap((STORY_W * PX).toInt(), (STORY_H * PX).toInt(), Bitmap.Config.ARGB_8888).also { b ->
-            val c = Canvas(b); c.scale(PX, PX); drawStory(ctx, c, k, look = look)
+            val c = Canvas(b); c.scale(PX, PX)
+            val tape = look.tape(k)
+            if (tape != null) HopbackCassette.drawStory(ctx, c, k, tape, look) else drawStory(ctx, c, k, look = look)
         }
 
-    /** The 1:1 picture, 1080 × 1080. */
+    /** The 1:1 picture, 1080 × 1080: the record, or the cassette the [look] chose. */
     fun square(ctx: Context, k: Content, look: Look = Look()): Bitmap =
         Bitmap.createBitmap((SQUARE * PX).toInt(), (SQUARE * PX).toInt(), Bitmap.Config.ARGB_8888).also { b ->
-            val c = Canvas(b); c.scale(PX, PX); drawSquare(ctx, c, k, look = look)
+            val c = Canvas(b); c.scale(PX, PX)
+            val tape = look.tape(k)
+            if (tape != null) HopbackCassette.drawSquare(ctx, c, k, tape, look) else drawSquare(ctx, c, k, look = look)
         }
 }

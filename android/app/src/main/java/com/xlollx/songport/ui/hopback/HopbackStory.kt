@@ -154,7 +154,7 @@ internal fun HopbackStory(saved: Wrapped.Saved, onClose: () -> Unit) {
         videoDone.floatValue = 0f
         video = scope.launch {
             val dir = Cards.shareDir(ctx)
-            val out = java.io.File(dir, VideoPlan.fileName(w.year))
+            val out = java.io.File(dir, VideoPlan.fileName(w.year, tape = look.tape(label) != null))
             val part = java.io.File(dir, "making-" + out.name)
             try {
                 withContext(Dispatchers.Default) { HopbackVideo.make(ctx, label, look, part) { videoDone.floatValue = it } }
@@ -225,7 +225,7 @@ internal fun HopbackStory(saved: Wrapped.Saved, onClose: () -> Unit) {
                         ) {
                             Sheet(cardW) {
                                 HopbackCard(cards[page], story, clock, label, look, onLook = { l ->
-                                    store.updateSettings { it.copy(hopbackLabelDark = l.dark, hopbackLabelInk = l.ink) }
+                                    store.updateSettings { it.copy(hopbackLabelDark = l.dark, hopbackLabelInk = l.ink, hopbackLabelSongs = l.songs, hopbackLabelTape = l.tape) }
                                 }, onSkip = { go(page + 1) })
                             }
                         }
@@ -334,11 +334,17 @@ private fun Progress(pager: PagerState, count: Int, motion: Boolean) {
     }
 }
 
-/** The label's look the user chose ([com.xlollx.songport.data.Settings]): dark or light, and its colour. */
+/**
+ * The label's look the user chose ([com.xlollx.songport.data.Settings]): dark or light, its colour, and whether the
+ * picture is the cassette of the top songs (in which style) or the record.
+ */
 internal fun labelLook(s: com.xlollx.songport.data.Settings): HopbackLabel.Look =
-    HopbackLabel.Look(s.hopbackLabelDark, HopbackLabel.INKS.firstOrNull { it.key == s.hopbackLabelInk }?.key ?: HopbackLabel.INKS.first().key)
+    HopbackLabel.Look(
+        s.hopbackLabelDark, HopbackLabel.INKS.firstOrNull { it.key == s.hopbackLabelInk }?.key ?: HopbackLabel.INKS.first().key,
+        songs = s.hopbackLabelSongs, tape = Tape.Style.of(s.hopbackLabelTape).key,
+    )
 
-/** The picture shared from the Hopback's page: the label, 9:16 and 1:1, in the [look] chosen on the story. */
+/** The picture shared from the Hopback's page: the label (or the cassette, as chosen on the story), 9:16 and 1:1, in the [look] chosen there. */
 internal suspend fun labelPictures(ctx: Context, w: Wrapped.Saved, look: HopbackLabel.Look = HopbackLabel.Look()): Map<Cards.Format, Bitmap> = withContext(Dispatchers.Default) {
     val k = HopbackLabel.content(ctx, HopbackDeck.tidy(w))
     mapOf(Cards.Format.STORY to HopbackLabel.story(ctx, k, look), Cards.Format.SQUARE to HopbackLabel.square(ctx, k, look))

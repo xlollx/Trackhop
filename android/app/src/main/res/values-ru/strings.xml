@@ -4995,6 +4995,14 @@
     <string name="hopback_card_label_dark">Тёмный фон</string>
     <string name="hopback_card_label_light">Светлый фон</string>
     <string name="hopback_card_label_colour">Цвет наклейки %1$d из %2$d</string>
+    <string name="hopback_card_pick_label">Что показывает картинка</string>
+    <string name="hopback_card_pick_artists">Исполнители</string>
+    <string name="hopback_card_pick_songs">Треки</string>
+    <string name="hopback_card_tape_styles">Стиль кассеты</string>
+    <string name="hopback_card_tape_cassette">Кассета</string>
+    <string name="hopback_card_tape_case">Футляр</string>
+    <string name="hopback_card_tape_player">Плеер</string>
+    <string name="hopback_card_tape_type">Тип I</string>
     <string name="hopback_new_sheet_title">Новый Hopback из</string>
     <string name="hopback_new_from_library">Плейлисты и любимые</string>
     <plurals name="hopback_card_n_plays">

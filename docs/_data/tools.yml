@@ -698,6 +698,15 @@ it:
           label_light: Sfondo chiaro
           label_ink: "Colore dell'etichetta {i} di {n}"
           label_inks: Colore dell'etichetta
+          pick_label: Cosa mostra l'immagine
+          pick_artists: Artisti
+          pick_songs: Brani
+          tape_styles: Stile della cassetta
+          tape_cassette: Cassetta
+          tape_case: Custodia
+          tape_player: Lettore
+          tape_type: TIPO I
+          tape_alt: "Il tuo Hopback come cassetta: {text}"
           units:
             plays: ["ascolto", "ascolti"]
             songs: ["brano", "brani"]

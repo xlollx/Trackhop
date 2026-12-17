@@ -217,6 +217,16 @@ export const EN = {
   label_light: 'Light background',
   label_ink: 'Label colour {i} of {n}',
   label_inks: 'Label colour',
+  // The last card's top songs as a cassette, in place of the record (its own controls, not on the picture).
+  pick_label: 'What the picture shows',
+  pick_artists: 'Artists',
+  pick_songs: 'Songs',
+  tape_styles: 'Cassette style',
+  tape_cassette: 'Cassette',
+  tape_case: 'Case',
+  tape_player: 'Player',
+  tape_type: 'TYPE I',
+  tape_alt: 'Your Hopback as a cassette: {text}',
   units: { plays: ['play', 'plays'], songs: ['song', 'songs'], minutes: ['minute', 'minutes'] },
   // The page around the cards.
   see_all: 'See all',
@@ -399,6 +409,83 @@ export function trackLines(names, lr, measure) {
     }
     return { text, y, size };
   });
+}
+
+// ---------------------------------------------------------------- the cassette (the top songs, in place of the record)
+
+/** The cassette's styles (HopbackCassette.Style, the same keys): a clear cassette with a printed label, an open case with a card written by hand, a portable player. */
+export const TAPES = ['cassette', 'case', 'player'];
+/** The fewest top songs a cassette is offered with (HopbackDeck.TAPE_MIN): with fewer, the record only. */
+export const TAPE_MIN = 3;
+export const offersTape = (m) => ((m && m.topSongs) || []).length >= TAPE_MIN;
+/** What the last card shows, as kept ({songs, tape}), made whole: the record (the artists) unless told otherwise, the clear cassette first. */
+export function tapeChoice(v) {
+  return { songs: !!(v && v.songs === true), tape: v && TAPES.includes(v.tape) ? v.tape : TAPES[0] };
+}
+/** The cassette's style the last card shows for [m] with [choice] (tapeChoice), or null: the record. */
+export const shownTape = (m, choice) => (choice && choice.songs && offersTape(m) ? (TAPES.includes(choice.tape) ? choice.tape : TAPES[0]) : null);
+/** The cassette's songs: up to five, title and artist. */
+export const tapeSongs = (m) => ((m && m.topSongs) || []).slice(0, 5).map((s) => ({ title: String(s.title || ''), artist: String(s.artist || '') }));
+/** The cassette as words (the picture's text alternative): "1 Title – Artist", one per song. */
+export const tapeText = (m) => tapeSongs(m).map((s, i) => (i + 1) + ' ' + s.title + (s.artist ? ' – ' + s.artist : '')).join(', ');
+
+/**
+ * The reels in the video (HopbackVideoPlan.reels): over its 6 seconds the left one turns 1⅓ times and the right one
+ * twice, clockwise. Each hub has REEL_SPOKES spokes and nothing else that shows a turn, so a turn by a multiple of 60°
+ * looks the same: the last frame runs into the first without a jump.
+ */
+export const REEL_TURNS = [4 / 3, 2], REEL_SPOKES = 6;
+export function reelAngles(i) {
+  const n = VIDEO.fps * VIDEO.seconds, f = (((i % n) + n) % n) / n;
+  return REEL_TURNS.map((t) => 360 * t * f);
+}
+
+/**
+ * The characters of hopback-caveat.woff2 (Caveat SemiBold), as ranges of code points (HopbackCassette.CAVEAT, the same):
+ * a hand-written line with any other character (Chinese, Japanese, Korean, Greek...) is written in Outfit instead.
+ */
+export const CAVEAT = '20-7E A0-17E 18F 192 1C4-1CC 1D4 1E5 1E7 1E9-1EB 1EF 1F1-1F5 1FA-21B 21F 237 259 292 2BC 2C6-2C7 2C9 2D8-2DD 300-304 306-308 30A-30C 30F 311 323 326-328 335 3BC ' +
+  '400-45F 462-463 46A-46B 472-475 48A-4A5 4A8-4FF 510-513 51A-51D 524-529 52E-52F 1E0C-1E0D 1E24-1E25 1E44-1E45 1E5A-1E5B 1E62-1E63 1E6C-1E6D 1E80-1E85 1E92-1E93 1EB8-1EB9 1EBC-1EBD ' +
+  '1ECA-1ECD 1EE4-1EE5 1EF2-1EF3 1EF8-1EF9 2010 2013-2014 2018-201A 201C-201E 2020-2022 2026 2030 2032-2033 2039-203A 2044 2052 2070 2074-2079 2080-2089 20A1 20A3-20A4 20A6 20A9 20AC 20AE ' +
+  '20B4 20B8-20BA 20BD 2116 2120 2122 2153-2154 215B-215E 2212 2215 2219 2248 2260 2264-2265 27E8-27E9 FB00-FB04';
+const CAVEAT_RANGES = CAVEAT.split(' ').map((r) => { const [a, b] = r.split('-').map((x) => parseInt(x, 16)); return [a, b == null ? a : b]; });
+/** Whether Caveat writes all of [text] (NFC, so a letter and its accent are one character where they can be). */
+export function handwritten(text) {
+  for (const ch of String(text).normalize('NFC')) {
+    const cp = ch.codePointAt(0);
+    if (!CAVEAT_RANGES.some(([a, b]) => cp >= a && cp <= b)) return false;
+  }
+  return true;
+}
+
+/** [t] shortened to fit [fits] with an ellipsis ("…"), by whole characters; never less than one character. */
+function ellipsize(t, fits) {
+  const ch = Array.from(t);
+  let keep = ch.length;
+  while (keep > 1 && !fits(ch.slice(0, keep).join('').trimEnd() + '…')) keep--;
+  return ch.slice(0, keep).join('').trimEnd() + '…';
+}
+/**
+ * A song's line on a cassette (HopbackCassette.fitSong): [width](title, artist, size) gives the line's width ("" for no
+ * artist). Set at [max], smaller down to [min] while it is too wide for [room]; still too wide, the artist is cut with
+ * an ellipsis while three of its letters stay, else left out and the title cut. Never wider than [room] but for a
+ * single letter and its ellipsis.
+ */
+export function fitSong(title, artist, room, max, min, width, step = 0.5) {
+  let size = max;
+  while (width(title, artist, size) > room && size > min) size = Math.max(min, size - step);
+  if (width(title, artist, size) <= room) return { title, artist, size };
+  if (artist) {
+    const a = ellipsize(artist, (x) => width(title, x, size) <= room);
+    if (Array.from(a).length >= 4 && width(title, a, size) <= room) return { title, artist: a, size };
+  }
+  if (width(title, '', size) <= room) return { title, artist: '', size };
+  return { title: ellipsize(title, (x) => width(x, '', size) <= room), artist: '', size };
+}
+/** A single text at [max] down to [min], then cut (the cassette's other lines: a side's name, a heading). */
+export function fitText(text, room, max, min, width, step = 0.5) {
+  const r = fitSong(text, '', room, max, min, (t, a, size) => width(t, size), step);
+  return { text: r.title, size: r.size };
 }
 
 // ---------------------------------------------------------------- video titles (HopbackDeck.cleanSong)
