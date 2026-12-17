@@ -1081,8 +1081,8 @@ existed may do everything, as before. `GET /api/v1/scopes` lists them.
 
 **AI assistants that sign in (OAuth).** Assistants that run in the cloud (Claude, ChatGPT, Grok,
 Muse) connect to `https://your-server/mcp` and sign in on Trackhop's own page, with no token to
-copy: Trackhop is its own small OAuth 2.1 server (PKCE, a token for an hour, renewed for up to 30
-days). On the page you choose what the assistant may do, with the same permissions. It needs the
+copy: Trackhop is its own small OAuth 2.1 server (PKCE, a token for an hour, renewed while the
+assistant uses it at least once every 30 days). On the page you choose what the assistant may do, with the same permissions. It needs the
 API on, `SONGPORT_PASSWORD` set, and `SONGPORT_URL` set to the `https://` address the assistant
 reaches (a [reverse proxy](#behind-a-reverse-proxy), a tunnel, or Tailscale). Every connected
 assistant is listed under **Tools › API**, *Connected assistants*, where you change what it may do

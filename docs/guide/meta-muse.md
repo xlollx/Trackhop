@@ -58,15 +58,18 @@ and may change.
 
    If your policy still has the rule that lets everything reach everything (`"src": ["*"]`), Muse
    could reach every device: replace that rule, as above. Use `tcp:8080` instead of `tcp:443` if
-   you go for the `http://` address below. Then run `tailscale up --advertise-tags=tag:trackhop`
-   on the Trackhop machine.
+   you go for the `http://` address below. Then tag the Trackhop machine in the admin console:
+   *Machines*, its menu, *Edit ACL tags*, `tag:trackhop`. A tagged machine belongs to the tailnet
+   rather than to you; if that does not suit (your own laptop with Trackhop Desktop, for example),
+   put the machine's Tailscale address in `dst` instead of the tag: `"dst": ["100.x.y.z"]`.
 
 2. **Give Trackhop its Tailscale address.** On the Trackhop machine, `tailscale serve --bg 8080`
    gives it `https://trackhop.your-tailnet.ts.net` (the machine's MagicDNS name, with HTTPS
    certificates turned on in the admin console). Set `SONGPORT_URL` to it (on
    [Trackhop Desktop](desktop), write it as the *Public address* under **Tools › API**) and
-   restart Trackhop. Without `tailscale serve`, the address is `http://trackhop:8080`: Trackhop
-   warns that plain `http` is refused by agents on the internet, which does not matter here.
+   restart Trackhop. On a server (Docker), without `tailscale serve`, the address can also be
+   `http://trackhop:8080`; Trackhop warns about plain `http`, and some agents refuse to sign in
+   over it, so `tailscale serve` is the safer choice. Trackhop Desktop needs the `https` address.
 
 3. **Make a key for Muse.** In the admin console, *Settings › Keys › Generate auth key*: turn on
    *Ephemeral* (Muse's device is removed when it goes away) and *Pre-approved*, and add the tag

@@ -89,7 +89,8 @@ Trackhop's own window, under **Tools › API**, *Waiting for you*.
 5. Press *Allow*. You are sent back to the agent, and it can use Trackhop.
 
 No token or password goes through the chat. The agent gets its own key, which lasts an hour and is
-renewed for up to 30 days of use; Trackhop keeps only a fingerprint of it.
+renewed by itself: the agent stays connected as long as it uses Trackhop at least once every 30
+days. Trackhop keeps only a fingerprint of the key.
 
 On a server shared by several people, each person signs in with their own account and allows their
 own agents. They need the *API* permission.
@@ -134,7 +135,8 @@ public address at all. Today Muse says it can do this; the steps are on
 that can.
 
 The address is then the machine's Tailscale name: `https://trackhop.your-tailnet.ts.net` through
-`tailscale serve` (set `SONGPORT_URL` to it), or `http://trackhop:8080`. Your own browser signs in
+`tailscale serve` (set `SONGPORT_URL` to it). On a server, `http://trackhop:8080` may work too, but
+some agents refuse a sign-in over plain `http`, so `tailscale serve` is the safer choice. Your own browser signs in
 at that same address, so the phone or computer you use for the sign-in has to be on Tailscale too.
 
 ## If it does not work
