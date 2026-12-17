@@ -445,12 +445,14 @@ internal object ServerWrapped {
 .hb-make.hb-libs .hb-periods{opacity:.5}
 .hb-row{display:flex;align-items:center;gap:14px;padding:8px 2px;cursor:pointer;font-weight:400}.hb-txt{flex:1;display:flex;flex-direction:column;min-width:0}
 .hb-txt small{opacity:.7}.hb-row input{width:22px;height:22px;margin:0;accent-color:var(--accent)}
-.hb-pl{display:flex;align-items:center;gap:6px;width:calc(100% - 50px);margin:0 0 8px 50px;padding:10px 14px;border-radius:12px;border:0;background:var(--surface-2);color:inherit;font:inherit;text-align:left;cursor:pointer}
-.hb-pl span{opacity:.7}.hb-pl b{flex:1;font-weight:600}.hb-pl b.hb-some{color:var(--accent)}.hb-pl i{font-style:normal;opacity:.7}
+.hb-make .hb-pl,html[data-style][data-style] .hb-make .hb-pl{display:flex;align-items:center;gap:6px;width:calc(100% - 50px);margin:0 0 8px 50px;padding:10px 14px;border-radius:12px;border:0;background:var(--surface-2);color:var(--ink);box-shadow:none;font:inherit;text-align:left;cursor:pointer}
+.hb-make .hb-pl[hidden],html[data-style][data-style] .hb-make .hb-pl[hidden]{display:none}
+.hb-pl span{opacity:.7}.hb-pl b{flex:1;font-weight:600}.hb-pl b.hb-some{color:var(--link)}.hb-pl i{font-style:normal;opacity:.7}
 .hb-note{font-size:.88em;opacity:.75;margin:6px 0 12px}.hb-note::before{content:"ⓘ  "}.hb-hr{border:0;border-top:1px solid var(--line);margin:8px 0}
 .hb-foot{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.hb-foot p{margin:0 0 10px}.hb-foot button{width:100%}
 #hb-filter{width:min(560px,100vw);max-width:100vw;height:min(760px,100vh);max-height:100vh;padding:0;border:0;border-radius:18px;background:var(--surface);color:inherit}
 #hb-filter::backdrop{background:rgba(0,0,0,.45)}
+@media (max-width:600px){#hb-filter{width:100vw;height:100vh;height:100dvh;border-radius:0;margin:0}}
 #hb-filter .hf{display:flex;flex-direction:column;height:100%}#hb-filter header{display:flex;align-items:center;gap:8px;padding:12px 16px}
 #hb-filter header h2{margin:0;font-size:1.25em;flex:1}#hb-filter .hf-x{background:none;border:0;font-size:1.4em;color:inherit;cursor:pointer;padding:4px 10px}
 #hb-filter input[type=search]{margin:0 16px;width:calc(100% - 32px);border-radius:999px;padding:10px 16px}
@@ -460,7 +462,7 @@ internal object ServerWrapped {
 #hb-filter h3 small{opacity:.7;color:inherit;font-weight:400}
 #hb-filter .hf-tile{width:44px;height:44px;border-radius:8px;background:var(--surface-2);display:grid;place-items:center;flex:none;object-fit:cover}
 #hb-filter .hf-heart{background:var(--accent);color:var(--accent-ink)}
-#hb-filter footer{border-top:1px solid var(--line);padding:12px 16px}#hb-filter footer p{margin:0 0 10px;font-size:.9em;opacity:.8}#hb-filter footer button{width:100%}
+#hb-filter footer{border-top:1px solid var(--line);padding:12px 16px;margin:0;max-width:none;color:inherit;font-size:inherit;line-height:normal}#hb-filter footer p{margin:0 0 10px;font-size:.9em;opacity:.8}#hb-filter footer button{width:100%}
 </style>"""
 
     // ------------------------------------------------------------------ the card

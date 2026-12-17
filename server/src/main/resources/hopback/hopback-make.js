@@ -117,7 +117,7 @@ if (form) {
       const likedCount = c.liked && s.liked ? s.liked.tracks : 0;
       const upTo = pls.some((l) => l.tracks < 0) ? null : pls.reduce((a, l) => a + l.tracks, 0) + Math.max(0, likedCount);
       const once = 'songs in more than one playlist count once';
-      const foot = upTo === null ? once : `Up to ${songs(upTo)}${c.liked && s.liked && likedCount < 0 ? ' plus liked songs' : ''} · ${once}`;
+      const foot = upTo === null ? 'Songs in more than one playlist count once' : `Up to ${songs(upTo)}${c.liked && s.liked && likedCount < 0 ? ' plus liked songs' : ''} · ${once}`;
       const can = (c.liked && s.liked) || n > 0;
       dialog.querySelector('.hf').innerHTML =
         `<header><button type="button" class="hf-x" aria-label="Close">×</button><h2 id="hb-filter-title">${esc(name)} playlists</h2></header>` +
