@@ -18,19 +18,35 @@
 
   <div class="wr-empty">
     {%- comment -%} The full Hopback lives in the app (and on Desktop/Docker): say so first, the browser version comes after. {%- endcomment %}
-    <section class="wr-app" aria-labelledby="wr-app-h">
-      <span class="wr-app-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg></span>
+    <details class="wr-app" id="wr-app" open>
+      <summary class="wr-app-head">
+        <span class="wr-app-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg></span>
+        <span class="wr-app-titles"><span class="wr-app-kicker">{{ w.app_kicker }}</span><strong class="wr-app-h">{{ w.app_h }}</strong></span>
+        <span class="wr-app-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+      </summary>
       <div class="wr-app-body">
-        <p class="wr-app-kicker">{{ w.app_kicker }}</p>
-        <h2 id="wr-app-h">{{ w.app_h }}</h2>
         <p>{{ w.app_p }}</p>
         <div class="wr-app-acts">
-          <a class="tool-btn" href="https://play.google.com/store/apps/details?id=com.xlollx.songport&amp;referrer=utm_source%3Dhopback%26utm_medium%3Dsite%26utm_content%3Dtop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19h14"/></svg>{{ w.invite_play }}</a>
+          <details class="wr-get">
+            <summary class="tool-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19h14"/></svg>{{ w.app_android }}<svg class="wr-get-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <div class="wr-get-menu">
+              <a href="https://github.com/xlollx/Trackhop/releases/latest"><strong>{{ w.app_full }}</strong><span>{{ w.app_full_note }}</span></a>
+              <a href="https://play.google.com/store/apps/details?id=com.xlollx.songport&amp;referrer=utm_source%3Dhopback%26utm_medium%3Dsite%26utm_content%3Dtop"><strong>{{ w.app_play }}</strong><span>{{ w.app_play_note }}</span></a>
+            </div>
+          </details>
           <a class="tool-btn ghost" href="{{ s.home | relative_url }}?src=hopback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>{{ w.invite_all }}</a>
         </div>
         <p class="tool-muted">{{ w.invite_note }}</p>
       </div>
-    </section>
+    </details>
+    <script>
+      // Closed once, stays closed on this browser (a convenience only: without storage it simply opens).
+      (function () {
+        var d = document.getElementById('wr-app'), k = 'trackhop.hopback.appbox';
+        try { if (localStorage.getItem(k) === 'closed') d.open = false; } catch (e) {}
+        d.addEventListener('toggle', function () { try { localStorage.setItem(k, d.open ? 'open' : 'closed'); } catch (e) {} });
+      })();
+    </script>
     <p class="wr-or">{{ w.app_or }}</p>
     <div class="tool-tabs" role="tablist" aria-label="{{ w.tabs }}" data-tabs="source">
       <button type="button" role="tab" class="tool-tab" data-value="spotify" aria-selected="true" aria-controls="hopback-drop">Spotify</button>

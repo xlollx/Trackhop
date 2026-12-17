@@ -46,6 +46,11 @@ en:
     app_h: The full Hopback is in the Trackhop app
     app_p: "The app makes your Hopback straight from the services you use, Spotify, Apple Music, YouTube Music, TIDAL, Deezer or your own music server, from what you play or from your playlists. No export to request, no days to wait, and a new one whenever you like. It is on Android, and on Windows, macOS, Linux and Docker."
     app_or: "Or, right here in your browser, from your data export:"
+    app_android: Android
+    app_full: "Full version · GitHub"
+    app_full_note: Every service, the APK to install by hand
+    app_play: Google Play
+    app_play_note: Installs and updates from the store
     invite_h: Want Hopback for all your services, and your playlists everywhere?
     invite_p: "Trackhop makes a Hopback from the playlists you keep on the services you use, Spotify, Apple Music, YouTube Music, TIDAL, your own music server, whenever you like. And it keeps those playlists the same everywhere, by themselves."
     invite_play: Get it on Google Play
@@ -438,6 +443,11 @@ it:
     app_h: L'Hopback completo è nell'app Trackhop
     app_p: "L'app crea il tuo Hopback direttamente dai servizi che usi, Spotify, Apple Music, YouTube Music, TIDAL, Deezer o il tuo server musicale, da quello che ascolti o dalle tue playlist. Nessuna esportazione da chiedere, nessun giorno di attesa, e uno nuovo quando vuoi. È su Android, e su Windows, macOS, Linux e Docker."
     app_or: "Oppure, qui nel browser, dalla tua esportazione dei dati:"
+    app_android: Android
+    app_full: "Versione completa · GitHub"
+    app_full_note: Tutti i servizi, l'APK da installare a mano
+    app_play: Google Play
+    app_play_note: Si installa e si aggiorna dallo store
     invite_h: Vuoi Hopback per tutti i tuoi servizi, e le tue playlist ovunque?
     invite_p: "Trackhop crea un Hopback dalle playlist che tieni sui servizi che usi, Spotify, Apple Music, YouTube Music, TIDAL, il tuo server musicale, quando vuoi. E tiene quelle playlist uguali ovunque, da sole."
     invite_play: Scarica da Google Play
