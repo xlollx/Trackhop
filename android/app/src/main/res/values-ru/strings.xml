@@ -4950,7 +4950,6 @@
     <string name="hopback_card_rotation_library">%1$s в твоей медиатеке.</string>
     <string name="hopback_card_rotation_ranked">Твой № 1 по рейтингу %1$s.</string>
     <string name="hopback_card_rotation_song">Их трек, который ты слушал чаще всего</string>
-    <string name="hopback_card_rotation_top_song">Трек, который ты слушал чаще всего</string>
     <string name="hopback_card_top_songs_title">Самые прослушиваемые треки</string>
     <string name="hopback_card_top_songs_sub">Те, что ты ставил чаще всего.</string>
     <string name="hopback_card_top_artists_present">Самые частые артисты</string>

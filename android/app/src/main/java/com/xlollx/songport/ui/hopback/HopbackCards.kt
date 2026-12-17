@@ -436,11 +436,12 @@ internal fun RotationCard(s: StoryScope, clock: CardClock) {
             else -> AnnotatedString(stringResource(R.string.hopback_card_rotation_ranked, s.service?.name.orEmpty()))
         }
         Text(line, style = body(15.sp, 21.75.sp), color = t.muted)
-        // The No. 1's own song played most; else (a ranking that names no songs of theirs) the song played most of all.
-        val own = HopbackDeck.topSongOf(w, top)
-        (own ?: w.topTracks.firstOrNull())?.let { song ->
+        // The No. 1's own song played most, once the record has stopped; none when the ranking names no song of
+        // theirs (the song played most of all has its own card: under the No. 1 it would read as theirs).
+        val songShown = if (!clock.motion) 1f else clock.progress(3700, 500)
+        HopbackDeck.topSongOf(w, top)?.let { song ->
             Row(
-                Modifier.padding(top = 18.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.Black.copy(alpha = 0.22f))
+                Modifier.padding(top = 18.dp).graphicsLayer { alpha = songShown; translationY = (1 - songShown) * 10 * density }.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.Black.copy(alpha = 0.22f))
                     .border(1.dp, t.ink.copy(alpha = 0.1f), RoundedCornerShape(14.dp)).padding(start = 10.dp, top = 10.dp, bottom = 10.dp, end = 14.dp)
                     .semantics(mergeDescendants = true) { },
                 verticalAlignment = Alignment.CenterVertically,
@@ -448,9 +449,8 @@ internal fun RotationCard(s: StoryScope, clock: CardClock) {
                 CoverTile(s.image(song.cover), nameColour(song.title), 44.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(if (own != null) R.string.hopback_card_rotation_song else R.string.hopback_card_rotation_top_song), style = body(12.sp, 15.6.sp), color = t.muted)
+                    Text(stringResource(R.string.hopback_card_rotation_song), style = body(12.sp, 15.6.sp), color = t.muted)
                     Text(song.title, style = disp(16.sp, lineHeight = 20.sp), color = t.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (own == null && song.artist.isNotBlank()) Text(song.artist, style = body(12.sp, 15.6.sp), color = t.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (song.plays > 0) Text(
                     accented(res.getQuantityString(R.plurals.hopback_card_n_plays, song.plays, s.format(song.plays)), s.format(song.plays), t.ink),

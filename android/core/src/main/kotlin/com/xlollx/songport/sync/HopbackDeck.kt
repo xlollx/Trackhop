@@ -95,7 +95,7 @@ object HopbackDeck {
 
     /** A video's own tag after its title: "(Official Video)", "[Official Audio]", "(Lyric Video)", "(Visualizer)"… */
     private val VIDEO_TAG = Regex(
-        "\\s*[(\\[]\\s*(?:official\\s+)?(?:hd\\s+|4k\\s+)?(?:music\\s+video|lyrics?\\s+video|video\\s+oficial|video|audio|visuali[sz]er|lyrics?)(?:\\s+(?:hd|4k))?\\s*[)\\]]\\s*$",
+        "\\s*[(\\[]\\s*(?:official\\s+)?(?:hd\\s+|4k\\s+)?(?:music\\s+video|lyrics?\\s+video|video\\s+oficial|video|audio|visuali[sz]er|lyrics?)(?:\\s+(?:hd|4k))?\\s*[)\\]]\\s*\\.?\\s*$",
         RegexOption.IGNORE_CASE,
     )
     private val DASH = Regex("\\s+[-–—]\\s+")

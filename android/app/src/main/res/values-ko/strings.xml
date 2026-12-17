@@ -4535,7 +4535,6 @@
     <string name="hopback_card_rotation_library">라이브러리에 %1$s.</string>
     <string name="hopback_card_rotation_ranked">%1$s 순위 기준 나의 1위.</string>
     <string name="hopback_card_rotation_song">가장 많이 들은 곡</string>
-    <string name="hopback_card_rotation_top_song">가장 많이 들은 곡</string>
     <string name="hopback_card_top_songs_title">가장 많이 들은 곡</string>
     <string name="hopback_card_top_songs_sub">가장 자주 튼 곡들.</string>
     <string name="hopback_card_top_artists_present">가장 많이 담긴 아티스트</string>

@@ -641,7 +641,6 @@ it:
           heavy_rank: "Al primo posto della tua classifica di {service}."
           heavy_no1: N. 1
           heavy_song: Il suo brano che hai ascoltato di più
-          heavy_top_song: Il brano che hai messo più spesso
           songs_t: Brani più ascoltati
           songs_sub: Quelli che hai messo più spesso.
           artists_t: Artisti più ascoltati

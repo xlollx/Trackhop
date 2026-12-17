@@ -4536,7 +4536,6 @@
     <string name="hopback_card_rotation_library">音乐库中有 %1$s。</string>
     <string name="hopback_card_rotation_ranked">按 %1$s 的排名，你的第一名。</string>
     <string name="hopback_card_rotation_song">你最常听的歌</string>
-    <string name="hopback_card_rotation_top_song">你最常听的歌</string>
     <string name="hopback_card_top_songs_title">最常播放的歌曲</string>
     <string name="hopback_card_top_songs_sub">你放得最多的那些。</string>
     <string name="hopback_card_top_artists_present">收藏最多的艺人</string>

@@ -221,6 +221,8 @@ test("video titles made plain (HopbackDeck.cleanSong's cases)", () => {
   assert.deepEqual(cleanSong('Song (Lyric Video) (Official Music Video)', 'Band A'), ['Song', 'Band A']);
   assert.deepEqual(cleanSong('Band A - Song (Visualizer)', 'BandAVEVO', ['Band A']), ['Song', 'Band A']);
   assert.deepEqual(cleanSong('Band A - Song', 'Band A Music'), ['Song', 'Band A']);
+  // A tag followed by a full stop, the title in quotes (as YouTube Music shows some uploads).
+  assert.deepEqual(cleanSong('Band A - "Song" [Official Audio].', 'Band A'), ['Song', 'Band A']);
   // A dash that is part of the title stays; an artist whose name ends in "Music" stays whole.
   assert.deepEqual(cleanSong('Love - Live at Wembley', 'Queen'), ['Love - Live at Wembley', 'Queen']);
   assert.equal(cleanArtist('Massive Music'), 'Massive Music');
@@ -231,12 +233,14 @@ test("video titles made plain (HopbackDeck.cleanSong's cases)", () => {
   assert.deepEqual([m.topSongs[0].title, m.topSongs[0].artist, m.oldest.title, m.discoveries[0]], ['Hit', 'Band A', 'Old', 'Band A']);
 });
 
-test("heavy rotation: the No. 1's own song, else the song played most of all with its artist", () => {
+test("heavy rotation: the No. 1's own song, shown once the record stops; none when the ranking names none of theirs", () => {
   const heavy = (m) => cards(m).find((c) => c.kind === 'heavy').html;
   const own = { ...listening, topSongs: [{ title: 'Other Hit', artist: 'Someone Else', plays: 9 }, { title: 'Mine', artist: listening.topArtists[0].name, plays: 4 }] };
   assert.ok(heavy(own).includes('Mine') && heavy(own).includes(EN.heavy_song));
   const none = { ...listening, topArtists: listening.topArtists.map(({ song, ...a }) => a), topSongs: [{ title: 'Other Hit', artist: 'Someone Else', plays: 9 }] };
-  assert.ok(heavy(none).includes('Other Hit') && heavy(none).includes(EN.heavy_top_song) && heavy(none).includes('Someone Else'));
+  assert.ok(heavy(own).includes('hb-mini hb-late'));
+  // Another artist's song under the No. 1 would read as theirs: it has its own card ("Your top songs").
+  assert.ok(!heavy(none).includes('Other Hit') && !heavy(none).includes('hb-mini'));
 });
 
 test('the arms land on their records, from inside their stages', () => {

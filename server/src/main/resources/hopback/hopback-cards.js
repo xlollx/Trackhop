@@ -164,7 +164,6 @@ export const EN = {
   heavy_rank: 'First on your {service} list.',
   heavy_no1: 'No. 1',
   heavy_song: 'Their song you played most',
-  heavy_top_song: 'Your most played song',
   songs_t: 'Most played songs',
   songs_sub: 'The ones you played most often.',
   artists_t: 'Most played artists',
@@ -393,7 +392,7 @@ export function trackLines(names, lr, measure) {
 
 // ---------------------------------------------------------------- video titles (HopbackDeck.cleanSong)
 
-const VIDEO_TAG = /\s*[(\[]\s*(?:official\s+)?(?:hd\s+|4k\s+)?(?:music\s+video|lyrics?\s+video|video\s+oficial|video|audio|visuali[sz]er|lyrics?)(?:\s+(?:hd|4k))?\s*[)\]]\s*$/i;
+const VIDEO_TAG = /\s*[(\[]\s*(?:official\s+)?(?:hd\s+|4k\s+)?(?:music\s+video|lyrics?\s+video|video\s+oficial|video|audio|visuali[sz]er|lyrics?)(?:\s+(?:hd|4k))?\s*[)\]]\s*\.?\s*$/i;
 const TOPIC = /\s+-\s+topic$/i;
 const CHANNEL = /^(.+?)\s*(?:music|official|official channel)$/i;
 const QUOTES = [['"', '"'], ['“', '”'], ['„', '“'], ['«', '»'], ["'", "'"], ['‘', '’']];
@@ -584,15 +583,14 @@ export function cards(model, S = EN, num = (n) => n.toLocaleString('en'), colour
         if (!(one.count > 0)) line = esc(say(S.heavy_rank, { service: m.source?.name || '' }));
         else if (m.share > 0 && m.share <= 0.5) line = rich(one.unit === 'minutes' ? S.heavy_share_min : S.heavy_share, { count, n: Math.max(2, Math.round(1 / m.share)) }, num);
         else line = rich(S.heavy_most, { count }, num);
-        // The No. 1's own song played most; else the song played most of all, with its artist.
-        const own = songs.find((s) => s.artist && squash(s.artist) === squash(one.name)) || one.song;
-        const song = own || songs[0];
+        // The No. 1's own song played most, shown once the record stops; none when the ranking names no song of
+        // theirs (the song played most of all has its own card: under the No. 1 it would read as theirs).
+        const song = songs.find((s) => s.artist && squash(s.artist) === squash(one.name)) || one.song;
         body = eyebrow(m, S.heavy_eb) +
           '<div class="hb-stage hb-turn">' + disc(cover(one.cover, one.name, 'hb-duo'), '', '26%') +
           '<span class="hb-sticker"><span class="hb-n' + (figure.length > 5 ? ' hb-long' : '') + '">' + esc(figure) + '</span>' + (one.count > 0 ? '<span class="hb-u">' + esc(unitWord) + '</span>' : '') + '</span>' + armSvg(TURN, 312, 300, true) + '</div>' +
           '<h2 class="hb-who' + (one.name.length > 18 ? ' hb-long' : '') + '">' + esc(one.name) + '</h2><p class="hb-line">' + line + '</p>' +
-          (song ? '<div class="hb-mini">' + cover(song.cover, song.title, 'hb-sq') + '<div><small>' + esc(own ? S.heavy_song : S.heavy_top_song) + '</small><b>' + esc(song.title) + '</b>' +
-            (!own && song.artist ? '<small>' + esc(song.artist) + '</small>' : '') + '</div>' +
+          (song ? '<div class="hb-mini hb-late">' + cover(song.cover, song.title, 'hb-sq') + '<div><small>' + esc(S.heavy_song) + '</small><b>' + esc(song.title) + '</b></div>' +
             (song.plays > 0 ? '<span class="hb-num">' + esc(num(song.plays)) + ' <small>' + esc(say(S.units.plays, { n: song.plays })) + '</small></span>' : '') + '</div>' : '') +
           foot(i, n);
         break;

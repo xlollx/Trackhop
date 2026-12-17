@@ -4682,7 +4682,6 @@
     <string name="hopback_card_rotation_library">%1$s in your library.</string>
     <string name="hopback_card_rotation_ranked">Your No. 1, as %1$s ranks it.</string>
     <string name="hopback_card_rotation_song">Their song you played most</string>
-    <string name="hopback_card_rotation_top_song">Your most played song</string>
     <string name="hopback_card_top_songs_title">Most played songs</string>
     <string name="hopback_card_top_songs_sub">The ones you played most often.</string>
     <string name="hopback_card_top_artists_present">Most present artists</string>

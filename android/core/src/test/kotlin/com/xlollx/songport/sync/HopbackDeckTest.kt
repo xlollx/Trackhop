@@ -235,6 +235,7 @@ class HopbackDeckTest {
         val known = listOf("My Chemical Romance", "Bring Me The Horizon")
         assertEquals("Sing" to "My Chemical Romance", HopbackDeck.cleanSong("My Chemical Romance - \"Sing\" (Official Video)", "My Chemical Romance Music", known))
         assertEquals("Drown" to "Bring Me The Horizon", HopbackDeck.cleanSong("Drown [Official Audio]", "Bring Me The Horizon - Topic"))
+        assertEquals("Sing" to "My Chemical Romance", HopbackDeck.cleanSong("My Chemical Romance - \"Sing\" [Official Audio].", "My Chemical Romance", known))
         assertEquals("Teenagers" to "My Chemical Romance", HopbackDeck.cleanSong("Teenagers (Lyric Video)", "MyChemicalRomanceVEVO", known))
         assertEquals("Can You Feel My Heart" to "Bring Me The Horizon", HopbackDeck.cleanSong("Can You Feel My Heart (Visualizer)", "Bring Me The Horizon Official", known))
         // What is not a video's tag or a repeated name stays: a live take, a title with a dash, a name ending in Music.

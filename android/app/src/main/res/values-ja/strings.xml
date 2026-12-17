@@ -4536,7 +4536,6 @@
     <string name="hopback_card_rotation_library">ライブラリに%1$s。</string>
     <string name="hopback_card_rotation_ranked">%1$sのランキングで1位。</string>
     <string name="hopback_card_rotation_song">いちばん聴いた曲</string>
-    <string name="hopback_card_rotation_top_song">いちばん聴いた曲</string>
     <string name="hopback_card_top_songs_title">よく聴いた曲</string>
     <string name="hopback_card_top_songs_sub">いちばんよくかけた曲。</string>
     <string name="hopback_card_top_artists_present">多く入っているアーティスト</string>
