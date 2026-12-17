@@ -169,8 +169,63 @@ object Wrapped {
 
     private fun song(t: Track) = Song(t.title.trim(), t.artists.firstOrNull { it.isNotBlank() }?.trim().orEmpty(), t.year, t.addedAt)
 
+    /** A song's name key: its normalized title and first artist; null for a title that normalizes to nothing. */
+    private fun nameKey(t: Track): String? {
+        val title = Matcher.normalizeTitle(t.title).takeIf { it.isNotBlank() } ?: return null
+        return title + "|" + (t.artists.firstOrNull { it.isNotBlank() }?.let { Matcher.normalizeArtist(it) } ?: "")
+    }
+
+    /**
+     * The songs among [tracks] (albums, artists and blank titles left out), each as the copies of it that were read:
+     * two copies are the same song when their ISRCs match OR their normalized title and first artist do (YouTube
+     * Music tells no ISRC: its copy of a Spotify song is matched by name). The same song in two playlists, or on two
+     * services, is one. Groups in the order first met, each copy in the order read.
+     */
+    fun groups(tracks: List<Track>): List<List<Track>> {
+        val list = tracks.filter { it.kind.isEmpty() && it.title.isNotBlank() }
+        // A small union-find; the root is always the copy met first.
+        val parent = IntArray(list.size) { it }
+        fun find(i: Int): Int {
+            var x = i
+            while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x] }
+            return x
+        }
+        fun union(a: Int, b: Int) {
+            val ra = find(a); val rb = find(b)
+            if (ra != rb) { if (ra < rb) parent[rb] = ra else parent[ra] = rb }
+        }
+        val byIsrc = HashMap<String, Int>()
+        val byName = HashMap<String, Int>()
+        list.forEachIndexed { i, t ->
+            t.isrcNorm?.let { k -> byIsrc[k]?.let { union(it, i) } ?: byIsrc.put(k, i) }
+            nameKey(t)?.let { k -> byName[k]?.let { union(it, i) } ?: byName.put(k, i) }
+        }
+        val out = LinkedHashMap<Int, MutableList<Track>>()
+        list.forEachIndexed { i, t -> out.getOrPut(find(i)) { ArrayList() } += t }
+        return out.values.toList()
+    }
+
+    /**
+     * Each song of [tracks] once ([groups]), as its first copy with what the copies tell together: the earliest year
+     * that is a real one (1900 to next year), the latest date added, a length and an ISRC where any copy has one.
+     */
+    fun songs(tracks: List<Track>, currentYear: Int): List<Track> {
+        val validYear = 1900..(currentYear + 1)
+        return groups(tracks).map { copies ->
+            val first = copies.first()
+            if (copies.size == 1) first
+            else first.copy(
+                year = copies.map { it.year }.filter { it in validYear }.minOrNull() ?: first.year,
+                addedAt = copies.maxOf { it.addedAt },
+                durationMs = copies.firstOrNull { it.durationMs > 0 }?.durationMs ?: first.durationMs,
+                isrc = first.isrc ?: copies.firstNotNullOfOrNull { it.isrc },
+                artists = first.artists.takeIf { a -> a.any { it.isNotBlank() } } ?: copies.firstOrNull { c -> c.artists.any { it.isNotBlank() } }?.artists ?: first.artists,
+            )
+        }
+    }
+
     fun compute(tracks: List<Track>, currentYear: Int): Summary {
-        val songs = tracks.filter { it.kind.isEmpty() && it.title.isNotBlank() }.distinctBy { key(it) }
+        val songs = songs(tracks, currentYear)
         // The artists signing most different tracks, spelled as first met.
         val counts = HashMap<String, Int>()
         val spelling = LinkedHashMap<String, String>()
@@ -300,13 +355,13 @@ object Wrapped {
 
     /**
      * The songs whose covers can stand for the Wrapped, best first, at most [max]: each song once
-     * (as [compute] counts them), the artists with most songs first and one album each, then a
+     * (as [compute] counts them, its first copy read), the artists with most songs first and one album each, then a
      * second album of each, and so on ([CoverPicks.order]), so the first covers are those of the
      * top artists and nine of them are nine different artists where there are that many. The app
      * looks them up in this order and keeps the first that load ([covers]).
      */
     fun coverCandidates(tracks: List<Track>, max: Int = COVER_LOOKUPS): List<Track> {
-        val songs = tracks.filter { it.kind.isEmpty() && it.title.isNotBlank() }.distinctBy { key(it) }
+        val songs = groups(tracks).map { it.first() }
         return CoverPicks.order(songs).take(max)
     }
 
