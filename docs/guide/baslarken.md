@@ -107,7 +107,7 @@ kaydedersiniz:
 - **Beğenilen şarkılar paylaşılabilir bir çalma listesi olarak**, aynı serviste ve sürekli güncel.
 - **Ülkenin veya bölgenin listesi kitaplığında**: Apple Music'in ülkenize göre Top 100 listesi (veya Deezer'ın
   dünya listesi), servisinizde bir çalma listesi olarak her gün en yeni sürümüyle güncellenir.
-- **Kopyaları temizle** (Araçlar) ve **Hopback** (Keşfet).
+- **Kopyaları temizle** (Araçlar) ve [**Hopback**](hopback-yil-ozeti) (Keşfet).
 
 Aynı hesabın iki çalma listesi arasındaki senkronizasyon, kaynağın kendi parçalarını arama yapmadan ekler.
 Yalnızca bir servisiniz ve birkaç senkronizasyonunuz varken Senkronizasyonlar sekmesinde küçük bir *Fikirler* kartı kalır;

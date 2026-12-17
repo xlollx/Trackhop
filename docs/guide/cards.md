@@ -9,7 +9,7 @@ square one (1080×1080). Nothing is created or changed on any service: they only
 
 Discover holds a few more, all computed on the phone:
 
-- **Hopback, whenever you want**: top artist, top decade, songs in your playlists, services and a
+- [**Hopback, whenever you want**](hopback): top artist, top decade, songs in your playlists, services and a
   playful "musical age" (the median release year of your songs, minus 17), on a story card.
 - **Universal link**: a playlist or a song as a `trackhop.org/open#…` link. The songs travel in the
   part after `#`, which browsers never send to a server; the page lists them with buttons that search

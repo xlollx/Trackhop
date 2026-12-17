@@ -8,7 +8,7 @@ en:
   noscript: This tool runs in your browser and needs JavaScript. Nothing is sent anywhere either way.
   get: Get Trackhop
   hopback:
-    h1: Hopback, any time
+    h1: "Hopback: your year in music, any time"
     lead: "Your year in music, from your own data export: who you played most, when you listen, and the days that stood out."
     tabs: Where your export comes from
     years: Year
@@ -396,7 +396,7 @@ it:
   noscript: Questo strumento gira nel tuo browser e ha bisogno di JavaScript. In ogni caso non viene inviato niente.
   get: Scarica Trackhop
   hopback:
-    h1: Hopback, quando vuoi
+    h1: "Hopback: il tuo anno in musica, quando vuoi"
     lead: "Il tuo anno in musica, dall'esportazione dei tuoi dati: chi hai ascoltato di più, quando ascolti e i giorni che hanno lasciato il segno."
     tabs: Da dove viene l'esportazione
     years: Anno

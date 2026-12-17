@@ -1,0 +1,279 @@
+# Hopback in every language of the site: the visible questions and answers (_includes/hopback-faq.html) and
+# the FAQPage JSON-LD made from the very same text (_includes/hopback-ld.html), so the two always match.
+# guide: the Hopback page in that language; menu: its name in the menu; stats: the line on the playlist
+# stats page (/stats, /<lang>/stats) that leads to Hopback. "Hopback" is a name: it is never translated.
+# Only what the tools really do: the web page reads the file in the browser (hopback-ui.js, nothing is
+# uploaded; a ListenBrainz name goes only to ListenBrainz; Last.fm is not offered there), the app makes it
+# on the phone. Desktop and Docker have it on their web page too.
+en:
+  guide: /guide/hopback
+  menu: "Hopback, whenever you want"
+  stats: 'Want your listening rather than a playlist? <a href="/hopback">Hopback</a> makes your year in music, any time, from your own data export.'
+  faq_h: "Hopback: questions and answers"
+  faq:
+    - q: What is Hopback?
+      a: 'Hopback is your year in music whenever you want it, not only in December: your top artists and songs, how much you listened and when, as a story of cards to share. It is part of Trackhop. Make it in your browser at <a href="/hopback">trackhop.org/hopback</a>, from your data export or your ListenBrainz username, or in the <a href="/">Trackhop app</a> from the services you connect.'
+    - q: Is Hopback free?
+      a: 'Yes. Hopback is free, with no account and nothing to unlock, in the browser and in the app. Trackhop is free and open source.'
+    - q: Which music services does it work with?
+      a: 'In the browser: the data export of Spotify, Apple Music or YouTube Music, or your ListenBrainz username. In the Trackhop app for Android: the services you connect, such as Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer, Qobuz, Last.fm, ListenBrainz or your own Navidrome, Jellyfin or Plex server. Trackhop Desktop and Docker have it too.'
+    - q: Is my data uploaded?
+      a: 'No. On trackhop.org/hopback your browser opens the file and reads it on the page: it is not sent to Trackhop or to anyone else. With a ListenBrainz username, your browser asks ListenBrainz for your public listens directly. The page has no account and no cookies. In the app, your Hopback is made on your phone.'
+    - q: How is it different from Spotify Wrapped?
+      a: 'Spotify Wrapped comes once a year, in December, and only for Spotify. Hopback is there any day you want, for every year in your data export, and it also works with Apple Music, YouTube Music and ListenBrainz, and with more services in the app. Hopback is made by Trackhop and has no link with Spotify.'
+it:
+  guide: /guide/hopback-quando-vuoi
+  menu: "Hopback, quando vuoi"
+  stats: 'Vuoi i tuoi ascolti invece di una playlist? <a href="/it/hopback">Hopback</a> crea il tuo anno in musica quando vuoi, dall''esportazione dei tuoi dati.'
+  faq_h: "Hopback: domande e risposte"
+  faq:
+    - q: Cos'è Hopback?
+      a: 'Hopback è il tuo anno in musica quando lo vuoi tu, non solo a dicembre: artisti e brani più ascoltati, quanto e quando ascolti, come una storia di schede da condividere. Fa parte di Trackhop. Lo crei nel browser su <a href="/it/hopback">trackhop.org/it/hopback</a>, dall''esportazione dei tuoi dati o dal tuo nome utente ListenBrainz, oppure nell''<a href="/it/">app Trackhop</a> dai servizi che colleghi.'
+    - q: Hopback è gratis?
+      a: 'Sì. Hopback è gratis, senza account e senza niente da sbloccare, nel browser e nell''app. Trackhop è gratuito e open source.'
+    - q: Con quali servizi musicali funziona?
+      a: 'Nel browser: l''esportazione dei dati di Spotify, Apple Music o YouTube Music, oppure il tuo nome utente ListenBrainz. Nell''app Trackhop per Android: i servizi che colleghi, come Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer, Qobuz, Last.fm, ListenBrainz o il tuo server Navidrome, Jellyfin o Plex. C''è anche in Trackhop Desktop e Docker.'
+    - q: I miei dati vengono caricati?
+      a: 'No. Su trackhop.org/it/hopback il file lo apre il tuo browser e lo legge nella pagina: non viene inviato a Trackhop né a nessun altro. Con un nome utente ListenBrainz è il tuo browser a chiedere direttamente a ListenBrainz i tuoi ascolti pubblici. La pagina non ha account né cookie. Nell''app il tuo Hopback viene creato sul telefono.'
+    - q: In cosa è diverso da Spotify Wrapped?
+      a: 'Spotify Wrapped arriva una volta l''anno, a dicembre, e solo per Spotify. Hopback c''è nel giorno che vuoi, per ogni anno della tua esportazione, e funziona anche con Apple Music, YouTube Music e ListenBrainz, e con altri servizi nell''app. Hopback è fatto da Trackhop e non ha legami con Spotify.'
+es:
+  guide: /guide/hopback-resumen-musical
+  menu: "Hopback: tu año en música, cuando quieras"
+  stats: '¿Quieres lo que escuchas y no una playlist? <a href="/guide/hopback-resumen-musical">Hopback</a> crea tu año en música cuando quieras, desde la exportación de tus datos.'
+  faq_h: "Hopback: preguntas y respuestas"
+  faq:
+    - q: ¿Qué es Hopback?
+      a: 'Hopback es tu año en música cuando tú quieras, no solo en diciembre: tus artistas y canciones más escuchados, cuánto escuchas y cuándo, como una historia de tarjetas para compartir. Forma parte de Trackhop. Lo creas en el navegador en <a href="/hopback">trackhop.org/hopback</a>, con la exportación de tus datos o tu nombre de usuario de ListenBrainz, o en la <a href="/es/">app Trackhop</a> con los servicios que conectes.'
+    - q: ¿Hopback es gratis?
+      a: 'Sí. Hopback es gratis, sin cuenta y sin nada que desbloquear, en el navegador y en la app. Trackhop es gratuito y de código abierto.'
+    - q: ¿Con qué servicios de música funciona?
+      a: 'En el navegador: la exportación de datos de Spotify, Apple Music o YouTube Music, o tu nombre de usuario de ListenBrainz. En la app Trackhop para Android: los servicios que conectes, como Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer, Qobuz, Last.fm, ListenBrainz o tu propio servidor Navidrome, Jellyfin o Plex. También está en Trackhop Desktop y Docker.'
+    - q: ¿Se suben mis datos?
+      a: 'No. En trackhop.org/hopback tu navegador abre el archivo y lo lee en la página: no se envía a Trackhop ni a nadie más. Con un nombre de usuario de ListenBrainz, es tu navegador quien pide directamente a ListenBrainz tus escuchas públicas. La página no tiene cuentas ni cookies. En la app, tu Hopback se crea en tu teléfono.'
+    - q: ¿En qué se diferencia de Spotify Wrapped?
+      a: 'Spotify Wrapped llega una vez al año, en diciembre, y solo para Spotify. Hopback está disponible el día que quieras, para cada año de tu exportación, y también funciona con Apple Music, YouTube Music y ListenBrainz, y con más servicios en la app. Hopback lo hace Trackhop y no tiene relación con Spotify.'
+pt:
+  guide: /guide/hopback-retrospectiva-musical
+  menu: "Hopback: sua retrospectiva musical, quando quiser"
+  stats: 'Quer o que você ouve, e não uma playlist? O <a href="/guide/hopback-retrospectiva-musical">Hopback</a> cria seu ano em música quando você quiser, a partir da exportação dos seus dados.'
+  faq_h: "Hopback: perguntas e respostas"
+  faq:
+    - q: O que é o Hopback?
+      a: 'O Hopback é o seu ano em música quando você quiser, não só em dezembro: seus artistas e músicas mais ouvidos, quanto e quando você ouve, como uma história de cards para compartilhar. Ele faz parte do Trackhop. Você cria o seu no navegador em <a href="/hopback">trackhop.org/hopback</a>, com a exportação dos seus dados ou seu nome de usuário do ListenBrainz, ou no <a href="/pt/">app Trackhop</a>, com os serviços que você conectar.'
+    - q: O Hopback é grátis?
+      a: 'Sim. O Hopback é grátis, sem conta e sem nada para desbloquear, no navegador e no app. O Trackhop é gratuito e de código aberto.'
+    - q: Com quais serviços de música ele funciona?
+      a: 'No navegador: a exportação de dados do Spotify, Apple Music ou YouTube Music, ou seu nome de usuário do ListenBrainz. No app Trackhop para Android: os serviços que você conectar, como Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer, Qobuz, Last.fm, ListenBrainz ou o seu próprio servidor Navidrome, Jellyfin ou Plex. Ele também está no Trackhop Desktop e no Docker.'
+    - q: Meus dados são enviados para algum lugar?
+      a: 'Não. Em trackhop.org/hopback o seu navegador abre o arquivo e o lê na própria página: ele não é enviado ao Trackhop nem a mais ninguém. Com um nome de usuário do ListenBrainz, é o seu navegador que pede diretamente ao ListenBrainz as suas reproduções públicas. A página não tem conta nem cookies. No app, o seu Hopback é feito no seu celular.'
+    - q: Qual a diferença para o Spotify Wrapped?
+      a: 'O Spotify Wrapped chega uma vez por ano, em dezembro, e só para o Spotify. O Hopback está disponível no dia que você quiser, para cada ano da sua exportação, e também funciona com Apple Music, YouTube Music e ListenBrainz, e com mais serviços no app. O Hopback é feito pelo Trackhop e não tem ligação com o Spotify.'
+fr:
+  guide: /guide/hopback-bilan-musical
+  menu: "Hopback : ton année en musique, quand tu veux"
+  stats: 'Tu veux ce que tu écoutes, plutôt qu''une playlist ? <a href="/guide/hopback-bilan-musical">Hopback</a> fait ton année en musique quand tu veux, à partir de l''export de tes données.'
+  faq_h: "Hopback : questions et réponses"
+  faq:
+    - q: Qu'est-ce que Hopback ?
+      a: 'Hopback, c''est ton année en musique quand tu veux, pas seulement en décembre : tes artistes et titres les plus écoutés, combien et quand tu écoutes, sous forme d''une story de cartes à partager. Hopback fait partie de Trackhop. Tu le crées dans ton navigateur sur <a href="/hopback">trackhop.org/hopback</a>, à partir de l''export de tes données ou de ton nom d''utilisateur ListenBrainz, ou dans l''<a href="/fr/">app Trackhop</a> avec les services que tu connectes.'
+    - q: Hopback est-il gratuit ?
+      a: 'Oui. Hopback est gratuit, sans compte et sans rien à débloquer, dans le navigateur comme dans l''app. Trackhop est gratuit et open source.'
+    - q: Avec quels services de musique fonctionne-t-il ?
+      a: 'Dans le navigateur : l''export de données de Spotify, Apple Music ou YouTube Music, ou ton nom d''utilisateur ListenBrainz. Dans l''app Trackhop pour Android : les services que tu connectes, comme Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer, Qobuz, Last.fm, ListenBrainz ou ton propre serveur Navidrome, Jellyfin ou Plex. Il est aussi dans Trackhop Desktop et Docker.'
+    - q: Mes données sont-elles envoyées quelque part ?
+      a: 'Non. Sur trackhop.org/hopback, ton navigateur ouvre le fichier et le lit dans la page : il n''est envoyé ni à Trackhop ni à personne d''autre. Avec un nom d''utilisateur ListenBrainz, c''est ton navigateur qui demande directement à ListenBrainz tes écoutes publiques. La page n''a ni compte ni cookies. Dans l''app, ton Hopback est créé sur ton téléphone.'
+    - q: Quelle différence avec Spotify Wrapped ?
+      a: 'Spotify Wrapped arrive une fois par an, en décembre, et seulement pour Spotify. Hopback est là le jour que tu veux, pour chaque année de ton export, et il marche aussi avec Apple Music, YouTube Music et ListenBrainz, et avec d''autres services dans l''app. Hopback est fait par Trackhop et n''a aucun lien avec Spotify.'
+de:
+  guide: /guide/hopback-jahresrueckblick
+  menu: "Hopback: dein Musikjahr, wann du willst"
+  stats: 'Lieber das, was du hörst, statt einer Playlist? <a href="/guide/hopback-jahresrueckblick">Hopback</a> macht dein Musikjahr, wann du willst, aus dem Export deiner Daten.'
+  faq_h: "Hopback: Fragen und Antworten"
+  faq:
+    - q: Was ist Hopback?
+      a: 'Hopback ist dein Musikjahr im Rückblick, wann du willst, nicht nur im Dezember: deine meistgehörten Künstler und Songs, wie viel und wann du hörst, als Story aus Karten zum Teilen. Hopback gehört zu Trackhop. Du machst es im Browser auf <a href="/hopback">trackhop.org/hopback</a>, aus dem Export deiner Daten oder mit deinem ListenBrainz-Benutzernamen, oder in der <a href="/de/">Trackhop-App</a> mit den Diensten, die du verbindest.'
+    - q: Ist Hopback kostenlos?
+      a: 'Ja. Hopback ist kostenlos, ohne Konto und ohne etwas, das man freischalten muss, im Browser wie in der App. Trackhop ist kostenlos und Open Source.'
+    - q: Mit welchen Musikdiensten funktioniert es?
+      a: 'Im Browser: mit dem Datenexport von Spotify, Apple Music oder YouTube Music oder mit deinem ListenBrainz-Benutzernamen. In der Trackhop-App für Android: mit den Diensten, die du verbindest, etwa Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer, Qobuz, Last.fm, ListenBrainz oder deinem eigenen Navidrome-, Jellyfin- oder Plex-Server. Auch Trackhop Desktop und Docker haben es.'
+    - q: Werden meine Daten hochgeladen?
+      a: 'Nein. Auf trackhop.org/hopback öffnet dein Browser die Datei und liest sie auf der Seite: Sie wird weder an Trackhop noch an sonst jemanden geschickt. Mit einem ListenBrainz-Benutzernamen fragt dein Browser deine öffentlichen Plays direkt bei ListenBrainz ab. Die Seite hat kein Konto und keine Cookies. In der App entsteht dein Hopback auf deinem Handy.'
+    - q: Was ist der Unterschied zu Spotify Wrapped?
+      a: 'Spotify Wrapped kommt einmal im Jahr, im Dezember, und nur für Spotify. Hopback gibt es an jedem Tag, den du willst, für jedes Jahr in deinem Export, und es funktioniert auch mit Apple Music, YouTube Music und ListenBrainz, in der App mit noch mehr Diensten. Hopback kommt von Trackhop und hat nichts mit Spotify zu tun.'
+pl:
+  guide: /guide/hopback-podsumowanie-roku
+  menu: "Hopback: twój rok w muzyce, kiedy chcesz"
+  stats: 'Wolisz to, czego słuchasz, a nie playlistę? <a href="/guide/hopback-podsumowanie-roku">Hopback</a> zrobi twój rok w muzyce, kiedy chcesz, z eksportu twoich danych.'
+  faq_h: "Hopback: pytania i odpowiedzi"
+  faq:
+    - q: Czym jest Hopback?
+      a: 'Hopback to twoje muzyczne podsumowanie roku, kiedy tylko chcesz, nie tylko w grudniu: najczęściej słuchani wykonawcy i utwory, ile i kiedy słuchasz, jako relacja z kart do udostępnienia. Hopback jest częścią Trackhop. Zrobisz go w przeglądarce na <a href="/hopback">trackhop.org/hopback</a>, z eksportu swoich danych albo z nazwy użytkownika ListenBrainz, lub w <a href="/pl/">aplikacji Trackhop</a> z serwisów, które połączysz.'
+    - q: Czy Hopback jest darmowy?
+      a: 'Tak. Hopback jest darmowy, bez konta i bez niczego do odblokowania, w przeglądarce i w aplikacji. Trackhop jest darmowy i ma otwarty kod źródłowy.'
+    - q: Z jakimi serwisami muzycznymi działa?
+      a: 'W przeglądarce: z eksportem danych ze Spotify, Apple Music lub YouTube Music albo z nazwą użytkownika ListenBrainz. W aplikacji Trackhop na Androida: z serwisami, które połączysz, takimi jak Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer, Qobuz, Last.fm, ListenBrainz albo twój własny serwer Navidrome, Jellyfin lub Plex. Jest też w Trackhop Desktop i Docker.'
+    - q: Czy moje dane są gdzieś wysyłane?
+      a: 'Nie. Na trackhop.org/hopback twoja przeglądarka otwiera plik i czyta go na stronie: nie trafia on ani do Trackhop, ani do nikogo innego. Z nazwą użytkownika ListenBrainz to twoja przeglądarka pyta ListenBrainz bezpośrednio o twoje publiczne odsłuchania. Strona nie ma kont ani ciasteczek. W aplikacji twój Hopback powstaje na telefonie.'
+    - q: Czym różni się od Spotify Wrapped?
+      a: 'Spotify Wrapped pojawia się raz w roku, w grudniu, i tylko dla Spotify. Hopback jest dostępny w dowolnym dniu, dla każdego roku z twojego eksportu, i działa też z Apple Music, YouTube Music i ListenBrainz, a w aplikacji z kolejnymi serwisami. Hopback tworzy Trackhop i nie ma on związku ze Spotify.'
+ru:
+  guide: /guide/hopback-itogi-goda
+  menu: "Hopback: ваш год в музыке, когда захотите"
+  stats: 'Хотите то, что вы слушаете, а не плейлист? <a href="/guide/hopback-itogi-goda">Hopback</a> подведёт ваш год в музыке, когда захотите, по выгрузке ваших данных.'
+  faq_h: "Hopback: вопросы и ответы"
+  faq:
+    - q: Что такое Hopback?
+      a: 'Hopback — это ваши музыкальные итоги года, когда захотите, а не только в декабре: самые слушаемые исполнители и треки, сколько и когда вы слушаете, в виде истории из карточек, которыми можно поделиться. Hopback входит в Trackhop. Его можно сделать в браузере на <a href="/hopback">trackhop.org/hopback</a> по выгрузке ваших данных или по имени пользователя ListenBrainz, либо в <a href="/ru/">приложении Trackhop</a> по сервисам, которые вы подключите.'
+    - q: Hopback бесплатный?
+      a: 'Да. Hopback бесплатный, без аккаунта и без платных функций, и в браузере, и в приложении. Trackhop бесплатный и с открытым исходным кодом.'
+    - q: С какими музыкальными сервисами он работает?
+      a: 'В браузере: с выгрузкой данных Spotify, Apple Music или YouTube Music либо с вашим именем пользователя ListenBrainz. В приложении Trackhop для Android: с сервисами, которые вы подключите, например Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer, Qobuz, Last.fm, ListenBrainz или ваш собственный сервер Navidrome, Jellyfin или Plex. Он есть и в Trackhop Desktop и Docker.'
+    - q: Мои данные куда-то загружаются?
+      a: 'Нет. На trackhop.org/hopback файл открывает и читает ваш браузер прямо на странице: он не отправляется ни в Trackhop, ни кому-либо ещё. С именем пользователя ListenBrainz ваш браузер сам запрашивает у ListenBrainz ваши публичные прослушивания. У страницы нет аккаунтов и cookie. В приложении ваш Hopback создаётся на телефоне.'
+    - q: Чем он отличается от Spotify Wrapped?
+      a: 'Spotify Wrapped выходит раз в год, в декабре, и только для Spotify. Hopback доступен в любой день, для каждого года из вашей выгрузки, и работает также с Apple Music, YouTube Music и ListenBrainz, а в приложении — и с другими сервисами. Hopback делает Trackhop, он никак не связан со Spotify.'
+tr:
+  guide: /guide/hopback-yil-ozeti
+  menu: "Hopback: müzik yılının özeti, istediğin zaman"
+  stats: 'Bir çalma listesi yerine ne dinlediğini mi görmek istiyorsun? <a href="/guide/hopback-yil-ozeti">Hopback</a>, veri dışa aktarımından müzik yılını istediğin zaman çıkarır.'
+  faq_h: "Hopback: sorular ve cevaplar"
+  faq:
+    - q: Hopback nedir?
+      a: 'Hopback, yalnızca aralıkta değil, istediğin zaman müzik yılının özetidir: en çok dinlediğin sanatçılar ve şarkılar, ne kadar ve ne zaman dinlediğin, paylaşılacak kartlardan oluşan bir hikâye olarak. Hopback, Trackhop''un bir parçasıdır. Tarayıcıda <a href="/hopback">trackhop.org/hopback</a> adresinde veri dışa aktarımından ya da ListenBrainz kullanıcı adından, veya bağladığın servislerle <a href="/tr/">Trackhop uygulamasında</a> oluşturursun.'
+    - q: Hopback ücretsiz mi?
+      a: 'Evet. Hopback ücretsizdir; hesap yok, açılacak bir özellik yok, tarayıcıda da uygulamada da. Trackhop ücretsiz ve açık kaynaklıdır.'
+    - q: Hangi müzik servisleriyle çalışır?
+      a: 'Tarayıcıda: Spotify, Apple Music veya YouTube Music veri dışa aktarımı ya da ListenBrainz kullanıcı adın. Android için Trackhop uygulamasında: bağladığın servisler, örneğin Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer, Qobuz, Last.fm, ListenBrainz ya da kendi Navidrome, Jellyfin veya Plex sunucun. Trackhop Desktop ve Docker''da da var.'
+    - q: Verilerim bir yere yükleniyor mu?
+      a: 'Hayır. trackhop.org/hopback adresinde dosyayı tarayıcın açar ve sayfanın içinde okur: Trackhop''a ya da başka birine gönderilmez. ListenBrainz kullanıcı adıyla, herkese açık dinlemelerini ListenBrainz''ten doğrudan tarayıcın ister. Sayfada hesap ve çerez yoktur. Uygulamada Hopback telefonunda oluşturulur.'
+    - q: Spotify Wrapped'dan farkı ne?
+      a: 'Spotify Wrapped yılda bir kez, aralıkta ve yalnızca Spotify için gelir. Hopback istediğin her gün, dışa aktarımındaki her yıl için hazırdır ve Apple Music, YouTube Music ve ListenBrainz ile de, uygulamada daha fazla servisle de çalışır. Hopback''i Trackhop yapar; Spotify ile bir bağlantısı yoktur.'
+ja:
+  guide: /guide/hopback-ja
+  menu: "Hopback：音楽の1年をいつでも振り返る"
+  stats: 'プレイリストではなく、実際に聴いた音楽を見たいなら：<a href="/guide/hopback-ja">Hopback</a> がデータのエクスポートから、あなたの音楽の1年をいつでもまとめます。'
+  faq_h: "Hopback：よくある質問"
+  faq:
+    - q: Hopback とは何ですか？
+      a: 'Hopback は、12月だけでなく好きなときに作れる、あなたの音楽の1年の振り返りです。よく聴いたアーティストと曲、どれくらい・いつ聴いたかを、シェアできるカードのストーリーで見せます。Hopback は Trackhop の機能です。ブラウザで <a href="/hopback">trackhop.org/hopback</a> を開き、データのエクスポートか ListenBrainz のユーザー名から作るか、<a href="/ja/">Trackhop アプリ</a>で接続したサービスから作れます。'
+    - q: Hopback は無料ですか？
+      a: 'はい。Hopback は無料で、アカウントも、ロック解除するものもありません。ブラウザでもアプリでも同じです。Trackhop は無料のオープンソースです。'
+    - q: どの音楽サービスで使えますか？
+      a: 'ブラウザでは、Spotify、Apple Music、YouTube Music のデータのエクスポート、または ListenBrainz のユーザー名。Android 版 Trackhop アプリでは、接続したサービス（Spotify、Apple Music、YouTube Music、Amazon Music、TIDAL、Deezer、Qobuz、Last.fm、ListenBrainz、自分の Navidrome・Jellyfin・Plex サーバーなど）。Trackhop Desktop と Docker にもあります。'
+    - q: データはアップロードされますか？
+      a: 'いいえ。trackhop.org/hopback では、ファイルはブラウザがページ内で開いて読み込みます。Trackhop にも他の誰にも送られません。ListenBrainz のユーザー名を使う場合は、ブラウザが ListenBrainz に公開の再生履歴を直接取りに行きます。ページにはアカウントも Cookie もありません。アプリでは、Hopback はスマートフォンの中で作られます。'
+    - q: Spotify Wrapped とどう違いますか？
+      a: 'Spotify Wrapped は年に一度、12月に、Spotify だけで届きます。Hopback は好きな日に、エクスポートに含まれるどの年でも作れて、Apple Music、YouTube Music、ListenBrainz でも使え、アプリならさらに多くのサービスで使えます。Hopback は Trackhop が作っているもので、Spotify とは関係ありません。'
+ko:
+  guide: /guide/hopback-ko
+  menu: "Hopback: 나의 음악 1년, 언제든지"
+  stats: '플레이리스트 말고 실제로 들은 음악이 궁금하다면 <a href="/guide/hopback-ko">Hopback</a>이 데이터 내보내기로 나의 음악 1년을 언제든 정리해 줍니다.'
+  faq_h: "Hopback: 자주 묻는 질문"
+  faq:
+    - q: Hopback이 무엇인가요?
+      a: 'Hopback은 12월만이 아니라 원할 때 언제든 볼 수 있는 나의 음악 1년 결산입니다. 가장 많이 들은 아티스트와 곡, 얼마나 그리고 언제 들었는지를 공유할 수 있는 카드 스토리로 보여 줍니다. Hopback은 Trackhop의 기능입니다. 브라우저에서 <a href="/hopback">trackhop.org/hopback</a>에 데이터 내보내기 파일이나 ListenBrainz 사용자 이름을 넣어 만들거나, <a href="/ko/">Trackhop 앱</a>에서 연결한 서비스로 만들 수 있습니다.'
+    - q: Hopback은 무료인가요?
+      a: '네. Hopback은 무료이며 계정도, 잠금 해제할 것도 없습니다. 브라우저와 앱 모두 마찬가지입니다. Trackhop은 무료 오픈 소스입니다.'
+    - q: 어떤 음악 서비스와 함께 쓸 수 있나요?
+      a: '브라우저에서는 Spotify, Apple Music, YouTube Music의 데이터 내보내기 또는 ListenBrainz 사용자 이름을 씁니다. Android용 Trackhop 앱에서는 연결한 서비스를 씁니다. 예를 들어 Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer, Qobuz, Last.fm, ListenBrainz 또는 내 Navidrome, Jellyfin, Plex 서버입니다. Trackhop Desktop과 Docker에도 있습니다.'
+    - q: 내 데이터가 업로드되나요?
+      a: '아니요. trackhop.org/hopback에서는 브라우저가 파일을 열어 페이지 안에서 읽습니다. Trackhop이나 다른 누구에게도 보내지지 않습니다. ListenBrainz 사용자 이름을 쓰면 브라우저가 ListenBrainz에 공개 재생 기록을 직접 요청합니다. 페이지에는 계정도 쿠키도 없습니다. 앱에서는 Hopback이 휴대폰 안에서 만들어집니다.'
+    - q: Spotify Wrapped와 무엇이 다른가요?
+      a: 'Spotify Wrapped는 1년에 한 번, 12월에 Spotify에서만 나옵니다. Hopback은 원하는 날 언제든, 내보내기에 들어 있는 모든 해에 대해 만들 수 있고 Apple Music, YouTube Music, ListenBrainz에서도, 앱에서는 더 많은 서비스에서도 쓸 수 있습니다. Hopback은 Trackhop이 만들며 Spotify와는 관련이 없습니다.'
+zh:
+  guide: /guide/hopback-zh
+  menu: "Hopback：随时回顾你的音乐年度"
+  stats: '想看你真正听了什么，而不是一个歌单？<a href="/guide/hopback-zh">Hopback</a> 可以根据你导出的数据，随时生成你的年度音乐回顾。'
+  faq_h: "Hopback：常见问题"
+  faq:
+    - q: Hopback 是什么？
+      a: 'Hopback 是你的年度音乐回顾，随时都能生成，不只在 12 月：最常听的艺人和歌曲、听了多少、什么时候听，以可分享的卡片故事呈现。Hopback 是 Trackhop 的一部分。你可以在浏览器中打开 <a href="/hopback">trackhop.org/hopback</a>，用导出的数据或 ListenBrainz 用户名生成，也可以在 <a href="/zh/">Trackhop 应用</a>中用你连接的服务生成。'
+    - q: Hopback 免费吗？
+      a: '免费。Hopback 无需账号，也没有需要解锁的内容，浏览器和应用里都一样。Trackhop 免费且开源。'
+    - q: 支持哪些音乐服务？
+      a: '在浏览器中：Spotify、Apple Music 或 YouTube Music 的数据导出，或你的 ListenBrainz 用户名。在 Android 版 Trackhop 应用中：你连接的服务，例如 Spotify、Apple Music、YouTube Music、Amazon Music、TIDAL、Deezer、Qobuz、Last.fm、ListenBrainz，或你自己的 Navidrome、Jellyfin、Plex 服务器。Trackhop Desktop 和 Docker 中也有。'
+    - q: 我的数据会被上传吗？
+      a: '不会。在 trackhop.org/hopback 上，文件由你的浏览器在页面中打开并读取，不会发送给 Trackhop 或任何其他人。使用 ListenBrainz 用户名时，是你的浏览器直接向 ListenBrainz 获取你的公开收听记录。页面没有账号，也没有 Cookie。在应用中，Hopback 在你的手机上生成。'
+    - q: 它和 Spotify Wrapped 有什么不同？
+      a: 'Spotify Wrapped 每年只在 12 月出现一次，而且只适用于 Spotify。Hopback 你想哪天看都行，导出数据里的每一年都可以看，还支持 Apple Music、YouTube Music 和 ListenBrainz，在应用中支持更多服务。Hopback 由 Trackhop 制作，与 Spotify 没有关系。'
+id:
+  guide: /guide/hopback-rekap-musik
+  menu: "Hopback: rekap musik tahunan Anda, kapan saja"
+  stats: 'Ingin melihat apa yang Anda dengarkan, bukan sebuah playlist? <a href="/guide/hopback-rekap-musik">Hopback</a> membuat tahun musik Anda kapan saja, dari ekspor data Anda.'
+  faq_h: "Hopback: tanya jawab"
+  faq:
+    - q: Apa itu Hopback?
+      a: 'Hopback adalah rekap tahun musik Anda kapan pun Anda mau, bukan hanya di bulan Desember: artis dan lagu yang paling sering Anda putar, seberapa banyak dan kapan Anda mendengarkan, dalam bentuk cerita berisi kartu untuk dibagikan. Hopback adalah bagian dari Trackhop. Buat di browser di <a href="/hopback">trackhop.org/hopback</a> dari ekspor data Anda atau nama pengguna ListenBrainz Anda, atau di <a href="/id/">aplikasi Trackhop</a> dari layanan yang Anda hubungkan.'
+    - q: Apakah Hopback gratis?
+      a: 'Ya. Hopback gratis, tanpa akun dan tanpa fitur yang perlu dibuka, di browser maupun di aplikasi. Trackhop gratis dan open source.'
+    - q: Layanan musik apa saja yang didukung?
+      a: 'Di browser: ekspor data dari Spotify, Apple Music, atau YouTube Music, atau nama pengguna ListenBrainz Anda. Di aplikasi Trackhop untuk Android: layanan yang Anda hubungkan, seperti Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer, Qobuz, Last.fm, ListenBrainz, atau server Navidrome, Jellyfin, atau Plex milik Anda sendiri. Juga ada di Trackhop Desktop dan Docker.'
+    - q: Apakah data saya diunggah?
+      a: 'Tidak. Di trackhop.org/hopback, browser Anda membuka file dan membacanya di halaman itu: file tidak dikirim ke Trackhop atau ke siapa pun. Dengan nama pengguna ListenBrainz, browser Anda yang langsung meminta riwayat dengar publik Anda ke ListenBrainz. Halaman ini tidak punya akun dan tidak memakai cookie. Di aplikasi, Hopback Anda dibuat di ponsel Anda.'
+    - q: Apa bedanya dengan Spotify Wrapped?
+      a: 'Spotify Wrapped datang setahun sekali, di bulan Desember, dan hanya untuk Spotify. Hopback tersedia kapan saja Anda mau, untuk setiap tahun di ekspor data Anda, dan juga berfungsi dengan Apple Music, YouTube Music, dan ListenBrainz, serta lebih banyak layanan di aplikasi. Hopback dibuat oleh Trackhop dan tidak terkait dengan Spotify.'
+hi:
+  guide: /guide/hopback-saal-ka-sangeet
+  menu: "Hopback: आपके साल का संगीत, कभी भी"
+  stats: 'प्लेलिस्ट नहीं, बल्कि आपने असल में क्या सुना, वह देखना है? <a href="/guide/hopback-saal-ka-sangeet">Hopback</a> आपके डेटा एक्सपोर्ट से आपके साल का संगीत कभी भी दिखाता है।'
+  faq_h: "Hopback: सवाल और जवाब"
+  faq:
+    - q: Hopback क्या है?
+      a: 'Hopback आपके साल के संगीत की झलक है, जब चाहें तब, सिर्फ़ दिसंबर में नहीं: आपके सबसे ज़्यादा सुने गए कलाकार और गाने, आपने कितना और कब सुना, शेयर करने लायक कार्ड की एक स्टोरी के रूप में। Hopback, Trackhop का हिस्सा है। इसे ब्राउज़र में <a href="/hopback">trackhop.org/hopback</a> पर अपने डेटा एक्सपोर्ट या ListenBrainz यूज़रनेम से बनाएँ, या <a href="/hi/">Trackhop ऐप</a> में अपनी जोड़ी गई सेवाओं से।'
+    - q: क्या Hopback मुफ़्त है?
+      a: 'हाँ। Hopback मुफ़्त है, बिना अकाउंट के और बिना कुछ अनलॉक किए, ब्राउज़र में भी और ऐप में भी। Trackhop मुफ़्त और ओपन सोर्स है।'
+    - q: यह किन म्यूज़िक सेवाओं के साथ काम करता है?
+      a: 'ब्राउज़र में: Spotify, Apple Music या YouTube Music का डेटा एक्सपोर्ट, या आपका ListenBrainz यूज़रनेम। Android के लिए Trackhop ऐप में: आपकी जोड़ी गई सेवाएँ, जैसे Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer, Qobuz, Last.fm, ListenBrainz या आपका अपना Navidrome, Jellyfin या Plex सर्वर। यह Trackhop Desktop और Docker में भी है।'
+    - q: क्या मेरा डेटा अपलोड होता है?
+      a: 'नहीं। trackhop.org/hopback पर फ़ाइल को आपका ब्राउज़र खोलता है और पेज पर ही पढ़ता है: वह Trackhop या किसी और को नहीं भेजी जाती। ListenBrainz यूज़रनेम के साथ, आपका ब्राउज़र सीधे ListenBrainz से आपकी सार्वजनिक लिसन माँगता है। पेज पर न कोई अकाउंट है, न कुकी। ऐप में आपका Hopback आपके फ़ोन पर ही बनता है।'
+    - q: यह Spotify Wrapped से कैसे अलग है?
+      a: 'Spotify Wrapped साल में एक बार, दिसंबर में, और सिर्फ़ Spotify के लिए आता है। Hopback जिस दिन चाहें उपलब्ध है, आपके एक्सपोर्ट के हर साल के लिए, और यह Apple Music, YouTube Music और ListenBrainz के साथ भी काम करता है, और ऐप में और भी सेवाओं के साथ। Hopback को Trackhop बनाता है; इसका Spotify से कोई संबंध नहीं है।'
+vi:
+  guide: /guide/hopback-tong-ket-nam
+  menu: "Hopback: năm âm nhạc của bạn, bất cứ lúc nào"
+  stats: 'Muốn xem bạn thực sự nghe gì thay vì một danh sách phát? <a href="/guide/hopback-tong-ket-nam">Hopback</a> tạo năm âm nhạc của bạn bất cứ lúc nào, từ dữ liệu bạn xuất ra.'
+  faq_h: "Hopback: hỏi và đáp"
+  faq:
+    - q: Hopback là gì?
+      a: 'Hopback là bản tổng kết năm âm nhạc của bạn, vào bất cứ lúc nào bạn muốn, không chỉ vào tháng 12: nghệ sĩ và bài hát bạn nghe nhiều nhất, bạn nghe bao nhiêu và vào lúc nào, dưới dạng một câu chuyện gồm các thẻ để chia sẻ. Hopback là một phần của Trackhop. Bạn tạo nó trong trình duyệt tại <a href="/hopback">trackhop.org/hopback</a>, từ dữ liệu bạn xuất ra hoặc tên người dùng ListenBrainz, hoặc trong <a href="/vi/">ứng dụng Trackhop</a> từ các dịch vụ bạn kết nối.'
+    - q: Hopback có miễn phí không?
+      a: 'Có. Hopback miễn phí, không cần tài khoản và không có gì phải mở khóa, cả trong trình duyệt lẫn trong ứng dụng. Trackhop miễn phí và mã nguồn mở.'
+    - q: Hopback dùng được với những dịch vụ nhạc nào?
+      a: 'Trong trình duyệt: dữ liệu xuất từ Spotify, Apple Music hoặc YouTube Music, hoặc tên người dùng ListenBrainz của bạn. Trong ứng dụng Trackhop cho Android: các dịch vụ bạn kết nối, như Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer, Qobuz, Last.fm, ListenBrainz hoặc máy chủ Navidrome, Jellyfin hay Plex của riêng bạn. Trackhop Desktop và Docker cũng có.'
+    - q: Dữ liệu của tôi có bị tải lên không?
+      a: 'Không. Trên trackhop.org/hopback, trình duyệt của bạn mở tệp và đọc nó ngay trên trang: tệp không được gửi tới Trackhop hay bất kỳ ai khác. Với tên người dùng ListenBrainz, chính trình duyệt của bạn hỏi trực tiếp ListenBrainz về các lượt nghe công khai của bạn. Trang không có tài khoản và không có cookie. Trong ứng dụng, Hopback được tạo ngay trên điện thoại của bạn.'
+    - q: Hopback khác Spotify Wrapped thế nào?
+      a: 'Spotify Wrapped đến mỗi năm một lần, vào tháng 12, và chỉ dành cho Spotify. Hopback có vào bất kỳ ngày nào bạn muốn, cho mọi năm có trong dữ liệu bạn xuất ra, và còn dùng được với Apple Music, YouTube Music và ListenBrainz, cùng nhiều dịch vụ khác trong ứng dụng. Hopback do Trackhop làm và không liên quan đến Spotify.'
+uk:
+  guide: /guide/hopback-pidsumky-roku
+  menu: "Hopback: ваш рік у музиці, коли завгодно"
+  stats: 'Хочете побачити, що ви слухаєте, а не плейлист? <a href="/guide/hopback-pidsumky-roku">Hopback</a> підбиває ваш рік у музиці коли завгодно, з експорту ваших даних.'
+  faq_h: "Hopback: запитання й відповіді"
+  faq:
+    - q: Що таке Hopback?
+      a: 'Hopback — це ваші музичні підсумки року, коли захочете, а не лише в грудні: найчастіше слухані виконавці й треки, скільки і коли ви слухаєте, у вигляді історії з карток, якими можна поділитися. Hopback — частина Trackhop. Його можна зробити в браузері на <a href="/hopback">trackhop.org/hopback</a> з експорту ваших даних або з імені користувача ListenBrainz, чи в <a href="/uk/">застосунку Trackhop</a> із сервісів, які ви під’єднаєте.'
+    - q: Hopback безплатний?
+      a: 'Так. Hopback безплатний, без облікового запису й без платних функцій, і в браузері, і в застосунку. Trackhop безплатний і з відкритим кодом.'
+    - q: З якими музичними сервісами він працює?
+      a: 'У браузері: з експортом даних Spotify, Apple Music або YouTube Music чи з вашим іменем користувача ListenBrainz. У застосунку Trackhop для Android: із сервісами, які ви під’єднаєте, як-от Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer, Qobuz, Last.fm, ListenBrainz або ваш власний сервер Navidrome, Jellyfin чи Plex. Він є і в Trackhop Desktop та Docker.'
+    - q: Чи завантажуються мої дані кудись?
+      a: 'Ні. На trackhop.org/hopback файл відкриває і читає ваш браузер просто на сторінці: його не надсилають ні до Trackhop, ні комусь іще. З іменем користувача ListenBrainz ваш браузер сам запитує у ListenBrainz ваші публічні прослуховування. Сторінка не має облікових записів і cookie. У застосунку ваш Hopback створюється на телефоні.'
+    - q: Чим він відрізняється від Spotify Wrapped?
+      a: 'Spotify Wrapped виходить раз на рік, у грудні, і лише для Spotify. Hopback доступний будь-якого дня, для кожного року з вашого експорту, і працює також з Apple Music, YouTube Music і ListenBrainz, а в застосунку — і з іншими сервісами. Hopback робить Trackhop, і він ніяк не пов’язаний зі Spotify.'
+th:
+  guide: /guide/hopback-sarup-pi
+  menu: "Hopback: สรุปเพลงประจำปีของคุณ ได้ทุกเมื่อ"
+  stats: 'อยากเห็นเพลงที่คุณฟังจริง ๆ แทนที่จะเป็นเพลย์ลิสต์ไหม? <a href="/guide/hopback-sarup-pi">Hopback</a> สรุปปีแห่งเพลงของคุณได้ทุกเมื่อ จากข้อมูลที่คุณส่งออก'
+  faq_h: "Hopback: คำถามที่พบบ่อย"
+  faq:
+    - q: Hopback คืออะไร?
+      a: 'Hopback คือสรุปปีแห่งเพลงของคุณ ดูได้ทุกเมื่อที่ต้องการ ไม่ใช่แค่เดือนธันวาคม: ศิลปินและเพลงที่คุณฟังบ่อยที่สุด ฟังมากแค่ไหนและฟังตอนไหน ในรูปแบบสตอรีการ์ดที่แชร์ได้ Hopback เป็นส่วนหนึ่งของ Trackhop สร้างได้ในเบราว์เซอร์ที่ <a href="/hopback">trackhop.org/hopback</a> จากข้อมูลที่คุณส่งออกหรือชื่อผู้ใช้ ListenBrainz หรือใน<a href="/th/">แอป Trackhop</a> จากบริการที่คุณเชื่อมต่อ'
+    - q: Hopback ฟรีไหม?
+      a: 'ฟรี Hopback ไม่ต้องมีบัญชีและไม่มีอะไรต้องปลดล็อก ทั้งในเบราว์เซอร์และในแอป Trackhop ฟรีและเป็นโอเพนซอร์ส'
+    - q: ใช้กับบริการเพลงไหนได้บ้าง?
+      a: 'ในเบราว์เซอร์: ข้อมูลที่ส่งออกจาก Spotify, Apple Music หรือ YouTube Music หรือชื่อผู้ใช้ ListenBrainz ของคุณ ในแอป Trackhop สำหรับ Android: บริการที่คุณเชื่อมต่อ เช่น Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer, Qobuz, Last.fm, ListenBrainz หรือเซิร์ฟเวอร์ Navidrome, Jellyfin หรือ Plex ของคุณเอง มีใน Trackhop Desktop และ Docker ด้วย'
+    - q: ข้อมูลของฉันถูกอัปโหลดไหม?
+      a: 'ไม่ ที่ trackhop.org/hopback เบราว์เซอร์ของคุณเปิดไฟล์และอ่านบนหน้าเว็บเอง ไฟล์ไม่ถูกส่งไปยัง Trackhop หรือใครก็ตาม เมื่อใช้ชื่อผู้ใช้ ListenBrainz เบราว์เซอร์ของคุณจะขอประวัติการฟังสาธารณะจาก ListenBrainz โดยตรง หน้าเว็บไม่มีบัญชีและไม่มีคุกกี้ ส่วนในแอป Hopback ของคุณสร้างขึ้นบนโทรศัพท์ของคุณ'
+    - q: ต่างจาก Spotify Wrapped อย่างไร?
+      a: 'Spotify Wrapped มาปีละครั้งในเดือนธันวาคม และมีแค่สำหรับ Spotify ส่วน Hopback ดูได้ทุกวันที่คุณต้องการ สำหรับทุกปีที่อยู่ในข้อมูลที่ส่งออก และใช้กับ Apple Music, YouTube Music และ ListenBrainz ได้ด้วย ในแอปยังใช้กับบริการอื่นได้อีก Hopback สร้างโดย Trackhop และไม่เกี่ยวข้องกับ Spotify'

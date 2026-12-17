@@ -1,7 +1,10 @@
 ---
 title: Hopback, your year in review any time, from Spotify, Apple Music, YouTube Music or any service
 description: 'Your year in review whenever you want, not just in December: a story of cards with your No. 1, top songs, decades and musical age, and a record label to share as a picture or a video. From Spotify, Apple Music, YouTube Music, TIDAL or Deezer. Free.'
+full_title: "Hopback in the app: your music year in review · Trackhop"
 i18n: hopback
+og_image: /assets/og/hopback.png
+og_image_alt: "Hopback by Trackhop: your year in music, any time"
 ---
 
 # Hopback: your year in review, whenever you want

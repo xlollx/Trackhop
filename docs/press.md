@@ -31,7 +31,7 @@ with no account, no subscription and no server in between: everything runs on yo
 - **Everywhere you are.** An Android app, Trackhop Desktop for Windows, macOS and Linux, and a Docker
   image with a web page for a NAS or home server.
 - **Extras around your playlists**: a review of the songs that were not found with one-tap
-  suggestions, backups, duplicate removal, a year in review of your library at any time (Hopback), playlist
+  suggestions, backups, duplicate removal, a year in review of your library at any time ([Hopback](/hopback)), playlist
   compatibility between two people, and twelve languages.
 
 ## Facts

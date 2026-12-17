@@ -1,0 +1,13 @@
+{%- comment -%}
+  The Hopback questions and answers, in the page's language (_data/hopback.yml). The FAQPage JSON-LD in the
+  page's head (hopback-ld.html) is made from the same text. Pages with it set `hopback_ld` in their front matter.
+{%- endcomment -%}
+{%- assign hbl = page.lang | default: 'en' | slice: 0, 2 -%}
+{%- assign hb = site.data.hopback[hbl] | default: site.data.hopback.en -%}
+<section class="hb-faq" aria-labelledby="hopback-faq">
+<h2 id="hopback-faq">{{ hb.faq_h }}</h2>
+{%- for f in hb.faq %}
+<h3>{{ f.q }}</h3>
+<p>{{ f.a }}</p>
+{%- endfor %}
+</section>
