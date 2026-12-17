@@ -130,6 +130,24 @@ main.tool-wide { max-width: 1072px; }
 }
 
 /* After the results: what the app adds. Line icons, no numbers. */
+/* The app first: the full Hopback is in the app, this page is the lighter one. */
+.wr-app { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; padding: 22px 24px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); margin-bottom: 22px; }
+.wr-app-ic { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+.wr-app-ic svg { width: 28px; height: 28px; }
+.wr-app-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.wr .wr-app .wr-app-kicker { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.prose .wr .wr-app h2 { margin: 0; font-size: clamp(20px, 3vw, 24px); line-height: 1.25; text-wrap: balance; }
+.wr .wr-app p { margin: 0; max-width: 64ch; }
+.wr-app-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.wr-app-acts .tool-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; }
+.wr-app-acts .tool-btn svg { width: 18px; height: 18px; vertical-align: 0; }
+.wr .wr-or { margin: 0 0 12px; font-weight: 600; color: var(--ink-2); }
+@media (max-width: 560px) {
+  .wr-app { grid-template-columns: 1fr; padding: 18px; gap: 12px; }
+  .wr-app-ic { width: 44px; height: 44px; border-radius: 12px; }
+  .wr-app-ic svg { width: 22px; height: 22px; }
+  .wr-app-acts .tool-btn { flex: 1 1 100%; }
+}
 .wr-invite { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); margin-top: 24px; }
 .wr-invite-ic { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
 .wr-invite-ic svg { width: 28px; height: 28px; }
