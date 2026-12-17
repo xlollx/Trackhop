@@ -59,6 +59,9 @@ internal const val NOT_ALLOWED = """<div class="card"><p>This is not turned on f
 /** The largest request body accepted: a playlist file is far smaller. */
 private const val MAX_BODY = 20_000_000
 
+/** Headers a reverse proxy or a tunnel adds: Desktop's own window and browser never send them. */
+private val PROXY_HEADERS = listOf("X-Forwarded-For", "X-Forwarded-Host", "X-Real-IP", "Forwarded", "CF-Connecting-IP", "Tailscale-User-Login")
+
 /**
  * True when a POST comes from this server's own pages: its Origin is the address the browser used
  * (Host) or [baseUrl] (SONGPORT_URL, for a reverse proxy that rewrites Host). "Origin: null" is
@@ -118,6 +121,12 @@ class Web(
     /** Jellyfin Quick Connect codes waiting for their approval (AccountsWeb.kt). */
     internal val quickConnects = QuickConnects()
 
+    /** The AI assistants' sign-in (OAuth.kt); its client key lives at the data volume's root. */
+    internal val oauth = OAuth(env, edition == Html.Edition.DESKTOP, sharedRoot ?: env.dataDir)
+
+    /** Who allows an assistant on the consent page: the signed-in person of a shared server, SONGPORT_USER, or "you". */
+    internal val signedInName: String get() = account?.name ?: user ?: "you"
+
     /** Plex "Sign in with Plex" PINs waiting for their approval (PlexSignInWeb.kt). */
     internal val plexSignIns = PlexSignIns()
 
@@ -167,7 +176,9 @@ class Web(
 
     /** True when this server's API would take [header] from [from]: its token, the command line's key, or the key of one of its group mailboxes. */
     fun acceptsApi(header: String?, from: InetAddress?): Boolean = calendarIs(header) || env.may(Permissions.API) && (LocalKey.matches(header, from) || Api.authorized(env, header) ||
-        Api.listKeyMatches(env, header) || GroupMailboxes.capabilityOf(header)?.let { GroupMailboxes.knows(env, it) } == true)
+        Api.listKeyMatches(env, header) || GroupMailboxes.capabilityOf(header)?.let { GroupMailboxes.knows(env, it) } == true ||
+        // An assistant's OAuth token (or code, refresh token, internal key) this person's Trackhop gave: a shared server routes by it.
+        oauth.knows(header))
 
     /** A shared server asking whose calendar address it is ("Calendar <token>", never a request's own header). */
     private fun calendarIs(header: String?): Boolean =
@@ -193,7 +204,12 @@ class Web(
         }
         // Health checks (Docker, a reverse proxy) need no password.
         localHosts?.let { hosts ->
-            if (ex.requestHeaders.getFirst("Host")?.lowercase() !in hosts) return send(ex, 403, "Unknown host", "text/plain")
+            val host = ex.requestHeaders.getFirst("Host")?.lowercase()
+            // Desktop's public address (a tunnel to this computer): the assistants' sign-in and /mcp only.
+            val publicOk = host != null && host == oauth.publicHost() && oauthPublicPath(path)
+            if (host !in hosts && !publicOk) return send(ex, 403, "Unknown host", "text/plain")
+            // A tunnel or proxy that names this computer's own address still says it forwarded the request: the same paths only.
+            if (!oauthPublicPath(path) && PROXY_HEADERS.any { ex.requestHeaders.getFirst(it) != null }) return send(ex, 403, "Trackhop Desktop's pages answer this computer only.", "text/plain")
         }
         // "ok" as always; 503 only when the minute loop has stopped turning (Runner.lastTick): the
         // pages still answer, but nothing scheduled would run until a restart.
@@ -216,8 +232,10 @@ class Web(
         }
         // The API has its own token (Tools › API) instead of the page's password, and no cookies to forge.
         if (path.size >= 2 && path[0] == "api" && path[1] == "v1") return api(ex, ex.requestMethod.uppercase(), path, parseForm(ex.requestURI.rawQuery ?: ""))
-        // The MCP tools for AI assistants (McpWeb.kt): the API's token too.
+        // The MCP tools for AI assistants (McpWeb.kt): the API's token too, or an assistant's OAuth sign-in.
         if (path == listOf("mcp")) return mcp(ex)
+        // That sign-in's metadata, registration and token endpoints (OAuthWeb.kt): they carry their own proof.
+        if (oauthOpenPath(path)) return oauthOpen(ex, path)
         // The pages of a server without a password answer only to the names a home network uses: a web
         // page pointing its own domain at this server (DNS rebinding) is refused. The API above has its token.
         if (password == null && localHosts == null && account == null && !localName(ex.requestHeaders.getFirst("Host"), extraHosts)) {
@@ -258,6 +276,8 @@ class Web(
                 redirect(ex, "/")
             }
             path[0] == "connectors" -> connectors(r, path.drop(1))
+            // An assistant asking to be allowed (OAuthWeb.kt), after the page's own sign-in.
+            path.size == 2 && path[0] == "oauth" && path[1] in setOf("authorize", "wait") -> oauthAuthorize(r)
             // Before files/<name>: the playlist files all end in .csv, so "try" is never one.
             path == listOf("files", "try") && method == "POST" -> tryPatterns(r)
             path == listOf("files", "bulk") && method == "POST" -> bulkFiles(r)

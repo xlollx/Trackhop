@@ -5,6 +5,11 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## Unreleased
+
+- **AI assistants in the cloud sign in with OAuth** (preview): Claude (and Claude Duet), ChatGPT (and its Dots), Grok and Muse connect to `https://your-server/mcp` and you allow them on Trackhop's own page, with no token to copy. Choose what each may do (Read only, Run syncs, Everything, or one by one), change it or take access back under Tools › API, *Connected assistants* (also `/api/v1/oauth/grants` and `trackhop assistants`). Needs the API on and an https address (`SONGPORT_URL`; on Desktop a public address on Tools › API); `SONGPORT_OAUTH=false` turns it off. Guide: trackhop.org/guide/ai-agents. This is new: please check what an assistant does and [report any problem](https://github.com/xlollx/Trackhop/issues/new/choose).
+- **Permissions for the API token** (preview): a token can be limited to reading, running syncs, managing syncs, writing playlists or settings (`GET /api/v1/scopes`, `trackhop scopes`). Existing tokens keep every permission.
+
 ## 2.4.0
 
 Released with the app's 2.4.0.
