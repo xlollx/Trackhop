@@ -5,6 +5,16 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.4.1
+
+Released with the app's 2.4.1.
+
+- **Hopback from several libraries**: Tools › Hopback is made from the plays of one listening service (with its period) or from the libraries of several music services together, never both. Under each library ticked, "Playlists" opens a filter: your liked songs and the playlists you made, with search, All and None. The same song on two services or in two playlists counts once (a YouTube Music copy of a Spotify song counted twice). The first card and the label's foot name what it was made from ("From Spotify (4 playlists) and YouTube Music"). In the API `{"libraries": [{"service": "spotify", "playlists": ["id"], "liked": true}, …]}` and `GET /api/v1/hopback/libraries/{service}`; `--playlists` in `trackhop hopback new` and the MCP tool `make_hopback`.
+- **Hopback cassette**: the last card shows your top artists on the record label, or, with Songs, your top songs on a cassette in three styles (Cassette, Case, Player), shared as a 9:16 or 1:1 picture or a 6-second video where the reels turn.
+- **Hopback cards**: every card, picture and video says trackhop.org/hopback; the top five come in one by one, from No. 5 to No. 1; under your No. 1 only a song of theirs, shown once the record stops; YouTube titles such as `"Sing" [Official Audio].` are made plain. The cards' animations, missing since 2.4.0 because of a CSS error, are back.
+- **AI assistants in the cloud sign in with OAuth** (preview): Claude (and Claude Duet), ChatGPT (and its Dots), Grok and Muse connect to `https://your-server/mcp` and you allow them on Trackhop's own page, with no token to copy. Choose what each may do (Read only, Run syncs, Everything, or one by one), change it or take access back under Tools › API, *Connected assistants* (also `/api/v1/oauth/grants` and `trackhop assistants`). Needs the API on and an https address (`SONGPORT_URL`; on Desktop a public address on Tools › API); `SONGPORT_OAUTH=false` turns it off. Guide: trackhop.org/guide/ai-agents. This is new: please check what an assistant does and [report any problem](https://github.com/xlollx/Trackhop/issues/new/choose).
+- **Permissions for the API token** (preview): a token can be limited to reading, running syncs, managing syncs, writing playlists or settings (`GET /api/v1/scopes`, `trackhop scopes`). Existing tokens keep every permission.
+
 ## 2.4.0
 
 Released with the app's 2.4.0.

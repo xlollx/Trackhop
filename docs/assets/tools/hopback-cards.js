@@ -164,7 +164,6 @@ export const EN = {
   heavy_rank: 'First on your {service} list.',
   heavy_no1: 'No. 1',
   heavy_song: 'Their song you played most',
-  heavy_top_song: 'Your most played song',
   songs_t: 'Most played songs',
   songs_sub: 'The ones you played most often.',
   artists_t: 'Most played artists',
@@ -218,6 +217,16 @@ export const EN = {
   label_light: 'Light background',
   label_ink: 'Label colour {i} of {n}',
   label_inks: 'Label colour',
+  // The last card's top songs as a cassette, in place of the record (its own controls, not on the picture).
+  pick_label: 'What the picture shows',
+  pick_artists: 'Artists',
+  pick_songs: 'Songs',
+  tape_styles: 'Cassette style',
+  tape_cassette: 'Cassette',
+  tape_case: 'Case',
+  tape_player: 'Player',
+  tape_type: 'TYPE I',
+  tape_alt: 'Your Hopback as a cassette: {text}',
   units: { plays: ['play', 'plays'], songs: ['song', 'songs'], minutes: ['minute', 'minutes'] },
   // The page around the cards.
   see_all: 'See all',
@@ -243,6 +252,7 @@ export const EN = {
   video_failed: 'This browser could not make the video. The image can still be saved.',
   video_hold: 'Share sends the video to an app; Download keeps it.',
   video_file: 'hopback-{year}-label.{ext}',
+  video_file_tape: 'hopback-{year}-tape.{ext}',
 };
 
 /** A text with its values: a pair picks by n; numbers are written by [num]; values never carry markup. */
@@ -321,8 +331,21 @@ function source(m) {
 function eyebrow(m, text, withSource = true) {
   return '<p class="hb-eb">' + (withSource ? source(m) : '') + '<span>' + esc(text) + '</span></p>';
 }
+/** Where Hopback lives, by its wordmark on every card: a card shared on its own still says whose it is. */
+export const SITE = 'trackhop.org/hopback';
+/** The site alone, where [SITE] does not fit (a record's rim, a cassette's print). */
+export const SITE_SHORT = 'trackhop.org';
+const site = () => '<span class="hb-site">' + SITE + '</span>';
+/** A card's foot: the small wordmark and the site (or [left], the site then shown by the big wordmark), "i / n" on the right. */
 function foot(i, n, left = 'wm') {
-  return '<div class="hb-ft">' + (left === 'wm' ? wordmark('d') : left) + '<span>' + i + ' / ' + n + '</span></div>';
+  return '<div class="hb-ft">' + (left === 'wm' ? '<span class="hb-brand">' + wordmark('d') + site() + '</span>' : left) + '<span class="hb-pg">' + i + ' / ' + n + '</span></div>';
+}
+/**
+ * The lists' countdown: the rows come from the last up to the No. 1, 650 ms apart, the No. 1 after a longer pause
+ * (the app's ListRow.reveal). Milliseconds from the card's start, by row (0: the No. 1).
+ */
+export function countdown(rows) {
+  return Array.from({ length: rows }, (_, k) => 300 + (rows - 1 - k) * 650 + (k === 0 && rows > 1 ? 350 : 0));
 }
 function countText(S, num, a) {
   return a.count > 0 && a.unit ? num(a.count) + ' ' + say(S.units[a.unit], { n: a.count }) : '';
@@ -391,9 +414,86 @@ export function trackLines(names, lr, measure) {
   });
 }
 
+// ---------------------------------------------------------------- the cassette (the top songs, in place of the record)
+
+/** The cassette's styles (HopbackCassette.Style, the same keys): a clear cassette with a printed label, an open case with a card written by hand, a portable player. */
+export const TAPES = ['cassette', 'case', 'player'];
+/** The fewest top songs a cassette is offered with (HopbackDeck.TAPE_MIN): with fewer, the record only. */
+export const TAPE_MIN = 3;
+export const offersTape = (m) => ((m && m.topSongs) || []).length >= TAPE_MIN;
+/** What the last card shows, as kept ({songs, tape}), made whole: the record (the artists) unless told otherwise, the clear cassette first. */
+export function tapeChoice(v) {
+  return { songs: !!(v && v.songs === true), tape: v && TAPES.includes(v.tape) ? v.tape : TAPES[0] };
+}
+/** The cassette's style the last card shows for [m] with [choice] (tapeChoice), or null: the record. */
+export const shownTape = (m, choice) => (choice && choice.songs && offersTape(m) ? (TAPES.includes(choice.tape) ? choice.tape : TAPES[0]) : null);
+/** The cassette's songs: up to five, title and artist. */
+export const tapeSongs = (m) => ((m && m.topSongs) || []).slice(0, 5).map((s) => ({ title: String(s.title || ''), artist: String(s.artist || '') }));
+/** The cassette as words (the picture's text alternative): "1 Title – Artist", one per song. */
+export const tapeText = (m) => tapeSongs(m).map((s, i) => (i + 1) + ' ' + s.title + (s.artist ? ' – ' + s.artist : '')).join(', ');
+
+/**
+ * The reels in the video (HopbackVideoPlan.reels): over its 6 seconds the left one turns 1⅓ times and the right one
+ * twice, clockwise. Each hub has REEL_SPOKES spokes and nothing else that shows a turn, so a turn by a multiple of 60°
+ * looks the same: the last frame runs into the first without a jump.
+ */
+export const REEL_TURNS = [4 / 3, 2], REEL_SPOKES = 6;
+export function reelAngles(i) {
+  const n = VIDEO.fps * VIDEO.seconds, f = (((i % n) + n) % n) / n;
+  return REEL_TURNS.map((t) => 360 * t * f);
+}
+
+/**
+ * The characters of hopback-caveat.woff2 (Caveat SemiBold), as ranges of code points (HopbackCassette.CAVEAT, the same):
+ * a hand-written line with any other character (Chinese, Japanese, Korean, Greek...) is written in Outfit instead.
+ */
+export const CAVEAT = '20-7E A0-17E 18F 192 1C4-1CC 1D4 1E5 1E7 1E9-1EB 1EF 1F1-1F5 1FA-21B 21F 237 259 292 2BC 2C6-2C7 2C9 2D8-2DD 300-304 306-308 30A-30C 30F 311 323 326-328 335 3BC ' +
+  '400-45F 462-463 46A-46B 472-475 48A-4A5 4A8-4FF 510-513 51A-51D 524-529 52E-52F 1E0C-1E0D 1E24-1E25 1E44-1E45 1E5A-1E5B 1E62-1E63 1E6C-1E6D 1E80-1E85 1E92-1E93 1EB8-1EB9 1EBC-1EBD ' +
+  '1ECA-1ECD 1EE4-1EE5 1EF2-1EF3 1EF8-1EF9 2010 2013-2014 2018-201A 201C-201E 2020-2022 2026 2030 2032-2033 2039-203A 2044 2052 2070 2074-2079 2080-2089 20A1 20A3-20A4 20A6 20A9 20AC 20AE ' +
+  '20B4 20B8-20BA 20BD 2116 2120 2122 2153-2154 215B-215E 2212 2215 2219 2248 2260 2264-2265 27E8-27E9 FB00-FB04';
+const CAVEAT_RANGES = CAVEAT.split(' ').map((r) => { const [a, b] = r.split('-').map((x) => parseInt(x, 16)); return [a, b == null ? a : b]; });
+/** Whether Caveat writes all of [text] (NFC, so a letter and its accent are one character where they can be). */
+export function handwritten(text) {
+  for (const ch of String(text).normalize('NFC')) {
+    const cp = ch.codePointAt(0);
+    if (!CAVEAT_RANGES.some(([a, b]) => cp >= a && cp <= b)) return false;
+  }
+  return true;
+}
+
+/** [t] shortened to fit [fits] with an ellipsis ("…"), by whole characters; never less than one character. */
+function ellipsize(t, fits) {
+  const ch = Array.from(t);
+  let keep = ch.length;
+  while (keep > 1 && !fits(ch.slice(0, keep).join('').trimEnd() + '…')) keep--;
+  return ch.slice(0, keep).join('').trimEnd() + '…';
+}
+/**
+ * A song's line on a cassette (HopbackCassette.fitSong): [width](title, artist, size) gives the line's width ("" for no
+ * artist). Set at [max], smaller down to [min] while it is too wide for [room]; still too wide, the artist is cut with
+ * an ellipsis while three of its letters stay, else left out and the title cut. Never wider than [room] but for a
+ * single letter and its ellipsis.
+ */
+export function fitSong(title, artist, room, max, min, width, step = 0.5) {
+  let size = max;
+  while (width(title, artist, size) > room && size > min) size = Math.max(min, size - step);
+  if (width(title, artist, size) <= room) return { title, artist, size };
+  if (artist) {
+    const a = ellipsize(artist, (x) => width(title, x, size) <= room);
+    if (Array.from(a).length >= 4 && width(title, a, size) <= room) return { title, artist: a, size };
+  }
+  if (width(title, '', size) <= room) return { title, artist: '', size };
+  return { title: ellipsize(title, (x) => width(x, '', size) <= room), artist: '', size };
+}
+/** A single text at [max] down to [min], then cut (the cassette's other lines: a side's name, a heading). */
+export function fitText(text, room, max, min, width, step = 0.5) {
+  const r = fitSong(text, '', room, max, min, (t, a, size) => width(t, size), step);
+  return { text: r.title, size: r.size };
+}
+
 // ---------------------------------------------------------------- video titles (HopbackDeck.cleanSong)
 
-const VIDEO_TAG = /\s*[(\[]\s*(?:official\s+)?(?:hd\s+|4k\s+)?(?:music\s+video|lyrics?\s+video|video\s+oficial|video|audio|visuali[sz]er|lyrics?)(?:\s+(?:hd|4k))?\s*[)\]]\s*$/i;
+const VIDEO_TAG = /\s*[(\[]\s*(?:official\s+)?(?:hd\s+|4k\s+)?(?:music\s+video|lyrics?\s+video|video\s+oficial|video|audio|visuali[sz]er|lyrics?)(?:\s+(?:hd|4k))?\s*[)\]]\s*\.?\s*$/i;
 const TOPIC = /\s+-\s+topic$/i;
 const CHANNEL = /^(.+?)\s*(?:music|official|official channel)$/i;
 const QUOTES = [['"', '"'], ['“', '”'], ['„', '“'], ['«', '»'], ["'", "'"], ['‘', '’']];
@@ -550,7 +650,7 @@ export function cards(model, S = EN, num = (n) => n.toLocaleString('en'), colour
         body = eyebrow(m, m.from || '') +
           '<div class="hb-stage"><div class="hb-sleeve">' + tiles.join('') + '</div>' +
           disc('<svg class="hb-lblsvg" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="hb-i-top" d="M50 50 m-38 0 a38 38 0 1 1 76 0"/></defs><text class="hb-svgd" font-weight="600" font-size="10.5" letter-spacing="1.6" fill="#f6e3e7" text-anchor="middle"><textPath href="#hb-i-top" startOffset="50%">HOPBACK' + (year ? ' · ' + esc(year) : '') + '</textPath></text><text x="50" y="76" class="hb-svgd" font-weight="600" font-size="9" letter-spacing="1" fill="#f6e3e7" text-anchor="middle">' + esc(S.label_side) + ' A</text></svg>', 'hb-spinning hb-crimson', '31%') + '</div>' +
-          '<h2 class="hb-big-wm">' + wordmark('d', 'hb-wmbig') + '<span class="hb-sr">hopback</span></h2>' +
+          '<h2 class="hb-big-wm">' + wordmark('d', 'hb-wmbig') + '<span class="hb-sr">hopback</span></h2>' + '<p class="hb-site-big">' + site() + '</p>' +
           '<p class="hb-rw">' + esc(S.subtitle) + (year ? ' · <span>' + esc(year) + '</span>' : '') + '</p>' +
           '<p class="hb-lead">' + rich(S.lead, { what: m.what || '', n: n - 1 }, num) + '</p>' +
           foot(i, n, '<span class="hb-tapnext">' + esc(S.tap) + ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>');
@@ -584,15 +684,14 @@ export function cards(model, S = EN, num = (n) => n.toLocaleString('en'), colour
         if (!(one.count > 0)) line = esc(say(S.heavy_rank, { service: m.source?.name || '' }));
         else if (m.share > 0 && m.share <= 0.5) line = rich(one.unit === 'minutes' ? S.heavy_share_min : S.heavy_share, { count, n: Math.max(2, Math.round(1 / m.share)) }, num);
         else line = rich(S.heavy_most, { count }, num);
-        // The No. 1's own song played most; else the song played most of all, with its artist.
-        const own = songs.find((s) => s.artist && squash(s.artist) === squash(one.name)) || one.song;
-        const song = own || songs[0];
+        // The No. 1's own song played most, shown once the record stops; none when the ranking names no song of
+        // theirs (the song played most of all has its own card: under the No. 1 it would read as theirs).
+        const song = songs.find((s) => s.artist && squash(s.artist) === squash(one.name)) || one.song;
         body = eyebrow(m, S.heavy_eb) +
           '<div class="hb-stage hb-turn">' + disc(cover(one.cover, one.name, 'hb-duo'), '', '26%') +
           '<span class="hb-sticker"><span class="hb-n' + (figure.length > 5 ? ' hb-long' : '') + '">' + esc(figure) + '</span>' + (one.count > 0 ? '<span class="hb-u">' + esc(unitWord) + '</span>' : '') + '</span>' + armSvg(TURN, 312, 300, true) + '</div>' +
           '<h2 class="hb-who' + (one.name.length > 18 ? ' hb-long' : '') + '">' + esc(one.name) + '</h2><p class="hb-line">' + line + '</p>' +
-          (song ? '<div class="hb-mini">' + cover(song.cover, song.title, 'hb-sq') + '<div><small>' + esc(own ? S.heavy_song : S.heavy_top_song) + '</small><b>' + esc(song.title) + '</b>' +
-            (!own && song.artist ? '<small>' + esc(song.artist) + '</small>' : '') + '</div>' +
+          (song ? '<div class="hb-mini hb-late">' + cover(song.cover, song.title, 'hb-sq') + '<div><small>' + esc(S.heavy_song) + '</small><b>' + esc(song.title) + '</b></div>' +
             (song.plays > 0 ? '<span class="hb-num">' + esc(num(song.plays)) + ' <small>' + esc(say(S.units.plays, { n: song.plays })) + '</small></span>' : '') + '</div>' : '') +
           foot(i, n);
         break;
@@ -604,11 +703,12 @@ export function cards(model, S = EN, num = (n) => n.toLocaleString('en'), colour
         const rows = isSongs ? songs.slice(0, 5).map((s) => ({ name: s.title, sub: s.artist, count: s.plays, unit: 'plays', cover: s.cover }))
           : a.slice(0, 5).map((x) => ({ name: x.name, count: x.count, unit: x.unit, cover: x.cover }));
         const max = Math.max(1, ...rows.map((r) => r.count || 0));
+        const reveal = countdown(rows.length);
         style = paint(rows[0].sub ? rows[0].name : rows[0].name, colours);
         title = S[kind + '_t'];
         body = eyebrow(m, m.periodLine || m.source?.name || '') +
           '<h2 class="hb-t">' + esc(S[kind + '_t']) + '</h2><p class="hb-sub">' + esc(S[kind + '_sub']) + '</p>' +
-          '<ol class="hb-rows">' + rows.map((r, k) => '<li class="hb-rv" style="--i:' + k + '"><span class="hb-ix">' + (k + 1) + '</span>' +
+          '<ol class="hb-rows">' + rows.map((r, k) => '<li class="hb-rv" style="--i:' + k + ';--d:' + reveal[k] + 'ms"><span class="hb-ix">' + (k + 1) + '</span>' +
             (isSongs ? '<span class="hb-sl">' + cover(r.cover, r.name, 'hb-sq') + disc('', 'hb-peek') + '</span>' : cover(r.cover, r.name, 'hb-av')) +
             '<span class="hb-tx"><b>' + esc(r.name) + '</b>' + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') +
             (r.count > 0 ? '<span class="hb-bar"><i style="width:' + Math.max(4, Math.round(r.count * 100 / max)) + '%"></i></span>' : '') + '</span>' +
@@ -725,8 +825,9 @@ export function recordable(g = globalThis) {
   if (!R || typeof R.isTypeSupported !== 'function' || !C || typeof C.prototype.captureStream !== 'function') return null;
   return videoType((t) => R.isTypeSupported(t));
 }
-/** The video's file name ("hopback-2026-label.mp4"). */
-export const videoName = (S, year, ext) => say(S.video_file, { year: year != null ? String(year) : 'hopback', ext });
+/** The video's file name ("hopback-2026-label.mp4", or "hopback-2026-tape.mp4" for the cassette). */
+export const videoName = (S, year, ext, tape = false) =>
+  say((tape && S.video_file_tape) || S.video_file, { year: year != null ? String(year) : 'hopback', ext });
 
 // ---------------------------------------------------------------- the site's model (from a data export)
 

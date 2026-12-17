@@ -352,6 +352,7 @@ for an empty one.
 | `SONGPORT_HOSTS` | none | Without `SONGPORT_PASSWORD`, the pages answer only to an IP address, `localhost`, a name without dots (`nas`) or a local one (`.local`, `.lan`, `.home.arpa`, `.internal`), and to the host of `SONGPORT_URL`: so a web page cannot reach them by pointing its own domain at your server. Other names you open Trackhop by, separated by commas (`music.example.org`). With a password every name works. |
 | `SONGPORT_USER` | none | The user name that goes with `SONGPORT_PASSWORD`: set, only this name signs in (otherwise any will do). With `SONGPORT_MULTIUSER`, the admin's name instead of `admin`. |
 | `SONGPORT_MULTIUSER` | off | `true`: [several people](#several-people-on-one-server), each with their own services and syncs, signing in with a user name and a password. Needs `SONGPORT_PASSWORD`. |
+| `SONGPORT_OAUTH` | on | `false`: AI assistants in the cloud cannot [sign in with OAuth](#api) here, whatever each person's own switch on **Tools › API** says. The API token keeps working. |
 | `SONGPORT_LOCALE` | English | Language of the texts that come from the engine: `it`, `de`, `fr`, `es`, `pt-BR`, `pl`, `ru`, `tr`, `zh`, `ja`, `ko`. |
 | `TZ` | `UTC` | Your time zone, such as `Europe/Rome`: the times of the scheduled syncs and of the log are in it. The schedules page shows the server's time. |
 | `SONGPORT_PORT` | `8080` | Port inside the container. |
@@ -1069,6 +1070,26 @@ only the computer itself can reach it. From a terminal or a script, the [`trackh
 does the same with less typing: `docker exec trackhop trackhop run --all`, no token needed inside
 the container. [Recipes](api-recipes) has ready-to-copy scripts for common jobs. The same token lets an AI assistant use Trackhop at `/mcp` (Model Context Protocol): [how](cli#with-an-ai-assistant-mcp).
 
+**Permissions** (preview). When you make the token you choose what it may do: *Read only*, *Run syncs* or
+*Everything* (the default), or one by one. Reading is always in; the others are `syncs.run` (run,
+stop, pause and resume syncs, and act on what a run left for review), `syncs.manage` (make, change,
+move and delete syncs, File playlists), `playlists.write` (make playlists, add and remove tracks,
+remove duplicates, back up) and `settings` (settings, notifications, followed artists, Lidarr,
+Hopback, reports). A call outside them answers `403` with the permission it needs. Signing in to
+services, the configuration, updates and reset need every permission. Tokens made before permissions
+existed may do everything, as before. `GET /api/v1/scopes` lists them.
+
+**AI assistants that sign in (OAuth)** (preview). Assistants that run in the cloud (Claude, ChatGPT, Grok,
+Muse) connect to `https://your-server/mcp` and sign in on Trackhop's own page, with no token to
+copy: Trackhop is its own small OAuth 2.1 server (PKCE, a token for an hour, renewed while the
+assistant uses it at least once every 30 days). On the page you choose what the assistant may do, with the same permissions. It needs the
+API on, `SONGPORT_PASSWORD` set, and `SONGPORT_URL` set to the `https://` address the assistant
+reaches (a [reverse proxy](#behind-a-reverse-proxy), a tunnel, or Tailscale). Every connected
+assistant is listed under **Tools › API**, *Connected assistants*, where you change what it may do
+or take its access back; turning the API off ends them all. `SONGPORT_OAUTH=false` turns this
+sign-in off for the whole server. Step by step: [AI agents in the cloud](ai-agents). This is new:
+please check what an assistant does, and [report any problem](https://github.com/xlollx/Trackhop/issues/new/choose).
+
 Every call is also described in `GET /api/v1/openapi.json` (OpenAPI 3, no token needed: it holds
 nothing of yours), for the tools that read one, such as Postman or a generated client. Ids in paths
 are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spotify`, `ytm`,
@@ -1088,6 +1109,12 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `GET /api/v1/log` | The server's last log lines (admin only). |
 | `GET /api/v1/diagnostics` | A report for asking for help (admin only): version, system, services, syncs, the last runs and the log since a time (`?since=24h`; `90m`, `7d`, `2w`), without secrets; names of syncs, playlists and tracks only with `?names=true`. With the last error and its signature. |
 | `POST /api/v1/report` | A GitHub issue made ready, never sent (admin only): `title`, `body`, `newIssueUrl` (prefilled). GitHub is searched for the error's signature first: `suggestion` is `new`, `comment` (an open issue has it: `comment` and `commentUrl`), `update` (fixed in a newer version, `latest`) or `comment_closed`. Body: `{"since"?, "names"?, "title"?, "description"?}`. |
+| `GET /api/v1/scopes` | The permissions (scopes) a token or an assistant can have, each with what it allows; `granted`: what this call's own token or assistant may do; `token`: what the API token may do; `oauth`: whether assistants can sign in. |
+| `PATCH /api/v1/token` | Change what the API token may do: `{"scopes": ["read", "syncs.run"]}` (`read` is always in; `"all"` for everything). Needs a token with every permission, or the command's own key. |
+| `GET /api/v1/oauth/grants` | The AI assistants signed in with OAuth: `id`, `client` (the name it gave itself), `redirectHost`, `user`, `scopes`, `created`, `lastUsed`; `enabled`, and the `mcp` address they connect to. |
+| `PATCH /api/v1/oauth/grants/{grant}` | Change what a connected assistant may do (narrower or wider), without signing in again: `{"scopes": [...]}`. The grant's `id`, or its name when only one has it. |
+| `DELETE /api/v1/oauth/grants/{grant}` | Take access back from one connected assistant: its tokens stop working at once. |
+| `DELETE /api/v1/oauth/grants` | Take access back from every connected assistant. |
 
 **Syncs**
 
@@ -1242,8 +1269,9 @@ multi sync whole.
 
 | Call | What it does |
 |---|---|
-| `GET /api/v1/hopback` | Hopback from real listening: the listening services connected (`source`, `service`, the `periods` each can tell, `countsPlays`) and every Hopback made (`hopback`), newest first: top artists and songs (with their plays where the service counts them), musical age, decades, covers, period, `from` and `card`. |
-| `POST /api/v1/hopback` | Make a Hopback from what you played on Last.fm, ListenBrainz, your own server's play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music: `{"source": "lastfm", "period": "month"}`; any other music service connected makes its own from its playlists and liked songs (`{"source": "qobuz"}`) (`half_year`, `year`; the nearest one the service can tell). Without `source`, the best service connected. Kept in your history, as in the app; it can take a minute (the songs' years and covers are looked up). |
+| `GET /api/v1/hopback` | Hopback from real listening or from your libraries: the sources (`source`, `service`, `connector`, the `periods` each can tell, `countsPlays`; a music service's library has `library: true`, its `source` being `library:<service>` where that service's plays are a source too) and every Hopback made (`hopback`), newest first: top artists and songs (with their plays where the service counts them), musical age, decades, covers, period, `from`, `libraries` (what was read of each library, when not all of it) and `card`. |
+| `POST /api/v1/hopback` | Make a Hopback from what you played on Last.fm, ListenBrainz, your own server's play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music: `{"source": "lastfm", "period": "month"}` (`half_year`, `year`; the nearest one the service can tell). Or from the playlists and liked songs of one or more music services: `{"source": "qobuz"}`, `{"source": "library:spotify,ytmusic"}`, or with the playlists picked, `{"libraries": [{"service": "spotify", "playlists": ["id1", "id2"], "liked": false}, {"service": "ytmusic"}]}` (`playlists` left out: every one you made; the same song on two services counts once). Without `source`, the best service connected. Kept in your history, as in the app; it can take a minute (the songs' years and covers are looked up). |
+| `GET /api/v1/hopback/libraries/{service}` | What a music service's library offers a Hopback: its liked songs (`liked`, or null) and the playlists you made there (`playlists`: `id`, `name`, `tracks`, -1 when not told), and `max`, the lists read at most. |
 | `GET /api/v1/hopback/{hopback}` | One Hopback, by its id or `latest`. |
 | `GET /api/v1/hopback/{hopback}/card` | Its card as a PNG image: a plainer card than the app's, with the same figures. |
 | `GET /api/v1/wrapped` | **Deprecated**: `GET /api/v1/hopback` under its old name (there its list also comes as `wrapped`). Kept for one release: use `/hopback`. |

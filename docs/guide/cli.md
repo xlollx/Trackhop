@@ -153,7 +153,7 @@ shows); a `<playlist>` its name or id.
 | Command | What it does |
 |---|---|
 | `trackhop hopback` | The listening services connected and your latest Hopback: top artists and songs, musical age, decades. `hopback list` lists the ones made before, `hopback show <id>` reads one. `trackhop wrapped` still works for one release (deprecated, the old name). |
-| `trackhop hopback new [--source lastfm] [--period month\|half_year\|year]` | Makes a Hopback from what you played on Last.fm, ListenBrainz, your own server's play counts, Spotify, Deezer, TIDAL or YouTube Music (the best one connected without `--source`), or from the playlists and liked songs of any other music service connected (`--source qobuz`: that service alone); kept in your history. |
+| `trackhop hopback new [--source lastfm] [--playlists spotify:liked,…] [--period month\|half_year\|year]` | Makes a Hopback from what you played on Last.fm, ListenBrainz, your own server's play counts, Spotify, Deezer, TIDAL or YouTube Music (the best one connected without `--source`), or from the playlists and liked songs of one or more music services (`--source qobuz`, or several split by commas, `--source library:spotify,ytmusic`: the same song on two counts once; `--playlists spotify:liked,spotify:<playlist id>,ytmusic` picks what each library reads: the whole library, `:all` playlists, `:liked` songs or your own playlists by id); kept in your history. |
 | `trackhop hopback card <file.png> [<hopback>]` | Saves a Hopback's card (the latest without `<hopback>`) as a PNG image. |
 | `trackhop poster <service> <playlist> [--layout classic\|minimal\|bold]` | What a poster of the playlist shows: the songs you play most first (marked `*`), its lineup and its colours; `--json` for everything needed to draw it. The page draws it: **Tools › Playlist poster**. |
 | `trackhop followed` | The artists you follow, what each is checked for, the schedule and the latest news. `followed check [--wait]` looks them up now; `followed mute <artist>`, `unmute`; `followed on`, `off`, `daily`, `weekly` set the scheduled look. |
@@ -202,6 +202,8 @@ shows); a `<playlist>` its name or id.
 | `trackhop settings`, `settings set <key> <value>` | The settings: `theme` (`system`, `light`, `dark`), `backupSchedule` (`manual`, `daily`, `weekly`), `backupFolder`, `wantedFolder`, `wantedFolderFormats` (`csv,simple_csv,m3u,text,json,lidarr`), `wantedFolderPerSync`, `updatesCheck`, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (never shown again: `lidarrApiKeySet` tells whether it is saved; changing `lidarrUrl` removes it), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
 | `trackhop update` | Whether a new version is out and whether [one click](docker#update-with-one-click) can install it (Docker, the admin's). `--now` asks the updater beside Trackhop to install it: Trackhop restarts in a moment, and a sync that is running stops. |
 | `trackhop tasks`, `trackhop task <id>` | The background tasks (backups, duplicates) and one of them. |
+| `trackhop assistants` | (preview) The AI assistants that signed in with OAuth: what each may do, when it was connected and last used. `assistants revoke <assistant>` takes access back (`all`: from every one); `assistants allow <assistant> read,syncs.run` changes what it may do, wider or narrower, with no new sign-in. |
+| `trackhop scopes`, `scopes token <scopes>` | (preview) The permissions (`read`, `syncs.run`, `syncs.manage`, `playlists.write`, `settings`); limits the API token to some of them (`all` gives it everything again). |
 | `trackhop log` | The server's last log lines (`--lines N`); the admin's only on a shared server. |
 | `trackhop signature`, `signature on`, `signature off` | Whether "Synced with Trackhop" is added as the last line of the description of the playlists Trackhop writes to, and turns it on or off (the same as `settings set descriptionSignature true\|false`). On by default; the line goes after the text already there, once, and never where it would not fit. |
 | `trackhop signature remove` | Takes that line off the end of the descriptions it was added to (the rest of each stays) and turns it off. A background task: `--wait` follows it. |
@@ -247,6 +249,9 @@ trackhop --url https://trackhop.example.org --token th_… syncs
 or set `TRACKHOP_URL` and `TRACKHOP_TOKEN`. The command is the same program as on the server, so
 any Trackhop Desktop has it; or call the [API](docker#api) directly.
 
+(preview) The token can be limited to what the command needs: *Read only*, *Run syncs* and more, chosen when
+you make it, or later with `trackhop scopes token read,syncs.run`.
+
 ## With an AI assistant (MCP)
 
 Trackhop speaks the [Model Context Protocol](https://modelcontextprotocol.io), so an AI assistant
@@ -275,7 +280,7 @@ tools allow:
 | `find_setlists` | The latest setlists of a playlist's artists from setlist.fm, with the songs ready to make one a playlist ("make me a playlist of what Muse played last week") |
 | `find_records` | The records and official shops of a playlist's artists, with shop searches ("where can I buy vinyl of the bands in my running playlist?") |
 | `find_concerts` | The upcoming concerts of a playlist's artists in a country, with ticket links ("is anyone from my road-trip playlist playing in Italy?") |
-| `get_hopback`, `make_hopback` | Your Hopback from what you really played ("what did I listen to most this year?"), and a new one from a listening service and a period. The old names `get_wrapped` and `make_wrapped` still answer for one release (deprecated, not listed) |
+| `get_hopback`, `make_hopback` | Your Hopback from what you really played ("what did I listen to most this year?"), and a new one from a listening service and a period, or from the libraries of several music services (`playlists`: `spotify`, `spotify:liked`, `spotify:<playlist id>`). The old names `get_wrapped` and `make_wrapped` still answer for one release (deprecated, not listed) |
 | `get_playlist_poster` | What a poster of a playlist shows: the songs you play most first, its artists and its colours |
 | `list_followed_artists`, `follow_artist`, `check_followed_artists` | The artists you follow and their latest news; follow one ("tell me when Muse announces a concert"); look for news now |
 | `list_files`, `get_file_patterns`, `set_file_patterns`, `try_file_patterns` | The File playlists, and how names in imported files are read |
@@ -304,10 +309,17 @@ with the command's path from [the table above](#where-it-is) (on Windows, write 
 `claude mcp add trackhop -- /opt/trackhop/bin/trackhop-cli mcp`. Trackhop has to be running when the
 assistant uses a tool; it can be started after the assistant.
 
-**A server elsewhere**: the server answers MCP at `https://your-server/mcp` (Streamable HTTP), with
-the API's token from **Tools › API** sent as `Authorization: Bearer th_…`. In Claude Code:
+**A server elsewhere**: the server answers MCP at `https://your-server/mcp` (Streamable HTTP).
+The easy way for assistants in the cloud (claude.ai and Claude Duet, ChatGPT, Grok, Muse) is to add
+that address as a custom connector and sign in on Trackhop's own page, where you choose what the
+assistant may do; no token to copy. Step by step: [Use Trackhop from AI agents](ai-agents).
+This sign-in is a preview, new: please check what an assistant does, and
+[report any problem](https://github.com/xlollx/Trackhop/issues/new/choose). Or send
+the API's token from **Tools › API** as `Authorization: Bearer th_…`. In Claude Code:
 `claude mcp add --transport http trackhop https://your-server/mcp --header "Authorization: Bearer th_…"`.
 Or run the command locally against it: `"args": ["--url", "https://your-server", "--token", "th_…", "mcp"]`.
 
-The token is as good as your password for Trackhop: give it only to assistants you trust. Nothing
+The token is as good as your password for Trackhop, within what you let it do: give it only to
+assistants you trust, and limit it to *Read only* or *Run syncs* when that is all they need. An
+assistant sees only the tools it is allowed. Nothing
 goes to the assistant unless it calls a tool, and Trackhop sends nothing anywhere by itself.

@@ -1696,7 +1696,7 @@
     <string name="discover_subtitle">내 음악으로 놀고 공유하세요. 직접 공유하지 않으면 아무것도 휴대폰 밖으로 나가지 않습니다.</string>
     <string name="discover_wrapped_title">Hopback</string>
     <string name="hopback_subtitle">한 해 되감기</string>
-    <string name="discover_wrapped_desc">아티스트, 시대, 그리고 나의 ‘음악 나이’를 스토리용 카드에.</string>
+    <string name="discover_wrapped_desc">많이 들은 아티스트와 곡, 시대, 그리고 나의 ‘음악 나이’를 레코드나 카세트로 공유해요.</string>
     <string name="discover_wrapped_button">내 카드 만들기</string>
     <string name="discover_link_title">유니버설 링크</string>
     <string name="discover_link_desc">받는 사람의 서비스에서 열리는 플레이리스트나 곡.</string>
@@ -1844,9 +1844,6 @@
     <string name="discover_wrapped_minutes">분 분량의 음악</string>
     <string name="discover_wrapped_oldest">가장 오래된 곡</string>
     <string name="discover_wrapped_newest">가장 최근에 추가한 곡</string>
-    <string name="discover_wrapped_pick">포함할 서비스</string>
-    <string name="discover_wrapped_pick_hint">선택한 서비스만 읽습니다. 선택은 다음을 위해 저장되며 언제든 바꿀 수 있습니다.</string>
-    <string name="discover_wrapped_keep_one">서비스를 하나 이상 남겨 두세요.</string>
     <string name="discover_wrapped_new">새로 만들기</string>
     <string name="discover_wrapped_history">기록</string>
     <string name="discover_wrapped_delete">이 Hopback 삭제</string>
@@ -1921,25 +1918,18 @@
     <string name="whats_new_113_covers_title">휴대폰에서 그리는 커버</string>
     <string name="whats_new_113_covers_body">포스터용 커버 스타일 5가지, AI 없이 아무것도 보내지 않습니다. 커버는 플레이리스트에 실제로 많은 아티스트에서 고릅니다.</string>
     <string name="discover_wrapped_covers">커버를 찾는 중…</string>
-    <string name="discover_wrapped_source">재생 기록을 가져올 서비스</string>
-    <string name="discover_wrapped_source_hint">Trackhop이 그곳에서 들은 음악을 읽어 Hopback을 만들어요. 실제로 들은 음악이 플레이리스트보다 더 많은 걸 말해 줘요.</string>
-    <string name="discover_wrapped_playlists">플레이리스트</string>
     <string name="discover_wrapped_period_month">1개월</string>
     <string name="discover_wrapped_period_half">6개월</string>
     <string name="discover_wrapped_period_year">12개월</string>
-    <string name="discover_wrapped_recent_hint">%1$s은(는) 재생 횟수를 세지 않아요. 최근에 들은 곡으로 카드를 만들어요.</string>
     <string name="discover_wrapped_from_listening">%1$s 감상 기록 기준</string>
     <string name="discover_wrapped_from_playlists">내 플레이리스트 기준</string>
     <string name="discover_wrapped_from_library">%1$s의 플레이리스트와 좋아요한 곡에서</string>
-    <string name="discover_wrapped_library_hint">%1$s의 플레이리스트와 좋아요한 곡으로 만들어요. %1$s은(는) 재생 기록을 공유하지 않아요.</string>
     <string name="discover_wrapped_eyebrow_month">나의 지난 1개월</string>
     <string name="discover_wrapped_eyebrow_half">나의 지난 6개월</string>
     <string name="discover_wrapped_eyebrow_year">나의 지난 12개월</string>
     <string name="discover_wrapped_eyebrow_recent">최근 들은 곡</string>
     <string name="discover_wrapped_period_all">전체 기간</string>
     <string name="discover_wrapped_eyebrow_all">나의 인기곡</string>
-    <string name="discover_wrapped_all_hint_counts">%1$s은(는) 재생한 모든 횟수를 세요. 카드는 그곳의 모든 재생을 다뤄요.</string>
-    <string name="discover_wrapped_all_hint_rank">%1$s은(는) 기간을 밝히지 않고 인기곡 순위를 매겨요. 카드는 그 순위를 따라요.</string>
     <string name="discover_wrapped_top_tracks">많이 들은 곡</string>
     <string name="discover_wrapped_plays_label">재생 횟수</string>
     <string name="discover_wrapped_discovery">이번 기간의 발견</string>
@@ -4535,7 +4525,6 @@
     <string name="hopback_card_rotation_library">라이브러리에 %1$s.</string>
     <string name="hopback_card_rotation_ranked">%1$s 순위 기준 나의 1위.</string>
     <string name="hopback_card_rotation_song">가장 많이 들은 곡</string>
-    <string name="hopback_card_rotation_top_song">가장 많이 들은 곡</string>
     <string name="hopback_card_top_songs_title">가장 많이 들은 곡</string>
     <string name="hopback_card_top_songs_sub">가장 자주 튼 곡들.</string>
     <string name="hopback_card_top_artists_present">가장 많이 담긴 아티스트</string>
@@ -4581,8 +4570,71 @@
     <string name="hopback_card_label_dark">어두운 배경</string>
     <string name="hopback_card_label_light">밝은 배경</string>
     <string name="hopback_card_label_colour">라벨 색 %1$d/%2$d</string>
+    <string name="hopback_card_pick_label">이미지에 표시할 내용</string>
+    <string name="hopback_card_pick_artists">아티스트</string>
+    <string name="hopback_card_pick_songs">곡</string>
+    <string name="hopback_card_tape_styles">카세트 스타일</string>
+    <string name="hopback_card_tape_cassette">카세트</string>
+    <string name="hopback_card_tape_case">케이스</string>
+    <string name="hopback_card_tape_player">플레이어</string>
+    <string name="hopback_card_tape_type">타입 I</string>
     <string name="hopback_new_sheet_title">새 Hopback 만들 곳</string>
     <string name="hopback_new_from_library">플레이리스트와 좋아요한 곡</string>
+    <string name="hopback_new_sheet_sub">한 서비스의 감상 기록이나 여러 서비스의 보관함으로.</string>
+    <string name="hopback_src_listening">감상 기록에서</string>
+    <string name="hopback_src_one_at_a_time">하나만</string>
+    <string name="hopback_src_no_mix">보관함과 합산하지 않아요. 재생과 저장한 곡은 세는 방식이 달라요.</string>
+    <string name="hopback_src_library">보관함에서</string>
+    <string name="hopback_src_several">여러 개 선택 가능</string>
+    <string name="hopback_src_playlists_label">플레이리스트:</string>
+    <string name="hopback_src_value_all">전체</string>
+    <string name="hopback_src_value_all_n">전체 (%1$d)</string>
+    <string name="hopback_src_value_some">%2$d개 중 %1$d개</string>
+    <string name="hopback_src_value_none">없음</string>
+    <string name="hopback_src_with_liked">%1$s + 좋아요</string>
+    <plurals name="hopback_src_summary">
+        <item quantity="other">서비스 %1$d개 · 중복 곡은 한 번만 세요</item>
+    </plurals>
+    <string name="hopback_src_make">Hopback 만들기</string>
+    <string name="hopback_page_made_from">만든 곳</string>
+    <string name="hopback_page_change">변경</string>
+    <string name="hopback_filter_title">%1$s 플레이리스트</string>
+    <string name="hopback_filter_search">내 플레이리스트 검색</string>
+    <plurals name="hopback_filter_count">
+        <item quantity="other">플레이리스트 %2$d개 중 %1$d개</item>
+    </plurals>
+    <string name="hopback_filter_all">전체</string>
+    <string name="hopback_filter_none">없음</string>
+    <string name="hopback_filter_favourites">좋아요</string>
+    <string name="hopback_filter_yours">내 플레이리스트</string>
+    <string name="hopback_filter_no_count">곡 수 정보 없음</string>
+    <string name="hopback_filter_own_only">직접 만든 플레이리스트만 있어요. 팔로우한 플레이리스트는 읽지 않아요.</string>
+    <plurals name="hopback_filter_up_to">
+        <item quantity="other">최대 %1$s곡</item>
+    </plurals>
+    <plurals name="hopback_filter_up_to_liked">
+        <item quantity="other">최대 %1$s곡 + 좋아요한 곡</item>
+    </plurals>
+    <string name="hopback_filter_once">여러 플레이리스트에 있는 곡은 한 번만 세요</string>
+    <string name="hopback_filter_done">완료</string>
+    <plurals name="hopback_from_playlists">
+        <item quantity="other">플레이리스트 %1$d개</item>
+    </plurals>
+    <plurals name="hopback_from_playlists_no_liked">
+        <item quantity="other">플레이리스트 %1$d개, 좋아요 제외</item>
+    </plurals>
+    <string name="hopback_from_no_liked">좋아요 제외</string>
+    <string name="hopback_from_liked_only">좋아요한 곡만</string>
+    <string name="hopback_from_two">%1$s + %2$s</string>
+    <plurals name="hopback_from_more">
+        <item quantity="other">%1$s 외 %2$d개 서비스</item>
+    </plurals>
+    <string name="hopback_label_from">%1$s에서</string>
+    <string name="hopback_label_from_two">%1$s, %2$s에서</string>
+    <plurals name="hopback_label_from_more">
+        <item quantity="other">%1$s 외 %2$d개 서비스에서</item>
+    </plurals>
+    <string name="hopback_label_from_detail">%1$s (%2$s)</string>
     <plurals name="hopback_card_n_plays">
         <item quantity="other">%1$s회 재생</item>
     </plurals>
@@ -4604,6 +4656,12 @@
     <plurals name="hopback_card_unit_hours">
         <item quantity="other">시간</item>
     </plurals>
+    <string name="whats_new_241_libraries_title">여러 보관함으로 만드는 Hopback</string>
+    <string name="whats_new_241_libraries_body">여러 서비스의 보관함을 한꺼번에 사용해 새 Hopback을 만들 수 있어요(Spotify도). 서비스마다 좋아요 곡과 직접 만든 플레이리스트를 고르세요. 두 서비스나 두 플레이리스트에 있는 같은 곡은 한 번만 세요.</string>
+    <string name="whats_new_241_cassette_title">내 곡을 카세트에</string>
+    <string name="whats_new_241_cassette_body">마지막 카드에서 아티스트를 곡으로 바꾸면 가장 많이 들은 곡이 세 가지 스타일(카세트, 케이스, 플레이어)의 카세트가 돼요. 이미지나 릴이 돌아가는 짧은 동영상으로 공유하세요.</string>
+    <string name="whats_new_241_countdown_title">1위까지 카운트다운</string>
+    <string name="whats_new_241_countdown_body">톱 5가 5위부터 1위까지 하나씩 나오고, 공유하는 모든 카드에 trackhop.org/hopback이 들어가요.</string>
     <string name="whats_new_24_hopback_title">Hopback: 한 해 되감기</string>
     <string name="whats_new_24_hopback_body">내가 들은 음악을 카드 스토리로. 나의 1위 맞히기, 가장 많이 들은 곡, 나의 연대, 마지막엔 레코드 라벨이 되어 이미지나 짧은 동영상으로 공유할 수 있어요. 발견 › Hopback에서.</string>
     <string name="whats_new_24_vinyl_title">바이닐이 기본 스타일</string>

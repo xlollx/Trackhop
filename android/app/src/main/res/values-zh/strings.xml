@@ -1697,7 +1697,7 @@
     <string name="discover_subtitle">玩转你的音乐，并分享出去。除非你自己分享，否则任何内容都不会离开手机。</string>
     <string name="discover_wrapped_title">Hopback</string>
     <string name="hopback_subtitle">年度回放</string>
-    <string name="discover_wrapped_desc">艺人、年代和你的“音乐年龄”，做成一张适合发快拍的卡片。</string>
+    <string name="discover_wrapped_desc">最常听的艺人和歌曲、年代和你的“音乐年龄”，做成唱片或磁带来分享。</string>
     <string name="discover_wrapped_button">生成我的卡片</string>
     <string name="discover_link_title">通用链接</string>
     <string name="discover_link_desc">在接收者自己的服务上打开的歌单或歌曲。</string>
@@ -1845,9 +1845,6 @@
     <string name="discover_wrapped_minutes">分钟的音乐</string>
     <string name="discover_wrapped_oldest">最老的歌</string>
     <string name="discover_wrapped_newest">最近添加</string>
-    <string name="discover_wrapped_pick">要包含的服务</string>
-    <string name="discover_wrapped_pick_hint">只读取勾选的服务。你的选择会保留到下次，每次都可以修改。</string>
-    <string name="discover_wrapped_keep_one">请至少保留一个服务。</string>
     <string name="discover_wrapped_new">重新生成</string>
     <string name="discover_wrapped_history">历史记录</string>
     <string name="discover_wrapped_delete">删除这个 Hopback</string>
@@ -1922,25 +1919,18 @@
     <string name="whats_new_113_covers_title">在手机上绘制的封面</string>
     <string name="whats_new_113_covers_body">海报有五种封面样式，无需 AI，不发送任何数据；封面从歌单里真正常见的艺人中挑选。</string>
     <string name="discover_wrapped_covers">正在查找封面…</string>
-    <string name="discover_wrapped_source">播放记录取自</string>
-    <string name="discover_wrapped_source_hint">Trackhop 读取你在那里听过的歌，用它们做成你的 Hopback。你真正听过的歌，比歌单更能说明你。</string>
-    <string name="discover_wrapped_playlists">歌单</string>
     <string name="discover_wrapped_period_month">近一个月</string>
     <string name="discover_wrapped_period_half">近半年</string>
     <string name="discover_wrapped_period_year">近一年</string>
-    <string name="discover_wrapped_recent_hint">%1$s 不统计播放次数：卡片根据你最近播放的歌曲生成。</string>
     <string name="discover_wrapped_from_listening">来自你在 %1$s 的收听记录</string>
     <string name="discover_wrapped_from_playlists">来自你的歌单</string>
     <string name="discover_wrapped_from_library">来自你在 %1$s 的歌单和喜欢的歌曲</string>
-    <string name="discover_wrapped_library_hint">根据你在 %1$s 的歌单和喜欢的歌曲制作：%1$s 不提供播放记录。</string>
     <string name="discover_wrapped_eyebrow_month">我的近一个月</string>
     <string name="discover_wrapped_eyebrow_half">我的近半年</string>
     <string name="discover_wrapped_eyebrow_year">我的近一年</string>
     <string name="discover_wrapped_eyebrow_recent">我最近的播放</string>
     <string name="discover_wrapped_period_all">全部时间</string>
     <string name="discover_wrapped_eyebrow_all">我的热门歌曲</string>
-    <string name="discover_wrapped_all_hint_counts">%1$s 统计它播放的每一次：卡片涵盖你在那里的全部播放。</string>
-    <string name="discover_wrapped_all_hint_rank">%1$s 对你的热门歌曲排名，但未说明时间范围：卡片按其排名生成。</string>
     <string name="discover_wrapped_top_tracks">最常听的歌曲</string>
     <string name="discover_wrapped_plays_label">播放次数</string>
     <string name="discover_wrapped_discovery">本期新发现</string>
@@ -4536,7 +4526,6 @@
     <string name="hopback_card_rotation_library">音乐库中有 %1$s。</string>
     <string name="hopback_card_rotation_ranked">按 %1$s 的排名，你的第一名。</string>
     <string name="hopback_card_rotation_song">你最常听的歌</string>
-    <string name="hopback_card_rotation_top_song">你最常听的歌</string>
     <string name="hopback_card_top_songs_title">最常播放的歌曲</string>
     <string name="hopback_card_top_songs_sub">你放得最多的那些。</string>
     <string name="hopback_card_top_artists_present">收藏最多的艺人</string>
@@ -4582,8 +4571,71 @@
     <string name="hopback_card_label_dark">深色背景</string>
     <string name="hopback_card_label_light">浅色背景</string>
     <string name="hopback_card_label_colour">标签颜色 %1$d/%2$d</string>
+    <string name="hopback_card_pick_label">图片显示的内容</string>
+    <string name="hopback_card_pick_artists">艺人</string>
+    <string name="hopback_card_pick_songs">歌曲</string>
+    <string name="hopback_card_tape_styles">磁带样式</string>
+    <string name="hopback_card_tape_cassette">磁带</string>
+    <string name="hopback_card_tape_case">磁带盒</string>
+    <string name="hopback_card_tape_player">播放器</string>
+    <string name="hopback_card_tape_type">I 型</string>
     <string name="hopback_new_sheet_title">用这里新建 Hopback</string>
     <string name="hopback_new_from_library">歌单和喜欢的歌曲</string>
+    <string name="hopback_new_sheet_sub">一个服务的收听记录，或多个服务的音乐库。</string>
+    <string name="hopback_src_listening">来自收听记录</string>
+    <string name="hopback_src_one_at_a_time">一次一个</string>
+    <string name="hopback_src_no_mix">不与音乐库合计：收听和收藏的歌曲计算方式不同。</string>
+    <string name="hopback_src_library">来自音乐库</string>
+    <string name="hopback_src_several">可多选</string>
+    <string name="hopback_src_playlists_label">歌单：</string>
+    <string name="hopback_src_value_all">全部</string>
+    <string name="hopback_src_value_all_n">全部（%1$d）</string>
+    <string name="hopback_src_value_some">%2$d 个中的 %1$d 个</string>
+    <string name="hopback_src_value_none">无</string>
+    <string name="hopback_src_with_liked">%1$s + 喜欢的歌曲</string>
+    <plurals name="hopback_src_summary">
+        <item quantity="other">%1$d 个服务 · 重复的歌曲只算一次</item>
+    </plurals>
+    <string name="hopback_src_make">制作 Hopback</string>
+    <string name="hopback_page_made_from">来源</string>
+    <string name="hopback_page_change">更改</string>
+    <string name="hopback_filter_title">%1$s 的歌单</string>
+    <string name="hopback_filter_search">搜索你的歌单</string>
+    <plurals name="hopback_filter_count">
+        <item quantity="other">%2$d 个歌单中的 %1$d 个</item>
+    </plurals>
+    <string name="hopback_filter_all">全部</string>
+    <string name="hopback_filter_none">无</string>
+    <string name="hopback_filter_favourites">喜欢</string>
+    <string name="hopback_filter_yours">你的歌单</string>
+    <string name="hopback_filter_no_count">未提供歌曲数</string>
+    <string name="hopback_filter_own_only">这里只有你创建的歌单：你关注的歌单不会读取。</string>
+    <plurals name="hopback_filter_up_to">
+        <item quantity="other">最多 %1$s 首歌曲</item>
+    </plurals>
+    <plurals name="hopback_filter_up_to_liked">
+        <item quantity="other">最多 %1$s 首歌曲，另加喜欢的歌曲</item>
+    </plurals>
+    <string name="hopback_filter_once">多个歌单中的歌曲只算一次</string>
+    <string name="hopback_filter_done">完成</string>
+    <plurals name="hopback_from_playlists">
+        <item quantity="other">%1$d 个歌单</item>
+    </plurals>
+    <plurals name="hopback_from_playlists_no_liked">
+        <item quantity="other">%1$d 个歌单，不含喜欢的歌曲</item>
+    </plurals>
+    <string name="hopback_from_no_liked">不含喜欢的歌曲</string>
+    <string name="hopback_from_liked_only">仅喜欢的歌曲</string>
+    <string name="hopback_from_two">%1$s + %2$s</string>
+    <plurals name="hopback_from_more">
+        <item quantity="other">%1$s + 另外 %2$d 个服务</item>
+    </plurals>
+    <string name="hopback_label_from">来自 %1$s</string>
+    <string name="hopback_label_from_two">来自 %1$s 和 %2$s</string>
+    <plurals name="hopback_label_from_more">
+        <item quantity="other">来自 %1$s 和另外 %2$d 个服务</item>
+    </plurals>
+    <string name="hopback_label_from_detail">%1$s（%2$s）</string>
     <plurals name="hopback_card_n_plays">
         <item quantity="other">%1$s 次播放</item>
     </plurals>
@@ -4605,6 +4657,12 @@
     <plurals name="hopback_card_unit_hours">
         <item quantity="other">小时</item>
     </plurals>
+    <string name="whats_new_241_libraries_title">用多个音乐库生成 Hopback</string>
+    <string name="whats_new_241_libraries_body">可同时用多个服务的音乐库新建 Hopback（也包括 Spotify），并为每个服务选择喜欢的歌曲和你创建的歌单。同一首歌在两个服务或两个歌单中只算一次。</string>
+    <string name="whats_new_241_cassette_title">把你的歌做成磁带</string>
+    <string name="whats_new_241_cassette_body">在最后一张卡片上从“艺人”切换到“歌曲”：最常听的歌曲做成磁带，三种样式（磁带、磁带盒、播放器），可作为图片或卷盘转动的短视频分享。</string>
+    <string name="whats_new_241_countdown_title">倒数到你的第 1 名</string>
+    <string name="whats_new_241_countdown_body">前五名从第 5 名到第 1 名逐一揭晓，你分享的每张卡片都标有 trackhop.org/hopback。</string>
     <string name="whats_new_24_hopback_title">Hopback：年度回放</string>
     <string name="whats_new_24_hopback_body">把你听的音乐做成一组卡片故事：猜你的第一名、最常听的歌、你的年代，最后是一张唱片标签，可作为图片或短视频分享。在发现 › Hopback。</string>
     <string name="whats_new_24_vinyl_title">黑胶成为默认风格</string>

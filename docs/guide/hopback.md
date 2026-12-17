@@ -22,18 +22,22 @@ Hopback is made on your phone.
 - **Guess your No. 1**: three records, your top three artists shuffled; tap the one you think it is
   (or skip the guess).
 - **Your No. 1**, and the song of theirs you played most.
-- **Your top songs** and your **most played artists**. Made from playlists and liked songs instead
-  of plays, it shows your **most present artists**.
+- **Your top songs** and your **most played artists**, counting down from No. 5 to No. 1. Made from
+  playlists and liked songs instead of plays, it shows your **most present artists**.
 - **How much music**: the different songs and artists, only where the service really counts them.
 - **Your decades**: how your music splits across the 60s, 70s, 80s and on.
 - **Record speed**: your musical age ("you listen like someone born in…") as a turntable says it,
   33⅓, 45 or 78 rpm.
 - **Side A and side B**: the songs you kept spinning, and the new or oldest ones.
-- **The label**: a record label with your top five, to keep.
+- **The label**: a record label with your top five artists, to keep; or your top songs on a
+  **cassette**.
 
 The label is shared as a tall picture for **stories**, a **square** one for posts, or a short
 **video** of the record turning. Choose its look first: a light or dark background and one of six
-label colours. Below the story the page keeps every figure: top artists, decades, the numbers, the
+label colours. **Artists** and **Songs** choose what the picture shows: your top artists on the
+record, or your top songs on a cassette in one of three styles, **Cassette** (a printed label),
+**Case** (a handwritten card next to the tape) or **Player** (a walkman with the track list); its
+video turns the reels. Every card, picture and video says trackhop.org/hopback. Below the story the page keeps every figure: top artists, decades, the numbers, the
 oldest song and the latest addition.
 
 ## How is it different from a service's year-end recap?
@@ -50,11 +54,17 @@ that have no year-end recap at all, and it can mix several of them into one Hopb
 2. **Connect your service**: *Accounts → Add connector*, signing in on the service's own page.
    One service is enough.
 3. Open the **Discover** tab and tap **Hopback**.
-4. Under **Take your plays from**, pick a service that knows what you play, and the period; or pick
-   **Playlists** and, under **Services to include**, tick the services to read (your choice is
-   remembered for next time).
-5. Tap **Make my card** (**Make a new one** the next time). Trackhop reads, counts, and makes your
-   Hopback.
+4. **Made from** says what your Hopback will be made from. To change it, tap **Change**: under
+   **Make a new Hopback from**, pick
+   - **From your listening** (one at a time): a service that knows what you play, and the period;
+   - or **From your library** (more than one too): tick the services to read. Under each one,
+     **Playlists** opens the list of your liked songs and the playlists you made, with search,
+     **All** and **None**: keep the ones you want. A song on two services or in two playlists
+     counts once.
+
+   Your choice is remembered for next time.
+5. Tap **Make Hopback** (or, on the page, **Make my card**, then **Make a new one**). Trackhop
+   reads, counts, and makes your Hopback.
 6. Tap **Play your Hopback** to watch the story, and share the label on the last card as a story,
    a square picture or a video, or just keep it.
 
@@ -79,8 +89,11 @@ Trackhop picks the best one you have:
 
 Your Hopback then adds your **top songs** of the period with their covers, and, with Last.fm, the
 **discovery of the period**: the artist you played most who was not in your previous period. Under
-**Take your plays from** you pick where to read from and the period: each service makes its own
-Hopback. **Playlists** makes it from what you keep instead. Your Hopback always says which it is.
+**From your listening** you pick one service and the period: each service makes its own Hopback.
+**From your library** makes it from what you keep instead, from one service or several together
+(Spotify's library too, and TIDAL's in the GitHub and F-Droid version); plays and saved songs are
+never mixed, since they are counted differently. Your Hopback always says what it was made from, on
+its first card and on the label ("From Spotify (4 playlists) and YouTube Music").
 
 ## Does it keep my old ones?
 

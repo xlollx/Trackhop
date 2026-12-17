@@ -1731,7 +1731,7 @@
     <string name="discover_subtitle">Müziğinle oyna ve paylaş. Sen paylaşmadıkça hiçbir şey telefonundan çıkmaz.</string>
     <string name="discover_wrapped_title">Hopback</string>
     <string name="hopback_subtitle">Yılı geri sar</string>
-    <string name="discover_wrapped_desc">Sanatçılar, on yıllar ve “müzik yaşın”, hikâyeler için bir kartta.</string>
+    <string name="discover_wrapped_desc">En çok dinlediğin sanatçılar ve şarkılar, on yıllar ve “müzik yaşın”, bir plakta ya da kasette paylaşmak için.</string>
     <string name="discover_wrapped_button">Kartımı oluştur</string>
     <string name="discover_link_title">Evrensel bağlantı</string>
     <string name="discover_link_desc">Alan kişinin kendi servisinde açılan bir çalma listesi ya da şarkı.</string>
@@ -1879,9 +1879,6 @@
     <string name="discover_wrapped_minutes">Dakikalık müzik</string>
     <string name="discover_wrapped_oldest">En eski şarkı</string>
     <string name="discover_wrapped_newest">En son eklenen</string>
-    <string name="discover_wrapped_pick">Dahil edilecek servisler</string>
-    <string name="discover_wrapped_pick_hint">Yalnızca işaretlediğin servisler okunur. Seçimin bir dahaki sefere saklanır ve her seferinde değiştirebilirsin.</string>
-    <string name="discover_wrapped_keep_one">En az bir servis bırak.</string>
     <string name="discover_wrapped_new">Yenisini oluştur</string>
     <string name="discover_wrapped_history">Geçmiş</string>
     <string name="discover_wrapped_delete">Bu Hopback\'i sil</string>
@@ -1956,25 +1953,18 @@
     <string name="whats_new_113_covers_title">Telefonda çizilen kapaklar</string>
     <string name="whats_new_113_covers_body">Poster için beş kapak stili, yapay zekâsız ve hiçbir şey göndermeden; kapaklar listede gerçekten olan sanatçılardan seçilir.</string>
     <string name="discover_wrapped_covers">Kapaklar aranıyor…</string>
-    <string name="discover_wrapped_source">Dinlemeleri şuradan al</string>
-    <string name="discover_wrapped_source_hint">Trackhop orada dinlediklerini okur ve Hopback\'ini bundan yapar. Gerçekten dinlediklerin, çalma listelerinden daha çok şey anlatır.</string>
-    <string name="discover_wrapped_playlists">Çalma listeleri</string>
     <string name="discover_wrapped_period_month">Son ay</string>
     <string name="discover_wrapped_period_half">6 ay</string>
     <string name="discover_wrapped_period_year">12 ay</string>
-    <string name="discover_wrapped_recent_hint">%1$s dinlenme sayısı tutmaz: kart son dinlediklerinden yapılır.</string>
     <string name="discover_wrapped_from_listening">%1$s dinlemelerinden</string>
     <string name="discover_wrapped_from_playlists">Çalma listelerinden</string>
     <string name="discover_wrapped_from_library">%1$s üzerindeki çalma listelerinden ve beğendiğin şarkılardan</string>
-    <string name="discover_wrapped_library_hint">%1$s üzerindeki çalma listelerinden ve beğendiğin şarkılardan yapılır: %1$s dinlemelerini paylaşmaz.</string>
     <string name="discover_wrapped_eyebrow_month">Son ayım</string>
     <string name="discover_wrapped_eyebrow_half">Son 6 ayım</string>
     <string name="discover_wrapped_eyebrow_year">Son 12 ayım</string>
     <string name="discover_wrapped_eyebrow_recent">Son dinlediklerim</string>
     <string name="discover_wrapped_period_all">Tüm zamanlar</string>
     <string name="discover_wrapped_eyebrow_all">En iyi şarkılarım</string>
-    <string name="discover_wrapped_all_hint_counts">%1$s çaldığı her dinlenmeyi sayar: kart oradaki tüm dinlenmelerini kapsar.</string>
-    <string name="discover_wrapped_all_hint_rank">%1$s en iyi şarkılarını hangi dönem olduğunu söylemeden sıralar: kart bu sıralamayı izler.</string>
     <string name="discover_wrapped_top_tracks">En çok dinlenen şarkılar</string>
     <string name="discover_wrapped_plays_label">Dinlenme</string>
     <string name="discover_wrapped_discovery">Dönemin keşfi</string>
@@ -4672,7 +4662,6 @@
     <string name="hopback_card_rotation_library">Kitaplığında %1$s.</string>
     <string name="hopback_card_rotation_ranked">%1$s sıralamasına göre 1 numaran.</string>
     <string name="hopback_card_rotation_song">En çok dinlediğin şarkısı</string>
-    <string name="hopback_card_rotation_top_song">En çok dinlediğin şarkı</string>
     <string name="hopback_card_top_songs_title">En çok dinlenen şarkılar</string>
     <string name="hopback_card_top_songs_sub">En sık çaldıkların.</string>
     <string name="hopback_card_top_artists_present">En çok yer alan sanatçılar</string>
@@ -4718,8 +4707,79 @@
     <string name="hopback_card_label_dark">Koyu arka plan</string>
     <string name="hopback_card_label_light">Açık arka plan</string>
     <string name="hopback_card_label_colour">Etiket rengi %1$d / %2$d</string>
+    <string name="hopback_card_pick_label">Görselde ne gösterilsin</string>
+    <string name="hopback_card_pick_artists">Sanatçılar</string>
+    <string name="hopback_card_pick_songs">Şarkılar</string>
+    <string name="hopback_card_tape_styles">Kaset stili</string>
+    <string name="hopback_card_tape_cassette">Kaset</string>
+    <string name="hopback_card_tape_case">Kutu</string>
+    <string name="hopback_card_tape_player">Çalar</string>
+    <string name="hopback_card_tape_type">Tip I</string>
     <string name="hopback_new_sheet_title">Yeni Hopback\'i şuradan yap</string>
     <string name="hopback_new_from_library">Çalma listeleri ve beğenilenler</string>
+    <string name="hopback_new_sheet_sub">Bir servisin dinlemeleri ya da birden çok servisin kitaplığı.</string>
+    <string name="hopback_src_listening">Dinlemelerinden</string>
+    <string name="hopback_src_one_at_a_time">tek seferde bir</string>
+    <string name="hopback_src_no_mix">Kitaplıkla toplanmaz: dinlemeler ve kaydedilen şarkılar farklı sayılır.</string>
+    <string name="hopback_src_library">Kitaplığından</string>
+    <string name="hopback_src_several">birden çok da olur</string>
+    <string name="hopback_src_playlists_label">Çalma listeleri:</string>
+    <string name="hopback_src_value_all">tümü</string>
+    <string name="hopback_src_value_all_n">tümü (%1$d)</string>
+    <string name="hopback_src_value_some">%2$d listeden %1$d</string>
+    <string name="hopback_src_value_none">hiçbiri</string>
+    <string name="hopback_src_with_liked">%1$s + beğenilenler</string>
+    <plurals name="hopback_src_summary">
+        <item quantity="one">%1$d servis · tekrar eden şarkılar bir kez sayılır</item>
+        <item quantity="other">%1$d servis · tekrar eden şarkılar bir kez sayılır</item>
+    </plurals>
+    <string name="hopback_src_make">Hopback yap</string>
+    <string name="hopback_page_made_from">Kaynak</string>
+    <string name="hopback_page_change">Değiştir</string>
+    <string name="hopback_filter_title">%1$s çalma listeleri</string>
+    <string name="hopback_filter_search">Çalma listelerinde ara</string>
+    <plurals name="hopback_filter_count">
+        <item quantity="one">%2$d listeden %1$d çalma listesi</item>
+        <item quantity="other">%2$d listeden %1$d çalma listesi</item>
+    </plurals>
+    <string name="hopback_filter_all">Tümü</string>
+    <string name="hopback_filter_none">Hiçbiri</string>
+    <string name="hopback_filter_favourites">Favoriler</string>
+    <string name="hopback_filter_yours">Çalma listelerin</string>
+    <string name="hopback_filter_no_count">şarkı sayısı belirtilmemiş</string>
+    <string name="hopback_filter_own_only">Burada yalnızca senin oluşturduğun listeler var: takip ettiklerin okunmaz.</string>
+    <plurals name="hopback_filter_up_to">
+        <item quantity="one">En fazla %1$s şarkı</item>
+        <item quantity="other">En fazla %1$s şarkı</item>
+    </plurals>
+    <plurals name="hopback_filter_up_to_liked">
+        <item quantity="one">En fazla %1$s şarkı ve beğenilenler</item>
+        <item quantity="other">En fazla %1$s şarkı ve beğenilenler</item>
+    </plurals>
+    <string name="hopback_filter_once">birden çok listede olan şarkılar bir kez sayılır</string>
+    <string name="hopback_filter_done">Tamam</string>
+    <plurals name="hopback_from_playlists">
+        <item quantity="one">%1$d çalma listesi</item>
+        <item quantity="other">%1$d çalma listesi</item>
+    </plurals>
+    <plurals name="hopback_from_playlists_no_liked">
+        <item quantity="one">%1$d çalma listesi, beğenilenler hariç</item>
+        <item quantity="other">%1$d çalma listesi, beğenilenler hariç</item>
+    </plurals>
+    <string name="hopback_from_no_liked">beğenilenler hariç</string>
+    <string name="hopback_from_liked_only">yalnızca beğenilenler</string>
+    <string name="hopback_from_two">%1$s + %2$s</string>
+    <plurals name="hopback_from_more">
+        <item quantity="one">%1$s + %2$d servis daha</item>
+        <item quantity="other">%1$s + %2$d servis daha</item>
+    </plurals>
+    <string name="hopback_label_from">Kaynak: %1$s</string>
+    <string name="hopback_label_from_two">Kaynak: %1$s ve %2$s</string>
+    <plurals name="hopback_label_from_more">
+        <item quantity="one">Kaynak: %1$s ve %2$d servis daha</item>
+        <item quantity="other">Kaynak: %1$s ve %2$d servis daha</item>
+    </plurals>
+    <string name="hopback_label_from_detail">%1$s (%2$s)</string>
     <plurals name="hopback_card_n_plays">
         <item quantity="one">%1$s dinlenme</item>
         <item quantity="other">%1$s dinlenme</item>
@@ -4748,6 +4808,12 @@
         <item quantity="one">saat</item>
         <item quantity="other">saat</item>
     </plurals>
+    <string name="whats_new_241_libraries_title">Birkaç kitaplıktan Hopback</string>
+    <string name="whats_new_241_libraries_body">Yeni Hopback\'i birkaç servisin kitaplığından birlikte yap, Spotify dahil; her biri için beğenilenleri ve kendi çalma listelerini seç. İki serviste ya da iki listede olan bir şarkı bir kez sayılır.</string>
+    <string name="whats_new_241_cassette_title">Şarkıların bir kasette</string>
+    <string name="whats_new_241_cassette_body">Son kartta Sanatçılar\'dan Şarkılar\'a geç: en çok dinlediğin şarkılar bir kasette, üç stilde (Kaset, Kutu, Çalar); resim ya da makaraları dönen kısa video olarak paylaş.</string>
+    <string name="whats_new_241_countdown_title">1 numarana geri sayım</string>
+    <string name="whats_new_241_countdown_body">İlk 5 tek tek, 5 numaradan 1 numaraya açılır ve paylaştığın her kartta trackhop.org/hopback yazar.</string>
     <string name="whats_new_24_hopback_title">Hopback: Yılı geri sar</string>
     <string name="whats_new_24_hopback_body">Dinlediklerin kartlardan bir hikâye olarak: 1 numaranı tahmin et, en çok dinlediğin parçalar, on yılların ve sonunda resim ya da kısa video olarak paylaşabileceğin bir plak etiketi. Keşfet › Hopback\'te.</string>
     <string name="whats_new_24_vinyl_title">Plak artık varsayılan stil</string>

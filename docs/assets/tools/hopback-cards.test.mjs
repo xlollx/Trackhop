@@ -1,7 +1,8 @@
 // node --test docs/assets/tools/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { needleOrder, javaHash, rpm, SPEEDS, namePalette, tones, hex, contrast, dominant, plan, cards, labelLines, fromSummary, EN, esc, cleanSong, cleanArtist, tidy, trackLines, armPose, NEEDLE, TURN, look, INKS, inkColour, decadeBar, decadeColour, decadeInk, decadeShort, DECADE_RAMP, DECADE_OTHER, VIDEO, VIDEO_TYPES, videoFrames, videoAngle, videoAt, videoType, recordable, videoName } from './hopback-cards.js';
+import { needleOrder, javaHash, rpm, SPEEDS, namePalette, tones, hex, contrast, dominant, plan, cards, labelLines, fromSummary, EN, esc, cleanSong, cleanArtist, tidy, trackLines, armPose, NEEDLE, TURN, SITE, countdown, look, INKS, inkColour, decadeBar, decadeColour, decadeInk, decadeShort, DECADE_RAMP, DECADE_OTHER, VIDEO, VIDEO_TYPES, videoFrames, videoAngle, videoAt, videoType, recordable, videoName,
+  TAPES, TAPE_MIN, offersTape, tapeChoice, shownTape, tapeSongs, tapeText, reelAngles, REEL_TURNS, REEL_SPOKES, handwritten, fitSong, fitText } from './hopback-cards.js';
 import { Listening } from './listening.js';
 
 const int = (h) => parseInt(h.slice(1), 16);
@@ -106,6 +107,35 @@ test('the cards: one section each, values escaped, a library never says plays', 
   const counter = (num) => cards(listening, EN, num).find((c) => c.kind === 'counter').html;
   assert.ok(counter((n) => n.toLocaleString('it')).includes('<span class="hb-sep" aria-hidden="true">.</span>'));
   assert.ok(counter((n) => n.toLocaleString('en')).includes('<span class="hb-sep" aria-hidden="true">,</span>'));
+});
+
+test('every card says where it is from: trackhop.org/hopback once, by the wordmark (the label prints it on its record)', () => {
+  assert.equal(SITE, 'trackhop.org/hopback');
+  for (const m of [listening, library, { ...listening, topSongs: [] }]) {
+    for (const c of cards(m)) {
+      const times = c.html.split(SITE).length - 1;
+      if (c.kind === 'label') { assert.equal(times, 0, 'the label draws it on its canvas'); continue; }
+      assert.equal(times, 1, c.kind);
+      // By the small wordmark in the foot; on the cover (whose foot is "tap"), under the big one.
+      if (c.kind === 'rewind') assert.match(c.html, /class="hb-wm hb-wmbig"[\s\S]*?<\/h2><p class="hb-site-big"><span class="hb-site">trackhop\.org\/hopback</);
+      else assert.match(c.html, /<div class="hb-ft"><span class="hb-brand"><span class="hb-wm [^"]*"[\s\S]*?<\/span><span class="hb-site">trackhop\.org\/hopback<\/span><\/span><span class="hb-pg">\d+ \/ \d+<\/span><\/div>/);
+    }
+  }
+});
+
+test('the lists count down: the No. 5 first, the No. 1 last after a longer pause', () => {
+  assert.deepEqual(countdown(5), [3250, 2250, 1600, 950, 300]);
+  assert.deepEqual(countdown(1), [300]);
+  const five = { ...listening, topSongs: ['V', 'W', 'X', 'Y', 'Z'].map((t, i) => ({ title: 'Song ' + t, artist: 'Band ' + t, plays: 60 - i * 9 })) };
+  for (const [m, kind] of [[five, 'songs'], [{ ...listening, topSongs: [] }, 'artists'], [library, 'present']]) {
+    const html = cards(m).find((c) => c.kind === kind).html;
+    const d = [...html.matchAll(/<li class="hb-rv" style="--i:(\d+);--d:(\d+)ms">/g)].map((x) => [+x[1], +x[2]]);
+    assert.equal(d.length, 5, kind);
+    assert.deepEqual(d.map(([i]) => i), [0, 1, 2, 3, 4]);
+    // From the last row up, each later than the one below it; the No. 1 last, after the longest wait.
+    for (let k = 0; k < 4; k++) assert.ok(d[k][1] > d[k + 1][1], kind + ' ' + k);
+    assert.ok(d[0][1] - d[1][1] > d[1][1] - d[2][1]);
+  }
 });
 
 test("the label's lines", () => {
@@ -221,6 +251,8 @@ test("video titles made plain (HopbackDeck.cleanSong's cases)", () => {
   assert.deepEqual(cleanSong('Song (Lyric Video) (Official Music Video)', 'Band A'), ['Song', 'Band A']);
   assert.deepEqual(cleanSong('Band A - Song (Visualizer)', 'BandAVEVO', ['Band A']), ['Song', 'Band A']);
   assert.deepEqual(cleanSong('Band A - Song', 'Band A Music'), ['Song', 'Band A']);
+  // A tag followed by a full stop, the title in quotes (as YouTube Music shows some uploads).
+  assert.deepEqual(cleanSong('Band A - "Song" [Official Audio].', 'Band A'), ['Song', 'Band A']);
   // A dash that is part of the title stays; an artist whose name ends in "Music" stays whole.
   assert.deepEqual(cleanSong('Love - Live at Wembley', 'Queen'), ['Love - Live at Wembley', 'Queen']);
   assert.equal(cleanArtist('Massive Music'), 'Massive Music');
@@ -231,12 +263,14 @@ test("video titles made plain (HopbackDeck.cleanSong's cases)", () => {
   assert.deepEqual([m.topSongs[0].title, m.topSongs[0].artist, m.oldest.title, m.discoveries[0]], ['Hit', 'Band A', 'Old', 'Band A']);
 });
 
-test("heavy rotation: the No. 1's own song, else the song played most of all with its artist", () => {
+test("heavy rotation: the No. 1's own song, shown once the record stops; none when the ranking names none of theirs", () => {
   const heavy = (m) => cards(m).find((c) => c.kind === 'heavy').html;
   const own = { ...listening, topSongs: [{ title: 'Other Hit', artist: 'Someone Else', plays: 9 }, { title: 'Mine', artist: listening.topArtists[0].name, plays: 4 }] };
   assert.ok(heavy(own).includes('Mine') && heavy(own).includes(EN.heavy_song));
   const none = { ...listening, topArtists: listening.topArtists.map(({ song, ...a }) => a), topSongs: [{ title: 'Other Hit', artist: 'Someone Else', plays: 9 }] };
-  assert.ok(heavy(none).includes('Other Hit') && heavy(none).includes(EN.heavy_top_song) && heavy(none).includes('Someone Else'));
+  assert.ok(heavy(own).includes('hb-mini hb-late'));
+  // Another artist's song under the No. 1 would read as theirs: it has its own card ("Your top songs").
+  assert.ok(!heavy(none).includes('Other Hit') && !heavy(none).includes('hb-mini'));
 });
 
 test('the arms land on their records, from inside their stages', () => {
@@ -366,4 +400,79 @@ test('the label video: MP4 where the browser records it, else WebM, else no butt
 test('the label video is named as the pictures', () => {
   assert.equal(videoName(EN, 2026, 'mp4'), 'hopback-2026-label.mp4');
   assert.equal(videoName(EN, null, 'webm'), 'hopback-hopback-label.webm');
+  assert.equal(videoName(EN, 2026, 'mp4', true), 'hopback-2026-tape.mp4');
+  assert.equal(videoName({ video_file: 'x-{year}.{ext}' }, 2026, 'mp4', true), 'x-2026.mp4');
+});
+
+test('the cassette: offered with three top songs or more, the record unless chosen, the clear cassette first', () => {
+  const songs = (n) => ({ topSongs: Array.from({ length: n }, (_, i) => ({ title: 'S' + i, artist: 'A' + i })) });
+  assert.equal(TAPE_MIN, 3);
+  assert.deepEqual([0, 2, 3, 5, 9].map((n) => offersTape(songs(n))), [false, false, true, true, true]);
+  assert.equal(offersTape({}), false);
+  assert.deepEqual(TAPES, ['cassette', 'case', 'player']);
+  assert.deepEqual(tapeChoice(), { songs: false, tape: 'cassette' });
+  assert.deepEqual(tapeChoice({ songs: true, tape: 'player' }), { songs: true, tape: 'player' });
+  assert.deepEqual(tapeChoice({ songs: 'yes', tape: 'reel' }), { songs: false, tape: 'cassette' });
+  // Shown only when chosen and offered: with two songs the record stays, whatever was kept.
+  assert.equal(shownTape(songs(5), { songs: true, tape: 'case' }), 'case');
+  assert.equal(shownTape(songs(2), { songs: true, tape: 'case' }), null);
+  assert.equal(shownTape(songs(5), { songs: false, tape: 'case' }), null);
+  assert.equal(tapeSongs(songs(9)).length, 5);
+  assert.equal(tapeText({ topSongs: [{ title: 'Hit', artist: 'Band' }, { title: 'Two', artist: '' }] }), '1 Hit – Band, 2 Two');
+});
+
+test("the video's reels: whole spokes at the loop, so its last frame runs into its first", () => {
+  const n = videoFrames(), step = 360 / REEL_SPOKES;
+  assert.deepEqual(REEL_TURNS.map((t) => 360 * t), [480, 720]);
+  assert.deepEqual(reelAngles(0), [0, 0]);
+  // Over the video each reel turns a whole number of spokes: the frame after the last looks like the first.
+  for (const t of REEL_TURNS) assert.ok(Math.abs(((360 * t) / step) - Math.round((360 * t) / step)) < 1e-9);
+  assert.deepEqual(reelAngles(n), reelAngles(0));
+  // Clockwise and steady: each frame a little further, the right reel faster (it holds less tape).
+  for (let i = 1; i < n; i++) {
+    const [l0, r0] = reelAngles(i - 1), [l, r] = reelAngles(i);
+    assert.ok(Math.abs(l - l0 - 480 / n) < 1e-9 && Math.abs(r - r0 - 720 / n) < 1e-9);
+  }
+  // The last step, into the loop, is a frame's step too: one step past the last frame is the first, a spoke on.
+  const [lz, rz] = reelAngles(n - 1);
+  for (const v of [lz + 480 / n, rz + 720 / n]) assert.ok(Math.abs(v / step - Math.round(v / step)) < 1e-9, String(v));
+});
+
+test('the hand: Caveat writes Latin, its accents and Cyrillic; a line with anything else is in Outfit', () => {
+  for (const t of ['Master of Puppets – Metallica', 'Straße', 'Łódź', 'Güzel Şarkı', 'Кино — Группа крови', 'Café…', 'Ångström']) assert.ok(handwritten(t), t);
+  for (const t of ['夜に駆ける', 'あ', '한국', 'Ωmega', 'Song 中', 'Ελλάδα']) assert.equal(handwritten(t), false, t);
+  // A letter and its accent apart are one character once composed.
+  assert.ok(handwritten('Cafe\u0301'));
+});
+
+test("a song's line on a cassette: smaller first, then the artist cut, then the title, never wider than its room", () => {
+  const width = (t, a, size) => (t.length + (a ? a.length + 1 : 0)) * size;
+  // Fits at full size.
+  assert.deepEqual(fitSong('Hit', 'Band', 100, 10, 8, width), { title: 'Hit', artist: 'Band', size: 10 });
+  // Made smaller, not cut: 9 characters at 10 is 90.
+  assert.deepEqual(fitSong('Hit', 'Bando', 80, 10, 8, width), { title: 'Hit', artist: 'Bando', size: 8.5 });
+  // At the floor, the artist cut while three of its letters stay.
+  const a = fitSong('Title', 'A long artist', 100, 10, 8, width);
+  assert.equal(a.size, 8);
+  assert.equal(a.title, 'Title');
+  assert.ok(a.artist.endsWith('…') && a.artist.length >= 4);
+  assert.ok(width(a.title, a.artist, a.size) <= 100);
+  // No room for the artist: left out, the title cut.
+  const t = fitSong('A very very long title indeed', 'Artist', 100, 10, 8, width);
+  assert.equal(t.artist, '');
+  assert.ok(t.title.endsWith('…') && width(t.title, '', t.size) <= 100);
+  // The title alone fits: kept whole, without its artist.
+  assert.deepEqual(fitSong('Thirteen char', 'Artist name', 104, 8, 8, width), { title: 'Thirteen char', artist: '', size: 8 });
+  // Long words and every length: never over its room.
+  for (let n = 1; n < 80; n += 7) {
+    const f = fitSong('x'.repeat(n), 'y'.repeat(n), 120, 12, 9, width);
+    assert.ok(width(f.title, f.artist, f.size) <= 120, String(n));
+  }
+  const one = fitText('Seitenüberschrift', 60, 10, 6, (x, size) => x.length * size);
+  assert.ok(one.text.length * one.size <= 60 && one.size === 6 && one.text.endsWith('…'));
+});
+
+test("the cassette's words: English by default, every one of them", () => {
+  for (const k of ['pick_label', 'pick_artists', 'pick_songs', 'tape_styles', 'tape_cassette', 'tape_case', 'tape_player', 'tape_type', 'tape_alt']) assert.ok(EN[k], k);
+  for (const k of TAPES) assert.ok(EN['tape_' + k], k);
 });

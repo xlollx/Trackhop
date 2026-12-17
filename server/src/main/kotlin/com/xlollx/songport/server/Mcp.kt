@@ -349,9 +349,9 @@ object Mcp {
         put("additionalProperties", false)
     }
 
-    private fun toolList() = buildJsonObject {
+    private fun toolList(scopes: Set<String>?) = buildJsonObject {
         putJsonArray("tools") {
-            TOOLS.forEach { t ->
+            TOOLS.filter { Scopes.allowsTool(scopes, it.name) }.forEach { t ->
                 add(buildJsonObject {
                     put("name", t.name)
                     put("title", t.title)
@@ -401,9 +401,11 @@ object Mcp {
 
     /**
      * Answers one JSON-RPC message; null for a notification (no id), which gets no answer.
-     * [api] is asked for the client to the running Trackhop only when a tool is called.
+     * [api] is asked for the client to the running Trackhop only when a tool is called. [scopes]: what
+     * the caller may do (Scopes.kt), null for everything; the tools beyond it are neither listed nor
+     * run (the API refuses their calls too).
      */
-    fun handle(message: JsonElement, version: String, api: () -> Cli.Client): JsonObject? {
+    fun handle(message: JsonElement, version: String, scopes: Set<String>? = null, api: () -> Cli.Client): JsonObject? {
         val m = message as? JsonObject ?: return error(null, -32600, "Invalid request")
         val id = m["id"]
         val method = m["method"]?.jsonPrimitive?.contentOrNull ?: return if (id == null) null else error(id, -32600, "Invalid request")
@@ -421,10 +423,11 @@ object Mcp {
                 })
             }
             "ping" -> reply(id, JsonObject(emptyMap()))
-            "tools/list" -> reply(id, toolList())
+            "tools/list" -> reply(id, toolList(scopes))
             "tools/call" -> {
                 val name = params["name"]?.jsonPrimitive?.contentOrNull ?: return error(id, -32602, "Missing tool name")
                 val tool = TOOLS.firstOrNull { it.name == (McpV2.aliases[name] ?: name) } ?: return error(id, -32602, "Unknown tool: $name")
+                if (!Scopes.allowsTool(scopes, tool.name)) return reply(id, result(false, Scopes.toolRefusal(tool.name)))
                 val args = params["arguments"] as? JsonObject ?: JsonObject(emptyMap())
                 val call = try { tool.command(args) } catch (f: Cli.Failure) { return reply(id, result(false, f.message ?: "wrong arguments")) }
                 val (ok, text) = try { run(api(), call) } catch (f: Cli.Failure) { false to (f.message ?: "failed") }
@@ -435,11 +438,11 @@ object Mcp {
     }
 
     /** A message, or a batch of them: the answers (one array for a batch), or null when none is due. */
-    fun handleAny(text: String, version: String, api: () -> Cli.Client): JsonElement? {
+    fun handleAny(text: String, version: String, scopes: Set<String>? = null, api: () -> Cli.Client): JsonElement? {
         val parsed = runCatching { Json.parseToJsonElement(text) }.getOrElse { return error(null, -32700, "Parse error") }
         return if (parsed is JsonArray) {
-            parsed.mapNotNull { handle(it, version, api) }.takeIf { it.isNotEmpty() }?.let { JsonArray(it) }
-        } else handle(parsed, version, api)
+            parsed.mapNotNull { handle(it, version, scopes, api) }.takeIf { it.isNotEmpty() }?.let { JsonArray(it) }
+        } else handle(parsed, version, scopes, api)
     }
 
     /** `trackhop mcp`: one JSON-RPC message per line on [input], each answer as one line on [output]. */
@@ -450,7 +453,7 @@ object Mcp {
         while (true) {
             val line = input.readLine() ?: return
             if (line.isBlank()) continue
-            val answer = handleAny(line, version, lazyApi) ?: continue
+            val answer = handleAny(line, version, null, lazyApi) ?: continue
             output.println(answer.toString())
             output.flush()
         }
