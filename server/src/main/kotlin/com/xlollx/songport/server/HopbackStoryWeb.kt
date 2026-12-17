@@ -35,6 +35,7 @@ internal object HopbackStory {
         "hopback-cards.js" to "text/javascript; charset=utf-8",
         "hopback-wordmark.js" to "text/javascript; charset=utf-8",
         "hopback-server.js" to "text/javascript; charset=utf-8",
+        "hopback-make.js" to "text/javascript; charset=utf-8",
         "hopback-outfit.woff2" to "font/woff2",
         "hopback-outfit-OFL.txt" to "text/plain; charset=utf-8",
         // The cassette's hand-written card (Caveat).
@@ -101,7 +102,7 @@ internal object HopbackStory {
     /** "The last 12 months of your plays on Last.fm": what the Hopback is made of, as the first card says it. */
     fun what(w: Wrapped.Saved): String {
         val name = w.services.firstOrNull()?.name ?: "your services"
-        if (!w.listening) return "Your playlists and liked songs on $name"
+        if (!w.listening) return if (w.services.size > 1 || w.libraries.isNotEmpty()) ServerWrapped.sourceLine(w) else "Your playlists and liked songs on $name"
         return when (Listening.Period.of(w.period)) {
             Listening.Period.MONTH -> "The last month of your plays on $name"
             Listening.Period.HALF_YEAR -> "The last six months of your plays on $name"
@@ -127,8 +128,10 @@ internal object HopbackStory {
             put("needle", JsonArray(HopbackDeck.needlePicks(w).map { p -> JsonPrimitive(w.topArtists.indexOfFirst { it === p }) }))
             put("listening", w.listening)
             put("what", what(w))
-            put("from", if (w.listening) "From your listening on ${service?.name ?: "your services"}" else "From your library on ${service?.name ?: "your services"}")
-            put("periodLine", listOfNotNull(service?.name, if (w.listening) periodPhrase(w) else "playlists and liked songs").joinToString(" · "))
+            // Several libraries, or some playlists only: each named, as the app's first card says it ("Spotify · 4 playlists + YouTube Music").
+            val libraries = !w.listening && (w.services.size > 1 || w.libraries.isNotEmpty())
+            put("from", if (w.listening) "From your listening on ${service?.name ?: "your services"}" else if (libraries) ServerWrapped.sourceLine(w) else "From your library on ${service?.name ?: "your services"}")
+            put("periodLine", if (libraries) ServerWrapped.sourceLine(w) else listOfNotNull(service?.name, if (w.listening) periodPhrase(w) else "playlists and liked songs").joinToString(" · "))
             put("source", buildJsonObject {
                 put("name", service?.name ?: "")
                 put("mark", (service?.name ?: "?").take(1).uppercase())

@@ -1889,9 +1889,6 @@
     <string name="discover_wrapped_minutes">Minutes de musique</string>
     <string name="discover_wrapped_oldest">Titre le plus ancien</string>
     <string name="discover_wrapped_newest">Dernier ajout</string>
-    <string name="discover_wrapped_pick">Services à inclure</string>
-    <string name="discover_wrapped_pick_hint">Seuls les services cochés sont lus. Ton choix est gardé pour la prochaine fois, et tu peux le changer à chaque fois.</string>
-    <string name="discover_wrapped_keep_one">Garde au moins un service.</string>
     <string name="discover_wrapped_new">En créer un nouveau</string>
     <string name="discover_wrapped_history">Historique</string>
     <string name="discover_wrapped_delete">Supprimer ce Hopback</string>
@@ -1966,25 +1963,18 @@
     <string name="whats_new_113_covers_title">Des pochettes dessinées sur ton téléphone</string>
     <string name="whats_new_113_covers_body">Cinq styles de pochette pour l\'affiche, sans IA et sans rien envoyer, et des pochettes choisies parmi les artistes vraiment présents dans la playlist.</string>
     <string name="discover_wrapped_covers">Je cherche les pochettes…</string>
-    <string name="discover_wrapped_source">Prendre tes écoutes sur</string>
-    <string name="discover_wrapped_source_hint">Trackhop lit ce que tu as écouté là-bas et en fait ton Hopback. Ce que tu écoutes vraiment en dit plus que tes playlists.</string>
-    <string name="discover_wrapped_playlists">Playlists</string>
     <string name="discover_wrapped_period_month">Dernier mois</string>
     <string name="discover_wrapped_period_half">6 mois</string>
     <string name="discover_wrapped_period_year">12 mois</string>
-    <string name="discover_wrapped_recent_hint">%1$s ne compte pas les écoutes : la carte est faite de tes dernières écoutes.</string>
     <string name="discover_wrapped_from_listening">D\'après tes écoutes sur %1$s</string>
     <string name="discover_wrapped_from_playlists">D\'après tes playlists</string>
     <string name="discover_wrapped_from_library">Depuis tes playlists et titres aimés sur %1$s</string>
-    <string name="discover_wrapped_library_hint">Fait à partir de tes playlists et titres aimés sur %1$s : %1$s ne partage pas tes écoutes.</string>
     <string name="discover_wrapped_eyebrow_month">Mon dernier mois</string>
     <string name="discover_wrapped_eyebrow_half">Mes 6 derniers mois</string>
     <string name="discover_wrapped_eyebrow_year">Mes 12 derniers mois</string>
     <string name="discover_wrapped_eyebrow_recent">Mes dernières écoutes</string>
     <string name="discover_wrapped_period_all">Depuis toujours</string>
     <string name="discover_wrapped_eyebrow_all">Mon top</string>
-    <string name="discover_wrapped_all_hint_counts">%1$s compte chaque écoute qu’il a servie : la carte couvre toutes tes écoutes là-bas.</string>
-    <string name="discover_wrapped_all_hint_rank">%1$s classe tes titres préférés sans dire sur quelle période : la carte suit son classement.</string>
     <string name="discover_wrapped_top_tracks">Top titres</string>
     <string name="discover_wrapped_plays_label">Écoutes</string>
     <string name="discover_wrapped_discovery">La découverte de la période</string>
@@ -4738,6 +4728,69 @@
     <string name="hopback_card_tape_type">Type I</string>
     <string name="hopback_new_sheet_title">Créer un nouveau Hopback depuis</string>
     <string name="hopback_new_from_library">Playlists et titres aimés</string>
+    <string name="hopback_new_sheet_sub">Les écoutes d\'un service, ou la bibliothèque de plusieurs.</string>
+    <string name="hopback_src_listening">D\'après tes écoutes</string>
+    <string name="hopback_src_one_at_a_time">un à la fois</string>
+    <string name="hopback_src_no_mix">Ne s\'additionnent pas à la bibliothèque : écoutes et titres enregistrés ne se comptent pas de la même façon.</string>
+    <string name="hopback_src_library">Depuis ta bibliothèque</string>
+    <string name="hopback_src_several">plusieurs possibles</string>
+    <string name="hopback_src_playlists_label">Playlists :</string>
+    <string name="hopback_src_value_all">toutes</string>
+    <string name="hopback_src_value_all_n">toutes (%1$d)</string>
+    <string name="hopback_src_value_some">%1$d sur %2$d</string>
+    <string name="hopback_src_value_none">aucune</string>
+    <string name="hopback_src_with_liked">%1$s + titres likés</string>
+    <plurals name="hopback_src_summary">
+        <item quantity="one">%1$d service · les doublons comptent une fois</item>
+        <item quantity="other">%1$d services · les doublons comptent une fois</item>
+    </plurals>
+    <string name="hopback_src_make">Créer le Hopback</string>
+    <string name="hopback_page_made_from">Fait à partir de</string>
+    <string name="hopback_page_change">Modifier</string>
+    <string name="hopback_filter_title">Playlists sur %1$s</string>
+    <string name="hopback_filter_search">Chercher dans tes playlists</string>
+    <plurals name="hopback_filter_count">
+        <item quantity="one">%1$d playlist sur %2$d</item>
+        <item quantity="other">%1$d playlists sur %2$d</item>
+    </plurals>
+    <string name="hopback_filter_all">Toutes</string>
+    <string name="hopback_filter_none">Aucune</string>
+    <string name="hopback_filter_favourites">Favoris</string>
+    <string name="hopback_filter_yours">Tes playlists</string>
+    <string name="hopback_filter_no_count">nombre de titres non indiqué</string>
+    <string name="hopback_filter_own_only">Seules les playlists que tu as créées sont là : celles que tu suis ne sont pas lues.</string>
+    <plurals name="hopback_filter_up_to">
+        <item quantity="one">Jusqu\'à %1$s titre</item>
+        <item quantity="other">Jusqu\'à %1$s titres</item>
+    </plurals>
+    <plurals name="hopback_filter_up_to_liked">
+        <item quantity="one">Jusqu\'à %1$s titre plus les titres likés</item>
+        <item quantity="other">Jusqu\'à %1$s titres plus les titres likés</item>
+    </plurals>
+    <string name="hopback_filter_once">ceux qui sont dans plusieurs playlists comptent une fois</string>
+    <string name="hopback_filter_done">Terminé</string>
+    <plurals name="hopback_from_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <plurals name="hopback_from_playlists_no_liked">
+        <item quantity="one">%1$d playlist, sans titres likés</item>
+        <item quantity="other">%1$d playlists, sans titres likés</item>
+    </plurals>
+    <string name="hopback_from_no_liked">sans titres likés</string>
+    <string name="hopback_from_liked_only">titres likés seulement</string>
+    <string name="hopback_from_two">%1$s + %2$s</string>
+    <plurals name="hopback_from_more">
+        <item quantity="one">%1$s + %2$d autre service</item>
+        <item quantity="other">%1$s + %2$d autres services</item>
+    </plurals>
+    <string name="hopback_label_from">Depuis %1$s</string>
+    <string name="hopback_label_from_two">Depuis %1$s et %2$s</string>
+    <plurals name="hopback_label_from_more">
+        <item quantity="one">Depuis %1$s et %2$d autre service</item>
+        <item quantity="other">Depuis %1$s et %2$d autres services</item>
+    </plurals>
+    <string name="hopback_label_from_detail">%1$s (%2$s)</string>
     <plurals name="hopback_card_n_plays">
         <item quantity="one">%1$s écoute</item>
         <item quantity="other">%1$s écoutes</item>
