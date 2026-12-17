@@ -1805,7 +1805,7 @@
     <string name="discover_subtitle">Играйте со своей музыкой и делитесь ею. Ничего не покидает телефон, пока вы сами этим не поделитесь.</string>
     <string name="discover_wrapped_title">Hopback</string>
     <string name="hopback_subtitle">Перемотка года</string>
-    <string name="discover_wrapped_desc">Исполнители, десятилетия и ваш «музыкальный возраст» на карточке для историй.</string>
+    <string name="discover_wrapped_desc">Любимые исполнители и треки, десятилетия и ваш «музыкальный возраст» на пластинке или кассете, чтобы поделиться.</string>
     <string name="discover_wrapped_button">Создать карточку</string>
     <string name="discover_link_title">Универсальная ссылка</string>
     <string name="discover_link_desc">Плейлист или трек, который откроется в сервисе получателя.</string>
@@ -5116,6 +5116,12 @@
         <item quantity="many">часов</item>
         <item quantity="other">часа</item>
     </plurals>
+    <string name="whats_new_241_libraries_title">Hopback из нескольких библиотек</string>
+    <string name="whats_new_241_libraries_body">Создайте новый Hopback из библиотек нескольких сервисов сразу, в том числе Spotify, выбрав в каждом любимые треки и свои плейлисты. Трек в двух сервисах или двух плейлистах считается один раз.</string>
+    <string name="whats_new_241_cassette_title">Ваши треки на кассете</string>
+    <string name="whats_new_241_cassette_body">На последней карточке переключитесь с «Исполнители» на «Треки»: ваши самые слушаемые треки на кассете, в трёх стилях («Кассета», «Футляр», «Плеер»), чтобы поделиться картинкой или коротким видео с крутящимися катушками.</string>
+    <string name="whats_new_241_countdown_title">Обратный отсчёт до вашего № 1</string>
+    <string name="whats_new_241_countdown_body">Топ-5 появляется по одному, от № 5 до № 1, а на каждой карточке, которой вы делитесь, есть trackhop.org/hopback.</string>
     <string name="whats_new_24_hopback_title">Hopback: Перемотка года</string>
     <string name="whats_new_24_hopback_body">То, что вы слушаете, в виде истории из карточек: угадайте свой № 1, самые слушаемые треки, ваши десятилетия, а в конце этикетка пластинки, которой можно поделиться картинкой или коротким видео. В разделе Открытия › Hopback.</string>
     <string name="whats_new_24_vinyl_title">Винил — стиль по умолчанию</string>

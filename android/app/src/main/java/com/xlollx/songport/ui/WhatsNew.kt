@@ -117,7 +117,7 @@ import kotlinx.coroutines.launch
  * from Settings › About. However it is closed, the newest release counts as seen.
  */
 object WhatsNew {
-    /** One release's highlights. [version] is the release's "major.minor", as "1.4". */
+    /** One release's highlights. [version] is the release's "major.minor", as "1.4", or a patch with features of its own, as "2.4.1". */
     data class Release(val version: String, val items: List<Item>)
 
     /**
@@ -143,6 +143,17 @@ object WhatsNew {
      */
     val releases: List<Release> by lazy {
         listOf(
+            // 2.4.1: Hopback again, so that someone who saw 2.4 hears of it: several libraries together, each with its
+            // playlists (Spotify's in every build; TIDAL's is not on Google Play, so it is not named), the top songs on a
+            // cassette, and the countdown to the No. 1 with trackhop.org/hopback on every card. All three in every build.
+            Release(
+                "2.4.1",
+                listOf(
+                    Item(Icons.Filled.LibraryMusic, JobColor.BLUE, R.string.whats_new_241_libraries_title, R.string.whats_new_241_libraries_body),
+                    Item(Icons.Filled.QueueMusic, JobColor.RED, R.string.whats_new_241_cassette_title, R.string.whats_new_241_cassette_body),
+                    Item(Icons.Filled.Celebration, JobColor.ORANGE, R.string.whats_new_241_countdown_title, R.string.whats_new_241_countdown_body),
+                ),
+            ),
             // 2.4: Hopback first (the Year Rewind story, shared as a picture or a video), then Vinyl as the default
             // style, Split into named parts, and the two-step service chooser. All four in every build.
             Release(

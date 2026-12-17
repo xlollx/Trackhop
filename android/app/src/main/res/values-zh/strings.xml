@@ -1697,7 +1697,7 @@
     <string name="discover_subtitle">玩转你的音乐，并分享出去。除非你自己分享，否则任何内容都不会离开手机。</string>
     <string name="discover_wrapped_title">Hopback</string>
     <string name="hopback_subtitle">年度回放</string>
-    <string name="discover_wrapped_desc">艺人、年代和你的“音乐年龄”，做成一张适合发快拍的卡片。</string>
+    <string name="discover_wrapped_desc">最常听的艺人和歌曲、年代和你的“音乐年龄”，做成唱片或磁带来分享。</string>
     <string name="discover_wrapped_button">生成我的卡片</string>
     <string name="discover_link_title">通用链接</string>
     <string name="discover_link_desc">在接收者自己的服务上打开的歌单或歌曲。</string>
@@ -4657,6 +4657,12 @@
     <plurals name="hopback_card_unit_hours">
         <item quantity="other">小时</item>
     </plurals>
+    <string name="whats_new_241_libraries_title">用多个音乐库生成 Hopback</string>
+    <string name="whats_new_241_libraries_body">可同时用多个服务的音乐库新建 Hopback（也包括 Spotify），并为每个服务选择喜欢的歌曲和你创建的歌单。同一首歌在两个服务或两个歌单中只算一次。</string>
+    <string name="whats_new_241_cassette_title">把你的歌做成磁带</string>
+    <string name="whats_new_241_cassette_body">在最后一张卡片上从“艺人”切换到“歌曲”：最常听的歌曲做成磁带，三种样式（磁带、磁带盒、播放器），可作为图片或卷盘转动的短视频分享。</string>
+    <string name="whats_new_241_countdown_title">倒数到你的第 1 名</string>
+    <string name="whats_new_241_countdown_body">前五名从第 5 名到第 1 名逐一揭晓，你分享的每张卡片都标有 trackhop.org/hopback。</string>
     <string name="whats_new_24_hopback_title">Hopback：年度回放</string>
     <string name="whats_new_24_hopback_body">把你听的音乐做成一组卡片故事：猜你的第一名、最常听的歌、你的年代，最后是一张唱片标签，可作为图片或短视频分享。在发现 › Hopback。</string>
     <string name="whats_new_24_vinyl_title">黑胶成为默认风格</string>

@@ -1741,7 +1741,7 @@
     <string name="discover_subtitle">Amuse-toi avec ta musique et partage-la. Rien ne quitte ton téléphone si tu ne le partages pas.</string>
     <string name="discover_wrapped_title">Hopback</string>
     <string name="hopback_subtitle">Rembobine ton année</string>
-    <string name="discover_wrapped_desc">Artistes, décennies et ton « âge musical », sur une carte pour tes stories.</string>
+    <string name="discover_wrapped_desc">Tes artistes et titres préférés, tes décennies et ton « âge musical », à partager sur un disque ou une cassette.</string>
     <string name="discover_wrapped_button">Créer ma carte</string>
     <string name="discover_link_title">Lien universel</string>
     <string name="discover_link_desc">Une playlist ou un titre qui s\'ouvre sur le service de qui le reçoit.</string>
@@ -4819,6 +4819,12 @@
         <item quantity="one">heure</item>
         <item quantity="other">heures</item>
     </plurals>
+    <string name="whats_new_241_libraries_title">Hopback depuis plusieurs bibliothèques</string>
+    <string name="whats_new_241_libraries_body">Crée un nouveau Hopback depuis les bibliothèques de plusieurs services à la fois, Spotify compris, en choisissant pour chacun tes titres likés et tes propres playlists. Un titre sur deux services ou dans deux playlists compte une fois.</string>
+    <string name="whats_new_241_cassette_title">Tes titres sur une cassette</string>
+    <string name="whats_new_241_cassette_body">Sur la dernière carte, passe d\'Artistes à Titres : tes titres les plus écoutés sur une cassette, en trois styles (Cassette, Boîtier, Baladeur), à partager en image ou en courte vidéo aux bobines qui tournent.</string>
+    <string name="whats_new_241_countdown_title">Compte à rebours jusqu\'à ton n° 1</string>
+    <string name="whats_new_241_countdown_body">Ton top 5 arrive un par un, du n° 5 au n° 1, et chaque carte que tu partages porte trackhop.org/hopback.</string>
     <string name="whats_new_24_hopback_title">Hopback : Rembobine ton année</string>
     <string name="whats_new_24_hopback_body">Ce que tu écoutes, en story de cartes : devine ton n° 1, tes titres les plus écoutés, tes décennies et, à la fin, une étiquette de disque à partager en image ou en courte vidéo. Dans Découvrir › Hopback.</string>
     <string name="whats_new_24_vinyl_title">Vinyle est le style par défaut</string>

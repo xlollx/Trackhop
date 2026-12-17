@@ -23,18 +23,23 @@ niente: il tuo Hopback nasce sul tuo telefono.
 - **Indovina il tuo n. 1**: tre dischi, i tuoi tre artisti principali mescolati; tocca quello che
   pensi (o salta l'indovinello).
 - **Il tuo n. 1**, e il suo brano che hai ascoltato di più.
-- **Brani più ascoltati** e **artisti più ascoltati**. Se è fatto da playlist e brani preferiti
-  invece che dagli ascolti, mostra gli **artisti più presenti**.
+- **Brani più ascoltati** e **artisti più ascoltati**, dal n. 5 al n. 1. Se è fatto da playlist e
+  brani preferiti invece che dagli ascolti, mostra gli **artisti più presenti**.
 - **Quanta musica**: i brani e gli artisti diversi, solo dove il servizio li conta davvero.
 - **I tuoi decenni**: come si divide la tua musica tra anni '60, '70, '80 e così via.
 - **Velocità del disco**: la tua età musicale ("ascolti come chi è nato nel…") detta da un
   giradischi, 33⅓, 45 o 78 giri.
 - **Lato A e lato B**: i brani che hai fatto girare di più, e quelli nuovi o più vecchi.
-- **L'etichetta**: un'etichetta da disco con i tuoi primi cinque, da tenere.
+- **L'etichetta**: un'etichetta da disco con i tuoi primi cinque artisti, da tenere; oppure i tuoi
+  brani più ascoltati su una **cassetta**.
 
 L'etichetta si condivide come immagine verticale per le **storie**, **quadrata** per i post, o come
 breve **video** del disco che gira. Prima scegli come appare: sfondo chiaro o scuro e uno di sei
-colori per l'etichetta. Sotto la storia la pagina tiene tutti i numeri: artisti, decenni, i conti,
+colori per l'etichetta. **Artisti** e **Brani** scelgono cosa mostra l'immagine: i tuoi artisti sul
+disco, o i tuoi brani su una cassetta in uno di tre stili, **Cassetta** (un'etichetta stampata),
+**Custodia** (un cartoncino scritto a mano accanto al nastro) o **Lettore** (un walkman con
+l'elenco dei brani); nel suo video girano le bobine. Ogni scheda, immagine e video riporta
+trackhop.org/hopback. Sotto la storia la pagina tiene tutti i numeri: artisti, decenni, i conti,
 il brano più vecchio e l'ultima aggiunta.
 
 ## In cosa è diverso dal riepilogo di fine anno di un servizio?
@@ -52,11 +57,17 @@ Hopback.
 2. **Collega il tuo servizio**: *Account → Aggiungi connettore*, accedendo sulla pagina del
    servizio. Ne basta uno.
 3. Apri la scheda **Scopri** e tocca **Hopback**.
-4. In **Prendi gli ascolti da** scegli un servizio che sa cosa ascolti, e il periodo; oppure scegli
-   **Playlist** e, in **Servizi da includere**, spunta i servizi da leggere (la scelta viene
-   ricordata per la volta dopo).
-5. Tocca **Crea la mia scheda** (**Creane uno nuovo** le volte dopo). Trackhop legge, conta e crea
-   il tuo Hopback.
+4. **Fatto da** dice da cosa nascerà il tuo Hopback. Per cambiarlo tocca **Cambia**: in **Crea un
+   nuovo Hopback da** scegli
+   - **Dai tuoi ascolti** (uno alla volta): un servizio che sa cosa ascolti, e il periodo;
+   - oppure **Dalla tua libreria** (anche più di uno): spunta i servizi da leggere. Sotto ognuno,
+     **Playlist** apre l'elenco dei tuoi preferiti e delle playlist che hai creato, con la ricerca,
+     **Tutte** e **Nessuna**: tieni quelle che vuoi. Un brano su due servizi o in due playlist
+     conta una volta sola.
+
+   La scelta viene ricordata per la volta dopo.
+5. Tocca **Crea Hopback** (oppure, nella pagina, **Crea la mia scheda** e poi **Creane uno
+   nuovo**). Trackhop legge, conta e crea il tuo Hopback.
 6. Tocca **Riproduci il tuo Hopback** per guardare la storia, e condividi l'etichetta dell'ultima
    scheda come storia, immagine quadrata o video, o semplicemente tienila.
 
@@ -80,8 +91,11 @@ collegato lo sa. Trackhop sceglie il migliore che hai:
 
 Il tuo Hopback aggiunge allora i tuoi **brani più ascoltati** del periodo con le copertine e, con Last.fm,
 la **scoperta del periodo**: l'artista che hai ascoltato di più e che non c'era nel periodo
-precedente. In **Prendi gli ascolti da** scegli da dove leggere e il periodo: ogni servizio fa il suo
-Hopback. **Playlist** invece lo fa da quello che tieni. Il tuo Hopback dice sempre da dove viene.
+precedente. In **Dai tuoi ascolti** scegli un servizio e il periodo: ogni servizio fa il suo
+Hopback. **Dalla tua libreria** invece lo fa da quello che tieni, da un servizio o da più servizi
+insieme (anche la libreria di Spotify, e quella di TIDAL nella versione GitHub e F-Droid); ascolti e
+brani salvati non si mescolano mai, perché si contano in modo diverso. Il tuo Hopback dice sempre da
+cosa è fatto, nella prima scheda e sull'etichetta ("Da Spotify (4 playlist) e YouTube Music").
 
 ## Tiene quelli vecchi?
 

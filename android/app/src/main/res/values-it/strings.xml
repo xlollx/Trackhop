@@ -1733,7 +1733,7 @@
     <string name="discover_subtitle">Gioca con la tua musica e condividila. Niente esce dal telefono se non lo condividi tu.</string>
     <string name="discover_wrapped_title">Hopback</string>
     <string name="hopback_subtitle">Riavvolgi l\'anno</string>
-    <string name="discover_wrapped_desc">Artisti, decenni e la tua «età musicale», in una scheda per le storie.</string>
+    <string name="discover_wrapped_desc">Artisti e brani più ascoltati, decenni e la tua «età musicale», da condividere su un disco o una cassetta.</string>
     <string name="discover_wrapped_button">Crea la mia scheda</string>
     <string name="discover_link_title">Link universale</string>
     <string name="discover_link_desc">Una playlist o un brano che si apre sul servizio di chi lo riceve.</string>
@@ -4811,6 +4811,12 @@
         <item quantity="one">ora</item>
         <item quantity="other">ore</item>
     </plurals>
+    <string name="whats_new_241_libraries_title">Hopback da più librerie</string>
+    <string name="whats_new_241_libraries_body">Crea un nuovo Hopback dalle librerie di più servizi insieme, anche Spotify, scegliendo per ognuno i preferiti e le playlist che hai creato. Un brano su due servizi o in due playlist conta una volta sola.</string>
+    <string name="whats_new_241_cassette_title">I tuoi brani su una cassetta</string>
+    <string name="whats_new_241_cassette_body">Nell\'ultima scheda passa da Artisti a Brani: i tuoi brani più ascoltati su una cassetta, in tre stili (Cassetta, Custodia, Lettore), da condividere come immagine o breve video con le bobine che girano.</string>
+    <string name="whats_new_241_countdown_title">Il conto alla rovescia fino al tuo n. 1</string>
+    <string name="whats_new_241_countdown_body">La tua top 5 arriva una posizione alla volta, dal n. 5 al n. 1, e ogni scheda che condividi riporta trackhop.org/hopback.</string>
     <string name="whats_new_24_hopback_title">Hopback: Riavvolgi l\'anno</string>
     <string name="whats_new_24_hopback_body">Quello che ascolti come una storia a schede: indovina il tuo n. 1, i brani più ascoltati, i tuoi decenni e alla fine un\'etichetta da condividere come immagine o breve video. In Scopri › Hopback.</string>
     <string name="whats_new_24_vinyl_title">Vinile è lo stile predefinito</string>

@@ -1751,7 +1751,7 @@
     <!-- Hopback is the feature's name (a brand, never translated); the subtitle is said in one place only. -->
     <string name="hopback_name" translatable="false">Hopback</string>
     <string name="hopback_subtitle">Year Rewind</string>
-    <string name="discover_wrapped_desc">Artists, decades and your “musical age”, on a card for your stories.</string>
+    <string name="discover_wrapped_desc">Your top artists and songs, decades and your “musical age”, to share as a record or a cassette.</string>
     <string name="discover_wrapped_button">Make my card</string>
     <string name="discover_link_title">Universal link</string>
     <string name="discover_link_desc">A playlist or a song that opens on the service of whoever gets it.</string>
@@ -4818,6 +4818,12 @@
         <item quantity="one">hour</item>
         <item quantity="other">hours</item>
     </plurals>
+    <string name="whats_new_241_libraries_title">Hopback from several libraries</string>
+    <string name="whats_new_241_libraries_body">Make a new Hopback from the libraries of several services together, Spotify\'s too, picking your liked songs and the playlists you made on each. A song on two services or in two playlists counts once.</string>
+    <string name="whats_new_241_cassette_title">Your top songs on a cassette</string>
+    <string name="whats_new_241_cassette_body">On the last card, switch from Artists to Songs: your top songs on a cassette, in three styles (Cassette, Case, Player), to share as a picture or a short video with turning reels.</string>
+    <string name="whats_new_241_countdown_title">A countdown to your No. 1</string>
+    <string name="whats_new_241_countdown_body">Your top five come in one by one, from No. 5 to No. 1, and every card you share says trackhop.org/hopback.</string>
     <string name="whats_new_24_hopback_title">Hopback: Year Rewind</string>
     <string name="whats_new_24_hopback_body">Your listening as a story of cards: guess your No. 1, your top songs, your decades, and at the end a record label to share as a picture or a short video. In Discover › Hopback.</string>
     <string name="whats_new_24_vinyl_title">Vinyl is the default style</string>

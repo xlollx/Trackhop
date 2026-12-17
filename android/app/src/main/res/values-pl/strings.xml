@@ -1807,7 +1807,7 @@
     <string name="discover_subtitle">Baw się swoją muzyką i dziel się nią. Nic nie opuszcza telefonu, jeśli sam tego nie udostępnisz.</string>
     <string name="discover_wrapped_title">Hopback</string>
     <string name="hopback_subtitle">Przewiń swój rok</string>
-    <string name="discover_wrapped_desc">Wykonawcy, dekady i Twój „wiek muzyczny” na karcie do relacji.</string>
+    <string name="discover_wrapped_desc">Najczęściej słuchani wykonawcy i utwory, dekady i Twój „wiek muzyczny” do udostępnienia na płycie lub kasecie.</string>
     <string name="discover_wrapped_button">Utwórz moją kartę</string>
     <string name="discover_link_title">Uniwersalny link</string>
     <string name="discover_link_desc">Playlista lub utwór, który otwiera się w serwisie odbiorcy.</string>
@@ -5118,6 +5118,12 @@
         <item quantity="many">godzin</item>
         <item quantity="other">godziny</item>
     </plurals>
+    <string name="whats_new_241_libraries_title">Hopback z kilku bibliotek</string>
+    <string name="whats_new_241_libraries_body">Utwórz nowy Hopback z bibliotek kilku serwisów naraz, także Spotify, wybierając w każdym polubione utwory i własne playlisty. Utwór w dwóch serwisach lub dwóch playlistach liczy się raz.</string>
+    <string name="whats_new_241_cassette_title">Twoje utwory na kasecie</string>
+    <string name="whats_new_241_cassette_body">Na ostatniej karcie przełącz z Wykonawców na Utwory: Twoje najczęściej słuchane utwory na kasecie, w trzech stylach (Kaseta, Pudełko, Odtwarzacz), do udostępnienia jako obraz lub krótkie wideo z kręcącymi się szpulami.</string>
+    <string name="whats_new_241_countdown_title">Odliczanie do Twojego nr 1</string>
+    <string name="whats_new_241_countdown_body">Top 5 pojawia się po kolei, od nr 5 do nr 1, a każda udostępniana karta ma trackhop.org/hopback.</string>
     <string name="whats_new_24_hopback_title">Hopback: Przewiń swój rok</string>
     <string name="whats_new_24_hopback_body">To, czego słuchasz, jako historia z kart: zgadnij swój nr 1, najczęściej słuchane utwory, twoje dekady, a na końcu etykieta płyty do udostępnienia jako obraz lub krótkie wideo. W Odkrywaj › Hopback.</string>
     <string name="whats_new_24_vinyl_title">Winyl to styl domyślny</string>

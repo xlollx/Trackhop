@@ -1741,7 +1741,7 @@
     <string name="discover_subtitle">Brinque com a sua música e compartilhe. Nada sai do seu celular se você não compartilhar.</string>
     <string name="discover_wrapped_title">Hopback</string>
     <string name="hopback_subtitle">Rebobine seu ano</string>
-    <string name="discover_wrapped_desc">Artistas, décadas e a sua “idade musical”, num cartão para os stories.</string>
+    <string name="discover_wrapped_desc">Seus artistas e músicas mais ouvidos, décadas e a sua “idade musical”, para compartilhar num disco ou numa fita.</string>
     <string name="discover_wrapped_button">Criar meu cartão</string>
     <string name="discover_link_title">Link universal</string>
     <string name="discover_link_desc">Uma playlist ou música que abre no serviço de quem recebe.</string>
@@ -4819,6 +4819,12 @@
         <item quantity="one">hora</item>
         <item quantity="other">horas</item>
     </plurals>
+    <string name="whats_new_241_libraries_title">Hopback com várias bibliotecas</string>
+    <string name="whats_new_241_libraries_body">Crie um novo Hopback com as bibliotecas de vários serviços juntas, inclusive o Spotify, escolhendo em cada uma suas curtidas e as playlists que você criou. Uma música em dois serviços ou em duas playlists conta uma vez.</string>
+    <string name="whats_new_241_cassette_title">Suas músicas numa fita</string>
+    <string name="whats_new_241_cassette_body">No último cartão, troque de Artistas para Músicas: suas músicas mais ouvidas numa fita, em três estilos (Fita, Estojo, Toca-fitas), para compartilhar como imagem ou vídeo curto com os carretéis girando.</string>
+    <string name="whats_new_241_countdown_title">Contagem regressiva até o seu nº 1</string>
+    <string name="whats_new_241_countdown_body">Seu top 5 chega um por um, do nº 5 ao nº 1, e todo cartão que você compartilha traz trackhop.org/hopback.</string>
     <string name="whats_new_24_hopback_title">Hopback: Rebobine seu ano</string>
     <string name="whats_new_24_hopback_body">O que você ouve como uma história em cartões: adivinhe seu nº 1, suas faixas mais ouvidas, suas décadas e, no fim, um rótulo de disco para compartilhar como imagem ou vídeo curto. Em Descobrir › Hopback.</string>
     <string name="whats_new_24_vinyl_title">Vinil é o estilo padrão</string>

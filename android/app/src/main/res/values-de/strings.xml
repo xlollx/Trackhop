@@ -1733,7 +1733,7 @@
     <string name="discover_subtitle">Spiel mit deiner Musik und teile sie. Nichts verlässt dein Handy, außer du teilst es.</string>
     <string name="discover_wrapped_title">Hopback</string>
     <string name="hopback_subtitle">Dein Jahr, zurückgespult</string>
-    <string name="discover_wrapped_desc">Künstler, Jahrzehnte und dein „musikalisches Alter“ auf einer Karte für deine Storys.</string>
+    <string name="discover_wrapped_desc">Top-Künstler und -Songs, Jahrzehnte und dein „musikalisches Alter“, zum Teilen als Platte oder Kassette.</string>
     <string name="discover_wrapped_button">Meine Karte erstellen</string>
     <string name="discover_link_title">Universeller Link</string>
     <string name="discover_link_desc">Eine Playlist oder ein Song, der sich beim Dienst des Empfängers öffnet.</string>
@@ -4810,6 +4810,12 @@
         <item quantity="one">Stunde</item>
         <item quantity="other">Stunden</item>
     </plurals>
+    <string name="whats_new_241_libraries_title">Hopback aus mehreren Mediatheken</string>
+    <string name="whats_new_241_libraries_body">Erstelle einen neuen Hopback aus den Mediatheken mehrerer Dienste zusammen, auch Spotify, und wähle für jeden deine Lieblingssongs und die Playlists, die du erstellt hast. Ein Song auf zwei Diensten oder in zwei Playlists zählt einmal.</string>
+    <string name="whats_new_241_cassette_title">Deine Top-Songs auf Kassette</string>
+    <string name="whats_new_241_cassette_body">Wechsle auf der letzten Karte von Künstler zu Songs: deine meistgehörten Songs auf einer Kassette, in drei Stilen (Kassette, Hülle, Player), zum Teilen als Bild oder Kurzvideo mit drehenden Spulen.</string>
+    <string name="whats_new_241_countdown_title">Countdown bis zu deiner Nr. 1</string>
+    <string name="whats_new_241_countdown_body">Deine Top 5 kommen nacheinander, von Nr. 5 bis Nr. 1, und jede Karte, die du teilst, zeigt trackhop.org/hopback.</string>
     <string name="whats_new_24_hopback_title">Hopback: Dein Jahr, zurückgespult</string>
     <string name="whats_new_24_hopback_body">Was du hörst, als Story aus Karten: rate deine Nr. 1, deine meistgehörten Songs, deine Jahrzehnte und am Ende ein Plattenlabel zum Teilen als Bild oder kurzes Video. Unter Entdecken › Hopback.</string>
     <string name="whats_new_24_vinyl_title">Vinyl ist der Standardstil</string>

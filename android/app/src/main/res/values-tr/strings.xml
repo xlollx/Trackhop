@@ -1731,7 +1731,7 @@
     <string name="discover_subtitle">Müziğinle oyna ve paylaş. Sen paylaşmadıkça hiçbir şey telefonundan çıkmaz.</string>
     <string name="discover_wrapped_title">Hopback</string>
     <string name="hopback_subtitle">Yılı geri sar</string>
-    <string name="discover_wrapped_desc">Sanatçılar, on yıllar ve “müzik yaşın”, hikâyeler için bir kartta.</string>
+    <string name="discover_wrapped_desc">En çok dinlediğin sanatçılar ve şarkılar, on yıllar ve “müzik yaşın”, bir plakta ya da kasette paylaşmak için.</string>
     <string name="discover_wrapped_button">Kartımı oluştur</string>
     <string name="discover_link_title">Evrensel bağlantı</string>
     <string name="discover_link_desc">Alan kişinin kendi servisinde açılan bir çalma listesi ya da şarkı.</string>
@@ -4808,6 +4808,12 @@
         <item quantity="one">saat</item>
         <item quantity="other">saat</item>
     </plurals>
+    <string name="whats_new_241_libraries_title">Birkaç kitaplıktan Hopback</string>
+    <string name="whats_new_241_libraries_body">Yeni Hopback\'i birkaç servisin kitaplığından birlikte yap, Spotify dahil; her biri için beğenilenleri ve kendi çalma listelerini seç. İki serviste ya da iki listede olan bir şarkı bir kez sayılır.</string>
+    <string name="whats_new_241_cassette_title">Şarkıların bir kasette</string>
+    <string name="whats_new_241_cassette_body">Son kartta Sanatçılar\'dan Şarkılar\'a geç: en çok dinlediğin şarkılar bir kasette, üç stilde (Kaset, Kutu, Çalar); resim ya da makaraları dönen kısa video olarak paylaş.</string>
+    <string name="whats_new_241_countdown_title">1 numarana geri sayım</string>
+    <string name="whats_new_241_countdown_body">İlk 5 tek tek, 5 numaradan 1 numaraya açılır ve paylaştığın her kartta trackhop.org/hopback yazar.</string>
     <string name="whats_new_24_hopback_title">Hopback: Yılı geri sar</string>
     <string name="whats_new_24_hopback_body">Dinlediklerin kartlardan bir hikâye olarak: 1 numaranı tahmin et, en çok dinlediğin parçalar, on yılların ve sonunda resim ya da kısa video olarak paylaşabileceğin bir plak etiketi. Keşfet › Hopback\'te.</string>
     <string name="whats_new_24_vinyl_title">Plak artık varsayılan stil</string>
