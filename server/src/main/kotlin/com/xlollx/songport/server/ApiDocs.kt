@@ -17,7 +17,7 @@ internal object ApiDocs {
     class Call(val method: String, val path: String, val tag: String, val summary: String, val query: List<String> = emptyList(), val body: String? = null, val deprecated: Boolean = false)
 
     /** Every call: these, and the next release's (Features.v2, DiscoverV2.kt). */
-    val CALLS: List<Call> get() = BASE_CALLS.filterNot { Features.hidesDoc(it.path) } + V2_CALLS + PARITY_CALLS.filterNot { Features.hidesDoc(it.path) } + BLOCKLIST_CALLS + UPDATER_CALLS
+    val CALLS: List<Call> get() = BASE_CALLS.filterNot { Features.hidesDoc(it.path) } + V2_CALLS + PARITY_CALLS.filterNot { Features.hidesDoc(it.path) } + BLOCKLIST_CALLS + UPDATER_CALLS + OAUTH_CALLS
 
     private val BASE_CALLS = listOf(
         Call("GET", "/status", "General", "Version, how many syncs, which are running, the last run."),
@@ -168,8 +168,13 @@ internal object ApiDocs {
         putJsonObject("info") {
             put("title", "Trackhop API")
             put("version", version)
-            put("description", "Trackhop's JSON API. Make a token on Trackhop's page, Tools › API, and send it as Authorization: Bearer <token>. Guide: https://trackhop.org/guide/docker#api")
+            put("description", "Trackhop's JSON API. Make a token on Trackhop's page, Tools › API, and send it as Authorization: Bearer <token>. " +
+                "A token can be limited to some permissions (scopes, GET /scopes): read is always in; a call outside them answers 403. " +
+                "AI assistants in the cloud do not use this API directly: they connect to /mcp and sign in with OAuth 2.1 (metadata at /.well-known/oauth-authorization-server), with the same scopes. " +
+                "Guide: https://trackhop.org/guide/docker#api")
         }
+        // The permissions a token or an assistant can be given, and what each allows (Scopes.kt).
+        putJsonObject("x-trackhop-scopes") { Scopes.ALL.forEach { (n, d) -> put(n, d) } }
         putJsonArray("servers") { add(buildJsonObject { put("url", "${baseUrl.trimEnd('/')}/api/v1") }) }
         putJsonObject("components") {
             putJsonObject("securitySchemes") { putJsonObject("token") { put("type", "http"); put("scheme", "bearer") } }

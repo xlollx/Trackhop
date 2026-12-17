@@ -352,6 +352,7 @@ for an empty one.
 | `SONGPORT_HOSTS` | none | Without `SONGPORT_PASSWORD`, the pages answer only to an IP address, `localhost`, a name without dots (`nas`) or a local one (`.local`, `.lan`, `.home.arpa`, `.internal`), and to the host of `SONGPORT_URL`: so a web page cannot reach them by pointing its own domain at your server. Other names you open Trackhop by, separated by commas (`music.example.org`). With a password every name works. |
 | `SONGPORT_USER` | none | The user name that goes with `SONGPORT_PASSWORD`: set, only this name signs in (otherwise any will do). With `SONGPORT_MULTIUSER`, the admin's name instead of `admin`. |
 | `SONGPORT_MULTIUSER` | off | `true`: [several people](#several-people-on-one-server), each with their own services and syncs, signing in with a user name and a password. Needs `SONGPORT_PASSWORD`. |
+| `SONGPORT_OAUTH` | on | `false`: AI assistants in the cloud cannot [sign in with OAuth](#api) here, whatever each person's own switch on **Tools › API** says. The API token keeps working. |
 | `SONGPORT_LOCALE` | English | Language of the texts that come from the engine: `it`, `de`, `fr`, `es`, `pt-BR`, `pl`, `ru`, `tr`, `zh`, `ja`, `ko`. |
 | `TZ` | `UTC` | Your time zone, such as `Europe/Rome`: the times of the scheduled syncs and of the log are in it. The schedules page shows the server's time. |
 | `SONGPORT_PORT` | `8080` | Port inside the container. |
@@ -1069,6 +1070,25 @@ only the computer itself can reach it. From a terminal or a script, the [`trackh
 does the same with less typing: `docker exec trackhop trackhop run --all`, no token needed inside
 the container. [Recipes](api-recipes) has ready-to-copy scripts for common jobs. The same token lets an AI assistant use Trackhop at `/mcp` (Model Context Protocol): [how](cli#with-an-ai-assistant-mcp).
 
+**Permissions.** When you make the token you choose what it may do: *Read only*, *Run syncs* or
+*Everything* (the default), or one by one. Reading is always in; the others are `syncs.run` (run,
+stop, pause and resume syncs, and act on what a run left for review), `syncs.manage` (make, change,
+move and delete syncs, File playlists), `playlists.write` (make playlists, add and remove tracks,
+remove duplicates, back up) and `settings` (settings, notifications, followed artists, Lidarr,
+Hopback, reports). A call outside them answers `403` with the permission it needs. Signing in to
+services, the configuration, updates and reset need every permission. Tokens made before permissions
+existed may do everything, as before. `GET /api/v1/scopes` lists them.
+
+**AI assistants that sign in (OAuth).** Assistants that run in the cloud (Claude, ChatGPT, Grok,
+Muse) connect to `https://your-server/mcp` and sign in on Trackhop's own page, with no token to
+copy: Trackhop is its own small OAuth 2.1 server (PKCE, a token for an hour, renewed for up to 30
+days). On the page you choose what the assistant may do, with the same permissions. It needs the
+API on, `SONGPORT_PASSWORD` set, and `SONGPORT_URL` set to the `https://` address the assistant
+reaches (a [reverse proxy](#behind-a-reverse-proxy), a tunnel, or Tailscale). Every connected
+assistant is listed under **Tools › API**, *Connected assistants*, where you change what it may do
+or take its access back; turning the API off ends them all. `SONGPORT_OAUTH=false` turns this
+sign-in off for the whole server. Step by step: [AI agents in the cloud](ai-agents).
+
 Every call is also described in `GET /api/v1/openapi.json` (OpenAPI 3, no token needed: it holds
 nothing of yours), for the tools that read one, such as Postman or a generated client. Ids in paths
 are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spotify`, `ytm`,
@@ -1088,6 +1108,12 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `GET /api/v1/log` | The server's last log lines (admin only). |
 | `GET /api/v1/diagnostics` | A report for asking for help (admin only): version, system, services, syncs, the last runs and the log since a time (`?since=24h`; `90m`, `7d`, `2w`), without secrets; names of syncs, playlists and tracks only with `?names=true`. With the last error and its signature. |
 | `POST /api/v1/report` | A GitHub issue made ready, never sent (admin only): `title`, `body`, `newIssueUrl` (prefilled). GitHub is searched for the error's signature first: `suggestion` is `new`, `comment` (an open issue has it: `comment` and `commentUrl`), `update` (fixed in a newer version, `latest`) or `comment_closed`. Body: `{"since"?, "names"?, "title"?, "description"?}`. |
+| `GET /api/v1/scopes` | The permissions (scopes) a token or an assistant can have, each with what it allows; `granted`: what this call's own token or assistant may do; `token`: what the API token may do; `oauth`: whether assistants can sign in. |
+| `PATCH /api/v1/token` | Change what the API token may do: `{"scopes": ["read", "syncs.run"]}` (`read` is always in; `"all"` for everything). Needs a token with every permission, or the command's own key. |
+| `GET /api/v1/oauth/grants` | The AI assistants signed in with OAuth: `id`, `client` (the name it gave itself), `redirectHost`, `user`, `scopes`, `created`, `lastUsed`; `enabled`, and the `mcp` address they connect to. |
+| `PATCH /api/v1/oauth/grants/{grant}` | Change what a connected assistant may do (narrower or wider), without signing in again: `{"scopes": [...]}`. The grant's `id`, or its name when only one has it. |
+| `DELETE /api/v1/oauth/grants/{grant}` | Take access back from one connected assistant: its tokens stop working at once. |
+| `DELETE /api/v1/oauth/grants` | Take access back from every connected assistant. |
 
 **Syncs**
 

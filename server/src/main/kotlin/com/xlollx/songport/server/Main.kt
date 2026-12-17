@@ -141,6 +141,8 @@ class Config(
     val locale = env["SONGPORT_LOCALE"]
     /** Several people, each with their own services and syncs (MultiUser.kt): needs SONGPORT_PASSWORD, the admin's. */
     val multiUser = env["SONGPORT_MULTIUSER"]?.trim()?.lowercase() in setOf("1", "true", "yes", "on")
+    /** SONGPORT_OAUTH=false: AI assistants cannot sign in with OAuth here, whatever each person's switch says (OAuth.kt). */
+    val oauthAllowed = env["SONGPORT_OAUTH"]?.trim()?.lowercase() !in setOf("0", "false", "no", "off")
 
     /** Keys given to the container instead of being typed in the page (same names as the app's build). */
     val buildDefaults: Map<String, String> = buildMap {
@@ -218,6 +220,7 @@ fun launch(
     val runner = Runner(env, edition)
     val web = Web(env, runner, Auth(env), config.password, version, edition, onQuit, onShow, account, sharedRoot, config.user)
     web.extraHosts = config.extraHosts
+    web.oauth.allowed = config.oauthAllowed
     return Launched(env, runner, web, version, config, edition)
 }
 

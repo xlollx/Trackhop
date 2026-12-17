@@ -47,13 +47,22 @@ object Api {
 
     fun enabled(env: ServerEnv) = !env.keyValues(KV)["token"].isNullOrEmpty()
 
-    /** A new token, shown once; the old one stops working. */
-    fun newToken(env: ServerEnv): String {
+    /**
+     * A new token, shown once; the old one stops working. [scopes] (Scopes.kt) limits what it may do;
+     * null, every one, as every token made before scopes existed.
+     */
+    fun newToken(env: ServerEnv, scopes: Set<String>? = null): String {
         val bytes = ByteArray(24).also { SecureRandom().nextBytes(it) }
         val token = "th_" + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
         env.keyValues(KV)["token"] = hash(token)
+        setScopes(env, scopes ?: Scopes.EVERYTHING)
         return token
     }
+
+    /** What the token may do: every scope unless it was made with fewer (Scopes.kt). */
+    fun scopes(env: ServerEnv): Set<String> = env.keyValues(KV)["scopes"]?.takeIf { it.isNotBlank() }?.let { Scopes.parse(it) } ?: Scopes.EVERYTHING
+
+    fun setScopes(env: ServerEnv, scopes: Set<String>) { env.keyValues(KV)["scopes"] = Scopes.format(scopes + Scopes.READ) }
 
     fun revoke(env: ServerEnv) { env.keyValues(KV)["token"] = "" }
 
@@ -452,17 +461,29 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
     // A shared playlist's group key opens that group's mailbox and nothing else (GroupMailboxes).
     GroupMailboxes.capabilityOf(auth)?.let { return groupKeyCall(ex, method, path.drop(2), query, it) }
     if (!env.may(Permissions.API)) return error(403, "The API is not turned on for you on this server: ask its admin.")
+    // What this caller may do (Scopes.kt): null, everything (the command line's own key).
+    var granted: Set<String>? = null
     if (!LocalKey.matches(auth, ex.remoteAddress?.address)) {
         if (!Api.enabled(env)) return error(403, "The API is off: make a token on the page, Tools › API.")
         // The list's own key (Lidarr's Custom List cannot send a token) opens GET /wanted only: authOf gives it for that call alone.
         // The servers' list only: the songs not found everywhere (scope=all) need the token.
         val listOnly = method == "GET" && path.drop(2) == listOf("wanted") && com.xlollx.songport.sync.Wanted.Scope.of(query["scope"]) == com.xlollx.songport.sync.Wanted.Scope.SERVERS &&
             Api.listKeyMatches(env, auth)
-        if (!Api.authorized(env, auth) && !listOnly) return error(401, "Send the API token as: Authorization: Bearer <token>")
+        // An assistant signed in with OAuth reaches the API through /mcp only, with its grant's own key (OAuth.kt).
+        val grant = oauth.internalGrant(auth)
+        when {
+            grant != null -> granted = grant.scopes
+            Api.authorized(env, auth) -> granted = Api.scopes(env)
+            listOnly -> {}
+            else -> return error(401, "Send the API token as: Authorization: Bearer <token>")
+        }
     }
+    val rest = path.drop(2)
+    Scopes.refusal(granted, method, rest, query)?.let { return error(403, it) }
+    if (rest == listOf("scopes") && method == "GET") return json(200, scopesJson(granted))
+    if (apiOAuth(method, rest, { apiJson(ex) }, ::json, ::error)) return
     val running = SyncState.running.value
     val jobs = env.store.data.jobs
-    val rest = path.drop(2)
     // The release switch: 1.18's calls are unknown until it is on (Features).
     if (Features.hidesCall(method, rest)) return error(404, "Unknown call. See https://trackhop.org/guide/docker#api")
     // Before the channels' calls: "history" is not a channel's id.
@@ -752,12 +773,24 @@ internal fun Web.apiPage(r: Web.Req) {
     if (!env.may(Permissions.API)) return send(r.ex, 403, page("API", NOT_ALLOWED))
     var shown: String? = null
     if (r.method == "POST") {
+        oauthAction(r)?.let { return redirect(r.ex, it) }
         when (r.form["action"]) {
             "token" -> {
                 if (!ownerHere(r)) return redirect(r.ex, "/tools/api?err=${q(LocalOwner.NEEDED)}")
-                shown = Api.newToken(env)
+                // What it may do (Scopes.kt): everything unless narrowed here; an older form without the choice, everything.
+                shown = Api.newToken(env, if (r.form.containsKey("preset")) chosenScopes(r.form, r.rawForm) else null)
             }
-            "revoke" -> { Api.revoke(env); return redirect(r.ex, "/tools/api?ok=${q("The API is off.")}") }
+            "token-scopes" -> {
+                if (!ownerHere(r)) return redirect(r.ex, "/tools/api?err=${q(LocalOwner.NEEDED)}")
+                Api.setScopes(env, chosenScopes(r.form, r.rawForm))
+                return redirect(r.ex, "/tools/api?ok=${q("Saved: the token may now do ${Scopes.format(Api.scopes(env)).replace(" ", ", ")}.")}")
+            }
+            "revoke" -> {
+                Api.revoke(env)
+                // The assistants signed in reach Trackhop through the API: they go with it.
+                oauth.revokeAll()
+                return redirect(r.ex, "/tools/api?ok=${q("The API is off.")}")
+            }
             "webhook" -> {
                 val url = r.form["url"].orEmpty().trim()
                 if (url.isNotEmpty() && !url.startsWith("http://") && !url.startsWith("https://")) return redirect(r.ex, "/tools/api?err=${q("The address starts with http:// or https://.")}")
@@ -774,11 +807,17 @@ internal fun Web.apiPage(r: Web.Req) {
     if (shown != null) {
         body.append("""<div class="card ok"><b>Your token</b>: copy it now, it is not shown again.<pre>${h(shown)}</pre><span class="muted">Send it as <code>Authorization: Bearer …</code></span></div>""")
     }
-    body.append(if (Api.enabled(env)) """<p class="ok">The API is on.</p>""" else """<p class="muted">The API is off until you make a token.</p>""")
-    body.append("<div class=\"actions\">" + Html.postButton("/tools/api", if (Api.enabled(env)) "Make a new token" else "Make a token", fields = mapOf("action" to "token"),
-        confirm = if (Api.enabled(env)) "The current token stops working. Make a new one?" else null))
-    if (Api.enabled(env)) body.append(Html.postButton("/tools/api", "Turn the API off", "danger", fields = mapOf("action" to "revoke")))
-    body.append("</div></div>")
+    body.append(if (Api.enabled(env)) """<p class="ok">The API is on. The token may: ${h(if (Scopes.full(Api.scopes(env))) "everything" else Scopes.format(Api.scopes(env)).replace(" ", ", "))}.</p>""" else """<p class="muted">The API is off until you make a token.</p>""")
+    val enabled = Api.enabled(env)
+    body.append("""<form method="post" action="/tools/api"${if (enabled) " onsubmit=\"return confirm('The current token stops working. Make a new one?')\"" else ""}><input type="hidden" name="action" value="token">""" +
+        scopeChooser(Scopes.EVERYTHING, Scopes.EVERYTHING, "t") + """<div class="actions"><button>${if (enabled) "Make a new token" else "Make a token"}</button></div></form>""")
+    if (enabled) {
+        body.append("""<details><summary>Change what the current token may do</summary><form method="post" action="/tools/api"><input type="hidden" name="action" value="token-scopes">""" +
+            scopeChooser(Scopes.EVERYTHING, Api.scopes(env), "c") + """<p><button class="secondary">Save</button></p></form></details>""")
+        body.append("<div class=\"actions\">" + Html.postButton("/tools/api", "Turn the API off", "danger", fields = mapOf("action" to "revoke"), confirm = "Turn the API off? The token and every connected assistant stop working.") + "</div>")
+    }
+    body.append("</div>")
+    body.append(oauthCard(r))
     body.append(
         """<form method="post" action="/tools/api" class="card"><input type="hidden" name="action" value="webhook"><h3>Webhook</h3>
 <p class="muted">When something below happens, Trackhop POSTs it as JSON (<code>"event":"sync.finished"</code>) to this address. With a secret, the header <code>X-Trackhop-Signature: sha256=…</code> is the HMAC-SHA256 of the body.</p>
