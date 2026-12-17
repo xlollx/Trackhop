@@ -138,7 +138,7 @@ internal fun chosenScopes(form: Map<String, String>, rawForm: List<Pair<String, 
     return Scopes.parse(rawForm.filter { it.first == "scope" }.joinToString(" ") { it.second })
 }
 
-private const val SCOPE_STYLE = """<style>.scopes{border:0;padding:0;margin:12px 0}.scopes legend{font-weight:600;margin-bottom:6px}.scope-preset,.scope-box{align-items:flex-start;margin:6px 0}.scope-preset input,.scope-box input{margin-top:4px}.scope-custom{margin:8px 0 0 4px}.scope-custom summary{margin:4px 0}.consent .who{font-size:17px}.consent .host{font-family:ui-monospace,monospace;background:var(--surface-2);padding:1px 6px;border-radius:6px}</style>"""
+private const val SCOPE_STYLE = """<style>.scopes{border:0;padding:0;margin:12px 0}.scopes legend{font-weight:600;margin-bottom:6px}.scope-preset,.scope-box{align-items:flex-start;margin:6px 0}.scope-preset input,.scope-box input{margin-top:4px}.scope-custom{margin:8px 0 0 4px}.scope-custom summary{margin:4px 0}.consent .asks{font-size:17px}.consent .host{font-family:ui-monospace,monospace;background:var(--surface-2);padding:1px 6px;border-radius:6px}</style>"""
 
 /** /oauth/authorize (GET: the consent page; POST: its answer) and, on Desktop, /oauth/wait. */
 internal fun Web.oauthAuthorize(r: Web.Req) {
@@ -186,7 +186,7 @@ internal fun Web.oauthAuthorize(r: Web.Req) {
 
 private fun Web.whatItCan(p: OAuth.Pending): String {
     val host = OAuth.hostOf(p.redirect)
-    return """<p class="who"><b>${h(p.client.name)}</b> wants to use Trackhop as <b>${h(p.user)}</b>.</p>
+    return """<p class="asks"><b>${h(p.client.name)}</b> wants to use Trackhop as <b>${h(p.user)}</b>.</p>
 <p>After you answer, you go back to <span class="host">${h(host)}</span>. If that is not the assistant you were setting up, cancel.</p>
 <p class="muted">The name above is the one the assistant gave itself; the address is the one it registered.</p>"""
 }

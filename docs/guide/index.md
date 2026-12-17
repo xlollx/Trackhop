@@ -60,6 +60,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Missing on my server](missing-on-my-server): the songs your library still lacks, by album, as a list for Lidarr.
 - [ListenBrainz Weekly Exploration on your server](listenbrainz-weekly-exploration-jellyfin): ListenBrainz's weekly recommendations as playlists on Jellyfin, Navidrome or Plex, and the songs you don't have yet.
 - [AudioMuse-AI playlists to Spotify](audiomuse-ai-playlists-spotify): the playlists AudioMuse-AI makes on your server, copied to Spotify, YouTube Music and more.
+- [Use Trackhop from AI agents](ai-agents): Muse, Grok, Claude Duet or ChatGPT Dots sign in to your Trackhop server or Desktop and run syncs or edit playlists on your word, with only what you allow ([Muse](meta-muse), [Grok](grok), [Claude Duet](claude-duet), [ChatGPT Dots](chatgpt-dots)).
 - [On a NAS or home server](playlist-sync-nas): Docker on Synology, Unraid, TrueNAS or a Raspberry Pi; one click on Umbrel, Unraid, CapRover or Dokploy.
 
 **Step by step**
