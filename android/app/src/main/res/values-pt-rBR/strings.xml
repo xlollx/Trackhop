@@ -4730,6 +4730,69 @@
     <string name="hopback_card_label_colour">Cor do selo %1$d de %2$d</string>
     <string name="hopback_new_sheet_title">Criar um novo Hopback com</string>
     <string name="hopback_new_from_library">Playlists e curtidas</string>
+    <string name="hopback_new_sheet_sub">O que você ouve em um serviço, ou a biblioteca de vários.</string>
+    <string name="hopback_src_listening">Do que você ouve</string>
+    <string name="hopback_src_one_at_a_time">um de cada vez</string>
+    <string name="hopback_src_no_mix">Não somam com a biblioteca: o que você ouve e as músicas salvas são contados de jeitos diferentes.</string>
+    <string name="hopback_src_library">Da sua biblioteca</string>
+    <string name="hopback_src_several">pode ser mais de um</string>
+    <string name="hopback_src_playlists_label">Playlists:</string>
+    <string name="hopback_src_value_all">todas</string>
+    <string name="hopback_src_value_all_n">todas (%1$d)</string>
+    <string name="hopback_src_value_some">%1$d de %2$d</string>
+    <string name="hopback_src_value_none">nenhuma</string>
+    <string name="hopback_src_with_liked">%1$s + curtidas</string>
+    <plurals name="hopback_src_summary">
+        <item quantity="one">%1$d serviço · músicas repetidas contam uma vez</item>
+        <item quantity="other">%1$d serviços · músicas repetidas contam uma vez</item>
+    </plurals>
+    <string name="hopback_src_make">Criar Hopback</string>
+    <string name="hopback_page_made_from">Feito com</string>
+    <string name="hopback_page_change">Alterar</string>
+    <string name="hopback_filter_title">Playlists do %1$s</string>
+    <string name="hopback_filter_search">Buscar nas suas playlists</string>
+    <plurals name="hopback_filter_count">
+        <item quantity="one">%1$d playlist de %2$d</item>
+        <item quantity="other">%1$d playlists de %2$d</item>
+    </plurals>
+    <string name="hopback_filter_all">Todas</string>
+    <string name="hopback_filter_none">Nenhuma</string>
+    <string name="hopback_filter_favourites">Favoritas</string>
+    <string name="hopback_filter_yours">Suas playlists</string>
+    <string name="hopback_filter_no_count">número de músicas não informado</string>
+    <string name="hopback_filter_own_only">Só aparecem as playlists criadas por você: as que você segue não são lidas.</string>
+    <plurals name="hopback_filter_up_to">
+        <item quantity="one">Até %1$s música</item>
+        <item quantity="other">Até %1$s músicas</item>
+    </plurals>
+    <plurals name="hopback_filter_up_to_liked">
+        <item quantity="one">Até %1$s música mais as curtidas</item>
+        <item quantity="other">Até %1$s músicas mais as curtidas</item>
+    </plurals>
+    <string name="hopback_filter_once">as que estão em mais de uma playlist contam uma vez</string>
+    <string name="hopback_filter_done">Pronto</string>
+    <plurals name="hopback_from_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <plurals name="hopback_from_playlists_no_liked">
+        <item quantity="one">%1$d playlist, sem curtidas</item>
+        <item quantity="other">%1$d playlists, sem curtidas</item>
+    </plurals>
+    <string name="hopback_from_no_liked">sem curtidas</string>
+    <string name="hopback_from_liked_only">só curtidas</string>
+    <string name="hopback_from_two">%1$s + %2$s</string>
+    <plurals name="hopback_from_more">
+        <item quantity="one">%1$s + %2$d outro serviço</item>
+        <item quantity="other">%1$s + %2$d outros serviços</item>
+    </plurals>
+    <string name="hopback_label_from">De %1$s</string>
+    <string name="hopback_label_from_two">De %1$s e %2$s</string>
+    <plurals name="hopback_label_from_more">
+        <item quantity="one">De %1$s e mais %2$d serviço</item>
+        <item quantity="other">De %1$s e mais %2$d serviços</item>
+    </plurals>
+    <string name="hopback_label_from_detail">%1$s (%2$s)</string>
     <plurals name="hopback_card_n_plays">
         <item quantity="one">%1$s reprodução</item>
         <item quantity="other">%1$s reproduções</item>

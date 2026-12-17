@@ -64,8 +64,10 @@ internal object HopbackLabel {
         val rpm: String,
         val name: String,
         val site: String,
+        /** What a Hopback of libraries was made from ("From Spotify (4 playlists) and YouTube Music"); "" for one of listening. */
+        val from: String = "",
     ) {
-        fun describe(ctx: Context): String = listOf(heading, artists.joinToString(", "), stats, detail).filter { it.isNotBlank() }.joinToString(". ")
+        fun describe(ctx: Context): String = listOf(heading, artists.joinToString(", "), stats, detail, from).filter { it.isNotBlank() }.joinToString(". ")
     }
 
     fun content(ctx: Context, w: Wrapped.Saved, locale: Locale = ctx.resources.configuration.locales[0]): Content {
@@ -92,6 +94,7 @@ internal object HopbackLabel {
             rpm = ctx.getString(R.string.hopback_card_speed_rpm).uppercase(locale),
             name = ctx.getString(R.string.hopback_name).uppercase(locale),
             site = HOPBACK_SITE,
+            from = com.xlollx.songport.ui.hopbackLabelLine(ctx, w).orEmpty(),
         )
     }
 
@@ -303,6 +306,10 @@ internal object HopbackLabel {
         var y = 460f
         if (k.stats.isNotEmpty()) { c.drawText(cut(k.stats, paint(ctx, ink, 15.5f), STORY_W - 40f), STORY_W / 2, y, paint(ctx, ink, 15.5f, align = Paint.Align.CENTER)); y += 22f }
         if (k.detail.isNotEmpty()) { c.drawText(cut(k.detail, bodyPaint(muted, 13.5f), STORY_W - 40f), STORY_W / 2, y, bodyPaint(muted, 13.5f)); y += 14f }
+        if (k.from.isNotEmpty()) {
+            val from = paint(ctx, if (look.dark) Vinyl.gold.toArgb() else look.color, 13f, align = Paint.Align.CENTER)
+            c.drawText(cut(k.from, from, STORY_W - 40f), STORY_W / 2, y + 6f, from); y += 18f
+        }
         val site = paint(ctx, ink, 13f)
         val rowW = 22f + 8f + site.measureText(k.site)
         val x = (STORY_W - rowW) / 2
@@ -341,6 +348,7 @@ internal object HopbackLabel {
         val bottom = SQUARE - 20f
         appIcon(ctx, c, SQUARE - 22f - 30f, bottom - 30f, 30f)
         val textW = SQUARE - 44f - 40f
+        if (k.from.isNotEmpty()) c.drawText(cut(k.from, paint(ctx, num.color, 12f), textW), 22f, bottom - (if (k.stats.isNotEmpty()) 36f else 18f), paint(ctx, num.color, 12f))
         if (k.stats.isNotEmpty()) c.drawText(cut(k.stats, paint(ctx, ink, 13.5f), textW), 22f, bottom - 18f, paint(ctx, ink, 13.5f))
         if (k.detail.isNotEmpty()) c.drawText(cut(k.detail, bodyPaint(muted, 12f, Paint.Align.LEFT), textW), 22f, bottom - 2f, bodyPaint(muted, 12f, Paint.Align.LEFT))
     }

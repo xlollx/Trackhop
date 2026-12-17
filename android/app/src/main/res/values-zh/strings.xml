@@ -4583,6 +4583,61 @@
     <string name="hopback_card_label_colour">标签颜色 %1$d/%2$d</string>
     <string name="hopback_new_sheet_title">用这里新建 Hopback</string>
     <string name="hopback_new_from_library">歌单和喜欢的歌曲</string>
+    <string name="hopback_new_sheet_sub">一个服务的收听记录，或多个服务的音乐库。</string>
+    <string name="hopback_src_listening">来自收听记录</string>
+    <string name="hopback_src_one_at_a_time">一次一个</string>
+    <string name="hopback_src_no_mix">不与音乐库合计：收听和收藏的歌曲计算方式不同。</string>
+    <string name="hopback_src_library">来自音乐库</string>
+    <string name="hopback_src_several">可多选</string>
+    <string name="hopback_src_playlists_label">歌单：</string>
+    <string name="hopback_src_value_all">全部</string>
+    <string name="hopback_src_value_all_n">全部（%1$d）</string>
+    <string name="hopback_src_value_some">%2$d 个中的 %1$d 个</string>
+    <string name="hopback_src_value_none">无</string>
+    <string name="hopback_src_with_liked">%1$s + 喜欢的歌曲</string>
+    <plurals name="hopback_src_summary">
+        <item quantity="other">%1$d 个服务 · 重复的歌曲只算一次</item>
+    </plurals>
+    <string name="hopback_src_make">制作 Hopback</string>
+    <string name="hopback_page_made_from">来源</string>
+    <string name="hopback_page_change">更改</string>
+    <string name="hopback_filter_title">%1$s 的歌单</string>
+    <string name="hopback_filter_search">搜索你的歌单</string>
+    <plurals name="hopback_filter_count">
+        <item quantity="other">%2$d 个歌单中的 %1$d 个</item>
+    </plurals>
+    <string name="hopback_filter_all">全部</string>
+    <string name="hopback_filter_none">无</string>
+    <string name="hopback_filter_favourites">喜欢</string>
+    <string name="hopback_filter_yours">你的歌单</string>
+    <string name="hopback_filter_no_count">未提供歌曲数</string>
+    <string name="hopback_filter_own_only">这里只有你创建的歌单：你关注的歌单不会读取。</string>
+    <plurals name="hopback_filter_up_to">
+        <item quantity="other">最多 %1$s 首歌曲</item>
+    </plurals>
+    <plurals name="hopback_filter_up_to_liked">
+        <item quantity="other">最多 %1$s 首歌曲，另加喜欢的歌曲</item>
+    </plurals>
+    <string name="hopback_filter_once">多个歌单中的歌曲只算一次</string>
+    <string name="hopback_filter_done">完成</string>
+    <plurals name="hopback_from_playlists">
+        <item quantity="other">%1$d 个歌单</item>
+    </plurals>
+    <plurals name="hopback_from_playlists_no_liked">
+        <item quantity="other">%1$d 个歌单，不含喜欢的歌曲</item>
+    </plurals>
+    <string name="hopback_from_no_liked">不含喜欢的歌曲</string>
+    <string name="hopback_from_liked_only">仅喜欢的歌曲</string>
+    <string name="hopback_from_two">%1$s + %2$s</string>
+    <plurals name="hopback_from_more">
+        <item quantity="other">%1$s + 另外 %2$d 个服务</item>
+    </plurals>
+    <string name="hopback_label_from">来自 %1$s</string>
+    <string name="hopback_label_from_two">来自 %1$s 和 %2$s</string>
+    <plurals name="hopback_label_from_more">
+        <item quantity="other">来自 %1$s 和另外 %2$d 个服务</item>
+    </plurals>
+    <string name="hopback_label_from_detail">%1$s（%2$s）</string>
     <plurals name="hopback_card_n_plays">
         <item quantity="other">%1$s 次播放</item>
     </plurals>

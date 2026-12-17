@@ -197,7 +197,7 @@ class ListeningTest {
             }
         val games = com.xlollx.songport.providers.ServiceCatalog.Category.GAMES
         val qobuz = svc("qobuz"); val osu = svc("osu", games); val beat = svc("beatsaber", games)
-        assertEquals(listOf(qobuz.id), Listening.libraryServices(listOf(qobuz, osu, beat), emptyList()).map { it.id })
+        assertEquals(listOf(qobuz.id), Listening.libraryServices(listOf(qobuz, osu, beat)).map { it.id })
     }
 
     @Test fun anArtistsOnlyHopbackNeedsArtistsAndTellsNoSongs() {

@@ -4729,6 +4729,69 @@
     <string name="hopback_card_label_colour">Label colour %1$d of %2$d</string>
     <string name="hopback_new_sheet_title">Make a new Hopback from</string>
     <string name="hopback_new_from_library">Playlists and liked songs</string>
+    <string name="hopback_new_sheet_sub">The plays of one service, or the library of several.</string>
+    <string name="hopback_src_listening">From your listening</string>
+    <string name="hopback_src_one_at_a_time">one at a time</string>
+    <string name="hopback_src_no_mix">They don\'t add up with a library: plays and saved songs are counted differently.</string>
+    <string name="hopback_src_library">From your library</string>
+    <string name="hopback_src_several">more than one too</string>
+    <string name="hopback_src_playlists_label">Playlists:</string>
+    <string name="hopback_src_value_all">all</string>
+    <string name="hopback_src_value_all_n">all (%1$d)</string>
+    <string name="hopback_src_value_some">%1$d of %2$d</string>
+    <string name="hopback_src_value_none">none</string>
+    <string name="hopback_src_with_liked">%1$s + liked songs</string>
+    <plurals name="hopback_src_summary">
+        <item quantity="one">%1$d service · duplicate songs count once</item>
+        <item quantity="other">%1$d services · duplicate songs count once</item>
+    </plurals>
+    <string name="hopback_src_make">Make Hopback</string>
+    <string name="hopback_page_made_from">Made from</string>
+    <string name="hopback_page_change">Change</string>
+    <string name="hopback_filter_title">%1$s playlists</string>
+    <string name="hopback_filter_search">Search your playlists</string>
+    <plurals name="hopback_filter_count">
+        <item quantity="one">%1$d playlist of %2$d</item>
+        <item quantity="other">%1$d playlists of %2$d</item>
+    </plurals>
+    <string name="hopback_filter_all">All</string>
+    <string name="hopback_filter_none">None</string>
+    <string name="hopback_filter_favourites">Favourites</string>
+    <string name="hopback_filter_yours">Your playlists</string>
+    <string name="hopback_filter_no_count">song count not given</string>
+    <string name="hopback_filter_own_only">Only the playlists you made are here: the ones you follow aren\'t read.</string>
+    <plurals name="hopback_filter_up_to">
+        <item quantity="one">Up to %1$s song</item>
+        <item quantity="other">Up to %1$s songs</item>
+    </plurals>
+    <plurals name="hopback_filter_up_to_liked">
+        <item quantity="one">Up to %1$s song plus liked songs</item>
+        <item quantity="other">Up to %1$s songs plus liked songs</item>
+    </plurals>
+    <string name="hopback_filter_once">songs in more than one playlist count once</string>
+    <string name="hopback_filter_done">Done</string>
+    <plurals name="hopback_from_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <plurals name="hopback_from_playlists_no_liked">
+        <item quantity="one">%1$d playlist, without liked songs</item>
+        <item quantity="other">%1$d playlists, without liked songs</item>
+    </plurals>
+    <string name="hopback_from_no_liked">without liked songs</string>
+    <string name="hopback_from_liked_only">liked songs only</string>
+    <string name="hopback_from_two">%1$s + %2$s</string>
+    <plurals name="hopback_from_more">
+        <item quantity="one">%1$s + %2$d other service</item>
+        <item quantity="other">%1$s + %2$d other services</item>
+    </plurals>
+    <string name="hopback_label_from">From %1$s</string>
+    <string name="hopback_label_from_two">From %1$s and %2$s</string>
+    <plurals name="hopback_label_from_more">
+        <item quantity="one">From %1$s and %2$d other service</item>
+        <item quantity="other">From %1$s and %2$d other services</item>
+    </plurals>
+    <string name="hopback_label_from_detail">%1$s (%2$s)</string>
     <plurals name="hopback_card_n_plays">
         <item quantity="one">%1$s play</item>
         <item quantity="other">%1$s plays</item>

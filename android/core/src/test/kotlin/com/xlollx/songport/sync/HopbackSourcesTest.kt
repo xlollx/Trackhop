@@ -1,7 +1,12 @@
 package com.xlollx.songport.sync
 
+import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.providers.MusicProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -78,5 +83,91 @@ class HopbackSourcesTest {
     @Test fun coverCandidatesAreTheFirstCopyOfEachSong() {
         val tracks = listOf(t("sp", "Song", "Band", "USAAA0000001"), t("yt", "song", "band"))
         assertEquals(listOf("sp"), Wrapped.coverCandidates(tracks).map { it.id })
+    }
+
+    // ------------------------------------------------------------ what is read
+
+    private val liked = Playlist(MusicProvider.LIKED_ID, "Liked songs")
+    private val shelf = HopbackLibrary.Shelf(liked, (1..70).map { Playlist("p$it", "List $it", trackCount = 10) })
+
+    @Test fun everyPlaylistIsAFlagAndTheLikedSongsComeFirst() {
+        val all = HopbackLibrary.toRead(shelf, Wrapped.LibraryPick("spotify"))
+        assertEquals(HopbackLibrary.MAX_PLAYLISTS, all.size)
+        assertEquals(MusicProvider.LIKED_ID, all.first().id)
+        // A playlist made later joins by itself: the flag, not a list of ids.
+        val later = shelf.copy(playlists = listOf(Playlist("new", "New")) + shelf.playlists)
+        assertEquals("new", HopbackLibrary.toRead(later, Wrapped.LibraryPick("spotify"))[1].id)
+        assertEquals(shelf.playlists.take(60).map { it.id }, HopbackLibrary.toRead(shelf, Wrapped.LibraryPick("spotify", liked = false)).map { it.id })
+        // No choice kept: the whole library, as before.
+        assertEquals(all, HopbackLibrary.toRead(shelf, null))
+    }
+
+    @Test fun aFilterReadsThePlaylistsPickedOnly() {
+        val pick = Wrapped.LibraryPick("spotify", all = false, playlists = listOf("p3", "p70", "gone"))
+        assertEquals(listOf(MusicProvider.LIKED_ID, "p3", "p70"), HopbackLibrary.toRead(shelf, pick).map { it.id })
+        assertEquals(listOf("p3", "p70"), HopbackLibrary.toRead(shelf, pick.copy(liked = false)).map { it.id })
+        // The limit applies to the selection: p70 is read although it is past the 60th playlist.
+        assertTrue("p70" in HopbackLibrary.toRead(shelf, pick).map { it.id })
+        // Only the liked songs.
+        assertEquals(listOf(MusicProvider.LIKED_ID), HopbackLibrary.toRead(shelf, Wrapped.LibraryPick("x", all = false)).map { it.id })
+        assertFalse(Wrapped.LibraryPick("x", all = false, liked = false).reads)
+    }
+
+    @Test fun whatIsKeptSaysHowManyPlaylistsAndTheLikedSongs() {
+        assertEquals(Wrapped.Library("Spotify"), HopbackLibrary.kept("Spotify", shelf, Wrapped.LibraryPick("spotify")))
+        assertEquals(Wrapped.Library("Spotify", 2, false), HopbackLibrary.kept("Spotify", shelf, Wrapped.LibraryPick("spotify", false, listOf("p1", "p2", "gone"), false)))
+        // No liked songs on the service: none left out.
+        assertTrue(HopbackLibrary.kept("KKBOX", shelf.copy(liked = null), Wrapped.LibraryPick("kkbox", liked = false)).whole)
+    }
+
+    @Test fun upToAddsTheCountsTold() {
+        val pick = Wrapped.LibraryPick("spotify", all = false, playlists = listOf("p1", "p2"))
+        assertEquals(HopbackLibrary.Total(20, plusLiked = true), HopbackLibrary.upTo(shelf, pick))
+        assertEquals(HopbackLibrary.Total(120, plusLiked = false), HopbackLibrary.upTo(shelf.copy(liked = liked.copy(trackCount = 100)), pick))
+        assertNull(HopbackLibrary.upTo(shelf.copy(playlists = listOf(Playlist("p1", "No count"))), pick))
+    }
+
+    // ------------------------------------------------------------ what it was made from
+
+    private fun saved(services: List<String>, libraries: List<Wrapped.Library> = emptyList(), period: String = "") = Wrapped.Saved(
+        id = "x", madeAt = 1, year = 2026, trackCount = 10, services = services.map { Wrapped.Service(it.lowercase(), it) }, libraries = libraries, period = period,
+    )
+
+    @Test fun partsFollowTheServicesAndCountAServiceWithoutAChoiceWhole() {
+        val w = saved(listOf("Spotify", "YouTube Music"), listOf(Wrapped.Library("Spotify", 4)))
+        assertEquals(listOf(Wrapped.Library("Spotify", 4), Wrapped.Library("YouTube Music")), Wrapped.parts(w))
+        // TIDAL's artists put first (withArtists) reorder the services, not the parts' names.
+        assertEquals(listOf(Wrapped.Library("TIDAL"), Wrapped.Library("Spotify", 4)), Wrapped.parts(w.copy(services = listOf(Wrapped.Service("tidal", "TIDAL")) + w.services.take(1))))
+        assertTrue(Wrapped.parts(saved(listOf("Last.fm"), period = "year")).isEmpty())
+        // Two accounts of one service: one part.
+        assertEquals(listOf(Wrapped.Library("Spotify", 5, true)), Wrapped.parts(saved(listOf("Spotify"), listOf(Wrapped.Library("Spotify", 2, false), Wrapped.Library("Spotify", 3)))))
+    }
+
+    @Test fun aHopbackKeepsTheLibrariesOnlyWhenOneWasFiltered() {
+        val s = Wrapped.compute(listOf(t("1", "Song", "Band")), 2026)
+        val svc = listOf(Wrapped.Service("spotify", "Spotify"))
+        assertTrue(Wrapped.save(s, svc, 2026, 1, libraries = listOf(Wrapped.Library("Spotify"))).libraries.isEmpty())
+        assertEquals(listOf(Wrapped.Library("Spotify", 4)), Wrapped.save(s, svc, 2026, 1, libraries = listOf(Wrapped.Library("Spotify", 4))).libraries)
+        // Kept through the store's JSON.
+        val w = Wrapped.save(s, svc, 2026, 1, libraries = listOf(Wrapped.Library("Spotify", 4, false)))
+        val back = com.xlollx.songport.net.json.decodeFromString(Wrapped.Saved.serializer(), com.xlollx.songport.net.json.encodeToString(Wrapped.Saved.serializer(), w))
+        assertEquals(w, back)
+    }
+
+    // ------------------------------------------------------------ the libraries offered
+
+    private fun svc(id: String, family: String = id) = object : MusicProvider by com.xlollx.songport.providers.LocalFilesProvider {
+        override val id = id
+        override val serviceId = id.substringBefore('@')
+        override val displayName = family
+        override val familyName = family
+        override val category get() = com.xlollx.songport.providers.ServiceCatalog.info(serviceId).category
+    }
+
+    /** Spotify's library is offered next to its listening; one route of a service stands for its others, two accounts are two. */
+    @Test fun everyMusicServiceOffersItsLibraryOnceARoute() {
+        val spotify = svc("spotify", "Spotify"); val web = svc("spotifyweb", "Spotify (web)"); val second = svc("spotify@2", "Spotify")
+        val ytm = svc("ytmusic", "YouTube Music")
+        assertEquals(listOf("spotify", "spotify@2", "ytmusic"), Listening.libraryServices(listOf(spotify, web, second, ytm)).map { it.id })
     }
 }

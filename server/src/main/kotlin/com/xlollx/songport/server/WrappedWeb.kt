@@ -74,7 +74,7 @@ internal object ServerWrapped {
     fun sources(env: Env): List<Pair<Listening.Source, MusicProvider>> = fake?.sources ?: ServerListening.choices(ServerListening.sources(env))
 
     /** The other music services connected: each makes its Hopback from its own playlists and liked songs. */
-    fun libraries(env: Env): List<MusicProvider> = fake?.let { it.libraries } ?: ServerListening.libraries(env, ServerListening.sources(env))
+    fun libraries(env: Env): List<MusicProvider> = fake?.let { it.libraries } ?: ServerListening.libraries(env)
 
     /** [p]'s own songs: its liked songs and the playlists it owns (as the app's LibraryReader), nothing of another service. */
     private suspend fun readLibrary(env: Env, p: MusicProvider, progress: (String) -> Unit): List<Track> {

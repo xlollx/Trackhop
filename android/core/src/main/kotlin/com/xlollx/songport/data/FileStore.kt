@@ -171,8 +171,16 @@ data class Settings(
     val preview2: Boolean = false,
     /** Connectors (provider ids) the user left out of the Wrapped: the chips start from this choice next time. */
     val wrappedSkipped: Set<String> = emptySet(),
-    /** What the Wrapped reads: a listening service's id, "playlists", or "" for the best one connected. */
+    /**
+     * What the Wrapped reads: a listening service's id, "libraries" ([hopbackLibraries]), "" for the best one connected;
+     * once also "playlists" (the services not in [wrappedSkipped]) and "library:<connector>" (one service's library).
+     */
     val wrappedSource: String = "",
+    /**
+     * The libraries last chosen for a Hopback of libraries ([wrappedSource] = "libraries"): per connector, every playlist
+     * (a flag: new ones join by themselves) or those picked, and the liked songs or not.
+     */
+    val hopbackLibraries: List<com.xlollx.songport.sync.Wrapped.LibraryPick> = emptyList(),
     /** The period last chosen for a Wrapped of listening ([com.xlollx.songport.sync.Listening.Period.key]); "" = a month. */
     val wrappedPeriod: String = "",
     /** Hopback's label (the picture shared) on a dark ground, not the paper. */

@@ -4719,6 +4719,69 @@
     <string name="hopback_card_label_colour">Etiket rengi %1$d / %2$d</string>
     <string name="hopback_new_sheet_title">Yeni Hopback\'i şuradan yap</string>
     <string name="hopback_new_from_library">Çalma listeleri ve beğenilenler</string>
+    <string name="hopback_new_sheet_sub">Bir servisin dinlemeleri ya da birden çok servisin kitaplığı.</string>
+    <string name="hopback_src_listening">Dinlemelerinden</string>
+    <string name="hopback_src_one_at_a_time">tek seferde bir</string>
+    <string name="hopback_src_no_mix">Kitaplıkla toplanmaz: dinlemeler ve kaydedilen şarkılar farklı sayılır.</string>
+    <string name="hopback_src_library">Kitaplığından</string>
+    <string name="hopback_src_several">birden çok da olur</string>
+    <string name="hopback_src_playlists_label">Çalma listeleri:</string>
+    <string name="hopback_src_value_all">tümü</string>
+    <string name="hopback_src_value_all_n">tümü (%1$d)</string>
+    <string name="hopback_src_value_some">%2$d listeden %1$d</string>
+    <string name="hopback_src_value_none">hiçbiri</string>
+    <string name="hopback_src_with_liked">%1$s + beğenilenler</string>
+    <plurals name="hopback_src_summary">
+        <item quantity="one">%1$d servis · tekrar eden şarkılar bir kez sayılır</item>
+        <item quantity="other">%1$d servis · tekrar eden şarkılar bir kez sayılır</item>
+    </plurals>
+    <string name="hopback_src_make">Hopback yap</string>
+    <string name="hopback_page_made_from">Kaynak</string>
+    <string name="hopback_page_change">Değiştir</string>
+    <string name="hopback_filter_title">%1$s çalma listeleri</string>
+    <string name="hopback_filter_search">Çalma listelerinde ara</string>
+    <plurals name="hopback_filter_count">
+        <item quantity="one">%2$d listeden %1$d çalma listesi</item>
+        <item quantity="other">%2$d listeden %1$d çalma listesi</item>
+    </plurals>
+    <string name="hopback_filter_all">Tümü</string>
+    <string name="hopback_filter_none">Hiçbiri</string>
+    <string name="hopback_filter_favourites">Favoriler</string>
+    <string name="hopback_filter_yours">Çalma listelerin</string>
+    <string name="hopback_filter_no_count">şarkı sayısı belirtilmemiş</string>
+    <string name="hopback_filter_own_only">Burada yalnızca senin oluşturduğun listeler var: takip ettiklerin okunmaz.</string>
+    <plurals name="hopback_filter_up_to">
+        <item quantity="one">En fazla %1$s şarkı</item>
+        <item quantity="other">En fazla %1$s şarkı</item>
+    </plurals>
+    <plurals name="hopback_filter_up_to_liked">
+        <item quantity="one">En fazla %1$s şarkı ve beğenilenler</item>
+        <item quantity="other">En fazla %1$s şarkı ve beğenilenler</item>
+    </plurals>
+    <string name="hopback_filter_once">birden çok listede olan şarkılar bir kez sayılır</string>
+    <string name="hopback_filter_done">Tamam</string>
+    <plurals name="hopback_from_playlists">
+        <item quantity="one">%1$d çalma listesi</item>
+        <item quantity="other">%1$d çalma listesi</item>
+    </plurals>
+    <plurals name="hopback_from_playlists_no_liked">
+        <item quantity="one">%1$d çalma listesi, beğenilenler hariç</item>
+        <item quantity="other">%1$d çalma listesi, beğenilenler hariç</item>
+    </plurals>
+    <string name="hopback_from_no_liked">beğenilenler hariç</string>
+    <string name="hopback_from_liked_only">yalnızca beğenilenler</string>
+    <string name="hopback_from_two">%1$s + %2$s</string>
+    <plurals name="hopback_from_more">
+        <item quantity="one">%1$s + %2$d servis daha</item>
+        <item quantity="other">%1$s + %2$d servis daha</item>
+    </plurals>
+    <string name="hopback_label_from">Kaynak: %1$s</string>
+    <string name="hopback_label_from_two">Kaynak: %1$s ve %2$s</string>
+    <plurals name="hopback_label_from_more">
+        <item quantity="one">Kaynak: %1$s ve %2$d servis daha</item>
+        <item quantity="other">Kaynak: %1$s ve %2$d servis daha</item>
+    </plurals>
+    <string name="hopback_label_from_detail">%1$s (%2$s)</string>
     <plurals name="hopback_card_n_plays">
         <item quantity="one">%1$s dinlenme</item>
         <item quantity="other">%1$s dinlenme</item>

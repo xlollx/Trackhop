@@ -133,6 +133,12 @@ object Wrapped {
          * not the length of a capped ranking. Null in a Hopback made before it was kept ([HopbackDeck.countsReal] then guesses).
          */
         val countsExact: Boolean? = null,
+        /**
+         * What was read of each library, in a Hopback of libraries: per service (by its name in [services]), the playlists
+         * read ([ALL_PLAYLISTS]: every one) and whether its liked songs were. Empty in a Hopback of listening and in one made
+         * before the choice was kept: every service in [services] then counts as read whole ([parts]).
+         */
+        val libraries: List<Library> = emptyList(),
     ) {
         val topArtist: String? get() = topArtists.firstOrNull()?.name
         val listening: Boolean get() = period.isNotEmpty()
@@ -148,6 +154,50 @@ object Wrapped {
 
         /** The discoveries, [discovery] alone for a Hopback made before the list was kept. */
         val allDiscoveries: List<String> get() = discoveries.ifEmpty { listOfNotNull(discovery) }
+    }
+
+    /** [Library.playlists] for "every playlist": the new ones join by themselves. */
+    const val ALL_PLAYLISTS = -1
+
+    /**
+     * What a Hopback of libraries reads on one connected service ([connector], its id): every playlist the user made
+     * there ([all]: kept as a flag, so a playlist made later joins by itself), else those of [playlists] (their ids);
+     * the liked songs when [liked]. Kept in the settings, the choice of the sheet "Make a new Hopback from".
+     */
+    @Serializable
+    data class LibraryPick(val connector: String, val all: Boolean = true, val playlists: List<String> = emptyList(), val liked: Boolean = true) {
+        /** Every playlist and the liked songs: the service's whole library, said as it always was. */
+        val whole: Boolean get() = all && liked
+        /** Something to read: a playlist or the liked songs. */
+        val reads: Boolean get() = liked || all || playlists.isNotEmpty()
+    }
+
+    /** One library as a Hopback keeps it: the service's [name], the playlists read ([ALL_PLAYLISTS]: every one), its liked songs or not. */
+    @Serializable
+    data class Library(val name: String, val playlists: Int = ALL_PLAYLISTS, val liked: Boolean = true) {
+        val whole: Boolean get() = playlists == ALL_PLAYLISTS && liked
+    }
+
+    /**
+     * What a Hopback of libraries was made from, service by service in the order of [Saved.services]: each with the
+     * playlists and liked songs read, two entries of one service (two accounts) as one. A service with nothing kept (a
+     * Hopback made before the choice was) was read whole. Empty for a Hopback of listening.
+     */
+    fun parts(w: Saved): List<Library> {
+        if (w.listening) return emptyList()
+        val byName = w.libraries.groupBy { it.name.lowercase() }
+        return w.services.map { s ->
+            val mine = byName[s.name.lowercase()].orEmpty()
+            when {
+                mine.isEmpty() -> Library(s.name)
+                mine.size == 1 -> mine.first().copy(name = s.name)
+                else -> Library(
+                    s.name,
+                    if (mine.any { it.playlists == ALL_PLAYLISTS }) ALL_PLAYLISTS else mine.sumOf { it.playlists },
+                    mine.any { it.liked },
+                )
+            }
+        }
     }
 
     /** The year one "is born in" and the age it gives in [currentYear]. */
@@ -260,15 +310,18 @@ object Wrapped {
     /**
      * [s] as it is kept, made at [madeAt] from [services], with the [covers] found for it ([covers] keeps the first
      * [MAX_COVERS] different ones); [songCovers]: the same covers with the artists of the song each was found for,
-     * which give the top artists theirs ([artistCovers]).
+     * which give the top artists theirs ([artistCovers]); [libraries]: what was read of each service, kept when
+     * some service was not read whole.
      */
     fun save(
         s: Summary, services: List<Service>, year: Int, madeAt: Long, id: String = madeAt.toString(36), covers: List<String?> = emptyList(),
-        songCovers: List<Pair<List<String>, String?>> = emptyList(),
+        songCovers: List<Pair<List<String>, String?>> = emptyList(), libraries: List<Library> = emptyList(),
     ): Saved = Saved(
         id = id, madeAt = madeAt, year = year, trackCount = s.trackCount, age = s.age, bornIn = s.bornIn,
         topArtists = artistCovers(s.topArtists, songCovers), decades = s.decades, artistCount = s.artistCount, durationMs = s.durationMs,
         oldest = s.oldest, newest = s.newest, services = services, covers = covers(covers),
+        // Only what says more than "every service read whole".
+        libraries = libraries.takeIf { l -> l.any { !it.whole } }.orEmpty(),
     )
 
     // ------------------------------------------------------------------ listening

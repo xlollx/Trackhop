@@ -118,20 +118,16 @@ object Listening {
         wanted?.takeIf { it in available } ?: available.filter { it != Source.APPLE }.minByOrNull { it.ordinal }
 
     /**
-     * The services whose Hopback is made from their own library (playlists and liked songs), among the
-     * music services connected ([services]): every one that has no listening source among [listening]
-     * (the sources offered, before one Spotify is kept), by connector, by service or by brand (Deezer's
-     * web connector is Deezer, whose plays are read). Each makes its own Hopback: picking one reads
-     * that service and no other. Game connectors (the games category) are left out.
+     * The libraries (playlists and liked songs) a Hopback can be made from, among the music services connected
+     * ([services]): every one, a service whose plays are read as well (Spotify, TIDAL: its listening and its library
+     * are two different Hopbacks). Several can be picked together. One route of a service stands for its others
+     * (Spotify and Spotify (web), the first connected kept), two accounts of one service are two libraries. Game
+     * connectors (the games category) are left out.
      */
-    fun libraryServices(services: List<MusicProvider>, listening: List<Pair<Source, MusicProvider>>): List<MusicProvider> {
-        val brands = listening.map { Wrapped.brandName(it.second.familyName).lowercase() }.toSet()
-        return services.filter { p ->
-            // Game connectors (osu!, Beat Saber) have no library to make a Hopback from.
-            p.category != com.xlollx.songport.providers.ServiceCatalog.Category.GAMES &&
-            listening.none { (_, l) -> l.id == p.id || l.serviceId == p.serviceId } && Wrapped.brandName(p.familyName).lowercase() !in brands
-        }
-    }
+    fun libraryServices(services: List<MusicProvider>): List<MusicProvider> = services
+        // Game connectors (osu!, Beat Saber) have no library to make a Hopback from.
+        .filter { it.category != com.xlollx.songport.providers.ServiceCatalog.Category.GAMES }
+        .distinctBy { Wrapped.brandName(it.familyName).lowercase() + "@" + it.id.substringAfter('@', "") }
 
     /** The period to read from [source]: [wanted] when the source can tell it, else its first. */
     fun period(source: Source, wanted: Period?): Period = wanted?.takeIf { it in source.periods } ?: source.periods.first()

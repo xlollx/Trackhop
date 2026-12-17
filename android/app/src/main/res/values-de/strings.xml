@@ -4721,6 +4721,69 @@
     <string name="hopback_card_label_colour">Etikettfarbe %1$d von %2$d</string>
     <string name="hopback_new_sheet_title">Neuen Hopback erstellen aus</string>
     <string name="hopback_new_from_library">Playlists und Lieblingssongs</string>
+    <string name="hopback_new_sheet_sub">Die Wiedergaben eines Dienstes oder die Mediathek mehrerer Dienste.</string>
+    <string name="hopback_src_listening">Aus deinem Hörverlauf</string>
+    <string name="hopback_src_one_at_a_time">jeweils einer</string>
+    <string name="hopback_src_no_mix">Wird nicht mit der Mediathek zusammengezählt: Wiedergaben und gespeicherte Songs werden anders gezählt.</string>
+    <string name="hopback_src_library">Aus deiner Mediathek</string>
+    <string name="hopback_src_several">auch mehrere</string>
+    <string name="hopback_src_playlists_label">Playlists:</string>
+    <string name="hopback_src_value_all">alle</string>
+    <string name="hopback_src_value_all_n">alle (%1$d)</string>
+    <string name="hopback_src_value_some">%1$d von %2$d</string>
+    <string name="hopback_src_value_none">keine</string>
+    <string name="hopback_src_with_liked">%1$s + Lieblingssongs</string>
+    <plurals name="hopback_src_summary">
+        <item quantity="one">%1$d Dienst · doppelte Songs zählen einmal</item>
+        <item quantity="other">%1$d Dienste · doppelte Songs zählen einmal</item>
+    </plurals>
+    <string name="hopback_src_make">Hopback erstellen</string>
+    <string name="hopback_page_made_from">Erstellt aus</string>
+    <string name="hopback_page_change">Ändern</string>
+    <string name="hopback_filter_title">Playlists auf %1$s</string>
+    <string name="hopback_filter_search">Deine Playlists durchsuchen</string>
+    <plurals name="hopback_filter_count">
+        <item quantity="one">%1$d von %2$d Playlists</item>
+        <item quantity="other">%1$d von %2$d Playlists</item>
+    </plurals>
+    <string name="hopback_filter_all">Alle</string>
+    <string name="hopback_filter_none">Keine</string>
+    <string name="hopback_filter_favourites">Favoriten</string>
+    <string name="hopback_filter_yours">Deine Playlists</string>
+    <string name="hopback_filter_no_count">Anzahl nicht angegeben</string>
+    <string name="hopback_filter_own_only">Hier stehen nur Playlists, die du erstellt hast: Playlists, denen du folgst, werden nicht gelesen.</string>
+    <plurals name="hopback_filter_up_to">
+        <item quantity="one">Bis zu %1$s Song</item>
+        <item quantity="other">Bis zu %1$s Songs</item>
+    </plurals>
+    <plurals name="hopback_filter_up_to_liked">
+        <item quantity="one">Bis zu %1$s Song plus Lieblingssongs</item>
+        <item quantity="other">Bis zu %1$s Songs plus Lieblingssongs</item>
+    </plurals>
+    <string name="hopback_filter_once">Songs in mehreren Playlists zählen einmal</string>
+    <string name="hopback_filter_done">Fertig</string>
+    <plurals name="hopback_from_playlists">
+        <item quantity="one">%1$d Playlist</item>
+        <item quantity="other">%1$d Playlists</item>
+    </plurals>
+    <plurals name="hopback_from_playlists_no_liked">
+        <item quantity="one">%1$d Playlist, ohne Lieblingssongs</item>
+        <item quantity="other">%1$d Playlists, ohne Lieblingssongs</item>
+    </plurals>
+    <string name="hopback_from_no_liked">ohne Lieblingssongs</string>
+    <string name="hopback_from_liked_only">nur Lieblingssongs</string>
+    <string name="hopback_from_two">%1$s + %2$s</string>
+    <plurals name="hopback_from_more">
+        <item quantity="one">%1$s + %2$d weiterer Dienst</item>
+        <item quantity="other">%1$s + %2$d weitere Dienste</item>
+    </plurals>
+    <string name="hopback_label_from">Aus %1$s</string>
+    <string name="hopback_label_from_two">Aus %1$s und %2$s</string>
+    <plurals name="hopback_label_from_more">
+        <item quantity="one">Aus %1$s und %2$d weiterem Dienst</item>
+        <item quantity="other">Aus %1$s und %2$d weiteren Diensten</item>
+    </plurals>
+    <string name="hopback_label_from_detail">%1$s (%2$s)</string>
     <plurals name="hopback_card_n_plays">
         <item quantity="one">%1$s Wiedergabe</item>
         <item quantity="other">%1$s Wiedergaben</item>
