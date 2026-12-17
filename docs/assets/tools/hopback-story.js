@@ -952,9 +952,10 @@ export function mount(box, model, options = {}) {
     label.textContent = S.cancel;
     msg.textContent = S.video_making;
     try {
-      const blob = await labelVideo(m, S, num, lk, vtype, { style: style(), signal: making.signal, progress: (p) => { msg.textContent = S.video_making + ' ' + Math.round(p * 100) + '%'; } });
+      const st = style();
+      const blob = await labelVideo(m, S, num, lk, vtype, { style: st, signal: making.signal, progress: (p) => { msg.textContent = S.video_making + ' ' + Math.round(p * 100) + '%'; } });
       msg.textContent = vtype.ext === 'webm' ? S.video_webm : '';
-      const name = videoName(S, m.year, vtype.ext);
+      const name = videoName(S, m.year, vtype.ext, !!st);
       if (canShareFiles(blob.type, name) || apple()) await sheet(blob, name, b);
       else download(blob, name);
     } catch (err) {

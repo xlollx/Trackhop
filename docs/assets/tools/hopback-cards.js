@@ -252,6 +252,7 @@ export const EN = {
   video_failed: 'This browser could not make the video. The image can still be saved.',
   video_hold: 'Share sends the video to an app; Download keeps it.',
   video_file: 'hopback-{year}-label.{ext}',
+  video_file_tape: 'hopback-{year}-tape.{ext}',
 };
 
 /** A text with its values: a pair picks by n; numbers are written by [num]; values never carry markup. */
@@ -822,8 +823,9 @@ export function recordable(g = globalThis) {
   if (!R || typeof R.isTypeSupported !== 'function' || !C || typeof C.prototype.captureStream !== 'function') return null;
   return videoType((t) => R.isTypeSupported(t));
 }
-/** The video's file name ("hopback-2026-label.mp4"). */
-export const videoName = (S, year, ext) => say(S.video_file, { year: year != null ? String(year) : 'hopback', ext });
+/** The video's file name ("hopback-2026-label.mp4", or "hopback-2026-tape.mp4" for the cassette). */
+export const videoName = (S, year, ext, tape = false) =>
+  say((tape && S.video_file_tape) || S.video_file, { year: year != null ? String(year) : 'hopback', ext });
 
 // ---------------------------------------------------------------- the site's model (from a data export)
 

@@ -400,6 +400,8 @@ test('the label video: MP4 where the browser records it, else WebM, else no butt
 test('the label video is named as the pictures', () => {
   assert.equal(videoName(EN, 2026, 'mp4'), 'hopback-2026-label.mp4');
   assert.equal(videoName(EN, null, 'webm'), 'hopback-hopback-label.webm');
+  assert.equal(videoName(EN, 2026, 'mp4', true), 'hopback-2026-tape.mp4');
+  assert.equal(videoName({ video_file: 'x-{year}.{ext}' }, 2026, 'mp4', true), 'x-2026.mp4');
 });
 
 test('the cassette: offered with three top songs or more, the record unless chosen, the clear cassette first', () => {

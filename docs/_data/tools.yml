@@ -734,6 +734,7 @@ it:
           video_failed: Questo browser non è riuscito a creare il video. L'immagine si può comunque salvare.
           video_hold: "Condividi lo manda a un'app; Scarica lo salva."
           video_file: "hopback-{year}-label.{ext}"
+          video_file_tape: "hopback-{year}-tape.{ext}"
     convert:
       formats:
         csv: CSV
