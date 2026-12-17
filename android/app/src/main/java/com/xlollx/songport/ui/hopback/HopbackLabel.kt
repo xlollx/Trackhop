@@ -192,6 +192,12 @@ internal object HopbackLabel {
     }
 
     /** Text along the label's rim, centred at its top ([top]) or its bottom. */
+    /** [head] and the site in capitals for a record's rim: trackhop.org/hopback where it fits in [room], else trackhop.org. */
+    internal fun rimPrint(head: String, p: TextPaint, room: Float): String {
+        val long = head + HOPBACK_SITE.uppercase(Locale.ROOT)
+        return if (p.measureText(long) <= room) long else head + HOPBACK_SITE_SHORT.uppercase(Locale.ROOT)
+    }
+
     private fun rim(c: Canvas, text: String, cx: Float, cy: Float, r: Float, p: TextPaint, top: Boolean) {
         val oval = RectF(cx - r, cy - r, cx + r, cy + r)
         val path = Path().apply { if (top) addArc(oval, 180f, 180f) else addArc(oval, 180f, -180f) }
@@ -252,7 +258,8 @@ internal object HopbackLabel {
                 c.drawText(n, x, cy + line.y, num)
                 c.drawText(rest, x + num.measureText(n), cy + line.y, name)
             }
-            rim(c, "℗ ${k.year} · TRACKHOP.ORG", cx, cy, lr * 0.88f, paint(ctx, cream, lr * 0.07f, spacing = 0.16f), top = false)
+            val print = paint(ctx, cream, lr * 0.07f, spacing = 0.16f)
+            rim(c, rimPrint("℗ ${k.year} · ", print, (PI * lr * 0.88f * 0.62f).toFloat()), cx, cy, lr * 0.88f, print, top = false)
         } else {
             c.drawText(k.year.toString(), cx, cy + lr * 0.42f, paint(ctx, cream, lr * 0.26f, R.font.outfit_bold, align = center))
             c.drawText(listOf("${k.side} A", k.speed).filter { it.isNotBlank() }.joinToString(" · "), cx, cy + lr * 0.64f, paint(ctx, cream, lr * 0.10f, spacing = 0.14f, align = center))
@@ -336,7 +343,7 @@ internal object HopbackLabel {
         c.drawText(k.heading, STORY_W - 24f, 108f, paint(ctx, muted, 15f, align = Paint.Align.RIGHT))
     }
 
-    /** The 9:16 cut's foot: the figures, the age and decade, the icon and trackhop.org (the label's and the cassette's). */
+    /** The 9:16 cut's foot: the figures, the age and decade, the icon and trackhop.org/hopback (the label's and the cassette's). */
     internal fun storyFoot(ctx: Context, c: Canvas, k: Content, look: Look) {
         val ink = (if (look.dark) Vinyl.ink else Vinyl.paperInk).toArgb()
         val muted = (if (look.dark) Vinyl.muted else Vinyl.paperMuted).toArgb()

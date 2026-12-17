@@ -512,6 +512,8 @@ internal object ServerWrapped {
     }
 
     private const val W = 1080
+    /** The card's foot: where Hopback lives (the cards' trackhop.org/hopback). */
+    const val SITE = "trackhop.org/hopback"
     private const val H = 1350
     private const val M = 84f
 
@@ -576,11 +578,13 @@ internal object ServerWrapped {
                 w.discovery?.let { "Discovery: $it" },
             ).joinToString("  ·  ")
             if (facts.isNotEmpty()) text(g, facts, M, H - M - 70f, width, Font(Font.SANS_SERIF, Font.PLAIN, 30), soft)
-            text(g, labelLine(w) ?: sourceLine(w), M, H - M, width - 220f, Font(Font.SANS_SERIF, Font.PLAIN, 30), soft)
-            g.font = Font(Font.SANS_SERIF, Font.BOLD, 32)
-            val brand = "Trackhop"
+            // Where Hopback lives, as on the app's and the site's cards; what it was made from has the rest of the line.
+            g.font = Font(Font.SANS_SERIF, Font.BOLD, 30)
+            val brandW = g.fontMetrics.stringWidth(SITE)
+            text(g, labelLine(w) ?: sourceLine(w), M, H - M, width - brandW - 32f, Font(Font.SANS_SERIF, Font.PLAIN, 30), soft)
+            g.font = Font(Font.SANS_SERIF, Font.BOLD, 30)
             g.color = accent
-            g.drawString(brand, W - M - g.fontMetrics.stringWidth(brand), H - M)
+            g.drawString(SITE, W - M - brandW, H - M)
         } finally {
             g.dispose()
         }

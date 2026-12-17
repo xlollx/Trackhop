@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
 class HopbackTapeTest {
     private fun content(songs: Int) = HopbackLabel.Content(
         year = 2026, heading = "Year Rewind · 2026", artists = listOf("A"), stats = "", detail = "", speed = "", side = "SIDE", rpm = "RPM",
-        name = "HOPBACK", site = "trackhop.org", songs = (1..songs).map { "Song $it" to "Artist $it" },
+        name = "HOPBACK", site = "trackhop.org/hopback", songs = (1..songs).map { "Song $it" to "Artist $it" },
     )
 
     @Test fun theCassetteIsShownWhenChosenWithThreeSongsOrMore() {

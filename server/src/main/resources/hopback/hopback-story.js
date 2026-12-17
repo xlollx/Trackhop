@@ -15,7 +15,7 @@
 // options: strings (in place of EN's), lang, num (writes a number), sample (read the covers' colours: only
 // for pictures of the page's own address), onMode (told "story" or "all").
 import { cards, EN, say, labelLines, rpm, dominant, look, inkColour, INKS, trackLines, tidy, VIDEO, videoFrames, videoAngle, videoAt, recordable, videoName,
-  TAPES, offersTape, tapeChoice, shownTape, tapeSongs, tapeText, reelAngles, handwritten, fitSong, fitText } from './hopback-cards.js';
+  TAPES, offersTape, tapeChoice, shownTape, tapeSongs, tapeText, reelAngles, handwritten, fitSong, fitText, SITE, SITE_SHORT } from './hopback-cards.js';
 import { WORDMARK, WM_BOX } from './hopback-wordmark.js';
 
 const ICONS = {
@@ -57,6 +57,12 @@ function fit(c, t, width) {
 function spaced(c, t, x, y, spacing) {
   if ('letterSpacing' in c) { c.letterSpacing = spacing + 'px'; c.fillText(t, x, y); c.letterSpacing = '0px'; return; }
   c.fillText(t.split('').join(' '), x, y);
+}
+/** [head] and the site in capitals for a record's rim: trackhop.org/hopback where it fits in [room], else trackhop.org (the font set). */
+function rimPrint(c, head, spacing, room) {
+  const long = head + SITE.toUpperCase();
+  const w = [...long].reduce((a, ch) => a + c.measureText(ch).width + spacing, 0);
+  return w <= room ? long : head + SITE_SHORT.toUpperCase();
 }
 /** Text along a circle of radius [r] round (cx, cy): over the top ([top]) or under the bottom. */
 function arcText(c, t, cx, cy, r, top, spacing) {
@@ -166,7 +172,7 @@ function paintLabel(canvas, m, S, num, square, lk, icon, part = 'all', rotation 
     if (lines[0]) { font(c, 600, 46.5); c.fillStyle = ink; c.fillText(fit(c, lines[0], W - 144), W / 2, y); y += 54; }
     if (lines[1]) { c.font = '400 40.5px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; c.fillStyle = muted; c.fillText(fit(c, lines[1], W - 144), W / 2, y); y += 50; }
     font(c, 600, 39); c.fillStyle = ink;
-    const site = 'trackhop.org', sw = c.measureText(site).width, iw = 66, total = iw + 24 + sw;
+    const site = SITE, sw = c.measureText(site).width, iw = 66, total = iw + 24 + sw;
     if (icon) c.drawImage(icon, W / 2 - total / 2, y - 18, iw, iw);
     c.textAlign = 'left'; c.fillText(site, W / 2 - total / 2 + iw + 24, y + 28);
     return;
@@ -182,7 +188,7 @@ function paintLabel(canvas, m, S, num, square, lk, icon, part = 'all', rotation 
     c.fillStyle = '#f6e3e7'; c.strokeStyle = 'rgba(246,227,231,.5)'; c.lineWidth = 0.8;
     c.beginPath(); c.arc(110, 110, 104, 0, 2 * Math.PI); c.stroke();
     font(c, 700, 10.5); arcText(c, S.label_records, 110, 110, 88, true, 2.6);
-    font(c, 500, 7.4); arcText(c, '℗ ' + (year || new Date().getFullYear()) + ' · TRACKHOP.ORG', 110, 110, 97, false, 1.3);
+    font(c, 500, 7.4); arcText(c, rimPrint(c, '℗ ' + (year || new Date().getFullYear()) + ' · ', 1.3, Math.PI * 97 * 0.62), 110, 110, 97, false, 1.3);
     c.textAlign = 'center';
     font(c, 500, 9); spaced(c, 'HOPBACK', 110, 56, 2);
     font(c, 700, 23); c.fillText(year || 'hopback', 110, 80);
@@ -232,7 +238,7 @@ function paintLabel(canvas, m, S, num, square, lk, icon, part = 'all', rotation 
   const second = [lines[1], m.source && m.source.name].filter(Boolean).join(' · ');
   if (second) c.fillText(fit(c, second, W - 132 - 120), 66, H - 66);
   if (icon) c.drawImage(icon, W - 66 - 90, H - 60 - 90, 90, 90);
-  font(c, 600, 30); c.fillStyle = muted; c.textAlign = 'right'; c.fillText('trackhop.org', W - 66, H - 60 - 90 - 24); c.textAlign = 'left';
+  font(c, 600, 30); c.fillStyle = muted; c.textAlign = 'right'; c.fillText(SITE, W - 66, H - 60 - 90 - 24); c.textAlign = 'left';
 }
 
 // ---------------------------------------------------------------- the cassette, on a canvas
@@ -395,7 +401,8 @@ function printedLabel(t) {
       songLine(c, i, s, 92, top + i * step, 820, { n: 34, t: 34, a: 34, gap: 14, cn: CREAM, ct: CREAM, ca: CREAM, aa: 0.72, min: 0.82 });
       if (i < t.songs.length - 1) { c.fillStyle = CREAM; c.globalAlpha = 0.18; c.fillRect(92, top + i * step + 13, 820, 1.5); c.globalAlpha = 1; }
     });
-    say2(c, '© ' + (t.year || new Date().getFullYear()) + ' · TRACKHOP.ORG', 502, hubY + 86, 18, 600, CREAM, 'center', 0.22, false, 0.8);
+    const print = '© ' + (t.year || new Date().getFullYear()) + ' · ';
+    say2(c, print + (measure(c, print + SITE.toUpperCase(), 18, 600, 0.22) <= 560 ? SITE : SITE_SHORT).toUpperCase(), 502, hubY + 86, 18, 600, CREAM, 'center', 0.22, false, 0.8);
   };
 }
 /** B: the black cassette's paper label, written by hand under an ink band. */
@@ -544,7 +551,7 @@ function paintTape(canvas, m, S, num, square, lk, style, icon, angles = [0, 0]) 
   c.restore();
 }
 
-/** A cut's ground, wordmark, heading and foot (the figures, trackhop.org), where the label's are (paintLabel). */
+/** A cut's ground, wordmark, heading and foot (the figures, trackhop.org/hopback), where the label's are (paintLabel). */
 function frame(c, W, H, square, dark, ink, muted, head, lines, m, icon) {
   c.textBaseline = 'alphabetic';
   if (!square) {
@@ -556,7 +563,7 @@ function frame(c, W, H, square, dark, ink, muted, head, lines, m, icon) {
     if (lines[0]) { font(c, 600, 46.5); c.fillStyle = ink; c.fillText(fit(c, lines[0], W - 144), W / 2, y); y += 54; }
     if (lines[1]) { c.font = '400 40.5px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; c.fillStyle = muted; c.fillText(fit(c, lines[1], W - 144), W / 2, y); y += 50; }
     font(c, 600, 39); c.fillStyle = ink;
-    const site = 'trackhop.org', sw = c.measureText(site).width, iw = 66, total = iw + 24 + sw;
+    const site = SITE, sw = c.measureText(site).width, iw = 66, total = iw + 24 + sw;
     if (icon) c.drawImage(icon, W / 2 - total / 2, y - 18, iw, iw);
     c.textAlign = 'left'; c.fillText(site, W / 2 - total / 2 + iw + 24, y + 28);
     return;
@@ -570,7 +577,7 @@ function frame(c, W, H, square, dark, ink, muted, head, lines, m, icon) {
   const second = [lines[1], m.source && m.source.name].filter(Boolean).join(' · ');
   if (second) c.fillText(fit(c, second, W - 132 - 120), 66, H - 66);
   if (icon) c.drawImage(icon, W - 66 - 90, H - 60 - 90, 90, 90);
-  font(c, 600, 30); c.fillStyle = muted; c.textAlign = 'right'; c.fillText('trackhop.org', W - 66, H - 60 - 90 - 24); c.textAlign = 'left';
+  font(c, 600, 30); c.fillStyle = muted; c.textAlign = 'right'; c.fillText(SITE, W - 66, H - 60 - 90 - 24); c.textAlign = 'left';
 }
 
 /** The last card's picture as chosen: the cassette in [style] (TAPES), its reels turned by [angles], or the record (null). */

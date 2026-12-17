@@ -10,6 +10,7 @@ import android.graphics.Shader
 import android.text.TextPaint
 import androidx.compose.ui.graphics.toArgb
 import com.xlollx.songport.R
+import java.util.Locale
 
 /**
  * The last card's other picture: the top songs as a cassette, in one of three [Tape.Style]s, in the place of the record
@@ -199,7 +200,9 @@ internal object HopbackCassette {
             songLine(ctx, c, i, s, 92f, top + i * step, 820f, Line(34f, 34f, 34f, 14f, CREAM, CREAM, CREAM, aa = 0.72f))
             if (i < k.songs.size - 1) c.drawRect(92f, top + i * step + 13f, 912f, top + i * step + 14.5f, fill(CREAM, 0.18f))
         }
-        text(ctx, c, "© ${k.year} · TRACKHOP.ORG", 502f, hubY + 86f, 18f, 600, CREAM, Paint.Align.CENTER, 0.22f, alpha = 0.8f)
+        val print = "© ${k.year} · "
+        val site = if (width(ctx, print + HOPBACK_SITE.uppercase(Locale.ROOT), 18f, 600, 0.22f) <= 560f) HOPBACK_SITE else HOPBACK_SITE_SHORT
+        text(ctx, c, print + site.uppercase(Locale.ROOT), 502f, hubY + 86f, 18f, 600, CREAM, Paint.Align.CENTER, 0.22f, alpha = 0.8f)
     }
 
     /** B: the black cassette's paper label, written by hand under an ink band. */

@@ -171,7 +171,10 @@ internal fun CardSub(text: String, color: Color) {
 }
 
 /** Where Hopback lives, by its wordmark on every card: a card shared on its own still says whose it is (the site's SITE). */
-internal const val HOPBACK_SITE = "trackhop.org"
+internal const val HOPBACK_SITE = "trackhop.org/hopback"
+
+/** The site alone, where [HOPBACK_SITE] does not fit (a record's rim, a cassette's print). */
+internal const val HOPBACK_SITE_SHORT = "trackhop.org"
 
 /** [HOPBACK_SITE] in small type, on one line. */
 @Composable

@@ -143,6 +143,11 @@ class HopbackSourcesWebTest {
         // Kept: the card's foot says it too.
         val saved = env.store.data.wrapped.first()
         assertEquals("From Spotify and YouTube Music", ServerWrapped.labelLine(saved))
+        // The card's foot: what it was made from, and where Hopback lives, as on the app's and the site's cards.
+        assertEquals("trackhop.org/hopback", ServerWrapped.SITE)
+        val card = client.send(HttpRequest.newBuilder(URI("$base/api/v1/hopback/${saved.id}/card")).header("Authorization", "Bearer $token").GET().build(), HttpResponse.BodyHandlers.ofByteArray())
+        assertEquals(200, card.statusCode())
+        assertEquals("image/png", card.headers().firstValue("Content-Type").orElse("").substringBefore(';'))
     }
 
     /** The playlists picked on each library are what is read; the card names them. */

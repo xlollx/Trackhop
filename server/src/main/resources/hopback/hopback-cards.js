@@ -332,7 +332,9 @@ function eyebrow(m, text, withSource = true) {
   return '<p class="hb-eb">' + (withSource ? source(m) : '') + '<span>' + esc(text) + '</span></p>';
 }
 /** Where Hopback lives, by its wordmark on every card: a card shared on its own still says whose it is. */
-export const SITE = 'trackhop.org';
+export const SITE = 'trackhop.org/hopback';
+/** The site alone, where [SITE] does not fit (a record's rim, a cassette's print). */
+export const SITE_SHORT = 'trackhop.org';
 const site = () => '<span class="hb-site">' + SITE + '</span>';
 /** A card's foot: the small wordmark and the site (or [left], the site then shown by the big wordmark), "i / n" on the right. */
 function foot(i, n, left = 'wm') {

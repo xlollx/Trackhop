@@ -66,7 +66,7 @@ class HopbackStoryTest {
         listOf(0f, 0f, 2 / 3f, 1f, 1f).zip(listReveal(5)).forEach { (p, at) -> assertEquals(p, running.progress(at, 600), 0.001f) }
     }
 
-    @Test fun everyCardSaysItsSite() = assertEquals("trackhop.org", HOPBACK_SITE)
+    @Test fun everyCardSaysItsSite() = assertEquals("trackhop.org/hopback", HOPBACK_SITE)
 
     @Test fun keyFramesHoldTheirEnds() {
         assertEquals(0f, keyframes(0f, 0f to 0f, 0.1f to 1f, 0.24f to 0f))

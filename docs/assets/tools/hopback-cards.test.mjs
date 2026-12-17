@@ -109,16 +109,16 @@ test('the cards: one section each, values escaped, a library never says plays', 
   assert.ok(counter((n) => n.toLocaleString('en')).includes('<span class="hb-sep" aria-hidden="true">,</span>'));
 });
 
-test('every card says where it is from: trackhop.org once, by the wordmark (the label prints it on its record)', () => {
-  assert.equal(SITE, 'trackhop.org');
+test('every card says where it is from: trackhop.org/hopback once, by the wordmark (the label prints it on its record)', () => {
+  assert.equal(SITE, 'trackhop.org/hopback');
   for (const m of [listening, library, { ...listening, topSongs: [] }]) {
     for (const c of cards(m)) {
       const times = c.html.split(SITE).length - 1;
       if (c.kind === 'label') { assert.equal(times, 0, 'the label draws it on its canvas'); continue; }
       assert.equal(times, 1, c.kind);
       // By the small wordmark in the foot; on the cover (whose foot is "tap"), under the big one.
-      if (c.kind === 'rewind') assert.match(c.html, /class="hb-wm hb-wmbig"[\s\S]*?<\/h2><p class="hb-site-big"><span class="hb-site">trackhop\.org</);
-      else assert.match(c.html, /<div class="hb-ft"><span class="hb-brand"><span class="hb-wm [^"]*"[\s\S]*?<\/span><span class="hb-site">trackhop\.org<\/span><\/span><span class="hb-pg">\d+ \/ \d+<\/span><\/div>/);
+      if (c.kind === 'rewind') assert.match(c.html, /class="hb-wm hb-wmbig"[\s\S]*?<\/h2><p class="hb-site-big"><span class="hb-site">trackhop\.org\/hopback</);
+      else assert.match(c.html, /<div class="hb-ft"><span class="hb-brand"><span class="hb-wm [^"]*"[\s\S]*?<\/span><span class="hb-site">trackhop\.org\/hopback<\/span><\/span><span class="hb-pg">\d+ \/ \d+<\/span><\/div>/);
     }
   }
 });
