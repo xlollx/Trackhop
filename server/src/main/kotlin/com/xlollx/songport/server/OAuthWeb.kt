@@ -102,6 +102,10 @@ internal fun Web.oauthOpen(ex: HttpExchange, path: List<String>) {
     }
 }
 
+/** Assistants' sign-in is a preview: the badge, and where to tell what went wrong. */
+private const val OAUTH_PREVIEW_TEXT = """Signing in AI assistants is new: please check what an assistant does and <a href="https://github.com/xlollx/Trackhop/issues/new/choose" target="_blank" rel="noopener">report any problem</a>."""
+internal const val OAUTH_PREVIEW = """<p class="preview-note"><span class="badge">preview</span> $OAUTH_PREVIEW_TEXT</p>"""
+
 /** The page's look for the sign-in's own pages (no menu: the person may not be signed in to it as such). */
 private fun Web.signInPage(title: String, body: String): String =
     // Desktop's footer button (Quit) is not for a page that may be open at the public address.
@@ -138,7 +142,7 @@ internal fun chosenScopes(form: Map<String, String>, rawForm: List<Pair<String, 
     return Scopes.parse(rawForm.filter { it.first == "scope" }.joinToString(" ") { it.second })
 }
 
-private const val SCOPE_STYLE = """<style>.scopes{border:0;padding:0;margin:12px 0}.scopes legend{font-weight:600;margin-bottom:6px}.scope-preset,.scope-box{align-items:flex-start;margin:6px 0}.scope-preset input,.scope-box input{margin-top:4px}.scope-custom{margin:8px 0 0 4px}.scope-custom summary{margin:4px 0}.consent .asks{font-size:17px}.consent .host{font-family:ui-monospace,monospace;background:var(--surface-2);padding:1px 6px;border-radius:6px}</style>"""
+private const val SCOPE_STYLE = """<style>.scopes{border:0;padding:0;margin:12px 0}.scopes legend{font-weight:600;margin-bottom:6px}.scope-preset,.scope-box{align-items:flex-start;margin:6px 0}.scope-preset input,.scope-box input{margin-top:4px}.scope-custom{margin:8px 0 0 4px}.scope-custom summary{margin:4px 0}.consent .asks{font-size:17px}.preview-note{margin:0 0 12px}.consent .host{font-family:ui-monospace,monospace;background:var(--surface-2);padding:1px 6px;border-radius:6px}</style>"""
 
 /** /oauth/authorize (GET: the consent page; POST: its answer) and, on Desktop, /oauth/wait. */
 internal fun Web.oauthAuthorize(r: Web.Req) {
@@ -193,7 +197,7 @@ private fun Web.whatItCan(p: OAuth.Pending): String {
 
 private fun Web.consentBody(p: OAuth.Pending): String {
     val warn = oauth.addressProblem()?.let { """<div class="card warn"><b>Check this server's address.</b> ${h(it)}</div>""" }.orEmpty()
-    return """$SCOPE_STYLE$warn<form method="post" action="/oauth/authorize" class="card consent">
+    return """$SCOPE_STYLE$OAUTH_PREVIEW$warn<form method="post" action="/oauth/authorize" class="card consent">
 <input type="hidden" name="req" value="${h(p.id)}"><input type="hidden" name="csrf" value="${h(p.csrf)}">
 ${whatItCan(p)}
 ${scopeChooser(p.requested)}
@@ -204,7 +208,7 @@ ${scopeChooser(p.requested)}
 }
 
 /** Desktop, at the public address: the person answers in Trackhop's own window; this page waits for it. */
-private fun Web.waitingBody(p: OAuth.Pending): String = """<div class="card consent">
+private fun Web.waitingBody(p: OAuth.Pending): String = """$OAUTH_PREVIEW<div class="card consent">
 ${whatItCan(p)}
 <p>To allow it, open <b>Trackhop on your computer</b> (its window, or the tray's Open Trackhop), go to <b>Tools › API</b> and answer the request with this code:</p>
 <p style="font-size:28px;font-weight:700;letter-spacing:.08em;margin:8px 0">${h(p.shortCode)}</p>
@@ -216,7 +220,7 @@ ${whatItCan(p)}
 
 /** The card on Tools › API: the switch, the address, Desktop's public address and waiting requests, the connected assistants. */
 internal fun Web.oauthCard(r: Web.Req): String {
-    val b = StringBuilder("""$SCOPE_STYLE<div class="card" id="assistants"><h3>AI assistants (OAuth)</h3>""")
+    val b = StringBuilder("""$SCOPE_STYLE<div class="card" id="assistants"><h3>AI assistants (OAuth) <span class="badge">preview</span></h3><p class="muted">$OAUTH_PREVIEW_TEXT</p>""")
     b.append("""<p>Assistants that run in the cloud (Claude, ChatGPT, Grok, Muse…) connect with this address and sign in here, with no token to copy: <code>${h(oauth.resource())}</code> · <a href="${OAuth.GUIDE}">How</a></p>""")
     if (!oauth.allowed) {
         b.append("""<p class="muted">Turned off for this whole server (<code>SONGPORT_OAUTH=false</code>).</p></div>""")
@@ -225,7 +229,7 @@ internal fun Web.oauthCard(r: Web.Req): String {
     oauth.addressProblem()?.let { b.append("""<p class="warn">${h(it)}</p>""") }
     if (!Api.enabled(env)) b.append("""<p class="muted">Make a token above first: assistants sign in only while the API is on.</p>""")
     b.append("""<form method="post" action="/tools/api" class="inline"><input type="hidden" name="action" value="oauth-switch">
-<label class="check"><input type="checkbox" name="on" value="1"${if (oauth.switchedOn()) " checked" else ""}> Let AI assistants sign in (OAuth)</label> <button class="secondary">Save</button></form>""")
+<label class="check"><input type="checkbox" name="on" value="1"${if (oauth.switchedOn()) " checked" else ""}> Let AI assistants sign in (OAuth) <span class="badge">preview</span></label> <button class="secondary">Save</button></form>""")
     if (oauth.desktop) {
         b.append("""<form method="post" action="/tools/api"><input type="hidden" name="action" value="oauth-public">
 <label for="public-url">Public address (https) that reaches this computer's Trackhop: a tunnel (Cloudflare Tunnel, Tailscale Funnel) or <code>tailscale serve</code></label>
@@ -244,7 +248,7 @@ ${scopeChooser(p.requested, idPrefix = "w" + p.shortCode)}
         }
     }
     val grants = oauth.list()
-    b.append("<h3>Connected assistants</h3>")
+    b.append("""<h3>Connected assistants <span class="badge">preview</span></h3>""")
     if (grants.isEmpty()) b.append("""<p class="muted">None yet. An assistant appears here once you allow it.</p>""")
     else {
         b.append("""<div style="overflow-x:auto"><table class="viz-table grants"><thead><tr><th>Assistant</th><th>User</th><th>May</th><th>Connected</th><th>Last used</th><th></th></tr></thead><tbody>""")
@@ -343,12 +347,12 @@ internal fun Web.apiOAuth(method: String, rest: List<String>, body: () -> JsonOb
 
 /** Their lines in the API's description (ApiDocs). */
 internal val OAUTH_CALLS: List<ApiDocs.Call> = listOf(
-    ApiDocs.Call("GET", "/scopes", "General", "The permissions (scopes) a token or an assistant can have, each with what it allows; granted: what this call's own token or assistant may do; token: what the API token may do; oauth: whether assistants can sign in."),
-    ApiDocs.Call("PATCH", "/token", "General", "Change what the API token may do: scopes (read is always in; every scope, as by default, is no limit). Needs a token with every scope.", body = "{\"scopes\": [\"read\", \"syncs.run\"]}"),
-    ApiDocs.Call("GET", "/oauth/grants", "General", "The AI assistants signed in with OAuth (Tools › API, Connected assistants): id, client (the name it gave itself), redirectHost, user, scopes, created, lastUsed; enabled, and the mcp address they connect to."),
-    ApiDocs.Call("PATCH", "/oauth/grants/{grant}", "General", "Change what a connected assistant may do (narrower or wider), without signing in again. The grant's id, or its name when only one has it.", body = "{\"scopes\": [\"read\", \"syncs.run\"]}"),
-    ApiDocs.Call("DELETE", "/oauth/grants/{grant}", "General", "Take access back from one connected assistant: its tokens stop working at once."),
-    ApiDocs.Call("DELETE", "/oauth/grants", "General", "Take access back from every connected assistant."),
+    ApiDocs.Call("GET", "/scopes", "General", "(Preview) The permissions (scopes) a token or an assistant can have, each with what it allows; granted: what this call's own token or assistant may do; token: what the API token may do; oauth: whether assistants can sign in."),
+    ApiDocs.Call("PATCH", "/token", "General", "(Preview) Change what the API token may do: scopes (read is always in; every scope, as by default, is no limit). Needs a token with every scope.", body = "{\"scopes\": [\"read\", \"syncs.run\"]}"),
+    ApiDocs.Call("GET", "/oauth/grants", "General", "(Preview) The AI assistants signed in with OAuth (Tools › API, Connected assistants): id, client (the name it gave itself), redirectHost, user, scopes, created, lastUsed; enabled, and the mcp address they connect to."),
+    ApiDocs.Call("PATCH", "/oauth/grants/{grant}", "General", "(Preview) Change what a connected assistant may do (narrower or wider), without signing in again. The grant's id, or its name when only one has it.", body = "{\"scopes\": [\"read\", \"syncs.run\"]}"),
+    ApiDocs.Call("DELETE", "/oauth/grants/{grant}", "General", "(Preview) Take access back from one connected assistant: its tokens stop working at once."),
+    ApiDocs.Call("DELETE", "/oauth/grants", "General", "(Preview) Take access back from every connected assistant."),
 )
 
 // ------------------------------------------------------------------ command line

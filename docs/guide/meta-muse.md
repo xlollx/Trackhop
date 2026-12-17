@@ -10,6 +10,10 @@ Muse is Meta's AI agent; it came to the EU on 7 December 2026. It is made by Met
 Trackhop, and it runs on Meta's computers. So it cannot reach `localhost` or your home network's
 address: Trackhop needs an `https://` address, or a way in through Tailscale (below).
 
+> **Preview.** Signing in AI assistants is new. The steps in each agent's app may differ from
+> these, and their menus change. Please check what an agent does in Trackhop, and
+> [report any problem](https://github.com/xlollx/Trackhop/issues/new/choose).
+
 First read [Use Trackhop from AI agents](ai-agents) for what you need, then come back here.
 
 ## Connect with a public address

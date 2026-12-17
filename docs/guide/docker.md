@@ -1070,7 +1070,7 @@ only the computer itself can reach it. From a terminal or a script, the [`trackh
 does the same with less typing: `docker exec trackhop trackhop run --all`, no token needed inside
 the container. [Recipes](api-recipes) has ready-to-copy scripts for common jobs. The same token lets an AI assistant use Trackhop at `/mcp` (Model Context Protocol): [how](cli#with-an-ai-assistant-mcp).
 
-**Permissions.** When you make the token you choose what it may do: *Read only*, *Run syncs* or
+**Permissions** (preview). When you make the token you choose what it may do: *Read only*, *Run syncs* or
 *Everything* (the default), or one by one. Reading is always in; the others are `syncs.run` (run,
 stop, pause and resume syncs, and act on what a run left for review), `syncs.manage` (make, change,
 move and delete syncs, File playlists), `playlists.write` (make playlists, add and remove tracks,
@@ -1079,7 +1079,7 @@ Hopback, reports). A call outside them answers `403` with the permission it need
 services, the configuration, updates and reset need every permission. Tokens made before permissions
 existed may do everything, as before. `GET /api/v1/scopes` lists them.
 
-**AI assistants that sign in (OAuth).** Assistants that run in the cloud (Claude, ChatGPT, Grok,
+**AI assistants that sign in (OAuth)** (preview). Assistants that run in the cloud (Claude, ChatGPT, Grok,
 Muse) connect to `https://your-server/mcp` and sign in on Trackhop's own page, with no token to
 copy: Trackhop is its own small OAuth 2.1 server (PKCE, a token for an hour, renewed while the
 assistant uses it at least once every 30 days). On the page you choose what the assistant may do, with the same permissions. It needs the
@@ -1087,7 +1087,8 @@ API on, `SONGPORT_PASSWORD` set, and `SONGPORT_URL` set to the `https://` addres
 reaches (a [reverse proxy](#behind-a-reverse-proxy), a tunnel, or Tailscale). Every connected
 assistant is listed under **Tools › API**, *Connected assistants*, where you change what it may do
 or take its access back; turning the API off ends them all. `SONGPORT_OAUTH=false` turns this
-sign-in off for the whole server. Step by step: [AI agents in the cloud](ai-agents).
+sign-in off for the whole server. Step by step: [AI agents in the cloud](ai-agents). This is new:
+please check what an assistant does, and [report any problem](https://github.com/xlollx/Trackhop/issues/new/choose).
 
 Every call is also described in `GET /api/v1/openapi.json` (OpenAPI 3, no token needed: it holds
 nothing of yours), for the tools that read one, such as Postman or a generated client. Ids in paths

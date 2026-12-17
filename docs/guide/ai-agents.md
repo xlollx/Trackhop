@@ -17,6 +17,10 @@ These agents are made by other companies, not by Trackhop. Each one runs on its 
 computers, under its maker's own terms and privacy policy. Trackhop gives an agent only what you
 allow, and you can take it back at any time.
 
+> **Preview.** Signing in AI assistants is new. The steps in each agent's app may differ from
+> these, and their menus change. Please check what an agent does in Trackhop, and
+> [report any problem](https://github.com/xlollx/Trackhop/issues/new/choose).
+
 One page for each agent, with its own menus:
 
 - [Meta Muse](meta-muse), with a way through Tailscale and no public address

@@ -10,6 +10,10 @@ Dots are OpenAI's AI agents in ChatGPT. They are made by OpenAI, not by Trackhop
 OpenAI's computers, so they need Trackhop at an `https://` address they can reach: `localhost`
 will not do.
 
+> **Preview.** Signing in AI assistants is new. The steps in each agent's app may differ from
+> these, and their menus change. Please check what an agent does in Trackhop, and
+> [report any problem](https://github.com/xlollx/Trackhop/issues/new/choose).
+
 First read [Use Trackhop from AI agents](ai-agents) for what you need, then come back here.
 
 ## Add Trackhop to ChatGPT

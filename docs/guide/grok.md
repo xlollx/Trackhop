@@ -9,6 +9,10 @@ description: Add Trackhop to Grok as a custom connector over MCP, sign in on Tra
 Grok is xAI's AI assistant. It is made by xAI, not by Trackhop, and it runs on xAI's computers, so
 it needs Trackhop at an `https://` address it can reach: `localhost` will not do.
 
+> **Preview.** Signing in AI assistants is new. The steps in each agent's app may differ from
+> these, and their menus change. Please check what an agent does in Trackhop, and
+> [report any problem](https://github.com/xlollx/Trackhop/issues/new/choose).
+
 First read [Use Trackhop from AI agents](ai-agents) for what you need, then come back here.
 
 ## On grok.com

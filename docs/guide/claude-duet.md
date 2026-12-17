@@ -11,6 +11,10 @@ Anthropic's computers, so it needs Trackhop at an `https://` address it can reac
 will not do. Duet uses the connectors of your Claude account, so you add Trackhop once, on
 claude.ai.
 
+> **Preview.** Signing in AI assistants is new. The steps in each agent's app may differ from
+> these, and their menus change. Please check what an agent does in Trackhop, and
+> [report any problem](https://github.com/xlollx/Trackhop/issues/new/choose).
+
 First read [Use Trackhop from AI agents](ai-agents) for what you need, then come back here.
 
 ## Add the connector

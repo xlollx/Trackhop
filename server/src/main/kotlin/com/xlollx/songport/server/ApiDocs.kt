@@ -170,7 +170,7 @@ internal object ApiDocs {
             put("version", version)
             put("description", "Trackhop's JSON API. Make a token on Trackhop's page, Tools › API, and send it as Authorization: Bearer <token>. " +
                 "A token can be limited to some permissions (scopes, GET /scopes): read is always in; a call outside them answers 403. " +
-                "AI assistants in the cloud do not use this API directly: they connect to /mcp and sign in with OAuth 2.1 (metadata at /.well-known/oauth-authorization-server), with the same scopes. " +
+                "AI assistants in the cloud do not use this API directly: they connect to /mcp and sign in with OAuth 2.1 (metadata at /.well-known/oauth-authorization-server), with the same scopes. This sign-in is a preview: report any problem at https://github.com/xlollx/Trackhop/issues/new/choose. " +
                 "Guide: https://trackhop.org/guide/docker#api")
         }
         // The permissions a token or an assistant can be given, and what each allows (Scopes.kt).
