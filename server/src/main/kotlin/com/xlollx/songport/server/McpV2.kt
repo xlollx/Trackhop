@@ -1,5 +1,6 @@
 package com.xlollx.songport.server
 
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -14,6 +15,11 @@ internal object McpV2 {
     private fun JsonObject.need(key: String): String = opt(key) ?: throw Cli.Failure(2, "missing \"$key\"")
     private fun JsonObject.flag(key: String): Boolean = (this[key] as? JsonPrimitive)?.booleanOrNull == true
     private fun JsonObject.values(vararg keys: String): Map<String, String> = keys.mapNotNull { k -> opt(k)?.let { k to it } }.toMap()
+    /** A list argument's entries (a single text too, split by commas later). */
+    private fun JsonObject.strings(key: String): List<String> = when (val v = this[key]) {
+        is JsonArray -> v.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { s -> s.isNotEmpty() } }
+        else -> listOfNotNull(opt(key))
+    }
 
     private val SERVICE = Mcp.Param("service", "string", "The service's name or id, as list_services shows them (for example \"Spotify\" or \"spotify\").")
     private val PLAYLIST = Mcp.Param("playlist", "string", "The playlist's name or id, as list_playlists shows them.")
@@ -28,11 +34,12 @@ internal object McpV2 {
                 listOf(Mcp.Param("hopback", "string", "One Hopback: its id, or latest.", required = false)), readOnly = true) { a ->
                 (a.opt("hopback") ?: a.opt("wrapped"))?.let { Mcp.Call("hopback", listOf("show", it)) } ?: Mcp.Call("hopback")
             },
-            Mcp.Tool("make_hopback", "Make a Hopback", "Makes a new Hopback (a year in review, for any period) from what the user played on a listening service (Last.fm, ListenBrainz, their own server's play counts, Spotify, Deezer, TIDAL or YouTube Music; any other music service from its own playlists and liked songs) over a period, and keeps it in their history. Can take a minute. Its card is a PNG at the API's /hopback/{id}/card, or Tools › Hopback on Trackhop's page.",
+            Mcp.Tool("make_hopback", "Make a Hopback", "Makes a new Hopback (a year in review, for any period) from what the user played on a listening service (Last.fm, ListenBrainz, their own server's play counts, Spotify, Deezer, TIDAL or YouTube Music; or the playlists and liked songs of one or more music services) over a period, and keeps it in their history. Can take a minute. Its card is a PNG at the API's /hopback/{id}/card, or Tools › Hopback on Trackhop's page.",
                 listOf(
-                    Mcp.Param("source", "string", "The listening service, as get_hopback lists them (lastfm, listenbrainz, spotify, jellyfin, or any music service connected, such as qobuz…); left out, the best one connected.", required = false),
+                    Mcp.Param("source", "string", "The listening service, as get_hopback lists them (lastfm, listenbrainz, spotify, jellyfin, or any music service connected, such as qobuz…); several music services' libraries together split by commas (library:spotify,ytmusic: the same song on two counts once); left out, the best one connected.", required = false),
                     Mcp.Param("period", "string", "month, half_year or year (the nearest one the service can tell is used).", required = false),
-                ), readOnly = false) { a -> Mcp.Call("hopback", listOf("new"), values = a.values("source", "period")) },
+                    Mcp.Param("playlists", "array", "Instead of source: what each music service's library reads, one entry each: \"spotify\" (all of it), \"spotify:all\" (every playlist), \"spotify:liked\" (its liked songs) or \"spotify:<playlist id>\" (the user's own playlists, as list_playlists shows them). Several services together count the same song once.", required = false),
+                ), readOnly = false) { a -> Mcp.Call("hopback", listOf("new"), values = a.values("source", "period"), multi = mapOf("playlists" to a.strings("playlists"))) },
             Mcp.Tool("get_playlist_poster", "A playlist poster's contents", "What a poster of a playlist shows: the songs it lists (those the user plays most first, from the playlist's own server or a listening service, marked fromPlays), the lineup of its most present artists, the colours from its cover (ground, groundEnd, ink, accent), its header, a note on where the plays came from and the words for an image AI. Nothing is changed. Trackhop's page draws the poster (Tools › Playlist poster).",
                 listOf(SERVICE, PLAYLIST, Mcp.Param("layout", "string", "classic (default), minimal or bold.", required = false)), readOnly = true) { a ->
                 Mcp.Call("poster", listOf(a.need("service"), a.need("playlist")), values = a.values("layout"))

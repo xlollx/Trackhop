@@ -162,7 +162,7 @@ class DiscoverV2Test {
         assertTrue(card.bytes.size > 1000 && card.bytes[1] == 'P'.code.toByte() && card.bytes[2] == 'N'.code.toByte())
         assertEquals(404, api("GET", "hopback/nope/card").code)
         // The page: the form, the history, one Hopback with its card.
-        assertTrue(page("/tools/hopback").body().contains("Make my Hopback"))
+        assertTrue(page("/tools/hopback").body().contains("Make a new Hopback from"))
         // Its subtitle: the app's one string (hopback_subtitle), in the server's language.
         assertTrue(page("/tools/hopback").body().contains(env.text("hopback_subtitle")))
         assertEquals("Year Rewind", Strings.load(null).text("hopback_subtitle"))
@@ -308,11 +308,11 @@ class DiscoverV2Test {
         // A new one is in reach above the card, not under it.
         assertTrue(html, html.indexOf("Make a new one") in 0 until html.indexOf("MOST PRESENT ARTISTS"))
         val pageHtml = page("/tools/hopback").body()
-        assertTrue(pageHtml.contains("(playlists and liked songs)</option>"))
+        assertTrue(pageHtml.contains("""name="library" value="${kkbox.id}""""))
         // The page's title is Hopback's wordmark, read "Hopback".
         assertTrue(pageHtml.contains("<h1><svg class=\"hopback-wm\" role=\"img\" aria-label=\"Hopback\""))
         // The page's own list keeps the listening services first.
-        assertTrue(pageHtml.indexOf("<option value=\"lastfm\"") < pageHtml.indexOf("(playlists and liked songs)</option>"))
+        assertTrue(pageHtml.indexOf("name=\"source\" value=\"lastfm\"") in 0 until pageHtml.indexOf("name=\"library\""))
     }
 
     /**
@@ -353,7 +353,7 @@ class DiscoverV2Test {
         assertEquals(best.text, 200, best.code)
         assertEquals(Listening.Source.SPOTIFY, asked.last())
         val page = page("/tools/hopback").body()
-        assertTrue(page.contains("<option value=\"spotify\""))
+        assertTrue(page.contains("name=\"source\" value=\"spotify\""))
         assertFalse(page.contains("data download"))
         for (cmd in listOf("hopback", "wrapped")) {
             val (code, text) = cli(cmd, "new", "--source", "spotify")

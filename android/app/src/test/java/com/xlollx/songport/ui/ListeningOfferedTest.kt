@@ -30,22 +30,20 @@ class ListeningOfferedTest {
     }
 
     /**
-     * Every connected service makes its own Hopback: the listening sources first, then the library of
-     * every other music service. TIDAL's activity only where the connectors are built in: elsewhere
-     * (Google Play, AppGallery) TIDAL is a library chip like KKBOX.
+     * The listening sources (one at a time), then the library of every music service (several together): TIDAL's
+     * activity only where the connectors are built in, and TIDAL's library next to it in every build, as KKBOX's.
      */
-    @Test fun eachServiceIsAChoiceListeningFirstThenLibrary() {
+    @Test fun listeningSourcesThenEveryLibrary() {
         val tidal = TidalProvider(); val lastFm = LastFmProvider(); val kkbox = com.xlollx.songport.providers.KkboxProvider()
         val connected = listOf(tidal, lastFm, kkbox)
         val services = listOf(tidal, kkbox)
         val full = hopbackChoices(connected, services, builtIn = true, full = true)
         assertEquals(listOf(Listening.Source.LASTFM, Listening.Source.TIDAL), full.listening.map { it.first })
-        assertEquals(listOf(kkbox.id), full.libraries.map { it.id })
+        // TIDAL's library is offered next to its plays (the user's choice), as Spotify's.
+        assertEquals(listOf(tidal.id, kkbox.id), full.libraries.map { it.id })
         val store = hopbackChoices(connected, services, builtIn = false, full = false)
         assertEquals(listOf(Listening.Source.LASTFM), store.listening.map { it.first })
         assertEquals(listOf(tidal.id, kkbox.id), store.libraries.map { it.id })
-        // No service twice: one with a listening source offered is not a library chip too.
-        assertTrue(full.libraries.none { l -> full.listening.any { it.second.serviceId == l.serviceId } })
     }
 
     /** Hopback offers Spotify again: one Spotify, the official sign-in standing for both when both are connected. */

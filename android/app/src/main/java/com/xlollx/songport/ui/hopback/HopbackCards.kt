@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -169,13 +170,43 @@ internal fun CardSub(text: String, color: Color) {
     Text(text, style = body(14.5.sp, 21.sp), color = color)
 }
 
-/** The foot of a card: the small wordmark (or [start]) on the left, "n / N" on the right. */
+/** Where Hopback lives, by its wordmark on every card: a card shared on its own still says whose it is (the site's SITE). */
+internal const val HOPBACK_SITE = "trackhop.org/hopback"
+
+/** The site alone, where [HOPBACK_SITE] does not fit (a record's rim, a cassette's print). */
+internal const val HOPBACK_SITE_SHORT = "trackhop.org"
+
+/** [HOPBACK_SITE] in small type, on one line. */
 @Composable
-internal fun ColumnScope.CardFoot(s: StoryScope, card: Card, ink: Color, muted: Color, start: (@Composable () -> Unit)? = null) {
+internal fun SiteText(color: Color, size: TextUnit = 12.sp, modifier: Modifier = Modifier) {
+    Text(HOPBACK_SITE, style = disp(size, FontWeight.Medium, spacing = 0.01.em), color = color, maxLines = 1, softWrap = false, modifier = modifier)
+}
+
+/**
+ * The foot of a card: the small wordmark and [HOPBACK_SITE] on the left, "n / N" on the right. With [start] in the
+ * wordmark's place the site goes by the counter, unless [site] is false (the card shows it by its big wordmark).
+ * The site and the counter keep their width; [start] has what is left.
+ */
+@Composable
+internal fun ColumnScope.CardFoot(s: StoryScope, card: Card, ink: Color, muted: Color, site: Boolean = true, start: (@Composable () -> Unit)? = null) {
     Spacer(Modifier.weight(1f))
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        if (start != null) start() else HopWordmark(13.dp, ink.copy(alpha = 0.9f))
-        Text("${s.number(card)} / ${s.count}", style = disp(12.sp, FontWeight.Medium), color = muted, modifier = Modifier.clearAndSetSemantics { })
+    FootRow(s, card, ink, muted, site = site, start = start)
+}
+
+/** [CardFoot]'s row, for a card that places it itself. */
+@Composable
+internal fun FootRow(s: StoryScope, card: Card, ink: Color, muted: Color, modifier: Modifier = Modifier, site: Boolean = true, start: (@Composable () -> Unit)? = null) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) {
+            if (start != null) start() else Row(verticalAlignment = Alignment.CenterVertically) {
+                HopWordmark(13.dp, ink.copy(alpha = 0.9f))
+                Spacer(Modifier.width(8.dp))
+                SiteText(muted)
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        if (start != null && site) { SiteText(muted); Spacer(Modifier.width(10.dp)) }
+        Text("${s.number(card)} / ${s.count}", style = disp(12.sp, FontWeight.Medium), color = muted, maxLines = 1, softWrap = false, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 
@@ -200,10 +231,19 @@ internal fun ShareBar(fraction: Float, color: Color, track: Color) {
 }
 
 /** A row coming in with [index] (90 ms apart, from 250 ms): faded and raised by 10 until its time. */
-internal fun Modifier.staggered(clock: CardClock, index: Int, start: Long = 250): Modifier = graphicsLayer {
-    val p = EaseOutQuick.transform(clock.progress(start + index * 90L, 550))
-    alpha = p; translationY = (1 - p) * 10 * density
+internal fun Modifier.staggered(clock: CardClock, index: Int, start: Long = 250): Modifier = shownAt(clock, start + index * 90L, 550)
+
+/** Faded and raised by [rise] until [at] ms, then in over [duration]. */
+internal fun Modifier.shownAt(clock: CardClock, at: Long, duration: Long, rise: Float = 10f): Modifier = graphicsLayer {
+    val p = EaseOutQuick.transform(clock.progress(at, duration))
+    alpha = p; translationY = (1 - p) * rise * density
 }
+
+/**
+ * The lists' countdown (the site's countdown()): when each of [rows] rows comes in, ms from the card's start (0: the
+ * No. 1). The last first, 650 ms apart, the No. 1 after a longer pause; without motion the clock is at its end, all shown.
+ */
+internal fun listReveal(rows: Int): List<Long> = List(rows) { k -> 300L + (rows - 1 - k) * 650L + if (k == 0 && rows > 1) 350L else 0L }
 
 // ---------------------------------------------------------------------------------------- 01 Rewind
 
@@ -229,7 +269,10 @@ internal fun RewindCard(s: StoryScope, clock: CardClock) {
             }
             Sleeve(s, Modifier.offset(x = 4.dp, y = 18.dp).size(196.dp).graphicsLayer { rotationZ = -5f })
         }
-        HopWordmark(78.dp, a.ink, Modifier.padding(top = 4.dp), clock = clock)
+        Column(Modifier.padding(top = 4.dp), horizontalAlignment = Alignment.End) {
+            HopWordmark(78.dp, a.ink, clock = clock)
+            SiteText(a.muted, 13.sp, Modifier.padding(top = 6.dp))
+        }
         val year = w.year.toString()
         Text(
             accented(stringResource(R.string.hopback_subtitle) + " · " + year, year, a.accent),
@@ -241,7 +284,7 @@ internal fun RewindCard(s: StoryScope, clock: CardClock) {
             w.services.size == 1 -> stringResource(R.string.hopback_card_rewind_lead_library, source)
             else -> stringResource(R.string.hopback_card_rewind_lead_playlists)
         }, a.muted)
-        CardFoot(s, Card.REWIND, a.ink, a.muted) {
+        CardFoot(s, Card.REWIND, a.ink, a.muted, site = false) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.hopback_card_rewind_next), style = disp(13.sp), color = a.ink)
                 Spacer(Modifier.width(8.dp))
@@ -348,12 +391,13 @@ internal fun NeedleCard(s: StoryScope, clock: CardClock, onSkip: () -> Unit) {
             accented(reveal, if (dropped) answer.name else "", Vinyl.gold), style = body(14.sp, 19.6.sp, FontWeight.Medium), color = t.muted,
             modifier = Modifier.padding(top = 16.dp).heightIn(min = 40.dp).semantics { liveRegionPolite() },
         )
-        CardFoot(s, Card.NEEDLE, t.ink, t.muted) {
-            if (s.guess.value == null) Text(
+        // Skip until the guess, the site by the counter; then the wordmark and the site.
+        if (s.guess.value == null) CardFoot(s, Card.NEEDLE, t.ink, t.muted) {
+            Text(
                 stringResource(R.string.hopback_card_needle_skip), style = disp(12.sp, FontWeight.Medium), color = t.ink,
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onSkip() }.padding(vertical = 8.dp, horizontal = 2.dp),
-            ) else HopWordmark(13.dp, t.ink.copy(alpha = 0.9f))
-        }
+            )
+        } else CardFoot(s, Card.NEEDLE, t.ink, t.muted)
     }
 }
 
@@ -436,11 +480,12 @@ internal fun RotationCard(s: StoryScope, clock: CardClock) {
             else -> AnnotatedString(stringResource(R.string.hopback_card_rotation_ranked, s.service?.name.orEmpty()))
         }
         Text(line, style = body(15.sp, 21.75.sp), color = t.muted)
-        // The No. 1's own song played most; else (a ranking that names no songs of theirs) the song played most of all.
-        val own = HopbackDeck.topSongOf(w, top)
-        (own ?: w.topTracks.firstOrNull())?.let { song ->
+        // The No. 1's own song played most, once the record has stopped; none when the ranking names no song of
+        // theirs (the song played most of all has its own card: under the No. 1 it would read as theirs).
+        val songShown = if (!clock.motion) 1f else clock.progress(3700, 500)
+        HopbackDeck.topSongOf(w, top)?.let { song ->
             Row(
-                Modifier.padding(top = 18.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.Black.copy(alpha = 0.22f))
+                Modifier.padding(top = 18.dp).graphicsLayer { alpha = songShown; translationY = (1 - songShown) * 10 * density }.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.Black.copy(alpha = 0.22f))
                     .border(1.dp, t.ink.copy(alpha = 0.1f), RoundedCornerShape(14.dp)).padding(start = 10.dp, top = 10.dp, bottom = 10.dp, end = 14.dp)
                     .semantics(mergeDescendants = true) { },
                 verticalAlignment = Alignment.CenterVertically,
@@ -448,9 +493,8 @@ internal fun RotationCard(s: StoryScope, clock: CardClock) {
                 CoverTile(s.image(song.cover), nameColour(song.title), 44.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(if (own != null) R.string.hopback_card_rotation_song else R.string.hopback_card_rotation_top_song), style = body(12.sp, 15.6.sp), color = t.muted)
+                    Text(stringResource(R.string.hopback_card_rotation_song), style = body(12.sp, 15.6.sp), color = t.muted)
                     Text(song.title, style = disp(16.sp, lineHeight = 20.sp), color = t.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (own == null && song.artist.isNotBlank()) Text(song.artist, style = body(12.sp, 15.6.sp), color = t.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (song.plays > 0) Text(
                     accented(res.getQuantityString(R.plurals.hopback_card_n_plays, song.plays, s.format(song.plays)), s.format(song.plays), t.ink),
@@ -487,10 +531,11 @@ internal fun TopSongsCard(s: StoryScope, clock: CardClock) {
         Eyebrow(listOfNotNull(s.service?.name, Listening.Period.of(w.period)?.let { periodLabel(ctx, it).lowercase(s.locale) }).joinToString(" · "), t.muted, s.service)
         CardTitle(stringResource(R.string.hopback_card_top_songs_title), t.ink)
         CardSub(stringResource(R.string.hopback_card_top_songs_sub), t.muted)
+        val reveal = listReveal(songs.size)
         Column(Modifier.padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             songs.forEachIndexed { i, song ->
                 ListRow(
-                    i, clock, t,
+                    i, reveal[i], clock, t,
                     art = {
                         // A sleeve with its record peeking out.
                         Box(Modifier.width(62.dp).height(52.dp)) {
@@ -523,11 +568,12 @@ internal fun TopArtistsCard(s: StoryScope, clock: CardClock) {
         Eyebrow(wrappedSourceLine(ctx, w), t.muted, s.service)
         CardTitle(stringResource(if (bySongs) R.string.hopback_card_top_artists_present else R.string.hopback_card_top_artists_played), t.ink)
         CardSub(stringResource(if (bySongs) R.string.hopback_card_top_artists_present_sub else R.string.hopback_card_top_artists_played_sub), t.muted)
+        val reveal = listReveal(artists.size)
         Column(Modifier.padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             artists.forEachIndexed { i, a ->
                 val n = value(a)
                 ListRow(
-                    i, clock, t,
+                    i, reveal[i], clock, t,
                     art = {
                         val img = s.image(a.cover)
                         if (img != null) Box(Modifier.size(52.dp).clip(CircleShape).border(2.dp, Color.White.copy(alpha = 0.12f), CircleShape)) {
@@ -548,10 +594,11 @@ internal fun TopArtistsCard(s: StoryScope, clock: CardClock) {
 
 @Composable
 private fun ListRow(
-    i: Int, clock: CardClock, t: CardTones, art: @Composable () -> Unit, title: String, sub: String?,
+    i: Int, at: Long, clock: CardClock, t: CardTones, art: @Composable () -> Unit, title: String, sub: String?,
     fraction: Float?, bar: Color, count: Pair<String, String>?,
 ) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).staggered(clock, i).semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.CenterVertically) {
+    // In at [at] (the countdown: the No. 1 last), its bar filling once it is there.
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).shownAt(clock, at, 600).semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.CenterVertically) {
         Text("${i + 1}", style = disp(15.sp), color = t.muted, textAlign = TextAlign.Center, modifier = Modifier.width(18.dp))
         Spacer(Modifier.width(12.dp))
         art()
@@ -559,7 +606,7 @@ private fun ListRow(
         Column(Modifier.weight(1f)) {
             Text(title, style = disp(16.sp, lineHeight = 20.sp), color = t.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (!sub.isNullOrBlank()) Text(sub, style = body(13.sp, 17.5.sp), color = t.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (fraction != null) ShareBar(fraction * EaseOutQuick.transform(clock.progress(400L + i * 90, 700)), bar, t.ink.copy(alpha = 0.14f))
+            if (fraction != null) ShareBar(fraction * EaseOutQuick.transform(clock.progress(at + 150, 700)), bar, t.ink.copy(alpha = 0.14f))
         }
         if (count != null) {
             Spacer(Modifier.width(10.dp))
@@ -865,10 +912,7 @@ internal fun SpeedCard(s: StoryScope, clock: CardClock) {
                 Text(stringResource(R.string.discover_wrapped_no_age), style = body(13.sp, 18.sp), color = t.muted, modifier = Modifier.padding(top = 6.dp))
             }
             Spacer(Modifier.weight(1f))
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                HopWordmark(13.dp, t.ink.copy(alpha = 0.9f))
-                Text("${s.number(Card.SPEED)} / ${s.count}", style = disp(12.sp, FontWeight.Medium), color = t.muted, modifier = Modifier.clearAndSetSemantics { })
-            }
+            FootRow(s, Card.SPEED, t.ink, t.muted)
         }
     }
 }
@@ -952,14 +996,8 @@ internal fun SidesCard(s: StoryScope, clock: CardClock) {
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Filled.Autorenew, null, tint = Vinyl.ink, modifier = Modifier.size(22.dp)) }
         }
-        Row(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            val foot = if (side == HopbackDeck.SideB.NONE) a else b
-            HopWordmark(13.dp, foot.ink.copy(alpha = 0.9f))
-            Text("${s.number(Card.SIDES)} / ${s.count}", style = disp(12.sp, FontWeight.Medium), color = foot.muted, modifier = Modifier.clearAndSetSemantics { })
-        }
+        val foot = if (side == HopbackDeck.SideB.NONE) a else b
+        FootRow(s, Card.SIDES, foot.ink, foot.muted, Modifier.align(Alignment.BottomCenter).padding(start = 24.dp, end = 24.dp, bottom = 24.dp))
     }
 }
 
@@ -1005,8 +1043,9 @@ private fun SongRow(key: String, song: Wrapped.Song, why: String, t: CardTones, 
 
 /**
  * The label card on screen: the share picture's own drawing ([HopbackLabel]) in the user's [look], its record turning
- * slowly; under it, in the space a story app keeps for its own bars, the look's controls: light or dark, and the
- * label's colour. They are not on the picture shared.
+ * slowly, or the top songs' cassette ([HopbackCassette]), its reels turning; under it, in the space a story app keeps
+ * for its own bars, the controls: the record (Artists) or the cassette (Songs, with three top songs or more) and the
+ * cassette's style, then light or dark and the label's colour. They are not on the picture shared.
  */
 @Composable
 internal fun LabelCard(s: StoryScope, clock: CardClock, label: HopbackLabel.Content, look: HopbackLabel.Look, onLook: (HopbackLabel.Look) -> Unit) {
@@ -1014,17 +1053,24 @@ internal fun LabelCard(s: StoryScope, clock: CardClock, label: HopbackLabel.Cont
     val title = stringResource(R.string.hopback_card_label_title)
     val ink = if (look.dark) Vinyl.ink else Vinyl.paperInk
     val muted = if (look.dark) Vinyl.muted else Vinyl.paperMuted
+    val tape = look.tape(label)
     Box(Modifier.fillMaxSize().background(if (look.dark) Vinyl.night else Vinyl.paper)) {
-        Canvas(Modifier.fillMaxSize().semantics { contentDescription = title + ". " + label.describe(ctx) }) {
+        Canvas(Modifier.fillMaxSize().semantics { contentDescription = title + ". " + if (tape != null) label.describeTape() else label.describe(ctx) }) {
             drawContext.canvas.nativeCanvas.let { c: android.graphics.Canvas ->
                 val k = size.width / HopbackLabel.STORY_W
                 c.save(); c.scale(k, k)
-                HopbackLabel.drawStory(ctx, c, label, clock.turn(60f / 6f), look)
+                if (tape != null) HopbackCassette.drawStory(ctx, c, label, tape, look, if (clock.motion) Tape.reelsAt(clock.now) else 0f to 0f)
+                else HopbackLabel.drawStory(ctx, c, label, clock.turn(60f / 6f), look)
                 c.restore()
             }
         }
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (label.songs.size >= com.xlollx.songport.sync.HopbackDeck.TAPE_MIN) {
+            TapePicker(look, ink, onLook)
+            Spacer(Modifier.height(4.dp))
+        }
         Row(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 20.dp, end = 24.dp, bottom = 18.dp),
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 24.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Light or dark: one outlined button that says what it turns the label to.
@@ -1050,6 +1096,86 @@ internal fun LabelCard(s: StoryScope, clock: CardClock, label: HopbackLabel.Cont
             }
             Spacer(Modifier.weight(1f))
             Text("${s.number(Card.LABEL)} / ${s.count}", style = disp(12.sp, FontWeight.Medium), color = muted, modifier = Modifier.clearAndSetSemantics { })
+        }
+        }
+    }
+}
+
+/**
+ * The record (Artists) or the cassette (Songs): two halves of one outlined pill, each with its line icon; with Songs,
+ * the cassette's three styles under it. Kept with the look ([HopbackLabel.Look.songs], [HopbackLabel.Look.tape]).
+ */
+@Composable
+private fun TapePicker(look: HopbackLabel.Look, ink: Color, onLook: (HopbackLabel.Look) -> Unit) {
+    val pill = RoundedCornerShape(15.dp)
+    val group = stringResource(R.string.hopback_card_pick_label)
+    Row(
+        Modifier.height(30.dp).clip(pill).border(1.dp, ink.copy(alpha = 0.35f), pill)
+            .semantics { contentDescription = group }.selectableGroup(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        listOf(false, true).forEachIndexed { i, songs ->
+            val on = look.songs == songs
+            if (i > 0) Box(Modifier.width(1.dp).fillMaxHeight().background(ink.copy(alpha = 0.35f)))
+            Row(
+                Modifier.fillMaxHeight().background(if (on) Vinyl.gold.copy(alpha = 0.22f) else Color.Transparent)
+                    .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton) { onLook(look.copy(songs = songs)) }
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PickIcon(songs, ink)
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    stringResource(if (songs) R.string.hopback_card_pick_songs else R.string.hopback_card_pick_artists),
+                    style = disp(13.sp, if (on) FontWeight.SemiBold else FontWeight.Medium), color = ink, maxLines = 1,
+                )
+            }
+        }
+    }
+    if (look.songs) {
+        Spacer(Modifier.height(4.dp))
+        val styles = stringResource(R.string.hopback_card_tape_styles)
+        Row(Modifier.height(24.dp).semantics { contentDescription = styles }.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Tape.Style.entries.forEach { st ->
+                val on = Tape.Style.of(look.tape) == st
+                val name = stringResource(
+                    when (st) {
+                        Tape.Style.CASSETTE -> R.string.hopback_card_tape_cassette
+                        Tape.Style.CASE -> R.string.hopback_card_tape_case
+                        Tape.Style.PLAYER -> R.string.hopback_card_tape_player
+                    },
+                )
+                Box(
+                    Modifier.fillMaxHeight().clip(RoundedCornerShape(12.dp))
+                        .border(1.dp, if (on) ink else Color.Transparent, RoundedCornerShape(12.dp))
+                        .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton) { onLook(look.copy(songs = true, tape = st.key)) }
+                        .padding(horizontal = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(name, style = disp(12.sp, if (on) FontWeight.SemiBold else FontWeight.Medium), color = if (on) ink else ink.copy(alpha = 0.8f), maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+/** The picker's line icons, 16 wide: a record (Artists), a cassette (Songs). */
+@Composable
+private fun PickIcon(tape: Boolean, ink: Color) {
+    Canvas(Modifier.size(16.dp)) {
+        val u = size.width / 24f
+        val line = Stroke(1.8f * u, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+        if (!tape) {
+            drawCircle(ink, 9f * u, Offset(12f * u, 12f * u), style = line)
+            drawCircle(ink, 3f * u, Offset(12f * u, 12f * u), style = line)
+            drawArc(ink, -90f, 60f, false, Offset(6.2f * u, 6.2f * u), Size(11.6f * u, 11.6f * u), style = line)
+        } else {
+            drawRoundRect(ink, Offset(2.5f * u, 5f * u), Size(19f * u, 14f * u), androidx.compose.ui.geometry.CornerRadius(2f * u), style = line)
+            drawCircle(ink, 2f * u, Offset(8.5f * u, 11f * u), style = line)
+            drawCircle(ink, 2f * u, Offset(15.5f * u, 11f * u), style = line)
+            drawLine(ink, Offset(10.5f * u, 11f * u), Offset(13.5f * u, 11f * u), 1.8f * u)
+            val p = androidx.compose.ui.graphics.Path().apply { moveTo(7f * u, 19f * u); lineTo(8.5f * u, 16f * u); lineTo(15.5f * u, 16f * u); lineTo(17f * u, 19f * u) }
+            drawPath(p, ink, style = line)
         }
     }
 }

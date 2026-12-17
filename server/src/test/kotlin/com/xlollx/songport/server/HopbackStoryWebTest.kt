@@ -170,13 +170,15 @@ class HopbackStoryWebTest {
         assertTrue(js.headers().firstValue("Content-Type").get().startsWith("text/javascript"))
         assertTrue(String(js.body()).contains("export function mount"))
         assertEquals("font/woff2", get("/hopback/hopback-outfit.woff2").headers().firstValue("Content-Type").get())
+        assertEquals("font/woff2", get("/hopback/hopback-caveat.woff2").headers().firstValue("Content-Type").get())
+        assertEquals(200, get("/hopback/hopback-caveat-OFL.txt").statusCode())
         assertEquals(200, get("/hopback/hopback-server.js").statusCode())
         assertTrue(String(get("/hopback/hopback-story.css").body()).contains("@font-face"))
         for (bad in listOf("/hopback/nope.js", "/hopback/..%2FWeb.kt", "/hopback/")) assertEquals(bad, 404, get(bad).statusCode())
         // The same bytes as the site's (docs/assets/tools/): one story, two places. Run from server/.
         val site = File("../docs/assets/tools")
         assumeTrue(site.isDirectory)
-        for (name in HopbackStory.ASSETS.keys - "hopback-server.js") {
+        for (name in HopbackStory.ASSETS.keys - setOf("hopback-server.js", "hopback-make.js")) {
             assertArrayEquals("$name differs from docs/assets/tools/$name: copy it over", File(site, name).readBytes(), HopbackStory.asset(name))
         }
     }

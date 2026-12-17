@@ -15,6 +15,18 @@ object HopbackDeck {
     const val NEEDLE_PICKS = 3
 
     /**
+     * The fewest top songs the last card can show as a cassette, in place of the record of the top artists (the
+     * site's TAPE_MIN): with fewer, the record only, and no choice is offered.
+     */
+    const val TAPE_MIN = 3
+
+    /** The last card offers a cassette of the top songs: [w] has [TAPE_MIN] of them or more. */
+    fun offersTape(w: Wrapped.Saved): Boolean = w.topTracks.size >= TAPE_MIN
+
+    /** The cassette's songs: the top songs, up to five. */
+    fun tapeSongs(w: Wrapped.Saved): List<Wrapped.Song> = w.topTracks.take(5)
+
+    /**
      * The record speed a musical age plays at: the younger the ears, the faster the record. Up to the
      * first of [SPEED_AGES] 78 rpm, up to the second 45, older 33⅓. The one place the rule lives.
      */
@@ -95,7 +107,7 @@ object HopbackDeck {
 
     /** A video's own tag after its title: "(Official Video)", "[Official Audio]", "(Lyric Video)", "(Visualizer)"… */
     private val VIDEO_TAG = Regex(
-        "\\s*[(\\[]\\s*(?:official\\s+)?(?:hd\\s+|4k\\s+)?(?:music\\s+video|lyrics?\\s+video|video\\s+oficial|video|audio|visuali[sz]er|lyrics?)(?:\\s+(?:hd|4k))?\\s*[)\\]]\\s*$",
+        "\\s*[(\\[]\\s*(?:official\\s+)?(?:hd\\s+|4k\\s+)?(?:music\\s+video|lyrics?\\s+video|video\\s+oficial|video|audio|visuali[sz]er|lyrics?)(?:\\s+(?:hd|4k))?\\s*[)\\]]\\s*\\.?\\s*$",
         RegexOption.IGNORE_CASE,
     )
     private val DASH = Regex("\\s+[-–—]\\s+")

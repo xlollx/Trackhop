@@ -23,7 +23,8 @@ import com.xlollx.songport.ui.GeneratedCovers
 /**
  * Outfit (SIL OFL 1.1, assets/licenses/OFL-Outfit.txt), bundled as static TTF files: the Hopback cards'
  * titles and numbers, as the wordmark's letters. No downloaded font: the F-Droid build stays
- * reproducible. A glyph Outfit lacks (Cyrillic, CJK) falls back to the system font.
+ * reproducible. A glyph Outfit lacks (Cyrillic, CJK) falls back to the system font. The cassette's card written by
+ * hand is in Caveat SemiBold (SIL OFL 1.1, assets/licenses/OFL-Caveat.txt, res/font/caveat_semibold.ttf; [HopbackCassette]).
  */
 internal val Outfit = FontFamily(
     Font(R.font.outfit_medium, FontWeight.Medium),

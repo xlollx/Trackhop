@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import com.xlollx.songport.sync.HopbackDeck
 import com.xlollx.songport.sync.Wrapped
 import com.xlollx.songport.ui.hopback.CardClock
+import com.xlollx.songport.ui.hopback.HOPBACK_SITE
 import com.xlollx.songport.ui.hopback.HopbackLabel
 import com.xlollx.songport.ui.hopback.NEEDLE_CENTER
 import com.xlollx.songport.ui.hopback.NEEDLE_R
@@ -12,6 +13,7 @@ import com.xlollx.songport.ui.hopback.ROTATION_R
 import com.xlollx.songport.ui.hopback.needleArm
 import com.xlollx.songport.ui.hopback.rotationArm
 import com.xlollx.songport.ui.hopback.keyframes
+import com.xlollx.songport.ui.hopback.listReveal
 import com.xlollx.songport.ui.hopback.storyImages
 import com.xlollx.songport.ui.hopback.DecadeOther
 import com.xlollx.songport.ui.hopback.DecadeRamp
@@ -49,6 +51,22 @@ class HopbackStoryTest {
         // 45 rpm: three quarters of a turn a second.
         assertEquals(270f, running.turn(45f), 0.01f)
     }
+
+    @Test fun theListsCountDownToTheNo1() {
+        // As the site's countdown(): the No. 5 first, 650 ms apart, the No. 1 last after a longer pause.
+        assertEquals(listOf(3250L, 2250L, 1600L, 950L, 300L), listReveal(5))
+        assertEquals(listOf(300L), listReveal(1))
+        val r = listReveal(4)
+        assertTrue((0 until 3).all { r[it] > r[it + 1] })
+        // Without motion every row is in at once: the clock stands at its end.
+        val still = CardClock(mutableLongStateOf(CardClock.END), motion = false)
+        assertTrue(listReveal(5).all { still.progress(it, 600) == 1f })
+        val t = mutableLongStateOf(2000L)
+        val running = CardClock(t, motion = true)
+        listOf(0f, 0f, 2 / 3f, 1f, 1f).zip(listReveal(5)).forEach { (p, at) -> assertEquals(p, running.progress(at, 600), 0.001f) }
+    }
+
+    @Test fun everyCardSaysItsSite() = assertEquals("trackhop.org/hopback", HOPBACK_SITE)
 
     @Test fun keyFramesHoldTheirEnds() {
         assertEquals(0f, keyframes(0f, 0f to 0f, 0.1f to 1f, 0.24f to 0f))

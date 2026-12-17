@@ -29,8 +29,8 @@ internal object VideoPlan {
     /** Bits a second: plenty for a picture that hardly changes but for the label turning. */
     fun bitrate(width: Int): Int = if (width >= 1080) 8_000_000 else 5_000_000
 
-    /** The video's file name, as the pictures' ("trackhop-hopback-label-2026.mp4"). */
-    fun fileName(year: Int): String = "trackhop-hopback-label-$year.mp4"
+    /** The video's file name, as the pictures' ("trackhop-hopback-label-2026.mp4"; the cassette's: "-tape-"). */
+    fun fileName(year: Int, tape: Boolean = false): String = "trackhop-hopback-${if (tape) "tape" else "label"}-$year.mp4"
 }
 
 /**

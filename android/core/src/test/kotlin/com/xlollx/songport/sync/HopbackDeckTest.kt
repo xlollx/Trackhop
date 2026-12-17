@@ -235,6 +235,7 @@ class HopbackDeckTest {
         val known = listOf("My Chemical Romance", "Bring Me The Horizon")
         assertEquals("Sing" to "My Chemical Romance", HopbackDeck.cleanSong("My Chemical Romance - \"Sing\" (Official Video)", "My Chemical Romance Music", known))
         assertEquals("Drown" to "Bring Me The Horizon", HopbackDeck.cleanSong("Drown [Official Audio]", "Bring Me The Horizon - Topic"))
+        assertEquals("Sing" to "My Chemical Romance", HopbackDeck.cleanSong("My Chemical Romance - \"Sing\" [Official Audio].", "My Chemical Romance", known))
         assertEquals("Teenagers" to "My Chemical Romance", HopbackDeck.cleanSong("Teenagers (Lyric Video)", "MyChemicalRomanceVEVO", known))
         assertEquals("Can You Feel My Heart" to "Bring Me The Horizon", HopbackDeck.cleanSong("Can You Feel My Heart (Visualizer)", "Bring Me The Horizon Official", known))
         // What is not a video's tag or a repeated name stays: a live take, a title with a dash, a name ending in Music.
@@ -256,5 +257,13 @@ class HopbackDeckTest {
         assertEquals("Bring Me The Horizon", t.topArtists.first().name)
         assertEquals("Drown", HopbackDeck.topSongOf(t, t.topArtists.first())?.title)
         assertEquals(Wrapped.Song("Sing", "My Chemical Romance"), t.topTracks.first())
+    }
+
+    @Test fun theCassetteNeedsThreeTopSongsAndHoldsFive() {
+        fun with(n: Int) = Wrapped.Saved(id = "t", madeAt = 1, year = 2026, trackCount = n, topTracks = (1..n).map { Wrapped.Song("S$it", "A$it") })
+        assertEquals(3, HopbackDeck.TAPE_MIN)
+        assertEquals(listOf(false, false, false, true, true, true), listOf(0, 1, 2, 3, 5, 9).map { HopbackDeck.offersTape(with(it)) })
+        assertEquals(listOf("S1", "S2", "S3", "S4", "S5"), HopbackDeck.tapeSongs(with(9)).map { it.title })
+        assertEquals(3, HopbackDeck.tapeSongs(with(3)).size)
     }
 }

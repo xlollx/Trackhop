@@ -1889,9 +1889,6 @@
     <string name="discover_wrapped_minutes">Minutos de música</string>
     <string name="discover_wrapped_oldest">Canción más antigua</string>
     <string name="discover_wrapped_newest">Última añadida</string>
-    <string name="discover_wrapped_pick">Servicios que incluir</string>
-    <string name="discover_wrapped_pick_hint">Solo se leen los servicios marcados. La elección se guarda para la próxima vez y puedes cambiarla siempre.</string>
-    <string name="discover_wrapped_keep_one">Deja al menos un servicio.</string>
     <string name="discover_wrapped_new">Crear uno nuevo</string>
     <string name="discover_wrapped_history">Historial</string>
     <string name="discover_wrapped_delete">Eliminar este Hopback</string>
@@ -1966,25 +1963,18 @@
     <string name="whats_new_113_covers_title">Portadas dibujadas en tu móvil</string>
     <string name="whats_new_113_covers_body">Cinco estilos de portada para el póster, sin IA y sin enviar nada, y portadas elegidas entre los artistas que la playlist tiene de verdad.</string>
     <string name="discover_wrapped_covers">Buscando las portadas…</string>
-    <string name="discover_wrapped_source">Toma tus escuchas de</string>
-    <string name="discover_wrapped_source_hint">Trackhop lee lo que escuchaste ahí y con eso hace tu Hopback. Lo que escuchas de verdad dice más que tus playlists.</string>
-    <string name="discover_wrapped_playlists">Playlists</string>
     <string name="discover_wrapped_period_month">Último mes</string>
     <string name="discover_wrapped_period_half">6 meses</string>
     <string name="discover_wrapped_period_year">12 meses</string>
-    <string name="discover_wrapped_recent_hint">%1$s no cuenta las reproducciones: la tarjeta se hace con lo último que escuchaste.</string>
     <string name="discover_wrapped_from_listening">De lo que escuchas en %1$s</string>
     <string name="discover_wrapped_from_playlists">De tus playlists</string>
     <string name="discover_wrapped_from_library">De tus playlists y canciones que te gustan en %1$s</string>
-    <string name="discover_wrapped_library_hint">Hecho con tus playlists y canciones que te gustan en %1$s: %1$s no comparte tus escuchas.</string>
     <string name="discover_wrapped_eyebrow_month">Mi último mes</string>
     <string name="discover_wrapped_eyebrow_half">Mis últimos 6 meses</string>
     <string name="discover_wrapped_eyebrow_year">Mis últimos 12 meses</string>
     <string name="discover_wrapped_eyebrow_recent">Lo último que escuché</string>
     <string name="discover_wrapped_period_all">Todo el tiempo</string>
     <string name="discover_wrapped_eyebrow_all">Mis canciones top</string>
-    <string name="discover_wrapped_all_hint_counts">%1$s cuenta cada reproducción que sirvió: la tarjeta abarca todas tus reproducciones allí.</string>
-    <string name="discover_wrapped_all_hint_rank">%1$s clasifica tus canciones top sin decir en qué periodo: la tarjeta sigue su clasificación.</string>
     <string name="discover_wrapped_top_tracks">Canciones top</string>
     <string name="discover_wrapped_plays_label">Reproducciones</string>
     <string name="discover_wrapped_discovery">El descubrimiento del periodo</string>
@@ -4683,7 +4673,6 @@
     <string name="hopback_card_rotation_library">%1$s en tu biblioteca.</string>
     <string name="hopback_card_rotation_ranked">Tu n.º 1, según la clasificación de %1$s.</string>
     <string name="hopback_card_rotation_song">Su canción que más escuchaste</string>
-    <string name="hopback_card_rotation_top_song">La canción que más escuchaste</string>
     <string name="hopback_card_top_songs_title">Canciones más escuchadas</string>
     <string name="hopback_card_top_songs_sub">Las que más veces pusiste.</string>
     <string name="hopback_card_top_artists_present">Artistas más presentes</string>
@@ -4729,8 +4718,79 @@
     <string name="hopback_card_label_dark">Fondo oscuro</string>
     <string name="hopback_card_label_light">Fondo claro</string>
     <string name="hopback_card_label_colour">Color de la etiqueta %1$d de %2$d</string>
+    <string name="hopback_card_pick_label">Qué muestra la imagen</string>
+    <string name="hopback_card_pick_artists">Artistas</string>
+    <string name="hopback_card_pick_songs">Canciones</string>
+    <string name="hopback_card_tape_styles">Estilo de casete</string>
+    <string name="hopback_card_tape_cassette">Casete</string>
+    <string name="hopback_card_tape_case">Estuche</string>
+    <string name="hopback_card_tape_player">Reproductor</string>
+    <string name="hopback_card_tape_type">Tipo I</string>
     <string name="hopback_new_sheet_title">Crear un Hopback nuevo con</string>
     <string name="hopback_new_from_library">Listas y canciones que te gustan</string>
+    <string name="hopback_new_sheet_sub">Lo que escuchas en un servicio, o la biblioteca de varios.</string>
+    <string name="hopback_src_listening">De lo que escuchas</string>
+    <string name="hopback_src_one_at_a_time">uno a la vez</string>
+    <string name="hopback_src_no_mix">No se suman a la biblioteca: las escuchas y las canciones guardadas se cuentan de forma distinta.</string>
+    <string name="hopback_src_library">De tu biblioteca</string>
+    <string name="hopback_src_several">también varios</string>
+    <string name="hopback_src_playlists_label">Playlists:</string>
+    <string name="hopback_src_value_all">todas</string>
+    <string name="hopback_src_value_all_n">todas (%1$d)</string>
+    <string name="hopback_src_value_some">%1$d de %2$d</string>
+    <string name="hopback_src_value_none">ninguna</string>
+    <string name="hopback_src_with_liked">%1$s + favoritas</string>
+    <plurals name="hopback_src_summary">
+        <item quantity="one">%1$d servicio · las canciones repetidas cuentan una vez</item>
+        <item quantity="other">%1$d servicios · las canciones repetidas cuentan una vez</item>
+    </plurals>
+    <string name="hopback_src_make">Crear Hopback</string>
+    <string name="hopback_page_made_from">Hecho con</string>
+    <string name="hopback_page_change">Cambiar</string>
+    <string name="hopback_filter_title">Playlists de %1$s</string>
+    <string name="hopback_filter_search">Busca en tus playlists</string>
+    <plurals name="hopback_filter_count">
+        <item quantity="one">%1$d playlist de %2$d</item>
+        <item quantity="other">%1$d playlists de %2$d</item>
+    </plurals>
+    <string name="hopback_filter_all">Todas</string>
+    <string name="hopback_filter_none">Ninguna</string>
+    <string name="hopback_filter_favourites">Favoritas</string>
+    <string name="hopback_filter_yours">Tus playlists</string>
+    <string name="hopback_filter_no_count">sin número de canciones</string>
+    <string name="hopback_filter_own_only">Solo aparecen las playlists que creaste: las que sigues no se leen.</string>
+    <plurals name="hopback_filter_up_to">
+        <item quantity="one">Hasta %1$s canción</item>
+        <item quantity="other">Hasta %1$s canciones</item>
+    </plurals>
+    <plurals name="hopback_filter_up_to_liked">
+        <item quantity="one">Hasta %1$s canción más tus favoritas</item>
+        <item quantity="other">Hasta %1$s canciones más tus favoritas</item>
+    </plurals>
+    <string name="hopback_filter_once">las que están en varias playlists cuentan una vez</string>
+    <string name="hopback_filter_done">Listo</string>
+    <plurals name="hopback_from_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <plurals name="hopback_from_playlists_no_liked">
+        <item quantity="one">%1$d playlist, sin favoritas</item>
+        <item quantity="other">%1$d playlists, sin favoritas</item>
+    </plurals>
+    <string name="hopback_from_no_liked">sin favoritas</string>
+    <string name="hopback_from_liked_only">solo favoritas</string>
+    <string name="hopback_from_two">%1$s + %2$s</string>
+    <plurals name="hopback_from_more">
+        <item quantity="one">%1$s + %2$d servicio más</item>
+        <item quantity="other">%1$s + %2$d servicios más</item>
+    </plurals>
+    <string name="hopback_label_from">De %1$s</string>
+    <string name="hopback_label_from_two">De %1$s y %2$s</string>
+    <plurals name="hopback_label_from_more">
+        <item quantity="one">De %1$s y %2$d servicio más</item>
+        <item quantity="other">De %1$s y %2$d servicios más</item>
+    </plurals>
+    <string name="hopback_label_from_detail">%1$s (%2$s)</string>
     <plurals name="hopback_card_n_plays">
         <item quantity="one">%1$s reproducción</item>
         <item quantity="other">%1$s reproducciones</item>
