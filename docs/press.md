@@ -9,8 +9,8 @@ Writing about Trackhop or showing it in a video? Everything you need is on this 
 Questions, a test setup or an interview: **[xlollx@trackhop.org](mailto:xlollx@trackhop.org)**.
 News and posts on Instagram, **[@trackhop.app](https://www.instagram.com/trackhop.app/)**, and Telegram, **[t.me/trackhop_app](https://t.me/trackhop_app)**.
 
-<p><a class="press-dl" href="/assets/press/Trackhop-press-kit.zip" download>Download the press kit (.zip, 5.5 MB)</a><br>
-<small>Trackhop 2.4: icon and wordmark, banners (wide and square), 10 phone and 5 desktop screenshots, and a Hopback folder (wordmark, record labels and a short clip)</small></p>
+<p><a class="press-dl" href="/assets/press/Trackhop-press-kit.zip" download>Download the press kit (.zip, 6.2 MB)</a><br>
+<small>Trackhop 2.4: icon and wordmark, banners (wide and square), 10 phone and 6 desktop screenshots, and a Hopback folder (wordmark, record labels and a short clip)</small></p>
 
 ## In three lines
 
