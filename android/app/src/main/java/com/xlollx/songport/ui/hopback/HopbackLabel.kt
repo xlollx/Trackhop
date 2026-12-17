@@ -91,7 +91,7 @@ internal object HopbackLabel {
             side = ctx.getString(R.string.hopback_card_label_side).uppercase(locale),
             rpm = ctx.getString(R.string.hopback_card_speed_rpm).uppercase(locale),
             name = ctx.getString(R.string.hopback_name).uppercase(locale),
-            site = "trackhop.org",
+            site = HOPBACK_SITE,
         )
     }
 

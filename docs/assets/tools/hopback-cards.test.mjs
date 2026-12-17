@@ -1,7 +1,7 @@
 // node --test docs/assets/tools/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { needleOrder, javaHash, rpm, SPEEDS, namePalette, tones, hex, contrast, dominant, plan, cards, labelLines, fromSummary, EN, esc, cleanSong, cleanArtist, tidy, trackLines, armPose, NEEDLE, TURN, look, INKS, inkColour, decadeBar, decadeColour, decadeInk, decadeShort, DECADE_RAMP, DECADE_OTHER, VIDEO, VIDEO_TYPES, videoFrames, videoAngle, videoAt, videoType, recordable, videoName } from './hopback-cards.js';
+import { needleOrder, javaHash, rpm, SPEEDS, namePalette, tones, hex, contrast, dominant, plan, cards, labelLines, fromSummary, EN, esc, cleanSong, cleanArtist, tidy, trackLines, armPose, NEEDLE, TURN, SITE, countdown, look, INKS, inkColour, decadeBar, decadeColour, decadeInk, decadeShort, DECADE_RAMP, DECADE_OTHER, VIDEO, VIDEO_TYPES, videoFrames, videoAngle, videoAt, videoType, recordable, videoName } from './hopback-cards.js';
 import { Listening } from './listening.js';
 
 const int = (h) => parseInt(h.slice(1), 16);
@@ -106,6 +106,35 @@ test('the cards: one section each, values escaped, a library never says plays', 
   const counter = (num) => cards(listening, EN, num).find((c) => c.kind === 'counter').html;
   assert.ok(counter((n) => n.toLocaleString('it')).includes('<span class="hb-sep" aria-hidden="true">.</span>'));
   assert.ok(counter((n) => n.toLocaleString('en')).includes('<span class="hb-sep" aria-hidden="true">,</span>'));
+});
+
+test('every card says where it is from: trackhop.org once, by the wordmark (the label prints it on its record)', () => {
+  assert.equal(SITE, 'trackhop.org');
+  for (const m of [listening, library, { ...listening, topSongs: [] }]) {
+    for (const c of cards(m)) {
+      const times = c.html.split(SITE).length - 1;
+      if (c.kind === 'label') { assert.equal(times, 0, 'the label draws it on its canvas'); continue; }
+      assert.equal(times, 1, c.kind);
+      // By the small wordmark in the foot; on the cover (whose foot is "tap"), under the big one.
+      if (c.kind === 'rewind') assert.match(c.html, /class="hb-wm hb-wmbig"[\s\S]*?<\/h2><p class="hb-site-big"><span class="hb-site">trackhop\.org</);
+      else assert.match(c.html, /<div class="hb-ft"><span class="hb-brand"><span class="hb-wm [^"]*"[\s\S]*?<\/span><span class="hb-site">trackhop\.org<\/span><\/span><span class="hb-pg">\d+ \/ \d+<\/span><\/div>/);
+    }
+  }
+});
+
+test('the lists count down: the No. 5 first, the No. 1 last after a longer pause', () => {
+  assert.deepEqual(countdown(5), [3250, 2250, 1600, 950, 300]);
+  assert.deepEqual(countdown(1), [300]);
+  const five = { ...listening, topSongs: ['V', 'W', 'X', 'Y', 'Z'].map((t, i) => ({ title: 'Song ' + t, artist: 'Band ' + t, plays: 60 - i * 9 })) };
+  for (const [m, kind] of [[five, 'songs'], [{ ...listening, topSongs: [] }, 'artists'], [library, 'present']]) {
+    const html = cards(m).find((c) => c.kind === kind).html;
+    const d = [...html.matchAll(/<li class="hb-rv" style="--i:(\d+);--d:(\d+)ms">/g)].map((x) => [+x[1], +x[2]]);
+    assert.equal(d.length, 5, kind);
+    assert.deepEqual(d.map(([i]) => i), [0, 1, 2, 3, 4]);
+    // From the last row up, each later than the one below it; the No. 1 last, after the longest wait.
+    for (let k = 0; k < 4; k++) assert.ok(d[k][1] > d[k + 1][1], kind + ' ' + k);
+    assert.ok(d[0][1] - d[1][1] > d[1][1] - d[2][1]);
+  }
 });
 
 test("the label's lines", () => {

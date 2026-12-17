@@ -320,8 +320,19 @@ function source(m) {
 function eyebrow(m, text, withSource = true) {
   return '<p class="hb-eb">' + (withSource ? source(m) : '') + '<span>' + esc(text) + '</span></p>';
 }
+/** Where Hopback lives, by its wordmark on every card: a card shared on its own still says whose it is. */
+export const SITE = 'trackhop.org';
+const site = () => '<span class="hb-site">' + SITE + '</span>';
+/** A card's foot: the small wordmark and the site (or [left], the site then shown by the big wordmark), "i / n" on the right. */
 function foot(i, n, left = 'wm') {
-  return '<div class="hb-ft">' + (left === 'wm' ? wordmark('d') : left) + '<span>' + i + ' / ' + n + '</span></div>';
+  return '<div class="hb-ft">' + (left === 'wm' ? '<span class="hb-brand">' + wordmark('d') + site() + '</span>' : left) + '<span class="hb-pg">' + i + ' / ' + n + '</span></div>';
+}
+/**
+ * The lists' countdown: the rows come from the last up to the No. 1, 650 ms apart, the No. 1 after a longer pause
+ * (the app's ListRow.reveal). Milliseconds from the card's start, by row (0: the No. 1).
+ */
+export function countdown(rows) {
+  return Array.from({ length: rows }, (_, k) => 300 + (rows - 1 - k) * 650 + (k === 0 && rows > 1 ? 350 : 0));
 }
 function countText(S, num, a) {
   return a.count > 0 && a.unit ? num(a.count) + ' ' + say(S.units[a.unit], { n: a.count }) : '';
@@ -549,7 +560,7 @@ export function cards(model, S = EN, num = (n) => n.toLocaleString('en'), colour
         body = eyebrow(m, m.from || '') +
           '<div class="hb-stage"><div class="hb-sleeve">' + tiles.join('') + '</div>' +
           disc('<svg class="hb-lblsvg" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="hb-i-top" d="M50 50 m-38 0 a38 38 0 1 1 76 0"/></defs><text class="hb-svgd" font-weight="600" font-size="10.5" letter-spacing="1.6" fill="#f6e3e7" text-anchor="middle"><textPath href="#hb-i-top" startOffset="50%">HOPBACK' + (year ? ' · ' + esc(year) : '') + '</textPath></text><text x="50" y="76" class="hb-svgd" font-weight="600" font-size="9" letter-spacing="1" fill="#f6e3e7" text-anchor="middle">' + esc(S.label_side) + ' A</text></svg>', 'hb-spinning hb-crimson', '31%') + '</div>' +
-          '<h2 class="hb-big-wm">' + wordmark('d', 'hb-wmbig') + '<span class="hb-sr">hopback</span></h2>' +
+          '<h2 class="hb-big-wm">' + wordmark('d', 'hb-wmbig') + '<span class="hb-sr">hopback</span></h2>' + '<p class="hb-site-big">' + site() + '</p>' +
           '<p class="hb-rw">' + esc(S.subtitle) + (year ? ' · <span>' + esc(year) + '</span>' : '') + '</p>' +
           '<p class="hb-lead">' + rich(S.lead, { what: m.what || '', n: n - 1 }, num) + '</p>' +
           foot(i, n, '<span class="hb-tapnext">' + esc(S.tap) + ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>');
@@ -602,11 +613,12 @@ export function cards(model, S = EN, num = (n) => n.toLocaleString('en'), colour
         const rows = isSongs ? songs.slice(0, 5).map((s) => ({ name: s.title, sub: s.artist, count: s.plays, unit: 'plays', cover: s.cover }))
           : a.slice(0, 5).map((x) => ({ name: x.name, count: x.count, unit: x.unit, cover: x.cover }));
         const max = Math.max(1, ...rows.map((r) => r.count || 0));
+        const reveal = countdown(rows.length);
         style = paint(rows[0].sub ? rows[0].name : rows[0].name, colours);
         title = S[kind + '_t'];
         body = eyebrow(m, m.periodLine || m.source?.name || '') +
           '<h2 class="hb-t">' + esc(S[kind + '_t']) + '</h2><p class="hb-sub">' + esc(S[kind + '_sub']) + '</p>' +
-          '<ol class="hb-rows">' + rows.map((r, k) => '<li class="hb-rv" style="--i:' + k + '"><span class="hb-ix">' + (k + 1) + '</span>' +
+          '<ol class="hb-rows">' + rows.map((r, k) => '<li class="hb-rv" style="--i:' + k + ';--d:' + reveal[k] + 'ms"><span class="hb-ix">' + (k + 1) + '</span>' +
             (isSongs ? '<span class="hb-sl">' + cover(r.cover, r.name, 'hb-sq') + disc('', 'hb-peek') + '</span>' : cover(r.cover, r.name, 'hb-av')) +
             '<span class="hb-tx"><b>' + esc(r.name) + '</b>' + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') +
             (r.count > 0 ? '<span class="hb-bar"><i style="width:' + Math.max(4, Math.round(r.count * 100 / max)) + '%"></i></span>' : '') + '</span>' +

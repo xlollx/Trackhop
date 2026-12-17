@@ -169,13 +169,40 @@ internal fun CardSub(text: String, color: Color) {
     Text(text, style = body(14.5.sp, 21.sp), color = color)
 }
 
-/** The foot of a card: the small wordmark (or [start]) on the left, "n / N" on the right. */
+/** Where Hopback lives, by its wordmark on every card: a card shared on its own still says whose it is (the site's SITE). */
+internal const val HOPBACK_SITE = "trackhop.org"
+
+/** [HOPBACK_SITE] in small type, on one line. */
 @Composable
-internal fun ColumnScope.CardFoot(s: StoryScope, card: Card, ink: Color, muted: Color, start: (@Composable () -> Unit)? = null) {
+internal fun SiteText(color: Color, size: TextUnit = 12.sp, modifier: Modifier = Modifier) {
+    Text(HOPBACK_SITE, style = disp(size, FontWeight.Medium, spacing = 0.01.em), color = color, maxLines = 1, softWrap = false, modifier = modifier)
+}
+
+/**
+ * The foot of a card: the small wordmark and [HOPBACK_SITE] on the left, "n / N" on the right. With [start] in the
+ * wordmark's place the site goes by the counter, unless [site] is false (the card shows it by its big wordmark).
+ * The site and the counter keep their width; [start] has what is left.
+ */
+@Composable
+internal fun ColumnScope.CardFoot(s: StoryScope, card: Card, ink: Color, muted: Color, site: Boolean = true, start: (@Composable () -> Unit)? = null) {
     Spacer(Modifier.weight(1f))
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        if (start != null) start() else HopWordmark(13.dp, ink.copy(alpha = 0.9f))
-        Text("${s.number(card)} / ${s.count}", style = disp(12.sp, FontWeight.Medium), color = muted, modifier = Modifier.clearAndSetSemantics { })
+    FootRow(s, card, ink, muted, site = site, start = start)
+}
+
+/** [CardFoot]'s row, for a card that places it itself. */
+@Composable
+internal fun FootRow(s: StoryScope, card: Card, ink: Color, muted: Color, modifier: Modifier = Modifier, site: Boolean = true, start: (@Composable () -> Unit)? = null) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) {
+            if (start != null) start() else Row(verticalAlignment = Alignment.CenterVertically) {
+                HopWordmark(13.dp, ink.copy(alpha = 0.9f))
+                Spacer(Modifier.width(8.dp))
+                SiteText(muted)
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        if (start != null && site) { SiteText(muted); Spacer(Modifier.width(10.dp)) }
+        Text("${s.number(card)} / ${s.count}", style = disp(12.sp, FontWeight.Medium), color = muted, maxLines = 1, softWrap = false, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 
@@ -200,10 +227,19 @@ internal fun ShareBar(fraction: Float, color: Color, track: Color) {
 }
 
 /** A row coming in with [index] (90 ms apart, from 250 ms): faded and raised by 10 until its time. */
-internal fun Modifier.staggered(clock: CardClock, index: Int, start: Long = 250): Modifier = graphicsLayer {
-    val p = EaseOutQuick.transform(clock.progress(start + index * 90L, 550))
-    alpha = p; translationY = (1 - p) * 10 * density
+internal fun Modifier.staggered(clock: CardClock, index: Int, start: Long = 250): Modifier = shownAt(clock, start + index * 90L, 550)
+
+/** Faded and raised by [rise] until [at] ms, then in over [duration]. */
+internal fun Modifier.shownAt(clock: CardClock, at: Long, duration: Long, rise: Float = 10f): Modifier = graphicsLayer {
+    val p = EaseOutQuick.transform(clock.progress(at, duration))
+    alpha = p; translationY = (1 - p) * rise * density
 }
+
+/**
+ * The lists' countdown (the site's countdown()): when each of [rows] rows comes in, ms from the card's start (0: the
+ * No. 1). The last first, 650 ms apart, the No. 1 after a longer pause; without motion the clock is at its end, all shown.
+ */
+internal fun listReveal(rows: Int): List<Long> = List(rows) { k -> 300L + (rows - 1 - k) * 650L + if (k == 0 && rows > 1) 350L else 0L }
 
 // ---------------------------------------------------------------------------------------- 01 Rewind
 
@@ -229,7 +265,10 @@ internal fun RewindCard(s: StoryScope, clock: CardClock) {
             }
             Sleeve(s, Modifier.offset(x = 4.dp, y = 18.dp).size(196.dp).graphicsLayer { rotationZ = -5f })
         }
-        HopWordmark(78.dp, a.ink, Modifier.padding(top = 4.dp), clock = clock)
+        Column(Modifier.padding(top = 4.dp), horizontalAlignment = Alignment.End) {
+            HopWordmark(78.dp, a.ink, clock = clock)
+            SiteText(a.muted, 13.sp, Modifier.padding(top = 6.dp))
+        }
         val year = w.year.toString()
         Text(
             accented(stringResource(R.string.hopback_subtitle) + " · " + year, year, a.accent),
@@ -241,7 +280,7 @@ internal fun RewindCard(s: StoryScope, clock: CardClock) {
             w.services.size == 1 -> stringResource(R.string.hopback_card_rewind_lead_library, source)
             else -> stringResource(R.string.hopback_card_rewind_lead_playlists)
         }, a.muted)
-        CardFoot(s, Card.REWIND, a.ink, a.muted) {
+        CardFoot(s, Card.REWIND, a.ink, a.muted, site = false) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.hopback_card_rewind_next), style = disp(13.sp), color = a.ink)
                 Spacer(Modifier.width(8.dp))
@@ -348,12 +387,13 @@ internal fun NeedleCard(s: StoryScope, clock: CardClock, onSkip: () -> Unit) {
             accented(reveal, if (dropped) answer.name else "", Vinyl.gold), style = body(14.sp, 19.6.sp, FontWeight.Medium), color = t.muted,
             modifier = Modifier.padding(top = 16.dp).heightIn(min = 40.dp).semantics { liveRegionPolite() },
         )
-        CardFoot(s, Card.NEEDLE, t.ink, t.muted) {
-            if (s.guess.value == null) Text(
+        // Skip until the guess, the site by the counter; then the wordmark and the site.
+        if (s.guess.value == null) CardFoot(s, Card.NEEDLE, t.ink, t.muted) {
+            Text(
                 stringResource(R.string.hopback_card_needle_skip), style = disp(12.sp, FontWeight.Medium), color = t.ink,
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onSkip() }.padding(vertical = 8.dp, horizontal = 2.dp),
-            ) else HopWordmark(13.dp, t.ink.copy(alpha = 0.9f))
-        }
+            )
+        } else CardFoot(s, Card.NEEDLE, t.ink, t.muted)
     }
 }
 
@@ -487,10 +527,11 @@ internal fun TopSongsCard(s: StoryScope, clock: CardClock) {
         Eyebrow(listOfNotNull(s.service?.name, Listening.Period.of(w.period)?.let { periodLabel(ctx, it).lowercase(s.locale) }).joinToString(" · "), t.muted, s.service)
         CardTitle(stringResource(R.string.hopback_card_top_songs_title), t.ink)
         CardSub(stringResource(R.string.hopback_card_top_songs_sub), t.muted)
+        val reveal = listReveal(songs.size)
         Column(Modifier.padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             songs.forEachIndexed { i, song ->
                 ListRow(
-                    i, clock, t,
+                    i, reveal[i], clock, t,
                     art = {
                         // A sleeve with its record peeking out.
                         Box(Modifier.width(62.dp).height(52.dp)) {
@@ -523,11 +564,12 @@ internal fun TopArtistsCard(s: StoryScope, clock: CardClock) {
         Eyebrow(wrappedSourceLine(ctx, w), t.muted, s.service)
         CardTitle(stringResource(if (bySongs) R.string.hopback_card_top_artists_present else R.string.hopback_card_top_artists_played), t.ink)
         CardSub(stringResource(if (bySongs) R.string.hopback_card_top_artists_present_sub else R.string.hopback_card_top_artists_played_sub), t.muted)
+        val reveal = listReveal(artists.size)
         Column(Modifier.padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             artists.forEachIndexed { i, a ->
                 val n = value(a)
                 ListRow(
-                    i, clock, t,
+                    i, reveal[i], clock, t,
                     art = {
                         val img = s.image(a.cover)
                         if (img != null) Box(Modifier.size(52.dp).clip(CircleShape).border(2.dp, Color.White.copy(alpha = 0.12f), CircleShape)) {
@@ -548,10 +590,11 @@ internal fun TopArtistsCard(s: StoryScope, clock: CardClock) {
 
 @Composable
 private fun ListRow(
-    i: Int, clock: CardClock, t: CardTones, art: @Composable () -> Unit, title: String, sub: String?,
+    i: Int, at: Long, clock: CardClock, t: CardTones, art: @Composable () -> Unit, title: String, sub: String?,
     fraction: Float?, bar: Color, count: Pair<String, String>?,
 ) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).staggered(clock, i).semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.CenterVertically) {
+    // In at [at] (the countdown: the No. 1 last), its bar filling once it is there.
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).shownAt(clock, at, 600).semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.CenterVertically) {
         Text("${i + 1}", style = disp(15.sp), color = t.muted, textAlign = TextAlign.Center, modifier = Modifier.width(18.dp))
         Spacer(Modifier.width(12.dp))
         art()
@@ -559,7 +602,7 @@ private fun ListRow(
         Column(Modifier.weight(1f)) {
             Text(title, style = disp(16.sp, lineHeight = 20.sp), color = t.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (!sub.isNullOrBlank()) Text(sub, style = body(13.sp, 17.5.sp), color = t.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (fraction != null) ShareBar(fraction * EaseOutQuick.transform(clock.progress(400L + i * 90, 700)), bar, t.ink.copy(alpha = 0.14f))
+            if (fraction != null) ShareBar(fraction * EaseOutQuick.transform(clock.progress(at + 150, 700)), bar, t.ink.copy(alpha = 0.14f))
         }
         if (count != null) {
             Spacer(Modifier.width(10.dp))
@@ -865,10 +908,7 @@ internal fun SpeedCard(s: StoryScope, clock: CardClock) {
                 Text(stringResource(R.string.discover_wrapped_no_age), style = body(13.sp, 18.sp), color = t.muted, modifier = Modifier.padding(top = 6.dp))
             }
             Spacer(Modifier.weight(1f))
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                HopWordmark(13.dp, t.ink.copy(alpha = 0.9f))
-                Text("${s.number(Card.SPEED)} / ${s.count}", style = disp(12.sp, FontWeight.Medium), color = t.muted, modifier = Modifier.clearAndSetSemantics { })
-            }
+            FootRow(s, Card.SPEED, t.ink, t.muted)
         }
     }
 }
@@ -952,14 +992,8 @@ internal fun SidesCard(s: StoryScope, clock: CardClock) {
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Filled.Autorenew, null, tint = Vinyl.ink, modifier = Modifier.size(22.dp)) }
         }
-        Row(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            val foot = if (side == HopbackDeck.SideB.NONE) a else b
-            HopWordmark(13.dp, foot.ink.copy(alpha = 0.9f))
-            Text("${s.number(Card.SIDES)} / ${s.count}", style = disp(12.sp, FontWeight.Medium), color = foot.muted, modifier = Modifier.clearAndSetSemantics { })
-        }
+        val foot = if (side == HopbackDeck.SideB.NONE) a else b
+        FootRow(s, Card.SIDES, foot.ink, foot.muted, Modifier.align(Alignment.BottomCenter).padding(start = 24.dp, end = 24.dp, bottom = 24.dp))
     }
 }
 

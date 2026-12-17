@@ -80,7 +80,11 @@
 .hb .hb-t { font: 700 30px/1.08 var(--hb-disp); letter-spacing: -.015em; margin: 10px 0 6px !important; }
 .hb .hb-sub { font: 400 14.5px/1.45 var(--hb-body); color: var(--hb-muted); }
 .hb .hb-ft { margin-top: auto; display: flex; align-items: center; justify-content: space-between; font: 500 12px var(--hb-disp); color: var(--hb-muted); gap: 12px; }
-.hb .hb-ft .hb-wm { height: 13px; color: var(--hb-ink); opacity: .9; }
+.hb .hb-ft .hb-wm { height: 13px; color: var(--hb-ink); opacity: .9; flex: none; }
+/* The site by the wordmark (trackhop.org): a card shared on its own still says whose it is. */
+.hb .hb-brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.hb .hb-site { font: 500 12px/1 var(--hb-disp); color: var(--hb-muted); letter-spacing: .01em; white-space: nowrap; flex: none; }
+.hb .hb-pg { white-space: nowrap; flex: none; }
 .hb .hb-wm { display: inline-block; }
 .hb .hb-wm svg { height: 100%; width: auto; display: block; overflow: visible; }
 .hb .hb-wm-h, .hb .hb-wm-o, .hb .hb-wm-p { transform-box: fill-box; }
@@ -126,6 +130,8 @@
 .hb .hb-c-rewind .hb-disc { left: 112px; top: 22px; width: 188px; height: 188px; z-index: 1; }
 .hb .hb-big-wm { margin: 4px 0 0 !important; line-height: 0; }
 .hb .hb-wmbig { height: 78px; color: var(--hb-ink); }
+.hb .hb-site-big { width: calc(78px * 804.46 / 213.74); max-width: 100%; margin: 6px 0 0 !important; text-align: right; line-height: 1; }
+.hb .hb-site-big .hb-site { font-size: 13px; letter-spacing: .02em; }
 .hb .hb-rw { font: 500 21px/1.2 var(--hb-disp); margin: 14px 0 10px !important; }
 .hb .hb-rw span { color: var(--ac); }
 .hb .hb-lead { font: 400 15px/1.5 var(--hb-body); color: var(--hb-muted); max-width: 300px; }
@@ -288,9 +294,11 @@
 .hb .hb-static ol { padding-left: 1.4em; }
 
 /* ------------------------------------------------------------ motion: only on a story that wants it */
-.hb @media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .hb.hb-go .hb-cur .hb-rv { animation: hb-rv .55s cubic-bezier(.2,0,0,1) backwards; animation-delay: calc(var(--i,0) * 90ms + 250ms); }
   @keyframes hb-rv { from { opacity: 0; transform: translateY(10px); } }
+  /* The lists count down: the No. 5 first, the No. 1 last (countdown() in hopback-cards.js). */
+  .hb.hb-go .hb-cur .hb-rows .hb-rv { animation: hb-rv .6s cubic-bezier(.2,0,0,1) backwards; animation-delay: var(--d, 0ms); }
   .hb.hb-go .hb-hopx.hb-hop { animation: hb-hx .7s cubic-bezier(.3,0,.3,1) backwards; }
   .hb.hb-go .hb-hopx.hb-hop .hb-hopy { animation: hb-hy .7s cubic-bezier(.3,0,.3,1) backwards; }
   @keyframes hb-hx { from { transform: translateX(var(--from, 0px)); } }
