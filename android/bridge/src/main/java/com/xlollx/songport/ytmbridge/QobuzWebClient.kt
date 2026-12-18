@@ -294,11 +294,14 @@ class QobuzWebClient(private val host: WebHost) {
             j == null -> "not read (${lost.exceptionOrNull()?.message?.take(60)})"
             else -> "on album ${own ?: "?"}, artist ${artistId ?: "?"}"
         } + "; search: ${said(searched)}; artist's albums: ${said(byArtist)}"
-        return Editions(rows, said)
+        return Editions(rows, said, own)
     }
 
-    /** [editions]' answer: the album rows, the refused track's own album last, and what each step gave (for the log). */
-    class Editions(val albums: List<TrackDto>, val said: String)
+    /**
+     * [editions]' answer: the album rows, the refused track's own album last, what each step gave
+     * (for the log), and that own album's id ([own], null when not read), read last by the app too.
+     */
+    class Editions(val albums: List<TrackDto>, val said: String, val own: String? = null)
 
     /** Checks the session: reads the playlists; the account name, when the answer gives one. */
     fun probe(): String = accountIn(get("playlist/getUserPlaylists", mapOf("offset" to "0", "limit" to "50"))) ?: host.account() ?: "Qobuz"

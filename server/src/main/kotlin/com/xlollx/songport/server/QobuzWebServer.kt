@@ -129,7 +129,7 @@ class QobuzWebServerProvider(override val slot: String = "") : CookieConnector {
     override suspend fun otherEditions(ctx: Env, source: Track, lostId: String): OtherEditions.Found {
         val q = OtherEditions.query(source) ?: return OtherEditions.Found(emptyList(), "no album on the song")
         val e = io(ctx) { c -> c.editions(q, lostId) }
-        return OtherEditions.songs(source, e.albums.map { toTrack(it).copy(kind = Track.KIND_ALBUM) }, e.said) { id -> albumTracks(ctx, id) }
+        return OtherEditions.songs(source, e.albums.map { toTrack(it).copy(kind = Track.KIND_ALBUM) }, e.said, e.own) { id -> albumTracks(ctx, id) }
     }
 
     override fun albumLink(text: String): String? = TrackLinks.qobuzAlbum(text)

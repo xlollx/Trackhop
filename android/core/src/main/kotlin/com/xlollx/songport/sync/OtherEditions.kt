@@ -29,16 +29,17 @@ object OtherEditions {
     /**
      * Of [albums], [source]'s album under another edition: the same name ([Matcher.sameAlbum]) by
      * the same artist where both say one, never one marked unplayable; the exact name and the
-     * playable first, at most [MAX_ALBUMS].
+     * playable first, at most [MAX_ALBUMS]. [own], the album of the id refused, comes after all the
+     * others (the one least likely to play), but is still read when there is room.
      */
-    fun pick(source: Track, albums: List<Track>): List<Track> {
+    fun pick(source: Track, albums: List<Track>, own: String? = null): List<Track> {
         if (source.album.isBlank()) return emptyList()
         val wanted = Matcher.normalizeAlbum(source.album)
         return albums.asSequence()
             .filter { it.id.isNotBlank() && it.available != false && Matcher.sameAlbum(source.album, it.title) }
             .filter { source.artists.isEmpty() || it.artists.isEmpty() || Matcher.artistScore(source.artists, it.artists) >= 0.7 }
             .distinctBy { it.id }
-            .sortedWith(compareBy({ Matcher.normalizeAlbum(it.title) != wanted }, { it.available != true }))
+            .sortedWith(compareBy({ own != null && it.id == own }, { Matcher.normalizeAlbum(it.title) != wanted }, { it.available != true }))
             .take(MAX_ALBUMS).toList()
     }
 
@@ -54,10 +55,10 @@ object OtherEditions {
     /**
      * The playable songs of [source]'s other editions among [albums], each album read by [read]. An
      * album that fails to read is passed over; all of them failing, the first failure is thrown.
-     * [said]: what the service's steps gave, carried into [Found.said].
+     * [said]: what the service's steps gave, carried into [Found.said]. [own]: as in [pick].
      */
-    suspend fun songs(source: Track, albums: List<Track>, said: String = "", read: suspend (String) -> List<Track>): Found {
-        val picked = pick(source, albums)
+    suspend fun songs(source: Track, albums: List<Track>, said: String = "", own: String? = null, read: suspend (String) -> List<Track>): Found {
+        val picked = pick(source, albums, own)
         var failure: Exception? = null
         var read1 = false
         var listed = 0

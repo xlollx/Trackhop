@@ -181,6 +181,29 @@ class OtherEditionsTest {
         assertTrue(env.logs.toString(), env.logs.any { "Architects – be very afraid not found on another edition" in it })
     }
 
+    @Test fun aLiveTakePickedByHandIsNeverReplacedByTheStudioOne() {
+        // Only the studio take of "deep fake" is on the edition played; the live one picked is gone.
+        regional(searchable = false)
+        val r = run()
+        val live = song(0).copy(id = "x-live", title = "deep fake (Live)")
+        val e = runCatching { runBlocking { SyncEngine(env).resolveManually(job(), r.id, song(0), live) } }.exceptionOrNull()
+        assertTrue(e is ProviderException)
+        assertTrue(dst.lists["t"]!!.isEmpty())
+        assertTrue(env.logs.toString(), env.logs.any { "deep fake (Live) not found on another edition" in it && "no song of that title" in it })
+    }
+
+    @Test fun aSongIgnoredSinceTheReviewWasOpenedIsNotAddedFromAnAlbum() {
+        regional(searchable = false)
+        val r = run()
+        // Ignored on the job (from another screen), the report still listing it.
+        val j = job()
+        env.store.upsertJob(j.copy(ignoredSourceIds = listOf("s1")))
+        assertTrue(env.store.report(r.id)!!.unmatchedTracks.any { it.id == "s1" })
+        val added = runBlocking { SyncEngine(env).resolveFromAlbum(j, r.id, dst.catalogue.toList()) }
+        assertEquals(setOf("s0", "s2"), added.map { it.first.id }.toSet())
+        assertEquals(setOf("pl-s0", "pl-s2"), dst.lists["t"]!!.map { it.id }.toSet())
+    }
+
     @Test fun qobuzsRefusalOfATrackItDoesNotOfferIsKnown() {
         assertTrue(OtherEditions.notOffered("Qobuz (web): Qobuz: You must pass at least one parameter when using an IN() condition."))
         assertTrue(!OtherEditions.notOffered("Qobuz (web): HTTP 500"))
@@ -223,6 +246,11 @@ class OtherEditionsTest {
             Track(id = "a5", title = "For Those That Wish to Exist", artists = listOf("Architects"), kind = Track.KIND_ALBUM),
         )
         assertEquals(listOf("a3", "a2"), OtherEditions.pick(source, albums).map { it.id })
+        // The refused id's own album is read last, after every other edition, within the limit.
+        val others = (6..8).map { Track(id = "a$it", title = ALBUM, artists = listOf("Architects"), kind = Track.KIND_ALBUM) }
+        val own = Track(id = "own", title = ALBUM, artists = listOf("Architects"), kind = Track.KIND_ALBUM, available = true)
+        assertEquals(listOf("a6", "a7", "a8"), OtherEditions.pick(source, listOf(own) + others, own = "own").map { it.id })
+        assertEquals(listOf("a6", "own"), OtherEditions.pick(source, listOf(own, others[0]), own = "own").map { it.id })
         assertEquals(emptyList<Track>(), OtherEditions.pick(source.copy(album = ""), albums))
         assertEquals("architects $ALBUM", OtherEditions.query(source))
     }

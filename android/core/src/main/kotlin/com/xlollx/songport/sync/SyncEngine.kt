@@ -2939,7 +2939,7 @@ class SyncEngine(
      * Scored as a search's results, at the run's own threshold; [exclude]d ids never. Its failure is
      * logged and the song stays not found, as before.
      */
-    private suspend fun otherEdition(job: SyncJob, dst: MusicProvider, source: Track, lostId: String, exclude: Set<String>): Matcher.Scored? {
+    private suspend fun otherEdition(job: SyncJob, dst: MusicProvider, source: Track, lostId: String, exclude: Set<String>, sameAs: String? = null): Matcher.Scored? {
         if (source.kind.isNotEmpty()) return null
         if (source.album.isBlank()) {
             if (dst.checksIdsAtWrite) env.log("engine", "${job.name}: $source not looked for on another edition on ${dst.displayName}: the song has no album")
@@ -2955,7 +2955,8 @@ class SyncEngine(
         }
         if (found.said.isEmpty() && found.songs.isEmpty()) return null
         val policy = job.policy.on(dst)
-        val best = Matcher.bestScored(source, found.songs.filter { it.id !in exclude && it.available != false }, 0.0, policy)
+        // [sameAs]: only that very recording (a live take stays live), ranked among its kind only.
+        val best = Matcher.bestScored(source, found.songs.filter { it.id !in exclude && it.available != false && (sameAs == null || keyOf(it) == sameAs) }, 0.0, policy)
         if (best == null || best.score < policy.acceptThreshold) {
             // One line for each song not taken: which step left it out, or how close the nearest came.
             val title = Matcher.normalizeTitle(source.title)
@@ -2980,8 +2981,11 @@ class SyncEngine(
         val named = choice.chosen?.takeIf { it.title.isNotBlank() } ?: return null
         val wanted = named.track("").copy(album = s.album, kind = s.kind)
         val key = Wanted.titleKey(wanted)
-        return otherEdition(job, dst, wanted, lostId, gone)?.track?.takeIf { Wanted.titleKey(Track(it.id, it.title, listOf(it.artistLine))) == key }
+        return otherEdition(job, dst, wanted, lostId, gone, sameAs = key)?.track?.takeIf { keyOf(it) == key }
     }
+
+    /** A song's title and artist as [Wanted.titleKey] reads them, its artists on one line. */
+    private fun keyOf(t: Track): String = Wanted.titleKey(Track(t.id, t.title, listOf(t.artistLine)))
 
     /**
      * [SyncJob.copyRatings]: the source's stars on the target tracks they match ([SyncPlan.rated]). A
@@ -3346,7 +3350,12 @@ class SyncEngine(
      * there, also adds every song still to fix that the album holds ([resolveFromAlbum];
      * [TargetSearch.added] names them).
      */
-    suspend fun searchOnTarget(job: SyncJob, query: String, source: Track? = null, reportId: String? = null): TargetSearch {
+    suspend fun searchOnTarget(job: SyncJob, query: String, source: Track? = null, reportId: String? = null): TargetSearch = withContext(kotlinx.coroutines.Dispatchers.IO) {
+        searchOnTargetHere(job, query, source, reportId)
+    }
+
+    // Off the main thread: the screens call it from theirs, and the log it may write is a file.
+    private suspend fun searchOnTargetHere(job: SyncJob, query: String, source: Track?, reportId: String?): TargetSearch {
         val (_, dst) = providers(job)
         val found = searchOn(dst, job.target.playlistId, job.policy, query, source)
         if (reportId != null && found.fromAlbumLink) {
@@ -3479,7 +3488,11 @@ class SyncEngine(
      * L'utente ha scelto a mano il brano giusto: lo aggiunge alla destinazione, lo mette in cache
      * (cosi' le sync future lo riconoscono) e lo toglie dai non trovati del report.
      */
-    suspend fun resolveManually(job: SyncJob, reportId: String, sourceTrack: Track, picked: Track) {
+    suspend fun resolveManually(job: SyncJob, reportId: String, sourceTrack: Track, picked: Track) = withContext(kotlinx.coroutines.Dispatchers.IO) {
+        resolveManuallyHere(job, reportId, sourceTrack, picked)
+    }
+
+    private suspend fun resolveManuallyHere(job: SyncJob, reportId: String, sourceTrack: Track, picked: Track) {
         val (src, dst) = providers(job)
         val targetId = job.target.playlistId ?: if (job.starsOnly) null else throw ProviderException("No target playlist")
         var chosen = picked
@@ -3520,8 +3533,9 @@ class SyncEngine(
             return null
         }
         val like = chosen.copy(album = chosen.album.ifBlank { source.album }, artists = chosen.artists.ifEmpty { source.artists })
-        // As a run does after a refusal, with the same line in the log when nothing is taken.
-        return otherEdition(job, dst, like, chosen.id, setOf(chosen.id))?.track
+        // As a run does after a refusal, with the same line in the log when nothing is taken; only
+        // the recording picked (its title and artist), never another take of it.
+        return otherEdition(job, dst, like, chosen.id, setOf(chosen.id), sameAs = keyOf(like))?.track
     }
 
     /**
@@ -3542,11 +3556,16 @@ class SyncEngine(
         }.sortedByDescending { it.third }
         val usedSources = HashSet<String>()
         val usedSongs = HashSet<String>()
-        val pairs = scored.filter { (s, t, _) -> s.id !in usedSources && t.id !in usedSongs && usedSources.add(s.id) && usedSongs.add(t.id) }.map { it.first to it.second }
+        var pairs = scored.filter { (s, t, _) -> s.id !in usedSources && t.id !in usedSongs && usedSources.add(s.id) && usedSongs.add(t.id) }.map { it.first to it.second }
         if (pairs.isEmpty()) return emptyList()
         // Written on the service, then remembered here, as one step: leaving the screen meanwhile does
         // not leave songs added there and still listed to fix here.
         withContext(kotlinx.coroutines.NonCancellable) {
+            // A song ignored, or fixed another way, since the album was read stays as decided.
+            val open = store.report(reportId)?.unmatchedTracks?.map { it.id }?.toHashSet() ?: emptySet()
+            val ignored = (store.job(job.id) ?: job).ignoredSourceIds.toHashSet()
+            pairs = pairs.filter { it.first.id in open && it.first.id !in ignored }
+            if (pairs.isEmpty()) return@withContext
             dst.addTracks(env, targetId, pairs.map { it.second })
             val side = side(dst.id, job)
             store.putMatches(pairs.associate { (s, t) -> FileStore.cacheKey(src.id, s.id, side) to t.id })
@@ -3554,6 +3573,7 @@ class SyncEngine(
             decided(src.id, side, pairs.associate { (s, t) -> s.id to ReviewDecision(DecisionKind.MATCH, t.id, now, Named.of(s), Named.of(t)) })
             dropUnmatched(reportId, pairs.map { it.first })
         }
+        if (pairs.isEmpty()) return emptyList()
         env.log("engine", "${job.name}: ${pairs.size} of the songs to fix found on the album pasted, added to ${dst.displayName}${few(pairs.map { it.first.toString() })}")
         return pairs
     }

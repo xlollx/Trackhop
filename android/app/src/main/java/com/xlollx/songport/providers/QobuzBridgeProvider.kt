@@ -178,9 +178,10 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
     override suspend fun otherEditions(ctx: Env, source: Track, lostId: String): OtherEditions.Found {
         val q = OtherEditions.query(source) ?: return OtherEditions.Found(emptyList(), "no album on the song")
         var said = ""
-        val albums = known(ctx, EDITIONS, q, mapOf("track" to lostId), { a -> said = a.string("said").orEmpty() }) { j -> j.arr.mapNotNull { toAlbum(it) } }
+        var own: String? = null
+        val albums = known(ctx, EDITIONS, q, mapOf("track" to lostId), { a -> said = a.string("said").orEmpty(); own = a.string("own") }) { j -> j.arr.mapNotNull { toAlbum(it) } }
             ?: return OtherEditions.Found(emptyList(), "the connectors cannot list editions (an older Bridge)")
-        return OtherEditions.songs(source, albums, said) { id -> albumTracks(ctx, id) }
+        return OtherEditions.songs(source, albums, said, own) { id -> albumTracks(ctx, id) }
     }
 
     override fun albumLink(text: String): String? = TrackLinks.qobuzAlbum(text)
