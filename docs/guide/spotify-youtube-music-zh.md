@@ -3,6 +3,7 @@ title: 将 Spotify 歌单同步到 YouTube Music
 description: 将 Spotify 歌单复制到 YouTube Music 并自动保持同步，免费开源，在你的 Android 手机上运行。无需账号，无需服务器。
 lang: zh
 i18n: spotify-ytm
+faq: transfer
 ---
 
 # 将 Spotify 歌单同步到 YouTube Music

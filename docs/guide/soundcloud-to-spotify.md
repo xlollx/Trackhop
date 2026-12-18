@@ -1,6 +1,7 @@
 ---
 title: Move SoundCloud likes and sets to Spotify
 description: Copy your SoundCloud likes or a set to Spotify, from a public link or your account. Official releases are found, uploads that exist only on SoundCloud are listed for you. Free and open source.
+faq: transfer
 ---
 
 # Move SoundCloud likes and sets to Spotify

@@ -3,6 +3,7 @@ title: Перенос плейлистов Spotify в Apple Music
 description: Бесплатно переносите плейлисты и любимые треки Spotify в Apple Music и синхронизируйте их с помощью Android-приложения с открытым исходным кодом. Без аккаунта, ограничений и компьютера Mac.
 lang: ru
 i18n: spotify-apple
+faq: transfer
 ---
 
 # Перенос плейлистов Spotify в Apple Music

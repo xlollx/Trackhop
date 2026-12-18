@@ -3,6 +3,7 @@ title: Spotify प्लेलिस्ट को YouTube Music में सि
 description: "अपने Android फ़ोन पर Spotify प्लेलिस्ट को YouTube Music में कॉपी करें और उसे अपने आप सिंक रखें—मुफ़्त और ओपन सोर्स। कोई अकाउंट नहीं, कोई सर्वर नहीं।"
 lang: hi
 i18n: spotify-ytm
+faq: transfer
 ---
 
 # Spotify प्लेलिस्ट को YouTube Music में सिंक करें

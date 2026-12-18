@@ -3,6 +3,7 @@ title: Spotify çalma listelerini YouTube Music'e senkronize edin
 description: Bir Spotify çalma listesini YouTube Music'e kopyalayın ve Android telefonunuzda ücretsiz, açık kaynaklı bir uygulamayla otomatik olarak senkronize tutun. Hesap gerekmez, sunucu gerekmez.
 lang: tr
 i18n: spotify-ytm
+faq: transfer
 ---
 
 # Spotify çalma listelerini YouTube Music'e senkronize edin

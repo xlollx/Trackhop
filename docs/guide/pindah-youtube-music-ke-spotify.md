@@ -3,6 +3,7 @@ title: Pindahkan playlist YouTube Music ke Spotify
 description: Salin playlist dan lagu yang disukai dari YouTube Music ke Spotify secara gratis, serta jaga keduanya tetap sinkron. Bersumber terbuka, tersedia di Android, Windows, macOS, Linux, dan Docker, tanpa akun Trackhop.
 lang: id
 i18n: ytm-spotify
+faq: transfer
 ---
 
 # Pindahkan playlist YouTube Music ke Spotify

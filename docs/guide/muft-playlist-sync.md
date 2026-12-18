@@ -3,6 +3,7 @@ title: Spotify, YouTube Music, Apple Music और अन्य सेवाओ�
 description: Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, Navidrome, Jellyfin और Plex के बीच मुफ़्त में प्लेलिस्ट सिंक करें। कोई सब्सक्रिप्शन नहीं, ट्रैकों की कोई सीमा नहीं, कोई अकाउंट नहीं। Android, Windows, macOS, Linux और Docker पर उपलब्ध ओपन सोर्स ऐप।
 lang: hi
 i18n: transfer
+faq: transfer
 ---
 
 # मुफ़्त प्लेलिस्ट सिंक, बिना किसी छिपी शर्त के

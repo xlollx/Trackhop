@@ -1,0 +1,224 @@
+# The questions at the end of every transfer guide (front matter `faq: transfer`), in the page's language:
+# shown by _includes/guide-faq.html and given to search engines as FAQPage by _includes/guide-ld.html, from
+# the same text. Facts only (docs/_data/services.yml: Apple Music and Amazon Music are in the apps only).
+en:
+  h: "Questions"
+  faq:
+    - q: "Is Trackhop free?"
+      a: "Yes. It is free and open source (AGPL-3.0), with no subscription, no paid plan, no track limit and no ads in any build."
+    - q: "Does the playlist stay in sync after the first copy?"
+      a: "Yes, that is what a sync is for. Run it by hand or on a schedule; the songs you add on the source are added on the target at the next run, and removals can be mirrored too."
+    - q: "What happens to songs Trackhop can't find?"
+      a: "They are listed after the run, with the reason. Trackhop matches songs by ISRC where both services have it, then by title, artist and duration; for a song it can't find, it suggests matches and you pick one with a tap. Your choice is remembered."
+    - q: "Does Trackhop see my account or my playlists?"
+      a: "No. There is no Trackhop account and no Trackhop server in between. The app talks to the music services directly from your phone or computer, and your sign-ins stay there."
+    - q: "Can I do it without an Android phone?"
+      a: 'Yes, for most services: <a href="/guide/desktop">Trackhop Desktop</a> runs on Windows, macOS and Linux, and <a href="/guide/docker">Docker</a> runs your syncs on a home server, NAS or VPS. Apple Music and Amazon Music need the Android app.'
+it:
+  h: "Domande"
+  faq:
+    - q: "Trackhop è gratis?"
+      a: "Sì. È gratuito e open source (AGPL-3.0), senza abbonamento, senza piani a pagamento, senza limiti di brani e senza pubblicità in nessuna versione."
+    - q: "La playlist resta sincronizzata dopo la prima copia?"
+      a: "Sì, una sync serve proprio a questo. Avviala a mano o a orari fissi; i brani che aggiungi alla sorgente vengono aggiunti alla destinazione alla sync successiva, e se vuoi anche le rimozioni."
+    - q: "Cosa succede ai brani che Trackhop non trova?"
+      a: "Vengono elencati dopo la sync, con il motivo. Trackhop abbina i brani con l'ISRC quando entrambi i servizi lo hanno, poi con titolo, artista e durata; per un brano che non trova ti propone delle alternative e scegli con un tocco. La tua scelta viene ricordata."
+    - q: "Trackhop vede il mio account o le mie playlist?"
+      a: "No. Non c'è un account Trackhop né un server Trackhop in mezzo. L'app parla con i servizi musicali direttamente dal tuo telefono o computer, e gli accessi restano lì."
+    - q: "Posso farlo senza un telefono Android?"
+      a: 'Sì, per la maggior parte dei servizi: <a href="/guide/desktop">Trackhop Desktop</a> funziona su Windows, macOS e Linux, e <a href="/guide/docker">Docker</a> fa girare le sync su un server di casa, un NAS o un VPS. Apple Music e Amazon Music richiedono l''app Android.'
+es:
+  h: "Preguntas"
+  faq:
+    - q: "¿Trackhop es gratis?"
+      a: "Sí. Es gratuito y de código abierto (AGPL-3.0), sin suscripción, sin planes de pago, sin límite de canciones y sin anuncios en ninguna versión."
+    - q: "¿La playlist sigue sincronizada después de la primera copia?"
+      a: "Sí, para eso sirve una sincronización. Ejecútala a mano o con horario; las canciones que añadas en el origen se añaden al destino en la siguiente ejecución, y también puedes reflejar lo que quitas."
+    - q: "¿Qué pasa con las canciones que Trackhop no encuentra?"
+      a: "Aparecen en una lista después de la ejecución, con el motivo. Trackhop empareja las canciones por ISRC cuando ambos servicios lo tienen y después por título, artista y duración; para una canción que no encuentra te sugiere opciones y eliges una con un toque. Tu elección se recuerda."
+    - q: "¿Trackhop ve mi cuenta o mis playlists?"
+      a: "No. No hay cuenta de Trackhop ni servidor de Trackhop en medio. La app habla con los servicios de música directamente desde tu móvil o tu ordenador, y tus accesos se quedan ahí."
+    - q: "¿Puedo hacerlo sin un móvil Android?"
+      a: 'Sí, con la mayoría de los servicios: <a href="/guide/desktop">Trackhop Desktop</a> funciona en Windows, macOS y Linux, y <a href="/guide/docker">Docker</a> ejecuta tus sincronizaciones en un servidor doméstico, un NAS o un VPS. Apple Music y Amazon Music necesitan la app de Android.'
+pt:
+  h: "Perguntas"
+  faq:
+    - q: "O Trackhop é grátis?"
+      a: "Sim. É gratuito e de código aberto (AGPL-3.0), sem assinatura, sem plano pago, sem limite de músicas e sem anúncios em nenhuma versão."
+    - q: "A playlist continua sincronizada depois da primeira cópia?"
+      a: "Sim, é para isso que serve uma sincronização. Rode na mão ou com horário; as músicas que você adiciona na origem entram no destino na próxima execução, e as remoções também podem ser espelhadas."
+    - q: "O que acontece com as músicas que o Trackhop não encontra?"
+      a: "Elas aparecem numa lista depois da execução, com o motivo. O Trackhop combina as músicas pelo ISRC quando os dois serviços têm, depois por título, artista e duração; para uma música que ele não encontra, sugere opções e você escolhe com um toque. Sua escolha fica guardada."
+    - q: "O Trackhop vê minha conta ou minhas playlists?"
+      a: "Não. Não existe conta do Trackhop nem servidor do Trackhop no meio. O app fala com os serviços de música direto do seu celular ou computador, e seus logins ficam lá."
+    - q: "Dá para fazer sem um celular Android?"
+      a: 'Sim, na maioria dos serviços: o <a href="/guide/desktop">Trackhop Desktop</a> roda no Windows, macOS e Linux, e o <a href="/guide/docker">Docker</a> roda suas sincronizações num servidor caseiro, NAS ou VPS. Apple Music e Amazon Music precisam do app Android.'
+fr:
+  h: "Questions"
+  faq:
+    - q: "Trackhop est-il gratuit ?"
+      a: "Oui. Il est gratuit et open source (AGPL-3.0), sans abonnement, sans offre payante, sans limite de titres et sans publicité, dans toutes les versions."
+    - q: "La playlist reste-t-elle synchronisée après la première copie ?"
+      a: "Oui, c'est le rôle d'une synchronisation. Lance-la à la main ou selon un horaire ; les titres ajoutés à la source sont ajoutés à la destination au passage suivant, et les retraits peuvent être reportés aussi."
+    - q: "Que deviennent les titres que Trackhop ne trouve pas ?"
+      a: "Ils sont listés après le passage, avec la raison. Trackhop associe les titres par ISRC quand les deux services l'ont, puis par titre, artiste et durée ; pour un titre introuvable, il propose des correspondances et tu choisis d'un geste. Ton choix est retenu."
+    - q: "Trackhop voit-il mon compte ou mes playlists ?"
+      a: "Non. Il n'y a ni compte Trackhop ni serveur Trackhop entre les deux. L'appli parle aux services de musique directement depuis ton téléphone ou ton ordinateur, et tes connexions y restent."
+    - q: "Puis-je le faire sans téléphone Android ?"
+      a: 'Oui, pour la plupart des services : <a href="/guide/desktop">Trackhop Desktop</a> fonctionne sous Windows, macOS et Linux, et <a href="/guide/docker">Docker</a> fait tourner tes synchronisations sur un serveur maison, un NAS ou un VPS. Apple Music et Amazon Music demandent l''appli Android.'
+de:
+  h: "Fragen"
+  faq:
+    - q: "Ist Trackhop kostenlos?"
+      a: "Ja. Es ist kostenlos und Open Source (AGPL-3.0), ohne Abo, ohne Bezahlversion, ohne Titelgrenze und ohne Werbung in jeder Version."
+    - q: "Bleibt die Playlist nach der ersten Kopie synchron?"
+      a: "Ja, genau dafür ist ein Sync da. Starte ihn von Hand oder nach Zeitplan; Titel, die du in der Quelle hinzufügst, kommen beim nächsten Lauf ins Ziel, und auf Wunsch auch das Entfernen."
+    - q: "Was passiert mit Titeln, die Trackhop nicht findet?"
+      a: "Sie werden nach dem Lauf aufgelistet, mit dem Grund. Trackhop ordnet Titel per ISRC zu, wenn beide Dienste sie haben, sonst nach Titel, Interpret und Dauer; für einen Titel, den es nicht findet, schlägt es Treffer vor und du wählst mit einem Tippen. Deine Wahl wird gemerkt."
+    - q: "Sieht Trackhop mein Konto oder meine Playlists?"
+      a: "Nein. Es gibt kein Trackhop-Konto und keinen Trackhop-Server dazwischen. Die App spricht direkt von deinem Handy oder Computer mit den Musikdiensten, und deine Anmeldungen bleiben dort."
+    - q: "Geht das auch ohne Android-Handy?"
+      a: 'Ja, bei den meisten Diensten: <a href="/guide/desktop">Trackhop Desktop</a> läuft unter Windows, macOS und Linux, und <a href="/guide/docker">Docker</a> lässt deine Syncs auf einem Heimserver, NAS oder VPS laufen. Apple Music und Amazon Music brauchen die Android-App.'
+pl:
+  h: "Pytania"
+  faq:
+    - q: "Czy Trackhop jest darmowy?"
+      a: "Tak. Jest darmowy i open source (AGPL-3.0), bez subskrypcji, bez płatnego planu, bez limitu utworów i bez reklam w żadnej wersji."
+    - q: "Czy playlista pozostaje zsynchronizowana po pierwszym kopiowaniu?"
+      a: "Tak, właśnie do tego służy synchronizacja. Uruchamiaj ją ręcznie lub według harmonogramu; utwory dodane w źródle trafiają do celu przy następnym uruchomieniu, a na życzenie także usunięcia."
+    - q: "Co się dzieje z utworami, których Trackhop nie znajdzie?"
+      a: "Pojawiają się na liście po synchronizacji, z powodem. Trackhop dopasowuje utwory po ISRC, gdy oba serwisy go mają, a potem po tytule, wykonawcy i długości; dla utworu, którego nie znajdzie, podsuwa propozycje, a ty wybierasz jednym dotknięciem. Twój wybór zostaje zapamiętany."
+    - q: "Czy Trackhop widzi moje konto lub playlisty?"
+      a: "Nie. Nie ma konta Trackhop ani serwera Trackhop pośrodku. Aplikacja łączy się z serwisami muzycznymi bezpośrednio z twojego telefonu lub komputera, a logowania zostają na nim."
+    - q: "Czy da się to zrobić bez telefonu z Androidem?"
+      a: 'Tak, w większości serwisów: <a href="/guide/desktop">Trackhop Desktop</a> działa na Windowsie, macOS i Linuksie, a <a href="/guide/docker">Docker</a> uruchamia synchronizacje na domowym serwerze, NAS-ie lub VPS-ie. Apple Music i Amazon Music wymagają aplikacji na Androida.'
+ru:
+  h: "Вопросы"
+  faq:
+    - q: "Trackhop бесплатный?"
+      a: "Да. Он бесплатный и с открытым кодом (AGPL-3.0): без подписки, без платных тарифов, без ограничения на число треков и без рекламы в любой версии."
+    - q: "Плейлист остаётся синхронизированным после первого копирования?"
+      a: "Да, для этого и нужна синхронизация. Запускайте её вручную или по расписанию; треки, добавленные в источник, появятся в цели при следующем запуске, а при желании переносятся и удаления."
+    - q: "Что происходит с треками, которые Trackhop не нашёл?"
+      a: "Они показываются списком после синхронизации, с причиной. Trackhop сопоставляет треки по ISRC, если он есть у обоих сервисов, затем по названию, исполнителю и длительности; для ненайденного трека он предлагает варианты, и вы выбираете одним касанием. Выбор запоминается."
+    - q: "Видит ли Trackhop мой аккаунт или мои плейлисты?"
+      a: "Нет. Нет ни аккаунта Trackhop, ни сервера Trackhop посередине. Приложение обращается к музыкальным сервисам напрямую с вашего телефона или компьютера, и данные входа остаются там."
+    - q: "Можно ли обойтись без Android-телефона?"
+      a: 'Да, для большинства сервисов: <a href="/guide/desktop">Trackhop Desktop</a> работает в Windows, macOS и Linux, а <a href="/guide/docker">Docker</a> запускает синхронизации на домашнем сервере, NAS или VPS. Для Apple Music и Amazon Music нужно Android-приложение.'
+tr:
+  h: "Sorular"
+  faq:
+    - q: "Trackhop ücretsiz mi?"
+      a: "Evet. Ücretsiz ve açık kaynaklıdır (AGPL-3.0); abonelik, ücretli plan, şarkı sınırı yoktur ve hiçbir sürümde reklam bulunmaz."
+    - q: "İlk kopyadan sonra çalma listesi senkronize kalır mı?"
+      a: "Evet, senkronizasyonun amacı bu. Elle ya da bir zamanlamayla çalıştır; kaynağa eklediğin şarkılar bir sonraki çalıştırmada hedefe eklenir, istersen silinenler de yansıtılır."
+    - q: "Trackhop'un bulamadığı şarkılara ne olur?"
+      a: "Çalıştırmadan sonra nedeniyle birlikte listelenir. Trackhop şarkıları iki serviste de varsa ISRC ile, sonra ad, sanatçı ve süreyle eşleştirir; bulamadığı bir şarkı için seçenekler önerir, sen de tek dokunuşla seçersin. Seçimin hatırlanır."
+    - q: "Trackhop hesabımı veya çalma listelerimi görür mü?"
+      a: "Hayır. Arada bir Trackhop hesabı ya da Trackhop sunucusu yoktur. Uygulama müzik servisleriyle doğrudan telefonundan veya bilgisayarından konuşur, oturum bilgilerin orada kalır."
+    - q: "Android telefon olmadan yapabilir miyim?"
+      a: 'Evet, çoğu serviste: <a href="/guide/desktop">Trackhop Desktop</a> Windows, macOS ve Linux''ta çalışır, <a href="/guide/docker">Docker</a> ise senkronizasyonlarını bir ev sunucusunda, NAS''ta veya VPS''te çalıştırır. Apple Music ve Amazon Music için Android uygulaması gerekir.'
+ja:
+  h: "よくある質問"
+  faq:
+    - q: "Trackhop は無料ですか？"
+      a: "はい。無料のオープンソース（AGPL-3.0）で、サブスクリプションも有料プランも曲数の上限もなく、どの版にも広告はありません。"
+    - q: "最初のコピーのあとも同期は続きますか？"
+      a: "はい、それが同期の役目です。手動でもスケジュールでも実行でき、ソースに追加した曲は次の実行でターゲットに追加されます。削除を反映させることもできます。"
+    - q: "Trackhop が見つけられなかった曲はどうなりますか？"
+      a: "実行後に理由とともに一覧表示されます。Trackhop は両方のサービスにあれば ISRC で、なければ曲名・アーティスト・長さで照合します。見つからない曲には候補を示すので、タップ一つで選べます。選んだ結果は記憶されます。"
+    - q: "Trackhop は私のアカウントやプレイリストを見ますか？"
+      a: "いいえ。Trackhop のアカウントも、間に入る Trackhop のサーバーもありません。アプリはあなたのスマホやパソコンから直接音楽サービスとやり取りし、ログイン情報もそこに残ります。"
+    - q: "Android スマホがなくても使えますか？"
+      a: 'はい、ほとんどのサービスで使えます。<a href="/guide/desktop">Trackhop Desktop</a> は Windows・macOS・Linux で動き、<a href="/guide/docker">Docker</a> なら自宅サーバー・NAS・VPS で同期を実行できます。Apple Music と Amazon Music には Android アプリが必要です。'
+ko:
+  h: "자주 묻는 질문"
+  faq:
+    - q: "Trackhop은 무료인가요?"
+      a: "네. 무료 오픈 소스(AGPL-3.0)이고 구독, 유료 요금제, 곡 수 제한이 없으며 어떤 버전에도 광고가 없어요."
+    - q: "처음 복사한 뒤에도 플레이리스트가 동기화되나요?"
+      a: "네, 그게 동기화의 역할이에요. 직접 실행하거나 일정에 맞춰 실행하면 소스에 추가한 곡이 다음 실행 때 대상에 추가되고, 원하면 삭제도 반영돼요."
+    - q: "Trackhop이 찾지 못한 곡은 어떻게 되나요?"
+      a: "실행 후 이유와 함께 목록으로 보여 줘요. Trackhop은 두 서비스 모두 ISRC가 있으면 ISRC로, 없으면 제목·아티스트·길이로 곡을 맞춰요. 찾지 못한 곡에는 후보를 제안하고 탭 한 번으로 고를 수 있으며, 선택은 기억돼요."
+    - q: "Trackhop이 내 계정이나 플레이리스트를 보나요?"
+      a: "아니요. Trackhop 계정도, 중간에 있는 Trackhop 서버도 없어요. 앱이 휴대폰이나 컴퓨터에서 음악 서비스와 직접 통신하고, 로그인 정보도 거기에 남아요."
+    - q: "Android 휴대폰 없이도 할 수 있나요?"
+      a: '네, 대부분의 서비스에서 가능해요. <a href="/guide/desktop">Trackhop Desktop</a>은 Windows, macOS, Linux에서 돌아가고, <a href="/guide/docker">Docker</a>로는 홈 서버, NAS, VPS에서 동기화를 실행할 수 있어요. Apple Music과 Amazon Music은 Android 앱이 필요해요.'
+zh:
+  h: "常见问题"
+  faq:
+    - q: "Trackhop 免费吗？"
+      a: "免费。它是免费开源软件（AGPL-3.0），没有订阅、没有付费版、没有歌曲数量限制，任何版本都没有广告。"
+    - q: "第一次复制之后，歌单还会保持同步吗？"
+      a: "会，这正是同步的作用。可以手动运行，也可以按计划运行；你在源歌单添加的歌曲会在下一次运行时加到目标歌单，也可以选择同步删除。"
+    - q: "Trackhop 找不到的歌曲会怎样？"
+      a: "运行结束后会列出这些歌曲并说明原因。Trackhop 在两个服务都有 ISRC 时按 ISRC 匹配，否则按歌名、艺人和时长匹配；对找不到的歌曲，它会给出候选，你点一下即可选定，选择会被记住。"
+    - q: "Trackhop 能看到我的账号或歌单吗？"
+      a: "不能。没有 Trackhop 账号，中间也没有 Trackhop 服务器。应用直接从你的手机或电脑连接音乐服务，登录信息也只保存在那里。"
+    - q: "没有 Android 手机也能用吗？"
+      a: '大多数服务都可以：<a href="/guide/desktop">Trackhop Desktop</a> 支持 Windows、macOS 和 Linux，<a href="/guide/docker">Docker</a> 可以在家用服务器、NAS 或 VPS 上运行同步。Apple Music 和 Amazon Music 需要 Android 应用。'
+id:
+  h: "Pertanyaan"
+  faq:
+    - q: "Apakah Trackhop gratis?"
+      a: "Ya. Trackhop gratis dan open source (AGPL-3.0), tanpa langganan, tanpa paket berbayar, tanpa batas jumlah lagu, dan tanpa iklan di versi mana pun."
+    - q: "Apakah playlist tetap tersinkron setelah salinan pertama?"
+      a: "Ya, itulah gunanya sinkronisasi. Jalankan secara manual atau terjadwal; lagu yang Anda tambahkan di sumber akan ditambahkan ke tujuan pada proses berikutnya, dan penghapusan juga bisa ikut dicerminkan."
+    - q: "Bagaimana dengan lagu yang tidak ditemukan Trackhop?"
+      a: "Lagu itu ditampilkan dalam daftar setelah proses selesai, beserta alasannya. Trackhop mencocokkan lagu dengan ISRC jika kedua layanan memilikinya, lalu dengan judul, artis, dan durasi; untuk lagu yang tidak ditemukan, Trackhop memberi saran dan Anda memilih dengan sekali ketuk. Pilihan Anda diingat."
+    - q: "Apakah Trackhop melihat akun atau playlist saya?"
+      a: "Tidak. Tidak ada akun Trackhop dan tidak ada server Trackhop di tengah. Aplikasi terhubung ke layanan musik langsung dari ponsel atau komputer Anda, dan data masuk Anda tetap di sana."
+    - q: "Bisakah dilakukan tanpa ponsel Android?"
+      a: 'Bisa, untuk sebagian besar layanan: <a href="/guide/desktop">Trackhop Desktop</a> berjalan di Windows, macOS, dan Linux, dan <a href="/guide/docker">Docker</a> menjalankan sinkronisasi di server rumah, NAS, atau VPS. Apple Music dan Amazon Music memerlukan aplikasi Android.'
+hi:
+  h: "सवाल-जवाब"
+  faq:
+    - q: "क्या Trackhop मुफ़्त है?"
+      a: "हाँ। यह मुफ़्त और ओपन सोर्स (AGPL-3.0) है: कोई सब्सक्रिप्शन नहीं, कोई पेड प्लान नहीं, गानों की कोई सीमा नहीं और किसी भी वर्ज़न में विज्ञापन नहीं।"
+    - q: "क्या पहली कॉपी के बाद भी प्लेलिस्ट सिंक रहती है?"
+      a: "हाँ, सिंक इसी के लिए है। इसे खुद चलाएँ या शेड्यूल पर; सोर्स में जोड़े गए गाने अगली बार टारगेट में जुड़ जाते हैं, और चाहें तो हटाए गए गाने भी हटते हैं।"
+    - q: "जो गाने Trackhop नहीं ढूँढ पाता, उनका क्या होता है?"
+      a: "सिंक के बाद वे वजह के साथ एक सूची में दिखते हैं। Trackhop दोनों सेवाओं में ISRC हो तो उससे, नहीं तो नाम, कलाकार और अवधि से गाने मिलाता है; जो गाना नहीं मिलता उसके लिए विकल्प सुझाता है और आप एक टैप में चुन लेते हैं। आपकी पसंद याद रखी जाती है।"
+    - q: "क्या Trackhop मेरा अकाउंट या मेरी प्लेलिस्ट देखता है?"
+      a: "नहीं। न कोई Trackhop अकाउंट है, न बीच में कोई Trackhop सर्वर। ऐप आपके फ़ोन या कंप्यूटर से सीधे म्यूज़िक सेवाओं से बात करता है, और आपके लॉगिन वहीं रहते हैं।"
+    - q: "क्या Android फ़ोन के बिना यह हो सकता है?"
+      a: 'हाँ, ज़्यादातर सेवाओं के लिए: <a href="/guide/desktop">Trackhop Desktop</a> Windows, macOS और Linux पर चलता है, और <a href="/guide/docker">Docker</a> आपके सिंक घरेलू सर्वर, NAS या VPS पर चलाता है। Apple Music और Amazon Music के लिए Android ऐप चाहिए।'
+vi:
+  h: "Câu hỏi thường gặp"
+  faq:
+    - q: "Trackhop có miễn phí không?"
+      a: "Có. Trackhop miễn phí và mã nguồn mở (AGPL-3.0), không thuê bao, không gói trả phí, không giới hạn số bài và không có quảng cáo ở bất kỳ phiên bản nào."
+    - q: "Danh sách phát có tiếp tục được đồng bộ sau lần sao chép đầu tiên không?"
+      a: "Có, đồng bộ là để làm việc đó. Chạy thủ công hoặc theo lịch; bài bạn thêm ở nguồn sẽ được thêm vào đích ở lần chạy sau, và nếu muốn thì cả việc xóa bài cũng được phản ánh."
+    - q: "Những bài Trackhop không tìm thấy thì sao?"
+      a: "Chúng được liệt kê sau khi chạy, kèm lý do. Trackhop khớp bài theo ISRC nếu cả hai dịch vụ đều có, sau đó theo tên bài, nghệ sĩ và thời lượng; với bài không tìm thấy, Trackhop gợi ý các lựa chọn và bạn chọn chỉ bằng một chạm. Lựa chọn của bạn được ghi nhớ."
+    - q: "Trackhop có thấy tài khoản hay danh sách phát của tôi không?"
+      a: "Không. Không có tài khoản Trackhop và không có máy chủ Trackhop ở giữa. Ứng dụng kết nối trực tiếp với các dịch vụ nhạc từ điện thoại hoặc máy tính của bạn, và thông tin đăng nhập vẫn nằm ở đó."
+    - q: "Có làm được mà không cần điện thoại Android không?"
+      a: 'Được, với hầu hết các dịch vụ: <a href="/guide/desktop">Trackhop Desktop</a> chạy trên Windows, macOS và Linux, còn <a href="/guide/docker">Docker</a> chạy đồng bộ trên máy chủ tại nhà, NAS hoặc VPS. Apple Music và Amazon Music cần ứng dụng Android.'
+uk:
+  h: "Запитання"
+  faq:
+    - q: "Trackhop безкоштовний?"
+      a: "Так. Він безкоштовний і з відкритим кодом (AGPL-3.0): без підписки, без платних тарифів, без обмеження кількості треків і без реклами в будь-якій версії."
+    - q: "Чи лишається плейлист синхронізованим після першого копіювання?"
+      a: "Так, саме для цього й потрібна синхронізація. Запускайте її вручну або за розкладом; треки, додані в джерело, з'являться в цілі під час наступного запуску, а за бажанням переносяться й видалення."
+    - q: "Що стається з треками, яких Trackhop не знайшов?"
+      a: "Вони показуються списком після синхронізації, з причиною. Trackhop зіставляє треки за ISRC, якщо він є в обох сервісах, а потім за назвою, виконавцем і тривалістю; для незнайденого треку він пропонує варіанти, і ви обираєте одним дотиком. Вибір запам'ятовується."
+    - q: "Чи бачить Trackhop мій обліковий запис або плейлисти?"
+      a: "Ні. Немає ні облікового запису Trackhop, ні сервера Trackhop посередині. Застосунок звертається до музичних сервісів напряму з вашого телефона чи комп'ютера, і дані входу лишаються там."
+    - q: "Чи можна обійтися без Android-телефона?"
+      a: 'Так, для більшості сервісів: <a href="/guide/desktop">Trackhop Desktop</a> працює у Windows, macOS і Linux, а <a href="/guide/docker">Docker</a> запускає синхронізації на домашньому сервері, NAS або VPS. Для Apple Music і Amazon Music потрібен Android-застосунок.'
+th:
+  h: "คำถามที่พบบ่อย"
+  faq:
+    - q: "Trackhop ใช้ฟรีไหม"
+      a: "ฟรี Trackhop เป็นซอฟต์แวร์ฟรีและโอเพนซอร์ส (AGPL-3.0) ไม่มีค่าสมาชิก ไม่มีแพ็กเกจเสียเงิน ไม่จำกัดจำนวนเพลง และไม่มีโฆษณาในทุกเวอร์ชัน"
+    - q: "หลังคัดลอกครั้งแรกแล้ว เพลย์ลิสต์ยังซิงก์อยู่ไหม"
+      a: "ยังซิงก์อยู่ เพราะนั่นคือหน้าที่ของการซิงก์ สั่งรันเองหรือตั้งเวลาก็ได้ เพลงที่เพิ่มในต้นทางจะถูกเพิ่มไปยังปลายทางในรอบถัดไป และถ้าต้องการก็ลบตามได้ด้วย"
+    - q: "เพลงที่ Trackhop หาไม่เจอจะเป็นอย่างไร"
+      a: "เพลงเหล่านั้นจะแสดงเป็นรายการหลังซิงก์พร้อมเหตุผล Trackhop จับคู่เพลงด้วย ISRC เมื่อทั้งสองบริการมี แล้วจึงใช้ชื่อเพลง ศิลปิน และความยาว สำหรับเพลงที่หาไม่เจอ แอปจะเสนอตัวเลือกให้ คุณเลือกได้ในแตะเดียว และแอปจะจำตัวเลือกนั้นไว้"
+    - q: "Trackhop เห็นบัญชีหรือเพลย์ลิสต์ของฉันไหม"
+      a: "ไม่เห็น ไม่มีบัญชี Trackhop และไม่มีเซิร์ฟเวอร์ Trackhop อยู่ตรงกลาง แอปติดต่อบริการเพลงโดยตรงจากโทรศัพท์หรือคอมพิวเตอร์ของคุณ และข้อมูลการเข้าสู่ระบบก็อยู่ที่นั่น"
+    - q: "ไม่มีโทรศัพท์ Android ใช้ได้ไหม"
+      a: 'ได้ สำหรับบริการส่วนใหญ่: <a href="/guide/desktop">Trackhop Desktop</a> ใช้ได้บน Windows, macOS และ Linux ส่วน <a href="/guide/docker">Docker</a> รันการซิงก์บนเซิร์ฟเวอร์ที่บ้าน, NAS หรือ VPS ได้ Apple Music และ Amazon Music ต้องใช้แอป Android'

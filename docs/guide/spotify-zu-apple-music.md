@@ -3,6 +3,7 @@ title: Spotify-Playlists zu Apple Music übertragen
 description: Übertrage Spotify-Playlists und Lieblingssongs kostenlos zu Apple Music und halte sie mit einer Open-Source-Android-App synchron. Kein Konto, keine Limits, kein Mac erforderlich.
 lang: de
 i18n: spotify-apple
+faq: transfer
 ---
 
 # Spotify-Playlists zu Apple Music übertragen

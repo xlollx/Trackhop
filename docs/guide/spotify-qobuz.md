@@ -1,6 +1,7 @@
 ---
 title: "Spotify and Qobuz: transfer and sync playlists both ways"
 description: Move your Spotify playlists and liked songs to Qobuz, or Qobuz favourites to Spotify, and keep both in sync while you try hi-res. Matched by ISRC. Free and open source.
+faq: transfer
 ---
 
 # Spotify and Qobuz: playlists both ways

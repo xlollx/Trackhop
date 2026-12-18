@@ -3,6 +3,7 @@ title: Playlists zwischen Spotify, YouTube Music, Apple Music und Deezer übertr
 description: Übertrage Playlists kostenlos von Spotify zu YouTube Music, Apple Music, Amazon Music, TIDAL oder Deezer und halte sie synchron. Open-Source-App, ohne Konto und ohne Limits.
 lang: de
 i18n: transfer
+faq: transfer
 ---
 
 # Playlists von einem Dienst zum anderen übertragen, kostenlos

@@ -3,6 +3,7 @@ title: Sinkronisasi playlist gratis antara Spotify, YouTube Music, Apple Music, 
 description: Sinkronkan playlist secara gratis antara Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, Navidrome, Jellyfin, dan Plex. Tanpa langganan, tanpa batas jumlah lagu, tanpa akun. Sumber terbuka, tersedia di Android, Windows, macOS, Linux, dan Docker.
 lang: id
 i18n: transfer
+faq: transfer
 ---
 
 # Sinkronisasi playlist gratis, tanpa syarat tersembunyi

@@ -3,6 +3,7 @@ title: Transférer des playlists entre Spotify, YouTube Music, Apple Music et De
 description: Transfère tes playlists de Spotify vers YouTube Music, Apple Music, Amazon Music, TIDAL ou Deezer gratuitement et garde-les synchronisées. Application open source, sans compte et sans limite.
 lang: fr
 i18n: transfer
+faq: transfer
 ---
 
 # Transférer des playlists d’un service à l’autre, gratuitement

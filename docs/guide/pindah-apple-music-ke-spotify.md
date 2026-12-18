@@ -3,6 +3,7 @@ title: Pindahkan playlist Apple Music ke Spotify
 description: Pindahkan playlist dan koleksi Apple Music Anda ke Spotify, atau tetap sinkronkan keduanya, dengan aplikasi Android sumber terbuka gratis. Tidak perlu Mac atau iPhone.
 lang: id
 i18n: apple-spotify
+faq: transfer
 ---
 
 # Pindahkan playlist Apple Music ke Spotify
