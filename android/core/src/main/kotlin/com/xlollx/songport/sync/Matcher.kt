@@ -457,19 +457,21 @@ object Matcher {
         artistScoreN(a.map { Hanzi.simplified(normalizeArtist(it)) }.filter { it.isNotEmpty() }, b.map { Hanzi.simplified(normalizeArtist(it)) }.filter { it.isNotEmpty() })
 
     /**
-     * Another artist for sure: both known, and not the same one even in Latin letters (as [score]
-     * compares them across scripts: "Kino" is "Кино"). Unknown on either side is never "another".
+     * Another artist for sure: only when it can be told. Both sides known (a name left once
+     * normalized, not the "x" some services put for none), and different even once every name is
+     * in Latin letters ("Кино", "Κίνο" and "Kino" are one artist). A name that cannot be put in
+     * Latin letters makes it unknown, never "another": keeping a proposal is the safe side.
      */
     fun otherArtist(a: List<String>, b: List<String>): Boolean {
-        // Known: something left once normalized ("!!!" is not), and not the "x" some services put for none.
-        fun known(names: List<String>) = names.any { !placeholder(it) && normalizeArtist(it).isNotEmpty() }
-        if (!known(a) || !known(b)) return false
-        // Two "x" are not the same artist: the placeholders are left out of the comparison.
-        val ka = a.filterNot(::placeholder); val kb = b.filterNot(::placeholder)
+        val ka = a.filter { !placeholder(it) && normalizeArtist(it).isNotEmpty() }
+        val kb = b.filter { !placeholder(it) && normalizeArtist(it).isNotEmpty() }
+        if (ka.isEmpty() || kb.isEmpty()) return false
         if (artistScore(ka, kb) >= 0.9) return false
-        // Across scripts in every build: keeping a proposal by the same artist is the safe side.
-        if ((ka + kb).any { Translit.foreign(it) } &&
-            ka.maxOf { x -> kb.maxOf { y -> acrossScripts(x, y, 1.0, ::normalizeArtist) } } >= 0.9) return false
+        val la = ka.map { if (Translit.foreign(it)) Translit.latin(it) ?: return false else it }
+        val lb = kb.map { if (Translit.foreign(it)) Translit.latin(it) ?: return false else it }
+        if (artistScore(la, lb) >= 0.9) return false
+        // Told by consonants alone (Hebrew, Arabic): as the match itself compares them.
+        if (ka.any { x -> kb.any { y -> acrossScripts(x, y, 1.0, ::normalizeArtist) >= 0.9 } }) return false
         return true
     }
 
