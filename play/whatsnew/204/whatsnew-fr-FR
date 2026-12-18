@@ -1,0 +1,1 @@
+Trackhop 2.4.2. Corrections : quand un service a republié un album sous de nouveaux identifiants, ses titres sont recherchés à nouveau et ajoutés, au lieu d'arrêter la synchro avec une erreur.

@@ -1,0 +1,1 @@
+Trackhop 2.4.2. Poprawki. Qobuz: utwory albumu wydanego ponownie pod nowymi identyfikatorami są wyszukiwane ponownie i dodawane, zamiast zatrzymywać synchronizację błędem. Otwórz w Qobuz działa teraz na telefonie (wyszukiwarka sklepu Qobuz), a link do utworu Qobuz można wkleić przy ręcznym dopasowaniu. Także w Desktop i Docker.

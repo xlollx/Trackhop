@@ -58,7 +58,7 @@ internal object LostMatches {
      * or the check failed: nothing is then known lost.
      */
     suspend fun lostAmong(env: Env, dst: MusicProvider, ids: Collection<String>): Set<String>? {
-        if (!dst.losesIds || ids.isEmpty()) return null
+        if (!dst.checksIdsAtWrite || ids.isEmpty()) return null
         return ask(env, dst, ids.distinct().take(MAX_CHECKED), paced = true)
     }
 

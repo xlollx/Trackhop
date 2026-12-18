@@ -1,0 +1,1 @@
+Trackhop 2.4.2. Fehlerbehebungen: Hat ein Dienst ein Album unter neuen IDs neu veröffentlicht, werden seine Titel erneut gesucht und hinzugefügt, statt den Sync mit einem Fehler zu stoppen.

@@ -477,6 +477,26 @@ interface MusicProvider {
     suspend fun lostIds(ctx: Env, ids: Collection<String>): Set<String>? = null
 
     /**
+     * The ids of an addition this service refused may be songs it no longer has under them: every
+     * [losesIds] server, and a catalogue that gives an album released again new track ids while the
+     * old ones go (Qobuz, log of 18/12/2026: "You must pass at least one parameter when using an
+     * IN() condition" for each song of such an album, all saved matches). Those ids are asked about
+     * ([lostIds]), the gone ones forgotten and their songs searched again in the same run. Unlike
+     * [losesIds], nothing is checked before adding and the target is never written anew.
+     */
+    val checksIdsAtWrite: Boolean get() = losesIds
+
+    /**
+     * [lostIds] from the service's own look at each track ([offer]): the ones it says it no longer
+     * offers. Null when it cannot tell (no lookup). A failed lookup fails the whole answer.
+     */
+    suspend fun lostByOffer(ctx: Env, ids: Collection<String>): Set<String>? {
+        val out = LinkedHashSet<String>()
+        for (id in ids) if ((offer(ctx, id) ?: return null) == Offer.UNAVAILABLE) out += id
+        return out
+    }
+
+    /**
      * When a personal server last scanned its library or took in new songs (epoch ms), where its API
      * says so in one light call; null where it cannot tell. A song missed there before that is
      * searched again (#103). May throw: the engine then keeps its misses as they are.

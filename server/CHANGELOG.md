@@ -5,6 +5,13 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.4.2
+
+Released with the app's 2.4.2.
+
+- **Qobuz, albums released again**: Qobuz gives an album released again new track ids and refused the old ones when added ("You must pass at least one parameter when using an IN() condition"); five in a row stopped the adding and failed the sync on every run. The ids of a refused addition are now looked up on Qobuz, and those it no longer offers are forgotten and searched again in the same run (log: "ids it no longer offers"). Nothing is checked before adding.
+- **Qobuz links**: a Qobuz track's link (`open.qobuz.com/track/<id>`, as its app shares it) can be pasted when matching a song by hand, and Qobuz tracks open on `open.qobuz.com` (exports with links included).
+
 ## 2.4.1
 
 Released with the app's 2.4.1.

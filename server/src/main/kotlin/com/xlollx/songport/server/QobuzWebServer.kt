@@ -118,6 +118,11 @@ class QobuzWebServerProvider(override val slot: String = "") : CookieConnector {
         }
     }
 
+    /** As in the app: the ids of a refused addition looked up, those Qobuz no longer offers searched again. */
+    override val checksIdsAtWrite: Boolean get() = true
+
+    override suspend fun lostIds(ctx: Env, ids: Collection<String>): Set<String>? = lostByOffer(ctx, ids)
+
     /** Reads only until the tracks turn up, from the end of the playlist where a sync adds them. */
     override suspend fun findEntries(ctx: Env, playlistId: String, tracks: List<Track>, seen: (List<Track>) -> Unit): List<Track> {
         if (MusicProvider.isLibrary(playlistId)) return super.findEntries(ctx, playlistId, tracks, seen)
