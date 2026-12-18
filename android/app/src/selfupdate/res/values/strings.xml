@@ -14,6 +14,7 @@
     <string name="self_update_downloading_pct">Downloading… %1$d%%</string>
     <string name="self_update_checking">Checking…</string>
     <string name="self_update_installing">Opening the installer…</string>
+    <string name="self_update_handed">Android is installing it now. In a few seconds Trackhop closes: open it again to use the new version.</string>
     <string name="self_update_checked">Checked: SHA-256 and signature</string>
     <string name="self_update_try_again">Try again</string>
 </resources>

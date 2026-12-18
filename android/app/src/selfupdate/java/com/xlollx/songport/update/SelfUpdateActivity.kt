@@ -126,7 +126,7 @@ private fun UpdateScreen(r: SelfUpdateRules.Release, resumed: Int, asked: Mutabl
     val verified by SelfUpdate.verified.collectAsState()
     val canInstall = remember(resumed) { SelfUpdate.canInstall(ctx) }
     val metered = remember(resumed) { SelfUpdate.metered(ctx) }
-    val busy = step is SelfUpdate.Step.Working
+    val busy = step is SelfUpdate.Step.Working || step is SelfUpdate.Step.Handed
     val downloaded = remember(resumed, busy) { SelfUpdate.downloaded(ctx, r) }
 
     // One tap: asked for (the bell's Update, or Allow before the switch) and allowed, it starts by itself, once.
@@ -164,7 +164,9 @@ internal fun UpdateLayout(
     versionName: String, notes: String, step: SelfUpdate.Step, canInstall: Boolean, meteredMb: Int?, checked: Boolean,
     onUpdate: () -> Unit, onPage: () -> Unit,
 ) {
-    val working = step as? SelfUpdate.Step.Working
+    // Handed to Android: still "Installing…", not the Update button again, until Android ends the process.
+    val handed = step is SelfUpdate.Step.Handed
+    val working = step as? SelfUpdate.Step.Working ?: if (handed) SelfUpdate.Step.Working(SelfUpdate.Phase.INSTALLING) else null
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 24.dp, bottom = 8.dp),
@@ -194,6 +196,7 @@ internal fun UpdateLayout(
                 Text(stringResource(R.string.self_update_metered, meteredMb), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (checked) Line(Icons.Filled.VerifiedUser, stringResource(R.string.self_update_checked), MaterialTheme.colorScheme.primary)
+            if (handed) Line(Icons.Filled.InstallMobile, stringResource(R.string.self_update_handed), MaterialTheme.colorScheme.primary)
             if (working != null) ProgressButton(working) else {
                 // The style's main action (Vinyl's black and gold, Satin's label), Material's primary in Default.
                 Button(

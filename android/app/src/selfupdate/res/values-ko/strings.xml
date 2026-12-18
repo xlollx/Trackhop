@@ -14,6 +14,7 @@
     <string name="self_update_downloading_pct">다운로드 중… %1$d%%</string>
     <string name="self_update_checking">확인 중…</string>
     <string name="self_update_installing">설치 프로그램을 여는 중…</string>
+    <string name="self_update_handed">Android가 지금 설치하고 있어요. 몇 초 뒤 Trackhop이 닫히면 다시 열어 새 버전을 사용하세요.</string>
     <string name="self_update_checked">확인됨: SHA-256 및 서명</string>
     <string name="self_update_try_again">다시 시도</string>
 </resources>

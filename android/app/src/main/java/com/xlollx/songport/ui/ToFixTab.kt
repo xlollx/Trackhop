@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.PublicOff
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -522,7 +523,8 @@ private fun ToFixRow(
                     } else {
                         // "Not found on X": X was asked and its results were not it; "X returned nothing": not one result at all.
                         Row(Modifier.padding(top = 6.dp, bottom = 6.dp)) {
-                            StatusPill(stringResource(if (item.absent) R.string.to_fix_returned_nothing else R.string.to_fix_not_found_on, targetName), if (item.absent) Tone.Warning else Tone.Neutral, Icons.Filled.SearchOff)
+                            if (item.unavailable) StatusPill(stringResource(R.string.review_unavailable, targetName), Tone.Warning, Icons.Filled.PublicOff)
+                            else StatusPill(stringResource(if (item.absent) R.string.to_fix_returned_nothing else R.string.to_fix_not_found_on, targetName), if (item.absent) Tone.Warning else Tone.Neutral, Icons.Filled.SearchOff)
                         }
                     }
                     if (selected == null) FlowRow(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)) {

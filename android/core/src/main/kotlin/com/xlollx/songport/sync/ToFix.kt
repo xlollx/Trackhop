@@ -25,7 +25,8 @@ object ToFix {
      * threshold of a track not found) with its [score]; [absent] when the service returned nothing
      * at all. [places] are the syncs it shows in, in the order of the syncs' list. [rejected]: the
      * target's service found it and refused it when it was added, with its answer (the report's
-     * rejected): not "not found", and fixed the same way, with another version or none.
+     * rejected): not "not found", and fixed the same way, with another version or none. [unavailable]:
+     * the service lists it but would not take it, not in the account's country (the report's unavailable).
      */
     data class Item(
         val source: String,
@@ -37,6 +38,7 @@ object ToFix {
         val absent: Boolean,
         val places: List<Place>,
         val rejected: String? = null,
+        val unavailable: Boolean = false,
     ) {
         val key: String get() = "$source:${track.id}>$target"
         /** The target's service, without a library's kind. */
@@ -71,6 +73,7 @@ object ToFix {
             var uncertain = false
             var absent = true
             var rejected: String? = null
+            var unavailable = false
         }
         val all = LinkedHashMap<String, Acc>()
         for ((job, report) in lastReports(d)) {
@@ -96,10 +99,11 @@ object ToFix {
                 if (a.suggestion == null && hint != null) { a.suggestion = hint; a.score = Matcher.score(t, hint, job.policy) }
                 if (t.id !in report.absent) a.absent = false
                 if (a.rejected == null) a.rejected = report.rejected[t.id]
+                if (t.id in report.unavailable) a.unavailable = true
             }
         }
         return all.values.map { a ->
-            Item(a.source, a.target, a.track, if (a.uncertain) Kind.UNCERTAIN else Kind.NOT_FOUND, a.suggestion, a.score, a.absent && a.suggestion == null, a.places, a.rejected.takeUnless { a.uncertain })
+            Item(a.source, a.target, a.track, if (a.uncertain) Kind.UNCERTAIN else Kind.NOT_FOUND, a.suggestion, a.score, a.absent && a.suggestion == null, a.places, a.rejected.takeUnless { a.uncertain }, a.unavailable && !a.uncertain)
         }
     }
 

@@ -14,6 +14,7 @@
     <string name="self_update_downloading_pct">İndiriliyor… %%%1$d</string>
     <string name="self_update_checking">Denetleniyor…</string>
     <string name="self_update_installing">Yükleyici açılıyor…</string>
+    <string name="self_update_handed">Android şu anda yüklüyor. Birkaç saniye içinde Trackhop kapanır: yeni sürümü kullanmak için yeniden aç.</string>
     <string name="self_update_checked">Denetlendi: SHA-256 ve imza</string>
     <string name="self_update_try_again">Tekrar dene</string>
 </resources>

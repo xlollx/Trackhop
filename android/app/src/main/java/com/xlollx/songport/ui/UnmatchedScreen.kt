@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.PublicOff
 import androidx.compose.material.icons.filled.DoNotDisturbOn
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.SearchOff
@@ -348,10 +349,11 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                 item(key = "h-unmatched") {
                     SectionTitle(stringResource(R.string.review_section_unmatched, tracks.size), JobColor.PINK, onSelectAll = { picked = selection + tracks.map { "u-" + it.id } }.takeIf { tracks.size > 1 })
                 }
-                // What the service has no trace of goes last: there is little to do about it by hand.
-                items(tracks.sortedBy { it.id in report.absent }, key = { "u-" + it.id }) { track ->
+                // What the service has no trace of, or will not give this account, goes last: there is little to do about it by hand.
+                items(tracks.sortedBy { it.id in report.absent || it.id in report.unavailable }, key = { "u-" + it.id }) { track ->
                     UnmatchedRow(
                         track = track, dstName = dstName, suggestion = report.suggestions[track.id], absent = track.id in report.absent,
+                        unavailable = track.id in report.unavailable,
                         expanded = !selecting && expanded == "u-" + track.id, onToggle = { tap("u-" + track.id) },
                         selected = ("u-" + track.id in selection).takeIf { selecting }, onLongPress = { pick("u-" + track.id) },
                         search = { q -> searchFor(track, q) },
@@ -536,6 +538,8 @@ private fun UnmatchedRow(
     absent: Boolean = false,
     /** Found, and refused by the target when added: the line saying so, with the service's answer. */
     refused: String? = null,
+    /** Listed by the service, but not offered in the account's country (on any edition of its album). */
+    unavailable: Boolean = false,
     expanded: Boolean,
     onToggle: () -> Unit,
     search: suspend (String) -> TargetSearch,
@@ -575,14 +579,21 @@ private fun UnmatchedRow(
         }
     } else null
     CollapsibleRow(
-        track = track, expanded = expanded, onToggle = onToggle, absent = absent, note = refused, below = proposal, selected = selected, onLongPress = onLongPress,
+        track = track, expanded = expanded, onToggle = onToggle, absent = absent,
+        note = refused ?: if (unavailable) stringResource(R.string.review_unavailable, dstName) else null,
+        below = proposal, selected = selected, onLongPress = onLongPress,
         leading = {
             when {
                 refused != null -> StatusMark(Icons.Filled.DoNotDisturbOn, Tone.Warning)
+                unavailable -> StatusMark(Icons.Filled.PublicOff, Tone.Warning)
                 else -> StatusMark(if (absent) Icons.Filled.Block else Icons.Filled.SearchOff, if (absent) Tone.Warning else Tone.Neutral)
             }
         },
     ) {
+        if (unavailable) Text(
+            stringResource(R.string.review_unavailable_why, dstName), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 8.dp),
+        )
         MatchSearch(
             initialQuery = query,
             targetName = dstName,

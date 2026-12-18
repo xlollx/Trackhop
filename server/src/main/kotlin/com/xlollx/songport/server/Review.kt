@@ -124,6 +124,8 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
             val sug = report.suggestions[t.id]
             body.append("""<div class="card"><div class="row">${tick("bulk-u", t.id, report.unmatchedTracks.size)}<div style="flex:1"><b>${h(t.title)}</b><br><span class="muted">${h(t.artistLine)}${if (t.album.isNotBlank()) " · " + h(t.album) else ""}</span>""")
             if (t.id in report.absent) body.append("""<br><span class="muted">${h(label(job.target.provider))} had no result at all.</span>""")
+            // Listed by the service, not offered in the account's country on any edition of its album.
+            if (t.id in report.unavailable) body.append("""<br><span class="muted">Not available in your country on ${h(label(job.target.provider))}: it lists the song, but not for your country, on any edition of the album. Ignore it, or leave it: the next sync tries again.</span>""")
             report.rejected[t.id]?.let { body.append("""<br><span class="muted">Rejected by ${h(label(job.target.provider))} when added: ${h(it)}</span>""") }
             if (sug != null) body.append("""<br>Closest: ${h(sug.artistLine)} — ${h(sug.title)}""")
             body.append("</div><div class=\"actions\">")

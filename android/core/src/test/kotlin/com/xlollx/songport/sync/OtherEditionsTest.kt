@@ -126,6 +126,27 @@ class OtherEditionsTest {
         assertTrue(env.logs.toString(), env.logs.any { "Architects – tear gas not found on another edition" in it && ("nearest" in it || "no song of that title" in it) })
     }
 
+    @Test fun aSongTheServiceListsButWillNotGiveIsNotAvailableInTheCountryNotAbsent() {
+        // 2.4.3's review said "No results at all" of these, while a search on Qobuz listed them.
+        regional()
+        dst.catalogue.removeAll { it.id == "pl-s2" || it.id == "pl-s1" }
+        val r = run()
+        assertNull(r.error)
+        assertEquals(setOf("s1", "s2"), r.unavailable.toSet())
+        assertEquals(emptyList<String>(), r.absent)
+        val items = ToFix.items(env.store.data).associateBy { it.track.id }
+        assertTrue(items["s1"]!!.unavailable && !items["s1"]!!.absent)
+    }
+
+    @Test fun aSongNoSearchFindsIsStillAbsentNotUnavailable() {
+        regional(searchable = false)
+        dst.catalogue.clear()
+        val r = run()
+        assertEquals(3, r.unmatched.size)
+        assertEquals(emptyList<String>(), r.unavailable)
+        assertEquals(3, r.absent.size)
+    }
+
     @Test fun anAlbumsLinkPastedInTheReviewAddsEverySongToFixItHolds() {
         // Nothing found by the search: the three songs are to fix.
         regional(searchable = false)
