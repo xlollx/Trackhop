@@ -2151,7 +2151,7 @@ class SyncEngine(
      */
     private fun suggestionsFor(unmatched: List<Track>): Map<String, Track> =
         unmatched.mapNotNull { t ->
-            hints[t.id]?.takeUnless { t.id in unavailable && Matcher.artistScore(t.artists, it.artists) < 0.9 }?.let { t.id to it }
+            hints[t.id]?.takeUnless { t.id in unavailable && Matcher.otherArtist(t.artists, it.artists) }?.let { t.id to it }
         }.toMap()
 
     private fun query(t: Track): String = (t.artists.take(2) + t.title).joinToString(" ").lowercase().trim()

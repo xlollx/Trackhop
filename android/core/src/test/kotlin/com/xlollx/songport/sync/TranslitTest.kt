@@ -43,6 +43,17 @@ class TranslitTest {
         assertFalse(Translit.foreign("Beyoncé – Déjà Vu, Việt Nam"))
     }
 
+    @Test fun anotherArtistOnlyWhenBothAreKnownAndDifferInEveryScript() {
+        // The review's filter of proposals ("not available in your country"): the same artist in Latin letters is not another one.
+        assertFalse(Matcher.otherArtist(listOf("Кино"), listOf("Kino")))
+        assertFalse(Matcher.otherArtist(listOf("Architects"), listOf("Architects")))
+        assertTrue(Matcher.otherArtist(listOf("Architects"), listOf("Stoneload")))
+        assertTrue(Matcher.otherArtist(listOf("Кино"), listOf("Stoneload")))
+        // Unknown on either side: never "another artist".
+        assertFalse(Matcher.otherArtist(emptyList(), listOf("Stoneload")))
+        assertFalse(Matcher.otherArtist(listOf("Architects"), listOf("")))
+    }
+
     @Test fun theSameSongInTwoScripts() {
         val pairs = listOf(
             t("Группа крови", "Кино") to t("Gruppa krovi", "Kino"),

@@ -456,6 +456,18 @@ object Matcher {
     fun artistScore(a: List<String>, b: List<String>): Double =
         artistScoreN(a.map { Hanzi.simplified(normalizeArtist(it)) }.filter { it.isNotEmpty() }, b.map { Hanzi.simplified(normalizeArtist(it)) }.filter { it.isNotEmpty() })
 
+    /**
+     * Another artist for sure: both known, and not the same one even in Latin letters (as [score]
+     * compares them across scripts: "Kino" is "Кино"). Unknown on either side is never "another".
+     */
+    fun otherArtist(a: List<String>, b: List<String>): Boolean {
+        if (a.none { it.isNotBlank() } || b.none { it.isNotBlank() }) return false
+        if (artistScore(a, b) >= 0.9) return false
+        if (Features.v2 && (a + b).any { Translit.foreign(it) } &&
+            a.maxOf { x -> b.maxOf { y -> acrossScripts(x, y, 1.0, ::normalizeArtist) } } >= 0.9) return false
+        return true
+    }
+
     private fun artistScoreN(na: List<String>, nb: List<String>): Double {
         if (na.isEmpty() || nb.isEmpty()) return 0.5 // sconosciuto: neutro
         var best = 0.0
