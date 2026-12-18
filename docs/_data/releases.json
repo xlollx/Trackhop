@@ -1,5 +1,34 @@
 [
  {
+  "id": "v2.4.2",
+  "kind": "app",
+  "version": "2.4.2",
+  "date": "2026-12-18",
+  "notes": {
+   "en": "Trackhop 2.4.2. Fixes. Qobuz: the songs of an album released again under new ids are searched again and added, instead of stopping the sync with an error. Open in Qobuz now works on a phone (Qobuz's store search), and a Qobuz song's link can be pasted when you match a song by hand. Also in Desktop and Docker.",
+   "it": "Trackhop 2.4.2. Correzioni. Qobuz: i brani di un album ripubblicato con codici nuovi vengono cercati di nuovo e aggiunti, invece di fermare la sync con un errore. Apri in Qobuz ora funziona dal telefono (ricerca dello store di Qobuz) e il link di un brano Qobuz si può incollare quando abbini un brano a mano. Anche in Desktop e Docker.",
+   "es": "Trackhop 2.4.2. Correcciones. Qobuz: las canciones de un álbum publicado de nuevo con otros identificadores se buscan otra vez y se añaden, en lugar de detener la sincronización con un error. Abrir en Qobuz ya funciona en el móvil (búsqueda de la tienda de Qobuz) y se puede pegar el enlace de una canción de Qobuz al emparejar a mano. También en Desktop y Docker.",
+   "pt": "Trackhop 2.4.2. Correções. Qobuz: as músicas de um álbum relançado com novos identificadores são buscadas de novo e adicionadas, em vez de parar a sincronização com um erro. Abrir no Qobuz agora funciona no celular (busca da loja do Qobuz), e o link de uma música do Qobuz pode ser colado ao combinar uma música à mão. Também no Desktop e no Docker.",
+   "fr": "Trackhop 2.4.2. Corrections. Qobuz : les titres d'un album republié sous de nouveaux identifiants sont recherchés à nouveau et ajoutés, au lieu d'arrêter la synchro avec une erreur. Ouvrir dans Qobuz fonctionne désormais sur téléphone (recherche de la boutique Qobuz), et le lien d'un titre Qobuz peut être collé quand tu associes un titre à la main. Aussi dans Desktop et Docker.",
+   "de": "Trackhop 2.4.2. Fehlerbehebungen. Qobuz: Titel eines unter neuen IDs neu veröffentlichten Albums werden erneut gesucht und hinzugefügt, statt den Sync mit einem Fehler zu stoppen. In Qobuz öffnen funktioniert jetzt auf dem Handy (Store-Suche von Qobuz), und der Link eines Qobuz-Titels lässt sich beim Zuordnen von Hand einfügen. Auch in Desktop und Docker.",
+   "pl": "Trackhop 2.4.2. Poprawki. Qobuz: utwory albumu wydanego ponownie pod nowymi identyfikatorami są wyszukiwane ponownie i dodawane, zamiast zatrzymywać synchronizację błędem. Otwórz w Qobuz działa teraz na telefonie (wyszukiwarka sklepu Qobuz), a link do utworu Qobuz można wkleić przy ręcznym dopasowaniu. Także w Desktop i Docker.",
+   "ru": "Trackhop 2.4.2. Исправления. Qobuz: треки альбома, переизданного с новыми идентификаторами, ищутся заново и добавляются, а не останавливают синхронизацию ошибкой. «Открыть в Qobuz» теперь работает на телефоне (поиск магазина Qobuz), а ссылку на трек Qobuz можно вставить при ручном сопоставлении. Также в Desktop и Docker.",
+   "tr": "Trackhop 2.4.2. Düzeltmeler. Qobuz: yeni kimliklerle yeniden yayımlanan bir albümün şarkıları, senkronizasyonu bir hatayla durdurmak yerine yeniden aranıp ekleniyor. Qobuz'da aç artık telefonda çalışıyor (Qobuz mağaza araması) ve bir şarkıyı elle eşleştirirken Qobuz şarkı bağlantısı yapıştırılabiliyor. Desktop ve Docker'da da.",
+   "ja": "Trackhop 2.4.2。修正。Qobuz：新しい ID で再リリースされたアルバムの曲は、エラーで同期を止めずにもう一度検索して追加します。「Qobuz で開く」がスマホでも使えるようになり（Qobuz ストアの検索）、手動で一致させるときに Qobuz の曲のリンクを貼り付けられます。Desktop と Docker にも。",
+   "ko": "Trackhop 2.4.2. 수정. Qobuz: 새 ID로 다시 발매된 앨범의 곡을 오류로 동기화를 멈추는 대신 다시 검색해 추가해요. 'Qobuz에서 열기'가 이제 휴대폰에서도 작동하고(Qobuz 스토어 검색), 곡을 직접 매칭할 때 Qobuz 곡 링크를 붙여 넣을 수 있어요. Desktop과 Docker에도 적용돼요.",
+   "zh": "Trackhop 2.4.2。修复。Qobuz：以新 ID 重新发行的专辑中的歌曲会重新搜索并添加，不再因错误中止同步。“在 Qobuz 中打开”现在可在手机上使用（Qobuz 商店搜索），手动匹配歌曲时可以粘贴 Qobuz 歌曲链接。Desktop 和 Docker 同样适用。"
+  }
+ },
+ {
+  "id": "server-v2.4.2",
+  "kind": "server",
+  "version": "2.4.2",
+  "date": "2026-12-18",
+  "notes": {
+   "en": "Released with the app's 2.4.2.\n\n- **Qobuz, albums released again**: Qobuz gives an album released again new track ids and refused the old ones when added (\"You must pass at least one parameter when using an IN() condition\"); five in a row stopped the adding and failed the sync on every run. The ids of a refused addition are now looked up on Qobuz, and those it no longer offers are forgotten and searched again in the same run (log: \"ids it no longer offers\"). Nothing is checked before adding.\n- **Qobuz links**: a Qobuz track's link (`open.qobuz.com/track/<id>`, as its app shares it) can be pasted when matching a song by hand, and Qobuz tracks open on `open.qobuz.com` (exports with links included)."
+  }
+ },
+ {
   "id": "v2.4.1",
   "kind": "app",
   "version": "2.4.1",
