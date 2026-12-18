@@ -2290,6 +2290,7 @@
     <string name="backup_device_other">l\'autre appareil</string>
     <string name="note_duplicates_repaired">Doublons retirés de la destination : %1$d. Chacun de ces titres y était deux fois et n\'est qu\'une fois dans la source.</string>
     <string name="note_lost_matches">%1$s n\'avait plus %2$d correspondances enregistrées (sa bibliothèque a été réanalysée) : recherchées à nouveau.</string>
+    <string name="note_lost_matches_catalogue">%1$s ne proposait plus %2$d correspondances enregistrées (titres republiés sous de nouveaux identifiants) : recherchées à nouveau.</string>
     <string name="note_rejected_adds">%2$s a refusé %1$d titres lors de leur ajout (%3$s). Ils ont été trouvés, donc ils ne sont pas comptés comme introuvables : choisis une autre version dans Vérifier, ou ignore-les.</string>
     <string name="note_shared_songs">%1$d titres de la source sont le même morceau qu\'un autre (deux versions ou deux albums) : %2$s ne garde chaque morceau qu\'une fois, il en a donc %1$d de moins.</string>
     <string name="note_unlisted_repaired">Réparée : %1$d entrées de cette playlist sur %2$s ne menaient à aucun titre (ids d\'avant une nouvelle analyse) et ont été retirées.</string>

@@ -13,6 +13,7 @@ import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.WantedBuy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
@@ -157,6 +158,15 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
         offerOf(a.string("offer"))
     }
 
+    /**
+     * Qobuz gives an album released again new track ids and refuses the old ones when added (its
+     * answer: "You must pass at least one parameter when using an IN() condition"): the ids of a
+     * refused addition are looked up ([offer]), and those it no longer offers are searched again.
+     */
+    override val checksIdsAtWrite: Boolean get() = true
+
+    override suspend fun lostIds(ctx: Env, ids: Collection<String>): Set<String>? = lostByOffer(ctx, ids)
+
     /** Through the Bridge's `qobuz.find`, which reads only until the tracks turn up; an older Bridge reads the whole playlist. */
     override suspend fun findEntries(ctx: Env, playlistId: String, tracks: List<Track>, seen: (List<Track>) -> Unit): List<Track> {
         if (MusicProvider.isLibrary(playlistId)) return super.findEntries(ctx, playlistId, tracks, seen)
@@ -168,7 +178,12 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
         }) { super.findEntries(ctx, playlistId, tracks, seen) }
     }
 
-    override fun webSearchUrl(ctx: Env, query: String): String = "https://play.qobuz.com/search?q=" + Uri.encode(query)
+    /**
+     * Qobuz's store search, in the phone's storefront: play.qobuz.com turns phones away ("at least
+     * 1024 pixels"). A song found there opens in Qobuz's app, whose Share gives the link to paste.
+     */
+    override fun webSearchUrl(ctx: Env, query: String): String =
+        java.util.Locale.getDefault().let { "https://www.qobuz.com/" + WantedBuy.qobuzLocale(it.language, it.country) + "/search?q=" + Uri.encode(query) }
 
     override suspend fun search(ctx: Env, track: Track): List<Track> {
         if (track.kind.isNotEmpty()) return emptyList()

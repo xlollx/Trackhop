@@ -2235,6 +2235,7 @@
     <string name="backup_device_other">另一台设备</string>
     <string name="note_duplicates_repaired">已从目标中移除重复项：%1$d 个。这些歌曲在目标中各出现两次，而来源中只有一次。</string>
     <string name="note_lost_matches">%1$s 已不再有 %2$d 个已保存的匹配（其曲库已重新扫描）：已重新搜索。</string>
+    <string name="note_lost_matches_catalogue">%1$s 已不再提供 %2$d 个已保存的匹配（歌曲以新的 ID 重新发行）：已重新搜索。</string>
     <string name="note_rejected_adds">%2$s 在添加时拒绝了 %1$d 首歌曲（%3$s）。这些歌曲已找到，因此不计为未找到：请在“检查”中选择其他版本，或忽略它们。</string>
     <string name="note_shared_songs">来源中有 %1$d 首与另一首是同一首歌（不同版本或不同专辑）：%2$s 每首歌只保留一次，因此少了 %1$d 首。</string>
     <string name="note_unlisted_repaired">已修复：%2$s 上此播放列表有 %1$d 个条目不指向任何歌曲（重新扫描前的 ID），已移除。</string>

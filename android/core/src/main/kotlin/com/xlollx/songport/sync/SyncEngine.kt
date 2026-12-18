@@ -2386,7 +2386,7 @@ class SyncEngine(
                 }
             }
             env.log("engine", "${job.name}: ${dst.displayName} no longer has ${lost.size} of the ${missing.size} ${tracksWord(missing.size)} it did not take " +
-                "(ids from before a scan of its library), searched again: ${instead.size} found under a new id${few(instead.values.map { it.toString() })}" +
+                (if (dst.losesIds) "(ids from before a scan of its library)" else "(ids it no longer offers: released again under new ones?)") + ", searched again: ${instead.size} found under a new id${few(instead.values.map { it.toString() })}" +
                 (if (present.isEmpty()) "" else ", ${present.size} there already${few(present.map { it.toString() })}") +
                 (if (notFound.isEmpty()) "" else ", ${notFound.size} not found${few(notFound.map { it.toString() })}") +
                 (if (unsearched.isEmpty()) "" else ", ${unsearched.size} not searched (${outcomes.first { it.failed != null }.failed?.take(120)}), left for the next run${few(unsearched.map { it.toString() })}") +
@@ -2515,7 +2515,7 @@ class SyncEngine(
                         // in its place. The rest go one by one as ever, no longer taken down with it. The
                         // server's answer about the ids decides, never the 404 alone (a playlist deleted
                         // meanwhile answers that too).
-                        val retry = if (dst.losesIds && missing.isNotEmpty()) againAtWrite(missing, listedNow) else missing
+                        val retry = if (dst.checksIdsAtWrite && missing.isNotEmpty()) againAtWrite(missing, listedNow) else missing
                         for ((i, t) in retry.withIndex()) {
                             if (addStopped != null || offline) break
                             if (limitedWhy != null) { notAdded += retry.subList(i, retry.size); break }
@@ -2584,7 +2584,7 @@ class SyncEngine(
                 unmatched += sources.filterKeys { it in lost }.values.filter { it.id !in foundFor }.distinctBy { it.id }
             }
         }
-        if (lostSeen > 0) notes += str("note_lost_matches", dst.displayName, lostSeen)
+        if (lostSeen > 0) notes += str(if (dst.losesIds) "note_lost_matches" else "note_lost_matches_catalogue", dst.displayName, lostSeen)
         // Not found again in place of an id lost while adding: not found, like any other (#95).
         unmatched += notFoundAgain.filter { s -> unmatched.none { it.id == s.id } }
         // What the service refused, with its answer: one line per answer, each song named, and a note.
@@ -3294,6 +3294,11 @@ class SyncEngine(
         // Il link del brano incollato: si aggiunge quello, letto dal servizio quando possibile. I link
         // brevi delle app (amzn.eu, spotify.link...) si seguono fino all'indirizzo vero.
         val kind = source?.kind?.ifEmpty { null } ?: MusicProvider.libraryKind(playlistId).orEmpty()
+        // A song's link only the target reads (Qobuz's, from its app's Share): that song, by its id.
+        if (kind.isEmpty()) TrackLinks.ownLink(dst.serviceId, query)?.let { id ->
+            val t = runCatching { dst.track(env, id) }.getOrNull()
+            return TargetSearch(listOf(hit(t ?: dst.rehydrate(Track(id = id, title = str("link_track_unknown"), album = id)), TargetSearch.Kind.SONG)))
+        }
         (TrackLinks.parse(query) ?: resolveShortLink(query)?.let { TrackLinks.parse(it) })?.let { ref0 ->
             // A song's link on an album or artist row (saved albums, followed artists): the song is
             // not what goes there, its album or its artist is. They are looked up by name on the

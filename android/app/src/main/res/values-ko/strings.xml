@@ -2234,6 +2234,7 @@
     <string name="backup_device_other">다른 기기</string>
     <string name="note_duplicates_repaired">대상에서 중복을 삭제했어요: %1$d개. 이 곡들은 대상에 두 번 있었고 원본에는 한 번만 있어요.</string>
     <string name="note_lost_matches">%1$s에 저장된 매칭 %2$d개가 더 이상 없었어요(라이브러리를 다시 스캔했어요): 다시 검색했어요.</string>
+    <string name="note_lost_matches_catalogue">%1$s에서 저장된 매칭 %2$d개를 더 이상 제공하지 않았어요(새 ID로 다시 발매된 곡): 다시 검색했어요.</string>
     <string name="note_rejected_adds">%2$s에서 추가할 때 %1$d곡을 거부했어요(%3$s). 찾은 곡이라 찾지 못한 곡으로 세지 않았어요. 검토에서 다른 버전을 고르거나 무시하세요.</string>
     <string name="note_shared_songs">원본의 %1$d곡은 다른 곡과 같은 곡입니다(다른 버전 또는 다른 앨범): %2$s은(는) 같은 곡을 한 번만 담으므로 %1$d곡 적게 됩니다.</string>
     <string name="note_unlisted_repaired">복구했어요: %2$s의 이 플레이리스트에서 %1$d개 항목이 어떤 곡으로도 이어지지 않아(다시 스캔하기 전의 ID) 삭제했어요.</string>
