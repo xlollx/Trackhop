@@ -138,4 +138,18 @@ class ReleasedAgainTest {
         assertEquals(emptyMap<String, String>(), r.rejected)
         assertNull(env.store.cachedMatch("msrc", "s2", FileStore.matchTarget("qobuzish", "t")))
     }
+
+    /** Found again under a name the blocklist refuses (a guest the source does not credit): left out, not remembered. */
+    @Test fun aSongFoundAgainUnderABlockedNameIsLeftOut() {
+        src.lists["p"] = mutableListOf(Track(id = "g", title = "Night", artists = listOf("Main"), durationMs = 200_000))
+        dst.catalogue += Track(id = "new-g", title = "Night (feat. Blocked Band)", artists = listOf("Main"), durationMs = 200_000)
+        dst.lists["t"] = ArrayList()
+        env.store.putMatches(mapOf(key("g") to "old-g"))
+        env.store.updateSettings { it.copy(blocklist = listOf(Blocklist.parse("Blocked Band", 1)!!)) }
+        val r = run()
+        assertTrue(dst.lists["t"]!!.isEmpty())
+        assertNull(env.store.cachedMatch("msrc", "g", FileStore.matchTarget("qobuzish", "t")))
+        assertTrue(env.logs.toString(), env.logs.any { "the blocklist refuses" in it })
+        assertEquals(emptyMap<String, String>(), r.rejected)
+    }
 }

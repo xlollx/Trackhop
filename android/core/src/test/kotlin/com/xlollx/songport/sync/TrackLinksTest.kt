@@ -42,6 +42,10 @@ class TrackLinksTest {
         assertEquals("463992554", TrackLinks.ownLink("qobuz_web", "Listen on Qobuz: https://play.qobuz.com/track/463992554?x=1"))
         assertNull(TrackLinks.ownLink("deezer_bridge", "https://open.qobuz.com/track/463992554"))
         assertNull(TrackLinks.ownLink("qobuz_web", "https://open.qobuz.com/album/pputstjog9uh3"))
+        assertEquals("463992554", TrackLinks.ownLink("qobuz_web", "open.qobuz.com/track/463992554"))
+        assertNull(TrackLinks.ownLink("qobuz_web", "https://example.org/open.qobuz.com/track/123"))
+        assertNull(TrackLinks.ownLink("qobuz_web", "https://evilopen.qobuz.com.example/track/123"))
+        assertNull(TrackLinks.ownLink("qobuz_web", "https://open.qobuz.com/track/123abc"))
         assertNull(ref("https://open.qobuz.com/track/463992554"))
         assertEquals("https://open.qobuz.com/track/463992554", TrackLinks.url("qobuz_web", "463992554"))
     }

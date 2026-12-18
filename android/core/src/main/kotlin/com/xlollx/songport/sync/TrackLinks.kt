@@ -59,7 +59,8 @@ object TrackLinks {
         else -> null
     }
 
-    private val QOBUZ_TRACK = Regex("""(?:open|play)\.qobuz\.com/track/(\d+)""")
+    /** Qobuz's own hosts only (not a path or another host that merely contains one), the id up to its end. */
+    private val QOBUZ_TRACK = Regex("""(?:^|[\s(<"']|https?://)(?:open|play)\.qobuz\.com/track/(\d+)(?=$|[/?#\s)>"'])""")
 
     /** True se un link di [service] riguarda il servizio [serviceId] di un connettore (anche via Bridge). */
     /**
