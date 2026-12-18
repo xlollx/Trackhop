@@ -82,7 +82,7 @@ plugin whose status answers carry no `slots`, since it would serve the first acc
 | `soundcloud.` | `status`, `disconnect`, `playlists`, `playlistInfo`, `version`, `tracks`, `search`, `create`, `add`, `remove`, `reorder`, `rename`, `visibility`, `delete` |
 | `liveone.` | `status`, `disconnect`, `presets`, `search`, `add` |
 | `anghami.` | `status`, `disconnect`, `playlists`, `tracks`, `search`, `create`, `add`, `remove`, `rename`, `delete` |
-| `qobuz.` | `status`, `disconnect`, `playlists`, `tracks`, `search`, `create`, `add`, `remove`, `rename`, `visibility`, `delete`, `offer` |
+| `qobuz.` | `status`, `disconnect`, `playlists`, `tracks`, `search`, `create`, `add`, `remove`, `rename`, `visibility`, `delete`, `offer`, `editions`, `album` |
 | `net.` | `status`, `fetch`, `chunk`: the public pages of the link sources and TikTok, for the store builds |
 | `audio.` | `recognize`: the song in a TikTok video's sound |
 
@@ -161,6 +161,16 @@ say: not confirmed, as without the lookup). A failed lookup answers `error` and,
 lookup away). A plugin without them gives no count and answers `error` ("unknown method") to
 `qobuz.offer`: Trackhop then removes at most five songs gone from the favourites without a
 confirmation, as before.
+
+### Qobuz editions not offered in a country (`qobuz.editions`, `qobuz.album`)
+
+From Trackhop 2.4.3, when Qobuz refuses a track it no longer offers and a search finds no other id,
+Trackhop looks for the same song on the album's other editions. `qobuz.editions` with `arg` a search
+text (artist and album) and `track` in the extras (the refused track's id) answers `json`: album rows
+(`kind` `album`), from the catalogue search and the discography of the track's artist, the track's
+own album last; `said` tells what was found, for the log. `qobuz.album` with `arg` an album id answers
+`json`: its tracks, as `qobuz.search` gives them (also used for an album's link pasted in the review).
+A plugin without them answers `error` ("unknown method"): Trackhop then searches as before.
 
 ### TicketOne pages for Concerts (`ticketone.read`)
 
