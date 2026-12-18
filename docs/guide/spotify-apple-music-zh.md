@@ -3,6 +3,7 @@ title: 将 Spotify 歌单转移到 Apple Music
 description: 使用一款开源 Android 应用，免费将 Spotify 歌单和喜欢的歌曲转移到 Apple Music，并保持同步。无需 Trackhop 账号，不限歌曲数量，也不需要 Mac。
 lang: zh
 i18n: spotify-apple
+faq: transfer
 ---
 
 # 将 Spotify 歌单转移到 Apple Music

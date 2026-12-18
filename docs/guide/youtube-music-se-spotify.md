@@ -3,6 +3,7 @@ title: YouTube Music की प्लेलिस्ट Spotify में ट्
 description: YouTube Music की प्लेलिस्ट और पसंदीदा गाने Spotify में मुफ़्त कॉपी करें और उन्हें सिंक में रखें। ओपन सोर्स, Android, Windows, macOS, Linux और Docker पर, बिना किसी अकाउंट के।
 lang: hi
 i18n: ytm-spotify
+faq: transfer
 ---
 
 # YouTube Music की प्लेलिस्ट Spotify में ट्रांसफर करें

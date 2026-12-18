@@ -23,6 +23,27 @@ class DesktopTest {
         assertEquals(File("/Users/me", "Library/Application Support/Trackhop"), DesktopApp.dataDir(emptyMap(), "Mac OS X", "/Users/me"))
     }
 
+    @Test fun theTitleBarTakesThePagesBarWithTextThatReadsOnIt() {
+        val dark = TitleBar.colors("21, 21, 23")!!
+        assertEquals(0x171515, dark.caption)
+        assertEquals(0xFFFFFF, dark.text)
+        assertTrue(dark.dark)
+        val light = TitleBar.colors("248,248,249")!!
+        assertEquals(0x000000, light.text)
+        assertFalse(light.dark)
+        assertNull(TitleBar.colors("256,0,0"))
+        assertNull(TitleBar.colors("1,2"))
+        assertNull(TitleBar.colors("javascript:alert(1)"))
+    }
+
+    @Test fun everyStyleSaysTheColourOfItsBar() {
+        assertTrue(Html.CSS.contains(":root{--bar:#000;"))
+        for (style in Look.STYLES.map { it.first }) {
+            val block = Html.CSS.substringAfter("html[data-style=$style][data-style]{").substringBefore("}")
+            assertTrue(style, "--bar:" in block)
+        }
+    }
+
     @Test fun theStorePackageLeavesStartingWithTheComputerToWindows() {
         assertTrue(Autostart.storePackage("C:\\Program Files\\WindowsApps\\xlollx.TrackhopDesktop_1.5.2.0_x64__abc\\Trackhop.exe"))
         assertFalse(Autostart.storePackage("C:\\Users\\me\\AppData\\Local\\Trackhop\\Trackhop.exe"))

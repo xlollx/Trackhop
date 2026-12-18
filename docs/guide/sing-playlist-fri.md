@@ -3,6 +3,7 @@ title: ซิงก์เพลย์ลิสต์ฟรีระหว่า�
 description: ซิงก์เพลย์ลิสต์ได้ฟรีระหว่าง Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, Navidrome, Jellyfin และ Plex ไม่ต้องสมัครแพ็กเกจ ไม่จำกัดจำนวนเพลง และไม่ต้องมีบัญชี เป็นโอเพนซอร์สและใช้งานได้บน Android, Windows, macOS, Linux และ Docker
 lang: th
 i18n: transfer
+faq: transfer
 ---
 
 # ซิงก์เพลย์ลิสต์ฟรี โดยไม่มีเงื่อนไขแอบแฝง

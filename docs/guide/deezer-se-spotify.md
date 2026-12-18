@@ -3,6 +3,7 @@ title: Deezer प्लेलिस्ट को Spotify पर ट्रां�
 description: Deezer प्लेलिस्ट और पसंदीदा गाने मुफ़्त में Spotify पर ले जाएँ और उन्हें सिंक में रखें। ओपन सोर्स, Android, Windows, macOS, Linux और Docker पर उपलब्ध।
 lang: hi
 i18n: deezer-spotify
+faq: transfer
 ---
 
 # Deezer प्लेलिस्ट को Spotify पर ट्रांसफ़र करें

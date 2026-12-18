@@ -1,0 +1,13 @@
+{%- comment -%}
+  The questions at the end of a transfer guide (front matter `faq: transfer`), in the page's language
+  (_data/guide_faq.yml). The FAQPage JSON-LD in the page's head (guide-ld.html) is made from the same text.
+{%- endcomment -%}
+{%- assign gfl = page.lang | default: 'en' | slice: 0, 2 -%}
+{%- assign gf = site.data.guide_faq[gfl] | default: site.data.guide_faq.en -%}
+<section class="guide-faq" aria-labelledby="guide-faq">
+<h2 id="guide-faq">{{ gf.h }}</h2>
+{%- for f in gf.faq %}
+<h3>{{ f.q }}</h3>
+<p>{{ f.a }}</p>
+{%- endfor %}
+</section>

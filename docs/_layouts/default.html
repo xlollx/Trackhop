@@ -28,7 +28,10 @@
   <link rel="apple-touch-icon" href="{{ '/assets/apple-touch-icon.png' | relative_url }}">
   {%- if page.url == "/" %}
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Trackhop","url":"https://trackhop.org/",
+  {%- assign app_release = site.data.releases | where: "kind", "app" | first %}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://trackhop.org/#app","name":"Trackhop","url":"https://trackhop.org/",
+   {%- if app_release %}"softwareVersion":"{{ app_release.version }}","dateModified":"{{ app_release.date }}",{% endif %}
+   "featureList":["Copy playlists and liked songs between music services","Keep them in sync on a schedule, removals too if wanted","Two-way sync","Matching by ISRC, then title, artist and duration","Review of the songs not found, with suggestions","Scheduled backups of all playlists","Duplicate cleanup","No account, no ads, no track limit"],
    "description":"{{ site.description | escape }}","applicationCategory":"MultimediaApplication",
    "operatingSystem":"Android 8.0+, Windows 10/11, macOS 11+, Linux, Docker",
    "offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},
@@ -43,6 +46,7 @@
   </script>
   {%- endif %}
   {%- if page.hopback_ld %}{% include hopback-ld.html %}{% endif %}
+  {%- if page.url contains '/guide/' and page.url != '/guide/' %}{% include guide-ld.html %}{% endif %}
   <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   {%- if page.css %}
   <link rel="stylesheet" href="{{ page.css | relative_url }}?v={{ site.time | date: '%s' }}">
@@ -462,11 +466,16 @@
     })();
   </script>
   <main class="{{ page.main_class | default: 'prose' }}">
+{%- assign body = content -%}
+{%- if page.faq == 'transfer' %}{% capture guide_faq %}{% include guide-faq.html %}{% endcapture %}
+{%- if body contains '<h2>Other transfers</h2>' %}{% assign before_other = guide_faq | append: '<h2>Other transfers</h2>' %}{% assign body = body | replace_first: '<h2>Other transfers</h2>', before_other %}
+{%- else %}{% assign body = body | append: guide_faq %}{% endif %}
+{%- endif %}
 {%- if page.url contains '/guide/' and page.bridge != false %}{% capture bridge_card %}</h1>
 {% include bridge-card.html %}{% endcapture %}
-{{ content | replace_first: '</h1>', bridge_card }}
+{{ body | replace_first: '</h1>', bridge_card }}
 {%- else %}
-{{ content }}
+{{ body }}
 {%- endif %}
   </main>
   <footer class="foot">

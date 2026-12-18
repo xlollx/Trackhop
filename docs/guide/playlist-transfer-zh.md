@@ -3,6 +3,7 @@ title: 在 Spotify、YouTube Music、Apple Music 和 Deezer 之间免费迁移�
 description: 免费将歌单从 Spotify 迁移到 YouTube Music、Apple Music、Amazon Music、TIDAL 或 Deezer，并保持同步。开源应用，无需账号，没有限制。
 lang: zh
 i18n: transfer
+faq: transfer
 ---
 
 # 在不同音乐服务之间免费迁移歌单

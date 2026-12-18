@@ -3,6 +3,7 @@ title: Chuyển danh sách phát Deezer sang Spotify
 description: Chuyển miễn phí danh sách phát và bài hát yêu thích trên Deezer sang Spotify, đồng thời giữ chúng luôn đồng bộ. Mã nguồn mở, hỗ trợ Android, Windows, macOS, Linux và Docker.
 lang: vi
 i18n: deezer-spotify
+faq: transfer
 ---
 
 # Chuyển danh sách phát Deezer sang Spotify

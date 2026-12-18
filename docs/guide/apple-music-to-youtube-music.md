@@ -1,6 +1,7 @@
 ---
 title: Transfer Apple Music playlists to YouTube Music (and back)
 description: Move Apple Music playlists to YouTube Music, or YouTube Music to Apple Music, for free, and keep them in sync. Open-source Android app, no Mac or iPhone needed.
+faq: transfer
 ---
 
 # Transfer Apple Music playlists to YouTube Music, and back

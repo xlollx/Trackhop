@@ -3,6 +3,7 @@ title: Apple Music 플레이리스트를 Spotify로 옮기기
 description: 무료 오픈 소스 Android 앱으로 Apple Music 플레이리스트와 라이브러리를 Spotify로 옮기거나 계속 동기화하세요. Mac이나 iPhone이 필요 없습니다.
 lang: ko
 i18n: apple-spotify
+faq: transfer
 ---
 
 # Apple Music 플레이리스트를 Spotify로 옮기기

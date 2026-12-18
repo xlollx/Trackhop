@@ -1,6 +1,7 @@
 ---
 title: Transfer Spotify playlists to Amazon Music
 description: Move Spotify playlists and liked songs to Amazon Music for free, and keep them in sync, with an open-source Android app. No account, no track limit.
+faq: transfer
 ---
 
 # Transfer Spotify playlists to Amazon Music

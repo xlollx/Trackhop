@@ -3,6 +3,7 @@ title: Перенос плейлистов YouTube Music в Spotify
 description: Бесплатно переносите плейлисты и любимые треки из YouTube Music в Spotify и синхронизируйте их. Открытый исходный код, Android, Windows, macOS, Linux и Docker, без регистрации.
 lang: ru
 i18n: ytm-spotify
+faq: transfer
 ---
 
 # Перенос плейлистов YouTube Music в Spotify

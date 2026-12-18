@@ -3,6 +3,7 @@ title: Перенос плейлистов из Deezer в Spotify
 description: Бесплатно переносите плейлисты и любимые треки из Deezer в Spotify и поддерживайте их синхронизацию. Приложение с открытым исходным кодом для Android, Windows, macOS, Linux и Docker.
 lang: ru
 i18n: deezer-spotify
+faq: transfer
 ---
 
 # Перенос плейлистов из Deezer в Spotify

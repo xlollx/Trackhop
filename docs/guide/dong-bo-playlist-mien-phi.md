@@ -3,6 +3,7 @@ title: Đồng bộ playlist miễn phí giữa Spotify, YouTube Music, Apple Mu
 description: Đồng bộ playlist miễn phí giữa Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, Navidrome, Jellyfin và Plex. Không cần gói thuê bao, không giới hạn bài hát, không cần tài khoản. Mã nguồn mở, chạy trên Android, Windows, macOS, Linux và Docker.
 lang: vi
 i18n: transfer
+faq: transfer
 ---
 
 # Đồng bộ playlist miễn phí, không kèm điều kiện
