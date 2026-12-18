@@ -43,6 +43,28 @@ class TranslitTest {
         assertFalse(Translit.foreign("Beyoncé – Déjà Vu, Việt Nam"))
     }
 
+    @Test fun anotherArtistOnlyWhenBothAreKnownAndDifferInEveryScript() {
+        // The review's filter of proposals ("not available in your country"): the same artist in Latin letters is not another one.
+        assertFalse(Matcher.otherArtist(listOf("Кино"), listOf("Kino")))
+        assertFalse(Matcher.otherArtist(listOf("Architects"), listOf("Architects")))
+        assertTrue(Matcher.otherArtist(listOf("Architects"), listOf("Stoneload")))
+        assertTrue(Matcher.otherArtist(listOf("Кино"), listOf("Stoneload")))
+        // Unknown on either side: never "another artist".
+        assertFalse(Matcher.otherArtist(emptyList(), listOf("Stoneload")))
+        assertFalse(Matcher.otherArtist(listOf("Architects"), listOf("")))
+        assertFalse(Matcher.otherArtist(listOf("!!!"), listOf("!!!")))
+        assertFalse(Matcher.otherArtist(listOf("x"), listOf("Stoneload")))
+        assertTrue(Matcher.otherArtist(listOf("Kino", "x"), listOf("Stoneload", "x")))
+        // Two non-Latin scripts, one artist; a name that cannot be read in Latin letters is not "another".
+        assertFalse(Matcher.otherArtist(listOf("Кино"), listOf("Κίνο")))
+        assertFalse(Matcher.otherArtist(listOf("宇多田ヒカル"), listOf("Hikaru Utada")))
+    }
+
+    @Test fun theSameArtistAcrossScriptsWithTheSwitchOff() {
+        Features.build = false
+        assertFalse(Matcher.otherArtist(listOf("Кино"), listOf("Kino")))
+    }
+
     @Test fun theSameSongInTwoScripts() {
         val pairs = listOf(
             t("Группа крови", "Кино") to t("Gruppa krovi", "Kino"),

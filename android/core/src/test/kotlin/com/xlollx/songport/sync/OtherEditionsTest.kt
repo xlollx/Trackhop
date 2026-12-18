@@ -138,6 +138,16 @@ class OtherEditionsTest {
         assertTrue(items["s1"]!!.unavailable && !items["s1"]!!.absent)
     }
 
+    @Test fun aSongNotAvailableInTheCountryIsNotProposedAnotherArtistsSong() {
+        regional()
+        dst.catalogue.removeAll { it.id == "pl-s1" }
+        // What the search gives besides: the same title by someone else, close enough to be proposed.
+        dst.stale += song(1).copy(id = "other", artists = listOf("Stoneload"))
+        val r = run()
+        assertEquals(listOf("s1"), r.unavailable)
+        assertNull(r.suggestions["s1"])
+    }
+
     @Test fun aSongNoSearchFindsIsStillAbsentNotUnavailable() {
         regional(searchable = false)
         dst.catalogue.clear()

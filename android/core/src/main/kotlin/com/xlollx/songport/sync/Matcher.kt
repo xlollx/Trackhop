@@ -456,6 +456,25 @@ object Matcher {
     fun artistScore(a: List<String>, b: List<String>): Double =
         artistScoreN(a.map { Hanzi.simplified(normalizeArtist(it)) }.filter { it.isNotEmpty() }, b.map { Hanzi.simplified(normalizeArtist(it)) }.filter { it.isNotEmpty() })
 
+    /**
+     * Another artist for sure: only when it can be told. Both sides known (a name left once
+     * normalized, not the "x" some services put for none), and different even once every name is
+     * in Latin letters ("Кино", "Κίνο" and "Kino" are one artist). A name that cannot be put in
+     * Latin letters makes it unknown, never "another": keeping a proposal is the safe side.
+     */
+    fun otherArtist(a: List<String>, b: List<String>): Boolean {
+        val ka = a.filter { !placeholder(it) && normalizeArtist(it).isNotEmpty() }
+        val kb = b.filter { !placeholder(it) && normalizeArtist(it).isNotEmpty() }
+        if (ka.isEmpty() || kb.isEmpty()) return false
+        if (artistScore(ka, kb) >= 0.9) return false
+        val la = ka.map { if (Translit.foreign(it)) Translit.latin(it) ?: return false else it }
+        val lb = kb.map { if (Translit.foreign(it)) Translit.latin(it) ?: return false else it }
+        if (artistScore(la, lb) >= 0.9) return false
+        // Told by consonants alone (Hebrew, Arabic): as the match itself compares them.
+        if (ka.any { x -> kb.any { y -> acrossScripts(x, y, 1.0, ::normalizeArtist) >= 0.9 } }) return false
+        return true
+    }
+
     private fun artistScoreN(na: List<String>, nb: List<String>): Double {
         if (na.isEmpty() || nb.isEmpty()) return 0.5 // sconosciuto: neutro
         var best = 0.0
