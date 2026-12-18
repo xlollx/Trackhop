@@ -1,6 +1,7 @@
 ---
 title: Transfer Spotify playlists to Deezer
 description: Move Spotify playlists and liked songs to Deezer for free, and keep them in sync. Open source, on Android, Windows, macOS, Linux and Docker, no account, no limits.
+faq: transfer
 ---
 
 # Transfer Spotify playlists to Deezer

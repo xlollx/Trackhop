@@ -1,0 +1,32 @@
+{%- comment -%}
+  Structured data of a guide page (any page under /guide/ but the index): the article itself (TechArticle, with
+  the dates of its file in git from _data/lastmod.json, written by scripts/site_data.py lastmod), the path to it
+  from the home page of its language (BreadcrumbList), and with `faq: transfer` the questions the page shows at
+  its end (FAQPage, the same text as guide-faq.html). The app it is about is the home page's (#app).
+{%- endcomment -%}
+{%- assign gl = page.lang | default: 'en' -%}
+{%- assign dates = site.data.lastmod[page.path] -%}
+{%- assign home = site.data.i18n_pages.home[gl] | default: '/' -%}
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"TechArticle","@id":"{{ page.url | absolute_url }}#article",
+   "headline":{{ page.title | default: site.title | jsonify }},"description":{{ page.description | default: site.description | jsonify }},
+   "inLanguage":"{{ gl }}","url":"{{ page.url | absolute_url }}","mainEntityOfPage":"{{ page.url | absolute_url }}",
+   {%- if dates %}"datePublished":"{{ dates[0] }}","dateModified":"{{ dates[1] }}",{% endif %}
+   "image":"{{ page.og_image | default: '/assets/og-image.png' | absolute_url }}",
+   "author":{"@type":"Person","name":"xlollx","url":"https://github.com/xlollx"},
+   "publisher":{"@type":"Person","name":"xlollx","url":"https://github.com/xlollx"},
+   "about":{"@type":"SoftwareApplication","@id":"https://trackhop.org/#app","name":"Trackhop"},
+   "isPartOf":{"@type":"WebSite","@id":"https://trackhop.org/#website","name":"Trackhop","url":"https://trackhop.org/"}}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+   {"@type":"ListItem","position":1,"name":"Trackhop","item":"https://trackhop.org{{ home }}"},
+   {"@type":"ListItem","position":2,"name":{{ page.title | default: site.title | jsonify }},"item":"{{ page.url | absolute_url }}"}]}
+  </script>
+{%- if page.faq == 'transfer' %}
+{%- assign gf = site.data.guide_faq[gl | slice: 0, 2] | default: site.data.guide_faq.en %}
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"{{ gl }}","mainEntity":[{% for f in gf.faq %}
+   {"@type":"Question","name":{{ f.q | jsonify }},"acceptedAnswer":{"@type":"Answer","text":{{ f.a | strip_html | jsonify }}}}{% unless forloop.last %},{% endunless %}{% endfor %}]}
+  </script>
+{%- endif %}

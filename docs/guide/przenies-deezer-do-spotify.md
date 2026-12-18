@@ -3,6 +3,7 @@ title: Przenoszenie playlist z Deezera do Spotify
 description: Przenoś playlisty i ulubione utwory z Deezera do Spotify za darmo i synchronizuj je na bieżąco. Otwarte oprogramowanie na Androida, Windows, macOS, Linuksa i Dockera.
 lang: pl
 i18n: deezer-spotify
+faq: transfer
 ---
 
 # Przenoszenie playlist z Deezera do Spotify

@@ -1,6 +1,7 @@
 ---
 title: Move Spotify playlists to TIDAL
 description: Copy Spotify playlists and liked songs to TIDAL with exact ISRC matching, and keep them in sync. Free, open source, on Android.
+faq: transfer
 ---
 
 # Move Spotify playlists to TIDAL

@@ -1,6 +1,7 @@
 ---
 title: Transfer Deezer playlists to YouTube Music
 description: Copy Deezer playlists and favourite tracks to YouTube Music, with the song version preferred over music videos, and keep them in sync. Free and open source, no account.
+faq: transfer
 ---
 
 # Transfer Deezer playlists to YouTube Music

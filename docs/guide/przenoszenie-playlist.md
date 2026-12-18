@@ -3,6 +3,7 @@ title: Przenoszenie playlist między Spotify, YouTube Music, Apple Music i Deeze
 description: Przenieś playlisty ze Spotify do YouTube Music, Apple Music, Amazon Music, TIDAL lub Deezer za darmo i synchronizuj je. Aplikacja open source, bez konta i bez limitów.
 lang: pl
 i18n: transfer
+faq: transfer
 ---
 
 # Przenoszenie playlist między serwisami, za darmo

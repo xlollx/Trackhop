@@ -1,12 +1,10 @@
 # GitHub Pages: the project site (landing page, guide, privacy policy) and the Deezer redirect page.
 title: Trackhop
-description: Playlist sync across music services, on your phone.
+description: Free, open source playlist sync across music services
 url: https://trackhop.org
 baseurl: ""
-plugins:
-  - jekyll-sitemap
 # Pages are linked without ".html" (guide/docker, privacy-policy): the permalinks say so too, so the
-# sitemap and the canonical links name the same address the links use (the files on disk keep
+# sitemap (docs/sitemap.xml) and the canonical links name the same address the links use (the files on disk keep
 # their .html, which GitHub Pages serves for the bare path). The two index pages keep their folder.
 defaults:
   - scope:
@@ -22,7 +20,7 @@ defaults:
       path: "guide/index.md"
     values:
       permalink: /guide/
-  # robots.txt keeps its name, so the sitemap plugin sees ours and does not write its own over it.
+  # robots.txt keeps its name (it names the sitemap, docs/sitemap.xml).
   - scope:
       path: "robots.txt"
     values:

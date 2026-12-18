@@ -3,6 +3,7 @@ title: Deezer のプレイリストを Spotify に移す
 description: Deezer のプレイリストとお気に入りの曲を無料で Spotify に移し、同期を維持できます。オープンソースで、Android、Windows、macOS、Linux、Docker に対応しています。
 lang: ja
 i18n: deezer-spotify
+faq: transfer
 ---
 
 # Deezer のプレイリストを Spotify に移す

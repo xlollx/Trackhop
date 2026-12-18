@@ -3,6 +3,7 @@ title: Spotify 플레이리스트를 Apple Music으로 옮기기
 description: 물 오픈 소스 Android 앱으로 Spotify 플레이리스트와 좋아요 표시한 곡을 Apple Music으로 옮기고 계속 동기화하세요. Trackhop 계정도, 곡 수 제한도, Mac도 필요 없습니다.
 lang: ko
 i18n: spotify-apple
+faq: transfer
 ---
 
 # Spotify 플레이리스트를 Apple Music으로 옮기기

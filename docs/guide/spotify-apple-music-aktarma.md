@@ -3,6 +3,7 @@ title: Spotify çalma listelerini Apple Music'e aktarma
 description: Spotify çalma listelerinizi ve beğenilen şarkılarınızı açık kaynaklı bir Android uygulamasıyla ücretsiz olarak Apple Music'e taşıyın ve senkronize tutun. Hesap gerekmez, sınır yoktur, Mac gerekmez.
 lang: tr
 i18n: spotify-apple
+faq: transfer
 ---
 
 # Spotify çalma listelerini Apple Music'e aktarma
