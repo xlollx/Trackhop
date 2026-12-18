@@ -268,9 +268,10 @@ class QobuzWebClient(private val host: WebHost) {
      * NOT VERIFIED against a recorded session: the player was seen calling catalog/search, but its
      * `albums` part was not read then; artist/get with extra=albums is what the open-source clients
      * call. Either part failing or answering nothing leaves the other's; both failing, the search's
-     * error is thrown. The caller keeps what matches and reads it with [album].
+     * error is thrown. All the rows go back: the caller keeps what matches (few albums are read) and
+     * reads it with [album].
      */
-    fun editions(query: String, trackId: String? = null, max: Int = 40): List<TrackDto> {
+    fun editions(query: String, trackId: String? = null): List<TrackDto> {
         val lost = trackId?.let { id -> runCatching { get("track/get", mapOf("track_id" to id)) }.getOrNull() }
         val except = lost["album"]["id"].str
         val artistId = (lost["album"]["artist"]["id"].num ?: lost["performer"]["id"].num)?.toString()
@@ -283,7 +284,7 @@ class QobuzWebClient(private val host: WebHost) {
             take(get("artist/get", mapOf("artist_id" to artistId, "extra" to "albums", "offset" to "0", "limit" to "100"))["albums"]["items"])
         }
         if (out.isEmpty()) searched?.exceptionOrNull()?.let { throw it }
-        return out.values.take(max)
+        return out.values.toList()
     }
 
     /** Checks the session: reads the playlists; the account name, when the answer gives one. */

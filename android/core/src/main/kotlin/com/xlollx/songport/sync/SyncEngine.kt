@@ -2915,8 +2915,10 @@ class SyncEngine(
         val out = lost.map { (id, s) ->
             val choice = choices[s.id]
             try {
-                if (choice?.chosen != null) Again(id, s, chosenAgain(dst, targetId, s, choice, listed, lost.keys, job.policy), null, null)
-                else (searchScored(dst, targetId, s, job.policy, exclude = lost.keys) ?: otherEdition(job, dst, s, id, lost.keys))
+                // The user's own song where it is found again; else, as for any song, another edition of its album.
+                val mine = if (choice?.chosen != null) chosenAgain(dst, targetId, s, choice, listed, lost.keys, job.policy) else null
+                if (mine != null) Again(id, s, mine, null, null)
+                else ((if (choice?.chosen != null) null else searchScored(dst, targetId, s, job.policy, exclude = lost.keys)) ?: otherEdition(job, dst, s, id, lost.keys))
                     .let { Again(id, s, it?.track, it?.score, null) }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -3461,6 +3463,7 @@ class SyncEngine(
                 // country, Qobuz 18/12/2026): the same song from another edition of its album, if any.
                 chosen = editionInstead(job, dst, sourceTrack, chosen) ?: throw e
                 dst.addTracks(env, targetId, listOf(chosen))
+                env.log("engine", "${job.name}: ${dst.displayName} no longer offers $picked (id ${picked.id}): the same song from another edition added instead (${chosen.album}, id ${chosen.id})")
             }
         } else starsNow(job, dst, sourceTrack, chosen)
         store.putMatches(mapOf(FileStore.cacheKey(src.id, sourceTrack.id, side(dst.id, job)) to chosen.id))
@@ -3482,7 +3485,6 @@ class SyncEngine(
             val policy = matchPolicy(job)
             val found = dst.otherEditions(env, like, chosen.id).filter { it.id != chosen.id && it.available != false }
             Matcher.bestScored(like, found, policy.acceptThreshold, policy)?.track
-                ?.also { env.log("engine", "${job.name}: ${dst.displayName} no longer offers $chosen (id ${chosen.id}): the same song from another edition added instead (${it.album}, id ${it.id})") }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {

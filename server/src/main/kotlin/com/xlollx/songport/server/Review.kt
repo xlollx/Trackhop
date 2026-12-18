@@ -233,6 +233,11 @@ private fun Web.searchPage(r: Web.Req, job: SyncJob, report: SyncReport, base: S
     result.exceptionOrNull()?.let { body.append("""<div class="card err">${h(it.message ?: it.javaClass.simpleName)}</div>""") }
     result.getOrNull()?.let { found ->
         if (found.added.isNotEmpty()) body.append("""<div class="card">${h(env.text("search_album_added", label(job.target.provider), found.added.joinToString(", ")))}</div>""")
+        // The album took this very song too: it is no longer in the list, nothing to pick for it.
+        if (!replace && found.added.isNotEmpty() && env.store.report(report.id)?.unmatchedTracks?.none { it.id == srcId } != false) {
+            body.append("""<p><a class="button" href="$base">Back to the review</a></p>""")
+            return@let
+        }
         if (found.hits.isEmpty()) body.append("""<div class="card muted">No results. Try the title alone, or paste a link to the track.</div>""")
         if (found.albumFound == false) body.append("""<p class="muted">The album “${h(found.album)}” is not on ${h(label(job.target.provider))}.</p>""")
         for (hit in found.hits.take(25)) {
