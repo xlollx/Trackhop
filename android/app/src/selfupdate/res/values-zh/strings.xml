@@ -14,6 +14,8 @@
     <string name="self_update_downloading_pct">正在下载… %1$d%%</string>
     <string name="self_update_checking">正在检查…</string>
     <string name="self_update_installing">正在打开安装程序…</string>
+    <string name="self_update_handed">Android 正在安装。几秒后 Trackhop 会关闭：重新打开即可使用新版本。</string>
+    <string name="self_update_installing_now">正在安装…</string>
     <string name="self_update_checked">已检查：SHA-256 和签名</string>
     <string name="self_update_try_again">重试</string>
 </resources>

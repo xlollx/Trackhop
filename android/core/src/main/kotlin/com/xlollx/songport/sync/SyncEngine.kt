@@ -155,6 +155,12 @@ class SyncEngine(
     private val hints = java.util.concurrent.ConcurrentHashMap<String, Track>()
     /** Source ids whose searches on the target returned nothing at all: not there, nothing to review. */
     private val absent: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    /**
+     * Source ids whose song the target's service lists but would not take (its id refused at write,
+     * no other id or edition found, [searchLostAgain]): there, but not offered in the account's
+     * country. Never a personal server's ids lost to a scan ([MusicProvider.losesIds]).
+     */
+    private val unavailable: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     /** Personal servers whose search results carried a MusicBrainz tag, and per server the searches that showed none: see [withMbids]. */
     private val mbidTagged: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     private val mbidBlind = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicInteger>()
@@ -342,6 +348,7 @@ class SyncEngine(
                         ignored = plan.ignored, reviewTracks = plan.uncertain, notes = plan.notes, partial = true,
                         heldBack = plan.heldBackRemovals, searchInterrupted = plan.searchInterrupted,
                         suggestions = suggestionsFor(plan.unmatched), absent = plan.unmatched.filter { it.id in absent }.map { it.id },
+                        unavailable = plan.unmatched.filter { it.id in unavailable }.map { it.id },
                     ),
                 )
             }
@@ -2127,6 +2134,7 @@ class SyncEngine(
             // Not found, but something came close: the review offers it as a one-tap proposal.
             runnerUp?.takeIf { it.score >= HINT_THRESHOLD }?.let { hints[s.id] = it.track }
             if (!sawCandidates) absent += s.id else absent -= s.id
+            unavailable -= s.id
             // A library whose files show no MusicBrainz tag search after search: asking MusicBrainz
             // (a second per track) would only slow the sync down, so it stops after a few.
             if (s.mbids.isNotEmpty() && sawCandidates) {
@@ -2383,6 +2391,8 @@ class SyncEngine(
                     t == null -> {
                         notFound += a.source
                         notFoundAgain += a.source
+                        // Listed by the service, only not for this account: not "no results at all".
+                        if (!dst.losesIds) { absent -= a.source.id; unavailable += a.source.id }
                         SyncState.item(job.id, SyncState.LiveItem(a.source.live(), null, SyncState.Outcome.NOT_FOUND, track = a.source))
                     }
                     // Found under a name the blocklist refuses (a guest the source does not credit): not added
@@ -2749,6 +2759,7 @@ class SyncEngine(
             netError = if (offline) NetError.Kind.OFFLINE.name else null,
             suggestions = suggestionsFor(unmatched),
             absent = unmatched.filter { it.id in absent }.map { it.id },
+            unavailable = unmatched.filter { it.id in unavailable }.map { it.id },
             heldBack = plan.heldBackRemovals,
             searchInterrupted = plan.searchInterrupted,
             sourceEmpty = plan.sourceCount == 0 && plan.ignored == 0,
@@ -3073,6 +3084,7 @@ class SyncEngine(
             id = reportId, jobId = job.id, jobName = job.name, startedEpoch = started, durationMs = System.currentTimeMillis() - started,
             sourceCount = plan.sourceCount, unmatched = unmatched.map { it.toString() }, unmatchedTracks = unmatched, ignored = plan.ignored,
             reviewTracks = reviews, notes = notes, suggestions = suggestionsFor(unmatched), absent = unmatched.filter { it.id in absent }.map { it.id },
+            unavailable = unmatched.filter { it.id in unavailable }.map { it.id },
             searchInterrupted = plan.searchInterrupted, ratingsSet = set, blocked = plan.blocked, noVersion = plan.noVersion,
         )
     }

@@ -5,6 +5,7 @@ package com.xlollx.songport.ui
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.FiberNew
@@ -1084,14 +1085,14 @@ internal fun VanishedPage(onBackup: () -> Unit) {
             var place by rememberSaveable { mutableStateOf<String?>(null) }
             val shownRows = list.filter { place == null || it.where == place }
             val nf = remember { NumberFormat.getIntegerInstance(locale(ctx)) }
-            // How many are gone, said big, with the ghost they left.
+            // How many are gone, said big, with the crossed-out eye of what can no longer be seen.
             Surface(Modifier.fillMaxWidth(), shape = ToolHeroShape, color = MaterialTheme.colorScheme.surfaceContainer) {
                 Row(Modifier.padding(start = 22.dp, end = 18.dp, top = 10.dp, bottom = 14.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(nf.format(shownRows.size), style = MaterialTheme.typography.displayLarge.copy(fontSize = 72.sp, lineHeight = 80.sp), fontWeight = FontWeight.Black, color = id.tint(), maxLines = 1)
                         Text(stringResource(R.string.discover_vanished_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Text("👻", fontSize = 64.sp, modifier = Modifier.graphicsLayer { rotationZ = 8f; alpha = 0.9f }.clearAndSetSemantics {})
+                    Icon(Icons.Outlined.VisibilityOff, null, tint = id.tint(), modifier = Modifier.size(64.dp).graphicsLayer { rotationZ = 8f; alpha = 0.9f }.clearAndSetSemantics {})
                 }
             }
             if (places.size > 1) Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

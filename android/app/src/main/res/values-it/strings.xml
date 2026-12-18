@@ -684,6 +684,8 @@
     <string name="account_add">Aggiungi un altro account</string>
     <string name="account_remove">Rimuovi questo account</string>
     <string name="review_absent">Nessun risultato sul servizio</string>
+    <string name="review_unavailable">Non disponibile nel tuo paese su %1$s</string>
+    <string name="review_unavailable_why">%1$s lo elenca, ma non per il tuo paese, in nessuna edizione dell\'album. Ignoralo o lascialo: la prossima sync riprova.</string>
     <string name="account_test">Prova il collegamento</string>
     <string name="test_title">Prova del collegamento · %1$s</string>
     <string name="test_profile">Account</string>

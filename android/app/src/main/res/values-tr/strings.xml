@@ -684,6 +684,8 @@
     <string name="account_add">Başka hesap ekle</string>
     <string name="account_remove">Bu hesabı kaldır</string>
     <string name="review_absent">Serviste hiç sonuç yok</string>
+    <string name="review_unavailable">%1$s üzerinde ülkende kullanılamıyor</string>
+    <string name="review_unavailable_why">%1$s bu şarkıyı listeliyor ama albümün hiçbir baskısı ülkende sunulmuyor. Yok say ya da bırak: sonraki eşitleme yeniden dener.</string>
     <string name="account_test">Bağlantıyı test et</string>
     <string name="test_title">Bağlantı testi · %1$s</string>
     <string name="test_profile">Hesap</string>

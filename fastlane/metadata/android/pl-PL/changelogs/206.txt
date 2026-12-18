@@ -1,0 +1,1 @@
+Trackhop 2.4.4. Ulepszenia. Przegląd: utwór, który serwis ma, ale nie oferuje w twoim kraju, pokazuje teraz „Niedostępne w twoim kraju” z powodem zamiast „Brak wyników”. Także w Desktop i Docker. Aktualizacja: po dotknięciu Aktualizuj przycisk pokazuje trwającą instalację, aż Android skończy, więc nie wygląda na zawieszony. Odkrywaj: ikony liniowe na wszystkich kafelkach.

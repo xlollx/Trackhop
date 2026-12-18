@@ -466,6 +466,8 @@ data class SyncReport(
     val partial: Boolean = false,
     /** Among the not found, the source ids for which the target returned no candidate at all. */
     val absent: List<String> = emptyList(),
+    /** Among the not found, the source ids the service lists but would not take: not offered in the account's country. */
+    val unavailable: List<String> = emptyList(),
     /**
      * Per i non trovati, il candidato migliore rimasto sotto soglia (id del brano d'origine -> brano
      * della destinazione): una proposta da accettare con un tocco, senza rifare la ricerca.

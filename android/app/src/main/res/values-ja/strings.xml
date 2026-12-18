@@ -673,6 +673,8 @@
     <string name="account_add">別のアカウントを追加</string>
     <string name="account_remove">このアカウントを削除</string>
     <string name="review_absent">サービスに結果がまったくありません</string>
+    <string name="review_unavailable">%1$s ではお住まいの国で利用できません</string>
+    <string name="review_unavailable_why">%1$s には載っていますが、アルバムのどのエディションもお住まいの国では提供されていません。無視するか、そのままにしてください。次の同期でもう一度試します。</string>
     <string name="account_test">接続をテスト</string>
     <string name="test_title">接続テスト · %1$s</string>
     <string name="test_profile">アカウント</string>

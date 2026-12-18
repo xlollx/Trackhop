@@ -1,0 +1,1 @@
+Trackhop 2.4.4. İyileştirmeler. İnceleme: Hizmette olan ama ülkende sunulmayan bir şarkı artık "Sonuç yok" yerine nedeniyle birlikte "Ülkende kullanılamıyor" diyor. Desktop ve Docker'da da. Güncelleme: Güncelle'ye dokunduktan sonra düğme Android bitene kadar kurulumun sürdüğünü gösteriyor, artık takılmış gibi görünmüyor. Keşfet: tüm kutucuklarda çizgi simgeler.
