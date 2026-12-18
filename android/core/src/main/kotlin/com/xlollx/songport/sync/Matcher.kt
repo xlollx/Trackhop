@@ -461,7 +461,9 @@ object Matcher {
      * compares them across scripts: "Kino" is "Кино"). Unknown on either side is never "another".
      */
     fun otherArtist(a: List<String>, b: List<String>): Boolean {
-        if (a.none { it.isNotBlank() } || b.none { it.isNotBlank() }) return false
+        // Known: something left once normalized ("!!!" is not), and not the "x" some services put for none.
+        fun known(names: List<String>) = names.any { !placeholder(it) && normalizeArtist(it).isNotEmpty() }
+        if (!known(a) || !known(b)) return false
         if (artistScore(a, b) >= 0.9) return false
         if (Features.v2 && (a + b).any { Translit.foreign(it) } &&
             a.maxOf { x -> b.maxOf { y -> acrossScripts(x, y, 1.0, ::normalizeArtist) } } >= 0.9) return false

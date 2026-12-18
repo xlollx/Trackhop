@@ -52,6 +52,8 @@ class TranslitTest {
         // Unknown on either side: never "another artist".
         assertFalse(Matcher.otherArtist(emptyList(), listOf("Stoneload")))
         assertFalse(Matcher.otherArtist(listOf("Architects"), listOf("")))
+        assertFalse(Matcher.otherArtist(listOf("!!!"), listOf("!!!")))
+        assertFalse(Matcher.otherArtist(listOf("x"), listOf("Stoneload")))
     }
 
     @Test fun theSameSongInTwoScripts() {
