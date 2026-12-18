@@ -166,9 +166,9 @@ confirmation, as before.
 
 From Trackhop 2.4.3, when Qobuz refuses a track it no longer offers and a search finds no other id,
 Trackhop looks for the same song on the album's other editions. `qobuz.editions` with `arg` a search
-text (artist and album) and `track` in the extras (the refused track's id) answers `json`: album rows
-(`kind` `album`), from the catalogue search and the discography of the track's artist, the track's
-own album last; `said` tells what was found, for the log. `qobuz.album` with `arg` an album id answers
+text (artist and album) and, in the extras, `track` (the refused track's id) and `own` (its album's id,
+where known) answers `json`: album rows (`kind` `album`), from the catalogue search and the
+discography of the track's artist, the track's own album last; `said` tells what was found, for the log. `qobuz.album` with `arg` an album id answers
 `json`: its tracks, as `qobuz.search` gives them (also used for an album's link pasted in the review).
 A plugin without them answers `error` ("unknown method"): Trackhop then searches as before.
 
