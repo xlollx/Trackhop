@@ -37,10 +37,13 @@ class OtherEditionsTest {
             val wanted = Matcher.normalizeTitle(track.title)
             return stale.filter { Matcher.normalizeTitle(it.title) == wanted }
         }
-        override suspend fun otherEditions(ctx: Env, source: Track, lostId: String): List<Track> {
+        /** Songs the edition played lists but does not stream. */
+        val notStreamed = ArrayList<Track>()
+        override suspend fun otherEditions(ctx: Env, source: Track, lostId: String): OtherEditions.Found {
             editionsAsked++
             if (editionsFail) throw ProviderException("qobuzish: HTTP 500")
-            return catalogue.filter { Matcher.sameAlbum(source.album, it.album) }
+            val album = Track(id = ALBUM_ID, title = ALBUM, artists = listOf("Architects"), kind = Track.KIND_ALBUM)
+            return OtherEditions.songs(source, listOf(album), "search: 1 albums") { (catalogue + notStreamed).filter { Matcher.sameAlbum(source.album, it.album) } }
         }
         override fun albumLink(text: String): String? = TrackLinks.qobuzAlbum(text)
         override suspend fun albumTracks(ctx: Env, albumId: String): List<Track> = if (albumId == ALBUM_ID) catalogue.toList() else emptyList()
@@ -111,6 +114,18 @@ class OtherEditionsTest {
         assertEquals(0, dst.editionsAsked)
     }
 
+    @Test fun aSongNotTakenFromTheOtherEditionsSaysWhy() {
+        regional()
+        // "be very afraid": on the edition played, not streamed there. "tear gas": not on it at all.
+        dst.catalogue.removeAll { it.id == "pl-s2" || it.id == "pl-s1" }
+        dst.notStreamed += song(2).copy(id = "pl-s2", available = false)
+        val r = run()
+        assertNull(r.error)
+        assertEquals(listOf("pl-s0"), dst.lists["t"]!!.map { it.id })
+        assertTrue(env.logs.toString(), env.logs.any { "Architects – be very afraid not found on another edition" in it && "does not stream it there" in it && "1 of the same name read" in it })
+        assertTrue(env.logs.toString(), env.logs.any { "Architects – tear gas not found on another edition" in it && ("nearest" in it || "no song of that title" in it) })
+    }
+
     @Test fun anAlbumsLinkPastedInTheReviewAddsEverySongToFixItHolds() {
         // Nothing found by the search: the three songs are to fix.
         regional(searchable = false)
@@ -153,6 +168,22 @@ class OtherEditionsTest {
         val e = runCatching { runBlocking { engine.resolveManually(job(), r.id, song(2), song(2).copy(id = "pl-s2")) } }.exceptionOrNull()
         assertTrue(e is ProviderException)
         assertTrue(dst.lists["t"]!!.isEmpty())
+        assertTrue(env.logs.toString(), env.logs.any { "which still offers it" in it })
+    }
+
+    @Test fun aSongPickedByHandAndNotOnAnyEditionSaysWhyAndStaysRefused() {
+        regional(searchable = false)
+        dst.catalogue.removeAll { it.id == "pl-s2" }
+        val r = run()
+        val e = runCatching { runBlocking { SyncEngine(env).resolveManually(job(), r.id, song(2), song(2).copy(id = "x-s2")) } }.exceptionOrNull()
+        assertTrue(e is ProviderException)
+        assertTrue(dst.lists["t"]!!.isEmpty())
+        assertTrue(env.logs.toString(), env.logs.any { "Architects – be very afraid not found on another edition" in it })
+    }
+
+    @Test fun qobuzsRefusalOfATrackItDoesNotOfferIsKnown() {
+        assertTrue(OtherEditions.notOffered("Qobuz (web): Qobuz: You must pass at least one parameter when using an IN() condition."))
+        assertTrue(!OtherEditions.notOffered("Qobuz (web): HTTP 500"))
     }
 
     /** A live take chosen in the review for "deep fake", its id (x-s0) gone: [live] on the edition played or not. */

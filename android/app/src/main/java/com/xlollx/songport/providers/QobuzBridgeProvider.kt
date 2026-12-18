@@ -175,10 +175,12 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
      * each picked one read with `qobuz.album`. A Bridge from before them answers "unknown method":
      * nothing, as before.
      */
-    override suspend fun otherEditions(ctx: Env, source: Track, lostId: String): List<Track> {
-        val q = OtherEditions.query(source) ?: return emptyList()
-        val albums = known(ctx, EDITIONS, q, mapOf("track" to lostId)) { j -> j.arr.mapNotNull { toAlbum(it) } } ?: return emptyList()
-        return OtherEditions.songs(source, albums) { id -> albumTracks(ctx, id) }
+    override suspend fun otherEditions(ctx: Env, source: Track, lostId: String): OtherEditions.Found {
+        val q = OtherEditions.query(source) ?: return OtherEditions.Found(emptyList(), "no album on the song")
+        var said = ""
+        val albums = known(ctx, EDITIONS, q, mapOf("track" to lostId), { a -> said = a.string("said").orEmpty() }) { j -> j.arr.mapNotNull { toAlbum(it) } }
+            ?: return OtherEditions.Found(emptyList(), "the connectors cannot list editions (an older Bridge)")
+        return OtherEditions.songs(source, albums, said) { id -> albumTracks(ctx, id) }
     }
 
     override fun albumLink(text: String): String? = TrackLinks.qobuzAlbum(text)
@@ -187,13 +189,16 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
         known(ctx, ALBUM, albumId) { j -> j.arr.mapNotNull { toTrack(it) } }.orEmpty()
 
     /** [method]'s answer read by [map]; null when the connectors do not know the method (a Bridge from before it). */
-    private suspend fun <T> known(ctx: Env, method: String, arg: String?, extras: Map<String, Any> = emptyMap(), map: (JsonElement?) -> T): T? = withContext(Dispatchers.IO) {
+    private suspend fun <T> known(
+        ctx: Env, method: String, arg: String?, extras: Map<String, Any> = emptyMap(), seen: (Answer) -> Unit = {}, map: (JsonElement?) -> T,
+    ): T? = withContext(Dispatchers.IO) {
         if (!BridgePlugin.knows(method)) return@withContext null
         val a = answer(ctx, method, arg, extras)
         a.string("error")?.let { e ->
             if (BridgePlugin.refusedAsUnknown(method, e)) return@withContext null
             throw ProviderException("$displayName: $e")
         }
+        seen(a)
         map(parseJson(a.string("json") ?: ""))
     }
 
@@ -240,7 +245,12 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
         withContext(Dispatchers.IO) { call(ctx, "qobuz.delete", playlistId) }
     }
 
-    override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) = write(ctx, "qobuz.add", playlistId, tracks)
+    /** Qobuz's refusal of a track it does not offer, said in words the user reads (the review, its toast). */
+    override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) = try {
+        write(ctx, "qobuz.add", playlistId, tracks)
+    } catch (e: ProviderException) {
+        if (OtherEditions.notOffered(e.message)) throw ProviderException(ctx.text("qobuz_not_offered"), e, e.code) else throw e
+    }
 
     /** Entries go by a lasting id (or the track's own): one read a few minutes ago names the same entry, or none. */
     override val keepsEntryIds: Boolean get() = true

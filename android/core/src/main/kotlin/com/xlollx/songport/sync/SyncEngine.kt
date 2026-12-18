@@ -2940,7 +2940,11 @@ class SyncEngine(
      * logged and the song stays not found, as before.
      */
     private suspend fun otherEdition(job: SyncJob, dst: MusicProvider, source: Track, lostId: String, exclude: Set<String>): Matcher.Scored? {
-        if (source.kind.isNotEmpty() || source.album.isBlank()) return null
+        if (source.kind.isNotEmpty()) return null
+        if (source.album.isBlank()) {
+            if (dst.checksIdsAtWrite) env.log("engine", "${job.name}: $source not looked for on another edition on ${dst.displayName}: the song has no album")
+            return null
+        }
         val found = try {
             dst.otherEditions(env, source, lostId)
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -2949,8 +2953,20 @@ class SyncEngine(
             env.log("engine", "${job.name}: other editions of ${source.album} not read on ${dst.displayName}: ${e.message?.take(120)}")
             return null
         }
+        if (found.said.isEmpty() && found.songs.isEmpty()) return null
         val policy = job.policy.on(dst)
-        val best = Matcher.bestScored(source, found.filter { it.id !in exclude && it.available != false }, policy.acceptThreshold, policy) ?: return null
+        val best = Matcher.bestScored(source, found.songs.filter { it.id !in exclude && it.available != false }, 0.0, policy)
+        if (best == null || best.score < policy.acceptThreshold) {
+            // One line for each song not taken: which step left it out, or how close the nearest came.
+            val title = Matcher.normalizeTitle(source.title)
+            val why = when {
+                found.unplayable.any { Matcher.normalizeTitle(it.title) == title } -> "on the album, but ${dst.displayName} does not stream it there"
+                best != null -> "nearest ${best.track.title} (id ${best.track.id}) at ${Math.round(best.score * 100)}%, ${Math.round(policy.acceptThreshold * 100)}% needed"
+                else -> "no song of that title on the albums read"
+            }
+            env.log("engine", "${job.name}: $source not found on another edition on ${dst.displayName}: ${found.said}; $why")
+            return null
+        }
         env.log("engine", "${job.name}: $source found on another edition of its album on ${dst.displayName} (${best.track.album.ifBlank { "?" }}, id ${best.track.id})")
         return best
     }
@@ -3491,18 +3507,21 @@ class SyncEngine(
      */
     private suspend fun editionInstead(job: SyncJob, dst: MusicProvider, source: Track, chosen: Track): Track? {
         if (!dst.checksIdsAtWrite) return null
-        return try {
-            if (chosen.id !in (dst.lostIds(env, listOf(chosen.id)) ?: return null)) return null
-            val like = chosen.copy(album = chosen.album.ifBlank { source.album }, artists = chosen.artists.ifEmpty { source.artists })
-            val policy = matchPolicy(job)
-            val found = dst.otherEditions(env, like, chosen.id).filter { it.id != chosen.id && it.available != false }
-            Matcher.bestScored(like, found, policy.acceptThreshold, policy)?.track
+        val lost = try {
+            dst.lostIds(env, listOf(chosen.id))
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            env.log("engine", "${job.name}: other editions of $chosen not read on ${dst.displayName}: ${e.message?.take(120)}")
-            null
+            env.log("engine", "${job.name}: $chosen refused by ${dst.displayName}, not looked up: ${e.message?.take(120)}")
+            return null
         }
+        if (lost == null || chosen.id !in lost) {
+            env.log("engine", "${job.name}: $chosen refused by ${dst.displayName}, which still offers it: not looked for on another edition")
+            return null
+        }
+        val like = chosen.copy(album = chosen.album.ifBlank { source.album }, artists = chosen.artists.ifEmpty { source.artists })
+        // As a run does after a refusal, with the same line in the log when nothing is taken.
+        return otherEdition(job, dst, like, chosen.id, setOf(chosen.id))?.track
     }
 
     /**

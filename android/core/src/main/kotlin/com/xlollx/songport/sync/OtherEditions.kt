@@ -11,6 +11,12 @@ import com.xlollx.songport.model.Track
  * comes back is scored against the song by the engine as a search's results are.
  */
 object OtherEditions {
+    /**
+     * Qobuz's answer to an addition of a track it does not offer (in the account's country, or no
+     * longer): "You must pass at least one parameter when using an IN() condition".
+     */
+    fun notOffered(message: String?): Boolean = message?.contains("IN() condition") == true
+
     /** Albums read at most for one song: each is one call to the service. */
     const val MAX_ALBUMS = 3
 
@@ -37,19 +43,37 @@ object OtherEditions {
     }
 
     /**
+     * What a look at the other editions gave: the playable songs found ([songs]), those the albums
+     * read list but Qobuz does not stream ([unplayable]), and, for the log, what each step gave
+     * ([said]: the service's own steps, then the albums kept and read).
+     */
+    class Found(val songs: List<Track>, val said: String, val unplayable: List<Track> = emptyList()) {
+        companion object { val NONE = Found(emptyList(), "") }
+    }
+
+    /**
      * The playable songs of [source]'s other editions among [albums], each album read by [read]. An
      * album that fails to read is passed over; all of them failing, the first failure is thrown.
+     * [said]: what the service's steps gave, carried into [Found.said].
      */
-    suspend fun songs(source: Track, albums: List<Track>, read: suspend (String) -> List<Track>): List<Track> {
+    suspend fun songs(source: Track, albums: List<Track>, said: String = "", read: suspend (String) -> List<Track>): Found {
         val picked = pick(source, albums)
         var failure: Exception? = null
         var read1 = false
+        var listed = 0
         val out = ArrayList<Track>()
+        val off = ArrayList<Track>()
         for (a in picked) {
             val tracks = try { read(a.id).also { read1 = true } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { if (failure == null) failure = e; continue }
-            out += tracks.filter { it.kind.isEmpty() && it.available != false }.map { if (it.album.isBlank()) it.copy(album = a.title) else it }
+            listed += tracks.size
+            val songs = tracks.filter { it.kind.isEmpty() }.map { if (it.album.isBlank()) it.copy(album = a.title) else it }
+            out += songs.filter { it.available != false }
+            off += songs.filter { it.available == false }
         }
         if (!read1) failure?.let { throw it }
-        return out.distinctBy { it.id }
+        val songs = out.distinctBy { it.id }
+        val steps = listOfNotNull(said.ifBlank { null }, "${albums.size} listed, ${picked.size} of the same name read" +
+            (if (picked.isEmpty()) "" else " (${picked.joinToString(",") { it.id }})") + ", $listed songs on them, ${songs.size} streamed")
+        return Found(songs, steps.joinToString("; "), off.distinctBy { it.id })
     }
 }

@@ -83,8 +83,9 @@ class QobuzEditionsTest {
 
     @Test fun theEditionPlayedIsReadAndTheRefusedOneLeftOut() {
         val found = runBlocking { qobuz.otherEditions(env, source, "111") }
-        assertEquals(listOf("463992554", "463992555"), found.map { it.id })
-        assertTrue(found.all { it.album == ALBUM && it.available == true })
+        assertEquals(listOf("463992554", "463992555"), found.songs.map { it.id })
+        assertTrue(found.songs.all { it.album == ALBUM && it.available == true })
+        assertTrue(found.said, "refused track on album old7, artist 55" in found.said && "search: 3 albums" in found.said && "artist's albums: 3 albums" in found.said)
         val albumsRead = seen.filter { it.first.endsWith("/album/get") }.map { it.second["album_id"] }
         assertEquals(listOf("pputstjog9uh3"), albumsRead)
         assertEquals("architects $ALBUM", seen.first { it.first.endsWith("/catalog/search") }.second["query"])
@@ -94,7 +95,7 @@ class QobuzEditionsTest {
     @Test fun theArtistsAlbumsFindItWhereTheSearchListsNone() {
         searchAlbums = false
         val found = runBlocking { qobuz.otherEditions(env, source, "111") }
-        assertEquals(listOf("463992554", "463992555"), found.map { it.id })
+        assertEquals(listOf("463992554", "463992555"), found.songs.map { it.id })
     }
 
     @Test fun anAlbumsLinkListsItsTracks() {

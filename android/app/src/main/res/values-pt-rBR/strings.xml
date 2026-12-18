@@ -309,6 +309,7 @@
     <string name="search_album_missing">Álbum “%1$s” não encontrado no %2$s</string>
     <string name="link_album_empty">Nenhuma música deste álbum pôde ser lida no %1$s.</string>
     <string name="search_album_added">Adicionadas deste álbum ao %1$s: %2$s</string>
+    <string name="qobuz_not_offered">O Qobuz não oferece esta música no seu país, ou não oferece mais. Procure em outra edição do álbum, ou cole o link da que toca.</string>
     <string name="search_other_results">Outros resultados</string>
     <string name="search_videos_section">Vídeos do YouTube · %1$d</string>
     <string name="search_top">Mais provável</string>

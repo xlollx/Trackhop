@@ -264,28 +264,41 @@ class QobuzWebClient(private val host: WebHost) {
      * "album": its id, title, artist, year, [TrackDto.available] its `streamable`), from:
      * - the albums a catalog/search for [query] lists next to its tracks (`albums.items`);
      * - where [trackId] (a refused track) is given, the albums of its artist (artist/get,
-     *   extra=albums), that track's own album left out (track/get says which).
+     *   extra=albums); that track's own album (track/get says which) comes last.
      * NOT VERIFIED against a recorded session: the player was seen calling catalog/search, but its
      * `albums` part was not read then; artist/get with extra=albums is what the open-source clients
      * call. Either part failing or answering nothing leaves the other's; both failing, the search's
      * error is thrown. All the rows go back: the caller keeps what matches (few albums are read) and
      * reads it with [album].
      */
-    fun editions(query: String, trackId: String? = null): List<TrackDto> {
-        val lost = trackId?.let { id -> runCatching { get("track/get", mapOf("track_id" to id)) }.getOrNull() }
-        val except = lost["album"]["id"].str
-        val artistId = (lost["album"]["artist"]["id"].num ?: lost["performer"]["id"].num)?.toString()
+    fun editions(query: String, trackId: String? = null): Editions {
+        val lost = trackId?.let { id -> runCatching { get("track/get", mapOf("track_id" to id)) } }
+        val j = lost?.getOrNull()
+        val own = j["album"]["id"].str
+        val artistId = (j["album"]["artist"]["id"].num ?: j["performer"]["id"].num)?.toString()
         val out = LinkedHashMap<String, TrackDto>()
-        fun take(items: JsonElement?) = items.arr.mapNotNull { parseAlbumRow(it) }.filter { it.id != except }.forEach { out.putIfAbsent(it.id, it) }
+        fun take(items: JsonElement?): Int = items.arr.mapNotNull { parseAlbumRow(it) }.onEach { out.putIfAbsent(it.id, it) }.size
         val searched = if (query.isBlank()) null else runCatching {
             take(get("catalog/search", mapOf("query" to query, "offset" to "0", "limit" to "10"), signed = false)["albums"]["items"])
         }
-        if (artistId != null) runCatching {
+        val byArtist = if (artistId == null) null else runCatching {
             take(get("artist/get", mapOf("artist_id" to artistId, "extra" to "albums", "offset" to "0", "limit" to "100"))["albums"]["items"])
         }
         if (out.isEmpty()) searched?.exceptionOrNull()?.let { throw it }
-        return out.values.toList()
+        // The refused track's own album last, not left out: Qobuz may list the song there under a
+        // playable id too (the refused id itself the caller never takes).
+        val rows = out.values.partition { it.id != own }.let { (others, mine) -> others + mine }
+        fun said(r: Result<Int>?) = when { r == null -> "not asked"; r.isSuccess -> "${r.getOrNull()} albums"; else -> "failed (${r.exceptionOrNull()?.message?.take(60)})" }
+        val said = "refused track " + when {
+            lost == null -> "not given"
+            j == null -> "not read (${lost.exceptionOrNull()?.message?.take(60)})"
+            else -> "on album ${own ?: "?"}, artist ${artistId ?: "?"}"
+        } + "; search: ${said(searched)}; artist's albums: ${said(byArtist)}"
+        return Editions(rows, said)
     }
+
+    /** [editions]' answer: the album rows, the refused track's own album last, and what each step gave (for the log). */
+    class Editions(val albums: List<TrackDto>, val said: String)
 
     /** Checks the session: reads the playlists; the account name, when the answer gives one. */
     fun probe(): String = accountIn(get("playlist/getUserPlaylists", mapOf("offset" to "0", "limit" to "50"))) ?: host.account() ?: "Qobuz"
