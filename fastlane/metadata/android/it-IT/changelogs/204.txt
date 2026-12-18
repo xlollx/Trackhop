@@ -1,0 +1,1 @@
+Trackhop 2.4.2. Correzioni. Qobuz: i brani di un album ripubblicato con codici nuovi vengono cercati di nuovo e aggiunti, invece di fermare la sync con un errore. Apri in Qobuz ora funziona dal telefono (ricerca dello store di Qobuz) e il link di un brano Qobuz si può incollare quando abbini un brano a mano. Anche in Desktop e Docker.

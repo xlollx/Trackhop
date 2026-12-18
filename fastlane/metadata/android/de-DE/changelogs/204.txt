@@ -1,0 +1,1 @@
+Trackhop 2.4.2. Fehlerbehebungen. Qobuz: Titel eines unter neuen IDs neu veröffentlichten Albums werden erneut gesucht und hinzugefügt, statt den Sync mit einem Fehler zu stoppen. In Qobuz öffnen funktioniert jetzt auf dem Handy (Store-Suche von Qobuz), und der Link eines Qobuz-Titels lässt sich beim Zuordnen von Hand einfügen. Auch in Desktop und Docker.

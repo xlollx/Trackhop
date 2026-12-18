@@ -1,0 +1,1 @@
+Trackhop 2.4.2。修复。Qobuz：以新 ID 重新发行的专辑中的歌曲会重新搜索并添加，不再因错误中止同步。“在 Qobuz 中打开”现在可在手机上使用（Qobuz 商店搜索），手动匹配歌曲时可以粘贴 Qobuz 歌曲链接。Desktop 和 Docker 同样适用。

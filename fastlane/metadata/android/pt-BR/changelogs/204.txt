@@ -1,0 +1,1 @@
+Trackhop 2.4.2. Correções. Qobuz: as músicas de um álbum relançado com novos identificadores são buscadas de novo e adicionadas, em vez de parar a sincronização com um erro. Abrir no Qobuz agora funciona no celular (busca da loja do Qobuz), e o link de uma música do Qobuz pode ser colado ao combinar uma música à mão. Também no Desktop e no Docker.
