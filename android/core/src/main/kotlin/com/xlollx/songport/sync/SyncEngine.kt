@@ -2915,10 +2915,10 @@ class SyncEngine(
         val out = lost.map { (id, s) ->
             val choice = choices[s.id]
             try {
-                // The user's own song where it is found again; else, as for any song, another edition of its album.
-                val mine = if (choice?.chosen != null) chosenAgain(dst, targetId, s, choice, listed, lost.keys, job.policy) else null
-                if (mine != null) Again(id, s, mine, null, null)
-                else ((if (choice?.chosen != null) null else searchScored(dst, targetId, s, job.policy, exclude = lost.keys)) ?: otherEdition(job, dst, s, id, lost.keys))
+                // The user's own song, found again or on another edition of its album (never another
+                // recording of the source's); any other song as a search finds it, else on another edition.
+                if (choice?.chosen != null) Again(id, s, chosenAgain(dst, targetId, s, choice, listed, lost.keys, job.policy) ?: chosenElsewhere(job, dst, s, choice, id, lost.keys), null, null)
+                else (searchScored(dst, targetId, s, job.policy, exclude = lost.keys) ?: otherEdition(job, dst, s, id, lost.keys))
                     .let { Again(id, s, it?.track, it?.score, null) }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -2953,6 +2953,18 @@ class SyncEngine(
         val best = Matcher.bestScored(source, found.filter { it.id !in exclude && it.available != false }, policy.acceptThreshold, policy) ?: return null
         env.log("engine", "${job.name}: $source found on another edition of its album on ${dst.displayName} (${best.track.album.ifBlank { "?" }}, id ${best.track.id})")
         return best
+    }
+
+    /**
+     * The song the user chose for [s] ([choice]), its id [lostId] gone: the same song (its title and
+     * artist as chosen, so a live take stays a live take) on another edition of [s]'s album
+     * ([otherEdition]). Null where none has that very title, or the album is not known.
+     */
+    private suspend fun chosenElsewhere(job: SyncJob, dst: MusicProvider, s: Track, choice: ReviewDecision, lostId: String, gone: Set<String>): Track? {
+        val named = choice.chosen?.takeIf { it.title.isNotBlank() } ?: return null
+        val wanted = named.track("").copy(album = s.album, kind = s.kind)
+        val key = Wanted.titleKey(wanted)
+        return otherEdition(job, dst, wanted, lostId, gone)?.track?.takeIf { Wanted.titleKey(Track(it.id, it.title, listOf(it.artistLine))) == key }
     }
 
     /**
@@ -3513,12 +3525,16 @@ class SyncEngine(
         val usedSongs = HashSet<String>()
         val pairs = scored.filter { (s, t, _) -> s.id !in usedSources && t.id !in usedSongs && usedSources.add(s.id) && usedSongs.add(t.id) }.map { it.first to it.second }
         if (pairs.isEmpty()) return emptyList()
-        dst.addTracks(env, targetId, pairs.map { it.second })
-        val side = side(dst.id, job)
-        store.putMatches(pairs.associate { (s, t) -> FileStore.cacheKey(src.id, s.id, side) to t.id })
-        val now = System.currentTimeMillis()
-        decided(src.id, side, pairs.associate { (s, t) -> s.id to ReviewDecision(DecisionKind.MATCH, t.id, now, Named.of(s), Named.of(t)) })
-        dropUnmatched(reportId, pairs.map { it.first })
+        // Written on the service, then remembered here, as one step: leaving the screen meanwhile does
+        // not leave songs added there and still listed to fix here.
+        withContext(kotlinx.coroutines.NonCancellable) {
+            dst.addTracks(env, targetId, pairs.map { it.second })
+            val side = side(dst.id, job)
+            store.putMatches(pairs.associate { (s, t) -> FileStore.cacheKey(src.id, s.id, side) to t.id })
+            val now = System.currentTimeMillis()
+            decided(src.id, side, pairs.associate { (s, t) -> s.id to ReviewDecision(DecisionKind.MATCH, t.id, now, Named.of(s), Named.of(t)) })
+            dropUnmatched(reportId, pairs.map { it.first })
+        }
         env.log("engine", "${job.name}: ${pairs.size} of the songs to fix found on the album pasted, added to ${dst.displayName}${few(pairs.map { it.first.toString() })}")
         return pairs
     }

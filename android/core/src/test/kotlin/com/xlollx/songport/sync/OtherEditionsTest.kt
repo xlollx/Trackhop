@@ -155,6 +155,33 @@ class OtherEditionsTest {
         assertTrue(dst.lists["t"]!!.isEmpty())
     }
 
+    /** A live take chosen in the review for "deep fake", its id (x-s0) gone: [live] on the edition played or not. */
+    private fun chosenLive(live: Boolean) {
+        regional(searchable = false)
+        src.lists["p"] = mutableListOf(song(0))
+        if (live) dst.catalogue += song(0).copy(id = "pl-live", title = "deep fake (Live)")
+        val key = FileStore.cacheKey("msrc", "s0", FileStore.matchTarget("qobuzish", "t"))
+        env.store.putMatches(mapOf(key to "x-s0"))
+        env.store.recordDecisions(mapOf(key to ReviewDecision(DecisionKind.MATCH, "x-s0", 1L, Named.of(song(0)), Named("deep fake (Live)", "Architects"))))
+    }
+
+    @Test fun aSongChosenInTheReviewIsFoundOnAnotherEditionAsChosen() {
+        chosenLive(live = true)
+        val r = run()
+        assertNull(r.error)
+        assertEquals(listOf("pl-live"), dst.lists["t"]!!.map { it.id })
+        assertEquals("pl-live", cached(0))
+    }
+
+    @Test fun aSongChosenInTheReviewIsNeverReplacedByAnotherRecording() {
+        chosenLive(live = false)
+        val r = run()
+        assertNull(r.error)
+        // Only the studio take is on the edition played: not the user's song, nothing added.
+        assertTrue(dst.lists["t"]!!.isEmpty())
+        assertTrue(env.store.data.reviewDecisions.values.none { it.track == "pl-s0" })
+    }
+
     @Test fun theOtherEditionsAreTheSameAlbumByTheSameArtistAndPlayable() {
         val source = song(0)
         val albums = listOf(
