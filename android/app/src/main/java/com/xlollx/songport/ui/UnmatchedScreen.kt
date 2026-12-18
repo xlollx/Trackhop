@@ -239,6 +239,12 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
         fun askFor(source: Track): (suspend (List<Track>) -> com.xlollx.songport.ai.AiClient.Suggestion)? =
             ai?.let { cfg -> { cands -> com.xlollx.songport.ai.AiClient.suggestMatch(cfg, source, cands, dstName, language) } }
         fun fail(msg: String) { scope.launch { snackbar.showSnackbar(msg.ifBlank { ctx.getString(R.string.error_generic) }) } }
+        // The search of a row to fix. An album's link pasted there adds every song to fix it holds, this
+        // row's own included: said by the screen, since the row may leave the list with it.
+        suspend fun searchFor(track: Track, q: String): com.xlollx.songport.model.TargetSearch =
+            engine.searchOnTarget(job, q, track, reportId).also { r ->
+                if (r.added.isNotEmpty()) scope.launch { snackbar.showSnackbar(ctx.getString(R.string.search_album_added, dstName, r.added.joinToString(", "))) }
+            }
         fun toggle(id: String) { expanded = if (expanded == id) null else id }
         fun pick(key: String) { picked = if (key in selection) selection - key else selection + key }
         // A tap picks while selecting, and opens the row otherwise.
@@ -348,7 +354,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                         track = track, dstName = dstName, suggestion = report.suggestions[track.id], absent = track.id in report.absent,
                         expanded = !selecting && expanded == "u-" + track.id, onToggle = { tap("u-" + track.id) },
                         selected = ("u-" + track.id in selection).takeIf { selecting }, onLongPress = { pick("u-" + track.id) },
-                        search = { q -> engine.searchOnTarget(job, q, track) },
+                        search = { q -> searchFor(track, q) },
                         // The run's own policy on this target: the explanation scores as the sync does.
                         policy = engine.matchPolicy(job),
                         webSearchUrl = webSearch, openTrack = openTrack, askAi = askFor(track),
@@ -373,7 +379,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                         refused = stringResource(R.string.review_refused_reason, dstName, report.rejected[track.id].orEmpty()),
                         expanded = !selecting && expanded == "u-" + track.id, onToggle = { tap("u-" + track.id) },
                         selected = ("u-" + track.id in selection).takeIf { selecting }, onLongPress = { pick("u-" + track.id) },
-                        search = { q -> engine.searchOnTarget(job, q, track) },
+                        search = { q -> searchFor(track, q) },
                         policy = job.policy,
                         webSearchUrl = webSearch, openTrack = openTrack, askAi = askFor(track),
                         onPick = { c -> engine.resolveManually(job, reportId, track, c) },

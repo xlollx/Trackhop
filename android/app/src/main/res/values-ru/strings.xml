@@ -307,6 +307,9 @@
     <string name="link_song_not_album">Это ссылка на трек, а его альбом или исполнитель не найден в %1$s: найдите его по названию.</string>
     <string name="search_album_section">Из альбома «%1$s» на %2$s · треков: %3$d</string>
     <string name="search_album_missing">Альбом «%1$s» не найден на %2$s</string>
+    <string name="link_album_empty">Не удалось прочитать ни одного трека этого альбома в %1$s.</string>
+    <string name="search_album_added">Добавлено из этого альбома в %1$s: %2$s</string>
+    <string name="qobuz_not_offered">Qobuz не предлагает этот трек в вашей стране или больше не предлагает. Найдите его в другом издании альбома или вставьте ссылку на то, которое воспроизводится.</string>
     <string name="search_other_results">Другие результаты</string>
     <string name="search_videos_section">Видео YouTube · %1$d</string>
     <string name="search_top">Наиболее вероятные</string>

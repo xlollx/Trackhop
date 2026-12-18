@@ -307,6 +307,9 @@
     <string name="link_song_not_album">Questo è il link di un brano, e il suo album o artista non si trova su %1$s: cercalo per nome.</string>
     <string name="search_album_section">Dall\'album «%1$s» su %2$s · %3$d brani</string>
     <string name="search_album_missing">Album «%1$s» non trovato su %2$s</string>
+    <string name="link_album_empty">Nessun brano di questo album si legge su %1$s.</string>
+    <string name="search_album_added">Aggiunti da questo album su %1$s: %2$s</string>
+    <string name="qobuz_not_offered">Qobuz non offre questo brano nel tuo Paese, o non lo offre più. Cercalo in un\'altra edizione dell\'album, o incolla il link di quella che si ascolta.</string>
     <string name="search_other_results">Altri risultati</string>
     <string name="search_videos_section">Video di YouTube · %1$d</string>
     <string name="search_top">Più probabili</string>

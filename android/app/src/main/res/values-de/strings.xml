@@ -307,6 +307,9 @@
     <string name="link_song_not_album">Das ist der Link zu einem Titel, und sein Album oder Künstler wurde auf %1$s nicht gefunden: Suche es per Name.</string>
     <string name="search_album_section">Aus dem Album „%1$s“ auf %2$s · %3$d Titel</string>
     <string name="search_album_missing">Album „%1$s“ auf %2$s nicht gefunden</string>
+    <string name="link_album_empty">Auf %1$s ließ sich kein Titel dieses Albums lesen.</string>
+    <string name="search_album_added">Aus diesem Album zu %1$s hinzugefügt: %2$s</string>
+    <string name="qobuz_not_offered">Qobuz bietet diesen Titel in deinem Land nicht oder nicht mehr an. Suche ihn auf einer anderen Ausgabe des Albums oder füge den Link der Ausgabe ein, die abspielbar ist.</string>
     <string name="search_other_results">Weitere Ergebnisse</string>
     <string name="search_videos_section">YouTube-Videos · %1$d</string>
     <string name="search_top">Wahrscheinlichste</string>
