@@ -2144,8 +2144,15 @@ class SyncEngine(
         }
     }
 
+    /**
+     * The review's proposals. Not for a song the service lists but will not give this account
+     * ([unavailable]) by another artist: the right song is there, only not offered, and another
+     * one is no fix ("Spit out the bone" by Stoneload for Architects' "spit the bone", 18/12/2026).
+     */
     private fun suggestionsFor(unmatched: List<Track>): Map<String, Track> =
-        unmatched.mapNotNull { t -> hints[t.id]?.let { t.id to it } }.toMap()
+        unmatched.mapNotNull { t ->
+            hints[t.id]?.takeUnless { t.id in unavailable && Matcher.artistScore(t.artists, it.artists) < 0.9 }?.let { t.id to it }
+        }.toMap()
 
     private fun query(t: Track): String = (t.artists.take(2) + t.title).joinToString(" ").lowercase().trim()
 
