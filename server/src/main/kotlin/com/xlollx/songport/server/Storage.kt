@@ -37,9 +37,10 @@ internal fun writePrivate(file: File, text: String) {
  * (the sign-ins, the notification channels) starts empty; the copy is what a repair starts from.
  */
 internal fun keepDamaged(file: File): File? = runCatching {
-    val keep = File(file.parentFile, "${file.name}.damaged-${System.currentTimeMillis()}")
+    // A name of its own: two set aside in the same millisecond each keep theirs (-2, -3…), never one over the other.
+    val stamp = "${file.name}.damaged-${System.currentTimeMillis()}"
+    val keep = generateSequence(1) { it + 1 }.map { File(file.parentFile, if (it == 1) stamp else "$stamp-$it") }.first { it.createNewFile() }
     // Readable by the owner only, as the file it copies (sign-ins), before a byte is written in it.
-    keep.writeBytes(ByteArray(0))
     runCatching { Files.setPosixFilePermissions(keep.toPath(), PosixFilePermissions.fromString("rw-------")) }
     file.inputStream().use { i -> java.io.FileOutputStream(keep).use { i.copyTo(it) } }
     keep
