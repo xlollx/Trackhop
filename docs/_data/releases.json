@@ -1,5 +1,25 @@
 [
  {
+  "id": "v2.4.4",
+  "kind": "app",
+  "version": "2.4.4",
+  "date": "2026-12-18",
+  "notes": {
+   "en": "Trackhop 2.4.4. Improvements. Review: a song the service lists but doesn't offer in your country now says \"Not available in your country\", with why, instead of \"No results at all\". Also in Desktop and Docker. Update: after tapping Update the button shows the install under way until Android finishes, so it no longer looks stuck. Discover: line icons on every tile.",
+   "it": "Trackhop 2.4.4. Miglioramenti. Revisione: un brano che il servizio elenca ma non offre nel tuo paese ora dice \"Non disponibile nel tuo paese\", con il motivo, invece di \"Nessun risultato\". Anche in Desktop e Docker. Aggiornamento: dopo il tocco su Aggiorna il pulsante mostra l'installazione in corso finché Android non finisce, così non sembra più bloccato. Scopri: icone a linea su tutte le schede.",
+   "es": "Trackhop 2.4.4. Mejoras. Revisión: una canción que el servicio tiene pero no ofrece en tu país ahora dice \"No disponible en tu país\", con el motivo, en lugar de \"Ningún resultado\". También en Desktop y Docker. Actualización: tras tocar Actualizar, el botón muestra la instalación en curso hasta que Android termina, así ya no parece bloqueado. Descubrir: iconos de línea en todas las tarjetas.",
+   "pt": "Trackhop 2.4.4. Melhorias. Revisão: uma música que o serviço tem, mas não oferece no seu país, agora mostra \"Indisponível no seu país\", com o motivo, em vez de \"Nenhum resultado\". Também no Desktop e no Docker. Atualização: depois de tocar em Atualizar, o botão mostra a instalação em andamento até o Android terminar, e não parece mais travado. Descobrir: ícones de linha em todos os cartões.",
+   "fr": "Trackhop 2.4.4. Améliorations. Révision : un titre que le service propose mais pas dans ton pays indique désormais « Indisponible dans ton pays », avec la raison, au lieu de « Aucun résultat ». Aussi dans Desktop et Docker. Mise à jour : après avoir touché Mettre à jour, le bouton montre l'installation en cours jusqu'à la fin d'Android, il ne semble plus bloqué. Découvrir : icônes au trait sur toutes les tuiles.",
+   "de": "Trackhop 2.4.4. Verbesserungen. Überprüfung: Ein Song, den der Dienst führt, aber in deinem Land nicht anbietet, heißt jetzt „In deinem Land nicht verfügbar“, mit Grund, statt „Keine Ergebnisse“. Auch in Desktop und Docker. Update: Nach dem Tippen zeigt der Button die laufende Installation, bis Android fertig ist, und wirkt nicht mehr hängen. Entdecken: Linien-Icons auf allen Kacheln.",
+   "pl": "Trackhop 2.4.4. Ulepszenia. Przegląd: utwór, który serwis ma, ale nie oferuje w twoim kraju, pokazuje teraz „Niedostępne w twoim kraju” z powodem zamiast „Brak wyników”. Także w Desktop i Docker. Aktualizacja: po dotknięciu Aktualizuj przycisk pokazuje trwającą instalację, aż Android skończy, więc nie wygląda na zawieszony. Odkrywaj: ikony liniowe na wszystkich kafelkach.",
+   "ru": "Trackhop 2.4.4. Улучшения. Проверка: трек, который есть в сервисе, но не доступен в вашей стране, теперь помечен «Недоступно в вашей стране» с причиной вместо «Нет результатов». Также в Desktop и Docker. Обновление: после нажатия «Обновить» кнопка показывает, что идёт установка, пока Android не закончит, и больше не выглядит зависшей. Обзор: линейные иконки на всех плитках.",
+   "tr": "Trackhop 2.4.4. İyileştirmeler. İnceleme: Hizmette olan ama ülkende sunulmayan bir şarkı artık \"Sonuç yok\" yerine nedeniyle birlikte \"Ülkende kullanılamıyor\" diyor. Desktop ve Docker'da da. Güncelleme: Güncelle'ye dokunduktan sonra düğme Android bitene kadar kurulumun sürdüğünü gösteriyor, artık takılmış gibi görünmüyor. Keşfet: tüm kutucuklarda çizgi simgeler.",
+   "ja": "Trackhop 2.4.4。改善。レビュー：サービスに載っているのにお住まいの国で提供されていない曲は、「結果なし」ではなく理由つきで「お住まいの国で利用できません」と表示されます。Desktop と Docker も同様です。アップデート：「アップデート」をタップした後、Android が終わるまでボタンにインストール中であることが表示され、止まって見えなくなりました。発見：すべてのタイルを線のアイコンに。",
+   "ko": "Trackhop 2.4.4. 개선. 검토: 서비스에 있지만 내 국가에서 제공되지 않는 곡은 이제 \"결과 없음\" 대신 이유와 함께 \"내 국가에서 이용할 수 없음\"으로 표시돼요. Desktop과 Docker도 마찬가지예요. 업데이트: 업데이트를 누른 뒤 Android가 끝날 때까지 버튼에 설치 진행 중이 표시되어 더 이상 멈춘 것처럼 보이지 않아요. 둘러보기: 모든 타일에 선 아이콘.",
+   "zh": "Trackhop 2.4.4。改进。审核：服务中有但在你所在国家/地区不提供的歌曲，现在显示“在你所在的国家/地区不可用”并说明原因，而不是“没有结果”。Desktop 和 Docker 同样如此。更新：点按“更新”后，按钮会显示正在安装，直到 Android 完成，不再像卡住了。发现：所有卡片改用线条图标。"
+  }
+ },
+ {
   "id": "v2.4.3",
   "kind": "app",
   "version": "2.4.3",
@@ -37,6 +57,15 @@
    "ja": "Trackhop 2.4.2。修正。Qobuz：新しい ID で再リリースされたアルバムの曲は、エラーで同期を止めずにもう一度検索して追加します。「Qobuz で開く」がスマホでも使えるようになり（Qobuz ストアの検索）、手動で一致させるときに Qobuz の曲のリンクを貼り付けられます。Desktop と Docker にも。",
    "ko": "Trackhop 2.4.2. 수정. Qobuz: 새 ID로 다시 발매된 앨범의 곡을 오류로 동기화를 멈추는 대신 다시 검색해 추가해요. 'Qobuz에서 열기'가 이제 휴대폰에서도 작동하고(Qobuz 스토어 검색), 곡을 직접 매칭할 때 Qobuz 곡 링크를 붙여 넣을 수 있어요. Desktop과 Docker에도 적용돼요.",
    "zh": "Trackhop 2.4.2。修复。Qobuz：以新 ID 重新发行的专辑中的歌曲会重新搜索并添加，不再因错误中止同步。“在 Qobuz 中打开”现在可在手机上使用（Qobuz 商店搜索），手动匹配歌曲时可以粘贴 Qobuz 歌曲链接。Desktop 和 Docker 同样适用。"
+  }
+ },
+ {
+  "id": "server-v2.4.4",
+  "kind": "server",
+  "version": "2.4.4",
+  "date": "2026-12-18",
+  "notes": {
+   "en": "Released with the app's 2.4.4.\n\n- **\"Not available in your country\" in the review**: a song the target's service lists but refuses when added (Qobuz's \"IN() condition\" answer), with no other id or edition of its album found, now says \"Not available in your country on <service>\" with why, on the review and To fix pages, instead of \"had no result at all\". The To fix JSON carries `unavailable`. Ids a personal server lost to a library scan are told as before."
   }
  },
  {
