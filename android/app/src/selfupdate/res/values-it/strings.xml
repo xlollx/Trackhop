@@ -15,6 +15,7 @@
     <string name="self_update_checking">Controllo…</string>
     <string name="self_update_installing">Apro l’installazione…</string>
     <string name="self_update_handed">Android la sta installando. Tra pochi secondi Trackhop si chiude: riaprilo per usare la nuova versione.</string>
+    <string name="self_update_installing_now">Installazione in corso…</string>
     <string name="self_update_checked">Controllato: SHA-256 e firma</string>
     <string name="self_update_try_again">Riprova</string>
 </resources>

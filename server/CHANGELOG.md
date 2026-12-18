@@ -5,6 +5,12 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.4.4
+
+Released with the app's 2.4.4.
+
+- **"Not available in your country" in the review**: a song the target's service lists but refuses when added (Qobuz's "IN() condition" answer), with no other id or edition of its album found, now says "Not available in your country on <service>" with why, on the review and To fix pages, instead of "had no result at all". The To fix JSON carries `unavailable`. Ids a personal server lost to a library scan are told as before.
+
 ## 2.4.3
 
 Released with the app's 2.4.3.

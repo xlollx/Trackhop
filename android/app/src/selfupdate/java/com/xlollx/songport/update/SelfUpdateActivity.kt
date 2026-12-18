@@ -197,7 +197,7 @@ internal fun UpdateLayout(
             }
             if (checked) Line(Icons.Filled.VerifiedUser, stringResource(R.string.self_update_checked), MaterialTheme.colorScheme.primary)
             if (handed) Line(Icons.Filled.InstallMobile, stringResource(R.string.self_update_handed), MaterialTheme.colorScheme.primary)
-            if (working != null) ProgressButton(working) else {
+            if (working != null) ProgressButton(working, handed) else {
                 // The style's main action (Vinyl's black and gold, Satin's label), Material's primary in Default.
                 Button(
                     onClick = onUpdate, modifier = Modifier.fillMaxWidth().height(56.dp).themeAction(ButtonDefaults.shape),
@@ -265,8 +265,8 @@ private fun Line(icon: ImageVector, text: String, tint: Color) {
 
 /** The button while it works: its words say the step, its fill how far the download is (a spinner when that is unknown). */
 @Composable
-private fun ProgressButton(w: SelfUpdate.Step.Working) {
-    val label = when (w.phase) {
+private fun ProgressButton(w: SelfUpdate.Step.Working, handed: Boolean = false) {
+    val label = if (handed) stringResource(R.string.self_update_installing_now) else when (w.phase) {
         SelfUpdate.Phase.DOWNLOADING -> w.progress?.let { stringResource(R.string.self_update_downloading_pct, (it * 100).toInt()) }
             ?: stringResource(R.string.self_update_downloading)
         SelfUpdate.Phase.CHECKING -> stringResource(R.string.self_update_checking)
