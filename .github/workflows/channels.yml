@@ -141,11 +141,12 @@ jobs:
         run: |
           raw=https://raw.githubusercontent.com
           : > body.md
-          # $1 title, $2 repository and branch, $3 how to submit, then the files' paths in it.
+          # $1 title, $2 repository and branch, $3 how to submit, $4 the links to do it with (markdown),
+          # then the files' paths in it.
           # A file that cannot be read, or whose version is not found, stops here: the issue is left
           # as it is rather than saying a channel is current when that is not known.
           section() {
-            local title=$1 src=$2 how=$3; shift 3
+            local title=$1 src=$2 how=$3 links=$4; shift 4
             local patch=
             for path in "$@"; do
               mkdir -p "old/$(dirname "$path")" "new/$(dirname "$path")"
@@ -157,13 +158,15 @@ jobs:
             done
             rm -rf old new
             if [ -z "${patch//$'\n'/}" ]; then echo "$title: on $VERSION already."; return; fi
-            printf '### %s\n\n%s\n\n```diff\n%s```\n\n' "$title" "$how" "$patch" >> body.md
+            printf '### %s\n\n%s\n\n%s\n\n```diff\n%s```\n\n' "$title" "$how" "$links" "$patch" >> body.md
           }
           section "CapRover" "caprover/one-click-apps/master" \
             "A pull request to \`caprover/one-click-apps\` (\`master\`) from a fork; its checklist asks for \`npm ci && npm run validate_apps && npm run formatter\` and a try in a CapRover dashboard." \
+            $'- Edit the file in the browser (GitHub forks it for you, then **Propose changes** opens the pull request): https://github.com/caprover/one-click-apps/edit/master/public/v5/apps/trackhop.yml\n- The file as it is: https://github.com/caprover/one-click-apps/blob/master/public/v5/apps/trackhop.yml\n- Open pull requests: https://github.com/caprover/one-click-apps/pulls' \
             public/v5/apps/trackhop.yml
           section "Dokploy" "Dokploy/templates/canary" \
             "A pull request to \`Dokploy/templates\` (\`canary\`) from the fork \`xlollx/templates\`: \`node build-scripts/generate-meta.js --check\`, then test the PR's preview (untested PRs are closed)." \
+            $'1. Bring the fork up to date (**Sync fork**): https://github.com/xlollx/templates\n2. Edit both files on it: https://github.com/xlollx/templates/edit/canary/blueprints/trackhop/docker-compose.yml and https://github.com/xlollx/templates/edit/canary/blueprints/trackhop/meta.json\n3. Open the pull request: https://github.com/Dokploy/templates/compare/canary...xlollx:templates:canary' \
             blueprints/trackhop/docker-compose.yml blueprints/trackhop/meta.json
           # Once Trackhop is in Pi-Apps, its own updater follows the server-v releases.
           if curl -fsI "$raw/Botspot/pi-apps/master/apps/Trackhop/install-64" > /dev/null; then
@@ -171,6 +174,7 @@ jobs:
           else
             section "Pi-Apps" "xlollx/pi-apps/add-trackhop" \
               "Not merged yet: a commit on \`xlollx/pi-apps\` \`add-trackhop\`, the branch of the open pull request Botspot/pi-apps#3083." \
+              $'- Edit the file on the branch (commit straight to `add-trackhop`): https://github.com/xlollx/pi-apps/edit/add-trackhop/apps/Trackhop/install-64\n- The pull request it updates: https://github.com/Botspot/pi-apps/pull/3083' \
               apps/Trackhop/install-64
           fi
 
