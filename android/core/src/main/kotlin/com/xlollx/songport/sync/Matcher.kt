@@ -464,9 +464,12 @@ object Matcher {
         // Known: something left once normalized ("!!!" is not), and not the "x" some services put for none.
         fun known(names: List<String>) = names.any { !placeholder(it) && normalizeArtist(it).isNotEmpty() }
         if (!known(a) || !known(b)) return false
-        if (artistScore(a, b) >= 0.9) return false
-        if (Features.v2 && (a + b).any { Translit.foreign(it) } &&
-            a.maxOf { x -> b.maxOf { y -> acrossScripts(x, y, 1.0, ::normalizeArtist) } } >= 0.9) return false
+        // Two "x" are not the same artist: the placeholders are left out of the comparison.
+        val ka = a.filterNot(::placeholder); val kb = b.filterNot(::placeholder)
+        if (artistScore(ka, kb) >= 0.9) return false
+        // Across scripts in every build: keeping a proposal by the same artist is the safe side.
+        if ((ka + kb).any { Translit.foreign(it) } &&
+            ka.maxOf { x -> kb.maxOf { y -> acrossScripts(x, y, 1.0, ::normalizeArtist) } } >= 0.9) return false
         return true
     }
 

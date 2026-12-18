@@ -54,6 +54,12 @@ class TranslitTest {
         assertFalse(Matcher.otherArtist(listOf("Architects"), listOf("")))
         assertFalse(Matcher.otherArtist(listOf("!!!"), listOf("!!!")))
         assertFalse(Matcher.otherArtist(listOf("x"), listOf("Stoneload")))
+        assertTrue(Matcher.otherArtist(listOf("Kino", "x"), listOf("Stoneload", "x")))
+    }
+
+    @Test fun theSameArtistAcrossScriptsWithTheSwitchOff() {
+        Features.build = false
+        assertFalse(Matcher.otherArtist(listOf("Кино"), listOf("Kino")))
     }
 
     @Test fun theSameSongInTwoScripts() {
