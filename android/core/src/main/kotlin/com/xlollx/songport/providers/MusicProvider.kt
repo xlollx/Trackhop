@@ -487,6 +487,25 @@ interface MusicProvider {
     val checksIdsAtWrite: Boolean get() = losesIds
 
     /**
+     * After an addition refused for an id this service no longer offers ([checksIdsAtWrite]), and a
+     * search that finds [source] under no other id: the songs of the other editions of [source]'s
+     * album, as this service lists them ([lostId]: the refused track's id, which tells its own
+     * edition). For a catalogue that keeps one edition out of a country while its search still gives
+     * only that one (Qobuz, 18/12/2026). Asked at write time only, never while planning: what comes
+     * back is scored against [source] as a search's results are. Empty where the service cannot tell.
+     */
+    suspend fun otherEditions(ctx: Env, source: Track, lostId: String): List<Track> = emptyList()
+
+    /**
+     * An album's id in a link only this service's connector reads ([albumTracks] lists it), pasted
+     * in the review: its songs are matched against every song still to fix. Null when [text] is none.
+     */
+    fun albumLink(text: String): String? = null
+
+    /** The tracks of the album [albumId] ([albumLink]); empty where the service cannot list one. */
+    suspend fun albumTracks(ctx: Env, albumId: String): List<Track> = emptyList()
+
+    /**
      * [lostIds] from the service's own look at each track ([offer]): the ones it says it no longer
      * offers. Null when it cannot tell (no lookup). A failed lookup fails the whole answer.
      */

@@ -307,6 +307,8 @@
     <string name="link_song_not_album">C\'est le lien d\'un titre, et son album ou artiste est introuvable sur %1$s : cherche-le par son nom.</string>
     <string name="search_album_section">De l\'album « %1$s » sur %2$s · %3$d morceaux</string>
     <string name="search_album_missing">Album « %1$s » introuvable sur %2$s</string>
+    <string name="link_album_empty">Aucun titre de cet album n\'a pu être lu sur %1$s.</string>
+    <string name="search_album_added">Ajoutés depuis cet album sur %1$s : %2$s</string>
     <string name="search_other_results">Autres résultats</string>
     <string name="search_videos_section">Vidéos YouTube · %1$d</string>
     <string name="search_top">Les plus probables</string>

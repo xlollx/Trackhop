@@ -307,6 +307,8 @@
     <string name="link_song_not_album">Bu bir şarkının bağlantısı ve albümü ya da sanatçısı %1$s üzerinde bulunamadı: adıyla ara.</string>
     <string name="search_album_section">“%1$s” albümünden, %2$s üzerinde · %3$d parça</string>
     <string name="search_album_missing">“%1$s” albümü %2$s üzerinde bulunamadı</string>
+    <string name="link_album_empty">Bu albümün hiçbir şarkısı %1$s üzerinde okunamadı.</string>
+    <string name="search_album_added">Bu albümden %1$s hizmetine eklendi: %2$s</string>
     <string name="search_other_results">Diğer sonuçlar</string>
     <string name="search_videos_section">YouTube videoları · %1$d</string>
     <string name="search_top">En olası</string>

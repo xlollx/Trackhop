@@ -26,6 +26,7 @@ import java.util.concurrent.TimeUnit
  * - GET catalog/search: tracks (and albums) for a text, an ISRC included;
  * - GET track/get: one track by id ([offer]; seen in the open-source clients, not in that session);
  * - GET album/get (extra=track_ids): an album's tracks;
+ * - GET artist/get (extra=albums): an artist's albums ([editions]; from the open-source clients, not seen);
  * - POST playlist/create, addTracks, deleteTracks, update, delete; favorite/create, delete.
  * The POST bodies were not recorded: their fields are in [Form], in one place.
  * Only a few calls are signed (request_ts, request_sig: user/tracking, search/report): none used here.
@@ -255,6 +256,36 @@ class QobuzWebClient(private val host: WebHost) {
     /** An album's tracks, with the album's title and artist where the tracks leave them out. */
     fun album(albumId: String): List<TrackDto> = parseAlbum(get("album/get", mapOf("album_id" to albumId, "extra" to "track_ids")))
 
+    /**
+     * Albums that may hold the songs of an album under other ids (18/12/2026: Architects' "the
+     * classic symptoms of a broken spirit", whose tracks the catalogue's search gives only under the
+     * ids of an edition Qobuz does not offer in the account's country, refused when added; the
+     * edition it plays never comes up in a track search). Each as an album row ([TrackDto.kind]
+     * "album": its id, title, artist, year, [TrackDto.available] its `streamable`), from:
+     * - the albums a catalog/search for [query] lists next to its tracks (`albums.items`);
+     * - where [trackId] (a refused track) is given, the albums of its artist (artist/get,
+     *   extra=albums), that track's own album left out (track/get says which).
+     * NOT VERIFIED against a recorded session: the player was seen calling catalog/search, but its
+     * `albums` part was not read then; artist/get with extra=albums is what the open-source clients
+     * call. Either part failing or answering nothing leaves the other's; both failing, the search's
+     * error is thrown. The caller keeps what matches and reads it with [album].
+     */
+    fun editions(query: String, trackId: String? = null, max: Int = 40): List<TrackDto> {
+        val lost = trackId?.let { id -> runCatching { get("track/get", mapOf("track_id" to id)) }.getOrNull() }
+        val except = lost["album"]["id"].str
+        val artistId = (lost["album"]["artist"]["id"].num ?: lost["performer"]["id"].num)?.toString()
+        val out = LinkedHashMap<String, TrackDto>()
+        fun take(items: JsonElement?) = items.arr.mapNotNull { parseAlbumRow(it) }.filter { it.id != except }.forEach { out.putIfAbsent(it.id, it) }
+        val searched = if (query.isBlank()) null else runCatching {
+            take(get("catalog/search", mapOf("query" to query, "offset" to "0", "limit" to "10"), signed = false)["albums"]["items"])
+        }
+        if (artistId != null) runCatching {
+            take(get("artist/get", mapOf("artist_id" to artistId, "extra" to "albums", "offset" to "0", "limit" to "100"))["albums"]["items"])
+        }
+        if (out.isEmpty()) searched?.exceptionOrNull()?.let { throw it }
+        return out.values.take(max)
+    }
+
     /** Checks the session: reads the playlists; the account name, when the answer gives one. */
     fun probe(): String = accountIn(get("playlist/getUserPlaylists", mapOf("offset" to "0", "limit" to "50"))) ?: host.account() ?: "Qobuz"
 
@@ -458,6 +489,25 @@ class QobuzWebClient(private val host: WebHost) {
                 false -> Offered.UNAVAILABLE
                 null -> Offered.UNKNOWN
             }
+        }
+
+        /**
+         * An album of a search or an artist's discography as a row ([TrackDto.kind] "album"): its id,
+         * its title (with its version, "Deluxe", in brackets), its artist, year and length, and
+         * whether Qobuz streams it ([TrackDto.available], its `streamable`). Null without id or title.
+         */
+        fun parseAlbumRow(j: JsonElement?): TrackDto? {
+            val id = j["id"].str?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+            val base = j["title"].str?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+            val version = j["version"].str?.trim()?.takeIf { it.isNotEmpty() && !base.contains(it.trim('(', ')'), ignoreCase = true) }
+            return TrackDto(
+                id = id, title = if (version == null) base else "$base ($version)",
+                artists = listOfNotNull(j["artist"]["name"].str?.trim()?.takeIf { it.isNotEmpty() }),
+                durationMs = (j["duration"].num ?: 0) * 1000,
+                kind = "album",
+                year = j["release_date_original"].str?.take(4)?.toIntOrNull()?.takeIf { it in 1000..2999 },
+                available = j["streamable"].bool,
+            )
         }
 
         fun parseAlbum(j: JsonElement?): List<TrackDto> {

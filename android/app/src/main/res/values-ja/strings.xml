@@ -307,6 +307,8 @@
     <string name="link_song_not_album">これは曲のリンクで、その曲のアルバムまたはアーティストが %1$s で見つかりませんでした。名前で検索してください。</string>
     <string name="search_album_section">%2$s のアルバム「%1$s」より · %3$d 曲</string>
     <string name="search_album_missing">%2$s でアルバム「%1$s」が見つかりません</string>
+    <string name="link_album_empty">%1$s でこのアルバムの曲を読み込めませんでした。</string>
+    <string name="search_album_added">このアルバムから %1$s に追加しました: %2$s</string>
     <string name="search_other_results">その他の結果</string>
     <string name="search_videos_section">YouTube の動画 · %1$d</string>
     <string name="search_top">有力候補</string>

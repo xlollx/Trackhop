@@ -307,6 +307,8 @@
     <string name="link_song_not_album">To link do utworu, a jego albumu lub wykonawcy nie ma w %1$s: wyszukaj po nazwie.</string>
     <string name="search_album_section">Z albumu „%1$s” w %2$s · utwory: %3$d</string>
     <string name="search_album_missing">Nie znaleziono albumu „%1$s” w %2$s</string>
+    <string name="link_album_empty">Nie udało się odczytać żadnego utworu z tego albumu w %1$s.</string>
+    <string name="search_album_added">Dodane z tego albumu do %1$s: %2$s</string>
     <string name="search_other_results">Inne wyniki</string>
     <string name="search_videos_section">Filmy YouTube · %1$d</string>
     <string name="search_top">Najbardziej prawdopodobne</string>

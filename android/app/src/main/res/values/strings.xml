@@ -323,6 +323,8 @@
     <string name="link_song_not_album">This is a song\'s link, and its album or artist was not found on %1$s: search for it by name.</string>
     <string name="search_album_section">From the album “%1$s” on %2$s · %3$d tracks</string>
     <string name="search_album_missing">Album “%1$s” not found on %2$s</string>
+    <string name="link_album_empty">No song of this album could be read on %1$s.</string>
+    <string name="search_album_added">Added from this album to %1$s: %2$s</string>
     <string name="search_other_results">Other results</string>
     <string name="search_videos_section">YouTube videos · %1$d</string>
     <string name="search_top">Likeliest</string>

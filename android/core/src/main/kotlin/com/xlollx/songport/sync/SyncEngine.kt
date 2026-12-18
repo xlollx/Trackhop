@@ -2916,7 +2916,8 @@ class SyncEngine(
             val choice = choices[s.id]
             try {
                 if (choice?.chosen != null) Again(id, s, chosenAgain(dst, targetId, s, choice, listed, lost.keys, job.policy), null, null)
-                else searchScored(dst, targetId, s, job.policy, exclude = lost.keys).let { Again(id, s, it?.track, it?.score, null) }
+                else (searchScored(dst, targetId, s, job.policy, exclude = lost.keys) ?: otherEdition(job, dst, s, id, lost.keys))
+                    .let { Again(id, s, it?.track, it?.score, null) }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -2927,6 +2928,29 @@ class SyncEngine(
         // A song found under a name the blocklist refuses keeps no match: its choice follows nothing.
         for (a in out) choices[a.source.id]?.let { keepChoice(job, src, dst, a.source, it, a.found?.takeUnless(refused), a.lostId.takeIf { a.failed != null }) }
         return out
+    }
+
+    /**
+     * A song whose id the target refused and no search finds under another one: the same song on
+     * another edition of its album, where the target can list those ([MusicProvider.otherEditions];
+     * Qobuz, 18/12/2026: an edition kept out of the account's country is all its search gives).
+     * Scored as a search's results, at the run's own threshold; [exclude]d ids never. Its failure is
+     * logged and the song stays not found, as before.
+     */
+    private suspend fun otherEdition(job: SyncJob, dst: MusicProvider, source: Track, lostId: String, exclude: Set<String>): Matcher.Scored? {
+        if (source.kind.isNotEmpty() || source.album.isBlank()) return null
+        val found = try {
+            dst.otherEditions(env, source, lostId)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            env.log("engine", "${job.name}: other editions of ${source.album} not read on ${dst.displayName}: ${e.message?.take(120)}")
+            return null
+        }
+        val policy = job.policy.on(dst)
+        val best = Matcher.bestScored(source, found.filter { it.id !in exclude && it.available != false }, policy.acceptThreshold, policy) ?: return null
+        env.log("engine", "${job.name}: $source found on another edition of its album on ${dst.displayName} (${best.track.album.ifBlank { "?" }}, id ${best.track.id})")
+        return best
     }
 
     /**
@@ -3287,9 +3311,18 @@ class SyncEngine(
      */
     fun matchPolicy(job: SyncJob): MatchPolicy = Providers.byId(job.target.provider)?.let { job.policy.on(it) } ?: job.policy
 
-    suspend fun searchOnTarget(job: SyncJob, query: String, source: Track? = null): TargetSearch {
+    /**
+     * [reportId]: the review the search is made from. An album's link only the target reads, pasted
+     * there, also adds every song still to fix that the album holds ([resolveFromAlbum];
+     * [TargetSearch.added] names them).
+     */
+    suspend fun searchOnTarget(job: SyncJob, query: String, source: Track? = null, reportId: String? = null): TargetSearch {
         val (_, dst) = providers(job)
         val found = searchOn(dst, job.target.playlistId, job.policy, query, source)
+        if (reportId != null && found.fromAlbumLink) {
+            val added = resolveFromAlbum(job, reportId, found.hits.map { it.track })
+            if (added.isNotEmpty()) return found.copy(added = added.map { it.first.toString() })
+        }
         // Found here above the run's threshold: a miss the runs keep for a month (a song that reached
         // the library after it, with no newer scan to tell) is forgotten, so the next run searches
         // again and agrees with what was just shown ("Why wasn't it matched?", 05/12).
@@ -3321,6 +3354,13 @@ class SyncEngine(
         // Il link del brano incollato: si aggiunge quello, letto dal servizio quando possibile. I link
         // brevi delle app (amzn.eu, spotify.link...) si seguono fino all'indirizzo vero.
         val kind = source?.kind?.ifEmpty { null } ?: MusicProvider.libraryKind(playlistId).orEmpty()
+        // An album's link only the target reads (Qobuz's): its songs, the likeliest first.
+        if (kind.isEmpty()) dst.albumLink(query)?.let { albumId ->
+            val songs = dst.albumTracks(env, albumId).filter { it.kind.isEmpty() }
+            if (songs.isEmpty()) throw ProviderException(str("link_album_empty", dst.label(env)))
+            val hits = songs.map { hit(it, TargetSearch.Kind.ALBUM) }
+            return TargetSearch(if (source != null) hits.sortedByDescending { it.score } else hits, songs.firstNotNullOfOrNull { it.album.ifBlank { null } }, true, fromAlbumLink = true)
+        }
         // A song's link only the target reads (Qobuz's, from its app's Share): that song, by its id.
         if (kind.isEmpty()) TrackLinks.ownLink(dst.serviceId, query)?.let { id ->
             val t = runCatching { dst.track(env, id) }.getOrNull()
@@ -3409,13 +3449,76 @@ class SyncEngine(
      * L'utente ha scelto a mano il brano giusto: lo aggiunge alla destinazione, lo mette in cache
      * (cosi' le sync future lo riconoscono) e lo toglie dai non trovati del report.
      */
-    suspend fun resolveManually(job: SyncJob, reportId: String, sourceTrack: Track, chosen: Track) {
+    suspend fun resolveManually(job: SyncJob, reportId: String, sourceTrack: Track, picked: Track) {
         val (src, dst) = providers(job)
         val targetId = job.target.playlistId ?: if (job.starsOnly) null else throw ProviderException("No target playlist")
-        if (targetId != null) dst.addTracks(env, targetId, listOf(chosen)) else starsNow(job, dst, sourceTrack, chosen)
+        var chosen = picked
+        if (targetId != null) {
+            try {
+                dst.addTracks(env, targetId, listOf(chosen))
+            } catch (e: ProviderException) {
+                // Refused, and an id the target no longer offers (an edition kept out of the account's
+                // country, Qobuz 18/12/2026): the same song from another edition of its album, if any.
+                chosen = editionInstead(job, dst, sourceTrack, chosen) ?: throw e
+                dst.addTracks(env, targetId, listOf(chosen))
+            }
+        } else starsNow(job, dst, sourceTrack, chosen)
         store.putMatches(mapOf(FileStore.cacheKey(src.id, sourceTrack.id, side(dst.id, job)) to chosen.id))
         decided(src.id, side(dst.id, job), mapOf(sourceTrack.id to ReviewDecision(DecisionKind.MATCH, chosen.id, System.currentTimeMillis(), Named.of(sourceTrack), Named.of(chosen))))
         dropUnmatched(reportId, sourceTrack)
+    }
+
+    /**
+     * [chosen], refused by the target: where the target says it no longer offers that id
+     * ([MusicProvider.lostIds]), the same song on another edition of its album
+     * ([MusicProvider.otherEditions]), as sure a match of [chosen] as a run's. Null otherwise, or
+     * when the look fails: the refusal then stands.
+     */
+    private suspend fun editionInstead(job: SyncJob, dst: MusicProvider, source: Track, chosen: Track): Track? {
+        if (!dst.checksIdsAtWrite) return null
+        return try {
+            if (chosen.id !in (dst.lostIds(env, listOf(chosen.id)) ?: return null)) return null
+            val like = chosen.copy(album = chosen.album.ifBlank { source.album }, artists = chosen.artists.ifEmpty { source.artists })
+            val policy = matchPolicy(job)
+            val found = dst.otherEditions(env, like, chosen.id).filter { it.id != chosen.id && it.available != false }
+            Matcher.bestScored(like, found, policy.acceptThreshold, policy)?.track
+                ?.also { env.log("engine", "${job.name}: ${dst.displayName} no longer offers $chosen (id ${chosen.id}): the same song from another edition added instead (${it.album}, id ${it.id})") }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            env.log("engine", "${job.name}: other editions of $chosen not read on ${dst.displayName}: ${e.message?.take(120)}")
+            null
+        }
+    }
+
+    /**
+     * An album's link pasted in the review ([MusicProvider.albumLink]), its songs [album]: every song
+     * still to fix in [reportId] that one of them matches as surely as a run would is added and
+     * remembered, as if chosen by hand, in one write. Each album song goes to one song at most, the
+     * surest first. Answers the songs added (source, album song).
+     */
+    suspend fun resolveFromAlbum(job: SyncJob, reportId: String, album: List<Track>): List<Pair<Track, Track>> {
+        val report = store.report(reportId) ?: return emptyList()
+        val targetId = job.target.playlistId ?: return emptyList()
+        val (src, dst) = providers(job)
+        val policy = matchPolicy(job)
+        val songs = album.filter { it.kind.isEmpty() && it.available != false }
+        if (songs.isEmpty()) return emptyList()
+        val scored = report.unmatchedTracks.filter { it.kind.isEmpty() }.flatMap { s ->
+            songs.map { t -> Triple(s, t, Matcher.score(s, t, policy)) }.filter { it.third >= policy.acceptThreshold }
+        }.sortedByDescending { it.third }
+        val usedSources = HashSet<String>()
+        val usedSongs = HashSet<String>()
+        val pairs = scored.filter { (s, t, _) -> s.id !in usedSources && t.id !in usedSongs && usedSources.add(s.id) && usedSongs.add(t.id) }.map { it.first to it.second }
+        if (pairs.isEmpty()) return emptyList()
+        dst.addTracks(env, targetId, pairs.map { it.second })
+        val side = side(dst.id, job)
+        store.putMatches(pairs.associate { (s, t) -> FileStore.cacheKey(src.id, s.id, side) to t.id })
+        val now = System.currentTimeMillis()
+        decided(src.id, side, pairs.associate { (s, t) -> s.id to ReviewDecision(DecisionKind.MATCH, t.id, now, Named.of(s), Named.of(t)) })
+        dropUnmatched(reportId, pairs.map { it.first })
+        env.log("engine", "${job.name}: ${pairs.size} of the songs to fix found on the album pasted, added to ${dst.displayName}${few(pairs.map { it.first.toString() })}")
+        return pairs
     }
 
     /**

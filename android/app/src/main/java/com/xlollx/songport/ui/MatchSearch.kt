@@ -224,6 +224,10 @@ fun MatchSearch(
                 else TextButton(enabled = !busy && !pickBusy, onClick = act) { Text(pickLabel) }
             }
         }
+        // An album's link pasted: the other songs to fix that it holds went in with it.
+        if (result.added.isNotEmpty()) {
+            Text(stringResource(R.string.search_album_added, targetName, result.added.joinToString(", ")), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+        }
         if (result.hits.isEmpty()) {
             Text(stringResource(R.string.unmatched_no_results), style = MaterialTheme.typography.bodySmall)
             return@let

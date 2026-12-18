@@ -12,6 +12,8 @@ import com.xlollx.songport.providers.LikedCount
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Offer
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.OtherEditions
+import com.xlollx.songport.sync.TrackLinks
 import com.xlollx.songport.ytmbridge.BridgeException
 import com.xlollx.songport.ytmbridge.QobuzWebClient
 import com.xlollx.songport.ytmbridge.TrackDto
@@ -122,6 +124,17 @@ class QobuzWebServerProvider(override val slot: String = "") : CookieConnector {
     override val checksIdsAtWrite: Boolean get() = true
 
     override suspend fun lostIds(ctx: Env, ids: Collection<String>): Set<String>? = lostByOffer(ctx, ids)
+
+    /** As in the app: [OtherEditions] from [QobuzWebClient.editions], each picked album read with [QobuzWebClient.album]. */
+    override suspend fun otherEditions(ctx: Env, source: Track, lostId: String): List<Track> {
+        val q = OtherEditions.query(source) ?: return emptyList()
+        val albums = io(ctx) { c -> c.editions(q, lostId).map { toTrack(it).copy(kind = Track.KIND_ALBUM) } }
+        return OtherEditions.songs(source, albums) { id -> albumTracks(ctx, id) }
+    }
+
+    override fun albumLink(text: String): String? = TrackLinks.qobuzAlbum(text)
+
+    override suspend fun albumTracks(ctx: Env, albumId: String): List<Track> = io(ctx) { c -> c.album(albumId).map { toTrack(it) } }
 
     /** Reads only until the tracks turn up, from the end of the playlist where a sync adds them. */
     override suspend fun findEntries(ctx: Env, playlistId: String, tracks: List<Track>, seen: (List<Track>) -> Unit): List<Track> {

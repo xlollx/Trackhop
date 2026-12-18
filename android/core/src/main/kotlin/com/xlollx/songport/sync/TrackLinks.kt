@@ -62,6 +62,18 @@ object TrackLinks {
     /** Qobuz's own hosts only (not a path or another host that merely contains one), the id up to its end. */
     private val QOBUZ_TRACK = Regex("""(?:^|[\s(<"'])(?:https?://)?(?:open|play)\.qobuz\.com/track/(\d+)(?=$|[/?#\s)>"'])""", RegexOption.IGNORE_CASE)
 
+    /**
+     * An album's id in a Qobuz link: as its app shares it (open.qobuz.com/album/<id>), its web player
+     * shows it (play.qobuz.com/album/<id>) or its store does (www.qobuz.com/it-it/album/<name>/<id>).
+     * Qobuz's own hosts only. Null otherwise.
+     */
+    fun qobuzAlbum(text: String): String? = QOBUZ_ALBUM.find(text)?.let { m -> m.groupValues.drop(1).firstOrNull { it.isNotEmpty() } }
+
+    private val QOBUZ_ALBUM = Regex(
+        """(?:^|[\s(<"'])(?:https?://)?(?:(?:open|play)\.qobuz\.com/album/([A-Za-z0-9]+)|www\.qobuz\.com/[a-z]{2}-[a-z]{2}/album/[^/?#\s]+/([A-Za-z0-9]+))(?=$|[/?#\s)>"'])""",
+        RegexOption.IGNORE_CASE,
+    )
+
     /** True se un link di [service] riguarda il servizio [serviceId] di un connettore (anche via Bridge). */
     /**
      * The same recording on [serviceId], through song.link (Odesli): a public service that maps a

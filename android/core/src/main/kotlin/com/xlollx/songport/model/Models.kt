@@ -609,7 +609,13 @@ data class TwoWayPlan(
  * gia' ordinati dal piu' simile, e l'album del brano d'origine (trovato o no; null se il servizio non
  * riporta gli album e quindi non si puo' dire nulla).
  */
-data class TargetSearch(val hits: List<Hit>, val album: String? = null, val albumFound: Boolean? = null) {
+data class TargetSearch(
+    val hits: List<Hit>, val album: String? = null, val albumFound: Boolean? = null,
+    /** The hits are an album's songs, from its link pasted ([com.xlollx.songport.providers.MusicProvider.albumLink]). */
+    val fromAlbumLink: Boolean = false,
+    /** The songs to fix that album held, added with it ("Artist – Title"). */
+    val added: List<String> = emptyList(),
+) {
     /** Where a result came from: the song catalogue, the source track's album, or a wider catalogue (YouTube videos). */
     enum class Kind { SONG, ALBUM, VIDEO }
     data class Hit(val track: Track, val score: Double, val kind: Kind)

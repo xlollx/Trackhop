@@ -31,7 +31,7 @@ class ReleasedAgainTest {
      * longer offers fails the whole block when added, with Qobuz's answer. [offer] says what each id
      * is now: offered when in the catalogue, else unavailable. [refusing]: offered, refused anyway.
      */
-    class Catalogue(id: String) : MemoryService(id) {
+    open class Catalogue(id: String) : MemoryService(id) {
         override val checksIdsAtWrite: Boolean get() = true
         val offered = ArrayList<String>()
         override suspend fun offer(ctx: Env, trackId: String): Offer? {

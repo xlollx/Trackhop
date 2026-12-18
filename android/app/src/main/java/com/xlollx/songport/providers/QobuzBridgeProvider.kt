@@ -13,6 +13,8 @@ import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.OtherEditions
+import com.xlollx.songport.sync.TrackLinks
 import com.xlollx.songport.sync.WantedBuy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -167,6 +169,34 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
 
     override suspend fun lostIds(ctx: Env, ids: Collection<String>): Set<String>? = lostByOffer(ctx, ids)
 
+    /**
+     * The other editions of [source]'s album ([OtherEditions]): albums from the connectors'
+     * `qobuz.editions` (a search for artist and album, and the refused track's artist's albums),
+     * each picked one read with `qobuz.album`. A Bridge from before them answers "unknown method":
+     * nothing, as before.
+     */
+    override suspend fun otherEditions(ctx: Env, source: Track, lostId: String): List<Track> {
+        val q = OtherEditions.query(source) ?: return emptyList()
+        val albums = known(ctx, EDITIONS, q, mapOf("track" to lostId)) { j -> j.arr.mapNotNull { toAlbum(it) } } ?: return emptyList()
+        return OtherEditions.songs(source, albums) { id -> albumTracks(ctx, id) }
+    }
+
+    override fun albumLink(text: String): String? = TrackLinks.qobuzAlbum(text)
+
+    override suspend fun albumTracks(ctx: Env, albumId: String): List<Track> =
+        known(ctx, ALBUM, albumId) { j -> j.arr.mapNotNull { toTrack(it) } }.orEmpty()
+
+    /** [method]'s answer read by [map]; null when the connectors do not know the method (a Bridge from before it). */
+    private suspend fun <T> known(ctx: Env, method: String, arg: String?, extras: Map<String, Any> = emptyMap(), map: (JsonElement?) -> T): T? = withContext(Dispatchers.IO) {
+        if (!BridgePlugin.knows(method)) return@withContext null
+        val a = answer(ctx, method, arg, extras)
+        a.string("error")?.let { e ->
+            if (BridgePlugin.refusedAsUnknown(method, e)) return@withContext null
+            throw ProviderException("$displayName: $e")
+        }
+        map(parseJson(a.string("json") ?: ""))
+    }
+
     /** Through the Bridge's `qobuz.find`, which reads only until the tracks turn up; an older Bridge reads the whole playlist. */
     override suspend fun findEntries(ctx: Env, playlistId: String, tracks: List<Track>, seen: (List<Track>) -> Unit): List<Track> {
         if (MusicProvider.isLibrary(playlistId)) return super.findEntries(ctx, playlistId, tracks, seen)
@@ -248,6 +278,19 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
         )
     }
 
+    /** An album row of `qobuz.editions` ([Track.kind] album): its id, title, artist, and whether Qobuz streams it. */
+    private fun toAlbum(j: JsonElement?): Track? {
+        val id = j["id"].str ?: return null
+        return Track(
+            id = id, title = j["title"].str ?: return null,
+            artists = j["artists"].arr.mapNotNull { it.str },
+            durationMs = j["durationMs"].long ?: 0,
+            year = j["year"].long?.toInt() ?: 0,
+            kind = Track.KIND_ALBUM,
+            available = j["available"].bool,
+        )
+    }
+
     /** An entry the connectors listed and could not read (no id or no title), with what it came with: counted, never synced. */
     private fun unreadable(j: JsonElement?): Track = Track(
         id = j["id"].str.orEmpty(), title = j["title"].str.orEmpty(),
@@ -282,6 +325,10 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
         private const val LIKED = "__liked__"
         /** A track looked up by id (track/get): a Bridge from before it answers "unknown method". */
         const val OFFER = "qobuz.offer"
+        /** Other editions of an album, as album rows: a Bridge from before it answers "unknown method". */
+        const val EDITIONS = "qobuz.editions"
+        /** One album's tracks: a Bridge from before it answers "unknown method". */
+        const val ALBUM = "qobuz.album"
 
         /** The connectors' word for a track's lookup ([offer]); one this app does not know says nothing: unknown. */
         internal fun offerOf(word: String?): Offer = when (word) {

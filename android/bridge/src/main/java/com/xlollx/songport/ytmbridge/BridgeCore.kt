@@ -548,6 +548,12 @@ object BridgeCore {
                     ok(json.encodeToString(listed?.filter { it.id in ids } ?: QobuzWebClient(ctx, slot).findEntries(id, ids)))
                 }
                 "qobuz.search" -> ok(json.encodeToString(QobuzWebClient(ctx, slot).search(arg ?: "", extras?.getString("isrc"))))
+                // Other editions of a refused track's album: album rows ("kind" "album"), from a search for
+                // the text in arg and the discography of the artist of the track in "track". A Bridge from
+                // before answers "unknown method": Trackhop then searches as it did.
+                "qobuz.editions" -> ok(json.encodeToString(QobuzWebClient(ctx, slot).editions(arg ?: "", extras?.getString("track"))))
+                // One album's tracks, by its id (an edition above, or an album's link pasted in the review).
+                "qobuz.album" -> ok(json.encodeToString(QobuzWebClient(ctx, slot).album(arg ?: return err("missing album id"))))
                 "qobuz.create" -> ok(json.encodeToString(QobuzWebClient(ctx, slot).create(extras?.getString("name") ?: "Playlist", extras?.getString("description") ?: "", extras?.getBoolean("public") ?: false)))
                 "qobuz.add", "qobuz.remove" -> {
                     val id = arg ?: return err("missing playlist id")
