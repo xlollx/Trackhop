@@ -2305,6 +2305,7 @@ class SyncEngine(
         // the pair's two-way state links each song to the id it has now.
         val replacedAtWrite = HashMap<String, String>()
         val presentAgain = HashSet<String>()
+        val blockedAtWrite = LinkedHashSet<String>()
         val notes = ArrayList(plan.notes)
 
         var added = 0
@@ -2363,11 +2364,13 @@ class SyncEngine(
             // An id no source track of this run leads to: forgotten, its song planned again by the next run.
             val orphans = missing.filter { it.id in lost && it.id !in bySource }
             if (orphans.isNotEmpty()) { store.forgetMatchesTo(dst.id, orphans.mapTo(HashSet()) { it.id }); notAdded += orphans }
-            val outcomes = if (bySource.isEmpty()) emptyList() else searchLostAgain(job, src, dst, targetId, bySource, listed)
-            // There: listed, written by this run, or still to be tried in a later block; never a planned
-            // addition the target already refused or that was left for the next run.
+            // On the target: listed or written by this run. There: on it, or a planned addition still to be
+            // tried in a later block (never one the target already refused or that was left for the next run).
+            val onTarget = listed.mapTo(HashSet()) { it.id } + addedList.map { it.id } + alreadyThere.map { it.id }
             val tried = rejected.keys.mapTo(HashSet()) { it.id } + notAdded.map { it.id }
-            val there = listed.mapTo(HashSet()) { it.id } + addedList.map { it.id } + alreadyThere.map { it.id } + toAdd.map { it.id }.filter { it !in tried }
+            val there = onTarget + toAdd.map { it.id }.filter { it !in tried }
+            val refused = { t: Track -> t.id !in there && block.blocks(t) }
+            val outcomes = if (bySource.isEmpty()) emptyList() else searchLostAgain(job, src, dst, targetId, bySource, listed, refused)
             val instead = HashMap<String, Track>()
             val present = ArrayList<Track>()
             val blocked = ArrayList<Track>()
@@ -2384,7 +2387,7 @@ class SyncEngine(
                     }
                     // Found under a name the blocklist refuses (a guest the source does not credit): not added
                     // nor remembered, as when planning; the next run searches it and leaves it out.
-                    t.id !in there && block.blocks(t) -> { blocked += a.source; notAdded += a.source }
+                    refused(t) -> { blocked += a.source; blockedAtWrite += a.source.id }
                     else -> {
                         foundAgain[FileStore.cacheKey(src.id, a.source.id, side(dst.id, job))] = t.id
                         replacedAtWrite[a.lostId] = t.id
@@ -2393,7 +2396,9 @@ class SyncEngine(
                         // Listed already (or added by this run in another block): there, not added again.
                         if (t.id in there) {
                             present += t
-                            presentAgain += t.id
+                            // Only what is on the target counts as there for two-way: a planned addition
+                            // counts once written (addedList), never if the target then refuses it.
+                            if (t.id in onTarget) presentAgain += t.id
                             SyncState.item(job.id, SyncState.LiveItem(a.source.live(), t.live(), SyncState.Outcome.CACHED, track = a.source))
                         } else instead[a.lostId] = t
                     }
@@ -2599,6 +2604,10 @@ class SyncEngine(
                 unmatched += sources.filterKeys { it in lost }.values.filter { it.id !in foundFor }.distinctBy { it.id }
             }
         }
+        if (blockedAtWrite.isNotEmpty()) {
+            notes.remove(str("note_blocked", plan.blocked))
+            notes += str("note_blocked", plan.blocked + blockedAtWrite.size)
+        }
         if (lostSeen > 0) notes += str(if (dst.losesIds) "note_lost_matches" else "note_lost_matches_catalogue", dst.displayName, lostSeen)
         // Not found again in place of an id lost while adding: not found, like any other (#95).
         unmatched += notFoundAgain.filter { s -> unmatched.none { it.id == s.id } }
@@ -2745,7 +2754,7 @@ class SyncEngine(
             sourceEmpty = plan.sourceCount == 0 && plan.ignored == 0,
             notAdded = notAdded.map { it.toString() },
             ratingsSet = ratingsSet,
-            blocked = plan.blocked,
+            blocked = plan.blocked + blockedAtWrite.size,
             noVersion = plan.noVersion,
         )
     }
@@ -2900,6 +2909,7 @@ class SyncEngine(
      */
     private suspend fun searchLostAgain(
         job: SyncJob, src: MusicProvider, dst: MusicProvider, targetId: String, lost: Map<String, Track>, listed: Collection<Track>,
+        refused: (Track) -> Boolean = { false },
     ): List<Again> {
         val choices = lost.values.mapNotNull { s -> choiceFor(job, src, dst, s)?.let { s.id to it } }.toMap()
         val out = lost.map { (id, s) ->
@@ -2914,7 +2924,8 @@ class SyncEngine(
             }
         }
         store.forgetMatchesTo(dst.id, lost.keys)
-        for (a in out) choices[a.source.id]?.let { keepChoice(job, src, dst, a.source, it, a.found, a.lostId.takeIf { a.failed != null }) }
+        // A song found under a name the blocklist refuses keeps no match: its choice follows nothing.
+        for (a in out) choices[a.source.id]?.let { keepChoice(job, src, dst, a.source, it, a.found?.takeUnless(refused), a.lostId.takeIf { a.failed != null }) }
         return out
     }
 

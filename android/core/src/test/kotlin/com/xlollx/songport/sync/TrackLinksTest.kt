@@ -46,6 +46,8 @@ class TrackLinksTest {
         assertNull(TrackLinks.ownLink("qobuz_web", "https://example.org/open.qobuz.com/track/123"))
         assertNull(TrackLinks.ownLink("qobuz_web", "https://evilopen.qobuz.com.example/track/123"))
         assertNull(TrackLinks.ownLink("qobuz_web", "https://open.qobuz.com/track/123abc"))
+        assertEquals("123", TrackLinks.ownLink("qobuz_web", "HTTPS://OPEN.QOBUZ.COM/track/123"))
+        assertNull(TrackLinks.ownLink("qobuz_web", "https://example.org/https://open.qobuz.com/track/123"))
         assertNull(ref("https://open.qobuz.com/track/463992554"))
         assertEquals("https://open.qobuz.com/track/463992554", TrackLinks.url("qobuz_web", "463992554"))
     }

@@ -151,5 +151,8 @@ class ReleasedAgainTest {
         assertNull(env.store.cachedMatch("msrc", "g", FileStore.matchTarget("qobuzish", "t")))
         assertTrue(env.logs.toString(), env.logs.any { "the blocklist refuses" in it })
         assertEquals(emptyMap<String, String>(), r.rejected)
+        assertEquals(1, r.blocked)
+        assertTrue(r.notes.toString(), "note_blocked(1)" in r.notes)
+        assertTrue(r.notAdded.isEmpty())
     }
 }
