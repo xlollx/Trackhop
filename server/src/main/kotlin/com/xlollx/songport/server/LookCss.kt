@@ -26,7 +26,7 @@ internal object LookCss {
         "accent" to "#0062CC|#0A84FF", "accent-ink" to "#FFFFFF|#00142E", "accent-2" to "rgba(118,118,128,.12)|rgba(118,118,128,.24)", "accent-2-ink" to "#0062CC|#409CFF",
         "link" to "#0062CC|#409CFF", "ok" to "#1B7F4B|#7DD8A3", "err" to "#D70015|#FF6961",
         "page-tex" to "var(--bg)", "card-tex" to "var(--surface)", "card-sh" to "0 0 0 0 transparent", "card-r" to "12px",
-        "top-tex" to "rgba(249,249,249,.94)|rgba(29,29,31,.94)", "top-ink" to "var(--ink)", "top-sh" to "0 .5px 0 var(--line)", "top-r" to "0",
+        "top-tex" to "rgba(249,249,249,.94)|rgba(29,29,31,.94)", "bar" to "#F8F8F9|#1B1B1D", "top-ink" to "var(--ink)", "top-sh" to "0 .5px 0 var(--line)", "top-r" to "0",
         "nav-hover" to "rgba(118,118,128,.12)|rgba(118,118,128,.24)", "nav-on" to "var(--accent-2)", "nav-on-ink" to "var(--accent)", "nav-on-sh" to "0 0 0 0 transparent",
         "tile-bg" to "var(--accent)", "btn-tex" to "var(--accent)", "btn-sh" to "0 0 0 0 transparent", "btn-r" to "12px", "btn2-tex" to "var(--accent-2)", "btn2-sh" to "0 0 0 0 transparent",
         "chip-tex" to "var(--accent-2)", "chip-sh" to "0 0 0 0 transparent", "chip-r" to "16px", "chip-bd" to "transparent",
@@ -50,7 +50,7 @@ internal object LookCss {
         "edge-sh" to "inset 0 1px 0 var(--rim),inset 0 -1px 0 var(--edge),0 0 0 1px var(--edge)",
         "card-sh" to "var(--edge-sh),0 1px 2px rgba(10,12,16,.08),0 8px 20px rgba(10,12,16,.07)|var(--edge-sh),0 1px 2px rgba(0,0,0,.3),0 8px 20px rgba(0,0,0,.25)", "card-r" to "24px",
         "knob" to "radial-gradient(130% 160% at 50% 0%,var(--knob1),var(--knob2) 70%)",
-        "top-tex" to "var(--card-tex)", "top-ink" to "var(--ink)", "top-sh" to "var(--card-sh)", "top-r" to "0 0 24px 24px",
+        "top-tex" to "var(--card-tex)", "bar" to "var(--card1)", "top-ink" to "var(--ink)", "top-sh" to "var(--card-sh)", "top-r" to "0 0 24px 24px",
         "nav-hover" to "rgba(60,66,76,.10)|rgba(255,255,255,.08)", "nav-on" to "var(--knob)", "nav-on-ink" to "#EEF0F3|#1A1C20", "nav-on-sh" to "inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(0,0,0,.3)",
         "tile-bg" to "#2A2C31|#3A3E45",
         "btn-tex" to "linear-gradient(160deg,var(--labelTop),var(--labelMid) 58%,var(--labelBottom))", "btn-sh" to "inset 0 1px 0 rgba(255,255,255,.18),0 2px 6px rgba(10,12,16,.22)", "btn-r" to "22px",
@@ -71,7 +71,7 @@ internal object LookCss {
         "sleeve" to "inset 0 1px 0 #FFFFFF,0 0 0 1px rgba(20,20,22,.07),0 6px 18px rgba(20,20,22,.05)|0 0 0 1px rgba(255,255,255,.06)",
         "page-tex" to "conic-gradient(from -32deg at 50% -8%,transparent 0deg,var(--bgSheen) 10deg,transparent 22deg,transparent 44deg,var(--bgSheen) 52deg,transparent 62deg),repeating-radial-gradient(circle at 50% -8%,transparent 0 2px,var(--grooveLine) 2px 3px),linear-gradient(var(--bg),var(--bg))",
         "card-tex" to "linear-gradient(180deg,var(--sheenTop),transparent 42%),linear-gradient(var(--surface),var(--surface))", "card-sh" to "var(--sleeve)", "card-r" to "26px",
-        "top-tex" to "var(--surface)", "top-ink" to "var(--ink)", "top-sh" to "var(--sleeve)", "top-r" to "0 0 26px 26px",
+        "top-tex" to "var(--surface)", "bar" to "var(--surface)", "top-ink" to "var(--ink)", "top-sh" to "var(--sleeve)", "top-r" to "0 0 26px 26px",
         "nav-hover" to "rgba(20,20,22,.07)|rgba(255,255,255,.08)", "nav-on" to "#141416|#EEEBE5", "nav-on-ink" to "#F2EFEA|#0A0A0B", "nav-on-sh" to "0 0 0 0 transparent",
         "tile-bg" to "#141416|#2A2A2E",
         "btn-tex" to "var(--accent)", "btn-sh" to "0 0 0 0 transparent", "btn-r" to "22px", "btn2-tex" to "var(--accent-2)", "btn2-sh" to "0 0 0 0 transparent",
@@ -96,7 +96,7 @@ internal object LookCss {
         "page-tex" to "var(--face),linear-gradient(180deg,var(--face1),var(--face2))", "card-tex" to "var(--face),linear-gradient(180deg,var(--card1),var(--card2))",
         "card-sh" to "inset 0 1px 0 var(--rim),0 0 0 1px var(--edge),0 1px 2px rgba(40,24,10,.10),0 6px 16px rgba(40,24,10,.08)|inset 0 1px 0 var(--rim),0 0 0 1px var(--edge),0 6px 16px rgba(0,0,0,.35)", "card-r" to "18px",
         "flank-l" to "var(--wood-flat) left/10px 100% no-repeat", "flank-r" to "var(--wood-flat) right/10px 100% no-repeat",
-        "top-tex" to "var(--wood)", "top-ink" to "var(--onWood)", "top-sh" to "0 1px 0 rgba(0,0,0,.28),0 8px 18px rgba(40,24,10,.18)", "top-r" to "0 0 28px 28px",
+        "top-tex" to "var(--wood)", "bar" to "var(--woodA)", "top-ink" to "var(--onWood)", "top-sh" to "0 1px 0 rgba(0,0,0,.28),0 8px 18px rgba(40,24,10,.18)", "top-r" to "0 0 28px 28px",
         "nav-hover" to "rgba(255,230,200,.14)", "nav-on" to "linear-gradient(180deg,var(--knob1),var(--knob2))", "nav-on-ink" to "#2A1B0E", "nav-on-sh" to "inset 0 1px 0 rgba(255,255,255,.6),0 1px 2px rgba(0,0,0,.3)",
         "tile-bg" to "#5C3A22|#3E2F22",
         "btn-tex" to "var(--accent)", "btn-sh" to "inset 0 1px 0 rgba(255,255,255,.16),0 1px 3px rgba(40,24,10,.3)", "btn-r" to "14px",
@@ -151,7 +151,7 @@ internal object LookCss {
 §§ .card[style*="--ja"]{--a:var(--ja);--i:var(--ji)}
 §§ .card[style*="--ja"] .who a{color:var(--i)}
 §§[data-fill=on] .card[style*="--ja"]{--fillc:linear-gradient(color-mix(in srgb,var(--a) var(--fp),transparent),color-mix(in srgb,var(--a) var(--fp),transparent))}
-§§[data-material=off]{--page-tex:var(--bg);--card-tex:var(--surface);--btn-tex:var(--accent);--btn2-tex:var(--accent-2);--chip-tex:var(--surface-2);--sel-tex:var(--sel-flat);--nav-on:var(--sel-flat);--nav-on-ink:var(--sel-ink);--top-tex:var(--surface);--flank-l:none;--flank-r:none;--track:var(--track-flat,var(--surface-2));--track-sh:0 0 0 0 transparent}
+§§[data-material=off]{--page-tex:var(--bg);--card-tex:var(--surface);--btn-tex:var(--accent);--btn2-tex:var(--accent-2);--chip-tex:var(--surface-2);--sel-tex:var(--sel-flat);--nav-on:var(--sel-flat);--nav-on-ink:var(--sel-ink);--top-tex:var(--surface);--bar:var(--surface);--flank-l:none;--flank-r:none;--track:var(--track-flat,var(--surface-2));--track-sh:0 0 0 0 transparent}
 @media (max-width:560px){§§ h1{font-size:calc(var(--ttl-size) - 6px)}§§ .top{border-radius:var(--top-r)}}
 """
 

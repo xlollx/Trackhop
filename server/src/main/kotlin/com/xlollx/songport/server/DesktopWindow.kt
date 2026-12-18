@@ -2,8 +2,11 @@ package com.xlollx.songport.server
 
 import org.eclipse.swt.SWT
 import org.eclipse.swt.browser.Browser
+import org.eclipse.swt.browser.BrowserFunction
 import org.eclipse.swt.browser.LocationAdapter
 import org.eclipse.swt.browser.LocationEvent
+import org.eclipse.swt.browser.ProgressAdapter
+import org.eclipse.swt.browser.ProgressEvent
 import org.eclipse.swt.graphics.Image
 import org.eclipse.swt.layout.FillLayout
 import org.eclipse.swt.widgets.Display
@@ -53,6 +56,7 @@ class DesktopWindow(private val url: String) {
                 }
             }
         })
+        if (windows) followTitleBar(s, browser)
         browser.addOpenWindowListener { event ->
             // target=_blank: the system's browser gets it, through a browser that is never shown.
             val probe = Browser(Shell(display), if (windows) SWT.EDGE else SWT.NONE)
@@ -79,6 +83,48 @@ class DesktopWindow(private val url: String) {
         s.open()
         shell = s
         return true
+    }
+
+    /**
+     * Windows: the title bar in the colour of the page's own bar ([TitleBar]), on every page it loads
+     * and when the theme changes. Never a reason not to show the window: where Windows or SWT says no,
+     * the bar stays as Windows draws it.
+     */
+    private fun followTitleBar(s: Shell, browser: Browser) {
+        try {
+            object : BrowserFunction(browser, "trackhopTitleBar") {
+                override fun function(arguments: Array<out Any?>?): Any? {
+                    (arguments?.firstOrNull() as? String)?.let { TitleBar.colors(it) }?.let { paintTitleBar(s, it) }
+                    return null
+                }
+            }
+            browser.addProgressListener(object : ProgressAdapter() {
+                override fun completed(event: ProgressEvent) { runCatching { browser.execute(TitleBar.SCRIPT) } }
+            })
+        } catch (t: Throwable) {
+            Log.add("desktop", "title bar: ${t.javaClass.simpleName}: ${t.message}")
+        }
+    }
+
+    private var titleBarFailed = false
+
+    /** DWM's attributes on [s] (through SWT's own binding of DwmSetWindowAttribute; Windows 10 ignores the colours). */
+    private fun paintTitleBar(s: Shell, c: TitleBar.Colors) {
+        if (titleBarFailed || s.isDisposed) return
+        try {
+            val hwnd = s.javaClass.getField("handle").getLong(s)
+            val os = Class.forName("org.eclipse.swt.internal.win32.OS")
+            val set = os.getMethod("DwmSetWindowAttribute", java.lang.Long.TYPE, Integer.TYPE, IntArray::class.java, Integer.TYPE)
+            fun attr(name: Int, value: Int) { set.invoke(null, hwnd, name, intArrayOf(value), 4) }
+            val dark = if (c.dark) 1 else 0
+            attr(TitleBar.DARK_MODE, dark)
+            attr(TitleBar.DARK_MODE_OLD, dark)
+            attr(TitleBar.CAPTION_COLOR, c.caption)
+            attr(TitleBar.TEXT_COLOR, c.text)
+        } catch (t: Throwable) {
+            titleBarFailed = true
+            Log.add("desktop", "title bar: ${t.javaClass.simpleName}: ${t.message}")
+        }
     }
 
     /** The tray icon and its menu; false where the desktop has none. */
