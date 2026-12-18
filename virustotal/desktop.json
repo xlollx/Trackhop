@@ -1,102 +1,102 @@
 {
  "product": "desktop",
- "version": "2.4.3",
- "tag": "server-v2.4.3",
- "release": "https://github.com/xlollx/Trackhop/releases/tag/server-v2.4.3",
- "checked": "2026-12-18T16:20:05Z",
+ "version": "2.4.4",
+ "tag": "server-v2.4.4",
+ "release": "https://github.com/xlollx/Trackhop/releases/tag/server-v2.4.4",
+ "checked": "2026-12-18T18:17:02Z",
  "clean": false,
  "files": [
   {
-   "name": "Trackhop-Desktop-v2.4.3-linux-arm64.deb",
-   "sha256": "0497ccd701f0b3feeb0f60ae4d89bf3ae267dd4309a9adb7cc33d3514b62f8eb",
+   "name": "Trackhop-Desktop-v2.4.4-linux-arm64.deb",
+   "sha256": "2fe3bc20c3e7aca502f365069ce4aa8b1011dab21a60b60c94ae02a590f92a76",
    "malicious": 0,
    "suspicious": 0,
-   "engines": 54,
+   "engines": 57,
    "flagged_by": {},
-   "link": "https://www.virustotal.com/gui/file/0497ccd701f0b3feeb0f60ae4d89bf3ae267dd4309a9adb7cc33d3514b62f8eb"
+   "link": "https://www.virustotal.com/gui/file/2fe3bc20c3e7aca502f365069ce4aa8b1011dab21a60b60c94ae02a590f92a76"
   },
   {
-   "name": "Trackhop-Desktop-v2.4.3-linux-arm64.tar.gz",
-   "sha256": "ceffb4c57f2ce52476a3fb7ef503085c0032e721b8de3c3c1d769ad814c0a683",
+   "name": "Trackhop-Desktop-v2.4.4-linux-arm64.tar.gz",
+   "sha256": "91eb7c613d5e6899ffc123c501afb24aee6670c30d02b428ae0c0e65363571e8",
    "malicious": 0,
    "suspicious": 0,
-   "engines": 51,
+   "engines": 52,
    "flagged_by": {},
-   "link": "https://www.virustotal.com/gui/file/ceffb4c57f2ce52476a3fb7ef503085c0032e721b8de3c3c1d769ad814c0a683"
+   "link": "https://www.virustotal.com/gui/file/91eb7c613d5e6899ffc123c501afb24aee6670c30d02b428ae0c0e65363571e8"
   },
   {
-   "name": "Trackhop-Desktop-v2.4.3-linux.deb",
-   "sha256": "e5168d26d1a4a980a1392d96155d8540bc63b5ae451bccd22e0c0ff617d98d11",
+   "name": "Trackhop-Desktop-v2.4.4-linux.deb",
+   "sha256": "47e8c898bc8c99941c10676b037130aa1199cddaf313b8997d9c45d2aab26967",
    "malicious": 0,
    "suspicious": 0,
-   "engines": 51,
+   "engines": 56,
    "flagged_by": {},
-   "link": "https://www.virustotal.com/gui/file/e5168d26d1a4a980a1392d96155d8540bc63b5ae451bccd22e0c0ff617d98d11"
+   "link": "https://www.virustotal.com/gui/file/47e8c898bc8c99941c10676b037130aa1199cddaf313b8997d9c45d2aab26967"
   },
   {
-   "name": "Trackhop-Desktop-v2.4.3-linux.flatpak",
-   "sha256": "e3d271b08d1bbc9b00d2ad218a91900bf91d46c70d8a8c9d90f418ce36b9b3df",
+   "name": "Trackhop-Desktop-v2.4.4-linux.flatpak",
+   "sha256": "abb58238f597d357c04c8c6251cd3240cbc593bed47d18eef640fb6247891b8e",
    "malicious": 0,
    "suspicious": 0,
-   "engines": 61,
+   "engines": 58,
    "flagged_by": {},
-   "link": "https://www.virustotal.com/gui/file/e3d271b08d1bbc9b00d2ad218a91900bf91d46c70d8a8c9d90f418ce36b9b3df"
+   "link": "https://www.virustotal.com/gui/file/abb58238f597d357c04c8c6251cd3240cbc593bed47d18eef640fb6247891b8e"
   },
   {
-   "name": "Trackhop-Desktop-v2.4.3-linux.tar.gz",
-   "sha256": "57333d184af52ff38a52956aff00f31b0b798ebb99f96020b29f3632a45fcac9",
+   "name": "Trackhop-Desktop-v2.4.4-linux.tar.gz",
+   "sha256": "27571a5e3a083d9306e6685722ebf05b83939be811914f2d7019df354686f753",
    "malicious": 0,
    "suspicious": 0,
-   "engines": 51,
+   "engines": 45,
    "flagged_by": {},
-   "link": "https://www.virustotal.com/gui/file/57333d184af52ff38a52956aff00f31b0b798ebb99f96020b29f3632a45fcac9"
+   "link": "https://www.virustotal.com/gui/file/27571a5e3a083d9306e6685722ebf05b83939be811914f2d7019df354686f753"
   },
   {
-   "name": "Trackhop-Desktop-v2.4.3-macos-arm64.dmg",
-   "sha256": "1dc807bb675e7601d864403c8981c1464925c7ad682a5b536abae8d43fd4ee34",
+   "name": "Trackhop-Desktop-v2.4.4-macos-arm64.dmg",
+   "sha256": "4f1eea1128a73844fb8afce8190d123946308322c121357fb590dda25bc1c052",
    "malicious": 0,
    "suspicious": 0,
-   "engines": 54,
+   "engines": 56,
    "flagged_by": {},
-   "link": "https://www.virustotal.com/gui/file/1dc807bb675e7601d864403c8981c1464925c7ad682a5b536abae8d43fd4ee34"
+   "link": "https://www.virustotal.com/gui/file/4f1eea1128a73844fb8afce8190d123946308322c121357fb590dda25bc1c052"
   },
   {
-   "name": "Trackhop-Desktop-v2.4.3-macos-x64.dmg",
-   "sha256": "310c0a1f9c41b3f49d47c42555ce4ce2063f4e89d537ddec542587960c80785f",
+   "name": "Trackhop-Desktop-v2.4.4-macos-x64.dmg",
+   "sha256": "222f5fab7206673d5838ee6d6fedb6bb03e7b903665660c85957f5cb2c5224a5",
    "malicious": 1,
    "suspicious": 0,
    "engines": 54,
    "flagged_by": {
     "Microsoft": "Trojan:Script/Wacatac.B!ml"
    },
-   "link": "https://www.virustotal.com/gui/file/310c0a1f9c41b3f49d47c42555ce4ce2063f4e89d537ddec542587960c80785f"
+   "link": "https://www.virustotal.com/gui/file/222f5fab7206673d5838ee6d6fedb6bb03e7b903665660c85957f5cb2c5224a5"
   },
   {
-   "name": "Trackhop-Desktop-v2.4.3-windows.msi",
-   "sha256": "daea8526e2a6023ea457f0cb2e7f3da9f384716ebf1df328249738098a55e123",
+   "name": "Trackhop-Desktop-v2.4.4-windows.msi",
+   "sha256": "ce86bb165c7d44a09e964c6508d740820dc3094b89d31b12cc550371146b9f0d",
    "malicious": 0,
    "suspicious": 0,
    "engines": 50,
    "flagged_by": {},
-   "link": "https://www.virustotal.com/gui/file/daea8526e2a6023ea457f0cb2e7f3da9f384716ebf1df328249738098a55e123"
+   "link": "https://www.virustotal.com/gui/file/ce86bb165c7d44a09e964c6508d740820dc3094b89d31b12cc550371146b9f0d"
   },
   {
-   "name": "Trackhop-Desktop-v2.4.3-windows.msix",
-   "sha256": "450fe47f4afc541d6c0b9f92b6db058807282c01b09ad8c1c951d54fcb398bd0",
-   "malicious": 0,
-   "suspicious": 0,
-   "engines": 55,
-   "flagged_by": {},
-   "link": "https://www.virustotal.com/gui/file/450fe47f4afc541d6c0b9f92b6db058807282c01b09ad8c1c951d54fcb398bd0"
-  },
-  {
-   "name": "Trackhop-Desktop-v2.4.3-windows.zip",
-   "sha256": "7cee2dfc312e3d393efa55d35d00db8d6024a671369b9c358caf78204d05e6cc",
+   "name": "Trackhop-Desktop-v2.4.4-windows.msix",
+   "sha256": "0ae652f5eef1f1bc731b24ee944f62c152621fef6ee7aa8c3ce5144e7f3cf01a",
    "malicious": 0,
    "suspicious": 0,
    "engines": 54,
    "flagged_by": {},
-   "link": "https://www.virustotal.com/gui/file/7cee2dfc312e3d393efa55d35d00db8d6024a671369b9c358caf78204d05e6cc"
+   "link": "https://www.virustotal.com/gui/file/0ae652f5eef1f1bc731b24ee944f62c152621fef6ee7aa8c3ce5144e7f3cf01a"
+  },
+  {
+   "name": "Trackhop-Desktop-v2.4.4-windows.zip",
+   "sha256": "9289d8571f7a05c833b07df657c52fe1ec593ea7a58a7382286eb10df08a44e9",
+   "malicious": 0,
+   "suspicious": 0,
+   "engines": 50,
+   "flagged_by": {},
+   "link": "https://www.virustotal.com/gui/file/9289d8571f7a05c833b07df657c52fe1ec593ea7a58a7382286eb10df08a44e9"
   }
  ]
 }
