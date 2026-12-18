@@ -8,7 +8,7 @@ services:
       APP_PORT: 8080
 
   server:
-    image: ghcr.io/xlollx/trackhop:2.4.1
+    image: ghcr.io/xlollx/trackhop:2.4.2
     restart: on-failure
     # Umbrel's own user: it owns ${APP_DATA_DIR}.
     user: "1000:1000"

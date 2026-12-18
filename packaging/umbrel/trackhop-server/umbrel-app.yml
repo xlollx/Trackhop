@@ -4,7 +4,7 @@ name: Trackhop
 tagline: Keep your playlists in sync between music services
 icon: https://raw.githubusercontent.com/xlollx/Trackhop/main/docs/store/logo.svg
 category: media
-version: "2.4.1"
+version: "2.4.2"
 port: 8642
 description: >-
   Trackhop keeps your playlists in sync between music services (Spotify, YouTube Music,
