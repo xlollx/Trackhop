@@ -37,8 +37,9 @@ object Matcher {
      * 3 with the match by the file's name alone where the server's folders differ ([byFileName]).
      * 4 with titles in spaced letters ("p a r a d 0 x 1 c" is "Parad0x1c", [spacedLetters]), searched
      *   and scored as one word: a song a server missed so is searched once more.
+     * 5 with the title asked with its apostrophes written the other way ([otherApostrophes], #220).
      */
-    const val SERVER_REVISION = 4
+    const val SERVER_REVISION = 5
 
     /**
      * The same file found by its name alone ([byFileName]): sure, though a little under the very path
@@ -257,8 +258,23 @@ object Matcher {
         val bare = bareTitle(title)
         // A title in spaced letters ("p a r a d 0 x 1 c"): its letters joined, last, for a library
         // that names the file "Parad0x1c" (a search by names finds no spaced form in it).
-        return listOfNotNull(searchTitle(title), plainTitle(title), bare?.let { searchTitle(it) }, bare, spacedLetters(title))
+        return listOfNotNull(searchTitle(title), plainTitle(title)) + otherApostrophes(plainTitle(title)) +
+            listOfNotNull(bare?.let { searchTitle(it) }, bare) + (bare?.let { otherApostrophes(it) } ?: emptyList()) + listOfNotNull(spacedLetters(title))
     }
+
+    /**
+     * [title] with its apostrophes ('’`´ʼ) written every one straight, then every one typographic,
+     * leaving out the spelling it has already ("It’s" → "It's"; "It’s Rock 'n' Roll" → "It's Rock
+     * 'n' Roll", "It’s Rock ’n’ Roll"). None for a title without apostrophes.
+     * A library that names the song "It’s" finds nothing by "It's" nor by "Its", and the other way
+     * round (#220).
+     */
+    fun otherApostrophes(title: String): List<String> {
+        if (!ANY_APOSTROPHE.containsMatchIn(title)) return emptyList()
+        return listOf(ANY_APOSTROPHE.replace(title, "'"), ANY_APOSTROPHE.replace(title, "’")).distinct().filter { it != title }
+    }
+
+    private val ANY_APOSTROPHE = Regex("""[’'`´ʼ]""")
 
     /**
      * A title written in single letters and digits, one by one ("p a r a d 0 x 1 c", "P.A.R.A.D.0.X.1.C",
