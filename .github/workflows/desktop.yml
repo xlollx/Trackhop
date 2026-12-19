@@ -6,7 +6,9 @@ name: Desktop
 # them as artifacts; on main, a new server/VERSION gets its own release, server-v<version>, with
 # them (the Docker image of the same version comes from server.yml).
 on:
+  # Pushes on main only: a pull request is checked by its own run, not a second one per push.
   push:
+    branches: [ main ]
     paths:
       - 'server/**'
       - 'android/core/**'
@@ -32,6 +34,12 @@ on:
 permissions:
   contents: read
 
+# On main no run is cancelled (a release must not be cut short). On a pull request a new push
+# cancels the run it makes out of date.
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   package:
     strategy:
@@ -44,6 +52,7 @@ jobs:
         # 22.04's names are understood by the newer ones too.
         os: [ ubuntu-22.04, ubuntu-22.04-arm, windows-latest, macos-latest, macos-15-intel ]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30   # a healthy package takes ~13 min; a hung one must not hold the runner for 6 h
     defaults:
       run:
         shell: bash
@@ -72,10 +81,10 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get install -y -q fakeroot
 
-      - name: Tests and build
-        # The tests on Linux x86_64 and Windows only: the other packages run the same JVM code (and
-        # server.yml tests it too), so the Macs and Linux ARM only build.
-        run: gradle -p server ${{ (matrix.os == 'ubuntu-22.04' || matrix.os == 'windows-latest') && 'test' || '' }} installDist desktopLibs --no-daemon --stacktrace
+      - name: Build
+        # No tests here: server.yml runs them once for the same JVM code. Each package is still
+        # started below and must answer ("Starts and answers").
+        run: gradle -p server installDist desktopLibs --no-daemon --stacktrace
 
       - name: Package
         run: server/desktop/package.sh

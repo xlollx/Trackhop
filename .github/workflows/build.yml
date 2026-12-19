@@ -27,10 +27,11 @@ on:
 permissions:
   contents: read
 
-# One run at a time per branch, none cancelled: a release's run is never cut off by the next push.
+# One run at a time per branch. On main none is cancelled: a release's run is never cut off by the
+# next push. On a pull request a new push cancels the run it makes out of date.
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -62,6 +63,7 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30   # a healthy run takes ~8 min
     defaults:
       run:
         working-directory: android
