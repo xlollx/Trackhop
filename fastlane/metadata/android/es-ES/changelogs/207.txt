@@ -1,0 +1,1 @@
+Trackhop 2.4.5. Correcciones. Búsqueda: una canción cuyo apóstrofo tu biblioteca escribe al revés (’ en lugar de ', como en Plex) ahora se encuentra, y las canciones que un servidor personal no encontró se buscan otra vez. Revisión: a una canción no disponible en tu país ya no se le propone la canción de otro artista. También en Desktop y Docker.

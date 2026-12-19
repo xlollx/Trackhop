@@ -1,0 +1,1 @@
+Trackhop 2.4.5. Correzioni. Ricerca: un brano con l'apostrofo scritto al contrario nella tua libreria (’ invece di ', come su Plex) ora si trova, e i brani che un server personale non aveva trovato vengono cercati di nuovo. Revisione: a un brano non disponibile nel tuo paese non viene più proposto il brano di un altro artista. Anche in Desktop e Docker.

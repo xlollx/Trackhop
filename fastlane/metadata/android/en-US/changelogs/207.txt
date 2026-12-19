@@ -1,0 +1,1 @@
+Trackhop 2.4.5. Fixes. Search: a song whose apostrophe your library writes the other way (’ instead of ', as on Plex) is now found, and songs a personal server missed before are searched once more. Review: a song not available in your country no longer gets another artist's song as a suggestion. Also in Desktop and Docker.
