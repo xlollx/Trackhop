@@ -1,8 +1,8 @@
 {
- "checked": "2026-12-18T11:39:29Z",
+ "checked": "2026-12-19T11:05:15Z",
  "chocolatey": {
   "versions": 40,
-  "downloads": 152,
+  "downloads": 146,
   "note": "the installer comes from the GitHub release: mostly already in the GitHub count"
  }
 }
