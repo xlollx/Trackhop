@@ -1,5 +1,34 @@
 [
  {
+  "id": "v2.4.5",
+  "kind": "app",
+  "version": "2.4.5",
+  "date": "2026-12-19",
+  "notes": {
+   "en": "Trackhop 2.4.5. Fixes. Search: a song whose apostrophe your library writes the other way (’ instead of ', as on Plex) is now found, and songs a personal server missed before are searched once more. Review: a song not available in your country no longer gets another artist's song as a suggestion. Also in Desktop and Docker.",
+   "it": "Trackhop 2.4.5. Correzioni. Ricerca: un brano con l'apostrofo scritto al contrario nella tua libreria (’ invece di ', come su Plex) ora si trova, e i brani che un server personale non aveva trovato vengono cercati di nuovo. Revisione: a un brano non disponibile nel tuo paese non viene più proposto il brano di un altro artista. Anche in Desktop e Docker.",
+   "es": "Trackhop 2.4.5. Correcciones. Búsqueda: una canción cuyo apóstrofo tu biblioteca escribe al revés (’ en lugar de ', como en Plex) ahora se encuentra, y las canciones que un servidor personal no encontró se buscan otra vez. Revisión: a una canción no disponible en tu país ya no se le propone la canción de otro artista. También en Desktop y Docker.",
+   "pt": "Trackhop 2.4.5. Correções. Busca: uma música cujo apóstrofo a sua biblioteca escreve do outro jeito (’ em vez de ', como no Plex) agora é encontrada, e as músicas que um servidor pessoal não encontrou são buscadas de novo. Revisão: uma música indisponível no seu país não recebe mais a música de outro artista como sugestão. Também no Desktop e no Docker.",
+   "fr": "Trackhop 2.4.5. Corrections. Recherche : un titre dont ta bibliothèque écrit l'apostrophe autrement (’ au lieu de ', comme sur Plex) est maintenant trouvé, et les titres qu'un serveur personnel n'avait pas trouvés sont recherchés à nouveau. Revue : un titre non disponible dans ton pays ne se voit plus proposer le titre d'un autre artiste. Aussi dans Desktop et Docker.",
+   "de": "Trackhop 2.4.5. Fehlerbehebungen. Suche: Ein Song, dessen Apostroph deine Bibliothek anders schreibt (’ statt ', wie bei Plex), wird jetzt gefunden, und Songs, die ein eigener Server vorher nicht fand, werden noch einmal gesucht. Überprüfung: Ein in deinem Land nicht verfügbarer Song bekommt keinen Song eines anderen Künstlers mehr als Vorschlag. Auch in Desktop und Docker.",
+   "pl": "Trackhop 2.4.5. Poprawki. Wyszukiwanie: utwór, którego apostrof twoja biblioteka zapisuje inaczej (’ zamiast ', jak w Plex), jest teraz znajdowany, a utwory, których serwer własny wcześniej nie znalazł, są wyszukiwane ponownie. Przegląd: utwór niedostępny w twoim kraju nie dostaje już propozycji utworu innego wykonawcy. Także w Desktop i Docker.",
+   "ru": "Trackhop 2.4.5. Исправления. Поиск: трек, апостроф в котором ваша библиотека пишет иначе (’ вместо ', как в Plex), теперь находится, а треки, которые личный сервер раньше не нашёл, ищутся ещё раз. Проверка: для трека, недоступного в вашей стране, больше не предлагается трек другого исполнителя. Также в Desktop и Docker.",
+   "tr": "Trackhop 2.4.5. Düzeltmeler. Arama: kitaplığının kesme işaretini farklı yazdığı bir şarkı (' yerine ’, Plex'teki gibi) artık bulunuyor ve kişisel sunucunun daha önce bulamadığı şarkılar bir kez daha aranıyor. İnceleme: ülkende kullanılamayan bir şarkıya artık başka bir sanatçının şarkısı önerilmiyor. Desktop ve Docker'da da.",
+   "ja": "Trackhop 2.4.5。修正：検索：ライブラリでアポストロフィが別の形で書かれた曲（Plex のように ' ではなく ’）も見つかるようになり、個人サーバーで以前見つからなかった曲をもう一度検索します。レビュー：あなたの国で利用できない曲に、別のアーティストの曲を提案しなくなりました。Desktop と Docker でも。",
+   "ko": "Trackhop 2.4.5. 수정: 검색: 라이브러리에서 아포스트로피를 다르게 쓴 곡(Plex처럼 ' 대신 ’)도 이제 찾아요. 개인 서버가 전에 못 찾은 곡은 한 번 더 검색해요. 검토: 내 나라에서 이용할 수 없는 곡에 다른 아티스트의 곡을 더 이상 제안하지 않아요. Desktop과 Docker에서도.",
+   "zh": "Trackhop 2.4.5。修复：搜索：曲库中撇号写法不同的歌曲（如 Plex 中用 ’ 而不是 '）现在可以找到，个人服务器之前没找到的歌曲会再搜索一次。审核：在你所在国家不可用的歌曲，不再推荐其他艺人的歌曲。Desktop 和 Docker 同样适用。"
+  }
+ },
+ {
+  "id": "server-v2.4.5",
+  "kind": "server",
+  "version": "2.4.5",
+  "date": "2026-12-19",
+  "notes": {
+   "en": "Released with the app's 2.4.5.\n\n- **Apostrophes written the other way**: a song whose title the library writes with a typographic apostrophe (`’`) while the playlist has a straight one (`'`), or the other way round, is now found on servers searched by name (Plex, issue #220). The title is also asked with every apostrophe straight and every one typographic, only while nothing close was found. Songs a personal server missed before are searched once more (search revision 5).\n- **No other artist on \"not available in your country\"**: a song the service lists but doesn't offer in the account's country is no longer offered another artist's song of a close title as its fix, on the review and To fix pages."
+  }
+ },
+ {
   "id": "v2.4.4",
   "kind": "app",
   "version": "2.4.4",
