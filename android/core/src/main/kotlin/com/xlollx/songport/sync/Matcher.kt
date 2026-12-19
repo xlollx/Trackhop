@@ -257,8 +257,20 @@ object Matcher {
         val bare = bareTitle(title)
         // A title in spaced letters ("p a r a d 0 x 1 c"): its letters joined, last, for a library
         // that names the file "Parad0x1c" (a search by names finds no spaced form in it).
-        return listOfNotNull(searchTitle(title), plainTitle(title), bare?.let { searchTitle(it) }, bare, spacedLetters(title))
+        return listOfNotNull(searchTitle(title), plainTitle(title), otherApostrophe(plainTitle(title)), bare?.let { searchTitle(it) }, bare, bare?.let { otherApostrophe(it) }, spacedLetters(title))
     }
+
+    /**
+     * [title] with its apostrophes written the other way, typographic (’) for straight ('`´ʼ) and
+     * straight for typographic, or null when it has none. A library that names the song "It’s"
+     * finds nothing by "It's" nor by "Its", and the other way round (#220).
+     */
+    fun otherApostrophe(title: String): String? {
+        if (!ANY_APOSTROPHE.containsMatchIn(title)) return null
+        return if ('’' in title) title.replace('’', '\'') else ANY_APOSTROPHE.replace(title, "’")
+    }
+
+    private val ANY_APOSTROPHE = Regex("""[’'`´ʼ]""")
 
     /**
      * A title written in single letters and digits, one by one ("p a r a d 0 x 1 c", "P.A.R.A.D.0.X.1.C",
