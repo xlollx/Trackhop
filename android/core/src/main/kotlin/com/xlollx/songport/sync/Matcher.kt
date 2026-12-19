@@ -37,8 +37,9 @@ object Matcher {
      * 3 with the match by the file's name alone where the server's folders differ ([byFileName]).
      * 4 with titles in spaced letters ("p a r a d 0 x 1 c" is "Parad0x1c", [spacedLetters]), searched
      *   and scored as one word: a song a server missed so is searched once more.
+     * 5 with the title asked with its apostrophes written the other way ([otherApostrophes], #220).
      */
-    const val SERVER_REVISION = 4
+    const val SERVER_REVISION = 5
 
     /**
      * The same file found by its name alone ([byFileName]): sure, though a little under the very path
@@ -257,17 +258,21 @@ object Matcher {
         val bare = bareTitle(title)
         // A title in spaced letters ("p a r a d 0 x 1 c"): its letters joined, last, for a library
         // that names the file "Parad0x1c" (a search by names finds no spaced form in it).
-        return listOfNotNull(searchTitle(title), plainTitle(title), otherApostrophe(plainTitle(title)), bare?.let { searchTitle(it) }, bare, bare?.let { otherApostrophe(it) }, spacedLetters(title))
+        return listOfNotNull(searchTitle(title), plainTitle(title)) + otherApostrophes(plainTitle(title)) +
+            listOfNotNull(bare?.let { searchTitle(it) }, bare) + (bare?.let { otherApostrophes(it) } ?: emptyList()) + listOfNotNull(spacedLetters(title))
     }
 
     /**
-     * [title] with its apostrophes written the other way, typographic (’) for straight ('`´ʼ) and
-     * straight for typographic, or null when it has none. A library that names the song "It’s"
-     * finds nothing by "It's" nor by "Its", and the other way round (#220).
+     * [title] with its apostrophes written the other way: typographic (’) for straight ('`´ʼ) and
+     * straight for typographic; a title that mixes them also with every one typographic ("It’s Rock
+     * 'n' Roll" → "It's Rock 'n' Roll", "It’s Rock ’n’ Roll"). None for a title without apostrophes.
+     * A library that names the song "It’s" finds nothing by "It's" nor by "Its", and the other way
+     * round (#220).
      */
-    fun otherApostrophe(title: String): String? {
-        if (!ANY_APOSTROPHE.containsMatchIn(title)) return null
-        return if ('’' in title) title.replace('’', '\'') else ANY_APOSTROPHE.replace(title, "’")
+    fun otherApostrophes(title: String): List<String> {
+        if (!ANY_APOSTROPHE.containsMatchIn(title)) return emptyList()
+        val curly = ANY_APOSTROPHE.replace(title, "’")
+        return listOf(if ('’' in title) title.replace('’', '\'') else curly, curly).distinct().filter { it != title }
     }
 
     private val ANY_APOSTROPHE = Regex("""[’'`´ʼ]""")

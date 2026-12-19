@@ -470,9 +470,11 @@ class Part57BoundsTest {
             straight.filter { it.title.lowercase().contains(q.lowercase()) }
         }
         assertEquals(listOf("a"), found.map { it.id })
-        assertEquals("Girl You Know It’s True", Matcher.otherApostrophe("Girl You Know It's True"))
-        assertEquals("I Don't Want To Miss A Thing", Matcher.otherApostrophe("I Don’t Want To Miss A Thing"))
-        assertNull(Matcher.otherApostrophe("Losing My Religion"))
+        assertEquals(listOf("Girl You Know It’s True"), Matcher.otherApostrophes("Girl You Know It's True"))
+        assertEquals(listOf("I Don't Want To Miss A Thing"), Matcher.otherApostrophes("I Don’t Want To Miss A Thing"))
+        // Mixed: both other writings, the straight one and the all-typographic one.
+        assertEquals(listOf("It's Rock 'n' Roll", "It’s Rock ’n’ Roll"), Matcher.otherApostrophes("It’s Rock 'n' Roll"))
+        assertEquals(emptyList<String>(), Matcher.otherApostrophes("Losing My Religion"))
         // A title without apostrophes is asked as before.
         assertEquals(listOf("oxygene part 4", "Oxygene, Pt. 4", "oxygene", "Oxygene"), Matcher.titleTerms("Oxygene, Pt. 4"))
     }
