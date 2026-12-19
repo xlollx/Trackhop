@@ -474,6 +474,7 @@ class Part57BoundsTest {
         assertEquals(listOf("I Don't Want To Miss A Thing"), Matcher.otherApostrophes("I Don’t Want To Miss A Thing"))
         // Mixed: both other writings, the straight one and the all-typographic one.
         assertEquals(listOf("It's Rock 'n' Roll", "It’s Rock ’n’ Roll"), Matcher.otherApostrophes("It’s Rock 'n' Roll"))
+        assertEquals(listOf("It's Rock 'n' Roll", "It’s Rock ’n’ Roll"), Matcher.otherApostrophes("It’s Rock `n` Roll"))
         assertEquals(emptyList<String>(), Matcher.otherApostrophes("Losing My Religion"))
         // A title without apostrophes is asked as before.
         assertEquals(listOf("oxygene part 4", "Oxygene, Pt. 4", "oxygene", "Oxygene"), Matcher.titleTerms("Oxygene, Pt. 4"))

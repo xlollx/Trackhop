@@ -263,16 +263,15 @@ object Matcher {
     }
 
     /**
-     * [title] with its apostrophes written the other way: typographic (’) for straight ('`´ʼ) and
-     * straight for typographic; a title that mixes them also with every one typographic ("It’s Rock
-     * 'n' Roll" → "It's Rock 'n' Roll", "It’s Rock ’n’ Roll"). None for a title without apostrophes.
+     * [title] with its apostrophes ('’`´ʼ) written every one straight, then every one typographic,
+     * leaving out the spelling it has already ("It’s" → "It's"; "It’s Rock 'n' Roll" → "It's Rock
+     * 'n' Roll", "It’s Rock ’n’ Roll"). None for a title without apostrophes.
      * A library that names the song "It’s" finds nothing by "It's" nor by "Its", and the other way
      * round (#220).
      */
     fun otherApostrophes(title: String): List<String> {
         if (!ANY_APOSTROPHE.containsMatchIn(title)) return emptyList()
-        val curly = ANY_APOSTROPHE.replace(title, "’")
-        return listOf(if ('’' in title) title.replace('’', '\'') else curly, curly).distinct().filter { it != title }
+        return listOf(ANY_APOSTROPHE.replace(title, "'"), ANY_APOSTROPHE.replace(title, "’")).distinct().filter { it != title }
     }
 
     private val ANY_APOSTROPHE = Regex("""[’'`´ʼ]""")
