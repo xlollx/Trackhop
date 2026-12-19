@@ -34,10 +34,11 @@ on:
 permissions:
   contents: read
 
-# On main no run is cancelled (a release must not be cut short). On a pull request a new push
-# cancels the run it makes out of date.
+# On a pull request a new push cancels the run it makes out of date. Every other run (main, manual)
+# has a group of its own: none is cancelled or replaced while pending, so a version-bump push always
+# gets its release, as before this group existed.
 concurrency:
-  group: desktop-${{ github.ref }}
+  group: desktop-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
