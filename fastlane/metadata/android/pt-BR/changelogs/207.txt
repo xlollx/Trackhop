@@ -1,0 +1,1 @@
+Trackhop 2.4.5. Correções. Busca: uma música cujo apóstrofo a sua biblioteca escreve do outro jeito (’ em vez de ', como no Plex) agora é encontrada, e as músicas que um servidor pessoal não encontrou são buscadas de novo. Revisão: uma música indisponível no seu país não recebe mais a música de outro artista como sugestão. Também no Desktop e no Docker.

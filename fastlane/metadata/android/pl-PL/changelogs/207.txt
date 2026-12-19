@@ -1,0 +1,1 @@
+Trackhop 2.4.5. Poprawki. Wyszukiwanie: utwór, którego apostrof twoja biblioteka zapisuje inaczej (’ zamiast ', jak w Plex), jest teraz znajdowany, a utwory, których serwer własny wcześniej nie znalazł, są wyszukiwane ponownie. Przegląd: utwór niedostępny w twoim kraju nie dostaje już propozycji utworu innego wykonawcy. Także w Desktop i Docker.

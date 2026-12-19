@@ -5,6 +5,13 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.4.5
+
+Released with the app's 2.4.5.
+
+- **Apostrophes written the other way**: a song whose title the library writes with a typographic apostrophe (`’`) while the playlist has a straight one (`'`), or the other way round, is now found on servers searched by name (Plex, issue #220). The title is also asked with every apostrophe straight and every one typographic, only while nothing close was found. Songs a personal server missed before are searched once more (search revision 5).
+- **No other artist on "not available in your country"**: a song the service lists but doesn't offer in the account's country is no longer offered another artist's song of a close title as its fix, on the review and To fix pages.
+
 ## 2.4.4
 
 Released with the app's 2.4.4.

@@ -1,0 +1,1 @@
+Trackhop 2.4.5. Düzeltmeler. Arama: kitaplığının kesme işaretini farklı yazdığı bir şarkı (' yerine ’, Plex'teki gibi) artık bulunuyor ve kişisel sunucunun daha önce bulamadığı şarkılar bir kez daha aranıyor. İnceleme: ülkende kullanılamayan bir şarkıya artık başka bir sanatçının şarkısı önerilmiyor. Desktop ve Docker'da da.

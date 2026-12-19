@@ -304,4 +304,27 @@ class ToFixTest {
         assertFalse("low" in env.store.job("night")!!.ignoredSourceIds)
         assertEquals("d-low", env.store.cachedMatch("msrc", "low", "mdst"))
     }
+
+    /** A song not offered in the account's country: another artist's song is no suggestion, from any report (#223). */
+    @Test fun anUnavailableSongGetsNoOtherArtistsSongFromAnyReport() {
+        val spit = Track(id = "spit", title = "spit the bone", artists = listOf("Architects"), durationMs = 200_000)
+        val other = Track(id = "d-other", title = "Spit out the bone", artists = listOf("Stoneload"), durationMs = 200_000)
+        val same = Track(id = "d-same", title = "Spit The Bone", artists = listOf("Architects"), durationMs = 200_000)
+        env.store.update { d ->
+            d.copy(
+                jobs = listOf(night, kitchen),
+                reports = listOf(
+                    report(night, unmatched = listOf(spit)).copy(unavailable = listOf("spit")),
+                    report(kitchen, unmatched = listOf(spit), suggestions = mapOf("spit" to other)),
+                ),
+            )
+        }
+        val item = ToFix.items(env.store.data).single { it.track.id == "spit" }
+        assertTrue(item.unavailable)
+        assertNull(item.suggestion)
+        assertFalse(item.absent)
+
+        env.store.update { d -> d.copy(reports = listOf(report(night, unmatched = listOf(spit), suggestions = mapOf("spit" to same)).copy(unavailable = listOf("spit")))) }
+        assertEquals("d-same", ToFix.items(env.store.data).single { it.track.id == "spit" }.suggestion?.id)
+    }
 }
