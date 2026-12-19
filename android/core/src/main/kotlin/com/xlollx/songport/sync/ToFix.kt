@@ -103,7 +103,12 @@ object ToFix {
             }
         }
         return all.values.map { a ->
-            Item(a.source, a.target, a.track, if (a.uncertain) Kind.UNCERTAIN else Kind.NOT_FOUND, a.suggestion, a.score, a.absent && a.suggestion == null, a.places, a.rejected.takeUnless { a.uncertain }, a.unavailable && !a.uncertain)
+            // Not another artist's song for one the service will not give this account: a hint from
+            // another report, or from a report saved before 2.4.5, is no fix there either.
+            val unavailable = a.unavailable && !a.uncertain
+            val suggestion = a.suggestion?.takeUnless { unavailable && Matcher.otherArtist(a.track.artists, it.artists) }
+            val score = if (suggestion == null && a.suggestion != null) 0.0 else a.score
+            Item(a.source, a.target, a.track, if (a.uncertain) Kind.UNCERTAIN else Kind.NOT_FOUND, suggestion, score, a.absent && suggestion == null, a.places, a.rejected.takeUnless { a.uncertain }, unavailable)
         }
     }
 
