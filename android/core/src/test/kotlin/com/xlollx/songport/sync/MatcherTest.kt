@@ -458,4 +458,25 @@ class Part57BoundsTest {
         // Another part is still another song.
         assertNull(Matcher.best(t("s", "Pt. 2", "Kanye West"), listOf(t("c", "Pt. 3", "Kanye West"))))
     }
+
+    @Test fun aLibraryThatWritesTheApostropheTheOtherWayIsAskedThatWayToo() = kotlinx.coroutines.runBlocking {
+        // #220: Plex names it "Girl You Know It’s True" and finds it neither by "It's" nor by "Its".
+        val lib = listOf(Track(id = "p", title = "Girl You Know It’s True", artists = listOf("Milli Vanilli")))
+        suspend fun search(src: Track) = Matcher.searchByTitles(src) { q -> lib.filter { it.title.lowercase().contains(q.lowercase()) } }
+        assertEquals(listOf("p"), search(Track(id = "s", title = "Girl You Know It's True", artists = listOf("Milli Vanilli"))).map { it.id })
+        // And the other way round: the service writes it typographic, the library straight.
+        val straight = listOf(Track(id = "a", title = "I Don't Want to Miss a Thing", artists = listOf("Aerosmith")))
+        val found = Matcher.searchByTitles(Track(id = "s", title = "I Don’t Want To Miss A Thing", artists = listOf("Aerosmith"))) { q ->
+            straight.filter { it.title.lowercase().contains(q.lowercase()) }
+        }
+        assertEquals(listOf("a"), found.map { it.id })
+        assertEquals(listOf("Girl You Know It’s True"), Matcher.otherApostrophes("Girl You Know It's True"))
+        assertEquals(listOf("I Don't Want To Miss A Thing"), Matcher.otherApostrophes("I Don’t Want To Miss A Thing"))
+        // Mixed: both other writings, the straight one and the all-typographic one.
+        assertEquals(listOf("It's Rock 'n' Roll", "It’s Rock ’n’ Roll"), Matcher.otherApostrophes("It’s Rock 'n' Roll"))
+        assertEquals(listOf("It's Rock 'n' Roll", "It’s Rock ’n’ Roll"), Matcher.otherApostrophes("It’s Rock `n` Roll"))
+        assertEquals(emptyList<String>(), Matcher.otherApostrophes("Losing My Religion"))
+        // A title without apostrophes is asked as before.
+        assertEquals(listOf("oxygene part 4", "Oxygene, Pt. 4", "oxygene", "Oxygene"), Matcher.titleTerms("Oxygene, Pt. 4"))
+    }
 }
