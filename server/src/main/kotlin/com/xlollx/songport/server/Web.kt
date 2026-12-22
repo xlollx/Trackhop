@@ -359,21 +359,17 @@ class Web(
     }
 
     internal fun redirect(ex: HttpExchange, to: String, code: Int = 303) {
-        ex.responseHeaders.set("Location", if (to.startsWith("/") && !to.startsWith("//")) urlPrefix + to else to)
+        ex.responseHeaders.set("Location", subPath.location(to))
         ex.sendResponseHeaders(code, -1)
     }
 
     /** The path of SONGPORT_URL ("/trackhop"), or "" when Trackhop is at the root of its address. */
-    private val urlPrefix: String get() = runCatching { java.net.URI(env.baseUrl).path.orEmpty().trimEnd('/') }.getOrDefault("")
+    private val subPath: SubPath get() = SubPath(env.baseUrl)
+    private val urlPrefix: String get() = subPath.prefix
     private val prefixSegments: List<String> get() = urlPrefix.split('/').filter { it.isNotEmpty() }
 
     /** Root-relative links, forms and images of a page get the sub-path in front. */
-    internal fun withPrefix(html: String): String {
-        val p = urlPrefix
-        return if (p.isEmpty()) html else html.replace(Regex("""\b(href|src|action|data-poll)=(["'])/(?!/)"""), "$1=$2$p/")
-            .replace(Regex("""\b(fetch|register)\((["'])/(?!/)"""), "$1($2$p/")
-            .replace("location.href=j.next", "location.href=(j.next.charAt(0)==='/'?'$p':'')+j.next")
-    }
+    internal fun withPrefix(html: String): String = subPath.html(html)
 
     /** "Trackhop server" or "Trackhop Desktop". */
     internal val productName: String get() = edition.product

@@ -1524,7 +1524,8 @@ Trackhop only passes the request on to your own Lidarr: what it does next is set
 *Standard* metadata profile, which leaves out Singles and EPs, a song whose single Lidarr does not
 have is sent as its album; choose a profile that allows singles to get the single itself. *Send
 automatically after each sync* sends only the songs a sync has just added to the list, in the
-background; the ones already missing are sent with the button.
+background; the ones already missing are sent with the button. A song Lidarr could not take yet (it was
+still setting the artist up, or did not answer) is sent again after a later sync, at most once an hour.
 
 **Prometheus and Grafana.** `/api/v1/metrics` speaks Prometheus' text format: the syncs, whether each one's
 last run ended well, the runs that failed, the songs added and removed, the tracks not found, and when each sync and the last backup ran.
