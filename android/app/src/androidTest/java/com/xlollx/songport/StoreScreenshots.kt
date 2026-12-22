@@ -183,7 +183,7 @@ class StoreScreenshots {
             SyncJob("job-workout", pl[3].second, PlaylistRef("deezer", "908622995", pl[3].second), PlaylistRef("spotify", pl[3].first, pl[3].second), Schedule.EVERY_6H),
         )
         // Ten runs each, the newest last: (added, removed, not found) of the newest, and a failure in the history of one.
-        val newest = mapOf("job-metal" to Triple(12, 3, 2), "job-road" to Triple(5, 0, 1), "job-chill" to Triple(3, 1, 0), "job-workout" to Triple(4, 0, 0))
+        val newest = mapOf("job-metal" to Triple(12, 3, 3), "job-road" to Triple(5, 0, 1), "job-chill" to Triple(3, 1, 0), "job-workout" to Triple(4, 0, 0))
         val reports = ArrayList<SyncReport>()
         val finalJobs = jobs.mapIndexed { j, job ->
             val count = pl[j].third
@@ -195,7 +195,7 @@ class StoreScreenshots {
                 val failed = job.id == "job-road" && r == 6
                 val rep = SyncReport(
                     id = "${job.id}-$r", jobId = job.id, jobName = job.name, startedEpoch = at, durationMs = 18_000L + r * 900,
-                    sourceCount = count, targetCount = count - a + d, added = if (failed) 0 else a, removed = if (failed) 0 else d,
+                    sourceCount = count, targetCount = count - nf - a + d, added = if (failed) 0 else a, removed = if (failed) 0 else d,
                     unmatched = if (failed) emptyList() else (0 until nf).map { "Unreleased demo $it" },
                     error = if (failed) "Network unreachable" else null,
                 )
