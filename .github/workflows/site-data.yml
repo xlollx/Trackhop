@@ -11,14 +11,23 @@
 # - page dates: docs/_data/lastmod.json, each page's first and last change in git (its includes'
 #   changes count), for the sitemap's <lastmod> and the guides' structured data. Rewritten after each
 #   push that changes the site, in the same commit as the rest ([skip ci]: it does not start itself).
+# - tools: the tests of the site's JavaScript (docs/assets/tools/*.test.mjs), and that the server's copies
+#   of Hopback's files (server/src/main/resources/hopback) are the same bytes as the site's.
 name: Site data
 
 on:
   pull_request:
-    paths: [docs/_data/services.yml, README.md, scripts/site_data.py]
+    paths:
+      - docs/_data/services.yml
+      - README.md
+      - scripts/site_data.py
+      - 'docs/assets/tools/**'
+      - 'docs/assets/hopback-wordmark*.svg'
+      - 'server/src/main/resources/hopback/**'
+      - .github/workflows/site-data.yml
   push:
     branches: [main]
-    paths: ['docs/**', README.md, scripts/site_data.py, server/CHANGELOG.md, 'fastlane/metadata/android/*/changelogs/**']
+    paths: ['docs/**', README.md, scripts/site_data.py, server/CHANGELOG.md, 'fastlane/metadata/android/*/changelogs/**', 'server/src/main/resources/hopback/**']
   workflow_run:
     workflows: [Build, Desktop]
     types: [completed]
@@ -41,6 +50,24 @@ jobs:
       - run: pip install --quiet pyyaml
       - name: README table matches services.yml
         run: python3 scripts/site_data.py services --check
+
+  tools:
+    if: github.event_name != 'workflow_run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: JavaScript tests
+        run: node --test docs/assets/tools/*.test.mjs
+      - name: The server's copies are the site's files
+        run: |
+          bad=0
+          for f in server/src/main/resources/hopback/*; do
+            # hopback-make.js and hopback-server.js are the server's own.
+            case ${f##*/} in hopback-make.js|hopback-server.js) continue;; esac
+            cmp "docs/assets/tools/${f##*/}" "$f" || { echo "::error file=$f::$f is not the same as docs/assets/tools/${f##*/}: copy it over"; bad=1; }
+          done
+          exit $bad
 
   releases:
     if: github.event_name != 'pull_request'

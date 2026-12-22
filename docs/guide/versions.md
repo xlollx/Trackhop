@@ -4,9 +4,63 @@ description: "Which Trackhop to use: the Android, desktop and Docker versions, w
 ---
 # Which Trackhop? Versions, plugins and community
 
-## 2.3 (upcoming)
+## Which one to choose
 
-*Not released yet. This list is a draft and may change before 2.3 is out.*
+- **To move playlists between the big streaming services** without setting anything up, take the
+  [GitHub or F-Droid build](https://github.com/xlollx/Trackhop/releases/latest): everything is inside.
+- **To sync with your own music server**, with files, or through the services' official APIs, the store
+  builds (Google Play, Huawei AppGallery) are enough, if you prefer installing from your phone's store.
+- **On a computer or a server that stays on**, take [Trackhop Desktop](desktop) (Windows, macOS, Linux) or
+  [Docker](docker).
+
+Trackhop comes in two kinds of builds for phones, with the same code and the same look. What changes
+is which services they can reach, and how.
+
+| | GitHub and F-Droid | Stores: Google Play, Huawei AppGallery |
+|---|---|---|
+| Spotify, YouTube Music, Apple Music, Amazon Music, Deezer, SoundCloud through their web players | **built in**: sign in and go | through the optional Trackhop Bridge plugin |
+| Spotify, YouTube Music, Apple Music, TIDAL, iBroadcast through their official APIs | yes | yes |
+| Deezer through its official API (only with an app id you already have: Trackhop has none of its own and Deezer no longer creates new ones) | only with your own app id | only with your own app id |
+| Navidrome/Subsonic, Koel, Funkwhale, Synology Audio Station (experimental), Jellyfin, Emby, Plex, Last.fm, ListenBrainz, files | yes | yes |
+| SoundCloud public links | yes | through the plugin |
+| LiveOne, Anghami, Qobuz (web player), NetEase Cloud Music, QQ Music and JioSaavn links, TikTok | yes | through the plugin |
+| Gaana: quick sign-in (experimental) and public links | yes | through the plugin |
+| Audiomack: sign-in on its own page (experimental, unofficial: Audiomack has no public API) | yes | through the plugin |
+| Browse setlist.fm without a key (Discover › Setlists) | yes | through an optional connector plugin |
+| Concerts in Italy: Vivaticket's and TicketOne's dates (unofficial; Discover › Concerts) | yes | through an optional connector plugin |
+| Gemini Nano (AI on the phone, no key) | GitHub: yes · F-Droid: no (no Google libraries there) | Play: yes · AppGallery: no |
+| Ads | none | none |
+| Updates | GitHub APK: installs its own updates with one tap, or by itself if you turn it on · F-Droid and Obtainium: by those apps | the store |
+
+Huawei phones: [AppGallery](https://appgallery.huawei.com/app/C119677919). Samsung phones: Google Play, GitHub or F-Droid (the Galaxy
+Store takes Android apps from companies only).
+
+The official APIs have limits that are not Trackhop's choice: Spotify accepts five users per
+developer app unless you register your own (the app guides you, and Spotify requires Premium for
+it), YouTube's daily quota is shared by everyone using the same key, Apple Music needs a
+developer token and cannot remove tracks that way (the Apple ID sign-in can), Amazon Music has no open API at all.
+
+## What's new in 2.4
+
+*Out since 16 December 2026, in the app and in Desktop and Docker. The latest version is 2.4.5; every
+release is on [What's new](../whats-new).*
+
+- **Hopback**, your Year Rewind: a story of cards, from guessing your No. 1 to your decades, ending on a record label to share as a picture or a short video ([guide](hopback)). Since 2.4.1 it can be made from several libraries together, and your top songs come on a cassette too.
+- **Vinyl is the default style**, and the accents can come from your wallpaper (Android 12 and later). Classic, Satin aluminium and Walnut are still in Settings › Appearance › Style.
+- **Split a playlist** by artist, by album, by songs you pick or into equal parts, with a preview before anything is made.
+- **A two-step service chooser:** first the kind of service, then the service.
+- **New connectors**, both in preview: **Kodi** ([guide](kodi)) and **1001 Albums Generator** ([guide](albums-1001)).
+- **Desktop and Docker:** a Statistics page for your syncs, and one-click updates for Docker ([guide](docker#update-with-one-click)).
+- **Qobuz fixes** (2.4.2 and 2.4.3): songs of an album released again under new ids, or offered in your country only on another edition, are found and added instead of failing.
+- **Clearer review** (2.4.4 and 2.4.5): a song the service doesn't offer in your country says so, and a song whose apostrophe your library writes the other way is found.
+
+## What's new in 2.3
+
+*Out since 4 December 2026.*
+
+### Looks
+
+- Five styles, each light and dark (Default, Classic, Satin aluminium, Vinyl and Walnut), with a new icon and a new opening. In 2.4 Vinyl took the place of Default.
 
 ### Syncing
 
@@ -22,7 +76,7 @@ description: "Which Trackhop to use: the Android, desktop and Docker versions, w
 
 ### New connectors
 
-- **Jamendo**, with your own Jamendo app: playlists and favourites ([guide](jamendo-key)).
+- **Jamendo**, with your own Jamendo app: reads playlists and favourites, adds favourites ([guide](jamendo-key)).
 - **Audius**, through its official API with your own free key: playlists and favourites, read and write ([guide](audius)).
 - **Funkwhale** (preview), through its Subsonic API ([guide](self-hosted-playlist-sync#funkwhale)).
 - **iBroadcast** (preview), playlists read and written ([guide](ibroadcast)).
@@ -32,7 +86,7 @@ description: "Which Trackhop to use: the Android, desktop and Docker versions, w
 - **osu! and Beat Saber** (preview), as a source and as a target ([guide](games)).
 - **Tunefind**: the songs of a show, season, episode, film or game from its link ([guide](tunefind)).
 - **Synology Audio Station** (experimental): playlists read and written ([guide](synology-audio-station)).
-- **Audiomack** on the web, sign-in on its own page (Experimental).
+- **Audiomack** on the web, sign-in on its own page (experimental).
 - **Spotify Charts** as a source (full app and Desktop/Docker only).
 - **Amazon:** choose the Amazon store in Trackhop before you sign in. The dropdown starts on your phone's country.
 
@@ -68,39 +122,6 @@ See [Automation](automation).
 ### Updates
 
 - **The GitHub APK updates itself:** a new release shows its notes and installs with one tap, after Trackhop checks the file's SHA-256 against the release and its signature against the installed app. Android asks once to allow it. If you turn on *Install updates by itself* (Settings › About, off by default), Android 12 and newer install releases that have been out for 3 days on Wi-Fi while charging, while Trackhop is closed and never during a sync. F-Droid, Obtainium, IzzyOnDroid and the stores keep updating their own copies.
-
-Trackhop comes in two kinds of builds for phones, with the same code and the same look. What changes
-is which services they can reach, and how.
-
-| | GitHub and F-Droid | Stores: Google Play, Huawei AppGallery |
-|---|---|---|
-| Spotify, YouTube Music, Apple Music, Amazon Music, Deezer, SoundCloud through their web players | **built in**: sign in and go | through the optional Trackhop Bridge plugin |
-| Spotify, YouTube Music, Apple Music, TIDAL, iBroadcast through their official APIs | yes | yes |
-| Deezer through its official API (only with an app id you already have: Trackhop has none of its own and Deezer no longer creates new ones) | only with your own app id | only with your own app id |
-| Navidrome/Subsonic, Koel, Funkwhale, Jellyfin, Emby, Plex, Last.fm, ListenBrainz, files | yes | yes |
-| Navidrome/Subsonic, Koel, Synology Audio Station (experimental), Jellyfin, Emby, Plex, Last.fm, ListenBrainz, files | yes | yes |
-| SoundCloud public links | yes | through the plugin |
-| LiveOne, Anghami, Qobuz (web player), NetEase Cloud Music, QQ Music and JioSaavn links, TikTok | yes | through the plugin |
-| Gaana: quick sign-in (alpha) and public links | yes | through the plugin |
-| Audiomack: sign-in on its own page (alpha, unofficial: Audiomack has no public API) | yes | through the plugin |
-| Browse setlist.fm without a key (Discover › Setlists) | yes | through an optional connector plugin |
-| Concerts in Italy: Vivaticket's and TicketOne's dates (unofficial; Discover › Concerts) | yes | through an optional connector plugin |
-| Gemini Nano (AI on the phone, no key) | GitHub: yes · F-Droid: no (no Google libraries there) | Play: yes · AppGallery: no |
-| Ads | none | none |
-| Updates | GitHub APK: installs its own updates with one tap, or by itself if you turn it on · F-Droid and Obtainium: by those apps | the store |
-
-Huawei phones: [AppGallery](https://appgallery.huawei.com/app/C119677919). Samsung phones: Google Play, GitHub or F-Droid (the Galaxy
-Store takes Android apps from companies only).
-
-**Which one to choose.** If you want to move playlists between the big streaming services without
-setting anything up, take the [GitHub or F-Droid build](https://github.com/xlollx/Trackhop/releases/latest):
-everything is inside. The store builds suit people who sync with their own music server, with files,
-or through the services' official APIs, and who prefer installing from their phone's store.
-
-The official APIs have limits that are not Trackhop's choice: Spotify accepts five users per
-developer app unless you register your own (the app guides you, and Spotify requires Premium for
-it), YouTube's daily quota is shared by everyone using the same key, Apple Music needs a
-developer token and cannot remove tracks that way (the Apple ID sign-in can), Amazon Music has no open API at all.
 
 ## Switching between builds
 

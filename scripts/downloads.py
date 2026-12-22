@@ -95,11 +95,9 @@ def services():
 
 
 def previous():
-    """The figures published last time (the badges branch), for a source that does not answer now."""
-    try:
-        return get(f"https://raw.githubusercontent.com/{REPO}/badges/downloads-detail.json")
-    except Exception:
-        return {}
+    """The figures published last time (the badges branch), for a source that does not answer now. If they
+    cannot be read either the run stops: counting that source as 0 would lower the published total."""
+    return badges_file("downloads-detail.json")
 
 
 def short(n):
@@ -113,14 +111,17 @@ if __name__ == "__main__":
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     parts = {"github": github(), "docker": docker()}
-    last = previous()
+    last = None
     for name, count in (("sourceforge", sourceforge), ("itch", itch), ("play", play), ("appgallery", appgallery)):
         try:
             n = count()
         except Exception as e:
             print(f"{name}: {e}", file=sys.stderr)
             n = None
-        parts[name] = n if n is not None else int(last.get(name) or 0)
+        if n is None:
+            last = previous() if last is None else last
+            n = int(last.get(name) or 0)
+        parts[name] = n
     total = sum(parts.values())
     (out / "downloads.json").write_text(json.dumps(
         {"schemaVersion": 1, "label": "downloads", "message": short(total), "color": "brightgreen"}) + "\n")
