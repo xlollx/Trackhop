@@ -22,6 +22,7 @@ on:
       - README.md
       - scripts/site_data.py
       - 'docs/assets/tools/**'
+      - 'docs/assets/hopback-wordmark*.svg'
       - 'server/src/main/resources/hopback/**'
       - .github/workflows/site-data.yml
   push:
