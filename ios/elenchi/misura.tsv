@@ -1,0 +1,170 @@
+file	righe	righe che non compilano così come sono	nomi che mancano di più	come si risolve
+sync/SyncEngine.kt	3645	79	java, System, javaClass, div, Math, putIfAbsent	strato
+notify/Notify.kt	735	75	java, newBuilder, url, okhttp3, Request, build	strato
+net/Http.kt	249	72	okhttp3, Request, it, java, request, newBuilder	strato
+data/FileStore.kt	1110	63	System, File, synchronized, java, it, Volatile	strato
+shared/NtfyTransport.kt	478	63	java, okhttp3, javax, Cipher, Charsets, IOException	strato
+shared/Ed25519.kt	191	60	BigInteger, multiply, java, add, signum, testBit	strato
+net/ServerAddresses.kt	264	55	java, IOException, ConcurrentHashMap, okhttp3, length, newBuilder	strato
+providers/LocalFilesProvider.kt	365	55	java, exists, File, nameWithoutExtension, synchronized, listFiles	strato
+sync/StreamReading.kt	259	41	java, read, CodingErrorAction, Charsets, position, Reader	strato
+shared/ServerGroupTransport.kt	262	40	IOException, Request, okhttp3, newBuilder, toHttpUrlOrNull	strato
+shared/SharedGroups.kt	807	36	java, synchronized, File, UUID, ConcurrentHashMap, name	strato
+sync/Concerts.kt	591	35	java, LocalDate, Volatile, ZoneId, Instant, Locale	strato
+sync/Merch.kt	737	35	java, it, URI, Volatile, host, ConcurrentHashMap	strato
+ai/AiClient.kt	573	28	java, Request, body, TimeUnit, header, Volatile	strato
+sync/NewReleases.kt	351	28	LocalDate, Volatile, year, java, isBefore, isAfter	strato
+data/EncryptedBackup.kt	307	27	javax, Cipher, java, Charsets, SecureRandom, nextBytes	strato
+providers/LastFmWeb.kt	790	27	Volatile, java, System, javaClass, language, toLanguageTag	strato
+data/AtomicFiles.kt	66	25	File, java, parentFile, toPath, StandardCopyOption, name	strato
+sync/SiteConcerts.kt	263	25	Locale, URI, java, URLEncoder, putIfAbsent, country	strato
+sync/ArtistSites.kt	273	24	Character, Volatile, java, URI, javaClass, host	strato
+sync/ConcertAlerts.kt	247	23	java, Instant, DateTimeFormatter, ZoneId, LocalDate, FormatStyle	strato
+sync/DestinationCopies.kt	300	22	java, File, System, javaClass, isFile, name	strato
+sync/Timing.kt	196	22	ZoneId, java, LocalTime, Instant, toInstant, System	strato
+sync/PlaylistFiles.kt	788	20	reader, java, Charsets, Character, charset, delete	strato
+net/NetError.kt	155	19	java, javax, Volatile, UnknownHostException, NoRouteToHostException, PortUnreachableException	strato
+providers/TidalProvider.kt	749	19	java, okhttp3, Volatile, javaClass, language, country	strato
+sync/Records.kt	709	18	java, Volatile, URI, Locale, System, Currency	strato
+sync/TargetLocks.kt	150	18	lease, synchronized, java, ConcurrentHashMap, Volatile, System	strato
+sync/ServerLocks.kt	223	17	okhttp3, java, TimeUnit, Request, toRequestBody, body	strato
+notify/NotifyHistory.kt	138	16	java, File, isFile, System, Executors, Thread	strato
+sync/TicketOne.kt	258	16	java, LocalDate, Volatile, URLEncoder, Instant, javaClass	strato
+shared/GroupFolder.kt	107	15	java, File, Charsets, list, mkdirs, Volatile	strato
+sync/IsrcOracle.kt	206	15	Volatile, synchronized, System, java	strato
+net/CoverAuth.kt	49	14	okhttp3, HttpUrl, Request, length, java, ConcurrentHashMap	strato
+net/ServerHeaders.kt	92	14	length, it, okhttp3, proceed, java, ConcurrentHashMap	strato
+providers/ChartsProvider.kt	219	14	Locale, it, System, Volatile, java, javaClass	strato
+sync/Vivaticket.kt	208	14	Volatile, LocalDate, java, Instant, javaClass	strato
+providers/AppleMusicProvider.kt	711	13	java, javaClass, Volatile, Locale, length, System	strato
+sync/SpotifyConcerts.kt	114	13	java, Volatile, LocalDate, javaClass, OffsetDateTime, ZoneId	strato
+shared/SharedLog.kt	370	12	Character, java, Base64, Charsets	strato
+sync/MusicBrainz.kt	254	12	Volatile, synchronized, System	strato
+sync/Venues.kt	236	12	java, LocalDate, Instant, URLEncoder, ChronoUnit, plusDays	strato
+Features.kt	59	11	JvmStatic, Volatile, java, format, it	strato
+net/ShopPacer.kt	84	11	Synchronized, java, synchronized, System, ZonedDateTime, DateTimeFormatter	modifiche-comuni.patch + strato
+providers/SubsonicProvider.kt	537	11	java, format, Charsets, it, MessageDigest, SecureRandom	strato
+sync/Podcasts.kt	264	11	Volatile, synchronized, System	strato
+sync/Setlists.kt	479	11	java, Volatile, System, Instant, ChronoUnit, javaClass	strato
+sync/ShopPlatforms.kt	265	11	java, URI, scheme, host, rawPath, Character	strato
+sync/Wanted.kt	556	11	System, java, ZoneOffset, putIfAbsent, LocalDate, Instant	strato
+providers/SpotifyProvider.kt	674	10	Volatile, java, System, Character	strato
+sync/ArtistAliases.kt	123	10	ConcurrentHashMap, java, URLEncoder	strato
+providers/CloneHeroProvider.kt	110	9	it, java, toSortedMap, size, putIfAbsent, File	strato
+data/ConfigBackup.kt	208	8	java, System, listFiles, isFile, extension, nameWithoutExtension	strato
+sync/TargetEntries.kt	74	8	Synchronized, Volatile, System	modifiche-comuni.patch + strato
+net/Relay.kt	42	7	okhttp3, Volatile, RequestBody, okio, writeTo, readUtf8	strato
+providers/IBroadcastProvider.kt	291	7	absolutePath, System, java, second, putIfAbsent, ConcurrentHashMap	strato
+providers/MusicProvider.kt	788	7	Volatile	strato
+providers/OsuProvider.kt	221	7	Volatile, System, java, Charsets, size	strato
+providers/SpotifyCharts.kt	225	7	System, charts, Volatile, java, path, javaClass	strato
+providers/YouTubeProvider.kt	581	7	okhttp3, toMediaType, toRequestBody, Charsets, size, javaClass	strato
+shared/Collections.kt	514	7	java, javaClass, UUID, ConcurrentHashMap	strato
+sync/AiArtists.kt	103	7	java, Volatile, putIfAbsent, readBytes, System, File	strato
+sync/CoverPicks.kt	71	7	toSortedMap, it, albums, tracks, Math	strato
+sync/Labels.kt	257	7	Locale, java, UUID	strato
+notify/NotifTarget.kt	92	6	java, URLEncoder, URLDecoder, size, it	strato
+providers/OAuthProvider.kt	310	6	java, absolutePath, okhttp3, System	strato
+sync/ArtistAlerts.kt	410	6	javaClass, java, Volatile, System, isBefore	strato
+sync/Schedules.kt	178	6	java, ZoneId, UUID	strato
+sync/WantedFolder.kt	140	6	javaClass, java, MessageDigest, format, it, Charsets	strato
+providers/AudiusProvider.kt	345	5	System, java, at, entries	strato
+providers/BeatSaberProvider.kt	212	5	Volatile	strato
+providers/LastFmWebLove.kt	298	5	values, javaClass	strato
+sync/CsvCodec.kt	244	5	reader, java, MessageDigest, Charsets, format, it	strato
+sync/Matcher.kt	1066	5	putIfAbsent, Normalizer, java	strato
+sync/PathMatch.kt	112	5	Normalizer, length, java, Charsets	strato
+ai/Diversity.kt	98	4	merge	strato
+providers/ServiceCatalog.kt	255	4	java, Normalizer, strength, compare	strato
+sync/Covers.kt	39	4	isSuccessful, body	strato
+sync/ItunesLibrary.kt	347	4	java, Reader, reader, intern	strato
+sync/LibraryFilter.kt	125	4	LocalDate, java	strato
+sync/SetlistImport.kt	82	4	java, LocalDate, DateTimeFormatter, Locale	strato
+sync/Wrapped.kt	515	4	putIfAbsent, Math	strato
+platform/Env.kt	102	3	java, File, Volatile	strato
+providers/JellyfinProvider.kt	626	3	java	strato
+providers/KodiProvider.kt	248	3	java, Base64, Charsets	strato
+providers/LastFmProvider.kt	403	3	Volatile, System	strato
+providers/ListenBrainzProvider.kt	395	3	javaClass, java, System	strato
+providers/PlexProvider.kt	450	3	okhttp3, toRequestBody, toMediaType	strato
+providers/PlexSignIn.kt	157	3	Volatile, java, System	strato
+shared/GroupTransport.kt	103	3	java, Charsets, SecureRandom	strato
+shared/Nway.kt	353	3	UUID, java	strato
+shared/NwayEdit.kt	270	3	java, UUID, synchronized	strato
+sync/Durations.kt	33	3	java, format	strato
+sync/QuotaMeter.kt	55	3	java, LocalDate, ZoneId	strato
+sync/RekordboxXml.kt	122	3	reader, intern, Math	strato
+providers/AudioscrobblerProvider.kt	229	2	it, toSortedMap, java, Charsets, format	strato
+providers/DeezerProvider.kt	436	2	System, Volatile	strato
+providers/KkboxProvider.kt	211	2	Volatile, System	strato
+providers/LastFmWebSession.kt	122	2	java	strato
+providers/LyrionProvider.kt	225	2	java, Base64, Charsets	strato
+sync/Blocklist.kt	134	2	System	strato
+sync/CoverPrompt.kt	151	2	putIfAbsent	strato
+sync/JsonLd.kt	83	2	java, URI	strato
+sync/Scrobbles.kt	58	2	System	strato
+sync/Signature.kt	230	2	System	strato
+sync/TikTokShare.kt	124	2	Volatile	strato
+sync/TrackLookup.kt	141	2	java, scheme, host	strato
+ai/ArtistMixSource.kt	227	1	Volatile	strato
+data/Tokens.kt	29	1	System	strato
+net/Pacer.kt	24	1	System	strato
+providers/AlbumsGeneratorProvider.kt	90	1	Volatile	strato
+providers/GoogleSignIn.kt	33	1	java	strato
+providers/KeepAlive.kt	83	1	javaClass	strato
+providers/LibreFmProvider.kt	46	1	java, Charsets, format, it	strato
+sync/ArtistIds.kt	83	1	Volatile, System	strato
+sync/ConcertDiary.kt	153	1	java	strato
+sync/Discogs.kt	525	1	java	strato
+sync/Hanzi.kt	78	1	Character	strato
+sync/Listening.kt	482	1	javaClass	strato
+sync/LostMatches.kt	101	1	System	strato
+sync/Reorder.kt	93	1	putIfAbsent	strato
+sync/ReviewDecisions.kt	184	1	System	strato
+sync/ServiceReads.kt	67	1	synchronized	strato
+sync/ShazamShare.kt	51	1	java	strato
+sync/SyncState.kt	158	1	Thread	strato
+sync/ToFix.kt	206	1	System	strato
+ai/AiMatch.kt	99	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+ai/ArtistMix.kt	300	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+data/AccountColors.kt	34	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+data/Looks.kt	40	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+data/Redact.kt	74	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+model/Models.kt	669	0		niente
+model/Unplayable.kt	23	0		niente
+net/Json.kt	50	0		niente
+providers/ConnectorLog.kt	37	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+providers/CredentialsProvider.kt	252	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+providers/DiscoverSource.kt	92	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+providers/EmbyProvider.kt	85	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+providers/EntryPositions.kt	42	0		niente
+providers/FunkwhaleProvider.kt	106	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+providers/GameOutput.kt	71	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+providers/GameTitles.kt	28	0		niente
+providers/JamendoProvider.kt	273	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+providers/KoelProvider.kt	45	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+providers/MalojaProvider.kt	128	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+providers/MopidyProvider.kt	155	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+providers/NewReleasesProvider.kt	87	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+providers/PlayCounts.kt	22	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+providers/RadioProvider.kt	102	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+providers/RatingWriter.kt	41	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+providers/ServerLyrics.kt	30	0		niente
+providers/ServiceBrand.kt	38	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+providers/SetupGuide.kt	38	0		niente
+providers/SpotifyMade.kt	13	0		niente
+providers/SynologyProvider.kt	248	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+shared/SharedProvider.kt	56	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+sync/ArtistPick.kt	91	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+sync/JobConflicts.kt	38	0		niente
+sync/MatchTally.kt	58	0		niente
+sync/NamePatterns.kt	105	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+sync/OneOffs.kt	32	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+sync/OtherEditions.kt	80	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+sync/RadioConnectors.kt	161	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+sync/ServiceKeys.kt	28	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+sync/ShazamLibrary.kt	37	0		niente
+sync/TitleParser.kt	45	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+sync/TrackLinks.kt	135	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+sync/Translit.kt	121	0		niente nel file, ma dipende da file che hanno bisogno dello strato
+sync/Unplayable.kt	73	0		niente nel file, ma dipende da file che hanno bisogno dello strato
