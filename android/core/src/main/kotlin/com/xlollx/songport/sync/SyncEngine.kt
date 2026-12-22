@@ -289,22 +289,32 @@ class SyncEngine(
         if (report.ok && Wanted.isServer(job.target.provider)) wantedAdded = runCatching { Wanted.refresh(store) { MusicBrainz.known(env, it) } }.getOrDefault(emptyList())
         if (report.error == null && dst0 != null) {
             // The target's version after our own writes: the next scheduled run compares against it.
-            val latest = store.job(job.id) ?: job
-            val targetVersion = latest.target.playlistId?.let { id -> runCatching { dst0.playlistVersion(env, id) }.getOrNull() }
+            val targetId = (store.job(job.id) ?: job).target.playlistId
+            val targetVersion = targetId?.let { id -> runCatching { dst0.playlistVersion(env, id) }.getOrNull() }
             // What the review checks the entries this run read against: anything written since, by anyone, changes it.
-            latest.target.playlistId?.let { TargetEntries.setVersion(entriesKey(dst0, it), targetVersion) }
+            targetId?.let { TargetEntries.setVersion(entriesKey(dst0, it), targetVersion) }
             // A run that read the source whole: what the next scheduled ones compare against.
             val whole = report.ok && !report.partial
-            if (sourceVersion != latest.sourceVersion || targetVersion != latest.targetVersion || (whole && sourceVersion != null))
-                store.upsertJob(latest.copy(
-                    sourceVersion = sourceVersion, targetVersion = targetVersion,
-                    // Only the settings this run went by (with the target it made, when it had none): changed
-                    // meanwhile (the matching rules, another target), nothing is certified and the next run goes whole.
-                    versionsKey = if (whole) runKey(latest).takeIf { it == runKey(if (job.target.playlistId != null) job else job.copy(target = job.target.copy(playlistId = latest.target.playlistId))) } ?: 0 else latest.versionsKey,
-                    fullRunEpoch = if (whole) report.startedEpoch else latest.fullRunEpoch,
-                ))
+            // On the job as it is stored now, after the call above: an edit saved while the service
+            // answered (a schedule, the removals turned off) is not written over by a copy read before it.
+            changeJob(job) { latest ->
+                if (sourceVersion != latest.sourceVersion || targetVersion != latest.targetVersion || (whole && sourceVersion != null))
+                    latest.copy(
+                        sourceVersion = sourceVersion, targetVersion = targetVersion,
+                        // Only the settings this run went by (with the target it made, when it had none): changed
+                        // meanwhile (the matching rules, another target), nothing is certified and the next run goes whole.
+                        versionsKey = if (whole) runKey(latest).takeIf { it == runKey(if (job.target.playlistId != null) job else job.copy(target = job.target.copy(playlistId = latest.target.playlistId))) } ?: 0 else latest.versionsKey,
+                        fullRunEpoch = if (whole) report.startedEpoch else latest.fullRunEpoch,
+                    )
+                else latest
+            }
         }
         return report
+    }
+
+    /** [FileStore.changeJob] for [job]; a sync the store does not hold is saved as [job] with the change, as before. */
+    private fun changeJob(job: SyncJob, change: (SyncJob) -> SyncJob) {
+        if (!store.changeJob(job.id, change)) change(job).let { if (it != job) store.upsertJob(it) }
     }
 
     /**
@@ -680,7 +690,10 @@ class SyncEngine(
         if (MusicProvider.isLibrary(srcId) || MusicProvider.isLibrary(targetId)) return
         val info = runCatching { src.playlistInfo(env, srcId) }.getOrNull() ?: return
         val latest = store.job(job.id) ?: job
-        var updated = latest
+        // What this step learns, written at its end on the job as it is stored then ([changeJob]): the
+        // calls below take their time, and an edit saved meanwhile stays (a sync renamed by hand keeps
+        // that name; one given another source or target takes nothing learnt about these two).
+        val learnt = ArrayList<(SyncJob) -> SyncJob>()
         val old = latest.source.playlistName.trim()
         val now = info.name.trim().takeIf { it.isNotEmpty() && it != srcId }
         if (old.isNotEmpty() && now != null && now != old) {
@@ -689,8 +702,8 @@ class SyncEngine(
             // sync several times a day. The sync keeps the name it has; the target still follows.
             val selfNaming = latest.sourceRenamedAt?.let { at - it < SELF_NAMING_WINDOW_MS } == true
             val takesName = latest.name.trim() == old && !selfNaming
-            updated = updated.copy(source = updated.source.copy(playlistName = now), sourceRenamedAt = at)
-            if (takesName) updated = updated.copy(name = now)
+            learnt += { it.copy(source = it.source.copy(playlistName = now), sourceRenamedAt = at) }
+            if (takesName) learnt += { if (it.name.trim() == old) it.copy(name = now) else it }
             env.log("engine", "${job.name}: the source playlist is now called \"$now\"" +
                 when { takesName -> ", the sync takes its name"; selfNaming -> ", it renames itself often: the sync keeps its name"; else -> "" })
             var followed = false
@@ -699,7 +712,7 @@ class SyncEngine(
                     ?.takeIf { it.isNotEmpty() && it != targetId } ?: latest.target.playlistName.trim()
                 if (current == old) {
                     runCatching { dst.renamePlaylist(env, targetId, now) }
-                        .onSuccess { followed = true; updated = updated.copy(target = updated.target.copy(playlistName = now)); env.log("engine", "${job.name}: the source is now \"$now\", the target follows") }
+                        .onSuccess { followed = true; learnt += { it.copy(target = it.target.copy(playlistName = now)) }; env.log("engine", "${job.name}: the source is now \"$now\", the target follows") }
                         .onFailure { env.log("engine", "${job.name}: target not renamed: ${it.message?.take(120)}") }
                 }
             }
@@ -707,12 +720,15 @@ class SyncEngine(
         }
         val cover = info.imageUrl?.takeIf { it.isNotBlank() }
         if (cover != null && cover != latest.sourceCover) {
-            if (latest.sourceCover == null || !latest.copyCover || !com.xlollx.songport.Features.coversOn(dst)) updated = updated.copy(sourceCover = cover)
+            if (latest.sourceCover == null || !latest.copyCover || !com.xlollx.songport.Features.coversOn(dst)) learnt += { it.copy(sourceCover = cover) }
             else runCatching { Covers.fetchJpeg(env, cover)?.let { dst.setPlaylistCover(env, targetId, it) } ?: error("no image") }
-                .onSuccess { updated = updated.copy(sourceCover = cover); env.log("engine", "${job.name}: new cover copied") }
+                .onSuccess { learnt += { it.copy(sourceCover = cover) }; env.log("engine", "${job.name}: new cover copied") }
                 .onFailure { env.log("engine", "${job.name}: cover not copied: ${it.message?.take(120)}") }
         }
-        if (updated != latest) store.upsertJob(updated)
+        if (learnt.isNotEmpty()) changeJob(latest) { j ->
+            if (j.source.playlistId != latest.source.playlistId || j.target.playlistId != latest.target.playlistId) j
+            else learnt.fold(j) { made, step -> step(made) }
+        }
     }
 
     /**

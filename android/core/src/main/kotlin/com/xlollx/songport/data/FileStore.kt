@@ -633,6 +633,22 @@ open class FileStore(val dir: File) {
     }
 
     /**
+     * [change] made to the sync [id] as it is stored at this very moment, in one step: what a copy
+     * read earlier (before a call to a service, say) would put back over an edit made meanwhile is
+     * left as the edit made it. False when no such sync is stored.
+     */
+    fun changeJob(id: String, change: (SyncJob) -> SyncJob): Boolean {
+        var found = false
+        update { d ->
+            val old = d.jobs.firstOrNull { it.id == id } ?: return@update d
+            found = true
+            val now = change(old).let { if (it.enabled && it.scheduledOn != null) it.copy(scheduledOn = null) else it }
+            if (now == old) d else d.copy(jobs = d.jobs.map { if (it.id == id) now else it })
+        }
+        return found
+    }
+
+    /**
      * Puts a sync at [toIndex] in the list (clamped): the order of the Syncs list, Sync all and the
      * widgets. The other syncs keep their order.
      */
