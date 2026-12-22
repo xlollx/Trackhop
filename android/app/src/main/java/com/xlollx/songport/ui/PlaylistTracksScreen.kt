@@ -101,8 +101,8 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
     }
 
     val all = tracks.orEmpty()
-    val texts = remember(all) { all.map(SongSearch::text) }
-    val shown = remember(texts, query) { SongSearch.find(texts, query) }
+    LaunchedEffect(all) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { all.forEach(SongSearch::text) } }
+    val shown = remember(all, query) { if (query.isBlank()) all.indices.toList() else SongSearch.find(all.map(SongSearch::text), query) }
 
     if (confirming) {
         val n = selected.size

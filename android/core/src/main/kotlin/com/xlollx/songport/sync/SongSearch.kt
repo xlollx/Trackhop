@@ -16,8 +16,14 @@ object SongSearch {
     /** Shorter words are looked for as typed only: with one letter changed they would be any word. */
     private const val NEAR_LENGTH = 5
 
-    /** A song's words, ready to be searched: built once for a list, not at each letter typed. */
-    fun text(t: Track): String = text(t.title, t.artists, t.album)
+    /** The words of the songs still in use somewhere: a long list is searched again at every letter typed. */
+    private val texts = java.util.Collections.synchronizedMap(java.util.WeakHashMap<Track, String>())
+
+    /**
+     * A song's words, ready to be searched, built once for each song. Building them takes a while for
+     * thousands of songs (seconds on a phone): a page calls it ahead for its list, off the main thread.
+     */
+    fun text(t: Track): String = texts[t] ?: text(t.title, t.artists, t.album).also { texts[t] = it }
 
     fun text(title: String, artists: List<String>, album: String = ""): String {
         val parts = listOf(title) + artists + album

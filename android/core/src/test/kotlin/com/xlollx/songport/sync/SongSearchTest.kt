@@ -73,4 +73,11 @@ class SongSearchTest {
         SongSearch.find(texts, "artsit numbre")
         assertTrue("${(System.nanoTime() - t) / 1_000_000} ms", System.nanoTime() - t < 1_500_000_000)
     }
+
+    /** Every letter typed searches the whole list again: a song's words are not built again for each. */
+    @Test fun aSongsWordsAreBuiltOnce() {
+        val t = song("Do I Wanna Know?", "Arctic Monkeys", "AM")
+        assertTrue(SongSearch.text(t) === SongSearch.text(t))
+        assertFalse(SongSearch.text(t) == SongSearch.text(t.copy(title = "Fluorescent Adolescent")))
+    }
 }
