@@ -123,10 +123,11 @@ object MatchView {
 
     fun count(rows: List<Row>, f: Filter) = rows.count { matches(it, f) }
 
-    /** [rows] under [filter] and a typed search over both songs' names. */
+    /** [rows] under [filter] and a typed search over both songs' titles, artists and albums ([SongSearch]), or a song's id. */
     fun select(rows: List<Row>, filter: Filter, query: String = ""): List<Row> {
-        val q = query.trim().lowercase()
-        fun hit(t: Track?) = t != null && "${t.artistLine} ${t.title}".lowercase().contains(q)
-        return rows.filter { matches(it, filter) && (q.isEmpty() || hit(it.source) || hit(it.target) || it.source.id.lowercase() == q) }
+        val kept = rows.filter { matches(it, filter) }
+        if (SongSearch.words(query).isEmpty()) return kept
+        val found = SongSearch.find(kept.map { r -> SongSearch.text(r.source) + r.target?.let(SongSearch::text).orEmpty() }, query).toHashSet()
+        return kept.filterIndexed { i, r -> i in found || r.source.id.equals(query.trim(), ignoreCase = true) }
     }
 }

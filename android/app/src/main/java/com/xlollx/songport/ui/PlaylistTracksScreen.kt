@@ -57,6 +57,7 @@ import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.SongSearch
 import kotlinx.coroutines.launch
 
 /**
@@ -100,14 +101,8 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
     }
 
     val all = tracks.orEmpty()
-    val q = Matcher.normalizeTitle(query)
-    val shown = remember(all, q) {
-        if (q.isBlank()) all.indices.toList()
-        else all.indices.filter { i ->
-            val t = all[i]
-            Matcher.normalizeTitle(t.title).contains(q) || t.artists.any { Matcher.normalizeArtist(it).contains(q) } || Matcher.normalizeTitle(t.album).contains(q)
-        }
-    }
+    val texts = remember(all) { all.map(SongSearch::text) }
+    val shown = remember(texts, query) { SongSearch.find(texts, query) }
 
     if (confirming) {
         val n = selected.size
