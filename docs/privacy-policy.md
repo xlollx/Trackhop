@@ -4,11 +4,11 @@ description: "How Trackhop handles your data: service tokens and server password
 ---
 # Trackhop – Privacy Policy / Informativa sulla privacy
 
-_Last updated / Ultimo aggiornamento: 2026-11-15_
+_Last updated / Ultimo aggiornamento: 2026-12-22_
 
 ## English
 
-_This policy covers the app **Trackhop** (called Songport up to version 1.1), published on GitHub, F-Droid and Google Play: the same app, with no ads and no advertising SDK in any version._
+_This policy covers the app **Trackhop** (called Songport up to version 1.1), published on GitHub, F-Droid, Google Play and Huawei AppGallery: the same app, with no ads and no advertising SDK in any version._
 
 **Controller**: the independent developer of Trackhop (contact on the Google Play listing).
 
@@ -16,13 +16,14 @@ _This policy covers the app **Trackhop** (called Songport up to version 1.1), pu
 TIDAL, Deezer) and local files. All processing happens **on your device**.
 
 **Data processed**
-- **Web sessions** of the built-in web connectors (YouTube Music, Amazon Music, Spotify and Apple Music
-  web sign-in; GitHub and F-Droid version only): the cookies set by the service's own sign-in page,
+- **Web sessions** of the built-in web connectors (the quick sign-in to
+  YouTube Music, Amazon Music, Spotify, Apple Music and the other services that have one; GitHub and
+  F-Droid version only): the cookies set by the service's own sign-in page,
   stored **only on the device**, encrypted, used only towards that service. Signing out deletes them.
 - **Access tokens** for the connected music services (OAuth), stored **only on the device**, encrypted
   with the Android Keystore, and used solely to read and modify your playlists at your request. They
   are never sent to the developer or third parties. Remove them with "Disconnect" or by uninstalling.
-- **Personal server credentials** (Subsonic/Navidrome, Jellyfin, Plex) and Last.fm/ListenBrainz **usernames** entered by the user: stored encrypted on the device only, used only towards the server you specify.
+- **Personal server credentials** (Subsonic/Navidrome, Jellyfin, Plex and the others) and Last.fm/ListenBrainz **usernames** entered by the user: stored encrypted on the device only, used only towards the server you specify.
 - **Playlist content** (titles, artists, ISRC) read from the connected services to run syncs, plus a
   local match cache. Stays on the device.
 - **Exact recording lookups (optional, on by default)**: for a track without an ISRC, the app asks Deezer's
@@ -119,6 +120,25 @@ TIDAL, Deezer) and local files. All processing happens **on your device**.
   radio directory radio-browser.info (anonymous, no account). While a radio sync's window is open, the
   app briefly opens the station's stream every 2 minutes to read the title of the song on air, as any
   radio player would; the audio is not kept. The songs heard are saved in a playlist file on the device.
+- **Links that carry songs (optional)**: when you share a playlist or a song as a trackhop.org/open link, its
+  name and its songs (titles, artists, ISRC) are written in the link itself, after the "#". Your browser
+  does not send that part to any server, ours included, and nothing is stored online. But the link is the
+  list: whoever receives it, or is sent it on, can read it, and so can the messaging app it travels through.
+  On the page, tapping a song opens a search for it on the music service you choose.
+- **Shared playlists (optional)**: in a group, the members' Trackhop exchange the playlist's songs, who
+  added or removed each one and when, and the name and service each member gave. They travel where the
+  group's creator chose: a folder you already share (not encrypted: the company that stores it can read
+  the files), an ntfy server (ntfy.sh or your own; encrypted on the device, so the server sees only that
+  messages pass, and from which internet address) or the Trackhop server of someone in the group (whoever
+  runs it can read them). An invite link carries the group's name and, for the last two, its key after
+  the "#": anyone who has it can read the group.
+- **Music links from another service**: when you share a song's link to the app, or paste one, the link may
+  be sent to song.link (api.song.link) to find the same song on your service, and the song's public page,
+  or Deezer's or Apple's public catalogue, may be read for its title. No account, token or playlist.
+- **Synced lyrics (optional)**: when you ask Trackhop to look up lyrics for the songs on your own server,
+  each song's artist, title, album and length are sent to LRCLIB (lrclib.net): no account.
+- **Known AI artists (optional, off by default)**: with "Skip known AI artists" on, the app downloads the list
+  from trackhop.org at most once a week. The comparison is made on the device.
 - **Pictures from trackhop.org**: when no AI is set up, the Roast page shows a photo from
   trackhop.org (a short list and the picture, asked at most once a day and kept on the device). It is an
   anonymous request for a picture: nothing about you, your accounts or your playlists is sent.
@@ -130,6 +150,15 @@ TIDAL, Deezer) and local files. All processing happens **on your device**.
   artists, titles) is processed on the phone and is not sent anywhere. ML Kit may send Google technical usage
   data (for example which feature ran and whether it worked, not your playlists), under Google's terms:
   https://developers.google.com/ml-kit/terms.
+
+**This website (trackhop.org)**: no cookies, no analytics, no account. It is hosted on GitHub Pages, so GitHub
+sees your internet address, like any web host, under its own privacy policy. A few choices (language,
+colours) are kept in your browser only. The files you drop on the tools (converter, Hopback, duplicates and
+the others) are read in your browser and never uploaded. The tools that look something up ask the public
+service directly from your browser: Deezer, Apple's iTunes catalogue, Spotify's public link preview,
+MusicBrainz, ListenBrainz, Last.fm or Wikidata, with the title, artist, link or user name you gave. Some
+buttons and badges are pictures loaded from the site they belong to, which then sees that a page asked for
+them.
 
 **What we do NOT do**: no Trackhop account, no developer servers, no collection of e-mail,
 contacts, location or files; no ads and no advertising ID; no sale of data.
@@ -146,7 +175,7 @@ Questions: contact on the Play Store listing.
 
 ## Italiano
 
-_Questa informativa riguarda l'app **Trackhop** (chiamata Songport fino alla versione 1.1), pubblicata su GitHub, F-Droid e Google Play: la stessa app, senza pubblicità né SDK pubblicitari in nessuna versione._
+_Questa informativa riguarda l'app **Trackhop** (chiamata Songport fino alla versione 1.1), pubblicata su GitHub, F-Droid, Google Play e Huawei AppGallery: la stessa app, senza pubblicità né SDK pubblicitari in nessuna versione._
 
 **Titolare**: lo sviluppatore indipendente dell'app Trackhop (contatti nella scheda Google Play).
 
@@ -154,16 +183,19 @@ _Questa informativa riguarda l'app **Trackhop** (chiamata Songport fino alla ver
 YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul dispositivo**.
 
 **Dati trattati**
-- **Sessioni web** dei connettori web integrati (YouTube Music, Amazon Music, accesso web a Spotify e
-  Apple Music; solo versione GitHub e F-Droid): i cookie impostati dalla pagina di accesso del servizio,
+- **Sessioni web** dei connettori web integrati (l'accesso rapido a YouTube Music,
+  Amazon Music, Spotify, Apple Music e agli altri servizi che lo hanno; solo versione GitHub e F-Droid): i cookie impostati dalla pagina di accesso del servizio,
   salvati **solo sul dispositivo**, cifrati, usati solo verso quel servizio. Uscendo vengono cancellati.
 - **Token di accesso** ai servizi musicali collegati (OAuth). Sono salvati **solo sul dispositivo**, cifrati
   con l'Android Keystore, e usati esclusivamente per leggere e modificare le playlist dell'utente su sua
   richiesta. Non vengono mai inviati allo sviluppatore né a terzi. Si eliminano con "Scollega" o
   disinstallando l'app.
-- **Credenziali dei server personali** (Subsonic/Navidrome, Jellyfin, Plex) e **nomi utente** Last.fm/ListenBrainz inseriti dall'utente: salvati cifrati solo sul dispositivo, usati solo verso il server indicato.
+- **Credenziali dei server personali** (Subsonic/Navidrome, Jellyfin, Plex e gli altri) e **nomi utente** Last.fm/ListenBrainz inseriti dall'utente: salvati cifrati solo sul dispositivo, usati solo verso il server indicato.
 - **Contenuto delle playlist** (titoli, artisti, ISRC) letto dai servizi collegati per eseguire le sync e
   una cache locale degli abbinamenti. Restano sul dispositivo.
+- **Ricerca della registrazione esatta (facoltativa, accesa all'inizio)**: per un brano senza ISRC, l'app
+  chiede al catalogo pubblico di Deezer (api.deezer.com) l'ISRC della registrazione: una ricerca anonima
+  per titolo e artista, senza account né token. Si spegne in Impostazioni › Generale.
 - **Ricerche su MusicBrainz (solo con un server personale come destinazione)**: quando una sync scrive su
   Navidrome/Subsonic, Jellyfin, Emby o Plex, l'app chiede al database musicale pubblico MusicBrainz
   (musicbrainz.org) a quali registrazioni corrisponde l'ISRC di un brano, per trovare il file con quel tag.
@@ -172,6 +204,10 @@ YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul 
   per scrivere un file OPML, l'app chiede alla directory pubblica dei podcast di Apple (itunes.apple.com) uno
   show per nome o per id Apple. È una richiesta anonima con il solo nome o id dello show: niente account,
   token o altri dati. Le risposte restano sul dispositivo.
+- **Connettore web di Spotify (versione GitHub e F-Droid)**: per parlare con il web player di Spotify l'app
+  legge il JavaScript pubblico del player e, al massimo ogni sei ore, un elenco pubblico degli
+  identificativi delle sue richieste ospitato su GitHub (raw.githubusercontent.com). Sono download
+  anonimi: non viene inviato alcun dato dell'account, token o playlist.
 - **Controllo aggiornamenti**: la versione scaricata da GitHub chiede all'API pubblica di GitHub
   (api.github.com), al massimo due volte al giorno, qual è l'ultima versione di Trackhop, per mostrare una
   freccia in alto quando ne esiste una più recente. È una richiesta anonima: non vengono inviati account,
@@ -201,14 +237,17 @@ YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul 
   (app.ticketmaster.com, secondo l'informativa di Ticketmaster) e al database musicale pubblico
   MusicBrainz (musicbrainz.org). Solo quando lo chiedi, mai in background; nessun account, nessuna
   posizione, nient'altro su di te. Se aggiungi la tua chiave Ticketmaster, viene inviata a Ticketmaster
-  e resta cifrata sul dispositivo. Nell'app Android, quando il paese è l'Italia e l'app può aprire le
+  e resta cifrata sul dispositivo. Nelle versioni GitHub e F-Droid (e su Docker e Desktop, e nelle versioni
+  degli store tramite un plugin connettore che lo legge), quando il paese è l'Italia, i nomi degli artisti
+  vanno anche a Vivaticket (apigatewayb2cstore.vivaticket.com, lettura non ufficiale, secondo
+  l'informativa di Vivaticket). Nell'app Android, quando il paese è l'Italia e l'app può aprire le
   pagine di TicketOne, i nomi degli artisti vengono cercati su TicketOne (www.ticketone.it) in una
   pagina web che l'app apre in background sul telefono, come farebbe il tuo browser (lettura non
   ufficiale, potrebbe smettere di funzionare): TicketOne vede la connessione del telefono e tiene i
   propri cookie in quella pagina (solo quelli necessari quando lo chiede), secondo l'informativa di
   TicketOne. Nessun account, nessun accesso, nient'altro che il nome dell'artista. I link ai biglietti
   e alle ricerche si aprono nel browser. Le foto dei concerti e le copertine dei dischi arrivano dai
-  server di immagini di Ticketmaster, TicketOne e Discogs, come
+  server di immagini di Ticketmaster, Vivaticket, TicketOne e Discogs, come
   ogni immagine web (si spengono in Opzioni › Immagini in Scopri). Vengono letti anche i siti ufficiali
   degli artisti, per le date che pubblicano: robots.txt, pagina iniziale e pagina del tour, e l'elenco
   pubblico di date del widget che il sito incorpora (Bandsintown, rest.bandsintown.com, con l'id del widget
@@ -252,6 +291,26 @@ YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul 
   una sync da radio è aperta, l'app apre per qualche secondo il flusso della stazione ogni 2 minuti per
   leggere il titolo della canzone in onda, come farebbe qualsiasi lettore radio; l'audio non viene
   conservato. Le canzoni ascoltate sono salvate in un file playlist sul dispositivo.
+- **Link che contengono brani (facoltativi)**: quando condividi una playlist o un brano come link
+  trackhop.org/open, il nome e i brani (titoli, artisti, ISRC) sono scritti nel link stesso, dopo il "#".
+  Il browser non invia quella parte a nessun server, nemmeno al nostro, e nulla viene salvato online. Ma il
+  link è l'elenco: chi lo riceve, o a chi viene inoltrato, può leggerlo, e così l'app di messaggistica da
+  cui passa. Nella pagina, toccare un brano ne apre la ricerca sul servizio musicale che scegli.
+- **Playlist condivise (facoltative)**: in un gruppo, i Trackhop dei membri si scambiano i brani della
+  playlist, chi ha aggiunto o tolto ognuno e quando, e il nome e il servizio indicati da ogni membro.
+  Passano da dove ha scelto chi ha creato il gruppo: una cartella che condividete già (non cifrata: chi la
+  ospita può leggere i file), un server ntfy (ntfy.sh o il vostro; cifrati sul dispositivo, quindi il server
+  vede solo che passano messaggi e da quale indirizzo internet) oppure il server Trackhop di qualcuno del
+  gruppo (chi lo gestisce può leggerli). Il link di invito contiene il nome del gruppo e, negli ultimi due
+  casi, la sua chiave dopo il "#": chiunque lo abbia può leggere il gruppo.
+- **Link musicali di un altro servizio**: quando condividi con l'app il link di un brano, o ne incolli uno, il
+  link può essere inviato a song.link (api.song.link) per trovare lo stesso brano sul tuo servizio, e la
+  pagina pubblica del brano, o il catalogo pubblico di Deezer o di Apple, può essere letta per il titolo.
+  Niente account, token o playlist.
+- **Testi sincronizzati (facoltativi)**: quando chiedi a Trackhop di cercare i testi dei brani sul tuo server,
+  artista, titolo, album e durata di ogni brano vengono inviati a LRCLIB (lrclib.net), senza account.
+- **Artisti AI noti (facoltativo, spento all'inizio)**: con "Salta gli artisti AI noti" acceso, l'app scarica
+  l'elenco da trackhop.org al massimo una volta alla settimana. Il confronto avviene sul dispositivo.
 - **Immagini da trackhop.org**: senza un'AI impostata, la pagina del Roast mostra una foto presa da
   trackhop.org (un breve elenco e l'immagine, chiesti al massimo una volta al giorno e conservati sul
   dispositivo). È una richiesta anonima di un'immagine: non viene inviato nulla su di te, sui tuoi account o
@@ -264,6 +323,15 @@ YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul 
   lavora (nome della playlist, artisti, titoli) è elaborato sul telefono e non viene inviato altrove. ML Kit può
   inviare a Google dati tecnici d'uso (per esempio quale funzione è stata usata e se ha funzionato, non le tue
   playlist), secondo i termini di Google: https://developers.google.com/ml-kit/terms.
+
+**Questo sito (trackhop.org)**: niente cookie, niente statistiche di visita, niente account. È ospitato su
+GitHub Pages, quindi GitHub vede il tuo indirizzo internet, come ogni host, secondo la sua informativa.
+Poche scelte (lingua, colori) restano solo nel tuo browser. I file che trascini negli strumenti
+(convertitore, Hopback, duplicati e gli altri) sono letti nel browser e mai caricati. Gli strumenti che
+cercano qualcosa lo chiedono al servizio pubblico direttamente dal tuo browser: Deezer, il catalogo iTunes
+di Apple, l'anteprima pubblica dei link di Spotify, MusicBrainz, ListenBrainz, Last.fm o Wikidata, con il
+titolo, l'artista, il link o il nome utente che hai dato. Alcuni pulsanti e badge sono immagini caricate dal
+sito a cui appartengono, che vede così che una pagina le ha chieste.
 
 **Cosa NON facciamo**: nessun account Trackhop, nessun server dello sviluppatore, nessuna
 raccolta di e-mail, contatti, posizione o file; nessuna pubblicità e nessun identificatore pubblicitario; nessuna vendita di dati.
