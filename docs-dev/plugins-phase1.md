@@ -146,6 +146,11 @@ An update from the list waits for the user when it changes the address, the key'
 3. Installs and keys in the encrypted backup.
 4. Translations, then `PluginsSwitch.ON = true`, the site pages and the user guide.
 
+**Room for the Community plugin** (approved, designed apart, not built here): its manifest is to be built into the
+app and must not wait for the registry's key, so `PluginsSwitch.shown` will have to say yes for it without
+one; its sending capabilities and its `public` sign-in are new manifest values, which this version already
+skips (an unknown capability) or refuses entry by entry (an unknown `auth.type`) without losing the list.
+
 **Translations (TODO).** English and Italian are there; the other 10 languages fall back to English. Keys in
 main's `values/strings.xml` (51): every `plugins24_*` and `onboarding_plugins_*`, at the bottom of the
 file; through the helper workflow's `translate` action. The Desktop/Docker page's texts are in English

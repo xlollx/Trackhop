@@ -216,7 +216,7 @@ internal fun Web.pluginsPage(r: Web.Req) {
             "grant" -> runCatching { store.setGranted(id, r.rawForm.filter { it.first == "cap" }.mapNotNull { Capability.of(it.second) }.toSet()) }.fold({ done("Saved.") }, { fail("Not installed.") })
             "approve" -> runCatching { store.approve(id) }.fold({ done("Update applied.") }, { fail("Not installed.") })
             "remove" -> { store.remove(id); done("Removed, with everything it kept here.") }
-            "refresh" -> { val s = refreshPlugins(); if (s.problem == null) done("The plugin list is up to date.") else fail("The plugin list could not be updated (${s.problem.name.lowercase()}).") }
+            "refresh" -> { val s = refreshPlugins(); when (val why = s.problem) { null -> done("The plugin list is up to date."); else -> fail("The plugin list could not be updated (${why.name.lowercase()}).") } }
             else -> fail("Unknown action.")
         }
     }

@@ -147,9 +147,10 @@ class InvisibleUpdateTest {
         }
         val pm = shadowOf(ctx.packageManager)
         pm.installPackage(PackageInfo().apply {
-            packageName = pkg; versionName = "1.x"; signingInfo = signedBy(cert); activities = arrayOf(screen)
+            packageName = pkg; versionName = "1.x"; signingInfo = signedBy(cert)
             applicationInfo = ApplicationInfo().apply { packageName = pkg; name = pkg; flags = ApplicationInfo.FLAG_INSTALLED }
         })
+        pm.addOrUpdateActivity(screen)
         pm.addIntentFilterForActivity(ComponentName(pkg, screen.name), IntentFilter(BridgePlugin.ACTION).apply { addCategory(Intent.CATEGORY_DEFAULT) })
         Robolectric.buildContentProvider(FakeBridge::class.java).create(authority)
     }

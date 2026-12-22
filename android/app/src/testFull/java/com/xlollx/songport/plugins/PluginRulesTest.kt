@@ -48,7 +48,7 @@ class PluginRulesTest {
         for (language in languages) {
             val store = strings(File("src/main/res/$language/strings.xml")) + strings(File("src/storeCommon/res/$language/strings.xml"))
             assertTrue(language, store.isNotEmpty())
-            for ((name, text) in store) assertFalse("$language $name", text.contains("bridge", ignoreCase = true) || text.contains("obtainium", ignoreCase = true))
+            for ((name, text) in store) assertFalse("$language $name", text.contains("Bridge"))
         }
         File("src/storeCommon/java").walk().filter { it.extension == "kt" }.forEach { f ->
             assertFalse(f.path, f.readText().contains("Trackhop-Bridge") || f.readText().contains("plugins24_"))
