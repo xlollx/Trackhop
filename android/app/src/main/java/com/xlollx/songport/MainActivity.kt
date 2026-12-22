@@ -689,6 +689,8 @@ private fun MainScreen(
         tab = MainActivity.TAB_ACCOUNTS
         // The service grid, or the service the editor's own chooser picked (Accounts names it and signs in).
         if (picked != null) addService = picked else addConnector = true
+        // Its sign-in is for this sync: no offer of a first one over the editor when it is back.
+        firstSyncFor = null
     }
     fun returnToEditor(arrived: String?) {
         val trip = editorTrip ?: return
@@ -699,6 +701,8 @@ private fun MainScreen(
         // What Accounts had open for the trip is over.
         addConnector = false; addService = null; wizardFor = null
     }
+    // The key page left without a key: back to the editor when the service was picked there.
+    fun leaveKey(back: Boolean) { leaveKeyPage(back); if (EditorReturn.backFromKey(editorTrip)) returnToEditor(null) }
     fun dropTrip() {
         editorTrip?.let { tabStates.removeState(EditorReturn.holderKey(it.job)) }
         editorTrip = null
@@ -1120,7 +1124,11 @@ private fun MainScreen(
                         connectNow = mine.firstOrNull { it.requiresAuth }
                             ?: Providers.byId(com.xlollx.songport.ui.addConnector(store, service, service.displayName).also { Scheduler.applyKeepAlive(ctx) }) ?: service
                     }
-                }, onOther = { wizardFor = null; firstSyncFor = null; firstSheet = true }, onLeave = ::leaveKeyPage) { wizardFor = null }
+                }, onOther = {
+                    wizardFor = null; firstSyncFor = null
+                    // On the way from the editor, another service for the same sync: the services, not the first sheet, which begins a new one.
+                    if (editorTrip != null) { addKind = null; addConnector = true } else firstSheet = true
+                }, onLeave = ::leaveKey) { wizardFor = null }
                 unmatched != null -> UnmatchedScreen(unmatched, onAllToFix = { unmatchedReport = null; matchesAsked = true; tab = MainActivity.TAB_TOOLS }, onWanted = { unmatchedReport = null; wantedAsked = it; tab = MainActivity.TAB_TOOLS }) { unmatchedReport = null }
                 filesOpen -> FilesScreen(onClose = { filesOpen = false }, onSendTo = { id, name ->
                     filesOpen = false
@@ -1428,7 +1436,7 @@ private fun MainScreen(
                 )
                 MainActivity.TAB_ACCOUNTS -> AccountsScreen(snackbar, addConnector, { addConnector = it; addKind = null }, { openKeyPage(it) }, onManageFiles = { filesOpen = true }, onSendTo = sendToService,
                     onFilesInTools = { filesAsked = it; tab = MainActivity.TAB_TOOLS },
-                    pendingAdd = addService, onPendingAddTaken = { addService = null },
+                    pendingAdd = addService, onPendingAddTaken = { addService = null }, onPendingAddLeft = { returnToEditor(null) },
                     addKind = com.xlollx.songport.providers.ServiceCatalog.Category.of(addKind))
                 MainActivity.TAB_DISCOVER -> com.xlollx.songport.ui.DiscoverScreen(
                     snackbar, compareLinks = compareLinks, onCompareClosed = { compareLinks = null }, onSubpage = { discoverSubpage = it }, homeRequests = discoverHome,

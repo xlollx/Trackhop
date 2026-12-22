@@ -2775,6 +2775,10 @@ fun SyncEditorScreen(
             else -> { srcProvider = id; srcPlaylist = null; linkMode = false; shazamMode = false; radioMode = false; if (sheet) srcSheet = true }
         }
     }
+    // A service of this sync that asks to sign in: straight to it when it is not signed in. One whose session the service
+    // refused is still among those signed in, and only its card can sign it in again: the services, as before.
+    fun signInTo(p: MusicProvider?, side: EditorReturn.Side) =
+        if (p != null && p.requiresAuth && signedIn.none { it.id == p.id }) onAddService(p, side) else onConnectService(side)
     var chooserFor by rememberSaveable { mutableStateOf<String?>(null) }
     chooserFor?.let { which ->
         val role = ServiceCatalog.Role.valueOf(which)
@@ -3082,7 +3086,7 @@ fun SyncEditorScreen(
                             onPick = { srcPlaylist = it; srcSheet = false },
                             recentIds = remember(srcProvider) { recentPlaylistIds(ctx, srcProvider) },
                             onRetry = { srcReload++ },
-                            onSignIn = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) ({ pickSrcFolder() }) else ({ srcSheet = false; onConnectService(EditorReturn.Side.SOURCE) }),
+                            onSignIn = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) ({ pickSrcFolder() }) else ({ srcSheet = false; signInTo(srcObj, EditorReturn.Side.SOURCE) }),
                             signInLabel = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) R.string.clonehero_folder_choose else R.string.sign_in_again,
                             networkError = (srcLists as? Loaded.Failed)?.network == true,
                             // A link of another service typed in the search: pick that service as the source (#163), the link in the link's field.
@@ -3167,7 +3171,7 @@ fun SyncEditorScreen(
                         dstPlaylist?.id.takeIf { !createNew },
                         onPick = { createNew = false; dstPlaylist = it; dstSheet = false },
                         recentIds = remember(dstProvider) { recentPlaylistIds(ctx, dstProvider) },
-                        onRetry = { dstReload++ }, onSignIn = { dstSheet = false; onConnectService(EditorReturn.Side.TARGET) },
+                        onRetry = { dstReload++ }, onSignIn = { dstSheet = false; signInTo(Providers.byId(dstProvider), EditorReturn.Side.TARGET) },
                         networkError = (dstLists as? Loaded.Failed)?.network == true,
                         first = if (canCreate) ({
                             item("new") {

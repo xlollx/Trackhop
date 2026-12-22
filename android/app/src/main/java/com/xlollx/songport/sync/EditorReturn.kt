@@ -64,6 +64,12 @@ object EditorReturn {
      */
     fun stillWanted(onAccounts: Boolean, editorOpen: Boolean): Boolean = onAccounts && !editorOpen
 
+    /**
+     * Whether leaving the key page without a key goes back to the editor: when the service was picked in the
+     * editor, which is where the user came from. Picked in Accounts' own list, Accounts is.
+     */
+    fun backFromKey(trip: Trip?): Boolean = trip?.picked != null
+
     /** Where a service signed in from the editor goes. */
     enum class Place { SOURCE, TARGET, NONE }
 
