@@ -111,11 +111,12 @@ private const val LARGE_TEXT = 1.3f
  * restart all come back to the same step, and leaving needs no question.
  *
  * [onUseRoute]: the way in without a key, where this install has one. [onOther]: another place to
- * start from, the first sheet.
+ * start from, the first sheet. [onLeave]: gone without saving, by going back from the first screen or
+ * by closing the page on any step; [onClose]: the key saved.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun KeyStepsScreen(provider: MusicProvider, guide: SetupGuide, onUseRoute: (MusicProvider) -> Unit, onOther: () -> Unit, onClose: () -> Unit) {
+internal fun KeyStepsScreen(provider: MusicProvider, guide: SetupGuide, onUseRoute: (MusicProvider) -> Unit, onOther: () -> Unit, onLeave: (back: Boolean) -> Unit, onClose: () -> Unit) {
     val ctx = LocalContext.current
     val service = provider.serviceId
     val kept = remember { KeyProgressStore.of(ctx) }
@@ -144,7 +145,7 @@ internal fun KeyStepsScreen(provider: MusicProvider, guide: SetupGuide, onUseRou
         if (start) begun = true
         keep()
     }
-    fun back() { KeySteps.back(service, place)?.let { go(it, start = false) } ?: onClose() }
+    fun back() { KeySteps.back(service, place)?.let { go(it, start = false) } ?: onLeave(true) }
     fun open(url: String) {
         if (place.stage == KeyStage.STEP) { begun = true; keep() }
         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GoogleSignIn.chooseAccount(url))))
@@ -193,7 +194,7 @@ internal fun KeyStepsScreen(provider: MusicProvider, guide: SetupGuide, onUseRou
                 title = { Text(pageTitle) },
                 navigationIcon = {
                     // With "Back" at the bottom for the step before, the bar's own button leaves the page.
-                    if (buttons != null) IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(R.string.ai_done_close)) }
+                    if (buttons != null && KeySteps.back(service, place) != null) IconButton(onClick = { onLeave(false) }) { Icon(Icons.Filled.Close, stringResource(R.string.ai_done_close)) }
                     else IconButton(onClick = ::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) }
                 },
                 actions = {
@@ -303,7 +304,7 @@ private fun stepLink(service: String, guide: SetupGuide, step: Int): String? =
 /** Store builds without a plugin: other versions reach this service without a key; said once, on the first screen, with the site's page. */
 @Composable
 private fun OtherVersions(provider: MusicProvider, route: MusicProvider?) {
-    if (route == null && OfficialOnly.keylessElsewhere(provider.serviceId)) OfficialOnlyNotice(stringResource(R.string.official_only_key, provider.displayName))
+    if (route == null && OfficialOnly.keylessElsewhere(provider.serviceId)) OfficialOnlyNotice(stringResource(R.string.official_only_key, provider.familyName))
 }
 
 /** "Step 2 of 5" and five marks, the ones reached filled: a picture of the words over them. */
