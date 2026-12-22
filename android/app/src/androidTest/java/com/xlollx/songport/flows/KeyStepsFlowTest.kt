@@ -17,6 +17,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.BuildConfig
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
+import com.xlollx.songport.auth.WebAuthActivity
 import com.xlollx.songport.providers.SpotifyProvider
 import com.xlollx.songport.providers.TidalProvider
 import com.xlollx.songport.providers.YouTubeProvider
@@ -126,10 +127,14 @@ class KeyStepsFlowTest : FlowTest() {
             }
             if (n < KeySteps.COUNT) click(s(R.string.key_next))
         }
-        val opened = browser.hits
         click(s(R.string.setup_save_connect))
         waitFor("the key saved") { store.data.settings.clientIds[spotify] == "abc123" }
-        waitFor("Spotify's sign-in asked for") { browser.hits > opened }
+        // Spotify's sign-in is a page of the app: opened with the key just typed, then closed.
+        waitFor("Spotify's sign-in open") { resumed() is WebAuthActivity }
+        val signIn = resumed() as WebAuthActivity
+        assertTrue("with the key typed", "client_id=abc123" in signIn.intent.getStringExtra(WebAuthActivity.EXTRA_URL).orEmpty())
+        instr.runOnMainSync { signIn.finish() }
+        waitFor("back in the app") { resumed() is MainActivity }
         assertNull("nothing left to continue", KeyProgressStore.of(app)[spotify])
         waitText(s(R.string.empty_syncs_cta_accounts))
         assertFalse(exists(s(R.string.connect_continue)))
@@ -194,7 +199,7 @@ class KeyStepsFlowTest : FlowTest() {
         openKeyPage(youtube)
         waitStep(1, R.array.key_titles_youtube)
         assertFalse(exists(s(R.string.key_premium_title)))
-        assertEquals(BuildConfig.STORE_BUILD, exists(s(R.string.official_only_key, "YouTube Music (Google API)")))
+        assertEquals(BuildConfig.STORE_BUILD, exists(s(R.string.official_only_key, "YouTube Music")))
         // The way that worked before is still there, closed.
         click(s(R.string.setup_long_way_show))
         waitText(array(R.array.setup_steps_youtube_long)[0])
@@ -209,7 +214,7 @@ class KeyStepsFlowTest : FlowTest() {
         for (n in 1 until KeySteps.COUNT) {
             click(s(R.string.key_next))
             waitStep(n + 1, R.array.key_titles_youtube)
-            assertFalse(exists(s(R.string.official_only_key, "YouTube Music (Google API)")))
+            assertFalse(exists(s(R.string.official_only_key, "YouTube Music")))
         }
         type(R.string.setup_field_client_id, "123-abc.apps.example")
         click(s(R.string.setup_save_connect))
@@ -247,7 +252,7 @@ class KeyStepsFlowTest : FlowTest() {
         instr.runOnMainSync { store.updateSettings { it.copy(clientIds = mapOf(spotify to "saved-before")) } }
         instr.runOnMainSync { store.updateSettings { it.copy(connectors = listOf(spotify)) } }
         launch(tabIntent(MainActivity.TAB_ACCOUNTS))
-        waitNode("Spotify's menu", hasClickAction() and hasContentDescription(s(R.string.more_actions)))
+        waitText("Spotify")
         clickDesc(s(R.string.more_actions))
         waitText(s(R.string.setup_cta))
         click(s(R.string.setup_cta))
@@ -277,7 +282,11 @@ class KeyStepsFlowTest : FlowTest() {
         shell("settings put system font_scale 2.0")
         try {
             Thread.sleep(1_500)
-            openKeyPage(spotify)
+            launch(tabIntent(MainActivity.TAB_SYNCS))
+            click(s(R.string.empty_syncs_cta_accounts))
+            waitText(s(R.string.first_group_ready))
+            snapshot("key-large-sheet")
+            click("Spotify", substring = true)
             waitText(s(R.string.key_premium_title))
             for (b in listOf(R.string.key_premium_yes, R.string.no)) compose.onAllNodes(hasClickAction() and hasText(s(b))).onFirst().performScrollTo().assertIsDisplayed()
             snapshot("key-large-question")

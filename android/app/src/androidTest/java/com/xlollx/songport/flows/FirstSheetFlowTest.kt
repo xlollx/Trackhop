@@ -77,6 +77,45 @@ class FirstSheetFlowTest : FlowTest() {
         }
     }
 
+    /** Back goes one screen at a time, then to the sheet the service was picked on; the page closed midway leaves the Syncs tab with "Continue". */
+    @Test
+    fun backFromTheKeyPageIsTheSheetAgain() {
+        openSheet()
+        click("TIDAL")
+        waitText(s(R.string.key_step_of, 1, 5))
+        click(s(R.string.key_next))
+        waitText(s(R.string.key_step_of, 2, 5))
+        remade()
+        waitText(s(R.string.key_step_of, 2, 5))
+        androidx.test.espresso.Espresso.pressBack()
+        waitText(s(R.string.key_step_of, 1, 5))
+        back()
+        waitText(s(R.string.first_group_ready))
+        assertFalse(exists(s(R.string.key_step_of, 1, 5)))
+        click("TIDAL")
+        waitText(s(R.string.key_step_of, 1, 5))
+        click(s(R.string.key_next))
+        waitText(s(R.string.key_step_of, 2, 5))
+        clickDesc(s(R.string.ai_done_close))
+        waitText(s(R.string.key_left_at, "TIDAL", 2, 5))
+        waitText(s(R.string.connect_continue))
+        assertFalse("closed, not sent back to choose", exists(s(R.string.first_sync_title)))
+    }
+
+    @Test
+    fun aServerFromTheSheetIsOfferedItsFirstSync() {
+        FakeWorld.install()
+        openSheet()
+        click(s(R.string.services_group_servers))
+        openServiceRow("Jellyfin")
+        waitText(s(R.string.connect_title, "Jellyfin"))
+        click(s(R.string.connect_continue_browser))
+        waitText(s(R.string.first_sync_ready_title))
+        click(s(R.string.first_sync_create))
+        waitText(s(R.string.editor_title_new))
+        waitText("Jellyfin", substring = true)
+    }
+
     @Test
     fun theServerOpensTheChooserOnTheServers() {
         openSheet()
@@ -95,13 +134,20 @@ class FirstSheetFlowTest : FlowTest() {
     }
 
     @Test
-    fun aFileOpensItsPageAndNewSyncIsTheEditorFromThenOn() {
+    fun aFileOpensItsPageAndWithAPlaylistNewSyncIsTheEditor() {
         openSheet()
         click(s(R.string.first_file))
         waitText(s(R.string.paste_list))
         assertTrue("importing a file is there too", exists(s(R.string.csv_import)))
         assertFalse("neither is begun by itself", exists(s(R.string.paste_list_name)))
         assertEquals(listOf(LocalFilesProvider.serviceId), store.data.settings.connectors)
+        // Nothing imported yet: still nothing to make a sync from.
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        newSync()
+        waitText(s(R.string.first_sync_title))
+        androidx.test.espresso.Espresso.pressBack()
+        waitGone(s(R.string.first_sync_title))
+        instr.runOnMainSync { LocalFilesProvider.importFile(com.xlollx.songport.platform.AndroidEnv.of(app), "Road trip.csv", "title,artist\nEnter Sandman,Metallica\n") }
         launch(tabIntent(MainActivity.TAB_SYNCS))
         newSync()
         waitText(s(R.string.editor_title_new))
