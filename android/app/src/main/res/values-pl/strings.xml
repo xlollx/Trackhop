@@ -1064,11 +1064,15 @@
     <string name="notif_signin_again_text">Sesja wygasła. Dotknij, aby otworzyć Konta.</string>
     <plurals name="notif_unplayable_text">
         <item quantity="one">%1$d utwór z twoich playlist nie daje się już odtworzyć. Dotknij, aby go zastąpić.</item>
+        <item quantity="few">%1$d utwory z twoich playlist nie dają się już odtworzyć. Dotknij, aby je zastąpić.</item>
+        <item quantity="many">%1$d utworów z twoich playlist nie daje się już odtworzyć. Dotknij, aby je zastąpić.</item>
         <item quantity="other">%1$d utworów z twoich playlist nie daje się już odtworzyć. Dotknij, aby je zastąpić.</item>
     </plurals>
     <string name="notif_wanted_title">Nowych utworów brakuje na twoim serwerze</string>
     <plurals name="notif_wanted_text">
         <item quantity="one">Brakuje %1$d nowego utworu na %2$s. Dotknij, aby go zobaczyć.</item>
+        <item quantity="few">Brakuje %1$d nowych utworów na %2$s. Dotknij, aby je zobaczyć.</item>
+        <item quantity="many">Brakuje %1$d nowych utworów na %2$s. Dotknij, aby je zobaczyć.</item>
         <item quantity="other">Brakuje %1$d nowych utworów na %2$s. Dotknij, aby je zobaczyć.</item>
     </plurals>
     <string name="tools_wanted_only_sync">Tylko: %1$s</string>
@@ -4739,15 +4743,21 @@
     <string name="web_lidarr_url_host">Adres musi zawierać nazwę hosta, na przykład http://lidarr:8686.</string>
     <string name="web_lidarr_url_query">Adres to adres samego Lidarr, bez części ? ani # (podstawa URL, np. /lidarr, jest w porządku).</string>
     <plurals name="web_lidarr_would_send">
-        <item quantity="one">Do wysłania: %1$d utworów</item>
+        <item quantity="one">Do wysłania: %1$d utwór</item>
+        <item quantity="few">Do wysłania: %1$d utwory</item>
+        <item quantity="many">Do wysłania: %1$d utworów</item>
         <item quantity="other">Do wysłania: %1$d utworów</item>
     </plurals>
     <plurals name="web_lidarr_artists_added">
         <item quantity="one">Dodani artyści: %1$d</item>
+        <item quantity="few">Dodani artyści: %1$d</item>
+        <item quantity="many">Dodani artyści: %1$d</item>
         <item quantity="other">Dodani artyści: %1$d</item>
     </plurals>
     <plurals name="web_lidarr_monitored_searched">
         <item quantity="one">Monitorowane i wyszukane utwory: %1$d</item>
+        <item quantity="few">Monitorowane i wyszukane utwory: %1$d</item>
+        <item quantity="many">Monitorowane i wyszukane utwory: %1$d</item>
         <item quantity="other">Monitorowane i wyszukane utwory: %1$d</item>
     </plurals>
     <string name="web_lidarr_n_already">Już monitorowane: %1$d</string>
@@ -4813,6 +4823,8 @@
     <string name="web_lidarr_running">To już trwa: jego strona jest w Narzędziach, zadania w tle.</string>
     <plurals name="web_lidarr_left_out">
         <item quantity="one">Pominięte utwory znalezione tylko w playlistach Spotify: %1$d.</item>
+        <item quantity="few">Pominięte utwory znalezione tylko w playlistach Spotify: %1$d.</item>
+        <item quantity="many">Pominięte utwory znalezione tylko w playlistach Spotify: %1$d.</item>
         <item quantity="other">Pominięte utwory znalezione tylko w playlistach Spotify: %1$d.</item>
     </plurals>
     <string name="web_lidarr_mb_failed">Wyszukiwanie w MusicBrainz nie powiodło się.</string>

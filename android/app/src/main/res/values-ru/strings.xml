@@ -1062,11 +1062,15 @@
     <string name="notif_signin_again_text">Сеанс истёк. Нажмите, чтобы открыть «Аккаунты».</string>
     <plurals name="notif_unplayable_text">
         <item quantity="one">%1$d трек в ваших плейлистах больше не воспроизводится. Нажмите, чтобы заменить.</item>
+        <item quantity="few">%1$d трека в ваших плейлистах больше не воспроизводятся. Нажмите, чтобы заменить.</item>
+        <item quantity="many">%1$d треков в ваших плейлистах больше не воспроизводятся. Нажмите, чтобы заменить.</item>
         <item quantity="other">%1$d треков в ваших плейлистах больше не воспроизводятся. Нажмите, чтобы заменить.</item>
     </plurals>
     <string name="notif_wanted_title">На вашем сервере появились недостающие треки</string>
     <plurals name="notif_wanted_text">
         <item quantity="one">На %2$s не хватает %1$d нового трека. Нажмите, чтобы посмотреть.</item>
+        <item quantity="few">На %2$s не хватает %1$d новых треков. Нажмите, чтобы посмотреть.</item>
+        <item quantity="many">На %2$s не хватает %1$d новых треков. Нажмите, чтобы посмотреть.</item>
         <item quantity="other">На %2$s не хватает новых треков: %1$d. Нажмите, чтобы посмотреть.</item>
     </plurals>
     <string name="tools_wanted_only_sync">Только: %1$s</string>
@@ -4738,14 +4742,20 @@
     <string name="web_lidarr_url_query">Нужен адрес самого Lidarr, без части с ? или # (базовый URL вроде /lidarr допустим).</string>
     <plurals name="web_lidarr_would_send">
         <item quantity="one">К отправке песен: %1$d</item>
+        <item quantity="few">К отправке песен: %1$d</item>
+        <item quantity="many">К отправке песен: %1$d</item>
         <item quantity="other">К отправке песен: %1$d</item>
     </plurals>
     <plurals name="web_lidarr_artists_added">
         <item quantity="one">Добавлено исполнителей: %1$d</item>
+        <item quantity="few">Добавлено исполнителей: %1$d</item>
+        <item quantity="many">Добавлено исполнителей: %1$d</item>
         <item quantity="other">Добавлено исполнителей: %1$d</item>
     </plurals>
     <plurals name="web_lidarr_monitored_searched">
         <item quantity="one">Отслеживается и ищется песен: %1$d</item>
+        <item quantity="few">Отслеживается и ищется песен: %1$d</item>
+        <item quantity="many">Отслеживается и ищется песен: %1$d</item>
         <item quantity="other">Отслеживается и ищется песен: %1$d</item>
     </plurals>
     <string name="web_lidarr_n_already">Уже отслеживается: %1$d</string>
@@ -4811,6 +4821,8 @@
     <string name="web_lidarr_running">Это уже выполняется: его страница находится в разделе «Инструменты», фоновые задачи.</string>
     <plurals name="web_lidarr_left_out">
         <item quantity="one">Пропущено песен, найденных только в плейлистах Spotify: %1$d.</item>
+        <item quantity="few">Пропущено песен, найденных только в плейлистах Spotify: %1$d.</item>
+        <item quantity="many">Пропущено песен, найденных только в плейлистах Spotify: %1$d.</item>
         <item quantity="other">Пропущено песен, найденных только в плейлистах Spotify: %1$d.</item>
     </plurals>
     <string name="web_lidarr_mb_failed">Не удалось выполнить поиск в MusicBrainz.</string>

@@ -1,5 +1,6 @@
 package com.xlollx.songport.update
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -76,6 +77,8 @@ import com.xlollx.songport.ui.themedButtonColors
  * it allowed. On mobile data the size is said first, and Update on this screen is the one tap.
  */
 class SelfUpdateActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) { super.attachBaseContext(com.xlollx.songport.ui.AppLocale.wrap(newBase)) }
+
     /** Bumped on every return to the screen: the "Install unknown apps" switch may have changed meanwhile. */
     private val resumed = mutableIntStateOf(0)
     /** The person asked for the update and it has not started yet: it starts as soon as it may. */
