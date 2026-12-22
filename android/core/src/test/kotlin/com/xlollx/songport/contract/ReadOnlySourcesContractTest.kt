@@ -405,6 +405,14 @@ class ListenBrainzContractTest : ContractTest() {
         assertEquals(5000, lb.tracks(env, MusicProvider.LIKED_ID).size)
     }
 
+    /** An empty answer in the middle of the loved tracks is not their end. */
+    @Test fun anEmptyAnswerAmongTheLovedTracksIsAnError() = runBlocking {
+        signIn()
+        json(lovedPage(0, 150))
+        text("", 200, "application/json")
+        try { lb.tracks(env, MusicProvider.LIKED_ID); fail() } catch (e: ProviderException) { assertTrue(e.message, e.message!!.contains("came back empty at 100")) }
+    }
+
     @Test fun lovedFeedbackPagesByHundred() = runBlocking {
         signIn()
         fun fb(i: Int) = """{"created":1700000000,"recording_mbid":"${mbid(i)}","recording_msid":null,"score":1,"user_id":"rj",
@@ -421,7 +429,9 @@ class ListenBrainzContractTest : ContractTest() {
     @Test fun loveAndUnloveWithTheUserToken() = runBlocking {
         signIn()
         repeat(2) { json("""{"status":"ok"}""") }
-        lb.addTracks(env, MusicProvider.LIKED_ID, listOf(Track(mbid(1), "a"), Track("not-an-mbid", "b")))
+        // The one without a recording id cannot be loved: said as refused once the other is, not counted as loved.
+        val refused = runCatching { lb.addTracks(env, MusicProvider.LIKED_ID, listOf(Track(mbid(1), "a"), Track("not-an-mbid", "b"))) }.exceptionOrNull()
+        assertEquals(setOf("not-an-mbid"), (refused as com.xlollx.songport.model.TracksRefused).refused.keys)
         lb.removeTracks(env, MusicProvider.LIKED_ID, listOf(Track(mbid(1), "a")))
         val a = next()
         assertCall(a, "POST", host, "/1/feedback/recording-feedback")
@@ -528,11 +538,15 @@ class ListenBrainzContractTest : ContractTest() {
         noMoreRequests()
     }
 
-    /** Recordings go in by MBID, a hundred a request; a track without one cannot go in. */
+    /**
+     * Recordings go in by MBID, a hundred a request; a track without one cannot go in, and is refused
+     * by its id once the others are in (it used to be left out and counted as added, at every run).
+     */
     @Test fun tracksAreAddedByRecordingAHundredAtATime() = runBlocking {
         signIn()
         repeat(2) { json("""{"status":"ok"}""") }
-        lb.addTracks(env, mbid(5), (0 until 101).map { Track(mbid(100 + it), "t$it") } + Track("Title|Artist", "x"))
+        val refused = runCatching { lb.addTracks(env, mbid(5), (0 until 101).map { Track(mbid(100 + it), "t$it") } + Track("Title|Artist", "x")) }.exceptionOrNull()
+        assertEquals(setOf("Title|Artist"), (refused as com.xlollx.songport.model.TracksRefused).refused.keys)
         val a = next()
         assertCall(a, "POST", host, "/1/playlist/${mbid(5)}/item/add")
         assertEquals("Token LBTOKEN", a.getHeader("Authorization"))

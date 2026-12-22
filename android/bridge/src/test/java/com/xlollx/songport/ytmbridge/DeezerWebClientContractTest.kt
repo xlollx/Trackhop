@@ -308,6 +308,27 @@ class DeezerWebClientContractTest {
 
     // ------------------------------------------------------------------ writes
 
+    /**
+     * The answer to a write lost on the way back: Deezer may have made the playlist, so the call is
+     * not sent a second time (it used to be, and a second playlist of the same name was left empty).
+     */
+    @Test fun aWriteWhoseAnswerIsLostIsNotSentAgain() {
+        var cut = true
+        BridgeMock.lost = { r -> (r.url.queryParameter("method") == "playlist.create" && cut).also { if (it) cut = false } }
+        ok("987654"); ok("987655")
+        try { dz.createPlaylist("Synced", ""); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.startsWith("Deezer unreachable")) }
+        assertEquals(listOf("playlist.create"), BridgeMock.calls.map { it.method() })
+    }
+
+    /** A read whose answer is lost is asked again, as before. */
+    @Test fun aReadWhoseAnswerIsLostIsAskedAgain() {
+        var cut = true
+        BridgeMock.lost = { r -> (r.url.queryParameter("method") == "playlist.getSongs" && cut).also { if (it) cut = false } }
+        repeat(2) { ok("""{"data":[${song("1", "One")}],"count":1,"total":1}""") }
+        assertEquals(1, dz.playlistTracks("111").size)
+        assertEquals(listOf("playlist.getSongs", "playlist.getSongs"), BridgeMock.calls.map { it.method() })
+    }
+
     @Test fun createIsPrivateAndEmpty() {
         ok("987654")
         val p = dz.createPlaylist("Synced – ✓", "Synced with Trackhop")

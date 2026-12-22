@@ -132,16 +132,30 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
     private suspend fun musicSections(ctx: Env, t: Tokens = creds(ctx)): List<String> =
         api(ctx, "GET", "/library/sections", t)["MediaContainer"]["Directory"].arr.filter { it["type"].str == "artist" }.mapNotNull { it["key"].str }
 
-    /** Every song rated five stars (userRating 10) in the music libraries, a page at a time. */
+    /**
+     * Every song rated five stars (userRating 10) in the music libraries, a page at a time. Where the
+     * server says how many there are (`totalSize`), a page shorter than asked is not the last while
+     * it counts more, and a listing that ends before them is an error, not a list with the rest
+     * unrated.
+     */
     private suspend fun fiveStars(ctx: Env): List<Track> {
         val out = ArrayList<Track>()
         for (section in musicSections(ctx)) {
             var offset = 0
+            val seen = HashSet<String>()
             while (true) {
-                val page = api(ctx, "GET", "/library/sections/$section/all?type=10&userRating=$FIVE_STARS&includeGuids=1&X-Plex-Container-Start=$offset&X-Plex-Container-Size=$LIBRARY_PAGE")["MediaContainer"]["Metadata"].arr
-                out += page.mapNotNull { m -> toTrack(m)?.takeIf { (m["userRating"].str?.toDoubleOrNull() ?: FIVE_STARS.toDouble()) >= FIVE_STARS } }
-                offset += page.size
-                if (page.size < LIBRARY_PAGE) break
+                val c = api(ctx, "GET", "/library/sections/$section/all?type=10&userRating=$FIVE_STARS&includeGuids=1&X-Plex-Container-Start=$offset&X-Plex-Container-Size=$LIBRARY_PAGE")["MediaContainer"]
+                val page = c["Metadata"].arr
+                val total = c["totalSize"].int
+                // A server that ignored the start sends the first page again: stop there.
+                val again = page.isNotEmpty() && !seen.add(page.first()["ratingKey"].str ?: "")
+                if (!again) {
+                    out += page.mapNotNull { m -> toTrack(m)?.takeIf { (m["userRating"].str?.toDoubleOrNull() ?: FIVE_STARS.toDouble()) >= FIVE_STARS } }
+                    offset += page.size
+                    if (page.isNotEmpty() && (page.size >= LIBRARY_PAGE || (total != null && offset < total))) continue
+                }
+                if (total != null && offset < total) throw ProviderException("$displayName listed $offset of the $total five-star songs it counts: try again in a while")
+                break
             }
         }
         return out

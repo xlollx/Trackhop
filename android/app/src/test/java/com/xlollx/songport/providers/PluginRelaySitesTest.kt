@@ -23,6 +23,22 @@ class PluginRelaySitesTest {
         assertFalse(PluginRelay.sitesGate(capable = false, version = BridgePlugin.SITES_VERSION))
     }
 
+    /** A long answer comes in pieces: all of them make the body. */
+    @Test fun anAnswerInPiecesIsPutTogether() {
+        val asked = ArrayList<Pair<String, Int>>()
+        val body = PluginRelay.whole("abc", 8, "answer-1") { id, offset -> asked += id to offset; if (offset == 3) "def" else "gh" }
+        assertEquals("abcdefgh", body)
+        assertEquals(listOf("answer-1" to 3, "answer-1" to 6), asked)
+        // One piece, or a plugin from before the pieces (no length said: the piece's own).
+        assertEquals("abc", PluginRelay.whole("abc", 3, null) { _, _ -> error("not asked") })
+    }
+
+    /** The plugin no longer has the answer at its second piece (kept two minutes, a few at a time): an error, never the body cut there with its 200. */
+    @Test fun aPieceThatDoesNotComeIsAnErrorNotACutBody() {
+        val e = runCatching { PluginRelay.whole("abc", 8, "answer-1") { _, offset -> if (offset == 3) "def" else null } }.exceptionOrNull()
+        assertTrue(e.toString(), e is java.io.IOException && e.message == "the connector plugin lost the answer")
+    }
+
     @Test fun thePluginsGatewayAnswerIsReadAsTheAppsOwn() {
         val a = PluginRelay.vivaticketAnswer(null, 200, """{"artists":{"items":[]}}""")!!
         assertEquals(200, a.code); assertEquals("""{"artists":{"items":[]}}""", a.body)

@@ -356,19 +356,28 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
 
     /**
      * The favourites of [query], page after page as [librarySongs] reads the library: a single page of
-     * [favouritesPage] left the rest out, and a sync with removals took them for removed.
+     * [favouritesPage] left the rest out, and a sync with removals took them for removed. Where the
+     * server says how many there are (`TotalRecordCount`), a page shorter than asked is not the last
+     * while it counts more (a server or a proxy that gives fewer a page than asked), and a listing
+     * that ends before them is an error, not a list with the rest removed.
      */
     private suspend fun favourites(ctx: Env, query: String): List<JsonElement> {
         val out = ArrayList<JsonElement>()
         val seen = HashSet<String>()
         var offset = 0
         while (true) {
-            val page = userItems(ctx, "$query&StartIndex=$offset&Limit=$favouritesPage")["Items"].arr
+            val j = userItems(ctx, "$query&StartIndex=$offset&Limit=$favouritesPage")
+            val page = j["Items"].arr
+            val total = j["TotalRecordCount"].int
             // A server that ignored StartIndex sends the first page again: stop there.
-            if (page.isNotEmpty() && !seen.add(page.first()["Id"].str ?: "")) return out
-            out += page
-            offset += page.size
-            if (page.size < favouritesPage) return out
+            val again = page.isNotEmpty() && !seen.add(page.first()["Id"].str ?: "")
+            if (!again) {
+                out += page
+                offset += page.size
+                if (page.isNotEmpty() && (page.size >= favouritesPage || (total != null && offset < total))) continue
+            }
+            if (total != null && offset < total) throw ProviderException("$displayName listed $offset of the $total favourites it counts: try again in a while")
+            return out
         }
     }
 

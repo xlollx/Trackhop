@@ -5,6 +5,7 @@ import com.xlollx.songport.data.Tokens
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.model.TracksRefused
 import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.net.Http
 import com.xlollx.songport.net.arr
@@ -195,6 +196,8 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
             var total: Long? = null
             do {
                 val j = api(ctx, "/1/feedback/user/$user/get-feedback?score=1&metadata=true&count=100&offset=$offset")
+                // An empty answer ([api] reads it as nothing) is not the end of the loved tracks.
+                if (j !is kotlinx.serialization.json.JsonObject) throw ProviderException("$displayName: the loved tracks came back empty at $offset: try again in a while")
                 val items = j["feedback"].arr
                 full = items.size == 100
                 total = j["total_count"].long ?: total
@@ -291,7 +294,10 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
         api(ctx, "/1/playlist/$playlistId/delete", "POST", null, needToken(ctx))
     }
 
-    /** Recordings by MBID, [ADD_BATCH] a request (ListenBrainz's most); anything without an MBID cannot go in. */
+    /**
+     * Recordings by MBID, [ADD_BATCH] a request (ListenBrainz's most); anything without an MBID cannot
+     * go in, and is said so ([notRecordings]) once the others are in.
+     */
     private suspend fun addToPlaylist(ctx: Env, playlistId: String, tracks: List<Track>) {
         if (playlistId.startsWith(CREATED_FOR)) unsupported(ctx)
         val token = needToken(ctx)
@@ -299,6 +305,17 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
             val items = chunk.map { mapOf("identifier" to "$RECORDING${it.id}") }
             api(ctx, "/1/playlist/$playlistId/item/add", "POST", jsonObj("playlist" to mapOf("track" to items)), token)
         }
+        notRecordings(tracks)
+    }
+
+    /**
+     * The tracks of an add that have no MusicBrainz recording id (a listen or a loved track
+     * ListenBrainz never matched to one, taken as it is in a sync within the account) were left out:
+     * refused, by id, so the sync lists them as not added instead of counting them in at every run.
+     */
+    private fun notRecordings(tracks: List<Track>) {
+        val left = tracks.filterNot { MBID.matches(it.id) }
+        if (left.isNotEmpty()) throw TracksRefused(left.associate { it.id to "$displayName has no MusicBrainz recording for it" })
     }
 
     /**
@@ -321,6 +338,7 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
             if (!MBID.matches(t.id)) continue
             api(ctx, "/1/feedback/recording-feedback", "POST", jsonObj("recording_mbid" to t.id, "score" to score), token)
         }
+        if (score > 0) notRecordings(tracks)
     }
 
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {

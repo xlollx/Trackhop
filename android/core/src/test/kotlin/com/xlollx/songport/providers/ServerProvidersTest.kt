@@ -811,6 +811,42 @@ class FakeServerProvidersTest {
         }
     }
 
+    /** A server (or a proxy before it) that gives two a page whatever is asked, and says there are five: all five, not the first two. */
+    @Test fun jellyfinReadsOnWhileTheServerCountsMoreFavouritesThanItGave() = runBlocking {
+        val favs = (1..5).map { "f$it" }
+        answer = { r ->
+            when {
+                r.path == "/Items" && r.query["Filters"] == listOf("IsFavorite") -> {
+                    val from = r.query["StartIndex"]?.single()?.toInt() ?: 0
+                    200 to favs.drop(from).take(2).joinToString(",", """{"Items":[""", """],"TotalRecordCount":5,"StartIndex":$from}""") { """{"Id":"$it","Name":"$it"}""" }
+                }
+                else -> jellyfin12(r)
+            }
+        }
+        val p = JellyfinProvider()
+        p.login(ctx, url, "admin", "pw")
+        assertEquals(favs, p.tracks(ctx, MusicProvider.LIKED_ID).map { it.id })
+        assertEquals(listOf("0", "2", "4"), requests.filter { it.query["Filters"] == listOf("IsFavorite") }.map { it.query["StartIndex"]?.single() })
+    }
+
+    /** The server counts five favourites and its listing ends at two: an error, never a list with three removed. */
+    @Test fun jellyfinFavouritesThatEndBeforeTheServersCountAreAnError() = runBlocking {
+        val favs = (1..2).map { "f$it" }
+        answer = { r ->
+            when {
+                r.path == "/Items" && r.query["Filters"] == listOf("IsFavorite") -> {
+                    val from = r.query["StartIndex"]?.single()?.toInt() ?: 0
+                    200 to favs.drop(from).joinToString(",", """{"Items":[""", """],"TotalRecordCount":5}""") { """{"Id":"$it","Name":"$it"}""" }
+                }
+                else -> jellyfin12(r)
+            }
+        }
+        val p = JellyfinProvider()
+        p.login(ctx, url, "admin", "pw")
+        val e = runCatching { p.tracks(ctx, MusicProvider.LIKED_ID) }.exceptionOrNull()
+        assertTrue(e.toString(), e is com.xlollx.songport.model.ProviderException && e.message!!.contains("listed 2 of the 5"))
+    }
+
     @Test fun jellyfinBeforeTheNewRoutesFallsBackToThePerUserOnesAndRemembers() = runBlocking {
         answer = { r ->
             when {

@@ -24,6 +24,8 @@ object BridgeMock {
     val calls: MutableList<RecordedRequest> = Collections.synchronizedList(ArrayList())
     val all: MutableList<RecordedRequest> = Collections.synchronizedList(ArrayList())
     @Volatile var fixed: (RecordedRequest) -> MockResponse? = { null }
+    /** A request this says yes to reaches the server, and its answer is lost on the way back (an IOException): a connection that dropped. */
+    @Volatile var lost: (okhttp3.Request) -> Boolean = { false }
 
     fun install() {
         // No browser engine in a JVM test: the web clients' calls go by plain HTTP, to the mock server.
@@ -33,9 +35,11 @@ object BridgeMock {
             val s = server ?: throw java.io.IOException("no mock server: requests never leave the test")
             val base = s.url("/")
             val u = chain.request().url
-            chain.proceed(chain.request().newBuilder()
+            val answer = chain.proceed(chain.request().newBuilder()
                 .url(u.newBuilder().scheme("http").host(base.host).port(base.port).build())
                 .header(ORIGINAL_HOST, u.host).build())
+            if (lost(chain.request())) { answer.close(); throw java.io.IOException("unexpected end of stream") }
+            answer
         }
     }
 
@@ -43,6 +47,7 @@ object BridgeMock {
         install()
         synchronized(queue) { queue.clear() }
         calls.clear(); all.clear()
+        lost = { false }
         val s = MockWebServer()
         s.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {

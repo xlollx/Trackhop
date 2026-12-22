@@ -671,6 +671,15 @@ class SoundCloudWebClientContractTest {
 
     // ------------------------------------------------------------------ writes
 
+    /** The answer to a new set lost on the way back: SoundCloud may have made it, so the call is not sent a second time. */
+    @Test fun aNewSetWhoseAnswerIsLostIsNotSentAgain() {
+        var cut = true
+        BridgeMock.lost = { r -> (r.method == "POST" && cut).also { if (it) cut = false } }
+        answer("""{"id":1001,"title":"New"}"""); answer("""{"id":1002,"title":"New"}""")
+        try { sc.createPlaylist("New", ""); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.startsWith("SoundCloud unreachable")) }
+        assertEquals(listOf("POST"), BridgeMock.calls.map { it.method })
+    }
+
     @Test fun createIsAPrivateEmptySet() {
         answer("""{"id":5005,"kind":"playlist","title":"Synced – ✓","track_count":0,"tracks":[]}""")
         val p = sc.createPlaylist("Synced – ✓", "Synced with Trackhop")

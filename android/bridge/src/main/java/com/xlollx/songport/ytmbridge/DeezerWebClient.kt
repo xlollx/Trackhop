@@ -194,7 +194,7 @@ class DeezerWebClient(private val host: WebHost) {
             .header("Content-Type", "application/json")
             .header("Origin", ORIGIN).header("Referer", "$ORIGIN/")
             .build()
-        val resp = send(req)
+        val resp = send(req, again = method !in WRITES)
         resp.setCookies.forEach { c ->
             val pair = c.substringBefore(';')
             val name = pair.substringBefore('=').trim()
@@ -235,8 +235,12 @@ class DeezerWebClient(private val host: WebHost) {
 
     private class Resp(val code: Int, val text: String, val setCookies: List<String>, val retryAfterMs: Long? = null)
 
-    /** One exchange, retried once on a transport error (a network switching between Wi-Fi and mobile data). */
-    private fun send(req: Request): Resp {
+    /**
+     * One exchange, made [again] once on a transport error (a network switching between Wi-Fi and
+     * mobile data). Not a write: its answer may be what was lost, and sent twice it would make a
+     * second playlist, or add the songs again.
+     */
+    private fun send(req: Request, again: Boolean = true): Resp {
         var attempt = 0
         while (true) {
             try {
@@ -245,7 +249,7 @@ class DeezerWebClient(private val host: WebHost) {
                     return Resp(r.code, r.body?.string() ?: "", r.headers("Set-Cookie"), after)
                 }
             } catch (e: java.io.IOException) {
-                if (attempt >= 1) throw BridgeException("Deezer unreachable: ${NetWords.of(e)}", e)
+                if (!again || attempt >= 1) throw BridgeException("Deezer unreachable: ${NetWords.of(e)}", e)
                 Thread.sleep(1_500)
                 attempt++
             }
@@ -559,6 +563,8 @@ class DeezerWebClient(private val host: WebHost) {
         const val PROFILES = "familyProfiles"
         const val FAMILY = "family"
         val FAMILY_KEYS = listOf(PROFILE, ARL, HOLDER, HOLDER_NAME, PROFILES, FAMILY)
+        /** The gateway's writes: never sent a second time after a lost answer ([send]). */
+        private val WRITES = setOf("playlist.create", "playlist.addSongs", "playlist.deleteSongs", "playlist.update", "playlist.delete", "favorite_song.add", "favorite_song.remove")
         /** Kept with the session, by playlist id: how many of the account's uploads its last listing left out ([listable]). */
         private const val UPLOADS = "uploads:"
         private const val STATUS_PRIVATE = 1

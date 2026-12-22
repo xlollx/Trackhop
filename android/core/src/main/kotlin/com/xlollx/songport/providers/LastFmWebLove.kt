@@ -95,10 +95,13 @@ object LastFmWebLove {
                     // The site rotated its CSRF cookie: the new secret is the token from now on.
                     if (jar != before) cookie(jar, CSRF_COOKIE)?.takeIf { it != cookie(before, CSRF_COOKIE) }?.let { token = it }
                     when {
-                        r.code == LastFmWeb.BLOCKED -> {
+                        // The site answered with its sign-in form (the write followed there): the session is gone, nothing was written.
+                        LastFmWebSession.landedOnLogin(r.url) -> endSession()
+                        // A 403 that is the site's browser check refuses this client, not the session: as a 406.
+                        r.code == LastFmWeb.BLOCKED || browserCheck(r.code, r.body) -> {
                             LastFmWeb.rateLimitedNow(env)
                             if (writer() == null) limited(i, r.code)
-                            LastFmWeb.slowDown(env, "$what refused (406)")
+                            LastFmWeb.slowDown(env, "$what refused (${r.code})")
                             from = i; break@outer
                         }
                         r.code == 403 && !refreshed -> {
@@ -142,6 +145,12 @@ object LastFmWebLove {
 
     private fun confirmed(body: String): Boolean = runCatching { parseJson(body)["result"].bool }.getOrNull() == true
 
+    /**
+     * A 403 whose page is a browser check (Last.fm's "Client Challenge", Cloudflare's): the site
+     * refusing this client's request, as with a 406. Not the session refused: that one stays.
+     */
+    private fun browserCheck(code: Int, body: String): Boolean = code == 403 && LastFmWeb.challengeMarkers(body).isNotEmpty()
+
     private fun writer(): LastFmWeb.PageWriter? = LastFmWeb.pageWriter?.takeIf { LastFmWeb.enabled }
 
     /**
@@ -175,13 +184,13 @@ object LastFmWebLove {
                             env.log(LastFmProvider.SERVICE, LastFmWeb.failure("$what POST (out of sight)", r.code, r.body, null, mapOf("Cookie" to "yes", "User-Agent" to LastFmWeb.sessionUserAgent(userAgent), "Accept" to "the page's"), user))
                         }
                         when {
-                            r.code == 401 || r.code == 403 -> endSession()
-                            r.code == 429 || r.code == LastFmWeb.BLOCKED -> {
+                            r.code == 429 || r.code == LastFmWeb.BLOCKED || browserCheck(r.code, r.body) -> {
                                 if (retried) limited(at, r.code, refused(r.code))
                                 retried = true
                                 LastFmWeb.slowDown(env, "$what refused out of sight (${r.code})")
                                 continue
                             }
+                            r.code == 401 || r.code == 403 -> endSession()
                             r.code !in 200..299 -> throw ProviderException("Last.fm (web): HTTP ${r.code}", code = r.code)
                         }
                         retried = false
@@ -213,15 +222,17 @@ object LastFmWebLove {
      * The loved page read again with the session [cookies]: the site's renewed cookies and its
      * form's masked token. Null when the site sent the request to the sign-in form (the session is
      * gone) or refused it outright (401, 403); another answer but a 2xx is said in the log and
-     * thrown with its code (a 406 or 429 is the site's limit, not the session's end).
+     * thrown with its code (a 406 or 429 is the site's limit, not the session's end). A 403 that is
+     * a browser check is thrown as a 406: the site refusing this client, with the session as it was.
      */
     suspend fun refresh(env: Env, user: String, cookies: String, userAgent: String? = null): Refreshed? {
         val sent = LastFmWeb.headers(LastFmWeb.Session(cookies, userAgent), referer = lovedPage(user))
         val r = Http.send("GET", lovedPage(user), sent, maxRateLimitRetries = 0)
-        if (LastFmWebSession.landedOnLogin(r.url) || r.code == 401 || r.code == 403) return null
+        val check = browserCheck(r.code, r.body)
+        if (!check && (LastFmWebSession.landedOnLogin(r.url) || r.code == 401 || r.code == 403)) return null
         if (!r.ok) {
             runCatching { env.log(LastFmProvider.SERVICE, LastFmWeb.failure("love page GET", r.code, r.body, r.headers, sent, user)) }
-            throw ProviderException("Last.fm (web): HTTP ${r.code}", code = r.code)
+            throw ProviderException("Last.fm (web): HTTP ${r.code}", code = if (check) LastFmWeb.BLOCKED else r.code)
         }
         val jar = LastFmWebSession.merge(cookies, r.headers.values("Set-Cookie"))
         return Refreshed(jar, FORM_TOKEN.find(r.body)?.groupValues?.get(1))

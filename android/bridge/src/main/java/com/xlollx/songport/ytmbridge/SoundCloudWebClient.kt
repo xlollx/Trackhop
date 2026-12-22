@@ -118,7 +118,7 @@ class SoundCloudWebClient(private val ctx: Context) {
                 "DELETE" -> b.delete()
                 else -> b.method(method, payload)
             }
-            val (code, text) = send(b.build())
+            val (code, text) = send(b.build(), again = method == "GET")
             if (switched && code in 200..299) {
                 session.put(ctx, "apiHost", target)
                 BridgeNet.log("soundcloud", "api-v2 refused the session's token (HTTP 401) and ${SoundCloudBridge.API_MOBI} accepted it: the account's calls go there")
@@ -162,14 +162,14 @@ class SoundCloudWebClient(private val ctx: Context) {
     private fun seenOnMobi(): Boolean =
         SoundCloudBridge.tokenSource(ctx)?.endsWith(SoundCloudBridge.API_MOBI) == true || session.get(ctx, "clientIdMobi") != null
 
-    /** One exchange, retried once on a transport error. */
-    private fun send(req: Request): Pair<Int, String> {
+    /** One exchange, made [again] once on a transport error. Not a write: its answer may be what was lost, and sent twice it would make a second set. */
+    private fun send(req: Request, again: Boolean = true): Pair<Int, String> {
         var attempt = 0
         while (true) {
             try {
                 http.newCall(req).execute().use { r -> return r.code to (r.body?.string() ?: "") }
             } catch (e: java.io.IOException) {
-                if (attempt >= 1) throw BridgeException("SoundCloud unreachable: ${NetWords.of(e)}", e)
+                if (!again || attempt >= 1) throw BridgeException("SoundCloud unreachable: ${NetWords.of(e)}", e)
                 Thread.sleep(1_500)
                 attempt++
             }

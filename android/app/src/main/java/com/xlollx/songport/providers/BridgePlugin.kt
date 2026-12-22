@@ -145,13 +145,42 @@ object BridgePlugin {
     /** One call to the connectors: in-process when built in, otherwise through the plugin's provider. */
     fun call(ctx: Context, method: String, arg: String? = null, extras: Bundle? = null): Bundle? =
         if (builtIn) BuiltIn.call(ctx, method, arg, extras)
-        else ctx.contentResolver.call(authority(ctx), method, arg, extras)?.also {
+        else remote(ctx, method, arg, extras)?.also {
             if (method == "status" || method.endsWith(".status")) {
                 pluginVersion = it.getInt("version", 0)
                 // A plugin that says `slots` (true or false) keys its sessions by slot; an older one says nothing.
                 if (it.containsKey("slots")) pluginSlots = System.currentTimeMillis() to true
             }
+            it.getString("error")?.let { e -> said(e) { ctx.getString(com.xlollx.songport.R.string.sign_in_need_plugin) }.takeIf { s -> s != e }?.let { s -> it.putString("error", s) } }
         }
+
+    /**
+     * The call through the plugin's provider, on a connection Android calls unstable: with the
+     * stable one of `ContentResolver.call`, the system stops this app too when the plugin's process
+     * ends in the middle of a call (the plugin is updated, or stops), with no message and a sync
+     * left half done. Here it is an error like a lost connection ([whileItRuns]).
+     */
+    private fun remote(ctx: Context, method: String, arg: String?, extras: Bundle?): Bundle? {
+        val client = ctx.contentResolver.acquireUnstableContentProviderClient(authority(ctx)) ?: return null
+        return try { whileItRuns { client.call(method, arg, extras) } } finally { client.close() }
+    }
+
+    /** [call]'s answer; the plugin's process ending in the middle of it is an error to try again after, not this app's end. */
+    internal fun <T> whileItRuns(call: () -> T): T = try {
+        call()
+    } catch (e: android.os.RemoteException) {
+        throw java.io.IOException("the connector plugin stopped during the call: try again in a moment", e)
+    }
+
+    /**
+     * A plugin's [error] as the person reads it. A plugin from before this app's signing certificates
+     * answers every call with "caller not allowed": said as what there is to do ([update], the text
+     * that asks to update the plugin), not as it came.
+     */
+    internal fun said(error: String, update: () -> String): String = if (error == CALLER_NOT_ALLOWED) update() else error
+
+    /** What a plugin answers an app whose signature it does not know. */
+    private const val CALLER_NOT_ALLOWED = "caller not allowed"
 
     // Whether the plugin takes a slot, and when that was last learnt; null until a status call answered.
     @Volatile private var pluginSlots: Pair<Long, Boolean>? = null
