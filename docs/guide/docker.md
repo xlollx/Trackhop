@@ -496,7 +496,8 @@ the steps and shows the exact redirect address to paste. The rules each service 
   `https://trackhop.org/oauth-return` as the redirect address. Register that one. It is a static page
   that only hands the sign-in's answer on to the address you opened Trackhop at, inside your own
   browser (the server puts that address in the sign-in's `state`); nothing is stored or sent anywhere
-  else. The address comes from the page you opened, so a wrong `SONGPORT_URL` no longer matters.
+  else. If that address is not on a home network, the page shows it and asks before going on: say yes
+  only if it is your Trackhop and you have just started the sign-in. The address comes from the page you opened, so a wrong `SONGPORT_URL` no longer matters.
   Alternatives: open Trackhop at `http://127.0.0.1:8080` from the server itself (then
   `<SONGPORT_URL>/callback` is accepted as it is), or put Trackhop behind a reverse proxy with https and
   set `SONGPORT_URL` to it.
