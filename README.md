@@ -79,7 +79,7 @@ THE ICON · Michel Henke · Pisqui❤️ · BjörnH. · Bougtib · Anonymous Mix
 <p align="center"><i>Playlists kept identical on every service, in 41 seconds. Full quality: <a href="docs/assets/readme/demo.mp4">demo.mp4</a>.</i></p>
 
 Trackhop keeps playlists identical across Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL,
-Deezer, SoundCloud, LiveOne, Subsonic/Navidrome, Koel, Funkwhale, Jellyfin, Emby, Plex, Lyrion Music Server and Mopidy, with Last.fm, ListenBrainz and public NetEase
+Deezer, Qobuz, SoundCloud, LiveOne, Subsonic/Navidrome, Koel, Funkwhale, Jellyfin, Emby, Plex, Lyrion Music Server and Mopidy, with Last.fm, ListenBrainz and public NetEase
 Cloud Music, QQ Music and JioSaavn links as sources and playlist files (CSV, TSV, M3U, iTunes XML, JSON, pasted text) as a bridge to everything else. New in 2.0:
 playlists shared by a group whose members each use their own service, and Discover pages that follow a playlist's artists: new releases, concerts,
 setlists, records and merch. New in 2.1: several playlists shared behind one invite, one list of songs to fix for every sync,
@@ -132,6 +132,7 @@ More pictures: [Gallery](#gallery).
 "All builds" means the Google Play, GitHub and F-Droid apps, Trackhop Desktop and Docker. The *quick sign-in*
 routes go through the service's own web player: they are not official interfaces and live in the GitHub and
 F-Droid builds, Desktop and Docker (and, for the store apps on Google Play and AppGallery, in the [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) plugin).
+On Desktop and Docker you copy the session from a browser where you are signed in: the page says how.
 The Desktop version from the Microsoft Store has the official connections only.
 
 <!-- services:start -->
@@ -238,7 +239,8 @@ move. Trackhop is for keeping playlists in step over time, without handing your 
   `flatpak install flathub io.github.xlollx.Trackhop` ([packaging/](packaging/README.md)).
 - **Server (Docker)**: the same engine on a home server or a NAS, with a web page and
   scheduled syncs: `docker run -p 8080:8080 -v trackhop-data:/data ghcr.io/xlollx/trackhop`. Official
-  APIs, personal servers and YouTube Music with pasted cookies (unofficial); see the
+  APIs, personal servers and, with a session pasted from your browser (unofficial), YouTube Music, Spotify,
+  Deezer, Qobuz and more; see the
   [Docker guide](https://trackhop.org/guide/docker). To update: `docker pull ghcr.io/xlollx/trackhop`,
   then remove and start the container again (the data stays in its volume). The same image is also on
   [Docker Hub](https://hub.docker.com/r/xlollx/trackhop): `docker pull xlollx/trackhop`. For the whole
@@ -276,7 +278,7 @@ common errors.
   them through it in about two minutes. Trackhop has no Deezer app of its own and Deezer no longer accepts new ones, so
   its official route is offered only to those who already have an app id; the others are told why (*Why is there no Deezer?*). Or use the quick route: sign in on the service's own page.
   Last.fm API keys now work only while the account that made them has Last.fm Pro; the GitHub and F-Droid
-  builds, Desktop and Docker can read a public profile without a key. Personal servers need only their own
+  builds, Desktop and Docker need no key to read a public profile. Personal servers need only their own
   address and login; files need nothing.
 - License: AGPL-3.0-only, see [LICENSE](LICENSE). Security reports: [SECURITY.md](SECURITY.md).
 
@@ -545,15 +547,15 @@ The technical side of each connector (for a quick overview, see [Music services 
 | LiveOne (web) | presets (liked songs): read and add; built into the GitHub/F-Droid build, Docker and Desktop (not the Microsoft Store's), or via the Trackhop Bridge | LiveOne's own page in the app (Docker/Desktop: paste the `slackerUser` entry) | nothing | No public API: the web player's backend, unofficial. Playlists of one's own need LiveOne's paid plan (not handled yet); no removal; stations play only in the US. |
 | Subsonic / Navidrome (Airsonic, Gonic, Ampache, LMS) | complete | server URL, user, password (md5+salt token) | nothing | Starred tracks = likes. Ampache checks the token against the separate *Subsonic password* (or the API key) from *Preferences → Account*, not the account password; the app says so when Ampache refuses the login. |
 | Funkwhale | preview | pod URL, username, Subsonic password (md5+salt token) | nothing | A pod speaks a subset of Subsonic under `/rest` and names itself in every answer (`type: funkwhale`), so it runs on the Subsonic connector (`FunkwhaleProvider.kt`). From the pod's source: the *Subsonic password* of Settings is needed (not the account one); `star` and `updatePlaylist` read one id or one `songIndexToRemove` per call, so they go one by one (highest position first), and a removal by position is refused when the playlist has songs the pod does not list; `createPlaylist` with an id only adds, so no rewrite or reorder; an empty playlist answers 70 and reads as empty; no albums/artists, ratings, play counts or public switch. Not yet tried on a live pod. |
-| Jellyfin | complete | server URL, user, password | nothing | Favourites supported. |
+| Jellyfin | complete | server URL, user, password, or Quick Connect | nothing | Favourites supported. |
 | Koel | preview | server URL, Koel email, Subsonic API key (md5+salt token, the key never travels) | nothing | Koel speaks OpenSubsonic ([docs](https://docs.koel.dev/usage/subsonic)), so it runs on the Subsonic connector: playlists read and written (create, add, remove, rename, delete), favourites as liked songs. The key is the *Subsonic API key* of *Profile › Subsonic*, not the Koel password; the app says so when Koel refuses the sign-in. Koel has no public/private switch for playlists through this API and reports no play counts. Not yet tried on a real Koel server. |
 | Emby | preview | server URL, user, password | nothing | Jellyfin's API (Emby is where Jellyfin forked from) under `/emby`, with `X-Emby-Authorization`/`X-Emby-Token`; favourites supported. Not yet tried on a real Emby server. |
-| Plex | complete | server URL and X-Plex-Token | nothing | Music playlists only. A new playlist is created empty on the server's library, then filled (checked on Plex 1.43). |
+| Plex | complete | Sign in with Plex, or server URL and X-Plex-Token | nothing | Music playlists only. A new playlist is created empty on the server's library, then filled (checked on Plex 1.43). |
 | Lyrion Music Server | preview | server URL; user and password only with password protection (HTTP Basic) | nothing | The documented CLI commands as JSON-RPC on `/jsonrpc.js`: `playlists`, `playlists tracks`, `titles search:`, `playlists new/edit/rename/delete`. Tracks are added by url and removed by position; a playlist keeps a track once and names are unique (a taken name is refused, never overwritten). No favourites, no ISRC. Not yet tried on a real server. |
 | Mopidy | preview | server URL (Mopidy has no sign-in) | nothing | The documented core API as JSON-RPC on `/mopidy/rpc`: `core.playlists.as_list/lookup/create/save/delete`, `core.library.lookup/search`. A playlist is read, changed and saved whole; no rename (the uri would change); a taken name is refused, since the M3U backend would replace the file. No favourites, no ISRC. Not yet tried on a real server. |
 | Kodi | preview | server URL; user and password only if set in Kodi (HTTP Basic) | nothing | The documented JSON-RPC on `/jsonrpc`: `Files.GetDirectory` on `special://musicplaylists/` (saved .m3u/.pls/.xsp playlists, read), `AudioLibrary.GetSongs` (search; liked = `userrating` 8 or more of 10) and `AudioLibrary.SetSongDetails` (`userrating` 10 / 0). Kodi has no call that writes a playlist file: a playlist made here is an .m3u of the songs' paths written to the folder chosen on the account page (Kodi's `userdata/playlists/music`, shared with the device); a playlist Kodi already had is never rewritten. |
 | 1001 Albums Generator | preview, read-only | project name (or its page link) | nothing | The project's public JSON, `GET /api/v1/projects/<name>`: the `history` albums, oldest first, as the one source "Albums so far" (album entries, like saved albums). Nothing is written. |
-| Last.fm | read; loves with a session | username (+ password once, for a session) | `LASTFM_API_KEY` + `LASTFM_SHARED_SECRET`, or a key and secret entered by the user | Loved tracks, recent scrobbles and the month's most played as sources; Loved tracks as a target (track.love / track.unlove) once signed in with the password, which is used once for `auth.getMobileSession` and not kept. |
+| Last.fm | read; loves with a session | username (+ password once, for a session; or a last.fm website sign-in, not in the store builds) | a key and secret made by a Last.fm Pro account (the user's, or the build's `LASTFM_API_KEY` + `LASTFM_SHARED_SECRET`); without one, all but the store builds read the public profile pages (unofficial) | Loved tracks, recent scrobbles and the month's most played as sources; Loved tracks as a target (track.love / track.unlove) once signed in with the password, which is used once for `auth.getMobileSession` and not kept. |
 | ListenBrainz | read; writes with the user token, preview | username (+ user token, optional) | nothing | Playlists and loved tracks as sources; with the user token also as targets: playlists made, filled, emptied, renamed and deleted, loved tracks added and removed. Songs are written by their MusicBrainz recording id: one MusicBrainz does not know stays not found. |
 | Libre.fm | read; loves with a session, preview | username (+ password once, for a session) | nothing: GNU FM takes any 32 character API key, a placeholder is sent | The Audioscrobbler 2.0 API of GNU FM at `libre.fm/2.0/`, through the Last.fm code (`AudioscrobblerProvider`): `user.getlovedtracks`, `user.getrecenttracks`, `track.love/unlove`; the session by `auth.getMobileSession` with the `authToken` (md5 of the user and the md5 of the password), never the password. |
 | Maloja | read-only, preview | server URL (and an away URL), API key optional | nothing | The native API at `/apis/mlj_1`: `test` (checks the key), `scrobbles` (latest 200), `charts/tracks` (all time, `in=thismonth`). Source only. |
