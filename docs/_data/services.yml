@@ -402,6 +402,24 @@ rows:
 - name: Jamendo
   group: streaming
   guide: jamendo-key
+  extra:
+    en: preview
+    it: preview
+    es: vista previa
+    pt: prévia
+    fr: aperçu
+    de: Vorschau
+    pl: podgląd
+    ru: предварительная версия
+    tr: önizleme
+    ja: プレビュー版
+    ko: 미리보기
+    zh: 预览版
+    id: "pratinjau"
+    hi: "प्रीव्यू"
+    vi: "bản xem trước"
+    uk: "попередня версія"
+    th: "ตัวอย่าง"
   read: 'yes'
   write: 'yes'
   remove: 'no'
@@ -450,22 +468,28 @@ rows:
   where: all
 - name: Audius
   group: streaming
+  extra:
+    en: preview
+    it: preview
+    es: vista previa
+    pt: prévia
+    fr: aperçu
+    de: Vorschau
+    pl: podgląd
+    ru: предварительная версия
+    tr: önizleme
+    ja: プレビュー版
+    ko: 미리보기
+    zh: 预览版
+    id: "pratinjau"
+    hi: "प्रीव्यू"
+    vi: "bản xem trước"
+    uk: "попередня версія"
+    th: "ตัวอย่าง"
   read: 'yes'
   write: 'yes'
   remove: 'yes'
   how:
-    en: 'Official (preview): your own free app, made on media.ibroadcast.com'
-    it: 'Ufficiale (preview): la tua app gratuita, creata su media.ibroadcast.com'
-    es: 'Oficial (vista previa): tu propia app gratuita, creada en media.ibroadcast.com'
-    pt: 'Oficial (prévia): seu próprio app gratuito, criado em media.ibroadcast.com'
-    fr: 'Officiel (aperçu) : votre propre application gratuite, créée sur media.ibroadcast.com'
-    de: 'Offiziell (Vorschau): deine eigene kostenlose App, erstellt auf media.ibroadcast.com'
-    pl: 'Oficjalnie (podgląd): własna darmowa aplikacja utworzona na media.ibroadcast.com'
-    ru: 'Официально (предварительная версия): ваше бесплатное приложение, созданное на media.ibroadcast.com'
-    tr: 'Resmi (önizleme): media.ibroadcast.com üzerinde oluşturduğunuz ücretsiz uygulamanız'
-    ja: '公式（プレビュー版）: media.ibroadcast.com で作る自分の無料アプリ'
-    ko: '공식(미리보기): media.ibroadcast.com에서 직접 만든 무료 앱'
-    zh: 官方（预览版）：你在 media.ibroadcast.com 创建的免费应用
     en: 'Official: "Log in with Audius" with your own free API key, no secret'
     it: 'Ufficiale: "Log in with Audius" con la tua chiave API gratuita, senza segreto'
     es: 'Oficial: "Log in with Audius" con tu propia clave de API gratuita, sin secreto'
@@ -1036,9 +1060,27 @@ rows:
   where: all
 - name: ListenBrainz
   group: listening
+  extra:
+    en: preview
+    it: preview
+    es: vista previa
+    pt: prévia
+    fr: aperçu
+    de: Vorschau
+    pl: podgląd
+    ru: предварительная версия
+    tr: önizleme
+    ja: プレビュー版
+    ko: 미리보기
+    zh: 预览版
+    id: "pratinjau"
+    hi: "प्रीव्यू"
+    vi: "bản xem trước"
+    uk: "попередня версія"
+    th: "ตัวอย่าง"
   read: 'yes'
   write: 'yes'
-  remove: 'no'
+  remove: 'yes'
   how:
     en: Your username (playlists, loved tracks); with your user token, it writes them too
     it: Il tuo nome utente (playlist, brani amati); con il tuo token utente li scrive anche
@@ -1130,7 +1172,7 @@ rows:
     vi: "Dán liên kết công khai của set hoặc các bản nhạc đã thích, không cần tài khoản"
     uk: "Вставте посилання на публічний сет або вподобання, обліковий запис не потрібен"
     th: "วางลิงก์สาธารณะของเซตหรือรายการที่ถูกใจ โดยไม่ต้องใช้บัญชี"
-  where: links
+  where: unofficial
 - name:
     en: NetEase Cloud Music, QQ Music
     it: NetEase Cloud Music, QQ Music
@@ -1267,6 +1309,13 @@ rows:
     vi: "Đăng nhập nhanh bằng tài khoản Anghami của bạn: danh sách phát và các lượt thích của bạn (bản xem trước)"
     uk: "Швидкий вхід через ваш обліковий запис Anghami: ваші плейлісти та вподобання (попередня версія)"
     th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชี Anghami ของคุณ: เพลย์ลิสต์และรายการที่ถูกใจของคุณ (ตัวอย่าง)"
+  where: unofficial
+- name: ''
+  group: streaming
+  read: 'yes'
+  write: 'no'
+  remove: 'no'
+  how: *id003
   where: unofficial
 - name: Qobuz
   group: streaming
