@@ -30,7 +30,12 @@ object ServiceHosts {
             "readthedocs.io trackhop.org ko-fi.com simpleicons.org tiktok.com captcha-delivery.com androidplatform.net apache.org w3.org x.org xml.org " +
             // Amazon Music's sites, one per country.
             "amazon.co.uk amazon.de amazon.fr amazon.it amazon.es amazon.ca amazon.com.au amazon.co.jp amazon.com.br amazon.com.mx amazon.in " +
-            "amazon.nl amazon.se amazon.pl"
+            "amazon.nl amazon.se amazon.pl amazon.dev a2z.com " +
+            // Link makers, artists' pages and shops, a video's song.
+            "app.link page.link onelink.me branch.io smarturl.it orcd.co bfan.link bigcartel.com squarespace.com squarespace-cdn.com shopifysvc.com shop.app " +
+            "facebook.com instagram.com twitter.com x.com bsky.app threads.net twitch.tv snapchat.com discord.gg " +
+            "tiktokcdn.com tiktokcdn-eu.com tiktokcdn-us.com tiktokv.com ttwstatic.com muscdn.com byteoversea.com ibytedtos.com ibyteimg.com " +
+            "schema.org claude.ai ghcr.io microsoft.com android.com"
         ).split(' ').toSet()
 
     /** [host] (any case, with or without its final dot) is one of [DOMAINS] or a name under one. */

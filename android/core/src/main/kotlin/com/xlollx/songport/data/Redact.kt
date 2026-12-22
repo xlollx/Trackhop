@@ -227,7 +227,8 @@ object Redact {
         if ("th_" in low || "thg_" in low || "tk_" in low) s = trackhopKey.replace(s, HIDDEN)
         if ("eyj" in low) s = jwt.replace(s, HIDDEN)
         if ("bearer" in low || "basic" in low || "mediabrowser" in low || "token" in low) s = scheme.replace(s) { m ->
-            if (credential(m.groupValues[1], m.groupValues[2], m.groupValues[3])) m.groupValues[1] + " " + HIDDEN else m.value
+            // A quote that closes what came before ("Authorization: \"Bearer x\"") stays.
+            if (credential(m.groupValues[1], m.groupValues[2], m.groupValues[4])) m.groupValues[1] + " " + HIDDEN + (if (m.groupValues[3].isEmpty()) m.groupValues[5] else "") else m.value
         }
         if ("sapisid" in low) s = sapisidHash.replace(s) { m -> m.groupValues[1] + " " + HIDDEN }
         if (colon || equals) s = fields(s)
@@ -259,7 +260,7 @@ object Redact {
     private val headerLine = Regex("""(?im)(?<!\bfrom )\b((?:proxy-)?authorization|set-cookie|cookie)([ \t]*:[ \t]*)[^\r\n]+?(?=[ \t]+->|[ \t]*$)""")
     // SoundCloud's web sign-in sends "Authorization: OAuth <token>" (a token always has digits in it).
     private val oauth = Regex("""\bOAuth\s+(?=[A-Za-z0-9._~+/=-]*\d)[A-Za-z0-9._~+/=-]{12,}""")
-    private val scheme = Regex("""(?i)\b(Bearer|Basic|MediaBrowser[^"\n]{0,300}?Token=|Token)(\s*[:=]?\s*)"?([A-Za-z0-9._~+/=-]{12,})"?""")
+    private val scheme = Regex("""(?i)\b(Bearer|Basic|MediaBrowser[^"\n]{0,300}?Token=|Token)(\s*[:=]?\s*)("?)([A-Za-z0-9._~+/=-]{12,})("?)""")
     private val jwt = Regex("""(?<![A-Za-z0-9])eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}""")
     private val sapisidHash = Regex("""(?i)\b(SAPISID\w*HASH)[ \t]+[\w.]{8,}""")
     // Notification channels: webhook addresses carry their own secret, as do bot tokens; an ntfy.sh topic is its own key.
@@ -393,6 +394,9 @@ object Redact {
         while (end > from + 1 && s[end - 1] in ":.)") end-- // the sentence's, not the value's
         val value = s.substring(from, end)
         if (value.isEmpty() || value.lowercase() in HARMLESS || value.startsWith("[")) return end
+        // "did not hand out an access token: sign in again": a sentence goes on, no value.
+        if (s[from - 1] == ' ' && value.length < 12 && value.all { it in 'a'..'z' } && s.startsWith(" ", end) && end + 1 < s.length && s[end + 1].isLetter() &&
+            !s.regionMatches(from - 6, "word", 0, 4, true)) return end
         e.put(from, end, with)
         return end
     }

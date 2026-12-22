@@ -97,3 +97,5 @@ hide	what kotlinx.serialization says of the answer	Mario||via Roma	2026-12-22 09
 hide	MAC address	3c:84:6a	2026-12-22 09:00:00 [net] neighbour 3c:84:6a:12:9f:01 not answering
 hide	a server reserved by another device	Pixel di Anna	2026-12-22 09:00:00 [server] spotify:x is now reserved by Pixel di Anna
 hide	a secret on the line after its name	hunter22	password:\n  hunter22
+hide	a header in quotes	abcdefghijklmnop	2026-12-22 09:00:00 [x] headers = { Authorization = "Bearer abcdefghijklmnop" }, then the rest
+hide	a token said in words	zq9xk2	2026-12-22 09:00:00 [plex] sign-in token: zq9xk2 was refused
