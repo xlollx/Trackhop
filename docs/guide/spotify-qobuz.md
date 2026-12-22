@@ -20,8 +20,10 @@ service and the other follows. Free and open source, no Trackhop account.
 
 ## Step by step
 
-1. **Connect Qobuz** (*Accounts → Add connector → Qobuz*) and sign in on Qobuz's own page.
-2. **Connect Spotify**.
+1. **Connect Qobuz** (*Accounts → Add connector → Qobuz*). On Android, sign in on Qobuz's own page.
+   On Desktop and Docker, paste the session from a browser signed in to Qobuz: the page says how.
+2. **Connect Spotify**. The GitHub and F-Droid builds, Desktop and Docker have a quick sign-in; the
+   store apps need your own free developer key, which Spotify gives only with Premium.
 3. *Syncs → New sync*: source *Spotify* and a playlist or *Liked songs*, target *Qobuz* and *create
    a new playlist*. Liked songs can go to your Qobuz **favourite tracks** instead.
 4. For your whole library at once: *Tools → Transfer many playlists*.
@@ -35,8 +37,10 @@ they are.
 
 ## Good to know
 
-- Qobuz is searched **by ISRC**, the code of the recording, so a Spotify song is found exactly when
-  Qobuz has it, in the same version; the rest goes to the review with suggestions.
+- Qobuz is searched **by ISRC**, the code of the recording, first: when Spotify gives it (with your
+  own developer key; the quick sign-in gives none), the same recording is found if Qobuz has it.
+  Otherwise songs are matched by title, artists and length, and the doubtful ones go to the review.
+- Desktop from the Microsoft Store has the official connections only, so no Qobuz sign-in there.
 - Qobuz is reached through its web player, not an official interface: it may need an
   update when Qobuz changes its player.
 - No Qobuz account? A **public Qobuz playlist link** can be the source of a sync to Spotify.
