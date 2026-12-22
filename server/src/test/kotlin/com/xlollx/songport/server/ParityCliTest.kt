@@ -100,7 +100,7 @@ class ParityCliTest {
         assertTrue(cli("tofix", "back", "all").out.contains("1 left"))
         // The code of the list before it was set aside is good again: the list is the same.
         assertTrue(cli("tofix", "ignore", "1", "--list", code(shown)).out.contains("0 left"))
-        assertEquals(2, cli("tofix", "use", "7").code)
+        assertEquals(1, cli("tofix", "use", "7").code)
     }
 
     /** The code under a numbered list. */
@@ -120,18 +120,44 @@ class ParityCliTest {
         assertTrue(bySync + byService.out, code(bySync) != code(byService.out))
         val wrong = cli("tofix", "ignore", "2", "--list", code(byService.out))
         assertEquals(wrong.toString(), 2, wrong.code)
-        assertEquals(2, cli("tofix", "ignore", "2").code)
+        assertTrue(wrong.err, wrong.err.contains("Nothing was done"))
         assertEquals(3, com.xlollx.songport.sync.ToFix.count(env.store.data))
         val named = Regex("  2\\. (.+?)  \\[").find(byService.out)!!.groupValues[1]
         val done = cli("tofix", "ignore", "2", "--by", "service", "--list", code(byService.out))
         assertTrue(done.toString(), done.out.contains("2 left to fix.\n  $named"))
-        // An assistant names them by their key, never by a number.
+        assertEquals("", done.err)
+        // By its number alone it is a row of the list as it is now, told once on the error stream and never with --json.
+        val bare = cli("tofix", "later", "1")
+        assertEquals(bare.toString(), 0, bare.code)
+        assertTrue(bare.err, bare.err.contains("--list <code>") && bare.err.trim().lines().size == 1)
+        assertFalse(bare.out, bare.out.contains("--list"))
+        assertEquals("", cli("--json", "tofix", "back", "1").err)
+        assertEquals(2, com.xlollx.songport.sync.ToFix.count(env.store.data))
+        // An assistant names them by their key.
         val api = Cli.Client("http://127.0.0.1:${server.address.port}", LocalKey.read(data)!!.second)
         fun mcp(keys: String) = Mcp.run(api, Mcp.callFor("fix_songs", kotlinx.serialization.json.Json.parseToJsonElement("""{"action":"ignore","keys":["$keys"]}""") as kotlinx.serialization.json.JsonObject))
-        assertFalse(mcp("1").first)
         val key = com.xlollx.songport.sync.ToFix.items(env.store.data).first().key
         assertTrue(mcp(key).first)
         assertEquals(1, com.xlollx.songport.sync.ToFix.count(env.store.data))
+    }
+
+    /** As in 2.4.5, for the scripts and assistants that have it. */
+    @Test fun toFixTakesARowsNumberAlone() {
+        val songs = (1..6).map { com.xlollx.songport.model.Track("x$it", "Song $it", listOf("Nobody")) }
+        env.store.addReport(com.xlollx.songport.model.SyncReport("r1", "j1", "Road trip", 1_780_000_000_000, 10, unmatched = songs.map { it.toString() }, unmatchedTracks = songs))
+        fun left() = com.xlollx.songport.sync.ToFix.items(env.store.data).size
+        assertEquals(0, cli("tofix", "later", "2").code)
+        assertEquals(0, cli("tofix", "back", "1").code)
+        assertEquals(0, cli("tofix", "ignore", "1", "2").code)
+        assertEquals(4, left())
+        assertEquals(1, cli("tofix", "ignore", "5").code)
+        val api = Cli.Client("http://127.0.0.1:${server.address.port}", LocalKey.read(data)!!.second)
+        fun mcp(rows: String) = Mcp.run(api, Mcp.callFor("fix_songs", kotlinx.serialization.json.Json.parseToJsonElement("""{"action":"ignore","rows":$rows}""") as kotlinx.serialization.json.JsonObject))
+        assertTrue(mcp("\"1, 2\"").first)
+        assertTrue(mcp("1").first)
+        assertEquals(1, left())
+        assertTrue(mcp("\"all\"").first)
+        assertEquals(0, left())
     }
 
     @Test fun savedMatchesExportAsCsv() {

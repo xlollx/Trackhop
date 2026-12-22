@@ -417,10 +417,6 @@ class CliCommandsTest {
     @Test fun aRowNumberNeverReachesAnotherSongOnceTheListChanged() {
         env.store.addReport(reviewOf("r4", 1_780_000_000_000, "A", "B", "C", "D"))
         fun left(run: String) = env.store.data.reports.first { it.id == run }.reviewTracks.map { it.source.title }
-        // By its number alone: refused, and it says how.
-        val bare = cli("review", "Road trip", "keep", "2")
-        assertEquals(bare.toString(), 2, bare.code)
-        assertTrue(bare.err, bare.err.contains("--list"))
         val first = code(cli("review", "Road trip").out)
         assertEquals(0, cli("review", "Road trip", "keep", "2", "--list", first).code)
         assertEquals(listOf("A", "C", "D"), left("r4"))
@@ -435,10 +431,41 @@ class CliCommandsTest {
         assertEquals(2, cli("review", "Road trip", "keep", "1", "--list", second).code)
         assertEquals(2, cli("review", "Road trip", "keep", "all", "--list", second).code)
         assertEquals(listOf("X", "Y", "Z"), left("r5"))
-        // An assistant names songs by their ids: a small number is never taken for a row.
-        val ask = Json.parseToJsonElement("""{"sync":"Road trip","action":"keep","tracks":["1"]}""").jsonObject
-        assertFalse(Mcp.run(Cli.Client("http://127.0.0.1:${server.address.port}", LocalKey.read(data)!!.second), Mcp.callFor("review_tracks", ask)).first)
-        assertEquals(listOf("X", "Y", "Z"), left("r5"))
+    }
+
+    /** As in 2.4.5, for the scripts that have it: a row of the list as it is now, for the command line and an assistant. */
+    @Test fun aRowNumberAloneIsARowOfTheListAsItIsNow() {
+        env.store.addReport(reviewOf("r4", 1_780_000_000_000, "A", "B", "C", "D", "E", "F"))
+        fun left() = env.store.data.reports.first { it.id == "r4" }.reviewTracks.map { it.source.title }
+        assertEquals(0, cli("review", "Road trip", "keep", "1").code)
+        assertEquals(0, cli("review", "Road trip", "keep", "1", "3").code)
+        assertEquals(listOf("C", "E", "F"), left())
+        assertEquals(0, cli("--json", "review", "Road trip", "keep", "2").code)
+        assertEquals(listOf("C", "F"), left())
+        val none = cli("review", "Road trip", "keep", "3")
+        assertEquals(none.toString(), 2, none.code)
+        assertTrue(none.err, none.err.contains("no row 3 in that list"))
+        val api = Cli.Client("http://127.0.0.1:${server.address.port}", LocalKey.read(data)!!.second)
+        fun mcp(track: String) = Mcp.run(api, Mcp.callFor("review_tracks", Json.parseToJsonElement("""{"sync":"Road trip","action":"keep","tracks":["$track"]}""").jsonObject))
+        assertTrue(mcp("2").first)
+        assertEquals(listOf("C"), left())
+        assertTrue(mcp("sC").first)
+        assertEquals(emptyList<String>(), left())
+    }
+
+    @Test fun aRowNumberAloneIsToldOfTheListsCodeOnTheErrorStreamOnly() {
+        env.store.addReport(reviewOf("r4", 1_780_000_000_000, "A", "B", "C", "D", "E"))
+        val bare = cli("review", "Road trip", "keep", "1")
+        assertEquals(bare.toString(), 0, bare.code)
+        assertTrue(bare.err, bare.err.contains("--list <code>") && bare.err.trim().lines().size == 1)
+        assertEquals("Kept 1.\n  Band - A\n", bare.out)
+        val json = cli("--json", "review", "Road trip", "keep", "1")
+        assertEquals("", json.err)
+        assertEquals("B", Json.parseToJsonElement(json.out).jsonObject["tracks"]!!.jsonArray.single().jsonObject["title"]!!.jsonPrimitive.content)
+        // With the code, by its id, or all of them: nothing to say.
+        assertEquals("", cli("review", "Road trip", "keep", "1", "--list", code(cli("review", "Road trip").out)).err)
+        assertEquals("", cli("review", "Road trip", "keep", "sD").err)
+        assertEquals("", cli("review", "Road trip", "keep", "all").err)
     }
 
     @Test fun aTrackIdThatIsANumberIsNotTakenForARow() {
@@ -453,6 +480,7 @@ class CliCommandsTest {
         )
         assertTrue(cli("review", "Road trip", "ignore", "2").toString().contains("Ignored 1"))
         assertEquals(setOf("2"), env.store.job("j1")!!.ignoredSourceIds.toSet())
+        assertEquals(2, cli("review", "Road trip", "ignore", "12345").code)
         // With the list's code a number is a row: the first one left.
         assertTrue(cli("review", "Road trip", "ignore", "1", "--list", code(cli("review", "Road trip").out)).toString().contains("Ignored 1"))
         assertEquals(setOf("2", "9"), env.store.job("j1")!!.ignoredSourceIds.toSet())

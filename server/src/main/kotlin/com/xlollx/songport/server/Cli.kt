@@ -96,13 +96,13 @@ object Cli {
             "Without <run>: a GitHub issue made ready, with the diagnostics (as trackhop diagnostics) and a link that opens it\nprefilled. Nothing is sent: you read it and send it yourself. When the same error is already reported, it says\nwhere to comment instead, or that a newer version fixed it."),
         Cmd("review", "Runs and review", listOf(
             "review <sync> [--run ID]",
-            "review <sync> ignore|keep|discard <n>... --list CODE | all",
-            "review <sync> pick <n> <track> --list CODE",
-            "review <sync> replace <n> <track> --list CODE",
+            "review <sync> ignore|keep|discard <n>...|all [--list CODE]",
+            "review <sync> pick <n> <track> [--list CODE]",
+            "review <sync> replace <n> <track> [--list CODE]",
             "review <sync> restore",
         ), "the tracks a run could not find, those to check, those removed; and what to do with them",
-            "Without --run, the newest run with something to review. <n> is a number from the list, given with --list and the code\n" +
-                "printed under it (the numbers change after every action, and an old code is refused), or a track's id, which needs no code.\n" +
+            "Without --run, the newest run with something to review. <n> is a number from the list (or a track's id). The numbers\n" +
+                "change after every action: better with --list and the code printed under the list, which is refused once the list has changed.\n" +
                 "ignore: not found, not searched for again; keep: a match to check is right; discard: it is wrong, removed;\n" +
                 "pick: the track to add for one not found; replace: the right one for a match to check; restore: put back what the run removed.\n" +
                 "A <track> is \"Artist - Title\", a link from any service, or its id on the sync's destination.",
@@ -373,7 +373,7 @@ object Cli {
                 return 0
             }
             val api = connect(url, token, dir)
-            CliCommands(api, out, opts.has("json"), backupPassword(env)).run(command, params, opts)
+            CliCommands(api, out, opts.has("json"), backupPassword(env), err).run(command, params, opts)
         } catch (f: Failure) {
             err.println("trackhop: ${f.message}")
             f.code

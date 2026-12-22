@@ -35,6 +35,8 @@ internal class CliCommands(
     val api: Cli.Client, val out: PrintStream, val asJson: Boolean,
     /** The encrypted backup's password, asked when needed ([Cli.backupPassword]); none for the MCP tools. */
     private val password: (prompt: String, twice: Boolean) -> CharArray? = { _, _ -> null },
+    /** Where a remark about a command goes, never among what it answers; null for the MCP tools. */
+    private val err: PrintStream? = null,
 ) {
     fun run(command: String, p: List<String>, o: Cli.Opts = Cli.Opts()): Int = when (command) {
         "status" -> status()
@@ -748,10 +750,10 @@ internal class CliCommands(
     }
 
     /**
-     * The rows of a numbered list ("trackhop review", "trackhop tofix") a command names. Rows leave the
-     * list after every action, and a new run brings another one: a number means a row only together with
-     * --list and the code printed under the list it was read from ([code]), and is refused once that list
-     * has changed. Anything else is an id as the API gives it.
+     * The rows of a numbered list ("trackhop review", "trackhop tofix"). Rows leave the list after every
+     * action, and a new run brings another one: with --list and the code printed under the list it was
+     * read from ([code]), a number is refused once that list has changed. By itself it is a row of the
+     * list as it is now, and [aboutNumbers] tells of the code.
      */
     internal object Rows {
         fun code(ids: List<String>): String = "%08x".format(java.util.zip.CRC32().apply { update(ids.joinToString("\n").toByteArray(Charsets.UTF_8)) }.value)
@@ -760,18 +762,30 @@ internal class CliCommands(
         fun check(given: String?, now: String, see: String) {
             if (given != null && !given.equals(now, ignoreCase = true)) throw Cli.Failure(2, "the list has changed since: look at it again ($see) and use its new numbers. Nothing was done")
         }
+    }
 
-        /** The ids [refs] name among [ids]; [listed]: --list was given (and checked). */
-        fun ids(ids: List<String>, refs: List<String>, listed: Boolean, see: String): List<String> = refs.map { r ->
-            val n = r.toIntOrNull()
-            when {
-                listed && n != null && n in 1..ids.size -> ids[n - 1]
-                r in ids -> r
-                n == null -> r
-                listed -> throw Cli.Failure(2, "no row $n in that list")
-                else -> throw Cli.Failure(2, "nothing in the list has the id $r. A row's number needs the code printed under its list, --list <code>, since the numbers change after every action: see $see")
-            }
+    /** A number was given without --list, and named a row: see [aboutNumbers]. */
+    private var bareNumber = false
+
+    /**
+     * The ids [refs] name among [ids]: an id of the list, a row's number, or text as it is (an id the list
+     * does not have). [listed]: --list was given and is this list's, so a number is a row before anything
+     * else; without it an id comes first (some services' ids are numbers too, and "12345" is then no row).
+     */
+    internal fun rows(ids: List<String>, refs: List<String>, listed: Boolean, missing: (Int) -> Cli.Failure = { Cli.Failure(2, "no row $it in that list") }): List<String> = refs.map { r ->
+        val n = r.toIntOrNull()
+        val row = n?.let { ids.getOrNull(it - 1) }
+        when {
+            listed && row != null -> row
+            r in ids || n == null -> r
+            row != null -> row.also { bareNumber = true }
+            else -> throw missing(n)
         }
+    }
+
+    /** After an action on rows named by their number alone: one line, apart from the answer. */
+    internal fun aboutNumbers() {
+        if (bareNumber && !asJson) err?.println("trackhop: the numbers change after every action; --list <code>, the code printed under the list, makes sure a number is the row you saw")
     }
 
     /** Under what an action did: the songs it was about. */
@@ -804,15 +818,15 @@ internal class CliCommands(
             toCheck.forEachIndexed { i, m -> out.println("  ${i + 1}. ${ref(m["source"]!!.jsonObject)}  ->  ${ref(m["match"]!!.jsonObject)} (${((m["score"].str()?.toDoubleOrNull() ?: 0.0) * 100).toInt()}%)") }
             if (removed.isNotEmpty()) out.println("Removed (trackhop review ... restore puts them back):")
             removed.forEachIndexed { i, t -> out.println("  ${i + 1}. ${ref(t)}") }
-            if (notFound.isNotEmpty() || toCheck.isNotEmpty()) out.println("To act on rows by their number, add --list $code (good for this list only).")
+            if (notFound.isNotEmpty() || toCheck.isNotEmpty()) out.println("To act on rows by their number, add --list $code: it makes sure they are the rows of this list.")
             return 0
         }
         Rows.check(o.value("list"), code, see)
-        // "all", an id as the API shows it, or with --list a number from the list.
+        // A number from the list, "all", or an id as the API shows it.
         fun ids(rows: List<JsonObject>, refs: List<String>, idOf: (JsonObject) -> String): JsonElement {
-            if (refs.isEmpty()) throw Cli.Failure(2, "say which: numbers from trackhop review with its --list, or all")
+            if (refs.isEmpty()) throw Cli.Failure(2, "say which: numbers from trackhop review, or all")
             if (refs == listOf("all")) return JsonPrimitive("all")
-            return buildJsonArray { Rows.ids(rows.map(idOf), refs, o.value("list") != null, see).forEach { add(it) } }
+            return buildJsonArray { rows(rows.map(idOf), refs, o.value("list") != null).forEach { add(it) } }
         }
         val body = buildJsonObject {
             put("action", action)
@@ -828,6 +842,7 @@ internal class CliCommands(
         }
         val r = api.post("runs/${enc(run)}/review", body).jsonObject
         if (asJson) print(r) else { out.println(r.s("done")); printTracks(r) }
+        aboutNumbers()
         return 0
     }
 

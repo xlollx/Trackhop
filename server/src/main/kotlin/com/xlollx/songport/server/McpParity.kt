@@ -21,10 +21,10 @@ internal object McpParity {
             emptyList(), readOnly = true) { Mcp.Call("tofix") },
         Mcp.Tool("fix_songs", "Fix songs of To fix", "Applies a choice to songs of list_to_fix, for every sync between the same two services and in their playlists at once: use (the suggestion), ignore (not on that service, not searched for again) or later (until its sync runs again).",
             listOf(Mcp.Param("action", "string", "use, ignore or later."), Mcp.Param("keys", "array", "The songs' \"key\" from list_to_fix, as they are there, or [\"all\"].")), readOnly = false) { a ->
-            // "rows" is the name it had: keys and "all" still work there, a number is refused by the command.
+            // "rows", a text, is the name it had, and a row's number is still taken in both; keys are what is recommended.
             val keys = (a["keys"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { k -> k.isNotEmpty() } }
                 ?: (a.opt("keys") ?: a.opt("rows"))?.split(' ', ',')?.filter { it.isNotBlank() }.orEmpty()
-            if (keys.isEmpty()) throw Cli.Failure(2, "missing \"keys\": the songs' \"key\" from list_to_fix (a row's number names another song once the list changes), or [\"all\"]")
+            if (keys.isEmpty()) throw Cli.Failure(2, "missing \"keys\": the songs' \"key\" from list_to_fix, or [\"all\"]")
             Mcp.Call("tofix", listOf(a.need("action")) + keys)
         },
         Mcp.Tool("export_saved_matches", "Export the saved matches as CSV", "Every song Trackhop remembers across the syncs, one row per song and target service, as CSV: kind (chosen, automatic, not_found, ignored), the source and target service, ids, titles and artists, when it was decided. Read only; a very long list is better fetched with the command line (trackhop export-matches FILE) or GET /api/v1/matches/export.",

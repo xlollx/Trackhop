@@ -28,15 +28,15 @@ internal class CliParity(private val c: CliCommands) {
                 listOf("weekly")),
             Cli.Cmd("tofix", "Runs and review", listOf(
                 "tofix [--by sync|service]",
-                "tofix use|ignore|later <n>... --list CODE | all",
-                "tofix pick <n> <track> --list CODE",
-                "tofix back <n>... --list CODE | all",
+                "tofix use|ignore|later <n>...|all [--list CODE]",
+                "tofix pick <n> <track> [--list CODE]",
+                "tofix back <n>...|all [--list CODE]",
             ), "the songs your syncs could not find or matched loosely, all in one list, and what to do with them",
                 "One row per song and pair of services: a choice holds for every sync between them, and goes into their playlists now.\n" +
                     "use: take the suggestion; ignore: not on that service, not searched for again; later: set aside until its sync runs again;\n" +
                     "pick: use <track> instead (a link from any service, \"Artist - Title\", or its id there); back: a song set aside returns.\n" +
-                    "<n> is a row's number from the list (back: from the Later list), given with --list and the code printed under it:\n" +
-                    "the numbers change after every action, and an old code is refused. A row's key (--json) needs no code.",
+                    "<n> is a row's number from the list (back: from the Later list), or its key (--json). The numbers change after\n" +
+                    "every action: better with --list and the code printed under the list, which is refused once the list has changed.",
                 listOf("use", "ignore", "later", "pick", "back")),
             Cli.Cmd("export-matches", "Tools", listOf("export-matches [<file>] [--kind all|chosen|automatic|not_found|ignored] [--to SERVICE] [--search WORDS]"),
                 "the saved matches as a CSV file (or on the screen without a file)",
@@ -230,9 +230,8 @@ internal class CliParity(private val c: CliCommands) {
             CliCommands.Rows.check(o.value("list"), code, see)
             if (ask == listOf("all")) return JsonPrimitive("all")
             val known = list.map { it.s("key") }
-            return JsonArray(CliCommands.Rows.ids(known, ask, o.value("list") != null, see).map { k ->
-                JsonPrimitive(k.takeIf { it in known } ?: throw Cli.Failure(1, "no row $k: see $see"))
-            })
+            fun missing(k: Any) = Cli.Failure(1, "no row $k: see $see")
+            return JsonArray(c.rows(known, ask, o.value("list") != null) { missing(it) }.map { k -> JsonPrimitive(k.takeIf { it in known } ?: throw missing(k)) })
         }
         val action = p.firstOrNull()
         if (action == null) {
@@ -252,7 +251,7 @@ internal class CliParity(private val c: CliCommands) {
                 out.println("Later (back <n> returns them):")
                 later.forEachIndexed { k, i -> val t = i["track"] as JsonObject; out.println("  ${k + 1}. ${t.s("artist")} - ${t.s("title")}") }
             }
-            out.println("To act on rows by their number, add${by?.let { " --by $it" } ?: ""} --list $code (good for this list only).")
+            out.println("To act on rows by their number, add${by?.let { " --by $it" } ?: ""} --list $code: it makes sure they are the rows of this list.")
             return 0
         }
         val body = when (action) {
@@ -265,6 +264,7 @@ internal class CliParity(private val c: CliCommands) {
         if (c.asJson) return print(done).let { 0 }
         out.println("Done: ${done.n("done")}${if (done.n("syncs") > 0) ", ${done.n("syncs")} playlists written" else ""}. ${done.n("left")} left to fix.")
         c.printTracks(done)
+        c.aboutNumbers()
         (done["failed"] as? JsonArray).orEmpty().takeIf { it.isNotEmpty() }?.let { f -> out.println("Not written now (the next run does it): ${f.joinToString(", ") { it.str().orEmpty() }}") }
         return 0
     }
