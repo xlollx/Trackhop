@@ -88,9 +88,9 @@ body{font-family:${fontStack(lang)}}
 .head{position:absolute;left:0;right:0;top:11%;text-align:center;padding:0 calc(var(--u) * 14);z-index:2}
 h1{margin:0;font-size:calc(var(--u) * 21);line-height:1.12;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
 p{margin:calc(var(--u) * 6) 0 0;font-size:calc(var(--u) * 11.5);line-height:1.4;font-weight:500;color:#5d5866;text-wrap:balance}
-.phone{position:absolute;left:50%;transform:translateX(-50%);top:35%;width:68%;border-radius:calc(var(--u) * 22);padding:calc(var(--u) * 5);
+.phone{position:absolute;left:50%;transform:translateX(-50%);top:35%;width:68%;border-radius:calc(var(--u) * 15);padding:calc(var(--u) * 5);
   background:#0b0b0d;z-index:2;box-shadow:0 calc(var(--u) * 18) calc(var(--u) * 40) rgba(0,0,0,.35)}
-.phone img{display:block;width:100%;border-radius:calc(var(--u) * 17)}
+.phone img{display:block;width:100%;border-radius:calc(var(--u) * 10)}
 </style><body><div class="beam"></div>
 <div class="head"><h1>${esc(t.title).replace(/\n/g, '<br>')}</h1><p>${esc(t.sub)}</p></div>
 <div class="phone"><img src="data:image/jpeg;base64,${img}" alt=""></div>

@@ -99,7 +99,9 @@ class StoreScreenshots {
     private val fourth = if (play) "tidal" else "amazon"
     private val fourthName = if (play) "TIDAL" else "Amazon Music"
     /** The first song not found of "Metal & More"'s last run, opened on "Why wasn't it matched?". */
-    private val MISSING_FIRST = "Master of Puppets (Remastered)"
+    private val MISSING_FIRST = "Master of Puppets (Live in Seattle)"
+    /** The multi sync's third service: Deezer in the full build; Jellyfin in the Play build, where Deezer is not offered to new users. */
+    private val third = if (play) "jellyfin" else "deezer"
 
     @Test
     fun takeAll() {
@@ -144,7 +146,6 @@ class StoreScreenshots {
                 Factory(AppleMusicProvider.SERVICE) { AppleMusicProvider(it) },
                 Factory("youtube") { youtube },
                 Factory("tidal") { tidal },
-                Factory("deezer") { deezer },
                 Factory(SubsonicProvider.SERVICE) { SubsonicProvider(it) },
                 Factory("jellyfin") { jellyfin },
                 Factory(PlexProvider.SERVICE) { PlexProvider(it) },
@@ -180,7 +181,7 @@ class StoreScreenshots {
             SyncJob("job-metal", pl[0].second, PlaylistRef("spotify", pl[0].first, pl[0].second), PlaylistRef(yt, "PLmetal", pl[0].second), Schedule.WEEKLY, mirrorRemovals = true),
             SyncJob("job-road", pl[1].second, PlaylistRef("spotify", pl[1].first, pl[1].second), PlaylistRef(fourth, if (play) "5843001" else "B0road", pl[1].second), Schedule.DAILY),
             SyncJob("job-chill", pl[2].second, PlaylistRef(yt, "PLchill", pl[2].second), PlaylistRef("jellyfin", "jf-chill", pl[2].second), Schedule.WEEKLY, mirrorRemovals = true),
-            SyncJob("job-workout", pl[3].second, PlaylistRef("deezer", "908622995", pl[3].second), PlaylistRef("spotify", pl[3].first, pl[3].second), Schedule.EVERY_6H),
+            SyncJob("job-workout", pl[3].second, PlaylistRef(third, "908622995", pl[3].second), PlaylistRef("spotify", pl[3].first, pl[3].second), Schedule.EVERY_6H),
         )
         // Ten runs each, the newest last: (added, removed, not found) of the newest, and a failure in the history of one.
         val newest = mapOf("job-metal" to Triple(12, 3, 3), "job-road" to Triple(5, 0, 1), "job-chill" to Triple(3, 1, 0), "job-workout" to Triple(4, 0, 0))
@@ -207,7 +208,7 @@ class StoreScreenshots {
         store.update { d -> d.copy(jobs = finalJobs, reports = reports) }
         store.updateSettings {
             it.copy(
-                connectors = listOf("spotify", yt, fourth, "deezer", "jellyfin"), connectorsInit = true,
+                connectors = listOf("spotify", yt, fourth, third, "jellyfin").distinct(), connectorsInit = true,
                 onboardingDone = true, tourDone = true, themeMode = "DARK", wallpaperAccents = false, newLook = true,
                 // Store pictures in the Vinyl style, dark (user 09/12: "lo stile vinile nero che attrae").
                 themeStyle = "vinyl",
@@ -499,7 +500,7 @@ class StoreScreenshots {
         fun t(id: String, title: String, artist: String, album: String, sec: Int) =
             com.xlollx.songport.model.Track(id = id, title = title, artists = listOf(artist), album = album, durationMs = sec * 1000L)
         val missing = listOf(
-            t(spotify.id(700), MISSING_FIRST, "Metallica", "Master of Puppets (Deluxe Box Set)", 516),
+            t(spotify.id(700), MISSING_FIRST, "Metallica", "Live Shit: Binge & Purge", 567),
             t(spotify.id(701), "Chop Suey! - Live at Big Day Out", "System of a Down", "Live Sessions", 214),
             t(spotify.id(702), "Numb / Encore", "Linkin Park", "Collision Course", 205),
         )
@@ -522,13 +523,15 @@ class StoreScreenshots {
             val group = com.xlollx.songport.shared.Nway.create(app.env, workout.second, listOf(
                 PlaylistRef("spotify", workout.first, workout.second) to true,
                 PlaylistRef(yt, workout.first, workout.second) to true,
-                PlaylistRef("deezer", workout.first, workout.second) to false,
+                PlaylistRef(third, workout.first, workout.second) to false,
                 PlaylistRef(fourth, workout.first, workout.second) to false,
             ))
             store.update { d ->
                 val anchor = com.xlollx.songport.shared.Nway.anchor(d, group)?.id
                 d.copy(jobs = d.jobs.map { if (it.id == anchor) it.copy(label = "purple", color = "purple") else it })
             }
+            // Run once for real, on the demo's services: its page says its songs and how each service's last run went.
+            kotlinx.coroutines.runBlocking { com.xlollx.songport.shared.Nway.run(app.env, com.xlollx.songport.sync.SyncEngine(app.env), group) }
         }
         step("22 radio") {
             store.updateSettings { s0 ->
