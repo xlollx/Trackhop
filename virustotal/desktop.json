@@ -3,8 +3,8 @@
  "version": "2.4.5",
  "tag": "server-v2.4.5",
  "release": "https://github.com/xlollx/Trackhop/releases/tag/server-v2.4.5",
- "checked": "2026-12-19T15:22:42Z",
- "clean": false,
+ "checked": "2026-12-22T15:10:42Z",
+ "clean": true,
  "files": [
   {
    "name": "Trackhop-Desktop-v2.4.5-linux-arm64.deb",
@@ -54,23 +54,19 @@
   {
    "name": "Trackhop-Desktop-v2.4.5-macos-arm64.dmg",
    "sha256": "d73f11aff4b3e5565fe7ab90b85cbbd425b5b5e21a74a49aaab1812224d0d9ae",
-   "malicious": 1,
+   "malicious": 0,
    "suspicious": 0,
-   "engines": 55,
-   "flagged_by": {
-    "Microsoft": "Trojan:Script/Wacatac.B!ml"
-   },
+   "engines": 60,
+   "flagged_by": {},
    "link": "https://www.virustotal.com/gui/file/d73f11aff4b3e5565fe7ab90b85cbbd425b5b5e21a74a49aaab1812224d0d9ae"
   },
   {
    "name": "Trackhop-Desktop-v2.4.5-macos-x64.dmg",
    "sha256": "d0ed2bf4a51668f8834efcb2cffed3d4f05eb410f24852a8106b35488f9f09cf",
-   "malicious": 1,
+   "malicious": 0,
    "suspicious": 0,
-   "engines": 56,
-   "flagged_by": {
-    "Microsoft": "Trojan:Script/Wacatac.B!ml"
-   },
+   "engines": 59,
+   "flagged_by": {},
    "link": "https://www.virustotal.com/gui/file/d0ed2bf4a51668f8834efcb2cffed3d4f05eb410f24852a8106b35488f9f09cf"
   },
   {
