@@ -12,9 +12,6 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.longOrNull
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-/** What a plugin is: data behind an address ([WEB], allowed in every build), or a separate app ([APP]). */
-enum class PluginKind(val key: String) { WEB("web"), APP("app") }
-
 /** Where a plugin can run, as `minAppVersion` names it. */
 enum class PluginPlatform(val key: String) { ANDROID("android"), DESKTOP("desktop"), DOCKER("docker") }
 
@@ -23,11 +20,11 @@ enum class PluginPlatform(val key: String) { ANDROID("android"), DESKTOP("deskto
  * on its own before Trackhop asks the plugin for it ([PluginStore]); what Trackhop sends for each:
  * [PLAYLISTS] nothing but the playlist asked for, [LINKS] the link the user opened (one of
  * `urlPatterns`), [SEARCH] a song's title, artists, album, length and ISRC, [WRITE] playlist names
- * and the songs to add or remove. [SIGN_IN]: an app plugin that holds a service's sign-in on its own
- * screen (never a web plugin: those get at most a key the user pastes, see [PluginAuth.Key]).
+ * and the songs to add or remove. No plugin signs in to a service: it gets at most a key the user
+ * pastes, see [PluginAuth.Key].
  */
 enum class Capability(val key: String) {
-    PLAYLISTS("playlists"), LINKS("links"), SEARCH("search"), WRITE("write"), SIGN_IN("signIn");
+    PLAYLISTS("playlists"), LINKS("links"), SEARCH("search"), WRITE("write");
 
     companion object {
         fun of(key: String): Capability? = entries.firstOrNull { it.key == key }
@@ -45,9 +42,6 @@ sealed class PluginAuth {
      * after [scheme] ("Bearer", "Token") when there is one.
      */
     data class Key(val label: String, val header: String, val scheme: String?, val help: String?) : PluginAuth()
-
-    /** An app plugin signs in on its own screens; Trackhop never sees the sign-in. */
-    data object App : PluginAuth()
 }
 
 /**
@@ -56,9 +50,6 @@ sealed class PluginAuth {
  */
 data class WebSpec(val base: String?, val selfHosted: Boolean, val path: String)
 
-/** An app plugin's Android package and the SHA-256 of the certificates it may be signed with. */
-data class AndroidSpec(val packageName: String, val certificates: Set<String>, val minVersionCode: Long)
-
 /**
  * A plugin's manifest (format [PluginManifests.FORMAT]), checked field by field by
  * [PluginManifests.parse]: nothing in it is used before that. [raw] is the manifest as written,
@@ -66,7 +57,6 @@ data class AndroidSpec(val packageName: String, val certificates: Set<String>, v
  */
 data class PluginManifest(
     val id: String,
-    val kind: PluginKind,
     val name: String,
     val version: Version,
     val description: String,
@@ -83,8 +73,7 @@ data class PluginManifest(
     val capabilities: Set<Capability>,
     val urlPatterns: List<String>,
     val auth: PluginAuth,
-    val web: WebSpec?,
-    val android: AndroidSpec?,
+    val web: WebSpec,
     val raw: JsonObject,
 ) {
     fun has(c: Capability): Boolean = c in capabilities
@@ -119,8 +108,6 @@ object PluginManifests {
 
     private val id = Regex("""[a-z][a-z0-9]*(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+""")
     private val license = Regex("""[A-Za-z0-9.+-]+( (OR|AND|WITH) [A-Za-z0-9.+-]+)*""")
-    private val pkg = Regex("""[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+""")
-    private val sha256 = Regex("""[0-9A-Fa-f]{64}""")
     private val selfPath = Regex("""(/[A-Za-z0-9._~-]+)*""")
     private val xHeader = Regex("""X-[A-Za-z0-9-]{1,40}""")
 
@@ -143,7 +130,8 @@ object PluginManifests {
         if (format != null && format != FORMAT.toLong()) c.problem("manifest: must be $FORMAT")
 
         val pluginId = c.string("id", 3, 80)?.also { if (!id.matches(it)) c.problem("id: lower-case reverse-DNS name, like org.example.plugin") }
-        val kind = c.string("kind", 1, 10)?.let { k -> PluginKind.entries.firstOrNull { it.key == k } ?: null.also { c.problem("kind: \"web\" or \"app\"") } }
+        // Data behind an address is the only kind there is: a later kind is not for this Trackhop.
+        c.string("kind", 1, 10)?.let { if (it != "web") c.problem("kind: must be \"web\"") }
         val name = c.text("name", 50)
         val version = c.string("version", 5, 32)?.let { v -> PluginVersions.parse(v) ?: null.also { c.problem("version: MAJOR.MINOR.PATCH, like 1.0.0") } }
         val description = c.text("description", 300)
@@ -187,43 +175,24 @@ object PluginManifests {
         }.orEmpty()
 
         val auth = c.obj("auth", required = true)?.let { parseAuth(c, it) }
-        val web = c.obj("web", required = false)?.let { parseWeb(c, it) }
-        val android = c.obj("app", required = false)?.let { a ->
-            val known = setOf("android")
-            a.keys.filter { it !in known }.forEach { c.problem("app.${it.take(20)}: unknown platform (android)") }
-            (a["android"] as? JsonObject)?.let { parseAndroid(c, it) } ?: null.also { c.problem("app.android: required") }
-        }
+        val web = c.obj("web", required = true)?.let { parseWeb(c, it) }
 
         // What goes with what.
-        if (kind == PluginKind.WEB) {
-            if (web == null && "web" !in o) c.problem("web: required for a web plugin")
-            if ("app" in o) c.problem("app: only for an app plugin")
-            if (auth == PluginAuth.App) c.problem("auth: a web plugin has \"none\" or \"key\"")
-            if (Capability.SIGN_IN in caps) c.problem("capabilities.signIn: only an app plugin signs in on its own screen")
-        }
-        if (kind == PluginKind.APP) {
-            if ("web" in o) c.problem("web: only for a web plugin")
-            if (android == null && "app" !in o) c.problem("app: required for an app plugin")
-            if (auth is PluginAuth.Key) c.problem("auth: an app plugin has \"none\" or \"app\"")
-            minApp.keys.filter { it != PluginPlatform.ANDROID }.forEach { c.problem("minAppVersion.${it.key}: an app plugin runs on android only") }
-            if (play) c.problem("play: an app plugin is never offered by the store builds")
-        }
-        if (play && !official) c.problem("play: only an official plugin can be offered by the store builds")
+        if (play && !official) c.problem("play: needs official: true")
         if (Capability.LINKS in caps && patterns.isEmpty()) c.problem("urlPatterns: required with capabilities.links")
         if (Capability.LINKS !in caps && patterns.isNotEmpty()) c.problem("urlPatterns: only with capabilities.links")
         if (Capability.WRITE in caps && (Capability.PLAYLISTS !in caps || Capability.SEARCH !in caps)) c.problem("capabilities.write: needs playlists and search too")
 
         if (c.problems.isNotEmpty()) return Parsed.Invalid(c.problems)
         return Parsed.Ok(PluginManifest(
-            id = pluginId!!, kind = kind!!, name = name!!, version = version!!, description = description!!, author = author!!,
+            id = pluginId!!, name = name!!, version = version!!, description = description!!, author = author!!,
             license = lic!!, source = source!!, homepage = homepage, official = official, play = play, notice = notice,
-            minAppVersion = minApp, capabilities = caps, urlPatterns = patterns, auth = auth!!, web = web, android = android, raw = o,
+            minAppVersion = minApp, capabilities = caps, urlPatterns = patterns, auth = auth!!, web = web!!, raw = o,
         ))
     }
 
     private fun parseAuth(c: Check, a: JsonObject): PluginAuth? = when ((a["type"] as? JsonPrimitive)?.takeIf { it.isString }?.content) {
         "none" -> PluginAuth.None
-        "app" -> PluginAuth.App
         "key" -> {
             val sub = Check(a, "auth.")
             val label = sub.text("label", 40)
@@ -233,7 +202,7 @@ object PluginManifests {
             sub.problems.forEach(c::problem)
             if (sub.problems.isEmpty()) PluginAuth.Key(label!!, header!!, scheme, help) else null
         }
-        else -> null.also { c.problem("auth.type: \"none\", \"key\" or \"app\"") }
+        else -> null.also { c.problem("auth.type: \"none\" or \"key\"") }
     }
 
     private fun parseWeb(c: Check, w: JsonObject): WebSpec? {
@@ -250,21 +219,6 @@ object PluginManifests {
         }
         sub.problems.forEach(c::problem)
         return if (sub.problems.isEmpty()) WebSpec(base, self, path) else null
-    }
-
-    private fun parseAndroid(c: Check, a: JsonObject): AndroidSpec? {
-        val sub = Check(a, "app.android.")
-        val p = sub.string("package", 3, 100)?.also { if (!pkg.matches(it)) sub.problem("app.android.package: an Android package name") }
-        val certs = sub.array("certificates", required = true)?.let { arr ->
-            if (arr.isEmpty() || arr.size > 5) sub.problem("app.android.certificates: 1 to 5 SHA-256 fingerprints")
-            arr.mapIndexedNotNull { i, e ->
-                val s = (e as? JsonPrimitive)?.takeIf { it.isString }?.content?.replace(":", "")
-                if (s == null || !sha256.matches(s)) null.also { sub.problem("app.android.certificates[$i]: 64 hex digits (SHA-256)") } else s.uppercase()
-            }.toSet()
-        }
-        val minCode = sub.long("minVersionCode", required = false)?.also { if (it !in 1..2_100_000_000L) sub.problem("app.android.minVersionCode: 1 to 2100000000") } ?: 1L
-        sub.problems.forEach(c::problem)
-        return if (sub.problems.isEmpty()) AndroidSpec(p!!, certs!!, minCode) else null
     }
 
     /**

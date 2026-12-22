@@ -5,7 +5,7 @@
 
 Writes, in --out:
   index.json       every plugin                                   {"index": 1, "generated", "plugins": [...]}
-  index-play.json  official web plugins with "play": true only    (same format)
+  index-play.json  official plugins with "play": true only        (same format)
 The publishing workflow signs each file afterwards (<file>.sig, Ed25519, base64).
 
 "generated" is the time of the last commit in the workflow (--generated, or SOURCE_DATE_EPOCH, or now):
@@ -29,7 +29,7 @@ MAX_INDEX_BYTES = 1_000_000        # PluginRegistry.MAX_INDEX_BYTES
 
 
 def on_play(m):
-    return m.get('kind') == 'web' and m.get('play') is True and m.get('official') is True
+    return m.get('play') is True and m.get('official') is True
 
 
 def generated_now(arg):

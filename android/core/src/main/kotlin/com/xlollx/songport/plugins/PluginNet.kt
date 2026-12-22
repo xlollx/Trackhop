@@ -82,7 +82,7 @@ class PluginNet internal constructor(private val testing: Boolean) {
     private suspend fun send(builder: Request.Builder, url: String, reach: Reach, headers: Map<String, String>, maxBytes: Long, timeoutMs: Long): Answer =
         withContext(Dispatchers.IO) {
             refusal(url, reach)?.let { throw Failure(Kind.ADDRESS, it) }
-            builder.header("User-Agent", userAgent).header("Accept", "application/json")
+            builder.header("User-Agent", USER_AGENT).header("Accept", "application/json")
             headers.forEach { (k, v) -> builder.header(k, v) }
             val call = (if (reach == Reach.PUBLIC) publicClient else client).newCall(builder.build())
             call.timeout().timeout(timeoutMs, TimeUnit.MILLISECONDS)
@@ -131,8 +131,8 @@ class PluginNet internal constructor(private val testing: Boolean) {
         private val NAT64 = listOf(0x00, 0x64, 0xff, 0x9b)
         private const val PRIVATE = "not on the internet:"
 
-        /** What plugins see of Trackhop: its version and the plugin API level (set by the app and the server at start). */
-        @Volatile var userAgent: String = "Trackhop (plugin API 1)"
+        /** What plugins see of Trackhop: its name and the plugin API level, nothing of the device or the build. */
+        private const val USER_AGENT = "Trackhop (plugin API 1)"
 
         /** The one used by the app and the server. */
         val shared: PluginNet by lazy { PluginNet(testing = false) }

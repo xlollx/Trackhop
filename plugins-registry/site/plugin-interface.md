@@ -4,8 +4,8 @@ description: "How Trackhop connector plugins work: an Android app holds a servic
 ---
 # Connector plugins
 
-*This page is for plugin authors: how a plugin app talks to Trackhop. The plugins themselves, web and
-app, are listed on the [plugins](/plugins) page.*
+*This page is for plugin authors: how a plugin app talks to Trackhop. The web plugins, a
+different and simpler kind, are listed on the [plugins](/plugins) page.*
 
 Trackhop talks to music services through their official APIs. Some services have no open API, or
 make the official route heavy for a single user (a developer account, a paid program, a daily quota).

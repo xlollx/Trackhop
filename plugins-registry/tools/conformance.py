@@ -143,9 +143,6 @@ class Plugin:
             return self.problems
         if expected_id and m.get('id') != expected_id:
             self.problem('manifest.json: the id is %s, the registry lists %s' % (m.get('id'), expected_id))
-        if m.get('kind') != 'web':
-            self.problem('manifest.json: not a web plugin')
-            return self.problems
         caps = m.get('capabilities', {})
         if caps.get('playlists') is True:
             lists = self.call('playlists.json')
@@ -188,7 +185,7 @@ def changed_web_plugins(base):
         except (OSError, ValueError):
             continue
         web = m.get('web') if isinstance(m, dict) else None
-        if m.get('kind') == 'web' and isinstance(web, dict) and isinstance(web.get('base'), str):
+        if isinstance(web, dict) and isinstance(web.get('base'), str):
             found.append((m.get('id'), web['base']))
     return found
 

@@ -3,7 +3,6 @@ package com.xlollx.songport.server
 import com.sun.net.httpserver.HttpServer
 import com.xlollx.songport.data.StoreData
 import com.xlollx.songport.net.json
-import com.xlollx.songport.plugins.PluginsSwitch
 import com.xlollx.songport.providers.Providers
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -38,7 +37,7 @@ class InvisiblePluginsTest {
     private val basic = "Basic " + Base64.getEncoder().encodeToString("any:sekret".toByteArray())
 
     @Before fun start() {
-        PluginsSwitch.force = null
+        showPlugins(null)
         installServerConnectors()
         val data = tmp.newFolder("data")
         File(data, "store.json").writeText(saved)

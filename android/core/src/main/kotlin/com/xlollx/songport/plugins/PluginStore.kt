@@ -46,8 +46,8 @@ data class InstalledPlugin(
 
 /**
  * The web plugins installed here, each with its own state: an entry in `installed.json`, its key
- * (when it needs one) in the token vault under `plugin:<id>`, and its own folder `<dir>/<id>/` for
- * whatever it keeps. Removing a plugin wipes the three.
+ * (when it needs one) in the token vault under `plugin:<id>`, and whatever is in its own folder
+ * `<dir>/<id>/`. Removing a plugin wipes the three.
  *
  * Nothing here is shared between plugins, and nothing a plugin answers decides what it may do: the
  * granted capabilities, the address and the key are set only by the user (and the list, for updates
@@ -72,7 +72,6 @@ class PluginStore(val dir: File, private val vault: TokenVault, private val cloc
     fun install(candidate: PluginInstaller.Candidate, granted: Set<Capability>, key: String? = null): InstalledPlugin {
         val m = candidate.manifest
         val base = requireNotNull(candidate.base) { "the plugin's address is still missing" }
-        require(m.kind == PluginKind.WEB) { "only web plugins are installed by Trackhop" }
         require(granted.all { m.has(it) }) { "a capability the plugin does not declare" }
         require(granted.isNotEmpty()) { "at least one capability" }
         if (m.auth is PluginAuth.Key) require(key != null && validKey(key)) { "the plugin needs its key" }
@@ -103,12 +102,6 @@ class PluginStore(val dir: File, private val vault: TokenVault, private val cloc
     internal fun key(id: String): String? = vault.get(vaultId(id))?.accessToken?.takeIf { it.isNotEmpty() }
 
     fun hasKey(id: String): Boolean = key(id) != null
-
-    /** The plugin's own folder (created on first use). */
-    fun dirOf(id: String): File {
-        require(PluginManifests.validId(id)) { "not a plugin id" }
-        return File(dir, id).also { it.mkdirs() }
-    }
 
     /** Removes the plugin and everything it had here. */
     fun remove(id: String) = synchronized(lock) {
@@ -202,9 +195,8 @@ class PluginStore(val dir: File, private val vault: TokenVault, private val cloc
         internal fun needsApproval(p: InstalledPlugin, next: PluginManifest): Boolean {
             val now = p.parsed ?: return true
             val w0 = now.web
-            val w1 = next.web ?: return true
-            return next.kind != now.kind ||
-                w0?.selfHosted != w1.selfHosted || w0?.base != w1.base || w0?.path != w1.path ||
+            val w1 = next.web
+            return w0 != w1 ||
                 (now.official && !next.official) ||
                 // Links it did not read before would be sent to it: the user said yes to the ones shown.
                 (Capability.LINKS.key in p.granted && !now.urlPatterns.containsAll(next.urlPatterns)) ||
@@ -216,8 +208,8 @@ class PluginStore(val dir: File, private val vault: TokenVault, private val cloc
         internal fun applied(p: InstalledPlugin, next: PluginManifest): InstalledPlugin {
             val now = p.parsed
             val base = when {
-                next.web?.selfHosted == true -> p.base.removeSuffix(now?.web?.path.orEmpty()) + next.web?.path.orEmpty()
-                else -> next.web?.base ?: p.base
+                next.web.selfHosted -> p.base.removeSuffix(now?.web?.path.orEmpty()) + next.web.path
+                else -> next.web.base ?: p.base
             }
             return p.copy(manifest = next.toJson(), base = base, granted = p.granted.filter { k -> Capability.of(k)?.let(next::has) == true }.toSet())
         }

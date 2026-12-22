@@ -4,7 +4,7 @@
   "title": "Trackhop plugin manifest, format 1",
   "description": "One plugin of the Trackhop plugin registry. The app checks the same rules (android/core/.../plugins/PluginManifest.kt); tools/validate.py adds the few JSON Schema cannot say (see README).",
   "type": "object",
-  "required": ["manifest", "id", "kind", "name", "version", "description", "author", "license", "source", "official", "minAppVersion", "capabilities", "auth"],
+  "required": ["manifest", "id", "kind", "name", "version", "description", "author", "license", "source", "official", "minAppVersion", "capabilities", "auth", "web"],
   "properties": {
     "manifest": { "description": "Manifest format. A newer format is skipped by older apps, not treated as broken.", "const": 1 },
     "id": {
@@ -12,7 +12,7 @@
       "type": "string", "minLength": 3, "maxLength": 80,
       "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"
     },
-    "kind": { "description": "web: data behind an address (allowed in every build). app: a separate app (Android APK).", "enum": ["web", "app"] },
+    "kind": { "description": "Data behind an address: the only kind there is.", "const": "web" },
     "name": { "$ref": "#/$defs/text", "maxLength": 50 },
     "version": { "$ref": "#/$defs/version" },
     "description": { "$ref": "#/$defs/text", "maxLength": 300 },
@@ -25,7 +25,7 @@
     "source": { "description": "Public source code repository.", "$ref": "#/$defs/httpsUrl" },
     "homepage": { "$ref": "#/$defs/httpsUrl" },
     "official": { "description": "true: uses only official interfaces or public data. false: unofficial, never in a store build, needs a notice.", "type": "boolean" },
-    "play": { "description": "May be offered by the store builds (Google Play, AppGallery, Microsoft Store). Only for official web plugins.", "type": "boolean" },
+    "play": { "description": "May be offered by the store builds (Google Play, AppGallery, Microsoft Store). Only for official plugins.", "type": "boolean" },
     "notice": { "description": "Shown before installing an unofficial plugin.", "$ref": "#/$defs/text", "maxLength": 600 },
     "minAppVersion": {
       "description": "The first Trackhop version per platform; a platform left out does not offer the plugin.",
@@ -43,15 +43,13 @@
         "playlists": { "description": "Lists playlists and reads their songs.", "type": "boolean" },
         "links": { "description": "Reads the links of urlPatterns.", "type": "boolean" },
         "search": { "description": "Finds a song in its catalogue.", "type": "boolean" },
-        "write": { "description": "Creates playlists, adds and removes songs.", "type": "boolean" },
-        "signIn": { "description": "App plugins: holds a service's sign-in on its own screen.", "type": "boolean" }
+        "write": { "description": "Creates playlists, adds and removes songs.", "type": "boolean" }
       },
       "anyOf": [
         { "required": ["playlists"], "properties": { "playlists": { "const": true } } },
         { "required": ["links"], "properties": { "links": { "const": true } } },
         { "required": ["search"], "properties": { "search": { "const": true } } },
-        { "required": ["write"], "properties": { "write": { "const": true } } },
-        { "required": ["signIn"], "properties": { "signIn": { "const": true } } }
+        { "required": ["write"], "properties": { "write": { "const": true } } }
       ]
     },
     "urlPatterns": {
@@ -64,7 +62,7 @@
     },
     "auth": {
       "type": "object", "required": ["type"],
-      "properties": { "type": { "enum": ["none", "key", "app"] } },
+      "properties": { "type": { "enum": ["none", "key"] } },
       "if": { "properties": { "type": { "const": "key" } } },
       "then": {
         "required": ["label", "header"],
@@ -86,49 +84,9 @@
       "if": { "required": ["selfHosted"], "properties": { "selfHosted": { "const": true } } },
       "then": { "not": { "required": ["base"] } },
       "else": { "required": ["base"], "not": { "required": ["path"] } }
-    },
-    "app": {
-      "type": "object", "required": ["android"], "additionalProperties": false,
-      "properties": {
-        "android": {
-          "type": "object", "required": ["package", "certificates"],
-          "properties": {
-            "package": { "type": "string", "minLength": 3, "maxLength": 100, "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$" },
-            "certificates": {
-              "description": "SHA-256 of the signing certificates (apksigner verify --print-certs). Trackhop uses an installed app plugin only when it is signed with one of them.",
-              "type": "array", "minItems": 1, "maxItems": 5,
-              "items": { "type": "string", "pattern": "^([0-9A-Fa-f]{64}|([0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2})$" }
-            },
-            "minVersionCode": { "type": "integer", "minimum": 1, "maximum": 2100000000 }
-          }
-        }
-      }
     }
   },
   "allOf": [
-    {
-      "if": { "properties": { "kind": { "const": "web" } }, "required": ["kind"] },
-      "then": {
-        "required": ["web"],
-        "not": { "required": ["app"] },
-        "properties": {
-          "auth": { "properties": { "type": { "enum": ["none", "key"] } } },
-          "capabilities": { "properties": { "signIn": { "const": false } } }
-        }
-      }
-    },
-    {
-      "if": { "properties": { "kind": { "const": "app" } }, "required": ["kind"] },
-      "then": {
-        "required": ["app"],
-        "not": { "required": ["web"] },
-        "properties": {
-          "auth": { "properties": { "type": { "enum": ["none", "app"] } } },
-          "minAppVersion": { "propertyNames": { "const": "android" } },
-          "play": { "const": false }
-        }
-      }
-    },
     {
       "if": { "properties": { "play": { "const": true } }, "required": ["play"] },
       "then": { "properties": { "official": { "const": true } } }

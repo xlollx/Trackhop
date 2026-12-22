@@ -22,6 +22,9 @@ class PluginStoreTest {
     private fun snapshot(vararg manifests: PluginManifest, skipped: List<String> = emptyList(), problem: RegistryProblem? = null) =
         PluginCatalog.Snapshot(manifests.map { PluginCatalog.Entry(it, null) }, 1L, problem, skipped)
 
+    /** A file in the plugin's own folder. */
+    private fun leave(id: String, name: String) = File(dir, "$id/$name").run { parentFile!!.mkdirs(); writeText("{}") }
+
     private val keyAuth = """{"type": "key", "label": "API key", "header": "X-Api-Key"}"""
 
     @Test fun eachPluginHasItsOwnStateKeyAndFolderAndRemovalWipesThem() {
@@ -29,8 +32,8 @@ class PluginStoreTest {
         val b = WebManifests.of(id = "org.example.b")
         store.install(candidate(a), setOf(Capability.PLAYLISTS, Capability.SEARCH), key = "key-a")
         store.install(candidate(b), setOf(Capability.PLAYLISTS))
-        File(store.dirOf("org.example.a"), "cache.json").writeText("{}")
-        File(store.dirOf("org.example.b"), "cache.json").writeText("{}")
+        leave("org.example.a", "cache.json")
+        leave("org.example.b", "cache.json")
         assertEquals(setOf("plugin:org.example.a"), vault.ids())
         assertEquals(42L, store.get("org.example.a")!!.installedAt)
         // A new store over the same folder reads the same.
@@ -48,7 +51,7 @@ class PluginStoreTest {
     @Test fun aNewInstallStartsClean() {
         val a = WebManifests.of(id = "org.example.a", auth = keyAuth)
         store.install(candidate(a), setOf(Capability.PLAYLISTS), key = "old")
-        File(store.dirOf(a.id), "left.json").writeText("{}")
+        leave(a.id, "left.json")
         store.install(candidate(a), setOf(Capability.SEARCH), key = "new")
         assertEquals("new", vault.get("plugin:${a.id}")!!.accessToken)
         assertFalse(File(dir, "${a.id}/left.json").exists())

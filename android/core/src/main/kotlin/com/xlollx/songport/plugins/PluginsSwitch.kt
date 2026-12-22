@@ -9,8 +9,8 @@ package com.xlollx.songport.plugins
 object PluginsSwitch {
     const val ON = false
 
-    /** Tests only: the pages with (true) or without (false) the switch; null: as the build has it. */
-    @Volatile var force: Boolean? = null
+    /** Tests only (the app's and the server's set it by reflection): shown or hidden whatever the build; null: as the build has it. */
+    @Volatile internal var force: Boolean? = null
 
     val shown: Boolean get() = shown(ON, PluginRegistry.keys().size)
 

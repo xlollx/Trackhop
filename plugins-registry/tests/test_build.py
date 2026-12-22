@@ -31,7 +31,7 @@ def fixture(name):
 class Build(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
-        for name in ('web-demo.json', 'web-selfhosted.json', 'app-connector.json', 'web-writer.json'):
+        for name in ('web-demo.json', 'web-selfhosted.json', 'web-writer.json'):
             m = fixture(name)
             with open(os.path.join(self.dir, m['id'] + '.json'), 'w', encoding='utf-8') as f:
                 json.dump(m, f)
@@ -46,16 +46,16 @@ class Build(unittest.TestCase):
 
     def test_every_file(self):
         files = self.built()
-        self.assertEqual(['org.example.bridgelike', 'org.example.writer', 'org.trackhop.demo', 'org.trackhop.server'],
+        self.assertEqual(['org.example.writer', 'org.trackhop.demo', 'org.trackhop.server'],
                          [p['id'] for p in files['index.json']['plugins']])
         self.assertEqual(1, files['index.json']['index'])
         self.assertEqual(GENERATED, files['index.json']['generated'])
 
-    def test_the_play_index_holds_official_web_plugins_with_play_only(self):
+    def test_the_play_index_holds_official_plugins_with_play_only(self):
         files = self.built()
         self.assertEqual(['org.trackhop.demo', 'org.trackhop.server'], [p['id'] for p in files['index-play.json']['plugins']])
         for p in files['index-play.json']['plugins']:
-            self.assertEqual(('web', True, True), (p['kind'], p['play'], p['official']))
+            self.assertEqual((True, True), (p['play'], p['official']))
 
     def test_one_bad_manifest_stops_the_build(self):
         with open(os.path.join(self.dir, 'org.example.bad.json'), 'w', encoding='utf-8') as f:
@@ -121,20 +121,17 @@ class Changes(unittest.TestCase):
                                    listed=[(status, 'plugins/%s.json' % new['id'])])
 
     def test_a_change_needs_a_higher_version(self):
-        old = fixture('app-connector.json')
+        old = dict(fixture('web-writer.json'), version='1.12.0')
         same = dict(old, description='Changed.')
         problems, _ = self.run_check('M', same, old)
         self.assertTrue(problems)
         self.assertEqual([], self.run_check('M', dict(same, version='1.12.1'), old)[0])
         self.assertTrue(self.run_check('M', dict(same, version='1.9.9'), old)[0])
 
-    def test_trackhops_own_ids_and_packages_are_for_the_owner(self):
+    def test_trackhops_own_ids_are_for_the_owner(self):
         demo = fixture('web-demo.json')
         self.assertTrue(self.run_check('A', demo)[0])
         self.assertEqual([], self.run_check('A', demo, owner=True)[0])
-        app = fixture('app-connector.json')
-        app['app']['android']['package'] = 'com.xlollx.songport.other'
-        self.assertTrue(self.run_check('A', app)[0])
 
     def test_asking_for_play_is_pointed_out(self):
         m = dict(fixture('web-writer.json'), official=True, play=True)

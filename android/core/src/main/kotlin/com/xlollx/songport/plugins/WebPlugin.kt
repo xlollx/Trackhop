@@ -201,7 +201,7 @@ class WebPlugins(
                 get != null -> PluginData.urlOf(p.base, get)
                 else -> PluginData.urlOf(p.base, listOf(post!!))
             } ?: bad("address")
-            val reach = if (m.web?.selfHosted == true) PluginNet.Reach.HOME else PluginNet.Reach.PUBLIC
+            val reach = if (m.web.selfHosted) PluginNet.Reach.HOME else PluginNet.Reach.PUBLIC
             val h = health.getOrPut(id) { Health() }
             if (h.pausedUntil > clock()) throw PluginCallException(PluginCallException.Kind.PAUSED, "paused after repeated failures")
             val started = clock()

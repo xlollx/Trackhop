@@ -98,7 +98,8 @@ class PluginCatalogTest {
         registry.publish("index.json", Manifests.index(day1, Manifests.web("org.example.a"), Manifests.web("org.example.b", android = "2.5.0"), Manifests.web("org.example.c", android = null), Manifests.app("org.example.d")))
         val s = catalog().refresh()
         assertNull(s.problem)
-        assertEquals("an app plugin is in the file, and listed nowhere", listOf("org.example.a", "org.example.b"), s.entries.map { it.id })
+        assertTrue("another kind of plugin is skipped", s.skipped.single().startsWith("org.example.d: "))
+        assertEquals(listOf("org.example.a", "org.example.b"), s.entries.map { it.id })
         assertTrue(s.byId("org.example.a")!!.installable)
         assertEquals("2.5.0", s.byId("org.example.b")!!.needs.toString())
         assertEquals(now, s.checkedAt)
@@ -251,8 +252,7 @@ class PluginCatalogTest {
         val full = catalog(keys = key).refresh()
         assertNull(full.problem)
         assertEquals(emptyList<String>(), full.skipped)
-        assertEquals("the app plugin in the file is not listed", listOf("org.trackhop.demo"), full.entries.map { it.id })
-        assertTrue(registry.files.getValue("index.json").contains("org.example.bridgelike"))
+        assertEquals(listOf("org.trackhop.demo"), full.entries.map { it.id })
         val store = PluginCatalog(Files.createTempDirectory("store").toFile(), PluginCatalog.Channel.STORE, PluginPlatform.ANDROID, "2.4.0", key, net, registry.base) { now }.refresh()
         assertNull(store.problem)
         assertEquals(listOf("org.trackhop.demo"), store.entries.map { it.id })
@@ -265,8 +265,6 @@ class PluginCatalogTest {
         fun m(text: String) = (PluginManifests.parse(text) as PluginManifests.Parsed.Ok).manifest
         assertTrue(PluginCatalog.offeredBy(PluginCatalog.Channel.STORE, m(Manifests.web("org.example.a"))))
         assertFalse(PluginCatalog.offeredBy(PluginCatalog.Channel.STORE, m(Manifests.web("org.example.a", play = false))))
-        assertFalse(PluginCatalog.offeredBy(PluginCatalog.Channel.STORE, m(Manifests.app("org.example.d"))))
-        assertFalse(PluginCatalog.offeredBy(PluginCatalog.Channel.FULL, m(Manifests.app("org.example.d"))))
         assertTrue(PluginCatalog.offeredBy(PluginCatalog.Channel.FULL, m(Manifests.web("org.example.a", play = false, official = false))))
     }
 }

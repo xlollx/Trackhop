@@ -79,7 +79,7 @@ plugin and the checks a plugin goes through before it is listed are in the
       card.id = p.id;
       if (p.id === picked) card.className += ' picked';
       card.appendChild(el('h3', p.name));
-      var meta = [p.author ? 'by ' + p.author : '', p.version ? 'version ' + p.version : '', p.kind === 'app' ? 'Android app' : 'web plugin', p.official ? '' : 'unofficial']
+      var meta = [p.author ? 'by ' + p.author : '', p.version ? 'version ' + p.version : '', p.official ? '' : 'unofficial']
         .filter(Boolean).join(' · ');
       card.appendChild(el('div', meta, 'meta'));
       card.appendChild(el('p', p.description));

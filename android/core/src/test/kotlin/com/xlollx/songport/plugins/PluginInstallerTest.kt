@@ -34,14 +34,13 @@ class PluginInstallerTest {
 
     @After fun tearDown() { server.shutdown(); dir.deleteRecursively() }
 
-    // The plugins of the registry: one for every build, one not for the stores, one app plugin, one self-hosted.
+    // The plugins of the registry: one for every build, one not for the stores, one self-hosted.
     private val forAll = WebManifests.of(id = "org.example.forall", play = true, web = """{"base": "https://forall.example.org/v1"}""")
     private val notForStores = WebManifests.of(id = "org.example.full", web = """{"base": "https://full.example.org/v1"}""")
     private val selfHosted = WebManifests.of(id = "org.example.home", play = true, web = """{"selfHosted": true, "path": "/plugin"}""")
-    private val app = (PluginManifests.parse(Manifests.app("org.example.app")) as PluginManifests.Parsed.Ok).manifest
 
     private fun snapshotFor(channel: PluginCatalog.Channel) = PluginCatalog.Snapshot(
-        listOf(forAll, notForStores, selfHosted, app).filter { PluginCatalog.offeredBy(channel, it) }.map { PluginCatalog.Entry(it, null) }, 1L, null)
+        listOf(forAll, notForStores, selfHosted).filter { PluginCatalog.offeredBy(channel, it) }.map { PluginCatalog.Entry(it, null) }, 1L, null)
 
     private fun setup(channel: PluginCatalog.Channel, anyWebByUrl: Boolean): Triple<PluginInstaller, PluginCatalog, PluginCatalog.Snapshot> {
         val policy = PluginPolicy(channel, anyWebByUrl, PluginPlatform.ANDROID, "2.4.0")
@@ -71,10 +70,8 @@ class PluginInstallerTest {
         served["/full/manifest.json"] = notForStores.toJson()
         assertEquals(PluginInstaller.Reason.NOT_LISTED, refused(installer.find(server.url("/full").toString(), snapshot, catalog)))
         assertEquals(PluginInstaller.Reason.NOT_LISTED, refused(installer.find(serveUnlisted(), snapshot, catalog)))
-        assertEquals(PluginInstaller.Reason.NOT_LISTED, refused(installer.find("org.example.app", snapshot, catalog)))
-        assertEquals(PluginInstaller.Reason.NOT_LISTED, refused(installer.find(serveUnlisted("/app", "org.example.otherapp", kindApp = true), snapshot, catalog)))
-        // Never an app plugin from the catalog, even if one were handed in.
-        assertEquals(PluginInstaller.Reason.NOT_LISTED, refused(installer.fromCatalog(PluginCatalog.Entry(app, null))))
+        // Nor from the catalog, even if one were handed in.
+        assertEquals(PluginInstaller.Reason.NOT_LISTED, refused(installer.fromCatalog(PluginCatalog.Entry(notForStores, null))))
         assertEquals(PluginInstaller.Reason.NOT_AN_ADDRESS, refused(installer.find("hello", snapshot, catalog)))
     }
 
@@ -85,8 +82,8 @@ class PluginInstallerTest {
         assertFalse("shown as not in the list", f.candidate.listed)
         assertEquals("org.example.mine", f.candidate.manifest.id)
         assertEquals(server.url("/mine").toString().trimEnd('/'), f.candidate.base)
-        // Still never an app plugin, and never a plugin of the list by its id alone.
-        assertEquals(PluginInstaller.Reason.NOT_WEB, refused(installer.find(serveUnlisted("/app", "org.example.otherapp", kindApp = true), snapshot, catalog)))
+        // Still never another kind of plugin, and never a plugin of the list by its id alone.
+        assertEquals(PluginInstaller.Reason.INVALID, refused(installer.find(serveUnlisted("/app", "org.example.otherapp", kindApp = true), snapshot, catalog)))
         assertEquals(PluginInstaller.Reason.NOT_LISTED, refused(installer.find("org.example.full", snapshot, catalog)))
     }
 
@@ -127,10 +124,9 @@ class PluginInstallerTest {
         assertEquals(PluginInstaller.Reason.WRONG_ADDRESS, refused(installer.withAddress(picked, address)))
     }
 
-    @Test fun fullBuildsListWebPluginsOnlyToo() = runBlocking {
+    @Test fun fullBuildsTakeWebPluginsOnlyToo() = runBlocking {
         val (installer, catalog, snapshot) = setup(PluginCatalog.Channel.FULL, anyWebByUrl = true)
-        assertEquals(PluginInstaller.Reason.NOT_LISTED, refused(installer.find("org.example.app", snapshot, catalog)))
-        assertEquals(PluginInstaller.Reason.NOT_WEB, refused(installer.find(serveUnlisted("/app", "org.example.otherapp", kindApp = true), snapshot, catalog)))
+        assertEquals(PluginInstaller.Reason.INVALID, refused(installer.find(serveUnlisted("/app", "org.example.otherapp", kindApp = true), snapshot, catalog)))
         assertTrue(installer.find("org.example.full", snapshot, catalog) is PluginInstaller.Found.Web)
         val newer = PluginCatalog.Entry(forAll, PluginVersions.parse("2.9.0"))
         assertEquals(PluginInstaller.Reason.NEEDS_NEWER_APP, refused(installer.fromCatalog(newer)))

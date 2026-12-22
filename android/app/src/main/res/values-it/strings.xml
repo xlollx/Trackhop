@@ -4858,7 +4858,6 @@
     <string name="plugins24_cap_links">Aprire i link che conosce (riceve solo quelli)</string>
     <string name="plugins24_cap_search">Cercare brani (riceve titolo, artisti e album del brano)</string>
     <string name="plugins24_cap_write">Creare playlist e aggiungere o togliere brani lì</string>
-    <string name="plugins24_cap_sign_in">Accedere dalla sua schermata</string>
     <string name="plugins24_key_label">%1$s (cifrata su questo telefono, inviata solo a questo plugin)</string>
     <string name="plugins24_key_help">Dove trovarla</string>
     <string name="plugins24_server_desc">Questo plugin gira sul tuo server: scrivi il suo indirizzo.</string>

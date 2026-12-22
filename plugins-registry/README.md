@@ -10,36 +10,34 @@ folder directly.
 > `.github/workflows` then become the repository's workflows). The entry in `plugins/` is an
 > example: the demo plugin's address is a placeholder until the demo is deployed.
 
-## Two kinds of plugin
+## What a plugin is
 
-- **web**: an https address that answers a small HTTP+JSON contract (below). Data only: Trackhop never
-  downloads or runs a plugin's code. Works on Android, Desktop and Docker.
-- **app**: a separate Android app the user installs from outside Trackhop. The manifest format has it
-  (package, certificates) for later: no version of Trackhop lists or uses one yet.
+An https address that answers a small HTTP+JSON contract (below). Data only: Trackhop never downloads or
+runs a plugin's code. Works on Android, Desktop and Docker.
 
 ## Adding or changing a plugin
 
 1. Write `plugins/<id>.json` (the id is reverse-DNS of a domain you control: `org.example.radio`).
    The format is `schema/manifest.schema.json`; `tests/fixtures/valid/` has complete examples.
 2. Check it: `pip install "jsonschema>=4.18"`, then `python3 tools/validate.py`.
-   For a web plugin with a fixed address, `python3 tools/conformance.py <base address>` calls it the
+   For a plugin with a fixed address, `python3 tools/conformance.py <base address>` calls it the
    way Trackhop does.
 3. Open a pull request. Every change of an existing plugin needs a higher `version`.
 
 What the checks refuse, besides the schema: an address that is not https or not a public domain (no
 IP address, no home-network name, no port, no user, no query), a link pattern wider than one site, a
 key written twice in one object, comments, a manifest over 64 KB. `official: false` needs a `notice`
-(shown before the user allows the plugin); `play: true` needs an official web plugin. Ids under
-`org.trackhop.` and Android packages under `com.xlollx.songport` are reserved for Trackhop itself.
+(shown before the user allows the plugin); `play: true` needs an official plugin. Ids under
+`org.trackhop.` are reserved for Trackhop itself.
 
 ### Rules for what may be listed
 
 - An official plugin uses only a service's official, documented interface or public data.
 - Anything else is `official: false` with a plain `notice` of what it does and what can go wrong.
 - `play: true` marks a plugin the Google Play and AppGallery versions of Trackhop may offer. Only
-  official web plugins can have it, and the maintainer decides on each.
+  official plugins can have it, and the maintainer decides on each.
 - No plugin may ask for a password: a key the user pastes (`auth.type: key`) is sent only to the
-  plugin's own address, and app plugins sign in on their own screen.
+  plugin's own address.
 
 ## What is published
 
@@ -48,7 +46,7 @@ The `publish` workflow runs on every push to `main` and publishes on GitHub Page
 | File | Content | Read by |
 |---|---|---|
 | `index.json` | every plugin | Trackhop from GitHub, F-Droid, Desktop, Docker |
-| `index-play.json` | official web plugins with `play: true` only | Trackhop from Google Play, AppGallery, the Microsoft Store |
+| `index-play.json` | official plugins with `play: true` only | Trackhop from Google Play, AppGallery, the Microsoft Store |
 | `<file>.sig` | Ed25519 signature of each file (base64) | |
 
 Trackhop checks each signature against the public key built into the app, keeps the last good copy,
@@ -72,7 +70,7 @@ openssl pkey -in registry-key.pem -pubout -outform DER | tail -c 32 | base64
 - To change key: add the new public key to `KEYS` next to the old one, release, wait for the old
   versions to fade, then sign with the new key and remove the old one.
 
-## The web plugin contract (API 1)
+## The plugin contract (API 1)
 
 All paths are under the plugin's base address. Answers are JSON objects (at most 2 MB each).
 

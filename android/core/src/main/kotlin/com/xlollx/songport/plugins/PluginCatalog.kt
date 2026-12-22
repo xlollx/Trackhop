@@ -14,11 +14,9 @@ import java.io.File
  * entry checked on its own ([PluginManifests.parse]) and kept only when it belongs to this build.
  *
  * - [Channel.STORE] (Google Play, AppGallery, the Microsoft Store package): the registry's
- *   `index-play.json`, and of it again only official web plugins with `play: true`, so an app plugin,
- *   the Bridge or an unofficial service is never even in what such a build holds.
- * - [Channel.FULL] (GitHub, F-Droid, Desktop, Docker): every web plugin of `index.json`.
- *
- * App plugins (`kind: app`) are part of the manifest format and are not listed by any build yet.
+ *   `index-play.json`, and of it again only official plugins with `play: true`, so nothing else is
+ *   ever in what such a build holds.
+ * - [Channel.FULL] (GitHub, F-Droid, Desktop, Docker): every plugin of `index.json`.
  *
  * Only plugins that run on [platform] are listed; one that needs a newer Trackhop is listed with
  * [Entry.needs] so the page can say so. [cached] never touches the network; [refresh] does, at most
@@ -94,7 +92,7 @@ class PluginCatalog(
 
     /**
      * The listed plugin [input] names: its id, its trackhop.org/plugins link (`?id=` or `#id`), or the
-     * address of a listed web plugin (its base or its `manifest.json`). Null when none is listed.
+     * address of a listed plugin (its base or its `manifest.json`). Null when none is listed.
      */
     fun find(snapshot: Snapshot, input: String): Entry? {
         val t = input.trim()
@@ -107,7 +105,7 @@ class PluginCatalog(
             return id?.let(snapshot::byId)
         }
         val base = webBaseOf(t) ?: return null
-        return snapshot.entries.firstOrNull { e -> e.manifest.web?.base?.equals(base, ignoreCase = true) == true }
+        return snapshot.entries.firstOrNull { e -> e.manifest.web.base?.equals(base, ignoreCase = true) == true }
     }
 
     companion object {
@@ -117,9 +115,9 @@ class PluginCatalog(
         /** The most plugins one index may list. */
         const val MAX_PLUGINS = 500
 
-        /** Whether [channel] may offer [m] at all: web plugins only, and in the store builds only official ones listed for them. */
+        /** Whether [channel] may offer [m] at all: in the store builds only official plugins listed for them. */
         fun offeredBy(channel: Channel, m: PluginManifest): Boolean =
-            m.kind == PluginKind.WEB && (channel == Channel.FULL || m.play && m.official)
+            channel == Channel.FULL || m.play && m.official
 
         /**
          * A pasted address as a web plugin's base: without its final `/manifest.json` or slash, query

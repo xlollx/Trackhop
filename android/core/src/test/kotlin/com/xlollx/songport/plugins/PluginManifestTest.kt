@@ -3,8 +3,6 @@ package com.xlollx.songport.plugins
 import com.xlollx.songport.plugins.PluginManifests.Parsed
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -51,29 +49,20 @@ class PluginManifestTest {
         assumeTrue(RegistryFiles.root != null)
         val m = ok(demo)
         assertEquals("org.trackhop.demo", m.id)
-        assertEquals(PluginKind.WEB, m.kind)
         assertEquals("1.0.0", m.version.toString())
         assertTrue(m.official && m.play)
         assertEquals(setOf(Capability.PLAYLISTS, Capability.LINKS, Capability.SEARCH), m.capabilities)
         assertEquals(PluginAuth.None, m.auth)
         assertEquals(WebSpec("https://demo.trackhop.org/plugin/v1", selfHosted = false, path = ""), m.web)
         assertEquals(setOf(PluginPlatform.ANDROID, PluginPlatform.DESKTOP, PluginPlatform.DOCKER), m.minAppVersion.keys)
-        assertNull(m.android)
         // Kept whole, and read back the same.
         assertEquals(m, ok(m.toJson()))
     }
 
-    @Test fun anAppPluginsCertificatesAreNormalised() {
-        assumeTrue(RegistryFiles.root != null)
-        val m = ok(File(RegistryFiles.root, "tests/fixtures/valid/app-connector.json").readText())
-        assertEquals(PluginKind.APP, m.kind)
-        assertEquals(PluginAuth.App, m.auth)
-        val a = m.android!!
-        assertEquals("org.example.connector", a.packageName)
-        assertEquals(setOf("AB".repeat(32), "CD".repeat(32)), a.certificates)
-        assertEquals(3L, a.minVersionCode)
-        assertFalse(m.official)
-        assertNotNull(m.notice)
+    @Test fun anotherKindOfPluginIsNotForThisTrackhop() {
+        val p = parse(Manifests.app("org.example.app")) as Parsed.Invalid
+        assertTrue(p.problems.toString(), "kind: must be \"web\"" in p.problems)
+        assertTrue(p.problems.toString(), "auth.type: \"none\" or \"key\"" in p.problems)
     }
 
     @Test fun aSelfHostedPluginHasNoFixedAddressAndAKey() {

@@ -107,7 +107,7 @@ private fun Web.found(f: PluginInstaller.Found): JsonObject = buildJsonObject {
 
 private fun manifestJson(m: com.xlollx.songport.plugins.PluginManifest) = buildJsonObject {
     put("id", m.id)
-    put("kind", m.kind.key)
+    put("kind", "web")
     put("name", m.name)
     put("version", m.version.toString())
     put("description", m.description)
@@ -156,7 +156,6 @@ private fun refusalText(r: PluginInstaller.Found.Refused): String = when (r.reas
     PluginInstaller.Reason.NOT_LISTED -> "Only plugins of the Trackhop plugin list can be added here."
     PluginInstaller.Reason.NOT_A_PLUGIN -> "This address does not answer like a Trackhop plugin" + (r.detail?.let { " ($it)" } ?: "") + "."
     PluginInstaller.Reason.INVALID -> "This plugin's manifest is not valid: ${r.detail.orEmpty()}"
-    PluginInstaller.Reason.NOT_WEB -> "Not a web plugin."
     PluginInstaller.Reason.OTHER_PLATFORM -> "This plugin is not for Desktop and Docker."
     PluginInstaller.Reason.NEEDS_NEWER_APP -> "This plugin needs Trackhop ${r.detail.orEmpty()} or newer."
     PluginInstaller.Reason.WRONG_ADDRESS -> "This plugin answers at another address" + (r.detail?.let { ": $it" } ?: "") + "."
@@ -296,7 +295,6 @@ private fun capabilityText(c: Capability) = when (c) {
     Capability.LINKS -> "Open the links it knows (only those are sent to it)"
     Capability.SEARCH -> "Search songs (a song's title, artists and album are sent to it)"
     Capability.WRITE -> "Create playlists and add or remove songs there"
-    Capability.SIGN_IN -> "Sign in"
 }
 
 /** The settings page's card that leads to the plugins. */

@@ -298,7 +298,6 @@ private fun capabilityText(ctx: android.content.Context, c: Capability): String 
         Capability.LINKS -> R.string.plugins24_cap_links
         Capability.SEARCH -> R.string.plugins24_cap_search
         Capability.WRITE -> R.string.plugins24_cap_write
-        Capability.SIGN_IN -> R.string.plugins24_cap_sign_in
     },
 )
 
@@ -313,7 +312,7 @@ private fun statusOf(ctx: android.content.Context, p: InstalledPlugin): String =
 private fun refusalText(ctx: android.content.Context, r: PluginInstaller.Found.Refused): String = when (r.reason) {
     PluginInstaller.Reason.NOT_AN_ADDRESS -> ctx.getString(R.string.plugins24_err_address)
     PluginInstaller.Reason.NOT_LISTED -> ctx.getString(R.string.plugins24_err_not_listed)
-    PluginInstaller.Reason.NOT_A_PLUGIN, PluginInstaller.Reason.NOT_WEB -> ctx.getString(R.string.plugins24_err_not_plugin)
+    PluginInstaller.Reason.NOT_A_PLUGIN -> ctx.getString(R.string.plugins24_err_not_plugin)
     PluginInstaller.Reason.INVALID -> ctx.getString(R.string.plugins24_err_invalid, r.detail.orEmpty())
     PluginInstaller.Reason.OTHER_PLATFORM -> ctx.getString(R.string.plugins24_err_platform)
     PluginInstaller.Reason.NEEDS_NEWER_APP -> ctx.getString(R.string.plugins24_needs_newer, r.detail.orEmpty())

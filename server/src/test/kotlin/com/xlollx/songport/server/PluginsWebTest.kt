@@ -1,7 +1,6 @@
 package com.xlollx.songport.server
 
 import com.sun.net.httpserver.HttpServer
-import com.xlollx.songport.plugins.PluginsSwitch
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
@@ -48,7 +47,7 @@ class PluginsWebTest {
     """.trimIndent()
 
     @Before fun start() {
-        PluginsSwitch.force = true
+        showPlugins(true)
         val data = tmp.newFolder("data")
         installServerConnectors()
         env = ServerEnv(data, Strings(emptyMap()), "https://songport.example.org")
@@ -75,7 +74,7 @@ class PluginsWebTest {
         server.stop(0)
         plugin.stop(0)
         ServerPlugins.storeRules = false
-        PluginsSwitch.force = null
+        showPlugins(null)
     }
 
     private fun api(method: String, path: String, body: String? = null): Pair<Int, JsonObject> {

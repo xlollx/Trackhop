@@ -4,8 +4,8 @@
     python3 tools/check_changes.py <base commit> [--owner]
 
 - A changed plugin needs a higher "version" (Trackhop shows the update by it).
-- Ids under org.trackhop. and Android packages under com.xlollx.songport are Trackhop's own:
-  only the repository owner may add or change them (--owner, set by the workflow).
+- Ids under org.trackhop. are Trackhop's own: only the repository owner may add or change them
+  (--owner, set by the workflow).
 - A plugin that gains "play": true is printed for the maintainer, who decides on each.
 
 Exit code 0: fine; 1: a problem (printed).
@@ -30,9 +30,7 @@ def version(text):
 
 
 def reserved(m):
-    pkg = ((m.get('app') or {}).get('android') or {}).get('package') or ''
-    pid = m.get('id') or ''
-    return pid.startswith('org.trackhop.') or pkg == 'com.xlollx.songport' or pkg.startswith('com.xlollx.songport.')
+    return str(m.get('id') or '').startswith('org.trackhop.')
 
 
 def git(*args):
@@ -72,7 +70,7 @@ def check(base, owner, read_old=None, read_new=None, listed=None):
                 problems.append('%s: a changed plugin needs a higher version than %s' % (path, (old or {}).get('version')))
         if reserved(m) or (old and reserved(old)):
             if not owner:
-                problems.append("%s: org.trackhop.* ids and Trackhop's own packages are for the repository owner only" % path)
+                problems.append("%s: org.trackhop.* ids are for the repository owner only" % path)
         if m.get('play') is True and not (old and old.get('play') is True):
             notes.append('%s: asks to be offered by the store builds ("play": true), the maintainer decides' % path)
     return problems, notes
