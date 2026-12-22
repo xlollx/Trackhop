@@ -531,7 +531,7 @@ The technical side of each connector (for a quick overview, see [Music services 
 | Service | Status | Login | What the build needs | Limits |
 |---------|--------|-------|----------------------|--------|
 | Spotify | complete | OAuth PKCE on Spotify's sign-in page, shown inside the app (a browser tab handed "Continue with Facebook" to the Facebook app, which then failed) | `SPOTIFY_CLIENT_ID`, redirect `songport://callback` | An app in *Development Mode* accepts 5 users and its owner needs Spotify Premium (February 2026 rules). *Extended Quota Mode* requires a registered company and 250,000 monthly active users. Since July 2026 the quota is counted per developer account, not per client ID. That is why the app walks each user through creating their own client ID: on Spotify this is the normal path. |
-| Apple Music | read and add, preview | MusicKit JS in an in-app WebView | `APPLE_DEVELOPER_TOKEN` (ES256 JWT, Apple Developer Program) | The API cannot remove tracks from a playlist: mirror syncs towards Apple Music only add and say so in the report. The developer token expires after at most 6 months. An Apple Music subscription is required. Library tracks do not expose an ISRC. |
+| Apple Music | read and add, preview; removals tried in the GitHub and F-Droid builds | MusicKit JS in an in-app WebView | `APPLE_DEVELOPER_TOKEN` (ES256 JWT, Apple Developer Program) | The documented API cannot remove tracks: the store builds only add in mirror syncs and say so in the report; the GitHub and F-Droid builds try to write the list again without them, once checked on the account. The developer token expires after at most 6 months. An Apple Music subscription is required. Library tracks do not expose an ISRC. |
 | YouTube Music | built into the GitHub/F-Droid build; in the store builds (Play, AppGallery) via the [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) | Google sign-in on Google's page | nothing: the Bridge is installed separately, outside Google Play | Uses the web player's internal interface: not an official API, against the YouTube Terms of Service, may break without notice. No quota. The Bridge shows the notice before sign-in. |
 | YouTube Music (Google API) | via YouTube Data API v3 | Google OAuth | `GOOGLE_CLIENT_ID` (Android OAuth client: package + SHA-1), YouTube Data API enabled, OAuth verification for the `youtube` scope | 100 searches a day (their own bucket since June 2026) and 10,000 units a day for the rest (insert 50) per project, shared by every user of the same build. With own credentials the quota is the user's. No ISRC. |
 | Spotify (web) | complete, built in (GitHub/F-Droid) or via the [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) | Spotify sign-in on Spotify's page | nothing, and no Premium | Talks to the web player's own backend (the GraphQL gateway and the playlist store open.spotify.com uses), with the player's session token and client token; the query hashes are read from the player's own code. Since December 2025 Spotify refuses first-party tokens on the public Web API, which is why this route no longer touches it. No ISRC on this route: matching is by title, artist and duration. Not an official route, against Spotify's terms, may break without notice. |
@@ -541,7 +541,7 @@ The technical side of each connector (for a quick overview, see [Music services 
 | TIDAL | complete | OAuth PKCE | `TIDAL_CLIENT_ID` | API v2 (JSON:API) still evolving; endpoints isolated in `TidalProvider.kt`. |
 | Jamendo | read: playlists, favourites (Liked songs), search; write: add favourites only | OAuth 2.0 authorization code with `state` (`api.jamendo.com/v3.0/oauth`), no PKCE; the refresh token rotates at every renewal | nothing in the build: the user's own Jamendo app (client ID and secret, [guide](docs/guide/jamendo-key.md)) | Official API. The v3.0 docs list no playlist write or favourite removal, so none is made. Creative Commons catalogue: most mainstream tracks are reported not found. Errors arrive as `headers.code` of a 200 answer (6 = rate limit, 12 = token). Endpoints isolated in `JamendoProvider.kt`; none checked against the live service. |
 | Deezer | preview; offered only with an app id (the build's or the user's) or to an account already added | OAuth implicit | `DEEZER_APP_ID` and an https redirect page (`docs/deezer-redirect.html`) | Trackhop has no Deezer app of its own and Deezer no longer creates new apps: without an app id the route is not offered, and Accounts › Add says why. Playlists read from Deezer carry no ISRC. Beta: limited real-world use. |
-| Audius | complete | OAuth PKCE (`api.audius.co/v1/oauth`, JSON token calls) | nothing in the build: the user's own API key (audius.co/settings › Developer Apps) and an https redirect (`docs/audius-redirect.html`) | Official API, `write` scope: playlists and favourites read and written; playlist writes replace the whole `playlist_contents` list. Few tracks carry an ISRC: matching by title and artist. Endpoints isolated in `AudiusProvider.kt`; none checked against the live service. |
+| Audius | preview | OAuth PKCE (`api.audius.co/v1/oauth`, JSON token calls) | nothing in the build: the user's own API key (audius.co/settings › Developer Apps) and an https redirect (`docs/audius-redirect.html`) | Official API, `write` scope: playlists and favourites read and written; playlist writes replace the whole `playlist_contents` list. Few tracks carry an ISRC: matching by title and artist. Endpoints isolated in `AudiusProvider.kt`; none checked against the live service. |
 | LiveOne (web) | presets (liked songs): read and add; built into the GitHub/F-Droid build, Docker and Desktop (not the Microsoft Store's), or via the Trackhop Bridge | LiveOne's own page in the app (Docker/Desktop: paste the `slackerUser` entry) | nothing | No public API: the web player's backend, unofficial. Playlists of one's own need LiveOne's paid plan (not handled yet); no removal; stations play only in the US. |
 | Subsonic / Navidrome (Airsonic, Gonic, Ampache, LMS) | complete | server URL, user, password (md5+salt token) | nothing | Starred tracks = likes. Ampache checks the token against the separate *Subsonic password* (or the API key) from *Preferences → Account*, not the account password; the app says so when Ampache refuses the login. |
 | Funkwhale | preview | pod URL, username, Subsonic password (md5+salt token) | nothing | A pod speaks a subset of Subsonic under `/rest` and names itself in every answer (`type: funkwhale`), so it runs on the Subsonic connector (`FunkwhaleProvider.kt`). From the pod's source: the *Subsonic password* of Settings is needed (not the account one); `star` and `updatePlaylist` read one id or one `songIndexToRemove` per call, so they go one by one (highest position first), and a removal by position is refused when the playlist has songs the pod does not list; `createPlaylist` with an id only adds, so no rewrite or reorder; an empty playlist answers 70 and reads as empty; no albums/artists, ratings, play counts or public switch. Not yet tried on a live pod. |
@@ -994,9 +994,8 @@ How Deezer (web) moves to a Family plan's profile (#82) follows the idea of
 
 ## Known limits
 
-- The connectors marked *preview* in the app (Apple Music, Deezer, SoundCloud with an account,
-  ListenBrainz) follow each service's documented API and work, but have had limited
-  real-world use: the app says so on the connector's card and asks for reports.
+- The connectors marked *preview* or *experimental* in the app have had limited real-world use: the
+  app says so and asks for reports.
 - YouTube (official API): the daily quota is 100 searches per key (their own bucket since June 2026), plus 10,000 units for the rest; long syncs
   need the Bridge or several days. Video title parsing is not perfect (doubtful tracks end up in
   "not found", never added by guesswork).
@@ -1005,13 +1004,15 @@ How Deezer (web) moves to a Family plan's profile (#82) follows the idea of
   tracks can take an hour or two.
 - Spotify: a Spotify developer client in development mode serves 5 users only; each user needs their
   own, or the Bridge sign-in.
-- Apple Music with a developer token: tracks can be added but not removed, and the token must be
-  regenerated every 6 months. The Apple ID sign-in removes tracks too.
-- Amazon Music: through the Bridge only, mapped from the web player's own calls; search results are
-  what its player would show, playlist by playlist.
-- Qobuz: no open API, files only.
-- SoundCloud: public sets and likes pages only, read-only, through the web player's interface (not
-  official). Private playlists still go through files. Not in the Google Play build.
+- Apple Music with a developer token: Apple's documented API only adds tracks (the GitHub and F-Droid
+  builds also try removals, by writing the playlist's list again), and the token must be regenerated
+  every 6 months. The Apple ID sign-in removes tracks too.
+- Amazon Music: no public API. Built into the GitHub and F-Droid builds, through the Bridge in the store
+  builds, mapped from the web player's own calls; not in Desktop or Docker.
+- Qobuz: no API for independent apps. The sign-in uses the web player (GitHub, F-Droid, Desktop, Docker,
+  or the Bridge); in the store builds without the Bridge, files only.
+- SoundCloud: no public API for new apps. Signing in with your account (GitHub, F-Droid, or the Bridge)
+  is preview; pasted public links are read only. Store builds without the Bridge use files.
 - Matching is by title, artists and duration (and ISRC when both sides expose it): remixes, live
   versions and covers are kept apart on purpose, and a track with a different title on the
   destination ends up in the review screen rather than being guessed.
