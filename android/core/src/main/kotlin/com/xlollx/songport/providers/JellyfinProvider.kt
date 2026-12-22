@@ -396,10 +396,11 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         return answer.mapNotNull { i -> toTrack(i)?.let { Listening.jellyfinPlay(i, it) } }
     }
 
-    /** The songs played most, sorted by the server itself (SortBy=PlayCount). */
-    override suspend fun topPlays(ctx: Env, n: Int): List<Listening.Play> =
-        userItems(ctx, "IncludeItemTypes=Audio&Recursive=true&Filters=IsPlayed&SortBy=PlayCount&SortOrder=Descending&EnableUserData=true&Limit=$n")["Items"].arr
-            .mapNotNull { i -> toTrack(i)?.let { Listening.jellyfinPlay(i, it) } }.filter { it.plays > 0 }.sortedByDescending { it.plays }
+    /** The songs played, sorted by the server itself (SortBy=PlayCount; the name keeps songs with as many plays in one order), a page at a time. */
+    override suspend fun topPlays(ctx: Env, n: Int, onProgress: (Int) -> Unit): Listening.Counted = playedPages(n, LIBRARY_PAGE, onProgress) { start, size ->
+        userItems(ctx, "IncludeItemTypes=Audio&Recursive=true&Filters=IsPlayed&SortBy=PlayCount,SortName&SortOrder=Descending&EnableUserData=true&StartIndex=$start&Limit=$size")["Items"].arr
+            .map { i -> toTrack(i)?.let { Listening.jellyfinPlay(i, it) } }
+    }
 
     override val searchesTitleOnly: Boolean get() = true
 

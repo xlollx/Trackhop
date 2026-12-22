@@ -1371,7 +1371,7 @@ internal object WrappedRun {
 
     /** [p]'s report for [period], with YouTube Music's recent plays carrying their videos' own pictures as covers. */
     private suspend fun report(ctx: Context, source: Listening.Source, p: MusicProvider, period: Listening.Period): Listening.Report =
-        readListening(ctx, source, p, period).let { r ->
+        readListening(ctx, source, p, period) { songs -> reading = mapOf(p.id to Triple(0, 0, songs)) }.let { r ->
             if (source != Listening.Source.YTM) r
             else r.copy(tracks = r.tracks.map { it.copy(cover = com.xlollx.songport.sync.DeezerCatalog.ownCover(it.track.id, p.serviceId).lastOrNull()) })
         }

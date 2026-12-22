@@ -78,6 +78,8 @@ internal object HopbackLabel {
         val songsTitle: String = "",
         /** "TYPE I", after C60 on the clear cassette. */
         val tapeType: String = "TYPE I",
+        /** Where the year goes: the year, or "All time" ([HopbackLabel.span]). */
+        val span: String = year.toString(),
         /** What a Hopback of libraries was made from ("From Spotify (4 playlists) and YouTube Music"); "" for one of listening. */
         val from: String = "",
     ) {
@@ -90,6 +92,12 @@ internal object HopbackLabel {
             stats, detail, from,
         ).filter { it.isNotBlank() }.joinToString(". ")
     }
+
+    /** What the label prints where the year goes: [allTime] for a Hopback of all time, else its year. */
+    fun span(w: Wrapped.Saved, allTime: String): String = if (HopbackDeck.allTime(w)) allTime else w.year.toString()
+
+    /** The line beside the wordmark: "Year Rewind · 2026", or [allTime] alone, which is no year rewound. */
+    fun heading(w: Wrapped.Saved, subtitle: String, allTime: String): String = if (HopbackDeck.allTime(w)) allTime else subtitle + " · " + w.year
 
     fun content(ctx: Context, w: Wrapped.Saved, locale: Locale = ctx.resources.configuration.locales[0]): Content {
         val res = ctx.resources
@@ -105,9 +113,11 @@ internal object HopbackLabel {
             w.age?.let { ctx.getString(R.string.hopback_card_speed_age, it) },
             w.decades.firstOrNull()?.let { ctx.getString(R.string.hopback_card_label_decade, ctx.getString(R.string.discover_wrapped_decade_label, it.decade)) },
         ).joinToString(" · ")
+        val allTime = ctx.getString(R.string.discover_wrapped_period_all)
         return Content(
             year = w.year,
-            heading = ctx.getString(R.string.hopback_subtitle) + " · " + w.year,
+            heading = heading(w, ctx.getString(R.string.hopback_subtitle), allTime),
+            span = span(w, allTime),
             artists = w.topArtists.take(Wrapped.TOP_ARTISTS).map { it.name },
             stats = stats, detail = detail,
             speed = w.age?.let { HopbackDeck.speed(it).label }.orEmpty(),
@@ -236,9 +246,15 @@ internal object HopbackLabel {
         c.drawCircle(cx, cy, lr * 0.93f, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = lr * 0.008f; color = (cream and 0x00FFFFFF) or 0x80000000.toInt() })
         rim(c, "TRACKHOP RECORDS", cx, cy, lr * 0.80f, paint(ctx, cream, lr * 0.11f, spacing = 0.2f), top = true)
         val center = Paint.Align.CENTER
+        // The year (or "All time") in the middle, smaller where it is wider than the label's safe circle there.
+        fun span(size: Float, y: Float) {
+            fun type(s: Float) = paint(ctx, cream, s, R.font.outfit_bold, align = center)
+            val (text, s) = Tape.fitText(k.span, lr * 1.18f, size, size / 2, lr * 0.004f) { t, s -> type(s).measureText(t) }
+            c.drawText(text, cx, y, type(s))
+        }
         if (tracklist) {
             c.drawText(k.name, cx, cy - lr * 0.48f, paint(ctx, cream, lr * 0.075f, spacing = 0.24f, align = center))
-            c.drawText(k.year.toString(), cx, cy - lr * 0.22f, paint(ctx, cream, lr * 0.20f, R.font.outfit_bold, align = center))
+            span(lr * 0.20f, cy - lr * 0.22f)
             c.drawText(k.side, cx - lr * 0.64f, cy - lr * 0.04f, paint(ctx, cream, lr * 0.066f, spacing = 0.18f, align = center))
             c.drawText("A", cx - lr * 0.64f, cy + lr * 0.14f, paint(ctx, cream, lr * 0.13f, R.font.outfit_bold, align = center))
             if (k.speed.isNotEmpty()) {
@@ -261,7 +277,7 @@ internal object HopbackLabel {
             val print = paint(ctx, cream, lr * 0.07f, spacing = 0.16f)
             rim(c, rimPrint("℗ ${k.year} · ", print, (PI * lr * 0.88f * 0.62f).toFloat()), cx, cy, lr * 0.88f, print, top = false)
         } else {
-            c.drawText(k.year.toString(), cx, cy + lr * 0.42f, paint(ctx, cream, lr * 0.26f, R.font.outfit_bold, align = center))
+            span(lr * 0.26f, cy + lr * 0.42f)
             c.drawText(listOf("${k.side} A", k.speed).filter { it.isNotBlank() }.joinToString(" · "), cx, cy + lr * 0.64f, paint(ctx, cream, lr * 0.10f, spacing = 0.14f, align = center))
         }
         c.restore()

@@ -273,9 +273,9 @@ internal fun RewindCard(s: StoryScope, clock: CardClock) {
             HopWordmark(78.dp, a.ink, clock = clock)
             SiteText(a.muted, 13.sp, Modifier.padding(top = 6.dp))
         }
-        val year = w.year.toString()
+        val allTime = stringResource(R.string.discover_wrapped_period_all)
         Text(
-            accented(stringResource(R.string.hopback_subtitle) + " · " + year, year, a.accent),
+            accented(HopbackLabel.heading(w, stringResource(R.string.hopback_subtitle), allTime), HopbackLabel.span(w, allTime), a.accent),
             style = disp(21.sp, FontWeight.Medium, 25.sp), color = a.ink, modifier = Modifier.padding(top = 14.dp, bottom = 10.dp),
         )
         val source = s.service?.name.orEmpty()

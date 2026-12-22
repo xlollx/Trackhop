@@ -143,8 +143,10 @@ internal fun listeningOffered(
 /**
  * What [p] ([s]'s connector) says the user listened to in [period]: the one place each source is
  * read, for the Wrapped and the poster alike. Blocking calls: run it off the main thread.
+ * A personal server's songs are read up to [songs], all those played where they are fewer; [onSongs] gets how many
+ * were found so far.
  */
-internal suspend fun readListening(ctx: Context, s: Listening.Source, p: MusicProvider, period: Listening.Period): Listening.Report {
+internal suspend fun readListening(ctx: Context, s: Listening.Source, p: MusicProvider, period: Listening.Period, songs: Int = Listening.MAX_PLAYED, onSongs: (Int) -> Unit = {}): Listening.Report {
     val env = ctx.env
     return Listening.logged(env, s, period) { when (s) {
         Listening.Source.LASTFM -> (p as LastFmProvider).listening(env, period)
@@ -161,7 +163,7 @@ internal suspend fun readListening(ctx: Context, s: Listening.Source, p: MusicPr
         Listening.Source.DEEZER -> (p as DeezerProvider).listening(env)
         Listening.Source.TIDAL -> (p as TidalProvider).listening(env, period)
         Listening.Source.SUBSONIC, Listening.Source.JELLYFIN, Listening.Source.EMBY,
-        Listening.Source.PLEX, Listening.Source.LYRION -> Listening.fromCounts((p as PlayCounts).topPlays(env))
+        Listening.Source.PLEX, Listening.Source.LYRION -> Listening.fromCounts((p as PlayCounts).topPlays(env, songs, onSongs))
         Listening.Source.YTM -> Listening.fromHistory(p.tracks(ctx, MusicProvider.RECENT_ID))
         Listening.Source.APPLE -> (p as AppleMusicProvider).listening(env, period)
     } }

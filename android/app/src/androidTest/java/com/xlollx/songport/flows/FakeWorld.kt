@@ -169,7 +169,7 @@ class FakeProvider(
 
     /** A personal server's play counts (Jellyfin's, for the Wrapped and the poster from 1.18): none counted yet. */
     override suspend fun playlistPlays(ctx: Env, playlistId: String): List<com.xlollx.songport.sync.Listening.Play> = emptyList()
-    override suspend fun topPlays(ctx: Env, n: Int): List<com.xlollx.songport.sync.Listening.Play> = emptyList()
+    override suspend fun topPlays(ctx: Env, n: Int, onProgress: (Int) -> Unit) = com.xlollx.songport.sync.Listening.Counted(emptyList(), all = true)
 
     override val familyName: String get() = displayName
     override val requiresAuth: Boolean get() = !linkOnly
