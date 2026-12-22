@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -109,48 +110,56 @@ fun FirstSyncSheet(
     onSeeAll: () -> Unit,
 ) {
     val ctx = LocalContext.current
-    // Asked off the main thread: a web connector on a store build is another app.
-    val groups by produceState<FirstServices.Groups?>(null) {
-        value = withContext(Dispatchers.IO) {
-            FirstServices.of(addableServices(ctx)) { FirstServices.needsKey(it.setupGuide != null, it.isConfigured(ctx), it.usesOwnCredentials(ctx)) }
+    // Open in full: at half height the second group, ready without a key, would be out of sight.
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        // Asked off the main thread: a web connector on a store build is another app. Kept in the sheet's
+        // own composition, where it is read: a state read first in a window made after it can miss its change.
+        val g by produceState<FirstServices.Groups?>(null) {
+            value = withContext(Dispatchers.IO) {
+                FirstServices.of(addableServices(ctx)) { FirstServices.needsKey(it.setupGuide != null, it.isConfigured(ctx), it.usesOwnCredentials(ctx)) }
+            }
         }
+        SheetBody(g, onPick, onServer, onFile, onCharts, onSeeAll)
     }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        val g = groups
-        Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                stringResource(R.string.first_sync_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 8.dp).semantics { heading() },
-            )
-            Text(
-                stringResource(R.string.first_sync_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 8.dp),
-            )
-            if (g != null) {
-                val key: @Composable () -> Unit = {
-                    if (g.withKey.isNotEmpty()) {
-                        GroupTitle(stringResource(R.string.first_group_key), stringResource(R.string.first_group_key_note))
-                        g.withKey.forEach { p -> ServiceRow(p, withKey = true) { onPick(p) } }
-                    }
+}
+
+@Composable
+private fun SheetBody(
+    g: FirstServices.Groups?, onPick: (MusicProvider) -> Unit, onServer: () -> Unit, onFile: () -> Unit, onCharts: () -> Unit, onSeeAll: () -> Unit,
+) {
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            stringResource(R.string.first_sync_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 8.dp).semantics { heading() },
+        )
+        Text(
+            stringResource(R.string.first_sync_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 8.dp),
+        )
+        if (g != null) {
+            val key: @Composable () -> Unit = {
+                if (g.withKey.isNotEmpty()) {
+                    GroupTitle(stringResource(R.string.first_group_key), stringResource(R.string.first_group_key_note))
+                    g.withKey.forEach { p -> ServiceRow(p, withKey = true) { onPick(p) } }
                 }
-                val ready: @Composable () -> Unit = {
-                    GroupTitle(stringResource(R.string.first_group_ready), null)
-                    g.ready.forEach { p -> ServiceRow(p, withKey = false) { onPick(p) } }
-                    if (g.server) StartRow(
-                        { StatusMark(Icons.Filled.Dns, Tone.Accent) },
-                        stringResource(R.string.services_group_servers), stringResource(R.string.first_server_note), onServer,
-                    )
-                    g.files?.let { StartRow({ ServiceLogo(it, 40.dp) }, stringResource(R.string.first_file), stringResource(R.string.first_file_note), onFile) }
-                    g.charts?.let { StartRow({ ServiceLogo(it, 40.dp) }, stringResource(R.string.charts_label), stringResource(R.string.first_charts_note), onCharts) }
-                }
-                if (g.readyFirst) { ready(); key() } else { key(); ready() }
             }
-            TextButton(onClick = onSeeAll, modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.first_sync_see_all))
+            val ready: @Composable () -> Unit = {
+                GroupTitle(stringResource(R.string.first_group_ready), null)
+                g.ready.forEach { p -> ServiceRow(p, withKey = false) { onPick(p) } }
+                if (g.server) StartRow(
+                    { StatusMark(Icons.Filled.Dns, Tone.Accent) },
+                    stringResource(R.string.services_group_servers), stringResource(R.string.first_server_note), onServer,
+                )
+                g.files?.let { StartRow({ ServiceLogo(it, 40.dp) }, stringResource(R.string.first_file), stringResource(R.string.first_file_note), onFile) }
+                g.charts?.let { StartRow({ ServiceLogo(it, 40.dp) }, stringResource(R.string.charts_label), stringResource(R.string.first_charts_note), onCharts) }
             }
+            if (g.readyFirst) { ready(); key() } else { key(); ready() }
+        }
+        TextButton(onClick = onSeeAll, modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.first_sync_see_all))
         }
     }
 }
