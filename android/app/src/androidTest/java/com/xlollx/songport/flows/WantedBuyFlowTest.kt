@@ -44,7 +44,7 @@ class WantedBuyFlowTest : FlowTest() {
         waitText(s(R.string.wanted_where_title))
         waitText(s(R.string.wanted_where_server))
         waitText(s(R.string.server_err_off, s(R.string.server_locks_title)))
-        waitNode("the way to link it", hasClickAction() and hasText(s(R.string.server_locks_title)))
+        waitFor("the way to link it") { compose.onAllNodes(hasClickAction() and hasText(s(R.string.server_locks_title))).fetchSemanticsNodes().isNotEmpty() }
         org.junit.Assert.assertFalse("nothing to send to", exists(s(R.string.wanted_where_send_now)))
         // The phone's own folder is its own entry.
         waitText(s(R.string.wanted_where_phone))
