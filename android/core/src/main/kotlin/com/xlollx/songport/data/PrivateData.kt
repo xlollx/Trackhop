@@ -1,5 +1,6 @@
 package com.xlollx.songport.data
 
+import com.xlollx.songport.net.ServiceHosts
 import com.xlollx.songport.notify.Notify
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.CredentialsProvider
@@ -32,7 +33,8 @@ class PrivateData(val servers: List<String>, val secrets: List<String>, val peop
             ids.distinct().forEach { id ->
                 part {
                     val t = env.tokens.get(id) ?: return@part
-                    for (key in ADDRESSES) t.extra[key]?.let { servers += it }
+                    // Not a service's own address (the AI's "https://api.openai.com/v1").
+                    for (key in ADDRESSES) t.extra[key]?.takeUnless { ServiceHosts.known(it.substringAfter("://").substringBefore('/').substringBefore(':')) }?.let { servers += it }
                     secrets += CredentialsProvider.headerValuesOf(t.extra)
                     (listOfNotNull(t.accessToken, t.refreshToken) + t.extra.filterKeys { it !in PLAIN && it !in ADDRESSES }.values).forEach { secrets += parts(it) }
                     listOf(t.userName, t.userId, t.extra["channelName"].orEmpty()).forEach { n ->
