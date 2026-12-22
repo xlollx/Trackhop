@@ -261,7 +261,7 @@ From then on:
 - **Only when you ask**: `WATCHTOWER_HTTP_API_PERIODIC_POLLS: "false"` turns the night schedule off; the
   updater then installs a new version only when asked (below).
 - **Which version**: the updater follows the tag you wrote in the image. With `:latest` it installs
-  each release; with a version tag (`:2.3.12`) it finds nothing new, ever.
+  each release; with a version tag (`:2.4.5`) it finds nothing new, ever.
 - **Turn it off**: `docker compose rm -sf trackhop-updater`, and delete its block. Trackhop and its data are
   not touched.
 - **The updater itself** stays on the version you pinned. To take a newer one, read its
@@ -329,7 +329,7 @@ of [Update by hand](#update-by-hand) work everywhere. Names of menus change betw
 ### Stay on a version
 
 `latest` moves with every release. To choose when, pin the version you run (it is in Settings › Updates
-and in the page's footer): `image: ghcr.io/xlollx/trackhop:2.3.12` in the Compose file, or the same tag in
+and in the page's footer): `image: ghcr.io/xlollx/trackhop:2.4.5` in the Compose file, or the same tag in
 `docker run`. A version tag never changes, so nothing, an updater included, replaces it: the notice in
 Settings › Updates still says when a newer one is out, and you change the number when you choose, then
 `docker compose pull && docker compose up -d`.
@@ -390,8 +390,8 @@ beside the data as `store.json.newer-…`; going forward again later reads it as
 | Koel (preview) | yes | The server's address, your Koel email and the Subsonic API key from your Koel profile (*Profile › Subsonic*), not your Koel password |
 | Funkwhale (preview) | yes | The pod's address, your username and the Subsonic password from *Settings › Subsonic*, not your account password |
 | Synology Audio Station (experimental) | yes | Your NAS address with the DSM port and your DSM login; no 2-step verification on that account. [More](synology-audio-station) |
-| Last.fm | yes, as a source; Loved tracks also as a target | Your user name; to love tracks, your password once (only the session Last.fm gives back is kept) and `LASTFM_SHARED_SECRET` |
-| ListenBrainz | yes, as a source | Your user name |
+| Last.fm | yes, as a source; Loved tracks also as a target | Your user name (a public profile is read without a key). To love tracks: an API key and secret of a **Last.fm Pro** account and your password once (only the session Last.fm gives back is kept), or the cookies of a browser signed in to last.fm (unofficial) |
+| ListenBrainz | yes (preview); a target too with your token | Your user name; add your user token to write playlists and loved tracks |
 | SoundCloud | yes, as a source (unofficial) | Nothing: pick it as the source of a new sync and paste a public set or likes link. [More](soundcloud) |
 | NetEase Cloud Music, QQ Music, Anghami | yes, as sources (unofficial) | Nothing: pick one as the source of a new sync and paste a public playlist link. [More](netease-qq-music) |
 | JioSaavn | yes, as a source (unofficial) | Nothing: pick it as the source of a new sync and paste a public playlist, album or song link |
