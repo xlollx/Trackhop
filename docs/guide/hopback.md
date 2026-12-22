@@ -54,6 +54,12 @@ that have no year-end recap at all, and it can mix several of them into one Hopb
    *Tools › Hopback*.
 2. **Connect your service**: *Accounts → Add connector*, signing in on the service's own page.
    One service is enough.
+
+   With the **Google Play** or **AppGallery** app, services connect through their official interfaces:
+   Spotify and YouTube Music ask for a free developer key of your own (Spotify requires Premium for
+   it), and Amazon Music, Qobuz and the sign-ins without a key need the
+   [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest). The GitHub and
+   F-Droid builds have them built in: [which Trackhop?](versions)
 3. Open the **Discover** tab and tap **Hopback**.
 4. **Made from** says what your Hopback will be made from. To change it, tap **Change**: under
    **Make a new Hopback from**, pick
