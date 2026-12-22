@@ -55,7 +55,9 @@ class SoundCloudWebClientContractTest {
         sc = SoundCloudWebClient(app)
     }
 
-    @After fun tearDown() { BridgeMock.stop(); SoundCloudRenewal.hiddenPage = realPage; BridgeNet.logSink = null }
+    @After fun tearDown() { BridgeMock.stop(); SoundCloudRenewal.hiddenPage = realPage; BridgeNet.logSink = null; SoundCloudWebClient.maxLikes = mostLikes }
+
+    private val mostLikes = SoundCloudWebClient.maxLikes
 
     private val realPage = SoundCloudRenewal.hiddenPage
     /** The old token each hidden page was opened to replace. */
@@ -161,19 +163,67 @@ class SoundCloudWebClientContractTest {
         try { sc.tracks("__liked__"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("not JSON")) }
     }
 
-    /** Ten thousand likes read and more to come: an error that says so, never the first ten thousand as the whole list. */
-    @Test fun moreLikesThanAreReadIsAnErrorNotACutList() {
-        var from = 0L
+    /** An account with [likes] liked tracks, two hundred a page; with no number, pages without end. */
+    private fun likesByThePage(likes: Int? = null) {
+        var from = 0
         BridgeMock.fixed = { r ->
             if (r.requestUrl!!.encodedPath == "/me") MockResponse().setBody(me)
             else if (r.requestUrl!!.encodedPath.endsWith("/track_likes")) {
-                val page = (0 until 200).joinToString(",") { """{"created_at":"2026-05-01T10:00:00Z","kind":"like","track":{"id":${from + it},"kind":"track","title":"T"}}""" }
-                from += 200
-                MockResponse().setBody("""{"collection":[$page],"next_href":"https://api-v2.soundcloud.com/users/123/track_likes?offset=$from&limit=200"}""")
+                val to = minOf(from + 200, likes ?: Int.MAX_VALUE)
+                val page = (from until to).joinToString(",") { """{"created_at":"2026-05-01T10:00:00Z","kind":"like","track":{"id":$it,"kind":"track","title":"T"}}""" }
+                from = to
+                val next = if (likes != null && to >= likes) "null" else """"https://api-v2.soundcloud.com/users/123/track_likes?offset=$from&limit=200""""
+                MockResponse().setBody("""{"collection":[$page],"next_href":$next}""")
             } else null
         }
-        try { sc.tracks("__liked__"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("more than 10000 liked tracks")) }
-        assertEquals(50, BridgeMock.all.count { it.requestUrl!!.encodedPath.endsWith("/track_likes") })
+    }
+    private fun likePages() = BridgeMock.all.count { it.requestUrl!!.encodedPath.endsWith("/track_likes") }
+
+    /** No ten thousand any more: ten thousand likes and two hundred are read to the last, where they were cut (then refused). */
+    @Test fun moreThanTenThousandLikesAreReadToTheirEnd() {
+        likesByThePage(10_200)
+        assertEquals(10_200, sc.tracks("__liked__").size)
+    }
+
+    /**
+     * More likes than are ever read: the ones read go on with the account's count of them all, so
+     * that Trackhop adds from them and removes nothing for the rest. Never an error that stops a
+     * sync that only adds, never the ones read as the whole list.
+     */
+    @Test fun likesPastTheMostThatAreReadGoOnWithTheAccountsCount() {
+        SoundCloudWebClient.maxLikes = 400
+        me = """{"id":123,"kind":"user","username":"scuser","permalink":"scuser","likes_count":1000}"""
+        likesByThePage(1000)
+        val l = sc.likedCounted()
+        assertEquals(400, l.tracks.size)
+        assertEquals(1000, l.total)
+        assertEquals(2, likePages())
+    }
+
+    /** Past the stop with no count to give Trackhop (another account's likes, or an account that states none): not synced, as a list cut there would pass for the whole one. */
+    @Test fun likesPastTheMostThatAreReadWithNoCountAreAnError() {
+        SoundCloudWebClient.maxLikes = 400
+        likesByThePage()
+        try { sc.likedCounted(); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("more than 400 liked tracks")) }
+        assertEquals(2, likePages())
+    }
+
+    /** A count under what came says nothing of what is left: an error too. */
+    @Test fun likesPastTheMostThatAreReadWithACountUnderThemAreAnError() {
+        SoundCloudWebClient.maxLikes = 400
+        me = """{"id":123,"kind":"user","username":"scuser","permalink":"scuser","likes_count":300}"""
+        likesByThePage()
+        try { sc.likedCounted(); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("more than 400 liked tracks")) }
+    }
+
+    /** A few likes past the stop are read: a list cut there is always short by more than a count is off by, which is what holds Trackhop's removals. */
+    @Test fun aFewLikesPastTheMostThatAreReadAreReadToTheirEnd() {
+        SoundCloudWebClient.maxLikes = 400
+        me = """{"id":123,"kind":"user","username":"scuser","permalink":"scuser","likes_count":405}"""
+        likesByThePage(405)
+        val l = sc.likedCounted()
+        assertEquals(405, l.tracks.size)
+        assertEquals(3, likePages())
     }
 
     @Test fun likedTracksFollowNextHrefAndCarryTheLikeDate() {
@@ -731,12 +781,33 @@ class SoundCloudWebClientContractTest {
         assertEquals(15, BridgeMock.calls.size)
     }
 
-    /** Fewer tracks than SoundCloud counts for the set (or an entry with no id): written back, the ones left out would leave the set. */
+    /** Far fewer tracks than SoundCloud counts for the set, read twice (or an entry with no id): written back, the ones left out would leave the set. */
     @Test fun aSetReadShortOfItsCountIsNeverWrittenBack() {
-        answer("""{"id":1001,"kind":"playlist","title":"Mine","track_count":3,"user_id":123,"tracks":[${stub(301)},${stub(303)}]}""")
-        try { sc.add("1001", listOf("401")); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 2 of the 3")) }
+        repeat(2) { answer("""{"id":1001,"kind":"playlist","title":"Mine","track_count":6,"user_id":123,"tracks":[${stub(301)},${stub(303)}]}""") }
+        try { sc.add("1001", listOf("401")); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 2 of the 6")) }
         answer("""{"id":1001,"kind":"playlist","title":"Mine","track_count":2,"user_id":123,"tracks":[${stub(301)},{"kind":"track"}]}""")
         try { sc.rename("1001", "New name"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("nothing was changed")) }
+        assertEquals(listOf("GET", "GET", "GET"), BridgeMock.calls.map { it.method })
+    }
+
+    /**
+     * A set with a track SoundCloud counts and does not list (hidden, withdrawn) is one short of its
+     * count at every read: read twice the same, it is the set as it is and the change is written, as
+     * it was before the count was looked at. Refused, no change could ever be made to that set.
+     */
+    @Test fun aSetATrackUnderItsCountTwiceTheSameIsWritten() {
+        repeat(2) { answer("""{"id":1001,"kind":"playlist","title":"Mine","track_count":3,"user_id":123,"tracks":[${stub(301)},${stub(303)}]}""") }
+        answer("{}")
+        sc.add("1001", listOf("401"))
+        assertEquals(listOf("GET", "GET", "PUT"), BridgeMock.calls.map { it.method })
+        assertEquals("[301,303,401]", call(2).json()["playlist"]["tracks"].toString())
+    }
+
+    /** One short the first time and another list the second: a page still loading, not the set as it is. Nothing is written. */
+    @Test fun aSetReadShortAndThenOtherwiseIsNotWritten() {
+        answer("""{"id":1001,"kind":"playlist","title":"Mine","track_count":3,"user_id":123,"tracks":[${stub(301)},${stub(303)}]}""")
+        answer("""{"id":1001,"kind":"playlist","title":"Mine","track_count":3,"user_id":123,"tracks":[${stub(301)}]}""")
+        try { sc.add("1001", listOf("401")); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("nothing was changed")) }
         assertEquals(listOf("GET", "GET"), BridgeMock.calls.map { it.method })
     }
 

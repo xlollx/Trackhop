@@ -847,6 +847,32 @@ class FakeServerProvidersTest {
         assertTrue(e.toString(), e is com.xlollx.songport.model.ProviderException && e.message!!.contains("listed 2 of the 5"))
     }
 
+    /**
+     * A server that counts a favourite or two it never lists: the favourites as they are, read like
+     * yesterday (refused, they could never be read again). The last hundred lost from five thousand
+     * are 2% of them, and a lost page all the same: an error.
+     */
+    @Test fun jellyfinFavouritesALittleUnderTheCountAreReadAndALostPageOfManyIsNot() = runBlocking {
+        var favs = (1..2).map { "f$it" }
+        var counted = 4
+        answer = { r ->
+            when {
+                r.path == "/Items" && r.query["Filters"] == listOf("IsFavorite") -> {
+                    val from = r.query["StartIndex"]?.single()?.toInt() ?: 0
+                    val limit = r.query["Limit"]?.single()?.toInt() ?: 100
+                    200 to favs.drop(from).take(limit).joinToString(",", """{"Items":[""", """],"TotalRecordCount":$counted}""") { """{"Id":"$it","Name":"$it"}""" }
+                }
+                else -> jellyfin12(r)
+            }
+        }
+        val p = JellyfinProvider()
+        p.login(ctx, url, "admin", "pw")
+        assertEquals(favs, p.tracks(ctx, MusicProvider.LIKED_ID).map { it.id })
+        favs = (1..4900).map { "f$it" }; counted = 5000
+        val e = runCatching { p.tracks(ctx, MusicProvider.LIKED_ID) }.exceptionOrNull()
+        assertTrue(e.toString(), e is com.xlollx.songport.model.ProviderException && e.message!!.contains("listed 4900 of the 5000"))
+    }
+
     @Test fun jellyfinBeforeTheNewRoutesFallsBackToThePerUserOnesAndRemembers() = runBlocking {
         answer = { r ->
             when {

@@ -44,14 +44,22 @@ class PlexContractTest : ContractTest() {
         noMoreRequests()
     }
 
-    /** The server counts three and its listing ends at two: an error, never a list with one unrated. */
+    /** The server counts six and its listing ends at two: an error, never a list with four unrated. */
     @Test fun fiveStarSongsThatEndBeforeTheServersCountAreAnError() = runBlocking {
+        json("""{"MediaContainer":{"Directory":[{"key":"3","type":"artist"}]}}""")
+        json("""{"MediaContainer":{"size":2,"totalSize":6,"offset":0,"Metadata":[${track(1, 10)},${track(2, 10)}]}}""")
+        json("""{"MediaContainer":{"size":0,"totalSize":6,"offset":2}}""")
+        try { plex.tracks(env, MusicProvider.LIKED_ID); org.junit.Assert.fail() } catch (e: com.xlollx.songport.model.ProviderException) {
+            assertEquals(true, e.message!!.contains("listed 2 of the 6"))
+        }
+    }
+
+    /** The server counts one it never lists: the five-star songs as they are, read like yesterday. Refused, they could never be read again. */
+    @Test fun fiveStarSongsOneUnderTheServersCountAreRead() = runBlocking {
         json("""{"MediaContainer":{"Directory":[{"key":"3","type":"artist"}]}}""")
         json("""{"MediaContainer":{"size":2,"totalSize":3,"offset":0,"Metadata":[${track(1, 10)},${track(2, 10)}]}}""")
         json("""{"MediaContainer":{"size":0,"totalSize":3,"offset":2}}""")
-        try { plex.tracks(env, MusicProvider.LIKED_ID); org.junit.Assert.fail() } catch (e: com.xlollx.songport.model.ProviderException) {
-            assertEquals(true, e.message!!.contains("listed 2 of the 3"))
-        }
+        assertEquals(listOf("1", "2"), plex.tracks(env, MusicProvider.LIKED_ID).map { it.id })
     }
 
     /** Liking rates five stars and is registered; unliking clears only what Trackhop rated. */

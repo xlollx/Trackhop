@@ -474,7 +474,7 @@ class YtmClient(private val host: YtmHost) {
         // also counts entries YouTube never lists, so a listing that reached its end is taken as it is
         // (Trackhop has the playlists' counts and removes nothing on one short of them), and the
         // measure of "fewer" is Trackhop's own (a couple of rows, or 2%).
-        if (wanted == null && cut && declared - rows > maxOf(2, declared / 50)) {
+        if (wanted == null && cut && ListingEnd.short(declared, rows)) {
             throw BridgeException("YouTube Music listed $rows of the $declared songs of this playlist and stopped before its end: try again in a while")
         }
         return out.values.toList()

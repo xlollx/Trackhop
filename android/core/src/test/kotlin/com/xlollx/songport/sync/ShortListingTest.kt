@@ -89,6 +89,48 @@ class ShortListingTest {
         assertEquals(100, dst.lists["t"]!!.size)
     }
 
+    /**
+     * Liked songs read up to the most a connector reads (a list longer than that), handed on with
+     * the service's count of them all: [listed] songs of the [counted], the first eighty already on
+     * the target, which also holds ten songs from past the stop.
+     */
+    private fun likesCutAt(listed: Int, counted: Int, mirror: Boolean): SyncJob {
+        src = object : MemoryService("ssrc") {
+            override suspend fun likedCount(ctx: com.xlollx.songport.platform.Env) = com.xlollx.songport.providers.LikedCount(counted)
+        }
+        Providers.testDoubles = listOf(src, dst)
+        src.catalogue += (1..100).map { t("s", it) }
+        src.lists[com.xlollx.songport.providers.MusicProvider.LIKED_ID] = (1..listed).map { t("s", it) }.toMutableList()
+        dst.lists["t"] = ((1..80) + (91..100)).map { t("d", it) }.toMutableList()
+        return SyncJob(id = "j", name = "likes", source = PlaylistRef("ssrc", com.xlollx.songport.providers.MusicProvider.LIKED_ID, "Liked songs"),
+            target = PlaylistRef("sdst", "t", "t"), mirrorRemovals = mirror).also { env.store.upsertJob(it) }
+    }
+
+    /** Above the most that are read, a sync that only adds goes on as it did: the songs read are added, nothing else happens. */
+    @Test fun likedSongsCutAtTheMostThatAreReadStillAddInASyncThatOnlyAdds() = runBlocking {
+        val r = SyncEngine(env).run(likesCutAt(listed = 90, counted = 200, mirror = false))
+        assertTrue(r.error, r.ok)
+        assertEquals(10, r.added)
+        assertEquals(0, r.removed)
+        assertEquals(100, dst.lists["t"]!!.size)
+    }
+
+    /** The same list in a sync that removes: the songs past the stop are not gone from the likes, so nothing is taken off the target for them. */
+    @Test fun likedSongsCutAtTheMostThatAreReadRemoveNothingInAMirror() = runBlocking {
+        val r = SyncEngine(env).run(likesCutAt(listed = 90, counted = 200, mirror = true))
+        assertEquals("error_listed_short(ssrc,90,200)", r.error)
+        assertEquals(0, r.removed)
+        assertEquals("the ten from past the stop are still there", 90, dst.lists["t"]!!.size)
+    }
+
+    /** A count a song or two above the liked songs that come (one the service counts and never sends) holds nothing: the mirror removes as it did. */
+    @Test fun likedSongsASongUnderTheServicesCountMirrorAsBefore() = runBlocking {
+        val r = SyncEngine(env).run(likesCutAt(listed = 90, counted = 91, mirror = true))
+        assertTrue(r.error, r.ok)
+        assertEquals(10, r.removed)
+        assertEquals(10, r.added)
+    }
+
     @Test fun thePreviewSaysItAndARunConfirmedThereGoesThrough() = runBlocking {
         // The service hides five songs for good (it counts them and never lists them).
         src.shortReads += listOf(95, 95)

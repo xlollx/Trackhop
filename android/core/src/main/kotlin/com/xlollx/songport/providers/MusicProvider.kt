@@ -763,6 +763,20 @@ object Providers {
  * track the service no longer sends), each with its id where it had one and whatever name came with
  * it. Those are liked all the same: never taken for unlikes.
  */
+/**
+ * Whether a listing was cut before its end, against the [total] its server counts for it: a page
+ * came back empty (or repeated) at [emptyAt], the entries asked for before it, with more than a
+ * couple still counted after it (a lost page, even where it is under 2% of a long list); or, every
+ * page having come, the [seen] entries are short of the total by the engine's own measure
+ * ([com.xlollx.songport.sync.answeredShort]). A count a little above what comes is no lost page:
+ * refused for an entry the server counts and never sends, that listing would never be read again.
+ */
+internal fun listingCut(total: Int, seen: Int, emptyAt: Int? = null): Boolean =
+    (emptyAt != null && total - emptyAt > 2) || com.xlollx.songport.sync.answeredShort(total, seen)
+
+/** A reading that reached its upper stop with [seen] of [total] entries (null: no count): the little that is left is read all the same, so that a list cut there is always one the engine sees as short. */
+internal fun nearlyAll(total: Int?, seen: Int): Boolean = total != null && total > seen && !com.xlollx.songport.sync.answeredShort(total, seen)
+
 data class LikedCount(val total: Int, val skipped: List<Track> = emptyList()) {
     /** The [listed] songs and the skipped entries make the total: no page was left out. */
     fun whole(listed: Int): Boolean = listed + skipped.size >= total

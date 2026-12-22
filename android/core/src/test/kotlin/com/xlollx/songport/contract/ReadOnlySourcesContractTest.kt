@@ -15,6 +15,7 @@ import com.xlollx.songport.providers.MusicProvider
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -52,20 +53,61 @@ class LastFmContractTest : ContractTest() {
         noMoreRequests()
     }
 
-    /** Fifty pages read and Last.fm counts more: an error that says so, never the first ten thousand as the whole list. */
-    @Test fun moreLovedTracksThanAreReadIsAnErrorNotACutList() = runBlocking {
-        signIn()
-        for (p in 1..50) json(page("[${loved(p)}]", p, 51, 10_001))
-        try { lf.tracks(env, MusicProvider.LIKED_ID); fail() } catch (e: ProviderException) { assertTrue(e.message, e.message!!.contains("more than 10000 loved tracks")) }
-        repeat(50) { next() }
-        noMoreRequests()
+    /** The most pages of loved tracks read, lowered for a test (a hundred thousand tracks otherwise). */
+    private suspend fun <T> readingAtMost(pages: Int, block: suspend () -> T): T {
+        val before = com.xlollx.songport.providers.AudioscrobblerProvider.maxLovedPages
+        com.xlollx.songport.providers.AudioscrobblerProvider.maxLovedPages = pages
+        try { return block() } finally { com.xlollx.songport.providers.AudioscrobblerProvider.maxLovedPages = before }
     }
 
-    /** The fiftieth page is the last one Last.fm has: the whole list, no error. */
+    /** No fifty pages any more: ten thousand loved tracks and one are read to the last, where they were cut (then refused). */
+    @Test fun moreThanTenThousandLovedTracksAreReadToTheirEnd() = runBlocking {
+        signIn()
+        for (p in 1..51) json(page("[${loved(p)}]", p, 51, 51))
+        assertEquals(51, lf.tracks(env, MusicProvider.LIKED_ID).size)
+        assertNull(lf.likedCount(env))
+    }
+
+    /**
+     * More loved tracks than are ever read: the ones read go on with Last.fm's count of them all, so
+     * that a sync adds from them and removes nothing for the rest. Never an error that stops a sync
+     * that only adds, never the ones read as the whole list.
+     */
+    @Test fun lovedTracksPastTheMostThatAreReadGoOnWithLastFmsCount() = runBlocking {
+        signIn()
+        for (p in 1..3) json(page("[${loved(p)}]", p, 51, 51))
+        val read = readingAtMost(3) { lf.tracks(env, MusicProvider.LIKED_ID) }
+        assertEquals(3, read.size)
+        assertEquals(51, lf.likedCount(env)!!.total)
+        repeat(3) { next() }
+        noMoreRequests()
+        // The next reading is whole: its count is no longer held against it.
+        json(page("[${loved(1)}]", 1, 1, 1))
+        lf.tracks(env, MusicProvider.LIKED_ID)
+        assertNull(lf.likedCount(env))
+    }
+
+    /** Past the stop with no count to give Trackhop: a list cut there would pass for the whole one, so it is not synced. */
+    @Test fun lovedTracksPastTheMostThatAreReadWithNoCountAreAnError() = runBlocking {
+        signIn()
+        for (p in 1..3) json("""{"lovedtracks":{"track":[${loved(p)}],"@attr":{"user":"rj","totalPages":"51","page":"$p","perPage":"200"}}}""")
+        try { readingAtMost(3) { lf.tracks(env, MusicProvider.LIKED_ID) }; fail() } catch (e: ProviderException) { assertTrue(e.message, e.message!!.contains("more than 600 loved tracks")) }
+    }
+
+    /** A track or two past the stop are read: a list cut there is always short by more than a count is off by, which is what holds the removals. */
+    @Test fun aLittlePastTheMostThatAreReadIsReadToItsEnd() = runBlocking {
+        signIn()
+        for (p in 1..4) json(page("[${loved(p)}]", p, 4, 4))
+        assertEquals(4, readingAtMost(3) { lf.tracks(env, MusicProvider.LIKED_ID) }.size)
+        assertNull(lf.likedCount(env))
+    }
+
+    /** The last page read is the last one Last.fm has: the whole list, no error. */
     @Test fun lovedTracksThatEndAtTheLastPageReadAreTheWholeList() = runBlocking {
         signIn()
-        for (p in 1..50) json(page("[${loved(p)}]", p, 50, 50))
-        assertEquals(50, lf.tracks(env, MusicProvider.LIKED_ID).size)
+        for (p in 1..3) json(page("[${loved(p)}]", p, 3, 3))
+        assertEquals(3, readingAtMost(3) { lf.tracks(env, MusicProvider.LIKED_ID) }.size)
+        assertNull(lf.likedCount(env))
     }
 
     /**
@@ -388,21 +430,50 @@ class ListenBrainzContractTest : ContractTest() {
     private fun lovedPage(from: Int, total: Int) = """{"count":100,"feedback":[${(from until from + 100).joinToString(",") {
         """{"created":1700000000,"recording_mbid":"${mbid(it)}","score":1,"track_metadata":{"artist_name":"A","track_name":"Song $it"}}""" }}],"offset":$from,"total_count":$total}"""
 
-    /** Five thousand loved tracks read and ListenBrainz counts more: an error that says so, never the first five thousand as the whole list. */
-    @Test fun moreLovedTracksThanAreReadIsAnErrorNotACutList() = runBlocking {
+    /** The most loved tracks read, lowered for a test (fifty thousand otherwise). */
+    private suspend fun <T> readingAtMost(tracks: Int, block: suspend () -> T): T {
+        val before = ListenBrainzProvider.maxLoved
+        ListenBrainzProvider.maxLoved = tracks
+        try { return block() } finally { ListenBrainzProvider.maxLoved = before }
+    }
+
+    /** No five thousand any more: five thousand loved tracks and a hundred are read to the last, where they were cut (then refused). */
+    @Test fun moreThanFiveThousandLovedTracksAreReadToTheirEnd() = runBlocking {
         signIn()
-        for (p in 0 until 50) json(lovedPage(p * 100, 5001))
-        try { lb.tracks(env, MusicProvider.LIKED_ID); fail() } catch (e: ProviderException) { assertTrue(e.message, e.message!!.contains("more than 5000 loved tracks")) }
-        repeat(49) { next() }
-        assertEquals("4900", next().query("offset"))
+        for (p in 0 until 51) json(lovedPage(p * 100, 5100))
+        json("""{"count":0,"feedback":[],"offset":5100,"total_count":5100}""")
+        assertEquals(5100, lb.tracks(env, MusicProvider.LIKED_ID).size)
+        assertNull(lb.likedCount(env))
+    }
+
+    /**
+     * More loved tracks than are ever read: the ones read go on with ListenBrainz's count of them
+     * all, so that a sync adds from them and removes nothing for the rest. Never an error that stops
+     * a sync that only adds, never the ones read as the whole list.
+     */
+    @Test fun lovedTracksPastTheMostThatAreReadGoOnWithListenBrainzsCount() = runBlocking {
+        signIn()
+        for (p in 0 until 3) json(lovedPage(p * 100, 5001))
+        assertEquals(300, readingAtMost(300) { lb.tracks(env, MusicProvider.LIKED_ID) }.size)
+        assertEquals(5001, lb.likedCount(env)!!.total)
+        repeat(2) { next() }
+        assertEquals("200", next().query("offset"))
         noMoreRequests()
+    }
+
+    /** Past the stop with no count to give Trackhop: a list cut there would pass for the whole one, so it is not synced. */
+    @Test fun lovedTracksPastTheMostThatAreReadWithNoCountAreAnError() = runBlocking {
+        signIn()
+        for (p in 0 until 3) json(lovedPage(p * 100, 0).replace(""","total_count":0""", ""))
+        try { readingAtMost(300) { lb.tracks(env, MusicProvider.LIKED_ID) }; fail() } catch (e: ProviderException) { assertTrue(e.message, e.message!!.contains("more than 300 loved tracks")) }
     }
 
     /** Exactly as many as are read, and ListenBrainz says there are no more: the whole list. */
     @Test fun lovedTracksThatEndAtTheLastPageReadAreTheWholeList() = runBlocking {
         signIn()
-        for (p in 0 until 50) json(lovedPage(p * 100, 5000))
-        assertEquals(5000, lb.tracks(env, MusicProvider.LIKED_ID).size)
+        for (p in 0 until 3) json(lovedPage(p * 100, 300))
+        assertEquals(300, readingAtMost(300) { lb.tracks(env, MusicProvider.LIKED_ID) }.size)
+        assertNull(lb.likedCount(env))
     }
 
     /** An empty answer in the middle of the loved tracks is not their end. */

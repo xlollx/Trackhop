@@ -325,6 +325,23 @@ class SpotifyWebClientContractTest {
         try { web.playlistTracks("A"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 100 of the 200")) }
     }
 
+    /**
+     * Spotify counts an entry or two it never sends (the page after the last comes back empty): the
+     * playlist as it is, read like yesterday. Refused, it could never be read again.
+     */
+    @Test fun aCountALittleAboveWhatComesIsThePlaylistAsItIs() {
+        answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":102,"items":[${(0 until 100).joinToString(",") { entry(it) }}]}}}}""")
+        answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":102,"items":[]}}}}""")
+        assertEquals(100, web.playlistTracks("A").size)
+    }
+
+    /** The last page of a hundred lost from a playlist of five thousand is 2% of it: a lost page all the same, an error. */
+    @Test fun aLostPageOfALongPlaylistIsAnErrorEvenUnderTwoPercent() {
+        for (p in 0 until 49) answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":5000,"items":[${(p * 100 until p * 100 + 100).joinToString(",") { entry(it) }}]}}}}""")
+        answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":5000,"items":[]}}}}""")
+        try { web.playlistTracks("A"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 4900 of the 5000")) }
+    }
+
     /** The same for a later page of another shape (an empty object, no count in it). */
     @Test fun aLaterPageOfAnotherShapeIsAnErrorNotAShorterPlaylist() {
         answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":200,"items":[${(0 until 100).joinToString(",") { entry(it) }}]}}}}""")
@@ -340,6 +357,15 @@ class SpotifyWebClientContractTest {
         answer(likes(150, (0 until 100).joinToString(",") { like(it) }))
         answer(likes(150, ""))
         try { web.liked(); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 100 of the 150")) }
+    }
+
+    /** Liked songs a couple under Spotify's count go through with that count: Trackhop adds from them and its removals wait. */
+    @Test fun likedSongsALittleUnderSpotifysCountComeWithIt() {
+        answer(likes(102, (0 until 100).joinToString(",") { like(it) }))
+        answer(likes(102, ""))
+        val l = web.liked()
+        assertEquals(100, l.tracks.size)
+        assertEquals(102, l.total)
     }
 
     /** What Trackhop is told with the liked songs: Spotify's own count, and the entries it listed that could not be read. */
@@ -358,6 +384,10 @@ class SpotifyWebClientContractTest {
         answer("""{"data":{"me":{"libraryV3":{"totalCount":80,"items":[${(0 until 50).joinToString(",") { album(it) }}]}}}}""")
         answer("""{"data":{"me":{"libraryV3":{"totalCount":80,"items":[]}}}}""")
         try { web.libraryItems("album"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 50 of the 80")) }
+        // One album counted and never sent: the saved albums as they are.
+        answer("""{"data":{"me":{"libraryV3":{"totalCount":51,"items":[${(0 until 50).joinToString(",") { album(it) }}]}}}}""")
+        answer("""{"data":{"me":{"libraryV3":{"totalCount":51,"items":[]}}}}""")
+        assertEquals(50, web.libraryItems("album").size)
     }
 
     @Test fun anUnreadablePageIsAnErrorNotAnEmptyPlaylist() {

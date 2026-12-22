@@ -359,7 +359,8 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
      * [favouritesPage] left the rest out, and a sync with removals took them for removed. Where the
      * server says how many there are (`TotalRecordCount`), a page shorter than asked is not the last
      * while it counts more (a server or a proxy that gives fewer a page than asked), and a listing
-     * that ends before them is an error, not a list with the rest removed.
+     * that ends before them is an error, not a list with the rest removed; one a couple of entries
+     * under the count goes through ([listingCut]): a count that is off, not a page lost.
      */
     private suspend fun favourites(ctx: Env, query: String): List<JsonElement> {
         val out = ArrayList<JsonElement>()
@@ -376,7 +377,8 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
                 offset += page.size
                 if (page.isNotEmpty() && (page.size >= favouritesPage || (total != null && offset < total))) continue
             }
-            if (total != null && offset < total) throw ProviderException("$displayName listed $offset of the $total favourites it counts: try again in a while")
+            // Ended on an empty page (or the first one again) before the server's count.
+            if (total != null && offset < total && listingCut(total, offset, emptyAt = offset)) throw ProviderException("$displayName listed $offset of the $total favourites it counts: try again in a while")
             return out
         }
     }

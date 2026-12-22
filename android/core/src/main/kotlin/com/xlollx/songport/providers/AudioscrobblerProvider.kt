@@ -155,21 +155,36 @@ abstract class AudioscrobblerProvider(override val slot: String = "") : Credenti
         val out = ArrayList<Track>()
         var page = 1
         var pages = 1
+        var total: Int? = null
+        lovedCut = null
         do {
             val j = call(ctx, mapOf("method" to "user.getlovedtracks", "user" to user, "limit" to "200", "page" to page.toString()))
             val root = j["lovedtracks"]
             pages = root["@attr"]["totalPages"].str?.toIntOrNull() ?: 1
+            total = root["@attr"]["total"].str?.toIntOrNull() ?: total
             for (t in list(root["track"])) {
                 val title = t["name"].str ?: continue
                 val artist = t["artist"]["name"].str
                 out += Track(id = trackId(t, title, artist), title = title, artists = listOfNotNull(artist))
             }
             page++
-        } while (page <= pages && page <= MAX_LOVED_PAGES)
-        // More loved tracks than are read: a list cut here would pass for the whole one, and the ones past it for removed.
-        if (page <= pages) throw ProviderException("$displayName: more than ${MAX_LOVED_PAGES * 200} loved tracks, and only that many can be read: a list cut there is not synced")
+        } while (page <= pages && (page <= maxLovedPages || nearlyAll(total, out.size)))
+        // More loved tracks than are read: the ones read go on with the count of them all ([likedCount]),
+        // so a sync adds from them and removes nothing for the ones past the stop. With no count that
+        // says so, a list cut here would pass for the whole one: not synced.
+        if (page <= pages) {
+            if (total == null || !com.xlollx.songport.sync.answeredShort(total, out.size)) throw ProviderException("$displayName: more than ${maxLovedPages * 200} loved tracks, and only that many can be read: a list cut there is not synced")
+            ctx.log(id, "Loved tracks: ${out.size} of $total read, the most that are: nothing is removed for the rest")
+            lovedCut = LikedCount(total)
+        }
         return out
     }
+
+    /** The count of the loved tracks when the last reading of them stopped before their end (see [tracks]); null for a whole list. */
+    @Volatile private var lovedCut: LikedCount? = null
+
+    /** Only for a list cut at the most that are read: a whole one is not held to the service's count, which no sync was until now. */
+    override suspend fun likedCount(ctx: Env): LikedCount? = lovedCut
 
     protected suspend fun <T> extra(block: suspend () -> T): T? =
         try { block() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
@@ -215,8 +230,8 @@ abstract class AudioscrobblerProvider(override val slot: String = "") : Credenti
         /** The services of this API: their Loved tracks list is called so ([R.string.lastfm_loved] in the app). */
         val SERVICES = setOf("lastfm", "librefm")
         private const val LOVE_SPACING_MS = 300L
-        /** The pages of loved tracks read at most, two hundred tracks a page. */
-        private const val MAX_LOVED_PAGES = 50
+        /** The pages of loved tracks read at most, two hundred tracks a page: a hundred thousand, far above a real list, so that a reading always ends. */
+        @Volatile internal var maxLovedPages = 500
         private const val BACKOFF_MS = 5_000L
         /** The session key's place in the account's sign-in ([Tokens.extra]). */
         internal const val SESSION_KEY = SESSION

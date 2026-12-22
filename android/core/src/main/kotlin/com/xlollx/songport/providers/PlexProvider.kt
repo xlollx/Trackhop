@@ -136,7 +136,7 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
      * Every song rated five stars (userRating 10) in the music libraries, a page at a time. Where the
      * server says how many there are (`totalSize`), a page shorter than asked is not the last while
      * it counts more, and a listing that ends before them is an error, not a list with the rest
-     * unrated.
+     * unrated; one a couple of entries under the count goes through ([listingCut]).
      */
     private suspend fun fiveStars(ctx: Env): List<Track> {
         val out = ArrayList<Track>()
@@ -154,7 +154,8 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
                     offset += page.size
                     if (page.isNotEmpty() && (page.size >= LIBRARY_PAGE || (total != null && offset < total))) continue
                 }
-                if (total != null && offset < total) throw ProviderException("$displayName listed $offset of the $total five-star songs it counts: try again in a while")
+                // Ended on an empty page (or the first one again) before the server's count.
+                if (total != null && offset < total && listingCut(total, offset, emptyAt = offset)) throw ProviderException("$displayName listed $offset of the $total five-star songs it counts: try again in a while")
                 break
             }
         }

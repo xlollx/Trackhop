@@ -169,6 +169,12 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
         return Playlist(playlistId, createdForName(p), ownedByMe = false, description = MusicProvider.plainDescription(p["annotation"].str))
     }
 
+    /** The count of the loved tracks when the last reading of them stopped before their end (see [tracks]); null for a whole list. */
+    @Volatile private var lovedCut: LikedCount? = null
+
+    /** Only for a list cut at the most that are read: a whole one is not held to ListenBrainz's count, which no sync was until now. */
+    override suspend fun likedCount(ctx: Env): LikedCount? = lovedCut
+
     /** A track's id here is its MusicBrainz recording id, when ListenBrainz knows it: a personal server then matches the tagged file. */
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> =
         read(ctx, playlistId).map { t -> com.xlollx.songport.sync.MusicBrainz.mbid(t.id)?.let { t.copy(mbids = listOf(it)) } ?: t }
@@ -194,6 +200,7 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
             var offset = 0
             var full: Boolean
             var total: Long? = null
+            lovedCut = null
             do {
                 val j = api(ctx, "/1/feedback/user/$user/get-feedback?score=1&metadata=true&count=100&offset=$offset")
                 // An empty answer ([api] reads it as nothing) is not the end of the loved tracks.
@@ -213,10 +220,17 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
                     )
                 }
                 offset += items.size
-            } while (full && offset < MAX_LOVED)
-            // More loved tracks than are read (a full last page, and no count that says it was the end): a
-            // list cut here would pass for the whole one, and the ones past it for removed.
-            if (full && total?.let { offset < it } != false) throw ProviderException("$displayName: more than $MAX_LOVED loved tracks, and only that many can be read: a list cut there is not synced")
+            } while (full && (offset < maxLoved || nearlyAll(total?.toInt(), out.size)))
+            // More loved tracks than are read (a full last page, and no count that says it was the end): the
+            // ones read go on with the count of them all ([likedCount]), so a sync adds from them and removes
+            // nothing for the ones past the stop. With no count that says so, a list cut here would pass for
+            // the whole one: not synced.
+            if (full && total?.let { offset < it } != false) {
+                val all = total?.toInt()
+                if (all == null || !com.xlollx.songport.sync.answeredShort(all, out.size)) throw ProviderException("$displayName: more than $maxLoved loved tracks, and only that many can be read: a list cut there is not synced")
+                ctx.log(id, "Loved tracks: ${out.size} of $all read, the most that are: nothing is removed for the rest")
+                lovedCut = LikedCount(all)
+            }
             return out
         }
         val mbid = if (!playlistId.startsWith(CREATED_FOR)) playlistId else {
@@ -388,8 +402,8 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
         private const val RECORDING = "https://musicbrainz.org/recording/"
         /** Recordings one add takes (ListenBrainz's MAX_RECORDINGS_PER_ADD). */
         private const val ADD_BATCH = 100
-        /** The loved tracks read at most, a hundred a page. */
-        private const val MAX_LOVED = 5000
+        /** The loved tracks read at most, a hundred a page: far above a real list, so that a reading always ends. */
+        @Volatile internal var maxLoved = 50_000
 
         /**
          * The positions in [now] (the playlist's recording ids, in order) of the entries [wanted] name:

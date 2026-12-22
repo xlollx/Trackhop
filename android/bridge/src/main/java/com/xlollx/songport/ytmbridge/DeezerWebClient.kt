@@ -309,19 +309,22 @@ class DeezerWebClient(private val host: WebHost) {
         var start = 0
         var rounds = 0
         var total: Int? = null
+        var emptyAt: Int? = null
         while (true) {
             val r = gw("playlist.getSongs", jsonObj("PLAYLIST_ID" to id, "nb" to -1, "start" to start))
             val data = r["data"].arr
             total = r["total"].num?.toInt() ?: total
             for (s in data) song(s)?.let { out += it } ?: run { if (isCatalogSong(s)) broken++ else if (isUpload(s)) uploads++ }
             if (start == 0 && out.isEmpty() && data.isEmpty() && (r == null || (total ?: 0) > 0)) unexpected("playlist.getSongs", r)
+            if (data.isEmpty()) { emptyAt = start; break }
             start += data.size
             // nb=-1 has always meant "all of them"; should it ever be capped, the rest is asked for.
-            if (data.isEmpty() || total == null || start >= total || ++rounds >= 50) break
+            if (total == null || start >= total || ++rounds >= 50) break
         }
-        // Ended before the songs Deezer counts were all seen (uploads and unreadable ones among them):
-        // a page that came back empty. Handed over as whole, a mirror sync would remove what it held.
-        total?.let { if (start < it) throw BridgeException("Deezer playlist.getSongs: listed $start of the $it songs it counts: try again in a while") }
+        // Stopped before the songs Deezer counts (uploads and unreadable ones among those seen): a page
+        // that came back empty. Handed over as whole, a mirror sync would remove what it held. A count
+        // a little above what comes is no lost page ([ListingEnd]): that listing goes through.
+        total?.let { if (ListingEnd.cut(it, start, emptyAt)) throw BridgeException("Deezer playlist.getSongs: listed $start of the $it songs it counts: try again in a while") }
         checkReadable("playlist.getSongs", out.size, broken)
         val kept = host.get(UPLOADS + id)?.toIntOrNull() ?: 0
         if (uploads != kept) host.put(UPLOADS + id, uploads.takeIf { it > 0 }?.toString())
@@ -343,13 +346,20 @@ class DeezerWebClient(private val host: WebHost) {
         // that a long list is never one cut at its oldest ten thousand.
         val known = HashSet<String>()
         var rounds = 0
+        // The entries received, which is what Deezer's count and the next start are of: an id sent twice
+        // is one favourite here and two there.
+        var received = 0
+        var emptyAt: Int? = null
         while (true) {
-            r = gw("song.getFavoriteIds", jsonObj("nb" to MAX_LIKED, "start" to ids.size))
+            r = gw("song.getFavoriteIds", jsonObj("nb" to MAX_LIKED, "start" to received))
+            val data = r["data"].arr
             // Only what is new: an answer that ignores the start would repeat the first one for ever.
-            val data = r["data"].arr.filter { f -> f["SNG_ID"].str?.let { known.add(it) } ?: true }
-            ids += data
+            val fresh = data.filter { f -> f["SNG_ID"].str?.let { known.add(it) } ?: true }
             total = r["total"].num?.toInt() ?: total
-            if (data.isEmpty() || ids.size >= total || ++rounds >= 50) break
+            if (fresh.isEmpty()) { emptyAt = received; break }
+            ids += fresh
+            received += data.size
+            if (received >= total || ++rounds >= 50) break
         }
         // Newest first, as the sync expects: the gateway lists them oldest first and leaves DATE_ADD out
         // (seen 2026-11), so reversed; then by DATE_ADD when every one has it, the same second's kept reversed.
@@ -359,8 +369,12 @@ class DeezerWebClient(private val host: WebHost) {
             if (total > 0 || r == null) unexpected("song.getFavoriteIds", r)
             return LikedRead(emptyList(), total)
         }
-        // Fewer ids than Deezer counts: a page that came back empty, not a shorter list.
-        if (ids.size < total) throw BridgeException("Deezer song.getFavoriteIds: listed ${ids.size} of the $total favourites it counts: try again in a while")
+        // The count as the listing's own: an id that came twice is counted twice by Deezer, once here.
+        val counted = total - (received - ids.size)
+        // Stopped before the favourites Deezer counts: a page that came back empty or repeated, not a
+        // shorter list. A count a little above what comes goes through ([ListingEnd]), with the count:
+        // Trackhop's removals wait on a listing short of it.
+        if (ListingEnd.cut(total, received, emptyAt)) throw BridgeException("Deezer song.getFavoriteIds: listed $received of the $total favourites it counts: try again in a while")
         val byId = HashMap<String, JsonElement>()
         favs.map { it.first }.chunked(BATCH).forEach { chunk ->
             gw("song.getListData", jsonObj("SNG_IDS" to chunk))["data"].arr.forEach { s -> s["SNG_ID"].str?.let { byId[it] = s } }
@@ -368,7 +382,7 @@ class DeezerWebClient(private val host: WebHost) {
         val skipped = ArrayList<TrackDto>()
         val out = favs.mapNotNull { (id, added) -> song(byId[id], added?.times(1000)) ?: run { skipped += TrackDto(id = id, title = byId[id]["SNG_TITLE"].str.orEmpty()); null } }
         checkReadable("song.getListData", out.size, skipped.size)
-        return LikedRead(out, total, skipped)
+        return LikedRead(out, counted, skipped)
     }
 
     /** Catalogue search through the public API: by ISRC first when there is one, then by text. */

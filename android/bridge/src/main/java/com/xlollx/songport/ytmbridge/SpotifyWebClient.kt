@@ -470,6 +470,7 @@ class SpotifyWebClient(private val host: Host) {
         var offset = 0
         var total = 0
         var seen = 0
+        var emptyAt: Int? = null
         while (true) {
             val j = gql("libraryV3", jsonObj(
                 "filters" to listOf(filter), "order" to null, "textFilter" to "",
@@ -485,11 +486,12 @@ class SpotifyWebClient(private val host: Host) {
                 if (t != null) out += t
             }
             total = lib["totalCount"].long?.toInt() ?: total
+            if (items.isEmpty()) { emptyAt = offset; break }
             seen += items.size
             offset += 50
-            if (items.isEmpty() || offset >= total) break
+            if (offset >= total) break
         }
-        whole("libraryV3", seen, total)
+        whole("libraryV3", seen, total, emptyAt)
         return out
     }
 
@@ -544,6 +546,7 @@ class SpotifyWebClient(private val host: Host) {
         var broken = 0
         var total = 0
         var seen = 0
+        var emptyAt: Int? = null
         while (true) {
             val j = gql("fetchPlaylist", jsonObj("uri" to "spotify:playlist:$id", "offset" to offset, "limit" to 100, "enableWatchFeedEntrypoint" to false))
             val content = j["data"]["playlistV2"]["content"]
@@ -557,11 +560,12 @@ class SpotifyWebClient(private val host: Host) {
             }
             total = content["totalCount"].long?.toInt() ?: total
             if (parsed == 0 && offset == 0 && (items.isNotEmpty() || content == null || total != 0)) unexpected("fetchPlaylist", j, items, content)
+            if (items.isEmpty()) { emptyAt = offset; break }
             seen += items.size
             offset += 100
-            if (items.isEmpty() || offset >= total) break
+            if (offset >= total) break
         }
-        whole("fetchPlaylist", seen, total)
+        whole("fetchPlaylist", seen, total, emptyAt)
         checkReadable("fetchPlaylist", out.size, broken)
         return out
     }
@@ -598,20 +602,22 @@ class SpotifyWebClient(private val host: Host) {
     private fun isTrackItem(d: JsonElement?, outerUri: String?) = (d["uri"].str ?: outerUri)?.startsWith("spotify:track:") == true
 
     /**
+     * A listing that stopped before the entries Spotify counts for it ([total], said with every page):
+     * a page that came back empty or unreadable ([emptyAt], its offset), which only the first one
+     * used to be checked for. Handed over as whole, a mirror sync would remove every track of the
+     * missing page. Entries [seen], not kept: local files and episodes are counted by Spotify and
+     * sent in the pages. A count a little above what comes is no lost page ([ListingEnd]): that
+     * listing goes through, and the liked songs go with the count, so Trackhop's removals wait.
+     */
+    private fun whole(operation: String, seen: Int, total: Int, emptyAt: Int?) {
+        if (ListingEnd.cut(total, seen, emptyAt)) throw BridgeException("Spotify $operation: listed $seen of the $total entries it counts: try again in a while")
+    }
+
+    /**
      * A listing where many track entries could not be read is not a shorter playlist, it is a page
      * the parser no longer understands: handing it over as is would make a mirror sync remove the
      * tracks it could not read. A few unreadable entries (tracks pulled from the catalogue) are normal.
      */
-    /**
-     * A listing that ended before the entries Spotify counts for it ([total], said with every page)
-     * were all [seen]: a page that came back empty or unreadable, which only the first one used to be
-     * checked for. Entries seen, not kept: local files and episodes are counted by Spotify and sent
-     * in the pages. Handed over as whole, a mirror sync would remove every track of the missing page.
-     */
-    private fun whole(operation: String, seen: Int, total: Int) {
-        if (seen < total) throw BridgeException("Spotify $operation: listed $seen of the $total entries it counts: try again in a while")
-    }
-
     private fun checkReadable(operation: String, parsed: Int, broken: Int) {
         if (broken > 10 && broken * 5 > parsed + broken) {
             throw BridgeException("Spotify $operation: $broken of ${parsed + broken} tracks could not be read, the page shape has changed")
@@ -628,6 +634,7 @@ class SpotifyWebClient(private val host: Host) {
         var broken = 0
         var total = 0
         var seen = 0
+        var emptyAt: Int? = null
         while (true) {
             val j = gql("fetchLibraryTracks", jsonObj("offset" to offset, "limit" to 100))
             val lib = j["data"]["me"]["library"]["tracks"]
@@ -645,11 +652,12 @@ class SpotifyWebClient(private val host: Host) {
             total = lib["totalCount"].long?.toInt() ?: total
             // Zero liked songs is a legitimate answer only when Spotify says the total is zero.
             if (parsed == 0 && offset == 0 && (items.isNotEmpty() || lib == null || total != 0 || lib["totalCount"] == null)) unexpected("fetchLibraryTracks", j, items, lib)
+            if (items.isEmpty()) { emptyAt = offset; break }
             seen += items.size
             offset += 100
-            if (items.isEmpty() || offset >= total) break
+            if (offset >= total) break
         }
-        whole("fetchLibraryTracks", seen, total)
+        whole("fetchLibraryTracks", seen, total, emptyAt)
         checkReadable("fetchLibraryTracks", out.size, broken)
         return LikedRead(out, total, skipped)
     }

@@ -765,13 +765,16 @@ class SyncEngine(
         // target, the target's own size), not in their place.
         var sourceShortOf = 0
         if (job.mirrorRemovals && !job.archive) {
-            val declared = declaredCount(src, srcPlaylistId, srcDeclared)
+            // Liked songs are not among the playlists: the service's own count of them, where it gives one
+            // (a two-way pair has its own check of it, below).
+            suspend fun likes(): Int? = if (srcPlaylistId == MusicProvider.LIKED_ID && !job.twoWayRemovals) likedCount(src)?.let { it.total - it.skipped.size } else null
+            val declared = likes() ?: declaredCount(src, srcPlaylistId, srcDeclared)
             if (answeredShort(declared, allSource.size)) {
                 env.log("engine", "${job.name}: ${src.displayName} gave ${allSource.size} of the $declared tracks it counts: reading it again")
                 kotlinx.coroutines.delay(shrinkRereadMs)
                 val again = listing(job, src, interactive, onWait) { patient(onProgress, src) { withContext(MusicProvider.FreshRead) { src.tracks(env, srcPlaylistId) } } }
                 // The count may have changed meanwhile (a track taken out by the person): asked again too.
-                val declaredNow = runCatching { src.playlists(env).firstOrNull { it.id == srcPlaylistId }?.trackCount }.getOrNull()?.takeIf { it >= 0 } ?: declared
+                val declaredNow = likes() ?: runCatching { src.playlists(env).firstOrNull { it.id == srcPlaylistId }?.trackCount }.getOrNull()?.takeIf { it >= 0 } ?: declared
                 if (again.size >= allSource.size || again.size >= declaredNow) allSource = again
                 if (answeredShort(declaredNow, allSource.size)) sourceShortOf = declaredNow
             }
