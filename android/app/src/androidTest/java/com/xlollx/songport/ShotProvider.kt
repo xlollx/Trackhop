@@ -67,7 +67,7 @@ class ShotProvider(
         Demo.PLAYLISTS.firstOrNull { it.first == playlistId }?.let { Playlist(it.first, it.second, it.third) }
             ?: Demo.LINKED[playlistId]?.let { Playlist(playlistId, it.first, it.second) }
             ?: Demo.carousel(playlistId)?.let { Playlist(playlistId, Demo.CAROUSEL_NAME, it.size) }
-            ?: Playlist(playlistId, "Metal & More", 1152)
+            ?: Playlist(playlistId, "Metal & More", 86)
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
         // The friend's playlist of the comparison: some songs in common, most of its own.
@@ -158,7 +158,7 @@ object Demo {
 
     /** (id, name, track count) of the demo library. */
     val PLAYLISTS = listOf(
-        Triple("37i9dQZF1DX9qNs32fujYe", "Metal & More", 1152),
+        Triple("37i9dQZF1DX9qNs32fujYe", "Metal & More", 86),
         Triple("6UeSakyzhiEt4NB3UAd6NQ", "Road Trip 2026", 73),
         Triple("1h0CEZCm6IbFTbxThn6Xcs", "Chill Evening", 48),
         Triple("4cRo44TavIHN54w46OqRVc", "Workout", 60),
@@ -197,5 +197,5 @@ object Demo {
         else -> null
     }
 
-    val LINKED = mapOf(LINK_ID to ("Metal & More" to 1152), OTHER_LINK_ID to ("Friday Night Rock" to 60))
+    val LINKED = mapOf(LINK_ID to ("Metal & More" to 86), OTHER_LINK_ID to ("Friday Night Rock" to 60))
 }
