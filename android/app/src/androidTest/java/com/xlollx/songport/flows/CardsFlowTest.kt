@@ -64,9 +64,9 @@ class CardsFlowTest : FlowTest() {
 
     private fun openTool(title: Int) {
         launch(tabIntent(MainActivity.TAB_DISCOVER))
-        waitText(s(R.string.discover_wrapped_title))
-        // The cards are a lazy grid: the one asked for may be further down.
-        clickTile(s(title))
+        waitDiscover()
+        // The cards are a lazy grid: the one asked for may be further down. Hopback is on top, its name a picture.
+        if (title == R.string.discover_wrapped_title) click(s(title)) else clickTile(s(title))
     }
 
     /**
@@ -338,7 +338,7 @@ class CardsFlowTest : FlowTest() {
 
         // Back on the page later: the last one is there at once, the last choice still said.
         launch(tabIntent(MainActivity.TAB_DISCOVER))
-        waitText(s(R.string.discover_wrapped_title))
+        waitDiscover()
         click(s(R.string.discover_wrapped_title))
         waitText(madeOn, substring = true, ms = 5_000)
         waitText(s(R.string.discover_wrapped_history))

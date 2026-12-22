@@ -102,7 +102,7 @@ class AccessibilityFlowTest : FlowTest() {
         waitGone(s(R.string.connector_pick_title))
 
         click(s(R.string.tab_discover))
-        waitText(s(R.string.discover_wrapped_title))
+        waitDiscover()
         audit("Discover")
         // The cards are a lazy grid and the Poster is last by default: scrolled to before the tap.
         clickTile(s(R.string.tools_poster_title))
