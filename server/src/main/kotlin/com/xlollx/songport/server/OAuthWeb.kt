@@ -151,7 +151,7 @@ internal fun Web.oauthAuthorize(r: Web.Req) {
         ex.responseHeaders.set("Retry-After", "60")
         return send(ex, 429, signInPage("Wait a moment", """<div class="card err">Too many sign-ins from here: wait a minute and try again.</div>"""))
     }
-    fun refuse(code: Int, message: String) = send(ex, code, signInPage("Can't connect the assistant", """<div class="card err">$message</div><p class="muted"><a href="${OAuth.GUIDE}">How assistants connect to Trackhop</a></p>"""))
+    fun refuse(code: Int, message: String, back: String = "") = send(ex, code, signInPage("Can't connect the assistant", """<div class="card err">$message</div>$back<p class="muted"><a href="${OAuth.GUIDE}">How assistants connect to Trackhop</a></p>"""))
     if (!oauth.allowed) return refuse(403, "Signing in with OAuth is turned off on this server (<code>SONGPORT_OAUTH=false</code>).")
     val waiting = r.path.getOrNull(1) == "wait"
     if (waiting) {
@@ -178,7 +178,8 @@ internal fun Web.oauthAuthorize(r: Web.Req) {
     }
     when (val c = oauth.check(r.query)) {
         is OAuth.Check.Page -> return refuse(400, h(c.message))
-        is OAuth.Check.Back -> return redirect(ex, c.url, 302)
+        is OAuth.Check.Back -> return refuse(400, "The assistant's request is not one Trackhop can answer: ${h(c.message)}",
+            """<p><a href="${h(c.url)}" rel="noreferrer">Back to ${h(OAuth.hostOf(c.url))}</a>, if that is the assistant you were setting up.</p>""")
         is OAuth.Check.Ok -> {
             if (blocked != null) return refuse(403, blocked)
             val p = oauth.hold(c, signedInName)

@@ -28,14 +28,15 @@ internal class CliParity(private val c: CliCommands) {
                 listOf("weekly")),
             Cli.Cmd("tofix", "Runs and review", listOf(
                 "tofix [--by sync|service]",
-                "tofix use|ignore|later <n>...|all",
-                "tofix pick <n> <track>",
-                "tofix back <n>...|all",
+                "tofix use|ignore|later <n>...|all [--list CODE]",
+                "tofix pick <n> <track> [--list CODE]",
+                "tofix back <n>...|all [--list CODE]",
             ), "the songs your syncs could not find or matched loosely, all in one list, and what to do with them",
                 "One row per song and pair of services: a choice holds for every sync between them, and goes into their playlists now.\n" +
                     "use: take the suggestion; ignore: not on that service, not searched for again; later: set aside until its sync runs again;\n" +
                     "pick: use <track> instead (a link from any service, \"Artist - Title\", or its id there); back: a song set aside returns.\n" +
-                    "<n> is a row's number from the list (back: from the Later list).",
+                    "<n> is a row's number from the list (back: from the Later list), or its key (--json). The numbers change after\n" +
+                    "every action: better with --list and the code printed under the list, which is refused once the list has changed.",
                 listOf("use", "ignore", "later", "pick", "back")),
             Cli.Cmd("export-matches", "Tools", listOf("export-matches [<file>] [--kind all|chosen|automatic|not_found|ignored] [--to SERVICE] [--search WORDS]"),
                 "the saved matches as a CSV file (or on the screen without a file)",
@@ -124,7 +125,7 @@ internal class CliParity(private val c: CliCommands) {
                     "does not offer an option is left as it is."),
         )
 
-        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part")
+        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list")
         val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights")
 
         private val pretty = Json { prettyPrint = true }
@@ -222,12 +223,16 @@ internal class CliParity(private val c: CliCommands) {
         val r = api.get("tofix" + (by?.let { "?by=${enc(it)}" } ?: "")).jsonObject
         val rows = r.list("groups").flatMap { it.list("items") }
         val later = r.list("later")
-        fun keys(list: List<JsonObject>, ask: List<String>): kotlinx.serialization.json.JsonElement =
-            if (ask == listOf("all")) JsonPrimitive("all")
-            else JsonArray(ask.map { a ->
-                val n = a.toIntOrNull()
-                JsonPrimitive(n?.let { list.getOrNull(it - 1)?.s("key") } ?: list.firstOrNull { it.s("key") == a }?.s("key") ?: throw Cli.Failure(1, "no row $a: see trackhop tofix"))
-            })
+        // The order is part of the code: --by service numbers the same songs another way.
+        val code = CliCommands.Rows.code(rows.map { it.s("key") } + "" + later.map { it.s("key") })
+        val see = "trackhop tofix" + (by?.let { " --by $it" } ?: "")
+        fun keys(list: List<JsonObject>, ask: List<String>): kotlinx.serialization.json.JsonElement {
+            CliCommands.Rows.check(o.value("list"), code, see)
+            if (ask == listOf("all")) return JsonPrimitive("all")
+            val known = list.map { it.s("key") }
+            fun missing(k: Any) = Cli.Failure(1, "no row $k: see $see")
+            return JsonArray(c.rows(known, ask, o.value("list") != null) { missing(it) }.map { k -> JsonPrimitive(k.takeIf { it in known } ?: throw missing(k)) })
+        }
         val action = p.firstOrNull()
         if (action == null) {
             if (c.asJson) return print(r).let { 0 }
@@ -246,6 +251,7 @@ internal class CliParity(private val c: CliCommands) {
                 out.println("Later (back <n> returns them):")
                 later.forEachIndexed { k, i -> val t = i["track"] as JsonObject; out.println("  ${k + 1}. ${t.s("artist")} - ${t.s("title")}") }
             }
+            out.println("To act on rows by their number, add${by?.let { " --by $it" } ?: ""} --list $code: it makes sure they are the rows of this list.")
             return 0
         }
         val body = when (action) {
@@ -257,6 +263,8 @@ internal class CliParity(private val c: CliCommands) {
         val done = api.post("tofix", body).jsonObject
         if (c.asJson) return print(done).let { 0 }
         out.println("Done: ${done.n("done")}${if (done.n("syncs") > 0) ", ${done.n("syncs")} playlists written" else ""}. ${done.n("left")} left to fix.")
+        c.printTracks(done)
+        c.aboutNumbers()
         (done["failed"] as? JsonArray).orEmpty().takeIf { it.isNotEmpty() }?.let { f -> out.println("Not written now (the next run does it): ${f.joinToString(", ") { it.str().orEmpty() }}") }
         return 0
     }

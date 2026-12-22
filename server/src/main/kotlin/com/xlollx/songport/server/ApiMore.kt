@@ -312,6 +312,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val p = (connected(rest[1], error) ?: return true) as? com.xlollx.songport.providers.CredentialsProvider
             if (p == null || !p.offersSecondAddress) return true.also { error(400, "Only a personal server reached at an address has a second one.") }
             val b = body() ?: return true.also { badJson() }
+            internalAddressProblem(b.text("away"))?.let { return true.also { _ -> error(403, it) } }
             p.setAwayAddress(env, b.text("away"))
             env.log("auth", "${p.id}: second address ${if (p.awayAddress(env) == null) "taken away" else "set"} through the API")
             json(200, serviceJson(p))

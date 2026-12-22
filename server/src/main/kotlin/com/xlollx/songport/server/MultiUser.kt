@@ -164,7 +164,7 @@ class MultiUser private constructor(
     }
 
     private fun route(ex: HttpExchange) {
-        val path = ex.requestURI.path
+        val path = subPath.strip(ex.requestURI.path)
         val method = ex.requestMethod.uppercase()
         val parts = path.trim('/').split('/').filter { it.isNotEmpty() }
         // What any Trackhop answers without a password: the health check, the installable app's files.
@@ -274,7 +274,7 @@ class MultiUser private constructor(
 
     private fun askToSignIn(ex: HttpExchange, method: String) {
         if (method != "GET") return send(ex, 401, "Sign in first", "text/plain")
-        val wanted = ex.requestURI.rawPath + (ex.requestURI.rawQuery?.let { "?$it" } ?: "")
+        val wanted = subPath.strip(ex.requestURI.rawPath) + (ex.requestURI.rawQuery?.let { "?$it" } ?: "")
         redirect(ex, if (wanted == "/") "/login" else "/login?next=${enc(wanted)}")
     }
 
@@ -545,8 +545,11 @@ $pending$rows
 
     // ------------------------------------------------------------------ plumbing
 
+    /** SONGPORT_URL's path, when Trackhop is under one: the sign-in's pages follow it as an engine's do. */
+    private val subPath = SubPath(config.baseUrl)
+
     private fun send(ex: HttpExchange, code: Int, body: String, type: String = "text/html") {
-        val bytes = body.toByteArray(StandardCharsets.UTF_8)
+        val bytes = (if (type == "text/html") subPath.html(body) else body).toByteArray(StandardCharsets.UTF_8)
         ex.responseHeaders.set("Content-Type", "$type; charset=utf-8")
         ex.responseHeaders.set("Cache-Control", "no-store")
         ex.responseHeaders.set("X-Frame-Options", "DENY")
@@ -556,7 +559,7 @@ $pending$rows
     }
 
     private fun redirect(ex: HttpExchange, to: String) {
-        ex.responseHeaders.set("Location", to)
+        ex.responseHeaders.set("Location", subPath.location(to))
         ex.responseHeaders.set("Cache-Control", "no-store")
         ex.sendResponseHeaders(303, -1)
     }

@@ -30,7 +30,8 @@ internal object ToFixActions {
     /** Ids for the actions the page, the API and the command line take. */
     val ACTIONS = setOf("use", "ignore", "later", "back", "pick")
 
-    data class Done(val done: Int, val syncs: Int, val failed: List<String>, val left: Int)
+    /** [tracks]: the songs the action was about. */
+    data class Done(val done: Int, val syncs: Int, val failed: List<String>, val left: Int, val tracks: List<Track>)
 }
 
 /** The service a row is missing on: the destination of the first sync that lists it. */
@@ -70,7 +71,7 @@ internal fun Web.toFixApply(action: String, keys: Set<String>?, choice: JsonElem
         }
     }
     env.store.flush()
-    return ToFixActions.Done(done, syncs, failed.distinct(), ToFix.count(env.store.data))
+    return ToFixActions.Done(done, syncs, failed.distinct(), ToFix.count(env.store.data), rows.filter { action != "use" || it.suggestion != null }.map { it.track })
 }
 
 internal fun Web.toFixJson(by: String?): JsonObject {
@@ -120,6 +121,7 @@ internal fun Web.apiToFix(method: String, rest: List<String>, query: Map<String,
             json(200, buildJsonObject {
                 put("done", done.done); put("syncs", done.syncs); put("left", done.left)
                 put("failed", buildJsonArray { done.failed.forEach { add(it) } })
+                put("tracks", buildJsonArray { done.tracks.forEach { add(trackRef(it)) } })
             })
         }
         else -> error(405, "GET or POST.")

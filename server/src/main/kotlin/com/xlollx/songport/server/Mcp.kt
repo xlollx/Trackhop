@@ -13,7 +13,6 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
@@ -75,8 +74,11 @@ object Mcp {
     private val RUN = Param("run", "string", "A run's id (list_runs); left out, the newest run with something to review.", required = false)
     private val WAIT = Param("wait", "boolean", "Wait until it ends and answer with the result (it can take minutes). Default false: answer at once.", required = false)
 
-    private fun JsonObject.text(key: String): String =
-        this[key]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() } ?: throw Cli.Failure(2, "missing \"$key\"")
+    private fun JsonObject.text(key: String): String {
+        val v = this[key]
+        if (v is JsonArray || v is JsonObject) throw Cli.Failure(2, "\"$key\" is one text, not a list or an object")
+        return (v as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() } ?: throw Cli.Failure(2, "missing \"$key\"")
+    }
 
     private fun JsonObject.flag(key: String): Boolean = (this[key] as? JsonPrimitive)?.booleanOrNull == true
 
@@ -186,8 +188,10 @@ object Mcp {
         },
         Tool("edit_sync", "Change a sync", "Changes a sync's name, timing, what it does with removals, colour, label, tags or star, and whether it is two-way. Only what is given changes.",
             listOf(SYNC) + SYNC_OPTIONS, readOnly = false) { a -> Call("edit", listOf(a.text("sync")), values = a.syncValues(), flags = a.syncFlags(), multi = a.syncMulti()) },
-        Tool("delete_sync", "Delete a sync", "Deletes a sync (its playlists stay as they are). Ask the user first.",
+        Tool("delete_sync", "Delete a sync", "Deletes a sync (its playlists stay as they are). Ask the user first. A sync that is part of a multi sync (\"multi\" in list_syncs) is refused: delete_multi_sync deletes the whole of it.",
             listOf(SYNC), readOnly = false, destructive = true) { a -> Call("delete", listOf(a.text("sync"))) },
+        Tool("delete_multi_sync", "Delete a multi sync", "Deletes a multi sync (one source playlist kept on several targets) and all its syncs; every playlist stays as it is. Ask the user first.",
+            listOf(Param("multi", "string", "The multi sync's id or whole name, as \"multi\" gives them in list_syncs.")), readOnly = false, destructive = true) { a -> Call("multi", listOf("delete", a.text("multi"))) },
         Tool("move_sync", "Move a sync in the list", "Moves a sync in the list (the order of Run all and of the widgets).",
             listOf(SYNC, Param("to", "string", "A position from 1, or up, down, top, bottom.")), readOnly = false) { a -> Call("move", listOf(a.text("sync"), a.text("to"))) },
         Tool("stop_sync", "Stop a running sync", "Stops a sync that is running now.", listOf(SYNC), readOnly = false) { a -> Call("stop", listOf(a.text("sync"))) },
@@ -207,7 +211,7 @@ object Mcp {
             listOf(
                 SYNC,
                 Param("action", "string", "ignore, keep, discard, pick, replace or restore."),
-                Param("tracks", "array", "The rows: their ids from get_review, or [\"all\"]. One for pick and replace; none for restore.", required = false),
+                Param("tracks", "array", "The songs: their ids from get_review, or [\"all\"]. One for pick and replace; none for restore.", required = false),
                 Param("choice", "string", "For pick and replace: the right track, as \"Artist - Title\", a link, or its id on the destination.", required = false),
                 RUN,
             ), readOnly = false, destructive = true) { a ->
@@ -408,12 +412,12 @@ object Mcp {
     fun handle(message: JsonElement, version: String, scopes: Set<String>? = null, api: () -> Cli.Client): JsonObject? {
         val m = message as? JsonObject ?: return error(null, -32600, "Invalid request")
         val id = m["id"]
-        val method = m["method"]?.jsonPrimitive?.contentOrNull ?: return if (id == null) null else error(id, -32600, "Invalid request")
+        val method = (m["method"] as? JsonPrimitive)?.contentOrNull ?: return if (id == null) null else error(id, -32600, "Invalid request")
         if (id == null || id is JsonNull) return null
         val params = m["params"] as? JsonObject ?: JsonObject(emptyMap())
         return when (method) {
             "initialize" -> {
-                val asked = params["protocolVersion"]?.jsonPrimitive?.contentOrNull
+                val asked = (params["protocolVersion"] as? JsonPrimitive)?.contentOrNull
                 reply(id, buildJsonObject {
                     put("protocolVersion", asked?.takeIf { it in VERSIONS } ?: VERSIONS.first())
                     putJsonObject("capabilities") { putJsonObject("tools") { put("listChanged", false) } }
@@ -425,12 +429,15 @@ object Mcp {
             "ping" -> reply(id, JsonObject(emptyMap()))
             "tools/list" -> reply(id, toolList(scopes))
             "tools/call" -> {
-                val name = params["name"]?.jsonPrimitive?.contentOrNull ?: return error(id, -32602, "Missing tool name")
+                val name = (params["name"] as? JsonPrimitive)?.contentOrNull ?: return error(id, -32602, "Missing tool name")
                 val tool = TOOLS.firstOrNull { it.name == (McpV2.aliases[name] ?: name) } ?: return error(id, -32602, "Unknown tool: $name")
                 if (!Scopes.allowsTool(scopes, tool.name)) return reply(id, result(false, Scopes.toolRefusal(tool.name)))
                 val args = params["arguments"] as? JsonObject ?: JsonObject(emptyMap())
+                // Whatever an argument holds, the answer is a result the assistant can read and correct: never the end of the server.
                 val call = try { tool.command(args) } catch (f: Cli.Failure) { return reply(id, result(false, f.message ?: "wrong arguments")) }
+                    catch (e: Exception) { return reply(id, result(false, "wrong arguments: ${e.message ?: e.javaClass.simpleName}")) }
                 val (ok, text) = try { run(api(), call) } catch (f: Cli.Failure) { false to (f.message ?: "failed") }
+                    catch (e: Exception) { false to "failed: ${e.message ?: e.javaClass.simpleName}" }
                 reply(id, result(ok, text))
             }
             else -> error(id, -32601, "Method not found: $method")
@@ -453,7 +460,7 @@ object Mcp {
         while (true) {
             val line = input.readLine() ?: return
             if (line.isBlank()) continue
-            val answer = handleAny(line, version, null, lazyApi) ?: continue
+            val answer = (try { handleAny(line, version, null, lazyApi) } catch (e: Exception) { error(null, -32603, "Internal error: ${e.message ?: e.javaClass.simpleName}") }) ?: continue
             output.println(answer.toString())
             output.flush()
         }
