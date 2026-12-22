@@ -45,7 +45,13 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
             batch != null -> batch.mapNotNull { id -> store.job(id).also { if (it == null) skip("job=${id.take(8)}", "no longer in the list") } }
             // Sync all: the classic syncs; each multi sync runs as one batch of its own (Scheduler.runNow).
             jobId == ALL -> SyncAll.classic(store.data)
-            else -> listOfNotNull(store.job(jobId).also { if (it == null) skip("job=${jobId.take(8)}", "no longer in the list") })
+            else -> listOfNotNull(store.job(jobId).also {
+                if (it == null) {
+                    skip("job=${jobId.take(8)}", "no longer in the list")
+                    // Its schedule outlived it, and would wake the phone for nothing at every turn (report of 22/12).
+                    if (scheduled) Scheduler.cancelQueued(ctx, jobId)
+                }
+            })
         }
         val jobs = asked.filter {
             // Handed over to the user's server: it runs there, never here too (ServerLink).
