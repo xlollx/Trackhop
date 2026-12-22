@@ -1,0 +1,67 @@
+// Generated from src/preludio/preludio.kt.txt, one copy for each package of the engine: the names the
+// JVM gives every file without an import. A file's own package is searched without an import too.
+@file:Suppress("unused", "NOTHING_TO_INLINE", "EXTENSION_SHADOWED_BY_MEMBER", "TYPEALIAS_EXPANSION_DEPRECATION")
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
+package @PACCHETTO@
+
+import com.xlollx.songport.ios.JvmClass
+import kotlinx.coroutines.IO as NativeIO
+
+internal typealias System = java.lang.System
+internal typealias Thread = java.lang.Thread
+internal typealias Math = java.lang.Math
+internal typealias Character = java.lang.Character
+internal typealias Integer = java.lang.Integer
+internal typealias InterruptedException = java.lang.InterruptedException
+internal typealias Charsets = java.nio.charset.Charsets
+internal typealias Volatile = kotlin.concurrent.Volatile
+@Target(AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY, AnnotationTarget.PROPERTY_GETTER)
+internal annotation class JvmStatic
+
+internal inline fun <R> synchronized(lock: Any, block: () -> R): R {
+    com.xlollx.songport.ios.Monitor.enter()
+    try { return block() } finally { com.xlollx.songport.ios.Monitor.exit() }
+}
+
+internal val kotlinx.coroutines.Dispatchers.IO: kotlinx.coroutines.CoroutineDispatcher get() = kotlinx.coroutines.Dispatchers.NativeIO
+
+internal fun String(bytes: ByteArray, charset: java.nio.charset.Charset = Charsets.UTF_8): String = charset.decode(bytes, 0, bytes.size)
+internal fun String(bytes: ByteArray, offset: Int, length: Int, charset: java.nio.charset.Charset): String = charset.decode(bytes, offset, length)
+internal fun String(chars: CharArray): String = chars.concatToString()
+internal fun String(chars: CharArray, offset: Int, length: Int): String = chars.concatToString(offset, offset + length)
+internal fun String.toByteArray(charset: java.nio.charset.Charset = Charsets.UTF_8): ByteArray = charset.encode(this)
+internal fun String.format(vararg args: Any?): String = com.xlollx.songport.ios.Formats.format(this, args)
+internal fun String.format(locale: java.util.Locale?, vararg args: Any?): String = com.xlollx.songport.ios.Formats.format(this, args)
+internal fun String.Companion.format(format: String, vararg args: Any?): String = com.xlollx.songport.ios.Formats.format(format, args)
+internal fun String.Companion.format(locale: java.util.Locale?, format: String, vararg args: Any?): String = com.xlollx.songport.ios.Formats.format(format, args)
+internal fun String.lowercase(locale: java.util.Locale): String = this.lowercase()
+internal fun String.uppercase(locale: java.util.Locale): String = this.uppercase()
+internal fun String.intern(): String = this
+internal fun String.codePoints(): java.util.stream.IntStream = java.util.stream.IntStream(com.xlollx.songport.ios.codePointsOf(this))
+internal fun String.codePointAt(index: Int): Int = com.xlollx.songport.ios.codePointAt(this, index)
+internal fun String.reader(): java.io.StringReader = java.io.StringReader(this)
+internal fun String.byteInputStream(charset: java.nio.charset.Charset = Charsets.UTF_8): java.io.ByteArrayInputStream = java.io.ByteArrayInputStream(charset.encode(this))
+internal fun ByteArray.inputStream(): java.io.ByteArrayInputStream = java.io.ByteArrayInputStream(this)
+internal fun Char.isLetterOrDigitJvm(): Boolean = this.isLetterOrDigit()
+
+internal val <T : Any> T.javaClass: JvmClass get() = JvmClass(this::class)
+internal val <T : Any> kotlin.reflect.KClass<T>.java: JvmClass get() = JvmClass(this)
+
+internal fun <K, V> MutableMap<K, V>.putIfAbsent(key: K, value: V): V? = this[key] ?: run { this[key] = value; null }
+internal fun <K, V> MutableMap<K, V>.computeIfAbsent(key: K, make: (K) -> V): V = getOrPut(key) { make(key) }
+internal fun <K, V : Any> MutableMap<K, V>.merge(key: K, value: V, join: (V, V) -> V?): V? {
+    val now = this[key]?.let { join(it, value) } ?: if (this[key] == null) value else null
+    if (now == null) remove(key) else this[key] = now
+    return now
+}
+internal fun <K, V> Map<K, V>.getOrDefault(key: K, default: V): V = if (containsKey(key)) getValue(key) else default
+internal fun <T> MutableCollection<T>.removeIf(test: (T) -> Boolean): Boolean {
+    var any = false
+    val i = iterator()
+    while (i.hasNext()) if (test(i.next())) { i.remove(); any = true }
+    return any
+}
+internal fun <K : Comparable<K>, V> Map<out K, V>.toSortedMap(): java.util.SortedMap<K, V> = java.util.TreeMap<K, V>(naturalOrder<K>()).also { it.putAll(this) }
+internal fun <K, V> Map<out K, V>.toSortedMap(order: Comparator<in K>): java.util.SortedMap<K, V> = java.util.TreeMap<K, V>(order).also { it.putAll(this) }
+internal fun <K : Comparable<K>, V> sortedMapOf(vararg pairs: Pair<K, V>): java.util.SortedMap<K, V> = java.util.TreeMap<K, V>(naturalOrder<K>()).also { it.putAll(pairs) }

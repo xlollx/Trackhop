@@ -1,0 +1,77 @@
+@file:OptIn(kotlin.concurrent.atomics.ExperimentalAtomicApi::class)
+
+package java.util.concurrent
+
+import com.xlollx.songport.ios.Monitor
+import com.xlollx.songport.ios.daScrivere
+
+typealias CancellationException = kotlin.coroutines.cancellation.CancellationException
+
+private inline fun <R> alone(block: () -> R): R { Monitor.enter(); try { return block() } finally { Monitor.exit() } }
+
+/** One lock for every access; the views (keys, values, entries) are copies for reading, as a walk through them must not see a change. */
+class ConcurrentHashMap<K : Any, V : Any> : AbstractMutableMap<K, V>() {
+    private val map = LinkedHashMap<K, V>()
+    override val size: Int get() = alone { map.size }
+    override fun isEmpty(): Boolean = size == 0
+    override fun get(key: K): V? = alone { map[key] }
+    override fun containsKey(key: K): Boolean = alone { map.containsKey(key) }
+    override fun put(key: K, value: V): V? = alone { map.put(key, value) }
+    override fun remove(key: K): V? = alone { map.remove(key) }
+    override fun clear() = alone { map.clear() }
+    fun putIfAbsent(key: K, value: V): V? = alone { map[key] ?: run { map[key] = value; null } }
+    fun getOrPut(key: K, make: () -> V): V = get(key) ?: make().let { putIfAbsent(key, it) ?: it }
+    fun computeIfAbsent(key: K, make: (K) -> V): V = alone { map.getOrPut(key) { make(key) } }
+    fun merge(key: K, value: V, join: (V, V) -> V?): V? = alone {
+        val now = map[key]?.let { join(it, value) } ?: if (map[key] == null) value else null
+        if (now == null) map.remove(key) else map[key] = now
+        now
+    }
+    override val entries: MutableSet<MutableMap.MutableEntry<K, V>> get() = object : AbstractMutableSet<MutableMap.MutableEntry<K, V>>() {
+        private val copy = alone { map.entries.map { Entry(it.key, it.value) } }
+        override val size: Int get() = copy.size
+        override fun add(element: MutableMap.MutableEntry<K, V>): Boolean = throw UnsupportedOperationException()
+        override fun iterator() = object : MutableIterator<MutableMap.MutableEntry<K, V>> {
+            private var i = 0
+            override fun hasNext() = i < copy.size
+            override fun next(): MutableMap.MutableEntry<K, V> = copy[i++]
+            override fun remove() { this@ConcurrentHashMap.remove(copy[i - 1].key) }
+        }
+    }
+    private inner class Entry(override val key: K, private var v: V) : MutableMap.MutableEntry<K, V> {
+        override val value: V get() = v
+        override fun setValue(newValue: V): V { val old = v; v = newValue; put(key, newValue); return old }
+        override fun equals(other: Any?): Boolean = other is Map.Entry<*, *> && other.key == key && other.value == v
+        override fun hashCode(): Int = key.hashCode() xor v.hashCode()
+    }
+    companion object { fun <T : Any> newKeySet(): MutableSet<T> = KeySet() }
+    private class KeySet<T : Any> : AbstractMutableSet<T>() {
+        private val map = ConcurrentHashMap<T, Boolean>()
+        override val size: Int get() = map.size
+        override fun contains(element: T): Boolean = map.containsKey(element)
+        override fun add(element: T): Boolean = map.put(element, true) == null
+        override fun remove(element: T): Boolean = map.remove(element) != null
+        override fun clear() = map.clear()
+        override fun iterator(): MutableIterator<T> = map.keys.iterator()
+    }
+}
+
+enum class TimeUnit(private val ms: Long) {
+    MILLISECONDS(1), SECONDS(1_000), MINUTES(60_000), HOURS(3_600_000), DAYS(86_400_000);
+    fun toMillis(n: Long): Long = n * ms
+}
+
+fun interface Runnable { fun run() }
+fun interface ThreadFactory { fun newThread(work: () -> Unit): java.lang.Thread }
+interface Future<T> { fun get(n: Long, unit: TimeUnit): T; fun cancel(running: Boolean): Boolean }
+interface ScheduledFuture<T> : Future<T>
+interface ExecutorService {
+    fun execute(work: () -> Unit)
+    fun submit(work: () -> Unit): Future<*>
+}
+interface ScheduledExecutorService : ExecutorService { fun schedule(work: () -> Unit, n: Long, unit: TimeUnit): ScheduledFuture<*> }
+object Executors {
+    fun newFixedThreadPool(n: Int, make: ThreadFactory): ExecutorService = daScrivere("work in the background (a serial DispatchQueue)")
+    fun newSingleThreadExecutor(make: ThreadFactory): ExecutorService = daScrivere("work in the background (a serial DispatchQueue)")
+    fun newSingleThreadScheduledExecutor(): ScheduledExecutorService = daScrivere("work in the background (a serial DispatchQueue)")
+}

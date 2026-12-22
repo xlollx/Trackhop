@@ -13,12 +13,33 @@ val engine = file("../android/core/src/main/kotlin/com/xlollx/songport")
 fun listed(name: String): List<String> =
     file("elenchi/$name.txt").readLines().map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() }
 
+/** The names a JVM file has without importing them, once in each package of the engine (src/preludio). */
+val prelude = tasks.register("preludio") {
+    val template = file("src/preludio/preludio.kt.txt")
+    val packages = engine.walkTopDown().filter { it.isDirectory }.map { it.relativeTo(engine).invariantSeparatorsPath }.toList()
+    val out = layout.buildDirectory.dir("preludio")
+    inputs.file(template)
+    inputs.property("packages", packages)
+    outputs.dir(out)
+    doLast {
+        for (p in packages) {
+            val name = ("com.xlollx.songport" + if (p.isEmpty()) "" else "." + p.replace('/', '.'))
+            out.get().file("$name.kt").asFile.writeText(template.readText().replace("@PACCHETTO@", name))
+        }
+    }
+}
+
 kotlin {
     iosArm64()
     iosSimulatorArm64 {
-        // Only to measure: the engine's 237 files as they are. It is expected to fail, and its errors are the measure.
-        compilations.create("tutto") {
+        // Only to measure, never part of the app: "tutto" is the whole engine as it is (it is expected to
+        // fail: its errors are the measure), "strato" the whole engine on the layer of src/iosMain.
+        for (name in listOf("tutto", "strato")) compilations.create(name) {
             defaultSourceSet.kotlin.srcDir(engine)
+            if (name == "strato") {
+                defaultSourceSet.kotlin.srcDir("src/iosMain/kotlin")
+                defaultSourceSet.kotlin.srcDir(prelude)
+            }
             defaultSourceSet.dependencies {
                 implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
@@ -39,3 +60,5 @@ kotlin {
         }
     }
 }
+
+tasks.matching { it.name == "compileTuttoKotlinIosSimulatorArm64" }.configureEach { finalizedBy("compileStratoKotlinIosSimulatorArm64") }

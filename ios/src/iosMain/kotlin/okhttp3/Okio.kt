@@ -1,0 +1,32 @@
+package okio
+
+/** What the engine takes of OkHttp's streams: a body read whole, a few bytes at a time. */
+open class Buffer : BufferedSink, BufferedSource {
+    private var held = ByteArray(0)
+    val size: Long get() = held.size.toLong()
+    override val buffer: Buffer get() = this
+    override fun write(b: ByteArray): BufferedSink { held += b; return this }
+    override fun request(n: Long): Boolean = held.size >= n
+    override fun exhausted(): Boolean = held.isEmpty()
+    override fun readUtf8(): String = readUtf8(size)
+    override fun readUtf8(n: Long): String = held.decodeToString(0, n.toInt()).also { held = held.copyOfRange(n.toInt(), held.size) }
+    override fun readByteArray(): ByteArray = held.also { held = ByteArray(0) }
+    override fun readUtf8Line(): String? {
+        if (held.isEmpty()) return null
+        val i = held.indexOf('\n'.code.toByte())
+        val line = held.decodeToString(0, if (i < 0) held.size else i).removeSuffix("\r")
+        held = if (i < 0) ByteArray(0) else held.copyOfRange(i + 1, held.size)
+        return line
+    }
+    override fun close() {}
+}
+interface BufferedSink { fun write(b: ByteArray): BufferedSink }
+interface BufferedSource : AutoCloseable {
+    val buffer: Buffer
+    fun request(n: Long): Boolean
+    fun exhausted(): Boolean
+    fun readUtf8(): String
+    fun readUtf8(n: Long): String
+    fun readByteArray(): ByteArray
+    fun readUtf8Line(): String?
+}
