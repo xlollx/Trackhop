@@ -225,6 +225,9 @@ android {
         unitTests.all { test ->
             // No lookups in Deezer's and MusicBrainz's catalogues from the tests (see IsrcOracle.enabled).
             test.systemProperty 'trackhop.catalogLookups', 'off'
+            // Robolectric's Android jar from Google's mirror of Central, as in :bridge (see its build.gradle).
+            test.systemProperty 'robolectric.dependency.repo.url',
+                System.getProperty('robolectric.dependency.repo.url', 'https://maven-central.storage-download.googleapis.com/maven2')
             test.testLogging {
                 events "failed"
                 exceptionFormat "full"
@@ -307,6 +310,8 @@ dependencies {
     fdroidImplementation project(':bridge')
 
     testImplementation 'junit:junit:4.13.2'
+    // The start after an update, with a stand-in for the Bridge app next to it (InvisibleUpdateTest).
+    testImplementation 'org.robolectric:robolectric:4.14.1'
 
     // Store screenshots on an emulator (androidTest only; nothing of it reaches the APK).
     androidTestImplementation platform('androidx.compose:compose-bom:2025.06.00')
