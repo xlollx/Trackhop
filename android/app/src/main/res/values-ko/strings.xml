@@ -3992,7 +3992,7 @@
     <string name="log_send_server_done">로그를 서버로 보냈습니다.</string>
     <string name="log_send_server_failed">로그를 보내지 못했습니다: %1$s</string>
     <string name="log_send_server_auto">동기화 실패 후 로그 보내기</string>
-    <string name="log_send_server_auto_desc">동기화가 실패하면 앱 로그(토큰과 주소 제거됨)를 내 Trackhop 서버로도 보냅니다. 서버는 며칠 동안 보관합니다.</string>
+    <string name="log_send_server_auto_desc">동기화가 실패하면 앱 로그(알아볼 수 있는 토큰과 주소는 제거됨)를 내 Trackhop 서버로도 보냅니다. 서버는 며칠 동안 보관합니다.</string>
     <string name="wanted_folder_lost">폴더에 더 이상 접근할 수 없습니다. 삭제되었거나 Trackhop이 접근 권한을 잃었습니다. 다시 선택해 주세요. 동기화에는 영향이 없습니다.</string>
     <string name="wanted_folder_foreign">그대로 두었습니다. Trackhop이 만든 파일이 아닙니다: %1$s. 이름을 바꾸거나 지우면 다시 쓰입니다.</string>
     <string name="wanted_folder_failed">목록을 폴더에 저장하지 못했습니다: %1$s</string>
@@ -4676,4 +4676,5 @@
     <string name="whats_new_24_split_body">도구 › 새 플레이리스트 만들기… › 분할: 아티스트나 앨범별, 직접 고른 곡, 같은 크기로 나누고, 만들기 전에 미리 볼 수 있어요.</string>
     <string name="whats_new_24_chooser_title">새로운 서비스 선택</string>
     <string name="whats_new_24_chooser_body">먼저 서비스 종류, 그다음 서비스. 동기화에서는 이미 연결된 계정을 다시 추가하지 않고 그대로 사용해요.</string>
+    <string name="diag_read_first">게시하기 전에 내용을 읽어 보세요. Trackhop은 알아볼 수 있는 키, 주소, 계정 이름을 지우지만 플레이리스트, 곡, 아티스트 이름은 남습니다.</string>
 </resources>

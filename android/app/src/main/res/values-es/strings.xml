@@ -4137,7 +4137,7 @@
     <string name="log_send_server_done">Registro enviado a tu servidor.</string>
     <string name="log_send_server_failed">No se pudo enviar el registro: %1$s</string>
     <string name="log_send_server_auto">Enviar el registro tras una sincronización fallida</string>
-    <string name="log_send_server_auto_desc">Cuando falla una sincronización, envía también el registro de la app (sin tokens ni direcciones) a tu servidor Trackhop, que lo guarda unos días.</string>
+    <string name="log_send_server_auto_desc">Cuando falla una sincronización, envía también el registro de la app (sin los tokens ni las direcciones que reconoce) a tu servidor Trackhop, que lo guarda unos días.</string>
     <string name="wanted_folder_lost">La carpeta ya no es accesible: se eliminó o Trackhop perdió el acceso. Elígela de nuevo. Tus syncs no se ven afectadas.</string>
     <string name="wanted_folder_foreign">Se ha dejado intacto, Trackhop no lo creó: %1$s. Cámbiale el nombre o elimínalo y se escribirá.</string>
     <string name="wanted_folder_failed">No se pudo guardar la lista en la carpeta: %1$s</string>
@@ -4839,4 +4839,5 @@
     <string name="whats_new_24_split_body">Herramientas › Nueva playlist a partir de… › Dividir: una playlist por artista o álbum, canciones que eliges o partes iguales, con vista previa antes de crear nada.</string>
     <string name="whats_new_24_chooser_title">Nuevo selector de servicio</string>
     <string name="whats_new_24_chooser_body">Primero el tipo de servicio, luego el servicio. En una sincronización, una cuenta ya conectada se usa, no se vuelve a añadir.</string>
+    <string name="diag_read_first">Léelo antes de publicarlo. Trackhop quita las claves, direcciones y nombres de cuentas que reconoce; los nombres de playlists, canciones y artistas se quedan.</string>
 </resources>

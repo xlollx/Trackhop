@@ -6,15 +6,18 @@ description: "How to report a Trackhop problem with its sync log: what to includ
 
 1. Reproduce it once if you can, so the log is fresh.
 2. *Settings → Advanced → Sync log → Report on GitHub*: it opens a new GitHub issue with the diagnostic report
-   already filled in. Read it, remove anything you prefer not to share, add one or two sentences on
+   already filled in. Issues are public: read it, remove anything you prefer not to share, add one or two sentences on
    what you were doing, and send it.
 3. No GitHub account? *Export log*, on the same page, saves the report and the whole log as a text
    file to attach or send. With *Settings → Advanced → Show developer tools* on, *Share technical
    details* gives the report as text.
 
-The report contains the app and Android version, which connectors are connected (never tokens or
-passwords), the syncs with their source and target services, the last runs with counts, and the last
-log lines. Track and playlist names may appear in the log: remove them if you like.
+The report contains the app and Android version, which connectors are connected, the syncs with their
+source and target services, the last runs with counts, and the last log lines. Trackhop takes out what
+it recognizes as private: tokens and passwords, the addresses of your own servers, e-mails, account
+names and the names in folder paths. It cannot recognize everything, and the names of playlists, songs
+and artists stay in the app's report: read it before you post it. (A Trackhop server's report leaves
+those names out too, unless you ask for them.)
 
 What makes a report useful:
 - what you expected, and what happened instead;
