@@ -91,6 +91,7 @@ main.tool-wide { max-width: 1072px; }
 .wr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wr-intro { display: flex; flex-direction: column; gap: 12px; }
 .wr-intro > * { margin: 0; }
+.wr-intro .tool-btn { align-self: flex-start; }
 .prose .wr h1 { font-size: clamp(30px, 5.4vw, 46px); line-height: 1.1; letter-spacing: -.02em; }
 .wr .tool-lead { max-width: 62ch; }
 .wr :where(.wr-empty, .wr-story, .wr-loaded) :where(h2, h3, p, ol, ul, dl, dd, figure, li) { margin: 0; padding: 0; }
@@ -190,10 +191,13 @@ main.tool-wide { max-width: 1072px; }
 .wr-file-ic svg { width: 18px; height: 18px; }
 .wr-file > div { min-width: 0; }
 .wr-file b { display: block; line-height: 1.3; font-size: 15px; overflow-wrap: anywhere; }
-.wr-file span { font-size: 13px; color: var(--ink-3); line-height: 1.3; display: block; }
+.wr-file > div span { font-size: 13px; color: var(--ink-3); line-height: 1.3; display: block; }
 
 /* Chapters */
 .wr-story { display: flex; flex-direction: column; gap: 56px; margin-top: 12px; }
+.wr-example { gap: 14px; }
+.wr-example, [data-t="story-box"] { scroll-margin-top: 60px; }
+.wr-example .tool-btn { align-self: flex-start; }
 .wr-chapter { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .wr-eyebrow { font-size: 14px; font-weight: 600; color: var(--ink-3); }
 .prose .wr-chapter h2 { font-size: clamp(24px, 3.6vw, 34px); line-height: 1.15; letter-spacing: -.015em; text-wrap: balance; }
