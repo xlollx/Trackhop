@@ -1185,7 +1185,7 @@ whose source was deleted by itself in an earlier version: delete it, or make a t
 | `GET /api/v1/runs` | Every run, newest first; sync= for one sync's. |
 | `GET /api/v1/runs/{run}` | One run with its tracks (added, removed, not found, to check) and its notes. `rejected` counts the songs found that the destination refused when added, never among `notFound`; `rejectedTracks` gives each with the service's answer (they are in `notFoundTracks` too, to fix in the review). |
 | `GET /api/v1/runs/{run}/review` | A run's review: not found, to check, removed. Among the not found, `rejectedTracks` are the songs the destination found and refused when they were added, each with the service's answer (`reason`); `rejectedBy` names that service. |
-| `POST /api/v1/runs/{run}/review` | Review a run: ignore, keep, discard, pick, replace or restore. |
+| `POST /api/v1/runs/{run}/review` | Review a run: ignore, keep, discard, pick, replace or restore. Answers `done`, `tracks` (the songs it was about) and `review` (what is left). |
 | `GET /api/v1/tofix` | To fix: every song the last run of every sync left not found or matched loosely, once per pair of services (`key`, `kind` `not_found` or `to_check`, `track`, `suggestion` with its `score` in %, `on`, `syncs`); `?by=service` groups them by the service they are missing on; `later` lists those set aside. |
 | `POST /api/v1/tofix` | Fix songs of To fix for every sync between the same two services, in their playlists at once: `{"action": "use" \| "ignore" \| "later" \| "back" \| "pick", "keys": ["<key>"] \| "all", "choice"?}` (`pick`: one song, `choice` a link, "Artist - Title" or its id there). |
 

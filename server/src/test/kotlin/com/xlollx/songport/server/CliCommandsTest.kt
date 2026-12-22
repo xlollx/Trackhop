@@ -399,10 +399,46 @@ class CliCommandsTest {
         assertTrue(shown.toString(), shown.out.contains("Not found:\n  1. One - Alpha") && shown.out.contains("To check:\n  1. Three - Gamma"))
         val json = Json.parseToJsonElement(cli("--json", "review", "Road trip").out).jsonObject
         assertEquals("a", json["notFound"]!!.jsonArray[0].jsonObject["id"]!!.jsonPrimitive.content)
-        assertTrue(cli("review", "Road trip", "ignore", "1").toString().contains("Ignored 1"))
-        assertTrue(cli("review", "Road trip", "keep", "all").out.contains("Kept 1"))
+        // A number goes with the list it was read from, and what was done names the song.
+        assertTrue(cli("review", "Road trip", "ignore", "1", "--list", code(shown.out)).out.contains("Ignored 1: not searched for again on this service.\n  One - Alpha"))
+        assertTrue(cli("review", "Road trip", "keep", "all").out.contains("Kept 1.\n  Three - Gamma"))
         assertTrue(cli("review", "Road trip").out.contains("Nothing to review"))
         assertEquals(2, cli("review", "Road trip", "keep", "7", "--run", "rv").code)
+    }
+
+    /** The code under a numbered list. */
+    private fun code(shown: String) = Regex("--list ([0-9a-f]{8})").find(shown)!!.groupValues[1]
+
+    private fun reviewOf(id: String, started: Long, vararg titles: String) = SyncReport(
+        id = id, jobId = "j1", jobName = "Road trip", startedEpoch = started, durationMs = 1,
+        reviewTracks = titles.map { t -> Track(id = "s$t", title = t, artists = listOf("Band")).let { MatchReview(it, it.copy(id = "t$t"), 0.7) } },
+    )
+
+    @Test fun aRowNumberNeverReachesAnotherSongOnceTheListChanged() {
+        env.store.addReport(reviewOf("r4", 1_780_000_000_000, "A", "B", "C", "D"))
+        fun left(run: String) = env.store.data.reports.first { it.id == run }.reviewTracks.map { it.source.title }
+        // By its number alone: refused, and it says how.
+        val bare = cli("review", "Road trip", "keep", "2")
+        assertEquals(bare.toString(), 2, bare.code)
+        assertTrue(bare.err, bare.err.contains("--list"))
+        val first = code(cli("review", "Road trip").out)
+        assertEquals(0, cli("review", "Road trip", "keep", "2", "--list", first).code)
+        assertEquals(listOf("A", "C", "D"), left("r4"))
+        // Row 3 of that list was C, and would now be D: nothing is done.
+        val again = cli("review", "Road trip", "keep", "3", "--list", first)
+        assertEquals(again.toString(), 2, again.code)
+        assertTrue(again.err, again.err.contains("the list has changed"))
+        assertEquals(listOf("A", "C", "D"), left("r4"))
+        // A scheduled run between the list and the action.
+        val second = code(cli("review", "Road trip").out)
+        env.store.addReport(reviewOf("r5", 1_780_000_100_000, "X", "Y", "Z"))
+        assertEquals(2, cli("review", "Road trip", "keep", "1", "--list", second).code)
+        assertEquals(2, cli("review", "Road trip", "keep", "all", "--list", second).code)
+        assertEquals(listOf("X", "Y", "Z"), left("r5"))
+        // An assistant names songs by their ids: a small number is never taken for a row.
+        val ask = Json.parseToJsonElement("""{"sync":"Road trip","action":"keep","tracks":["1"]}""").jsonObject
+        assertFalse(Mcp.run(Cli.Client("http://127.0.0.1:${server.address.port}", LocalKey.read(data)!!.second), Mcp.callFor("review_tracks", ask)).first)
+        assertEquals(listOf("X", "Y", "Z"), left("r5"))
     }
 
     @Test fun aTrackIdThatIsANumberIsNotTakenForARow() {
@@ -417,8 +453,8 @@ class CliCommandsTest {
         )
         assertTrue(cli("review", "Road trip", "ignore", "2").toString().contains("Ignored 1"))
         assertEquals(setOf("2"), env.store.job("j1")!!.ignoredSourceIds.toSet())
-        // A number that is no id is still a row: the first one left.
-        assertTrue(cli("review", "Road trip", "ignore", "1").toString().contains("Ignored 1"))
+        // With the list's code a number is a row: the first one left.
+        assertTrue(cli("review", "Road trip", "ignore", "1", "--list", code(cli("review", "Road trip").out)).toString().contains("Ignored 1"))
         assertEquals(setOf("2", "9"), env.store.job("j1")!!.ignoredSourceIds.toSet())
     }
 

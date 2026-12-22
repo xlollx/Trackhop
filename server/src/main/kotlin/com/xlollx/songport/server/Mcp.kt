@@ -209,7 +209,7 @@ object Mcp {
             listOf(
                 SYNC,
                 Param("action", "string", "ignore, keep, discard, pick, replace or restore."),
-                Param("tracks", "array", "The rows: their ids from get_review, or [\"all\"]. One for pick and replace; none for restore.", required = false),
+                Param("tracks", "array", "The songs: their ids from get_review (never a row's number), or [\"all\"]. One for pick and replace; none for restore.", required = false),
                 Param("choice", "string", "For pick and replace: the right track, as \"Artist - Title\", a link, or its id on the destination.", required = false),
                 RUN,
             ), readOnly = false, destructive = true) { a ->

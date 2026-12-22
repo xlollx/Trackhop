@@ -93,12 +93,45 @@ class ParityCliTest {
         assertTrue(cli("tofix").out.contains("Nothing to fix"))
         val missing = com.xlollx.songport.model.Track("x1", "Lost Song", listOf("Nobody"))
         env.store.addReport(com.xlollx.songport.model.SyncReport("r1", "j1", "Road trip", 1_780_000_000_000, 10, unmatched = listOf(missing.toString()), unmatchedTracks = listOf(missing)))
-        assertTrue(cli("tofix").out.contains("1. Nobody - Lost Song"))
-        assertTrue(cli("tofix", "later", "1").out.contains("0 left"))
+        val shown = cli("tofix").out
+        assertTrue(shown.contains("1. Nobody - Lost Song"))
+        assertTrue(cli("tofix", "later", "1", "--list", code(shown)).out.contains("0 left to fix.\n  Nobody - Lost Song"))
         assertTrue(cli("tofix").out.contains("Later"))
         assertTrue(cli("tofix", "back", "all").out.contains("1 left"))
-        assertTrue(cli("tofix", "ignore", "1").out.contains("0 left"))
-        assertEquals(1, cli("tofix", "use", "7").code)
+        // The code of the list before it was set aside is good again: the list is the same.
+        assertTrue(cli("tofix", "ignore", "1", "--list", code(shown)).out.contains("0 left"))
+        assertEquals(2, cli("tofix", "use", "7").code)
+    }
+
+    /** The code under a numbered list. */
+    private fun code(shown: String) = Regex("--list ([0-9a-f]{8})").find(shown)!!.groupValues[1]
+
+    @Test fun aNumberOfOneOrderOfToFixIsRefusedInTheOther() {
+        // Two syncs to TIDAL with one to Deezer between them: by service the two of TIDAL stand together, so rows 2 and 3 change places.
+        fun track(id: String, artist: String) = com.xlollx.songport.model.Track(id, "Song $id", listOf(artist))
+        fun report(id: String, job: String, name: String, t: com.xlollx.songport.model.Track) =
+            com.xlollx.songport.model.SyncReport(id, job, name, 1_780_000_000_000, 10, unmatched = listOf(t.toString()), unmatchedTracks = listOf(t))
+        fun job(id: String, name: String, to: String) = com.xlollx.songport.model.SyncJob(id, name, com.xlollx.songport.model.PlaylistRef("spotify", id, name), com.xlollx.songport.model.PlaylistRef(to, id, name))
+        env.store.upsertJob(job("ja", "A", "tidal")); env.store.upsertJob(job("jb", "B", "deezer")); env.store.upsertJob(job("jc", "C", "tidal"))
+        env.store.addReport(report("ra", "ja", "A", track("1", "Zed"))); env.store.addReport(report("rb", "jb", "B", track("2", "Ann"))); env.store.addReport(report("rc", "jc", "C", track("3", "Cat")))
+        val byService = cli("tofix", "--by", "service")
+        assertTrue(byService.out, byService.out.contains("--by service --list "))
+        val bySync = cli("tofix").out
+        assertTrue(bySync + byService.out, code(bySync) != code(byService.out))
+        val wrong = cli("tofix", "ignore", "2", "--list", code(byService.out))
+        assertEquals(wrong.toString(), 2, wrong.code)
+        assertEquals(2, cli("tofix", "ignore", "2").code)
+        assertEquals(3, com.xlollx.songport.sync.ToFix.count(env.store.data))
+        val named = Regex("  2\\. (.+?)  \\[").find(byService.out)!!.groupValues[1]
+        val done = cli("tofix", "ignore", "2", "--by", "service", "--list", code(byService.out))
+        assertTrue(done.toString(), done.out.contains("2 left to fix.\n  $named"))
+        // An assistant names them by their key, never by a number.
+        val api = Cli.Client("http://127.0.0.1:${server.address.port}", LocalKey.read(data)!!.second)
+        fun mcp(keys: String) = Mcp.run(api, Mcp.callFor("fix_songs", kotlinx.serialization.json.Json.parseToJsonElement("""{"action":"ignore","keys":["$keys"]}""") as kotlinx.serialization.json.JsonObject))
+        assertFalse(mcp("1").first)
+        val key = com.xlollx.songport.sync.ToFix.items(env.store.data).first().key
+        assertTrue(mcp(key).first)
+        assertEquals(1, com.xlollx.songport.sync.ToFix.count(env.store.data))
     }
 
     @Test fun savedMatchesExportAsCsv() {

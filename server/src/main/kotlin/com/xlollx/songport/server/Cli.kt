@@ -96,12 +96,13 @@ object Cli {
             "Without <run>: a GitHub issue made ready, with the diagnostics (as trackhop diagnostics) and a link that opens it\nprefilled. Nothing is sent: you read it and send it yourself. When the same error is already reported, it says\nwhere to comment instead, or that a newer version fixed it."),
         Cmd("review", "Runs and review", listOf(
             "review <sync> [--run ID]",
-            "review <sync> ignore|keep|discard <n>...|all",
-            "review <sync> pick <n> <track>",
-            "review <sync> replace <n> <track>",
+            "review <sync> ignore|keep|discard <n>... --list CODE | all",
+            "review <sync> pick <n> <track> --list CODE",
+            "review <sync> replace <n> <track> --list CODE",
             "review <sync> restore",
         ), "the tracks a run could not find, those to check, those removed; and what to do with them",
-            "Without --run, the newest run with something to review. <n> is a number from the list (or a track's id).\n" +
+            "Without --run, the newest run with something to review. <n> is a number from the list, given with --list and the code\n" +
+                "printed under it (the numbers change after every action, and an old code is refused), or a track's id, which needs no code.\n" +
                 "ignore: not found, not searched for again; keep: a match to check is right; discard: it is wrong, removed;\n" +
                 "pick: the track to add for one not found; replace: the right one for a match to check; restore: put back what the run removed.\n" +
                 "A <track> is \"Artist - Title\", a link from any service, or its id on the sync's destination.",

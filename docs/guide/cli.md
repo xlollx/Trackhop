@@ -108,11 +108,11 @@ the command lists them and asks you to say which.
 |---|---|
 | `trackhop runs [<sync>]` | The runs, newest first (`--limit`, `--offset` for more). |
 | `trackhop report <run>` | One run: what it added and removed, what it could not find or wants checked, its notes. |
-| `trackhop review <sync>` | The newest run with something to review (or `--run ID`): the tracks not found, the matches to check, the tracks removed, numbered. |
-| `trackhop review <sync> ignore <n>…` | Tracks not found, not searched for again (`all` for every one). |
-| `trackhop review <sync> keep <n>…`, `discard <n>…` | A match to check is right, or wrong (then removed). |
-| `trackhop review <sync> pick <n> <track>` | The track to add for one not found: `"Artist - Title"`, a link, or its id on the destination. |
-| `trackhop review <sync> replace <n> <track>` | The right track for a match to check. |
+| `trackhop review <sync>` | The newest run with something to review (or `--run ID`): the tracks not found, the matches to check, the tracks removed, numbered, and under them the list's code. A number needs that code, `--list <code>`: the numbers change after every action, and once they have the code is refused, so a command never reaches another song. A track's id (from `--json`) needs no code. |
+| `trackhop review <sync> ignore <n>… --list <code>` | Tracks not found, not searched for again (`all` for every one). |
+| `trackhop review <sync> keep <n>… --list <code>`, `discard <n>… --list <code>` | A match to check is right, or wrong (then removed). |
+| `trackhop review <sync> pick <n> <track> --list <code>` | The track to add for one not found: `"Artist - Title"`, a link, or its id on the destination. |
+| `trackhop review <sync> replace <n> <track> --list <code>` | The right track for a match to check. |
 | `trackhop review <sync> restore` | Puts back what the run removed. |
 
 The choices made here (ignored, picked, kept) reach the phone too, for a sync the app handed over to

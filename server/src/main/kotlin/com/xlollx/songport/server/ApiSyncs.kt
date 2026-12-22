@@ -485,6 +485,8 @@ private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, js
         val p = dst ?: throw IllegalArgumentException("The sync's destination is not on this server.")
         return ApiPlaylists.find(env, p, asked) ?: throw IllegalArgumentException("${p.label(env)} has nothing for ${ApiPlaylists.describe(asked)}.")
     }
+    // The songs the action was about, named in the answer.
+    val about = when (action) { "ignore", "pick" -> notFound(); "keep", "discard", "replace" -> toCheck().map { it.source }; "restore" -> report.removedTracks; else -> emptyList() }
     val done = runCatching {
         runBlocking {
             when (action) {
@@ -519,7 +521,7 @@ private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, js
     done.fold(
         onSuccess = { msg ->
             val now = env.store.data.reports.firstOrNull { it.id == report.id } ?: report
-            json(200, buildJsonObject { put("done", msg); put("review", reviewOf(now, job)) })
+            json(200, buildJsonObject { put("done", msg); put("tracks", buildJsonArray { about.forEach { add(trackRef(it)) } }); put("review", reviewOf(now, job)) })
         },
         onFailure = { if (it is IllegalArgumentException) error(400, it.message ?: "Wrong request.") else error(502, it.message ?: it.javaClass.simpleName) },
     )
