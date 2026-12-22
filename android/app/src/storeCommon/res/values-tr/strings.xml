@@ -26,4 +26,5 @@
         <item>.p8 anahtarından ES256 geliştirici jetonunu (JWT) oluşturun: proje README\'sinde hazır bir betik var. Jetonu buraya yapıştırın.</item>
         <item>Jetonun süresi en fazla altı ay sonra dolar: oturum açma çalışmayı bıraktığında yeni bir tane oluşturup yeniden yapıştırın.</item>
     </string-array>
+    <string name="provider_note_files">Yerel dosyalar: herhangi bir servisten dışa aktardığınız bir çalma listesini (CSV, M3U, Apple Music/iTunes XML, JSON veya düz liste) içe aktarın ve istediğiniz yere senkronize edin.</string>
 </resources>

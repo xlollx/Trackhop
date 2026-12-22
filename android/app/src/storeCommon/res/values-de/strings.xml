@@ -25,4 +25,5 @@
         <item>Erzeuge aus dem .p8-Schlüssel den ES256 Developer token (JWT): Die README des Projekts enthält ein fertiges Skript. Füge den Token hier ein.</item>
         <item>Der Token läuft nach spätestens sechs Monaten ab: Wenn die Anmeldung nicht mehr funktioniert, erzeuge einen neuen und füge ihn erneut ein.</item>
     </string-array>
+    <string name="provider_note_files">Lokale Dateien: Importiere eine aus einem beliebigen Dienst exportierte Playlist (CSV, M3U, Apple Music/iTunes-XML, JSON oder eine einfache Liste) und synchronisiere sie überallhin.</string>
 </resources>

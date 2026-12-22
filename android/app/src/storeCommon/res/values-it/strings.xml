@@ -25,4 +25,5 @@
         <item>Genera il developer token ES256 (JWT) dalla chiave .p8: nel README del progetto c\'è uno script pronto. Incolla qui il token.</item>
         <item>Il token scade al massimo dopo sei mesi: quando il login smette di funzionare, generane uno nuovo e incollalo di nuovo.</item>
     </string-array>
+    <string name="provider_note_files">File locali: importa una playlist esportata da qualsiasi servizio (CSV, M3U, XML di Apple Music/iTunes, JSON o un semplice elenco) e sincronizzala ovunque.</string>
 </resources>
