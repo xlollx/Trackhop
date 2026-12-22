@@ -8,6 +8,11 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import com.xlollx.songport.BuildConfig
+import com.xlollx.songport.model.Track
+import com.xlollx.songport.net.arr
+import com.xlollx.songport.net.get
+import com.xlollx.songport.net.parseJson
+import com.xlollx.songport.net.str
 
 /**
  * Discovery of a "connector plugin": a separately installed app that implements Trackhop's open
@@ -140,13 +145,42 @@ object BridgePlugin {
     /** One call to the connectors: in-process when built in, otherwise through the plugin's provider. */
     fun call(ctx: Context, method: String, arg: String? = null, extras: Bundle? = null): Bundle? =
         if (builtIn) BuiltIn.call(ctx, method, arg, extras)
-        else ctx.contentResolver.call(authority(ctx), method, arg, extras)?.also {
+        else remote(ctx, method, arg, extras)?.also {
             if (method == "status" || method.endsWith(".status")) {
                 pluginVersion = it.getInt("version", 0)
                 // A plugin that says `slots` (true or false) keys its sessions by slot; an older one says nothing.
                 if (it.containsKey("slots")) pluginSlots = System.currentTimeMillis() to true
             }
+            it.getString("error")?.let { e -> said(e) { ctx.getString(com.xlollx.songport.R.string.sign_in_need_plugin) }.takeIf { s -> s != e }?.let { s -> it.putString("error", s) } }
         }
+
+    /**
+     * The call through the plugin's provider, on a connection Android calls unstable: with the
+     * stable one of `ContentResolver.call`, the system stops this app too when the plugin's process
+     * ends in the middle of a call (the plugin is updated, or stops), with no message and a sync
+     * left half done. Here it is an error like a lost connection ([whileItRuns]).
+     */
+    private fun remote(ctx: Context, method: String, arg: String?, extras: Bundle?): Bundle? {
+        val client = ctx.contentResolver.acquireUnstableContentProviderClient(authority(ctx)) ?: return null
+        return try { whileItRuns { client.call(method, arg, extras) } } finally { client.close() }
+    }
+
+    /** [call]'s answer; the plugin's process ending in the middle of it is an error to try again after, not this app's end. */
+    internal fun <T> whileItRuns(call: () -> T): T = try {
+        call()
+    } catch (e: android.os.RemoteException) {
+        throw java.io.IOException("the connector plugin stopped during the call: try again in a moment", e)
+    }
+
+    /**
+     * A plugin's [error] as the person reads it. A plugin from before this app's signing certificates
+     * answers every call with "caller not allowed": said as what there is to do ([update], the text
+     * that asks to update the plugin), not as it came.
+     */
+    internal fun said(error: String, update: () -> String): String = if (error == CALLER_NOT_ALLOWED) update() else error
+
+    /** What a plugin answers an app whose signature it does not know. */
+    private const val CALLER_NOT_ALLOWED = "caller not allowed"
 
     // Whether the plugin takes a slot, and when that was last learnt; null until a status call answered.
     @Volatile private var pluginSlots: Pair<Long, Boolean>? = null
@@ -208,6 +242,19 @@ object BridgePlugin {
             else -> throw IllegalArgumentException("$key: not a value the connectors read (${v.javaClass.simpleName})")
         }
     }
+
+    /**
+     * The Liked songs as the service counts them, from the [first] page of their listing: the
+     * connectors' `likedTotal`, and `likedSkipped`, the entries listed that could not be read
+     * ([MusicProvider.likedCount]). Null from a Bridge before the count, or where the service gave none.
+     */
+    fun likedCount(first: Bundle): LikedCount? =
+        if (first.containsKey("likedTotal")) likedCount(first.getInt("likedTotal"), first.getString("likedSkipped")) else null
+
+    /** [likedCount] from the two values: the total, and the skipped entries as the connectors write them (a JSON list, or none). */
+    internal fun likedCount(total: Int, skippedJson: String?): LikedCount = LikedCount(total, parseJson(skippedJson ?: "[]").arr.map {
+        Track(id = it["id"].str.orEmpty(), title = it["title"].str.orEmpty(), artists = it["artists"].arr.mapNotNull { a -> a.str }, album = it["album"].str.orEmpty())
+    })
 
     /** The extra carrying a playlist's picture (a JPEG) to the connectors' `setCover` methods. */
     const val EXTRA_COVER = "jpeg"

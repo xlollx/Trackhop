@@ -434,6 +434,7 @@ class SpotifyWebClient(private val host: Host) {
         val collaborative by lazy { runCatching { collaborativeUris() }.getOrDefault(emptySet()) }
         val out = ArrayList<PlaylistDto>()
         var offset = 0
+        var total = 0
         while (true) {
             val j = gql("libraryV3", jsonObj(
                 "filters" to listOf("Playlists"), "order" to null, "textFilter" to "",
@@ -453,10 +454,12 @@ class SpotifyWebClient(private val host: Host) {
                 val editable = mine || canEditItems(d) || uri in collaborative
                 out += PlaylistDto(uri.substringAfterLast(':'), d["name"].str ?: "", -1, owned = editable, image = imageOf(d))
             }
-            val total = lib["totalCount"].long?.toInt() ?: 0
+            total = lib["totalCount"].long?.toInt() ?: total
             offset += 50
             if (items.isEmpty() || offset >= total) break
         }
+        // No count is held against this list: with folders flattened away what Spotify counts here is
+        // not known to be the playlists it sends, and a playlist missing from it stops its sync, removing nothing.
         return out
     }
 
@@ -465,6 +468,9 @@ class SpotifyWebClient(private val host: Host) {
         val filter = if (kind == "album") "Albums" else "Artists"
         val out = ArrayList<TrackDto>()
         var offset = 0
+        var total = 0
+        var seen = 0
+        var emptyAt: Int? = null
         while (true) {
             val j = gql("libraryV3", jsonObj(
                 "filters" to listOf(filter), "order" to null, "textFilter" to "",
@@ -479,10 +485,13 @@ class SpotifyWebClient(private val host: Host) {
                 val t = if (kind == "album") albumDto(d, it["addedAt"]["isoString"].str) else artistDto(d, it["addedAt"]["isoString"].str)
                 if (t != null) out += t
             }
-            val total = lib["totalCount"].long?.toInt() ?: 0
+            total = lib["totalCount"].long?.toInt() ?: total
+            if (items.isEmpty()) { emptyAt = offset; break }
+            seen += items.size
             offset += 50
-            if (items.isEmpty() || offset >= total) break
+            if (offset >= total) break
         }
+        whole("libraryV3", seen, total, emptyAt)
         return out
     }
 
@@ -535,6 +544,9 @@ class SpotifyWebClient(private val host: Host) {
         val out = ArrayList<TrackDto>()
         var offset = 0
         var broken = 0
+        var total = 0
+        var seen = 0
+        var emptyAt: Int? = null
         while (true) {
             val j = gql("fetchPlaylist", jsonObj("uri" to "spotify:playlist:$id", "offset" to offset, "limit" to 100, "enableWatchFeedEntrypoint" to false))
             val content = j["data"]["playlistV2"]["content"]
@@ -546,11 +558,14 @@ class SpotifyWebClient(private val host: Host) {
                 val t = trackDto(d, it["uid"].str, it["addedAt"]["isoString"].str, uri)
                 if (t != null) { out += t; parsed++ } else if (isTrackItem(d, uri)) broken++
             }
-            val total = content["totalCount"].long?.toInt() ?: 0
+            total = content["totalCount"].long?.toInt() ?: total
             if (parsed == 0 && offset == 0 && (items.isNotEmpty() || content == null || total != 0)) unexpected("fetchPlaylist", j, items, content)
+            if (items.isEmpty()) { emptyAt = offset; break }
+            seen += items.size
             offset += 100
-            if (items.isEmpty() || offset >= total) break
+            if (offset >= total) break
         }
+        whole("fetchPlaylist", seen, total, emptyAt)
         checkReadable("fetchPlaylist", out.size, broken)
         return out
     }
@@ -587,6 +602,18 @@ class SpotifyWebClient(private val host: Host) {
     private fun isTrackItem(d: JsonElement?, outerUri: String?) = (d["uri"].str ?: outerUri)?.startsWith("spotify:track:") == true
 
     /**
+     * A listing that stopped before the entries Spotify counts for it ([total], said with every page):
+     * a page that came back empty or unreadable ([emptyAt], its offset), which only the first one
+     * used to be checked for. Handed over as whole, a mirror sync would remove every track of the
+     * missing page. Entries [seen], not kept: local files and episodes are counted by Spotify and
+     * sent in the pages. A count a little above what comes is no lost page ([ListingEnd]): that
+     * listing goes through, and the liked songs go with the count, so Trackhop's removals wait.
+     */
+    private fun whole(operation: String, seen: Int, total: Int, emptyAt: Int?) {
+        if (ListingEnd.cut(total, seen, emptyAt)) throw BridgeException("Spotify $operation: listed $seen of the $total entries it counts: try again in a while")
+    }
+
+    /**
      * A listing where many track entries could not be read is not a shorter playlist, it is a page
      * the parser no longer understands: handing it over as is would make a mirror sync remove the
      * tracks it could not read. A few unreadable entries (tracks pulled from the catalogue) are normal.
@@ -597,10 +624,17 @@ class SpotifyWebClient(private val host: Host) {
         }
     }
 
-    fun likedTracks(): List<TrackDto> {
+    fun likedTracks(): List<TrackDto> = liked().tracks
+
+    /** The liked songs with Spotify's own count of them and the entries it listed that could not be read ([LikedRead]). */
+    fun liked(): LikedRead {
         val out = ArrayList<TrackDto>()
+        val skipped = ArrayList<TrackDto>()
         var offset = 0
         var broken = 0
+        var total = 0
+        var seen = 0
+        var emptyAt: Int? = null
         while (true) {
             val j = gql("fetchLibraryTracks", jsonObj("offset" to offset, "limit" to 100))
             val lib = j["data"]["me"]["library"]["tracks"]
@@ -610,16 +644,22 @@ class SpotifyWebClient(private val host: Host) {
                 val d = it["track"]["data"] ?: it["item"]["data"]
                 val uri = it["track"]["_uri"].str ?: it["item"]["_uri"].str
                 val t = trackDto(d, it["uid"].str, it["addedAt"]["isoString"].str, uri)
-                if (t != null) { out += t; parsed++ } else if (isTrackItem(d, uri)) broken++
+                if (t != null) { out += t; parsed++ } else {
+                    if (isTrackItem(d, uri)) broken++
+                    skipped += TrackDto(id = (d["uri"].str ?: uri).orEmpty().substringAfterLast(':'), title = d["name"].str.orEmpty())
+                }
             }
-            val total = lib["totalCount"].long?.toInt() ?: 0
+            total = lib["totalCount"].long?.toInt() ?: total
             // Zero liked songs is a legitimate answer only when Spotify says the total is zero.
             if (parsed == 0 && offset == 0 && (items.isNotEmpty() || lib == null || total != 0 || lib["totalCount"] == null)) unexpected("fetchLibraryTracks", j, items, lib)
+            if (items.isEmpty()) { emptyAt = offset; break }
+            seen += items.size
             offset += 100
-            if (items.isEmpty() || offset >= total) break
+            if (offset >= total) break
         }
+        whole("fetchLibraryTracks", seen, total, emptyAt)
         checkReadable("fetchLibraryTracks", out.size, broken)
-        return out
+        return LikedRead(out, total, skipped)
     }
 
     /**

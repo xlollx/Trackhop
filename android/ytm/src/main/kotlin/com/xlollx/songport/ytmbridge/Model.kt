@@ -71,6 +71,43 @@ data class TrackDto(
     val links: List<String> = emptyList(),
 )
 
+/**
+ * Liked songs as a web client read them: the [tracks], the service's own count of them ([total],
+ * null where it gave none) and the entries it listed that could not be read ([skipped], with their
+ * id where they had one: liked all the same). A whole listing is the tracks and the skipped entries
+ * together; Trackhop takes a shorter one for a page left out and removes nothing on it.
+ */
+class LikedRead(val tracks: List<TrackDto>, val total: Int?, val skipped: List<TrackDto> = emptyList())
+
+/**
+ * Whether a listing stopped before its end, against the entries its service counts for it: the one
+ * rule of the web clients. A service's count is not exact (it holds entries it never sends: a song
+ * withdrawn, a file of the account's own), so a listing a little under it is a whole one, and one
+ * refused for an entry would never be read again; a page that did not come is not.
+ */
+object ListingEnd {
+    /** The entries a count may hold above what comes: a couple, or 2% (Trackhop's own measure of a source that answers short). */
+    fun tolerated(total: Int): Int = maxOf(2, total / 50)
+
+    /** [seen] entries came of the [total] counted, and the rest is more than a count is off by. */
+    fun short(total: Int, seen: Int): Boolean = total - seen > tolerated(total)
+
+    /**
+     * The listing was cut: a page came back empty or unreadable at [emptyAt] (the entries asked for
+     * before it; null when every page brought some) with more than a couple still counted after it,
+     * which a lost page of a long list is even where it is under 2% of it; or, every page having
+     * come, the [seen] entries are [short] of the [total].
+     */
+    fun cut(total: Int, seen: Int, emptyAt: Int? = null): Boolean = (emptyAt != null && total - emptyAt > 2) || short(total, seen)
+
+    /**
+     * A reading that reached its upper stop with [seen] of [total] entries (null: no count): whether
+     * the little that is left is read all the same. A list cut at the stop goes on with its count,
+     * for Trackhop to hold its removals; one cut within what it takes for whole would not be held.
+     */
+    fun nearlyAll(total: Int?, seen: Int): Boolean = total != null && total > seen && !short(total, seen)
+}
+
 /** What a service ranks highest for the user: the songs and the artists' names, the first ones first. No counts. */
 @Serializable
 data class TopDto(val tracks: List<TrackDto> = emptyList(), val artists: List<String> = emptyList())

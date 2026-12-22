@@ -82,6 +82,32 @@ class AnghamiWebClientContractTest {
         assertEquals("GETplaylistdata", call(1).q("type"))
     }
 
+    /**
+     * What Trackhop is told with the liked songs: Anghami's own count of them, and the songs its pages
+     * name and never send. A page that brings nothing new before the count is reached ends the
+     * reading with a list Trackhop knows to be short of it (no removals on it), never a whole one.
+     */
+    @Test fun likedSongsComeWithAnghamisCountAndTheSongsNamedAndNotSent() {
+        BridgeMock.answer(playlists)
+        BridgeMock.answer("""{"status":"ok","PlaylistCount":"5","songorder":"3,2,1","sections":[{"type":"song","data":[
+            {"id":"1","title":"One","artist":"A"},{"id":"2","title":"Two","artist":"B"}]}]}""")
+        BridgeMock.answer("""{"status":"ok","sections":[{"type":"song","data":[]}]}""")
+        val l = c.likedCounted()
+        assertEquals(listOf("2", "1"), l.tracks.map { it.id })
+        assertEquals(5, l.total)
+        assertEquals(listOf("3"), l.skipped.map { it.id })
+        assertEquals("1", call(2).q("page"))
+    }
+
+    /** No count in the first page (it used to be read as zero, and the first page as the whole playlist): the pages are read until one brings nothing new. */
+    @Test fun aPlaylistWithNoCountIsReadUntilAPageBringsNothingNew() {
+        BridgeMock.answer("""{"status":"ok","sections":[{"type":"song","data":[{"id":"1","title":"One","artist":"A"}]}]}""")
+        BridgeMock.answer("""{"status":"ok","sections":[{"type":"song","data":[{"id":"2","title":"Two","artist":"B"}]}]}""")
+        BridgeMock.answer("""{"status":"ok","sections":[{"type":"song","data":[{"id":"2","title":"Two","artist":"B"}]}]}""")
+        assertEquals(listOf("1", "2"), c.tracks("298799901").map { it.id })
+        assertEquals(3, BridgeMock.calls.size)
+    }
+
     @Test fun songBuffersAreRead() {
         BridgeMock.answer("""{"status":"ok","PlaylistCount":1,"songorder":"1288183728","sections":[{"type":"song","data":[]}],"songbuffers":["$buffer"]}""")
         val t = c.tracks("298799901")

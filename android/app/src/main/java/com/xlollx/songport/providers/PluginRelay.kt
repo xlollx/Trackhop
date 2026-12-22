@@ -120,15 +120,28 @@ object PluginRelay {
             c.contentType?.let { putString("contentType", it) }
         }) ?: throw java.io.IOException("the connector plugin did not answer")
         b.getString("error")?.let { throw java.io.IOException(it) }
-        val text = StringBuilder(b.getString("chunk").orEmpty())
-        val length = b.getInt("length", text.length)
-        val id = b.getString("id")
-        while (id != null && text.length < length) {
-            val more = BridgePlugin.call(ctx, "net.chunk", id, Bundle().apply { putInt("offset", text.length) })?.getString("chunk")
-            if (more.isNullOrEmpty()) break
-            text.append(more)
+        val first = b.getString("chunk").orEmpty()
+        val text = whole(first, b.getInt("length", first.length), b.getString("id")) { id, offset ->
+            BridgePlugin.call(ctx, "net.chunk", id, Bundle().apply { putInt("offset", offset) })?.getString("chunk")
         }
         val headers = b.getStringArray("headers").orEmpty().mapNotNull { h -> h.split('\n', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }.toMap()
-        return Relay.Answer(b.getInt("code", 0), text.toString(), b.getString("finalUrl") ?: c.url, headers)
+        return Relay.Answer(b.getInt("code", 0), text, b.getString("finalUrl") ?: c.url, headers)
+    }
+
+    /**
+     * The whole body of an answer the plugin gives in pieces: [first], then what [more] gives from
+     * each offset under the answer's [id], up to [length]. A piece that does not come (the plugin
+     * keeps an answer two minutes and a few at a time, and may have started again) is an error: the
+     * body cut there is not the site's answer, and passed on with its 200 it would be read as one.
+     */
+    internal fun whole(first: String, length: Int, id: String?, more: (id: String, offset: Int) -> String?): String {
+        val text = StringBuilder(first)
+        while (id != null && text.length < length) {
+            val piece = more(id, text.length)
+            if (piece.isNullOrEmpty()) break
+            text.append(piece)
+        }
+        if (text.length < length) throw java.io.IOException("the connector plugin lost the answer")
+        return text.toString()
     }
 }

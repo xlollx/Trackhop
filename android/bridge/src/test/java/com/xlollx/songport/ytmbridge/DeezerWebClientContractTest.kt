@@ -185,6 +185,59 @@ class DeezerWebClientContractTest {
         assertEquals(-1L, call(0).json()["nb"].long)
     }
 
+    /** A later page that brings nothing is not the end of a playlist Deezer counts eight songs for. */
+    @Test fun aLaterPageThatBringsNothingIsAnErrorNotAShorterPlaylist() {
+        ok("""{"data":[${song("1", "One")},${song("2", "Two")},${song("3", "Three")}],"count":3,"total":8}""")
+        ok("""{"data":[],"count":0,"total":8}""")
+        try { dz.playlistTracks("111"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 3 of the 8")) }
+        assertEquals(3L, call(1).json()["start"].long)
+    }
+
+    /** The same for a later answer of another shape (no list, no count). */
+    @Test fun aLaterAnswerOfAnotherShapeIsAnErrorNotAShorterPlaylist() {
+        ok("""{"data":[${song("1", "One")},${song("2", "Two")},${song("3", "Three")}],"count":3,"total":8}""")
+        ok("{}")
+        try { dz.playlistTracks("111"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 3 of the 8")) }
+    }
+
+    /** Deezer counts a song or two it never sends: the playlist as it is, read like yesterday. Refused, it could never be read again. */
+    @Test fun aCountALittleAboveWhatComesIsThePlaylistAsItIs() {
+        ok("""{"data":[${song("1", "One")},${song("2", "Two")},${song("3", "Three")}],"count":3,"total":5}""")
+        ok("""{"data":[],"count":0,"total":5}""")
+        assertEquals(3, dz.playlistTracks("111").size)
+    }
+
+    /** The last hundred lost from a playlist of five thousand are 2% of it: a lost page all the same, an error. */
+    @Test fun aLostPageOfALongPlaylistIsAnErrorEvenUnderTwoPercent() {
+        ok("""{"data":[${(1..4900).joinToString(",") { song("$it", "Song $it") }}],"count":4900,"total":5000}""")
+        ok("""{"data":[],"count":0,"total":5000}""")
+        try { dz.playlistTracks("111"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 4900 of the 5000")) }
+    }
+
+    /**
+     * Deezer counts the account's own uploads in a playlist (NB_SONG) and a listing never holds them:
+     * once one was read, the count Trackhop is given is the songs a listing can hold, so the playlist
+     * does not look a song short at every sync.
+     */
+    @Test fun thePlaylistsCountLeavesOutTheUploadsItsListingSkipped() {
+        val header = """{"DATA":{"PLAYLIST_ID":"111","TITLE":"Mine","NB_SONG":"3","PARENT_USER_ID":"1234567"}}"""
+        ok(header)
+        assertEquals(3, dz.playlistInfo("111").count)
+        ok("""{"data":[${song("1", "One")},${song("2", "Two")},{"SNG_ID":"-12345","SNG_TITLE":"my upload.mp3","DURATION":"100","__TYPE__":"song"}],"count":3,"total":3}""")
+        val read = dz.playlistTracks("111").size
+        assertEquals(2, read)
+        ok(header)
+        assertEquals(read, dz.playlistInfo("111").count)
+        ok("""{"TAB":{"playlists":{"data":[{"PLAYLIST_ID":"111","TITLE":"Mine","NB_SONG":"3","PARENT_USER_ID":"1234567"},
+            {"PLAYLIST_ID":"222","TITLE":"Other","NB_SONG":"3","PARENT_USER_ID":"1234567"}],"count":2,"total":2}}}""")
+        assertEquals(listOf(read, 3), dz.libraryPlaylists().map { it.count })
+        // The upload taken out of the playlist: the next listing says so, and the count is Deezer's again.
+        ok("""{"data":[${song("1", "One")},${song("2", "Two")}],"count":2,"total":2}""")
+        dz.playlistTracks("111")
+        ok("""{"DATA":{"PLAYLIST_ID":"111","TITLE":"Mine","NB_SONG":"2","PARENT_USER_ID":"1234567"}}""")
+        assertEquals(2, dz.playlistInfo("111").count)
+    }
+
     @Test fun aListingThatCannotBeReadIsAnErrorNotAnEmptyPlaylist() {
         val broken = (1..12).joinToString(",") { """{"SNG_ID":"$it","TITLE_MOVED":"x","__TYPE__":"song"}""" }
         ok("""{"data":[$broken],"total":12}""")
@@ -221,6 +274,63 @@ class DeezerWebClientContractTest {
         assertEquals(listOf("3", "2", "1"), dz.likedTracks().map { it.id })
     }
 
+    /** Deezer counts six favourites and gives two ids, then nothing more: an error, never a list of two. */
+    @Test fun favouritesShortOfDeezersCountAreAnError() {
+        ok("""{"data":[{"SNG_ID":"1"},{"SNG_ID":"2"}],"total":6,"checksum":"c1"}""")
+        ok("""{"data":[],"total":6,"checksum":"c1"}""")
+        try { dz.liked(); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 2 of the 6")) }
+        assertEquals(listOf(0L, 2L), (0 until 2).map { call(it).json()["start"].long })
+        assertEquals(2, BridgeMock.calls.size)
+    }
+
+    /** An answer that ignores where to start gives the first ids again: not counted twice, an error all the same. */
+    @Test fun favouritesRepeatedInsteadOfContinuedAreAnError() {
+        repeat(2) { ok("""{"data":[{"SNG_ID":"1"},{"SNG_ID":"2"}],"total":6,"checksum":"c1"}""") }
+        try { dz.liked(); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 2 of the 6")) }
+    }
+
+    /** Favourites one under Deezer's count go through with that count: Trackhop adds from them and its removals wait. */
+    @Test fun favouritesALittleUnderDeezersCountComeWithIt() {
+        ok("""{"data":[{"SNG_ID":"1"},{"SNG_ID":"2"}],"total":3,"checksum":"c1"}""")
+        ok("""{"data":[],"total":3,"checksum":"c1"}""")
+        ok("""{"data":[${song("1", "Older")},${song("2", "Newer")}],"count":2}""")
+        val l = dz.liked()
+        assertEquals(listOf("2", "1"), l.tracks.map { it.id })
+        assertEquals(3, l.total)
+    }
+
+    /**
+     * An id Deezer sends twice is two of the favourites it counts and one here: the count is held
+     * against what was received, and the list is whole. It was held against the ids kept, and refused.
+     */
+    @Test fun aFavouriteSentTwiceIsCountedAsReceived() {
+        ok("""{"data":[{"SNG_ID":"1"},{"SNG_ID":"2"},{"SNG_ID":"2"},{"SNG_ID":"3"},{"SNG_ID":"3"},{"SNG_ID":"3"}],"total":6,"checksum":"c1"}""")
+        ok("""{"data":[${song("1", "Oldest")},${song("2", "Middle")},${song("3", "Newest")}],"count":3}""")
+        val l = dz.liked()
+        assertEquals(listOf("3", "2", "1"), l.tracks.map { it.id })
+        assertEquals("the favourites as the listing holds them, for Trackhop to compare", 3, l.total)
+        assertEquals(2, BridgeMock.calls.size)
+    }
+
+    /** The last hundred ids lost from ten thousand favourites are 1% of them: a lost page all the same, an error. */
+    @Test fun aLostPageOfManyFavouritesIsAnErrorEvenUnderTwoPercent() {
+        ok("""{"data":[${(1..9900).joinToString(",") { """{"SNG_ID":"$it"}""" }}],"total":10000,"checksum":"c1"}""")
+        ok("""{"data":[],"total":10000,"checksum":"c1"}""")
+        try { dz.liked(); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 9900 of the 10000")) }
+    }
+
+    /** Past what one answer holds the rest is asked for; with Deezer's count and the favourites it gave no details for. */
+    @Test fun favouritesAreReadToTheirEndWithDeezersCountAndTheOnesNotRead() {
+        ok("""{"data":[{"SNG_ID":"1"},{"SNG_ID":"2"}],"total":4,"checksum":"c1"}""")
+        ok("""{"data":[{"SNG_ID":"3"},{"SNG_ID":"-77"}],"total":4,"checksum":"c1"}""")
+        ok("""{"data":[${song("1", "Oldest")},${song("2", "Middle")},${song("3", "Newest")}],"count":3}""")
+        val l = dz.liked()
+        assertEquals(listOf("3", "2", "1"), l.tracks.map { it.id })
+        assertEquals(4, l.total)
+        assertEquals(listOf("-77"), l.skipped.map { it.id })
+        assertEquals(2L, call(1).json()["start"].long)
+    }
+
     @Test fun noLikedTracksIsAnEmptyList() {
         ok("""{"data":[],"total":0,"checksum":"c0"}""")
         assertEquals(0, dz.likedTracks().size)
@@ -241,6 +351,27 @@ class DeezerWebClientContractTest {
     }
 
     // ------------------------------------------------------------------ writes
+
+    /**
+     * The answer to a write lost on the way back: Deezer may have made the playlist, so the call is
+     * not sent a second time (it used to be, and a second playlist of the same name was left empty).
+     */
+    @Test fun aWriteWhoseAnswerIsLostIsNotSentAgain() {
+        var cut = true
+        BridgeMock.lost = { r -> (r.url.queryParameter("method") == "playlist.create" && cut).also { if (it) cut = false } }
+        ok("987654"); ok("987655")
+        try { dz.createPlaylist("Synced", ""); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.startsWith("Deezer unreachable")) }
+        assertEquals(listOf("playlist.create"), BridgeMock.calls.map { it.method() })
+    }
+
+    /** A read whose answer is lost is asked again, as before. */
+    @Test fun aReadWhoseAnswerIsLostIsAskedAgain() {
+        var cut = true
+        BridgeMock.lost = { r -> (r.url.queryParameter("method") == "playlist.getSongs" && cut).also { if (it) cut = false } }
+        repeat(2) { ok("""{"data":[${song("1", "One")}],"count":1,"total":1}""") }
+        assertEquals(1, dz.playlistTracks("111").size)
+        assertEquals(listOf("playlist.getSongs", "playlist.getSongs"), BridgeMock.calls.map { it.method() })
+    }
 
     @Test fun createIsPrivateAndEmpty() {
         ok("987654")
