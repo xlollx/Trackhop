@@ -28,9 +28,10 @@ permissions:
   contents: read
 
 # One run at a time per branch. On main none is cancelled: a release's run is never cut off by the
-# next push. On a pull request a new push cancels the run it makes out of date.
+# next push. On a pull request a new push cancels the run it makes out of date. A run by hand has a group
+# of its own: in the branch's it would take the place of a release waiting its turn, and never publish.
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
