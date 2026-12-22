@@ -3,14 +3,12 @@
 
     store_days.py play       REPORTS_DIR SAVED_DIR OUT_DIR   (play.json, play-daily.csv)
     store_days.py appgallery REPORTS_DIR SAVED_DIR OUT_DIR   (appgallery.json, appgallery-daily.csv)
-    store_days.py play-log   REPORTS_DIR                     (a summary to print, writes nothing)
 
 REPORTS_DIR holds the CSV files just downloaded, one per month; SAVED_DIR the files published last time
 (the badges branch). Every day read before is kept in <store>-daily.csv and a day read again replaces it,
 so a month that cannot be read keeps its last good figures. If a month was never saved and the total
 would go down, nothing is written: the published figure stays. scripts/downloads.py reads the totals.
 """
-import collections
 import csv
 import datetime
 import io
@@ -118,26 +116,5 @@ def publish(store, reports, saved, out, today):
     print(json.dumps(data, indent=1)[:3000])
 
 
-def play_log(reports):
-    """Installs by country and app version, and visits by traffic source: in the run's log, never published.
-    Names with fewer than 10 are counted together, and search terms and campaigns are not read."""
-    for kind, column, what in (("country", "Country", "Daily User Installs"),
-                               ("app_version", "App Version Code", "Daily User Installs"),
-                               ("traffic_source", "Traffic source", "Store listing acquisitions")):
-        rows = [r for f in sorted(reports.glob(f"*_{kind}.csv")) for r in read(f)]
-        if not rows or column not in rows[0] or what not in rows[0]:
-            print(f"::notice::No {kind} report from Google Play" + (" with the columns expected." if rows else "."))
-            continue
-        by = collections.Counter()
-        for r in rows:
-            by[r[column] or "?"] += int(number(r[what]) or 0)
-        top = [(k, n) for k, n in by.most_common(8) if n >= 10]
-        rest = sum(by.values()) - sum(n for _, n in top)
-        print(f"{what} by {column.lower()}: " + ", ".join([f"{k} {n}" for k, n in top] + [f"others {rest}"]))
-
-
 if __name__ == "__main__":
-    if sys.argv[1] == "play-log":
-        play_log(Path(sys.argv[2]))
-    else:
-        publish(sys.argv[1], *map(Path, sys.argv[2:5]), datetime.datetime.now(datetime.timezone.utc).date())
+    publish(sys.argv[1], *map(Path, sys.argv[2:5]), datetime.datetime.now(datetime.timezone.utc).date())

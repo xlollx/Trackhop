@@ -4,7 +4,7 @@
 # since November 2026 go to play.json in the "badges" branch, read by the evening check and added to the
 # public download total (downloads.py), and the days they come from to play-daily.csv: a month that
 # cannot be read keeps the days saved there (scripts/store_days.py). The reports by country, app version
-# and traffic source are only summed up in the run's log: nothing like them is published.
+# and traffic source are not read: the run's log is public too.
 # Needs: the account's bucket ("Copy Cloud Storage URI" on that page; the variable PLAY_REPORTS_BUCKET
 # overrides the one written here) and, in Play Console › Users and permissions, "View app information and download bulk reports" for
 # the service account. Google writes these files later than Play Console shows its own figures (on
@@ -43,7 +43,7 @@ jobs:
           printf '%s' "$KEY" > key.json
           gcloud auth activate-service-account --key-file=key.json -q >/dev/null
           rm -f key.json
-          mkdir -p reports more
+          mkdir -p reports
           why() { sed -E 's/[^ ]+@[^ ]+/(account)/g' err.txt | head -c 300 | tr '\n' ' '; }
           # Every month since the app is on Google Play (scripts/store_days.py, START).
           m=2026-11-01
@@ -53,15 +53,10 @@ jobs:
               || { rm -f "reports/$ym.csv"; echo "::warning::$ym: $(why)"; }
             m=$(date -u -d "$m +1 month" +%Y-%m-%d)
           done
-          # Optional: a report Google has not written is a notice.
-          for r in installs/installs_${PACKAGE}_*_country installs/installs_${PACKAGE}_*_app_version store_performance/store_performance_${PACKAGE}_*_traffic_source; do
-            gsutil -q cp "${BUCKET%/}/stats/$r.csv" more/ 2>err.txt || echo "::notice::${r##*/}: $(why)"
-          done
       - name: Add them up
         run: |
           [ -d reports ] || exit 0
           python3 scripts/store_days.py play reports saved out
-          python3 scripts/store_days.py play-log more || echo "::notice::No summary of the optional reports."
       - name: Into the badges branch
         run: |
           [ -f out/play.json ] || exit 0
