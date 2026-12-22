@@ -55,6 +55,7 @@ object Redact {
         "navidrome subsonic airsonic gonic ampache jellyfin emby plex koel funkwhale lyrion kodi mopidy maloja synology lidarr ntfy gotify apprise " +
         "listenbrainz musicbrainz lastfm discogs matrix telegram discord slack pushover openai ollama openrouter anthropic gemini groq " +
         "nas media docker proxy nginx caddy traefik api http https new old all none null true false yes no weekly daily hourly manual scheduled " +
+        "phone tablet desktop laptop watch channel group family work friends " +
         "connected line lines open radio charts rock pop rap metal jazz liked likes favorites favourites private public").split(' ').toSet()
 
     internal fun common(word: String): Boolean = word.lowercase() in COMMON
@@ -109,10 +110,10 @@ object Redact {
     private fun oneWord(h: String): Needle? = if (h.length < 4 || common(h)) null else Needle(h, SERVER, whole = true, isHost = true)
 
     /** A text to hide: [whole] words only, or anywhere; [isHost]: with the names, scheme and sign-in before it and its port. */
-    internal class Needle(val text: String, val with: String, val ignoreCase: Boolean = true, val whole: Boolean = false, val isHost: Boolean = false)
+    class Needle(val text: String, val with: String, val ignoreCase: Boolean = true, val whole: Boolean = false, val isHost: Boolean = false)
 
     /** Many texts looked for at once, in one read of the text whatever their number. */
-    internal class Needles(all: List<Needle>) {
+    class Needles(all: List<Needle>) {
         private val buckets = arrayOfNulls<ArrayList<Needle>>(SIZE)
         private val empty: Boolean
 

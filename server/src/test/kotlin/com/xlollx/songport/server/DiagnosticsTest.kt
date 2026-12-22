@@ -154,6 +154,28 @@ class DiagnosticsTest {
         assertEquals(400, call("GET", "diagnostics?since=yesterday").code)
     }
 
+    /** What the server keeps and what its lines name, in every place a report is made: the API, the command line, the MCP tool. */
+    @Test fun keysHostsAndNamesOfTheServersOwnLinesAreHidden() {
+        env.tokens.set("navidrome", Tokens("navpassword77", userName = "mariorossi", extra = mapOf("url" to "http://music.rossi.example.org:4533")))
+        env.tokens.set("lidarr", Tokens("lidarrkey9876", extra = mapOf("url" to "http://lidarr.rossi.example.org:8686")))
+        failed("Failed to connect to music.rossi.example.org/93.41.12.7:4533")
+        Log.add("subsonic", "GET http://music.rossi.example.org:4533/rest/ping?u=mariorossi&t=abc&s=def -> 401 (account mari…)")
+        Log.add("wanted", "lidarr.rossi.example.org:8686 refused lidarrkey9876")
+        Log.add("engine", "Secret Mix: the source playlist is now called \"Renamed Mix\"")
+        Log.add("shared", "Family: \"Kitchen Songs\" taken out of the collection")
+        Log.add("radio", "Secret Mix: listening to Radio Mario")
+        Log.add("engine", "Secret Mix: 1 song only in the other version on TIDAL: Some Artist – Some Title")
+        val api = call("GET", "diagnostics?since=2h").obj
+        val (code, cli) = cli("diagnostics", "--since", "2h")
+        assertEquals(cli, 0, code)
+        for (text in listOf(api.s("report")!!, api.s("error")!!, cli)) {
+            for (p in listOf("rossi", "93.41", "mari…", "navpassword", "lidarrkey", "Renamed Mix", "Kitchen Songs", "Radio Mario", "Some Title", "Some Artist"))
+                assertFalse("$p still in:\n$text", text.contains(p, ignoreCase = true))
+        }
+        assertTrue(cli, cli.contains("Failed to connect to [server]"))
+        assertTrue(cli, cli.contains("-> 401") && cli.contains("only in the other version on TIDAL"))
+    }
+
     /** The admin's log of a shared server names its people: a report leaves them out as it does the syncs. */
     @Test fun thePeopleOfASharedServerAreNotNamedUnlessAsked() {
         val root = tmp.newFolder("shared")
