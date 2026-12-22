@@ -95,7 +95,7 @@ class AccessibilityFlowTest : FlowTest() {
         waitText(s(R.string.accounts_intro))
         audit("Accounts")
         click(s(R.string.connector_add))
-        waitText(s(R.string.connector_pick_title))
+        waitChooser()
         audit("Add connector dialog")
         // The chooser is a page now: Back on its first step closes it.
         androidx.test.espresso.Espresso.pressBack()

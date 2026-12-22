@@ -76,6 +76,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -148,7 +149,10 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
         role = com.xlollx.songport.providers.ServiceCatalog.Role.ADD,
         connectors = data.settings.connectors,
         // The accounts at hand, with their colour: signed in, or needing no sign-in (File).
-        accounts = remember(data.settings.connectors, refresh) { Providers.connectors().filter { !it.requiresAuth || it.isConnected(ctx) } },
+        // Asked off the main thread: a web connector on a store build is another app.
+        accounts = produceState<List<MusicProvider>?>(null, data.settings.connectors, refresh) {
+            value = withContext(Dispatchers.IO) { Providers.connectors().filter { !it.requiresAuth || Connections.isConnected(ctx.env, it) } }
+        }.value,
         onDismiss = { onShowAdd(false) },
         onPick = { service ->
             onShowAdd(false)
@@ -158,11 +162,14 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
             if (data.settings.connectors.none { Providers.byId(it)?.serviceId == service.serviceId }) {
                 val p = Providers.byId(addConnector(store, service, service.displayName)) ?: service
                 com.xlollx.songport.sync.Scheduler.applyKeepAlive(ctx)
-                when {
-                    p.isConnected(ctx) || !p.requiresAuth -> {}
-                    !p.isConfigured(ctx) && p.installUrl != null -> runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(p.installUrl))) }
-                    !p.isConfigured(ctx) && p.setupGuide != null -> onSetup(p)
-                    else -> connectFor = p
+                if (p.requiresAuth) scope.launch {
+                    val (connected, configured) = withContext(Dispatchers.IO) { p.isConnected(ctx) to p.isConfigured(ctx) }
+                    when {
+                        connected -> {}
+                        !configured && p.installUrl != null -> runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(p.installUrl))) }
+                        !configured && p.setupGuide != null -> onSetup(p)
+                        else -> connectFor = p
+                    }
                 }
             } else naming = service
         },

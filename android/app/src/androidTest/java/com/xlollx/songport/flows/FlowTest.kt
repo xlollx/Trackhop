@@ -357,6 +357,12 @@ abstract class FlowTest {
     protected fun clickInDialog(text: String) =
         tap(compose.onAllNodes(hasClickAction() and hasText(text) and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.isDialog())).onFirst(), text)
 
+    /** "Which service?" is open and its services have come (it opens with its title alone while they are read). */
+    protected fun waitChooser() {
+        waitText(s(com.xlollx.songport.R.string.connector_pick_title))
+        waitFor("the chooser's search") { compose.onAllNodes(androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.CHOOSER_SEARCH_TAG)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
     /**
      * "Which service?" (two steps): the card of [kind] (a category's name, or "All, A to Z"), then [name]
      * in its list, brought into view first. Never the search field, which may hold the same word.
