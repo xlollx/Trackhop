@@ -17,7 +17,7 @@ hopback_ld: faq
 ## Hopback の作り方は2通り
 
 - **ブラウザで**：[trackhop.org/hopback](/hopback) を開き、Spotify、Apple Music、YouTube Music のデータのエクスポートを選ぶか、ListenBrainz のユーザー名を入力します。ページは英語で、ファイルを読むのはあなた自身のブラウザです。
-- **Android 版 [Trackhop アプリ](/ja/)で**：**発見** タブを開いて **Hopback** をタップします。サービスが再生履歴を持っていればそこから、なければプレイリストとお気に入りの曲から作ります。Spotify、Apple Music、YouTube Music、TIDAL、Deezer、自分のサーバーなどに対応。作った Hopback は保存され、あとで比べられます。Trackhop Desktop と Docker にもあります。
+- **Android 版 [Trackhop アプリ](/ja/)で**：**発見** タブを開いて **Hopback** をタップします。サービスが再生履歴を持っていればそこから、なければプレイリストとお気に入りの曲から作ります。Spotify、Apple Music、YouTube Music、TIDAL、Deezer、自分のサーバーなどに対応。作った Hopback は保存され、あとで比べられます。Trackhop Desktop と Docker にもあります。Google Play 版と AppGallery 版では、各サービスに公式の方法だけで接続します。自分のキーが必要なサービスや、使えないサービスもあります（[どの版を選ぶ？](versions)、英語）。
 
 ## 見られるもの
 

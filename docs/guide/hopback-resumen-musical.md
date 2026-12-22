@@ -17,7 +17,7 @@ hopback_ld: faq
 ## Dos formas de hacer tu Hopback
 
 - **En el navegador**, en [trackhop.org/hopback](/hopback): elige la exportación de datos de Spotify, Apple Music o YouTube Music, o escribe tu nombre de usuario de ListenBrainz. La página está en inglés, y el archivo lo lee tu propio navegador.
-- **En la [app Trackhop](/es/)** para Android: abre la pestaña **Descubrir** y toca **Hopback**. Lo hace con lo que escuchas, cuando el servicio lo sabe, o con tus playlists y canciones que te gustan, en Spotify, Apple Music, YouTube Music, TIDAL, Deezer, tu propio servidor y más. Guarda cada Hopback para compararlos. También está en Trackhop Desktop y Docker.
+- **En la [app Trackhop](/es/)** para Android: abre la pestaña **Descubrir** y toca **Hopback**. Lo hace con lo que escuchas, cuando el servicio lo sabe, o con tus playlists y canciones que te gustan, en Spotify, Apple Music, YouTube Music, TIDAL, Deezer, tu propio servidor y más. Guarda cada Hopback para compararlos. También está en Trackhop Desktop y Docker. En las versiones de Google Play y AppGallery, los servicios se conectan solo por sus vías oficiales: algunos piden una clave tuya y otros no están ([¿qué versión?](versions), en inglés).
 
 ## Qué verás
 

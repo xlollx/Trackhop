@@ -17,7 +17,7 @@ hopback_ld: faq
 ## Hai cách tạo Hopback của bạn
 
 - **Trong trình duyệt**, tại [trackhop.org/hopback](/hopback): chọn dữ liệu xuất từ Spotify, Apple Music hoặc YouTube Music, hoặc nhập tên người dùng ListenBrainz. Trang bằng tiếng Anh, và tệp được đọc bởi chính trình duyệt của bạn.
-- **Trong [ứng dụng Trackhop](/vi/)** cho Android: mở thẻ **Discover** và chạm vào **Hopback**. Hopback được tạo từ những gì bạn nghe, nếu dịch vụ biết điều đó, hoặc từ danh sách phát và bài hát bạn thích, trên Spotify, Apple Music, YouTube Music, TIDAL, Deezer, máy chủ của riêng bạn và nhiều dịch vụ khác. Mỗi Hopback đều được lưu lại để bạn so sánh. Trackhop Desktop và Docker cũng có.
+- **Trong [ứng dụng Trackhop](/vi/)** cho Android: mở thẻ **Discover** và chạm vào **Hopback**. Hopback được tạo từ những gì bạn nghe, nếu dịch vụ biết điều đó, hoặc từ danh sách phát và bài hát bạn thích, trên Spotify, Apple Music, YouTube Music, TIDAL, Deezer, máy chủ của riêng bạn và nhiều dịch vụ khác. Mỗi Hopback đều được lưu lại để bạn so sánh. Trackhop Desktop và Docker cũng có. Trong bản Google Play và AppGallery, các dịch vụ chỉ kết nối theo cách chính thức: một số cần khóa của riêng bạn, một số không có ở đó ([nên chọn bản nào?](versions), tiếng Anh).
 
 ## Bạn sẽ thấy gì
 
