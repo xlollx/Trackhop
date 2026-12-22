@@ -92,6 +92,25 @@ class SameTargetSongTest {
         assertEquals(listOf("s2" to "v1"), plan.uncertain.map { it.source.id to it.chosen.id })
     }
 
+    /** "Change" on the song sent to the review: the video it shared stays, the other song still holds it. */
+    @Test fun changingTheReviewedSongLeavesTheVideoTheOtherSongHolds() = runBlocking {
+        ytm.catalogue += audio
+        src.lists["p"] = mutableListOf(studio, live)
+        val j = job()
+        val r = engine.run(j)
+        assertEquals(listOf("v1"), ytm.lists["t"]!!.map { it.id })
+        val review = r.reviewTracks.single()
+        assertEquals("s2" to "v1", review.source.id to review.chosen.id)
+        val onStage = Track("v3", "Hello (Live at the Royal Albert Hall)", listOf("Adele"), durationMs = 300_000)
+        engine.replaceMatch(j, r.id, review, onStage)
+        assertEquals(listOf("v1", "v3"), ytm.lists["t"]!!.map { it.id })
+        assertEquals("v3", env.store.cachedMatch("msrc", "s2", "ytm"))
+        // The next run finds both songs where they are.
+        val again = engine.run(j)
+        assertEquals(0, again.added + again.removed)
+        assertEquals(listOf("v1", "v3"), ytm.lists["t"]!!.map { it.id })
+    }
+
     /** A choice of the user is never taken away, whatever scores better. */
     @Test fun theUsersChoiceKeepsItsVideo() = runBlocking {
         ytm.catalogue += listOf(audio, video)

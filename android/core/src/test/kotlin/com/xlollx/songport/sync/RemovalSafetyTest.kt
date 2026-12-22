@@ -62,6 +62,27 @@ class RemovalSafetyTest {
         assertTrue(after.target.playlistId != null)
     }
 
+    /**
+     * The end of a run asks the target for its version and then writes the job: an edit saved while
+     * the service answers (here its name, each time it is asked: the last one counts) must
+     * not be written over by the copy read before the call.
+     */
+    @Test fun anEditSavedWhileTheRunEndsIsKept() = runBlocking {
+        src.lists["p"] = mutableListOf(t("a", "Alpha"))
+        dst.catalogue += t("da", "Alpha")
+        dst.lists["t"] = mutableListOf()
+        dst.versions["t"] = "v1"
+        val j = job()
+        var asked = 0
+        dst.onVersion = { asked++; env.store.upsertJob(env.store.job(j.id)!!.copy(name = "edit $asked", mirrorRemovals = false)) }
+        engine.run(j)
+        assertTrue(asked > 0)
+        val after = env.store.job(j.id)!!
+        assertEquals("edit $asked", after.name)
+        assertFalse(after.mirrorRemovals)
+        assertEquals("the run's own note is written all the same", "v1", after.targetVersion)
+    }
+
     /** The source lists 2 of the target's 20 tracks: 18 removals, held back by the cap. */
     private fun largeRemoval() {
         src.lists["p"] = mutableListOf(t("a", "Alpha"), t("b", "Beta"))
@@ -243,7 +264,9 @@ class RemovalSafetyTest {
 open class MemoryService(override val serviceId: String) : MusicProvider {
     /** Versions a test sets per playlist (MusicProvider.playlistVersion); none by default. */
     val versions = HashMap<String, String>()
-    override suspend fun playlistVersion(ctx: Env, playlistId: String): String? = versions[playlistId]
+    /** Runs inside [playlistVersion], before it answers: what the user does while the service is asked. */
+    var onVersion: (() -> Unit)? = null
+    override suspend fun playlistVersion(ctx: Env, playlistId: String): String? { onVersion?.invoke(); return versions[playlistId] }
     val catalogue = ArrayList<Track>()
     val lists = LinkedHashMap<String, MutableList<Track>>()
 
@@ -277,7 +300,9 @@ open class MemoryService(override val serviceId: String) : MusicProvider {
     override suspend fun setPlaylistCover(ctx: Env, playlistId: String, jpeg: ByteArray) { coverFailure?.let { throw it }; covers += playlistId to jpeg }
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = Playlist(playlistId, names[playlistId] ?: playlistId, imageUrl = coverUrls[playlistId])
     override val canCreatePlaylists: Boolean get() = true
-    override suspend fun renamePlaylist(ctx: Env, playlistId: String, name: String) { names[playlistId] = name; renames += playlistId to name }
+    /** Runs inside [renamePlaylist]: what the user does while the target is renamed. */
+    var onRename: (() -> Unit)? = null
+    override suspend fun renamePlaylist(ctx: Env, playlistId: String, name: String) { onRename?.invoke(); names[playlistId] = name; renames += playlistId to name }
     /** Thrown by [tracks] when set: a service that fails the whole run. */
     var failure: Exception? = null
     /** Sizes the next reads stop at, one per read: a listing the service sends in part. */

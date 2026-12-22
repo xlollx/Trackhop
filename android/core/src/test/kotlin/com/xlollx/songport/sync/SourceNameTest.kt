@@ -47,6 +47,19 @@ class SourceNameTest {
         assertEquals("daylist • chill monday morning", saved.name)
     }
 
+    /** The user saves an edit while the target is being renamed: the names learnt are written, the edit stays. */
+    @Test fun anEditSavedWhileTheTargetIsRenamedIsKept() = runBlocking {
+        dst.names["t"] = "daylist • sad tuesday night"
+        val j = job("daylist • sad tuesday night")
+        dst.onRename = { env.store.upsertJob(env.store.job(j.id)!!.copy(color = "teal", name = "Mine")) }
+        engine.run(j)
+        val saved = env.store.job(j.id)!!
+        assertEquals("teal", saved.color)
+        assertEquals("the name given by hand meanwhile, not the source's", "Mine", saved.name)
+        assertEquals("daylist • chill monday morning", saved.source.playlistName)
+        assertEquals("daylist • chill monday morning", saved.target.playlistName)
+    }
+
     @Test fun aSourceThatRenamesItselfOftenNoLongerRenamesTheSync() = runBlocking {
         dst.names["t"] = "daylist • sad tuesday night"
         val j = job("daylist • sad tuesday night")

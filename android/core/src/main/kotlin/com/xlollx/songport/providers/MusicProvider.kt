@@ -436,6 +436,16 @@ interface MusicProvider {
     suspend fun likedCount(ctx: Env): LikedCount? = null
 
     /**
+     * The entries the last [tracks] of [playlistId] in this process found and could not give: rows a
+     * page shows that the connector cannot read, and those of the pages after one that came back with
+     * none (Last.fm's public pages). 0 for a whole listing, and wherever the connector cannot tell.
+     * A sync that removes takes a source short of them for one that answered short of its count
+     * (SyncEngine, sourceShortOf): the songs left out are on the service, and are not taken off the
+     * target. A sync that only adds goes on with what was listed.
+     */
+    fun leftOut(playlistId: String): Int = 0
+
+    /**
      * What the service says now of the song [trackId], asked by its own single-track lookup ([Offer]);
      * null where it has none. Throws when it could not be asked (the network, a limit): nothing follows
      * from that. A song gone from Liked songs is taken for an unlike only when the service still offers

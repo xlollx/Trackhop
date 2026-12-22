@@ -128,4 +128,59 @@ class ShortListingTest {
         assertTrue(answeredShort(1000, 979))
         assertFalse(answeredShort(-1, 0))
     }
+
+    /** A source read from a site's pages (Last.fm without Pro): it gives what it could read and says how many rows it left out. */
+    private class Pages(id: String) : MemoryService(id) {
+        var unread = 0
+        override fun leftOut(playlistId: String): Int = unread
+    }
+
+    /** The source's page shows a hundred rows and [unread] of them could not be read: the list holds the others. */
+    private fun pages(unread: Int): Pages = Pages("ssrc").also { p ->
+        p.lists["p"] = (1..100 - unread).map { t("s", it) }.toMutableList()
+        p.unread = unread
+        Providers.testDoubles = listOf(p, dst)
+    }
+
+    /** One row is within what a count may differ by (2%) and is still a song the source holds: never removed. */
+    @Test fun aSingleRowTheSourceCouldNotReadRemovesNothing() = runBlocking {
+        pages(1)
+        val r = SyncEngine(env).run(job())
+        assertFalse(r.ok)
+        assertEquals("error_listed_short(ssrc,99,100)", r.error)
+        assertEquals(100, dst.lists["t"]!!.size)
+        // Nor in a sync that follows a source changing by itself, where the cap on large removals does not hold.
+        val follows = job().copy(followsChanges = true).also { env.store.upsertJob(it) }
+        assertEquals("error_listed_short(ssrc,99,100)", SyncEngine(env).run(follows, unattended = true).error)
+        assertEquals(100, dst.lists["t"]!!.size)
+        // The preview says it and asks, as for any source that answered short.
+        val seen = SyncEngine(env).plan(job(), createTarget = false, interactive = true)
+        assertTrue(seen.notes.toString(), seen.notes.any { it == "error_listed_short(ssrc,99,100)" })
+        assertTrue(seen.removalsNeedConfirmation)
+    }
+
+    @Test fun aCopyThatOnlyAddsGoesOnWithTheRowsRead() = runBlocking {
+        pages(8)
+        dst.lists["t"] = (1..50).map { t("d", it) }.toMutableList()
+        val r = SyncEngine(env).run(job(mirror = false))
+        assertTrue(r.error, r.ok)
+        assertEquals(42, r.added)
+        assertEquals(92, dst.lists["t"]!!.size)
+    }
+
+    @Test fun aMirrorWithNothingToRemoveGoesOnToo() = runBlocking {
+        pages(8)
+        dst.lists["t"] = (1..50).map { t("d", it) }.toMutableList()
+        val r = SyncEngine(env).run(job())
+        assertTrue(r.error, r.ok)
+        assertEquals(42, r.added)
+        assertEquals(0, r.removed)
+    }
+
+    @Test fun aSourceReadWholeRemovesAsBefore() = runBlocking {
+        pages(0).lists["p"]!!.removeAt(99)
+        val r = SyncEngine(env).run(job())
+        assertTrue(r.error, r.ok)
+        assertEquals(1, r.removed)
+    }
 }
