@@ -41,7 +41,8 @@ object Charsets {
 }
 
 class CharsetDecoder(private val set: Charset) {
-    fun onMalformedInput(what: CodingErrorAction): CharsetDecoder = this
+    private var strict = true
+    fun onMalformedInput(what: CodingErrorAction): CharsetDecoder { strict = what === CodingErrorAction.REPORT; return this }
     fun onUnmappableCharacter(what: CodingErrorAction): CharsetDecoder = this
     /** The whole buffer at once; bytes that are not in this encoding are an error. */
     fun decode(bytes: ByteBuffer): CharBuffer {
@@ -49,5 +50,26 @@ class CharsetDecoder(private val set: Charset) {
         val s = try { if (set.name == "UTF-8") b.decodeToString(throwOnInvalidSequence = true) else set.decode(b) } catch (e: kotlin.text.CharacterCodingException) { throw CharacterCodingException() }
         return CharBuffer.wrap(s.toCharArray(), 0, s.length)
     }
-    fun decode(bytes: ByteBuffer, into: CharBuffer, last: Boolean): CoderResult = daScrivere("reading a file's text piece by piece")
+    /** One character after another until the bytes or the room end; a character cut at the end stays for the next call. */
+    fun decode(bytes: ByteBuffer, into: CharBuffer, last: Boolean): CoderResult {
+        val b = bytes.array()
+        while (bytes.hasRemaining()) {
+            val i = bytes.position(); val left = bytes.remaining(); val first = b[i].toInt() and 0xFF
+            val n = when (set.name) {
+                "UTF-8" -> if (first < 0x80) 1 else if (first in 0xC2..0xDF) 2 else if (first in 0xE0..0xEF) 3 else if (first in 0xF0..0xF4) 4 else 1
+                "UTF-16LE", "UTF-16BE" -> 2
+                else -> 1
+            }
+            // What is there of a character cut short: enough to know it is wrong, or to wait for the rest.
+            val good = if (set.name == "UTF-8") (1 until n).takeWhile { k -> k < left && (b[i + k].toInt() and 0xC0) == 0x80 }.size + 1 else minOf(n, left)
+            if (good == left && left < n && !last) return CoderResult(isOverflow = false, isError = false)
+            val text = if (good == n) try { if (set.name == "UTF-8") b.decodeToString(i, i + n, throwOnInvalidSequence = true) else set.decode(b, i, n) } catch (e: kotlin.text.CharacterCodingException) { null } else null
+            if (text == null && strict) return CoderResult(isOverflow = false, isError = true)
+            val s = text ?: "\uFFFD"
+            if (into.remaining() < s.length) return CoderResult(isOverflow = true, isError = false)
+            s.forEach { into.put(it) }
+            bytes.position(i + if (text != null) n else good)
+        }
+        return CoderResult(isOverflow = false, isError = false)
+    }
 }

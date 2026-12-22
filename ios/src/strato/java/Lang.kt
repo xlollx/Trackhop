@@ -7,7 +7,9 @@ object System {
     private val start = TimeSource.Monotonic.markNow()
     fun currentTimeMillis(): Long = kotlin.time.Clock.System.now().toEpochMilliseconds()
     fun nanoTime(): Long = start.elapsedNow().inWholeNanoseconds
-    fun getProperty(name: String): String? = null
+    private val properties = java.util.concurrent.ConcurrentHashMap<String, String>()
+    fun getProperty(name: String): String? = properties[name]
+    fun setProperty(name: String, value: String): String? = properties.put(name, value)
     fun arraycopy(from: Any, at: Int, to: Any, toAt: Int, length: Int): Unit = when (from) {
         is ByteArray -> { from.copyInto(to as ByteArray, toAt, at, at + length); Unit }
         is CharArray -> { from.copyInto(to as CharArray, toAt, at, at + length); Unit }

@@ -1,9 +1,9 @@
-@file:OptIn(kotlin.concurrent.atomics.ExperimentalAtomicApi::class)
+@file:OptIn(kotlin.native.concurrent.ObsoleteWorkersApi::class)
 
 package java.util.concurrent
 
 import com.xlollx.songport.ios.Monitor
-import com.xlollx.songport.ios.daScrivere
+import kotlin.native.concurrent.Worker
 
 typealias CancellationException = kotlin.coroutines.cancellation.CancellationException
 
@@ -71,7 +71,36 @@ interface ExecutorService {
 }
 interface ScheduledExecutorService : ExecutorService { fun schedule(work: () -> Unit, n: Long, unit: TimeUnit): ScheduledFuture<*> }
 object Executors {
-    fun newFixedThreadPool(n: Int, make: ThreadFactory): ExecutorService = daScrivere("work in the background (a serial DispatchQueue)")
-    fun newSingleThreadExecutor(make: ThreadFactory): ExecutorService = daScrivere("work in the background (a serial DispatchQueue)")
-    fun newSingleThreadScheduledExecutor(): ScheduledExecutorService = daScrivere("work in the background (a serial DispatchQueue)")
+    fun newFixedThreadPool(n: Int, make: ThreadFactory): ExecutorService = Threads(n)
+    fun newSingleThreadExecutor(make: ThreadFactory): ExecutorService = Threads(1)
+    fun newSingleThreadScheduledExecutor(): ScheduledExecutorService = Threads(1)
+}
+
+/** Threads of Kotlin/Native, given the work in turn. */
+private class Threads(n: Int) : ScheduledExecutorService {
+    private val all = List(n) { Worker.start() }
+    private val turn = java.util.concurrent.atomic.AtomicInteger()
+    override fun execute(work: () -> Unit) { schedule(work, 0, TimeUnit.MILLISECONDS) }
+    override fun submit(work: () -> Unit): Future<*> = schedule(work, 0, TimeUnit.MILLISECONDS)
+    override fun schedule(work: () -> Unit, n: Long, unit: TimeUnit): ScheduledFuture<*> {
+        val job = Job(work)
+        all[turn.getAndIncrement().mod(all.size)].executeAfter(unit.toMillis(n) * 1000) { job.run() }
+        return job
+    }
+    private class Job(private val work: () -> Unit) : ScheduledFuture<Unit> {
+        /** 0 waiting, 1 started, 2 done, 3 called off. */
+        private val state = java.util.concurrent.atomic.AtomicInteger(0)
+        private var failed: Throwable? = null
+        fun run() {
+            if (!alone { (state.get() == 0).also { if (it) state.set(1) } }) return
+            try { work() } catch (e: Throwable) { failed = e }
+            state.set(2)
+        }
+        override fun cancel(running: Boolean): Boolean = alone { (state.get() == 0).also { if (it) state.set(3) } }
+        override fun get(n: Long, unit: TimeUnit) {
+            var left = unit.toMillis(n)
+            while (state.get() < 2) { if (left <= 0) throw Exception("not done in time"); java.lang.Thread.sleep(5); left -= 5 }
+            failed?.let { throw it }
+        }
+    }
 }

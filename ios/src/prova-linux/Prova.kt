@@ -1,8 +1,62 @@
 // Never in the app: what lets the engine's own tests run on this machine, with the Kotlin/Native of the
 // iPhone but without a Mac. The iPhone's own is in src/ios.
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
 package com.xlollx.songport.ios
 
-internal fun digest(name: String, b: ByteArray): ByteArray = daScrivere("digests, in the trial on Linux")
+import kotlinx.cinterop.alloc
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.ptr
+
+internal fun phoneLocale(): java.util.Locale = java.util.Locale.US
+internal fun changedAt(path: String): Long = memScoped {
+    val s = alloc<platform.posix.stat>()
+    if (platform.posix.stat(path, s.ptr) != 0) 0 else s.st_mtim.tv_sec * 1000 + s.st_mtim.tv_nsec / 1_000_000
+}
+
+internal fun digest(name: String, b: ByteArray): ByteArray {
+    val big = name != "MD5"
+    val zeros = (55 - b.size).mod(64)
+    val m = b + byteArrayOf(0x80.toByte()) + ByteArray(zeros) + ByteArray(8) { i -> (b.size * 8L ushr (if (big) 56 - 8 * i else 8 * i)).toByte() }
+    fun word(at: Int) = (0..3).fold(0) { w, k -> w or ((m[at + k].toInt() and 0xFF) shl (if (big) 24 - 8 * k else 8 * k)) }
+    val h = when (name) {
+        "MD5", "SHA-1" -> intArrayOf(0x67452301, 0xEFCDAB89.toInt(), 0x98BADCFE.toInt(), 0x10325476, 0xC3D2E1F0.toInt()).copyOf(if (name == "MD5") 4 else 5)
+        "SHA-256" -> IntArray(8) { root(PRIMES[it], 2) }
+        else -> daScrivere("the digest $name, in the trial on Linux")
+    }
+    for (at in m.indices step 64) {
+        val w = IntArray(80); for (i in 0..15) w[i] = word(at + 4 * i)
+        val v = h.copyOf()
+        when (name) {
+            "MD5" -> for (i in 0..63) {
+                val (b1, c, d) = Triple(v[1], v[2], v[3])
+                val (f, g) = when (i / 16) { 0 -> (b1 and c or (b1.inv() and d)) to i; 1 -> (d and b1 or (d.inv() and c)) to (5 * i + 1) % 16; 2 -> (b1 xor c xor d) to (3 * i + 5) % 16; else -> (c xor (b1 or d.inv())) to 7 * i % 16 }
+                val k = (kotlin.math.abs(kotlin.math.sin(i + 1.0)) * 4294967296.0).toLong().toInt()
+                val r = (v[0] + f + k + w[g]).rotateLeft(MD5_TURNS[i / 16][i % 4])
+                v[0] = d; v[3] = c; v[2] = b1; v[1] = b1 + r
+            }
+            "SHA-1" -> { for (i in 16..79) w[i] = (w[i - 3] xor w[i - 8] xor w[i - 14] xor w[i - 16]).rotateLeft(1)
+                for (i in 0..79) {
+                    val (f, k) = when (i / 20) { 0 -> (v[1] and v[2] or (v[1].inv() and v[3])) to 0x5A827999; 1 -> (v[1] xor v[2] xor v[3]) to 0x6ED9EBA1; 2 -> (v[1] and v[2] or (v[1] and v[3]) or (v[2] and v[3])) to 0x8F1BBCDC.toInt(); else -> (v[1] xor v[2] xor v[3]) to 0xCA62C1D6.toInt() }
+                    val t = v[0].rotateLeft(5) + f + v[4] + k + w[i]
+                    v[4] = v[3]; v[3] = v[2]; v[2] = v[1].rotateLeft(30); v[1] = v[0]; v[0] = t
+                } }
+            else -> { for (i in 16..63) w[i] = w[i - 16] + (w[i - 15].rotateRight(7) xor w[i - 15].rotateRight(18) xor (w[i - 15] ushr 3)) + w[i - 7] + (w[i - 2].rotateRight(17) xor w[i - 2].rotateRight(19) xor (w[i - 2] ushr 10))
+                for (i in 0..63) {
+                    val t = v[7] + (v[4].rotateRight(6) xor v[4].rotateRight(11) xor v[4].rotateRight(25)) + (v[4] and v[5] xor (v[4].inv() and v[6])) + root(PRIMES[i], 3) + w[i]
+                    val u = (v[0].rotateRight(2) xor v[0].rotateRight(13) xor v[0].rotateRight(22)) + (v[0] and v[1] xor (v[0] and v[2]) xor (v[1] and v[2]))
+                    for (k in 7 downTo 1) v[k] = v[k - 1]
+                    v[4] += t; v[0] = t + u
+                } }
+        }
+        for (i in h.indices) h[i] += v[i]
+    }
+    return ByteArray(h.size * 4) { i -> (h[i / 4] ushr (if (big) 24 - 8 * (i % 4) else 8 * (i % 4))).toByte() }
+}
+private val MD5_TURNS = arrayOf(intArrayOf(7, 12, 17, 22), intArrayOf(5, 9, 14, 20), intArrayOf(4, 11, 16, 23), intArrayOf(6, 10, 15, 21))
+private val PRIMES = generateSequence(2) { it + 1 }.filter { n -> (2 until n).none { n % it == 0 } }.take(64).toList()
+/** The first 32 bits after the point of the square or cube root of [n]. */
+private fun root(n: Int, of: Int): Int { val r = if (of == 2) kotlin.math.sqrt(n.toDouble()) else kotlin.math.cbrt(n.toDouble()); return ((r - kotlin.math.floor(r)) * 4294967296.0).toLong().toInt() }
 internal fun randomBytes(into: ByteArray) { kotlin.random.Random.nextBytes(into) }
 
 /** Letter by letter, for the Latin, Greek, Cyrillic and kana letters that split (made with Python's unicodedata). */

@@ -1,8 +1,33 @@
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
 package java.io
 
 import com.xlollx.songport.ios.daScrivere
 import java.nio.charset.Charset
 import java.nio.charset.Charsets
+import kotlinx.cinterop.CPointer
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.convert
+import kotlinx.cinterop.pointed
+import kotlinx.cinterop.toKString
+import kotlinx.cinterop.usePinned
+import platform.posix.F_OK
+import platform.posix.SEEK_END
+import platform.posix.access
+import platform.posix.closedir
+import platform.posix.fclose
+import platform.posix.fflush
+import platform.posix.fileno
+import platform.posix.fopen
+import platform.posix.fread
+import platform.posix.fseek
+import platform.posix.fsync
+import platform.posix.ftell
+import platform.posix.fwrite
+import platform.posix.mkdir
+import platform.posix.opendir
+import platform.posix.readdir
+import platform.posix.remove
 
 open class IOException(message: String? = null, cause: Throwable? = null) : Exception(message) {
     private var why: Throwable? = cause
@@ -96,15 +121,32 @@ class StringReader(private val text: String) : Reader() {
 }
 
 fun interface FileFilter { fun accept(file: File): Boolean }
-class FileDescriptor { fun sync(): Unit = daScrivere("fsync") }
+class FileDescriptor internal constructor(private val f: CPointer<platform.posix.FILE>) { fun sync() { fflush(f); fsync(fileno(f)) } }
 
-class FileInputStream(file: File) : InputStream() { override fun read(): Int = daScrivere("reading a file") }
+class FileInputStream(file: File) : InputStream() {
+    private val f = (if (file.isDirectory) null else fopen(file.path, "rb")) ?: throw FileNotFoundException(file.path)
+    private var open = true
+    override fun read(): Int { val b = ByteArray(1); return if (read(b, 0, 1) < 0) -1 else b[0].toInt() and 0xFF }
+    override fun read(into: ByteArray, at: Int, length: Int): Int {
+        if (length == 0) return 0
+        val n = into.usePinned { fread(it.addressOf(at), 1.convert(), length.convert(), f) }.toInt()
+        return if (n == 0) -1 else n
+    }
+    override fun close() { if (open) { open = false; fclose(f) } }
+}
 class FileOutputStream(file: File, append: Boolean = false) : OutputStream() {
-    val fd: FileDescriptor = FileDescriptor()
-    override fun write(b: Int): Unit = daScrivere("writing a file")
+    private val f = fopen(file.path, if (append) "ab" else "wb") ?: throw FileNotFoundException(file.path)
+    private var open = true
+    val fd: FileDescriptor = FileDescriptor(f)
+    override fun write(b: Int) = write(byteArrayOf(b.toByte()), 0, 1)
+    override fun write(bytes: ByteArray, at: Int, length: Int) {
+        if (length > 0 && bytes.usePinned { fwrite(it.addressOf(at), 1.convert(), length.convert(), f) }.toInt() != length) throw IOException("write failed")
+    }
+    override fun flush() { if (fflush(f) != 0) throw IOException("write failed") }
+    override fun close() { if (open) { open = false; if (fclose(f) != 0) throw IOException("write failed") } }
 }
 
-/** A path of the app's own folder. The names are worked out here; the disk (NSFileManager, posix) is IP2. */
+/** A path of the app's own folder. */
 class File(path: String) : Comparable<File> {
     constructor(parent: File?, child: String) : this(if (parent == null) child else parent.path.trimEnd('/') + "/" + child)
     val path: String = path.trimEnd('/').ifEmpty { "/" }
@@ -115,20 +157,27 @@ class File(path: String) : Comparable<File> {
     val nameWithoutExtension: String get() = name.substringBeforeLast('.')
     val invariantSeparatorsPath: String get() = path
     val absolutePath: String get() = path
-    val canonicalFile: File get() = daScrivere("the real path of a file")
+    val canonicalFile: File get() = daScrivere("the real path of a file (realpath)")
     val canonicalPath: String get() = canonicalFile.path
-    val isFile: Boolean get() = daScrivere("asking about a file")
-    val isDirectory: Boolean get() = daScrivere("asking about a file")
-    fun exists(): Boolean = daScrivere("asking about a file")
-    fun length(): Long = daScrivere("the size of a file")
-    fun lastModified(): Long = daScrivere("the date of a file")
+    val isFile: Boolean get() = exists() && !isDirectory
+    val isDirectory: Boolean get() = opendir(path)?.let { closedir(it); true } ?: false
+    fun exists(): Boolean = access(path, F_OK) == 0
+    fun length(): Long = if (!isFile) 0 else fopen(path, "rb")?.let { f -> fseek(f, 0, SEEK_END); ftell(f).toLong().also { fclose(f) } } ?: 0
+    fun lastModified(): Long = com.xlollx.songport.ios.changedAt(path)
     fun setLastModified(at: Long): Boolean = daScrivere("the date of a file")
-    fun createNewFile(): Boolean = daScrivere("creating a file")
-    fun delete(): Boolean = daScrivere("deleting a file")
-    fun mkdirs(): Boolean = daScrivere("creating a folder")
-    fun renameTo(to: File): Boolean = daScrivere("renaming a file")
-    fun list(): Array<String>? = daScrivere("listing a folder")
-    fun listFiles(): Array<File>? = daScrivere("listing a folder")
+    fun createNewFile(): Boolean = if (exists()) false else { FileOutputStream(this).close(); true }
+    fun delete(): Boolean = remove(path) == 0
+    fun mkdirs(): Boolean = if (exists()) false else { if (path != "/" && path != ".") parentFile.mkdirs(); mkdir(path, 0b111_000_000.convert()) == 0 }
+    fun renameTo(to: File): Boolean = platform.posix.rename(path, to.path) == 0
+    fun list(): Array<String>? {
+        val d = opendir(path) ?: return null
+        val names = ArrayList<String>()
+        while (true) names += (readdir(d) ?: break).pointed.d_name.toKString()
+        closedir(d)
+        return names.filter { it != "." && it != ".." }.toTypedArray()
+    }
+    fun listFiles(): Array<File>? = list()?.map { File(this, it) }?.toTypedArray()
+    fun deleteOnExit() {}
     fun listFiles(filter: FileFilter): Array<File>? = listFiles()?.filter { filter.accept(it) }?.toTypedArray()
     fun toPath(): java.nio.file.Path = java.nio.file.Path(this)
     fun inputStream(): InputStream = FileInputStream(this)

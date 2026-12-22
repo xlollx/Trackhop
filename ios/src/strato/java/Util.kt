@@ -2,6 +2,7 @@
 
 package java.util
 
+import com.xlollx.songport.ios.Monitor
 import com.xlollx.songport.ios.daScrivere
 import kotlin.native.identityHashCode
 
@@ -41,7 +42,7 @@ class Locale(val language: String, val country: String = "") {
         val ROOT = Locale("")
         val ENGLISH = Locale("en")
         val US = Locale("en", "US")
-        fun getDefault(): Locale = daScrivere("the phone's language (NSLocale)")
+        fun getDefault(): Locale = com.xlollx.songport.ios.phoneLocale()
         fun forLanguageTag(tag: String): Locale = Locale(tag.substringBefore('-'), tag.substringAfter('-', ""))
         fun getAvailableLocales(): Array<Locale> = daScrivere("the languages (NSLocale)")
         fun getISOCountries(): Array<String> = daScrivere("the countries (NSLocale)")
@@ -130,6 +131,22 @@ class TreeMap<K, V>(private val order: Comparator<in K>) : AbstractMutableMap<K,
 fun <K : Comparable<K>, V> TreeMap(): TreeMap<K, V> = TreeMap(naturalOrder<K>())
 
 object Collections {
-    fun <T> synchronizedList(l: MutableList<T>): MutableList<T> = daScrivere("a list shared between threads")
-    fun <K, V> synchronizedMap(m: MutableMap<K, V>): MutableMap<K, V> = daScrivere("a map shared between threads")
+    private inline fun <R> alone(block: () -> R): R { Monitor.enter(); try { return block() } finally { Monitor.exit() } }
+    fun <T> synchronizedList(l: MutableList<T>): MutableList<T> = object : AbstractMutableList<T>() {
+        override val size: Int get() = alone { l.size }
+        override fun get(index: Int): T = alone { l[index] }
+        override fun set(index: Int, element: T): T = alone { l.set(index, element) }
+        override fun add(index: Int, element: T) = alone { l.add(index, element) }
+        override fun add(element: T): Boolean = alone { l.add(element) }
+        override fun removeAt(index: Int): T = alone { l.removeAt(index) }
+    }
+    fun <K, V> synchronizedMap(m: MutableMap<K, V>): MutableMap<K, V> = object : AbstractMutableMap<K, V>() {
+        override val size: Int get() = alone { m.size }
+        override fun get(key: K): V? = alone { m[key] }
+        override fun containsKey(key: K): Boolean = alone { m.containsKey(key) }
+        override fun put(key: K, value: V): V? = alone { m.put(key, value) }
+        override fun remove(key: K): V? = alone { m.remove(key) }
+        override fun clear() = alone { m.clear() }
+        override val entries: MutableSet<MutableMap.MutableEntry<K, V>> get() = m.entries
+    }
 }
