@@ -3158,21 +3158,29 @@ class SyncEngine(
     }
 
     /**
-     * L'abbinamento era sbagliato: toglie il brano errato dalla destinazione (dove l'API lo
-     * permette), aggiunge quello scelto e corregge la cache per le sync future.
+     * L'abbinamento era sbagliato: aggiunge il brano scelto, corregge la cache per le sync future e
+     * toglie il brano errato dalla destinazione (dove l'API lo permette).
+     * The chosen song is added and saved before the wrong one leaves: a removal with no addition
+     * after it (the service refused the song, the network went) reads in a two-way pair as the user
+     * taking the song off, and the pair's next run took it off the source too. A removal that fails
+     * leaves the wrong song next to the right one, as on a service that removes nothing. The wrong
+     * song stays when another source track is still matched to it (as in [discardMatches]), and
+     * nothing is written when the song chosen is the one already there.
      */
     suspend fun replaceMatch(job: SyncJob, reportId: String?, review: MatchReview, chosen: Track) {
         val (src, dst) = providers(job)
-        val targetId = job.target.playlistId ?: if (job.starsOnly) null else throw ProviderException("No target playlist")
+        val targetId = (job.target.playlistId ?: if (job.starsOnly) null else throw ProviderException("No target playlist"))
+            ?.takeIf { chosen.id != review.chosen.id }
         if (targetId != null) {
-            if (dst.canRemoveTracks) removeEntries(dst, targetId, listOf(review.chosen))
             dst.addTracks(env, targetId, listOf(chosen))
             wroteTo(dst, targetId)
         }
         starsNow(job, dst, review.source, chosen)
+        val shared = store.sourcesMatchedTo(src.id, side(dst.id, job), review.chosen.id).any { it != review.source.id }
         store.putMatches(mapOf(FileStore.cacheKey(src.id, review.source.id, side(dst.id, job)) to chosen.id))
         decided(src.id, side(dst.id, job), mapOf(review.source.id to ReviewDecision(DecisionKind.MATCH, chosen.id, System.currentTimeMillis(), Named.of(review.source), Named.of(chosen))))
         if (reportId != null) dropReviews(reportId, listOf(review))
+        if (targetId != null && dst.canRemoveTracks && !shared) removeEntries(dst, targetId, listOf(review.chosen))
     }
 
     /**
@@ -3188,11 +3196,12 @@ class SyncEngine(
         val places = ToFix.settle(store, item, chosen.id, chosen = chosen)
         return applied(places) { job, dst, targetId, place ->
             if (place.chosen?.id == chosen.id) return@applied
+            // The song chosen first, as in replaceMatch: the old match never leaves with nothing in its place.
+            dst.addTracks(env, targetId, listOf(chosen))
+            wroteTo(dst, targetId)
             // The old match leaves the playlist only when no other source track is matched to it (as in ignoreEverywhere).
             val old = place.chosen
             if (old != null && dst.canRemoveTracks && store.sourcesMatchedTo(job.source.provider, side(dst.id, job), old.id).isEmpty()) removeEntries(dst, targetId, listOf(old))
-            dst.addTracks(env, targetId, listOf(chosen))
-            wroteTo(dst, targetId)
         }
     }
 

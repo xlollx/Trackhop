@@ -114,6 +114,50 @@ class TwoWayRemovalsTest {
         assertEquals(0, again.added + again.removed + back.added + back.removed)
     }
 
+    /**
+     * "Change" in the review, and the service refuses the chosen song: nothing has left B, so the
+     * pair's next run has no removal to carry to A (the wrong match used to be taken off first, and
+     * the run after took the user's song off A).
+     */
+    @Test fun aChangeInTheReviewThatCannotAddTakesNothingOffEitherSide() = runBlocking {
+        synced()
+        val review = com.xlollx.songport.model.MatchReview(ta("3"), tb("3"), 0.7)
+        b.addFailure = com.xlollx.songport.model.ProviderException("mb: refused (HTTP 500)")
+        assertTrue(runCatching { engine.replaceMatch(env.store.job("ab")!!, null, review, tb("x")) }.isFailure)
+        b.addFailure = null
+        assertEquals(8, listB.size)
+        val (ab, ba) = both()
+        assertEquals(0, ab.removed + ba.removed)
+        assertEquals(listOf("1", "2", "3", "4", "5", "6", "7", "8"), names(listA))
+        assertEquals(names(listA), names(listB))
+    }
+
+    /** And when it works, the song chosen takes the place of the wrong one, and both sides keep their songs. */
+    @Test fun aChangeInTheReviewKeepsTheSongOnBothSides() = runBlocking {
+        synced()
+        val review = com.xlollx.songport.model.MatchReview(ta("3"), tb("3"), 0.7)
+        engine.replaceMatch(env.store.job("ab")!!, null, review, tb("x"))
+        assertEquals(listOf("b-1", "b-2", "b-4", "b-5", "b-6", "b-7", "b-8", "b-x"), listB.map { it.id })
+        val (ab, ba) = both()
+        assertEquals(0, ab.removed + ba.removed)
+        assertTrue(listA.any { it.id == "a-3" })
+    }
+
+    /** The same from the To fix list: another song chosen for a match, and the service refuses it. */
+    @Test fun aFixThatCannotAddTakesNothingOffEitherSide() = runBlocking {
+        synced()
+        val last = env.store.job("ab")!!.lastReportId!!
+        env.store.updateReport(last) { it.copy(reviewTracks = listOf(com.xlollx.songport.model.MatchReview(ta("3"), tb("3"), 0.7))) }
+        val item = ToFix.items(env.store.data).single { it.track.id == "a-3" }
+        b.addFailure = com.xlollx.songport.model.ProviderException("mb: refused (HTTP 500)")
+        assertEquals(listOf("pair"), engine.fixEverywhere(item, tb("x")).failed)
+        b.addFailure = null
+        assertEquals(8, listB.size)
+        val (ab, ba) = both()
+        assertEquals(0, ab.removed + ba.removed)
+        assertTrue(listA.any { it.id == "a-3" })
+    }
+
     @Test fun additionsOnEitherSideAreStillCopied() = runBlocking {
         synced()
         listA += ta("x")
