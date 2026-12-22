@@ -47,6 +47,8 @@ object ConfigBackup {
         val deviceName: String = "",
         /** The groups of the user's own playlists (shared/Nway), without their lists: the members fill them again. */
         val groups: List<com.xlollx.songport.shared.SharedGroup> = emptyList(),
+        /** As [StoreData.serverKeys]: 0 in a file from before each server of one's own had its keys (2.4.5 and older). */
+        val serverKeys: Int = 0,
     )
 
     /**
@@ -84,7 +86,7 @@ object ConfigBackup {
             matchCache = d.matchCache, ignoredTracks = d.ignoredTracks,
             settings = portable(d.settings), files = files,
             wrapped = if (history) d.wrapped else emptyList(),
-            device = device, deviceName = deviceName,
+            device = device, deviceName = deviceName, serverKeys = d.serverKeys,
         )
         return json.encodeToString(Snapshot.serializer(), snapshot)
     }
@@ -113,7 +115,9 @@ object ConfigBackup {
      * so does one whose device this one replaces ([replacesOther], asked by the encrypted full backup:
      * the other device is to be turned off).
      */
-    fun import(env: Env, s: Snapshot, replacesOther: Boolean = false): Summary {
+    fun import(env: Env, snapshot: Snapshot, replacesOther: Boolean = false): Summary {
+        // An older file's keys, shared by the servers of one kind, as this version keeps them (sync/ServerKeys).
+        val s = com.xlollx.songport.sync.ServerKeys.normalized(snapshot)
         val foreign = s.device != deviceId(env) && !replacesOther
         val from = s.deviceName.ifBlank { s.writtenBy }
         var paused = 0

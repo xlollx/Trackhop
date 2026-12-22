@@ -1009,6 +1009,23 @@ class SyncEngine(
             relinked += s to d
             return d
         }
+        /**
+         * Until 2.4.5 the accounts of a server of one's own shared their keys (sync/ServerKeys): the song
+         * the user chose in the review for [s] on a second server of its kind lies under the first one's.
+         * It is taken here when the choice names [s] and this target lists the chosen song under that id
+         * by its name: two servers number their songs each their own way, so the id alone says nothing.
+         * The choice is this server's from now on. Null for none, and on every other service.
+         */
+        fun sharedChoice(s: Track, key: String): Track? {
+            val old = FileStore.sharedKey(src.id, s.id, dstKey)
+            if (old == key || direct) return null
+            val choice = store.data.reviewDecisions[old]?.takeIf { it.kind != DecisionKind.IGNORE && it.source != null && it.chosen != null } ?: return null
+            val d = choice.track?.let { dstById[it] }?.takeIf { it.id !in matchedDstIds } ?: return null
+            fun named(n: Named, t: Track) = Wanted.titleKey(n.track(t.id)) == Wanted.titleKey(Track(t.id, t.title, listOf(t.artistLine)))
+            if (!named(choice.source!!, s) || !named(choice.chosen!!, d)) return null
+            carried[key] = choice
+            return d
+        }
         // Each track's names folded once, by the track itself (a source id may be a target id of another service).
         val norms = java.util.IdentityHashMap<Track, Matcher.Norm>()
         val titleWords = java.util.IdentityHashMap<Track, Set<String>>()
@@ -1062,7 +1079,7 @@ class SyncEngine(
             }
             // On the same account a source track is already a target track: its own id, if the target has it.
             // The song the user chose for the same names under an old id comes before what the names find alone.
-            val found = cachedId?.let { dstById[it] } ?: (if (direct) dstById[s.id] else null) ?: decidedRelink(s) ?: index.best(s, policy = matchPolicy)
+            val found = cachedId?.let { dstById[it] } ?: (if (direct) dstById[s.id] else null) ?: sharedChoice(s, key) ?: decidedRelink(s) ?: index.best(s, policy = matchPolicy)
             // The other half of the pair matched these two and the target still lists its one: present.
             val linked = if (found == null) linkedFromSrc[s.id]?.let { l -> l.firstOrNull { it in dstById } ?: l.firstOrNull { it in dstSkipped } } else null
             if (found != null && !claim(s, found)) continue
