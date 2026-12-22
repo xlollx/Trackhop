@@ -17,4 +17,13 @@
     <string name="setup_why_deezer">Deezer 已不再允许创建新的开发者应用。如果你已有一个，请在此使用它的 Application ID：它仍然可用。如果没有，Deezer (plugin) 选项可通过你已有的连接器插件使用，无需应用。https 重定向页面由本项目提供。</string>
     <string name="backup_full_web_missing">未包含网页登录：已安装的连接器插件没有交出它们（版本太旧，或不是官方版本）。请更新后再保存一次。</string>
     <string name="backup_full_web_failed">无法恢复网页登录（未安装连接器插件或版本太旧）：请重新登录这些服务。</string>
+    <string name="spotify_premium_required">Spotify 拒绝了请求：创建密钥的账号没有有效的 Premium，而自 2026 年 2 月起，没有 Premium 时 Spotify 会关闭开发者应用（订阅状态变更后可能需要几个小时）。由 Premium 账号创建、并把你列为其用户的密钥也可以使用。</string>
+    <string name="empty_syncs_body">连接一个音乐服务，然后创建你的第一个同步。</string>
+    <string-array name="setup_steps_apple">
+        <item>Apple Music 需要付费的 Apple Developer Program 会员资格（每年 99 美元）和 Apple Music 订阅。如果没有，请在电脑上把歌单导出为文件，然后在“工具 › 文件歌单”中导入。</item>
+        <item>在“Certificates, Identifiers &amp; Profiles”的“Identifiers”中，创建一个启用了 MusicKit 的 Media ID。</item>
+        <item>在“Keys”中创建一个启用了“Media Services (MusicKit)”的密钥，并下载 .p8 文件（只能下载一次）。记下旁边显示的 Key ID 以及你的 Team ID（位于账号页面右上角）。</item>
+        <item>使用 .p8 密钥生成 ES256 开发者令牌（JWT）：项目 README 中提供了现成的脚本。将令牌粘贴到这里。</item>
+        <item>令牌最长六个月后过期：当登录失效时，请生成新令牌并重新粘贴。</item>
+    </string-array>
 </resources>

@@ -138,7 +138,7 @@
     <string name="connected_as">已连接为 %1$s</string>
     <string name="not_connected">未连接</string>
     <string name="not_configured">需要设置</string>
-    <string name="not_configured_hint">Trackhop 不自带任何服务密钥。请在该服务的开发者页面免费创建自己的密钥：大约只需两分钟，应用会一步步引导你。</string>
+    <string name="not_configured_hint">Trackhop 不自带任何服务密钥。请在该服务的开发者页面免费创建自己的密钥：只需几分钟，应用会一步步引导你。</string>
     <string name="setup_now">设置</string>
     <string name="connect">连接</string>
     <string name="disconnect">断开连接</string>
@@ -235,6 +235,8 @@
     <string name="note_unchanged">自上次运行以来两边都没有变化：已跳过。</string>
     <string name="review_share">分享列表</string>
     <string name="note_search_interrupted">已搜索 %2$d 首中的 %1$d 首，随后服务要求更长的暂停（%3$s）。这是服务的限制，不是 Trackhop 的错误：已找到的结果已应用并记住。几分钟后再次运行同步即可从此处继续。</string>
+    <string name="note_search_daily">已搜索 %2$d 首中的 %1$d 首，随后今天的 YouTube 限额用完了（由 Google 设定，不是 Trackhop）。已找到的结果已应用并记住。限额在 %3$s 恢复，之后的第一次同步会从此处继续搜索。</string>
+    <string name="yt_quota_used">%1$s：今天的 YouTube 限额已用完（由 Google 设定，不是 Trackhop）。限额将在 %2$s 恢复，请在那之后重试。</string>
     <string name="error_no_removals">%1$s 无法从歌单中移除歌曲</string>
     <string name="log_notes_title">备注</string>
     <string name="editor_mirror_unsupported">%1$s 只能添加歌曲：将跳过移除。</string>
@@ -261,7 +263,7 @@
     <string name="setup_why_tidal">TIDAL 要求以你的名义注册一个应用。注册免费。</string>
     <string name="setup_why_deezer">Deezer 已不再允许创建新的开发者应用。如果你已有一个，请在此使用它的 Application ID：它仍然可用。如果没有，请改为添加 Deezer (web) 连接器：它不需要应用。https 重定向页面由本项目提供。</string>
     <string name="setup_why_apple">开发者令牌属于你的 Apple Developer 账号，最长六个月后过期。</string>
-    <string name="error_dev_mode_limit">%1$s 每个应用只允许少数几个用户。请设置你自己的凭据：免费，大约只需两分钟。</string>
+    <string name="error_dev_mode_limit">%1$s 每个应用只允许少数几个用户。请设置你自己的凭据：免费，只需几分钟。</string>
     <string name="error_network">手机无法连接到该服务（DNS 解析失败）。请检查网络连接、VPN 或私人 DNS，并确认允许 Trackhop 在后台使用数据，然后重试。</string>
     <string name="auth_timeout">浏览器没有响应，已超时</string>
 
@@ -385,6 +387,7 @@
     <string name="tools_make_run">创建</string>
     <string name="tools_make_done">已创建“%1$s”，共 %2$d 首歌曲</string>
     <string name="tools_make_done_parts">已创建 %1$d 个歌单，共 %2$d 首歌曲</string>
+    <string name="tools_make_partly">已创建 %1$d 个歌单，共 %2$d 个。“继续”会创建其余的。</string>
     <string name="tools_make_failed">%1$d 首歌曲无法添加</string>
     <string name="tools_make_cannot_create">%1$s 无法在此创建歌单。</string>
     <string name="tools_make_copy_suffix">%1$s（副本）</string>
@@ -698,8 +701,8 @@
     <string name="route_official">官方方式</string>
     <string name="route_note_web">你在服务自己的页面上登录，就像在浏览器里一样：Trackhop 永远看不到你的密码，只保存会话，并加密存放在这部手机上。无需创建任何东西。非官方接口：网站变更时可能失效。</string>
     <string name="route_note_web_only">你在服务自己的页面上登录，就像在浏览器里一样：Trackhop 永远看不到你的密码，只保存会话，并加密存放在这部手机上。没有官方 API：网站变更时可能失效。</string>
-    <string name="route_note_api">你自己的免费 API 密钥，在服务的开发者页面约两分钟即可创建。官方且稳定。</string>
-    <string name="route_note_spotify_api">你自己的免费 API 密钥，在 developer.spotify.com 上约两分钟即可创建。官方且稳定。Spotify 只允许 Premium 账号创建（2026 年 2 月起的 Spotify 规定）：没有 Premium，那里的“Web API”会一直是灰色。</string>
+    <string name="route_note_api">你自己的免费 API 密钥，在服务的开发者页面几分钟即可创建。官方且稳定。</string>
+    <string name="route_note_spotify_api">你自己的免费 API 密钥，在 developer.spotify.com 上几分钟即可创建。官方且稳定。Spotify 只允许 Premium 账号创建（2026 年 2 月起的 Spotify 规定）：没有 Premium，那里的“Web API”会一直是灰色。</string>
     <string name="route_note_apple_api">来自 Apple Developer 账号（付费）的开发者令牌。官方。</string>
     <string name="route_note_youtube_api">你自己的 Google Cloud 密钥（免费，几分钟）。官方，但每日配额很小：大型同步需要数天。</string>
     <string name="route_note_api_readonly">你自己的免费 API 密钥。只读：作为歌单和喜爱曲目的来源。</string>
@@ -804,7 +807,7 @@
     <string name="onboarding_step3_title">3. 让它自动运行</string>
     <string name="onboarding_step3_desc">每小时、每天或每周。无法匹配的歌曲会列出来，方便你自行处理。</string>
     <string name="onboarding_security">你在各服务自己的页面上登录。Trackhop 只在这部手机上保存经过加密、可撤销的令牌，并且没有自己的服务器。</string>
-    <string name="onboarding_credentials">Trackhop 不自带服务密钥。如果某个服务的官方途径需要密钥，你可以在它的开发者页面免费创建，应用会在大约两分钟内引导你完成。之后你的数据只在你的手机和该服务之间流转。</string>
+    <string name="onboarding_credentials">Trackhop 不自带服务密钥。如果某个服务的官方途径需要密钥，你可以在它的开发者页面免费创建，应用会在几分钟内引导你完成。之后你的数据只在你的手机和该服务之间流转。</string>
     <string name="onboarding_start">开始吧</string>
     <string name="settings_show_onboarding">再次显示介绍</string>
     <string name="paste_list">粘贴列表</string>
@@ -1726,6 +1729,9 @@
     <string name="discover_no_services">请先在“账号”中连接一个音乐服务。</string>
     <string name="discover_wrapped_intro">Trackhop 会在手机上读取你在已连接服务中的收听记录或歌单，并生成一张卡片。不会上传任何内容。</string>
     <string name="discover_wrapped_empty">你的歌单中没有找到歌曲。</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="other">有 %1$d 个歌单无法读取：其中的歌曲未计入。</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">我的 %1$d · 截至今天</string>
     <string name="discover_wrapped_age">音乐年龄：%1$d 岁</string>
     <string name="discover_wrapped_age_label">音乐年龄</string>

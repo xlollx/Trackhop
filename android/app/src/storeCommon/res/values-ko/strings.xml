@@ -17,4 +17,13 @@
     <string name="setup_why_deezer">Deezer에서 더 이상 새 개발자 앱을 만들 수 없어요. 이미 있다면 여기에 그 Application ID를 쓰세요. 계속 작동해요. 없다면 Deezer (plugin) 옵션이 이미 설치한 커넥터 플러그인을 통해 앱 없이 작동해요. https 리디렉션 페이지는 프로젝트에서 제공해요.</string>
     <string name="backup_full_web_missing">웹 로그인은 포함되지 않았습니다. 설치된 커넥터 플러그인이 넘겨주지 않았습니다(너무 오래되었거나 공식 앱이 아님). 업데이트한 뒤 다시 저장하세요.</string>
     <string name="backup_full_web_failed">웹 로그인을 되돌리지 못했습니다(커넥터 플러그인이 없거나 너무 오래됨). 해당 서비스에 다시 로그인하세요.</string>
+    <string name="spotify_premium_required">Spotify가 요청을 거부했어요. 키를 만든 계정에 활성 Premium이 없고, 2026년 2월부터 Spotify는 Premium이 없는 개발자 앱을 꺼 버려요(구독 변경 후 몇 시간 걸릴 수 있어요). 나를 사용자로 등록한 Premium 계정이 만든 키도 쓸 수 있어요.</string>
+    <string name="empty_syncs_body">음악 서비스를 연결하고 첫 동기화를 만드세요.</string>
+    <string-array name="setup_steps_apple">
+        <item>Apple Music에는 유료 Apple Developer Program 멤버십(연 99달러)과 Apple Music 구독이 필요해요. 없으면 컴퓨터에서 플레이리스트를 파일로 내보낸 다음 도구 › 파일 플레이리스트에서 가져오세요.</item>
+        <item>“Certificates, Identifiers &amp; Profiles” → “Identifiers”에서 MusicKit을 사용 설정한 Media ID를 만드세요.</item>
+        <item>“Keys”에서 “Media Services (MusicKit)”를 사용 설정한 키를 만들고 .p8 파일을 내려받으세요(한 번만 내려받을 수 있어요). 옆에 표시된 Key ID와 계정 페이지 오른쪽 위의 Team ID를 적어 두세요.</item>
+        <item>.p8 키로 ES256 개발자 토큰(JWT)을 생성하세요. 프로젝트 README에 바로 쓸 수 있는 스크립트가 있어요. 토큰을 여기에 붙여넣으세요.</item>
+        <item>토큰은 최대 6개월 뒤 만료돼요. 로그인이 안 되기 시작하면 새로 만들어 다시 붙여넣으세요.</item>
+    </string-array>
 </resources>

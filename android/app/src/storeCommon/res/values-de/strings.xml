@@ -16,4 +16,13 @@
     <string name="setup_why_deezer">Deezer lässt keine neuen Entwickler-Apps mehr anlegen. Hast du schon eine, nutze hier ihre Application ID: Sie funktioniert weiter. Sonst funktioniert die Option Deezer (plugin) ohne App, über ein Connector-Plugin, das du bereits hast. Die https-Weiterleitungsseite stellt das Projekt bereit.</string>
     <string name="backup_full_web_missing">Die Web-Anmeldungen sind nicht enthalten: Das installierte Connector-Plugin hat sie nicht herausgegeben (es ist zu alt oder nicht das offizielle). Aktualisiere es und speichere erneut.</string>
     <string name="backup_full_web_failed">Die Web-Anmeldungen konnten nicht zurückgespielt werden (das Connector-Plugin fehlt oder ist zu alt): Melde dich bei diesen Diensten erneut an.</string>
+    <string name="spotify_premium_required">Spotify hat die Anfrage abgelehnt: Das Konto, das den Schlüssel erstellt hat, hat kein aktives Premium, und seit Februar 2026 schaltet Spotify eine Entwickler-App ohne Premium ab (nach einem Abo-Wechsel kann es einige Stunden dauern). Es geht auch mit einem Schlüssel, den ein Premium-Konto erstellt hat, das dich unter seinen Nutzern führt.</string>
+    <string name="empty_syncs_body">Verbinde einen Musikdienst und erstelle dann deinen ersten Sync.</string>
+    <string-array name="setup_steps_apple">
+        <item>Apple Music erfordert eine kostenpflichtige Mitgliedschaft im Apple Developer Program (99 $ pro Jahr) und ein Apple Music-Abo. Ohne sie exportiere die Playlist an einem Computer als Datei und importiere sie unter Werkzeuge › Datei-Playlists.</item>
+        <item>Erstelle unter \"Certificates, Identifiers &amp; Profiles\", \"Identifiers\", eine Media ID mit aktiviertem MusicKit.</item>
+        <item>Erstelle unter \"Keys\" einen Schlüssel mit aktivierten \"Media Services (MusicKit)\" und lade die .p8-Datei herunter (sie kann nur einmal heruntergeladen werden). Notiere die daneben angezeigte Key ID und deine Team ID (oben rechts auf der Kontoseite).</item>
+        <item>Erzeuge aus dem .p8-Schlüssel den ES256 Developer token (JWT): Die README des Projekts enthält ein fertiges Skript. Füge den Token hier ein.</item>
+        <item>Der Token läuft nach spätestens sechs Monaten ab: Wenn die Anmeldung nicht mehr funktioniert, erzeuge einen neuen und füge ihn erneut ein.</item>
+    </string-array>
 </resources>

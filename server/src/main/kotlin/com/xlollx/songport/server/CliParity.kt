@@ -576,6 +576,7 @@ internal class CliParity(private val c: CliCommands) {
         if (c.asJson) return print(r).let { 0 }
         out.println("${a.s("name")}: ${r.n("songsA")} songs; ${b.s("name")}: ${r.n("songsB")} songs; on both: ${r.n("both")} (${r.n("percent")}%)")
         out.println(r.s("summary"))
+        ServerWrapped.unreadLine(r.n("unread"))?.let { out.println(it) }
         return 0
     }
 

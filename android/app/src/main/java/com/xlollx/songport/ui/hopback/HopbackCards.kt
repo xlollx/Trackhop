@@ -703,7 +703,7 @@ private fun Odometer(text: String, clock: CardClock, start: Long, big: Boolean, 
                 }
                 continue
             }
-            val d = ch - '0'
+            val d = wheelDigit(ch)
             val turns = if (j == digits - 1) 3 else 2
             val travel = turns * 10 + d
             val p = if (!clock.motion) 1f else EaseRoll.transform(clock.progress(start + j * 120L, 1300L + j * 160L))
@@ -713,6 +713,9 @@ private fun Odometer(text: String, clock: CardClock, start: Long, big: Boolean, 
         }
     }
 }
+
+/** The digit a wheel stops on: the years are written in the phone's own digits (Arabic, Persian, Hindi), not only 0-9. */
+internal fun wheelDigit(ch: Char): Int = Character.digit(ch, 10).coerceAtLeast(0)
 
 @Composable
 private fun Wheel(pos: Float, width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp, size: TextUnit) {

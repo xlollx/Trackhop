@@ -17,4 +17,13 @@
     <string name="backup_full_web_failed">Web サインインを戻せませんでした（コネクタプラグインがないか古すぎます）。それらのサービスにもう一度サインインしてください。</string>
     <string name="provider_note_deezer_bridge">Deezer のサインインを保持するコネクタプラグイン経由の Deezer です。ご自身のアプリ ID を使う公式ルートの代わりになるもので、公式ルートは「Deezer」として引き続き利用できます。</string>
     <string name="provider_note_soundcloud_account">SoundCloud のサインインを保持するコネクタプラグイン経由の SoundCloud です。セットといいねしたトラックを同期元と同期先に使えます。</string>
+    <string name="spotify_premium_required">Spotify がリクエストを拒否しました：キーを作成したアカウントに有効な Premium がありません。2026 年 2 月以降、Premium がないと Spotify は開発者アプリを停止します（契約変更後は反映まで数時間かかることがあります）。あなたをユーザーに登録した Premium アカウントが作成したキーも使えます。</string>
+    <string name="empty_syncs_body">音楽サービスを接続して、最初の同期を作成しましょう。</string>
+    <string-array name="setup_steps_apple">
+        <item>Apple Music を使うには、有料の Apple Developer Program メンバーシップ（年額 99 ドル）と Apple Music のサブスクリプションが必要です。ない場合は、パソコンでプレイリストをファイルに書き出し、「ツール › ファイルのプレイリスト」で読み込んでください。</item>
+        <item>「Certificates, Identifiers &amp; Profiles」の「Identifiers」で、MusicKit を有効にした Media ID を作成します。</item>
+        <item>「Keys」で「Media Services (MusicKit)」を有効にしたキーを作成し、.p8 ファイルをダウンロードします（ダウンロードできるのは1回だけです）。横に表示される Key ID と、ご自身の Team ID（アカウントページの右上）を控えておきます。</item>
+        <item>.p8 キーから ES256 デベロッパートークン（JWT）を生成します。プロジェクトの README に既製のスクリプトがあります。トークンをここに貼り付けます。</item>
+        <item>トークンの有効期限は最長6か月です。ログインできなくなったら、新しいトークンを生成して再度貼り付けてください。</item>
+    </string-array>
 </resources>

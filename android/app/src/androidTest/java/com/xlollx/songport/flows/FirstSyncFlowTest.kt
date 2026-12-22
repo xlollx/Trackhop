@@ -75,7 +75,7 @@ class FirstSyncFlowTest : FlowTest() {
         newSync()
         waitText(s(R.string.first_sync_title))
         click(s(R.string.first_sync_see_all))
-        waitText(s(R.string.connector_pick_title))
+        waitChooser()
     }
 }
 
@@ -99,7 +99,7 @@ abstract class EditorConnectFlowTest : FlowTest() {
     /** The hint or the card of the editor: "Connect a service", to Accounts with the service grid open. */
     protected fun connectFromThePage() {
         click(s(R.string.empty_syncs_cta_accounts))
-        waitText(s(R.string.connector_pick_title))
+        waitChooser()
     }
 
     /** From the service grid: Deezer, a first account of it (no name asked), signed in by the fakes at once. */

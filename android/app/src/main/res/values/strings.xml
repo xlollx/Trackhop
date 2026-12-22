@@ -139,7 +139,7 @@
     <string name="connected_as">Connected as %1$s</string>
     <string name="not_connected">Not connected</string>
     <string name="not_configured">Setup needed</string>
-    <string name="not_configured_hint">Trackhop ships without service keys. Create your own free key on the service\'s developer page: it takes about two minutes and the app guides you step by step.</string>
+    <string name="not_configured_hint">Trackhop ships without service keys. Create your own free key on the service\'s developer page: it takes a few minutes and the app guides you step by step.</string>
     <string name="setup_now">Set up</string>
     <string name="connect">Connect</string>
     <string name="disconnect">Disconnect</string>
@@ -248,6 +248,8 @@
     <string name="note_unchanged">Nothing changed on either side since the last run: skipped.</string>
     <string name="review_share">Share the list</string>
     <string name="note_search_interrupted">%1$d of %2$d tracks searched, then the service asked for a longer pause (%3$s). This is a limit of the service, not a Trackhop error: what was found has been applied and remembered. Run the sync again in a few minutes to continue from there.</string>
+    <string name="note_search_daily">%1$d of %2$d tracks searched, then today\'s YouTube limit ran out (Google sets it, not Trackhop). What was found has been applied and remembered. The search goes on from there with the first run after %3$s, when the limit renews.</string>
+    <string name="yt_quota_used">%1$s: today\'s YouTube limit is used up (Google sets it, not Trackhop). It renews at %2$s: try again after that.</string>
     <string name="error_no_removals">%1$s cannot remove tracks from a playlist</string>
     <string name="log_notes_title">Notes</string>
     <string name="editor_mirror_unsupported">%1$s can only add tracks: removals will be skipped.</string>
@@ -274,7 +276,7 @@
     <string name="setup_why_tidal">TIDAL requires an app registered in your name. It is free.</string>
     <string name="setup_why_deezer">Deezer no longer lets anyone create a new developer app. If you already have one, use its application ID here: it still works. If you don\'t, add the Deezer (web) connector instead: it needs no app. The https redirect page is provided by the project.</string>
     <string name="setup_why_apple">The developer token belongs to your Apple Developer account and expires after six months at most.</string>
-    <string name="error_dev_mode_limit">%1$s only allows a handful of users per app. Set up your own credentials: it is free and takes about two minutes.</string>
+    <string name="error_dev_mode_limit">%1$s only allows a handful of users per app. Set up your own credentials: it is free and takes a few minutes.</string>
     <string name="error_network">the phone could not reach the service (DNS failed). Check the connection, any VPN or private DNS, and that Trackhop is allowed to use data in the background, then try again.</string>
     <string name="auth_google_test_users">Google blocked the sign-in because your Gmail is not on the Test users list of your Google project. Open Google Auth Platform › Audience, press “Add users” under “Test users”, add the Gmail you sign in with, save, and try again.</string>
     <string name="auth_google_timeout_hint">No answer from the browser. If Google showed “Access blocked: has not completed the Google verification process”, your Gmail is not on the Test users list of your Google project: open Audience, press “Add users” under “Test users”, add it, save, and try again.</string>
@@ -403,6 +405,7 @@
     <string name="tools_make_run">Create</string>
     <string name="tools_make_done">“%1$s” created with %2$d tracks</string>
     <string name="tools_make_done_parts">%1$d playlists created, %2$d tracks</string>
+    <string name="tools_make_partly">%1$d of %2$d playlists created. Continue makes the others.</string>
     <string name="tools_make_failed">%1$d tracks could not be added</string>
     <string name="tools_make_cannot_create">%1$s cannot create playlists from here.</string>
     <string name="tools_make_copy_suffix">%1$s (copy)</string>
@@ -725,8 +728,8 @@
     <string name="route_official">Official route</string>
     <string name="route_note_web">You sign in on the service\'s own page, as you would in a browser: Trackhop never sees your password, it only keeps the session, encrypted on this phone. Nothing to create. Not an official interface: it can stop working when the site changes.</string>
     <string name="route_note_web_only">You sign in on the service\'s own page, as in a browser: Trackhop never sees your password, only the session, encrypted on this phone. No official API exists: it can stop working when the site changes.</string>
-    <string name="route_note_api">Your own free API key, created on the service\'s developer page in about two minutes. Official and stable.</string>
-    <string name="route_note_spotify_api">Your own free API key, created on developer.spotify.com in about two minutes. Official and stable. Spotify only lets Premium accounts create it (a Spotify rule since February 2026): without Premium, "Web API" stays greyed out there.</string>
+    <string name="route_note_api">Your own free API key, created on the service\'s developer page in a few minutes. Official and stable.</string>
+    <string name="route_note_spotify_api">Your own free API key, created on developer.spotify.com in a few minutes. Official and stable. Spotify only lets Premium accounts create it (a Spotify rule since February 2026): without Premium, "Web API" stays greyed out there.</string>
     <string name="route_note_apple_api">A developer token from an Apple Developer account (paid). Official.</string>
     <string name="route_note_youtube_api">Your own Google Cloud key (free, a few minutes). Official, but the daily quota is small: big syncs take days.</string>
     <string name="route_note_api_readonly">Your own free API key. Read-only: a source for playlists and loved tracks.</string>
@@ -831,7 +834,7 @@
     <string name="onboarding_step3_title">3. Let it run</string>
     <string name="onboarding_step3_desc">Every hour, day or week. Tracks that cannot be matched are listed so you can fix them yourself.</string>
     <string name="onboarding_security">You sign in on each service\'s own page. Trackhop keeps only an encrypted, revocable token on this phone and has no server of its own.</string>
-    <string name="onboarding_credentials">Trackhop ships without service keys of its own. Where a service\'s official route needs one, you create a free key on its developer page, and the app walks you through it in about two minutes. Your data then flows only between your phone and the service.</string>
+    <string name="onboarding_credentials">Trackhop ships without service keys of its own. Where a service\'s official route needs one, you create a free key on its developer page, and the app walks you through it in a few minutes. Your data then flows only between your phone and the service.</string>
     <string name="onboarding_start">Let\'s start</string>
     <string name="settings_show_onboarding">Show the introduction again</string>
     <string name="paste_list">Paste a list</string>
@@ -1780,6 +1783,10 @@
     <string name="discover_no_services">Connect a music service first, in Accounts.</string>
     <string name="discover_wrapped_intro">Trackhop reads what you listened to on the services you connected, or your playlists, here on the phone, and makes a card of it. Nothing is uploaded.</string>
     <string name="discover_wrapped_empty">No songs found in your playlists.</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="one">%1$d playlist could not be read: its songs are missing here.</item>
+        <item quantity="other">%1$d playlists could not be read: their songs are missing here.</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">My %1$d so far</string>
     <string name="discover_wrapped_age">Musical age: %1$d</string>
     <string name="discover_wrapped_age_label">Musical age</string>

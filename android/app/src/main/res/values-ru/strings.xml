@@ -138,7 +138,7 @@
     <string name="connected_as">Подключено как %1$s</string>
     <string name="not_connected">Не подключено</string>
     <string name="not_configured">Требуется настройка</string>
-    <string name="not_configured_hint">Trackhop поставляется без ключей сервисов. Создайте свой бесплатный ключ на странице сервиса для разработчиков: это занимает около двух минут, и приложение проведёт вас по шагам.</string>
+    <string name="not_configured_hint">Trackhop поставляется без ключей сервисов. Создайте свой бесплатный ключ на странице сервиса для разработчиков: это занимает несколько минут, и приложение проведёт вас по шагам.</string>
     <string name="setup_now">Настроить</string>
     <string name="connect">Подключить</string>
     <string name="disconnect">Отключить</string>
@@ -235,6 +235,8 @@
     <string name="note_unchanged">С последнего запуска ничего не изменилось ни с одной стороны: пропущено.</string>
     <string name="review_share">Поделиться списком</string>
     <string name="note_search_interrupted">Проверено %1$d из %2$d треков, затем сервис потребовал более долгую паузу (%3$s). Это ограничение сервиса, а не ошибка Trackhop: найденное применено и запомнено. Запустите синхронизацию снова через несколько минут, чтобы продолжить с этого места.</string>
+    <string name="note_search_daily">Проверено %1$d из %2$d треков, затем закончился дневной лимит YouTube (его устанавливает Google, а не Trackhop). Найденное применено и запомнено. Поиск продолжится с этого места при первой синхронизации после %3$s, когда лимит обновится.</string>
+    <string name="yt_quota_used">%1$s: дневной лимит YouTube исчерпан (его устанавливает Google, а не Trackhop). Он обновится в %2$s: попробуйте снова после этого времени.</string>
     <string name="error_no_removals">%1$s не может удалять треки из плейлиста</string>
     <string name="log_notes_title">Примечания</string>
     <string name="editor_mirror_unsupported">%1$s может только добавлять треки: удаления будут пропущены.</string>
@@ -261,7 +263,7 @@
     <string name="setup_why_tidal">TIDAL требует приложение, зарегистрированное на ваше имя. Это бесплатно.</string>
     <string name="setup_why_deezer">Deezer больше не позволяет создавать новые приложения разработчика. Если у вас уже есть такое, укажите здесь его Application ID: оно продолжает работать. Если нет, добавьте вместо этого коннектор Deezer (web): ему не нужно приложение. Страницу перенаправления https предоставляет проект.</string>
     <string name="setup_why_apple">Токен разработчика принадлежит вашему аккаунту Apple Developer и истекает не позднее чем через шесть месяцев.</string>
-    <string name="error_dev_mode_limit">%1$s допускает лишь несколько пользователей на приложение. Настройте собственные учётные данные: это бесплатно и занимает около двух минут.</string>
+    <string name="error_dev_mode_limit">%1$s допускает лишь несколько пользователей на приложение. Настройте собственные учётные данные: это бесплатно и занимает несколько минут.</string>
     <string name="error_network">телефон не смог связаться с сервисом (ошибка DNS). Проверьте подключение, VPN или частный DNS, а также разрешена ли Trackhop передача данных в фоне, затем попробуйте снова.</string>
     <string name="auth_timeout">нет ответа от браузера, время вышло</string>
 
@@ -391,6 +393,7 @@
     <string name="tools_make_run">Создать</string>
     <string name="tools_make_done">«%1$s» создан, треков: %2$d</string>
     <string name="tools_make_done_parts">Создано плейлистов: %1$d, треков: %2$d</string>
+    <string name="tools_make_partly">Создано плейлистов: %1$d из %2$d. «Продолжить» создаст остальные.</string>
     <string name="tools_make_failed">Не удалось добавить треков: %1$d</string>
     <string name="tools_make_cannot_create">%1$s не может создавать плейлисты отсюда.</string>
     <string name="tools_make_copy_suffix">%1$s (копия)</string>
@@ -733,8 +736,8 @@
     <string name="route_official">Официальный путь</string>
     <string name="route_note_web">Вы входите на собственной странице сервиса, как в браузере: Trackhop никогда не видит ваш пароль, а хранит только сессию, зашифрованную на этом телефоне. Ничего создавать не нужно. Неофициальный интерфейс: может перестать работать при изменении сайта.</string>
     <string name="route_note_web_only">Вы входите на собственной странице сервиса, как в браузере: Trackhop никогда не видит ваш пароль, только сессию, зашифрованную на этом телефоне. Официального API нет: может перестать работать при изменении сайта.</string>
-    <string name="route_note_api">Ваш собственный бесплатный ключ API, создаваемый на странице сервиса для разработчиков примерно за две минуты. Официально и стабильно.</string>
-    <string name="route_note_spotify_api">Ваш собственный бесплатный ключ API, создаваемый на developer.spotify.com примерно за две минуты. Официально и стабильно. Spotify позволяет создать его только аккаунтам с Premium (правило Spotify с февраля 2026 года): без Premium пункт «Web API» там остаётся неактивным.</string>
+    <string name="route_note_api">Ваш собственный бесплатный ключ API, создаваемый на странице сервиса для разработчиков за несколько минут. Официально и стабильно.</string>
+    <string name="route_note_spotify_api">Ваш собственный бесплатный ключ API, создаваемый на developer.spotify.com за несколько минут. Официально и стабильно. Spotify позволяет создать его только аккаунтам с Premium (правило Spotify с февраля 2026 года): без Premium пункт «Web API» там остаётся неактивным.</string>
     <string name="route_note_apple_api">Токен разработчика из аккаунта Apple Developer (платного). Официально.</string>
     <string name="route_note_youtube_api">Ваш собственный ключ Google Cloud (бесплатно, несколько минут). Официально, но дневная квота мала: большие синхронизации занимают дни.</string>
     <string name="route_note_api_readonly">Ваш собственный бесплатный ключ API. Только чтение: источник плейлистов и любимых треков.</string>
@@ -839,7 +842,7 @@
     <string name="onboarding_step3_title">3. Пусть работает</string>
     <string name="onboarding_step3_desc">Каждый час, день или неделю. Треки, которые не удалось сопоставить, выводятся списком, чтобы вы могли исправить их сами.</string>
     <string name="onboarding_security">Вы входите на собственной странице каждого сервиса. Trackhop хранит только зашифрованный отзываемый токен на этом телефоне, и у него нет собственного сервера.</string>
-    <string name="onboarding_credentials">Trackhop поставляется без собственных ключей сервисов. Если официальный способ сервиса требует ключ, вы создаёте бесплатный ключ на его странице для разработчиков, и приложение проведёт вас по шагам примерно за две минуты. Ваши данные затем передаются только между телефоном и сервисом.</string>
+    <string name="onboarding_credentials">Trackhop поставляется без собственных ключей сервисов. Если официальный способ сервиса требует ключ, вы создаёте бесплатный ключ на его странице для разработчиков, и приложение проведёт вас по шагам за несколько минут. Ваши данные затем передаются только между телефоном и сервисом.</string>
     <string name="onboarding_start">Начать</string>
     <string name="settings_show_onboarding">Показать введение снова</string>
     <string name="paste_list">Вставить список</string>
@@ -1062,11 +1065,15 @@
     <string name="notif_signin_again_text">Сеанс истёк. Нажмите, чтобы открыть «Аккаунты».</string>
     <plurals name="notif_unplayable_text">
         <item quantity="one">%1$d трек в ваших плейлистах больше не воспроизводится. Нажмите, чтобы заменить.</item>
+        <item quantity="few">%1$d трека в ваших плейлистах больше не воспроизводятся. Нажмите, чтобы заменить.</item>
+        <item quantity="many">%1$d треков в ваших плейлистах больше не воспроизводятся. Нажмите, чтобы заменить.</item>
         <item quantity="other">%1$d треков в ваших плейлистах больше не воспроизводятся. Нажмите, чтобы заменить.</item>
     </plurals>
     <string name="notif_wanted_title">На вашем сервере появились недостающие треки</string>
     <plurals name="notif_wanted_text">
         <item quantity="one">На %2$s не хватает %1$d нового трека. Нажмите, чтобы посмотреть.</item>
+        <item quantity="few">На %2$s не хватает %1$d новых треков. Нажмите, чтобы посмотреть.</item>
+        <item quantity="many">На %2$s не хватает %1$d новых треков. Нажмите, чтобы посмотреть.</item>
         <item quantity="other">На %2$s не хватает новых треков: %1$d. Нажмите, чтобы посмотреть.</item>
     </plurals>
     <string name="tools_wanted_only_sync">Только: %1$s</string>
@@ -1834,6 +1841,12 @@
     <string name="discover_no_services">Сначала подключите музыкальный сервис в разделе Аккаунты.</string>
     <string name="discover_wrapped_intro">Trackhop читает, что вы слушали в подключённых сервисах, или ваши плейлисты прямо на телефоне и делает из этого карточку. Ничего не загружается.</string>
     <string name="discover_wrapped_empty">В ваших плейлистах не найдено треков.</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="one">Не удалось прочитать %1$d плейлист: его треков здесь нет.</item>
+        <item quantity="few">Не удалось прочитать %1$d плейлиста: их треков здесь нет.</item>
+        <item quantity="many">Не удалось прочитать %1$d плейлистов: их треков здесь нет.</item>
+        <item quantity="other">Не удалось прочитать %1$d плейлиста: их треков здесь нет.</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">Мой %1$d на сегодня</string>
     <string name="discover_wrapped_age">Музыкальный возраст: %1$d</string>
     <string name="discover_wrapped_age_label">Музыкальный возраст</string>
@@ -4738,14 +4751,20 @@
     <string name="web_lidarr_url_query">Нужен адрес самого Lidarr, без части с ? или # (базовый URL вроде /lidarr допустим).</string>
     <plurals name="web_lidarr_would_send">
         <item quantity="one">К отправке песен: %1$d</item>
+        <item quantity="few">К отправке песен: %1$d</item>
+        <item quantity="many">К отправке песен: %1$d</item>
         <item quantity="other">К отправке песен: %1$d</item>
     </plurals>
     <plurals name="web_lidarr_artists_added">
         <item quantity="one">Добавлено исполнителей: %1$d</item>
+        <item quantity="few">Добавлено исполнителей: %1$d</item>
+        <item quantity="many">Добавлено исполнителей: %1$d</item>
         <item quantity="other">Добавлено исполнителей: %1$d</item>
     </plurals>
     <plurals name="web_lidarr_monitored_searched">
         <item quantity="one">Отслеживается и ищется песен: %1$d</item>
+        <item quantity="few">Отслеживается и ищется песен: %1$d</item>
+        <item quantity="many">Отслеживается и ищется песен: %1$d</item>
         <item quantity="other">Отслеживается и ищется песен: %1$d</item>
     </plurals>
     <string name="web_lidarr_n_already">Уже отслеживается: %1$d</string>
@@ -4811,6 +4830,8 @@
     <string name="web_lidarr_running">Это уже выполняется: его страница находится в разделе «Инструменты», фоновые задачи.</string>
     <plurals name="web_lidarr_left_out">
         <item quantity="one">Пропущено песен, найденных только в плейлистах Spotify: %1$d.</item>
+        <item quantity="few">Пропущено песен, найденных только в плейлистах Spotify: %1$d.</item>
+        <item quantity="many">Пропущено песен, найденных только в плейлистах Spotify: %1$d.</item>
         <item quantity="other">Пропущено песен, найденных только в плейлистах Spotify: %1$d.</item>
     </plurals>
     <string name="web_lidarr_mb_failed">Не удалось выполнить поиск в MusicBrainz.</string>

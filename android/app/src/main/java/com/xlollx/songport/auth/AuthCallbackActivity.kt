@@ -1,6 +1,7 @@
 package com.xlollx.songport.auth
 
 import com.xlollx.songport.providers.*
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -24,6 +25,8 @@ import kotlinx.coroutines.launch
 
 /** Riceve il redirect OAuth (songport://callback...) e scambia il codice con i token. */
 class AuthCallbackActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) { super.attachBaseContext(com.xlollx.songport.ui.AppLocale.wrap(newBase)) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {

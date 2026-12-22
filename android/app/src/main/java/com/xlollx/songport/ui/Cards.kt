@@ -104,11 +104,11 @@ object Cards {
 
     // ------------------------------------------------------------------ fetching covers
 
-    private val coverCache = HashMap<String, Bitmap?>()
+    private val coverCache = HashMap<String, Bitmap>()
 
     /** The image at [url], decoded and shrunk to about [side] pixels; null when it cannot be read. */
     suspend fun bitmap(url: String, side: Int = 512): Bitmap? = withContext(Dispatchers.IO) {
-        synchronized(coverCache) { if (coverCache.containsKey(url)) return@withContext coverCache[url] }
+        synchronized(coverCache) { coverCache[url] }?.let { return@withContext it }
         val bmp = runCatching {
             // A picture on the user's own server goes signed (CoverAuth), every other as it is; a redirect
             // to another address goes without the signature (Http.open).
@@ -122,7 +122,8 @@ object Cards {
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
             }
         }.getOrNull()
-        synchronized(coverCache) { if (coverCache.size > 60) coverCache.clear(); coverCache[url] = bmp }
+        // Only what was read is kept: a cover missed for a moment without network is asked again the next time.
+        if (bmp != null) synchronized(coverCache) { if (coverCache.size > 60) coverCache.clear(); coverCache[url] = bmp }
         bmp
     }
 

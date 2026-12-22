@@ -138,7 +138,7 @@
     <string name="connected_as">Conectado como %1$s</string>
     <string name="not_connected">Não conectado</string>
     <string name="not_configured">Precisa configurar</string>
-    <string name="not_configured_hint">O Trackhop não vem com chaves dos serviços. Crie sua própria chave gratuita na página de desenvolvedor do serviço: leva uns dois minutos e o app te guia passo a passo.</string>
+    <string name="not_configured_hint">O Trackhop não vem com chaves dos serviços. Crie sua própria chave gratuita na página de desenvolvedor do serviço: leva alguns minutos e o app te guia passo a passo.</string>
     <string name="setup_now">Configurar</string>
     <string name="connect">Conectar</string>
     <string name="disconnect">Desconectar</string>
@@ -235,6 +235,8 @@
     <string name="note_unchanged">Nada mudou de nenhum lado desde a última execução: pulada.</string>
     <string name="review_share">Compartilhar a lista</string>
     <string name="note_search_interrupted">%1$d de %2$d faixas pesquisadas, depois o serviço pediu uma pausa mais longa (%3$s). É um limite do serviço, não um erro do Trackhop: o que foi encontrado foi aplicado e memorizado. Execute a sincronização de novo em alguns minutos para continuar de onde parou.</string>
+    <string name="note_search_daily">%1$d de %2$d faixas pesquisadas, depois o limite diário do YouTube acabou (quem define é o Google, não o Trackhop). O que foi encontrado foi aplicado e memorizado. A pesquisa continua de onde parou na primeira sincronização depois das %3$s, quando o limite se renova.</string>
+    <string name="yt_quota_used">%1$s: o limite diário do YouTube acabou (quem define é o Google, não o Trackhop). Ele se renova às %2$s: tente de novo depois desse horário.</string>
     <string name="error_no_removals">%1$s não consegue remover faixas de uma playlist</string>
     <string name="log_notes_title">Observações</string>
     <string name="editor_mirror_unsupported">%1$s só consegue adicionar faixas: as remoções serão puladas.</string>
@@ -261,7 +263,7 @@
     <string name="setup_why_tidal">O TIDAL exige um app registrado em seu nome. É gratuito.</string>
     <string name="setup_why_deezer">O Deezer não permite mais criar novos apps de desenvolvedor. Se você já tem um, use aqui o Application ID dele: ele continua funcionando. Se não tem, adicione o conector Deezer (web): ele não precisa de app. A página de redirecionamento https é fornecida pelo projeto.</string>
     <string name="setup_why_apple">O token de desenvolvedor pertence à sua conta Apple Developer e expira em no máximo seis meses.</string>
-    <string name="error_dev_mode_limit">%1$s só permite poucos usuários por app. Configure suas próprias credenciais: é gratuito e leva uns dois minutos.</string>
+    <string name="error_dev_mode_limit">%1$s só permite poucos usuários por app. Configure suas próprias credenciais: é gratuito e leva alguns minutos.</string>
     <string name="error_network">o celular não conseguiu alcançar o serviço (falha de DNS). Verifique a conexão, qualquer VPN ou DNS privado, e se o Trackhop pode usar dados em segundo plano, depois tente de novo.</string>
     <string name="auth_timeout">sem resposta do navegador, o tempo acabou</string>
 
@@ -387,6 +389,7 @@
     <string name="tools_make_run">Criar</string>
     <string name="tools_make_done">“%1$s” criada com %2$d faixas</string>
     <string name="tools_make_done_parts">%1$d playlists criadas, %2$d faixas</string>
+    <string name="tools_make_partly">%1$d de %2$d playlists criadas. Continuar cria as outras.</string>
     <string name="tools_make_failed">%1$d faixas não puderam ser adicionadas</string>
     <string name="tools_make_cannot_create">%1$s não consegue criar playlists a partir daqui.</string>
     <string name="tools_make_copy_suffix">%1$s (cópia)</string>
@@ -709,8 +712,8 @@
     <string name="route_official">Via oficial</string>
     <string name="route_note_web">Você entra na página do próprio serviço, como faria num navegador: o Trackhop nunca vê sua senha, só guarda a sessão, criptografada neste celular. Nada para criar. Não é uma interface oficial: pode parar de funcionar quando o site mudar.</string>
     <string name="route_note_web_only">Você entra na página do próprio serviço, como num navegador: o Trackhop nunca vê sua senha, só a sessão, criptografada neste celular. Não existe API oficial: pode parar de funcionar quando o site mudar.</string>
-    <string name="route_note_api">Sua própria chave de API gratuita, criada na página de desenvolvedor do serviço em uns dois minutos. Oficial e estável.</string>
-    <string name="route_note_spotify_api">Sua própria chave de API gratuita, criada em developer.spotify.com em uns dois minutos. Oficial e estável. O Spotify só deixa contas Premium criá-la (regra do Spotify desde fevereiro de 2026): sem Premium, \"Web API\" fica desativado lá.</string>
+    <string name="route_note_api">Sua própria chave de API gratuita, criada na página de desenvolvedor do serviço em alguns minutos. Oficial e estável.</string>
+    <string name="route_note_spotify_api">Sua própria chave de API gratuita, criada em developer.spotify.com em alguns minutos. Oficial e estável. O Spotify só deixa contas Premium criá-la (regra do Spotify desde fevereiro de 2026): sem Premium, \"Web API\" fica desativado lá.</string>
     <string name="route_note_apple_api">Um token de desenvolvedor de uma conta Apple Developer (paga). Oficial.</string>
     <string name="route_note_youtube_api">Sua própria chave do Google Cloud (gratuita, poucos minutos). Oficial, mas a cota diária é pequena: sincronizações grandes levam dias.</string>
     <string name="route_note_api_readonly">Sua própria chave de API gratuita. Somente leitura: origem para playlists e faixas favoritas.</string>
@@ -815,7 +818,7 @@
     <string name="onboarding_step3_title">3. Deixe rodar</string>
     <string name="onboarding_step3_desc">A cada hora, dia ou semana. As faixas sem correspondência são listadas para você corrigir.</string>
     <string name="onboarding_security">Você entra na página de cada serviço. O Trackhop guarda só um token criptografado e revogável neste celular e não tem servidor próprio.</string>
-    <string name="onboarding_credentials">O Trackhop não vem com chaves próprias dos serviços. Quando a via oficial de um serviço precisa de uma, você cria uma chave gratuita na página de desenvolvedor dele, e o app te guia em uns dois minutos. Seus dados então trafegam só entre o seu celular e o serviço.</string>
+    <string name="onboarding_credentials">O Trackhop não vem com chaves próprias dos serviços. Quando a via oficial de um serviço precisa de uma, você cria uma chave gratuita na página de desenvolvedor dele, e o app te guia em alguns minutos. Seus dados então trafegam só entre o seu celular e o serviço.</string>
     <string name="onboarding_start">Vamos começar</string>
     <string name="settings_show_onboarding">Mostrar a introdução de novo</string>
     <string name="paste_list">Colar uma lista</string>
@@ -1770,6 +1773,10 @@
     <string name="discover_no_services">Primeiro conecte um serviço de música, em Contas.</string>
     <string name="discover_wrapped_intro">O Trackhop lê o que você ouviu nos serviços conectados, ou as suas playlists, aqui no celular, e faz um cartão com isso. Nada é enviado.</string>
     <string name="discover_wrapped_empty">Nenhuma música encontrada nas suas playlists.</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="one">Não foi possível ler %1$d playlist: as faixas dela faltam aqui.</item>
+        <item quantity="other">Não foi possível ler %1$d playlists: as faixas delas faltam aqui.</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">Meu %1$d até agora</string>
     <string name="discover_wrapped_age">Idade musical: %1$d</string>
     <string name="discover_wrapped_age_label">Idade musical</string>
