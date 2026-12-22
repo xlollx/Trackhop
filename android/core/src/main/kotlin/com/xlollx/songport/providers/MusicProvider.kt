@@ -758,12 +758,6 @@ object Providers {
 }
 
 /**
- * Liked songs as a service counted them ([MusicProvider.likedCount]): [total], the songs it counts;
- * [skipped], the entries its listing gave that the connector could not read (no id or no title, a
- * track the service no longer sends), each with its id where it had one and whatever name came with
- * it. Those are liked all the same: never taken for unlikes.
- */
-/**
  * Whether a listing was cut before its end, against the [total] its server counts for it: a page
  * came back empty (or repeated) at [emptyAt], the entries asked for before it, with more than a
  * couple still counted after it (a lost page, even where it is under 2% of a long list); or, every
@@ -777,6 +771,12 @@ internal fun listingCut(total: Int, seen: Int, emptyAt: Int? = null): Boolean =
 /** A reading that reached its upper stop with [seen] of [total] entries (null: no count): the little that is left is read all the same, so that a list cut there is always one the engine sees as short. */
 internal fun nearlyAll(total: Int?, seen: Int): Boolean = total != null && total > seen && !com.xlollx.songport.sync.answeredShort(total, seen)
 
+/**
+ * Liked songs as a service counted them ([MusicProvider.likedCount]): [total], the songs it counts;
+ * [skipped], the entries its listing gave that the connector could not read (no id or no title, a
+ * track the service no longer sends), each with its id where it had one and whatever name came with
+ * it. Those are liked all the same: never taken for unlikes.
+ */
 data class LikedCount(val total: Int, val skipped: List<Track> = emptyList()) {
     /** The [listed] songs and the skipped entries make the total: no page was left out. */
     fun whole(listed: Int): Boolean = listed + skipped.size >= total
