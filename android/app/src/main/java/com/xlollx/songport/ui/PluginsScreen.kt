@@ -308,14 +308,14 @@ private fun statusOf(ctx: android.content.Context, p: InstalledPlugin): String =
     ctx.getString(R.string.plugins24_paused).takeIf { AppPlugins.web(ctx).pausedUntil(p.id) > 0 },
 ).joinToString(" · ")
 
-/** A refusal in the user's words. An app plugin is just not a plugin Trackhop adds. */
+/** A refusal in the user's words. */
 private fun refusalText(ctx: android.content.Context, r: PluginInstaller.Found.Refused): String = when (r.reason) {
     PluginInstaller.Reason.NOT_AN_ADDRESS -> ctx.getString(R.string.plugins24_err_address)
     PluginInstaller.Reason.NOT_LISTED -> ctx.getString(R.string.plugins24_err_not_listed)
     PluginInstaller.Reason.NOT_A_PLUGIN -> ctx.getString(R.string.plugins24_err_not_plugin)
     PluginInstaller.Reason.INVALID -> ctx.getString(R.string.plugins24_err_invalid, r.detail.orEmpty())
     PluginInstaller.Reason.OTHER_PLATFORM -> ctx.getString(R.string.plugins24_err_platform)
-    PluginInstaller.Reason.NEEDS_NEWER_APP -> ctx.getString(R.string.plugins24_needs_newer, r.detail.orEmpty())
+    PluginInstaller.Reason.NEEDS_NEWER_APP -> if (r.detail == null) ctx.getString(R.string.plugins24_err_newer) else ctx.getString(R.string.plugins24_needs_newer, r.detail)
     PluginInstaller.Reason.WRONG_ADDRESS -> ctx.getString(R.string.plugins24_err_wrong_address)
     PluginInstaller.Reason.RESERVED -> ctx.getString(R.string.plugins24_err_reserved)
     PluginInstaller.Reason.UNREACHABLE -> ctx.getString(R.string.plugins24_err_unreachable, r.detail.orEmpty())

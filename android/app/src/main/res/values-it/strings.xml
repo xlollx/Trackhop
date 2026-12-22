@@ -4879,4 +4879,5 @@
     <string name="plugins24_err_wrong_address">Questo plugin risponde a un altro indirizzo.</string>
     <string name="plugins24_err_reserved">I plugin con nome org.trackhop arrivano solo dall’elenco dei plugin.</string>
     <string name="plugins24_err_unreachable">Impossibile raggiungerlo: %1$s</string>
+    <string name="plugins24_err_newer">Questo plugin richiede una versione più recente di Trackhop.</string>
 </resources>

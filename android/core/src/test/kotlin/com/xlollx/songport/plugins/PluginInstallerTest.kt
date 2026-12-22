@@ -75,6 +75,28 @@ class PluginInstallerTest {
         assertEquals(PluginInstaller.Reason.NOT_AN_ADDRESS, refused(installer.find("hello", snapshot, catalog)))
     }
 
+    /** The words of the manifest checks, and what an address says of itself, are not a store build's to show. */
+    @Test fun flagOffAnAddressOutsideTheListIsOnlyNotListed() = runBlocking {
+        val (installer, catalog, snapshot) = setup(PluginCatalog.Channel.STORE, anyWebByUrl = false)
+        served["/x/manifest.json"] = Manifests.app("org.example.app").replace("\"official\": false", "\"official\": false, \"play\": true")
+        served["/broken/manifest.json"] = """{"manifest": 1, "id": "org.example.broken"}"""
+        served["/text/manifest.json"] = "hello"
+        served["/future/manifest.json"] = """{"manifest": 2, "id": "org.example.future"}"""
+        for (path in listOf("/x", "/broken", "/text", "/future", "/nothing")) {
+            val f = installer.find(server.url(path).toString(), snapshot, catalog) as PluginInstaller.Found.Refused
+            assertEquals(path, PluginInstaller.Reason.NOT_LISTED, f.reason)
+            assertNull(path, f.detail)
+        }
+        // The user's own server for a listed plugin answers something else: not that plugin, without the checks' words.
+        val picked = (installer.fromCatalog(snapshot.byId("org.example.home")!!) as PluginInstaller.Found.Web).candidate
+        served["/plugin/manifest.json"] = served.getValue("/x/manifest.json")
+        val f = installer.withAddress(picked, server.url("/").toString()) as PluginInstaller.Found.Refused
+        assertEquals(PluginInstaller.Reason.NOT_A_PLUGIN, f.reason)
+        assertNull(f.detail)
+        // No network is still said as such.
+        assertEquals(PluginInstaller.Reason.UNREACHABLE, refused(installer.find("http://music.example.org/v1", snapshot, catalog)))
+    }
+
     @Test fun flagOnStoreBuildsAlsoAddAnyValidWebPluginByAddress() = runBlocking {
         val (installer, catalog, snapshot) = setup(PluginCatalog.Channel.STORE, anyWebByUrl = true)
         assertEquals("the list does not change", listOf("org.example.forall", "org.example.home"), snapshot.entries.map { it.id })
@@ -102,7 +124,9 @@ class PluginInstallerTest {
         served["/broken/manifest.json"] = """{"manifest": 1, "id": "org.example.broken"}"""
         assertEquals(PluginInstaller.Reason.INVALID, refused(installer.find(server.url("/broken").toString(), snapshot, catalog)))
         served["/future/manifest.json"] = """{"manifest": 2, "id": "org.example.future"}"""
-        assertEquals(PluginInstaller.Reason.NEEDS_NEWER_APP, refused(installer.find(server.url("/future").toString(), snapshot, catalog)))
+        val future = installer.find(server.url("/future").toString(), snapshot, catalog) as PluginInstaller.Found.Refused
+        assertEquals(PluginInstaller.Reason.NEEDS_NEWER_APP, future.reason)
+        assertNull("a version, or nothing: never a sentence", future.detail)
         assertEquals(PluginInstaller.Reason.UNREACHABLE, refused(installer.find("http://music.example.org/v1", snapshot, catalog)))
     }
 

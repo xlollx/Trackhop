@@ -153,11 +153,11 @@ internal fun Web.pluginsJson(catalog: PluginCatalog.Snapshot) = buildJsonObject 
 
 private fun refusalText(r: PluginInstaller.Found.Refused): String = when (r.reason) {
     PluginInstaller.Reason.NOT_AN_ADDRESS -> "Not a plugin address (https://…) or the id of a plugin of the list."
-    PluginInstaller.Reason.NOT_LISTED -> "Only plugins of the Trackhop plugin list can be added here."
+    PluginInstaller.Reason.NOT_LISTED -> "Not in the Trackhop plugin list."
     PluginInstaller.Reason.NOT_A_PLUGIN -> "This address does not answer like a Trackhop plugin" + (r.detail?.let { " ($it)" } ?: "") + "."
     PluginInstaller.Reason.INVALID -> "This plugin's manifest is not valid: ${r.detail.orEmpty()}"
     PluginInstaller.Reason.OTHER_PLATFORM -> "This plugin is not for Desktop and Docker."
-    PluginInstaller.Reason.NEEDS_NEWER_APP -> "This plugin needs Trackhop ${r.detail.orEmpty()} or newer."
+    PluginInstaller.Reason.NEEDS_NEWER_APP -> r.detail?.let { "This plugin needs Trackhop $it or newer." } ?: "This plugin needs a newer Trackhop."
     PluginInstaller.Reason.WRONG_ADDRESS -> "This plugin answers at another address" + (r.detail?.let { ": $it" } ?: "") + "."
     PluginInstaller.Reason.RESERVED -> "Plugins named org.trackhop.* come from the Trackhop plugin list only."
     PluginInstaller.Reason.UNREACHABLE -> "Could not reach it: ${r.detail.orEmpty()}"
@@ -232,7 +232,7 @@ internal fun Web.pluginsPage(r: Web.Req) {
     body.append("""<div class="card"><h3>Add a plugin</h3><p class="muted">Web plugins add playlists, links and search from other sources. Trackhop never runs their code: it reads their answers, and asks you what each one may do.</p>
 <form method="post" action="$back"><input type="hidden" name="action" value="find"><label for="addr">Its address or id</label>
 <input id="addr" name="address" placeholder="https://plugin.example.org/v1" required> <button>Find</button></form>${
-        if (!ServerPlugins.policy(this).anyWebByUrl) """<p class="muted">This version adds plugins of the Trackhop plugin list only.</p>""" else ""
+        if (!ServerPlugins.policy(this).anyWebByUrl) """<p class="muted">Plugins of the Trackhop plugin list.</p>""" else ""
     }</div>""")
     val installed = store.all()
     if (installed.isNotEmpty()) {

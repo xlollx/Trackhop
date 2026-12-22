@@ -29,6 +29,8 @@ data class PluginPolicy(
  *   registry's copy is used (and the address must be the listed one, unless the plugin is self-hosted);
  *   otherwise it is added only where [PluginPolicy.anyWebByUrl] is on, as "not in the list", and only
  *   when its manifest says it answers at that very address.
+ * - Where that is off, whatever an address answers that is not a plugin of the list is [Reason.NOT_LISTED]
+ *   and nothing more: what the address says, and what is wrong with it, is not that build's to tell.
  */
 class PluginInstaller(private val policy: PluginPolicy, private val net: PluginNet = PluginNet.shared) {
 
@@ -55,7 +57,7 @@ class PluginInstaller(private val policy: PluginPolicy, private val net: PluginN
         INVALID,
         /** Not for this platform. */
         OTHER_PLATFORM,
-        /** Needs a newer Trackhop (detail: the version). */
+        /** Needs a newer Trackhop (detail: the version, null when its manifest is of a later format). */
         NEEDS_NEWER_APP,
         /** The plugin says it answers at another address. */
         WRONG_ADDRESS,
@@ -82,7 +84,7 @@ class PluginInstaller(private val policy: PluginPolicy, private val net: PluginN
         val base = PluginCatalog.webBaseOf(input) ?: return Found.Refused(if (PluginManifests.validId(input.trim())) Reason.NOT_LISTED else Reason.NOT_AN_ADDRESS)
         val m = when (val r = fetchManifest(base)) {
             is Fetched.Ok -> r.manifest
-            is Fetched.No -> return r.refused
+            is Fetched.No -> return if (policy.anyWebByUrl || r.refused.reason == Reason.UNREACHABLE) r.refused else Found.Refused(Reason.NOT_LISTED)
         }
         snapshot.byId(m.id)?.let { entry ->
             val listed = entry.manifest
@@ -102,7 +104,8 @@ class PluginInstaller(private val policy: PluginPolicy, private val net: PluginN
         val base = selfHostedBase(address, candidate.manifest.web.path) ?: return Found.Refused(Reason.NOT_AN_ADDRESS)
         // The user's own server, wherever its name leads (a domain that answers with a home address, too): as its calls go.
         return when (val r = fetchManifest(base, PluginNet.Reach.HOME)) {
-            is Fetched.No -> r.refused
+            // The plugin is a listed one: what matters is that the user's server does not answer as it.
+            is Fetched.No -> if (r.refused.reason == Reason.UNREACHABLE) r.refused else Found.Refused(Reason.NOT_A_PLUGIN)
             is Fetched.Ok -> if (r.manifest.id != candidate.manifest.id) Found.Refused(Reason.WRONG_ADDRESS)
             else Found.Web(Candidate(candidate.manifest, base, candidate.listed))
         }
@@ -137,7 +140,7 @@ class PluginInstaller(private val policy: PluginPolicy, private val net: PluginN
         return when (val p = PluginManifests.parse(answer.text)) {
             is PluginManifests.Parsed.Ok -> Fetched.Ok(p.manifest)
             is PluginManifests.Parsed.Invalid ->
-                Fetched.No(Found.Refused(if (p.newer) Reason.NEEDS_NEWER_APP else Reason.INVALID, p.problems.take(3).joinToString("; ")))
+                Fetched.No(if (p.newer) Found.Refused(Reason.NEEDS_NEWER_APP) else Found.Refused(Reason.INVALID, p.problems.take(3).joinToString("; ")))
         }
     }
 
