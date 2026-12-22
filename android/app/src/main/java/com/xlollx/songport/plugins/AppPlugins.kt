@@ -42,6 +42,6 @@ object AppPlugins {
 
     /** The clients of the installed web plugins; their log lines go to the app's log (id, call, outcome, time only). */
     fun web(ctx: Context): WebPlugins = web ?: synchronized(this) {
-        web ?: AndroidEnv.of(ctx.applicationContext).let { env -> WebPlugins(store(ctx), log = { env.log("Plugins", it) }) }.also { web = it }
+        web ?: AndroidEnv.of(ctx.applicationContext).let { env -> WebPlugins(store(ctx), policy, log = { env.log("Plugins", it) }) }.also { web = it }
     }
 }

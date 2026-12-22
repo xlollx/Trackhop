@@ -17,7 +17,14 @@ data class PluginPolicy(
     val anyWebByUrl: Boolean,
     val platform: PluginPlatform,
     val appVersion: String?,
-)
+) {
+    /**
+     * Whether this build uses [p], installed here: what it would not add it does not call either. A data
+     * folder may come from another build (the GitHub app's, then Google Play's over it; Desktop's, then the Microsoft Store package's).
+     */
+    fun allows(p: InstalledPlugin): Boolean =
+        if (p.listed) p.parsed?.let { PluginCatalog.offeredBy(channel, it) } == true else anyWebByUrl
+}
 
 /**
  * Turns what the user picked or pasted into a plugin ready for the consent sheet ([Found.Web]),

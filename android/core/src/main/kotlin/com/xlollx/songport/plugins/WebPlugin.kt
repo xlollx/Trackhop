@@ -22,7 +22,7 @@ class PluginCallException(val kind: Kind, message: String, val status: Int = 0) 
     enum class Kind {
         /** No such plugin installed. */
         NOT_INSTALLED,
-        /** Turned off by the user, or taken out of the list. */
+        /** Turned off by the user, taken out of the list, or not one this build uses ([PluginPolicy.allows]). */
         OFF,
         /** The user did not allow this (or the plugin does not declare it). */
         NOT_ALLOWED,
@@ -52,7 +52,7 @@ sealed class PluginResolved {
 
 /**
  * Calls the installed web plugins (contract API 1, see plugins-registry/README.md): every call
- * checks that the plugin is on, that the user allowed what it needs, and the answer field by field;
+ * checks that the plugin is on, that this build uses it, that the user allowed what it needs, and the answer field by field;
  * at most [MAX_CALLS] calls at once per plugin, and after [MAX_FAILURES] failures in a row the plugin
  * pauses for [PAUSE_MS]. Answers are data only: nothing in them is run, fetched or followed (an
  * image or page address in them is never opened by Trackhop itself), and their texts are cleaned of
@@ -63,6 +63,7 @@ sealed class PluginResolved {
  */
 class WebPlugins(
     private val store: PluginStore,
+    private val policy: PluginPolicy,
     private val net: PluginNet = PluginNet.shared,
     private val log: (String) -> Unit = {},
     private val clock: () -> Long = System::currentTimeMillis,
@@ -192,6 +193,7 @@ class WebPlugins(
             val p = installed()
             val m = p.parsed ?: notInstalled()
             if (!p.enabled || p.delisted) throw PluginCallException(PluginCallException.Kind.OFF, if (p.delisted) "no longer in the plugin list" else "turned off")
+            if (!policy.allows(p)) throw PluginCallException(PluginCallException.Kind.OFF, "not in the plugin list")
             if (!p.allows(need)) throw PluginCallException(PluginCallException.Kind.NOT_ALLOWED, "not allowed: ${need.key}")
             val auth = m.auth as? PluginAuth.Key
             val key = auth?.let { store.key(id) ?: throw PluginCallException(PluginCallException.Kind.KEY_MISSING, "the plugin's key is missing") }

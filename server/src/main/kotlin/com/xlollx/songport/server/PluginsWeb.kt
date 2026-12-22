@@ -56,20 +56,23 @@ internal object ServerPlugins {
 
     fun platform(edition: Html.Edition) = if (edition == Html.Edition.DESKTOP) PluginPlatform.DESKTOP else PluginPlatform.DOCKER
 
-    fun policy(web: Web) = PluginPolicy(
+    fun policy(web: Web) = policy(web.edition)
+
+    /** The rules of this package; the version is the server's own (`dev` outside a build), as `minAppVersion` counts it. */
+    fun policy(edition: Html.Edition) = PluginPolicy(
         channel = if (storeRules) PluginCatalog.Channel.STORE else PluginCatalog.Channel.FULL,
         anyWebByUrl = !storeRules,
-        platform = platform(web.edition),
-        appVersion = web.version,
+        platform = platform(edition),
+        appVersion = serverVersion(),
     )
 
     fun store(env: ServerEnv): PluginStore = stores.getOrPut(env.dataDir.absolutePath) { PluginStore(File(env.dataDir, "plugins"), env.tokens) }
 
-    fun clients(env: ServerEnv): WebPlugins = clients.getOrPut(env.dataDir.absolutePath) { WebPlugins(store(env), log = { env.log("Plugins", it) }) }
+    fun clients(env: ServerEnv): WebPlugins = clients.getOrPut(env.dataDir.absolutePath) { WebPlugins(store(env), policy(Html.Edition.SERVER), log = { env.log("Plugins", it) }) }
 
     fun catalog(web: Web): PluginCatalog {
         val p = policy(web)
-        return PluginCatalog(File(web.env.dataDir, "plugin-registry"), p.channel, p.platform, web.version)
+        return PluginCatalog(File(web.env.dataDir, "plugin-registry"), p.channel, p.platform, p.appVersion)
     }
 
     fun hold(env: ServerEnv, c: PluginInstaller.Candidate): String {
@@ -130,6 +133,8 @@ private fun Web.installedJson(p: InstalledPlugin) = buildJsonObject {
     put("listed", p.listed)
     put("enabled", p.enabled)
     put("delisted", p.delisted)
+    // False where this package does not use it (not in its list): it is never called.
+    put("usable", !p.delisted && ServerPlugins.policy(this@installedJson).allows(p))
     put("updateWaiting", p.pending != null)
     put("capabilities", buildJsonArray { m?.capabilities?.forEach { add(JsonPrimitive(it.key)) } })
     put("allowed", buildJsonArray { p.granted.sorted().forEach { add(JsonPrimitive(it)) } })
@@ -235,15 +240,20 @@ internal fun Web.pluginsPage(r: Web.Req) {
         if (!ServerPlugins.policy(this).anyWebByUrl) """<p class="muted">Plugins of the Trackhop plugin list.</p>""" else ""
     }</div>""")
     val installed = store.all()
+    val policy = ServerPlugins.policy(this)
     if (installed.isNotEmpty()) {
         body.append("""<div class="card"><h3>Installed</h3><ul>""")
         installed.forEach { p ->
             val m = p.parsed ?: return@forEach
             val state = listOfNotNull(
                 p.base.substringAfter("://").substringBefore('/'),
-                "not in the list".takeIf { !p.listed },
-                "taken out of the list: off".takeIf { p.delisted },
-                "off".takeIf { !p.enabled && !p.delisted },
+                "not in the list".takeIf { !p.listed && policy.allows(p) },
+                when {
+                    p.delisted -> "taken out of the list: off"
+                    !policy.allows(p) -> "not in the plugin list: off"
+                    !p.enabled -> "off"
+                    else -> null
+                },
                 "an update waits for you".takeIf { p.pending != null },
             ).joinToString(" · ")
             body.append("<li><b>${h(m.name)}</b> ${h(m.version.toString())} <span class=\"muted\">· ${h(state)}</span><br>")

@@ -64,7 +64,8 @@ class WebPluginTest {
     private val store = PluginStore(dir, vault) { 1_000L }
     private var now = 1_800_000_000_000L
     private val lines = mutableListOf<String>()
-    private val plugins = WebPlugins(store, PluginNet.forTests(), { synchronized(lines) { lines += it } }) { now }
+    private val plugins = WebPlugins(store, full, PluginNet.forTests(), { synchronized(lines) { lines += it } }) { now }
+    private val full get() = PluginPolicy(PluginCatalog.Channel.FULL, anyWebByUrl = true, PluginPlatform.ANDROID, "2.4.0")
     private val answers = HashMap<String, MockResponse>()
     private val requests = mutableListOf<RecordedRequest>()
 
@@ -159,6 +160,26 @@ class WebPluginTest {
         store.remove(p.id)
         failsWith(PluginCallException.Kind.NOT_INSTALLED) { p.playlists() }
         assertTrue("no request went out", requests.isEmpty())
+    }
+
+    /** The data folder of a build that adds any plugin, opened by a store build. */
+    @Test fun aStoreBuildCallsOnlyThePluginsItWouldAdd() = runBlocking {
+        answers["playlists.json"] = json("""{"playlists": []}""")
+        fun put(id: String, listed: Boolean, play: Boolean, official: Boolean = true) =
+            store.install(PluginInstaller.Candidate(WebManifests.of(id = id, play = play, official = official), base, listed), setOf(Capability.PLAYLISTS))
+        put("org.example.listed", listed = true, play = true)
+        put("org.example.notforstores", listed = true, play = false)
+        put("org.example.unofficial", listed = true, play = false, official = false)
+        put("org.example.byaddress", listed = false, play = true)
+        val ids = store.all().map { it.id }
+        fun with(policy: PluginPolicy) = WebPlugins(store, policy, PluginNet.forTests()) { now }
+        for (id in ids) with(full).client(id).playlists()
+        requests.clear()
+        val storeBuild = with(full.copy(channel = PluginCatalog.Channel.STORE, anyWebByUrl = false))
+        storeBuild.client("org.example.listed").playlists()
+        for (id in ids - "org.example.listed") failsWith(PluginCallException.Kind.OFF) { storeBuild.client(id).playlists() }
+        assertEquals("nothing went out for the others", 1, requests.size)
+        assertEquals("and nothing is lost for the build that uses them", ids, store.all().map { it.id })
     }
 
     @Test fun onlyDeclaredLinksAreSent() = runBlocking {

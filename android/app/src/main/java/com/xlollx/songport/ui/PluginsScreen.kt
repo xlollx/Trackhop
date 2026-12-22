@@ -122,7 +122,8 @@ fun PluginsDialog(onClose: () -> Unit) {
                     if (installed.isNotEmpty()) PrefSection(stringResource(R.string.plugins24_installed), accent = JobColor.PINK) {
                         installed.forEach { p ->
                             val m = p.parsed ?: return@forEach
-                            PrefSwitch(Icons.Filled.Extension, m.name, statusOf(ctx, p), checked = p.enabled && !p.delisted, enabled = !p.delisted) { on ->
+                            val usable = !p.delisted && AppPlugins.policy.allows(p)
+                            PrefSwitch(Icons.Filled.Extension, m.name, statusOf(ctx, p), checked = p.enabled && usable, enabled = usable) { on ->
                                 change { store.setEnabled(p.id, on) }
                             }
                             PrefRow(null, stringResource(R.string.plugins24_manage)) { details = p.id }
@@ -303,7 +304,11 @@ private fun capabilityText(ctx: android.content.Context, c: Capability): String 
 
 private fun statusOf(ctx: android.content.Context, p: InstalledPlugin): String = listOfNotNull(
     hostOf(p.base),
-    ctx.getString(R.string.plugins24_delisted).takeIf { p.delisted },
+    when {
+        p.delisted -> ctx.getString(R.string.plugins24_delisted)
+        !AppPlugins.policy.allows(p) -> ctx.getString(R.string.plugins24_not_used)
+        else -> null
+    },
     ctx.getString(R.string.plugins24_update_waiting).takeIf { p.pending != null },
     ctx.getString(R.string.plugins24_paused).takeIf { AppPlugins.web(ctx).pausedUntil(p.id) > 0 },
 ).joinToString(" · ")

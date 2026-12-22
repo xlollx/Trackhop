@@ -4888,4 +4888,5 @@
     <string name="plugins24_err_reserved">Plugins named org.trackhop come from the plugin list only.</string>
     <string name="plugins24_err_unreachable">Could not reach it: %1$s</string>
     <string name="plugins24_err_newer">This plugin needs a newer Trackhop.</string>
+    <string name="plugins24_not_used">Not in the plugin list: off</string>
 </resources>
