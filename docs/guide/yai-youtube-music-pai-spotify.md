@@ -3,6 +3,7 @@ title: ย้ายเพลย์ลิสต์ YouTube Music ไปยัง 
 description: คัดลอกเพลย์ลิสต์และเพลงที่ถูกใจจาก YouTube Music ไปยัง Spotify ฟรี พร้อมซิงก์ให้ตรงกันอยู่เสมอ โอเพนซอร์ส ใช้งานได้บน Android, Windows, macOS, Linux และ Docker โดยไม่ต้องมีบัญชี
 lang: th
 i18n: ytm-spotify
+faq: transfer
 ---
 
 # ย้ายเพลย์ลิสต์ YouTube Music ไปยัง Spotify

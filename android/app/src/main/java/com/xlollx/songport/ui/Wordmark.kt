@@ -31,3 +31,22 @@ fun BrandWordmark(height: Dp = 24.dp, color: Color = MaterialTheme.colorScheme.o
         modifier = modifier.height(height).width(height * (862.85f / 213.74f)).semantics { contentDescription = name },
     )
 }
+
+/** The "hopback" wordmark's width for its height (docs/assets/hopback-wordmark.svg's viewBox). */
+internal const val HOPBACK_WORDMARK_RATIO = 804.46f / 213.74f
+
+/**
+ * Hopback's name as its wordmark: the "hop" of the trackhop one (the h tilted, the o raised like a
+ * record) and "back" in the same Outfit Bold, [height] tall, in [color] (the thinned reversed cut on
+ * a light colour, as [BrandWordmark]). Read by TalkBack as "Hopback".
+ */
+@Composable
+fun HopbackWordmark(height: Dp = 24.dp, color: Color = MaterialTheme.colorScheme.onSurface, modifier: Modifier = Modifier) {
+    val name = stringResource(R.string.hopback_name)
+    Icon(
+        painterResource(if (color.luminance() > 0.5f) R.drawable.ic_hopback_wordmark_reversed else R.drawable.ic_hopback_wordmark),
+        contentDescription = null,
+        tint = color,
+        modifier = modifier.height(height).width(height * HOPBACK_WORDMARK_RATIO).semantics { contentDescription = name },
+    )
+}

@@ -19,7 +19,10 @@ permalink: /join
 <!-- A shared playlist's invite (the QR code on a group's page opens it). The invite travels in the
      address's fragment, which the browser never sends to any server: this page only reads the
      group's name from it and hands the whole invite to the app (songport://join). Format:
-     android/core/.../shared/SharedGroups.kt (Invite). No external scripts, no cookies, nothing stored. -->
+     android/core/.../shared/SharedGroups.kt (Invite). No external scripts, no cookies, nothing stored.
+     With the app installed, Android opens this very address in it (a verified App Link: the manifest's
+     autoVerify filter and .well-known/assetlinks.json) without showing this page: the page is for everyone
+     else, and its button for browsers that do not hand the address over. -->
 <style>
 :root{--bg:#f6f4fb;--card:#fff;--ink:#1c1a22;--ink2:#5d5868;--line:#e4e0ee;--pri:#5b3fd9;--on-pri:#fff}
 @media (prefers-color-scheme:dark){:root{--bg:#141218;--card:#1f1d25;--ink:#e9e4f2;--ink2:#aca6b8;--line:#35323e;--pri:#cfbcff;--on-pri:#2b1a63}}

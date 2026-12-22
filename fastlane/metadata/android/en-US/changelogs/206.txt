@@ -1,0 +1,1 @@
+Trackhop 2.4.4. Improvements. Review: a song the service lists but doesn't offer in your country now says "Not available in your country", with why, instead of "No results at all". Also in Desktop and Docker. Update: after tapping Update the button shows the install under way until Android finishes, so it no longer looks stuck. Discover: line icons on every tile.

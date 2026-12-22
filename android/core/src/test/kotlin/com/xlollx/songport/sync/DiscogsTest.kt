@@ -30,6 +30,8 @@ class DiscogsTest {
     private val calls: MutableList<String> = Collections.synchronizedList(ArrayList())
     private var deleteCopy: (String) -> Int = { 204 }
     private var deleteWant: (String) -> Int = { 204 }
+    /** The Retry-After a 429 goes out with, when set. */
+    private var retryAfter: String? = null
     private val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
         createContext("/") { ex ->
             val path = ex.requestURI.path
@@ -51,6 +53,7 @@ class DiscogsTest {
                 else -> 404 to "{}"
             }
             val bytes = body.toByteArray()
+            if (code == 429) retryAfter?.let { ex.responseHeaders.add("Retry-After", it) }
             if (code == 204) ex.sendResponseHeaders(204, -1).also { ex.close() }
             else { ex.sendResponseHeaders(code, bytes.size.toLong()); ex.responseBody.use { it.write(bytes) } }
         }
@@ -308,7 +311,7 @@ class DiscogsTest {
     @Test fun `bought puts it in the collection before taking it off the wantlist, and a failed add leaves it wanted`() = runBlocking {
         val w = Discogs.wantlist(env, "EUR"); Discogs.collection(env)
         calls.clear()
-        val copy = Discogs.bought(env, w.items[0])
+        val copy = Discogs.bought(env, w.items[0]).also { assertTrue(!it.wantlistPending) }.item
         assertEquals(listOf("POST /users/some one/collection/folders/1/releases/1810187", "DELETE /users/some one/wants/1810187"), calls.toList())
         assertEquals(777001L, copy.instance)
         assertEquals(listOf("Heligoland"), Discogs.keptWantlist(env)!!.items.map { it.title })
@@ -317,6 +320,65 @@ class DiscogsTest {
         Records.saveToken(env, "TOKEN"); calls.clear()
         server.removeContext("/"); server.createContext("/") { ex -> calls += ex.requestMethod + " " + ex.requestURI.path; ex.sendResponseHeaders(500, -1); ex.close() }
         assertTrue(runCatching { Discogs.bought(env, w.items[1]) }.isFailure)
+        assertTrue(calls.none { it.startsWith("DELETE") })
+    }
+
+    /**
+     * Reported 06/12: a record marked bought went into the collection and stayed on the wantlist.
+     * Reading the wantlist with its prices had spent Discogs' 60 calls a minute, the DELETE got a 429
+     * (never retried), and the page said "too many requests" though the record was in the collection.
+     */
+    @Test fun `bought with Discogs asking to slow down is in the collection and comes off the wantlist on the next open`() = runBlocking {
+        val w = Discogs.wantlist(env, "EUR"); Discogs.collection(env)
+        calls.clear()
+        deleteWant = { 429 }
+        val b = Discogs.bought(env, w.items[0])
+        assertEquals(listOf("POST /users/some one/collection/folders/1/releases/1810187", "DELETE /users/some one/wants/1810187"), calls.toList())
+        assertTrue(b.wantlistPending)
+        assertEquals(777001L, b.item.instance)
+        assertEquals(60_000L, b.retryAfterMs)
+        assertEquals(setOf(1810187L), Discogs.pendingRemovals(env))
+        // Shown as bought: in the collection, off the kept wantlist, also when the list is read again meanwhile.
+        assertEquals("Kid A", Discogs.keptCollection(env)!!.items.first().title)
+        assertEquals(listOf("Heligoland"), Discogs.keptWantlist(env)!!.items.map { it.title })
+        calls.clear()
+        assertEquals(listOf("Heligoland"), Discogs.wantlist(env, "EUR", refresh = true).items.map { it.title })
+        assertTrue("not asked again within Discogs' minute", calls.none { it.startsWith("DELETE") })
+        // A minute later, the next open takes it off, before anything else.
+        clock += 61_000; deleteWant = { 204 }; calls.clear()
+        assertEquals(listOf("Heligoland"), Discogs.wantlist(env, "EUR").items.map { it.title })
+        assertEquals("DELETE /users/some one/wants/1810187", calls.first())
+        assertEquals(emptySet<Long>(), Discogs.pendingRemovals(env))
+        calls.clear()
+        assertEquals(0, Discogs.finishPending(env))
+        assertTrue(calls.isEmpty())
+    }
+
+    @Test fun `a removal left for later counts as done when Discogs says it is not there, and waits as long as Discogs asks`() = runBlocking {
+        val w = Discogs.wantlist(env, "EUR")
+        deleteWant = { 429 }; retryAfter = "120"
+        assertEquals(120_000L, Discogs.bought(env, w.items[1]).retryAfterMs)
+        clock += 61_000; calls.clear()
+        assertEquals(0, Discogs.finishPending(env))
+        assertTrue(calls.isEmpty())
+        // Still refused: waits again. Then gone already (404): done.
+        clock += 60_000
+        assertEquals(0, Discogs.finishPending(env))
+        assertEquals(setOf(2224498L), Discogs.pendingRemovals(env))
+        clock += 121_000; deleteWant = { 404 }
+        assertEquals(1, Discogs.finishPending(env))
+        assertEquals(emptySet<Long>(), Discogs.pendingRemovals(env))
+        assertEquals(listOf("Kid A"), Discogs.keptWantlist(env)!!.items.map { it.title })
+    }
+
+    @Test fun `wanted again before it came off, it stays wanted`() = runBlocking {
+        val w = Discogs.wantlist(env, "EUR")
+        deleteWant = { 429 }
+        assertTrue(Discogs.bought(env, w.items[0]).wantlistPending)
+        Discogs.addToWantlist(env, w.items[0])
+        assertEquals(emptySet<Long>(), Discogs.pendingRemovals(env))
+        clock += 61_000; deleteWant = { 204 }; calls.clear()
+        Discogs.wantlist(env, "EUR")
         assertTrue(calls.none { it.startsWith("DELETE") })
     }
 

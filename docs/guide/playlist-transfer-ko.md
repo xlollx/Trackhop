@@ -3,6 +3,7 @@ title: Spotify, YouTube Music, Apple Music, Deezer 간 플레이리스트 무료
 description: Spotify의 플레이리스트를 YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer로 무료로 옮기고 계속 동기화하세요. 오픈 소스 앱, 계정 없음, 제한 없음.
 lang: ko
 i18n: transfer
+faq: transfer
 ---
 
 # 플레이리스트를 다른 서비스로 무료로 옮기기

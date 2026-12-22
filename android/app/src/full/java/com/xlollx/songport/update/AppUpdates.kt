@@ -1,6 +1,8 @@
 package com.xlollx.songport.update
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import com.xlollx.songport.BuildConfig
 import com.xlollx.songport.net.Http
@@ -76,18 +78,58 @@ object AppUpdates {
     suspend fun check(ctx: Context, force: Boolean = false) = withContext(Dispatchers.IO) {
         // An app store or updater installed Trackhop (F-Droid lags GitHub a lot): no check, no notice (UpdateState.checksHere).
         if (!enabled(ctx) || !UpdateState.checksHere(updatedBy(ctx))) { UpdateState.set(null); return@withContext }
+        fetch(ctx, force)
+    }
+
+    /**
+     * Settings › About › "Check now": asks GitHub at once, whatever the switch and the time of the last
+     * check say (the person asked), and says what it found. An answer GitHub did not give (no connection,
+     * its rate limit) is [UpdateState.CheckResult.FAILED], never "you have the latest version".
+     */
+    suspend fun checkNow(ctx: Context): UpdateState.CheckResult = withContext(Dispatchers.IO) {
+        if (!UpdateState.checksHere(updatedBy(ctx))) return@withContext UpdateState.CheckResult.FAILED
+        val before = prefs(ctx).getLong("checked", 0)
+        fetch(ctx, force = true)
+        UpdateState.resultOf(prefs(ctx).getLong("checked", 0) != before, UpdateState.available.value)
+    }
+
+    /**
+     * The app that keeps Trackhop up to date, when it is not Trackhop itself: the installer ([updatedBy]), or F-Droid
+     * for the F-Droid build, which no GitHub check serves (its own build comes later than GitHub's). Null: the check is here.
+     */
+    fun updateElsewhere(ctx: Context): String? = updatedBy(ctx) ?: if (!selfInstall) "F-Droid" else null
+
+    /**
+     * Trackhop's page in the app of [updateElsewhere] (the page of the store listing, else the app itself); the F-Droid
+     * build with no known installer opens its page on f-droid.org, which F-Droid's app takes over when it is installed.
+     * True when something opened.
+     */
+    fun openUpdater(ctx: Context): Boolean {
+        val pkg = ctx.packageName
+        installer(ctx)?.takeIf { it in UPDATERS }?.let { app ->
+            val page = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg")).setPackage(app).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (runCatching { ctx.startActivity(page) }.isSuccess) return true
+            val launch = ctx.packageManager.getLaunchIntentForPackage(app)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (launch != null && runCatching { ctx.startActivity(launch) }.isSuccess) return true
+        }
+        if (selfInstall) return false
+        return runCatching { openUrl(ctx, "https://f-droid.org/packages/$pkg/") }.isSuccess
+    }
+
+    /** One question to GitHub and what comes of it: the version and its address kept, then shown. */
+    private suspend fun fetch(ctx: Context, force: Boolean) {
         val p = prefs(ctx)
         fun publish() {
             val name = p.getString("name", null)
             UpdateState.set(name?.takeIf { UpdateState.newer(it, BuildConfig.VERSION_NAME) }?.let { UpdateState.Available(it, p.getString("url", null)) })
         }
         publish()
-        if (!force && System.currentTimeMillis() - p.getLong("checked", 0) < EVERY_MS) return@withContext
+        if (!force && System.currentTimeMillis() - p.getLong("checked", 0) < EVERY_MS) return
         val r = runCatching { Http.send("GET", API, mapOf("Accept" to "application/vnd.github+json", "User-Agent" to "Trackhop")) }.getOrNull()
         // A refusal (403/429 is GitHub's rate limit) or no network: tried again next time.
-        if (r == null || !r.ok) return@withContext
-        val j = runCatching { parseJson(r.body) }.getOrNull() ?: return@withContext
-        val tag = j["tag_name"].str ?: return@withContext
+        if (r == null || !r.ok) return
+        val j = runCatching { parseJson(r.body) }.getOrNull() ?: return
+        val tag = j["tag_name"].str ?: return
         val name = tag.removePrefix("v")
         val apk = apkUrl(j, tag)
         SelfUpdate.found(ctx, r.body)

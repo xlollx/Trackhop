@@ -75,7 +75,6 @@ fun WantedCard(snackbar: SnackbarHostState, onlySync: String? = null, onAllSyncs
     val data by store.state.collectAsState()
     var byAlbum by rememberSaveable { mutableStateOf(false) }
     var showGot by rememberSaveable { mutableStateOf(false) }
-    var showFolder by rememberSaveable { mutableStateOf(false) }
     // With what this device looked up since each entry was first seen: ISRCs, albums, MusicBrainz ids.
     val list = remember(data, showGot, onlySync) { Wanted.list(ctx.env, data, Wanted.Filter(sync = onlySync, withGot = showGot)) }
     // The chip adds only what was ticked as got: with none ticked it would change nothing, so it is off and says how many.
@@ -92,17 +91,14 @@ fun WantedCard(snackbar: SnackbarHostState, onlySync: String? = null, onAllSyncs
     val saver = rememberExportSaver("wanted", snackbar) { list.filter { !it.got } }
     // "Send this list to a folder on your server": to the Trackhop server, which writes it into its folder.
     var sending by remember { mutableStateOf(false) }
-    var askLink by rememberSaveable { mutableStateOf(false) }
     var linkOpen by rememberSaveable { mutableStateOf(false) }
-    if (linkOpen) ServerLocksDialog(null, onDismiss = { linkOpen = false }) { linkOpen = false; if (it != null) askLink = false }
+    if (linkOpen) ServerLocksDialog(null, onDismiss = { linkOpen = false }) { linkOpen = false }
     fun sendToServer() {
         sending = true
         scope.launch {
             try {
                 val r = withContext(Dispatchers.IO) { com.xlollx.songport.sync.WantedToServer.sendNow(ctx.env, store.data) }
-                if (r == null) { askLink = true; return@launch }
-                // Sent once by hand: the server's copy follows every sync from now on.
-                if (r is com.xlollx.songport.sync.WantedToServer.Result.Sent) store.updateSettings { it.copy(wantedSendToServer = true) }
+                if (r == null) { linkOpen = true; return@launch }
                 snackbar.showSnackbar(sentText(ctx, r))
             } finally { sending = false }
         }
@@ -162,21 +158,8 @@ fun WantedCard(snackbar: SnackbarHostState, onlySync: String? = null, onAllSyncs
                 }
             }
             if (saver.working == Wanted.Format.LIDARR) Text(stringResource(R.string.tools_wanted_lidarr_working), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            // Same level as the export: the list sent to the Trackhop server ("Coordinate with my server"),
-            // which writes it into its folder; with no server linked, said so and offered, never a phone folder instead.
-            TextButton(
-                onClick = { if (com.xlollx.songport.sync.ServerLink.isOn(ctx)) sendToServer() else askLink = true },
-                enabled = !sending && open > 0,
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
-            ) { Text(stringResource(R.string.wanted_folder_pointer)) }
-            Text(stringResource(R.string.wanted_folder_pointer_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (askLink) {
-                Text(stringResource(R.string.server_err_off, stringResource(R.string.server_locks_title)), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
-                TextButton(onClick = { linkOpen = true }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp)) { Text(stringResource(R.string.server_locks_title)) }
-            }
-            // The phone's own folder (the system's picker), apart.
-            TextButton(onClick = { showFolder = !showFolder }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp)) { Text(stringResource(R.string.wanted_folder_phone)) }
-            if (showFolder || data.settings.wantedFolder.isNotBlank()) { Spacer(Modifier.height(8.dp)); WantedFolderSection() }
+            Spacer(Modifier.height(10.dp))
+            WantedWhereSection(open, sending, snackbar, onSendNow = { sendToServer() }, onLink = { linkOpen = true })
             val locale = remember { java.util.Locale.getDefault().let { WantedBuy.qobuzLocale(it.language, it.country) } }
             val shown = list.take(SHOWN)
             if (byAlbum) Wanted.albums(shown).forEach { a ->
@@ -315,7 +298,7 @@ private fun BuyMenu(bandcamp: String, qobuz: String, key: String) {
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun WantedFolderSection() {
+internal fun WantedFolderSection() {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val store = remember { Store.get(ctx) }
@@ -339,7 +322,7 @@ private fun WantedFolderSection() {
                 if (s.wantedFolder.isBlank()) stringResource(R.string.wanted_folder_none) else BackupExport.folderLabel(s.wantedFolder),
                 style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = { pick.launch(null) }) { Text(stringResource(R.string.wanted_folder_pick)) }
+            TextButton(onClick = { pick.launch(null) }) { Text(stringResource(if (s.wantedFolder.isBlank()) R.string.wanted_folder_pick else R.string.wanted_where_change)) }
         }
         if (s.wantedFolder.isNotBlank()) {
             lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
@@ -363,20 +346,6 @@ private fun WantedFolderSection() {
                 Switch(checked = s.wantedFolderPerSync, onCheckedChange = { on -> store.updateSettings { it.copy(wantedFolderPerSync = on) }; rewrite() })
             }
             TextButton(onClick = { store.updateSettings { it.copy(wantedFolder = "") } }) { Text(stringResource(R.string.wanted_folder_stop)) }
-        }
-        // Only with "Coordinate with my server" set up: the phone's list also goes to the Trackhop server, which has its own folder.
-        val coordinated = remember { runCatching { com.xlollx.songport.sync.ServerLocks.config(ctx.env) }.getOrNull() != null }
-        if (coordinated) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.wanted_send_server), style = MaterialTheme.typography.bodyMedium)
-                    Text(stringResource(R.string.wanted_send_server_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Switch(checked = s.wantedSendToServer, onCheckedChange = { on ->
-                    store.updateSettings { it.copy(wantedSendToServer = on) }
-                    if (on) scope.launch(Dispatchers.IO) { com.xlollx.songport.sync.WantedToServer.afterSync(ctx.env, store.data) }
-                })
-            }
         }
     }
 }

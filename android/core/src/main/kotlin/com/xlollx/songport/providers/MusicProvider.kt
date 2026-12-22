@@ -175,6 +175,41 @@ interface MusicProvider {
     val canSetVisibility: Boolean get() = false
 
     /**
+     * Reading and changing the description of a playlist that already exists: [playlistDescription]
+     * and [setDescription] both work. Only these services get "Synced with Trackhop" added to a
+     * playlist the sync did not make (see [com.xlollx.songport.sync.Signature]): Spotify, YouTube,
+     * TIDAL, Deezer, Plex. The others take a description only when the playlist is made, or not at all.
+     */
+    val canSetDescription: Boolean get() = false
+
+    /** The longest description the service takes, in characters; 300 where it does not say (Spotify's own limit, and the safe one). */
+    val descriptionLimit: Int get() = 300
+
+    /**
+     * Whether [text] is a description the service takes whole. A text that does not fit is never
+     * shortened: the sentence is not added instead (see [com.xlollx.songport.sync.Signature]).
+     */
+    fun takesDescription(text: String): Boolean = text.length <= descriptionLimit
+
+    /**
+     * The description [playlistId] has now, as the service gives it; null when it cannot be told (the
+     * playlist could not be read, the answer was not the playlist's): never "", which is a playlist
+     * with none. A description is only ever written over one that was read.
+     */
+    suspend fun playlistDescription(ctx: Env, playlistId: String): String? = null
+
+    /**
+     * [raw], as [playlistDescription] gave it, as the text the person wrote, to put back whole with a
+     * line after it; null where it cannot be told apart from markup (the playlist is then left as it is).
+     */
+    fun writableDescription(raw: String): String? = raw
+
+    /** Replaces the description of [playlistId] with [description] ("" takes it away). Failures throw. */
+    suspend fun setDescription(ctx: Env, playlistId: String, description: String) {
+        throw com.xlollx.songport.model.ProviderException(ctx.text("error_manage_unsupported", displayName))
+    }
+
+    /**
      * Istruzioni per far usare all'utente le proprie credenziali. Null = non applicabile
      * (il ponte a file non ha nulla da configurare).
      */
@@ -391,6 +426,23 @@ interface MusicProvider {
      */
     suspend fun track(ctx: Env, trackId: String): Track? = null
 
+    /**
+     * Liked songs as the service counted them when [tracks] last listed them ([LIKED_ID]) in this
+     * process: the total it gives, and the entries of that listing the connector could not read
+     * ([LikedCount]). Null where it gives no total, or they were not listed yet. A two-way sync takes
+     * a song gone from that list for an unlike only when the songs listed and the skipped entries make
+     * the total: a shorter listing left a page out (see SyncEngine).
+     */
+    suspend fun likedCount(ctx: Env): LikedCount? = null
+
+    /**
+     * What the service says now of the song [trackId], asked by its own single-track lookup ([Offer]);
+     * null where it has none. Throws when it could not be asked (the network, a limit): nothing follows
+     * from that. A song gone from Liked songs is taken for an unlike only when the service still offers
+     * it: one it no longer offers may simply have left the list (see SyncEngine).
+     */
+    suspend fun offer(ctx: Env, trackId: String): Offer? = null
+
     /** Nome (e conteggio) di una playlist di cui si conosce solo l'id, es. da un link incollato. */
     suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = Playlist(playlistId, playlistId)
 
@@ -423,6 +475,46 @@ interface MusicProvider {
      * cannot tell. Asked of a [losesIds] service only, a few ids at a time.
      */
     suspend fun lostIds(ctx: Env, ids: Collection<String>): Set<String>? = null
+
+    /**
+     * The ids of an addition this service refused may be songs it no longer has under them: every
+     * [losesIds] server, and a catalogue that gives an album released again new track ids while the
+     * old ones go (Qobuz, log of 18/12/2026: "You must pass at least one parameter when using an
+     * IN() condition" for each song of such an album, all saved matches). Those ids are asked about
+     * ([lostIds]), the gone ones forgotten and their songs searched again in the same run. Unlike
+     * [losesIds], nothing is checked before adding and the target is never written anew.
+     */
+    val checksIdsAtWrite: Boolean get() = losesIds
+
+    /**
+     * After an addition refused for an id this service no longer offers ([checksIdsAtWrite]), and a
+     * search that finds [source] under no other id: the songs of the other editions of [source]'s
+     * album, as this service lists them ([lostId]: the refused track's id, which tells its own
+     * edition). For a catalogue that keeps one edition out of a country while its search still gives
+     * only that one (Qobuz, 18/12/2026). Asked at write time only, never while planning: what comes
+     * back is scored against [source] as a search's results are, with what each step gave for the
+     * log. Nothing where the service cannot tell.
+     */
+    suspend fun otherEditions(ctx: Env, source: Track, lostId: String): com.xlollx.songport.sync.OtherEditions.Found = com.xlollx.songport.sync.OtherEditions.Found.NONE
+
+    /**
+     * An album's id in a link only this service's connector reads ([albumTracks] lists it), pasted
+     * in the review: its songs are matched against every song still to fix. Null when [text] is none.
+     */
+    fun albumLink(text: String): String? = null
+
+    /** The tracks of the album [albumId] ([albumLink]); empty where the service cannot list one. */
+    suspend fun albumTracks(ctx: Env, albumId: String): List<Track> = emptyList()
+
+    /**
+     * [lostIds] from the service's own look at each track ([offer]): the ones it says it no longer
+     * offers. Null when it cannot tell (no lookup). A failed lookup fails the whole answer.
+     */
+    suspend fun lostByOffer(ctx: Env, ids: Collection<String>): Set<String>? {
+        val out = LinkedHashSet<String>()
+        for (id in ids) if ((offer(ctx, id) ?: return null) == Offer.UNAVAILABLE) out += id
+        return out
+    }
 
     /**
      * When a personal server last scanned its library or took in new songs (epoch ms), where its API
@@ -607,10 +699,12 @@ object Providers {
         Factory(PlexProvider.SERVICE) { PlexProvider(it) },
         Factory(LyrionProvider.SERVICE) { LyrionProvider(it) },
         Factory(MopidyProvider.SERVICE) { MopidyProvider(it) },
+        Factory(KodiProvider.SERVICE) { KodiProvider(it) },
         Factory(MalojaProvider.SERVICE) { MalojaProvider(it) },
         Factory(LastFmProvider.SERVICE) { LastFmProvider(it) },
         Factory(LibreFmProvider.SERVICE) { LibreFmProvider(it) },
         Factory(ListenBrainzProvider.SERVICE) { ListenBrainzProvider(it) },
+        Factory(AlbumsGeneratorProvider.SERVICE) { AlbumsGeneratorProvider(it) },
         // Games: official or public read-only APIs, so in every build (2.3).
         Factory(OsuProvider.SERVICE) { OsuProvider(it) },
         Factory(BeatSaberProvider.SERVICE) { BeatSaberProvider(it) },
@@ -661,4 +755,34 @@ object Providers {
     fun services(): List<MusicProvider> = cached.filter { it.slot.isEmpty() }
     /** Tutte le istanze (account) di un servizio. */
     fun accountsOf(serviceId: String): List<MusicProvider> = cached.filter { it.serviceId == serviceId }
+}
+
+/**
+ * Liked songs as a service counted them ([MusicProvider.likedCount]): [total], the songs it counts;
+ * [skipped], the entries its listing gave that the connector could not read (no id or no title, a
+ * track the service no longer sends), each with its id where it had one and whatever name came with
+ * it. Those are liked all the same: never taken for unlikes.
+ */
+data class LikedCount(val total: Int, val skipped: List<Track> = emptyList()) {
+    /** The [listed] songs and the skipped entries make the total: no page was left out. */
+    fun whole(listed: Int): Boolean = listed + skipped.size >= total
+
+    companion object {
+        /** A [skipped] entry named with what it came with, for the log: "Artist – Title (no id)", "an entry without a title by…, from…, id…". */
+        fun named(t: Track): String {
+            if (t.title.isNotBlank()) return "$t (no id)"
+            val known = listOfNotNull(t.artists.firstOrNull()?.let { "by $it" }, t.album.takeIf { it.isNotBlank() }?.let { "from $it" }, t.id.takeIf { it.isNotBlank() }?.let { "id $it" })
+            return if (known.isEmpty()) "an entry with nothing to name it" else "an entry without a title " + known.joinToString(", ")
+        }
+    }
+}
+
+/** A song as a service's own lookup finds it ([MusicProvider.offer]). */
+enum class Offer {
+    /** There, and it plays: gone from Liked songs, it was unliked. */
+    PLAYABLE,
+    /** Not found, withdrawn, or blocked in the account's country: gone from Liked songs, it is no unlike. */
+    UNAVAILABLE,
+    /** There, but the service does not say whether it plays. */
+    UNKNOWN,
 }

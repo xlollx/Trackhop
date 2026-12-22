@@ -3,6 +3,7 @@ title: Đồng bộ danh sách phát Spotify sang YouTube Music
 description: Sao chép danh sách phát Spotify sang YouTube Music và tự động giữ danh sách luôn được đồng bộ, miễn phí và mã nguồn mở, ngay trên điện thoại Android của bạn. Không cần tài khoản, không cần máy chủ.
 lang: vi
 i18n: spotify-ytm
+faq: transfer
 ---
 
 # Đồng bộ danh sách phát Spotify sang YouTube Music

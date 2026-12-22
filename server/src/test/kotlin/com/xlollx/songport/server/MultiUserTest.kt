@@ -415,6 +415,41 @@ class MultiUserTest {
         assertTrue(post("/tools/api", mapOf("action" to "webhook", "url" to "http://127.0.0.1:9/hook"), admin).headers().firstValue("Location").orElse("").contains("ok="))
     }
 
+    /**
+     * Send to Lidarr on a shared server: each person has their own Lidarr and key; the server's own addresses are
+     * the admin's (the rule of the webhook), and the card and its actions need the API permission.
+     */
+    @Test fun eachPersonConnectsTheirOwnLidarrAndTheServersOwnAddressesAreTheAdminsOnly() {
+        val admin = signIn("admin", "admin-secret")
+        addUser(admin, "anna")
+        assertEquals(200, postPairs("/users", listOf("action" to "add", "name" to "carl", "password" to "carl-password") + (Permissions.DEFAULT - Permissions.API).map { "perm" to it }, admin).statusCode())
+        val anna = signIn("anna", "anna-password")
+        val carl = signIn("carl", "carl-password")
+        val annaKey = LocalKeyFile(File(data, "users/anna"))!!
+        for (url in listOf("http://127.0.0.1:9", "http://localhost:9", "http://169.254.169.254/", "http://[::1]:9")) {
+            assertEquals(url, 403, call("PATCH", "settings", annaKey, """{"lidarrUrl":"$url","lidarrApiKey":"anna-lidarr-key"}""").statusCode())
+            assertEquals(url, 403, call("POST", "wanted/lidarr/test", annaKey, """{"url":"$url","apiKey":"anna-lidarr-key"}""").statusCode())
+            val saved = post("/tools/wanted", mapOf("action" to "lidarr-save", "url" to url, "key" to "anna-lidarr-key"), anna)
+            assertTrue("$url: " + saved.headers().firstValue("Location").orElse(""), saved.headers().firstValue("Location").orElse("").contains("err="))
+        }
+        assertFalse(call("GET", "settings", annaKey).body().contains("127.0.0.1"))
+        // The rest of the network is fine, and the key stays hers.
+        val set = call("PATCH", "settings", annaKey, """{"lidarrUrl":"http://192.168.1.50:8686","lidarrApiKey":"anna-lidarr-key"}""")
+        assertEquals(set.body(), 200, set.statusCode())
+        assertTrue(set.body(), set.body().contains("\"lidarrApiKeySet\":true") && !set.body().contains("anna-lidarr-key"))
+        assertTrue(get("/tools/wanted", anna).body().contains("http://192.168.1.50:8686"))
+        assertFalse("another person's Lidarr is not shown", get("/tools/wanted", admin).body().contains("192.168.1.50"))
+        assertFalse(call("GET", "settings", annaKey).body().contains("anna-lidarr-key") || get("/tools/wanted", anna).body().contains("anna-lidarr-key"))
+        // The admin may connect the server's own address (Lidarr next to Trackhop).
+        val own = post("/tools/wanted", mapOf("action" to "lidarr-save", "url" to "http://127.0.0.1:9", "key" to "admin-lidarr-key"), admin)
+        assertTrue(own.headers().firstValue("Location").orElse(""), own.headers().firstValue("Location").orElse("").contains("ok="))
+        // Without the API permission there is no card and no action.
+        assertFalse(get("/tools/wanted", carl).body().contains("id=\"lidarr\""))
+        assertEquals(403, post("/tools/wanted", mapOf("action" to "lidarr-save", "url" to "http://192.168.1.50:8686", "key" to "k"), carl).statusCode())
+        assertEquals(403, post("/tools/wanted", mapOf("action" to "lidarr-preview"), carl).statusCode())
+        assertTrue(get("/tools/wanted", anna).body().contains("id=\"lidarr\""))
+    }
+
     /** Security review 04/12, point 2: everyone on one address with no proxy (Docker Desktop, rootless): a guesser does not lock out a browser that signed in before. */
     @Test fun aKnownBrowserIsNotKeptWaitingByAGuesserOnTheSameAddress() {
         val first = post("/login", mapOf("user" to "admin", "password" to "admin-secret", "next" to "/"))

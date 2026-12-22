@@ -1,0 +1,1 @@
+Trackhop 2.4.5. Corrections. Recherche : un titre dont ta bibliothèque écrit l'apostrophe autrement (’ au lieu de ', comme sur Plex) est maintenant trouvé, et les titres qu'un serveur personnel n'avait pas trouvés sont recherchés à nouveau. Revue : un titre non disponible dans ton pays ne se voit plus proposer le titre d'un autre artiste. Aussi dans Desktop et Docker.

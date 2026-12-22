@@ -1,6 +1,7 @@
 ---
 title: Sync Spotify playlists to Navidrome, Jellyfin or Plex
 description: Rebuild your Spotify playlists on your own Navidrome, Subsonic, Jellyfin or Plex server from your local library, and keep them in sync. Self-hosted friendly.
+faq: transfer
 ---
 
 # Sync Spotify playlists to Navidrome, Jellyfin or Plex

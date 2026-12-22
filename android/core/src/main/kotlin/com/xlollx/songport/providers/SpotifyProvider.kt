@@ -195,13 +195,34 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
         if (playlistId == MusicProvider.ARTISTS_ID) return followedArtists(ctx)
         if (playlistId == MusicProvider.PODCASTS_ID) return savedShows(ctx)
         val out = ArrayList<Track>()
-        var url: String? = if (playlistId == MusicProvider.LIKED_ID) "$API/me/tracks?limit=50" else itemsUrl(playlistId, 0)
+        val liked = playlistId == MusicProvider.LIKED_ID
+        // Liked songs: the total Spotify counts, and the entries left out as unreadable (see likedCount).
+        var total: Int? = null
+        val skipped = ArrayList<Track>()
+        var url: String? = if (liked) "$API/me/tracks?limit=50" else itemsUrl(playlistId, 0)
         while (url != null) {
             val j = itemsPage(ctx, url)
             out += entriesOf(j)
+            if (liked) {
+                if (total == null) total = j["total"].int
+                skipped += skippedOf(j)
+            }
             url = j["next"].str
         }
+        if (liked) likedRead = total?.let { LikedCount(it, skipped) }
         return out
+    }
+
+    /** What the last listing of Liked songs counted ([tracks]); null before one, or when Spotify gave no total. */
+    @Volatile private var likedRead: LikedCount? = null
+
+    override suspend fun likedCount(ctx: Env): LikedCount? = likedRead
+
+    /** The entries of a page [entriesOf] leaves out (a local file, an entry without a track id), named as well as they come. */
+    private fun skippedOf(j: JsonElement): List<Track> = j["items"].arr.mapNotNull { item ->
+        val t = item["item"].takeUnless { it.isNullish } ?: item["track"]
+        if (!t.isNullish && t["is_local"].bool != true && t["id"].str != null) null
+        else Track(id = t["id"].str ?: "", title = t["name"].str ?: "", artists = t["artists"].arr.mapNotNull { it["name"].str })
     }
 
     /** One page of a playlist's entries, a hundred from [offset]. */
@@ -470,6 +491,21 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
         api(ctx, "PUT", "$API/playlists/$playlistId", jsonObj("name" to name))
     }
 
+    override val canSetDescription: Boolean get() = canWrite
+
+    /** Only the playlist's own name and description: a reply that does not name the playlist is not its description (null). */
+    override suspend fun playlistDescription(ctx: Env, playlistId: String): String? {
+        val j = api(ctx, "GET", "$API/playlists/$playlistId?fields=name,description")
+        if (j["name"].str == null) return null
+        return j["description"].str.orEmpty()
+    }
+
+    override fun writableDescription(raw: String): String? = plainText(raw)
+
+    override suspend fun setDescription(ctx: Env, playlistId: String, description: String) {
+        api(ctx, "PUT", "$API/playlists/$playlistId", jsonObj("description" to description))
+    }
+
     /**
      * Every entry of the playlist in its position: the id of the ones [tracks] lists, null for the
      * ones it skips (local files, entries the catalogue lost). Spotify's positions count them all.
@@ -598,6 +634,32 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
     companion object {
         /** A Spotify track id: 22 base-62 characters. */
         private val SPOTIFY_ID = Regex("[0-9A-Za-z]{22}")
+        private val ENTITY = Regex("&(#[xX][0-9a-fA-F]{1,6}|#[0-9]{1,7}|amp|lt|gt|quot|apos|nbsp);")
+
+        /**
+         * A description as Spotify returns it, back to the text that was written: it answers with HTML
+         * escapes (an apostrophe as &#x27;, a slash as &#x2F;, "&" as &amp;), and a text sent back as it
+         * came would be escaped a second time. Each escape is read once, so "&amp;lt;" is "&lt;". Null
+         * when the text has a tag (a "<"): that is markup, not what a person typed, and is not written back.
+         */
+        internal fun plainText(raw: String): String? {
+            if (raw.contains('<')) return null
+            return ENTITY.replace(raw) { m ->
+                val e = m.groupValues[1]
+                when {
+                    e == "amp" -> "&"
+                    e == "lt" -> "<"
+                    e == "gt" -> ">"
+                    e == "quot" -> "\""
+                    e == "apos" -> "'"
+                    e == "nbsp" -> " "
+                    else -> {
+                        val code = if (e[1] == 'x' || e[1] == 'X') e.substring(2).toIntOrNull(16) else e.substring(1).toIntOrNull()
+                        if (code != null && Character.isValidCodePoint(code) && code != 0) String(Character.toChars(code)) else m.value
+                    }
+                }
+            }
+        }
         /**
          * Searches spaced out, about three a second across every sync of the process: Spotify blocks
          * an app for half an hour after a burst of them (issue #30), and a steady pace never gets

@@ -18,6 +18,16 @@
 # right. The same stops are in the site CSS (--beam) and in the app (ui/Theme.kt, Brand.beam).
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
+
+# This draws the identity from before 2.3 (the beam and the glass tile with the note-and-arrows
+# mark). The 2.3 pictures (docs/store/icon512.png, feature_*.png, social_preview.png, square_*.png,
+# the fastlane icon and feature graphics) are the turntable icon, wordmark and record, made by hand
+# in #149: running this would put the old design back over them. Kept for reference only.
+if [ "${STORE_GRAPHICS_OLD_BRAND:-}" != 1 ]; then
+  echo "store_graphics.sh draws the pre-2.3 identity and would overwrite the current store pictures." >&2
+  echo "Not run. STORE_GRAPHICS_OLD_BRAND=1 runs it anyway (then do not commit its output)." >&2
+  exit 1
+fi
 command -v convert >/dev/null || { echo "ImageMagick (convert) is required" >&2; exit 1; }
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 

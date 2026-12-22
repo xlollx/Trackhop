@@ -36,6 +36,22 @@ class TrackLinksTest {
         assertEquals(TrackLinks.Ref("tidal", "77646168"), ref("https://tidal.com/browse/track/77646168"))
     }
 
+    /** Qobuz: read by its own connector only, never a song to find elsewhere when shared. */
+    @Test fun qobuz() {
+        assertEquals("463992554", TrackLinks.ownLink("qobuz_web", "https://open.qobuz.com/track/463992554"))
+        assertEquals("463992554", TrackLinks.ownLink("qobuz_web", "Listen on Qobuz: https://play.qobuz.com/track/463992554?x=1"))
+        assertNull(TrackLinks.ownLink("deezer_bridge", "https://open.qobuz.com/track/463992554"))
+        assertNull(TrackLinks.ownLink("qobuz_web", "https://open.qobuz.com/album/pputstjog9uh3"))
+        assertEquals("463992554", TrackLinks.ownLink("qobuz_web", "open.qobuz.com/track/463992554"))
+        assertNull(TrackLinks.ownLink("qobuz_web", "https://example.org/open.qobuz.com/track/123"))
+        assertNull(TrackLinks.ownLink("qobuz_web", "https://evilopen.qobuz.com.example/track/123"))
+        assertNull(TrackLinks.ownLink("qobuz_web", "https://open.qobuz.com/track/123abc"))
+        assertEquals("123", TrackLinks.ownLink("qobuz_web", "HTTPS://OPEN.QOBUZ.COM/track/123"))
+        assertNull(TrackLinks.ownLink("qobuz_web", "https://example.org/https://open.qobuz.com/track/123"))
+        assertNull(ref("https://open.qobuz.com/track/463992554"))
+        assertEquals("https://open.qobuz.com/track/463992554", TrackLinks.url("qobuz_web", "463992554"))
+    }
+
     @Test fun notALink() {
         assertNull(ref("Daft Punk - Harder Better Faster Stronger"))
         assertNull(ref("https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M"))

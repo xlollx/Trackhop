@@ -34,7 +34,7 @@ class AccountsFlowTest : FlowTest() {
         // and goes straight to the explanation of its sign-in, then the (fake) sign-in reports back.
         click(s(R.string.connector_add))
         waitText(s(R.string.connector_pick_title))
-        click("Deezer")
+        pickService(s(R.string.services_group_streaming), "Deezer")
         waitText(s(R.string.connect_title, "Deezer"))
         assertFalse("no name asked for a first account", exists(s(R.string.connector_name_label)))
         assertEquals(listOf("spotify", "deezer"), store.data.settings.connectors)
@@ -66,7 +66,7 @@ class AccountsFlowTest : FlowTest() {
         launch(tabIntent(MainActivity.TAB_ACCOUNTS))
         click(s(R.string.connector_add))
         waitText(s(R.string.connector_pick_title))
-        click("YouTube Music")
+        pickService(s(R.string.services_group_streaming), "YouTube Music")
         // The family page: the quick route first, then the official one.
         waitText(s(R.string.connector_pick_hint))
         assertTrue(exists(s(R.string.route_easy)))
@@ -84,6 +84,7 @@ class AccountsFlowTest : FlowTest() {
         waitText(s(R.string.connected_as, "alex"))
         click(s(R.string.connector_add))
         waitText(s(R.string.connector_pick_title))
+        // Spotify, connected, is on the "Recent" strip of the first step.
         clickInDialog("Spotify")
         // Spotify is already there: the new one is told apart by its name before anything else.
         waitText(s(R.string.connector_name_label))

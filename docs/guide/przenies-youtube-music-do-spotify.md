@@ -3,6 +3,7 @@ title: Przenoszenie playlist z YouTube Music do Spotify
 description: Kopiuj playlisty i polubione utwory z YouTube Music do Spotify za darmo i synchronizuj je na bieżąco. Otwartoźródłowa aplikacja na Androida, Windows, macOS, Linux i Docker, bez konta.
 lang: pl
 i18n: ytm-spotify
+faq: transfer
 ---
 
 # Przenoszenie playlist z YouTube Music do Spotify

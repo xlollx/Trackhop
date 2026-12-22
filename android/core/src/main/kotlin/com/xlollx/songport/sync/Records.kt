@@ -318,7 +318,8 @@ object Records {
     }
 
     class TokenRefused : Exception("Discogs refused the token")
-    class SlowDown : Exception("Discogs: too many requests")
+    /** Discogs answered 429; [retryAfterSec] what its Retry-After said, when it said it. */
+    class SlowDown(val retryAfterSec: Int? = null) : Exception("Discogs: too many requests")
 
     // ---------------------------------------------------------------- cache
 
@@ -479,7 +480,7 @@ object Records {
                 Http.send(method, "$discogsBase/$path", headers, maxRateLimitRetries = 0, retryServerErrors = false)
             }
         } catch (e: CancellationException) { throw e } catch (_: Exception) { return null }
-        if (r.code == 429) throw SlowDown()
+        if (r.code == 429) throw SlowDown(r.header("Retry-After")?.trim()?.toIntOrNull()?.takeIf { it > 0 })
         if (r.code == 401 && token != null) throw TokenRefused()
         return r
     }

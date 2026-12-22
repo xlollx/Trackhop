@@ -64,7 +64,7 @@ import kotlin.math.sqrt
  * a champagne face. Every texture is painted once on the CPU into a small tile (or, for the
  * grooves, once per page size at half resolution) and kept here; surfaces draw it as a plain image
  * or a repeating bitmap shader, so scrolling never paints one again. No gradient is dithered and
- * nothing is blended on the GPU (the reasons behind [pageBackdrop]'s CPU glow hold here too).
+ * nothing is blended on the GPU (Screen blends and dithered gradients through the GPU took test emulators down).
  */
 internal object ThemeTextures {
     private val cache = java.util.concurrent.ConcurrentHashMap<String, ImageBitmap>()
@@ -161,9 +161,11 @@ internal object ThemeTextures {
      * open in the middle for the printed label (vinyl-label-*.svg), all fading out well before the content.
      * [w]×[h] at [density] (half the page's), painted once per size and mode.
      */
-    fun vinylPage(w: Int, h: Int, density: Float, dark: Boolean): ImageBitmap = tile("vinyl:$w:$h:$density:$dark") { paintVinyl(w, h, density, dark) }
+    fun vinylPage(w: Int, h: Int, density: Float, dark: Boolean, label: Color? = null): ImageBitmap =
+        tile("vinyl:$w:$h:$density:$dark:${label?.toArgb()}") { paintVinyl(w, h, density, dark, label) }
 
-    private fun paintVinyl(w: Int, h: Int, density: Float, dark: Boolean): android.graphics.Bitmap {
+    /** [label]: the wallpaper's accent the record's label is printed in ([ThemeLook.wallpaper]); null for its own grey or red. */
+    private fun paintVinyl(w: Int, h: Int, density: Float, dark: Boolean, label: Color?): android.graphics.Bitmap {
         val px = IntArray(w * h)
         val cx = w.toFloat(); val cy = maxOf(480f * density, h * 0.6f)
         val r0 = 110f * density; val r1 = 300f * density; val r2 = 560f * density
@@ -192,14 +194,16 @@ internal object ThemeTextures {
             px[y * w + x] = (a shl 24) or (v shl 16) or (v shl 8) or v
         }
         val bmp = android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888).copy(android.graphics.Bitmap.Config.ARGB_8888, true)
-        paintLabel(android.graphics.Canvas(bmp), cx, cy, 100f * density / 100f, dark)
+        paintLabel(android.graphics.Canvas(bmp), cx, cy, 100f * density / 100f, dark, label)
         return bmp
     }
 
     /** The record's printed label (vinyl-label-light.svg / -dark.svg), drawn in its 200-unit box at [u] pixels a unit. */
-    private fun paintLabel(c: android.graphics.Canvas, cx: Float, cy: Float, u: Float, dark: Boolean) {
+    private fun paintLabel(c: android.graphics.Canvas, cx: Float, cy: Float, u: Float, dark: Boolean, label: Color?) {
         c.save(); c.translate(cx - 100 * u, cy - 100 * u); c.scale(u, u)
-        val fill = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = if (dark) 0x57A3263F else 0x619AA0A9.toInt() }
+        val fill = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = label?.copy(alpha = if (dark) 0.34f else 0.38f)?.toArgb() ?: if (dark) 0x57A3263F else 0x619AA0A9.toInt()
+        }
         c.drawCircle(100f, 100f, 100f, fill)
         val ring = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             style = android.graphics.Paint.Style.STROKE; color = if (dark) 0x6BF3DDE1 else 0x9E6B717B.toInt()
@@ -261,7 +265,7 @@ fun Modifier.themePage(sub: Boolean = false): Modifier {
             Modifier.drawWithCache {
                 val w = (size.width / 2).toInt().coerceAtLeast(1)
                 val h = (size.height / 2).toInt().coerceAtLeast(1)
-                val img = ThemeTextures.vinylPage(w, h, density / 2, look.dark)
+                val img = ThemeTextures.vinylPage(w, h, density / 2, look.dark, look.wallpaper)
                 val dst = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1))
                 onDrawBehind {
                     drawRect(bg)
@@ -352,7 +356,7 @@ fun themeWoodBrush(): Brush? {
 @Composable
 fun onWood(): Color? = if (LocalThemeLook.current.spec.woodBars) LocalThemeLook.current.tokens.wood?.on else null
 
-/** The switch in the current style: Classic's green, Satin's turntable, Walnut's knob; Material's own for Default. */
+/** The switch in the current style: Classic's green, Satin's turntable, Vinyl's black or gold, Walnut's knob. */
 @Composable
 fun themedSwitchColors(): SwitchColors {
     val t = LocalThemeLook.current.tokens
@@ -456,17 +460,16 @@ fun PilotLamp(color: Color, modifier: Modifier = Modifier) {
 
 /**
  * Progress in the current style ([ThemeSpec.progress]) for a known share, while a sync runs: the
- * style's own bar ([SyncBar]); false for the default style, whose moving wave stays.
+ * style's own bar ([SyncBar]). True: drawn.
  */
 @Composable
 internal fun ThemedProgress(progress: () -> Float, color: Color, modifier: Modifier = Modifier): Boolean {
-    if (LocalThemeLook.current.spec.progress == ProgressStyle.WAVE) return false
     SyncBar(progress(), color, modifier, moving = true)
     return true
 }
 
 /**
- * A sync's bar as the previews draw it, at rest or at work: a thin rounded bar (Default, Classic),
+ * A sync's bar as the previews draw it, at rest or at work: a thin rounded bar (Classic),
  * Satin's 6dp groove, Walnut's tuner scale (ticks every 8dp, the line in the sync's colour, an
  * orange needle). [paused]: the fill greyed. Read out as progress.
  */

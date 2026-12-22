@@ -205,8 +205,12 @@ object Discogs {
      */
     suspend fun wantlist(env: Env, currency: String, first: Set<String> = emptySet(), refresh: Boolean = false, progress: (Int, Int) -> Unit = { _, _ -> }): Wantlist {
         val user = user(env)
+        // The records bought while Discogs asked to slow down come off first, before the list is read.
+        finishPending(env)
         keptWantlist(env)?.takeIf { !refresh && it.user == user && it.items.isNotEmpty() && now() - it.at < Records.DISCOGS_TTL_MS }?.let { return it }
-        val items = pages(env, "users/${enc(user)}/wants", "wants") { _, _ -> }
+        // Those still waiting are bought: never shown as wanted.
+        val waiting = pendingRemovals(env)
+        val items = pages(env, "users/${enc(user)}/wants", "wants") { _, _ -> }.filter { it.id !in waiting }
         val ask = (items.filter { it.id.toString() in first } + items).distinctBy { it.id }.take(MARKET_SHOWN)
         val markets = HashMap<String, Market>()
         ask.forEachIndexed { i, item ->
@@ -260,7 +264,7 @@ object Discogs {
     /** A write to Discogs, whatever it answers (the caller reads the code); fails only when Discogs did not answer. */
     private suspend fun write(env: Env, method: String, path: String): com.xlollx.songport.net.HttpResponse {
         val token = Records.token(env) ?: throw NoToken()
-        val r = try { Records.discogsSend(method, token, path) } catch (e: Records.SlowDown) { throw ProviderException(env.text("records_slowed")) }
+        val r = try { Records.discogsSend(method, token, path) } catch (e: Records.SlowDown) { throw ProviderException(env.text("records_slowed"), e, code = 429) }
             catch (e: Records.TokenRefused) { throw ProviderException(env.text("records_token_refused"), code = 401) }
         return r ?: throw ProviderException(env.text("records_discogs_down"))
     }
@@ -282,6 +286,8 @@ object Discogs {
     suspend fun addToWantlist(env: Env, item: Item) {
         val r = write(env, "PUT", "users/${enc(user(env))}/wants/${item.id}")
         if (r.code != 200 && r.code != 201) throw refused(env, item, r.code)
+        // Wanted again: a removal left for later (a record bought, see [bought]) must not take it off.
+        dropPending(env, setOf(item.id))
         keepWants(env, add = item.copy(instance = 0, folder = 0))
     }
 
@@ -307,7 +313,12 @@ object Discogs {
                 if (r.code != 204 && r.code != 404) throw refused(env, item, r.code)
                 removed += item
             }
-        } finally { if (removed.isNotEmpty()) keepWants(env, gone = removed.map { it.id }.toSet()) }
+        } finally {
+            if (removed.isNotEmpty()) {
+                dropPending(env, removed.map { it.id }.toSet())
+                keepWants(env, gone = removed.map { it.id }.toSet())
+            }
+        }
         return removed
     }
 
@@ -332,8 +343,89 @@ object Discogs {
         return removed
     }
 
-    /** Bought: into the collection first, off the wantlist after (a failure in between leaves it wanted and owned, never lost). */
-    suspend fun bought(env: Env, item: Item): Item = addToCollection(env, item).also { removeFromWantlist(env, listOf(item)) }
+    /**
+     * What [bought] did: [item] the copy now in the collection; [wantlistPending] when Discogs asked to
+     * slow down before it came off the wantlist (it is left for later, [finishPending], after [retryAfterMs]).
+     */
+    data class Bought(val item: Item, val wantlistPending: Boolean = false, val retryAfterMs: Long = 0)
+
+    /**
+     * Bought: into the collection first, off the wantlist after (a failure in between leaves it wanted
+     * and owned, never lost). Discogs refusing the second call for its 60 calls a minute (06/12: reading
+     * the wantlist with its prices had spent them) is no failure: the record is in the collection, its
+     * removal from the wantlist waits for Discogs' window ([pendingRemovals]) and is done by the next
+     * open of the wantlist ([finishPending]) or sooner by the app; meanwhile it is shown off the wantlist.
+     */
+    suspend fun bought(env: Env, item: Item): Bought {
+        val copy = addToCollection(env, item)
+        return try {
+            removeFromWantlist(env, listOf(item))
+            Bought(copy)
+        } catch (e: ProviderException) {
+            val slow = e.cause as? Records.SlowDown ?: throw e
+            val wait = (slow.retryAfterSec ?: SLOW_DOWN_SEC) * 1000L
+            queueRemoval(env, item.id, now() + wait)
+            keepWants(env, gone = setOf(item.id))
+            env.log("discogs", "bought: in the collection; Discogs asked to slow down (429), off the wantlist in ${wait / 1000} s")
+            Bought(copy, wantlistPending = true, retryAfterMs = wait)
+        }
+    }
+
+    // ---------------------------------------------------------------- removals left for later
+
+    /** Discogs' window when its 429 names none: its limit is per minute. */
+    const val SLOW_DOWN_SEC = 60
+
+    private val pendingMap = MapSerializer(String.serializer(), Long.serializer())
+
+    /** The wanted records to take off ([bought] while Discogs asked to slow down), each with the time it may be asked from. */
+    private fun pending(env: Env): Map<String, Long> =
+        env.keyValues(KV)["wants_pending"]?.takeIf { it.isNotEmpty() }?.let { runCatching { json.decodeFromString(pendingMap, it) }.getOrNull() }.orEmpty()
+
+    private fun savePending(env: Env, m: Map<String, Long>) {
+        env.keyValues(KV)["wants_pending"] = if (m.isEmpty()) "" else json.encodeToString(pendingMap, m)
+    }
+
+    private fun queueRemoval(env: Env, id: Long, notBefore: Long) = savePending(env, pending(env) + (id.toString() to notBefore))
+
+    private fun dropPending(env: Env, ids: Set<Long>) {
+        val p = pending(env)
+        if (ids.any { it.toString() in p }) savePending(env, p - ids.map { it.toString() }.toSet())
+    }
+
+    /** The release ids still to take off the wantlist. */
+    fun pendingRemovals(env: Env): Set<Long> = pending(env).keys.mapNotNullTo(LinkedHashSet()) { it.toLongOrNull() }
+
+    /**
+     * Takes off the wantlist the records left for later whose wait is over (one call each): done on a
+     * 204 or a 404 (not there any more); Discogs slowing down again puts the rest off once more; any
+     * other refusal drops the removal (the record shows as wanted again, said in the log). Returns how
+     * many came off. Never throws but for a token Discogs refuses; nothing asked when nothing waits.
+     */
+    suspend fun finishPending(env: Env): Int {
+        val due = pending(env).filterValues { it <= now() }.keys.mapNotNull { it.toLongOrNull() }
+        if (due.isEmpty() || Records.token(env) == null) return 0
+        val user = user(env)
+        var done = 0
+        for (id in due) {
+            val r = try { write(env, "DELETE", "users/${enc(user)}/wants/$id") } catch (e: ProviderException) {
+                val slow = e.cause as? Records.SlowDown
+                if (slow != null) {
+                    savePending(env, pending(env).mapValues { (k, at) -> if (k.toLongOrNull() in due) now() + (slow.retryAfterSec ?: SLOW_DOWN_SEC) * 1000L else at })
+                    return done
+                }
+                if (e.code == 401) throw e
+                return done // Discogs did not answer: the next open tries again.
+            }
+            dropPending(env, setOf(id))
+            if (r.code == 204 || r.code == 404) {
+                done++
+                keepWants(env, gone = setOf(id))
+            } else env.log("discogs", "wantlist: a record bought was not taken off (HTTP ${r.code}): it shows as wanted again")
+        }
+        if (done > 0) env.log("discogs", "wantlist: $done record(s) bought taken off, as Discogs allowed")
+        return done
+    }
 
     // ---------------------------------------------------------------- as a playlist
 
@@ -409,7 +501,9 @@ object Discogs {
      * did not answer for is looked at again tomorrow. Without a token nothing is asked.
      */
     suspend fun checkWants(env: Env, alerts: Map<String, WantAlert>, currency: String): List<Hit> {
-        val wanted = alerts.filterValues { it.any }
+        // A record bought, waiting to come off the wantlist, is no longer looked for.
+        val bought = pendingRemovals(env).map { it.toString() }.toSet()
+        val wanted = alerts.filterValues { it.any }.filterKeys { it !in bought }
         val kv = env.keyValues(KV)
         if (wanted.isEmpty() || Records.token(env) == null) return emptyList()
         if (now() - (kv["checked"]?.toLongOrNull() ?: 0) < CHECK_EVERY_MS) return emptyList()

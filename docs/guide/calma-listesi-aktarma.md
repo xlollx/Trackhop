@@ -3,6 +3,7 @@ title: Spotify, YouTube Music, Apple Music ve Deezer arasında çalma listesi ak
 description: Çalma listelerini Spotify’dan YouTube Music, Apple Music, Amazon Music, TIDAL veya Deezer’a ücretsiz aktarın ve senkronize tutun. Açık kaynak uygulama, hesap ve sınır yok.
 lang: tr
 i18n: transfer
+faq: transfer
 ---
 
 # Çalma listelerini bir servisten diğerine aktarın, ücretsiz

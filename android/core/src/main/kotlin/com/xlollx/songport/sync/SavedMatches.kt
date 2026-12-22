@@ -76,7 +76,7 @@ object SavedMatches {
     /** Forget it: the next sync that meets the song searches it again. */
     fun forget(store: FileStore, e: Entry) = store.update { d ->
         d.copy(
-            matchCache = d.matchCache - e.keys, missCache = d.missCache - e.keys, ignoredTracks = d.ignoredTracks - e.keys,
+            matchCache = d.matchCache - e.keys, matchUsed = d.matchUsed - e.keys, missCache = d.missCache - e.keys, ignoredTracks = d.ignoredTracks - e.keys,
             reviewDecisions = d.reviewDecisions - e.keys, jobs = unignored(d, e),
         )
     }
@@ -88,7 +88,7 @@ object SavedMatches {
         store.update { d ->
             val between = entries.flatMapTo(HashSet()) { e -> syncsBetween(d, e).map { it.id to e.sourceId } }
             d.copy(
-                matchCache = d.matchCache - keys, missCache = d.missCache - keys, ignoredTracks = d.ignoredTracks - keys,
+                matchCache = d.matchCache - keys, matchUsed = d.matchUsed - keys, missCache = d.missCache - keys, ignoredTracks = d.ignoredTracks - keys,
                 reviewDecisions = d.reviewDecisions - keys,
                 jobs = d.jobs.map { j ->
                     val back = j.ignoredSourceIds.filterTo(HashSet()) { (j.id to it) in between }
@@ -113,7 +113,7 @@ object SavedMatches {
     fun notThere(store: FileStore, e: Entry, now: Long = System.currentTimeMillis()) = store.update { d ->
         val key = FileStore.cacheKey(e.source, e.sourceId, e.target)
         d.copy(
-            matchCache = d.matchCache - e.keys, missCache = d.missCache - e.keys, ignoredTracks = d.ignoredTracks - e.keys + key,
+            matchCache = d.matchCache - e.keys, matchUsed = d.matchUsed - e.keys, missCache = d.missCache - e.keys, ignoredTracks = d.ignoredTracks - e.keys + key,
             reviewDecisions = ReviewDecisions.bounded(d.reviewDecisions - e.keys + (key to ReviewDecision(DecisionKind.IGNORE, null, now))),
         )
     }
@@ -121,8 +121,10 @@ object SavedMatches {
     /** [trackId] of the target is the song: every sync between the two services uses it from now on. */
     fun choose(store: FileStore, e: Entry, trackId: String, now: Long = System.currentTimeMillis(), chosen: Track? = null, source: Track? = null) = store.update { d ->
         val key = FileStore.cacheKey(e.source, e.sourceId, e.target)
+        // Marked as used today: a choice just made is never the first saved match to go past the bound.
+        val (cache, used) = FileStore.leastUsedOut(d.matchCache - e.keys + (key to trackId), FileStore.markedUsed(d.matchUsed - e.keys, listOf(key), FileStore.day(now)))
         d.copy(
-            matchCache = d.matchCache - e.keys + (key to trackId), missCache = d.missCache - e.keys, ignoredTracks = d.ignoredTracks - e.keys,
+            matchCache = cache, matchUsed = used, missCache = d.missCache - e.keys, ignoredTracks = d.ignoredTracks - e.keys,
             reviewDecisions = ReviewDecisions.bounded(d.reviewDecisions - e.keys + (key to ReviewDecision(DecisionKind.MATCH, trackId, now, Named.of(source), Named.of(chosen)))),
             jobs = unignored(d, e),
         )

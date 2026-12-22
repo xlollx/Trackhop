@@ -54,7 +54,11 @@ internal fun Web.aiTool(r: Web.Req) {
                         append("""<div class="card ok"><b>${h(made.playlist.name)}</b> on ${h(target.label(env))}: ${made.added} tracks.</div>""")
                         if (made.failed.isNotEmpty()) append("""<div class="card err">Not added: ${h(made.failed.take(20).joinToString(", "))}</div>""")
                         append("<div class=\"card\"><ol>")
-                        tracks.take(200).forEach { append("<li>${h(it.artistLine)} — ${h(it.title)}</li>") }
+                        tracks.take(200).forEach { t ->
+                append("<li>${h(t.artistLine)} — ${h(t.title)}")
+                com.xlollx.songport.ai.Diversity.likedArtist(t.reason)?.let { append("""<br><small class="muted">${h(env.text("suggest_reason_like", it))}</small>""") }
+                append("</li>")
+            }
                         append("</ol></div>")
                         if (target is LocalFilesProvider) append("""<p><a href="/connectors/csv">Download it, or sync it to a service</a></p>""")
                     }

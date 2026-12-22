@@ -3,6 +3,7 @@ title: YouTube-Music-Playlists zu Spotify übertragen
 description: Übertrage YouTube-Music-Playlists und Lieblingssongs kostenlos zu Spotify und halte sie synchron. Open Source, auf Android, Windows, macOS, Linux und Docker, ganz ohne Konto.
 lang: de
 i18n: ytm-spotify
+faq: transfer
 ---
 
 # YouTube-Music-Playlists zu Spotify übertragen

@@ -107,6 +107,8 @@ export function progress(box) {
       return controller.signal;
     },
     update(done, total) { show(total > 0 ? Math.min(100, Math.floor(done * 100 / total)) : 0); },
+    /** A line of its own in place of "Reading {name}… {pct}%" (the bar keeps its place). */
+    note(line) { text.textContent = line; },
     stop() { box.hidden = true; controller = null; },
   };
 }

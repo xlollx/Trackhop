@@ -69,7 +69,10 @@ class PartialAddRetryTest {
         assertEquals(44, r.added)
         // The block, then only the 16 it did not take, one by one.
         assertEquals(1 + 16, dst.addCalls)
-        assertTrue(r.unmatched.toString(), r.unmatched.any { it.contains("Song 30") })
+        // Refused one by one: rejected with the service's answer, by its source track, not "not found" (#95).
+        assertEquals(setOf("s30"), r.rejected.keys)
+        assertTrue(r.unmatched.toString(), r.unmatched.none { it.contains("Song 30") })
+        assertTrue(r.unmatchedTracks.any { it.id == "s30" })
     }
 
     @Test fun aTimeoutAfterTheWholeBlockWentInAddsNothingTwice() = runBlocking {

@@ -2,9 +2,11 @@ package com.xlollx.songport.sync
 
 import com.xlollx.songport.ai.AiMatch
 import com.xlollx.songport.contract.ContractEnv
+import com.xlollx.songport.model.FilterMode
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.data.Settings
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.Providers
 import kotlinx.coroutines.runBlocking
@@ -119,8 +121,9 @@ class BlocklistTest {
 
     private fun block(vararg lines: String) = env.store.updateSettings { it.copy(blocklist = lines.map { l -> e(l) }) }
 
-    private fun job(mirror: Boolean = false, target: String? = "t") =
-        SyncJob(id = "j", name = "J", source = PlaylistRef("msrc", "p", "p"), target = PlaylistRef("mdst", target, "t"), mirrorRemovals = mirror)
+    private fun job(mirror: Boolean = false, target: String? = "t", blocklistMode: FilterMode = FilterMode.FOLLOW, aiFilterMode: FilterMode = FilterMode.FOLLOW) =
+        SyncJob(id = "j", name = "J", source = PlaylistRef("msrc", "p", "p"), target = PlaylistRef("mdst", target, "t"), mirrorRemovals = mirror,
+            blocklistMode = blocklistMode, aiFilterMode = aiFilterMode)
             .also { env.store.upsertJob(it) }
 
     private val a = Track("a", "Song A", listOf("Allowed"))
@@ -205,6 +208,84 @@ class BlocklistTest {
         assertTrue(engine.runKey(job()) != key)
         block()
         assertEquals(key, engine.runKey(job()))
+    }
+
+    // ------------------------------------------------------------------ per sync
+
+    private val bad = Track("x", "Song", listOf("Blocked Band"))
+    private fun bare() = SyncJob(id = "k", name = "K", source = PlaylistRef("msrc", "p", "p"), target = PlaylistRef("mdst", "t", "t"))
+    private fun aiTrack() = AiArtists.current.artists.first { it.spotify != null }.let { Track("ai", "Song", listOf(it.name), artistIds = listOf(it.spotify!!)) }
+
+    @Test fun anOldJobWithoutTheFieldsFollowsSettings() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val j = json.decodeFromString<SyncJob>("""{"id":"j","name":"J","source":{"provider":"a"},"target":{"provider":"b"}}""")
+        assertEquals(FilterMode.FOLLOW, j.blocklistMode)
+        assertEquals(FilterMode.FOLLOW, j.aiFilterMode)
+        // Written and read back, a choice stays.
+        val back = json.decodeFromString<SyncJob>(json.encodeToString(SyncJob.serializer(), j.copy(blocklistMode = FilterMode.OFF, aiFilterMode = FilterMode.ON)))
+        assertEquals(FilterMode.OFF, back.blocklistMode)
+        assertEquals(FilterMode.ON, back.aiFilterMode)
+    }
+
+    @Test fun theEffectiveCheckerForEveryCombination() {
+        val ai = aiTrack()
+        for (listOn in listOf(false, true)) for (aiOn in listOf(false, true)) {
+            val settings = Settings(blocklist = if (listOn) listOf(e("Blocked Band")) else emptyList(), skipAiArtists = aiOn)
+            for (bm in FilterMode.values()) for (am in FilterMode.values()) {
+                val c = Blocklist.checker(settings, bare().copy(blocklistMode = bm, aiFilterMode = am))
+                val listApplies = listOn && bm != FilterMode.OFF
+                val aiApplies = am == FilterMode.ON || (am == FilterMode.FOLLOW && aiOn)
+                assertEquals("list $listOn/$bm", listApplies, c.blocks(bad))
+                assertEquals("ai $aiOn/$am", aiApplies, c.blocks(ai))
+            }
+            // Followed, it is the one-argument checker.
+            val same = Blocklist.checker(settings, bare())
+            assertEquals(Blocklist.checker(settings).blocks(bad), same.blocks(bad))
+            assertEquals(Blocklist.checker(settings).blocks(ai), same.blocks(ai))
+        }
+    }
+
+    @Test fun aSyncThatNeverBlocksAddsWhatTheGlobalListBlocks() = runBlocking {
+        catalogue()
+        src.lists["p"] = mutableListOf(a, b1)
+        dst.lists["t"] = mutableListOf()
+        block("Blocked Band")
+        val r = SyncEngine(env).run(job(blocklistMode = FilterMode.OFF))
+        assertEquals(listOf("xa", "xb1"), dst.lists["t"]!!.map { it.id })
+        assertEquals(0, r.blocked)
+    }
+
+    @Test fun aSyncThatAlwaysBlocksKeepsItOutEvenWithNothingInTheSettings() = runBlocking {
+        // The list is Settings' own; "Always" with an empty one blocks nothing, and with entries blocks them (no global switch exists).
+        catalogue()
+        src.lists["p"] = mutableListOf(a, b1)
+        dst.lists["t"] = mutableListOf()
+        block("Blocked Band")
+        val r = SyncEngine(env).run(job(blocklistMode = FilterMode.ON))
+        assertEquals(listOf("xa"), dst.lists["t"]!!.map { it.id })
+        assertEquals(1, r.blocked)
+    }
+
+    @Test fun aSyncThatAlwaysSkipsAiBlocksThemWithTheGlobalSwitchOff() = runBlocking {
+        val ai = aiTrack()
+        dst.catalogue += listOf(Track("xai", "Song", ai.artists), Track("xa", "Song A", listOf("Allowed")))
+        src.lists["p"] = mutableListOf(ai, a)
+        dst.lists["t"] = mutableListOf()
+        assertFalse(env.store.data.settings.skipAiArtists)
+        val r = SyncEngine(env).run(job(aiFilterMode = FilterMode.ON))
+        assertEquals(listOf("xa"), dst.lists["t"]!!.map { it.id })
+        assertEquals(1, r.blocked)
+    }
+
+    @Test fun theRunKeyFollowsTheSyncsOwnChoice() {
+        block("Blocked Band")
+        val engine = SyncEngine(env)
+        val followed = engine.runKey(bare())
+        val never = engine.runKey(bare().copy(blocklistMode = FilterMode.OFF))
+        assertTrue(followed != never)
+        // Never, with a list or without, is the same key an empty list gives.
+        block()
+        assertEquals(never, engine.runKey(bare()))
     }
 
     @Test fun generatedPlaylistsLeaveThemOut() = runBlocking {

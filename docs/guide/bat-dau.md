@@ -99,7 +99,7 @@ thông báo sau lần đăng nhập đầu tiên) sẽ đưa ra những ý tư�
 - **Liked songs as a playlist you can share**, trên cùng dịch vụ và luôn được cập nhật.
 - **Your country's chart in your library**: Top 100 của Apple Music tại quốc gia bạn (hoặc bảng xếp hạng
   toàn cầu của Deezer) dưới dạng danh sách phát trên dịch vụ của bạn, với phiên bản mới nhất mỗi ngày.
-- **Clean up duplicates** (Tools) và **your Wrapped** (Discover).
+- **Clean up duplicates** (Tools) và **Hopback** (Discover).
 
 Đồng bộ giữa hai danh sách phát trên cùng tài khoản sẽ thêm chính các bài từ nguồn, không cần tìm kiếm. Một thẻ
 *Ideas* nhỏ vẫn nằm trên tab Syncs khi bạn chỉ có một dịch vụ và ít lần đồng bộ; đóng thẻ bằng ×.
@@ -112,9 +112,9 @@ Spotify, không phải lỗi; kết nối nhanh đọc được chúng. Xem [Kh�
 
 ## Giao diện
 
-Settings › Appearance có phần giao diện (theo hệ thống, sáng hoặc tối) và **Dynamic colours**: trên Android 12
-trở lên, ứng dụng có thể lấy màu từ hình nền (Material You) thay vì màu chàm và đỏ tía riêng. Tính năng này tắt
-theo mặc định; dải tiêu đề vẫn giữ màu thương hiệu trong cả hai trường hợp. Ứng dụng dùng cỡ chữ của hệ thống, và khi cỡ chữ trên
+Settings › Appearance có phần giao diện (theo hệ thống, sáng hoặc tối) và **Style**: mặc định là Vinyl, hoặc Classic,
+Satin aluminium và Walnut. **Accents from your wallpaper** (Android 12 trở lên, tắt theo mặc định) cho nút, lựa chọn và liên kết
+lấy màu từ hình nền (Material You); phần còn lại vẫn theo phong cách. Ứng dụng dùng cỡ chữ của hệ thống, và khi cỡ chữ trên
 130%, thanh dưới chỉ hiển thị tên tab đang chọn. **Card style** gom các tùy chọn về giao diện thẻ đồng bộ:
 màu sắc, trạng thái, các lần chạy trước, **Card size** (Large, Medium, Small) và **Minimal view** (các ô nhỏ
 xếp dạng lưới), giúp hiển thị nhiều lần đồng bộ hơn trên màn hình. Trên máy tính bảng hoặc điện thoại xoay ngang,

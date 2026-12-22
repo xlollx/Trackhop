@@ -113,13 +113,14 @@ class RunMarks(private val kv: KeyValues) {
                 val job = env.store.job(m.id)
                 // A sync deleted meanwhile has nothing to retry.
                 if (job == null) { env.marks.end(SYNC, m.id); continue }
-                env.store.addReport(
-                    SyncReport(
-                        id = UUID.randomUUID().toString(), jobId = job.id, jobName = job.name,
-                        startedEpoch = m.at.takeIf { it > 0 } ?: now, durationMs = (now - m.at).coerceAtLeast(0).takeIf { m.at > 0 } ?: 0,
-                        error = "$TEXT of Trackhop: this run did not finish. What it had already added stays; nothing was removed by the stop. Run it again when you want.",
-                    ),
+                val report = SyncReport(
+                    id = UUID.randomUUID().toString(), jobId = job.id, jobName = job.name,
+                    startedEpoch = m.at.takeIf { it > 0 } ?: now, durationMs = (now - m.at).coerceAtLeast(0).takeIf { m.at > 0 } ?: 0,
+                    error = "$TEXT of Trackhop: this run did not finish. What it had already added stays; nothing was removed by the stop. Run it again when you want.",
                 )
+                env.store.addReport(report)
+                // A failed run in the statistics too (RunHistory), as on its card.
+                runCatching { RunHistory.of(env).record(report, now) }
             }
             if (found.isNotEmpty()) env.store.flush()
             return found

@@ -3,6 +3,7 @@ title: Chuyển danh sách phát Spotify sang Apple Music
 description: Chuyển miễn phí danh sách phát và bài hát đã thích trên Spotify sang Apple Music, đồng thời giữ cho chúng luôn đồng bộ, bằng một ứng dụng Android mã nguồn mở. Không cần tài khoản, không giới hạn, không cần máy Mac.
 lang: vi
 i18n: spotify-apple
+faq: transfer
 ---
 
 # Chuyển danh sách phát Spotify sang Apple Music

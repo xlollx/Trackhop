@@ -6,6 +6,8 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -311,18 +313,16 @@ class CardsFlowTest : FlowTest() {
     @Test
     fun wrappedIsKeptWithTheServicesChosenAndCanBeDeleted() {
         openTool(R.string.discover_wrapped_title)
-        waitText(s(R.string.discover_wrapped_pick))
-        // Both connected services start ticked; Deezer is left out this time.
-        val deezer = { compose.onAllNodes(hasClickAction() and hasText("Deezer")).onFirst() }
-        scrollTo(deezer()).assertIsSelected()
-        tap(deezer(), "Deezer chip")
-        waitFor("Deezer left out") { "deezer" in store.data.settings.wrappedSkipped }
-        // Spotify, now the only one ticked, cannot be left out too.
-        tap(compose.onAllNodes(hasClickAction() and hasText("Spotify")).onFirst(), "Spotify chip")
-        waitText(s(R.string.discover_wrapped_keep_one))
-        assertTrue(store.data.settings.wrappedSkipped.none { it == "spotify" })
+        waitText(s(R.string.hopback_page_made_from))
+        // The sheet "Make a new Hopback from": Spotify's library ticked (any listening source cleared), Deezer's not.
+        click(s(R.string.hopback_page_change))
+        waitText(s(R.string.hopback_new_sheet_title))
+        val library = { name: String -> compose.onAllNodes(hasClickAction() and hasText(name) and hasText(s(R.string.hopback_new_from_library))).onFirst() }
+        if (runCatching { scrollTo(library("Spotify")).assertIsOff() }.isSuccess) tap(library("Spotify"), "Spotify's library")
+        if (runCatching { scrollTo(library("Deezer")).assertIsOn() }.isSuccess) tap(library("Deezer"), "Deezer's library")
+        click(s(R.string.hopback_src_make))
+        waitFor("Spotify's library kept") { store.data.settings.hopbackLibraries.map { it.connector } == listOf("spotify") }
 
-        click(s(R.string.discover_wrapped_button))
         waitFor("a Wrapped kept", 30_000) { store.data.wrapped.size == 1 }
         val w = store.data.wrapped.single()
         assertEquals(listOf("Spotify"), w.services.map { it.name })
@@ -336,13 +336,13 @@ class CardsFlowTest : FlowTest() {
         waitText(madeOn, substring = true)
         waitText(s(R.string.card_share), ms = 30_000)
 
-        // Back on the page later: the last one is there at once, the chips still there with the last choice.
+        // Back on the page later: the last one is there at once, the last choice still said.
         launch(tabIntent(MainActivity.TAB_DISCOVER))
         waitText(s(R.string.discover_wrapped_title))
         click(s(R.string.discover_wrapped_title))
         waitText(madeOn, substring = true, ms = 5_000)
         waitText(s(R.string.discover_wrapped_history))
-        scrollTo(deezer()).assertIsNotSelected()
+        assertEquals(listOf("spotify"), store.data.settings.hopbackLibraries.map { it.connector })
         assertTrue(exists(s(R.string.discover_wrapped_new)))
 
         // Deleted from the history, then put back.

@@ -87,10 +87,12 @@ fun ImeBackHandler() {
 /**
  * The frame the overlay screens are drawn in: a soft enter (fade and a slight zoom), and the
  * predictive-back preview driven by [BackProgress]. [key] names the screen, so a change of
- * screen animates and a recomposition of the same screen does not.
+ * screen animates and a recomposition of the same screen does not. [content] is told which key it
+ * is drawn for: while one screen fades out and the next fades in, it is composed twice (once for
+ * each key), and only the one whose key is the current [key] is the screen that stays.
  */
 @Composable
-fun BackAwareScreen(key: Any?, content: @Composable () -> Unit) {
+fun BackAwareScreen(key: Any?, content: @Composable (shown: Any?) -> Unit) {
     val progress = remember { BackProgress() }
     AnimatedContent(
         targetState = key,
@@ -99,7 +101,7 @@ fun BackAwareScreen(key: Any?, content: @Composable () -> Unit) {
                 .togetherWith(fadeOut(tween(120)))
         },
         label = "screen",
-    ) { _ ->
+    ) { shown ->
         val p = progress.value
         Box(
             Modifier.fillMaxSize().graphicsLayer {
@@ -109,9 +111,23 @@ fun BackAwareScreen(key: Any?, content: @Composable () -> Unit) {
                 translationX = (if (progress.edge == 0) 1f else -1f) * p * size.width * 0.08f
             },
         ) {
-            CompositionLocalProvider(LocalBackProgress provides progress) { content() }
+            CompositionLocalProvider(LocalBackProgress provides progress) { content(shown) }
         }
     }
+}
+
+/**
+ * What [content] has in its saved state (every rememberSaveable in it), kept in [holder] under [key]
+ * while it is not on screen: for a trip away from it that ends back here (the sync editor, sent to
+ * Accounts to connect a service). Only a trip keeps it. When [onTrip] says no as [content] goes (the
+ * screen was saved, cancelled or closed some other way), what it held is let go, so the next one
+ * never opens on it.
+ */
+@Composable
+fun KeptForTrip(holder: androidx.compose.runtime.saveable.SaveableStateHolder, key: Any, onTrip: () -> Boolean, content: @Composable () -> Unit) {
+    holder.SaveableStateProvider(key, content)
+    val tripNow by rememberUpdatedState(onTrip)
+    androidx.compose.runtime.DisposableEffect(holder, key) { onDispose { if (!tripNow()) holder.removeState(key) } }
 }
 
 /** The main tabs cross-fade: no slide, the glass bar stays where it is. */

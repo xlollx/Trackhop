@@ -418,12 +418,12 @@ fun NwayCreateScreen(onClose: () -> Unit, onDone: () -> Unit) {
     if (pickSchedule) SchedulePicker(schedule, { pickSchedule = false }) { schedule = it; pickSchedule = false }
     val env = ctx.env
     if (firstRun) NwayFirstRunSheet(name.trim(), members, onDismiss = { firstRun = false }, onDone = { firstRun = false; onDone() }) {
-        val description = MusicProvider.description(ctx.getString(R.string.app_name))
+        val description = com.xlollx.songport.sync.Signature.forNew(env)
         val g = withContext(Dispatchers.IO) {
             val refs = members.map { m ->
                 val p = Providers.byId(m.provider) ?: throw IllegalStateException(m.provider)
                 if (m.playlistId != null) PlaylistRef(p.id, m.playlistId, m.name)
-                else p.createPlaylist(env, name.trim(), description).let { PlaylistRef(p.id, it.id, it.name) }
+                else p.createPlaylist(env, name.trim(), description).also { com.xlollx.songport.sync.Signature.noteCreated(env, p, it.id, description) }.let { PlaylistRef(p.id, it.id, it.name) }
             }
             val group = Nway.create(env, name.trim(), refs.zip(members.map { it.main }), schedule)
             // An exact copy is a follower's other mode: the group makes followers that keep their additions.
@@ -660,13 +660,22 @@ internal fun groupStatusText(g: NwayStatus.Group): String {
         CardStatus.HELD_BACK -> stringResource(R.string.pill_held_back)
         CardStatus.INCOMPLETE -> stringResource(R.string.pill_incomplete)
         CardStatus.NOT_ADDED -> stringResource(R.string.pill_not_added, g.count)
-        CardStatus.NOT_FOUND -> stringResource(R.string.pill_not_found, g.count)
+        // The services are named after it (one) or on the group's page (several): the refused said without them.
+        CardStatus.NOT_FOUND -> toFixText(g.count, g.refused, null)
         CardStatus.TO_CHECK -> toCheckText(g.count)
         else -> stringResource(R.string.pill_ok)
     }
-    // Up to date but for a target's songs not found: "Updated · 1 not found (Amazon Music)", the targets named.
-    if (g.updatedButNotFound) return stringResource(R.string.pill_ok) + " · " + androidx.compose.ui.res.pluralStringResource(R.plurals.group_not_found_count, g.count, g.count) +
-        " (" + g.about.map { it.provider }.distinct().map { nwayService(it) }.joinToString(", ") + ")"
+    // Up to date but for a target's songs not found: "Updated · 1 not found (Amazon Music)", the targets named;
+    // the songs a target refused when added apart from them.
+    if (g.updatedButNotFound) {
+        val notFound = g.count - g.refused.coerceIn(0, g.count)
+        val parts = listOfNotNull(
+            if (notFound > 0 || g.refused <= 0) androidx.compose.ui.res.pluralStringResource(R.plurals.group_not_found_count, notFound, notFound) else null,
+            if (g.refused > 0) stringResource(R.string.pill_refused_count, g.refused) else null,
+        )
+        return stringResource(R.string.pill_ok) + " · " + parts.joinToString(" · ") +
+            " (" + g.about.map { it.provider }.distinct().map { nwayService(it) }.joinToString(", ") + ")"
+    }
     // The one service the state is about is named ("2 not found · Amazon"); several are not.
     val named = g.provider
     return if (named != null) text + " · " + nwayService(named) else text
@@ -798,11 +807,12 @@ fun NwayGroupScreen(
                     CardStatus.HELD_BACK -> stringResource(R.string.nway_held, st.count)
                     CardStatus.INCOMPLETE -> stringResource(R.string.pill_incomplete)
                     CardStatus.NOT_ADDED -> stringResource(R.string.pill_not_added, st.count)
-                    CardStatus.NOT_FOUND -> stringResource(R.string.nway_not_found_review, st.count)
+                    CardStatus.NOT_FOUND -> if (st.refusedCount > 0) toFixText(st.count, st.refusedCount, nwayService(m.playlist.provider))
+                        else stringResource(R.string.nway_not_found_review, st.count)
                     CardStatus.TO_CHECK -> toCheckText(st.count)
                     CardStatus.NEVER -> stringResource(R.string.last_run_never)
                     else -> stringResource(R.string.pill_ok)
-                } + (if (st.notFound > 0 && st.status in setOf(CardStatus.OK, CardStatus.TO_CHECK, CardStatus.EMPTY_SOURCE)) " · " + stringResource(R.string.pill_not_found, st.notFound) else "")
+                } + (if (st.notFound > 0 && st.status in setOf(CardStatus.OK, CardStatus.TO_CHECK, CardStatus.EMPTY_SOURCE)) " · " + toFixText(st.notFound, st.refused, nwayService(m.playlist.provider)) else "")
                 // As the editor says it: the source is the source; a target is an exact copy, keeps its additions, or is two-way.
                 val role = if (m.down.id == source?.down?.id) null else modeLabel(com.xlollx.songport.shared.NwayEdit.modeOf(m))
                 val lastMain = m.main && members.count { it.main } == 1

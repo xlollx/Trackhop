@@ -32,6 +32,12 @@ object AppUpdates {
     fun handledElsewhere(ctx: Context): Boolean = true
     fun updatedBy(ctx: Context): String? = "AppGallery"
 
+    /** No "Check now" here (not [configurable]): the store tells about updates. */
+    @Suppress("UNUSED_PARAMETER")
+    suspend fun checkNow(ctx: Context): UpdateState.CheckResult = UpdateState.CheckResult.FAILED
+    fun updateElsewhere(ctx: Context): String? = updatedBy(ctx)
+    fun openUpdater(ctx: Context): Boolean { open(ctx); return true }
+
     @Suppress("UNUSED_PARAMETER")
     suspend fun check(ctx: Context, force: Boolean = false) = UpdateState.set(null)
 

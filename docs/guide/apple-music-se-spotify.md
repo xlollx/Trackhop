@@ -3,6 +3,7 @@ title: Apple Music प्लेलिस्ट को Spotify में ट्�
 description: एक मुफ़्त ओपन-सोर्स Android ऐप से अपनी Apple Music प्लेलिस्ट और लाइब्रेरी Spotify में ले जाएँ या उन्हें सिंक रखें। Mac या iPhone की ज़रूरत नहीं।
 lang: hi
 i18n: apple-spotify
+faq: transfer
 ---
 
 # Apple Music प्लेलिस्ट को Spotify में ट्रांसफ़र करें

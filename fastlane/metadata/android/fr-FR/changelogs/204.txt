@@ -1,0 +1,1 @@
+Trackhop 2.4.2. Corrections. Qobuz : les titres d'un album republié sous de nouveaux identifiants sont recherchés à nouveau et ajoutés, au lieu d'arrêter la synchro avec une erreur. Ouvrir dans Qobuz fonctionne désormais sur téléphone (recherche de la boutique Qobuz), et le lien d'un titre Qobuz peut être collé quand tu associes un titre à la main. Aussi dans Desktop et Docker.

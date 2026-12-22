@@ -2,6 +2,7 @@ package com.xlollx.songport.ui
 
 import android.content.Context
 import android.graphics.Bitmap
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -66,35 +67,77 @@ import kotlinx.coroutines.CancellationException
  * playlists), the period, and the top songs on the page. The reading is [WrappedRun.startListening].
  */
 
-/** The value of [com.xlollx.songport.data.Settings.wrappedSource] that asks for the playlists. */
+/** The value of [com.xlollx.songport.data.Settings.wrappedSource] that asked for the playlists (before several libraries could be picked: read as those). */
 internal const val WRAPPED_FROM_PLAYLISTS = "playlists"
+
+/**
+ * The start of [com.xlollx.songport.data.Settings.wrappedSource] that asked for one service's own library
+ * (before several could be picked: read as that one, [WRAPPED_FROM_LIBRARIES] now), the connector's id after it.
+ */
+internal const val WRAPPED_FROM_LIBRARY = "library:"
 
 /** The listening services connected, the best first, each with the connector that reads it (the first connected one). */
 internal fun listeningSources(ctx: Context): List<Pair<Listening.Source, MusicProvider>> {
     // The Wrapped and the poster from real listening are 1.18's (Features): before it, both read the playlists, as in 1.16.
     if (!com.xlollx.songport.Features.v2) return emptyList()
-    val connected = Connections.connected(ctx.env, Providers.connectors().filter { it.requiresAuth })
-    return Listening.Source.entries.mapNotNull { s ->
-        connected.firstOrNull { p ->
-            p.serviceId == s.serviceId && when (s) {
-                Listening.Source.LASTFM -> p is LastFmProvider
-                Listening.Source.LISTENBRAINZ -> p is ListenBrainzProvider
-                Listening.Source.SPOTIFY -> p is SpotifyProvider
-                // The web player's top songs: only where the connectors are the full ones (GitHub, F-Droid).
-                Listening.Source.SPOTIFY_WEB -> p is SpotifyBridgeProvider && BridgePlugin.full
-                Listening.Source.DEEZER -> p is DeezerProvider
-                // The top artists of TIDAL's "My activity", asked with the Open API sign-in's token.
-                Listening.Source.TIDAL -> p is TidalProvider
-                // A personal server's own play counts.
-                Listening.Source.SUBSONIC, Listening.Source.JELLYFIN, Listening.Source.EMBY,
-                Listening.Source.PLEX, Listening.Source.LYRION -> p is PlayCounts
-                // The recent plays: only where the connector reads them (the full build's).
-                Listening.Source.YTM -> p.supportsRecent
-                // The official Apple Music sign-in: its recent plays and Replay.
-                Listening.Source.APPLE -> p is AppleMusicProvider && p.supportsRecent
-            }
-        }?.let { s to it }
-    }
+    return listeningOf(Connections.connected(ctx.env, Providers.connectors().filter { it.requiresAuth }))
+}
+
+/** The listening sources among the [connected] connectors, the best first, each with the first connector that reads it in this build. */
+internal fun listeningOf(
+    connected: List<MusicProvider>, builtIn: Boolean = BridgePlugin.builtIn, full: Boolean = BridgePlugin.full,
+): List<Pair<Listening.Source, MusicProvider>> = Listening.Source.entries.mapNotNull { s ->
+    connected.firstOrNull { p -> p.serviceId == s.serviceId && listeningOffered(s, p, builtIn, full) }?.let { s to it }
+}
+
+/** This device's [hopbackChoices]: before 1.18 (Features) no listening, the libraries only. */
+internal fun hopbackChoices(ctx: Context, services: List<MusicProvider>): HopbackChoices =
+    if (!com.xlollx.songport.Features.v2) HopbackChoices(emptyList(), Listening.libraryServices(services))
+    else hopbackChoices(Connections.connected(ctx.env, Providers.connectors().filter { it.requiresAuth }), services)
+
+/** What Hopback offers: the listening sources (one Spotify), one at a time, then the libraries, several together. */
+internal class HopbackChoices(val listening: List<Pair<Listening.Source, MusicProvider>>, val libraries: List<MusicProvider>)
+
+/**
+ * What a Hopback can be made from, among the [connected] connectors and the music services connected
+ * ([services], those whose playlists are read): the listening sources offered in this build ([listeningOffered]:
+ * TIDAL's only where the connectors are built in), and the library (playlists and liked songs) of every music
+ * service ([Listening.libraryServices]), Spotify's and TIDAL's too, next to their plays.
+ */
+internal fun hopbackChoices(
+    connected: List<MusicProvider>, services: List<MusicProvider>,
+    builtIn: Boolean = BridgePlugin.builtIn, full: Boolean = BridgePlugin.full,
+): HopbackChoices = HopbackChoices(wrappedChoices(listeningOf(connected, builtIn, full)), Listening.libraryServices(services))
+
+/**
+ * Whether [p] reads [s] in this build. [builtIn]: the connectors are inside the app (the GitHub and
+ * F-Droid build); [full]: they are, or an installed Bridge plugin has all of them. The store builds
+ * (Google Play, AppGallery) use official APIs only: a source read through an undocumented route
+ * from inside the app is the GitHub and F-Droid build's alone.
+ */
+internal fun listeningOffered(
+    s: Listening.Source, p: MusicProvider,
+    builtIn: Boolean = BridgePlugin.builtIn, full: Boolean = BridgePlugin.full,
+): Boolean = when (s) {
+    Listening.Source.LASTFM -> p is LastFmProvider
+    Listening.Source.LISTENBRAINZ -> p is ListenBrainzProvider
+    Listening.Source.SPOTIFY -> p is SpotifyProvider
+    // The web player's top songs: only where the connectors are the full ones (built in, or the Bridge
+    // plugin's, which makes the web call itself, outside this app).
+    Listening.Source.SPOTIFY_WEB -> p is SpotifyBridgeProvider && full
+    Listening.Source.DEEZER -> p is DeezerProvider
+    // The top artists of TIDAL's "My activity", asked with the Open API sign-in's token from this app,
+    // on api.tidal.com/v2/my-activity: not in TIDAL's documented API, so only where the connectors are
+    // built in (GitHub, F-Droid). Not on [full]: a store build with the Bridge plugin would still make
+    // the call itself.
+    Listening.Source.TIDAL -> p is TidalProvider && builtIn
+    // A personal server's own play counts.
+    Listening.Source.SUBSONIC, Listening.Source.JELLYFIN, Listening.Source.EMBY,
+    Listening.Source.PLEX, Listening.Source.LYRION -> p is PlayCounts
+    // The recent plays: only where the connector reads them (the full build's).
+    Listening.Source.YTM -> p.supportsRecent
+    // The official Apple Music sign-in: its recent plays and Replay.
+    Listening.Source.APPLE -> p is AppleMusicProvider && p.supportsRecent
 }
 
 /**
@@ -128,7 +171,7 @@ internal suspend fun readListening(ctx: Context, s: Listening.Source, p: MusicPr
 private fun spotifyWeb(ctx: Context): SpotifyBridgeProvider? =
     if (!BridgePlugin.full) null else Providers.connectors().firstOrNull { it is SpotifyBridgeProvider && it.isConnected(ctx) } as SpotifyBridgeProvider?
 
-/** The choices on the Wrapped page: one Spotify, the official one standing for both when both are connected. */
+/** The choices on the Hopback page: one Spotify, the official one standing for both when both are connected. */
 internal fun wrappedChoices(all: List<Pair<Listening.Source, MusicProvider>>): List<Pair<Listening.Source, MusicProvider>> =
     if (all.any { it.first == Listening.Source.SPOTIFY }) all.filterNot { it.first == Listening.Source.SPOTIFY_WEB } else all
 
@@ -150,60 +193,15 @@ internal fun wrappedEyebrow(ctx: Context, w: Wrapped.Saved): String = when (List
     null -> ctx.getString(R.string.discover_wrapped_eyebrow, w.year)
 }
 
-/** Where a Wrapped comes from, said plainly with the service's own name: "From your listening on Last.fm", "From your playlists". */
+/**
+ * Where a Wrapped comes from, said plainly with the services' own names: "From your listening on Last.fm"; one
+ * library whole, "From your playlists and liked songs on Spotify"; else each library named, with the playlists
+ * read where not all were ("Spotify · 4 playlists + YouTube Music", [HopbackWords.fromLine]).
+ */
 internal fun wrappedSourceLine(ctx: Context, w: Wrapped.Saved): String =
     w.services.firstOrNull()?.takeIf { w.listening }?.let { ctx.getString(R.string.discover_wrapped_from_listening, it.name) }
+        ?: hopbackFromLine(ctx, w)
         ?: ctx.getString(R.string.discover_wrapped_from_playlists)
-
-/**
- * What the Wrapped is made from: a chip per listening service connected and one for the
- * playlists, then the period the chosen service can tell (a month, six months, a year), or a line
- * saying that one only knows the latest plays.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun WrappedSourcePicker(
-    sources: List<Pair<Listening.Source, MusicProvider>>,
-    chosen: Listening.Source?,
-    period: Listening.Period,
-    enabled: Boolean,
-    onSource: (Listening.Source?) -> Unit,
-    onPeriod: (Listening.Period) -> Unit,
-) {
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    ToolSection(stringResource(R.string.discover_wrapped_source), hint = stringResource(R.string.discover_wrapped_source_hint)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            sources.forEach { (s, p) ->
-                val on = s == chosen
-                FilterChip(
-                    selected = on, enabled = enabled, onClick = { onSource(s) },
-                    label = { Text(p.brand) },
-                    leadingIcon = { ServiceLogo(p, size = 20.dp) },
-                    trailingIcon = if (on) ({ Icon(Icons.Filled.CheckCircle, null, Modifier.size(18.dp)) }) else null,
-                )
-            }
-            val on = chosen == null
-            FilterChip(
-                selected = on, enabled = enabled, onClick = { onSource(null) },
-                label = { Text(stringResource(R.string.discover_wrapped_playlists)) },
-                leadingIcon = { Icon(Icons.AutoMirrored.Filled.QueueMusic, null, Modifier.size(20.dp)) },
-                trailingIcon = if (on) ({ Icon(Icons.Filled.CheckCircle, null, Modifier.size(18.dp)) }) else null,
-            )
-        }
-        if (chosen != null && chosen.periods.size > 1) {
-            ToolSegmented(chosen.periods.map { periodLabel(ctx, it) }, chosen.periods.indexOf(period).coerceAtLeast(0), Modifier.fillMaxWidth(), enabled = enabled) { onPeriod(chosen.periods[it]) }
-        } else if (chosen != null) {
-            val name = sources.firstOrNull { it.first == chosen }?.second?.brand.orEmpty()
-            // A single span: the latest plays, every play a server counted, or a ranking with no span said.
-            val hint = when {
-                Listening.Period.RECENT in chosen.periods -> R.string.discover_wrapped_recent_hint
-                chosen.counts -> R.string.discover_wrapped_all_hint_counts
-                else -> R.string.discover_wrapped_all_hint_rank
-            }
-            Text(stringResource(hint, name), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
 
 /** The songs played most, numbered, each with its cover (loaded from the address kept with the Wrapped) and its plays. */
 @Composable

@@ -37,6 +37,13 @@ object AppUpdates {
     fun handledElsewhere(ctx: Context): Boolean = false
     fun updatedBy(ctx: Context): String? = null
 
+    /** No "Check now" here (not [configurable]): Google Play tells about updates. */
+    @Suppress("UNUSED_PARAMETER")
+    suspend fun checkNow(ctx: Context): UpdateState.CheckResult = UpdateState.CheckResult.FAILED
+    @Suppress("UNUSED_PARAMETER")
+    fun updateElsewhere(ctx: Context): String? = null
+    fun openUpdater(ctx: Context): Boolean { open(ctx); return true }
+
     suspend fun check(ctx: Context, force: Boolean = false) {
         val info: AppUpdateInfo? = runCatching {
             suspendCancellableCoroutine<AppUpdateInfo?> { cont ->

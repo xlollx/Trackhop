@@ -30,7 +30,7 @@ that only says the client is Trackhop.
 | Your **recent tracks** (the latest 200 scrobbles) as a source | Yes |
 | **Loved tracks** as a target (love and unlove, from any service's liked songs) | Yes, with the password |
 | Playlists | No: Libre.fm has none |
-| Most played tracks of a period, Wrapped | No: not served by GNU FM |
+| Most played tracks of a period, Hopback | No: not served by GNU FM |
 
 ## Good to know
 

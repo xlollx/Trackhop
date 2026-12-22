@@ -1,0 +1,70 @@
+{%- comment -%}
+  /lidarr-list: a playlist file in, Lidarr's Custom List (artists by MusicBrainz id) out (assets/tools/lidarr-ui.js).
+  The texts are in _data/tools_more/<lang>.yml, English for a language that has none.
+  The only request this page makes is to musicbrainz.org, for the artists or albums of the file, when the button is pressed.
+{%- endcomment -%}
+{%- assign lang = page.lang | default: 'en' | slice: 0, 2 -%}
+{%- assign en = site.data.tools_more.en -%}
+{%- assign s = site.data.tools_more[lang] | default: en -%}
+{%- assign d = s.lidarr -%}
+{%- unless d -%}{%- assign s = en -%}{%- assign d = en.lidarr -%}{%- endunless -%}
+<div class="tool" id="lidarr-tool">
+  <p class="tool-kicker">{{ s.kicker }}</p>
+  <h1>{{ d.h1 }}</h1>
+  <p class="tool-lead">{{ d.lead }}</p>
+  <div class="tool-drop">
+    <strong class="tool-drop-title">{{ d.drop }}</strong>
+    <label class="tool-btn ghost tool-file"><input type="file"><span>{{ s.choose }}</span></label>
+    <span class="tool-muted">{{ s.formats }}</span>
+    <span class="tool-priv"><span aria-hidden="true">●</span> {{ d.priv }}</span>
+  </div>
+  <noscript><p class="tool-error">{{ s.noscript }}</p></noscript>
+  <div class="tool-progress" hidden>
+    <div class="tool-progress-row"><span class="tool-progress-text" role="status"></span><button type="button" class="tool-btn ghost small tool-cancel">{{ s.js.cancel }}</button></div>
+    <progress max="1" value="0"></progress>
+  </div>
+  <div class="tool-errors" role="alert"></div>
+  <div class="card ld-job" hidden>
+    <p class="ro-file"><b class="ld-name"></b><span class="tool-muted ld-meta"></span></p>
+    <fieldset class="ro-orders ld-modes">
+      <legend>{{ d.mode_h }}</legend>
+      <label class="ro-order"><input type="radio" name="ld-mode" value="artists" checked><span>{{ d.mode_artists }}</span></label>
+      <label class="ro-order"><input type="radio" name="ld-mode" value="albums"><span>{{ d.mode_albums }}</span></label>
+    </fieldset>
+    <p class="ld-plan" role="status"></p>
+    <p class="tool-muted ld-sends">{{ d.sends_short }}</p>
+    <div class="tool-sel"><button type="button" class="tool-btn ld-go"></button></div>
+    <div class="tool-progress ld-progress" hidden>
+      <div class="tool-progress-row"><span class="tool-progress-text" role="status"></span><button type="button" class="tool-btn ghost small ld-cancel">{{ s.js.cancel }}</button></div>
+      <progress max="1" value="0"></progress>
+    </div>
+  </div>
+  <div class="card ld-result" hidden>
+    <p class="ld-summary" role="status"></p>
+    <ul class="ld-list"></ul>
+    <details class="ld-rest" hidden>
+      <summary></summary>
+      <ul></ul>
+    </details>
+    <div class="ld-albums" hidden>
+      <p class="tool-muted">{{ d.albums_note }}</p>
+      <button type="button" class="tool-btn ghost small ld-copy-albums">{{ d.copy_albums }}</button>
+    </div>
+    <p class="tool-muted ld-picked"></p>
+    <div class="tool-sel">
+      <button type="button" class="tool-btn ld-save">{{ d.save }}</button>
+      <button type="button" class="tool-btn ghost ld-copy">{{ d.copy }}</button>
+    </div>
+  </div>
+  <div class="tool-cta"><span>{{ d.cta }}</span><a class="tool-btn" href="{% if lang == 'en' %}/{% else %}/{{ lang }}/{% endif %}">{{ s.get }}</a></div>
+  <h2>{{ d.how_h }}</h2>
+  <ul>{% for item in d.how %}
+    <li>{{ item }}</li>{% endfor %}
+  </ul>
+  <h2>{{ d.sends_h }}</h2>
+  <p>{{ d.sends }}</p>
+  <h2>{{ d.stays_h }}</h2>
+  <p>{{ d.stays }}</p>
+</div>
+<script type="application/json" id="tool-strings">{{ s.js | jsonify }}</script>
+<script type="module" src="{{ '/assets/tools/lidarr-ui.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

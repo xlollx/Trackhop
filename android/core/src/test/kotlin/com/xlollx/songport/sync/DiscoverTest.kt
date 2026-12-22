@@ -183,6 +183,41 @@ class DiscoverTest {
         assertNull(s.newest)
     }
 
+    @Test fun wrappedOfALibraryRanksArtistsBySongs() {
+        // A service with no plays to tell (its playlists and liked songs): the artists with most songs
+        // there, each with how many, the same song in two playlists once. "Most present artists".
+        val tracks = listOf(
+            t("1", "One", "Metallica"), t("2", "Fuel", "Metallica"), t("3", "One (Remastered)", "Metallica"),
+            t("4", "Teardrop", "Massive Attack"), t("5", "Angel", "Massive Attack"),
+            t("6", "Song 2", "Blur, Massive Attack"),
+            t("7", "Untitled", "Various Artists"),
+        )
+        val svc = listOf(Wrapped.Service("kkbox", "KKBOX"))
+        val w = Wrapped.save(Wrapped.compute(tracks, 2026), svc, 2026, madeAt = 1)
+        assertEquals(listOf("Massive Attack" to 3, "Metallica" to 2, "Blur" to 1), w.topArtists.map { it.name to it.tracks })
+        assertTrue(w.topArtists.all { it.plays == 0 })
+        assertFalse(w.listening)
+        assertTrue(w.artistsBySongs)
+        // Kept and read back (the history is JSON): still by songs.
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        assertTrue(json.decodeFromString(Wrapped.Saved.serializer(), json.encodeToString(Wrapped.Saved.serializer(), w)).artistsBySongs)
+        // The playlists of several services: no plays either.
+        assertTrue(Wrapped.save(Wrapped.compute(tracks, 2026), svc + Wrapped.Service("deezer", "Deezer"), 2026, madeAt = 2).artistsBySongs)
+    }
+
+    @Test fun wrappedOfListeningOrWithPlaysIsNotBySongs() {
+        val svc = Wrapped.Service("lastfm", "Last.fm")
+        val report = Listening.Report(listOf(Listening.Play(t("1", "One", "Metallica"), 12)), listOf(Listening.ArtistPlays("Metallica", 40)))
+        assertFalse(Wrapped.fromListening(report, svc, Listening.Period.MONTH, 2026, madeAt = 1).artistsBySongs)
+        // TIDAL's artists, with their streams, put into a Hopback of its playlists: ranked by plays.
+        val library = Wrapped.save(Wrapped.compute(listOf(t("1", "One", "Metallica")), 2026), emptyList(), 2026, madeAt = 1)
+        assertTrue(library.artistsBySongs)
+        assertFalse(Wrapped.withArtists(library, listOf(Listening.ArtistPlays("Band T", 30)), Wrapped.Service("tidal", "TIDAL")).artistsBySongs)
+        // No artists, or artists without a count: nothing to rank by songs.
+        assertFalse(library.copy(topArtists = emptyList()).artistsBySongs)
+        assertFalse(library.copy(topArtists = listOf(Wrapped.Artist("X", 0))).artistsBySongs)
+    }
+
     @Test fun wrappedNewestIsTheLastAdded() {
         val tracks = listOf(
             Track(id = "1", title = "Old Love", artists = listOf("A"), addedAt = 1_000),

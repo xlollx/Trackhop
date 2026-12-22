@@ -54,7 +54,10 @@ class AddFailuresTest {
         assertEquals(1, dst.addCalls)
         assertEquals(43, dst.lists["t"]!!.size)
         assertEquals(43, dst.lists["t"]!!.map { it.id }.distinct().size)
-        assertTrue(r.unmatched.toString(), r.unmatched.any { it.contains("Song 3 (refused)") } && r.unmatched.any { it.contains("Song 40 (refused)") })
+        // Rejected with the service's answer, by source track, and said apart: never "not found" (#95).
+        assertEquals(mapOf("s3" to "refused", "s40" to "refused"), r.rejected)
+        assertEquals(emptyList<String>(), r.unmatched)
+        assertEquals(setOf("s3", "s40"), r.unmatchedTracks.map { it.id }.toSet())
         // Refused for good, not limited: nothing "to add next run" (2.1.4).
         assertEquals(emptyList<String>(), r.notAdded)
     }

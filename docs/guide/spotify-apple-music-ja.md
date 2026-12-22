@@ -3,6 +3,7 @@ title: Spotify のプレイリストを Apple Music に移す
 description: オープンソースの Android アプリで、Spotify のプレイリストとお気に入りの曲を無料で Apple Music に移し、同期を維持できます。アカウント不要、制限なし、Mac も必要ありません。
 lang: ja
 i18n: spotify-apple
+faq: transfer
 ---
 
 # Spotify のプレイリストを Apple Music に移す

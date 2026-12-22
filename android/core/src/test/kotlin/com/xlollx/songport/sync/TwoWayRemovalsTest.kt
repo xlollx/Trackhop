@@ -401,16 +401,16 @@ class TwoWayRemovalsTest {
     private val liked = MusicProvider.LIKED_ID
     private fun ty(n: String) = Track(id = "y-$n", title = title(n), artists = listOf("Band"), album = "Album", durationMs = 200_000)
 
-    /** A classic pair, playlist A ↔ Liked songs on [y], run once: both hold songs 1 to 8. */
-    private suspend fun likedPair(y: Likes) {
+    /** A classic pair, playlist A ↔ Liked songs on [y], run once: both hold songs 1 to [n]. */
+    private suspend fun likedPair(y: Likes, n: Int = 8) {
         y.catalogue += ((1..40).map { it.toString() } + listOf("x", "y", "z")).map { ty(it) }
         Providers.testDoubles = listOf(a, y)
-        a.lists["pa"] = (1..8).map { ta("$it") }.toMutableList()
-        y.lists[liked] = (1..8).map { ty("$it") }.toMutableList()
+        a.lists["pa"] = (1..n).map { ta("$it") }.toMutableList()
+        y.lists[liked] = (1..n).map { ty("$it") }.toMutableList()
         env.store.upsertJob(SyncJob(id = "ab", name = "likes", source = PlaylistRef("ma", "pa", "pa"), target = PlaylistRef(y.id, liked, "Liked songs"), linkedJobId = "ba", twoWayRemovals = true))
         env.store.upsertJob(SyncJob(id = "ba", name = "likes ↔", source = PlaylistRef(y.id, liked, "Liked songs"), target = PlaylistRef("ma", "pa", "pa"), linkedJobId = "ab", twoWayRemovals = true, twin = true))
         both()
-        assertEquals(8, state()!!.links.size)
+        assertEquals(n, state()!!.links.size)
     }
 
     @Test fun aLikeTheLikedListLeavesOutDoesNotTakeTheSongFromTheOtherSide() = runBlocking {
@@ -449,5 +449,30 @@ class TwoWayRemovalsTest {
         assertEquals(1, ba.removed)
         assertFalse(listA.any { it.id == "a-2" })
         assertTrue(ba.notes.none { it.startsWith("note_two_way_likes_hidden") })
+    }
+
+    /**
+     * Songs gone from a Liked songs list since the last run may be songs the service no longer offers
+     * and stopped listing (the owner's log, 12/12: "19 removed on Qobuz since the last run"), which
+     * cannot be told from unlikes: a few still reach the other side, more wait for a confirmation.
+     */
+    @Test fun manySongsGoneFromLikedSongsWaitForAConfirmation() = runBlocking {
+        val y = Likes("my", listsAll = true)
+        likedPair(y, n = 40)
+        y.lists[liked]!!.removeAll { it.id in (1..5).map { n -> "y-$n" } }
+        assertEquals("five go through", 5, both().second.removed)
+        assertEquals(35, listA.size)
+        y.lists[liked]!!.removeAll { it.id in (6..11).map { n -> "y-$n" } }
+        val held = both().second
+        assertEquals(0, held.removed)
+        assertEquals(6, held.heldBack)
+        assertTrue(held.notes.toString(), held.notes.any { it.startsWith("note_two_way_removals_held(6,") })
+        assertEquals(35, listA.size)
+        // Confirmed in the preview, the next run started by hand removes them.
+        val plan = engine.plan(env.store.job("ba")!!, createTarget = false, interactive = true)
+        assertTrue(plan.removalsNeedConfirmation)
+        env.store.confirmRemovals("ba", plan.toRemove.map { it.id })
+        assertEquals(6, run("ba").removed)
+        assertEquals(29, listA.size)
     }
 }

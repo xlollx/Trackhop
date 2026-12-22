@@ -650,6 +650,31 @@ class FakeServerProvidersTest {
         assertNull(Matcher.best(src, found.filter { it.id != "oIV" }))
     }
 
+    /**
+     * 05/12, Metal & More → Jellyfin: "p a r a d 0 x 1 c" by STARSET. A library that names the file
+     * "PARAD0X1C" has no spaced form to find by name, and the artist's songs are not read there
+     * (no MusicArtist item): the letters joined are asked too, last, and the song is the source's.
+     */
+    @Test fun jellyfinFindsASpacedLetterTitleByItsLettersJoined() = runBlocking {
+        answer = { r ->
+            when {
+                r.path == "/Users/AuthenticateByName" -> 200 to """{"AccessToken":"tok","User":{"Id":"u1"}}"""
+                r.path == "/Items" && r.query["searchTerm"]?.single() == "parad0x1c" ->
+                    200 to """{"Items":[{"Id":"px","Name":"PARAD0X1C","Album":"Horizons","Artists":["Starset"],"RunTimeTicks":2450000000}]}"""
+                r.path == "/Items" -> 200 to """{"Items":[]}"""
+                r.path == "/Artists" -> 200 to """{"Items":[]}"""
+                else -> 404 to ""
+            }
+        }
+        val p = JellyfinProvider()
+        p.login(ctx, url, "admin", "pw")
+        val src = Track(id = "s", title = "p a r a d 0 x 1 c", artists = listOf("STARSET"), album = "Horizons", durationMs = 245_000)
+        val found = p.search(ctx, src)
+        assertEquals(listOf("px"), found.map { it.id })
+        assertTrue(Matcher.score(src, found.first(), Matcher.SERVER_POLICY) >= Matcher.REVIEW_THRESHOLD)
+        assertEquals(listOf("p a r a d 0 x 1 c", "parad0x1c"), requests.filter { it.path == "/Items" && it.query["searchTerm"] != null && it.query["IncludeItemTypes"] == listOf("Audio") }.map { it.query["searchTerm"]?.single() })
+    }
+
     /** #57, third round: a library with the parts of Magnetic Fields and Chronology, names-only search. */
     private fun jellyfinJarre(chronology: String): (Req) -> Pair<Int, String> = { r ->
         fun song(id: String, name: String, album: String, sec: Int) =

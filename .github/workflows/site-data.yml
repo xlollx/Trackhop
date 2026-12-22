@@ -8,6 +8,9 @@
 # - download links: the Desktop links of the README, the site's home page and the Desktop guide, moved
 #   to the newest Desktop release that is out (scripts/download_links.py; every link is checked first),
 #   in the same commit. The app, the Bridge and the badges link to releases/latest and need nothing.
+# - page dates: docs/_data/lastmod.json, each page's first and last change in git (its includes'
+#   changes count), for the sitemap's <lastmod> and the guides' structured data. Rewritten after each
+#   push that changes the site, in the same commit as the rest ([skip ci]: it does not start itself).
 name: Site data
 
 on:
@@ -15,7 +18,7 @@ on:
     paths: [docs/_data/services.yml, README.md, scripts/site_data.py]
   push:
     branches: [main]
-    paths: [docs/_data/services.yml, README.md, scripts/site_data.py, server/CHANGELOG.md, 'fastlane/metadata/android/*/changelogs/**']
+    paths: ['docs/**', README.md, scripts/site_data.py, server/CHANGELOG.md, 'fastlane/metadata/android/*/changelogs/**']
   workflow_run:
     workflows: [Build, Desktop]
     types: [completed]
@@ -58,21 +61,25 @@ jobs:
           ssh-key: ${{ secrets.BOT_DEPLOY_KEY }}
       - name: Release notes
         run: python3 scripts/site_data.py releases
+      - name: Page dates
+        run: python3 scripts/site_data.py lastmod
       - name: Download links
         # A link that doesn't answer stops only this step: what's new is still published.
         continue-on-error: true
         run: python3 scripts/download_links.py
       - name: Publish
         run: |
-          files="docs/_data/releases.json README.md docs/guide/desktop.md docs/_includes/home.html"
+          links="README.md docs/guide/desktop.md docs/_includes/home.html"
+          files="docs/_data/releases.json docs/_data/lastmod.json $links"
           if git diff --quiet -- $files; then echo "Nothing new."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add $files
-          msg="Site: what's new"
-          git diff --cached --quiet -- docs/_data/releases.json && msg="Site: download links"
-          git diff --cached --quiet -- README.md docs/guide/desktop.md docs/_includes/home.html || [ "$msg" = "Site: download links" ] || msg="$msg and download links"
-          git commit -m "$msg [skip ci]"
+          parts=""
+          git diff --cached --quiet -- docs/_data/releases.json || parts="what's new"
+          git diff --cached --quiet -- $links || parts="${parts:+$parts and }download links"
+          git diff --cached --quiet -- docs/_data/lastmod.json || parts="${parts:+$parts and }page dates"
+          git commit -m "Site: $parts [skip ci]"
           pushed=0
           for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && { pushed=1; break; }; sleep 5; done
           [ "$pushed" = 1 ] || { echo "::error::The data could not be pushed to main after 3 tries."; exit 1; }

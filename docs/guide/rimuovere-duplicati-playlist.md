@@ -87,6 +87,6 @@ com'era, pronta da ripristinare. Vedi [Backup automatico delle playlist](backup-
 - [Sistemare i brani in grigio](brani-non-riproducibili), l'altra metà di *Pulizia*
 - [Salvare Discover Weekly prima che cambi](salvare-discover-weekly)
 - [Backup automatico di tutte le playlist](backup-playlist-spotify)
-- [Il tuo Wrapped, quando vuoi](wrapped-quando-vuoi)
+- [Hopback, quando vuoi](hopback-quando-vuoi)
 
 [Scarica Trackhop](/it/) · [Primi passi](iniziare) · [Tutte le pagine della guida](./)

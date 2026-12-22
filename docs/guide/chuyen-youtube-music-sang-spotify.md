@@ -3,6 +3,7 @@ title: Chuyển danh sách phát trên YouTube Music sang Spotify
 description: Sao chép miễn phí danh sách phát và bài hát đã thích từ YouTube Music sang Spotify, đồng thời giữ chúng luôn đồng bộ. Mã nguồn mở, dùng trên Android, Windows, macOS, Linux và Docker, không cần tài khoản.
 lang: vi
 i18n: ytm-spotify
+faq: transfer
 ---
 
 # Chuyển danh sách phát trên YouTube Music sang Spotify

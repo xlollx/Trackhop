@@ -1,0 +1,1 @@
+Trackhop 2.4.2. Correções: quando um serviço relança um álbum com novos identificadores, as músicas são buscadas de novo e adicionadas, em vez de parar a sincronização com um erro.

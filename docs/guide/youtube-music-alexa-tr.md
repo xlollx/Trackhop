@@ -1,6 +1,6 @@
 ---
 bridge: false
-title: Echo cihazlarında YouTube Music: Alexa ile nasıl dinlenir
+title: 'Echo cihazlarında YouTube Music: Alexa ile nasıl dinlenir'
 description: 'Alexa YouTube Music çalamaz. Kolay yol: aynı çalma listesini Trackhop ile Spotify, Amazon Music, Apple Music veya Deezer''da tutmak. Ya da telefondan Bluetooth. Neler çalışır, nelerden kaçınmalı.'
 lang: tr
 i18n: alexa

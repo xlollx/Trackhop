@@ -149,6 +149,39 @@ class LastFmProContractTest : ContractTest() {
         assertEquals("/user/fixtureuser/library/artists", next().pathOnly())
     }
 
+    /**
+     * 16/12: the library page's rows were counted and none was read ("0 listed, 49 unreadable"): the
+     * name cell's first link carried no name. A row is read by the track's own data attributes and
+     * its link to the track, wherever they are; the name cell's text is the last resort.
+     */
+    @Test fun topTracksAreReadWhateverTheNameCellHolds() = runBlocking {
+        LastFmWeb.enabled = true; user()
+        html("top-tracks-rows.html")
+        val ts = lf.tracks(env, LastFmProvider.TOP_MONTH_ID)
+        assertEquals(listOf("Teardrop", "Get Lucky (feat. Pharrell Williams & Nile Rodgers)", "Numb"), ts.map { it.title })
+        assertEquals(listOf("Massive Attack", "Daft Punk", "Linkin Park"), ts.map { it.artists.single() })
+        // The track's page is its id, as on the loved list: never the user's library address.
+        assertEquals(
+            listOf("https://www.last.fm/music/Massive+Attack/_/Teardrop", "https://www.last.fm/music/Daft+Punk/_/Get+Lucky+(feat.+Pharrell+Williams+%26+Nile+Rodgers)", "https://www.last.fm/music/Linkin+Park/_/Numb"),
+            ts.map { it.id },
+        )
+        assertTrue(env.logs.toString(), env.logs.any { it.contains("web top tracks page 1: 3 rows found, 3 read") })
+        html("top-tracks-rows.html"); html("top-artists.html")
+        assertEquals(listOf(1234, 56, 7), lf.listening(env, Listening.Period.YEAR).tracks.map { it.plays })
+    }
+
+    /** Rows found and none read: said with the row's shape (its cells' classes, its attributes' names), never what they hold. */
+    @Test fun rowsThatCannotBeReadAreSaidWithTheirShape() {
+        val html = """<table class="chartlist"><tbody><tr class="chartlist-row" data-secret-thing="private"><td class="chartlist-name"><span class="name-x">?</span></td>""" +
+            """<td class="chartlist-artist"><b>someone</b></td></tr></tbody></table>"""
+        val p = LastFmWeb.parse(html, "fixtureuser")
+        assertEquals(0, p.rows.size)
+        assertEquals(1, p.unreadable)
+        val shape = p.shape!!
+        assertTrue(shape, shape.contains("chartlist-name") && shape.contains("data-secret-thing"))
+        assertFalse(shape, shape.contains("private") || shape.contains("someone"))
+    }
+
     @Test fun nothingLovedYetIsAnEmptyList() = runBlocking {
         LastFmWeb.enabled = true; user()
         html("no-loved.html")

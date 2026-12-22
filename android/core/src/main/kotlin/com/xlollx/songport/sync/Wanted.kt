@@ -39,7 +39,7 @@ import java.time.ZoneOffset
  */
 object Wanted {
     /** The services that are the user's own server. */
-    val SERVERS = setOf("subsonic", "koel", "funkwhale", "synology", "jellyfin", "emby", "plex", "lyrion", "mopidy")
+    val SERVERS = setOf("subsonic", "koel", "funkwhale", "synology", "jellyfin", "emby", "plex", "lyrion", "mopidy", "kodi")
 
     /** The sync id of an entry sent by another device is this plus its origin ("app"): never a sync of this server. */
     const val ORIGIN_PREFIX = "origin:"
@@ -198,7 +198,8 @@ object Wanted {
             val run = lastRun(data, job) ?: continue
             val ignored = job.ignoredSourceIds.toHashSet()
             val from = From(job.id, job.name, job.source.provider, job.target.provider)
-            for (t in run.unmatchedTracks) if (t.kind.isEmpty() && t.title.isNotBlank() && t.id !in ignored) items += Item(t, from, run.startedEpoch)
+            // A song the server refused when added (#95) is on it: not one to get.
+            for (t in run.unmatchedTracks) if (t.kind.isEmpty() && t.title.isNotBlank() && t.id !in ignored && t.id !in run.rejected) items += Item(t, from, run.startedEpoch)
         }
         // What other devices sent (the phone's own missing list): entries of the servers' list, tagged by their origin.
         if (scope == Scope.SERVERS && target == null) for (i in data.wantedImports) {

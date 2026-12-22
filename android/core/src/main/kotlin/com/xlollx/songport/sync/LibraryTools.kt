@@ -284,6 +284,8 @@ object LibraryTools {
             throw ProviderException(ctx.text("tools_make_cannot_create", provider.displayName))
         }
         val pl = provider.createPlaylist(ctx, name, description)
+        // With the sentence ([Signature]): noted, so "Remove the sentence from my playlists" finds it.
+        Signature.noteCreated(ctx, provider, pl.id, description)
         // What it is meant to hold, written down before the first track goes in: stopped half way (the
         // page left, the app closed, the server restarted), the playlist is on the service part filled,
         // and "Continue" adds what is missing ([continueHalfMade]). Crossed out once it is whole.

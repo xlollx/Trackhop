@@ -41,7 +41,7 @@ fun WorkBar(
     color: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
 ) {
-    // A known share in a style with a bar of its own (Satin's groove, Walnut's tuner scale, Classic's thin bar).
+    // A known share: the style's own bar (Satin's groove, Walnut's tuner scale, Classic's thin bar, Vinyl's); the wave when none is known.
     if (progress != null && ThemedProgress(progress, color, modifier)) return
     if (!richMotion()) {
         if (progress != null) LinearProgressIndicator(progress = progress, modifier = modifier, color = color, trackColor = trackColor)

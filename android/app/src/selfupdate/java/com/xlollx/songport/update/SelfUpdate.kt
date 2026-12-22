@@ -69,6 +69,8 @@ object SelfUpdate {
         /** [progress] 0..1 while downloading, when the size is known; null otherwise. */
         data class Working(val phase: Phase, val progress: Float? = null) : Step
         data class Failed(val text: Int) : Step
+        /** Handed to Android's installer from the screen: it installs and ends this process in a few seconds. */
+        data object Handed : Step
     }
 
     enum class Phase { DOWNLOADING, CHECKING, INSTALLING }
@@ -286,6 +288,7 @@ object SelfUpdate {
         // Android ask twice and fail the duplicate (status 5).
         pendingSession(ctx)?.let { id ->
             busy.set(false)
+            if (!quiet) stepState.value = Step.Handed
             log(ctx, "${r.versionName}: already with Android's installer (session $id), not handed again")
             return@withContext Outcome.HANDED
         }
@@ -338,7 +341,8 @@ object SelfUpdate {
                 return@withContext Outcome.FAILED
             }
             log(ctx, "${r.versionName}: checked (SHA-256 and signature), handed to Android's installer" + if (quiet) " without a tap" else "")
-            stepState.value = Step.Idle
+            // From the screen the button stays "Installing…" until Android ends the process (or answers, see [ended]).
+            stepState.value = if (quiet) Step.Idle else Step.Handed
             Outcome.HANDED
         } catch (e: Exception) {
             UpdateState.installingUntil = 0

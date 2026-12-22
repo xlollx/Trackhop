@@ -3,6 +3,7 @@ title: YouTube Music 플레이리스트를 Spotify로 옮기기
 description: YouTube Music 플레이리스트와 좋아요 표시한 곡을 Spotify에 물료로 복사하고 계속 동기화하세요. Android, Windows, macOS, Linux, Docker에서 Trackhop 계정 없이 사용할 수 있는 오픈 소스입니다.
 lang: ko
 i18n: ytm-spotify
+faq: transfer
 ---
 
 # YouTube Music 플레이리스트를 Spotify로 옮기기

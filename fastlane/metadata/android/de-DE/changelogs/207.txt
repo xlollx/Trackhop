@@ -1,0 +1,1 @@
+Trackhop 2.4.5. Fehlerbehebungen. Suche: Ein Song, dessen Apostroph deine Bibliothek anders schreibt (’ statt ', wie bei Plex), wird jetzt gefunden, und Songs, die ein eigener Server vorher nicht fand, werden noch einmal gesucht. Überprüfung: Ein in deinem Land nicht verfügbarer Song bekommt keinen Song eines anderen Künstlers mehr als Vorschlag. Auch in Desktop und Docker.

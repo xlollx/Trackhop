@@ -3,6 +3,7 @@ title: Синхронізація плейлистів Spotify із YouTube Musi
 description: Копіюйте плейлист Spotify в YouTube Music та автоматично синхронізуйте його — безплатно, з відкритим кодом, на вашому Android-телефоні. Без облікового запису й сервера.
 lang: uk
 i18n: spotify-ytm
+faq: transfer
 ---
 
 # Синхронізація плейлистів Spotify із YouTube Music

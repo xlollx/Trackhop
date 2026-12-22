@@ -290,6 +290,96 @@ class CliCommandsTest {
         assertTrue(tool.second, tool.first && tool.second.contains("Black Sabbath - Paranoid"))
     }
 
+    /** The songs only Spotify playlists have are never sent to Lidarr: the command line says how many were left out. */
+    @Test fun theSongsOnlyInSpotifyPlaylistsAreLeftOutOfTheLidarrSend() {
+        val t = { id: String, title: String, artist: String -> com.xlollx.songport.model.Track(id, title, listOf(artist)) }
+        env.store.update { d ->
+            d.copy(
+                jobs = listOf(com.xlollx.songport.model.SyncJob("s", "Spotify to Navidrome", com.xlollx.songport.model.PlaylistRef("spotify_bridge@2", "p", "P"), com.xlollx.songport.model.PlaylistRef("subsonic", "t", "T"))),
+                reports = listOf(com.xlollx.songport.model.SyncReport("rs", "s", "Spotify to Navidrome", 1_780_000_000_000, 10, sourceCount = 2,
+                    unmatchedTracks = listOf(t("1", "War Pigs", "Black Sabbath"), t("2", "N.I.B.", "Black Sabbath")))) + d.reports,
+            )
+        }
+        val dry = cli("wanted", "lidarr-send", "--dry-run")
+        assertEquals(dry.toString(), 0, dry.code)
+        assertTrue(dry.out, dry.out.contains("Nothing to send"))
+        assertTrue(dry.out, dry.out.contains("Note: 2 songs only found in Spotify playlists were left out."))
+        assertFalse(dry.out, dry.out.contains("War Pigs"))
+        val json = cli("wanted", "lidarr-send", "--dry-run", "--json")
+        assertTrue(json.out, Regex(""""leftOut": 2""").containsMatchIn(json.out))
+        assertTrue(json.out, Regex(""""songs": 0""").containsMatchIn(json.out))
+    }
+
+    /** Send to Lidarr from the command line and the MCP tool: a preview needs no Lidarr, a send needs it, and the key is never shown. */
+    @Test fun theMissingSongsAreSentToLidarrFromTheCommandLineAndMcp() {
+        val t = { id: String, title: String, artist: String, album: String -> com.xlollx.songport.model.Track(id, title, listOf(artist), album = album) }
+        env.store.update { d ->
+            d.copy(
+                jobs = listOf(com.xlollx.songport.model.SyncJob("w", "To Jellyfin", com.xlollx.songport.model.PlaylistRef("deezer", "p", "P"), com.xlollx.songport.model.PlaylistRef("jellyfin", "t", "T"))),
+                reports = listOf(com.xlollx.songport.model.SyncReport("rw", "w", "To Jellyfin", 1_780_000_000_000, 10, sourceCount = 3,
+                    unmatchedTracks = listOf(t("1", "Paranoid", "Black Sabbath", "Paranoid"), t("2", "Iron Man", "Black Sabbath", "Paranoid")))) + d.reports,
+            )
+        }
+        // What MusicBrainz would say is remembered first: nothing here asks it.
+        kotlinx.coroutines.runBlocking {
+            LidarrSend.plan(env, com.xlollx.songport.sync.Wanted.list(env, env.store.data, com.xlollx.songport.sync.Wanted.Filter()), lookup = { w ->
+                listOf(LidarrSend.Recording("rec-${w.id}", w.title, listOf("5182c1d9-c7d2-4dad-afa0-ccfeada921a8"), listOf("Black Sabbath"), 0,
+                    listOf(LidarrSend.ReleaseGroup("22222222-aaaa-aaaa-aaaa-222222222222", "Paranoid", "Album", "1970-09-18", "5182c1d9-c7d2-4dad-afa0-ccfeada921a8")), exact = true))
+            })
+        }
+        // It is listed with the command, and the new switch is known.
+        assertTrue(cli("help", "wanted").out.contains("wanted lidarr-send [--dry-run] [--research] [--sync S]"))
+        assertTrue("the help says it is a preview", cli("help", "wanted").out.contains("lidarr-send (a preview: it is new, please check the result in Lidarr"))
+        assertTrue("--research" in Cli.OPTIONS)
+        // A preview needs no Lidarr and changes nothing.
+        val dry = cli("wanted", "lidarr-send", "--dry-run")
+        assertEquals(dry.toString(), 0, dry.code)
+        assertTrue(dry.out, dry.out.contains("Preview, nothing was sent: 2 songs."))
+        assertTrue(dry.out, dry.out.contains("Black Sabbath - Paranoid  would send: Paranoid (Album, 1970)"))
+        assertTrue(dry.out, dry.out.contains("2 would send."))
+        assertEquals(0, env.keyValues("lidarr_sent_albums").size)
+        val json = cli("wanted", "lidarr-send", "--dry-run", "--json", "--sync", "To Jellyfin")
+        assertEquals(json.toString(), 0, json.code)
+        assertTrue(json.out, json.out.contains("\"dryRun\": true") && json.out.contains("\"planned\": 2"))
+        val nope = cli("wanted", "lidarr-send", "--dry-run", "--sync", "No such sync")
+        assertEquals(nope.toString(), 1, nope.code)
+        assertTrue(nope.err, nope.err.contains("no sync called"))
+        // Sending needs Lidarr: refused, with the way to set it up, and a status for scripts.
+        val refused = cli("wanted", "lidarr-send")
+        assertEquals(refused.toString(), 1, refused.code)
+        assertTrue(refused.toString(), refused.err.contains("not set up") && refused.err.contains("lidarrUrl"))
+        // The settings take the address and the key; the key is never printed, by "settings" either.
+        val url = cli("settings", "set", "lidarrUrl", "http://127.0.0.1:1")
+        assertEquals(url.toString(), 0, url.code)
+        assertTrue(url.out, url.out.contains("lidarrUrl: http://127.0.0.1:1") && url.out.contains("lidarrApiKeySet: false"))
+        val key = cli("settings", "set", "lidarrApiKey", "cli-secret-key-5521")
+        assertEquals(key.toString(), 0, key.code)
+        assertTrue(key.out, key.out.contains("lidarrApiKeySet: true"))
+        for (r in listOf(key, cli("settings"), cli("settings", "--json"))) assertFalse(r.toString(), (r.out + r.err).contains("cli-secret-key-5521"))
+        assertTrue(cli("settings", "set", "lidarrAutoSend", "true").out.contains("lidarrAutoSend: true"))
+        assertEquals(2, cli("settings", "set", "lidarrUrl").code)
+        // A Lidarr that does not answer: said for each song, nothing remembered, status 1, no key in the words.
+        val down = cli("wanted", "lidarr-send")
+        assertEquals(down.toString(), 1, down.code)
+        assertTrue(down.out, down.out.contains("Sent to Lidarr: 2 songs.") && down.out.contains("failed") && down.out.contains("Problem: lidarr:"))
+        assertFalse(down.toString(), (down.out + down.err).contains("cli-secret-key-5521"))
+        assertEquals(2, Regex(""""failed": (\d+)""").find(cli("wanted", "lidarr-send", "--json").out)!!.groupValues[1].toInt())
+        // The MCP tool: the same, as JSON; a preview first. The assistant never sets the key.
+        val api = Cli.connect(null, null) { data }
+        val tool = Mcp.run(api, Mcp.callFor("send_missing_to_lidarr", Json.parseToJsonElement("""{"dryRun":true}""").jsonObject))
+        assertTrue(tool.second, tool.first && tool.second.contains("\"dryRun\": true") && tool.second.contains("Paranoid"))
+        val sent = Mcp.run(api, Mcp.callFor("send_missing_to_lidarr", Json.parseToJsonElement("""{"research":true}""").jsonObject))
+        assertFalse("the tool says it failed when Lidarr is not reached", sent.first)
+        assertTrue(sent.second, sent.second.contains("\"failed\""))
+        val refusedKey = runCatching { Mcp.callFor("change_setting", Json.parseToJsonElement("""{"key":"lidarrApiKey","value":"x"}""").jsonObject) }
+        assertTrue(refusedKey.exceptionOrNull() is Cli.Failure)
+        assertTrue(refusedKey.exceptionOrNull()!!.message!!, refusedKey.exceptionOrNull()!!.message!!.contains("not set through an assistant"))
+        val change = Mcp.run(api, Mcp.callFor("change_setting", Json.parseToJsonElement("""{"key":"lidarrAutoSend","value":"false"}""").jsonObject))
+        assertTrue(change.second, change.first && change.second.contains("lidarrAutoSend"))
+        val settings = Mcp.run(api, Mcp.callFor("get_settings", Json.parseToJsonElement("{}").jsonObject))
+        assertTrue(settings.second, settings.first && settings.second.contains("lidarrApiKeySet") && !settings.second.contains("cli-secret-key-5521"))
+    }
+
     @Test fun runsReportsAndTheReview() {
         assertEquals(0, cli("run", "j1", "--wait").code)
         val runs = cli("runs", "Road trip")
@@ -405,6 +495,13 @@ class CliCommandsTest {
         fun hint(name: String, k: String) = tools.first { it["name"]!!.jsonPrimitive.content == name }["annotations"]!!.jsonObject[k]?.jsonPrimitive?.content
         for (t in listOf("delete_sync", "review_tracks", "remove_duplicates", "delete_files")) assertEquals(t, "true", hint(t, "destructiveHint"))
         for (t in listOf("preview_sync", "list_runs", "get_review", "search_tracks", "convert_tracks", "find_duplicates", "find_untagged_songs", "list_missing_on_server", "export_playlist", "get_stats")) assertEquals(t, "true", hint(t, "readOnlyHint"))
+        // Sending to Lidarr changes the user's Lidarr (it adds and monitors, never deletes): not read-only, not destructive.
+        assertEquals("false", hint("send_missing_to_lidarr", "readOnlyHint"))
+        assertEquals("false", hint("send_missing_to_lidarr", "destructiveHint"))
+        // It is new: the tool's title and description say "preview", and tell the assistant to ask the user to check the result.
+        val sendTool = tools.first { it["name"]!!.jsonPrimitive.content == "send_missing_to_lidarr" }
+        assertTrue(sendTool["title"]!!.jsonPrimitive.content.endsWith("(preview)"))
+        assertTrue(sendTool["description"]!!.jsonPrimitive.content.startsWith("Preview, new: tell the user to check the result in Lidarr"))
         // And they run the commands.
         val api = Cli.connect(null, null) { data }
         fun call(tool: String, args: String): Pair<Boolean, String> = Mcp.run(api, Mcp.callFor(tool, Json.parseToJsonElement(args).jsonObject))

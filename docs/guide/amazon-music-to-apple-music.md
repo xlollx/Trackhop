@@ -1,6 +1,7 @@
 ---
 title: Transfer Amazon Music playlists to Apple Music
 description: Move Amazon Music playlists and liked songs to Apple Music on Android, and keep them in sync, even though Amazon has no public API. Free and open source.
+faq: transfer
 ---
 
 # Transfer Amazon Music playlists to Apple Music

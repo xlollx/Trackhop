@@ -3,6 +3,7 @@ title: 将 YouTube Music 歌单转移到 Spotify
 description: 免费将 YouTube Music 歌单和喜欢的歌曲复制到 Spotify，并保持同步。开源，支持 Android、Windows、macOS、Linux 和 Docker，无需 Trackhop 账号。
 lang: zh
 i18n: ytm-spotify
+faq: transfer
 ---
 
 # 将 YouTube Music 歌单转移到 Spotify

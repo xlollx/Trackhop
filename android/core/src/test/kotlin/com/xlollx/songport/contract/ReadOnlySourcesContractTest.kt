@@ -594,4 +594,35 @@ class ListenBrainzContractTest : ContractTest() {
         next()
         assertEquals("Token bad", next().getHeader("Authorization"))
     }
+
+    /**
+     * The 12 months of a Wrapped are this year's statistics (range=this_year): ListenBrainz's
+     * "year" is the previous calendar year, so a Wrapped made in December 2026 showed 2025.
+     */
+    @Test fun listeningOfTheYearAsksThisYear() = runBlocking {
+        signIn()
+        json("""{"payload":{"recordings":[{"track_name":"One","artist_name":"A","listen_count":7}],"total_recording_count":1,"range":"this_year"}}""")
+        json("""{"payload":{"artists":[{"artist_name":"A","listen_count":7}],"total_artist_count":1,"range":"this_year"}}""")
+        val r = lb.listening(env, com.xlollx.songport.sync.Listening.Period.YEAR)
+        assertEquals(listOf("One"), r.tracks.map { it.track.title })
+        listOf("/1/stats/user/rj%20%C3%BC/recordings", "/1/stats/user/rj%20%C3%BC/artists").forEach { path ->
+            val req = next()
+            assertCall(req, "GET", host, path)
+            assertEquals("this_year", req.query("range"))
+        }
+        noMoreRequests()
+    }
+
+    /** The other spans: the previous month ("Last month") and the previous half year, ListenBrainz's own ranges. */
+    @Test fun listeningOfTheMonthAndHalfYear() = runBlocking {
+        signIn()
+        for ((period, range) in listOf(com.xlollx.songport.sync.Listening.Period.MONTH to "month", com.xlollx.songport.sync.Listening.Period.HALF_YEAR to "half_yearly")) {
+            json("""{"payload":{"recordings":[],"total_recording_count":0}}""")
+            json("""{"payload":{"artists":[],"total_artist_count":0}}""")
+            lb.listening(env, period)
+            assertEquals(range, next().query("range"))
+            assertEquals(range, next().query("range"))
+        }
+        noMoreRequests()
+    }
 }

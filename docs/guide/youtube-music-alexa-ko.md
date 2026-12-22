@@ -1,6 +1,6 @@
 ---
 bridge: false
-title: Echo에서 YouTube Music: Alexa로 듣는 방법
+title: 'Echo에서 YouTube Music: Alexa로 듣는 방법'
 description: 'Alexa는 YouTube Music을 재생하지 못합니다. 쉬운 방법: Trackhop으로 같은 플레이리스트를 Spotify, Amazon Music, Apple Music, Deezer에 두기. 또는 휴대폰 블루투스. 되는 방법과 피할 방법.'
 lang: ko
 i18n: alexa

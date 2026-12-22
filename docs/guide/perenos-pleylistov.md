@@ -3,6 +3,7 @@ title: Перенос плейлистов между Spotify, YouTube Music, Ap
 description: Переносите плейлисты из Spotify в YouTube Music, Apple Music, Amazon Music, TIDAL или Deezer бесплатно и держите их синхронизированными. Приложение с открытым кодом, без аккаунта и без ограничений.
 lang: ru
 i18n: transfer
+faq: transfer
 ---
 
 # Перенос плейлистов между сервисами, бесплатно

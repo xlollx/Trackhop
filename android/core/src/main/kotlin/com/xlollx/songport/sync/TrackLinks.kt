@@ -49,6 +49,31 @@ object TrackLinks {
         return null
     }
 
+    /**
+     * A track's id in a link only [serviceId]'s own connector reads, pasted when matching by hand:
+     * Qobuz's, as its app shares it (open.qobuz.com/track/<id>) or its web player shows it. Not a
+     * link [parse] knows: shared to Trackhop it is no song to find elsewhere. Null otherwise.
+     */
+    fun ownLink(serviceId: String, text: String): String? = when (serviceId) {
+        "qobuz_web" -> QOBUZ_TRACK.find(text)?.groupValues?.get(1)
+        else -> null
+    }
+
+    /** Qobuz's own hosts only (not a path or another host that merely contains one), the id up to its end. */
+    private val QOBUZ_TRACK = Regex("""(?:^|[\s(<"'])(?:https?://)?(?:open|play)\.qobuz\.com/track/(\d+)(?=$|[/?#\s)>"'])""", RegexOption.IGNORE_CASE)
+
+    /**
+     * An album's id in a Qobuz link: as its app shares it (open.qobuz.com/album/<id>), its web player
+     * shows it (play.qobuz.com/album/<id>) or its store does (www.qobuz.com/it-it/album/<name>/<id>).
+     * Qobuz's own hosts only. Null otherwise.
+     */
+    fun qobuzAlbum(text: String): String? = QOBUZ_ALBUM.find(text)?.let { m -> m.groupValues.drop(1).firstOrNull { it.isNotEmpty() } }
+
+    private val QOBUZ_ALBUM = Regex(
+        """(?:^|[\s(<"'])(?:https?://)?(?:(?:open|play)\.qobuz\.com/album/([A-Za-z0-9]+)|www\.qobuz\.com/[a-z]{2}-[a-z]{2}/album/[^/?#\s]+/([A-Za-z0-9]+))(?=$|[/?#\s)>"'])""",
+        RegexOption.IGNORE_CASE,
+    )
+
     /** True se un link di [service] riguarda il servizio [serviceId] di un connettore (anche via Bridge). */
     /**
      * The same recording on [serviceId], through song.link (Odesli): a public service that maps a
@@ -91,6 +116,8 @@ object TrackLinks {
         "amazon" -> "https://music.amazon.com/tracks/$trackId"
         "deezer", "deezer_bridge" -> "https://www.deezer.com/track/$trackId"
         "tidal" -> "https://tidal.com/browse/track/$trackId"
+        // The address Qobuz's app shares: on a phone it opens the app (play.qobuz.com turns phones away).
+        "qobuz_web" -> "https://open.qobuz.com/track/$trackId"
         ShazamShare.SERVICE -> "https://www.shazam.com/track/$trackId"
         else -> null
     }

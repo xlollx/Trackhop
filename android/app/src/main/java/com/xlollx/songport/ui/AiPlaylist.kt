@@ -217,7 +217,7 @@ fun AiPlaylistCard(snackbar: SnackbarHostState, onSyncStarted: () -> Unit) {
                         d.busy = true
                         // Through the tool that writes down what the playlist is meant to hold: stopped half
                         // way, Tools offers to continue it with only the tracks that are missing.
-                        val created = com.xlollx.songport.sync.Tools.createWith(app, target, finalName, MusicProvider.description(app.getString(R.string.app_name)), kept).playlist
+                        val created = com.xlollx.songport.sync.Tools.createWith(app, target, finalName, com.xlollx.songport.sync.Signature.forNew(app.env), kept).playlist
                         val job = SyncJob(
                             id = UUID.randomUUID().toString(),
                             name = finalName,
@@ -723,6 +723,9 @@ private fun AiReviewDialog(tracks: List<Track>, targetLabel: String, onDismiss: 
                             Column(Modifier.weight(1f)) {
                                 Text(t.title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(listOf(t.artistLine, t.album).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                com.xlollx.songport.ai.Diversity.likedArtist(t.reason)?.let { who ->
+                                    Text(stringResource(R.string.suggest_reason_like, who), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
                             }
                             IconButton(onClick = { kept = kept - t }) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ai_review_remove)) }
                         }

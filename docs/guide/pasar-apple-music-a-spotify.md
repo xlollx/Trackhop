@@ -3,6 +3,7 @@ title: Pasar playlists de Apple Music a Spotify
 description: Pasa tus playlists y tu biblioteca de Apple Music a Spotify, o mantenlas sincronizadas, con una app gratuita y de código abierto para Android. No necesitas Mac ni iPhone.
 lang: es
 i18n: apple-spotify
+faq: transfer
 ---
 
 # Pasar playlists de Apple Music a Spotify

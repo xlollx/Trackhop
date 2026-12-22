@@ -356,13 +356,14 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
     private val INSERT_RETRIES = 3
 
     /**
-     * The playlist's snippet as it is, with [title] in place of its own when given. An update
-     * replaces the whole part it names: what it leaves out (the description) would be erased.
+     * The playlist's snippet as it is, with [title] and [description] in place of its own when given
+     * (an empty [description] is sent, and takes the description away). An update replaces the whole
+     * part it names: what it leaves out (the description) would be erased.
      */
-    private suspend fun snippet(ctx: Env, playlistId: String, title: String? = null): Map<String, Any?> {
+    private suspend fun snippet(ctx: Env, playlistId: String, title: String? = null, description: String? = null): Map<String, Any?> {
         val s = counted(ctx, QuotaMeter.COST_LIST) { api(ctx, "GET", "$API/playlists?part=snippet&id=$playlistId") }["items"][0]["snippet"]
         val current = s["title"].str ?: throw ProviderException("$displayName: playlist $playlistId not found")
-        return mapOf("title" to (title ?: current), "description" to s["description"].str, "defaultLanguage" to s["defaultLanguage"].str, "tags" to s["tags"])
+        return mapOf("title" to (title ?: current), "description" to (description ?: s["description"].str), "defaultLanguage" to s["defaultLanguage"].str, "tags" to s["tags"])
             .filterValues { !it.isNullish() }
     }
 
@@ -370,6 +371,39 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
 
     override suspend fun renamePlaylist(ctx: Env, playlistId: String, name: String) {
         val snippet = snippet(ctx, playlistId, title = name)
+        counted(ctx, QuotaMeter.COST_WRITE) {
+            api(ctx, "PUT", "$API/playlists?part=snippet", jsonObj("id" to playlistId, "snippet" to snippet))
+        }
+    }
+
+    override val canSetDescription: Boolean get() = canWrite
+
+    /** YouTube refuses a description with "<" or ">" (HTTP 400) and takes 5000 bytes of it, not characters. */
+    override fun takesDescription(text: String): Boolean =
+        !text.contains('<') && !text.contains('>') && text.toByteArray(Charsets.UTF_8).size <= DESCRIPTION_MAX_BYTES
+
+    /**
+     * The sentence is a nicety, not worth quota the tracks need: both the read (a unit) and the write
+     * (fifty) wait for another day once the day's estimate passes [DESCRIPTION_QUOTA_SHARE] percent.
+     */
+    private fun descriptionQuotaLeft(ctx: Env) {
+        val used = QuotaMeter.used(ctx.store.data, serviceId)
+        if (used + QuotaMeter.COST_LIST + QuotaMeter.COST_WRITE > QuotaMeter.YOUTUBE_DAILY * DESCRIPTION_QUOTA_SHARE / 100) {
+            throw ProviderException("$displayName: description not changed, the day's quota is kept for the tracks")
+        }
+    }
+
+    override suspend fun playlistDescription(ctx: Env, playlistId: String): String? {
+        descriptionQuotaLeft(ctx)
+        val s = counted(ctx, QuotaMeter.COST_LIST) { api(ctx, "GET", "$API/playlists?part=snippet&id=$playlistId") }["items"][0]["snippet"]
+        // No title: not the playlist (a list with no item for it), so no description to go by.
+        if (s["title"].str == null) return null
+        return s["description"].str.orEmpty()
+    }
+
+    override suspend fun setDescription(ctx: Env, playlistId: String, description: String) {
+        descriptionQuotaLeft(ctx)
+        val snippet = snippet(ctx, playlistId, description = description)
         counted(ctx, QuotaMeter.COST_WRITE) {
             api(ctx, "PUT", "$API/playlists?part=snippet", jsonObj("id" to playlistId, "snippet" to snippet))
         }
@@ -511,6 +545,10 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
         private const val UPLOAD = "https://www.googleapis.com/upload/youtube/v3"
         /** A cover is set only while the day's estimated quota stays under this share (percent) of the limit. */
         private const val COVER_QUOTA_SHARE = 80
+        /** A description is read and written only while the day's estimated quota stays under this share (percent) of the limit. */
+        private const val DESCRIPTION_QUOTA_SHARE = 25
+        /** What YouTube takes in a playlist's description, in UTF-8 bytes. */
+        private const val DESCRIPTION_MAX_BYTES = 5000
 
         /** The music videos of a page of videos.list (category 10, "Music"), as tracks. */
         internal fun likedFrom(page: JsonElement): List<Track> = page["items"].arr.mapNotNull { v ->

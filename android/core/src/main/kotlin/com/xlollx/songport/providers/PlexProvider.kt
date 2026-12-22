@@ -276,6 +276,20 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
         api(ctx, "PUT", "/playlists/$playlistId?title=${Http.enc(name)}")
     }
 
+    override val canSetDescription: Boolean get() = canWrite
+
+    /** Plex calls the description "summary". A reply with no title is not the playlist's: no description to go by (null). */
+    override suspend fun playlistDescription(ctx: Env, playlistId: String): String? {
+        if (MusicProvider.isLibrary(playlistId)) return null
+        val m = api(ctx, "GET", "/playlists/${Http.enc(playlistId)}")["MediaContainer"]["Metadata"][0]
+        if (m["title"].str == null) return null
+        return m["summary"].str.orEmpty()
+    }
+
+    override suspend fun setDescription(ctx: Env, playlistId: String, description: String) {
+        api(ctx, "PUT", "/playlists/${Http.enc(playlistId)}?summary=${Http.enc(description)}")
+    }
+
     override suspend fun deletePlaylist(ctx: Env, playlistId: String) {
         api(ctx, "DELETE", "/playlists/$playlistId")
     }

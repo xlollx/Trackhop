@@ -105,7 +105,7 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     // What the blocklist catches shows at once as not added; the sync leaves those out when it runs.
-    val blocked = remember(data.settings.blocklist) { Blocklist.checker(data.settings) }
+    val blocked = remember(data.settings.blocklist, job.blocklistMode, job.aiFilterMode) { Blocklist.checker(data.settings, job) }
     val blacklist: (Track, Boolean) -> Unit = { t, artistOnly -> blacklistTrack(ctx, store, scope, snackbar, t, artistOnly) }
     var plan by remember { mutableStateOf<SyncPlan?>(null) }
     var progress by remember { mutableStateOf<Progress?>(null) }
@@ -502,7 +502,8 @@ object Previews {
         val a = it.job
         !(it.plan != null && job.lastRunEpoch > it.at) &&
         a.source == job.source && a.target == job.target && a.policy == job.policy && a.mirrorRemovals == job.mirrorRemovals &&
-            a.twoWayRemovals == job.twoWayRemovals && a.ignoredSourceIds == job.ignoredSourceIds && a.keepOrder == job.keepOrder
+            a.twoWayRemovals == job.twoWayRemovals && a.ignoredSourceIds == job.ignoredSourceIds && a.keepOrder == job.keepOrder &&
+            a.blocklistMode == job.blocklistMode && a.aiFilterMode == job.aiFilterMode
     }
     private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
     private val tasks = java.util.concurrent.ConcurrentHashMap<String, kotlinx.coroutines.Job>()

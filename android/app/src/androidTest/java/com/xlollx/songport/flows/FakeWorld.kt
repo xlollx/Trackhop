@@ -183,12 +183,19 @@ class FakeProvider(
     override fun isConnected(ctx: Env) = id in FakeWorld.connected
     override fun canRead(ctx: Env, playlistId: String) = linkOnly || isConnected(ctx) || FakeWorld.public[serviceId]?.containsKey(playlistId) == true
     override fun accountName(ctx: Env): String? = if (isConnected(ctx)) "alex" else null
-    /** The sign-in "returns" at once, the way the loopback flow reports back: through AuthEvents. */
+    /**
+     * The sign-in "returns" at once, the way the loopback flow reports back: through AuthEvents. As every real
+     * sign-in does when it writes its token (TokenStore), it drops the answer the editors keep about this service.
+     */
     override fun startAuth(ctx: Env) {
         FakeWorld.connected += id
+        com.xlollx.songport.ui.Connections.invalidate(id)
         com.xlollx.songport.auth.AuthEvents.post("$displayName: signed in (fake)")
     }
-    override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) { FakeWorld.connected += id }
+    override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {
+        FakeWorld.connected += id
+        com.xlollx.songport.ui.Connections.invalidate(id)
+    }
     override fun disconnect(ctx: Env) { FakeWorld.connected -= id }
 
     private fun own(): MutableList<FakeWorld.FakePlaylist> = FakeWorld.playlists.getOrPut(id) { mutableListOf() }

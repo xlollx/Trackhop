@@ -99,8 +99,8 @@ fun ThemedTabBar(
                     when {
                         wood != null -> Modifier.background(wood)
                         look.spec.material != Material.NONE -> Modifier.themeCard(shape)
-                        // Glass: Default's, and Classic's frosted grey (graphite in dark).
-                        else -> Modifier.hazeEffect(state = haze, style = HazeMaterials.thin(if (look.spec.cardDeco == CardDeco.TILE) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLow))
+                        // Glass: Classic's frosted grey (graphite in dark).
+                        else -> Modifier.hazeEffect(state = haze, style = HazeMaterials.thin(MaterialTheme.colorScheme.surfaceContainer))
                     },
                 )
                 .border(Dp.Hairline, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape)
@@ -164,47 +164,52 @@ fun Modifier.themeAction(shape: androidx.compose.ui.graphics.Shape = CircleShape
 }
 
 /**
- * What reads on [themeAction]: its own ink, or the primary's. A named style's own primary, not the
+ * What reads on [themeAction]: its own ink, or the primary's. The look's own primary, not the
  * ambient one, which the wood's ink replaces on Walnut's bars ([OnWoodColors]).
  */
 @Composable
 fun onThemeAction(): Color {
     val look = LocalThemeLook.current
-    return look.tokens.onAction ?: if (look.isDefault) MaterialTheme.colorScheme.onPrimary else look.spec.scheme(look.dark).onPrimary
+    return look.tokens.onAction ?: look.scheme.onPrimary
 }
 
 /** The main action's container when [themeAction] paints it: clear; else the style's primary (as [onThemeAction]). */
 @Composable
 fun themeActionContainer(): Color {
     val look = LocalThemeLook.current
-    return if (look.tokens.action != null) Color.Transparent else if (look.isDefault) MaterialTheme.colorScheme.primary else look.spec.scheme(look.dark).primary
+    return if (look.tokens.action != null) Color.Transparent else look.scheme.primary
 }
 
 /**
  * A filter chip's colours in the current style: chosen, it is filled like the style's selections
- * (Classic's blue, Satin's graphite, Vinyl's black or paper, Walnut's wood); Material's for Default.
+ * (Classic's blue, Satin's graphite, Vinyl's black or paper, Walnut's wood), or in the wallpaper's accent.
  */
 @Composable
 fun themedChipColors(): androidx.compose.material3.SelectableChipColors {
     val look = LocalThemeLook.current
     val cs = MaterialTheme.colorScheme
-    if (look.isDefault) return androidx.compose.material3.FilterChipDefaults.filterChipColors()
-    val (bg, fg) = if (look.spec.cardDeco == CardDeco.TILE) cs.primary to cs.onPrimary else cs.secondary to cs.onSecondary
+    val (bg, fg) = if (look.spec.cardDeco == CardDeco.TILE || look.wallpaper != null) cs.primary to cs.onPrimary else cs.secondary to cs.onSecondary
     return androidx.compose.material3.FilterChipDefaults.filterChipColors(
         selectedContainerColor = bg, selectedLabelColor = fg, selectedLeadingIconColor = fg, selectedTrailingIconColor = fg,
     )
 }
 
+/** A style's name as the pickers show it: "Vinyl (default)" for the default one. */
+@Composable
+fun styleName(spec: ThemeSpec): String =
+    if (spec === ThemeStyle.default) stringResource(com.xlollx.songport.R.string.style_default_name, stringResource(spec.label)) else stringResource(spec.label)
+
 /**
- * The five styles to choose from, each with a small picture of itself, its name and a line about
- * it; the chosen one ticked. In Settings › Appearance and in the welcome's "Choose your style".
+ * The styles to choose from, each with a small picture of itself, its name and a line about it;
+ * the chosen one ticked, Vinyl first and marked as the default. In Settings › Appearance and in the
+ * welcome's "Choose your style".
  */
 @Composable
 fun StyleChoiceList(selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
     val dark = LocalAppDark.current
     Column(modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         ThemeStyle.all.forEach { spec ->
-            val on = spec.key == selected || (spec === ThemeStyle.Default && ThemeStyle.all.none { it.key == selected })
+            val on = spec === ThemeStyle.of(selected)
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(MaterialTheme.shapes.medium)
                     .then(if (on) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium) else Modifier)
@@ -215,7 +220,7 @@ fun StyleChoiceList(selected: String, onSelect: (String) -> Unit, modifier: Modi
                 StyleSwatch(spec, dark)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    androidx.compose.material3.Text(stringResource(spec.label), style = MaterialTheme.typography.bodyLarge)
+                    androidx.compose.material3.Text(styleName(spec), style = MaterialTheme.typography.bodyLarge)
                     androidx.compose.material3.Text(stringResource(spec.description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 androidx.compose.material3.RadioButton(selected = on, onClick = null)
@@ -269,7 +274,6 @@ fun themedButtonColors(): androidx.compose.material3.ButtonColors =
 fun StyleConfirmDialog(spec: ThemeSpec, onDismiss: () -> Unit, onApply: (app: Boolean, widgets: Boolean) -> Unit) {
     val app = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(true) }
     val widgets = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(true) }
-    val default = spec === ThemeStyle.Default
     val name = stringResource(spec.label)
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
@@ -278,19 +282,15 @@ fun StyleConfirmDialog(spec: ThemeSpec, onDismiss: () -> Unit, onApply: (app: Bo
                 Icon(androidx.compose.material.icons.Icons.Filled.Palette, null, tint = onThemeAction(), modifier = Modifier.size(22.dp))
             }
         },
-        title = { androidx.compose.material3.Text(if (default) stringResource(com.xlollx.songport.R.string.style_confirm_default_title) else stringResource(com.xlollx.songport.R.string.style_confirm_title, name)) },
+        title = { androidx.compose.material3.Text(stringResource(com.xlollx.songport.R.string.style_confirm_title, name)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                androidx.compose.material3.Text(stringResource(if (default) com.xlollx.songport.R.string.style_confirm_default_text else com.xlollx.songport.R.string.style_confirm_text))
+                androidx.compose.material3.Text(stringResource(com.xlollx.songport.R.string.style_confirm_text))
                 // The Widgets choice only once the widgets wear the styles (WIDGETS_FOLLOW_STYLE).
                 if (com.xlollx.songport.widget.WIDGETS_FOLLOW_STYLE) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for ((label, state) in listOf(com.xlollx.songport.R.string.style_scope_app to app, com.xlollx.songport.R.string.style_scope_widgets to widgets)) androidx.compose.material3.FilterChip(
                         selected = state.value, onClick = { state.value = !state.value }, shape = CircleShape,
-                        // Filled when ticked in every style (Default's tonal chip read as unticked here).
-                        colors = if (LocalThemeLook.current.isDefault) androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
-                        ) else themedChipColors(),
+                        colors = themedChipColors(),
                         label = { androidx.compose.material3.Text(stringResource(label)) },
                         leadingIcon = if (state.value) ({ Icon(androidx.compose.material.icons.Icons.Filled.Check, null, Modifier.size(18.dp)) }) else null,
                     )
@@ -338,7 +338,7 @@ fun ThemedScaffold(
 
 /**
  * "New sync", floating over the list in the style's own fill: Vinyl's black pill (gold in dark),
- * Classic's blue, Satin's graphite knob, Walnut's wood, Default's tonal accent. Extended at the
+ * Classic's blue, Satin's graphite knob, Walnut's wood. Extended at the
  * list's top, a round "+" while it scrolls; named by its icon for TalkBack either way.
  */
 @Composable

@@ -3,6 +3,7 @@ title: SpotifyのプレイリストをYouTube Musicに同期する
 description: SpotifyのプレイリストをYouTube Musicにコピーして自動で同期。Androidスマートフォンで使える無料のオープンソースアプリです。アカウント登録もサーバーも不要です。
 lang: ja
 i18n: spotify-ytm
+faq: transfer
 ---
 
 # SpotifyのプレイリストをYouTube Musicに同期する

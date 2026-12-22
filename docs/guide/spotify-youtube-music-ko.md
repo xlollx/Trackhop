@@ -3,6 +3,7 @@ title: Spotify 플레이리스트를 YouTube Music으로 동기화하기
 description: 무료 오픈 소스 Android 앱으로 Spotify 플레이리스트를 YouTube Music에 복사하고 자동으로 동기화하세요. Trackhop 계정도, 서버도 필요 없습니다.
 lang: ko
 i18n: spotify-ytm
+faq: transfer
 ---
 
 # Spotify 플레이리스트를 YouTube Music으로 동기화하기

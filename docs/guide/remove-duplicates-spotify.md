@@ -84,6 +84,6 @@ restore. See [Back up your playlists automatically](backup-spotify-playlists).
 - [Fix greyed-out songs](fix-greyed-out-songs), the other half of *Clean up*
 - [Save Discover Weekly before it changes](save-discover-weekly)
 - [Back up all your playlists](backup-spotify-playlists)
-- [Your Wrapped, whenever you want](wrapped-anytime)
+- [Hopback, whenever you want](hopback)
 
 [Download Trackhop](/) · [Getting started](getting-started) · [All guide pages](./)

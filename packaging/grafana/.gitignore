@@ -1,0 +1,4 @@
+# The passwords and the API token of one set-up: never in git.
+.env
+secrets/*
+!secrets/.gitkeep

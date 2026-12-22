@@ -461,10 +461,17 @@ object Setlists {
             target = target.copy(playlistName = target.playlistName.ifBlank { name }), oneOff = true, createdEpoch = now,
         )
 
-    /** After the run: songs added, already in the playlist, not found. */
-    data class Summary(val added: Int, val alreadyThere: Int, val notFound: Int)
+    /**
+     * After the run: songs added, already in the playlist, not found, and found but refused by the
+     * service when added ([SyncReport.refusedTracks]: never "already there"; once fixed in the review,
+     * like a song not found, they count as there).
+     */
+    data class Summary(val added: Int, val alreadyThere: Int, val notFound: Int, val refused: Int = 0)
 
-    fun summary(r: SyncReport) = Summary(r.added, (r.sourceCount - r.added - r.unmatched.size - r.ignored).coerceAtLeast(0), r.unmatched.size)
+    fun summary(r: SyncReport): Summary {
+        val refused = r.refusedTracks.size
+        return Summary(r.added, (r.sourceCount - r.added - r.unmatched.size - refused - r.ignored).coerceAtLeast(0), r.unmatched.size, refused)
+    }
 
     private fun norm(s: String) = Matcher.normalizeArtist(s).ifEmpty { s.trim().lowercase() }
 

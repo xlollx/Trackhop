@@ -431,7 +431,7 @@ fun AppTopBar(
     title: String, showBrand: Boolean = true,
     /** Set: the bar slides away as the page scrolls on and comes back as it scrolls back. */
     scrollBehavior: androidx.compose.material3.TopAppBarScrollBehavior? = null,
-    /** The bar's own colour; clear on the main tabs, whose page's glow ([pageBackdrop]) goes on behind it. */
+    /** The bar's own colour; clear on the main tabs, whose page (the style's material, [themePage]) goes on behind it. */
     containerColor: Color = MaterialTheme.colorScheme.surface,
     /** A main tab's page: its name as a large title (the style's headline), without the mark beside it. */
     large: Boolean = false,

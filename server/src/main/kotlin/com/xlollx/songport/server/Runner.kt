@@ -97,15 +97,21 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                 if (p.isWait) SyncState.stopCheck(env, job.id) else SyncState.checkpoint(env, job.id)
             }
             ended = report
+            // Its numbers in the run history (Tools › Statistics): never failing the run.
+            runCatching { RunHistory.of(env).record(report) }.onFailure { env.log("history", "${job.name}: run not kept in ${RunHistory.FILE}: ${it.message}") }
             env.log(
                 "sync",
                 "end ${job.name}: +${report.added} -${report.removed} nf=${report.unmatched.size} src=${report.sourceCount} dst=${report.targetCount}" +
+                    (if (report.rejected.isNotEmpty()) " rejected=${report.rejected.size}" else "") +
                     (report.error?.let { " ERR $it" } ?: ""),
             )
+            Api.countRun(env, job.id, report)
             Api.notify(env, job, report)
             Api.notifyWanted(env, job, engine.wantedAdded)
             // The list saved to its folder, when one is set: after the sync's own end, never part of its outcome.
             WantedFolderServer.run(env)
+            // Send to Lidarr, when the person turned it on: the songs that just became missing, in the background (LidarrWeb.kt).
+            LidarrAuto.afterSync(env, engine.wantedAdded)
             // The channels the person set up (core's Notify): in the background, never failing the run.
             val told = env.may(Permissions.API) && Notify.afterRun(env, job, report)
             // A scheduled run that went ahead without the copy of its destination (it could not be made):

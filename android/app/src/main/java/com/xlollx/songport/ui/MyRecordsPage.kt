@@ -112,6 +112,21 @@ private fun writeDiscogs(ctx: android.content.Context, snackbar: SnackbarHostSta
 }
 
 /**
+ * The records bought while Discogs asked to slow down come off the wantlist once its window is over
+ * ([wait], plus a second), outside the page; the lists shown follow. The next open of the wantlist
+ * does it too, should this not run (the app closed meanwhile).
+ */
+private fun finishWantlistLater(ctx: android.content.Context, wait: Long) {
+    val env = ctx.env
+    AppWork.scope.launch {
+        kotlinx.coroutines.delay(wait + 1_000)
+        runCatching { Discogs.finishPending(env) }.onSuccess { done ->
+            if (done > 0) Discogs.keptWantlist(env)?.let { MyRecordsKept.wants.show("discogs", it) }
+        }
+    }
+}
+
+/**
  * Back on the page after a while away (Discogs opened in the browser, a record added or removed
  * there): read anew, so the change shows without a tap on Refresh. Not within a minute of the last
  * read, so switching apps back and forth does not spend Discogs' 60 calls a minute.
@@ -445,7 +460,12 @@ private fun WantlistTab(snackbar: SnackbarHostState) {
                     }
                     if (!selecting) IconButton(enabled = !MyRecordsKept.writing, onClick = {
                         val line = ctx.getString(R.string.myrecords_bought_done, item.title)
-                        writeDiscogs(ctx, snackbar) { Discogs.bought(env, item); line }
+                        val later = ctx.getString(R.string.myrecords_bought_pending, item.title)
+                        writeDiscogs(ctx, snackbar) {
+                            val b = Discogs.bought(env, item)
+                            // Discogs asked to slow down before it came off the wantlist: done once its window is over.
+                            if (b.wantlistPending) { finishWantlistLater(ctx, b.retryAfterMs); later } else line
+                        }
                     }) { Icon(Icons.Filled.Check, stringResource(R.string.myrecords_bought), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                     if (!selecting) IconButton(enabled = !MyRecordsKept.writing, onClick = { picked = listOf(item.id); asking = true }) {
                         Icon(Icons.Filled.Delete, stringResource(R.string.remove), tint = MaterialTheme.colorScheme.onSurfaceVariant)

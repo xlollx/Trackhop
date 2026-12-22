@@ -3,6 +3,7 @@ title: Sinkronkan playlist Spotify ke YouTube Music
 description: Salin playlist Spotify ke YouTube Music dan jaga agar tetap sinkron secara otomatis, gratis dan open source, di ponsel Android Anda. Tanpa akun, tanpa server.
 lang: id
 i18n: spotify-ytm
+faq: transfer
 ---
 
 # Sinkronkan playlist Spotify ke YouTube Music

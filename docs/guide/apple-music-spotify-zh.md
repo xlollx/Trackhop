@@ -3,6 +3,7 @@ title: 将 Apple Music 歌单转移到 Spotify
 description: 使用免费的开源 Android 应用，将 Apple Music 歌单和媒体库转移到 Spotify，也可让转移后的内容保持同步。无需 Mac 或 iPhone。
 lang: zh
 i18n: apple-spotify
+faq: transfer
 ---
 
 # 将 Apple Music 歌单转移到 Spotify

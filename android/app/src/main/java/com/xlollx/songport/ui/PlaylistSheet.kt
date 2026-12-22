@@ -285,6 +285,13 @@ internal const val PICKER_LIST_TAG = "picker-list"
 internal val PickerSheetMargin = 16.dp
 
 /**
+ * A link of another service typed in a picker's search is no search: [PlaylistRows] says what to do instead
+ * (#163). [current] is the service whose playlists the picker lists (its link is no news); [onUse] gets the
+ * link when the person takes the sentence's offer to use the other service, if this build has it.
+ */
+internal class PastedLink(val current: String?, val onUse: (text: String) -> Unit)
+
+/**
  * What a picker's sheet holds under its title: the services' strip ([header]) and a service's
  * playlists as rows with their pictures: a search once they are many, the Playlists / Library
  * choice where the service has library sections (liked songs stay with the playlists, first), the
@@ -292,7 +299,8 @@ internal val PickerSheetMargin = 16.dp
  * [items] null: still loading (grey rows, which the list fades in over). [error]: what the service
  * answered instead, with "Try again" and, where given, the way to sign in again. [first]: the page's
  * own rows above the list ("Create a new playlist"). [other]: what is chosen is not from a list (a
- * pasted link, a radio): this instead of the search and the rows.
+ * pasted link, a radio): this instead of the search and the rows. [pasted]: a link of another service
+ * typed in the search is told what to do instead (#163), where the page can switch to it.
  *
  * In a low window (a phone on its side) the strip, the search and the choice scroll away with the
  * rows, the search and the choice on one line: the list has the sheet's height. [fill]: the list
@@ -306,6 +314,7 @@ internal fun ColumnScope.PlaylistRows(
     header: (@Composable () -> Unit)? = null, other: (@Composable () -> Unit)? = null, fill: Boolean = true,
     /** [error] is the connection's (no internet, too slow): said calmly, with Try again, and no sign-in offered. */
     networkError: Boolean = false,
+    pasted: PastedLink? = null,
 ) {
     val short = LocalWindowLayout.current.short
     val isSection = { p: Playlist -> MusicProvider.isLibrary(p.id) && p.id != MusicProvider.LIKED_ID }
@@ -354,6 +363,11 @@ internal fun ColumnScope.PlaylistRows(
         }
     }
     val hasTools = showSearch || showChips
+    // A link of another service typed in the search: what to do instead (#163). Nothing in the way of typing.
+    val pastedHint = if (pasted != null && showSearch) rememberLinkHint(q, pasted.current) else null
+    val pastedLine: @Composable () -> Unit = {
+        if (pasted != null && pastedHint != null) PastedLinkHint(pastedHint, onUse = if (pastedHint.available) ({ query = ""; pasted.onUse(q) }) else null)
+    }
 
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     // Another service, the other section, a search: the list from its top.
@@ -365,6 +379,7 @@ internal fun ColumnScope.PlaylistRows(
     if (!short) {
         if (header != null) Box(Modifier.padding(horizontal = PickerSheetMargin)) { header() }
         if (hasTools) Box(Modifier.padding(horizontal = PickerSheetMargin)) { tools() }
+        if (pastedHint != null) Box(Modifier.padding(horizontal = PickerSheetMargin)) { pastedLine() }
     }
     LazyColumn(
         Modifier.fillMaxWidth().weight(1f, fill = fill).testTag(PICKER_LIST_TAG), state = listState,
@@ -373,6 +388,7 @@ internal fun ColumnScope.PlaylistRows(
         if (short) {
             if (header != null) item("picker-head") { Box(Modifier.padding(horizontal = 8.dp)) { header() } }
             if (hasTools) item("picker-tools") { Box(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) { tools() } }
+            if (pastedHint != null) item("picker-pasted") { Box(Modifier.padding(horizontal = 8.dp)) { pastedLine() } }
         }
         if (other != null) { item("picker-other") { Box(Modifier.padding(horizontal = 8.dp).padding(top = if (short) 6.dp else 0.dp)) { other() } }; return@LazyColumn }
         first?.invoke(this)

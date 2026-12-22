@@ -103,6 +103,6 @@ brani: la stessa cosa che faresti tu a mano, una volta a settimana.
 - [Backup automatico di tutte le playlist](backup-playlist-spotify)
 - [Rimuovere i brani doppi da una playlist](rimuovere-duplicati-playlist)
 - [Sistemare i brani in grigio](brani-non-riproducibili)
-- [Il tuo Wrapped, quando vuoi](wrapped-quando-vuoi)
+- [Hopback, quando vuoi](hopback-quando-vuoi)
 
 [Scarica Trackhop](/it/) · [Primi passi](iniziare) · [Tutte le pagine della guida](./)

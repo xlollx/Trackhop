@@ -5,10 +5,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.FormBody
 import okhttp3.Headers
+import okhttp3.HttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
+import okhttp3.Response
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
@@ -54,6 +56,102 @@ object Http {
         .addNetworkInterceptor(ServerHeaders.interceptor)
         .build()
 
+    /**
+     * [client] without its own redirects: [send] and [open] follow them here ([MAX_REDIRECTS]), so
+     * that a redirect to another address never carries the caller's credentials. OkHttp, left to
+     * itself, drops only Authorization on another host: X-Emby-Token, X-Plex-Token, X-Api-Key, a
+     * cookie, a token in the address (Subsonic's u, t and s) went along.
+     */
+    val noRedirects: OkHttpClient by lazy { client.newBuilder().followRedirects(false).followSslRedirects(false).build() }
+
+    /** Redirects followed by [send] and [open]; one more is an error, as OkHttp's own limit. */
+    const val MAX_REDIRECTS = 5
+
+    /** The caller's headers a redirect to another address keeps: none that can carry a credential. */
+    private val CROSS_ORIGIN_HEADERS = setOf("user-agent", "accept", "accept-language")
+
+    /**
+     * Query parameters that carry a credential in the connectors' calls (Subsonic's u, t, s, p and
+     * apiKey; Plex's X-Plex-Token; Jellyfin's and Emby's api_key; Last.fm's api_key, sk and api_sig;
+     * Deezer's access_token; Lidarr's apikey; Maloja's and Gemini's key, and the like), compared
+     * without case. On a redirect to another address the ones the first request carried are taken
+     * out of the new address (a proxy that sends the whole address on, query and all).
+     */
+    val CREDENTIAL_PARAMS: Set<String> = setOf(
+        "u", "t", "s", "p", "apikey", "api_key", "x-plex-token", "x-emby-token", "x-mediabrowser-token",
+        "token", "access_token", "refresh_token", "id_token", "sk", "api_sig", "key", "auth", "password", "secret", "sid", "jwt",
+    )
+
+    /**
+     * [to] is the same address as [from] for credentials: the same scheme, host and port, or the
+     * same host moving from http to https on any port (a proxy that upgrades, 80 to 443, or
+     * Jellyfin's and Emby's "Require HTTPS", 8096 to 8920): the first request already sent the
+     * credentials to that host in clear text. Never the other way: https to http sends nothing.
+     */
+    fun sameOrigin(from: HttpUrl, to: HttpUrl): Boolean {
+        if (!from.host.equals(to.host, ignoreCase = true)) return false
+        if (from.scheme == to.scheme) return from.port == to.port
+        return from.scheme == "http" && to.scheme == "https"
+    }
+
+    /**
+     * The request a redirect ([code], [location]) of [req] asks for, or null when it is not followed
+     * (no redirect, no address to go to, or a body that cannot go: to another address, or sent once
+     * only). [first]: the request the caller made, whose credentials go only to its own address:
+     * on another one ([sameOrigin], from [first] and from every step since, [trusted]) only the
+     * harmless headers stay and the credential parameters [first] carried leave the address.
+     * 301, 302 and 303 turn a request with a body into a GET (as browsers do); 307 and 308 keep the
+     * method and the body (to the same address only).
+     */
+    internal fun redirect(first: Request, req: Request, code: Int, location: String?, trusted: Boolean): Pair<Request, Boolean>? {
+        if (code !in REDIRECTS) return null
+        val to = location?.let { req.url.resolve(it) } ?: return null
+        val keep = trusted && sameOrigin(first.url, to)
+        val b = req.newBuilder()
+        if (code == 307 || code == 308) {
+            val body = req.body
+            if (body != null && (!keep || body.isOneShot())) return null
+        } else if (req.method != "GET" && req.method != "HEAD") {
+            b.method("GET", null)
+            b.removeHeader("Content-Type"); b.removeHeader("Content-Length"); b.removeHeader("Transfer-Encoding")
+        }
+        if (keep) return b.url(to).build() to true
+        req.headers.names().filter { it.lowercase() !in CROSS_ORIGIN_HEADERS }.forEach { b.removeHeader(it) }
+        return b.url(withoutCredentials(to, first.url)).build() to false
+    }
+
+    /** [to] without the credential parameters [first] carried (by name, without case) nor any parameter with one of their values. */
+    internal fun withoutCredentials(to: HttpUrl, first: HttpUrl): HttpUrl {
+        val names = first.queryParameterNames.filter { it.lowercase() in CREDENTIAL_PARAMS }
+        if (names.isEmpty()) return to
+        val lower = names.map { it.lowercase() }.toSet()
+        val secrets = names.flatMap { first.queryParameterValues(it) }.filterNotNull().filter { it.length >= 6 }.toSet()
+        val drop = to.queryParameterNames.filter { n -> n.lowercase() in lower || to.queryParameterValues(n).any { it in secrets } }
+        if (drop.isEmpty()) return to
+        return to.newBuilder().apply { drop.forEach { removeAllQueryParameters(it) } }.build()
+    }
+
+    private val REDIRECTS = setOf(301, 302, 303, 307, 308)
+
+    /**
+     * [request] sent with [c] (a client that does not follow redirects itself: [noRedirects] or one
+     * made from it), its redirects followed here, [MAX_REDIRECTS] at most, the caller's credentials
+     * kept to its own address ([redirect]). The last answer, open: the caller closes it.
+     */
+    fun open(request: Request, c: OkHttpClient = noRedirects): Response {
+        var req = request
+        var trusted = true
+        var hops = 0
+        while (true) {
+            val resp = c.newCall(req).execute()
+            val next = redirect(request, req, resp.code, resp.header("Location"), trusted) ?: return resp
+            resp.close()
+            if (++hops > MAX_REDIRECTS) throw java.net.ProtocolException("Too many redirects: $hops")
+            req = next.first
+            trusted = next.second
+        }
+    }
+
     class Landing(val url: String, val code: Int, val page: String)
 
     const val DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
@@ -94,20 +192,21 @@ object Http {
             val answered = java.util.concurrent.atomic.AtomicBoolean(false)
             val paired = ServerAddresses.paired(target)
             // A server's address at home or on a VPN answers at once or not at all: a short wait to connect.
-            fun clientFor(to: String) = if (!paired) client
-                else ServerAddresses.connectTimeoutMs(to)?.let { client.newBuilder().connectTimeout(it, TimeUnit.MILLISECONDS).build() } ?: client
+            // Without OkHttp's own redirects: [open] follows them, the credentials kept to the address they are for.
+            fun clientFor(to: String) = if (!paired) noRedirects
+                else ServerAddresses.connectTimeoutMs(to)?.let { noRedirects.newBuilder().connectTimeout(it, TimeUnit.MILLISECONDS).build() } ?: noRedirects
             val first = clientFor(target)
             val caller = if (method == "GET" || method == "HEAD" || !paired) first
                 else first.newBuilder().addNetworkInterceptor { ch -> ch.proceed(ch.request()).also { answered.set(true) } }.build()
             val resp = try {
-                caller.newCall(request(target)).execute()
+                open(request(target), caller)
             } catch (e: java.io.IOException) {
                 if (answered.get()) throw e
                 val other = ServerAddresses.failover(target, e) ?: throw e
                 val tried = target
                 target = other
                 try {
-                    clientFor(target).newCall(request(target)).execute()
+                    open(request(target), clientFor(target))
                 } catch (e2: java.io.IOException) {
                     // Neither answered: one failure that says both, so the run can say "is it on? is the VPN on?".
                     throw if (ServerAddresses.unreachable(e2)) ServerAddresses.bothDown(tried, e, target, e2) else e2

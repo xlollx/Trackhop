@@ -23,6 +23,7 @@ internal object FullBackupServer {
     fun name(id: String): String = when {
         id.startsWith(EncryptedBackup.CLIENT_SECRET) -> id.removePrefix(EncryptedBackup.CLIENT_SECRET).let { k -> (Providers.byId(k)?.displayName ?: k) + " (client secret)" }
         id.startsWith("notify:") -> "Notifications"
+        id == LidarrSettings.VAULT -> "Lidarr"
         else -> Providers.byId(id)?.displayName ?: id.trim('_')
     }
 

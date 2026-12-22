@@ -27,10 +27,11 @@ on:
 permissions:
   contents: read
 
-# One run at a time per branch, none cancelled: a release's run is never cut off by the next push.
+# One run at a time per branch. On main none is cancelled: a release's run is never cut off by the
+# next push. On a pull request a new push cancels the run it makes out of date.
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -62,6 +63,7 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30   # a healthy run takes ~8 min
     defaults:
       run:
         working-directory: android
@@ -143,6 +145,7 @@ jobs:
     needs: check
     if: ${{ needs.check.outputs.tag != '' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 40   # a healthy build takes ~15 min; a hung Kotlin compile must not hold the runner for 6 h
     defaults:
       run:
         working-directory: android
@@ -199,6 +202,7 @@ jobs:
     needs: check
     if: ${{ needs.check.outputs.tag != '' || (github.event_name == 'workflow_dispatch' && inputs.signed && needs.check.outputs.key == 'true') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 40   # a healthy build takes ~15 min; a hung Kotlin compile must not hold the runner for 6 h
     defaults:
       run:
         working-directory: android
@@ -282,7 +286,7 @@ jobs:
       # the main release below creates: if a step fails between the two, no tag exists and a re-run
       # publishes again (the release is updated in place) instead of saying "nothing to publish".
       - name: Release of the other builds (F-Droid, Huawei)
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: builds-${{ needs.check.outputs.tag }}
           target_commitish: ${{ github.sha }}
@@ -295,7 +299,7 @@ jobs:
             - `-appgallery.apk`: Huawei AppGallery (no Google services).
           files: builds/Trackhop-*.apk
       - name: GitHub Release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: ${{ needs.check.outputs.tag }}
           target_commitish: ${{ github.sha }}

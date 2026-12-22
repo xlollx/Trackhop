@@ -8,7 +8,9 @@ name: Server
 # DOCKERHUB_USERNAME and DOCKERHUB_TOKEN secrets exist (packaging/README.md); on any other branch it
 # is only built, to prove the Dockerfile still works.
 on:
+  # Pushes on main only: a pull request is checked by its own run, not a second one per push.
   push:
+    branches: [ main ]
     paths:
       - 'server/**'
       - 'android/core/**'
@@ -36,14 +38,16 @@ on:
 permissions:
   contents: read
 
-# One run at a time per branch, none cancelled: two close pushes cannot publish out of order.
+# One run at a time per branch. On main none is cancelled: two close pushes cannot publish out of
+# order. On a pull request a new push cancels the run it makes out of date.
 concurrency:
   group: server-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   server:
     runs-on: ubuntu-latest
+    timeout-minutes: 35   # a healthy run takes ~16 min; a hung one must not hold the runner for 6 h
     permissions:
       contents: read
       packages: write   # the image on ghcr.io (only used when it is published)
@@ -177,6 +181,17 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Docker Hub page text
+        # The example version tag ("2.3.12 and so on") becomes the one being published.
+        if: env.PUBLISH == 'true' && env.DOCKERHUB == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          sed -E "s/^- \`[0-9]+\.[0-9]+\.[0-9]+\` and so on/- \`$VERSION\` and so on/" \
+            packaging/dockerhub/README.md > "$RUNNER_TEMP/dockerhub-README.md"
+          grep -q "^- \`$VERSION\` and so on" "$RUNNER_TEMP/dockerhub-README.md" \
+            || { echo "::error::packaging/dockerhub/README.md: the tags line was not found"; exit 1; }
+
       - name: Docker Hub page
         # The repository's description on hub.docker.com, from packaging/dockerhub/README.md.
         if: env.PUBLISH == 'true' && env.DOCKERHUB == 'true'
@@ -186,4 +201,4 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ env.DOCKERHUB_REPOSITORY }}
           short-description: Keeps playlists in sync between music services, on your own server
-          readme-filepath: packaging/dockerhub/README.md
+          readme-filepath: ${{ runner.temp }}/dockerhub-README.md

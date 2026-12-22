@@ -110,8 +110,9 @@ object Cards {
     suspend fun bitmap(url: String, side: Int = 512): Bitmap? = withContext(Dispatchers.IO) {
         synchronized(coverCache) { if (coverCache.containsKey(url)) return@withContext coverCache[url] }
         val bmp = runCatching {
-            // A picture on the user's own server goes signed (CoverAuth), every other as it is.
-            Http.client.newCall(com.xlollx.songport.net.CoverAuth.request(url)).execute().use { r ->
+            // A picture on the user's own server goes signed (CoverAuth), every other as it is; a redirect
+            // to another address goes without the signature (Http.open).
+            Http.open(com.xlollx.songport.net.CoverAuth.request(url)).use { r ->
                 if (!r.isSuccessful) return@use null
                 val bytes = r.body?.bytes() ?: return@use null
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -154,18 +155,22 @@ object Cards {
      * was read from), looked up in their order, four at a time, as [distinctCovers] picks them.
      * What was found so far goes to [found] as it comes, so a caller that stops waiting keeps it.
      */
-    suspend fun distinctCoverUrls(candidates: List<Pair<Track, String>>, want: Int, found: MutableList<String> = ArrayList()): List<String> {
-        pickDistinct(candidates, want) { synchronized(found) { found += it } }
+    suspend fun distinctCoverUrls(
+        candidates: List<Pair<Track, String>>, want: Int, found: MutableList<String> = ArrayList(),
+        /** Each cover kept, with the song it was found for (the Hopback gives its top artists theirs). */
+        onSong: (Track, String) -> Unit = { _, _ -> },
+    ): List<String> {
+        pickDistinct(candidates, want) { t, url -> synchronized(found) { found += url }; onSong(t, url) }
         return synchronized(found) { found.toList() }
     }
 
-    private suspend fun pickDistinct(candidates: List<Pair<Track, String>>, want: Int, onPick: (String) -> Unit = {}): List<Pair<String, Bitmap>> {
+    private suspend fun pickDistinct(candidates: List<Pair<Track, String>>, want: Int, onPick: (Track, String) -> Unit = { _, _ -> }): List<Pair<String, Bitmap>> {
         val picked = ArrayList<Pair<String, Bitmap>>()
         for (batch in candidates.chunked(4)) {
             val got = kotlinx.coroutines.coroutineScope { batch.map { (t, sid) -> async { foundCover(t, sid) } }.map { it.await() } }
-            for (f in got) {
+            for ((i, f) in got.withIndex()) {
                 if (f == null || picked.any { (_, b) -> b === f.second || b.sameAs(f.second) }) continue
-                picked += f; onPick(f.first)
+                picked += f; onPick(batch[i].first, f.first)
                 if (picked.size == want) return picked
             }
         }
@@ -198,14 +203,38 @@ object Cards {
         c.drawRoundRect(r, radius, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = PANEL_LINE; style = Paint.Style.STROKE; strokeWidth = 2f })
     }
 
-    /** The app's name (the build's own: Trackhop on Google Play) and the site, along the bottom edge. */
-    private fun footer(ctx: Context, c: Canvas, w: Int, h: Int) {
+    /**
+     * The app's name (the build's own: Trackhop on Google Play) and the site, along the bottom edge;
+     * with [feature], the feature's name first ("Hopback · Year Rewind  ·  Trackhop"), the site left
+     * out when the line would not fit. [mark], a wordmark drawable (white), stands first for the
+     * feature's name, on the line's baseline ("[hopback] · Year Rewind  ·  Trackhop").
+     */
+    private fun footer(ctx: Context, c: Canvas, w: Int, h: Int, feature: String? = null, mark: Int? = null) {
         val name = ctx.getString(R.string.app_name)
         val p = paint(Color.WHITE, 30f, alpha = 200)
         val brand = paint(Color.WHITE, 30f, bold = true, alpha = 230)
-        val text = "  ·  $SITE"
-        val total = brand.measureText(name) + p.measureText(text)
-        val x = (w - total) / 2
+        val drawn = mark?.let { ContextCompat.getDrawable(ctx, it)?.mutate() }
+        // The wordmark's letters as tall as the text's: its baseline at 0.8 of its height (the p's tail under it).
+        val markH = 34f
+        val markW = drawn?.let { markH * it.intrinsicWidth / it.intrinsicHeight.coerceAtLeast(1) } ?: 0f
+        val lead = when {
+            drawn != null && feature != null -> " · $feature  ·  "
+            drawn != null -> "  ·  "
+            else -> feature?.let { "$it  ·  " }.orEmpty()
+        }
+        val leadW = markW + p.measureText(lead)
+        val site = "  ·  $SITE"
+        val text = if (leadW == 0f || leadW + brand.measureText(name) + p.measureText(site) <= w - 144f) site else ""
+        val total = leadW + brand.measureText(name) + p.measureText(text)
+        var x = (w - total) / 2
+        if (drawn != null) {
+            val top = h - 56f - markH * (171.56f / 213.74f)
+            drawn.setBounds(x.toInt(), top.toInt(), (x + markW).toInt(), (top + markH).toInt())
+            drawn.setTint(Color.argb(230, 255, 255, 255))
+            drawn.draw(c)
+            x += markW
+        }
+        if (lead.isNotEmpty()) { c.drawText(lead, x, h - 56f, p); x += p.measureText(lead) }
         c.drawText(name, x, h - 56f, brand)
         c.drawText(text, x + brand.measureText(name), h - 56f, p)
     }
@@ -918,6 +947,10 @@ object Cards {
         val facts: List<Pair<String, String>>,
         val servicesTitle: String,
         val services: List<Mark>,
+        /** The feature's name on the footer, before the app's ("Hopback · Year Rewind"); none for the cards drawn like it. */
+        val feature: String? = null,
+        /** A wordmark drawn before [feature] for the feature's name (Hopback's: [feature] is then its subtitle alone). */
+        val featureMark: Int? = null,
     )
 
     /** A part of a card laid out top to bottom: its height, and how to draw it with its top at a given y. */
@@ -1218,7 +1251,7 @@ object Cards {
         c.save(); c.clipRect(0f, 0f, w.toFloat(), bottom + 20f)
         for (b in blocks) { b.draw(c, y); y += b.height + gap }
         c.restore()
-        footer(ctx, c, w, h)
+        footer(ctx, c, w, h, card.feature, card.featureMark)
         return bmp
     }
 
@@ -1581,14 +1614,24 @@ object Cards {
 
     // ------------------------------------------------------------------ out of the app
 
-    /** Writes the PNG in the cache and opens the system share sheet on it. */
-    fun share(ctx: Context, bmp: Bitmap, name: String) {
+    /** The cache folder the shared files go in (the only one the provider shares), files over an hour old swept away. */
+    fun shareDir(ctx: Context): File {
         val dir = File(ctx.cacheDir, "cards").apply { mkdirs() }
         dir.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 3_600_000 }?.forEach { it.delete() }
-        val file = File(dir, name.replace(Regex("""[^A-Za-z0-9._-]+"""), "_").take(60) + ".png")
+        return dir
+    }
+
+    /** Writes the PNG in the cache and opens the system share sheet on it. */
+    fun share(ctx: Context, bmp: Bitmap, name: String) {
+        val file = File(shareDir(ctx), name.replace(Regex("""[^A-Za-z0-9._-]+"""), "_").take(60) + ".png")
         FileOutputStream(file).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        shareFile(ctx, file, "image/png")
+    }
+
+    /** Opens the system share sheet on [file] (in [shareDir]) as [mime]. */
+    fun shareFile(ctx: Context, file: File, mime: String) {
         val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".cards", file)
-        val send = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val send = Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         runCatching { ctx.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 

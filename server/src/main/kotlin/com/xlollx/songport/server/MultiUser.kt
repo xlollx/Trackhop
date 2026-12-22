@@ -136,6 +136,19 @@ class MultiUser private constructor(
         // What any Trackhop answers without a password: the health check, the installable app's files.
         if (path == "/health" || (method == "GET" && parts.size == 1 && parts[0] in Pwa.files)) return adminEngine.handler.handle(ex)
         if (path == "/style.css") return send(ex, 200, Html.CSS, "text/css")
+        // The AI assistants' sign-in (OAuthWeb.kt): its metadata and registration are everyone's (the admin's Trackhop
+        // answers them); a code or a refresh token says whose Trackhop gave it. The consent page comes after signing in.
+        if (oauthOpenPath(parts)) {
+            if (method == "POST" && parts.size == 2 && parts[1] in setOf("token", "revoke")) {
+                val body = ex.requestBody.readNBytes(64_001)
+                ex.setStreams(java.io.ByteArrayInputStream(body), null)
+                val form = oauthForm(ex.requestHeaders.getFirst("Content-Type"), body)
+                val given = form["code"] ?: form["refresh_token"] ?: form["token"]
+                val engine = given?.let { t -> listOf(adminEngine).plus(engines.values).firstOrNull { it.acceptsApi.test("OAuth $t", null) } } ?: adminEngine
+                return delegate(engine, ex)
+            }
+            return delegate(adminEngine, ex)
+        }
         // The API and the command line: the token (or the command line's key) says whose Trackhop it is.
         if ((parts.size >= 2 && parts[0] == "api" && parts[1] == "v1") || parts == listOf("mcp")) {
             val header = Api.authOf(ex)

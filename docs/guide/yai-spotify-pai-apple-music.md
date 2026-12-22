@@ -3,6 +3,7 @@ title: ย้ายเพลย์ลิสต์ Spotify ไปยัง Apple 
 description: ย้ายเพลย์ลิสต์และเพลงที่กดถูกใจจาก Spotify ไปยัง Apple Music ฟรี พร้อมซิงก์ให้ตรงกันอยู่เสมอ ด้วยแอป Android โอเพนซอร์ส ไม่ต้องสมัครบัญชี ไม่จำกัดจำนวน และไม่ต้องใช้ Mac
 lang: th
 i18n: spotify-apple
+faq: transfer
 ---
 
 # ย้ายเพลย์ลิสต์ Spotify ไปยัง Apple Music

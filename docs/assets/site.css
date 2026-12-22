@@ -14,7 +14,7 @@
   --yes: #2a6b47;
   --hero-bg: #17181b;
   /* The brand beam (the icon's background, scripts/store_graphics.sh) now lives in the icon and the
-     turntable only; the Wrapped tool's hero still draws it. */
+     turntable only; the Hopback tool's hero still draws it. */
   --beam-angle: 12deg;
   --beam-edge: 80%;
   --beam: linear-gradient(var(--beam-angle), #000 calc(var(--beam-edge) - 230px), #400000 calc(var(--beam-edge) - 4px), #421aff calc(var(--beam-edge) + 4px), #59ffff calc(var(--beam-edge) + 40px), #fff calc(var(--beam-edge) + 305px));
@@ -214,6 +214,7 @@ a.card.link .go { margin-top: 12px; color: var(--link); font-weight: 500; font-s
 
 .shots { margin-top: 8px; }
 .shots img { display: block; width: 100%; }
+.shots video.demo { display: block; width: 100%; height: auto; border-radius: 16px; }
 
 .compare { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: 15px; }
 .compare th, .compare td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--line); }
@@ -253,6 +254,7 @@ a.card.link .go { margin-top: 12px; color: var(--link); font-weight: 500; font-s
 @media (max-width: 700px) {
   .shots .wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .shots img { width: 900px; max-width: none; }
+  .shots video.demo { width: 100%; }
 }
 
 /* VirusTotal results (guide/security) and the home page's line about them. */
@@ -379,6 +381,14 @@ ul.press .press-kind.article { background: #3a3d44; }
 .tools-strip .ti svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .tools-strip b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; }
 .tools-strip small { display: block; font-size: 13px; line-height: 1.35; color: var(--ink-2); }
+/* Hopback first in the menu, before the other tools. */
+.drawer-nav .tools-strip a.hb-feat { grid-template-columns: 44px minmax(0, 1fr) 20px; margin-top: 8px; padding: 14px; border: 1.5px solid var(--accent); background: var(--surface); }
+.drawer-nav .tools-strip a.hb-feat:hover { border-color: var(--accent); background: var(--surface-2); }
+.tools-strip .hb-feat .ti { width: 44px; height: 44px; border-radius: 10px; background: var(--accent); color: var(--accent-ink, #fff); }
+.tools-strip .hb-feat .ti svg { width: 24px; height: 24px; stroke-width: 2; }
+.tools-strip .hb-feat em { display: block; font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+.tools-strip .hb-feat b { font-size: 16px; }
+.tools-strip .hb-go { width: 20px; height: 20px; fill: none; stroke: var(--ink-3); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
 /* trackhop.org/services: one table per group; on a phone each row becomes a card. */
 .svc-legend, .svc-jump { font-size: 15px; }

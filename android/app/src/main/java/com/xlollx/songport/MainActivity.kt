@@ -101,6 +101,7 @@ import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.YouTubeBridgeProvider
 import com.xlollx.songport.providers.YouTubeProvider
+import com.xlollx.songport.sync.EditorReturn
 import com.xlollx.songport.sync.PlaylistLinks
 import com.xlollx.songport.sync.Scheduler
 import com.xlollx.songport.sync.SyncWorker
@@ -109,7 +110,6 @@ import com.xlollx.songport.ui.Helps
 import com.xlollx.songport.ui.tourTarget
 import com.xlollx.songport.ui.AddTrackDialog
 import com.xlollx.songport.ui.AppTopBar
-import com.xlollx.songport.ui.pageBackdrop
 import com.xlollx.songport.ui.themePage
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -221,7 +221,7 @@ class MainActivity : ComponentActivity() {
                 )
                 onDispose {}
             }
-            AppTheme(mode = themeMode, dynamicColor = settings.settings.dynamicColor, style = settings.settings.themeStyle, texture = settings.settings.themeTexture, fillCards = settings.settings.themeFillCards) {
+            AppTheme(mode = themeMode, style = settings.settings.themeStyle, wallpaperAccents = settings.settings.wallpaperAccents, texture = settings.settings.themeTexture, fillCards = settings.settings.themeFillCards) {
                 val isLocked by locked.collectAsState()
                 // The window's shape (phone, phone on its side, tablet), worked out here once for every screen.
                 val config = androidx.compose.ui.platform.LocalConfiguration.current
@@ -350,10 +350,16 @@ class MainActivity : ComponentActivity() {
         // in Settings): the address is handled like a shared one. The app's own callback links stay apart.
         if (i?.action == Intent.ACTION_VIEW) {
             val url = i.dataString
-            // An invite opened from trackhop.org/join (or its QR code): the join form.
-            if (url != null && com.xlollx.songport.shared.Invite.parse(url) != null) {
+            // An invite opened from trackhop.org/join (the verified App Link, or its QR code) or songport://join: the
+            // join form. Trackhop's own addresses are read as that and nothing else (AppLinks): a damaged one
+            // says so, it is never taken for a music link.
+            val own = AppLinks.of(url)
+            if (own != null) {
                 // Shared playlists are 1.18's (Features): before it, the invite only opens the app.
-                if (com.xlollx.songport.Features.v2) com.xlollx.songport.ui.SharedUi.request.value = com.xlollx.songport.ui.SharedUi.Request.Join(url)
+                if (com.xlollx.songport.Features.v2) when (own) {
+                    is AppLinks.Link.Join -> com.xlollx.songport.ui.SharedUi.request.value = com.xlollx.songport.ui.SharedUi.Request.Join(own.text)
+                    AppLinks.Link.Damaged -> if (!restored) messages.value = getString(R.string.shared_link_invalid)
+                }
                 i.action = null
                 return
             }
@@ -506,18 +512,17 @@ private fun MainScreen(
             if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) queued.forEach { com.xlollx.songport.sync.OfflineQueue.cancel(ctx, it) }
         }
     }
-    // Google Play build only: when the syncs running with the app open have all ended well, Google Play may
-    // show its review prompt, rarely (update/ReviewPolicy.kt). The other builds' StoreReview does nothing.
+    // Google Play build only (the other builds' StoreReview never asks): when the syncs running with the app open
+    // have all ended, the review prompt is armed. It is asked later, at a calm moment (below; update/ReviewPolicy.kt).
     val syncsRunning = com.xlollx.songport.sync.SyncState.running.collectAsState().value.isNotEmpty()
     var syncsWereRunning by remember { mutableStateOf(false) }
+    var reviewArmed by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(syncsRunning) {
         if (syncsRunning) syncsWereRunning = true
         else if (syncsWereRunning) {
             syncsWereRunning = false
-            val activity = ctx as? androidx.activity.ComponentActivity
-            if (activity != null && activity.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
-                com.xlollx.songport.update.StoreReview.afterSyncs(activity, Store.get(ctx).data.reports)
-            }
+            // Not while the welcome is on: a run that ends meanwhile arms nothing.
+            if (com.xlollx.songport.update.StoreReview.enabled && store.data.settings.onboardingDone) reviewArmed = true
         }
     }
     // "Back online", once, when the connection returns while the app is open.
@@ -649,6 +654,34 @@ private fun MainScreen(
     var connectNow by rememberSaveable(stateSaver = ProviderSaver) { mutableStateOf<MusicProvider?>(null) }
     var firstSyncFor by rememberSaveable { mutableStateOf<String?>(null) }
     var firstSyncReady by rememberSaveable { mutableStateOf<String?>(null) }
+    // The sync editor, sent to Accounts to connect a service (EditorReturn): kept while it is away and taken back
+    // once the service is signed in. What the user had chosen waits in tabStates; the arrival is what the editor
+    // picks up, once, when it is shown again.
+    var editorTrip by rememberSaveable(stateSaver = EditorTripSaver) { mutableStateOf<EditorReturn.Trip?>(null) }
+    var editorArrival by rememberSaveable(stateSaver = EditorArrivalSaver) { mutableStateOf<EditorReturn.Arrival?>(null) }
+    fun leaveForAccounts(job: SyncJob, side: EditorReturn.Side?, picked: String?) {
+        editorTrip = EditorReturn.Trip(
+            job = job, tab = tab, side = side, picked = picked,
+            signedIn = com.xlollx.songport.ui.Connections.connected(com.xlollx.songport.platform.AndroidEnv.of(ctx)).map { it.id },
+        )
+        editing = null
+        tab = MainActivity.TAB_ACCOUNTS
+        // The service grid, or the service the editor's own chooser picked (Accounts names it and signs in).
+        if (picked != null) addService = picked else addConnector = true
+    }
+    fun returnToEditor(arrived: String?) {
+        val trip = editorTrip ?: return
+        editorArrival = EditorReturn.Arrival(arrived, trip.side)
+        editorTrip = null
+        editing = trip.job
+        tab = trip.tab
+        // What Accounts had open for the trip is over.
+        addConnector = false; addService = null; wizardFor = null
+    }
+    fun dropTrip() {
+        editorTrip?.let { tabStates.removeState(EditorReturn.holderKey(it.job)) }
+        editorTrip = null
+    }
     // New sync › Listen on Alexa (AlexaShortcutDialog).
     var alexaShortcut by rememberSaveable { mutableStateOf(false) }
     // Settings › About › What's new: the newest release's sheet, on demand.
@@ -695,6 +728,26 @@ private fun MainScreen(
     LaunchedEffect(firstSyncFor, authVersion, resumes) {
         val id = firstSyncFor ?: return@LaunchedEffect
         if (Providers.byId(id)?.isConnected(ctx) == true) { firstSyncFor = null; firstSyncReady = id }
+    }
+    // Back to the editor as soon as the service it left for is signed in: a sign-in that ends in the browser, or an
+    // account that needs none. Asked off the main thread: a web connector's answer can be a call to another app.
+    LaunchedEffect(editorTrip, authVersion, resumes, data.settings.connectors) {
+        val trip = editorTrip ?: return@LaunchedEffect
+        val now = try {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.xlollx.songport.ui.Connections.connected(com.xlollx.songport.platform.AndroidEnv.of(ctx)).map { it.id }
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // A connector that cannot say: asked again at the next sign-in or resume.
+            return@LaunchedEffect
+        }
+        EditorReturn.arrived(trip, now)?.let { returnToEditor(it) }
+    }
+    // The way back lasts while the user is on Accounts: another tab, or another sync's editor, lets it go.
+    LaunchedEffect(tab, editing) {
+        if (editorTrip != null && !EditorReturn.stillWanted(tab == MainActivity.TAB_ACCOUNTS, editing != null)) dropTrip()
     }
 
     val newSync by newSyncRequests.collectAsState()
@@ -954,13 +1007,35 @@ private fun MainScreen(
             store.updateSettings { it.copy(whatsNewSeen = newest) }
         }
     }
+    // The review prompt (Google Play build), when armed above: asked only at a calm moment (ReviewPolicy.calm), back on
+    // the Syncs tab with no page, sheet, dialog or first-run step over it, nothing running, nobody ticking syncs, and the
+    // screen still for a few seconds. Coming back to the app counts (resumes). Whether it is due is checked as it is asked.
+    val windowFocused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
+    val reviewCalm = com.xlollx.songport.update.ReviewPolicy.calm(com.xlollx.songport.update.ReviewPolicy.Moment(
+        onSyncsTab = tab == MainActivity.TAB_SYNCS,
+        pageOpen = overlay != null,
+        sheetOpen = whatsNew.isNotEmpty() || newSyncChooser || alexaShortcut || sharedLink != null || sharedTrack != null,
+        covered = !windowFocused,
+        syncRunning = syncsRunning,
+        firstRun = tourStep != null || firstSheet || connectNow != null || firstSyncFor != null || firstSyncReady != null,
+        selecting = syncSelecting.value || syncSelection.value.isNotEmpty(),
+    ))
+    val reviewCalmNow = androidx.compose.runtime.rememberUpdatedState(reviewCalm)
+    LaunchedEffect(reviewArmed, reviewCalm, resumes) {
+        if (!reviewArmed || !reviewCalm) return@LaunchedEffect
+        kotlinx.coroutines.delay(com.xlollx.songport.update.ReviewPolicy.SETTLE_MS)
+        val activity = ctx as? androidx.activity.ComponentActivity ?: return@LaunchedEffect
+        if (!activity.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return@LaunchedEffect
+        reviewArmed = false
+        com.xlollx.songport.update.StoreReview.afterSyncs(activity, store.data) { reviewCalmNow.value && activity.hasWindowFocus() }
+    }
     if (overlay != null) {
         // The tabs' Scaffold (and its snackbar host) is not composed under a full-screen page: its
         // messages ("Link received: choose where to sync it.") show here, above the page's own bottom bar.
         // In a wide window a page is a readable column in the middle; with the keyboard open it ends
         // above it, so the field being typed in scrolls into view.
         Box(Modifier.fillMaxSize().imePadding()) {
-        ReadableWidth { BackAwareScreen(overlay) {
+        ReadableWidth { BackAwareScreen(overlay) { screenKey ->
             when {
                 preview != null -> PreviewScreen(preview, onClose = { previewJob = null }) { j -> Scheduler.runNow(ctx, j.id); previewJob = null }
                 matchesOf != null -> com.xlollx.songport.ui.MatchViewScreen(matchesOf, onClose = { matchesJob = null })
@@ -1015,29 +1090,39 @@ private fun MainScreen(
                 tipsOpen -> com.xlollx.songport.ui.TipsScreen(data, onClose = { tipsOpen = false }, onOpenAutomation = {
                     tipsOpen = false; tab = MainActivity.TAB_SETTINGS; focusAutomation = true
                 })
-                current != null -> SyncEditorScreen(
-                    job = current,
-                    onCancel = { editing = null },
-                    // To Accounts with its service grid open; the sync not saved yet is left.
-                    onConnectService = { editing = null; tab = MainActivity.TAB_ACCOUNTS; addConnector = true },
-                    onAddService = { editing = null; tab = MainActivity.TAB_ACCOUNTS; addService = it.id },
-                    twinName = editingTwinId?.let { store.job(it) }?.takeIf { it.linkedJobId == current.id }?.name,
-                    onSeveral = if (com.xlollx.songport.Features.v2(data.settings)) ({ ref -> editing = null; nwayStart = ref; nwayEdit = com.xlollx.songport.ui.NwayUi.NEW }) else null,
-                    onSave = { job, reverse ->
-                        val previous = store.job(job.id)
-                        saveJob(job)
-                        if (reverse != null) {
-                            saveJob(reverse)
-                        } else previous?.linkedJobId?.let { old ->
-                            // Bidirezionale disattivato: la gemella non ha piu' senso.
-                            store.deleteJob(old); Scheduler.cancel(ctx, old)
-                        }
-                        editing = null
-                        // A sync just made: what its first run would do, before it does it. Not a
-                        // radio sync: its source fills while it listens, there is nothing to show yet.
-                        if (previous == null && job.radio == null) previewJob = job
-                    },
-                )
+                current != null -> {
+                    val editor: @Composable () -> Unit = {
+                        SyncEditorScreen(
+                            job = current,
+                            onCancel = { editing = null },
+                            // To Accounts, with the service grid open or the service picked in the editor's own chooser. The
+                            // editor goes with all it holds (KeptForTrip) and is back when the service is signed in.
+                            onConnectService = { side -> leaveForAccounts(current, side, null) },
+                            onAddService = { service, side -> leaveForAccounts(current, side, service.id) },
+                            arrival = editorArrival, onArrivalTaken = { editorArrival = null },
+                            twinName = editingTwinId?.let { store.job(it) }?.takeIf { it.linkedJobId == current.id }?.name,
+                            onSeveral = if (com.xlollx.songport.Features.v2(data.settings)) ({ ref -> editing = null; nwayStart = ref; nwayEdit = com.xlollx.songport.ui.NwayUi.NEW }) else null,
+                            onSave = { job, reverse ->
+                                val previous = store.job(job.id)
+                                saveJob(job)
+                                if (reverse != null) {
+                                    saveJob(reverse)
+                                } else previous?.linkedJobId?.let { old ->
+                                    // Bidirezionale disattivato: la gemella non ha piu' senso.
+                                    store.deleteJob(old); Scheduler.cancel(ctx, old)
+                                }
+                                editing = null
+                                // A sync just made: what its first run would do, before it does it. Not a
+                                // radio sync: its source fills while it listens, there is nothing to show yet.
+                                if (previous == null && job.radio == null) previewJob = job
+                            },
+                        )
+                    }
+                    // The screen that stays keeps what the editor holds for a trip to Accounts. The one fading out, while
+                    // two overlap, shows its own copy: two screens never share the editor's place in tabStates.
+                    if (screenKey == overlay) com.xlollx.songport.ui.KeptForTrip(tabStates, EditorReturn.holderKey(current), { editorTrip != null }, editor)
+                    else editor()
+                }
             }
         } }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp))
@@ -1106,6 +1191,9 @@ private fun MainScreen(
         }
         VerticalDivider(thickness = Dp.Hairline, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
     }
+    // Back from Accounts, on the way to connect a service for the editor: to the editor, as it was left. Composed before
+    // the tabs' own, which are asked first (a dialog, the keyboard, a selection).
+    androidx.activity.compose.BackHandler(enabled = editorTrip != null) { returnToEditor(null) }
     // A phone on its side: on Syncs the bar slides away as the cards scroll, so two of them fit one above the other.
     // On a tab's own page too (the Syncs search field, a tool's field): Back first closes the keyboard.
     com.xlollx.songport.ui.ImeBackHandler()
@@ -1206,13 +1294,8 @@ private fun MainScreen(
             // With the keyboard open the tab ends above it, so the field being typed in scrolls into view.
             // Not the sync list: its search field is at the top, and the cards go on under the keyboard
             // as they do under the glass bar (the list pads its own end to clear it).
-            // The tab's glow, behind the bar and the page; not under an open tool, which has a bar of its own.
-            // A style with a material of its own draws its page instead (brushed metal, grooves, the face).
-            val themed = !com.xlollx.songport.ui.LocalThemeLook.current.isDefault
-            val backdrop = if (themed || (tab == MainActivity.TAB_TOOLS && toolSubpage) || (tab == MainActivity.TAB_DISCOVER && discoverSubpage)) null else com.xlollx.songport.ui.PageBackdrop.of(tab)
-            // One modifier per glow: recomposing this page does not paint it again.
-            val glow = remember(backdrop) { Modifier.pageBackdrop(backdrop) }
-            Box(Modifier.fillMaxSize().themePage().then(glow).hazeSource(state = haze).padding(top = padding.calculateTopPadding()).then(if (tab == MainActivity.TAB_SYNCS) Modifier else Modifier.imePadding())) {
+            // The style's page behind the bar and the content (brushed metal, grooves, the face).
+            Box(Modifier.fillMaxSize().themePage().hazeSource(state = haze).padding(top = padding.calculateTopPadding()).then(if (tab == MainActivity.TAB_SYNCS) Modifier else Modifier.imePadding())) {
             // A readable column in the middle of a wide window; the sync cards get room for two columns.
             Column(Modifier.fillMaxSize()) {
             // No internet: a slim line at the top of the other tabs (the Syncs tab says it in its status line).
@@ -1252,7 +1335,9 @@ private fun MainScreen(
                         store.deleteJob(j.id); Scheduler.cancel(ctx, j.id)
                         j.linkedJobId?.let { l -> store.deleteJob(l); Scheduler.cancel(ctx, l) }
                     },
-                    onGoToAccounts = { tab = MainActivity.TAB_ACCOUNTS },
+                    // Only the empty tab's "Connect a service" (nothing is connected then): the same few services as "New sync"
+                    // and the end of the welcome pages offer, not the whole catalogue of Accounts (which is "See all services" there).
+                    onGoToAccounts = { firstSheet = true },
                     onReview = { unmatchedReport = it },
                     onOpenTarget = { targetJob = it },
                     onStats = { statsOpen = true },
@@ -1330,6 +1415,18 @@ private val RefSaver = Saver<PlaylistRef?, String>(
 private val JobSaver = Saver<SyncJob?, String>(
     save = { it?.let { j -> com.xlollx.songport.net.json.encodeToString(SyncJob.serializer(), j) } },
     restore = { runCatching { com.xlollx.songport.net.json.decodeFromString(SyncJob.serializer(), it) }.getOrNull() },
+)
+
+/** The sync editor's trip to Accounts in the saved instance state, as JSON. */
+private val EditorTripSaver = Saver<EditorReturn.Trip?, String>(
+    save = { it?.let { t -> EditorReturn.encodeTrip(t) } },
+    restore = { EditorReturn.decodeTrip(it) },
+)
+
+/** What the editor picks up on coming back from that trip, as JSON. */
+private val EditorArrivalSaver = Saver<EditorReturn.Arrival?, String>(
+    save = { it?.let { a -> EditorReturn.encodeArrival(a) } },
+    restore = { EditorReturn.decodeArrival(it) },
 )
 
 private fun newJob() = SyncJob(

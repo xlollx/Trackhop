@@ -60,6 +60,20 @@ class ParityCliTest {
         assertEquals(1, cli("edit", "Road trip", "--strictness", "very").code)
     }
 
+    @Test fun newPlaylistSplitByPartsAndPreviewFromTheCommandLine() {
+        val pv = cli("newfrom", "csv", "Road trip", "split", "--part", "A=artist:Band A", "--rest", "--preview")
+        assertEquals(pv.toString(), 0, pv.code)
+        assertTrue(pv.out, pv.out.contains("Before:") && pv.out.contains("  A (1 songs)") && pv.out.contains("Road trip (rest) (1 songs)"))
+        assertTrue(!File(data, "csv/A.csv").exists())
+        val made = cli("newfrom", "csv", "Road trip", "split", "--part", "A=artist:Band A", "--part", "B=song:Song Two", "--wait")
+        assertEquals(made.toString(), 0, made.code)
+        assertTrue(File(data, "csv/A.csv").readText().contains("Song One") && File(data, "csv/B.csv").readText().contains("Song Two"))
+        assertEquals(0, cli("newfrom", "csv", "Road trip", "sort", "--by", "artist", "--then", "title", "--name", "Two", "--wait").code)
+        assertEquals(0, cli("newfrom", "csv", "Road trip", "group", "--by", "album", "--name", "G", "--wait").code)
+        assertTrue(File(data, "csv/Two.csv").isFile && File(data, "csv/G.csv").isFile)
+        assertEquals(2, cli("newfrom", "csv", "Road trip", "split", "--part", "A=genre:pop").code)
+    }
+
     @Test fun servicesAreFound() {
         assertEquals(0, cli("services", "--kind", "official").code)
         assertTrue(cli("services", "nothing-like-it").out.contains("No service matches"))

@@ -1,0 +1,1 @@
+Trackhop 2.4.2. Düzeltmeler. Qobuz: yeni kimliklerle yeniden yayımlanan bir albümün şarkıları, senkronizasyonu bir hatayla durdurmak yerine yeniden aranıp ekleniyor. Qobuz'da aç artık telefonda çalışıyor (Qobuz mağaza araması) ve bir şarkıyı elle eşleştirirken Qobuz şarkı bağlantısı yapıştırılabiliyor. Desktop ve Docker'da da.

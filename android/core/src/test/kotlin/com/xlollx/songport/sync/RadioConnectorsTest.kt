@@ -94,7 +94,8 @@ class RadioConnectorsTest {
         assertEquals(before.reports, d.reports)
         assertEquals(before.settings.labels, d.settings.labels)
         assertEquals(before.settings.savedSchedules, d.settings.savedSchedules)
-        assertEquals(before.settings.copy(connectors = d.settings.connectors, extraAccounts = d.settings.extraAccounts, radioStations = d.settings.radioStations), d.settings)
+        // And the style key from before Vinyl was the default (data/Looks) is Vinyl's.
+        assertEquals(before.settings.copy(connectors = d.settings.connectors, extraAccounts = d.settings.extraAccounts, radioStations = d.settings.radioStations, themeStyle = "vinyl"), d.settings)
         // Spot checks that the old file did carry them (a field silently dropped by both would pass the equality above).
         d.jobs.first { it.id == "r1" }.let { j ->
             assertEquals(RadioSource("Virgin Radio", virgin, "https://www.virginradio.it", listOf(1, 2, 3, 4, 5), 480, 600), j.radio)

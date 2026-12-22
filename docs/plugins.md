@@ -1,115 +1,208 @@
 ---
-title: Trackhop plugins
-description: "Plugins add playlists, links and search to Trackhop from other sources. The Trackhop plugin list, and how to add a plugin on Android, Desktop and Docker."
+title: Connector plugins for Trackhop
+description: "How Trackhop connector plugins work: an Android app holds a service login and answers Trackhop's requests. Trackhop Bridge is the reference plugin."
 ---
-<style>
-  /* The parts about every plugin show only in the full view (never in the view for the store versions, ?from=play). */
-  [data-full] { display: none; }
-  html.plugins-full [data-full] { display: block; }
-  .plugin { border: 1px solid rgba(127,127,127,.35); border-radius: 12px; padding: 12px 16px; margin: 12px 0; }
-  .plugin.picked { border-color: #5b3fd9; box-shadow: 0 0 0 2px rgba(91,63,217,.25); }
-  .plugin h3 { margin: 0 0 4px; }
-  .plugin .meta { opacity: .75; font-size: .9em; }
-  .plugin .notice { font-size: .9em; }
-</style>
+# Connector plugins
 
-# Plugins
+Trackhop talks to music services through their official APIs. Some services have no open API, or
+make the official route heavy for a single user (a developer account, a paid program, a daily quota).
+For those, Trackhop defines an **open connector interface**: a separate Android app, a *plugin*, can
+hold the login to a service and answer Trackhop's requests for playlists and tracks. Trackhop does not
+include, download or install plugins; it discovers one that is already installed and offers its
+services in the account picker.
 
-Plugins add playlists, links and search to Trackhop from sources it does not include. A **web plugin**
-is an address on the web that answers a small, open interface: Trackhop reads its answers and never
-runs its code, and before it adds one it shows what the plugin asks to do and lets you choose.
+## How a plugin is discovered
 
-**To add one:** in Trackhop, open Settings › Web plugins and pick it from the list. On Desktop and
-Docker: Settings › Plugins, or `trackhop plugins add <id>`.
+A plugin declares an activity that handles the intent action `com.xlollx.songport.action.CONNECTOR`
+and carries a `<meta-data>` entry named `com.xlollx.songport.connector.authority` with the authority of
+its `ContentProvider`. Trackhop calls that provider with `ContentResolver.call()`; the methods and their
+arguments are documented in the reference implementation below. The provider must verify the caller's
+package and signing certificate before answering.
 
-<div id="plugin-list" aria-live="polite"><p>Loading the plugin list…</p></div>
-<noscript><p>The plugin list needs JavaScript. In Trackhop, Settings › Web plugins shows the same list.</p></noscript>
+## Known plugins
 
-<p id="plugins-show-all" hidden><a class="button" href="/plugins">Show all plugins</a></p>
+### Trackhop Bridge
 
-<div data-full markdown="1">
+[Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) is the reference plugin, by the same
+author, free and open source (GPL-3.0). It is distributed on GitHub only, never on Google Play.
+It adds:
 
-## Plugin apps
+- **YouTube Music** without a Google Cloud project and without quota.
+- **Amazon Music**, which has no open API at all.
+- **Spotify** and **Apple Music** sign-in without creating a developer app or paying for the Apple
+  Developer Program (the official routes stay available in Trackhop).
+- **Deezer** sign-in for people who cannot create a Deezer developer app, now that Deezer no
+  longer registers new ones (the official route stays available in Trackhop).
+- **SoundCloud** with your account (preview): your sets and liked tracks as sources and destinations,
+  and public SoundCloud links.
+- **LiveOne** and **Qobuz** sign-in, and **Anghami** sign-in (preview), which have no official route in Trackhop.
+- The public **NetEase Cloud Music**, **QQ Music** and **Anghami** playlist links, and the songs of
+  **TikTok** videos: the store builds reach those pages only through the plugin.
 
-Some plugins are Android apps you install yourself, outside Trackhop. Trackhop checks who signed an
-installed plugin app against this list before it uses it. How they talk to Trackhop:
-[the connector interface](/plugin-interface).
+Read this before installing: the Bridge uses the same web interfaces the services' own web players use,
+not official APIs. That is against those services' terms of use, it can stop working whenever a service
+changes something, and in the worst case a service could restrict the account you sign in with. The
+Bridge shows a notice and asks for your acceptance before any sign-in. Your passwords are typed only on
+the services' own pages and are never stored; the Bridge keeps the session cookies, encrypted on the
+phone, and hands Trackhop only the data or short-lived tokens it needs.
 
-## Making a plugin
+**The Trackhop APK from GitHub and the F-Droid version already include these connectors**: add the
+service from Accounts › Add connector and sign in there, the notice comes first. The separate Bridge
+app is only for the Google Play and AppGallery versions of Trackhop:
+[latest release](https://github.com/xlollx/Trackhop-Bridge/releases/latest).
 
-A web plugin is a manifest (`manifest.json`) and a few JSON answers: its playlists, the links it reads,
-search. The GET part works from static hosting. The interface, the manifest format, a complete demo
-plugin and the checks a plugin goes through before it is listed are in the
-[Trackhop plugin list's repository](https://github.com/xlollx/trackhop-plugins).
+## Methods
 
-</div>
+Every method is a `ContentResolver.call(authority, method, arg, extras)`. The answer is a `Bundle`:
+`error` (a message to show as is) when the call failed, otherwise the fields below. Listings are
+JSON in `json`; playlists are `{id, name, count, owned, description}`; tracks are
+`{id, title, artists, album, durationMs, setVideoId, uri, explicit, addedAt, kind, year, available, isrc}`
+unless said otherwise. Long listings come in pages: `tracks` methods take `offset` and answer
+`json`, `total` and, when more follow, `next`.
 
-<script>
-(function () {
-  var params = new URLSearchParams(location.search);
-  var fromPlay = params.get('from') === 'play';
-  var picked = params.get('id') || decodeURIComponent((location.hash || '').slice(1));
-  if (!fromPlay) document.documentElement.classList.add('plugins-full');
-  else document.getElementById('plugins-show-all').hidden = false;
-  var BASE = 'https://xlollx.github.io/trackhop-plugins/';
-  var box = document.getElementById('plugin-list');
+Every service has `<service>.status` (`connected`, `account`, `version`: the plugin's versionCode)
+and `<service>.disconnect`. Trackhop treats a service as served when its status answers `connected`
+at all; a plugin that does not know a service answers `error`.
 
-  function el(tag, text, cls) {
-    var e = document.createElement(tag);
-    if (text != null) e.textContent = String(text);
-    if (cls) e.className = cls;
-    return e;
-  }
-  function link(href, text) {
-    // Only https addresses from the list, opened without handing this page over.
-    if (typeof href !== 'string' || href.indexOf('https://') !== 0) return null;
-    var a = el('a', text);
-    a.href = href;
-    a.rel = 'noopener nofollow';
-    return a;
-  }
-  function forStores(p) { return p.kind === 'web' && p.play === true && p.official === true; }
+**Several accounts of one service** (Trackhop 1.15): every call may carry a `slot` extra (`"2"`, `"3"`…)
+naming an extra account of the service, which the plugin keeps apart from the first one (its own
+session, its own WebView profile); the login activities take the same `slot` extra. Absent or empty,
+the call is about the account there has always been, exactly as before. A plugin that keeps accounts
+apart says so with `slots` in its status answers (`true` for the services that take a slot, `false`
+for the ones that serve one account: Amazon Music, SoundCloud); Trackhop never sends a slot to a
+plugin whose status answers carry no `slots`, since it would serve the first account to every slot.
 
-  function show(list) {
-    box.textContent = '';
-    var shown = list.filter(function (p) { return p && typeof p.id === 'string' && (!fromPlay || forStores(p)); });
-    if (!shown.length) { box.appendChild(el('p', 'No plugin is listed yet.')); return; }
-    shown.forEach(function (p) {
-      var card = el('div', null, 'plugin');
-      card.id = p.id;
-      if (p.id === picked) card.className += ' picked';
-      card.appendChild(el('h3', p.name));
-      var meta = [p.author ? 'by ' + p.author : '', p.version ? 'version ' + p.version : '', p.kind === 'app' ? 'Android app' : 'web plugin', p.official ? '' : 'unofficial']
-        .filter(Boolean).join(' · ');
-      card.appendChild(el('div', meta, 'meta'));
-      card.appendChild(el('p', p.description));
-      if (!p.official && p.notice) card.appendChild(el('p', p.notice, 'notice'));
-      var caps = p.capabilities || {};
-      var does = ['playlists', 'links', 'search', 'write'].filter(function (k) { return caps[k] === true; });
-      if (does.length) card.appendChild(el('div', 'It can: ' + does.join(', '), 'meta'));
-      var id = el('div', null, 'meta');
-      id.appendChild(document.createTextNode('Id: '));
-      id.appendChild(el('code', p.id));
-      card.appendChild(id);
-      var links = el('p');
-      [link(p.homepage, 'Home page'), link(p.source, 'Source')].forEach(function (a) {
-        if (a) { if (links.childNodes.length) links.appendChild(document.createTextNode(' · ')); links.appendChild(a); }
-      });
-      if (links.childNodes.length) card.appendChild(links);
-      box.appendChild(card);
-    });
-    if (picked && document.getElementById(picked)) document.getElementById(picked).scrollIntoView();
-  }
+| Namespace | Methods |
+|-----------|---------|
+| (none) YouTube Music | `status`, `disconnect`, `channels`, `channel`, `playlists`, `playlistInfo`, `tracks`, `search`, `stats`, `create`, `add`, `remove`, `rename`, `delete`, `visibility`, `reorder` |
+| `amazon.` | `status`, `disconnect`, `playlists`, `tracks`, `search`, `create`, `add`, `remove`, `rename`, `delete`, `visibility` |
+| `spotify.` | `status`, `disconnect`, `token`, `playlists`, `version`, `playlistInfo`, `tracks`, `search`, `track`, `create`, `add`, `remove`, `rename`, `delete`, `visibility`, `reorder` |
+| `apple.` | `status`, `disconnect`, `tokens` |
+| `deezer.` | `status`, `disconnect`, `playlists`, `playlistInfo`, `version`, `tracks`, `search`, `track`, `create`, `add`, `remove`, `rename`, `delete` |
+| `soundcloud.` | `status`, `disconnect`, `playlists`, `playlistInfo`, `version`, `tracks`, `search`, `create`, `add`, `remove`, `reorder`, `rename`, `visibility`, `delete` |
+| `liveone.` | `status`, `disconnect`, `presets`, `search`, `add` |
+| `anghami.` | `status`, `disconnect`, `playlists`, `tracks`, `search`, `create`, `add`, `remove`, `rename`, `delete` |
+| `qobuz.` | `status`, `disconnect`, `playlists`, `tracks`, `search`, `create`, `add`, `remove`, `rename`, `visibility`, `delete`, `offer`, `editions`, `album` |
+| `net.` | `status`, `fetch`, `chunk`: the public pages of the link sources and TikTok, for the store builds |
+| `audio.` | `recognize`: the song in a TikTok video's sound |
 
-  fetch(BASE + (fromPlay ? 'index-play.json' : 'index.json'), { credentials: 'omit' })
-    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(function (index) {
-      if (index.index !== 1 || !Array.isArray(index.plugins)) throw new Error('format');
-      show(index.plugins);
-    })
-    .catch(function () {
-      box.textContent = '';
-      box.appendChild(el('p', 'The plugin list is not available right now. In Trackhop, Settings › Web plugins shows it too.'));
-    });
-})();
-</script>
+### Deezer (`deezer.*`, Trackhop Bridge 1.5.0)
+
+The web player's gateway for the account, Deezer's public catalogue API for search. Ids are Deezer's
+track and playlist ids (the same as the official API's). `__liked__` is the favourite tracks.
+
+| Method | `arg` | `extras` | Answer |
+|--------|-------|----------|--------|
+| `deezer.playlists` | | | `json`: playlists, without the "Loved tracks" one |
+| `deezer.playlistInfo` | playlist id | | `json`: one playlist |
+| `deezer.version` | playlist id or `__liked__` | | `version`: a checksum that changes with the content |
+| `deezer.tracks` | playlist id or `__liked__` | `offset` | `json` (tracks, with `isrc`), `total`, `next` |
+| `deezer.search` | query | `isrc` (optional) | `json`: tracks; by ISRC first when given |
+| `deezer.track` | track id | | `json`: one track, or `null` |
+| `deezer.create` | | `name`, `description` | `json`: the new playlist (private) |
+| `deezer.add` / `deezer.remove` | playlist id or `__liked__` | `ids` (track ids) | empty; removal is by track id |
+| `deezer.rename` | playlist id | `name` | empty |
+| `deezer.delete` | playlist id | | empty |
+
+### SoundCloud (`soundcloud.*`, Trackhop Bridge 1.5.0)
+
+`api-v2.soundcloud.com` with the web app's client id and the account's OAuth token. A playlist id is
+a numeric set id, `__liked__` for the liked tracks, or the path of a public page (`user/sets/slug`,
+`user/likes`, read-only). Tracks are **SoundCloud's own track objects**, trimmed to `id`, `kind`,
+`title`, `user.username`, `publisher_metadata` (`artist`, `album_title`, `isrc`, `explicit`),
+`duration`, `full_duration`, `permalink_url`, `policy`, `release_date`, `display_date`,
+`created_at`, plus `liked_at` for liked tracks: Trackhop reads them with the same parser as public
+SoundCloud links.
+
+| Method | `arg` | `extras` | Answer |
+|--------|-------|----------|--------|
+| `soundcloud.playlists` | | | `json`: own sets, then liked sets (`owned` false) |
+| `soundcloud.playlistInfo` | set id or page path | | `json`: one playlist |
+| `soundcloud.version` | set id or page path | | `version`: last modification and size (none for likes) |
+| `soundcloud.tracks` | set id, `__liked__` or page path | `offset` | `json` (track objects), `total`, `next` |
+| `soundcloud.search` | query | | `json`: track objects |
+| `soundcloud.create` | | `name`, `description` | `json`: the new set (private) |
+| `soundcloud.add` | set id or `__liked__` | `ids` | empty; appended to the set (500 tracks at most) |
+| `soundcloud.remove` | set id or `__liked__` | `ids` | empty; every copy of each track leaves the set |
+| `soundcloud.reorder` | set id | `ids`: the set's full track list in the new order | empty; refused when the set changed |
+| `soundcloud.rename` | set id | `name` | empty |
+| `soundcloud.visibility` | set id | `public` | empty |
+| `soundcloud.delete` | set id | | empty |
+
+Sign-in activities are started with the actions `com.xlollx.songport.ytmbridge.DEEZER_LOGIN` and
+`com.xlollx.songport.ytmbridge.SOUNDCLOUD_LOGIN` (next to `LOGIN`, `AMAZON_LOGIN`, `SPOTIFY_LOGIN`,
+`APPLE_LOGIN`, `LIVEONE_LOGIN`, `ANGHAMI_LOGIN` and `QOBUZ_LOGIN`). Before the first Deezer or SoundCloud sign-in the notice is shown again, since
+its text now names them.
+
+### Amazon Music saved albums and followed artists (`amazon.*` with `__albums__` or `__artists__`, Trackhop Bridge 1.11.0)
+
+The albums the user "liked" in the web player (Library › Albums) and the artists they follow
+(Library › Artists), through the methods that already take a playlist id: `amazon.tracks` with `arg`
+`__albums__` or `__artists__` answers `json`, the albums (`kind` `album`) or artists (`kind` `artist`,
+the name as `title`), ids being Amazon's ASINs; `amazon.add` with `ids` saves each album or follows
+each artist and answers `duplicates` empty, or `error` when Amazon did not take one; `amazon.remove`
+with `ids` removes each one and answers `kept`, the ones Amazon still names as saved or followed.
+`amazon.search` with the extra `kind` `album` or `artist` finds albums or artists. Trackhop asks for
+them only of a plugin whose status reports `version` 58 or more; an older one would read `__albums__`
+or `__artists__` as a playlist id.
+
+### Qobuz Liked songs in a two-way pair (`qobuz.tracks` with `__liked__`, `qobuz.offer`)
+
+The favourite tracks are Trackhop's Liked songs on Qobuz. The first page (`offset` 0) of
+`qobuz.tracks` with `arg` `__liked__` also answers `likedTotal`, the favourites Qobuz counts (its
+`tracks.total`), and `likedSkipped`, JSON: the entries Qobuz gave that cannot be read (no id or no
+title), each with what it had. `total` stays the entries listed, and later pages and other playlists
+carry neither key. Trackhop takes a song gone from the favourites for an unlike only when the tracks
+listed and the skipped entries make that count. `qobuz.offer` with `arg` a track id looks the track
+up (Qobuz's `track/get`) and answers `offer`: `playable` (Qobuz streams it: it was unliked),
+`unavailable` (not found, not shown or not streamed: no unlike) or `unknown` (the answer does not
+say: not confirmed, as without the lookup). A failed lookup answers `error` and, where it has one,
+`status`: Qobuz's HTTP status (401 for a session ended, 429 for a limit, 503 when the site turned the
+lookup away). A plugin without them gives no count and answers `error` ("unknown method") to
+`qobuz.offer`: Trackhop then removes at most five songs gone from the favourites without a
+confirmation, as before.
+
+### Qobuz editions not offered in a country (`qobuz.editions`, `qobuz.album`)
+
+From Trackhop 2.4.3, when Qobuz refuses a track it no longer offers and a search finds no other id,
+Trackhop looks for the same song on the album's other editions. `qobuz.editions` with `arg` a search
+text (artist and album) and `track` in the extras (the refused track's id) answers `json`: album rows
+(`kind` `album`), from the catalogue search and the discography of the track's artist, the track's
+own album last; `own`: that album's id, where known; `said` tells what was found, for the log. `qobuz.album` with `arg` an album id answers
+`json`: its tracks, as `qobuz.search` gives them (also used for an album's link pasted in the review).
+A plugin without them answers `error` ("unknown method"): Trackhop then searches as before.
+
+### TicketOne pages for Concerts (`ticketone.read`)
+
+For Discover › Concerts in Italy (Trackhop 2.0 and later): `arg` is the address of a search or artist page of
+www.ticketone.it (nothing else is opened). The plugin opens it in a WebView out of sight, at least
+1.5 seconds after the previous one, and answers in `json` what the page shows: `state` (`ready`,
+`empty`, `challenge`, `consent`, `waiting` or `error`), `ld` (the texts of its JSON-LD scripts),
+`cards` (event links with the text around them) and `artists` (artist links). Trackhop reads the
+dates out of it. A plugin that does not know the method answers `error` ("unknown method"), and
+Trackhop then shows the TicketOne search button only.
+
+### Vivaticket for Concerts (`vivaticket.read`, Trackhop Bridge 1.11.0)
+
+For Discover › Concerts in Italy (Trackhop 2.0 and later), in the store builds (the GitHub and F-Droid builds ask Vivaticket
+themselves): `arg` is an address of Vivaticket's gateway, `https://apigatewayb2cstore.vivaticket.com/api/`
+followed by `Home/Search/`, `Artist/` or `Event/` (nothing else is asked); `extras` may carry
+`userAgent`, Trackhop's own (a browser's is never used: the plugin then names itself as Trackhop).
+The plugin makes that one GET, without cookies, sign-in or key, at least a second after the previous
+one, follows no redirect, and answers `code` (the HTTP status) and `json` (the body). Trackhop paces
+the requests too, reads the dates out of the answers and, on an error status or an answer it no
+longer understands, leaves Vivaticket alone for an hour. Trackhop asks it only of a plugin whose
+status reports `version` 58 or more.
+
+### setlist.fm browsed without a key (`com.xlollx.songport.ytmbridge.SETLIST_BROWSE`, Trackhop Bridge 1.11.0)
+
+For Discover › Setlists (Trackhop 2.0 and later) in the store builds (the GitHub and F-Droid builds have their own screen):
+an activity Trackhop starts for a result with this action, with the extra `artist` (its search on
+setlist.fm opens) or `link` (a setlist.fm concert page). It shows www.setlist.fm in a plain WebView
+with its normal user agent; the person browses it and opens a concert. While a concert's page is
+shown, a bar offers **Add to a playlist** and **Make a playlist**; the tap reads that page once and
+answers `RESULT_OK` with `html` (the page's og:title tag, date box and song labels, as the page has
+them), `url` (the page's address) and `existing` (`true` for "Add to a playlist"). Nothing else is
+asked of setlist.fm, nothing in the background. Only Trackhop gets the answer: started by another
+app, the screen closes at once. Trackhop starts it only when the plugin's status reports `version`
+58 or more, and says to update the plugin otherwise.

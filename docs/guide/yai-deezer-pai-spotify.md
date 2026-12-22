@@ -3,6 +3,7 @@ title: ย้ายเพลย์ลิสต์ Deezer ไป Spotify
 description: ย้ายเพลย์ลิสต์และเพลงโปรดจาก Deezer ไป Spotify ฟรี พร้อมซิงค์ให้ตรงกันอยู่เสมอ โอเพนซอร์ส ใช้ได้บน Android, Windows, macOS, Linux และ Docker
 lang: th
 i18n: deezer-spotify
+faq: transfer
 ---
 
 # ย้ายเพลย์ลิสต์ Deezer ไป Spotify

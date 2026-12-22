@@ -1,0 +1,80 @@
+# Trackhop with an updater beside it. The updater is off until you ask for it.
+#
+#   docker compose up -d                        Trackhop alone (update it by hand: docker compose pull && docker compose up -d)
+#   docker compose --profile autoupdate up -d   Trackhop and its updater: a new version is installed at night,
+#                                               or with one click in Settings › Updates
+#
+# The steps (the token, the schedule, the button) and what the updater may and may not do: README.md in this folder.
+
+name: trackhop-autoupdate
+
+services:
+  trackhop:
+    image: ghcr.io/xlollx/trackhop:latest
+    container_name: trackhop
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - trackhop-data:/data
+    environment:
+      SONGPORT_URL: ${TRACKHOP_URL:-http://127.0.0.1:8080}
+      SONGPORT_PASSWORD: ${TRACKHOP_PASSWORD:?Set TRACKHOP_PASSWORD in .env (copy .env.example to .env)}
+      TZ: ${TZ:-UTC}
+    labels:
+      # The updater touches a container only when it has both of these labels: Trackhop, and nothing else on this machine.
+      com.centurylinklabs.watchtower.enable: "true"
+      com.centurylinklabs.watchtower.scope: trackhop
+    # Docker keeps what a container writes to its output: without a limit that file grows for months.
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  trackhop-updater:
+    # Watchtower, as kept up by nicholas-fedor (the original, containrrr/watchtower, was archived in December 2025).
+    # Pinned by version and by digest: it only changes when you change it (README.md: updating the updater).
+    image: ghcr.io/nicholas-fedor/watchtower:1.25.0@sha256:319ead263bd498962c50c15fa7ba829cbbda002ca59a059847e72b3668c7f907
+    container_name: trackhop-updater
+    profiles: ["autoupdate"]
+    restart: unless-stopped
+    volumes:
+      # How it replaces a container. The Docker socket is root on this machine, in effect: it is given to this
+      # container only (nothing reaches it from outside: no port is published), never to Trackhop's.
+      # The long form, so that a Docker whose socket is elsewhere (rootless, Podman) says so instead of
+      # getting an empty folder made in its place; then change `source` to your socket.
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        bind:
+          create_host_path: false
+    environment:
+      TZ: ${TZ:-UTC}
+      # Only containers with the labels above are looked at, and only those of the scope "trackhop".
+      WATCHTOWER_LABEL_ENABLE: "true"
+      WATCHTOWER_SCOPE: trackhop
+      # The old image goes once the new one runs.
+      WATCHTOWER_CLEANUP: "true"
+      # When it looks for a new version by itself: six fields (second minute hour day month weekday), in your time zone.
+      # Every night at 04:30 here; TRACKHOP_UPDATE_SCHEDULE in .env changes it.
+      WATCHTOWER_SCHEDULE: "${TRACKHOP_UPDATE_SCHEDULE:-0 30 4 * * *}"
+      # "Update now" in Trackhop (Settings › Updates) asks here: POST /v1/update with the token below.
+      # TRACKHOP_UPDATE_AUTOMATIC=false in .env keeps the schedule off: it then updates only on that click.
+      WATCHTOWER_HTTP_API_ENDPOINTS: update
+      WATCHTOWER_HTTP_API_PERIODIC_POLLS: "${TRACKHOP_UPDATE_AUTOMATIC:-true}"
+      # The token is read from the secret file (secrets/updater-token), never written in this file.
+      WATCHTOWER_HTTP_API_TOKEN: /run/secrets/updater-token
+    secrets:
+      - updater-token
+    # No published port: Trackhop reaches the updater by its name, http://trackhop-updater:8080, inside this project's network.
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+secrets:
+  updater-token:
+    file: ./secrets/updater-token
+
+volumes:
+  trackhop-data:

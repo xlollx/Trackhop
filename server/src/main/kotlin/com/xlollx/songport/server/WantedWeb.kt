@@ -96,6 +96,8 @@ internal fun Web.apiWanted(ex: HttpExchange, method: String, rest: List<String>,
             val folder = env.store.data.settings.wantedFolder.isNotBlank() && env.may(Permissions.FOLDERS)
             json(200, buildJsonObject { put("origin", origin); put("received", arr.size); put("kept", kept); put("folder", folder) })
         }
+        // Send the missing songs' albums to the person's own Lidarr (LidarrWeb.kt): off until its address and key are saved.
+        rest.take(2) == listOf("wanted", "lidarr") -> return apiLidarr(ex, method, rest, json, error)
         rest == listOf("wanted", "got") && method == "POST" -> {
             val b = apiJson(ex) ?: return true.also { error(400, "Send JSON: {\"ids\": [...], \"got\": true}.") }
             val ids = (b["ids"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: return true.also { error(400, "\"ids\" is the list of entry ids (GET /api/v1/wanted).") }
@@ -114,6 +116,7 @@ private val WANTED_FORMATS = listOf(Wanted.Format.CSV to "CSV", Wanted.Format.SI
 internal fun Web.wantedPage(r: Web.Req) {
     val title = "Missing on my server"
     if (r.method == "POST" && r.form["action"] == "folder") return wantedFolderSave(r)
+    if (r.method == "POST" && r.form["action"]?.startsWith("lidarr-") == true) return lidarrAction(r)
     if (r.method == "POST") {
         val ids = r.rawForm.filter { it.first == "id" }.map { it.second }
         val got = r.form["action"] != "untick"
@@ -139,6 +142,7 @@ internal fun Web.wantedPage(r: Web.Req) {
     if (servers.isEmpty() && env.store.data.wantedImports.isEmpty()) {
         body.append("""<p>None of your syncs goes to your own server yet.</p></div>""")
         body.append(wantedFolderCard())
+        body.append(lidarrCard(sync))
         return send(r.ex, 200, page(title, body.toString()))
     }
     // The choices are links (GET): the filter is part of the address, so a download keeps it.
@@ -164,6 +168,7 @@ internal fun Web.wantedPage(r: Web.Req) {
     }
     body.append("</div>")
     body.append(wantedFolderCard())
+    body.append(lidarrCard(sync))
     body.append("""<p class="muted">The songs not found on every service, not only your server: <a href="/tools/notfound">Songs not found</a>.</p>""")
     if (list.isEmpty()) {
         body.append("""<div class="card ok">Nothing missing${if (all) "" else " (or you got it all)"}.</div>""")

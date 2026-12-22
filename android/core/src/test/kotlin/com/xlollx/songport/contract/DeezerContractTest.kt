@@ -5,6 +5,7 @@ import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.DeezerProvider
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.Offer
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -148,7 +149,7 @@ class DeezerContractTest : ContractTest() {
 
     @Test fun createRenameVisibilityReorderDelete() = runBlocking {
         json("""{"id":908622995}""")
-        repeat(4) { json("true") }
+        repeat(5) { json("true") }
         assertEquals("908622995", dz.createPlaylist(env, UNICODE, "d").id)
         dz.renamePlaylist(env, "908622995", LONG)
         dz.setPlaylistVisibility(env, "908622995", true)
@@ -157,6 +158,10 @@ class DeezerContractTest : ContractTest() {
         val c = next()
         assertCall(c, "POST", api, "/user/me/playlists")
         assertEquals(UNICODE, c.query("title"))
+        // Making a playlist takes the title only: the description is a second call.
+        val d = next()
+        assertCall(d, "POST", api, "/playlist/908622995")
+        assertEquals("d", d.query("description"))
         assertEquals(LONG, next().query("title"))
         assertEquals("true", next().query("public"))
         val o = next()
@@ -198,6 +203,36 @@ class DeezerContractTest : ContractTest() {
     @Test fun likedTracksAreNewestFirst() = runBlocking {
         json(page(listOf(track(1), track(2), track(3).replace("${1_700_000_003}", "${1_700_000_002}")), 3, null))
         assertEquals(listOf("1003", "1002", "1001"), dz.tracks(env, MusicProvider.LIKED_ID).map { it.id })
+    }
+
+    // ---- what a two-way sync asks of Liked songs (SyncEngine.goneLikes)
+
+    @Test fun likedCountIsDeezersTotalWithTheEntriesWithoutAnId() = runBlocking {
+        assertNull(dz.likedCount(env))
+        json(page(listOf(track(1), """{"title":"Ghost","artist":{"name":"Nobody"},"time_add":1700000001,"type":"track"}""", track(2)), 4, null))
+        assertEquals(listOf("1002", "1001"), dz.tracks(env, MusicProvider.LIKED_ID).map { it.id })
+        val count = dz.likedCount(env)!!
+        assertEquals(4, count.total)
+        assertEquals(listOf("" to "Nobody – Ghost"), count.skipped.map { it.id to it.toString() })
+        assertTrue(env.logs.toString(), env.logs.any { "Liked songs: 1 entry without an id, not readable on Deezer: Nobody – Ghost" in it })
+        assertTrue("two read and one skipped are not the four Deezer counts", !count.whole(2))
+    }
+
+    @Test fun aSongIsOfferedWhenDeezerSaysItIsReadable() = runBlocking {
+        json(track(5))
+        assertEquals(Offer.PLAYABLE, dz.offer(env, "1005"))
+        assertCall(next(), "GET", api, "/track/1005")
+        json(track(5, readable = false))
+        assertEquals(Offer.UNAVAILABLE, dz.offer(env, "1005"))
+        json("""{"error":{"type":"DataException","message":"no data","code":800}}""")
+        assertEquals(Offer.UNAVAILABLE, dz.offer(env, "1005"))
+        json("""{"id":1005,"title":"Song 5"}""")
+        assertEquals(Offer.UNKNOWN, dz.offer(env, "1005"))
+        // Deezer down, or its quota used up window after window: the error carries the status, and the sync ends its lookups.
+        text("boom", 500)
+        assertEquals(500, (runCatching { dz.offer(env, "1005") }.exceptionOrNull() as ProviderException).code)
+        repeat(4) { json("""{"error":{"type":"Exception","message":"Quota limit exceeded","code":4}}""") }
+        assertEquals(429, (runCatching { dz.offer(env, "1005") }.exceptionOrNull() as ProviderException).code)
     }
 
     @Test fun likedVersionAndChecksum() = runBlocking {

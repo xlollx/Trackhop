@@ -15,6 +15,8 @@ import com.xlollx.songport.providers.LibreFmProvider
 import com.xlollx.songport.providers.MalojaProvider
 import com.xlollx.songport.providers.LyrionProvider
 import com.xlollx.songport.providers.MopidyProvider
+import com.xlollx.songport.providers.KodiProvider
+import com.xlollx.songport.providers.AlbumsGeneratorProvider
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.AnghamiProvider
 import com.xlollx.songport.providers.GaanaProvider
@@ -87,10 +89,12 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         Factory(PlexProvider.SERVICE) { PlexProvider(it) },
         Factory(LyrionProvider.SERVICE) { LyrionProvider(it) },
         Factory(MopidyProvider.SERVICE) { MopidyProvider(it) },
+        Factory(KodiProvider.SERVICE) { KodiProvider(it) },
         Factory(MalojaProvider.SERVICE) { MalojaProvider(it) },
         Factory(LastFmProvider.SERVICE) { LastFmProvider(it) },
         Factory(LibreFmProvider.SERVICE) { LibreFmProvider(it) },
         Factory(ListenBrainzProvider.SERVICE) { ListenBrainzProvider(it) },
+        Factory(AlbumsGeneratorProvider.SERVICE) { AlbumsGeneratorProvider(it) },
         Factory(com.xlollx.songport.providers.OsuProvider.SERVICE) { com.xlollx.songport.providers.OsuProvider(it) },
         Factory(com.xlollx.songport.providers.BeatSaberProvider.SERVICE) { com.xlollx.songport.providers.BeatSaberProvider(it) },
         Factory(com.xlollx.songport.providers.CloneHeroProvider.SERVICE) { com.xlollx.songport.providers.CloneHeroProvider(it) },
@@ -139,6 +143,8 @@ class Config(
     val locale = env["SONGPORT_LOCALE"]
     /** Several people, each with their own services and syncs (MultiUser.kt): needs SONGPORT_PASSWORD, the admin's. */
     val multiUser = env["SONGPORT_MULTIUSER"]?.trim()?.lowercase() in setOf("1", "true", "yes", "on")
+    /** SONGPORT_OAUTH=false: AI assistants cannot sign in with OAuth here, whatever each person's switch says (OAuth.kt). */
+    val oauthAllowed = env["SONGPORT_OAUTH"]?.trim()?.lowercase() !in setOf("0", "false", "no", "off")
 
     /** Keys given to the container instead of being typed in the page (same names as the app's build). */
     val buildDefaults: Map<String, String> = buildMap {
@@ -216,6 +222,7 @@ fun launch(
     val runner = Runner(env, edition)
     val web = Web(env, runner, Auth(env), config.password, version, edition, onQuit, onShow, account, sharedRoot, config.user)
     web.extraHosts = config.extraHosts
+    web.oauth.allowed = config.oauthAllowed
     return Launched(env, runner, web, version, config, edition)
 }
 

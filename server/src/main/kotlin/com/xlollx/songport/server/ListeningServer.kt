@@ -43,11 +43,17 @@ internal object ServerListening {
         }
     }
 
-    /** The choices offered for a Wrapped: one Spotify, the official sign-in standing for both when both are connected. */
-    fun choices(env: Env): List<Pair<Listening.Source, MusicProvider>> {
-        val all = sources(env)
-        return if (all.any { it.first == Listening.Source.SPOTIFY }) all.filterNot { it.first == Listening.Source.SPOTIFY_WEB } else all
-    }
+    /**
+     * The music services connected whose library (playlists and liked songs) a Hopback can be made from, several
+     * together: every one, a service whose plays are read too ([Listening.libraryServices]).
+     */
+    fun libraries(env: Env): List<MusicProvider> = Listening.libraryServices(
+        Providers.connectors().filter { it.requiresAuth && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING && it.isConnected(env) },
+    )
+
+    /** The choices offered for a Hopback among [all]: one Spotify, the official sign-in standing for both when both are connected. As the app's wrappedChoices. */
+    fun choices(all: List<Pair<Listening.Source, MusicProvider>>): List<Pair<Listening.Source, MusicProvider>> =
+        if (all.any { it.first == Listening.Source.SPOTIFY }) all.filterNot { it.first == Listening.Source.SPOTIFY_WEB } else all
 
     /** A service's name as people know it: "Spotify (web)" is Spotify. */
     fun brand(p: MusicProvider): String = com.xlollx.songport.sync.Wrapped.brandName(p.familyName)

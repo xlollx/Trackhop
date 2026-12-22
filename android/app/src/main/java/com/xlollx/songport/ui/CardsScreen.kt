@@ -149,8 +149,9 @@ internal fun PlaylistSource(label: String, initialLink: String?, snackbar: Snack
                 ?: Providers.connectors().firstOrNull { it.familyName == named?.familyName && it.canRead(ctx, r.playlistId) }
         }
         when {
-            ref == null -> say(ctx.getString(R.string.link_invalid))
-            provider == null -> say(ctx.getString(R.string.link_not_connected, named?.displayName ?: ref.providerId))
+            // A service this build cannot read is named, not "not recognised" (#163).
+            ref == null -> say(unreadableLinkSentence(ctx, text, null) ?: ctx.getString(R.string.link_invalid))
+            provider == null -> say(unreadableLinkSentence(ctx, text, ref) ?: ctx.getString(R.string.link_not_connected, named?.displayName ?: ref.providerId))
             else -> {
                 val got = runCatching { provider.playlistInfo(ctx, ref.playlistId) }
                 val failed = got.exceptionOrNull()?.takeIf { provider.reportsLinkErrors(ref.playlistId) && it !is kotlinx.coroutines.CancellationException }
@@ -196,6 +197,8 @@ internal fun PlaylistSource(label: String, initialLink: String?, snackbar: Snack
                 )
             },
             other = if (mode == null) ({
+                // As the link is pasted: that this build cannot read its service, if so (#163).
+                val unreadable = rememberUnreadableLink(link)
                 Column(Modifier.padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedTextField(
                         value = link, onValueChange = { link = it; sheetError = null }, singleLine = true, modifier = Modifier.fillMaxWidth(),
@@ -205,7 +208,7 @@ internal fun PlaylistSource(label: String, initialLink: String?, snackbar: Snack
                             else TextButton(enabled = link.isNotBlank(), onClick = { scope.launch { resolve(link) } }) { Text(stringResource(R.string.link_use)) }
                         },
                     )
-                    sheetError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                    (sheetError ?: unreadable)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
                 }
             }) else null,
         )
