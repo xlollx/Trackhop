@@ -1134,7 +1134,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `PATCH /api/v1/labels/{label}` | Rename a label or give it another colour: its syncs follow. |
 | `DELETE /api/v1/labels/{label}` | Delete a label: its syncs keep their colour, without the name. |
 | `GET /api/v1/syncs/{sync}` | One sync and its last runs. `fresh` says whether its source is as it was at the last run (`current`, `changed`, `unknown`; `null` until checked, in the background); `?fresh=check` looks it up now. |
-| `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals (on a sync of a [multi sync](#multi-syncs), a change of changes, twoWay or twoWayRemovals is refused, 409: use the multi sync's calls); `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "explicitOnly", "sameAlbum", "studioOnly"}`; `explicitOnly` makes the explicit choice a rule: only that version, a song the destination has only the other way is skipped and listed in the run's `noVersionTracks`) and `keepOrder` (the destination keeps the source's order). |
+| `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals (on a sync of a [multi sync](#multi-syncs), turning twoWay off is refused, 409: use the multi sync's calls, also to change how it follows); `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "explicitOnly", "sameAlbum", "studioOnly"}`; `explicitOnly` makes the explicit choice a rule: only that version, a song the destination has only the other way is skipped and listed in the run's `noVersionTracks`) and `keepOrder` (the destination keeps the source's order). |
 | `DELETE /api/v1/syncs/{sync}` | Delete a sync (the playlists stay as they are); the other half of a two-way pair goes with it. A sync of a [multi sync](#multi-syncs) is refused (409): delete the multi sync, or its target. |
 | `POST /api/v1/syncs/{sync}/run` | Start a sync now; anyway=true after a run held back by the target's size check; `{"confirmRemovals": true}` lets this run make the removals a run holds back. |
 | `POST /api/v1/syncs/{sync}/stop` | Stop a running sync. |
@@ -1174,7 +1174,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 
 A multi sync's syncs are in `GET /api/v1/syncs` too, each with `multi` (the multi sync's `id` and
 `name`; `null` for any other sync). Delete them, or change how they follow, with these calls, which
-keep the multi sync whole: by themselves they are refused (409). A multi sync without `source` is one
+keep the multi sync whole: one of them deleted, or its two-way turned off, by itself is refused (409). A multi sync without `source` is one
 whose source was deleted by itself in an earlier version: delete it, or make a target the source.
 
 **Runs**

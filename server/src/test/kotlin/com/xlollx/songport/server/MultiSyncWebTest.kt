@@ -405,14 +405,10 @@ class MultiSyncWebTest {
             assertEquals(no.body(), 409, no.statusCode())
             assertTrue(no.body(), no.body().contains("multi sync \\\"Mix\\\"") && no.body().contains("/api/v1/multi/${g.id}") && no.body().contains("trackhop multi delete"))
         }
-        for ((id, change) in listOf(source.down.id to """{"twoWay": false}""", twoWay.down.id to """{"twoWayRemovals": false}""", exact.down.id to """{"changes": "add"}""",
-            exact.down.id to """{"changes": "archive"}""", exact.down.id to """{"twoWay": true}"""))
-            assertEquals("$change", 409, api("PATCH", "syncs/$id", change).statusCode())
+        for (id in listOf(source.down.id, twoWay.down.id)) assertEquals(409, api("PATCH", "syncs/$id", """{"twoWay": false}""").statusCode())
         // The web's own forms, by themselves or with others.
-        for (path in listOf("delete", "schedule")) {
-            val to = post("/syncs/${source.down.id}/$path", "").location()
-            assertTrue(to, to.startsWith("/multi/${g.id}?err=") && to.contains("multi sync Mix"))
-        }
+        val to = post("/syncs/${source.down.id}/delete", "").location()
+        assertTrue(to, to.startsWith("/multi/${g.id}?err=") && to.contains("multi sync Mix"))
         assertTrue(post("/syncs/bulk", "action=delete-confirmed&job=${enc(exact.down.id)}").location().startsWith("/multi/${g.id}?err="))
         // The command line says it too.
         val (code, _, err) = cli("delete", source.down.id)
@@ -442,6 +438,37 @@ class MultiSyncWebTest {
         env.store.upsertJob(SyncJob("classic", "Classic", PlaylistRef("fa", "mix", "mix"), PlaylistRef("fd", "dmix", "dmix")))
         assertEquals("null", api("GET", "syncs/classic").obj()["multi"].toString())
         assertEquals(200, api("DELETE", "syncs/classic").statusCode())
+    }
+
+    /** What 2.4.5 took for one sync of a multi sync, other than deleting or splitting it, is still taken. */
+    @Test fun howASyncOfAMultiSyncFollowsIsStillChangedByItself() {
+        createFromForm()
+        val (source, exact, twoWay) = members()
+        fun patch(id: String, change: String) = api("PATCH", "syncs/$id", change).let { assertEquals(change + it.body(), 200, it.statusCode()); env.store.job(id)!! }
+        assertFalse(patch(twoWay.down.id, """{"twoWayRemovals": false}""").twoWayRemovals)
+        assertTrue(patch(twoWay.down.id, """{"twoWayRemovals": true}""").twoWayRemovals)
+        assertFalse(patch(exact.down.id, """{"changes": "add"}""").mirrorRemovals)
+        assertTrue(patch(exact.down.id, """{"changes": "archive"}""").archive)
+        // A target that keeps its additions made an exact copy.
+        assertEquals(200, api("PATCH", "multi/${group().id}/targets/${exact.down.id}", """{"way": "keep"}""").statusCode())
+        val copy = patch(exact.down.id, """{"changes": "mirror"}""")
+        assertTrue(copy.toString(), copy.mirrorRemovals && !copy.twoWayRemovals)
+        // The web's form for one sync.
+        val form = "name=Renamed&schedule=DAILY&changes=add&twoWayRemovals=on"
+        assertFalse(post("/syncs/${source.down.id}/schedule", form).location().contains("err="))
+        assertEquals("Renamed", env.store.job(source.down.id)!!.name)
+        assertEquals(source.up!!.id, env.store.job(source.down.id)!!.linkedJobId)
+        assertEquals(3, members().size)
+        assertTrue(patch(exact.down.id, """{"twoWay": true}""").linkedJobId != null)
+    }
+
+    @Test fun theFormOfASyncOfAMultiSyncIsSavedWithoutSplittingIt() {
+        val g = createFromForm()
+        val id = members()[0].down.id
+        val to = post("/syncs/$id/schedule", "name=Renamed&schedule=DAILY&changes=add&pair=1").location()
+        assertTrue(to, to.startsWith("/multi/${g.id}?err=Saved") && to.contains("part of the multi sync Mix"))
+        assertEquals("Renamed", env.store.job(id)!!.name)
+        assertTrue(members()[0].main)
     }
 
     @Test fun aMultiSyncLeftWithoutItsSourceHasACardAndCanBeMendedOrDeleted() {

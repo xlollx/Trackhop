@@ -260,15 +260,8 @@ internal fun Web.apiSyncs(ex: HttpExchange, method: String, rest: List<String>, 
                 if (j.radio == null) j = matched(matching(ratings(changed(linked(timed(j, b), b), b), b), b), b)
                 else (b["radio"] as? JsonObject)?.let { w -> j = j.copy(radio = radioWindowOf(j.radio!!, w)) }
                 j = grouped(coloured(j, b), b, env.store.data.settings.labels)
-                if (group != null) {
-                    // How a sync of a multi sync follows is the group's: the rest changes here as for any sync, its links as they are.
-                    val split = b.flag("twoWay")?.let { it != (env.store.job(job.linkedJobId.orEmpty()) != null) } == true || b.flag("twoWayRemovals")?.let { it != job.twoWayRemovals } == true ||
-                        j.mirrorRemovals != job.mirrorRemovals || j.archive != job.archive
-                    if (split) throw MultiSyncPart(multiPart(job, group))
-                    return@runCatching j
-                }
                 // Two-way made or unmade, and whether removals travel too (Pairs.kt); the other half follows below.
-                pairing(j, b.flag("twoWay"), b.flag("twoWayRemovals"))
+                pairing(job, j, b.flag("twoWay"), b.flag("twoWayRemovals"))
             }.getOrElse { e -> return true.also { if (e is MultiSyncPart) error(409, e.message!!) else bad(e) } }
             val warning = conflictWarning(edited)
             env.store.upsertJob(edited)

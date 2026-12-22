@@ -73,6 +73,19 @@ internal fun multiPart(job: SyncJob, group: SharedGroup): String = "\"${job.name
     "The whole multi sync: DELETE /api/v1/multi/${group.id}, trackhop multi delete, or the tool delete_multi_sync. " +
     "One target: DELETE or PATCH /api/v1/multi/${group.id}/targets/<syncId>, trackhop multi remove-target or multi way."
 
+/**
+ * [pairing] of [changed], a sync that was [job], kept whole when it is one of a multi sync: its two-way
+ * is not turned off by itself ([MultiSyncPart]), and a target that keeps its additions, marked by
+ * removals with no other half ([Nway.keepsMine]), stays one unless the change is about just that.
+ */
+internal fun Web.pairing(job: SyncJob, changed: SyncJob, twoWay: Boolean?, removals: Boolean?): SyncJob {
+    val group = multiOf(job) ?: return pairing(changed, twoWay, removals)
+    if (twoWay == false && job.linkedJobId?.let { env.store.job(it) } != null) throw MultiSyncPart(multiPart(job, group))
+    val keeps = job.twoWayRemovals && job.linkedJobId == null && twoWay != true && removals != false &&
+        changed.mirrorRemovals == job.mirrorRemovals && changed.archive == job.archive
+    return if (keeps) changed else pairing(changed, twoWay, removals)
+}
+
 /** The multi syncs with no source left (its syncs deleted one by one, when that was not refused yet): in no list, they still run. */
 internal fun Web.multiWithoutSource(): List<SharedGroup> = env.store.data.let { d -> d.groups.filter { Nway.isGroup(it) && Nway.anchor(d, it) == null } }
 

@@ -1373,10 +1373,10 @@ if (location.hash.length > 1) {
                 if (rest.getOrNull(1) == "removals") return heldRemovals(r, job)
                 if (rest.getOrNull(1) == "matches" && rest.size == 2 && r.method != "POST") return matchViewPage(r, job)
                 // A sync of a multi sync is shown, run and changed with its group.
-                // Deleted, or its form saved, by itself, it would leave the group's other syncs running without it.
+                // Deleted by itself, it would leave the group's other syncs running without it.
                 multiOf(job)?.let { g ->
                     if (r.method != "POST") return redirect(r.ex, "/multi/${q(g.id)}")
-                    if (rest.getOrNull(1) in setOf("delete", "schedule")) return redirect(r.ex, "/multi/${q(g.id)}?err=${q("${job.name} is part of the multi sync ${g.name}: change it or delete it here.")}")
+                    if (rest.getOrNull(1) == "delete") return redirect(r.ex, "/multi/${q(g.id)}?err=${q("${job.name} is part of the multi sync ${g.name}: change it or delete it here.")}")
                 }
                 if (r.method != "POST") return syncPage(r, job)
                 when (rest.getOrNull(1)) {
@@ -1418,8 +1418,8 @@ if (location.hash.length > 1) {
                         var refused: String? = null
                         val saved = runCatching {
                             val twoWay = if (offered) r.form["twoWay"] == "on" else null
-                            pairing(changed, twoWay, if (offered) twoWay == true && r.form["twoWayRemovals"] == "on" else if (paired) r.form["twoWayRemovals"] == "on" else null)
-                        }.recoverCatching { e -> refused = e.message ?: e.javaClass.simpleName; pairing(changed, null, null) }
+                            pairing(job, changed, twoWay, if (offered) twoWay == true && r.form["twoWayRemovals"] == "on" else if (paired) r.form["twoWayRemovals"] == "on" else null)
+                        }.recoverCatching { e -> refused = if (e is MultiSyncPart) "it is part of the multi sync ${multiOf(job)?.name}, changed or deleted here" else e.message ?: e.javaClass.simpleName; pairing(job, changed, null, null) }
                             .getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
                         val warning = conflictWarning(saved)
                         // The colour and its name as the app's "Style" saves them: a name makes or renames a
@@ -1430,7 +1430,8 @@ if (location.hash.length > 1) {
                         }
                         env.store.job(saved.id)?.let { settlePair(job, it) }
                         val rest = warning?.let { " $it" }.orEmpty()
-                        redirect(r.ex, refused?.let { "$back?err=${q("Saved, except two-way: $it$rest")}" } ?: "$back?ok=${q("Saved.$rest")}")
+                        val shown = multiOf(job)?.let { "/multi/${q(it.id)}" } ?: back
+                        redirect(r.ex, refused?.let { "$shown?err=${q("Saved, except two-way: $it$rest")}" } ?: "$shown?ok=${q("Saved.$rest")}")
                     }
                     "radio" -> {
                         if (!env.may(Permissions.RADIO)) return send(r.ex, 403, page("Radio sync", NOT_ALLOWED))
