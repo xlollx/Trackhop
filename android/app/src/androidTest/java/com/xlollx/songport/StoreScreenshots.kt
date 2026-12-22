@@ -99,7 +99,7 @@ class StoreScreenshots {
     private val fourth = if (play) "tidal" else "amazon"
     private val fourthName = if (play) "TIDAL" else "Amazon Music"
     /** The first song not found of "Metal & More"'s last run, opened on "Why wasn't it matched?". */
-    private val MISSING_FIRST = "Master of Puppets (Live in Seattle)"
+    private val MISSING_FIRST = "Master of Puppets (Live)"
     /** The multi sync's third service: Deezer in the full build; Jellyfin in the Play build, where Deezer is not offered to new users. */
     private val third = if (play) "jellyfin" else "deezer"
 
@@ -500,7 +500,7 @@ class StoreScreenshots {
         fun t(id: String, title: String, artist: String, album: String, sec: Int) =
             com.xlollx.songport.model.Track(id = id, title = title, artists = listOf(artist), album = album, durationMs = sec * 1000L)
         val missing = listOf(
-            t(spotify.id(700), MISSING_FIRST, "Metallica", "Live Shit: Binge & Purge", 567),
+            t(spotify.id(700), MISSING_FIRST, "Metallica", "Live at Grimey's", 567),
             t(spotify.id(701), "Chop Suey! - Live at Big Day Out", "System of a Down", "Live Sessions", 214),
             t(spotify.id(702), "Numb / Encore", "Linkin Park", "Collision Course", 205),
         )

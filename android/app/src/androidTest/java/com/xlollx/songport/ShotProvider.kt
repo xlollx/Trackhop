@@ -161,7 +161,7 @@ object Demo {
         Triple("37i9dQZF1DX9qNs32fujYe", "Metal & More", 86),
         Triple("6UeSakyzhiEt4NB3UAd6NQ", "Road Trip 2026", 73),
         Triple("1h0CEZCm6IbFTbxThn6Xcs", "Chill Evening", 48),
-        Triple("4cRo44TavIHN54w46OqRVc", "Workout", 60),
+        Triple("4cRo44TavIHN54w46OqRVc", "Workout", 20),
     )
 
     const val LINK_ID = "PLDemoMetalAndMore2026xx"
