@@ -6,6 +6,7 @@ import android.service.notification.StatusBarNotification
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -55,6 +56,15 @@ class SyncNotificationFlowTest : FlowTest() {
         SemanticsMatcher.expectValue(SemanticsProperties.ProgressBarRangeInfo, ProgressBarRangeInfo.Indeterminate), useUnmergedTree = true,
     ).fetchSemanticsNodes().size
 
+    /**
+     * A style whose cards draw the progress as a bar: on Vinyl, the default, it is the ring of the card's record, with
+     * no bar to look at.
+     */
+    private fun cardsWithABar() = instr.runOnMainSync { store.updateSettings { it.copy(themeStyle = "satin") } }
+
+    /** What the header's round Sync all button says it is doing ("3 syncs paused"): words for TalkBack, not a text. */
+    private fun waitHeader(words: String) = waitNode("the header saying \"$words\"", hasContentDescription(words))
+
     @Test
     fun threeSyncsAtOnceShowOneOngoingNotification() {
         // Each target already exists, so each sync reads it too: a second place to hold them.
@@ -67,6 +77,7 @@ class SyncNotificationFlowTest : FlowTest() {
         val ids = jobs.map { it.id }.toSet()
         // App state is written from the main thread.
         instr.runOnMainSync { store.update { it.copy(jobs = jobs) }; store.flush() }
+        cardsWithABar()
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Sync number 1")
 
@@ -116,14 +127,14 @@ class SyncNotificationFlowTest : FlowTest() {
             hold.complete(Unit)
             waitFor("all three parked", 20_000) { SyncState.parked.value == ids && jobs.all { SyncState.run(it.id) == SyncState.Run.PAUSED } }
             val pausedTitle = plural(R.plurals.syncs_paused, 3, 3)
-            waitText(pausedTitle)
+            waitHeader(pausedTitle)
             waitText(plural(R.plurals.status_paused, 3, 3))
             waitText(s(R.string.sync_paused))
             waitGone(s(R.string.pill_pausing))
             assertEquals("no card says Syncing while paused", 0, count(s(R.string.pill_running)))
-            assertFalse("the top pill no longer says running", exists(title))
+            assertEquals("the header no longer says running", 0, compose.onAllNodes(hasContentDescription(title), useUnmergedTree = true).fetchSemanticsNodes().size)
             waitNode("a frozen bar", hasTestTag(PAUSED_BAR_TAG))
-            // Nothing spins: no top-pill spinner, no sweeping card bar.
+            // Nothing spins: no spinner in the header, no sweeping card bar.
             waitFor("no moving progress indicator") { indeterminate() == 0 }
             waitFor("the notification says paused") {
                 val now = ongoing().singleOrNull()
@@ -134,10 +145,10 @@ class SyncNotificationFlowTest : FlowTest() {
             }
             assertEquals(1, ongoing().size)
 
-            // A tap on the top pill resumes them all: back to running, held at the target's read.
+            // A tap on the header's button resumes them all: back to running, held at the target's read.
             click(pausedTitle)
             waitFor("all three resumed") { SyncState.paused.value.isEmpty() && SyncState.parked.value.isEmpty() && SyncState.running.value.keys == ids }
-            waitText(title)
+            waitHeader(title)
             waitText(s(R.string.pill_running))
             assertEquals(0, count(s(R.string.sync_paused)))
             assertEquals(0, count(s(R.string.pill_pausing)))
@@ -170,6 +181,7 @@ class SyncNotificationFlowTest : FlowTest() {
     fun stopWhilePausedEndsTheSync() {
         val job = SyncJob("job-stop", "Paused then stopped", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", null, "Road Trip stop"))
         instr.runOnMainSync { store.update { it.copy(jobs = listOf(job)) }; store.flush() }
+        cardsWithABar()
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText(job.name)
         val hold = CompletableDeferred<Unit>()

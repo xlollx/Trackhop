@@ -357,6 +357,9 @@ abstract class FlowTest {
     protected fun clickInDialog(text: String) =
         tap(compose.onAllNodes(hasClickAction() and hasText(text) and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.isDialog())).onFirst(), text)
 
+    /** Discover is open: Hopback, on top, is a wordmark (a picture that says its name), not a text. */
+    protected fun waitDiscover() = waitNode("Hopback on Discover", hasContentDescription(s(com.xlollx.songport.R.string.hopback_name)))
+
     /** "Which service?" is open and its services have come (it opens with its title alone while they are read). */
     protected fun waitChooser() {
         waitText(s(com.xlollx.songport.R.string.connector_pick_title))

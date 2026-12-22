@@ -23,7 +23,7 @@ class DiscoverV2StateKeptFlowTest : FlowTest() {
 
     private fun openConcerts() {
         launch(tabIntent(MainActivity.TAB_DISCOVER))
-        waitText(s(R.string.discover_wrapped_title))
+        waitDiscover()
         clickTile(s(R.string.discover_concerts_title))
     }
 
@@ -73,7 +73,7 @@ class DiscoverV2StateKeptFlowTest : FlowTest() {
         repeat(3) { b.add(com.xlollx.songport.sync.ListeningExport.Play(at + it * 400_000L, 240_000, "Karma Police", "Radiohead", source = com.xlollx.songport.sync.ListeningExport.Source.SPOTIFY)) }
         com.xlollx.songport.sync.ListeningExport.keep(app.env, b.build())
         launch(tabIntent(MainActivity.TAB_DISCOVER))
-        waitText(s(R.string.discover_wrapped_title))
+        waitDiscover()
         clickTile(s(R.string.discover_lifetime_title))
         // The sums kept are shown with no file; the section opened stays open.
         waitText(s(R.string.lifetime_top_artists))
@@ -93,7 +93,7 @@ class DiscoverV2StateKeptFlowTest : FlowTest() {
             "tester", listOf(com.xlollx.songport.sync.Discogs.Item(1810187, "Kid A", "Radiohead", 2000)), at = System.currentTimeMillis(),
         ))
         launch(tabIntent(MainActivity.TAB_DISCOVER))
-        waitText(s(R.string.discover_wrapped_title))
+        waitDiscover()
         clickTile(s(R.string.discover_myrecords_title))
         click(s(R.string.myrecords_tab_wantlist))
         // The wantlist kept is shown (Discogs cannot be reached here); the alert's dialog opens on the bell.
@@ -122,7 +122,7 @@ class DiscoverV2StateKeptFlowTest : FlowTest() {
             ), at = System.currentTimeMillis(),
         ))
         launch(tabIntent(MainActivity.TAB_DISCOVER))
-        waitText(s(R.string.discover_wrapped_title))
+        waitDiscover()
         clickTile(s(R.string.discover_myrecords_title))
         // The collection kept is shown (Discogs cannot be reached here).
         waitText("Kid A")

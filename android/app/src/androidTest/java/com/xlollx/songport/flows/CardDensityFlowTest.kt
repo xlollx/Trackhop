@@ -212,8 +212,8 @@ class CardDensityFlowTest : FlowTest() {
         }
         log("card heights (dp): $heights")
         assertTrue("each size smaller than the one before: $heights", heights.zipWithNext().all { (a, b) -> b < a - 8 })
-        // A small card keeps where the playlist stands: its short bar and "x / y" (the previews' small card).
-        waitText(" / 8", substring = true)
+        // A small card keeps where the playlist stands: how much of its source the target holds.
+        waitText(s(R.string.coverage_short, 100))
 
         store.updateSettings { it.copy(cardSize = "large") }
         launch(tabIntent(MainActivity.TAB_SETTINGS))
