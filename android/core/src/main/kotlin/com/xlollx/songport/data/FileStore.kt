@@ -575,6 +575,8 @@ open class FileStore(val dir: File) {
      */
     private fun scheduleWrite() {
         synchronized(lock) {
+            // Closed: the state changes in memory only, for whoever still reads it.
+            if (writer.isShutdown) return
             pendingWrite?.cancel(false)
             pendingWrite = writer.schedule({ writeNow() }, WRITE_DELAY_MS, TimeUnit.MILLISECONDS)
         }
@@ -591,6 +593,8 @@ open class FileStore(val dir: File) {
      * each taking the state once it holds the lock, so an older state never lands over a newer one.
      */
     private fun write(): Boolean = synchronized(writeLock) {
+        // Closed: the file is another store's now, and nothing here is written over it.
+        if (closed) return false
         val snapshot = _state.value
         // Whole or not at all (AtomicFiles): a write cut short leaves the last state saved in place.
         try {
@@ -610,6 +614,22 @@ open class FileStore(val dir: File) {
     fun flush() {
         synchronized(lock) { pendingWrite?.cancel(false); pendingWrite = null }
         writeNow()
+    }
+
+    @Volatile private var closed = false
+
+    /**
+     * The last state to the file, then nothing more, for good: no write waiting, no thread left, and
+     * whatever still changes this store afterwards (a sync winding down) changes it in memory only,
+     * with [commit] answering false. For a store that stops while the process goes on and another
+     * opens the same folder: a server for several people restarting one person's Trackhop, where the
+     * old store written again later (at the end of the process, weeks on) took the folder back to the
+     * day it stopped. The app never closes its store, nor does a server for one person.
+     */
+    fun close() {
+        synchronized(lock) { pendingWrite?.cancel(false); pendingWrite = null; writer.shutdown() }
+        // Under the lock every write holds: one under way ends first, and none starts after this one.
+        synchronized(writeLock) { write(); closed = true }
     }
 
     // --- helper di comodo ---

@@ -26,6 +26,8 @@ object LocalKey {
     const val FILE = "cli.json"
 
     @Volatile private var key: String? = null
+    /** What takes the file away when the process ends; [stop] does it sooner. */
+    @Volatile private var onExit: Thread? = null
 
     /** A new key for this run, written with the loopback address of [port] into [dataDir]. */
     fun write(dataDir: File, port: Int) {
@@ -40,7 +42,18 @@ object LocalKey {
         tmp.writeText(text)
         Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
         key = made
-        Runtime.getRuntime().addShutdownHook(Thread { if (key == made) runCatching { target.delete() } })
+        onExit = Thread { if (key == made) runCatching { target.delete() } }.also { Runtime.getRuntime().addShutdownHook(it) }
+    }
+
+    /**
+     * The Trackhop that wrote the key stops while the process goes on (a person's, on a shared
+     * server): its file goes now, as it would at the end, the key opens nothing more, and nothing of
+     * it waits for the process to end.
+     */
+    fun stop() {
+        onExit?.let { hook -> runCatching { Runtime.getRuntime().removeShutdownHook(hook) }; hook.run() }
+        onExit = null
+        key = null
     }
 
     /** True for "Bearer <this run's key>" from the loopback address. */

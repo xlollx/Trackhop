@@ -26,7 +26,6 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.security.SecureRandom
 import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 
@@ -449,9 +448,10 @@ object Notify {
             .build()
     }
 
-    /** One thread or two, apart from the syncs: a slow channel never holds a run. */
+    /** One thread or two, apart from the syncs: a slow channel never holds a run. Idle ones end after a minute, so none outlives an engine that stopped. */
     private val pool: ExecutorService by lazy {
-        Executors.newFixedThreadPool(2) { r -> Thread(r, "notify").apply { isDaemon = true } }
+        java.util.concurrent.ThreadPoolExecutor(2, 2, 60, TimeUnit.SECONDS, java.util.concurrent.LinkedBlockingQueue()) { r -> Thread(r, "notify").apply { isDaemon = true } }
+            .apply { allowCoreThreadTimeOut(true) }
     }
 
     private fun base(url: String): HttpUrl = url.trim().trimEnd('/').toHttpUrlOrNull() ?: throw IllegalArgumentException("not an address")
