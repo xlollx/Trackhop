@@ -79,15 +79,15 @@ def appgallery_json(rows, now):
         "columns": columns, "days": len(rows), "totals": totals, "last_day": rows[-1]}}}
 
 
-# What each store publishes: how it is written, and the figure downloads.py takes from it.
+# What each store publishes: how it is written, the figure downloads.py takes from it, and the column it sums.
 STORES = {
-    "play": (play_json, lambda d: d["totals"]["Daily User Installs"]),
-    "appgallery": (appgallery_json, lambda d: d["reports"][KIND]["totals"]["Total downloads"]),
+    "play": (play_json, lambda d: d["totals"]["Daily User Installs"], "Daily User Installs"),
+    "appgallery": (appgallery_json, lambda d: d["reports"][KIND]["totals"]["Total downloads"], "Total downloads"),
 }
 
 
 def publish(store, reports, saved, out, today):
-    build, figure = STORES[store]
+    build, figure, column = STORES[store]
     fresh = [r for f in sorted(reports.glob("*.csv")) for r in read(f) if r.get("Date")]
     if not fresh:
         print(f"::warning::No {store} report could be read: the published figures stay.")
@@ -95,7 +95,8 @@ def publish(store, reports, saved, out, today):
     daily = f"{store}-daily.csv"
     kept = [r for r in read(saved / daily) if r.get("Date")] if (saved / daily).exists() else []
     days = {r["Date"]: r for r in kept}
-    days.update({r["Date"]: r for r in fresh})
+    # A day cut short in the new report does not take the place of a whole one.
+    days.update({r["Date"]: r for r in fresh if r["Date"] not in days or number(r.get(column)) is not None or number(days[r["Date"]].get(column)) is None})
     rows = [days[d] for d in sorted(days)]
     data = build(rows, datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
 

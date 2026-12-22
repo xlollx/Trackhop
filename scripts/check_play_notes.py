@@ -4,9 +4,9 @@
     check_play_notes.py BASE_BUILD_GRADLE
 
 BASE_BUILD_GRADLE is android/app/build.gradle as the pull request's base has it. When the versionCode
-changes, play/whatsnew/<versionCode>/ must have every language of play/whatsnew/204, each text within
-Play's 500 characters and naming nothing the Play build leaves out: Trackhop Bridge, plugins, "(web)"
-connectors or unofficial routes (packaging/README.md, Google Play).
+changes, play/whatsnew/<versionCode>/ must have the twelve languages, and every text there within Play's
+500 characters and naming nothing the Play build leaves out: Trackhop Bridge, plugins, "(web)"
+connectors, unofficial routes, F-Droid or Ko-fi (packaging/README.md, Google Play).
 """
 import re
 import sys
@@ -15,11 +15,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NOTES = ROOT / "play/whatsnew"
 GRADLE = ROOT / "android/app/build.gradle"
-COMPLETE = "204"
+LANGUAGES = "de-DE en-US es-ES fr-FR it-IT ja-JP ko-KR pl-PL pt-BR ru-RU tr-TR zh-CN".split()
 LIMIT = 500
 # In the twelve languages of the notes.
 FORBIDDEN = re.compile("|".join((
     r"\bbridge\b",
+    r"\bf-?droid\b|\bko-?fi\b",
     r"plug-?in|complemento|\bwtyczk|\beklenti|плагин|プラグイン|插件|플러그인|"
     r"\b(?:module|modules) d['’]extension|\berweiterungsmodul",
     r"[(（]\s*web\s*[)）]",
@@ -38,8 +39,8 @@ def code(gradle):
 
 
 def problems(folder):
-    for name in sorted(f.name for f in (NOTES / COMPLETE).glob("whatsnew-*")):
-        file = folder / name
+    # Play takes every file of the folder, so each is read, not only the twelve.
+    for file in sorted({folder / f"whatsnew-{l}" for l in LANGUAGES} | set(folder.glob("*"))):
         text = file.read_text(encoding="utf-8").strip() if file.is_file() else ""
         if not text:
             yield file, "missing or empty"

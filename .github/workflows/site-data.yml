@@ -62,10 +62,9 @@ jobs:
         run: |
           bad=0
           for f in server/src/main/resources/hopback/*; do
-            site=docs/assets/tools/${f##*/}
             # hopback-make.js and hopback-server.js are the server's own.
-            [ -e "$site" ] || continue
-            cmp "$site" "$f" || { echo "::error file=$f::$f differs from $site: copy it over"; bad=1; }
+            case ${f##*/} in hopback-make.js|hopback-server.js) continue;; esac
+            cmp "docs/assets/tools/${f##*/}" "$f" || { echo "::error file=$f::$f is not the same as docs/assets/tools/${f##*/}: copy it over"; bad=1; }
           done
           exit $bad
 
