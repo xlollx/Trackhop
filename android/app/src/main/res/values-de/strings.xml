@@ -138,7 +138,7 @@
     <string name="connected_as">Verbunden als %1$s</string>
     <string name="not_connected">Nicht verbunden</string>
     <string name="not_configured">Einrichtung nötig</string>
-    <string name="not_configured_hint">Trackhop wird ohne Dienst-Schlüssel ausgeliefert. Erstelle deinen eigenen kostenlosen Schlüssel auf der Entwicklerseite des Dienstes: Das dauert etwa zwei Minuten, und die App führt dich Schritt für Schritt durch.</string>
+    <string name="not_configured_hint">Trackhop wird ohne Dienst-Schlüssel ausgeliefert. Erstelle deinen eigenen kostenlosen Schlüssel auf der Entwicklerseite des Dienstes: Das dauert ein paar Minuten, und die App führt dich Schritt für Schritt durch.</string>
     <string name="setup_now">Einrichten</string>
     <string name="connect">Verbinden</string>
     <string name="disconnect">Trennen</string>
@@ -235,6 +235,8 @@
     <string name="note_unchanged">Seit dem letzten Lauf hat sich auf keiner Seite etwas geändert: übersprungen.</string>
     <string name="review_share">Liste teilen</string>
     <string name="note_search_interrupted">%1$d von %2$d Titeln gesucht, dann hat der Dienst eine längere Pause verlangt (%3$s). Das ist eine Grenze des Dienstes, kein Fehler von Trackhop: Das Gefundene wurde übernommen und gemerkt. Starte den Sync in ein paar Minuten erneut, um dort weiterzumachen.</string>
+    <string name="note_search_daily">%1$d von %2$d Titeln gesucht, dann war das YouTube-Limit für heute aufgebraucht (Google legt es fest, nicht Trackhop). Das Gefundene wurde übernommen und gemerkt. Die Suche geht dort beim ersten Sync nach %3$s weiter, wenn sich das Limit erneuert.</string>
+    <string name="yt_quota_used">%1$s: Das YouTube-Limit für heute ist aufgebraucht (Google legt es fest, nicht Trackhop). Es erneuert sich um %2$s: Versuch es danach noch einmal.</string>
     <string name="error_no_removals">%1$s kann keine Titel aus einer Playlist entfernen</string>
     <string name="log_notes_title">Hinweise</string>
     <string name="editor_mirror_unsupported">%1$s kann Titel nur hinzufügen: Entfernungen werden übersprungen.</string>
@@ -261,7 +263,7 @@
     <string name="setup_why_tidal">TIDAL erfordert eine auf deinen Namen registrierte App. Das ist kostenlos.</string>
     <string name="setup_why_deezer">Deezer lässt keine neuen Entwickler-Apps mehr anlegen. Hast du schon eine, nutze hier ihre Application ID: Sie funktioniert weiter. Sonst füge stattdessen den Connector Deezer (web) hinzu: Er braucht keine App. Die https-Weiterleitungsseite stellt das Projekt bereit.</string>
     <string name="setup_why_apple">Der Developer token gehört zu deinem Apple Developer-Konto und läuft nach spätestens sechs Monaten ab.</string>
-    <string name="error_dev_mode_limit">%1$s erlaubt nur eine Handvoll Nutzer pro App. Richte deine eigenen Zugangsdaten ein: Das ist kostenlos und dauert etwa zwei Minuten.</string>
+    <string name="error_dev_mode_limit">%1$s erlaubt nur eine Handvoll Nutzer pro App. Richte deine eigenen Zugangsdaten ein: Das ist kostenlos und dauert ein paar Minuten.</string>
     <string name="error_network">das Handy konnte den Dienst nicht erreichen (DNS fehlgeschlagen). Prüfe die Verbindung, ein eventuelles VPN oder privates DNS und ob Trackhop Daten im Hintergrund nutzen darf, und versuche es dann erneut.</string>
     <string name="auth_timeout">keine Antwort vom Browser, Zeit abgelaufen</string>
 
@@ -709,8 +711,8 @@
     <string name="route_official">Offizieller Weg</string>
     <string name="route_note_web">Du meldest dich auf der Seite des Dienstes selbst an, wie im Browser: Trackhop sieht dein Passwort nie, es behält nur die Sitzung, verschlüsselt auf diesem Telefon. Nichts anzulegen. Keine offizielle Schnittstelle: kann aufhören zu funktionieren, wenn sich die Website ändert.</string>
     <string name="route_note_web_only">Du meldest dich auf der Seite des Dienstes selbst an, wie im Browser: Trackhop sieht dein Passwort nie, nur die Sitzung, verschlüsselt auf diesem Telefon. Es gibt keine offizielle API: kann aufhören zu funktionieren, wenn sich die Website ändert.</string>
-    <string name="route_note_api">Dein eigener kostenloser API-Schlüssel, in etwa zwei Minuten auf der Entwicklerseite des Dienstes erstellt. Offiziell und stabil.</string>
-    <string name="route_note_spotify_api">Dein eigener kostenloser API-Schlüssel, in etwa zwei Minuten auf developer.spotify.com erstellt. Offiziell und stabil. Spotify lässt ihn nur Premium-Konten erstellen (Spotify-Regel seit Februar 2026): ohne Premium bleibt „Web API“ dort ausgegraut.</string>
+    <string name="route_note_api">Dein eigener kostenloser API-Schlüssel, in ein paar Minuten auf der Entwicklerseite des Dienstes erstellt. Offiziell und stabil.</string>
+    <string name="route_note_spotify_api">Dein eigener kostenloser API-Schlüssel, in ein paar Minuten auf developer.spotify.com erstellt. Offiziell und stabil. Spotify lässt ihn nur Premium-Konten erstellen (Spotify-Regel seit Februar 2026): ohne Premium bleibt „Web API“ dort ausgegraut.</string>
     <string name="route_note_apple_api">Ein Entwickler-Token aus einem Apple-Developer-Konto (kostenpflichtig). Offiziell.</string>
     <string name="route_note_youtube_api">Dein eigener Google-Cloud-Schlüssel (kostenlos, wenige Minuten). Offiziell, aber die Tagesquote ist klein: große Syncs dauern Tage.</string>
     <string name="route_note_api_readonly">Dein eigener kostenloser API-Schlüssel. Nur lesend: eine Quelle für Playlists und Lieblingstitel.</string>
@@ -815,7 +817,7 @@
     <string name="onboarding_step3_title">3. Lass ihn laufen</string>
     <string name="onboarding_step3_desc">Jede Stunde, jeden Tag oder jede Woche. Titel, die nicht zugeordnet werden können, werden aufgelistet, damit du sie selbst beheben kannst.</string>
     <string name="onboarding_security">Du meldest dich auf der Seite jedes Dienstes selbst an. Trackhop speichert nur einen verschlüsselten, widerrufbaren Token auf diesem Handy und hat keinen eigenen Server.</string>
-    <string name="onboarding_credentials">Trackhop wird ohne eigene Dienst-Schlüssel ausgeliefert. Wo der offizielle Weg eines Dienstes einen braucht, erstellst du einen kostenlosen Schlüssel auf dessen Entwicklerseite, und die App führt dich in etwa zwei Minuten hindurch. Deine Daten fließen dann nur zwischen deinem Handy und dem Dienst.</string>
+    <string name="onboarding_credentials">Trackhop wird ohne eigene Dienst-Schlüssel ausgeliefert. Wo der offizielle Weg eines Dienstes einen braucht, erstellst du einen kostenlosen Schlüssel auf dessen Entwicklerseite, und die App führt dich in ein paar Minuten hindurch. Deine Daten fließen dann nur zwischen deinem Handy und dem Dienst.</string>
     <string name="onboarding_start">Los geht\'s</string>
     <string name="settings_show_onboarding">Einführung erneut anzeigen</string>
     <string name="paste_list">Liste einfügen</string>

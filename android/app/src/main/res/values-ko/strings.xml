@@ -138,7 +138,7 @@
     <string name="connected_as">연결된 계정: %1$s</string>
     <string name="not_connected">연결 안 됨</string>
     <string name="not_configured">설정 필요</string>
-    <string name="not_configured_hint">Trackhop에는 서비스 키가 들어 있지 않아요. 서비스의 개발자 페이지에서 무료 키를 직접 만드세요. 2분 정도 걸리고, 앱이 단계별로 안내합니다.</string>
+    <string name="not_configured_hint">Trackhop에는 서비스 키가 들어 있지 않아요. 서비스의 개발자 페이지에서 무료 키를 직접 만드세요. 몇 분 걸리고, 앱이 단계별로 안내합니다.</string>
     <string name="setup_now">설정</string>
     <string name="connect">연결</string>
     <string name="disconnect">연결 해제</string>
@@ -235,6 +235,8 @@
     <string name="note_unchanged">마지막 실행 이후 양쪽 모두 바뀐 게 없어 건너뛰었어요.</string>
     <string name="review_share">목록 공유</string>
     <string name="note_search_interrupted">%1$d곡을 검색했어요(전체 %2$d곡). 그 뒤 서비스가 더 긴 대기를 요청했어요(%3$s). 이는 Trackhop 오류가 아니라 서비스의 제한이에요. 찾은 곡은 적용하고 기억해 두었으니, 몇 분 뒤 동기화를 다시 실행하면 거기서부터 이어집니다.</string>
+    <string name="note_search_daily">%1$d곡을 검색했어요(전체 %2$d곡). 그 뒤 오늘의 YouTube 한도를 다 썼어요(Trackhop이 아니라 Google이 정한 한도예요). 찾은 곡은 적용하고 기억해 두었어요. 한도가 다시 채워지는 %3$s 이후 첫 동기화에서 이어서 검색합니다.</string>
+    <string name="yt_quota_used">%1$s: 오늘의 YouTube 한도를 다 썼어요(Trackhop이 아니라 Google이 정한 한도예요). %2$s에 다시 채워지니 그 뒤에 다시 시도하세요.</string>
     <string name="error_no_removals">%1$s에서는 플레이리스트의 곡을 삭제할 수 없어요</string>
     <string name="log_notes_title">참고</string>
     <string name="editor_mirror_unsupported">%1$s에서는 곡 추가만 가능해요. 삭제는 건너뜁니다.</string>
@@ -261,7 +263,7 @@
     <string name="setup_why_tidal">TIDAL은 내 이름으로 등록한 앱을 요구해요. 무료입니다.</string>
     <string name="setup_why_deezer">Deezer에서 더 이상 새 개발자 앱을 만들 수 없어요. 이미 있다면 여기에 그 Application ID를 쓰세요. 계속 작동해요. 없다면 대신 Deezer (web) 커넥터를 추가하세요. 앱이 필요 없어요. https 리디렉션 페이지는 프로젝트에서 제공해요.</string>
     <string name="setup_why_apple">개발자 토큰은 내 Apple Developer 계정에 속하며 최대 6개월 뒤 만료돼요.</string>
-    <string name="error_dev_mode_limit">%1$s 앱 하나에 쓸 수 있는 사용자는 몇 명뿐이에요. 내 자격 증명을 설정하세요. 무료이고 2분 정도 걸립니다.</string>
+    <string name="error_dev_mode_limit">%1$s 앱 하나에 쓸 수 있는 사용자는 몇 명뿐이에요. 내 자격 증명을 설정하세요. 무료이고 몇 분 걸립니다.</string>
     <string name="error_network">휴대폰이 서비스에 연결하지 못했어요(DNS 실패). 네트워크 연결, VPN이나 비공개 DNS, 그리고 Trackhop의 백그라운드 데이터 사용이 허용되어 있는지 확인한 뒤 다시 시도하세요.</string>
     <string name="auth_timeout">브라우저에서 응답이 없어 시간이 초과됐어요</string>
 
@@ -697,8 +699,8 @@
     <string name="route_official">공식 경로</string>
     <string name="route_note_web">브라우저에서처럼 서비스의 자체 페이지에서 로그인해요. Trackhop은 비밀번호를 보지 않고 세션만 이 휴대폰에 암호화해 보관해요. 만들 것이 없어요. 공식 인터페이스가 아니라서 사이트가 바뀌면 작동을 멈출 수 있어요.</string>
     <string name="route_note_web_only">브라우저에서처럼 서비스의 자체 페이지에서 로그인해요. Trackhop은 비밀번호를 보지 않고 세션만 이 휴대폰에 암호화해 보관해요. 공식 API가 없어서 사이트가 바뀌면 작동을 멈출 수 있어요.</string>
-    <string name="route_note_api">서비스의 개발자 페이지에서 2분 정도면 만드는 내 무료 API 키. 공식이고 안정적이에요.</string>
-    <string name="route_note_spotify_api">developer.spotify.com에서 2분 정도면 만드는 내 무료 API 키. 공식이고 안정적이에요. Spotify는 Premium 계정에만 키 생성을 허용해요(2026년 2월부터 적용된 Spotify 규칙). Premium이 없으면 그 페이지에서 “Web API”가 비활성으로 보여요.</string>
+    <string name="route_note_api">서비스의 개발자 페이지에서 몇 분이면 만드는 내 무료 API 키. 공식이고 안정적이에요.</string>
+    <string name="route_note_spotify_api">developer.spotify.com에서 몇 분이면 만드는 내 무료 API 키. 공식이고 안정적이에요. Spotify는 Premium 계정에만 키 생성을 허용해요(2026년 2월부터 적용된 Spotify 규칙). Premium이 없으면 그 페이지에서 “Web API”가 비활성으로 보여요.</string>
     <string name="route_note_apple_api">Apple Developer 계정(유료)의 개발자 토큰. 공식.</string>
     <string name="route_note_youtube_api">내 Google Cloud 키(무료, 몇 분). 공식이지만 하루 할당량이 적어 큰 동기화는 며칠 걸려요.</string>
     <string name="route_note_api_readonly">내 무료 API 키. 읽기 전용: 플레이리스트와 좋아하는 트랙의 원본으로 사용.</string>
@@ -803,7 +805,7 @@
     <string name="onboarding_step3_title">3. 알아서 실행</string>
     <string name="onboarding_step3_desc">매시간, 매일 또는 매주. 매칭되지 않은 곡은 목록에 남아 직접 해결할 수 있어요.</string>
     <string name="onboarding_security">각 서비스의 자체 페이지에서 로그인해요. Trackhop은 암호화된 철회 가능한 토큰만 이 휴대폰에 보관하고 자체 서버는 없어요.</string>
-    <string name="onboarding_credentials">Trackhop에는 자체 서비스 키가 없어요. 서비스의 공식 경로에 키가 필요하면 그 서비스의 개발자 페이지에서 무료 키를 만들고, 앱이 2분 정도면 끝나도록 안내해요. 그러면 데이터는 내 휴대폰과 서비스 사이에서만 오가요.</string>
+    <string name="onboarding_credentials">Trackhop에는 자체 서비스 키가 없어요. 서비스의 공식 경로에 키가 필요하면 그 서비스의 개발자 페이지에서 무료 키를 만들고, 앱이 몇 분이면 끝나도록 안내해요. 그러면 데이터는 내 휴대폰과 서비스 사이에서만 오가요.</string>
     <string name="onboarding_start">시작하기</string>
     <string name="settings_show_onboarding">소개 다시 보기</string>
     <string name="paste_list">목록 붙여넣기</string>

@@ -138,7 +138,7 @@
     <string name="connected_as">Connecté en tant que %1$s</string>
     <string name="not_connected">Non connecté</string>
     <string name="not_configured">Configuration requise</string>
-    <string name="not_configured_hint">Trackhop est livré sans clés de service. Crée ta propre clé gratuite sur la page développeur du service : cela prend environ deux minutes et l\'application te guide pas à pas.</string>
+    <string name="not_configured_hint">Trackhop est livré sans clés de service. Crée ta propre clé gratuite sur la page développeur du service : cela prend quelques minutes et l\'application te guide pas à pas.</string>
     <string name="setup_now">Configurer</string>
     <string name="connect">Connecter</string>
     <string name="disconnect">Déconnecter</string>
@@ -235,6 +235,8 @@
     <string name="note_unchanged">Rien n\'a changé d\'un côté ni de l\'autre depuis la dernière exécution : ignoré.</string>
     <string name="review_share">Partager la liste</string>
     <string name="note_search_interrupted">%1$d titres sur %2$d recherchés, puis le service a demandé une pause plus longue (%3$s). C\'est une limite du service, pas une erreur de Trackhop : ce qui a été trouvé a été appliqué et mémorisé. Relance la sync dans quelques minutes pour continuer.</string>
+    <string name="note_search_daily">%1$d titres sur %2$d recherchés, puis la limite quotidienne de YouTube a été atteinte (c\'est Google qui la fixe, pas Trackhop). Ce qui a été trouvé a été appliqué et mémorisé. La recherche reprendra de là à la première sync après %3$s, quand la limite se renouvelle.</string>
+    <string name="yt_quota_used">%1$s : la limite quotidienne de YouTube est atteinte (c\'est Google qui la fixe, pas Trackhop). Elle se renouvelle à %2$s : réessaie après cette heure.</string>
     <string name="error_no_removals">%1$s ne peut pas retirer de titres d\'une playlist</string>
     <string name="log_notes_title">Remarques</string>
     <string name="editor_mirror_unsupported">%1$s ne peut qu\'ajouter des titres : les retraits seront ignorés.</string>
@@ -261,7 +263,7 @@
     <string name="setup_why_tidal">TIDAL exige une application enregistrée à ton nom. C\'est gratuit.</string>
     <string name="setup_why_deezer">Deezer ne permet plus de créer de nouvelles applications développeur. Si tu en as déjà une, utilise ici son Application ID : elle fonctionne toujours. Sinon, ajoute plutôt le connecteur Deezer (web) : il ne demande aucune application. La page de redirection https est fournie par le projet.</string>
     <string name="setup_why_apple">Le Developer token appartient à ton compte Apple Developer et expire au plus tard après six mois.</string>
-    <string name="error_dev_mode_limit">%1$s n\'autorise qu\'une poignée d\'utilisateurs par application. Configure tes propres identifiants : c\'est gratuit et cela prend environ deux minutes.</string>
+    <string name="error_dev_mode_limit">%1$s n\'autorise qu\'une poignée d\'utilisateurs par application. Configure tes propres identifiants : c\'est gratuit et cela prend quelques minutes.</string>
     <string name="error_network">le téléphone n\'a pas pu joindre le service (échec DNS). Vérifie la connexion, tout VPN ou DNS privé, et que Trackhop est autorisé à utiliser les données en arrière-plan, puis réessaie.</string>
     <string name="auth_timeout">aucune réponse du navigateur, délai dépassé</string>
 
@@ -709,8 +711,8 @@
     <string name="route_official">Voie officielle</string>
     <string name="route_note_web">Tu te connectes sur la page du service lui-même, comme dans un navigateur : Trackhop ne voit jamais ton mot de passe, il ne garde que la session, chiffrée sur ce téléphone. Rien à créer. Interface non officielle : elle peut cesser de fonctionner quand le site change.</string>
     <string name="route_note_web_only">Tu te connectes sur la page du service lui-même, comme dans un navigateur : Trackhop ne voit jamais ton mot de passe, seulement la session, chiffrée sur ce téléphone. Aucune API officielle n\'existe : cela peut cesser de fonctionner quand le site change.</string>
-    <string name="route_note_api">Ta propre clé API gratuite, créée sur la page développeurs du service en deux minutes environ. Officiel et stable.</string>
-    <string name="route_note_spotify_api">Ta propre clé API gratuite, créée sur developer.spotify.com en deux minutes. Officiel et stable. Spotify ne la laisse créer qu\'aux comptes Premium (règle de Spotify depuis février 2026) : sans Premium, « Web API » y reste grisé.</string>
+    <string name="route_note_api">Ta propre clé API gratuite, créée sur la page développeurs du service en quelques minutes. Officiel et stable.</string>
+    <string name="route_note_spotify_api">Ta propre clé API gratuite, créée sur developer.spotify.com en quelques minutes. Officiel et stable. Spotify ne la laisse créer qu\'aux comptes Premium (règle de Spotify depuis février 2026) : sans Premium, « Web API » y reste grisé.</string>
     <string name="route_note_apple_api">Un jeton développeur d\'un compte Apple Developer (payant). Officiel.</string>
     <string name="route_note_youtube_api">Ta propre clé Google Cloud (gratuite, quelques minutes). Officiel, mais le quota quotidien est petit : les grosses synchros prennent des jours.</string>
     <string name="route_note_api_readonly">Ta propre clé API gratuite. Lecture seule : une source pour les playlists et les titres favoris.</string>
@@ -815,7 +817,7 @@
     <string name="onboarding_step3_title">3. Laisse-la tourner</string>
     <string name="onboarding_step3_desc">Toutes les heures, chaque jour ou chaque semaine. Les titres sans correspondance sont listés pour que tu puisses les corriger toi-même.</string>
     <string name="onboarding_security">Tu te connectes sur la page de chaque service. Trackhop ne conserve qu\'un jeton chiffré et révocable sur ce téléphone et n\'a aucun serveur propre.</string>
-    <string name="onboarding_credentials">Trackhop est livré sans clés de service propres. Quand la voie officielle d\'un service en demande une, tu crées une clé gratuite sur sa page développeur, et l\'application te guide en deux minutes environ. Tes données ne circulent ensuite qu\'entre ton téléphone et le service.</string>
+    <string name="onboarding_credentials">Trackhop est livré sans clés de service propres. Quand la voie officielle d\'un service en demande une, tu crées une clé gratuite sur sa page développeur, et l\'application te guide en quelques minutes. Tes données ne circulent ensuite qu\'entre ton téléphone et le service.</string>
     <string name="onboarding_start">C\'est parti</string>
     <string name="settings_show_onboarding">Revoir l\'introduction</string>
     <string name="paste_list">Coller une liste</string>

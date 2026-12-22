@@ -1219,7 +1219,8 @@ class SyncEngine(
             }
         }
         toSearch.forEach { otherVersionOnly.remove(versionKey(dst, it)) }
-        val interrupted = searchMissing(src, dst, targetId, toSearch, job.policy, onProgress, direct, scanned) { s, found, score ->
+        var renewsAt: String? = null
+        val interrupted = searchMissing(src, dst, targetId, toSearch, job.policy, onProgress, direct, scanned, { renewsAt = it }) { s, found, score ->
             searched++
             val before = relinked.size
             take(s, found, score)
@@ -1283,7 +1284,9 @@ class SyncEngine(
         }
         // Il servizio ha smesso di rispondere (limiti, sessione): si applica quanto trovato finora e
         // la prossima esecuzione riparte dalla cache, senza rifare le ricerche.
-        if (interrupted != null) notes += str("note_search_interrupted", searched, toSearch.size, interrupted)
+        // A quota of the day renews at a known time: "in a few minutes" would send the user to the same refusal.
+        if (interrupted != null) notes += renewsAt?.let { str("note_search_daily", searched, toSearch.size, it) }
+            ?: str("note_search_interrupted", searched, toSearch.size, interrupted)
         val blocked = blockedSource.size + (blockedFound - blockedSource).size
         notes += filterNotes(job, dst, blocked, noVersion.values)
         if (unlistedAfterAdd.isNotEmpty()) {
@@ -1680,9 +1683,11 @@ class SyncEngine(
         wanted.forEach { otherVersionOnly.remove(versionKey(dst, it)) }
         val uncertain = ArrayList<MatchReview>()
         val newCache = HashMap<String, String>()
+        val quota = ArrayList<String>()
         // Kept as it goes and when the preview is left half way: the sync then starts from what was found.
         try {
-            searchMissing(src, dst, null, wanted, job.policy, onProgress, sameAccount(job, src, dst)) { s, found, score ->
+            var renewsAt: String? = null
+            val stopped = searchMissing(src, dst, null, wanted, job.policy, onProgress, sameAccount(job, src, dst), onDailyLimit = { renewsAt = it }) { s, found, score ->
                 if (found != null && block.blocks(found)) blocked += s.id
                 else if (found != null && Matcher.otherVersion(found, job.policy) && !store.hasDecision(src.id, s.id, dst.id)) noVersion[s.id] = s
                 else if (found != null) {
@@ -1695,13 +1700,18 @@ class SyncEngine(
                     }
                 } else if (onlyOtherVersion(dst, s, job.policy)) noVersion[s.id] = s else unmatched += s
             }
+            // The day's quota ran out: said in the preview, and the whole answer when nothing was looked up.
+            if (stopped != null && renewsAt != null) {
+                if (toAdd.isEmpty() && rated.isEmpty() && unmatched.isEmpty()) throw ProviderException(stopped)
+                quota += stopped
+            }
         } finally {
             store.putMatches(newCache, auto = true)
         }
         return SyncPlan(
             targetPlaylistId = "", sourceCount = looked.size, alreadyPresent = 0, rated = rated,
             toAdd = toAdd.values.toList(), toRemove = emptyList(), unmatched = unmatched,
-            ignored = ignored, uncertain = uncertain, notes = notes + filterNotes(job, dst, blocked.size, noVersion.values),
+            ignored = ignored, uncertain = uncertain, notes = notes + quota + filterNotes(job, dst, blocked.size, noVersion.values),
             newMatches = newCache, targetCreated = false,
             blocked = blocked.size, noVersion = noVersion.values.toList(),
         )
@@ -1735,6 +1745,8 @@ class SyncEngine(
         direct: Boolean = false,
         /** The server's last library scan ([lastScan]) when the caller read it already: not asked again. */
         scanned: Long? = null,
+        /** Told when it stopped on a quota of the day, with the time that renews ([com.xlollx.songport.model.DailyLimit]). */
+        onDailyLimit: (String) -> Unit = {},
         onResult: (Track, Track?, Double?) -> Unit,
     ): String? {
         val parallel = dst.searchParallelism.coerceIn(1, 8)
@@ -1829,6 +1841,7 @@ class SyncEngine(
             if (noRetry != null && stoppedBy == null) {
                 val why = noRetry.message ?: ""
                 stoppedBy = why
+                (noRetry.cause as? com.xlollx.songport.model.DailyLimit)?.let { onDailyLimit(it.renewsAt) }
                 env.log("engine", "${dst.displayName}: search stopped after $searchedHere searches, not tried again: ${why.take(200)}; the songs matched before still go on, the rest waits for the next run")
             }
             if (throttled != null && isLongBlock(throttled.message)) {
@@ -2285,7 +2298,7 @@ class SyncEngine(
      * path or a missing scope (issue #34), which stops the run with its answer.
      */
     private fun isAddLimit(e: Exception): Boolean {
-        if (e is com.xlollx.songport.model.AddsLimited) return true
+        if (e is com.xlollx.songport.model.AddsLimited || e.cause is com.xlollx.songport.model.DailyLimit) return true
         val m = e.message ?: return false
         return m.contains("429") || m.contains("too many", true) || m.contains("rate limit", true) ||
             m.contains("quota", true) || m.contains("slow down", true)

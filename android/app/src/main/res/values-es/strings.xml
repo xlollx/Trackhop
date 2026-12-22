@@ -138,7 +138,7 @@
     <string name="connected_as">Conectado como %1$s</string>
     <string name="not_connected">No conectado</string>
     <string name="not_configured">Falta configurar</string>
-    <string name="not_configured_hint">Trackhop no incluye claves de los servicios. Crea tu propia clave gratuita en la página para desarrolladores del servicio: se tarda unos dos minutos y la app te guía paso a paso.</string>
+    <string name="not_configured_hint">Trackhop no incluye claves de los servicios. Crea tu propia clave gratuita en la página para desarrolladores del servicio: se tarda unos minutos y la app te guía paso a paso.</string>
     <string name="setup_now">Configurar</string>
     <string name="connect">Conectar</string>
     <string name="disconnect">Desconectar</string>
@@ -235,6 +235,8 @@
     <string name="note_unchanged">Nada ha cambiado en ninguno de los dos lados desde la última ejecución: omitido.</string>
     <string name="review_share">Compartir la lista</string>
     <string name="note_search_interrupted">Se buscaron %1$d de %2$d canciones y luego el servicio pidió una pausa más larga (%3$s). Es un límite del servicio, no un error de Trackhop: lo encontrado ya se aplicó y queda guardado. Vuelve a ejecutar la sincronización en unos minutos para seguir desde ahí.</string>
+    <string name="note_search_daily">Se buscaron %1$d de %2$d canciones y luego se agotó el límite diario de YouTube (lo fija Google, no Trackhop). Lo encontrado ya se aplicó y queda guardado. La búsqueda sigue desde ahí con la primera sincronización después de las %3$s, cuando se renueva el límite.</string>
+    <string name="yt_quota_used">%1$s: el límite diario de YouTube se ha agotado (lo fija Google, no Trackhop). Se renueva a las %2$s: vuelve a intentarlo después de esa hora.</string>
     <string name="error_no_removals">%1$s no puede quitar canciones de una playlist</string>
     <string name="log_notes_title">Notas</string>
     <string name="editor_mirror_unsupported">%1$s solo puede añadir canciones: las eliminaciones se omitirán.</string>
@@ -261,7 +263,7 @@
     <string name="setup_why_tidal">TIDAL exige una app registrada a tu nombre. Es gratis.</string>
     <string name="setup_why_deezer">Deezer ya no permite crear nuevas apps de desarrollador. Si ya tienes una, usa aquí su Application ID: sigue funcionando. Si no, añade en su lugar el conector Deezer (web): no necesita ninguna app. La página de redirección https la proporciona el proyecto.</string>
     <string name="setup_why_apple">El token de desarrollador pertenece a tu cuenta de Apple Developer y caduca como máximo a los seis meses.</string>
-    <string name="error_dev_mode_limit">%1$s solo permite unos pocos usuarios por app. Configura tus propias credenciales: es gratis y se tarda unos dos minutos.</string>
+    <string name="error_dev_mode_limit">%1$s solo permite unos pocos usuarios por app. Configura tus propias credenciales: es gratis y se tarda unos minutos.</string>
     <string name="error_network">el teléfono no pudo conectar con el servicio (falló el DNS). Revisa la conexión, cualquier VPN o DNS privado, y que Trackhop pueda usar datos en segundo plano; luego vuelve a intentarlo.</string>
     <string name="auth_timeout">sin respuesta del navegador, se agotó el tiempo</string>
 
@@ -709,8 +711,8 @@
     <string name="route_official">Vía oficial</string>
     <string name="route_note_web">Inicias sesión en la página del propio servicio, como en el navegador: Trackhop nunca ve tu contraseña, solo guarda la sesión, cifrada en este teléfono. Nada que crear. No es una interfaz oficial: puede dejar de funcionar cuando el sitio cambia.</string>
     <string name="route_note_web_only">Inicias sesión en la página del propio servicio, como en el navegador: Trackhop nunca ve tu contraseña, solo la sesión, cifrada en este teléfono. No existe API oficial: puede dejar de funcionar cuando el sitio cambia.</string>
-    <string name="route_note_api">Tu propia clave API gratuita, creada en la página de desarrolladores del servicio en unos dos minutos. Oficial y estable.</string>
-    <string name="route_note_spotify_api">Tu propia clave API gratuita, creada en developer.spotify.com en un par de minutos. Oficial y estable. Spotify solo deja crearla a las cuentas Premium (regla de Spotify desde febrero de 2026): sin Premium, allí «Web API» queda en gris.</string>
+    <string name="route_note_api">Tu propia clave API gratuita, creada en la página de desarrolladores del servicio en unos minutos. Oficial y estable.</string>
+    <string name="route_note_spotify_api">Tu propia clave API gratuita, creada en developer.spotify.com en unos minutos. Oficial y estable. Spotify solo deja crearla a las cuentas Premium (regla de Spotify desde febrero de 2026): sin Premium, allí «Web API» queda en gris.</string>
     <string name="route_note_apple_api">Un token de desarrollador de una cuenta Apple Developer (de pago). Oficial.</string>
     <string name="route_note_youtube_api">Tu propia clave de Google Cloud (gratuita, pocos minutos). Oficial, pero la cuota diaria es pequeña: las sincronizaciones grandes tardan días.</string>
     <string name="route_note_api_readonly">Tu propia clave API gratuita. Solo lectura: origen para playlists y canciones amadas.</string>
@@ -815,7 +817,7 @@
     <string name="onboarding_step3_title">3. Deja que trabaje sola</string>
     <string name="onboarding_step3_desc">Cada hora, día o semana. Las canciones que no se puedan emparejar aparecen en una lista para que las arregles tú.</string>
     <string name="onboarding_security">Inicias sesión en la propia página de cada servicio. Trackhop solo guarda un token cifrado y revocable en este teléfono y no tiene servidor propio.</string>
-    <string name="onboarding_credentials">Trackhop no trae claves propias de los servicios. Cuando la vía oficial de un servicio necesita una, creas una clave gratuita en su página para desarrolladores, y la app te guía en unos dos minutos. Así tus datos solo circulan entre tu teléfono y el servicio.</string>
+    <string name="onboarding_credentials">Trackhop no trae claves propias de los servicios. Cuando la vía oficial de un servicio necesita una, creas una clave gratuita en su página para desarrolladores, y la app te guía en unos minutos. Así tus datos solo circulan entre tu teléfono y el servicio.</string>
     <string name="onboarding_start">Empecemos</string>
     <string name="settings_show_onboarding">Ver de nuevo la introducción</string>
     <string name="paste_list">Pegar una lista</string>

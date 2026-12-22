@@ -138,7 +138,7 @@
     <string name="connected_as">%1$s として接続済み</string>
     <string name="not_connected">未接続</string>
     <string name="not_configured">設定が必要</string>
-    <string name="not_configured_hint">Trackhop にはサービスのキーが含まれていません。サービスの開発者ページで無料のキーを自分で作成してください。所要時間は約2分で、アプリが手順を1つずつ案内します。</string>
+    <string name="not_configured_hint">Trackhop にはサービスのキーが含まれていません。サービスの開発者ページで無料のキーを自分で作成してください。所要時間は数分で、アプリが手順を1つずつ案内します。</string>
     <string name="setup_now">設定</string>
     <string name="connect">接続</string>
     <string name="disconnect">接続解除</string>
@@ -235,6 +235,8 @@
     <string name="note_unchanged">前回の実行から両側とも変更がありません。スキップしました。</string>
     <string name="review_share">リストを共有</string>
     <string name="note_search_interrupted">%2$d 曲中 %1$d 曲を検索したところで、サービスがより長い休止を求めました（%3$s）。これはサービス側の制限で、Trackhop のエラーではありません。見つかった曲は反映され、記憶されています。数分後にもう一度同期を実行すると、続きから再開します。</string>
+    <string name="note_search_daily">%2$d 曲中 %1$d 曲を検索したところで、今日の YouTube の上限に達しました（Trackhop ではなく Google が定めた制限です）。見つかった曲は反映され、記憶されています。上限がリセットされる %3$s より後の最初の同期で、続きから検索します。</string>
+    <string name="yt_quota_used">%1$s：今日の YouTube の上限に達しました（Trackhop ではなく Google が定めた制限です）。%2$s にリセットされるので、その後にもう一度お試しください。</string>
     <string name="error_no_removals">%1$s はプレイリストから曲を削除できません</string>
     <string name="log_notes_title">メモ</string>
     <string name="editor_mirror_unsupported">%1$s は曲の追加のみ可能です。削除はスキップされます。</string>
@@ -261,7 +263,7 @@
     <string name="setup_why_tidal">TIDAL では、あなたの名前で登録したアプリが必要です。無料です。</string>
     <string name="setup_why_deezer">Deezer では新しい開発者アプリを作成できなくなりました。すでにお持ちの場合は、その Application ID をここで使えます（引き続き動作します）。お持ちでない場合は、代わりに Deezer (web) コネクタを追加してください。アプリは不要です。https のリダイレクトページはプロジェクトが用意しています。</string>
     <string name="setup_why_apple">デベロッパートークンはあなたの Apple Developer アカウントに属し、最長6か月で期限切れになります。</string>
-    <string name="error_dev_mode_limit">%1$s ではアプリごとにごく少数のユーザーしか利用できません。ご自身の認証情報を設定してください。無料で、約2分で完了します。</string>
+    <string name="error_dev_mode_limit">%1$s ではアプリごとにごく少数のユーザーしか利用できません。ご自身の認証情報を設定してください。無料で、数分で完了します。</string>
     <string name="error_network">端末からサービスに接続できませんでした（DNS エラー）。接続状況、VPN やプライベート DNS の設定、Trackhop のバックグラウンドでのデータ使用が許可されているかを確認して、もう一度お試しください。</string>
     <string name="auth_timeout">ブラウザから応答がなく、時間切れになりました</string>
 
@@ -698,8 +700,8 @@
     <string name="route_official">公式の方法</string>
     <string name="route_note_web">サービス自身のページでブラウザーと同じようにログインします。Trackhop はパスワードを一切見ず、セッションだけをこのスマートフォンに暗号化して保存します。作成するものはありません。非公式のインターフェースのため、サイトの変更で動かなくなることがあります。</string>
     <string name="route_note_web_only">サービス自身のページでブラウザーと同じようにログインします。Trackhop はパスワードを一切見ず、セッションだけをこのスマートフォンに暗号化して保存します。公式 API が存在しないため、サイトの変更で動かなくなることがあります。</string>
-    <string name="route_note_api">サービスの開発者ページで約 2 分で作れる、あなた自身の無料 API キー。公式で安定しています。</string>
-    <string name="route_note_spotify_api">developer.spotify.com で 2 分ほどで作れる、自分専用の無料 API キー。公式で安定しています。Spotify は Premium アカウントにしか作成を許可していません（2026 年 2 月からの Spotify の規定）。Premium がないと、そこで「Web API」はグレーのままです。</string>
+    <string name="route_note_api">サービスの開発者ページで数分で作れる、あなた自身の無料 API キー。公式で安定しています。</string>
+    <string name="route_note_spotify_api">developer.spotify.com で数分で作れる、自分専用の無料 API キー。公式で安定しています。Spotify は Premium アカウントにしか作成を許可していません（2026 年 2 月からの Spotify の規定）。Premium がないと、そこで「Web API」はグレーのままです。</string>
     <string name="route_note_apple_api">Apple Developer アカウント（有料）の開発者トークン。公式。</string>
     <string name="route_note_youtube_api">あなた自身の Google Cloud キー（無料、数分）。公式ですが 1 日のクォータが小さく、大きな同期には数日かかります。</string>
     <string name="route_note_api_readonly">あなた自身の無料 API キー。読み取り専用：プレイリストと Love した曲の転送元として。</string>
@@ -804,7 +806,7 @@
     <string name="onboarding_step3_title">3. あとはおまかせ</string>
     <string name="onboarding_step3_desc">1時間ごと、毎日、または毎週。照合できなかった曲は一覧表示されるので、自分で修正できます。</string>
     <string name="onboarding_security">各サービス自身のページでログインします。Trackhop はこの端末上に暗号化された取り消し可能なトークンのみを保存し、独自のサーバーは持ちません。</string>
-    <string name="onboarding_credentials">Trackhop 自体はサービスのキーを持っていません。公式ルートでキーが必要なサービスでは、そのサービスの開発者ページで無料のキーを作成します。アプリが約2分で手順を案内します。その後、データはあなたの端末とサービスの間でのみやり取りされます。</string>
+    <string name="onboarding_credentials">Trackhop 自体はサービスのキーを持っていません。公式ルートでキーが必要なサービスでは、そのサービスの開発者ページで無料のキーを作成します。アプリが数分で手順を案内します。その後、データはあなたの端末とサービスの間でのみやり取りされます。</string>
     <string name="onboarding_start">はじめる</string>
     <string name="settings_show_onboarding">紹介画面をもう一度表示</string>
     <string name="paste_list">リストを貼り付け</string>

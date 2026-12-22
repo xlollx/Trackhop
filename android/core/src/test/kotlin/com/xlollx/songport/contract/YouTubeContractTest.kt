@@ -212,7 +212,13 @@ class YouTubeContractTest : ContractTest() {
 
     @Test fun quotaExceededIsSaidPlainly() = runBlocking {
         json("""{"error":{"code":403,"message":"The request cannot be completed because you have exceeded your <a href=\"/youtube/v3/getting-started#quota\">quota</a>.","errors":[{"message":"x","domain":"youtube.quota","reason":"quotaExceeded"}]}}""", 403)
-        try { yt.playlists(env); fail() } catch (e: ProviderException) { assertEquals("YouTube Music (Google API) API 403: the daily YouTube API quota (a limit set by Google, not by Trackhop) is used up; it resets at midnight Pacific time", e.message) }
+        try { yt.playlists(env); fail() } catch (e: ProviderException) { 
+            // In the app's language, with the time it renews at here; and marked so that a sync doesn't wait and ask again.
+            val at = QuotaMeter.renewsAt()
+            assertEquals("yt_quota_used(YouTube Music (Google API),$at)", e.message)
+            assertEquals(at, (e.cause as com.xlollx.songport.model.DailyLimit).renewsAt)
+            assertEquals(403, e.code)
+        }
         assertEquals(1, server.requestCount)
     }
 

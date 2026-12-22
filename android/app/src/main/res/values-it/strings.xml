@@ -138,7 +138,7 @@
     <string name="connected_as">Connesso come %1$s</string>
     <string name="not_connected">Non connesso</string>
     <string name="not_configured">Da configurare</string>
-    <string name="not_configured_hint">Trackhop non include chiavi dei servizi. Crea la tua chiave gratuita sulla pagina sviluppatori del servizio: ci vogliono circa due minuti e l\'app ti guida passo passo.</string>
+    <string name="not_configured_hint">Trackhop non include chiavi dei servizi. Crea la tua chiave gratuita sulla pagina sviluppatori del servizio: ci vogliono pochi minuti e l\'app ti guida passo passo.</string>
     <string name="setup_now">Configura</string>
     <string name="connect">Collega</string>
     <string name="disconnect">Scollega</string>
@@ -235,6 +235,8 @@
     <string name="note_unchanged">Niente è cambiato da nessuna delle due parti dall\'ultimo giro: saltato.</string>
     <string name="review_share">Condividi l\'elenco</string>
     <string name="note_search_interrupted">Cercati %1$d brani su %2$d, poi il servizio ha chiesto una pausa più lunga (%3$s). È un limite del servizio, non un errore di Trackhop: quanto trovato è stato applicato e memorizzato. Rilancia la sync tra qualche minuto per continuare da lì.</string>
+    <string name="note_search_daily">Cercati %1$d brani su %2$d, poi il limite giornaliero di YouTube si è esaurito (lo decide Google, non Trackhop). Quanto trovato è stato applicato e memorizzato. La ricerca riprende da lì con la prima sync dopo le %3$s, quando il limite si rinnova.</string>
+    <string name="yt_quota_used">%1$s: il limite giornaliero di YouTube è esaurito (lo decide Google, non Trackhop). Si rinnova alle %2$s: riprova dopo quell\'ora.</string>
     <string name="error_no_removals">%1$s non può rimuovere brani da una playlist</string>
     <string name="log_notes_title">Note</string>
     <string name="editor_mirror_unsupported">%1$s può solo aggiungere brani: le rimozioni verranno saltate.</string>
@@ -261,7 +263,7 @@
     <string name="setup_why_tidal">TIDAL richiede un\'app registrata a tuo nome. È gratis.</string>
     <string name="setup_why_deezer">Deezer non permette più di creare nuove app sviluppatore. Se ne hai già una, usa qui il suo Application ID: funziona ancora. Altrimenti aggiungi il connettore Deezer (web): non richiede nessuna app. La pagina di reindirizzamento https è fornita dal progetto.</string>
     <string name="setup_why_apple">Il developer token appartiene al tuo account Apple Developer e scade al massimo dopo sei mesi.</string>
-    <string name="error_dev_mode_limit">%1$s permette pochi utenti per app. Configura le tue credenziali: è gratis e richiede due minuti.</string>
+    <string name="error_dev_mode_limit">%1$s permette pochi utenti per app. Configura le tue credenziali: è gratis e richiede pochi minuti.</string>
     <string name="error_network">il telefono non è riuscito a raggiungere il servizio (DNS fallito). Controlla la connessione, eventuali VPN o DNS privato, e che Trackhop possa usare i dati in secondo piano, poi riprova.</string>
     <string name="auth_timeout">nessuna risposta dal browser, tempo scaduto</string>
 
@@ -709,8 +711,8 @@
     <string name="route_official">Strada ufficiale</string>
     <string name="route_note_web">Accedi sulla pagina del servizio stesso, come nel browser: Trackhop non vede mai la password, conserva solo la sessione, cifrata su questo telefono. Niente da creare. Non è un\'interfaccia ufficiale: può smettere di funzionare quando il sito cambia.</string>
     <string name="route_note_web_only">Accedi sulla pagina del servizio stesso, come nel browser: Trackhop non vede mai la password, solo la sessione, cifrata su questo telefono. Non esiste un\'API ufficiale: può smettere di funzionare quando il sito cambia.</string>
-    <string name="route_note_api">Una tua chiave API gratuita, creata sulla pagina sviluppatori del servizio in circa due minuti. Ufficiale e stabile.</string>
-    <string name="route_note_spotify_api">La tua chiave API gratuita, creata su developer.spotify.com in un paio di minuti. Ufficiale e stabile. Spotify la fa creare solo agli account Premium (regola di Spotify da febbraio 2026): senza Premium, lì "Web API" resta grigio.</string>
+    <string name="route_note_api">Una tua chiave API gratuita, creata sulla pagina sviluppatori del servizio in pochi minuti. Ufficiale e stabile.</string>
+    <string name="route_note_spotify_api">La tua chiave API gratuita, creata su developer.spotify.com in pochi minuti. Ufficiale e stabile. Spotify la fa creare solo agli account Premium (regola di Spotify da febbraio 2026): senza Premium, lì "Web API" resta grigio.</string>
     <string name="route_note_apple_api">Un token sviluppatore da un account Apple Developer (a pagamento). Ufficiale.</string>
     <string name="route_note_youtube_api">Una tua chiave Google Cloud (gratuita, pochi minuti). Ufficiale, ma la quota giornaliera è piccola: le sync grandi durano giorni.</string>
     <string name="route_note_api_readonly">Una tua chiave API gratuita. Solo lettura: origine per playlist e brani preferiti.</string>
@@ -815,7 +817,7 @@
     <string name="onboarding_step3_title">3. Lasciala lavorare</string>
     <string name="onboarding_step3_desc">Ogni ora, giorno o settimana. I brani che non si riesce ad abbinare vengono elencati, così li sistemi tu.</string>
     <string name="onboarding_security">Accedi sulla pagina di ciascun servizio. Trackhop conserva solo un token cifrato e revocabile su questo telefono e non ha un server proprio.</string>
-    <string name="onboarding_credentials">Trackhop non include chiavi proprie dei servizi. Dove la strada ufficiale di un servizio ne richiede una, crei una chiave gratuita sulla sua pagina sviluppatori, e l\'app ti guida in circa due minuti. I tuoi dati passano poi solo tra il tuo telefono e il servizio.</string>
+    <string name="onboarding_credentials">Trackhop non include chiavi proprie dei servizi. Dove la strada ufficiale di un servizio ne richiede una, crei una chiave gratuita sulla sua pagina sviluppatori, e l\'app ti guida in pochi minuti. I tuoi dati passano poi solo tra il tuo telefono e il servizio.</string>
     <string name="onboarding_start">Iniziamo</string>
     <string name="settings_show_onboarding">Rivedi l\'introduzione</string>
     <string name="paste_list">Incolla un elenco</string>

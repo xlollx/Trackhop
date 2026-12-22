@@ -17,4 +17,13 @@
     <string name="backup_full_web_failed">Nie udało się przywrócić logowań webowych (brak wtyczki łącznika lub jest za stara): zaloguj się ponownie do tych usług.</string>
     <string name="provider_note_deezer_bridge">Deezer przez wtyczkę łącznika, która przechowuje logowanie do Deezera; alternatywa dla oficjalnej drogi z własnym ID aplikacji, która pozostaje dostępna jako \"Deezer\".</string>
     <string name="provider_note_soundcloud_account">SoundCloud przez wtyczkę łącznika, która przechowuje logowanie do SoundCloud: twoje sety i polubione utwory jako źródła i cele.</string>
+    <string name="spotify_premium_required">Spotify odrzucił żądanie: konto, które utworzyło klucz, nie ma aktywnego Premium, a od lutego 2026 Spotify wyłącza bez niego aplikację dewelopera (po zmianie subskrypcji może to potrwać kilka godzin). Zadziała też klucz utworzony przez konto Premium, które ma cię na liście użytkowników.</string>
+    <string name="empty_syncs_body">Połącz serwis muzyczny, a potem utwórz pierwszą synchronizację.</string>
+    <string-array name="setup_steps_apple">
+        <item>Apple Music wymaga płatnego członkostwa w Apple Developer Program (99 $ rocznie) i subskrypcji Apple Music. Bez tego wyeksportuj playlistę do pliku na komputerze i zaimportuj ją w Narzędzia › Playlisty z plików.</item>
+        <item>W „Certificates, Identifiers &amp; Profiles”, „Identifiers”, utwórz Media ID z włączonym MusicKit.</item>
+        <item>W „Keys” utwórz klucz z włączonym „Media Services (MusicKit)” i pobierz plik .p8 (można go pobrać tylko raz). Zanotuj Key ID widoczny obok oraz swój Team ID (u góry po prawej na stronie konta).</item>
+        <item>Wygeneruj token dewelopera ES256 (JWT) z klucza .p8: README projektu zawiera gotowy skrypt. Wklej token tutaj.</item>
+        <item>Token wygasa najpóźniej po sześciu miesiącach: gdy logowanie przestanie działać, wygeneruj nowy i wklej go ponownie.</item>
+    </string-array>
 </resources>

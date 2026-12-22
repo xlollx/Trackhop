@@ -138,7 +138,7 @@
     <string name="connected_as">Połączono jako %1$s</string>
     <string name="not_connected">Nie połączono</string>
     <string name="not_configured">Wymaga konfiguracji</string>
-    <string name="not_configured_hint">Trackhop nie zawiera kluczy serwisów. Utwórz własny bezpłatny klucz na stronie dla deweloperów danego serwisu: zajmuje to około dwóch minut, a aplikacja prowadzi cię krok po kroku.</string>
+    <string name="not_configured_hint">Trackhop nie zawiera kluczy serwisów. Utwórz własny bezpłatny klucz na stronie dla deweloperów danego serwisu: zajmuje to kilka minut, a aplikacja prowadzi cię krok po kroku.</string>
     <string name="setup_now">Skonfiguruj</string>
     <string name="connect">Połącz</string>
     <string name="disconnect">Rozłącz</string>
@@ -235,6 +235,8 @@
     <string name="note_unchanged">Od ostatniego uruchomienia nic się nie zmieniło po żadnej stronie: pominięto.</string>
     <string name="review_share">Udostępnij listę</string>
     <string name="note_search_interrupted">Przeszukano %1$d z %2$d utworów, po czym serwis poprosił o dłuższą przerwę (%3$s). To ograniczenie serwisu, nie błąd Trackhop: to, co znaleziono, zostało zastosowane i zapamiętane. Uruchom synchronizację ponownie za kilka minut, aby kontynuować od tego miejsca.</string>
+    <string name="note_search_daily">Przeszukano %1$d z %2$d utworów, po czym skończył się dzisiejszy limit YouTube (ustala go Google, nie Trackhop). To, co znaleziono, zostało zastosowane i zapamiętane. Wyszukiwanie ruszy dalej od tego miejsca przy pierwszej synchronizacji po %3$s, gdy limit się odnowi.</string>
+    <string name="yt_quota_used">%1$s: dzisiejszy limit YouTube został wykorzystany (ustala go Google, nie Trackhop). Odnawia się o %2$s: spróbuj ponownie po tej godzinie.</string>
     <string name="error_no_removals">%1$s nie może usuwać utworów z playlisty</string>
     <string name="log_notes_title">Uwagi</string>
     <string name="editor_mirror_unsupported">%1$s może tylko dodawać utwory: usunięcia zostaną pominięte.</string>
@@ -261,7 +263,7 @@
     <string name="setup_why_tidal">TIDAL wymaga aplikacji zarejestrowanej na twoje nazwisko. Jest bezpłatna.</string>
     <string name="setup_why_deezer">Deezer nie pozwala już tworzyć nowych aplikacji deweloperskich. Jeśli już ją masz, użyj tu jej Application ID: nadal działa. Jeśli nie, dodaj zamiast tego łącznik Deezer (web): nie wymaga żadnej aplikacji. Stronę przekierowania https zapewnia projekt.</string>
     <string name="setup_why_apple">Token dewelopera należy do twojego konta Apple Developer i wygasa najpóźniej po sześciu miesiącach.</string>
-    <string name="error_dev_mode_limit">%1$s pozwala tylko na garstkę użytkowników na aplikację. Skonfiguruj własne dane dostępowe: to bezpłatne i zajmuje około dwóch minut.</string>
+    <string name="error_dev_mode_limit">%1$s pozwala tylko na garstkę użytkowników na aplikację. Skonfiguruj własne dane dostępowe: to bezpłatne i zajmuje kilka minut.</string>
     <string name="error_network">telefon nie mógł połączyć się z serwisem (błąd DNS). Sprawdź połączenie, ewentualny VPN lub prywatny DNS oraz czy Trackhop może używać danych w tle, a potem spróbuj ponownie.</string>
     <string name="auth_timeout">brak odpowiedzi z przeglądarki, czas minął</string>
 
@@ -733,8 +735,8 @@
     <string name="route_official">Oficjalna ścieżka</string>
     <string name="route_note_web">Logujesz się na własnej stronie serwisu, jak w przeglądarce: Trackhop nigdy nie widzi twojego hasła, zachowuje tylko sesję, zaszyfrowaną w tym telefonie. Nic nie trzeba tworzyć. To nie jest oficjalny interfejs: może przestać działać, gdy strona się zmieni.</string>
     <string name="route_note_web_only">Logujesz się na własnej stronie serwisu, jak w przeglądarce: Trackhop nigdy nie widzi twojego hasła, tylko sesję, zaszyfrowaną w tym telefonie. Nie ma oficjalnego API: może przestać działać, gdy strona się zmieni.</string>
-    <string name="route_note_api">Twój własny bezpłatny klucz API, utworzony na stronie dla deweloperów serwisu w około dwie minuty. Oficjalnie i stabilnie.</string>
-    <string name="route_note_spotify_api">Twój własny bezpłatny klucz API, utworzony na developer.spotify.com w około dwie minuty. Oficjalnie i stabilnie. Spotify pozwala go utworzyć tylko kontom Premium (zasada Spotify od lutego 2026): bez Premium „Web API” pozostaje tam wyszarzone.</string>
+    <string name="route_note_api">Twój własny bezpłatny klucz API, utworzony na stronie dla deweloperów serwisu w kilka minut. Oficjalnie i stabilnie.</string>
+    <string name="route_note_spotify_api">Twój własny bezpłatny klucz API, utworzony na developer.spotify.com w kilka minut. Oficjalnie i stabilnie. Spotify pozwala go utworzyć tylko kontom Premium (zasada Spotify od lutego 2026): bez Premium „Web API” pozostaje tam wyszarzone.</string>
     <string name="route_note_apple_api">Token dewelopera z konta Apple Developer (płatnego). Oficjalnie.</string>
     <string name="route_note_youtube_api">Twój własny klucz Google Cloud (bezpłatny, kilka minut). Oficjalnie, ale dzienny limit jest mały: duże synchronizacje trwają dniami.</string>
     <string name="route_note_api_readonly">Twój własny bezpłatny klucz API. Tylko do odczytu: źródło playlist i ulubionych utworów.</string>
@@ -839,7 +841,7 @@
     <string name="onboarding_step3_title">3. Pozwól jej działać</string>
     <string name="onboarding_step3_desc">Co godzinę, dzień lub tydzień. Utwory, których nie udało się dopasować, trafiają na listę do samodzielnej poprawy.</string>
     <string name="onboarding_security">Logujesz się na własnej stronie każdego serwisu. Trackhop przechowuje w tym telefonie tylko zaszyfrowany, odwoływalny token i nie ma własnego serwera.</string>
-    <string name="onboarding_credentials">Trackhop nie ma własnych kluczy serwisów. Gdy oficjalna ścieżka serwisu go wymaga, tworzysz bezpłatny klucz na jego stronie dla deweloperów, a aplikacja prowadzi cię przez to w około dwie minuty. Twoje dane płyną potem tylko między twoim telefonem a serwisem.</string>
+    <string name="onboarding_credentials">Trackhop nie ma własnych kluczy serwisów. Gdy oficjalna ścieżka serwisu go wymaga, tworzysz bezpłatny klucz na jego stronie dla deweloperów, a aplikacja prowadzi cię przez to w kilka minut. Twoje dane płyną potem tylko między twoim telefonem a serwisem.</string>
     <string name="onboarding_start">Zaczynamy</string>
     <string name="settings_show_onboarding">Pokaż wprowadzenie ponownie</string>
     <string name="paste_list">Wklej listę</string>

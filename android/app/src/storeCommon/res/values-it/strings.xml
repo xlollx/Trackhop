@@ -16,4 +16,13 @@
     <string name="setup_why_deezer">Deezer non permette più di creare nuove app sviluppatore. Se ne hai già una, usa qui il suo Application ID: funziona ancora. Altrimenti l\'opzione Deezer (plugin) funziona senza, tramite un plugin connettore che hai già. La pagina di reindirizzamento https è fornita dal progetto.</string>
     <string name="backup_full_web_missing">Gli accessi web non sono stati inclusi: il plugin connettore installato non li ha consegnati (è troppo vecchio, oppure non è quello ufficiale). Aggiornalo e salva di nuovo.</string>
     <string name="backup_full_web_failed">Non è stato possibile ripristinare gli accessi web (il plugin connettore manca o è troppo vecchio): accedi di nuovo a quei servizi.</string>
+    <string name="spotify_premium_required">Spotify ha rifiutato la richiesta: l\'account che ha creato la chiave non ha un Premium attivo, e da febbraio 2026 Spotify senza Premium spegne l\'app sviluppatore (dopo un cambio di abbonamento possono volerci alcune ore). Funziona anche una chiave creata da un account Premium che ti elenca tra i suoi utenti.</string>
+    <string name="empty_syncs_body">Collega un servizio musicale, poi crea la prima sync.</string>
+    <string-array name="setup_steps_apple">
+        <item>Apple Music richiede l\'iscrizione a pagamento all\'Apple Developer Program (99 $ l\'anno) e un abbonamento Apple Music. Senza, esporta la playlist come file da un computer e importala in Strumenti › Playlist da file.</item>
+        <item>In "Certificates, Identifiers &amp; Profiles", "Identifiers", crea un Media ID con MusicKit abilitato.</item>
+        <item>In "Keys" crea una chiave con "Media Services (MusicKit)" abilitato e scarica il file .p8 (si scarica una volta sola). Annota il Key ID mostrato accanto e il tuo Team ID (in alto a destra nella pagina dell\'account).</item>
+        <item>Genera il developer token ES256 (JWT) dalla chiave .p8: nel README del progetto c\'è uno script pronto. Incolla qui il token.</item>
+        <item>Il token scade al massimo dopo sei mesi: quando il login smette di funzionare, generane uno nuovo e incollalo di nuovo.</item>
+    </string-array>
 </resources>

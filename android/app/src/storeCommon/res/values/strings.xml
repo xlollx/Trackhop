@@ -18,4 +18,14 @@
     <string name="setup_why_deezer">Deezer no longer lets anyone create a new developer app. If you already have one, use its application ID here: it still works. If you don\'t, the Deezer (plugin) option works without one, through a connector plugin you already have. The https redirect page is provided by the project.</string>
     <string name="backup_full_web_missing">The web sign-ins were not included: the installed connector plugin did not hand them over (it is too old, or not the official one). Update it, then save again.</string>
     <string name="backup_full_web_failed">The web sign-ins could not be put back (the connector plugin is missing or too old): sign in to those services again.</string>
+    <!-- Only ways this build has: no other route, no link that needs the same key, no time promised. -->
+    <string name="spotify_premium_required">Spotify refused the request: the account that created the key has no active Premium, and since February 2026 Spotify switches a developer app off without it (after a subscription change it can take a few hours). A key created by a Premium account that lists you among its users works too.</string>
+    <string name="empty_syncs_body">Connect a music service, then create your first sync.</string>
+    <string-array name="setup_steps_apple">
+        <item>Apple Music needs a paid Apple Developer Program membership ($99 a year) and an Apple Music subscription. Without it, export the playlist as a file on a computer and import it in Tools › File playlists.</item>
+        <item>In "Certificates, Identifiers &amp; Profiles", "Identifiers", create a Media ID with MusicKit enabled.</item>
+        <item>In "Keys" create a key with "Media Services (MusicKit)" enabled and download the .p8 file (it can be downloaded once). Note the Key ID shown next to it and your Team ID (top right of the account page).</item>
+        <item>Generate the ES256 developer token (JWT) from the .p8 key: the project README has a ready-made script. Paste the token here.</item>
+        <item>The token expires after at most six months: when the login stops working, generate a new one and paste it again.</item>
+    </string-array>
 </resources>
