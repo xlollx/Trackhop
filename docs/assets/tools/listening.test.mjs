@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
-import { readExport, Listening, PLAY_MS } from './listening.js';
+import { readExport, Listening, yearChoices, PLAY_MS } from './listening.js';
 import { zipEntries, entryBytes, zipParts, isZip } from './zip.js';
 import { crc32, ToolError } from './io.js';
 
@@ -403,4 +403,9 @@ test('A file cut short gives no figures at all, in any of the three exports', as
   await assert.rejects(readExport('youtube', [file('watch-history.json', yt.slice(0, yt.length - 30))], { clock: utc }), (e) => e.code === 'incomplete');
   const zip = deflatedZip([[APPLE, 'Song Name,Play Duration Milliseconds,Event Start Timestamp\nGift Horse,240000,2023-02-03T07:00:00Z\n']]);
   await assert.rejects(readExport('apple', [file('apple.zip', zip.slice(0, zip.size - 25))], { clock: utc }), (e) => e.code === 'incomplete');
+});
+
+test("the years' tabs: one year is alone, two or more have 'all' after them, never an empty one", () => {
+  assert.deepEqual(yearChoices([2026]), ['2026']);
+  assert.deepEqual(yearChoices([2025, 2026]), ['2025', '2026', 'all']);
 });

@@ -14,6 +14,7 @@
     <p class="tool-kicker">{{ s.kicker }}</p>
     <h1>{{ w.h1 }}</h1>
     <p class="tool-lead">{{ w.lead }}</p>
+    <button type="button" class="tool-btn ghost" data-act="example">{{ w.example }}</button>
   </div>
 
   <div class="wr-empty">
@@ -40,11 +41,14 @@
       </div>
     </details>
     <script>
-      // Closed once, stays closed on this browser (a convenience only: without storage it simply opens).
+      // Open, but on a phone, where it would push the page's own tool a screen down. Opened or closed by hand, it stays so
+      // on this browser (a convenience only). An 'open' kept there is from when the page wrote it by itself: not a choice.
       (function () {
         var d = document.getElementById('wr-app'), k = 'trackhop.hopback.appbox';
-        try { if (localStorage.getItem(k) === 'closed') d.open = false; } catch (e) {}
-        d.addEventListener('toggle', function () { try { localStorage.setItem(k, d.open ? 'open' : 'closed'); } catch (e) {} });
+        var kept = null;
+        try { kept = localStorage.getItem(k); } catch (e) {}
+        d.open = kept === 'opened' || (kept !== 'closed' && !window.matchMedia('(max-width: 600px)').matches);
+        d.querySelector('summary').addEventListener('click', function () { try { localStorage.setItem(k, d.open ? 'closed' : 'opened'); } catch (e) {} });
       })();
     </script>
     <p class="wr-or">{{ w.app_or }}</p>
@@ -207,6 +211,16 @@
     </section>
 
   </div>
+
+  {%- comment -%} "See an example": the same story, of a listener who does not exist (assets/tools/hopback-example.js). {%- endcomment %}
+  <section class="wr-story wr-example" aria-labelledby="wr-example-h" hidden>
+    <div class="wr-head">
+      <h2 id="wr-example-h">{{ w.example_h }}</h2>
+      <p class="tool-muted">{{ w.example_note }}</p>
+    </div>
+    <button type="button" class="tool-btn ghost" data-act="example-close">{{ w.example_back }}</button>
+    <div data-t="example-box"></div>
+  </section>
 
   {%- comment -%} After the results: what the app adds. Google Play learns where the visitor came from through its own referrer (Play Console), the site's pages through ?src=hopback; nothing is counted here. {%- endcomment %}
   <section class="wr-invite" aria-labelledby="wr-invite-h" hidden>
