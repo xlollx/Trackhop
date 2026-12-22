@@ -58,3 +58,20 @@ sync/TwoWayRenameTest.kt
 sync/UnchangedSourceSkipTest.kt
 sync/UnlistedTracksTest.kt
 sync/VersionOnlyTest.kt
+# IP1: the network, against a server on this same machine.
+contract/ContractSupport.kt
+contract/LibraryScanContractTest.kt
+contract/PlaylistListingCoversContractTest.kt
+contract/SignInFixesContractTest.kt
+net/HttpRedirectTest.kt
+net/ServerAddressesTest.kt
+providers/ExtraHeadersTest.kt
+providers/ServerProvidersTest.kt
+sync/LostMatchesTest.kt
+sync/MetadataEnrichmentTest.kt
+sync/MusicBrainzTest.kt
+sync/OtherTitlesTest.kt
+# IP2: the disk and the clock.
+data/InterruptedWritesTest.kt
+sync/TimingTest.kt
+sync/SchedulesTest.kt

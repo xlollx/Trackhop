@@ -7,7 +7,6 @@ import kotlinx.cinterop.alloc
 import kotlinx.cinterop.convert
 import kotlinx.cinterop.nativeHeap
 import kotlinx.cinterop.ptr
-import kotlinx.cinterop.value
 import platform.posix.PTHREAD_MUTEX_RECURSIVE
 import platform.posix.pthread_mutex_init
 import platform.posix.pthread_mutex_lock
@@ -42,6 +41,7 @@ internal fun daScrivere(what: String): Nothing = throw NotImplementedError("iPho
 class JvmClass(private val k: KClass<*>) {
     val simpleName: String get() = k.simpleName.orEmpty()
     val name: String get() = k.qualifiedName.orEmpty()
+    fun getResource(path: String): java.io.File? = resource(path.trimStart('/'))?.takeIf { it.isFile }
     fun getResourceAsStream(path: String): java.io.InputStream? = resource(path.trimStart('/'))?.takeIf { it.isFile }?.inputStream()
 }
 
@@ -92,27 +92,52 @@ fun codePointsOf(s: String): IntArray {
     return out.toIntArray()
 }
 
-/** A date by a pattern of digits (yyyy MM dd HH mm ss) in the phone's time zone; one with names in it is still to write. */
+/** A date by a pattern (yyyy MM MMM MMMM dd EEE HH mm ss 'text'), written and read; the names are English for now. */
 internal object Dates {
     class Parts(val year: Int, val month: Int, val day: Int, val hour: Int, val minute: Int, val second: Int)
-    fun parts(ms: Long): Parts = kotlinx.cinterop.memScoped {
-        val t = alloc<platform.posix.time_tVar>(); t.value = ms.floorDiv(1000L).convert()
-        val l = alloc<platform.posix.tm>()
-        platform.posix.localtime_r(t.ptr, l.ptr)
-        Parts(l.tm_year + 1900, l.tm_mon + 1, l.tm_mday, l.tm_hour, l.tm_min, l.tm_sec)
+    fun parts(ms: Long): Parts = java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneId.systemDefault()).let { z ->
+        val d = z.toLocalDate(); val t = z.toLocalTime()
+        Parts(d.year, d.monthValue, d.dayOfMonth, t.hour, t.minute, t.second)
     }
     private val PIECE = Regex("'([^']*)'|([A-Za-z])\\2*")
+    private val MONTHS = listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+    private val DAYS = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
     fun format(pattern: String, p: Parts): String = PIECE.replace(pattern) { m ->
         val letters = m.value
+        fun name(all: List<String>, i: Int) = if (letters.length > 3) all[i] else all[i].take(3)
+        fun number(n: Int) = n.toString().padStart(letters.length, '0')
         when (letters[0]) {
             '\'' -> m.groupValues[1]
-            'y' -> p.year.toString().padStart(letters.length, '0').let { if (letters.length == 2) it.takeLast(2) else it }
-            'M' -> if (letters.length > 2) daScrivere("dates by the pattern $pattern (NSDateFormatter)") else p.month.toString().padStart(letters.length, '0')
-            'd' -> p.day.toString().padStart(letters.length, '0')
-            'H' -> p.hour.toString().padStart(letters.length, '0')
-            'm' -> p.minute.toString().padStart(letters.length, '0')
-            's' -> p.second.toString().padStart(letters.length, '0')
-            else -> daScrivere("dates by the pattern $pattern (NSDateFormatter)")
+            'y' -> number(p.year).let { if (letters.length == 2) it.takeLast(2) else it }
+            'M' -> if (letters.length > 2) name(MONTHS, p.month - 1) else number(p.month)
+            'd' -> number(p.day)
+            'E' -> name(DAYS, java.time.LocalDate.of(p.year, p.month, p.day).dayOfWeek.ordinal)
+            'H' -> number(p.hour)
+            'm' -> number(p.minute)
+            's' -> number(p.second)
+            else -> daScrivere("dates by the pattern $pattern")
         }
+    }
+
+    fun read(text: String, pattern: String): Parts {
+        val found = HashMap<Char, String>()
+        var at = 0; var last = 0
+        fun plain(s: String) { if (!text.startsWith(s, at)) throw java.time.format.DateTimeParseException("not a date by $pattern: $text"); at += s.length }
+        for (m in PIECE.findAll(pattern)) {
+            plain(pattern.substring(last, m.range.first)); last = m.range.last + 1
+            val k = m.value[0]
+            if (k == '\'') { plain(m.groupValues[1]); continue }
+            val word = m.value.length > 2 && k in "ME"
+            val most = if (word) 9 else maxOf(m.value.length, 2)
+            val v = text.drop(at).take(most).takeWhile { if (word) it.isLetter() else it in '0'..'9' }
+            if (v.isEmpty()) throw java.time.format.DateTimeParseException("not a date by $pattern: $text")
+            found[k] = if (word && k == 'M') (MONTHS.indexOfFirst { if (m.value.length > 3) it == v else it.take(3) == v } + 1).toString() else v
+            at += v.length
+        }
+        plain(pattern.substring(last))
+        if (at != text.length) throw java.time.format.DateTimeParseException("not a date by $pattern: $text")
+        fun n(k: Char) = found[k]?.toIntOrNull() ?: 0
+        return Parts(n('y'), n('M'), n('d'), n('H'), n('m'), n('s'))
     }
 }

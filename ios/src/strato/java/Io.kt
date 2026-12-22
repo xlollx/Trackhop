@@ -20,7 +20,6 @@ import platform.posix.fileno
 import platform.posix.fopen
 import platform.posix.fread
 import platform.posix.fseek
-import platform.posix.fsync
 import platform.posix.ftell
 import platform.posix.fwrite
 import platform.posix.mkdir
@@ -120,7 +119,7 @@ class StringReader(private val text: String) : Reader() {
 }
 
 fun interface FileFilter { fun accept(file: File): Boolean }
-class FileDescriptor internal constructor(private val f: CPointer<platform.posix.FILE>) { fun sync() { fflush(f); fsync(fileno(f)) } }
+class FileDescriptor internal constructor(private val f: CPointer<platform.posix.FILE>) { fun sync() { fflush(f); com.xlollx.songport.ios.toDisk(fileno(f)) } }
 
 class FileInputStream(file: File) : InputStream() {
     private val f = (if (file.isDirectory) null else fopen(file.path, "rb")) ?: throw FileNotFoundException(file.path)
@@ -163,6 +162,7 @@ class File(path: String) : Comparable<File> {
     fun exists(): Boolean = access(path, F_OK) == 0
     fun length(): Long = if (!isFile) 0 else fopen(path, "rb")?.let { f -> fseek(f, 0, SEEK_END); ftell(f).toLong().also { fclose(f) } } ?: 0
     fun lastModified(): Long = com.xlollx.songport.ios.changedAt(path)
+    fun deleteRecursively(): Boolean { if (isDirectory) listFiles().orEmpty().forEach { it.deleteRecursively() }; return delete() }
     fun createNewFile(): Boolean = if (exists()) false else { FileOutputStream(this).close(); true }
     fun delete(): Boolean = remove(path) == 0
     fun mkdirs(): Boolean = if (exists()) false else { if (path != "/" && path != ".") parentFile.mkdirs(); mkdir(path, 0b111_000_000.convert()) == 0 }

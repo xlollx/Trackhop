@@ -148,5 +148,6 @@ internal object Split {
     val together: Map<String, Char> = pairs.filter { it.length == 3 }.associate { it.substring(1) to it[0] }
 }
 
-internal fun resource(name: String): java.io.File? = java.io.File("../android/core/src/main/resources/$name")
+internal fun resource(name: String): java.io.File? = listOf("main", "test").map { java.io.File("../android/core/src/$it/resources/$name") }.let { l -> l.firstOrNull { it.exists() } ?: l[0] }
 internal fun shortDate(ms: Long): String = Dates.run { format("yyyy-MM-dd HH:mm", parts(ms)) }
+internal fun toDisk(fd: Int) { platform.posix.fsync(fd) }

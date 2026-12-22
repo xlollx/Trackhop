@@ -1,6 +1,5 @@
 package java.net
 
-import com.xlollx.songport.ios.daScrivere
 import java.io.IOException
 
 open class SocketException(message: String? = null) : IOException(message)
@@ -29,7 +28,21 @@ class URI(private val text: String) {
     val host: String? = hostPort?.replace(PORT, "")?.takeIf { it.isNotEmpty() && '_' !in it }
     val path: String? get() = rawPath?.let { URLDecoder.decode(it.replace("+", "%2B"), "UTF-8") }
     val query: String? get() = rawQuery?.let { URLDecoder.decode(it.replace("+", "%2B"), "UTF-8") }
-    fun resolve(to: String): URI = daScrivere("a relative address")
+    /** RFC 3986, 5.2. */
+    fun resolve(to: String): URI {
+        val r = URI(to)
+        if (r.scheme != null) return r
+        val head = scheme?.let { "$it:" }.orEmpty()
+        val tail = r.rawQuery?.let { "?$it" }.orEmpty() + r.rawFragment?.let { "#$it" }.orEmpty()
+        if (r.rawAuthority != null) return URI(head + to)
+        val p = r.rawPath.orEmpty()
+        val at = head + rawAuthority?.let { "//$it" }.orEmpty()
+        if (p.isEmpty()) return URI(at + rawPath.orEmpty() + (if (r.rawQuery != null) tail else rawQuery?.let { "?$it" }.orEmpty() + tail))
+        val whole = if (p.startsWith('/')) p else rawPath.orEmpty().substringBeforeLast('/', "") + "/" + p
+        val out = ArrayList<String>(); val steps = whole.split('/')
+        steps.forEachIndexed { i, s -> when (s) { "." -> if (i == steps.lastIndex) out += ""; ".." -> { if (out.size > 1) out.removeAt(out.lastIndex); if (i == steps.lastIndex) out += "" }; else -> out += s } }
+        return URI(at + out.joinToString("/") + tail)
+    }
     override fun toString(): String = text
     override fun equals(other: Any?): Boolean = other is URI && other.text == text
     override fun hashCode(): Int = text.hashCode()
@@ -66,11 +79,14 @@ object URLDecoder {
 }
 
 open class InetAddress(val address: ByteArray) {
-    val hostAddress: String? get() = daScrivere("the text of an address")
-    val isAnyLocalAddress: Boolean get() = daScrivere("what kind of address")
-    val isLinkLocalAddress: Boolean get() = daScrivere("what kind of address")
-    val isLoopbackAddress: Boolean get() = daScrivere("what kind of address")
-    val isSiteLocalAddress: Boolean get() = daScrivere("what kind of address")
-    companion object { fun getAllByName(host: String): Array<InetAddress> = daScrivere("asking the DNS") }
+    private fun at(i: Int) = address[i].toInt() and 0xFF
+    private val v4 get() = address.size == 4
+    val hostAddress: String? get() = if (v4) address.indices.joinToString(".") { at(it).toString() } else (0 until 16 step 2).joinToString(":") { (at(it) * 256 + at(it + 1)).toString(16) }
+    val isAnyLocalAddress: Boolean get() = address.all { it == 0.toByte() }
+    val isLinkLocalAddress: Boolean get() = if (v4) at(0) == 169 && at(1) == 254 else at(0) == 0xFE && at(1) and 0xC0 == 0x80
+    val isLoopbackAddress: Boolean get() = if (v4) at(0) == 127 else (0..14).all { at(it) == 0 } && at(15) == 1
+    val isSiteLocalAddress: Boolean get() = if (v4) at(0) == 10 || at(0) == 172 && at(1) and 0xF0 == 16 || at(0) == 192 && at(1) == 168 else at(0) == 0xFE && at(1) and 0xC0 == 0xC0
+    companion object { fun getAllByName(host: String): Array<InetAddress> = com.xlollx.songport.ios.Sockets.look(host).map { if (it.size == 4) InetAddress(it) else Inet6Address(it) }.toTypedArray() }
 }
 class Inet6Address(address: ByteArray) : InetAddress(address)
+class InetSocketAddress(val hostName: String, val port: Int)

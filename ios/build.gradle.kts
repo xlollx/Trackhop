@@ -33,20 +33,22 @@ val engine = tasks.register<Sync>("motore") {
 }
 
 /** The names a JVM file has without importing them, once in each package of the engine (src/preludio). */
-val prelude = tasks.register("preludio") {
+fun preludeFor(task: String, packages: Provider<List<String>>) = tasks.register(task) {
     val template = file("src/preludio/preludio.kt.txt")
-    val packages = file("../$main").walkTopDown().filter { it.isDirectory }.map { it.name }.toList()
-    val out = layout.buildDirectory.dir("preludio")
+    val out = layout.buildDirectory.dir(task)
     inputs.file(template)
     inputs.property("packages", packages)
     outputs.dir(out)
     doLast {
-        for (p in packages) {
+        for (p in packages.get()) {
             val name = if (p == "songport") "com.xlollx.songport" else "com.xlollx.songport.$p"
             out.get().file("$name.kt").asFile.writeText(template.readText().replace("@PACCHETTO@", name))
         }
     }
 }
+val prelude = preludeFor("preludio", provider { file("../$main").walkTopDown().filter { it.isDirectory }.map { it.name }.toList() })
+/** The packages only the tests have. */
+val testPrelude = preludeFor("preludioProve", provider { listOf("contract", "it") })
 
 val libraries = listOf("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1", "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
 
@@ -70,6 +72,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies { libraries.forEach { implementation(it) } }
         commonTest.dependencies { implementation(kotlin("test")) }
+        // Time zones: the JVM has them, Kotlin/Native does not.
+        commonMain.dependencies { implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1") }
         // Given to each target and not to commonMain: the layer calls the system, and common code cannot.
         for (set in listOf(iosMain.get(), linuxX64Main.get())) {
             set.kotlin.srcDir(engine)
@@ -78,10 +82,14 @@ kotlin {
         }
         iosMain { kotlin.srcDir("src/ios") }
         linuxX64Main { kotlin.srcDir("src/prova-linux") }
+        linuxX64Test { kotlin.srcDir("src/prova-linux-test"); kotlin.exclude("*.java", "*.txt") }
         for (set in listOf(iosTest.get(), linuxX64Test.get())) {
             set.kotlin.srcDir("src/junit")
-            set.kotlin.srcDir("../$tests")
-            set.kotlin.exclude { e -> !e.isDirectory && e.file.startsWith(file("../$tests")) && e.file.relativeTo(file("../$tests")).invariantSeparatorsPath !in listed("test") }
+            set.kotlin.srcDir(testPrelude)
+            for ((dir, list) in listOf(tests to "test", main to "solo-prove")) {
+                set.kotlin.srcDir("../$dir")
+                set.kotlin.exclude { e -> !e.isDirectory && e.file.startsWith(file("../$dir")) && e.file.relativeTo(file("../$dir")).invariantSeparatorsPath !in listed(list) }
+            }
         }
     }
 }
@@ -92,4 +100,11 @@ tasks.matching { it.name == "linkDebugTestIosSimulatorArm64" }.configureEach {
     val list = file("../android/core/src/main/resources/ai-artists.json")
     val out = layout.buildDirectory.dir("bin/iosSimulatorArm64/debugTest").get().asFile
     doLast { list.copyTo(out.resolve(list.name), overwrite = true) }
+}
+
+// The tests' temporary folders go in the build folder, not in the system's.
+tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeHostTest>().configureEach {
+    val tmp = layout.buildDirectory.dir("prova").get().asFile
+    environment("TMPDIR", tmp.path)
+    doFirst { tmp.deleteRecursively(); tmp.mkdirs() }
 }

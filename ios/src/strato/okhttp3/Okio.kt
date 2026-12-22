@@ -20,6 +20,7 @@ open class Buffer : BufferedSink, BufferedSource {
         held = if (i < 0) ByteArray(0) else held.copyOfRange(i + 1, held.size)
         return line
     }
+    fun clone(): Buffer = Buffer().also { it.held = held }
     override fun close() {}
 }
 interface BufferedSink { fun write(b: ByteArray): BufferedSink }

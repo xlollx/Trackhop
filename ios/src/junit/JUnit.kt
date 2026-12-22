@@ -22,3 +22,7 @@ object Assert {
     fun assertSame(expected: Any?, actual: Any?) = kotlin.test.assertSame(expected, actual)
     fun fail(message: String? = null): Nothing = kotlin.test.fail(message)
 }
+
+// As android/core/build.gradle does for these tests: no lookups in the public catalogues.
+@Suppress("unused") @OptIn(kotlin.experimental.ExperimentalNativeApi::class, kotlin.ExperimentalStdlibApi::class) @kotlin.native.EagerInitialization
+private val catalogueLookupsOff = java.lang.System.setProperty("trackhop.catalogLookups", "off")

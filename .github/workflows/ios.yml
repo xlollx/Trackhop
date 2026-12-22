@@ -4,11 +4,8 @@ name: iPhone (trial)
 # No app, no .ipa and nothing published: it answers whether the engine WORKS with Apple's libraries,
 # which a Linux machine can only compile against. No secrets, read-only.
 #
-# Prepared and never run yet: the branch has not been pushed.
+# Started by hand only: a push starts nothing. Prepared and never run yet.
 on:
-  push:
-    branches: [ 'ios-**' ]
-    paths: [ 'ios/**', '.github/workflows/ios.yml' ]
   workflow_dispatch:
 
 permissions:

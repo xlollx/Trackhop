@@ -52,7 +52,8 @@ class Locale(val language: String, val country: String = "") {
 class Currency private constructor(val currencyCode: String) { companion object { fun getInstance(of: Locale): Currency = daScrivere("a country's currency (NSLocale)") } }
 
 class Calendar private constructor() {
-    fun get(field: Int): Int = daScrivere("today's date")
+    private val today = java.time.LocalDate.now()
+    fun get(field: Int): Int = if (field == YEAR) today.year else today.monthValue - 1 // Java counts months from 0.
     companion object { const val YEAR = 1; const val MONTH = 2; fun getInstance() = Calendar() }
 }
 

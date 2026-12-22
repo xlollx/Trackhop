@@ -29,3 +29,6 @@ internal fun shortDate(ms: Long): String = NSDateFormatter().run {
     timeStyle = NSDateFormatterShortStyle
     stringFromDate(NSDate.dateWithTimeIntervalSince1970(ms / 1000.0))
 }
+
+/** Apple's `fsync` leaves the bytes in the disk's own memory; this one waits until they are written. */
+internal fun toDisk(fd: Int) { if (platform.posix.fcntl(fd, platform.posix.F_FULLFSYNC) != 0) platform.posix.fsync(fd) }
