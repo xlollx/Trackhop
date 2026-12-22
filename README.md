@@ -137,12 +137,12 @@ The Desktop version from the Microsoft Store has the official connections only.
 <!-- services:start -->
 | Service | Read | Write | Remove | How you connect | Where |
 |---|:-:|:-:|:-:|---|---|
-| **Spotify** | ✓ | ✓ | ✓ | Quick sign-in with your usual account, no key, no Premium | GitHub, F-Droid, Desktop, Docker · plugin |
+| **Spotify** | ✓ | ✓ | ✓ | Quick sign-in with your usual account, no key, no Premium (experimental on Desktop and Docker) | GitHub, F-Droid, Desktop, Docker · plugin |
 | | ✓ | ✓ | ✓ | Official: your own free developer key (Spotify requires Premium for it) | All builds |
 | **YouTube Music** | ✓ | ✓ | ✓ | Quick sign-in with your Google account | GitHub, F-Droid, Desktop, Docker · plugin |
 | | ✓ | ✓ | ✓ | Official: your own Google API key | All builds |
 | **Apple Music** | ✓ | ✓ | ✓ | Quick sign-in with your Apple ID | GitHub, F-Droid · plugin |
-| | ✓ | ✓ | — | Official: Apple developer token (Apple's API cannot remove tracks) | All apps (not Desktop or Docker) |
+| | ✓ | ✓ | — | Official (preview): Apple developer token (Apple's API cannot remove tracks) | All apps (not Desktop or Docker) |
 | **Amazon Music** | ✓ | ✓ | ✓ | Quick sign-in with your Amazon account (no public API) | GitHub, F-Droid · plugin |
 | **TIDAL** | ✓ | ✓ | ✓ | Official: your own free developer key | All builds |
 | [**Jamendo**](https://trackhop.org/guide/jamendo-key) (preview) | ✓ | ✓ | — | Official: your own free Jamendo app (client ID and secret); Creative Commons music only, adds favourites, no playlist writes | All builds |
@@ -181,8 +181,8 @@ The Desktop version from the Microsoft Store has the official connections only.
 | [**Tunefind**](https://trackhop.org/guide/tunefind) | ✓ | — | — | Paste the link of a show, season, episode, film or game, no account | GitHub, F-Droid, Desktop, Docker · plugin |
 | | ✓ | — | — | Quick sign-in with your Tunefind account: the songs you favourited and the new songs of titles you follow (experimental) | GitHub, F-Droid, Desktop, Docker |
 | **Spotify Charts** | ✓ | — | — | Spotify's own charts, read with your Spotify quick sign-in (you accept Spotify's terms once, in Services) | GitHub, F-Droid, Desktop, Docker |
-| [**osu!**](https://trackhop.org/guide/games) (preview) | ✓ | ✓ | — | Your own free osu! app (client ID and secret) and your username; as a destination it writes a collection file for osu!stable | All builds |
-| [**Beat Saber**](https://trackhop.org/guide/games) (preview) | ✓ | ✓ | — | Your ScoreSaber or BeatLeader profile link, no account or key; as a destination it writes a .bplist playlist | All builds |
+| [**osu!**](https://trackhop.org/guide/games) (preview) | ✓ | ✓ | ✓ | Your own free osu! app (client ID and secret) and your username; as a destination it writes a collection file for osu!stable | All builds |
+| [**Beat Saber**](https://trackhop.org/guide/games) (preview) | ✓ | ✓ | ✓ | Your ScoreSaber or BeatLeader profile link, no account or key; as a destination it writes a .bplist playlist | All builds |
 | [**Clone Hero, YARG**](https://trackhop.org/guide/games) (preview) | ✓ | — | — | Your songs folder: each song.ini becomes a song, one playlist per setlist folder; the folder is never written to | All builds |
 | **TikTok** | ✓ | — | — | Share a video: Trackhop reads the song it uses, or recognises it from the audio | GitHub, F-Droid, Desktop, Docker · plugin |
 | **Internet radio, Shazam** | ✓ | — | — | What a station plays, or every song you Shazam | All builds |
