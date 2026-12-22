@@ -20,9 +20,15 @@ changes. It runs on your phone, or on the server itself with [Docker](docker). T
 
 ## Step by step
 
-1. **Connect Spotify** (*Accounts → Add connector → Spotify*).
-2. **Connect your server**: *Navidrome / Subsonic*, *Jellyfin* or *Plex*, with its address, user and
-   password. On Ampache use the Subsonic password from your preferences, not the account password.
+1. **Connect Spotify** (*Accounts → Add connector → Spotify*). The GitHub and F-Droid builds,
+   Desktop and Docker have a quick sign-in with your usual account. The Google Play and AppGallery
+   apps (and Desktop from the Microsoft Store) need your own free Spotify developer key, which
+   Spotify gives only with Premium.
+2. **Connect your server**:
+   - *Navidrome / Subsonic*: address, user and password. On Ampache use the Subsonic password from
+     your preferences, not the account password.
+   - *Jellyfin*: address, user and password.
+   - *Plex*: **Sign in with Plex** and pick your server, or type its address and token.
 3. *Syncs → New sync*: source *Spotify* and the playlist, target your server and *create a new
    playlist*.
 4. **Preview** and run. Every track found in your library is added in order.
