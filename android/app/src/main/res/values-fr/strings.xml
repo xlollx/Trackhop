@@ -1772,6 +1772,10 @@
     <string name="discover_no_services">Connecte d\'abord un service de musique, dans Comptes.</string>
     <string name="discover_wrapped_intro">Trackhop lit ce que tu as écouté sur les services connectés, ou tes playlists, ici sur le téléphone, et en fait une carte. Rien n\'est envoyé.</string>
     <string name="discover_wrapped_empty">Aucun titre trouvé dans tes playlists.</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="one">%1$d playlist n\'a pas pu être lue : ses titres manquent ici.</item>
+        <item quantity="other">%1$d playlists n\'ont pas pu être lues : leurs titres manquent ici.</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">Mon %1$d jusqu\'ici</string>
     <string name="discover_wrapped_age">Âge musical : %1$d</string>
     <string name="discover_wrapped_age_label">Âge musical</string>

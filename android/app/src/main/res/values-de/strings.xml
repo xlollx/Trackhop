@@ -1764,6 +1764,10 @@
     <string name="discover_no_services">Verbinde zuerst einen Musikdienst, unter Konten.</string>
     <string name="discover_wrapped_intro">Trackhop liest, was du bei den verbundenen Diensten gehört hast, oder deine Playlists, hier auf dem Handy, und macht daraus eine Karte. Nichts wird hochgeladen.</string>
     <string name="discover_wrapped_empty">Keine Songs in deinen Playlists gefunden.</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="one">%1$d Playlist konnte nicht gelesen werden: Ihre Titel fehlen hier.</item>
+        <item quantity="other">%1$d Playlists konnten nicht gelesen werden: Ihre Titel fehlen hier.</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">Mein %1$d bis jetzt</string>
     <string name="discover_wrapped_age">Musikalisches Alter: %1$d</string>
     <string name="discover_wrapped_age_label">Musikalisches Alter</string>

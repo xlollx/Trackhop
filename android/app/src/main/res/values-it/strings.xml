@@ -1764,6 +1764,10 @@
     <string name="discover_no_services">Prima collega un servizio musicale, in Account.</string>
     <string name="discover_wrapped_intro">Trackhop legge cosa hai ascoltato sui servizi collegati, o le tue playlist, qui sul telefono, e ne fa una scheda. Non viene caricato niente.</string>
     <string name="discover_wrapped_empty">Nessun brano trovato nelle tue playlist.</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="one">%1$d playlist non letta: i suoi brani qui mancano.</item>
+        <item quantity="other">%1$d playlist non lette: i loro brani qui mancano.</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">Il mio %1$d · fino a oggi</string>
     <string name="discover_wrapped_age">Età musicale: %1$d</string>
     <string name="discover_wrapped_age_label">Età musicale</string>

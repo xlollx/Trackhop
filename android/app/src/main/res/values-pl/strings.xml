@@ -1842,6 +1842,12 @@
     <string name="discover_no_services">Najpierw połącz serwis muzyczny, w Kontach.</string>
     <string name="discover_wrapped_intro">Trackhop czyta, czego słuchasz w połączonych serwisach, albo Twoje playlisty, tu na telefonie, i robi z tego kartę. Nic nie jest wysyłane.</string>
     <string name="discover_wrapped_empty">Nie znaleziono utworów w Twoich playlistach.</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="one">Nie udało się odczytać %1$d playlisty: brakuje tu jej utworów.</item>
+        <item quantity="few">Nie udało się odczytać %1$d playlist: brakuje tu ich utworów.</item>
+        <item quantity="many">Nie udało się odczytać %1$d playlist: brakuje tu ich utworów.</item>
+        <item quantity="other">Nie udało się odczytać %1$d playlist: brakuje tu ich utworów.</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">Mój %1$d do dziś</string>
     <string name="discover_wrapped_age">Wiek muzyczny: %1$d</string>
     <string name="discover_wrapped_age_label">Wiek muzyczny</string>

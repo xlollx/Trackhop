@@ -1728,6 +1728,9 @@
     <string name="discover_no_services">请先在“账号”中连接一个音乐服务。</string>
     <string name="discover_wrapped_intro">Trackhop 会在手机上读取你在已连接服务中的收听记录或歌单，并生成一张卡片。不会上传任何内容。</string>
     <string name="discover_wrapped_empty">你的歌单中没有找到歌曲。</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="other">有 %1$d 个歌单无法读取：其中的歌曲未计入。</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">我的 %1$d · 截至今天</string>
     <string name="discover_wrapped_age">音乐年龄：%1$d 岁</string>
     <string name="discover_wrapped_age_label">音乐年龄</string>

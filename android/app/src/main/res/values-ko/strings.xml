@@ -1727,6 +1727,9 @@
     <string name="discover_no_services">먼저 계정에서 음악 서비스를 연결하세요.</string>
     <string name="discover_wrapped_intro">Trackhop이 연결된 서비스의 감상 기록이나 플레이리스트를 이 휴대폰에서 읽어 카드로 만듭니다. 아무것도 업로드되지 않습니다.</string>
     <string name="discover_wrapped_empty">플레이리스트에서 곡을 찾지 못했습니다.</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="other">플레이리스트 %1$d개를 읽지 못했어요. 그 곡들은 여기에 빠져 있어요.</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">나의 %1$d년, 지금까지</string>
     <string name="discover_wrapped_age">음악 나이: %1$d세</string>
     <string name="discover_wrapped_age_label">음악 나이</string>

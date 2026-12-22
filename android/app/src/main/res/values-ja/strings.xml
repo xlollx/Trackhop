@@ -1728,6 +1728,9 @@
     <string name="discover_no_services">まずアカウントで音楽サービスを接続してください。</string>
     <string name="discover_wrapped_intro">Trackhop が接続済みサービスでの再生履歴、またはプレイリストをこのスマホ上で読み込み、カードにします。何もアップロードされません。</string>
     <string name="discover_wrapped_empty">プレイリストに曲が見つかりませんでした。</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="other">%1$d 個のプレイリストを読み込めませんでした。その曲はここに含まれていません。</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">私の %1$d 年・今日まで</string>
     <string name="discover_wrapped_age">音楽年齢：%1$d 歳</string>
     <string name="discover_wrapped_age_label">音楽年齢</string>

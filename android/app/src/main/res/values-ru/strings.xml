@@ -1840,6 +1840,12 @@
     <string name="discover_no_services">Сначала подключите музыкальный сервис в разделе Аккаунты.</string>
     <string name="discover_wrapped_intro">Trackhop читает, что вы слушали в подключённых сервисах, или ваши плейлисты прямо на телефоне и делает из этого карточку. Ничего не загружается.</string>
     <string name="discover_wrapped_empty">В ваших плейлистах не найдено треков.</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="one">Не удалось прочитать %1$d плейлист: его треков здесь нет.</item>
+        <item quantity="few">Не удалось прочитать %1$d плейлиста: их треков здесь нет.</item>
+        <item quantity="many">Не удалось прочитать %1$d плейлистов: их треков здесь нет.</item>
+        <item quantity="other">Не удалось прочитать %1$d плейлиста: их треков здесь нет.</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">Мой %1$d на сегодня</string>
     <string name="discover_wrapped_age">Музыкальный возраст: %1$d</string>
     <string name="discover_wrapped_age_label">Музыкальный возраст</string>

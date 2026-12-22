@@ -1762,6 +1762,10 @@
     <string name="discover_no_services">Önce Hesaplar\'dan bir müzik servisi bağla.</string>
     <string name="discover_wrapped_intro">Trackhop bağlı servislerde ne dinlediğini ya da çalma listelerini burada, telefonda okur ve onlardan bir kart yapar. Hiçbir şey yüklenmez.</string>
     <string name="discover_wrapped_empty">Çalma listelerinde şarkı bulunamadı.</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="one">%1$d çalma listesi okunamadı: şarkıları burada eksik.</item>
+        <item quantity="other">%1$d çalma listesi okunamadı: şarkıları burada eksik.</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">Bugüne kadarki %1$d yılım</string>
     <string name="discover_wrapped_age">Müzik yaşı: %1$d</string>
     <string name="discover_wrapped_age_label">Müzik yaşı</string>

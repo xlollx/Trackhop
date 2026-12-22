@@ -1782,6 +1782,10 @@
     <string name="discover_no_services">Connect a music service first, in Accounts.</string>
     <string name="discover_wrapped_intro">Trackhop reads what you listened to on the services you connected, or your playlists, here on the phone, and makes a card of it. Nothing is uploaded.</string>
     <string name="discover_wrapped_empty">No songs found in your playlists.</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="one">%1$d playlist could not be read: its songs are missing here.</item>
+        <item quantity="other">%1$d playlists could not be read: their songs are missing here.</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">My %1$d so far</string>
     <string name="discover_wrapped_age">Musical age: %1$d</string>
     <string name="discover_wrapped_age_label">Musical age</string>
