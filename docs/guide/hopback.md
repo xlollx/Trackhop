@@ -50,7 +50,8 @@ that have no year-end recap at all, and it can mix several of them into one Hopb
 
 ## How do I make my Hopback?
 
-1. **Install Trackhop** on Android ([download](/)).
+1. **Install Trackhop** on Android ([download](/)). On [Desktop](desktop) or [Docker](docker) Hopback is under
+   *Tools › Hopback*.
 2. **Connect your service**: *Accounts → Add connector*, signing in on the service's own page.
    One service is enough.
 3. Open the **Discover** tab and tap **Hopback**.
@@ -103,6 +104,9 @@ whenever your playlists have changed: after a summer of new music, the musical a
 often move more than you would expect.
 
 ## No Android phone?
+
+[Trackhop Desktop](desktop) (Windows, macOS, Linux) and [Docker](docker) make it too, under *Tools › Hopback*, also
+from your own Navidrome, Jellyfin or Plex server.
 
 On an iPhone or a computer, [trackhop.org/hopback](/hopback) makes the same story in your browser,
 from the data export of Spotify, Apple Music or YouTube Music, or straight from your ListenBrainz

@@ -744,7 +744,8 @@ export function mount(box, model, options = {}) {
     INKS.map(([key, hex], i) => '<button type="button" class="hb-ink" role="radio" data-ink="' + key + '" style="--ink:' + hex + '" aria-label="' + escAttr(say(S.label_ink, { i: i + 1, n: INKS.length })) + '"></button>').join('') + '</span></span>';
   // The label as a video too, where this browser can record a canvas (MP4 where it can, else WebM).
   const vtype = recordable(window);
-  const acts = (kind) => kind === 'label'
+  // The guess has no picture to keep: "tap one of the three" is nothing on an image.
+  const acts = (kind) => kind === 'needle' ? '' : kind === 'label'
     ? lookControls + btn('save-story', S.save_story, 'save', true) + btn('save-square', S.save_square, 'save') + (vtype ? btn('video', S.video, 'video') : '') + (sharing ? btn('share-label', S.share, 'share') : '')
     : btn('save', S.save, 'save') + (sharing ? btn('share', S.share, 'share') : '');
   const slots = list.map((card, i) => '<figure class="hb-slot" data-i="' + i + '"><div class="hb-frame">' + card.html + '</div><figcaption class="hb-slot-acts">' + acts(card.kind) + '</figcaption></figure>').join('');
