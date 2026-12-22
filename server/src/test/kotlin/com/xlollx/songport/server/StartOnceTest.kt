@@ -31,6 +31,24 @@ class StartOnceTest {
         assertNotNull(Tasks.startOnce(title, "/tools", {}, "ann") { "done" })
     }
 
+    /** A person's Trackhop stops on a shared server: their tools under way are cancelled, the others' go on. */
+    @Test fun stoppingOnePersonsToolsLeavesTheOthersRunning() {
+        val gate = CompletableDeferred<Unit>()
+        val title = "Scan ${System.nanoTime()}"
+        val anns = Tasks.start(title, "/tools", {}, "ann-${System.nanoTime()}") { gate.await(); "done" }
+        val bobs = Tasks.start(title, "/tools", {}, "bob-${System.nanoTime()}") { gate.await(); "done" }
+        val stopped = Tasks.stop(anns.owner)
+        assertEquals(1, stopped.size)
+        kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeout(10_000) { stopped.forEach { it.join() } } }
+        assertTrue(anns.done)
+        assertNotNull(anns.error)
+        assertFalse(bobs.done)
+        gate.complete(Unit)
+        val until = System.currentTimeMillis() + 10_000
+        while (!bobs.done && System.currentTimeMillis() < until) Thread.sleep(10)
+        assertEquals("done", bobs.resultHtml)
+    }
+
     @Test fun aLibraryIsAddedFromByOneRequestAtATime() {
         assertTrue(LibraryUploads.claim("t1"))
         assertFalse(LibraryUploads.claim("t1"))
