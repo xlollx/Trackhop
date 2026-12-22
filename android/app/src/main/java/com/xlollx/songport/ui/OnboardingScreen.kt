@@ -107,13 +107,13 @@ fun OnboardingScreen(onDone: () -> Unit, onTour: () -> Unit = onDone, onConnect:
                 Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.weight(1f)) {
+                Box(Modifier.weight(1f).padding(end = 12.dp)) {
                     if (!last) TextButton(onClick = onDone, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.onboarding_skip), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     // The end of the welcome offers the guided first sync, once; Start goes straight in.
                     else TextButton(onClick = onTour, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.tour_offer)) }
                 }
                 Dots(pager.currentPage)
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                Box(Modifier.weight(1f).padding(start = 12.dp), contentAlignment = Alignment.CenterEnd) {
                     if (last) {
                         Button(onClick = onConnect, modifier = Modifier.heightIn(min = 48.dp).themeAction(androidx.compose.material3.ButtonDefaults.shape), colors = themedButtonColors()) { Text(stringResource(R.string.onboarding_connect_first), textAlign = TextAlign.Center) }
                     } else {
