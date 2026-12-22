@@ -654,6 +654,10 @@ list into every target, so one run carries a change everywhere. Its schedule run
 as one run, never its services each at its own time. A target's songs not found are in its review,
 as for any sync.
 
+A card *multi sync without its source* is one whose source sync was deleted by itself from the command
+line, the API or an assistant, which earlier versions allowed: it still runs on its targets. **Delete
+multi sync** ends it (every playlist stays as it is); **Open** can make one of its targets the source.
+
 These are the app's multi syncs, made and run by the same engine: one handed over from the phone
 ([how](#hand-a-sync-over-to-the-server)), or brought with a configuration file, works the same here.
 On a server with [several people](#several-people-on-one-server), each person's multi syncs are their own.
@@ -1130,8 +1134,8 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `PATCH /api/v1/labels/{label}` | Rename a label or give it another colour: its syncs follow. |
 | `DELETE /api/v1/labels/{label}` | Delete a label: its syncs keep their colour, without the name. |
 | `GET /api/v1/syncs/{sync}` | One sync and its last runs. `fresh` says whether its source is as it was at the last run (`current`, `changed`, `unknown`; `null` until checked, in the background); `?fresh=check` looks it up now. |
-| `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals; `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "explicitOnly", "sameAlbum", "studioOnly"}`; `explicitOnly` makes the explicit choice a rule: only that version, a song the destination has only the other way is skipped and listed in the run's `noVersionTracks`) and `keepOrder` (the destination keeps the source's order). |
-| `DELETE /api/v1/syncs/{sync}` | Delete a sync (the playlists stay as they are); the other half of a two-way pair goes with it. |
+| `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals (on a sync of a [multi sync](#multi-syncs), a change of changes, twoWay or twoWayRemovals is refused, 409: use the multi sync's calls); `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "explicitOnly", "sameAlbum", "studioOnly"}`; `explicitOnly` makes the explicit choice a rule: only that version, a song the destination has only the other way is skipped and listed in the run's `noVersionTracks`) and `keepOrder` (the destination keeps the source's order). |
+| `DELETE /api/v1/syncs/{sync}` | Delete a sync (the playlists stay as they are); the other half of a two-way pair goes with it. A sync of a [multi sync](#multi-syncs) is refused (409): delete the multi sync, or its target. |
 | `POST /api/v1/syncs/{sync}/run` | Start a sync now; anyway=true after a run held back by the target's size check; `{"confirmRemovals": true}` lets this run make the removals a run holds back. |
 | `POST /api/v1/syncs/{sync}/stop` | Stop a running sync. |
 | `POST /api/v1/syncs/{sync}/pause` | Pause a running sync. |
@@ -1168,8 +1172,10 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `PATCH /api/v1/multi/{multi}/targets/{target}` | Change how a target follows, `{"way": "exact"}`, or make it the source, `{"source": true}` (the old source stays as a two-way target). `{target}` is its `syncId`. |
 | `DELETE /api/v1/multi/{multi}/targets/{target}` | Remove a target; its playlist stays as it is. |
 
-A multi sync's syncs are in `GET /api/v1/syncs` too; change them with these calls, which keep the
-multi sync whole.
+A multi sync's syncs are in `GET /api/v1/syncs` too, each with `multi` (the multi sync's `id` and
+`name`; `null` for any other sync). Delete them, or change how they follow, with these calls, which
+keep the multi sync whole: by themselves they are refused (409). A multi sync without `source` is one
+whose source was deleted by itself in an earlier version: delete it, or make a target the source.
 
 **Runs**
 

@@ -460,7 +460,8 @@ class Web(
         val shown = Labels.favoritesFirst(filter.select(listed, env.store.data.reports, running.keys, env.store.data.settings.labels) { label(it) })
         // "Up to date", checked in the background: the next load (or the refresh while syncing) shows it.
         FreshnessServer.refresh(env, shown)
-        if (jobs.isNotEmpty() && shown.isEmpty()) body.append("""<p class="muted">No sync matches. <a href="/">Show them all</a></p>""")
+        multiWithoutSource().forEach { body.append(multiCardWithoutSource(it)) }
+        if (listed.isNotEmpty() && shown.isEmpty()) body.append("""<p class="muted">No sync matches. <a href="/">Show them all</a></p>""")
         // Several syncs at once: "Select" ticks them (plain links and a form, no JavaScript needed).
         val selecting = r.query["select"] == "1"
         if (shown.isNotEmpty()) body.append(bulkSyncsBar(homeLink(filter), shown.size, selecting))
@@ -1376,7 +1377,11 @@ if (location.hash.length > 1) {
                 if (rest.getOrNull(1) == "removals") return heldRemovals(r, job)
                 if (rest.getOrNull(1) == "matches" && rest.size == 2 && r.method != "POST") return matchViewPage(r, job)
                 // A sync of a multi sync is shown, run and changed with its group.
-                if (r.method != "POST") com.xlollx.songport.shared.SharedGroups.sharedSide(job)?.let { multiGroup(it) }?.let { return redirect(r.ex, "/multi/${q(it.id)}") }
+                // Deleted, or its form saved, by itself, it would leave the group's other syncs running without it.
+                multiOf(job)?.let { g ->
+                    if (r.method != "POST") return redirect(r.ex, "/multi/${q(g.id)}")
+                    if (rest.getOrNull(1) in setOf("delete", "schedule")) return redirect(r.ex, "/multi/${q(g.id)}?err=${q("${job.name} is part of the multi sync ${g.name}: change it or delete it here.")}")
+                }
                 if (r.method != "POST") return syncPage(r, job)
                 when (rest.getOrNull(1)) {
                     "run" -> { runner.start(job); redirect(r.ex, back) }
