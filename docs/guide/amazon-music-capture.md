@@ -42,7 +42,8 @@ blanked anywhere in the file.
 - Operations used: `AddToPlaylistModalUserPlaylists` (the user's playlists), `playlistDetail`
   (tracks, 100 per page, `afterCursor`), `searchTracksResult` (search, songs only; when Amazon does not take it,
   `SpecSearchPage`, the player's other route, by hash only), `searchAlbumsResult` (search for a saved album, albums only), `CreatePlaylist`, `addTrackToPlaylist` (`DUPLICATE_TRACK` is not a failure),
-  `removeTrackFromPlaylist` (by entry cursor `index:uuid`, highest index first), `deletePlaylist`;
+  `removeTrackFromPlaylist` (by entry cursor `index:uuid`, highest index first) and, where Amazon no longer knows it (December 2026),
+  `removeTracks` (`playlistId`, `entryIds`: the cursor's uuid alone; its text in `AmazonQueries.kt`), `deletePlaylist`;
   saved albums: `LikedAlbumsPage` (`firstLimit`, `isAuthenticated`; the next page by `afterCursor`,
   an assumption until a library of more than a page is captured) and `setAlbumLikeState` (`albumId`,
   `likeState` `POSITIVE` or `NEUTRAL`, `isAuthenticated`). Their text is not in the player's public
@@ -53,7 +54,7 @@ blanked anywhere in the file.
   `AmazonQueries.kt`.
 - The player uses Apollo's automatic persisted queries: when Amazon answers
   `PERSISTED_QUERY_NOT_FOUND`, the same request goes again with the query's text, which registers it.
-  The client does the same for the operations whose text is in `AmazonQueries.kt` (so far the three searches: songs, albums, artists).
+  The client does the same for the operations whose text is in `AmazonQueries.kt` (so far the three searches, songs, albums and artists, and `removeTracks`).
 - Headers are rebuilt from the page configuration (`amznMusic.appConfig`: CSRF triple, device id and
   type, session id from the cookie) plus the player's application key; when Amazon refuses them, the
   headers mirrored from the real player (`AmazonBridge.HOOK`) are used.

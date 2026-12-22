@@ -13,6 +13,15 @@ package com.xlollx.songport.ytmbridge
  * SHA-256 of the text, exactly as written: not a character may change.
  */
 internal object AmazonQueries {
+    /** Takes entries out of a playlist (`RemoveTracksDocument`, December 2026). Variables: playlistId, entryIds (each entry's cursor without its index). */
+    const val REMOVE_TRACKS_HASH = "87723ab6297ea3c3eb6ab67dbb04b5d8827b597260e02c63cd8f12a13dfb4274"
+    val REMOVE_TRACKS: String = """mutation removeTracks(${'$'}playlistId: String!, ${'$'}entryIds: [String]) {
+  removeTracks(playlistId: ${'$'}playlistId, entryIds: ${'$'}entryIds) {
+    id
+    __typename
+  }
+}"""
+
     /** The search page's "Songs" results (`SearchTracksResultDocument`). Variables: query, nextPageToken. */
     const val SEARCH_TRACKS_RESULT_HASH = "497c73d052acd7e258f42a1a1cd868e8c143882fafb2c09492aa0fe583b03c6a"
     val SEARCH_TRACKS_RESULT: String = """query searchTracksResult(${'$'}query: String!, ${'$'}nextPageToken: String) {

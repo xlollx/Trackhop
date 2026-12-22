@@ -447,6 +447,43 @@ class AmazonClientContractTest {
         assertEquals(3, BridgeMock.calls.size)
     }
 
+    // ---- Report of 22/12/2026: "removeTrackFromPlaylist is no longer known", every removal refused.
+
+    private val unknown = """{"errors":[{"message":"PersistedQueryNotFound","extensions":{"code":"PERSISTED_QUERY_NOT_FOUND"}}]}"""
+
+    @Test fun aRemovalAmazonNoLongerKnowsGoesWithThePlayersNewOne() {
+        AmazonClient.removePauseMs = 0
+        answer(unknown)                                  // the October hash
+        answer(removed); answer(removed)                 // removeTracks, by hash
+        answer(listing("0:u0" to node(0)))
+        val kept = amazon.removeEntries("PL1", listOf("B0ASIN0002", "B0ASIN0005"), listOf("2:u2", "5:u5"))
+        assertTrue(kept.toString(), kept.isEmpty())
+        assertEquals("removeTrackFromPlaylist", call(0).json()["operationName"].str)
+        val first = call(1).json()
+        assertEquals("removeTracks", first["operationName"].str)
+        assertEquals(AmazonQueries.REMOVE_TRACKS_HASH, first["extensions"]["persistedQuery"]["sha256Hash"].str)
+        assertEquals("PL1", first["variables"]["playlistId"].str)
+        // The entry's id alone, without the index; highest index first, as before.
+        assertEquals(listOf("u5"), first["variables"]["entryIds"].arr.map { it.str })
+        // The next entry does not ask the old one again.
+        assertEquals("removeTracks", call(2).json()["operationName"].str)
+        assertEquals(listOf("u2"), call(2).json()["variables"]["entryIds"].arr.map { it.str })
+        assertEquals(4, BridgeMock.calls.size)
+    }
+
+    @Test fun theNewRemovalIsSentWithItsTextWhenAmazonDoesNotKnowItEither() {
+        answer(unknown); answer(unknown); answer(removed)
+        amazon.removeTrack("PL1", "3:u3")
+        val last = call(2).json()
+        assertEquals(AmazonQueries.REMOVE_TRACKS, last["query"].str)
+        assertEquals(listOf("u3"), last["variables"]["entryIds"].arr.map { it.str })
+    }
+
+    @Test fun theNewRemovalsHashIsItsTexts() {
+        val sha = java.security.MessageDigest.getInstance("SHA-256").digest(AmazonQueries.REMOVE_TRACKS.toByteArray()).joinToString("") { "%02x".format(it) }
+        assertEquals(AmazonQueries.REMOVE_TRACKS_HASH, sha)
+    }
+
     @Test fun aWellFormedListingThatMatchesTheLibraryLogsNothing() {
         val logs = ArrayList<String>()
         BridgeNet.logSink = { tag, m -> logs += "[$tag] $m" }
