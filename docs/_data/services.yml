@@ -217,7 +217,7 @@ rows:
     it: Accesso rapido con il tuo account di sempre, senza chiave, senza Premium (sperimentale su Desktop e Docker)
     es: Acceso rápido con tu cuenta de siempre, sin clave, sin Premium (experimental en Desktop y Docker)
     pt: Login rápido com sua conta de sempre, sem chave, sem Premium (experimental no Desktop e no Docker)
-    fr: Connexion rapide avec votre compte habituel, sans clé, sans Premium (expérimental sur Desktop et Docker)
+    fr: Connexion rapide avec votre compte habituel, sans clé, sans Premium (expérimentale sur Desktop et Docker)
     de: Schnellanmeldung mit deinem üblichen Konto, ohne Schlüssel, ohne Premium (auf Desktop und Docker experimentell)
     pl: Szybkie logowanie zwykłym kontem, bez klucza, bez Premium (w Desktop i Docker eksperymentalne)
     ru: Быстрый вход с вашим обычным аккаунтом, без ключа, без Premium (в Desktop и Docker экспериментально)
@@ -261,23 +261,23 @@ rows:
   write: 'yes'
   remove: 'yes'
   how:
-    en: Quick sign-in with your Google account
-    it: Accesso rapido con il tuo account Google
-    es: Acceso rápido con tu cuenta de Google
-    pt: Login rápido com sua conta Google
-    fr: Connexion rapide avec votre compte Google
-    de: Schnellanmeldung mit deinem Google-Konto
-    pl: Szybkie logowanie kontem Google
-    ru: Быстрый вход через аккаунт Google
-    tr: Google hesabınızla hızlı giriş
-    ja: Google アカウントでクイックサインイン
-    ko: Google 계정으로 빠른 로그인
-    zh: 用 Google 账号快速登录
-    id: "Login cepat dengan akun Google Anda"
-    hi: "अपने Google खाते से त्वरित साइन-इन करें"
-    vi: "Đăng nhập nhanh bằng tài khoản Google của bạn"
-    uk: "Швидкий вхід через ваш обліковий запис Google"
-    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชี Google ของคุณ"
+    en: "Quick sign-in with your Google account (experimental on Desktop and Docker)"
+    it: "Accesso rapido con il tuo account Google (sperimentale su Desktop e Docker)"
+    es: "Acceso rápido con tu cuenta de Google (experimental en Desktop y Docker)"
+    pt: "Login rápido com sua conta Google (experimental no Desktop e no Docker)"
+    fr: "Connexion rapide avec votre compte Google (expérimentale sur Desktop et Docker)"
+    de: "Schnellanmeldung mit deinem Google-Konto (auf Desktop und Docker experimentell)"
+    pl: "Szybkie logowanie kontem Google (w Desktop i Docker eksperymentalne)"
+    ru: "Быстрый вход через аккаунт Google (в Desktop и Docker экспериментально)"
+    tr: "Google hesabınızla hızlı giriş (Desktop ve Docker'da deneysel)"
+    ja: "Google アカウントでクイックサインイン（Desktop と Docker では試験的）"
+    ko: "Google 계정으로 빠른 로그인 (Desktop과 Docker에서는 실험적)"
+    zh: "用 Google 账号快速登录（在 Desktop 和 Docker 上为实验性）"
+    id: "Login cepat dengan akun Google Anda (eksperimental di Desktop dan Docker)"
+    hi: "अपने Google खाते से त्वरित साइन-इन करें (Desktop और Docker पर प्रायोगिक)"
+    vi: "Đăng nhập nhanh bằng tài khoản Google của bạn (thử nghiệm trên Desktop và Docker)"
+    uk: "Швидкий вхід через ваш обліковий запис Google (у Desktop і Docker експериментальна версія)"
+    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชี Google ของคุณ (บน Desktop และ Docker ยังเป็นรุ่นทดลอง)"
   where: unofficial
 - name: ''
   group: streaming
@@ -837,23 +837,23 @@ rows:
   write: 'yes'
   remove: 'yes'
   how:
-    en: Your server's address and token
-    it: L'indirizzo del tuo server e il token
-    es: La dirección de tu servidor y el token
-    pt: O endereço do seu servidor e o token
-    fr: L’adresse de votre serveur et le jeton
-    de: Adresse deines Servers und Token
-    pl: Adres serwera i token
-    ru: Адрес вашего сервера и токен
-    tr: Sunucunuzun adresi ve belirteci
-    ja: サーバーのアドレスとトークン
-    ko: 서버 주소와 토큰
-    zh: 你的服务器地址和令牌
-    id: "Alamat server dan token Anda"
-    hi: "आपके सर्वर का पता और टोकन"
-    vi: "Địa chỉ máy chủ và token của bạn"
-    uk: "Адреса вашого сервера та токен"
-    th: "ที่อยู่เซิร์ฟเวอร์และโทเคนของคุณ"
+    en: "Sign in with Plex and pick your server, or type its address and token"
+    it: "Accedi con Plex e scegli il tuo server, oppure scrivi indirizzo e token"
+    es: "Inicia sesión con Plex y elige tu servidor, o escribe su dirección y el token"
+    pt: "Entre com o Plex e escolha seu servidor, ou digite o endereço e o token"
+    fr: "Connectez-vous avec Plex et choisissez votre serveur, ou saisissez son adresse et le jeton"
+    de: "Mit Plex anmelden und deinen Server wählen, oder Adresse und Token eingeben"
+    pl: "Zaloguj się przez Plex i wybierz serwer albo wpisz jego adres i token"
+    ru: "Войдите через Plex и выберите свой сервер либо укажите его адрес и токен"
+    tr: "Plex ile oturum açıp sunucunuzu seçin ya da adresini ve belirtecini yazın"
+    ja: "Plex でサインインしてサーバーを選ぶか、アドレスとトークンを入力"
+    ko: "Plex로 로그인해 서버를 선택하거나, 주소와 토큰을 입력"
+    zh: "用 Plex 登录并选择你的服务器，或输入地址和令牌"
+    id: "Masuk dengan Plex lalu pilih server Anda, atau ketik alamat dan tokennya"
+    hi: "Plex से साइन-इन करके अपना सर्वर चुनें, या उसका पता और टोकन लिखें"
+    vi: "Đăng nhập bằng Plex rồi chọn máy chủ của bạn, hoặc nhập địa chỉ và token"
+    uk: "Увійдіть через Plex і виберіть свій сервер або введіть його адресу й токен"
+    th: "เข้าสู่ระบบด้วย Plex แล้วเลือกเซิร์ฟเวอร์ของคุณ หรือพิมพ์ที่อยู่และโทเคน"
   where: all
 - name: Lyrion Music Server
   group: servers
@@ -954,23 +954,23 @@ rows:
   write: loved
   remove: loved
   how:
-    en: 'Your username (loved tracks, scrobbles, top tracks); your password too to love tracks. Google Play, AppGallery and Microsoft Store versions: only with your own API key from a Last.fm Pro account'
-    it: 'Il tuo nome utente (brani amati, scrobble, brani più ascoltati); anche la password per amare i brani. Versioni Google Play, AppGallery e Microsoft Store: solo con una tua chiave API di un account Last.fm Pro'
-    es: 'Tu nombre de usuario (temas favoritos, scrobbles, temas más escuchados); también tu contraseña para marcar favoritos. Versiones de Google Play, AppGallery y Microsoft Store: solo con tu propia clave API de una cuenta Last.fm Pro'
-    pt: 'Seu nome de usuário (faixas favoritas, scrobbles, mais ouvidas); também a senha para favoritar faixas. Versões do Google Play, AppGallery e Microsoft Store: só com sua própria chave de API de uma conta Last.fm Pro'
-    fr: 'Votre nom d’utilisateur (titres aimés, scrobbles, titres les plus écoutés) ; votre mot de passe aussi pour aimer des titres. Versions Google Play, AppGallery et Microsoft Store : seulement avec votre clé API d’un compte Last.fm Pro'
-    de: 'Dein Benutzername (Lieblingstitel, Scrobbles, Top-Titel); für Lieblingstitel auch dein Passwort. Versionen aus Google Play, AppGallery und Microsoft Store: nur mit deinem API-Schlüssel eines Last.fm-Pro-Kontos'
-    pl: 'Nazwa użytkownika (ulubione, scrobble, najczęściej słuchane); hasło także, by dodawać ulubione. Wersje z Google Play, AppGallery i Microsoft Store: tylko z własnym kluczem API z konta Last.fm Pro'
-    ru: 'Ваше имя пользователя (любимые треки, скробблы, топ треков); для отметки любимых ещё и пароль. Версии из Google Play, AppGallery и Microsoft Store: только с вашим API-ключом от аккаунта Last.fm Pro'
-    tr: 'Kullanıcı adınız (sevilen parçalar, scrobble’lar, en çok dinlenenler); parça sevmek için parolanız da. Google Play, AppGallery ve Microsoft Store sürümleri: yalnızca Last.fm Pro hesabından kendi API anahtarınızla'
-    ja: ユーザー名（Loved トラック、Scrobble、トップトラック）。Loved を付けるにはパスワードも。Google Play・AppGallery・Microsoft Store 版は、Last.fm Pro アカウントで作成した自分の API キーが必要です
-    ko: '사용자 이름 (좋아요한 곡, 스크로블, 많이 들은 곡). 좋아요를 누르려면 비밀번호도. Google Play, AppGallery, Microsoft Store 버전: Last.fm Pro 계정의 내 API 키가 있어야 함'
-    zh: 你的用户名（喜欢的歌曲、Scrobble、最常听的歌曲）；要标记喜欢还需要密码。Google Play、AppGallery 和 Microsoft Store 版本：需要用 Last.fm Pro 账号创建的你自己的 API 密钥
-    id: "Nama pengguna Anda (lagu yang disukai, scrobble, lagu teratas); kata sandi Anda juga diperlukan untuk menyukai lagu. Versi Google Play, AppGallery, dan Microsoft Store: hanya dengan kunci API Anda sendiri dari akun Last.fm Pro"
-    hi: "आपका उपयोगकर्ता नाम (पसंद किए गए ट्रैक, स्क्रॉबल, टॉप ट्रैक); ट्रैक पसंद करने के लिए आपका पासवर्ड भी।Google Play, AppGallery और Microsoft Store संस्करण: केवल Last.fm Pro खाते से बनी आपकी अपनी API कुंजी के साथ"
-    vi: "Tên người dùng của bạn (bản nhạc yêu thích, scrobble, bản nhạc hàng đầu); cần cả mật khẩu để yêu thích bản nhạc. Bản Google Play, AppGallery và Microsoft Store: chỉ dùng được với khóa API của riêng bạn từ tài khoản Last.fm Pro"
-    uk: "Ваше ім’я користувача (улюблені треки, скроблінг, топ-треки); також ваш пароль, щоб відмічати треки як улюблені. Версії з Google Play, AppGallery та Microsoft Store: лише з вашим API-ключем від облікового запису Last.fm Pro"
-    th: "ชื่อผู้ใช้ของคุณ (เพลงที่ชอบ ประวัติการฟัง และเพลงที่ฟังมากที่สุด); ต้องใช้รหัสผ่านด้วยสำหรับการกดถูกใจเพลง เวอร์ชัน Google Play, AppGallery และ Microsoft Store: ใช้ได้เมื่อมี API key ของคุณเองจากบัญชี Last.fm Pro เท่านั้น"
+    en: "Your username (loved tracks, scrobbles, top tracks); to love tracks, sign in to Last.fm too. Google Play, AppGallery and Microsoft Store versions: only with your own API key from a Last.fm Pro account"
+    it: "Il tuo nome utente (brani amati, scrobble, brani più ascoltati); per amare i brani accedi anche a Last.fm. Versioni Google Play, AppGallery e Microsoft Store: solo con una tua chiave API di un account Last.fm Pro"
+    es: "Tu nombre de usuario (temas favoritos, scrobbles, temas más escuchados); para marcar favoritos, inicia también sesión en Last.fm. Versiones de Google Play, AppGallery y Microsoft Store: solo con tu propia clave API de una cuenta Last.fm Pro"
+    pt: "Seu nome de usuário (faixas favoritas, scrobbles, mais ouvidas); para favoritar faixas, faça também login no Last.fm. Versões do Google Play, AppGallery e Microsoft Store: só com sua própria chave de API de uma conta Last.fm Pro"
+    fr: "Votre nom d’utilisateur (titres aimés, scrobbles, titres les plus écoutés) ; pour aimer des titres, connectez-vous aussi à Last.fm. Versions Google Play, AppGallery et Microsoft Store : seulement avec votre clé API d’un compte Last.fm Pro"
+    de: "Dein Benutzername (Lieblingstitel, Scrobbles, Top-Titel); um Titel als Lieblingstitel zu markieren, melde dich auch bei Last.fm an. Versionen aus Google Play, AppGallery und Microsoft Store: nur mit deinem API-Schlüssel eines Last.fm-Pro-Kontos"
+    pl: "Nazwa użytkownika (ulubione, scrobble, najczęściej słuchane); by dodawać ulubione, zaloguj się też do Last.fm. Wersje z Google Play, AppGallery i Microsoft Store: tylko z własnym kluczem API z konta Last.fm Pro"
+    ru: "Ваше имя пользователя (любимые треки, скробблы, топ треков); чтобы отмечать любимые, войдите и в Last.fm. Версии из Google Play, AppGallery и Microsoft Store: только с вашим API-ключом от аккаунта Last.fm Pro"
+    tr: "Kullanıcı adınız (sevilen parçalar, scrobble’lar, en çok dinlenenler); parça sevmek için Last.fm’de oturum da açın. Google Play, AppGallery ve Microsoft Store sürümleri: yalnızca Last.fm Pro hesabından kendi API anahtarınızla"
+    ja: "ユーザー名（Loved トラック、Scrobble、トップトラック）。Loved を付けるには Last.fm へのサインインも必要。Google Play・AppGallery・Microsoft Store 版は、Last.fm Pro アカウントで作成した自分の API キーが必要です"
+    ko: "사용자 이름 (좋아요한 곡, 스크로블, 많이 들은 곡). 좋아요를 누르려면 Last.fm 로그인도 필요. Google Play, AppGallery, Microsoft Store 버전: Last.fm Pro 계정의 내 API 키가 있어야 함"
+    zh: "你的用户名（喜欢的歌曲、Scrobble、最常听的歌曲）；要标记喜欢还需登录 Last.fm。Google Play、AppGallery 和 Microsoft Store 版本：需要用 Last.fm Pro 账号创建的你自己的 API 密钥"
+    id: "Nama pengguna Anda (lagu yang disukai, scrobble, lagu teratas); untuk menyukai lagu, masuk juga ke Last.fm. Versi Google Play, AppGallery, dan Microsoft Store: hanya dengan kunci API Anda sendiri dari akun Last.fm Pro"
+    hi: "आपका उपयोगकर्ता नाम (पसंद किए गए ट्रैक, स्क्रॉबल, टॉप ट्रैक); ट्रैक पसंद करने के लिए Last.fm में साइन-इन भी करें। Google Play, AppGallery और Microsoft Store संस्करण: केवल Last.fm Pro खाते से बनी आपकी अपनी API कुंजी के साथ"
+    vi: "Tên người dùng của bạn (bản nhạc yêu thích, scrobble, bản nhạc hàng đầu); để yêu thích bản nhạc, hãy đăng nhập cả vào Last.fm. Bản Google Play, AppGallery và Microsoft Store: chỉ dùng được với khóa API của riêng bạn từ tài khoản Last.fm Pro"
+    uk: "Ваше ім’я користувача (улюблені треки, скроблінг, топ-треки); щоб відмічати треки як улюблені, увійдіть також у Last.fm. Версії з Google Play, AppGallery та Microsoft Store: лише з вашим API-ключем від облікового запису Last.fm Pro"
+    th: "ชื่อผู้ใช้ของคุณ (เพลงที่ชอบ ประวัติการฟัง และเพลงที่ฟังมากที่สุด); หากต้องการกดถูกใจเพลง ให้เข้าสู่ระบบ Last.fm ด้วย เวอร์ชัน Google Play, AppGallery และ Microsoft Store: ใช้ได้เมื่อมี API key ของคุณเองจากบัญชี Last.fm Pro เท่านั้น"
   where: all
 - name: Libre.fm
   group: listening

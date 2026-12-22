@@ -139,7 +139,7 @@ The Desktop version from the Microsoft Store has the official connections only.
 |---|:-:|:-:|:-:|---|---|
 | **Spotify** | ✓ | ✓ | ✓ | Quick sign-in with your usual account, no key, no Premium (experimental on Desktop and Docker) | GitHub, F-Droid, Desktop, Docker · plugin |
 | | ✓ | ✓ | ✓ | Official: your own free developer key (Spotify requires Premium for it) | All builds |
-| **YouTube Music** | ✓ | ✓ | ✓ | Quick sign-in with your Google account | GitHub, F-Droid, Desktop, Docker · plugin |
+| **YouTube Music** | ✓ | ✓ | ✓ | Quick sign-in with your Google account (experimental on Desktop and Docker) | GitHub, F-Droid, Desktop, Docker · plugin |
 | | ✓ | ✓ | ✓ | Official: your own Google API key | All builds |
 | **Apple Music** | ✓ | ✓ | ✓ | Quick sign-in with your Apple ID | GitHub, F-Droid · plugin |
 | | ✓ | ✓ | — | Official (preview): Apple developer token (Apple's API cannot remove tracks) | All apps (not Desktop or Docker) |
@@ -159,11 +159,11 @@ The Desktop version from the Microsoft Store has the official connections only.
 | **Koel** (preview) | ✓ | ✓ | ✓ | Your server's address, your Koel email and the Subsonic API key from your Koel profile | All builds |
 | **Synology Audio Station** (experimental) | ✓ | ✓ | ✓ | Your NAS address with the DSM port, your DSM user name and password (no 2-step verification on that account) | All builds |
 | **Emby** (preview) | ✓ | ✓ | ✓ | Your server's address and login | All builds |
-| **Plex** | ✓ | ✓ | ✓ | Your server's address and token | All builds |
+| **Plex** | ✓ | ✓ | ✓ | Sign in with Plex and pick your server, or type its address and token | All builds |
 | **Lyrion Music Server** (Logitech Media Server, preview) | ✓ | ✓ | ✓ | Your server's address (user and password if protected) | All builds |
 | **Mopidy** (preview) | ✓ | ✓ | ✓ | Your server's address | All builds |
 | [**Kodi**](https://trackhop.org/guide/kodi) (preview) | ✓ | ✓ | ✓ | Your Kodi's address (user and password if you set them); playlists are written as .m3u files to a folder you share | All builds |
-| **Last.fm** | ✓ | ✓ (loved tracks) | ✓ (loved tracks) | Your username (loved tracks, scrobbles, top tracks); your password too to love tracks. Google Play, AppGallery and Microsoft Store versions: only with your own API key from a Last.fm Pro account | All builds |
+| **Last.fm** | ✓ | ✓ (loved tracks) | ✓ (loved tracks) | Your username (loved tracks, scrobbles, top tracks); to love tracks, sign in to Last.fm too. Google Play, AppGallery and Microsoft Store versions: only with your own API key from a Last.fm Pro account | All builds |
 | [**Libre.fm**](https://trackhop.org/guide/libre-fm) (preview) | ✓ | ✓ (loved tracks) | ✓ (loved tracks) | Your username (loved tracks, scrobbles); your password too to love tracks. No key needed | All builds |
 | [**Maloja**](https://trackhop.org/guide/maloja) (preview) | ✓ | — | — | Your server's address (and a second one for away from home); an API key is optional | All builds |
 | **ListenBrainz** (preview) | ✓ | ✓ | ✓ | Your username (playlists, loved tracks); with your user token, it writes them too | All builds |
