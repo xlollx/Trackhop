@@ -187,8 +187,9 @@ class MainActivity : ComponentActivity() {
         PixelIntro.maybePlay(this, savedInstanceState)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        // Asked for on the first sync run or schedule, not here (see NotificationAsk).
+        // Asked for after the first run that went well, or when a schedule is set: not here (see NotificationAsk).
         NotificationAsk.request = { askNotificationPermission() }
+        NotificationAsk.begin(this, Store.get(this).data)
         // Recreated (after Android closed the process, or reopened from the recent apps): the intent is the
         // one the task began with, whose notice was opened already. Not opened again.
         handleIntent(intent, restored = savedInstanceState != null)
@@ -398,9 +399,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun askNotificationPermission() {
+        // Refused before: Android would show its question once more, and whoever answered is not asked again.
+        if (NotificationAsk.refused(this)) return
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        ) {
+            NotificationAsk.done(this)
+            notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     companion object {
@@ -517,6 +523,8 @@ private fun MainScreen(
     val syncsRunning = com.xlollx.songport.sync.SyncState.running.collectAsState().value.isNotEmpty()
     var syncsWereRunning by remember { mutableStateOf(false) }
     var reviewArmed by rememberSaveable { mutableStateOf(false) }
+    // The question about notifications, after the first run that went well (NotificationAsk).
+    var notifyAsked by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(syncsRunning) {
         if (syncsRunning) syncsWereRunning = true
         else if (syncsWereRunning) {
@@ -1055,12 +1063,30 @@ private fun MainScreen(
     val reviewCalm = com.xlollx.songport.update.ReviewPolicy.calm(com.xlollx.songport.update.ReviewPolicy.Moment(
         onSyncsTab = tab == MainActivity.TAB_SYNCS,
         pageOpen = overlay != null,
-        sheetOpen = whatsNew.isNotEmpty() || newSyncChooser || alexaShortcut || sharedLink != null || sharedTrack != null,
+        sheetOpen = whatsNew.isNotEmpty() || notifyAsked || newSyncChooser || alexaShortcut || sharedLink != null || sharedTrack != null,
         covered = !windowFocused,
         syncRunning = syncsRunning,
         firstRun = tourStep != null || firstSheet || connectNow != null || firstSyncFor != null || firstSyncReady != null,
         selecting = syncSelecting.value || syncSelection.value.isNotEmpty(),
     ))
+    // The first run that went well is over: may Trackhop post notifications, and why. At a calm moment too, a little
+    // before the review prompt's, which waits while this is open.
+    LaunchedEffect(reviewCalm, resumes) {
+        if (!reviewCalm) return@LaunchedEffect
+        kotlinx.coroutines.delay(com.xlollx.songport.notify.NotificationAskRules.SETTLE_MS)
+        if (NotificationAsk.afterRunDue(ctx, store.data)) notifyAsked = true
+    }
+    if (notifyAsked) FitDialog(
+        onDismissRequest = { notifyAsked = false; NotificationAsk.afterRunAnswered(ctx, yes = false) },
+        title = { Text(stringResource(R.string.settings_section_notifications)) },
+        text = { Text(stringResource(R.string.notif_ask_why)) },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = { notifyAsked = false; NotificationAsk.afterRunAnswered(ctx, yes = true) }) { Text(stringResource(R.string.bell_turn_on)) }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = { notifyAsked = false; NotificationAsk.afterRunAnswered(ctx, yes = false) }) { Text(stringResource(R.string.support_prompt_later)) }
+        },
+    )
     val reviewCalmNow = androidx.compose.runtime.rememberUpdatedState(reviewCalm)
     LaunchedEffect(reviewArmed, reviewCalm, resumes) {
         if (!reviewArmed || !reviewCalm) return@LaunchedEffect

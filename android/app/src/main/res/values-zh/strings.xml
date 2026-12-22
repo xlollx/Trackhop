@@ -4761,4 +4761,5 @@
         <item>勾选权限</item>
         <item>把 Client ID 复制到这里</item>
     </string-array>
+    <string name="notif_ask_why">计划同步更改了播放列表，或有同步失败时，Trackhop 可以通知你。</string>
 </resources>

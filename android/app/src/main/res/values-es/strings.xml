@@ -4924,4 +4924,5 @@
         <item>Marca los permisos</item>
         <item>Copia aquí el Client ID</item>
     </string-array>
+    <string name="notif_ask_why">Trackhop puede avisarte cuando una sincronización programada cambia una playlist, o cuando una falla.</string>
 </resources>

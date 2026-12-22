@@ -4923,4 +4923,6 @@
         <item>Tick the permissions</item>
         <item>Copy the Client ID here</item>
     </string-array>
+    <!-- After the first run that went well: why notifications are asked for. -->
+    <string name="notif_ask_why">Trackhop can tell you when a scheduled sync changes a playlist, or when a sync fails.</string>
 </resources>

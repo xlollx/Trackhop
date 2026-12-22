@@ -4924,4 +4924,5 @@
         <item>Marque as permissões</item>
         <item>Copie o Client ID aqui</item>
     </string-array>
+    <string name="notif_ask_why">O Trackhop pode avisar quando uma sincronização agendada muda uma playlist, ou quando alguma falha.</string>
 </resources>

@@ -4915,4 +4915,5 @@
         <item>Kreuze die Berechtigungen an</item>
         <item>Kopiere die Client ID hierher</item>
     </string-array>
+    <string name="notif_ask_why">Trackhop kann dir Bescheid geben, wenn ein geplanter Sync eine Playlist ändert oder ein Sync fehlschlägt.</string>
 </resources>

@@ -4916,4 +4916,5 @@
         <item>Spunta i permessi</item>
         <item>Copia qui il Client ID</item>
     </string-array>
+    <string name="notif_ask_why">Trackhop può avvisarti quando una sync programmata cambia una playlist, o quando una sync non riesce.</string>
 </resources>

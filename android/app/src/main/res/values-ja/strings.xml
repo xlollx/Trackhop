@@ -4761,4 +4761,5 @@
         <item>権限にチェックを入れる</item>
         <item>Client ID をここにコピー</item>
     </string-array>
+    <string name="notif_ask_why">スケジュールした同期でプレイリストが変わったときや、同期が失敗したときに、Trackhopがお知らせします。</string>
 </resources>

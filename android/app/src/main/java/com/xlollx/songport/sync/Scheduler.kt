@@ -548,7 +548,6 @@ object Scheduler {
                 }
             }
         }
-        com.xlollx.songport.NotificationAsk.onUse()
         // Sync all: each multi sync in its group's order, one batch per group, as its own Sync now runs it.
         if (jobId == SyncWorker.ALL) SyncAll.groups(Store.get(ctx).data).forEach { (groupId, ids) -> runInSequence(ctx, ids, key = "all-$groupId") }
         val req = OneTimeWorkRequestBuilder<SyncWorker>()

@@ -4913,4 +4913,5 @@
         <item>İzinleri işaretleyin</item>
         <item>Client ID değerini buraya kopyalayın</item>
     </string-array>
+    <string name="notif_ask_why">Trackhop, zamanlanmış bir senkronizasyon bir çalma listesini değiştirdiğinde veya bir senkronizasyon başarısız olduğunda haber verebilir.</string>
 </resources>

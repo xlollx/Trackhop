@@ -4924,4 +4924,5 @@
         <item>Coche les autorisations</item>
         <item>Copie le Client ID ici</item>
     </string-array>
+    <string name="notif_ask_why">Trackhop peut te prévenir quand une sync planifiée modifie une playlist, ou quand une sync échoue.</string>
 </resources>

@@ -5235,4 +5235,5 @@
         <item>Отметьте разрешения</item>
         <item>Скопируйте сюда Client ID</item>
     </string-array>
+    <string name="notif_ask_why">Trackhop может сообщить, когда синхронизация по расписанию изменит плейлист или завершится ошибкой.</string>
 </resources>

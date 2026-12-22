@@ -5237,4 +5237,5 @@
         <item>Zaznacz uprawnienia</item>
         <item>Skopiuj tutaj Client ID</item>
     </string-array>
+    <string name="notif_ask_why">Trackhop może dać znać, gdy zaplanowana synchronizacja zmieni playlistę albo gdy któraś się nie uda.</string>
 </resources>
