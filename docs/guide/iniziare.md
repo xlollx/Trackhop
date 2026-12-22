@@ -45,10 +45,7 @@ ricerca in un colpo solo.
 rimandarti subito lì. *⋮ → Pulisci e ricomincia* sul connettore scollega e dimentica ciò che Trackhop teneva di quel
 sito, anche quando il connettore risulta scollegato; poi collegalo di nuovo. Il tuo account sul servizio non viene toccato.
 
-**Last.fm**: basta il nome utente per leggere i brani preferiti. Aggiungi anche la password e *Brani preferiti* diventa una
-destinazione: una sync dai brani che ti piacciono altrove li ama anche su Last.fm (la password serve una volta sola per
-ottenere una sessione e non viene conservata). Se l'app non ha una chiave Last.fm sua, l'accesso chiede la tua API key
-e lo shared secret, con un pulsante per crearli su Last.fm.
+**Last.fm**: da dicembre 2026 una chiave API di Last.fm funziona solo finché l'account che l'ha creata ha **Last.fm Pro**. Le versioni GitHub e F-Droid, Desktop e Docker leggono un profilo pubblico anche senza chiave, col solo nome utente. Le versioni Google Play, AppGallery e Microsoft Store hanno bisogno della chiave API (e dello shared secret) di un account Pro. Con quella chiave, aggiungi anche la password e *Brani preferiti* diventa anche una destinazione (la password serve una volta sola per ottenere una sessione e non viene conservata).
 
 ## La prima sincronizzazione
 

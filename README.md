@@ -163,7 +163,7 @@ The Desktop version from the Microsoft Store has the official connections only.
 | **Lyrion Music Server** (Logitech Media Server, preview) | ✓ | ✓ | ✓ | Your server's address (user and password if protected) | All builds |
 | **Mopidy** (preview) | ✓ | ✓ | ✓ | Your server's address | All builds |
 | [**Kodi**](https://trackhop.org/guide/kodi) (preview) | ✓ | ✓ | ✓ | Your Kodi's address (user and password if you set them); playlists are written as .m3u files to a folder you share | All builds |
-| **Last.fm** | ✓ | ✓ (loved tracks) | ✓ (loved tracks) | Your username (loved tracks, scrobbles, top tracks); your password too to love tracks | All builds |
+| **Last.fm** | ✓ | ✓ (loved tracks) | ✓ (loved tracks) | Your username (loved tracks, scrobbles, top tracks); your password too to love tracks. Google Play, AppGallery and Microsoft Store versions: only with your own API key from a Last.fm Pro account | All builds |
 | [**Libre.fm**](https://trackhop.org/guide/libre-fm) (preview) | ✓ | ✓ (loved tracks) | ✓ (loved tracks) | Your username (loved tracks, scrobbles); your password too to love tracks. No key needed | All builds |
 | [**Maloja**](https://trackhop.org/guide/maloja) (preview) | ✓ | — | — | Your server's address (and a second one for away from home); an API key is optional | All builds |
 | **ListenBrainz** (preview) | ✓ | ✓ | ✓ | Your username (playlists, loved tracks); with your user token, it writes them too | All builds |
@@ -260,7 +260,7 @@ move. Trackhop is for keeping playlists in step over time, without handing your 
 - And a **command line**, `trackhop`: `trackhop run --all --wait`, `trackhop add spotify Focus "Bonobo - Kerala"`,
   from a terminal, cron or Task Scheduler, with nothing to set up on the same machine or in the
   container (`docker exec trackhop trackhop syncs`). See [the trackhop command](https://trackhop.org/guide/cli).
-- Desktop and Docker have their **own version** (now 2.1.0), separate from the app's.
+- Desktop and Docker have their **own version number** (the `server-v…` releases), separate from the app's.
 
 Android 8.0 or newer. Languages: English, Italian, French, German, Spanish, Portuguese (Brazil), Polish,
 Russian, Turkish, Chinese, Japanese, Korean.
@@ -269,15 +269,15 @@ common errors.
 
 ### Good to know
 
-- Apple Music, TIDAL, Deezer, SoundCloud and ListenBrainz are marked **preview** in
-  the app: written against each service's documented API and working, but with far less real-world
-  use than the rest, so a report about them is especially welcome.
-- SoundCloud with your account is **preview**.
+- Some connectors are marked **preview** or **experimental** in the app (the table above says which):
+  they have had less real-world use than the rest, so a report about them is especially welcome.
 - The app ships without service credentials of its own: on the services that require one (Spotify,
-  YouTube Music, TIDAL, Last.fm) each user creates a free developer key, and the app walks
+  YouTube Music, TIDAL) each user creates a free developer key, and the app walks
   them through it in about two minutes. Trackhop has no Deezer app of its own and Deezer no longer accepts new ones, so
   its official route is offered only to those who already have an app id; the others are told why (*Why is there no Deezer?*). Or use the quick route: sign in on the service's own page.
-  Personal servers and files need nothing.
+  Last.fm API keys now work only while the account that made them has Last.fm Pro; the GitHub and F-Droid
+  builds, Desktop and Docker can read a public profile without a key. Personal servers need only their own
+  address and login; files need nothing.
 - License: AGPL-3.0-only, see [LICENSE](LICENSE). Security reports: [SECURITY.md](SECURITY.md).
 
 ---

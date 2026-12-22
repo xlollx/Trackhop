@@ -43,10 +43,7 @@ và đưa bạn thẳng trở lại tài khoản đó. *⋮ → Start over* trê
 Trackhop đã lưu về trang đó, kể cả khi trình kết nối hiển thị là chưa kết nối; sau đó hãy kết nối lại. Tài khoản
 của bạn trên dịch vụ không bị ảnh hưởng.
 
-**Last.fm**: chỉ cần tên người dùng là đủ để đọc các bài bạn đã yêu thích. Nếu thêm cả mật khẩu, *Loved
-tracks* sẽ trở thành đích đến: đồng bộ từ các bài hát bạn thích ở nơi khác sẽ đánh dấu yêu thích cùng những bài đó trên Last.fm
-(mật khẩu chỉ được dùng một lần để lấy phiên và không được lưu). Ở những nơi ứng dụng không có khóa Last.fm riêng,
-phần đăng nhập sẽ yêu cầu khóa API và khóa bí mật dùng chung, kèm nút để tạo chúng trên Last.fm.
+**Last.fm**: từ tháng 12/2026, khóa API Last.fm chỉ hoạt động khi tài khoản tạo ra nó có **Last.fm Pro**. Bản GitHub và F-Droid, Desktop và Docker đọc được hồ sơ công khai không cần khóa, chỉ cần tên người dùng. Bản Google Play, AppGallery và Microsoft Store cần khóa API (và khóa bí mật dùng chung) của một tài khoản Pro. Có khóa đó, thêm cả mật khẩu thì *Loved tracks* cũng dùng làm đích được (mật khẩu chỉ dùng một lần để lấy phiên và không được lưu).
 
 **Nhiều tài khoản của cùng một dịch vụ**: thêm lại cùng dịch vụ đó (*Accounts → Add connector*), ví dụ
 hai tài khoản Spotify hoặc hai máy chủ Jellyfin, rồi đặt tên cho từng tài khoản. Đồng bộ giữa hai tài khoản

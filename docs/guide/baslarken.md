@@ -51,10 +51,7 @@ ve sizi doğrudan o hesaba geri götürebilir. Bağlayıcıdaki *⋮ → Baştan
 oturumu kapatır ve Trackhop'un o siteye ait sakladığı her şeyi unutur; ardından yeniden bağlanın. Servisteki
 hesabınıza dokunulmaz.
 
-**Last.fm**: favori parçalarınızı okumak için kullanıcı adınız yeterlidir. Parolanızı da eklerseniz *Favori
-parçalar* bir hedef hâline gelir: başka bir yerdeki beğendiğiniz şarkılardan yapılan senkronizasyon, aynı parçaları Last.fm'de de favorilere ekler
-(parola bir oturum almak için yalnızca bir kez kullanılır ve saklanmaz). Trackhop'a ait bir Last.fm anahtarının bulunmadığı durumlarda
-oturum açma ekranı API anahtarınızı ve shared secret değerini ister; bunları Last.fm'de oluşturmanız için bir düğme de sunar.
+**Last.fm**: Aralık 2026'dan beri bir Last.fm API anahtarı yalnızca onu oluşturan hesapta **Last.fm Pro** olduğu sürece çalışır. GitHub ve F-Droid sürümleri, Desktop ve Docker, herkese açık bir profili anahtar olmadan yalnızca kullanıcı adıyla okuyabilir. Google Play, AppGallery ve Microsoft Store sürümleri bir Pro hesabının API anahtarını (ve shared secret değerini) ister. Bu anahtarla parolanızı da eklerseniz *Favori parçalar* hedef olarak da kullanılabilir (parola bir oturum almak için yalnızca bir kez kullanılır ve saklanmaz).
 
 **Aynı servisin birden fazla hesabı**: aynı servisi yeniden ekleyin (*Hesaplar → Bağlayıcı ekle*); örneğin
 iki Spotify hesabı veya iki Jellyfin sunucusu ve her birine bir ad verin. Aynı yayın servisinin iki

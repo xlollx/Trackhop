@@ -51,10 +51,7 @@ i od razu do niego wrócić. *⋮ → Zacznij od nowa* w konektorze wylogowuje i
 nawet gdy konektor jest pokazany jako niepołączony; następnie połącz go ponownie. Twoje
 konto w serwisie pozostaje nietknięte.
 
-**Last.fm**: sama nazwa użytkownika wystarczy, aby odczytywać ulubione utwory. Dodaj też hasło, a *Ulubione
-utwory* staną się celem: synchronizacja polubionych utworów z innego serwisu oznaczy te same utwory jako ulubione na Last.fm (hasło
-zostanie użyte raz do uzyskania sesji i nie będzie zachowane). Jeśli aplikacja nie ma własnego klucza Last.fm,
-logowanie poprosi o twój klucz API i przypisany do niego shared secret oraz pokaże przycisk do ich utworzenia na Last.fm.
+**Last.fm**: od grudnia 2026 klucz API Last.fm działa tylko, gdy konto, na którym powstał, ma **Last.fm Pro**. Wersje z GitHuba i F-Droida, Desktop i Docker czytają publiczny profil bez klucza, wystarczy nazwa użytkownika. Wersje z Google Play, AppGallery i Microsoft Store potrzebują klucza API (i shared secret) z konta Pro. Z takim kluczem dodaj też hasło, a *Ulubione utwory* staną się również celem (hasło jest użyte raz do uzyskania sesji i nie jest zachowywane).
 
 **Więcej niż jedno konto w tym samym serwisie**: dodaj ten sam serwis ponownie (*Konta → Dodaj konektor*),
 na przykład dwa konta Spotify lub dwa serwery Jellyfin, i nadaj każdemu nazwę. Synchronizacja między dwiema

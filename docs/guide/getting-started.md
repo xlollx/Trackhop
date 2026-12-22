@@ -50,10 +50,12 @@ and take you straight back into it. *⋮ → Start over* on the connector signs 
 Trackhop kept of that site, even when the connector shows as not connected; then connect again. Your
 account on the service is not touched.
 
-**Last.fm**: your user name is enough to read your loved tracks. Add your password too and *Loved
-tracks* becomes a target: a sync from your liked songs elsewhere loves the same tracks on Last.fm (the
-password is used once to get a session and is not kept). Where the app has no Last.fm key of its own,
-the sign-in asks for your API key and its shared secret, with a button to make them on Last.fm.
+**Last.fm**: since December 2026 a Last.fm API key works only while the account that made it has
+**Last.fm Pro**. The GitHub and F-Droid builds, Desktop and Docker can read a public profile with just
+your user name, without a key. The Google Play, AppGallery and Microsoft Store versions need the API key
+(and shared secret) of a Pro account. With that key, add your password too and *Loved tracks* becomes a
+target: a sync from your liked songs elsewhere loves the same tracks on Last.fm (the password is used
+once to get a session and is not kept).
 
 **More than one account of a service**: add the same service again (*Accounts → Add connector*), for
 example two Spotify accounts or two Jellyfin servers, and give each a name. A sync between two

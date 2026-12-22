@@ -51,10 +51,7 @@ dan langsung membawa Anda kembali ke akun tersebut. *⋮ → Start over* pada ko
 disimpan Trackhop tentang situs tersebut, bahkan saat konektor tampak tidak terhubung; setelah itu, hubungkan kembali. Akun
 Anda di layanan tersebut tidak akan terpengaruh.
 
-**Last.fm**: nama pengguna Anda sudah cukup untuk membaca lagu yang disukai. Tambahkan juga kata sandi Anda agar *Loved
-tracks* dapat menjadi tujuan: sinkronisasi dari lagu yang Anda sukai di layanan lain akan menyukai lagu yang sama di Last.fm
-(kata sandi hanya digunakan sekali untuk mendapatkan sesi dan tidak disimpan). Jika aplikasi tidak memiliki kunci API Last.fm sendiri,
-proses masuk akan meminta kunci API dan shared secret Anda, dengan tombol untuk membuatnya di Last.fm.
+**Last.fm**: sejak Desember 2026, kunci API Last.fm hanya berfungsi selama akun pembuatnya memiliki **Last.fm Pro**. Versi GitHub dan F-Droid, Desktop, dan Docker dapat membaca profil publik tanpa kunci, cukup dengan nama pengguna. Versi Google Play, AppGallery, dan Microsoft Store memerlukan kunci API (dan shared secret) dari akun Pro. Dengan kunci itu, tambahkan juga kata sandi agar *Loved tracks* dapat menjadi tujuan (kata sandi hanya digunakan sekali untuk mendapatkan sesi dan tidak disimpan).
 
 **Lebih dari satu akun untuk layanan yang sama**: tambahkan layanan yang sama lagi (*Accounts → Add connector*), misalnya
 dua akun Spotify atau dua server Jellyfin, lalu beri nama masing-masing. Sinkronisasi antara dua
