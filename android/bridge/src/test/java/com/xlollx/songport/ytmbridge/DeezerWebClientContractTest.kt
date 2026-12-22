@@ -185,6 +185,45 @@ class DeezerWebClientContractTest {
         assertEquals(-1L, call(0).json()["nb"].long)
     }
 
+    /** A later page that brings nothing is not the end of a playlist Deezer counts five songs for. */
+    @Test fun aLaterPageThatBringsNothingIsAnErrorNotAShorterPlaylist() {
+        ok("""{"data":[${song("1", "One")},${song("2", "Two")},${song("3", "Three")}],"count":3,"total":5}""")
+        ok("""{"data":[],"count":0,"total":5}""")
+        try { dz.playlistTracks("111"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 3 of the 5")) }
+        assertEquals(3L, call(1).json()["start"].long)
+    }
+
+    /** The same for a later answer of another shape (no list, no count). */
+    @Test fun aLaterAnswerOfAnotherShapeIsAnErrorNotAShorterPlaylist() {
+        ok("""{"data":[${song("1", "One")},${song("2", "Two")},${song("3", "Three")}],"count":3,"total":5}""")
+        ok("{}")
+        try { dz.playlistTracks("111"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 3 of the 5")) }
+    }
+
+    /**
+     * Deezer counts the account's own uploads in a playlist (NB_SONG) and a listing never holds them:
+     * once one was read, the count Trackhop is given is the songs a listing can hold, so the playlist
+     * does not look a song short at every sync.
+     */
+    @Test fun thePlaylistsCountLeavesOutTheUploadsItsListingSkipped() {
+        val header = """{"DATA":{"PLAYLIST_ID":"111","TITLE":"Mine","NB_SONG":"3","PARENT_USER_ID":"1234567"}}"""
+        ok(header)
+        assertEquals(3, dz.playlistInfo("111").count)
+        ok("""{"data":[${song("1", "One")},${song("2", "Two")},{"SNG_ID":"-12345","SNG_TITLE":"my upload.mp3","DURATION":"100","__TYPE__":"song"}],"count":3,"total":3}""")
+        val read = dz.playlistTracks("111").size
+        assertEquals(2, read)
+        ok(header)
+        assertEquals(read, dz.playlistInfo("111").count)
+        ok("""{"TAB":{"playlists":{"data":[{"PLAYLIST_ID":"111","TITLE":"Mine","NB_SONG":"3","PARENT_USER_ID":"1234567"},
+            {"PLAYLIST_ID":"222","TITLE":"Other","NB_SONG":"3","PARENT_USER_ID":"1234567"}],"count":2,"total":2}}}""")
+        assertEquals(listOf(read, 3), dz.libraryPlaylists().map { it.count })
+        // The upload taken out of the playlist: the next listing says so, and the count is Deezer's again.
+        ok("""{"data":[${song("1", "One")},${song("2", "Two")}],"count":2,"total":2}""")
+        dz.playlistTracks("111")
+        ok("""{"DATA":{"PLAYLIST_ID":"111","TITLE":"Mine","NB_SONG":"2","PARENT_USER_ID":"1234567"}}""")
+        assertEquals(2, dz.playlistInfo("111").count)
+    }
+
     @Test fun aListingThatCannotBeReadIsAnErrorNotAnEmptyPlaylist() {
         val broken = (1..12).joinToString(",") { """{"SNG_ID":"$it","TITLE_MOVED":"x","__TYPE__":"song"}""" }
         ok("""{"data":[$broken],"total":12}""")
@@ -219,6 +258,33 @@ class DeezerWebClientContractTest {
         ok("""{"data":[{"SNG_ID":"1"},{"SNG_ID":"2"},{"SNG_ID":"3"}],"total":3,"checksum":"c1"}""")
         ok("""{"data":[${song("1", "Oldest")},${song("2", "Middle")},${song("3", "Newest")}],"count":3}""")
         assertEquals(listOf("3", "2", "1"), dz.likedTracks().map { it.id })
+    }
+
+    /** Deezer counts three favourites and gives two ids, then nothing more: an error, never a list of two. */
+    @Test fun favouritesShortOfDeezersCountAreAnError() {
+        ok("""{"data":[{"SNG_ID":"1"},{"SNG_ID":"2"}],"total":3,"checksum":"c1"}""")
+        ok("""{"data":[],"total":3,"checksum":"c1"}""")
+        try { dz.liked(); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 2 of the 3")) }
+        assertEquals(listOf(0L, 2L), (0 until 2).map { call(it).json()["start"].long })
+        assertEquals(2, BridgeMock.calls.size)
+    }
+
+    /** An answer that ignores where to start gives the first ids again: not counted twice, an error all the same. */
+    @Test fun favouritesRepeatedInsteadOfContinuedAreAnError() {
+        repeat(2) { ok("""{"data":[{"SNG_ID":"1"},{"SNG_ID":"2"}],"total":3,"checksum":"c1"}""") }
+        try { dz.liked(); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 2 of the 3")) }
+    }
+
+    /** Past what one answer holds the rest is asked for; with Deezer's count and the favourites it gave no details for. */
+    @Test fun favouritesAreReadToTheirEndWithDeezersCountAndTheOnesNotRead() {
+        ok("""{"data":[{"SNG_ID":"1"},{"SNG_ID":"2"}],"total":4,"checksum":"c1"}""")
+        ok("""{"data":[{"SNG_ID":"3"},{"SNG_ID":"-77"}],"total":4,"checksum":"c1"}""")
+        ok("""{"data":[${song("1", "Oldest")},${song("2", "Middle")},${song("3", "Newest")}],"count":3}""")
+        val l = dz.liked()
+        assertEquals(listOf("3", "2", "1"), l.tracks.map { it.id })
+        assertEquals(4, l.total)
+        assertEquals(listOf("-77"), l.skipped.map { it.id })
+        assertEquals(2L, call(1).json()["start"].long)
     }
 
     @Test fun noLikedTracksIsAnEmptyList() {

@@ -318,6 +318,48 @@ class SpotifyWebClientContractTest {
         assertEquals(2, BridgeMock.calls.size)
     }
 
+    /** A later page that comes back empty is not the end of a playlist Spotify counts 200 entries for: an error, never a list of 100. */
+    @Test fun aLaterPageThatBringsNothingIsAnErrorNotAShorterPlaylist() {
+        answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":200,"items":[${(0 until 100).joinToString(",") { entry(it) }}]}}}}""")
+        answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":200,"items":[]}}}}""")
+        try { web.playlistTracks("A"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 100 of the 200")) }
+    }
+
+    /** The same for a later page of another shape (an empty object, no count in it). */
+    @Test fun aLaterPageOfAnotherShapeIsAnErrorNotAShorterPlaylist() {
+        answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":200,"items":[${(0 until 100).joinToString(",") { entry(it) }}]}}}}""")
+        answer("{}")
+        try { web.playlistTracks("A"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 100 of the 200")) }
+    }
+
+    private fun like(i: Int, name: String? = "Song $i") = """{"addedAt":{"isoString":"2024-01-01T00:00:00Z"},"track":{"_uri":"spotify:track:t$i","data":{"__typename":"Track",
+        ${name?.let { "\"name\":\"$it\"," } ?: ""}"duration":{"totalMilliseconds":200000},"artists":{"items":[{"profile":{"name":"Artist $i"}}]},"albumOfTrack":{"name":"Album"}}}}"""
+    private fun likes(total: Int, items: String) = """{"data":{"me":{"library":{"tracks":{"totalCount":$total,"items":[$items]}}}}}"""
+
+    @Test fun likedSongsWithALaterPageThatBringsNothingAreAnError() {
+        answer(likes(150, (0 until 100).joinToString(",") { like(it) }))
+        answer(likes(150, ""))
+        try { web.liked(); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 100 of the 150")) }
+    }
+
+    /** What Trackhop is told with the liked songs: Spotify's own count, and the entries it listed that could not be read. */
+    @Test fun likedSongsComeWithSpotifysCountAndTheEntriesNotRead() {
+        answer(likes(102, (0 until 100).joinToString(",") { like(it) }))
+        answer(likes(102, like(100) + "," + like(101, name = null)))
+        val l = web.liked()
+        assertEquals(101, l.tracks.size)
+        assertEquals(102, l.total)
+        assertEquals(listOf("t101"), l.skipped.map { it.id })
+        assertEquals(listOf(0L, 100L), (0 until 2).map { call(it).json()["variables"]["offset"].long })
+    }
+
+    @Test fun savedAlbumsWithALaterPageThatBringsNothingAreAnError() {
+        fun album(i: Int) = """{"addedAt":{"isoString":"2024-01-01T00:00:00Z"},"item":{"data":{"__typename":"Album","uri":"spotify:album:a$i","name":"Album $i","artists":{"items":[{"profile":{"name":"Artist"}}]}}}}"""
+        answer("""{"data":{"me":{"libraryV3":{"totalCount":80,"items":[${(0 until 50).joinToString(",") { album(it) }}]}}}}""")
+        answer("""{"data":{"me":{"libraryV3":{"totalCount":80,"items":[]}}}}""")
+        try { web.libraryItems("album"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 50 of the 80")) }
+    }
+
     @Test fun anUnreadablePageIsAnErrorNotAnEmptyPlaylist() {
         answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":3,"items":[{"uid":"a","itemV2":{"data":{"__typename":"Mystery"}}}]}}}}""")
         try { web.playlistTracks("A"); fail() } catch (e: BridgeException) { assertTrue(e.message!!.contains("nothing readable")) }

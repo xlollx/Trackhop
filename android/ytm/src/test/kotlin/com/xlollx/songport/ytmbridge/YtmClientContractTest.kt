@@ -109,6 +109,27 @@ class YtmClientContractTest {
         try { client.tracks(YtmClient.LIKED); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("100 of the 2084")) }
     }
 
+    /**
+     * A continuation that brings no rows, with the rows read well short of the header: a page left
+     * out. Over half the header, so it used to be handed over as the whole playlist.
+     */
+    @Test fun aListingThatStopsBeforeItsEndShortOfItsHeaderIsRefused() {
+        answer("""{${header("100")}"contents":{"twoColumnBrowseResultsRenderer":{"secondaryContents":{"sectionListRenderer":{"contents":[{"musicPlaylistShelfRenderer":{"playlistId":"LM",
+            "contents":[${(0 until 60).joinToString(",") { row("v$it", "S$it") }},${more("T1")}]}}]}}}}}""")
+        answer("""{"onResponseReceivedActions":[{"appendContinuationItemsAction":{"continuationItems":[]}}]}""")
+        try { client.tracks(YtmClient.LIKED); fail() } catch (e: BridgeException) {
+            assertTrue(e.message, e.message!!.contains("60 of the 100") && e.message!!.contains("stopped before its end"))
+        }
+    }
+
+    /** The same end a couple of rows from the header (rows greyed out among them, counted as the header counts them): the listing as it is. */
+    @Test fun aListingThatStopsBeforeItsEndACoupleOfRowsFromItsHeaderPasses() {
+        answer("""{${header("100")}"contents":{"twoColumnBrowseResultsRenderer":{"secondaryContents":{"sectionListRenderer":{"contents":[{"musicPlaylistShelfRenderer":{"playlistId":"LM",
+            "contents":[${(0 until 98).joinToString(",") { row("v$it", "S$it") }},${more("T1")}]}}]}}}}}""")
+        answer("""{"onResponseReceivedActions":[{"appendContinuationItemsAction":{"continuationItems":[]}}]}""")
+        assertEquals(98, client.tracks(YtmClient.LIKED).size)
+    }
+
     @Test fun rowsWithoutLinksStillGiveTheAlbum() {
         // The layout seen on 28/11/2026: three plain columns (title, artist, album), no links, no length column.
         val plain = """{"musicResponsiveListItemRenderer":{

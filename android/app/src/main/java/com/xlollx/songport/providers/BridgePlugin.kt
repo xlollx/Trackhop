@@ -8,6 +8,11 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import com.xlollx.songport.BuildConfig
+import com.xlollx.songport.model.Track
+import com.xlollx.songport.net.arr
+import com.xlollx.songport.net.get
+import com.xlollx.songport.net.parseJson
+import com.xlollx.songport.net.str
 
 /**
  * Discovery of a "connector plugin": a separately installed app that implements Trackhop's open
@@ -208,6 +213,19 @@ object BridgePlugin {
             else -> throw IllegalArgumentException("$key: not a value the connectors read (${v.javaClass.simpleName})")
         }
     }
+
+    /**
+     * The Liked songs as the service counts them, from the [first] page of their listing: the
+     * connectors' `likedTotal`, and `likedSkipped`, the entries listed that could not be read
+     * ([MusicProvider.likedCount]). Null from a Bridge before the count, or where the service gave none.
+     */
+    fun likedCount(first: Bundle): LikedCount? =
+        if (first.containsKey("likedTotal")) likedCount(first.getInt("likedTotal"), first.getString("likedSkipped")) else null
+
+    /** [likedCount] from the two values: the total, and the skipped entries as the connectors write them (a JSON list, or none). */
+    internal fun likedCount(total: Int, skippedJson: String?): LikedCount = LikedCount(total, parseJson(skippedJson ?: "[]").arr.map {
+        Track(id = it["id"].str.orEmpty(), title = it["title"].str.orEmpty(), artists = it["artists"].arr.mapNotNull { a -> a.str }, album = it["album"].str.orEmpty())
+    })
 
     /** The extra carrying a playlist's picture (a JPEG) to the connectors' `setCover` methods. */
     const val EXTRA_COVER = "jpeg"

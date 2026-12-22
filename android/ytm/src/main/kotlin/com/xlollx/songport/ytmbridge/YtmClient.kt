@@ -431,13 +431,20 @@ class YtmClient(private val host: YtmHost) {
         // The size the page's header states ("2,084 songs"), to tell a listing cut short from a whole one.
         val declared = declaredCount(resp)
         var pages = 0
+        // The rows seen, read or not (a greyed-out entry is counted by the header too), and whether
+        // the listing stopped short of its end: a continuation that brought no rows, or one left unread.
+        var rows = 0
+        var cut = false
         while (true) {
             var added = 0
             val shelf = resp.findFirst("musicPlaylistShelfRenderer")
                 ?: resp.findFirst("musicPlaylistShelfContinuation")
                 ?: resp.findFirst("onResponseReceivedActions")
                 ?: resp
-            for (item in shelf.findAll("musicResponsiveListItemRenderer")) {
+            val listed = shelf.findAll("musicResponsiveListItemRenderer")
+            rows += listed.size
+            if (pages > 0 && listed.isEmpty()) cut = true
+            for (item in listed) {
                 val t = parseItem(item) ?: continue
                 if (layout == null && wanted == null) layout = layoutOf(item)
                 // The same video can appear twice in a playlist: key by set id when we have one.
@@ -447,7 +454,7 @@ class YtmClient(private val host: YtmHost) {
             }
             if (missing != null && missing.isEmpty()) return out.values.toList()
             val next = continuationOf(shelf) ?: break
-            if (added == 0 || ++pages > 300) break
+            if (added == 0 || ++pages > 300) { cut = true; break }
             resp = continueBrowse(next)
         }
         // Rows without album or length (the export of missing songs and the matching need them): the
@@ -461,6 +468,14 @@ class YtmClient(private val host: YtmHost) {
         // is, it would read as an emptied playlist, and a sync would write everything to it again.
         if (wanted == null && declared >= SHORT_LISTING_MIN && out.size * 2 < declared) {
             throw BridgeException("YouTube Music listed ${out.size} of the $declared songs of this playlist: try again in a while")
+        }
+        // Stopped before its end with fewer rows than the header states: a page left out, where the
+        // half above would let up to half the playlist go missing. Only with both signs: the header
+        // also counts entries YouTube never lists, so a listing that reached its end is taken as it is
+        // (Trackhop has the playlists' counts and removes nothing on one short of them), and the
+        // measure of "fewer" is Trackhop's own (a couple of rows, or 2%).
+        if (wanted == null && cut && declared - rows > maxOf(2, declared / 50)) {
+            throw BridgeException("YouTube Music listed $rows of the $declared songs of this playlist and stopped before its end: try again in a while")
         }
         return out.values.toList()
     }

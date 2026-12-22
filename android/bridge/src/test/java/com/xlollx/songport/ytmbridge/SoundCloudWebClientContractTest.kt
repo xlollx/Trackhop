@@ -40,7 +40,7 @@ class SoundCloudWebClientContractTest {
                 "soundcloud.com" -> MockResponse().setBody("""<html><script crossorigin src="https://a-v2.sndcdn.com/assets/0-aaa.js"></script>
                     <script crossorigin src="https://a-v2.sndcdn.com/assets/49-bbb.js"></script></html>""")
                 "a-v2.sndcdn.com" -> MockResponse().setBody(if (r.path!!.contains("49-")) """({client_id:"$fresh",env:"production"})""" else "var x=1;")
-                else -> if (r.requestUrl!!.encodedPath == "/me") MockResponse().setBody("""{"id":123,"kind":"user","username":"scuser","permalink":"scuser"}""") else null
+                else -> if (r.requestUrl!!.encodedPath == "/me") MockResponse().setBody(me) else null
             }
         }
         app = RuntimeEnvironment.getApplication()
@@ -61,6 +61,9 @@ class SoundCloudWebClientContractTest {
     /** The old token each hidden page was opened to replace. */
     private val pages = ArrayList<String?>()
     private var pageAnswer: () -> SoundCloudRenewal.Page = { SoundCloudRenewal.Page(null, null, "no page in a test") }
+
+    /** What `/me` answers. */
+    private var me = """{"id":123,"kind":"user","username":"scuser","permalink":"scuser"}"""
 
     private fun call(i: Int): RecordedRequest = BridgeMock.calls[i]
     private fun RecordedRequest.json(): JsonElement = parseJson(body.clone().readUtf8())
@@ -133,6 +136,21 @@ class SoundCloudWebClientContractTest {
         assertNull(first["user"]["avatar_url"])
         assertTrue(first.toString().length < 700)
         assertEquals("Pañuelo – live", t[1]["title"].str)
+    }
+
+    /**
+     * What Trackhop is told with the liked tracks: the account's own count of them, and the likes
+     * listed that are a track it cannot read. A listing short of the count is one Trackhop removes
+     * nothing on; a like of a set is no track, counted or skipped.
+     */
+    @Test fun likedTracksComeWithTheAccountsCountAndTheTracksNotRead() {
+        me = """{"id":123,"kind":"user","username":"scuser","permalink":"scuser","likes_count":3}"""
+        answer("""{"collection":[{"created_at":"2026-05-01T10:00:00Z","kind":"like","track":${track(301)}},{"created_at":"2026-04-01T10:00:00Z","kind":"like","playlist":{"id":9}},
+            {"created_at":"2026-03-01T10:00:00Z","kind":"like","track":{"id":999,"kind":"user"}}],"next_href":null}""")
+        val l = sc.likedCounted()
+        assertEquals(listOf(301L), l.tracks.map { it["id"].long })
+        assertEquals(3, l.total)
+        assertEquals(listOf("999"), l.skipped.map { it.id })
     }
 
     @Test fun likedTracksFollowNextHrefAndCarryTheLikeDate() {

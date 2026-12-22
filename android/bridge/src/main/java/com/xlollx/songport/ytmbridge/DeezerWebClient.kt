@@ -263,7 +263,7 @@ class DeezerWebClient(private val host: WebHost) {
             val id = p["PLAYLIST_ID"].str ?: return@mapNotNull null
             if (id == me.lovedId) return@mapNotNull null
             val owner = p["PARENT_USER_ID"].str
-            PlaylistDto(id, p["TITLE"].str ?: "", p["NB_SONG"].num?.toInt() ?: -1, owned = owner == null || owner == me.id, description = p["DESCRIPTION"].str.orEmpty(),
+            PlaylistDto(id, p["TITLE"].str ?: "", listable(id, p["NB_SONG"].num?.toInt()), owned = owner == null || owner == me.id, description = p["DESCRIPTION"].str.orEmpty(),
                 image = playlistPicture(p))
         }
     }
@@ -274,7 +274,7 @@ class DeezerWebClient(private val host: WebHost) {
     fun playlistInfo(id: String): PlaylistDto {
         val d = page(id)["DATA"] ?: throw BridgeException("Deezer: playlist $id not found")
         val me = runCatching { user().id }.getOrNull()
-        return PlaylistDto(id, d["TITLE"].str ?: id, d["NB_SONG"].num?.toInt() ?: -1, owned = me != null && d["PARENT_USER_ID"].str == me, description = d["DESCRIPTION"].str.orEmpty(),
+        return PlaylistDto(id, d["TITLE"].str ?: id, listable(id, d["NB_SONG"].num?.toInt()), owned = me != null && d["PARENT_USER_ID"].str == me, description = d["DESCRIPTION"].str.orEmpty(),
             image = playlistPicture(d))
     }
 
@@ -287,44 +287,84 @@ class DeezerWebClient(private val host: WebHost) {
         else -> page(id)["DATA"]["CHECKSUM"].str
     }
 
+    /**
+     * The songs Deezer counts for playlist [id] ([counted], its NB_SONG; -1 when it gave none) that a
+     * listing can hold: the account's own uploads are counted there and never listed ([song]), so a
+     * playlist with one would always look a song short to Trackhop, whose two-way removals then wait
+     * for ever. How many the last listing of the playlist left out is kept with the session.
+     */
+    private fun listable(id: String, counted: Int?): Int {
+        if (counted == null) return -1
+        return maxOf(0, counted - (host.get(UPLOADS + id)?.toIntOrNull() ?: 0))
+    }
+
     fun playlistTracks(id: String): List<TrackDto> {
         val out = ArrayList<TrackDto>()
         var broken = 0
+        var uploads = 0
         var start = 0
         var rounds = 0
+        var total: Int? = null
         while (true) {
             val r = gw("playlist.getSongs", jsonObj("PLAYLIST_ID" to id, "nb" to -1, "start" to start))
             val data = r["data"].arr
-            val total = r["total"].num?.toInt()
-            for (s in data) song(s)?.let { out += it } ?: run { if (isCatalogSong(s)) broken++ }
+            total = r["total"].num?.toInt() ?: total
+            for (s in data) song(s)?.let { out += it } ?: run { if (isCatalogSong(s)) broken++ else if (isUpload(s)) uploads++ }
             if (start == 0 && out.isEmpty() && data.isEmpty() && (r == null || (total ?: 0) > 0)) unexpected("playlist.getSongs", r)
             start += data.size
             // nb=-1 has always meant "all of them"; should it ever be capped, the rest is asked for.
             if (data.isEmpty() || total == null || start >= total || ++rounds >= 50) break
         }
+        // Ended before the songs Deezer counts were all seen (uploads and unreadable ones among them):
+        // a page that came back empty. Handed over as whole, a mirror sync would remove what it held.
+        total?.let { if (start < it) throw BridgeException("Deezer playlist.getSongs: listed $start of the $it songs it counts: try again in a while") }
         checkReadable("playlist.getSongs", out.size, broken)
+        val kept = host.get(UPLOADS + id)?.toIntOrNull() ?: 0
+        if (uploads != kept) host.put(UPLOADS + id, uploads.takeIf { it > 0 }?.toString())
         return out
     }
 
-    /** Favourite tracks, newest first: their ids, then their details in batches. */
-    fun likedTracks(): List<TrackDto> {
-        val r = gw("song.getFavoriteIds", jsonObj("nb" to MAX_LIKED, "start" to 0))
+    fun likedTracks(): List<TrackDto> = liked().tracks
+
+    /**
+     * Favourite tracks, newest first: their ids, then their details in batches. With Deezer's own
+     * count of them and the favourites it gave no details for ([LikedRead]): songs it no longer has,
+     * and the account's uploads.
+     */
+    fun liked(): LikedRead {
+        val ids = ArrayList<JsonElement>()
+        var total = 0
+        var r: JsonElement?
+        // One call has always given them all; past its size (MAX_LIKED) the rest is asked for, so
+        // that a long list is never one cut at its oldest ten thousand.
+        val known = HashSet<String>()
+        var rounds = 0
+        while (true) {
+            r = gw("song.getFavoriteIds", jsonObj("nb" to MAX_LIKED, "start" to ids.size))
+            // Only what is new: an answer that ignores the start would repeat the first one for ever.
+            val data = r["data"].arr.filter { f -> f["SNG_ID"].str?.let { known.add(it) } ?: true }
+            ids += data
+            total = r["total"].num?.toInt() ?: total
+            if (data.isEmpty() || ids.size >= total || ++rounds >= 50) break
+        }
         // Newest first, as the sync expects: the gateway lists them oldest first and leaves DATE_ADD out
         // (seen 2026-11), so reversed; then by DATE_ADD when every one has it, the same second's kept reversed.
-        val favs = r["data"].arr.mapNotNull { f -> f["SNG_ID"].str?.let { it to f["DATE_ADD"].num } }.asReversed()
+        val favs = ids.mapNotNull { f -> f["SNG_ID"].str?.let { it to f["DATE_ADD"].num } }.asReversed()
             .let { l -> if (l.all { it.second != null }) l.sortedByDescending { it.second } else l }
         if (favs.isEmpty()) {
-            if ((r["total"].num ?: 0) > 0 || r == null) unexpected("song.getFavoriteIds", r)
-            return emptyList()
+            if (total > 0 || r == null) unexpected("song.getFavoriteIds", r)
+            return LikedRead(emptyList(), total)
         }
+        // Fewer ids than Deezer counts: a page that came back empty, not a shorter list.
+        if (ids.size < total) throw BridgeException("Deezer song.getFavoriteIds: listed ${ids.size} of the $total favourites it counts: try again in a while")
         val byId = HashMap<String, JsonElement>()
         favs.map { it.first }.chunked(BATCH).forEach { chunk ->
             gw("song.getListData", jsonObj("SNG_IDS" to chunk))["data"].arr.forEach { s -> s["SNG_ID"].str?.let { byId[it] = s } }
         }
-        var broken = 0
-        val out = favs.mapNotNull { (id, added) -> song(byId[id], added?.times(1000)) ?: run { broken++; null } }
-        checkReadable("song.getListData", out.size, broken)
-        return out
+        val skipped = ArrayList<TrackDto>()
+        val out = favs.mapNotNull { (id, added) -> song(byId[id], added?.times(1000)) ?: run { skipped += TrackDto(id = id, title = byId[id]["SNG_TITLE"].str.orEmpty()); null } }
+        checkReadable("song.getListData", out.size, skipped.size)
+        return LikedRead(out, total, skipped)
     }
 
     /** Catalogue search through the public API: by ISRC first when there is one, then by text. */
@@ -469,6 +509,9 @@ class DeezerWebClient(private val host: WebHost) {
 
     private fun isCatalogSong(s: JsonElement?): Boolean = s["SNG_ID"].str?.let { !it.startsWith("-") } == true
 
+    /** One of the account's own uploads: a negative id, which [song] leaves out. */
+    private fun isUpload(s: JsonElement?): Boolean = s["SNG_ID"].str?.startsWith("-") == true
+
     private fun catalogTrack(t: JsonElement?): TrackDto? {
         if (t["type"].str?.let { it != "track" } == true) return null
         val id = t["id"].str ?: return null
@@ -516,6 +559,8 @@ class DeezerWebClient(private val host: WebHost) {
         const val PROFILES = "familyProfiles"
         const val FAMILY = "family"
         val FAMILY_KEYS = listOf(PROFILE, ARL, HOLDER, HOLDER_NAME, PROFILES, FAMILY)
+        /** Kept with the session, by playlist id: how many of the account's uploads its last listing left out ([listable]). */
+        private const val UPLOADS = "uploads:"
         private const val STATUS_PRIVATE = 1
         private const val MAX_PLAYLISTS = 2000
         private const val MAX_LIKED = 10_000

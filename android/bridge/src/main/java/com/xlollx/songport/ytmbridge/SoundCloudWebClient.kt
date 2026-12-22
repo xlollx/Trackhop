@@ -270,19 +270,40 @@ class SoundCloudWebClient(private val ctx: Context) {
         else -> setTracks(playlist(id))
     }
 
-    private fun likes(uid: String): List<JsonObject> {
+    private fun likes(uid: String, skipped: MutableList<TrackDto>? = null): List<JsonObject> {
         val out = ArrayList<JsonObject>()
         var next: String? = "$API/users/$uid/track_likes?limit=200&linked_partitioning=1"
         while (next != null && out.size < MAX_LIKES) {
             val j = api("GET", next)
             for (like in j["collection"].arr) {
-                val t = trim(like["track"]) ?: continue
+                val t = trim(like["track"])
+                if (t == null) {
+                    // A liked track that cannot be read is liked all the same; a like of something else is no track.
+                    like["track"]?.takeIf { it is JsonObject }?.let { skipped?.add(TrackDto(id = it["id"].long?.toString().orEmpty(), title = it["title"].str.orEmpty())) }
+                    continue
+                }
                 out += JsonObject(t + ("liked_at" to (like["created_at"] ?: JsonNull)))
             }
             next = j["next_href"].str?.takeIf { it.isNotBlank() }
         }
         return out.distinctBy { it["id"].long }
     }
+
+    /**
+     * The account's liked tracks with SoundCloud's own count of them (the account's `likes_count`,
+     * asked first; null when it gave none) and the likes it listed that are not a track to read. The
+     * count may hold likes SoundCloud no longer lists, so a listing under it is not refused here:
+     * Trackhop has the count and removes nothing on a listing short of it.
+     */
+    fun likedCounted(): Likes {
+        val me = api("GET", "/me")
+        val skipped = ArrayList<TrackDto>()
+        val tracks = likes(me["id"].long?.toString() ?: meId(), skipped)
+        return Likes(tracks, me["likes_count"].long?.toInt(), skipped)
+    }
+
+    /** See [likedCounted]. */
+    class Likes(val tracks: List<JsonObject>, val total: Int?, val skipped: List<TrackDto>)
 
     /** A set lists its first tracks in full and the rest as stubs (an id only): the stubs are filled in by batch. */
     private fun setTracks(set: JsonElement): List<JsonObject> {

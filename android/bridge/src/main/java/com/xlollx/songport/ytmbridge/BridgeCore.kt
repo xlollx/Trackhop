@@ -307,7 +307,7 @@ object BridgeCore {
                         putString("json", json.encodeToString(page))
                         putInt("total", all.size)
                         if (offset + PAGE < all.size) putInt("next", offset + PAGE)
-                    }
+                    }.withCount(all, offset)
                 }
                 "spotify.find" -> {
                     val id = arg ?: return err("missing playlist id")
@@ -451,8 +451,8 @@ object BridgeCore {
                 "deezer.version" -> Bundle().apply { DeezerWebClient(ctx, slot).version(arg ?: return err("missing playlist id"))?.let { putString("version", it) } }
                 "deezer.tracks" -> {
                     val id = arg ?: return err("missing playlist id")
-                    val all = deezerCache.get(ck(slot, id)) { val c = DeezerWebClient(ctx, slot); if (id == LIKED) c.likedTracks() else c.playlistTracks(id) }
-                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all.size, extras?.getInt("offset") ?: 0)
+                    val all = deezerCache.get(ck(slot, id)) { val c = DeezerWebClient(ctx, slot); if (id == LIKED) counted(c.liked()) else c.playlistTracks(id) }
+                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all.size, extras?.getInt("offset") ?: 0).withCount(all, extras?.getInt("offset") ?: 0)
                 }
                 "deezer.search" -> ok(json.encodeToString(DeezerWebClient(ctx, slot).search(arg ?: "", extras?.getString("isrc"))))
                 "deezer.track" -> ok(json.encodeToString(DeezerWebClient(ctx, slot).track(arg ?: return err("missing track id"))))
@@ -504,8 +504,8 @@ object BridgeCore {
                 "anghami.playlists" -> ok(json.encodeToString(AnghamiWebClient(ctx, slot).playlists()))
                 "anghami.tracks" -> {
                     val id = arg ?: return err("missing playlist id")
-                    val all = anghamiCache.get(ck(slot, id)) { val c = AnghamiWebClient(ctx, slot); if (id == LIKED) c.liked() else c.tracks(id) }
-                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all.size, extras?.getInt("offset") ?: 0)
+                    val all = anghamiCache.get(ck(slot, id)) { val c = AnghamiWebClient(ctx, slot); if (id == LIKED) counted(c.likedCounted()) else c.tracks(id) }
+                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all.size, extras?.getInt("offset") ?: 0).withCount(all, extras?.getInt("offset") ?: 0)
                 }
                 "anghami.search" -> ok(json.encodeToString(AnghamiWebClient(ctx, slot).search(arg ?: "")))
                 "anghami.create" -> ok(json.encodeToString(AnghamiWebClient(ctx, slot).create(extras?.getString("name") ?: "Playlist")))
@@ -535,17 +535,8 @@ object BridgeCore {
                 "qobuz.tracks" -> {
                     val id = arg ?: return err("missing playlist id")
                     val offset = extras?.getInt("offset") ?: 0
-                    val all = qobuzCache.get(ck(slot, id)) { val c = QobuzWebClient(ctx, slot); if (id == LIKED) CountedLikes(c.favourites()) else c.tracks(id) }
-                    paged(json.encodeToString(all.drop(offset).take(PAGE)), all.size, offset).apply {
-                        // The favourites as Qobuz counts them, with their first page, for a two-way pair's Liked
-                        // songs: its total and the entries it gave that cannot be read. In keys of their own
-                        // ("total" stays the entries listed): an older Trackhop ignores them.
-                        val read = (all as? CountedLikes)?.read
-                        if (read != null && offset == 0) {
-                            read.total?.let { putInt("likedTotal", it) }
-                            if (read.skipped.isNotEmpty()) putString("likedSkipped", json.encodeToString(read.skipped))
-                        }
-                    }
+                    val all = qobuzCache.get(ck(slot, id)) { val c = QobuzWebClient(ctx, slot); if (id == LIKED) c.favourites().let { Counted(it.tracks, it.total, it.skipped) } else c.tracks(id) }
+                    paged(json.encodeToString(all.drop(offset).take(PAGE)), all.size, offset).withCount(all, offset)
                 }
                 // A favourite gone from the list, looked up by id (track/get): "offer" is "playable",
                 // "unavailable" or "unknown"; a failure says Qobuz's HTTP status as "status" where it has one.
@@ -561,7 +552,7 @@ object BridgeCore {
                 "qobuz.find" -> {
                     val id = arg ?: return err("missing playlist id")
                     val ids = extras?.getStringArray("ids")?.toSet() ?: emptySet()
-                    val listed = qobuzCache.peek(ck(slot, id)) ?: if (id == LIKED) qobuzCache.get(ck(slot, id)) { CountedLikes(QobuzWebClient(ctx, slot).favourites()) } else null
+                    val listed = qobuzCache.peek(ck(slot, id)) ?: if (id == LIKED) qobuzCache.get(ck(slot, id)) { QobuzWebClient(ctx, slot).favourites().let { Counted(it.tracks, it.total, it.skipped) } } else null
                     ok(json.encodeToString(listed?.filter { it.id in ids } ?: QobuzWebClient(ctx, slot).findEntries(id, ids)))
                 }
                 "qobuz.search" -> ok(json.encodeToString(QobuzWebClient(ctx, slot).search(arg ?: "", extras?.getString("isrc"))))
@@ -729,8 +720,8 @@ object BridgeCore {
                 "soundcloud.tracks" -> {
                     val id = arg ?: return err("missing playlist id")
                     val offset = extras?.getInt("offset") ?: 0
-                    val all = soundCloudCache.get(id) { SoundCloudWebClient(ctx).tracks(id) }
-                    paged(kotlinx.serialization.json.JsonArray(all.drop(offset).take(PAGE)).toString(), all.size, offset)
+                    val all = soundCloudCache.get(id) { val c = SoundCloudWebClient(ctx); if (id == LIKED) c.likedCounted().let { Counted(it.tracks, it.total, it.skipped) } else c.tracks(id) }
+                    paged(kotlinx.serialization.json.JsonArray(all.drop(offset).take(PAGE)).toString(), all.size, offset).withCount(all, offset)
                 }
                 "soundcloud.search" -> ok(kotlinx.serialization.json.JsonArray(SoundCloudWebClient(ctx).search(arg ?: "")).toString())
                 "soundcloud.create" -> ok(json.encodeToString(SoundCloudWebClient(ctx).createPlaylist(extras?.getString("name") ?: "Playlist", extras?.getString("description") ?: "")))
@@ -792,7 +783,7 @@ object BridgeCore {
         return spotifyCache.get(ck(slot, id)) {
             val c = SpotifyWebClient(ctx, slot)
             when (id) {
-                "__liked__" -> c.likedTracks()
+                "__liked__" -> counted(c.liked())
                 "__albums__" -> c.libraryItems("album")
                 "__artists__" -> c.libraryItems("artist")
                 else -> c.playlistTracks(id)
@@ -829,11 +820,27 @@ object BridgeCore {
     private val soundCloudCache = ListCache<kotlinx.serialization.json.JsonObject>()
 
     /**
-     * Qobuz's favourite tracks as [qobuzCache] keeps them, with what Qobuz counted of that very
-     * listing ([QobuzWebClient.favourites]), which the first page of `qobuz.tracks` gives: a page
-     * served later never pairs one listing with another's count.
+     * The liked songs as a cache keeps them, with what the service counted of that very listing (its
+     * [total], null where it gave none, and the entries it listed that could not be read), which the
+     * first page of the `tracks` method gives ([withCount]): a page served later never pairs one
+     * listing with another's count.
      */
-    private class CountedLikes(val read: QobuzWebClient.Favourites) : List<TrackDto> by read.tracks
+    private class Counted<T>(list: List<T>, val total: Int?, val skipped: List<TrackDto>) : List<T> by list
+
+    private fun counted(read: LikedRead) = Counted(read.tracks, read.total, read.skipped)
+
+    /**
+     * The liked songs as the service counts them, with the first page of their listing, for a two-way
+     * pair's Liked songs: its total (`likedTotal`) and the entries it gave that cannot be read
+     * (`likedSkipped`). In keys of their own ("total" stays the entries listed): an older Trackhop
+     * ignores them. Trackhop removes nothing on a listing short of the total.
+     */
+    private fun Bundle.withCount(all: List<*>, offset: Int): Bundle = apply {
+        val read = all as? Counted<*> ?: return@apply
+        if (offset != 0) return@apply
+        read.total?.let { putInt("likedTotal", it) }
+        if (read.skipped.isNotEmpty()) putString("likedSkipped", json.encodeToString(read.skipped))
+    }
 
     /** One page of a listing, as the `tracks` methods answer: the page, the total, and where the next one starts. */
     private fun paged(pageJson: String, total: Int, offset: Int) = Bundle().apply {

@@ -117,11 +117,17 @@ class DeezerBridgeProvider(override val slot: String = "") : MusicProvider, WebA
         var offset: Int? = 0
         while (offset != null) {
             val b = call(ctx, "deezer.tracks", playlistId, BridgePlugin.page(offset!!, MusicProvider.readsFresh()))
+            if (playlistId == MusicProvider.LIKED_ID && offset == 0) likedRead = BridgePlugin.likedCount(b)
             out += parseJson(b.getString("json") ?: "[]").arr.mapNotNull { toTrack(it) }
             offset = if (b.containsKey("next")) b.getInt("next") else null
         }
         out
     }
+
+    /** What the last listing of Liked songs counted ([tracks]); null before one, from a Bridge before the count, or where the service gave none. */
+    @Volatile private var likedRead: LikedCount? = null
+
+    override suspend fun likedCount(ctx: Env): LikedCount? = likedRead
 
     override suspend fun track(ctx: Env, trackId: String): Track? = io(ctx, "deezer.track", trackId) { j -> toTrack(j) }
 
