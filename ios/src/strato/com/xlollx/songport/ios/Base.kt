@@ -7,6 +7,7 @@ import kotlinx.cinterop.alloc
 import kotlinx.cinterop.convert
 import kotlinx.cinterop.nativeHeap
 import kotlinx.cinterop.ptr
+import kotlinx.cinterop.value
 import platform.posix.PTHREAD_MUTEX_RECURSIVE
 import platform.posix.pthread_mutex_init
 import platform.posix.pthread_mutex_lock
@@ -41,7 +42,7 @@ internal fun daScrivere(what: String): Nothing = throw NotImplementedError("iPho
 class JvmClass(private val k: KClass<*>) {
     val simpleName: String get() = k.simpleName.orEmpty()
     val name: String get() = k.qualifiedName.orEmpty()
-    fun getResourceAsStream(path: String): java.io.InputStream? = daScrivere("a resource of the app's bundle")
+    fun getResourceAsStream(path: String): java.io.InputStream? = resource(path.trimStart('/'))?.takeIf { it.isFile }?.inputStream()
 }
 
 /** `String.format`, as far as the engine uses it: %s %d %x %f with width, zeros and decimals, %%. */
@@ -89,4 +90,29 @@ fun codePointsOf(s: String): IntArray {
     val out = ArrayList<Int>(s.length); var i = 0
     while (i < s.length) { val cp = codePointAt(s, i); out += cp; i += if (cp > 0xFFFF) 2 else 1 }
     return out.toIntArray()
+}
+
+/** A date by a pattern of digits (yyyy MM dd HH mm ss) in the phone's time zone; one with names in it is still to write. */
+internal object Dates {
+    class Parts(val year: Int, val month: Int, val day: Int, val hour: Int, val minute: Int, val second: Int)
+    fun parts(ms: Long): Parts = kotlinx.cinterop.memScoped {
+        val t = alloc<platform.posix.time_tVar>(); t.value = ms.floorDiv(1000L).convert()
+        val l = alloc<platform.posix.tm>()
+        platform.posix.localtime_r(t.ptr, l.ptr)
+        Parts(l.tm_year + 1900, l.tm_mon + 1, l.tm_mday, l.tm_hour, l.tm_min, l.tm_sec)
+    }
+    private val PIECE = Regex("'([^']*)'|([A-Za-z])\\2*")
+    fun format(pattern: String, p: Parts): String = PIECE.replace(pattern) { m ->
+        val letters = m.value
+        when (letters[0]) {
+            '\'' -> m.groupValues[1]
+            'y' -> p.year.toString().padStart(letters.length, '0').let { if (letters.length == 2) it.takeLast(2) else it }
+            'M' -> if (letters.length > 2) daScrivere("dates by the pattern $pattern (NSDateFormatter)") else p.month.toString().padStart(letters.length, '0')
+            'd' -> p.day.toString().padStart(letters.length, '0')
+            'H' -> p.hour.toString().padStart(letters.length, '0')
+            'm' -> p.minute.toString().padStart(letters.length, '0')
+            's' -> p.second.toString().padStart(letters.length, '0')
+            else -> daScrivere("dates by the pattern $pattern (NSDateFormatter)")
+        }
+    }
 }

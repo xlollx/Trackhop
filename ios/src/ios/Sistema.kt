@@ -2,12 +2,16 @@
 
 package com.xlollx.songport.ios
 
+import platform.Foundation.NSBundle
 import platform.Foundation.NSDate
+import platform.Foundation.NSDateFormatter
+import platform.Foundation.NSDateFormatterShortStyle
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileModificationDate
 import platform.Foundation.NSLocale
 import platform.Foundation.countryCode
 import platform.Foundation.currentLocale
+import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.Foundation.languageCode
 import platform.Foundation.timeIntervalSince1970
 
@@ -16,3 +20,12 @@ internal fun phoneLocale(): java.util.Locale = NSLocale.currentLocale.let { java
 /** When a file changed last, in ms; 0 when there is none. */
 internal fun changedAt(path: String): Long =
     ((NSFileManager.defaultManager.attributesOfItemAtPath(path, null)?.get(NSFileModificationDate) as? NSDate)?.timeIntervalSince1970?.times(1000))?.toLong() ?: 0
+
+/** A file packed with the app. */
+internal fun resource(name: String): java.io.File? = NSBundle.mainBundle.resourcePath?.let { java.io.File("$it/$name") }
+
+internal fun shortDate(ms: Long): String = NSDateFormatter().run {
+    dateStyle = NSDateFormatterShortStyle
+    timeStyle = NSDateFormatterShortStyle
+    stringFromDate(NSDate.dateWithTimeIntervalSince1970(ms / 1000.0))
+}

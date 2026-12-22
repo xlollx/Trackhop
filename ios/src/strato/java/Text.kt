@@ -11,12 +11,15 @@ abstract class DateFormat {
     abstract fun parse(s: String): Date?
     companion object {
         const val SHORT = 3; const val MEDIUM = 2
-        fun getDateTimeInstance(date: Int, time: Int): DateFormat = daScrivere("dates in words (NSDateFormatter)")
+        fun getDateTimeInstance(date: Int, time: Int): DateFormat = object : DateFormat() {
+            override fun format(d: Date): String = com.xlollx.songport.ios.shortDate(d.time)
+            override fun parse(s: String): Date? = daScrivere("dates in words (NSDateFormatter)")
+        }
         fun getDateInstance(date: Int): DateFormat = daScrivere("dates in words (NSDateFormatter)")
     }
 }
 class SimpleDateFormat(val pattern: String, val locale: Locale) : DateFormat() {
-    override fun format(d: Date): String = daScrivere("dates by a pattern (NSDateFormatter)")
+    override fun format(d: Date): String = com.xlollx.songport.ios.Dates.run { format(pattern, parts(d.time)) }
     override fun parse(s: String): Date? = daScrivere("dates by a pattern (NSDateFormatter)")
 }
 

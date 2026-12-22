@@ -1,4 +1,6 @@
 // The Env of the engine's tests (android/core, contract/ContractSupport.kt) without the mock server, which is JVM only.
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
 package com.xlollx.songport.contract
 
 import com.xlollx.songport.data.FileStore
@@ -8,12 +10,13 @@ import com.xlollx.songport.platform.AuthMode
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.platform.KeyValues
 import com.xlollx.songport.providers.MusicProvider
+import kotlinx.cinterop.toKString
 import java.io.File
 
 class ContractEnv : Env {
     // As android/core/build.gradle does for its tests: no lookups in the public catalogues.
     init { java.lang.System.setProperty("trackhop.catalogLookups", "off") }
-    override val dataDir = File("build/prova/" + java.util.UUID.randomUUID()).apply { mkdirs() }
+    override val dataDir = File((platform.posix.getenv("TMPDIR")?.toKString() ?: "build") + "/prova/" + java.util.UUID.randomUUID()).apply { mkdirs() }
     override val store = FileStore(dataDir)
     private val vault = HashMap<String, Tokens>()
     override val tokens = object : TokenVault {

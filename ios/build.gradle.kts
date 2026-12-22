@@ -85,3 +85,11 @@ kotlin {
         }
     }
 }
+
+// The list of AI artists the engine reads as a resource: in the app it is in the bundle, for the tests
+// next to the program, which is what NSBundle takes for the bundle of a program without one.
+tasks.matching { it.name == "linkDebugTestIosSimulatorArm64" }.configureEach {
+    val list = file("../android/core/src/main/resources/ai-artists.json")
+    val out = layout.buildDirectory.dir("bin/iosSimulatorArm64/debugTest").get().asFile
+    doLast { list.copyTo(out.resolve(list.name), overwrite = true) }
+}

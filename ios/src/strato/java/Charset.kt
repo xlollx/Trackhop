@@ -15,6 +15,7 @@ class Charset private constructor(val name: String) {
         "UTF-16LE" -> ByteArray(s.length * 2) { i -> (if (i % 2 == 0) s[i / 2].code else s[i / 2].code shr 8).toByte() }
         "UTF-16BE" -> ByteArray(s.length * 2) { i -> (if (i % 2 == 1) s[i / 2].code else s[i / 2].code shr 8).toByte() }
         "ISO-8859-1" -> ByteArray(s.length) { i -> (if (s[i].code < 256) s[i].code else '?'.code).toByte() }
+        "WINDOWS-1252" -> ByteArray(s.length) { i -> val c = s[i]; (if (c.code < 0x80 || c.code in 0xA0..0xFF) c.code else CP1252.indexOf(c).let { if (it < 0 || c == '\uFFFD') '?'.code else 0x80 + it }).toByte() }
         else -> daScrivere("writing $name")
     }
     fun decode(b: ByteArray, at: Int = 0, length: Int = b.size): String = when (name) {

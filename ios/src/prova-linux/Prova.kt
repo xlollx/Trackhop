@@ -147,3 +147,6 @@ internal object Split {
     val apart: Map<Char, String> = pairs.associate { it[0] to it.substring(1) }
     val together: Map<String, Char> = pairs.filter { it.length == 3 }.associate { it.substring(1) to it[0] }
 }
+
+internal fun resource(name: String): java.io.File? = java.io.File("../android/core/src/main/resources/$name")
+internal fun shortDate(ms: Long): String = Dates.run { format("yyyy-MM-dd HH:mm", parts(ms)) }

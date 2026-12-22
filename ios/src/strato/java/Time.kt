@@ -17,7 +17,7 @@ class Instant private constructor(private val t: kotlin.time.Instant) : Comparab
     fun toEpochMilli(): Long = t.toEpochMilliseconds()
     val epochSecond: Long get() = t.epochSeconds
     fun atZone(z: ZoneId): ZonedDateTime = daScrivere("time zones")
-    fun atOffset(o: ZoneOffset): OffsetDateTime = daScrivere("time zones")
+    fun atOffset(o: ZoneOffset): OffsetDateTime = OffsetDateTime.parse(t.toString()) // UTC is the only offset there is here.
     fun plus(n: Long, unit: ChronoUnit): Instant = ofEpochMilli(toEpochMilli() + n * unit.ms)
     fun truncatedTo(unit: ChronoUnit): Instant = ofEpochMilli(toEpochMilli().floorDiv(unit.ms) * unit.ms)
     override fun compareTo(other: Instant): Int = t.compareTo(other.t)
@@ -86,14 +86,14 @@ class LocalTime private constructor(private val s: Int) : Comparable<LocalTime>,
     val hour: Int get() = s / 3600
     val minute: Int get() = s / 60 % 60
     fun plusSeconds(n: Long) = LocalTime((s + n).mod(86400L).toInt())
-    fun format(f: DateTimeFormatter): String = f.format(this)
+    fun format(f: DateTimeFormatter): String = com.xlollx.songport.ios.Dates.format(f.pattern, com.xlollx.songport.ios.Dates.Parts(0, 0, 0, hour, minute, s % 60))
     override fun compareTo(other: LocalTime): Int = s.compareTo(other.s)
     override fun equals(other: Any?): Boolean = other is LocalTime && other.s == s
     override fun hashCode(): Int = s
     override fun toString(): String = listOfNotNull(hour, minute, (s % 60).takeIf { it > 0 }).joinToString(":") { it.toString().padStart(2, '0') }
     companion object {
         fun of(h: Int, m: Int): LocalTime { if (h !in 0..23 || m !in 0..59) throw DateTimeException("not a time: $h:$m"); return LocalTime(h * 3600 + m * 60) }
-        fun now(): LocalTime = daScrivere("time zones")
+        fun now(): LocalTime = com.xlollx.songport.ios.Dates.parts(java.lang.System.currentTimeMillis()).let { LocalTime(it.hour * 3600 + it.minute * 60 + it.second) }
         private val ISO = Regex("(\\d{2}):(\\d{2})(?::(\\d{2})(?:\\.\\d+)?)?")
         fun parse(t: CharSequence): LocalTime = ISO.matchEntire(t)?.destructured?.let { (h, m, s) -> LocalTime(of(h.toInt(), m.toInt()).s + (s.toIntOrNull() ?: 0)) } ?: throw DateTimeException("not a time: $t")
     }

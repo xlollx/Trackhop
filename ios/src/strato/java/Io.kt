@@ -2,7 +2,6 @@
 
 package java.io
 
-import com.xlollx.songport.ios.daScrivere
 import java.nio.charset.Charset
 import java.nio.charset.Charsets
 import kotlinx.cinterop.CPointer
@@ -152,19 +151,18 @@ class File(path: String) : Comparable<File> {
     val path: String = path.trimEnd('/').ifEmpty { "/" }
     val name: String get() = path.substringAfterLast('/')
     /** Never null (Java says null of a name without folders): the engine uses it both ways. */
-    val parentFile: File get() = File(if ('/' in path) path.substringBeforeLast('/') else ".")
+    val parentFile: File get() = File(if ('/' in path) path.substringBeforeLast('/').ifEmpty { "/" } else ".")
     val extension: String get() = name.substringAfterLast('.', "")
     val nameWithoutExtension: String get() = name.substringBeforeLast('.')
     val invariantSeparatorsPath: String get() = path
     val absolutePath: String get() = path
-    val canonicalFile: File get() = daScrivere("the real path of a file (realpath)")
+    val canonicalFile: File get() = platform.posix.realpath(path, null)?.let { p -> File(p.toKString()).also { platform.posix.free(p) } } ?: if (name.isEmpty() || path == "." || path == "/") throw IOException(path) else File(parentFile.canonicalFile, name) // Not there (yet): the real folder and the name, as on the JVM.
     val canonicalPath: String get() = canonicalFile.path
     val isFile: Boolean get() = exists() && !isDirectory
     val isDirectory: Boolean get() = opendir(path)?.let { closedir(it); true } ?: false
     fun exists(): Boolean = access(path, F_OK) == 0
     fun length(): Long = if (!isFile) 0 else fopen(path, "rb")?.let { f -> fseek(f, 0, SEEK_END); ftell(f).toLong().also { fclose(f) } } ?: 0
     fun lastModified(): Long = com.xlollx.songport.ios.changedAt(path)
-    fun setLastModified(at: Long): Boolean = daScrivere("the date of a file")
     fun createNewFile(): Boolean = if (exists()) false else { FileOutputStream(this).close(); true }
     fun delete(): Boolean = remove(path) == 0
     fun mkdirs(): Boolean = if (exists()) false else { if (path != "/" && path != ".") parentFile.mkdirs(); mkdir(path, 0b111_000_000.convert()) == 0 }
