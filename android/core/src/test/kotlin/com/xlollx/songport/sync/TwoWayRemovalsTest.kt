@@ -31,6 +31,9 @@ class TwoWayRemovalsTest {
     /** A service that can hide entries from its listing while still counting them (tracks it no longer plays). */
     private class Side(id: String) : MemoryService(id) {
         val hidden = HashSet<String>()
+        /** Rows its page showed and the connector could not read ([com.xlollx.songport.providers.MusicProvider.leftOut]). */
+        var unread = 0
+        override fun leftOut(playlistId: String): Int = unread
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = super.tracks(ctx, playlistId).filter { it.id !in hidden }
     }
 
@@ -156,6 +159,24 @@ class TwoWayRemovalsTest {
         val (ab, ba) = both()
         assertEquals(0, ab.removed + ba.removed)
         assertTrue(listA.any { it.id == "a-3" })
+    }
+
+    /** A side read from a site's pages, one row not readable: the song is there, not removed by the user. */
+    @Test fun aRowOneSideCouldNotReadIsNotARemoval() = runBlocking {
+        synced()
+        val gone = listA.first { it.id == "a-2" }
+        listA.remove(gone)
+        a.unread = 1
+        val (ab, ba) = both()
+        assertEquals(0, ab.removed + ba.removed)
+        assertEquals(8, listB.size)
+        assertTrue(ab.notes.toString(), ab.notes.any { it.startsWith("note_two_way_listed_short") })
+        // Read whole again, the song is where it was: nothing to do.
+        listA += gone
+        a.unread = 0
+        val (again, back) = both()
+        assertEquals(0, again.added + again.removed + back.added + back.removed)
+        assertEquals(8, listA.size)
     }
 
     @Test fun additionsOnEitherSideAreStillCopied() = runBlocking {
@@ -436,6 +457,9 @@ class TwoWayRemovalsTest {
     /** Liked songs read and written; [listsAll] off, as YouTube Music's Liked music, which leaves a liked video ([hidden]) out. */
     private class Likes(id: String, private val listsAll: Boolean) : MemoryService(id) {
         val hidden = HashSet<String>()
+        /** Rows its page showed and the connector could not read ([com.xlollx.songport.providers.MusicProvider.leftOut]). */
+        var unread = 0
+        override fun leftOut(playlistId: String): Int = unread
         override val supportsLikedSongs = true
         override val supportsLikedTarget = true
         override val listsEveryLike: Boolean get() = listsAll

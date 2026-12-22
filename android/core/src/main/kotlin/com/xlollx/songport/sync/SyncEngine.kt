@@ -483,6 +483,10 @@ class SyncEngine(
         throw ProviderException(str(if (isSource) "error_source_gone" else "error_target_gone", name.ifBlank { playlistId }, p.label(env)))
     }
 
+    /** [declaredCount], and no less than the [listed] entries with those the listing itself left out ([MusicProvider.leftOut]). */
+    private suspend fun counted(p: MusicProvider, playlistId: String, known: Int, listed: Int): Int =
+        maxOf(declaredCount(p, playlistId, known), p.leftOut(playlistId).let { if (it > 0) listed + it else -1 })
+
     /** [known] (see [checkStillThere]), asked of a service without sign-in (files) that was not asked yet. */
     private suspend fun declaredCount(p: MusicProvider, playlistId: String, known: Int): Int =
         if (known >= 0 || p.requiresAuth || MusicProvider.isLibrary(playlistId)) known
@@ -791,6 +795,14 @@ class SyncEngine(
                 if (again.size >= allSource.size || again.size >= declaredNow) allSource = again
                 if (answeredShort(declaredNow, allSource.size)) sourceShortOf = declaredNow
             }
+            // The same for a listing the connector itself knows short ([MusicProvider.leftOut]: rows of
+            // a page it could not read, a page that came back empty in the middle). To the row: each
+            // one is a song the source holds, and a Mirror would take it off the target.
+            val leftOut = src.leftOut(srcPlaylistId)
+            if (sourceShortOf == 0 && leftOut > 0) {
+                sourceShortOf = allSource.size + leftOut
+                env.log("engine", "${job.name}: ${src.displayName} listed ${allSource.size} tracks and left $leftOut out that it could not read: nothing they would remove is removed")
+            }
         }
         // Ignored in this sync, or declared absent from this destination service by any sync.
         val ignoredIds = job.ignoredSourceIds.toHashSet()
@@ -902,8 +914,8 @@ class SyncEngine(
         val dstSkipped = dstLikes?.skipped?.mapNotNullTo(HashSet()) { it.id.takeIf(String::isNotBlank) }.orEmpty()
         if (pairOn) {
             val counts = listOf(
-                srcLikes?.let { Triple(src, it.total, allSource.size + it.skipped.size) } ?: Triple(src, declaredCount(src, srcPlaylistId, srcDeclared), allSource.size),
-                dstLikes?.let { Triple(dst, it.total, dstTracks.size + it.skipped.size) } ?: Triple(dst, declaredCount(dst, targetId, dstDeclared), dstTracks.size),
+                srcLikes?.let { Triple(src, it.total, allSource.size + it.skipped.size) } ?: Triple(src, counted(src, srcPlaylistId, srcDeclared, allSource.size), allSource.size),
+                dstLikes?.let { Triple(dst, it.total, dstTracks.size + it.skipped.size) } ?: Triple(dst, counted(dst, targetId, dstDeclared, dstTracks.size), dstTracks.size),
             )
             counts.firstOrNull { (_, declared, listed) -> declared > listed }?.let { (p, declared, listed) ->
                 listedShort = str("note_two_way_listed_short", p.displayName, listed, declared)
