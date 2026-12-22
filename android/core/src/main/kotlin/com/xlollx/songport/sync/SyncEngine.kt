@@ -769,7 +769,7 @@ class SyncEngine(
             if (answeredShort(declared, allSource.size)) {
                 env.log("engine", "${job.name}: ${src.displayName} gave ${allSource.size} of the $declared tracks it counts: reading it again")
                 kotlinx.coroutines.delay(shrinkRereadMs)
-                val again = listing(job, src, interactive, onWait) { patient(onProgress, src) { src.tracks(env, srcPlaylistId) } }
+                val again = listing(job, src, interactive, onWait) { patient(onProgress, src) { withContext(MusicProvider.FreshRead) { src.tracks(env, srcPlaylistId) } } }
                 // The count may have changed meanwhile (a track taken out by the person): asked again too.
                 val declaredNow = runCatching { src.playlists(env).firstOrNull { it.id == srcPlaylistId }?.trackCount }.getOrNull()?.takeIf { it >= 0 } ?: declared
                 if (again.size >= allSource.size || again.size >= declaredNow) allSource = again
@@ -1601,7 +1601,7 @@ class SyncEngine(
         if (expected == 0) return first
         env.log("engine", "${job.name}: ${dst.displayName} lists ${first.size} tracks, the last run left $expected: reading it again")
         kotlinx.coroutines.delay(shrinkRereadMs)
-        val second = patient(onProgress, dst) { dst.tracks(env, targetId) }
+        val second = patient(onProgress, dst) { withContext(MusicProvider.FreshRead) { dst.tracks(env, targetId) } }
         val best = if (second.size >= first.size) second else first
         if (shrunkFrom(job, targetId, best.size) == 0) return best
         // A server whose ids change (#95) counts entries that lead to no song since a rescan and lists
@@ -2527,7 +2527,7 @@ class SyncEngine(
                         // next run, which reads the target anyway.
                         var listedNow: List<Track> = emptyList()
                         val missing = try {
-                            val fresh = patient(onProgress, dst) { dst.tracks(env, targetId) }
+                            val fresh = patient(onProgress, dst) { withContext(MusicProvider.FreshRead) { dst.tracks(env, targetId) } }
                             listedNow = fresh
                             val ids = fresh.mapTo(HashSet()) { it.id }
                             val index = Matcher.TrackIndex(fresh)

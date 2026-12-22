@@ -72,6 +72,16 @@ class ShortListingTest {
         assertEquals(90, dst.lists["t"]!!.size)
     }
 
+    /** A connector that keeps listings (the Bridge, two minutes): the second read is a read, not the short listing served again. */
+    @Test fun theSecondReadIsNotTheListingTheConnectorKept() = runBlocking {
+        src.keepsListings = true
+        src.shortReads += 60
+        val r = SyncEngine(env).run(job())
+        assertTrue(r.error, r.ok)
+        assertEquals(0, r.removed)
+        assertEquals(100, dst.lists["t"]!!.size)
+    }
+
     @Test fun aSyncThatOnlyAddsIsNotStopped() = runBlocking {
         src.shortReads += listOf(90, 90)
         val r = SyncEngine(env).run(job(mirror = false))

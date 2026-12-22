@@ -282,10 +282,17 @@ open class MemoryService(override val serviceId: String) : MusicProvider {
     var failure: Exception? = null
     /** Sizes the next reads stop at, one per read: a listing the service sends in part. */
     val shortReads = ArrayDeque<Int>()
+    /**
+     * A connector that keeps a listing for a while, as the Bridge does for two minutes: a read is
+     * served from the one kept, unless it is asked fresh ([MusicProvider.FreshRead]); a write drops it.
+     */
+    var keepsListings = false
+    val kept = HashMap<String, List<Track>>()
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
         failure?.let { throw it }
+        if (keepsListings && !MusicProvider.readsFresh()) kept[playlistId]?.let { return it }
         val all = lists[playlistId]?.toList() ?: throw ProviderException("$serviceId: no playlist $playlistId")
-        return shortReads.removeFirstOrNull()?.let { all.take(it) } ?: all
+        return (shortReads.removeFirstOrNull()?.let { all.take(it) } ?: all).also { if (keepsListings) kept[playlistId] = it }
     }
     /** When set, every search fails with this message (a service asking for a pause, say). */
     var searchError: String? = null
@@ -320,6 +327,7 @@ open class MemoryService(override val serviceId: String) : MusicProvider {
     var limitAnswer: (notAdded: List<String>) -> Exception = { com.xlollx.songport.model.AddsLimited(it.toSet(), "$serviceId: too many requests") }
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
         addCalls++
+        kept.remove(playlistId)
         addsInOrder += MusicProvider.addsInOrder()
         addFailure?.let { throw it }
         limitAfter?.let { room ->
@@ -341,6 +349,7 @@ open class MemoryService(override val serviceId: String) : MusicProvider {
     }
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
         val ids = tracks.map { it.id }.toSet()
+        kept.remove(playlistId)
         lists[playlistId]?.removeAll { it.id in ids }
     }
 }

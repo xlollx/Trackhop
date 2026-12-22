@@ -157,8 +157,11 @@ object BridgeCore {
                     } catch (e: YtmClient.PartlyAdded) {
                         refused = e.refused
                         e.present
+                    } finally {
+                        // Whatever the write answered: a failure may come after YouTube took it, and the
+                        // engine then reads the playlist again to add only what is missing.
+                        invalidate(id, slot)
                     }
-                    invalidate(id, slot)
                     Bundle().apply {
                         if (elsewhere.isNotEmpty()) putStringArray("present", elsewhere.toTypedArray())
                         if (refused.isNotEmpty()) {
@@ -168,7 +171,7 @@ object BridgeCore {
                     }
                 }
                 "rename" -> { client.renamePlaylist(arg ?: return err("missing playlist id"), extras?.getString("name") ?: ""); Bundle() }
-                "delete" -> { client.deletePlaylist(arg ?: return err("missing playlist id")); invalidate(arg, slot); Bundle() }
+                "delete" -> { val id = arg ?: return err("missing playlist id"); try { client.deletePlaylist(id) } finally { invalidate(id, slot) }; Bundle() }
                 "visibility" -> { client.setPrivacy(arg ?: return err("missing playlist id"), extras?.getBoolean("public") ?: false); Bundle() }
                 // A playlist's picture (extra `jpeg`: square, at least 360 px). An older connector answers "unknown method": no cover.
                 "setCover" -> { client.setCover(arg ?: return err("missing playlist id"), extras?.getByteArray(COVER) ?: return err("missing image")); Bundle() }
@@ -176,19 +179,21 @@ object BridgeCore {
                     val pid = arg ?: return err("missing playlist id")
                     val items = extras?.getStringArray("items") ?: emptyArray()
                     val before = extras?.getStringArray("before") ?: emptyArray()
-                    client.moveBefore(pid, items.indices.map { items[it] to before[it] })
-                    invalidate(pid, slot)
+                    try { client.moveBefore(pid, items.indices.map { items[it] to before[it] }) } finally { invalidate(pid, slot) }
                     Bundle()
                 }
                 "remove" -> {
                     val id = arg ?: return err("missing playlist id")
-                    when (id) {
-                        ALBUMS -> client.rateAlbums(extras?.getStringArray("ids")?.toList() ?: emptyList(), extras?.getStringArray("uris")?.toList() ?: emptyList(), like = false)
-                        ARTISTS -> client.subscribeArtists(extras?.getStringArray("ids")?.toList() ?: emptyList(), on = false)
-                        PODCASTS -> client.savePodcasts(extras?.getStringArray("ids")?.toList() ?: emptyList(), on = false)
-                        else -> client.removeTracks(id, json.decodeFromString<List<RemoveItem>>(extras?.getString("json") ?: "[]"))
+                    try {
+                        when (id) {
+                            ALBUMS -> client.rateAlbums(extras?.getStringArray("ids")?.toList() ?: emptyList(), extras?.getStringArray("uris")?.toList() ?: emptyList(), like = false)
+                            ARTISTS -> client.subscribeArtists(extras?.getStringArray("ids")?.toList() ?: emptyList(), on = false)
+                            PODCASTS -> client.savePodcasts(extras?.getStringArray("ids")?.toList() ?: emptyList(), on = false)
+                            else -> client.removeTracks(id, json.decodeFromString<List<RemoveItem>>(extras?.getString("json") ?: "[]"))
+                        }
+                    } finally {
+                        invalidate(id, slot)
                     }
-                    invalidate(id, slot)
                     Bundle()
                 }
                 // ---- Amazon Music (experimental): only what the protocol mapping covers so far.
@@ -342,33 +347,41 @@ object BridgeCore {
                     val id = arg ?: return err("missing playlist id")
                     val uris = extras?.getStringArray("uris")?.toList() ?: emptyList()
                     val c = SpotifyWebClient(ctx, slot)
-                    when (id) {
-                        "__liked__", "__albums__", "__artists__" -> c.addToLibrary(uris)
-                        else -> c.addToPlaylist(id, uris)
+                    // The listing goes whatever the write answered: Spotify may have taken an add it then
+                    // failed (a 5xx, "outcome unknown"), and the engine reads the playlist again to add
+                    // only what is missing. Served from here, that read would be the one from before.
+                    try {
+                        when (id) {
+                            "__liked__", "__albums__", "__artists__" -> c.addToLibrary(uris)
+                            else -> c.addToPlaylist(id, uris)
+                        }
+                    } finally {
+                        invalidateSpotify(id, slot)
                     }
-                    invalidateSpotify(id, slot)
                     Bundle()
                 }
                 "spotify.remove" -> {
                     val id = arg ?: return err("missing playlist id")
                     val c = SpotifyWebClient(ctx, slot)
-                    when (id) {
-                        "__liked__", "__albums__", "__artists__" -> c.removeFromLibrary(extras?.getStringArray("uris")?.toList() ?: emptyList())
-                        else -> c.removeFromPlaylist(id, json.decodeFromString<List<RemoveItem>>(extras?.getString("json") ?: "[]"))
+                    try {
+                        when (id) {
+                            "__liked__", "__albums__", "__artists__" -> c.removeFromLibrary(extras?.getStringArray("uris")?.toList() ?: emptyList())
+                            else -> c.removeFromPlaylist(id, json.decodeFromString<List<RemoveItem>>(extras?.getString("json") ?: "[]"))
+                        }
+                    } finally {
+                        invalidateSpotify(id, slot)
                     }
-                    invalidateSpotify(id, slot)
                     Bundle()
                 }
                 "spotify.rename" -> { SpotifyWebClient(ctx, slot).renamePlaylist(arg ?: return err("missing playlist id"), extras?.getString("name") ?: ""); Bundle() }
-                "spotify.delete" -> { SpotifyWebClient(ctx, slot).deletePlaylist(arg ?: return err("missing playlist id")); invalidateSpotify(arg, slot); Bundle() }
+                "spotify.delete" -> { val id = arg ?: return err("missing playlist id"); try { SpotifyWebClient(ctx, slot).deletePlaylist(id) } finally { invalidateSpotify(id, slot) }; Bundle() }
                 "spotify.setCover" -> { SpotifyWebClient(ctx, slot).setCover(arg ?: return err("missing playlist id"), extras?.getByteArray(COVER) ?: return err("missing image")); Bundle() }
                 "spotify.visibility" -> { SpotifyWebClient(ctx, slot).setPublic(arg ?: return err("missing playlist id"), extras?.getBoolean("public") ?: false); Bundle() }
                 "spotify.reorder" -> {
                     val pid = arg ?: return err("missing playlist id")
                     val from = extras?.getIntArray("from") ?: IntArray(0)
                     val to = extras?.getIntArray("to") ?: IntArray(0)
-                    SpotifyWebClient(ctx, slot).moveItems(pid, from.indices.map { from[it] to to[it] })
-                    invalidateSpotify(pid, slot)
+                    try { SpotifyWebClient(ctx, slot).moveItems(pid, from.indices.map { from[it] to to[it] }) } finally { invalidateSpotify(pid, slot) }
                     Bundle()
                 }
                 "spotify.token" -> {
@@ -466,15 +479,16 @@ object BridgeCore {
                 "deezer.remove" -> {
                     val id = arg ?: return err("missing playlist id")
                     val ids = extras?.getStringArray("ids")?.toList() ?: emptyList()
-                    if (id == LIKED) DeezerWebClient(ctx, slot).like(ids, on = false).also { l ->
-                        // Not all taken off: the sync must not count them as removed.
-                        if (l.left.isNotEmpty()) { deezerCache.invalidate(ck(slot, id)); return err(l.why ?: "Deezer did not remove every favourite") }
-                    } else DeezerWebClient(ctx, slot).removeFromPlaylist(id, ids)
-                    deezerCache.invalidate(ck(slot, id))
+                    try {
+                        if (id == LIKED) DeezerWebClient(ctx, slot).like(ids, on = false).also { l ->
+                            // Not all taken off: the sync must not count them as removed.
+                            if (l.left.isNotEmpty()) return err(l.why ?: "Deezer did not remove every favourite")
+                        } else DeezerWebClient(ctx, slot).removeFromPlaylist(id, ids)
+                    } finally { deezerCache.invalidate(ck(slot, id)) }
                     Bundle()
                 }
                 "deezer.rename" -> { DeezerWebClient(ctx, slot).renamePlaylist(arg ?: return err("missing playlist id"), extras?.getString("name") ?: ""); Bundle() }
-                "deezer.delete" -> { DeezerWebClient(ctx, slot).deletePlaylist(arg ?: return err("missing playlist id")); deezerCache.invalidate(ck(slot, arg)); Bundle() }
+                "deezer.delete" -> { val id = arg ?: return err("missing playlist id"); try { DeezerWebClient(ctx, slot).deletePlaylist(id) } finally { deezerCache.invalidate(ck(slot, id)) }; Bundle() }
                 // ---- Relay for the Google Play build's read-only link sources and TikTok lookups (NetRelay).
                 "net.status" -> Bundle().apply { putBoolean("ok", true); putInt("version", VERSION); putBoolean("slots", Slots.supported()) }
                 "net.fetch" -> NetRelay.fetch(arg ?: return err("missing address"), extras)
@@ -500,12 +514,15 @@ object BridgeCore {
                     val ids = extras?.getStringArray("ids")?.toList() ?: emptyList()
                     val on = method == "anghami.add"
                     val c = AnghamiWebClient(ctx, slot)
-                    when { id == LIKED -> c.like(ids, on); on -> c.add(id, ids); else -> c.remove(id, ids) }
-                    anghamiCache.invalidate(ck(slot, id))
+                    try {
+                        when { id == LIKED -> c.like(ids, on); on -> c.add(id, ids); else -> c.remove(id, ids) }
+                    } finally {
+                        anghamiCache.invalidate(ck(slot, id))
+                    }
                     Bundle()
                 }
                 "anghami.rename" -> { AnghamiWebClient(ctx, slot).rename(arg ?: return err("missing playlist id"), extras?.getString("name") ?: ""); Bundle() }
-                "anghami.delete" -> { AnghamiWebClient(ctx, slot).delete(arg ?: return err("missing playlist id")); anghamiCache.invalidate(ck(slot, arg)); Bundle() }
+                "anghami.delete" -> { val id = arg ?: return err("missing playlist id"); try { AnghamiWebClient(ctx, slot).delete(id) } finally { anghamiCache.invalidate(ck(slot, id)) }; Bundle() }
                 // ---- Qobuz web session: the web player's API with its user token and app id; the favourite tracks as "__liked__".
                 "qobuz.status" -> Bundle().apply {
                     putBoolean("connected", QobuzBridge.session(slot).isConnected(ctx))
@@ -562,13 +579,16 @@ object BridgeCore {
                     val items = extras?.getStringArray("items")?.map { it.ifEmpty { null } } ?: emptyList()
                     val on = method == "qobuz.add"
                     val c = QobuzWebClient(ctx, slot)
-                    when { id == LIKED -> c.like(ids, on); on -> c.add(id, ids); else -> c.remove(id, ids, items) }
-                    qobuzCache.invalidate(ck(slot, id))
+                    try {
+                        when { id == LIKED -> c.like(ids, on); on -> c.add(id, ids); else -> c.remove(id, ids, items) }
+                    } finally {
+                        qobuzCache.invalidate(ck(slot, id))
+                    }
                     Bundle()
                 }
                 "qobuz.rename" -> { QobuzWebClient(ctx, slot).rename(arg ?: return err("missing playlist id"), extras?.getString("name") ?: ""); Bundle() }
                 "qobuz.visibility" -> { QobuzWebClient(ctx, slot).setPublic(arg ?: return err("missing playlist id"), extras?.getBoolean("public") ?: false); Bundle() }
-                "qobuz.delete" -> { QobuzWebClient(ctx, slot).delete(arg ?: return err("missing playlist id")); qobuzCache.invalidate(ck(slot, arg)); Bundle() }
+                "qobuz.delete" -> { val id = arg ?: return err("missing playlist id"); try { QobuzWebClient(ctx, slot).delete(id) } finally { qobuzCache.invalidate(ck(slot, id)) }; Bundle() }
                 // ---- Tunefind web session (the site's cookies): the songs favourited and the new songs of followed titles.
                 "tunefind.status" -> Bundle().apply {
                     putBoolean("connected", TunefindBridge.session(slot).isConnected(ctx))
@@ -603,12 +623,15 @@ object BridgeCore {
                     val ids = extras?.getStringArray("ids")?.toList() ?: emptyList()
                     val on = method == "gaana.add"
                     val c = GaanaWebClient(ctx, slot)
-                    when { id == LIKED -> c.like(ids, on); on -> c.add(id, ids); else -> c.remove(id, ids) }
-                    gaanaCache.invalidate(ck(slot, id))
+                    try {
+                        when { id == LIKED -> c.like(ids, on); on -> c.add(id, ids); else -> c.remove(id, ids) }
+                    } finally {
+                        gaanaCache.invalidate(ck(slot, id))
+                    }
                     Bundle()
                 }
                 "gaana.rename" -> { GaanaWebClient(ctx, slot).rename(arg ?: return err("missing playlist id"), extras?.getString("name") ?: ""); Bundle() }
-                "gaana.delete" -> { GaanaWebClient(ctx, slot).delete(arg ?: return err("missing playlist id")); gaanaCache.invalidate(ck(slot, arg)); Bundle() }
+                "gaana.delete" -> { val id = arg ?: return err("missing playlist id"); try { GaanaWebClient(ctx, slot).delete(id) } finally { gaanaCache.invalidate(ck(slot, id)) }; Bundle() }
                 // ---- Audiomack web session: the site's API signed as its player does; the favourites as "__liked__".
                 "audiomack.status" -> Bundle().apply {
                     putBoolean("connected", AudiomackBridge.session(slot).isConnected(ctx))
@@ -637,7 +660,7 @@ object BridgeCore {
                     }
                     Bundle()
                 }
-                "audiomack.delete" -> { AudiomackWebClient(ctx, slot).delete(arg ?: return err("missing playlist id")); audiomackCache.invalidate(ck(slot, arg)); Bundle() }
+                "audiomack.delete" -> { val id = arg ?: return err("missing playlist id"); try { AudiomackWebClient(ctx, slot).delete(id) } finally { audiomackCache.invalidate(ck(slot, id)) }; Bundle() }
                 // ---- LiveOne web session: the presets (as liked songs), read whole and added to; search without an account.
                 "liveone.status" -> Bundle().apply {
                     putBoolean("connected", LiveOneBridge.session(slot).isConnected(ctx))
@@ -713,26 +736,23 @@ object BridgeCore {
                 "soundcloud.create" -> ok(json.encodeToString(SoundCloudWebClient(ctx).createPlaylist(extras?.getString("name") ?: "Playlist", extras?.getString("description") ?: "")))
                 "soundcloud.add" -> {
                     val id = arg ?: return err("missing playlist id")
-                    SoundCloudWebClient(ctx).add(id, extras?.getStringArray("ids")?.toList() ?: emptyList())
-                    soundCloudCache.invalidate(id)
+                    try { SoundCloudWebClient(ctx).add(id, extras?.getStringArray("ids")?.toList() ?: emptyList()) } finally { soundCloudCache.invalidate(id) }
                     Bundle()
                 }
                 "soundcloud.remove" -> {
                     val id = arg ?: return err("missing playlist id")
-                    SoundCloudWebClient(ctx).remove(id, extras?.getStringArray("ids")?.toList() ?: emptyList())
-                    soundCloudCache.invalidate(id)
+                    try { SoundCloudWebClient(ctx).remove(id, extras?.getStringArray("ids")?.toList() ?: emptyList()) } finally { soundCloudCache.invalidate(id) }
                     Bundle()
                 }
                 "soundcloud.reorder" -> {
                     val id = arg ?: return err("missing playlist id")
-                    SoundCloudWebClient(ctx).reorder(id, extras?.getStringArray("ids")?.toList() ?: emptyList())
-                    soundCloudCache.invalidate(id)
+                    try { SoundCloudWebClient(ctx).reorder(id, extras?.getStringArray("ids")?.toList() ?: emptyList()) } finally { soundCloudCache.invalidate(id) }
                     Bundle()
                 }
                 "soundcloud.rename" -> { SoundCloudWebClient(ctx).rename(arg ?: return err("missing playlist id"), extras?.getString("name") ?: ""); Bundle() }
                 "soundcloud.visibility" -> { SoundCloudWebClient(ctx).setPublic(arg ?: return err("missing playlist id"), extras?.getBoolean("public") ?: false); Bundle() }
                 "soundcloud.setCover" -> { SoundCloudWebClient(ctx).setArtwork(arg ?: return err("missing playlist id"), extras?.getByteArray(COVER) ?: return err("missing image")); Bundle() }
-                "soundcloud.delete" -> { SoundCloudWebClient(ctx).delete(arg ?: return err("missing playlist id")); soundCloudCache.invalidate(arg); Bundle() }
+                "soundcloud.delete" -> { val id = arg ?: return err("missing playlist id"); try { SoundCloudWebClient(ctx).delete(id) } finally { soundCloudCache.invalidate(id) }; Bundle() }
                 else -> err("unknown method $method")
             }
         } catch (e: Exception) {
