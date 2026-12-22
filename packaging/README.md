@@ -255,10 +255,11 @@ Without the secrets: download the release's `.msix` and upload it in a new submi
 release's `Trackhop-v<version>-play.aab` and uploads it with
 [upload-google-play](https://github.com/r0adkll/upload-google-play) to the track named by the
 variable `PLAY_TRACK` (default `alpha`), rolled out as `PLAY_STATUS` says (default `completed`; `draft`
-leaves it for Play Console). The release notes are `play/whatsnew/<versionCode>/whatsnew-en-US` and
-`whatsnew-it-IT`, written for Play: they never name what the Play build leaves out (the web
+leaves it for Play Console). The release notes are `play/whatsnew/<versionCode>/whatsnew-<locale>`, in twelve
+languages, written for Play: they never name what the Play build leaves out (the web
 connectors and their plugin, F-Droid, Ko-fi…), which is why the F-Droid changelogs are not used.
-Without notes for a version, it goes up without any.
+Without notes for a version, it goes up without any: a pull request that changes the `versionCode` without them fails
+(`scripts/check_play_notes.py`).
 
 **Once** (Google's [getting started](https://developers.google.com/android-publisher/getting_started)):
 
