@@ -7,6 +7,7 @@ import com.xlollx.songport.net.arr
 import com.xlollx.songport.net.get
 import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
+import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.PlaylistLinks
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -33,14 +34,16 @@ class LyrionProviderTest {
         }
     }
 
-    private val library = listOf(
+    private var library = listOf(
         Song(11, "Battery", "Metallica", "Master of Puppets", 312.4, 1986),
         Song(12, "Home", "Måneskin", "Rush!", 180.0, 2023),
         Song(13, "Home", "Beyoncé", "Renaissance", 201.0, 2022),
         Song(14, "One", "Metallica", "...And Justice for All", 446.0, 1988),
     )
     /** The plays the server counted per song (tag O, `playcount`); a song never played has none. */
-    private val plays = mapOf(11 to 7, 14 to 31)
+    private var plays = mapOf(11 to 7, 14 to 31)
+    /** What the server says it holds, when not what [library] lists. */
+    private var librarySize: Int? = null
     private val albumIds = library.map { it.album }.distinct().withIndex().associate { (i, a) -> a to (500 + i) }
     private val names = linkedMapOf(37 to "Funky Beats", 57 to "SUPER")
     private val entries = hashMapOf(37 to mutableListOf(11, 12, 14), 57 to mutableListOf<Int>())
@@ -146,7 +149,7 @@ class LyrionProviderTest {
                     // Without the full-text search every word must be in the title.
                     else words.all { w -> w in s.title.lowercase() || (fullText && w in s.artist.lowercase().replace("é", "e").replace("å", "a")) }
                 }.map { js(it) }
-                if (found.isEmpty()) """{"count":0}""" else """{"count":${found.size},"titles_loop":[${slice(found, 1)}]}"""
+                if (found.isEmpty()) """{"count":0}""" else """{"count":${librarySize ?: found.size},"titles_loop":[${slice(found, 1)}]}"""
             }
             else -> "{}"
         }
@@ -303,10 +306,36 @@ class LyrionProviderTest {
         assertEquals(before, commands.size)
     }
 
-    @Test fun theTopSongsComeFromTheAlbumsPlayedMostByTheirOwnCounts() = runBlocking {
+    @Test fun theSongsPlayedComeFromTheWholeLibrary() = runBlocking {
         p.login(ctx, url, "", "")
-        val top = p.topPlays(ctx, 10)
-        // Never played songs are left out; the most played first, whatever its album's rank.
-        assertEquals(listOf("14" to 31, "11" to 7), top.map { it.track.id to it.plays })
+        val top = p.topPlays(ctx)
+        // Never played songs are left out; the most played first.
+        assertEquals(listOf("14" to 31, "11" to 7), top.plays.map { it.track.id to it.plays })
+        assertTrue(top.all)
+        library = (1..1200).map { Song(it, "Song $it", "Artist ${it % 40}", "Album ${it % 90}", 200.0, 2000) }
+        plays = (1..1200 step 2).associateWith { 1 + it % 7 }
+        commands.clear()
+        val r = Listening.fromCounts(p.topPlays(ctx))
+        assertEquals(3, commands.size)
+        assertTrue(r.countsExact)
+        assertEquals(listOf(600, 20, plays.values.sum()), listOf(r.totalTracks, r.totalArtists, r.totalPlays))
+    }
+
+    @Test fun aFewSongsComeFromTheAlbumsPlayedMost() = runBlocking {
+        p.login(ctx, url, "", "")
+        commands.clear()
+        val top = p.topPlays(ctx, Listening.TOP)
+        assertEquals(listOf("14" to 31, "11" to 7), top.plays.map { it.track.id to it.plays })
+        assertFalse(top.all)
+        assertEquals("albums", commands.first()[0])
+    }
+
+    @Test fun aVeryLargeLibraryTellsTheSongsOfItsAlbumsPlayedMostWithoutTotals() = runBlocking {
+        p.login(ctx, url, "", "")
+        librarySize = LyrionProvider.MAX_LIBRARY + 1
+        val top = p.topPlays(ctx)
+        assertEquals(listOf("14" to 31, "11" to 7), top.plays.map { it.track.id to it.plays })
+        assertFalse(top.all)
+        assertFalse(Listening.fromCounts(top).countsExact)
     }
 }

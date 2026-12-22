@@ -136,8 +136,8 @@ internal object ServerWrapped {
     private suspend fun fromLibrary(env: Env, p: MusicProvider, progress: (String) -> Unit, artists: List<Listening.ArtistPlays> = emptyList()): Wrapped.Saved? =
         fromLibraries(env, listOf(p to null), progress, artists)
 
-    private suspend fun read(env: Env, s: Listening.Source, p: MusicProvider, period: Listening.Period): Listening.Report =
-        fake?.report?.invoke(s, period) ?: ServerListening.read(env, s, p, period)
+    private suspend fun read(env: Env, s: Listening.Source, p: MusicProvider, period: Listening.Period, onSongs: (Int) -> Unit = {}): Listening.Report =
+        fake?.report?.invoke(s, period) ?: ServerListening.read(env, s, p, period, onSongs = onSongs)
 
     fun history(env: ServerEnv): List<Wrapped.Saved> = env.store.data.wrapped
 
@@ -205,7 +205,7 @@ internal object ServerWrapped {
         val per = Listening.period(s, period)
         progress("Reading ${ServerListening.brand(p)}")
         val saved = try {
-            if (s.artistsOnly) fromArtists(env, s, p, per, progress) else listened(env, s, p, per, read(env, s, p, per), progress)
+            if (s.artistsOnly) fromArtists(env, s, p, per, progress) else listened(env, s, p, per, read(env, s, p, per) { n -> progress("Reading ${ServerListening.brand(p)}: $n songs played") }, progress)
         } catch (e: CancellationException) { throw e } catch (e: Refused) { throw e } catch (_: Listening.MissingScope) {
             throw Refused("${ServerListening.brand(p)}: the sign-in predates reading your top songs. Sign in again in Services, then try again.", 409)
         } catch (e: Exception) {
@@ -711,7 +711,7 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
         val subtitle = env.text("hopback_subtitle")
         val delete = Html.postButton("${at}delete", "Delete this Hopback", "secondary", confirm = "Delete this Hopback? This cannot be undone.")
         val list = ServerWrapped.html(w, "${at}card.png", at)
-        return send(r.ex, 200, page(title, sub + notice(r) + HopbackStory.page(w, subtitle, list, """<p class="muted" style="text-align:center">$delete</p>"""), wide = true, heading = HopbackMark.svg()))
+        return send(r.ex, 200, page(title, sub + notice(r) + HopbackStory.page(w, subtitle, env.text("discover_wrapped_period_all"), list, """<p class="muted" style="text-align:center">$delete</p>"""), wide = true, heading = HopbackMark.svg()))
     }
     if (r.method == "POST") {
         val period = runCatching { ServerWrapped.period(r.form["period"]) }.getOrNull()

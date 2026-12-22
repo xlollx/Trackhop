@@ -124,6 +124,17 @@ class DiscoverV2Test {
 
     // ------------------------------------------------------------------ Hopback (once Wrapped)
 
+    @Test fun theCommandLineTellsNoTotalsOfARanking() {
+        val plays = listOf(play("Hit", "Band A", 40), play("Other", "Band B", 20))
+        for (all in listOf(true, false)) {
+            ServerWrapped.fake = ServerWrapped.Fake(listOf(Listening.Source.LASTFM to LastFmProvider())) { _, _ -> Listening.fromCounts(Listening.Counted(plays, all)) }
+            val (code, text) = cli("hopback", "new")
+            assertEquals(text, 0, code)
+            assertEquals(text, all, text.contains("60 plays, 2 artists"))
+            assertEquals(text, all, text.contains("2 artists"))
+        }
+    }
+
     @Test fun withoutAListeningServiceTheWrappedSaysWhatToConnect() {
         val r = api("GET", "hopback")
         assertEquals(r.text, 200, r.code)

@@ -174,13 +174,20 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
         return api(ctx, "GET", "/playlists/$playlistId/items")["MediaContainer"]["Metadata"].arr.mapNotNull { m -> toTrack(m)?.let { Listening.plexPlay(m, it) } }
     }
 
-    /** The songs played most of each music library, sorted by the server itself (viewCount), then together. */
-    override suspend fun topPlays(ctx: Env, n: Int): List<Listening.Play> {
-        val sections = api(ctx, "GET", "/library/sections")["MediaContainer"]["Directory"].arr.filter { it["type"].str == "artist" }.mapNotNull { it["key"].str }
-        return sections.flatMap { s ->
-            api(ctx, "GET", "/library/sections/$s/all?type=10&sort=viewCount:desc&X-Plex-Container-Start=0&X-Plex-Container-Size=$n")["MediaContainer"]["Metadata"].arr
-                .mapNotNull { m -> toTrack(m)?.let { Listening.plexPlay(m, it) } }
-        }.filter { it.plays > 0 }.sortedByDescending { it.plays }.take(n)
+    /** The songs played of each music library, sorted by the server itself (viewCount), a page at a time, then together. */
+    override suspend fun topPlays(ctx: Env, n: Int, onProgress: (Int) -> Unit): Listening.Counted {
+        val out = ArrayList<Listening.Play>()
+        var all = true
+        for (s in musicSections(ctx)) {
+            val before = out.size
+            val read = playedPages(n, LIBRARY_PAGE, { onProgress(before + it) }) { start, size ->
+                api(ctx, "GET", "/library/sections/$s/all?type=10&sort=viewCount:desc&X-Plex-Container-Start=$start&X-Plex-Container-Size=$size")["MediaContainer"]["Metadata"].arr
+                    .map { m -> toTrack(m)?.let { Listening.plexPlay(m, it) } }
+            }
+            out += read.plays
+            all = all && read.all
+        }
+        return Listening.Counted(out.sortedByDescending { it.plays }.take(n), all && out.size <= n)
     }
 
     override suspend fun search(ctx: Env, track: Track): List<Track> {

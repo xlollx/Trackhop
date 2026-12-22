@@ -250,14 +250,30 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
     }
 
     /**
-     * The API sorts albums by plays (getAlbumList2 type=frequent), not songs: the songs of the
-     * albums played most, by their own `playCount`.
+     * The API sorts albums by plays (getAlbumList2 type=frequent, only those played), not songs: the songs of the
+     * albums played, the most played first, by their own `playCount`; at most [TOP_ALBUMS] albums, one call each. All of
+     * them only when the server's list ended (a page with nothing in it, or an album it says was never played).
      */
-    override suspend fun topPlays(ctx: Env, n: Int): List<Listening.Play> {
-        val albums = call(ctx, "getAlbumList2", listOf("type" to "frequent", "size" to "$TOP_ALBUMS"))["albumList2"]["album"].arr.mapNotNull { it["id"].str }
-        val out = ArrayList<Listening.Play>()
-        for (a in albums) out += call(ctx, "getAlbum", listOf("id" to a))["album"]["song"].arr.mapNotNull { s -> toTrack(s)?.let { Listening.subsonicPlay(s, it) } }
-        return out.filter { it.plays > 0 }.distinctBy { it.track.id }.sortedByDescending { it.plays }.take(n)
+    override suspend fun topPlays(ctx: Env, n: Int, onProgress: (Int) -> Unit): Listening.Counted {
+        val out = LinkedHashMap<String, Listening.Play>()
+        fun read(all: Boolean) = Listening.Counted(out.values.sortedByDescending { it.plays }.take(n), all && out.size <= n)
+        val albums = HashSet<String>()
+        var opened = 0
+        while (albums.size < TOP_ALBUMS) {
+            val page = call(ctx, "getAlbumList2", listOf("type" to "frequent", "size" to "${TOP_ALBUMS - albums.size}", "offset" to "${albums.size}"))["albumList2"]["album"].arr
+            // A server that takes no offset lists the same albums again: nothing says that they are all.
+            val more = page.filter { a -> a["id"].str?.let(albums::add) == true }
+            if (more.isEmpty()) return read(all = page.isEmpty())
+            for (a in more) {
+                if (a["playCount"].int == 0) return read(all = true)
+                call(ctx, "getAlbum", listOf("id" to a["id"].str!!))["album"]["song"].arr.forEach { s ->
+                    toTrack(s)?.let { Listening.subsonicPlay(s, it) }?.takeIf { it.plays > 0 }?.let { out.putIfAbsent(it.track.id, it) }
+                }
+                onProgress(out.size)
+                if (++opened >= FEW_ALBUMS && out.size >= n) return read(all = false)
+            }
+        }
+        return read(all = false)
     }
 
     override suspend fun search(ctx: Env, track: Track): List<Track> {
@@ -506,8 +522,8 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
         /** An ISRC is rarely more than a couple of recordings: that many searches by id, then the title. */
         private const val MBID_QUERIES = 2
         private const val LIBRARY_PAGE = 500
-        /** The albums played most whose songs make the top songs: each one is one call. */
-        internal const val TOP_ALBUMS = 20
+        /** The albums played most whose songs are read: each one is one call. As many as `getAlbumList2` lists at once. */
+        internal const val TOP_ALBUMS = 500
 
         /**
          * Navidrome's web UI (react-admin, hash routing, served under /app) on its songs list filtered by

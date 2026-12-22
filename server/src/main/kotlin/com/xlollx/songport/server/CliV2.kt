@@ -195,7 +195,7 @@ internal class CliV2(private val c: CliCommands) {
         val decades = w.list("decades")
         if (decades.isNotEmpty()) out.println("Decades: " + decades.joinToString(", ") { "${it.s("decade")}s ${it.s("percent")}%" })
         listOfNotNull(
-            w.n("plays").takeIf { it > 0 }?.let { plays(it) }, w.n("artistCount").takeIf { it > 0 }?.let { "$it artists" }, w["discovery"].str()?.let { "discovery: $it" },
+            w.n("plays").takeIf { it > 0 }?.let { plays(it) }, w.n("artistCount").takeIf { it > 0 && w["countsExact"].str() != "false" }?.let { "$it artists" }, w["discovery"].str()?.let { "discovery: $it" },
         ).takeIf { it.isNotEmpty() }?.let { out.println(it.joinToString(", ")) }
         out.println("The card: trackhop hopback card hopback.png ${w.s("id")}")
     }

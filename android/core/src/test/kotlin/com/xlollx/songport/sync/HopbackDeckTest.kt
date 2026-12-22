@@ -208,6 +208,27 @@ class HopbackDeckTest {
 
     // ------------------------------------------------------------ counts that are counts
 
+    @Test fun aServersPlaysCutShortTellNoTotals() {
+        val nd = Wrapped.Service("subsonic", "Navidrome")
+        val whole = Wrapped.fromListening(Listening.fromCounts(Listening.Counted(report().tracks, all = true)), nd, Period.ALL, 2026, madeAt = 1)
+        assertTrue(HopbackDeck.countsReal(whole))
+        assertTrue(Card.COUNTER in HopbackDeck.cards(whole))
+        val cut = Wrapped.fromListening(Listening.fromCounts(Listening.Counted(report().tracks, all = false)), nd, Period.ALL, 2026, madeAt = 1)
+        // The songs and artists stay, the plays, songs and artists are not told as all of them.
+        assertEquals(whole.topTracks, cut.topTracks)
+        assertEquals(whole.topArtists, cut.topArtists)
+        assertEquals(whole.decades, cut.decades)
+        assertEquals(0, cut.plays)
+        assertFalse(HopbackDeck.countsReal(cut))
+        assertFalse(Card.COUNTER in HopbackDeck.cards(cut))
+    }
+
+    @Test fun onlyAnAllTimeHopbackIsOfAllTime() {
+        val w = Wrapped.Saved(id = "a", madeAt = 1, year = 2026, trackCount = 5, period = "all")
+        assertTrue(HopbackDeck.allTime(w))
+        for (p in listOf("", "year", "half_year", "month", "recent")) assertFalse(p, HopbackDeck.allTime(w.copy(period = p)))
+    }
+
     @Test fun aRankingsLengthIsNoCount() {
         // Spotify: its top 50 songs and artists, no totals: no "50 songs", no counter.
         val spotify = Listening.Report(report().tracks, report().artists)
