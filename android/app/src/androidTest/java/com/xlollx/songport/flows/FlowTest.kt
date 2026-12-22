@@ -314,7 +314,7 @@ abstract class FlowTest {
     /**
      * "New sync", for a classic sync: the button, then (from 2.1.1, where a multi sync can be made:
      * two services to write to) "Classic sync" in the sheet that asks which kind. Where the sheet is
-     * not shown (one service, none, the tour) the button alone opened what it opens.
+     * not shown (no sync yet, one service, none, the tour) the button alone opened what it opens.
      */
     protected fun newSync() {
         click(s(com.xlollx.songport.R.string.new_sync))
@@ -324,6 +324,17 @@ abstract class FlowTest {
             tap(compose.onAllNodes(classic).onFirst(), "Classic sync")
             waitFor("the kind of sync chosen") { compose.onAllNodes(classic).fetchSemanticsNodes().isEmpty() }
         }
+    }
+
+    /**
+     * A new multi sync where there is no sync yet: "New sync" opens the classic editor at once (which
+     * kind is asked from the second sync on), and "Several targets" there leads to the other editor.
+     */
+    protected fun newMultiSync() {
+        click(s(com.xlollx.songport.R.string.new_sync))
+        waitText(s(com.xlollx.songport.R.string.editor_title_new))
+        click(s(com.xlollx.songport.R.string.nway_several_targets))
+        waitText(s(com.xlollx.songport.R.string.nway_editor_new))
     }
 
     protected fun clickTile(label: String) {

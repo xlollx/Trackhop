@@ -699,7 +699,7 @@ private fun MainScreen(
     var alexaShortcut by rememberSaveable { mutableStateOf(false) }
     // Settings › About › What's new: the newest release's sheet, on demand.
     var whatsNewAsked by rememberSaveable { mutableStateOf(false) }
-    /** [ask]: the button itself was tapped, so which kind is asked first when a multi sync can be made (two services to write to); a shortcut or the tour go straight to the classic editor. */
+    /** [ask]: the button itself was tapped, so which kind is asked first when there is a sync already and another kind can be made (FirstServices.asksKind); a shortcut or the tour go straight to the classic editor. */
     fun multiSyncOffered() = com.xlollx.songport.Features.v2(data.settings) && com.xlollx.songport.ui.writableServices(ctx, needsCreate = false).size >= 2
     fun anySignedIn() = com.xlollx.songport.ui.Connections.connected(com.xlollx.songport.platform.AndroidEnv.of(ctx), Providers.connectors().filter { it.requiresAuth }).isNotEmpty()
     fun startNewSync(ask: Boolean = false) {
@@ -710,7 +710,7 @@ private fun MainScreen(
                 keylessAdded = Providers.connectors().any { !it.requiresAuth && it.serviceId != LocalFilesProvider.serviceId },
                 filePlaylists = !LocalFilesProvider.dir(env).list().isNullOrEmpty(), syncs = store.data.jobs.isNotEmpty(),
             )) firstSheet = true
-        else if (ask && com.xlollx.songport.ui.Tour.step.value == null && (multiSyncOffered() || com.xlollx.songport.ui.alexaShortcutAvailable(ctx))) newSyncChooser = true
+        else if (com.xlollx.songport.ui.FirstServices.asksKind(ask, touring = com.xlollx.songport.ui.Tour.step.value != null, syncs = store.data.syncs.isNotEmpty()) { multiSyncOffered() || com.xlollx.songport.ui.alexaShortcutAvailable(ctx) }) newSyncChooser = true
         else editing = newJob()
     }
     if (newSyncChooser) com.xlollx.songport.ui.NewSyncChooser(

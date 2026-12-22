@@ -17,7 +17,6 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.NwayEdit
 import com.xlollx.songport.ui.EDITOR_TWO_WAY_TAG
-import com.xlollx.songport.ui.NEW_SYNC_MULTI_TAG
 import com.xlollx.songport.ui.NWAY_SOURCE_ROW_TAG
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -45,9 +44,7 @@ class MultiSyncLikedFlowTest : FlowTest() {
         FakeWorld.useLikes()
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText(s(R.string.empty_syncs_title))
-        click(s(R.string.new_sync))
-        tapTag(NEW_SYNC_MULTI_TAG)
-        waitText(s(R.string.nway_editor_new))
+        newMultiSync()
 
         // The source: YouTube Music's Liked songs is there, not offered, and says why.
         tapTag(NWAY_SOURCE_ROW_TAG)
