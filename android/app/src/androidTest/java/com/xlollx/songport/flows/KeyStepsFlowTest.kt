@@ -62,6 +62,7 @@ class KeyStepsFlowTest : FlowTest() {
     fun browserBack() { instr.removeMonitor(browser) }
 
     private fun array(id: Int): Array<String> = (resumed() ?: app).resources.getStringArray(id)
+    private fun existsDesc(desc: String) = compose.onAllNodes(hasContentDescription(desc)).fetchSemanticsNodes().isNotEmpty()
     private fun stepOf(n: Int) = s(R.string.key_step_of, n, KeySteps.COUNT)
 
     /** Accounts with [service] alone, added and without a key: its "Set up" opens the page. */
@@ -204,8 +205,9 @@ class KeyStepsFlowTest : FlowTest() {
         click(s(R.string.setup_long_way_show))
         waitText(array(R.array.setup_steps_youtube_long)[0])
         click(s(R.string.setup_long_way_hide))
-        // Only looked at: nothing to continue.
-        clickDesc(s(R.string.ai_done_close))
+        // Only looked at: nothing to continue. The first screen has the bar's arrow, no other "Back" and no "Close".
+        assertFalse(existsDesc(s(R.string.ai_done_close)))
+        back()
         waitText(s(R.string.setup_now))
         assertNull(KeyProgressStore.of(app)[youtube])
 
@@ -286,17 +288,21 @@ class KeyStepsFlowTest : FlowTest() {
             click(s(R.string.empty_syncs_cta_accounts))
             waitText(s(R.string.first_group_ready))
             snapshot("key-large-sheet")
-            click("Spotify", substring = true)
-            waitText(s(R.string.key_premium_title))
-            for (b in listOf(R.string.key_premium_yes, R.string.no)) compose.onAllNodes(hasClickAction() and hasText(s(b))).onFirst().performScrollTo().assertIsDisplayed()
-            snapshot("key-large-question")
-            click(s(R.string.key_premium_yes))
+            // Where Spotify needs no key its row is a sign-in: TIDAL's steps there.
+            val titles = if (BuildConfig.STORE_BUILD) R.array.key_titles_spotify else R.array.key_titles_tidal
+            if (BuildConfig.STORE_BUILD) {
+                click("Spotify", substring = true)
+                waitText(s(R.string.key_premium_title))
+                for (b in listOf(R.string.key_premium_yes, R.string.no)) compose.onAllNodes(hasClickAction() and hasText(s(b))).onFirst().performScrollTo().assertIsDisplayed()
+                snapshot("key-large-question")
+                click(s(R.string.key_premium_yes))
+            } else click("TIDAL", substring = true)
             for (n in 1..KeySteps.COUNT) {
-                waitStep(n, R.array.key_titles_spotify)
-                compose.onAllNodes(isHeading() and hasText(array(R.array.key_titles_spotify)[n - 1])).onFirst().assertExists()
+                waitStep(n, titles)
+                compose.onAllNodes(isHeading() and hasText(array(titles)[n - 1])).onFirst().assertExists()
                 val next = s(if (n < KeySteps.COUNT) R.string.key_next else R.string.setup_save_connect)
                 snapshot("key-large-step$n")
-                for (b in listOf(next, s(R.string.nav_back))) compose.onAllNodes(hasClickAction() and hasText(b)).onFirst().performScrollTo().assertIsDisplayed()
+                for (b in listOfNotNull(next, s(R.string.nav_back).takeIf { n > 1 || BuildConfig.STORE_BUILD })) compose.onAllNodes(hasClickAction() and hasText(b)).onFirst().performScrollTo().assertIsDisplayed()
                 if (n < KeySteps.COUNT) click(next)
             }
         } finally {
