@@ -1,6 +1,6 @@
 ---
 title: "Spotify and Qobuz: transfer and sync playlists both ways"
-description: Move your Spotify playlists and liked songs to Qobuz, or Qobuz favourites to Spotify, and keep both in sync while you try hi-res. Matched by ISRC. Free and open source.
+description: Move your Spotify playlists and liked songs to Qobuz, or Qobuz favourites to Spotify, and keep both in sync while you try hi-res. Songs it is not sure about wait for your choice. Free and open source.
 faq: transfer
 ---
 
@@ -21,9 +21,13 @@ service and the other follows. Free and open source, no Trackhop account.
 ## Step by step
 
 1. **Connect Qobuz** (*Accounts → Add connector → Qobuz*). On Android, sign in on Qobuz's own page.
-   On Desktop and Docker, paste the session from a browser signed in to Qobuz: the page says how.
-2. **Connect Spotify**. The GitHub and F-Droid builds, Desktop and Docker have a quick sign-in; the
-   store apps need your own free developer key, which Spotify gives only with Premium.
+   On Desktop and Docker, paste the session from a browser signed in to Qobuz
+   ([how](docker#qobuz-unofficial)).
+2. **Connect Spotify**. In the GitHub and F-Droid apps, sign in on Spotify's page. On Desktop and
+   Docker, choose *Spotify (web)* and paste a cookie from a browser signed in to Spotify
+   ([how](docker#spotify-and-deezer-without-a-key-unofficial), experimental). The Google Play and
+   AppGallery apps need your own free developer key, which Spotify gives only to Premium accounts, or
+   the Bridge.
 3. *Syncs → New sync*: source *Spotify* and a playlist or *Liked songs*, target *Qobuz* and *create
    a new playlist*. Liked songs can go to your Qobuz **favourite tracks** instead.
 4. For your whole library at once: *Tools → Transfer many playlists*.

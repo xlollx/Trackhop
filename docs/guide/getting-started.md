@@ -31,7 +31,8 @@ Android 8.0 or newer.
   On a Deezer **Family** plan the app asks which profile to use right after the sign-in; change it
   later under *Deezer profile* in the same menu.
 - **Official route** (Spotify, YouTube Music, TIDAL, Apple Music): you create a free developer
-  key in your own name; the app walks you through it in a few minutes, step by step (for YouTube,
+  key in your own name (Spotify gives one only to Premium accounts, and Apple Music needs Apple's paid
+  developer program); the app walks you through it in a few minutes, step by step (for YouTube,
   every click and every Google error are also in [this guide](youtube-google-key)). With a Google key made the long way, add your own Gmail under *Google Auth Platform › Audience › Test users*, or Google answers "Access blocked: has not completed the Google verification process"; Google's Personal mode needs no test user).
   Trackhop has no Deezer app of its own and Deezer no longer accepts new ones: its official route is offered only to those
   who already have an app id of their own (*Why is there no Deezer?* in the app explains).
@@ -39,6 +40,8 @@ Android 8.0 or newer.
 Personal servers (Navidrome/Subsonic, Jellyfin, Emby, Plex) need only the server address and your login.
 On **Jellyfin** you can also sign in with **Quick Connect**: enter the server address, then approve the
 code from a device where you are already signed in (no password, so it works with single sign-on).
+On **Plex**, choose **Sign in with Plex**: approve Trackhop on Plex's page, then pick your server. You can
+also type its address and token.
 On **Ampache**, connected as a Subsonic server, the password is not your account password: see
 [Troubleshooting](troubleshooting#personal-servers).
 Files need nothing.
@@ -55,7 +58,9 @@ account on the service is not touched.
 your user name, without a key. The Google Play, AppGallery and Microsoft Store versions need the API key
 (and shared secret) of a Pro account. With that key, add your password too and *Loved tracks* becomes a
 target: a sync from your liked songs elsewhere loves the same tracks on Last.fm (the password is used
-once to get a session and is not kept).
+once to get a session and is not kept). Without a key, the GitHub and F-Droid builds, Desktop and Docker
+can do the same if you sign in on the last.fm website (not an official way; on Desktop and Docker you
+paste your browser's cookies).
 
 **More than one account of a service**: add the same service again (*Accounts → Add connector*), for
 example two Spotify accounts or two Jellyfin servers, and give each a name. A sync between two

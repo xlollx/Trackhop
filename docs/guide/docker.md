@@ -381,12 +381,13 @@ beside the data as `store.json.newer-…`; going forward again later reads it as
 
 | Service | On the server | What you need |
 |---|---|---|
-| Spotify | yes | Your own key from developer.spotify.com |
+| Spotify | yes | Your own key from developer.spotify.com (Spotify gives it only to Premium accounts); without one, *Spotify (web)* below |
 | YouTube | yes | Your own Google OAuth client (with its secret): [step by step](youtube-google-key), or [guided in Google Cloud Shell](https://console.cloud.google.com/?cloudshell=true&cloudshell_git_repo=https://github.com/xlollx/trackhop&cloudshell_tutorial=cloudshell/youtube-google-key.md&cloudshell_workspace=cloudshell) |
 | TIDAL | yes | Your own key from developer.tidal.com |
 | iBroadcast (preview) | yes | Your own app (*Apps › developer* on media.ibroadcast.com): its client ID, with the redirect shown in the page. Nothing is shared, no secret is kept |
-| Deezer | yes (preview) | Your own app, and an `https` address |
-| Navidrome / Subsonic, Jellyfin, Emby (preview), Plex | yes | The server's address and your login |
+| Deezer | yes (preview) | An app id you already have (Deezer makes no new ones) and an `https` address; without one, *Deezer (web)* below |
+| Navidrome / Subsonic, Jellyfin, Emby (preview) | yes | The server's address and your login; Jellyfin also with [Quick Connect](#jellyfin-quick-connect) |
+| Plex | yes | **Sign in with Plex** and pick your server, or its address and token |
 | Koel (preview) | yes | The server's address, your Koel email and the Subsonic API key from your Koel profile (*Profile › Subsonic*), not your Koel password |
 | Funkwhale (preview) | yes | The pod's address, your username and the Subsonic password from *Settings › Subsonic*, not your account password |
 | Synology Audio Station (experimental) | yes | Your NAS address with the DSM port and your DSM login; no 2-step verification on that account. [More](synology-audio-station) |

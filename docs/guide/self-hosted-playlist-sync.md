@@ -6,8 +6,7 @@ description: Keep your Navidrome, Jellyfin or Plex playlists in sync with Spotif
 
 # Self-hosted playlist sync
 
-You run your own music server, **Navidrome** (or another Subsonic server), **Koel** (preview), **Funkwhale** (preview), **Jellyfin**, **Emby** (preview), **Plex**,
-You run your own music server, **Navidrome** (or another Subsonic server), **Koel** (preview), [**Synology Audio Station**](synology-audio-station) (experimental), **Jellyfin**, **Emby** (preview), **Plex**,
+You run your own music server, **Navidrome** (or another Subsonic server), **Koel** (preview), **Funkwhale** (preview), [**Synology Audio Station**](synology-audio-station) (experimental), **Jellyfin**, **Emby** (preview), **Plex**,
 [**Lyrion Music Server**](lyrion) (preview) or [**Mopidy**](mopidy) (preview),
 and you still have playlists on a streaming service. Trackhop keeps the two in step: the same
 playlists on both sides, updated on a schedule, on hardware you own. No account, no cloud service
@@ -17,9 +16,10 @@ in the middle, free and open source.
 
 ## What it does
 
-- **Streaming → your server**: a Spotify, YouTube Music, TIDAL or Deezer playlist (or your liked
-  songs; Apple Music too, from the Android app) becomes a playlist on Navidrome, Jellyfin or Plex,
-  matched against **your own library** by ISRC, then title, artists and duration. Songs you do not
+- **Streaming → your server**: a Spotify, YouTube Music, TIDAL, Deezer or Qobuz playlist (or your liked
+  songs; Apple Music and Amazon Music too, from the Android app) becomes a playlist on Navidrome, Jellyfin or Plex,
+  matched against **your own library** by title, artists and duration, and by ISRC (the
+  recording's code) where your server gives it. Songs you do not
   own are listed, not faked.
 - **Your server → streaming**: the playlists you build at home, on the go too.
 - **Server ↔ server**: moving from Plex to Jellyfin, or keeping both; also two servers of the same kind
@@ -45,7 +45,7 @@ docker run -d --name trackhop -p 8080:8080 -v trackhop-data:/data \
 ```
 
 Then open `http://<server>:8080` (any user name, the password you chose), add your music server under **Services** (its address and your
-login) and a streaming service, and create a sync. The [Docker guide](docker) has Compose, the
+login; on Plex, **Sign in with Plex**) and a streaming service, and create a sync. The [Docker guide](docker) has Compose, the
 settings and the details for each service.
 
 ![Services: Spotify, TIDAL, Navidrome, Jellyfin and Plex connected](../store/desktop/5-services.jpg)

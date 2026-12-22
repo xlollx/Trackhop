@@ -32,7 +32,7 @@ Android 8.0 lub nowszy.
   W planie **Family** Deezera aplikacja zaraz po zalogowaniu zapyta, którego profilu użyć; później zmienisz go
   w opcji *Profil Deezer* w tym samym menu.
 - **Oficjalna ścieżka** (Spotify, YouTube Music, TIDAL, Apple Music): tworzysz bezpłatny
-  klucz deweloperski na swoje nazwisko; aplikacja przeprowadzi cię przez cały proces w kilka minut, krok po kroku (w przypadku YouTube
+  klucz deweloperski na swoje nazwisko (Spotify daje go tylko kontom Premium; do Apple Music potrzebny jest płatny program deweloperski Apple); aplikacja przeprowadzi cię przez cały proces w kilka minut, krok po kroku (w przypadku YouTube
   każde kliknięcie i każdy błąd Google opisano też w [tym poradniku](youtube-google-key)). Jeśli utworzysz klucz Google dłuższą metodą, dodaj swój adres Gmail w *Platforma uwierzytelniania Google › Odbiorcy › Użytkownicy testowi*, bo inaczej Google odpowie „Dostęp zablokowany: nie ukończono procesu weryfikacji Google”; tryb osobisty Google nie wymaga użytkownika testowego).
   Trackhop nie ma własnej aplikacji Deezer, a Deezer nie przyjmuje już nowych: oficjalna ścieżka jest dostępna tylko dla osób,
   które mają już własny identyfikator aplikacji (wyjaśnia to *Dlaczego nie ma Deezera?* w aplikacji).
@@ -51,7 +51,7 @@ i od razu do niego wrócić. *⋮ → Zacznij od nowa* w konektorze wylogowuje i
 nawet gdy konektor jest pokazany jako niepołączony; następnie połącz go ponownie. Twoje
 konto w serwisie pozostaje nietknięte.
 
-**Last.fm**: od grudnia 2026 klucz API Last.fm działa tylko, gdy konto, na którym powstał, ma **Last.fm Pro**. Wersje z GitHuba i F-Droida, Desktop i Docker czytają publiczny profil bez klucza, wystarczy nazwa użytkownika. Wersje z Google Play, AppGallery i Microsoft Store potrzebują klucza API (i shared secret) z konta Pro. Z takim kluczem dodaj też hasło, a *Ulubione utwory* staną się również celem (hasło jest użyte raz do uzyskania sesji i nie jest zachowywane).
+**Last.fm**: od grudnia 2026 klucz API Last.fm działa tylko, gdy konto, na którym powstał, ma **Last.fm Pro**. Wersje z GitHuba i F-Droida, Desktop i Docker czytają publiczny profil bez klucza, wystarczy nazwa użytkownika. Wersje z Google Play, AppGallery i Microsoft Store potrzebują klucza API (i shared secret) z konta Pro. Z takim kluczem dodaj też hasło, a *Ulubione utwory* staną się również celem (hasło jest użyte raz do uzyskania sesji i nie jest zachowywane). Bez klucza to samo można zrobić w wersjach z GitHuba i F-Droida, w Desktop i Dockerze, logując się na stronie last.fm (sposób nieoficjalny; w Desktop i Dockerze wklejasz pliki cookie z przeglądarki).
 
 **Więcej niż jedno konto w tym samym serwisie**: dodaj ten sam serwis ponownie (*Konta → Dodaj konektor*),
 na przykład dwa konta Spotify lub dwa serwery Jellyfin, i nadaj każdemu nazwę. Synchronizacja między dwiema

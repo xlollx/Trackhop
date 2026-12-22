@@ -31,7 +31,7 @@ Android 8.0 以降。
   コネクタのメニューにある *YouTube Music のチャンネル* でそのアカウントを選んでください。
   Deezer の **Family** プランでは、サインイン直後に使用するプロフィールを尋ねます。あとから変更する場合は、
   同じメニューの *Deezer のプロフィール* を使います。
-- **公式の方法**（Spotify、YouTube Music、TIDAL、Apple Music）：自分名義の無料の開発者キーを作成します。
+- **公式の方法**（Spotify、YouTube Music、TIDAL、Apple Music）：自分名義の無料の開発者キーを作成します。ただし、Spotify でキーを作れるのは Premium アカウントだけで、Apple Music には有料の Apple Developer Program が必要です。
   数分で終わる手順をアプリが一つずつ案内します（YouTube については、すべてのクリック操作と Google のエラーも
   [このガイド](youtube-google-key)で説明しています）。長い手順で Google キーを作成した場合は、*Google Auth Platform › Audience › Test users* に自分の Gmail アドレスを追加してください。追加しないと Google に「Access blocked: has not completed the Google verification process」と表示されます。Google の Personal mode ではテストユーザーは不要です。
   Trackhop 自体の Deezer アプリはなく、Deezer でも新規アプリの登録を受け付けていません。そのため公式の方法を利用できるのは、
@@ -51,7 +51,7 @@ Subsonic サーバーとして接続する **Ampache** では、アカウント�
 ログアウトしてそのサイトについて Trackhop が保存していた情報を消去します。その後、もう一度接続してください。
 サービス上のアカウント自体には影響しません。
 
-**Last.fm**：2026年12月から、Last.fm の API キーは、作成したアカウントが **Last.fm Pro** の間だけ使えます。GitHub 版と F-Droid 版、Desktop、Docker は、キーなしでもユーザー名だけで公開プロフィールを読み込めます。Google Play・AppGallery・Microsoft Store 版には、Pro アカウントの API キー（と shared secret）が必要です。そのキーに加えてパスワードを入力すると、*お気に入りのトラック* を同期先にもできます（パスワードはセッション取得のために一度だけ使われ、保存されません）。
+**Last.fm**：2026年12月から、Last.fm の API キーは、作成したアカウントが **Last.fm Pro** の間だけ使えます。GitHub 版と F-Droid 版、Desktop、Docker は、キーなしでもユーザー名だけで公開プロフィールを読み込めます。Google Play・AppGallery・Microsoft Store 版には、Pro アカウントの API キー（と shared secret）が必要です。そのキーに加えてパスワードを入力すると、*お気に入りのトラック* を同期先にもできます（パスワードはセッション取得のために一度だけ使われ、保存されません）。キーがなくても、GitHub 版と F-Droid 版、Desktop、Docker では、last.fm のウェブサイトにサインインすれば同じことができます（非公式。Desktop と Docker ではブラウザーの Cookie を貼り付けます）。
 
 **同じサービスの複数アカウント**：同じサービスをもう一度追加し（*アカウント → コネクタを追加*）、
 たとえば 2 つの Spotify アカウントや 2 つの Jellyfin サーバーを登録して、それぞれに名前を付けます。

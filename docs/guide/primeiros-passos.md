@@ -26,7 +26,7 @@ Android 8.0 ou mais recente. No computador: [Trackhop Desktop](desktop) (Windows
   serviço, dentro do app, como num navegador. Nada para criar. Não é uma interface oficial, então pode
   parar de funcionar se o site mudar (o app avisa antes do primeiro login).
 - **Conexão oficial** (Spotify, YouTube Music, TIDAL, Apple Music): você cria uma chave de
-  desenvolvedor gratuita no seu nome; o app guia você passo a passo, em poucos minutos (para o YouTube,
+  desenvolvedor gratuita no seu nome (o Spotify só a dá a contas Premium; para o Apple Music é preciso o programa de desenvolvedores da Apple, que é pago); o app guia você passo a passo, em poucos minutos (para o YouTube,
   cada clique e cada erro do Google estão também [neste guia, em inglês](youtube-google-key)). Com uma chave do Google criada pelo caminho longo, adicione o seu próprio Gmail em *Google Auth Platform › Audience › Test users*, senão o Google responde "Acesso bloqueado: não concluiu o processo de verificação do Google"; o modo pessoal do Google não precisa de usuário de teste).
 
 Servidores pessoais (Navidrome/Subsonic, Jellyfin, Emby, Plex) pedem só o endereço e o seu login. Arquivos

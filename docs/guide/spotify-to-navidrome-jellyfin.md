@@ -20,14 +20,17 @@ changes. It runs on your phone, or on the server itself with [Docker](docker). T
 
 ## Step by step
 
-1. **Connect Spotify** (*Accounts → Add connector → Spotify*). The GitHub and F-Droid builds,
-   Desktop and Docker have a quick sign-in with your usual account. The Google Play and AppGallery
-   apps (and Desktop from the Microsoft Store) need your own free Spotify developer key, which
-   Spotify gives only with Premium.
+1. **Connect Spotify** (*Accounts → Add connector → Spotify*). In the GitHub
+   and F-Droid apps, sign in with your usual account on Spotify's page. On Desktop and Docker, choose
+   *Spotify (web)* and paste a cookie from a browser signed in to Spotify
+   ([how](docker#spotify-and-deezer-without-a-key-unofficial), experimental). The Google Play and
+   AppGallery apps, and Desktop from the Microsoft Store, need your own free Spotify developer key,
+   which Spotify gives only to Premium accounts.
 2. **Connect your server**:
    - *Navidrome / Subsonic*: address, user and password. On Ampache use the Subsonic password from
      your preferences, not the account password.
-   - *Jellyfin*: address, user and password.
+   - *Jellyfin*: address, user and password, or **Quick Connect** (a code you approve on a device
+     already signed in).
    - *Plex*: **Sign in with Plex** and pick your server, or type its address and token.
 3. *Syncs → New sync*: source *Spotify* and the playlist, target your server and *create a new
    playlist*.

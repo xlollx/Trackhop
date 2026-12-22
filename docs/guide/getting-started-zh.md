@@ -29,7 +29,7 @@ i18n: start
   *YouTube Music 频道* 选择它。
   使用 Deezer **Family** 套餐时，登录后应用会立即询问要使用哪个个人资料；之后可在同一菜单的
   *Deezer 个人资料* 中更改。
-- **官方方式**（Spotify、YouTube Music、TIDAL、Apple Music）：以你自己的名义免费创建开发者密钥；应用会一步步引导你在几分钟内完成（YouTube 的每次点击和每种 Google 错误也都收录在
+- **官方方式**（Spotify、YouTube Music、TIDAL、Apple Music）：以你自己的名义免费创建开发者密钥（Spotify 只允许 Premium 账号创建；Apple Music 需要付费的 Apple Developer Program）；应用会一步步引导你在几分钟内完成（YouTube 的每次点击和每种 Google 错误也都收录在
   [本指南](youtube-google-key)中）。如果你通过完整流程创建 Google 密钥，请在 *Google Auth Platform › Audience › Test users* 下添加自己的 Gmail，否则 Google 会提示 "Access blocked: has not completed the Google verification process"；使用 Google 的 Personal 模式则无需添加测试用户。
   Trackhop 没有自己的 Deezer 应用，Deezer 也不再接受新应用：因此，官方方式仅向已经拥有自己应用 ID 的用户开放
   （应用中的*为什么没有 Deezer？*对此有说明）。
@@ -47,7 +47,7 @@ i18n: start
 *⋮ → 清除并重新开始*，即可退出登录并清除 Trackhop 为该网站保存的内容，即使连接器显示为未连接也可以这样做；
 然后重新连接。你在该服务上的账号不会受到影响。
 
-**Last.fm**：自 2026 年 12 月起，只有当创建 API 密钥的账号开通了 **Last.fm Pro** 时，该密钥才能使用。GitHub 和 F-Droid 版本、Desktop 和 Docker 无需密钥，只填用户名就能读取公开的个人主页。Google Play、AppGallery 和 Microsoft Store 版本需要 Pro 账号的 API key（及 Shared secret）。有了这个密钥，再填上密码，*喜爱的曲目* 也能作为目标（密码仅用于获取一次会话，不会保存）。
+**Last.fm**：自 2026 年 12 月起，只有当创建 API 密钥的账号开通了 **Last.fm Pro** 时，该密钥才能使用。GitHub 和 F-Droid 版本、Desktop 和 Docker 无需密钥，只填用户名就能读取公开的个人主页。Google Play、AppGallery 和 Microsoft Store 版本需要 Pro 账号的 API key（及 Shared secret）。有了这个密钥，再填上密码，*喜爱的曲目* 也能作为目标（密码仅用于获取一次会话，不会保存）。没有密钥时，GitHub 和 F-Droid 版本、Desktop 和 Docker 也可以通过登录 last.fm 网站做到这一点（非官方方式；在 Desktop 和 Docker 上需粘贴浏览器的 Cookie）。
 
 **同一服务的多个账号**：再次添加同一服务（*账号 → 添加连接器*），例如两个 Spotify 账号或两个 Jellyfin 服务器，
 并分别命名。同一流媒体服务的两个账号之间同步时，歌曲会原样复制，无需搜索；两个你自己的服务器之间同步时，

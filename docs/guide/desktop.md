@@ -105,7 +105,8 @@ Only this computer can reach the page: it listens on `127.0.0.1` and asks for no
 
 As on the [server](docker#services): Spotify, YouTube and TIDAL with your own key, Deezer only with an app
 id you already have (it wants an `https` redirect); Navidrome and other Subsonic servers, Jellyfin, Emby, Plex;
-Last.fm (a source, and a target for loved tracks) and ListenBrainz as a source; SoundCloud, NetEase
+Last.fm (a source, and a target for loved tracks) and ListenBrainz (a source, and a target with your
+user token); SoundCloud, NetEase
 Cloud Music, QQ Music and Anghami public links; CSV files; YouTube Music, Spotify and Deezer with
 pasted cookies, and LiveOne and Qobuz (unofficial), and Anghami (unofficial, preview). Amazon Music and Apple Music
 are not there: they need the service's web player running inside the app, which only the phone
@@ -117,7 +118,7 @@ own sign-in and name, and synced to each other; Jellyfin also signs in with Quic
 [Quick Connect](docker#jellyfin-quick-connect).
 
 The **Microsoft Store** version offers only the official connections, the personal servers,
-Last.fm, ListenBrainz and files (store rules, as for the app on Google Play): for the unofficial ones
+Last.fm (only with an API key from a Last.fm Pro account), ListenBrainz and files (store rules, as for the app on Google Play): for the unofficial ones
 (YouTube Music, Spotify, Deezer, LiveOne, Anghami and Qobuz with cookies; SoundCloud, NetEase, QQ
 Music and Anghami links) use the installer or the ZIP.
 
