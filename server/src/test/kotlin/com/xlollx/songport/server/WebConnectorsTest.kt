@@ -452,7 +452,10 @@ class WebConnectorsTest {
             assertEquals(303, r.statusCode())
             assertTrue(r.headers().firstValue("Location").orElse(""), r.headers().firstValue("Location").orElse("").contains("ok=Connected"))
             assertEquals("arl=web-arl; dzr_uniq_id=u", env.tokens.get("deezer_bridge")!!.accessToken)
-            assertTrue(get("/connectors/deezer_bridge").body().contains("as <b>dz</b>"))
+            val connected = get("/connectors/deezer_bridge").body()
+            assertTrue(connected.contains("as <b>dz</b>"))
+            // Signing out asks first: getting back in may take cookies copied again on a computer.
+            assertTrue(Regex("""action="/connectors/deezer_bridge/disconnect"[^>]*confirm\(""").containsMatchIn(connected))
         } finally {
             server.stop(0)
         }

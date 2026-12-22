@@ -1068,7 +1068,7 @@ $removals"""
                         Html.postButton("/connectors/${q(p.id)}/test", "Test the connection", "secondary") + " " +
                         // Renewed on its own; when it cannot be, signed out and on to its sign-in.
                         Html.postButton("/connectors/${q(p.id)}/reconnect", h(env.text("account_reconnect")), "secondary") + " " +
-                        Html.postButton("/connectors/${q(p.id)}/disconnect", "Disconnect", "secondary") + "</div></div>" + quotaCard(p),
+                        Html.postButton("/connectors/${q(p.id)}/disconnect", "Disconnect", "secondary", confirm = "Disconnect ${p.label(env)}? Its syncs stop until you sign in again.") + "</div></div>" + quotaCard(p),
                 )
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersSecondAddress) body.append(addressCard(p))
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersExtraHeaders) body.append(headersCard(p))
@@ -1413,10 +1413,14 @@ if (location.hash.length > 1) {
                         // Two-way and its removals, where the form offers them (see pairFields).
                         val paired = job.linkedJobId?.let { env.store.job(it) } != null
                         val offered = r.form["pair"] == "1"
+                        // What the form says of two-way may be refused (someone else's playlist, a service that does not
+                        // answer now): the rest of the form is saved all the same, and the page says why that is not.
+                        var refused: String? = null
                         val saved = runCatching {
                             val twoWay = if (offered) r.form["twoWay"] == "on" else null
                             pairing(changed, twoWay, if (offered) twoWay == true && r.form["twoWayRemovals"] == "on" else if (paired) r.form["twoWayRemovals"] == "on" else null)
-                        }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
+                        }.recoverCatching { e -> refused = e.message ?: e.javaClass.simpleName; pairing(changed, null, null) }
+                            .getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
                         val warning = conflictWarning(saved)
                         // The colour and its name as the app's "Style" saves them: a name makes or renames a
                         // label for every sync wearing it. A form without the name leaves the labels alone.
@@ -1425,7 +1429,8 @@ if (location.hash.length > 1) {
                             Labels.styled(d.copy(jobs = d.jobs.map { if (it.id == saved.id) saved else it }), setOf(saved.id), pick, labelName)
                         }
                         env.store.job(saved.id)?.let { settlePair(job, it) }
-                        redirect(r.ex, "$back?ok=${q("Saved." + (warning?.let { " $it" } ?: ""))}")
+                        val rest = warning?.let { " $it" }.orEmpty()
+                        redirect(r.ex, refused?.let { "$back?err=${q("Saved, except two-way: $it$rest")}" } ?: "$back?ok=${q("Saved.$rest")}")
                     }
                     "radio" -> {
                         if (!env.may(Permissions.RADIO)) return send(r.ex, 403, page("Radio sync", NOT_ALLOWED))
