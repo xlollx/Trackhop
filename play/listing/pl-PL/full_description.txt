@@ -1,11 +1,21 @@
-Synchronizuj i przenoś playlisty między serwisami muzycznymi. Przenieś playlisty ze Spotify do YouTube Music albo z Apple Music do Spotify (i odwrotnie), a potem utrzymuj je w zgodzie, bez ręcznego odtwarzania.
+Synchronizuj i przenoś playlisty między serwisami muzycznymi a własnym serwerem muzycznym. Przenieś je z jednego miejsca do drugiego, a potem utrzymuj je w zgodzie, bez ręcznego odtwarzania.
+
+ZANIM ZAINSTALUJESZ
+Ta wersja korzysta z oficjalnego API każdego serwisu. Dla serwisów streamingowych najpierw tworzysz klucz deweloperski na swoje nazwisko: aplikacja cię prowadzi, ale trzeba trochę cierpliwości.
+- Spotify: darmowy klucz, ale Spotify daje go tylko kontom Premium
+- YouTube Music: darmowy klucz; Google pozwala na 100 wyszukiwań utworów dziennie, więc duża playlista zajmuje kilka dni
+- TIDAL: darmowy klucz
+- Apple Music: tylko z płatnym kontem deweloperskim Apple
+- Navidrome/Subsonic, Jellyfin, Plex i pliki z playlistami: bez klucza, gotowe od razu
+
+CO ROBI APLIKACJA
 
 - Wybierz playlistę źródłową i docelową albo pozwól aplikacji utworzyć ją pod tą samą nazwą
 - Synchronizuj, kiedy chcesz, albo według harmonogramu: co godzinę, co 6 godzin, codziennie lub co tydzień w wybrany dzień
 - Tylko dodawanie, także usuwanie albo w obie strony między dwiema playlistami; kolejność źródła zostaje tam, gdzie serwis na to pozwala
 - Polubione utwory, zapisane albumy, obserwowani wykonawcy i podcasty jako źródło
 - Kilka kont w tym samym serwisie, każde z własnym logowaniem
-- Wklej link do publicznej playlisty albo udostępnij ją z innej aplikacji i zsynchronizuj z biblioteką
+- Wklej link do publicznej playlisty albo udostępnij ją z innej aplikacji i zsynchronizuj z biblioteką (z serwisu, który masz połączony)
 - Podgląd przed każdą synchronizacją: widzisz, co zostanie dodane lub usunięte, i potwierdzasz
 - Nieznalezione utwory poprawiasz sam: szukasz w serwisie docelowym, wybierasz właściwy, a aplikacja to zapamiętuje
 - Generator playlist: opisz playlistę, twoja własna AI (OpenAI, Anthropic, Google Gemini, dowolny zgodny serwer lub AI na telefonie, gdzie jest dostępna) proponuje utwory, a aplikacja sprawdza, czy istnieją, zanim cokolwiek utworzy; tak samo wydłużysz istniejącą playlistę
@@ -14,10 +24,10 @@ Synchronizuj i przenoś playlisty między serwisami muzycznymi. Przenieś playli
 - Karty synchronizacji w twoich kolorach i stylu, widżety i skróty na ekranie głównym
 - Test połączenia dla każdego konta i podsumowanie każdej synchronizacji
 
-Działa ze Spotify, Apple Music, YouTube Music, TIDAL, własnymi serwerami Navidrome/Subsonic, Jellyfin i Plex, Last.fm i ListenBrainz oraz plikami. Niektóre połączenia są oznaczone w aplikacji jako podgląd: działają, ale były używane rzadziej niż pozostałe.
+Działa też z ListenBrainz, a także z Last.fm, jeśli masz Last.fm Pro. Niektóre połączenia są oznaczone w aplikacji jako podgląd: działają, ale były używane rzadziej niż pozostałe.
 
-Za darmo, bez subskrypcji, bez zakupów w aplikacji i bez reklam.
-Bez zakładania konta i bez naszych serwerów: wszystko zostaje na twoim telefonie, tokeny dostępu są szyfrowane przez Android Keystore i nie przechodzą przez nikogo innego. Logujesz się na stronie każdego serwisu; dla Spotify, YouTube Music i TIDAL tworzysz darmowy klucz na swoje nazwisko w około dwie minuty, a aplikacja cię prowadzi.
+Aplikacja jest darmowa: bez subskrypcji u nas, bez zakupów w aplikacji i bez reklam.
+Bez zakładania konta i bez naszych serwerów: wszystko zostaje na twoim telefonie, tokeny dostępu są szyfrowane przez Android Keystore i nie przechodzą przez nikogo innego. Logujesz się na stronie każdego serwisu.
 
 Zaplanowane synchronizacje działają na twoim telefonie, bez serwerów: jeśli telefon jest wyłączony albo oszczędzanie baterii blokuje aplikację, wznawiają się przy pierwszej okazji.
 
