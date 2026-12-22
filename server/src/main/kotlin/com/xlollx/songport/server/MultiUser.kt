@@ -635,7 +635,7 @@ $pending$rows
             server.start()
             admin.started(false, config.port)
             hub.log("several people on this server: $adminName and ${hub.users.names().size} more; listening on port ${server.address.port}, reachable as ${config.baseUrl}")
-            users.trouble?.let { hub.log(it) }
+            users.trouble?.let { hub.log(it, *users.unread.toTypedArray()) }
             hub.server = server
             return hub
         }
@@ -700,6 +700,10 @@ internal class UserStore(private val file: File) {
     var trouble: String? = null
         private set
 
+    /** The people [trouble] names: in the file, but not readable. */
+    var unread: Set<String> = emptySet()
+        private set
+
     private var entries: Map<String, Entry> = load()
 
     private fun load(): Map<String, Entry> {
@@ -718,15 +722,15 @@ internal class UserStore(private val file: File) {
                 name to Entry(o.str("salt"), o.str("hash"), o["iterations"]!!.jsonPrimitive.int, o["created"]?.jsonPrimitive?.long ?: 0, perms)
             }.getOrNull()
         }.toMap()
-        val lost = people.keys - read.keys
-        if (lost.isNotEmpty()) {
-            trouble = "${file.name}: ${lost.sorted().joinToString(", ")} could not be read, so they cannot sign in and their Trackhop did not start. " +
+        unread = people.keys - read.keys
+        if (unread.isNotEmpty()) {
+            trouble = "${file.name}: ${unread.sorted().joinToString(", ")} could not be read, so they cannot sign in and their Trackhop did not start. " +
                 "Nothing was deleted: ${keptAs()}, and their data is still in ${MultiUser.USERS_DIR}/<name>. Add them again with the same name to give it back to them."
         }
         return read
     }
 
-    private fun keptAs() = copyAside(file)?.let { "the file as it was is kept as ${it.name}" } ?: "but the file as it was could not be copied aside: copy it yourself before you change anyone here"
+    private fun keptAs() = copyAside(file)?.let { "the file as it was is kept as ${it.name}" } ?: "the file could not be copied aside, though (copy it yourself before you change anyone here)"
 
     private fun JsonObject.str(k: String) = this[k]?.jsonPrimitive?.contentOrNull.orEmpty()
 
