@@ -1285,8 +1285,8 @@
     <string name="settings_developer_summary">Journal des connexions, rapport technique, capture du trafic.</string>
     <string name="settings_new_look_summary">Cartes de sync avec les chiffres et l\'historique récent.</string>
     <string name="settings_log_summary">Résultats des dernières syncs et détails techniques.</string>
-    <string name="first_sync_title">D\'abord, connecte tes services</string>
-    <string name="first_sync_body">Une sync emmène les playlists d\'un service vers un autre et les tient à jour. Commence par le service où se trouve ta musique.</string>
+    <string name="first_sync_title">Où est ta musique ?</string>
+    <string name="first_sync_body">Choisis par où commencer. Tu ajouteras les autres services plus tard.</string>
     <string name="first_sync_see_all">Voir tous les services</string>
     <string name="first_sync_ready_title">Créer ta première sync ?</string>
     <string name="first_sync_ready_body">%1$s est connecté. Choisis une de ses playlists et sa destination.</string>
@@ -4846,4 +4846,77 @@
     <string name="whats_new_24_split_body">Outils › Nouvelle playlist à partir de… › Diviser : une playlist par artiste ou album, titres choisis ou parts égales, avec un aperçu avant toute création.</string>
     <string name="whats_new_24_chooser_title">Nouveau choix du service</string>
     <string name="whats_new_24_chooser_body">D\'abord le type de service, puis le service. Dans une synchro, un compte déjà connecté est utilisé, pas ajouté une deuxième fois.</string>
+    <string name="first_group_key">Avec une clé gratuite à toi</string>
+    <string name="first_group_key_note">Elle se crée une seule fois. L\'application te guide.</string>
+    <string name="first_group_ready">Prêt tout de suite, sans clé</string>
+    <string name="first_note_premium">Nécessite Spotify Premium</string>
+    <string name="first_note_daily">%1$d nouveaux titres par jour</string>
+    <string name="first_note_account">Avec ton compte %1$s</string>
+    <string name="first_server_note">Navidrome, Jellyfin, Plex et d\'autres</string>
+    <string name="first_file">Un fichier ou une liste collée</string>
+    <string name="first_file_note">CSV, M3U ou un titre par ligne</string>
+    <string name="first_charts_note">Le Top 100 de chaque pays</string>
+    <string name="key_step_of">Étape %1$d sur %2$d</string>
+    <string name="key_next">C\'est fait, suivant</string>
+    <string name="key_have_id">J\'ai déjà le Client ID</string>
+    <string name="key_come_back">Reviens ensuite ici : l\'application reste sur cette étape.</string>
+    <string name="key_here_again">Tu en étais là. Quand tu as fini, appuie sur « C\'est fait, suivant ».</string>
+    <string name="key_open_site">Ouvrir %1$s</string>
+    <string name="key_open_app">Ouvrir ton application sur %1$s</string>
+    <string name="key_premium_title">Ton compte Spotify a-t-il Premium ?</string>
+    <string name="key_premium_body">Spotify ne donne la clé qu\'aux comptes Premium. C\'est une règle de Spotify, pas de Trackhop.</string>
+    <string name="key_premium_yes">Oui, j\'ai Premium</string>
+    <string name="key_no_title">Sans Premium, Spotify ne donne pas de clé</string>
+    <string name="key_no_body">Cette version ne peut pas lire tes playlists Spotify. Tu peux quand même :</string>
+    <string name="key_no_shared">Utiliser la clé de quelqu\'un qui a Premium</string>
+    <string name="key_no_shared_note">Cette personne crée la clé et t\'ajoute à ses utilisateurs : jusqu\'à 5.</string>
+    <string name="key_no_other">Connecter un autre service</string>
+    <string name="key_no_other_note">YouTube Music ou TIDAL, avec une clé gratuite à toi.</string>
+    <string name="key_no_local">Partir d\'un serveur, d\'un fichier ou d\'une liste</string>
+    <string name="key_no_local_note">Prêts tout de suite, sans clé.</string>
+    <string name="key_left_at">%1$s : tu en es à l\'étape %2$d sur %3$d.</string>
+    <string name="key_left_shared">%1$s : tu attends la clé de quelqu\'un qui a Premium.</string>
+    <string name="key_connect_other">Connecter un autre service</string>
+    <string name="help_share_key_title">Partager ta clé Spotify</string>
+    <string name="help_share_key_body">Facultatif : sur la page de Spotify, dans ton application, « User Management » permet d\'ajouter jusqu\'à 5 autres comptes Spotify (nom et e-mail) autorisés à utiliser ta clé, par exemple des membres de ta famille.</string>
+    <string-array name="key_shared_steps">
+        <item>La personne qui a Premium se connecte sur developer.spotify.com avec son compte et crée une application : « Web API » coché et l\'adresse ci-dessous dans « Redirect URIs ».</item>
+        <item>Dans cette application, sous « User Management », elle ajoute ton nom et l\'e-mail de ton compte Spotify.</item>
+        <item>Elle t\'envoie le « Client ID » de l\'application. Colle-le ici, puis connecte-toi avec ton propre compte Spotify.</item>
+    </string-array>
+    <string-array name="key_titles_spotify">
+        <item>Ouvre la page développeur de Spotify</item>
+        <item>Crée l\'application</item>
+        <item>Colle cette adresse sur Spotify</item>
+        <item>Coche « Web API » et enregistre</item>
+        <item>Copie le Client ID ici</item>
+    </string-array>
+    <string-array name="key_bodies_spotify">
+        <item>Connecte-toi avec le compte Spotify que tu utilises au quotidien. Si l\'on te demande d\'accepter les conditions développeur, accepte-les.</item>
+        <item>Appuie sur « Create app ». Le nom et la description sont libres, par exemple « Trackhop ». Laisse « Website » vide.</item>
+        <item>Dans « Redirect URIs », colle l\'adresse ci-dessous et appuie sur « Add ». Sans elle, la connexion ne peut pas revenir vers l\'application.</item>
+        <item>Sous « Which API/SDKs are you planning to use? », coche « Web API », accepte les conditions et appuie sur « Save ». Si « Web API » est grisé, ce compte n\'a pas Premium et Spotify ne lui donne pas de clé.</item>
+        <item>Sur Spotify, ouvre l\'application que tu viens de créer, appuie sur « Settings » et copie le « Client ID ». Le Client secret n\'est pas nécessaire.</item>
+    </string-array>
+    <string-array name="key_titles_youtube">
+        <item>Ouvre la page de Google</item>
+        <item>Vérifie le type de client</item>
+        <item>Active l\'API YouTube</item>
+        <item>Télécharge le fichier du client</item>
+        <item>Apporte la clé ici</item>
+    </string-array>
+    <string-array name="key_bodies_youtube">
+        <item>Connecte-toi avec le Gmail dont tu synchroniseras les playlists YouTube. De préférence un Gmail personnel.</item>
+        <item>Garde le projet proposé par Google ou choisis-en un, vérifie que le type de client est « Application de bureau », accepte les conditions et appuie sur « Continuer ».</item>
+        <item>Cette page active la YouTube Data API v3 pour le même projet : vérifie le nom du projet en haut et appuie sur « Activer ».</item>
+        <item>De retour sur la page du client, appuie sur « Télécharger le JSON ». Si tu préfères, copie plutôt l\'ID client et le code secret.</item>
+        <item>Importe le fichier téléchargé, ou colle les deux codes sans espaces. Connecte-toi ensuite avec le même Gmail : lui seul peut utiliser cette clé, pour un autre compte Google crées-en une autre. Google affiche le nom de ton projet, pas Trackhop : c\'est normal.</item>
+    </string-array>
+    <string-array name="key_titles_tidal">
+        <item>Ouvre la page développeur de TIDAL</item>
+        <item>Crée l\'application</item>
+        <item>Colle cette adresse sur TIDAL</item>
+        <item>Coche les autorisations</item>
+        <item>Copie le Client ID ici</item>
+    </string-array>
 </resources>

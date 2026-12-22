@@ -641,6 +641,8 @@ private fun MainScreen(
     var discoverSubpage by remember { mutableStateOf(false) }
     var discoverHome by remember { mutableIntStateOf(0) }
     var addConnector by rememberSaveable { mutableStateOf(false) }
+    // The kind of service the chooser opens on ("Your server" on the first sheet), else all the kinds.
+    var addKind by rememberSaveable { mutableStateOf<String?>(null) }
     // A service picked in the sync editor's "Which service?": Accounts names it and signs in.
     var addService by rememberSaveable { mutableStateOf<String?>(null) }
     // A single track shared from a service's app: which of your playlists it goes to.
@@ -648,8 +650,8 @@ private fun MainScreen(
     // A track link from any music app, headed for any connected service (ShareTrackSheet).
     var sharedLink by remember { mutableStateOf<Pair<String, com.xlollx.songport.sync.TrackLinks.Ref>?>(null) }
 
-    // "New sync" with no service signed in (files and public links do not count) would open an
-    // editor with nothing to pick: first the services to connect, then the offer of a first sync.
+    // "New sync" with nothing to start from (FirstServices.nothingYet) would open an editor with
+    // nothing to pick: first where the music is, then the offer of a first sync.
     var firstSheet by rememberSaveable { mutableStateOf(false) }
     var connectNow by rememberSaveable(stateSaver = ProviderSaver) { mutableStateOf<MusicProvider?>(null) }
     var firstSyncFor by rememberSaveable { mutableStateOf<String?>(null) }
@@ -689,7 +691,12 @@ private fun MainScreen(
     /** [ask]: the button itself was tapped, so which kind is asked first when a multi sync can be made (two services to write to); a shortcut or the tour go straight to the classic editor. */
     fun multiSyncOffered() = com.xlollx.songport.Features.v2(data.settings) && com.xlollx.songport.ui.writableServices(ctx, needsCreate = false).size >= 2
     fun startNewSync(ask: Boolean = false) {
-        if (com.xlollx.songport.ui.Connections.connected(com.xlollx.songport.platform.AndroidEnv.of(ctx), Providers.connectors().filter { it.requiresAuth }).isEmpty()) firstSheet = true
+        val env = com.xlollx.songport.platform.AndroidEnv.of(ctx)
+        val (signIn, keyless) = Providers.connectors().partition { it.requiresAuth }
+        if (com.xlollx.songport.ui.FirstServices.nothingYet(
+                signedIn = com.xlollx.songport.ui.Connections.connected(env, signIn).isNotEmpty(), keylessAdded = keyless.isNotEmpty(),
+                filePlaylists = !LocalFilesProvider.dir(env).list().isNullOrEmpty(), syncs = store.data.jobs.isNotEmpty(),
+            )) firstSheet = true
         else if (ask && com.xlollx.songport.ui.Tour.step.value == null && (multiSyncOffered() || com.xlollx.songport.ui.alexaShortcutAvailable(ctx))) newSyncChooser = true
         else editing = newJob()
     }
@@ -908,6 +915,10 @@ private fun MainScreen(
             onNewSync = { sharedLink = null; tab = MainActivity.TAB_SYNCS; editing = newJob().copy(shazam = true) },
         )
     }
+    /** A service that needs no sign-in, added to Accounts if it is not there yet. */
+    fun addOnce(p: MusicProvider) {
+        if (p.serviceId !in store.data.settings.connectors) com.xlollx.songport.ui.addConnector(store, p, p.displayName)
+    }
     if (firstSheet) com.xlollx.songport.ui.FirstSyncSheet(
         onDismiss = { firstSheet = false },
         onPick = { service ->
@@ -924,7 +935,16 @@ private fun MainScreen(
                 else -> connectNow = p
             }
         },
-        onSeeAll = { firstSheet = false; tab = MainActivity.TAB_ACCOUNTS; addConnector = true },
+        // The chooser on the servers; a file on the page where one is imported or pasted; the charts as the source of a new sync.
+        onServer = { firstSheet = false; tab = MainActivity.TAB_ACCOUNTS; addKind = com.xlollx.songport.providers.ServiceCatalog.Category.SERVER.key; addConnector = true },
+        onFile = { firstSheet = false; addOnce(LocalFilesProvider); filesAsked = com.xlollx.songport.ui.FilesStart.OPEN; tab = MainActivity.TAB_TOOLS },
+        onCharts = {
+            firstSheet = false
+            addOnce(com.xlollx.songport.providers.ChartsProvider)
+            tab = MainActivity.TAB_SYNCS
+            editing = newJob().copy(source = PlaylistRef(provider = com.xlollx.songport.providers.ChartsProvider.id))
+        },
+        onSeeAll = { firstSheet = false; tab = MainActivity.TAB_ACCOUNTS; addKind = null; addConnector = true },
     )
     connectNow?.let { p ->
         com.xlollx.songport.ui.ConnectDialog(p, onDismiss = { connectNow = null }, onOwnKey = { connectNow = null; tab = MainActivity.TAB_ACCOUNTS; wizardFor = p }) {
@@ -1053,7 +1073,7 @@ private fun MainScreen(
                         connectNow = mine.firstOrNull { it.requiresAuth }
                             ?: Providers.byId(com.xlollx.songport.ui.addConnector(store, service, service.displayName).also { Scheduler.applyKeepAlive(ctx) }) ?: service
                     }
-                }) { wizardFor = null }
+                }, onOther = { wizardFor = null; firstSyncFor = null; firstSheet = true }) { wizardFor = null }
                 unmatched != null -> UnmatchedScreen(unmatched, onAllToFix = { unmatchedReport = null; matchesAsked = true; tab = MainActivity.TAB_TOOLS }, onWanted = { unmatchedReport = null; wantedAsked = it; tab = MainActivity.TAB_TOOLS }) { unmatchedReport = null }
                 filesOpen -> FilesScreen(onClose = { filesOpen = false }, onSendTo = { id, name ->
                     filesOpen = false
@@ -1338,6 +1358,8 @@ private fun MainScreen(
                     // Only the empty tab's "Connect a service" (nothing is connected then): the same few services as "New sync"
                     // and the end of the welcome pages offer, not the whole catalogue of Accounts (which is "See all services" there).
                     onGoToAccounts = { firstSheet = true },
+                    // A key begun and left midway: its page, on the step where it was.
+                    onContinueKey = { service -> Providers.byId(service)?.let { p -> if (data.syncs.isEmpty()) firstSyncFor = p.id; wizardFor = p } },
                     onReview = { unmatchedReport = it },
                     onOpenTarget = { targetJob = it },
                     onStats = { statsOpen = true },
@@ -1357,9 +1379,10 @@ private fun MainScreen(
                     searchField = if (data.syncs.isNotEmpty()) searchField else null,
                     searchInBar = layout.short,
                 )
-                MainActivity.TAB_ACCOUNTS -> AccountsScreen(snackbar, addConnector, { addConnector = it }, { wizardFor = it }, onManageFiles = { filesOpen = true }, onSendTo = sendToService,
+                MainActivity.TAB_ACCOUNTS -> AccountsScreen(snackbar, addConnector, { addConnector = it; addKind = null }, { wizardFor = it }, onManageFiles = { filesOpen = true }, onSendTo = sendToService,
                     onFilesInTools = { filesAsked = it; tab = MainActivity.TAB_TOOLS },
-                    pendingAdd = addService, onPendingAddTaken = { addService = null })
+                    pendingAdd = addService, onPendingAddTaken = { addService = null },
+                    addKind = com.xlollx.songport.providers.ServiceCatalog.Category.of(addKind))
                 MainActivity.TAB_DISCOVER -> com.xlollx.songport.ui.DiscoverScreen(
                     snackbar, compareLinks = compareLinks, onCompareClosed = { compareLinks = null }, onSubpage = { discoverSubpage = it }, homeRequests = discoverHome,
                     onGoToAccounts = { tab = MainActivity.TAB_ACCOUNTS }, onBackup = { backupOpen = true },

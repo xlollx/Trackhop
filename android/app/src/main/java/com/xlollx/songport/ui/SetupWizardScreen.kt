@@ -70,9 +70,12 @@ import com.xlollx.songport.providers.MusicProvider
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SetupWizardScreen(provider: MusicProvider, onUseRoute: (MusicProvider) -> Unit = {}, onClose: () -> Unit) {
+fun SetupWizardScreen(provider: MusicProvider, onUseRoute: (MusicProvider) -> Unit = {}, onOther: () -> Unit = {}, onClose: () -> Unit) {
     val guide = provider.setupGuide ?: return
     val ctx = LocalContext.current
+    // Making a key is a step at a time; a key already there is changed here, on one page. Decided as the page opens, so saving does not swap it.
+    val steps = rememberSaveable(provider.id) { KeySteps.apply(provider.serviceId, provider.usesOwnCredentials(ctx)) }
+    if (steps) return KeyStepsScreen(provider, guide, onUseRoute, onOther, onClose)
     val store = remember { Store.get(ctx) }
     val clipboard = LocalClipboardManager.current
     // The route that needs no key (Spotify without Premium), where this install offers it.

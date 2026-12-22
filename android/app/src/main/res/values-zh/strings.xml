@@ -1245,8 +1245,8 @@
     <string name="settings_developer_summary">连接日志、技术报告、流量捕获。</string>
     <string name="settings_new_look_summary">显示数字和近期运行记录的同步卡片。</string>
     <string name="settings_log_summary">最近的同步结果和技术细节。</string>
-    <string name="first_sync_title">首先，连接你的服务</string>
-    <string name="first_sync_body">同步会把一个服务的歌单带到另一个服务并保持更新。从你的音乐所在的服务开始吧。</string>
+    <string name="first_sync_title">你的音乐在哪里？</string>
+    <string name="first_sync_body">选择从哪里开始。其他服务可以之后再添加。</string>
     <string name="first_sync_see_all">查看所有服务</string>
     <string name="first_sync_ready_title">创建你的第一个同步？</string>
     <string name="first_sync_ready_body">%1$s 已连接。选择它的一个歌单以及要同步到哪里。</string>
@@ -4683,4 +4683,77 @@
     <string name="whats_new_24_split_body">工具 › 从…新建歌单 › 拆分：按艺人或专辑、自选歌曲或等分拆成多个歌单，创建前可以预览。</string>
     <string name="whats_new_24_chooser_title">全新的服务选择</string>
     <string name="whats_new_24_chooser_body">先选服务类型，再选服务。在同步中，已连接的账号会直接使用，不会再次添加。</string>
+    <string name="first_group_key">使用你自己的免费密钥</string>
+    <string name="first_group_key_note">只需创建一次，应用会引导你。</string>
+    <string name="first_group_ready">立即可用，无需密钥</string>
+    <string name="first_note_premium">需要 Spotify Premium</string>
+    <string name="first_note_daily">每天 %1$d 首新歌</string>
+    <string name="first_note_account">使用你的 %1$s 账号</string>
+    <string name="first_server_note">Navidrome、Jellyfin、Plex 等</string>
+    <string name="first_file">文件或粘贴的列表</string>
+    <string name="first_file_note">CSV、M3U，或每行一首歌</string>
+    <string name="first_charts_note">每个国家/地区的 Top 100</string>
+    <string name="key_step_of">第 %1$d 步，共 %2$d 步</string>
+    <string name="key_next">完成，下一步</string>
+    <string name="key_have_id">我已经有 Client ID</string>
+    <string name="key_come_back">完成后回到这里：应用会停留在这一步。</string>
+    <string name="key_here_again">你上次停在这里。完成后点按“完成，下一步”。</string>
+    <string name="key_open_site">打开 %1$s</string>
+    <string name="key_open_app">在 %1$s 上打开你的应用</string>
+    <string name="key_premium_title">你的 Spotify 账号有 Premium 吗？</string>
+    <string name="key_premium_body">Spotify 只向 Premium 用户提供密钥。这是 Spotify 的规定，不是 Trackhop 的。</string>
+    <string name="key_premium_yes">有，我是 Premium</string>
+    <string name="key_no_title">没有 Premium，Spotify 不提供密钥</string>
+    <string name="key_no_body">此版本无法读取你的 Spotify 歌单。你仍然可以：</string>
+    <string name="key_no_shared">使用 Premium 用户的密钥</string>
+    <string name="key_no_shared_note">由对方创建密钥，并把你添加为用户：最多 5 人。</string>
+    <string name="key_no_other">连接其他服务</string>
+    <string name="key_no_other_note">YouTube Music 或 TIDAL，使用你自己的免费密钥。</string>
+    <string name="key_no_local">从服务器、文件或列表开始</string>
+    <string name="key_no_local_note">立即可用，无需密钥。</string>
+    <string name="key_left_at">%1$s：你在第 %2$d 步，共 %3$d 步。</string>
+    <string name="key_left_shared">%1$s：你在等待 Premium 用户的密钥。</string>
+    <string name="key_connect_other">连接其他服务</string>
+    <string name="help_share_key_title">分享你的 Spotify 密钥</string>
+    <string name="help_share_key_body">可选：在 Spotify 页面上你的应用里，通过“User Management”最多可再添加 5 个 Spotify 账号（姓名和电子邮件），让他们也能使用你的密钥，例如家庭成员。</string>
+    <string-array name="key_shared_steps">
+        <item>对方用自己的 Premium 账号登录 developer.spotify.com 并创建一个应用：勾选“Web API”，并在“Redirect URIs”中填入下方的地址。</item>
+        <item>在该应用的“User Management”中，对方添加你的姓名和你的 Spotify 账号邮箱。</item>
+        <item>对方把应用的“Client ID”发给你。粘贴到这里，然后用你自己的 Spotify 账号登录。</item>
+    </string-array>
+    <string-array name="key_titles_spotify">
+        <item>打开 Spotify 的开发者页面</item>
+        <item>创建应用</item>
+        <item>把这个地址粘贴到 Spotify</item>
+        <item>勾选“Web API”并保存</item>
+        <item>把 Client ID 复制到这里</item>
+    </string-array>
+    <string-array name="key_bodies_spotify">
+        <item>使用你日常使用的 Spotify 账号登录。如果要求你接受开发者条款，请接受。</item>
+        <item>点按“Create app”。名称和描述可随意填写，例如“Trackhop”。“Website”留空。</item>
+        <item>在“Redirect URIs”中粘贴下方的地址，然后点按“Add”。没有这一步，登录就无法返回应用。</item>
+        <item>在“Which API/SDKs are you planning to use?”下勾选“Web API”，接受条款并点按“Save”。如果“Web API”是灰色的，说明该账号没有 Premium，Spotify 不会提供密钥。</item>
+        <item>在 Spotify 上打开刚创建的应用，点按“Settings”，复制“Client ID”。不需要 Client secret。</item>
+    </string-array>
+    <string-array name="key_titles_youtube">
+        <item>打开 Google 的页面</item>
+        <item>检查客户端类型</item>
+        <item>启用 YouTube API</item>
+        <item>下载客户端文件</item>
+        <item>把密钥带到这里</item>
+    </string-array>
+    <string-array name="key_bodies_youtube">
+        <item>使用要同步其 YouTube 播放列表的 Gmail 登录。最好是个人 Gmail。</item>
+        <item>保留 Google 提供的项目或选择一个，确认客户端类型为“桌面应用”，接受条款并点按“继续”。</item>
+        <item>此页面为同一个项目启用 YouTube Data API v3：确认顶部的项目名称后点按“启用”。</item>
+        <item>回到客户端页面，点按“下载 JSON”。也可以改为复制客户端 ID 和客户端密钥。</item>
+        <item>导入下载的文件，或粘贴两个代码，不要带空格。然后用同一个 Gmail 登录：只有它能使用此密钥，其他 Google 账号请再建一个。Google 显示的是你的项目名称，而不是 Trackhop：这是正常的。</item>
+    </string-array>
+    <string-array name="key_titles_tidal">
+        <item>打开 TIDAL 的开发者页面</item>
+        <item>创建应用</item>
+        <item>把这个地址粘贴到 TIDAL</item>
+        <item>勾选权限</item>
+        <item>把 Client ID 复制到这里</item>
+    </string-array>
 </resources>
