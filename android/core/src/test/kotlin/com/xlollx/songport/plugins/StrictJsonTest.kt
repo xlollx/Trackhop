@@ -32,6 +32,14 @@ class StrictJsonTest {
         assertEquals("1", StrictJson.parse("""{"a": 1}""").toString().substringAfter(':').trimEnd('}'))
     }
 
+    @Test fun nestingHasALimit() {
+        StrictJson.parse("[".repeat(StrictJson.MAX_DEPTH) + "]".repeat(StrictJson.MAX_DEPTH))
+        assertThrows(StrictJson.Invalid::class.java) { StrictJson.parse("[".repeat(65) + "]".repeat(65)) }
+        assertThrows(StrictJson.Invalid::class.java) { StrictJson.parse("""{"a":""".repeat(300_000)) }
+        // Brackets in texts do not count, escaped quotes included.
+        StrictJson.parse("""{"a": "${"[{".repeat(100)}\" ${"[".repeat(100)}"}""")
+    }
+
     @Test fun bareWordsAreNotValues() {
         assertThrows(StrictJson.Invalid::class.java) { StrictJson.parse("""{"a": hello}""") }
         assertThrows(StrictJson.Invalid::class.java) { StrictJson.parse("""{"a": Infinity}""") }

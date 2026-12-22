@@ -16,7 +16,9 @@ import java.io.File
  * - [Channel.STORE] (Google Play, AppGallery, the Microsoft Store package): the registry's
  *   `index-play.json`, and of it again only official web plugins with `play: true`, so an app plugin,
  *   the Bridge or an unofficial service is never even in what such a build holds.
- * - [Channel.FULL] (GitHub, F-Droid, Desktop, Docker): the whole `index.json`.
+ * - [Channel.FULL] (GitHub, F-Droid, Desktop, Docker): every web plugin of `index.json`.
+ *
+ * App plugins (`kind: app`) are part of the manifest format and are not listed by any build yet.
  *
  * Only plugins that run on [platform] are listed; one that needs a newer Trackhop is listed with
  * [Entry.needs] so the page can say so. [cached] never touches the network; [refresh] does, at most
@@ -115,9 +117,9 @@ class PluginCatalog(
         /** The most plugins one index may list. */
         const val MAX_PLUGINS = 500
 
-        /** Whether [channel] may offer [m] at all: the store builds only official web plugins listed for them. */
+        /** Whether [channel] may offer [m] at all: web plugins only, and in the store builds only official ones listed for them. */
         fun offeredBy(channel: Channel, m: PluginManifest): Boolean =
-            channel == Channel.FULL || (m.kind == PluginKind.WEB && m.play && m.official)
+            m.kind == PluginKind.WEB && (channel == Channel.FULL || m.play && m.official)
 
         /**
          * A pasted address as a web plugin's base: without its final `/manifest.json` or slash, query

@@ -127,9 +127,10 @@ class PluginInstallerTest {
         assertEquals(PluginInstaller.Reason.WRONG_ADDRESS, refused(installer.withAddress(picked, address)))
     }
 
-    @Test fun fullBuildsShowAppPluginsButNeverInstallThem() = runBlocking {
+    @Test fun fullBuildsListWebPluginsOnlyToo() = runBlocking {
         val (installer, catalog, snapshot) = setup(PluginCatalog.Channel.FULL, anyWebByUrl = true)
-        assertTrue(installer.find("org.example.app", snapshot, catalog) is PluginInstaller.Found.App)
+        assertEquals(PluginInstaller.Reason.NOT_LISTED, refused(installer.find("org.example.app", snapshot, catalog)))
+        assertEquals(PluginInstaller.Reason.NOT_WEB, refused(installer.find(serveUnlisted("/app", "org.example.otherapp", kindApp = true), snapshot, catalog)))
         assertTrue(installer.find("org.example.full", snapshot, catalog) is PluginInstaller.Found.Web)
         val newer = PluginCatalog.Entry(forAll, PluginVersions.parse("2.9.0"))
         assertEquals(PluginInstaller.Reason.NEEDS_NEWER_APP, refused(installer.fromCatalog(newer)))

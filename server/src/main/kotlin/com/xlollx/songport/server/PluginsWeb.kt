@@ -5,10 +5,10 @@ import com.xlollx.songport.plugins.InstalledPlugin
 import com.xlollx.songport.plugins.PluginAuth
 import com.xlollx.songport.plugins.PluginCatalog
 import com.xlollx.songport.plugins.PluginInstaller
-import com.xlollx.songport.plugins.PluginKind
 import com.xlollx.songport.plugins.PluginPlatform
 import com.xlollx.songport.plugins.PluginPolicy
 import com.xlollx.songport.plugins.PluginStore
+import com.xlollx.songport.plugins.PluginsSwitch
 import com.xlollx.songport.plugins.WebPlugins
 import com.xlollx.songport.server.Html.h
 import kotlinx.coroutines.runBlocking
@@ -36,6 +36,9 @@ import java.util.concurrent.ConcurrentHashMap
  * packages offer the whole list (web plugins: app plugins are Android apps) and add any valid web
  * plugin by its address. Nothing is installed without the user allowing each capability. On a server
  * shared by several people, only the admin manages plugins.
+ *
+ * While plugins are switched off ([PluginsSwitch]) none of the three is there: no card, the address
+ * answers as one that does not exist, the API and the command line do not know the word.
  */
 internal object ServerPlugins {
     /** The Microsoft Store package: set by installServerConnectors(officialOnly). */
@@ -94,10 +97,6 @@ private fun Web.found(f: PluginInstaller.Found): JsonObject = buildJsonObject {
             put("host", f.candidate.host?.let(::JsonPrimitive) ?: JsonNull)
             put("plugin", manifestJson(f.candidate.manifest))
         }
-        is PluginInstaller.Found.App -> {
-            put("found", "app")
-            put("plugin", manifestJson(f.entry.manifest))
-        }
         is PluginInstaller.Found.Refused -> {
             put("found", "refused")
             put("reason", f.reason.name.lowercase())
@@ -144,7 +143,7 @@ internal fun Web.pluginsJson(catalog: PluginCatalog.Snapshot) = buildJsonObject 
         put("checkedAt", catalog.checkedAt?.let(::JsonPrimitive) ?: JsonNull)
         put("problem", catalog.problem?.name?.lowercase()?.let(::JsonPrimitive) ?: JsonNull)
         put("plugins", buildJsonArray {
-            catalog.entries.filter { it.manifest.kind == PluginKind.WEB }.forEach { e ->
+            catalog.entries.forEach { e ->
                 add(buildJsonObject { manifestJson(e.manifest).forEach { (k, v) -> put(k, v) }; put("needsVersion", e.needs?.toString()?.let(::JsonPrimitive) ?: JsonNull) })
             }
         })
@@ -205,7 +204,6 @@ internal fun Web.pluginsPage(r: Web.Req) {
             val o = f?.let { found(it) } ?: return fail("Nothing waits under this token: find the plugin again.")
             when ((o["found"] as JsonPrimitive).content) {
                 "web" -> redirect(r.ex, "$back?${if ((o["needsAddress"] as JsonPrimitive).content == "true") "address" else "consent"}=${(o["token"] as JsonPrimitive).content}")
-                "app" -> fail("This is an Android app: it is installed on a phone, from its own page.")
                 else -> fail((o["message"] as JsonPrimitive).content)
             }
         }
@@ -262,7 +260,7 @@ internal fun Web.pluginsPage(r: Web.Req) {
     }
     val snapshot = ServerPlugins.catalog(this).cached()
     body.append("""<div class="card"><h3>The Trackhop plugin list</h3>""")
-    val web = snapshot.entries.filter { it.manifest.kind == PluginKind.WEB }
+    val web = snapshot.entries
     if (web.isEmpty()) body.append("""<p class="muted">The plugin list is not available yet.</p>""")
     else {
         body.append("<ul>")
@@ -303,7 +301,7 @@ private fun capabilityText(c: Capability) = when (c) {
 
 /** The settings page's card that leads to the plugins. */
 internal fun Web.pluginsCard(): String {
-    if (!env.may(Permissions.ADMIN)) return ""
+    if (!PluginsSwitch.shown || !env.may(Permissions.ADMIN)) return ""
     val n = ServerPlugins.store(env).all().size
     return """<div class="card" id="plugins"><h3><a href="/settings/plugins">Plugins</a></h3><p class="muted">Playlists, links and search from sources on the web. ${if (n == 0) "None installed." else "$n installed."}</p></div>"""
 }
@@ -312,7 +310,7 @@ internal fun Web.pluginsCard(): String {
 
 /** /plugins: GET the installed ones and the list; POST find, address, install, refresh; POST and DELETE /plugins/{id}. */
 internal fun Web.apiPlugins(method: String, rest: List<String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
-    if (rest.firstOrNull() != "plugins" || rest.size > 2) return false
+    if (!PluginsSwitch.shown || rest.firstOrNull() != "plugins" || rest.size > 2) return false
     if (!env.may(Permissions.ADMIN)) return true.also { error(403, "Only the server's admin manages plugins.") }
     val store = ServerPlugins.store(env)
     when {
@@ -354,9 +352,11 @@ internal fun Web.apiPlugins(method: String, rest: List<String>, body: () -> Json
 }
 
 /** Their lines in the API's description (ApiDocs). */
-internal val PLUGINS_CALLS: List<ApiDocs.Call> = listOf(
+internal val PLUGINS_CALLS: List<ApiDocs.Call> get() = if (PluginsSwitch.shown) ALL_PLUGINS_CALLS else emptyList()
+
+private val ALL_PLUGINS_CALLS = listOf(
     ApiDocs.Call("GET", "/plugins", "Settings", "The web plugins installed (id, name, address, enabled, allowed capabilities, delisted, updateWaiting) and the Trackhop plugin list (catalog.plugins). Admin only on a shared server."),
-    ApiDocs.Call("POST", "/plugins/find", "Settings", "Find a plugin by its address, its id or its trackhop.org/plugins link: found is web (with a token, valid 15 minutes, and what it asks), app (an Android app, not installed here) or refused (reason, message). needsAddress: a self-hosted plugin, send its server's address to /plugins/address.", body = "{\"address\"}"),
+    ApiDocs.Call("POST", "/plugins/find", "Settings", "Find a plugin by its address, its id or its trackhop.org/plugins link: found is web (with a token, valid 15 minutes, and what it asks) or refused (reason, message). needsAddress: a self-hosted plugin, send its server's address to /plugins/address.", body = "{\"address\"}"),
     ApiDocs.Call("POST", "/plugins/address", "Settings", "A self-hosted plugin's server address: checked to answer as that plugin; answers like /plugins/find.", body = "{\"token\", \"address\"}"),
     ApiDocs.Call("POST", "/plugins/install", "Settings", "Install the plugin found under token, with the capabilities you allow (playlists, links, search, write) and its key when it needs one.", body = "{\"token\", \"allow\": [\"<capability>\"], \"key\"?}"),
     ApiDocs.Call("POST", "/plugins/refresh", "Settings", "Check the Trackhop plugin list now (otherwise once a day); a plugin taken out of it stops, an update that changes its address waits for approval."),
@@ -369,7 +369,9 @@ internal val PLUGINS_CALLS: List<ApiDocs.Call> = listOf(
 /** `trackhop plugins [add <address|id> | allow <token> <capability>... | server <token> <address> | on|off|approve|rm <id> | refresh]`. */
 internal class CliPlugins(private val c: CliCommands) {
     companion object {
-        val commands: List<Cli.Cmd> = listOf(
+        val commands: List<Cli.Cmd> get() = if (PluginsSwitch.shown) ALL else emptyList()
+
+        private val ALL = listOf(
             Cli.Cmd("plugins", "Settings", listOf("plugins", "plugins add <address | id>", "plugins allow <token> <capability>...", "plugins server <token> <address>", "plugins on|off|approve|rm <id>", "plugins refresh"),
                 "web plugins: playlists, links and search from other sources",
                 "add finds a plugin and shows what it asks; allow installs it with the capabilities you name\n" +
@@ -381,7 +383,7 @@ internal class CliPlugins(private val c: CliCommands) {
     private fun s(o: JsonObject?, k: String) = (o?.get(k) as? JsonPrimitive)?.contentOrNull
 
     fun run(command: String, p: List<String>, @Suppress("UNUSED_PARAMETER") o: Cli.Opts): Int? {
-        if (command != "plugins") return null
+        if (command != "plugins" || !PluginsSwitch.shown) return null
         val out = c.out
         fun print(e: JsonElement) = out.println(kotlinx.serialization.json.Json { prettyPrint = true }.encodeToString(JsonElement.serializer(), e))
         fun arg(i: Int, usage: String) = p.getOrNull(i)?.takeIf { it.isNotBlank() } ?: throw Cli.Failure(2, "usage: trackhop $usage")
@@ -398,7 +400,6 @@ internal class CliPlugins(private val c: CliCommands) {
                     if (s(r, "needsAddress") == "true") out.println("A self-hosted plugin: trackhop plugins server $token <your server's address>")
                     else out.println("It asks: ${caps.joinToString(", ")}. To allow: trackhop plugins allow $token ${caps.filter { it != "write" }.joinToString(" ")}")
                 }
-                "app" -> out.println("${s(r["plugin"]?.jsonObject, "name")} is an Android app: it is installed on a phone, from its own page.")
                 else -> throw Cli.Failure(1, s(r, "message") ?: "Not found.")
             }
         }

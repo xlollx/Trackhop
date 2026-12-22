@@ -98,13 +98,13 @@ class PluginCatalogTest {
         registry.publish("index.json", Manifests.index(day1, Manifests.web("org.example.a"), Manifests.web("org.example.b", android = "2.5.0"), Manifests.web("org.example.c", android = null), Manifests.app("org.example.d")))
         val s = catalog().refresh()
         assertNull(s.problem)
-        assertEquals(listOf("org.example.a", "org.example.b", "org.example.d"), s.entries.map { it.id })
+        assertEquals("an app plugin is in the file, and listed nowhere", listOf("org.example.a", "org.example.b"), s.entries.map { it.id })
         assertTrue(s.byId("org.example.a")!!.installable)
         assertEquals("2.5.0", s.byId("org.example.b")!!.needs.toString())
         assertEquals(now, s.checkedAt)
         // From the disk, without the network.
         registry.close()
-        assertEquals(listOf("org.example.a", "org.example.b", "org.example.d"), catalog().cached().entries.map { it.id })
+        assertEquals(listOf("org.example.a", "org.example.b"), catalog().cached().entries.map { it.id })
     }
 
     @Test fun desktopListsWebPluginsOnly() = runBlocking {
@@ -152,6 +152,19 @@ class PluginCatalogTest {
         val s = catalog().refresh(force = true)
         assertEquals(RegistryProblem.ROLLBACK, s.problem)
         assertEquals(listOf("org.example.a"), s.entries.map { it.id })
+    }
+
+    @Test fun anOlderIndexCannotComeBackThroughADamagedCopyEither() = runBlocking {
+        registry.publish("index.json", Manifests.index(day2, Manifests.web("org.example.a")))
+        catalog().refresh()
+        File(dir, "full/index.json").writeText("{")
+        registry.publish("index.json", Manifests.index(day1, Manifests.web("org.example.a"), Manifests.web("org.example.removed")))
+        val s = catalog().refresh()
+        assertEquals(RegistryProblem.ROLLBACK, s.problem)
+        assertTrue(s.entries.isEmpty())
+        // The current one replaces the damaged copy.
+        registry.publish("index.json", Manifests.index(day2, Manifests.web("org.example.a")))
+        assertEquals(listOf("org.example.a"), catalog().refresh().entries.map { it.id })
     }
 
     @Test fun onceADayUnlessAskedAndNotModifiedKeepsTheCopy() = runBlocking {
@@ -234,18 +247,15 @@ class PluginCatalogTest {
         assumeTrue(File(signed, "key.pub").isFile)
         val key = PluginRegistry.keys(listOf(File(signed, "key.pub").readText()))
         assertEquals("the key as the README prints it", 1, key.size)
-        listOf("index.json", "index-play.json", "trust.json").forEach { registry.publish(it, File(signed, it).readText(), File(signed, "$it.sig").readText()) }
+        listOf("index.json", "index-play.json").forEach { registry.publish(it, File(signed, it).readText(), File(signed, "$it.sig").readText()) }
         val full = catalog(keys = key).refresh()
         assertNull(full.problem)
         assertEquals(emptyList<String>(), full.skipped)
-        assertTrue(full.entries.map { it.id }.containsAll(listOf("org.trackhop.demo", "org.trackhop.bridge", "org.example.bridgelike")))
+        assertEquals("the app plugin in the file is not listed", listOf("org.trackhop.demo"), full.entries.map { it.id })
+        assertTrue(registry.files.getValue("index.json").contains("org.example.bridgelike"))
         val store = PluginCatalog(Files.createTempDirectory("store").toFile(), PluginCatalog.Channel.STORE, PluginPlatform.ANDROID, "2.4.0", key, net, registry.base) { now }.refresh()
         assertNull(store.problem)
         assertEquals(listOf("org.trackhop.demo"), store.entries.map { it.id })
-        val (apps, problem) = PluginTrust(Files.createTempDirectory("trust").toFile(), key, net, registry.base).refresh()
-        assertNull(problem)
-        assertEquals(listOf("org.example.bridgelike"), apps!!.map { it.id })
-        assertEquals(setOf("AB".repeat(32), "CD".repeat(32)), apps.single().certificates)
         // One byte changed: refused.
         registry.publish("index.json", File(signed, "index.json").readText().replace("Demo playlists", "Demo playlistz"), File(signed, "index.json.sig").readText())
         assertEquals(RegistryProblem.BAD_SIGNATURE, catalog(keys = key).refresh(force = true).problem)
@@ -256,65 +266,19 @@ class PluginCatalogTest {
         assertTrue(PluginCatalog.offeredBy(PluginCatalog.Channel.STORE, m(Manifests.web("org.example.a"))))
         assertFalse(PluginCatalog.offeredBy(PluginCatalog.Channel.STORE, m(Manifests.web("org.example.a", play = false))))
         assertFalse(PluginCatalog.offeredBy(PluginCatalog.Channel.STORE, m(Manifests.app("org.example.d"))))
-        assertTrue(PluginCatalog.offeredBy(PluginCatalog.Channel.FULL, m(Manifests.app("org.example.d"))))
-    }
-}
-
-class PluginTrustTest {
-    private val registry = FakeRegistry()
-    private val dir: File = Files.createTempDirectory("trust").toFile()
-    private val release = "21EADF268C72F85565961A6045BF4BE5ABAF256D680D1E0D808D93ED22D35032"
-    private val listed = "AB".repeat(32)
-    private val other = "CD".repeat(32)
-
-    @After fun tearDown() { registry.close(); dir.deleteRecursively() }
-
-    private fun trustFile(vararg apps: String) = """{"trust": 1, "generated": "2026-12-01T10:00:00Z", "apps": [${apps.joinToString(",")}]}"""
-    private fun app(id: String, pkg: String, certs: List<String>, min: Int = 1) =
-        """{"id": "$id", "package": "$pkg", "certificates": [${certs.joinToString { "\"$it\"" }}], "minVersionCode": $min}"""
-
-    @Test fun verdicts() = runBlocking {
-        registry.publish("trust.json", trustFile(
-            app("org.example.one", "org.example.one", listOf(listed), min = 5),
-            // A registry entry claiming Trackhop's own packages is ignored: the built-in list decides those.
-            app("org.example.fake", "com.xlollx.songport.ytmbridge", listOf(other)),
-            app("org.example.bad", "not a package", listOf(listed)),
-        ))
-        val t = PluginTrust(dir, listOf(registry.publicKey), PluginNet.forTests(), registry.base)
-        val (apps, problem) = t.refresh()
-        assertNull(problem)
-        assertEquals(listOf("org.example.one"), apps!!.map { it.id })
-        fun v(pkg: String, current: Set<String>, past: Set<String> = emptySet(), code: Long = 10) = PluginTrust.verdict(apps, pkg, current, past, code)
-        assertEquals(PluginTrust.Verdict.VERIFIED, v("org.example.one", setOf(listed)))
-        assertEquals(PluginTrust.Verdict.VERIFIED, v("org.example.one", setOf("ab".repeat(32))))
-        assertEquals("rotated from a listed key", PluginTrust.Verdict.VERIFIED, v("org.example.one", setOf(other), past = setOf(listed)))
-        assertEquals(PluginTrust.Verdict.OTHER_SIGNATURE, v("org.example.one", setOf(other)))
-        assertEquals("every signer must be listed", PluginTrust.Verdict.OTHER_SIGNATURE, v("org.example.one", setOf(listed, other)))
-        assertEquals(PluginTrust.Verdict.OTHER_SIGNATURE, v("org.example.one", emptySet()))
-        assertEquals(PluginTrust.Verdict.TOO_OLD, v("org.example.one", setOf(listed), code = 4))
-        assertEquals(PluginTrust.Verdict.NOT_LISTED, v("org.example.two", setOf(listed)))
-        assertEquals(PluginTrust.Verdict.FIRST_PARTY, v("com.xlollx.songport.ytmbridge", setOf(other)))
-        assertEquals(PluginTrust.Verdict.FIRST_PARTY, v("com.xlollx.songport", setOf(release)))
-        assertEquals(PluginTrust.Verdict.UNKNOWN, PluginTrust.verdict(null, "org.example.one", setOf(listed), emptySet(), 10))
-        // The copy on disk serves offline.
-        registry.close()
-        assertNotNull(PluginTrust(dir, listOf(registry.publicKey), PluginNet.forTests(), registry.base).cached())
-    }
-
-    @Test fun firstParty() {
-        assertTrue(PluginTrust.firstParty("com.xlollx.songport"))
-        assertTrue(PluginTrust.firstParty("com.xlollx.songport.ytmbridge"))
-        assertFalse(PluginTrust.firstParty("com.xlollx.songportx"))
-        assertFalse(PluginTrust.firstParty("org.example.one"))
+        assertFalse(PluginCatalog.offeredBy(PluginCatalog.Channel.FULL, m(Manifests.app("org.example.d"))))
+        assertTrue(PluginCatalog.offeredBy(PluginCatalog.Channel.FULL, m(Manifests.web("org.example.a", play = false, official = false))))
     }
 }
 
 class PluginNetTest {
     @Test fun addressesOnTheInternetOnly() {
         fun a(s: String) = java.net.InetAddress.getByName(s)
-        listOf("127.0.0.1", "10.1.2.3", "192.168.1.1", "172.16.0.1", "169.254.1.1", "100.64.0.1", "0.0.0.0", "224.0.0.1", "::1", "fd00::1", "fe80::1", "::ffff:192.168.1.1", "240.0.0.1")
+        listOf("127.0.0.1", "10.1.2.3", "192.168.1.1", "172.16.0.1", "169.254.1.1", "100.64.0.1", "0.0.0.0", "224.0.0.1", "::1", "fd00::1", "fe80::1", "::ffff:192.168.1.1", "240.0.0.1",
+            // Private IPv4 addresses inside IPv6 ones: NAT64 (its local form too), 6to4, IPv4-compatible.
+            "64:ff9b::192.168.1.1", "64:ff9b::7f00:1", "64:ff9b:1::808:808", "2002:c0a8:101::1", "2002:7f00:1::", "::10.0.0.1")
             .forEach { assertFalse(it, PluginNet.isPublicAddress(a(it))) }
-        listOf("1.1.1.1", "185.199.108.153", "2606:4700:4700::1111", "::ffff:8.8.8.8").forEach { assertTrue(it, PluginNet.isPublicAddress(a(it))) }
+        listOf("1.1.1.1", "185.199.108.153", "2606:4700:4700::1111", "::ffff:8.8.8.8", "64:ff9b::8.8.8.8", "2002:808:808::1").forEach { assertTrue(it, PluginNet.isPublicAddress(a(it))) }
     }
 
     @Test fun whereEachReachMayGo() {
@@ -328,5 +292,18 @@ class PluginNetTest {
         assertNull(net.refusal("http://nas.local:8080/api", PluginNet.Reach.HOME))
         assertNull(net.refusal("https://music.example.org/api", PluginNet.Reach.HOME))
         assertNotNull("plain http on the internet", net.refusal("http://music.example.org/api", PluginNet.Reach.HOME))
+    }
+}
+
+/** The one switch that shows or hides everything of the web plugins. */
+class PluginsSwitchTest {
+    @After fun tearDown() { PluginsSwitch.force = null }
+
+    @Test fun hiddenUntilItIsOnAndTheRegistryHasItsKey() {
+        assertFalse(PluginsSwitch.shown(on = false, keys = 1))
+        assertFalse("never an empty page", PluginsSwitch.shown(on = true, keys = 0))
+        assertTrue(PluginsSwitch.shown(on = true, keys = 1))
+        // This build: nothing of it is to be seen.
+        assertFalse(PluginsSwitch.shown)
     }
 }

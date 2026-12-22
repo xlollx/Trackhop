@@ -22,8 +22,8 @@ class OnboardingFlowTest : FlowTest() {
     override val connectedAtStart = emptyList<String>()
     override fun baseSettings() = super.baseSettings().copy(onboardingDone = false)
 
-    // The GitHub and F-Droid builds have one more page, about plugins, before the last one.
-    private val pages = if (com.xlollx.songport.BuildConfig.STORE_BUILD) 4 else 5
+    // Once plugins are switched on, the GitHub and F-Droid builds have one more page, before the last one.
+    private val pages = if (com.xlollx.songport.ui.PluginsOnboarding.shown) 5 else 4
 
     @Test
     fun pagerWalksThroughThreePagesAndOpensTheChoiceOfTheFirstService() {

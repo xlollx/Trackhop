@@ -100,18 +100,25 @@ class WebPlugins(
             return page(call(Capability.PLAYLISTS, "playlist", absolute = next))
         }
 
-        /** The whole playlist, page after page, up to [maxTracks]. */
+        /**
+         * The whole playlist, page after page. More than [maxTracks] tracks or [MAX_PAGES] pages, or
+         * a page that comes twice, is an error and never a shorter list: a sync that removes would
+         * take the missing songs for removed ones.
+         */
         suspend fun playlistAll(playlistId: String, maxTracks: Int = MAX_TRACKS): Pair<Playlist, List<Track>> {
             var page = playlist(playlistId)
             val tracks = page.tracks.toMutableList()
             val seen = HashSet<String>()
             var pages = 1
-            while (page.next != null && tracks.size < maxTracks && pages < MAX_PAGES && seen.add(page.next!!)) {
-                page = next(page) ?: break
+            while (true) {
+                val more = page.next
+                if (tracks.size > maxTracks || more != null && pages >= MAX_PAGES) bad("a playlist of more than $maxTracks tracks or $MAX_PAGES pages")
+                if (more == null) return page.playlist to tracks
+                if (!seen.add(more)) bad("the same page twice")
+                page = next(page)!!
                 tracks += page.tracks
                 pages++
             }
-            return page.playlist to tracks.take(maxTracks)
         }
 
         /** What [link] is, for a link its urlPatterns declare (anything else is not sent). */

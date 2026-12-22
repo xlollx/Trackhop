@@ -57,21 +57,6 @@ class Build(unittest.TestCase):
         for p in files['index-play.json']['plugins']:
             self.assertEqual(('web', True, True), (p['kind'], p['play'], p['official']))
 
-    def test_trust_lists_app_plugins_without_names(self):
-        trust = self.built()['trust.json']
-        self.assertEqual(1, trust['trust'])
-        self.assertEqual([{'id': 'org.example.bridgelike', 'package': 'org.example.connector',
-                           'certificates': ['AB' * 32, 'CD' * 32], 'minVersionCode': 3}], trust['apps'])
-
-    def test_trackhops_own_packages_are_never_in_trust(self):
-        m = fixture('app-connector.json')
-        m['id'], m['app']['android']['package'] = 'org.trackhop.bridge', 'com.xlollx.songport.ytmbridge'
-        with open(os.path.join(self.dir, 'org.trackhop.bridge.json'), 'w', encoding='utf-8') as f:
-            json.dump(m, f)
-        files = self.built()
-        self.assertIn('org.trackhop.bridge', [p['id'] for p in files['index.json']['plugins']])
-        self.assertNotIn('com.xlollx.songport.ytmbridge', [a['package'] for a in files['trust.json']['apps']])
-
     def test_one_bad_manifest_stops_the_build(self):
         with open(os.path.join(self.dir, 'org.example.bad.json'), 'w', encoding='utf-8') as f:
             f.write('{"manifest": 1, "id": "org.example.bad",}')
@@ -80,6 +65,12 @@ class Build(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(1, build_index.main(['build_index.py', '--plugins', self.dir, '--out', os.path.join(self.dir, 'out')]))
         self.assertFalse(os.path.exists(os.path.join(self.dir, 'out')))
+
+    def test_a_manifest_nested_without_end_is_refused(self):
+        for depth in (40, 20_000):
+            text = json.dumps(fixture('web-demo.json'))[:-1] + ', "x": ' + '[' * depth + ']' * depth + '}'
+            found = build_index.validate.problems(text, 'org.trackhop.demo.json')
+            self.assertTrue(any('nested' in p for p in found), found)
 
     def test_generated_is_always_utc(self):
         self.assertEqual(GENERATED, build_index.generated_now(GENERATED))
@@ -111,7 +102,7 @@ class SignedFixture(unittest.TestCase):
             pub = os.path.join(tmp, 'pub.der')
             with open(pub, 'wb') as f:
                 f.write(bytes.fromhex('302a300506032b6570032100') + raw)
-            for name in ('index.json', 'index-play.json', 'trust.json'):
+            for name in ('index.json', 'index-play.json'):
                 sig = os.path.join(tmp, name + '.bin')
                 with open(os.path.join(self.DIR, name + '.sig')) as f:
                     signature = base64.b64decode(f.read())

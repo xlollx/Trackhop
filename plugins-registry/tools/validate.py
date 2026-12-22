@@ -46,9 +46,28 @@ def _reject_constant(name):
     raise ValueError('not valid JSON: %s' % name)
 
 
+MAX_DEPTH = 32  # Trackhop refuses a whole file nested deeper than 64 (StrictJson.MAX_DEPTH), the index around a manifest included
+
+
+def _depth(value):
+    deepest, todo = 0, [(value, 1)]
+    while todo:
+        v, d = todo.pop()
+        if isinstance(v, (dict, list)):
+            deepest = max(deepest, d)
+            todo += [(x, d + 1) for x in (v.values() if isinstance(v, dict) else v)]
+    return deepest
+
+
 def load_strict(text):
-    """Strict JSON: no NaN/Infinity, no repeated key in one object (json.loads already refuses comments and trailing commas)."""
-    return json.loads(text, object_pairs_hook=_no_duplicates, parse_constant=_reject_constant)
+    """Strict JSON: no NaN/Infinity, no repeated key in one object (json.loads already refuses comments and trailing commas), not nested without end."""
+    try:
+        value = json.loads(text, object_pairs_hook=_no_duplicates, parse_constant=_reject_constant)
+    except RecursionError:
+        raise ValueError('nested too deep') from None
+    if _depth(value) > MAX_DEPTH:
+        raise ValueError('nested more than %d levels deep' % MAX_DEPTH)
+    return value
 
 
 def is_local(host):

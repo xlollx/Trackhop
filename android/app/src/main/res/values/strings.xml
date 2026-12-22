@@ -4840,7 +4840,7 @@
     <string name="whats_new_24_chooser_body">First the kind of service, then the service. In a sync, an account you already connected is used, not added again.</string>
 
     <!-- Web plugins (2.4): Settings › Web plugins, its consent sheet, and the welcome page about plugins (not shown in the store builds).
-         Every build carries these: never a plugin app, the Bridge or an unofficial service named here (store rules). -->
+         Every build carries these: no other app and no unofficial service named here (store rules, PluginRulesTest). -->
     <string name="plugins24_title">Web plugins</string>
     <string name="plugins24_section_desc">Playlists, links and search from sources on the web. Trackhop never runs their code: it reads their answers, and asks you what each one may do.</string>
     <string name="plugins24_open">Plugin list</string>

@@ -7,15 +7,15 @@ folder directly.
 
 > This folder is the skeleton of the repository `xlollx/trackhop-plugins`, kept in the Trackhop
 > repository until that repository exists. Copy it as the root of the new repository (its
-> `.github/workflows` then become the repository's workflows). The two entries in `plugins/` are
-> examples: the demo plugin's address is a placeholder until the demo is deployed.
+> `.github/workflows` then become the repository's workflows). The entry in `plugins/` is an
+> example: the demo plugin's address is a placeholder until the demo is deployed.
 
 ## Two kinds of plugin
 
 - **web**: an https address that answers a small HTTP+JSON contract (below). Data only: Trackhop never
   downloads or runs a plugin's code. Works on Android, Desktop and Docker.
-- **app**: a separate Android app the user installs from outside Trackhop. Trackhop checks who signed
-  it (the certificates listed here) before it talks to it. Trackhop never installs it.
+- **app**: a separate Android app the user installs from outside Trackhop. The manifest format has it
+  (package, certificates) for later: no version of Trackhop lists or uses one yet.
 
 ## Adding or changing a plugin
 
@@ -49,15 +49,14 @@ The `publish` workflow runs on every push to `main` and publishes on GitHub Page
 |---|---|---|
 | `index.json` | every plugin | Trackhop from GitHub, F-Droid, Desktop, Docker |
 | `index-play.json` | official web plugins with `play: true` only | Trackhop from Google Play, AppGallery, the Microsoft Store |
-| `trust.json` | app plugins: id, package, certificates, lowest version (no names, no texts) | every Android version of Trackhop |
 | `<file>.sig` | Ed25519 signature of each file (base64) | |
 
 Trackhop checks each signature against the public key built into the app, keeps the last good copy,
 refreshes it once a day, works offline from the copy, and refuses a file older than the one it has.
-The formats (`"index": 1`, `"trust": 1`, `"manifest": 1`) only ever grow by new optional fields; a new
+The formats (`"index": 1`, `"manifest": 1`) only ever grow by new optional fields; a new
 format number is skipped by older apps.
 
-`python3 tools/build_index.py --out dist` builds the three files locally (without signatures).
+`python3 tools/build_index.py --out dist` builds the two files locally (without signatures).
 
 ## Signing key (once, by the maintainer)
 
@@ -67,7 +66,8 @@ openssl pkey -in registry-key.pem -pubout -outform DER | tail -c 32 | base64
 ```
 
 - The second line prints the public key: it goes into `PluginRegistry.KEYS` in the Trackhop app
-  (`android/core/.../plugins/PluginRegistry.kt`). Until it is there, Trackhop shows no catalog.
+  (`android/core/.../plugins/PluginRegistry.kt`). Until it is there, and
+  `PluginsSwitch.ON` is set, Trackhop shows nothing about plugins.
 - The content of `registry-key.pem` goes into the repository secret `REGISTRY_SIGNING_KEY`.
 - To change key: add the new public key to `KEYS` next to the old one, release, wait for the old
   versions to fade, then sign with the new key and remove the old one.

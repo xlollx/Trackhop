@@ -103,6 +103,37 @@ class PluginStoreTest {
         assertTrue(store.get(v1.id)!!.parsed!!.official)
     }
 
+    @Test fun anUpdateThatReadsMoreLinksWaitsForTheUser() {
+        val v1 = WebManifests.of()
+        store.install(candidate(v1), setOf(Capability.LINKS))
+        val wider = WebManifests.of(version = "1.1.0", patterns = """["https://music.example.org/p/*", "https://music.example.org/user/*"]""")
+        store.reconcile(snapshot(wider))
+        assertEquals("1.0.0", store.get(v1.id)!!.parsed!!.version.toString())
+        assertNotNull(store.get(v1.id)!!.pending)
+        // Links not allowed: nothing would be sent, nothing to ask.
+        store.setGranted(v1.id, setOf(Capability.PLAYLISTS))
+        store.reconcile(snapshot(wider))
+        assertEquals("1.1.0", store.get(v1.id)!!.parsed!!.version.toString())
+        assertNull(store.get(v1.id)!!.pending)
+    }
+
+    @Test fun whatThisVersionCannotReadIsNeverLost() {
+        val m = WebManifests.of()
+        store.install(candidate(m), setOf(Capability.PLAYLISTS))
+        val f = File(dir, "installed.json")
+        val newer = """{"id":"org.example.newer","manifest":"{\"manifest\": 2}","base":"https://newer.example.org","listed":true,"granted":["later"]}"""
+        f.writeText(f.readText().replace("\"plugins\":[", "\"plugins\":[$newer,"))
+        assertEquals(listOf(m.id), store.all().map { it.id })
+        store.setEnabled(m.id, false)
+        assertTrue("a newer version's entry survives a save", f.readText().contains(newer))
+        assertEquals(listOf(m.id), store.all().map { it.id })
+        // A file that is no list at all is kept beside the new one.
+        f.writeText("{cut")
+        store.install(candidate(m), setOf(Capability.PLAYLISTS))
+        assertEquals("{cut", File(dir, "installed.json.damaged").readText())
+        assertEquals(1, store.all().size)
+    }
+
     @Test fun aPluginTakenOutOfTheListStops() {
         val m = WebManifests.of()
         store.install(candidate(m), setOf(Capability.PLAYLISTS))

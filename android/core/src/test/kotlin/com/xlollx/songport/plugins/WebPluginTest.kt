@@ -133,9 +133,20 @@ class WebPluginTest {
             failsWith(PluginCallException.Kind.BAD_ANSWER) { p.playlist("jazz") }
         }
         assertEquals("$base/playlist/jazz.json?page=2", PluginData.nextUrl(base, "playlist/jazz.json?page=2"))
-        // A page that points to itself does not loop.
+        // A page that points to itself is an error, not a loop and not a list that ends there.
         answers["playlist/jazz.json"] = json("""{"playlist": {"id": "jazz", "name": "Jazz"}, "tracks": [{"id": "1", "title": "t", "artists": []}], "next": "playlist/jazz.json"}""")
-        assertEquals(2, p.playlistAll("jazz").second.size)
+        failsWith(PluginCallException.Kind.BAD_ANSWER) { p.playlistAll("jazz") }
+    }
+
+    @Test fun aPlaylistIsWholeOrAnError() = runBlocking {
+        val p = install()
+        fun page(n: Int, next: Boolean) = json("""{"playlist": {"id": "jazz", "name": "Jazz"}, "tracks": [{"id": "$n", "title": "t", "artists": []}]${if (next) """, "next": "playlist/jazz-${n + 1}.json"""" else ""}}""")
+        answers["playlist/jazz.json"] = page(1, next = true)
+        answers["playlist/jazz-2.json"] = page(2, next = true)
+        answers["playlist/jazz-3.json"] = page(3, next = false)
+        assertEquals(listOf("1", "2", "3"), p.playlistAll("jazz", maxTracks = 3).second.map { it.id })
+        // One song too many: a shorter list would look like songs taken out.
+        failsWith(PluginCallException.Kind.BAD_ANSWER) { p.playlistAll("jazz", maxTracks = 2) }
     }
 
     @Test fun nothingIsAskedWithoutTheUsersConsent() = runBlocking {

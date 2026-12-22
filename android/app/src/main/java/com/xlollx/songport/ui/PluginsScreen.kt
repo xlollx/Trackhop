@@ -11,7 +11,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
@@ -50,7 +49,6 @@ import com.xlollx.songport.plugins.InstalledPlugin
 import com.xlollx.songport.plugins.PluginAuth
 import com.xlollx.songport.plugins.PluginCatalog
 import com.xlollx.songport.plugins.PluginInstaller
-import com.xlollx.songport.plugins.PluginKind
 import com.xlollx.songport.plugins.PluginStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -61,8 +59,7 @@ import kotlinx.coroutines.withContext
  * one from the plugin list or by its address, with the consent sheet in between. A web plugin is
  * data only: Trackhop reads its answers and never runs its code.
  *
- * The store builds show their own list only (official web plugins listed for them) and never list,
- * name or link a plugin app ([PluginApps] in each flavor).
+ * The store builds show their own list only (official web plugins listed for them).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,13 +72,11 @@ fun PluginsDialog(onClose: () -> Unit) {
     var version by remember { mutableIntStateOf(0) }
     val installed = remember(version) { store.all() }
     var snapshot by remember { mutableStateOf(PluginCatalog.Snapshot(emptyList(), null, null)) }
-    var apps by remember { mutableStateOf<List<AppPlugins.InstalledApp>>(emptyList()) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var address by rememberSaveable { mutableStateOf("") }
     var consent by remember { mutableStateOf<PluginInstaller.Candidate?>(null) }
     var needsAddress by remember { mutableStateOf<PluginInstaller.Candidate?>(null) }
-    var appEntry by remember { mutableStateOf<PluginCatalog.Entry?>(null) }
     var details by remember { mutableStateOf<String?>(null) }
 
     fun refresh(force: Boolean) = scope.launch {
@@ -90,9 +85,6 @@ fun PluginsDialog(onClose: () -> Unit) {
         val s = withContext(Dispatchers.IO) { catalog.refresh(force) }
         snapshot = s
         withContext(Dispatchers.IO) { store.reconcile(s) }
-        // Every build checks the plugin apps installed here the same way; only some list them.
-        val trust = withContext(Dispatchers.IO) { AppPlugins.trust(ctx).let { t -> t.refresh(force).first ?: t.cached() } }
-        if (PluginApps.shown) apps = withContext(Dispatchers.IO) { AppPlugins.installedApps(ctx, trust) }
         version++
         busy = false
     }
@@ -107,7 +99,6 @@ fun PluginsDialog(onClose: () -> Unit) {
     fun handle(found: PluginInstaller.Found) {
         when (found) {
             is PluginInstaller.Found.Web -> if (found.candidate.needsAddress) needsAddress = found.candidate else consent = found.candidate
-            is PluginInstaller.Found.App -> appEntry = found.entry
             is PluginInstaller.Found.Refused -> message = refusalText(ctx, found)
         }
     }
@@ -161,11 +152,10 @@ fun PluginsDialog(onClose: () -> Unit) {
                             else -> null
                         },
                     ) {
-                        s.entries.filter { it.manifest.kind == PluginKind.WEB }.forEach { e ->
+                        s.entries.forEach { e ->
                             PluginCatalogRow(e, installed.any { it.id == e.id }) { handle(installer.fromCatalog(e)) }
                         }
                     }
-                    PluginApps.Sections(s, apps) { e -> handle(installer.fromCatalog(e)) }
                 }
             }
         }
@@ -203,8 +193,6 @@ fun PluginsDialog(onClose: () -> Unit) {
             }
         }
     }
-
-    appEntry?.let { e -> PluginApps.EntryDialog(e) { appEntry = null } }
 
     details?.let { id ->
         val p = installed.firstOrNull { it.id == id }
@@ -248,7 +236,7 @@ fun PluginsDialog(onClose: () -> Unit) {
 
 /** A plugin of the list: what it says it does, and whether it is installed, needs a newer app or is unofficial. */
 @Composable
-internal fun PluginCatalogRow(e: PluginCatalog.Entry, isInstalled: Boolean, onClick: () -> Unit) {
+private fun PluginCatalogRow(e: PluginCatalog.Entry, isInstalled: Boolean, onClick: () -> Unit) {
     val m = e.manifest
     val badge = when {
         isInstalled -> stringResource(R.string.plugins24_installed_badge)
@@ -256,7 +244,7 @@ internal fun PluginCatalogRow(e: PluginCatalog.Entry, isInstalled: Boolean, onCl
         !m.official -> stringResource(R.string.plugins24_unofficial)
         else -> null
     }
-    PrefRow(if (m.kind == PluginKind.APP) Icons.Filled.Apps else Icons.Filled.Extension, m.name, listOfNotNull(m.description, badge).joinToString(" · "), onClick = onClick)
+    PrefRow(Icons.Filled.Extension, m.name, listOfNotNull(m.description, badge).joinToString(" · "), onClick = onClick)
 }
 
 /** The consent sheet: who answers, what the plugin may do (each one allowed by the user), its key if it needs one. */
@@ -321,12 +309,11 @@ private fun statusOf(ctx: android.content.Context, p: InstalledPlugin): String =
     ctx.getString(R.string.plugins24_paused).takeIf { AppPlugins.web(ctx).pausedUntil(p.id) > 0 },
 ).joinToString(" · ")
 
-/** A refusal in the user's words. The store builds never say "app": an app plugin is just not a plugin they add. */
+/** A refusal in the user's words. An app plugin is just not a plugin Trackhop adds. */
 private fun refusalText(ctx: android.content.Context, r: PluginInstaller.Found.Refused): String = when (r.reason) {
     PluginInstaller.Reason.NOT_AN_ADDRESS -> ctx.getString(R.string.plugins24_err_address)
     PluginInstaller.Reason.NOT_LISTED -> ctx.getString(R.string.plugins24_err_not_listed)
-    PluginInstaller.Reason.NOT_A_PLUGIN -> ctx.getString(R.string.plugins24_err_not_plugin)
-    PluginInstaller.Reason.NOT_WEB -> PluginApps.refusal(ctx)
+    PluginInstaller.Reason.NOT_A_PLUGIN, PluginInstaller.Reason.NOT_WEB -> ctx.getString(R.string.plugins24_err_not_plugin)
     PluginInstaller.Reason.INVALID -> ctx.getString(R.string.plugins24_err_invalid, r.detail.orEmpty())
     PluginInstaller.Reason.OTHER_PLATFORM -> ctx.getString(R.string.plugins24_err_platform)
     PluginInstaller.Reason.NEEDS_NEWER_APP -> ctx.getString(R.string.plugins24_needs_newer, r.detail.orEmpty())

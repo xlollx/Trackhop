@@ -4,6 +4,10 @@ import com.xlollx.songport.data.AtomicFiles
 import com.xlollx.songport.data.TokenVault
 import com.xlollx.songport.data.Tokens
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
 
 /**
@@ -50,8 +54,8 @@ data class InstalledPlugin(
  * that change nothing the user agreed to).
  */
 class PluginStore(val dir: File, private val vault: TokenVault, private val clock: () -> Long = System::currentTimeMillis) {
-    @Serializable
-    private data class Saved(val format: Int = 1, val plugins: List<InstalledPlugin> = emptyList())
+    /** The file's [plugins], and the entries this version cannot read (a newer one's), kept as they are at every save. */
+    private class Loaded(val plugins: List<InstalledPlugin>, val unread: List<JsonElement>)
 
     private val file = File(dir, "installed.json")
     private val lock = Any()
@@ -155,13 +159,30 @@ class PluginStore(val dir: File, private val vault: TokenVault, private val cloc
         save(list.map { if (it.id == id) change(it) else it })
     }
 
-    private fun load(): List<InstalledPlugin> {
-        if (!file.isFile) return emptyList()
-        val saved = runCatching { json.decodeFromString(Saved.serializer(), file.readText()) }.getOrNull() ?: return emptyList()
-        return saved.plugins.filter { PluginManifests.validId(it.id) && it.parsed?.id == it.id }
+    private fun load(): List<InstalledPlugin> = read()?.plugins.orEmpty()
+
+    /** Null when the file is there and is not the list at all. */
+    private fun read(): Loaded? {
+        if (!file.isFile) return Loaded(emptyList(), emptyList())
+        val list = runCatching { (json.parseToJsonElement(file.readText()) as JsonObject)["plugins"] as JsonArray }.getOrNull() ?: return null
+        val plugins = ArrayList<InstalledPlugin>()
+        val unread = ArrayList<JsonElement>()
+        for (e in list) {
+            val p = runCatching { json.decodeFromJsonElement(InstalledPlugin.serializer(), e) }.getOrNull()
+            if (p != null && PluginManifests.validId(p.id) && p.parsed?.id == p.id) plugins += p else unread += e
+        }
+        return Loaded(plugins, unread)
     }
 
-    private fun save(list: List<InstalledPlugin>) = AtomicFiles.write(file, json.encodeToString(Saved.serializer(), Saved(plugins = list.sortedBy { it.id })))
+    private fun save(list: List<InstalledPlugin>) {
+        val now = read()
+        // A file that is not the list (cut short, edited by hand) is set aside before it is written over.
+        if (now == null) runCatching { file.copyTo(File(dir, "installed.json.damaged"), overwrite = true) }
+        val ids = list.map { it.id }.toSet()
+        val entries = list.sortedBy { it.id }.map { json.encodeToJsonElement(InstalledPlugin.serializer(), it) } +
+            now?.unread.orEmpty().filter { ((it as? JsonObject)?.get("id") as? JsonPrimitive)?.content !in ids }
+        AtomicFiles.write(file, json.encodeToString(JsonObject.serializer(), JsonObject(mapOf("format" to JsonPrimitive(1), "plugins" to JsonArray(entries)))))
+    }
 
     private fun wipe(id: String) {
         vault.clear(vaultId(id))
@@ -185,6 +206,8 @@ class PluginStore(val dir: File, private val vault: TokenVault, private val cloc
             return next.kind != now.kind ||
                 w0?.selfHosted != w1.selfHosted || w0?.base != w1.base || w0?.path != w1.path ||
                 (now.official && !next.official) ||
+                // Links it did not read before would be sent to it: the user said yes to the ones shown.
+                (Capability.LINKS.key in p.granted && !now.urlPatterns.containsAll(next.urlPatterns)) ||
                 next.auth::class != now.auth::class ||
                 (next.auth as? PluginAuth.Key)?.header != (now.auth as? PluginAuth.Key)?.header
         }

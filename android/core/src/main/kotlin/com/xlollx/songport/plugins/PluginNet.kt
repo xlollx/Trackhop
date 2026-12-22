@@ -128,6 +128,7 @@ class PluginNet internal constructor(private val testing: Boolean) {
 
     companion object {
         private val JSON = "application/json; charset=utf-8".toMediaType()
+        private val NAT64 = listOf(0x00, 0x64, 0xff, 0x9b)
         private const val PRIVATE = "not on the internet:"
 
         /** What plugins see of Trackhop: its version and the plugin API level (set by the app and the server at start). */
@@ -153,8 +154,18 @@ class PluginNet internal constructor(private val testing: Boolean) {
                     val first = b[0].toInt() and 0xff
                     // fc00::/7 (unique local), IPv4-mapped (::ffff:a.b.c.d) checked as the IPv4 address it carries.
                     if (first and 0xfe == 0xfc) return false
-                    val mapped = (0 until 10).all { b[it].toInt() == 0 } && (b[10].toInt() and 0xff) == 0xff && (b[11].toInt() and 0xff) == 0xff
-                    if (mapped) isPublicAddress(InetAddress.getByAddress(b.copyOfRange(12, 16))) else true
+                    fun v4(at: Int) = isPublicAddress(InetAddress.getByAddress(b.copyOfRange(at, at + 4)))
+                    val prefix = b.copyOfRange(0, 12).map { it.toInt() and 0xff }
+                    when {
+                        prefix.take(10).all { it == 0 } && prefix[10] == 0xff && prefix[11] == 0xff -> v4(12)
+                        // ::a.b.c.d (the old IPv4-compatible form) and NAT64's 64:ff9b::a.b.c.d lead to that IPv4 address too.
+                        prefix.all { it == 0 } || prefix.take(4) == NAT64 && prefix.drop(4).all { it == 0 } -> v4(12)
+                        // 64:ff9b:1::/48: NAT64 for local use.
+                        prefix.take(6) == NAT64 + listOf(0, 1) -> false
+                        // 6to4 (2002:aabb:ccdd::/48) carries its IPv4 address right after the prefix.
+                        prefix[0] == 0x20 && prefix[1] == 0x02 -> v4(2)
+                        else -> true
+                    }
                 }
                 else -> false
             }

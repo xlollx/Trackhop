@@ -1,4 +1,4 @@
-# Publishes index.json, index-play.json, trust.json and their signatures on GitHub Pages.
+# Publishes index.json, index-play.json and their signatures on GitHub Pages.
 # Needs the repository secret REGISTRY_SIGNING_KEY (an Ed25519 private key, PEM; see README) and
 # Pages set to "GitHub Actions" in the repository settings.
 name: Publish
@@ -38,7 +38,7 @@ jobs:
           [ -n "$REGISTRY_SIGNING_KEY" ] || { echo "The secret REGISTRY_SIGNING_KEY is missing"; exit 1; }
           printf '%s\n' "$REGISTRY_SIGNING_KEY" > "$key"
           openssl pkey -in "$key" -pubout -out "$RUNNER_TEMP/registry-pub.pem"
-          for f in index.json index-play.json trust.json; do
+          for f in index.json index-play.json; do
             openssl pkeyutl -sign -inkey "$key" -rawin -in "dist/$f" | base64 -w0 > "dist/$f.sig"
             base64 -d "dist/$f.sig" > "$RUNNER_TEMP/sig.bin"
             openssl pkeyutl -verify -pubin -inkey "$RUNNER_TEMP/registry-pub.pem" -rawin -in "dist/$f" -sigfile "$RUNNER_TEMP/sig.bin"

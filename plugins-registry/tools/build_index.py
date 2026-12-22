@@ -6,8 +6,6 @@
 Writes, in --out:
   index.json       every plugin                                   {"index": 1, "generated", "plugins": [...]}
   index-play.json  official web plugins with "play": true only    (same format)
-  trust.json       app plugins: id, package, certificates, lowest version code
-                                                                  {"trust": 1, "generated", "apps": [...]}
 The publishing workflow signs each file afterwards (<file>.sig, Ed25519, base64).
 
 "generated" is the time of the last commit in the workflow (--generated, or SOURCE_DATE_EPOCH, or now):
@@ -26,23 +24,12 @@ sys.path.insert(0, HERE)
 import validate  # noqa: E402
 
 INDEX_FORMAT = 1
-TRUST_FORMAT = 1
 MAX_PLUGINS = 500                  # PluginCatalog.MAX_PLUGINS in the app
 MAX_INDEX_BYTES = 1_000_000        # PluginRegistry.MAX_INDEX_BYTES
-MAX_TRUST_BYTES = 300_000          # PluginTrust
-
-
-def first_party(package):
-    """Trackhop's own packages: the app trusts them by its built-in list only, never by trust.json."""
-    return package == 'com.xlollx.songport' or package.startswith('com.xlollx.songport.')
 
 
 def on_play(m):
     return m.get('kind') == 'web' and m.get('play') is True and m.get('official') is True
-
-
-def certificate(text):
-    return text.replace(':', '').upper()
 
 
 def generated_now(arg):
@@ -82,27 +69,13 @@ def build(manifests, generated):
     def encode(obj):
         return (json.dumps(obj, ensure_ascii=False, separators=(',', ':')) + '\n').encode('utf-8')
 
-    apps = []
-    for m in manifests:
-        if m['kind'] != 'app':
-            continue
-        android = m['app']['android']
-        if first_party(android['package']):
-            continue
-        apps.append({
-            'id': m['id'],
-            'package': android['package'],
-            'certificates': [certificate(c) for c in android['certificates']],
-            'minVersionCode': android.get('minVersionCode', 1),
-        })
     files = {
         'index.json': encode({'index': INDEX_FORMAT, 'generated': generated, 'plugins': manifests}),
         'index-play.json': encode({'index': INDEX_FORMAT, 'generated': generated, 'plugins': [m for m in manifests if on_play(m)]}),
-        'trust.json': encode({'trust': TRUST_FORMAT, 'generated': generated, 'apps': apps}),
     }
-    for name, limit in (('index.json', MAX_INDEX_BYTES), ('index-play.json', MAX_INDEX_BYTES), ('trust.json', MAX_TRUST_BYTES)):
-        if len(files[name]) > limit:
-            raise ValueError('%s is %d bytes, Trackhop reads at most %d' % (name, len(files[name]), limit))
+    for name in files:
+        if len(files[name]) > MAX_INDEX_BYTES:
+            raise ValueError('%s is %d bytes, Trackhop reads at most %d' % (name, len(files[name]), MAX_INDEX_BYTES))
     return files
 
 

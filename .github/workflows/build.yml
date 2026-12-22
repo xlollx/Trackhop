@@ -111,7 +111,8 @@ jobs:
       - name: Test unitari
         # :bridge:testDebugUnitTest: the web connectors' contract tests (Robolectric, local mock server only).
         # The daemon stays up between the steps of this job: the next build starts warm.
-        run: gradle :core:test :ytm:test testFullDebugUnitTest :bridge:testDebugUnitTest --stacktrace
+        # InvisibleUpdateTest on the Play build too: the one that talks to a separate Bridge app.
+        run: gradle :core:test :ytm:test testFullDebugUnitTest :bridge:testDebugUnitTest :app:testPlayDebugUnitTest --tests '*InvisibleUpdateTest' --stacktrace
 
       - name: Chiave di debug fissa (se configurata)
         # Con il secret DEBUG_KEYSTORE_BASE64 la firma dell'APK debug resta uguale tra le build,

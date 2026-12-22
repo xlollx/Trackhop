@@ -206,8 +206,12 @@ object EncryptedBackup {
     /** An entry with nothing in it (a notification channel's secrets not entered yet): not a sign-in to keep. */
     private fun blank(t: Tokens?): Boolean = t == null || (t.accessToken.isBlank() && t.refreshToken.isNullOrBlank() && t.extra.values.all { it.isBlank() })
 
-    /** Vault entries that never travel: a shared playlist's key is this device's own (its group stays here too). */
-    private fun local(id: String): Boolean = id.startsWith(com.xlollx.songport.shared.SharedGroups.tokenKey(""))
+    /**
+     * Vault entries that never travel: a shared playlist's key is this device's own (its group stays
+     * here too), and a web plugin's key belongs to an install that is not in the backup.
+     */
+    private fun local(id: String): Boolean = id.startsWith(com.xlollx.songport.shared.SharedGroups.tokenKey("")) ||
+        id.startsWith(com.xlollx.songport.plugins.PluginStore.vaultId(""))
 
     /**
      * This Trackhop's secrets: the vault (without what [isWeb] says is a web sign-in, and without the

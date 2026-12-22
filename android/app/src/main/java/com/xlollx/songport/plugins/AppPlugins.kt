@@ -1,11 +1,8 @@
 package com.xlollx.songport.plugins
 
 import android.content.Context
-import androidx.core.content.pm.PackageInfoCompat
 import com.xlollx.songport.BuildConfig
 import com.xlollx.songport.platform.AndroidEnv
-import com.xlollx.songport.providers.BridgePlugin
-import com.xlollx.songport.providers.PluginSigning
 import java.io.File
 
 /**
@@ -17,8 +14,9 @@ import java.io.File
  *   `PLUGINS_ANY_WEB_URL` is switched on for them in build.gradle (a build constant, never a user
  *   setting; off).
  * - The GitHub and F-Droid builds read the whole list and add any valid web plugin by its address.
- * - Every build checks the plugin apps installed here against the registry the same way
- *   ([installedApps]); only the GitHub and F-Droid builds list or name them.
+ *
+ * The plugin app next to Trackhop, and how the app finds and trusts it, has nothing to do with this
+ * (BridgePlugin, PluginSigning): none of its accounts or syncs ever goes through here.
  */
 object AppPlugins {
     val policy = PluginPolicy(
@@ -40,28 +38,10 @@ object AppPlugins {
 
     fun catalog(ctx: Context): PluginCatalog = PluginCatalog(registryDir(ctx), policy.channel, policy.platform, policy.appVersion)
 
-    fun trust(ctx: Context): PluginTrust = PluginTrust(registryDir(ctx))
-
     fun installer(): PluginInstaller = PluginInstaller(policy)
 
     /** The clients of the installed web plugins; their log lines go to the app's log (id, call, outcome, time only). */
     fun web(ctx: Context): WebPlugins = web ?: synchronized(this) {
         web ?: AndroidEnv.of(ctx.applicationContext).let { env -> WebPlugins(store(ctx), log = { env.log("Plugins", it) }) }.also { web = it }
-    }
-
-    /** An installed app that declares itself a plugin, with what the registry says about it. */
-    class InstalledApp(val label: String, val packageName: String, val verdict: PluginTrust.Verdict)
-
-    /**
-     * The installed apps that declare themselves plugins, each checked against the registry's list
-     * [apps] (Trackhop's own packages against the built-in list, as before). Off the main thread.
-     */
-    fun installedApps(ctx: Context, apps: List<PluginTrust.App>?): List<InstalledApp> {
-        val pm = ctx.packageManager
-        return BridgePlugin.installedPlugins(ctx).map { p ->
-            val signers = PluginSigning.read(pm, p.packageName)
-            val code = runCatching { PackageInfoCompat.getLongVersionCode(pm.getPackageInfo(p.packageName, 0)) }.getOrDefault(0L)
-            InstalledApp(p.label, p.packageName, PluginTrust.verdict(apps, p.packageName, signers?.current.orEmpty(), signers?.past.orEmpty(), code))
-        }
     }
 }

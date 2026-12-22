@@ -29,8 +29,7 @@ data class PluginPolicy(
  *   registry's copy is used (and the address must be the listed one, unless the plugin is self-hosted);
  *   otherwise it is added only where [PluginPolicy.anyWebByUrl] is on, as "not in the list", and only
  *   when its manifest says it answers at that very address.
- * - App plugins are never installed by Trackhop: one of the list is shown ([Found.App]); a pasted one is
- *   refused.
+ * - App plugins are never installed by Trackhop: refused.
  */
 class PluginInstaller(private val policy: PluginPolicy, private val net: PluginNet = PluginNet.shared) {
 
@@ -43,8 +42,6 @@ class PluginInstaller(private val policy: PluginPolicy, private val net: PluginN
 
     sealed class Found {
         class Web(val candidate: Candidate) : Found()
-        /** An app plugin of the list: installed by the user from outside Trackhop. */
-        class App(val entry: PluginCatalog.Entry) : Found()
         class Refused(val reason: Reason, val detail: String? = null) : Found()
     }
 
@@ -76,7 +73,6 @@ class PluginInstaller(private val policy: PluginPolicy, private val net: PluginN
         val m = entry.manifest
         return when {
             !PluginCatalog.offeredBy(policy.channel, m) -> Found.Refused(Reason.NOT_LISTED)
-            m.kind == PluginKind.APP -> Found.App(entry)
             !m.runsOn(policy.platform) -> Found.Refused(Reason.OTHER_PLATFORM)
             entry.needs != null -> Found.Refused(Reason.NEEDS_NEWER_APP, entry.needs.toString())
             else -> Found.Web(Candidate(m, m.web?.base, listed = true))
@@ -93,7 +89,6 @@ class PluginInstaller(private val policy: PluginPolicy, private val net: PluginN
         }
         snapshot.byId(m.id)?.let { entry ->
             val listed = entry.manifest
-            if (listed.kind != PluginKind.WEB) return Found.Refused(Reason.NOT_WEB)
             // A fixed-address plugin of the list is found by its address above: here it would be another address claiming its id.
             if (listed.web?.selfHosted != true) return Found.Refused(Reason.WRONG_ADDRESS, listed.web?.base)
             return when (val f = fromCatalog(entry)) {
@@ -109,7 +104,8 @@ class PluginInstaller(private val policy: PluginPolicy, private val net: PluginN
     suspend fun withAddress(candidate: Candidate, address: String): Found {
         val web = candidate.manifest.web ?: return Found.Refused(Reason.NOT_WEB)
         val base = selfHostedBase(address, web.path) ?: return Found.Refused(Reason.NOT_AN_ADDRESS)
-        return when (val r = fetchManifest(base)) {
+        // The user's own server, wherever its name leads (a domain that answers with a home address, too): as its calls go.
+        return when (val r = fetchManifest(base, PluginNet.Reach.HOME)) {
             is Fetched.No -> r.refused
             is Fetched.Ok -> if (r.manifest.id != candidate.manifest.id) Found.Refused(Reason.WRONG_ADDRESS)
             else Found.Web(Candidate(candidate.manifest, base, candidate.listed))
@@ -135,8 +131,7 @@ class PluginInstaller(private val policy: PluginPolicy, private val net: PluginN
         class No(val refused: Found.Refused) : Fetched()
     }
 
-    private suspend fun fetchManifest(base: String): Fetched {
-        val reach = reachOf(base)
+    private suspend fun fetchManifest(base: String, reach: PluginNet.Reach = reachOf(base)): Fetched {
         net.refusal(base, reach)?.let { return Fetched.No(Found.Refused(Reason.UNREACHABLE, it)) }
         val answer = try {
             net.get("$base/manifest.json", reach, emptyMap(), PluginManifests.MAX_CHARS.toLong() * 4, 15_000)

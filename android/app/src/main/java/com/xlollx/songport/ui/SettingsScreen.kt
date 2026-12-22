@@ -497,7 +497,8 @@ fun SettingsScreen(
         // ---------------------------------------------------------------- Web plugins (2.4)
         // Every build: web plugins are data only (Trackhop reads their answers, never runs their code).
         // The store builds list only their own list's (official, listed for them): see AppPlugins.
-        PrefSection(stringResource(R.string.plugins24_title), accent = JobColor.PINK, description = stringResource(R.string.plugins24_section_desc)) {
+        // Not there at all until plugins are switched on.
+        if (com.xlollx.songport.plugins.PluginsSwitch.shown) PrefSection(stringResource(R.string.plugins24_title), accent = JobColor.PINK, description = stringResource(R.string.plugins24_section_desc)) {
             var webPluginsOpen by rememberSaveable { mutableStateOf(false) }
             PrefRow(Icons.Filled.Extension, stringResource(R.string.plugins24_open), stringResource(R.string.plugins24_open_desc)) { webPluginsOpen = true }
             if (webPluginsOpen) PluginsDialog { webPluginsOpen = false }

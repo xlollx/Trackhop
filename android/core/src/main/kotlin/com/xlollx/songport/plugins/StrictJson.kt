@@ -15,8 +15,12 @@ object StrictJson {
 
     private val number = Regex("""-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?""")
 
+    /** Objects and arrays inside one another: far more than any answer or manifest needs, far less than a stack holds. */
+    const val MAX_DEPTH = 64
+
     /** [text] parsed, or [Invalid]. */
     fun parse(text: String): JsonElement {
+        if (tooDeep(text)) throw Invalid("not valid here: nested more than $MAX_DEPTH levels deep")
         val element = try {
             PluginManifests.strict.parseToJsonElement(text)
         } catch (e: Exception) {
@@ -24,6 +28,22 @@ object StrictJson {
         }
         problem(text)?.let { throw Invalid(it) }
         return element
+    }
+
+    private fun tooDeep(text: String): Boolean {
+        var depth = 0
+        var inString = false
+        var i = 0
+        while (i < text.length) {
+            when (text[i]) {
+                '\\' -> if (inString) i++
+                '"' -> inString = !inString
+                '{', '[' -> if (!inString && ++depth > MAX_DEPTH) return true
+                '}', ']' -> if (!inString) depth--
+            }
+            i++
+        }
+        return false
     }
 
     /** The first key written twice in the same object of [text] (already valid JSON), or null. */

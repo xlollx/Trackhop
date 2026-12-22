@@ -5,12 +5,25 @@ this file records what phase 1 builds, the rules each build follows, and what is
 `android/core/src/main/kotlin/com/xlollx/songport/plugins/` (shared by the app, Desktop and Docker),
 the registry skeleton in `plugins-registry/` (to become the repository `xlollx/trackhop-plugins`).
 
+## Nobody notices (the first requirement)
+
+- Everything people could see is behind one constant, `PluginsSwitch.ON` (core), **off**: no page, row,
+  onboarding page, card, address, API call or command in any build, nothing downloaded, no file
+  written. Even when on, it stays hidden until `PluginRegistry.KEYS` holds a key. Merging the branch
+  changes nothing for anyone.
+- The Bridge keeps its own path (`BridgePlugin`, `PluginSigning`, `PluginRelay`, the
+  `*BridgeProvider`s): phase 1 touches none of those files, no account or sync moves, no stored id
+  changes. Web plugins only add.
+- Tests: `InvisibleUpdateTest` (app; on the Play build it talks to a stand-in Bridge from before slots,
+  a current one and a newer one) and `InvisiblePluginsTest` (Desktop, Docker, Microsoft Store). Both
+  start from `core/src/test/resources/invisible/store-2.4.5.json`, written by the engine of 2.4.5.
+
 ## Two kinds of plugin
 
 | Kind | What it is | Installed by | Runs where |
 |---|---|---|---|
 | **web** | An address that answers the small HTTP+JSON contract below, described by a manifest. Data only: Trackhop never downloads or runs code. | Trackhop itself, after the user allows each capability | Android (every build), Desktop, Docker |
-| **app** | A separate app (Android APK, like Trackhop Bridge or the Scrobbler) | The user, from outside Trackhop (browser, Obtainium, F-Droid). Trackhop never installs it | Android |
+| **app** | A separate app (Android APK). In the manifest format only: phase 1 neither lists, checks nor calls one | The user, from outside Trackhop | Android, later |
 
 ## Manifest (format 1)
 
@@ -37,13 +50,13 @@ cannot say (repeated keys, hosts, urlPattern wildcards) with the same rules as t
 - Repository `xlollx/trackhop-plugins` (skeleton in `plugins-registry/`): one `plugins/<id>.json` per
   plugin, added by pull request; CI checks schema, rules, id/file name, version bump, and runs the
   conformance check on web plugins.
-- Published on Pages: `index.json` (everything), `index-play.json` (official web plugins with
-  `play: true` only), `trust.json` (app plugins: id, package, certificates; no names or texts), each
+- Published on Pages: `index.json` (everything) and `index-play.json` (official web plugins with
+  `play: true` only), each
   with a detached Ed25519 signature `<file>.sig` made in the publishing workflow (secret
   `REGISTRY_SIGNING_KEY`). The apps pin the public key (`PluginRegistry.KEYS`, a placeholder until the
   key exists: until then no catalog is used).
 - The app caches the last good files, refreshes them once a day, and works offline from the cache. A
-  file older than the cached one is refused (no rollback). Entries that fail the checks are skipped
+  file older than the last one accepted is refused, even when the cached copy got damaged (no rollback). Entries that fail the checks are skipped
   one by one; a newer manifest format is skipped as "needs a newer Trackhop".
 
 ## What each build offers (rules as of 15/12, coordinator message)
@@ -53,8 +66,7 @@ cannot say (repeated keys, hosts, urlPattern wildcards) with the same rules as t
 - Google Play and AppGallery (`STORE_BUILD`), and the Microsoft Store package of Desktop
   (`officialOnly`): only official web plugins with `play: true`. They fetch `index-play.json` and filter
   again on their side. Never an app plugin, never the Bridge, never an unofficial service.
-- GitHub, F-Droid, Desktop, Docker: the whole `index.json` (app plugins shown with where to get them,
-  except in the builds that already contain what the plugin adds, such as the Bridge in GitHub/F-Droid).
+- GitHub, F-Droid, Desktop, Docker: every web plugin of `index.json`. App plugins are left out.
 
 **Adding a web plugin by pasting its address**
 
@@ -68,22 +80,13 @@ cannot say (repeated keys, hosts, urlPattern wildcards) with the same rules as t
   catalog stays filtered to `play: true`.
 - The consent sheet says when a plugin is not in the Trackhop plugin list.
 
-**App plugins (APK)**
+**App plugins (APK)**: not in phase 1. A first draft had a second signed file (`trust.json`), a check of
+installed apps against it and a section listing them; nothing used the result, so it was taken out
+(it is in this branch's history). It belongs with the `describe` API and the multi-plugin registry of
+`plugins-design.md` §4.1. The Play build's existing Settings › Plugins section is unchanged.
 
-- Every Android build, Play included, detects an installed app plugin and checks its signing
-  certificate against the registry's `trust.json` (the same check everywhere). The Bridge and Trackhop's
-  own packages keep their built-in list (`PluginSigning.TRUSTED`), so they work offline and no registry
-  entry can change who may sign them.
-- The store builds never list, name, link, download or install an app plugin, and never say where to
-  get one. Settings › Web plugins shows plugin apps (the list's and the installed ones, with their
-  check) in the GitHub and F-Droid builds only (`PluginApps` in `src/full` and `src/storeCommon`); the
-  texts about them live in `src/full/res`, so the store APKs do not carry them. The Play build keeps its
-  existing Settings › Plugins section (installed connector apps, neutral wording) unchanged.
-- Phase 1 checks and shows them; calling a third-party app plugin needs the `describe` API and the
-  multi-plugin registry of `plugins-design.md` §4.1 (not built yet). The Bridge keeps its current path.
-
-**Onboarding**: the "Plugins" page is shown in the non-store builds only (roadmap, 2.4), one switch
-(`PluginsOnboarding`) to change it.
+**Onboarding**: the "Plugins" page is for the non-store builds only (roadmap, 2.4;
+`PluginsOnboarding`), once plugins are switched on.
 
 **Site**: trackhop.org/plugins lists the whole catalog; `?from=play` shows only official `play: true`
 web plugins, with a "Show all plugins" button at the bottom (on the site only, never in the app).
@@ -103,37 +106,47 @@ All paths are under the plugin's base address; answers are JSON objects, at most
 | write | `POST add` / `POST remove` `{"playlist", "tracks": [id]}` | `{}` |
 
 Playlist: `{id, name, description?, count?, owned?, url?}`. Track: `{id, title, artists[], album?,
-durationMs?, isrc?, explicit?, url?}` (the field names of the APK interface, `docs/plugin-interface.md`).
+durationMs?, isrc?, explicit?, url?}`.
 Errors: an HTTP error status, optionally with `{"error": {"code", "message"}}`. Static hosting works for
 the GET part (a plugin can be a folder of JSON files on GitHub Pages).
 
 What the runtime enforces: https only (a self-hosted address on the home network may use http); for a
-fixed address, names that resolve to private, loopback or link-local addresses are refused; no
+fixed address, names that resolve to private, loopback or link-local addresses are refused (IPv4 ones
+carried inside NAT64, 6to4 and mapped IPv6 addresses too); no
 redirects, no cookies, no extra headers; 10 s to connect, 30 s per call; answers capped while reading;
 at most 4 calls at once per plugin; 5 failures in a row pause it for 5 minutes; nothing is asked for a
 capability the user did not allow; the link sent for `links` must match `urlPatterns`; addresses in
-answers are never fetched; the log has the plugin id, the call, the time and the outcome, never
+answers are never fetched; a playlist past the limits, or whose pages repeat, is an error and never a
+shorter list (a sync that removes would take the rest for removed songs); the log has the plugin id, the call, the time and the outcome, never
 arguments or answers. Each plugin's state, key (token vault, `plugin:<id>`) and files
-(`<data>/plugins/<id>/`) are its own and are wiped when it is removed.
+(`<data>/plugins/<id>/`) are its own and are wiped when it is removed. Its key does not travel in the
+encrypted backup, because installs do not either (both to do together, before switching on).
+
+An update from the list waits for the user when it changes the address, the key's header, `official`, or
+(with links allowed) adds link patterns.
 
 ## Where it is built (phase 1)
 
 | Step | What | Where |
 |---|---|---|
 | a | Manifest model, strict JSON reader, validator, versions, link patterns; JSON Schema and shared fixtures | `core/.../plugins/{PluginManifest,StrictJson,PluginVersions,UrlPatterns}.kt`, `plugins-registry/{schema,tests/fixtures,tools/validate.py}` |
-| b | Registry client: signed files, cache, once-a-day refresh, offline, rollback refusal, store filter, trust list | `core/.../plugins/{PluginNet,PluginRegistry,PluginCatalog,PluginTrust}.kt`; `plugins-registry/tools/build_index.py`, `check_changes.py`, workflows |
+| b | Registry client: signed files, cache, once-a-day refresh, offline, rollback refusal, store filter | `core/.../plugins/{PluginNet,PluginRegistry,PluginCatalog}.kt`; `plugins-registry/tools/build_index.py`, `check_changes.py`, workflows |
 | c | Web plugin runtime (contract above), install store (consent, key, own folder), installer (catalog, pasted address, self-hosted, the build's rules); demo plugin and conformance check | `core/.../plugins/{WebPlugin,PluginStore,PluginInstaller}.kt`; `plugins-registry/examples/demo-source/server.py`, `tools/conformance.py` |
-| d | Android: Settings › Web plugins (all builds), consent sheet, on/off, what it may do, remove, pending updates; plugin apps in the GitHub/F-Droid builds only; welcome page (non-store builds) | `app/.../plugins/AppPlugins.kt`, `app/.../ui/PluginsScreen.kt`, `app/src/{full,storeCommon}/.../ui/PluginApps.kt`, `OnboardingScreen.kt`, `build.gradle` (`PLUGINS_ANY_WEB_URL`) |
+| d | Android: Settings › Web plugins (all builds), consent sheet, on/off, what it may do, remove, pending updates; welcome page (non-store builds) | `app/.../plugins/AppPlugins.kt`, `app/.../ui/PluginsScreen.kt`, `OnboardingScreen.kt`, `build.gradle` (`PLUGINS_ANY_WEB_URL`) |
 | e | Desktop and Docker: /settings/plugins, the API's /plugins, `trackhop plugins`; admin only on a shared server; Microsoft Store package = store rules | `server/.../PluginsWeb.kt` (+ hooks in Web, ApiParity, ApiDocs, Cli, CliCommands, SettingsWeb, Main) |
-| f | trackhop.org/plugins (the list, read from the registry's signed index; `?from=play` = the store list); the app interface moved to /plugin-interface | `docs/plugins.md`, `docs/plugin-interface.md` |
+| f | trackhop.org/plugins (the list, read from the registry's signed index; `?from=play` = the store list): drafts, not published | `plugins-registry/site/` |
 
-Not yet wired: the installed web plugins are not offered as sources or targets in the sync editor
-(the engine's `MusicProvider` adapter is the next step); the registry has no key yet, so every build
-shows "the plugin list is not available yet" until `PluginRegistry.KEYS` holds the published key.
+**Before switching on**
 
-**Translations (TODO).** The new texts are in English only; Android falls back to English in the
-other 11 languages until they are filled. Main (`values/strings.xml`, 51 keys), through the helper
-workflow's `translate` action with these keys: plugins24_title plugins24_section_desc plugins24_open plugins24_open_desc plugins24_installed plugins24_installed_badge plugins24_manage plugins24_catalog plugins24_catalog_empty plugins24_catalog_offline plugins24_refresh plugins24_add_address plugins24_add_address_desc plugins24_address_hint plugins24_add plugins24_needs_newer plugins24_unofficial plugins24_not_listed plugins24_consent_title plugins24_consent_by plugins24_consent_from plugins24_cap_playlists plugins24_cap_links plugins24_cap_search plugins24_cap_write plugins24_cap_sign_in plugins24_key_label plugins24_key_help plugins24_server_desc plugins24_server_address plugins24_continue plugins24_allow plugins24_done plugins24_remove plugins24_remove_confirm plugins24_delisted plugins24_update_waiting plugins24_update_pending plugins24_approve plugins24_paused plugins24_err_install plugins24_err_address plugins24_err_not_listed plugins24_err_not_plugin plugins24_err_invalid plugins24_err_platform plugins24_err_wrong_address plugins24_err_reserved plugins24_err_unreachable onboarding_plugins_title onboarding_plugins_text.
-GitHub/F-Droid only (`src/full/res/values/strings.xml`, 10 keys; the helper reads main's file only, so
-these go by hand into `src/full/res/values-*/strings.xml`): plugins24_err_app plugins24_apps plugins24_app_section plugins24_app_note plugins24_app_get plugins24_app_verified plugins24_app_not_listed plugins24_app_other_signature plugins24_app_too_old plugins24_app_unknown. The Desktop/Docker page's texts are in
-English only for now (not yet in the server's string table).
+1. The maintainer creates the registry key (secret `REGISTRY_SIGNING_KEY`, public half in
+   `PluginRegistry.KEYS`), the repository `xlollx/trackhop-plugins`, and publishes the list.
+2. Web plugins as sources in the sync editor (a `MusicProvider` over `WebPlugins`): not written. Without it
+   an installed plugin does nothing. It must fail, not skip, on a track it cannot read when the sync
+   removes, and refresh the list daily (today only opening the page does), so a delisted plugin stops.
+3. Installs and keys in the encrypted backup.
+4. Translations, then `PluginsSwitch.ON = true`, the site pages and the user guide.
+
+**Translations (TODO).** English and Italian are there; the other 10 languages fall back to English. Keys in
+main's `values/strings.xml` (51): every `plugins24_*` and `onboarding_plugins_*`, at the bottom of the
+file; through the helper workflow's `translate` action. The Desktop/Docker page's texts are in English
+only (not in the server's string table).

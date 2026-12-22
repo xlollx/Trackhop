@@ -8,8 +8,7 @@ import java.util.Base64
 
 /**
  * The plugin registry (`xlollx/trackhop-plugins`, published on GitHub Pages): where its files are,
- * and the key they must be signed with. Every file Trackhop reads from it ([PluginCatalog],
- * [PluginTrust]) comes with a detached Ed25519 signature (`<file>.sig`, base64) made by the registry's
+ * and the key they must be signed with. Every file Trackhop reads from it ([PluginCatalog]) comes with a detached Ed25519 signature (`<file>.sig`, base64) made by the registry's
  * publishing workflow; a file whose signature does not check against [KEYS] is not used, nor is any
  * file while [KEYS] is empty.
  */
@@ -58,7 +57,8 @@ enum class RegistryProblem {
  * One signed file of the registry, cached in [dir]: the last good copy is kept and used when the
  * network is not there. A copy is good when its signature checks; a newer download replaces it only
  * when it is good too and not older ([generatedOf]: the time the registry wrote it), so an old
- * file served again cannot bring back a plugin the registry has taken out.
+ * file served again cannot bring back a plugin the registry has taken out. That time is remembered
+ * apart from the copy: a copy that got damaged is replaced, never by an older file.
  */
 internal class SignedFile(
     private val dir: File,
@@ -105,7 +105,7 @@ internal class SignedFile(
     suspend fun refresh(force: Boolean, maxAgeMs: Long): Outcome {
         if (keys.isEmpty()) return Outcome(null, RegistryProblem.NOT_CONFIGURED)
         val old = cached()
-        val meta = if (old != null) meta() else null
+        val meta = meta()
         if (old != null && !force && clock() - old.checkedAt in 0 until maxAgeMs) return Outcome(old, null)
         val headers = if (old != null && meta?.etag != null) mapOf("If-None-Match" to meta.etag) else emptyMap()
         val answer = try {
@@ -128,7 +128,7 @@ internal class SignedFile(
         if (!verified(bytes, signature.text)) return Outcome(old, RegistryProblem.BAD_SIGNATURE)
         unreadable(answer.text)?.let { return Outcome(old, it) }
         val generated = generatedOf(answer.text) ?: return Outcome(old, RegistryProblem.BAD_FILE, "no \"generated\" time")
-        if (old != null && meta != null && generated < meta.generated) return Outcome(old, RegistryProblem.ROLLBACK)
+        if (meta != null && generated < meta.generated) return Outcome(old, RegistryProblem.ROLLBACK)
         dir.mkdirs()
         AtomicFiles.write(body, bytes)
         AtomicFiles.write(sig, signature.text.trim())
