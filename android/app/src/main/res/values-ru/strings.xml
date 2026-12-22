@@ -393,6 +393,7 @@
     <string name="tools_make_run">Создать</string>
     <string name="tools_make_done">«%1$s» создан, треков: %2$d</string>
     <string name="tools_make_done_parts">Создано плейлистов: %1$d, треков: %2$d</string>
+    <string name="tools_make_partly">Создано плейлистов: %1$d из %2$d. «Продолжить» создаст остальные.</string>
     <string name="tools_make_failed">Не удалось добавить треков: %1$d</string>
     <string name="tools_make_cannot_create">%1$s не может создавать плейлисты отсюда.</string>
     <string name="tools_make_copy_suffix">%1$s (копия)</string>

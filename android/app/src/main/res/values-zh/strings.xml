@@ -387,6 +387,7 @@
     <string name="tools_make_run">创建</string>
     <string name="tools_make_done">已创建“%1$s”，共 %2$d 首歌曲</string>
     <string name="tools_make_done_parts">已创建 %1$d 个歌单，共 %2$d 首歌曲</string>
+    <string name="tools_make_partly">已创建 %1$d 个歌单，共 %2$d 个。“继续”会创建其余的。</string>
     <string name="tools_make_failed">%1$d 首歌曲无法添加</string>
     <string name="tools_make_cannot_create">%1$s 无法在此创建歌单。</string>
     <string name="tools_make_copy_suffix">%1$s（副本）</string>

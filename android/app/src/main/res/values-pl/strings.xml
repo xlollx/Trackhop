@@ -393,6 +393,7 @@
     <string name="tools_make_run">Utwórz</string>
     <string name="tools_make_done">Utworzono „%1$s” (utwory: %2$d)</string>
     <string name="tools_make_done_parts">Utworzono playlisty: %1$d, utwory: %2$d</string>
+    <string name="tools_make_partly">Utworzono playlisty: %1$d z %2$d. „Dalej” tworzy pozostałe.</string>
     <string name="tools_make_failed">Nie udało się dodać utworów: %1$d</string>
     <string name="tools_make_cannot_create">%1$s nie pozwala tworzyć playlist stąd.</string>
     <string name="tools_make_copy_suffix">%1$s (kopia)</string>

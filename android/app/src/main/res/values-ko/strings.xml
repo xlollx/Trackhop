@@ -387,6 +387,7 @@
     <string name="tools_make_run">만들기</string>
     <string name="tools_make_done">“%1$s” 생성됨, %2$d곡</string>
     <string name="tools_make_done_parts">플레이리스트 %1$d개 생성됨, %2$d곡</string>
+    <string name="tools_make_partly">플레이리스트 %2$d개 중 %1$d개 생성됨. 계속을 누르면 나머지를 만듭니다.</string>
     <string name="tools_make_failed">%1$d곡을 추가하지 못했어요</string>
     <string name="tools_make_cannot_create">%1$s에서는 여기서 플레이리스트를 만들 수 없어요.</string>
     <string name="tools_make_copy_suffix">%1$s (복사본)</string>

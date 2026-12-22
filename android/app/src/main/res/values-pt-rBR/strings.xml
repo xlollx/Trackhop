@@ -389,6 +389,7 @@
     <string name="tools_make_run">Criar</string>
     <string name="tools_make_done">“%1$s” criada com %2$d faixas</string>
     <string name="tools_make_done_parts">%1$d playlists criadas, %2$d faixas</string>
+    <string name="tools_make_partly">%1$d de %2$d playlists criadas. Continuar cria as outras.</string>
     <string name="tools_make_failed">%1$d faixas não puderam ser adicionadas</string>
     <string name="tools_make_cannot_create">%1$s não consegue criar playlists a partir daqui.</string>
     <string name="tools_make_copy_suffix">%1$s (cópia)</string>

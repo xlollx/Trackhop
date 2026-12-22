@@ -389,6 +389,7 @@
     <string name="tools_make_run">Oluştur</string>
     <string name="tools_make_done">“%1$s” %2$d parçayla oluşturuldu</string>
     <string name="tools_make_done_parts">%1$d çalma listesi oluşturuldu, %2$d parça</string>
+    <string name="tools_make_partly">%2$d çalma listesinden %1$d tanesi oluşturuldu. Devam, kalanları oluşturur.</string>
     <string name="tools_make_failed">%1$d parça eklenemedi</string>
     <string name="tools_make_cannot_create">%1$s buradan çalma listesi oluşturamıyor.</string>
     <string name="tools_make_copy_suffix">%1$s (kopya)</string>

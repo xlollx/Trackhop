@@ -389,6 +389,7 @@
     <string name="tools_make_run">Crea</string>
     <string name="tools_make_done">“%1$s” creata con %2$d brani</string>
     <string name="tools_make_done_parts">%1$d playlist create, %2$d brani</string>
+    <string name="tools_make_partly">%1$d playlist su %2$d create. Continua crea le altre.</string>
     <string name="tools_make_failed">%1$d brani non aggiunti</string>
     <string name="tools_make_cannot_create">%1$s non può creare playlist da qui.</string>
     <string name="tools_make_copy_suffix">%1$s (copia)</string>

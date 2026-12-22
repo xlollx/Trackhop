@@ -389,6 +389,7 @@
     <string name="tools_make_run">Erstellen</string>
     <string name="tools_make_done">„%1$s“ mit %2$d Titeln erstellt</string>
     <string name="tools_make_done_parts">%1$d Playlists erstellt, %2$d Titel</string>
+    <string name="tools_make_partly">%1$d von %2$d Playlists erstellt. „Weiter“ erstellt die übrigen.</string>
     <string name="tools_make_failed">%1$d Titel konnten nicht hinzugefügt werden</string>
     <string name="tools_make_cannot_create">%1$s kann von hier aus keine Playlists erstellen.</string>
     <string name="tools_make_copy_suffix">%1$s (Kopie)</string>
