@@ -1,0 +1,3 @@
+# Files of android/core/src/main/kotlin/com/xlollx/songport taken as they are.
+model/Models.kt
+model/Unplayable.kt
