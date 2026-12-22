@@ -11,6 +11,8 @@ open class Buffer : BufferedSink, BufferedSource {
     override fun readUtf8(): String = readUtf8(size)
     override fun readUtf8(n: Long): String = held.decodeToString(0, n.toInt()).also { held = held.copyOfRange(n.toInt(), held.size) }
     override fun readByteArray(): ByteArray = held.also { held = ByteArray(0) }
+    override fun indexOf(b: Byte, from: Long, to: Long): Long { for (i in from.toInt() until minOf(to, size).toInt()) if (held[i] == b) return i.toLong(); return -1 }
+    override fun skip(n: Long) { held = held.copyOfRange(n.toInt(), held.size) }
     override fun readUtf8Line(): String? {
         if (held.isEmpty()) return null
         val i = held.indexOf('\n'.code.toByte())
@@ -29,4 +31,6 @@ interface BufferedSource : AutoCloseable {
     fun readUtf8(n: Long): String
     fun readByteArray(): ByteArray
     fun readUtf8Line(): String?
+    fun indexOf(b: Byte, from: Long, to: Long): Long
+    fun skip(n: Long)
 }

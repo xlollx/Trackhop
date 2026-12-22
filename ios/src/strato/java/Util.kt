@@ -70,6 +70,30 @@ class IdentityHashMap<K : Any, V>(size: Int = 16) {
     fun containsKey(key: K): Boolean = Id(key) in map
 }
 
+/** Kotlin's own, that can also keep the last used at the end ([byUse]) and drop its oldest at each new entry. */
+open class LinkedHashMap<K, V>(size: Int = 16, load: Float = 0.75f, private val byUse: Boolean = false) : AbstractMutableMap<K, V>() {
+    constructor(from: Map<out K, V>) : this(from.size) { for ((k, v) in from) map[k] = v }
+    private val map = kotlin.collections.LinkedHashMap<K, V>(size)
+    protected open fun removeEldestEntry(eldest: MutableMap.MutableEntry<K, V>?): Boolean = false
+    override val size: Int get() = map.size
+    override fun containsKey(key: K): Boolean = map.containsKey(key)
+    override fun get(key: K): V? {
+        val v = map[key]
+        if (byUse && map.containsKey(key)) { map.remove(key); @Suppress("UNCHECKED_CAST") map.put(key, v as V) }
+        return v
+    }
+    override fun put(key: K, value: V): V? {
+        val new = !map.containsKey(key)
+        val old = if (byUse) map.remove(key) else null
+        val was = map.put(key, value) ?: old
+        if (new) { val eldest = map.entries.first(); if (removeEldestEntry(eldest)) map.remove(eldest.key) }
+        return was
+    }
+    override fun remove(key: K): V? = map.remove(key)
+    override fun clear() = map.clear()
+    override val entries: MutableSet<MutableMap.MutableEntry<K, V>> get() = map.entries
+}
+
 interface SortedMap<K, V> : MutableMap<K, V>
 
 /** Kept in order at each write: small maps only, as the engine's are. */

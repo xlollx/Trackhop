@@ -22,10 +22,15 @@ class Charset private constructor(val name: String) {
         "UTF-16LE" -> CharArray(length / 2) { i -> ((b[at + 2 * i].toInt() and 0xFF) or ((b[at + 2 * i + 1].toInt() and 0xFF) shl 8)).toChar() }.concatToString()
         "UTF-16BE" -> CharArray(length / 2) { i -> ((b[at + 2 * i + 1].toInt() and 0xFF) or ((b[at + 2 * i].toInt() and 0xFF) shl 8)).toChar() }.concatToString()
         "ISO-8859-1" -> CharArray(length) { i -> (b[at + i].toInt() and 0xFF).toChar() }.concatToString()
+        "WINDOWS-1252" -> CharArray(length) { i -> (b[at + i].toInt() and 0xFF).let { if (it in 0x80..0x9F) CP1252[it - 0x80] else it.toChar() } }.concatToString()
         else -> daScrivere("reading $name")
     }
     fun newDecoder(): CharsetDecoder = CharsetDecoder(this)
-    companion object { fun forName(name: String): Charset = Charset(name.uppercase()) }
+    companion object {
+        /** Windows-1252 from 0x80 to 0x9F; the five it leaves empty are the replacement character, as Java reads them. */
+        private const val CP1252 = "\u20AC\uFFFD\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\uFFFD\u017D\uFFFD\uFFFD\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\uFFFD\u017E\u0178"
+        fun forName(name: String): Charset = Charset(name.uppercase())
+    }
 }
 
 object Charsets {

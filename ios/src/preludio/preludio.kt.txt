@@ -1,7 +1,6 @@
 // Generated from src/preludio/preludio.kt.txt, one copy for each package of the engine: the names the
 // JVM gives every file without an import. A file's own package is searched without an import too.
 @file:Suppress("unused", "NOTHING_TO_INLINE", "EXTENSION_SHADOWED_BY_MEMBER", "TYPEALIAS_EXPANSION_DEPRECATION")
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
 
 package @PACCHETTO@
 
@@ -15,11 +14,15 @@ internal typealias Character = java.lang.Character
 internal typealias Integer = java.lang.Integer
 internal typealias InterruptedException = java.lang.InterruptedException
 internal typealias Charsets = java.nio.charset.Charsets
+/** Not Kotlin's own, which is final: four caches of the engine extend it to forget their oldest entry. */
+internal typealias LinkedHashMap<K, V> = java.util.LinkedHashMap<K, V>
 internal typealias Volatile = kotlin.concurrent.Volatile
 @Target(AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY, AnnotationTarget.PROPERTY_GETTER)
 internal annotation class JvmStatic
 
+@OptIn(kotlin.contracts.ExperimentalContracts::class)
 internal inline fun <R> synchronized(lock: Any, block: () -> R): R {
+    kotlin.contracts.contract { callsInPlace(block, kotlin.contracts.InvocationKind.EXACTLY_ONCE) }
     com.xlollx.songport.ios.Monitor.enter()
     try { return block() } finally { com.xlollx.songport.ios.Monitor.exit() }
 }
@@ -43,7 +46,10 @@ internal fun String.codePointAt(index: Int): Int = com.xlollx.songport.ios.codeP
 internal fun String.reader(): java.io.StringReader = java.io.StringReader(this)
 internal fun String.byteInputStream(charset: java.nio.charset.Charset = Charsets.UTF_8): java.io.ByteArrayInputStream = java.io.ByteArrayInputStream(charset.encode(this))
 internal fun ByteArray.inputStream(): java.io.ByteArrayInputStream = java.io.ByteArrayInputStream(this)
-internal fun Char.isLetterOrDigitJvm(): Boolean = this.isLetterOrDigit()
+internal fun ByteArray.toString(charset: java.nio.charset.Charset): String = charset.decode(this)
+internal fun java.io.ByteArrayOutputStream.toString(charset: java.nio.charset.Charset): String = charset.decode(toByteArray())
+internal fun charset(name: String): java.nio.charset.Charset = java.nio.charset.Charset.forName(name)
+internal fun StringBuilder.delete(from: Int, to: Int): StringBuilder = deleteRange(from, to)
 
 internal val <T : Any> T.javaClass: JvmClass get() = JvmClass(this::class)
 internal val <T : Any> kotlin.reflect.KClass<T>.java: JvmClass get() = JvmClass(this)

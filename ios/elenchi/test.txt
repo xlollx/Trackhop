@@ -1,0 +1,15 @@
+# Tests of android/core/src/test/kotlin/com/xlollx/songport run as they are on Kotlin/Native: the ones about the
+# files of percorso.txt that ask nothing of the disk, of the network or of the time zone.
+sync/MatcherTest.kt
+sync/MatcherRealWorldTest.kt
+sync/PlaylistFilesTest.kt
+sync/CsvCodecTest.kt
+sync/NamePatternsTest.kt
+sync/ReorderTest.kt
+sync/TrackLookupTest.kt
+sync/MatchTallyTest.kt
+sync/ShazamShareTest.kt
+sync/ShazamLibraryTest.kt
+sync/TransientNetworkTest.kt
+providers/EntryPositionsTest.kt
+model/RefusedTracksTest.kt

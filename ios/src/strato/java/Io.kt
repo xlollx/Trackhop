@@ -4,7 +4,11 @@ import com.xlollx.songport.ios.daScrivere
 import java.nio.charset.Charset
 import java.nio.charset.Charsets
 
-open class IOException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)
+open class IOException(message: String? = null, cause: Throwable? = null) : Exception(message) {
+    private var why: Throwable? = cause
+    override val cause: Throwable? get() = why
+    fun initCause(t: Throwable?): Throwable { why = t; return this }
+}
 open class InterruptedIOException(message: String? = null) : IOException(message)
 open class FileNotFoundException(message: String? = null) : IOException(message)
 open class EOFException(message: String? = null) : IOException(message)
@@ -105,7 +109,8 @@ class File(path: String) : Comparable<File> {
     constructor(parent: File?, child: String) : this(if (parent == null) child else parent.path.trimEnd('/') + "/" + child)
     val path: String = path.trimEnd('/').ifEmpty { "/" }
     val name: String get() = path.substringAfterLast('/')
-    val parentFile: File? get() = if ('/' in path) File(path.substringBeforeLast('/')) else null
+    /** Never null (Java says null of a name without folders): the engine uses it both ways. */
+    val parentFile: File get() = File(if ('/' in path) path.substringBeforeLast('/') else ".")
     val extension: String get() = name.substringAfterLast('.', "")
     val nameWithoutExtension: String get() = name.substringBeforeLast('.')
     val invariantSeparatorsPath: String get() = path

@@ -4,6 +4,7 @@ package com.xlollx.songport.ios
 
 import kotlin.reflect.KClass
 import kotlinx.cinterop.alloc
+import kotlinx.cinterop.convert
 import kotlinx.cinterop.nativeHeap
 import kotlinx.cinterop.ptr
 import platform.posix.PTHREAD_MUTEX_RECURSIVE
@@ -29,7 +30,7 @@ internal fun daScrivere(what: String): Nothing = throw NotImplementedError("iPho
     private val mutex = nativeHeap.alloc<pthread_mutex_t>().also { m ->
         val kind = nativeHeap.alloc<pthread_mutexattr_t>()
         pthread_mutexattr_init(kind.ptr)
-        pthread_mutexattr_settype(kind.ptr, PTHREAD_MUTEX_RECURSIVE)
+        pthread_mutexattr_settype(kind.ptr, PTHREAD_MUTEX_RECURSIVE.convert())
         pthread_mutex_init(m.ptr, kind.ptr)
     }
     fun enter() { pthread_mutex_lock(mutex.ptr) }
