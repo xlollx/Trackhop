@@ -7,7 +7,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.Executors
 
 /**
  * The notices Trackhop gave, newest first: the app's bell and the server's Notifications page.
@@ -43,7 +42,9 @@ class NotifyHistory(private val file: File, private val now: () -> Long = System
     @Serializable
     private data class Saved(val entries: List<Entry> = emptyList())
 
-    private val io = Executors.newSingleThreadExecutor { r -> Thread(r, "notify-history").apply { isDaemon = true } }
+    /** One thread, so the changes keep their order; idle, it ends after a minute, so none outlives an engine that stopped. */
+    private val io = java.util.concurrent.ThreadPoolExecutor(1, 1, 60, java.util.concurrent.TimeUnit.SECONDS, java.util.concurrent.LinkedBlockingQueue()) { r -> Thread(r, "notify-history").apply { isDaemon = true } }
+        .apply { allowCoreThreadTimeOut(true) }
     private val _entries = MutableStateFlow<List<Entry>>(emptyList())
     val entries: StateFlow<List<Entry>> get() = _entries
 

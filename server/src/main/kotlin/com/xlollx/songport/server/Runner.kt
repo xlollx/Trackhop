@@ -12,6 +12,7 @@ import com.xlollx.songport.sync.SyncState
 import com.xlollx.songport.sync.isTransientNetwork
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -235,10 +236,20 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         return com.xlollx.songport.sync.Timing.isDue(job, now)
     }
 
-    /** Stops the scheduler, the radio listeners and the runs under way (a user removed from a shared server). */
+    /** Stops the scheduler, the radio listeners and the runs under way (a user removed from a shared server); [ended] waits for them. */
     fun stop() {
         radio.stop()
         scope.cancel()
+    }
+
+    /**
+     * Waits for what [stop] cancelled to wind down: a run ends at its next step (a call to a service
+     * under way is answered first), lets go of its sync and writes what it had. Whoever opens the same
+     * data folder next (a shared server restarting a person's Trackhop) waits for this first.
+     */
+    suspend fun ended() {
+        scope.coroutineContext[Job]?.join()
+        radio.ended()
     }
 
     /** The keep-alive running now, if any: one at a time. */

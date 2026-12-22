@@ -93,6 +93,42 @@ class RadioTest {
         assertFalse(runner.radio.isListening(job.id))
     }
 
+    /** A Trackhop that stops (a person's, on a shared server) stops listening: the stream it was reading does not go on adding songs. */
+    @Test fun aStoppedRunnerNoLongerListens() {
+        station = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        station.executor = java.util.concurrent.Executors.newCachedThreadPool()
+        // A station that never ends: a new song every few milliseconds, for as long as someone listens.
+        station.createContext("/stream") { ex ->
+            ex.responseHeaders.add("icy-metaint", "8")
+            ex.sendResponseHeaders(200, 0)
+            runCatching {
+                ex.responseBody.use { out ->
+                    var n = 0
+                    while (true) {
+                        out.write(ByteArray(8) { 0x55 })
+                        val meta = "StreamTitle='Band ${++n} - Song $n';".toByteArray()
+                        val blocks = (meta.size + 15) / 16
+                        out.write(blocks)
+                        out.write(meta.copyOf(blocks * 16))
+                        out.flush()
+                        Thread.sleep(20)
+                    }
+                }
+            }
+        }
+        station.start()
+        val job = radioJob("http://127.0.0.1:${station.address.port}/stream")
+        val runner = Runner(env)
+        runner.radio.tick(LocalDateTime.now())
+        val heard = File(data, "csv/${job.source.playlistId}.csv")
+        waitFor("songs heard") { CsvCodec.parse(heard.readText()).size >= 3 }
+        runner.stop()
+        runBlocking { kotlinx.coroutines.withTimeout(20_000) { runner.ended() } }
+        val then = CsvCodec.parse(heard.readText()).size
+        Thread.sleep(600)
+        assertEquals("songs still arriving after the stop", then, CsvCodec.parse(heard.readText()).size)
+    }
+
     @Test fun aStreamWithoutTitlesSaysSo() {
         startStation(listOf("Band A - Song One"), icy = false)
         val job = radioJob("http://127.0.0.1:${station.address.port}/stream")
