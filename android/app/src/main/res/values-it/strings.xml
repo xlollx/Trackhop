@@ -4849,8 +4849,6 @@
     <string name="plugins24_address_hint">Indirizzo o id</string>
     <string name="plugins24_add">Aggiungi</string>
     <string name="plugins24_needs_newer">Serve Trackhop %1$s o successivo</string>
-    <string name="plugins24_unofficial">Non ufficiale</string>
-    <string name="plugins24_not_listed">Non è nell’elenco dei plugin di Trackhop: quello che dice di sé non è verificato.</string>
     <string name="plugins24_consent_title">Consenti %1$s?</string>
     <string name="plugins24_consent_by">Di %1$s · versione %2$s</string>
     <string name="plugins24_consent_from">Risponde da %1$s</string>
@@ -4874,13 +4872,11 @@
     <string name="plugins24_paused">In pausa dopo più errori di fila</string>
     <string name="plugins24_err_install">Non aggiunto: riprova.</string>
     <string name="plugins24_err_address">Non è l’indirizzo o l’id di un plugin.</string>
-    <string name="plugins24_err_not_listed">Qui si possono aggiungere solo i plugin dell’elenco di Trackhop.</string>
+    <string name="plugins24_err_not_listed">Non è nell’elenco dei plugin di Trackhop.</string>
     <string name="plugins24_err_not_plugin">Questo indirizzo non risponde come un plugin di Trackhop.</string>
     <string name="plugins24_err_invalid">La descrizione di questo plugin non è valida: %1$s</string>
     <string name="plugins24_err_platform">Questo plugin non è per Android.</string>
     <string name="plugins24_err_wrong_address">Questo plugin risponde a un altro indirizzo.</string>
     <string name="plugins24_err_reserved">I plugin con nome org.trackhop arrivano solo dall’elenco dei plugin.</string>
     <string name="plugins24_err_unreachable">Impossibile raggiungerlo: %1$s</string>
-    <string name="onboarding_plugins_title">Plugin</string>
-    <string name="onboarding_plugins_text">I plugin aggiungono quello che Trackhop non include: playlist delle radio, elenchi della comunità, il tuo server. Ognuno chiede prima di fare qualsiasi cosa. Aggiungili quando vuoi, da Impostazioni › Plugin web.</string>
 </resources>

@@ -206,7 +206,7 @@ fun PluginsDialog(onClose: () -> Unit) {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(m.description)
                     Text(stringResource(R.string.plugins24_consent_from, hostOf(p.base)), style = MaterialTheme.typography.bodySmall)
-                    if (!p.listed) Text(stringResource(R.string.plugins24_not_listed), style = MaterialTheme.typography.bodySmall)
+                    if (!p.listed) Text(stringResource(R.string.plugins24_unchecked), style = MaterialTheme.typography.bodySmall)
                     p.pendingParsed?.let { next ->
                         Text(stringResource(R.string.plugins24_update_pending, next.version.toString()), color = MaterialTheme.colorScheme.primary)
                         next.notice?.takeIf { !next.official }?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
@@ -241,7 +241,7 @@ private fun PluginCatalogRow(e: PluginCatalog.Entry, isInstalled: Boolean, onCli
     val badge = when {
         isInstalled -> stringResource(R.string.plugins24_installed_badge)
         e.needs != null -> stringResource(R.string.plugins24_needs_newer, e.needs.toString())
-        !m.official -> stringResource(R.string.plugins24_unofficial)
+        !m.official -> stringResource(R.string.plugins24_note_badge)
         else -> null
     }
     PrefRow(Icons.Filled.Extension, m.name, listOfNotNull(m.description, badge).joinToString(" · "), onClick = onClick)
@@ -264,8 +264,8 @@ private fun ConsentDialog(c: PluginInstaller.Candidate, onDismiss: () -> Unit, o
                 Text(m.description)
                 Text(stringResource(R.string.plugins24_consent_by, m.author, m.version.toString()), style = MaterialTheme.typography.bodySmall)
                 c.host?.let { Text(stringResource(R.string.plugins24_consent_from, it), style = MaterialTheme.typography.bodySmall) }
-                if (!c.listed) Text(stringResource(R.string.plugins24_not_listed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                if (!m.official) m.notice?.let { Text(stringResource(R.string.plugins24_unofficial) + ": " + it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                if (!c.listed) Text(stringResource(R.string.plugins24_unchecked), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                if (!m.official) m.notice?.let { Text(stringResource(R.string.plugins24_note_badge) + ": " + it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 m.capabilities.forEach { cap ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(cap in granted, { on -> granted = if (on) granted + cap else granted - cap })

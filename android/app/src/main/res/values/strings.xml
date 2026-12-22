@@ -4840,7 +4840,7 @@
     <string name="whats_new_24_chooser_body">First the kind of service, then the service. In a sync, an account you already connected is used, not added again.</string>
 
     <!-- Web plugins (2.4): Settings › Web plugins, its consent sheet, and the welcome page about plugins (not shown in the store builds).
-         Every build carries these: no other app and no unofficial service named here (store rules, PluginRulesTest). -->
+         Every build carries these: no other app and no unofficial service named here (store rules, StoreTextsTest). -->
     <string name="plugins24_title">Web plugins</string>
     <string name="plugins24_section_desc">Playlists, links and search from sources on the web. Trackhop never runs their code: it reads their answers, and asks you what each one may do.</string>
     <string name="plugins24_open">Plugin list</string>
@@ -4857,8 +4857,6 @@
     <string name="plugins24_address_hint">Address or id</string>
     <string name="plugins24_add">Add</string>
     <string name="plugins24_needs_newer">Needs Trackhop %1$s or newer</string>
-    <string name="plugins24_unofficial">Unofficial</string>
-    <string name="plugins24_not_listed">Not in the Trackhop plugin list: what it says about itself is not checked.</string>
     <string name="plugins24_consent_title">Allow %1$s?</string>
     <string name="plugins24_consent_by">By %1$s · version %2$s</string>
     <string name="plugins24_consent_from">Answers from %1$s</string>
@@ -4882,13 +4880,11 @@
     <string name="plugins24_paused">Paused after repeated errors</string>
     <string name="plugins24_err_install">Not added: try again.</string>
     <string name="plugins24_err_address">Not a plugin address or id.</string>
-    <string name="plugins24_err_not_listed">Only plugins of the Trackhop plugin list can be added here.</string>
+    <string name="plugins24_err_not_listed">Not in the Trackhop plugin list.</string>
     <string name="plugins24_err_not_plugin">This address does not answer like a Trackhop plugin.</string>
     <string name="plugins24_err_invalid">This plugin’s description is not valid: %1$s</string>
     <string name="plugins24_err_platform">This plugin is not for Android.</string>
     <string name="plugins24_err_wrong_address">This plugin answers at another address.</string>
     <string name="plugins24_err_reserved">Plugins named org.trackhop come from the plugin list only.</string>
     <string name="plugins24_err_unreachable">Could not reach it: %1$s</string>
-    <string name="onboarding_plugins_title">Plugins</string>
-    <string name="onboarding_plugins_text">Plugins add what Trackhop does not include: radio playlists, community lists, your own server. Each one asks before it does anything. Add them whenever you like, from Settings › Web plugins.</string>
 </resources>
