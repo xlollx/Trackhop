@@ -165,7 +165,9 @@ abstract class AudioscrobblerProvider(override val slot: String = "") : Credenti
                 out += Track(id = trackId(t, title, artist), title = title, artists = listOfNotNull(artist))
             }
             page++
-        } while (page <= pages && page <= 50)
+        } while (page <= pages && page <= MAX_LOVED_PAGES)
+        // More loved tracks than are read: a list cut here would pass for the whole one, and the ones past it for removed.
+        if (page <= pages) throw ProviderException("$displayName: more than ${MAX_LOVED_PAGES * 200} loved tracks, and only that many can be read: a list cut there is not synced")
         return out
     }
 
@@ -213,6 +215,8 @@ abstract class AudioscrobblerProvider(override val slot: String = "") : Credenti
         /** The services of this API: their Loved tracks list is called so ([R.string.lastfm_loved] in the app). */
         val SERVICES = setOf("lastfm", "librefm")
         private const val LOVE_SPACING_MS = 300L
+        /** The pages of loved tracks read at most, two hundred tracks a page. */
+        private const val MAX_LOVED_PAGES = 50
         private const val BACKOFF_MS = 5_000L
         /** The session key's place in the account's sign-in ([Tokens.extra]). */
         internal const val SESSION_KEY = SESSION

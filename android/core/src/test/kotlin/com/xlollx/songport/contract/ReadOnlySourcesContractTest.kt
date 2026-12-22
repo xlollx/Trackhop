@@ -52,6 +52,22 @@ class LastFmContractTest : ContractTest() {
         noMoreRequests()
     }
 
+    /** Fifty pages read and Last.fm counts more: an error that says so, never the first ten thousand as the whole list. */
+    @Test fun moreLovedTracksThanAreReadIsAnErrorNotACutList() = runBlocking {
+        signIn()
+        for (p in 1..50) json(page("[${loved(p)}]", p, 51, 10_001))
+        try { lf.tracks(env, MusicProvider.LIKED_ID); fail() } catch (e: ProviderException) { assertTrue(e.message, e.message!!.contains("more than 10000 loved tracks")) }
+        repeat(50) { next() }
+        noMoreRequests()
+    }
+
+    /** The fiftieth page is the last one Last.fm has: the whole list, no error. */
+    @Test fun lovedTracksThatEndAtTheLastPageReadAreTheWholeList() = runBlocking {
+        signIn()
+        for (p in 1..50) json(page("[${loved(p)}]", p, 50, 50))
+        assertEquals(50, lf.tracks(env, MusicProvider.LIKED_ID).size)
+    }
+
     /**
      * Regression: Last.fm's JSON is converted from its XML, and a list of one comes back as a single
      * object instead of an array (seen in the field and handled by the common client libraries; not
@@ -367,6 +383,26 @@ class ListenBrainzContractTest : ContractTest() {
         assertEquals(listOf("A", "B"), ts[0].artists)
         assertEquals(listOf("C"), ts[1].artists)
         assertCall(next(), "GET", host, "/1/playlist/${mbid(1)}")
+    }
+
+    private fun lovedPage(from: Int, total: Int) = """{"count":100,"feedback":[${(from until from + 100).joinToString(",") {
+        """{"created":1700000000,"recording_mbid":"${mbid(it)}","score":1,"track_metadata":{"artist_name":"A","track_name":"Song $it"}}""" }}],"offset":$from,"total_count":$total}"""
+
+    /** Five thousand loved tracks read and ListenBrainz counts more: an error that says so, never the first five thousand as the whole list. */
+    @Test fun moreLovedTracksThanAreReadIsAnErrorNotACutList() = runBlocking {
+        signIn()
+        for (p in 0 until 50) json(lovedPage(p * 100, 5001))
+        try { lb.tracks(env, MusicProvider.LIKED_ID); fail() } catch (e: ProviderException) { assertTrue(e.message, e.message!!.contains("more than 5000 loved tracks")) }
+        repeat(49) { next() }
+        assertEquals("4900", next().query("offset"))
+        noMoreRequests()
+    }
+
+    /** Exactly as many as are read, and ListenBrainz says there are no more: the whole list. */
+    @Test fun lovedTracksThatEndAtTheLastPageReadAreTheWholeList() = runBlocking {
+        signIn()
+        for (p in 0 until 50) json(lovedPage(p * 100, 5000))
+        assertEquals(5000, lb.tracks(env, MusicProvider.LIKED_ID).size)
     }
 
     @Test fun lovedFeedbackPagesByHundred() = runBlocking {

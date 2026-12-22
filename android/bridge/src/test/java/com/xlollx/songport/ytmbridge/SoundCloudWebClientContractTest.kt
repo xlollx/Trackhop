@@ -153,6 +153,29 @@ class SoundCloudWebClientContractTest {
         assertEquals(listOf("999"), l.skipped.map { it.id })
     }
 
+    /** A page of likes that is not JSON is not the last one: an error, never the likes read so far. */
+    @Test fun aPageOfLikesThatIsNotJsonIsAnError() {
+        answer("""{"collection":[{"created_at":"2026-05-01T10:00:00Z","kind":"like","track":${track(301)}}],
+            "next_href":"https://api-v2.soundcloud.com/users/123/track_likes?offset=1714557600000&limit=200"}""")
+        answer("<html>Just a moment</html>")
+        try { sc.tracks("__liked__"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("not JSON")) }
+    }
+
+    /** Ten thousand likes read and more to come: an error that says so, never the first ten thousand as the whole list. */
+    @Test fun moreLikesThanAreReadIsAnErrorNotACutList() {
+        var from = 0L
+        BridgeMock.fixed = { r ->
+            if (r.requestUrl!!.encodedPath == "/me") MockResponse().setBody(me)
+            else if (r.requestUrl!!.encodedPath.endsWith("/track_likes")) {
+                val page = (0 until 200).joinToString(",") { """{"created_at":"2026-05-01T10:00:00Z","kind":"like","track":{"id":${from + it},"kind":"track","title":"T"}}""" }
+                from += 200
+                MockResponse().setBody("""{"collection":[$page],"next_href":"https://api-v2.soundcloud.com/users/123/track_likes?offset=$from&limit=200"}""")
+            } else null
+        }
+        try { sc.tracks("__liked__"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("more than 10000 liked tracks")) }
+        assertEquals(50, BridgeMock.all.count { it.requestUrl!!.encodedPath.endsWith("/track_likes") })
+    }
+
     @Test fun likedTracksFollowNextHrefAndCarryTheLikeDate() {
         answer("""{"collection":[{"created_at":"2026-05-01T10:00:00Z","kind":"like","track":${track(301)}},{"created_at":"2026-04-01T10:00:00Z","kind":"like","playlist":{"id":9}}],
             "next_href":"https://api-v2.soundcloud.com/users/123/track_likes?offset=1714557600000&limit=200"}""")
@@ -680,6 +703,38 @@ class SoundCloudWebClientContractTest {
         answer(set(1001, stub(303)))
         sc.remove("1001", listOf("999"))
         assertEquals(1, BridgeMock.calls.size)
+    }
+
+    /** Every change writes the whole list back: a set that came without its tracks is not an empty one, and nothing is written. */
+    @Test fun aSetReadWithoutItsTracksIsNeverWrittenBack() {
+        val changes = listOf<() -> Unit>(
+            { sc.add("1001", listOf("401")) }, { sc.remove("1001", listOf("301")) }, { sc.reorder("1001", listOf("301")) },
+            { sc.rename("1001", "New name") }, { sc.setPublic("1001", true) },
+        )
+        // An empty object, a body that is not JSON, and an empty body: each time the read is refused.
+        for (body in listOf("{}", "<html>Just a moment</html>", "")) {
+            for (change in changes) {
+                answer(body)
+                try { change(); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.startsWith("SoundCloud")) }
+            }
+        }
+        assertEquals(emptyList<String>(), BridgeMock.calls.filter { it.method != "GET" }.map { it.method })
+        assertEquals(15, BridgeMock.calls.size)
+    }
+
+    /** Fewer tracks than SoundCloud counts for the set (or an entry with no id): written back, the ones left out would leave the set. */
+    @Test fun aSetReadShortOfItsCountIsNeverWrittenBack() {
+        answer("""{"id":1001,"kind":"playlist","title":"Mine","track_count":3,"user_id":123,"tracks":[${stub(301)},${stub(303)}]}""")
+        try { sc.add("1001", listOf("401")); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 2 of the 3")) }
+        answer("""{"id":1001,"kind":"playlist","title":"Mine","track_count":2,"user_id":123,"tracks":[${stub(301)},{"kind":"track"}]}""")
+        try { sc.rename("1001", "New name"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("nothing was changed")) }
+        assertEquals(listOf("GET", "GET"), BridgeMock.calls.map { it.method })
+    }
+
+    /** A set's listing that came without its tracks is an error, not a set with none. */
+    @Test fun aSetListedWithoutItsTracksIsAnError() {
+        answer("{}")
+        try { sc.tracks("1001"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("without its tracks")) }
     }
 
     @Test fun aSetHoldsFiveHundredTracksAtMost() {

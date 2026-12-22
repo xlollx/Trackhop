@@ -191,9 +191,13 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
             val user = Http.enc(creds(ctx).userName)
             val out = ArrayList<Track>()
             var offset = 0
+            var full: Boolean
+            var total: Long? = null
             do {
                 val j = api(ctx, "/1/feedback/user/$user/get-feedback?score=1&metadata=true&count=100&offset=$offset")
                 val items = j["feedback"].arr
+                full = items.size == 100
+                total = j["total_count"].long ?: total
                 for (f in items) {
                     val md = f["track_metadata"]
                     val title = md["track_name"].str ?: continue
@@ -206,7 +210,10 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
                     )
                 }
                 offset += items.size
-            } while (items.size == 100 && offset < 5000)
+            } while (full && offset < MAX_LOVED)
+            // More loved tracks than are read (a full last page, and no count that says it was the end): a
+            // list cut here would pass for the whole one, and the ones past it for removed.
+            if (full && total?.let { offset < it } != false) throw ProviderException("$displayName: more than $MAX_LOVED loved tracks, and only that many can be read: a list cut there is not synced")
             return out
         }
         val mbid = if (!playlistId.startsWith(CREATED_FOR)) playlistId else {
@@ -363,6 +370,8 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
         private const val RECORDING = "https://musicbrainz.org/recording/"
         /** Recordings one add takes (ListenBrainz's MAX_RECORDINGS_PER_ADD). */
         private const val ADD_BATCH = 100
+        /** The loved tracks read at most, a hundred a page. */
+        private const val MAX_LOVED = 5000
 
         /**
          * The positions in [now] (the playlist's recording ids, in order) of the entries [wanted] name:

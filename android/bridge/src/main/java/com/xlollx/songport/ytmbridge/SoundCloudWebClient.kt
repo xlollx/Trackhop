@@ -127,7 +127,14 @@ class SoundCloudWebClient(private val ctx: Context) {
             }
             when {
                 // A call that works shows the session alive: pages that renewed nothing before no longer count.
-                code in 200..299 -> { if (tok != null) SoundCloudRenewal.clearStrikes(ctx); return runCatching { parseJson(text) }.getOrNull() ?: JsonNull }
+                code in 200..299 -> {
+                    if (tok != null) SoundCloudRenewal.clearStrikes(ctx)
+                    val j = runCatching { parseJson(text) }.getOrNull() ?: JsonNull
+                    // A read answered with something that is not JSON says nothing. Read as empty, a set
+                    // would pass for one with no tracks (and be written back so), a page of likes for the last.
+                    if (method == "GET" && j is JsonNull) throw BridgeException("SoundCloud GET ${url.encodedPath}: the answer is not JSON: try again in a while")
+                    return j
+                }
                 code == 404 -> throw NotFound()
                 code == 403 && DataDome.kindOfBody(text) != null -> throw BridgeException(SoundCloudBridge.BLOCKED)
                 (code == 401 || code == 403) && !refreshed -> { refreshed = true; runCatching { clientId(refresh = true) } }
@@ -286,6 +293,8 @@ class SoundCloudWebClient(private val ctx: Context) {
             }
             next = j["next_href"].str?.takeIf { it.isNotBlank() }
         }
+        // More likes than are read: a list cut here would pass for the whole one, and the likes past it for removed.
+        if (next != null) throw BridgeException("SoundCloud: more than $MAX_LIKES liked tracks, and only that many can be read: a list cut there is not synced")
         return out.distinctBy { it["id"].long }
     }
 
@@ -307,7 +316,8 @@ class SoundCloudWebClient(private val ctx: Context) {
 
     /** A set lists its first tracks in full and the rest as stubs (an id only): the stubs are filled in by batch. */
     private fun setTracks(set: JsonElement): List<JsonObject> {
-        val listed = set["tracks"].arr
+        // A set always says its tracks, were it none: an answer without them is not an empty set.
+        val listed = set["tracks"] as? JsonArray ?: throw BridgeException("SoundCloud: the playlist came without its tracks: try again in a while")
         val missing = listed.filter { it["title"] == null }.mapNotNull { it["id"].long }.distinct()
         val fetched = HashMap<Long, JsonObject>()
         missing.chunked(BATCH).forEach { chunk ->
@@ -352,8 +362,22 @@ class SoundCloudWebClient(private val ctx: Context) {
         return PlaylistDto(id, j["title"].str ?: name, 0, owned = true, description = description)
     }
 
-    /** The ids a set lists now, in order, stubs included (a track SoundCloud no longer shows still counts). */
-    fun trackIds(id: String): List<Long> = playlist(id)["tracks"].arr.mapNotNull { it["id"].long }
+    /**
+     * The ids a set lists now, in order, stubs included (a track SoundCloud no longer shows still
+     * counts). Every change is this list written back whole ([put]), so a list that is not the set's
+     * is refused: one that came without its tracks, with an entry that has no id, or with fewer or
+     * more than SoundCloud counts for it (`track_count`). Written back, it would empty the set or
+     * drop the tracks left out.
+     */
+    fun trackIds(id: String): List<Long> {
+        val set = playlist(id)
+        val listed = set["tracks"] as? JsonArray ?: throw BridgeException("SoundCloud: the playlist came without its tracks; nothing was changed: try again in a while")
+        val ids = listed.mapNotNull { it["id"].long }
+        val counted = set["track_count"].long
+        if (ids.size != listed.size || (counted != null && counted != ids.size.toLong()))
+            throw BridgeException("SoundCloud listed ${ids.size} of the ${counted ?: listed.size} tracks of this playlist; nothing was changed: try again in a while")
+        return ids
+    }
 
     private fun put(id: String, fields: JsonObject) {
         api("PUT", "/playlists/${numeric(id)}", jsonObj("playlist" to fields))
