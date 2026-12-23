@@ -4957,4 +4957,8 @@
     <string name="web_session_ended">%1$s: 서비스가 세션을 종료했어요. 다시 로그인할 때까지 이 서비스의 동기화는 실패해요.</string>
     <string name="web_server_no_answer">%1$s에서 응답하는 서버가 없어요. 주소와 포트, 서버가 켜져 있는지 확인하세요.</string>
     <string name="web_server_localhost_docker">%1$s에서 응답하는 서버가 없어요. Docker에서 localhost는 Trackhop 자신의 컨테이너예요. http://192.168.1.10:4533처럼 네트워크에서 쓰는 컴퓨터 주소나 서버 컨테이너의 이름을 입력하세요.</string>
+    <string name="web_origin_title">Trackhop이 이 변경을 받아들이지 않았어요</string>
+    <string name="web_origin_text">변경된 것은 없어요. 요청은 %1$s에서 왔지만 Trackhop의 주소는 %2$s예요. 다른 사이트가 여기의 버튼을 누르지 못하도록 다른 주소에서 온 변경은 거부돼요.</string>
+    <string name="web_origin_proxy">%1$s에서 Trackhop을 연다면 앞에 있는 리버스 프록시가 다른 주소를 전달하고 있는 거예요. 다음 중 하나를 설정하고 다시 시작하세요:</string>
+    <string name="web_origin_other">Trackhop을 여는 주소가 아니라면 다른 사이트가 여기로 보낸 거예요. 아무것도 바꾸지 말고 이 페이지를 닫으세요.</string>
 </resources>

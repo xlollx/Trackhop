@@ -5434,4 +5434,8 @@
     <string name="web_session_ended">%1$s: serwis zakończył sesję. Jego synchronizacje nie będą działać, dopóki nie zalogujesz się ponownie.</string>
     <string name="web_server_no_answer">Pod adresem %1$s nie odpowiada żaden serwer. Sprawdź adres i port oraz czy serwer jest włączony.</string>
     <string name="web_server_localhost_docker">Pod adresem %1$s nie odpowiada żaden serwer. W Dockerze localhost to kontener samego Trackhopa: wpisz adres komputera w sieci, na przykład http://192.168.1.10:4533, albo nazwę kontenera serwera.</string>
+    <string name="web_origin_title">Trackhop nie przyjął tej zmiany</string>
+    <string name="web_origin_text">Nic nie zostało zmienione. Żądanie pochodzi z %1$s, a Trackhop odpowiada pod %2$s. Zmiany z innego adresu są odrzucane, żeby żadna inna strona nie mogła naciskać tu przycisków.</string>
+    <string name="web_origin_proxy">Jeśli otwierasz Trackhop pod %1$s, odwrotne proxy przed nim przekazuje inny adres. Ustaw jedną z tych linii i uruchom ponownie:</string>
+    <string name="web_origin_other">Jeśli to nie jest adres, pod którym otwierasz Trackhop, przysłała cię tu inna strona: zamknij tę stronę i niczego nie zmieniaj.</string>
 </resources>

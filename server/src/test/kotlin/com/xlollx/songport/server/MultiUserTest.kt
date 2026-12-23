@@ -73,6 +73,12 @@ class MultiUserTest {
             client.send(HttpRequest.newBuilder(URI("$base/login")).header("Origin", "https://evil.example").header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString("user=admin&password=admin-secret")).build(), HttpResponse.BodyHandlers.ofString())
         }.statusCode())
+        // The same in a browser, which is told why; nobody is signed in.
+        val told = client.send(HttpRequest.newBuilder(URI("$base/login")).header("Origin", "https://music.example.org").header("Accept", "text/html").header("Content-Type", "application/x-www-form-urlencoded")
+            .POST(HttpRequest.BodyPublishers.ofString("user=admin&password=admin-secret")).build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(403, told.statusCode())
+        assertTrue(told.body(), "SONGPORT_URL=https://music.example.org" in told.body() && "admin-secret" !in told.body())
+        assertFalse(told.headers().firstValue("Set-Cookie").isPresent)
         val admin = signIn("Admin", "admin-secret")
         val page = get("/", admin)
         assertEquals(200, page.statusCode())

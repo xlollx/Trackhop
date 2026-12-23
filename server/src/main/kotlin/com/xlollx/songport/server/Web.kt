@@ -255,7 +255,7 @@ class Web(
         }
         val method = ex.requestMethod.uppercase()
         // A form posted from another site is refused: every change comes from these pages.
-        if (method == "POST" && !sameOrigin({ ex.requestHeaders.getFirst(it) }, env.baseUrl)) return send(ex, 403, "Cross-site request refused", "text/plain")
+        if (method == "POST" && !sameOrigin({ ex.requestHeaders.getFirst(it) }, env.baseUrl)) return otherOrigin(ex)
         val type = ex.requestHeaders.getFirst("Content-Type").orEmpty()
         // A playlist file goes to disk as it arrives, never whole into memory (#67): a library can be big.
         if (method == "POST" && path == listOf("files") && type.startsWith("multipart/form-data")) return uploadToDisk(ex, type)
@@ -386,6 +386,14 @@ class Web(
 
     internal fun page(title: String, body: String, refresh: Int? = null, wide: Boolean = false, heading: String? = null) =
         Html.page(title, body, version, refresh, edition, currentPath.get().orEmpty(), account, theme = Theme.of(env), look = Look.attrs(env), banner = updateBanner() + storageBanner() + offlineBanner(), wide = wide, heading = heading)
+
+    /** A change that did not come from these pages ([sameOrigin]): refused, and a browser is told why. */
+    private fun otherOrigin(ex: HttpExchange) {
+        val header = { name: String -> ex.requestHeaders.getFirst(name) }
+        if (!OriginRefused.isPage(header)) return send(ex, 403, OriginRefused.PLAIN, "text/plain")
+        val (title, body) = OriginRefused.page(header, env.baseUrl, env)
+        send(ex, 403, page(title, body))
+    }
 
     /**
      * A friendly error page, in the server's language: what happened in plain words and where to go

@@ -5121,4 +5121,8 @@
     <string name="web_session_ended">%1$s: o serviço encerrou a sessão. As sincronizações dele falham até você entrar de novo.</string>
     <string name="web_server_no_answer">Nenhum servidor responde em %1$s. Confira o endereço e a porta, e se o servidor está ligado.</string>
     <string name="web_server_localhost_docker">Nenhum servidor responde em %1$s. No Docker, localhost é o contêiner do próprio Trackhop: escreva o endereço do computador na rede, por exemplo http://192.168.1.10:4533, ou o nome do contêiner do servidor.</string>
+    <string name="web_origin_title">O Trackhop não aceitou esta alteração</string>
+    <string name="web_origin_text">Nada foi alterado. O pedido vem de %1$s, mas o Trackhop responde em %2$s. Alterações vindas de outro endereço são recusadas, para que nenhum outro site aperte botões aqui.</string>
+    <string name="web_origin_proxy">Se você abre o Trackhop em %1$s, o proxy reverso na frente dele repassa outro endereço. Coloque uma destas linhas e reinicie:</string>
+    <string name="web_origin_other">Se esse não é o endereço em que você abre o Trackhop, outro site mandou você para cá: feche esta página e não mude nada.</string>
 </resources>

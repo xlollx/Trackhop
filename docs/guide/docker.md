@@ -814,6 +814,10 @@ As on Azure, the official connectors work best from a datacenter.
 Point the proxy at port 8080 and set `SONGPORT_URL` to the public `https://` address. Trackhop
 needs nothing else: no websockets. `/health` answers `ok` without a password, for health checks.
 
+If the pages open but every button answers that Trackhop did not take the change, the proxy passes on a `Host` that is
+not the address in your browser and `SONGPORT_URL` does not say it either. Set `SONGPORT_URL`, or make the proxy keep the
+address: `proxy_set_header Host $http_host;` with nginx, `ProxyPreserveHost On` with Apache.
+
 Wrong passwords make the client that sent them wait, longer each time (a few seconds, up to 15
 minutes). Many of them for one account, from anywhere, make new clients wait up to a minute too;
 where you signed in before is never kept waiting. Behind a proxy that client is the one the proxy names in
