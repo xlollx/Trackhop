@@ -899,12 +899,16 @@ class SyncEngine(
             if (renumbered && st.links.isNotEmpty()) env.log("engine", "${job.name}: one side lists none of the tracks of the last two-way state: starting from a new one")
             !renumbered || st.links.isEmpty()
         }
+        // Missing from a playlist this app left short while it wrote it again: nobody removed them.
+        val srcNever = src.neverWritten(env, srcPlaylistId)
+        val dstNever = if (targetCreated) emptySet() else dst.neverWritten(env, targetId)
         // The state's links as this half reads them: the source's id on the left, the target's on the right.
+        // One with a song never written back is over: what the other side holds is added again.
         val links: List<Pair<String, String>> = when {
             pair == null -> emptyList()
             pair.a == FileStore.sideKey(job.source.provider, srcPlaylistId) -> pair.links.toList()
             else -> pair.links.map { (a, b) -> b to a }
-        }
+        }.filter { (s, d) -> s !in srcNever && d !in dstNever }
         val linkedFromSrc = links.groupBy({ it.first }, { it.second })
         val linkedFromDst = links.groupBy({ it.second }, { it.first })
         val allSourceIds = allSource.mapTo(HashSet()) { it.id }
@@ -954,7 +958,7 @@ class SyncEngine(
         // A track the service said it holds although its listing leaves it out (Amazon Music's
         // DUPLICATE_TRACK): present, so it is not added, and so not counted as added, on every run.
         val listedId: String = targetId
-        fun unlistedPresent(trackId: String) = !targetCreated && store.isPresentUnlisted(dst.id, listedId, trackId)
+        fun unlistedPresent(trackId: String) = !targetCreated && trackId !in dstNever && store.isPresentUnlisted(dst.id, listedId, trackId)
         // What this sync wrote on this target in its last run: an id it added then that the listing
         // still leaves out is on the target but not shown (YouTube's Liked music leaves out a liked
         // video); one it removed then that is listed again is one the service does not let go.
@@ -1249,7 +1253,7 @@ class SyncEngine(
                 if (contest && !claim(s, target)) return
                 // Added by the last run and still not listed: the service took it and shows it
                 // elsewhere, or not at all. Present, not added again (and not counted) on every run.
-                if (present == null) { if (last != null && found.id in last.added) unlistedAfterAdd[found.id] = found else toAdd[found.id] = found }
+                if (present == null) { if (last != null && found.id in last.added && found.id !in dstNever) unlistedAfterAdd[found.id] = found else toAdd[found.id] = found }
                 if (found.id in toAdd) addingLinks[s.id] = found.id else presentLinks[s.id] = target.id
                 matchedDstIds += target.id
                 newCache[FileStore.cacheKey(src.id, s.id, dstKey)] = target.id
@@ -1397,7 +1401,14 @@ class SyncEngine(
                 store.putKeptOnRemoval(dst.id, listedId, back.map { it.id })
                 env.log("engine", "${job.name}: ${dst.displayName} keeps ${back.size} ${tracksWord(back.size)} that removing does not take away: ${named(back)}")
             }
-            val stays = keptBefore + back.map { it.id }
+            // The target's copies of songs the source lacks only because it was left short (see srcNever).
+            // A pair has them out of its links already.
+            val unwritten = if (srcNever.isEmpty()) emptySet() else {
+                val copies = srcNever.mapNotNullTo(HashSet()) { store.cachedMatch(src.id, it, dstKey) ?: if (direct) it else null }
+                unmatchedOnTarget.mapNotNull { d -> d.id.takeIf { it in copies } }.toSet()
+            }
+            if (unwritten.isNotEmpty()) env.log("engine", "${job.name}: ${unwritten.size} ${tracksWord(unwritten.size)} missing on ${src.displayName} since its playlist was left short, not removed from ${dst.displayName}")
+            val stays = keptBefore + back.map { it.id } + unwritten
             // A target song like a source track this run did not find, or is unsure of (the same song
             // under another id, an edition the search no longer gives: the owner's log, 12/12), is not
             // taken off for it. One not found is asked about in the review as that track's match (OK
