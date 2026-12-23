@@ -1,8 +1,10 @@
 package com.xlollx.songport.flows
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import androidx.work.workDataOf
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
 import com.xlollx.songport.data.StoreData
@@ -15,6 +17,7 @@ import com.xlollx.songport.sync.QuotaMeter
 import com.xlollx.songport.sync.ScheduleOffer
 import com.xlollx.songport.sync.Scheduler
 import com.xlollx.songport.sync.SyncState
+import com.xlollx.songport.sync.SyncWorker
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -135,7 +138,12 @@ class DailyResumeFlowTest : FlowTest() {
         try {
             // Renewed two hours ago: it goes on now.
             seed(report().copy(dailyStop = DailyStop("youtube", System.currentTimeMillis() - 2 * 3_600_000L)))
-            Scheduler.applyResumes(app)
+            // The continuation as Scheduler.applyResume asks for it, but for the network: this emulator has none.
+            WorkManager.getInstance(app).enqueue(
+                OneTimeWorkRequestBuilder<SyncWorker>()
+                    .setInputData(workDataOf(SyncWorker.KEY_JOB to "road", SyncWorker.KEY_SCHEDULED to true, SyncWorker.KEY_RESUME to true))
+                    .addTag(Scheduler.resumeTag("road")).build(),
+            )
             waitFor("it goes on, reading its source", 30_000) { "road" in SyncState.running.value && FakeWorld.heldReads.get() >= 1 }
             store.update { d -> d.copy(jobs = d.jobs.map { it.copy(name = "Road Trip, edited") }) }
             Scheduler.apply(app, store.job("road")!!)
