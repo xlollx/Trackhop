@@ -15,7 +15,8 @@ Free and open source, no Trackhop account, no limit on the number of tracks.
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) on Android 8.0 or newer (also on
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)), or [Trackhop Desktop](desktop) /
   the [Docker server](docker).
-- Your Deezer account and a Spotify account (free or Premium).
+- Your Deezer account and a Spotify account. A free one is enough in the Android app from GitHub
+  or F-Droid; the other versions use a Spotify key of your own, which Spotify gives only to Premium accounts.
 
 ## Step by step
 

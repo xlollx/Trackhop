@@ -17,7 +17,8 @@ guessing. Free and open source, no Trackhop account.
   [Trackhop Desktop](desktop) / the [Docker server](docker).
 - The YouTube playlist: its **public link** is enough. A private one is read through your Google
   account (connect *YouTube Music*: the playlists you made on YouTube are in its library too).
-- A Spotify account (free or Premium).
+- A Spotify account. A free one is enough in the Android app from GitHub
+  or F-Droid; the other versions use a Spotify key of your own, which Spotify gives only to Premium accounts.
 
 ## Step by step
 

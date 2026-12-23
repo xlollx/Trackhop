@@ -66,13 +66,14 @@ description (architecture, matching, services and their limits) stays in the
 **Step by step**
 - [Sync Spotify playlists to YouTube Music](spotify-to-youtube-music), and keep them in sync.
 - [Transfer Apple Music playlists to Spotify](apple-music-to-spotify), no Mac or iPhone needed.
-- [Move Spotify playlists to TIDAL](spotify-to-tidal), with exact ISRC matching.
+- [Transfer Spotify playlists and liked songs to TIDAL](spotify-to-tidal), saved albums and followed artists too.
 - [Transfer Spotify playlists to Apple Music](spotify-to-apple-music), and keep adding new songs.
 - [Transfer YouTube Music playlists to Spotify](youtube-music-to-spotify), on the phone or a computer.
 - [Transfer Deezer playlists to Spotify](deezer-to-spotify), favourites included.
 - [Transfer Amazon Music playlists to Spotify](amazon-music-to-spotify), or the other way round.
-- [Transfer TIDAL playlists to Spotify](tidal-to-spotify), with exact ISRC matching.
-- [Transfer Spotify playlists to Deezer](spotify-to-deezer) and [to Amazon Music](spotify-to-amazon-music).
+- [Transfer TIDAL playlists to Spotify](tidal-to-spotify), liked tracks, albums and artists too.
+- [Transfer Spotify playlists to Deezer](spotify-to-deezer).
+- [Spotify to Amazon Music](spotify-to-amazon-music): playlists, and liked songs, albums and artists into their own places.
 - [Apple Music to YouTube Music, and back](apple-music-to-youtube-music).
 - [A YouTube playlist to Spotify](youtube-to-spotify): music videos read as songs.
 - [Spotify and Qobuz, both ways](spotify-qobuz).
@@ -85,7 +86,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Free playlist sync](free-playlist-sync): no paid plan, no track limit, no account.
 - [Transfer liked songs](transfer-liked-songs), favourites and saved albums.
 - [Merge playlists and remove duplicates](merge-playlists-remove-duplicates).
-- [Sync Spotify playlists to Navidrome, Jellyfin or Plex](spotify-to-navidrome-jellyfin), from your own library.
+- [Spotify playlists on Navidrome, Jellyfin or Plex](spotify-to-navidrome-jellyfin), made from the files you already have.
 - [Export a playlist to CSV or M3U](export-playlist-csv), and back up all of them.
 - [Your Shazams in a playlist](shazam): every song you Shazam, on any service.
 - [Songs from a radio, in a playlist](radio): what a station plays in the hours you choose, on any service.
@@ -140,6 +141,8 @@ description (architecture, matching, services and their limits) stays in the
 - [Trasferire playlist tra Spotify, YouTube Music, Apple Music e Amazon Music](trasferire-playlist), gratis e sincronizzate.
 - [Alternativa gratuita a Soundiiz e TuneMyMusic](alternativa-soundiiz): niente account, niente limiti.
 - [Da Spotify ad Apple Music](trasferire-playlist-spotify-apple-music) e [da Spotify a YouTube Music](trasferire-playlist-spotify-youtube-music), gratis.
+- [Da Spotify a TIDAL](trasferire-playlist-spotify-tidal) e [da Spotify ad Amazon Music](trasferire-playlist-spotify-amazon-music), anche brani preferiti, album e artisti.
+- [Le playlist di Spotify su Navidrome, Jellyfin o Plex](playlist-spotify-navidrome-jellyfin-plex), con i file che hai già.
 - [Salvare Discover Weekly prima che cambi](salvare-discover-weekly) · [Backup automatico delle playlist](backup-playlist-spotify) · [Rimuovere i brani doppi](rimuovere-duplicati-playlist) · [Sistemare i brani in grigio](brani-non-riproducibili) · [Hopback, quando vuoi](hopback-quando-vuoi) · [Senza abbonamento](senza-abbonamento).
 - Sul sito, senza installare niente: [Hopback dai dati che il servizio ti dà](../it/hopback), [convertire un file di playlist](../it/convert) e [un link per ogni servizio](../it/link), per aprire un brano sul servizio che usi tu.
 

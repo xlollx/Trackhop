@@ -39,6 +39,7 @@ schedule: new songs are added, and with **mirror removals** deleted ones go too.
 - [Spotify and YouTube Music](spotify-to-youtube-music) · [YouTube Music and Spotify](youtube-music-to-spotify)
 - [Spotify and Apple Music](spotify-to-apple-music) · [Apple Music and Spotify](apple-music-to-spotify)
 - [Spotify and TIDAL](spotify-to-tidal) · [TIDAL and Spotify](tidal-to-spotify)
+- [Spotify and Amazon Music](spotify-to-amazon-music) · [Spotify and Qobuz](spotify-qobuz)
 - [Apple Music and YouTube Music](apple-music-to-youtube-music)
 - [Spotify and your Navidrome, Jellyfin or Plex](spotify-to-navidrome-jellyfin)
 

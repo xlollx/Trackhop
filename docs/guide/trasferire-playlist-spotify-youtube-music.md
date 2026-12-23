@@ -17,7 +17,8 @@ senza limiti di brani.
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) su Android 8.0 o successivo (anche
   su [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)), oppure [Trackhop Desktop](desktop)
   per Windows, macOS e Linux, o il [server Docker](docker).
-- Un account Spotify (anche gratuito) e il tuo account Google per YouTube Music.
+- Il tuo account Google per YouTube Music e un account Spotify. Quello gratuito basta nell'app Android presa da GitHub o
+  F-Droid; le altre versioni usano una tua chiave Spotify, che Spotify dà solo agli account Premium.
 
 ## Passo per passo
 
@@ -30,7 +31,7 @@ senza limiti di brani.
 ## Buono a sapersi
 
 - Una sync programmata tiene aggiornata la copia su YouTube Music quando la playlist di Spotify
-  cambia; *mirror removals* segue anche le cancellazioni.
-- Al contrario: [YouTube Music a Spotify](youtube-music-to-spotify) (in inglese).
+  cambia; *Rispecchia le rimozioni* segue anche le cancellazioni.
+- Al contrario: [da YouTube Music a Spotify](trasferire-playlist-youtube-music-spotify).
 
 [Trasferire playlist tra tutti i servizi](trasferire-playlist) · [Tutte le pagine della guida](./)
