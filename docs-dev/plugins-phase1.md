@@ -153,6 +153,25 @@ switched off by the list (`off`).
   comes on by itself only if that is what was agreed to. One added by its address or on the user's server comes in turned
   off. A key goes back only to the same scheme, host and port. On a shared server only the admin's import brings plugins.
 
+## What a backup and a report know of the plugins
+
+The owner's rule: backups and logs take account of the plugins the person has, so that nothing is left to chance.
+"Plugin app" is Trackhop Bridge, and any later app that declares itself one, on the store builds (the GitHub and F-Droid
+builds have the same connectors inside); a "web plugin" is on the app and the server; "built in" is Trackhop Community.
+
+### Before (2.4.6, and 2.5.0 up to this change)
+
+| Where | Plugin app (Bridge) | Web plugin | Built in (Community) |
+|---|---|---|---|
+| Plain backup | not named; its syncs and accounts are there as any other's | manifest, address, what was allowed, on or off; no key | not named |
+| Encrypted backup | as the plain one, and its sessions (official Bridge only) | as the plain one, and its key | not named; its delete keys stay out |
+| Automatic backup | the plain one | the plain one | not named |
+| Another device, restoring | syncs come in; nothing says the Bridge is missing, and once on they fail at every scheduled run. Its sessions without a Bridge: "could not be put back" | comes in, off unless it is of the list; a plugin this build does not take is dropped in silence | nothing said |
+| Hand-over to the server | the sync goes if the same service is connected there, else the services missing are named | refused: the plugin is named as missing there | not a sync |
+| Export the log, Report on GitHub, log sent to the server | version, its counts and its own log; not its id, its API level nor whether it answers | only its calls' lines, with a home-made one's id | nothing |
+| Server diagnostics (page, API, CLI, MCP) | none there | only its calls' lines, with a home-made one's id and name | nothing |
+| Report a problem | nothing: "its log is not in the report" | only its calls' lines, ids and names hidden | nothing |
+
 ## Where it is built (phase 1)
 
 | Step | What | Where |
