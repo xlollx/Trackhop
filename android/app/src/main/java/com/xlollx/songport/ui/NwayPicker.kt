@@ -132,7 +132,7 @@ internal fun NwayPicker(
                     fun picked(p: Playlist) = onPick(NwayEdit.Item(service.id, p.id, p.name, p.trackCount, owned = p.ownedByMe))
                     PlaylistRows(
                         if (loaded == null) null else free, loaded?.error, service, null,
-                        onPick = ::picked,
+                        onPick = { picked(it) },
                         recentIds = remember(service.id) { recentPlaylistIds(ctx, service.id) },
                         onRetry = { again++ }, networkError = loaded?.network == true,
                         first = {

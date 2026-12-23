@@ -216,7 +216,7 @@ class GroupPageFlowTest : FlowTest() {
         // "Add a playlist": the editor, on that choice.
         click(s(R.string.nway_add))
         waitText(s(R.string.nway_can_equal))
-        click(s(R.string.cancel))
+        clickInDialog(s(R.string.cancel))
         waitText(s(R.string.nway_editor_edit))
     }
 
@@ -242,6 +242,6 @@ class GroupPageFlowTest : FlowTest() {
         click("Trip mix")
         waitText(s(R.string.nway_delete))
         // And the songs Workout holds after its last run (it read 8, changed none).
-        waitText(s(R.string.shared_mode_keep) + " · " + toCheck + " · " + plural(R.plurals.setlists_songs, 8, 8))
+        waitText(s(R.string.nway_way_keep) + " · " + toCheck + " · " + plural(R.plurals.setlists_songs, 8, 8))
     }
 }

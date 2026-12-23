@@ -143,7 +143,7 @@ fun NwayEditorScreen(
     fun choose(to: Boolean) {
         if (to == equal) return
         val back = others.takeIf { o -> o.size == items.size && o.map { it.provider to it.playlistId }.toSet() == items.map { it.provider to it.playlistId }.toSet() }
-        val next = back?.let { NwayForm(it, to) } ?: form.withEqual(to, env)
+        val next = back?.let { NwayForm(it, to) } ?: NwayForm(items, equal).withEqual(to, env)
         val left = items
         set(next); others = left
     }
@@ -271,7 +271,7 @@ fun NwayEditorScreen(
         },
     ) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            NwayChoice(equal, ::choose)
+            NwayChoice(equal) { choose(it) }
             // A multi sync that exists: what the change brings, before Preview and not only in it.
             if (changes.isNotEmpty() && missing == null) nwayWarnings(NwayForm.consequences(changes)).forEach { NwayNote(it, Modifier.testTag(NWAY_WARNING_TAG)) }
             // A playlist that is in already: its songs after the last run that read it.

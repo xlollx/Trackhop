@@ -327,7 +327,7 @@ class MultiSyncEditorFlowTest : FlowTest() {
         tapTag(NWAY_CHANGE_TAG)
         waitText(s(R.string.nway_editor_edit))
         waitText(s(R.string.nway_can_receive))
-        click(s(R.string.cancel))
+        clickInDialog(s(R.string.cancel))
         waitText(way("deezer", R.string.nway_way_keep))
 
         // Out of the sync, nobody receives: said, and leaving asks first; the question survives the activity made anew.

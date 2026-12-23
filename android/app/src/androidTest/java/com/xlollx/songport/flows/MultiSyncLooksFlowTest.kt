@@ -73,8 +73,8 @@ class MultiSyncLooksFlowTest : FlowTest() {
     }
 
     private fun clickListed(name: String) {
-        val card = androidx.compose.ui.test.hasText(name) and hasTestTag(com.xlollx.songport.ui.JOB_CARD_TAG)
-        tap(compose.onAllNodes(card).onFirst(), name)
+        // On its name: the middle of the card is its row of logos, each of which opens its own playlist.
+        tap(compose.onAllNodes(androidx.compose.ui.test.hasText(name), useUnmergedTree = true).onFirst(), name)
     }
 
     /** Every screen of the picture, one after the other. */
@@ -109,7 +109,7 @@ class MultiSyncLooksFlowTest : FlowTest() {
         waitText(s(R.string.nway_can_equal))
         shot("5-add")
         FakeWorld.keepsTracks = false
-        click(s(R.string.cancel))
+        clickInDialog(s(R.string.cancel))
         editor("Metal Mix")
         shot("3-mixed")
     }
@@ -176,7 +176,7 @@ class MultiSyncLooksFlowTest : FlowTest() {
         narrow()
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitListed("Everywhere")
-        val route = compose.onAllNodes(hasTestTag(GROUP_ROUTE_TAG)).fetchSemanticsNodes()
+        val route = compose.onAllNodes(hasTestTag(GROUP_ROUTE_TAG), useUnmergedTree = true).fetchSemanticsNodes()
         val root = compose.onAllNodes(androidx.compose.ui.test.isRoot()).onFirst().fetchSemanticsNode().boundsInRoot
         assertTrue("no route on screen", route.isNotEmpty())
         assertTrue("a route wider than the screen", route.all { it.boundsInRoot.left >= 0f && it.boundsInRoot.right <= root.right })

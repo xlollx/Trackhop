@@ -1561,7 +1561,9 @@ private fun JobCard(
                     }
                     // A multi sync: what it does in one plain line ("3 playlists always equal"). Its services are in the row
                     // of logos under it; where that row is not there (a small card, a run), the line has the arrow.
-                    if (group != null) NwayCardLine(group.members, arrow = small || run != null, if (large) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall, lines = if (small || run != null) 1 else 2)
+                    if (group != null) NwayCardLine(group.members, arrow = small || run != null, if (large) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall, 
+                        // With large text its words need a third line.
+                        lines = if (small || run != null) 1 else if (LocalDensity.current.fontScale > 1.3f) 3 else 2)
                     // The route under the name (on a small card too), then on a small card its state, in the sync's colour.
                     else Text(
                         // A small card: the services alone, as the previews' compact row ("Spotify → Deezer · Two-way").

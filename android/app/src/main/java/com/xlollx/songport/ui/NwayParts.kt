@@ -23,8 +23,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -152,9 +150,7 @@ internal fun NwayChoice(equal: Boolean, onChoose: (Boolean) -> Unit) {
 @Composable
 internal fun NwayBlock(title: String, modifier: Modifier = Modifier, count: Int? = null, edge: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val color = MaterialTheme.colorScheme.primary
-    Card(
-        modifier.fillMaxWidth(), shape = ToolCardShape, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-    ) {
+    PageCard(modifier) {
         Column(
             (if (!edge) Modifier else Modifier.drawWithContent {
                 drawContent()
