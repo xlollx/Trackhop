@@ -28,7 +28,7 @@ gira sul tuo telefono o sul tuo computer.
 2. **Una playlist:** *Sync → Nuova sync*, sorgente (per esempio *Spotify* e la playlist, o *Brani
    preferiti*), destinazione (per esempio *YouTube Music*) e *crea una nuova playlist*.
 3. **Tante playlist insieme:** *Strumenti → Trasferisci molte playlist*.
-   È nell'app Android; su Desktop e Docker apri il servizio in *Playlists*, spunta le playlist e premi
+   È nell'app Android; su Desktop e Docker apri il servizio in *Playlists*, spunta le playlist, scegli dove copiarle e premi
    *Copy*.
 4. **Controlla l'anteprima**, avvia, e guarda la **revisione** per i pochi brani da scegliere a mano.
 

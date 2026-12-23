@@ -12,7 +12,7 @@ questions:
   - q: "Trackhop sostituisce i brani senza chiedermelo?"
     a: "No. Propone, decidi tu, e non cambia niente finché non premi Applica. Il controllo settimanale ti dice soltanto che cosa ha trovato."
   - q: "Posso sapere quali brani sono spariti da una playlist?"
-    a: "Solo confrontandola con una copia più vecchia. Se Trackhop ha fatto il backup della playlist quando i brani c'erano ancora, la pagina Canzoni scomparse li elenca. Senza una copia, i servizi non lo dicono."
+    a: "Sì, se Trackhop ha fatto il backup della playlist quando i brani c'erano ancora, o se li ha tolti una sua sync: la pagina Canzoni scomparse li elenca. Altrimenti no, i servizi non lo dicono."
   - q: "È gratis?"
     a: "Sì. Trackhop è gratuito e open source, senza piani a pagamento e senza un account Trackhop."
 ---
@@ -73,7 +73,9 @@ suona viene cercata come fa una sync: con il codice della registrazione (ISRC) d
 titolo, artisti e durata. Le versioni live, karaoke e accelerate vengono messe in fondo quando l'originale non lo
 era.
 
-Su Desktop e Docker lo strumento ha il nome inglese, *Unplayable tracks*, e il pulsante è *Scan*.
+Su Desktop e Docker lo strumento ha il nome inglese, *Unplayable tracks*, e il pulsante è *Scan*. Le scelte
+sono *Replace with* (sostituisci), *Remove it* (togli) e *Leave it* (lascia), e una può essere già selezionata: guarda ogni
+brano prima di premere *Apply to*.
 
 ## Cosa riesce a vedere su ogni servizio
 
@@ -103,7 +105,8 @@ Google, su TIDAL e su Apple Music va in fondo. Tra i preferiti il sostituto è s
 
 In *Opzioni* accendi **Controllo settimanale dei brani non riproducibili**. Una volta a settimana Trackhop guarda
 le tue playlist e ti manda una notifica quando qualcosa non si ascolta più. Non cambia niente da solo: apri lo
-strumento e decidi tu. Su Desktop e Docker l'interruttore è nella pagina dello strumento.
+strumento e decidi tu. Su Desktop e Docker l'interruttore è nella pagina dello strumento, e l'avviso arriva da un
+[canale di notifica](notification-channels) (in inglese) che riceve *Tracks to review*: aggiungine prima uno.
 
 ## Trovare i brani spariti
 
@@ -111,7 +114,7 @@ La pagina **Canzoni scomparse**, nella scheda **Scopri** dell'app (*Vanished son
 Docker), elenca i brani che c'erano in un backup più vecchio di una playlist e mancano nel più recente, con la data
 in cui c'erano ancora. Elenca anche quelli tolti da una sync con *Rispecchia le rimozioni*.
 
-- **Servono copie fatte prima della perdita.** Accendi adesso il [backup automatico](backup-playlist-spotify), così
+- **Per tutti gli altri servono copie fatte prima della perdita.** Accendi adesso il [backup automatico](backup-playlist-spotify), così
   la prossima volta c'è qualcosa da confrontare. Di ogni playlist restano le ultime cinque versioni.
 - **Un brano grigio ancora in elenco non è sparito**: di quello si occupa *Brani non riproducibili*.
 - **Non rimette i brani da sola.** Li cerchi uno per uno, oppure riporti tutta la playlist dal

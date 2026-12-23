@@ -52,7 +52,7 @@ ninguna web que vea tus playlists.
 
 ## También al revés
 
-Los mismos pasos sirven para pasar de YouTube Music a Spotify, o en ambos sentidos a la vez: una sincronización
+Los mismos pasos sirven para pasar [de YouTube Music a Spotify](pasar-youtube-music-a-spotify), o en ambos sentidos a la vez: una sincronización
 **Bidireccional** mantiene las dos playlists iguales, da igual cuál de las dos edites.
 
 [Primeros pasos](primeros-pasos) · [Solución de problemas](troubleshooting) · [Todas las páginas de la guía](./)

@@ -47,7 +47,7 @@ music accounts are never handed to a third party.
 3. **Syncs → New sync**: pick the source playlist and the target, then choose how often it
    should run. For a whole library at once: **Tools → Transfer many playlists**.
    That is in the Android app; on Desktop and Docker, open the service in **Playlists**, tick the
-   playlists and press **Copy**.
+   playlists, choose where to copy them and press **Copy**.
 4. Check the **review** for the few tracks the target does not have: Trackhop suggests
    replacements and never adds anything at random.
 

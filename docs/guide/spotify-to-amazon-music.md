@@ -9,7 +9,7 @@ questions:
   - q: "Do saved albums and followed artists move to Amazon Music too?"
     a: "Yes. Each has its own sync: Saved albums to Saved albums, Followed artists to Followed artists. What Amazon Music doesn't have is listed after the run."
   - q: "Does it work with Trackhop from Google Play, or on a computer?"
-    a: "Trackhop from Google Play or AppGallery has no Amazon Music of its own: it needs the separate Trackhop Bridge app, 1.15.6 or newer for the liked songs. Desktop and Docker can't sign in to Amazon Music."
+    a: "Trackhop from Google Play or AppGallery has no Amazon Music of its own: it needs the separate Trackhop Bridge app, 1.11.0 or newer for albums and artists, 1.15.6 or newer for the liked songs. Desktop and Docker can't sign in to Amazon Music."
 ---
 
 # Spotify to Amazon Music: playlists, liked songs, albums and artists
@@ -27,7 +27,7 @@ changes its player. The app says so before the first sign-in.
 | Version | Amazon Music |
 |---|---|
 | Android, from [GitHub](https://github.com/xlollx/Trackhop/releases/latest) or [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Built in. Liked songs from 2.4.6; F-Droid publishes new versions later, so check which one it has |
-| Android, from Google Play or AppGallery | Not in the app itself: only with the separate [Trackhop Bridge](google-play-version), 1.15.6 or newer for liked songs |
+| Android, from Google Play or AppGallery | Not in the app itself: only with the separate [Trackhop Bridge](google-play-version), 1.11.0 or newer for albums and artists, 1.15.6 or newer for liked songs |
 | Desktop and Docker | Not available |
 
 You also need your Spotify account and an Amazon Music account (Prime or Unlimited). Amazon left a

@@ -11,7 +11,7 @@ questions:
   - q: "Does Trackhop replace songs without asking me?"
     a: "No. It proposes, you decide, and nothing changes until you press Apply. The weekly check only tells you what it found."
   - q: "Can I find out which songs vanished from a playlist?"
-    a: "Only by comparing it with an older copy. If you had Trackhop back up the playlist while the songs were still there, the Vanished songs page lists them. Without a copy, the services don't tell."
+    a: "Yes, if Trackhop backed up the playlist while the songs were still there, or if one of its syncs took them out: the Vanished songs page lists them. Otherwise no, the services don't tell."
   - q: "Is it free?"
     a: "Yes. Trackhop is free and open source, with no paid plan and no Trackhop account."
 ---
@@ -71,7 +71,8 @@ Trackhop asks the service which entries no longer play: nothing is guessed from 
 is looked for the way a sync matches songs: the recording's code (ISRC) where the service gives it, then title,
 artists and length. Live, karaoke and sped-up versions are pushed down when the original is not one.
 
-On Desktop and Docker the tool has the same name, with *Scan* instead of *Check*.
+On Desktop and Docker the tool has the same name, with *Scan* instead of *Check*, and the choices are *Replace with*,
+*Remove it* and *Leave it*. One of them may already be selected: look at every song before you press *Apply to*.
 
 ## What it can see on each service
 
@@ -101,7 +102,8 @@ on TIDAL and on Apple Music it goes to the end. In liked songs the replacement i
 
 In *Settings*, turn on **Weekly check for unplayable tracks**. Once a week Trackhop looks through your playlists
 and sends a notification when something no longer plays. It changes nothing on its own: you open the tool and
-decide. On Desktop and Docker the switch is on the tool's own page.
+decide. On Desktop and Docker the switch is on the tool's own page, and the news comes through a
+[notification channel](notification-channels) that takes *Tracks to review*: add one first.
 
 ## Find the songs that vanished
 
@@ -109,7 +111,7 @@ The **Vanished songs** page, in the app's **Discover** tab and among the tools o
 songs that were in an older backup of a playlist and are missing from the newest one, with the date they were last
 seen. It also lists what a sync with *Mirror removals* took away.
 
-- **It needs copies made before the loss.** Turn on the [automatic backup](backup-spotify-playlists) now, so
+- **For the rest it needs copies made before the loss.** Turn on the [automatic backup](backup-spotify-playlists) now, so
   that next time there is something to compare. The last five versions of each playlist are kept.
 - **A grey song that is still listed has not vanished**: that one is for *Unplayable tracks*.
 - **It doesn't put songs back by itself.** You search for each one again, or bring a whole playlist back from

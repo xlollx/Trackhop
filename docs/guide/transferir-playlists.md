@@ -32,6 +32,16 @@ canciones: todo funciona en tu móvil o en tu ordenador.
 - Hacer copias de seguridad y exportar a CSV o M3U.
 - Usar también tu servidor Navidrome, Jellyfin o Plex.
 
+## Paso a paso
+
+- [De YouTube Music a Spotify](pasar-youtube-music-a-spotify) y [de Spotify a YouTube Music](pasar-playlist-spotify-youtube-music)
+- [De Spotify a TIDAL](pasar-spotify-a-tidal), también las canciones que te gustan, los álbumes y los artistas
+- [De Spotify a Amazon Music](pasar-spotify-a-amazon-music), con las canciones que te gustan
+- [De Spotify a Apple Music](pasar-spotify-a-apple-music)
+- [Playlists de Spotify en Navidrome, Jellyfin o Plex](playlists-de-spotify-en-navidrome-jellyfin-plex), con los archivos que ya
+  tienes
+- [Canciones en gris o desaparecidas](canciones-en-gris-spotify): qué hacer
+
 ## Gratis de verdad
 
 Sin plan de pago, sin límite de canciones, sin registro. Tus accesos se guardan cifrados en tu
