@@ -22,7 +22,7 @@ pt:
   which: 'Qual Trackhop eu tenho?'
 fr:
   title: 'Trackhop installé depuis Google Play ou AppGallery ?'
-  text: 'Ajoutez <b>Trackhop Bridge</b> : YouTube Music, Amazon Music, SoundCloud, LiveOne, Anghami, Spotify, Apple Music et Deezer sans clés de développeur, les chansons des vidéos TikTok et plus encore.'
+  text: 'Ajoute <b>Trackhop Bridge</b> : YouTube Music, Amazon Music, SoundCloud, LiveOne, Anghami, Spotify, Apple Music et Deezer sans clés de développeur, les chansons des vidéos TikTok et plus encore.'
   note: 'Les versions GitHub et F-Droid ont déjà tout.'
   which: 'Quel Trackhop ai-je ?'
 de:
