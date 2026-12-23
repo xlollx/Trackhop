@@ -1,6 +1,6 @@
 ---
 title: Pasar playlists de Spotify a TIDAL gratis
-description: Pasa tus playlists, canciones que te gustan, álbumes guardados y artistas seguidos de Spotify a TIDAL, gratis y sin límite de canciones, y mantenlos sincronizados.
+description: Pasa playlists, canciones que te gustan, álbumes y artistas seguidos de Spotify a TIDAL, gratis y sin límite de canciones, y mantenlos sincronizados.
 lang: es
 i18n: spotify-tidal
 faq: transfer

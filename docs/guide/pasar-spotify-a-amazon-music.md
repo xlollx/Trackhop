@@ -1,6 +1,6 @@
 ---
 title: Pasar playlists de Spotify a Amazon Music gratis
-description: Pasa playlists, canciones que te gustan, álbumes y artistas de Spotify a Amazon Music, gratis y sin límite de canciones, y mantenlos sincronizados. App para Android.
+description: Pasa playlists, canciones que te gustan, álbumes y artistas de Spotify a Amazon Music, gratis y sin límite, y mantenlos sincronizados. App para Android.
 lang: es
 i18n: spotify-amazon
 faq: transfer

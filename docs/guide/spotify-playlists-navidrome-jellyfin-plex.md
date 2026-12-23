@@ -1,6 +1,6 @@
 ---
 title: Spotify-Playlists in Navidrome, Jellyfin oder Plex
-description: Baue deine Spotify-Playlists auf Navidrome, Jellyfin oder Plex aus deinen eigenen Dateien nach, halte sie synchron und sieh, welche Songs fehlen. Kostenlos, Open Source.
+description: Baue Spotify-Playlists in Navidrome, Jellyfin oder Plex aus deinen eigenen Dateien nach, halte sie synchron und sieh, welche Songs fehlen. Kostenlos.
 lang: de
 i18n: spotify-server
 faq: transfer

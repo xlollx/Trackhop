@@ -1,6 +1,6 @@
 ---
 title: Pasar playlists de YouTube Music a Spotify gratis
-description: Pasa tus playlists y canciones que te gustan de YouTube Music a Spotify, gratis y sin límite de canciones, y mantenlas sincronizadas. Qué necesitas y qué no se pasa.
+description: Pasa tus playlists y canciones que te gustan de YouTube Music a Spotify, gratis y sin límite, y mantenlas sincronizadas. Qué necesitas y qué no se pasa.
 lang: es
 i18n: ytm-spotify
 faq: transfer

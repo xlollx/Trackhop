@@ -1,6 +1,6 @@
 ---
 title: Spotify-Playlists kostenlos zu TIDAL übertragen
-description: Übertrage Playlists, Lieblingssongs, gespeicherte Alben und gefolgte Künstler kostenlos und ohne Titellimit von Spotify zu TIDAL und halte sie synchron. Open Source.
+description: Übertrage Playlists, Lieblingssongs, Alben und gefolgte Künstler kostenlos und ohne Titellimit von Spotify zu TIDAL und halte alles synchron. Open Source.
 lang: de
 i18n: spotify-tidal
 faq: transfer
