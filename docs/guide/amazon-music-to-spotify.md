@@ -31,7 +31,7 @@ source, on Android.
   today, and may need an update when Amazon changes its player.
 - It is phone-only: [Trackhop Desktop](desktop) and [Docker](docker) do not sign in to Amazon Music.
 - Amazon Music gives no ISRC (the code of the recording), so tracks are matched mostly by title, artist
-  and duration, and the doubtful ones wait for you in the review.
+  and duration. A doubtful match may be added, and is then listed in the review.
 - Going to Amazon Music, liked songs, saved albums and followed artists too: see
   [Spotify to Amazon Music](spotify-to-amazon-music).
 
