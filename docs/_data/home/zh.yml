@@ -9,6 +9,7 @@ tab_phone: Android
 tab_computer: 桌面版
 tab_server: 自托管
 tab_cloud: '云端'
+iphone_note: "<strong>使用 iPhone 或 iPad？</strong> 没有对应的应用：请自建服务器，在 Safari 中使用 Trackhop。 <a href='/guide/iphone'>了解方法</a>"
 play_alt: "在 Google Play 上获取"
 play_note: '现已上架'
 appgallery_alt: "在华为应用市场探索"

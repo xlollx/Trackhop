@@ -11,6 +11,7 @@ tab_phone: Android
 tab_computer: Desktop
 tab_server: Hosting sendiri
 tab_cloud: 'Cloud'
+iphone_note: "<strong>Pakai iPhone atau iPad?</strong> Tidak ada aplikasinya: Trackhop dipakai lewat Safari, dengan server Anda sendiri. <a href='/guide/iphone'>Cara kerjanya</a>"
 play_alt: "Dapatkan di Google Play"
 play_note: 'Tersedia sekarang'
 appgallery_alt: "Jelajahi di Huawei AppGallery"

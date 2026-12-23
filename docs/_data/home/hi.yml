@@ -11,6 +11,7 @@ tab_phone: Android
 tab_computer: डेस्कटॉप
 tab_server: सेल्फ़-होस्टेड
 tab_cloud: 'क्लाउड'
+iphone_note: "<strong>iPhone या iPad इस्तेमाल करते हैं?</strong> इसके लिए कोई ऐप नहीं है: Trackhop को अपने सर्वर के साथ Safari में इस्तेमाल करें। <a href='/guide/iphone'>यह कैसे काम करता है</a>"
 play_alt: "Google Play से पाएँ"
 play_note: 'अभी उपलब्ध'
 appgallery_alt: "Huawei AppGallery पर देखें"

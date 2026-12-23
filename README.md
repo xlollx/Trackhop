@@ -941,6 +941,8 @@ public issue.
   [Echo-Phyber](https://github.com/Echo-Phyber) (#94), [5BosGaming](https://github.com/5BosGaming) (#120),
   [carvalho-jefferson](https://github.com/carvalho-jefferson) (#138).
 
+**Testing on real devices.** This project is tested with BrowserStack.
+
 ## Formerly Songport
 
 Same app, same code, same updates. The name changed because an
