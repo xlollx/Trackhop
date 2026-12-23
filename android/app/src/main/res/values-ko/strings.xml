@@ -4954,4 +4954,5 @@
     <string name="web_spotify_needs_premium_here">Premium이 없으면 지금은 Desktop과 Docker에서 Spotify를 연결할 수 없어요.</string>
     <string name="web_headers_again">있던 추가 헤더: %1$s. 값은 여기에 보관되지 않으니 다시 입력하세요.</string>
     <string name="web_spotify_localhost">Spotify는 localhost 주소를 거부하므로 로그인이 %1$s(으)로 돌아와요. 그 주소로 Trackhop을 연 다음 연결하세요.</string>
+    <string name="web_session_ended">%1$s: 서비스가 세션을 종료했어요. 다시 로그인할 때까지 이 서비스의 동기화는 실패해요.</string>
 </resources>

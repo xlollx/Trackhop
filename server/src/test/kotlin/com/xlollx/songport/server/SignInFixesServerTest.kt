@@ -7,6 +7,7 @@ import com.xlollx.songport.providers.SpotifyProvider
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -150,5 +151,22 @@ class SignInFixesServerTest {
         val page = get(back)
         assertTrue(page, "value=\"$navidrome\"" in page && "value=\"https://music.example.org\"" in page && "value=\"anna\"" in page && "Extra headers you had: X-Proxy." in page)
         for (secret in listOf("s3cret-pw", "header-s3cret")) assertTrue(secret !in page && secret !in back)
+    }
+
+    @Test fun aPasswordChangedOnTheServerIsSaidInServicesUntilTheNextSignIn() = withServers { get, post, navidrome ->
+        val form = "url=${enc(navidrome)}&user=anna&secret=s3cret-pw"
+        signInWorks = true
+        post("/connectors/subsonic/connect", form)
+        assertTrue("""<span class="ok">connected</span> · anna""" in get("/connectors"))
+        signInWorks = false
+        runBlocking { SessionsKeepAlive.run(env, pause = {}, tell = {}) }
+        assertTrue("""<span class="err">Session expired</span> · anna""" in get("/connectors"))
+        assertTrue("the service ended the session." in get("/"))
+        val again = post("/connectors/subsonic/reconnect", "")
+        assertFalse("signed out: its form says it now", "the service ended the session." in get("/"))
+        assertTrue("value=\"anna\"" in get(again))
+        signInWorks = true
+        post("/connectors/subsonic/connect", form)
+        assertTrue("""<span class="ok">connected</span> · anna""" in get("/connectors"))
     }
 }

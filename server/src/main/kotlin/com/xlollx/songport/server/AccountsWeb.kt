@@ -98,6 +98,15 @@ internal fun Web.addressCard(p: CredentialsProvider): String {
         if (away != null) """<form method="post" action="/connectors/${q(p.id)}/tryaddresses"><button class="secondary">${h(env.text("account_try_both"))}</button></form>""" else ""
 }
 
+/** "Sign in again" for [p], whose session the service ended: renewed if it still can be, else on to its sign-in. */
+internal fun Web.sessionEndedCard(p: MusicProvider): String =
+    """<div class="card err"><p>${h(env.text("web_session_ended", p.label(env)))}</p><div class="actions">""" +
+        Html.postButton("/connectors/${q(p.id)}/reconnect", env.text("sign_in_again")) + "</div></div>"
+
+/** The home page's: one card for each session that is over; empty when none is. */
+internal fun Web.sessionEndedCards(): String =
+    SessionsKeepAlive.accounts(env).filter { SessionsKeepAlive.ended(env, it) }.joinToString("") { sessionEndedCard(it) }
+
 // ------------------------------------------------------------------ Jellyfin Quick Connect
 
 /** The button under Jellyfin's sign-in form: the server's address, then a code to approve. */

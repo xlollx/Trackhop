@@ -5429,4 +5429,5 @@
     <string name="web_spotify_needs_premium_here">Без Premium подключить Spotify на Desktop и Docker сейчас нельзя.</string>
     <string name="web_headers_again">Дополнительные заголовки, которые были: %1$s. Их значения здесь не хранятся: введите их снова.</string>
     <string name="web_spotify_localhost">Spotify не принимает адрес localhost, поэтому вход возвращается на %1$s: откройте Trackhop по этому адресу и подключите.</string>
+    <string name="web_session_ended">%1$s: сервис завершил сеанс. Его синхронизации не будут работать, пока вы не войдёте снова.</string>
 </resources>

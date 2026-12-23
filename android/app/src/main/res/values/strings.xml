@@ -5121,4 +5121,5 @@
     <string name="web_spotify_needs_premium_here">Without Premium, Spotify can\'t be connected on Desktop and Docker right now.</string>
     <string name="web_headers_again">Extra headers you had: %1$s. Their values are not kept here: enter them again.</string>
     <string name="web_spotify_localhost">Spotify refuses the address localhost, so the sign-in comes back to %1$s: open Trackhop there, then connect.</string>
+    <string name="web_session_ended">%1$s: the service ended the session. Its syncs fail until you sign in again.</string>
 </resources>

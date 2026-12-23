@@ -23,6 +23,18 @@ object SessionsKeepAlive {
     private const val KV = "keepalive"
     private const val LAST = "last"
     private fun told(id: String) = "told.$id"
+    /** Shown on the pages; apart from [told], which is about the notice and is taken away only by a renewal. */
+    private fun over(id: String) = "ended.$id"
+
+    /** Whether the service ended [p]'s session and nobody signed in again since: the pages say so instead of "connected". */
+    fun ended(env: Env, p: MusicProvider): Boolean =
+        !env.keyValues(KV)[over(p.id)].isNullOrEmpty() && runCatching { p.isConnected(env) }.getOrDefault(false)
+
+    /** The account [id] signed in, was renewed or answered: its session is not over. */
+    fun works(env: Env, id: String) {
+        val kv = env.keyValues(KV)
+        if (!kv[over(id)].isNullOrEmpty()) kv[over(id)] = ""
+    }
 
     /** Whether a run is due at [now]: twelve hours after the last one (the first a while after the start, by the scheduler). */
     fun isDue(env: Env, now: Long): Boolean {
@@ -54,8 +66,9 @@ object SessionsKeepAlive {
             first = false
             val k = try { p.keepAlive(env) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { KeepAlive.failed(e) } ?: continue
             val line = when (k.state) {
-                KeepAlive.State.RENEWED -> { kv[told(p.id)] = ""; "renewed" }
+                KeepAlive.State.RENEWED -> { kv[told(p.id)] = ""; works(env, p.id); "renewed" }
                 KeepAlive.State.EXPIRED -> {
+                    kv[over(p.id)] = "1"
                     if (kv[told(p.id)].isNullOrEmpty()) { runCatching { tell(p) }; kv[told(p.id)] = "1" }
                     "the service ended the session: sign in again"
                 }
@@ -100,12 +113,14 @@ object SessionsKeepAlive {
         })
         if (k.renewed) {
             env.keyValues(KV)[told(p.id)] = ""
+            works(env, p.id)
             return Reconnected(true, false, "$name: session renewed, nothing else to do.")
         }
         if (!KeepAlive.needsSignIn(k)) return Reconnected(false, false, "$name: the service could not be reached, nothing changed. Try again later.")
         val had = runCatching { SignInDraft.of(env, p) }.getOrDefault(SignInDraft.NONE)
         runCatching { p.disconnect(env) }
         env.keyValues(KV)[told(p.id)] = ""
+        works(env, p.id)
         return Reconnected(false, true, "$name: the session could not be renewed. Sign in again.", had)
     }
 }

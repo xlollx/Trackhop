@@ -4955,4 +4955,5 @@
     <string name="web_spotify_needs_premium_here">没有 Premium 时，目前无法在 Desktop 和 Docker 上连接 Spotify。</string>
     <string name="web_headers_again">之前设置的额外标头：%1$s。它们的值不会保存在这里：请重新输入。</string>
     <string name="web_spotify_localhost">Spotify 不接受 localhost 地址，因此登录会返回到 %1$s：请在该地址打开 Trackhop，然后再连接。</string>
+    <string name="web_session_ended">%1$s：该服务已结束会话。重新登录之前，它的同步都会失败。</string>
 </resources>
