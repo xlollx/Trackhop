@@ -1,0 +1,131 @@
+package com.xlollx.songport.shared
+
+import com.xlollx.songport.shared.NwayEdit.Draft
+import com.xlollx.songport.shared.NwayEdit.Item
+import com.xlollx.songport.shared.NwayEdit.Mode
+
+/**
+ * What a multi sync does, said by what happens to its playlists (2.5.0): one gives and the others
+ * receive, all update each other, or some do and the rest only receive. Told from its playlists'
+ * ways alone, so every multi sync made before has its place and nothing is stored anew.
+ */
+enum class NwayKind {
+    /** One playlist passes its changes on, the others receive. */
+    FROM_ONE,
+    /** Every playlist passes its changes on to all the others. */
+    EQUAL,
+    /** Two or more update each other, the others only receive. */
+    MIXED;
+
+    companion object {
+        /** [updating]: how many playlists pass their changes on, of [all]. */
+        fun of(updating: Int, all: Int): NwayKind = if (updating <= 1) FROM_ONE else if (updating >= all) EQUAL else MIXED
+
+        fun of(members: List<Nway.Member>): NwayKind = of(members.count { it.main }, members.size)
+    }
+}
+
+/**
+ * The multi sync's editor (2.5.0) over [NwayEdit.Draft]: the choice of two at its top ([equal]) and
+ * one flat list of playlists. An item that is [Mode.TWO_WAY] passes its changes on: with "Copy from
+ * one" it is the only one, the playlist the sync starts from; with "Keep them equal" they update each
+ * other. The others receive, keeping what the user adds there or as an exact copy.
+ *
+ * Which playlist can be what is [NwayEdit.modes]' to say, never this class's.
+ */
+data class NwayForm(val items: List<Item>, val equal: Boolean) {
+    /** The playlists that update each other; with "Copy from one", the one the sync starts from. */
+    val updating: List<Item> get() = items.filter { it.mode == Mode.TWO_WAY }
+    val receiving: List<Item> get() = items.filter { it.mode != Mode.TWO_WAY }
+
+    val kind: NwayKind get() = if (!equal) NwayKind.FROM_ONE else if (receiving.isEmpty()) NwayKind.EQUAL else NwayKind.MIXED
+
+    /** The playlist "Copy from one" starts from; null while none is chosen. */
+    val start: Item? get() = if (equal) null else updating.firstOrNull()
+
+    /** "Keep them equal" with fewer than two playlists that update each other: nothing to keep equal yet. */
+    val needsEquals: Boolean get() = equal && updating.size < 2
+
+    /** What the engine saves: its source is the first playlist that updates the others and exists already, the rest its targets in their order. */
+    fun draft(name: String): Draft {
+        val source = items.firstOrNull { it.mode == Mode.TWO_WAY && it.playlistId != null } ?: items.firstOrNull { it.mode == Mode.TWO_WAY }
+        return Draft(name, source, items.filter { it !== source })
+    }
+
+    /**
+     * The other choice at the top. To "Keep them equal": every playlist that can updates the others,
+     * the others go on as they were. To "Copy from one": the first of the list is where the sync
+     * starts, and the others receive and keep the user's additions, so nothing is taken from them.
+     */
+    fun withEqual(to: Boolean): NwayForm = when {
+        to == equal -> this
+        to -> NwayForm(items.map { i -> if (Mode.TWO_WAY in NwayEdit.modes(i.provider, i.playlistId)) i.copy(mode = Mode.TWO_WAY) else i }, true)
+        else -> {
+            val first = items.indexOfFirst { it.mode == Mode.TWO_WAY && it.playlistId != null }
+            NwayForm(items.mapIndexed { i, x -> if (i != first && x.mode == Mode.TWO_WAY) x.copy(mode = Mode.KEEP) else x }.startFirst(), false)
+        }
+    }
+
+    /**
+     * The answer to "If you change something in this playlist?" for the one at [index]. A playlist of
+     * "Copy from one" whose changes reach all the others makes the sync one of equals: it and the one
+     * the sync started from update each other.
+     */
+    fun withMode(index: Int, mode: Mode): NwayForm {
+        val item = items.getOrNull(index) ?: return this
+        return NwayForm(items.toMutableList().also { it[index] = item.copy(mode = mode) }, equal || (mode == Mode.TWO_WAY && item != start))
+    }
+
+    /** One more playlist, as the choice at the top takes it: equal to the others where it can be, else receiving and keeping the user's additions. */
+    fun plus(item: Item): NwayForm = copy(items = items + item.copy(mode = if (equal && Mode.TWO_WAY in NwayEdit.modes(item.provider, item.playlistId)) Mode.TWO_WAY else Mode.KEEP))
+
+    /** [item] in place of the one at [index], its way kept where the new playlist can go it. */
+    fun replaced(index: Int, item: Item): NwayForm {
+        val old = items.getOrNull(index) ?: return this
+        return copy(items = items.toMutableList().also { it[index] = NwayEdit.fitted(item, old.mode) })
+    }
+
+    fun without(index: Int): NwayForm = copy(items = items.filterIndexed { i, _ -> i != index })
+
+    /**
+     * "Copy from one" starting from [item]. One that is in the sync already trades places with the old
+     * start, which then receives and keeps the user's additions ([keepOld]; false where it cannot be
+     * written to: it leaves the sync); one from outside takes the old start's place.
+     */
+    fun startingFrom(item: Item, keepOld: Boolean = true): NwayForm {
+        val old = start
+        val at = items.indexOfFirst { it === item || (it.downId != null && it.downId == item.downId) || it.same(item) }
+        if (old != null && at >= 0 && items[at] === old) return this
+        val rest = items.filterIndexed { i, x -> i != at && x !== old }
+        val traded = if (at >= 0 && old != null && keepOld) listOf(old.copy(mode = Mode.KEEP)) else emptyList()
+        return NwayForm(listOf((if (at >= 0) items[at] else item).copy(mode = Mode.TWO_WAY)) + traded + rest, false)
+    }
+
+    companion object {
+        /** A new multi sync: from [start] when one is chosen already. */
+        fun new(start: Item? = null) = NwayForm(listOfNotNull(start?.copy(mode = Mode.TWO_WAY)), false)
+
+        /** A saved one as it is: two or more playlists that update each other are "Keep them equal", else "Copy from one". */
+        fun of(d: Draft): NwayForm = NwayForm(d.items, d.items.count { it.mode == Mode.TWO_WAY } > 1)
+
+        private fun List<Item>.startFirst(): List<Item> = sortedBy { it.mode != Mode.TWO_WAY }
+
+        /**
+         * What the next runs do because of [changes], beyond each playlist's own line: [MERGES] when a
+         * playlist starts to update the others (their songs are merged, and one removed in the past can
+         * come back), [STOPS] when one no longer does, [REMOVES] when one becomes an exact copy.
+         */
+        fun consequences(changes: List<NwayEdit.Change>): Set<Consequence> = buildSet {
+            for (c in changes) when (c.kind) {
+                NwayEdit.Change.Kind.ADDED, NwayEdit.Change.Kind.MODE -> {
+                    if (c.item.mode == Mode.TWO_WAY) add(Consequence.MERGES)
+                    if (c.item.mode == Mode.EXACT && c.item.playlistId != null) add(Consequence.REMOVES)
+                    if (c.was == Mode.TWO_WAY) add(Consequence.STOPS)
+                }
+                else -> Unit
+            }
+        }
+    }
+
+    enum class Consequence { MERGES, STOPS, REMOVES }
+}
