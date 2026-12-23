@@ -636,8 +636,8 @@ class Web(
      * copy the latest version (Mirror removals), or keep every track (an archive, for a Discover
      * Weekly, a daylist or a chart). "The source changes by itself" goes with the latest version.
      */
-    internal fun changesFields(job: SyncJob?): String {
-        val mode = when { job?.archive == true -> "archive"; job?.mirrorRemovals == true -> "mirror"; else -> "add" }
+    internal fun changesFields(job: SyncJob?, first: String = "add"): String {
+        val mode = when { job?.archive == true -> "archive"; job?.mirrorRemovals == true -> "mirror"; job == null -> first; else -> "add" }
         fun choice(value: String, text: String) =
             """<label class="check"><input type="radio" name="changes" value="$value"${if (value == mode) " checked" else ""}> $text</label>"""
         return """<label>When the source changes</label>
@@ -1590,7 +1590,7 @@ ${if (src.linkOnly) """<label>Public link on ${h(src.label(env))}</label><input 
 <label>To ${h(dst.label(env))}</label><select name="dstPlaylist">${if (dst.canCreatePlaylists) "<option value=\"\">A new playlist with the same name</option>" else ""}${opts(dstLists.getOrDefault(emptyList()))}</select>${synologyField(dst)}
 <label>Name of the sync (optional)</label><input type="text" name="name">
 ${timingFields(null)}
-${changesFields(null)}${coverField(null, dst)}${ratingsField(null, src, dst)}${pairFields(null)}${matchingFields(null)}
+${changesFields(null, if (src is com.xlollx.songport.providers.RulesProvider) "mirror" else "add")}${coverField(null, dst)}${ratingsField(null, src, dst)}${pairFields(null)}${matchingFields(null)}
 <p><button>Create</button> <a class="button secondary" href="/syncs/new">Back</a></p></form>""",
         )
         send(r.ex, 200, page("New sync", body.toString()))

@@ -417,6 +417,9 @@ internal class CliParity(private val c: CliCommands) {
                 if (c.asJson) return print(r).let { 0 }
                 out.println("Versions kept for: ${r.n("days").takeIf { it > 0 }?.let { "$it days" } ?: "off"} (${"%.1f".format(java.util.Locale.ROOT, r.l("bytes") / 1e6)} MB)")
                 val all = r.list("playlists")
+                fun names(k: String) = (r[k] as? JsonArray).orEmpty().joinToString(", ") { it.str().orEmpty() }
+                if (names("shortened").isNotEmpty()) out.println("No more room (${r.l("room") / (1024 * 1024)} MB): older versions dropped for ${names("shortened")}")
+                if (names("notFollowed").isNotEmpty()) out.println("No more room (${r.l("room") / (1024 * 1024)} MB): not followed: ${names("notFollowed")}")
                 if (all.isEmpty()) out.println("No versions yet: they are noted as syncs and backups read the playlists.")
                 all.forEach { out.println("${it.s("name")}  (${it.s("serviceName")}): ${it.n("versions")} versions, last change ${date(it.l("changed"))}, ${it.n("tracks")} tracks") }
             }
@@ -433,9 +436,12 @@ internal class CliParity(private val c: CliCommands) {
                     if (with == null) r.list("songs").forEach { out.println("  ${it.s("artist")} - ${it.s("title")}") }
                     songs("Left since", r.list("leftSince"))
                     songs("Came since", r.list("cameSince"))
-                    if (with != null && r.list("leftSince").isEmpty() && r.list("cameSince").isEmpty()) out.println("The same songs.")
+                    val problem = r["problem"]?.str()
+                    if (problem != null) out.println(problem)
+                    if (with != null && problem == null && r.list("leftSince").isEmpty() && r.list("cameSince").isEmpty()) out.println("The same songs.")
                     if (r.b("gone")) out.println("The playlist is no longer on its service: restore it as a copy.")
                     (r["undoneBy"] as? JsonArray).orEmpty().forEach { out.println("The sync \"${it.str()}\" removes songs there and would undo a restore.") }
+                    (r["alsoUsedBy"] as? JsonArray).orEmpty().forEach { out.println("The sync \"${it.str()}\" uses this playlist too: after \"exact\" it may bring songs back, or take the change elsewhere.") }
                 }
             }
             "restore" -> {
@@ -477,7 +483,7 @@ internal class CliParity(private val c: CliCommands) {
                     out.println("Could not be judged (${if (l.s("unjudged") == "keep") "kept" else "left out"}):")
                     open.forEach { u -> val t = u["track"]!!.jsonObject; out.println("  ${t.s("artist")} - ${t.s("title")}  (no ${(u["missing"] as? JsonArray).orEmpty().joinToString(", ") { it.str().orEmpty() }})") }
                 }
-                r.list("lists").filter { it.n("notListed") > 0 }.forEach { out.println("${it.s("name")}: ${it.n("notListed")} songs not listed by the service now; a sync removes nothing meanwhile.") }
+                (r["notes"] as? JsonArray).orEmpty().forEach { out.println(it.str()) }
             }
             "set" -> {
                 val name = p.drop(1).joinToString(" ").ifBlank { throw Cli.Failure(2, "usage: trackhop rules set <name> --from SERVICE:PLAYLIST...") }

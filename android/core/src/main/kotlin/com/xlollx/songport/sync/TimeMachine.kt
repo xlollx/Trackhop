@@ -7,6 +7,7 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.shared.SharedProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 
@@ -15,14 +16,19 @@ import kotlinx.coroutines.withContext
  * them, and the way back: whole, or only the songs that left. Everything is read from what is already
  * on the device: the versions noted as the syncs read ([PlaylistHistory]), the copies made before big
  * syncs ([DestinationCopies]) and the dated backups ([LocalFilesProvider.writeBackup]). The service is
- * asked once, for the playlist as it is now, when the person wants something put back.
+ * asked for the playlist as it is now when a way back is shown, and again right before anything is
+ * written ([WholeListing]): a playlist not read whole is not touched.
  */
 object TimeMachine {
     /** Where a version comes from: seen by a sync, a copy before a big sync, a backup in Files. */
     enum class From { SEEN, COPY, BACKUP }
 
     /** The playlist at [at]; [came] and [went]: how many songs differ from the version before it. */
-    class Moment internal constructor(val at: Long, val from: From, val tracks: List<Track>, val came: Int = 0, val went: Int = 0) {
+    class Moment internal constructor(
+        val at: Long, val from: From, val tracks: List<Track>, val came: Int = 0, val went: Int = 0,
+        /** For the liked songs and the like: the account they were read from, where it is known. */
+        val account: String = "",
+    ) {
         val id: String get() = from.name.first().lowercase() + at
         val count: Int get() = tracks.size
     }
@@ -30,19 +36,21 @@ object TimeMachine {
     /** Every version of one playlist that is known, the newest first. One the same as the version before it is left out. */
     fun moments(env: Env, provider: MusicProvider, playlistId: String, name: String): List<Moment> {
         val all = ArrayList<Moment>()
-        PlaylistHistory.versions(env, provider.id, playlistId).mapTo(all) { (at, songs) -> Moment(at, From.SEEN, songs) }
+        val whose = PlaylistHistory.head(env, provider.id, playlistId)?.versions.orEmpty().associate { it.at to it.account }
+        PlaylistHistory.versions(env, provider.id, playlistId).mapTo(all) { (at, songs) -> Moment(at, From.SEEN, songs, account = whose[at].orEmpty()) }
         DestinationCopies.list(env).filter { it.provider == provider.id }.forEach { s ->
-            DestinationCopies.load(env, s.id)?.parts?.firstOrNull { it.id == playlistId }?.let { all += Moment(s.takenAt, From.COPY, it.tracks) }
+            DestinationCopies.load(env, s.id)?.parts?.firstOrNull { it.id == playlistId }?.let { all += Moment(s.takenAt, From.COPY, it.tracks.filterNot { t -> PlaylistHistory.ownFile(t.id) }) }
         }
         backups(env, provider, name).forEach { (at, songs) -> all += Moment(at, From.BACKUP, songs) }
         val out = ArrayList<Moment>()
+        val names = SongSet.Names()
         for (m in all.sortedBy { it.at }) {
             val before = out.lastOrNull()
             if (before == null) { out += m; continue }
-            val d = SongSet.difference(before.tracks, m.tracks)
+            val d = SongSet.difference(before.tracks, m.tracks, names)
             // The same songs: worth a line only as another order of the service's own list.
             if (d.none && m.count == before.count && (m.from != From.SEEN || before.tracks.map { it.id } == m.tracks.map { it.id } || before.from != From.SEEN)) continue
-            out += Moment(m.at, m.from, m.tracks, d.came.size, d.went.size)
+            out += Moment(m.at, m.from, m.tracks, d.came.size, d.went.size, m.account)
         }
         return out.asReversed()
     }
@@ -70,11 +78,15 @@ object TimeMachine {
      * What going back to [moment] means now, before anything is written. [missing]: its songs the
      * playlist lacks; [extra]: the playlist's songs it did not have. [ways]: what this service allows and
      * makes sense. [undoneBy]: the syncs that would take the songs away again at their next run (a mirror
-     * writing here). [gone]: the playlist is no longer on the service.
+     * writing here); [others]: the other syncs of this playlist, which may bring back what is taken out, or
+     * take the change to more playlists. [gone]: the playlist is no longer on the service. [problem]: why
+     * the playlist itself cannot be touched now, in words (it was not read whole): then [missing] and
+     * [extra] say nothing. [kept]: how it is now is among the versions, so the way back can be undone.
      */
     class Plan internal constructor(
         val playlistId: String, val name: String, val moment: Moment, val now: List<Track>,
-        val missing: List<Track>, val extra: List<Track>, val ways: Set<How>, val undoneBy: List<String>, val gone: Boolean,
+        val missing: List<Track>, val extra: List<Track>, val ways: Set<How>, val undoneBy: List<String>, val others: List<String>,
+        val gone: Boolean, val problem: String?, val kept: Boolean,
     )
 
     /** [failed]: the songs that could not be put back (or taken out), named. */
@@ -82,28 +94,51 @@ object TimeMachine {
 
     suspend fun plan(env: Env, provider: MusicProvider, playlistId: String, name: String, moment: Moment): Plan {
         val library = MusicProvider.isLibrary(playlistId)
-        val gone = !library && provider.playlists(env).none { it.id == playlistId }
-        val now = if (gone) emptyList() else withContext(MusicProvider.FreshRead) { provider.tracks(env, playlistId) }
+        val then = moment.tracks.filterNot { PlaylistHistory.ownFile(it.id) }
+        val at = if (then.size == moment.tracks.size) moment else Moment(moment.at, moment.from, then, moment.came, moment.went, moment.account)
+        val read = WholeListing.read(env, provider, playlistId)
+        val now = read.tracks.filterNot { PlaylistHistory.ownFile(it.id) }
+        val account = if (library) runCatching { provider.accountName(env) }.getOrNull().orEmpty() else ""
+        // Empty for a day already as the syncs read it: then it is so.
+        val whole = read.whole || (read.unsure && PlaylistHistory.head(env, provider.id, playlistId)?.newest?.count == 0)
+        val problem = when {
+            read.gone || whole && (moment.account.isEmpty() || account.isEmpty() || moment.account == account) -> null
+            whole -> env.text("time_machine_account", moment.account)
+            read.unsure -> env.text("time_machine_unsure", provider.label(env))
+            else -> env.text("time_machine_short", provider.label(env), read.tracks.size, read.shortOf)
+        }
         // Known from here on: what goes back can come forward again.
-        if (!gone && provider.leftOut(playlistId) == 0) PlaylistHistory.record(env, provider, playlistId, name, now)
-        val d = SongSet.difference(moment.tracks, now)
-        val writable = !gone && provider.canWrite && (!library || provider.supportsLibrary(playlistId, asTarget = true))
-        val songs = moment.tracks.all { it.kind.isEmpty() }
-        val moved = now.map { it.id } != moment.tracks.map { it.id }
+        if (whole) PlaylistHistory.record(env, provider, playlistId, name, now)
+        val d = if (problem == null) SongSet.difference(then, now) else SongSet.Difference(emptyList(), emptyList())
+        // One of somebody else's that the user follows is not the user's to change.
+        val writable = problem == null && !read.gone && provider.canWrite &&
+            (if (library) provider.supportsLibrary(playlistId, asTarget = true) else read.entry?.ownedByMe == true)
+        val songs = then.all { it.kind.isEmpty() }
+        val moved = now.map { it.id } != then.map { it.id }
         val ways = buildSet {
             if (writable && d.went.isNotEmpty()) add(How.MISSING)
-            if (moment.count > 0 && songs && provider.canWrite && provider.canCreatePlaylists) add(How.COPY)
+            if (then.isNotEmpty() && songs && provider.canWrite && provider.canCreatePlaylists) add(How.COPY)
             // An empty version has nothing to give back: never a way to empty a playlist.
-            if (moment.count > 0 && writable && provider.canRemoveTracks && (!d.none || (moved && !library && reorders(provider)))) add(How.EXACT)
+            if (then.isNotEmpty() && writable && provider.canRemoveTracks && (!d.none || (moved && !library && reorders(provider)))) add(How.EXACT)
         }
-        val undoneBy = env.store.data.syncs.filter {
-            it.enabled && it.target.provider == provider.id && it.target.playlistId == playlistId && it.mirrorRemovals && !it.archive
-        }.map { it.name }
-        return Plan(playlistId, name, moment, now, d.went, d.came, ways, undoneBy, gone)
+        val key = TargetLocks.key(PlaylistRef(provider.id, playlistId))
+        fun here(r: PlaylistRef) = TargetLocks.key(r) == key
+        val syncs = env.store.data.syncs.filter { it.enabled }
+        val undoes = syncs.filter { here(it.target) && it.mirrorRemovals && !it.archive && !it.twoWayRemovals && it.source.provider != SharedProvider.ID }
+        val others = (syncs - undoes.toSet()).filter { here(it.target) || (here(it.source) && !it.archive && (it.mirrorRemovals || it.twoWayRemovals || it.linkedJobId != null || it.target.provider == SharedProvider.ID)) }
+        return Plan(
+            playlistId, name, at, now, d.went, d.came, ways, undoes.map { it.name }.distinct(), others.map { it.name }.distinct(), read.gone, problem,
+            PlaylistHistory.days(env) > 0 && PlaylistHistory.followed(provider, playlistId),
+        )
     }
 
     private fun reorders(p: MusicProvider) = com.xlollx.songport.Features.reorderOn(p)
 
+    /**
+     * Goes back to [plan]'s moment. The playlist is read again and the plan made again before it is written:
+     * since the page was opened a sync may have put the songs back. Of the songs that came since, only those
+     * [plan] showed are taken out.
+     */
     suspend fun restore(env: Env, provider: MusicProvider, plan: Plan, how: How, onProgress: (Progress) -> Unit = {}): Result {
         if (how !in plan.ways) throw ProviderException(env.text("time_machine_cannot"))
         if (how == How.COPY) {
@@ -119,28 +154,38 @@ object TimeMachine {
         // As a sync does: one writer at a time, here and on the devices that agree through the server.
         val keys = listOfNotNull(TargetLocks.key(PlaylistRef(provider.id, plan.playlistId)))
         TargetLocks.lockRun(keys)?.let { throw ProviderException(env.text("note_running_elsewhere", it.holder)) }
+        suspend fun go(): Result {
+            val fresh = plan(env, provider, plan.playlistId, plan.name, plan.moment)
+            fresh.problem?.let { throw ProviderException(it) }
+            if (fresh.gone) throw ProviderException(env.text("time_machine_cannot"))
+            // It is back already.
+            if (how !in fresh.ways) return Result(plan.playlistId, plan.name, 0, 0, emptyList())
+            // What it was is on the disk before a song goes.
+            if (how == How.EXACT) PlaylistHistory.settle()
+            return back(env, provider, fresh, how, plan.extra.mapTo(HashSet()) { it.id }, onProgress)
+        }
         try {
             val coordinator = env.targetCoordinator
-            return if (coordinator == null) back(env, provider, plan, how, onProgress) else coordinator.holding(keys) { back(env, provider, plan, how, onProgress) }
+            return if (coordinator == null) go() else coordinator.holding(keys) { go() }
         } finally {
             TargetLocks.unlockRun(keys)
         }
     }
 
-    private suspend fun back(env: Env, provider: MusicProvider, plan: Plan, how: How, onProgress: (Progress) -> Unit): Result {
+    private suspend fun back(env: Env, provider: MusicProvider, plan: Plan, how: How, shown: Set<String>, onProgress: (Progress) -> Unit): Result {
         val library = MusicProvider.isLibrary(plan.playlistId)
         val (songs, lost) = named(env, provider, plan, plan.missing)
         // Newest on top in a library section: added from the last, as a sync adds them.
-        val (added, refused) = LibraryTools.addInOrder(env, provider, plan.playlistId, (if (library) songs.asReversed() else songs).map { provider.rehydrate(it) }, onProgress)
+        val (added, refused) = LibraryTools.addInOrder(env, provider, plan.playlistId, (if (library) songs.asReversed() else songs).map { provider.rehydrate(it) }, onProgress, plan.now)
         val failed = ArrayList(refused + lost)
         forgetRemovals(env, provider, plan, songs)
         var removed = 0
         // Only once most of what was missing is back: a playlist is never left with less than it had and little of what it was to get.
         val enough = failed.size * 2 <= plan.missing.size
+        val extra = plan.extra.mapNotNullTo(HashSet()) { t -> t.id.takeIf { it in shown } }
         if (how == How.EXACT) {
-            if (!enough) failed += env.text("time_machine_not_removed", plan.extra.size)
+            if (!enough) failed += env.text("time_machine_not_removed", extra.size)
             else {
-                val extra = plan.extra.mapTo(HashSet()) { it.id }
                 var there = withContext(MusicProvider.FreshRead) { provider.tracks(env, plan.playlistId) }
                 val out = there.filter { it.id in extra }
                 if (out.isNotEmpty()) try {
@@ -193,11 +238,13 @@ object TimeMachine {
      */
     private suspend fun named(env: Env, provider: MusicProvider, plan: Plan, wanted: List<Track>): Pair<List<Track>, List<String>> {
         if (plan.moment.from != From.BACKUP) return wanted to emptyList()
+        val names = SongSet.Names()
         val byName = HashMap<String, Track>()
-        (moments(env, provider, plan.playlistId, plan.name).filter { it.from != From.BACKUP }.flatMap { it.tracks } + plan.now).forEach { byName.putIfAbsent(it.kind + "|" + Wanted.titleKey(it), it) }
+        (moments(env, provider, plan.playlistId, plan.name).filter { it.from != From.BACKUP }.flatMap { it.tracks } + plan.now).distinctBy { it.id }
+            .forEach { byName.putIfAbsent(names.of(it), it) }
         val lost = ArrayList<String>()
         val songs = wanted.mapNotNull { t ->
-            byName[t.kind + "|" + Wanted.titleKey(t)]
+            byName[names.of(t)]
                 ?: Matcher.bestScored(t, provider.searchFor(env, t, plan.playlistId), com.xlollx.songport.model.MatchPolicy().reviewThreshold)?.track
                 ?: null.also { lost += t.toString() }
         }

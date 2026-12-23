@@ -46,7 +46,7 @@ object LibraryTools {
             onProgress(Progress(Progress.Step.BACKUP, done, lists.size))
             try {
                 val items = provider.tracks(ctx, pl.id)
-                if (provider.leftOut(pl.id) == 0 && !answeredShort(pl.trackCount, items.size)) PlaylistHistory.record(ctx, provider, pl.id, pl.name, items, now)
+                if (provider.leftOut(pl.id) == 0 && !answeredShort(pl.trackCount - provider.unlisted(pl.id), items.size)) PlaylistHistory.record(ctx, provider, pl.id, pl.name, items, now)
                 // One dated version per run; a playlist that has not changed since the last backup
                 // is not written again, so the Files screen holds versions, not copies.
                 if (LocalFilesProvider.writeBackup(ctx, service, pl.name, items, inUse, now) != LocalFilesProvider.BackupOutcome.WRITTEN) unchanged++
@@ -292,7 +292,7 @@ object LibraryTools {
         // and "Continue" adds what is missing ([continueHalfMade]). Crossed out once it is whole.
         val meant = if (tracks.isEmpty()) null else Unfinished.HalfMade(provider.id, pl.id, pl.name.ifBlank { name }, tracks, System.currentTimeMillis())
         if (meant != null) runCatching { Unfinished.halfMade.change(ctx) { it + meant } }
-        val (added, failed) = addInOrder(ctx, provider, pl.id, tracks, onProgress)
+        val (added, failed) = addInOrder(ctx, provider, pl.id, tracks, onProgress, emptyList())
         if (meant != null) runCatching { Unfinished.halfMade.change(ctx) { it - meant } }
         return Created(pl, added, failed)
     }
@@ -310,27 +310,37 @@ object LibraryTools {
      */
     suspend fun continueHalfMade(ctx: Env, entry: Unfinished.HalfMade, onProgress: (Progress) -> Unit = {}): Created {
         val provider = Providers.byId(entry.provider) ?: throw ProviderException(ctx.text("error_not_connected", entry.provider))
+        val listed = provider.tracks(ctx, entry.playlistId)
         val there = HashMap<String, Int>()
-        for (t in provider.tracks(ctx, entry.playlistId)) there.merge(t.id, 1, Int::plus)
+        for (t in listed) there.merge(t.id, 1, Int::plus)
         // As many copies as were meant: a song meant twice and there once is added once more.
         val missing = entry.tracks.filter { t -> (there[t.id] ?: 0).let { n -> if (n > 0) { there[t.id] = n - 1; false } else true } }
-        val (added, failed) = addInOrder(ctx, provider, entry.playlistId, missing, onProgress)
+        val (added, failed) = addInOrder(ctx, provider, entry.playlistId, missing, onProgress, listed)
         runCatching { forgetHalfMade(ctx, entry) }
         return Created(Playlist(entry.playlistId, entry.name), added, failed)
     }
 
-    /** [tracks] added to [playlistId] in blocks of 50; a block refused whole is tried track by track. Returns how many went in, and the ones refused. */
-    internal suspend fun addInOrder(ctx: Env, provider: MusicProvider, playlistId: String, tracks: List<Track>, onProgress: (Progress) -> Unit): Pair<Int, List<String>> {
+    /**
+     * [tracks] added to [playlistId], which held [before], in blocks of 50; a block refused whole is tried
+     * track by track. Returns how many went in, and the ones refused. A block whose answer was lost may have
+     * gone in all the same: the playlist is read first, and only the songs it lacks are tried again; where it
+     * cannot be read nothing more is added, for nobody knows what is there.
+     */
+    internal suspend fun addInOrder(ctx: Env, provider: MusicProvider, playlistId: String, tracks: List<Track>, onProgress: (Progress) -> Unit, before: List<Track>): Pair<Int, List<String>> {
+        /** How many copies of each song the playlist holds as far as is known. */
+        val holds = HashMap<String, Int>()
+        before.forEach { holds.merge(it.id, 1, Int::plus) }
+        fun went(songs: List<Track>) = songs.forEach { holds.merge(it.id, 1, Int::plus) }
         var added = 0
         val failed = ArrayList<String>()
         val chunks = tracks.chunked(50)
         for ((i, chunk) in chunks.withIndex()) {
             onProgress(Progress(Progress.Step.ADDING, added, tracks.size))
             try {
-                provider.addTracks(ctx, playlistId, chunk); added += chunk.size
+                provider.addTracks(ctx, playlistId, chunk); added += chunk.size; went(chunk)
             } catch (e: com.xlollx.songport.model.TracksRefused) {
                 // The others of the block are in: tried again one by one they would go in twice.
-                added += chunk.count { it.id !in e.refused && it.id !in e.present }
+                chunk.filter { it.id !in e.refused && it.id !in e.present }.let { added += it.size; went(it) }
                 chunk.filter { it.id in e.refused }.mapTo(failed) { "$it (${e.refused[it.id]})" }
             } catch (e: com.xlollx.songport.model.AddsLimited) {
                 // The service wants a pause: asking on for every song left only makes it longer.
@@ -342,8 +352,25 @@ object LibraryTools {
                 // every track left by itself and listing each as failed.
                 throw e
             } catch (e: Exception) {
-                for (t in chunk) {
-                    try { provider.addTracks(ctx, playlistId, listOf(t)); added++ }
+                val left = chunk.toMutableList()
+                // Refused for what was asked (4xx), it is not there; one song at a time is tried once, and a like twice is one like.
+                val refused = e is ProviderException && e.code in 400..499
+                if (chunk.size > 1 && !refused && !MusicProvider.isLibrary(playlistId)) {
+                    val now = try {
+                        kotlinx.coroutines.delay(shrinkRereadMs)
+                        kotlinx.coroutines.withContext(MusicProvider.FreshRead) { provider.tracks(ctx, playlistId) }.groupingBy { it.id }.eachCount()
+                    } catch (e2: kotlinx.coroutines.CancellationException) {
+                        throw e2
+                    } catch (e2: Exception) {
+                        (chunk + chunks.drop(i + 1).flatten()).mapTo(failed) { "$it (${e.message})" }
+                        break
+                    }
+                    val landed = left.filter { t -> ((now[t.id] ?: 0) > (holds[t.id] ?: 0)).also { if (it) holds.merge(t.id, 1, Int::plus) } }
+                    added += landed.size
+                    landed.forEach { left.remove(it) }
+                }
+                for (t in left) {
+                    try { provider.addTracks(ctx, playlistId, listOf(t)); added++; went(listOf(t)) }
                     catch (e2: kotlinx.coroutines.CancellationException) { throw e2 }
                     catch (e2: Exception) { failed += "$t (${e2.message})" }
                 }

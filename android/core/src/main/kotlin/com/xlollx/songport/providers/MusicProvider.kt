@@ -458,6 +458,12 @@ interface MusicProvider {
     fun leftOut(playlistId: String): Int = 0
 
     /**
+     * As the last [tracks] left them: entries of [playlistId] the service counts and that are no songs of
+     * its catalogue (the user's own files on Spotify). They are not missing from a listing without them.
+     */
+    fun unlisted(playlistId: String): Int = 0
+
+    /**
      * The list is worked out here, from rules over other lists ([RulesProvider]): a rule changed, or a list
      * behind it emptied, makes it short at once. A sync that removes asks first, however small the target.
      */

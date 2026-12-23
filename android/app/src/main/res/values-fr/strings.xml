@@ -5198,4 +5198,15 @@
     <string name="rules_error_no_service">« %1$s » vient d’un service qui n’est plus ici. Retire-la des règles ou reconnecte le service.</string>
     <string name="rules_error_used">Encore utilisée par : %1$s. Modifie ou supprime-les d’abord.</string>
     <string name="rules_error_target_inside">Ces règles lisent « %1$s », elles ne peuvent donc pas aussi l’écrire : chaque exécution changerait sa propre source. Choisis une autre destination.</string>
+    <string name="time_machine_short">%1$s n’a donné que %2$d titres sur %3$d : rien ne peut être remis dans la playlist pour l’instant, des titres présents y entreraient deux fois. Réessaie plus tard, ou fais une copie.</string>
+    <string name="time_machine_unsure">%1$s n’y montre aucun titre et ne dit pas combien il y en a. Réessaie plus tard, ou fais une copie.</string>
+    <string name="time_machine_account">Ces titres ont été lus sur un autre compte, %1$s : ici, seule une copie est possible.</string>
+    <string name="time_machine_exact_note_off">Les titres arrivés depuis sont retirés (%1$d). Les versions sont désactivées, l’état actuel n’est donc pas gardé : impossible de revenir en arrière ici.</string>
+    <string name="time_machine_others">D’autres synchros utilisent cette playlist : à leur prochain passage, elles peuvent remettre ce qui est retiré ou porter le changement dans d’autres playlists : %1$s.</string>
+    <string name="time_machine_since">Remonte au %1$s : il n’y avait pas de place pour les versions plus anciennes.</string>
+    <string name="time_machine_full">La place pour les versions est pleine (%1$s). Playlists sans leurs anciennes versions : %2$d. Playlists non suivies : %3$d. Les garder moins de jours libère de la place.</string>
+    <string name="rules_error_short">« %1$s » n’a donné que %2$d titres sur %3$d : rien n’a été ajouté ni retiré. Le prochain passage réessaiera.</string>
+    <string name="rules_note_watched">« %1$s » ne dit pas quand ses titres ont été ajoutés. Trackhop l’observe depuis le %2$s : les titres déjà présents ne pourront être jugés par date qu’à partir du %3$s.</string>
+    <string name="rules_error_chain">La synchro « %2$s » recopie la destination dans « %1$s », que ces règles lisent : chaque passage s’alimenterait lui-même. Choisis une autre destination, ou change cette synchro.</string>
+    <string name="rules_send_note">Crée une synchro quotidienne : les nouveaux titres qui respectent les règles y sont ajoutés, et ceux qui ne les respectent plus sont retirés.</string>
 </resources>

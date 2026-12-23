@@ -5035,4 +5035,15 @@
     <string name="rules_error_no_service">“%1$s”来自已不在此处的服务。请将其从规则中移除，或重新连接该服务。</string>
     <string name="rules_error_used">仍被使用：%1$s。请先修改或删除它们。</string>
     <string name="rules_error_target_inside">这些规则会读取“%1$s”，因此不能同时写入它：每次运行都会改变自己的来源。请选择其他目标。</string>
+    <string name="time_machine_short">%1$s 只返回了 %3$d 首中的 %2$d 首，现在无法把歌曲放回歌单，否则已有的歌曲会重复。请稍后再试，或制作副本。</string>
+    <string name="time_machine_unsure">%1$s 没有列出其中的任何歌曲，也没有说明有多少首。请稍后再试，或制作副本。</string>
+    <string name="time_machine_account">这些歌曲读取自另一个账号 %1$s：这里只能制作副本。</string>
+    <string name="time_machine_exact_note_off">之后新增的歌曲会被移除（%1$d）。版本记录已关闭，现在的样子不会保留，在这里无法撤销。</string>
+    <string name="time_machine_others">其他同步也在使用这个歌单：下次运行时可能把移除的歌曲加回来，或把改动带到更多歌单：%1$s。</string>
+    <string name="time_machine_since">最早可追溯到 %1$s：更早的版本因空间不足未保留。</string>
+    <string name="time_machine_full">版本空间已满（%1$s）。丢失旧版本的歌单：%2$d。未记录的歌单：%3$d。缩短保留天数可腾出空间。</string>
+    <string name="rules_error_short">“%1$s”只返回了 %3$d 首中的 %2$d 首，因此没有添加也没有移除任何歌曲。下次运行会再试。</string>
+    <string name="rules_note_watched">“%1$s”不提供歌曲的添加时间。Trackhop 从 %2$s 开始记录：当时已有的歌曲要到 %3$s 之后才能按日期判断。</string>
+    <string name="rules_error_chain">同步“%2$s”会把目标歌单复制回这些规则要读取的“%1$s”，每次运行都会读到自己的结果。请选择其他目标，或修改那个同步。</string>
+    <string name="rules_send_note">创建一个每天运行的同步：符合规则的新歌会加入目标，不再符合的会被移除。</string>
 </resources>

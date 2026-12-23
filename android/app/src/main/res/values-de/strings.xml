@@ -5189,4 +5189,15 @@
     <string name="rules_error_no_service">„%1$s“ stammt von einem Dienst, den es hier nicht mehr gibt. Nimm die Liste aus den Regeln oder verbinde den Dienst erneut.</string>
     <string name="rules_error_used">Wird noch verwendet von: %1$s. Ändere oder lösche das zuerst.</string>
     <string name="rules_error_target_inside">Diese Regeln lesen „%1$s“ und können sie deshalb nicht auch schreiben: Jeder Lauf würde seine eigene Quelle ändern. Wähle ein anderes Ziel.</string>
+    <string name="time_machine_short">%1$s hat nur %2$d von %3$d Songs geliefert, deshalb lässt sich jetzt nichts in die Playlist zurückholen: vorhandene Songs kämen doppelt hinein. Versuch es später noch einmal oder mach eine Kopie.</string>
+    <string name="time_machine_unsure">%1$s listet darin keine Songs auf und sagt nicht, wie viele es sind. Versuch es später noch einmal oder mach eine Kopie.</string>
+    <string name="time_machine_account">Diese Songs wurden aus einem anderen Konto gelesen, %1$s: hier ist nur eine Kopie möglich.</string>
+    <string name="time_machine_exact_note_off">Die seither dazugekommenen Songs werden entfernt (%1$d). Die Versionen sind aus, der jetzige Stand wird also nicht aufbewahrt: hier lässt sich das nicht rückgängig machen.</string>
+    <string name="time_machine_others">Andere Syncs nutzen diese Playlist: beim nächsten Lauf bringen sie Entferntes vielleicht zurück oder tragen die Änderung in weitere Playlists: %1$s.</string>
+    <string name="time_machine_since">Reicht bis %1$s zurück: für ältere Versionen war kein Platz.</string>
+    <string name="time_machine_full">Der Platz für Versionen ist voll (%1$s). Playlists ohne ihre älteren Versionen: %2$d. Nicht verfolgte Playlists: %3$d. Weniger Tage aufzubewahren schafft Platz.</string>
+    <string name="rules_error_short">„%1$s“ hat nur %2$d von %3$d Songs geliefert, deshalb wurde nichts hinzugefügt und nichts entfernt. Der nächste Lauf versucht es wieder.</string>
+    <string name="rules_note_watched">„%1$s“ sagt nicht, wann die Songs dazukamen. Trackhop beobachtet sie seit %2$s: damals schon vorhandene Songs lassen sich erst ab %3$s nach Datum beurteilen.</string>
+    <string name="rules_error_chain">Der Sync „%2$s“ kopiert das Ziel zurück in „%1$s“, das diese Regeln lesen: jeder Lauf würde sich selbst füttern. Wähle ein anderes Ziel oder ändere diesen Sync.</string>
+    <string name="rules_send_note">Legt einen Sync an, der täglich läuft: neue passende Songs kommen dort dazu, und die, die nicht mehr passen, werden entfernt.</string>
 </resources>

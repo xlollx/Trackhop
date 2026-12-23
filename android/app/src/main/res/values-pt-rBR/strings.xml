@@ -5198,4 +5198,15 @@
     <string name="rules_error_no_service">“%1$s” vem de um serviço que não está mais aqui. Tire-a das regras ou conecte o serviço de novo.</string>
     <string name="rules_error_used">Ainda usada por: %1$s. Mude ou exclua isso primeiro.</string>
     <string name="rules_error_target_inside">Estas regras leem “%1$s”, então não podem também escrever nela: cada execução mudaria a própria origem. Escolha outro destino.</string>
+    <string name="time_machine_short">%1$s entregou só %2$d de %3$d músicas, então agora nada pode voltar para a playlist: músicas que já estão lá entrariam duas vezes. Tente mais tarde ou faça uma cópia.</string>
+    <string name="time_machine_unsure">%1$s não mostra nenhuma música nela e não diz quantas há. Tente mais tarde ou faça uma cópia.</string>
+    <string name="time_machine_account">Estas músicas foram lidas de outra conta, %1$s: aqui só é possível fazer uma cópia.</string>
+    <string name="time_machine_exact_note_off">As músicas que chegaram depois são removidas (%1$d). As versões estão desligadas, então o estado atual não é guardado: aqui não dá para desfazer.</string>
+    <string name="time_machine_others">Outras sincronizações usam esta playlist: na próxima execução podem trazer de volta o que for tirado ou levar a mudança a outras playlists: %1$s.</string>
+    <string name="time_machine_since">Vai até %1$s: não havia espaço para as versões mais antigas.</string>
+    <string name="time_machine_full">O espaço para versões está cheio (%1$s). Playlists que perderam as versões antigas: %2$d. Playlists não acompanhadas: %3$d. Guardar por menos dias abre espaço.</string>
+    <string name="rules_error_short">“%1$s” entregou só %2$d de %3$d músicas, então nada foi adicionado nem removido. A próxima execução tenta de novo.</string>
+    <string name="rules_note_watched">“%1$s” não diz quando as músicas foram adicionadas. O Trackhop a observa desde %2$s: as que já estavam lá só podem ser avaliadas por data a partir de %3$s.</string>
+    <string name="rules_error_chain">A sincronização “%2$s” copia o destino de volta para “%1$s”, que estas regras leem: cada execução alimentaria a si mesma. Escolha outro destino ou mude essa sincronização.</string>
+    <string name="rules_send_note">Cria uma sincronização diária: as músicas novas que passam nas regras são adicionadas lá, e as que não passam mais são removidas.</string>
 </resources>

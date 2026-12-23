@@ -65,7 +65,7 @@ internal fun RulesPage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() -> Sy
     var draft by rememberSaveable { mutableStateOf<String?>(null) }
     fun open(l: RuleList) { draft = Json.encodeToString(RuleList.serializer(), l) }
     val editing = remember(draft) { draft?.let { runCatching { Json.decodeFromString(RuleList.serializer(), it) }.getOrNull() } }
-    if (editing != null) return RuleForm(editing, lists.any { it.id == editing.id }, snackbar, onChange = ::open, onClose = { draft = null }, onNewSync)
+    if (editing != null) return RuleForm(editing, lists.firstOrNull { it.id == editing.id }, snackbar, onChange = ::open, onClose = { draft = null }, onNewSync)
 
     Text(stringResource(R.string.rules_about), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (lists.isEmpty()) ToolEmpty(stringResource(R.string.rules_none), icon = Icons.Filled.FilterList)
@@ -78,9 +78,10 @@ internal fun RulesPage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() -> Sy
 }
 
 @Composable
-private fun RuleForm(l: RuleList, saved: Boolean, snackbar: SnackbarHostState, onChange: (RuleList) -> Unit, onClose: () -> Unit, onNewSync: (SyncJob.() -> SyncJob) -> Unit) {
+private fun RuleForm(l: RuleList, kept: RuleList?, snackbar: SnackbarHostState, onChange: (RuleList) -> Unit, onClose: () -> Unit, onNewSync: (SyncJob.() -> SyncJob) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
+    val saved = kept != null
     // Which side a list is being added to: "from" or "minus".
     var adding by rememberSaveable { mutableStateOf<String?>(null) }
     var choosing by rememberSaveable { mutableStateOf<String?>(null) }
@@ -88,7 +89,9 @@ private fun RuleForm(l: RuleList, saved: Boolean, snackbar: SnackbarHostState, o
     var busy by remember { mutableStateOf(false) }
     // What the rules gave when last asked, for the rules as they were then.
     var shown by remember { mutableStateOf<Pair<RuleList, RulesProvider.Outcome>?>(null) }
-    ToolInside(if (saved) l.name else stringResource(R.string.rules_new), onClose)
+    // Back with something typed and not saved asks first.
+    val leave = rememberDiscardGuard(l != (kept ?: RuleList(l.id, "")), onClose = onClose)
+    ToolInside(if (saved) l.name else stringResource(R.string.rules_new), leave)
 
     fun say(e: Throwable) { scope.launch { snackbar.showSnackbar(e.userMessage(ctx)) } }
     fun save(): RuleList? = runCatching { RulesProvider.save(ctx.env, l) }.onFailure(::say).getOrNull()
@@ -158,15 +161,16 @@ private fun RuleForm(l: RuleList, saved: Boolean, snackbar: SnackbarHostState, o
         Button(enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp), onClick = { if (save() != null) onClose() }) { Text(stringResource(R.string.save)) }
     }
     if (busy) ToolLoading(stringResource(R.string.loading))
-    shown?.takeIf { it.first == l }?.second?.result?.let { r ->
-        RulesProvider.unjudgedNote(ctx.env, l, r)?.let { ToolNote(it) }
+    shown?.takeIf { it.first == l }?.second?.let { o ->
+        val r = o.result
+        RulesProvider.notes(ctx.env, o).forEach { ToolNote(it) }
         if (r.tracks.isEmpty()) ToolNote(stringResource(R.string.time_machine_songs, 0))
         SongList(stringResource(R.string.time_machine_songs, r.tracks.size), r.tracks, JobColor.BLUE)
         SongList(stringResource(R.string.rules_open, r.unjudged.size), r.unjudged.map { it.track }, JobColor.ORANGE)
     }
     PrefSection(stringResource(R.string.tools_section_move), accent = JobColor.TEAL) {
         // Saved first: the sync reads what is kept, not what is on the screen.
-        PrefRow(Icons.Filled.Sync, stringResource(R.string.rules_sync)) {
+        PrefRow(Icons.Filled.Sync, stringResource(R.string.rules_sync), stringResource(R.string.rules_send_note)) {
             save()?.let { s -> onNewSync { copy(name = s.name, source = PlaylistRef(RulesProvider.SERVICE, s.id, s.name), schedule = Schedule.DAILY, mirrorRemovals = true) } }
         }
     }

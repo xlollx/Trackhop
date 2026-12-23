@@ -44,8 +44,8 @@ internal object RulesServer {
         return buildJsonObject {
             put("tracks", JsonArray(o.result.tracks.map { trackRef(it) }))
             put("unjudged", JsonArray(o.result.unjudged.map { u -> buildJsonObject { put("track", trackRef(u.track)); put("missing", buildJsonArray { u.missing.forEach { add(JsonPrimitive(it.name.lowercase())) } }) } }))
-            // Songs the services count in these lists and did not give now: a sync removes nothing meanwhile.
-            put("lists", JsonArray(o.read.map { r -> buildJsonObject { put("service", r.input.provider); put("playlist", r.input.playlistId); put("name", r.input.name); put("tracks", r.count); put("notListed", r.short) } }))
+            put("lists", JsonArray(o.read.map { r -> buildJsonObject { put("service", r.input.provider); put("playlist", r.input.playlistId); put("name", r.input.name); put("tracks", r.count) } }))
+            put("notes", JsonArray(RulesProvider.notes(env, o).map(::JsonPrimitive)))
         }
     }
 
@@ -238,7 +238,7 @@ internal fun Web.rulesPage(r: Web.Req, rest: List<String>) {
     body.append("""</div><p class="actions"><button name="do" value="save">${h(env.text("save"))}</button> <button class="secondary" name="do" value="preview">${h(env.text("preview"))}</button></p></form>""")
     body.append(preview)
     if (saved != null) {
-        body.append("""<p class="actions"><a class="button secondary" href="/syncs/new?src=${RulesProvider.SERVICE}&amp;srcPlaylist=${q(saved.id)}">${h(env.text("rules_sync"))}</a> ${Html.postButton("$home/${q(saved.id)}", env.text("delete"), "danger", mapOf("do" to "delete"), confirm = env.text("rules_delete_ask", saved.name))}</p>""")
+        body.append("""<p class="actions"><a class="button secondary" href="/syncs/new?src=${RulesProvider.SERVICE}&amp;srcPlaylist=${q(saved.id)}">${h(env.text("rules_sync"))}</a> ${Html.postButton("$home/${q(saved.id)}", env.text("delete"), "danger", mapOf("do" to "delete"), confirm = env.text("rules_delete_ask", saved.name))}</p><p class="muted">${h(env.text("rules_send_note"))}</p>""")
     }
     body.append("""<p><a href="$home">${h(env.text("rules_label"))}</a></p>""")
     send(r.ex, 200, page(saved?.name ?: env.text("rules_new"), body.toString()))
@@ -250,5 +250,5 @@ private fun Web.rulesPreview(l: RuleList): String {
         songs.take(200).joinToString("") { "<li>${h(it.artistLine)} – ${h(it.title)}</li>" } + "</ul>${if (songs.size > 200) "<p class=\"muted\">+${songs.size - 200}</p>" else ""}</details>"
     return (if (o.result.tracks.isEmpty()) """<div class="card">${h(env.text("time_machine_songs", 0))}</div>""" else list(env.text("time_machine_songs", o.result.tracks.size), o.result.tracks, true)) +
         list(env.text("rules_open", o.result.unjudged.size), o.result.unjudged.map { it.track }, false) +
-        (RulesProvider.unjudgedNote(env, l, o.result)?.let { """<p class="muted">${h(it)}</p>""" } ?: "")
+        RulesProvider.notes(env, o).joinToString("") { """<p class="muted">${h(it)}</p>""" }
 }

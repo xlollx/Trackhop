@@ -13,6 +13,11 @@ import java.io.File
 import java.time.Instant
 import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.Semaphore
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
@@ -25,7 +30,11 @@ import java.util.zip.GZIPOutputStream
  * One small file per playlist: its songs once, the newest order, and for each older version only how
  * it differs from the one after it ([encode]). Kept: every change of the last two days, then the last
  * version of each day, after a month of each week, for as long as the setting says
- * ([com.xlollx.songport.data.Settings.historyDays], 0 = off), and never more than [MAX_BYTES] in all.
+ * ([com.xlollx.songport.data.Settings.historyDays], 0 = off), and never more than [room] in all: past it the
+ * oldest versions go, and [Room] says so to who reads the page.
+ *
+ * Written by one thread of its own ([record] only hands the listing over), so that no sync waits for it
+ * and no two of them wait for each other; whoever reads waits for what was handed over before ([settle]).
  *
  * A listing known to be short is never written by those who read it. An empty one over a playlist that
  * had songs is believed only when the playlist is still empty a day later ([EMPTY_BELIEVED_MS]).
@@ -34,18 +43,30 @@ object PlaylistHistory {
     const val DEFAULT_DAYS = 90
     /** The choices offered for how far back it goes, in days; 0 turns it off (what is there goes). */
     val DAY_CHOICES = listOf(0, 30, 90, 365)
-    const val MAX_VERSIONS = 150
-    /** All the files together; past it the oldest versions go first, the biggest file's first. */
+    /** Two days of fifty changes each, a month of days and a year of weeks. */
+    const val MAX_VERSIONS = 200
+    /**
+     * All the files together; past it the oldest versions go first, the biggest file's first. A playlist of
+     * 1,000 songs that changes every day takes about 150 KB for 90 days and 360 KB for a year: room for a hundred.
+     */
     const val MAX_BYTES = 20L * 1024 * 1024
-    /** [MAX_BYTES], less in a test. */
-    internal var maxBytes = MAX_BYTES
+    const val MAX_BYTES_YEAR = 60L * 1024 * 1024
+    /** A limit of its own for a test. */
+    @Volatile internal var maxBytes: Long? = null
+    fun room(env: Env): Long = maxBytes ?: if (days(env) > 90) MAX_BYTES_YEAR else MAX_BYTES
+    /** About what one version of a playlist takes, for each song. */
+    private const val SONG_BYTES = 75L
     const val EMPTY_BELIEVED_MS = 24 * 60 * 60_000L
     private const val DAY = 24 * 60 * 60_000L
     private const val DIR = "playlist-history"
 
     /** One version: when it was first read so, how many songs, and what came and went since the version before it (0 for the oldest). */
     @Serializable
-    data class Version(val at: Long, val count: Int, val came: Int = 0, val went: Int = 0)
+    data class Version(
+        val at: Long, val count: Int, val came: Int = 0, val went: Int = 0,
+        /** For the liked songs and the like, which every account has under one id: the account it was read from. */
+        val account: String = "",
+    )
 
     /** What the list of playlists shows, kept beside the songs so that nothing has to read them. */
     @Serializable
@@ -61,6 +82,8 @@ object PlaylistHistory {
         val sum: String = "",
         /** When it was first read empty, while the newest version has songs; 0 = not. */
         val emptySince: Long = 0,
+        /** Its older versions were dropped for lack of room, not for their age. */
+        val cut: Boolean = false,
     ) {
         val newest: Version? get() = versions.lastOrNull()
     }
@@ -73,6 +96,7 @@ object PlaylistHistory {
     private data class Body(val songs: List<Track> = emptyList(), val times: List<Long> = emptyList(), val lists: List<List<Int>> = emptyList())
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
+    /** One lock for all the files of a folder: a write may have to thin out other playlists' files too. */
     private val locks = ConcurrentHashMap<String, Any>()
 
     fun dir(env: Env): File = File(env.dataDir, DIR)
@@ -81,7 +105,10 @@ object PlaylistHistory {
         java.security.MessageDigest.getInstance("SHA-256").digest("$provider|$playlistId".toByteArray()).take(12).joinToString("") { "%02x".format(it) }
     private fun headFile(env: Env, key: String) = File(dir(env), "$key.json")
     private fun bodyFile(env: Env, key: String) = File(dir(env), "$key.json.gz")
-    private fun lock(env: Env, key: String): Any = locks.computeIfAbsent(env.dataDir.path + "|" + key) { Any() }
+    private fun lock(env: Env): Any = locks.computeIfAbsent(env.dataDir.path) { Any() }
+
+    /** The user's own files in a Spotify playlist: no catalogue has them and no service takes them back. */
+    fun ownFile(trackId: String): Boolean = trackId.startsWith("spotify:local:")
 
     fun days(env: Env): Int = env.store.data.settings.historyDays.coerceAtLeast(0)
 
@@ -97,44 +124,84 @@ object PlaylistHistory {
 
     // ------------------------------------------------------------------ writing
 
+    private val writer = ThreadPoolExecutor(1, 1, 20, TimeUnit.SECONDS, LinkedBlockingQueue()) { r ->
+        Thread(r, "playlist-history").apply { isDaemon = true; priority = Thread.MIN_PRIORITY }
+    }.apply { allowCoreThreadTimeOut(true) }
+    /** Listings waiting to be written are lists in memory: past this many, who brings one more waits a little. */
+    private val places = Semaphore(16)
+    private val waiting = AtomicInteger()
+
     /**
-     * [tracks] is what [provider] listed for [playlistId] now, whole. Never fails: a history that cannot
-     * be written is a line in the log, and the sync goes on.
+     * [tracks] is what [provider] listed for [playlistId] now, whole. Only handed over here, and written
+     * down beside the sync, in the order the listings came. Never fails: a history that cannot be
+     * written is a line in the log, and the sync goes on.
      */
     fun record(env: Env, provider: MusicProvider, playlistId: String, name: String, tracks: List<Track>, now: Long = System.currentTimeMillis()) {
         if (days(env) == 0 || !followed(provider, playlistId)) return
+        fun failed(e: Exception) = env.log("history", "$name: not kept: ${e.message?.take(120) ?: e.javaClass.simpleName}")
         try {
-            val key = key(provider.id, playlistId)
-            synchronized(lock(env, key)) { write(env, key, provider, playlistId, name, tracks, now) }
+            val songs = tracks.toList()
+            val service = provider.label(env)
+            val account = if (MusicProvider.isLibrary(playlistId)) runCatching { provider.accountName(env) }.getOrNull().orEmpty() else ""
+            if (!places.tryAcquire(5, TimeUnit.SECONDS)) return failed(IllegalStateException("too many to write"))
+            waiting.incrementAndGet()
+            try {
+                writer.execute {
+                    try {
+                        synchronized(lock(env)) { if (days(env) > 0) write(env, provider.id, service, account, playlistId, name, songs, now) }
+                    } catch (e: Exception) {
+                        failed(e)
+                    } finally {
+                        waiting.decrementAndGet(); places.release()
+                    }
+                }
+            } catch (e: Exception) {
+                waiting.decrementAndGet(); places.release()
+                throw e
+            }
         } catch (e: Exception) {
-            env.log("history", "$name: not kept: ${e.message?.take(120) ?: e.javaClass.simpleName}")
+            failed(e)
         }
     }
 
-    private fun write(env: Env, key: String, provider: MusicProvider, playlistId: String, name: String, tracks: List<Track>, now: Long) {
+    /** Waits until what was handed to [record] so far is written (half a minute at most). */
+    fun settle() {
+        if (waiting.get() == 0) return
+        runCatching { writer.submit {}.get(30, TimeUnit.SECONDS) }
+    }
+
+    private fun write(env: Env, provider: String, service: String, account: String, playlistId: String, name: String, tracks: List<Track>, now: Long) {
+        val key = key(provider, playlistId)
         val head = readHead(headFile(env, key))
-        val songs = tracks.filter { it.id.isNotBlank() }.map(::kept)
+        val songs = tracks.filter { it.id.isNotBlank() && !ownFile(it.id) }.map(::kept)
         val sum = sum(songs)
         val shown = name.ifBlank { head?.name ?: playlistId }
-        fun save(h: Head) = AtomicFiles.write(headFile(env, key), json.encodeToString(Head.serializer(), h))
         if (head != null && head.versions.isNotEmpty()) {
             if (head.sum == sum) {
-                if (head.name != shown || head.emptySince != 0L) save(head.copy(name = shown, emptySince = 0))
+                if (head.name != shown || head.emptySince != 0L) save(env, key, head.copy(name = shown, emptySince = 0))
                 return
             }
             if (songs.isEmpty() && (head.newest?.count ?: 0) > 0) {
-                if (head.emptySince == 0L) return save(head.copy(emptySince = now))
+                if (head.emptySince == 0L) return save(env, key, head.copy(emptySince = now))
                 if (now - head.emptySince < EMPTY_BELIEVED_MS) return
             }
         }
         val old = readBody(bodyFile(env, key))?.let(::decode).orEmpty()
         // Two readings in one instant, or a clock set back: the order of the versions is that of the reading.
         val at = maxOf(now, (old.lastOrNull()?.first ?: 0) + 1)
-        val versions = thin(old + (at to songs), now, days(env))
-        AtomicFiles.write(bodyFile(env, key), gzip(json.encodeToString(Body.serializer(), encode(versions))))
-        save(Head(provider.id, playlistId, shown, provider.label(env), describe(versions), sum))
+        val all = old + (at to songs)
+        val young = thin(all, now, days(env))
+        val versions = young.takeLast(MAX_VERSIONS)
+        val text = gzip(json.encodeToString(Body.serializer(), encode(versions)))
+        if (old.isEmpty() && !fits(env, text.size.toLong())) return noRoom(env, key, shown)
+        AtomicFiles.write(bodyFile(env, key), text)
+        val known = head?.versions.orEmpty() + Version(at, songs.size, account = account)
+        save(env, key, Head(provider, playlistId, shown, service, describe(versions, known, all.map { it.first }), sum, cut = head?.cut == true || versions.size < young.size))
+        if (old.isEmpty()) noRoom(env, key, null)
         shrink(env, key)
     }
+
+    private fun save(env: Env, key: String, h: Head) = AtomicFiles.write(headFile(env, key), json.encodeToString(Head.serializer(), h))
 
     /** What is kept of a song: what names it and puts it back. Not where it stood, nor when it was added. */
     private fun kept(t: Track) = Track(
@@ -168,33 +235,94 @@ object PlaylistHistory {
             val next = versions.getOrNull(i + 1)
             if (next == null || (next.first > since && slot(next.first) != slot(v.first))) out += v
         }
-        return out.takeLast(MAX_VERSIONS)
+        return out
     }
 
-    private fun describe(versions: List<Pair<Long, List<Track>>>): List<Version> = versions.mapIndexed { i, (at, songs) ->
-        val before = versions.getOrNull(i - 1)?.second ?: return@mapIndexed Version(at, songs.size)
-        val d = SongSet.difference(before, songs)
-        Version(at, songs.size, d.came.size, d.went.size)
-    }
-
-    /** Past [MAX_BYTES] in all, the biggest file gives up the older half of its versions, until they fit; [last], just written, goes last. */
-    private fun shrink(env: Env, last: String) {
-        while (true) {
-            val files = dir(env).listFiles { f -> f.name.endsWith(".json.gz") && !f.name.startsWith(".") }.orEmpty()
-            if (files.sumOf { it.length() } <= maxBytes) return
-            val key = files.sortedWith(compareBy({ it.name == "$last.json.gz" }, { -it.length() })).firstOrNull()?.name?.removeSuffix(".json.gz") ?: return
-            synchronized(lock(env, key)) {
-                val versions = readBody(bodyFile(env, key))?.let(::decode).orEmpty()
-                val head = readHead(headFile(env, key))
-                if (head == null || versions.size < 2) delete(env, key)
-                else {
-                    val left = versions.drop(versions.size / 2)
-                    AtomicFiles.write(bodyFile(env, key), gzip(json.encodeToString(Body.serializer(), encode(left))))
-                    AtomicFiles.write(headFile(env, key), json.encodeToString(Head.serializer(), head.copy(versions = describe(left))))
-                }
-            }
+    /**
+     * [versions] with what came and went at each. Those of [known] that still follow the version they
+     * followed keep their numbers: only the new one, and one whose neighbour was thinned out, are compared.
+     * [order]: the times of all the versions there were, the new one included.
+     */
+    private fun describe(versions: List<Pair<Long, List<Track>>>, known: List<Version>, order: List<Long>): List<Version> {
+        val names = SongSet.Names()
+        val old = known.associateBy { it.at }
+        val before = order.zipWithNext { a, b -> b to a }.toMap()
+        return versions.mapIndexed { i, (at, songs) ->
+            val account = old[at]?.account.orEmpty()
+            val prev = versions.getOrNull(i - 1) ?: return@mapIndexed Version(at, songs.size, account = account)
+            old[at]?.takeIf { at != order.last() && before[at] == prev.first }?.let { return@mapIndexed it }
+            val d = SongSet.difference(prev.second, songs, names)
+            Version(at, songs.size, d.came.size, d.went.size, account)
         }
     }
+
+    // ------------------------------------------------------------------ the room
+
+    /** What did not fit: playlists whose history was never started, by the file each would have, and their names. */
+    @Serializable
+    private data class Refused(val names: Map<String, String> = emptyMap())
+    private fun refusedFile(env: Env) = File(dir(env), "no-room")
+    private fun refused(env: Env): Refused = refusedFile(env).takeIf { it.isFile }?.let { runCatching { json.decodeFromString(Refused.serializer(), it.readText()) }.getOrNull() } ?: Refused()
+
+    /** [name] could not be started for lack of room; null: it is there now. */
+    private fun noRoom(env: Env, key: String, name: String?) {
+        val was = refused(env)
+        if (was.names[key] == name) return
+        val next = if (name == null) was.names - key else was.names + (key to name)
+        if (next.isEmpty()) refusedFile(env).delete() else AtomicFiles.write(refusedFile(env), json.encodeToString(Refused.serializer(), Refused(next)))
+        if (name != null && was.names.isEmpty()) env.log("history", "no more room: $name and other playlists are not followed")
+    }
+
+    private fun bodies(env: Env): List<File> = dir(env).listFiles { f -> f.name.endsWith(".json.gz") && !f.name.startsWith(".") }.orEmpty().toList()
+    private fun keyOf(f: File) = f.name.removeSuffix(".json.gz")
+
+    /**
+     * Whether one more playlist, of [bytes], can be followed: there must be room for it now, and enough
+     * besides one version of each playlist for their changes. Following more would leave all of them with one version
+     * and nothing to go back to.
+     */
+    private fun fits(env: Env, bytes: Long): Boolean {
+        val used = bodies(env).sumOf { it.length() } + bytes
+        val room = room(env)
+        if (used <= room / 2) return true
+        return used <= room && heads(env).sumOf { (it.newest?.count ?: 0) * SONG_BYTES } + bytes <= room * 6 / 10
+    }
+
+    /** Past [room] in all, the biggest file gives up the older half of its versions, until a tenth is free; [last], just written, goes last. */
+    private fun shrink(env: Env, last: String) {
+        val room = room(env)
+        val files = bodies(env).associateTo(HashMap()) { keyOf(it) to it.length() }
+        var used = files.values.sum()
+        if (used <= room) return
+        while (used > room * 9 / 10 && files.isNotEmpty()) {
+            val (key, size) = files.entries.minWith(compareBy({ it.key == last }, { -it.value })).toPair()
+            files.remove(key)
+            val versions = readBody(bodyFile(env, key))?.let(::decode).orEmpty()
+            val head = readHead(headFile(env, key))
+            if (head == null || versions.isEmpty()) { delete(env, key); used -= size; continue }
+            if (versions.size < 2) continue
+            val left = versions.drop(versions.size / 2)
+            val text = gzip(json.encodeToString(Body.serializer(), encode(left)))
+            AtomicFiles.write(bodyFile(env, key), text)
+            save(env, key, head.copy(versions = describe(left, head.versions, versions.map { it.first }), cut = true))
+            used += text.size - size
+            if (left.size > 1) files[key] = text.size.toLong()
+        }
+    }
+
+    /** What the page says when not everything fits: [bytes] there is room for, the playlists whose older versions were dropped for it, and those not followed at all. */
+    data class Room(val bytes: Long, val cut: List<String>, val refused: List<String>) {
+        val full: Boolean get() = cut.isNotEmpty() || refused.isNotEmpty()
+    }
+
+    fun full(env: Env): Room {
+        settle()
+        return Room(room(env), all(env).filter { cutShort(env, it) }.map { it.name }, refused(env).names.values.sorted())
+    }
+
+    /** [head] goes back less than the days asked for because there was no room, not because it is new. */
+    fun cutShort(env: Env, head: Head, now: Long = System.currentTimeMillis()): Boolean =
+        head.cut && (head.versions.firstOrNull()?.at ?: 0) > now - days(env) * DAY
 
     // ------------------------------------------------------------------ the file
 
@@ -237,7 +365,8 @@ object PlaylistHistory {
             for (k in 0 until runs.size - 1 step 2) for (n in 0 until runs[k + 1]) l += if (runs[k] >= 0) after[runs[k] + n] else -runs[k] - 1 + n
             l.toIntArray().also { after = it }
         }
-        return b.times.zip(lists.asReversed()) { at, l -> at to l.map { b.songs[it] } }
+        // The own files a version of an early build may hold are no part of it (see [ownFile]).
+        return b.times.zip(lists.asReversed()) { at, l -> at to l.map { b.songs[it] }.filterNot { ownFile(it.id) } }
     }
 
     private fun gzip(text: String): ByteArray = ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(text.toByteArray(Charsets.UTF_8)) } }.toByteArray()
@@ -250,18 +379,19 @@ object PlaylistHistory {
 
     // ------------------------------------------------------------------ reading
 
-    /** Every playlist with a history, the one that changed last first. */
-    fun all(env: Env): List<Head> =
+    private fun heads(env: Env): List<Head> =
         dir(env).listFiles { f -> f.isFile && f.name.endsWith(".json") && !f.name.startsWith(".") }.orEmpty()
             .mapNotNull(::readHead).filter { it.versions.isNotEmpty() && bodyFile(env, key(it.provider, it.playlistId)).isFile }
-            .sortedByDescending { it.newest?.at ?: 0 }
 
-    fun head(env: Env, provider: String, playlistId: String): Head? = readHead(headFile(env, key(provider, playlistId)))
+    /** Every playlist with a history, the one that changed last first. */
+    fun all(env: Env): List<Head> { settle(); return heads(env).sortedByDescending { it.newest?.at ?: 0 } }
+
+    fun head(env: Env, provider: String, playlistId: String): Head? { settle(); return readHead(headFile(env, key(provider, playlistId))) }
 
     /** The versions of [playlistId] with their songs, the oldest first; empty when there are none (or the file cannot be read). */
     fun versions(env: Env, provider: String, playlistId: String): List<Pair<Long, List<Track>>> {
-        val key = key(provider, playlistId)
-        return synchronized(lock(env, key)) { readBody(bodyFile(env, key)) }?.let { runCatching { decode(it) }.getOrNull() }.orEmpty()
+        settle()
+        return readBody(bodyFile(env, key(provider, playlistId)))?.let { runCatching { decode(it) }.getOrNull() }.orEmpty()
     }
 
     /**
@@ -285,8 +415,8 @@ object PlaylistHistory {
     }
 
     fun delete(env: Env, provider: String, playlistId: String): Boolean {
-        val key = key(provider, playlistId)
-        return synchronized(lock(env, key)) { delete(env, key) }
+        settle()
+        return synchronized(lock(env)) { delete(env, key(provider, playlistId)) }
     }
 
     private fun delete(env: Env, key: String): Boolean {
@@ -295,7 +425,10 @@ object PlaylistHistory {
     }
 
     /** All of it gone: the setting turned off. */
-    fun clear(env: Env) { dir(env).deleteRecursively() }
+    fun clear(env: Env) {
+        settle()
+        synchronized(lock(env)) { dir(env).deleteRecursively() }
+    }
 
-    fun bytes(env: Env): Long = dir(env).listFiles().orEmpty().sumOf { it.length() }
+    fun bytes(env: Env): Long { settle(); return dir(env).listFiles().orEmpty().sumOf { it.length() } }
 }

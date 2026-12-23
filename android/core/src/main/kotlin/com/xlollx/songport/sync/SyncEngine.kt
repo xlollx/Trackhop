@@ -894,7 +894,7 @@ class SyncEngine(
         }
         notes += src.readNotes(env, srcPlaylistId)
         // How the playlist is now, for the time machine: a listing known to be short is not.
-        if (!interactive && sourceShortOf == 0 && src.leftOut(srcPlaylistId) == 0 && !answeredShort(srcDeclared, allSource.size)) {
+        if (!interactive && sourceShortOf == 0 && src.leftOut(srcPlaylistId) == 0 && !answeredShort(srcDeclared - src.unlisted(srcPlaylistId), allSource.size)) {
             PlaylistHistory.record(env, src, srcPlaylistId, job.source.playlistName, allSource)
         }
         // Ignored in this sync, or declared absent from this destination service by any sync.
@@ -960,7 +960,7 @@ class SyncEngine(
         val check = TargetCheck()
         val dstTracks = if (targetCreated) emptyList() else listing(job, dst, interactive, onWait) { readTarget(job, dst, targetId, onProgress, unattended, interactive, notes, dstDeclared, check) }
         if (!targetCreated) keepEntries(dst, targetId, dstTracks)
-        if (!targetCreated && !interactive && dst.leftOut(targetId) == 0 && !answeredShort(dstDeclared, dstTracks.size)) {
+        if (!targetCreated && !interactive && dst.leftOut(targetId) == 0 && !answeredShort(dstDeclared - dst.unlisted(targetId), dstTracks.size)) {
             PlaylistHistory.record(env, dst, targetId, job.target.playlistName, dstTracks)
         }
         val targetReadAt = if (targetCreated) 0L else System.currentTimeMillis()

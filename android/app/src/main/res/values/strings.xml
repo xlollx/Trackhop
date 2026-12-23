@@ -5201,4 +5201,15 @@
     <string name="rules_error_no_service">“%1$s” comes from a service that is no longer here. Take it out of the rules, or connect the service again.</string>
     <string name="rules_error_used">Still used by: %1$s. Change or delete those first.</string>
     <string name="rules_error_target_inside">These rules read “%1$s”, so they cannot write it too: every run would change its own source. Pick another destination.</string>
+    <string name="time_machine_short">%1$s gave only %2$d of %3$d songs, so nothing can be put back into the playlist now: songs that are there would go in twice. Try again later, or make a copy.</string>
+    <string name="time_machine_unsure">%1$s lists no songs in it and does not say how many there are. Try again later, or make a copy.</string>
+    <string name="time_machine_account">These songs were read from another account, %1$s: here only a copy can be made.</string>
+    <string name="time_machine_exact_note_off">The songs that came since are removed (%1$d). The versions are off, so how it is now is not kept: this cannot be undone here.</string>
+    <string name="time_machine_others">Other syncs use this playlist: at their next run they may bring back what is taken out, or take the change to more playlists: %1$s.</string>
+    <string name="time_machine_since">Goes back to %1$s: there was no room for the older versions.</string>
+    <string name="time_machine_full">The room for versions is full (%1$s). Playlists that lost their older versions: %2$d. Playlists not followed: %3$d. Keeping the versions for fewer days makes room.</string>
+    <string name="rules_error_short">“%1$s” gave only %2$d of %3$d songs, so nothing was added and nothing was removed. The next run tries again.</string>
+    <string name="rules_note_watched">“%1$s” does not say when its songs were added. Trackhop has watched it since %2$s: songs already there then can be judged by date only from %3$s.</string>
+    <string name="rules_error_chain">The sync “%2$s” copies the destination back into “%1$s”, which these rules read: every run would feed itself. Pick another destination, or change that sync.</string>
+    <string name="rules_send_note">Makes a sync that runs every day: new songs that pass the rules are added there, and those that no longer pass are removed.</string>
 </resources>

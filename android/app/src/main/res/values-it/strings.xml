@@ -5192,4 +5192,15 @@
     <string name="rules_error_no_service">“%1$s” viene da un servizio che non c’è più. Toglila dalle regole, oppure ricollega il servizio.</string>
     <string name="rules_error_used">Ancora usata da: %1$s. Prima modifica o elimina quelle.</string>
     <string name="rules_error_target_inside">Queste regole leggono “%1$s”, quindi non possono anche scriverla: ogni esecuzione cambierebbe la propria origine. Scegli un’altra destinazione.</string>
+    <string name="time_machine_short">%1$s ha dato solo %2$d brani su %3$d, quindi ora non si può rimettere niente nella playlist: brani già presenti entrerebbero due volte. Riprova più tardi, o fai una copia.</string>
+    <string name="time_machine_unsure">%1$s non vi elenca nessun brano e non dice quanti ce ne sono. Riprova più tardi, o fai una copia.</string>
+    <string name="time_machine_account">Questi brani sono stati letti da un altro account, %1$s: qui si può fare solo una copia.</string>
+    <string name="time_machine_exact_note_off">I brani arrivati dopo vengono tolti (%1$d). Le versioni sono spente, quindi com’è ora non viene conservato: qui non si può annullare.</string>
+    <string name="time_machine_others">Altre sync usano questa playlist: al prossimo giro possono rimettere quello che viene tolto, o portare la modifica in altre playlist: %1$s.</string>
+    <string name="time_machine_since">Arriva fino a %1$s: non c’era spazio per le versioni più vecchie.</string>
+    <string name="time_machine_full">Lo spazio per le versioni è pieno (%1$s). Playlist che hanno perso le versioni più vecchie: %2$d. Playlist non seguite: %3$d. Tenerle per meno giorni fa spazio.</string>
+    <string name="rules_error_short">“%1$s” ha dato solo %2$d brani su %3$d, quindi non è stato aggiunto né tolto niente. Il prossimo giro riprova.</string>
+    <string name="rules_note_watched">“%1$s” non dice quando sono stati aggiunti i brani. Trackhop la osserva dal %2$s: quelli che c’erano già si possono giudicare per data solo dal %3$s.</string>
+    <string name="rules_error_chain">La sync “%2$s” ricopia la destinazione in “%1$s”, che queste regole leggono: ogni giro si alimenterebbe da solo. Scegli un’altra destinazione, o cambia quella sync.</string>
+    <string name="rules_send_note">Crea una sync che gira ogni giorno: lì vengono aggiunti i brani nuovi che passano le regole e tolti quelli che non le passano più.</string>
 </resources>

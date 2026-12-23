@@ -5187,4 +5187,15 @@
     <string name="rules_error_no_service">“%1$s” artık burada olmayan bir hizmetten. Kurallardan çıkar ya da hizmeti yeniden bağla.</string>
     <string name="rules_error_used">Hâlâ kullanan: %1$s. Önce onları değiştir ya da sil.</string>
     <string name="rules_error_target_inside">Bu kurallar “%1$s” listesini okuyor, bu yüzden ona yazamaz: her çalışma kendi kaynağını değiştirirdi. Başka bir hedef seç.</string>
+    <string name="time_machine_short">%1$s %3$d şarkıdan yalnızca %2$d tanesini verdi; bu yüzden şimdi listeye bir şey geri konamaz: var olan şarkılar iki kez girerdi. Sonra yeniden dene ya da bir kopya yap.</string>
+    <string name="time_machine_unsure">%1$s içinde hiç şarkı göstermiyor ve kaç tane olduğunu söylemiyor. Sonra yeniden dene ya da bir kopya yap.</string>
+    <string name="time_machine_account">Bu şarkılar başka bir hesaptan okundu, %1$s: burada yalnızca kopya yapılabilir.</string>
+    <string name="time_machine_exact_note_off">Sonradan gelen şarkılar kaldırılır (%1$d). Sürümler kapalı olduğundan şimdiki hâli saklanmaz: burada geri alınamaz.</string>
+    <string name="time_machine_others">Bu listeyi başka eşitlemeler de kullanıyor: sonraki çalışmada çıkarılanı geri getirebilir ya da değişikliği başka listelere taşıyabilirler: %1$s.</string>
+    <string name="time_machine_since">%1$s tarihine kadar gidiyor: daha eski sürümlere yer kalmadı.</string>
+    <string name="time_machine_full">Sürümler için yer doldu (%1$s). Eski sürümleri silinen listeler: %2$d. İzlenmeyen listeler: %3$d. Daha az gün saklamak yer açar.</string>
+    <string name="rules_error_short">“%1$s” %3$d şarkıdan yalnızca %2$d tanesini verdi; hiçbir şey eklenmedi ve kaldırılmadı. Sonraki çalışma yeniden dener.</string>
+    <string name="rules_note_watched">“%1$s” şarkıların ne zaman eklendiğini söylemiyor. Trackhop onu %2$s tarihinden beri izliyor: o gün zaten orada olanlar ancak %3$s tarihinden sonra tarihe göre değerlendirilebilir.</string>
+    <string name="rules_error_chain">“%2$s” eşitlemesi hedefi bu kuralların okuduğu “%1$s” listesine geri kopyalıyor: her çalışma kendini beslerdi. Başka bir hedef seç ya da o eşitlemeyi değiştir.</string>
+    <string name="rules_send_note">Her gün çalışan bir eşitleme oluşturur: kurallara uyan yeni şarkılar oraya eklenir, artık uymayanlar kaldırılır.</string>
 </resources>

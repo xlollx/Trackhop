@@ -88,7 +88,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
             // Several at once, never two on the same account (see ParallelRuns). A multi sync's targets too,
             // but on a phone Android itself calls short of memory: there one after the other, as before 2.5.0.
             val alone = batchGroup != null && ctx.getSystemService(android.app.ActivityManager::class.java)?.isLowRamDevice == true
-            com.xlollx.songport.sync.ParallelRuns.run(jobs, if (alone) 1 else com.xlollx.songport.sync.ParallelRuns.MAX) { job ->
+            com.xlollx.songport.sync.ParallelRuns.run(jobs, if (alone) 1 else com.xlollx.songport.sync.ParallelRuns.MAX, ctx.env) { job ->
                 // Looked at and taken in one step: two continuations woken together never use the same limit at once.
                 val held = synchronized(Scheduler) {
                     val turn = if (scheduled) DailyResume.turn(store.data, job.id, System.currentTimeMillis(), SyncState.running.value.keys) else DailyResume.Turn.None

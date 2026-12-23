@@ -5034,4 +5034,15 @@
     <string name="rules_error_no_service">“%1$s”의 서비스가 더 이상 없어요. 규칙에서 빼거나 서비스를 다시 연결하세요.</string>
     <string name="rules_error_used">아직 사용 중: %1$s. 먼저 그것을 바꾸거나 삭제하세요.</string>
     <string name="rules_error_target_inside">이 규칙은 “%1$s”을(를) 읽으므로 거기에 쓸 수는 없어요. 실행할 때마다 자기 원본이 바뀌게 됩니다. 다른 대상을 고르세요.</string>
+    <string name="time_machine_short">%1$s에서 %3$d곡 중 %2$d곡만 보내 왔어요. 이미 있는 곡이 두 번 들어갈 수 있어 지금은 플레이리스트에 되돌릴 수 없습니다. 나중에 다시 시도하거나 사본을 만드세요.</string>
+    <string name="time_machine_unsure">%1$s에서 이 목록의 곡을 보여 주지 않고 몇 곡인지도 알려 주지 않아요. 나중에 다시 시도하거나 사본을 만드세요.</string>
+    <string name="time_machine_account">이 곡들은 다른 계정(%1$s)에서 읽은 것이라 여기서는 사본만 만들 수 있어요.</string>
+    <string name="time_machine_exact_note_off">그 뒤에 들어온 곡은 제거됩니다(%1$d). 버전 저장이 꺼져 있어 지금 상태는 남지 않으며, 여기서 되돌릴 수 없어요.</string>
+    <string name="time_machine_others">다른 동기화도 이 플레이리스트를 사용합니다. 다음 실행 때 뺀 곡이 다시 들어오거나 변경이 다른 플레이리스트로 옮겨질 수 있어요: %1$s</string>
+    <string name="time_machine_since">%1$s까지 볼 수 있어요. 그보다 오래된 버전은 공간이 부족해 남아 있지 않습니다.</string>
+    <string name="time_machine_full">버전을 저장할 공간이 가득 찼어요(%1$s). 오래된 버전이 지워진 플레이리스트: %2$d, 기록하지 않는 플레이리스트: %3$d. 보관 일수를 줄이면 공간이 생깁니다.</string>
+    <string name="rules_error_short">“%1$s”에서 %3$d곡 중 %2$d곡만 보내 와서 아무것도 추가하거나 제거하지 않았어요. 다음 실행 때 다시 시도합니다.</string>
+    <string name="rules_note_watched">“%1$s”은 곡이 언제 추가됐는지 알려 주지 않아요. Trackhop은 %2$s부터 지켜보고 있어서 그때 이미 있던 곡은 %3$s부터 날짜로 판단할 수 있습니다.</string>
+    <string name="rules_error_chain">동기화 “%2$s”이 대상의 곡을 이 규칙이 읽는 “%1$s”에 다시 복사합니다. 실행할 때마다 자기 결과를 읽게 되니 다른 대상을 고르거나 그 동기화를 바꾸세요.</string>
+    <string name="rules_send_note">매일 실행되는 동기화를 만듭니다. 규칙에 맞는 새 곡이 추가되고, 더 이상 맞지 않는 곡은 제거돼요.</string>
 </resources>

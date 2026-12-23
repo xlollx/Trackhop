@@ -111,6 +111,7 @@ internal fun TimeMachinePage(snackbar: SnackbarHostState) {
         return VersionPage(head, provider, moment, list, running, changes)
     }
     ToolInside(head.name) { opened = null }
+    if (PlaylistHistory.cutShort(ctx.env, head)) ToolNote(stringResource(R.string.time_machine_since, formatDate(head.versions.first().at)))
     PrefSection(provider?.label(ctx.env) ?: head.service, accent = JobColor.GREEN) {
         list.forEach { m ->
             val change = if (m.came + m.went > 0) " · " + stringResource(R.string.time_machine_change, m.came, m.went) else ""
@@ -120,13 +121,25 @@ internal fun TimeMachinePage(snackbar: SnackbarHostState) {
             ) { version = m.id }
         }
     }
-    TextButton(onClick = {
+    var forgetting by rememberSaveable(head.playlistId) { mutableStateOf(false) }
+    if (forgetting) AskDialog(stringResource(R.string.time_machine_forget), head.name, stringResource(R.string.delete), { forgetting = false }) {
         scope.launch {
             withContext(Dispatchers.IO) { PlaylistHistory.delete(ctx.env, head.provider, head.playlistId) }
             opened = null; changes++
         }
-    }) { Text(stringResource(R.string.time_machine_forget), color = MaterialTheme.colorScheme.error) }
+    }
+    TextButton(onClick = { forgetting = true }) { Text(stringResource(R.string.time_machine_forget), color = MaterialTheme.colorScheme.error) }
 }
+
+/** Asked before anything is written or deleted: what will happen, and the button that does it. */
+@Composable
+private fun AskDialog(title: String, text: String, action: String, onDismiss: () -> Unit, onYes: () -> Unit) = FitDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(title) },
+    text = { Text(text) },
+    confirmButton = { TextButton(onClick = { onDismiss(); onYes() }) { Text(action) } },
+    dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+)
 
 private fun fromLabel(f: TimeMachine.From): Int = when (f) {
     TimeMachine.From.SEEN -> R.string.time_machine_from_seen
@@ -140,6 +153,7 @@ private fun TimeMachineList(all: List<PlaylistHistory.Head>, days: Int, onOpen: 
     val scope = rememberCoroutineScope()
     var choosing by rememberSaveable { mutableStateOf(false) }
     val used by produceState(0L, all) { value = withContext(Dispatchers.IO) { PlaylistHistory.bytes(ctx.env) } }
+    val room by produceState<PlaylistHistory.Room?>(null, all) { value = withContext(Dispatchers.IO) { PlaylistHistory.full(ctx.env) } }
     @Composable fun daysLabel(n: Int) = if (n == 0) stringResource(R.string.time_machine_keep_off) else stringResource(R.string.releases_window, n)
     if (choosing) ChoiceDialog(
         stringResource(R.string.time_machine_keep), PlaylistHistory.DAY_CHOICES.map { it to daysLabel(it) }, days, onDismiss = { choosing = false },
@@ -150,6 +164,7 @@ private fun TimeMachineList(all: List<PlaylistHistory.Head>, days: Int, onOpen: 
     }
     Text(stringResource(R.string.time_machine_about), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (all.isEmpty()) ToolEmpty(stringResource(R.string.time_machine_title), body = stringResource(R.string.time_machine_empty), icon = Icons.Filled.History)
+    room?.takeIf { it.full }?.let { ToolNote(stringResource(R.string.time_machine_full, Formatter.formatShortFileSize(ctx, it.bytes), it.cut.size, it.refused.size)) }
     // One section for each service, the playlists that changed last first.
     all.groupBy { it.provider }.forEach { (id, heads) ->
         val provider = Providers.byId(id)
@@ -170,7 +185,7 @@ private fun VersionPage(head: PlaylistHistory.Head, provider: com.xlollx.songpor
     val ctx = LocalContext.current
     var withId by rememberSaveable(moment.id) { mutableStateOf<String?>(null) }
     var choosing by rememberSaveable { mutableStateOf(false) }
-    var asking by rememberSaveable(moment.id) { mutableStateOf(false) }
+    var asking by rememberSaveable(moment.id) { mutableStateOf<TimeMachine.How?>(null) }
     val other = withId?.let { id -> all.firstOrNull { it.id == id } }
     var plan by remember(moment.id) { mutableStateOf<TimeMachine.Plan?>(null) }
     var error by remember(moment.id) { mutableStateOf<String?>(null) }
@@ -194,13 +209,18 @@ private fun VersionPage(head: PlaylistHistory.Head, provider: com.xlollx.songpor
         withId, onDismiss = { choosing = false },
     ) { withId = it; choosing = false }
     val p = plan
-    if (asking && p != null) FitDialog(
-        onDismissRequest = { asking = false },
-        title = { Text(stringResource(R.string.time_machine_exact)) },
-        text = { Text(stringResource(R.string.time_machine_exact_note, p.extra.size)) },
-        confirmButton = { TextButton(onClick = { asking = false; go(TimeMachine.How.EXACT) }) { Text(stringResource(R.string.dest_restore_action)) } },
-        dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel)) } },
-    )
+    @Composable fun title(how: TimeMachine.How) = stringResource(when (how) {
+        TimeMachine.How.MISSING -> R.string.time_machine_missing
+        TimeMachine.How.COPY -> R.string.time_machine_copy
+        TimeMachine.How.EXACT -> R.string.time_machine_exact
+    })
+    @Composable fun note(how: TimeMachine.How, p: TimeMachine.Plan) = when (how) {
+        TimeMachine.How.MISSING -> stringResource(R.string.time_machine_missing_note)
+        TimeMachine.How.COPY -> stringResource(R.string.time_machine_copy_note)
+        TimeMachine.How.EXACT -> stringResource(if (p.kept) R.string.time_machine_exact_note else R.string.time_machine_exact_note_off, p.extra.size)
+    }
+    val how = asking
+    if (how != null && p != null) AskDialog(title(how), note(how, p), stringResource(R.string.dest_restore_action), { asking = null }) { go(how) }
 
     PrefSection(head.name, accent = JobColor.GREEN, description = stringResource(R.string.time_machine_songs, moment.count) + " · " + stringResource(fromLabel(moment.from))) {
         PrefRow(Icons.Filled.DateRange, stringResource(R.string.time_machine_compare), other?.let { formatDate(it.at) } ?: stringResource(R.string.time_machine_now)) { choosing = true }
@@ -209,20 +229,27 @@ private fun VersionPage(head: PlaylistHistory.Head, provider: com.xlollx.songpor
     if (other == null && p == null) {
         if (error != null) ToolError(error.orEmpty()) { tries++ } else if (!running) ToolLoading(stringResource(R.string.dest_restore_reading, provider.label(ctx.env)))
     }
-    val d = remember(other, p) {
-        when {
-            other != null -> SongSet.difference(moment.tracks, other.tracks)
-            p != null && !p.gone -> SongSet.Difference(p.extra, p.missing)
-            else -> null
-        }
+    // Beside the drawing: thousands of names to compare on a long playlist.
+    val between by produceState<Pair<String, SongSet.Difference>?>(null, moment.id, other?.id) {
+        value = other?.let { o -> o.id to withContext(Dispatchers.Default) { SongSet.difference(moment.tracks, o.tracks) } }
+    }
+    val d = when {
+        other != null -> between?.takeIf { it.first == other.id }?.second
+        p != null && !p.gone && p.problem == null -> SongSet.Difference(p.extra, p.missing)
+        else -> null
     }
     if (other == null && p != null) {
         if (p.gone) ToolNote(stringResource(R.string.time_machine_gone, provider.label(ctx.env)))
-        if (p.undoneBy.isNotEmpty() && p.ways.any { it != TimeMachine.How.COPY }) ToolNote(stringResource(R.string.time_machine_undone, p.undoneBy.joinToString(", ")))
+        p.problem?.let { why -> ToolError(why) { tries++ } }
+        if (p.ways.any { it != TimeMachine.How.COPY }) {
+            if (p.undoneBy.isNotEmpty()) ToolNote(stringResource(R.string.time_machine_undone, p.undoneBy.joinToString(", ")))
+            if (p.others.isNotEmpty() && TimeMachine.How.EXACT in p.ways) ToolNote(stringResource(R.string.time_machine_others, p.others.joinToString(", ")))
+        }
         if (p.ways.isNotEmpty()) PrefSection(stringResource(R.string.dest_restore_action), accent = JobColor.GREEN) {
-            if (TimeMachine.How.MISSING in p.ways) PrefRow(Icons.Filled.AddCircleOutline, stringResource(R.string.time_machine_missing) + " (${p.missing.size})", stringResource(R.string.time_machine_missing_note), enabled = !running) { go(TimeMachine.How.MISSING) }
-            if (TimeMachine.How.COPY in p.ways) PrefRow(Icons.Filled.ContentCopy, stringResource(R.string.time_machine_copy), stringResource(R.string.time_machine_copy_note), enabled = !running) { go(TimeMachine.How.COPY) }
-            if (TimeMachine.How.EXACT in p.ways) PrefRow(Icons.Filled.Restore, stringResource(R.string.time_machine_exact), stringResource(R.string.time_machine_exact_note, p.extra.size), enabled = !running) { asking = true }
+            TimeMachine.How.entries.filter { it in p.ways }.forEach { w ->
+                val icon = when (w) { TimeMachine.How.MISSING -> Icons.Filled.AddCircleOutline; TimeMachine.How.COPY -> Icons.Filled.ContentCopy; TimeMachine.How.EXACT -> Icons.Filled.Restore }
+                PrefRow(icon, title(w) + if (w == TimeMachine.How.MISSING) " (${p.missing.size})" else "", note(w, p), enabled = !running) { asking = w }
+            }
         }
     }
     if (d != null) {

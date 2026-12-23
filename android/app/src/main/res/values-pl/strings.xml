@@ -5511,4 +5511,15 @@
     <string name="rules_error_no_service">„%1$s” pochodzi z serwisu, którego już tu nie ma. Usuń ją z reguł albo połącz serwis ponownie.</string>
     <string name="rules_error_used">Nadal używana przez: %1$s. Najpierw to zmień lub usuń.</string>
     <string name="rules_error_target_inside">Te reguły czytają „%1$s”, więc nie mogą jej też zapisywać: każde uruchomienie zmieniałoby własne źródło. Wybierz inny cel.</string>
+    <string name="time_machine_short">%1$s podał tylko %2$d z %3$d utworów, więc teraz nie można nic przywrócić do playlisty: obecne utwory trafiłyby tam dwa razy. Spróbuj później albo zrób kopię.</string>
+    <string name="time_machine_unsure">%1$s nie pokazuje w niej żadnych utworów i nie mówi, ile ich jest. Spróbuj później albo zrób kopię.</string>
+    <string name="time_machine_account">Te utwory odczytano z innego konta, %1$s: tutaj można zrobić tylko kopię.</string>
+    <string name="time_machine_exact_note_off">Utwory dodane później zostaną usunięte (%1$d). Wersje są wyłączone, więc obecny stan nie zostanie zachowany: tutaj nie da się tego cofnąć.</string>
+    <string name="time_machine_others">Inne synchronizacje używają tej playlisty: przy następnym uruchomieniu mogą przywrócić to, co usunięto, albo przenieść zmianę do innych playlist: %1$s.</string>
+    <string name="time_machine_since">Sięga do %1$s: na starsze wersje nie było miejsca.</string>
+    <string name="time_machine_full">Miejsce na wersje się skończyło (%1$s). Playlisty bez starszych wersji: %2$d. Playlisty nieśledzone: %3$d. Krótsze przechowywanie zwolni miejsce.</string>
+    <string name="rules_error_short">„%1$s” podała tylko %2$d z %3$d utworów, więc niczego nie dodano ani nie usunięto. Następne uruchomienie spróbuje ponownie.</string>
+    <string name="rules_note_watched">„%1$s” nie mówi, kiedy dodano utwory. Trackhop obserwuje ją od %2$s: utwory, które już tam były, można ocenić według daty dopiero od %3$s.</string>
+    <string name="rules_error_chain">Synchronizacja „%2$s” kopiuje cel z powrotem do „%1$s”, którą te reguły czytają: każde uruchomienie karmiłoby samo siebie. Wybierz inny cel albo zmień tę synchronizację.</string>
+    <string name="rules_send_note">Tworzy codzienną synchronizację: nowe utwory zgodne z regułami są tam dodawane, a te, które już nie pasują, usuwane.</string>
 </resources>
