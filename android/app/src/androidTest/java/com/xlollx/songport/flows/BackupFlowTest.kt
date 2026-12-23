@@ -27,6 +27,8 @@ import com.xlollx.songport.data.Store
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.playlists
+import com.xlollx.songport.model.PlaylistRef
+import com.xlollx.songport.model.SyncJob
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.After
@@ -108,8 +110,8 @@ class BackupFlowTest : FlowTest() {
     fun aRestoreSaysWhatThisPhoneDoesNotHave() {
         openTool(R.string.backup_title)
         val now = ConfigBackup.read(ConfigBackup.export(app.env, "test"))
-        val job = now.jobs.first().copy(id = "gone", linkedJobId = null)
-        toImport.writeText(Json.encodeToString(ConfigBackup.Snapshot.serializer(), now.copy(jobs = listOf(job.copy(source = job.source.copy(provider = "gone_service"))), groups = emptyList())))
+        val job = SyncJob(id = "gone", name = "From elsewhere", source = PlaylistRef("gone_service", "p1", "Elsewhere"), target = PlaylistRef("csv", "p2", "Here"))
+        toImport.writeText(Json.encodeToString(ConfigBackup.Snapshot.serializer(), now.copy(jobs = listOf(job), groups = emptyList())))
         click(s(R.string.backup_config_restore))
         waitText(s(R.string.backup_config_confirm_title))
         click(s(R.string.backup_config_restore_action))
