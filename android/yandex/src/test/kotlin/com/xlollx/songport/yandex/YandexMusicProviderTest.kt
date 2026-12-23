@@ -20,6 +20,10 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.connectors
 import com.xlollx.songport.shared.NwayEdit
 import com.xlollx.songport.sync.SyncEngine
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -52,6 +56,7 @@ class YandexMusicProviderTest {
 
     @Before fun start() {
         server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.executor = java.util.concurrent.Executors.newCachedThreadPool { t -> Thread(t).apply { isDaemon = true } }
         server.createContext("/") { x ->
             val a = Asked(
                 x.requestMethod, x.requestURI.path, x.requestURI.query,
@@ -286,6 +291,19 @@ class YandexMusicProviderTest {
         assertFalse(env.lines.any { "Private name" in it })
         playlist(10_001, 1..10_001)
         assertEquals("yandex_too_long(10001,10000)", failure { p.tracks(env, "7001:11") }.message)
+    }
+
+    /** Syncs side by side (a multi sync's targets) do not triple the requests of the moment: one list at a time. */
+    @Test fun twoReadsAtOnceTakeTurns() {
+        signIn()
+        val now = java.util.concurrent.atomic.AtomicInteger()
+        val most = java.util.concurrent.atomic.AtomicInteger()
+        playlist(150, 1..150)
+        songs()
+        val good = answers["/tracks"]!!
+        answers["/tracks"] = { a -> most.accumulateAndGet(now.incrementAndGet(), ::maxOf); Thread.sleep(30); now.decrementAndGet(); good(a) }
+        run { coroutineScope { List(3) { async(Dispatchers.Default) { p.tracks(env, "7001:11") } }.awaitAll() } }.forEach { assertEquals(150, it.size) }
+        assertEquals(1, most.get())
     }
 
     /** The songs the engine must not take for removed: none in a whole list, and to the song in one a little short. */

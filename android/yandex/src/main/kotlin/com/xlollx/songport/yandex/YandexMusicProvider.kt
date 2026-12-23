@@ -24,6 +24,8 @@ import com.xlollx.songport.providers.ServiceCatalog
 import com.xlollx.songport.sync.answeredShort
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -63,6 +65,9 @@ class YandexMusicProvider(override val slot: String = "") : CredentialsProvider(
     override val supportsMultipleAccounts = false
     /** Requests one at a time: the service's limits are not known. */
     override val searchParallelism = 1
+    /** So are the lists: syncs side by side read theirs in turn ([reading]). */
+    override val readGate = SERVICE
+    private val reading = Mutex()
     override val loginForm = LoginForm(
         needsUrl = false, needsUser = false, needsSecret = true,
         secretLabelName = "login_yandex_token", hintName = "login_hint_yandex",
@@ -206,8 +211,11 @@ class YandexMusicProvider(override val slot: String = "") : CredentialsProvider(
 
     // ------------------------------------------------------------------ Songs
 
-    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
-        if (playlistId == MusicProvider.LIKED_ID) return likedTracks(ctx)
+    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = reading.withLock {
+        if (playlistId == MusicProvider.LIKED_ID) likedTracks(ctx) else playlistTracks(ctx, playlistId)
+    }
+
+    private suspend fun playlistTracks(ctx: Env, playlistId: String): List<Track> {
         val call = one(ctx, playlistId)
         val p = read(ctx, call)
         val rows = p["tracks"] as? JsonArray ?: unexpected(ctx, call, p)
