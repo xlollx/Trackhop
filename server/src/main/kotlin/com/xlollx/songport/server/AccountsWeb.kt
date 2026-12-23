@@ -52,7 +52,7 @@ internal fun Web.apiKeyForm(p: CredentialsProvider): String =
     """<form method="post" action="/connectors/${q(p.id)}/connect" class="card"><h3>${h(env.text("login_apikey"))}</h3>
 <p class="muted">${h(env.text("login_apikey_hint"))}</p>
 <input type="hidden" name="mode" value="apikey">
-<label>${h(env.text("login_url"))}</label><input type="url" name="url" required>
+<label>${h(env.text("login_url"))}</label><input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" name="url" required>
 ${if (p.offersSecondAddress) awayField() else ""}
 <label>${h(env.text("login_apikey"))}</label><input type="password" name="apiKey" autocomplete="off" required>
 ${headersField(p)}
@@ -81,7 +81,7 @@ internal fun Web.headersCard(p: CredentialsProvider): String {
 
 /** The second address of a sign-in form: optional, tried when the first does not answer. */
 internal fun Web.awayField(value: String = ""): String =
-    """<label>${h(env.text("login_url_away"))}</label><input type="url" name="url2" value="${h(value)}" placeholder="https://…">
+    """<label>${h(env.text("login_url_away"))}</label><input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" name="url2" value="${h(value)}" placeholder="https://…">
 <p class="muted">${h(env.text("login_url_away_hint"))}</p>"""
 
 /** On a connected server: which address the requests go to now, and its second address to set or take away. */
@@ -100,7 +100,7 @@ internal fun Web.addressCard(p: CredentialsProvider): String {
 internal fun Web.quickConnectForm(p: JellyfinProvider): String =
     """<form method="post" action="/connectors/${q(p.id)}/quickconnect" class="card"><h3>${h(env.text("login_qc_title"))}</h3>
 <p class="muted">${h(env.text("login_qc_hint"))}</p>
-<label>${h(env.text("login_url"))}</label><input type="url" name="url" required>
+<label>${h(env.text("login_url"))}</label><input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" name="url" required>
 ${headersField(p)}
 <p><button class="secondary">${h(env.text("login_qc_button"))}</button></p></form>"""
 

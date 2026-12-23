@@ -5114,4 +5114,5 @@
     <string name="community_never_arrived">Il n’est pas arrivé : il n’y a rien de lui dans notre base de données. Tu peux l’envoyer à nouveau.</string>
     <string name="community_not_looked">Impossible de le chercher pour l’instant. Réessaie plus tard.</string>
     <string name="community_not_kept">Rien n’a été envoyé : la clé qui permet de supprimer le signalement n’a pas pu être enregistrée sur cet appareil. Le stockage est-il plein ?</string>
+    <string name="login_no_https">%1$s ne répond pas en https. Si ton serveur n’a que http, écris http:// devant l’adresse : tes identifiants circulent alors sans chiffrement.</string>
 </resources>

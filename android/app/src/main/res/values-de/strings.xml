@@ -5105,4 +5105,5 @@
     <string name="community_never_arrived">Er ist nicht angekommen: In unserer Datenbank ist nichts davon. Du kannst ihn noch einmal senden.</string>
     <string name="community_not_looked">Die Suche ist gerade nicht möglich. Versuche es später noch einmal.</string>
     <string name="community_not_kept">Nichts wurde gesendet: Der Schlüssel, mit dem du den Bericht löschen kannst, ließ sich auf diesem Gerät nicht speichern. Ist der Speicher voll?</string>
+    <string name="login_no_https">%1$s antwortet nicht über https. Wenn dein Server nur http kann, schreib http:// vor die Adresse: Deine Anmeldung wird dann unverschlüsselt übertragen.</string>
 </resources>

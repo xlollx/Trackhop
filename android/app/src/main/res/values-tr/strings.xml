@@ -5103,4 +5103,5 @@
     <string name="community_never_arrived">Ulaşmadı: veritabanımızda ondan hiçbir şey yok. Yeniden gönderebilirsin.</string>
     <string name="community_not_looked">Şu anda aranamadı. Daha sonra yeniden dene.</string>
     <string name="community_not_kept">Hiçbir şey gönderilmedi: bildirimi silmeni sağlayan anahtar bu cihaza kaydedilemedi. Depolama alanı dolu mu?</string>
+    <string name="login_no_https">%1$s https üzerinden yanıt vermiyor. Sunucunda yalnızca http varsa adresin başına http:// yaz: giriş bilgilerin o zaman şifrelenmeden gider.</string>
 </resources>
