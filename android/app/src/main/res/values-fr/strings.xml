@@ -4955,6 +4955,7 @@
     <string name="resume_on">Continuer toute seule</string>
     <string name="resume_preview">YouTube autorise environ 100 recherches par jour. Après cette exécution, Trackhop continue tout seul chaque jour, jusqu\'à la fin de la copie.</string>
     <string name="schedule_offer_body_resume">La copie de « %1$s » continue toute seule jusqu\'à la fin. Ensuite, Trackhop peut la relancer en arrière-plan, pour que les nouveaux titres suivent sans ouvrir l\'app. Vous pouvez changer ou arrêter cela à tout moment.</string>
+    <string name="account_plain">Non chiffré : le stockage sécurisé de ce téléphone ne s\'est pas ouvert</string>
     <string name="community_desc">Signale un problème sans compte : le rapport technique ne va au développeur que si tu l’approuves, et tu le lis d’abord.</string>
     <string name="community_official">Officiel</string>
     <string name="community_what">Ce qui est envoyé</string>

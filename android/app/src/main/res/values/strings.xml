@@ -4958,6 +4958,7 @@
     <string name="resume_on">Continue by itself</string>
     <string name="resume_preview">YouTube allows about 100 searches a day. After this run, Trackhop goes on by itself every day until the copy is done.</string>
     <string name="schedule_offer_body_resume">The copy of “%1$s” goes on by itself until it is done. After that, Trackhop can run it again in the background, so new songs follow without you opening the app. You can change or stop it any time.</string>
+    <string name="account_plain">Not encrypted: this phone\'s secure storage did not open</string>
     <string name="community_desc">Report a problem without an account: the technical report goes to the developer only when you approve it, and you read it first.</string>
     <string name="community_official">Official</string>
     <string name="community_what">What is sent</string>

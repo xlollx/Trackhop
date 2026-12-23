@@ -257,6 +257,8 @@ object AmazonBridge {
     @SuppressLint("SetJavaScriptEnabled", "AddJavascriptInterface")
     private fun capture(app: Context, domain: String, keep: Boolean = false, skill: Boolean = false): Player {
         val latch = CountDownLatch(1)
+        // The player stays open a while: what it shows after a sign-out is not kept.
+        val turn = AmazonSession.turn.now
         // Written from the WebView thread, read here: atomic holders, not plain locals.
         val headers = AtomicReference<Map<String, String>?>(null)
         val config = AtomicReference<JsonObject?>(null)
@@ -275,7 +277,7 @@ object AmazonBridge {
             fun headers(json: String, ua: String?, host: String?) {
                 calls.incrementAndGet()
                 val map = headersOf(json) ?: run { anonymous.incrementAndGet(); return }
-                AmazonSession.saveHeaders(app, json, ua, host)
+                if (!AmazonSession.turn.during(turn) { AmazonSession.saveHeaders(app, json, ua, host) }) return
                 headers.set(map)
                 userAgent.set(ua)
                 latch.countDown()

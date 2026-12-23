@@ -1208,6 +1208,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `GET /api/v1/multi/{multi}` | One multi sync, as in the list. |
 | `DELETE /api/v1/multi/{multi}` | Delete a multi sync and its syncs; every playlist stays as it is. |
 | `POST /api/v1/multi/{multi}/run` | Sync now, as one run: the changes of the playlists that update the others first, then every playlist gets them, up to three at once, never two on one service. |
+| `POST /api/v1/multi/{multi}/stop` | Stop its run whole: the playlists at work stop (what is written stays), the ones that wait do not start and are "stopped" in the history, not failed. The next run goes on as usual. `POST /api/v1/syncs/{sync}/stop` stops one of its syncs only. |
 | `POST /api/v1/multi/{multi}/targets` | Add a playlist: `{"service", "playlist"?, "way"?}`. |
 | `PATCH /api/v1/multi/{multi}/targets/{target}` | Change what a playlist does, `{"way": "exact"}`, or make it the source, the one the sync starts from, `{"source": true}` (the old one stays, `two_way`; with `"copyOnly": true` too, it only receives from then on, or leaves the multi sync where nothing can be written to it). What the playlist cannot do is a 400 with the reason. `{target}` is its `syncId`. |
 | `DELETE /api/v1/multi/{multi}/targets/{target}` | Remove a playlist from the multi sync; the playlist stays as it is. |

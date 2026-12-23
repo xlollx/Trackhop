@@ -34,7 +34,7 @@ internal fun Web.homeSide(now: Long = System.currentTimeMillis(), zone: ZoneId =
     if ("runs" in show && latest.isNotEmpty()) {
         sb.append("""<div class="card"><h3>Latest runs</h3><ul class="runs">""")
         latest.forEach { r ->
-            val result = if (r.error != null) """<span class="err">failed</span>""" else """<span class="ok">+${r.added} −${r.removed}</span>"""
+            val result = if (r.error != null) """<span class="err">failed</span>""" else if (r.stopped) """<span class="muted">stopped</span>""" else """<span class="ok">+${r.added} −${r.removed}</span>"""
             sb.append("""<li><a href="/syncs/${q(r.jobId)}">${h(r.jobName)}</a> $result<br><span class="muted">${h(Html.date(r.startedEpoch))}</span></li>""")
         }
         sb.append("</ul></div>")

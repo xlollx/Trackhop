@@ -432,7 +432,7 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
         }
         "stop" -> {
             if (r.method != "POST") return redirect(r.ex, back)
-            Nway.jobsOf(env.store.data, group.id).filter { runner.isRunning(it.id) }.forEach { SyncState.stop(it.id) }
+            runner.stopGroup(group)
             redirect(r.ex, back)
         }
         "continue" -> {
@@ -653,6 +653,8 @@ ${timingFields(anchor)}
     if (runs.isNotEmpty()) body.append("<h2>Last runs</h2>")
     for (rep in runs) {
         body.append("""<div class="card"><div class="row"><b>${Html.date(rep.startedEpoch)}</b><span class="muted">${rep.durationMs / 1000} s · ${rep.sourceCount} songs</span></div>""")
+        // The error of a target stopped at work says so already.
+        if (rep.stopped && rep.error == null) body.append("""<p class="muted">Stopped by you</p>""")
         body.append(if (rep.error != null) """<p class="${if (rep.netError != null) "net" else "err"}">${h(rep.error)}</p>""" else """<p class="ok">+${rep.added} added · −${rep.removed} removed${if (rep.unmatched.isNotEmpty()) " · ${rep.unmatched.size} not found" else ""}</p>""")
         body.append("</div>")
     }

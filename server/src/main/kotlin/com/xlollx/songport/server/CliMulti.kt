@@ -25,6 +25,7 @@ internal class CliMulti(private val c: CliCommands) {
             "multi [list]",
             "multi show <multi>",
             "multi run <multi> [--wait]",
+            "multi stop <multi>",
             "multi add-target <multi> <service> [<playlist>] [--way exact|keep|two_way]",
             "multi remove-target <multi> <target>",
             "multi way <multi> <target> exact|keep|two_way",
@@ -34,8 +35,9 @@ internal class CliMulti(private val c: CliCommands) {
                 "add-target without <playlist> makes a new playlist named after the multi sync; --way says what happens when you change something in it: exact (it goes back like the others),\n" +
                 "keep (it stays only there, the default) or two_way (it reaches all the others: they are kept equal).\n" +
                 "run runs it whole, its playlists up to three at once, as one run (--wait: until it ends, with the result).\n" +
+                "stop ends the whole run: the playlists at work, and the ones that wait do not start; the next run goes on as usual.\n" +
                 "delete wants the whole name, or the id: the multi sync and its syncs go, every playlist stays as it is.",
-            listOf("list", "show", "run", "add-target", "remove-target", "way", "delete"))
+            listOf("list", "show", "run", "stop", "add-target", "remove-target", "way", "delete"))
 
         private val pretty = Json { prettyPrint = true }
     }
@@ -85,6 +87,7 @@ internal class CliMulti(private val c: CliCommands) {
     private fun result(r: JsonObject?): String = when {
         r == null -> "no runs yet"
         !r.b("ok") -> "failed: ${r.s("error")}"
+        r.b("stopped") -> "stopped, +${r.n("added")} -${r.n("removed")}"
         else -> "+${r.n("added")} -${r.n("removed")}" + (r.n("notFound").takeIf { it > 0 }?.let { ", $it not found" } ?: "") + ", ${r.n("sourceCount")} in source"
     }
 
@@ -133,10 +136,16 @@ internal class CliMulti(private val c: CliCommands) {
                     val last = now["lastResult"] as? JsonObject
                     if (!now.b("running") && last != null && last["started"].str() != before) {
                         if (c.asJson) print(now) else out.println("${now.s("name")}: ${result(last)}")
-                        return if (last.b("ok")) 0 else 1
+                        return if (last.b("ok") && !last.b("stopped")) 0 else 1
                     }
                 }
                 throw Cli.Failure(1, "still running after 6 hours: ${m.s("name")}")
+            }
+            "stop" -> {
+                need(2, "stop <multi>")
+                val m = multi(p.drop(1).joinToString(" "))
+                val r = api.post("multi/${enc(m.s("id"))}/stop").jsonObject
+                if (c.asJson) print(r) else out.println("Stopping: ${m.s("name")}, all its playlists. What is written stays, and the next run goes on as usual.")
             }
             "add-target" -> {
                 need(3, "add-target <multi> <service> [<playlist>] [--way exact|keep|two_way]")

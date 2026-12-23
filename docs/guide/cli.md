@@ -70,6 +70,7 @@ Without it, the admin's.
 | `trackhop spread` | New times for those syncs, each a little after the one before; shown only, saved with `--apply`. |
 | `trackhop multi` | The multi syncs (one playlist on several services, copied from one or all kept equal): route, timing, last run. `trackhop multi show <multi>` adds each playlist's way, songs and id. |
 | `trackhop multi run <multi>` | Runs a multi sync, as one run: the changes of the playlists that update the others first, then every playlist gets them, up to three at once (`--wait` until it ends). |
+| `trackhop multi stop <multi>` | Stops its run whole: the playlists at work stop, the ones that wait do not start. What is written stays, and the next run goes on as usual. |
 | `trackhop multi add-target <multi> <service> [<playlist>]` | Adds a playlist: one of yours, or a new one named after the multi sync. `--way` says what happens when you change something in it: `two_way` (it reaches all the others), `keep` (it stays only there, the default) or `exact` (it goes back like the others). |
 | `trackhop multi remove-target <multi> <target>` | Removes a playlist from the multi sync (its service, or its id from `show`); the playlist stays as it is. |
 | `trackhop multi way <multi> <target> exact\|keep\|two_way` | Changes what a playlist does. |
@@ -273,6 +274,7 @@ tools allow:
 | `create_sync`, `edit_sync`, `move_sync` | Make a sync, change it (name, timing, removals, matching rules, order, ratings, colour, label, tags, star, two-way), move it in the list |
 | `set_sync_continues` | Whether a sync stopped by a service's daily limit goes on by itself |
 | `set_sync_enabled`, `stop_sync`, `pause_sync`, `resume_sync` | Turn a sync's schedule on or off; stop, pause or resume a run |
+| `stop_multi_sync` | Stop the whole run of a multi sync |
 | `preview_sync` | What a run would do now, changing nothing |
 | `list_runs`, `get_run`, `get_review` | The runs, one run's tracks and notes, what it left to review |
 | `list_services`, `list_playlists`, `get_playlist_tracks` | Services, playlists, tracks |

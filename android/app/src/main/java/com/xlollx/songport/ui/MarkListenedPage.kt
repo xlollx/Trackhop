@@ -28,9 +28,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -304,10 +301,7 @@ fun MarkListenedPage(connected: List<MusicProvider>, snackbar: SnackbarHostState
     val day = DateUtils.getRelativeTimeSpanString(time, now, DateUtils.DAY_IN_MILLIS, DateUtils.FORMAT_SHOW_DATE).toString()
     val clock = android.text.format.DateFormat.getTimeFormat(ctx).format(java.util.Date(time))
     ChosenField(stringResource(if (finished) R.string.listened_finished_at else R.string.listened_started_at, day, clock)) { pickingDate = true }
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        SegmentedButton(selected = finished, onClick = { finished = true }, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text(stringResource(R.string.listened_mode_finished), maxLines = 1) }
-        SegmentedButton(selected = !finished, onClick = { finished = false }, shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text(stringResource(R.string.listened_mode_started), maxLines = 1) }
-    }
+    TwoChoices(stringResource(R.string.listened_mode_finished), stringResource(R.string.listened_mode_started), secondChosen = !finished, onChoose = { finished = !it })
     if (toLastFm) Text(stringResource(R.string.listened_lastfm_14), style = MaterialTheme.typography.bodySmall, color = if (tooOld > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
     Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
         Button(enabled = songs.isNotEmpty(), onClick = { reviewing = true }) { Text(pluralStringResource(R.plurals.listened_see, songs.size, songs.size)) }

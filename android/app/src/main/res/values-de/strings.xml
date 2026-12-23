@@ -4946,6 +4946,7 @@
     <string name="resume_on">Von selbst weitermachen</string>
     <string name="resume_preview">YouTube erlaubt etwa 100 Suchen am Tag. Nach diesem Lauf macht Trackhop jeden Tag von selbst weiter, bis die Kopie fertig ist.</string>
     <string name="schedule_offer_body_resume">Die Kopie „%1$s“ läuft von selbst weiter, bis sie fertig ist. Danach kann Trackhop sie im Hintergrund erneut ausführen, damit neue Songs nachkommen, ohne dass du die App öffnest. Du kannst das jederzeit ändern oder beenden.</string>
+    <string name="account_plain">Nicht verschlüsselt: Der sichere Speicher dieses Telefons ließ sich nicht öffnen</string>
     <string name="community_desc">Melde ein Problem ohne Konto: Der technische Bericht geht nur an den Entwickler, wenn du ihn freigibst, und du liest ihn vorher.</string>
     <string name="community_official">Offiziell</string>
     <string name="community_what">Was gesendet wird</string>
