@@ -4949,4 +4949,5 @@
     <string name="community_never_arrived">도착하지 않았어요. 데이터베이스에 아무것도 없어요. 다시 보낼 수 있어요.</string>
     <string name="community_not_looked">지금은 찾을 수 없었어요. 나중에 다시 시도하세요.</string>
     <string name="community_not_kept">아무것도 보내지 않았어요. 보고서를 삭제하는 데 쓰는 키를 이 기기에 저장하지 못했어요. 저장 공간이 가득 찼나요?</string>
+    <string name="community_day_full">오늘 여기서 이미 보고서 5건을 보냈어요. 하루에 보낼 수 있는 최대 수예요. 새로운 하루는 UTC 자정에 시작돼요. 평소처럼 신고할 수 있어요:</string>
 </resources>

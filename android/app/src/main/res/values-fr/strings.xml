@@ -5113,4 +5113,5 @@
     <string name="community_never_arrived">Il n’est pas arrivé : il n’y a rien de lui dans notre base de données. Tu peux l’envoyer à nouveau.</string>
     <string name="community_not_looked">Impossible de le chercher pour l’instant. Réessaie plus tard.</string>
     <string name="community_not_kept">Rien n’a été envoyé : la clé qui permet de supprimer le signalement n’a pas pu être enregistrée sur cet appareil. Le stockage est-il plein ?</string>
+    <string name="community_day_full">5 signalements sont déjà partis d’ici aujourd’hui, le maximum pour une journée. Le nouveau jour commence à minuit, heure UTC. Tu peux signaler comme d’habitude :</string>
 </resources>

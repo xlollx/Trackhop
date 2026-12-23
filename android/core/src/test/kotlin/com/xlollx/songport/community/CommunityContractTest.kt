@@ -146,6 +146,7 @@ class CommunityContractTest {
         assertEquals(0, keys().size)
         var unsure = 0
         fun unknown(why: String) {
+            world.freshDay()
             val r = (send() as? Community.Sent.Unknown)?.report
             assertTrue(why, r != null && r.pending && community.report(r.code) == r)
             unsure++
@@ -156,6 +157,72 @@ class CommunityContractTest {
         }
         assertEquals("every one that may be there can be looked for", unsure, community.sent().size)
         assertEquals(unsure, keys().size)
+    }
+
+    // ------------------------------------------------------------------ five a day
+
+    @Test fun fiveADayFromHere() {
+        fun ok(): Community.Sent { server.enqueue(accepted(world.built())); return send() }
+        // Midnight, UTC: the day of the database.
+        world.now[0] = Instant.parse("2026-12-23T00:00:00Z").toEpochMilli(); world.openUntil(world.now[0])
+        // Those that were refused, or never left, do not count.
+        for (why in listOf("busy", "invalid", "closed", "busy", "busy", "busy")) { server.enqueue(answer("""{"ok":false,"why":"$why"}""")); send() }
+        server.enqueue(answer("{}", 503)); send()
+        assertFalse(community.dayFull)
+        repeat(3) { assertTrue(ok() is Community.Sent.Ok) }
+        // One that may have arrived counts, and one that was deleted too.
+        lost()
+        server.enqueue(answer("""{"deleted":true}""")); assertEquals(Community.Deleted.DONE, runBlocking { community.delete("K7QM2XFD") })
+        assertFalse(community.dayFull)
+        assertTrue(ok() is Community.Sent.Ok)
+        assertTrue(community.dayFull)
+        val asked = server.requestCount
+        val here = community.sent()
+        assertEquals(Community.Sent.DayFull, send())
+        assertEquals("nothing left", asked, server.requestCount)
+        assertEquals(here, community.sent())
+        // Neither another Trackhop started here, nor the plugin off and on, begins again.
+        assertTrue(Community(world.env, world.store) { world.now[0] }.dayFull)
+        world.store.setEnabled(Community.ID, false); world.add()
+        assertEquals(Community.Sent.DayFull, send())
+        world.now[0] += 86_400_000L - 1
+        assertEquals(Community.Sent.DayFull, send())
+        world.now[0] += 1; world.openUntil(world.now[0])
+        assertFalse(community.dayFull)
+        assertTrue(ok() is Community.Sent.Ok)
+    }
+
+    /** What is counted stays here: the body is the same, and the file holds a day and a number. */
+    @Test fun theCountIsNotSent() {
+        sendOne()
+        val file = File(world.store.dir, "${Community.ID}/today")
+        assertTrue(file.readText(), Regex("""\d{4}-\d\d-\d\d 1""").matches(file.readText()))
+        server.enqueue(accepted(world.built())); send()
+        assertEquals(setOf("report", "delete_hash", "app", "build"), body().keys)
+        world.store.remove(Community.ID)
+        assertFalse(file.exists())
+    }
+
+    @Test fun aClockMovedOrADamagedCountBlocksNobody() {
+        val file = File(world.store.dir, "${Community.ID}/today")
+        val now = world.now[0]
+        // Five sent with the clock years ahead, then the clock is put right.
+        world.now[0] = now + 4000 * 86_400_000L; world.openUntil(world.now[0])
+        repeat(5) { server.enqueue(answer("{}", 500)); send() }
+        assertTrue(community.dayFull)
+        world.now[0] = now; world.openUntil(now)
+        assertFalse(community.dayFull)
+        server.enqueue(accepted(world.built())); assertTrue(send() is Community.Sent.Ok)
+        for (odd in listOf("", "x", "5", "\u0000", "${Instant.ofEpochMilli(now).toString().take(10)} -7", "${Instant.ofEpochMilli(now).toString().take(10)} many", "a b c")) {
+            file.writeText(odd)
+            assertFalse(odd, community.dayFull)
+            server.enqueue(accepted(world.built())); assertTrue(odd, send() is Community.Sent.Ok)
+        }
+        // Where it cannot be written, nothing leaves, as with the key.
+        file.delete(); File(file, "in-the-way").mkdirs()
+        val asked = server.requestCount
+        assertEquals(Community.Sent.NotKept, send())
+        assertEquals(asked, server.requestCount)
     }
 
     /** One try: not even OkHttp's own, after a 503 that says "right away". */

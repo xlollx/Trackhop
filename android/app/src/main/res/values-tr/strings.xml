@@ -5102,4 +5102,5 @@
     <string name="community_never_arrived">Ulaşmadı: veritabanımızda ondan hiçbir şey yok. Yeniden gönderebilirsin.</string>
     <string name="community_not_looked">Şu anda aranamadı. Daha sonra yeniden dene.</string>
     <string name="community_not_kept">Hiçbir şey gönderilmedi: bildirimi silmeni sağlayan anahtar bu cihaza kaydedilemedi. Depolama alanı dolu mu?</string>
+    <string name="community_day_full">Bugün buradan 5 bildirim gönderildi, bir gün için en fazlası bu. Yeni gün UTC saatiyle gece yarısı başlar. Her zamanki gibi bildirebilirsin:</string>
 </resources>

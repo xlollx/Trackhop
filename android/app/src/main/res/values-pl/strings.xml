@@ -5426,4 +5426,5 @@
     <string name="community_never_arrived">Nie dotarło: w naszej bazie danych nic z niego nie ma. Możesz wysłać je ponownie.</string>
     <string name="community_not_looked">Nie udało się teraz poszukać. Spróbuj później.</string>
     <string name="community_not_kept">Nic nie wysłano: klucza, którym można usunąć zgłoszenie, nie udało się zapisać na tym urządzeniu. Czy pamięć jest pełna?</string>
+    <string name="community_day_full">Dzisiaj wysłano stąd już 5 zgłoszeń, więcej w jednym dniu nie można. Nowy dzień zaczyna się o północy czasu UTC. Możesz zgłosić problem jak zawsze:</string>
 </resources>

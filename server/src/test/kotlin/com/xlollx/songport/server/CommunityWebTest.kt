@@ -288,6 +288,35 @@ class CommunityWebTest {
         list.deleteRecursively()
     }
 
+    /** Five a day from this server, however they are sent; and it is said before anybody writes. */
+    @Test fun fiveADayWhicheverWayTheyAreSent() {
+        add()
+        fun byPage() = post(page, "action" to "send", "token" to held(get(page).body())).to()
+        fun byApi() = api("POST", "community/draft", "{}").second.let { d -> api("POST", "community/send", """{"token": "${d.s("token")}", "sha256": "${d.s("sha256")}"}""").first }
+        byPage(); byPage()
+        assertEquals(201, byApi()); assertEquals(201, byApi())
+        // Two texts were made before the fifth: the second of them cannot go.
+        val waiting = held(get(page).body())
+        val draft = api("POST", "community/draft", "{}").second
+        CliCommunity.terminal = { { q -> if ("yes" in q) "yes" else "" } }
+        assertEquals(0, cli("community", "report").first)
+        assertEquals(5, db.calls.size)
+        assertEquals(1, api("DELETE", "community/K7QM-2XFD").let { if (it.first == 200) 1 else 0 })
+        val left = db.calls.size
+        for (html in listOf(get(page).body(), post(page, "action" to "send", "token" to waiting, "note" to "mine").body())) {
+            for (w in listOf(text("unavailable"), text("day_full"), env.text("report_issue"), env.text("diag_export"))) has(html, w)
+            assertFalse(html.contains("id=\"text\""))
+        }
+        assertEquals(429, api("POST", "community/draft", "{}").first)
+        assertEquals(429, api("POST", "community/send", """{"token": "${draft.s("token")}", "sha256": "${draft.s("sha256")}"}""").first)
+        val cli = cli("community", "report")
+        assertTrue(cli.toString(), cli.first != 0 && cli.third.contains(text("day_full").removeSuffix(":")))
+        assertEquals("nothing more left", left, db.calls.size)
+        // What was sent is still read and deleted.
+        assertEquals(200, api("GET", "community/K7QM-2XFE").first)
+        assertEquals(200, api("DELETE", "community/K7QM-2XFE").first)
+    }
+
     /** F-16: the report arrived, its answer did not. */
     @Test fun oneWhoseAnswerWasLostIsFoundOrWithdrawnFromThePage() {
         add()

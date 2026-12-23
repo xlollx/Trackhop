@@ -4950,4 +4950,5 @@
     <string name="community_never_arrived">届いていません。データベースには何も残っていません。もう一度送信できます。</string>
     <string name="community_not_looked">今は探せませんでした。後でもう一度お試しください。</string>
     <string name="community_not_kept">何も送信されていません。レポートを削除するためのキーをこの端末に保存できませんでした。ストレージがいっぱいではありませんか？</string>
+    <string name="community_day_full">今日はすでにここから5件のレポートが送信されました。1日に送れるのは5件までです。新しい日はUTCの午前0時に始まります。いつもの方法で報告できます：</string>
 </resources>

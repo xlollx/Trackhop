@@ -29,13 +29,18 @@ There is no other list.
 - A server several people use sends no report (`ServerCommunity.alone`): its log is about all of them, for a day after the last
   of the others is gone too. What was sent before can still be read and deleted.
 - One tap sends one report. No retry, no queue, no background work, no notice.
+- At most 5 reports a day leave from one installation (`CommunityDay`), so that one person, or a mistake of ours, does not use up the
+  100 a day of everybody. The count is a day (UTC, the database's) and a number in the plugin's folder: never sent, in no backup, and it
+  stops nobody who means harm. A report counts before it leaves; one that was refused or never left is given back, one that may have arrived
+  is not, nor one deleted since. On a server the page, the API and the command line share one count. Removing the plugin removes the count.
+- A report whose key cannot be read is never said to be deleted: it stays in "Already sent", and removing the plugin with its reports counts it as not deleted.
 - The delete key is on the device before the report leaves; nothing leaves when it cannot be written. When no answer comes, the
   report stays in "Already sent" as "not known whether it arrived" (`SentReport.pending`): it is looked for when the person says so,
   and can be deleted, with an empty code and its key. Not found, it is said to have never arrived only ten minutes after the sending.
 - The answer is a state and a question number; the words are ours. Text or links from the database are never shown.
 - Trackhop asks trackhop.org, not the database, whether reports are open: with the plugin list, when the plugin is added,
   and when the page is opened while they look closed.
-- Paused, slow, full or closed: one line, and the two buttons there have always been (GitHub issue, export the log).
+- Paused, slow, full, closed or five sent today: one line, and the two buttons there have always been (GitHub issue, export the log).
 - No MCP tool and no unattended command: an assistant with Trackhop's tools cannot send. The API needs a full-access key, the
   draft's token and the `sha256` of its text: a script that holds such a key can do it, as it can do anything else.
 
@@ -110,6 +115,15 @@ After the tests on the real project (23/12/2026, with the publishable key only: 
 | A list as the body: PostgREST takes its first element. One report, counted once | nothing to enforce | A section 6 |
 | The packages the database takes: the iPhone, Flatpak and Snap too, before anybody needs them | `schema.sql` (`reports_build_check`, put on a table that was there too), `ReportText.BUILDS` | A sections 0 and 2; D `everyVersionAndChannelOfOursIsTaken` |
 | F-16 a report whose answer was lost | `schema.sql`: with an empty code the key alone reads or deletes it. `Community.send`, `answer`, `delete`: `SentReport.pending` | A section 5; C from `theKeyIsOnDiskBeforeTheReportLeaves` on; D `aReportWhoseAnswerWasLostIsFoundOrWithdrawn`; `CommunityWebTest`, `CommunityFlowTest` (`oneWhoseAnswerWasLost…`) |
+
+After the third review (23/12/2026):
+
+| Finding | Enforced in | Tested by |
+|---|---|---|
+| A key that cannot be read said "deleted" | `Community.delete`, `CommunityHistory.replace` | C `withItsKeyUnreadableAReportIsNotSaidToBeGone`, `withTheKeyUnreadableWhatWaitsIsNotSaidToBeFound` |
+| A web plugin's id and name in the lines | `HiddenNames` ("[a plugin]") | `ReportHiddenNamesTest` `thePluginsNamesAreHidden` |
+| A damaged list of reports was written over | `CommunityHistory.write` | C `aDamagedListIsKeptAside` |
+| Five a day from one installation | `CommunityDay` | C `fiveADayFromHere`, `theCountIsNotSent`, `aClockMovedOrADamagedCountBlocksNobody`; W `fiveADayWhicheverWayTheyAreSent`; U `afterFiveInADay…` |
 
 ## To test on the real project, after the owner's steps
 
