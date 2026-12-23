@@ -22,7 +22,7 @@ compared with the last one known, and a change becomes a version. **No request i
 - Kept: every change of the last 2 days, then one a day, after a month one a week, for the days of the
   setting (0 / 30 / **90** / 365; 0 deletes what is there), at most 200 versions a playlist.
 - Room: 20 MB, 60 MB when a year is kept. A playlist of 1,000 songs that changes every day takes about
-  150 KB for 90 days and 360 KB for a year, so a hundred of them fit. Past it the biggest files lose their
+  140 KB for 90 days and 350 KB for a year (ten new songs a day), so a hundred of them fit. Past it the biggest files lose their
   older half until a tenth is free; a new playlist is not started when one version of each would leave no
   room for changes. The page, the API and the CLI say who was shortened and who is not followed.
 - Written by one low-priority thread of its own: a sync hands its listing over and goes on; who reads

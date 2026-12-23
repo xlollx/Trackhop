@@ -233,7 +233,7 @@ class PlaylistHistoryTest {
         assertEquals(listOf("time_machine_order_off"), r.failed.map { it.substringBefore('(') })
         assertEquals(listOf("s3", "s1", "s2", "s4") to 0, ids(svc.lists["p"]!!) to moves)
         svc.lists["p"] = mutableListOf(t(4), t(3), t(2), t(1))
-        assertFalse("only the order differs: nothing to offer", TimeMachine.How.EXACT in plan(0).ways)
+        assertFalse("only the order differs: nothing to offer", TimeMachine.How.EXACT in TimeMachine.plan(env, svc, "p", "Mine", moments().last()).ways)
     }
 
     @Test fun nothingIsTakenOutWhenLittleCouldBePutBack() = runBlocking {

@@ -47,7 +47,7 @@ object PlaylistHistory {
     const val MAX_VERSIONS = 200
     /**
      * All the files together; past it the oldest versions go first, the biggest file's first. A playlist of
-     * 1,000 songs that changes every day takes about 150 KB for 90 days and 360 KB for a year: room for a hundred.
+     * 1,000 songs that changes every day takes about 140 KB for 90 days and 350 KB for a year (ten new songs a day): room for a hundred.
      */
     const val MAX_BYTES = 20L * 1024 * 1024
     const val MAX_BYTES_YEAR = 60L * 1024 * 1024
