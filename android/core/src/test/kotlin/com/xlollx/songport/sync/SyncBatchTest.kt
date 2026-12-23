@@ -85,6 +85,24 @@ class SyncBatchTest {
         }
     }
 
+    /** "Pause all" and "Resume all" on the notification: the turns still to come too, those of several plain syncs as well. */
+    @Test fun pauseAllReachesTheTurnsStillToCome() {
+        SyncState.batchStart("p4", null, listOf("y1", "y2"))
+        SyncState.start("z1")
+        try {
+            SyncState.pauseAll()
+            assertEquals(setOf("z1"), SyncState.paused.value)
+            assertTrue(SyncState.startInBatch("p4", "y1"))
+            assertEquals(setOf("z1", "y1"), SyncState.paused.value)
+            SyncState.resumeAll()
+            assertTrue(SyncState.paused.value.isEmpty())
+            assertTrue(SyncState.startInBatch("p4", "y2"))
+            assertTrue(SyncState.paused.value.isEmpty())
+        } finally {
+            listOf("y1", "y2", "z1").forEach { SyncState.finish(it) }; SyncState.batchEnd("p4")
+        }
+    }
+
     @Test fun noInternetAndASkipAreNotFailures() {
         assertFalse(SyncState.JobResult(ok = false, offline = true, error = "No internet").failed)
         assertFalse(SyncState.JobResult(skipped = "already running").failed)
