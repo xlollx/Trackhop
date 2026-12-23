@@ -24,7 +24,7 @@ then **keep them in sync**. It is free and open source, with no Trackhop account
 2. **Connect Spotify**.
 3. *Syncs → New sync*: source *TIDAL* and a playlist (or your favourites), target *Spotify* and
    *create a new playlist*. Many at once: *Tools → Transfer many playlists*.
-   That is in the Android app; on Desktop and Docker, open the service in *Playlists*, tick the playlists
+   That is in the Android app; on Desktop and Docker, open the service in *Playlists*, tick the playlists, choose where to copy them
    and press *Copy*.
 4. **Preview**, run, and check the **review** for anything Spotify does not carry.
 

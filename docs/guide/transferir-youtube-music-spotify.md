@@ -12,7 +12,7 @@ questions:
   - q: "As curtidas do YouTube Music viram músicas curtidas no Spotify?"
     a: "Sim, as músicas que você curtiu no YouTube Music vão para as Músicas curtidas do Spotify. Os vídeos que você curtiu no YouTube e que não estão nessa lista não são copiados."
   - q: "Por que algumas músicas não chegaram ao Spotify?"
-    a: "Quase sempre porque o Spotify não tem: um trecho ao vivo, um cover, um remix ou um vídeo enviado por um fã muitas vezes só existe no YouTube. O Trackhop lista essas músicas depois da execução, com sugestões quando tem alguma, e não coloca outra versão no lugar sem perguntar."
+    a: "Quase sempre porque o Spotify não tem: um trecho ao vivo, um cover, um remix ou um vídeo enviado por um fã muitas vezes só existe no YouTube. O Trackhop lista essas músicas depois da execução, com sugestões quando tem alguma. Se o Spotify só tem outra versão de uma música, o Trackhop pode adicionar essa, e ela aparece em Revisar para você conferir."
 ---
 
 # Passar playlists do YouTube Music para o Spotify
@@ -43,11 +43,11 @@ Com uma chave do Google, o Trackhop lê suas **playlists e músicas curtidas**. 
 2. **Conecte o Spotify** do mesmo jeito.
 3. Abra *Ferramentas → Transferir várias playlists*, com o YouTube Music de um lado e o Spotify do outro. Marque as playlists que quiser e, no topo da lista, *Músicas curtidas*, *Álbuns
    salvos* e *Artistas seguidos*.
-4. Comece. As playlists são copiadas uma após a outra, cada uma para uma playlist nova do Spotify com o mesmo nome. Curtidas, álbuns e artistas vão para o lugar deles na sua biblioteca do
+4. Comece. As playlists são copiadas uma após a outra, cada uma para uma playlist nova do Spotify com o mesmo nome. Se uma playlist já tem uma sincronização entre os dois serviços, é ela que roda, com as configurações dela. Curtidas, álbuns e artistas vão para o lugar deles na sua biblioteca do
    Spotify.
 5. Abra **Revisar**: ali estão, com sugestões, as músicas que o Spotify não tem e aquelas de que o Trackhop não tinha certeza. Sua escolha fica guardada.
 
-*Transferir várias playlists* fica no app Android. No Desktop e no Docker, que são em inglês, abra o YouTube Music em *Playlists*, marque as playlists e clique em *Copy*; músicas curtidas, álbuns e
+*Transferir várias playlists* fica no app Android. No Desktop e no Docker, que são em inglês, abra o YouTube Music em *Playlists*, marque as playlists, escolha o Spotify em *Copy the ticked playlists to* e clique em *Copy*; músicas curtidas, álbuns e
 artistas precisam de uma sincronização cada. Para uma playlist só, crie também uma sincronização: *Nova sincronização*, YouTube Music como origem, Spotify como destino e uma playlist nova. A **prévia** mostra o que vai ser adicionado antes de qualquer coisa ser
 gravada.
 
@@ -71,7 +71,8 @@ O YouTube Music não fornece o código da gravação (ISRC), então contam princ
 escrevem: `Daft Punk - Get Lucky (Official Video)` vira *Get Lucky*, de *Daft Punk*. Com uma chave sua do Spotify, o Trackhop também procura o código no catálogo público do Deezer e busca no
 Spotify por ele: sem conta, e você pode desligar isso nas Configurações.
 
-Uma versão ao vivo, um cover ou um remix não é trocado pela versão de estúdio sem perguntar. As músicas duvidosas esperam em *Revisar*.
+Se o Spotify só tem outra versão de uma música, por exemplo a de estúdio no lugar de uma ao vivo, o Trackhop pode adicioná-la. Depois ela aparece em *Revisar*, como todas
+aquelas de que ele não tinha certeza: olhe lá depois da execução e troque o que não estiver certo.
 
 ## Manter o YouTube Music e o Spotify sincronizados
 

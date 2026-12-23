@@ -32,6 +32,9 @@ Trackhop account to make.
 | Android, from Google Play or AppGallery | With the free [Trackhop Bridge](google-play-version): sign in on Spotify's page, no key. Without it: your own Spotify key, from a Premium account | Your own free key |
 | [Desktop](desktop) (Windows, macOS, Linux) and [Docker](docker) | Your own Spotify key, from a Premium account | Your own free key |
 
+With a key of your own, Spotify shows Trackhop only the playlists you made or collaborate on. For any other one, copy its
+songs into a playlist of yours first.
+
 The sign-in without a key goes through Spotify's web player, not its official interface: it can stop
 working when Spotify changes the player. TIDAL is reached through its official interface in every version.
 
@@ -42,13 +45,13 @@ working when Spotify changes the player. TIDAL is reached through its official i
    them off on a new key, and without them it refuses the playlists or the collection.
 3. Open *Tools → Transfer many playlists*, with Spotify on one side and TIDAL on the other. Tick the
    playlists you want, and *Liked songs*, *Saved albums* and *Followed artists* at the top of the list.
-4. Start. The playlists are copied one after the other, each to a new TIDAL playlist of the same name.
+4. Start. The playlists are copied one after the other, each to a new TIDAL playlist of the same name. A playlist you already sync there uses that sync again, with its own settings.
    Liked songs, albums and artists go to the same places in your TIDAL collection.
 5. Open the **review**: the songs TIDAL doesn't have, or that Trackhop wasn't sure about, are there with
    suggestions. Your choice is remembered.
 
 *Transfer many playlists* is in the Android app. On Desktop and Docker, open Spotify in *Playlists*, tick the
-playlists and press *Copy*; liked songs, albums and artists need a sync each. For a single playlist, too, make a
+playlists, choose TIDAL in *Copy the ticked playlists to* and press *Copy*; liked songs, albums and artists need a sync each. For a single playlist, too, make a
 sync: *New sync*, Spotify as the source, TIDAL as the target, and a new playlist. The **preview** shows
 what will be added before anything is written.
 

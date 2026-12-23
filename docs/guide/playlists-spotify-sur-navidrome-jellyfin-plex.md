@@ -36,6 +36,9 @@ gratuit et open source, et l’application figure sur la [page des applications 
 | [Desktop](desktop) (Windows, macOS, Linux) | Un ordinateur que tu utilises tous les jours | Ta propre clé Spotify, d’un compte Premium |
 | Android, depuis Google Play ou AppGallery | Installer depuis le magasin du téléphone | Avec [Trackhop Bridge](google-play-version), gratuit : connexion sur la page de Spotify, sans clé. Sans lui : ta propre clé Spotify, d’un compte Premium |
 
+Avec ta propre clé, Spotify ne montre à Trackhop que les playlists que tu as créées ou auxquelles tu collabores. Pour les autres, copie d’abord
+leurs titres dans une playlist à toi.
+
 La connexion sans clé passe par le lecteur web de Spotify, pas par son interface officielle : elle peut cesser de fonctionner quand Spotify
 change ce lecteur.
 
@@ -49,12 +52,13 @@ change ce lecteur.
    - *Plex* : **Se connecter avec Plex** et choisir ton serveur, ou saisir son adresse et son jeton.
 3. *Syncs → Nouvelle sync* : Spotify et la playlist comme source, ton serveur comme cible, et *Créer une nouvelle playlist*. Une sync ne fait
    qu’ajouter des titres. Pour que les titres retirés sur Spotify quittent aussi la playlist du serveur, active *Refléter les retraits* (*Copy the
-   latest version* sur Desktop et Docker). Si beaucoup devaient partir d’un coup, la sync attend que tu confirmes dans l’aperçu.
+   latest version* sur Desktop et Docker). Si beaucoup devaient partir d’un coup, la sync attend que tu confirmes dans l’aperçu. Ce n’est pas le cas des playlists que
+   Spotify fait pour toi, comme les Découvertes de la semaine : *La source se renouvelle toute seule* s’active aussi, et les anciens titres partent sans rien demander.
 4. Regarde l’**aperçu**, puis lance la sync. Les titres sont ajoutés dans l’ordre de la playlist.
 5. Pour que la playlist suive, donne une planification à la sync : toutes les heures, toutes les 6 heures, chaque jour ou chaque semaine.
 
 Dans l’application Android, *Outils → Transférer plusieurs playlists* fait tout cela pour plusieurs playlists à la fois. Sur Desktop et Docker,
-ouvre Spotify dans *Playlists*, coche-les et clique sur *Copy*.
+ouvre Spotify dans *Playlists*, coche-les, choisis la cible et clique sur *Copy*.
 
 ## Les titres que tu n’as pas
 

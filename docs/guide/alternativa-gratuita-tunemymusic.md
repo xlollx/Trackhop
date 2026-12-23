@@ -48,7 +48,7 @@ para conferir os detalhes atuais.
 2. Conecte os dois serviços em **Contas**.
 3. **Sincronizações → Nova sincronização**: escolha a playlist de origem e a de destino e defina com
    que frequência a sincronização deve ser feita. Para várias playlists de uma vez: **Ferramentas → Transferir várias playlists**.
-   Isso fica no app Android; no Desktop e no Docker, abra o serviço em **Playlists**, marque as playlists
+   Isso fica no app Android; no Desktop e no Docker, abra o serviço em **Playlists**, marque as playlists, escolha o destino
    e clique em **Copy**.
 4. Confira a **revisão** das poucas músicas sem correspondência certa no serviço de destino: o
    Trackhop sugere alternativas e nunca adiciona nada aleatoriamente.

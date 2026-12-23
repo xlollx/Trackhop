@@ -33,7 +33,7 @@ around the clock ([how](playlist-sync-nas)).
 ## What you can do
 
 - **Sync playlists on a schedule**, hourly to weekly, additions only or removals mirrored too.
-- **Copy many playlists at once**: open a service in *Playlists*, tick them and press *Copy*. Liked songs and
+- **Copy many playlists at once**: open a service in *Playlists*, tick them, choose where to copy them and press *Copy*. Liked songs and
   saved albums go with a sync of their own.
 - **Review** the tracks the target does not have, with suggested replacements.
 - **Back up** every playlist as dated files (CSV, M3U, XSPF, JSPF…), on a schedule.

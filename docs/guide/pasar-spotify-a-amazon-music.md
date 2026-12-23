@@ -10,7 +10,7 @@ questions:
   - q: "¿También se pasan a Amazon Music los álbumes guardados y los artistas seguidos?"
     a: "Sí, cada cosa con su propia sincronización: Álbumes guardados a Álbumes guardados, Artistas seguidos a Artistas seguidos. Lo que Amazon Music no tiene aparece en una lista al terminar."
   - q: "¿Funciona con el Trackhop de Google Play o en un ordenador?"
-    a: "El Trackhop de Google Play o AppGallery no tiene Amazon Music por sí solo: necesita la app aparte Trackhop Bridge, 1.15.6 o posterior para las canciones que te gustan. Desktop y Docker no pueden iniciar sesión en Amazon Music."
+    a: "El Trackhop de Google Play o AppGallery no tiene Amazon Music por sí solo: necesita la app aparte Trackhop Bridge, desde la 1.11.0 para álbumes y artistas y desde la 1.15.6 para las canciones que te gustan. Desktop y Docker no pueden iniciar sesión en Amazon Music."
 ---
 
 # De Spotify a Amazon Music: playlists, canciones que te gustan, álbumes y artistas
@@ -28,7 +28,7 @@ reproductor. La app te lo dice antes del primer inicio de sesión.
 | Versión | Amazon Music |
 |---|---|
 | Android, desde [GitHub](https://github.com/xlollx/Trackhop/releases/latest) o [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Incluido. Canciones que te gustan desde la 2.4.6; F-Droid publica las versiones nuevas más tarde, así que mira cuál tiene |
-| Android, desde Google Play o AppGallery | No en la propia app: solo con [Trackhop Bridge](google-play-version), una app aparte, 1.15.6 o posterior para las canciones que te gustan |
+| Android, desde Google Play o AppGallery | No en la propia app: solo con [Trackhop Bridge](google-play-version), una app aparte, desde la 1.11.0 para álbumes y artistas y desde la 1.15.6 para las canciones que te gustan |
 | Desktop y Docker | No disponible |
 
 También necesitas tu cuenta de Spotify y una cuenta de Amazon Music (Prime o Unlimited). Amazon dejó unas pocas cuentas, en

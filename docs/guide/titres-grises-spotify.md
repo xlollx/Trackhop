@@ -12,7 +12,7 @@ questions:
   - q: "Trackhop remplace-t-il des titres sans me demander ?"
     a: "Non. Il propose, tu décides, et rien ne change tant que tu n’as pas appliqué les modifications. La vérification hebdomadaire te dit seulement ce qu’elle a trouvé."
   - q: "Puis-je savoir quels titres ont disparu d’une playlist ?"
-    a: "Seulement en la comparant à une copie plus ancienne. Si Trackhop a sauvegardé la playlist quand les titres y étaient encore, la page Titres disparus les liste. Sans copie, les services ne le disent pas."
+    a: "Oui, si Trackhop a sauvegardé la playlist quand les titres y étaient encore, ou si l’une de ses syncs les a enlevés : la page Titres disparus les liste. Sinon non, les services ne le disent pas."
   - q: "Est-ce gratuit ?"
     a: "Oui. Trackhop est gratuit et open source, sans offre payante et sans compte Trackhop."
 ---
@@ -65,7 +65,8 @@ Trackhop demande au service quelles entrées ne se lisent plus : rien n’est d
 code de l’enregistrement (ISRC) quand le service le donne, puis par titre, artistes et durée. Les versions live, karaoké et accélérées passent en bas quand
 l’original n’en est pas une.
 
-Sur Desktop et Docker, qui sont en anglais, l’outil s’appelle *Unplayable tracks* et le bouton *Scan*.
+Sur Desktop et Docker, qui sont en anglais, l’outil s’appelle *Unplayable tracks* et le bouton *Scan*. Les choix sont *Replace with* (remplacer), *Remove it* (enlever) et
+*Leave it* (laisser), et l’un d’eux peut être déjà coché : regarde chaque titre avant de cliquer sur *Apply to*.
 
 ## Ce qu’il peut voir sur chaque service
 
@@ -94,7 +95,8 @@ fin. Dans les titres likés, le remplaçant est simplement un nouveau like.
 ## Être prévenu quand ça arrive
 
 Dans les *Réglages*, active la **Vérification hebdomadaire des titres injouables**. Une fois par semaine, Trackhop parcourt tes playlists et t’envoie une notification
-quand quelque chose ne se lit plus. Il ne change rien de lui-même : tu ouvres l’outil et tu décides. Sur Desktop et Docker, l’interrupteur est sur la page de l’outil.
+quand quelque chose ne se lit plus. Il ne change rien de lui-même : tu ouvres l’outil et tu décides. Sur Desktop et Docker, l’interrupteur est sur la page de l’outil, et le
+message arrive par un [canal de notification](notification-channels) (en anglais) qui reçoit *Tracks to review* : ajoutes-en un d’abord.
 
 ## Retrouver les titres disparus
 
@@ -102,7 +104,7 @@ La page **Titres disparus**, dans l’onglet **Découvrir** de l’application (
 sauvegarde plus ancienne d’une playlist et qui manquent dans la plus récente, avec la date à laquelle ils ont été vus pour la dernière fois. Elle liste aussi ce qu’une
 sync avec *Refléter les retraits* a enlevé.
 
-- **Il faut des copies faites avant la perte.** Active dès maintenant la [sauvegarde automatique](backup-spotify-playlists) (en anglais), pour avoir quelque chose à
+- **Pour les autres, il faut des copies faites avant la perte.** Active dès maintenant la [sauvegarde automatique](backup-spotify-playlists) (en anglais), pour avoir quelque chose à
   comparer la prochaine fois. Les cinq dernières versions de chaque playlist sont conservées.
 - **Un titre grisé encore dans la liste n’a pas disparu** : celui-là relève de *Titres injouables*.
 - **Elle ne remet pas les titres d’elle-même.** Tu cherches chacun d’eux, ou tu récupères toute une playlist depuis

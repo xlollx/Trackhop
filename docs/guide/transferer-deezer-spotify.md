@@ -28,7 +28,7 @@ Gratuit et open source, sans compte Trackhop ni limite du nombre de titres.
 3. *Syncs → Nouvelle sync* : choisis *Deezer* comme source et une playlist (ou *Titres likés*, tes titres favoris), puis *Spotify* comme cible et
    *Créer une nouvelle playlist*. Pour plusieurs playlists à la fois : *Outils → Transférer plusieurs playlists*.
    C’est dans l’application Android ; sur Desktop et Docker, ouvre le service dans *Playlists*, coche
-   les playlists et clique sur *Copy*.
+   les playlists, choisis la cible et clique sur *Copy*.
 4. Ouvre l’**Aperçu**, lance la synchronisation, puis consulte la **vérification** pour les titres qui nécessitent un choix.
 
 ## Bon à savoir

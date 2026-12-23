@@ -12,7 +12,7 @@ questions:
   - q: "¿Trackhop sustituye canciones sin preguntarme?"
     a: "No. Propone, tú decides, y no cambia nada hasta que aplicas los cambios. La comprobación semanal solo te dice lo que ha encontrado."
   - q: "¿Puedo saber qué canciones han desaparecido de una playlist?"
-    a: "Solo comparándola con una copia más antigua. Si Trackhop hizo una copia de seguridad de la playlist cuando las canciones aún estaban, la página Canciones desaparecidas las muestra. Sin una copia, los servicios no lo dicen."
+    a: "Sí, si Trackhop hizo una copia de seguridad de la playlist cuando las canciones aún estaban, o si las quitó una de sus sincronizaciones: la página Canciones desaparecidas las muestra. Si no, no: los servicios no lo dicen."
   - q: "¿Es gratis?"
     a: "Sí. Trackhop es gratuito y de código abierto, sin plan de pago y sin cuenta de Trackhop."
 ---
@@ -70,7 +70,9 @@ Trackhop pregunta al servicio qué entradas ya no suenan: no adivina nada por lo
 sincronización: por el código de la grabación (ISRC) cuando el servicio lo da, y después por título, artistas y duración. Las versiones en
 directo, de karaoke y aceleradas quedan al final cuando la original no lo era.
 
-En Desktop y Docker, que están en inglés, la herramienta se llama *Unplayable tracks* y el botón es *Scan*.
+En Desktop y Docker, que están en inglés, la herramienta se llama *Unplayable tracks* y el botón es *Scan*. Las opciones son
+*Replace with* (sustituir), *Remove it* (quitar) y *Leave it* (dejar), y puede que una ya esté marcada: mira cada canción antes de pulsar
+*Apply to*.
 
 ## Qué puede ver en cada servicio
 
@@ -100,7 +102,8 @@ Apple Music va al final. En las canciones que te gustan, la sustituta es simplem
 
 En *Ajustes*, activa la **Comprobación semanal de canciones no reproducibles**. Una vez por semana Trackhop repasa tus playlists y te manda una
 notificación cuando algo ha dejado de sonar. No cambia nada por su cuenta: abres la herramienta y decides tú. En Desktop y Docker, el
-interruptor está en la página de la herramienta.
+interruptor está en la página de la herramienta, y el aviso llega por un [canal de notificación](notification-channels) (en inglés) que reciba
+*Tracks to review*: añade uno antes.
 
 ## Encontrar las canciones desaparecidas
 
@@ -108,7 +111,7 @@ La página **Canciones desaparecidas**, en la pestaña **Descubrir** de la app (
 muestra las canciones que estaban en una copia de seguridad antigua de una playlist y faltan en la más reciente, con la fecha en que se
 vieron por última vez. También muestra las que quitó una sincronización con *Replicar eliminaciones*.
 
-- **Necesita copias hechas antes de la pérdida.** Activa ya la [copia de seguridad automática](backup-spotify-playlists) (en inglés), para que
+- **Para las demás necesita copias hechas antes de la pérdida.** Activa ya la [copia de seguridad automática](backup-spotify-playlists) (en inglés), para que
   la próxima vez haya algo que comparar. Se guardan las últimas cinco versiones de cada playlist.
 - **Una canción en gris que sigue en la lista no ha desaparecido**: de esa se ocupa *Canciones no reproducibles*.
 - **No devuelve las canciones por sí sola.** Buscas cada una de nuevo, o recuperas la playlist entera desde

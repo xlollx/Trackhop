@@ -32,6 +32,9 @@ Spotify continue d’arriver sur TIDAL. C’est gratuit et open source, et il n�
 | Android, depuis Google Play ou AppGallery | Avec [Trackhop Bridge](google-play-version), gratuit : connexion sur la page de Spotify, sans clé. Sans lui : ta propre clé Spotify, d’un compte Premium | Ta propre clé gratuite |
 | [Desktop](desktop) (Windows, macOS, Linux) et [Docker](docker) | Ta propre clé Spotify, d’un compte Premium | Ta propre clé gratuite |
 
+Avec ta propre clé, Spotify ne montre à Trackhop que les playlists que tu as créées ou auxquelles tu collabores. Pour les autres, copie d’abord
+leurs titres dans une playlist à toi.
+
 La connexion sans clé passe par le lecteur web de Spotify, pas par son interface officielle : elle peut cesser de fonctionner quand
 Spotify change ce lecteur. TIDAL passe par son interface officielle dans toutes les versions.
 
@@ -42,13 +45,13 @@ Spotify change ce lecteur. TIDAL passe par son interface officielle dans toutes 
    nouvelle clé, TIDAL les laisse désactivées, et sans elles il refuse les playlists ou la collection.
 3. Ouvre *Outils → Transférer plusieurs playlists*, avec Spotify d’un côté et TIDAL de l’autre. Coche les playlists voulues et, en haut de
    la liste, *Titres likés*, *Albums enregistrés* et *Artistes suivis*.
-4. Lance le transfert. Les playlists sont copiées l’une après l’autre, chacune dans une nouvelle playlist TIDAL du même nom. Les titres
+4. Lance le transfert. Les playlists sont copiées l’une après l’autre, chacune dans une nouvelle playlist TIDAL du même nom. Si une playlist a déjà une sync entre les deux services, c’est elle qui sert, avec ses réglages. Les titres
    likés, les albums et les artistes vont à leur place dans ta collection TIDAL.
 5. Ouvre **Vérifier** : tu y trouves, avec des suggestions, les titres que TIDAL n’a pas et ceux dont Trackhop n’était pas sûr. Ton choix
    est retenu.
 
 *Transférer plusieurs playlists* se trouve dans l’application Android. Sur Desktop et Docker, qui sont en anglais, ouvre Spotify dans
-*Playlists*, coche les playlists et clique sur *Copy* ; les titres likés, les albums et les artistes demandent une sync chacun. Pour une
+*Playlists*, coche les playlists, choisis TIDAL dans *Copy the ticked playlists to* et clique sur *Copy* ; les titres likés, les albums et les artistes demandent une sync chacun. Pour une
 seule playlist aussi, crée une sync : *Nouvelle sync*, Spotify comme source, TIDAL comme cible, et une nouvelle playlist. L’**aperçu**
 montre ce qui sera ajouté avant que quoi que ce soit ne soit écrit.
 

@@ -35,6 +35,9 @@ na [página de apps do Navidrome](https://www.navidrome.org/apps/).
 | [Desktop](desktop) (Windows, macOS, Linux) | Um computador que você usa todo dia | Sua própria chave do Spotify, de uma conta Premium |
 | Android, do Google Play ou da AppGallery | Instalar pela loja do celular | Com o [Trackhop Bridge](google-play-version), gratuito: login na página do Spotify, sem chave. Sem ele: sua própria chave do Spotify, de uma conta Premium |
 
+Com uma chave sua, o Spotify só mostra ao Trackhop as playlists que você criou ou em que colabora. Para as outras, copie antes as músicas para uma
+playlist sua.
+
 O login sem chave passa pelo player web do Spotify, não pela interface oficial: ele pode parar de funcionar quando o Spotify mudar o player.
 
 ## Passo a passo
@@ -46,11 +49,12 @@ O login sem chave passa pelo player web do Spotify, não pela interface oficial:
    - *Plex*: **Entrar com Plex** e escolher o servidor, ou digitar o endereço e o token dele.
 3. *Sincronizações → Nova sincronização*: o Spotify e a playlist como origem, o seu servidor como destino e *Criar uma nova playlist*. Uma sincronização só adiciona músicas. Se
    você quer que o que remove no Spotify também saia da playlist do servidor, ligue *Espelhar remoções* (*Copy the latest version* no Desktop e no Docker). Quando muitas
-   fossem sair de uma vez, a sincronização espera você confirmar na prévia.
+   fossem sair de uma vez, a sincronização espera você confirmar na prévia. Isso não vale para as playlists que o Spotify faz para você, como as Descobertas da Semana: ali *A origem se
+   renova sozinha* também é ligada, e as músicas antigas saem sem perguntar.
 4. Veja a **prévia** e execute. As músicas são adicionadas na ordem da playlist.
 5. Se quiser que a playlist acompanhe, escolha uma frequência: a cada hora, a cada 6 horas, todo dia ou toda semana.
 
-No app Android, *Ferramentas → Transferir várias playlists* faz isso com várias playlists de uma vez. No Desktop e no Docker, abra o Spotify em *Playlists*, marque-as e clique em
+No app Android, *Ferramentas → Transferir várias playlists* faz isso com várias playlists de uma vez. No Desktop e no Docker, abra o Spotify em *Playlists*, marque-as, escolha o destino e clique em
 *Copy*.
 
 ## As músicas que você não tem

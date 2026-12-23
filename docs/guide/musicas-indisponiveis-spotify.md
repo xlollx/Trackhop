@@ -12,7 +12,7 @@ questions:
   - q: "O Trackhop troca músicas sem me perguntar?"
     a: "Não. Ele propõe, você decide, e nada muda até você aplicar as alterações. A verificação semanal só diz o que encontrou."
   - q: "Dá para saber quais músicas sumiram de uma playlist?"
-    a: "Só comparando com uma cópia mais antiga. Se o Trackhop fez backup da playlist quando as músicas ainda estavam lá, a página Músicas sumidas mostra quais são. Sem uma cópia, os serviços não dizem."
+    a: "Sim, se o Trackhop fez backup da playlist quando as músicas ainda estavam lá, ou se uma das sincronizações dele tirou as músicas: a página Músicas sumidas mostra quais são. Senão, não: os serviços não dizem."
   - q: "É grátis?"
     a: "Sim. O Trackhop é gratuito e de código aberto, sem plano pago e sem conta do Trackhop."
 ---
@@ -61,7 +61,8 @@ Para três músicas, isso basta. Numa biblioteca de anos, o demorado é encontr�
 O Trackhop pergunta ao serviço quais itens não tocam mais: nada é adivinhado pelos títulos. A cópia que toca é procurada como numa sincronização: pelo código da gravação (ISRC) quando o serviço o
 fornece, depois por título, artistas e duração. Versões ao vivo, de karaokê e aceleradas vão para o fim da lista quando a original não é uma delas.
 
-No Desktop e no Docker, que são em inglês, a ferramenta se chama *Unplayable tracks* e o botão é *Scan*.
+No Desktop e no Docker, que são em inglês, a ferramenta se chama *Unplayable tracks* e o botão é *Scan*. As opções são *Replace with* (substituir), *Remove it* (tirar) e *Leave it* (deixar), e
+uma delas pode já estar marcada: olhe cada música antes de clicar em *Apply to*.
 
 ## O que ele consegue ver em cada serviço
 
@@ -87,14 +88,15 @@ substituta é simplesmente uma nova curtida.
 ## Ser avisado quando acontecer
 
 Em *Configurações*, ligue a **Verificação semanal de faixas que não tocam**. Uma vez por semana o Trackhop passa pelas suas playlists e manda uma notificação quando algo para de tocar. Ele não muda
-nada sozinho: você abre a ferramenta e decide. No Desktop e no Docker, o botão de ligar fica na página da própria ferramenta.
+nada sozinho: você abre a ferramenta e decide. No Desktop e no Docker, o botão de ligar fica na página da própria ferramenta, e o aviso chega por um
+[canal de notificação](notification-channels) (em inglês) que receba *Tracks to review*: adicione um antes.
 
 ## Encontrar as músicas que sumiram
 
 A página **Músicas sumidas**, na aba **Descobrir** do app (*Vanished songs*, entre as ferramentas do Desktop e do Docker), lista as músicas que estavam num backup mais antigo de uma playlist e faltam
 no mais recente, com a data em que foram vistas pela última vez. Ela também lista o que uma sincronização com *Espelhar remoções* tirou.
 
-- **É preciso ter cópias feitas antes da perda.** Ligue já o [backup automático](backup-spotify-playlists) (em inglês), para ter com o que comparar da próxima vez. As últimas cinco versões de cada
+- **Para as outras, é preciso ter cópias feitas antes da perda.** Ligue já o [backup automático](backup-spotify-playlists) (em inglês), para ter com o que comparar da próxima vez. As últimas cinco versões de cada
   playlist são guardadas.
 - **Uma música em cinza que ainda está na lista não sumiu**: dessa cuida a ferramenta *Faixas que não tocam*.
 - **Ela não devolve as músicas sozinha.** Você procura cada uma de novo, ou recupera uma playlist inteira a partir

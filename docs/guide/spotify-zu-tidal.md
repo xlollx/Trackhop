@@ -33,6 +33,9 @@ brauchst kein Trackhop-Konto.
 | Android, von Google Play oder AppGallery | Mit der kostenlosen [Trackhop Bridge](google-play-version): Anmeldung auf der Seite von Spotify, kein Schlüssel. Ohne sie: dein eigener Spotify-Schlüssel, von einem Premium-Konto | Dein eigener kostenloser Schlüssel |
 | [Desktop](desktop) (Windows, macOS, Linux) und [Docker](docker) | Dein eigener Spotify-Schlüssel, von einem Premium-Konto | Dein eigener kostenloser Schlüssel |
 
+Mit einem eigenen Schlüssel zeigt Spotify Trackhop nur die Playlists, die du erstellt hast oder an denen du mitarbeitest.
+Bei allen anderen kopierst du die Songs vorher in eine eigene Playlist.
+
 Die Anmeldung ohne Schlüssel läuft über den Webplayer von Spotify, nicht über die offizielle Schnittstelle: Ändert
 Spotify den Player, kann sie ausfallen. TIDAL wird in jeder Version über die offizielle Schnittstelle angesprochen.
 
@@ -44,13 +47,13 @@ Spotify den Player, kann sie ausfallen. TIDAL wird in jeder Version über die of
    Playlists oder Sammlung.
 3. Öffne *Werkzeuge → Viele Playlists übertragen*, mit Spotify auf der einen und TIDAL auf der anderen Seite. Hake
    die gewünschten Playlists an und oben in der Liste *Lieblingssongs*, *Gespeicherte Alben* und *Gefolgte Künstler*.
-4. Starte. Die Playlists werden nacheinander kopiert, jede in eine neue TIDAL-Playlist mit demselben Namen.
+4. Starte. Die Playlists werden nacheinander kopiert, jede in eine neue TIDAL-Playlist mit demselben Namen. Gibt es für eine Playlist schon einen Sync zwischen den beiden Diensten, läuft dieser noch einmal, mit seinen Einstellungen.
    Lieblingssongs, Alben und Künstler kommen an ihren Platz in deiner TIDAL-Sammlung.
 5. Tippe danach auf **Prüfen**: Dort stehen, mit Vorschlägen, die Songs, die TIDAL nicht hat oder bei denen
    Trackhop nicht sicher war. Deine Wahl wird gemerkt.
 
 *Viele Playlists übertragen* gibt es in der Android-App. In Desktop und Docker, deren Oberfläche englisch ist, öffnest
-du Spotify unter *Playlists*, hakst die Playlists an und klickst auf *Copy*; Lieblingssongs, Alben und Künstler
+du Spotify unter *Playlists*, hakst die Playlists an, wählst bei *Copy the ticked playlists to* TIDAL aus und klickst auf *Copy*; Lieblingssongs, Alben und Künstler
 brauchen je einen eigenen Sync. Auch für eine einzelne Playlist legst du einen Sync an: *Neuer Sync*, Spotify als
 Quelle, TIDAL als Ziel und eine neue Playlist. Die **Vorschau** zeigt, was hinzugefügt wird, bevor etwas geschrieben
 wird.

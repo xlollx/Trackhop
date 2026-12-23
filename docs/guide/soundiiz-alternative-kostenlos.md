@@ -50,7 +50,7 @@ findest du dort.
 3. **Syncs → Neuer Sync**: Wähle die Quell-Playlist und das Ziel und lege dann fest, wie oft der
    Sync ausgeführt werden soll. Für eine ganze Bibliothek auf einmal: **Werkzeuge → Viele Playlists übertragen**.
    Das gibt es in der Android-App; in Desktop und Docker öffnest du den Dienst unter **Playlists**, hakst
-   die Playlists an und klickst auf **Copy**.
+   die Playlists an, wählst das Ziel und klickst auf **Copy**.
 4. Prüfe in der **Trefferprüfung** die wenigen Titel, die der Zieldienst nicht hat: Trackhop
    schlägt Alternativen vor und fügt niemals etwas wahllos hinzu.
 

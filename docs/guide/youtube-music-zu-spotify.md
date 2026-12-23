@@ -12,7 +12,7 @@ questions:
   - q: "Werden meine „Mag ich“-Songs von YouTube Music zu Lieblingssongs bei Spotify?"
     a: "Ja, die Songs, die du bei YouTube Music mit „Mag ich“ markiert hast, kommen zu deinen Lieblingssongs bei Spotify. Videos, die du auf YouTube mit „Mag ich“ markiert hast und die nicht in dieser Liste stehen, werden nicht kopiert."
   - q: "Warum sind manche Songs nicht bei Spotify angekommen?"
-    a: "Meist, weil Spotify sie nicht hat: Ein Konzertmitschnitt, ein Cover, ein Remix oder ein Fan-Upload existiert oft nur auf YouTube. Trackhop listet sie nach dem Lauf auf, mit Vorschlägen, wenn es welche hat, und setzt keine andere Version ein, ohne zu fragen."
+    a: "Meist, weil Spotify sie nicht hat: Ein Konzertmitschnitt, ein Cover, ein Remix oder ein Fan-Upload existiert oft nur auf YouTube. Trackhop listet sie nach dem Lauf auf, mit Vorschlägen, wenn es welche hat. Hat Spotify nur eine andere Version eines Songs, kann Trackhop diese hinzufügen und führt sie dann unter „Prüfen“ auf."
 ---
 
 # YouTube-Music-Playlists zu Spotify übertragen
@@ -47,13 +47,13 @@ Mit einem Google-Schlüssel liest Trackhop deine **Playlists und Lieblingssongs*
 3. Öffne *Werkzeuge → Viele Playlists übertragen*, mit YouTube Music auf der einen und Spotify auf der anderen Seite.
    Hake die gewünschten Playlists an und oben in der Liste *Lieblingssongs*, *Gespeicherte Alben* und *Gefolgte
    Künstler*.
-4. Starte. Die Playlists werden nacheinander kopiert, jede in eine neue Spotify-Playlist mit demselben Namen.
+4. Starte. Die Playlists werden nacheinander kopiert, jede in eine neue Spotify-Playlist mit demselben Namen. Gibt es für eine Playlist schon einen Sync zwischen den beiden Diensten, läuft dieser noch einmal, mit seinen Einstellungen.
    Lieblingssongs, Alben und Künstler kommen an ihren Platz in deiner Spotify-Bibliothek.
 5. Tippe danach auf **Prüfen**: Dort stehen, mit Vorschlägen, die Songs, die Spotify nicht hat oder bei denen Trackhop
    nicht sicher war. Deine Wahl wird gemerkt.
 
 *Viele Playlists übertragen* gibt es in der Android-App. In Desktop und Docker, deren Oberfläche englisch ist, öffnest du
-YouTube Music unter *Playlists*, hakst die Playlists an und klickst auf *Copy*; Lieblingssongs, Alben und
+YouTube Music unter *Playlists*, hakst die Playlists an, wählst bei *Copy the ticked playlists to* Spotify aus und klickst auf *Copy*; Lieblingssongs, Alben und
 Künstler brauchen je einen eigenen Sync. Auch für eine einzelne Playlist legst du einen Sync an: *Neuer Sync*, YouTube Music als Quelle, Spotify als Ziel und eine neue Playlist. Die **Vorschau** zeigt, was
 hinzugefügt wird, bevor etwas geschrieben wird.
 
@@ -83,8 +83,9 @@ Eintrag ein Video, wird sein Titel so gelesen, wie Menschen ihn schreiben: Aus `
 wird *Get Lucky* von *Daft Punk*. Mit einem eigenen Spotify-Schlüssel sucht Trackhop den Code zusätzlich im öffentlichen
 Katalog von Deezer und findet den Song damit bei Spotify: ohne Konto, und in den Einstellungen abschaltbar.
 
-Eine Live-Version, ein Cover oder ein Remix wird nicht ungefragt gegen die Studioaufnahme getauscht. Zweifelhafte Songs
-warten unter *Prüfen*.
+Hat Spotify nur eine andere Version eines Songs, etwa die Studioaufnahme statt der Live-Version, kann Trackhop sie
+hinzufügen. Sie steht dann unter *Prüfen*, wie jeder Treffer, bei dem Trackhop nicht sicher war: Sieh nach dem Lauf dort
+nach und ändere, was nicht passt.
 
 ## YouTube Music und Spotify synchron halten
 

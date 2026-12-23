@@ -38,6 +38,9 @@ Emby (Vorschau). Trackhop ist kostenlos und Open Source und steht auf der
 | [Desktop](desktop) (Windows, macOS, Linux) | Einen Computer, den du täglich benutzt | Dein eigener Spotify-Schlüssel, von einem Premium-Konto |
 | Android, von Google Play oder AppGallery | Die Installation aus dem Store des Handys | Mit der kostenlosen [Trackhop Bridge](google-play-version): Anmeldung auf der Seite von Spotify, kein Schlüssel. Ohne sie: dein eigener Spotify-Schlüssel, von einem Premium-Konto |
 
+Mit einem eigenen Schlüssel zeigt Spotify Trackhop nur die Playlists, die du erstellt hast oder an denen du mitarbeitest.
+Bei allen anderen kopierst du die Songs vorher in eine eigene Playlist.
+
 Die Anmeldung ohne Schlüssel läuft über den Webplayer von Spotify, nicht über die offizielle Schnittstelle: Ändert
 Spotify den Player, kann sie ausfallen.
 
@@ -53,13 +56,14 @@ Spotify den Player, kann sie ausfallen.
 3. *Syncs → Neuer Sync*: Spotify und die Playlist als Quelle, dein Server als Ziel und *Neue Playlist erstellen*.
    Ein Sync fügt nur Songs hinzu. Sollen bei Spotify entfernte Songs auch aus der Playlist des Servers verschwinden,
    schalte *Entfernungen spiegeln* ein (in Desktop und Docker: *Copy the latest version*). Würden viele auf einmal
-   verschwinden, wartet der Sync, bis du es in der Vorschau bestätigst.
+   verschwinden, wartet der Sync, bis du es in der Vorschau bestätigst. Anders bei Playlists, die Spotify für dich macht, wie
+   Discover Weekly: Dort geht auch *Die Quelle erneuert sich selbst* an, und alte Songs verschwinden ohne Nachfrage.
 4. Sieh dir die **Vorschau** an und starte. Die Songs kommen in der Reihenfolge der Playlist dazu.
 5. Soll die Playlist auf dem Laufenden bleiben, gib dem Sync einen Zeitplan: jede Stunde, alle 6 Stunden, täglich
    oder wöchentlich.
 
 In der Android-App erledigt *Werkzeuge → Viele Playlists übertragen* das für viele Playlists auf einmal. In Desktop und
-Docker öffnest du Spotify unter *Playlists*, hakst sie an und klickst auf *Copy*.
+Docker öffnest du Spotify unter *Playlists*, hakst sie an, wählst das Ziel und klickst auf *Copy*.
 
 ## Songs, die in deiner Bibliothek fehlen
 

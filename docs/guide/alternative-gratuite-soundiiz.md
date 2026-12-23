@@ -51,7 +51,7 @@ page pour connaître les conditions actuelles.
 3. **Syncs → Nouvelle sync** : choisissez la playlist source et la cible, puis la fréquence de
    synchronisation. Pour toute une bibliothèque en une fois : **Outils → Transférer plusieurs playlists**.
    C’est dans l’application Android ; sur Desktop et Docker, ouvrez le service dans **Playlists**, cochez
-   les playlists et cliquez sur **Copy**.
+   les playlists, choisissez la cible et cliquez sur **Copy**.
 4. Consultez l’écran de **vérification** pour les quelques titres introuvables sur le service cible :
    Trackhop propose des remplacements et n’ajoute jamais rien au hasard.
 

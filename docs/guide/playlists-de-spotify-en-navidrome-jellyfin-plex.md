@@ -37,6 +37,9 @@ previa). Es gratuito y de código abierto, y aparece en la
 | [Desktop](desktop) (Windows, macOS, Linux) | Un ordenador que usas a diario | Tu propia clave de Spotify, de una cuenta Premium |
 | Android, desde Google Play o AppGallery | Instalar desde la tienda del móvil | Con [Trackhop Bridge](google-play-version), que es gratis: inicias sesión en la página de Spotify, sin clave. Sin él: tu propia clave de Spotify, de una cuenta Premium |
 
+Con una clave propia, Spotify solo le muestra a Trackhop las playlists que has creado tú o en las que colaboras. Para las
+demás, copia antes sus canciones a una playlist tuya.
+
 El inicio de sesión sin clave pasa por el reproductor web de Spotify, no por su interfaz oficial: puede dejar de funcionar
 cuando Spotify cambie el reproductor.
 
@@ -52,12 +55,13 @@ cuando Spotify cambie el reproductor.
 3. *Sincros → Nueva sincronización*: Spotify y la playlist como origen, tu servidor como destino y *Crear una playlist nueva*.
    Una sincronización solo añade canciones. Si quieres que lo que quitas en Spotify salga también de la playlist del servidor,
    activa *Replicar eliminaciones* (*Copy the latest version* en Desktop y Docker). Cuando fueran a salir muchas a la vez, la
-   sincronización espera a que lo confirmes en la vista previa.
+   sincronización espera a que lo confirmes en la vista previa. No ocurre con las playlists que Spotify hace para ti, como
+   Discover Weekly: ahí se activa también *El origen se renueva solo*, y las canciones antiguas salen sin preguntar.
 4. Mira la **vista previa** y ejecútala. Las canciones se añaden en el orden de la playlist.
 5. Si quieres que se mantenga al día, dale una frecuencia: cada hora, cada 6 horas, cada día o cada semana.
 
 En la app de Android, *Herramientas → Transferir muchas playlists* hace esto con muchas playlists a la vez. En Desktop y
-Docker, abre Spotify en *Playlists*, márcalas y pulsa *Copy*.
+Docker, abre Spotify en *Playlists*, márcalas, elige el destino y pulsa *Copy*.
 
 ## Las canciones que no tienes
 
