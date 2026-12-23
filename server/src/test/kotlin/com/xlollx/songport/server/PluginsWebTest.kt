@@ -51,6 +51,7 @@ class PluginsWebTest {
 
     @Before fun start() {
         showPlugins(true)
+        noPluginList()
         val data = tmp.newFolder("data")
         installServerConnectors()
         env = ServerEnv(data, Strings(emptyMap()), "https://songport.example.org")
@@ -171,6 +172,8 @@ class PluginsWebTest {
             val until = System.currentTimeMillis() + 20_000
             while (looked.get() == 0 && System.currentTimeMillis() < until) Thread.sleep(50)
             assertTrue("this test would not notice it", looked.get() > 0)
+            while ("xlollx.github.io" !in asked && System.currentTimeMillis() < until) Thread.sleep(50)
+            assertTrue("nor a request to the list", "xlollx.github.io" in asked)
         } finally { Http.onRequest = before; web.stop(0) }
     }
 

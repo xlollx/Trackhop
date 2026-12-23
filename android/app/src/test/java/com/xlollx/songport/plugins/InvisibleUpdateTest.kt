@@ -274,6 +274,8 @@ class InvisibleUpdateTest {
     }
 
     @Test fun startingWritesAndAsksNothingForPlugins() {
+        assertEquals("the registry's key is in this build, and nothing uses it", 1, PluginRegistry.keys().size)
+        assertFalse(PluginsSwitch.shown)
         install(Age.CURRENT)
         val asked = java.util.Collections.synchronizedList(ArrayList<String>())
         val before = com.xlollx.songport.net.Http.onRequest

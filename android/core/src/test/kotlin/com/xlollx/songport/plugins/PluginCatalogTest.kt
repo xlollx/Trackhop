@@ -90,8 +90,6 @@ class PluginCatalogTest {
         assertEquals(RegistryProblem.NOT_CONFIGURED, s.problem)
         assertTrue(s.entries.isEmpty())
         assertTrue("no request at all", registry.requests.isEmpty())
-        // The placeholder of this branch: no key yet.
-        assertTrue(PluginRegistry.keys().isEmpty())
     }
 
     @Test fun aSignedIndexIsReadCheckedAndKept() = runBlocking {
@@ -391,7 +389,12 @@ class PluginsSwitchTest {
         assertFalse("never an empty page", PluginsSwitch.shown(on = true, keys = 0, community = false))
         assertTrue(PluginsSwitch.shown(on = true, keys = 1, community = false))
         assertTrue("Trackhop Community needs no list", PluginsSwitch.shown(on = true, keys = 0, community = true))
-        // This build: nothing of it is to be seen.
+        // This build has the registry's key, and still nothing of it is to be seen.
+        assertEquals(1, PluginRegistry.keys().size)
+        assertEquals("a key dropped as malformed would go unnoticed", PluginRegistry.KEYS.size, PluginRegistry.keys().size)
+        assertFalse(PluginsSwitch.ON)
         assertFalse(PluginsSwitch.shown)
+        assertFalse(com.xlollx.songport.community.Community.offered)
+        assertNull(com.xlollx.songport.providers.Providers.plugins())
     }
 }

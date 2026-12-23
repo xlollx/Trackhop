@@ -9,8 +9,8 @@ the registry skeleton in `plugins-registry/` (to become the repository `xlollx/t
 
 - Everything people could see is behind one constant, `PluginsSwitch.ON` (core), **off**: no page, row,
   onboarding page, card, address, API call or command in any build, nothing downloaded, no file
-  written. Even when on, it stays hidden until `PluginRegistry.KEYS` holds a key. Merging the branch
-  changes nothing for anyone.
+  written. The registry's public key is in `PluginRegistry.KEYS`, so the switch alone decides. Merging
+  the branch changes nothing for anyone.
 - The Bridge keeps its own path (`BridgePlugin`, `PluginSigning`, `PluginRelay`, the
   `*BridgeProvider`s): phase 1 touches none of those files, no account or sync moves, no stored id
   changes. Web plugins only add.
@@ -55,8 +55,7 @@ cannot say (repeated keys, hosts, urlPattern wildcards) with the same rules as t
 - Published on Pages: `index.json` (everything) and `index-play.json` (official web plugins with
   `play: true` only), each
   with a detached Ed25519 signature `<file>.sig` made in the publishing workflow (secret
-  `REGISTRY_SIGNING_KEY`). The apps pin the public key (`PluginRegistry.KEYS`, a placeholder until the
-  key exists: until then no catalog is used).
+  `REGISTRY_SIGNING_KEY`). The apps pin the public key (`PluginRegistry.KEYS`).
 - The app caches the last good files, refreshes them once a day, and works offline from the cache. A
   file older than the last one accepted is refused, even when the cached copy got damaged (no rollback). Each file names its
   `channel`, so one list never passes for the other; one written more than 30 days ago still works and is said to be old
@@ -166,8 +165,8 @@ switched off by the list (`off`).
 
 **Before switching on**
 
-1. (Owner) Creates the registry key (secret `REGISTRY_SIGNING_KEY`, public half in
-   `PluginRegistry.KEYS`), the repository `xlollx/trackhop-plugins`, and publishes the list.
+1. (Owner) Publishes the list: the repository `xlollx/trackhop-plugins` made public, with Pages. Its key is
+   made (secret `REGISTRY_SIGNING_KEY` there, public half in `PluginRegistry.KEYS`).
 2. `PluginsSwitch.ON = true`, the site pages and the user guide.
 
 Not used by any sync yet: `search` and `write` (a plugin is a source only). The consent sheet asks for them
