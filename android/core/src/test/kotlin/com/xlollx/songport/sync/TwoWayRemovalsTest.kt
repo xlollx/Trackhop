@@ -543,4 +543,23 @@ class TwoWayRemovalsTest {
         assertEquals(6, run("ba").removed)
         assertEquals(29, listA.size)
     }
+
+    /**
+     * A holds a song twice (the album's and the single's), B once, and B's half wrote the state first:
+     * the song taken off B leaves A too, whichever half ran first. One of the two copies used to be
+     * missing from the state, and brought the song back to B.
+     */
+    @Test fun aSongHeldTwiceOnOneSideLeavesBothWhicheverHalfRanFirst() = runBlocking {
+        for (first in listOf("ab", "ba")) {
+            setUp()
+            a.lists["pa"] = (listOf(ta("1").copy(id = "a-1bis")) + (1..8).map { ta("$it") }).toMutableList()
+            b.lists["pb"] = (1..8).map { tb("$it") }.toMutableList()
+            pair()
+            run(first); both()
+            listB.removeAll { it.id == "b-1" }
+            both(); both()
+            assertFalse("$first first: back on B", listB.any { it.id == "b-1" })
+            assertEquals("$first first", (2..8).map { "a-$it" }, listA.map { it.id })
+        }
+    }
 }
