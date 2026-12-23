@@ -105,12 +105,7 @@ class PluginCatalog(
         val t = input.trim()
         if (t.isEmpty()) return null
         snapshot.byId(t)?.let { return it }
-        val u = t.toHttpUrlOrNull() ?: return null
-        val host = u.host.removePrefix("www.")
-        if (host == "trackhop.org" && u.pathSegments.filter { it.isNotEmpty() }.let { it == listOf("plugins") || it.size == 2 && it[1] == "plugins" }) {
-            val id = u.queryParameter("id") ?: u.fragment
-            return id?.let(snapshot::byId)
-        }
+        if (isPluginsPage(t)) return namedBy(t)?.let(snapshot::byId)
         val base = webBaseOf(t) ?: return null
         return snapshot.entries.firstOrNull { e -> e.manifest.web.base?.equals(base, ignoreCase = true) == true }
     }
@@ -125,6 +120,16 @@ class PluginCatalog(
         /** Whether [channel] may offer [m] at all: in the store builds only official plugins listed for them. */
         fun offeredBy(channel: Channel, m: PluginManifest): Boolean =
             channel == Channel.FULL || m.play && m.official
+
+        private fun isPluginsPage(input: String): Boolean {
+            val u = input.toHttpUrlOrNull() ?: return false
+            return u.host.removePrefix("www.") == "trackhop.org" && u.pathSegments.filter { it.isNotEmpty() }.let { it == listOf("plugins") || it.size == 2 && it[1] == "plugins" }
+        }
+
+        /** The id [input] is, or that a trackhop.org/plugins link names. */
+        internal fun namedBy(input: String): String? = input.trim().let { t ->
+            if (PluginManifests.validId(t)) t else t.takeIf(::isPluginsPage)?.toHttpUrlOrNull()?.let { it.queryParameter("id") ?: it.fragment }
+        }
 
         /**
          * A pasted address as a web plugin's base: without its final `/manifest.json` or slash, query

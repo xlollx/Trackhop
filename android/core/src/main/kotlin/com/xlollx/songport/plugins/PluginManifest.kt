@@ -20,11 +20,12 @@ enum class PluginPlatform(val key: String) { ANDROID("android"), DESKTOP("deskto
  * on its own before Trackhop asks the plugin for it ([PluginStore]); what Trackhop sends for each:
  * [PLAYLISTS] nothing but the playlist asked for, [LINKS] the link the user opened (one of
  * `urlPatterns`), [SEARCH] a song's title, artists, album, length and ISRC, [WRITE] playlist names
- * and the songs to add or remove. No plugin signs in to a service: it gets at most a key the user
+ * and the songs to add or remove, [REPORT] a problem report, each time the user approves its text (only
+ * the plugin built into Trackhop: a manifest from anywhere else that declares it is refused). No plugin signs in to a service: it gets at most a key the user
  * pastes, see [PluginAuth.Key].
  */
 enum class Capability(val key: String) {
-    PLAYLISTS("playlists"), LINKS("links"), SEARCH("search"), WRITE("write");
+    PLAYLISTS("playlists"), LINKS("links"), SEARCH("search"), WRITE("write"), REPORT("report");
 
     companion object {
         fun of(key: String): Capability? = entries.firstOrNull { it.key == key }
@@ -124,15 +125,26 @@ object PluginManifests {
         return parse(element)
     }
 
-    /** Checks an already parsed manifest. */
-    fun parse(element: JsonElement): Parsed {
+    /** Checks an already parsed manifest that came from outside: the plugin list, an address, a file. */
+    fun parse(element: JsonElement): Parsed = check(element, builtIn = false)
+
+    /** A manifest compiled into Trackhop ([BuiltInPlugins]). */
+    internal fun builtIn(text: String): PluginManifest = when (val p = check(StrictJson.parse(text), builtIn = true)) {
+        is Parsed.Ok -> p.manifest
+        is Parsed.Invalid -> error(p.problems.joinToString())
+    }
+
+    private fun check(element: JsonElement, builtIn: Boolean): Parsed {
         val o = element as? JsonObject ?: return Parsed.Invalid(listOf("the manifest must be a JSON object"))
         val c = Check(o)
         val format = c.long("manifest", required = true)
         if (format != null && format > FORMAT) return Parsed.Invalid(listOf("manifest format $format needs a newer Trackhop (this one reads $FORMAT)"), newer = true)
         if (format != null && format != FORMAT.toLong()) c.problem("manifest: must be $FORMAT")
 
-        val pluginId = c.string("id", 3, 80)?.also { if (!id.matches(it)) c.problem("id: lower-case reverse-DNS name, like org.example.plugin") }
+        val pluginId = c.string("id", 3, 80)?.also {
+            if (!id.matches(it)) c.problem("id: lower-case reverse-DNS name, like org.example.plugin")
+            else if (!builtIn && it in BuiltInPlugins.all) c.problem("id: this plugin is built into Trackhop")
+        }
         // Data behind an address is the only kind there is: a later kind is not for this Trackhop.
         c.string("kind", 1, 10)?.let { if (it != "web") c.problem("kind: must be \"web\"") }
         val name = c.text("name", 50)
@@ -165,7 +177,8 @@ object PluginManifests {
                 // A capability this Trackhop does not know is skipped: later versions add them.
                 if (on) Capability.of(k)?.let(caps::add)
             }
-            if (caps.isEmpty()) c.problem("capabilities: at least one of ${Capability.entries.joinToString { it.key }} must be true")
+            if (!builtIn && caps.remove(Capability.REPORT)) c.problem("capabilities.report: only for the plugin built into Trackhop")
+            else if (caps.isEmpty()) c.problem("capabilities: at least one of ${Capability.entries.filter { it != Capability.REPORT }.joinToString { it.key }} must be true")
         }
 
         val patterns = c.array("urlPatterns", required = false)?.let { a ->

@@ -375,9 +375,10 @@ class PluginsSwitchTest {
     @After fun tearDown() { PluginsSwitch.force = null }
 
     @Test fun hiddenUntilItIsOnAndTheRegistryHasItsKey() {
-        assertFalse(PluginsSwitch.shown(on = false, keys = 1))
-        assertFalse("never an empty page", PluginsSwitch.shown(on = true, keys = 0))
-        assertTrue(PluginsSwitch.shown(on = true, keys = 1))
+        assertFalse(PluginsSwitch.shown(on = false, keys = 1, community = true))
+        assertFalse("never an empty page", PluginsSwitch.shown(on = true, keys = 0, community = false))
+        assertTrue(PluginsSwitch.shown(on = true, keys = 1, community = false))
+        assertTrue("Trackhop Community needs no list", PluginsSwitch.shown(on = true, keys = 0, community = true))
         // This build: nothing of it is to be seen.
         assertFalse(PluginsSwitch.shown)
     }

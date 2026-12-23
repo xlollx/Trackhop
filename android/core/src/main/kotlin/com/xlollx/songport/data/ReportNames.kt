@@ -1,0 +1,62 @@
+package com.xlollx.songport.data
+
+import com.xlollx.songport.platform.Env
+import com.xlollx.songport.providers.Providers
+
+/**
+ * The names a technical report leaves out unless asked: each sync's (as "[sync N]", N its place in the list,
+ * so lines about the same sync still read as one), its playlists', the shared playlists' and collections',
+ * and with [songs] the tracks, artists and albums of the last runs. [people]: more names, of any
+ * length, as "[user]" (those of a shared server). Whole words only, and never a service's own name.
+ */
+class ReportNames(env: Env, people: Collection<String> = emptyList(), private val songs: Boolean = true) {
+    private val needles: Redact.Needles
+
+    init {
+        val map = LinkedHashMap<String, String>()
+        val d = env.store.data
+        val services = Providers.all().flatMap { listOf(it.id, it.displayName, it.label(env)) }.map { it.lowercase() }.toSet()
+        fun add(name: String?, placeholder: String) {
+            val n = name?.trim().orEmpty()
+            if (n.length >= 3 && n.lowercase() !in services && n.lowercase() !in map) map[n.lowercase()] = placeholder
+        }
+        d.jobs.forEachIndexed { i, j -> add(j.name, "[sync ${i + 1}]") }
+        d.jobs.forEach { j -> add(j.source.playlistName, "[a playlist]"); add(j.target.playlistName, "[a playlist]") }
+        d.reports.take(50).forEach { r ->
+            add(r.jobName, "[sync]")
+            if (songs) (r.unmatchedTracks + r.addedTracks + r.removedTracks + r.reviewTracks.flatMap { listOf(it.source, it.chosen) }).forEach { t ->
+                add(t.title, "[track]"); t.artists.forEach { add(it, "[artist]") }; add(t.artistLine, "[artist]"); add(t.album, "[album]")
+            }
+        }
+        // Shared playlists and collections, with what a collection holds.
+        d.groups.forEach { add(it.name, "[a playlist]") }
+        d.collections.forEach { c -> add(c.list.name, "[a collection]") }
+        people.forEach { p ->
+            val n = p.trim().lowercase()
+            if (n.length >= 2 && n !in services && n !in map) map[n] = "[user]"
+        }
+        needles = Redact.Needles(map.map { (n, placeholder) -> Redact.Needle(n, placeholder, whole = true) })
+    }
+
+    fun hide(text: String): String =
+        (if (songs) SAID + SONGS else SAID).fold(needles.hide(text)) { t, (said, with) -> said.replace(t) { m -> m.groupValues[1] + with } }
+
+    private companion object {
+        /**
+         * Names in the engine's own words that the store may not hold (any more): a playlist renamed, one
+         * taken out of a collection, a file known by its name alone, a radio station.
+         */
+        val SAID = listOf(
+            Regex("""( is now called )"[^"\n]*"""") to "\"[a playlist]\"",
+            Regex("""((?m)^.{20,}?\[shared] [^"\n]*: )"[^"\n]*"""") to "\"[a playlist]\"",
+            Regex("""( listening to )[^\n:]+""") to "[a station]",
+            Regex("""( only in the other version on [^:\n]{1,60}: )[^\n]+""") to "[track]",
+        )
+
+        /** The songs of an older run. */
+        val SONGS = listOf(
+            Regex("""()"[^"\n]{1,120} – [^"\n]{1,160}"""") to "\"[track]\"",
+            Regex("""((?:: |; ))[^:;"\n]{1,120} – [^;"\n]{1,160}(?=;|\n|$)""") to "[track]",
+        )
+    }
+}

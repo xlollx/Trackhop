@@ -36,8 +36,8 @@ data class InstalledPlugin(
     /** Brought by a backup as one of the list ([delisted] meanwhile): it works once the signed list says it is, with that copy. */
     val unconfirmed: Boolean = false,
 ) {
-    /** The manifest, read again (null only if this file was edited by hand into something invalid). */
-    val parsed: PluginManifest? by lazy { (PluginManifests.parse(manifest) as? PluginManifests.Parsed.Ok)?.manifest }
+    /** The manifest, read again (null only if this file was edited by hand into something invalid); a built-in plugin's is the app's own. */
+    val parsed: PluginManifest? by lazy { BuiltInPlugins.all[id] ?: (PluginManifests.parse(manifest) as? PluginManifests.Parsed.Ok)?.manifest }
 
     val pendingParsed: PluginManifest? by lazy { pending?.let { (PluginManifests.parse(it) as? PluginManifests.Parsed.Ok)?.manifest } }
 
@@ -81,7 +81,8 @@ class PluginStore(
     /**
      * Installs [candidate] with the capabilities the user allowed ([granted], at most those it
      * declares) and, for a plugin that needs one, the user's [key]. An earlier install of the same
-     * id is wiped first: a new install starts clean.
+     * id is wiped first: a new install starts clean. One built into Trackhop that is here already stays
+     * as it is (only what is allowed changes): adding it twice must not lose the reports it sent.
      */
     fun install(candidate: PluginInstaller.Candidate, granted: Set<Capability>, key: String? = null): InstalledPlugin {
         val m = candidate.manifest
@@ -92,6 +93,11 @@ class PluginStore(
         if (m.auth is PluginAuth.Key) require(key != null && validKey(key)) { "the plugin needs its key" }
         synchronized(lock) {
             require(candidate.listed || load().none { it.id == m.id && it.listed }) { "a plugin of the list with this id is installed" }
+            if (m.id in builtIn) load().firstOrNull { it.id == m.id }?.let { here ->
+                val again = here.copy(granted = granted.map { it.key }.toSet(), enabled = true)
+                save(load().filter { it.id != m.id } + again)
+                return again
+            }
             wipe(m.id)
             val p = InstalledPlugin(m.id, m.toJson(), base, candidate.listed, granted.map { it.key }.toSet(), installedAt = clock())
             save(load().filter { it.id != m.id } + p)
@@ -181,8 +187,8 @@ class PluginStore(
         return changed
     }
 
-    /** What a backup keeps of the plugins installed here. */
-    fun saved(): List<SavedPlugin> = all().map { SavedPlugin(it.id, it.manifest, it.base, it.listed, it.granted, it.enabled) }
+    /** What a backup keeps of the plugins installed here: not those built into Trackhop, which each device's person adds there. */
+    fun saved(): List<SavedPlugin> = all().filter { it.id !in builtIn }.map { SavedPlugin(it.id, it.manifest, it.base, it.listed, it.granted, it.enabled) }
 
     /**
      * Brings in the plugins of a backup ([list]) this build would add ([policy]) and that are not here:
@@ -196,7 +202,7 @@ class PluginStore(
         val new = list.distinctBy { it.id }.filter { s -> here.none { it.id == s.id } }.mapNotNull { s ->
             val m = (PluginManifests.parse(s.manifest) as? PluginManifests.Parsed.Ok)?.manifest?.takeIf { it.id == s.id && it.runsOn(policy.platform) } ?: return@mapNotNull null
             val base = m.web.base ?: PluginInstaller.selfHostedBase(s.base.removeSuffix(m.web.path), m.web.path)?.takeIf { it == s.base } ?: return@mapNotNull null
-            if (!s.listed && (m.id.startsWith(PluginInstaller.OWN) || m.id in builtIn)) return@mapNotNull null
+            if (m.id in builtIn || !s.listed && m.id.startsWith(PluginInstaller.OWN)) return@mapNotNull null
             InstalledPlugin(
                 m.id, m.toJson(), base, s.listed, s.granted.filter { k -> Capability.of(k)?.let(m::has) == true }.toSet(),
                 enabled = s.enabled && s.listed && !m.web.selfHosted, delisted = s.listed, unconfirmed = s.listed, installedAt = clock(),
@@ -260,7 +266,9 @@ class PluginStore(
     }
 
     private fun wipe(id: String) {
+        // Its key, and what else it kept there (`plugin:<id>:…`).
         vault.clear(vaultId(id))
+        vault.ids().filter { it.startsWith(vaultId(id) + ":") }.forEach(vault::clear)
         if (PluginManifests.validId(id)) File(dir, id).deleteRecursively()
     }
 

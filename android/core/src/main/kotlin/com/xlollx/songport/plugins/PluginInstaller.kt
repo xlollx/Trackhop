@@ -1,5 +1,6 @@
 package com.xlollx.songport.plugins
 
+import com.xlollx.songport.community.Community
 import com.xlollx.songport.net.ServerAddresses
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -44,6 +45,9 @@ class PluginInstaller(
     private val net: PluginNet = PluginNet.shared,
     private val builtIn: Set<String> = BuiltInPlugins.all.keys,
 ) {
+    /** Trackhop Community, built into the app: null while this build does not offer it, or the signed list has switched it off. */
+    fun community(snapshot: PluginCatalog.Snapshot): Candidate? =
+        BuiltInPlugins.all[Community.ID]?.takeIf { Community.offered && Community.ID !in snapshot.off }?.let { Candidate(it, it.web.base, listed = true) }
 
     /** A web plugin the user may allow: [base] is null while a self-hosted one waits for its address. */
     class Candidate(val manifest: PluginManifest, val base: String?, val listed: Boolean) {
@@ -93,6 +97,7 @@ class PluginInstaller(
 
     /** What the user pasted: an id, a trackhop.org/plugins link, or a plugin's address; [store]: what is installed already. */
     suspend fun find(input: String, snapshot: PluginCatalog.Snapshot, catalog: PluginCatalog, store: PluginStore? = null): Found {
+        if (PluginCatalog.namedBy(input) == Community.ID) return community(snapshot)?.let { Found.Web(it) } ?: Found.Refused(Reason.NOT_LISTED)
         catalog.find(snapshot, input)?.let { return fromCatalog(it) }
         val base = PluginCatalog.webBaseOf(input) ?: return Found.Refused(if (PluginManifests.validId(input.trim())) Reason.NOT_LISTED else Reason.NOT_AN_ADDRESS)
         val m = when (val r = fetchManifest(base)) {
