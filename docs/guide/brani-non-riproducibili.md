@@ -93,8 +93,8 @@ Google, su TIDAL e su Apple Music va in fondo. Tra i preferiti il sostituto è s
 
 - **Non può riportare** un brano che il servizio non ha più, e non aggira i limiti del paese. Quando non c'è una
   versione convincente lo dice, e scegli tu.
-- **Non può controllare** Amazon Music, Qobuz o un server personale come Navidrome, Jellyfin e Plex: non gli dicono
-  quali brani non si ascoltano più.
+- **Non può controllare** Amazon Music, Qobuz o un server personale come Navidrome, Jellyfin e Plex: lì non ha
+  modo di chiedere quali brani non si ascoltano più.
 - Guarda **le tue playlist**, non quelle di altri che segui.
 - **Annulla ultima correzione** rimette le voci tolte e toglie i sostituti, ma le vecchie voci possono finire in
   fondo alla playlist, non al loro posto di prima.

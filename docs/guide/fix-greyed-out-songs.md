@@ -91,8 +91,8 @@ on TIDAL and on Apple Music it goes to the end. In liked songs the replacement i
 
 - It **can't bring back** a song the service no longer has, and it doesn't get around country limits. When no
   convincing version exists it says so, and the choice is yours.
-- It **can't check** Amazon Music, Qobuz or a personal server such as Navidrome, Jellyfin and Plex: they don't
-  tell it which songs no longer play.
+- It **can't check** Amazon Music, Qobuz or a personal server such as Navidrome, Jellyfin and Plex: there
+  it has no way to ask which songs no longer play.
 - It looks at **your own playlists**, not at those of others that you follow.
 - **Undo last fix** puts the removed entries back and takes the replacements out, but the old entries can end up
   at the end of the playlist, not in their old place.
