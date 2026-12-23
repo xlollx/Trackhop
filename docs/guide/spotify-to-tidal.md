@@ -1,36 +1,82 @@
 ---
-title: Move Spotify playlists to TIDAL
-description: Copy Spotify playlists and liked songs to TIDAL with exact ISRC matching, and keep them in sync. Free, open source, on Android.
+title: Transfer Spotify playlists and liked songs to TIDAL
+description: Move Spotify playlists, liked songs, saved albums and followed artists to TIDAL for free, with no track limit, and keep them in sync. Android, desktop or Docker.
+i18n: spotify-tidal
 faq: transfer
+questions:
+  - q: "Can I move my Spotify library to TIDAL without a paid plan?"
+    a: "With Trackhop, yes: there is no paid plan and no limit on the number of songs. What you need is an account on both services and a free TIDAL developer key, which the app helps you make."
+  - q: "Do my Spotify liked songs become liked songs on TIDAL?"
+    a: "Yes. They go to My Collection › Tracks, not into an ordinary playlist. Saved albums and followed artists go to their own places in the collection too."
+  - q: "Does it work with a free Spotify account?"
+    a: "In the Android app from GitHub or F-Droid, yes. The Google Play and AppGallery apps, Desktop and Docker use a Spotify developer key of your own, which Spotify gives only to Premium accounts."
 ---
 
-# Move Spotify playlists to TIDAL
+# Transfer Spotify playlists and liked songs to TIDAL
 
-Trackhop copies Spotify playlists and liked songs to TIDAL and can keep them in sync. TIDAL and
-Spotify both publish the recording's ISRC code, so most tracks are matched **exactly**, not guessed.
+Trackhop copies your Spotify **playlists, liked songs, saved albums and followed artists** to TIDAL,
+with no track limit. You can stop there, or let it run on a schedule: while you use both services,
+the songs you add on Spotify keep arriving on TIDAL. It is free and open source, and there is no
+Trackhop account to make.
 
 ## What you need
 
-- [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) on Android 8.0 or newer, or
-  [Trackhop Desktop](desktop) / [Docker](docker) with your own Spotify and TIDAL keys.
-- A TIDAL subscription and a free TIDAL developer key: the app shows each step, it takes about two
-  minutes.
+- Trackhop, in the version that suits you (see the table).
+- A TIDAL account and a **free TIDAL developer key**. The app opens the right page and shows each step;
+  you copy one code back.
+- A Spotify account.
 
-## Step by step
+| Version | Spotify | TIDAL |
+|---|---|---|
+| Android, from [GitHub](https://github.com/xlollx/Trackhop/releases/latest) or [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Sign in on Spotify's page: no key, free accounts too | Your own free key |
+| Android, from Google Play or AppGallery | Your own Spotify key, from a Premium account | Your own free key |
+| [Desktop](desktop) (Windows, macOS, Linux) and [Docker](docker) | Your own Spotify key, from a Premium account | Your own free key |
 
-1. **Connect Spotify** (*Accounts → Add connector → Spotify*).
-2. **Connect TIDAL** and follow the steps to create your key on TIDAL's developer site.
-3. *Syncs → New sync*: source *Spotify* and a playlist or *Liked songs*, target *TIDAL* and *create
-   a new playlist*. For many playlists at once: *Tools → Transfer many playlists*.
-4. **Preview**, run, and check the **review** for anything TIDAL does not have.
+The sign-in without a key goes through Spotify's web player, not its official interface: it can stop
+working when Spotify changes the player. TIDAL is reached through its official interface in every version.
 
-## Good to know
+## Move everything once
 
-- Tracks TIDAL does not carry stay in the review list, with suggestions; nothing is added at random.
-- A scheduled sync keeps the TIDAL copy up to date as your Spotify playlist changes, and **mirror
-  removals** follows deletions too.
-- To keep a copy outside both services, *Tools → Export a playlist* saves it as CSV or M3U.
+1. **Connect Spotify**: *Accounts → Add connector → Spotify*.
+2. **Connect TIDAL** and follow the steps for the key. Tick all the scopes the app lists: TIDAL leaves
+   them off on a new key, and without them it refuses the playlists or the collection.
+3. Open *Tools → Transfer many playlists*, with Spotify on one side and TIDAL on the other. Tick the
+   playlists you want, and *Liked songs*, *Saved albums* and *Followed artists* at the top of the list.
+4. Start. The playlists are copied one after the other, each to a new TIDAL playlist of the same name.
+   Liked songs, albums and artists go to the same places in your TIDAL collection.
+5. Open the **review**: the songs TIDAL doesn't have, or that Trackhop wasn't sure about, are there with
+   suggestions. Your choice is remembered.
 
-[Getting started](getting-started) · [Troubleshooting](troubleshooting) · [All guide pages](./)
+*Transfer many playlists* is in the Android app. For a single playlist, and on Desktop and Docker, make a
+sync instead: *New sync*, Spotify as the source, TIDAL as the target, and a new playlist. The **preview** shows
+what will be added before anything is written.
+
+## Keep Spotify and TIDAL in step
+
+Each transfer stays in your list of syncs, so you can run it again or give it a schedule: every hour,
+every 6 hours, daily or weekly.
+
+- **New songs only** is the default: what you add on Spotify is added on TIDAL.
+- **Mirror removals** also takes away from TIDAL what you remove on Spotify. A run that would remove a
+  lot at once waits for you to confirm it.
+- **Two-way** keeps two playlists the same whichever side you change
+  ([how it works](two-way-sync)).
+
+When you have settled on one service, delete the sync. The playlists stay as they are on both sides.
+
+## How songs are matched
+
+Every recording has a code, the **ISRC**, and TIDAL can be searched by it. With a Spotify key of your own,
+Spotify gives the code and the same recording is found, if TIDAL has it. The sign-in without a key gives no
+code, so Trackhop looks it up in Deezer's public catalogue: no account, and you can turn it off in Settings.
+Where there is no code, title, artist and length decide, and doubtful songs go to the review.
+
+## If you only need a small, one-off copy
+
+TIDAL has a page of its own for this, `tidal.com/transfer-music`, run with TuneMyMusic. When we looked, in
+December 2026, it was free up to 500 songs. For a few short playlists that is less work than making
+a key. Trackhop makes sense for a larger library, or when the two services have to stay in step.
+
+[TIDAL to Spotify](tidal-to-spotify) · [Transfer liked songs](transfer-liked-songs) · [Troubleshooting](troubleshooting) · [All guide pages](./)
 
 {% include related-transfers.html %}

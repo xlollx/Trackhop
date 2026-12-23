@@ -459,3 +459,12 @@ text-list:
   vi: /guide/danh-sach-van-ban-thanh-playlist
   uk: /guide/spysok-tekstom-u-pleilyst
   th: /guide/text-list-to-playlist-th
+spotify-tidal:
+  en: /guide/spotify-to-tidal
+  it: /guide/trasferire-playlist-spotify-tidal
+spotify-server:
+  en: /guide/spotify-to-navidrome-jellyfin
+  it: /guide/playlist-spotify-navidrome-jellyfin-plex
+spotify-amazon:
+  en: /guide/spotify-to-amazon-music
+  it: /guide/trasferire-playlist-spotify-amazon-music
