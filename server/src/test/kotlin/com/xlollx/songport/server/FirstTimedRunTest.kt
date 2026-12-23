@@ -125,6 +125,18 @@ class FirstTimedRunTest {
         assertTrue("and every day after", "a" in tick(due + day + min))
     }
 
+    /** One that a restore brought without its plugin waits for that: its first time is noted, and does not start it. */
+    @Test fun aSyncThatWaitsForItsPluginIsNotStartedByItsFirstTime() {
+        env.store.upsertJob(sync("a").copy(source = PlaylistRef("org.example.gone", "In", "In")))
+        env.store.update { it.copy(pluginWaits = setOf("a")) }
+        assertTrue((0..3).none { "a" in tick(due + it * day + min) })
+        assertTrue(env.store.job("a")!!.timedFrom > 0)
+        // The plugin is here: at its time, as before.
+        env.store.upsertJob(env.store.job("a")!!.copy(source = PlaylistRef("csv", "In", "In")))
+        startsAtItsTime("a")
+        assertEquals(emptySet<String>(), env.store.data.pluginWaits)
+    }
+
     @Test fun aNewSyncOnDaysOfTheWeekStartsByItself() {
         val on = Instant.ofEpochMilli(due + 2 * day).atZone(ZoneId.systemDefault())
         env.store.upsertJob(sync("a", 10080, days = listOf(on.dayOfWeek.value)))
