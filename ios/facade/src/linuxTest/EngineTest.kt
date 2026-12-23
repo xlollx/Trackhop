@@ -24,7 +24,7 @@ class EngineTest {
 
     /** What survives the app's end: its folder and the Keychain. */
     private class Phone(name: String) {
-        val dir = File(platform.posix.getenv("TMPDIR")!!.toKString(), name).also { it.deleteRecursively() }
+        val dir = File(platform.posix.getenv("TMPDIR")!!.toKString() + "/" + name).also { it.deleteRecursively() }
         val secrets = object : Secrets {
             val all = HashMap<String, String>()
             override fun read(name: String) = all[name]
