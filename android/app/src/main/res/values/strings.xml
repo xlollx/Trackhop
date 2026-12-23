@@ -5117,4 +5117,11 @@
     <string name="community_never_arrived">It did not arrive: nothing of it is in our database. You can send it again.</string>
     <string name="community_not_looked">Could not look for it now. Try again later.</string>
     <string name="community_not_kept">Nothing was sent: the key that lets you delete the report could not be saved on this device. Is its storage full?</string>
+    <string name="unplayable_at_end">The new versions are at the end of the playlist.</string>
+    <string name="unplayable_at_end_quota">The new versions are at the end of the playlist: on %1$s each move uses part of the daily quota.</string>
+    <string name="unplayable_undone_at_end">They are at the end of the playlist.</string>
+    <string name="likes_list_note">The songs you like on %1$s</string>
+    <string name="likes_lookalike_note">An ordinary playlist, not the songs you like on %1$s</string>
+    <string name="likes_remove_confirm">Take your like off the chosen songs on %2$s (%1$d)? They leave “%3$s”.</string>
+    <string name="removal_still_listed">%1$s still lists them</string>
 </resources>

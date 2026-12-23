@@ -250,14 +250,17 @@ private fun Web.unplayableTool(r: Web.Req) {
                 val (playlist, entries) = f.playlists.firstOrNull { it.first.id == r.form["playlist"] } ?: return redirect(r.ex, "$back&err=${q("Unknown playlist.")}")
                 val replace = entries.filter { (e, p) -> p != null && r.form["e_${e.key}"] == "replace" }.map { (e, p) -> e to p!! }
                 val remove = entries.filter { (e, _) -> r.form["e_${e.key}"] == "remove" }.map { it.first }
+                if (replace.isEmpty() && remove.isEmpty()) return redirect(r.ex, "$back&err=${q("Nothing chosen in ${playlist.name}: every entry stays as it is.")}")
+                // How many are replaced and how many go, first: nothing changes before that yes (the app's dialog).
+                if (r.form["confirmed"] != "1") return send(r.ex, 200, page("Unplayable tracks", unplayableConfirm(service, r.form["scan"].orEmpty(), playlist, replace, remove, back)))
                 val res = runCatching { runBlocking { LibraryTools.applyUnplayable(env, service, playlist, replace, remove) } }
                     .getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }
-                return redirect(r.ex, "$back&ok=${q("${playlist.name}: ${res.replaced} replaced, ${res.removed} removed.")}")
+                return redirect(r.ex, "$back&ok=${q("${playlist.name}: ${res.replaced} replaced, ${res.removed} removed. ${LibraryTools.atEndNote(env, service, res.atEnd)}".trim())}")
             }
             "undo" -> {
                 val fix = LibraryTools.lastUnplayableFix(env, service, r.form["playlist"].orEmpty()) ?: return redirect(r.ex, "$back&err=${q("Nothing to undo.")}")
                 val n = runCatching { runBlocking { LibraryTools.undoUnplayable(env, service, fix) } }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }
-                return redirect(r.ex, "$back&ok=${q("${fix.playlistName}: $n entries back.")}")
+                return redirect(r.ex, "$back&ok=${q("${fix.playlistName}: ${n.back} entries back.${if (n.atEnd) " " + env.text("unplayable_undone_at_end") else ""}")}")
             }
         }
     }
@@ -278,6 +281,17 @@ private fun Web.unplayableTool(r: Web.Req) {
     send(r.ex, 200, page("Unplayable tracks", body.toString()))
 }
 
+/** What is about to change in [playlist], counted and named, with the choices kept for the button that applies them. */
+private fun Web.unplayableConfirm(service: MusicProvider, scanId: String, playlist: Playlist, replace: List<Pair<UnplayableEntry, Track>>, remove: List<UnplayableEntry>, back: String): String {
+    val fields = mapOf("service" to service.id, "action" to "apply", "scan" to scanId, "playlist" to playlist.id, "confirmed" to "1") +
+        replace.associate { "e_${it.first.key}" to "replace" } + remove.associate { "e_${it.key}" to "remove" }
+    val sb = StringBuilder("""<div class="card"><h3>${h(playlist.name)}</h3><p><b>${h(env.text("unplayable_confirm_title"))}</b></p><p>${h(env.text("unplayable_confirm_body", replace.size, remove.size))}</p>""")
+    if (!service.canRemoveTracks) sb.append("""<p class="muted">${h(env.text("unplayable_no_removal", service.label(env)))}</p>""")
+    if (replace.isNotEmpty()) sb.append("<p>Replaced:</p><ul>${replace.joinToString("") { (e, t) -> "<li>${h(e.track.toString())} → ${h(t.toString())}</li>" }}</ul>")
+    if (remove.isNotEmpty()) sb.append("<p>Removed:</p><ul>${remove.joinToString("") { "<li>${h(it.track.toString())}</li>" }}</ul>")
+    return sb.append("""<div class="actions">${Html.postButton("/tools/unplayable", "Apply", fields = fields)} <a class="button secondary" href="${h(back)}">Cancel</a></div></div>""").toString()
+}
+
 private fun Web.unplayableResult(
     service: MusicProvider, scanId: String, scanned: Int,
     found: List<Pair<Playlist, List<Pair<UnplayableEntry, Track?>>>>, failed: List<String>,
@@ -291,11 +305,12 @@ private fun Web.unplayableResult(
         sb.append("""<form method="post" action="/tools/unplayable" class="card"><input type="hidden" name="service" value="${h(service.id)}"><input type="hidden" name="action" value="apply">
 <input type="hidden" name="scan" value="${h(scanId)}"><input type="hidden" name="playlist" value="${h(pl.id)}"><h3>${h(pl.name)}</h3>""")
         for ((e, proposal) in entries) {
+            // Without a sure replacement it is left as it is: a song goes only when the person says so.
             val name = "e_${e.key}"
             sb.append("""<div class="card" style="background:var(--surface-2)"><b>${h(e.track.title)}</b> <span class="muted">${h(e.track.artistLine)}${if (e.reason.isNotBlank()) " · " + h(e.reason) else ""}</span><br>""")
             if (proposal != null) sb.append("""<label class="check"><input type="radio" name="$name" value="replace" checked> Replace with ${h(proposal.artistLine)} — ${h(proposal.title)}</label>""")
-            if (service.canRemoveTracks) sb.append("""<label class="check"><input type="radio" name="$name" value="remove"${if (proposal == null) " checked" else ""}> Remove it</label>""")
-            sb.append("""<label class="check"><input type="radio" name="$name" value="keep"${if (proposal == null && !service.canRemoveTracks) " checked" else ""}> Leave it</label></div>""")
+            if (service.canRemoveTracks) sb.append("""<label class="check"><input type="radio" name="$name" value="remove"> Remove it</label>""")
+            sb.append("""<label class="check"><input type="radio" name="$name" value="keep"${if (proposal == null) " checked" else ""}> Leave it</label></div>""")
         }
         sb.append("""<p><button>Apply to ${h(pl.name)}</button></p></form>""")
     }

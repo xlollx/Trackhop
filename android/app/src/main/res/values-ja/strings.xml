@@ -4951,4 +4951,11 @@
     <string name="community_never_arrived">届いていません。データベースには何も残っていません。もう一度送信できます。</string>
     <string name="community_not_looked">今は探せませんでした。後でもう一度お試しください。</string>
     <string name="community_not_kept">何も送信されていません。レポートを削除するためのキーをこの端末に保存できませんでした。ストレージがいっぱいではありませんか？</string>
+    <string name="unplayable_at_end">新しいバージョンはプレイリストの最後にあります。</string>
+    <string name="unplayable_at_end_quota">新しいバージョンはプレイリストの最後にあります。%1$s では並べ替えのたびに毎日の割り当て量を消費するためです。</string>
+    <string name="unplayable_undone_at_end">プレイリストの最後にあります。</string>
+    <string name="likes_list_note">%1$s で「いいね」した曲</string>
+    <string name="likes_lookalike_note">普通のプレイリストです。%1$s で「いいね」した曲の一覧ではありません</string>
+    <string name="likes_remove_confirm">%2$s で選んだ曲（%1$d）の「いいね」を外しますか？「%3$s」からも消えます。</string>
+    <string name="removal_still_listed">%1$s にはまだ表示されています</string>
 </resources>
