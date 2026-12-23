@@ -186,3 +186,4 @@ group's rows in the widget and in "Trackhop in numbers", scheduled runs as one o
   runner sharing one read is possible later.
 - A member playlist that is also the target of another sync keeps the existing rule there (no
   removals on a shared target).
+

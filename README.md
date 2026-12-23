@@ -1023,3 +1023,4 @@ How Deezer (web) moves to a Family plan's profile (#82) follows the idea of
 - Minimum schedule offered: 1 hour (WorkManager would allow 15 minutes, API quotas would not).
 - Scheduled syncs run on the phone: some manufacturers kill background apps. *Settings* has a button
   to exclude the app from battery optimisation.
+
