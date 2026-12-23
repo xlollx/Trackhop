@@ -71,4 +71,12 @@ class StrictJsonTest {
         assertFalse(PluginVersions.satisfies("2.3.15", Version(2, 4, 0)))
         assertTrue(PluginVersions.satisfies("2.3.12 (engine 2.3.15)".substringBefore(' '), Version(2, 3, 12)))
     }
+
+    /** Two megabytes of tiny values are thirty in memory: refused before they are parsed; the largest honest answer is not. */
+    @Test fun tooManyValuesAreRefusedBeforeParsing() {
+        val refused = runCatching { StrictJson.parse("{\"playlists\":[" + "[],".repeat(660_000) + "[]]}") }.exceptionOrNull()
+        assertTrue(refused?.message.orEmpty(), refused is StrictJson.Invalid && "values" in refused.message!!)
+        val track = """{"id": "1", "title": "A, [b] {c}", "artists": ["One", "Two", "Three"], "album": "D", "durationMs": 1, "isrc": "USRC15900000", "explicit": false}"""
+        StrictJson.parse("{\"tracks\": [" + List(WebPlugins.MAX_ITEMS) { track }.joinToString(",") + "]}")
+    }
 }

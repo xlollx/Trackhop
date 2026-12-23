@@ -86,7 +86,7 @@ class WebPlugins(
         /** The plugin's playlists. */
         suspend fun playlists(): List<Playlist> {
             val o = call(Capability.PLAYLISTS, "playlists", get = listOf("playlists.json"))
-            return items(o["playlists"], MAX_ITEMS) { PluginData.playlist(it) } ?: bad("no playlists")
+            return items(o["playlists"], MAX_ITEMS)?.mapNotNull(PluginData::playlist) ?: bad("no playlists")
         }
 
         /** The first page of the playlist [playlistId]. */
@@ -143,7 +143,7 @@ class WebPlugins(
                 put("limit", limit.coerceIn(1, 50))
             }
             val o = call(Capability.SEARCH, "search", post = "search", body = body)
-            return items(o["tracks"], 50) { PluginData.track(it) } ?: bad("no tracks")
+            return items(o["tracks"], 50)?.mapNotNull(PluginData::track) ?: bad("no tracks")
         }
 
         suspend fun create(name: String, description: String = ""): Playlist {
@@ -170,17 +170,18 @@ class WebPlugins(
 
         private fun page(o: JsonObject): PluginPage {
             val playlist = PluginData.playlist(o["playlist"]) ?: bad("not a playlist")
-            val tracks = items(o["tracks"], MAX_ITEMS) { PluginData.track(it) } ?: bad("no tracks")
+            // Never a page shorter than the plugin wrote it: a sync that removes would take the missing song for a removed one.
+            val tracks = items(o["tracks"], MAX_ITEMS)?.mapIndexed { i, t -> PluginData.track(t) ?: bad("track ${i + 1} of a page cannot be read") } ?: bad("no tracks")
             val next = (o["next"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { n ->
                 PluginData.nextUrl(installed().base, n) ?: bad("a next page outside the plugin's address")
             }
             return PluginPage(playlist, tracks, next)
         }
 
-        private fun <T> items(e: JsonElement?, max: Int, read: (JsonElement) -> T?): List<T>? {
+        private fun items(e: JsonElement?, max: Int): List<JsonElement>? {
             val arr = e as? JsonArray ?: return null
             if (arr.size > max) bad("more than $max items")
-            return arr.mapNotNull(read)
+            return arr
         }
 
         private fun bad(what: String): Nothing = throw PluginCallException(PluginCallException.Kind.BAD_ANSWER, "unexpected answer: $what")
@@ -254,7 +255,7 @@ class WebPlugins(
     }
 }
 
-/** The contract's data, read field by field; an item that is not valid is skipped, not guessed. */
+/** The contract's data, read field by field; an item that is not valid is null, not guessed. */
 internal object PluginData {
     private val isrc = Regex("[A-Z]{2}[A-Z0-9]{3}[0-9]{7}")
     private val nextPath = Regex("""[A-Za-z0-9._~-]+(/[A-Za-z0-9._~-]+)*(\?[A-Za-z0-9._~=&%+-]{0,300})?""")

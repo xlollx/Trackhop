@@ -110,8 +110,7 @@ class WebPluginTest {
         assertEquals(3, lists[0].trackCount)
         answers["playlist/jazz.json"] = json("""{"playlist": {"id": "jazz", "name": "Jazz"}, "tracks": [
             {"id": "1", "title": "So What", "artists": ["Miles Davis"], "album": "Kind of Blue", "durationMs": 562000, "isrc": "usrc15900000", "explicit": false},
-            {"id": "2", "title": "Bad duration", "artists": [], "durationMs": "long", "isrc": "nope"},
-            {"id": "3", "artists": ["No title"]}], "next": "playlist/jazz-2.json"}""")
+            {"id": "2", "title": "Bad duration", "artists": [], "durationMs": "long", "isrc": "nope"}], "next": "playlist/jazz-2.json"}""")
         answers["playlist/jazz-2.json"] = json("""{"playlist": {"id": "jazz", "name": "Jazz"}, "tracks": [{"id": "4", "title": "Blue in Green", "artists": ["Miles Davis", "Bill Evans"]}]}""")
         val (playlist, tracks) = p.playlistAll("jazz")
         assertEquals("Jazz", playlist.name)
@@ -120,6 +119,11 @@ class WebPluginTest {
         assertEquals(562_000L, tracks[0].durationMs)
         assertEquals(0L, tracks[1].durationMs)
         assertNull(tracks[1].isrc)
+        // A track that cannot be read is an error, on any page, and never a shorter playlist.
+        for (track in listOf("""{"id": "3", "artists": ["No title"]}""", """{"title": "No id", "artists": []}""", """{"id": "3", "title": "No artists"}""", "\"text\"", "null")) {
+            answers["playlist/jazz-2.json"] = json("""{"playlist": {"id": "jazz", "name": "Jazz"}, "tracks": [{"id": "4", "title": "Blue in Green", "artists": []}, $track]}""")
+            failsWith(PluginCallException.Kind.BAD_ANSWER) { p.playlistAll("jazz") }
+        }
         // A playlist id goes into one path segment, encoded.
         answers["playlist/a%2Fb%3F.json"] = json("""{"playlist": {"id": "a/b?", "name": "Odd"}, "tracks": []}""")
         failsWith(PluginCallException.Kind.NOT_ALLOWED) { p.playlist("a/b?") }

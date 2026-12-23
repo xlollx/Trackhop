@@ -338,6 +338,24 @@ class PluginNetTest {
         listOf("1.1.1.1", "185.199.108.153", "2606:4700:4700::1111", "::ffff:8.8.8.8", "64:ff9b::8.8.8.8", "2002:808:808::1").forEach { assertTrue(it, PluginNet.isPublicAddress(a(it))) }
     }
 
+    /** Behind a system proxy the name checked would be the proxy's: a fixed address is asked directly. */
+    @Test fun fixedAddressesNeverGoThroughTheSystemsProxy() = runBlocking {
+        val server = MockWebServer().apply { enqueue(MockResponse().setBody("{}")); start() }
+        val before = java.net.ProxySelector.getDefault()
+        val asked = mutableListOf<java.net.URI>()
+        java.net.ProxySelector.setDefault(object : java.net.ProxySelector() {
+            override fun select(uri: java.net.URI) = listOf(java.net.Proxy.NO_PROXY).also { asked += uri }
+            override fun connectFailed(uri: java.net.URI, sa: java.net.SocketAddress, e: java.io.IOException) = Unit
+        })
+        try {
+            assertEquals("{}", PluginNet.forTests().get(server.url("/x").toString(), PluginNet.Reach.PUBLIC, emptyMap(), 100, 5_000).text)
+            assertTrue(asked.toString(), asked.isEmpty())
+        } finally {
+            java.net.ProxySelector.setDefault(before)
+            server.shutdown()
+        }
+    }
+
     @Test fun whereEachReachMayGo() {
         val net = PluginNet.shared
         assertNull(net.refusal("https://plugins.example.org/v1/playlists.json", PluginNet.Reach.PUBLIC))

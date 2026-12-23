@@ -16,6 +16,7 @@ import java.io.InterruptedIOException
 import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
+import java.net.Proxy
 import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
 
@@ -55,8 +56,9 @@ class PluginNet internal constructor(private val testing: Boolean) {
         .addInterceptor { chain -> Http.onRequest(chain.request().url.host); chain.proceed(chain.request()) }
         .build()
 
-    // Fixed addresses: every address the name resolves to must be on the internet.
-    private val publicClient: OkHttpClient = client.newBuilder().dns(if (testing) Dns.SYSTEM else PublicDns).build()
+    // Fixed addresses: every address the name resolves to must be on the internet. Never through the system's
+    // proxy: the name checked would be the proxy's, and the plugin's own would not be checked at all.
+    private val publicClient: OkHttpClient = client.newBuilder().proxy(Proxy.NO_PROXY).dns(if (testing) Dns.SYSTEM else PublicDns).build()
 
     /** Why [url] may not be asked with [reach], or null. */
     fun refusal(url: String, reach: Reach): String? {

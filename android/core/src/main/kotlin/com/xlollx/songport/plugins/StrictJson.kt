@@ -18,9 +18,12 @@ object StrictJson {
     /** Objects and arrays inside one another: far more than any answer or manifest needs, far less than a stack holds. */
     const val MAX_DEPTH = 64
 
+    /** Values in one text: over twice what the largest page of tracks or plugin list has. A short text of tiny values would fill the memory. */
+    const val MAX_VALUES = 150_000
+
     /** [text] parsed, or [Invalid]. */
     fun parse(text: String): JsonElement {
-        if (tooDeep(text)) throw Invalid("not valid here: nested more than $MAX_DEPTH levels deep")
+        tooMuch(text)?.let { throw Invalid("not valid here: $it") }
         val element = try {
             PluginManifests.strict.parseToJsonElement(text)
         } catch (e: Exception) {
@@ -30,20 +33,24 @@ object StrictJson {
         return element
     }
 
-    private fun tooDeep(text: String): Boolean {
+    /** What is too much in [text] to be parsed at all, or null. */
+    private fun tooMuch(text: String): String? {
         var depth = 0
+        var values = 1
         var inString = false
         var i = 0
         while (i < text.length) {
             when (text[i]) {
                 '\\' -> if (inString) i++
                 '"' -> inString = !inString
-                '{', '[' -> if (!inString && ++depth > MAX_DEPTH) return true
+                '{', '[' -> if (!inString) { values++; if (++depth > MAX_DEPTH) return "nested more than $MAX_DEPTH levels deep" }
                 '}', ']' -> if (!inString) depth--
+                ',' -> if (!inString) values++
             }
+            if (values > MAX_VALUES) return "more than $MAX_VALUES values"
             i++
         }
-        return false
+        return null
     }
 
     /** The first key written twice in the same object of [text] (already valid JSON), or null. */
