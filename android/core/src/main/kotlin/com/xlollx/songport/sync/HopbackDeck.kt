@@ -74,6 +74,9 @@ object HopbackDeck {
      */
     fun countsReal(w: Wrapped.Saved): Boolean = !w.listening || (w.countsExact ?: w.playsExact)
 
+    /** [w] speaks of all time, not of its year: the label prints "All time" where the year goes. */
+    fun allTime(w: Wrapped.Saved): Boolean = Listening.Period.of(w.period) == Listening.Period.ALL
+
     /** The speed card tells the top decade, not the age: there is no age. */
     fun speedTellsDecade(w: Wrapped.Saved): Boolean = w.age == null
 

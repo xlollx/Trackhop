@@ -83,7 +83,7 @@ object PlaylistTwins {
 
     /** Reads the user's own playlists of [provider] and groups the copies. Liked songs and libraries are not playlists to delete. */
     suspend fun find(env: Env, provider: MusicProvider, onProgress: (Progress) -> Unit = {}): List<Group> {
-        val lists = provider.playlists(env).filter { it.ownedByMe && !MusicProvider.isLibrary(it.id) }
+        val lists = provider.playlists(env).filter { it.ownedByMe && !MusicProvider.isLibrary(it.id) && !provider.isLikes(it.id) }
         val jobs = env.store.data.syncs
         val copies = lists.mapIndexed { i, pl ->
             onProgress(Progress(Progress.Step.BACKUP, i, lists.size))

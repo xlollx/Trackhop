@@ -566,7 +566,7 @@ internal object PosterPlays {
             val k = key(s, p)
             if (fresh) forget(k)
             val report = get(k) ?: try {
-                withContext(Dispatchers.IO) { readListening(ctx, s, p, period(s)) }.also { put(k, it) }
+                withContext(Dispatchers.IO) { readListening(ctx, s, p, period(s), Listening.TOP) }.also { put(k, it) }
             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Listening.Unavailable) {
                 // Logged where it was asked (TIDAL's activity): the poster goes on as without it.
                 null

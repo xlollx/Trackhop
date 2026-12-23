@@ -178,6 +178,9 @@ object Api {
         put("linkedSyncId", other?.let { JsonPrimitive(it.id) } ?: JsonNull)
         put("twin", other != null && !other.twin && (j.twin || j.name == other.name + " ↔"))
         put("twoWayRemovals", j.twoWayRemovals)
+        // The multi sync it is a part of (GET /multi): deleted, and its ways changed, only with that one.
+        put("multi", com.xlollx.songport.shared.SharedGroups.sharedSide(j)?.let { gid -> env.store.data.groups.firstOrNull { it.id == gid && com.xlollx.songport.shared.Nway.isGroup(it) } }
+            ?.let { g -> buildJsonObject { put("id", g.id); put("name", g.name) } } ?: JsonNull)
         // How a track is chosen among the candidates (the editor's Matching rules).
         put("matching", buildJsonObject {
             put("strictness", STRICTNESS[j.policy.strictness.coerceIn(-1, 1)])

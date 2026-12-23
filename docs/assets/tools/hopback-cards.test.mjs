@@ -1,7 +1,7 @@
 // node --test docs/assets/tools/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { needleOrder, javaHash, rpm, SPEEDS, namePalette, tones, hex, contrast, dominant, plan, cards, labelLines, fromSummary, EN, esc, cleanSong, cleanArtist, tidy, trackLines, armPose, NEEDLE, TURN, SITE, countdown, look, INKS, inkColour, decadeBar, decadeColour, decadeInk, decadeShort, DECADE_RAMP, DECADE_OTHER, VIDEO, VIDEO_TYPES, videoFrames, videoAngle, videoAt, videoType, recordable, videoName,
+import { needleOrder, javaHash, rpm, SPEEDS, namePalette, tones, hex, contrast, dominant, plan, cards, heading, labelLines, fromSummary, EN, esc, cleanSong, cleanArtist, tidy, trackLines, armPose, NEEDLE, TURN, SITE, countdown, look, INKS, inkColour, decadeBar, decadeColour, decadeInk, decadeShort, DECADE_RAMP, DECADE_OTHER, VIDEO, VIDEO_TYPES, videoFrames, videoAngle, videoAt, videoType, recordable, videoName,
   TAPES, TAPE_MIN, offersTape, tapeChoice, shownTape, tapeSongs, tapeText, reelAngles, REEL_TURNS, REEL_SPOKES, handwritten, fitSong, fitText } from './hopback-cards.js';
 import { Listening } from './listening.js';
 
@@ -395,6 +395,17 @@ test('the label video: MP4 where the browser records it, else WebM, else no butt
   assert.equal(recordable({ MediaRecorder: Rec, HTMLCanvasElement: function () {} }), null);
   assert.deepEqual(recordable({ MediaRecorder: Rec, HTMLCanvasElement: Canvas }), { mime: 'video/webm', type: 'video/webm', ext: 'webm' });
   assert.equal(recordable({ MediaRecorder: { isTypeSupported: () => false }, HTMLCanvasElement: Canvas }), null);
+});
+
+test('all time: said where the year goes, on the cover and the label; a year stays as it was', () => {
+  const all = cards({ ...listening, span: 'All time' });
+  for (const kind of ['rewind', 'label']) assert.equal(all.find((c) => c.kind === kind).title, 'All time');
+  const cover = all.find((c) => c.kind === 'rewind').html;
+  assert.ok(cover.includes('<p class="hb-rw"><span>All time</span></p>') && !cover.includes('2026') && !cover.includes(EN.subtitle));
+  assert.equal(heading(listening, EN), EN.subtitle + ' · 2026');
+  assert.equal(cards(listening).find((c) => c.kind === 'label').title, EN.subtitle + ' · 2026');
+  // The site's "all years" has no wording of its own.
+  assert.equal(heading({ ...listening, year: null }, EN), EN.subtitle);
 });
 
 test('the label video is named as the pictures', () => {

@@ -356,19 +356,30 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
 
     /**
      * The favourites of [query], page after page as [librarySongs] reads the library: a single page of
-     * [favouritesPage] left the rest out, and a sync with removals took them for removed.
+     * [favouritesPage] left the rest out, and a sync with removals took them for removed. Where the
+     * server says how many there are (`TotalRecordCount`), a page shorter than asked is not the last
+     * while it counts more (a server or a proxy that gives fewer a page than asked), and a listing
+     * that ends before them is an error, not a list with the rest removed; one a couple of entries
+     * under the count goes through ([listingCut]): a count that is off, not a page lost.
      */
     private suspend fun favourites(ctx: Env, query: String): List<JsonElement> {
         val out = ArrayList<JsonElement>()
         val seen = HashSet<String>()
         var offset = 0
         while (true) {
-            val page = userItems(ctx, "$query&StartIndex=$offset&Limit=$favouritesPage")["Items"].arr
+            val j = userItems(ctx, "$query&StartIndex=$offset&Limit=$favouritesPage")
+            val page = j["Items"].arr
+            val total = j["TotalRecordCount"].int
             // A server that ignored StartIndex sends the first page again: stop there.
-            if (page.isNotEmpty() && !seen.add(page.first()["Id"].str ?: "")) return out
-            out += page
-            offset += page.size
-            if (page.size < favouritesPage) return out
+            val again = page.isNotEmpty() && !seen.add(page.first()["Id"].str ?: "")
+            if (!again) {
+                out += page
+                offset += page.size
+                if (page.isNotEmpty() && (page.size >= favouritesPage || (total != null && offset < total))) continue
+            }
+            // Ended on an empty page (or the first one again) before the server's count.
+            if (total != null && offset < total && listingCut(total, offset, emptyAt = offset)) throw ProviderException("$displayName listed $offset of the $total favourites it counts: try again in a while")
+            return out
         }
     }
 
@@ -396,10 +407,11 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         return answer.mapNotNull { i -> toTrack(i)?.let { Listening.jellyfinPlay(i, it) } }
     }
 
-    /** The songs played most, sorted by the server itself (SortBy=PlayCount). */
-    override suspend fun topPlays(ctx: Env, n: Int): List<Listening.Play> =
-        userItems(ctx, "IncludeItemTypes=Audio&Recursive=true&Filters=IsPlayed&SortBy=PlayCount&SortOrder=Descending&EnableUserData=true&Limit=$n")["Items"].arr
-            .mapNotNull { i -> toTrack(i)?.let { Listening.jellyfinPlay(i, it) } }.filter { it.plays > 0 }.sortedByDescending { it.plays }
+    /** The songs played, sorted by the server itself (SortBy=PlayCount; the name keeps songs with as many plays in one order), a page at a time. */
+    override suspend fun topPlays(ctx: Env, n: Int, onProgress: (Int) -> Unit): Listening.Counted = playedPages(n, LIBRARY_PAGE, onProgress) { start, size ->
+        userItems(ctx, "IncludeItemTypes=Audio&Recursive=true&Filters=IsPlayed&SortBy=PlayCount,SortName&SortOrder=Descending&EnableUserData=true&StartIndex=$start&Limit=$size")["Items"].arr
+            .map { i -> toTrack(i)?.let { Listening.jellyfinPlay(i, it) } }
+    }
 
     override val searchesTitleOnly: Boolean get() = true
 
@@ -512,10 +524,13 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         return maxOf(task, newest).takeIf { it > 0 }
     }
 
-    /** The items the server still lists among [ids], asked in one call: the others are gone. */
+    /** The items the server still lists among [ids], asked in one call: the others are gone. An answer without its list, or with a part of it, says nothing. */
     override suspend fun lostIds(ctx: Env, ids: Collection<String>): Set<String> {
         if (ids.isEmpty()) return emptySet()
-        val known = userItems(ctx, "Ids=${ids.joinToString(",") { Http.enc(it) }}")["Items"].arr.mapNotNullTo(HashSet()) { it["Id"].str?.replace("-", "")?.lowercase() }
+        val answer = userItems(ctx, "Ids=${ids.joinToString(",") { Http.enc(it) }}")
+        val items = answer["Items"] as? kotlinx.serialization.json.JsonArray
+        if (items == null || items.size < (answer["TotalRecordCount"].long ?: 0)) throw ProviderException("$displayName: unexpected answer (${items?.size ?: "no"} items of ${answer["TotalRecordCount"].long ?: "?"})")
+        val known = items.mapNotNullTo(HashSet()) { it["Id"].str?.replace("-", "")?.lowercase() }
         return ids.filterTo(LinkedHashSet()) { it.replace("-", "").lowercase() !in known }
     }
 
@@ -573,6 +588,7 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
      * whole instead (`POST /Playlists/{id}` with the ordered ids, as [removeTracks] does).
      */
     override val canReorder: Boolean get() = true
+    override val reorderWritesWhole: Boolean get() = true
     override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {
         val keys = current.map { it.itemId ?: it.id }
         if (keys.toSet().size != keys.size) {

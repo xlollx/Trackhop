@@ -37,4 +37,6 @@
     <string name="bridge_setlist_cancel">취소</string>
     <string name="webview_old_notice">Android System WebView/Chrome이 오래되었을 수 있습니다(버전 %1$s). 업데이트하기 전에는 일부 웹 로그인이 작동하지 않을 수 있습니다.</string>
     <string name="webview_old_update">Play 스토어에서 업데이트</string>
+    <string name="bridge_amazon_again">이미 Amazon Music에 로그인되어 있어요. 다시 로그인하면 지금 로그인이 먼저 삭제되고 Amazon이 계정을 물어봐요.</string>
+    <string name="bridge_amazon_again_yes">다시 로그인</string>
 </resources>

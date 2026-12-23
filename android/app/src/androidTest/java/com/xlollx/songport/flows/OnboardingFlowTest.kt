@@ -2,6 +2,7 @@ package com.xlollx.songport.flows
 
 import android.app.UiAutomation
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
@@ -56,6 +57,10 @@ class OnboardingFlowTest : FlowTest() {
         // On the last page Skip gives way to the guided tour, and the main button connects a service.
         assertFalse("Skip still shown on the last page", exists(s(R.string.onboarding_skip)))
         assertTrue(exists(s(R.string.tour_offer)))
+        // The button's edge stays clear of the page dots.
+        val dots = compose.onNodeWithContentDescription(s(R.string.onboarding_page, 4, 4)).fetchSemanticsNode().boundsInRoot
+        val connect = compose.onAllNodes(hasClickAction() and hasText(s(R.string.onboarding_connect_first))).onFirst().fetchSemanticsNode().boundsInRoot
+        assertTrue("dots end at ${dots.right}, the button begins at ${connect.left}", connect.left - dots.right >= 8 * app.resources.displayMetrics.density)
         click(s(R.string.onboarding_connect_first))
 
         // The choice of the first service, as "New sync" with nothing connected opens it.

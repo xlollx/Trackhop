@@ -82,13 +82,13 @@ object UsageStats {
         val (monthStart, monthEnd) = monthBounds(now, zone)
         val jobs = data.jobs.associateBy { it.id }
 
-        // Routes: by service family, so two Spotify accounts or the web and official routes count as one.
+        // Routes: by service, so two Spotify accounts or the web and official routes count as one.
         class Acc(val source: String, val target: String) { var runs = 0; var added = 0 }
         val routes = LinkedHashMap<String, Acc>()
         for (r in completed) {
             val job = jobs[r.jobId] ?: continue
             if (job.source.provider.isBlank() || job.target.provider.isBlank()) continue
-            val key = FileStore.family(job.source.provider) + ">" + FileStore.family(job.target.provider)
+            val key = FileStore.service(job.source.provider) + ">" + FileStore.service(job.target.provider)
             // Reports are newest first: the logos follow the connectors used most recently.
             val acc = routes.getOrPut(key) { Acc(job.source.provider, job.target.provider) }
             acc.runs++; acc.added += r.added

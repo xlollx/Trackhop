@@ -181,7 +181,7 @@ internal object HopbackCassette {
 
     // ------------------------------------------------------------------ the three labels
 
-    private fun hop(k: HopbackLabel.Content) = "hopback ${k.year}"
+    private fun hop(k: HopbackLabel.Content) = if (k.span == k.year.toString()) "hopback ${k.year}" else "hopback · ${k.span}"
     private fun side(k: HopbackLabel.Content) = k.side
 
     /** A: the clear cassette's label, printed in cream: the brand, side A, HOPBACK and the year, the songs. */
@@ -193,7 +193,7 @@ internal object HopbackCassette {
         fitLine(ctx, c, side(k), 133f, 136f, 70f, 16f, 9f, 600, CREAM, Paint.Align.CENTER, 0.12f)
         text(ctx, c, "A", 133f, 184f, 46f, 700, CREAM, Paint.Align.CENTER)
         text(ctx, c, k.name, 198f, 140f, 24f, 600, CREAM, em = 0.29f)
-        text(ctx, c, k.year.toString(), 196f, 192f, 56f, 700, CREAM)
+        text(ctx, c, k.span, 196f, 192f, 56f, 700, CREAM)
         val top = 252f
         val step = 45f
         k.songs.forEachIndexed { i, s ->
@@ -213,7 +213,7 @@ internal object HopbackCassette {
         val rule = fill(ink, 0.22f)
         var y = 176f
         while (y < hubY - 70f) { c.drawRect(92f, y, 912f, y + 2f, rule); y += 62f }
-        text(ctx, c, hop(k), 100f, 166f, 82f, 600, 0xFF1F2A4A.toInt(), hand = true)
+        fitLine(ctx, c, hop(k), 100f, 166f, 690f, 82f, 48f, 600, 0xFF1F2A4A.toInt(), hand = true, outfit = 0.72f)
         fitLine(ctx, c, k.songsTitle, 100f, 230f, 800f, 50f, 34f, 500, 0xFF1F2A4A.toInt(), hand = true, alpha = 0.8f, outfit = 0.66f)
         text(ctx, c, "A", 842f, 170f, 88f, 700, ink, Paint.Align.CENTER, hand = true)
         c.drawPath(Path().apply {
@@ -226,7 +226,7 @@ internal object HopbackCassette {
         c.drawPath(rrPath(50f, 26f, 904f, 78f, 26f, 0f), fill(ink))
         text(ctx, c, "TRACKHOP TAPES", 92f, 78f, 27f, 600, CREAM, em = 0.22f)
         text(ctx, c, "C60", 912f, 78f, 27f, 600, CREAM, Paint.Align.RIGHT, 0.15f)
-        text(ctx, c, hop(k), 92f, 192f, 64f, 700, 0xFF17161A.toInt())
+        fitLine(ctx, c, hop(k), 92f, 192f, 590f, 64f, 40f, 700, 0xFF17161A.toInt())
         text(ctx, c, "A", 912f, 192f, 64f, 700, ink, Paint.Align.RIGHT)
         fitLine(ctx, c, side(k), 852f, 192f, 150f, 22f, 14f, 600, ink, Paint.Align.RIGHT, 0.18f)
         fitLine(ctx, c, k.songsTitle, 92f, 250f, 820f, 30f, 22f, 500, 0xFF55524C.toInt())
@@ -238,7 +238,7 @@ internal object HopbackCassette {
         val h = 180f
         rr(c, 0f, 0f, w, h, 3f, fill(0xFFFBF8F1.toInt()))
         c.drawRect(0f, h - 22f, w, h, fill(ink))
-        text(ctx, c, "${k.name} · ${k.year}", 14f, h - 7f, 9.5f, 600, CREAM, em = 0.21f)
+        text(ctx, c, "${k.name} · ${k.span}", 14f, h - 7f, 9.5f, 600, CREAM, em = 0.21f)
         c.drawRect(0f, h - 24f, w, h - 23f, fill(0x2E000000))
         fitLine(ctx, c, k.sideA, 16f, 32f, 150f, 27f, 18f, 700, ink, hand = true, outfit = 0.72f)
         text(ctx, c, "TRACKHOP TAPES", w - 16f, 31f, 9f, 600, ink, Paint.Align.RIGHT, 0.27f)

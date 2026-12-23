@@ -246,7 +246,7 @@ class AmazonSkillClient(private val ctx: Context) {
                 logOnce("add-unknown", "skill API: addTrackToPlaylist answered ${methodNames(j).joinToString(",").take(200)}: counted as added")
                 true
             }
-            else -> throw BridgeException("Amazon Music did not add $trackId: $r")
+            else -> throw BridgeException("Amazon Music did not add ${if (trackTitle.isBlank()) trackId else "\"${trackTitle.take(80)}\""} ($r)")
         }
     }
 

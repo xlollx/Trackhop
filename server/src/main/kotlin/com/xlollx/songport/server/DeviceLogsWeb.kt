@@ -112,7 +112,7 @@ internal fun Web.deviceLogsPage(r: Web.Req) {
             return send(r.ex, 200, page(title, body.toString()))
         }
     }
-    body.append("""<div class="card"><p class="muted">The logs your Trackhop app sent here (Log › Send to my server, or after a failed sync when that is on), already cleaned of tokens, e-mails and addresses. They stay on this server and are never sent anywhere else. Each phone keeps its last ${DeviceLogs.KEEP_PER_DEVICE}.</p>""")
+    body.append("""<div class="card"><p class="muted">The logs your Trackhop app sent here (Log › Send to my server, or after a failed sync when that is on), without the tokens, e-mails and addresses the app recognizes; names of playlists and songs are in them. They stay on this server and are never sent anywhere else. Each phone keeps its last ${DeviceLogs.KEEP_PER_DEVICE}.</p>""")
     body.append("""<form method="post" action="$self" class="row"><input type="hidden" name="action" value="retention"><label>Keep for <input type="number" name="days" min="1" max="${DeviceLogs.MAX_DAYS}" value="${DeviceLogs.days(env)}" style="width:5em"> days</label> <button class="secondary">Save</button></form></div>""")
     val devices = DeviceLogs.devices(env)
     if (devices.isEmpty()) body.append("""<div class="card"><p>No device has sent its log yet. On the phone: Coordinate with my server on, then Log › Send to my server.</p></div>""")

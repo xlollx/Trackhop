@@ -5,13 +5,13 @@ import com.xlollx.songport.sync.HopbackDeck
 import com.xlollx.songport.sync.Wrapped
 import com.xlollx.songport.ui.hopback.CardClock
 import com.xlollx.songport.ui.hopback.HOPBACK_SITE
-import com.xlollx.songport.ui.hopback.HopbackLabel
 import com.xlollx.songport.ui.hopback.NEEDLE_CENTER
 import com.xlollx.songport.ui.hopback.NEEDLE_R
 import com.xlollx.songport.ui.hopback.ROTATION_CENTER
 import com.xlollx.songport.ui.hopback.ROTATION_R
 import com.xlollx.songport.ui.hopback.needleArm
 import com.xlollx.songport.ui.hopback.rotationArm
+import com.xlollx.songport.ui.hopback.HopbackLabel
 import com.xlollx.songport.ui.hopback.keyframes
 import com.xlollx.songport.ui.hopback.listReveal
 import com.xlollx.songport.ui.hopback.storyImages
@@ -85,6 +85,14 @@ class HopbackStoryTest {
             listOf(HopbackDeck.Card.REWIND, HopbackDeck.Card.ROTATION, HopbackDeck.Card.COUNTER, HopbackDeck.Card.SIDES, HopbackDeck.Card.LABEL),
             HopbackDeck.cards(lib),
         )
+    }
+
+    @Test fun theLabelSaysAllTimeOrTheYear() {
+        assertEquals("2026", HopbackLabel.span(listening, "All time"))
+        assertEquals("Year Rewind · 2026", HopbackLabel.heading(listening, "Year Rewind", "All time"))
+        val all = listening.copy(period = "all")
+        assertEquals("All time", HopbackLabel.span(all, "All time"))
+        assertEquals("All time", HopbackLabel.heading(all, "Year Rewind", "All time"))
     }
 
     @Test fun aRankingTellsItsStoryWithoutTheCounter() {

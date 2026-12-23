@@ -90,25 +90,31 @@ internal object ServerWrapped {
         return HopbackLibrary.shelf(env, p)
     }
 
+    /** Some lists could not be read, so their songs are missing: the app's words; null when all were. */
+    fun unreadLine(unread: Int): String? = if (unread > 0) Texts.plural("discover_lists_unread", unread, unread) else null
+
+    /** [unreadLine] on a page, with the way to try again at [again]; empty when every list was read. */
+    fun unreadNote(unread: Int, again: String): String =
+        unreadLine(unread)?.let { """<p class="warn">${h(it)} <a href="${h(again)}">${h(Texts.t("artists_retry"))}</a></p>""" }.orEmpty()
+
     /** [p]'s songs that [pick] reads (all of its library when null), and what is kept of the choice; nothing of another service. */
-    private suspend fun readLibrary(env: Env, p: MusicProvider, pick: Wrapped.LibraryPick?, progress: (String) -> Unit): Pair<List<Track>, Wrapped.Library> {
+    private suspend fun readLibrary(env: Env, p: MusicProvider, pick: Wrapped.LibraryPick?, progress: (String) -> Unit): Pair<HopbackLibrary.Read, Wrapped.Library> {
         val name = connector(p).name
         val shelf = shelf(env, p)
         // A test's whole library, without lists to pick from.
-        if (shelf == null) return (fake?.library?.invoke(p) ?: emptyList()) to Wrapped.Library(name)
-        val lists = HopbackLibrary.toRead(shelf, pick)
-        val out = ArrayList<Track>()
-        lists.forEachIndexed { i, pl ->
-            progress("Reading ${ServerListening.brand(p)}: playlist ${i + 1} of ${lists.size}")
-            try { out += fake?.list?.invoke(p, pl.id) ?: p.tracks(env, pl.id) } catch (e: CancellationException) { throw e } catch (_: Exception) { }
-        }
-        return out to HopbackLibrary.kept(name, shelf, pick)
+        if (shelf == null) return HopbackLibrary.Read(fake?.library?.invoke(p) ?: emptyList()) to Wrapped.Library(name)
+        val got = HopbackLibrary.read(
+            HopbackLibrary.toRead(shelf, pick),
+            { done, total -> if (done < total) progress("Reading ${ServerListening.brand(p)}: playlist ${done + 1} of $total") },
+        ) { pl -> fake?.list?.invoke(p, pl.id) ?: p.tracks(env, pl.id) }
+        return got to HopbackLibrary.kept(name, shelf, pick)
     }
 
     /**
      * A Hopback of the libraries of [picks] (each service with what it reads; all of it where null), the same song on
      * two of them counted once; its top artists by how many songs they have. [artists] (TIDAL's, with their streams)
-     * in their place. Null with no songs.
+     * in their place. The lists that could not be read are counted ([Wrapped.Saved.unread]). Null with no songs; when
+     * that is because they could not be read, and there are no [artists] to tell instead, the service's refusal.
      */
     private suspend fun fromLibraries(
         env: Env, picks: List<Pair<MusicProvider, Wrapped.LibraryPick?>>, progress: (String) -> Unit,
@@ -117,18 +123,21 @@ internal object ServerWrapped {
         val tracks = ArrayList<Track>()
         val used = ArrayList<MusicProvider>()
         val kept = ArrayList<Wrapped.Library>()
+        var unread = 0
+        var refusal: Refused? = null
+        fun refused(p: MusicProvider, e: Exception) = Refused("${p.label(env)}: ${e.message ?: e.javaClass.simpleName}", 502)
         for ((p, pick) in picks) {
             progress("Reading ${ServerListening.brand(p)}")
-            val (got, library) = try { readLibrary(env, p, pick, progress) } catch (e: CancellationException) { throw e } catch (e: Exception) {
-                throw Refused("${p.label(env)}: ${e.message ?: e.javaClass.simpleName}", 502)
-            }
-            if (got.isNotEmpty()) { tracks += got; used += p; kept += library }
+            val (read, library) = try { readLibrary(env, p, pick, progress) } catch (e: CancellationException) { throw e } catch (e: Exception) { throw refused(p, e) }
+            unread += read.unread
+            if (refusal == null) refusal = read.error?.let { refused(p, it) }
+            if (read.tracks.isNotEmpty()) { tracks += read.tracks; used += p; kept += library }
         }
         val year = Calendar.getInstance().get(Calendar.YEAR)
         val s = Wrapped.compute(tracks, year)
-        if (s.trackCount == 0) return null
+        if (s.trackCount == 0) return if (artists.isEmpty() && refusal != null) throw refusal else null
         val services = Wrapped.services(used.map { Wrapped.Connector(it.id, it.serviceId, it.displayName, it.familyName, it.brandColor) })
-        val w = Wrapped.save(s, services, year, System.currentTimeMillis(), libraries = kept)
+        val w = Wrapped.save(s, services, year, System.currentTimeMillis(), libraries = kept, unread = unread)
         return if (artists.isNotEmpty() && used.size == 1) Wrapped.withArtists(w, artists, connector(used.first())) else w
     }
 
@@ -136,8 +145,8 @@ internal object ServerWrapped {
     private suspend fun fromLibrary(env: Env, p: MusicProvider, progress: (String) -> Unit, artists: List<Listening.ArtistPlays> = emptyList()): Wrapped.Saved? =
         fromLibraries(env, listOf(p to null), progress, artists)
 
-    private suspend fun read(env: Env, s: Listening.Source, p: MusicProvider, period: Listening.Period): Listening.Report =
-        fake?.report?.invoke(s, period) ?: ServerListening.read(env, s, p, period)
+    private suspend fun read(env: Env, s: Listening.Source, p: MusicProvider, period: Listening.Period, onSongs: (Int) -> Unit = {}): Listening.Report =
+        fake?.report?.invoke(s, period) ?: ServerListening.read(env, s, p, period, onSongs = onSongs)
 
     fun history(env: ServerEnv): List<Wrapped.Saved> = env.store.data.wrapped
 
@@ -205,7 +214,7 @@ internal object ServerWrapped {
         val per = Listening.period(s, period)
         progress("Reading ${ServerListening.brand(p)}")
         val saved = try {
-            if (s.artistsOnly) fromArtists(env, s, p, per, progress) else listened(env, s, p, per, read(env, s, p, per), progress)
+            if (s.artistsOnly) fromArtists(env, s, p, per, progress) else listened(env, s, p, per, read(env, s, p, per) { n -> progress("Reading ${ServerListening.brand(p)}: $n songs played") }, progress)
         } catch (e: CancellationException) { throw e } catch (e: Refused) { throw e } catch (_: Listening.MissingScope) {
             throw Refused("${ServerListening.brand(p)}: the sign-in predates reading your top songs. Sign in again in Services, then try again.", 409)
         } catch (e: Exception) {
@@ -711,7 +720,7 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
         val subtitle = env.text("hopback_subtitle")
         val delete = Html.postButton("${at}delete", "Delete this Hopback", "secondary", confirm = "Delete this Hopback? This cannot be undone.")
         val list = ServerWrapped.html(w, "${at}card.png", at)
-        return send(r.ex, 200, page(title, sub + notice(r) + HopbackStory.page(w, subtitle, list, """<p class="muted" style="text-align:center">$delete</p>"""), wide = true, heading = HopbackMark.svg()))
+        return send(r.ex, 200, page(title, sub + notice(r) + ServerWrapped.unreadNote(w.unread, "/tools/hopback") + HopbackStory.page(w, subtitle, env.text("discover_wrapped_period_all"), list, """<p class="muted" style="text-align:center">$delete</p>"""), wide = true, heading = HopbackMark.svg()))
     }
     if (r.method == "POST") {
         val period = runCatching { ServerWrapped.period(r.form["period"]) }.getOrNull()

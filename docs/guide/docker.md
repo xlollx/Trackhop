@@ -657,6 +657,10 @@ list into every target, so one run carries a change everywhere. Its schedule run
 as one run, never its services each at its own time. A target's songs not found are in its review,
 as for any sync.
 
+A card *multi sync without its source* is one whose source sync was deleted by itself from the command
+line, the API or an assistant, which earlier versions allowed: it still runs on its targets. **Delete
+multi sync** ends it (every playlist stays as it is); **Open** can make one of its targets the source.
+
 These are the app's multi syncs, made and run by the same engine: one handed over from the phone
 ([how](#hand-a-sync-over-to-the-server)), or brought with a configuration file, works the same here.
 On a server with [several people](#several-people-on-one-server), each person's multi syncs are their own.
@@ -1110,7 +1114,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `GET /api/v1/tasks` | The background tasks (backups, duplicates, lyrics), running or ended in the last hour. |
 | `GET /api/v1/tasks/{task}` | One background task: its progress, whether it is done, its error. |
 | `GET /api/v1/log` | The server's last log lines (admin only). |
-| `GET /api/v1/diagnostics` | A report for asking for help (admin only): version, system, services, syncs, the last runs and the log since a time (`?since=24h`; `90m`, `7d`, `2w`), without secrets; names of syncs, playlists and tracks only with `?names=true`. With the last error and its signature. |
+| `GET /api/v1/diagnostics` | A report for asking for help (admin only): version, system, services, syncs, the last runs and the log since a time (`?since=24h`; `90m`, `7d`, `2w`), without the keys, addresses and account names it recognizes; names of syncs, playlists and tracks only with `?names=true`. Read it before you post it. With the last error and its signature. |
 | `POST /api/v1/report` | A GitHub issue made ready, never sent (admin only): `title`, `body`, `newIssueUrl` (prefilled). GitHub is searched for the error's signature first: `suggestion` is `new`, `comment` (an open issue has it: `comment` and `commentUrl`), `update` (fixed in a newer version, `latest`) or `comment_closed`. Body: `{"since"?, "names"?, "title"?, "description"?}`. |
 | `GET /api/v1/scopes` | The permissions (scopes) a token or an assistant can have, each with what it allows; `granted`: what this call's own token or assistant may do; `token`: what the API token may do; `oauth`: whether assistants can sign in. |
 | `PATCH /api/v1/token` | Change what the API token may do: `{"scopes": ["read", "syncs.run"]}` (`read` is always in; `"all"` for everything). Needs a token with every permission, or the command's own key. |
@@ -1133,8 +1137,8 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `PATCH /api/v1/labels/{label}` | Rename a label or give it another colour: its syncs follow. |
 | `DELETE /api/v1/labels/{label}` | Delete a label: its syncs keep their colour, without the name. |
 | `GET /api/v1/syncs/{sync}` | One sync and its last runs. `fresh` says whether its source is as it was at the last run (`current`, `changed`, `unknown`; `null` until checked, in the background); `?fresh=check` looks it up now. |
-| `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals; `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "explicitOnly", "sameAlbum", "studioOnly"}`; `explicitOnly` makes the explicit choice a rule: only that version, a song the destination has only the other way is skipped and listed in the run's `noVersionTracks`) and `keepOrder` (the destination keeps the source's order). |
-| `DELETE /api/v1/syncs/{sync}` | Delete a sync (the playlists stay as they are); the other half of a two-way pair goes with it. |
+| `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals (on a sync of a [multi sync](#multi-syncs), turning twoWay off is refused, 409: use the multi sync's calls, also to change how it follows); `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "explicitOnly", "sameAlbum", "studioOnly"}`; `explicitOnly` makes the explicit choice a rule: only that version, a song the destination has only the other way is skipped and listed in the run's `noVersionTracks`) and `keepOrder` (the destination keeps the source's order). |
+| `DELETE /api/v1/syncs/{sync}` | Delete a sync (the playlists stay as they are); the other half of a two-way pair goes with it. A sync of a [multi sync](#multi-syncs) is refused (409): delete the multi sync, or its target. |
 | `POST /api/v1/syncs/{sync}/run` | Start a sync now; anyway=true after a run held back by the target's size check; `{"confirmRemovals": true}` lets this run make the removals a run holds back. |
 | `POST /api/v1/syncs/{sync}/stop` | Stop a running sync. |
 | `POST /api/v1/syncs/{sync}/pause` | Pause a running sync. |
@@ -1171,8 +1175,10 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `PATCH /api/v1/multi/{multi}/targets/{target}` | Change how a target follows, `{"way": "exact"}`, or make it the source, `{"source": true}` (the old source stays as a two-way target). `{target}` is its `syncId`. |
 | `DELETE /api/v1/multi/{multi}/targets/{target}` | Remove a target; its playlist stays as it is. |
 
-A multi sync's syncs are in `GET /api/v1/syncs` too; change them with these calls, which keep the
-multi sync whole.
+A multi sync's syncs are in `GET /api/v1/syncs` too, each with `multi` (the multi sync's `id` and
+`name`; `null` for any other sync). Delete them, or change how they follow, with these calls, which
+keep the multi sync whole: one of them deleted, or its two-way turned off, by itself is refused (409). A multi sync without `source` is one
+whose source was deleted by itself in an earlier version: delete it, or make a target the source.
 
 **Runs**
 
@@ -1182,7 +1188,7 @@ multi sync whole.
 | `GET /api/v1/runs` | Every run, newest first; sync= for one sync's. |
 | `GET /api/v1/runs/{run}` | One run with its tracks (added, removed, not found, to check) and its notes. `rejected` counts the songs found that the destination refused when added, never among `notFound`; `rejectedTracks` gives each with the service's answer (they are in `notFoundTracks` too, to fix in the review). |
 | `GET /api/v1/runs/{run}/review` | A run's review: not found, to check, removed. Among the not found, `rejectedTracks` are the songs the destination found and refused when they were added, each with the service's answer (`reason`); `rejectedBy` names that service. |
-| `POST /api/v1/runs/{run}/review` | Review a run: ignore, keep, discard, pick, replace or restore. |
+| `POST /api/v1/runs/{run}/review` | Review a run: ignore, keep, discard, pick, replace or restore. Answers `done`, `tracks` (the songs it was about) and `review` (what is left). |
 | `GET /api/v1/tofix` | To fix: every song the last run of every sync left not found or matched loosely, once per pair of services (`key`, `kind` `not_found` or `to_check`, `track`, `suggestion` with its `score` in %, `on`, `syncs`); `?by=service` groups them by the service they are missing on; `later` lists those set aside. |
 | `POST /api/v1/tofix` | Fix songs of To fix for every sync between the same two services, in their playlists at once: `{"action": "use" \| "ignore" \| "later" \| "back" \| "pick", "keys": ["<key>"] \| "all", "choice"?}` (`pick`: one song, `choice` a link, "Artist - Title" or its id there). |
 
@@ -1229,7 +1235,7 @@ multi sync whole.
 | `POST /api/v1/wanted/import` | The app's own missing list (`{"tracks": [{"title", "artists", "album"?, "durationMs"?, "isrc"?}], "device"?}`, up to 5000 tracks, 2 MB): joins the list, tagged `app`; each send replaces that device's previous one. |
 | `POST /api/v1/wanted/lidarr/send` | Preview: send to Lidarr, your own (off until `lidarrUrl` and `lidarrApiKey` are saved: `PATCH /api/v1/settings`, or the page): each song of the list is looked up on MusicBrainz and Lidarr is told to look for the single or album that holds it, nothing else (`{"dryRun"?: true, "research"?: true, "sync"?: "name or id"}`). An artist Lidarr does not have is added with none of its albums; an artist it has is left as it is; only that album is monitored and searched, once. `dryRun` lists what would be sent and changes nothing (Lidarr is not called). Answers `counts`, one entry per `songs` (`status`: `planned`, `monitored`, `already`, `unavailable`, `unmatched`, `deferred`, `failed`, with the `album` chosen), `addedArtists`, `errors` and `notes`. A call asks MusicBrainz for about 45 seconds at most: what is left says `deferred`, and the same call again goes on. `409` when Lidarr is not set up. |
 | `POST /api/v1/wanted/lidarr/test` | Preview: tests the connection to Lidarr: the saved address and key, or `{"url", "apiKey"}` given (a saved key is only ever sent to the address it was saved with, so another address needs its own key). Answers `ok` with Lidarr's `version`, the `qualityProfile`, `metadataProfile` (and `metadataAllowsSingles`) and `rootFolder` a new artist would get, or `ok: false` with `error` (an address that redirects says where it leads: redirects are never followed). `400` for an address that is not `http://` or `https://`. |
-| `POST /api/v1/device-logs` | The app's own log (`{"device": "a1b2c3d4", "name"?, "trigger"?: "manual" or "failed-sync", "log": "…"}`, up to 1 MB), already cleaned of tokens, e-mails and addresses: kept per device (the last 20, for the days chosen on Tools › Device logs, 14 by default), never sent anywhere. |
+| `POST /api/v1/device-logs` | The app's own log (`{"device": "a1b2c3d4", "name"?, "trigger"?: "manual" or "failed-sync", "log": "…"}`, up to 1 MB), without the tokens, e-mails and addresses the app recognizes: kept per device (the last 20, for the days chosen on Tools › Device logs, 14 by default), never sent anywhere. |
 | `GET /api/v1/device-logs` | The devices that sent logs: `device`, `name`, `last` (epoch ms), `count`, `bytes`; and `days` kept. |
 | `GET /api/v1/device-logs/{device}` | One device's logs (`at`, `trigger`, `size`); `?at=<time>` gives that log as text. |
 | `DELETE /api/v1/device-logs/{device}` | Deletes a device's logs, or one with `?at=<time>`. |
@@ -1521,7 +1527,8 @@ Trackhop only passes the request on to your own Lidarr: what it does next is set
 *Standard* metadata profile, which leaves out Singles and EPs, a song whose single Lidarr does not
 have is sent as its album; choose a profile that allows singles to get the single itself. *Send
 automatically after each sync* sends only the songs a sync has just added to the list, in the
-background; the ones already missing are sent with the button.
+background; the ones already missing are sent with the button. A song Lidarr could not take yet (it was
+still setting the artist up, or did not answer) is sent again after a later sync, at most once an hour.
 
 **Prometheus and Grafana.** `/api/v1/metrics` speaks Prometheus' text format: the syncs, whether each one's
 last run ended well, the runs that failed, the songs added and removed, the tracks not found, and when each sync and the last backup ran.

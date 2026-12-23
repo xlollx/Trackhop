@@ -17,4 +17,14 @@
     <string name="setup_why_deezer">Deezer artık yeni geliştirici uygulaması oluşturmaya izin vermiyor. Zaten bir uygulamanız varsa Application ID\'sini burada kullanın: çalışmaya devam eder. Yoksa Deezer (plugin) seçeneği, zaten sahip olduğunuz bir bağlayıcı eklentisi üzerinden uygulama olmadan çalışır. https yönlendirme sayfasını proje sağlar.</string>
     <string name="backup_full_web_missing">Web oturumları dahil edilmedi: yüklü bağlayıcı eklentisi onları vermedi (çok eski ya da resmi olanı değil). Güncelle ve yeniden kaydet.</string>
     <string name="backup_full_web_failed">Web oturumları geri yüklenemedi (bağlayıcı eklentisi yok ya da çok eski): bu hizmetlerde yeniden oturum aç.</string>
+    <string name="spotify_premium_required">Spotify isteği reddetti: anahtarı oluşturan hesabın etkin bir Premium aboneliği yok ve Şubat 2026\'dan beri Spotify, Premium olmayan geliştirici uygulamalarını kapatıyor (abonelik değişikliğinden sonra birkaç saat sürebilir). Sizi kullanıcıları arasında listeleyen bir Premium hesabın oluşturduğu anahtar da çalışır.</string>
+    <string name="empty_syncs_body">Bir müzik servisi bağlayın, sonra ilk senkronizasyonunuzu oluşturun.</string>
+    <string-array name="setup_steps_apple">
+        <item>Apple Music, ücretli bir Apple Developer Program üyeliği (yılda 99 $) ve bir Apple Music aboneliği gerektirir. Bunlar olmadan çalma listesini bir bilgisayarda dosya olarak dışa aktarın ve Araçlar › Dosya çalma listeleri bölümünde içe aktarın.</item>
+        <item>\"Certificates, Identifiers &amp; Profiles\", \"Identifiers\" altında MusicKit etkin bir Media ID oluşturun.</item>
+        <item>\"Keys\" altında \"Media Services (MusicKit)\" etkin bir anahtar oluşturun ve .p8 dosyasını indirin (yalnızca bir kez indirilebilir). Yanında gösterilen Key ID\'yi ve Team ID\'nizi (hesap sayfasının sağ üstü) not edin.</item>
+        <item>.p8 anahtarından ES256 geliştirici jetonunu (JWT) oluşturun: proje README\'sinde hazır bir betik var. Jetonu buraya yapıştırın.</item>
+        <item>Jetonun süresi en fazla altı ay sonra dolar: oturum açma çalışmayı bıraktığında yeni bir tane oluşturup yeniden yapıştırın.</item>
+    </string-array>
+    <string name="provider_note_files">Yerel dosyalar: herhangi bir servisten dışa aktardığınız bir çalma listesini (CSV, M3U, Apple Music/iTunes XML, JSON veya düz liste) içe aktarın ve istediğiniz yere senkronize edin.</string>
 </resources>

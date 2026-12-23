@@ -55,6 +55,9 @@ class HopbackSourcesWebTest {
     /** The lists each read, by connector and list id. */
     private val read = Collections.synchronizedList(ArrayList<String>())
 
+    /** The lists the services fail to read. */
+    private val broken = Collections.synchronizedSet(HashSet<String>())
+
     private val liked = Playlist(MusicProvider.LIKED_ID, "Liked songs")
     private val shelves = mapOf(
         spotify.id to HopbackLibrary.Shelf(liked, listOf(Playlist("road", "Road trip", 2), Playlist("jazz", "Jazz", 1))),
@@ -83,7 +86,7 @@ class HopbackSourcesWebTest {
         ServerWrapped.fake = ServerWrapped.Fake(
             listOf(Listening.Source.SPOTIFY to spotify, Listening.Source.LASTFM to LastFmProvider()), libraries = listOf(spotify, ytm),
             shelf = { shelves[it.id] },
-            list = { p, id -> read += "${p.id}/$id"; songs["${p.id}/$id"].orEmpty() },
+            list = { p, id -> read += "${p.id}/$id"; if (id in broken) throw java.io.IOException("timeout"); songs["${p.id}/$id"].orEmpty() },
         ) { _, _ -> Listening.fromCounts(listOf(Listening.Play(Track("h", "Hit", listOf("Band A"), year = 2001), 40))) }
     }
 
@@ -227,5 +230,40 @@ class HopbackSourcesWebTest {
         assertEquals(text, 0, code)
         assertTrue(text, text.contains("Spotify + YouTube Music"))
         assertEquals(2, env.store.data.wrapped.first().services.size)
+    }
+
+    /** Lists that cannot be read: said on the Hopback (API, page, command line); none read is the refusal, not "no songs". */
+    @Test fun listsThatCannotBeReadAreSaid() {
+        broken += listOf("jazz", "mix")
+        val (code, text) = api("POST", "hopback", """{"source":"library:spotify,${ytm.serviceId}"}""")
+        assertEquals(text, 200, code)
+        val w = obj(text)
+        assertEquals(2, w["unread"]!!.jsonPrimitive.int)
+        val said = "2 playlists could not be read: their songs are missing here."
+        assertTrue(page("/tools/hopback/${w.s("id")}").body().contains(said))
+        assertTrue(cli("hopback", "show", w.s("id")!!).second.contains(said))
+        broken += listOf("road", MusicProvider.LIKED_ID)
+        val (refused, why) = api("POST", "hopback", """{"source":"library:spotify"}""")
+        assertEquals(why, 502, refused)
+        assertTrue(why, why.contains("timeout"))
+        broken.clear()
+        val whole = obj(api("POST", "hopback", """{"source":"library:spotify"}""").second)
+        assertEquals(0, whole["unread"]!!.jsonPrimitive.int)
+        assertFalse(page("/tools/hopback/${whole.s("id")}").body().contains("could not be read"))
+    }
+
+    @Test fun twoSubscriptionsCountTheListsNotRead() = kotlinx.coroutines.runBlocking {
+        fun service(name: String, fails: Set<String>) = object : MusicProvider by com.xlollx.songport.providers.Providers.byId("csv")!! {
+            override val id = name
+            override fun libraryEntries(ctx: com.xlollx.songport.platform.Env, asTarget: Boolean) = emptyList<Playlist>()
+            override suspend fun playlists(ctx: com.xlollx.songport.platform.Env) = listOf("Africa", "Heroes", "So What").map { Playlist(it, it, 1) }
+            override suspend fun tracks(ctx: com.xlollx.songport.platform.Env, playlistId: String): List<Track> =
+                if (playlistId in fails) throw java.io.IOException("timeout") else listOf(Track(playlistId, playlistId, listOf("Band")))
+        }
+        val some = Overlap.compare(env, service("one", setOf("Africa")), service("two", setOf("Heroes")))
+        assertEquals(2, some.unread)
+        assertEquals(1, some.result.common.size)
+        val none = runCatching { Overlap.compare(env, service("one", emptySet()), service("two", setOf("Africa", "Heroes", "So What"))) }
+        assertEquals("timeout", none.exceptionOrNull()?.message)
     }
 }

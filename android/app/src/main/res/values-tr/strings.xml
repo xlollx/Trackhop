@@ -138,7 +138,7 @@
     <string name="connected_as">%1$s olarak bağlı</string>
     <string name="not_connected">Bağlı değil</string>
     <string name="not_configured">Kurulum gerekli</string>
-    <string name="not_configured_hint">Trackhop servis anahtarlarıyla birlikte gelmez. Servisin geliştirici sayfasında kendi ücretsiz anahtarınızı oluşturun: yaklaşık iki dakika sürer ve uygulama size adım adım yol gösterir.</string>
+    <string name="not_configured_hint">Trackhop servis anahtarlarıyla birlikte gelmez. Servisin geliştirici sayfasında kendi ücretsiz anahtarınızı oluşturun: birkaç dakika sürer ve uygulama size adım adım yol gösterir.</string>
     <string name="setup_now">Kur</string>
     <string name="connect">Bağlan</string>
     <string name="disconnect">Bağlantıyı kes</string>
@@ -235,6 +235,8 @@
     <string name="note_unchanged">Son çalıştırmadan beri iki tarafta da değişiklik yok: atlandı.</string>
     <string name="review_share">Listeyi paylaş</string>
     <string name="note_search_interrupted">%1$d / %2$d parça arandı, ardından servis daha uzun bir ara istedi (%3$s). Bu servisin bir sınırıdır, Trackhop hatası değil: bulunanlar uygulandı ve hatırlanacak. Kaldığı yerden devam etmek için senkronizasyonu birkaç dakika sonra yeniden çalıştırın.</string>
+    <string name="note_search_daily">%1$d / %2$d parça arandı, ardından bugünkü YouTube sınırı doldu (bunu Trackhop değil Google belirler). Bulunanlar uygulandı ve hatırlanacak. Arama, sınırın yenilendiği %3$s saatinden sonraki ilk senkronizasyonda kaldığı yerden devam eder.</string>
+    <string name="yt_quota_used">%1$s: bugünkü YouTube sınırı doldu (bunu Trackhop değil Google belirler). Saat %2$s olduğunda yenilenir: bu saatten sonra yeniden deneyin.</string>
     <string name="error_no_removals">%1$s çalma listesinden parça kaldıramıyor</string>
     <string name="log_notes_title">Notlar</string>
     <string name="editor_mirror_unsupported">%1$s yalnızca parça ekleyebilir: kaldırmalar atlanacak.</string>
@@ -261,7 +263,7 @@
     <string name="setup_why_tidal">TIDAL, sizin adınıza kayıtlı bir uygulama gerektirir. Ücretsizdir.</string>
     <string name="setup_why_deezer">Deezer artık yeni geliştirici uygulaması oluşturmaya izin vermiyor. Zaten bir uygulamanız varsa Application ID\'sini burada kullanın: çalışmaya devam eder. Yoksa bunun yerine Deezer (web) bağlayıcısını ekleyin: uygulama gerektirmez. https yönlendirme sayfasını proje sağlar.</string>
     <string name="setup_why_apple">Geliştirici jetonu Apple Developer hesabınıza aittir ve en fazla altı ay sonra süresi dolar.</string>
-    <string name="error_dev_mode_limit">%1$s uygulama başına yalnızca birkaç kullanıcıya izin veriyor. Kendi kimlik bilgilerinizi ayarlayın: ücretsizdir ve yaklaşık iki dakika sürer.</string>
+    <string name="error_dev_mode_limit">%1$s uygulama başına yalnızca birkaç kullanıcıya izin veriyor. Kendi kimlik bilgilerinizi ayarlayın: ücretsizdir ve birkaç dakika sürer.</string>
     <string name="error_network">telefon servise ulaşamadı (DNS başarısız). Bağlantıyı, varsa VPN veya özel DNS\'i ve Trackhop\'un arka planda veri kullanmasına izin verildiğini kontrol edip tekrar deneyin.</string>
     <string name="auth_timeout">tarayıcıdan yanıt gelmedi, süre doldu</string>
 
@@ -387,6 +389,7 @@
     <string name="tools_make_run">Oluştur</string>
     <string name="tools_make_done">“%1$s” %2$d parçayla oluşturuldu</string>
     <string name="tools_make_done_parts">%1$d çalma listesi oluşturuldu, %2$d parça</string>
+    <string name="tools_make_partly">%2$d çalma listesinden %1$d tanesi oluşturuldu. Devam, kalanları oluşturur.</string>
     <string name="tools_make_failed">%1$d parça eklenemedi</string>
     <string name="tools_make_cannot_create">%1$s buradan çalma listesi oluşturamıyor.</string>
     <string name="tools_make_copy_suffix">%1$s (kopya)</string>
@@ -709,8 +712,8 @@
     <string name="route_official">Resmi yol</string>
     <string name="route_note_web">Tarayıcıda yapar gibi servisin kendi sayfasında oturum açarsınız: Trackhop şifrenizi asla görmez, yalnızca oturumu bu telefonda şifreli olarak tutar. Oluşturulacak bir şey yok. Resmi bir arayüz değildir: site değiştiğinde çalışmayı bırakabilir.</string>
     <string name="route_note_web_only">Tarayıcıdaki gibi servisin kendi sayfasında oturum açarsınız: Trackhop şifrenizi asla görmez, yalnızca oturumu, bu telefonda şifreli olarak. Resmi API yoktur: site değiştiğinde çalışmayı bırakabilir.</string>
-    <string name="route_note_api">Servisin geliştirici sayfasında yaklaşık iki dakikada oluşturulan, size ait ücretsiz API anahtarı. Resmi ve kararlı.</string>
-    <string name="route_note_spotify_api">developer.spotify.com üzerinde yaklaşık iki dakikada oluşturulan, size ait ücretsiz API anahtarı. Resmi ve kararlı. Spotify bunu yalnızca Premium hesapların oluşturmasına izin verir (Şubat 2026\'dan beri bir Spotify kuralı): Premium olmadan \"Web API\" orada gri kalır.</string>
+    <string name="route_note_api">Servisin geliştirici sayfasında birkaç dakikada oluşturulan, size ait ücretsiz API anahtarı. Resmi ve kararlı.</string>
+    <string name="route_note_spotify_api">developer.spotify.com üzerinde birkaç dakikada oluşturulan, size ait ücretsiz API anahtarı. Resmi ve kararlı. Spotify bunu yalnızca Premium hesapların oluşturmasına izin verir (Şubat 2026\'dan beri bir Spotify kuralı): Premium olmadan \"Web API\" orada gri kalır.</string>
     <string name="route_note_apple_api">Bir Apple Developer hesabından (ücretli) geliştirici jetonu. Resmi.</string>
     <string name="route_note_youtube_api">Kendi Google Cloud anahtarınız (ücretsiz, birkaç dakika). Resmi, ancak günlük kota küçüktür: büyük senkronizasyonlar günler sürer.</string>
     <string name="route_note_api_readonly">Size ait ücretsiz API anahtarı. Salt okunur: çalma listeleri ve favori parçalar için kaynak.</string>
@@ -815,7 +818,7 @@
     <string name="onboarding_step3_title">3. Çalışmasına izin verin</string>
     <string name="onboarding_step3_desc">Her saat, gün veya hafta. Eşleştirilemeyen parçalar listelenir, böylece kendiniz düzeltebilirsiniz.</string>
     <string name="onboarding_security">Her servisin kendi sayfasında oturum açarsınız. Trackhop bu telefonda yalnızca şifreli, iptal edilebilir bir jeton tutar ve kendi sunucusu yoktur.</string>
-    <string name="onboarding_credentials">Trackhop kendi servis anahtarlarıyla gelmez. Bir servisin resmi yolu anahtar gerektirdiğinde, o servisin geliştirici sayfasında ücretsiz bir anahtar oluşturursunuz ve uygulama size yaklaşık iki dakikada yol gösterir. Verileriniz ardından yalnızca telefonunuz ile servis arasında gider.</string>
+    <string name="onboarding_credentials">Trackhop kendi servis anahtarlarıyla gelmez. Bir servisin resmi yolu anahtar gerektirdiğinde, o servisin geliştirici sayfasında ücretsiz bir anahtar oluşturursunuz ve uygulama size birkaç dakikada yol gösterir. Verileriniz ardından yalnızca telefonunuz ile servis arasında gider.</string>
     <string name="onboarding_start">Başlayalım</string>
     <string name="settings_show_onboarding">Tanıtımı yeniden göster</string>
     <string name="paste_list">Liste yapıştır</string>
@@ -1273,8 +1276,8 @@
     <string name="settings_developer_summary">Bağlantı günlüğü, teknik rapor, trafik kaydı.</string>
     <string name="settings_new_look_summary">Sayılar ve son çalıştırma geçmişiyle senkronizasyon kartları.</string>
     <string name="settings_log_summary">Son senkronizasyon sonuçları ve teknik ayrıntılar.</string>
-    <string name="first_sync_title">Önce servislerini bağla</string>
-    <string name="first_sync_body">Senkronizasyon, bir servisin çalma listelerini başka bir servise taşır ve güncel tutar. Müziğinin bulunduğu servisle başla.</string>
+    <string name="first_sync_title">Müziğin nerede?</string>
+    <string name="first_sync_body">Nereden başlayacağını seç. Diğer servisleri sonra eklersin.</string>
     <string name="first_sync_see_all">Tüm servisleri gör</string>
     <string name="first_sync_ready_title">İlk senkronizasyonunu oluşturmak ister misin?</string>
     <string name="first_sync_ready_body">%1$s bağlandı. Çalma listelerinden birini ve nereye gideceğini seç.</string>
@@ -1760,6 +1763,10 @@
     <string name="discover_no_services">Önce Hesaplar\'dan bir müzik servisi bağla.</string>
     <string name="discover_wrapped_intro">Trackhop bağlı servislerde ne dinlediğini ya da çalma listelerini burada, telefonda okur ve onlardan bir kart yapar. Hiçbir şey yüklenmez.</string>
     <string name="discover_wrapped_empty">Çalma listelerinde şarkı bulunamadı.</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="one">%1$d çalma listesi okunamadı: şarkıları burada eksik.</item>
+        <item quantity="other">%1$d çalma listesi okunamadı: şarkıları burada eksik.</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">Bugüne kadarki %1$d yılım</string>
     <string name="discover_wrapped_age">Müzik yaşı: %1$d</string>
     <string name="discover_wrapped_age_label">Müzik yaşı</string>
@@ -4127,7 +4134,7 @@
     <string name="log_send_server_done">Günlük sunucunuza gönderildi.</string>
     <string name="log_send_server_failed">Günlük gönderilemedi: %1$s</string>
     <string name="log_send_server_auto">Başarısız eşitlemeden sonra günlüğü gönder</string>
-    <string name="log_send_server_auto_desc">Bir eşitleme başarısız olunca, uygulama günlüğünü (belirteçler ve adresler çıkarılmış) Trackhop sunucunuza da gönderir; sunucu onu birkaç gün saklar.</string>
+    <string name="log_send_server_auto_desc">Bir eşitleme başarısız olunca, uygulama günlüğünü (tanıdığı belirteçler ve adresler çıkarılmış) Trackhop sunucunuza da gönderir; sunucu onu birkaç gün saklar.</string>
     <string name="wanted_folder_lost">Klasöre artık ulaşılamıyor: silinmiş ya da Trackhop erişimini kaybetmiş. Yeniden seç. Senkronizasyonların etkilenmez.</string>
     <string name="wanted_folder_foreign">Dokunulmadı, Trackhop oluşturmadı: %1$s. Adını değiştir ya da sil, yazılsın.</string>
     <string name="wanted_folder_failed">Liste klasöre kaydedilemedi: %1$s</string>
@@ -4828,4 +4835,82 @@
     <string name="whats_new_24_split_body">Araçlar › Yeni çalma listesi oluştur… › Böl: sanatçı ya da albüm başına bir liste, seçtiğin parçalar ya da eşit bölümler; bir şey oluşturulmadan önce önizlemeyle.</string>
     <string name="whats_new_24_chooser_title">Yeni servis seçimi</string>
     <string name="whats_new_24_chooser_body">Önce servis türü, sonra servis. Bir eşitlemede zaten bağlı bir hesap kullanılır, yeniden eklenmez.</string>
+    <string name="diag_read_first">Yayımlamadan önce oku. Trackhop tanıdığı anahtarları, adresleri ve hesap adlarını çıkarır; çalma listesi, şarkı ve sanatçı adları kalır.</string>
+    <string name="first_group_key">Kendi ücretsiz anahtarınla</string>
+    <string name="first_group_key_note">Yalnızca bir kez oluşturulur. Uygulama yol gösterir.</string>
+    <string name="first_group_ready">Hemen hazır, anahtarsız</string>
+    <string name="first_note_premium">Spotify Premium gerekir</string>
+    <string name="first_note_daily">Günde %1$d yeni şarkı</string>
+    <string name="first_note_account">%1$s hesabınla</string>
+    <string name="first_server_note">Navidrome, Jellyfin, Plex ve diğerleri</string>
+    <string name="first_file">Bir dosya ya da yapıştırılan liste</string>
+    <string name="first_file_note">CSV, M3U ya da her satırda bir şarkı</string>
+    <string name="first_charts_note">Her ülkenin Top 100 listesi</string>
+    <string name="key_step_of">Adım %1$d / %2$d</string>
+    <string name="key_next">Tamam, sonraki</string>
+    <string name="key_have_id">Client ID bende zaten var</string>
+    <string name="key_come_back">Sonra buraya dönün: uygulama bu adımda kalır.</string>
+    <string name="key_id_wrong">Bu Client ID değil. Yalnızca Client ID\'yi, eksiksiz, boşluk ve web adresi olmadan kopyalayın.</string>
+    <string name="key_id_secret">Bu, Client secret. Buraya Client ID gelir: aynı sayfadadır.</string>
+    <string name="key_no_browser">Bu sayfayı açabilecek bir tarayıcı yok. Adresini kopyalayın:</string>
+    <string name="key_here_again">Burada kalmıştınız. Bitirince \"Tamam, sonraki\" düğmesine dokunun.</string>
+    <string name="key_open_site">%1$s sayfasını aç</string>
+    <string name="key_open_app">%1$s üzerindeki uygulamanızı açın</string>
+    <string name="key_premium_title">Spotify hesabınızda Premium var mı?</string>
+    <string name="key_premium_body">Spotify anahtarı yalnızca Premium hesaplara verir. Bu Trackhop\'un değil, Spotify\'ın kuralıdır.</string>
+    <string name="key_premium_yes">Evet, Premium\'um var</string>
+    <string name="key_no_title">Premium olmadan Spotify anahtar vermez</string>
+    <string name="key_no_body">Bu sürüm Spotify çalma listelerinizi okuyamaz. Yine de şunları yapabilirsiniz:</string>
+    <string name="key_no_shared">Premium\'u olan birinin anahtarını kullanmak</string>
+    <string name="key_no_shared_note">O kişi anahtarı oluşturur ve sizi kullanıcılarına ekler: en fazla 5 kişi.</string>
+    <string name="key_no_other">Başka bir servis bağlamak</string>
+    <string name="key_no_other_note">Kendi ücretsiz anahtarınızla YouTube Music ya da TIDAL.</string>
+    <string name="key_no_local">Bir sunucu, dosya ya da listeyle başlamak</string>
+    <string name="key_no_local_note">Hemen hazır, anahtarsız.</string>
+    <string name="key_left_at">%1$s: %3$d adımdan %2$d. adımdasınız.</string>
+    <string name="key_left_shared">%1$s: Premium\'u olan birinin anahtarını bekliyorsunuz.</string>
+    <string name="key_connect_other">Başka bir servis bağla</string>
+    <string name="help_share_key_title">Spotify anahtarınızı paylaşma</string>
+    <string name="help_share_key_body">İsteğe bağlı: Spotify\'ın sayfasında, uygulamanızın içindeki \"User Management\", anahtarınızı kullanabilecek en fazla 5 başka Spotify hesabı (ad ve e-posta) eklemenize izin verir, örneğin aile üyeleri.</string>
+    <string-array name="key_shared_steps">
+        <item>Premium\'u olan kişi developer.spotify.com adresinde kendi hesabıyla oturum açar ve bir uygulama oluşturur: \"Web API\" işaretli, \"Redirect URIs\" alanında aşağıdaki adres.</item>
+        <item>O uygulamada, \"User Management\" altında, adınızı ve Spotify hesabınızın e-postasını ekler.</item>
+        <item>Size uygulamanın \"Client ID\" değerini gönderir. Buraya yapıştırın, sonra kendi Spotify hesabınızla oturum açın.</item>
+    </string-array>
+    <string-array name="key_titles_spotify">
+        <item>Spotify\'ın geliştirici sayfasını açın</item>
+        <item>Uygulamayı oluşturun</item>
+        <item>Bu adresi Spotify\'a yapıştırın</item>
+        <item>\"Web API\" seçeneğini işaretleyip kaydedin</item>
+        <item>Client ID değerini buraya kopyalayın</item>
+    </string-array>
+    <string-array name="key_bodies_spotify">
+        <item>Her gün kullandığınız Spotify hesabıyla oturum açın. Geliştirici koşullarını kabul etmeniz istenirse kabul edin.</item>
+        <item>\"Create app\" düğmesine basın. Ad ve açıklama size kalmış, örneğin \"Trackhop\". \"Website\" alanını boş bırakın.</item>
+        <item>\"Redirect URIs\" alanına aşağıdaki adresi yapıştırın ve \"Add\" düğmesine basın. Bu olmadan oturum açma uygulamaya geri dönemez.</item>
+        <item>\"Which API/SDKs are you planning to use?\" altında \"Web API\" seçeneğini işaretleyin, koşulları kabul edin ve \"Save\" düğmesine basın. \"Web API\" gri görünüyorsa o hesabın Premium\'u yoktur ve Spotify ona anahtar vermez.</item>
+        <item>Spotify\'da az önce oluşturduğunuz uygulamayı açın, \"Settings\" düğmesine basın ve \"Client ID\" değerini kopyalayın. Client secret gerekmez.</item>
+    </string-array>
+    <string-array name="key_titles_youtube">
+        <item>Google\'ın sayfasını açın</item>
+        <item>İstemci türünü kontrol edin</item>
+        <item>YouTube API\'sini etkinleştirin</item>
+        <item>İstemci dosyasını indirin</item>
+        <item>Anahtarı buraya getirin</item>
+    </string-array>
+    <string-array name="key_bodies_youtube">
+        <item>YouTube oynatma listelerini eşitleyeceğiniz Gmail ile oturum açın. Tercihen kişisel bir Gmail.</item>
+        <item>Google\'ın önerdiği projeyi tutun ya da birini seçin, istemci türünün \"Masaüstü uygulaması\" olduğunu kontrol edin, şartları kabul edip \"Devam\"a basın.</item>
+        <item>Bu sayfa aynı proje için YouTube Data API v3\'ü etkinleştirir: üstte proje adını kontrol edin ve \"Etkinleştir\"e basın.</item>
+        <item>İstemci sayfasına dönünce \"JSON\'u indir\"e basın. İsterseniz bunun yerine istemci kimliğini ve gizli anahtarı kopyalayın.</item>
+        <item>İndirdiğiniz dosyayı içe aktarın ya da iki kodu boşluksuz yapıştırın. Sonra aynı Gmail ile oturum açın: bu anahtarı yalnızca o kullanabilir, başka bir Google hesabı için bir tane daha oluşturun. Google, Trackhop yerine projenizin adını gösterir: bu normaldir.</item>
+    </string-array>
+    <string-array name="key_titles_tidal">
+        <item>TIDAL\'ın geliştirici sayfasını açın</item>
+        <item>Uygulamayı oluşturun</item>
+        <item>Bu adresi TIDAL\'a yapıştırın</item>
+        <item>İzinleri işaretleyin</item>
+        <item>Client ID değerini buraya kopyalayın</item>
+    </string-array>
+    <string name="note_not_removed_limited">Bu sefer %1$d şarkı kaldırılmadı (%2$s istekleri sınırladı): sonraki çalıştırma kalanları kaldırır.</string>
 </resources>

@@ -148,25 +148,23 @@ internal object LibraryReader {
     /**
      * The songs of [p]'s lists that [pick] reads (all of them when null: liked songs and every playlist made,
      * at most [HopbackLibrary.MAX_PLAYLISTS]). [onProgress] gets (lists read, lists to read). A list that cannot
-     * be read is skipped.
+     * be read is counted ([HopbackLibrary.Read.unread]); asking again reads only those, the others are kept.
      */
-    suspend fun read(ctx: Context, p: MusicProvider, pick: Wrapped.LibraryPick? = null, onProgress: (Int, Int) -> Unit = { _, _ -> }): List<Track> {
-        val toRead = HopbackLibrary.toRead(shelf(ctx, p), pick)
-        val out = ArrayList<Track>()
-        toRead.forEachIndexed { i, pl ->
-            onProgress(i, toRead.size)
+    suspend fun read(ctx: Context, p: MusicProvider, pick: Wrapped.LibraryPick? = null, onProgress: (Int, Int) -> Unit = { _, _ -> }): HopbackLibrary.Read =
+        HopbackLibrary.read(HopbackLibrary.toRead(shelf(ctx, p), pick), onProgress) { pl ->
             val key = p.id to pl.id
-            val kept = synchronized(lists) { lists[key]?.takeIf { fresh(it.first) }?.second }
-            if (kept != null) out += kept
-            else try {
-                val got = p.tracks(ctx, pl.id)
-                synchronized(lists) { lists[key] = System.currentTimeMillis() to got }
-                out += got
-            } catch (e: CancellationException) { throw e } catch (_: Exception) { }
+            synchronized(lists) { lists[key]?.takeIf { fresh(it.first) }?.second }
+                ?: p.tracks(ctx, pl.id).also { got -> synchronized(lists) { lists[key] = System.currentTimeMillis() to got } }
         }
-        onProgress(toRead.size, toRead.size)
-        return out
-    }
+}
+
+/** Some lists could not be read, so their songs are missing from what is shown; [onRetry] reads them again. */
+@Composable
+internal fun UnreadNote(unread: Int, onRetry: (() -> Unit)?) {
+    if (unread > 0) PageNote(
+        pluralStringResource(R.plurals.discover_lists_unread, unread, unread), tone = Tone.Warning,
+        trailing = onRetry?.let { { TextButton(onClick = it) { Text(stringResource(R.string.artists_retry)) } } },
+    )
 }
 
 internal fun discoverLocale(ctx: Context): Locale = ctx.resources.configuration.locales[0]
@@ -327,10 +325,11 @@ internal fun WrappedPage(
 
     // [sel] and [per]: what to read, the page's choice unless the sheet just made another (it is kept in the
     // settings too, but read back only on the next composition).
-    fun run(sel: HopbackSelection = selection, per: Listening.Period? = period) {
+    // [instead]: the Hopback with playlists missing that this one is made again for, whose place it takes.
+    fun run(sel: HopbackSelection = selection, per: Listening.Period? = period, instead: Wrapped.Saved? = null) {
         WrappedRun.error = null; WrappedRun.empty = false; WrappedRun.missingScope = null
         val onDone = { saved: Wrapped.Saved ->
-            store.update { d -> d.copy(wrapped = Wrapped.remember(d.wrapped, saved)) }
+            store.update { d -> d.copy(wrapped = Wrapped.remember(d.wrapped.filter { instead == null || it.id != instead.id || saved.unread > instead.unread }, saved)) }
             shownId = saved.id
             playing = true
         }
@@ -391,6 +390,8 @@ internal fun WrappedPage(
     val result: @Composable () -> Unit = {
         if (busy) WrappedLoading(readingFrom, reading, current, WrappedRun.coverSearch, WrappedRun.readsPlaylists)
         else if (shown != null && card != null) {
+            // Made again only while it is the last one: the choice kept is the one it was made from.
+            UnreadNote(shown.unread, if (shown.id == history.first().id) ({ run(instead = shown) }) else null)
             // The story first (card after card, full screen); the page below it keeps every figure.
             ToolPrimaryButton(stringResource(R.string.hopback_card_play), onClick = { playing = true }, icon = Icons.Filled.PlayArrow)
             if (playing) com.xlollx.songport.ui.hopback.HopbackStoryDialog(shown) { playing = false }
@@ -1295,11 +1296,17 @@ internal object WrappedRun {
             val origin = HashMap<Track, String>()
             // What was read of each library, for the cards' "made from" line.
             val kept = ArrayList<Wrapped.Library>()
+            // The lists that could not be read: said on the Hopback; with no songs at all, the failure is the answer.
+            var unread = 0
+            var failure: Exception? = null
             for (p in read) {
                 current = p.id
-                val got = LibraryReader.read(ctx, p, picks[p.id]) { done, total ->
+                val r = LibraryReader.read(ctx, p, picks[p.id]) { done, total ->
                     reading = reading + (p.id to Triple(done, total, reading[p.id]?.third ?: 0))
                 }
+                val got = r.tracks
+                unread += r.unread
+                if (failure == null) failure = r.error
                 reading = reading + (p.id to Triple(reading[p.id]?.second ?: 1, reading[p.id]?.second ?: 1, got.size))
                 if (got.isNotEmpty()) {
                     all += got; used += p; for (t in got) origin.putIfAbsent(t, p.serviceId)
@@ -1314,7 +1321,7 @@ internal object WrappedRun {
                 val only = if (from != null && period != null)
                     Wrapped.fromArtistsOnly(artists, Wrapped.services(listOf(connector(from))).first(), period, year, System.currentTimeMillis())
                 else null
-                if (only == null) empty = true
+                if (only == null) { if (failure != null) throw failure; empty = true }
                 else {
                     Store.get(ctx).update { d -> d.copy(wrapped = Wrapped.remember(d.wrapped, only)) }
                     runCatching { onDone(only) }
@@ -1335,7 +1342,7 @@ internal object WrappedRun {
                 } catch (e: CancellationException) { throw e } catch (_: Exception) { } finally { coverSearch = false }
                 val saved = Wrapped.save(
                     s, Wrapped.services(used.map(::connector)), year, System.currentTimeMillis(), covers = synchronized(covers) { covers.toList() },
-                    songCovers = synchronized(songCovers) { songCovers.toList() }, libraries = kept,
+                    songCovers = synchronized(songCovers) { songCovers.toList() }, libraries = kept, unread = unread,
                 )
                     .let { w -> if (from != null && artists.isNotEmpty()) Wrapped.withArtists(w, artists, Wrapped.services(listOf(connector(from))).first()) else w }
                 // Kept even if the page is gone: the store is the app's, not the page's.
@@ -1371,7 +1378,7 @@ internal object WrappedRun {
 
     /** [p]'s report for [period], with YouTube Music's recent plays carrying their videos' own pictures as covers. */
     private suspend fun report(ctx: Context, source: Listening.Source, p: MusicProvider, period: Listening.Period): Listening.Report =
-        readListening(ctx, source, p, period).let { r ->
+        readListening(ctx, source, p, period) { songs -> reading = mapOf(p.id to Triple(0, 0, songs)) }.let { r ->
             if (source != Listening.Source.YTM) r
             else r.copy(tracks = r.tracks.map { it.copy(cover = com.xlollx.songport.sync.DeezerCatalog.ownCover(it.track.id, p.serviceId).lastOrNull()) })
         }

@@ -3,8 +3,11 @@ package com.xlollx.songport.sync
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.data.QuotaDay
 import com.xlollx.songport.data.StoreData
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /**
  * Contatore della quota API di YouTube. E' un limite di Google, non di Trackhop, azzerato a
@@ -29,7 +32,15 @@ object QuotaMeter {
     /** Where the day's searches are kept, next to the units of [serviceId]. */
     private fun searchKey(serviceId: String) = "$serviceId#search"
 
-    fun dayKey(): String = LocalDate.now(ZoneId.of("America/Los_Angeles")).toString()
+    /** Google counts the day where it is: midnight Pacific time. */
+    private val PACIFIC = ZoneId.of("America/Los_Angeles")
+
+    fun dayKey(): String = LocalDate.now(PACIFIC).toString()
+
+    /** When the day's quota renews, as a time of day in [zone] (the phone's): "09:00" in Rome, "00:00" in California. */
+    fun renewsAt(now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()): String =
+        now.atZone(PACIFIC).toLocalDate().plusDays(1).atStartOfDay(PACIFIC).withZoneSameInstant(zone)
+            .format(DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT))
 
     fun add(ctx: Env, serviceId: String, units: Long) {
         if (units <= 0) return

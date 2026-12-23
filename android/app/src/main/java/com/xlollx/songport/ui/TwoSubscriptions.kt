@@ -89,6 +89,8 @@ private object SubscriptionsKept {
     var current by mutableStateOf<String?>(null)
     var pair by mutableStateOf<Pair<MusicProvider, MusicProvider>?>(null)
     var result by mutableStateOf<LibraryOverlap.Result?>(null)
+    /** The playlists of the two that could not be read: their songs are missing from [result]. */
+    var unread by mutableStateOf(0)
     var error by mutableStateOf<String?>(null)
     var bitmaps by mutableStateOf<Map<Cards.Format, Bitmap>?>(null)
 }
@@ -139,14 +141,15 @@ internal fun SubscriptionsPage(snackbar: SnackbarHostState, onGoToAccounts: () -
         kept.pair = pa to pb; kept.reading = emptyMap(); kept.current = pa.id
         AppWork.scope.launch {
             try {
-                val ta = LibraryReader.read(ctx, pa) { d, t -> kept.reading = kept.reading + (pa.id to (d to t)) }
+                val ta = LibraryReader.read(ctx, pa) { d, t -> kept.reading = kept.reading + (pa.id to (d to t)) }.orThrow()
                 // Read a moment ago and kept: no progress came, it is read all the same.
                 kept.reading = kept.reading + (pa.id to (kept.reading[pa.id] ?: (1 to 1)))
                 kept.current = pb.id
-                val tb = LibraryReader.read(ctx, pb) { d, t -> kept.reading = kept.reading + (pb.id to (d to t)) }
+                val tb = LibraryReader.read(ctx, pb) { d, t -> kept.reading = kept.reading + (pb.id to (d to t)) }.orThrow()
                 kept.current = null
                 val store = Store.get(ctx)
-                val r = withContext(Dispatchers.Default) { LibraryOverlap.compute(ta, tb) { t -> store.cachedMatch(pa.id, t.id, pb.id) } }
+                val r = withContext(Dispatchers.Default) { LibraryOverlap.compute(ta.tracks, tb.tracks) { t -> store.cachedMatch(pa.id, t.id, pb.id) } }
+                kept.unread = ta.unread + tb.unread
                 kept.result = r
                 if (LibraryOverlap.verdict(r) != null) {
                     val card = overlapCard(ctx, pa, pb, r)
@@ -201,7 +204,10 @@ internal fun SubscriptionsPage(snackbar: SnackbarHostState, onGoToAccounts: () -
         when {
             kept.busy && shownPair != null -> ReadingCard(shownPair, kept.reading, kept.current)
             err != null -> ToolError(err, onRetry = if (a != null && b != null) ({ run() }) else null)
-            result != null && shownPair != null -> OverlapResult(shownPair.first, shownPair.second, result, monthlyOf(shownPair.first), monthlyOf(shownPair.second), money, kept.bitmaps)
+            result != null && shownPair != null -> {
+                UnreadNote(kept.unread, if (a != null && b != null) ({ run() }) else null)
+                OverlapResult(shownPair.first, shownPair.second, result, monthlyOf(shownPair.first), monthlyOf(shownPair.second), money, kept.bitmaps)
+            }
         }
     }
     // The answer first once there is one (or one on its way), what was asked under it.

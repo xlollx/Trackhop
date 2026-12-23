@@ -104,22 +104,37 @@ class AnghamiWebClient(private val host: WebHost, private val transport: Transpo
     /** The liked songs' list id ("$…LIKED#" playlist), or null when the account has none yet. */
     private fun likedListId(): String? = parseLikedId(get("GETplaylists"))
 
-    fun tracks(playlistId: String): List<TrackDto> {
+    fun tracks(playlistId: String): List<TrackDto> = counted(playlistId).tracks
+
+    /**
+     * A playlist's songs with Anghami's own count of them (`PlaylistCount`; null when it gave none)
+     * and the songs its pages name (`songorder`) and never send. The count may hold songs Anghami no
+     * longer sends, so a listing under it is not refused here: Trackhop has the count (the playlists'
+     * own, and this one for the liked songs) and removes nothing on a listing short of it.
+     */
+    private fun counted(playlistId: String): LikedRead {
         val first = get("GETplaylistdata", mapOf("playlistid" to playlistId, "buffered" to "1"))
-        val total = first["PlaylistCount"].str?.toIntOrNull() ?: 0
+        // Without a count the pages are read until one brings nothing new, not the first alone.
+        val total = first["PlaylistCount"].str?.toIntOrNull()
         val out = LinkedHashMap<String, TrackDto>()
+        val named = LinkedHashSet(orderOf(first))
         parseSongs(first).forEach { out[it.id] = it }
         var page = 1
-        while (out.size < total && page < MAX_PAGES) {
-            val more = parseSongs(get("GETplaylistdata", mapOf("playlistid" to playlistId, "buffered" to "1", "page" to "$page"))).filter { it.id !in out }
+        while (out.size < (total ?: Int.MAX_VALUE) && page < MAX_PAGES) {
+            val next = get("GETplaylistdata", mapOf("playlistid" to playlistId, "buffered" to "1", "page" to "$page"))
+            val more = parseSongs(next).filter { it.id !in out }
             if (more.isEmpty()) break
+            named += orderOf(next)
             more.forEach { out[it.id] = it }
             page++
         }
-        return out.values.toList()
+        return LikedRead(out.values.toList(), total, named.filter { it !in out }.map { TrackDto(id = it, title = "") })
     }
 
-    fun liked(): List<TrackDto> = likedListId()?.let { tracks(it) } ?: emptyList()
+    fun liked(): List<TrackDto> = likedCounted().tracks
+
+    /** The liked songs as [counted] reads their list; an account without one yet has none. */
+    fun likedCounted(): LikedRead = likedListId()?.let { counted(it) } ?: LikedRead(emptyList(), 0)
 
     fun search(query: String, max: Int = 10): List<TrackDto> {
         val params = mapOf(
@@ -258,11 +273,14 @@ class AnghamiWebClient(private val host: WebHost, private val transport: Transpo
                 durationMs = (seconds * 1000).toLong(), year = text(8)?.toIntOrNull())
         }
 
+        /** The ids a page of a playlist names, in the playlist's order (its `songorder`). */
+        fun orderOf(page: JsonElement?): List<String> = page["songorder"].str?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+
         fun parseSongs(page: JsonElement?): List<TrackDto> {
             val listed = page["sections"].arr.filter { it["type"].str == "song" }.flatMap { s -> s["data"].arr.mapNotNull { parseSong(it) } }
             val buffered = page["songbuffers"].arr.mapNotNull { e -> e.str?.let { parseBuffer(it) } }
             val all = (listed + buffered).distinctBy { it.id }
-            val order = page["songorder"].str?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+            val order = orderOf(page)
             if (order.isEmpty()) return all
             val byId = all.associateBy { it.id }
             return order.mapNotNull { byId[it] } + all.filter { it.id !in order }

@@ -13,6 +13,8 @@ import java.nio.file.attribute.PosixFilePermissions
 
 /** Writes [text] to [file] atomically (temporary file, then rename), readable by the owner only. */
 internal fun writePrivate(file: File, text: String) {
+    // Not from a person's Trackhop that a shared server stopped: its folder is another one's now, or gone.
+    com.xlollx.songport.data.AtomicFiles.refuseIfStopped()
     file.parentFile?.mkdirs()
     val tmp = File(file.parentFile, file.name + ".tmp")
     try {
@@ -36,7 +38,12 @@ internal fun writePrivate(file: File, text: String) {
  * `<name>.damaged-<time>`, before anything is written over it, and the log says so. What it held
  * (the sign-ins, the notification channels) starts empty; the copy is what a repair starts from.
  */
-internal fun keepDamaged(file: File): File? = runCatching {
+internal fun keepDamaged(file: File): File? = copyAside(file).also {
+    Log.add("storage", "${file.name} could not be read, so what it held starts empty" + (it?.let { k -> "; the unreadable file is kept as ${k.name}" } ?: ""))
+}
+
+/** The copy [keepDamaged] keeps, without its line in the log (the caller says what was lost); null when it could not be made. */
+internal fun copyAside(file: File): File? = runCatching {
     // A name of its own: two set aside in the same millisecond each keep theirs (-2, -3…), never one over the other.
     val stamp = "${file.name}.damaged-${System.currentTimeMillis()}"
     val keep = generateSequence(1) { it + 1 }.map { File(file.parentFile, if (it == 1) stamp else "$stamp-$it") }.first { it.createNewFile() }
@@ -44,9 +51,7 @@ internal fun keepDamaged(file: File): File? = runCatching {
     runCatching { Files.setPosixFilePermissions(keep.toPath(), PosixFilePermissions.fromString("rw-------")) }
     file.inputStream().use { i -> java.io.FileOutputStream(keep).use { i.copyTo(it) } }
     keep
-}.getOrNull().also {
-    Log.add("storage", "${file.name} could not be read, so what it held starts empty" + (it?.let { k -> "; the unreadable file is kept as ${k.name}" } ?: ""))
-}
+}.getOrNull()
 
 /** [file]'s JSON read by [decode], or [empty] when it is not there; unreadable, it is kept aside ([keepDamaged]) and [onDamaged] told. */
 private fun <T> readOrKeep(file: File, empty: T, onDamaged: (File?) -> Unit = {}, decode: (String) -> T): T {

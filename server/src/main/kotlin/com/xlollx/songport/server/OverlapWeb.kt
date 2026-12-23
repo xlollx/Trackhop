@@ -1,11 +1,11 @@
 package com.xlollx.songport.server
 
-import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.sync.HopbackLibrary
 import com.xlollx.songport.sync.LibraryOverlap
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
@@ -34,21 +34,20 @@ internal object Overlap {
     /** The connected music services (not the scrobblers, not files). */
     fun services(env: Env) = Providers.connectors().filter { it.requiresAuth && it.isConnected(env) && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING && it !is LocalFilesProvider }
 
-    suspend fun read(env: Env, p: MusicProvider, progress: (String) -> Unit): List<Track> {
+    /** [result], with how many of the two libraries' lists could not be read: their songs are missing from it. */
+    class Compared(val result: LibraryOverlap.Result, val unread: Int)
+
+    /** [p]'s library; a list that cannot be read is counted, and nothing read at all is the service's refusal. */
+    suspend fun read(env: Env, p: MusicProvider, progress: (String) -> Unit): HopbackLibrary.Read {
         val liked = p.libraryEntries(env, asTarget = false).filter { it.id == MusicProvider.LIKED_ID }
         val lists = (liked + p.playlists(env).filter { it.ownedByMe }).take(MAX_PLAYLISTS)
-        val out = ArrayList<Track>()
-        lists.forEachIndexed { i, pl ->
-            progress("${p.label(env)}: playlist ${i + 1} of ${lists.size}")
-            try { out += p.tracks(env, pl.id) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { }
-        }
-        return out
+        return HopbackLibrary.read(lists, { done, total -> if (done < total) progress("${p.label(env)}: playlist ${done + 1} of $total") }) { p.tracks(env, it.id) }.orThrow()
     }
 
-    suspend fun compare(env: ServerEnv, a: MusicProvider, b: MusicProvider, progress: (String) -> Unit = {}): LibraryOverlap.Result {
+    suspend fun compare(env: ServerEnv, a: MusicProvider, b: MusicProvider, progress: (String) -> Unit = {}): Compared {
         val ta = read(env, a, progress)
         val tb = read(env, b, progress)
-        return LibraryOverlap.compute(ta, tb) { t -> env.store.cachedMatch(a.id, t.id, b.id) }
+        return Compared(LibraryOverlap.compute(ta.tracks, tb.tracks) { t -> env.store.cachedMatch(a.id, t.id, b.id) }, ta.unread + tb.unread)
     }
 
     fun verdict(r: LibraryOverlap.Result, a: String, b: String): String = when (LibraryOverlap.verdict(r)) {
@@ -82,10 +81,11 @@ internal fun Web.overlapPage(r: Web.Req) {
         val pa = r.form["priceA"]?.let { LibraryOverlap.parsePrice(it) }?.let { LibraryOverlap.monthly(it, r.form["yearlyA"] == "on") }
         val pb = r.form["priceB"]?.let { LibraryOverlap.parsePrice(it) }?.let { LibraryOverlap.monthly(it, r.form["yearlyB"] == "on") }
         val task = Tasks.startOnce(title, "/tools/overlap", { env.log("overlap", it) }, env.owner, env.marks) { t ->
-            val res = Overlap.compare(env, a, b) { t.progress = "Reading $it" }
+            val compared = Overlap.compare(env, a, b) { t.progress = "Reading $it" }
+            val res = compared.result
             val kept = Overlap.Kept(a.label(env) + "\u0000" + b.label(env), res)
             Overlap.last[key] = kept
-            overlapHtml(a.label(env), b.label(env), res, pa, pb, kept.id)
+            ServerWrapped.unreadNote(compared.unread, "/tools/overlap") + overlapHtml(a.label(env), b.label(env), res, pa, pb, kept.id)
         } ?: return redirect(r.ex, "/tools/overlap?err=${q("A comparison is already running.")}")
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
@@ -123,11 +123,12 @@ internal fun Web.apiOverlap(method: String, rest: List<String>, body: () -> Json
     val pa = services.firstOrNull { it.id == b.text("a") }
     val pb = services.firstOrNull { it.id == b.text("b") }
     if (pa == null || pb == null || pa.id == pb.id) return true.also { error(400, "\"a\" and \"b\" are two different connected music services.") }
-    val res = runCatching { runBlocking { Overlap.compare(env, pa, pb) } }.getOrElse { return true.also { _ -> error(502, it.message ?: "Error") } }
+    val compared = runCatching { runBlocking { Overlap.compare(env, pa, pb) } }.getOrElse { return true.also { _ -> error(502, it.message ?: "Error") } }
+    val res = compared.result
     Overlap.last[env.owner] = Overlap.Kept(pa.label(env) + "\u0000" + pb.label(env), res)
     json(200, buildJsonObject {
         put("a", pa.id); put("b", pb.id); put("songsA", res.sizeA); put("songsB", res.sizeB); put("both", res.common.size); put("percent", res.percent)
-        put("coveredA", res.coveredA); put("coveredB", res.coveredB)
+        put("coveredA", res.coveredA); put("coveredB", res.coveredB); put("unread", compared.unread)
         put("verdict", LibraryOverlap.verdict(res)?.name?.lowercase()?.let { JsonPrimitive(it) } ?: JsonNull)
         put("summary", Overlap.verdict(res, pa.label(env), pb.label(env)))
         put("onlyA", JsonArray(res.onlyA.map { trackRef(it) })); put("onlyB", JsonArray(res.onlyB.map { trackRef(it) }))

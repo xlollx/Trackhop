@@ -138,7 +138,7 @@
     <string name="connected_as">Połączono jako %1$s</string>
     <string name="not_connected">Nie połączono</string>
     <string name="not_configured">Wymaga konfiguracji</string>
-    <string name="not_configured_hint">Trackhop nie zawiera kluczy serwisów. Utwórz własny bezpłatny klucz na stronie dla deweloperów danego serwisu: zajmuje to około dwóch minut, a aplikacja prowadzi cię krok po kroku.</string>
+    <string name="not_configured_hint">Trackhop nie zawiera kluczy serwisów. Utwórz własny bezpłatny klucz na stronie dla deweloperów danego serwisu: zajmuje to kilka minut, a aplikacja prowadzi cię krok po kroku.</string>
     <string name="setup_now">Skonfiguruj</string>
     <string name="connect">Połącz</string>
     <string name="disconnect">Rozłącz</string>
@@ -235,6 +235,8 @@
     <string name="note_unchanged">Od ostatniego uruchomienia nic się nie zmieniło po żadnej stronie: pominięto.</string>
     <string name="review_share">Udostępnij listę</string>
     <string name="note_search_interrupted">Przeszukano %1$d z %2$d utworów, po czym serwis poprosił o dłuższą przerwę (%3$s). To ograniczenie serwisu, nie błąd Trackhop: to, co znaleziono, zostało zastosowane i zapamiętane. Uruchom synchronizację ponownie za kilka minut, aby kontynuować od tego miejsca.</string>
+    <string name="note_search_daily">Przeszukano %1$d z %2$d utworów, po czym skończył się dzisiejszy limit YouTube (ustala go Google, nie Trackhop). To, co znaleziono, zostało zastosowane i zapamiętane. Wyszukiwanie ruszy dalej od tego miejsca przy pierwszej synchronizacji po %3$s, gdy limit się odnowi.</string>
+    <string name="yt_quota_used">%1$s: dzisiejszy limit YouTube został wykorzystany (ustala go Google, nie Trackhop). Odnawia się o %2$s: spróbuj ponownie po tej godzinie.</string>
     <string name="error_no_removals">%1$s nie może usuwać utworów z playlisty</string>
     <string name="log_notes_title">Uwagi</string>
     <string name="editor_mirror_unsupported">%1$s może tylko dodawać utwory: usunięcia zostaną pominięte.</string>
@@ -261,7 +263,7 @@
     <string name="setup_why_tidal">TIDAL wymaga aplikacji zarejestrowanej na twoje nazwisko. Jest bezpłatna.</string>
     <string name="setup_why_deezer">Deezer nie pozwala już tworzyć nowych aplikacji deweloperskich. Jeśli już ją masz, użyj tu jej Application ID: nadal działa. Jeśli nie, dodaj zamiast tego łącznik Deezer (web): nie wymaga żadnej aplikacji. Stronę przekierowania https zapewnia projekt.</string>
     <string name="setup_why_apple">Token dewelopera należy do twojego konta Apple Developer i wygasa najpóźniej po sześciu miesiącach.</string>
-    <string name="error_dev_mode_limit">%1$s pozwala tylko na garstkę użytkowników na aplikację. Skonfiguruj własne dane dostępowe: to bezpłatne i zajmuje około dwóch minut.</string>
+    <string name="error_dev_mode_limit">%1$s pozwala tylko na garstkę użytkowników na aplikację. Skonfiguruj własne dane dostępowe: to bezpłatne i zajmuje kilka minut.</string>
     <string name="error_network">telefon nie mógł połączyć się z serwisem (błąd DNS). Sprawdź połączenie, ewentualny VPN lub prywatny DNS oraz czy Trackhop może używać danych w tle, a potem spróbuj ponownie.</string>
     <string name="auth_timeout">brak odpowiedzi z przeglądarki, czas minął</string>
 
@@ -391,6 +393,7 @@
     <string name="tools_make_run">Utwórz</string>
     <string name="tools_make_done">Utworzono „%1$s” (utwory: %2$d)</string>
     <string name="tools_make_done_parts">Utworzono playlisty: %1$d, utwory: %2$d</string>
+    <string name="tools_make_partly">Utworzono playlisty: %1$d z %2$d. „Dalej” tworzy pozostałe.</string>
     <string name="tools_make_failed">Nie udało się dodać utworów: %1$d</string>
     <string name="tools_make_cannot_create">%1$s nie pozwala tworzyć playlist stąd.</string>
     <string name="tools_make_copy_suffix">%1$s (kopia)</string>
@@ -733,8 +736,8 @@
     <string name="route_official">Oficjalna ścieżka</string>
     <string name="route_note_web">Logujesz się na własnej stronie serwisu, jak w przeglądarce: Trackhop nigdy nie widzi twojego hasła, zachowuje tylko sesję, zaszyfrowaną w tym telefonie. Nic nie trzeba tworzyć. To nie jest oficjalny interfejs: może przestać działać, gdy strona się zmieni.</string>
     <string name="route_note_web_only">Logujesz się na własnej stronie serwisu, jak w przeglądarce: Trackhop nigdy nie widzi twojego hasła, tylko sesję, zaszyfrowaną w tym telefonie. Nie ma oficjalnego API: może przestać działać, gdy strona się zmieni.</string>
-    <string name="route_note_api">Twój własny bezpłatny klucz API, utworzony na stronie dla deweloperów serwisu w około dwie minuty. Oficjalnie i stabilnie.</string>
-    <string name="route_note_spotify_api">Twój własny bezpłatny klucz API, utworzony na developer.spotify.com w około dwie minuty. Oficjalnie i stabilnie. Spotify pozwala go utworzyć tylko kontom Premium (zasada Spotify od lutego 2026): bez Premium „Web API” pozostaje tam wyszarzone.</string>
+    <string name="route_note_api">Twój własny bezpłatny klucz API, utworzony na stronie dla deweloperów serwisu w kilka minut. Oficjalnie i stabilnie.</string>
+    <string name="route_note_spotify_api">Twój własny bezpłatny klucz API, utworzony na developer.spotify.com w kilka minut. Oficjalnie i stabilnie. Spotify pozwala go utworzyć tylko kontom Premium (zasada Spotify od lutego 2026): bez Premium „Web API” pozostaje tam wyszarzone.</string>
     <string name="route_note_apple_api">Token dewelopera z konta Apple Developer (płatnego). Oficjalnie.</string>
     <string name="route_note_youtube_api">Twój własny klucz Google Cloud (bezpłatny, kilka minut). Oficjalnie, ale dzienny limit jest mały: duże synchronizacje trwają dniami.</string>
     <string name="route_note_api_readonly">Twój własny bezpłatny klucz API. Tylko do odczytu: źródło playlist i ulubionych utworów.</string>
@@ -839,7 +842,7 @@
     <string name="onboarding_step3_title">3. Pozwól jej działać</string>
     <string name="onboarding_step3_desc">Co godzinę, dzień lub tydzień. Utwory, których nie udało się dopasować, trafiają na listę do samodzielnej poprawy.</string>
     <string name="onboarding_security">Logujesz się na własnej stronie każdego serwisu. Trackhop przechowuje w tym telefonie tylko zaszyfrowany, odwoływalny token i nie ma własnego serwera.</string>
-    <string name="onboarding_credentials">Trackhop nie ma własnych kluczy serwisów. Gdy oficjalna ścieżka serwisu go wymaga, tworzysz bezpłatny klucz na jego stronie dla deweloperów, a aplikacja prowadzi cię przez to w około dwie minuty. Twoje dane płyną potem tylko między twoim telefonem a serwisem.</string>
+    <string name="onboarding_credentials">Trackhop nie ma własnych kluczy serwisów. Gdy oficjalna ścieżka serwisu go wymaga, tworzysz bezpłatny klucz na jego stronie dla deweloperów, a aplikacja prowadzi cię przez to w kilka minut. Twoje dane płyną potem tylko między twoim telefonem a serwisem.</string>
     <string name="onboarding_start">Zaczynamy</string>
     <string name="settings_show_onboarding">Pokaż wprowadzenie ponownie</string>
     <string name="paste_list">Wklej listę</string>
@@ -1064,11 +1067,15 @@
     <string name="notif_signin_again_text">Sesja wygasła. Dotknij, aby otworzyć Konta.</string>
     <plurals name="notif_unplayable_text">
         <item quantity="one">%1$d utwór z twoich playlist nie daje się już odtworzyć. Dotknij, aby go zastąpić.</item>
+        <item quantity="few">%1$d utwory z twoich playlist nie dają się już odtworzyć. Dotknij, aby je zastąpić.</item>
+        <item quantity="many">%1$d utworów z twoich playlist nie daje się już odtworzyć. Dotknij, aby je zastąpić.</item>
         <item quantity="other">%1$d utworów z twoich playlist nie daje się już odtworzyć. Dotknij, aby je zastąpić.</item>
     </plurals>
     <string name="notif_wanted_title">Nowych utworów brakuje na twoim serwerze</string>
     <plurals name="notif_wanted_text">
         <item quantity="one">Brakuje %1$d nowego utworu na %2$s. Dotknij, aby go zobaczyć.</item>
+        <item quantity="few">Brakuje %1$d nowych utworów na %2$s. Dotknij, aby je zobaczyć.</item>
+        <item quantity="many">Brakuje %1$d nowych utworów na %2$s. Dotknij, aby je zobaczyć.</item>
         <item quantity="other">Brakuje %1$d nowych utworów na %2$s. Dotknij, aby je zobaczyć.</item>
     </plurals>
     <string name="tools_wanted_only_sync">Tylko: %1$s</string>
@@ -1343,8 +1350,8 @@
     <string name="settings_developer_summary">Dziennik połączeń, raport techniczny, przechwytywanie ruchu.</string>
     <string name="settings_new_look_summary">Karty synchronizacji z liczbami i historią ostatnich uruchomień.</string>
     <string name="settings_log_summary">Ostatnie wyniki synchronizacji i szczegóły techniczne.</string>
-    <string name="first_sync_title">Najpierw połącz swoje serwisy</string>
-    <string name="first_sync_body">Synchronizacja przenosi playlisty z jednego serwisu do drugiego i utrzymuje je na bieżąco. Zacznij od serwisu, w którym jest Twoja muzyka.</string>
+    <string name="first_sync_title">Gdzie jest twoja muzyka?</string>
+    <string name="first_sync_body">Wybierz, od czego zacząć. Inne serwisy dodasz później.</string>
     <string name="first_sync_see_all">Zobacz wszystkie serwisy</string>
     <string name="first_sync_ready_title">Utworzyć pierwszą synchronizację?</string>
     <string name="first_sync_ready_body">%1$s jest połączony. Wybierz jedną z jego playlist i miejsce docelowe.</string>
@@ -1836,6 +1843,12 @@
     <string name="discover_no_services">Najpierw połącz serwis muzyczny, w Kontach.</string>
     <string name="discover_wrapped_intro">Trackhop czyta, czego słuchasz w połączonych serwisach, albo Twoje playlisty, tu na telefonie, i robi z tego kartę. Nic nie jest wysyłane.</string>
     <string name="discover_wrapped_empty">Nie znaleziono utworów w Twoich playlistach.</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="one">Nie udało się odczytać %1$d playlisty: brakuje tu jej utworów.</item>
+        <item quantity="few">Nie udało się odczytać %1$d playlist: brakuje tu ich utworów.</item>
+        <item quantity="many">Nie udało się odczytać %1$d playlist: brakuje tu ich utworów.</item>
+        <item quantity="other">Nie udało się odczytać %1$d playlist: brakuje tu ich utworów.</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">Mój %1$d do dziś</string>
     <string name="discover_wrapped_age">Wiek muzyczny: %1$d</string>
     <string name="discover_wrapped_age_label">Wiek muzyczny</string>
@@ -4403,7 +4416,7 @@
     <string name="log_send_server_done">Dziennik wysłany na Twój serwer.</string>
     <string name="log_send_server_failed">Nie udało się wysłać dziennika: %1$s</string>
     <string name="log_send_server_auto">Wyślij dziennik po nieudanej synchronizacji</string>
-    <string name="log_send_server_auto_desc">Gdy synchronizacja się nie powiedzie, wyśle też dziennik aplikacji (bez tokenów i adresów) na Twój serwer Trackhop, który trzyma go kilka dni.</string>
+    <string name="log_send_server_auto_desc">Gdy synchronizacja się nie powiedzie, wyśle też dziennik aplikacji (bez tokenów i adresów, które rozpozna) na Twój serwer Trackhop, który trzyma go kilka dni.</string>
     <string name="wanted_folder_lost">Folder jest już niedostępny: został usunięty albo Trackhop utracił do niego dostęp. Wybierz go ponownie. Twoje synchronizacje nie są dotknięte.</string>
     <string name="wanted_folder_foreign">Pominięto, Trackhop go nie utworzył: %1$s. Zmień nazwę lub usuń go, a zostanie zapisany.</string>
     <string name="wanted_folder_failed">Nie udało się zapisać listy w folderze: %1$s</string>
@@ -4739,15 +4752,21 @@
     <string name="web_lidarr_url_host">Adres musi zawierać nazwę hosta, na przykład http://lidarr:8686.</string>
     <string name="web_lidarr_url_query">Adres to adres samego Lidarr, bez części ? ani # (podstawa URL, np. /lidarr, jest w porządku).</string>
     <plurals name="web_lidarr_would_send">
-        <item quantity="one">Do wysłania: %1$d utworów</item>
+        <item quantity="one">Do wysłania: %1$d utwór</item>
+        <item quantity="few">Do wysłania: %1$d utwory</item>
+        <item quantity="many">Do wysłania: %1$d utworów</item>
         <item quantity="other">Do wysłania: %1$d utworów</item>
     </plurals>
     <plurals name="web_lidarr_artists_added">
         <item quantity="one">Dodani artyści: %1$d</item>
+        <item quantity="few">Dodani artyści: %1$d</item>
+        <item quantity="many">Dodani artyści: %1$d</item>
         <item quantity="other">Dodani artyści: %1$d</item>
     </plurals>
     <plurals name="web_lidarr_monitored_searched">
         <item quantity="one">Monitorowane i wyszukane utwory: %1$d</item>
+        <item quantity="few">Monitorowane i wyszukane utwory: %1$d</item>
+        <item quantity="many">Monitorowane i wyszukane utwory: %1$d</item>
         <item quantity="other">Monitorowane i wyszukane utwory: %1$d</item>
     </plurals>
     <string name="web_lidarr_n_already">Już monitorowane: %1$d</string>
@@ -4813,6 +4832,8 @@
     <string name="web_lidarr_running">To już trwa: jego strona jest w Narzędziach, zadania w tle.</string>
     <plurals name="web_lidarr_left_out">
         <item quantity="one">Pominięte utwory znalezione tylko w playlistach Spotify: %1$d.</item>
+        <item quantity="few">Pominięte utwory znalezione tylko w playlistach Spotify: %1$d.</item>
+        <item quantity="many">Pominięte utwory znalezione tylko w playlistach Spotify: %1$d.</item>
         <item quantity="other">Pominięte utwory znalezione tylko w playlistach Spotify: %1$d.</item>
     </plurals>
     <string name="web_lidarr_mb_failed">Wyszukiwanie w MusicBrainz nie powiodło się.</string>
@@ -5138,4 +5159,82 @@
     <string name="whats_new_24_split_body">Narzędzia › Nowa playlista z… › Podziel: playlista na wykonawcę lub album, wybrane utwory albo równe części, z podglądem, zanim cokolwiek powstanie.</string>
     <string name="whats_new_24_chooser_title">Nowy wybór serwisu</string>
     <string name="whats_new_24_chooser_body">Najpierw rodzaj serwisu, potem serwis. W synchronizacji już połączone konto jest używane, a nie dodawane ponownie.</string>
+    <string name="diag_read_first">Przeczytaj, zanim opublikujesz. Trackhop usuwa klucze, adresy i nazwy kont, które rozpozna; nazwy playlist, utworów i wykonawców zostają.</string>
+    <string name="first_group_key">Z twoim własnym, darmowym kluczem</string>
+    <string name="first_group_key_note">Tworzysz go tylko raz. Aplikacja cię poprowadzi.</string>
+    <string name="first_group_ready">Gotowe od razu, bez klucza</string>
+    <string name="first_note_premium">Wymaga Spotify Premium</string>
+    <string name="first_note_daily">%1$d nowych utworów dziennie</string>
+    <string name="first_note_account">Z twoim kontem %1$s</string>
+    <string name="first_server_note">Navidrome, Jellyfin, Plex i inne</string>
+    <string name="first_file">Plik lub wklejona lista</string>
+    <string name="first_file_note">CSV, M3U albo jeden utwór w wierszu</string>
+    <string name="first_charts_note">Top 100 każdego kraju</string>
+    <string name="key_step_of">Krok %1$d z %2$d</string>
+    <string name="key_next">Gotowe, dalej</string>
+    <string name="key_have_id">Mam już Client ID</string>
+    <string name="key_come_back">Potem wróć tutaj: aplikacja zostanie na tym kroku.</string>
+    <string name="key_id_wrong">To nie jest Client ID. Skopiuj sam Client ID, w całości, bez spacji i bez adresu strony.</string>
+    <string name="key_id_secret">To jest Client secret. Tutaj wpisz Client ID: jest na tej samej stronie.</string>
+    <string name="key_no_browser">Żadna przeglądarka nie może otworzyć tej strony. Skopiuj jej adres:</string>
+    <string name="key_here_again">Tu była przerwa. Gdy skończysz, dotknij „Gotowe, dalej”.</string>
+    <string name="key_open_site">Otwórz %1$s</string>
+    <string name="key_open_app">Otwórz swoją aplikację w %1$s</string>
+    <string name="key_premium_title">Czy twoje konto Spotify ma Premium?</string>
+    <string name="key_premium_body">Spotify daje klucz tylko kontom z Premium. To zasada Spotify, nie Trackhop.</string>
+    <string name="key_premium_yes">Tak, mam Premium</string>
+    <string name="key_no_title">Bez Premium Spotify nie da klucza</string>
+    <string name="key_no_body">Ta wersja nie może odczytać twoich playlist ze Spotify. Nadal możesz:</string>
+    <string name="key_no_shared">Użyć klucza osoby, która ma Premium</string>
+    <string name="key_no_shared_note">Ta osoba tworzy klucz i dodaje cię do jego użytkowników: do 5 osób.</string>
+    <string name="key_no_other">Połączyć inny serwis</string>
+    <string name="key_no_other_note">YouTube Music lub TIDAL, z twoim darmowym kluczem.</string>
+    <string name="key_no_local">Zacząć od serwera, pliku lub listy</string>
+    <string name="key_no_local_note">Gotowe od razu, bez klucza.</string>
+    <string name="key_left_at">%1$s: jesteś na kroku %2$d z %3$d.</string>
+    <string name="key_left_shared">%1$s: czekasz na klucz osoby, która ma Premium.</string>
+    <string name="key_connect_other">Połącz inny serwis</string>
+    <string name="help_share_key_title">Udostępnianie klucza Spotify</string>
+    <string name="help_share_key_body">Opcjonalnie: na stronie Spotify, w twojej aplikacji, „User Management” pozwala dodać do 5 innych kont Spotify (nazwa i e-mail), które mogą korzystać z twojego klucza, na przykład członków rodziny.</string>
+    <string-array name="key_shared_steps">
+        <item>Osoba z Premium loguje się na developer.spotify.com swoim kontem i tworzy aplikację: z zaznaczonym „Web API” i adresem poniżej w „Redirect URIs”.</item>
+        <item>W tej aplikacji, w „User Management”, dodaje twoje imię i e-mail twojego konta Spotify.</item>
+        <item>Wysyła ci „Client ID” aplikacji. Wklej go tutaj, a potem zaloguj się własnym kontem Spotify.</item>
+    </string-array>
+    <string-array name="key_titles_spotify">
+        <item>Otwórz stronę dla deweloperów Spotify</item>
+        <item>Utwórz aplikację</item>
+        <item>Wklej ten adres w Spotify</item>
+        <item>Zaznacz „Web API” i zapisz</item>
+        <item>Skopiuj tutaj Client ID</item>
+    </string-array>
+    <string-array name="key_bodies_spotify">
+        <item>Zaloguj się kontem Spotify, którego używasz na co dzień. Jeśli pojawi się prośba o akceptację warunków dla deweloperów, zaakceptuj je.</item>
+        <item>Naciśnij „Create app”. Nazwa i opis są dowolne, na przykład „Trackhop”. Pole „Website” zostaw puste.</item>
+        <item>W „Redirect URIs” wklej adres poniżej i naciśnij „Add”. Bez niego logowanie nie wróci do aplikacji.</item>
+        <item>W „Which API/SDKs are you planning to use?” zaznacz „Web API”, zaakceptuj warunki i naciśnij „Save”. Jeśli „Web API” jest wyszarzone, to konto nie ma Premium i Spotify nie da mu klucza.</item>
+        <item>W Spotify otwórz utworzoną przed chwilą aplikację, naciśnij „Settings” i skopiuj „Client ID”. Client secret nie jest potrzebny.</item>
+    </string-array>
+    <string-array name="key_titles_youtube">
+        <item>Otwórz stronę Google</item>
+        <item>Sprawdź typ klienta</item>
+        <item>Włącz API YouTube</item>
+        <item>Pobierz plik klienta</item>
+        <item>Przenieś klucz tutaj</item>
+    </string-array>
+    <string-array name="key_bodies_youtube">
+        <item>Zaloguj się Gmailem, którego playlisty YouTube będziesz synchronizować. Najlepiej prywatnym.</item>
+        <item>Zostaw projekt proponowany przez Google lub wybierz inny, sprawdź, czy typ klienta to „Aplikacja komputerowa”, zaakceptuj warunki i naciśnij „Dalej”.</item>
+        <item>Ta strona włącza YouTube Data API v3 dla tego samego projektu: sprawdź nazwę projektu u góry i naciśnij „Włącz”.</item>
+        <item>Po powrocie na stronę klienta naciśnij „Pobierz JSON”. Jeśli wolisz, skopiuj zamiast tego identyfikator klienta i tajny klucz.</item>
+        <item>Zaimportuj pobrany plik albo wklej oba kody bez spacji. Potem zaloguj się tym samym Gmailem: tylko on może używać tego klucza, dla innego konta Google utwórz kolejny. Google pokazuje nazwę twojego projektu, a nie Trackhop: to normalne.</item>
+    </string-array>
+    <string-array name="key_titles_tidal">
+        <item>Otwórz stronę dla deweloperów TIDAL</item>
+        <item>Utwórz aplikację</item>
+        <item>Wklej ten adres w TIDAL</item>
+        <item>Zaznacz uprawnienia</item>
+        <item>Skopiuj tutaj Client ID</item>
+    </string-array>
+    <string name="note_not_removed_limited">Tym razem nie usunięto %1$d utworów (%2$s ograniczył zapytania): następne uruchomienie usunie resztę.</string>
 </resources>

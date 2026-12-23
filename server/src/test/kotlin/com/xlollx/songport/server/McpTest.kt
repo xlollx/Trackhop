@@ -121,6 +121,29 @@ class McpTest {
         assertFalse(env.store.job("j1")!!.favorite)
     }
 
+    @Test fun anArgumentOfTheWrongKindIsAnAnswerNotTheEndOfTheServer() {
+        val answers = stdio(
+            call(1, "get_sync", """{"sync":["Road trip"]}"""),
+            call(2, "review_tracks", """{"sync":{"a":1},"action":"keep","tracks":"all"}"""),
+            """{"jsonrpc":"2.0","id":3,"method":["tools/list"]}""",
+            """{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":{"a":1}}}""",
+            "1",
+            call(5, "list_syncs"),
+        )
+        assertTrue(answers[0].failed())
+        assertTrue(answers[0].text(), answers[0].text().contains("\"sync\" is one text"))
+        assertTrue(answers[1].failed())
+        assertEquals("-32600", answers[2]["error"]!!.jsonObject["code"]!!.jsonPrimitive.content)
+        assertEquals("-32602", answers[3]["error"]!!.jsonObject["code"]!!.jsonPrimitive.content)
+        assertTrue(answers.last().text(), answers.last().text().contains("Road trip"))
+        assertTrue(Json.parseToJsonElement(post(call(6, "get_sync", """{"sync":["Road trip"]}"""), "Bearer ${Api.newToken(env)}").body()).jsonObject.failed())
+        // Every tool, every argument given as a list of lists: an answer each time (the API is not reached: nothing is done).
+        for (t in Mcp.toolNames) {
+            val args = listOf("sync", "syncs", "service", "playlist", "name", "tracks", "action", "keys", "multi", "key", "value", "to", "from", "query", "url", "run", "limit", "days").joinToString(",", "{", "}") { "\"$it\":[[{}]]" }
+            assertTrue(t, Mcp.handle(Json.parseToJsonElement(call(7, t, args)), "test") { throw Cli.Failure(1, "not here") }!!.failed())
+        }
+    }
+
     @Test fun anUnknownMethodOrToolIsAProtocolError() {
         val answers = stdio(
             """{"jsonrpc":"2.0","id":1,"method":"resources/list"}""",
