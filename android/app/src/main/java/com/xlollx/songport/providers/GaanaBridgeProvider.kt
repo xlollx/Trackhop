@@ -44,6 +44,13 @@ class GaanaBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
     override val alpha = true
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    /**
+     * The favourites come a page at a time with no count, and a page with none is their end: a list cut
+     * there, or a song Gaana no longer offers, looks like favourites taken back. A few of those pass the
+     * engine's own bounds (SyncEngine, LIKES_GONE_CAP), and a multi sync would take them off everywhere.
+     */
+    override fun limits(ctx: Env, playlistId: String?): PlaylistLimits =
+        if (playlistId == MusicProvider.LIKED_ID) PlaylistLimits(readBack = Why.LIKES_NOT_COUNTED) else PlaylistLimits.NONE
     /** Another account: where the WebView keeps profiles apart and the connectors take a slot (see [WebAccounts]). */
     override val supportsMultipleAccounts: Boolean get() = WebAccounts.allowed(STATUS)
     override val statusMethod: String get() = STATUS

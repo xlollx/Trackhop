@@ -9,6 +9,8 @@ import com.xlollx.songport.platform.AuthMode
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.platform.KeyValues
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.PlaylistLimits
+import com.xlollx.songport.providers.Why
 import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.ytmbridge.BridgeException
 import com.xlollx.songport.ytmbridge.GaanaWebClient
@@ -33,6 +35,13 @@ class GaanaWebServerProvider(override val slot: String = "") : CookieConnector {
     override val alpha: Boolean get() = true
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    /**
+     * The favourites come a page at a time with no count, and a page with none is their end: a list cut
+     * there, or a song Gaana no longer offers, looks like favourites taken back. A few of those pass the
+     * engine's own bounds (SyncEngine, LIKES_GONE_CAP), and a multi sync would take them off everywhere.
+     */
+    override fun limits(ctx: Env, playlistId: String?): PlaylistLimits =
+        if (playlistId == MusicProvider.LIKED_ID) PlaylistLimits(readBack = Why.LIKES_NOT_COUNTED) else PlaylistLimits.NONE
     /** Another account: its own session, kv file and caches (see [ServerWebHost]). */
     override val supportsMultipleAccounts = true
     override val searchesByIsrc = true

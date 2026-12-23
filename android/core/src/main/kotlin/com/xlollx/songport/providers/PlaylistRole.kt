@@ -27,6 +27,8 @@ enum class Why {
     NEEDS_SIGN_IN,
     /** Liked songs whose list leaves some likes out: a missing one would look taken back. */
     LIKES_NOT_ALL_LISTED,
+    /** Liked songs the service never counts: a list it cut short cannot be told from songs taken back (Gaana). */
+    LIKES_NOT_COUNTED,
     /** An exact copy onto Liked songs would unlike everything else the user likes. */
     LIKES_WOULD_GO,
     /** Trackhop writes it as a file and reads it back from its own memory: what changes there is never seen. */

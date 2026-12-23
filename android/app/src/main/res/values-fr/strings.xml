@@ -5127,4 +5127,5 @@
     <string name="role_why_could_not_check">%1$s n\'a pas répondu : impossible de savoir si cette playlist est à toi. Réessaie.</string>
     <string name="note_multi_held">Titres présents seulement sur %2$s et non transmis : %1$d. Trackhop ne peut pas y retirer de titres : ce sont peut-être des titres retirés ailleurs. Pour en transmettre un, retire-le de %2$s, synchronise, puis ajoute-le de nouveau.</string>
     <string name="note_multi_list_not_whole">La liste de la synchro multiple se remplit de nouveau et ces services n\'ont pas encore donné tous leurs titres : %1$s. Rien n\'a été retiré ici.</string>
+    <string name="role_why_likes_not_counted">%1$s ne dit pas combien de titres tu aimes, et un titre absent de sa réponse semblerait retiré : ces Titres likés peuvent donner ou recevoir, pas rester identiques aux autres.</string>
 </resources>
