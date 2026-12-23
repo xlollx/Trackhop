@@ -61,11 +61,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
             (it.id !in store.data.handedOver).also { here -> if (!here) skip(it.name, "handed over to the server") }
         }.filter {
             // A scheduled wake of a sync at a time of day: nothing to do until its time (every 15 minutes: not worth a line each).
-            !scheduled || resume || batch != null || jobId == ALL || !com.xlollx.songport.sync.Timing.timed(it) ||
-                System.currentTimeMillis().let { now ->
-                    // One that waits for the day's limit goes on at the renewal: its own time waits too (DailyResume).
-                    com.xlollx.songport.sync.Timing.isDue(it, now) && (DailyResume.active(store.data, it.id)?.let { p -> now >= p.at } ?: true)
-                }
+            !scheduled || resume || batch != null || jobId == ALL || hasWork(store, it.id, System.currentTimeMillis())
         }
         // Several syncs in this one worker (a multi sync's "Sync now", a batch transfer): which, in which
         // order, and how each ended, for the cards and the log (SyncState.Batch).
@@ -216,6 +212,18 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         const val KEY_JOBS = "jobs"
         /** No notice of the result: a radio sync's runs while it listens (one every 10 minutes), not the one when its window closes. */
         const val KEY_QUIET = "quiet"
+
+        /**
+         * A scheduled wake of the sync [id] at [now] has something to do: always by interval; at a time
+         * of day only once that time has come, the first one too ([com.xlollx.songport.data.FileStore.armTimed]).
+         */
+        internal fun hasWork(store: com.xlollx.songport.data.FileStore, id: String, now: Long): Boolean {
+            store.armTimed()
+            val job = store.job(id) ?: return false
+            return !com.xlollx.songport.sync.Timing.timed(job) ||
+                // One that waits for the day's limit goes on at the renewal: its own time waits too (DailyResume).
+                com.xlollx.songport.sync.Timing.isDue(job, now) && (DailyResume.active(store.data, id)?.let { now >= it.at } ?: true)
+        }
     }
 }
 
@@ -602,6 +610,7 @@ object Scheduler {
     /** [atStart]: at the start of the process, where nobody used anything yet, so the notification permission is not asked for. */
     fun applyAll(ctx: Context, atStart: Boolean = false) {
         val store = Store.get(ctx)
+        store.armTimed()
         // Work of syncs deleted meanwhile (an old install, a crash between the save and the cancel): it would only log "no longer in the list".
         runCatching {
             OfflineQueue.init(ctx)

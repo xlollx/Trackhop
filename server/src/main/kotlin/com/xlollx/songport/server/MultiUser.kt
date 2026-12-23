@@ -275,7 +275,7 @@ class MultiUser private constructor(
         if (name == adminName) MessageDigest.isEqual(password.toByteArray(), config.password!!.toByteArray()) else users.check(name, password)
 
     private fun askToSignIn(ex: HttpExchange, method: String) {
-        if (method != "GET") return send(ex, 401, "Sign in first", "text/plain")
+        if (method != "GET") return admin.web.sendSignInEnded(ex, "Sign in first", "Your sign-in had ended, so this was not saved. Sign in, then do it again.", "/login", "Sign in")
         val wanted = subPath.strip(ex.requestURI.rawPath) + (ex.requestURI.rawQuery?.let { "?$it" } ?: "")
         redirect(ex, if (wanted == "/") "/login" else "/login?next=${enc(wanted)}")
     }
