@@ -59,8 +59,8 @@ card1_title: Any service to any service
 card1: "Playlists, liked songs, saved albums and followed artists. Or paste the link of any public playlist. New in 2.0: one playlist shared with friends who each use their own service. New in 2.1: several playlists shared with one invite."
 card2_title: On a schedule
 card2: "Hourly, every 6 hours, daily or weekly. Additions only, or mirror removals too, and keep the source's order. Two-way too, removals included."
-card3_title: Nothing guessed
-card3: "A preview before every sync. Tracks that were not found go to a review: pick the right one once, Trackhop remembers it."
+card3_title: You have the last word
+card3: "A preview before every sync. Songs that were not found and doubtful matches go to a review: pick the right one once, Trackhop remembers it."
 card4_title: Your accounts stay yours
 card4: You sign in on each service's own page. Access tokens are encrypted on the phone and never leave it.
 card5_title: Your own music server
