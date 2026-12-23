@@ -9,6 +9,7 @@ tab_phone: Android
 tab_computer: デスクトップ
 tab_server: セルフホスト
 tab_cloud: 'クラウド'
+iphone_note: "<strong>iPhoneやiPadをお使いですか？</strong> アプリはありません。ご自身のサーバーを用意し、SafariからTrackhopを使います。 <a href='/guide/iphone'>使い方</a>"
 play_alt: "Google Play で手に入れよう"
 play_note: '配信中'
 appgallery_alt: "Huawei AppGallery で入手"

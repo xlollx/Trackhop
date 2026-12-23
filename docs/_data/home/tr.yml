@@ -9,6 +9,7 @@ tab_phone: Android
 tab_computer: Bilgisayar
 tab_server: Kendi sunucun
 tab_cloud: 'Bulut'
+iphone_note: "<strong>iPhone veya iPad mi kullanıyorsunuz?</strong> Uygulaması yok: Trackhop'u kendi sunucunuzla Safari'den kullanırsınız. <a href='/guide/iphone'>Nasıl çalışır</a>"
 play_alt: "Google Play'den edinin"
 play_note: 'Şimdi yayında'
 appgallery_alt: "Huawei AppGallery’de keşfet"
