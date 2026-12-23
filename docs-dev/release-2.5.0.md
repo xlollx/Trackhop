@@ -1,7 +1,7 @@
 # Trackhop 2.5.0: the texts, ready to paste
 
 App 2.5.0 (versionCode 209), server 2.5.0, Bridge 1.15.7 (73). Written on 23 December out of the code of
-`win/next-250` and of the branches still to be merged. Already files on this branch: `play/whatsnew/209/`
+`win/next-250` (checked again at a551923be, which has `queue-250` in) and of the branches still to be merged. Already files on this branch: `play/whatsnew/209/`
 (Google Play and AppGallery) and `fastlane/metadata/android/*/changelogs/209.txt` (F-Droid, the site and the
 automatic Telegram post for the app). The rest is here, because other branches edit those files.
 
@@ -12,14 +12,9 @@ Plugins and *Report a problem* are off in 2.5.0: no text here names them. Keep i
 | Branch | What to take out |
 |---|---|
 | `equal-sync-ui` | "Multi syncs in plain words" everywhere (the first sentence of the 24 note files too), the What's new item already on that branch, five bullets of the server's list, checks 3 and 4, line 2 of the approval text |
-| `queue-250` | Stop on a multi sync and no blank screen at the start (both also in the 24 note files), Playlists copied, New sync with a file, Client ID; the last sentence of `whats_new_25_faster_body`; check 5 and the first half of check 8 |
-| `queue-250b` | Unplayable tracks, Shared playlists sooner, the item `whats_new_25_shared` |
+| `queue-250b` | Unplayable tracks (two bullets), A playlist made by a tool, Shared playlists sooner, the item `whats_new_25_shared` |
 | `yandex-music` | the last sentences of the 12 fastlane files, the item `whats_new_25_yandex`, its bullet or paragraph in the server's list, the GitHub notes and the Telegram message, the thanks, line 6 of the approval text |
 | `server-iphone` | "The page on an iPhone" |
-
-To add only if the code is in: on Desktop and in Docker, *Unplayable tracks* starting on "Leave it" instead
-of "Remove it". On 23 December (`queue-250b` 8fa852d75) it was not. Bullet: "**Unplayable tracks: nothing is
-removed unless you say so**; a song with no version that plays now starts on *Leave it*."
 
 `fdroid-repro` changes nothing people see: no text.
 
@@ -264,7 +259,7 @@ shares) with the item, and an empty one in `android/app/src/storeCommon/java`; `
 It replaces the whole `## 2.5.0` section of `server/CHANGELOG.md` once the branches are merged: the same facts,
 what people notice first at the top, scripts at the bottom. It is also the text of the GitHub release
 `server-v2.5.0` and of the automatic Telegram post, where each bullet stops at its first "; ". The post takes
-4,096 characters, and a longer one is cut in the middle of a tag and refused: this section makes about 2,900. Check again
+4,096 characters, and a longer one is cut in the middle of a tag and refused: this section makes about 3,400. Check again
 if you add bullets.
 
 ````markdown
@@ -272,7 +267,7 @@ if you add bullets.
 
 Released with the app's 2.5.0. The multi syncs you have stay as they are.
 
-- **Multi syncs in plain words**: you choose at the top, *Copy from one* or *Keep them equal*, where what you add or remove in any playlist reaches all the others; each playlist has one question, *If you change something in this playlist?*, and can be changed for another on the page. Adding one shows which services can be equal, which only receive and which can't be used, and why. Changing the choice says what the next sync does before you save. The API's calls, fields and values and what the commands print stay as they were.
+- **Multi syncs in plain words**: you choose at the top, *Copy from one* or *Keep them equal*, where what you add or remove in any playlist reaches all the others; each playlist has one question, *If you change something in this playlist?*, and can be changed for another on the page. Adding one shows which services can be equal, which only receive and which can't be used, and why. Changing the choice says what the next sync does before you save, and the page asks before it makes an exact copy of a playlist that already has songs. The API's calls, fields and values and what the commands print stay as they were.
 - **Multi syncs are quicker**: once the list is ready, up to three playlists are updated at the same time; never two on one service. The same in the app.
 - **A copy stopped by YouTube's daily limit goes on by itself**, every day after the limit renews, until it is done; it is on from the start, and the sync's page says when it goes on, with a button to turn that off. Several that wait go on one after the other. New: `trackhop continue <sync> on|off`, `continues` in the API and the MCP tool `set_sync_continues`.
 - **Stop on a multi sync stops the whole of it**; what is written stays, nothing is switched off, and the history says "stopped", not failed. The next run, by hand or by its schedule, goes on as usual, but a playlist stopped does not come back by itself after the day's limit. New: `trackhop multi stop <multi>`, `POST /api/v1/multi/{multi}/stop` and, for assistants, `stop_multi_sync`. `POST /api/v1/syncs/{sync}/stop` still stops that one sync only.
@@ -285,14 +280,17 @@ Released with the app's 2.5.0. The multi syncs you have stay as they are.
 - **Long playlists on Navidrome, Gonic and other Subsonic servers** are no longer left at their first 100 songs when the connection drops; the next run finishes them, and the songs that were missing are not taken for removed.
 - **A lost answer no longer sends a song twice**; a call that never ends is closed after ten minutes, so a sync no longer hangs on it.
 - **Unplayable tracks**: on TIDAL the version that plays takes the place of the greyed-out song, and Undo puts the old one back; where the order cannot be kept (YouTube with your own key: every move uses the daily quota), the result says so. Undo on TIDAL and YouTube now takes the replacement out too.
+- **Unplayable tracks never go by themselves**: on this page a song without a sure replacement is left as it is, unless you choose *Remove it*; before, that was chosen beforehand. Before anything changes, the page says how many songs are replaced and how many removed, and which.
+- **A playlist made by a tool no longer holds a song twice** when a service took only part of a block of songs; when a service asks for a pause, the copy stops there and names what is left.
 - **Shared playlists arrive sooner**: on an ntfy channel or a Trackhop server, songs the others added are looked for once an hour; songs taken out wait for the usual run, and a sync set to run less often or at a time of day is left as it is.
 - **Another version is asked about**: when the target has only another version of a song it held before (the original for a remix), the song stays and the review asks about it.
 - **New sync with playlists from a file** works before any service is connected; the page says when one is needed to receive it.
 - **Your own key for a service**: a secret or a web address pasted in the Client ID's place is said on the page and not saved; an address with the ID in it still works.
+- **Saved secrets are no longer removed in silence**: on a service's own key, an empty Client secret now keeps the one saved, and a box removes it; a script that posted an empty `clientSecret` to remove it must also send `clearsecret=on`. The webhook's secret has the same box. When you choose another AI service, or move a notification channel to another address, the page says that the saved key was not kept.
 - **Yandex Music, experimental**: read only, as a source, unofficial, with a token of your own. We have not been able to try it on a real account: [tell us how it goes](https://github.com/xlollx/Trackhop/issues). Not in the Microsoft Store's version. Thanks to [ivan-s-2001](https://github.com/ivan-s-2001), whose fork gave the idea.
 - **Command line: `trackhop delete` wants the sync's whole name or its id**; a script that gives a piece of a name now needs `--yes`, or nothing is deleted. `--no-follows`, `--blocklist` and `--ai-filter` work on a sync, and an option a command does not use is said on stderr.
 - **AI assistants** can set a sync's matching rules, order, cover, ratings, blocklist and AI filter; on Desktop you allow one by typing the code its page shows, under Tools › API, and requests are no longer listed there. Under a sub-path some assistants look for the sign-in at the root of the address: the page and the [Docker guide](https://trackhop.org/guide/docker#under-a-sub-path) name the two addresses your reverse proxy must pass.
-- **Smaller fixes**: a radio sync turned off while it listens no longer runs once more; Lidarr: what MusicBrainz answered is saved in groups, and when that memory is full the newest answers stay. The Grafana kit's guide uses a token that can only read. A page that fails because the memory is finished says so. The Docker image's labels no longer say beta. The Flatpak shows the version installed.
+- **Smaller fixes**: a radio sync turned off while it listens no longer runs once more; Lidarr: what MusicBrainz answered is saved in groups, and when that memory is full the newest answers stay. The Grafana kit's guide uses a token that can only read, in a file that only Prometheus can open. A page that fails because the memory is finished says so. The Docker image's labels no longer say beta. The Flatpak shows the version installed.
 ````
 
 ## 4. Microsoft Store: what's new
@@ -378,10 +376,13 @@ By hand, one message for all, in place of the two automatic ones or as the capti
 ⬇️ https://trackhop.org
 ```
 
-## 8. For people who use the command line
+## 8. For people who use the command line or scripts
 
 > `trackhop delete` with a piece of a sync's name now needs `--yes`. Without it nothing is deleted, the command says
 > what to type and ends with exit code 2. A sync's whole name or its id works as before.
+
+> On the server's key pages an empty Client secret now keeps the saved one. A script that posted an empty
+> `clientSecret` to remove it must also send `clearsecret=on`.
 
 ## 9. README, contributors
 
