@@ -44,6 +44,8 @@ class UnplayableFlowTest : FlowTest() {
 
         click(s(R.string.unplayable_apply, 2))
         waitText(s(R.string.unplayable_confirm_title))
+        // The same two counts as the result: two replaced, none removed.
+        waitText(s(R.string.unplayable_confirm_body, 2, 0))
         // The dialog's own button (the last of the two with that label).
         val buttons = compose.onAllNodes(hasClickAction() and hasText(s(R.string.unplayable_apply, 2)))
         buttons[buttons.fetchSemanticsNodes().size - 1].performClick()

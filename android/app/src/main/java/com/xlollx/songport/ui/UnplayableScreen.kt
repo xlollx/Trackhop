@@ -195,7 +195,7 @@ fun UnplayableScreen(provider: MusicProvider, onClose: () -> Unit) {
             title = { Text(stringResource(R.string.unplayable_confirm_title)) },
             text = {
                 Column {
-                    Text(stringResource(R.string.unplayable_confirm_body, toReplace, if (provider.canRemoveTracks) toRemove + toReplace else 0))
+                    Text(stringResource(R.string.unplayable_confirm_body, toReplace, toRemove))
                     if (!provider.canRemoveTracks) {
                         Spacer(Modifier.height(8.dp))
                         Text(stringResource(R.string.unplayable_no_removal, provider.displayName), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
