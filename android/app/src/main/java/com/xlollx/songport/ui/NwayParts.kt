@@ -132,6 +132,8 @@ internal fun NwayChoice(equal: Boolean, onChoose: (Boolean) -> Unit) {
                 labels.forEachIndexed { i, label ->
                     SegmentedButton(
                         selected = equal == (i == 1), onClick = { onChoose(i == 1) }, shape = SegmentedButtonDefaults.itemShape(i, 2),
+                        // Filled as the main button: the whole page follows from it.
+                        colors = SegmentedButtonDefaults.colors(activeContainerColor = MaterialTheme.colorScheme.primary, activeContentColor = MaterialTheme.colorScheme.onPrimary),
                         // The arrow is a picture of the words beside it; where a long word needs the room, it goes.
                         icon = { if (fit.tick) Icon(nwayArrow(if (i == 1) NwayKind.EQUAL else NwayKind.FROM_ONE), null, Modifier.size(SegmentedButtonDefaults.IconSize)) },
                         modifier = Modifier.heightIn(min = maxOf(48.dp, fit.height)).testTag(if (i == 1) NWAY_KEEP_EQUAL_TAG else NWAY_COPY_ONE_TAG),

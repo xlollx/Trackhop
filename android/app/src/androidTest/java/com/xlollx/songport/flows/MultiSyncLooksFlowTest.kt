@@ -126,7 +126,9 @@ class MultiSyncLooksFlowTest : FlowTest() {
         val there = nodes.flatMap { n -> n.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } }.toSet()
         return labels.filter { it !in there }.map { "$where: \"$it\" is not on screen" } + nodes.mapNotNull { n ->
             val r = ArrayList<TextLayoutResult>().also { n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(it) }.first()
-            if (r.hasVisualOverflow || (0 until r.lineCount).any { r.isLineEllipsized(it) }) "$where: \"${r.layoutInput.text.text}\" is cut off" else null
+            // Not hasVisualOverflow: it is true for a part of a pixel too, on words drawn whole.
+            val over = r.lineCount > 0 && (r.getLineBottom(r.lineCount - 1) > r.size.height + 1 || r.didOverflowWidth && r.multiParagraph.width > r.size.width + 1)
+            if (over || r.multiParagraph.didExceedMaxLines || (0 until r.lineCount).any { r.isLineEllipsized(it) }) "$where: \"${r.layoutInput.text.text}\" is cut off, ${r.size} of ${r.multiParagraph.width} x ${r.multiParagraph.height}, ${r.lineCount} lines" else null
         }
     }
 

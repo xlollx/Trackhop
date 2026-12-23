@@ -640,7 +640,8 @@ fun NwayGroupScreen(
             // The songs of the sync, as the card's figure: beside where it starts, or in the heading of those that are equal.
             val hubSongs = groupTracks(group, status.last)
             val lastRead = remember(data.reports, members) { NwayHistory.runs(data.reports, members, 1).lastOrNull()?.sourceCount?.takeIf { it > 0 } }
-            val songs = (hubSongs ?: lastRead)?.let { " · " + pluralStringResource(R.plurals.setlists_songs, it, it) } ?: ""
+            // Never run: it holds none yet, and "0 songs" beside full playlists would say they are empty.
+            val songs = (hubSongs ?: lastRead)?.takeIf { it > 0 || status.last > 0 }?.let { " · " + pluralStringResource(R.plurals.setlists_songs, it, it) } ?: ""
             // In the editor, as a playlist is added there: it does what is chosen there, and runs as the group does.
             @Composable fun add() { if (onEditAt != null && canEdit) PrefRow(Icons.AutoMirrored.Filled.PlaylistAdd, stringResource(R.string.nway_add), null, chevron = false, enabled = !busy) { onEditAt(NwayOpen.ADD) } }
             if (kind == NwayKind.FROM_ONE) {
