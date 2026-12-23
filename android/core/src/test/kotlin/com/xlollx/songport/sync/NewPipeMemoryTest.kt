@@ -40,7 +40,7 @@ class NewPipeMemoryTest {
     private val COLLECTORS = listOf("-XX:+UseSerialGC", "-XX:+UseG1GC")
 
     /** What the program says, or how it ended; with the server image's own option and [heap] megabytes. */
-    private fun run(backup: File, heap: Int, held: Int = 0): String = COLLECTORS.map { run(it, backup, heap, held) }.distinct().joinToString(" / ")
+    private fun run(backup: File, heap: Int, held: Int = 1): String = COLLECTORS.map { run(it, backup, heap, held) }.distinct().joinToString(" / ")
 
     private fun run(collector: String, backup: File, heap: Int, held: Int): String {
         val java = File(System.getProperty("java.home"), "bin/java").path
