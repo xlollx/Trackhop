@@ -25,13 +25,14 @@ class EngineTest {
     /** What survives the app's end: its folder and the Keychain. */
     private class Phone(name: String) {
         val dir = File(platform.posix.getenv("TMPDIR")!!.toKString() + "/" + name).also { it.deleteRecursively() }
-        val secrets = object : Secrets {
-            val all = HashMap<String, String>()
-            override fun read(name: String) = all[name]
-            override fun write(name: String, text: String) { all[name] = text }
-            override fun delete(name: String) { all.remove(name) }
-            override fun names() = all.keys.toSet()
-        }
+        val secrets = Kept()
+    }
+    private class Kept : Secrets {
+        val all = HashMap<String, String>()
+        override fun read(name: String) = all[name]
+        override fun write(name: String, text: String) { all[name] = text }
+        override fun delete(name: String) { all.remove(name) }
+        override fun names() = all.keys.toSet()
     }
     private fun open(p: Phone) = Engine(p.dir, p.secrets, readTexts(File(env("ENGINE_TEXTS")).readText()), Dispatchers.Default)
 
@@ -80,6 +81,10 @@ class EngineTest {
         assertEquals("done", later.syncs.single().last?.outcome)
         assertEquals(2, later.syncs.single().last?.notFound?.size)
         assertEquals("tester", later.servers.single().user)
+        // The Keychain lost (the app signed by someone else): the server is still listed, to sign in again.
+        val kept = phone.secrets.all.toMap(); phone.secrets.all.clear()
+        assertEquals(listOf(a to false), open(phone).state().servers.map { it.address to it.signedIn })
+        phone.secrets.all.putAll(kept)
         assertEquals("Road trip", later.files.single().id)
         assertTrue(!later.damaged)
         assertTrue(phone.dir.walkTopDown().filter { it.isFile }.none { "\"accessToken\"" in it.readText() }, "a password is on the disk")

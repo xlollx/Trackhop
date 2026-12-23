@@ -1,0 +1,121 @@
+/* Every text of the app's screens. To translate: copy this file in a folder of the language's own (it.lproj). The engine's
+   own messages come from the Android app's strings.xml (facade/build.gradle.kts, engineTexts). */
+"app.name" = "Trackhop Alpha";
+"cancel" = "Cancel";
+"delete" = "Delete";
+"songs.count" = "Songs: %d";
+
+"alpha.title" = "This is an alpha";
+"alpha.short" = "For trying out, with test playlists. Tap to read what it does and what it doesn't.";
+
+"home.syncs" = "Syncs";
+"home.newSync" = "New sync";
+"home.start" = "Add your music server first, then import a list of songs. A sync makes a playlist of it on the server.";
+"home.servers" = "Your servers";
+"home.addServer" = "Add a server";
+"home.lists" = "Your lists";
+"home.lists.note" = "CSV, M3U, iTunes XML and more, or plain text with one song on each line.";
+"home.importFile" = "Import a file";
+"home.paste" = "Paste a list";
+"home.damaged" = "The saved syncs could not be read, so the app started empty. A copy of the old data is kept.";
+"import.reading" = "Reading the file…";
+"error.no_songs" = "No songs found in it. Each line should be like: Artist - Title.";
+
+"server.title" = "Server";
+"server.add" = "Add a server";
+"server.again" = "Sign in again";
+"server.signInAgain" = "Sign in again";
+"server.address" = "Address";
+"server.away" = "Address away from home (optional)";
+"server.address.note" = "Navidrome or another server that speaks Subsonic. Write http:// or https:// and the port, as you do in the browser. The second address is used when the first does not answer.";
+"server.user" = "User name";
+"server.password" = "Password";
+"server.password.note" = "Kept in this iPhone's Keychain, sent only to your server.";
+"server.save" = "Sign in";
+"server.checking" = "Trying the server…";
+"server.error.note" = "If the address is right and works in Safari, check that Trackhop is on in Settings › Privacy & Security › Local Network.";
+"server.remove" = "Remove this server";
+"server.remove.ask" = "The syncs that use it are deleted from this app too. Nothing changes on the server.";
+
+"paste.name" = "Name of the list";
+"paste.defaultName" = "Pasted list";
+"paste.songs" = "Songs";
+"paste.note" = "One song on each line: Artist - Title.";
+"paste.save" = "Save the list";
+
+"new.from" = "From";
+"new.to" = "To";
+"new.source" = "Where the songs are";
+"new.myLists" = "Your lists";
+"new.list" = "List";
+"new.server" = "Server";
+"new.playlist" = "Playlist";
+"new.newPlaylist" = "New playlist";
+"new.name" = "Name of the new playlist";
+"new.choose" = "Choose";
+"new.chosen" = "Chosen";
+"new.none" = "Nothing here yet.";
+"new.loading" = "Asking the server…";
+"new.create" = "Create and start";
+"new.note" = "Songs are only added: nothing is ever removed from the playlist.";
+"new.same" = "This is the same playlist on both sides. Choose another one.";
+
+"sync.fromTo" = "%1$@ → %2$@";
+"sync.never" = "Not run yet";
+"sync.now" = "Sync now";
+"sync.delete" = "Delete this sync";
+"sync.delete.ask" = "The playlist on the server stays as it is.";
+
+"run.starting" = "Starting";
+"run.fetch_source" = "Reading the songs";
+"run.create_target" = "Making the playlist";
+"run.fetch_target" = "Reading the playlist";
+"run.matching" = "Looking for the songs";
+"run.waiting" = "Waiting: the server asked to slow down";
+"run.network_retry" = "The connection failed, trying again";
+"run.adding" = "Adding the songs";
+"run.removing" = "Removing";
+"run.backup" = "Keeping a copy";
+"run.dedupe" = "Checking for doubles";
+"run.of" = "%1$d of %2$d";
+"run.stop" = "Stop";
+"run.stopping" = "Stopping…";
+"run.keepOpen" = "Keep the app open and in front until it ends.";
+
+"result.title" = "Last run";
+"result.done" = "Done. Songs added: %1$d";
+"result.doneMissing" = "Done. Songs added: %1$d, not found: %2$d";
+"result.stopped" = "Stopped by you";
+"result.interrupted" = "Interrupted: the app was closed";
+"result.failed" = "Failed";
+"result.again" = "Run it again to go on: the songs already added are not added twice.";
+"result.songs" = "Songs in the source";
+"result.added" = "Added now";
+"result.notFound" = "Not found on the server";
+"result.notFound.note" = "The server does not have them, or has them under another name. They are looked for again at the next run.";
+"result.copy" = "Copy the songs not found";
+"result.unsure" = "Added, please check";
+"result.unsure.note" = "Not sure it is the same song. Changing it from here is not in the alpha yet: do it on the server.";
+"result.chosen" = "Added: %1$@";
+"result.notAdded" = "Found but not added";
+"result.notes" = "Notes";
+
+"about.what" = "Trackhop for iPhone is a first try. It can stop, get things wrong or lose its data. Try it with playlists you can do without.";
+"about.does" = "What it does";
+"about.does.1" = "Navidrome and other Subsonic servers, with two addresses";
+"about.does.2" = "Lists of songs from a file or pasted";
+"about.does.3" = "From a list to a server, and from a server to another";
+"about.does.4" = "Shows the songs it did not find";
+"about.not" = "What it does not do yet";
+"about.not.1" = "Run by itself or with the app closed: iOS stops it soon after you leave the app";
+"about.not.2" = "Spotify, YouTube Music, Apple Music, Jellyfin and all the other services";
+"about.not.3" = "Remove songs from a playlist, or keep two playlists the same both ways";
+"about.not.4" = "Let you change a match";
+"about.not.5" = "Copy covers";
+"about.not.6" = "Other languages: English only for now";
+"about.private.title" = "Your data";
+"about.private" = "The app talks to the servers you add. To recognise some songs it also asks MusicBrainz, a public music database, with the song's ISRC code or the artist's name. No account, no statistics, no ads.";
+"about.log.title" = "Something wrong?";
+"about.log" = "Share the log";
+"about.log.note" = "It says what the app did. Addresses, user names and passwords are taken out. Names of songs and playlists stay: read it before you send it.";
+"about.version" = "Version %1$@ (%2$@)";

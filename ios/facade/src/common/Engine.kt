@@ -12,6 +12,7 @@ import com.xlollx.songport.providers.CredentialsProvider
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.SubsonicProvider
+import com.xlollx.songport.model.Progress
 import com.xlollx.songport.sync.PlaylistFiles
 import com.xlollx.songport.sync.SyncEngine
 import com.xlollx.songport.sync.SyncState
@@ -54,7 +55,7 @@ class Engine internal constructor(dataDir: File, secrets: Secrets, texts: Map<St
         // Only what the alpha offers: Subsonic servers, and the files every platform has.
         Providers.install(listOf(Providers.Factory(SubsonicProvider.SERVICE) { SubsonicProvider(it) }))
         env = PhoneEnv(dataDir, secrets, texts)
-        // The alpha talks to the person's own servers and to nobody else: no songs looked up in public catalogues.
+        // No songs looked up in Deezer's catalogue, which nobody using the alpha chose. MusicBrainz is asked, and the app says so.
         if (env.store.data.settings.isrcLookup) env.store.updateSettings { it.copy(isrcLookup = false) }
         env.log("app", "started: ${env.store.data.jobs.size} syncs, ${servers().size} servers")
     }
@@ -72,32 +73,36 @@ class Engine internal constructor(dataDir: File, secrets: Secrets, texts: Map<St
         }
     }
 
-    internal fun state(): AppState {
+    /** The state as it is now, for the first screen. */
+    fun state(): AppState {
+        // What runs, first: a run that ends in between is drawn as still running, never as ended with the result before.
+        val running = SyncState.running.value
         val data = env.store.data
         return AppState(
             servers(),
             runCatching { LocalFilesProvider.entries(env) }.getOrDefault(emptyList()).sortedBy { it.name.lowercase() }.map { FileRow(it.id, it.trackCount) },
-            data.syncs.map { row(it, data) },
+            data.syncs.map { row(it, data, running) },
             env.store.notice.value?.damaged == true,
         )
     }
 
+    /** Address, second address and user of each server, one a line: what is shown even when the Keychain has lost the password. */
+    private val places get() = env.keyValues("servers")
+
     private fun servers(): List<ServerRow> {
-        val all = Providers.connectors().filterIsInstance<SubsonicProvider>().mapNotNull { p -> env.tokens.get(p.id)?.let { p.id to it } }
-        return all.map { (id, t) ->
-            val address = t.extra["url"].orEmpty()
-            val short = address.substringAfter("://")
+        val all = env.store.data.settings.connectors.map { it to (places[it].orEmpty() + "\n\n").split('\n') }
+        return all.map { (id, p) ->
+            val short = p[0].substringAfter("://")
             // Two people of one server are told apart by their name.
-            val name = if (all.count { it.second.extra["url"] == address } > 1) "$short (${t.userName})" else short
-            ServerRow(id, name, address, t.extra[CredentialsProvider.AWAY_URL].orEmpty(), t.userName)
+            val name = if (all.count { it.second[0] == p[0] } > 1) "$short (${p[2]})" else short
+            ServerRow(id, name, p[0], p[1], p[2], runCatching { env.tokens.get(id) }.getOrNull() != null)
         }
     }
 
     private fun sideName(id: String, playlist: String): String =
         if (id == LocalFilesProvider.id) playlist else "$playlist · ${servers().firstOrNull { it.id == id }?.name ?: "?"}"
 
-    private fun row(job: SyncJob, data: StoreData): SyncRow {
-        val running = SyncState.running.value
+    private fun row(job: SyncJob, data: StoreData, running: Map<String, Progress?>): SyncRow {
         val run = if (job.id !in running) null else running[job.id].let { p ->
             RunView(p?.step?.name?.lowercase() ?: "starting", p?.done ?: 0, p?.total ?: 0, p?.label.orEmpty(), job.id in SyncState.stopping.value)
         }
@@ -105,7 +110,8 @@ class Engine internal constructor(dataDir: File, secrets: Secrets, texts: Map<St
         val cut = run == null && !marks[job.id].isNullOrEmpty()
         return SyncRow(
             job.id, job.name.ifBlank { job.target.playlistName }, sideName(job.source.provider, job.source.playlistName),
-            sideName(job.target.provider, job.target.playlistName), run, if (report == null && !cut) null else result(report, cut, marks[job.id]?.toLongOrNull() ?: 0),
+            sideName(job.target.provider, job.target.playlistName),
+            job.source.playlistId.takeIf { job.source.provider == LocalFilesProvider.id }, run, if (report == null && !cut) null else result(report, cut, marks[job.id]?.toLongOrNull() ?: 0),
         )
     }
 
@@ -143,6 +149,7 @@ class Engine internal constructor(dataDir: File, secrets: Secrets, texts: Map<St
             else if (service !in settings.connectors) "" else ((settings.extraAccounts[service].orEmpty().mapNotNull { it.toIntOrNull() }.maxOrNull() ?: 1) + 1).toString()
         val p = SubsonicProvider(slot)
         p.loginWithAddresses(env, url, away, user, password)
+        env.tokens.get(p.id)?.let { places[p.id] = "${it.extra["url"].orEmpty()}\n${it.extra[CredentialsProvider.AWAY_URL].orEmpty()}\n${it.userName}" }
         if (p.id !in settings.connectors) env.store.updateSettings { s ->
             s.copy(
                 connectors = s.connectors + p.id, connectorsInit = true,
@@ -161,6 +168,7 @@ class Engine internal constructor(dataDir: File, secrets: Secrets, texts: Map<St
         env.store.updateSettings { s ->
             s.copy(connectors = s.connectors - id, extraAccounts = s.extraAccounts.mapValues { (k, v) -> if (k == p.serviceId) v - p.slot else v }.filterValues { it.isNotEmpty() })
         }
+        places[id] = ""
         env.store.flush()
         touch()
     }
@@ -197,9 +205,9 @@ class Engine internal constructor(dataDir: File, secrets: Secrets, texts: Map<St
         }
     }
 
-    /** Deletes a list, with the syncs that read it. */
+    /** Deletes a list no sync reads; one that is read stays. */
     fun deleteFile(id: String) {
-        env.store.data.jobs.filter { it.source.provider == LocalFilesProvider.id && it.source.playlistId == id }.forEach { deleteSync(it.id) }
+        if (id in LocalFilesProvider.protectedIds(env)) return
         LocalFilesProvider.delete(env, id)
         touch()
     }

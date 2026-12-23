@@ -7,16 +7,19 @@ class AppState(
     val damaged: Boolean,
 )
 
-/** A Subsonic server the person signed in to. [name]: its address as short as it can be. */
-class ServerRow(val id: String, val name: String, val address: String, val away: String, val user: String)
+/**
+ * A Subsonic server the person signed in to. [name]: its address as short as it can be. [signedIn]: false when its
+ * password is no longer in the Keychain (the app signed again by someone else): it has to be typed again.
+ */
+class ServerRow(val id: String, val name: String, val address: String, val away: String, val user: String, val signedIn: Boolean)
 
 /** A list of songs imported from a file or pasted. */
 class FileRow(val id: String, val songs: Int)
 
 class PlaylistRow(val id: String, val name: String, val songs: Int, val mine: Boolean)
 
-/** A saved sync. [run]: while it runs; [last]: how it ended the last time, null when it never ran. */
-class SyncRow(val id: String, val name: String, val from: String, val to: String, val run: RunView?, val last: ResultView?)
+/** A saved sync. [listId]: the imported list it reads, if it reads one; [run]: while it runs; [last]: how it ended the last time, null when it never ran. */
+class SyncRow(val id: String, val name: String, val from: String, val to: String, val listId: String?, val run: RunView?, val last: ResultView?)
 
 /**
  * Where a run is. [step]: one of the engine's steps in small letters ("matching", "adding"...), "starting" before the
