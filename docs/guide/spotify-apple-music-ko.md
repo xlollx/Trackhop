@@ -16,7 +16,7 @@ Trackhop 계정은 필요 없고 동기화할 수 있는 곡 수에도 제한이
 
 - Android 8.0 이상에서 사용할 수 있는 [Trackhop](https://github.com/xlollx/Trackhop/releases/latest)([F-Droid](https://f-droid.org/packages/com.xlollx.songport/)에서도 받을 수 있습니다).
 - Apple Music 구독과 Spotify 계정.
-  Android 앱에서는 무료 Spotify 계정으로 충분합니다. GitHub와 F-Droid 버전은 그대로, Google Play와 AppGallery 버전은 무료 [Trackhop Bridge](google-play-version)를 추가하면 됩니다. 그 외에는 본인의 Spotify 키가 필요하며, Spotify는 Premium 계정에만 키를 내줍니다.
+  Android 앱에서는 무료 Spotify 계정으로 충분합니다. GitHub와 F-Droid 버전은 그대로, Google Play와 AppGallery 버전은 무료 [Trackhop Bridge](google-play-version)를 추가하면 됩니다. 그 외에는 본인의 Spotify 키가 필요하며, Spotify는 Premium 계정에만 키를 내줍니다. 본인의 키를 사용하면 앱은 내가 만들었거나 협업하는 플레이리스트만 읽을 수 있습니다.
 
 ## 단계별 안내
 

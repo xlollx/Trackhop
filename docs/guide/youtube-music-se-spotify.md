@@ -23,13 +23,15 @@ Trackhop आपकी YouTube Music प्लेलिस्ट और पसं
 1. **Connect YouTube Music** (*Accounts → Add connector → YouTube Music*): Google के पेज पर साइन इन करें।
 2. **Connect Spotify**.
 3. **एक प्लेलिस्ट:** *Syncs → New sync* चुनें, source में *YouTube Music* और प्लेलिस्ट (या *Liked songs*) चुनें, target में *Spotify* और *create a new playlist* चुनें। **एक साथ कई प्लेलिस्ट:** *Tools → Transfer many playlists* चुनें।
-   यह विकल्प Android ऐप में है; Desktop और Docker पर *Playlists* में सेवा खोलें, प्लेलिस्ट पर टिक करें और
+   यह विकल्प Android ऐप में है; Desktop और Docker पर *Playlists* में सेवा खोलें, प्लेलिस्ट पर टिक करें, *Copy the ticked playlists to* में Spotify चुनें और
    *Copy* दबाएँ।
+   पसंदीदा गाने, एल्बम और कलाकार: हर एक के लिए अलग सिंक बनाएँ।
+   Android ऐप में, अगर किसी प्लेलिस्ट के लिए इन दोनों सेवाओं के बीच पहले से सिंक बना है, तो वही सिंक अपनी सेटिंग के साथ फिर इस्तेमाल होता है।
 4. **Preview** करें, सिंक चलाएँ और Spotify में उपलब्ध न होने वाले गानों के लिए **review** देखें।
 
 ## कुछ ज़रूरी बातें
 
-- YouTube Music में गाने और वीडियो दोनों होते हैं: Spotify पर गाना खोजने के लिए वीडियो के शीर्षक को "artist - title" के रूप में पढ़ा जाता है, और संदिग्ध मिलानों को जोड़ने के बजाय review में भेज दिया जाता है।
+- YouTube Music में गाने और वीडियो दोनों होते हैं: Spotify पर गाना खोजने के लिए वीडियो के शीर्षक को "artist - title" के रूप में पढ़ा जाता है। अगर Spotify पर किसी गाने का सिर्फ़ कोई दूसरा वर्शन है, तो Trackhop उसे जोड़ सकता है। बाकी संदिग्ध मिलानों की तरह वह भी बाद में **review** में दिखता है: सिंक के बाद वहाँ देख लें।
 - तय समय पर चलने वाली सिंक YouTube Music प्लेलिस्ट के बढ़ने के साथ Spotify को अपडेट रखती है; **mirror removals** के साथ गाने हटाने की जानकारी भी सिंक होती है।
 - इसके उलट: [Spotify से YouTube Music](spotify-to-youtube-music)।
 

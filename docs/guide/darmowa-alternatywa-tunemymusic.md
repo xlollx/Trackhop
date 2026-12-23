@@ -48,7 +48,7 @@ na październik 2026 r.; aktualne informacje sprawdzisz właśnie tam.
 3. **Synchronizacje → Nowa synchronizacja**: wybierz playlistę źródłową i docelową, a następnie określ,
    jak często ma być uruchamiana. Wiele playlist naraz: **Narzędzia → Przenieś wiele playlist**.
    Ta opcja jest w aplikacji na Androida; w Desktop i Dockerze otwórz serwis w **Playlists**, zaznacz
-   playlisty i kliknij **Copy**.
+   playlisty, wybierz serwis docelowy i kliknij **Copy**.
 4. Na ekranie **Weryfikacja** sprawdź kilka utworów, których nie ma w serwisie docelowym: Trackhop
    proponuje zamienniki i nigdy nie dodaje niczego losowo.
 

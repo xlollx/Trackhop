@@ -28,7 +28,7 @@ Gratis dan open source, tanpa akun Trackhop, tanpa batas jumlah lagu.
 3. *Syncs → New sync*: pilih *Deezer* sebagai sumber beserta playlist (atau *Liked songs*, yaitu lagu favorit Anda), lalu *Spotify* sebagai tujuan dan
    *create a new playlist*. Untuk memindahkan banyak playlist sekaligus: *Tools → Transfer many playlists*.
    Fitur ini ada di aplikasi Android; di Desktop dan Docker, buka layanannya di *Playlists*, centang
-   playlist-nya, lalu tekan *Copy*.
+   playlist-nya, pilih tujuannya, lalu tekan *Copy*.
 4. **Preview**, jalankan sinkronisasi, lalu periksa **review** untuk lagu yang memerlukan pilihan Anda.
 
 ## Perlu diketahui
@@ -38,7 +38,7 @@ Gratis dan open source, tanpa akun Trackhop, tanpa batas jumlah lagu.
 - Melalui API resmi Deezer (hanya bagi yang sudah memiliki ID aplikasi: Trackhop tidak memilikinya dan Deezer tidak lagi
   menerbitkan yang baru), playlist tidak menyertakan kode ISRC, sehingga lagu dicocokkan berdasarkan judul,
   artis, album, dan durasi; login cepat juga membaca ISRC. Hasil pencocokan yang meragukan akan masuk ke
-  peninjauan, tidak pernah ditambahkan berdasarkan tebakan.
+  peninjauan: periksa setelah sinkronisasi.
 - Playlist Deezer publik dapat disinkronkan hanya dengan tautannya, tanpa perlu masuk ke Deezer.
 - Cara yang sama juga berlaku untuk YouTube Music, Apple Music, TIDAL, Amazon Music, Navidrome, Jellyfin, dan
   Plex.

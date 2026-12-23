@@ -29,13 +29,16 @@ gerekmez: her şey telefonunuzda veya bilgisayarınızda çalışır.
    çalma listesini (veya *Beğenilen şarkılar*'ı), hedef olarak *Spotify*'ı ve *Yeni çalma listesi oluştur*
    seçeneğini belirleyin. **Aynı anda birden fazlası:** *Araçlar → Birden çok çalma listesi aktar*.
    Bu seçenek Android uygulamasındadır; Desktop ve Docker'da servisi *Playlists* bölümünde açın, listeleri
-   işaretleyin ve *Copy* düğmesine basın.
+   işaretleyin, *Copy the ticked playlists to* alanında Spotify'ı seçin ve *Copy* düğmesine basın.
+   Beğenilen şarkılar, albümler ve sanatçılar için ayrı ayrı senkronizasyon oluşturun.
+   Bir çalma listesinin bu iki servis arasında zaten bir senkronizasyonu varsa Android uygulaması onu aynı ayarlarla yeniden kullanır.
 4. **Önizleme**'yi açın, senkronizasyonu çalıştırın ve Spotify'da bulunmayan parçalar için **İncele** ekranını kontrol edin.
 
 ## Faydalı bilgiler
 
 - YouTube Music'te şarkılar ve videolar bir arada bulunur: videonun başlığı, şarkıyı Spotify'da bulmak için
-  "sanatçı - parça adı" biçiminde okunur; şüpheli eşleşmeler eklenmek yerine incelemeye gönderilir.
+  "sanatçı - parça adı" biçiminde okunur. Spotify'da bir şarkının yalnızca başka bir sürümü varsa Trackhop onu ekleyebilir. Bu sürüm
+  daha sonra, tüm şüpheli eşleşmeler gibi, **İncele** ekranında görünür: senkronizasyondan sonra oraya bakın.
 - YouTube Music çalma listesi büyüdükçe zamanlanmış bir senkronizasyon Spotify'ı güncel tutar; **Kaldırmaları yansıt**
   seçeneği silinen parçaları da kaldırır.
 - Ters yönde aktarma: [Spotify'dan YouTube Music'e](spotify-to-youtube-music).

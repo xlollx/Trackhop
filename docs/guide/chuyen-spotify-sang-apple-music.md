@@ -20,7 +20,8 @@ Trackhop và không giới hạn số lượng bài hát.
 - Một gói đăng ký Apple Music và một tài khoản Spotify.
   Với ứng dụng Android, tài khoản Spotify miễn phí là đủ: bản từ GitHub hoặc F-Droid dùng được ngay, bản
   từ Google Play hoặc AppGallery cần thêm [Trackhop Bridge](google-play-version) miễn phí. Các trường hợp
-  khác cần khóa Spotify của riêng bạn, và Spotify chỉ cấp khóa cho tài khoản Premium.
+  khác cần khóa Spotify của riêng bạn, và Spotify chỉ cấp khóa cho tài khoản Premium. Với khóa riêng, ứng dụng
+  chỉ đọc được những danh sách phát do bạn tạo hoặc tham gia cộng tác.
 
 ## Các bước thực hiện
 

@@ -52,7 +52,8 @@ detail terbaru.
 3. **Syncs → New sync**: pilih playlist sumber dan tujuan, lalu tentukan seberapa sering
    sinkronisasi dijalankan. Untuk seluruh koleksi sekaligus: **Tools → Transfer many playlists**.
    Fitur ini ada di aplikasi Android; di Desktop dan Docker, buka layanannya di **Playlists**, centang
-   playlist-nya, lalu tekan **Copy**.
+   playlist-nya, pilih tujuannya, lalu tekan **Copy**.
+   Lagu yang disukai, album, dan artis masing-masing memerlukan sinkronisasi sendiri.
 4. Periksa **review** untuk melihat beberapa lagu yang tidak tersedia di layanan tujuan: Trackhop
    menyarankan pengganti dan tidak pernah menambahkan lagu secara sembarangan.
 

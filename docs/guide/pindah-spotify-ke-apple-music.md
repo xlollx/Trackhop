@@ -20,7 +20,8 @@ batas jumlah lagu.
 - Langganan Apple Music dan akun Spotify.
   Akun Spotify gratis sudah cukup di aplikasi Android: versi GitHub atau F-Droid langsung bisa, versi
   Google Play atau AppGallery dengan tambahan [Trackhop Bridge](google-play-version) yang gratis. Selain
-  itu, Anda memerlukan kunci Spotify sendiri, yang hanya diberikan Spotify kepada akun Premium.
+  itu, Anda memerlukan kunci Spotify sendiri, yang hanya diberikan Spotify kepada akun Premium. Dengan kunci
+  sendiri, aplikasi hanya dapat membaca playlist yang Anda buat atau yang Anda kelola bersama orang lain.
 
 ## Langkah demi langkah
 

@@ -17,7 +17,7 @@ Music，如果你愿意，之后还能**保持同步**。它可在 Android 手�
 - 适用于 Android 8.0 或更高版本的 [Trackhop](https://github.com/xlollx/Trackhop/releases/latest)（也可通过
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) 下载）。
 - Apple Music 订阅和 Spotify 账号。
-  在 Android 应用中，免费的 Spotify 账号就够用：GitHub 和 F-Droid 版可直接使用，Google Play 和 AppGallery 版需加装免费的 [Trackhop Bridge](google-play-version)。其他情况需要你自己的 Spotify 密钥，而 Spotify 只向 Premium 账号提供密钥。
+  在 Android 应用中，免费的 Spotify 账号就够用：GitHub 和 F-Droid 版可直接使用，Google Play 和 AppGallery 版需加装免费的 [Trackhop Bridge](google-play-version)。其他情况需要你自己的 Spotify 密钥，而 Spotify 只向 Premium 账号提供密钥。使用自己的密钥时，应用只能读取你创建或参与协作的歌单。
 
 ## 操作步骤
 

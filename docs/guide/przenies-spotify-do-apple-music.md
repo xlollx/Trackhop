@@ -20,7 +20,8 @@ narzuca limitu liczby utworów.
 - Subskrypcję Apple Music i konto Spotify.
   Darmowe konto Spotify wystarczy w aplikacji na Androida: z GitHuba lub F-Droid od razu, z Google Play
   lub AppGallery po dodaniu darmowej wtyczki [Trackhop Bridge](google-play-version). W innym razie
-  potrzebny jest własny klucz Spotify, który Spotify daje tylko kontom Premium.
+  potrzebny jest własny klucz Spotify, który Spotify daje tylko kontom Premium. Z własnym kluczem
+  aplikacja odczytuje tylko playlisty utworzone przez Ciebie lub współtworzone z Twoim udziałem.
 
 ## Krok po kroku
 

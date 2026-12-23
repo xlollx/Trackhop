@@ -48,7 +48,7 @@ thông tin mới nhất.
 3. **Syncs → New sync**: chọn danh sách phát nguồn và danh sách phát đích, rồi chọn tần suất
    chạy. Để xử lý nhiều danh sách phát cùng lúc: **Tools → Transfer many playlists**.
    Mục này có trong ứng dụng Android; trên Desktop và Docker, hãy mở dịch vụ trong **Playlists**, đánh dấu
-   các danh sách phát rồi nhấn **Copy**.
+   các danh sách phát, chọn dịch vụ đích rồi nhấn **Copy**.
 4. Kiểm tra mục **review** đối với số ít bài hát mà dịch vụ đích không có: Trackhop gợi ý
    các bài thay thế và không bao giờ tự ý thêm bài hát ngẫu nhiên.
 

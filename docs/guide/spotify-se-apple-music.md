@@ -19,7 +19,8 @@ Music में कॉपी करता है और चाहें तो �
 - एक Apple Music सब्सक्रिप्शन और एक Spotify खाता।
   Android ऐप में मुफ़्त Spotify खाता काफ़ी है: GitHub या F-Droid वाला ऐप सीधे, Google Play या AppGallery
   वाला मुफ़्त [Trackhop Bridge](google-play-version) जोड़ने पर। बाकी मामलों में आपकी अपनी Spotify कुंजी
-  चाहिए, जो Spotify सिर्फ़ Premium खातों को देता है।
+  चाहिए, जो Spotify सिर्फ़ Premium खातों को देता है। अपनी कुंजी के साथ ऐप
+  सिर्फ़ वही प्लेलिस्ट पढ़ सकता है जो आपने बनाई हैं या जिनमें आप सहयोग करते हैं।
 
 ## चरण-दर-चरण
 

@@ -30,13 +30,16 @@ berjalan di ponsel atau komputer Anda.
    lalu target *Spotify* dan *create a new playlist*. **Banyak sekaligus:** *Tools → Transfer many
    playlists*.
    Fitur ini ada di aplikasi Android; di Desktop dan Docker, buka layanannya di *Playlists*, centang
-   playlist-nya, lalu tekan *Copy*.
+   playlist-nya, pilih Spotify di *Copy the ticked playlists to*, lalu tekan *Copy*.
+   Lagu yang disukai, album, dan artis masing-masing memerlukan sinkronisasi sendiri.
+   Jika sebuah playlist sudah punya sinkronisasi antara kedua layanan ini, aplikasi Android memakainya lagi dengan pengaturan yang sama.
 4. **Preview**, jalankan, lalu periksa **review** untuk menemukan lagu yang tidak tersedia di Spotify.
 
 ## Perlu diketahui
 
 - YouTube Music memuat lagu dan video sekaligus: judul video dibaca sebagai "artis - judul" untuk mencari
-  lagu di Spotify, dan hasil yang meragukan akan masuk ke review, bukan ditambahkan.
+  lagu di Spotify. Jika Spotify hanya punya versi lain dari sebuah lagu, Trackhop bisa menambahkannya. Versi itu kemudian
+  muncul di **review**, seperti semua hasil yang meragukan: periksa di sana setelah sinkronisasi.
 - Sinkronisasi terjadwal membuat Spotify selalu diperbarui saat ada lagu baru di playlist YouTube Music; **mirror removals**
   juga menyinkronkan penghapusan lagu.
 - Untuk arah sebaliknya: [Spotify ke YouTube Music](spotify-to-youtube-music).

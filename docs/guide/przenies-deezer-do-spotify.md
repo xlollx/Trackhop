@@ -28,7 +28,7 @@ Aplikacja jest darmowa i otwartoźródłowa, nie wymaga konta Trackhop ani nie n
 3. *Synchronizacje → Nowa synchronizacja*: jako źródło wybierz *Deezer* i playlistę (lub *Polubione utwory*, czyli Twoje ulubione utwory), a jako cel *Spotify* i opcję
    *Utwórz nową playlistę*. Aby przenieść wiele playlist naraz: *Narzędzia → Przenieś wiele playlist*.
    Ta opcja jest w aplikacji na Androida; w Desktop i Dockerze otwórz serwis w *Playlists*, zaznacz
-   playlisty i kliknij *Copy*.
+   playlisty, wybierz serwis docelowy i kliknij *Copy*.
 4. **Podgląd**, uruchom synchronizację i sprawdź ekran **Do sprawdzenia**, gdzie znajdziesz utwory wymagające wyboru.
 
 ## Warto wiedzieć
@@ -38,7 +38,7 @@ Aplikacja jest darmowa i otwartoźródłowa, nie wymaga konta Trackhop ani nie n
 - Oficjalne API Deezera (tylko dla osób, które mają już identyfikator aplikacji: Trackhop nie ma własnego, a Deezer nie wydaje już nowych)
   nie udostępnia kodów ISRC w playlistach, więc utwory są dopasowywane na podstawie tytułu,
   wykonawcy, albumu i czasu trwania; szybkie logowanie odczytuje również ISRC. Niepewne dopasowania trafiają
-  na listę do sprawdzenia i nigdy nie są dodawane na ślepo.
+  na listę do sprawdzenia: przejrzyj ją po synchronizacji.
 - Publiczną playlistę Deezer można synchronizować na podstawie samego linku, bez logowania do Deezera.
 - W ten sam sposób możesz przenosić muzykę do YouTube Music, Apple Music, TIDAL, Amazon Music, Navidrome, Jellyfin i
   Plex.

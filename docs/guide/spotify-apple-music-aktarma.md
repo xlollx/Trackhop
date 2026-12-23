@@ -17,7 +17,8 @@ Apple Music'e mi geçiyorsunuz, yoksa ikisini birden mi kullanıyorsunuz? Trackh
 - Apple Music aboneliği ve Spotify hesabı.
   Android uygulamasında ücretsiz Spotify hesabı yeterlidir: GitHub veya F-Droid sürümünde doğrudan, Google
   Play veya AppGallery sürümünde ücretsiz [Trackhop Bridge](google-play-version) eklenince. Aksi hâlde
-  kendi Spotify anahtarınız gerekir; Spotify bunu yalnızca Premium hesaplara verir.
+  kendi Spotify anahtarınız gerekir; Spotify bunu yalnızca Premium hesaplara verir. Kendi anahtarınızla
+  uygulama yalnızca sizin oluşturduğunuz veya katkıda bulunduğunuz çalma listelerini okuyabilir.
 
 ## Adım adım
 

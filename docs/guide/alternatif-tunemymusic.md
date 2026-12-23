@@ -49,7 +49,7 @@ mengetahui detail terbaru.
 3. **Syncs → New sync**: pilih playlist sumber dan tujuannya, lalu tentukan seberapa sering sinkronisasi
    dijalankan. Untuk memindahkan banyak playlist sekaligus: **Tools → Transfer many playlists**.
    Fitur ini ada di aplikasi Android; di Desktop dan Docker, buka layanannya di **Playlists**, centang
-   playlist-nya, lalu tekan **Copy**.
+   playlist-nya, pilih tujuannya, lalu tekan **Copy**.
 4. Periksa **review** untuk beberapa lagu yang tidak tersedia di layanan tujuan: Trackhop menyarankan
    pengganti dan tidak pernah menambahkan apa pun secara acak.
 
