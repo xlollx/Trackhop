@@ -5,7 +5,8 @@
 What Trackhop Desktop asks when SONGPORT_UPDATE_SOURCE points here (DesktopUpdater.Source):
   /api/releases                     the versions in <dir>/listed (newest first), as GitHub lists releases
   /api/releases/tags/server-v<v>    that release, published three days ago (old enough to install by itself)
-  /download/server-v<v>/<file>      <dir>/releases/server-v<v>/<file>
+  /download/server-v<v>/<file>      <dir>/releases/server-v<v>/<file>; when <file>.cut is there too, only its
+                                    first half, though all of it is promised (a connection that drops)
 """
 import http.server
 import json
@@ -36,15 +37,18 @@ class StandIn(http.server.BaseHTTPRequestHandler):
             f = os.path.join(ROOT, "releases", parts[2], parts[3])
             if os.path.isfile(f):
                 with open(f, "rb") as fh:
-                    return self.answer(200, fh.read(), "application/octet-stream")
+                    body = fh.read()
+                return self.answer(200, body, "application/octet-stream", len(body) // 2 if os.path.exists(f + ".cut") else None)
         self.answer(404, b"not found", "text/plain")
 
-    def answer(self, code, body, kind):
+    def answer(self, code, body, kind, stop_at=None):
         self.send_response(code)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        self.wfile.write(body[:stop_at])
+        if stop_at is not None:
+            self.close_connection = True
 
     def log_message(self, fmt, *args):
         sys.stderr.write("stand-in GitHub: " + (fmt % args) + "\n")

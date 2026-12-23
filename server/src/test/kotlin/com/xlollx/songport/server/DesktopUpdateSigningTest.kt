@@ -76,7 +76,7 @@ class DesktopUpdateSigningTest {
         val list = sums(asset to "x".toByteArray())
         val signature = sign(list, keys)
         fun refused(v: DesktopUpdateSigning.Verdict) = (v as DesktopUpdateSigning.Verdict.Refused).reason
-        assertEquals(DesktopUpdateTexts.t("desktop_update_why_no_sums"), refused(DesktopUpdateSigning.expected(null, signature, asset, listOf(keys.public))))
+        assertEquals(DesktopUpdateTexts.t("desktop_update_why_unsigned"), refused(DesktopUpdateSigning.expected(null, signature, asset, listOf(keys.public))))
         assertEquals(DesktopUpdateTexts.t("desktop_update_why_unsigned"), refused(DesktopUpdateSigning.expected(list, null, asset, listOf(keys.public))))
         assertEquals(DesktopUpdateTexts.t("desktop_update_why_no_key"), refused(DesktopUpdateSigning.expected(list, signature, asset, emptyList())))
         assertEquals(DesktopUpdateTexts.t("desktop_update_why_not_listed", "Trackhop-Desktop-v0.9.1-linux.deb"), refused(DesktopUpdateSigning.expected(list, signature, "Trackhop-Desktop-v0.9.1-linux.deb", listOf(keys.public))))

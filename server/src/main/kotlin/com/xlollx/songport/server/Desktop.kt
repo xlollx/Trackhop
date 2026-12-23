@@ -241,7 +241,7 @@ fun main(args: Array<String>) {
     // A copy of Trackhop installing an update for the one that just quit (DesktopUpdater): only that.
     if (args.size == 2 && args[0] == "--update-helper") {
         System.setProperty("java.awt.headless", "true")
-        exitProcess(DesktopUpdateHelper.main(args[1]))
+        exitProcess(DesktopUpdateHelper.main(args[1], serverVersion()))
     }
     val background = "--background" in args
     val config = DesktopApp.config(System.getenv())
@@ -253,6 +253,8 @@ fun main(args: Array<String>) {
     // Another start of Trackhop is under way (the start with the computer and a click at once): it
     // answers in a moment; this one only shows it.
     if (!DesktopApp.lockDataDir(config.dataDir)) {
+        // An update is being installed: its helper has the folder, and starts Trackhop itself when it is done.
+        if (DesktopUpdater.helperRuns(DesktopUpdater.workDir(System.getenv(), DesktopInstalls.os(System.getProperty("os.name")), System.getProperty("user.home")))) return
         if (DesktopApp.waitUntilRunning(config.baseUrl, 60_000)) {
             if (!background && !DesktopApp.askToShow(config.baseUrl)) DesktopApp.openBrowser(config.baseUrl)
             return
@@ -263,6 +265,7 @@ fun main(args: Array<String>) {
     var tray: TrayIcon? = null
     var window: DesktopWindow? = null
     val quit = {
+        DesktopUpdater.leaving()
         window?.quit()
         tray?.let { t -> runCatching { SystemTray.getSystemTray().remove(t) } }
         exitProcess(0)
@@ -271,11 +274,13 @@ fun main(args: Array<String>) {
     val show = { window?.showLater() ?: DesktopApp.openBrowser(LocalOwner.openUrl(config.baseUrl)) }
     // The Microsoft Store's package offers only the official connections, as the app's Play build does.
     val store = Autostart.storePackage(System.getProperty("jpackage.app-path").orEmpty())
-    // How Trackhop was installed here: updated by itself (DesktopUpdater), or by a store or package manager.
-    val install = DesktopInstalls.detect(store)
-    Updates.configure(config.dataDir, serverVersion(), Html.Edition.DESKTOP, System.getenv(), install.managedBy)
+    Updates.configure(
+        config.dataDir, serverVersion(), Html.Edition.DESKTOP, System.getenv(),
+        Updates.desktopUpdater(System.getProperty("jpackage.app-path").orEmpty(), System.getProperty("java.home").orEmpty(), System.getenv(), store),
+    )
     Log.init(config.dataDir)
-    DesktopUpdater.configure(install, config.dataDir, DesktopUpdater.workDir(System.getenv(), install.os, System.getProperty("user.home")), serverVersion(), System.getenv())
+    // Its own updates, where no store or package manager brings them and this build has a key to check them with.
+    DesktopUpdater.setUp(config.dataDir, serverVersion(), store, System.getenv())
     // "Update automatically": an update made ready earlier is installed now, instead of this start.
     if (DesktopUpdater.atStart(background)) exitProcess(0)
     val app = launch(config, Html.Edition.DESKTOP, onQuit = quit, onShow = show, officialOnly = store)

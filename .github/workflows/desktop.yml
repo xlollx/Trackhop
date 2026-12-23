@@ -50,9 +50,16 @@ jobs:
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      # "yes" once DesktopUpdateSigning.kt carries the public key of Desktop's updates.
+      signed: ${{ steps.key.outputs.signed }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: A key for Desktop's updates?
+        id: key
+        run: if [ -n "$(bash server/desktop/sign-release.sh key)" ]; then echo "signed=yes" >> "$GITHUB_OUTPUT"; fi
 
       - name: Setup JDK 17
         uses: actions/setup-java@v6
@@ -226,13 +233,51 @@ jobs:
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     uses: ./.github/workflows/flatpak.yml
 
+  sign:
+    # SHA256SUMS of the packages and its Ed25519 signature (server/desktop/sign-release.sh), which an
+    # installed Trackhop Desktop checks before it installs this release by itself (DesktopUpdater.kt).
+    # Only once the code carries the public key; until then this job does not run and the release is as
+    # it always was. The private key is a secret of the environment "desktop-signing", which GitHub gives to
+    # the main branch only: no other branch's workflow can read it. Nothing but the checkout, the
+    # packages and openssl runs beside it.
+    needs: [ test, package ]
+    if: ${{ needs.test.outputs.signed == 'yes' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    environment: desktop-signing
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Files of both systems
+        uses: actions/download-artifact@v8
+        with:
+          pattern: Trackhop-Desktop-*
+          path: dist
+          merge-multiple: true
+
+      - name: Sign
+        env:
+          DESKTOP_UPDATE_SIGNING_KEY: ${{ secrets.DESKTOP_UPDATE_SIGNING_KEY }}
+        run: bash server/desktop/sign-release.sh sign dist
+
+      - name: Keep the signature
+        # Its name starts as the packages' do, so the release job takes it with them.
+        uses: actions/upload-artifact@v7
+        with:
+          name: Trackhop-Desktop-Checksums
+          path: dist/SHA256SUMS*
+          if-no-files-found: error
+          retention-days: 7
+
   release:
     # On main, a server version without its release yet: the release "server-v<version>" with the
     # files of both systems, the Flatpak and the notes of server/CHANGELOG.md. A prerelease, never
     # "latest": the app's releases (v<version>) stay the ones Obtainium and the site's links pick.
     # A failed Flatpak does not hold the release back: it goes out without the bundle. Failed tests do.
-    needs: [ test, package, flatpak ]
-    if: ${{ !cancelled() && needs.test.result == 'success' && needs.package.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    # So does a signature that could not be made ("sign"), once Desktop has a key to check it with.
+    needs: [ test, package, flatpak, sign ]
+    if: ${{ !cancelled() && needs.test.result == 'success' && needs.package.result == 'success' && (needs.sign.result == 'success' || needs.sign.result == 'skipped') && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write   # the release and its files
@@ -258,13 +303,10 @@ jobs:
           name: Trackhop-Flatpak
           path: flatpak
 
-      - name: Checksums, signed for Desktop's own updates
-        # SHA256SUMS of the packages and its Ed25519 signature (server/desktop/sign-release.sh), which an
-        # installed Trackhop Desktop checks before it installs this release by itself (DesktopUpdater.kt).
-        # Without the secret: SHA256SUMS only, and Desktop leaves the release to be installed by hand.
-        env:
-          DESKTOP_UPDATE_SIGNING_KEY: ${{ secrets.DESKTOP_UPDATE_SIGNING_KEY }}
-        run: bash server/desktop/sign-release.sh dist
+      - name: The signed checksums hold
+        # Checked as an installed Trackhop will, with the public key in the code only.
+        if: ${{ needs.sign.result == 'success' }}
+        run: bash server/desktop/sign-release.sh verify dist
 
       - name: Release
         id: release

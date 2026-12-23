@@ -262,7 +262,7 @@ internal object DesktopInstalls {
         }
 
         override fun reg(key: String, value: String?): String? = runCatching {
-            val cmd = listOf("reg", "query", key) + (value?.let { listOf("/v", it) } ?: emptyList())
+            val cmd = listOf(UpdateFiles.tool("reg"), "query", key) + (value?.let { listOf("/v", it) } ?: emptyList())
             val p = ProcessBuilder(cmd).redirectErrorStream(true).start()
             val out = String(p.inputStream.readBytes())
             if (p.waitFor() == 0) out else null

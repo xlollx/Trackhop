@@ -49,12 +49,15 @@ class DesktopUpdaterTest {
     private inner class Computer : DesktopUpdater.Io {
         val files = mutableMapOf<String, ByteArray>()
         val asked = mutableListOf<String>()
+        val cut = mutableSetOf<String>()
         val launched = mutableListOf<List<String>>()
         var elevate: String? = ""
         var helperAnswers = true
+        var why: String? = null
 
         override fun download(url: String, to: File, max: Long, progress: (Long, Long) -> Unit) {
             asked += url
+            if (url in cut) { to.parentFile?.mkdirs(); to.writeText("half"); throw java.io.IOException("unexpected end of stream") }
             val bytes = files[url] ?: throw java.io.IOException("HTTP 404")
             to.parentFile?.mkdirs()
             to.writeBytes(bytes)
@@ -74,12 +77,16 @@ class DesktopUpdaterTest {
 
         override fun launch(launcher: File, args: List<String>): Process {
             launched += args
-            // The helper's handshake: its pid in the update folder.
-            if (helperAnswers) File(work, "helper.pid").writeText("999999999")
+            // The helper's handshake: its pid in the update folder, or why it does not go ahead.
+            if (why != null) File(work, "helper.why").writeText(why!!)
+            else if (helperAnswers) File(work, "helper.pid").writeText("999999999")
             return Gone()
         }
 
         override fun elevation() = elevate
+
+        var free = Long.MAX_VALUE / 2
+        override fun free(dir: File) = free
     }
 
     private fun download(version: String, name: String) = "https://github.com/xlollx/Trackhop/releases/download/server-v$version/$name"
@@ -162,7 +169,7 @@ class DesktopUpdaterTest {
         publish("0.9.1", tar("0.9.1"), signer = DesktopUpdateSigningTest.keyPair())
         assertEquals(DesktopUpdateTexts.t("desktop_update_why_bad_signature"), refused { DesktopUpdater.prepare("0.9.1") })
         io.files.remove(download("0.9.1", "SHA256SUMS"))
-        assertEquals(DesktopUpdateTexts.t("desktop_update_why_no_sums"), refused { DesktopUpdater.prepare("0.9.1") })
+        assertEquals(DesktopUpdateTexts.t("desktop_update_why_unsigned"), refused { DesktopUpdater.prepare("0.9.1") })
         assertFalse(io.asked.contains(download("0.9.1", tar("0.9.1"))))
         // Listed, but not this computer's file.
         publish("0.9.1", deb("0.9.1"))
@@ -219,8 +226,9 @@ class DesktopUpdaterTest {
     @Test fun theHelperTakesOverAndOnlyThenTrackhopQuits() {
         publish("0.9.1", tar("0.9.1"))
         val plan = DesktopUpdater.prepare("0.9.1")
-        assertTrue(DesktopUpdater.handOff(plan, background = true))
+        DesktopUpdater.handOff(plan, background = true)
         assertEquals(1, quits)
+        assertTrue(File(work, "closing").isFile)
         val handed = UpdatePlan.load(File(work, "plan.properties"))!!
         assertEquals(ProcessHandle.current().pid(), handed.pid)
         assertEquals(listOf("--background"), handed.args)
@@ -230,8 +238,127 @@ class DesktopUpdaterTest {
         // A helper that never answers: Trackhop stays.
         val again = DesktopUpdater.prepare("0.9.1")
         io.helperAnswers = false
-        assertFalse(DesktopUpdater.handOff(again, background = false))
+        assertEquals(DesktopUpdateTexts.t("desktop_update_why_helper"), refused { DesktopUpdater.handOff(again, background = false) })
         assertEquals(1, quits)
+        assertFalse(File(work, "closing").exists())
+        assertFalse(File(work, "plan.properties").exists())
+
+        // One that says why it does not go ahead (the password dialog dismissed): the update stays ready.
+        val third = DesktopUpdater.prepare("0.9.1")
+        io.why = "desktop_update_why_password"
+        assertEquals(DesktopUpdateTexts.t("desktop_update_why_password"), refused { DesktopUpdater.handOff(third, background = false) })
+        assertNotNull(DesktopUpdater.readyPlan())
+        // The files changed since: made ready anew the next time.
+        io.why = "desktop_update_why_changed"
+        assertEquals(DesktopUpdateTexts.t("desktop_update_why_changed"), refused { DesktopUpdater.handOff(third, background = false) })
+        assertNull(DesktopUpdater.readyPlan())
+        assertEquals(1, quits)
+    }
+
+    @Test fun aSyncThatStartsMeanwhileIsNotCutShort() {
+        publish("0.9.1", tar("0.9.1"))
+        val plan = DesktopUpdater.prepare("0.9.1")
+        com.xlollx.songport.sync.SyncState.start("e2e-job")
+        try {
+            // An automatic update leaves it for later.
+            assertEquals(DesktopUpdateTexts.t("desktop_update_why_syncs"), refused { DesktopUpdater.handOff(plan, background = true) })
+            assertEquals(0, quits)
+            assertFalse(File(work, "closing").exists())
+            // Update now waits for its end.
+            val t = Thread { Thread.sleep(1_500); com.xlollx.songport.sync.SyncState.finish("e2e-job") }.apply { start() }
+            DesktopUpdater.handOff(plan, background = true, waitMs = 60_000) { assertEquals(0, quits) }
+            assertEquals(1, quits)
+            t.join()
+        } finally {
+            com.xlollx.songport.sync.SyncState.finish("e2e-job")
+        }
+    }
+
+    @Test fun onlyANewerPlainVersionIsEverTaken() {
+        // An older release, though signed with the right key; the same one; numbers that are not numbers.
+        listOf("0.8.0", "0.9.0", "0.9.1-rc1", "../0.9.1", "0.9.1/..", "1.0", "", "0.9.999999").forEach { v ->
+            publish(v, tar(v))
+            assertEquals(v, DesktopUpdateTexts.t("desktop_update_why_not_newer", v, "0.9.0"), refused { DesktopUpdater.prepare(v) })
+        }
+        assertTrue(io.asked.isEmpty())
+        // An old release's signed list and files under a new number: the names in the list say which version it is.
+        publish("0.8.0", tar("0.8.0"))
+        listOf("SHA256SUMS", "SHA256SUMS.sig").forEach { io.files[download("0.9.1", it)] = io.files.getValue(download("0.8.0", it)) }
+        io.files[download("0.9.1", tar("0.9.1"))] = io.files.getValue(download("0.8.0", tar("0.8.0")))
+        assertEquals(DesktopUpdateTexts.t("desktop_update_why_not_listed", tar("0.9.1")), refused { DesktopUpdater.prepare("0.9.1") })
+        // The right name around an older version's files.
+        val old = "trackhop 0.8.0".toByteArray()
+        val sums = "${sha256Hex(old)}  ${tar("0.9.1")}\n".toByteArray()
+        io.files[download("0.9.1", tar("0.9.1"))] = old
+        io.files[download("0.9.1", "SHA256SUMS")] = sums
+        io.files[download("0.9.1", "SHA256SUMS.sig")] = DesktopUpdateSigningTest.sign(sums, keys)
+        assertEquals(DesktopUpdateTexts.t("desktop_update_why_unpack", tar("0.9.1")), refused { DesktopUpdater.prepare("0.9.1") })
+        assertFalse(File(apps, ".trackhop-update-0.9.1").exists())
+    }
+
+    @Test fun aFullDiskOrADroppedDownloadLeavesNothingBehind() {
+        publish("0.9.1", tar("0.9.1"))
+        io.free = 1_000_000
+        val space = refused { DesktopUpdater.prepare("0.9.1") }
+        assertEquals(DesktopUpdateTexts.t("desktop_update_why_space", "X").substringBefore("X"), space.take(DesktopUpdateTexts.t("desktop_update_why_space", "X").substringBefore("X").length))
+        assertFalse(File(apps, ".trackhop-update-0.9.1").exists())
+        installed()
+        publish("0.9.1", tar("0.9.1"))
+        io.cut += download("0.9.1", tar("0.9.1"))
+        assertEquals(DesktopUpdateTexts.t("desktop_update_why_download", tar("0.9.1")), refused { DesktopUpdater.prepare("0.9.1") })
+        assertEquals(setOf("SHA256SUMS", "SHA256SUMS.sig"), File(work, "0.9.1").list()!!.toSet())
+        assertNull(DesktopUpdater.readyPlan())
+    }
+
+    @Test fun withoutAKeyNothingIsWrittenNorLookedAt() {
+        DesktopUpdater.reset()
+        DesktopUpdateKeys.override = emptyList()
+        val before = data.walk().toSet()
+        DesktopUpdater.setUp(data, "0.9.0", store = false, env = mapOf("SONGPORT_UPDATE_SOURCE" to "https://elsewhere.example"))
+        assertFalse(DesktopUpdater.atStart(background = true))
+        DesktopUpdater.watch("http://127.0.0.1:1")
+        DesktopUpdater.leaving()
+        DesktopUpdater.tick()
+        assertNull(DesktopUpdater.install)
+        assertEquals(DesktopUpdater.Source.GITHUB, DesktopUpdater.source)
+        assertEquals(before, data.walk().toSet())
+        assertFalse(work.exists())
+        // The code as it is now holds no key: when the maintainer's goes in, this line goes.
+        DesktopUpdateKeys.override = null
+        assertTrue(DesktopUpdateKeys.trusted().isEmpty())
+    }
+
+    @Test fun anUpdateCutShortByAPowerCutIsTidiedAtTheNextStart() {
+        val health = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        health.createContext("/health") { ex -> ex.sendResponseHeaders(200, 2); ex.responseBody.use { it.write("ok".toByteArray()) } }
+        health.start()
+        try {
+            publish("0.9.1", tar("0.9.1"))
+            val plan = DesktopUpdater.prepare("0.9.1")
+            fun cutShort() {
+                plan.copy(pid = 1).save(File(work, "plan.properties"))
+                File(work, "helper.pid").writeText("1")
+                File(work, "closing").writeText("")
+                File(data, "desktop-update/before").mkdirs()
+            }
+            cutShort()
+            DesktopUpdater.started("http://127.0.0.1:${health.address.port}")
+            // Before the swap: this version is still the one that runs.
+            assertEquals("desktop_update_result_interrupted", DesktopUpdater.state!!.result!!.key)
+            assertTrue(DesktopUpdater.state!!.failed.isEmpty())
+            assertFalse(File(work, "plan.properties").exists())
+            assertFalse(File(data, "desktop-update/before").exists())
+            // An automatic update waits a day before it closes Trackhop for that version again.
+            DesktopUpdater.state!!.setAuto(true)
+            assertFalse(DesktopUpdater.atStart(background = true))
+            // After the swap: the new version runs, and that is the end of the update.
+            cutShort()
+            DesktopUpdater.configure(DesktopUpdater.install!!, data, work, "0.9.1")
+            DesktopUpdater.started("http://127.0.0.1:${health.address.port}")
+            assertEquals(DesktopUpdateHelper.Outcome.INSTALLED.name, DesktopUpdater.state!!.result!!.outcome)
+        } finally {
+            health.stop(0)
+        }
     }
 
     private fun waitFor(what: String, check: () -> Boolean) {
@@ -253,12 +380,14 @@ class DesktopUpdaterTest {
 
         // Released an hour ago: it waits.
         installed()
+        publish("0.9.1", tar("0.9.1"))
         DesktopUpdater.publishedAt = { now - 3_600_000L }
         DesktopUpdater.tick(now)
         assertTrue(io.asked.isEmpty())
 
         // Two days old: made ready in the background...
         installed()
+        publish("0.9.1", tar("0.9.1"))
         DesktopUpdater.publishedAt = { now - 2 * 86_400_000L }
         DesktopUpdater.tick(now)
         waitFor("the update made ready") { DesktopUpdater.readyPlan() != null }
@@ -277,7 +406,7 @@ class DesktopUpdaterTest {
         publish("0.9.1", tar("0.9.1"))
         val state = DesktopUpdater.state!!
         state.setAuto(true)
-        state.setResult(DesktopUpdateState.Result(DesktopUpdateHelper.Outcome.ROLLED_BACK.name, "0.9.0", "0.9.1", now, "x"))
+        state.setResult(DesktopUpdateState.Result(DesktopUpdateHelper.Outcome.ROLLED_BACK.name, "0.9.0", "0.9.1", now, "desktop_update_result_rolled_back"))
         DesktopUpdater.publishedAt = { now - 3 * 86_400_000L }
         DesktopUpdater.tick(now + DesktopUpdater.QUIET_MS)
         assertTrue(io.asked.isEmpty())
@@ -327,7 +456,7 @@ class DesktopUpdaterTest {
     @Test fun theHelpersLinesGoToTheLogAndAFailureToTheNotifications() {
         Log.reset()
         HelperLog(File(work, "helper.log")).apply { add("helper: 0.9.0 → 0.9.1"); add("helper: 0.9.1 did not start: going back to 0.9.0") }
-        DesktopUpdater.state!!.setResult(DesktopUpdateState.Result(DesktopUpdateHelper.Outcome.ROLLED_BACK.name, "0.9.0", "0.9.1", 1, "went back"))
+        DesktopUpdater.state!!.setResult(DesktopUpdateState.Result(DesktopUpdateHelper.Outcome.ROLLED_BACK.name, "0.9.0", "0.9.1", 1, "desktop_update_result_rolled_back"))
         DesktopUpdater.importHelperLog()
         assertTrue(Log.recent().joinToString("\n"), Log.recent().any { it.contains("[update]") && it.contains("did not start") })
         assertFalse(File(work, "helper.log").exists())
@@ -354,8 +483,8 @@ class DesktopUpdaterTest {
         val app = DesktopUpdater.RealIo.unzip(zip("Trackhop/app/songport-server-0.9.1.jar", "Trackhop/Trackhop.exe"), out)
         assertEquals(File(out, "Trackhop"), app)
         assertTrue(File(app, "app/songport-server-0.9.1.jar").isFile)
-        refused { DesktopUpdater.RealIo.unzip(zip("Trackhop/../../evil.txt"), tmp.newFolder("u2")) }
-        refused { DesktopUpdater.RealIo.unzip(zip("Other/x.txt"), tmp.newFolder("u3")) }
+        unreadable { DesktopUpdater.RealIo.unzip(zip("Trackhop/../../evil.txt"), tmp.newFolder("u2")) }
+        unreadable { DesktopUpdater.RealIo.unzip(zip("Other/x.txt"), tmp.newFolder("u3")) }
         assertFalse(File(tmp.root, "evil.txt").exists())
 
         // The .tar.gz goes through the system's tar (Linux, macOS).
@@ -369,8 +498,10 @@ class DesktopUpdaterTest {
         File(src, "Other").mkdirs()
         val bad = File(tmp.root, "bad.tar.gz")
         assertEquals(0, ProcessBuilder("tar", "-C", src.path, "-czf", bad.path, "Trackhop", "Other").start().waitFor())
-        refused { DesktopUpdater.RealIo.untar(bad, tmp.newFolder("untarred2")) }
+        unreadable { DesktopUpdater.RealIo.untar(bad, tmp.newFolder("untarred2")) }
     }
+
+    private fun unreadable(block: () -> Unit) { org.junit.Assert.assertThrows(java.io.IOException::class.java) { block() } }
 
     private fun refused(block: () -> Unit): String {
         try {
@@ -406,6 +537,10 @@ class DesktopUpdaterTest {
             assertTrue(home.contains(""">Update now</button>"""))
             val settings = http("GET", "/settings").second
             assertTrue(settings.contains(DesktopUpdateTexts.t("desktop_update_offer", "0.9.1").substringBefore(":")))
+            // In the language the server speaks.
+            Texts.source = Strings.load("it")
+            assertTrue(http("GET", "/settings").second.contains("Aggiorna ora"))
+            Texts.source = Strings(emptyMap())
             assertTrue(settings.contains("""name="auto""""))
 
             // Another program of the computer, without the owner's cookie: refused.

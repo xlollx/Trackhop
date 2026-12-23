@@ -11,8 +11,8 @@ import java.util.Base64
 /**
  * The keys Trackhop Desktop trusts for its own updates. Each `server-v…` release carries
  * `SHA256SUMS` (the SHA-256 of every file, as `sha256sum` writes them) and `SHA256SUMS.sig`, an
- * Ed25519 signature of that file made in desktop.yml with the private key kept in the repository
- * secret DESKTOP_UPDATE_SIGNING_KEY (packaging/README.md, "Desktop updates: the signing key").
+ * Ed25519 signature of that file made in desktop.yml with the private key kept in the secret
+ * DESKTOP_UPDATE_SIGNING_KEY of the environment "desktop-signing" (packaging/README.md, "Desktop updates: the signing key").
  * Only the public half is here.
  *
  * While [EMBEDDED] holds only the placeholder, no key is trusted and Trackhop never installs an
@@ -38,12 +38,15 @@ internal object DesktopUpdateKeys {
     /** Set by tests instead of the keys above. */
     @Volatile internal var override: List<PublicKey>? = null
 
-    /** The keys a release may be signed with; none while only the placeholder is there. */
-    fun trusted(): List<PublicKey> {
-        override?.let { return it }
-        val test = DesktopUpdateKeys::class.java.getResourceAsStream(TEST_KEY_RESOURCE)?.use { String(it.readBytes()) }
-        return (EMBEDDED + listOfNotNull(test)).mapNotNull { DesktopUpdateSigning.publicKey(it) }
+    private val testKey: PublicKey? by lazy {
+        DesktopUpdateKeys::class.java.getResourceAsStream(TEST_KEY_RESOURCE)?.use { String(it.readBytes()) }?.let { DesktopUpdateSigning.publicKey(it) }
     }
+
+    /** True in the builds of desktop-update.yml, which carry [testKey]; never in a release (sign-release.sh looks). */
+    val testBuild: Boolean get() = testKey != null
+
+    /** The keys a release may be signed with; none while only the placeholder is there. */
+    fun trusted(): List<PublicKey> = override ?: (EMBEDDED.mapNotNull { DesktopUpdateSigning.publicKey(it) } + listOfNotNull(testKey))
 }
 
 /** Checking a downloaded release file: its SHA-256 against a signed SHA256SUMS. */
@@ -102,7 +105,7 @@ internal object DesktopUpdateSigning {
      */
     fun expected(sums: ByteArray?, signature: ByteArray?, asset: String, keys: List<PublicKey>): Verdict = when {
         keys.isEmpty() -> Verdict.Refused(DesktopUpdateTexts.t("desktop_update_why_no_key"))
-        sums == null -> Verdict.Refused(DesktopUpdateTexts.t("desktop_update_why_no_sums"))
+        sums == null -> Verdict.Refused(DesktopUpdateTexts.t("desktop_update_why_unsigned"))
         signature == null -> Verdict.Refused(DesktopUpdateTexts.t("desktop_update_why_unsigned"))
         !signedBy(sums, signature, keys) -> Verdict.Refused(DesktopUpdateTexts.t("desktop_update_why_bad_signature"))
         else -> parseSums(String(sums, Charsets.UTF_8))[asset]?.let { Verdict.Listed(it) } ?: Verdict.Refused(DesktopUpdateTexts.t("desktop_update_why_not_listed", asset))

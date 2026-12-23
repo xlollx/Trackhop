@@ -38,31 +38,36 @@ Trackhop Desktop installs its own updates (*Settings › Updates › Update now*
 automatically* once turned on) for the files people download from the release (`.msi`, `.zip`,
 `.dmg`, `.deb`, `.tar.gz`), never where a store or package manager updates it. It installs a release
 only when the release's `SHA256SUMS` is signed with the Ed25519 key whose public half is built into
-it (`DesktopUpdateKeys.EMBEDDED` in `server/src/main/kotlin/com/xlollx/songport/server/DesktopUpdateSigning.kt`)
-and the file's SHA-256 is in that list. `desktop.yml` signs each new release with the private key in
-the secret `DESKTOP_UPDATE_SIGNING_KEY` (`server/desktop/sign-release.sh`): the release gets
-`SHA256SUMS` and `SHA256SUMS.sig`. Until the public key is in the code, Desktop installs nothing by
-itself and the notice links to the release, as before.
+it (`DesktopUpdateKeys.EMBEDDED` in `server/src/main/kotlin/com/xlollx/songport/server/DesktopUpdateSigning.kt`),
+the file's SHA-256 is in that list, and its version is newer. The job *sign* of `desktop.yml` signs each new
+release (`server/desktop/sign-release.sh`) with the private key, a secret of the **environment**
+`desktop-signing` that only the `main` branch may use: a repository secret could be read by a workflow
+pushed to any branch. Until the public key is in the code the feature is off: nothing is signed, Desktop
+installs nothing by itself, and the notice links to the release, as before.
 
-Once, on your own computer (never in CI, never pasted in a chat or an issue):
+Once, on your own computer (never in CI, never pasted in a chat or an issue, never in a folder of the
+repository):
 
-1. `openssl genpkey -algorithm ed25519 -out trackhop-desktop-update.key` (OpenSSL 3: on macOS
-   Homebrew's `openssl@3`, as the system's LibreSSL may lack Ed25519; on Windows, Git Bash's).
-2. `openssl pkey -in trackhop-desktop-update.key -pubout` prints the public key: the 60-character
-   line starting with `MCowBQYDK2VwAyEA`, between BEGIN and END. That one is not secret.
-3. A new repository secret `DESKTOP_UPDATE_SIGNING_KEY`: the whole content of
+1. `openssl genpkey -algorithm ed25519 -out trackhop-desktop-update.key` (OpenSSL 3: on Windows, Git
+   Bash has it; on macOS Homebrew's `openssl@3`, as the system's LibreSSL may lack Ed25519).
+2. *Settings › Environments › New environment*, named `desktop-signing`; *Deployment branches and tags*:
+   *Selected branches and tags*, one rule, `main`.
+3. In that environment, *Add environment secret* `DESKTOP_UPDATE_SIGNING_KEY`: the whole content of
    `trackhop-desktop-update.key`, BEGIN and END lines included.
-4. The public key into `DesktopUpdateKeys.EMBEDDED`, in place of `PLACEHOLDER`; from the version
-   released with it, Desktop updates itself. `desktop.yml` stops a release whose secret does not match
-   the public key in the code.
+4. `openssl pkey -in trackhop-desktop-update.key -pubout` prints the public key: the 60-character
+   line starting with `MCowBQYDK2VwAyEA`, between BEGIN and END. That one is not secret: it goes into
+   `DesktopUpdateKeys.EMBEDDED`, in place of `PLACEHOLDER`. The first version released with it is
+   still installed by hand; from there on Desktop updates itself. `desktop.yml` stops a release whose secret
+   is missing or does not match the public key in the code.
 5. `trackhop-desktop-update.key` kept offline (a password manager, an encrypted drive), other copies
-   deleted: whoever has it can sign releases that every Trackhop Desktop installs.
+   deleted: whoever has it can sign releases that every Trackhop Desktop installs, and without it the
+   installs already out can only be updated by hand.
 
 A new key: add its public half next to the old one in `EMBEDDED`, release, and switch the secret once
 most installs run that version; then take the old one out. A leaked key: the same at once; installs
 that know only the old key then update by hand once. `desktop-update.yml` tests the whole update on
 Windows, macOS and Linux with a throwaway key of its own (by hand, and on pull requests that change
-the updater).
+the updater); `sign-release.sh` refuses packages that carry it.
 
 ---
 

@@ -4,20 +4,23 @@
 #   server/desktop/update-e2e.sh <targz|deb|msi|zip|dmg>
 #
 # 1. Three builds (server/desktop/package.sh) that trust a throwaway key made for this run only
-#    (UpdateKeys.java, gradle -PdesktopUpdateTestKey; never the release key): this version, the next one
-#    made so that it does not start (its main class ends at once, as a broken release would), and the
-#    one after, whole. Each release's files get a SHA256SUMS signed with that key, and a stand-in for
-#    GitHub serves them on 127.0.0.1 (update-e2e-server.py, SONGPORT_UPDATE_SOURCE).
+#    (UpdateKeys.java, gradle -PdesktopUpdateTestKey; never the release key): this version, a newer one
+#    made so that it does not start (its main class spoils the data, then ends, as a very bad release
+#    would), and a newer one still, whole. Each release's files get a SHA256SUMS signed with that key, and a
+#    stand-in for GitHub serves them on 127.0.0.1 (update-e2e-server.py, SONGPORT_UPDATE_SOURCE).
 # 2. This version installed as people install it (the .tar.gz unpacked, the .deb through apt, the .msi
-#    per user, the .zip unpacked, the app copied from the .dmg into ~/Applications), "Update
-#    automatically" on, and started.
-# 3. The broken version offered: Trackhop must download it, check it, install it, see it not start and
-#    go back to this version, started again ("ROLLED_BACK").
-# 4. The whole one offered: Trackhop must end up on it, started ("INSTALLED"), with nothing left beside it.
+#    per user, the .zip unpacked, the app copied from the .dmg into ~/Applications), with some data in it,
+#    "Update automatically" on, and started.
+# 3. Releases that must be refused, one after the other: signed with another key, a file altered after the
+#    signature, a download cut half way, an old release's signed list under a new number, an older version.
+# 4. The broken version, first with its files changed on the disk between the check and the installation
+#    (refused), then as released: Trackhop must install it, see it not start and go back to this version
+#    and to the data it had, started again ("ROLLED_BACK"). On Linux by "Update now", as its owner.
+# 5. The whole one: Trackhop must end up on it, started, with its data ("INSTALLED") and nothing left over.
 #
-# Only /health is asked meanwhile: a page asked would put the automatic update off (DesktopUpdater.quiet).
-# GRADLE (default: gradle) and GRADLE_ARGS (default: --no-daemon) for the builds; SKIP_BUILD=1 reuses
-# the builds of the last run, ONLY_BUILD=1 stops once they are made.
+# Only /health is asked while an automatic update is awaited: a page asked would put it off
+# (DesktopUpdater.quiet). GRADLE (default: gradle) and GRADLE_ARGS (default: --no-daemon) for the
+# builds; SKIP_BUILD=1 reuses the builds of the last run, ONLY_BUILD=1 stops once they are made.
 set -euo pipefail
 kind=${1:?usage: update-e2e.sh <targz|deb|msi|zip|dmg>}
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -31,8 +34,11 @@ app_url=http://127.0.0.1:8642
 
 v0=$(tr -d '[:space:]' < server/VERSION)
 IFS=. read -r major minor patch <<< "$v0"
-v1="$major.$minor.$((patch + 1))"
-v2="$major.$minor.$((patch + 2))"
+v1="$major.$minor.$((patch + 21))"
+v2="$major.$minor.$((patch + 22))"
+# The releases to refuse; the last is older than this version.
+bad_key="$major.$minor.$((patch + 11))"; altered="$major.$minor.$((patch + 12))"
+cut="$major.$minor.$((patch + 13))"; replayed="$major.$minor.$((patch + 14))"; older=0.1.0
 
 case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*) os=windows ;;
@@ -70,7 +76,7 @@ started="$data/desktop-update/started.properties"
 
 # ---------------------------------------------------------------- 1. the builds
 
-# A main class that ends at once: the version that does not start.
+# A main class that spoils the data and ends: the version that does not start.
 broken_jar() { # jar
   local d
   d=$(mktemp -d)
@@ -78,15 +84,25 @@ broken_jar() { # jar
   cat > "$d/src/com/xlollx/songport/server/DesktopKt.java" <<'JAVA'
 package com.xlollx.songport.server;
 
-/** update-e2e.sh's broken version: it ends as soon as it starts, before it answers. */
+import java.io.File;
+import java.nio.file.Files;
+
+/** update-e2e.sh's broken version: it rewrites the data its own way, then ends before it answers. */
 public class DesktopKt {
-    public static void main(String[] args) {
-        System.err.println("update-e2e: this version does not start");
+    public static void main(String[] args) throws Exception {
+        String os = System.getProperty("os.name"), home = System.getProperty("user.home"), xdg = System.getenv("XDG_DATA_HOME");
+        File data = os.startsWith("Windows") ? new File(System.getenv("APPDATA"), "Trackhop")
+            : os.startsWith("Mac") ? new File(home, "Library/Application Support/Trackhop")
+            : new File(xdg == null || xdg.isBlank() ? home + "/.local/share" : xdg, "trackhop");
+        Files.writeString(new File(data, "store.json").toPath(), "{\"spoiled\":true}");
+        Files.writeString(new File(data, "spoiled.json").toPath(), "spoiled");
+        File[] lists = new File(data, "csv").listFiles();
+        if (lists != null) for (File f : lists) f.delete();
         System.exit(3);
     }
 }
 JAVA
-  javac -d "$d/classes" "$d/src/com/xlollx/songport/server/DesktopKt.java"
+  javac -encoding UTF-8 -d "$d/classes" "$d/src/com/xlollx/songport/server/DesktopKt.java"
   rm -f "$1"
   jar --create --file "$1" -C "$d/classes" .
   rm -rf "$d"
@@ -124,6 +140,27 @@ for v in "$v0" "$v1" "$v2"; do
 done
 [ "${ONLY_BUILD:-}" != 1 ] || exit 0
 
+# ---------------------------------------------------------------- the releases to refuse
+
+# A release named $1 whose package is this version's, signed as it should be; what is wrong comes after.
+fake() { # version
+  local out="$e2e/releases/server-v$1"
+  rm -rf "$out" && mkdir -p "$out"
+  cp "$e2e/releases/server-v$v0/$(asset "$v0")" "$out/$(asset "$1")"
+  java server/desktop/UpdateKeys.java sums "$out" > /dev/null
+  java server/desktop/UpdateKeys.java sign "$e2e/keys/private.pk8" "$out/SHA256SUMS"
+}
+fake "$older"
+fake "$bad_key"
+java server/desktop/UpdateKeys.java generate "$e2e/other-keys" > /dev/null
+java server/desktop/UpdateKeys.java sign "$e2e/other-keys/private.pk8" "$e2e/releases/server-v$bad_key/SHA256SUMS"
+fake "$altered"
+printf 'x' | dd of="$e2e/releases/server-v$altered/$(asset "$altered")" bs=1 seek=100000 conv=notrunc 2> /dev/null
+fake "$cut"
+touch "$e2e/releases/server-v$cut/$(asset "$cut").cut"
+fake "$replayed"
+cp "$e2e/releases/server-v$v0/SHA256SUMS" "$e2e/releases/server-v$v0/SHA256SUMS.sig" "$e2e/releases/server-v$replayed/"
+
 # ---------------------------------------------------------------- the stand-in for GitHub
 
 python=$(command -v python3 || command -v python)
@@ -142,7 +179,7 @@ finish() {
   local code=$?
   set +e
   echo "== The app's log (updates)"
-  grep -h '\[update\]' "$data/songport.log" 2>/dev/null | tail -80
+  grep -h '\[update\]' "$data/songport.log" 2>/dev/null | tail -120
   cp "$data/songport.log" "$logs/" 2>/dev/null
   cp "$state" "$started" "$logs/" 2>/dev/null
   cp "$work"/install-*.log "$work/helper.log" "$logs/" 2>/dev/null
@@ -161,7 +198,7 @@ from="$e2e/releases/server-v$v0/$(asset "$v0")"
 echo "== Installing $v0 ($kind)"
 case "$kind" in
   targz) mkdir -p "$HOME/apps" && tar -xzf "$from" -C "$HOME/apps" ;;
-  deb) sudo apt-get install -y -q "$from" > "$logs/apt-install.log" 2>&1 || { cat "$logs/apt-install.log"; exit 1; } ;;
+  deb) sudo apt-get update -q > /dev/null; sudo apt-get install -y -q "$from" > "$logs/apt-install.log" 2>&1 || { cat "$logs/apt-install.log"; exit 1; } ;;
   msi)
     powershell -NoProfile -Command "\$p = Start-Process msiexec -ArgumentList '/i','$(cygpath -w "$from")','/qn','/norestart' -Wait -PassThru; exit \$p.ExitCode"
     ;;
@@ -177,8 +214,20 @@ esac
 test -x "$launcher" || { echo "no launcher at $launcher" >&2; exit 1; }
 test -f "$jars/songport-server-$v0.jar"
 
-mkdir -p "$data/desktop-update"
+# Some data, to be found again at the end: a file playlist and a setting that is not the default.
+mkdir -p "$data/desktop-update" "$data/csv"
 printf 'auto=true\n' > "$state"
+printf 'title,artist\nCaf\303\251,Someone\n' > "$data/csv/e2e list.csv"
+csv_before=$(cksum < "$data/csv/e2e list.csv")
+
+# On Linux "the browser" is ours: it notes the address Trackhop opens, which makes its visitor the owner.
+opened="$e2e/opened"
+if [ "$os" = linux ]; then
+  mkdir -p "$e2e/bin"
+  printf '#!/bin/sh\nprintf "%%s\\n" "$1" > "%s"\n' "$opened" > "$e2e/bin/xdg-open"
+  chmod +x "$e2e/bin/xdg-open"
+  export PATH="$e2e/bin:$PATH"
+fi
 
 start_app() {
   echo "== Starting Trackhop ($1)"
@@ -186,6 +235,37 @@ start_app() {
   SONGPORT_UPDATE_SOURCE="http://127.0.0.1:$port" "$launcher" --background > "$logs/app-$1.log" 2>&1 &
   for _ in $(seq 1 120); do health && return 0; sleep 1; done
   echo "Trackhop did not answer" >&2
+  return 1
+}
+
+stop_app() {
+  curl -sf -m 5 -X POST -H "Origin: $app_url" "$app_url/quit" > /dev/null || true
+  for _ in $(seq 1 30); do health || return 0; sleep 1; done
+  echo "Trackhop did not quit" >&2
+  return 1
+}
+
+settings() { curl -s -m 20 -o /dev/null -w '%{redirect_url}' -X POST -H "Origin: $app_url" "$@" "$app_url/settings"; }
+
+# [version] is GitHub's newest from now on; "restart" lets Trackhop find out by itself.
+offer() { printf '%s\n' "$1" > "$e2e/listed"; }
+restart() {
+  stop_app
+  # Checked again at the start, not twelve hours later.
+  sed -i.bak '/^checked=/d' "$data/updates.properties"
+  start_app "$1"
+}
+
+update_log() { grep -h '\[update\]' "$data/songport.log" 2>/dev/null || true; }
+
+# Until the log says [text] about updates, at most five minutes.
+wait_log() { # text
+  local until=$((SECONDS + 300))
+  while [ "$SECONDS" -lt "$until" ]; do
+    if update_log | grep -qF -- "$1"; then return 0; fi
+    sleep 3
+  done
+  echo "Waited in vain for the log to say: $1" >&2
   return 1
 }
 
@@ -206,30 +286,102 @@ wait_for() { # outcome version
 # The version in the app's folder (the .deb's own version carries jpackage's release: 1.2.3-1).
 installed_version() { ls "$jars" | sed -n 's/^songport-server-\(.*\)\.jar$/\1/p'; }
 
-# ---------------------------------------------------------------- 3. a version that does not start
+data_is_there() {
+  test "$(cksum < "$data/csv/e2e list.csv")" = "$csv_before" || { echo "the playlist changed" >&2; return 1; }
+  grep -q '"isrcLookup": *false' "$data/store.json" || { echo "the setting is gone: $(head -c 300 "$data/store.json")" >&2; return 1; }
+  test ! -e "$data/spoiled.json" || { echo "the broken version's file is still in the data" >&2; return 1; }
+}
 
+still_v0() { health && test "$(installed_version)" = "$v0" && test -z "$(prop "$state" result)" && data_is_there; }
+
+# ---------------------------------------------------------------- 3. releases that must be refused
+
+offer "$older"
 start_app "$v0"
-echo "== Offering $v1, which does not start"
+settings -d action=isrc > /dev/null
+sleep 2
+stop_app
+start_app "$v0, with data"
+data_is_there
+
+settings -d action=check > /dev/null
+test "$(prop "$data/updates.properties" latest)" = "$older"
+sleep 70
+if update_log | grep -q "preparing"; then echo "$older is older, and was prepared" >&2; exit 1; fi
+still_v0
+echo "OK: $older, older than $v0, is not offered"
+
+refused() { # version, what the log must say, what it is
+  offer "$1"
+  settings -d action=check > /dev/null
+  wait_log "preparing $1"
+  wait_log "$2"
+  wait_log "$1 not made ready"
+  still_v0
+  test ! -e "$work/$1/$(asset "$1")" || { echo "the refused file of $1 was kept" >&2; exit 1; }
+  test ! -e "$(dirname "$app_root")/.trackhop-update-$1" || { echo "$1 was unpacked" >&2; exit 1; }
+  echo "OK: $3 is refused, and $v0 goes on"
+}
+refused "$bad_key" "server-v$bad_key: $(asset "$bad_key") refused: The release's signature is not Trackhop's" "a release signed with another key"
+refused "$altered" "$(asset "$altered"): SHA-256 differs from the signed list" "a file altered after it was signed"
+refused "$cut" "$(asset "$cut"): not downloaded" "a download cut half way"
+refused "$replayed" "$(asset "$replayed") refused: $(asset "$replayed") is not in the release's signed list" "an old release's signed list under a new number"
+
+# ---------------------------------------------------------------- 4. a version that does not start
+
+offer "$v1"
+restart "$v0, offered $v1"
+wait_log "$v1 is ready to install"
+case "$kind" in
+  msi|deb) changed="$work/$v1/$(asset "$v1")" ;;
+  dmg) changed="$(dirname "$app_root")/.trackhop-update-$v1/Trackhop.app/Contents/app/songport-server-$v1.jar" ;;
+  zip) changed="$(dirname "$app_root")/.trackhop-update-$v1/Trackhop/app/songport-server-$v1.jar" ;;
+  *) changed="$(dirname "$app_root")/.trackhop-update-$v1/Trackhop/lib/app/songport-server-$v1.jar" ;;
+esac
+printf 'x' >> "$changed"
+wait_log "the helper did not go ahead"
+still_v0
+echo "OK: $v1, changed on the disk after its check, is not installed, and $v0 never closed"
+
+if [ "$os" = linux ]; then
+  rm -f "$opened"
+  sed 's/^auto=.*/auto=false/' "$state" > "$state.new" && mv "$state.new" "$state"
+fi
+restart "$v0, offered $v1 again"
+if [ "$os" = linux ]; then
+  # By hand, as the person does: the owner's page, then Update now.
+  settings -d action=check > /dev/null
+  for _ in $(seq 1 30); do [ -s "$opened" ] && break; sleep 1; done
+  test "$(settings -d "action=desktop-update&version=$v1" | sed 's/?.*//')" = "$app_url/settings"
+  echo "OK: Update now is refused to anybody but the owner"
+  curl -s -o /dev/null -c "$e2e/cookies" "$(cat "$opened")"
+  curl -s -b "$e2e/cookies" "$app_url/settings" | grep -q 'value="desktop-update"'
+  settings -b "$e2e/cookies" -d "action=desktop-update&version=$older" | grep -q 'err='
+  settings -b "$e2e/cookies" -d "action=desktop-update&version=$v1" | grep -q '/tools/task/'
+fi
 wait_for ROLLED_BACK "$v0"
 test "$(installed_version)" = "$v0"
+data_is_there
 case ",$(prop "$state" failed)," in *",$v1,"*) ;; *) echo "$v1 is not marked as failed" >&2; exit 1 ;; esac
-echo "OK: $v1 did not start, and Trackhop went back to $v0"
+echo "OK: $v1 did not start, and Trackhop went back to $v0 and its data"
 
-# ---------------------------------------------------------------- 4. a version that does
+# ---------------------------------------------------------------- 5. a version that does
 
-curl -sf -m 5 -X POST -H "Origin: $app_url" "$app_url/quit" > /dev/null
-for _ in $(seq 1 30); do health || break; sleep 1; done
-printf '%s %s\n' "$v2" "$v1" > "$e2e/listed"
-# Checked again at the start, not twelve hours later.
-sed -i.bak '/^checked=/d' "$data/updates.properties"
-start_app "$v0, again"
-echo "== Offering $v2"
+sed 's/^auto=.*/auto=true/' "$state" > "$state.new" && mv "$state.new" "$state"
+offer "$v2"
+# Closed by the person in its first seconds, under the helper's eyes: not taken for a crash.
+restart "$v0, offered $v2"
+sleep 15
+test "$(prop "$state" result)" = ROLLED_BACK
 wait_for INSTALLED "$v2"
 test "$(installed_version)" = "$v2"
+data_is_there
+test ! -e "$data/desktop-update/before"
 case "$kind" in
   targz|zip|dmg)
     left=$(ls -A "$(dirname "$app_root")" | grep '^\.trackhop-' || true)
     [ -z "$left" ] || { echo "left beside the app: $left" >&2; exit 1; } ;;
   msi|deb) test -f "$work/installed/$(asset "$v2")" ;;
 esac
+if [ "$kind" = deb ]; then test -z "$(sudo ls /var/tmp | grep trackhop-update || true)"; fi
 echo "OK: Trackhop updated itself from $v0 to $v2 ($kind)"

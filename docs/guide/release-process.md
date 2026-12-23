@@ -28,9 +28,10 @@ people; the app's version does not move for it, nor theirs for an app-only chang
   `latest` and as `server/VERSION`.
 - When `server/VERSION` has no release yet, `desktop.yml` builds Desktop for Windows, macOS and Linux and
   creates the release `server-vX.Y.Z`: a prerelease that is never "latest", so Obtainium and the
-  links to `releases/latest` keep finding the app. Its `SHA256SUMS` is signed with the secret
-  `DESKTOP_UPDATE_SIGNING_KEY` (`SHA256SUMS.sig`): Desktop installs a release by itself only when that
-  signature checks out ([packaging/README.md](https://github.com/xlollx/Trackhop/blob/main/packaging/README.md#desktop-updates-the-signing-key)).
+  links to `releases/latest` keep finding the app. Once Desktop's code carries the public key
+  of its updates, the job *sign* adds `SHA256SUMS` and its signature `SHA256SUMS.sig`, made with the secret
+  `DESKTOP_UPDATE_SIGNING_KEY` of the environment `desktop-signing`, and a release that cannot be signed
+  stops: Desktop installs a release by itself only when that signature checks out ([packaging/README.md](https://github.com/xlollx/Trackhop/blob/main/packaging/README.md#desktop-updates-the-signing-key)).
 - The page's footer shows both: the server's version and the app version whose engine it runs.
 - After a new release, `stores.yml` opens the winget pull request and pushes the Chocolatey package,
   and the Microsoft Store gets the `.msix` by hand in Partner Center (`msstore.yml` would do it, but
