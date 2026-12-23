@@ -360,6 +360,45 @@ class CommunityContractTest {
         assertEquals(emptyList<SentReport>(), community.sent())
     }
 
+    /** A key that cannot be read now (secure storage that does not open, a damaged file of sign-ins) says nothing about the report: it stays in the list, and nobody says it is deleted. */
+    @Test fun withItsKeyUnreadableAReportIsNotSaidToBeGone() {
+        sendOne()
+        val (waiting, _) = lost()
+        val asked = server.requestCount
+        val kept = keys().associateWith { world.env.tokens.get(it)!! }
+        kept.keys.forEach(world.env.tokens::clear)
+        for (code in listOf("K7QM2XFD", waiting.code)) {
+            assertEquals(Community.Deleted.FAILED, runBlocking { community.delete(code) })
+            assertFalse(runBlocking { community.answer(code) }!!.let { it.fresh && it.report.pending || it.report.gone })
+        }
+        assertEquals(2, community.sent().size)
+        assertEquals("before the plugin goes: neither was deleted", 2, runBlocking { community.deleteAll() })
+        assertEquals(2, community.sent().size)
+        assertEquals("nothing can be asked without the key", asked, server.requestCount)
+        // Readable again: deleted as any other.
+        kept.forEach { (id, t) -> world.env.tokens.set(id, t) }
+        repeat(2) { server.enqueue(answer("""{"deleted":true}""")) }
+        assertEquals(0, runBlocking { community.deleteAll() })
+        assertTrue(community.sent().isEmpty() && keys().isEmpty())
+        // One that is not in the list is not there.
+        assertEquals(Community.Deleted.GONE, runBlocking { community.delete("K7QM2XFD") })
+    }
+
+    /** The key goes while the answer to the sending, or to a look, is on its way: what waits still waits. */
+    @Test fun withTheKeyUnreadableWhatWaitsIsNotSaidToBeFound() {
+        server.dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
+            override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest): MockResponse {
+                keys().forEach(world.env.tokens::clear)
+                return if (request.path!!.endsWith("submit")) accepted(world.built()) else answer("""{"found":true,"code":"K7QM2XFD","sha256":"$sha","expires":"2099-01-21","state":"received"}""")
+            }
+        }
+        val r = (send() as Community.Sent.Unknown).report
+        assertEquals(listOf(r), community.sent())
+        world.env.tokens.set("plugin:org.trackhop.community:${r.code}", Tokens("0".repeat(32)))
+        assertFalse(runBlocking { community.answer(r.code) }!!.fresh)
+        assertEquals(listOf(r), community.sent())
+    }
+
     @Test fun deletingWorksWhileReportsAreClosedOrThePluginIsOff() {
         sendOne()
         world.openUntil(0)

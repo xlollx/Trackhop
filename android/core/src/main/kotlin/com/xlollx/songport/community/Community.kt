@@ -139,8 +139,10 @@ class Community(
 
     /** Deletes the report [code] from the database, then from here. Works while reports are closed and while the plugin is off. */
     suspend fun delete(code: String): Deleted = withContext(NonCancellable) {
-        val key = history.key(code) ?: return@withContext Deleted.GONE.also { history.forget(code) }
-        val waiting = history.get(code)?.takeIf { it.pending }
+        val here = history.get(code) ?: return@withContext Deleted.GONE.also { history.forget(code) }
+        // Without its key nobody can ask, and nothing says that it is gone: it stays in the list.
+        val key = history.key(code) ?: return@withContext Deleted.FAILED
+        val waiting = here.takeIf { it.pending }
         when (val r = CommunityNet().call(CommunityNet.DELETE, pair(code, key, waiting))) {
             CommunityNet.Reply.Offline -> Deleted.OFFLINE
             CommunityNet.Reply.Unavailable, CommunityNet.Reply.Unknown -> Deleted.FAILED
@@ -176,7 +178,7 @@ class Community(
         val key = history.key(code) ?: return Read(r, false)
         val body = (CommunityNet().call(CommunityNet.STATUS, pair(code, key, r)) as? CommunityNet.Reply.Answer)?.body ?: return Read(r, false)
         if (r.pending) return when (body.flag("found")) {
-            true -> arrived(r, body)?.copy(answer = readAnswer(body), checkedAt = clock())?.let { found -> withContext(NonCancellable) { history.replace(code, found) }; Read(found, true) } ?: Read(r, false)
+            true -> arrived(r, body)?.copy(answer = readAnswer(body), checkedAt = clock())?.let { found -> if (withContext(NonCancellable) { runCatching { history.replace(code, found) }.isSuccess }) Read(found, true) else null } ?: Read(r, false)
             false -> history.update(code) { it.copy(gone = !late(it), checkedAt = clock()) }?.let { Read(it, true) }
             null -> Read(r, false)
         }

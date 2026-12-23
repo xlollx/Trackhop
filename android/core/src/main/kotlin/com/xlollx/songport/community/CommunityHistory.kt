@@ -84,9 +84,9 @@ internal class CommunityHistory(private val dir: File, private val vault: TokenV
         try { write(listOf(r) + read().filter { it.code != r.code }) } catch (e: Exception) { vault.clear(keyId(r.code)); throw e }
     }
 
-    /** [code] is [r] from now on, with the same key: what was [SentReport.pending] is found. */
+    /** [code] is [r] from now on, with the same key: what was [SentReport.pending] is found. Fails, changing nothing, when that key cannot be read. */
     fun replace(code: String, r: SentReport) = synchronized(lock) {
-        val key = key(code) ?: return@synchronized
+        val key = checkNotNull(key(code)) { "the report's key cannot be read" }
         vault.set(keyId(r.code), Tokens(accessToken = key))
         write(read().filter { it.code != r.code }.map { if (it.code == code) r else it })
         if (r.code != code) runCatching { vault.clear(keyId(code)) }
