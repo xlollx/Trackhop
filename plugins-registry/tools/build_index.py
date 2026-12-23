@@ -69,6 +69,9 @@ def load(plugins_dir, checked=False):
             problems += ['%s: %s' % (name, p) for p in found]
             continue
         m = validate.load_strict(text)
+        if validate.store_words(m):
+            problems += ['%s: %s' % (name, p) for p in validate.store_words(m)]
+            continue
         if m['id'] in ids:
             problems.append('%s: the id is also used by %s' % (name, ids[m['id']]))
             continue

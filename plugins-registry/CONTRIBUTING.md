@@ -29,8 +29,8 @@ merges, with squash, and you stay the author. The list is published a few minute
   open the page" is not a permission to copy it.
 - **Anything else** is `"official": false`, with a plain `notice` of what it does and what can go wrong. It is
   never offered in the store versions of Trackhop. The maintainer may still say no.
-- **`"play": true`** asks for a place in the store versions too. Official plugins only, and the maintainer
-  decides on each.
+- **`"play": true`** asks for a place in the store versions too. Official plugins only, the maintainer
+  decides on each, and the texts name no other store, no app to install and no service those versions do not have.
 - **No passwords.** A plugin that needs an account takes a key the user pastes (`"auth": {"type": "key"}`).
 - **No data about people.** Do not keep who asks, and say so in your plugin's page.
 - **Never an empty or shorter playlist because something went wrong.** Answer an error: a sync that removes songs would
@@ -50,8 +50,8 @@ Trackhop most of them wait for each user to agree again.
 
 `python3 -m unittest discover -s tests` runs the tests. Tools and
 generators use Python's standard library, and `jsonschema` for the
-manifests. The rules of `tools/validate.py` are also in the app (`PluginManifest.kt`), and the files in `tests/fixtures`
-are read by both: a rule changes in both places or in neither.
+manifests. The rules of `tools/validate.py` are also in the app (`PluginManifest.kt`), and the files in `tests/fixtures/valid` and
+`invalid` are read by both: a rule changes in both places or in neither (`store_words` is of this list alone).
 
 In a workflow: only actions made by GitHub, pinned to a full commit; the smallest permissions; nothing from a title,
 a branch name or a manifest inside a script. `tests/test_repository.py` checks what it can of this.
