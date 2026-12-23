@@ -4266,15 +4266,10 @@ private fun SyncsListMenu(canSelect: Boolean, viewToggle: Boolean, minimal: Bool
 private fun FilterModeRow(title: String, mode: FilterMode, tag: String, followNow: String, onPick: (FilterMode) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
-        val items = listOf(FilterMode.FOLLOW to R.string.filter_follow, FilterMode.ON to R.string.filter_always, FilterMode.OFF to R.string.filter_never)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag(tag)) {
-            items.forEachIndexed { i, (m, res) ->
-                SegmentedButton(
-                    selected = mode == m, onClick = { onPick(m) }, shape = SegmentedButtonDefaults.itemShape(i, items.size),
-                    modifier = Modifier.testTag("${tag}_${m.name.lowercase()}"),
-                ) { Text(stringResource(res), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            }
-        }
+        RadioRows(
+            listOf(FilterMode.FOLLOW to R.string.filter_follow, FilterMode.ON to R.string.filter_always, FilterMode.OFF to R.string.filter_never),
+            mode, Modifier.testTag(tag), tagOf = { "${tag}_${it.name.lowercase()}" }, onPick = onPick,
+        )
         if (mode == FilterMode.FOLLOW) Text(followNow, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

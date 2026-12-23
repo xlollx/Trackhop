@@ -67,4 +67,21 @@ class LabelsFitFlowTest : FlowTest() {
         }
         assertTrue("Cut-off labels at 360 dp:\n" + problems.joinToString("\n"), problems.isEmpty())
     }
+
+    @Test
+    fun theEditorsFilterChoicesReadWholeInEveryLanguage() {
+        narrow()
+        val problems = ArrayList<String>()
+        for (tag in languages) {
+            setLocale(tag)
+            launch(tabIntent(MainActivity.TAB_SYNCS))
+            newSync()
+            waitText(s(R.string.editor_source))
+            waitText(s(R.string.filter_follow))
+            for (id in listOf(R.string.filter_follow, R.string.filter_always, R.string.filter_never)) problems += cut("$tag, the editor", s(id))
+            scrollTo(compose.onNode(androidx.compose.ui.test.hasTestTag("editor_filter_blocklist_off")))
+            snapshot("filters-360-$tag")
+        }
+        assertTrue("Cut-off labels at 360 dp:\n" + problems.joinToString("\n"), problems.isEmpty())
+    }
 }
