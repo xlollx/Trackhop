@@ -2785,9 +2785,13 @@ class SyncEngine(
             val now = tw.kept.filter { it.second !in gone } + tw.present.toList() + adding.filterValues { it in onTarget }.toList()
             val srcSide = FileStore.sideKey(job.source.provider, job.source.playlistId)
             val dstSide = FileStore.sideKey(job.target.provider, targetId)
-            // Kept in the order the pair first wrote it, whichever half writes now.
-            val flipped = store.pairState(job)?.a == dstSide
-            val links = if (flipped) now.associate { (s, d) -> d to s } else now.toMap()
+            // Kept in the order the pair first wrote it, whichever half writes now, unless that order
+            // loses links: a song one side holds twice (the album's, the single's) has two on the other's
+            // one, and must be on the left. A copy without its link would come back after its removal.
+            val fromSrc = now.toMap()
+            val fromDst = now.associate { (s, d) -> d to s }
+            val flipped = if (fromSrc.size == fromDst.size) store.pairState(job)?.a == dstSide else fromDst.size > fromSrc.size
+            val links = if (flipped) fromDst else fromSrc
             store.putPairState(job, com.xlollx.songport.data.PairState(
                 a = if (flipped) dstSide else srcSide, b = if (flipped) srcSide else dstSide, links = links, at = System.currentTimeMillis(),
             ))
