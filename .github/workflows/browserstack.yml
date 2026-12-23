@@ -1,0 +1,136 @@
+name: Real phones (BrowserStack)
+
+# Our UI tests on real phones, on BrowserStack App Automate: the iPhone alpha (the .ipa and the test runner a run of
+# "iPhone (trial)" left as an artifact) and the Android app. Fake services only: no music account is ever used there.
+# Started by hand only. GitHub lets a workflow be started by hand once its file is on main; until then "iPhone (trial)",
+# started on the branch ios-alpha, calls this one.
+#
+# Two repository secrets: BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY. Without them the jobs end at once.
+# Only the steps that talk to BrowserStack see them.
+on:
+  workflow_dispatch:
+    inputs:
+      phones:
+        description: Which phones
+        type: choice
+        options: [both, iphone, android]
+        default: both
+      devices:
+        description: Other phones than the usual ones, as in "iPhone 13-15, iPhone 17-26" (one kind at a time)
+        type: string
+        default: ""
+  workflow_call:
+    inputs:
+      phones:
+        type: string
+        default: both
+      devices:
+        type: string
+        default: ""
+    secrets:
+      BROWSERSTACK_USERNAME:
+        required: false
+      BROWSERSTACK_ACCESS_KEY:
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+# Never two at a time: the account runs five phones together.
+concurrency:
+  group: browserstack
+  cancel-in-progress: false
+
+jobs:
+  iphone:
+    name: iPhone
+    if: ${{ inputs.phones != 'android' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: The secrets
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          DEVICES: ${{ inputs.devices }}
+        run: python3 .github/scripts/browserstack.py check
+      # No Mac needed here: the newest green run of "iPhone (trial)" on this branch has built both files.
+      - name: The .ipa and its tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          IDS=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=Trackhop-alpha-unsigned-ipa&per_page=50" \
+            --jq "[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == \"$GITHUB_REF_NAME\")] | sort_by(.created_at) | reverse | .[] | \"\(.id) \(.workflow_run.id) \(.workflow_run.head_sha)\"")
+          while read -r id run sha; do
+            [ -n "$id" ] || continue
+            [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq .conclusion)" = success ] || continue
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/ipa.zip"
+            unzip -q "$RUNNER_TEMP/ipa.zip" -d "$RUNNER_TEMP/ipa"
+            echo "From run $run, commit $sha" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          done <<< "$IDS"
+          echo "::error::No green run of \"iPhone (trial)\" on $GITHUB_REF_NAME has an .ipa: start that first, with its app tests."
+          exit 1
+      - name: On real iPhones
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          DEVICES: ${{ inputs.devices }}
+        run: python3 .github/scripts/browserstack.py iphone "$RUNNER_TEMP/ipa/Trackhop-alpha-unsigned.ipa" "$RUNNER_TEMP/ipa/TrackhopUITests-Runner.zip" ios/prove/songs.csv
+      - name: Nothing of ours stays there
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          DEVICES: ${{ inputs.devices }}
+        if: always()
+        run: python3 .github/scripts/browserstack.py clean
+
+  android:
+    name: Android
+    if: ${{ inputs.phones != 'iphone' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: The secrets
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          DEVICES: ${{ inputs.devices }}
+        run: python3 .github/scripts/browserstack.py check
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build the app and the tests
+        working-directory: android
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          curl -sSLo "$RUNNER_TEMP/gradle.zip" https://services.gradle.org/distributions/gradle-8.14.3-bin.zip
+          echo "bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531  $RUNNER_TEMP/gradle.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/gradle-8.14.3/bin/gradle" assembleFullDebug assembleFullDebugAndroidTest --no-daemon --stacktrace
+      # The same classes ui-tests.yml runs on its second Android version: fake services, and the app's network closed.
+      - name: On real Android phones
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          DEVICES: ${{ inputs.devices }}
+        run: |
+          python3 .github/scripts/browserstack.py android \
+            "$(ls android/app/build/outputs/apk/full/debug/*.apk | head -1)" "$(ls android/app/build/outputs/apk/androidTest/full/debug/*.apk | head -1)" \
+            ChromeFlowTest,SettingsFlowTest,SyncNotificationFlowTest,ShareIntentFlowTest,OnboardingFlowTest,SyncJobFlowTest,AccessibilityFlowTest,BackupFlowTest
+      - name: Nothing of ours stays there
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          DEVICES: ${{ inputs.devices }}
+        if: always()
+        run: python3 .github/scripts/browserstack.py clean

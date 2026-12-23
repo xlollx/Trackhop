@@ -2,7 +2,7 @@ name: iPhone (trial)
 
 # The iPhone app's build in ios/ (branch ios-alpha for now): the engine's own tests on a simulator, the app used on a
 # simulator against two Navidrome servers started here, with pictures, and an unsigned .ipa. Nothing is published: the .ipa
-# is an artifact of the run. No secrets, read-only.
+# is an artifact of the run. Read-only, and no secrets except for the real phones, when they are asked for.
 #
 # Started by hand only, on the branch that has ios/: a push starts nothing. The file is on main because GitHub
 # lets a workflow be started by hand only once it is there.
@@ -21,16 +21,40 @@ on:
         description: The simulator's iOS, as in "iOS 18" (the newest there is when empty)
         type: string
         default: ""
+      real_phones:
+        description: Instead of all that, the tests on real phones (BrowserStack; needs a green run with the .ipa first)
+        type: choice
+        options: ["no", iphone, android, both]
+        default: "no"
+      devices:
+        description: Real phones other than the usual ones, as in "iPhone 13-15, iPhone 17-26"
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: ios-${{ github.ref }}
+  group: ios-${{ github.ref }}${{ inputs.real_phones != 'no' && '-phones' || '' }}
   cancel-in-progress: true
 
 jobs:
+  # Until browserstack.yml is on main, where it can be started by itself.
+  real-phones:
+    if: ${{ inputs.real_phones != 'no' }}
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/browserstack.yml
+    with:
+      phones: ${{ inputs.real_phones }}
+      devices: ${{ inputs.devices }}
+    secrets:
+      BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+      BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+
   simulator:
+    if: ${{ inputs.real_phones == 'no' }}
     # Not macos-latest: the image and its Xcode change under us, and each Kotlin goes with one Xcode.
     runs-on: macos-26
     timeout-minutes: 120
