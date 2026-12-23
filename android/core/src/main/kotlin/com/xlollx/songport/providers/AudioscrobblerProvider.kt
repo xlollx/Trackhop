@@ -207,6 +207,9 @@ abstract class AudioscrobblerProvider(override val slot: String = "") : Credenti
     /** The loved tracks are being read again, here or another way (Last.fm's public pages): what the last reading counted is over. */
     protected fun forgetCount() { lovedCount = null }
 
+    /** The reading ended before the list did, which holds about [total]. */
+    protected fun countCut(total: Int) { lovedCount = LikedCount(total, emptyList()) }
+
     /** Only for a list short of the service's own count, or with entries that could not be read: a two-way sync removes nothing for those. */
     override suspend fun likedCount(ctx: Env): LikedCount? = lovedCount
 
