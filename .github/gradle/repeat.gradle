@@ -1,0 +1,17 @@
+// Trial: the chosen classes again and again, each time in fresh JVMs side by side; SLOW=1: JVMs without the compiler, on one CPU.
+gradle.projectsEvaluated { g ->
+  def p = g.rootProject
+  def base = p.tasks.getByName('test')
+  def all = (1..(System.getenv('REPS') ?: '20').toInteger()).collect { n ->
+    p.tasks.register("again$n", Test) { t ->
+      t.testClassesDirs = base.testClassesDirs; t.classpath = base.classpath
+      t.maxParallelForks = 2; t.forkEvery = 1; t.ignoreFailures = true; t.outputs.upToDateWhen { false }; t.outputs.cacheIf { false }
+      t.jvmArgs base.allJvmArgs; t.systemProperties base.systemProperties; t.environment base.environment; t.workingDir = base.workingDir
+      if (System.getenv('SLOW')) t.jvmArgs '-Xint', '-XX:ActiveProcessorCount=1'
+      System.getenv('CLASSES').split(',').each { c -> t.filter.includeTestsMatching(c) }
+      t.testLogging { exceptionFormat 'full'; events 'failed' }
+      t.afterSuite { d, r -> if (d.parent == null) println "RUN $n: ${r.testCount} tests, ${r.failedTestCount} failed, ${(r.endTime - r.startTime).intdiv(1000)} s" }
+    }
+  }
+  p.tasks.register('again') { it.dependsOn all }
+}
