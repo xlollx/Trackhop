@@ -18,6 +18,7 @@ the Docker image carried the app's version.
 - **Lidarr**: what MusicBrainz answered is saved in groups instead of after every song, and when that memory is full the newest answers stay.
 - **Grafana kit**: its guide uses a token that can only read, in a file that only Prometheus can open.
 - **Your own key for a service**: a secret or a web address pasted in the Client ID's place is now said on the page and not saved. A whole address with the ID in it still works: the ID is taken out of it.
+- **New sync with playlists from a file**: when you have added playlists from a file but no service is connected yet, New sync no longer stops at "Connect a service first". You can go on with the file, and the page says when a service is needed to receive it.
 - **Smaller fixes**: a page that fails because the memory is finished says so and writes it in the log; the Docker image's labels no longer say beta; the Flatpak shows the version installed.
 
 ## 2.4.6

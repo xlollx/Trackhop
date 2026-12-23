@@ -1552,13 +1552,17 @@ if (location.hash.length > 1) {
         // "Send to a service" from a File playlist: that file is the source, chosen beforehand.
         val srcPlaylist = r.query["srcPlaylist"].orEmpty()
         val body = StringBuilder(notice(r))
-        if (connected.isEmpty()) {
+        // A file sent to a service goes to a service, not back into File (nor to Last.fm's loved tracks).
+        val targets = list.filter { it.canWrite && (src == null || it.id != src.id) && (srcPlaylist.isEmpty() || it.canCreatePlaylists) }
+        // Playlists that came from a file are a source of their own, with nothing connected too.
+        val files = csvFiles().isNotEmpty()
+        if (connected.isEmpty() && (!files || dst == null && targets.isEmpty())) {
             body.append("""<div class="card">Connect a service first: <a href="/connectors">Services</a>.</div>""")
             return send(r.ex, 200, page("New sync", body.toString()))
         }
         if (src == null || dst == null) {
-            // A file sent to a service goes to a service, not back into File (nor to Last.fm's loved tracks).
-            fun options(writable: Boolean) = list.filter { !writable || (it.canWrite && (src == null || it.id != src.id) && (srcPlaylist.isEmpty() || it.canCreatePlaylists)) }
+            if (targets.none { it !is LocalFilesProvider }) body.append("""<div class="card">To put a file's playlist on a service, connect the service first: <a href="/connectors">Services</a>.</div>""")
+            fun options(writable: Boolean) = (if (writable) targets else list)
                 .joinToString("") { """<option value="${h(it.id)}"${if (!writable && it.id == src?.id) " selected" else ""}>${h(it.label(env))}</option>""" }
             body.append(
                 """<form method="get" action="/syncs/new" class="card"><label>From</label><select name="src">${options(false)}</select>
