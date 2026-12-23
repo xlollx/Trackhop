@@ -26,7 +26,10 @@ internal fun Web.notificationsPage(r: Web.Req) {
                 internalAddressProblem(c)?.let { return redirect(r.ex, "$here?err=${q(it)}") }
                 Notify.put(env, c)
                 env.log("notify", "${if (old == null) "added" else "changed"} ${c.name} (${c.kind.label})")
-                return redirect(r.ex, "$here?ok=${q("Saved ${c.name}. Send a test to see it arrive.")}")
+                // A saved secret goes to its own address only (Notify.build): one not asked for again is named.
+                val gone = kind.fields.filter { it.secret && old?.kind == kind && old.value(it.key).isNotEmpty() && c.value(it.key).isEmpty() }
+                    .joinToString("") { " The address changed, so the saved “${it.label}” was not kept: enter it again if it needs one." }
+                return redirect(r.ex, "$here?ok=${q("Saved ${c.name}.$gone Send a test to see it arrive.")}")
             }
             "remove" -> {
                 val c = Notify.channel(env, id)

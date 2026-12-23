@@ -148,7 +148,8 @@ class RunHistory internal constructor(
 
     /** A run that ended (one still running, [SyncReport.partial], waits for its end). */
     fun record(report: SyncReport, now: Long = System.currentTimeMillis()) {
-        if (report.partial) return
+        // Stopped with its multi sync before its turn: it never ran, so it is no run to count.
+        if (report.partial || report.stopped) return
         synchronized(lock) {
             val next = prune(insert(load(), Entry.of(report), zone()), now)
             save(next)

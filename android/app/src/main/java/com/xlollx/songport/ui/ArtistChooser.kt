@@ -48,9 +48,6 @@ import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -213,14 +210,7 @@ internal fun ArtistChooser(all: List<String>?, choice: ArtistChoice, cap: Int, f
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.artists_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                SegmentedButton(selected = !choice.choose, onClick = { choice.choose = false }, shape = SegmentedButtonDefaults.itemShape(0, 2)) {
-                    Text(stringResource(R.string.artists_mode_top), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                SegmentedButton(selected = choice.choose, onClick = { choice.choose = true }, shape = SegmentedButtonDefaults.itemShape(1, 2)) {
-                    Text(stringResource(R.string.artists_choose), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
+            TwoChoices(stringResource(R.string.artists_mode_top), stringResource(R.string.artists_choose), secondChosen = choice.choose, onChoose = { choice.choose = it })
             val hintStyle = MaterialTheme.typography.bodySmall
             val hintColor = MaterialTheme.colorScheme.onSurfaceVariant
             val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }

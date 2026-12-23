@@ -24,15 +24,24 @@ class StoreGoodCopyTest {
     private fun sync(id: String) = SyncJob(id = id, name = id, source = PlaylistRef("a", id), target = PlaylistRef("b"))
     private fun bak(d: File) = File(d, FileStore.GOOD_COPY)
 
-    @Before fun setUp() { FileStore.GOOD_COPY_EVERY_MS = every }
-    @After fun tearDown() { FileStore.GOOD_COPY_EVERY_MS = every }
+    private val delay = FileStore.START_COPY_DELAY_MS
+
+    @Before fun setUp() { FileStore.GOOD_COPY_EVERY_MS = every; FileStore.START_COPY_DELAY_MS = 0 }
+    @After fun tearDown() { FileStore.GOOD_COPY_EVERY_MS = every; FileStore.START_COPY_DELAY_MS = delay }
+
+    /** The copy of a start is made a moment after it, on the store's own thread. */
+    private fun waitForCopy(d: File, text: String) {
+        val until = System.currentTimeMillis() + 5_000
+        while (System.currentTimeMillis() < until && !(bak(d).exists() && bak(d).readText().contains(text))) Thread.sleep(20)
+        assertTrue("the start's copy", bak(d).exists() && bak(d).readText().contains(text))
+    }
 
     /** A folder whose state holds the syncs "one" and "two", read well by a start, then cut short on the disk. */
     private fun damagedAfterAGoodStart(): File {
         val d = dir()
         FileStore(d).apply { upsertJob(sync("one")); upsertJob(sync("two")); flush() }
         // The next start reads it well: that state becomes the last good copy.
-        assertEquals(listOf("one", "two"), FileStore(d).data.jobs.map { it.id })
+        FileStore(d).apply { assertEquals(listOf("one", "two"), data.jobs.map { it.id }) }.close()
         assertTrue(bak(d).exists())
         File(d, "store.json").writeText("""{"jobs":[{"id":"one","na""")
         return d
@@ -106,6 +115,53 @@ class StoreGoodCopyTest {
         store.upsertJob(sync("kept"))
         assertFalse(store.restoreGoodCopy())
         assertEquals(listOf("kept"), store.data.jobs.map { it.id })
+    }
+
+    /** The start does not wait for its copy: with a large state that was megabytes written before the first screen. */
+    @Test fun aStartCutShortBeforeItsCopyLosesNothing() {
+        val d = dir()
+        FileStore(d).apply { upsertJob(sync("one")); flush(); upsertJob(sync("two")); flush() }
+        val saved = File(d, "store.json").readText()
+        val older = bak(d).readText()
+        assertFalse("the copy is behind the state", older.contains("\"two\""))
+
+        // The process is killed after the state was read and before its copy: neither file was touched.
+        FileStore.START_COPY_DELAY_MS = 3_600_000
+        assertEquals(listOf("one", "two"), FileStore(d).data.jobs.map { it.id })
+        assertEquals(saved, File(d, "store.json").readText())
+        assertEquals(older, bak(d).readText())
+
+        // The next start finds everything, and makes the copy the first had no time for.
+        FileStore.START_COPY_DELAY_MS = 0
+        val next = FileStore(d)
+        assertEquals(listOf("one", "two"), next.data.jobs.map { it.id })
+        assertNull(next.notice.value)
+        waitForCopy(d, "\"two\"")
+    }
+
+    /** Nothing is written over the state before what the start read is safe in its copy, even when that write fails. */
+    @Test fun theFirstSaveAfterAStartWaitsForItsCopy() {
+        val d = dir()
+        FileStore(d).apply { upsertJob(sync("one")); flush(); upsertJob(sync("two")); flush() }
+        FileStore.START_COPY_DELAY_MS = 3_600_000
+        val store = FileStore(d)
+        store.failWrites = true
+        store.upsertJob(sync("three")); store.flush()
+        assertTrue(bak(d).readText().contains("\"two\""))
+        assertFalse(bak(d).readText().contains("\"three\""))
+        // The save that wrote over it cut short by something else: the copy on offer is the start's state.
+        File(d, "store.json").writeText("{ cut")
+        val after = FileStore(d)
+        assertTrue(after.restoreGoodCopy())
+        assertEquals(listOf("one", "two"), after.data.jobs.map { it.id })
+    }
+
+    @Test fun aStoreClosedBeforeItsCopyMakesItAndLeavesNothingToRun() {
+        val d = dir()
+        FileStore(d).apply { upsertJob(sync("one")); flush(); upsertJob(sync("two")); flush() }
+        FileStore.START_COPY_DELAY_MS = 3_600_000
+        FileStore(d).close()
+        assertTrue(bak(d).readText().contains("\"two\""))
     }
 
     @Test fun aDamagedStateWithNoCopySaysSoWithoutAnOffer() {

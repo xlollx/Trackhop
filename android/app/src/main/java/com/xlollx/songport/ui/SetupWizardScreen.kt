@@ -1,5 +1,9 @@
 package com.xlollx.songport.ui
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -86,6 +90,8 @@ fun SetupWizardScreen(provider: MusicProvider, onUseRoute: (MusicProvider) -> Un
     var secret by rememberUnsavedSecret("wizard:" + provider.serviceId) { settings.clientSecrets[provider.serviceId].orEmpty() }
     var redirectUrl by rememberSaveable { mutableStateOf(settings.deezerRedirectUrl.ifBlank { BuildConfig.DEEZER_REDIRECT_URL }) }
     var error by remember { mutableStateOf<String?>(null) }
+    // Said right under the Client ID: what is there cannot be one.
+    var idError by remember { mutableStateOf<String?>(null) }
     var copied by remember { mutableStateOf(false) }
     // Back or the arrow with a key pasted and not saved: asked first.
     val leave = rememberDiscardGuard(
@@ -105,14 +111,16 @@ fun SetupWizardScreen(provider: MusicProvider, onUseRoute: (MusicProvider) -> Un
             if (client != null) {
                 clientId = client.id
                 if (client.secret.isNotEmpty()) secret = client.secret
-                error = null
+                error = null; idError = null
             }
             imported = client != null
         }
     }
 
     fun save(): Boolean {
-        val id = clientId.trim()
+        val read = KeyId.read(provider.serviceId, guide, clientId)
+        read.refusal?.let { idError = ctx.env.text(it); return false }
+        val id = read.id.orEmpty()
         val sec = secret.trim()
         val url = redirectUrl.trim()
         if (id.isEmpty() || (guide.needsSecret && !guide.secretOptional && sec.isEmpty()) || (guide.needsRedirectUrl && url.isEmpty())) {
@@ -246,13 +254,15 @@ fun SetupWizardScreen(provider: MusicProvider, onUseRoute: (MusicProvider) -> Un
 
             OutlinedTextField(
                 value = clientId,
-                onValueChange = { clientId = it; error = null },
+                onValueChange = { clientId = it; error = null; idError = null },
                 label = { Text(stringResource(guide.fieldLabelRes)) },
+                isError = idError != null,
                 singleLine = !guide.multiline,
                 minLines = if (guide.multiline) 3 else 1,
                 maxLines = if (guide.multiline) 5 else 1,
                 modifier = Modifier.fillMaxWidth(),
             )
+            idError?.let { PageNote(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, tone = Tone.Error) }
             if (guide.needsSecret) {
                 OutlinedTextField(
                     value = secret,

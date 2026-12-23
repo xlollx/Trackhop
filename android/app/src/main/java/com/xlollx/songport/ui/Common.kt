@@ -487,7 +487,8 @@ fun AppTopBar(
                     BrandMark(26.dp, tint = ink ?: MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(10.dp))
                 }
-                if (large) Text(title, style = MaterialTheme.typography.headlineLarge, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                // Beside three buttons a long name ("Senkronizasyonlar") has little room on a narrow phone: smaller, never cut.
+                if (large) FittedLine(title, MaterialTheme.typography.headlineLarge, minSize = 16.sp, modifier = Modifier.padding(end = 8.dp))
                 else Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             }
         },
@@ -500,6 +501,17 @@ fun AppTopBar(
             actionIconContentColor = ink ?: MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         scrollBehavior = scrollBehavior,
+    )
+}
+
+/** [text] on one line, in [style] or as much smaller (down to [minSize]) as it takes to read whole. */
+@Composable
+internal fun FittedLine(text: String, style: androidx.compose.ui.text.TextStyle, minSize: androidx.compose.ui.unit.TextUnit, modifier: Modifier = Modifier) {
+    androidx.compose.foundation.text.BasicText(
+        text, modifier,
+        style = style.copy(color = androidx.compose.material3.LocalContentColor.current),
+        maxLines = 1,
+        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = minSize, maxFontSize = style.fontSize, stepSize = 0.5.sp),
     )
 }
 
