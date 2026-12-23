@@ -7,7 +7,7 @@ the Docker image carried the app's version.
 
 ## 2.4.6
 
-Released with the app's 2.4.6. Fixes only: scripts, API calls and files of earlier versions go on working, but for the one refusal under Multi syncs.
+Released with the app's 2.4.6. On Desktop and Docker, fixes only: scripts, API calls and files of earlier versions go on working, but for the one refusal under Multi syncs.
 
 - **Removals only from a list read whole**: when a service sends a playlist only in part (a page lost on the way, rows of a public Last.fm page that cannot be read), a sync no longer takes the missing songs for removed ones. From Liked songs and from such pages the new songs still arrive and the removals wait, and the run says so. A playlist that comes shorter than the service counts it stops a mirror before anything is written, as before, and the preview asks. Liked songs are no longer cut without a word on long lists.
 - **Changing a match**: replacing a wrong match in the review adds the right song first, and never removes the old one while another song of the sync still uses it.
