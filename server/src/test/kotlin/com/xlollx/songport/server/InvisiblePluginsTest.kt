@@ -63,7 +63,7 @@ class InvisiblePluginsTest {
     private val all = listOf(
         "spotify", "spotify_bridge", "youtube", "ytm", "tidal", "ibroadcast", "deezer", "deezer_bridge", "jamendo", "audius", "liveone_web",
         "anghami_web", "qobuz_web", "gaana_web", "audiomack_web", "tunefind_web",
-    ) + official.dropWhile { it != "subsonic" } + listOf("soundcloud", "netease", "anghami", "qqmusic", "jiosaavn", "gaana", "tunefind")
+    ) + official.dropWhile { it != "subsonic" }.flatMap { if (it == "radio") listOf(it, "yandex_music") else listOf(it) } + listOf("soundcloud", "netease", "anghami", "qqmusic", "jiosaavn", "gaana", "tunefind")
 
     @Test fun everyPackageOffersTheSameServicesAsBefore() {
         assertEquals("Desktop and Docker", all, Providers.services().map { it.serviceId })
