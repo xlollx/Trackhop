@@ -143,6 +143,12 @@ class Site(unittest.TestCase):
                 if data["@type"] in ("SoftwareApplication", "WebApplication"):
                     self.assertIn(data["applicationCategory"], APP_CATEGORIES, u)
 
+    def test_the_assistants_index_names_pages_that_are_there(self):
+        text = (Path(SITE) / "llms.txt").read_text(encoding="utf-8")
+        self.assertNotRegex(text, r"{[{%]")
+        self.none(u for u in re.findall(r"\(https://trackhop\.org(/[^)]*)\)", text) if u not in self.indexed)
+        self.assertRegex((Path(SITE) / "robots.txt").read_text(encoding="utf-8"), r"^User-agent: \*\nAllow: /\nSitemap: https://trackhop.org/sitemap.xml\s*$")
+
     def test_a_phone_gets_the_home_page_without_waiting_for_its_films(self):
         for u, p in self.indexed.items():
             self.none(f"{u}: {v}" for v in p.videos if "autoplay" in v or v.get("preload") != "none")
