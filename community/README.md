@@ -123,7 +123,7 @@ One paste over the one that is there. Reports, answers and the limits you change
 2. New query, this line, Run:
 
    ```sql
-   select community._acl_ok() as closed, (select count(*) = 3 from pg_proc where prosrc like '%transaction_read_only%') as new_file, (select count(*) from community.reports) as reports;
+   select community._acl_ok() as closed, (select count(*) = 3 from pg_proc where prosrc like '%transaction_read_only%') and exists (select from pg_constraint where conname = 'reports_build_check' and pg_get_constraintdef(oid) like '%ios%') as new_file, (select count(*) from community.reports) as reports;
    ```
    *You should see* **true**, **true** and a number. *If `new_file` is false*, the old file was pasted: do point 1 again. *If `closed` is
    false*, run `select * from community._doors();` and keep what it says.
