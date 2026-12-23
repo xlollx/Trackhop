@@ -20,7 +20,8 @@ There is no other list.
 - With "Hide playlist names" on, no name of a sync, playlist or collection leaves, however it is written
   (`HiddenNames`: words compared without case, accents and what stands between them). A name that is an ordinary word,
   a number or one or two letters is hidden where the log writes names, and pointed at anywhere else: hidden everywhere,
-  "error" would take the report's own words with it.
+  "error" would take the report's own words with it. Private data is cleaned between two reads of the names, so that "Rossi"
+  does not cut `music.rossi.it` in two before it is known for the user's server.
 - The note leaves as `Note: ` and what was typed (`ReportText.noteSent`), with the label in view: nothing stored starts
   like a formula, and the database refuses what does.
 - A Desktop or Docker page about reports takes no word and no number from its address, and opening one asks the database
@@ -88,10 +89,40 @@ The numbers are those of the security review of 22/12/2026. Tests: **R** `Report
 | F-11 an answer asked by a link | POST in `communityPages`, `Scopes` | W `thePathOfAReportOnThePage`, `theApiSendsOnlyTheTextThatWasRead` |
 | F-15 plugins | `PluginRegistry.ADD_WITHIN_MS`, `PluginManifests.plainLetters`, `unsafe` | `PluginCatalogTest`, `PluginManifestTest` |
 
+After the check of those fixes (23/12/2026):
+
+| Finding | Enforced in | Tested by |
+|---|---|---|
+| N-1 the old `service_role` key as a pass | step 6 of `community/README.md`: the legacy secret is revoked | point 3 of the list below, **to do on the real project** |
+| N-2 a name inside an address or an account's name | `HiddenNames.hide(first)`, `ReportText.clean` | `ReportHiddenNamesTest` `aNameDoesNotCutAnAddressOrAnAccountInTwo` |
+| N-3 words from a link on the plugins' page | `ServerPlugins.say`, `said` | W `noLinkPutsWordsOnThesePages` |
+| N-4 names of ordinary words, cut, in other letters | `HiddenNames` (`exact`, `cutShort`, `fold`) | `ReportHiddenNamesTest` |
+| N-5 a function with a name of ours and other arguments | `community._doors()` | A section 0 |
+
+## To test on the real project, after the owner's steps
+
+1. `select community._acl_ok();` gives true; the answer of step 16; `show log_statement; show log_min_duration_statement; show pgaudit.log;`:
+   no statement may be logged.
+2. With the publishable key only: the four functions answer when called; the maintainer's five answer 401, 403 or 404; `GET /rest/v1/` answers
+   401 (Supabase gives that list to secret keys only); `Accept-Profile: community` is refused; the status asked by GET is refused; unknown or extra
+   JSON keys, an array as body, 1 MB and 10 MB bodies; `/graphql/v1`, `/auth/v1/signup`, `/storage/v1/bucket`, a Realtime channel: refused.
+3. The old keys: `POST /rest/v1/rpc/community_ping` with the publishable key as `apikey` and the **old anon key** as
+   `Authorization: Bearer` must answer **401**. 200 means that the legacy secret is still trusted: step 6 again. (The anon key says the same as
+   the `service_role` one, which nobody needs to take out for this.) The old anon key as `apikey` is refused too.
+4. A paste cut before `commit`, and a run of a selected part: nothing stays.
+5. The dashboard's switches of steps 8 to 12, which `_doors()` cannot see: a sign-up, a Realtime channel and a direct connection are tried and refused.
+6. The whole path from a phone: send, read, answer, delete; then the API and Postgres logs hold no body and no key of it.
+
+A new `schema.sql` or `remove_old_kit.sql` needs a new permalink in the steps, in both languages: they link the files of the commit that was checked.
+
 ## Known limits
 
 - Anybody can count the reports of an hour by using up its budget: the last ones are answered "busy" (F-9). It tells how many arrived,
   never what they say or who sent them, and it costs the one who counts the same budget.
+- "Hide playlist names" leaves, unpointed: a name cut inside its first word, one with more than three characters put between two of its
+  words, one with its words in another order, and a name Trackhop no longer has (a playlist of a collection renamed since, a followed artist, a folder).
+  A name of ordinary words only is pointed at, unless the log writes it as a name or with its own capitals ("Summer Hits").
+- A plugin's name like `Track hop` or `Tr4ckhop` passes the name rule.
 - An account's name of one or two letters is pointed at, not hidden, in free text.
 
 - A send whose answer never arrived ("we cannot tell") has no code: that report, if it got there, cannot be deleted
