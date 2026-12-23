@@ -5113,4 +5113,5 @@
     <string name="community_never_arrived">Ele não chegou: não há nada dele no nosso banco de dados. Você pode enviar de novo.</string>
     <string name="community_not_looked">Não foi possível procurar agora. Tente mais tarde.</string>
     <string name="community_not_kept">Nada foi enviado: a chave que permite apagar o relato não pôde ser salva neste aparelho. O armazenamento está cheio?</string>
+    <string name="note_own_files_kept">%1$d músicas em %2$s vieram dos seus próprios arquivos em %3$s, que essa playlist não lista mais. Elas ficam em %2$s: remova-as lá você mesmo se não quiser mais.</string>
 </resources>

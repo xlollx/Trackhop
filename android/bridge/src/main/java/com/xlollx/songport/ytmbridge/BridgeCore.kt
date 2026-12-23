@@ -823,7 +823,7 @@ object BridgeCore {
                 "__liked__" -> counted(c.liked())
                 "__albums__" -> c.libraryItems("album")
                 "__artists__" -> c.libraryItems("artist")
-                else -> c.playlistTracks(id)
+                else -> c.playlist(id).let { Counted(it.tracks, null, emptyList(), it.files) }
             }
         }
     }
@@ -862,21 +862,23 @@ object BridgeCore {
      * first page of the `tracks` method gives ([withCount]): a page served later never pairs one
      * listing with another's count.
      */
-    private class Counted<T>(list: List<T>, val total: Int?, val skipped: List<TrackDto>) : List<T> by list
+    private class Counted<T>(list: List<T>, val total: Int?, val skipped: List<TrackDto>, val files: List<OwnFileDto> = emptyList()) : List<T> by list
 
-    private fun counted(read: LikedRead) = Counted(read.tracks, read.total, read.skipped)
+    private fun counted(read: LikedRead) = Counted(read.tracks, read.total, read.skipped, read.files)
 
     /**
      * The liked songs as the service counts them, with the first page of their listing, for a two-way
      * pair's Liked songs: its total (`likedTotal`) and the entries it gave that cannot be read
      * (`likedSkipped`). In keys of their own ("total" stays the entries listed): an older Trackhop
-     * ignores them. Trackhop removes nothing on a listing short of the total.
+     * ignores them. Trackhop removes nothing on a listing short of the total. A Spotify playlist's
+     * own files (`ownFiles`, [OwnFileDto]) come the same way, beside the tracks.
      */
     private fun Bundle.withCount(all: List<*>, offset: Int): Bundle = apply {
         val read = all as? Counted<*> ?: return@apply
         if (offset != 0) return@apply
         read.total?.let { putInt("likedTotal", it) }
         if (read.skipped.isNotEmpty()) putString("likedSkipped", json.encodeToString(read.skipped))
+        if (read.files.isNotEmpty()) putString("ownFiles", json.encodeToString(read.files))
     }
 
     /** One page of a listing, as the `tracks` methods answer: the page, the total, and where the next one starts. */

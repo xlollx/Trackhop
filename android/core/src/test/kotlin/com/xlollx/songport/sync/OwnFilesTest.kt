@@ -1,0 +1,269 @@
+package com.xlollx.songport.sync
+
+import com.xlollx.songport.contract.ContractEnv
+import com.xlollx.songport.model.Playlist
+import com.xlollx.songport.model.PlaylistRef
+import com.xlollx.songport.model.ProviderException
+import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.SyncReport
+import com.xlollx.songport.model.Track
+import com.xlollx.songport.platform.Env
+import com.xlollx.songport.providers.Providers
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Before
+import org.junit.Test
+
+/**
+ * The user's own files in a Spotify playlist: songs to look for on another service, only ever read.
+ * No removal comes from one, whatever happens to it, and a song it put on a target does not come
+ * back to the playlist as a second song.
+ */
+class OwnFilesTest {
+    /** A service whose playlists also hold the user's own files, counted and given beside the listing. */
+    private class WithFiles(id: String) : MemoryService(id) {
+        val files = HashMap<String, MutableList<OwnFile>>()
+        val added = ArrayList<String>()
+        val removed = ArrayList<String>()
+        override fun ownFiles(playlistId: String): List<OwnFile> = files[playlistId].orEmpty()
+        override suspend fun playlists(ctx: Env): List<Playlist> = lists.map { (id, t) -> Playlist(id, id, t.size + files[id].orEmpty().size) }
+        override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { OwnFiles.refuse(tracks, displayName); added += tracks.map { it.id }; super.addTracks(ctx, playlistId, tracks) }
+        override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) { OwnFiles.refuse(tracks, displayName); removed += tracks.map { it.id }; super.removeTracks(ctx, playlistId, tracks) }
+    }
+
+    private lateinit var env: ContractEnv
+    private lateinit var a: WithFiles
+    private lateinit var b: MemoryService
+    private lateinit var engine: SyncEngine
+
+    private fun title(n: String) = mapOf("demo" to "Kitchen demo", "loop" to "Basement loop", "new" to "Yesterday's rain")[n] ?: "Song $n"
+    private fun ta(n: String) = Track(id = "a-$n", title = title(n), artists = listOf("Band"), album = "Album", durationMs = 200_000)
+    private fun tb(n: String) = Track(id = "b-$n", title = title(n), artists = listOf("Band"), album = "Album", durationMs = 200_000)
+    private fun file(n: String, before: Int = 0) = OwnFile(OwnFiles.track("spotify:local:Band:Album:${title(n).replace(" ", "+")}:200", title(n), listOf("Band"), "Album", 200_000)!!, before)
+    private val listA get() = a.lists["pa"]!!
+    private val listB get() = b.lists["pb"]!!
+    private val filesA get() = a.files.getOrPut("pa") { ArrayList() }
+
+    @Before fun setUp() {
+        env = ContractEnv()
+        a = WithFiles("spotify")
+        b = MemoryService("mb")
+        Providers.testDoubles = listOf(a, b)
+        engine = SyncEngine(env)
+        val all = (1..60).map { "$it" } + listOf("demo", "loop", "new")
+        a.catalogue += all.map { ta(it) }
+        b.catalogue += all.map { tb(it) }
+        a.lists["pa"] = (1..12).map { ta("$it") }.toMutableList()
+        b.lists["pb"] = ArrayList()
+    }
+
+    @After fun tearDown() { Providers.testDoubles = emptyList() }
+
+    private fun oneWay(mirror: Boolean) = env.store.upsertJob(SyncJob(id = "ab", name = "one way", source = PlaylistRef("spotify", "pa", "pa"), target = PlaylistRef("mb", "pb", "pb"), mirrorRemovals = mirror))
+    private fun pair(removals: Boolean) {
+        env.store.upsertJob(SyncJob(id = "ab", name = "pair", source = PlaylistRef("spotify", "pa", "pa"), target = PlaylistRef("mb", "pb", "pb"), linkedJobId = "ba", twoWayRemovals = removals))
+        env.store.upsertJob(SyncJob(id = "ba", name = "pair ↔", source = PlaylistRef("mb", "pb", "pb"), target = PlaylistRef("spotify", "pa", "pa"), linkedJobId = "ab", twoWayRemovals = removals, twin = true))
+    }
+    private suspend fun run(id: String): SyncReport = engine.run(env.store.job(id)!!, false).also { assertNull(it.error, it.error) }
+
+    // ---- reading
+
+    @Test fun aFileIsASongToLookFor() {
+        val t = OwnFiles.track("spotify:local:Me:Demos:My+d%C3%A9mo:180", null, emptyList(), null, 0)!!
+        assertEquals("My démo", t.title)
+        assertEquals(listOf("Me"), t.artists)
+        assertEquals("Demos", t.album)
+        assertEquals(180_000L, t.durationMs)
+        assertTrue(OwnFiles.isOwn(t.id))
+        // Without tags: the file's name, read as people name files.
+        val bare = OwnFiles.track("spotify:local:::Some+Band+-+A+Song.mp3:200", "Some Band - A Song.mp3", listOf(""), "", 200_000)!!
+        assertEquals("A Song", bare.title)
+        assertEquals(listOf("Some Band"), bare.artists)
+        assertNull(OwnFiles.track("spotify:local::::0", "", emptyList(), "", 0))
+        assertNull(OwnFiles.track("spotify:track:abc", "x", emptyList(), "", 0))
+    }
+
+    @Test fun filesKeepTheirPlaces() {
+        val l = listOf(ta("1"), ta("2"))
+        assertEquals(listOf("Kitchen demo", "Song 1", "Song 2", "Basement loop"), OwnFiles.among(l, listOf(file("loop", 2), file("demo", 0))).map { it.title })
+        assertEquals(l, OwnFiles.among(l, emptyList()))
+    }
+
+    // ---- one way
+
+    @Test fun aFileIsLookedForOnTheTargetAndTheOnesNotFoundGoToReview() = runBlocking {
+        filesA += file("demo", 3)
+        filesA += OwnFile(OwnFiles.track("spotify:local:Me::Nobody+has+this:100", "Nobody has this", listOf("Me"), "", 100_000)!!, 5)
+        oneWay(mirror = false)
+        val r = run("ab")
+        assertEquals(13, r.added)
+        assertTrue(listB.any { it.id == "b-demo" })
+        assertEquals("in its place", 3, listB.indexOfFirst { it.id == "b-demo" })
+        assertEquals(listOf("Nobody has this"), r.unmatchedTracks.map { it.title })
+        assertEquals(0, run("ab").added)
+    }
+
+    @Test fun aMirrorKeepsASongWhoseFileIsGone() = runBlocking {
+        filesA += file("demo")
+        oneWay(mirror = true)
+        run("ab")
+        filesA.clear()
+        listA.removeAll { it.id == "a-5" }
+        repeat(2) {
+            val r = run("ab")
+            assertTrue(listB.any { it.id == "b-demo" })
+            assertTrue(r.notes.toString(), r.notes.any { it.startsWith("note_own_files_kept") })
+        }
+        assertFalse("a catalogue song still follows the mirror", listB.any { it.id == "b-5" })
+        assertEquals(12, listB.size)
+    }
+
+    @Test fun theSongStaysAlsoWhenTheSavedMatchesAreForgotten() = runBlocking {
+        filesA += file("demo")
+        oneWay(mirror = true)
+        run("ab")
+        env.store.update { it.copy(matchCache = emptyMap(), autoMatches = emptyMap()) }
+        filesA.clear()
+        run("ab")
+        assertTrue(listB.any { it.id == "b-demo" })
+        assertEquals(13, listB.size)
+    }
+
+    /** A song matched to a track of the catalogue as well is that track's: its removal goes on as it always did. */
+    @Test fun aSongTheCatalogueAlsoHadFollowsTheCatalogueTrack() = runBlocking {
+        filesA += file("5")
+        oneWay(mirror = true)
+        run("ab")
+        assertEquals(12, listB.size)
+        filesA.clear()
+        listA.removeAll { it.id == "a-5" }
+        val r = run("ab")
+        assertEquals(1, r.removed)
+        assertFalse(listB.any { it.id == "b-5" })
+    }
+
+    /** Nothing but files left in the source: as before them, an empty source empties nothing. */
+    @Test fun aSourceOfFilesAloneRemovesNothing() = runBlocking {
+        listA.retainAll { it.id in setOf("a-1", "a-2", "a-3") }
+        filesA += file("demo")
+        oneWay(mirror = true)
+        run("ab")
+        listA.clear()
+        val r = run("ab")
+        assertEquals(0, r.removed)
+        assertEquals(4, listB.size)
+        assertTrue(r.notes.toString(), r.notes.any { it.startsWith("error_source_empty") })
+    }
+
+    /** The service counts the files too: read whole, the listing is no shorter than the count, and a mirror does its work. */
+    @Test fun filesAreCountedWithTheListing() = runBlocking {
+        for (n in listOf("demo", "loop")) filesA += file(n)
+        filesA += file("40"); filesA += file("41")
+        oneWay(mirror = true)
+        run("ab")
+        assertEquals(16, listB.size)
+        listA.removeAll { it.id == "a-2" }
+        assertEquals(1, run("ab").removed)
+        // A page the service did not send is still seen: the count is above files and tracks together.
+        val whole = listA.toList()
+        a.shortReads += 6; a.shortReads += 6
+        val r = engine.run(env.store.job("ab")!!, false)
+        assertTrue(r.error.orEmpty(), r.error.orEmpty().startsWith("error_listed_short"))
+        assertEquals(15, listB.size)
+        assertEquals(whole, listA.toList())
+    }
+
+    // ---- both ways
+
+    @Test fun aPairNeverBringsAFilesSongBackNorWritesTheFile() = runBlocking {
+        for (removals in listOf(false, true)) {
+            setUp()
+            filesA += file("demo", 2)
+            pair(removals)
+            repeat(3) { run("ab"); run("ba") }
+            assertEquals("removals=$removals", 12, listA.size)
+            assertEquals(13, listB.size)
+            assertEquals(emptyList<String>(), a.added)
+            assertEquals(emptyList<String>(), a.removed)
+        }
+    }
+
+    /** The way back runs first, or its state is lost: the names alone say the song is the file there. */
+    @Test fun aPairKnowsTheFileByItsNames() = runBlocking {
+        filesA += file("demo")
+        listB += tb("demo")
+        pair(removals = true)
+        run("ba"); run("ab"); run("ba")
+        assertEquals(12, listA.size)
+        assertEquals(emptyList<String>(), a.added)
+        assertEquals(13, listB.size)
+    }
+
+    /** Two one-way syncs made by hand, one each way: the saved match says where the song came from. */
+    @Test fun aSeparateSyncBackDoesNotAddItEither() = runBlocking {
+        filesA += file("demo")
+        oneWay(mirror = false)
+        env.store.upsertJob(SyncJob(id = "ba", name = "back", source = PlaylistRef("mb", "pb", "pb"), target = PlaylistRef("spotify", "pa", "pa"), mirrorRemovals = true))
+        repeat(2) { run("ab"); run("ba") }
+        assertEquals(emptyList<String>(), a.added)
+        assertEquals(emptyList<String>(), a.removed)
+        assertEquals(1, a.files["pa"]!!.size)
+    }
+
+    @Test fun inAPairAFileGoneTakesNothingAndNothingComesBack() = runBlocking {
+        filesA += file("demo")
+        pair(removals = true)
+        run("ab"); run("ba")
+        filesA.clear()
+        repeat(3) {
+            assertEquals(0, run("ab").removed)
+            assertEquals(0, run("ba").added)
+        }
+        assertTrue(listB.any { it.id == "b-demo" })
+        assertEquals(emptyList<String>(), a.added)
+        // The pair still follows the removals of the other songs, both ways.
+        listA.removeAll { it.id == "a-3" }
+        listB.removeAll { it.id == "b-7" }
+        assertEquals(1, run("ab").removed)
+        assertEquals(1, run("ba").removed)
+        assertEquals(10, listA.size)
+    }
+
+    @Test fun inAPairASongRemovedElsewhereLeavesTheFileAndIsNotAddedAgain() = runBlocking {
+        filesA += file("demo")
+        pair(removals = true)
+        run("ab"); run("ba")
+        listB.removeAll { it.id == "b-demo" }
+        repeat(3) {
+            assertEquals(0, run("ab").added)
+            val back = run("ba")
+            assertEquals(0, back.removed)
+        }
+        assertFalse(listB.any { it.id == "b-demo" })
+        assertEquals(emptyList<String>(), a.removed)
+        assertEquals(1, filesA.size)
+    }
+
+    // ---- never written
+
+    @Test fun nothingWritesAFile() {
+        val f = file("demo").track
+        assertNull(TrackLinks.url("spotify", f.id))
+        try { OwnFiles.refuse(listOf(ta("1"), f), "Spotify"); fail() } catch (e: ProviderException) { assertTrue(e.message!!.contains("only reads")) }
+        OwnFiles.refuse(listOf(ta("1")), "Spotify")
+    }
+
+    /** Into another playlist of the same service the files are left where they are: its catalogue's song is not the user's file. */
+    @Test fun betweenTwoPlaylistsOfTheServiceFilesAreNotRead() = runBlocking {
+        filesA += file("demo")
+        a.lists["copy"] = ArrayList()
+        env.store.upsertJob(SyncJob(id = "aa", name = "copy", source = PlaylistRef("spotify", "pa", "pa"), target = PlaylistRef("spotify", "copy", "copy")))
+        assertEquals(12, run("aa").added)
+        assertEquals(12, a.lists["copy"]!!.size)
+    }
+}

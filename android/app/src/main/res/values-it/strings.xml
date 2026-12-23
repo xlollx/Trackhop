@@ -5107,4 +5107,5 @@
     <string name="community_never_arrived">Non è arrivata: nel nostro database non c’è niente di lei. Puoi inviarla di nuovo.</string>
     <string name="community_not_looked">Adesso non è stato possibile cercarla. Riprova più tardi.</string>
     <string name="community_not_kept">Non è stato inviato niente: la chiave che permette di cancellare la segnalazione non si è potuta salvare su questo dispositivo. La memoria è piena?</string>
+    <string name="note_own_files_kept">%1$d brani su %2$s venivano da tuoi file su %3$s, che quella playlist non elenca più. Restano su %2$s: toglili tu da lì se non li vuoi più.</string>
 </resources>

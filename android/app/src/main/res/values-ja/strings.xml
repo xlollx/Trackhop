@@ -4950,4 +4950,5 @@
     <string name="community_never_arrived">届いていません。データベースには何も残っていません。もう一度送信できます。</string>
     <string name="community_not_looked">今は探せませんでした。後でもう一度お試しください。</string>
     <string name="community_not_kept">何も送信されていません。レポートを削除するためのキーをこの端末に保存できませんでした。ストレージがいっぱいではありませんか？</string>
+    <string name="note_own_files_kept">%2$s の %1$d 曲は %3$s にあるあなた自身のファイルから追加されたものですが、そのプレイリストにはもう表示されていません。%2$s にはそのまま残ります。不要な場合は %2$s でご自身で削除してください。</string>
 </resources>

@@ -4950,4 +4950,5 @@
     <string name="community_never_arrived">它没有送达：我们的数据库中没有它的任何内容。你可以再次发送。</string>
     <string name="community_not_looked">现在无法查找。请稍后再试。</string>
     <string name="community_not_kept">未发送任何内容：用于删除报告的密钥无法保存到这台设备上。存储空间是否已满？</string>
+    <string name="note_own_files_kept">%2$s 上有 %1$d 首歌曲来自你在 %3$s 上的自有文件，而该播放列表已不再列出这些文件。它们会保留在 %2$s 上：如果不想要了，请自行在那里移除。</string>
 </resources>

@@ -5116,4 +5116,5 @@
     <string name="community_never_arrived">It did not arrive: nothing of it is in our database. You can send it again.</string>
     <string name="community_not_looked">Could not look for it now. Try again later.</string>
     <string name="community_not_kept">Nothing was sent: the key that lets you delete the report could not be saved on this device. Is its storage full?</string>
+    <string name="note_own_files_kept">%1$d songs on %2$s came from your own files on %3$s, which that playlist no longer lists. They stay on %2$s: take them off there yourself if you don\'t want them any more.</string>
 </resources>

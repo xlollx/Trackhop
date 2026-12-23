@@ -5102,4 +5102,5 @@
     <string name="community_never_arrived">Ulaşmadı: veritabanımızda ondan hiçbir şey yok. Yeniden gönderebilirsin.</string>
     <string name="community_not_looked">Şu anda aranamadı. Daha sonra yeniden dene.</string>
     <string name="community_not_kept">Hiçbir şey gönderilmedi: bildirimi silmeni sağlayan anahtar bu cihaza kaydedilemedi. Depolama alanı dolu mu?</string>
+    <string name="note_own_files_kept">%2$s üzerindeki %1$d şarkı, %3$s üzerindeki kendi dosyalarından gelmişti; o çalma listesi artık bu dosyaları göstermiyor. Şarkılar %2$s üzerinde kalıyor: artık istemiyorsan oradan kendin kaldır.</string>
 </resources>

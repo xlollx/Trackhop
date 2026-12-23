@@ -540,8 +540,12 @@ class SpotifyWebClient(private val host: Host) {
     private fun imageOf(d: JsonElement?): String? =
         pickImage(d["images"]["items"].arr.flatMap { it["sources"].arr }.map { it["url"].str to it["width"].long })
 
-    fun playlistTracks(id: String): List<TrackDto> {
+    fun playlistTracks(id: String): List<TrackDto> = playlist(id).tracks
+
+    /** The playlist's tracks, with the owner's own files found among them ([OwnFileDto]). */
+    fun playlist(id: String): PlaylistRead {
         val out = ArrayList<TrackDto>()
+        val files = ArrayList<OwnFileDto>()
         var offset = 0
         var broken = 0
         var total = 0
@@ -556,7 +560,8 @@ class SpotifyWebClient(private val host: Host) {
                 val d = it["itemV2"]["data"] ?: it["item"]["data"]
                 val uri = it["itemV2"]["_uri"].str ?: it["item"]["_uri"].str
                 val t = trackDto(d, it["uid"].str, it["addedAt"]["isoString"].str, uri)
-                if (t != null) { out += t; parsed++ } else if (isTrackItem(d, uri)) broken++
+                val file = if (t == null) ownFile(d, uri, it["addedAt"]["isoString"].str, out.size) else null
+                if (t != null) { out += t; parsed++ } else if (file != null) { files += file; parsed++ } else if (isTrackItem(d, uri)) broken++
             }
             total = content["totalCount"].long?.toInt() ?: total
             if (parsed == 0 && offset == 0 && (items.isNotEmpty() || content == null || total != 0)) unexpected("fetchPlaylist", j, items, content)
@@ -567,7 +572,7 @@ class SpotifyWebClient(private val host: Host) {
         }
         whole("fetchPlaylist", seen, total, emptyAt)
         checkReadable("fetchPlaylist", out.size, broken)
-        return out
+        return PlaylistRead(out, files)
     }
 
     /**
@@ -630,6 +635,7 @@ class SpotifyWebClient(private val host: Host) {
     fun liked(): LikedRead {
         val out = ArrayList<TrackDto>()
         val skipped = ArrayList<TrackDto>()
+        val files = ArrayList<OwnFileDto>()
         var offset = 0
         var broken = 0
         var total = 0
@@ -646,6 +652,7 @@ class SpotifyWebClient(private val host: Host) {
                 val t = trackDto(d, it["uid"].str, it["addedAt"]["isoString"].str, uri)
                 if (t != null) { out += t; parsed++ } else {
                     if (isTrackItem(d, uri)) broken++
+                    ownFile(d, uri, it["addedAt"]["isoString"].str, out.size)?.let { f -> files += f }
                     skipped += TrackDto(id = (d["uri"].str ?: uri).orEmpty().substringAfterLast(':'), title = d["name"].str.orEmpty())
                 }
             }
@@ -659,7 +666,7 @@ class SpotifyWebClient(private val host: Host) {
         }
         whole("fetchLibraryTracks", seen, total, emptyAt)
         checkReadable("fetchLibraryTracks", out.size, broken)
-        return LikedRead(out, total, skipped)
+        return LikedRead(out, total, skipped, files)
     }
 
     /**
@@ -1035,6 +1042,18 @@ class SpotifyWebClient(private val host: Host) {
     }
 
     // ---- shapes
+
+    /** An entry that is one of the owner's own files (`LocalTrack`, spotify:local:…), after [before] listed tracks. */
+    private fun ownFile(d: JsonElement?, outerUri: String?, addedAt: String?, before: Int): OwnFileDto? {
+        val uri = (d["uri"].str ?: outerUri)?.takeIf { it.startsWith("spotify:local:") } ?: return null
+        return OwnFileDto(
+            uri = uri, title = d["name"].str.orEmpty(),
+            artists = d["artists"]["items"].arr.mapNotNull { it["profile"]["name"].str },
+            album = d["albumOfTrack"]["name"].str ?: d["album"]["name"].str.orEmpty(),
+            durationMs = d["trackDuration"]["totalMilliseconds"].long ?: d["localTrackDuration"]["totalMilliseconds"].long ?: d["duration"]["totalMilliseconds"].long ?: 0,
+            addedAt = addedAt?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }, before = before,
+        )
+    }
 
     /** [outerUri]: the library and playlist rows carry the uri beside `data` (`_uri`), not always inside it. */
     private fun trackDto(d: JsonElement?, uid: String?, addedAt: String?, outerUri: String? = null): TrackDto? {

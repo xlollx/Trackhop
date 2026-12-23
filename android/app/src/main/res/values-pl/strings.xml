@@ -5426,4 +5426,5 @@
     <string name="community_never_arrived">Nie dotarło: w naszej bazie danych nic z niego nie ma. Możesz wysłać je ponownie.</string>
     <string name="community_not_looked">Nie udało się teraz poszukać. Spróbuj później.</string>
     <string name="community_not_kept">Nic nie wysłano: klucza, którym można usunąć zgłoszenie, nie udało się zapisać na tym urządzeniu. Czy pamięć jest pełna?</string>
+    <string name="note_own_files_kept">Utwory w %2$s, które pochodziły z Twoich własnych plików w %3$s, a których ta playlista już nie pokazuje: %1$d. Zostają w %2$s: usuń je tam samodzielnie, jeśli już ich nie chcesz.</string>
 </resources>

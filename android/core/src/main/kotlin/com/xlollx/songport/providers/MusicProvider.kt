@@ -458,6 +458,14 @@ interface MusicProvider {
     fun leftOut(playlistId: String): Int = 0
 
     /**
+     * The account owner's own audio files among the entries the last [tracks] of [playlistId] in this
+     * process read (Spotify's "local files"), each with its place. Never part of [tracks]: only a sync
+     * from this playlist to another service takes them, as songs to look for there (see
+     * [com.xlollx.songport.sync.OwnFiles]). Empty wherever a service has none.
+     */
+    fun ownFiles(playlistId: String): List<com.xlollx.songport.sync.OwnFile> = emptyList()
+
+    /**
      * Songs [playlistId] held and lacks because this app wrote it again and never got to them, as the
      * last [tracks] left it: nobody took them off. A sync adds them again and removes nothing for them.
      * Each goes from here once it is listed again or added.

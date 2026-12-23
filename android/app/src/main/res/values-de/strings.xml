@@ -5104,4 +5104,5 @@
     <string name="community_never_arrived">Er ist nicht angekommen: In unserer Datenbank ist nichts davon. Du kannst ihn noch einmal senden.</string>
     <string name="community_not_looked">Die Suche ist gerade nicht möglich. Versuche es später noch einmal.</string>
     <string name="community_not_kept">Nichts wurde gesendet: Der Schlüssel, mit dem du den Bericht löschen kannst, ließ sich auf diesem Gerät nicht speichern. Ist der Speicher voll?</string>
+    <string name="note_own_files_kept">%1$d Titel auf %2$s kamen von deinen eigenen Dateien auf %3$s, die diese Playlist nicht mehr aufführt. Sie bleiben auf %2$s: Entferne sie dort selbst, wenn du sie nicht mehr willst.</string>
 </resources>

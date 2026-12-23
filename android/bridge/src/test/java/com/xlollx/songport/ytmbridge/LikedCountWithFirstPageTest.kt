@@ -47,7 +47,8 @@ class LikedCountWithFirstPageTest {
         val hash = { op: String -> op.hashCode().toUInt().toString(16).padStart(8, '0').repeat(8) }
         fun like(i: Int, named: Boolean = true) = """{"addedAt":{"isoString":"2024-01-01T00:00:00Z"},"track":{"_uri":"spotify:track:t$i","data":{"__typename":"Track",
             ${if (named) "\"name\":\"Song $i\"," else ""}"duration":{"totalMilliseconds":200000},"artists":{"items":[{"profile":{"name":"Artist"}}]}}}}"""
-        val all = (0 until BridgeCore.PAGE + 1).map { like(it) } + like(9000, named = false)
+        val file = """{"track":{"_uri":"spotify:local:Me:Demos:Mine:90","data":{"__typename":"LocalTrack","name":"Mine"}}}"""
+        val all = listOf(file) + (0 until BridgeCore.PAGE + 1).map { like(it) } + like(9000, named = false)
         BridgeMock.fixed = { r ->
             val host = r.getHeader(BridgeMock.ORIGINAL_HOST)
             val body = if (r.method == "POST" && host?.contains("api-partner") == true) parseJson(r.body.clone().readUtf8()) else null
@@ -70,12 +71,14 @@ class LikedCountWithFirstPageTest {
         SpotifyWebClient(app).rememberClientToken("CT-1", System.currentTimeMillis() + 86_400_000)
 
         val first = page("spotify.tracks", "__liked__")
-        assertEquals(BridgeCore.PAGE + 2, first.getInt("likedTotal"))
-        assertEquals(listOf("t9000"), parseJson(first.getString("likedSkipped")!!).arr.map { it["id"].str })
+        assertEquals(BridgeCore.PAGE + 3, first.getInt("likedTotal"))
+        // The user's own files among them: a skipped entry as ever, and by its address beside the songs.
+        assertEquals(listOf("spotify:local:Me:Demos:Mine:90"), parseJson(first.getString("ownFiles")!!).arr.map { it["uri"].str })
+        assertEquals(listOf("90", "t9000"), parseJson(first.getString("likedSkipped")!!).arr.map { it["id"].str })
         // "total" stays what a Trackhop from before reads it as: the entries listed.
         assertEquals(BridgeCore.PAGE + 1, first.getInt("total"))
         val second = page("spotify.tracks", "__liked__", first.getInt("next"))
-        assertFalse(second.containsKey("likedTotal") || second.containsKey("likedSkipped"))
+        assertFalse(second.containsKey("likedTotal") || second.containsKey("likedSkipped") || second.containsKey("ownFiles"))
     }
 
     @Test fun anghamisLikedSongsComeWithItsCount() {

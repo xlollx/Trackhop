@@ -19,6 +19,8 @@ import com.xlollx.songport.net.long
 import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.OwnFile
+import com.xlollx.songport.sync.OwnFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
@@ -100,11 +102,17 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
         while (offset != null) {
             val b = call(ctx, "spotify.tracks", playlistId, BridgePlugin.page(offset!!, MusicProvider.readsFresh()))
             if (playlistId == MusicProvider.LIKED_ID && offset == 0) likedRead = BridgePlugin.likedCount(b)
+            if (offset == 0) ownFiles[playlistId] = BridgePlugin.ownFiles(b.getString("ownFiles"))
             out += parseJson(b.getString("json") ?: "[]").arr.mapNotNull { toTrack(it) }
             offset = if (b.containsKey("next")) b.getInt("next") else null
         }
         out
     }
+
+    /** The user's own files of each playlist, as its last listing gave them ([tracks]); none from a Bridge before them. */
+    private val ownFiles = java.util.concurrent.ConcurrentHashMap<String, List<OwnFile>>()
+
+    override fun ownFiles(playlistId: String): List<OwnFile> = ownFiles[playlistId].orEmpty()
 
     /** What the last listing of Liked songs counted ([tracks]); null before one, from a Bridge before the count, or where the service gave none. */
     @Volatile private var likedRead: LikedCount? = null
@@ -199,6 +207,7 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
     override fun addSpacingMs(playlistId: String): Long = if (playlistId == MusicProvider.LIKED_ID) likedSpacingMs else 0
 
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        OwnFiles.refuse(tracks, displayName)
         if (tracks.isEmpty()) return
         // Liked songs are listed by the second they were saved, and Spotify shuffles those saved in the
         // same second (issue #34, as with the developer sign-in): one per call, a second apart, in the
@@ -223,6 +232,7 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
     override val keepsEntryIds: Boolean get() = true
 
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        OwnFiles.refuse(tracks, displayName)
         if (tracks.isEmpty()) return
         withContext(Dispatchers.IO) {
             if (MusicProvider.isLibrary(playlistId)) {

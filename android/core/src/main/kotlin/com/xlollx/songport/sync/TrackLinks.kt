@@ -108,7 +108,8 @@ object TrackLinks {
      * (personal servers, Last.fm, files).
      */
     fun url(serviceId: String, trackId: String): String? = when (serviceId) {
-        "spotify", "spotify_bridge" -> "https://open.spotify.com/track/$trackId"
+        // One of the user's own files has no page.
+        "spotify", "spotify_bridge" -> if (OwnFiles.isOwn(trackId)) null else "https://open.spotify.com/track/$trackId"
         // Apple opens a song page from the id alone, whatever the storefront.
         "apple", "apple_bridge" -> "https://music.apple.com/song/$trackId"
         "youtube" -> "https://www.youtube.com/watch?v=$trackId"
