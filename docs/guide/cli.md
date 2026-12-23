@@ -79,7 +79,7 @@ Without it, the admin's.
 The options of `new` and `edit`: `--name NAME`; `--schedule manual|hourly|every_6h|daily|weekly` or
 `--every MINUTES`; `--at 07:30`; `--days mon,fri` (or `1,5`); `--changes add|mirror|archive` (only
 add, also remove what leaves the source, or keep every track ever seen); `--follows` (with mirror:
-the source changes by itself, a daylist); `--color teal` or `--color '#12A594'` (`none` takes it off);
+the source changes by itself, a daylist; `--no-follows` turns it off); `--color teal` or `--color '#12A594'` (`none` takes it off);
 `--label Gym` (a label's name or id: the card takes its colour; `none` takes it off); `--tag genre=metal`
 (or `--tag kids`, a key alone; as many as you like; on `edit` it adds or changes that tag, and
 `--untag genre` takes one off); `--favorite` stars the sync (`edit … --unfavorite` takes the star off);
@@ -88,7 +88,9 @@ you add on either side reaches the other, and `--two-way-removals` lets removals
 (`edit … --one-way` deletes the reverse sync, `--no-two-way-removals` keeps the pair adding only);
 `--copy-ratings` copies the stars of an iTunes library's playlist file to a server that takes them
 (`--no-copy-ratings`), and `--copy-computed-ratings` also the stars iTunes derived from the album for
-songs you never rated (shown hollow there; `--no-copy-computed-ratings`).
+songs you never rated (shown hollow there; `--no-copy-computed-ratings`);
+`--blocklist follow|always|never` and `--ai-filter follow|always|never`, this sync's own choice instead of the settings'.
+`trackhop help new` has the matching rules and the rest.
 
 ```
 trackhop new spotify "Discover Weekly" ytm --name "Discover Weekly" --schedule weekly --days mon --at 08:00 --changes archive
@@ -267,7 +269,7 @@ tools allow:
 | `get_sync_statistics` | Your syncs over time: runs that ended well or failed, tracks added and removed, the share not found, the syncs that fail most, the last backup ("which of my syncs failed most this month?") |
 | `list_syncs`, `get_sync` | The syncs, their schedule, labels and tags, and their last results; `list_syncs` can list only those with a tag, a label or a star |
 | `run_sync`, `run_all_syncs`, `run_syncs_by_tag` | Run one, all those turned on, or a group: "sync the playlists tagged gym" (by tag, label or star; optionally waiting for the result). `run_sync` can confirm the removals a run held back (`confirm_removals`) |
-| `create_sync`, `edit_sync`, `move_sync` | Make a sync, change it (name, timing, removals, colour, label, tags, star, two-way), move it in the list |
+| `create_sync`, `edit_sync`, `move_sync` | Make a sync, change it (name, timing, removals, matching rules, order, ratings, colour, label, tags, star, two-way), move it in the list |
 | `set_sync_enabled`, `stop_sync`, `pause_sync`, `resume_sync` | Turn a sync's schedule on or off; stop, pause or resume a run |
 | `preview_sync` | What a run would do now, changing nothing |
 | `list_runs`, `get_run`, `get_review` | The runs, one run's tracks and notes, what it left to review |

@@ -154,6 +154,54 @@ class CliCommandsTest {
         assertEquals(null, env.store.job("j3"))
     }
 
+    /** What the API can change of a sync, the command line and an assistant can too, and an option is never dropped in silence. */
+    @Test fun theSameChangesFromTheCommandLineAndAnAssistant() {
+        val (url, key) = LocalKey.read(data)!!
+        fun ai(tool: String, args: String) = Mcp.run(Cli.Client(url, key), Mcp.callFor(tool, Json.parseToJsonElement(args).jsonObject)).also { assertTrue(it.toString(), it.first) }
+        fun job() = env.store.job("j1")!!
+        val renews = job().copy(mirrorRemovals = true, followsChanges = true)
+        env.store.upsertJob(renews)
+        assertEquals(0, cli("edit", "Road trip", "--no-follows").code)
+        assertFalse("--no-follows was dropped", job().followsChanges)
+        assertEquals(0, cli("edit", "Road trip", "--follows").code)
+        assertTrue(job().followsChanges)
+        ai("edit_sync", """{"sync":"Road trip","follows":false}""")
+        assertFalse("follows: false was dropped", job().followsChanges)
+        ai("edit_sync", """{"sync":"Road trip","follows":true}""")
+        assertTrue(job().followsChanges)
+        // Both together were taken as --follows.
+        assertEquals(0, cli("edit", "Road trip", "--follows", "--no-follows").code)
+        assertTrue(job().followsChanges)
+
+        // The rest of a sync's options: the same result from both.
+        env.store.upsertJob(renews)
+        cli("edit", "Road trip", "--strictness", "strict", "--explicit", "clean", "--explicit-only", "--same-album", "--studio-only", "--artist-names-differ",
+            "--keep-order", "--no-copy-cover", "--copy-ratings", "--copy-computed-ratings", "--blocklist", "never", "--ai-filter", "always").let { assertEquals(it.toString(), 0, it.code) }
+        val typed = job()
+        assertTrue(typed != renews)
+        env.store.upsertJob(renews)
+        ai("edit_sync", """{"sync":"Road trip","strictness":"strict","explicit":"clean","explicit_only":true,"same_album":true,"studio_only":true,"artist_names_differ":true,
+            "keep_order":true,"copy_cover":false,"copy_ratings":true,"copy_computed_ratings":true,"blocklist":"never","ai_filter":"always"}""")
+        assertEquals(typed, job())
+        ai("edit_sync", """{"sync":"Road trip","strictness":"normal","explicit":"either","explicit_only":false,"same_album":false,"studio_only":false,"artist_names_differ":false,
+            "keep_order":false,"copy_cover":true,"copy_ratings":false,"copy_computed_ratings":false,"blocklist":"follow","ai_filter":"follow"}""")
+        assertEquals(renews, job())
+        assertEquals(0, cli("schedules", "add", "Nightly", "--every", "1440", "--at", "03:00").code)
+        ai("edit_sync", """{"sync":"Road trip","use_schedule":"Nightly"}""")
+        val nightly = job()
+        assertTrue(nightly != renews)
+        assertEquals(0, cli("edit", "Road trip", "--use-schedule", "none").code)
+        assertEquals(0, cli("edit", "Road trip", "--use-schedule", "Nightly").code)
+        assertEquals(nightly, job())
+
+        // An option this command does not have: done as before, and said apart from the answer.
+        val said = cli("edit", "Road trip", "--name", "Road trip", "--most-played", "5", "--wait")
+        assertEquals(said.toString(), 0, said.code)
+        assertTrue(said.err, said.err.contains("--most-played, --wait"))
+        assertEquals("", cli("edit", "Road trip", "--name", "Road trip", "--json", "--wait").err)
+        assertEquals("", cli("edit", "Road trip", "--name", "Road trip", "--color", "blue").err)
+    }
+
     @Test fun aSyncIsMadeChangedMovedPreviewedAndDeleted() {
         val made = cli("new", "csv", "Road trip", "csv", "--name", "Copy", "--schedule", "daily", "--at", "08:00", "--changes", "mirror", "--color", "blue")
         assertEquals(made.toString(), 0, made.code)
