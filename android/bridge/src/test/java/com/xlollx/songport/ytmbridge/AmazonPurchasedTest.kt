@@ -117,5 +117,28 @@ class AmazonPurchasedTest {
         try { amazon.renamePlaylist("PL1", "Night drive"); fail() } catch (e: BridgeException) { assertTrue(e.message!!.contains("FORBIDDEN_PLAYLIST")) }
     }
 
+    private val unknown = """{"errors":[{"message":"PersistedQueryNotFound","extensions":{"code":"PERSISTED_QUERY_NOT_FOUND"}}]}"""
+    private fun hash(i: Int) = call(i).json()["extensions"]["persistedQuery"]["sha256Hash"].str
+
+    @Test fun purchasedMusicAmazonForgotIsAskedWithThePlayersTextLast() {
+        answer(unknown); answer(unknown); answer(page(1..50, next = true, token = "tok-1")); answer(page(51..60, next = false))
+        assertEquals(60, amazon.purchasedTracks().size)
+        assertEquals(listOf("5d7705c2ee5fc52f598f745f00b2698b77fd50d7e65b7ccc3584ff04cfd96b56", AmazonQueries.PURCHASED_HASH, AmazonQueries.PURCHASED_HASH), (0..2).map { hash(it) })
+        assertNull(call(1).json()["query"].str)
+        assertEquals(AmazonQueries.PURCHASED, call(2).json()["query"].str)
+        assertEquals("tok-1", call(3).json()["variables"]["afterCursor"].str)
+        assertEquals(4, BridgeMock.calls.size)
+    }
+
+    @Test fun aRenameAmazonForgotIsAskedWithThePlayersTextLast() {
+        answer(unknown); answer(unknown)
+        answer("""{"data":{"batchUpdatePlaylist":{"playlist":{"id":"PL1","title":"Night drive"}}}}""")
+        amazon.renamePlaylist("PL1", "Night drive")
+        assertEquals(listOf("8629205629c61ef70ed4a28876506bf90369a5d9a2cf1684319a1d33fb5304ac", AmazonQueries.UPDATE_DETAILS_HASH, AmazonQueries.UPDATE_DETAILS_HASH), (0..2).map { hash(it) })
+        assertEquals(AmazonQueries.UPDATE_DETAILS, call(2).json()["query"].str)
+        assertEquals("""[{"editTitle":{"title":"Night drive"}}]""", call(2).json()["variables"]["input"]["updates"].toString())
+        assertEquals(3, BridgeMock.calls.size)
+    }
+
     private fun answer(body: String, code: Int = 200) = BridgeMock.answer(body, code)
 }

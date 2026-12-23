@@ -4759,4 +4759,5 @@
         <item>권한 체크하기</item>
         <item>Client ID를 여기에 복사하기</item>
     </string-array>
+    <string name="note_not_removed_limited">이번에는 %1$d곡을 삭제하지 못했어요(%2$s에서 요청을 제한했어요). 나머지는 다음 실행에서 삭제해요.</string>
 </resources>

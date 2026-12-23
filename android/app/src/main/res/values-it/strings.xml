@@ -4915,4 +4915,5 @@
         <item>Spunta i permessi</item>
         <item>Copia qui il Client ID</item>
     </string-array>
+    <string name="note_not_removed_limited">%1$d brani non rimossi questa volta (%2$s ha limitato le richieste): il prossimo giro rimuove il resto.</string>
 </resources>

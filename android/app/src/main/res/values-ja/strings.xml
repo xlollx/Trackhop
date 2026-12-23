@@ -4760,4 +4760,5 @@
         <item>権限にチェックを入れる</item>
         <item>Client ID をここにコピー</item>
     </string-array>
+    <string name="note_not_removed_limited">今回は %1$d 曲を削除できませんでした（%2$s がリクエストを制限しました）。残りは次回の同期で削除します。</string>
 </resources>

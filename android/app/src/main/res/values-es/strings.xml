@@ -4923,4 +4923,5 @@
         <item>Marca los permisos</item>
         <item>Copia aquí el Client ID</item>
     </string-array>
+    <string name="note_not_removed_limited">%1$d canciones no quitadas esta vez (%2$s limitó las peticiones): la próxima sincronización quita el resto.</string>
 </resources>

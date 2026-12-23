@@ -4923,4 +4923,5 @@
         <item>Coche les autorisations</item>
         <item>Copie le Client ID ici</item>
     </string-array>
+    <string name="note_not_removed_limited">%1$d titres non retirés cette fois (%2$s a limité les requêtes) : le prochain passage retire le reste.</string>
 </resources>

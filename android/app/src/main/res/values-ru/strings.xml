@@ -5234,4 +5234,5 @@
         <item>Отметьте разрешения</item>
         <item>Скопируйте сюда Client ID</item>
     </string-array>
+    <string name="note_not_removed_limited">На этот раз не удалено треков: %1$d (%2$s ограничил запросы): следующий запуск удалит остальное.</string>
 </resources>

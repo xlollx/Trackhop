@@ -4922,4 +4922,5 @@
         <item>Tick the permissions</item>
         <item>Copy the Client ID here</item>
     </string-array>
+    <string name="note_not_removed_limited">%1$d songs not removed this time (%2$s limited the requests): the next run removes the rest.</string>
 </resources>

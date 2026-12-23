@@ -4760,4 +4760,5 @@
         <item>勾选权限</item>
         <item>把 Client ID 复制到这里</item>
     </string-array>
+    <string name="note_not_removed_limited">本次有 %1$d 首歌曲未移除（%2$s 限制了请求）：下次运行会移除剩下的。</string>
 </resources>

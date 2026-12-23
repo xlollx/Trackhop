@@ -5236,4 +5236,5 @@
         <item>Zaznacz uprawnienia</item>
         <item>Skopiuj tutaj Client ID</item>
     </string-array>
+    <string name="note_not_removed_limited">Tym razem nie usunięto %1$d utworów (%2$s ograniczył zapytania): następne uruchomienie usunie resztę.</string>
 </resources>

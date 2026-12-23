@@ -4912,4 +4912,5 @@
         <item>İzinleri işaretleyin</item>
         <item>Client ID değerini buraya kopyalayın</item>
     </string-array>
+    <string name="note_not_removed_limited">Bu sefer %1$d şarkı kaldırılmadı (%2$s istekleri sınırladı): sonraki çalıştırma kalanları kaldırır.</string>
 </resources>

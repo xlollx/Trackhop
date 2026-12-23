@@ -4914,4 +4914,5 @@
         <item>Kreuze die Berechtigungen an</item>
         <item>Kopiere die Client ID hierher</item>
     </string-array>
+    <string name="note_not_removed_limited">%1$d Titel diesmal nicht entfernt (%2$s hat die Anfragen begrenzt): Der nächste Lauf entfernt den Rest.</string>
 </resources>

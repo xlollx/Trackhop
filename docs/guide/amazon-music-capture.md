@@ -55,7 +55,7 @@ blanked anywhere in the file.
   longer knows it.
 - The player uses Apollo's automatic persisted queries: when Amazon answers
   `PERSISTED_QUERY_NOT_FOUND`, the same request goes again with the query's text, which registers it.
-  The client does the same for the operations whose text is in `AmazonQueries.kt` (the three searches, songs, albums and artists, `removeTracks`, the hearts, the saved albums and the followed artists).
+  The client does the same for the operations whose text is in `AmazonQueries.kt` (the three searches, songs, albums and artists, `removeTracks`, the hearts, the saved albums, the followed artists, the purchased music and the rename).
 - Headers are rebuilt from the page configuration (`amznMusic.appConfig`: CSRF triple, device id and
   type, session id from the cookie) plus the player's application key; when Amazon refuses them, the
   headers mirrored from the real player (`AmazonBridge.HOOK`) are used.

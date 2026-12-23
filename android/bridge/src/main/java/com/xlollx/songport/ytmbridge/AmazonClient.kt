@@ -290,7 +290,7 @@ class AmazonClient(private val ctx: Context) {
      * A persisted query Amazon no longer knows (PERSISTED_QUERY_NOT_FOUND) is sent once more with
      * its text when [AmazonQueries] has it, as the player's Apollo client does; else, or when Amazon
      * refuses the text too, the connector needs an update. Where the player's operation changed and
-     * kept its name (the saved albums), its present hash is the fallback and the text is that one's.
+     * kept its name ([TEXT_HASHES]), its present hash is the fallback and the text is that one's.
      */
     private fun gql(operation: String, variables: JsonObject): Answer = try {
         gqlOnce(operation, variables)
@@ -778,7 +778,7 @@ class AmazonClient(private val ctx: Context) {
     /** A song in an error the user reads: its title, or its id where the caller gave none. */
     private fun named(title: String, trackId: String) = if (title.isBlank()) trackId else "\"${title.take(80)}\""
 
-    private fun why(a: Answer): String = a.codes.ifEmpty { a.messages }.joinToString("; ").take(160).ifBlank { "no answer" }
+    private fun why(a: Answer): String = redact(a.codes.ifEmpty { a.messages }.joinToString("; ")).take(160).ifBlank { "no answer" }
 
     // ------------------------------------------------------------------ likes
 
@@ -795,8 +795,7 @@ class AmazonClient(private val ctx: Context) {
      * changes nothing and answers the same, so it counts as done.
      *
      * Amazon answers with the song and its state. A song answered without a state is looked for in the
-     * playlist afterwards, more than once: it can list a change some seconds late (see [removeEntries]).
-     * At the first sign of a limit nothing more is asked: what was done stays, the rest is [Likes.left].
+     * playlist afterwards ([unconfirmed]). At the first sign of a limit nothing more is asked: what was done stays, the rest is [Likes.left].
      * [REFUSED_IN_A_ROW] refusals from the start are the service's, not the songs': the last one is thrown,
      * as anything else that is not about one song (no network, a session that is over).
      */
@@ -828,20 +827,50 @@ class AmazonClient(private val ctx: Context) {
             if (refused.size == i + 1 && refused.size >= REFUSED_IN_A_ROW) throw BridgeException(refused.values.last())
         }
         if (unsure.isNotEmpty()) {
-            var missing: Set<String> = unsure
-            for (wait in listOf(0L) + settleMs) {
-                if (wait > 0) Thread.sleep(wait)
-                val listed = playlistTracks(playlistId).mapTo(HashSet()) { it.id }
-                missing = unsure.filterTo(LinkedHashSet()) { (it in listed) != on }
-                if (missing.isEmpty()) break
-            }
-            BridgeNet.log("amazon", "likes: ${unsure.size} answered without a state, ${unsure.size - missing.size} of them confirmed by the playlist")
-            for (id in missing) refused[id] = "Amazon Music did not ${if (on) "like" else "un-like"} ${named(titles.getOrNull(ids.indexOf(id)).orEmpty(), id)} (not confirmed)"
+            // Limited: not one more request, not even to look; the next run finds in the playlist what took.
+            if (limit != null) left = unsure.toList() + left
+            else for (id in unconfirmed(playlistId, unsure, on)) refused[id] = "Amazon Music did not ${if (on) "like" else "un-like"} ${named(titles.getOrNull(ids.indexOf(id)).orEmpty(), id)} (not confirmed)"
         }
         BridgeNet.log("amazon", "likes: ${ids.size - refused.size - left.size} of ${ids.size} songs ${if (on) "liked" else "un-liked"} ($LIKE_TRACK)" +
             (if (refused.isNotEmpty()) "; ${refused.size} refused: ${refused.values.first().take(160)}" else "") +
             (limit?.let { "; stopped by a limit, ${left.size} left: ${redact(it).take(160)}" } ?: ""))
         return Likes(refused, left, limit)
+    }
+
+    /** How often the likes answered without a state were looked for in the playlist, and how many were found done. */
+    private class Checks(val times: Int, val confirmed: Int, val at: Long)
+
+    /**
+     * Which of the songs [ids], answered without a state, the playlist does not show as (un)liked. It is
+     * read more than once: it can list a change some seconds late (see [removeEntries]). A sync sends its
+     * songs a few at a time, and the whole playlist is not read again for each of them: after
+     * [MAX_CHECKS] calls with such answers they are taken as they are where the playlist had confirmed
+     * some, and liking stops with an error where it had confirmed none.
+     */
+    private fun unconfirmed(playlistId: String, ids: Set<String>, on: Boolean): Set<String> {
+        val key = "$on $playlistId"
+        val now = System.currentTimeMillis()
+        val before = LIKE_CHECKS[key]?.takeIf { now - it.at < CHECKS_KEPT_MS } ?: Checks(0, 0, now)
+        if (before.times >= MAX_CHECKS) {
+            LIKE_CHECKS[key] = Checks(before.times, before.confirmed, now)
+            if (before.confirmed == 0) throw BridgeException("Amazon Music does not confirm the songs it was asked to ${if (on) "like" else "un-like"}")
+            return emptySet()
+        }
+        var missing = ids
+        for (wait in listOf(0L) + settleMs) {
+            if (wait > 0) Thread.sleep(wait)
+            val listed = playlistTracks(playlistId).mapTo(HashSet()) { it.id }
+            missing = ids.filterTo(LinkedHashSet()) { (it in listed) != on }
+            if (missing.isEmpty()) break
+        }
+        val checks = Checks(before.times + 1, before.confirmed + ids.size - missing.size, System.currentTimeMillis())
+        LIKE_CHECKS[key] = checks
+        BridgeNet.log("amazon", "likes: ${ids.size} answered without a state, ${ids.size - missing.size} of them confirmed by the playlist" + when {
+            checks.times < MAX_CHECKS -> ""
+            checks.confirmed > 0 -> "; the playlist is not read again for the next ones, such answers are taken as done"
+            else -> "; the playlist confirmed none in $MAX_CHECKS tries: liking stops at the next one"
+        })
+        return missing
     }
 
     /** Whether an answer is about the pace of the requests: the words a sync stops adding at, and Amazon's codes for the same. */
@@ -1063,6 +1092,10 @@ class AmazonClient(private val ctx: Context) {
         @Volatile var likePauseMs = 300L
         /** Songs refused from the first one on before liking stops (a sync's own rule for additions). */
         private const val REFUSED_IN_A_ROW = 5
+        /** See [unconfirmed]; what it learnt is forgotten after ten minutes without such an answer. */
+        private const val MAX_CHECKS = 2
+        private const val CHECKS_KEPT_MS = 10 * 60_000L
+        private val LIKE_CHECKS = java.util.concurrent.ConcurrentHashMap<String, Checks>()
         private val LIMIT = Regex("""\b(429|503)\b|too.?many|throttl|rate.?(limit|exceeded)|quota|slow.?down""", RegexOption.IGNORE_CASE)
 
         /**
@@ -1116,11 +1149,15 @@ class AmazonClient(private val ctx: Context) {
             LIKE_ALBUM to AmazonQueries.LIKE_ALBUM,
             FOLLOWED_ARTISTS to AmazonQueries.FOLLOWED_ARTISTS,
             TOGGLE_FOLLOW to AmazonQueries.TOGGLE_FOLLOW,
+            PURCHASED to AmazonQueries.PURCHASED,
+            UPDATE_DETAILS to AmazonQueries.UPDATE_DETAILS,
         )
         /** The hash of the text in [QUERIES] where it is not the one in [HASHES]: the player changed the operation and kept its name. */
         private val TEXT_HASHES = mapOf(
             LIKED_ALBUMS to AmazonQueries.LIKED_ALBUMS_HASH,
             FOLLOWED_ARTISTS to AmazonQueries.FOLLOWED_ARTISTS_HASH,
+            PURCHASED to AmazonQueries.PURCHASED_HASH,
+            UPDATE_DETAILS to AmazonQueries.UPDATE_DETAILS_HASH,
         )
         /** Operations Amazon did not know by hash: sent with their text from then on. */
         private val WITH_TEXT: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
@@ -1160,7 +1197,7 @@ class AmazonClient(private val ctx: Context) {
         /**
          * The other hash of an operation, tried when Amazon does not know the one in [HASHES]: an older
          * one (playlistDetail's of October 2026, which accounts not yet on the November player may still
-         * be served), or the player's present one for the lists of [TEXT_HASHES].
+         * be served), or the player's present one for the operations of [TEXT_HASHES].
          */
         internal val FALLBACK_HASHES = mapOf(
             PLAYLIST_DETAIL to "ed7a9eb147b6e58f9e1f97ceff215ed64fc19524b8133cf0e29f621d7901d7a5",
@@ -1196,7 +1233,7 @@ class AmazonClient(private val ctx: Context) {
             return "${c.fields.size} configuration fields, " + if (missing.isEmpty()) "the needed ones present" else "missing: ${missing.joinToString(",")}"
         }
         private const val PAGE_MODE_MS = 30 * 60_000L
-        fun forgetConfig() { cachedConfig = null; libraryCounts = null; specSearchUntil = 0; WITH_TEXT.clear(); ON_FALLBACK.clear(); removeByEntryId = false }
+        fun forgetConfig() { cachedConfig = null; libraryCounts = null; specSearchUntil = 0; WITH_TEXT.clear(); ON_FALLBACK.clear(); LIKE_CHECKS.clear(); removeByEntryId = false }
 
         /** When Amazon last refused a call as AUTH_INVALID_CUSTOMER_ID: [AmazonRoute] may then try the skill API. */
         @Volatile private var invalidCustomerAt = 0L
