@@ -144,7 +144,7 @@ class AudiomackWebClient(private val host: WebHost) {
         while (true) {
             try {
                 pace()
-                return http.newCall(req).execute().use { Answer(it.code, it.body?.string().orEmpty()) }
+                return http.newCall(if (again) req else req.once()).execute().use { Answer(it.code, it.body?.string().orEmpty()) }
             } catch (e: java.io.IOException) {
                 if (!again || attempt >= 1) throw BridgeException("Audiomack unreachable: ${NetWords.of(e)}", e)
                 Thread.sleep(retryWaitMs)

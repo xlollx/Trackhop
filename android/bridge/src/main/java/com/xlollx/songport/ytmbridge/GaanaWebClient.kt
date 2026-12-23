@@ -64,7 +64,7 @@ class GaanaWebClient(private val host: WebHost) {
         while (true) {
             try {
                 pace()
-                return http.newCall(req).execute().use { it.code to it.body?.string().orEmpty() }
+                return http.newCall(if (again) req else req.once()).execute().use { it.code to it.body?.string().orEmpty() }
             } catch (e: java.io.IOException) {
                 if (!again || attempt >= 1) throw BridgeException("Gaana unreachable: ${NetWords.of(e)}", e)
                 Thread.sleep(retryWaitMs)
