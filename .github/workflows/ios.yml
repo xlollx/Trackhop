@@ -1,11 +1,11 @@
 name: iPhone (trial)
 
-# The engine's own tests on an iPhone simulator, from the separate build in ios/ (see ios/STATO.md).
+# The engine's own tests on an iPhone simulator, from the separate build in ios/ (branch ios-alpha for now).
 # No app, no .ipa and nothing published: it answers whether the engine WORKS with Apple's libraries,
 # which a Linux machine can only compile against. No secrets, read-only.
 #
-# Started by hand only: a push starts nothing. GitHub offers that only once this file is on main too.
-# Prepared and never run yet.
+# Started by hand only, on the branch that has ios/: a push starts nothing. The file is on main because GitHub
+# lets a workflow be started by hand only once it is there.
 on:
   workflow_dispatch:
 

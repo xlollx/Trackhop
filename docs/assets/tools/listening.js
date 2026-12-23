@@ -15,6 +15,9 @@ export const dayNumber = (year, month, day) => Math.round(Date.UTC(year, month, 
 /** The parts of the day, by their first and last hour: morning, afternoon, evening, night. */
 export const PARTS = [[5, 11], [12, 17], [18, 22], [23, 4]];
 
+/** The choices of the years' tabs: each year, and 'all' where there is more than one. */
+export const yearChoices = (years) => [...years.map(String), ...(years.length > 1 ? ['all'] : [])];
+
 class Bucket {
   /** [year] is the calendar year whose days are kept, or null for the bucket of all the years. */
   constructor(year = null) {

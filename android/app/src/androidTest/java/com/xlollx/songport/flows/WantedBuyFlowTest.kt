@@ -1,5 +1,7 @@
 package com.xlollx.songport.flows
 
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
@@ -38,22 +40,22 @@ class WantedBuyFlowTest : FlowTest() {
         click("Jellyfin", substring = true)
         waitText(s(R.string.tools_wanted_title))
         click(s(R.string.tools_wanted_title))
-        waitText(s(R.string.wanted_folder_pointer))
-        waitText(s(R.string.wanted_folder_pointer_desc))
-        waitGone(s(R.string.wanted_folder_title))
+        // Where the list goes, each place on its own: the server first. None linked: said, with the way to link it.
+        waitText(s(R.string.wanted_where_title))
+        waitText(s(R.string.wanted_where_server))
+        waitText(s(R.string.server_err_off, s(R.string.server_locks_title)))
+        waitFor("the way to link it") { compose.onAllNodes(hasClickAction() and hasText(s(R.string.server_locks_title))).fetchSemanticsNodes().isNotEmpty() }
+        org.junit.Assert.assertFalse("nothing to send to", exists(s(R.string.wanted_where_send_now)))
+        // The phone's own folder is its own entry.
+        waitText(s(R.string.wanted_where_phone))
+        waitText(s(R.string.wanted_folder_title))
+        waitText(s(R.string.wanted_folder_pick))
         clickDesc(s(R.string.wanted_buy))
         waitText(s(R.string.wanted_buy_bandcamp))
         waitText(s(R.string.wanted_buy_qobuz))
         // The menu closes with Back, as on a phone; the page stays (its arrow would leave it).
         androidx.test.espresso.Espresso.pressBack()
         waitGone(s(R.string.wanted_buy_bandcamp))
-        waitText(s(R.string.wanted_folder_pointer_desc))
-        // No Trackhop server linked: said, with the way to link it; no folder picker instead.
-        click(s(R.string.wanted_folder_pointer))
-        waitText(s(R.string.server_err_off, s(R.string.server_locks_title)))
-        waitGone(s(R.string.wanted_folder_title))
-        // The phone's own folder is its own entry.
-        click(s(R.string.wanted_folder_phone))
-        waitText(s(R.string.wanted_folder_title))
+        waitText(s(R.string.wanted_where_title))
     }
 }

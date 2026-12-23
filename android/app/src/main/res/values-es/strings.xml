@@ -138,7 +138,7 @@
     <string name="connected_as">Conectado como %1$s</string>
     <string name="not_connected">No conectado</string>
     <string name="not_configured">Falta configurar</string>
-    <string name="not_configured_hint">Trackhop no incluye claves de los servicios. Crea tu propia clave gratuita en la página para desarrolladores del servicio: se tarda unos dos minutos y la app te guía paso a paso.</string>
+    <string name="not_configured_hint">Trackhop no incluye claves de los servicios. Crea tu propia clave gratuita en la página para desarrolladores del servicio: se tarda unos minutos y la app te guía paso a paso.</string>
     <string name="setup_now">Configurar</string>
     <string name="connect">Conectar</string>
     <string name="disconnect">Desconectar</string>
@@ -235,6 +235,8 @@
     <string name="note_unchanged">Nada ha cambiado en ninguno de los dos lados desde la última ejecución: omitido.</string>
     <string name="review_share">Compartir la lista</string>
     <string name="note_search_interrupted">Se buscaron %1$d de %2$d canciones y luego el servicio pidió una pausa más larga (%3$s). Es un límite del servicio, no un error de Trackhop: lo encontrado ya se aplicó y queda guardado. Vuelve a ejecutar la sincronización en unos minutos para seguir desde ahí.</string>
+    <string name="note_search_daily">Se buscaron %1$d de %2$d canciones y luego se agotó el límite diario de YouTube (lo fija Google, no Trackhop). Lo encontrado ya se aplicó y queda guardado. La búsqueda sigue desde ahí con la primera sincronización después de las %3$s, cuando se renueva el límite.</string>
+    <string name="yt_quota_used">%1$s: el límite diario de YouTube se ha agotado (lo fija Google, no Trackhop). Se renueva a las %2$s: vuelve a intentarlo después de esa hora.</string>
     <string name="error_no_removals">%1$s no puede quitar canciones de una playlist</string>
     <string name="log_notes_title">Notas</string>
     <string name="editor_mirror_unsupported">%1$s solo puede añadir canciones: las eliminaciones se omitirán.</string>
@@ -261,7 +263,7 @@
     <string name="setup_why_tidal">TIDAL exige una app registrada a tu nombre. Es gratis.</string>
     <string name="setup_why_deezer">Deezer ya no permite crear nuevas apps de desarrollador. Si ya tienes una, usa aquí su Application ID: sigue funcionando. Si no, añade en su lugar el conector Deezer (web): no necesita ninguna app. La página de redirección https la proporciona el proyecto.</string>
     <string name="setup_why_apple">El token de desarrollador pertenece a tu cuenta de Apple Developer y caduca como máximo a los seis meses.</string>
-    <string name="error_dev_mode_limit">%1$s solo permite unos pocos usuarios por app. Configura tus propias credenciales: es gratis y se tarda unos dos minutos.</string>
+    <string name="error_dev_mode_limit">%1$s solo permite unos pocos usuarios por app. Configura tus propias credenciales: es gratis y se tarda unos minutos.</string>
     <string name="error_network">el teléfono no pudo conectar con el servicio (falló el DNS). Revisa la conexión, cualquier VPN o DNS privado, y que Trackhop pueda usar datos en segundo plano; luego vuelve a intentarlo.</string>
     <string name="auth_timeout">sin respuesta del navegador, se agotó el tiempo</string>
 
@@ -387,6 +389,7 @@
     <string name="tools_make_run">Crear</string>
     <string name="tools_make_done">“%1$s” creada con %2$d canciones</string>
     <string name="tools_make_done_parts">%1$d playlists creadas, %2$d canciones</string>
+    <string name="tools_make_partly">%1$d de %2$d playlists creadas. Continuar crea las demás.</string>
     <string name="tools_make_failed">%1$d canciones no se pudieron añadir</string>
     <string name="tools_make_cannot_create">%1$s no puede crear playlists desde aquí.</string>
     <string name="tools_make_copy_suffix">%1$s (copia)</string>
@@ -709,8 +712,8 @@
     <string name="route_official">Vía oficial</string>
     <string name="route_note_web">Inicias sesión en la página del propio servicio, como en el navegador: Trackhop nunca ve tu contraseña, solo guarda la sesión, cifrada en este teléfono. Nada que crear. No es una interfaz oficial: puede dejar de funcionar cuando el sitio cambia.</string>
     <string name="route_note_web_only">Inicias sesión en la página del propio servicio, como en el navegador: Trackhop nunca ve tu contraseña, solo la sesión, cifrada en este teléfono. No existe API oficial: puede dejar de funcionar cuando el sitio cambia.</string>
-    <string name="route_note_api">Tu propia clave API gratuita, creada en la página de desarrolladores del servicio en unos dos minutos. Oficial y estable.</string>
-    <string name="route_note_spotify_api">Tu propia clave API gratuita, creada en developer.spotify.com en un par de minutos. Oficial y estable. Spotify solo deja crearla a las cuentas Premium (regla de Spotify desde febrero de 2026): sin Premium, allí «Web API» queda en gris.</string>
+    <string name="route_note_api">Tu propia clave API gratuita, creada en la página de desarrolladores del servicio en unos minutos. Oficial y estable.</string>
+    <string name="route_note_spotify_api">Tu propia clave API gratuita, creada en developer.spotify.com en unos minutos. Oficial y estable. Spotify solo deja crearla a las cuentas Premium (regla de Spotify desde febrero de 2026): sin Premium, allí «Web API» queda en gris.</string>
     <string name="route_note_apple_api">Un token de desarrollador de una cuenta Apple Developer (de pago). Oficial.</string>
     <string name="route_note_youtube_api">Tu propia clave de Google Cloud (gratuita, pocos minutos). Oficial, pero la cuota diaria es pequeña: las sincronizaciones grandes tardan días.</string>
     <string name="route_note_api_readonly">Tu propia clave API gratuita. Solo lectura: origen para playlists y canciones amadas.</string>
@@ -815,7 +818,7 @@
     <string name="onboarding_step3_title">3. Deja que trabaje sola</string>
     <string name="onboarding_step3_desc">Cada hora, día o semana. Las canciones que no se puedan emparejar aparecen en una lista para que las arregles tú.</string>
     <string name="onboarding_security">Inicias sesión en la propia página de cada servicio. Trackhop solo guarda un token cifrado y revocable en este teléfono y no tiene servidor propio.</string>
-    <string name="onboarding_credentials">Trackhop no trae claves propias de los servicios. Cuando la vía oficial de un servicio necesita una, creas una clave gratuita en su página para desarrolladores, y la app te guía en unos dos minutos. Así tus datos solo circulan entre tu teléfono y el servicio.</string>
+    <string name="onboarding_credentials">Trackhop no trae claves propias de los servicios. Cuando la vía oficial de un servicio necesita una, creas una clave gratuita en su página para desarrolladores, y la app te guía en unos minutos. Así tus datos solo circulan entre tu teléfono y el servicio.</string>
     <string name="onboarding_start">Empecemos</string>
     <string name="settings_show_onboarding">Ver de nuevo la introducción</string>
     <string name="paste_list">Pegar una lista</string>
@@ -1282,8 +1285,8 @@
     <string name="settings_developer_summary">Registro de conexiones, informe técnico, captura de tráfico.</string>
     <string name="settings_new_look_summary">Tarjetas de sincronización con cifras e historial reciente.</string>
     <string name="settings_log_summary">Resultados recientes y detalles técnicos.</string>
-    <string name="first_sync_title">Primero, conecta tus servicios</string>
-    <string name="first_sync_body">Una sincronización lleva las playlists de un servicio a otro y las mantiene al día. Empieza por el servicio donde está tu música.</string>
+    <string name="first_sync_title">¿Dónde está tu música?</string>
+    <string name="first_sync_body">Elige por dónde empezar. Los demás servicios los añades después.</string>
     <string name="first_sync_see_all">Ver todos los servicios</string>
     <string name="first_sync_ready_title">¿Crear tu primera sincronización?</string>
     <string name="first_sync_ready_body">%1$s está conectado. Elige una de sus playlists y adónde debe ir.</string>
@@ -1770,6 +1773,10 @@
     <string name="discover_no_services">Primero conecta un servicio de música, en Cuentas.</string>
     <string name="discover_wrapped_intro">Trackhop lee lo que escuchaste en los servicios conectados, o tus playlists, aquí en el teléfono, y hace con ello una tarjeta. No se sube nada.</string>
     <string name="discover_wrapped_empty">No se encontraron canciones en tus playlists.</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="one">No se pudo leer %1$d playlist: aquí faltan sus canciones.</item>
+        <item quantity="other">No se pudieron leer %1$d playlists: aquí faltan sus canciones.</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">Mi %1$d hasta hoy</string>
     <string name="discover_wrapped_age">Edad musical: %1$d</string>
     <string name="discover_wrapped_age_label">Edad musical</string>
@@ -4137,7 +4144,7 @@
     <string name="log_send_server_done">Registro enviado a tu servidor.</string>
     <string name="log_send_server_failed">No se pudo enviar el registro: %1$s</string>
     <string name="log_send_server_auto">Enviar el registro tras una sincronización fallida</string>
-    <string name="log_send_server_auto_desc">Cuando falla una sincronización, envía también el registro de la app (sin tokens ni direcciones) a tu servidor Trackhop, que lo guarda unos días.</string>
+    <string name="log_send_server_auto_desc">Cuando falla una sincronización, envía también el registro de la app (sin los tokens ni las direcciones que reconoce) a tu servidor Trackhop, que lo guarda unos días.</string>
     <string name="wanted_folder_lost">La carpeta ya no es accesible: se eliminó o Trackhop perdió el acceso. Elígela de nuevo. Tus syncs no se ven afectadas.</string>
     <string name="wanted_folder_foreign">Se ha dejado intacto, Trackhop no lo creó: %1$s. Cámbiale el nombre o elimínalo y se escribirá.</string>
     <string name="wanted_folder_failed">No se pudo guardar la lista en la carpeta: %1$s</string>
@@ -4839,4 +4846,82 @@
     <string name="whats_new_24_split_body">Herramientas › Nueva playlist a partir de… › Dividir: una playlist por artista o álbum, canciones que eliges o partes iguales, con vista previa antes de crear nada.</string>
     <string name="whats_new_24_chooser_title">Nuevo selector de servicio</string>
     <string name="whats_new_24_chooser_body">Primero el tipo de servicio, luego el servicio. En una sincronización, una cuenta ya conectada se usa, no se vuelve a añadir.</string>
+    <string name="diag_read_first">Léelo antes de publicarlo. Trackhop quita las claves, direcciones y nombres de cuentas que reconoce; los nombres de playlists, canciones y artistas se quedan.</string>
+    <string name="first_group_key">Con una clave tuya gratuita</string>
+    <string name="first_group_key_note">Se crea una sola vez. La app te guía.</string>
+    <string name="first_group_ready">Listo ya, sin clave</string>
+    <string name="first_note_premium">Necesita Spotify Premium</string>
+    <string name="first_note_daily">%1$d canciones nuevas al día</string>
+    <string name="first_note_account">Con tu cuenta de %1$s</string>
+    <string name="first_server_note">Navidrome, Jellyfin, Plex y otros</string>
+    <string name="first_file">Un archivo o una lista pegada</string>
+    <string name="first_file_note">CSV, M3U o una canción por línea</string>
+    <string name="first_charts_note">Las Top 100 de cada país</string>
+    <string name="key_step_of">Paso %1$d de %2$d</string>
+    <string name="key_next">Hecho, siguiente</string>
+    <string name="key_have_id">Ya tengo el Client ID</string>
+    <string name="key_come_back">Luego vuelve aquí: la app se queda en este paso.</string>
+    <string name="key_id_wrong">Esto no es el Client ID. Copia solo el Client ID, entero, sin espacios ni dirección web.</string>
+    <string name="key_id_secret">Esto es el Client secret. Aquí va el Client ID: está en la misma página.</string>
+    <string name="key_no_browser">Ningún navegador puede abrir esta página. Copia su dirección:</string>
+    <string name="key_here_again">Te quedaste aquí. Cuando termines, pulsa «Hecho, siguiente».</string>
+    <string name="key_open_site">Abrir %1$s</string>
+    <string name="key_open_app">Abrir tu app en %1$s</string>
+    <string name="key_premium_title">¿Tu cuenta de Spotify tiene Premium?</string>
+    <string name="key_premium_body">Spotify solo da la clave a quien tiene Premium. Es una regla de Spotify, no de Trackhop.</string>
+    <string name="key_premium_yes">Sí, tengo Premium</string>
+    <string name="key_no_title">Sin Premium, Spotify no da la clave</string>
+    <string name="key_no_body">Esta versión no puede leer tus playlists de Spotify. Aun así puedes:</string>
+    <string name="key_no_shared">Usar la clave de alguien con Premium</string>
+    <string name="key_no_shared_note">Quien tiene Premium crea la clave y te añade a sus usuarios: hasta 5.</string>
+    <string name="key_no_other">Conectar otro servicio</string>
+    <string name="key_no_other_note">YouTube Music o TIDAL, con una clave tuya gratuita.</string>
+    <string name="key_no_local">Empezar por un servidor, un archivo o una lista</string>
+    <string name="key_no_local_note">Listos ya, sin clave.</string>
+    <string name="key_left_at">%1$s: vas por el paso %2$d de %3$d.</string>
+    <string name="key_left_shared">%1$s: esperas la clave de alguien con Premium.</string>
+    <string name="key_connect_other">Conectar otro servicio</string>
+    <string name="help_share_key_title">Compartir tu clave de Spotify</string>
+    <string name="help_share_key_body">Opcional: en la página de Spotify, dentro de tu app, en «User Management» puedes añadir hasta 5 cuentas de Spotify más (nombre y correo) que podrán usar tu clave, por ejemplo las de tu familia.</string>
+    <string-array name="key_shared_steps">
+        <item>Quien tiene Premium entra en developer.spotify.com con su cuenta y crea una app: con «Web API» marcado y la dirección de abajo en «Redirect URIs».</item>
+        <item>En esa app, en «User Management», añade tu nombre y el correo de tu cuenta de Spotify.</item>
+        <item>Te envía el «Client ID» de la app. Pégalo aquí y luego inicia sesión con tu propia cuenta de Spotify.</item>
+    </string-array>
+    <string-array name="key_titles_spotify">
+        <item>Abre la página de desarrolladores de Spotify</item>
+        <item>Crea la app</item>
+        <item>Pega esta dirección en Spotify</item>
+        <item>Marca «Web API» y guarda</item>
+        <item>Copia aquí el Client ID</item>
+    </string-array>
+    <string-array name="key_bodies_spotify">
+        <item>Inicia sesión con la cuenta de Spotify que usas a diario. Si te pide aceptar los términos para desarrolladores, acéptalos.</item>
+        <item>Pulsa «Create app». El nombre y la descripción son a tu elección, por ejemplo «Trackhop». Deja vacío «Website».</item>
+        <item>En «Redirect URIs» pega la dirección de abajo y pulsa «Add». Sin ella, el inicio de sesión no puede volver a la app.</item>
+        <item>En «Which API/SDKs are you planning to use?» marca «Web API», acepta los términos y pulsa «Save». Si «Web API» está en gris, esa cuenta no tiene Premium y Spotify no le da la clave.</item>
+        <item>En Spotify abre la app que acabas de crear, pulsa «Settings» y copia el «Client ID». No necesitas el Client secret.</item>
+    </string-array>
+    <string-array name="key_titles_youtube">
+        <item>Abre la página de Google</item>
+        <item>Comprueba el tipo de cliente</item>
+        <item>Activa la API de YouTube</item>
+        <item>Descarga el archivo del cliente</item>
+        <item>Trae la clave aquí</item>
+    </string-array>
+    <string-array name="key_bodies_youtube">
+        <item>Inicia sesión con el Gmail cuyas listas de YouTube vas a sincronizar. Mejor un Gmail personal.</item>
+        <item>Deja el proyecto que propone Google o elige uno, comprueba que el tipo de cliente sea «App de escritorio», acepta los términos y pulsa «Continuar».</item>
+        <item>Esta página activa la YouTube Data API v3 en el mismo proyecto: comprueba el nombre del proyecto arriba y pulsa «Habilitar».</item>
+        <item>De vuelta en la página del cliente pulsa «Descargar JSON». Si lo prefieres, copia el ID de cliente y el secreto.</item>
+        <item>Importa el archivo descargado o pega los dos códigos sin espacios. Luego entra con el mismo Gmail: solo ese puede usar esta clave, para otra cuenta de Google crea otra. Google muestra el nombre de tu proyecto, no Trackhop: es normal.</item>
+    </string-array>
+    <string-array name="key_titles_tidal">
+        <item>Abre la página de desarrolladores de TIDAL</item>
+        <item>Crea la app</item>
+        <item>Pega esta dirección en TIDAL</item>
+        <item>Marca los permisos</item>
+        <item>Copia aquí el Client ID</item>
+    </string-array>
+    <string name="note_not_removed_limited">%1$d canciones no quitadas esta vez (%2$s limitó las peticiones): la próxima sincronización quita el resto.</string>
 </resources>

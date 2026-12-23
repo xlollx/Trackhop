@@ -23,6 +23,12 @@ object Listening {
     /** Songs and artists asked of a service: enough for a top five and a musical age. */
     const val TOP = 50
 
+    /**
+     * Songs read at most from a server that counts the plays ([Counted]), the most played first: past the last one ever
+     * played in most libraries, and still small on a phone or a Raspberry Pi.
+     */
+    const val MAX_PLAYED = 5_000
+
     /** Songs whose year (and cover) is looked up when the service did not say: the most played ones. */
     const val LOOKUPS = 30
 
@@ -80,6 +86,9 @@ object Listening {
     /** A song played, how many times (0: the service does not count) and its cover when known. */
     data class Play(val track: Track, val plays: Int = 0, val cover: String? = null)
 
+    /** The songs a server counted plays for, the most played first; [all]: every song ever played is there (the reading was not cut short). */
+    class Counted(val plays: List<Play>, val all: Boolean)
+
     /** An artist played, how many times (0: not counted). */
     data class ArtistPlays(val name: String, val plays: Int = 0)
 
@@ -90,8 +99,8 @@ object Listening {
      * [playsExact]: [totalPlays] is every play of the period as the service counted it (Last.fm's
      * API), not the plays of the songs read added up ([fromCounts]). [countsExact]: [totalTracks] and
      * [totalArtists] are every different song and artist of the period (Last.fm's and ListenBrainz's totals, a
-     * server's own counts, the recent plays read), not the length of a ranking capped at [TOP] (Spotify,
-     * Deezer, Apple Music's Replay, Last.fm's web pages).
+     * server's own counts when every song played was read, the recent plays read), not the length of a ranking capped at
+     * [TOP] (Spotify, Deezer, Apple Music's Replay, Last.fm's web pages) or at [MAX_PLAYED].
      */
     data class Report(
         val tracks: List<Play>,
@@ -358,6 +367,11 @@ object Listening {
         }
         val artists = counts.values.sortedByDescending { it.second }.map { ArtistPlays(it.first, it.second) }
         return Report(songs, artists, totalTracks = songs.size, totalArtists = counts.size, totalPlays = songs.sumOf { it.plays }, countsExact = true)
+    }
+
+    /** [fromCounts] of what was read: cut short, a ranking without totals (the plays added up are not all of them either). */
+    fun fromCounts(read: Counted): Report = fromCounts(read.plays).let {
+        if (read.all) it else it.copy(totalTracks = 0, totalArtists = 0, totalPlays = 0, countsExact = false)
     }
 
     // ------------------------------------------------------------------ recent plays

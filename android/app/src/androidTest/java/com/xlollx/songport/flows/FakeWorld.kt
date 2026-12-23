@@ -37,6 +37,12 @@ object FakeWorld {
     /** Liked songs on Spotify and YouTube Music (a list with id LIKED_ID in [playlists]): only the tests that call [useLikes] see them. */
     @Volatile var likes = false
 
+    /** The playlist Deezer keeps for the likes among the user's own, as Amazon Music does; null: none. */
+    var likesList: String? = null
+
+    /** Deezer lets no app take tracks out, as Apple Music's official API. */
+    var keepsTracks = false
+
     /** Spotify's and YouTube Music's Liked songs, read and written; YouTube Music's, as the real one, does not list every like. */
     fun useLikes() {
         likes = true
@@ -67,7 +73,7 @@ object FakeWorld {
 
     fun reset() {
         playlists.clear(); public.clear(); connected.clear(); missing.clear(); coversSet.clear()
-        hold?.complete(Unit); hold = null; savedAlbums = false; likes = false
+        hold?.complete(Unit); hold = null; savedAlbums = false; likes = false; likesList = null; keepsTracks = false
         playlists["spotify"] = mutableListOf(
             FakePlaylist(SPOTIFY_ROAD, "Road Trip", songs("spotify", 0 until 8)),
             FakePlaylist(SPOTIFY_CHILL, "Chill Evening", songs("spotify", 8 until 13)),
@@ -154,6 +160,9 @@ class FakeProvider(
     private val covers: Boolean = false,
 ) : MusicProvider, com.xlollx.songport.providers.PlayCounts {
     override val supportsPodcasts: Boolean get() = podcasts
+    override val canRemoveTracks: Boolean get() = !(FakeWorld.keepsTracks && serviceId == "deezer")
+    override fun isLikes(playlistId: String?): Boolean =
+        super.isLikes(playlistId) || playlistId != null && serviceId == "deezer" && playlistId == FakeWorld.likesList
     override val supportsAlbums: Boolean get() = FakeWorld.savedAlbums && serviceId == "spotify"
     override val supportsLikedSongs: Boolean get() = FakeWorld.likes && (serviceId == "spotify" || serviceId == "ytm")
     override val supportsLikedTarget: Boolean get() = supportsLikedSongs
@@ -169,7 +178,7 @@ class FakeProvider(
 
     /** A personal server's play counts (Jellyfin's, for the Wrapped and the poster from 1.18): none counted yet. */
     override suspend fun playlistPlays(ctx: Env, playlistId: String): List<com.xlollx.songport.sync.Listening.Play> = emptyList()
-    override suspend fun topPlays(ctx: Env, n: Int): List<com.xlollx.songport.sync.Listening.Play> = emptyList()
+    override suspend fun topPlays(ctx: Env, n: Int, onProgress: (Int) -> Unit) = com.xlollx.songport.sync.Listening.Counted(emptyList(), all = true)
 
     override val familyName: String get() = displayName
     override val requiresAuth: Boolean get() = !linkOnly

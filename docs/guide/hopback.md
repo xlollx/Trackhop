@@ -50,9 +50,16 @@ that have no year-end recap at all, and it can mix several of them into one Hopb
 
 ## How do I make my Hopback?
 
-1. **Install Trackhop** on Android ([download](/)).
+1. **Install Trackhop** on Android ([download](/)). On [Desktop](desktop) or [Docker](docker) Hopback is under
+   *Tools › Hopback*.
 2. **Connect your service**: *Accounts → Add connector*, signing in on the service's own page.
    One service is enough.
+
+   With the **Google Play** or **AppGallery** app, services connect through their official interfaces:
+   Spotify and YouTube Music ask for a free developer key of your own (Spotify requires Premium for
+   it), and Amazon Music, Qobuz, and Spotify or YouTube Music without a key, need the
+   [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest). The GitHub and
+   F-Droid builds have them built in: [which Trackhop?](versions)
 3. Open the **Discover** tab and tap **Hopback**.
 4. **Made from** says what your Hopback will be made from. To change it, tap **Change**: under
    **Make a new Hopback from**, pick
@@ -103,6 +110,9 @@ whenever your playlists have changed: after a summer of new music, the musical a
 often move more than you would expect.
 
 ## No Android phone?
+
+[Trackhop Desktop](desktop) (Windows, macOS, Linux) and [Docker](docker) make it too, under *Tools › Hopback*, also
+from your own Navidrome, Jellyfin or Plex server.
 
 On an iPhone or a computer, [trackhop.org/hopback](/hopback) makes the same story in your browser,
 from the data export of Spotify, Apple Music or YouTube Music, or straight from your ListenBrainz

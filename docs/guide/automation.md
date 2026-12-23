@@ -47,6 +47,6 @@ own shortcut (a multi sync has one shortcut for the whole group, which runs all 
 Assistant or any launcher that opens app shortcuts. Shortcuts work whether automation is on or not:
 only you can tap them.
 
-On Trackhop Desktop and the Docker server, the same is done with [the `trackhop` command](cli.md)
+On Trackhop Desktop and the Docker server, the same is done with [the `trackhop` command](cli)
 and the REST API: `trackhop run --tag …`, `trackhop multi run <multi>` and `POST /api/v1/multi/{id}/run`
 start the same things, and the `multi.finished` webhook (see the Docker guide) event carries the same totals as `GROUP_FINISHED`.

@@ -99,11 +99,17 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
         var offset: Int? = 0
         while (offset != null) {
             val b = call(ctx, "spotify.tracks", playlistId, BridgePlugin.page(offset!!, MusicProvider.readsFresh()))
+            if (playlistId == MusicProvider.LIKED_ID && offset == 0) likedRead = BridgePlugin.likedCount(b)
             out += parseJson(b.getString("json") ?: "[]").arr.mapNotNull { toTrack(it) }
             offset = if (b.containsKey("next")) b.getInt("next") else null
         }
         out
     }
+
+    /** What the last listing of Liked songs counted ([tracks]); null before one, from a Bridge before the count, or where the service gave none. */
+    @Volatile private var likedRead: LikedCount? = null
+
+    override suspend fun likedCount(ctx: Env): LikedCount? = likedRead
 
     /** Through the Bridge's `spotify.find`, which reads only until the tracks turn up; an older Bridge reads the whole playlist. */
     override suspend fun findEntries(ctx: Env, playlistId: String, tracks: List<Track>, seen: (List<Track>) -> Unit): List<Track> {

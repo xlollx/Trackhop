@@ -96,12 +96,13 @@ object Cli {
             "Without <run>: a GitHub issue made ready, with the diagnostics (as trackhop diagnostics) and a link that opens it\nprefilled. Nothing is sent: you read it and send it yourself. When the same error is already reported, it says\nwhere to comment instead, or that a newer version fixed it."),
         Cmd("review", "Runs and review", listOf(
             "review <sync> [--run ID]",
-            "review <sync> ignore|keep|discard <n>...|all",
-            "review <sync> pick <n> <track>",
-            "review <sync> replace <n> <track>",
+            "review <sync> ignore|keep|discard <n>...|all [--list CODE]",
+            "review <sync> pick <n> <track> [--list CODE]",
+            "review <sync> replace <n> <track> [--list CODE]",
             "review <sync> restore",
         ), "the tracks a run could not find, those to check, those removed; and what to do with them",
-            "Without --run, the newest run with something to review. <n> is a number from the list (or a track's id).\n" +
+            "Without --run, the newest run with something to review. <n> is a number from the list (or a track's id). The numbers\n" +
+                "change after every action: better with --list and the code printed under the list, which is refused once the list has changed.\n" +
                 "ignore: not found, not searched for again; keep: a match to check is right; discard: it is wrong, removed;\n" +
                 "pick: the track to add for one not found; replace: the right one for a match to check; restore: put back what the run removed.\n" +
                 "A <track> is \"Artist - Title\", a link from any service, or its id on the sync's destination.",
@@ -193,7 +194,7 @@ object Cli {
         Cmd("tasks", "Other", listOf("tasks", "task <id>"), "the background tasks (backups, duplicates), and one of them"),
         Cmd("task", "Other", listOf("task <id>"), "one background task"),
         Cmd("log", "Other", listOf("log [--lines N]"), "the server's last log lines (the admin's)"),
-        Cmd("diagnostics", "Other", listOf("diagnostics [--since 24h] [--names] [--out <file>]"), "a report for asking for help: version, system, services, syncs, runs and log, without secrets",
+        Cmd("diagnostics", "Other", listOf("diagnostics [--since 24h] [--names] [--out <file>]"), "a report for asking for help: version, system, services, syncs, runs and log, without the keys and addresses it recognizes (read it before you post it)",
             "--since: how far back (90m, 24h, 7d, 2w). Names of syncs, playlists and tracks are left out unless --names. The admin's."),
         Cmd("signature", "Other", listOf("signature", "signature on|off", "signature remove [--wait]"),
             "the line \"Synced with Trackhop\" at the end of the descriptions of the playlists Trackhop writes to: whether it is on, turn it on or off, take it off",
@@ -372,7 +373,7 @@ object Cli {
                 return 0
             }
             val api = connect(url, token, dir)
-            CliCommands(api, out, opts.has("json"), backupPassword(env)).run(command, params, opts)
+            CliCommands(api, out, opts.has("json"), backupPassword(env), err).run(command, params, opts)
         } catch (f: Failure) {
             err.println("trackhop: ${f.message}")
             f.code

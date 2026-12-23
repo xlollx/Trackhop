@@ -24,7 +24,10 @@ class PartialAddRetryTest {
     private lateinit var src: MemoryService
     private lateinit var dst: Partial
 
-    /** A target that, on the first block, takes [takes] tracks and then fails with [error]; one by one it adds as ever. */
+    /**
+     * A target that, on the first block, takes [takes] tracks and then fails with [error]; one by one it adds as ever.
+     * The failed block does not drop the listing kept ([keepsListings]): every Bridge up to 1.15.5.
+     */
     class Partial : MemoryService("mdst") {
         var takes = 0
         var error: Exception? = null
@@ -84,6 +87,21 @@ class PartialAddRetryTest {
         assertEquals(45, r.added)
         assertEquals(1, dst.addCalls)
         assertEquals(null, r.error)
+    }
+
+    /**
+     * Spotify (web) through a Bridge that still serves the listing it read before the write: Spotify
+     * took the whole block and answered 502. The read that follows asks for the playlist as it is now.
+     */
+    @Test fun theTargetIsReadAgainAsItIsNowNotAsTheConnectorKeptIt() = runBlocking {
+        dst.keepsListings = true
+        dst.takes = 45
+        dst.error = ProviderException("Spotify addToPlaylist: HTTP 502, outcome unknown")
+        val r = SyncEngine(env).run(job())
+        assertEquals(45, dst.lists["t"]!!.size)
+        assertEquals(45, dst.lists["t"]!!.map { it.id }.distinct().size)
+        assertEquals(45, r.added)
+        assertEquals(1, dst.addCalls)
     }
 
     @Test fun aTargetThatCannotBeReadAgainLeavesTheBlockForTheNextRun() = runBlocking {

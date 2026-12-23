@@ -72,6 +72,7 @@ Without it, the admin's.
 | `trackhop multi add-target <multi> <service> [<playlist>]` | Adds a target: a playlist of yours, or a new one named after the multi sync; `--way exact`, `keep` (the default) or `two_way`. |
 | `trackhop multi remove-target <multi> <target>` | Removes a target (its service, or its id from `show`); its playlist stays as it is. |
 | `trackhop multi way <multi> <target> exact\|keep\|two_way` | Changes how a target follows. |
+| `trackhop multi delete <multi>` | Deletes a multi sync and its syncs (its whole name, or its id); every playlist stays as it is. `trackhop delete` refuses a sync that is part of one. |
 | `trackhop preview <sync>` | What a run would add, remove, not find and want checked now, changing nothing. |
 | `trackhop why <sync> "Artist - Title"` | Why a track was not matched: the closest candidates on the target, each with its score against the sync's threshold and the parts of it (title, artist, length, version, album). |
 
@@ -107,16 +108,16 @@ the command lists them and asks you to say which.
 |---|---|
 | `trackhop runs [<sync>]` | The runs, newest first (`--limit`, `--offset` for more). |
 | `trackhop report <run>` | One run: what it added and removed, what it could not find or wants checked, its notes. |
-| `trackhop review <sync>` | The newest run with something to review (or `--run ID`): the tracks not found, the matches to check, the tracks removed, numbered. |
-| `trackhop review <sync> ignore <n>…` | Tracks not found, not searched for again (`all` for every one). |
-| `trackhop review <sync> keep <n>…`, `discard <n>…` | A match to check is right, or wrong (then removed). |
-| `trackhop review <sync> pick <n> <track>` | The track to add for one not found: `"Artist - Title"`, a link, or its id on the destination. |
-| `trackhop review <sync> replace <n> <track>` | The right track for a match to check. |
+| `trackhop review <sync>` | The newest run with something to review (or `--run ID`): the tracks not found, the matches to check, the tracks removed, numbered, and under them the list's code. `<n>` is a number from the list, or a track's id (from `--json`). The numbers change after every action, so `--list <code>` is recommended: once the list has changed the code is refused and nothing is done, so a command never reaches another song. Without it a number is a row of the list as it is now, and a line on stderr says so. |
+| `trackhop review <sync> ignore <n>… [--list <code>]` | Tracks not found, not searched for again (`all` for every one). |
+| `trackhop review <sync> keep <n>… [--list <code>]`, `discard <n>… [--list <code>]` | A match to check is right, or wrong (then removed). |
+| `trackhop review <sync> pick <n> <track> [--list <code>]` | The track to add for one not found: `"Artist - Title"`, a link, or its id on the destination. |
+| `trackhop review <sync> replace <n> <track> [--list <code>]` | The right track for a match to check. |
 | `trackhop review <sync> restore` | Puts back what the run removed. |
 
 The choices made here (ignored, picked, kept) reach the phone too, for a sync the app handed over to
 this server or the same sync on both, and the app's reach here: see
-[Coordinate with my server](docker.md#coordinate-with-my-server).
+[Coordinate with my server](docker#coordinate-with-my-server).
 
 **Services and playlists**
 
@@ -207,7 +208,7 @@ shows); a `<playlist>` its name or id.
 | `trackhop log` | The server's last log lines (`--lines N`); the admin's only on a shared server. |
 | `trackhop signature`, `signature on`, `signature off` | Whether "Synced with Trackhop" is added as the last line of the description of the playlists Trackhop writes to, and turns it on or off (the same as `settings set descriptionSignature true\|false`). On by default; the line goes after the text already there, once, and never where it would not fit. |
 | `trackhop signature remove` | Takes that line off the end of the descriptions it was added to (the rest of each stays) and turns it off. A background task: `--wait` follows it. |
-| `trackhop diagnostics` | A report for asking for help: version, system, services, syncs, the last runs and the log, without secrets. `--since 24h` (or `90m`, `7d`, `2w`), `--names` keeps the names of syncs, playlists and tracks, `--out <file>` saves it. The admin's. |
+| `trackhop diagnostics` | A report for asking for help: version, system, services, syncs, the last runs and the log, without the keys, addresses and account names it recognizes: read it before you post it. `--since 24h` (or `90m`, `7d`, `2w`), `--names` keeps the names of syncs, playlists and tracks, `--out <file>` saves it. The admin's. |
 | `trackhop report` | A GitHub issue made ready from that report (`--title`, `--description`, `--since`, `--names`) and the link that opens it prefilled. Nothing is sent. If the same error is already reported, it says where to comment instead, or to update. (`trackhop report <run>` is one run's result.) |
 | `trackhop help [<command>]` | Every command, or all about one (`trackhop review --help` too). |
 | `trackhop completion bash\|zsh\|fish` | Tab completion for your shell (below). |
@@ -290,7 +291,7 @@ tools allow:
 | `get_crowded_syncs`, `spread_syncs` | Many syncs reaching one service at once, and new times for them (saved only with `apply`, after asking you) |
 | `get_diagnostics`, `prepare_issue` | The report for asking for help, so the assistant can read the log and explain an error; a GitHub issue made ready for you to send (never sent by Trackhop; an assistant with its own GitHub tool creates it only after you confirm) |
 | `backup_playlists` | Back up every playlist now |
-| `remove_tracks`, `review_tracks`, `remove_duplicates`, `delete_sync`, `delete_files`, `unfollow_artist` | Changes that remove something (marked as destructive: assistants ask before) |
+| `remove_tracks`, `review_tracks`, `remove_duplicates`, `delete_sync`, `delete_multi_sync`, `delete_files`, `unfollow_artist` | Changes that remove something (marked as destructive: assistants ask before) |
 
 **On the same computer** (Trackhop Desktop, or Docker on this machine), the assistant starts the
 command itself, `trackhop mcp`. In Claude Desktop, *Settings › Developer › Edit config*, add:

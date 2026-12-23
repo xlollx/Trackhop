@@ -1,6 +1,7 @@
 package com.xlollx.songport.ytmbridge
 
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -41,7 +42,28 @@ class AmazonLoginActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Disclaimer.require(this) { setup() }
+        Disclaimer.require(this) { if (openToOtherApps() && AmazonSession.isConnected(applicationContext)) askFirst() else setup() }
+    }
+
+    /**
+     * Whether other apps can start this screen: they can in Trackhop Bridge, where Trackhop starts it
+     * from outside, not in Trackhop's own build. Who started it is not known there (Trackhop does not
+     * start it for a result, and the released versions never will).
+     */
+    private fun openToOtherApps(): Boolean =
+        runCatching { packageManager.getActivityInfo(componentName, 0).exported }.getOrDefault(true)
+
+    /** Signed in already: a new sign-in replaces the session kept here, so only the person starts it. */
+    private fun askFirst() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.bridge_amazon_title)
+            .setMessage(R.string.bridge_amazon_again)
+            .setCancelable(false)
+            .setPositiveButton(R.string.bridge_amazon_again_yes) { _, _ -> setup() }
+            .setNegativeButton(android.R.string.cancel) { _, _ -> setResult(RESULT_CANCELED); finish() }
+            .show()
+            // A tap through another app's window does not count as the person's answer.
+            .getButton(AlertDialog.BUTTON_POSITIVE).filterTouchesWhenObscured = true
     }
 
     @SuppressLint("SetJavaScriptEnabled")

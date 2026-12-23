@@ -403,7 +403,7 @@ ul.press .press-kind.article { background: #3a3d44; }
 .svc-table .y { color: var(--yes); font-weight: 600; }
 .svc-table .n { color: var(--ink-3); }
 .svc-table tr.more td { border-top: 0; }
-.svc-extra { color: var(--ink-3); font-size: 14px; }
+.svc-extra { white-space: normal; color: var(--ink-3); font-size: 14px; }
 @media (max-width: 700px) {
   .prose table.svc-table, .svc-table tbody, .svc-table tr, .svc-table td { display: block; width: auto; }
   .prose table.svc-table { border: 0; background: none; border-radius: 0; overflow: visible; }

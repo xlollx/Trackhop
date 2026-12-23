@@ -170,4 +170,22 @@ class HopbackSourcesTest {
         val ytm = svc("ytmusic", "YouTube Music")
         assertEquals(listOf("spotify", "spotify@2", "ytmusic"), Listening.libraryServices(listOf(spotify, web, second, ytm)).map { it.id })
     }
+
+    /** A list that cannot be read is counted, not passed over in silence; none read at all is the failure, not an empty library. */
+    @Test fun listsThatCannotBeReadAreCounted() = kotlinx.coroutines.runBlocking {
+        val lists = (1..5).map { Playlist("p$it", "P$it") }
+        val song = Track("s", "Song", listOf("Band"))
+        val steps = ArrayList<Pair<Int, Int>>()
+        val some = HopbackLibrary.read(lists, { d, t -> steps += d to t }) { if (it.id in listOf("p2", "p4")) throw java.io.IOException("timeout ${it.id}") else listOf(song) }
+        assertEquals(2, some.unread)
+        assertEquals(3, some.orThrow().tracks.size)
+        assertEquals((0..5).map { it to 5 }, steps)
+        val none = HopbackLibrary.read(lists) { throw java.io.IOException("timeout ${it.id}") }
+        assertEquals(5, none.unread)
+        assertEquals("timeout p1", runCatching { none.orThrow() }.exceptionOrNull()?.message)
+        // Every list read and all of them empty: an empty library, as before.
+        assertEquals(0, HopbackLibrary.read(lists) { emptyList() }.orThrow().tracks.size)
+        // Leaving is not a failure of a list.
+        assertTrue(runCatching { HopbackLibrary.read(lists) { throw kotlinx.coroutines.CancellationException("left") } }.exceptionOrNull() is kotlinx.coroutines.CancellationException)
+    }
 }

@@ -38,4 +38,6 @@
     <string name="bridge_setlist_cancel">Cancel</string>
     <string name="webview_old_notice">Your Android System WebView/Chrome may be outdated (version %1$s). Some web sign-ins may not work until you update it.</string>
     <string name="webview_old_update">Update in Play Store</string>
+    <string name="bridge_amazon_again">You are already signed in to Amazon Music. If you sign in again, that sign-in is removed first, and Amazon asks for your account.</string>
+    <string name="bridge_amazon_again_yes">Sign in again</string>
 </resources>

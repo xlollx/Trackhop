@@ -264,7 +264,7 @@ abstract class OAuthProvider : MusicProvider {
             val limit = if (resp.code != 429) "" else " (too many requests" + (resp.header("Retry-After")?.trim()?.toLongOrNull()?.let { ", retry after ${it}s" } ?: "") +
                 (if (resp.body.contains("quota", ignoreCase = true)) ", quota" else "") + ")"
             ctx.log(id, "HTTP ${resp.code}$limit $method ${url.substringBefore('?').take(120)}: ${errorMessage(resp).take(160)}")
-            throw ProviderException(friendlyApiError(ctx, resp) ?: "$displayName API ${resp.code}: ${errorMessage(resp)}", code = resp.code)
+            throw ProviderException(friendlyApiError(ctx, resp) ?: "$displayName API ${resp.code}: ${errorMessage(resp)}", noRetry(resp), code = resp.code)
         }
         return parseJson(resp.body)
     }
@@ -287,6 +287,9 @@ abstract class OAuthProvider : MusicProvider {
 
     /** Un servizio puo' spiegare un errore ricorrente con parole sue (es. i 403 di Spotify). */
     protected open fun friendlyApiError(ctx: Env, resp: HttpResponse): String? = null
+
+    /** Set when asking again in this run cannot help (a daily quota used up); null for any other refusal. */
+    protected open fun noRetry(resp: HttpResponse): com.xlollx.songport.model.NoRetry? = null
 
     private suspend fun raw(t: Tokens, method: String, url: String, body: JsonElement?, extra: Map<String, String>): HttpResponse =
         Http.send(

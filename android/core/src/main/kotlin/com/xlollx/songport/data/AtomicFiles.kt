@@ -14,9 +14,25 @@ import java.nio.file.StandardCopyOption
  * restore that looks for "a file with this name" never takes half of one for the whole.
  */
 object AtomicFiles {
+    /**
+     * Set, for good, where this copy of the engine was stopped while the process goes on: a server for
+     * several people gives each person a copy of their own (in a class loader of its own), and stops
+     * one to start another on the same folder. From then on nothing is written from here, as on a disk
+     * that is full: what was still winding down never lands over the new copy's files, nor brings back
+     * a folder that was moved away. Nothing else sets it: the app, Desktop and a server for one
+     * person write until the process ends.
+     */
+    @Volatile var stopped = false
+
+    /** Before a write: fails once this copy of the engine was [stopped], before a folder is made or a byte written. */
+    fun refuseIfStopped() {
+        if (stopped) throw IOException("this Trackhop was stopped: nothing more is saved from it")
+    }
+
     fun write(file: File, text: String) = write(file, text.toByteArray(Charsets.UTF_8))
 
     fun write(file: File, bytes: ByteArray) {
+        refuseIfStopped()
         file.parentFile?.mkdirs()
         val tmp = File(file.parentFile, ".${file.name}.tmp")
         try {
@@ -35,6 +51,7 @@ object AtomicFiles {
 
     /** [from] copied to [to] the same way: beside it first, then under its name. */
     fun copy(from: File, to: File) {
+        refuseIfStopped()
         to.parentFile?.mkdirs()
         val tmp = File(to.parentFile, ".${to.name}.tmp")
         try {

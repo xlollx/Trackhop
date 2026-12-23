@@ -649,7 +649,13 @@ class ProviderException(message: String, cause: Throwable? = null, val code: Int
  * (Last.fm's website refusing a search, #239): the sync stops searching at once with its message,
  * keeps what was matched, and waits for no retry.
  */
-class NoRetry : Exception("not to be asked again in this run")
+open class NoRetry(message: String = "not to be asked again in this run") : Exception(message)
+
+/**
+ * A [NoRetry] for a quota counted by the day (YouTube's): used up until [renewsAt], a time of day where
+ * the user is. No wait helps before then; the sync says when its search can go on.
+ */
+class DailyLimit(val renewsAt: String) : NoRetry("the daily quota is used up until $renewsAt")
 
 /**
  * An add of several tracks where the service refused some ([refused]: track id to the reason it
@@ -667,3 +673,11 @@ class TracksRefused(val refused: Map<String, String>, val present: Set<String> =
  */
 class AddsLimited(val notAdded: Set<String>, val why: String, val present: Set<String> = emptySet()) :
     Exception("${notAdded.size} track(s) not added: $why")
+
+/**
+ * A removal the service stopped part way because it limited the requests: [left] are the ids it was
+ * not asked for or did not take, [kept] those it refused to remove, [why] its answer in words. The
+ * rest were removed. A sync leaves [left] for its next run.
+ */
+class RemovalsLimited(val left: Set<String>, val why: String, val kept: Set<String> = emptySet()) :
+    Exception("${left.size} track(s) not removed: $why")

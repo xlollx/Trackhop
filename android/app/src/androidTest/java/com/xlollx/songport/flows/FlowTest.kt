@@ -84,7 +84,7 @@ abstract class FlowTest {
     fun baseSetUp() {
         // The tests' services are fakes: whatever the emulator's network says, the app is online here
         // (OfflineFlowTest turns it off on purpose).
-        com.xlollx.songport.net.Connectivity.simulate(true)
+        internet(true)
         com.xlollx.songport.auth.AuthEvents.consume()
         // The guided tour lives in the process: none left running from the test before.
         com.xlollx.songport.ui.Tour.step.value = null
@@ -101,6 +101,8 @@ abstract class FlowTest {
         com.xlollx.songport.ai.AiClient.clear(app)
         // The poster's choices (QR, layout, art) start from their defaults in every test.
         app.getSharedPreferences("poster", Context.MODE_PRIVATE).edit().clear().commit()
+        // A key begun in the test before and never saved.
+        com.xlollx.songport.ui.KeyProgressStore.of(app).let { kept -> kept.state.value.keys.toList().forEach(kept::clear) }
         store.update { StoreData(settings = baseSettings()) }
         store.flush()
     }
@@ -117,6 +119,13 @@ abstract class FlowTest {
         tipsPillDismissed = true,
         preview2 = preview2,
     )
+
+    /**
+     * Turns the app's internet on or off, on the main thread. The Compose rule resumes what collects the
+     * state on the thread that changes it: from the test's own thread, now and then, a line on screen
+     * missed the change. In the app the collectors always run on the main thread.
+     */
+    protected fun internet(on: Boolean) = instr.runOnMainSync { com.xlollx.songport.net.Connectivity.simulate(on) }
 
     // ------------------------------------------------------------------ the activity
 
@@ -356,6 +365,15 @@ abstract class FlowTest {
     /** Like [click], but only inside an open dialog: a screen behind it can have a chip or button of the same name (Accounts' "All"). */
     protected fun clickInDialog(text: String) =
         tap(compose.onAllNodes(hasClickAction() and hasText(text) and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.isDialog())).onFirst(), text)
+
+    /** Discover is open: Hopback, on top, is a wordmark (a picture that says its name), not a text. */
+    protected fun waitDiscover() = waitNode("Hopback on Discover", hasContentDescription(s(com.xlollx.songport.R.string.hopback_name)))
+
+    /** "Which service?" is open and its services have come (it opens with its title alone while they are read). */
+    protected fun waitChooser() {
+        waitText(s(com.xlollx.songport.R.string.connector_pick_title))
+        waitFor("the chooser's search") { compose.onAllNodes(androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.CHOOSER_SEARCH_TAG)).fetchSemanticsNodes().isNotEmpty() }
+    }
 
     /**
      * "Which service?" (two steps): the card of [kind] (a category's name, or "All, A to Z"), then [name]
@@ -607,11 +625,33 @@ abstract class FlowTest {
     }
 
     /** On failure: the screen to a PNG and the semantics tree to the log. Always: rotation and locale put back. */
+    /**
+     * A test that never ends (a screen that never comes to rest keeps every wait waiting) would take the whole
+     * job's time and say nothing: after [HANG_MS] where the test and the app's main thread are is logged, a few
+     * times, with a picture of the screen, and the test is interrupted, so that it fails.
+     */
+    private fun watchForAHang(name: String): Thread {
+        val test = Thread.currentThread()
+        return kotlin.concurrent.thread(isDaemon = true, name = "hang-watch") {
+            try {
+                Thread.sleep(HANG_MS)
+                runCatching { shell("mkdir -p /sdcard/ui-test-failures"); shell("screencap -p /sdcard/ui-test-failures/$name-hung.png") }
+                repeat(12) {
+                    for (t in listOf(test, android.os.Looper.getMainLooper().thread))
+                        t.stackTrace.toList().chunked(35).forEach { part -> Log.e("UiFlowHang", "$name ${t.name} (${t.state})\n" + part.joinToString("\n") { f -> "  at $f" }) }
+                    Thread.sleep(700)
+                }
+                while (true) { test.interrupt(); Thread.sleep(5_000) }
+            } catch (_: InterruptedException) { }
+        }
+    }
+
     private inner class FailureAndCleanup : TestRule {
         override fun apply(base: Statement, description: Description): Statement = object : Statement() {
             override fun evaluate() {
+                val watch = watchForAHang("${description.testClass.simpleName}.${description.methodName}")
                 try {
-                    base.evaluate()
+                    try { base.evaluate() } finally { watch.interrupt() }
                 } catch (skipped: AssumptionViolatedException) {
                     // A skipped test is not a failure: no screenshot, no dump of the screen.
                     throw skipped
@@ -662,3 +702,6 @@ abstract class FlowTest {
         }
     }
 }
+
+/** Longer than any flow test takes on the slowest emulator. */
+private const val HANG_MS = 240_000L

@@ -273,9 +273,9 @@ internal fun RewindCard(s: StoryScope, clock: CardClock) {
             HopWordmark(78.dp, a.ink, clock = clock)
             SiteText(a.muted, 13.sp, Modifier.padding(top = 6.dp))
         }
-        val year = w.year.toString()
+        val allTime = stringResource(R.string.discover_wrapped_period_all)
         Text(
-            accented(stringResource(R.string.hopback_subtitle) + " · " + year, year, a.accent),
+            accented(HopbackLabel.heading(w, stringResource(R.string.hopback_subtitle), allTime), HopbackLabel.span(w, allTime), a.accent),
             style = disp(21.sp, FontWeight.Medium, 25.sp), color = a.ink, modifier = Modifier.padding(top = 14.dp, bottom = 10.dp),
         )
         val source = s.service?.name.orEmpty()
@@ -703,7 +703,7 @@ private fun Odometer(text: String, clock: CardClock, start: Long, big: Boolean, 
                 }
                 continue
             }
-            val d = ch - '0'
+            val d = wheelDigit(ch)
             val turns = if (j == digits - 1) 3 else 2
             val travel = turns * 10 + d
             val p = if (!clock.motion) 1f else EaseRoll.transform(clock.progress(start + j * 120L, 1300L + j * 160L))
@@ -713,6 +713,9 @@ private fun Odometer(text: String, clock: CardClock, start: Long, big: Boolean, 
         }
     }
 }
+
+/** The digit a wheel stops on: the years are written in the phone's own digits (Arabic, Persian, Hindi), not only 0-9. */
+internal fun wheelDigit(ch: Char): Int = Character.digit(ch, 10).coerceAtLeast(0)
 
 @Composable
 private fun Wheel(pos: Float, width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp, size: TextUnit) {

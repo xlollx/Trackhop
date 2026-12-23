@@ -1,0 +1,33 @@
+# The site before it is published, on a pull request that changes it: it builds, its own links and
+# anchors lead somewhere (scripts/site_links.py), and the web tools' tests pass. Reads only.
+name: Site check
+
+on:
+  pull_request:
+    paths:
+      - docs/**
+      - scripts/site_links.py
+      - .github/workflows/site-check.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Web tools' tests
+        run: node --test docs/assets/tools/*.test.mjs
+      - name: Build
+        run: |
+          gem install --user-install --no-document jekyll -v 4.4.1
+          "$(ruby -e 'print Gem.user_dir')/bin/jekyll" build -s docs -d "$RUNNER_TEMP/site" --disable-disk-cache
+      - name: Links
+        run: python3 scripts/site_links.py "$RUNNER_TEMP/site"

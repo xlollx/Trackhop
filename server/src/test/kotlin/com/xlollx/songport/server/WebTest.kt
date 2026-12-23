@@ -1044,6 +1044,19 @@ class WebTest {
         assertTrue(post("/syncs/${job.id}/radio", "start=12%3A00&end=13%3A00", *origin).headers().firstValue("Location").orElse("").contains("err="))
     }
 
+    /** Two-way refused on a sync's page: the rest of the form is saved, and the page says why two-way is not. */
+    @Test fun whatElseAFormSaysIsSavedWhenTwoWayIsRefused() {
+        val job = com.xlollx.songport.model.SyncJob("solo", "Old name", com.xlollx.songport.model.PlaylistRef("csv", "One", "One"), com.xlollx.songport.model.PlaylistRef("csv", null, "Copy"))
+        env.store.upsertJob(job)
+        val to = post("/syncs/solo/schedule", "name=New+name&every=360&changes=add&pair=1&twoWay=on&groups=1&tags=mood%3Dgym&favorite=on", *origin).headers().firstValue("Location").orElse("")
+        assertTrue(to, to.startsWith("/syncs/solo?err=") && java.net.URLDecoder.decode(to, "UTF-8").contains("Saved, except two-way: Two-way needs"))
+        val saved = env.store.job("solo")!!
+        assertEquals("New name", saved.name)
+        assertEquals(mapOf("mood" to "gym"), saved.tags)
+        assertTrue(saved.favorite && saved.linkedJobId == null)
+        assertEquals(1, env.store.data.jobs.size)
+    }
+
     /** A two-way pair (from the app): its page offers "removals too", saved on both halves; a sync on its own does not show it. */
     @Test fun aPairsPageTurnsItsRemovalsOnForBothHalves() {
         assertEquals(303, post("/connectors/add", "service=csv", *origin).statusCode())

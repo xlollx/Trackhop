@@ -2,6 +2,7 @@ package com.xlollx.songport.server
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -22,6 +23,8 @@ object Tasks {
         @Volatile var resultHtml: String? = null
         @Volatile var error: String? = null
         @Volatile var finishedAt: Long = 0
+        /** The run itself, for [stop]. */
+        @Volatile internal var job: Job? = null
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -38,7 +41,7 @@ object Tasks {
         val task = Task(UUID.randomUUID().toString(), title, back, owner)
         tasks[task.id] = task
         marks?.begin(RunMarks.TASK, task.id, title, back)
-        scope.launch {
+        task.job = scope.launch {
             try {
                 task.resultHtml = block(task)
             } catch (e: Throwable) {
@@ -63,6 +66,12 @@ object Tasks {
             if (tasks.values.any { it.title == title && it.owner == owner && !it.done }) null
             else start(title, back, log, owner, marks, block)
         }
+
+    /**
+     * Cancels what [owner] has running (their Trackhop stops on a shared server: a backup, a scan), and
+     * answers the runs for whoever waits for them to end. The others' go on.
+     */
+    fun stop(owner: String): List<Job> = tasks.values.filter { it.owner == owner && !it.done }.mapNotNull { it.job }.onEach { it.cancel() }
 
     /** The task with this id; with [owner], only when it is theirs ([ServerEnv.sees]: null sees all). */
     fun get(id: String?, owner: String? = null): Task? = id?.let { tasks[it] }?.takeIf { owner == null || it.owner == owner }

@@ -138,7 +138,7 @@
     <string name="connected_as">%1$s として接続済み</string>
     <string name="not_connected">未接続</string>
     <string name="not_configured">設定が必要</string>
-    <string name="not_configured_hint">Trackhop にはサービスのキーが含まれていません。サービスの開発者ページで無料のキーを自分で作成してください。所要時間は約2分で、アプリが手順を1つずつ案内します。</string>
+    <string name="not_configured_hint">Trackhop にはサービスのキーが含まれていません。サービスの開発者ページで無料のキーを自分で作成してください。所要時間は数分で、アプリが手順を1つずつ案内します。</string>
     <string name="setup_now">設定</string>
     <string name="connect">接続</string>
     <string name="disconnect">接続解除</string>
@@ -235,6 +235,8 @@
     <string name="note_unchanged">前回の実行から両側とも変更がありません。スキップしました。</string>
     <string name="review_share">リストを共有</string>
     <string name="note_search_interrupted">%2$d 曲中 %1$d 曲を検索したところで、サービスがより長い休止を求めました（%3$s）。これはサービス側の制限で、Trackhop のエラーではありません。見つかった曲は反映され、記憶されています。数分後にもう一度同期を実行すると、続きから再開します。</string>
+    <string name="note_search_daily">%2$d 曲中 %1$d 曲を検索したところで、今日の YouTube の上限に達しました（Trackhop ではなく Google が定めた制限です）。見つかった曲は反映され、記憶されています。上限がリセットされる %3$s より後の最初の同期で、続きから検索します。</string>
+    <string name="yt_quota_used">%1$s：今日の YouTube の上限に達しました（Trackhop ではなく Google が定めた制限です）。%2$s にリセットされるので、その後にもう一度お試しください。</string>
     <string name="error_no_removals">%1$s はプレイリストから曲を削除できません</string>
     <string name="log_notes_title">メモ</string>
     <string name="editor_mirror_unsupported">%1$s は曲の追加のみ可能です。削除はスキップされます。</string>
@@ -261,7 +263,7 @@
     <string name="setup_why_tidal">TIDAL では、あなたの名前で登録したアプリが必要です。無料です。</string>
     <string name="setup_why_deezer">Deezer では新しい開発者アプリを作成できなくなりました。すでにお持ちの場合は、その Application ID をここで使えます（引き続き動作します）。お持ちでない場合は、代わりに Deezer (web) コネクタを追加してください。アプリは不要です。https のリダイレクトページはプロジェクトが用意しています。</string>
     <string name="setup_why_apple">デベロッパートークンはあなたの Apple Developer アカウントに属し、最長6か月で期限切れになります。</string>
-    <string name="error_dev_mode_limit">%1$s ではアプリごとにごく少数のユーザーしか利用できません。ご自身の認証情報を設定してください。無料で、約2分で完了します。</string>
+    <string name="error_dev_mode_limit">%1$s ではアプリごとにごく少数のユーザーしか利用できません。ご自身の認証情報を設定してください。無料で、数分で完了します。</string>
     <string name="error_network">端末からサービスに接続できませんでした（DNS エラー）。接続状況、VPN やプライベート DNS の設定、Trackhop のバックグラウンドでのデータ使用が許可されているかを確認して、もう一度お試しください。</string>
     <string name="auth_timeout">ブラウザから応答がなく、時間切れになりました</string>
 
@@ -385,6 +387,7 @@
     <string name="tools_make_run">作成</string>
     <string name="tools_make_done">「%1$s」を %2$d 曲で作成しました</string>
     <string name="tools_make_done_parts">%1$d 個のプレイリストを作成しました（%2$d 曲）</string>
+    <string name="tools_make_partly">%2$d 個中 %1$d 個のプレイリストを作成しました。「続行」で残りを作成します。</string>
     <string name="tools_make_failed">%1$d 曲を追加できませんでした</string>
     <string name="tools_make_cannot_create">%1$s ではここからプレイリストを作成できません。</string>
     <string name="tools_make_copy_suffix">%1$s（コピー）</string>
@@ -698,8 +701,8 @@
     <string name="route_official">公式の方法</string>
     <string name="route_note_web">サービス自身のページでブラウザーと同じようにログインします。Trackhop はパスワードを一切見ず、セッションだけをこのスマートフォンに暗号化して保存します。作成するものはありません。非公式のインターフェースのため、サイトの変更で動かなくなることがあります。</string>
     <string name="route_note_web_only">サービス自身のページでブラウザーと同じようにログインします。Trackhop はパスワードを一切見ず、セッションだけをこのスマートフォンに暗号化して保存します。公式 API が存在しないため、サイトの変更で動かなくなることがあります。</string>
-    <string name="route_note_api">サービスの開発者ページで約 2 分で作れる、あなた自身の無料 API キー。公式で安定しています。</string>
-    <string name="route_note_spotify_api">developer.spotify.com で 2 分ほどで作れる、自分専用の無料 API キー。公式で安定しています。Spotify は Premium アカウントにしか作成を許可していません（2026 年 2 月からの Spotify の規定）。Premium がないと、そこで「Web API」はグレーのままです。</string>
+    <string name="route_note_api">サービスの開発者ページで数分で作れる、あなた自身の無料 API キー。公式で安定しています。</string>
+    <string name="route_note_spotify_api">developer.spotify.com で数分で作れる、自分専用の無料 API キー。公式で安定しています。Spotify は Premium アカウントにしか作成を許可していません（2026 年 2 月からの Spotify の規定）。Premium がないと、そこで「Web API」はグレーのままです。</string>
     <string name="route_note_apple_api">Apple Developer アカウント（有料）の開発者トークン。公式。</string>
     <string name="route_note_youtube_api">あなた自身の Google Cloud キー（無料、数分）。公式ですが 1 日のクォータが小さく、大きな同期には数日かかります。</string>
     <string name="route_note_api_readonly">あなた自身の無料 API キー。読み取り専用：プレイリストと Love した曲の転送元として。</string>
@@ -804,7 +807,7 @@
     <string name="onboarding_step3_title">3. あとはおまかせ</string>
     <string name="onboarding_step3_desc">1時間ごと、毎日、または毎週。照合できなかった曲は一覧表示されるので、自分で修正できます。</string>
     <string name="onboarding_security">各サービス自身のページでログインします。Trackhop はこの端末上に暗号化された取り消し可能なトークンのみを保存し、独自のサーバーは持ちません。</string>
-    <string name="onboarding_credentials">Trackhop 自体はサービスのキーを持っていません。公式ルートでキーが必要なサービスでは、そのサービスの開発者ページで無料のキーを作成します。アプリが約2分で手順を案内します。その後、データはあなたの端末とサービスの間でのみやり取りされます。</string>
+    <string name="onboarding_credentials">Trackhop 自体はサービスのキーを持っていません。公式ルートでキーが必要なサービスでは、そのサービスの開発者ページで無料のキーを作成します。アプリが数分で手順を案内します。その後、データはあなたの端末とサービスの間でのみやり取りされます。</string>
     <string name="onboarding_start">はじめる</string>
     <string name="settings_show_onboarding">紹介画面をもう一度表示</string>
     <string name="paste_list">リストを貼り付け</string>
@@ -1242,8 +1245,8 @@
     <string name="settings_developer_summary">接続ログ、技術レポート、通信のキャプチャ。</string>
     <string name="settings_new_look_summary">数値と最近の実行履歴を表示する同期カード。</string>
     <string name="settings_log_summary">最近の同期結果と技術的な詳細。</string>
-    <string name="first_sync_title">まずサービスを接続しましょう</string>
-    <string name="first_sync_body">同期は、あるサービスのプレイリストを別のサービスへ運び、最新の状態に保ちます。音楽があるサービスから始めましょう。</string>
+    <string name="first_sync_title">音楽はどこにありますか？</string>
+    <string name="first_sync_body">始める場所を選んでください。他のサービスは後から追加できます。</string>
     <string name="first_sync_see_all">すべてのサービスを表示</string>
     <string name="first_sync_ready_title">最初の同期を作成しますか？</string>
     <string name="first_sync_ready_body">%1$s が接続されました。プレイリストと同期先を選んでください。</string>
@@ -1726,6 +1729,9 @@
     <string name="discover_no_services">まずアカウントで音楽サービスを接続してください。</string>
     <string name="discover_wrapped_intro">Trackhop が接続済みサービスでの再生履歴、またはプレイリストをこのスマホ上で読み込み、カードにします。何もアップロードされません。</string>
     <string name="discover_wrapped_empty">プレイリストに曲が見つかりませんでした。</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="other">%1$d 個のプレイリストを読み込めませんでした。その曲はここに含まれていません。</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">私の %1$d 年・今日まで</string>
     <string name="discover_wrapped_age">音楽年齢：%1$d 歳</string>
     <string name="discover_wrapped_age_label">音楽年齢</string>
@@ -3993,7 +3999,7 @@
     <string name="log_send_server_done">ログをサーバーに送信しました。</string>
     <string name="log_send_server_failed">ログを送信できませんでした: %1$s</string>
     <string name="log_send_server_auto">同期失敗後にログを送信</string>
-    <string name="log_send_server_auto_desc">同期が失敗したとき、アプリのログ（トークンやアドレスは除去済み）をあなたの Trackhop サーバーにも送信します。サーバーは数日間保管します。</string>
+    <string name="log_send_server_auto_desc">同期が失敗したとき、アプリのログ（認識できたトークンやアドレスは除去済み）をあなたの Trackhop サーバーにも送信します。サーバーは数日間保管します。</string>
     <string name="wanted_folder_lost">フォルダにアクセスできません。削除されたか、Trackhop がアクセス権を失いました。もう一度選んでください。同期には影響しません。</string>
     <string name="wanted_folder_foreign">手を付けませんでした(Trackhop が作ったものではありません):%1$s。名前を変えるか削除すると書き込まれます。</string>
     <string name="wanted_folder_failed">リストをフォルダに保存できませんでした:%1$s</string>
@@ -4677,4 +4683,82 @@
     <string name="whats_new_24_split_body">ツール › 新しいプレイリストを作成… › 分割：アーティストやアルバムごと、選んだ曲、同じ曲数で分けられ、作成前にプレビューできます。</string>
     <string name="whats_new_24_chooser_title">新しいサービス選択</string>
     <string name="whats_new_24_chooser_body">まずサービスの種類、次にサービスを選びます。同期では、接続済みのアカウントが再追加されずにそのまま使われます。</string>
+    <string name="diag_read_first">公開する前に中身を確認してください。Trackhop は認識できたキー、アドレス、アカウント名を取り除きますが、プレイリスト、曲、アーティストの名前は残ります。</string>
+    <string name="first_group_key">自分の無料キーを使う</string>
+    <string name="first_group_key_note">作るのは一度だけ。アプリが案内します。</string>
+    <string name="first_group_ready">キーなしですぐに使える</string>
+    <string name="first_note_premium">Spotify Premium が必要</string>
+    <string name="first_note_daily">1 日に新しい曲 %1$d 曲まで</string>
+    <string name="first_note_account">%1$s アカウントで</string>
+    <string name="first_server_note">Navidrome、Jellyfin、Plex など</string>
+    <string name="first_file">ファイルまたは貼り付けたリスト</string>
+    <string name="first_file_note">CSV、M3U、または 1 行に 1 曲</string>
+    <string name="first_charts_note">各国のトップ 100</string>
+    <string name="key_step_of">ステップ %1$d / %2$d</string>
+    <string name="key_next">完了、次へ</string>
+    <string name="key_have_id">Client ID をもう持っている</string>
+    <string name="key_come_back">終わったらここに戻ってください。アプリはこのステップのままです。</string>
+    <string name="key_id_wrong">これは Client ID ではありません。Client ID だけを、空白や URL を含めずに全部コピーしてください。</string>
+    <string name="key_id_secret">これは Client secret です。ここには Client ID を入力してください。同じページにあります。</string>
+    <string name="key_no_browser">このページを開けるブラウザがありません。アドレスをコピーしてください：</string>
+    <string name="key_here_again">ここまで進んでいました。終わったら「完了、次へ」をタップしてください。</string>
+    <string name="key_open_site">%1$s を開く</string>
+    <string name="key_open_app">%1$s で自分のアプリを開く</string>
+    <string name="key_premium_title">Spotify アカウントは Premium ですか？</string>
+    <string name="key_premium_body">Spotify がキーを発行するのは Premium のアカウントだけです。Trackhop ではなく Spotify の決まりです。</string>
+    <string name="key_premium_yes">はい、Premium です</string>
+    <string name="key_no_title">Premium がないと、Spotify はキーを発行しません</string>
+    <string name="key_no_body">このバージョンでは Spotify のプレイリストを読み込めません。代わりに次の方法があります。</string>
+    <string name="key_no_shared">Premium を持つ人のキーを使う</string>
+    <string name="key_no_shared_note">その人がキーを作り、あなたをユーザーに追加します（最大 5 人）。</string>
+    <string name="key_no_other">別のサービスを接続する</string>
+    <string name="key_no_other_note">YouTube Music または TIDAL を、自分の無料キーで。</string>
+    <string name="key_no_local">サーバー、ファイル、リストから始める</string>
+    <string name="key_no_local_note">キーなしですぐに使えます。</string>
+    <string name="key_left_at">%1$s：ステップ %2$d / %3$d まで進んでいます。</string>
+    <string name="key_left_shared">%1$s：Premium を持つ人のキーを待っています。</string>
+    <string name="key_connect_other">別のサービスを接続</string>
+    <string name="help_share_key_title">Spotify のキーを共有する</string>
+    <string name="help_share_key_body">任意：Spotify のページで自分のアプリを開き、「User Management」で、あなたのキーを使える Spotify アカウント（名前とメールアドレス）を最大 5 つまで追加できます。家族などに便利です。</string>
+    <string-array name="key_shared_steps">
+        <item>Premium を持つ人が自分のアカウントで developer.spotify.com にログインし、アプリを作ります。「Web API」にチェックを入れ、「Redirect URIs」に下のアドレスを入れます。</item>
+        <item>そのアプリの「User Management」で、あなたの名前と Spotify アカウントのメールアドレスを追加します。</item>
+        <item>アプリの「Client ID」を送ってもらいます。ここに貼り付けてから、自分の Spotify アカウントでログインしてください。</item>
+    </string-array>
+    <string-array name="key_titles_spotify">
+        <item>Spotify の開発者ページを開く</item>
+        <item>アプリを作る</item>
+        <item>このアドレスを Spotify に貼り付ける</item>
+        <item>「Web API」にチェックを入れて保存</item>
+        <item>Client ID をここにコピー</item>
+    </string-array>
+    <string-array name="key_bodies_spotify">
+        <item>普段使っている Spotify アカウントでログインします。開発者向け規約への同意を求められたら、同意してください。</item>
+        <item>「Create app」を押します。名前と説明は自由です（例：「Trackhop」）。「Website」は空欄のままにします。</item>
+        <item>「Redirect URIs」に下のアドレスを貼り付けて「Add」を押します。これがないと、ログイン後にアプリへ戻れません。</item>
+        <item>「Which API/SDKs are you planning to use?」で「Web API」にチェックを入れ、規約に同意して「Save」を押します。「Web API」がグレーなら、そのアカウントに Premium がなく、Spotify はキーを発行しません。</item>
+        <item>Spotify で作成したアプリを開き、「Settings」を押して「Client ID」をコピーします。Client secret は不要です。</item>
+    </string-array>
+    <string-array name="key_titles_youtube">
+        <item>Google のページを開く</item>
+        <item>クライアントの種類を確認</item>
+        <item>YouTube の API を有効にする</item>
+        <item>クライアントファイルをダウンロード</item>
+        <item>キーをここに入れる</item>
+    </string-array>
+    <string-array name="key_bodies_youtube">
+        <item>YouTube のプレイリストを同期する Gmail でログインします。個人の Gmail がおすすめです。</item>
+        <item>Google が提案したプロジェクトのままか別のものを選び、クライアントの種類が「デスクトップ アプリ」であることを確認して、規約に同意し「続行」を押します。</item>
+        <item>このページで、同じプロジェクトの YouTube Data API v3 を有効にします。上部のプロジェクト名を確認して「有効にする」を押します。</item>
+        <item>クライアントの画面に戻って「JSON をダウンロード」を押します。代わりにクライアント ID とクライアント シークレットをコピーしてもかまいません。</item>
+        <item>ダウンロードしたファイルを読み込むか、2 つのコードを空白なしで貼り付けます。その後、同じ Gmail でログインします。このキーを使えるのはその Gmail だけなので、別の Google アカウントにはもう 1 つ作ってください。Google には Trackhop ではなくプロジェクト名が表示されますが、問題ありません。</item>
+    </string-array>
+    <string-array name="key_titles_tidal">
+        <item>TIDAL の開発者ページを開く</item>
+        <item>アプリを作る</item>
+        <item>このアドレスを TIDAL に貼り付ける</item>
+        <item>権限にチェックを入れる</item>
+        <item>Client ID をここにコピー</item>
+    </string-array>
+    <string name="note_not_removed_limited">今回は %1$d 曲を削除できませんでした（%2$s がリクエストを制限しました）。残りは次回の同期で削除します。</string>
 </resources>

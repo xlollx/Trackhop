@@ -160,6 +160,7 @@ private fun SavedTab(snackbar: SnackbarHostState) {
     var reading by remember { mutableStateOf(false) }
     val entries = remember(data) { SavedMatches.entries(data) }
     val names = remember(data, kept) { SavedMatches.names(data) + kept }
+    LaunchedEffect(names) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { names.values.forEach(com.xlollx.songport.sync.SongSearch::text) } }
     // Rows ticked to forget together (a long press starts it); rows gone meanwhile drop out.
     var picked by remember { mutableStateOf(setOf<String>()) }
 

@@ -95,14 +95,14 @@ class AccessibilityFlowTest : FlowTest() {
         waitText(s(R.string.accounts_intro))
         audit("Accounts")
         click(s(R.string.connector_add))
-        waitText(s(R.string.connector_pick_title))
+        waitChooser()
         audit("Add connector dialog")
         // The chooser is a page now: Back on its first step closes it.
         androidx.test.espresso.Espresso.pressBack()
         waitGone(s(R.string.connector_pick_title))
 
         click(s(R.string.tab_discover))
-        waitText(s(R.string.discover_wrapped_title))
+        waitDiscover()
         audit("Discover")
         // The cards are a lazy grid and the Poster is last by default: scrolled to before the tap.
         clickTile(s(R.string.tools_poster_title))

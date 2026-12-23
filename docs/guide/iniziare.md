@@ -26,7 +26,7 @@ Android 8.0 o successivo. Sul computer: [Trackhop Desktop](desktop) (Windows, ma
   dentro l'app, come in un browser. Niente da creare. Non è un'interfaccia ufficiale, quindi può smettere
   di funzionare se il sito cambia (l'app lo dice prima del primo accesso).
 - **Via ufficiale** (Spotify, YouTube Music, TIDAL, Apple Music): crei una chiave sviluppatore
-  gratuita a tuo nome; l'app ti guida passo per passo, in pochi minuti (per YouTube ogni clic e ogni
+  gratuita a tuo nome (Spotify la dà solo a chi ha Premium; per Apple Music serve il programma sviluppatori di Apple, a pagamento); l'app ti guida passo per passo, in pochi minuti (per YouTube ogni clic e ogni
   errore di Google sono anche in [questa guida, in inglese](youtube-google-key)). Con una chiave Google creata nel modo lungo, aggiungi la tua Gmail in *Google Auth Platform › Audience › Test users*, altrimenti Google risponde "Accesso bloccato: non ha completato la procedura di verifica di Google"; la modalità personale di Google non richiede utenti di test).
   Trackhop non ha un'app Deezer propria e Deezer non accetta più nuove app: la sua via ufficiale resta solo per chi ha
   già un App ID suo (la spiegazione è in app, in «Perché non c'è Deezer?»).
@@ -45,10 +45,9 @@ ricerca in un colpo solo.
 rimandarti subito lì. *⋮ → Pulisci e ricomincia* sul connettore scollega e dimentica ciò che Trackhop teneva di quel
 sito, anche quando il connettore risulta scollegato; poi collegalo di nuovo. Il tuo account sul servizio non viene toccato.
 
-**Last.fm**: basta il nome utente per leggere i brani preferiti. Aggiungi anche la password e *Brani preferiti* diventa una
-destinazione: una sync dai brani che ti piacciono altrove li ama anche su Last.fm (la password serve una volta sola per
-ottenere una sessione e non viene conservata). Se l'app non ha una chiave Last.fm sua, l'accesso chiede la tua API key
-e lo shared secret, con un pulsante per crearli su Last.fm.
+Su **Plex** scegli **Accedi con Plex**: approvi Trackhop sulla pagina di Plex, poi scegli il tuo server.
+
+**Last.fm**: da dicembre 2026 una chiave API di Last.fm funziona solo finché l'account che l'ha creata ha **Last.fm Pro**. Le versioni GitHub e F-Droid, Desktop e Docker leggono un profilo pubblico anche senza chiave, col solo nome utente. Le versioni Google Play, AppGallery e Microsoft Store hanno bisogno della chiave API (e dello shared secret) di un account Pro. Con quella chiave, aggiungi anche la password e *Brani preferiti* diventa una destinazione (la password serve una volta sola per ottenere una sessione e non viene conservata). Senza chiave, nelle versioni GitHub e F-Droid, su Desktop e su Docker puoi fare lo stesso accedendo al sito di last.fm (via non ufficiale; su Desktop e Docker incolli i cookie del browser).
 
 ## La prima sincronizzazione
 

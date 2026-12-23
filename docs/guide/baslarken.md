@@ -32,7 +32,7 @@ Android 8.0 veya daha yeni.
   Deezer **Family** planında uygulama, oturum açar açmaz hangi profili kullanacağınızı sorar; daha sonra aynı menüdeki
   *Deezer profili* bölümünden değiştirebilirsiniz.
 - **Resmi yol** (Spotify, YouTube Music, TIDAL, Apple Music): kendi adınıza ücretsiz bir geliştirici
-  anahtarı oluşturursunuz; uygulama birkaç dakika içinde sizi adım adım yönlendirir (YouTube için
+  anahtarı oluşturursunuz (Spotify bunu yalnızca Premium hesaplara verir; Apple Music için Apple'ın ücretli geliştirici programı gerekir); uygulama birkaç dakika içinde sizi adım adım yönlendirir (YouTube için
   her tıklama ve her Google hatası da [bu kılavuzda](youtube-google-key) açıklanır. Uzun yöntemle bir Google anahtarı oluşturduysanız *Google Auth Platform › Audience › Test users* bölümüne kendi Gmail adresinizi ekleyin; aksi halde Google "Access blocked: has not completed the Google verification process" yanıtını verir. Google'ın Personal mode'unda test kullanıcısı gerekmez).
   Trackhop'un kendine ait bir Deezer uygulaması yoktur ve Deezer artık yeni uygulama kabul etmiyor: resmi yolu yalnızca
   zaten kendi uygulama kimliği olanlara sunulur (uygulamadaki *Deezer neden yok?* bölümü bunu açıklar).
@@ -51,10 +51,7 @@ ve sizi doğrudan o hesaba geri götürebilir. Bağlayıcıdaki *⋮ → Baştan
 oturumu kapatır ve Trackhop'un o siteye ait sakladığı her şeyi unutur; ardından yeniden bağlanın. Servisteki
 hesabınıza dokunulmaz.
 
-**Last.fm**: favori parçalarınızı okumak için kullanıcı adınız yeterlidir. Parolanızı da eklerseniz *Favori
-parçalar* bir hedef hâline gelir: başka bir yerdeki beğendiğiniz şarkılardan yapılan senkronizasyon, aynı parçaları Last.fm'de de favorilere ekler
-(parola bir oturum almak için yalnızca bir kez kullanılır ve saklanmaz). Trackhop'a ait bir Last.fm anahtarının bulunmadığı durumlarda
-oturum açma ekranı API anahtarınızı ve shared secret değerini ister; bunları Last.fm'de oluşturmanız için bir düğme de sunar.
+**Last.fm**: Aralık 2026'dan beri bir Last.fm API anahtarı yalnızca onu oluşturan hesapta **Last.fm Pro** olduğu sürece çalışır. GitHub ve F-Droid sürümleri, Desktop ve Docker, herkese açık bir profili anahtar olmadan yalnızca kullanıcı adıyla okuyabilir. Google Play, AppGallery ve Microsoft Store sürümleri bir Pro hesabının API anahtarını (ve shared secret değerini) ister. Bu anahtarla parolanızı da eklerseniz *Favori parçalar* hedef olarak da kullanılabilir (parola bir oturum almak için yalnızca bir kez kullanılır ve saklanmaz). Anahtarınız yoksa GitHub ve F-Droid sürümlerinde, Desktop ve Docker'da last.fm web sitesinde oturum açarak aynısını yapabilirsiniz (resmi olmayan yol; Desktop ve Docker'da tarayıcınızın çerezlerini yapıştırırsınız).
 
 **Aynı servisin birden fazla hesabı**: aynı servisi yeniden ekleyin (*Hesaplar → Bağlayıcı ekle*); örneğin
 iki Spotify hesabı veya iki Jellyfin sunucusu ve her birine bir ad verin. Aynı yayın servisinin iki

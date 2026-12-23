@@ -56,6 +56,8 @@ private class StubLidarr(private val key: String) {
     val seen: MutableList<Seen> = Collections.synchronizedList(ArrayList())
     private val monitored = java.util.concurrent.ConcurrentHashMap<Int, Boolean>()
     @Volatile private var beatlesAdded = false
+    /** False: Lidarr is still setting The Beatles up, their albums are not there yet. */
+    @Volatile var albumsReady = true
     /** Whether the metadata profile lets Singles in (Lidarr's default "Standard" does not). */
     @Volatile var singles = true
 
@@ -105,6 +107,7 @@ private class StubLidarr(private val key: String) {
             method == "POST" && path == "/api/v1/artist" -> { beatlesAdded = true; reply(ex, 201, artist(101, BEATLES, "The Beatles")) }
             method == "GET" && path == "/api/v1/album" -> {
                 val artistId = query.substringAfter("artistId=").substringBefore('&').toInt()
+                if (artistId != 7 && !albumsReady) return reply(ex, 200, "[]")
                 val (id, group, title) = if (artistId == 7) Triple(71, PARANOID, "Paranoid") else Triple(1001, JUDE, "Hey Jude")
                 reply(ex, 200, """[{"id":$id,"foreignAlbumId":"$group","title":"$title","monitored":${monitored[id] == true}}]""")
             }
@@ -669,6 +672,38 @@ class LidarrWebTest {
         assertFalse(thread.isAlive)
         assertTrue(lidarr.seen.isEmpty())
         assertTheKeyIsOnlyInTheVault()
+    }
+
+    @Test fun aSongLidarrWasNotReadyForIsSentAfterALaterSync() {
+        missing()
+        connect(auto = true)
+        val jude = wants().filter { it.title == "Hey Jude" }
+        lidarr.albumsReady = false
+        val now = System.currentTimeMillis()
+        LidarrAuto.afterSync(env, jude, now)!!.join(60_000)
+        assertEquals("nothing to monitor yet", 0, lidarr.count("PUT", "/api/v1/album/monitor"))
+        lidarr.albumsReady = true
+        // The next sync finds nothing new: a minute later is too early, an hour later the song goes.
+        assertNull(LidarrAuto.afterSync(env, emptyList(), now + 60_000))
+        LidarrAuto.afterSync(env, emptyList(), now + LidarrAuto.RETRY_MS)!!.join(60_000)
+        val monitored = Json.parseToJsonElement(lidarr.writes().single { it.path == "/api/v1/album/monitor" }.body).jsonObject
+        assertEquals(listOf(1001), monitored["albumIds"]!!.jsonArray.map { it.jsonPrimitive.int })
+        // Sent: nothing is left for another time.
+        assertNull(LidarrAuto.afterSync(env, emptyList(), now + 3 * LidarrAuto.RETRY_MS))
+        assertTheKeyIsOnlyInTheVault()
+    }
+
+    @Test fun aSongLeftForLaterThatIsNoLongerMissingIsForgotten() {
+        missing()
+        connect(auto = true)
+        lidarr.albumsReady = false
+        val now = System.currentTimeMillis()
+        LidarrAuto.afterSync(env, wants().filter { it.title == "Hey Jude" }, now)!!.join(60_000)
+        env.store.update { it.copy(reports = emptyList()) }
+        lidarr.albumsReady = true
+        LidarrAuto.afterSync(env, emptyList(), now + LidarrAuto.RETRY_MS)!!.join(60_000)
+        assertEquals(0, lidarr.count("PUT", "/api/v1/album/monitor"))
+        assertNull(LidarrAuto.afterSync(env, emptyList(), now + 3 * LidarrAuto.RETRY_MS))
     }
 
     // ------------------------------------------------------------------ the page

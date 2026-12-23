@@ -15,20 +15,20 @@ pages in your browser, and runs scheduled syncs while the computer is on. It is 
 
 ## Install
 
-The current version is **2.4.5** ([what's in it](https://github.com/xlollx/Trackhop/releases/tag/server-v2.4.5)); every version is in the
+The current version is **2.4.6** ([what's in it](https://github.com/xlollx/Trackhop/releases/tag/server-v2.4.6)); every version is in the
 [Desktop & Server releases](https://github.com/xlollx/Trackhop/releases?q=server-v&expanded=true)
 (tagged `server-v…`: Desktop and Docker have their own version, separate from the app's).
 
 | System | Download | How |
 |---|---|---|
-| Windows 10 or 11 | [Installer (.msi)](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-windows.msi) | Open it. It installs for your user only, no administrator needed, with a Start menu entry. |
-| Windows, no install | [Portable (.zip)](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-windows.zip) | Unzip anywhere (Documents, a USB stick) and run `Trackhop\Trackhop.exe`. |
-| macOS 11 or later, Apple silicon | [.dmg (arm64)](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-macos-arm64.dmg) | Open it, drag *Trackhop* into *Applications*; the first time, [Open Anyway](#macos). |
-| macOS 11 or later, Intel | [.dmg (x64)](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-macos-x64.dmg) | The same, for Intel Macs. |
-| Debian, Ubuntu, Mint… | [.deb](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-linux.deb) | `sudo apt install ./Trackhop-Desktop-v2.4.5-linux.deb`, then *Trackhop* in the menu. |
-| Any other Linux (x86-64) | [.tar.gz](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-linux.tar.gz) | Unpack and run `Trackhop/bin/Trackhop`. |
-| Raspberry Pi 4/5 (64-bit system), Linux on ARM | [.deb](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-linux-arm64.deb) · [.tar.gz](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-linux-arm64.tar.gz) | `sudo apt install ./Trackhop-Desktop-v2.4.5-linux-arm64.deb`, then *Trackhop* in the menu; or unpack the .tar.gz and run `Trackhop/bin/Trackhop`. |
-| Linux with Flatpak | [.flatpak](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-linux.flatpak) | `flatpak install --user Trackhop-Desktop-v2.4.5-linux.flatpak` (Flatpak offers GNOME's runtime from Flathub), then *Trackhop* in the menu. |
+| Windows 10 or 11 | [Installer (.msi)](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-windows.msi) | Open it. It installs for your user only, no administrator needed, with a Start menu entry. |
+| Windows, no install | [Portable (.zip)](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-windows.zip) | Unzip anywhere (Documents, a USB stick) and run `Trackhop\Trackhop.exe`. |
+| macOS 11 or later, Apple silicon | [.dmg (arm64)](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-macos-arm64.dmg) | Open it, drag *Trackhop* into *Applications*; the first time, [Open Anyway](#macos). |
+| macOS 11 or later, Intel | [.dmg (x64)](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-macos-x64.dmg) | The same, for Intel Macs. |
+| Debian, Ubuntu, Mint… | [.deb](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-linux.deb) | `sudo apt install ./Trackhop-Desktop-v2.4.6-linux.deb`, then *Trackhop* in the menu. |
+| Any other Linux (x86-64) | [.tar.gz](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-linux.tar.gz) | Unpack and run `Trackhop/bin/Trackhop`. |
+| Raspberry Pi 4/5 (64-bit system), Linux on ARM | [.deb](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-linux-arm64.deb) · [.tar.gz](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-linux-arm64.tar.gz) | `sudo apt install ./Trackhop-Desktop-v2.4.6-linux-arm64.deb`, then *Trackhop* in the menu; or unpack the .tar.gz and run `Trackhop/bin/Trackhop`. |
+| Linux with Flatpak | [.flatpak](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-linux.flatpak) | `flatpak install --user Trackhop-Desktop-v2.4.6-linux.flatpak` (Flatpak offers GNOME's runtime from Flathub), then *Trackhop* in the menu. |
 
 ### Package managers and stores
 
@@ -105,9 +105,11 @@ Only this computer can reach the page: it listens on `127.0.0.1` and asks for no
 
 As on the [server](docker#services): Spotify, YouTube and TIDAL with your own key, Deezer only with an app
 id you already have (it wants an `https` redirect); Navidrome and other Subsonic servers, Jellyfin, Emby, Plex;
-Last.fm (a source, and a target for loved tracks) and ListenBrainz as a source; SoundCloud, NetEase
-Cloud Music, QQ Music and Anghami public links; CSV files; YouTube Music, Spotify and Deezer with
-pasted cookies, and LiveOne and Qobuz (unofficial), and Anghami (unofficial, preview). Amazon Music and Apple Music
+Last.fm (a source, and a target for loved tracks) and ListenBrainz (a source, and a target with your
+user token); SoundCloud, NetEase
+Cloud Music, QQ Music and Anghami public links; CSV files; YouTube Music and Deezer with
+pasted cookies (*Spotify (web)* too, but it doesn't work on Desktop and Docker right now because of a change on
+Spotify's side: use your own key), and LiveOne and Qobuz (unofficial), and Anghami (unofficial, preview). Amazon Music and Apple Music
 are not there: they need the service's web player running inside the app, which only the phone
 app has.
 
@@ -117,7 +119,7 @@ own sign-in and name, and synced to each other; Jellyfin also signs in with Quic
 [Quick Connect](docker#jellyfin-quick-connect).
 
 The **Microsoft Store** version offers only the official connections, the personal servers,
-Last.fm, ListenBrainz and files (store rules, as for the app on Google Play): for the unofficial ones
+Last.fm (only with an API key from a Last.fm Pro account), ListenBrainz and files (store rules, as for the app on Google Play): for the unofficial ones
 (YouTube Music, Spotify, Deezer, LiveOne, Anghami and Qobuz with cookies; SoundCloud, NetEase, QQ
 Music and Anghami links) use the installer or the ZIP.
 

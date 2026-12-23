@@ -138,7 +138,7 @@
     <string name="connected_as">연결된 계정: %1$s</string>
     <string name="not_connected">연결 안 됨</string>
     <string name="not_configured">설정 필요</string>
-    <string name="not_configured_hint">Trackhop에는 서비스 키가 들어 있지 않아요. 서비스의 개발자 페이지에서 무료 키를 직접 만드세요. 2분 정도 걸리고, 앱이 단계별로 안내합니다.</string>
+    <string name="not_configured_hint">Trackhop에는 서비스 키가 들어 있지 않아요. 서비스의 개발자 페이지에서 무료 키를 직접 만드세요. 몇 분 걸리고, 앱이 단계별로 안내합니다.</string>
     <string name="setup_now">설정</string>
     <string name="connect">연결</string>
     <string name="disconnect">연결 해제</string>
@@ -235,6 +235,8 @@
     <string name="note_unchanged">마지막 실행 이후 양쪽 모두 바뀐 게 없어 건너뛰었어요.</string>
     <string name="review_share">목록 공유</string>
     <string name="note_search_interrupted">%1$d곡을 검색했어요(전체 %2$d곡). 그 뒤 서비스가 더 긴 대기를 요청했어요(%3$s). 이는 Trackhop 오류가 아니라 서비스의 제한이에요. 찾은 곡은 적용하고 기억해 두었으니, 몇 분 뒤 동기화를 다시 실행하면 거기서부터 이어집니다.</string>
+    <string name="note_search_daily">%1$d곡을 검색했어요(전체 %2$d곡). 그 뒤 오늘의 YouTube 한도를 다 썼어요(Trackhop이 아니라 Google이 정한 한도예요). 찾은 곡은 적용하고 기억해 두었어요. 한도가 다시 채워지는 %3$s 이후 첫 동기화에서 이어서 검색합니다.</string>
+    <string name="yt_quota_used">%1$s: 오늘의 YouTube 한도를 다 썼어요(Trackhop이 아니라 Google이 정한 한도예요). %2$s에 다시 채워지니 그 뒤에 다시 시도하세요.</string>
     <string name="error_no_removals">%1$s에서는 플레이리스트의 곡을 삭제할 수 없어요</string>
     <string name="log_notes_title">참고</string>
     <string name="editor_mirror_unsupported">%1$s에서는 곡 추가만 가능해요. 삭제는 건너뜁니다.</string>
@@ -261,7 +263,7 @@
     <string name="setup_why_tidal">TIDAL은 내 이름으로 등록한 앱을 요구해요. 무료입니다.</string>
     <string name="setup_why_deezer">Deezer에서 더 이상 새 개발자 앱을 만들 수 없어요. 이미 있다면 여기에 그 Application ID를 쓰세요. 계속 작동해요. 없다면 대신 Deezer (web) 커넥터를 추가하세요. 앱이 필요 없어요. https 리디렉션 페이지는 프로젝트에서 제공해요.</string>
     <string name="setup_why_apple">개발자 토큰은 내 Apple Developer 계정에 속하며 최대 6개월 뒤 만료돼요.</string>
-    <string name="error_dev_mode_limit">%1$s 앱 하나에 쓸 수 있는 사용자는 몇 명뿐이에요. 내 자격 증명을 설정하세요. 무료이고 2분 정도 걸립니다.</string>
+    <string name="error_dev_mode_limit">%1$s 앱 하나에 쓸 수 있는 사용자는 몇 명뿐이에요. 내 자격 증명을 설정하세요. 무료이고 몇 분 걸립니다.</string>
     <string name="error_network">휴대폰이 서비스에 연결하지 못했어요(DNS 실패). 네트워크 연결, VPN이나 비공개 DNS, 그리고 Trackhop의 백그라운드 데이터 사용이 허용되어 있는지 확인한 뒤 다시 시도하세요.</string>
     <string name="auth_timeout">브라우저에서 응답이 없어 시간이 초과됐어요</string>
 
@@ -385,6 +387,7 @@
     <string name="tools_make_run">만들기</string>
     <string name="tools_make_done">“%1$s” 생성됨, %2$d곡</string>
     <string name="tools_make_done_parts">플레이리스트 %1$d개 생성됨, %2$d곡</string>
+    <string name="tools_make_partly">플레이리스트 %2$d개 중 %1$d개 생성됨. 계속을 누르면 나머지를 만듭니다.</string>
     <string name="tools_make_failed">%1$d곡을 추가하지 못했어요</string>
     <string name="tools_make_cannot_create">%1$s에서는 여기서 플레이리스트를 만들 수 없어요.</string>
     <string name="tools_make_copy_suffix">%1$s (복사본)</string>
@@ -697,8 +700,8 @@
     <string name="route_official">공식 경로</string>
     <string name="route_note_web">브라우저에서처럼 서비스의 자체 페이지에서 로그인해요. Trackhop은 비밀번호를 보지 않고 세션만 이 휴대폰에 암호화해 보관해요. 만들 것이 없어요. 공식 인터페이스가 아니라서 사이트가 바뀌면 작동을 멈출 수 있어요.</string>
     <string name="route_note_web_only">브라우저에서처럼 서비스의 자체 페이지에서 로그인해요. Trackhop은 비밀번호를 보지 않고 세션만 이 휴대폰에 암호화해 보관해요. 공식 API가 없어서 사이트가 바뀌면 작동을 멈출 수 있어요.</string>
-    <string name="route_note_api">서비스의 개발자 페이지에서 2분 정도면 만드는 내 무료 API 키. 공식이고 안정적이에요.</string>
-    <string name="route_note_spotify_api">developer.spotify.com에서 2분 정도면 만드는 내 무료 API 키. 공식이고 안정적이에요. Spotify는 Premium 계정에만 키 생성을 허용해요(2026년 2월부터 적용된 Spotify 규칙). Premium이 없으면 그 페이지에서 “Web API”가 비활성으로 보여요.</string>
+    <string name="route_note_api">서비스의 개발자 페이지에서 몇 분이면 만드는 내 무료 API 키. 공식이고 안정적이에요.</string>
+    <string name="route_note_spotify_api">developer.spotify.com에서 몇 분이면 만드는 내 무료 API 키. 공식이고 안정적이에요. Spotify는 Premium 계정에만 키 생성을 허용해요(2026년 2월부터 적용된 Spotify 규칙). Premium이 없으면 그 페이지에서 “Web API”가 비활성으로 보여요.</string>
     <string name="route_note_apple_api">Apple Developer 계정(유료)의 개발자 토큰. 공식.</string>
     <string name="route_note_youtube_api">내 Google Cloud 키(무료, 몇 분). 공식이지만 하루 할당량이 적어 큰 동기화는 며칠 걸려요.</string>
     <string name="route_note_api_readonly">내 무료 API 키. 읽기 전용: 플레이리스트와 좋아하는 트랙의 원본으로 사용.</string>
@@ -803,7 +806,7 @@
     <string name="onboarding_step3_title">3. 알아서 실행</string>
     <string name="onboarding_step3_desc">매시간, 매일 또는 매주. 매칭되지 않은 곡은 목록에 남아 직접 해결할 수 있어요.</string>
     <string name="onboarding_security">각 서비스의 자체 페이지에서 로그인해요. Trackhop은 암호화된 철회 가능한 토큰만 이 휴대폰에 보관하고 자체 서버는 없어요.</string>
-    <string name="onboarding_credentials">Trackhop에는 자체 서비스 키가 없어요. 서비스의 공식 경로에 키가 필요하면 그 서비스의 개발자 페이지에서 무료 키를 만들고, 앱이 2분 정도면 끝나도록 안내해요. 그러면 데이터는 내 휴대폰과 서비스 사이에서만 오가요.</string>
+    <string name="onboarding_credentials">Trackhop에는 자체 서비스 키가 없어요. 서비스의 공식 경로에 키가 필요하면 그 서비스의 개발자 페이지에서 무료 키를 만들고, 앱이 몇 분이면 끝나도록 안내해요. 그러면 데이터는 내 휴대폰과 서비스 사이에서만 오가요.</string>
     <string name="onboarding_start">시작하기</string>
     <string name="settings_show_onboarding">소개 다시 보기</string>
     <string name="paste_list">목록 붙여넣기</string>
@@ -1241,8 +1244,8 @@
     <string name="settings_developer_summary">연결 기록, 기술 보고서, 트래픽 캡처.</string>
     <string name="settings_new_look_summary">숫자와 최근 실행 기록이 있는 동기화 카드.</string>
     <string name="settings_log_summary">최근 동기화 결과와 기술 세부 정보.</string>
-    <string name="first_sync_title">먼저 서비스를 연결하세요</string>
-    <string name="first_sync_body">동기화는 한 서비스의 플레이리스트를 다른 서비스로 옮기고 최신 상태로 유지합니다. 음악이 있는 서비스부터 시작하세요.</string>
+    <string name="first_sync_title">음악이 어디에 있나요?</string>
+    <string name="first_sync_body">어디서 시작할지 고르세요. 다른 서비스는 나중에 추가하면 돼요.</string>
     <string name="first_sync_see_all">모든 서비스 보기</string>
     <string name="first_sync_ready_title">첫 동기화를 만들까요?</string>
     <string name="first_sync_ready_body">%1$s이(가) 연결되었습니다. 플레이리스트 하나와 보낼 곳을 고르세요.</string>
@@ -1725,6 +1728,9 @@
     <string name="discover_no_services">먼저 계정에서 음악 서비스를 연결하세요.</string>
     <string name="discover_wrapped_intro">Trackhop이 연결된 서비스의 감상 기록이나 플레이리스트를 이 휴대폰에서 읽어 카드로 만듭니다. 아무것도 업로드되지 않습니다.</string>
     <string name="discover_wrapped_empty">플레이리스트에서 곡을 찾지 못했습니다.</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="other">플레이리스트 %1$d개를 읽지 못했어요. 그 곡들은 여기에 빠져 있어요.</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">나의 %1$d년, 지금까지</string>
     <string name="discover_wrapped_age">음악 나이: %1$d세</string>
     <string name="discover_wrapped_age_label">음악 나이</string>
@@ -3992,7 +3998,7 @@
     <string name="log_send_server_done">로그를 서버로 보냈습니다.</string>
     <string name="log_send_server_failed">로그를 보내지 못했습니다: %1$s</string>
     <string name="log_send_server_auto">동기화 실패 후 로그 보내기</string>
-    <string name="log_send_server_auto_desc">동기화가 실패하면 앱 로그(토큰과 주소 제거됨)를 내 Trackhop 서버로도 보냅니다. 서버는 며칠 동안 보관합니다.</string>
+    <string name="log_send_server_auto_desc">동기화가 실패하면 앱 로그(알아볼 수 있는 토큰과 주소는 제거됨)를 내 Trackhop 서버로도 보냅니다. 서버는 며칠 동안 보관합니다.</string>
     <string name="wanted_folder_lost">폴더에 더 이상 접근할 수 없습니다. 삭제되었거나 Trackhop이 접근 권한을 잃었습니다. 다시 선택해 주세요. 동기화에는 영향이 없습니다.</string>
     <string name="wanted_folder_foreign">그대로 두었습니다. Trackhop이 만든 파일이 아닙니다: %1$s. 이름을 바꾸거나 지우면 다시 쓰입니다.</string>
     <string name="wanted_folder_failed">목록을 폴더에 저장하지 못했습니다: %1$s</string>
@@ -4676,4 +4682,82 @@
     <string name="whats_new_24_split_body">도구 › 새 플레이리스트 만들기… › 분할: 아티스트나 앨범별, 직접 고른 곡, 같은 크기로 나누고, 만들기 전에 미리 볼 수 있어요.</string>
     <string name="whats_new_24_chooser_title">새로운 서비스 선택</string>
     <string name="whats_new_24_chooser_body">먼저 서비스 종류, 그다음 서비스. 동기화에서는 이미 연결된 계정을 다시 추가하지 않고 그대로 사용해요.</string>
+    <string name="diag_read_first">게시하기 전에 내용을 읽어 보세요. Trackhop은 알아볼 수 있는 키, 주소, 계정 이름을 지우지만 플레이리스트, 곡, 아티스트 이름은 남습니다.</string>
+    <string name="first_group_key">내 무료 키로</string>
+    <string name="first_group_key_note">한 번만 만들면 돼요. 앱이 안내해요.</string>
+    <string name="first_group_ready">키 없이 바로 가능</string>
+    <string name="first_note_premium">Spotify Premium 필요</string>
+    <string name="first_note_daily">하루에 새 곡 %1$d곡</string>
+    <string name="first_note_account">내 %1$s 계정으로</string>
+    <string name="first_server_note">Navidrome, Jellyfin, Plex 등</string>
+    <string name="first_file">파일 또는 붙여넣은 목록</string>
+    <string name="first_file_note">CSV, M3U 또는 한 줄에 한 곡</string>
+    <string name="first_charts_note">나라별 Top 100</string>
+    <string name="key_step_of">%2$d단계 중 %1$d단계</string>
+    <string name="key_next">완료, 다음</string>
+    <string name="key_have_id">Client ID가 이미 있어요</string>
+    <string name="key_come_back">끝나면 여기로 돌아오세요. 앱은 이 단계에 그대로 있어요.</string>
+    <string name="key_id_wrong">Client ID가 아닙니다. 공백이나 웹 주소 없이 Client ID만 빠짐없이 복사하세요.</string>
+    <string name="key_id_secret">이것은 Client secret입니다. 여기에는 Client ID를 넣으세요. 같은 페이지에 있습니다.</string>
+    <string name="key_no_browser">이 페이지를 열 수 있는 브라우저가 없습니다. 주소를 복사하세요:</string>
+    <string name="key_here_again">여기까지 하셨어요. 끝나면 “완료, 다음”을 누르세요.</string>
+    <string name="key_open_site">%1$s 열기</string>
+    <string name="key_open_app">%1$s에서 내 앱 열기</string>
+    <string name="key_premium_title">Spotify 계정에 Premium이 있나요?</string>
+    <string name="key_premium_body">Spotify는 Premium 사용자에게만 키를 줘요. Trackhop이 아니라 Spotify의 규칙이에요.</string>
+    <string name="key_premium_yes">네, Premium이 있어요</string>
+    <string name="key_no_title">Premium이 없으면 Spotify가 키를 주지 않아요</string>
+    <string name="key_no_body">이 버전은 Spotify 플레이리스트를 읽을 수 없어요. 대신 이렇게 할 수 있어요.</string>
+    <string name="key_no_shared">Premium이 있는 사람의 키 사용하기</string>
+    <string name="key_no_shared_note">그 사람이 키를 만들고 나를 사용자로 추가해요. 최대 5명이에요.</string>
+    <string name="key_no_other">다른 서비스 연결하기</string>
+    <string name="key_no_other_note">YouTube Music 또는 TIDAL, 내 무료 키로.</string>
+    <string name="key_no_local">서버, 파일 또는 목록으로 시작하기</string>
+    <string name="key_no_local_note">키 없이 바로 가능해요.</string>
+    <string name="key_left_at">%1$s: %3$d단계 중 %2$d단계에 있어요.</string>
+    <string name="key_left_shared">%1$s: Premium이 있는 사람의 키를 기다리고 있어요.</string>
+    <string name="key_connect_other">다른 서비스 연결</string>
+    <string name="help_share_key_title">내 Spotify 키 공유하기</string>
+    <string name="help_share_key_body">선택 사항: Spotify 페이지의 내 앱에서 “User Management”를 열면 내 키를 쓸 수 있는 다른 Spotify 계정(이름과 이메일)을 5개까지 추가할 수 있어요. 예를 들어 가족이요.</string>
+    <string-array name="key_shared_steps">
+        <item>Premium이 있는 사람이 자기 계정으로 developer.spotify.com에 로그인해 앱을 만들어요. “Web API”를 체크하고 “Redirect URIs”에 아래 주소를 넣어요.</item>
+        <item>그 앱의 “User Management”에서 내 이름과 내 Spotify 계정의 이메일을 추가해요.</item>
+        <item>앱의 “Client ID”를 나에게 보내 줘요. 여기에 붙여넣고 내 Spotify 계정으로 로그인하세요.</item>
+    </string-array>
+    <string-array name="key_titles_spotify">
+        <item>Spotify 개발자 페이지 열기</item>
+        <item>앱 만들기</item>
+        <item>이 주소를 Spotify에 붙여넣기</item>
+        <item>“Web API” 체크하고 저장하기</item>
+        <item>Client ID를 여기에 복사하기</item>
+    </string-array>
+    <string-array name="key_bodies_spotify">
+        <item>평소 쓰는 Spotify 계정으로 로그인하세요. 개발자 약관 동의를 요청하면 동의하세요.</item>
+        <item>“Create app”을 누르세요. 이름과 설명은 자유예요. 예: “Trackhop”. “Website”는 비워 두세요.</item>
+        <item>“Redirect URIs”에 아래 주소를 붙여넣고 “Add”를 누르세요. 없으면 로그인이 앱으로 돌아오지 못해요.</item>
+        <item>“Which API/SDKs are you planning to use?”에서 “Web API”를 체크하고, 약관에 동의한 뒤 “Save”를 누르세요. “Web API”가 비활성이면 그 계정에 Premium이 없는 거예요. 이 경우 Spotify는 키를 주지 않아요.</item>
+        <item>Spotify에서 방금 만든 앱을 열고 “Settings”를 눌러 “Client ID”를 복사하세요. Client secret은 필요 없어요.</item>
+    </string-array>
+    <string-array name="key_titles_youtube">
+        <item>Google 페이지 열기</item>
+        <item>클라이언트 유형 확인하기</item>
+        <item>YouTube API 사용 설정하기</item>
+        <item>클라이언트 파일 다운로드하기</item>
+        <item>키를 여기로 가져오기</item>
+    </string-array>
+    <string-array name="key_bodies_youtube">
+        <item>YouTube 재생목록을 동기화할 Gmail로 로그인하세요. 개인 Gmail을 권장해요.</item>
+        <item>Google이 제안한 프로젝트를 그대로 두거나 선택하고, 클라이언트 유형이 “데스크톱 앱”인지 확인한 뒤 약관에 동의하고 “계속”을 누르세요.</item>
+        <item>이 페이지에서 같은 프로젝트의 YouTube Data API v3를 사용 설정해요. 상단의 프로젝트 이름을 확인하고 “사용”을 누르세요.</item>
+        <item>클라이언트 화면으로 돌아와 “JSON 다운로드”를 누르세요. 원하면 대신 클라이언트 ID와 클라이언트 보안 비밀을 복사해도 돼요.</item>
+        <item>다운로드한 파일을 가져오거나 두 코드를 공백 없이 붙여넣으세요. 그런 다음 같은 Gmail로 로그인하세요. 이 키는 그 Gmail만 쓸 수 있으니, 다른 Google 계정은 키를 하나 더 만드세요. Google에는 Trackhop 대신 프로젝트 이름이 표시되며, 정상이에요.</item>
+    </string-array>
+    <string-array name="key_titles_tidal">
+        <item>TIDAL 개발자 페이지 열기</item>
+        <item>앱 만들기</item>
+        <item>이 주소를 TIDAL에 붙여넣기</item>
+        <item>권한 체크하기</item>
+        <item>Client ID를 여기에 복사하기</item>
+    </string-array>
+    <string name="note_not_removed_limited">이번에는 %1$d곡을 삭제하지 못했어요(%2$s에서 요청을 제한했어요). 나머지는 다음 실행에서 삭제해요.</string>
 </resources>

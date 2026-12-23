@@ -1,8 +1,10 @@
 package com.xlollx.songport.sync
 
 import com.xlollx.songport.model.Playlist
+import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.MusicProvider
+import kotlinx.coroutines.CancellationException
 
 /**
  * A Hopback of libraries: what is read of each service chosen ([Wrapped.LibraryPick]), the same in the app
@@ -31,6 +33,28 @@ object HopbackLibrary {
         val ids = p.playlists.toHashSet()
         val lists = if (p.all) shelf.playlists else shelf.playlists.filter { it.id in ids }
         return (listOfNotNull(shelf.liked?.takeIf { p.liked }) + lists).take(max)
+    }
+
+    /** The songs read from some lists, with how many of those could not be read ([unread]) and the first failure ([error]). */
+    class Read(val tracks: List<Track>, val unread: Int = 0, val error: Exception? = null) {
+        /** This, or the failure when it left no song at all: nothing read is not an empty library. */
+        fun orThrow(): Read = if (tracks.isEmpty() && error != null) throw error else this
+    }
+
+    /**
+     * The songs of [lists], each read by [read]; [onProgress] gets (lists read, lists to read). A list that cannot
+     * be read doesn't stop the others: it is counted, for the page to say so ([Read]).
+     */
+    suspend fun read(lists: List<Playlist>, onProgress: (Int, Int) -> Unit = { _, _ -> }, read: suspend (Playlist) -> List<Track>): Read {
+        val out = ArrayList<Track>()
+        var unread = 0
+        var error: Exception? = null
+        lists.forEachIndexed { i, pl ->
+            onProgress(i, lists.size)
+            try { out += read(pl) } catch (e: CancellationException) { throw e } catch (e: Exception) { unread++; if (error == null) error = e }
+        }
+        onProgress(lists.size, lists.size)
+        return Read(out, unread, error)
     }
 
     /** What a Hopback keeps of [pick] read on [shelf], under the service's [name]: how many playlists (or all) and the liked songs or not. */

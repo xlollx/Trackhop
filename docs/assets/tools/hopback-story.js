@@ -7,14 +7,14 @@
 // server/src/main/resources/hopback/). It makes no request but for the cover pictures already on the page.
 //
 // mount(box, model, options) takes the Hopback as a model:
-//   year, listening (plays, not a library), what ("The last 12 months of your plays on Last.fm"), from (the
+//   year, span ("All time": printed where the year would be), listening (plays, not a library), what ("The last 12 months of your plays on Last.fm"), from (the
 //   eyebrow), periodLine ("Last.fm · last 12 months"), source {name, mark, color}, plays, minutes, songs,
 //   artists, hours, days, share (of the No. 1), age, bornIn, topArtists [{name, count, unit, cover, song}],
 //   topSongs [{title, artist, plays, cover}], decades [{decade, percent}], discoveries [names], newest and
 //   oldest {title, artist, year}, covers [urls].
 // options: strings (in place of EN's), lang, num (writes a number), sample (read the covers' colours: only
 // for pictures of the page's own address), onMode (told "story" or "all").
-import { cards, EN, say, labelLines, rpm, dominant, look, inkColour, INKS, trackLines, tidy, VIDEO, videoFrames, videoAngle, videoAt, recordable, videoName,
+import { cards, EN, say, heading, labelLines, rpm, dominant, look, inkColour, INKS, trackLines, tidy, VIDEO, videoFrames, videoAngle, videoAt, recordable, videoName,
   TAPES, offersTape, tapeChoice, shownTape, tapeSongs, tapeText, reelAngles, handwritten, fitSong, fitText, SITE, SITE_SHORT } from './hopback-cards.js';
 import { WORDMARK, WM_BOX } from './hopback-wordmark.js';
 
@@ -147,14 +147,19 @@ function paintLabel(canvas, m, S, num, square, lk, icon, part = 'all', rotation 
   const c = canvas.getContext('2d');
   const dark = !!lk.dark, label = inkColour(lk.ink);
   const ink = dark ? '#F5F2EC' : '#17161A', muted = dark ? 'rgba(245,242,236,.78)' : '#55524C';
-  const year = m.year != null ? String(m.year) : '';
+  const year = m.year != null ? String(m.year) : '', span = m.span || year || 'hopback';
   const speed = rpm(m.age);
   const names = (m.topArtists || []).slice(0, 5).map((a) => a.name);
   const lines = labelLines(m, S, num);
-  const head = S.subtitle + (year ? ' · ' + year : '');
+  const head = heading(m, S);
   const hole = (cx, cy) => {
     c.beginPath(); c.arc(cx, cy, 10.5, 0, 2 * Math.PI); c.fillStyle = dark ? '#0a0a0b' : '#F3EFE7'; c.fill();
     c.lineWidth = 4.5; c.strokeStyle = dark ? 'rgba(255,255,255,.35)' : shade(label, 0.25); c.stroke();
+  };
+  // The year (or the span) in the middle of the label, smaller where it is wider than [room].
+  const spanLine = (size, room, x, y) => {
+    const f = fitText(span, room, size, size / 2, (t, s) => { font(c, 700, s); return c.measureText(t).width; });
+    font(c, 700, f.size); c.fillText(f.text, x, y);
   };
   c.textBaseline = 'alphabetic';
   if (!square) {
@@ -191,7 +196,7 @@ function paintLabel(canvas, m, S, num, square, lk, icon, part = 'all', rotation 
     font(c, 500, 7.4); arcText(c, rimPrint(c, '℗ ' + (year || new Date().getFullYear()) + ' · ', 1.3, Math.PI * 97 * 0.62), 110, 110, 97, false, 1.3);
     c.textAlign = 'center';
     font(c, 500, 9); spaced(c, 'HOPBACK', 110, 56, 2);
-    font(c, 700, 23); c.fillText(year || 'hopback', 110, 80);
+    spanLine(23, 130, 110, 80);
     font(c, 700, 7.5); spaced(c, S.label_side, 40, 106, 1.2); font(c, 700, 16); c.fillText('A', 40, 123);
     if (speed) { font(c, 700, 7.5); spaced(c, speed, 180, 106, 1.2); font(c, 500, 7.5); spaced(c, S.label_rpm, 180, 118, 1.2); }
     // The tracklist inside the label's safe circle, clear of the rim's print and the hole (trackLines).
@@ -221,7 +226,7 @@ function paintLabel(canvas, m, S, num, square, lk, icon, part = 'all', rotation 
   c.beginPath(); c.arc(cx, cy, lr, 0, 2 * Math.PI); c.fillStyle = label; c.fill();
   c.save(); c.translate(cx - 50 * k, cy - 50 * k); c.scale(k, k); c.fillStyle = '#f6e3e7';
   font(c, 700, 8.6); arcText(c, S.label_records, 50, 50, 37, true, 1.4);
-  c.textAlign = 'center'; font(c, 700, 15); c.fillText(year || 'hopback', 50, 72);
+  c.textAlign = 'center'; spanLine(15, 59, 50, 72);
   font(c, 600, 7.2); spaced(c, S.label_side + ' A' + (speed ? ' · ' + speed : ''), 50, 84, 1.2);
   c.restore();
   hole(cx, cy);
@@ -378,9 +383,9 @@ function fitLine(c, t, x, y, room, size, min, weight, color, align = 'left', em 
 
 /** What the cassettes print, from the model and the words. */
 function tapeWords(m, S) {
-  const year = m.year != null ? String(m.year) : '';
+  const year = m.year != null ? String(m.year) : '', span = m.span || year;
   return {
-    songs: tapeSongs(m), year, hop: 'hopback' + (year ? ' ' + year : ''),
+    songs: tapeSongs(m), year, span, head: heading(m, S), hop: 'hopback' + (m.span ? ' · ' + m.span : year ? ' ' + year : ''),
     side: String(S.label_side).toLocaleUpperCase(), sideA: S.side_a, type: 'C60 · ' + S.tape_type, sub: S.songs_t,
   };
 }
@@ -395,7 +400,7 @@ function printedLabel(t) {
     fitLine(c, t.side, 133, 136, 70, 16, 9, 600, CREAM, 'center', 0.12);
     say2(c, 'A', 133, 184, 46, 700, CREAM, 'center');
     say2(c, 'HOPBACK', 198, 140, 24, 600, CREAM, 'left', 0.29);
-    say2(c, t.year || 'hopback', 196, 192, 56, 700, CREAM);
+    say2(c, t.span || 'hopback', 196, 192, 56, 700, CREAM);
     const top = 252, step = 45;
     t.songs.forEach((s, i) => {
       songLine(c, i, s, 92, top + i * step, 820, { n: 34, t: 34, a: 34, gap: 14, cn: CREAM, ct: CREAM, ca: CREAM, aa: 0.72, min: 0.82 });
@@ -415,7 +420,7 @@ function handLabel(t, ink) {
     c.fillStyle = ink; c.globalAlpha = 0.22;
     for (let y = 176; y < hubY - 70; y += 62) c.fillRect(92, y, 820, 2);
     c.globalAlpha = 1;
-    say2(c, t.hop, 100, 166, 82, 600, '#1F2A4A', 'left', 0, true);
+    fitLine(c, t.hop, 100, 166, 690, 82, 48, 600, '#1F2A4A', 'left', 0, true, 1, 0.72);
     fitLine(c, t.sub, 100, 230, 800, 50, 34, 500, '#1F2A4A', 'left', 0, true, 0.8, 0.66);
     say2(c, 'A', 842, 170, 88, 700, ink, 'center', 0, true);
     c.beginPath(); c.moveTo(806, 120); c.bezierCurveTo(790, 150, 800, 196, 846, 198); c.bezierCurveTo(892, 200, 900, 150, 876, 126); c.bezierCurveTo(860, 110, 826, 108, 812, 122);
@@ -429,7 +434,7 @@ function playerLabel(t, ink) {
     c.fillStyle = ink; c.fill();
     say2(c, 'TRACKHOP TAPES', 92, 78, 27, 600, CREAM, 'left', 0.22);
     say2(c, 'C60', 912, 78, 27, 600, CREAM, 'right', 0.15);
-    say2(c, t.hop, 92, 192, 64, 700, '#17161A');
+    fitLine(c, t.hop, 92, 192, 590, 64, 40, 700, '#17161A');
     say2(c, 'A', 912, 192, 64, 700, ink, 'right');
     fitLine(c, t.side, 852, 192, 150, 22, 14, 600, ink, 'right', 0.18);
     fitLine(c, t.sub, 92, 250, 820, 30, 22, 500, '#55524C');
@@ -441,7 +446,7 @@ function jcard(c, t, ink) {
   const W = 300, H = 180;
   c.fillStyle = '#FBF8F1'; c.beginPath(); c.roundRect(0, 0, W, H, 3); c.fill();
   c.fillStyle = ink; c.fillRect(0, H - 22, W, 22);
-  say2(c, 'HOPBACK' + (t.year ? ' · ' + t.year : ''), 14, H - 7, 9.5, 600, CREAM, 'left', 0.21);
+  say2(c, 'HOPBACK' + (t.span ? ' · ' + t.span : ''), 14, H - 7, 9.5, 600, CREAM, 'left', 0.21);
   c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(0, H - 24, W, 1);
   fitLine(c, t.sideA, 16, 32, 150, 27, 18, 700, ink, 'left', 0, true, 1, 0.72);
   say2(c, 'TRACKHOP TAPES', W - 16, 31, 9, 600, ink, 'right', 0.27);
@@ -515,7 +520,7 @@ function paintTape(canvas, m, S, num, square, lk, style, icon, angles = [0, 0]) 
   const text = dark ? '#F5F2EC' : '#17161A', muted = dark ? 'rgba(245,242,236,.78)' : '#55524C';
   const t = tapeWords(m, S);
   const lines = labelLines(m, S, num);
-  frame(c, W, H, square, dark, text, muted, S.subtitle + (t.year ? ' · ' + t.year : ''), lines, m, icon);
+  frame(c, W, H, square, dark, text, muted, t.head, lines, m, icon);
   c.save(); c.scale(3, 3);
   const shadow = dark ? '#000' : '#3C2814', sa = dark ? 0.5 : 0.2;
   if (style === 'cassette') {
@@ -744,7 +749,8 @@ export function mount(box, model, options = {}) {
     INKS.map(([key, hex], i) => '<button type="button" class="hb-ink" role="radio" data-ink="' + key + '" style="--ink:' + hex + '" aria-label="' + escAttr(say(S.label_ink, { i: i + 1, n: INKS.length })) + '"></button>').join('') + '</span></span>';
   // The label as a video too, where this browser can record a canvas (MP4 where it can, else WebM).
   const vtype = recordable(window);
-  const acts = (kind) => kind === 'label'
+  // The guess has no picture to keep: "tap one of the three" is nothing on an image.
+  const acts = (kind) => kind === 'needle' ? '' : kind === 'label'
     ? lookControls + btn('save-story', S.save_story, 'save', true) + btn('save-square', S.save_square, 'save') + (vtype ? btn('video', S.video, 'video') : '') + (sharing ? btn('share-label', S.share, 'share') : '')
     : btn('save', S.save, 'save') + (sharing ? btn('share', S.share, 'share') : '');
   const slots = list.map((card, i) => '<figure class="hb-slot" data-i="' + i + '"><div class="hb-frame">' + card.html + '</div><figcaption class="hb-slot-acts">' + acts(card.kind) + '</figcaption></figure>').join('');

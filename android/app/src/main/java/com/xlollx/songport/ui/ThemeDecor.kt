@@ -381,7 +381,9 @@ fun themeKnob(): Pair<Brush, Color>? {
  */
 @Composable
 fun RecordDisc(
-    label: Color, progress: Float?, modifier: Modifier = Modifier, size: Dp = 52.dp, dim: Boolean = false,
+    label: Color, progress: Float?, modifier: Modifier = Modifier, size: Dp = 52.dp,
+    /** Paused: the ring greyed, its light still (with [running]: it is a run's progress all the same). */
+    dim: Boolean = false,
     /** At work: the ring is the run's progress, solid, with a light going round it; at rest it is the coverage, in ticks. */
     running: Boolean = false,
     /** A multi sync's targets: a stack on the lower edge in place of the one [target]. */
@@ -403,7 +405,7 @@ fun RecordDisc(
 @Composable
 private fun RecordDiscOnly(label: Color, progress: Float?, modifier: Modifier, size: Dp, dim: Boolean, logoLabel: Boolean = false, running: Boolean = false) {
     val t = LocalThemeLook.current.tokens
-    val turn = if (running && richMotion()) androidx.compose.animation.core.rememberInfiniteTransition(label = "disc").animateFloat(
+    val turn = if (running && !dim && richMotion()) androidx.compose.animation.core.rememberInfiniteTransition(label = "disc").animateFloat(
         0f, 360f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1600, easing = androidx.compose.animation.core.LinearEasing)), label = "turn",
     ) else null
     val dark = LocalAppDark.current

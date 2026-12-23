@@ -1,6 +1,7 @@
 package com.xlollx.songport.ytmbridge
 
 import com.xlollx.songport.ytmbridge.BridgeNet.withHook
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
@@ -63,7 +64,7 @@ class GaanaWebClient(private val host: WebHost) {
         while (true) {
             try {
                 pace()
-                return http.newCall(req).execute().use { it.code to it.body?.string().orEmpty() }
+                return http.newCall(if (again) req else req.once()).execute().use { it.code to it.body?.string().orEmpty() }
             } catch (e: java.io.IOException) {
                 if (!again || attempt >= 1) throw BridgeException("Gaana unreachable: ${NetWords.of(e)}", e)
                 Thread.sleep(retryWaitMs)
@@ -144,7 +145,12 @@ class GaanaWebClient(private val host: WebHost) {
         val out = LinkedHashMap<String, TrackDto>()
         var page = 1
         while (page <= MAX_PAGES) {
-            val items = get("/mymusic/entities/TRACK", listOf("order" to "reverse", "fromtime" to "0", "page" to "$page"))["entities"].arr.mapNotNull { parseEntity(it) }
+            val j = get("/mymusic/entities/TRACK", listOf("order" to "reverse", "fromtime" to "0", "page" to "$page"))
+            // The end is a page with no favourites. A later page with no list that does not say it went
+            // well either is an answer about something else: taken for the end, the favourites after
+            // it would look removed.
+            if (page > 1 && j["entities"] !is JsonArray && !succeeded(j)) throw BridgeException("Gaana: page $page of the favourites is not a list of songs: try again in a while")
+            val items = j["entities"].arr.mapNotNull { parseEntity(it) }
             val before = out.size
             items.forEach { out.putIfAbsent(it.id, it) }
             // An answer that ignores the page would repeat the first one for ever.

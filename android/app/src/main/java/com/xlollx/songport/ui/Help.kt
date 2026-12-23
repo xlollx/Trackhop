@@ -205,6 +205,8 @@ object Helps {
     val routes = HelpTopic(R.string.help_routes_title, R.string.help_routes_body, more = HowTo.ACCOUNTS)
 
     // Setup wizard
+    /** Spotify: other accounts on one's own key. */
+    val shareKey = HelpTopic(R.string.help_share_key_title, R.string.help_share_key_body)
     val redirect = HelpTopic(R.string.help_redirect_title, R.string.help_redirect_body, more = HowTo.ACCOUNTS)
     val fields = HelpTopic(R.string.help_fields_title, R.string.help_fields_body, more = HowTo.ACCOUNTS)
     val clearKey = HelpTopic(R.string.setup_clear, R.string.help_clear_key_body, more = HowTo.ACCOUNTS)

@@ -300,15 +300,24 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
     override suspend fun playlists(ctx: Env): List<Playlist> =
         listOf(Playlist(TOP_MONTH_ID, ctx.text("lastfm_top_month"), ownedByMe = false, description = ctx.text("lastfm_top_month_desc")))
 
-    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = read(ctx, web = {
-        val user = creds(ctx).userName
-        when (playlistId) {
-            TOP_MONTH_ID -> LastFmWeb.topTracks(ctx, this, user, "1month", 100)
-            MusicProvider.LIKED_ID -> LastFmWeb.loved(ctx, this, user)
-            MusicProvider.RECENT_ID -> LastFmWeb.recent(ctx, this, user, 200)
-            else -> emptyList()
-        }
-    }) { apiTracks(ctx, playlistId) }
+    /** By playlist id, the rows the last listing from the public pages found and could not give ([leftOut]). */
+    private val short = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+    override fun leftOut(playlistId: String): Int = short[playlistId] ?: 0
+
+    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
+        // A list read through the API, or one that fails, says nothing of rows left out.
+        short.remove(playlistId)
+        return read(ctx, web = {
+            val user = creds(ctx).userName
+            when (playlistId) {
+                TOP_MONTH_ID -> LastFmWeb.topTracks(ctx, this, user, "1month", 100) { short[playlistId] = it }
+                MusicProvider.LIKED_ID -> LastFmWeb.loved(ctx, this, user) { short[playlistId] = it }
+                MusicProvider.RECENT_ID -> LastFmWeb.recent(ctx, this, user, 200)
+                else -> emptyList()
+            }
+        }) { apiTracks(ctx, playlistId) }
+    }
 
     private suspend fun apiTracks(ctx: Env, playlistId: String): List<Track> {
         if (playlistId != TOP_MONTH_ID) return super.tracks(ctx, playlistId)

@@ -36,7 +36,16 @@ class RadioListener(private val env: ServerEnv, private val runner: Runner) {
     /** When each radio sync last ran because of new songs: not more than once every [RUN_EVERY_MS]. */
     private val lastPush = ConcurrentHashMap<String, Long>()
 
-    fun stop() = scope.cancel()
+    /** Stops listening for good: each stream is let go at its next block ([read] looks at [listening]), not left to play on with nobody to tell. */
+    fun stop() {
+        listening.clear()
+        scope.cancel()
+    }
+
+    /** Waits for the streams [stop] let go of. */
+    suspend fun ended() {
+        scope.coroutineContext[Job]?.join()
+    }
 
     fun start() {
         scope.launch {

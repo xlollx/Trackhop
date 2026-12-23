@@ -57,12 +57,14 @@ import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.SongSearch
 import kotlinx.coroutines.launch
 
 /**
- * The tracks of one playlist on a service, to take some out: a search box narrows the list by
+ * The tracks of one playlist on a service, to see them and take some out: a search box narrows the list by
  * title, artist or album; each row can be ticked, and a row's menu ticks every track by the same
  * artist or from the same album. One confirmation, then one removal call for the whole selection.
+ * Where the service lets no app remove tracks the list is only to look at: nothing to tick.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,6 +94,7 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
     }
     // Saved albums, followed artists, podcasts: "items", not tracks.
     val library = MusicProvider.isLibrary(playlist.id)
+    val removable = provider.canRemoveTracks && provider.canWrite
     ScreenBackHandler(onClose)
 
     LaunchedEffect(version) {
@@ -100,14 +103,8 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
     }
 
     val all = tracks.orEmpty()
-    val q = Matcher.normalizeTitle(query)
-    val shown = remember(all, q) {
-        if (q.isBlank()) all.indices.toList()
-        else all.indices.filter { i ->
-            val t = all[i]
-            Matcher.normalizeTitle(t.title).contains(q) || t.artists.any { Matcher.normalizeArtist(it).contains(q) } || Matcher.normalizeTitle(t.album).contains(q)
-        }
-    }
+    LaunchedEffect(all) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { all.forEach(SongSearch::text) } }
+    val shown = remember(all, query) { if (query.isBlank()) all.indices.toList() else SongSearch.find(all.map(SongSearch::text), query) }
 
     if (confirming) {
         val n = selected.size
@@ -155,7 +152,7 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
                     if (tracks == null) stringResource(R.string.loading) else stringResource(R.string.tracks_shown, shown.size, all.size),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f),
                 )
-                if (shown.isNotEmpty()) {
+                if (removable && shown.isNotEmpty()) {
                     val allShownSelected = shown.all { it in selected }
                     TextButton(onClick = { selected = if (allShownSelected) selected - shown.toSet() else selected + shown }) {
                         Text(stringResource(if (allShownSelected) R.string.tracks_unselect_shown else R.string.tracks_select_shown))
@@ -163,7 +160,7 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
                 }
             }
             // On YouTube Music an artist followed is a channel subscribed: said before removing one.
-            if (playlist.id == MusicProvider.ARTISTS_ID && provider is YouTubeBridgeProvider) Text(
+            if (removable && playlist.id == MusicProvider.ARTISTS_ID && provider is YouTubeBridgeProvider) Text(
                 stringResource(R.string.library_ytm_artists_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
@@ -189,11 +186,12 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
                         val checked = i in selected
                         Row(
                             // Rows that go after a removal slide out, the others move up (1.18).
-                            (if (rich) Modifier.animateItem() else Modifier).fillMaxWidth().clickable(enabled = !busy) { selected = if (checked) selected - i else selected + i }
-                                .padding(start = 8.dp, end = 4.dp),
+                            (if (rich) Modifier.animateItem() else Modifier).fillMaxWidth()
+                                .then(if (removable) Modifier.clickable(enabled = !busy) { selected = if (checked) selected - i else selected + i } else Modifier)
+                                .padding(start = if (removable) 8.dp else 16.dp, end = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Checkbox(checked = checked, enabled = !busy, onCheckedChange = { selected = if (it) selected + i else selected - i })
+                            if (removable) Checkbox(checked = checked, enabled = !busy, onCheckedChange = { selected = if (it) selected + i else selected - i })
                             Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
                                 Text(t.title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 val sub = listOf(t.artistLine, t.album).filter { it.isNotBlank() && it != t.title }.joinToString(" · ")
@@ -202,7 +200,7 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
                             val artist = t.artists.firstOrNull().orEmpty()
                             // Selection helpers only (nothing goes before "Remove" is confirmed); in the
                             // followed artists each row is the artist itself, so there is nothing to add.
-                            if (playlist.id != MusicProvider.ARTISTS_ID && (artist.isNotBlank() || t.album.isNotBlank())) {
+                            if (removable && playlist.id != MusicProvider.ARTISTS_ID && (artist.isNotBlank() || t.album.isNotBlank())) {
                                 var menu by remember { mutableStateOf(false) }
                                 Box {
                                     IconButton(enabled = !busy, onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.more_actions)) }

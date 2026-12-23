@@ -396,7 +396,7 @@ object HandOver {
      */
     fun groupIds(members: List<Nway.Member>, made: List<ServerSyncs.MadeMember>, connectors: Map<String, String> = emptyMap()): Map<String, String> = buildMap {
         for (m in members) {
-            val same = made.filter { FileStore.family(it.service) == FileStore.family(m.playlist.provider) && it.playlistId == m.playlist.playlistId }
+            val same = made.filter { FileStore.service(it.service) == FileStore.service(m.playlist.provider) && it.playlistId == m.playlist.playlistId }
             // Two accounts of one service can each have a playlist of that id: then only the one the body
             // named for it there, or the one of this very account, else none (the handover is refused as
             // not made whole, never crossed).
@@ -426,8 +426,9 @@ object HandOver {
     fun pick(provider: String, services: List<ServerSyncs.Service>): String? {
         val connected = services.filter { it.connected }
         connected.firstOrNull { it.id == provider }?.let { return it.id }
-        val family = FileStore.family(provider)
-        return connected.filter { FileStore.family(it.id) == family }.sortedBy { if ('@' in it.id) 1 else 0 }.firstOrNull()?.id
+        // By the service, not the family: the accounts of a server are numbered by each device its own way.
+        val service = FileStore.service(provider)
+        return connected.filter { FileStore.service(it.id) == service }.sortedBy { if ('@' in it.id) 1 else 0 }.firstOrNull()?.id
     }
 
     /**
@@ -487,6 +488,6 @@ object HandOver {
      */
     fun sameAs(job: SyncJob, s: ServerSyncs.Sync): Boolean =
         job.source.playlistId != null && job.target.playlistId != null &&
-            FileStore.family(job.source.provider) == FileStore.family(s.source.service) && job.source.playlistId == s.source.playlistId &&
-            FileStore.family(job.target.provider) == FileStore.family(s.target.service) && job.target.playlistId == s.target.playlistId
+            FileStore.service(job.source.provider) == FileStore.service(s.source.service) && job.source.playlistId == s.source.playlistId &&
+            FileStore.service(job.target.provider) == FileStore.service(s.target.service) && job.target.playlistId == s.target.playlistId
 }

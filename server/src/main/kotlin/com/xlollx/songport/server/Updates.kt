@@ -22,6 +22,8 @@ object Updates {
     private const val API = "https://api.github.com/repos/xlollx/Trackhop/releases?per_page=30"
     const val RELEASES = "https://github.com/xlollx/Trackhop/releases"
     private const val EVERY_MS = 12 * 60 * 60 * 1000L
+    /** After a check GitHub did not answer (offline, its hourly limit): not again before this. */
+    private const val RETRY_MS = 60 * 60 * 1000L
 
     @Volatile internal var api: String = API
 
@@ -36,6 +38,9 @@ object Updates {
     @Volatile var updatedBy: String? = null
         private set
     @Volatile private var turnedOffByEnv = false
+    /** When the scheduler last asked, answered or not, and whether its log says that nobody answers. */
+    @Volatile private var askedAt = 0L
+    @Volatile private var toldUnanswered = false
 
     /** True once [configure] ran: in the engine that may check (not another person's, on a shared server). */
     val configured: Boolean get() = file != null
@@ -53,7 +58,7 @@ object Updates {
 
     /** Back to not configured (tests). */
     internal fun reset() {
-        file = null; current = ""; updatedBy = null; turnedOffByEnv = false; api = API; edition = Html.Edition.SERVER
+        file = null; current = ""; updatedBy = null; turnedOffByEnv = false; askedAt = 0; toldUnanswered = false; api = API; edition = Html.Edition.SERVER
     }
 
     /** This version, as the releases name it ("0.7.0"). */
@@ -65,8 +70,8 @@ object Updates {
 
     private fun save(p: Properties) {
         val f = file ?: return
-        f.parentFile?.mkdirs()
-        f.outputStream().use { p.store(it, "Trackhop: the last update check") }
+        val text = java.io.StringWriter().also { p.store(it, "Trackhop: the last update check") }.toString()
+        com.xlollx.songport.data.AtomicFiles.write(f, text)
     }
 
     /** False when the setting, the environment or a store says no. */
@@ -92,9 +97,15 @@ object Updates {
         return Available(v, p.getProperty("url") ?: RELEASES).takeIf { newer(v, current) }
     }
 
-    /** From the scheduler: asks GitHub when the last answer is older than half a day. */
-    suspend fun checkIfDue(now: Long = System.currentTimeMillis()) {
-        if (enabled && now - checkedAt >= EVERY_MS) check()
+    /**
+     * From the scheduler, every minute: asks GitHub when the last answer is older than half a day, and
+     * after a try without an answer not before an hour. [log] hears of the first try that got none.
+     */
+    suspend fun checkIfDue(now: Long = System.currentTimeMillis(), log: (String) -> Unit = {}) {
+        if (current.isEmpty() || current == "dev" || now - askedAt < RETRY_MS || !enabled || now - checkedAt < EVERY_MS) return
+        askedAt = now
+        if (check()) toldUnanswered = false
+        else if (!toldUnanswered) { toldUnanswered = true; log("GitHub did not answer the check for a new version: tried again every hour") }
     }
 
     /** Asks GitHub now; false when it did not answer (no network, its rate limit): tried again later. */

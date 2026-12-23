@@ -55,6 +55,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,7 +72,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.model.Playlist
-import com.xlollx.songport.model.Progress
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.sync.PlaylistOps
@@ -106,6 +106,15 @@ private data class MakeInputs(
 /** One playlist of a split being chosen: [key] keeps its typed name while the picks change around it. */
 private class PlannedPart(val key: String, val defaultName: String, val part: PlaylistOps.Part)
 
+/** The playlists being created: the page may be left meanwhile. */
+private val making = MakeRun()
+
+/** A choice of the page in the saved state, as JSON: it survives a rotation and another tab opened for a moment. */
+private inline fun <reified T : Any> kept() = androidx.compose.runtime.saveable.Saver<T, String>(
+    save = { com.xlollx.songport.net.json.encodeToString(it) },
+    restore = { runCatching { com.xlollx.songport.net.json.decodeFromString<T>(it) }.getOrNull() },
+)
+
 /** A preview: the lists as they are and the result, each with a name. */
 private class MakePreview(val inputs: MakeInputs, val before: List<Pair<String, List<Track>>>, val after: List<Pair<String, List<Track>>>)
 
@@ -118,45 +127,57 @@ private class MakePreview(val inputs: MakeInputs, val before: List<Pair<String, 
 @Composable
 fun MakePlaylistCard(provider: MusicProvider, snackbar: SnackbarHostState) {
     val ctx = LocalContext.current
+    // For what goes on after the page: the app's own context, in the app's language.
+    val app = remember(ctx) { AppLocale.wrap(ctx.applicationContext) }
     val scope = rememberCoroutineScope()
     var lists by remember(provider.id) { mutableStateOf<List<Playlist>?>(null) }
-    var op by remember(provider.id) { mutableStateOf(Op.COPY) }
+    var op by rememberSaveable(provider.id) { mutableStateOf(Op.COPY) }
     // Per unire ne servono piu' di una; per il resto la prima e' quella che conta.
-    var picked by remember(provider.id) { mutableStateOf<List<Playlist>>(emptyList()) }
-    // What was typed and chosen survives a rotation.
+    var picked by rememberSaveable(provider.id, stateSaver = kept<List<Playlist>>()) { mutableStateOf<List<Playlist>>(emptyList()) }
+    // What was typed and chosen survives a rotation and a look at another tab.
     var name by rememberSaveable(provider.id) { mutableStateOf("") }
     var nameEdited by rememberSaveable(provider.id) { mutableStateOf(false) }
     var dropDuplicates by rememberSaveable { mutableStateOf(true) }
     var splitSize by rememberSaveable { mutableStateOf("50") }
-    var sortKey by remember { mutableStateOf(PlaylistOps.SortKey.ARTIST) }
-    var thenKey by remember { mutableStateOf<PlaylistOps.SortKey?>(null) }
-    var groupKey by remember { mutableStateOf(PlaylistOps.GroupKey.ARTIST) }
+    var sortKey by rememberSaveable { mutableStateOf(PlaylistOps.SortKey.ARTIST) }
+    var thenKey by rememberSaveable { mutableStateOf<PlaylistOps.SortKey?>(null) }
+    var groupKey by rememberSaveable { mutableStateOf(PlaylistOps.GroupKey.ARTIST) }
     // Split: nothing chosen at first, so the first thing asked is how to split.
-    var splitMode by remember { mutableStateOf<SplitMode?>(null) }
+    var splitMode by rememberSaveable { mutableStateOf<SplitMode?>(null) }
     var restAsPart by rememberSaveable { mutableStateOf(true) }
     // By artist or album: the parts, each the artists (or albums) in it; one each unless put together.
-    var picks by remember(provider.id) { mutableStateOf<List<List<String>>>(emptyList()) }
+    var picks by rememberSaveable(provider.id, stateSaver = kept<List<List<String>>>()) { mutableStateOf<List<List<String>>>(emptyList()) }
     // The playlist and way the picks were made for: a new one gets the top ones ticked again.
-    var picksFor by remember(provider.id) { mutableStateOf("") }
+    var picksFor by rememberSaveable(provider.id) { mutableStateOf("") }
     // By songs: the positions in each part, and the part the ticks go to.
-    var songParts by remember(provider.id) { mutableStateOf(listOf<List<Int>>(emptyList())) }
-    var filling by remember { mutableStateOf(0) }
+    var songParts by rememberSaveable(provider.id, stateSaver = kept<List<List<Int>>>()) { mutableStateOf(listOf<List<Int>>(emptyList())) }
+    var filling by rememberSaveable { mutableStateOf(0) }
     // Names typed over the proposed ones, by part key ("v:queen", "s:0", "rest").
-    var partNames by remember(provider.id) { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var partNames by rememberSaveable(provider.id, stateSaver = kept<Map<String, String>>()) { mutableStateOf<Map<String, String>>(emptyMap()) }
     var filter by remember { mutableStateOf("") }
     var showAll by remember { mutableStateOf(false) }
     // The tracks read so far, by playlist id: the pickers and the preview read them once, Create reuses them.
     var loaded by remember(provider.id) { mutableStateOf<Map<String, List<Track>>>(emptyMap()) }
     var preview by remember(provider.id) { mutableStateOf<MakePreview?>(null) }
     var previewing by remember { mutableStateOf(false) }
-    var busy by remember { mutableStateOf(false) }
-    var progress by remember { mutableStateOf<Progress?>(null) }
+    val busy = making.busy
 
-    LaunchedEffect(provider.id) {
+    // Read again when a creation ends: what it made is in the list.
+    LaunchedEffect(provider.id, busy) {
+        if (busy && lists != null) return@LaunchedEffect
         lists = try {
             val base = provider.playlists(ctx)
             if (provider.supportsLikedSongs) listOf(Playlist(MusicProvider.LIKED_ID, ctx.getString(R.string.liked_songs))) + base else base
-        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { emptyList() }
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { lists ?: emptyList() }
+    }
+    DisposableEffect(Unit) { making.watch(1); onDispose { making.watch(-1) } }
+    LaunchedEffect(making.end) {
+        val end = making.end ?: return@LaunchedEffect
+        making.end = null
+        if (end.made) preview = null
+        // In the page's scope: clearing the end restarts this effect, which would cancel the snackbar.
+        // (Stopped half way on this service: the note above the buttons says it, and stays.)
+        if (making.left?.provider != provider.id) scope.launch { snackbar.showSnackbar(end.text) }
     }
 
     // Nome proposto: cambia con l'operazione e la playlist finche' l'utente non lo tocca.
@@ -187,7 +208,8 @@ fun MakePlaylistCard(provider: MusicProvider, snackbar: SnackbarHostState) {
     LaunchedEffect(first?.id, splitMode, firstTracks != null) {
         val tracks = firstTracks ?: return@LaunchedEffect
         val mode = splitMode ?: return@LaunchedEffect
-        val key = "${first?.id}|$mode"
+        // The songs are ticked by their place: on a playlist changed meanwhile (read again, back on the page) they start over.
+        val key = "${first?.id}|$mode" + if (mode == SplitMode.SONG) "|" + tracks.map { it.id }.hashCode() else ""
         if (picksFor == key) return@LaunchedEffect
         picksFor = key
         picks = when (mode) {
@@ -225,7 +247,7 @@ fun MakePlaylistCard(provider: MusicProvider, snackbar: SnackbarHostState) {
         sortKey, thenKey, groupKey, base,
     )
 
-    suspend fun tracksOf(pl: Playlist): List<Track> = loaded[pl.id] ?: provider.tracks(ctx, pl.id).also { loaded = loaded + (pl.id to it) }
+    suspend fun tracksOf(pl: Playlist): List<Track> = loaded[pl.id] ?: provider.tracks(app, pl.id).also { loaded = loaded + (pl.id to it) }
 
     /** What [i] makes from [sources]: pure functions of PlaylistOps, so the preview is exactly what Create makes. */
     fun plan(i: MakeInputs, sources: List<List<Track>>): List<Pair<String, List<Track>>> = when (i.op) {
@@ -234,7 +256,7 @@ fun MakePlaylistCard(provider: MusicProvider, snackbar: SnackbarHostState) {
         Op.SPLIT -> when (i.splitMode) {
             null -> emptyList()
             SplitMode.SIZE -> PlaylistOps.split(sources.first(), i.splitSize.toInt()).mapIndexed { n, part ->
-                ctx.getString(R.string.tools_make_part_name, i.name, n + 1) to part
+                app.getString(R.string.tools_make_part_name, i.name, n + 1) to part
             }
             else -> PlaylistOps.splitInto(sources.first(), i.splitParts, i.restName).parts
         }
@@ -438,10 +460,30 @@ fun MakePlaylistCard(provider: MusicProvider, snackbar: SnackbarHostState) {
                 BeforeAfter(shown.before, shown.after)
                 Spacer(Modifier.height(10.dp))
             }
+            // Creates what [next] gives in the app's scope: leaving the page, or turning the screen, doesn't stop it half way.
+            fun make(next: suspend () -> MakePlan) = making.start(
+                next, create = { n, tracks, onProgress -> Tools.createWith(app, provider, n, com.xlollx.songport.sync.Signature.forNew(app.env), tracks, onProgress) },
+                done = { p ->
+                    (if (p.parts.size == 1) app.getString(R.string.tools_make_done, p.parts.first().first, p.added) else app.getString(R.string.tools_make_done_parts, p.parts.size, p.added)) +
+                        (if (p.failed > 0) " · " + app.getString(R.string.tools_make_failed, p.failed) else "")
+                },
+                problem = { it.userMessage(app) },
+                partly = { p -> app.getString(R.string.tools_make_partly, p.made, p.parts.size) },
+                away = { android.widget.Toast.makeText(app, it, android.widget.Toast.LENGTH_LONG).show() },
+            )
+            // Stopped after some of its playlists: how many are there, why, and the others on a tap.
+            val left = making.left?.takeIf { it.provider == provider.id }
+            if (left != null) {
+                NoticeBox(title = stringResource(R.string.tools_make_partly, left.made, left.parts.size), text = left.stopped.orEmpty(), error = false) {
+                    Button(onClick = { make { left } }) { Text(stringResource(R.string.connect_continue)) }
+                    TextButton(onClick = { making.left = null }) { Text(stringResource(R.string.notice_dismiss)) }
+                }
+                Spacer(Modifier.height(10.dp))
+            }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
                 if (busy || previewing) {
                     CircularProgressIndicator(Modifier.size(18.dp))
-                    if (busy) progress?.let { Text(stringResource(R.string.tools_progress_make, it.done, it.total), style = MaterialTheme.typography.bodySmall) }
+                    if (busy) making.progress?.let { Text(stringResource(R.string.tools_progress_make, it.done, it.total), style = MaterialTheme.typography.bodySmall) }
                 }
                 // Preview: the list as it is next to the result, nothing created yet.
                 OutlinedButton(enabled = !busy && !previewing && ready && op != Op.COPY, onClick = {
@@ -463,31 +505,15 @@ fun MakePlaylistCard(provider: MusicProvider, snackbar: SnackbarHostState) {
                     Text(stringResource(R.string.tools_make_preview))
                 }
                 Button(enabled = !busy && !previewing && ready, onClick = {
-                    busy = true
                     val i = inputs
                     val chosen = picked
                     // What the preview showed, when nothing changed since: exactly that is made.
                     val ready0 = preview?.takeIf { it.inputs == i }
-                    scope.launch {
-                        try {
-                            val parts = ready0?.after ?: plan(i, chosen.map { tracksOf(it) })
-                            if (parts.isEmpty()) throw IllegalStateException(ctx.getString(R.string.tools_make_preview_none))
-                            var added = 0
-                            var failed = 0
-                            for ((n, tracks) in parts) {
-                                val r = Tools.createWith(ctx, provider, n, com.xlollx.songport.sync.Signature.forNew(ctx.env), tracks) { progress = it }
-                                added += r.added; failed += r.failed.size
-                            }
-                            val done = if (parts.size == 1) ctx.getString(R.string.tools_make_done, parts.first().first, added)
-                            else ctx.getString(R.string.tools_make_done_parts, parts.size, added)
-                            snackbar.showSnackbar(done + (if (failed > 0) " · " + ctx.getString(R.string.tools_make_failed, failed) else ""))
-                            preview = null
-                            lists = null
-                            lists = try { provider.playlists(ctx) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { emptyList() }
-                        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
-                            snackbar.showSnackbar(e.userMessage(ctx))
+                    // The same choices as a creation stopped half way: it goes on from there, instead of making its first playlists again.
+                    make {
+                        left?.takeIf { it.inputs == i } ?: MakePlan(provider.id, i, ready0?.after ?: plan(i, chosen.map { tracksOf(it) })).also {
+                            if (it.parts.isEmpty()) throw IllegalStateException(app.getString(R.string.tools_make_preview_none))
                         }
-                        busy = false
                     }
                 }) {
                     val n = when {

@@ -167,7 +167,8 @@ object SavedMatches {
     /** [e] has [query] in the name of its song or of the song chosen for it (or in an id). */
     fun matches(e: Entry, names: Map<String, Track>, query: String): Boolean {
         val q = query.trim().lowercase().ifEmpty { return true }
-        fun hit(t: Track?) = t != null && (t.title.lowercase().contains(q) || t.artists.any { it.lowercase().contains(q) } || "${t.artistLine} ${t.title}".lowercase().contains(q))
+        val words = SongSearch.words(q).ifEmpty { return true }
+        fun hit(t: Track?) = t != null && SongSearch.text(t).let { text -> words.all { it in text } }
         return hit(names[nameKey(e.source, e.sourceId)]) || hit(e.chosenId?.let { names[nameKey(e.target, it)] }) || e.sourceId.lowercase() == q
     }
 }
