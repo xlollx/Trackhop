@@ -120,6 +120,11 @@ fun isTransientNetwork(msg: String?): Boolean {
 
 /** Below the match threshold but close enough to be worth proposing in the review. */
 private const val HINT_THRESHOLD = 0.45
+/** Artists whose songs on a home server a run keeps at once. */
+private const val ARTISTS_KEPT = 64
+/** The songs of the wanted artist a search by hand lists, and what a title like the typed one counts among them. */
+private const val ARTIST_HITS = 20
+private const val TYPED_WEIGHT = 0.6
 /** A scheduled run skips an unchanged source for a day at most: then it reads it whole once (see SyncEngine.skippable). */
 private const val FULL_RUN_MS = 24L * 3_600_000
 /** A run stopped by the target's size check ([SyncReport.targetShrunkFrom]): [expected] is what the last run left. */
@@ -181,6 +186,12 @@ class SyncEngine(
     private fun onlyOtherVersion(dst: MusicProvider, s: Track, policy: MatchPolicy) = policy.versionOnly && otherVersionOnly.containsKey(versionKey(dst, s))
     private val versionLooked: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     private val versionMarked: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    /** The artists' songs read from home servers ([songsBy]), each once in a run: the last [ARTISTS_KEPT] of them. */
+    private class ArtistRead { val lock = kotlinx.coroutines.sync.Mutex(); var songs: List<Track>? = null }
+    private val artistReads = object : LinkedHashMap<String, ArtistRead>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: Map.Entry<String, ArtistRead>?) = size > ARTISTS_KEPT
+    }
 
     /** The tracks the last [run] put on the "Missing on my server" list for the first time (see [Wanted]): the server's webhook tells them. */
     @Volatile var wantedAdded: List<Wanted.Want> = emptyList()
@@ -281,10 +292,12 @@ class SyncEngine(
         // server, or on the server this app coordinates with): this run is skipped, without an error.
         val keys = TargetLocks.keys(job, partner)
         // A multi sync's own list is only read by a sync from it: its targets run together (ParallelRuns),
-        // and each waits only for a sync that writes the list. It is on this device alone: nothing to reserve elsewhere.
+        // and each waits only for a sync that writes the list, a one-way target too. It is on this device alone: nothing to reserve elsewhere.
         val read = if (com.xlollx.songport.shared.Nway.isHub(env, job.source)) setOfNotNull(TargetLocks.key(job.source)) else emptySet()
-        if (TargetLocks.busyHere(keys, read)) env.log("engine", "${job.name}: waiting for another sync writing to the same playlist")
-        TargetLocks.lockRun(keys, read)?.let { return skippedFor(job, it.holder, started, reportId) }
+        // Sorted, as [TargetLocks.keys]: runs that take several never wait for each other in a circle.
+        val held = (keys + read).distinct().sorted()
+        if (TargetLocks.busyHere(held, read)) env.log("engine", "${job.name}: waiting for another sync writing to the same playlist")
+        TargetLocks.lockRun(held, read)?.let { return skippedFor(job, it.holder, started, reportId) }
         val report = try {
             val coordinator = env.targetCoordinator
             if (coordinator == null) runChecked(job, unattended, onProgress, started, reportId)
@@ -292,7 +305,7 @@ class SyncEngine(
         } catch (e: TargetBusyException) {
             return skippedFor(job, e.holder, started, reportId)
         } finally {
-            TargetLocks.unlockRun(keys, read)
+            TargetLocks.unlockRun(held, read)
         }
         store.addReport(report)
         // Asked to stop while the day's limit was ending it: it does not go on by itself either.
@@ -2189,6 +2202,25 @@ class SyncEngine(
         return null
     }
 
+    /**
+     * All [dst] has by [artist] ([MusicProvider.artistSongs]), read once for all the songs of a run that
+     * need it, or again when [fresh] (a search by hand, after the library changed). Empty where the
+     * server has no such artist, or refuses: only a lost connection is an error, as for any search.
+     */
+    private suspend fun songsBy(dst: MusicProvider, artist: String?, fresh: Boolean = false): List<Track> {
+        val names = Matcher.artistNames(artist ?: return emptyList()).ifEmpty { return emptyList() }
+        val read = synchronized(artistReads) { artistReads.getOrPut(dst.id + "|" + Matcher.normalizeArtist(names.first())) { ArtistRead() } }
+        return read.lock.withLock {
+            read.songs?.takeIf { !fresh } ?: try {
+                dst.artistSongs(env, names)
+            } catch (e: ProviderException) {
+                if (NetError.isNetwork(e) || isTransientNetwork(e.message)) throw e
+                env.log("engine", "${dst.displayName}: the songs of $artist not read: ${e.message?.take(120)}")
+                emptyList()
+            }.also { read.songs = it }
+        }
+    }
+
     private suspend fun searchScored(dst: MusicProvider, targetId: String?, source: Track, given: MatchPolicy, exclude: Set<String> = emptySet()): Matcher.Scored? {
         val policy = given.on(dst)
         // A show known by its feed (an OPML file) gets its publisher from Apple's directory: the target's shows of one name tell apart by it.
@@ -2267,6 +2299,11 @@ class SyncEngine(
                 if (!tried.add(key(v))) continue
                 consider(learned(dst.searchFor(env, v, targetId)))?.let { return it }
             }
+            // A home server that has the song and did not give it: its search takes an apostrophe or a
+            // bracket as written, or stops at the first of many songs with a common word (#220). The
+            // artist's own songs, then, compared here: those the title's search should have brought.
+            val byArtist = if (s.kind.isEmpty()) songsBy(dst, s.artists.firstOrNull()) else emptyList()
+            if (byArtist.isNotEmpty()) consider(if (dst.scoresAllOfArtist) byArtist else byArtist.filter(Matcher.wouldFind(s.title)))?.let { return it }
             // The piece under another of its names, on a personal server: the source lists it in another
             // language than the library ("Chants Magnetiques, Pt. 4 - Live" for "Magnetic Fields, Part 4",
             // #57). Asked of MusicBrainz by the ISRC, each name keeps the source's subtitle ("- Live").
@@ -2284,7 +2321,8 @@ class SyncEngine(
                 for (name in names) {
                     val other = s.copy(title = name + sub, isrc = null, mbids = emptyList())
                     if (!tried.add(key(other))) continue
-                    val found = dst.searchFor(env, other, targetId).filter { it.id !in exclude }
+                    val byName = dst.searchFor(env, other, targetId)
+                    val found = (if (dst.scoresAllOfArtist) (byName + byArtist).distinctBy { it.id } else byName).filter { it.id !in exclude }
                     if (found.isNotEmpty()) sawCandidates = true
                     val best = Matcher.bestScored(other.copy(isrc = s.isrc, mbids = s.mbids), found, 0.0, policy) ?: continue
                     val sameArtist = Matcher.artistScore(s.artists, best.track.artists) >= 0.9
@@ -3101,6 +3139,8 @@ class SyncEngine(
             .filter { it.id !in gone && it.kind == s.kind && Wanted.titleKey(Track(it.id, it.title, listOf(it.artistLine))) == key }
             .maxByOrNull { Matcher.score(s, it, policy) }
         return pick(listed) ?: pick(dst.searchFor(env, wanted, targetId))
+            // Chosen by hand because the server's search does not give it: among its artist's songs (#220).
+            ?: if (wanted.kind.isEmpty()) pick(songsBy(dst, named.artist)) else null
     }
 
     /**
@@ -3688,18 +3728,29 @@ class SyncEngine(
         val (artists, title) = if (kind == Track.KIND_ARTIST) emptyList<String>() to query.trim() else PlaylistFiles.splitArtistTitle(query)
         var songs = dst.searchFor(env, Track(id = "", title = title, artists = artists, kind = kind), playlistId)
         // "Artista - Titolo" senza un candidato convincente: il solo titolo a volte lo trova.
+        // Not on a server that searches by title alone: it was asked just that.
         fun convincing() = source == null || Matcher.bestScored(source, songs, policy = policy) != null
-        if (artists.isNotEmpty() && (songs.isEmpty() || !convincing())) {
+        if (artists.isNotEmpty() && !dst.searchesTitleOnly && (songs.isEmpty() || !convincing())) {
             songs = (songs + dst.searchFor(env, Track(id = "", title = title, kind = kind), playlistId)).distinctBy { it.id }
         }
+        // A home server without a sure result: what it has by the artist typed and by the wanted one, whatever
+        // was typed (a word, the title pasted from the server's own page, #220).
+        val own = if (source == null || kind.isNotEmpty() || Matcher.bestScored(source, songs, Matcher.REVIEW_THRESHOLD, policy) != null) emptyList()
+            else listOfNotNull(artists.firstOrNull(), source.artists.firstOrNull()).distinctBy { Matcher.normalizeArtist(it) }.flatMap { a ->
+                try { songsBy(dst, a, fresh = true) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { emptyList() }
+            }.distinctBy { it.id }
+        // The likeliest of them, by the song looked for or by what was typed.
+        songs = (songs + own.sortedByDescending { maxOf(Matcher.score(source!!, it, policy), Matcher.titleSimilarity(title, it.title) * TYPED_WEIGHT) }.take(ARTIST_HITS)).distinctBy { it.id }
         val hits = ArrayList<TargetSearch.Hit>()
         val seen = HashSet<String>()
-        fun add(tracks: List<Track>, kind: TargetSearch.Kind) = dedupe(tracks).filter { seen.add(it.id) }.forEach { hits += hit(it, kind) }
+        // Of the editions of one song, the one closest to the song looked for is the one shown.
+        fun add(tracks: List<Track>, kind: TargetSearch.Kind) = dedupe(if (source != null) tracks.sortedByDescending { Matcher.score(source, it, policy) } else tracks).filter { seen.add(it.id) }.forEach { hits += hit(it, kind) }
         var album: String? = null
         var albumFound: Boolean? = null
         if (source != null && kind.isEmpty()) {
             source.album.trim().takeIf { it.isNotEmpty() }?.let { name ->
-                val byAlbum = runCatching { dst.searchFor(env, Track(id = "", title = name, artists = source.artists.take(1)), playlistId) }.getOrDefault(emptyList())
+                // The artist's songs, where read, say it better than a search for songs named like the album.
+                val byAlbum = own.ifEmpty { runCatching { dst.searchFor(env, Track(id = "", title = name, artists = source.artists.take(1)), playlistId) }.getOrDefault(emptyList()) }
                 // Un servizio che non riporta l'album nei risultati non permette di dire se il disco c'e'.
                 if ((byAlbum + songs).any { it.album.isNotBlank() }) {
                     val wanted = Matcher.normalizeTitle(name)
@@ -3718,7 +3769,14 @@ class SyncEngine(
             val wide = runCatching { dst.searchWide(env, source.copy(title = title, artists = artists.ifEmpty { source.artists })) }.getOrDefault(emptyList())
             add(wide, TargetSearch.Kind.VIDEO)
         }
-        return TargetSearch(if (source != null) hits.sortedByDescending { it.score } else hits, album, albumFound)
+        if (source == null) return TargetSearch(hits, album, albumFound)
+        // A match first, then the wanted artist's songs, then the others': each group the closest first.
+        fun group(h: TargetSearch.Hit) = when {
+            h.score >= policy.acceptThreshold -> 0
+            h.kind != TargetSearch.Kind.VIDEO && source.artists.isNotEmpty() && Matcher.isBy(source.artists, h.track) -> 1
+            else -> 2
+        }
+        return TargetSearch(hits.sortedWith(compareBy<TargetSearch.Hit> { group(it) }.thenByDescending { it.score }), album, albumFound)
     }
 
     /** Segue i redirect di un link breve condiviso da un'app musicale; null se non e' uno di quelli. */

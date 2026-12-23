@@ -8,6 +8,7 @@ import com.xlollx.songport.data.EncryptedBackup
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.notify.Notify
 import com.xlollx.songport.platform.env
+import com.xlollx.songport.plugins.PluginNeeds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -58,7 +59,8 @@ object AppTasks {
             val restored = EncryptedBackup.restore(app.env, f.secrets, replaceSignIns, EncryptedBackup.WEB_BRIDGE)
             val webOk = restored.web?.let { FullBackup.restoreWeb(app, it, replaceSignIns) } ?: true
             startSchedules(app)
-            EncryptedDone(summary, restored, webOk, replacesDevice)
+            // Looked at again: the web plugins' keys are back by now.
+            EncryptedDone(summary.copy(missing = PluginNeeds.missing(app.env, f.snapshot)), restored, webOk, replacesDevice)
         }
     }
 

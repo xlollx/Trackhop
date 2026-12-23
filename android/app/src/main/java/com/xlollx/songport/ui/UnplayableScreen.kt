@@ -115,7 +115,7 @@ fun UnplayableScreen(provider: MusicProvider, onClose: () -> Unit) {
 
     fun keyOf(pl: Playlist, e: UnplayableEntry) = pl.id + "|" + e.key
 
-    fun said(done: String, note: String) = if (note.isEmpty()) done else "$done. $note"
+    fun said(done: String, note: String) = if (note.isEmpty()) done else "${done.removeSuffix(".")}. $note"
     fun undoneText(u: LibraryTools.UnplayableUndone) =
         said(ctx.getString(R.string.unplayable_undone, u.back), if (u.atEnd) ctx.getString(R.string.unplayable_undone_at_end) else "")
 
@@ -143,6 +143,20 @@ fun UnplayableScreen(provider: MusicProvider, onClose: () -> Unit) {
         }
     }
 
+    suspend fun undo(fix: UnplayableFix) {
+        undoable = null
+        // Their new version goes: taking the old entry out is no longer what is left to do.
+        fix.swaps.filter { it.stays }.forEach { decisions.remove(fix.playlistId + "|" + UnplayableEntry(it.removed, it.index).key) }
+        try {
+            val n = Tools.undoUnplayable(ctx, provider, fix)
+            snackbar.showSnackbar(undoneText(n))
+        } catch (e: CancellationException) { throw e } catch (e: Exception) {
+            // Stopped half way, only what is left to undo was kept.
+            undoable = Tools.lastUnplayableFix(ctx, provider, fix.playlistId)
+            snackbar.showSnackbar(e.userMessage(ctx))
+        }
+    }
+
     fun apply() {
         val r = scan ?: return
         applying = Progress(Progress.Step.ADDING, 0, 0)
@@ -151,37 +165,57 @@ fun UnplayableScreen(provider: MusicProvider, onClose: () -> Unit) {
             var removed = 0
             var atEnd = false
             var lastFix: UnplayableFix? = null
+            // What is done, playlist by playlist: whatever stops the rest, it is not asked of the service again.
+            val done = HashSet<String>()
+            var toDo = 0
+            // Why the service stopped, and what it said of a song it refused.
+            var why: Exception? = null
+            var refusal: Exception? = null
             try {
                 for (u in r.found) {
-                    val replace = u.entries.mapNotNull { e -> (decisions[keyOf(u.playlist, e)] as? Decision.Replace)?.let { e to it.with } }
-                    val removeOnly = u.entries.filter { e -> decisions[keyOf(u.playlist, e)] is Decision.Remove }
-                    val res = Tools.applyUnplayable(ctx, provider, u.playlist, replace, removeOnly) { applying = it }
+                    fun key(e: UnplayableEntry) = keyOf(u.playlist, e)
+                    val replace = u.entries.mapNotNull { e -> (decisions[key(e)] as? Decision.Replace)?.let { e to it.with } }
+                    val removeOnly = u.entries.filter { e -> decisions[key(e)] is Decision.Remove }
+                    val asked = replace.map { it.first } + removeOnly
+                    // It has stopped on a playlist before this one: the others wait with it.
+                    if (why != null) { toDo += asked.size; continue }
+                    val res = try { Tools.applyUnplayable(ctx, provider, u.playlist, replace, removeOnly) { applying = it } } catch (e: CancellationException) { throw e } catch (e: Exception) {
+                        why = e; toDo += asked.size
+                        continue
+                    }
                     replaced += res.replaced; removed += res.removed; atEnd = atEnd || res.atEnd
                     if (res.fix != null) lastFix = res.fix
+                    toDo += res.toDo
+                    if (res.stopped) why = res.why else refusal = res.why ?: refusal
+                    val still = (res.left + res.refused + res.stays).toSet()
+                    asked.filter { it !in still }.forEach { done += key(it) }
+                    // Its new version is in: only taking the old entry out is left. A refused version is to be chosen again.
+                    res.stays.forEach { decisions[key(it)] = Decision.Remove }
+                    res.refused.forEach { decisions.remove(key(it)); proposals[key(it)] = null }
                 }
+            } finally {
                 applying = null
-                // What is left to look at: the entries skipped or without a decision.
+                // What is left to look at: the entries skipped, without a decision, or not done.
                 scan = r.copy(found = r.found.mapNotNull { u ->
-                    val rest = u.entries.filter { e -> decisions[keyOf(u.playlist, e)].let { it == null || it is Decision.Skip } }
+                    val rest = u.entries.filter { e -> keyOf(u.playlist, e) !in done }
                     if (rest.isEmpty()) null else u.copy(entries = rest)
                 })
-                decisions.clear()
-                undoable = if (r.found.size == 1) lastFix else null
-                val fix = lastFix
-                val shown = snackbar.showSnackbar(
-                    said(ctx.getString(R.string.unplayable_done, replaced, removed), LibraryTools.atEndNote(ctx.env, provider, atEnd)),
-                    actionLabel = if (fix != null && r.found.size == 1) ctx.getString(R.string.unplayable_undo) else null,
-                    duration = SnackbarDuration.Long,
-                )
-                if (shown == SnackbarResult.ActionPerformed && fix != null) {
-                    val n = Tools.undoUnplayable(ctx, provider, fix)
-                    undoable = null
-                    snackbar.showSnackbar(undoneText(n))
-                }
-            } catch (e: CancellationException) { throw e } catch (e: Exception) {
-                applying = null
-                snackbar.showSnackbar(e.userMessage(ctx))
+                done.forEach { decisions.remove(it) }
+                if (toDo == 0) decisions.clear()
             }
+            undoable = if (r.found.size == 1) lastFix ?: undoable else null
+            val reason = (why ?: refusal)?.userMessage(ctx).orEmpty()
+            val fix = lastFix
+            if (fix == null && toDo > 0) { snackbar.showSnackbar(reason); return@launch }
+            val shown = snackbar.showSnackbar(
+                said(
+                    said(ctx.getString(R.string.unplayable_done, replaced, removed), if (toDo > 0) ctx.getString(R.string.unplayable_to_do, toDo, reason).trim() else ""),
+                    LibraryTools.atEndNote(ctx.env, provider, atEnd),
+                ),
+                actionLabel = if (fix != null && r.found.size == 1) ctx.getString(R.string.unplayable_undo) else null,
+                duration = SnackbarDuration.Long,
+            )
+            if (shown == SnackbarResult.ActionPerformed && fix != null) undo(fix)
         }
     }
 
@@ -257,15 +291,7 @@ fun UnplayableScreen(provider: MusicProvider, onClose: () -> Unit) {
                         } else Spacer(Modifier.weight(1f))
                         val fix = undoable
                         if (fix != null && scanning == null) {
-                            TextButton(onClick = {
-                                scope.launch {
-                                    try {
-                                        val n = Tools.undoUnplayable(ctx, provider, fix)
-                                        undoable = null
-                                        snackbar.showSnackbar(undoneText(n))
-                                    } catch (e: CancellationException) { throw e } catch (e: Exception) { snackbar.showSnackbar(e.userMessage(ctx)) }
-                                }
-                            }) { Text(stringResource(R.string.unplayable_undo_last, fix.swaps.size)) }
+                            TextButton(enabled = applying == null, onClick = { scope.launch { undo(fix) } }) { Text(stringResource(R.string.unplayable_undo_last, fix.swaps.size)) }
                             Spacer(Modifier.width(8.dp))
                         }
                         OutlinedButton(enabled = scanning == null && applying == null && items.isNotEmpty(), onClick = { runScan() }) { Text(stringResource(R.string.unplayable_scan)) }

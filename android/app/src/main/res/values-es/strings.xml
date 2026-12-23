@@ -5114,6 +5114,16 @@
     <string name="community_never_arrived">No llegó: en nuestra base de datos no hay nada de él. Puedes enviarlo otra vez.</string>
     <string name="community_not_looked">No se ha podido buscar ahora. Inténtalo más tarde.</string>
     <string name="community_not_kept">No se ha enviado nada: la clave que permite borrar el informe no se ha podido guardar en este dispositivo. ¿Está lleno el almacenamiento?</string>
+    <string name="community_day_full">Hoy ya han salido de aquí 5 informes, el máximo de un día. El nuevo día empieza a medianoche, hora UTC. Puedes informar como siempre:</string>
+    <string name="restore_missing_title">Lo que falta aquí</string>
+    <string name="restore_missing_app">El plugin de conector para %1$s no está instalado en este teléfono. Sincronizaciones que lo necesitan: %2$d. Se conservan y sus horarios lo esperan. Cuando esté y hayas iniciado sesión en esos servicios, seguirán como antes.</string>
+    <string name="restore_missing_sign_ins">Los inicios de sesión web del archivo también necesitan ese plugin: cuando esté, restaura otra vez el mismo archivo.</string>
+    <string name="restore_missing_web">El plugin web %1$s no está en este teléfono. Sincronizaciones que lo necesitan: %2$d. Se conservan y sus horarios esperan a que lo añadas en Ajustes › Plugins web.</string>
+    <string name="restore_missing_off">El plugin web %1$s está apagado. Sincronizaciones que lo necesitan: %2$d. Se conservan y sus horarios esperan a que lo enciendas en Ajustes › Plugins web.</string>
+    <string name="restore_missing_key">El plugin web %1$s necesita su clave otra vez. Sincronizaciones que lo necesitan: %2$d. Se conservan y sus horarios esperan a que la escribas en Ajustes › Plugins web.</string>
+    <string name="restore_missing_service">Esta versión no tiene: %1$s. Sincronizaciones que lo necesitan: %2$d. Se conservan, pero aquí no pueden ejecutarse.</string>
+    <string name="restore_missing_community">%1$s se usaba donde se guardó el archivo. Una copia de seguridad nunca lo añade: si también lo quieres aquí, añádelo en Ajustes › Plugins web.</string>
+    <string name="job_waits_plugin">Espera un plugin</string>
     <string name="unplayable_at_end">Las versiones nuevas están al final de la playlist.</string>
     <string name="unplayable_at_end_quota">Las versiones nuevas están al final de la playlist: en %1$s cada movimiento usa parte de la cuota diaria.</string>
     <string name="unplayable_undone_at_end">Están al final de la playlist.</string>
@@ -5121,4 +5131,5 @@
     <string name="likes_lookalike_note">Una playlist normal, no las canciones que te gustan en %1$s</string>
     <string name="likes_remove_confirm">¿Quitar el «Me gusta» a las canciones elegidas en %2$s (%1$d)? Saldrán de «%3$s».</string>
     <string name="removal_still_listed">%1$s todavía los muestra</string>
+    <string name="unplayable_to_do">Quedan por hacer: %1$d. %2$s</string>
 </resources>

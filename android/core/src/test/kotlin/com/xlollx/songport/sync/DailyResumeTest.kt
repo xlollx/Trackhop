@@ -297,7 +297,8 @@ class DailyResumeTest {
         // What 2.4.5 left: the search stopped early, nothing more said.
         val job = sync("a", 150)
         val end = now - 5 * 24 * 60 * MIN
-        env.store.addReport(SyncReport("old", "a", "a", end, 0, sourceCount = 150, added = 100, searchInterrupted = true))
+        val note = "Cercati 100 brani su 150, poi il limite giornaliero di YouTube si è esaurito (lo decide Google, non Trackhop)."
+        env.store.addReport(SyncReport("old", "a", "a", end, 0, sourceCount = 150, added = 100, searchInterrupted = true, notes = listOf(note)))
         assertTrue("nothing starts by itself days after", DailyResume.due(env.store.data, now).isEmpty())
         assertEquals(DailyResume.State(false, 0, "youtube"), DailyResume.state(env.store.data, env.store.job("a")!!))
         env.store.update { DailyResume.set(it, "a", true) }
@@ -307,6 +308,28 @@ class DailyResumeTest {
         assertNotNull(DailyResume.state(env.store.data, other))
         assertNull(DailyResume.state(env.store.data, other.copy(target = PlaylistRef("tidal", "x", "x"))))
         assertNull("nor another way to the same service, which has no quota", DailyResume.state(env.store.data, other.copy(target = PlaylistRef("ytm", "x", "x"))))
+    }
+
+    /** Its search towards YouTube stopped for another reason (too many requests, a session): never said to be the day's limit. */
+    @Test fun anOldSearchCutShortByAnythingElseIsNoDailyLimit() {
+        val job = sync("a", 150)
+        for (note in listOf(emptyList(), listOf("100 of 150 tracks searched, then the service asked for a longer pause (YouTube: too many requests). This is a limit of the service, not a Trackhop error."))) {
+            env.store.addReport(SyncReport("old${note.size}", "a", "a", now - 60 * MIN, 0, sourceCount = 150, added = 100, searchInterrupted = true, notes = note))
+            assertNull(DailyResume.state(env.store.data, env.store.job("a")!!))
+            assertEquals("nor turned on as one", env.store.data, DailyResume.set(env.store.data, job.id, true))
+        }
+    }
+
+    /** The two notes an older version left, in each of its languages: only the one of the day's limit names Google, who sets it. */
+    @Test fun theOldNoteOfTheLimitIsToldFromTheOtherInEveryLanguage() {
+        val files = java.io.File("../app/src/main/res").listFiles()!!.map { java.io.File(it, "strings.xml") }.filter { it.exists() }
+        val both = files.map { it.readText() }.filter { "note_search_daily" in it }
+        assertTrue("${both.size}", both.size >= 12)
+        for (xml in both) {
+            fun text(name: String) = Regex("name=\"$name\">([^<]*)<").find(xml)!!.groupValues[1]
+            assertTrue(DailyResume.saysDailyLimit(text("note_search_daily")))
+            assertFalse(DailyResume.saysDailyLimit(text("note_search_interrupted")))
+        }
     }
 
     @Test fun aStoreFromBeforeIsRead() {

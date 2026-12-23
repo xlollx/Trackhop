@@ -74,6 +74,7 @@ class KeptDataTest {
         "serverPairs" to MISSED,
         "wanted" to MISSED, "wantedSince" to AGAIN, "wantedImports" to AGAIN, // ticked "got it" comes back unticked
         "signed" to MISSED, // a sentence taken away by hand is added once more
+        "pluginWaits" to AGAIN, // the restore writes down again which syncs wait for a plugin; the file says which plugins were in use
         "matchUsed" to AGAIN, "missCache" to AGAIN, "missRevision" to AGAIN, "serverMissRevision" to AGAIN, "presentUnlisted" to AGAIN,
         "keptOnRemoval" to AGAIN, "lastWrites" to AGAIN, "quota" to AGAIN, "idChecks" to AGAIN,
         "pairStates" to AGAIN, // the first run of a two-way pair notes the state and removes nothing
@@ -94,7 +95,7 @@ class KeptDataTest {
         groups = listOf(SharedGroup("0123456789abcdef", "A multi sync", "c", "c", "", transport = Invite.LOCAL)),
         collections = listOf(SharedCollection("c", SharedGroup("fedcba9876543210", "Shared", "c", "c", ""))),
         signed = mapOf("s" to 1L), toFixLater = mapOf("r" to setOf("x")), idChecks = mapOf("plex" to 1L), scheduleOffer = "r", scheduleOffered = setOf("j"),
-        dailyResume = mapOf("j" to DailyResume.Plan("youtube", 1, 1, "")), serverKeys = ServerKeys.REVISION,
+        dailyResume = mapOf("j" to DailyResume.Plan("youtube", 1, 1, "")), serverKeys = ServerKeys.REVISION, pluginWaits = setOf("j"),
     )
 
     @Test fun everyFieldOfTheStateIsDecided() = decided("StoreData (FileStore.kt)", state.keys, StoreData.serializer().descriptor.elementNames.toSet())

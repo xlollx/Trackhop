@@ -3,6 +3,7 @@ package com.xlollx.songport.server
 import com.xlollx.songport.data.ConfigBackup
 import com.xlollx.songport.data.EncryptedBackup
 import com.xlollx.songport.notify.Notify
+import com.xlollx.songport.plugins.PluginNeeds
 import com.xlollx.songport.providers.Providers
 
 /**
@@ -69,7 +70,8 @@ internal object FullBackupServer {
         if (channels) Notify.restore(env, o.channels)
         val r = EncryptedBackup.restore(env, o.secrets, replaceSignIns, webHere(env))
         env.log("config", "imported ${s.syncs} syncs, ${s.files} files and ${r.signIns} sign-ins from ${s.writtenBy} (encrypted)${if (r.kept.isNotEmpty()) ", ${r.kept.size} sign-ins kept as they were" else ""}")
-        return Imported(s, r)
+        // Looked at again: the web plugins' keys are back by now.
+        return Imported(s.copy(missing = com.xlollx.songport.plugins.PluginNeeds.missing(env, o.snapshot)), r)
     }
 
     /** What to say after an import: the web sign-ins left out, the other device to turn off. */
@@ -82,9 +84,29 @@ internal object FullBackupServer {
         append(" A service may still ask you to sign in again: some sessions do not move to another device.")
     }
 
-    /** The web plugins a file brought in: those that wait for the user. */
+    /** What a set-up needs and is not here, a sentence each with what to do; as the app's missingLines. */
+    fun missingLines(missing: List<PluginNeeds.Missing>): List<String> = missing.mapNotNull { m ->
+        val what = m.names.joinToString(", ")
+        val wait = "Syncs that need it: ${m.syncs}. They are kept, and their schedules wait"
+        when (m.kind) {
+            PluginNeeds.Kind.APP -> "The connector plugin for $what is not installed here. $wait for it."
+            PluginNeeds.Kind.WEB -> "The web plugin $what is not here. $wait until you add it in Settings › Web plugins."
+            PluginNeeds.Kind.OFF -> "The web plugin $what is off. $wait until you turn it on in Settings › Web plugins."
+            PluginNeeds.Kind.KEY -> "The web plugin $what needs its key again. $wait until you type it in Settings › Web plugins."
+            PluginNeeds.Kind.SERVICE -> "This Trackhop does not have: $what. Syncs that need it: ${m.syncs}. They are kept, but cannot run here."
+            PluginNeeds.Kind.BUILT_IN -> "$what was in use where the file was saved. A backup never adds it: if you want it here too, add it in Settings › Web plugins."
+            // The plugin list confirms it by itself.
+            PluginNeeds.Kind.LIST -> null
+        }
+    }
+
+    /** For the API: [missingLines] under "missing", left out when nothing is. */
+    fun missingJson(missing: List<PluginNeeds.Missing>): kotlinx.serialization.json.JsonArray? =
+        missingLines(missing).takeIf { it.isNotEmpty() }?.let { l -> kotlinx.serialization.json.JsonArray(l.map { kotlinx.serialization.json.JsonPrimitive(it) }) }
+
+    /** The web plugins a file brought in: those that wait for the user; then what is missing here. */
     fun pluginsNote(s: ConfigBackup.Summary): String =
-        if (s.plugins == 0) "" else " Web plugins restored: ${s.plugins}. Those added by their address, or on a server of yours, are off: turn them on in Settings › Web plugins."
+        (if (s.plugins == 0) "" else " Web plugins restored: ${s.plugins}. Those added by their address, or on a server of yours, are off: turn them on in Settings › Web plugins.") + missingLines(s.missing).joinToString("") { " $it" }
 
     const val NEWER = "This file is an encrypted backup with sign-ins, made by a newer Trackhop feature: this Trackhop cannot read it yet. Update it, or use a backup without sign-ins."
 }

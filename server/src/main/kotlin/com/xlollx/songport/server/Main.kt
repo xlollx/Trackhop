@@ -203,7 +203,7 @@ class Launched(val env: ServerEnv, val runner: Runner, val web: Web, val version
 
     /** Once the pages are served on [port]: the scheduler, the command line's key, the first log line, the data saved on exit. */
     fun started(warnNoPassword: Boolean, port: Int = config.port) {
-        ServerCommunity.alone(env)
+        ServerCommunity.noteWhoIsHere(env)
         runner.startScheduler()
         resumePutBacks(env)
         runCatching { LocalKey.write(config.dataDir, port) }.onFailure { env.log("server", "no key for the command line: ${it.message}") }

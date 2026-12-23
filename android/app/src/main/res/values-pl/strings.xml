@@ -5427,6 +5427,16 @@
     <string name="community_never_arrived">Nie dotarło: w naszej bazie danych nic z niego nie ma. Możesz wysłać je ponownie.</string>
     <string name="community_not_looked">Nie udało się teraz poszukać. Spróbuj później.</string>
     <string name="community_not_kept">Nic nie wysłano: klucza, którym można usunąć zgłoszenie, nie udało się zapisać na tym urządzeniu. Czy pamięć jest pełna?</string>
+    <string name="community_day_full">Dzisiaj wysłano stąd już 5 zgłoszeń, więcej w jednym dniu nie można. Nowy dzień zaczyna się o północy czasu UTC. Możesz zgłosić problem jak zawsze:</string>
+    <string name="restore_missing_title">Czego tu brakuje</string>
+    <string name="restore_missing_app">Wtyczka łącznika dla: %1$s nie jest zainstalowana na tym telefonie. Synchronizacje, które jej potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy na nią czekają. Gdy się pojawi i zalogujesz się do tych usług, będą działać dalej jak wcześniej.</string>
+    <string name="restore_missing_sign_ins">Logowania webowe z pliku też potrzebują tej wtyczki: gdy się pojawi, przywróć ten sam plik jeszcze raz.</string>
+    <string name="restore_missing_web">Wtyczki internetowej %1$s nie ma na tym telefonie. Synchronizacje, które jej potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy czekają, aż dodasz ją w Ustawienia › Wtyczki internetowe.</string>
+    <string name="restore_missing_off">Wtyczka internetowa %1$s jest wyłączona. Synchronizacje, które jej potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy czekają, aż włączysz ją w Ustawienia › Wtyczki internetowe.</string>
+    <string name="restore_missing_key">Wtyczka internetowa %1$s znów potrzebuje klucza. Synchronizacje, które jej potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy czekają, aż wpiszesz go w Ustawienia › Wtyczki internetowe.</string>
+    <string name="restore_missing_service">Ta wersja nie ma: %1$s. Synchronizacje, które tego potrzebują: %2$d. Zostają na miejscu, ale nie mogą tu działać.</string>
+    <string name="restore_missing_community">%1$s: wtyczka używana tam, gdzie zapisano plik. Kopia zapasowa nigdy jej nie dodaje: jeśli chcesz jej także tutaj, dodaj ją w Ustawienia › Wtyczki internetowe.</string>
+    <string name="job_waits_plugin">Czeka na wtyczkę</string>
     <string name="unplayable_at_end">Nowe wersje są na końcu playlisty.</string>
     <string name="unplayable_at_end_quota">Nowe wersje są na końcu playlisty: w %1$s każde przesunięcie zużywa część dziennego limitu.</string>
     <string name="unplayable_undone_at_end">Są na końcu playlisty.</string>
@@ -5434,4 +5444,5 @@
     <string name="likes_lookalike_note">Zwykła playlista, a nie utwory, które lubisz w %1$s</string>
     <string name="likes_remove_confirm">Cofnąć polubienie wybranych utworów w %2$s (%1$d)? Znikną z „%3$s”.</string>
     <string name="removal_still_listed">%1$s nadal je pokazuje</string>
+    <string name="unplayable_to_do">Pozostało do zrobienia: %1$d. %2$s</string>
 </resources>
