@@ -8,6 +8,9 @@ name: Desktop update
 # (DESKTOP_UPDATE_SIGNING_KEY is not used here). By hand, and on pull requests that change the updater.
 on:
   workflow_dispatch:
+  # The updater's own branch, before this file is on main (a workflow can be started by hand only from there).
+  push:
+    branches: [ win/desktop-autoupdate ]
   pull_request:
     branches: [ main ]
     paths:
