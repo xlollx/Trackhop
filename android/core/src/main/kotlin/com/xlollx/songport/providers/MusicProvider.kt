@@ -245,6 +245,18 @@ interface MusicProvider {
      */
     val searchesTitleOnly: Boolean get() = false
     /**
+     * Every song the server has by the artist called one of [names] (the likeliest first), whatever its
+     * title, songs on others' albums included where the server tells them: what a sync and the manual
+     * search look through when a search by title brings nothing close (#220). The caller reads an
+     * artist once in a run. Empty where the service has no such list, or no such artist.
+     */
+    suspend fun artistSongs(ctx: Env, names: List<String>): List<Track> = emptyList()
+    /**
+     * True where a sync scores every one of the [artistSongs] (Jellyfin and Emby, whose search has done
+     * so since #57), not only those a search by title would bring ([com.xlollx.songport.sync.Matcher.wouldFind]).
+     */
+    val scoresAllOfArtist: Boolean get() = false
+    /**
      * True for a personal server whose search answers carry each song's file path ([Track.path]:
      * Subsonic, Jellyfin, Emby, Plex): a source song with a path of its own (an iTunes library) is
      * then also looked for by its file's name, and the same file is the song (#103, sync/PathMatch).
