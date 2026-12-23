@@ -106,6 +106,19 @@ class Site(unittest.TestCase):
                 same[text(p)].append(u)
             self.none(us for t, us in same.items() if len(us) > 1 or not t)
 
+    def test_two_pages_on_the_same_thing_lead_to_each_other(self):
+        pairs = [("fix-greyed-out-songs", "unplayable-tracks"), ("soundcloud", "soundcloud-to-spotify"), ("free-playlist-sync", "sync-playlists"),
+                 ("sync-playlists", "two-way-sync"), ("docker", "playlist-sync-nas"), ("docker", "self-hosted-playlist-sync"),
+                 ("playlist-sync-nas", "self-hosted-playlist-sync"), ("remove-duplicates-spotify", "merge-playlists-remove-duplicates"),
+                 ("soundiiz-alternative", "tunemymusic-alternative"), ("alternativa-soundiiz", "alternativa-tunemymusic")]
+        pairs = [("/guide/" + a, "/guide/" + b) for a, b in pairs]
+        for lang, home in self.pages["/"].alternates.items():
+            p = "" if lang in ("en", "x-default") else "/" + lang[:2]
+            for guide, tool in (("text-list-to-playlist", "text-to-playlist"), ("sort-playlist-alphabetically", "reorder")):
+                own = self.pages["/guide/" + guide].alternates.get(lang)
+                pairs.append((own[len(HOST):], f"{p}/{tool}"))
+        self.none(f"{a} -> {b}" for x, y in pairs for a, b in ((x, y), (y, x)) if b not in {self.path(a, k) for k in self.pages[a].main_links})
+
     def test_what_google_shows_of_the_seen_pages_is_not_cut(self):
         self.none(f"{u}: title {len(self.indexed[u].titles[0])}" for u in SEEN if len(self.indexed[u].titles[0]) > 66 and u != "/")
         self.none(f"{u}: description {len(self.indexed[u].meta['description'][0])}" for u in SEEN if len(self.indexed[u].meta["description"][0]) > 160)

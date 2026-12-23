@@ -1,9 +1,9 @@
 ---
-title: "Unplayable tracks: check and replace them"
-description: "Find greyed-out tracks in your playlists and swap each one for a version that plays. Trackhop asks the service first, and you approve every change."
+title: "The Unplayable tracks tool, service by service"
+description: "What Trackhop's Unplayable tracks tool can check on Spotify, Apple Music, TIDAL, Deezer and YouTube Music, how it picks a replacement, and how to undo it."
 ---
 
-# Unplayable tracks
+# The Unplayable tracks tool
 
 Every long-lived playlist collects a few greyed-out entries: a track pulled from the catalogue, one
 the label stopped licensing in your country, one outside your plan, a YouTube video gone private.

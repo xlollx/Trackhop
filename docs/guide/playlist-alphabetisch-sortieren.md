@@ -1,11 +1,11 @@
 ---
-title: "Playlist alphabetisch sortieren, nach Künstler oder nach Datum des Hinzufügens"
+title: "Spotify-Playlist alphabetisch sortieren"
 description: "Sortiere eine Playlist von A bis Z nach Songtitel oder Künstler, älteste oder neueste zuerst, oder mische sie. Mit der App bei Spotify, YouTube Music, Apple Music und mehr oder aus einer Playlist-Datei im Browser. Kostenlos und Open Source."
 lang: de
 i18n: sort-alpha
 ---
 
-# Playlist alphabetisch sortieren
+# Spotify-Playlist alphabetisch sortieren
 
 Eine Playlist behält die Reihenfolge, in der ihre Songs hinzugefügt wurden. Um sie von A bis Z nach
 Titel, von A bis Z nach Künstler, mit den ältesten oder den neuesten zuerst oder in zufälliger
