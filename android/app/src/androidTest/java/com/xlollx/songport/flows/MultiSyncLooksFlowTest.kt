@@ -119,6 +119,27 @@ class MultiSyncLooksFlowTest : FlowTest() {
     @Test fun inItalianLight() { seed(); mode("LIGHT"); setLocale("it"); screens("it-light") }
     @Test fun inItalianDark() { seed(); mode("DARK"); setLocale("it"); screens("it-dark") }
 
+    /** The list and the editor in every style, light and dark, for a person to compare: "equal-style-<style>-<mode>-<screen>". */
+    @Test
+    fun inEveryStyle() {
+        seed()
+        for (style in com.xlollx.songport.data.Looks.KEYS) for (mode in listOf("light", "dark")) {
+            instr.runOnMainSync { store.updateSettings { it.copy(themeStyle = style) } }
+            mode(mode.uppercase())
+            fun shot(name: String) { compose.waitForIdle(); Thread.sleep(400); snapshot("equal-style-$style-$mode-$name") }
+            launch(tabIntent(MainActivity.TAB_SYNCS))
+            waitListed("Metal Mix")
+            shot("list")
+            editor("Metal Mix")
+            shot("editor")
+            tapTag(nwayRowTag(2))
+            waitText(s(R.string.nway_question))
+            shot("question")
+            Espresso.pressBack()
+            waitGone(s(R.string.nway_question))
+        }
+    }
+
     /** Those of [labels] that are cut off where they are drawn now. */
     private fun cut(where: String, labels: List<String>): List<String> {
         val nodes = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true).fetchSemanticsNodes()
