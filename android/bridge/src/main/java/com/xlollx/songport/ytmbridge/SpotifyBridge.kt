@@ -74,10 +74,12 @@ object SpotifyBridge {
     /** The app's side of [SpotifyWebClient]: the WebView sign-in in [session], the token the player hands out. */
     fun host(ctx: Context, slot: String = Slots.PRIMARY): SpotifyWebClient.Host = object : SpotifyWebClient.Host {
         private val sess = session(slot)
+        private val turn = sess.turn.now
         override fun cookies(): String? = sess.cookies(ctx)
         override fun account(): String? = sess.account(ctx)
         override fun get(key: String): String? = sess.get(ctx, key)
-        override fun put(key: String, value: String?) = sess.put(ctx, key, value)
+        /** Nothing for a session signed out meanwhile. */
+        override fun put(key: String, value: String?) { sess.turn.during(turn) { sess.put(ctx, key, value) } }
         override val userAgent: String get() = BridgeUa.desktop(ctx)
         override val slot: String get() = sess.slot
         override fun bearer(): String = token(ctx, sess.slot).value

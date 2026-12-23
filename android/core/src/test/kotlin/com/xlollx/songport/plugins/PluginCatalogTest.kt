@@ -394,4 +394,15 @@ class PluginsSwitchTest {
         // This build: nothing of it is to be seen.
         assertFalse(PluginsSwitch.shown)
     }
+
+    /** 2.5.0 leaves with it off: not for want of a key or of the database's address, so that adding one turns nothing on. */
+    @Test fun thisVersionLeavesWithItOffWhateverElseIsReady() {
+        assertFalse("PluginsSwitch.ON is the release's own decision", PluginsSwitch.ON)
+        assertNull("no test left it forced", PluginsSwitch.force)
+        assertFalse(PluginsSwitch.shown(PluginsSwitch.ON, keys = 99, community = true))
+        assertFalse(com.xlollx.songport.community.Community.offered)
+        val before = com.xlollx.songport.providers.Providers.pluginSources
+        com.xlollx.songport.providers.Providers.pluginSources = { error("asked while plugins are off") }
+        try { assertNull(com.xlollx.songport.providers.Providers.plugins()) } finally { com.xlollx.songport.providers.Providers.pluginSources = before }
+    }
 }

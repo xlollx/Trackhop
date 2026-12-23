@@ -695,7 +695,7 @@ $removals"""
     internal fun retryNotFoundButton(job: SyncJob, rep: com.xlollx.songport.model.SyncReport, running: Boolean): String {
         val n = rep.unmatchedTracks.size
         if (n == 0 || running || job.radio != null) return ""
-        val latest = env.store.data.reports.filter { it.jobId == job.id && !it.partial }.maxByOrNull { it.startedEpoch }
+        val latest = env.store.data.reports.filter { it.jobId == job.id && !it.partial && !it.stopped }.maxByOrNull { it.startedEpoch }
         if (latest?.id != rep.id) return ""
         return " " + Html.postButton("/syncs/${q(job.id)}/retry-not-found", if (n == 1) "Search again the 1 not found" else "Search again the $n not found", "secondary")
     }
@@ -793,14 +793,30 @@ $removals"""
             "test" -> if (!provider.requiresAuth || provider.isConnected(env)) connectionTestPage(r, provider) else redirect(r.ex, back)
             "settings" -> {
                 val id = provider.serviceId
+                // The app's check: a secret or an address in the Client ID's place is said, and nothing is saved.
+                val typed = r.form["clientId"]?.let { com.xlollx.songport.providers.KeyId.read(id, provider.setupGuide, it) }
+                typed?.refusal?.let { return redirect(r.ex, "$back?err=${q(env.text(it))}") }
+                val before = store.data.settings
+                // Never shown back, so an empty field is not a wish: only the box takes the saved secret away.
+                val secret = r.form["clientSecret"]?.trim().orEmpty().ifEmpty { if (r.form["clearsecret"] != null) "" else null }
                 store.updateSettings { s ->
                     var n = s
-                    r.form["clientId"]?.let { v -> n = n.copy(clientIds = if (v.isBlank()) n.clientIds - id else n.clientIds + (id to v.trim())) }
-                    r.form["clientSecret"]?.let { v -> n = n.copy(clientSecrets = if (v.isBlank()) n.clientSecrets - id else n.clientSecrets + (id to v.trim())) }
+                    typed?.let { n = n.copy(clientIds = it.id?.let { key -> n.clientIds + (id to key) } ?: (n.clientIds - id)) }
+                    secret?.let { v -> n = n.copy(clientSecrets = if (v.isEmpty()) n.clientSecrets - id else n.clientSecrets + (id to v)) }
                     r.form["redirect"]?.let { v -> n = n.copy(deezerRedirectUrl = v.trim()) }
                     n
                 }
-                redirect(r.ex, "$back?ok=${q("Saved.")}")
+                val had = !before.clientSecrets[id].isNullOrBlank()
+                val note = when {
+                    had && secret == "" -> " The Client secret was removed."
+                    had && secret == null && before.clientIds[id] != null && store.data.settings.clientIds[id] == null ->
+                        " The Client secret is still saved: tick its box to remove it too."
+                    // It may belong to the old Client ID.
+                    had && secret == null && r.form["clientSecret"] != null && store.data.settings.clientIds[id] != before.clientIds[id] ->
+                        " The saved Client secret was kept: if this Client ID has another one, enter it too."
+                    else -> ""
+                }
+                redirect(r.ex, "$back?ok=${q("Saved.$note")}")
             }
             "connect" -> {
                 if (provider is CookieConnector) {
@@ -1327,7 +1343,7 @@ $help</div>"""
         val label = guide?.let { env.text(it.fieldLabelName) } ?: "Client ID"
         sb.append("""<label>${h(label)}</label><input type="text" name="clientId" value="${h(p.ownClientId(env).orEmpty())}" autocomplete="off">""")
         if (guide?.needsSecret == true) {
-            sb.append("""<label>Client secret</label><input type="password" name="clientSecret" placeholder="${if (p.ownClientSecret(env) != null) "saved" else ""}" autocomplete="new-password">""")
+            sb.append(savedSecretField("Client secret", "Client secret", "clientSecret", p.ownClientSecret(env) != null, "new-password"))
         }
         if (guide?.needsRedirectUrl == true) {
             sb.append("""<label>Redirect URL (https)</label><input type="url" name="redirect" value="${h(env.store.data.settings.deezerRedirectUrl)}" placeholder="${h(env.redirectUri)}">""")
@@ -1340,6 +1356,14 @@ $help</div>"""
         )
         return sb.toString()
     }
+
+    /**
+     * The field of a secret that is never shown back: [name], and with one [saved] the box "clearsecret" that
+     * removes it, since the empty field keeps it. [empty]: the label with none saved.
+     */
+    internal fun savedSecretField(label: String, empty: String, name: String, saved: Boolean, autocomplete: String): String =
+        """<label>${h(if (saved) "$label (saved, leave empty to keep it)" else empty)}</label><input type="password" name="$name" autocomplete="$autocomplete">""" +
+            if (saved) """<label class="check inline"><input type="checkbox" name="clearsecret"> Remove the saved secret</label>""" else ""
 
     /** "&project=<number>" from a Google client ID (its project's number), for the Audience page link. */
     private fun projectOf(clientId: String?): String =
@@ -1553,13 +1577,17 @@ if (location.hash.length > 1) {
         // "Send to a service" from a File playlist: that file is the source, chosen beforehand.
         val srcPlaylist = r.query["srcPlaylist"].orEmpty()
         val body = StringBuilder(notice(r))
-        if (connected.isEmpty()) {
+        // A file sent to a service goes to a service, not back into File (nor to Last.fm's loved tracks).
+        val targets = list.filter { it.canWrite && (src == null || it.id != src.id) && (srcPlaylist.isEmpty() || it.canCreatePlaylists) }
+        // Playlists that came from a file are a source of their own, with nothing connected too.
+        val files = csvFiles().isNotEmpty()
+        if (connected.isEmpty() && (!files || dst == null && targets.isEmpty())) {
             body.append("""<div class="card">Connect a service first: <a href="/connectors">Services</a>.</div>""")
             return send(r.ex, 200, page("New sync", body.toString()))
         }
         if (src == null || dst == null) {
-            // A file sent to a service goes to a service, not back into File (nor to Last.fm's loved tracks).
-            fun options(writable: Boolean) = list.filter { !writable || (it.canWrite && (src == null || it.id != src.id) && (srcPlaylist.isEmpty() || it.canCreatePlaylists)) }
+            if (targets.none { it !is LocalFilesProvider }) body.append("""<div class="card">To put a file's playlist on a service, connect the service first: <a href="/connectors">Services</a>.</div>""")
+            fun options(writable: Boolean) = (if (writable) targets else list)
                 .joinToString("") { """<option value="${h(it.id)}"${if (!writable && it.id == src?.id) " selected" else ""}>${h(it.label(env))}</option>""" }
             body.append(
                 """<form method="get" action="/syncs/new" class="card"><label>From</label><select name="src">${options(false)}</select>
@@ -1683,7 +1711,7 @@ ${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${cove
         if (reports.isNotEmpty()) body.append("<h2>Last runs</h2>")
         for (rep in reports) {
             body.append("""<div class="card"><div class="row"><b>${Html.date(rep.startedEpoch)}</b><span class="muted">${rep.durationMs / 1000} s · source ${rep.sourceCount} · destination ${rep.targetCount}</span></div>""")
-            body.append(if (rep.error != null) """<p class="${if (rep.netError != null) "net" else "err"}">${h(rep.error)}</p>""" else """<p class="ok">+${rep.added} added · −${rep.removed} removed${if (rep.ratingsSet > 0) " · ★ ${rep.ratingsSet} ${if (rep.ratingsSet == 1) "rating" else "ratings"} set" else ""}</p>""")
+            body.append(if (rep.error != null) """<p class="${if (rep.netError != null) "net" else "err"}">${h(rep.error)}</p>""" else if (rep.stopped) """<p class="muted">Stopped with its multi sync before it started</p>""" else """<p class="ok">+${rep.added} added · −${rep.removed} removed${if (rep.ratingsSet > 0) " · ★ ${rep.ratingsSet} ${if (rep.ratingsSet == 1) "rating" else "ratings"} set" else ""}</p>""")
             rep.notes.forEach { body.append("""<p class="muted">${h(it)}</p>""") }
             // Found and refused by the target's service when added (#95): said apart from the not found.
             val refused = rep.unmatchedTracks.filter { it.id in rep.rejected }

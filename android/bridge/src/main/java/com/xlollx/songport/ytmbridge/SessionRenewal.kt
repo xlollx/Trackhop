@@ -67,6 +67,7 @@ class SessionRenewal(
     fun renew(ctx: Context, slot: String, refused: String?): Boolean {
         val app = ctx.applicationContext
         val sess = session(slot)
+        val turn = sess.turn.now
         val before = stored(app, sess)
         val current = before[tokenKey] ?: return false
         if (refused != null && current != refused) return true
@@ -82,8 +83,9 @@ class SessionRenewal(
             BridgeNet.log(service, "access not renewed${who(slot)}: ${page.problem ?: "the page gave no other session"}")
             return false
         }
+        // Signed out (or in again) while the page was open: what it gave is that session's no more.
+        if (!sess.turn.during(turn) { keep(app, sess, found) }) return false
         failedAt.remove(slot)
-        keep(app, sess, found)
         val changed = labels.filterKeys { k -> found[k] != null && found[k] != before[k] }.values
         BridgeNet.log(service, "access renewed${who(slot)} in a hidden page (" +
             changed.joinToString(", ") { "new $it" }.ifEmpty { "new session" } + " in ${(System.currentTimeMillis() - now) / 1000} s)")
