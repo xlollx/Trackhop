@@ -67,8 +67,12 @@
 /* ------------------------------------------------------------ a card */
 .hb .hb-c { width: 360px; height: 640px; border-radius: 28px; overflow: hidden; color: var(--hb-ink); font: 400 15px/1.5 var(--hb-body); isolation: isolate;
   -webkit-font-smoothing: antialiased; text-align: left; letter-spacing: normal;
-  background: radial-gradient(90% 50% at 85% 6%, color-mix(in srgb, var(--ac, #888) 22%, transparent), transparent 65%), linear-gradient(180deg, var(--g1, #222), var(--g2, #000));
+  background: linear-gradient(180deg, var(--g1, #222), var(--g2, #000));
   box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 18px 44px rgba(0,0,0,.35); }
+/* color-mix() only here: Safari before 16.2 would drop the whole background with it, and the cards' text is light. */
+@supports (background: color-mix(in srgb, red 50%, blue)) {
+  .hb .hb-c { background: radial-gradient(90% 50% at 85% 6%, color-mix(in srgb, var(--ac, #888) 22%, transparent), transparent 65%), linear-gradient(180deg, var(--g1, #222), var(--g2, #000)); }
+}
 .hb .hb-c h2, .hb .hb-c p, .hb .hb-c ol { margin: 0; padding: 0; }
 .hb .hb-c h2 { border: 0; color: inherit; }
 /* Pages style their own headings (a serif in one server look): a card's are its own. */
@@ -94,7 +98,10 @@
 .hb .hb-svgd { font-family: var(--hb-disp); }
 
 /* Covers: the picture over the name's initials (seen when there is no picture, or it does not load). */
-.hb .hb-cv { position: relative; display: block; overflow: hidden; background: radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--cc) 70%, transparent) 0 34%, transparent 35%), linear-gradient(150deg, var(--ca), var(--cb)); }
+.hb .hb-cv { position: relative; display: block; overflow: hidden; background: linear-gradient(150deg, var(--ca), var(--cb)); }
+@supports (background: color-mix(in srgb, red 50%, blue)) {
+  .hb .hb-cv { background: radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--cc) 70%, transparent) 0 34%, transparent 35%), linear-gradient(150deg, var(--ca), var(--cb)); }
+}
 /* The sleeve's tiles without a picture: patterns, not letters. */
 .hb .hb-pat .hb-ini { display: none; }
 /* On a record's label the spindle hole sits where initials would: the name's colours alone (its name is beside it). */
@@ -103,7 +110,8 @@
 .hb .hb-sleeve .hb-pat:nth-child(3n+2) { background: radial-gradient(circle, var(--cc) 0 16%, transparent 17%) 0 0 / 33.4% 33.4%, var(--cb); }
 .hb .hb-sleeve .hb-pat:nth-child(3n) { background: radial-gradient(circle at 72% 26%, #FFF3D6 0 9%, transparent 9.6%), linear-gradient(135deg, var(--ca) 0 56%, var(--cb) 56%); }
 .hb .hb-cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.hb .hb-ini { position: absolute; inset: 0; display: grid; place-items: center; font: 700 clamp(9px, 34cqw, 40px)/1 var(--hb-disp); color: rgba(255,255,255,.92); container-type: size; letter-spacing: .02em; }
+.hb .hb-ini { position: absolute; inset: 0; display: grid; place-items: center; font: 700 17px/1 var(--hb-disp); color: rgba(255,255,255,.92); container-type: size; letter-spacing: .02em; }
+@supports (width: 1cqw) { .hb .hb-ini { font-size: clamp(9px, 34cqw, 40px); } }
 .hb .hb-cv { container-type: size; }
 .hb .hb-sq { border-radius: 6px; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 6px 14px rgba(0,0,0,.35); }
 .hb .hb-duo img { filter: grayscale(1) contrast(1.1); mix-blend-mode: luminosity; }
@@ -256,7 +264,10 @@
 
 /* 08 Side A / Side B */
 .hb .hb-c-sides .hb-in { padding: 0; }
-.hb .hb-a { position: absolute; left: 0; right: 0; top: 0; height: 322px; background: linear-gradient(180deg, var(--g1), color-mix(in srgb, var(--g1) 70%, var(--g2))); }
+.hb .hb-a { position: absolute; left: 0; right: 0; top: 0; height: 322px; background: linear-gradient(180deg, var(--g1), var(--g2) 330%); }
+@supports (background: color-mix(in srgb, red 50%, blue)) {
+  .hb .hb-a { background: linear-gradient(180deg, var(--g1), color-mix(in srgb, var(--g1) 70%, var(--g2))); }
+}
 .hb .hb-a.hb-only { height: 100%; background: linear-gradient(180deg, var(--g1), var(--g2)); }
 .hb .hb-a.hb-only .hb-ft { position: absolute; left: 24px; right: 24px; bottom: 24px; }
 .hb .hb-b { position: absolute; left: 0; right: 0; top: 322px; bottom: 0; background: linear-gradient(180deg, var(--b1), var(--b2)); }
