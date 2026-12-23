@@ -6,6 +6,7 @@ import com.xlollx.songport.community.CommunityLinks
 import com.xlollx.songport.community.ReportText
 import com.xlollx.songport.community.SentReport
 import com.xlollx.songport.plugins.PluginInstaller
+import com.xlollx.songport.plugins.PluginsSwitch
 import com.xlollx.songport.server.Html.h
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonElement
@@ -51,17 +52,19 @@ internal object ServerCommunity {
     /**
      * Whether the log is about one person: nobody but the admin has a Trackhop on this server, nor had one in the
      * hours a report's log covers. When the last of the others went is kept in the data folder; asked when the
-     * server starts and when a person is added or removed ([MultiUser]), so it is not missed.
+     * server starts and when a person is added or removed ([MultiUser]), so it is not missed. While plugins are
+     * switched off nothing is written: then the day `users.json` was last written tells it.
      */
     fun alone(env: ServerEnv, now: Long = System.currentTimeMillis()): Boolean {
         if (env.permissions != null) return false
         val file = java.io.File(env.dataDir, "several-people")
         val kept = runCatching { file.readText().trim() }.getOrNull()
-        fun keep(what: String) { if (what != kept) runCatching { file.writeText(what) } }
+        fun keep(what: String) { if (PluginsSwitch.shown && what != kept) runCatching { file.writeText(what) } }
         if (MultiUser.others?.let { (root, any) -> root == env.dataDir && any() } == true) { keep("now"); return false }
         // Nothing kept, and yet people in the folder: before this version, or added while it was not running.
-        val before = kept != null || runCatching { java.io.File(env.dataDir, "users.json").readText().contains('"') }.getOrDefault(false)
-        if (!before) return true
+        val users = java.io.File(env.dataDir, "users.json")
+        val before = kept != null || runCatching { users.readText().contains('"') }.getOrDefault(false)
+        if (!before) return now - users.lastModified() >= ReportText.SINCE_MS
         val gone = kept?.toLongOrNull() ?: now.also { keep(it.toString()) }
         return now - gone >= ReportText.SINCE_MS
     }

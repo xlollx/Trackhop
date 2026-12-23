@@ -48,7 +48,7 @@ class ReportNames(env: Env, people: Collection<String> = emptyList(), private va
          * taken out of a collection, a file known by its name alone, a radio station.
          */
         val SAID = listOf(
-            Regex("""( is now called )"[^"\n]*"""") to "\"[a playlist]\"",
+            Regex("""( is now called | the source is now )"[^"\n]*"""") to "\"[a playlist]\"",
             Regex("""((?m)^.{20,}?\[shared] [^"\n]*: )"[^"\n]*"""") to "\"[a playlist]\"",
             Regex("""( listening to )[^\n:]+""") to "[a station]",
             Regex("""( only in the other version on [^:\n]{1,60}: )[^\n]+""") to "[track]",
