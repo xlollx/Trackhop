@@ -4900,7 +4900,7 @@
     <string name="plugins24_call_not_allowed">%1$s non ha il permesso di farlo: vedi Opzioni › Plugin web.</string>
     <string name="plugins24_call_key">%1$s ha di nuovo bisogno della sua chiave: vedi Opzioni › Plugin web.</string>
     <string name="plugins24_unconfirmed">Ripristinato da un backup: in attesa dell’elenco dei plugin</string>
-    <string name="plugins24_restored">Plugin web ripristinati: %1$d. Quelli aggiunti con il loro indirizzo, o su un tuo server, sono spenti: accendili in Opzioni › Plugin web.</string>
+    <string name="plugins24_restored">Plugin web ripristinati: %1$d. Sono spenti finché non leggi cosa può fare ognuno e lo consenti: Opzioni › Plugin web.</string>
     <string name="diag_read_first">Leggilo prima di pubblicarlo. Trackhop toglie chiavi, indirizzi e nomi degli account che riconosce; i nomi di playlist, brani e artisti restano.</string>
     <string name="error_playlist_cut">%1$s ha smesso di rispondere mentre Trackhop riscriveva la playlist: ora ci sono %2$d dei suoi %3$d brani. Gli altri tornano da soli la prossima volta che Trackhop la legge: avvia di nuovo la sync.</string>
     <string name="first_group_key">Con una tua chiave gratuita</string>
@@ -5107,4 +5107,8 @@
     <string name="community_never_arrived">Non è arrivata: nel nostro database non c’è niente di lei. Puoi inviarla di nuovo.</string>
     <string name="community_not_looked">Adesso non è stato possibile cercarla. Riprova più tardi.</string>
     <string name="community_not_kept">Non è stato inviato niente: la chiave che permette di cancellare la segnalazione non si è potuta salvare su questo dispositivo. La memoria è piena?</string>
+    <string name="plugins24_backup_title">Dal tuo backup</string>
+    <string name="plugins24_backup_desc">Questi plugin erano in uso dove è stato fatto il backup. Ognuno si accende dopo che hai letto cosa può fare e lo hai consentito.</string>
+    <string name="plugins24_from_backup">Ripristinato da un backup: spento finché non lo consenti</string>
+    <string name="plugins24_key_kept">La chiave del backup è conservata. Scrivine un’altra solo per cambiarla.</string>
 </resources>

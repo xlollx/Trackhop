@@ -148,9 +148,11 @@ switched off by the list (`off`).
   installed. No new format number: 2.4.5 and before skip it.
 - Encrypted full backup: also `secrets.pluginKeys`, each key with the address it was given for. Not in `vault`, where an
   older version would take it for a service's sign-in.
-- Restoring: what is installed stays. One "of the list" is off until the signed list has it, and then is the list's copy; it
-  comes on by itself only if that is what was agreed to. One added by its address or on the user's server comes in turned
-  off. A key goes back only to the same scheme, host and port. On a shared server only the admin's import brings plugins.
+- Restoring: what is installed stays. Whatever comes in is off (`InstalledPlugin.restored`), of the list or not: a file is no
+  consent. The page names those that were in use where the backup was made (`wasOn`) and offers each one: its first
+  switch-on is the consent sheet, with what was allowed there ticked (never "change playlists") and its key kept. One "of the
+  list" waits until the signed list has it, and then is the list's copy. A backup made before the consent still says which
+  were in use. A key goes back only to the same scheme, host and port. On a shared server only the admin's import brings plugins.
 
 ## Where it is built (phase 1)
 

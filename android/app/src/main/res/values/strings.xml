@@ -4908,7 +4908,7 @@
     <string name="plugins24_call_not_allowed">%1$s is not allowed to do this: see Settings › Web plugins.</string>
     <string name="plugins24_call_key">%1$s needs its key again: see Settings › Web plugins.</string>
     <string name="plugins24_unconfirmed">Restored from a backup: waiting for the plugin list</string>
-    <string name="plugins24_restored">Web plugins restored: %1$d. Those added by their address, or on a server of yours, are off: turn them on in Settings › Web plugins.</string>
+    <string name="plugins24_restored">Web plugins restored: %1$d. They are off until you read what each one may do and allow it: Settings › Web plugins.</string>
     <string name="diag_read_first">Read it before you post it. Trackhop takes out the keys, addresses and account names it recognizes; names of playlists, songs and artists stay.</string>
     <string name="error_playlist_cut">%1$s stopped answering while Trackhop was writing the playlist again: %2$d of its %3$d songs are there now. The rest go back by themselves the next time Trackhop reads it: run the sync again.</string>
     <string name="first_group_key">With a free key of yours</string>
@@ -5116,4 +5116,8 @@
     <string name="community_never_arrived">It did not arrive: nothing of it is in our database. You can send it again.</string>
     <string name="community_not_looked">Could not look for it now. Try again later.</string>
     <string name="community_not_kept">Nothing was sent: the key that lets you delete the report could not be saved on this device. Is its storage full?</string>
+    <string name="plugins24_backup_title">From your backup</string>
+    <string name="plugins24_backup_desc">These plugins were in use where the backup was made. Each one comes on after you read what it may do and allow it.</string>
+    <string name="plugins24_from_backup">Restored from a backup: off until you allow it</string>
+    <string name="plugins24_key_kept">The key from the backup is kept. Type another only to change it.</string>
 </resources>

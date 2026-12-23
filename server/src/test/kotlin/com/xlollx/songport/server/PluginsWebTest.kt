@@ -255,6 +255,28 @@ class PluginsWebTest {
         assertEquals("false", p.s("enabled"))
         assertEquals("true", p.s("keyMissing"))
         assertEquals(pluginBase, p.s("address"))
+        // On only after its sheet, by the API, the page and the command line.
+        assertEquals("true true", "${p.s("restored")} ${p.s("wasOn")}")
+        val (no, why) = api("POST", "plugins/org.example.home", """{"enabled": true, "allow": ["playlists", "write"]}""")
+        assertEquals(409, no)
+        assertTrue(why.toString(), why.toString().contains("POST /plugins/find"))
+        assertEquals("nothing else changed either", setOf("playlists"), ServerPlugins.store(env).get("org.example.home")!!.granted)
+        fun page(path: String, form: String? = null) = client.send(HttpRequest.newBuilder(URI("$base$path")).header("Authorization", basic).header("Origin", base).header("Content-Type", "application/x-www-form-urlencoded")
+            .method(if (form == null) "GET" else "POST", form?.let { HttpRequest.BodyPublishers.ofString(it) } ?: HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString())
+        val offered = page("/settings/plugins").body()
+        assertTrue(offered, offered.substringAfter("From your backup").substringBefore("</ul>").let { "in use where the backup was made" in it && "Home music" in it && "See what it may do" in it })
+        page("/settings/plugins", "action=toggle&id=org.example.home&on=1")
+        assertFalse(ServerPlugins.store(env).get("org.example.home")!!.enabled)
+        val sheet = page("/settings/plugins", "action=find&address=org.example.home").headers().firstValue("Location").get()
+        val shown = page(sheet).body()
+        assertTrue(shown, "Allow Home music?" in shown && """value="playlists" checked""" in shown && """value="search" checked""" !in shown && """value="write" checked""" !in shown)
+        val out = ByteArrayOutputStream()
+        assertEquals(0, Cli.run(listOf("--url", base, "--token", token, "plugins"), emptyMap(), PrintStream(out), PrintStream(out)) { tmp.root })
+        assertTrue(out.toString(), out.toString().contains("from a backup, in use there: trackhop plugins add org.example.home"))
+        page("/settings/plugins", "action=allow&token=${sheet.substringAfter("consent=")}&cap=playlists&key=k3y")
+        val on = api("GET", "plugins").second["installed"]!!.jsonArray.single().jsonObject
+        assertEquals("true false false", "${on.s("enabled")} ${on.s("restored")} ${on.s("keyMissing")}")
+        assertFalse(page("/settings/plugins").body().contains("From your backup"))
     }
 
     /** An update that moves a plugin: old and new address on the page, in the API and on the command line, and the key stays behind. */

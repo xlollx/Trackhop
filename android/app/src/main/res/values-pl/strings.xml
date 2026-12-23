@@ -5219,7 +5219,7 @@
     <string name="plugins24_call_not_allowed">%1$s: wtyczka nie ma na to zgody. Zobacz Ustawienia › Wtyczki internetowe.</string>
     <string name="plugins24_call_key">%1$s: wtyczka znów potrzebuje klucza. Zobacz Ustawienia › Wtyczki internetowe.</string>
     <string name="plugins24_unconfirmed">Przywrócona z kopii zapasowej: czeka na listę wtyczek</string>
-    <string name="plugins24_restored">Przywrócone wtyczki internetowe: %1$d. Dodane przez adres lub działające na twoim serwerze są wyłączone: włącz je w Ustawienia › Wtyczki internetowe.</string>
+    <string name="plugins24_restored">Przywrócone wtyczki internetowe: %1$d. Są wyłączone, dopóki nie przeczytasz, co każda może robić, i na to nie zezwolisz: Ustawienia › Wtyczki internetowe.</string>
     <string name="diag_read_first">Przeczytaj, zanim opublikujesz. Trackhop usuwa klucze, adresy i nazwy kont, które rozpozna; nazwy playlist, utworów i wykonawców zostają.</string>
     <string name="error_playlist_cut">%1$s przestał odpowiadać, gdy Trackhop zapisywał playlistę od nowa: jest w niej teraz %2$d z %3$d utworów. Pozostałe wrócą same, gdy Trackhop znów ją odczyta: uruchom synchronizację ponownie.</string>
     <string name="first_group_key">Z twoim własnym, darmowym kluczem</string>
@@ -5426,4 +5426,8 @@
     <string name="community_never_arrived">Nie dotarło: w naszej bazie danych nic z niego nie ma. Możesz wysłać je ponownie.</string>
     <string name="community_not_looked">Nie udało się teraz poszukać. Spróbuj później.</string>
     <string name="community_not_kept">Nic nie wysłano: klucza, którym można usunąć zgłoszenie, nie udało się zapisać na tym urządzeniu. Czy pamięć jest pełna?</string>
+    <string name="plugins24_backup_title">Z twojej kopii zapasowej</string>
+    <string name="plugins24_backup_desc">Te wtyczki były używane tam, gdzie powstała kopia. Każda włączy się, gdy przeczytasz, co może robić, i na to zezwolisz.</string>
+    <string name="plugins24_from_backup">Przywrócona z kopii zapasowej: wyłączona, dopóki na nią nie zezwolisz</string>
+    <string name="plugins24_key_kept">Klucz z kopii zapasowej został zachowany. Wpisz inny tylko, aby go zmienić.</string>
 </resources>

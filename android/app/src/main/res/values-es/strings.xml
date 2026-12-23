@@ -4906,7 +4906,7 @@
     <string name="plugins24_call_not_allowed">%1$s no tiene permiso para hacer esto: mira Ajustes › Plugins web.</string>
     <string name="plugins24_call_key">%1$s necesita su clave otra vez: mira Ajustes › Plugins web.</string>
     <string name="plugins24_unconfirmed">Restaurado de una copia: a la espera de la lista de plugins</string>
-    <string name="plugins24_restored">Plugins web restaurados: %1$d. Los añadidos por su dirección, o en un servidor tuyo, están apagados: enciéndelos en Ajustes › Plugins web.</string>
+    <string name="plugins24_restored">Plugins web restaurados: %1$d. Están apagados hasta que leas qué puede hacer cada uno y lo permitas: Ajustes › Plugins web.</string>
     <string name="diag_read_first">Léelo antes de publicarlo. Trackhop quita las claves, direcciones y nombres de cuentas que reconoce; los nombres de playlists, canciones y artistas se quedan.</string>
     <string name="error_playlist_cut">%1$s dejó de responder mientras Trackhop volvía a escribir la playlist: ahora tiene %2$d de sus %3$d canciones. Las demás vuelven solas la próxima vez que Trackhop la lea: ejecuta la sincronización de nuevo.</string>
     <string name="first_group_key">Con una clave tuya gratuita</string>
@@ -5113,4 +5113,8 @@
     <string name="community_never_arrived">No llegó: en nuestra base de datos no hay nada de él. Puedes enviarlo otra vez.</string>
     <string name="community_not_looked">No se ha podido buscar ahora. Inténtalo más tarde.</string>
     <string name="community_not_kept">No se ha enviado nada: la clave que permite borrar el informe no se ha podido guardar en este dispositivo. ¿Está lleno el almacenamiento?</string>
+    <string name="plugins24_backup_title">De tu copia</string>
+    <string name="plugins24_backup_desc">Estos plugins estaban en uso donde se hizo la copia. Cada uno se enciende después de que leas qué puede hacer y lo permitas.</string>
+    <string name="plugins24_from_backup">Restaurado de una copia: apagado hasta que lo permitas</string>
+    <string name="plugins24_key_kept">Se conserva la clave de la copia. Escribe otra solo para cambiarla.</string>
 </resources>

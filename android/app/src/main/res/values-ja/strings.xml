@@ -4743,7 +4743,7 @@
     <string name="plugins24_call_not_allowed">%1$s にはこの操作が許可されていません。「設定 › ウェブプラグイン」を確認してください。</string>
     <string name="plugins24_call_key">%1$s のキーがもう一度必要です。「設定 › ウェブプラグイン」を確認してください。</string>
     <string name="plugins24_unconfirmed">バックアップから復元：プラグインリストを待っています</string>
-    <string name="plugins24_restored">復元したウェブプラグイン：%1$d 件。アドレスで追加したものと自分のサーバーのものはオフになっています。「設定 › ウェブプラグイン」でオンにしてください。</string>
+    <string name="plugins24_restored">復元したウェブプラグイン：%1$d 件。それぞれに何ができるかを確認して許可するまではオフです（設定 › ウェブプラグイン）。</string>
     <string name="diag_read_first">公開する前に中身を確認してください。Trackhop は認識できたキー、アドレス、アカウント名を取り除きますが、プレイリスト、曲、アーティストの名前は残ります。</string>
     <string name="error_playlist_cut">Trackhop がプレイリストを書き直している間に %1$s が応答しなくなりました。現在、%3$d 曲中 %2$d 曲が入っています。残りは、次に Trackhop がプレイリストを読み込むときに自動で戻ります。同期をもう一度実行してください。</string>
     <string name="first_group_key">自分の無料キーを使う</string>
@@ -4950,4 +4950,8 @@
     <string name="community_never_arrived">届いていません。データベースには何も残っていません。もう一度送信できます。</string>
     <string name="community_not_looked">今は探せませんでした。後でもう一度お試しください。</string>
     <string name="community_not_kept">何も送信されていません。レポートを削除するためのキーをこの端末に保存できませんでした。ストレージがいっぱいではありませんか？</string>
+    <string name="plugins24_backup_title">バックアップから</string>
+    <string name="plugins24_backup_desc">これらのプラグインは、バックアップを作成した環境で使われていました。何ができるかを確認して許可すると、それぞれオンになります。</string>
+    <string name="plugins24_from_backup">バックアップから復元：許可するまでオフ</string>
+    <string name="plugins24_key_kept">バックアップのキーが保持されています。変更する場合だけ入力してください。</string>
 </resources>

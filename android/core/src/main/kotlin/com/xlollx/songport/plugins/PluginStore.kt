@@ -36,6 +36,10 @@ data class InstalledPlugin(
     val installedAt: Long = 0,
     /** Brought by a backup as one of the list ([delisted] meanwhile): it works once the signed list says it is, with that copy. */
     val unconfirmed: Boolean = false,
+    /** Brought by a backup and not looked at here yet: off until the user reads what it may do and allows it ([PluginStore.restored], [PluginStore.install]). */
+    val restored: Boolean = false,
+    /** With [restored]: it was in use where the backup was made. */
+    val wasOn: Boolean = false,
 ) {
     /** The manifest, read again (null only if this file was edited by hand into something invalid); a built-in plugin's is the app's own. */
     val parsed: PluginManifest? by lazy { BuiltInPlugins.all[id] ?: (PluginManifests.parse(manifest) as? PluginManifests.Parsed.Ok)?.manifest }
@@ -95,6 +99,7 @@ class PluginStore(
      * declares) and, for a plugin that needs one, the user's [key]. An earlier install of the same
      * id is wiped first: a new install starts clean. One built into Trackhop that is here already stays
      * as it is (only what is allowed changes): adding it twice must not lose the reports it sent.
+     * One a backup brought ([restored]) keeps the key that came with it, when none is typed and the server is the same.
      */
     fun install(candidate: PluginInstaller.Candidate, granted: Set<Capability>, key: String? = null): InstalledPlugin {
         val m = candidate.manifest
@@ -102,8 +107,10 @@ class PluginStore(
         builtIn[m.id]?.let { require(m == it) { "this plugin is built into Trackhop" } }
         require(granted.all { m.has(it) }) { "a capability the plugin does not declare" }
         require(granted.isNotEmpty()) { "at least one capability" }
-        if (m.auth is PluginAuth.Key) require(key != null && validKey(key)) { "the plugin needs its key" }
         synchronized(lock) {
+            val kept = load().firstOrNull { it.id == m.id && it.restored && origin(it.base) == origin(base) }?.let { key(m.id) }
+            val use = key?.takeIf { it.isNotBlank() } ?: kept
+            if (m.auth is PluginAuth.Key) require(use != null && validKey(use)) { "the plugin needs its key" }
             require(candidate.listed || load().none { it.id == m.id && it.listed }) { "a plugin of the list with this id is installed" }
             if (m.id in builtIn) load().firstOrNull { it.id == m.id }?.let { here ->
                 val again = here.copy(granted = granted.map { it.key }.toSet(), enabled = true)
@@ -113,12 +120,24 @@ class PluginStore(
             wipe(m.id)
             val p = InstalledPlugin(m.id, m.toJson(), base, candidate.listed, granted.map { it.key }.toSet(), installedAt = clock())
             save(load().filter { it.id != m.id } + p)
-            if (m.auth is PluginAuth.Key) vault.set(vaultId(m.id), Tokens(accessToken = key!!.trim()))
+            if (m.auth is PluginAuth.Key) vault.set(vaultId(m.id), Tokens(accessToken = use!!.trim()))
             return p
         }
     }
 
-    fun setEnabled(id: String, enabled: Boolean) = update(id) { it.copy(enabled = enabled) }
+    /** One a backup brought does not come on here: only [install] does that, after the consent sheet. */
+    fun setEnabled(id: String, enabled: Boolean) = update(id) {
+        require(!enabled || !it.restored) { "restored from a backup: what it may do has to be allowed first" }
+        it.copy(enabled = enabled)
+    }
+
+    /**
+     * The plugin [id] a backup brought, for the consent sheet: what was allowed there (never to change playlists: that is ticked
+     * by hand), and whether its key came too. Null when it is none, and while the list has not confirmed it.
+     */
+    fun restored(id: String): PluginInstaller.Candidate? = get(id)?.takeIf { it.restored && !it.delisted }?.let { p ->
+        p.parsed?.let { PluginInstaller.Candidate(it, p.base, p.listed, before = p.grantedCapabilities() - Capability.WRITE, keyKept = it.auth is PluginAuth.Key && hasKey(id)) }
+    }
 
     /** The user changed what the plugin may do; never more than it declares. */
     fun setGranted(id: String, granted: Set<Capability>) = update(id) { p ->
@@ -183,10 +202,10 @@ class PluginStore(
                     !p.unconfirmed && entry.manifest.toJson() == p.manifest -> p.copy(delisted = false, pending = null)
                     // From an address of its own to the user's server: another plugin in fact, to be added anew.
                     entry.manifest.web.selfHosted && p.parsed?.web?.selfHosted == false -> p.copy(delisted = true, pending = null)
-                    // From a backup: the list's copy, never what the file says; off when that is not what was agreed to there.
-                    p.unconfirmed -> applied(p, entry.manifest).let { n ->
+                    // From a backup: the list's copy, never what the file says. Off: nobody allowed it here yet, so there is no update to ask about either.
+                    p.unconfirmed || p.restored -> applied(p, entry.manifest).let { n ->
                         if (origin(n.base) != origin(p.base)) vault.clear(vaultId(p.id))
-                        n.copy(delisted = false, unconfirmed = false, pending = null, enabled = p.enabled && PluginChange.of(p, entry.manifest).isEmpty())
+                        n.copy(delisted = false, unconfirmed = false, pending = null, enabled = false, restored = true)
                     }
                     PluginChange.of(p, entry.manifest).isNotEmpty() -> p.copy(delisted = false, pending = entry.manifest.toJson())
                     else -> applied(p, entry.manifest).copy(delisted = false, pending = null)
@@ -200,13 +219,13 @@ class PluginStore(
     }
 
     /** What a backup keeps of the plugins installed here: not those built into Trackhop, which each device's person adds there. */
-    fun saved(): List<SavedPlugin> = all().filter { it.id !in builtIn }.map { SavedPlugin(it.id, it.manifest, it.base, it.listed, it.granted, it.enabled) }
+    fun saved(): List<SavedPlugin> = all().filter { it.id !in builtIn }.map { SavedPlugin(it.id, it.manifest, it.base, it.listed, it.granted, it.enabled || it.restored && it.wasOn) }
 
     /**
      * Brings in the plugins of a backup ([list]) this build would add ([policy]) and that are not here:
-     * one already installed stays as it is. The file is not trusted for more than the user can see: one of
-     * the list works only once the signed list has it, as the list has it ([InstalledPlugin.unconfirmed]);
-     * one added by its address, or on a server of the user's, comes in turned off, its address in sight.
+     * one already installed stays as it is. The file is not trusted for more than the user can see: every one
+     * comes in turned off, and comes on only after the consent sheet ([InstalledPlugin.restored]); one of
+     * the list, once the signed list has it, as the list has it ([InstalledPlugin.unconfirmed]).
      * Returns the ids brought in.
      */
     fun restore(list: List<SavedPlugin>, policy: PluginPolicy): Set<String> = synchronized(lock) {
@@ -217,7 +236,7 @@ class PluginStore(
             if (m.id in builtIn || !s.listed && m.id.startsWith(PluginInstaller.OWN)) return@mapNotNull null
             InstalledPlugin(
                 m.id, m.toJson(), base, s.listed, s.granted.filter { k -> Capability.of(k)?.let(m::has) == true }.toSet(),
-                enabled = s.enabled && s.listed && !m.web.selfHosted, delisted = s.listed, unconfirmed = s.listed, installedAt = clock(),
+                enabled = false, delisted = s.listed, unconfirmed = s.listed, installedAt = clock(), restored = true, wasOn = s.enabled,
             ).takeIf { it.granted.isNotEmpty() && policy.allows(it) }
         }
         if (new.isNotEmpty()) { new.forEach { wipe(it.id) }; save(here + new) }

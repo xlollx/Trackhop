@@ -4897,7 +4897,7 @@
     <string name="plugins24_call_not_allowed">%1$s darf das nicht: siehe Einstellungen › Web-Plugins.</string>
     <string name="plugins24_call_key">%1$s braucht seinen Schlüssel noch einmal: siehe Einstellungen › Web-Plugins.</string>
     <string name="plugins24_unconfirmed">Aus einer Sicherung wiederhergestellt: wartet auf die Plugin-Liste</string>
-    <string name="plugins24_restored">Wiederhergestellte Web-Plugins: %1$d. Die per Adresse hinzugefügten oder auf einem eigenen Server sind aus: Schalte sie unter Einstellungen › Web-Plugins ein.</string>
+    <string name="plugins24_restored">Wiederhergestellte Web-Plugins: %1$d. Sie sind aus, bis du gelesen hast, was jedes darf, und es erlaubst: Einstellungen › Web-Plugins.</string>
     <string name="diag_read_first">Lies es, bevor du es veröffentlichst. Trackhop entfernt Schlüssel, Adressen und Kontonamen, die es erkennt; Namen von Playlists, Songs und Künstlern bleiben.</string>
     <string name="error_playlist_cut">%1$s hat nicht mehr geantwortet, während Trackhop die Playlist neu geschrieben hat: Jetzt sind %2$d ihrer %3$d Titel da. Die übrigen kommen von selbst zurück, sobald Trackhop sie wieder liest: Starte die Synchronisierung noch einmal.</string>
     <string name="first_group_key">Mit einem eigenen, kostenlosen Schlüssel</string>
@@ -5104,4 +5104,8 @@
     <string name="community_never_arrived">Er ist nicht angekommen: In unserer Datenbank ist nichts davon. Du kannst ihn noch einmal senden.</string>
     <string name="community_not_looked">Die Suche ist gerade nicht möglich. Versuche es später noch einmal.</string>
     <string name="community_not_kept">Nichts wurde gesendet: Der Schlüssel, mit dem du den Bericht löschen kannst, ließ sich auf diesem Gerät nicht speichern. Ist der Speicher voll?</string>
+    <string name="plugins24_backup_title">Aus deiner Sicherung</string>
+    <string name="plugins24_backup_desc">Diese Plugins waren dort in Gebrauch, wo die Sicherung erstellt wurde. Jedes geht erst an, wenn du gelesen hast, was es darf, und es erlaubst.</string>
+    <string name="plugins24_from_backup">Aus einer Sicherung wiederhergestellt: aus, bis du es erlaubst</string>
+    <string name="plugins24_key_kept">Der Schlüssel aus der Sicherung bleibt erhalten. Gib nur dann einen neuen ein, wenn du ihn ändern willst.</string>
 </resources>

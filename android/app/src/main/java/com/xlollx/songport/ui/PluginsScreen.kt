@@ -123,12 +123,20 @@ fun PluginsDialog(onClose: () -> Unit) {
                 ) {
                     message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
                     CommunitySection(version, offered = remember(snapshot) { installer.community(snapshot) != null }, onAdd = { consent = installer.community(snapshot) }) { version++ }
+                    // What a backup brought: which were in use there, each with the sheet that turns it on.
+                    val fromBackup = installed.filter { it.restored && it.wasOn && AppPlugins.policy.allows(it) }
+                    if (fromBackup.isNotEmpty()) PrefSection(stringResource(R.string.plugins24_backup_title), accent = JobColor.PINK, description = stringResource(R.string.plugins24_backup_desc)) {
+                        fromBackup.forEach { p ->
+                            PrefRow(Icons.Filled.Extension, p.parsed?.name ?: p.id, statusOf(ctx, p), enabled = !p.delisted) { consent = store.restored(p.id) }
+                        }
+                    }
                     if (installed.isNotEmpty()) PrefSection(stringResource(R.string.plugins24_installed), accent = JobColor.PINK) {
                         installed.forEach { p ->
                             val m = p.parsed ?: return@forEach
                             val usable = !p.delisted && AppPlugins.policy.allows(p)
                             PrefSwitch(Icons.Filled.Extension, m.name, statusOf(ctx, p), checked = p.enabled && usable, enabled = usable) { on ->
-                                change { store.setEnabled(p.id, on) }
+                                // One of a backup comes on through its sheet, never by the switch alone.
+                                if (on && p.restored) consent = store.restored(p.id) else change { store.setEnabled(p.id, on) }
                             }
                             PrefRow(null, stringResource(R.string.plugins24_manage)) { details = p.id }
                         }
@@ -283,8 +291,8 @@ private fun PluginCatalogRow(e: PluginCatalog.Entry, isInstalled: Boolean, onCli
 private fun ConsentDialog(c: PluginInstaller.Candidate, onDismiss: () -> Unit, onAllow: (Set<Capability>, String?) -> Unit) {
     val ctx = LocalContext.current
     val m = c.manifest
-    // Reading is ticked to start with; changing the user's playlists only when the user ticks it.
-    var granted by remember { mutableStateOf(m.capabilities.filter { it != Capability.WRITE }.toSet()) }
+    // Reading is ticked to start with (of a backup: what was allowed there); changing the user's playlists only when the user ticks it.
+    var granted by remember { mutableStateOf(c.ticked) }
     var key by remember { mutableStateOf("") }
     val auth = m.auth as? PluginAuth.Key
     AlertDialog(
@@ -308,12 +316,13 @@ private fun ConsentDialog(c: PluginInstaller.Candidate, onDismiss: () -> Unit, o
                         key, { key = it }, singleLine = true, label = { Text(stringResource(R.string.plugins24_key_label, auth.label)) },
                         visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     )
+                    if (c.keyKept) Text(stringResource(R.string.plugins24_key_kept), style = MaterialTheme.typography.bodySmall)
                     auth.help?.let { help -> TextButton(onClick = { openUrl(ctx, help) }) { Text(stringResource(R.string.plugins24_key_help)) } }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onAllow(granted, key.takeIf { auth != null }) }, enabled = granted.isNotEmpty() && (auth == null || PluginStore.validKey(key))) {
+            TextButton(onClick = { onAllow(granted, key.takeIf { auth != null && it.isNotBlank() }) }, enabled = granted.isNotEmpty() && (auth == null || PluginStore.validKey(key) || c.keyKept && key.isBlank())) {
                 Text(stringResource(R.string.plugins24_allow))
             }
         },
@@ -345,6 +354,7 @@ private fun statusOf(ctx: android.content.Context, p: InstalledPlugin): String =
         p.unconfirmed -> ctx.getString(R.string.plugins24_unconfirmed)
         p.delisted -> ctx.getString(R.string.plugins24_delisted)
         !AppPlugins.policy.allows(p) -> ctx.getString(R.string.plugins24_not_used)
+        p.restored -> ctx.getString(R.string.plugins24_from_backup)
         else -> null
     },
     ctx.getString(R.string.plugins24_update_waiting).takeIf { p.pending != null },

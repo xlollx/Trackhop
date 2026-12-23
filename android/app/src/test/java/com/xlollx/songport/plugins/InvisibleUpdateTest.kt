@@ -312,6 +312,35 @@ class InvisibleUpdateTest {
         assertTrue(ctx.filesDir.walk().none { it.name.contains("community") })
     }
 
+    /** A backup with web plugins, brought in once they are on: they wait for their sheet, and the Bridge's accounts and syncs are as they were. */
+    @Test fun aBackupWithWebPluginsLeavesTheBridgeAsItIs() {
+        val force = PluginsSwitch::class.java.getDeclaredField("force").apply { isAccessible = true }
+        try {
+            force.set(null, true)
+            install(Age.CURRENT)
+            val store = start()
+            // As at the start, without the work that asks for the list right after (no WorkManager here).
+            Providers.pluginSources = PluginSources(AppPlugins.store(ctx), AppPlugins.web(ctx), AppPlugins.policy).let { p -> { p } }
+            val manifest = """{"manifest": 1, "id": "org.example.music", "kind": "web", "name": "Music", "version": "1.0.0", "description": "Test plugin.",
+                "author": "Tests", "license": "MIT", "source": "https://github.com/example/music", "official": true, "play": true,
+                "minAppVersion": {"android": "2.4.0", "desktop": "2.4.0", "docker": "2.4.0"}, "capabilities": {"playlists": true},
+                "auth": {"type": "none"}, "web": {"base": "https://music.example.org/v1"}}"""
+            val file = com.xlollx.songport.data.ConfigBackup.read(com.xlollx.songport.data.ConfigBackup.export(env, "test"))
+            val s = com.xlollx.songport.data.ConfigBackup.import(env, file.copy(plugins = listOf(SavedPlugin("org.example.music", manifest, "https://music.example.org/v1", listed = true, granted = setOf("playlists")))))
+            assertEquals(1, s.plugins)
+            val p = AppPlugins.store(ctx).get("org.example.music")!!
+            assertTrue(p.restored && p.wasOn && !p.enabled)
+            assertTrue(Providers.pluginSourcesOffered().isEmpty())
+            if (!BridgePlugin.builtIn) assertEquals(everyAccount, signIns())
+            val before = json.decodeFromString<StoreData>(saved)
+            assertEquals(before.settings.connectors, Providers.connectors().map { it.id })
+            assertEquals(before.jobs.map { it.id to it.enabled }.toSet(), store.data.jobs.map { it.id to it.enabled }.toSet())
+        } finally {
+            force.set(null, null)
+            AppPlugins::class.java.declaredFields.filter { it.name in setOf("store", "web", "sources", "community") }.forEach { it.isAccessible = true; it.set(null, null) }
+        }
+    }
+
     @Test fun anotherAppDeclaringItselfAPluginNeverTakesTheBridgesPlace() {
         assumeFalse(BridgePlugin.builtIn)
         install(Age.CURRENT, pkg = "org.example.aaa", cert = STRANGER)
