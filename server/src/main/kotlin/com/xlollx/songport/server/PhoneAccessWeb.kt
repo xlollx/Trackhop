@@ -138,12 +138,12 @@ private fun networkField(list: List<PhoneDoor.Around>): String {
     }
 }
 
-private fun firewallNote(): String {
+private fun firewallNote(port: Int): String {
     val os = System.getProperty("os.name").orEmpty()
     return when {
         os.startsWith("Windows", true) -> """<p class="warn"><b>Windows may ask</b> whether Trackhop can use your network: choose <b>Allow</b>. If you cancel, Windows blocks phones and does not ask again.</p>"""
         os.startsWith("Mac", true) -> """<p class="muted">If macOS asks whether Trackhop may accept incoming connections, choose <b>Allow</b>.</p>"""
-        else -> """<p class="muted">If this computer has a firewall on (ufw, firewalld), it has to let the port in.</p>"""
+        else -> """<p class="muted">If this computer has a firewall on (ufw, firewalld), it has to let TCP port $port in.</p>"""
     }
 }
 
@@ -153,7 +153,7 @@ private fun Web.offView(body: StringBuilder, door: PhoneDoor, owner: Boolean) {
     if (!owner) return
     body.append("""<form method="post" action="$AT" class="card"><input type="hidden" name="action" value="on"><h3>Turn it on</h3>${networkField(door.around(fresh = true))}
 <p class="muted">Only on the networks you choose: on another Wi-Fi (a café, an office) it closes by itself. This computer goes on without a password.</p>
-${passwordField("Password for the phones")}${firewallNote()}
+${passwordField("Password for the phones")}${firewallNote(door.nextPort)}
 <p><button>Turn on and show the code</button></p></form>""")
     body.append("""<div class="card"><h3>Good to know</h3><p class="muted">$HTTP_NOTE</p>$CANNOT</div>""")
 }
@@ -259,7 +259,7 @@ private fun Web.pairView(r: Web.Req, door: PhoneDoor) {
         """<a class="button ${if (a == at) "" else "secondary"}" href="$AT?pair=1&amp;at=${q(a)}"${if (a == at) " aria-current=\"true\"" else ""}>$label</a>"""
     } + "</p>")
     body.append("</div>")
-    body.append("""<div class="card"><h3>No camera?</h3><p>On the phone open <code>${h(at)}</code> and type</p><p style="font-size:1.9em;font-weight:700;letter-spacing:.12em;margin:.2em 0"><code>${PhoneView.spaced(code.short)}</code></p>
+    body.append("""<div class="card"><h3>No camera?</h3><p>On the phone open <code style="white-space:nowrap">${h(at)}</code> and type</p><p style="font-size:1.9em;font-weight:700;letter-spacing:.12em;margin:.2em 0"><code>${PhoneView.spaced(code.short)}</code></p>
 <p class="muted">The phone has to be on ${if (at == away) "your Tailscale network" else "the same Wi-Fi as this computer"}.</p></div>""")
     body.append("""<div class="card"><h3>Then, on the home screen</h3><p class="muted">The phone shows these steps too, after pairing.</p>${PhoneView.steps()}</div>""")
     body.append("""<div class="actions">$again <a class="button secondary" href="$AT">Done</a></div>""")

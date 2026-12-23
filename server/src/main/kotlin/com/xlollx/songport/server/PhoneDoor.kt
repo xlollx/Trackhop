@@ -152,6 +152,9 @@ internal class PhoneDoor(
         trouble = problem
     }
 
+    /** The port it will most likely use, for the page to name before it is on. */
+    val nextPort: Int get() = access.port.takeIf { it != 0 } ?: firstPort
+
     /** The port kept from before while it is free, else the first free of ten. */
     private fun freePort(): Int? = (listOf(access.port).filter { it != 0 } + (firstPort until firstPort + 10)).firstOrNull { p ->
         open.keys.any { it.port == p } || (nets.map { it.net.address } + InetAddress.getLoopbackAddress()).all { a ->
