@@ -5172,6 +5172,9 @@
     <string name="key_next">Готово, дальше</string>
     <string name="key_have_id">У меня уже есть Client ID</string>
     <string name="key_come_back">Потом вернитесь сюда: приложение останется на этом шаге.</string>
+    <string name="key_id_wrong">Это не Client ID. Скопируйте только Client ID, целиком, без пробелов и веб-адреса.</string>
+    <string name="key_id_secret">Это Client secret. Сюда нужен Client ID: он на той же странице.</string>
+    <string name="key_no_browser">Нет браузера, который откроет эту страницу. Скопируйте её адрес:</string>
     <string name="key_here_again">Вы остановились здесь. Когда закончите, нажмите «Готово, дальше».</string>
     <string name="key_open_site">Открыть %1$s</string>
     <string name="key_open_app">Открыть ваше приложение в %1$s</string>

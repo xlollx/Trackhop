@@ -39,6 +39,36 @@ class KeyStepsTest {
         assertNull(KeySteps.back("tidal", step(1)))
     }
 
+    private val spotifyId = "0123456789abcdef0123456789ABCDEF"
+    private val googleId = "123456789012-a1b2c3d4.apps.googleusercontent.com"
+
+    @Test fun anIdIsTakenAsItIsOrOutOfWhatItWasCopiedWith() {
+        for (text in listOf(spotifyId, "  $spotifyId\n", "Client ID: $spotifyId", "client_id=$spotifyId", "https://developer.spotify.com/dashboard/$spotifyId", "https://developer.spotify.com/dashboard/$spotifyId/settings?x=1"))
+            assertEquals(text, spotifyId, KeyId.of("spotify", text))
+        for (text in listOf(googleId, "$googleId ", "Client ID $googleId", "https://console.cloud.google.com/auth/clients/$googleId?project=mine", """{"client_id":"$googleId", "client_secret":"GOCSPX-abc"}"""))
+            assertEquals(text, googleId, KeyId.of("youtube", text))
+        assertEquals("another form is Google's to judge", "123-abc.apps.example", KeyId.of("youtube", "123-abc.apps.example"))
+        assertEquals("AbC-12_x", KeyId.of("tidal", " AbC-12_x "))
+        assertEquals("nothing is known of a TIDAL id's form", "GOCSPX-abc", KeyId.of("tidal", "GOCSPX-abc"))
+    }
+
+    @Test fun whatCannotBeAnIdIsRefused() {
+        val other = spotifyId.reversed()
+        for (text in listOf("", " ", "abc123", spotifyId.dropLast(1), spotifyId + "0", spotifyId.replace('a', 'g'), spotifyId.chunked(16).joinToString(" "),
+            "$spotifyId $other", "Client secret: $spotifyId", "https://developer.spotify.com/dashboard", "me@example.com"))
+            assertNull(text, KeyId.of("spotify", text))
+        for (text in listOf("GOCSPX-abc", " GOCSPX-abc ", "Client secret GOCSPX-abc", "123 456", "https://console.cloud.google.com/auth/clients", "$googleId 9$googleId"))
+            assertNull(text, KeyId.of("youtube", text))
+        for (text in listOf("ab cd", "ab\u00a0cd", "https://developer.tidal.com/dashboard/abc")) assertNull(text, KeyId.of("tidal", text))
+    }
+
+    @Test fun onlyGooglesSecretIsKnownForWhatItIs() {
+        assertTrue(KeyId.isSecret("youtube", " GOCSPX-abc"))
+        assertFalse(KeyId.isSecret("youtube", googleId))
+        assertFalse(KeyId.isSecret("spotify", "GOCSPX-abc"))
+        assertFalse(KeyId.isSecret("tidal", "GOCSPX-abc"))
+    }
+
     @Test fun nextStopsAtTheLastStep() {
         assertEquals(step(2), KeySteps.next(step(1)))
         assertEquals(step(5), KeySteps.next(step(5)))

@@ -4850,6 +4850,9 @@
     <string name="key_next">Tamam, sonraki</string>
     <string name="key_have_id">Client ID bende zaten var</string>
     <string name="key_come_back">Sonra buraya dönün: uygulama bu adımda kalır.</string>
+    <string name="key_id_wrong">Bu Client ID değil. Yalnızca Client ID\'yi, eksiksiz, boşluk ve web adresi olmadan kopyalayın.</string>
+    <string name="key_id_secret">Bu, Client secret. Buraya Client ID gelir: aynı sayfadadır.</string>
+    <string name="key_no_browser">Bu sayfayı açabilecek bir tarayıcı yok. Adresini kopyalayın:</string>
     <string name="key_here_again">Burada kalmıştınız. Bitirince \"Tamam, sonraki\" düğmesine dokunun.</string>
     <string name="key_open_site">%1$s sayfasını aç</string>
     <string name="key_open_app">%1$s üzerindeki uygulamanızı açın</string>

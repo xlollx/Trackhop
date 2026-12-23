@@ -4853,6 +4853,9 @@
     <string name="key_next">Fatto, avanti</string>
     <string name="key_have_id">Ho già il Client ID</string>
     <string name="key_come_back">Poi torna qui: l\'app resta su questo passo.</string>
+    <string name="key_id_wrong">Questo non è il Client ID. Copia solo il Client ID, per intero, senza spazi né indirizzi web.</string>
+    <string name="key_id_secret">Questo è il Client secret. Qui va il Client ID: è nella stessa pagina.</string>
+    <string name="key_no_browser">Nessun browser può aprire questa pagina. Copia il suo indirizzo:</string>
     <string name="key_here_again">Eri arrivato qui. Quando hai finito, tocca \"Fatto, avanti\".</string>
     <string name="key_open_site">Apri %1$s</string>
     <string name="key_open_app">Apri la tua app su %1$s</string>

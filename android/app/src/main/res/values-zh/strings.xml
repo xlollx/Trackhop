@@ -4698,6 +4698,9 @@
     <string name="key_next">完成，下一步</string>
     <string name="key_have_id">我已经有 Client ID</string>
     <string name="key_come_back">完成后回到这里：应用会停留在这一步。</string>
+    <string name="key_id_wrong">这不是 Client ID。请只复制完整的 Client ID，不要带空格或网址。</string>
+    <string name="key_id_secret">这是 Client secret。这里要填 Client ID，它在同一个页面上。</string>
+    <string name="key_no_browser">没有浏览器可以打开此页面。请复制它的地址：</string>
     <string name="key_here_again">你上次停在这里。完成后点按“完成，下一步”。</string>
     <string name="key_open_site">打开 %1$s</string>
     <string name="key_open_app">在 %1$s 上打开你的应用</string>

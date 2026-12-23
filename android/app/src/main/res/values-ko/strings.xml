@@ -4697,6 +4697,9 @@
     <string name="key_next">완료, 다음</string>
     <string name="key_have_id">Client ID가 이미 있어요</string>
     <string name="key_come_back">끝나면 여기로 돌아오세요. 앱은 이 단계에 그대로 있어요.</string>
+    <string name="key_id_wrong">Client ID가 아닙니다. 공백이나 웹 주소 없이 Client ID만 빠짐없이 복사하세요.</string>
+    <string name="key_id_secret">이것은 Client secret입니다. 여기에는 Client ID를 넣으세요. 같은 페이지에 있습니다.</string>
+    <string name="key_no_browser">이 페이지를 열 수 있는 브라우저가 없습니다. 주소를 복사하세요:</string>
     <string name="key_here_again">여기까지 하셨어요. 끝나면 “완료, 다음”을 누르세요.</string>
     <string name="key_open_site">%1$s 열기</string>
     <string name="key_open_app">%1$s에서 내 앱 열기</string>

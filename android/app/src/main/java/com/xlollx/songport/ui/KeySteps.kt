@@ -86,6 +86,31 @@ internal object KeySteps {
         all.filter { begun(it) && !it.hidden && !hasKey(it.service) }.maxByOrNull { it.at }
 }
 
+/** What was put in the Client ID field: the id, or why it cannot be one. Refuses only what no service would take. */
+internal object KeyId {
+    private const val GOOGLE_SECRET = "GOCSPX-"
+    private val SPOTIFY = Regex("(?<![0-9A-Za-z])[0-9a-fA-F]{32}(?![0-9A-Za-z])")
+    private val GOOGLE = Regex("""(?<![\w.-])\d+(-\w+)?\.apps\.googleusercontent\.com(?![\w-])""")
+
+    /**
+     * The id in [text]: the text itself, or the only id a longer text holds (the address of the app's
+     * page, the line it was copied with). Null when there is none, or more than one to choose from.
+     */
+    fun of(service: String, text: String): String? {
+        val t = text.trim()
+        val alone = t.isNotEmpty() && t.none { it.isWhitespace() } && "://" !in t
+        val form = when (service) { SpotifyProvider.SERVICE -> SPOTIFY; YouTubeProvider.SERVICE -> GOOGLE; else -> null }
+        // Google's form is not asked of an id by itself: the sign-in never did.
+        if (alone && (if (service == SpotifyProvider.SERVICE) SPOTIFY.matches(t) else !isSecret(service, t))) return t
+        // Spotify's secret has the form of its id: a line that names a secret is not trusted.
+        if (service == SpotifyProvider.SERVICE && t.contains("secret", ignoreCase = true)) return null
+        return form?.findAll(t)?.map { it.value }?.distinct()?.singleOrNull()
+    }
+
+    /** Google's secrets say what they are. */
+    fun isSecret(service: String, text: String): Boolean = service == YouTubeProvider.SERVICE && GOOGLE_SECRET in text
+}
+
 /**
  * The keys begun and not saved, on this phone: a trip to the browser, Android closing the app and a
  * restart all come back to the same step with the same text. In the app's private storage, where
