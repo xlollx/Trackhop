@@ -75,6 +75,9 @@ class DailyResumeFlowTest : FlowTest() {
             snapshot("resume-card-$lang")
             store.update { ScheduleOffer.after(it, it.reports.first(), byHand = true) }
             assertEquals("the offer is made: ${store.data.scheduleOffered}, ${store.data.reports.map { it.id }}", "road", ScheduleOffer.open(store.data)?.id)
+            // Opened again rather than watched: on API 34 a list drawn just after the language changed sometimes
+            // did not follow a change made by the test's own thread.
+            launch(tabIntent(MainActivity.TAB_SYNCS))
             waitText(s(R.string.schedule_offer_body_resume, "Road Trip"))
             snapshot("resume-offer-$lang")
         }
