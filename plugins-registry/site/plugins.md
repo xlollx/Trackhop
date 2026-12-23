@@ -31,8 +31,8 @@ Docker: Settings › Plugins, or `trackhop plugins add <id>`.
 
 ## Plugin apps
 
-Some plugins are Android apps you install yourself, outside Trackhop. Trackhop checks who signed an
-installed plugin app against this list before it uses it. How they talk to Trackhop:
+Some plugins are Android apps you install yourself, outside Trackhop. They are not
+in this list. How they talk to Trackhop:
 [the connector interface](/plugin-interface).
 
 ## Making a plugin

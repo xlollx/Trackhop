@@ -1,6 +1,6 @@
 # Trackhop plugins
 
-The list of plugins Trackhop offers in Settings › Plugins and on
+The list of plugins Trackhop offers in Settings › Web plugins and on
 [trackhop.org/plugins](https://trackhop.org/plugins). One file per plugin in `plugins/`, added and
 changed by pull request. Trackhop reads only the signed files this repository publishes, never this
 folder directly.
@@ -28,7 +28,14 @@ What the checks refuse, besides the schema: an address that is not https or not 
 IP address, no home-network name, no port, no user, no query), a link pattern wider than one site, a
 key written twice in one object, comments, a manifest over 64 KB. `official: false` needs a `notice`
 (shown before the user allows the plugin); `play: true` needs an official plugin. Ids under
-`org.trackhop.` are reserved for Trackhop itself.
+`org.trackhop.` are reserved for Trackhop itself, and so is the word "Trackhop" in a plugin's name or
+author. Texts cannot hold characters that do not show or that turn the reading direction (zero-width
+ones, line separators, tag characters).
+
+**Changes only the owner of this repository merges.** `tools/check_changes.py` prints them, old → new, and
+fails the pull request of anybody else: another address, another way to send the key, `official`, more link patterns, and anything
+in `off.json`. In Trackhop the same changes wait for each user, who sees the old and the new value; a key
+is deleted when the server changes.
 
 ### Rules for what may be listed
 
@@ -41,7 +48,7 @@ key written twice in one object, comments, a manifest over 64 KB. `official: fal
 
 ## What is published
 
-The `publish` workflow runs on every push to `main` and publishes on GitHub Pages:
+The `publish` workflow runs on every push to `main`, and once a week by itself, and publishes on GitHub Pages:
 
 | File | Content | Read by |
 |---|---|---|
@@ -50,7 +57,15 @@ The `publish` workflow runs on every push to `main` and publishes on GitHub Page
 | `<file>.sig` | Ed25519 signature of each file (base64) | |
 
 Trackhop checks each signature against the public key built into the app, keeps the last good copy,
-refreshes it once a day, works offline from the copy, and refuses a file older than the one it has.
+refreshes it once a day, works offline from the copy, and refuses a file older than the one it has. Each
+file says which list it is (`channel`: `full` or `play`), so that one can never be served in place of the
+other, and when it was written (`generated`). After 30 days without a new one Trackhop says that the list
+is old: that is what the weekly run is for. GitHub stops scheduled workflows in a repository that has had
+no commit for 60 days: it sends a mail, and one button in the Actions tab starts them again.
+A plugin taken out of `plugins/` stops in every Trackhop at its next daily look.
+
+`off.json` is for plugins built into Trackhop: `["org.trackhop.<name>"]` switches one off. That is all the list
+can do to them: their address and manifest are the ones inside the app.
 The formats (`"index": 1`, `"manifest": 1`) only ever grow by new optional fields; a new
 format number is skipped by older apps.
 
@@ -86,6 +101,9 @@ All paths are under the plugin's base address. Answers are JSON objects (at most
 
 - Playlist: `{"id", "name", "description"?, "count"?, "owned"?, "url"?}`
 - Track: `{"id", "title", "artists": [..], "album"?, "durationMs"?, "isrc"?, "explicit"?, "url"?}`
+- A playlist is read whole or not at all: a track without an id or a title, a page that repeats or a
+  limit passed is an error of the whole read, never a shorter list (a sync that mirrors removals would
+  take what is missing for removed). At most 150,000 values in one answer: use `next` for more.
 - Errors: an HTTP error status, optionally with `{"error": {"code": "...", "message": "..."}}`.
 - No redirects (Trackhop does not follow them), no cookies. A plugin with `auth.type: key` receives the
   key in the header it declares.

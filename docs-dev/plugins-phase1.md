@@ -43,6 +43,8 @@ cannot say (repeated keys, hosts, urlPattern wildcards) with the same rules as t
 - `web`: a fixed `base` (https, a public domain, no port), or `selfHosted: true` with a `path`: the user
   types the address of their own server (plain http allowed only on a home-network address).
 - `app.android`: `package`, `certificates` (SHA-256 of the signing certificates), `minVersionCode`.
+- "Trackhop" in a name or an author is for `org.trackhop.*` only; characters that do not show or that turn the reading
+  direction are refused (in answers they are taken out).
 - Strict JSON everywhere: no comments, no trailing commas, no key twice in one object.
 
 ## Registry and catalog
@@ -56,7 +58,9 @@ cannot say (repeated keys, hosts, urlPattern wildcards) with the same rules as t
   `REGISTRY_SIGNING_KEY`). The apps pin the public key (`PluginRegistry.KEYS`, a placeholder until the
   key exists: until then no catalog is used).
 - The app caches the last good files, refreshes them once a day, and works offline from the cache. A
-  file older than the last one accepted is refused, even when the cached copy got damaged (no rollback). Entries that fail the checks are skipped
+  file older than the last one accepted is refused, even when the cached copy got damaged (no rollback). Each file names its
+  `channel`, so one list never passes for the other; one written more than 30 days ago still works and is said to be old
+  (the publishing workflow signs again every week). Entries that fail the checks are skipped
   one by one; a newer manifest format is skipped as "needs a newer Trackhop".
 
 ## What each build offers (rules as of 15/12, coordinator message)
@@ -116,14 +120,38 @@ carried inside NAT64, 6to4 and mapped IPv6 addresses too); no
 redirects, no cookies, no extra headers; 10 s to connect, 30 s per call; answers capped while reading;
 at most 4 calls at once per plugin; 5 failures in a row pause it for 5 minutes; nothing is asked for a
 capability the user did not allow; the link sent for `links` must match `urlPatterns`; addresses in
-answers are never fetched; a playlist past the limits, or whose pages repeat, is an error and never a
+answers are never fetched; a playlist past the limits, whose pages repeat, or with a track that cannot be read, is an error and never a
 shorter list (a sync that removes would take the rest for removed songs); the log has the plugin id, the call, the time and the outcome, never
 arguments or answers. Each plugin's state, key (token vault, `plugin:<id>`) and files
-(`<data>/plugins/<id>/`) are its own and are wiped when it is removed. Its key does not travel in the
-encrypted backup, because installs do not either (both to do together, before switching on).
+(`<data>/plugins/<id>/`) are its own and are wiped when it is removed.
 
 An update from the list waits for the user when it changes the address, the key's header, `official`, or
-(with links allowed) adds link patterns.
+(with links allowed) adds link patterns. Old and new are shown, the approval names the update it is for, and
+the key is deleted when the server changes. A manifest built into the app (`BuiltInPlugins`, empty) can only be
+switched off by the list (`off`).
+
+## A plugin as a sync's source
+
+`PluginSources` (core), set as `Providers.pluginSources` at the start by the app and by the server:
+
+- The provider id is `plugin.<plugin id>` (a dot: a colon separates the parts of saved matches). `Providers.byId`
+  knows it; `services()`, `connectors()` and the saved `settings.connectors` never do. With the switch off there is
+  no such id at all: its syncs show and fail as those of any service a build does not have.
+- Read-only: only in the lists of sources (the app's editor, /syncs/new, the API's `source.service`; the API's
+  `/plugins` gives the id as `source`). Playlists are read whole or the run fails.
+- A pasted or shared link goes to Trackhop's own services first, short links and pages included; a plugin is asked
+  only when none of them knows it, or when the user picked that plugin and pasted the link there.
+- The list is asked once a day on both sides (`Runner.tick`, `PluginListWorker`) while a plugin is installed.
+
+## Backups
+
+- `.trackhop`: an optional field `plugins` (manifest, address, what was allowed, on or off), left out when nothing is
+  installed. No new format number: 2.4.5 and before skip it.
+- Encrypted full backup: also `secrets.pluginKeys`, each key with the address it was given for. Not in `vault`, where an
+  older version would take it for a service's sign-in.
+- Restoring: what is installed stays. One "of the list" is off until the signed list has it, and then is the list's copy; it
+  comes on by itself only if that is what was agreed to. One added by its address or on the user's server comes in turned
+  off. A key goes back only to the same scheme, host and port. On a shared server only the admin's import brings plugins.
 
 ## Where it is built (phase 1)
 
@@ -138,20 +166,19 @@ An update from the list waits for the user when it changes the address, the key'
 
 **Before switching on**
 
-1. The maintainer creates the registry key (secret `REGISTRY_SIGNING_KEY`, public half in
+1. (Owner) Creates the registry key (secret `REGISTRY_SIGNING_KEY`, public half in
    `PluginRegistry.KEYS`), the repository `xlollx/trackhop-plugins`, and publishes the list.
-2. Web plugins as sources in the sync editor (a `MusicProvider` over `WebPlugins`): not written. Without it
-   an installed plugin does nothing. It must fail, not skip, on a track it cannot read when the sync
-   removes, and refresh the list daily (today only opening the page does), so a delisted plugin stops.
-3. Installs and keys in the encrypted backup.
-4. Translations, then `PluginsSwitch.ON = true`, the site pages and the user guide.
+2. `PluginsSwitch.ON = true`, the site pages and the user guide.
+
+Not used by any sync yet: `search` and `write` (a plugin is a source only). The consent sheet asks for them
+if a plugin declares them, so list no plugin that does until they are.
 
 **Room for the Community plugin** (approved, designed apart, not built here): its manifest is to be built into the
 app and must not wait for the registry's key, so `PluginsSwitch.shown` will have to say yes for it without
 one; its sending capabilities and its `public` sign-in are new manifest values, which this version already
 skips (an unknown capability) or refuses entry by entry (an unknown `auth.type`) without losing the list.
 
-**Translations (TODO).** English and Italian are there; the other 10 languages fall back to English. Keys in
-main's `values/strings.xml` (51): every `plugins24_*` and `onboarding_plugins_*`, at the bottom of the
-file; through the helper workflow's `translate` action. The Desktop/Docker page's texts are in English
-only (not in the server's string table).
+**Texts.** `plugins24_*` in main, in all 12 languages. `plugins24_note_badge`, `plugins24_unchecked` and
+`onboarding_plugins_*` are twice, in `src/full/res` and `src/storeCommon/res`: what the store builds must not say is
+not in their resources at all (`StoreTextsTest`). The Desktop/Docker page's texts are in English only (not in the
+server's string table).
