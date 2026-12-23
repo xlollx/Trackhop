@@ -8,6 +8,16 @@ the Docker image carried the app's version.
 ## 2.5.0
 
 - **Multi syncs are quicker**: once the multi sync's list is ready, its targets run together, at most three at a time and never two on one service, so a slow service no longer keeps the others waiting. The same on the phone, on Desktop and in Docker.
+- **A sync stopped by YouTube's daily limit goes on by itself**, a few minutes after the limit renews, every day until the copy is done. It is on from the start: its page says when it goes on, with a button to turn that off for the sync. Several syncs that wait go on one after the other. New: `trackhop continue <sync> on|off`, `continues` in the API and the MCP tool `set_sync_continues`.
+- **Long playlists on Navidrome, Gonic and the other Subsonic servers**: a long playlist written again in another order is no longer left at its first 100 songs when the connection drops. The next run finishes it, and the songs that were missing are not taken for removed.
+- **A lost answer no longer sends a song twice**, on every service: when the connection drops after an added song or a new playlist went out, it is not sent again by itself. A call that never ends is closed after ten minutes, so a sync no longer hangs on it.
+- **Another version is asked about**: when the target has only another version of a song it held before (the original for a remix), the song stays and the review asks about it.
+- **Radio syncs**: one turned off while it listens no longer runs once more.
+- **Command line**: `trackhop delete` wants the sync's whole name or its id. A piece of a name deletes nothing and says what to type; a script that relies on a piece needs `--yes`. `--no-follows`, `--blocklist` and `--ai-filter` work on a sync, and an option a command does not use is said on stderr.
+- **AI assistants**: they can set a sync's matching rules, order, cover, ratings, blocklist and AI filter, as the command line can. On Desktop you allow an assistant by typing the code its page shows, under Tools › API; requests are no longer listed there. Under a sub-path some assistants look for the sign-in at the root of the address: the page and the [Docker guide](https://trackhop.org/guide/docker#under-a-sub-path) name the two addresses your reverse proxy must pass.
+- **Lidarr**: what MusicBrainz answered is saved in groups instead of after every song, and when that memory is full the newest answers stay.
+- **Grafana kit**: its guide uses a token that can only read, in a file that only Prometheus can open.
+- **Smaller fixes**: a page that fails because the memory is finished says so and writes it in the log; the Docker image's labels no longer say beta; the Flatpak shows the version installed.
 
 ## 2.4.6
 
