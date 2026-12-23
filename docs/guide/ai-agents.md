@@ -150,6 +150,8 @@ at that same address, so the phone or computer you use for the sign-in has to be
 - **Tools › API shows a warning about the address.** Trackhop thinks it lives at an address the
   agent cannot reach (`localhost`, or plain `http`). Fix `SONGPORT_URL` (or the *Public address* on
   Trackhop Desktop) and restart.
+- **Trackhop is under a sub-path** (`https://host/trackhop`). Some agents look for the sign-in at the
+  root of the address: [two more addresses](docker#under-a-sub-path) for your reverse proxy to send to Trackhop.
 - **The sign-in page says you cannot allow assistants.** The API is off, sign-in is turned off, the
   server has no password, or your account lacks the *API* permission. The page says which.
 - **The agent stopped working after a while.** It may have been revoked, or the API turned off.

@@ -228,6 +228,7 @@ internal fun Web.oauthCard(r: Web.Req): String {
         return b.toString()
     }
     oauth.addressProblem()?.let { b.append("""<p class="warn">${h(it)}</p>""") }
+    oauth.rootPaths().takeIf { it.isNotEmpty() }?.let { b.append("""<p class="muted">Trackhop is under a sub-path here: some assistants look for the sign-in at the root of the address. If one cannot connect, have your reverse proxy send these to Trackhop too, as they are: ${it.joinToString(" and ") { p -> "<code>${h(p)}</code>" }}.</p>""") }
     if (!Api.enabled(env)) b.append("""<p class="muted">Make a token above first: assistants sign in only while the API is on.</p>""")
     b.append("""<form method="post" action="/tools/api" class="inline"><input type="hidden" name="action" value="oauth-switch">
 <label class="check"><input type="checkbox" name="on" value="1"${if (oauth.switchedOn()) " checked" else ""}> Let AI assistants sign in (OAuth) <span class="badge">preview</span></label> <button class="secondary">Save</button></form>""")

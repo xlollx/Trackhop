@@ -821,6 +821,16 @@ To serve Trackhop at `https://host/trackhop/`, set `SONGPORT_URL=https://host/tr
 forms and redirects then carry `/trackhop`, and the sign-in callback is
 `https://host/trackhop/callback`. The proxy may strip the prefix or keep it: both work.
 
+**AI assistants that sign in** (Claude, ChatGPT…) may look for the sign-in at the root of the address,
+outside the sub-path. If one cannot connect, send these two addresses to Trackhop too, as they are
+(with `trackhop` as in your `SONGPORT_URL`): `/.well-known/oauth-authorization-server/trackhop` and
+`/.well-known/oauth-protected-resource/trackhop/mcp`. With nginx:
+
+```nginx
+location = /.well-known/oauth-authorization-server/trackhop { proxy_pass http://127.0.0.1:8080; }
+location = /.well-known/oauth-protected-resource/trackhop/mcp { proxy_pass http://127.0.0.1:8080; }
+```
+
 ## On your phone, as an app
 
 Trackhop's page can sit on your phone's home screen and open full screen, like an app (a PWA):
