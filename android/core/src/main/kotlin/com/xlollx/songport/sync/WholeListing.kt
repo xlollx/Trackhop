@@ -29,41 +29,47 @@ internal class WholeListing private constructor(
     val whole: Boolean get() = !gone && shortOf == 0 && !unsure
 
     companion object {
-        suspend fun read(env: Env, provider: MusicProvider, playlistId: String): WholeListing = withContext(MusicProvider.FreshRead) {
+        suspend fun read(env: Env, provider: MusicProvider, playlistId: String): WholeListing =
+            withContext(MusicProvider.FreshRead) { read(env, provider, playlistId) { provider.playlists(env) } }
+
+        /** The same, first with what the connector keeps, and only asked again fresh. [lists]: the account's playlists, null when they cannot be read now. */
+        suspend fun read(env: Env, provider: MusicProvider, playlistId: String, lists: suspend () -> List<Playlist>?): WholeListing {
             val library = MusicProvider.isLibrary(playlistId)
-            suspend fun entry(): Playlist? = if (library) null else provider.playlists(env).firstOrNull { it.id == playlistId }
             suspend fun count(entry: Playlist?): Int =
                 if (playlistId == MusicProvider.LIKED_ID) runCatching { provider.likedCount(env) }.getOrNull()?.let { it.total - it.skipped.size } ?: -1
                 else entry?.trackCount ?: -1
 
-            var entry = entry()
+            val all = if (library) null else lists()
+            var entry = all?.firstOrNull { it.id == playlistId }
             // Not among the account's own: one read by its link is there all the same.
-            val byLink = !library && entry == null
-            if (byLink && !provider.requiresAuth) return@withContext WholeListing(emptyList(), null, true, 0, false)
+            val byLink = !library && all != null && entry == null
+            if (byLink && !provider.requiresAuth) return WholeListing(emptyList(), null, true, 0, false)
             var tracks = try {
                 provider.tracks(env, playlistId)
             } catch (e: ProviderException) {
-                if (byLink) return@withContext WholeListing(emptyList(), null, true, 0, false)
+                if (byLink) return WholeListing(emptyList(), null, true, 0, false)
                 throw e
             }
-            if (byLink && tracks.isEmpty()) return@withContext WholeListing(emptyList(), null, true, 0, false)
+            if (byLink && tracks.isEmpty()) return WholeListing(emptyList(), null, true, 0, false)
             var declared = count(entry)
             fun missing() = maxOf(provider.leftOut(playlistId), if (declared < 0) 0 else declared - provider.unlisted(playlistId) - tracks.size)
             /** A page given twice: more songs than there are, the same ones again. */
             fun twice() = if (declared < 0) 0 else minOf(tracks.size - declared, tracks.size - tracks.distinctBy { it.itemId ?: it.id }.size)
             fun suspect() = missing() > 0 || twice() > 0 || (declared < 0 && tracks.isEmpty())
-            if (!suspect()) return@withContext WholeListing(tracks, entry, false, 0, false)
+            if (!suspect()) return WholeListing(tracks, entry, false, 0, false)
 
             env.log("history", "${entry?.name ?: playlistId}: ${provider.displayName} gave ${tracks.size} of $declared songs: reading it again")
             delay(shrinkRereadMs)
             val first = tracks.map { it.id }
-            entry = entry() ?: entry
-            tracks = provider.tracks(env, playlistId)
-            declared = count(entry)
+            withContext(MusicProvider.FreshRead) {
+                if (!library) entry = runCatching { provider.playlists(env) }.getOrNull()?.firstOrNull { it.id == playlistId } ?: entry
+                tracks = provider.tracks(env, playlistId)
+                declared = count(entry)
+            }
             val steady = tracks.map { it.id } == first
             val off = maxOf(missing(), twice())
             val short = off > 0 && !(steady && !answeredShort(tracks.size + off, tracks.size))
-            WholeListing(tracks, entry, false, if (short) maxOf(declared, tracks.size + missing(), 1) else 0, declared < 0 && tracks.isEmpty())
+            return WholeListing(tracks, entry, false, if (short) maxOf(declared, tracks.size + missing(), 1) else 0, declared < 0 && tracks.isEmpty())
         }
     }
 }

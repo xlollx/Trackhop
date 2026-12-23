@@ -15,6 +15,7 @@ import com.xlollx.songport.sync.RuleInput
 import com.xlollx.songport.sync.RuleList
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -68,6 +69,9 @@ class TimeMachineRulesFlowTest : FlowTest() {
         remade()
         waitText(s(R.string.time_machine_missing) + " (2)", ms = 30_000)
         click(s(R.string.time_machine_missing) + " (2)")
+        // Asked first, with what it does.
+        waitText(s(R.string.time_machine_missing_note))
+        clickInDialog(s(R.string.dest_restore_action))
         waitFor("the two songs back", 30_000) { FakeWorld.playlist("spotify", "Road Trip")!!.tracks.size == 10 }
         assertEquals(FakeWorld.songs("spotify", 0 until 10).map { it.id }, FakeWorld.playlist("spotify", "Road Trip")!!.tracks.map { it.id })
         waitText(s(R.string.time_machine_same), ms = 30_000)
@@ -113,6 +117,25 @@ class TimeMachineRulesFlowTest : FlowTest() {
         waitText("All the eighties", substring = true)
         waitText(s(R.string.rules_label), substring = true)
         snapshot("rules-4-sync-light")
+    }
+
+    /** What was typed is not dropped by a Back: it asks. */
+    @Test
+    fun leavingTheFormWithSomethingTypedAsks() {
+        openTool(R.string.rules_label)
+        waitText(s(R.string.rules_new))
+        click(s(R.string.rules_new))
+        waitText(s(R.string.editor_name))
+        compose.onNode(hasSetTextAction() and hasText(s(R.string.editor_name))).performTextReplacement("Mine")
+        back()
+        waitText(s(R.string.discard_changes_title))
+        clickInDialog(s(R.string.discard_changes_keep))
+        waitText("Mine")
+        back()
+        waitText(s(R.string.discard_changes_title))
+        clickInDialog(s(R.string.discard_changes_discard))
+        waitText(s(R.string.rules_none))
+        assertTrue(RulesProvider.lists(env).isEmpty())
     }
 
     @Test fun theRulesInTheDark() = rules("DARK")

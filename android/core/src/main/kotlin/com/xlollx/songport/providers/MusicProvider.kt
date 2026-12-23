@@ -472,11 +472,11 @@ interface MusicProvider {
     /** The playlists [playlistId] is made from, for a source that [worksOutItsList]; empty for every other. */
     fun readsFrom(ctx: Env, playlistId: String): List<com.xlollx.songport.model.PlaylistRef> = emptyList()
 
-    /** As the last [tracks] left them: songs that may belong to [playlistId] and it could not say. Never added, never a reason to remove one. */
-    fun undecided(playlistId: String): List<Track> = emptyList()
+    /** The songs that may belong to the playlist [listed] (what [tracks] gave this very run: another may read it meanwhile) and it could not say. Never added, never a reason to remove one. */
+    fun undecided(listed: List<Track>): List<Track> = emptyList()
 
-    /** What the person should know of the last [tracks] of [playlistId]: lines for the run's report. */
-    fun readNotes(ctx: Env, playlistId: String): List<String> = emptyList()
+    /** What the person should know of [listed], as [tracks] gave it: lines for the run's report. */
+    fun readNotes(ctx: Env, listed: List<Track>): List<String> = emptyList()
 
     /**
      * Songs [playlistId] held and lacks because this app wrote it again and never got to them, as the

@@ -29,20 +29,34 @@ report, in the API (`unjudged`, with what was missing).
 |---|---|
 | year | the album's edition, as the service gives it (a remaster has its own year) |
 | genre | Apple Music, Subsonic, Jellyfin, Synology and files; the others do not say |
-| added | the service, else the first time the time machine saw the song in the list |
+| added | the service, else the first time Trackhop saw the song in the list (`SongDates`) |
 | explicit | the service |
 
-## The destination is never emptied
+### First dates (`sync/SongDates`)
+
+One line a song, for each list without dates that a rule on the days reads, kept on its own: it does not
+depend on the time machine's setting, and starts from its versions when there are any. A song under a new
+id is the same song; one missing for under a week was only not listed; when more songs are new at once than
+there were, nobody can say what happened and they have no date. Songs there at the first look can be judged
+only once that day is older than the days asked for: the preview and the report say from when.
+
+## Not read whole: nothing is added, nothing is removed, and the run says why
 
 1. A list that cannot be read stops the run: a sum with a part missing is not a result.
-2. A list that comes short holds the removals back; a short `minus` list stops the run (it would let
-   back in what it should keep out).
-3. A list that had songs and comes empty is not believed for a day.
+2. So does one that is not read whole (`WholeListing`: count and listing differ twice), on either side:
+   short in `from` it takes songs off, or lets others in under a limit; short in `minus` it lets songs in.
+3. A list that had songs and comes empty is not believed for a day, nor a `minus` list that lost more than
+   half of its songs. The last sizes are kept with the rules (`rule_list_sizes`), not in the time machine.
 4. A result less than half of what the target holds waits for a yes, even where the sync follows every
    change of its source.
 5. An empty result removes nothing (the engine's old rule), and the engine's cap on removals is unchanged.
-6. Songs on the target that cannot be judged now stay there.
-7. A target inside its own rules is refused, and so are rules that read themselves.
+6. Songs on the target that cannot be judged now stay there. What a run could not judge travels with its
+   own songs, so another reading of the same rules changes nothing for it.
+7. A target inside its own rules is refused, by whichever route or account, and so is one that another sync
+   (or a chain of them) copies back into a list the rules read. Rules cannot read themselves.
+8. A run holds the lists it reads: it waits for a sync that is writing one of them.
+
+A preview writes nothing down.
 
 Tests: `RuleListTest`, `RulesSyncTest`.
 

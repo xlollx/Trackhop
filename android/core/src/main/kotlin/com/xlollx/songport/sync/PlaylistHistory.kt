@@ -101,7 +101,7 @@ object PlaylistHistory {
 
     fun dir(env: Env): File = File(env.dataDir, DIR)
     /** A service's own id may hold anything: the files are named by a digest of it. */
-    private fun key(provider: String, playlistId: String): String =
+    internal fun key(provider: String, playlistId: String): String =
         java.security.MessageDigest.getInstance("SHA-256").digest("$provider|$playlistId".toByteArray()).take(12).joinToString("") { "%02x".format(it) }
     private fun headFile(env: Env, key: String) = File(dir(env), "$key.json")
     private fun bodyFile(env: Env, key: String) = File(dir(env), "$key.json.gz")
@@ -392,26 +392,6 @@ object PlaylistHistory {
     fun versions(env: Env, provider: String, playlistId: String): List<Pair<Long, List<Track>>> {
         settle()
         return readBody(bodyFile(env, key(provider, playlistId)))?.let { runCatching { decode(it) }.getOrNull() }.orEmpty()
-    }
-
-    /**
-     * When Trackhop first saw each song in [playlistId]: [since] is the oldest version's time, and a song
-     * already in it was added at some time before ([at] has no entry for it).
-     */
-    class FirstSeen(val since: Long, val at: Map<String, Long>, private val before: Set<String>) {
-        fun wasThere(id: String) = id in before
-    }
-
-    fun firstSeen(env: Env, provider: String, playlistId: String): FirstSeen? {
-        val v = versions(env, provider, playlistId).ifEmpty { return null }
-        val before = v.first().second.mapTo(HashSet()) { it.id }
-        val at = HashMap<String, Long>()
-        // A song that left and came back was added when it came back.
-        for (i in 1 until v.size) {
-            val prev = v[i - 1].second.mapTo(HashSet()) { it.id }
-            v[i].second.forEach { if (it.id !in prev) at[it.id] = v[i].first }
-        }
-        return FirstSeen(v.first().first, at, before)
     }
 
     fun delete(env: Env, provider: String, playlistId: String): Boolean {

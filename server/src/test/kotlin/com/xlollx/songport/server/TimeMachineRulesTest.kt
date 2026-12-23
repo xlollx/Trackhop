@@ -45,6 +45,8 @@ class TimeMachineRulesTest {
 
     private class Mem(override val serviceId: String, override val displayName: String) : MusicProvider {
         val lists = LinkedHashMap<String, MutableList<Track>>()
+        /** Songs it counts and does not give. */
+        var lost = 0
         var reads = 0
         override val brandColor = 0xFF888888
         override val noteName = ""
@@ -56,7 +58,7 @@ class TimeMachineRulesTest {
         override fun startAuth(ctx: Env) {}
         override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
         override fun disconnect(ctx: Env) {}
-        override suspend fun playlists(ctx: Env) = synchronized(lists) { lists.map { (id, t) -> Playlist(id, "List $id", t.size) } }
+        override suspend fun playlists(ctx: Env) = synchronized(lists) { lists.map { (id, t) -> Playlist(id, "List $id", t.size + lost) } }
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = synchronized(lists) { reads++; lists[playlistId]?.toList() } ?: throw IllegalStateException("no playlist $playlistId")
         override suspend fun search(ctx: Env, track: Track): List<Track> = emptyList()
         override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist { synchronized(lists) { lists[name] = ArrayList() }; return Playlist(name, name, 0) }
@@ -80,7 +82,7 @@ class TimeMachineRulesTest {
         mem.lists["q"] = mutableListOf(t(2), t(20), t(21, year = 0))
     }
 
-    @After fun stop() { server.stop(0); LocalKey.reset(); Providers.testDoubles = emptyList() }
+    @After fun stop() { rereadPause(3_000); server.stop(0); LocalKey.reset(); Providers.testDoubles = emptyList() }
 
     private fun page(path: String, form: Map<String, String>? = null): HttpResponse<String> = client.send(
         HttpRequest.newBuilder(URI(base + path)).header("Authorization", auth).let { b ->
@@ -107,6 +109,9 @@ class TimeMachineRulesTest {
         val code = PrintStream(out, true, "UTF-8").let { Cli.run(args.toList(), emptyMap(), it, it) { data } }
         return code to out.toString("UTF-8").replace("\r\n", "\n")
     }
+
+    /** The engine's pause before it asks a service again. */
+    private fun rereadPause(ms: Long) { Class.forName("com.xlollx.songport.sync.SyncEngineKt").getMethod("setShrinkRereadMs", Long::class.java).invoke(null, ms) }
 
     private fun waitTask(id: String) {
         repeat(200) { if (api("GET", "tasks/$id").s("done") == "true") return; Thread.sleep(50) }
@@ -163,6 +168,31 @@ class TimeMachineRulesTest {
         assertEquals(404, page("/tools/timemachine?service=mem&playlist=none").statusCode())
     }
 
+    /** A list the service does not give whole: nothing is written to it, and every door says why. */
+    @Test fun notReadWholeOnlyACopyIsPossibleAndTheRulesSaySo() {
+        changed()
+        rereadPause(0)
+        mem.lost = 6
+        val versions = api("GET", road)["versions"]!!.jsonArray.map { it.jsonObject }
+        val now = api("GET", "$road/${versions.last().s("id")}?with=now")
+        assertEquals(listOf("copy"), now["ways"]!!.jsonArray.map { it.jsonPrimitive.content })
+        assertTrue(now.s("problem"), now.s("problem").contains("6") && now.s("problem").contains("12"))
+        assertEquals(now.s("problem"), api("POST", "$road/${versions.last().s("id")}/restore", """{"how":"missing"}""", 409).s("error"))
+        assertTrue(cli("timemachine", "show", "mem", "Road", versions.last().s("id"), "--compare", "now").second.contains(now.s("problem")))
+        assertEquals(6, mem.lists["a/b"]!!.size)
+
+        val id = api("POST", "rules", """{"name":"Mix","from":[{"service":"mem","playlist":"a/b"}]}""", 201).s("id")
+        assertTrue(api("GET", "rules/$id/tracks", code = 502).toString().contains("List a/b"))
+        mem.lost = 0
+        assertEquals(6, api("GET", "rules/$id/tracks")["tracks"]!!.jsonArray.size)
+    }
+
+    /** What is hidden stays hidden, whatever the look says of buttons; Enter in the rules' form saves in every browser. */
+    @Test fun hiddenIsHidden() {
+        assertTrue(Html.CSS.contains("[hidden]{display:none!important}"))
+        assertTrue(page("/tools/rules/new").body().contains("""<button name="do" value="save" class="sr""""))
+    }
+
     @Test fun rulesAreMadeReadAndUsedByASync() {
         val made = api("POST", "rules", """{"name":"Mix","from":[{"service":"mem","playlist":"a/b"},{"service":"mem","playlist":"q"}],"yearFrom":1992,"limit":10}""", 201)
         val id = made.s("id")
@@ -200,6 +230,7 @@ class TimeMachineRulesTest {
         env.store.updateSettings { it.copy(connectors = listOf("csv"), connectorsInit = true) } // the form wants a service added
         val sync = page("/syncs/new?src=rules&dst=mem&srcPlaylist=$id").body()
         assertTrue(sync, sync.contains("""<option value="$id" selected>Mine"""))
+        assertTrue("the whole result by default, what leaves the rules leaves the target", sync.contains("""name="changes" value="mirror" checked"""))
         env.store.upsertJob(SyncJob("j", "Uses it", PlaylistRef("rules", id, "Mine"), PlaylistRef("mem", "q", "q")))
         assertTrue(page("/tools/rules/$id", mapOf("do" to "delete")).headers().firstValue("Location").get().contains("err="))
         assertEquals(1, RulesProvider.lists(env).size)

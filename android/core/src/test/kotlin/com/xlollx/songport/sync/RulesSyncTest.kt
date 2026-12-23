@@ -9,6 +9,7 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.RulesProvider
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -39,6 +40,7 @@ class RulesSyncTest {
         env = ContractEnv()
         one = Counting("one"); two = MemoryService("two"); dst = Counting("dst")
         Providers.testDoubles = listOf(one, two, dst)
+        shrinkRereadMs = 0
         FileStore.install(env.store)
         engine = SyncEngine(env)
         (1..60).forEach { dst.catalogue += t(it, "d") }
@@ -157,28 +159,50 @@ class RulesSyncTest {
         assertEquals(20, target().size)
     }
 
-    @Test fun aListReadShortRemovesNothingAndTakenAwayStopsTheRun() = runBlocking {
+    /** Not read whole: nothing is removed and nothing is added, and the run says which list it was. */
+    @Test fun aListReadShortStopsTheRunWhicheverSideItIsOn() = runBlocking {
         filled()
         one.lists["p"]!!.removeAt(0)
+        one.lists["p"]!! += t(41)
+        // With a limit, the songs further down would come in for those that are missing.
+        for (limit in listOf(0, 10)) {
+            save { it.copy(limit = limit) }
+            one.lost = 4
+            assertEquals("rules_error_short(First,20,24)", engine.run(env.store.job("j")!!).error)
+            one.lost = 0
+            repeat(3) { one.shortReads += 12 }
+            assertEquals("rules_error_short(First,12,20)", engine.run(env.store.job("j")!!).error)
+            one.shortReads.clear()
+            assertEquals((1..20).map { "d$it" }, target())
+        }
+        // Whole at the second asking: the run goes on.
+        save()
+        one.shortReads += 12
+        assertEquals(1 to 1, engine.run(env.store.job("j")!!).let { it.added to it.removed })
         one.lost = 4
-        assertEquals(0 to 1, engine.run(env.store.job("j")!!).let { it.removed to it.heldBack })
         save { it.copy(from = listOf(RuleInput("two", "q")), minus = listOf(RuleInput("one", "p", "Heard"))) }
         two.lists["q"] = (1..25).map { t(it, "w") }.toMutableList()
-        assertTrue(engine.run(env.store.job("j")!!).error!!.startsWith("error_listed_short(Heard"))
+        assertTrue(engine.run(env.store.job("j")!!).error!!.startsWith("rules_error_short(Heard"))
         assertEquals(20, target().size)
     }
 
-    /** A list taken away that reads empty from one run to the next would let in all it kept out. */
+    /** A list taken away that reads empty from one run to the next would let in all it kept out, whether the versions are kept or not. */
     @Test fun aListTakenAwayThatReadsEmptyIsNotBelievedAtOnce() = runBlocking {
-        one.lists["heard"] = (1..15).map { t(it) }.toMutableList()
-        save { it.copy(minus = listOf(RuleInput("one", "heard", "Heard"))) }
-        assertNull(engine.run(job()).error)
-        one.lists["heard"]!!.clear()
-        assertTrue(engine.run(env.store.job("j")!!).error!!.startsWith("error_listed_short(Heard"))
-        assertEquals(5, target().size)
-        // A day later it is what the user did.
-        val later = System.currentTimeMillis() + PlaylistHistory.EMPTY_BELIEVED_MS + 1000
-        assertEquals(20, RulesProvider.evaluate(env, RulesProvider.list(env, "r")!!, later).result.tracks.size)
+        for (days in listOf(90, 0)) for (left in listOf(0, 7)) {
+            setUp()
+            PlaylistHistory.setDays(env, days)
+            one.lists["p"] = (1..40).map { t(it) }.toMutableList()
+            one.lists["heard"] = (1..30).map { t(it) }.toMutableList()
+            save { it.copy(minus = listOf(RuleInput("one", "heard", "Heard"))) }
+            assertNull(engine.run(job()).error)
+            assertEquals(10, target().size)
+            one.lists["heard"] = (1..left).map { t(it) }.toMutableList()
+            repeat(2) { assertEquals("rules_error_short(Heard,$left,30)", engine.run(env.store.job("j")!!).error) }
+            assertEquals("versions $days", 10, target().size)
+            // A day later it is what the user did.
+            val later = System.currentTimeMillis() + PlaylistHistory.EMPTY_BELIEVED_MS + 1000
+            assertEquals(40 - left, RulesProvider.evaluate(env, RulesProvider.list(env, "r")!!, later).result.tracks.size)
+        }
     }
 
     // ------------------------------------------------------------------ what could not be judged
@@ -217,6 +241,101 @@ class RulesSyncTest {
         assertEquals(20, RulesProvider.evaluate(env, rules, now).result.unjudged.size)
     }
 
+    private val day = 24 * 60 * 60_000L
+    private fun evaluated(now: Long, keep: Boolean = true) = runBlocking { RulesProvider.evaluate(env, RulesProvider.list(env, "r")!!, now, keep) }
+
+    /** A server scanned again gives its songs new ids; a listing a little short gives them back the next day: neither is a new song. */
+    @Test fun oldSongsUnderNewIdsOrBackFromAShortListingAreNotNew() = runBlocking {
+        val now = System.currentTimeMillis()
+        for (days in listOf(90, 0)) {
+            PlaylistHistory.setDays(env, days)
+            SongDates.tidy(env, emptySet())
+            one.lists["p"] = (1..1000).map { t(it) }.toMutableList()
+            save { it.copy(addedDays = 7) }
+            evaluated(now - 60 * day)
+            one.lists["p"] = (1..1000).map { t(it, "new") }.toMutableList()
+            assertEquals("new ids", 0, evaluated(now - 30 * day).result.let { it.tracks.size + it.unjudged.size })
+            one.lists["p"] = (1..985).map { t(it, "new") }.toMutableList()
+            evaluated(now - 2 * day)
+            one.lists["p"] = (1..1001).map { t(it, "new") }.toMutableList()
+            assertEquals("one is new, fifteen are back", listOf("one|new1001"), evaluated(now).result.tracks.map { it.id })
+        }
+    }
+
+    @Test fun aListReplacedAsAWholeIsNotTakenForNewSongs() = runBlocking {
+        val now = System.currentTimeMillis()
+        save { it.copy(addedDays = 7) }
+        one.lists["p"] = (1..100).map { t(it) }.toMutableList()
+        evaluated(now - 60 * day)
+        one.lists["p"] = (201..400).map { t(it) }.toMutableList()
+        val o = evaluated(now)
+        assertEquals("nobody can say: they are named", 0 to 200, o.result.tracks.size to o.result.unjudged.size)
+        // A week later they were there before the days asked for, for sure.
+        one.lists["p"]!! += t(500)
+        assertEquals(1 to 0, evaluated(now + 9 * day).result.let { it.tracks.size to it.unjudged.size })
+    }
+
+    /** "The last 120 days" with 90 days of versions, or none: the first dates are kept on their own, and until they are old enough it is said. */
+    @Test fun moreDaysThanTheVersionsGoBackWork() = runBlocking {
+        val now = System.currentTimeMillis()
+        PlaylistHistory.setDays(env, 0)
+        save { it.copy(addedDays = 120) }
+        one.lists["p"] = (1..30).map { t(it) }.toMutableList()
+        val first = evaluated(now - 150 * day)
+        assertEquals(30, first.result.unjudged.size)
+        assertEquals("said from when it can be told", 1, RulesProvider.notes(env, first).count { it.startsWith("rules_note_watched(First,") })
+        one.lists["p"]!! += t(31)
+        evaluated(now - 140 * day)
+        one.lists["p"]!! += t(32)
+        evaluated(now - 100 * day)
+        val o = evaluated(now)
+        assertEquals(listOf("one|o32"), o.result.tracks.map { it.id })
+        assertTrue(o.result.unjudged.isEmpty() && RulesProvider.notes(env, o).isEmpty())
+    }
+
+    @Test fun aPreviewLeavesNoTrace() {
+        save { it.copy(addedDays = 7) }
+        evaluated(System.currentTimeMillis(), keep = false)
+        assertTrue(PlaylistHistory.all(env).isEmpty())
+        assertFalse(java.io.File(env.dataDir, "rule-dates").exists())
+        assertEquals(0, env.keyValues("rule_list_sizes").size)
+    }
+
+    /** What a run could not judge is its own: another reading of the same rules, failing meanwhile, took the songs off the target. */
+    @Test fun anotherReadingOfTheSameRulesChangesNothingForARunAtWork() = runBlocking {
+        var meanwhile: (suspend () -> Unit)? = null
+        dst = object : Counting("dst") {
+            override suspend fun tracks(ctx: Env, playlistId: String): List<Track> { meanwhile?.invoke(); return super.tracks(ctx, playlistId) }
+        }
+        (1..60).forEach { dst.catalogue += t(it, "d") }
+        dst.lists["t"] = mutableListOf()
+        Providers.testDoubles = listOf(one, two, dst)
+        filled()
+        save { it.copy(yearFrom = 1990) }
+        (0..4).forEach { one.lists["p"]!![it] = t(it + 1, year = 0) }
+        meanwhile = { one.failure = ProviderException("down"); runCatching { RulesProvider.tracks(env, "r") }; one.failure = null }
+        val r = engine.run(env.store.job("j")!!)
+        assertEquals(0, r.removed)
+        assertEquals(20, target().size)
+        assertTrue(r.notes.toString(), "rules_note_kept(5,dst)" in r.notes)
+    }
+
+    /** Another sync half way through writing a list behind the rules: the run waits for it. */
+    @Test fun aListBeingWrittenIsNotReadHalfWay() = runBlocking {
+        filled()
+        val key = listOf(TargetLocks.key(PlaylistRef("one", "p"))!!)
+        assertNull(TargetLocks.lockRun(key))
+        val whole = one.lists["p"]!!
+        one.lists["p"] = (1..3).map { t(it) }.toMutableList()
+        val run = async(kotlinx.coroutines.Dispatchers.Default) { engine.run(env.store.job("j")!!.copy(followsChanges = true)) }
+        kotlinx.coroutines.delay(300)
+        assertTrue(run.isActive)
+        one.lists["p"] = whole
+        TargetLocks.unlockRun(key)
+        assertEquals(0 to null, run.await().let { it.removed to it.error })
+        assertEquals("it counts among the syncs of that account", setOf("one", "dst"), ParallelRuns.keys(env.store.job("j")!!, env))
+    }
+
     // ------------------------------------------------------------------ lists of lists, loops, keeping them
 
     @Test fun rulesOverRulesAndNoCircles() = runBlocking {
@@ -239,6 +358,22 @@ class RulesSyncTest {
         save { it.copy(from = it.from + RuleInput("dst", "t")) }
         assertTrue(engine.run(job()).error!!.startsWith("rules_error_target_inside"))
         assertEquals(1, target().size)
+        // The same playlist by another route or account of the service.
+        assertTrue(RulesProvider.circle(env, SyncJob("x", "X", PlaylistRef("rules", "s"), PlaylistRef("spotify_bridge", "abc")).also {
+            RulesProvider.save(env, RuleList("s", "S", from = listOf(RuleInput("spotify", "abc", "Abc"))))
+        })!!.startsWith("rules_error_target_inside"))
+    }
+
+    /** The target copied back, through as many syncs as it takes, into a list the rules read: they would feed themselves. */
+    @Test fun aTargetThatComesBackThroughOtherSyncsIsRefused() = runBlocking {
+        save()
+        job()
+        env.store.upsertJob(SyncJob("k", "Out", PlaylistRef("dst", "t"), PlaylistRef("two", "x")))
+        assertNull(RulesProvider.circle(env, env.store.job("j")!!))
+        env.store.upsertJob(SyncJob("l", "Back", PlaylistRef("two", "x"), PlaylistRef("one", "p")))
+        assertEquals("rules_error_chain(First,Back)", engine.run(env.store.job("j")!!).error)
+        env.store.upsertJob(env.store.job("l")!!.copy(enabled = false))
+        assertNull(engine.run(env.store.job("j")!!).error)
     }
 
     @Test fun aNewTargetTakesTheListsName() = runBlocking {
@@ -269,14 +404,14 @@ class RulesSyncTest {
         assertNull(RulesProvider.playlistVersion(env, "r"))
     }
 
-    @Test fun likedSongsTheServiceCountsAndDoesNotGiveHoldTheRemovals() = runBlocking {
+    @Test fun likedSongsTheServiceCountsAndDoesNotGiveStopTheRun() = runBlocking {
         val likes = object : MemoryService("likes") {
             override suspend fun likedCount(ctx: Env) = com.xlollx.songport.providers.LikedCount(100)
         }
         likes.lists["__liked__"] = (1..20).map { t(it) }.toMutableList()
         Providers.testDoubles = listOf(likes, dst)
-        val out = RulesProvider.evaluate(env, RuleList("x", "X", from = listOf(RuleInput("likes", "__liked__"))))
-        assertEquals(80, out.short)
+        val e = runCatching { RulesProvider.evaluate(env, RuleList("x", "X", from = listOf(RuleInput("likes", "__liked__")))) }.exceptionOrNull()
+        assertEquals("rules_error_short(__liked__,20,100)", e?.message)
     }
 
     @Test fun aConfigurationFileCarriesThemAndKeepsTheOnesHere() {

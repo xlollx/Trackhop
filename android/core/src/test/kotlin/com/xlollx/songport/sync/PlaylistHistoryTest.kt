@@ -132,14 +132,15 @@ class PlaylistHistoryTest {
         assertTrue(PlaylistHistory.all(env).isEmpty())
     }
 
-    @Test fun firstSeenTellsWhatWasThereFromWhatCame() {
-        note(now, 1, 2); note(now + day, 1, 2, 3); note(now + 2 * day, 1, 3); note(now + 3 * day, 1, 2, 3)
-        val s = PlaylistHistory.firstSeen(env, "svc", "p")!!
-        assertEquals(now, s.since)
-        assertTrue(s.wasThere("s1"))
-        assertNull(s.at["s1"])
-        assertEquals(now + day, s.at["s3"])
-        assertEquals("left and came back", now + 3 * day, s.at["s2"])
+    /** The first dates of the rules start from the versions: what was there, what came, and what left for good and came back. */
+    @Test fun theFirstDatesStartFromTheVersions() {
+        note(now, 1, 2); note(now + day, 1, 2, 3); note(now + 2 * day, 1, 3); note(now + 3 * day, 1, 2, 3); note(now + 4 * day, 1, 2); note(now + 20 * day, 1, 2, 3)
+        val b = SongDates.of(env, "svc", "p", (1..4).map { t(it) }, now + 21 * day, keep = false)
+        assertEquals(now, b.since)
+        assertEquals(0L to now, b.added(t(1)) to b.by(t(1)))
+        assertEquals("missing for a day only", 0L to now, b.added(t(2)) to b.by(t(2)))
+        assertEquals("gone for two weeks: added again", now + 20 * day, b.added(t(3)))
+        assertEquals(now + 21 * day to null, b.added(t(4)) to b.by(t(4)))
     }
 
     @Test fun aSyncNotesBothSidesAndADamagedFileIsNoError() = runBlocking {

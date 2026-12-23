@@ -211,7 +211,8 @@ internal fun Web.rulesPage(r: Web.Req, rest: List<String>) {
     } + "</ul>"
     body.append("""<form method="post" action="$home/${q(id)}">${hidden("from", Json.encodeToString(INPUTS, l.from))}${hidden("minus", Json.encodeToString(INPUTS, l.minus))}""")
     // Enter in a field saves; it never presses the first button of the page, which takes a list out.
-    body.append("""<button name="do" value="save" hidden aria-hidden="true" tabindex="-1"></button>""")
+    // Out of sight but not "hidden": Safari passes over a button that is not drawn and presses the next.
+    body.append("""<button name="do" value="save" class="sr" aria-hidden="true" tabindex="-1"></button>""")
     body.append("""<div class="card"><label for="name">${h(env.text("editor_name"))}</label><input type="text" id="name" name="name" maxlength="${RuleList.MAX_NAME}" value="${h(l.name)}"></div>""")
     body.append("""<div class="card"><h3>${h(env.text("rules_from"))}</h3>${inputs("from", l.from)}""")
     if (l.from.size > 1) body.append(select("in", env.text("rules_from"), if (l.inAll) "all" else "any", listOf("any" to env.text("rules_in_any"), "all" to env.text("rules_in_all")))) else if (l.inAll) body.append(hidden("in", "all"))

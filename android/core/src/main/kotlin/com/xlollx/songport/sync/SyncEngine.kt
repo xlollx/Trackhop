@@ -279,10 +279,13 @@ class SyncEngine(
         // what is missing, twice. The second waits for the first. A half of a two-way pair holds the
         // other half's target too, which it reads. Another device writing there (a reservation on this
         // server, or on the server this app coordinates with): this run is skipped, without an error.
-        val keys = TargetLocks.keys(job, partner)
+        // The lists behind a playlist by rules, read by this run: never while another one is half way through writing them.
+        val behind = job.source.playlistId?.takeIf { job.source.provider == com.xlollx.songport.providers.RulesProvider.SERVICE }
+            ?.let { com.xlollx.songport.providers.RulesProvider.readsFrom(env, it) }.orEmpty().mapNotNullTo(HashSet()) { TargetLocks.key(it) }
+        val keys = (TargetLocks.keys(job, partner) + behind).distinct().sorted()
         // A multi sync's own list is only read by a sync from it: its targets run together (ParallelRuns),
         // and each waits only for a sync that writes the list. It is on this device alone: nothing to reserve elsewhere.
-        val read = if (com.xlollx.songport.shared.Nway.isHub(env, job.source)) setOfNotNull(TargetLocks.key(job.source)) else emptySet()
+        val read = (if (com.xlollx.songport.shared.Nway.isHub(env, job.source)) setOfNotNull(TargetLocks.key(job.source)) else emptySet()) + (behind - TargetLocks.keys(job, partner).toSet())
         if (TargetLocks.busyHere(keys, read)) env.log("engine", "${job.name}: waiting for another sync writing to the same playlist")
         TargetLocks.lockRun(keys, read)?.let { return skippedFor(job, it.holder, started, reportId) }
         val report = try {
@@ -848,8 +851,7 @@ class SyncEngine(
         // Spotify), as long as they are two playlists: one playlist synced onto itself has nothing to do.
         if (src.id == dst.id && job.target.playlistId == srcPlaylistId) throw ProviderException(str("error_same_playlist"))
         // A playlist by rules that reads the very playlist it would write: what it gives changes with every run.
-        if (job.target.playlistId != null && src.readsFrom(env, srcPlaylistId).any { it.provider == dst.id && it.playlistId == job.target.playlistId })
-            throw ProviderException(str("rules_error_target_inside", job.target.playlistName.ifBlank { dst.displayName }))
+        if (src.worksOutItsList) com.xlollx.songport.providers.RulesProvider.circle(env, job)?.let { throw ProviderException(it) }
         val notes = ArrayList<String>()
 
         onProgress(Progress(Progress.Step.FETCH_SOURCE))
@@ -863,6 +865,8 @@ class SyncEngine(
         // taken off the target. Read once more; still short, the removals of this run do not happen
         // (see where they are planned). Beside the other nets (an empty source, a quarter of the
         // target, the target's own size), not in their place.
+        // As the source gave it to this run: what the rules behind it could not say goes with it.
+        val given = allSource
         var sourceShortOf = 0
         // Known short by the count of the liked songs or by the connector's own word, neither of which 2.4.5
         // looked at: some services count for good a few likes they never list. The removals wait, the rest goes on.
@@ -892,7 +896,7 @@ class SyncEngine(
                 env.log("engine", "${job.name}: ${src.displayName} listed ${allSource.size} tracks and left $leftOut out that it could not read: nothing they would remove is removed")
             }
         }
-        notes += src.readNotes(env, srcPlaylistId)
+        notes += src.readNotes(env, given)
         // How the playlist is now, for the time machine: a listing known to be short is not.
         if (!interactive && sourceShortOf == 0 && src.leftOut(srcPlaylistId) == 0 && !answeredShort(srcDeclared - src.unlisted(srcPlaylistId), allSource.size)) {
             PlaylistHistory.record(env, src, srcPlaylistId, job.source.playlistName, allSource)
@@ -1499,7 +1503,7 @@ class SyncEngine(
             }
             if (unwritten.isNotEmpty()) env.log("engine", "${job.name}: ${unwritten.size} ${tracksWord(unwritten.size)} missing on ${src.displayName} since its playlist was left short, not removed from ${dst.displayName}")
             // Songs the source could not judge (a playlist by rules: no year, no genre): nobody said they should go.
-            val unsaid = src.undecided(srcPlaylistId).let { open ->
+            val unsaid = src.undecided(given).let { open ->
                 if (open.isEmpty()) emptySet() else {
                     val alike = SongSet(open, ids = false)
                     val copies = open.mapNotNullTo(HashSet()) { knownMatch(src, it, dst, dstKey, kind) }
