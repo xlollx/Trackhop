@@ -2780,7 +2780,10 @@ fun SyncEditorScreen(
     fun signInTo(p: MusicProvider?, side: EditorReturn.Side) =
         if (p != null && p.requiresAuth && signedIn.none { it.id == p.id }) onAddService(p, side) else onConnectService(side)
     var chooserFor by rememberSaveable { mutableStateOf<String?>(null) }
-    chooserFor?.let { which ->
+    // Picking a service leaves the editor with the chooser still open on its step, and that step is kept with the rest:
+    // a new turn each time, so that the next one opens on the kinds of service.
+    var chooserTurn by rememberSaveable { mutableIntStateOf(0) }
+    chooserFor?.let { which -> androidx.compose.runtime.key(chooserTurn) {
         val role = ServiceCatalog.Role.valueOf(which)
         ServiceChooserDialog(
             role = role,
@@ -2788,14 +2791,14 @@ fun SyncEditorScreen(
             // "Your accounts": what this sync can use now; one that cannot be a target stays, greyed, saying so.
             accounts = (available + listOfNotNull(Providers.byId(LocalFilesProvider.id))).distinctBy { it.id },
             onDismiss = { chooserFor = null },
-            onPick = { chooserFor = null; onAddService(it, if (role == ServiceCatalog.Role.TARGET) EditorReturn.Side.TARGET else EditorReturn.Side.SOURCE) },
+            onPick = { chooserFor = null; chooserTurn++; onAddService(it, if (role == ServiceCatalog.Role.TARGET) EditorReturn.Side.TARGET else EditorReturn.Side.SOURCE) },
             onAccount = { p ->
                 chooserFor = null
                 if (role == ServiceCatalog.Role.TARGET) { dstProvider = p.id; dstPlaylist = null; dstSheet = true }
                 else pickSource(p.id, sheet = true)
             },
         )
-    }
+    } }
     // Back from connecting a service: it is picked for the end of the sync the user was choosing, or for the one still
     // empty; what they had chosen stays as it was left. With nothing to put it on, it is simply among the accounts now.
     LaunchedEffect(arrival) {
