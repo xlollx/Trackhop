@@ -37,4 +37,6 @@
     <string name="bridge_setlist_cancel">取消</string>
     <string name="webview_old_notice">您的 Android System WebView/Chrome 可能已过时（版本 %1$s）。在更新之前，某些网页登录可能无法使用。</string>
     <string name="webview_old_update">在 Play 商店中更新</string>
+    <string name="bridge_amazon_again">您已登录 Amazon Music。如果重新登录，会先移除现在的登录，然后 Amazon 会询问您的账号。</string>
+    <string name="bridge_amazon_again_yes">重新登录</string>
 </resources>

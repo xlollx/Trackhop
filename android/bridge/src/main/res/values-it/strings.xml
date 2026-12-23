@@ -37,4 +37,6 @@
     <string name="bridge_setlist_cancel">Annulla</string>
     <string name="webview_old_notice">Android System WebView/Chrome potrebbe essere vecchio (versione %1$s). Alcuni accessi web potrebbero non funzionare finché non lo aggiorni.</string>
     <string name="webview_old_update">Aggiorna su Play Store</string>
+    <string name="bridge_amazon_again">Hai già effettuato l\'accesso ad Amazon Music. Se accedi di nuovo, l\'accesso di adesso viene prima rimosso e Amazon ti chiede l\'account.</string>
+    <string name="bridge_amazon_again_yes">Accedi di nuovo</string>
 </resources>
