@@ -55,6 +55,12 @@ class PluginSources(
     /** Whether the source [id] opens links pasted for it. */
     fun readsLinks(id: String): Boolean = store.all().any { PREFIX + it.id == id && usable(it) && it.allows(Capability.LINKS) }
 
+    /** Which names a report leaves out ([AddedPlugins]). */
+    internal fun named(): AddedPlugins = store.named()
+
+    /** The addresses on the user's own servers. */
+    internal fun ownServers(): List<String> = store.all().filter { it.parsed?.web?.selfHosted == true }.map { it.base }
+
     /** For a backup: null when nothing is installed. */
     fun saved(): List<SavedPlugin>? = store.saved().ifEmpty { null }
 

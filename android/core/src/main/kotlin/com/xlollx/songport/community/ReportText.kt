@@ -78,7 +78,8 @@ object ReportText {
                 // Names in what each line says: its time and its area are the log's own. Before the private data those that stand
                 // by themselves, after it the rest: a name inside an address would cut it in two, and nothing would know it.
                 fun named(one: String, first: Boolean): String = own?.let { val at = START.find(one)?.value?.length ?: 0; one.substring(0, at) + it.hide(one.substring(at), first) } ?: one
-                var t = l.joinToString("\n") { named(it, first = true) }
+                // The plugins first: a sync called by a word of a plugin's name would cut it in two.
+                var t = l.joinToString("\n") { named(private.unplugged(it), first = true) }
                 ids.forEach { t = t.replace(it, "[a playlist id]") }
                 val out = private.clean(names?.hide(t) ?: t).split('\n')
                 // A rule that joined two lines would shift every one after it: then each is cleaned by itself.

@@ -130,7 +130,10 @@ class PluginsWebTest {
         assertEquals("never more than it declares", listOf("playlists", "write"), off["allowed"]!!.jsonArray.map { it.jsonPrimitive.content })
         assertEquals(200, api("DELETE", "plugins/org.example.home").first)
         assertTrue(api("GET", "plugins").second["installed"]!!.jsonArray.isEmpty())
-        assertFalse(File(env.dataDir, "plugins/installed.json").readText().contains("org.example.home"))
+        // Its id, name and address stay (of the last 50 removed), for the log still says them: a report sent from now on hides them (AddedPlugins).
+        val kept = Json.parseToJsonElement(File(env.dataDir, "plugins/installed.json").readText()).jsonObject
+        assertTrue(kept.toString(), kept["plugins"]!!.jsonArray.isEmpty())
+        assertEquals(kept.toString(), setOf("id", "name", "base"), kept["gone"]!!.jsonArray.single().jsonObject.keys)
         assertEquals(404, api("DELETE", "plugins/org.example.home").first)
     }
 
@@ -203,6 +206,38 @@ class PluginsWebTest {
         assertFalse(page("/syncs/new").contains("Home music"))
         assertEquals(404, api("POST", "syncs", """{"source": {"service": "plugin.org.example.home", "playlist": "a"}, "target": {"service": "csv"}}""").first)
         assertTrue("the syncs' page still opens", page("/").contains("At home"))
+    }
+
+    /** What a report on GitHub, the API's and Trackhop Community's say of a plugin added by its address: that it is one. The log itself, the admin's, says which. */
+    @Test fun noReportNamesAPluginAddedByItsAddress() {
+        Log.reset()
+        val own = manifest.replace("org.example.home", "com.mariorossi.lists").replace("Home music", "Mario's lists").replace("""{"selfHosted": true}""", """{"base": "https://plugin.mariorossi.it/v1"}""")
+        val m = (com.xlollx.songport.plugins.PluginManifests.parse(own) as com.xlollx.songport.plugins.PluginManifests.Parsed.Ok).manifest
+        ServerPlugins.store(env).install(com.xlollx.songport.plugins.PluginInstaller.Candidate(m, m.web.base, false), setOf(com.xlollx.songport.plugins.Capability.PLAYLISTS), "k3y")
+        val said = "Mario's lists: not on the internet: plugin.mariorossi.it resolves to a private or local address"
+        env.log("Plugins", "plugin com.mariorossi.lists playlist failed (ADDRESS) 3 ms")
+        env.log("engine", "Jazz: $said")
+        env.store.update { d ->
+            d.copy(
+                jobs = listOf(com.xlollx.songport.model.SyncJob("j", "Lists", com.xlollx.songport.model.PlaylistRef("plugin.com.mariorossi.lists", "a", "A"), com.xlollx.songport.model.PlaylistRef("csv", "b", "B"))),
+                reports = listOf(com.xlollx.songport.model.SyncReport("r", "j", "Lists", System.currentTimeMillis() - 1000, 10, error = said)),
+            )
+        }
+        val github = Issues.github
+        // Nothing is searched on GitHub: nobody answers there.
+        Issues.github = "http://127.0.0.1:9"
+        try {
+            val texts = listOf(false, true).flatMap { names ->
+                listOf(api("GET", "diagnostics?names=$names").second.toString(), api("POST", "report", """{"names": $names}""").second.toString())
+            } + listOf(false, true).map { com.xlollx.songport.community.ReportText.Choice(hideNames = it) }.map { c ->
+                com.xlollx.songport.community.ReportText.build(env, com.xlollx.songport.community.ReportText.Source("2.6.0", "Trackhop 2.6.0", "docker", "Linux", { Log.recent() }), c).text
+            } + java.net.URLDecoder.decode(Web(env, Runner(env), Auth(env), "sekret", "test").issueUrl(), "UTF-8")
+            texts.forEach { t ->
+                assertTrue(t, "playlist failed (ADDRESS) 3 ms" in t)
+                assertFalse(t, t.contains("mario", ignoreCase = true))
+            }
+        } finally { Issues.github = github }
+        assertTrue("the log says which", Log.recent().any { "com.mariorossi.lists" in it })
     }
 
     /** The set-up's file through the API: the plugin without its key; brought in where it is not, turned off as one added by its address is. */

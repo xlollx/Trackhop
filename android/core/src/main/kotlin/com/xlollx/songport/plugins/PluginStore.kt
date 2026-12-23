@@ -4,6 +4,7 @@ import com.xlollx.songport.data.AtomicFiles
 import com.xlollx.songport.data.TokenVault
 import com.xlollx.songport.data.Tokens
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -56,7 +57,8 @@ data class InstalledPlugin(
 /**
  * The web plugins installed here, each with its own state: an entry in `installed.json`, its key
  * (when it needs one) in the token vault under `plugin:<id>`, and whatever is in its own folder
- * `<dir>/<id>/`. Removing a plugin wipes the three.
+ * `<dir>/<id>/`. Removing a plugin wipes the three; of one added by its address the file keeps the name,
+ * so that no report says it from the log's older lines ([named]).
  *
  * Nothing here is shared between plugins, and nothing a plugin answers decides what it may do: the
  * granted capabilities, the address and the key are set only by the user (and the list, for updates
@@ -68,13 +70,23 @@ class PluginStore(
     private val builtIn: Map<String, PluginManifest> = BuiltInPlugins.all,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
-    /** The file's [plugins], and the entries this version cannot read (a newer one's), kept as they are at every save. */
-    private class Loaded(val plugins: List<InstalledPlugin>, val unread: List<JsonElement>)
+    /** The file's [plugins], the entries this version cannot read (a newer one's), kept as they are at every save, and what [gone] holds. */
+    private class Loaded(val plugins: List<InstalledPlugin>, val unread: List<JsonElement>, val gone: List<AddedPlugins.Named> = emptyList())
 
     private val file = File(dir, "installed.json")
     private val lock = Any()
 
     fun all(): List<InstalledPlugin> = synchronized(lock) { load() }
+
+    /** What a report may name and what not: the plugins added here and not of the list, with those removed or changed since. */
+    fun named(): AddedPlugins = synchronized(lock) {
+        val (own, listed) = load().partition { it.added }
+        AddedPlugins(listed.map { it.named }, own.map { it.named } + read()?.gone.orEmpty())
+    }
+
+    /** Not of the list, as far as is known. */
+    private val InstalledPlugin.added: Boolean get() = !listed || unconfirmed
+    private val InstalledPlugin.named: AddedPlugins.Named get() = AddedPlugins.Named(id, parsed?.name.orEmpty(), base)
 
     fun get(id: String): InstalledPlugin? = all().firstOrNull { it.id == id }
 
@@ -238,14 +250,16 @@ class PluginStore(
     /** Null when the file is there and is not the list at all. */
     private fun read(): Loaded? {
         if (!file.isFile) return Loaded(emptyList(), emptyList())
-        val list = runCatching { (json.parseToJsonElement(file.readText()) as JsonObject)["plugins"] as JsonArray }.getOrNull() ?: return null
+        val o = runCatching { json.parseToJsonElement(file.readText()) as JsonObject }.getOrNull()
+        val list = o?.get("plugins") as? JsonArray ?: return null
+        val gone = runCatching { json.decodeFromJsonElement(ListSerializer(AddedPlugins.Named.serializer()), o.getValue("gone")) }.getOrDefault(emptyList())
         val plugins = ArrayList<InstalledPlugin>()
         val unread = ArrayList<JsonElement>()
         for (e in list) {
             val p = runCatching { json.decodeFromJsonElement(InstalledPlugin.serializer(), e) }.getOrNull()
             if (p != null && PluginManifests.validId(p.id) && p.parsed?.id == p.id) plugins += p.asBuiltIn() else unread += e
         }
-        return Loaded(plugins, unread)
+        return Loaded(plugins, unread, gone)
     }
 
     /** A plugin built into Trackhop is what this Trackhop says it is, whatever the file does. */
@@ -261,8 +275,13 @@ class PluginStore(
         val ids = list.map { it.id }.toSet()
         val entries = list.sortedBy { it.id }.map { json.encodeToJsonElement(InstalledPlugin.serializer(), it) } +
             now?.unread.orEmpty().filter { ((it as? JsonObject)?.get("id") as? JsonPrimitive)?.content !in ids }
+        // The log keeps the lines of a plugin that is no longer here: its names are kept as long, for the reports to leave them out.
+        val names = list.map { it.named }.toSet()
+        val gone = (now?.gone.orEmpty() + now?.plugins.orEmpty().filter { it.added }.map { it.named }.filter { it !in names }).distinct().takeLast(MAX_GONE)
         kept = null
-        AtomicFiles.write(file, json.encodeToString(JsonObject.serializer(), JsonObject(mapOf("format" to JsonPrimitive(1), "plugins" to JsonArray(entries)))))
+        val all = mapOf("format" to JsonPrimitive(1), "plugins" to JsonArray(entries)) +
+            if (gone.isEmpty()) emptyMap() else mapOf("gone" to json.encodeToJsonElement(ListSerializer(AddedPlugins.Named.serializer()), gone))
+        AtomicFiles.write(file, json.encodeToString(JsonObject.serializer(), JsonObject(all)))
     }
 
     private fun wipe(id: String) {
@@ -273,6 +292,7 @@ class PluginStore(
     }
 
     companion object {
+        private const val MAX_GONE = 50
         private val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
         /** The token vault entry of a plugin's key. */

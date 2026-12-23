@@ -3,6 +3,7 @@ package com.xlollx.songport.data
 import com.xlollx.songport.net.ServiceHosts
 import com.xlollx.songport.notify.Notify
 import com.xlollx.songport.platform.Env
+import com.xlollx.songport.plugins.AddedPlugins
 import com.xlollx.songport.providers.CredentialsProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.shared.B64
@@ -17,12 +18,16 @@ import com.xlollx.songport.sync.ServerLocks
  * place for the app's report and the server's, for [Redact.text]; never shown, never logged. A part
  * that cannot be read is left out: the report still goes, with [Redact]'s own rules.
  */
-class PrivateData(val servers: List<String>, val secrets: List<String>, val people: List<String>) {
+class PrivateData(val servers: List<String>, val secrets: List<String>, val people: List<String>, private val plugins: AddedPlugins? = null) {
     /** [text] as a report may say it. */
-    fun clean(text: String): String = Redact.text(text, servers, secrets, people)
+    fun clean(text: String): String = Redact.text(unplugged(text), servers, secrets, people)
+
+    /** [text] without the web plugins added by their address: [clean] does it too, and it goes before anything that hides a word of their names. */
+    fun unplugged(text: String): String = plugins?.hide(text) ?: text
 
     companion object {
-        fun of(env: Env): PrivateData {
+        /** [own]: for the person alone ("Export log", their own server, their own automations), who wants to know which plugin failed. */
+        fun of(env: Env, own: Boolean = false): PrivateData {
             val servers = LinkedHashSet<String>()
             val secrets = LinkedHashSet<String>()
             val people = LinkedHashSet<String>()
@@ -54,6 +59,9 @@ class PrivateData(val servers: List<String>, val secrets: List<String>, val peop
                     if (c.name != c.kind.label) people += c.name
                 }
             }
+            // The web plugins: those on the user's own servers always, those no list has where a report leaves.
+            part { Providers.plugins()?.let { servers += it.ownServers() } }
+            val plugins = if (own) null else AddedPlugins.of(env).also { servers += it.addresses }
             // Coordinate with my server: its addresses, and its API token should an answer ever echo it.
             part { ServerLocks.config(env)?.let { c -> servers += listOfNotNull(c.address, c.away); secrets += c.token } }
             // Shared playlists: the server a group meets on, its key and channel, the folder's name and the member's own.
@@ -68,7 +76,7 @@ class PrivateData(val servers: List<String>, val secrets: List<String>, val peop
                 d.settings.connectorNames.values.forEach { n -> people += n.split(' ').filter { it.length >= 3 } }
             }
             val services = Providers.all().flatMap { it.displayName.split(' ', '(', ')') + it.displayName + it.id }.map { it.lowercase() }.toSet()
-            return PrivateData(servers.filter { it.isNotBlank() }, secrets.toList(), people.filter { it.trim().lowercase() !in services })
+            return PrivateData(servers.filter { it.isNotBlank() }, secrets.toList(), people.filter { it.trim().lowercase() !in services }, plugins)
         }
 
         private val ADDRESSES = listOf("url", CredentialsProvider.AWAY_URL, "baseUrl", "address", "away")
