@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 # The app for a real iPhone, unsigned, as an .ipa: whoever installs it signs it with their own Apple ID (SideStore does). ipa.sh <folder>
+# Next to it the UI tests for a real iPhone, as BrowserStack wants them: TrackhopUITests-Runner.app in a zip, unsigned too.
 set -euo pipefail
 OUT=${1:?folder}; mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 cd "$(dirname "$0")/.."
-xcodebuild build -project app/Trackhop.xcodeproj -scheme Trackhop -configuration Release -destination generic/platform=iOS -derivedDataPath build/xcode-phone \
+xcodebuild build-for-testing -project app/Trackhop.xcodeproj -scheme Trackhop -configuration Release -destination generic/platform=iOS -derivedDataPath build/xcode-phone \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= > "$OUT/xcodebuild-phone.log" 2>&1 || { grep -E "error:|\*\* " "$OUT/xcodebuild-phone.log" | sort -u | head -40; exit 1; }
-APP=build/xcode-phone/Build/Products/Release-iphoneos/Trackhop.app
-rm -rf build/ipa; mkdir -p build/ipa/Payload; cp -R "$APP" build/ipa/Payload/
+BUILT=build/xcode-phone/Build/Products/Release-iphoneos
+rm -rf build/ipa; mkdir -p build/ipa/Payload; cp -R "$BUILT/Trackhop.app" build/ipa/Payload/
 xcrun strip -S -x build/ipa/Payload/Trackhop.app/Trackhop
 (cd build/ipa && rm -f "$OUT/Trackhop-alpha-unsigned.ipa"; zip -qry "$OUT/Trackhop-alpha-unsigned.ipa" Payload)
+(cd "$BUILT" && zip -qr --symlinks "$OUT/TrackhopUITests-Runner.zip" TrackhopUITests-Runner.app)
+[ "$(lipo -archs "$BUILT/TrackhopUITests-Runner.app/PlugIns/TrackhopUITests.xctest/TrackhopUITests")" = arm64 ]
 
 # What is in it, checked and written down.
 P=build/ipa/Payload/Trackhop.app
@@ -33,4 +36,4 @@ codesign --verify --strict --verbose=2 build/signed/Trackhop.app
 rm -rf build/signed
 # Nothing of the machine that built it.
 if strings "$P/Trackhop" | grep -m3 "/Users/"; then echo "(paths of the build machine are in the program)"; fi
-ls -l "$OUT/Trackhop-alpha-unsigned.ipa" "$P/Trackhop"
+ls -l "$OUT"/*.ipa "$OUT"/*.zip "$P/Trackhop"
