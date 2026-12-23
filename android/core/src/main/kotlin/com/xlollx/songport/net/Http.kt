@@ -85,6 +85,9 @@ object Http {
      * answer was lost: not here ([once]). Before anything went out (another address of the host, a
      * refused connection) it still tries as ever, and a connection the server closed while it was idle,
      * what that second try was mostly for, is seen before the request goes out ([closed]).
+     * The price: a connection forgotten on the way (a router, a firewall) answers the write with a reset,
+     * and that write fails where it was sent again before: from here it cannot be told from one that
+     * arrived. A sync's additions are read back and completed in the same run, the rest at the next one.
      */
     val writes: OkHttpClient by lazy {
         noRedirects.newBuilder().addInterceptor(okhttp3.Interceptor { chain ->
