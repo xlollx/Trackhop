@@ -1,6 +1,6 @@
 ---
 title: Transfer YouTube Music playlists to Spotify, free
-description: Move YouTube Music playlists and liked songs to Spotify for free, with no limit on songs, and keep them in sync. What each version needs and what stays behind.
+description: "Move YouTube Music playlists and liked songs to Spotify, free and with no song limit. What you need, step by step, and what doesn't come across."
 i18n: ytm-spotify
 faq: transfer
 questions:

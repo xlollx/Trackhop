@@ -1,6 +1,6 @@
 ---
-title: Transfer Spotify playlists and liked songs to TIDAL
-description: Move Spotify playlists, liked songs, saved albums and followed artists to TIDAL for free, with no track limit, and keep them in sync. Android, desktop or Docker.
+title: "Transfer Spotify playlists and likes to TIDAL"
+description: "Move Spotify playlists, liked songs, albums and artists to TIDAL, free and with no track limit, and keep them in sync. Android, desktop or Docker."
 i18n: spotify-tidal
 faq: transfer
 questions:

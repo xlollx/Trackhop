@@ -1,6 +1,6 @@
 ---
-title: Trasferire le playlist da YouTube Music a Spotify, gratis
-description: Porta playlist e brani preferiti da YouTube Music a Spotify, gratis e senza limite di brani, e tienili sincronizzati. Cosa serve in ogni versione e cosa non passa.
+title: Trasferire playlist da YouTube Music a Spotify, gratis
+description: "Porta playlist e brani preferiti da YouTube Music a Spotify, gratis e senza limite di brani. Cosa serve, passo per passo, e che cosa non passa."
 lang: it
 i18n: ytm-spotify
 faq: transfer

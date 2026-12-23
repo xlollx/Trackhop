@@ -1,6 +1,6 @@
 ---
-title: Greyed-out or missing songs on Spotify, YouTube Music, TIDAL
-description: Why songs go grey or vanish from your playlists, what you can do by hand, and how the free app Trackhop finds them and swaps in a version that plays.
+title: "Greyed-out songs on Spotify: why, and what to do"
+description: "Why songs go grey or vanish on Spotify, YouTube Music, TIDAL or Apple Music, what you can do by hand, and how to swap them for a version that plays."
 i18n: greyed-out
 faq: page
 questions:

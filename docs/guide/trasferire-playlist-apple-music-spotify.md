@@ -1,6 +1,6 @@
 ---
 title: Trasferire le playlist di Apple Music su Spotify
-description: Sposta le playlist e la libreria di Apple Music su Spotify, oppure mantienile sincronizzate, con un'app Android gratuita e open source. Non servono Mac né iPhone.
+description: "Porta playlist e libreria di Apple Music su Spotify, o tienile sincronizzate, da un telefono Android. Gratis e open source, senza Mac né iPhone."
 lang: it
 i18n: apple-spotify
 faq: transfer

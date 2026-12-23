@@ -1,6 +1,6 @@
 ---
-title: Brani in grigio o spariti su Spotify, YouTube Music e TIDAL
-description: Perché i brani diventano grigi o spariscono dalle playlist, cosa puoi fare a mano e come l'app gratuita Trackhop li trova e li sostituisce con una versione che suona.
+title: "Brani in grigio su Spotify: perché, e cosa fare"
+description: "Perché i brani diventano grigi o spariscono su Spotify, YouTube Music, TIDAL o Apple Music, cosa fare a mano e come sostituirli con una versione che suona."
 lang: it
 i18n: greyed-out
 faq: page

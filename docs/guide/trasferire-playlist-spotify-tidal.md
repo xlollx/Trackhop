@@ -1,6 +1,6 @@
 ---
-title: Trasferire playlist e brani preferiti da Spotify a TIDAL
-description: Porta playlist, brani preferiti, album salvati e artisti seguiti da Spotify a TIDAL, gratis e senza limite di brani, e tienili sincronizzati. Open source.
+title: "Trasferire playlist e preferiti da Spotify a TIDAL"
+description: "Porta playlist, brani preferiti, album e artisti da Spotify a TIDAL, gratis e senza limite di brani, e tienili sincronizzati. Open source."
 lang: it
 i18n: spotify-tidal
 faq: transfer

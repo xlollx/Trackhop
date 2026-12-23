@@ -18,6 +18,12 @@ SITE = os.environ.get("SITE", "")
 HOST = "https://trackhop.org"
 # Reached from the app's licences page, not from the site.
 NOT_LINKED = {"/ai-artists-sources"}
+# Shown in Google's results (Search Console, 10 December 2026): title and description have to fit there. Add a page when it is.
+SEEN = {"/", "/it/", *("/guide/" + x for x in (
+    "getting-started", "iniziare", "desktop", "fix-greyed-out-songs", "brani-non-riproducibili", "youtube-music-to-spotify",
+    "trasferire-playlist-youtube-music-spotify", "spotify-to-youtube-music", "trasferire-playlist-spotify-youtube-music",
+    "apple-music-to-spotify", "trasferire-playlist-apple-music-spotify", "spotify-to-tidal", "trasferire-playlist-spotify-tidal",
+    "soundiiz-alternative", "alternativa-soundiiz", "tunemymusic-alternative", "alternativa-tunemymusic", "freeyourmusic-alternative"))}
 # https://developers.google.com/search/docs/appearance/structured-data/software-app
 APP_CATEGORIES = {"GameApplication", "MultimediaApplication", "UtilitiesApplication", "EntertainmentApplication"}
 
@@ -99,6 +105,10 @@ class Site(unittest.TestCase):
             for u, p in self.indexed.items():
                 same[text(p)].append(u)
             self.none(us for t, us in same.items() if len(us) > 1 or not t)
+
+    def test_what_google_shows_of_the_seen_pages_is_not_cut(self):
+        self.none(f"{u}: title {len(self.indexed[u].titles[0])}" for u in SEEN if len(self.indexed[u].titles[0]) > 66 and u != "/")
+        self.none(f"{u}: description {len(self.indexed[u].meta['description'][0])}" for u in SEEN if len(self.indexed[u].meta["description"][0]) > 160)
 
     def test_the_translations_of_a_page_name_each_other(self):
         bad = []
